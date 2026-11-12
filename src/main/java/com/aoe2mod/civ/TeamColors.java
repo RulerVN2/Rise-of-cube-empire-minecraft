@@ -23,6 +23,7 @@ public final class TeamColors {
     public static void apply(ServerPlayer player) {
         Scoreboard sb = player.getServer().getScoreboard();
         PlayerColor c = CivData.getColor(player);
+        player.refreshDisplayName();                       // v447: tên trong chat đổi sang đúng màu người chơi
         sb.addPlayerToTeam(player.getScoreboardName(), team(sb, c));
         for (var level : player.getServer().getAllLevels())
             for (Entity e : level.getAllEntities()) {

@@ -2098,3 +2098,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v446 (UNTESTED)
 - Thêm 37 chuỗi tên còn thiếu trong lang (trước đây game hiện nguyên khoá thô): màn Create World chế độ Custom map (Standard maps / Custom map, chọn save, xem trước, tạo thế giới, các thông báo), tin nhắn đặt Town Center ở Custom map, nút Military buildings (xây quân sự) + chú thích, toàn bộ màn Cài đặt client (nút, chú thích, mẫu). Kiểm tra: mở Create World > Rise of Cubic Empire > Custom map; vào Custom map và đặt TC; rê chuột lên nút Quân sự; mở Cài đặt client.
+
+## v447 (UNTESTED)
+- Tên người chơi trong chat hiện đúng màu người chơi (PlayerEvent.NameFormat, màu RGB của PlayerColor; làm mới tên khi đổi màu). Thử: 2 người chơi chọn màu khác nhau ở phòng chờ rồi chat (cả trong phòng chờ lẫn trong trận); đổi màu giữa chừng thì tên đổi theo.

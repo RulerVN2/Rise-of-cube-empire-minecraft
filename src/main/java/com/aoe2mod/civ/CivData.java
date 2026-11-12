@@ -45,6 +45,9 @@ public final class CivData {
         return PlayerColor.byOrdinal(data(player).getInt(COLOR_KEY));
     }
 
+    /** v447: người chơi đã được gán màu (chọn ở phòng chờ hoặc vào trận) chưa; chưa thì tên chat giữ màu mặc định. */
+    public static boolean hasColor(Player player) { return data(player).contains(COLOR_KEY); }
+
     public static void setColor(Player player, PlayerColor color) {
         data(player).putInt(COLOR_KEY, color.ordinal());
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) TeamColors.apply(sp);
