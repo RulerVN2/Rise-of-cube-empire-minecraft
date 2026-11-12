@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/lou_chuan_summon_card"
+  }
+}

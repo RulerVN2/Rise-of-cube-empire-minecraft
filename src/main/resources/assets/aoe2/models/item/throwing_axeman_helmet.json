@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/throwing_axeman_helmet",
+    "layer1": "aoe2:item/throwing_axeman_helmet_overlay"
+  }
+}

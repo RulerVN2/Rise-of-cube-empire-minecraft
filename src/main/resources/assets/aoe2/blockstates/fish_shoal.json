@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "depleted=false,waterlogged=false": {
+      "model": "aoe2:block/fish_shoal"
+    },
+    "depleted=false,waterlogged=true": {
+      "model": "aoe2:block/fish_shoal"
+    },
+    "depleted=true,waterlogged=false": {
+      "model": "aoe2:block/fish_shoal_depleted"
+    },
+    "depleted=true,waterlogged=true": {
+      "model": "aoe2:block/fish_shoal_depleted"
+    }
+  }
+}

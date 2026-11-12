@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/chu_ko_nu_chestplate",
+    "layer1": "aoe2:item/chu_ko_nu_chestplate_overlay"
+  }
+}

@@ -1,0 +1,150 @@
+package com.aoe2mod.game;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Trạng thái ván chơi multiplayer trên map Arabia (kiểu phòng chờ AoE2):
+ * LOBBY (mọi người là khán giả, chọn vị trí / civ / màu / đội, bấm Sẵn sàng) -> chủ phòng bấm Start -> đếm ngược -> PLAYING.
+ * Lưu cùng thế giới. Thế giới tạo trước bản có phòng chờ được coi như đang chơi (không phá save cũ).
+ */
+public class MatchData extends SavedData {
+    private static final String NAME = "aoe2_match";
+    public static final int LOBBY = 0, PLAYING = 1;
+    public static final int MAX_SLOTS = 4;
+    /** Giá trị civ đặc biệt: người ngồi ghế này chỉ xem (Spectator), không nhận khu xuất phát. */
+    public static final int SPECTATOR = -2;
+
+    /** Giá trị cài đặt (chỉ số chọn) và bảng tra. */
+    public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8, S_COUNT = 9;     // S_BORDER: 1 = hiện hiệu ứng biên giới map (mặc định), 0 = tắt   // S_STYLE: 0 = RTS, 1 = Adventure; chủ phòng chọn trước Start, khóa sau Start
+    public static final int[] RES_VALUES = {200, 500, 1000};
+    public static final int[] POP_VALUES = {75, 100, 125, 150, 200};
+    private static final int[] DEFAULTS = {0, 0, 3, 1, 1, 1, 0, 0, 1};     // cheat mặc định BẬT cho tiện thử mod (chủ phòng tắt được)
+    private static final int[] MAX = {RES_VALUES.length - 1, 3, POP_VALUES.length - 1, 1, 1, 1, 1, 1, 1};
+
+    public static final class Slot {
+        @Nullable public UUID player;
+        public String name = "";
+        public int civ = -1;          // -1 = ngẫu nhiên, còn lại là thứ tự Civ.values()
+        public int color = -1;
+        public int team;              // 0 = đánh tự do, 1..4 = đội
+        public boolean ready;
+
+        void clear() { player = null; name = ""; civ = -1; color = -1; team = 0; ready = false; }
+    }
+
+    public boolean known;             // đã xác định trạng thái cho thế giới này chưa (thế giới cũ => PLAYING)
+    public int state = LOBBY;
+    @Nullable public UUID host;
+    public final Slot[] slots = new Slot[MAX_SLOTS];
+    public final int[] settings = DEFAULTS.clone();
+    public int countdown;             // tick còn lại trước khi bắt đầu (0 = không đếm), không lưu
+    public long startTick;
+    /** Thế hệ ván: tăng mỗi lần /aoe2 newgame; lính / công trình của thế hệ cũ bị dọn khi nạp lại. */
+    public int generation;
+    /** Người cần xóa civ / tài nguyên khi đăng nhập lại (họ offline lúc /aoe2 newgame). */
+    public final Set<UUID> pendingReset = new HashSet<>();
+    /** Custom map: người chơi đã vào ván nhưng chưa đặt Town Center khởi đầu. */
+    public final Set<UUID> pendingTc = new HashSet<>();
+    /** Vị trí Town Center khởi đầu (x, z) để lộ cho mọi người nếu bật S_REVEAL. */
+    public int[] startTcs = new int[0];
+
+    public MatchData() {
+        for (int i = 0; i < MAX_SLOTS; i++) slots[i] = new Slot();
+    }
+
+    public static MatchData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(MatchData::load, MatchData::new, NAME);
+    }
+
+    public int setting(int id) { return settings[id]; }
+
+    public boolean flag(int id) { return settings[id] != 0; }
+
+    public void set(int id, int value) {
+        if (id < 0 || id >= S_COUNT) return;
+        settings[id] = Math.max(0, Math.min(MAX[id], value));
+        setDirty();
+    }
+
+    public int startResources() { return RES_VALUES[settings[S_RES]]; }
+
+    public int popLimit() { return POP_VALUES[settings[S_POP]]; }
+
+    public int slotOf(UUID id) {
+        for (int i = 0; i < MAX_SLOTS; i++) if (id.equals(slots[i].player)) return i;
+        return -1;
+    }
+
+    public boolean colorUsed(int color, int exceptSlot) {
+        for (int i = 0; i < MAX_SLOTS; i++) if (i != exceptSlot && slots[i].player != null && slots[i].civ != SPECTATOR && slots[i].color == color) return true;
+        return false;
+    }
+
+    public void clearSlots() {
+        for (Slot s : slots) s.clear();
+        setDirty();
+    }
+
+    private static MatchData load(CompoundTag tag) {
+        MatchData d = new MatchData();
+        d.known = tag.getBoolean("Known");
+        d.state = tag.getInt("State");
+        d.host = tag.hasUUID("Host") ? tag.getUUID("Host") : null;
+        d.startTick = tag.getLong("StartTick");
+        d.generation = tag.getInt("Gen");
+        int[] st = tag.getIntArray("Settings");
+        for (int i = 0; i < Math.min(st.length, S_COUNT); i++) d.settings[i] = Math.max(0, Math.min(MAX[i], st[i]));
+        ListTag sl = tag.getList("Slots", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(sl.size(), MAX_SLOTS); i++) {
+            CompoundTag c = sl.getCompound(i);
+            Slot s = d.slots[i];
+            s.player = c.hasUUID("Player") ? c.getUUID("Player") : null;
+            s.name = c.getString("Name");
+            s.civ = c.contains("Civ") ? c.getInt("Civ") : -1;
+            s.color = c.contains("Color") ? c.getInt("Color") : -1;
+            s.team = c.getInt("Team");
+        }
+        for (Tag t : tag.getList("Pending", Tag.TAG_INT_ARRAY)) d.pendingReset.add(net.minecraft.nbt.NbtUtils.loadUUID(t));
+        d.startTcs = tag.getIntArray("StartTcs");
+        for (Tag t : tag.getList("PendingTc", Tag.TAG_INT_ARRAY)) d.pendingTc.add(net.minecraft.nbt.NbtUtils.loadUUID(t));
+        return d;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        tag.putBoolean("Known", known);
+        tag.putInt("State", state);
+        if (host != null) tag.putUUID("Host", host);
+        tag.putLong("StartTick", startTick);
+        tag.putInt("Gen", generation);
+        tag.putIntArray("Settings", settings);
+        ListTag sl = new ListTag();
+        for (Slot s : slots) {
+            CompoundTag c = new CompoundTag();
+            if (s.player != null) c.putUUID("Player", s.player);
+            c.putString("Name", s.name);
+            c.putInt("Civ", s.civ);
+            c.putInt("Color", s.color);
+            c.putInt("Team", s.team);
+            sl.add(c);
+        }
+        tag.put("Slots", sl);
+        ListTag p = new ListTag();
+        for (UUID u : pendingReset) p.add(net.minecraft.nbt.NbtUtils.createUUID(u));
+        tag.put("Pending", p);
+        tag.putIntArray("StartTcs", startTcs);
+        ListTag pt = new ListTag();
+        for (UUID u : pendingTc) pt.add(net.minecraft.nbt.NbtUtils.createUUID(u));
+        tag.put("PendingTc", pt);
+        return tag;
+    }
+}

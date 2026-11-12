@@ -1,0 +1,218 @@
+package com.aoe2mod.entity.goal;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.entity.AoeUnitEntity;
+import com.aoe2mod.entity.ThrownJavelin;
+import com.aoe2mod.unit.UnitType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.registries.ForgeRegistries;
+import com.aoe2mod.unit.UnitCommand;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+
+/**
+ * Bắn tên vào mục tiêu mà không tốn mũi tên. Sát thương nhân theo hệ số của cung cầm tay
+ * nhờ CombatEvents.onArrowJoin (RangedBoost). Giữ khoảng cách, lùi lại nếu bị áp sát.
+ */
+public class UnitRangedAttackGoal extends Goal {
+    private final AoeUnitEntity unit;
+    private final UnitType type;
+    private int cooldown;
+    private int seeTime;
+    private boolean strafeRight;
+    private int strafeTime;
+
+    private boolean launcher() {
+        return (type.style == UnitType.Style.BOW || type.style == UnitType.Style.LONGBOW || type.style == UnitType.Style.CROSSBOW)
+                && (unit.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem || unit.getMainHandItem().getItem() instanceof net.minecraft.world.item.CrossbowItem);
+    }
+
+    private boolean crossbow() { return unit.getMainHandItem().getItem() instanceof net.minecraft.world.item.CrossbowItem; }
+
+    /** Tick (cooldown còn lại) tại đó bắt đầu kéo cung / lên dây nỏ: cung 20 tick như vanilla; nỏ lên dây 20 tick rồi giữ đạn 6 tick trước khi bắn. */
+    private int lead() {
+        int iv = Math.max(8, type.shootInterval);
+        return crossbow() ? Math.min(26, iv - 2) : Math.min(20, iv - 2);
+    }
+
+    private void releaseLauncher() {
+        if (unit.isUsingItem()) unit.stopUsingItem();
+        if (crossbow() && net.minecraft.world.item.CrossbowItem.isCharged(unit.getMainHandItem()))
+            net.minecraft.world.item.CrossbowItem.setCharged(unit.getMainHandItem(), false);
+    }
+
+    public UnitRangedAttackGoal(AoeUnitEntity unit) {
+        this.unit = unit;
+        this.type = unit.getUnit();
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        LivingEntity t = unit.getTarget();
+        return t != null && t.isAlive();
+    }
+
+    @Override public boolean canContinueToUse() { return canUse(); }
+    @Override public void start() { unit.setAggressive(true); cooldown = 20; }
+
+    @Override
+    public void stop() {
+        if (launcher()) releaseLauncher();
+        unit.setAggressive(false);
+        seeTime = 0;
+        unit.getNavigation().stop();
+    }
+
+    @Override public boolean requiresUpdateEveryTick() { return true; }
+
+    @Override
+    public void tick() {
+        LivingEntity target = unit.getTarget();
+        if (target == null) return;
+        boolean shotgun = shotgun();
+        float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : type.range() + (float) unit.getCivRange();      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        double dist = unit.distanceToSqr(target);
+        boolean sees = unit.getSensing().hasLineOfSight(target);
+        seeTime = sees ? seeTime + 1 : 0;
+        unit.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (launcher() && sees && !unit.isPassenger()) {                       // cung / nỏ: xoay cả người về mục tiêu để hai tay giương thẳng hướng (không để đầu quay 75° mà thân đứng yên)
+            float want = (float) (net.minecraft.util.Mth.atan2(target.getZ() - unit.getZ(), target.getX() - unit.getX()) * (180.0D / Math.PI)) - 90.0F;
+            float yaw = net.minecraft.util.Mth.approachDegrees(unit.getYRot(), want, 35.0F);
+            unit.setYRot(yaw);
+            unit.yBodyRot = yaw;
+        }
+
+        boolean hold = unit.getCommand() == UnitCommand.HOLD;
+        if (!hold) {
+            if (dist > (shotgun ? 25.0D : range * range * 0.64D) || !sees) {      // shotgun: áp sát tới ~5 block mới bắn
+                unit.getNavigation().moveTo(target, 1.0D);          // tiến tới tầm bắn
+            } else if (dist < 36.0D && !shotgun) {
+                Vec3 away = unit.position().subtract(target.position()).normalize().scale(4.0D);
+                unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);
+            } else {
+                unit.getNavigation().stop();
+                if (--strafeTime <= 0) {
+                    strafeTime = 20 + unit.getRandom().nextInt(30);
+                    strafeRight = unit.getRandom().nextBoolean();
+                }
+                if (!unit.isPassenger()) unit.getMoveControl().strafe(0.0F, strafeRight ? 0.3F : -0.3F);
+            }
+        }
+
+        boolean ready = sees && dist <= range * range;
+        if (launcher()) {
+            net.minecraft.world.item.ItemStack st = unit.getMainHandItem();
+            boolean xb = crossbow();
+            boolean loaded = xb && net.minecraft.world.item.CrossbowItem.isCharged(st);
+            if (!ready) {
+                if (unit.isUsingItem()) unit.stopUsingItem();                 // mất mục tiêu giữa chừng: buông dây (nỏ đã lên đạn thì giữ)
+            } else if (!unit.isUsingItem() && !loaded && cooldown <= lead()) {
+                if (cooldown < lead() - 2) cooldown = lead();                 // vừa vào tầm: vẫn kéo đủ rồi mới bắn
+                unit.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+            } else if (xb && unit.isUsingItem() && !loaded && unit.getTicksUsingItem() >= lead() - 6) {
+                unit.stopUsingItem();                                         // nỏ: lên dây xong -> hiện mũi tên, giữ trong tư thế ngắm
+                net.minecraft.world.item.CrossbowItem.setCharged(st, true);
+            }
+        }
+        if (--cooldown <= 0 && ready) {
+            if (launcher()) releaseLauncher();
+            shoot(target);
+            cooldown = Math.max(5, (int) Math.round(type.shootInterval / (1.0D + unit.getCivRate())));
+        }
+    }
+
+    private static final float SHOTGUN_RANGE = 10.0F;
+
+    private boolean shotgun() { return type.id.equals("huo_hu_gunner"); }
+
+    /** Huo Hu Gunner: chùm 5 viên đạn chì toả hình nón; sát thương mỗi viên giảm theo khoảng cách (gần x1.7 -> xa x0.35). */
+    private void shootShotgun(LivingEntity target) {
+        double d = Math.sqrt(unit.distanceToSqr(target));
+        double mult = Math.max(0.35D, Math.min(1.7D, 1.7D - 1.35D * (d - 2.0D) / (SHOTGUN_RANGE - 2.0D)));
+        double base = (type.projDamage + unit.getSmithProj()) * mult;
+        double dx = target.getX() - unit.getX();
+        double dz = target.getZ() - unit.getZ();
+        for (int n = 0; n < 5; n++) {
+            ThrownJavelin pellet = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), base).withKind(2, Items.CHARCOAL);
+            pellet.pickup = AbstractArrow.Pickup.DISALLOWED;
+            double dy = target.getEyeY() - 1.1D - pellet.getY();
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            pellet.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
+            unit.level().addFreshEntity(pellet);
+        }
+        if (unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            Vec3 look = unit.getLookAngle();
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 10, 0.15D, 0.12D, 0.15D, 0.03D);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 6, 0.1D, 0.08D, 0.1D, 0.05D);
+        }
+        com.aoe2mod.entity.ShotFx.shoot(unit, UnitType.Style.CANNON, true);
+        unit.playSound(SoundEvents.GENERIC_EXPLODE, 0.7F, 1.3F);
+    }
+
+    private void shoot(LivingEntity target) {
+        if (shotgun()) { shootShotgun(target); return; }
+        int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : 1;                  // Chu Ko Nu: 3 mũi tên mỗi loạt
+        for (int n = 0; n < volley; n++) shootOne(target, n);
+    }
+
+    private void shootOne(LivingEntity target, int n) {
+        AbstractArrow proj;
+        if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {
+            Item javelin = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Aoe2Mod.MODID, type.weapon));
+            proj = new ThrownJavelin(unit.level(), unit, new ItemStack(javelin == null ? Items.AIR : javelin), type.projDamage + unit.getSmithProj())
+                    .withKind(type.style == UnitType.Style.AXE ? 1 : 0, javelin == null ? Items.AIR : javelin);      // rìu xoay tròn, lao bay thẳng
+        } else if (type.style == UnitType.Style.CANNON) {
+            proj = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), type.projDamage + unit.getSmithProj()).withKind(2, Items.CHARCOAL);   // đạn chì + khói
+            if (unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                Vec3 look = unit.getLookAngle();
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 6, 0.1D, 0.1D, 0.1D, 0.02D);
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 3, 0.05D, 0.05D, 0.05D, 0.01D);
+            }
+        } else {
+            proj = new Arrow(unit.level(), unit);
+            proj.setBaseDamage(n > 0 && type.tags.contains("ship_longship") ? 0.5D : type.projDamage + unit.getSmithProj());             // cung/nỏ còn được nhân hệ số ở CombatEvents; Longship: 3 mũi phụ chỉ gây sát thương tối thiểu
+            // v125: bỏ knockback của đạn đại bác (lính không bị hất lùi)
+        }
+        proj.pickup = AbstractArrow.Pickup.DISALLOWED;
+        double dx = target.getX() - unit.getX();
+        double dy = target.getEyeY() - 1.1D - proj.getY();
+        double dz = target.getZ() - unit.getZ();
+        if (n > 0 || type.id.endsWith("chu_ko_nu")) {      // (Longship cũng xoè quạt)                       // Chu Ko Nu: xoè quạt 3 mũi tên (-8°, 0, +8°) để thấy rõ nhiều mũi
+            double ang = Math.toRadians(n == 0 ? 0.0D : (n % 2 == 1 ? 8.0D : -8.0D) * ((n + 1) / 2));
+            double c = Math.cos(ang), sn = Math.sin(ang);
+            double rx = dx * c - dz * sn, rz = dx * sn + dz * c;
+            dx = rx; dz = rz;
+            proj.setPos(proj.getX(), proj.getY() + (n == 0 ? 0.0D : 0.08D * n), proj.getZ());
+        }
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        proj.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
+        if (type.style != UnitType.Style.CANNON) com.aoe2mod.entity.ChemistryFx.track(unit, proj);   // Chemistry: tia lửa ở đầu mũi tên / lao (trừ đơn vị súng)
+        if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // chớp nòng / tia gió lúc bắn
+        if (n > 0) {
+            level0(unit).addFreshEntity(proj);                              // mũi tên phụ của Chu Ko Nu: không thêm tiếng bắn
+            return;
+        }
+        SoundEvent sound = switch (type.style) {
+            case CANNON -> SoundEvents.GENERIC_EXPLODE;
+            case CROSSBOW -> SoundEvents.CROSSBOW_SHOOT;
+            case JAVELIN, AXE -> SoundEvents.TRIDENT_THROW;
+            default -> SoundEvents.ARROW_SHOOT;
+        };
+        unit.playSound(sound, type.style == UnitType.Style.CANNON ? 0.5F : 1.0F,
+                1.0F / (unit.getRandom().nextFloat() * 0.4F + 0.8F));
+        unit.level().addFreshEntity(proj);
+    }
+
+    private static net.minecraft.world.level.Level level0(AoeUnitEntity u) { return u.level(); }
+}

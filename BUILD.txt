@@ -1,0 +1,8 @@
+Build (needs JDK 17 and internet access):
+  Windows:  gradlew.bat build        -> jar in build/libs/
+            gradlew.bat runClient    -> launch Minecraft with the mod
+  Linux/Mac: ./gradlew build  /  ./gradlew runClient
+First run downloads Gradle 8.8, Forge 47.4.28 and Minecraft (several minutes).
+IntelliJ: open this folder as a Gradle project, wait for sync, run "runClient".
+If compile errors appear, send me the log and I will fix them.
+To regenerate resources after editing tools/: python3 tools/build_all.py

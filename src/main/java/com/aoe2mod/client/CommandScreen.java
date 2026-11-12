@@ -1,0 +1,2058 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.building.Building;
+import com.aoe2mod.building.BuildingPlacement;
+import com.aoe2mod.economy.AreaKind;
+import com.aoe2mod.economy.TrainRecipe;
+import com.aoe2mod.entity.AoeUnitEntity;
+import com.aoe2mod.entity.VillagerUnit;
+import com.aoe2mod.entity.WildGameEntity;
+import com.aoe2mod.item.BuildingItem;
+import com.aoe2mod.network.ModNetwork;
+import com.aoe2mod.tech.Age;
+import com.aoe2mod.tech.ClientTech;
+import com.aoe2mod.tech.QueueItems;
+import com.aoe2mod.tech.Tech;
+import com.aoe2mod.tech.Techs;
+import com.aoe2mod.unit.UnitCommand;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Chế độ chỉ huy (phím G). Ở thế giới RTS đây là giao diện camera RTS: kéo chuột trái chọn lính/dân, chuột phải ra lệnh
+ * (đi / tấn công / chặt, đào, săn cho dân làng), nhấp công trình để huấn luyện, thanh dưới đáy có lệnh và menu xây công trình
+ * (chọn công trình rồi nhấp ra đất để đặt, R xoay). Ở Phiêu lưu vẫn là chế độ chỉ huy cũ (đi bằng WASD, xoay bằng mũi tên).
+ */
+public class CommandScreen extends Screen {
+    /** Lính / dân đang chọn (giữ lại giữa các lần mở). */
+    private static final Set<Integer> SELECTED = new LinkedHashSet<>();
+    private static final int GREEN = 0xFF55FF55;
+    private static final int PANEL_H = 80;
+    private static final int MINIMAP_W = 110;            // chừa chỗ cho minimap ở góc dưới phải
+
+    private boolean dragging;
+    private double dragX0, dragY0, mouseX, mouseY;
+    private long lastClickTime;
+    private int lastClickId = -1;
+    private Vec3 marker;
+    private boolean markerAttack;
+    private int markerEntity = -1;          // v287: mục tiêu tấn công còn sống => mũi đỏ bám theo nó
+    private long markerTime;
+    private boolean confirmDisband;
+    private Button disbandButton;
+    private Button farmButton, plantButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
+    private long plantConfirmUntil;
+    private boolean buildOpen;
+    /** Tab menu xây: 0 = dân sự, 1 = quân sự (như AoE2). */
+    private static int buildTab;
+
+    private void toggleBuild(int tab) {
+        if (buildOpen && buildTab == tab) buildOpen = false;
+        else { buildOpen = true; buildTab = tab; }
+        RtsPlacement.stop();
+        rebuildWidgets();
+    }
+
+    private static boolean military(Building b) {
+        return switch (b.core) {
+            case BARRACKS, ARCHERY_RANGE, STABLE, XENON_HOSPITAL, SIEGE_WORKSHOP, CASTLE, WATCH_TOWER, GUARD_TOWER, KEEP, BOMBARD_TOWER, DOCK,
+                 PALISADE_WALL, STONE_WALL, FORTIFIED_WALL, PALISADE_GATE, STONE_GATE -> true;
+            default -> false;
+        };
+    }
+
+    private static Building[] tabList() {
+        return java.util.Arrays.stream(Building.values()).filter(b -> military(b) == (buildTab == 1) && !superseded(b) && !civLacks(b)).toArray(Building[]::new);
+    }
+
+    /** Công trình cũ đã được nâng cấp thì ẩn khỏi menu xây (công trình đã xây vẫn còn): Watch Tower -> Guard Tower -> Keep, Stone Wall -> Fortified Wall. */
+    /** Công trình riêng của civ khác (vd. Xenon Hospital chỉ Byzantines) thì ẩn khỏi menu xây. */
+    private static boolean civLacks(Building b) {
+        com.aoe2mod.civ.Civ c = com.aoe2mod.civ.Civ.byId(ClientTech.civ);
+        return c != null && !c.has(b.id);
+    }
+
+    private static boolean superseded(Building b) {
+        return switch (b) {
+            case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");
+            case GUARD_TOWER -> ClientTech.techs.contains("keep");
+            case STONE_WALL -> ClientTech.techs.contains("fortified_wall");
+            default -> false;
+        };
+    }
+
+    /** MỘT nút đổi qua lại giữa công trình dân sự và quân sự (như AoE2): nhãn là trang sẽ chuyển tới, chú thích cho biết đang xem trang nào. */
+    private void addTabButtons(int x, int y, int w, int h, List<net.minecraft.client.gui.components.AbstractWidget> into, boolean shortLabel) {
+        int other = 1 - buildTab;
+        String key = other == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military";
+        Component label = Component.literal("<> ").append(Component.translatable(key + (shortLabel ? ".short" : ""))).withStyle(net.minecraft.ChatFormatting.YELLOW);
+        Button bt = Button.builder(label, b -> { buildTab = 1 - buildTab; rebuildWidgets(); })
+                .bounds(x, y, w * 2 + 2, h)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.aoe2.build.tab.switch",
+                        Component.translatable(key),
+                        Component.translatable(buildTab == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military")))).build();
+        addRenderableWidget(bt);
+        if (into != null) into.add(bt);
+    }
+    private boolean minimapDrag;
+    private LivingEntity hoverEntity;
+    private int camDrag;                          // 0 không; 1 = Alt+chuột trái kéo bản đồ; 2 = xoay camera
+    private static final java.util.List<Set<Integer>> GROUPS = new ArrayList<>();
+    private int lastGroupKey;
+    private long lastGroupTime;
+    private static final int POP_COLS = 6;
+    private Button idleButton;
+    private int idleCount;
+    private boolean builtForBuilding;            // bảng lệnh đang dựng cho chế độ công trình hay chế độ lính
+    private List<Component> hoverTip;            // chú thích vẽ sau cùng (trên mọi thứ)
+    private final List<net.minecraft.client.gui.components.AbstractWidget> villagerWidgets = new ArrayList<>();   // nút riêng khi chỉ chọn dân làng (Stop, Farm)
+    private Button buildButton, milButton;
+    private int bgCell = 26, bgCols = 7;                                                                      // lưới biểu tượng công trình khi chọn dân làng
+    private final List<net.minecraft.client.gui.components.AbstractWidget> panelWidgets = new ArrayList<>();   // nút của bảng dưới: ẩn khi không chọn gì
+    private final long openedAt = System.currentTimeMillis();                                                  // gợi ý phím chỉ hiện ít giây đầu
+
+    public CommandScreen() {
+        super(Component.translatable("gui.aoe2.command.title"));
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override public void renderBackground(GuiGraphics g) {}          // không làm tối màn hình
+
+    public static boolean isSelected(int id) { return SELECTED.contains(id); }
+
+    public static void clearSelection() { SELECTED.clear(); }
+
+    /** Camera RTS đang bị kéo bằng chuột (Alt+chuột trái/phải, chuột giữa): tắt cuộn mép màn hình. */
+    public boolean cameraDragging() { return camDrag != 0; }
+
+    private static boolean rts() { return com.aoe2mod.play.PlayStyle.client == com.aoe2mod.play.PlayStyle.RTS; }
+
+    private int panelTop() { return height - PANEL_H; }
+    private int panelRight() { return width - MINIMAP_W; }
+
+    // ---- bố cục kiểu RoN: thẻ lưới ô icon 24px ở góc dưới trái, khung thông tin bên phải thẻ, cột nút ở mép phải
+    private static final int BC = 16;                   // v413: ô công trình (menu xây + lưới dân làng) 16px, icon 14px; ô huấn luyện giữ GC vì vẽ vật phẩm 16px
+    private static final int GC = 18;                    // v404: ô lưới cỡ một ô inventory (trước 24)
+    private static final int CARD_H = 72;                // chiều cao khung thẻ giữ nguyên (khung thông tin bên phải cần 72px)
+    private int entryCount;                                  // số ô huấn luyện / nghiên cứu của công trình đang chọn (cache từ buildingEntries)
+    private int cardX() { return 4; }
+    private int cardY() { return height - 4 - CARD_H; }
+    private int cardCols() {
+        if (rts() && builtForBuilding && ClientBuilding.active()) return Math.max(6, Math.min(Math.max(9, (panelRight() - 8 - 180) / GC), (entryCount + 2) / 3));     // v302: University có nhiều tech: rộng tối đa theo màn hình
+        return villagerMode() ? 6 : 3;
+    }
+    private int infoX() { return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0); }
+    private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
+    /** Hàng nút nhỏ ngang ở góc trên phải (16px, cách 2px): Build, Diplomacy, Idle, Civ info, (Rally). i = 0 là nút ngoài cùng bên phải. */
+    private static final int BTN = 16, BTN_GAP = 2, BTN_COUNT = 5;
+    private int rowX(int i) { return width - 4 - BTN - i * (BTN + BTN_GAP); }
+
+    /**
+     * Kiểu RoN: bảng lệnh phía dưới chỉ hiện khi đang chọn lính / công trình (hoặc đang mở menu xây, đang đặt công trình, đặt điểm tập hợp).
+     * Không chọn gì thì chỉ còn dải nhỏ ba nút (Build, Diplomacy, Idle) cạnh minimap, để khung chat ở góc dưới trái không bị che.
+     */
+    private boolean panelShown() {
+        return !rts() || !SELECTED.isEmpty() || ClientBuilding.active() || RtsPlacement.active() || RtsRally.armed;           // v412: mở menu xây không còn tự bật cả bảng dưới
+    }
+
+    /** v412: hai nút xây (xẻng / kiếm) ở góc dưới trái: ngay trên bảng lệnh khi có bảng, sát đáy khi không chọn gì. */
+    private int bbY() { return panelShown() ? cardY() - BTN - 2 : height - 4 - BTN; }
+
+    /** Chỉ chọn dân làng (không lẫn lính): bảng dưới hiện lưới biểu tượng công trình (như thanh build của RoN) thay cho nút lệnh lính. */
+    private boolean villagerMode() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!rts() || mc.level == null || builtForBuilding || SELECTED.isEmpty()) return false;
+        for (int id : SELECTED) if (!(mc.level.getEntity(id) instanceof VillagerUnit)) return false;
+        return true;
+    }
+
+    /** Chat mở từ màn chỉ huy: bỏ ký tự của chính phím mở chat (T, /) lọt vào ô nhập ngay sau khi mở. */
+    private static class RtsChatScreen extends net.minecraft.client.gui.screens.ChatScreen {
+        private final long openedAt = System.currentTimeMillis();
+
+        private final net.minecraft.client.gui.screens.Screen parent;
+
+        RtsChatScreen(String initial, net.minecraft.client.gui.screens.Screen parent) { super(initial); this.parent = parent; }
+
+        /** v287: đóng chat (Enter / Esc) thì quay lại NGAY đúng màn chỉ huy cũ, không để một tick không có màn hình (con trỏ bị khoá, bấm chuột không vào được). */
+        @Override
+        public boolean keyPressed(int key, int scan, int mods) {
+            boolean r = super.keyPressed(key, scan, mods);
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen == null && parent != null && RtsCamera.active) {
+                org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] chat closed: back to the command screen at once", com.aoe2mod.Aoe2Mod.BUILD);
+                mc.setScreen(parent);
+            }
+            return r;
+        }
+
+        @Override
+        public boolean charTyped(char c, int mods) {
+            if (System.currentTimeMillis() - openedAt < 60L) return true;
+            return super.charTyped(c, mods);
+        }
+    }
+
+    private int bgRows = 2;
+
+    private void layoutBuildGrid() {
+        bgCell = BC;
+        bgCols = 6;
+        bgRows = (tabList().length + bgCols - 1) / bgCols;
+    }
+
+    private int bgY() { return cardY(); }
+
+    /** Biểu tượng công trình 32x32 (render isometric của chính công trình), thu / phóng về size x size. */
+    private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
+        g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+    }
+
+    private Building gridAt(double mx, double my) {
+        int cx = (int) Math.floor((mx - gridX()) / bgCell), cy = (int) Math.floor((my - bgY()) / bgCell);
+        if (cx < 0 || cx >= bgCols || cy < 0) return null;
+        int i = cy * bgCols + cx;
+        Building[] all = tabList();
+        return i < all.length ? all[i] : null;
+    }
+
+    /** Lý do chưa xây được công trình (Age, civ không có, chưa nghiên cứu tech University); rỗng nếu xây được. */
+    private static List<Component> lockLines(Building bd) {
+        List<Component> out = new ArrayList<>();
+        int need = Techs.buildingAge(bd.core);
+        if (ClientTech.age < need) {
+            out.add(Component.translatable("gui.aoe2.tech.need_age", Component.translatable("age.aoe2." + Age.byOrdinal(need).key)).withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        if (!ClientTech.civHas(bd.id)) out.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));
+        com.aoe2mod.economy.AreaKind needB = Techs.requiredBuilding(bd.core);
+        if (needB != null && ClientTech.buildings.getOrDefault(needB.id, 0) <= 0) {
+            out.add(Component.translatable("gui.aoe2.build.need_building", Component.translatable("item.aoe2." + needB.id.replace("_core", ""))).withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        String req = Techs.requiredTech(bd.core);
+        if (req != null && !ClientTech.techs.contains(req)) {
+            out.add(Component.translatable("gui.aoe2.build.need_tech", Component.translatable("tech.aoe2." + req)).withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        return out;
+    }
+
+    private void drawBuildGrid(GuiGraphics g, int mx, int my) {
+        Building[] all = tabList();
+        Building hover = gridAt(mx, my);
+        for (int i = 0; i < all.length; i++) {
+            Building bd = all[i];
+            int cx = gridX() + (i % bgCols) * bgCell, cy = bgY() + (i / bgCols) * bgCell;
+            boolean locked = !lockLines(bd).isEmpty(), poor = !canAfford(bd);
+            boolean cur = RtsPlacement.building == bd;
+            g.fill(cx, cy, cx + bgCell - 2, cy + bgCell - 2, cur ? 0xFF5A6A2A : bd == hover ? 0xFF5A4424 : 0xFF2A1E10);
+            outline(g, cx, cy, cx + bgCell - 3, cy + bgCell - 3, cur ? GREEN : bd == hover ? 0xFFE9C46A : 0xFF4A3820);
+            drawBuildingIcon(g, bd, cx, cy, bgCell - 2);
+            if (locked || poor) g.fill(cx + 1, cy + 1, cx + bgCell - 3, cy + bgCell - 3, locked ? 0xAA000000 : 0x66400000);
+            if (locked) g.drawCenteredString(font, "x", cx + bgCell / 2 - 1, cy + bgCell / 2 - 4, 0xFFFF6060);
+            if (bd == hover) {
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable("item.aoe2." + bd.id).withStyle(net.minecraft.ChatFormatting.GOLD));
+                tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
+                tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                tip.addAll(lockLines(bd));
+                hoverTip = tip;
+            }
+        }
+    }
+
+    private boolean overUi(double mx, double my) {
+        if (panelShown() && my >= cardY() - 2 && mx <= uiRight()) return true;
+        if (rts() && mx >= rowX(BTN_COUNT - 1) - 2 && my <= 4 + BTN + 2) return true;
+        if (rts() && mx <= 4 + 2 * BTN + BTN_GAP + 2 && my >= bbY() - 2 && my <= bbY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
+        if (Minimap.contains(mx, my, width, height)) return true;
+        if (buildOpen) return mx >= popX() && mx <= popX() + popW() && my >= popY() && my < bbY() - 2;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ nút lệnh
+    @Override
+    protected void init() {
+        if (rts() && !RtsCamera.active) RtsCamera.enter();
+        int top = panelTop();
+        int gap = 2;
+        int x0 = cardX();
+        int y0 = cardY();
+        builtForBuilding = ClientBuilding.active();
+        panelWidgets.clear();
+        int widgetsBefore = children().size();
+        // lưới lệnh 3 cột x 3 hàng: [Follow Hold Roam] [Stop Disband Farm] [Aggro Defend Passive]
+        String[][] cmd = {{"follow", "hold", "wander"}, {"stop", "disband", "farm"}, {"aggressive", "defensive", "passive"}};
+        final int cs = GC - 2;                              // v404: nút lệnh cùng cỡ ô lưới
+        for (int r = 0; r < 3 && !builtForBuilding; r++) {
+            for (int c = 0; c < 3; c++) {
+                String key = cmd[r][c];
+                int bx = x0 + c * (cs + gap), by = y0 + r * (cs + gap);
+                Component label = Component.translatable("gui.aoe2.panel." + key);
+                Component desc = Component.translatable("gui.aoe2.panel." + key + ".tip");
+                switch (key) {
+                    case "follow", "hold", "wander" -> {
+                        final int act = UnitCommand.valueOf(key.equals("follow") ? "FOLLOW" : key.equals("hold") ? "HOLD" : "WANDER").ordinal();
+                        addRenderableWidget(new IconButton(bx, by, cs, key, label, desc, b -> send(act, BlockPos.ZERO, -1)));
+                    }
+                    case "stop" -> addRenderableWidget(new IconButton(bx, by, cs, key, label, desc, b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1)));
+                    case "disband" -> disbandButton = addRenderableWidget(new IconButton(bx, by, cs, key, label, desc, b -> {
+                        if (!confirmDisband) {
+                            confirmDisband = true;
+                            b.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.panel.disband_confirm", SELECTED.size()).withStyle(net.minecraft.ChatFormatting.RED)));
+                        } else {
+                            send(ModNetwork.UnitOrder.DISBAND, BlockPos.ZERO, -1);
+                            SELECTED.clear();
+                            confirmDisband = false;
+                            b.setTooltip(Tooltip.create(label));
+                        }
+                    }));
+                    case "farm" -> {
+                        if (rts()) farmButton = addRenderableWidget(new IconButton(bx, by, cs, key, label, Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
+                        plantButton = addRenderableWidget(new IconButton(bx, by, cs, "plant", Component.translatable("gui.aoe2.panel.plant"),
+                                Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
+                            long now = System.currentTimeMillis();
+                            if (now > plantConfirmUntil) {
+                                plantConfirmUntil = now + 4000L;
+                                Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.panel.plant.confirm"), true);
+                            } else {
+                                plantConfirmUntil = 0L;
+                                send(ModNetwork.GroupOrder.PLANT, BlockPos.ZERO, -1);
+                            }
+                        }));
+                        plantButton.visible = false;
+                    }
+                    default -> {
+                        final int act = ModNetwork.UnitOrder.STANCE_BASE + (key.equals("aggressive") ? 0 : key.equals("defensive") ? 1 : 2);
+                        addRenderableWidget(new IconButton(bx, by, cs, key, label, desc, b -> send(act, BlockPos.ZERO, -1)));
+                    }
+                }
+            }
+        }
+        for (int i = widgetsBefore; i < children().size(); i++) {
+            if (children().get(i) instanceof net.minecraft.client.gui.components.AbstractWidget w) panelWidgets.add(w);
+        }
+        villagerWidgets.clear();
+        if (rts() && !builtForBuilding) {
+            layoutBuildGrid();
+            int vx = gridX() + bgCols * bgCell + 3;
+            addTabButtons(vx, y0 + 50, 22, 11, villagerWidgets, true);
+            {
+                villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0, 22, "stop", Component.translatable("gui.aoe2.panel.stop"),
+                        Component.translatable("gui.aoe2.panel.stop.tip"), b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1))));
+                villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0 + 24, 22, "farm", Component.translatable("gui.aoe2.panel.farm"),
+                        Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm())));
+            }
+        }
+        if (rts()) {
+            // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
+            buildButton = addRenderableWidget(new IconButton(4, bbY(), BTN, "build_civ", Component.translatable("gui.aoe2.command.build"),
+                    Component.translatable("gui.aoe2.command.build_tip"), b -> toggleBuild(0)));
+            milButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, bbY(), BTN, "build_mil", Component.translatable("gui.aoe2.command.build_mil"),
+                    Component.translatable("gui.aoe2.command.build_mil_tip"), b -> toggleBuild(1)));
+            // v440: command block ở góc trên phải ngoài cùng: về phòng chờ (xem bản đồ, chat); trận vẫn chạy, đóng thì quay lại đây
+            addRenderableWidget(new IconButton(rowX(0), 4, BTN, "lobby", Component.translatable("gui.aoe2.lobby.button"),
+                    Component.translatable("gui.aoe2.lobby.button_tip"), b -> ClientMatch.openLobbyPeek(this)));
+            addRenderableWidget(new IconButton(rowX(1), 4, BTN, "diplomacy", Component.translatable("gui.aoe2.diplomacy.name"),
+                    Component.translatable("gui.aoe2.diplomacy.button_tip"), b -> CivKeys.ForgeBus.requestDiplomacy()));
+            addRenderableWidget(new IconButton(rowX(3), 4, BTN, "civinfo", Component.translatable("gui.aoe2.civinfo.button"),
+                    Component.translatable("gui.aoe2.civinfo.button_tip"), b -> minecraft.setScreen(new CivInfoScreen(this))));
+            idleCount = idleVillagers().size();
+            idleButton = addRenderableWidget(new IconButton(rowX(2), 4, BTN, "idle", Component.translatable("gui.aoe2.command.idle", idleVillagers().size()),
+                    Component.translatable("gui.aoe2.command.idle_tip"), b -> selectIdle()));
+            if (builtForBuilding && TrainRecipe.trains(ClientBuilding.kind)) {
+                // điểm tập hợp của công trình đang chọn (Shift + bấm = xóa)
+                IconButton rb = addRenderableWidget(new IconButton(rowX(4), 4, BTN, "rally", Component.translatable("gui.aoe2.rally.button"),
+                        Component.translatable("gui.aoe2.rally.button_tip"), b -> {
+                    if (hasShiftDown()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(ClientBuilding.pos, true, BlockPos.ZERO));
+                    else RtsRally.armed = true;
+                }));
+                panelWidgets.add(rb);
+            }
+        }
+    }
+
+    /** Server gửi lại thông tin công trình đang chọn: dựng lại thanh dưới nếu vừa vào / ra chế độ công trình. */
+    public void onBuildingChanged() {
+        if (builtForBuilding != ClientBuilding.active()) rebuildWidgets();
+    }
+
+    // ------------------------------------------------------------------ bảng huấn luyện của công trình (trên thanh dưới)
+    private record Entry(String order, String unit, ItemStack icon, List<Component> tip, boolean locked, boolean poor, String badge, int badgeColor) {
+        Entry(String order, String unit, ItemStack icon, List<Component> tip, boolean locked, boolean poor) { this(order, unit, icon, tip, locked, poor, null, 0); }
+    }
+
+    private static final String[] MKT_RES = {"food", "wood", "stone"};
+    private static final net.minecraft.world.item.Item[] MKT_ITEM = {Items.WHEAT, Items.OAK_LOG, Items.COBBLESTONE};
+
+    /** Ô của chợ: mua, bán 100 tài nguyên (tribute nằm ở bảng ngoại giao, phím O). */
+    private void marketEntries(List<Entry> out) {
+        final net.minecraft.ChatFormatting g = net.minecraft.ChatFormatting.GRAY;
+        for (int i = 0; i < 3; i++) {
+            int base = ClientMarket.base(i);
+            int cost = com.aoe2mod.market.MarketData.buyPrice(base, ClientMarket.tradeFee);
+            boolean poor = ClientResources.get(2) < cost;
+            List<Component> tip = new ArrayList<>();
+            Component res = Component.translatable("gui.aoe2.res." + MKT_RES[i]);
+            tip.add(Component.translatable("gui.aoe2.market.buy", res, cost).withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(Component.translatable("gui.aoe2.market.base", base).withStyle(poor ? net.minecraft.ChatFormatting.RED : g));
+            out.add(new Entry("mkt:b:" + MKT_RES[i], null, new ItemStack(MKT_ITEM[i]), tip, false, poor, "+", 0xFF7CFC00));
+        }
+        for (int i = 0; i < 3; i++) {
+            int base = ClientMarket.base(i);
+            int gain = com.aoe2mod.market.MarketData.sellPrice(base, ClientMarket.tradeFee);
+            boolean poor = ClientResources.get(i == 0 ? 0 : i == 1 ? 1 : 3) < 100;
+            List<Component> tip = new ArrayList<>();
+            Component res = Component.translatable("gui.aoe2.res." + MKT_RES[i]);
+            tip.add(Component.translatable("gui.aoe2.market.sell", res, gain).withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(Component.translatable("gui.aoe2.market.base", base).withStyle(poor ? net.minecraft.ChatFormatting.RED : g));
+            out.add(new Entry("mkt:s:" + MKT_RES[i], null, new ItemStack(MKT_ITEM[i]), tip, false, poor, "-", 0xFFFF6060));
+        }
+    }
+
+    private static boolean affordable(int food, int wood, int gold, int stone) {
+        return ClientResources.get(0) >= food && ClientResources.get(1) >= wood && ClientResources.get(2) >= gold && ClientResources.get(3) >= stone;
+    }
+
+    private List<Entry> buildingEntries() {
+        List<Entry> out = new ArrayList<>();
+        AreaKind kind = ClientBuilding.kind;
+        for (TrainRecipe r : TrainRecipe.forKind(kind)) {
+            String unit = r.id().equals("villager") ? r.id() : Techs.resolve(ClientTech.techs, r.id());
+            boolean noCiv = !ClientTech.civHas(r.id());
+            if (noCiv || TrainRecipe.needsTech(kind, r.id(), ClientTech.techs) || TrainRecipe.civBlocked(kind, r.id(), ClientTech.civ)) continue;     // đơn vị civ này không có (hoặc chưa mở khoá, vd Huskarl ở Barracks cần Anarchy): ẩn hẳn
+            boolean locked = ClientTech.age < r.minAge() || noCiv;
+            int[] rc = com.aoe2mod.tech.MilTech.shown(r.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);      // giá thật sau mọi giảm giá (civ, công nghệ), đúng như server trừ
+            if (rc == null) rc = new int[]{r.food(), r.wood(), r.gold(), r.stone(), r.ticks()};
+            boolean poor = !affordable(rc[0], rc[1], rc[2], rc[3]);
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.translatable("entity.aoe2." + unit).withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(Component.literal(TrainScreen.costText(new int[]{rc[0], rc[1], rc[2], rc[3]}) + "  -  " + (Math.max(1, rc[4]) / 20) + "s")
+                    .withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
+            if (noCiv) tip.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));
+            else if (locked) tip.add(Component.translatable("gui.aoe2.tech.need_age", TrainScreen.ageName(r.minAge())).withStyle(net.minecraft.ChatFormatting.RED));
+            tip.addAll(UnitStats.recipeStats(unit));
+            out.add(new Entry(r.id(), UnitStats.hasIcon(unit) ? unit : null, UnitStats.iconOfUnit(unit), tip, locked, poor));
+        }
+        if (kind == AreaKind.MARKET) marketEntries(out);
+        for (Tech t : TrainScreen.visibleTechs(kind)) {
+            String lock = TrainScreen.lockReason(t);
+            int[] tc = com.aoe2mod.tech.MilTech.shown(Techs.PREFIX + t.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);
+            if (tc == null) tc = new int[]{t.food(), t.wood(), t.gold(), t.stone(), t.ticks()};
+            boolean poor = !affordable(tc[0], tc[1], tc[2], tc[3]);
+            List<Component> tip = new ArrayList<>();
+            tip.add(QueueItems.techName(t).copy().withStyle(net.minecraft.ChatFormatting.AQUA));
+            tip.add(Component.literal(TrainScreen.costText(new int[]{tc[0], tc[1], tc[2], tc[3]}) + "  -  " + (Math.max(1, tc[4]) / 20) + "s")
+                    .withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
+            Component desc = QueueItems.techDesc(t);
+            if (desc != null) tip.add(desc.copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+            if (lock != null) tip.add(Component.literal(lock).withStyle(net.minecraft.ChatFormatting.RED));
+            out.add(new Entry(Techs.PREFIX + t.id(), "tech/" + t.id(), techIcon(t), tip, lock != null, poor));
+        }
+        entryCount = out.size();
+        return out;
+    }
+
+    private int gridX() { return cardX(); }
+    private int gridY() { return cardY(); }
+    /** Quá nhiều ô cho 3 hàng: thu nhỏ ô (tối thiểu 14px) và thêm cột để mọi công nghệ đều hiện và bấm được (v302). */
+    private int gridCell(int n) {
+        int need = (n + 2) / 3, cols = cardCols();
+        return need <= cols ? GC : Math.max(14, cols * GC / need);
+    }
+    private int gridCols(int n) { return Math.max(cardCols(), (n + 2) / 3); }
+
+    private int entryAt(double mx, double my, int n) {
+        int cell = gridCell(n), cols = gridCols(n);
+        int cx = (int) Math.floor((mx - gridX()) / cell), cy = (int) Math.floor((my - gridY()) / cell);
+        if (cx < 0 || cx >= cols || cy < 0 || cy >= 3) return -1;
+        int i = cy * cols + cx;
+        return i < n ? i : -1;
+    }
+
+    /** Ô hàng đợi (biểu tượng nhỏ trong ô thông tin bên trái) dưới con trỏ, hoặc -1. */
+    private static final int QS = 18;
+    private int queueX() { return infoX() + 44; }
+    private int queueY() { return cardY() + 12; }
+    private int queueSlots() { return Math.min(ClientBuilding.queue.size(), 7); }
+
+    private int queueSlotAt(double mx, double my) {
+        if (my < queueY() || my >= queueY() + 16) return -1;
+        int i = (int) Math.floor((mx - queueX()) / (double) QS);
+        return i >= 0 && i < queueSlots() ? i : -1;
+    }
+
+    /** Id đơn vị của một mục hàng đợi (null nếu là nghiên cứu). */
+    private static String queueUnit(String item) {
+        if (QueueItems.isTech(item)) {
+            Tech t = QueueItems.tech(item);
+            return t == null ? null : "tech/" + t.id();
+        }
+        String u = item.equals("villager") ? item : Techs.resolve(ClientTech.techs, item);
+        return UnitStats.hasIcon(u) ? u : null;
+    }
+
+    /** Biểu tượng công nghệ: đồng hồ = lên Age, vật phẩm theo loại với công nghệ Blacksmith, sách = nâng cấp lính. */
+    private static ItemStack techIcon(Tech t) {
+        if (t.isAge()) return new ItemStack(Items.CLOCK);
+        net.minecraft.world.item.Item it = com.aoe2mod.tech.SmithBonuses.icon(t.id());
+        if (it == null && t.building() == AreaKind.MARKET) {
+            it = switch (t.id()) {
+                case "caravan" -> Items.MINECART;
+                case "coinage" -> Items.GOLD_NUGGET;
+                case "banking" -> Items.GOLD_BLOCK;
+                default -> Items.EMERALD;
+            };
+        }
+        return new ItemStack(it != null ? it : Items.BOOK);
+    }
+
+    private static ItemStack iconOfQueue(String item) {
+        if (QueueItems.isTech(item)) {
+            Tech t = QueueItems.tech(item);
+            return t == null ? new ItemStack(Items.BOOK) : techIcon(t);
+        }
+        return UnitStats.iconOfUnit(item.equals("villager") ? item : Techs.resolve(ClientTech.techs, item));
+    }
+
+    private static final int GATE_BTN_W = 120;
+
+    private boolean overGateButton(double mx, double my) {
+        int qx = queueX(), qy = queueY();
+        return mx >= qx && mx < qx + GATE_BTN_W && my >= qy + 2 && my < qy + 20;
+    }
+
+    /** Dòng đồn trú dưới thông tin công trình (số lính / sức chứa; bấm để thả hết). */
+    private boolean overGarrisonLine(double mx, double my) {
+        if (com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind) <= 0 || !com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) return false;
+        int qx = queueX(), qy = queueY();
+        return mx >= qx && mx < qx + 170 && my >= qy + 50 && my < qy + 61;
+    }
+
+    private static int garrisonCountAt(BlockPos core) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && core != null && mc.level.getBlockEntity(core) instanceof com.aoe2mod.block.OwnedBlockEntity be ? be.getGarrisonCount() : 0;
+    }
+
+    private boolean clickBuildingPanel(double mx, double my, int button) {
+        if (button == 0 && overGarrisonLine(mx, my)) {
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
+            return true;
+        }
+        if (ClientBuilding.kind.isGate() && button == 0 && overGateButton(mx, my)) {            // v300: tự động -> giữ mở -> giữ đóng
+            int next = (Math.floorMod(ClientBuilding.progress, 3) + 1) % 3;
+            ClientBuilding.progress = next;
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.GateMode(ClientBuilding.pos, next));
+            return true;
+        }
+        int q = queueSlotAt(mx, my);
+        if (q >= 0) {
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.TrainOrder(ClientBuilding.pos, "", q));
+            return true;
+        }
+        List<Entry> entries = buildingEntries();
+        int i = entryAt(mx, my, entries.size());
+        if (i < 0) return false;
+        Entry e = entries.get(i);
+        if (button == 1) {                                         // chuột phải: hủy mục cuối cùng cùng loại trong hàng đợi
+            for (int k = ClientBuilding.queue.size() - 1; k >= 0; k--) {
+                if (ClientBuilding.queue.get(k).equals(e.order())) {
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.TrainOrder(ClientBuilding.pos, "", k));
+                    break;
+                }
+            }
+            return true;
+        }
+        if (e.locked()) {                                          // báo lý do thay vì im lặng (dòng đỏ cuối của chú thích)
+            if (!e.tip().isEmpty()) Minecraft.getInstance().player.displayClientMessage(e.tip().get(e.tip().size() - 1), true);
+            return true;
+        }
+        if (e.poor()) Minecraft.getInstance().player.displayClientMessage(Component.translatable("message.aoe2.train.cost"), true);
+        String order = e.order();
+        int times = hasShiftDown() && !e.order().startsWith(Techs.PREFIX) ? 5 : 1;
+        for (int k = 0; k < times; k++) ModNetwork.CHANNEL.sendToServer(new ModNetwork.TrainOrder(ClientBuilding.pos, order, -1));
+        return true;
+    }
+
+    private static Building buildingOfKind(AreaKind k) {
+        for (Building b : Building.values()) if (b.core == k) return b;
+        return null;
+    }
+
+    private void drawBuildingPanel(GuiGraphics g, int mx, int my) {
+        int ix = infoX(), cy = cardY();
+        // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("gui.aoe2.train.title." + ClientBuilding.kind.id).getString(), 170), ix, cy, 0xFFE9C46A, true);
+        g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
+        outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
+        Building own = buildingOfKind(ClientBuilding.kind);
+        if (own != null) drawBuildingIcon(g, own, ix + 4, cy + 15, 32);
+        int qx = queueX(), qy = queueY();
+        int[] arm = com.aoe2mod.building.BuildingHealth.armor(ClientBuilding.kind, ClientTech.techs);
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("gui.aoe2.building.stats",
+                Math.round(com.aoe2mod.building.BuildingHealth.maxHp(ClientBuilding.kind, ClientTech.techs) * com.aoe2mod.building.BuildingHealth.civMul(ClientTech.civ, ClientTech.age)), arm[0], arm[1]).getString(), 130), qx, qy + 42, 0xFFC9B79C, true);
+        if (com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) {
+            boolean hovG = overGarrisonLine(mx, my);
+            g.drawString(font, Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)),
+                    qx, qy + 51, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
+            if (hovG) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.garrison.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
+        }
+        if (ClientBuilding.kind.isGate() || ClientBuilding.kind.isWall()) {                  // v300: cổng / tường: không có hàng đợi; cổng có nút chế độ
+            if (ClientBuilding.kind.isGate()) {
+                boolean hov = overGateButton(mx, my);
+                g.fill(qx, qy + 2, qx + GATE_BTN_W, qy + 20, hov ? 0xFF7A5A28 : 0xFF4A3820);
+                outline(g, qx, qy + 2, qx + GATE_BTN_W - 1, qy + 19, 0xFFE9C46A);
+                g.drawString(font, Component.translatable("gui.aoe2.gate.mode", Component.translatable("gui.aoe2.gate.mode." + Math.floorMod(ClientBuilding.progress, 3))), qx + 5, qy + 7, 0xFFF4E4BC, true);
+                g.drawString(font, Component.translatable("gui.aoe2.gate.hint"), qx, qy + 26, 0xFFC9B79C, true);
+                if (hov) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.gate.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
+            }
+            return;
+        }
+        int slots = queueSlots();
+        int hq = queueSlotAt(mx, my);
+        for (int k = 0; k < slots; k++) {
+            int x = qx + k * QS;
+            g.fill(x, qy, x + 16, qy + 16, k == hq ? 0xFF7A5A28 : k == 0 ? 0xFF4A3820 : 0xB0140C06);
+            String qu = queueUnit(ClientBuilding.queue.get(k));
+            if (qu != null) UnitStats.drawIcon(g, qu, x, qy, 16);
+            else g.renderItem(iconOfQueue(ClientBuilding.queue.get(k)), x, qy);
+        }
+        if (ClientBuilding.queue.size() > slots) g.drawString(font, "+" + (ClientBuilding.queue.size() - slots), qx + slots * QS, qy + 4, 0xFFC9B79C, true);
+        if (!ClientBuilding.queue.isEmpty()) {
+            int[] c = QueueItems.cost(ClientBuilding.queue.get(0));
+            float f = c == null ? 0F : Math.min(1F, ClientBuilding.progress / (float) c[4]);
+            int bw = 7 * QS - 2;
+            g.fill(qx, qy + 20, qx + bw, qy + 26, 0xFF0E0904);
+            g.fill(qx + 1, qy + 21, qx + 1 + (int) ((bw - 2) * f), qy + 25, 0xFF6BA84A);
+        }
+        g.drawString(font, Component.translatable("gui.aoe2.train.q_short", ClientBuilding.queue.size(), com.aoe2mod.block.OwnedBlockEntity.MAX_QUEUE), qx, qy + 30, 0xFFC9B79C, true);
+        if (hq >= 0) {
+            hoverTip = new ArrayList<>();
+            hoverTip.add(QueueItems.name(ClientBuilding.queue.get(hq)).copy().withStyle(net.minecraft.ChatFormatting.GOLD));
+            hoverTip.add(Component.translatable("gui.aoe2.train.q_cancel").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        // lưới biểu tượng huấn luyện / nghiên cứu (thẻ 3 hàng)
+        List<Entry> entries = buildingEntries();
+        int n = entries.size(), cell = gridCell(n), cols = gridCols(n), hover = entryAt(mx, my, n);
+        for (int i = 0; i < n && i < cols * 3; i++) {
+            Entry e = entries.get(i);
+            int x = gridX() + (i % cols) * cell, y = gridY() + (i / cols) * cell;
+            g.fill(x, y, x + cell - 2, y + cell - 2, i == hover ? 0xFF5A4424 : 0xFF2A1E10);
+            outline(g, x, y, x + cell - 3, y + cell - 3, i == hover ? 0xFFE9C46A : 0xFF4A3820);
+            if (e.unit() != null) UnitStats.drawIcon(g, e.unit(), x + 1, y + 1, cell - 4);
+            else g.renderItem(e.icon(), x + (cell - 2 - 16) / 2, y + (cell - 2 - 16) / 2);
+            if (e.badge() != null) g.drawString(font, e.badge(), x + cell - 9, y + 1, e.badgeColor(), true);
+            if (e.locked() || e.poor()) g.fill(x + 1, y + 1, x + cell - 3, y + cell - 3, e.locked() ? 0xAA000000 : 0x66400000);
+            if (i == hover) {
+                hoverTip = new ArrayList<>(e.tip());
+                hoverTip.add(Component.translatable("gui.aoe2.train.grid_tip").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ menu xây bằng biểu tượng
+    private int popRows() { return (tabList().length + POP_COLS - 1) / POP_COLS; }
+    private int popW() { return POP_COLS * BC + 6; }
+    private static final int TAB_H = 12;
+    private int popH() { return popRows() * BC + 6 + TAB_H; }
+    private int popX() { return 4; }
+    private int popY() { return bbY() - popH() - 2; }
+
+    private static ItemStack iconOf(Building bd) {
+        var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("aoe2", bd.id));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    private static boolean canAfford(Building bd) {
+        int[] bc = com.aoe2mod.economy.BuildCost.client(bd);
+        return ClientResources.get(0) >= bc[0] && ClientResources.get(1) >= bc[1] && ClientResources.get(2) >= bc[2] && ClientResources.get(3) >= bc[3];
+    }
+
+    /** Công trình trong ô popup dưới con trỏ, hoặc null. */
+    private Building popupAt(double mx, double my) {
+        int cx = (int) Math.floor((mx - (popX() + 3)) / BC), cy = (int) Math.floor((my - (popY() + 3 + TAB_H)) / BC);
+        if (cx < 0 || cx >= POP_COLS || cy < 0 || cy >= popRows()) return null;
+        int i = cy * POP_COLS + cx;
+        Building[] all = tabList();
+        return i < all.length ? all[i] : null;
+    }
+
+    private void drawPopup(GuiGraphics g, int mx, int my) {
+        int x0 = popX(), y0 = popY();
+        g.fill(x0, y0, x0 + popW(), y0 + popH(), 0xB0140C06);
+        g.drawString(font, Component.translatable(buildTab == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military"), x0 + 4, y0 + 3, 0xFFE9C46A, true);
+        Building[] all = tabList();
+        Building hover = popupAt(mx, my);
+        java.util.List<Component> tip = null;
+        for (int i = 0; i < all.length; i++) {
+            Building bd = all[i];
+            int cx = x0 + 3 + (i % POP_COLS) * BC, cy = y0 + 3 + TAB_H + (i / POP_COLS) * BC;
+            boolean locked = !lockLines(bd).isEmpty();
+            boolean poor = !canAfford(bd);
+            g.fill(cx, cy, cx + BC - 2, cy + BC - 2, bd == hover ? 0xFF5A4424 : 0xFF2A1E10);
+            outline(g, cx, cy, cx + BC - 3, cy + BC - 3, bd == hover ? 0xFFE9C46A : 0xFF4A3820);
+            drawBuildingIcon(g, bd, cx, cy, BC - 2);
+            if (locked || poor) g.fill(cx + 1, cy + 1, cx + BC - 3, cy + BC - 3, locked ? 0xAA000000 : 0x66400000);
+            if (bd == hover) {
+                tip = new ArrayList<>();
+                tip.add(Component.translatable("item.aoe2." + bd.id).withStyle(net.minecraft.ChatFormatting.GOLD));
+                tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
+                tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                tip.addAll(lockLines(bd));
+            }
+        }
+        if (tip != null) ScrollTip.render(g, font, tip, mx, my, width, height);
+    }
+
+    /** Chọn công trình trong menu: vào chế độ đặt (cần dân làng đang chọn, trừ Creative). */
+    private void startBuilding(Building bd) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!lockLines(bd).isEmpty() && (rts() || !mc.player.getAbilities().instabuild)) {
+            mc.player.displayClientMessage(lockLines(bd).get(0), true);
+            return;
+        }
+        boolean wallOk = bd.core == com.aoe2mod.economy.AreaKind.PALISADE_WALL || bd.core == com.aoe2mod.economy.AreaKind.STONE_WALL;
+        if (!selectedHasVillager() && !(selectedHasEngineer() && wallOk) && (rts() || !mc.player.getAbilities().instabuild)) {
+            mc.player.displayClientMessage(Component.translatable("message.aoe2.building.select_villager"), true);
+            return;
+        }
+        buildOpen = false;
+        RtsPlacement.start(bd, BuildingPlacement.rotationFor(Direction.fromYRot(RtsCamera.yaw())).ordinal());
+        rebuildWidgets();
+    }
+
+    /** Dân làng + War Engineer đang chọn (kỹ sư chỉ xây được tường; server lọc lại). */
+    private int[] builderIds() {
+        Minecraft mc = Minecraft.getInstance();
+        List<Integer> ids = new ArrayList<>();
+        if (mc.level != null) for (int id : SELECTED) {
+            var en = mc.level.getEntity(id);
+            if (en instanceof VillagerUnit || en instanceof AoeUnitEntity u && u.isEngineer()) ids.add(id);
+        }
+        return ids.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private boolean selectedHasEngineer() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.isEngineer()) return true;
+        return false;
+    }
+
+    private int[] villagerIds() {
+        Minecraft mc = Minecraft.getInstance();
+        List<Integer> ids = new ArrayList<>();
+        if (mc.level != null) for (int id : SELECTED) if (mc.level.getEntity(id) instanceof VillagerUnit) ids.add(id);
+        return ids.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private void send(int action, BlockPos pos, int target) {
+        if (SELECTED.isEmpty()) {
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.command.none"), true);
+            return;
+        }
+        ModNetwork.CHANNEL.sendToServer(new ModNetwork.GroupOrder(SELECTED.stream().mapToInt(Integer::intValue).toArray(), action, pos, target));
+    }
+
+    /** Dân làng đầu tiên trong nhóm chọn đi dựng ruộng cạnh Mill / Town Center. */
+    /** Khung hitbox công trình (của mình) chứa điểm `p`, hoặc null. Server kiểm tra lại đó có đúng Mill / Town Center không. */
+    private static com.aoe2mod.network.HitboxSync.Box hostBoxAt(BlockPos p) {
+        java.util.UUID me = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || (b.owner() != null && !b.owner().equals(me))) continue;
+            if (b.box().inflate(1.0D, 2.0D, 1.0D).contains(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D)) return b;
+        }
+        return null;
+    }
+
+    private void buildFarm() {
+        Minecraft mc = Minecraft.getInstance();
+        if (rts() && RtsCamera.active) {                             // RTS: chọn chỗ đặt ruộng bằng con trỏ (đặt ở đâu cũng được)
+            if (!selectedHasVillager() && (rts() || !mc.player.getAbilities().instabuild)) {
+                mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.no_villager"), true);
+                return;
+            }
+            buildOpen = false;
+            RtsPlacement.startFarm();
+            rebuildWidgets();
+            return;
+        }
+        for (int id : SELECTED) {
+            if (mc.level != null && mc.level.getEntity(id) instanceof VillagerUnit) {
+                ModNetwork.CHANNEL.sendToServer(new ModNetwork.VillagerOrder(id, ModNetwork.VillagerOrder.BUILD_FARM));
+                return;
+            }
+        }
+        mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.no_villager"), true);
+    }
+
+    // ------------------------------------------------------------------ lính / dân của mình
+    private static java.util.Optional<java.util.UUID> ownerOf(net.minecraft.world.entity.Entity e) {
+        if (e instanceof AoeUnitEntity u) return u.getOwnerUUID();
+        if (e instanceof VillagerUnit v) return v.getOwnerUUID();
+        if (e instanceof com.aoe2mod.entity.TradeCartEntity t) return t.getOwnerUUID();          // v303: xe buôn cũng chọn / điều khiển được
+        return java.util.Optional.empty();
+    }
+
+    private static boolean mine(net.minecraft.world.entity.Entity e) {
+        Minecraft mc = Minecraft.getInstance();
+        return ownerOf(e).filter(mc.player.getUUID()::equals).isPresent();
+    }
+
+    private List<Mob> myUnits() {
+        Minecraft mc = Minecraft.getInstance();
+        List<Mob> out = new ArrayList<>();
+        if (mc.level == null || mc.player == null) return out;
+        for (Mob u : mc.level.getEntitiesOfClass(Mob.class, mc.player.getBoundingBox().inflate(400.0D),
+                e -> (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof com.aoe2mod.entity.TradeCartEntity) && e.isAlive() && mine(e))) {
+            out.add(u);
+        }
+        return out;
+    }
+
+    /** Dân làng của mình đang rảnh (nghề Idle). */
+    private List<VillagerUnit> idleVillagers() {
+        List<VillagerUnit> out = new ArrayList<>();
+        for (Mob m : myUnits()) {
+            if (m instanceof VillagerUnit v && v.getProfession() == com.aoe2mod.economy.Profession.IDLE) out.add(v);
+        }
+        return out;
+    }
+
+    /** Chọn mọi dân làng đang rảnh và đưa camera tới người gần nhất. */
+    private void selectIdle() {
+        Minecraft mc = Minecraft.getInstance();
+        List<VillagerUnit> idle = idleVillagers();
+        SELECTED.clear();
+        if (idle.isEmpty() || mc.player == null) {
+            if (mc.player != null) mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.no_idle"), true);
+            return;
+        }
+        VillagerUnit first = idle.get(0);
+        for (VillagerUnit v : idle) {
+            SELECTED.add(v.getId());
+            if (v.distanceToSqr(mc.player) < first.distanceToSqr(mc.player)) first = v;
+        }
+        if (RtsCamera.active) RtsCamera.focusOn(first.getX(), first.getZ());
+        playSelectVoice();
+    }
+
+    private boolean selectedHasSiege() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && (u.getUnit().isSiege() || com.aoe2mod.entity.goal.UnitBuildingAttackGoal.canAttackBuildings(u))) return true;
+        return false;
+    }
+
+    /** Công trình của người khác (có chủ, không phải công trường) mà tia chuột chạm vào, không bị vật khác che. */
+    private static com.aoe2mod.network.HitboxSync.Box enemyBuildingAt(Vec3 o, Vec3 end, double blockDist) {
+        Minecraft mc = Minecraft.getInstance();
+        com.aoe2mod.network.HitboxSync.Box best = null;
+        double bd = Double.MAX_VALUE;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || b.owner() == null || b.owner().equals(mc.player.getUUID())) continue;
+            var c = b.box().inflate(0.3D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d < bd && d < blockDist + 2.0D) { bd = d; best = b; }
+            }
+        }
+        return best;
+    }
+
+    private boolean selectedHasVillager() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof VillagerUnit) return true;
+        return false;
+    }
+
+    private static Vec3 center(LivingEntity e) { return e.position().add(0.0D, e.getBbHeight() * 0.5D, 0.0D); }
+
+    // ------------------------------------------------------------------ chuột
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (super.mouseClicked(mx, my, button)) return true;
+        if (rts() && RtsCamera.active && (button == 2 || (hasAltDown() && (button == 0 || button == 1)))) {   // RoN: Alt+trái kéo bản đồ, Alt+phải / chuột giữa xoay
+            camDrag = button == 0 ? 1 : 2;
+            return true;
+        }
+        if (rts() && button == 0 && carryBox != null && mx >= carryBox[0] && mx < carryBox[0] + carryBox[2] && my >= carryBox[1] && my < carryBox[1] + carryBox[3]) {
+            send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);                  // rương: dân làng đem tài nguyên về kho
+            return true;
+        }
+        if (rts() && button == 0 && !buildOpen && my >= cardY() - 2 && mx <= uiRight() && villagerMode()) {   // lưới biểu tượng công trình của dân làng
+            Building bd = gridAt(mx, my);
+            if (bd != null) { startBuilding(bd); return true; }
+        }
+        if (rts() && ClientBuilding.active() && button <= 1 && my >= cardY() - 2 && mx <= uiRight() && !buildOpen) {
+            if (clickBuildingPanel(mx, my, button)) return true;
+        }
+        if (rts() && buildOpen && button == 0 && mx >= popX() && mx <= popX() + popW() && my >= popY() && my < bbY() - 2) {
+            Building bd = popupAt(mx, my);
+            if (bd != null) startBuilding(bd);
+            return true;
+        }
+        if (rts() && RtsRally.armed) {                              // đang đặt điểm tập hợp cho công trình đã chọn
+            if (button == 1) { RtsRally.armed = false; return true; }
+            if (button == 0 && !overUi(mx, my)) {
+                setRallyAt(mx, my);
+                RtsRally.armed = false;
+                return true;
+            }
+        }
+        if (RtsPlacement.farm) {                                   // đang chọn chỗ đặt ruộng (đặt ở đâu cũng được)
+            if (button == 0 && !overUi(mx, my)) {
+                if (hasShiftDown() && RtsPlacement.origin != null && hostBoxAt(RtsPlacement.origin) != null) {          // Shift + Mill / Town Center: ruộng xung quanh
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsFarmAround(RtsPlacement.origin, villagerIds()));
+                } else if (RtsPlacement.origin != null && RtsPlacement.ok) {
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsFarm(RtsPlacement.origin.getX(), RtsPlacement.origin.getZ(), villagerIds()));
+                    RtsPlacement.stop();
+                } else {
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.command.cannot_place"), true);
+                }
+                return true;
+            }
+            if (button == 1) RtsPlacement.stop();
+            return true;
+        }
+        if (RtsPlacement.building != null && RtsPlacement.building.isWall()) {       // tường: bấm lần 1 = điểm đầu, lần 2 = đặt cả dãy
+            if (button == 0 && !overUi(mx, my)) {
+                if (RtsPlacement.wallStart == null) {
+                    if (!RtsPlacement.wall.isEmpty()) RtsPlacement.wallStart = RtsPlacement.wall.get(0);
+                } else if (RtsPlacement.ok) {
+                    List<Long> ps = new ArrayList<>();
+                    for (int i = 0; i < RtsPlacement.wall.size(); i++) if (RtsPlacement.wallOk.get(i)) ps.add(RtsPlacement.wall.get(i).asLong());
+                    long[] arr = new long[ps.size()];
+                    for (int i = 0; i < arr.length; i++) arr[i] = ps.get(i);
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsWall(RtsPlacement.building.id, arr, builderIds()));
+                    if (hasShiftDown()) RtsPlacement.wallStart = RtsPlacement.wall.get(RtsPlacement.wall.size() - 1);   // Shift: nối tiếp đoạn sau
+                    else RtsPlacement.stop();
+                } else {
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.command.cannot_place"), true);
+                }
+                return true;
+            }
+            if (button == 1) {
+                if (RtsPlacement.wallStart != null) RtsPlacement.wallStart = null;   // chuột phải: bỏ điểm đầu, bấm lại lần nữa để hủy hẳn
+                else RtsPlacement.stop();
+                return true;
+            }
+            return true;
+        }
+        if (RtsPlacement.building != null) {                       // đang chọn chỗ đặt công trình
+            if (button == 0 && !overUi(mx, my)) {
+                if (RtsPlacement.origin != null && RtsPlacement.ok) {
+                    if (ClientMatch.pendingTc) {                               // Custom map: Town Center khởi đầu, miễn phí, không cần dân làng
+                        ModNetwork.CHANNEL.sendToServer(new ModNetwork.FoundCapital(RtsPlacement.origin, RtsPlacement.rot));
+                        return true;
+                    }
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsPlace(RtsPlacement.building.id, RtsPlacement.origin, RtsPlacement.rot, villagerIds()));
+                    if (!hasShiftDown()) RtsPlacement.stop();
+                } else {
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.command.cannot_place"), true);
+                }
+                return true;
+            }
+            if (button == 1) {
+                if (!ClientMatch.pendingTc) RtsPlacement.stop();         // Custom map: chưa đặt Town Center thì không hủy được
+                return true;
+            }
+            return true;
+        }
+        if (rts() && Minimap.contains(mx, my, width, height)) {          // minimap: trái = dời camera, phải = ra lệnh đi tới
+            double[] w = Minimap.screenToWorld(mx, my, width, height);
+            Minecraft mc = Minecraft.getInstance();
+            if (w != null && mc.level != null) {
+                if (button == 0) { RtsCamera.focusOn(w[0], w[1]); minimapDrag = true; }
+                else if (button == 1 && !SELECTED.isEmpty()) {
+                    int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(w[0]), (int) Math.floor(w[1]));
+                    send(UnitCommand.MOVE.ordinal(), new BlockPos((int) Math.floor(w[0]), y, (int) Math.floor(w[1])), -1);
+                }
+            }
+            return true;
+        }
+        if (overUi(mx, my)) return true;
+        if (button == 0) {
+            dragging = true;
+            dragX0 = mx; dragY0 = my;
+            confirmDisband = false;
+            if (disbandButton != null) disbandButton.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.panel.disband")));
+            return true;
+        }
+        if (button == 1) {
+            if (SELECTED.isEmpty() && RtsRally.selected != null && ClientBuilding.active() && ClientBuilding.kind.defends() && focusTowerAt(mx, my)) return true;   // v291: tháp / Castle: chuột phải vào kẻ địch = dồn bắn
+            if (SELECTED.isEmpty() && RtsRally.selected != null) { if (!ClientBuilding.active() || com.aoe2mod.economy.TrainRecipe.trains(ClientBuilding.kind)) setRallyAt(mx, my); }       // RoN: chọn công trình rồi chuột phải = điểm tập hợp
+            else issueCommand(mx, my);
+            return true;
+        }
+        return false;
+    }
+
+    /** v291: tháp / Castle đang chọn + chuột phải vào kẻ địch dưới con trỏ => TowerFocus. Trả về true nếu đã ra lệnh. */
+    private boolean focusTowerAt(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || RtsRally.selected == null) return false;
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 dir = CommandView.ray(mx, my);
+        Vec3 end = o.add(dir.scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
+        LivingEntity target = null;
+        double best = Double.MAX_VALUE;
+        for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
+            if (!(e instanceof Enemy) && !(e instanceof AoeUnitEntity) || mine(e)) continue;
+            var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
+            if (c.isEmpty() || c.get().distanceTo(o) >= blockDist + 1.0D) continue;
+            Vec3 cen = center(e);
+            double along = cen.subtract(o).dot(dir);
+            double off = cen.subtract(o.add(dir.scale(along))).length();
+            if (off < best) { best = off; target = e; }
+        }
+        if (target == null) return false;
+        ModNetwork.CHANNEL.sendToServer(new ModNetwork.TowerFocus(RtsRally.selected, target.getId()));
+        marker = target.position(); markerAttack = true; markerEntity = target.getId(); markerTime = System.currentTimeMillis();
+        return true;
+    }
+
+    /** Đặt điểm tập hợp của công trình đang chọn tại điểm đất dưới con trỏ. */
+    private void setRallyAt(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || RtsRally.selected == null) return;
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        if (hit.getType() == HitResult.Type.MISS) return;
+        BlockPos at = hit.getBlockPos();
+        if (RtsRally.selected.equals(ownBuildingAt(o, end)) && com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind) > 0) {     // v344: điểm tập hợp đặt lên chính công trình = lính mới vào đồn trú
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(RtsRally.selected, false, RtsRally.selected));
+            RtsRally.rally = RtsRally.selected;
+            marker = Vec3.atBottomCenterOf(RtsRally.selected.above()); markerAttack = false; markerTime = System.currentTimeMillis();
+            return;
+        }
+        ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(RtsRally.selected, false, at));
+        RtsRally.rally = at;
+        marker = Vec3.atBottomCenterOf(at.above()); markerAttack = false; markerTime = System.currentTimeMillis();
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (button == 0 && minimapDrag) { minimapDrag = false; return true; }
+        if (camDrag != 0 && (button == 0 || button == 1 || button == 2)) {
+            camDrag = 0;
+            return true;
+        }
+        if (button == 0 && dragging) {
+            dragging = false;
+            finishSelect(mx, my);
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        mouseX = mx; mouseY = my;
+        if (camDrag == 1) {                                       // Alt + chuột trái: kéo bản đồ
+            double gs = Minecraft.getInstance().getWindow().getGuiScale();
+            RtsCamera.dragPan(dx * gs, dy * gs);
+            return true;
+        }
+        if (minimapDrag && button == 0) {                         // kéo trên minimap: camera chạy theo con trỏ
+            double[] w = Minimap.screenToWorld(mx, my, width, height);
+            if (w != null) RtsCamera.focusOn(w[0], w[1]);
+            return true;
+        }
+        if (camDrag == 2) {                                       // Alt + chuột phải / chuột giữa: xoay
+            RtsCamera.rotate((float) (-dx * 0.35D));
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    /** Chọn đơn vị: phát tiếng "ừm" của Pillager như câu trả lời của lính khi được chọn (chỉ khi tập chọn thay đổi). */
+    private void finishSelect(double mx, double my) {
+        Set<Integer> before = new LinkedHashSet<>(SELECTED);
+        doFinishSelect(mx, my);
+        if (!SELECTED.isEmpty() && !SELECTED.equals(before)) playSelectVoice();
+    }
+
+    private static void playSelectVoice() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        boolean vil = false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit) { vil = true; break; }
+        var ev = vil ? net.minecraft.sounds.SoundEvents.VILLAGER_YES : net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT;   // dân làng: tiếng villager vanilla; lính: pillager
+        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 0.9F + mc.level.random.nextFloat() * 0.25F, vil ? 1.0F : 0.8F));
+    }
+
+    private void doFinishSelect(double mx, double my) {
+        boolean click = Math.abs(mx - dragX0) < 4 && Math.abs(my - dragY0) < 4;
+        ResourceInfo.clear();
+        List<Mob> mine = myUnits();
+        if (!hasShiftDown()) SELECTED.clear();
+        RtsRally.clear();
+        if (click) {
+            Mob best = null;
+            double bd = 22.0D * 22.0D;
+            for (Mob u : mine) {
+                double[] a = CommandView.project(center(u));
+                if (a == null) continue;
+                double d = (a[0] - mx) * (a[0] - mx) + (a[1] - my) * (a[1] - my);
+                if (d < bd) { bd = d; best = u; }
+            }
+            if (best == null && rts()) openBuildingUnderCursor(mx, my);
+            else RtsRally.clear();
+            if (best != null) {
+                long now = System.currentTimeMillis();
+                if (hasControlDown() || (best.getId() == lastClickId && now - lastClickTime < 350L)) {      // nhấp đúp: chọn mọi đơn vị cùng loại đang nhìn thấy
+                    for (Mob u : mine) {
+                        double[] a = CommandView.project(center(u));
+                        if (u.getType() == best.getType() && a != null && a[0] >= 0 && a[0] <= width && a[1] >= 0 && a[1] <= height) SELECTED.add(u.getId());
+                    }
+                } else if (hasShiftDown() && SELECTED.contains(best.getId())) {
+                    SELECTED.remove(best.getId());
+                } else {
+                    SELECTED.add(best.getId());
+                }
+                lastClickId = best.getId();
+                lastClickTime = now;
+            }
+            return;
+        }
+        double x1 = Math.min(dragX0, mx), x2 = Math.max(dragX0, mx), y1 = Math.min(dragY0, my), y2 = Math.max(dragY0, my);
+        for (Mob u : mine) {
+            double[] a = CommandView.project(center(u));
+            if (a != null && a[0] >= x1 && a[0] <= x2 && a[1] >= y1 && a[1] <= y2) SELECTED.add(u.getId());
+        }
+        Minecraft mcs = Minecraft.getInstance();                       // như RoN / AoE2: khung chọn lẫn lính và dân làng thì chỉ lấy lính
+        if (!hasShiftDown() && mcs.level != null) {
+            boolean soldier = false;
+            for (int id : SELECTED) if (mcs.level.getEntity(id) instanceof AoeUnitEntity) { soldier = true; break; }
+            if (soldier) SELECTED.removeIf(id -> mcs.level.getEntity(id) instanceof VillagerUnit);
+        }
+    }
+
+
+    /** Tia chọn của camera RTS: đi xuyên qua lá cây / bụi (không che khúc gỗ, mỏ, công trình phía sau). */
+    static BlockHitResult clipThroughLeaves(Minecraft mc, Vec3 o, Vec3 end) {
+        Vec3 from = o;
+        Vec3 dir = end.subtract(o).normalize();
+        BlockHitResult hit = mc.level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+        for (int i = 0; i < 24 && hit.getType() != HitResult.Type.MISS; i++) {
+            net.minecraft.world.level.block.state.BlockState st = mc.level.getBlockState(hit.getBlockPos());
+            if (!(st.is(net.minecraft.tags.BlockTags.LEAVES) || st.getBlock() instanceof net.minecraft.world.level.block.BushBlock
+                    && !(st.getBlock() instanceof com.aoe2mod.block.DepositBlock))) break;
+            from = hit.getLocation().add(dir.scale(0.02D));
+            BlockHitResult next = mc.level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+            if (next.getType() == HitResult.Type.MISS) return hit;      // sau lá chỉ còn trời: giữ điểm chạm lá
+            hit = next;
+        }
+        return hit;
+    }
+
+    /** Công trường của mình (nền đang xây) mà tia chuột chạm; trả về khối lõi của nó, hoặc null. */
+    private static BlockPos ownSiteAt(Vec3 o, Vec3 end, double blockDist) {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (!b.site() || b.owner() == null || !b.owner().equals(mc.player.getUUID())) continue;
+            var c = b.box().inflate(0.6D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d < bd && d < blockDist + 3.0D) { bd = d; best = b.core(); }
+            }
+        }
+        return best;
+    }
+
+    /** Công trình của mình (có hitbox) mà tia chuột chạm, gần nhất; null nếu không có. */
+    private static BlockPos ownBuildingAt(Vec3 o, Vec3 end) {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || b.owner() == null || !b.owner().equals(mc.player.getUUID())) continue;
+            var c = b.box().inflate(0.4D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d < bd) { bd = d; best = b.core(); }
+            }
+        }
+        return best;
+    }
+
+    /** RTS: nhấp vào công trình của mình (tường, mái, sân...) thì xin server mở bảng huấn luyện của công trình đó. */
+    private void openBuildingUnderCursor(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        BlockPos own = ownBuildingAt(o, end);
+        if (own != null) { ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(own)); return; }
+        net.minecraft.world.entity.Entity game = null;                              // thú săn dưới con trỏ: hiện lượng Food
+        double gd = 24.0D * 24.0D;
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof com.aoe2mod.entity.WildGameEntity) || !e.isAlive()) continue;
+            double[] a = CommandView.project(e.getBoundingBox().getCenter());
+            if (a == null) continue;
+            double d = (a[0] - mx) * (a[0] - mx) + (a[1] - my) * (a[1] - my);
+            if (d < gd) { gd = d; game = e; }
+        }
+        if (game != null && ResourceInfo.showGame(game)) return;
+        BlockPos res = ResourceInfo.pick(mc, o, end);                                  // v202: tia OUTLINE (bụi quả / cá không có collision)
+        if (res != null && ResourceInfo.showBlock(mc, res)) return;
+        if (hit.getType() != HitResult.Type.MISS && ResourceInfo.showBlock(mc, hit.getBlockPos())) return;   // cây / mỏ / bụi quả: hiện trữ lượng còn lại
+        if (hit.getType() != HitResult.Type.MISS) ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(hit.getBlockPos()));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        if (ScrollTip.active()) { ScrollTip.scroll(delta); return true; }               // v356: chú thích dài đang hiện: con lăn cuộn chú thích, không zoom camera
+        if (rts() && RtsCamera.active) {
+            if (buildOpen && mx >= popX() && mx <= popX() + popW() && my >= popY() && my < bbY() - 2) return true;
+            Vec3 zo = CommandView.origin(mx, my), zr = CommandView.ray(mx, my);
+            if (!overUi(mx, my) && zr.y < -0.05D) {                                          // zoom về phía con trỏ (điểm đất dưới con trỏ đứng yên)
+                double zt = (RtsCamera.focusY() - zo.y) / zr.y;
+                RtsCamera.zoomAt(delta, zo.x + zr.x * zt, zo.z + zr.z * zt);
+            } else RtsCamera.zoom(delta);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, delta);
+    }
+
+    /**
+     * Chuột phải: kẻ địch dưới con trỏ → tấn công; thú vật với dân làng → săn; không thì tới điểm trên mặt đất
+     * (dân làng: chặt cây / đào mỏ / hái quả / ruộng / cá ở đó).
+     */
+    private void issueCommand(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (SELECTED.isEmpty()) {
+            mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.none"), true);
+            return;
+        }
+        boolean villagers = selectedHasVillager();
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 dir = CommandView.ray(mx, my);
+        Vec3 end = o.add(dir.scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
+        if (!villagers && selectedHasFootArcher()) {                      // v205: chuột phải vào Wagon Laager của mình = foot archer đang chọn lên xe
+            for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
+                    x -> x.isAlive() && mine(x) && x.getUnit().tags.contains("siege_wagon") && !SELECTED.contains(x.getId()))) {
+                var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
+                if (wc.isPresent() && wc.get().distanceTo(o) < blockDist + 1.0D) {
+                    send(ModNetwork.GroupOrder.BOARD, BlockPos.ZERO, w.getId());
+                    marker = w.position(); markerAttack = false; markerTime = System.currentTimeMillis();
+                    return;
+                }
+            }
+        }
+        if (selectedHasRider()) {                                         // v344: chuột phải vào xe ram của mình = bộ binh / dân làng / cung thủ bộ đang chọn lên xe
+            for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
+                    x -> x.isAlive() && mine(x) && com.aoe2mod.building.Garrison.ramCapacity(x.getUnit().id) > 0 && !SELECTED.contains(x.getId()))) {
+                var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
+                if (wc.isPresent() && wc.get().distanceTo(o) < blockDist + 1.0D) {
+                    send(ModNetwork.GroupOrder.GARRISON, BlockPos.ZERO, w.getId());
+                    marker = w.position(); markerAttack = false; markerTime = System.currentTimeMillis();
+                    return;
+                }
+            }
+        }
+        LivingEntity target = null;
+        double best = Double.MAX_VALUE;
+        for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
+            boolean game = e instanceof Animal || e instanceof WildGameEntity;
+            if (!(e instanceof Enemy) && !(e instanceof AoeUnitEntity) && !game || mine(e) || SELECTED.contains(e.getId())) continue;
+            var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d >= blockDist + 1.0D) continue;
+                Vec3 cen = center(e);                                        // chọn con gần tia chuột nhất (không phải con gần camera nhất)
+                double along = cen.subtract(o).dot(dir);
+                double off = cen.subtract(o.add(dir.scale(along))).length();
+                if (off < best) { best = off; target = e; }
+            }
+        }
+        if (target != null) {
+            boolean game = target instanceof Animal || target instanceof WildGameEntity;
+            if (game && villagers) send(ModNetwork.GroupOrder.GATHER, target.blockPosition(), target.getId());
+            else send(ModNetwork.GroupOrder.ATTACK, BlockPos.ZERO, target.getId());
+            marker = target.position(); markerAttack = !game; markerTime = System.currentTimeMillis();
+            markerEntity = markerAttack ? target.getId() : -1;
+        } else if ((!villagers || hasControlDown()) && garrisonCoreAt(o, end) != null) {
+            BlockPos core = garrisonCoreAt(o, end);                       // v344: chuột phải vào Town Center / Castle / tháp của mình = vào đồn trú (dân làng: Ctrl + chuột phải)
+            send(ModNetwork.GroupOrder.GARRISON, core, -1);
+            marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
+        } else if (villagers && ownSiteAt(o, end, blockDist) != null) {
+            BlockPos core = ownSiteAt(o, end, blockDist);                 // bấm vào nền công trường: dân làng tới xây
+            send(ModNetwork.GroupOrder.GATHER, core, -1);
+            marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
+        } else if (!villagers && (selectedHasSiege() || selectedHasEngineer()) && enemyBuildingAt(o, end, blockDist) != null) {
+            com.aoe2mod.network.HitboxSync.Box bx = enemyBuildingAt(o, end, blockDist);
+            send(ModNetwork.GroupOrder.ATTACK_BUILDING, bx.core(), -1);          // vũ khí công thành đánh công trình kẻ thù
+            marker = bx.box().getCenter(); markerAttack = true; markerTime = System.currentTimeMillis();
+            markerEntity = -1;
+        } else if (hit.getType() != HitResult.Type.MISS) {
+            BlockPos pos = hit.getBlockPos();
+            if (villagers) send(ModNetwork.GroupOrder.GATHER, pos, -1);
+            else send(UnitCommand.MOVE.ordinal(), pos.above(), -1);
+            marker = Vec3.atBottomCenterOf(pos.above()); markerAttack = false; markerTime = System.currentTimeMillis();
+        }
+    }
+
+    /** Lõi của công trình đồn trú được (Town Center, Castle, tháp) của mình dưới tia chuột, hoặc null. */
+    private static BlockPos garrisonCoreAt(Vec3 o, Vec3 end) {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos core = ownBuildingAt(o, end);
+        if (core == null || mc.level == null) return null;
+        return mc.level.getBlockEntity(core) instanceof com.aoe2mod.block.OwnedBlockEntity be && com.aoe2mod.building.Garrison.playerEnterable(be.getKind()) ? core : null;
+    }
+
+    /** Có ai trong nhóm chọn lên được xe ram (dân làng, bộ binh, cung thủ bộ). */
+    private boolean selectedHasRider() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (com.aoe2mod.building.Garrison.canRide(mc.level.getEntity(id)) || com.aoe2mod.building.Garrison.canRideShip(mc.level.getEntity(id))) return true;
+        return false;
+    }
+
+    private boolean selectedHasLoadedRam() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && com.aoe2mod.building.Garrison.ramCapacity(u.getUnit().id) > 0) return true;
+        return false;
+    }
+
+    private boolean selectedHasPlantableWagon() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.canPlant()) return true;
+        return false;
+    }
+
+    private boolean selectedHasFootArcher() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.getUnit().tags.contains("foot_archer")) return true;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ phím & di chuyển
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (rts() && (Minecraft.getInstance().options.keyChat.matches(key, scan) || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // mở chat (T hoặc /) rồi quay lại màn chỉ huy khi đóng
+            Minecraft mc = Minecraft.getInstance();
+            RtsCamera.returnAfterChat = true;
+            mc.setScreen(new RtsChatScreen(mc.options.keyCommand.matches(key, scan) ? "/" : "", this));
+            return true;
+        }
+        if (CivKeys.OPEN_DIPLOMACY.matches(key, scan)) {
+            CivKeys.ForgeBus.requestDiplomacy();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE && (RtsPlacement.active() || buildOpen)) {      // Esc: hủy đặt / đóng menu xây, chưa thoát
+            RtsPlacement.stop();
+            buildOpen = false;
+            rebuildWidgets();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && (!SELECTED.isEmpty() || ClientBuilding.active())) {       // Esc: bỏ chọn trước, bấm lần nữa mới thoát
+            SELECTED.clear();
+            RtsRally.clear();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE && RtsRally.armed) {
+            RtsRally.armed = false;
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && RtsCamera.active) {   // v364: đã chốt kiểu RTS thì ở RTS suốt trận; Esc mở menu tạm dừng rồi quay lại
+            Minecraft mcp = Minecraft.getInstance();
+            RtsCamera.returnAfterChat = true;
+            mcp.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+            return true;
+        }
+        if (rts() && RtsCamera.active && hasAltDown() && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {   // RoN: Alt + mũi tên = xoay 90 độ
+            RtsCamera.snapRotate(key == GLFW.GLFW_KEY_RIGHT ? 1 : -1);
+            return true;
+        }
+        if (rts() && key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_9) {                          // nhóm điều khiển: Ctrl+số lưu, số gọi lại (nhấn đúp = tới đó)
+            controlGroup(key - GLFW.GLFW_KEY_0);
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_SPACE && RtsCamera.active) {                             // Space: camera tới nhóm đang chọn
+            centerOnSelection();
+            return true;
+        }
+        if (CivKeys.OPEN_COMMAND_MODE.matches(key, scan)) {
+            if (rts() && RtsCamera.active) return true;               // v364: kiểu RTS không thoát ra bằng G
+            onClose();
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_U) {                          // v344: U = thả hết lính đồn trú (công trình đang chọn, hoặc xe ram đang chọn)
+            if (SELECTED.isEmpty() && ClientBuilding.active() && com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
+            else if (selectedHasLoadedRam()) send(ModNetwork.GroupOrder.UNGARRISON, BlockPos.ZERO, -1);
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_H) {                          // H: bật / tắt khung hitbox 3D của mọi công trình
+            HitboxRenderer.showAll = !HitboxRenderer.showAll;
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable(HitboxRenderer.showAll ? "message.aoe2.hitbox.on" : "message.aoe2.hitbox.off"), true);
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_V) {                         // RoN: V = chọn dân làng đang rảnh
+            selectIdle();
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_BACKSPACE) {                 // RoN: Backspace = bỏ chọn tất cả
+            SELECTED.clear();
+            RtsRally.clear();
+            return true;
+        }
+        if (rts() && RtsCamera.active && (key == GLFW.GLFW_KEY_COMMA || key == GLFW.GLFW_KEY_PERIOD)) {   // RoN: < và > xoay camera 90 độ
+            RtsCamera.snapRotate(key == GLFW.GLFW_KEY_PERIOD ? 1 : -1);
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_D && hasControlDown() && selectedHasVillager()) {   // Ctrl+D: dân làng đem tài nguyên về kho
+            send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);
+            return true;
+        }
+        if (rts() && key == GLFW.GLFW_KEY_B) {
+            toggleBuild(hasShiftDown() ? 1 : 0);          // B = dân sự, Shift+B = quân sự
+            return true;
+        }
+        if (RtsPlacement.building != null && key == GLFW.GLFW_KEY_R) {
+            RtsPlacement.rot = (RtsPlacement.rot + 1) % 4;
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_A && hasControlDown()) {            // Ctrl+A: chọn mọi lính / dân của mình
+            SELECTED.clear();
+            for (Mob u : myUnits()) SELECTED.add(u.getId());
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    private void controlGroup(int n) {
+        Minecraft mc = Minecraft.getInstance();
+        while (GROUPS.size() <= n) GROUPS.add(new LinkedHashSet<>());
+        if (hasControlDown()) {
+            GROUPS.set(n, new LinkedHashSet<>(SELECTED));
+            mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, SELECTED.size()), true);
+            return;
+        }
+        Set<Integer> g = GROUPS.get(n);
+        long now = System.currentTimeMillis();
+        boolean twice = lastGroupKey == n && now - lastGroupTime < 400L;
+        lastGroupKey = n;
+        lastGroupTime = now;
+        SELECTED.clear();
+        RtsRally.clear();
+        for (int id : g) if (mc.level != null && mc.level.getEntity(id) instanceof LivingEntity u && u.isAlive()) SELECTED.add(id);
+        if (twice) centerOnSelection();
+    }
+
+    private void centerOnSelection() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !RtsCamera.active) return;
+        double x = 0, z = 0;
+        int n = 0;
+        for (int id : SELECTED) {
+            var e = mc.level.getEntity(id);
+            if (e != null) { x += e.getX(); z += e.getZ(); n++; }
+        }
+        if (n > 0) RtsCamera.focusOn(x / n, z / n);
+        else if (RtsRally.selected != null) RtsCamera.focusOn(RtsRally.selected.getX() + 0.5D, RtsRally.selected.getZ() + 0.5D);
+    }
+
+    @Override
+    public void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        SELECTED.removeIf(id -> mc.level == null || !(mc.level.getEntity(id) instanceof LivingEntity u) || !u.isAlive());
+        if (idleButton != null && mc.level != null && mc.level.getGameTime() % 10 == 0) {
+            idleCount = idleVillagers().size();
+        }
+        if (rts() && builtForBuilding != ClientBuilding.active()) rebuildWidgets();
+        if (ClientMatch.pendingTc && RtsPlacement.building != com.aoe2mod.building.Building.TOWN_CENTER)      // Custom map: bắt buộc đặt Town Center khởi đầu trước
+            RtsPlacement.start(com.aoe2mod.building.Building.TOWN_CENTER, BuildingPlacement.rotationFor(Direction.fromYRot(RtsCamera.yaw())).ordinal());
+        if (RtsCamera.active) return;                 // camera RTS tự lo việc di chuyển; người chơi đứng yên
+        long win = mc.getWindow().getWindow();
+        var o = mc.options;
+        for (KeyMapping k : new KeyMapping[]{o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump}) {
+            if (k.getKey().getType() == InputConstants.Type.KEYSYM) k.setDown(InputConstants.isKeyDown(win, k.getKey().getValue()));
+        }
+        float yaw = mc.player.getYRot(), pitch = mc.player.getXRot();
+        if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_LEFT)) yaw -= 5.0F;
+        if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_RIGHT)) yaw += 5.0F;
+        if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_UP)) pitch -= 3.0F;
+        if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_DOWN)) pitch += 3.0F;
+        mc.player.setYRot(yaw);
+        mc.player.setXRot(Math.max(-89.0F, Math.min(89.0F, pitch)));
+    }
+
+    @Override
+    public void onClose() {
+        RtsCamera.userExited = true;
+        RtsCamera.exit();
+        KeyMapping.releaseAll();
+        super.onClose();
+    }
+
+    // ------------------------------------------------------------------ vẽ
+    private static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        g.fill(x1, y1, x2 + 1, y1 + 1, color);
+        g.fill(x1, y2, x2 + 1, y2 + 1, color);
+        g.fill(x1, y1, x1 + 1, y2 + 1, color);
+        g.fill(x2, y1, x2 + 1, y2 + 1, color);
+    }
+
+    /** Cập nhật vị trí đặt công trình theo con trỏ (trên mặt đất, không phải trên thanh giao diện). */
+    private void updatePlacement(int mx, int my) {
+        Minecraft mc = Minecraft.getInstance();
+        Building b = RtsPlacement.building;
+        if ((b == null && !RtsPlacement.farm) || mc.level == null || mc.player == null) return;
+        if (overUi(mx, my)) { RtsPlacement.origin = null; return; }
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        if (hit.getType() == HitResult.Type.MISS) { RtsPlacement.origin = null; return; }
+        if (RtsPlacement.farm) {                                    // ruộng: tâm = khối dưới con trỏ
+            BlockPos hp = hit.getBlockPos();
+            com.aoe2mod.economy.FarmPlots.Check chk = com.aoe2mod.economy.FarmPlots.check(mc.level, hp.getX(), hp.getZ());
+            RtsPlacement.origin = new BlockPos(hp.getX(), chk.ok() || chk.y() > 0 ? chk.y() : hp.getY() + 1, hp.getZ());
+            RtsPlacement.farmY = RtsPlacement.origin.getY();
+            RtsPlacement.ok = chk.ok();
+            RtsPlacement.why = chk.bad();
+            if (hasShiftDown() && hostBoxAt(hp) != null) { RtsPlacement.ok = true; RtsPlacement.why = null; }      // Shift trên Mill / TC: cho phép bấm
+            return;
+        }
+        boolean faceOk = hit.getDirection() == Direction.UP || mc.level.getBlockState(hit.getBlockPos()).canBeReplaced();
+        BlockPos origin = BuildingItem.originFor(mc.level, hit.getBlockPos());
+        if (b.isWall()) {                                           // tường: dãy đoạn 2x2 từ điểm bắt đầu tới con trỏ (kéo thả kiểu AoE2)
+            RtsPlacement.rot = 0;
+            RtsPlacement.wall.clear();
+            RtsPlacement.wallOk.clear();
+            BlockPos s = RtsPlacement.wallStart != null ? RtsPlacement.wallStart : origin;
+            int gx = Math.round((origin.getX() - s.getX()) / 2.0F), gz = Math.round((origin.getZ() - s.getZ()) / 2.0F);
+            int n = Math.min(Math.max(Math.abs(gx), Math.abs(gz)), RtsPlacement.MAX_WALL - 1);
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            for (int i = 0; i <= n; i++) {
+                int cx = s.getX() + 2 * Math.round(gx * i / (float) Math.max(1, n)), cz = s.getZ() + 2 * Math.round(gz * i / (float) Math.max(1, n));
+                int y = Integer.MIN_VALUE;
+                for (int dx = -1; dx <= 0; dx++) for (int dz = -1; dz <= 0; dz++)
+                    y = Math.max(y, com.aoe2mod.economy.FarmPlots.groundTop(mc.level, cx + dx, cz + dz));
+                BlockPos p = new BlockPos(cx, y, cz);
+                if (!seen.add(((long) cx << 32) ^ (cz & 0xFFFFFFFFL))) continue;
+                RtsPlacement.wall.add(p);
+                RtsPlacement.wallOk.add(BuildingPlacement.check(mc.level, p, b, Rotation.NONE) == null);
+            }
+            RtsPlacement.origin = RtsPlacement.wall.isEmpty() ? null : RtsPlacement.wall.get(RtsPlacement.wall.size() - 1);
+            RtsPlacement.ok = RtsPlacement.wallOkCount() > 0;
+            return;
+        }
+        if (b == Building.DOCK) RtsPlacement.rot = BuildingPlacement.dockRotation(mc.level, origin, b).ordinal();      // v414: Dock tự quay cầu tàu ra phía nước
+        RtsPlacement.origin = origin;
+        RtsPlacement.ok = faceOk && BuildingPlacement.check(mc.level, origin, b, Rotation.values()[RtsPlacement.rot]) == null;
+    }
+
+    /** Ô chỉ số gọn kiểu RoN: biểu tượng + số trong hộp nhỏ; rê chuột vào hiện tên chỉ số. */
+    private void statBox(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int w, int mx, int my) {
+        g.fill(x, y, x + w, y + 14, 0xB0140C06);
+        outline(g, x, y, x + w - 1, y + 13, 0xFF4A3820);
+        IconButton.draw(g, icon, x + 2, y + 2, 10);
+        g.drawString(font, value, x + 14, y + 3, 0xFFFFFFFF, true);
+        if (mx >= x && mx < x + w && my >= y && my < y + 14) {
+            hoverTip = List.of(Component.translatable(labelKey).withStyle(net.minecraft.ChatFormatting.GOLD), Component.literal(value).withStyle(net.minecraft.ChatFormatting.WHITE));
+        }
+    }
+
+    private int[] carryBox;                       // {x, y, w, h} của nút rương "mang về kho" (hoặc null)
+
+    private void drawPanel(GuiGraphics g, int mx, int my) {
+        carryBox = null;
+        if (!panelShown()) return;                                           // không chọn gì: màn hình sạch, chỉ còn cột nút bên phải
+        Minecraft mc = Minecraft.getInstance();
+        if ((builtForBuilding && ClientBuilding.active()) || !SELECTED.isEmpty()) {          // v348: nền tối sau khối thông tin (tên, chỉ số, hàng đợi, đồn trú) để chữ dễ đọc trên mọi nền map
+            int bx0 = infoX() - 4, by0 = cardY() - 4, bx1 = Math.min(panelRight(), infoX() + 192), by1 = height - 1;
+            g.fill(bx0, by0, bx1, by1, 0xC0100A05);
+            outline(g, bx0, by0, bx1 - 1, by1 - 1, 0xFF4A3820);
+        }
+        if (builtForBuilding && ClientBuilding.active()) {
+            drawBuildingPanel(g, mx, my);
+            return;
+        }
+        int ix = infoX(), top = cardY();
+        if (SELECTED.isEmpty()) {
+            if (!rts()) g.drawWordWrap(font, Component.translatable("gui.aoe2.panel.none"), ix, top + 4, 160, 0xFF9C8C70);
+            return;
+        }
+        List<LivingEntity> sel = new ArrayList<>();
+        Map<EntityType<?>, LivingEntity> sample = new LinkedHashMap<>();
+        Map<EntityType<?>, Integer> counts = new LinkedHashMap<>();
+        for (int id : SELECTED) {
+            if (mc.level != null && mc.level.getEntity(id) instanceof LivingEntity e) {
+                sel.add(e);
+                counts.merge(e.getType(), 1, Integer::sum);
+                sample.putIfAbsent(e.getType(), e);
+            }
+        }
+        if (sel.size() == 1) {                                               // một đơn vị: tên trên chân dung, thanh máu, các ô chỉ số
+            LivingEntity e = sel.get(0);
+            g.drawString(font, font.plainSubstrByWidth(e.getName().getString(), 170), ix, top, GREEN, true);
+            String iid = UnitStats.infoId(e);
+            g.fill(ix, top + 11, ix + 40, top + 51, 0xB0140C06);
+            outline(g, ix, top + 11, ix + 39, top + 50, 0xFF4A3820);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 4, top + 15, 32);
+            float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
+            g.fill(ix, top + 53, ix + 40, top + 59, 0xFF0E0904);
+            g.fill(ix + 1, top + 54, ix + 1 + (int) (38 * f), top + 58, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            if (mx >= ix && mx <= ix + 40 && my >= top && my <= top + 59) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
+            int sx = ix + 44, bw = 38;
+            double atk = UnitStats.attack(e), arm = UnitStats.armorValue(e);
+            statBox(g, "attack", UnitStats.fmt(atk), "gui.aoe2.stat.attack", sx, top + 11, bw, mx, my);
+            if (UnitStats.range(e) > 0) statBox(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx + bw + 2, top + 11, bw, mx, my);
+            statBox(g, "armor_melee", UnitStats.fmt(arm), "gui.aoe2.stat.melee_armor", sx, top + 27, bw, mx, my);
+            statBox(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx + bw + 2, top + 27, bw, mx, my);
+            statBox(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, top + 43, bw, mx, my);
+            statBox(g, "hp", Integer.toString(Math.round(e.getHealth())), "gui.aoe2.stat.health", sx + bw + 2, top + 43, bw, mx, my);
+            if (e instanceof VillagerUnit v && sx + 2 * bw + 6 + 40 <= panelRight()) {          // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
+                int cx = sx + 2 * bw + 6;
+                g.fill(cx, top + 11, cx + 40, top + 59, 0xB0140C06);
+                outline(g, cx, top + 11, cx + 39, top + 58, 0xFF4A3820);
+                var ct = v.shownCarriedType();
+                if (ct != null) {
+                    ResourceHud.draw(g, ct.ordinal(), cx + 4, top + 15, 10);
+                    g.drawString(font, Integer.toString(v.shownCarried()), cx + 17, top + 16, 0xFFFFFFFF, true);
+                }
+                boolean hov = mx >= cx + 2 && mx < cx + 38 && my >= top + 30 && my < top + 56;
+                g.fill(cx + 2, top + 30, cx + 38, top + 56, hov ? 0xFF5A4424 : 0xFF2A1E10);
+                outline(g, cx + 2, top + 30, cx + 37, top + 55, hov ? 0xFFE9C46A : 0xFF4A3820);
+                IconButton.draw(g, "chest", cx + 8, top + 33, 20);
+                g.drawString(font, "D", cx + 30, top + 46, 0xFFE9C46A, true);
+                carryBox = new int[]{cx + 2, top + 30, 36, 26};
+                if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
+                        Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            return;
+        }
+        // nhiều đơn vị: mỗi loại một ô icon kèm số lượng, dưới là tổng máu
+        g.drawString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), ix, top, GREEN, true);
+        int n = 0, tx = ix;
+        for (Map.Entry<EntityType<?>, Integer> en : counts.entrySet()) {
+            if (n++ >= 6) break;
+            LivingEntity smp = sample.get(en.getKey());
+            String iid = UnitStats.infoId(smp);
+            g.fill(tx, top + 11, tx + 28, top + 39, 0xB0140C06);
+            outline(g, tx, top + 11, tx + 27, top + 38, 0xFF4A3820);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, tx + 4, top + 13, 20);
+            String c = Integer.toString(en.getValue());
+            g.drawString(font, c, tx + 26 - font.width(c), top + 30, 0xFFFFFFFF, true);
+            if (mx >= tx && mx < tx + 28 && my >= top + 11 && my < top + 39) hoverTip = List.of(en.getKey().getDescription().copy().withStyle(net.minecraft.ChatFormatting.GOLD));
+            tx += 30;
+        }
+        float hp = 0, max = 0;
+        for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
+        if (max > 0) {
+            float f = Math.max(0F, Math.min(1F, hp / max));
+            int bw = Math.max(40, tx - ix - 2);
+            g.fill(ix, top + 43, ix + bw, top + 49, 0xFF0E0904);
+            g.fill(ix + 1, top + 44, ix + 1 + (int) ((bw - 2) * f), top + 48, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            g.drawString(font, Math.round(hp) + "/" + Math.round(max), ix, top + 51, 0xFFC9B79C, true);
+        }
+    }
+
+    // ------------------------------------------------------------------ thanh máu và chú thích trên đầu đơn vị
+    private static boolean tracked(LivingEntity e) {
+        return e.isAlive() && (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof com.aoe2mod.entity.TradeCartEntity || e instanceof WildGameEntity || e instanceof Enemy);
+    }
+
+    /** Thanh máu lớn: viền đen, nền đỏ sẫm, vạch chia mỗi 25%, dễ thấy hơn thanh 2px của tài nguyên / tiến độ. */
+    private static void hpBar(GuiGraphics g, int x, int y, int w, float frac, int color) {
+        frac = Math.max(0F, Math.min(1F, frac));
+        g.fill(x - 1, y - 1, x + w + 1, y + 4, 0xFF000000);            // thanh nhỏ 3px, không số, không vạch chia
+        g.fill(x, y, x + w, y + 3, 0xFF4A1414);
+        int fw = frac <= 0F ? 0 : Math.max(1, (int) (w * frac));
+        g.fill(x, y, x + fw, y + 3, color);
+    }
+
+    private static void bar(GuiGraphics g, int x, int y, int w, float frac, int color) {
+        g.fill(x - 1, y - 1, x + w + 1, y + 2, 0xCC000000);
+        g.fill(x, y, x + Math.max(1, (int) (w * Math.max(0F, Math.min(1F, frac)))), y + 1, color);
+    }
+
+    /** Một hàng gọn: biểu tượng 8x8 + thanh mảnh 1px (thay cho thanh dài + chữ). */
+    private static void iconBar(GuiGraphics g, net.minecraft.resources.ResourceLocation icon, int x, int y, int w, float frac, int color) {
+        if (icon != null) g.blit(icon, x - 1, y - 4, 0, 0, 8, 8, 8, 8);
+        bar(g, x + 8, y, Math.max(6, w - 8), frac, color);
+    }
+
+    private static int resourceColor(com.aoe2mod.economy.ResourceType t) {
+        return switch (t) {
+            case FOOD -> 0xFFE06060;
+            case WOOD -> 0xFFA9743C;
+            case GOLD -> 0xFFE8C030;
+            case STONE -> 0xFFB0B0B0;
+        };
+    }
+
+    /** Khung chọn, thanh máu (đang chọn / rê chuột / bị thương), thanh mang tài nguyên và tiến độ làm việc của dân, chú thích chỉ số. */
+    private void drawUnitBars(GuiGraphics g, int mx, int my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        boolean canHover = !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my);
+        double acx = RtsCamera.active ? RtsCamera.focusX() : mc.player.getX(), acz = RtsCamera.active ? RtsCamera.focusZ() : mc.player.getZ();     // v357: quanh ĐIỂM NHÌN camera (không phải thân người chơi, có thể ở xa)
+        AABB area = new AABB(acx - 90.0D, mc.level.getMinBuildHeight(), acz - 90.0D, acx + 90.0D, mc.level.getMaxBuildHeight(), acz + 90.0D);
+        List<LivingEntity> list = new ArrayList<>(mc.level.getEntitiesOfClass(LivingEntity.class, area, CommandScreen::tracked));
+        for (int sid : SELECTED) if (mc.level.getEntity(sid) instanceof LivingEntity sle && tracked(sle) && !list.contains(sle)) list.add(sle);     // đơn vị đang chọn luôn có khung xanh, dù ở xa
+        List<int[]> boxes = new ArrayList<>();                                // {cx, top, bottom, halfWidth} theo toạ độ GUI
+        LivingEntity hover = null;
+        double best = Double.MAX_VALUE;
+        for (LivingEntity u : list) {
+            double[] feet = CommandView.project(u.position());
+            double[] head = CommandView.project(u.position().add(0.0D, u.getBbHeight() + 0.1D, 0.0D));
+            if (feet == null || head == null || feet[0] < -30 || feet[0] > width + 30 || feet[1] < -10 || head[1] > height + 10) { boxes.add(null); continue; }
+            int h = (int) Math.max(8, feet[1] - head[1]);
+            int[] b = {(int) feet[0], (int) head[1], (int) feet[1], Math.max(4, h / 4)};
+            boxes.add(b);
+            if (canHover && mx >= b[0] - b[3] - 3 && mx <= b[0] + b[3] + 3 && my >= b[1] - 4 && my <= b[2] + 2) {
+                double d = Math.abs(mx - b[0]) + Math.abs(my - (b[1] + b[2]) / 2.0D);
+                if (d < best) { best = d; hover = u; }
+            }
+        }
+        for (int i = 0; i < list.size(); i++) {
+            int[] b = boxes.get(i);
+            if (b == null) continue;
+            LivingEntity u = list.get(i);
+            boolean mineU = mine(u), sel = SELECTED.contains(u.getId()), hov = u == hover;
+            boolean hostile = !mineU && (u instanceof Enemy || u instanceof AoeUnitEntity);
+            boolean damaged = u.getHealth() < u.getMaxHealth() - 0.01F;
+            VillagerUnit vil = mineU && u instanceof VillagerUnit v ? v : null;
+            boolean busy = vil != null && (vil.getActivity() == VillagerUnit.ACT_WORKING || vil.getActivity() == VillagerUnit.ACT_BUILDING);
+            int cx = b[0], top = b[1], bot = b[2], hw = b[3];
+            if (sel) outline(g, cx - hw, top, cx + hw, bot, GREEN);
+            else if (hov) outline(g, cx - hw, top, cx + hw, bot, mineU ? 0xFF9AE59A : hostile ? 0xFFFF6A6A : 0xFFFFE070);
+            int bw = Math.max(16, Math.min(26, hw * 2 + 6)), bx = cx - bw / 2, by = top - 6;
+            if (sel || hov || damaged) {
+                float hp = u.getHealth() / Math.max(1.0F, u.getMaxHealth());
+                int col = mineU ? (hp > 0.5F ? 0xFF3CCB3C : hp > 0.25F ? 0xFFE0C030 : 0xFFD83030) : hostile ? 0xFFD83030 : 0xFFE0A030;
+                hpBar(g, bx, by, bw, hp, col);                                      // số máu chỉ xem ở bảng thông tin / chú thích khi rê chuột
+                by -= 6;
+            }
+            // v125: bỏ thanh tài nguyên / tiến độ trên đầu dân làng (lượng mang vẫn xem ở bảng thông tin)
+        }
+        hoverEntity = hover;
+        if (hover != null) hoverTip = UnitStats.tooltip(hover, mine(hover));
+    }
+
+    /** Biểu tượng nhỏ cạnh con trỏ cho biết chuột phải sẽ làm gì (RoN: kiếm = đánh, xẻng = xây, công cụ = thu hoạch). */
+    private void drawContextCursor(GuiGraphics g, int mx, int my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!rts() || !RtsCamera.active || SELECTED.isEmpty() || mc.level == null || mc.player == null || overUi(mx, my)
+                || RtsPlacement.active() || dragging || camDrag != 0) return;
+        boolean villagers = selectedHasVillager();
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 dir = CommandView.ray(mx, my);
+        Vec3 end = o.add(dir.scale(200.0D));
+        String icon = null;
+        ItemStack item = ItemStack.EMPTY;
+        LivingEntity e = hoverEntity;
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
+        if (e != null && !mine(e) && !SELECTED.contains(e.getId())) {
+            boolean game = e instanceof Animal || e instanceof WildGameEntity;
+            if (game) { if (villagers) item = new ItemStack(Items.BOW); }
+            else icon = "attack";
+        } else if (villagers && ownSiteAt(o, end, blockDist) != null) {
+            icon = "build";
+        } else if (villagers && hit.getType() != HitResult.Type.MISS) {
+            var st = mc.level.getBlockState(hit.getBlockPos());
+            var gain = com.aoe2mod.economy.GatherRates.forBlock(st);
+            if (gain != null && !(gain.type() == com.aoe2mod.economy.ResourceType.STONE && st.is(net.minecraft.tags.BlockTags.DIRT))) {
+                boolean fish = st.getBlock() instanceof com.aoe2mod.block.DepositBlock d && d.kind == com.aoe2mod.economy.DepositKind.FISH;
+                item = new ItemStack(switch (gain.type()) {
+                    case WOOD -> Items.IRON_AXE;
+                    case GOLD, STONE -> Items.IRON_PICKAXE;
+                    default -> fish ? Items.FISHING_ROD : Items.IRON_HOE;
+                });
+            }
+        }
+        if (icon != null) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400);
+            IconButton.draw(g, icon, mx + 8, my + 8, 14);
+            g.pose().popPose();
+        } else if (!item.isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(mx + 8, my + 8, 400);
+            g.pose().scale(0.8F, 0.8F, 1.0F);
+            g.renderItem(item, 0, 0);
+            g.pose().popPose();
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        mouseX = mx; mouseY = my;
+        Minecraft mc = Minecraft.getInstance();
+        if (RtsPlacement.active()) updatePlacement(mx, my);
+        HitboxRenderer.hover = null;
+        if (rts() && RtsCamera.active && !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my) && mc.level != null && mc.player != null) {
+            Vec3 ho = CommandView.origin(mx, my);
+            HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // công trình dưới con trỏ sáng viền
+        }
+        hoverTip = null;
+        boolean shown = panelShown(), vm = shown && villagerMode();
+        if (buildButton != null) buildButton.setY(bbY());
+        if (milButton != null) milButton.setY(bbY());
+        for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) w.visible = shown && !vm;
+        for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
+        if (plantButton != null) {                                          // v205: ô Plant thay ô Farm khi chọn Wagon Laager chưa cắm
+            boolean pl = shown && !vm && selectedHasPlantableWagon();
+            plantButton.visible = pl;
+            if (farmButton != null) farmButton.visible = shown && !vm && !pl;
+        }
+        drawUnitBars(g, mx, my);
+        if (rts() && RtsCamera.active && RtsCamera.terrainLoading) {                 // v352: nhãn nhỏ ở góc trái, không chắn giữa màn hình
+            Component lt = Component.translatable("gui.aoe2.terrain.loading");
+            int lw = font.width(lt);
+            g.fill(4, 30, 4 + lw + 6, 30 + 12, 0xA0000000);
+            g.drawString(font, lt, 7, 32, 0xFFCCCCCC, false);
+        }
+        ResourceInfo.draw(g, font, width);                         // thông tin tài nguyên vừa nhấp (cây, mỏ, bụi quả, thú săn)
+        // điểm đến / mục tiêu vừa ra lệnh (đơn giản như RoN): ô vuông đặc xanh trên mặt đất + đường xanh mảnh từ lính; tắt khi tới nơi
+        if (marker != null) {
+            long age = System.currentTimeMillis() - markerTime;
+            boolean arrived = !markerAttack && mc.level != null && arrivedAtMarker(mc);
+            if (age > (markerAttack ? 2200L : 9000L) || (arrived && age > 600L)) marker = null;
+        }
+        if (marker != null && markerAttack && markerEntity >= 0 && mc.level != null && mc.level.getEntity(markerEntity) instanceof LivingEntity te && te.isAlive()) {
+            marker = te.position();                                          // v287: mũi đỏ bám theo mục tiêu đang di chuyển
+        }
+        if (marker != null && markerAttack && mc.level != null) {            // v287: lệnh tấn công = các đường đỏ từ từng lính tới mục tiêu + vòng đỏ phập phồng
+            long age = System.currentTimeMillis() - markerTime;
+            int a = (int) (0xDD * Math.max(0.0D, Math.min(1.0D, (2200.0D - age) / 700.0D)));      // mờ dần ở 0,7 giây cuối
+            int red = (a << 24) | 0xE02020;
+            double[] to = CommandView.project(marker.add(0.0D, 0.9D, 0.0D));
+            if (to != null) {
+                for (int id : SELECTED) {
+                    if (!(mc.level.getEntity(id) instanceof LivingEntity u)) continue;
+                    double[] from = CommandView.project(u.position().add(0.0D, 0.9D, 0.0D));
+                    if (from != null) {
+                        solidLine(g, from[0], from[1], to[0], to[1], red);
+                        solidLine(g, from[0] + 1, from[1], to[0] + 1, to[1], red);          // dày 2 px
+                    }
+                }                if (SELECTED.isEmpty() && RtsRally.selected != null) {                              // v291: tháp / Castle đang chọn: đường đỏ từ đỉnh công trình
+                    double[] from = CommandView.project(Vec3.atCenterOf(RtsRally.selected).add(0.0D, 6.0D, 0.0D));
+                    if (from != null) {
+                        solidLine(g, from[0], from[1], to[0], to[1], red);
+                        solidLine(g, from[0] + 1, from[1], to[0] + 1, to[1], red);
+                    }
+                }
+            }
+            double pulse = 0.55D + 0.35D * Math.abs(Math.sin(age / 130.0D));
+            double[][] ring = new double[4][];
+            double[][] rc = {{-pulse, -pulse}, {pulse, -pulse}, {pulse, pulse}, {-pulse, pulse}};
+            boolean okr = true;
+            for (int i = 0; i < 4 && okr; i++) { ring[i] = CommandView.project(marker.add(rc[i][0], 0.03D, rc[i][1])); okr = ring[i] != null; }
+            if (okr) for (int i = 0; i < 4; i++) {
+                double[] r0 = ring[i], r1 = ring[(i + 1) % 4];
+                solidLine(g, r0[0], r0[1], r1[0], r1[1], red);
+                solidLine(g, r0[0], r0[1] + 1, r1[0], r1[1] + 1, red);
+            }
+        }
+        if (marker != null) {
+            int fill = markerAttack ? 0xFFE04040 : 0xFF3CD040;
+            double[][] q = new double[4][];
+            double[][] corner = {{-0.28, -0.28}, {0.28, -0.28}, {0.28, 0.28}, {-0.28, 0.28}};
+            boolean okq = true;
+            for (int i = 0; i < 4 && okq; i++) {
+                q[i] = CommandView.project(marker.add(corner[i][0], 0.02D, corner[i][1]));
+                okq = q[i] != null;
+            }
+            if (okq) fillQuad(g, q, fill);
+            if (!markerAttack && mc.level != null) {
+                double[] to = CommandView.project(marker);
+                if (to != null) {
+                    for (int id : SELECTED) {
+                        if (!(mc.level.getEntity(id) instanceof LivingEntity u)) continue;
+                        double[] from = CommandView.project(u.position());
+                        if (from != null) solidLine(g, from[0], from[1], to[0], to[1], 0xCC3CD040);
+                    }
+                }
+            }
+        }
+        // công trình đang chọn: vòng xanh, điểm tập hợp (cờ) và đường nối
+        if (rts() && RtsRally.selected != null && mc.level != null) {
+            double[] b = CommandView.project(Vec3.atCenterOf(RtsRally.selected).add(0.0D, 2.0D, 0.0D));
+            if (b != null) {
+                g.drawCenteredString(font, "v", (int) b[0], (int) b[1] - 10, GREEN);
+                if (RtsRally.rally != null) {
+                    double[] r = CommandView.project(Vec3.atBottomCenterOf(RtsRally.rally.above()));
+                    if (r != null) {
+                        dotLine(g, b[0], b[1], r[0], r[1], 0xCCFFE070);
+                        g.fill((int) r[0], (int) r[1] - 14, (int) r[0] + 2, (int) r[1], 0xFFE8E8E8);
+                        g.fill((int) r[0] + 2, (int) r[1] - 14, (int) r[0] + 10, (int) r[1] - 8, 0xFFE03030);
+                    }
+                }
+            }
+        }
+        // khung kéo chọn
+        if (dragging && (Math.abs(mx - dragX0) >= 4 || Math.abs(my - dragY0) >= 4)) {
+            int x1 = (int) Math.min(dragX0, mx), x2 = (int) Math.max(dragX0, mx), y1 = (int) Math.min(dragY0, my), y2 = (int) Math.max(dragY0, my);
+            g.fill(x1, y1, x2, y2, 0x2255FF55);
+            outline(g, x1, y1, x2, y2, GREEN);
+        }
+        if (rts()) drawPanel(g, mx, my);
+        if (vm) drawBuildGrid(g, mx, my);
+        String hint = RtsPlacement.active() ? "gui.aoe2.command.place" : RtsCamera.active ? "gui.aoe2.command.hint_rts" : "gui.aoe2.command.hint";
+        if (rts()) {
+            // gợi ý ở bên phải thanh tài nguyên, tự xuống dòng theo bề rộng màn hình
+            if (RtsPlacement.active()) {
+                Component line = RtsPlacement.farm ? Component.translatable("gui.aoe2.command.place_farm")
+                        : RtsPlacement.building != null && RtsPlacement.building.isWall()
+                        ? (RtsPlacement.wallStart == null ? Component.translatable("gui.aoe2.command.place_wall")
+                           : Component.translatable("gui.aoe2.command.wall_end", RtsPlacement.wallOkCount()))
+                        : Component.translatable("gui.aoe2.command.place_short");
+                g.drawCenteredString(font, line, width / 2, 4, 0xFFE8E8E8);    // một dòng ngắn thay cho dòng hướng dẫn dài
+            } else if (System.currentTimeMillis() - openedAt < 14000L) {                                 // phím tắt chỉ hiện vài giây đầu cho đỡ chật
+                g.drawWordWrap(font, Component.translatable(hint), 92, 4, Math.max(120, width - 92 - 34), 0xFFE8E8E8);
+            }
+            g.drawString(font, "aoe2 " + com.aoe2mod.Aoe2Mod.BUILD, 4, height - 10, 0x66FFFFFF, false);        // số bản dựng (để biết đang chạy jar nào)
+        } else {
+            g.drawCenteredString(font, Component.translatable(hint), width / 2, 6, 0xFFE8E8E8);
+            g.drawCenteredString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), width / 2, 18, GREEN);
+        }
+        super.render(g, mx, my, partial);
+        drawContextCursor(g, mx, my);
+        if (rts() && RtsPlacement.active() && !overUi(mx, my)) drawPlacementChip(g, mx, my);
+        if (idleButton != null && idleButton.visible && idleCount > 0) {                  // số dân rảnh: huy hiệu ở góc nút Idle
+            String n = Integer.toString(idleCount);
+            int bx = idleButton.getX() + idleButton.getWidth() - font.width(n) - 1, by = idleButton.getY() + idleButton.getHeight() - 9;
+            g.fill(bx - 1, by - 1, bx + font.width(n) + 1, by + 9, 0xCC000000);
+            g.drawString(font, n, bx, by, 0xFFFFE070, false);
+        }
+        if (rts() && buildOpen) drawPopup(g, mx, my);
+        else if (hoverTip != null && !hoverTip.isEmpty()) ScrollTip.render(g, font, hoverTip, mx, my, width, height);
+        if (rts() && RtsRally.armed) {
+            g.drawCenteredString(font, Component.translatable("gui.aoe2.rally.armed"), width / 2, cardY() - 24, 0xFFFFE070);
+        }
+    }
+
+    /** Chip gọn cạnh con trỏ khi đặt công trình: icon + giá từng loại tài nguyên (đỏ nếu thiếu), viền xanh / đỏ theo chỗ đặt được hay không. */
+    private void drawPlacementChip(GuiGraphics g, int mx, int my) {
+        Building bd = RtsPlacement.building;
+        if (bd == null) {                                            // ruộng: icon ruộng + 60 gỗ
+            String t = Integer.toString(com.aoe2mod.economy.FarmPlots.COST_WOOD);
+            int w = 22 + 13 + font.width(t) + 3;
+            int x = Math.min(mx + 16, width - w - 30), y = Math.min(my + 12, height - 24);
+            g.fill(x, y, x + w, y + 20, 0xC0140C06);
+            outline(g, x, y, x + w - 1, y + 19, RtsPlacement.ok ? GREEN : 0xFFFF5555);
+            IconButton.draw(g, "farm", x + 2, y + 2, 16);
+            ResourceHud.draw(g, 1, x + 22, y + 5, 10);
+            g.drawString(font, t, x + 34, y + 6, ClientResources.get(1) >= com.aoe2mod.economy.FarmPlots.COST_WOOD ? 0xFFFFFFFF : 0xFFFF6060, true);
+            if (!RtsPlacement.ok && RtsPlacement.why != null)
+                g.drawString(font, Component.translatable("gui.aoe2.farm.bad." + RtsPlacement.why), x, y + 23, 0xFFFF6060, true);
+            return;
+        }
+        int mul = bd.isWall() ? Math.max(1, RtsPlacement.wallOkCount()) : 1;       // tường: giá cả dãy
+        int[] bcc = com.aoe2mod.economy.BuildCost.client(bd);
+        int[] amt = {bcc[0] * mul, bcc[1] * mul, bcc[2] * mul, bcc[3] * mul};
+        int w = 22;
+        for (int i = 0; i < 4; i++) if (amt[i] > 0) w += 13 + font.width(Integer.toString(amt[i])) + 3;
+        int x = Math.min(mx + 16, width - w - 30), y = Math.min(my + 12, height - 24);
+        g.fill(x, y, x + w, y + 20, 0xC0140C06);
+        outline(g, x, y, x + w - 1, y + 19, RtsPlacement.ok ? GREEN : 0xFFFF5555);
+        drawBuildingIcon(g, bd, x + 2, y + 2, 16);
+        int cx = x + 22;
+        for (int i = 0; i < 4; i++) {
+            if (amt[i] <= 0) continue;
+            ResourceHud.draw(g, i, cx, y + 5, 10);
+            String t = Integer.toString(amt[i]);
+            g.drawString(font, t, cx + 12, y + 6, ClientResources.get(i) >= amt[i] ? 0xFFFFFFFF : 0xFFFF6060, true);
+            cx += 13 + font.width(t) + 3;
+        }
+    }
+
+    /** Đường chấm từ (x0, y0) tới (x1, y1) (toạ độ GUI). */
+    /** Mọi lính đang chọn đã ở gần điểm đến (≤ 2 block, cùng độ cao gần đúng) chưa. */
+    private boolean arrivedAtMarker(Minecraft mc) {
+        if (marker == null || SELECTED.isEmpty()) return true;
+        for (int id : SELECTED) {
+            if (!(mc.level.getEntity(id) instanceof LivingEntity u)) continue;
+            double dx = u.getX() - marker.x, dz = u.getZ() - marker.z;
+            if (dx * dx + dz * dz > 4.0D) return false;
+        }
+        return true;
+    }
+
+    /** Tô đặc một tứ giác lồi (toạ độ GUI) bằng các dòng ngang. */
+    private static void fillQuad(GuiGraphics g, double[][] q, int color) {
+        double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (double[] p : q) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+        for (int y = (int) Math.floor(minY); y <= (int) Math.ceil(maxY); y++) {
+            double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+            double yc = y + 0.5D;
+            for (int i = 0; i < 4; i++) {
+                double[] p = q[i], r = q[(i + 1) % 4];
+                if ((p[1] <= yc && r[1] > yc) || (r[1] <= yc && p[1] > yc)) {
+                    double x = p[0] + (yc - p[1]) / (r[1] - p[1]) * (r[0] - p[0]);
+                    lo = Math.min(lo, x); hi = Math.max(hi, x);
+                }
+            }
+            if (hi >= lo) g.fill((int) Math.round(lo), y, Math.max((int) Math.round(lo) + 1, (int) Math.round(hi)), y + 1, color);
+        }
+    }
+
+    /** Đường liền 1 pixel. */
+    private static void solidLine(GuiGraphics g, double x0, double y0, double x1, double y1, int color) {
+        double dx = x1 - x0, dy = y1 - y0;
+        int n = (int) Math.min(900, Math.max(1, Math.max(Math.abs(dx), Math.abs(dy))));
+        for (int i = 0; i <= n; i++) {
+            int x = (int) Math.round(x0 + dx * i / n), y = (int) Math.round(y0 + dy * i / n);
+            g.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    private static void dotLine(GuiGraphics g, double x0, double y0, double x1, double y1, int color) {
+        double dx = x1 - x0, dy = y1 - y0;
+        double len = Math.sqrt(dx * dx + dy * dy);
+        int n = (int) Math.min(120, len / 4.0D);
+        for (int i = 0; i <= n; i++) {
+            int x = (int) Math.round(x0 + dx * i / Math.max(1, n)), y = (int) Math.round(y0 + dy * i / Math.max(1, n));
+            g.fill(x, y, x + 2, y + 2, color);
+        }
+    }
+}

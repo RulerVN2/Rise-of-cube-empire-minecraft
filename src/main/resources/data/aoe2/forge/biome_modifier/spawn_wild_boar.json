@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#aoe2:boar_biomes",
+  "spawners": {
+    "type": "aoe2:wild_boar",
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

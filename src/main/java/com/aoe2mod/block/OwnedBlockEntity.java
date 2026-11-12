@@ -1,0 +1,468 @@
+package com.aoe2mod.block;
+
+import com.aoe2mod.economy.AreaKind;
+import com.aoe2mod.economy.AreaRegistry;
+import com.aoe2mod.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Lưu chủ sở hữu của Work Area / Drop-off và tự đăng ký vào AreaRegistry để Villager tìm thấy. */
+public class OwnedBlockEntity extends BlockEntity {
+    @Nullable
+    private UUID owner;
+    /** Hàng đợi huấn luyện (chỉ Town Center): id món, và tiến độ của món đầu hàng (tick). */
+    private final List<String> queue = new ArrayList<>();
+    private int progress;
+    private int gen = -1;              // thế hệ ván (MatchControl): công trình của ván cũ bị dọn khi nạp lại
+    public static final int MAX_QUEUE = 10;
+    /** Điểm tập hợp (waypoint): lính mới ra tới đây; dân làng mới ra tới đó làm việc nếu đó là tài nguyên. */
+    @Nullable
+    private BlockPos rally;
+
+    /** Công trình mà lõi này thuộc về (id Building) và hướng xoay; rỗng với Work Area / Drop-off hoặc công trình cũ chưa lưu. */
+    private String buildingId = "";
+    private int buildingRot;
+    /** Máu công trình (âm = chưa bị đánh, còn đầy). Vũ khí công thành giảm máu qua BuildingHealth; hết máu thì sập. */
+    private float hp = -1F;
+
+    /** Hồi chiêu bắn của Castle / tháp (tick, không lưu). */
+    public int defCool;
+    public int focusId = -1;       // v291: mục tiêu dồn bắn do người chơi chỉ định (tháp / Castle)
+    public long focusUntil;
+    public int gateMode;           // v300: cổng — 0 = tự động, 1 = giữ mở, 2 = giữ đóng
+    public boolean defLogged;     // v287: chẩn đoán, chỉ ghi log lần bắn đầu tiên
+
+    public float getHp() {
+        float max = getMaxHp();
+        return hp < 0F ? max : Math.min(hp, max);
+    }
+
+    public float getMaxHp() {
+        com.aoe2mod.building.Building b = getBuilding();
+        if (b == null) return 1000F;
+        if (owner != null && level instanceof net.minecraft.server.level.ServerLevel sl) {   // Masonry / Architecture của chủ
+            var ptd = com.aoe2mod.tech.PlayerTechData.get(sl.getServer());
+            return com.aoe2mod.building.BuildingHealth.maxHp(b.core, ptd.techs(owner))
+                    * com.aoe2mod.building.BuildingHealth.civMul(com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), owner), ptd.age(owner));   // Byzantines: công trình bền hơn theo Age
+        }
+        return com.aoe2mod.building.BuildingHealth.maxHp(b.core);
+    }
+
+    public void setHp(float v) { this.hp = v; setChanged(); }
+
+    public void setBuilding(com.aoe2mod.building.Building b, net.minecraft.world.level.block.Rotation r) {
+        this.buildingId = b.id;
+        this.buildingRot = r.ordinal();
+        setChanged();
+    }
+
+    @Nullable
+    public com.aoe2mod.building.Building getBuilding() { return buildingId.isEmpty() ? null : com.aoe2mod.building.Building.byId(buildingId); }
+
+    public net.minecraft.world.level.block.Rotation getBuildingRot() { return net.minecraft.world.level.block.Rotation.values()[Math.floorMod(buildingRot, 4)]; }
+
+    /** Khối hộp hitbox của công trình này, hoặc null nếu chưa biết (công trình cũ). */
+    @Nullable
+    public net.minecraft.world.phys.AABB hitbox() {
+        com.aoe2mod.building.Building b = getBuilding();
+        return b == null ? null : com.aoe2mod.building.BuildingHitbox.box(worldPosition, b, getBuildingRot());
+    }
+
+    /** Ghi chỗ ở (population) mà công trình này cho chủ của nó. */
+    private void registerHousing() {
+        if (owner != null && level instanceof net.minecraft.server.level.ServerLevel sl) {
+            if (getKind().housing() > 0) com.aoe2mod.pop.PopData.setHousing(sl, owner, worldPosition, getKind().housing());
+            if (getKind() == com.aoe2mod.economy.AreaKind.TOWN_CENTER) {                 // Chinese: Town Center cho thêm 15 chỗ ở (chỉ cập nhật khi chủ online để biết civ)
+                net.minecraft.server.level.ServerPlayer op = sl.getServer().getPlayerList().getPlayer(owner);
+                if (op != null) {
+                    com.aoe2mod.civ.Civ oc = com.aoe2mod.civ.CivData.getCiv(op);
+                    com.aoe2mod.pop.PopData.setBonusHousing(sl, owner, worldPosition, oc != null && "chinese".equals(oc.id) ? 15 : 0);
+                }
+            }
+            if (com.aoe2mod.game.DefeatData.isKeyKind(getKind())) com.aoe2mod.game.DefeatData.setKey(sl, owner, worldPosition, true);   // công trình quan trọng cho luật thua
+        }
+    }
+
+    /** Lõi bị phá: bỏ chỗ ở, gỡ hitbox, báo client. */
+    public void onDestroyed(net.minecraft.server.level.ServerLevel sl) {
+        if (owner != null && getKind() == com.aoe2mod.economy.AreaKind.HOUSE
+                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).age(owner) >= 3) {          // bonus Mongols từ Imperial Age (trước là tech Nomads)
+            net.minecraft.server.level.ServerPlayer mp = sl.getServer().getPlayerList().getPlayer(owner);
+            com.aoe2mod.civ.Civ mc = mp == null ? null : com.aoe2mod.civ.CivData.getCiv(mp);
+            if (mc != null && "mongols".equals(mc.id)) com.aoe2mod.pop.PopData.keepAsNomad(sl, owner, worldPosition);   // nhà mất vẫn giữ chỗ ở
+        }
+        com.aoe2mod.pop.PopData.removeHousing(sl, worldPosition);
+        com.aoe2mod.game.DefeatData.removeKey(sl, worldPosition);
+        com.aoe2mod.building.Building b = getBuilding();
+        if (b != null) com.aoe2mod.building.BuildingHitbox.unseal(sl, worldPosition, b, getBuildingRot());
+    }
+
+    /** Lính đang đồn trú trong công trình này (Garrison, v344). */
+    public final com.aoe2mod.building.GarrisonStore garrison = new com.aoe2mod.building.GarrisonStore();
+
+    public int getGarrisonCount() { return garrisonCount; }
+    private int garrisonCount;
+
+    /** Kho đổi: lưu và báo client (số lính hiển thị trên bảng). */
+    public void garrisonChanged() {
+        garrisonCount = garrison.size();
+        setChanged();
+        syncToClients();
+    }
+
+    @Nullable public BlockPos getRally() { return rally; }
+
+    public void setRally(@Nullable BlockPos pos) { this.rally = pos == null ? null : pos.immutable(); setChanged(); }
+
+    public OwnedBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.OWNED.get(), pos, state);
+    }
+
+    public AreaKind getKind() {
+        return ((OwnedBlock) getBlockState().getBlock()).kind;
+    }
+
+    @Nullable
+    public UUID getOwner() { return owner; }
+
+    public void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
+        setChanged();
+        syncToClients();
+        registerHousing();
+    }
+
+
+    /** v319: gửi trạng thái (chủ, loại công trình...) xuống client: minimap cần chủ để tô màu; trước đây client luôn thấy chủ = null nên ô xám. */
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag t = saveWithoutMetadata();
+        t.remove(com.aoe2mod.building.GarrisonStore.KEY);              // client chỉ cần số lượng, không cần NBT của từng lính
+        t.putInt("GarrisonN", garrison.size());
+        return t;
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private void syncToClients() {
+        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) {
+            AreaRegistry.add(level, this);
+            if (owner != null && com.aoe2mod.game.MatchControl.isStale(level, gen)) {
+                com.aoe2mod.game.MatchControl.queueStale(level, worldPosition);       // của ván trước /aoe2 newgame: dọn, không tính chỗ ở / công trình quan trọng
+            } else {
+                if (gen < 0) { gen = com.aoe2mod.game.MatchControl.generation(level); setChanged(); }
+                registerHousing();
+            }
+            com.aoe2mod.network.HitboxSync.markDirty(level);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && !level.isClientSide) {
+            AreaRegistry.remove(level, worldPosition);
+            com.aoe2mod.network.HitboxSync.markDirty(level);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (owner != null) tag.putUUID("Owner", owner);
+        if (rally != null) tag.putLong("Rally", rally.asLong());
+        if (!buildingId.isEmpty()) { tag.putString("Building", buildingId); tag.putInt("BuildingRot", buildingRot); }
+        if (hp >= 0F) tag.putFloat("Hp", hp);
+        if (gen >= 0) tag.putInt("Gen", gen);
+        if (gateMode != 0) tag.putInt("GateMode", gateMode);
+        garrison.save(tag);
+        if (!queue.isEmpty()) {
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            for (String q : queue) list.add(net.minecraft.nbt.StringTag.valueOf(q));
+            tag.put("Queue", list);
+            tag.putInt("Progress", progress);
+        }
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        rally = tag.contains("Rally") ? BlockPos.of(tag.getLong("Rally")) : null;
+        buildingId = tag.getString("Building");
+        buildingRot = tag.getInt("BuildingRot");
+        hp = tag.contains("Hp") ? tag.getFloat("Hp") : -1F;
+        gen = tag.contains("Gen") ? tag.getInt("Gen") : -1;
+        gateMode = tag.getInt("GateMode");
+        garrison.load(tag);
+        garrisonCount = tag.contains("GarrisonN") ? tag.getInt("GarrisonN") : garrison.size();
+        queue.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("Queue", 8)) queue.add(t.getAsString());
+        progress = tag.getInt("Progress");
+    }
+
+    // ------------------------------------------------------------------ huấn luyện (RTS)
+    public List<String> getQueue() { return queue; }
+    public int getProgress() { return progress; }
+
+    /** Cheat: nếu mục đang nghiên cứu ở đầu hàng đợi là công nghệ thì cho xong ngay ở tick kế tiếp. Trả về true nếu có. */
+    public boolean finishResearchNow() {
+        if (queue.isEmpty() || !com.aoe2mod.tech.QueueItems.isTech(queue.get(0))) return false;
+        int[] c = com.aoe2mod.tech.QueueItems.cost(queue.get(0));
+        if (c == null) return false;
+        progress = c[4];
+        setChanged();
+        return true;
+    }
+
+    /**
+     * Xếp một mục (id đơn vị hoặc "tech:<id>") vào hàng đợi, trừ tiền ngay.
+     * Trả về khóa lang của lỗi hoặc null nếu được. Chế độ Creative bỏ qua điều kiện Age và công trình (không bỏ qua giá).
+     */
+    @Nullable
+    public String enqueue(net.minecraft.server.level.ServerPlayer player, String item) {
+        if (com.aoe2mod.game.DefeatData.isDefeated(player.server, player.getUUID())) return "message.aoe2.surrender.defeated";
+        if (queue.size() >= MAX_QUEUE) return "message.aoe2.train.full";
+        boolean creative = player.getAbilities().instabuild;
+        com.aoe2mod.tech.PlayerTechData td = com.aoe2mod.tech.PlayerTechData.get(player.server);
+        java.util.UUID id = player.getUUID();
+        int age = td.age(id);
+        int[] cost;
+        com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
+        if (tech != null) {
+            if (tech.building() != getKind()) return "message.aoe2.train.invalid";
+            if (!com.aoe2mod.civ.CivData.allows(player, tech.id())) return "message.aoe2.civ.unavailable";
+            if (tech.isAge()) {
+                if (age >= tech.toAge()) return "message.aoe2.tech.done";
+                if (age < tech.toAge() - 1) return "message.aoe2.tech.age";
+                for (String q : queue) {
+                    com.aoe2mod.tech.Tech other = com.aoe2mod.tech.QueueItems.tech(q);
+                    if (other != null && other.isAge()) return "message.aoe2.tech.queued";
+                }
+                if (!creative && !com.aoe2mod.tech.Techs.hasBuildings(
+                        com.aoe2mod.economy.AreaRegistry.countByOwner(player.serverLevel(), id), tech.toAge())) {
+                    return "message.aoe2.tech.buildings";
+                }
+            } else {
+                if (td.has(id, tech.id())) return "message.aoe2.tech.done";
+                if (queue.contains(item)) return "message.aoe2.tech.queued";
+                if (age < tech.minAge() && !creative) return "message.aoe2.tech.age";
+                if (tech.requires() != null && !td.has(id, tech.requires())) return "message.aoe2.tech.requires";
+            }
+            com.aoe2mod.civ.Civ techCiv = com.aoe2mod.civ.CivData.getCiv(player);
+            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), techCiv == null ? "" : techCiv.id, age);      // Chinese: công nghệ rẻ hơn theo Age
+        } else {
+            com.aoe2mod.economy.TrainRecipe r = com.aoe2mod.economy.TrainRecipe.byId(getKind(), item);
+            if (r == null) return "message.aoe2.train.invalid";
+            if (!com.aoe2mod.civ.CivData.allows(player, r.id())) return "message.aoe2.civ.unavailable";
+            if (com.aoe2mod.economy.TrainRecipe.needsTech(getKind(), r.id(), td.techs(id))) return "message.aoe2.civ.unavailable";   // Huskarl ở Barracks cần Anarchy
+            com.aoe2mod.civ.Civ ownCiv = com.aoe2mod.civ.CivData.getCiv(player);
+            if (com.aoe2mod.economy.TrainRecipe.civBlocked(getKind(), r.id(), ownCiv == null ? "" : ownCiv.id)) return "message.aoe2.civ.unavailable";
+            if (age < r.minAge() && !creative) return "message.aoe2.train.age";
+            int capMax = com.aoe2mod.economy.TrainRecipe.maxAlive(r.id());
+            if (capMax > 0) {                                                  // v433: giới hạn số lượng (Scara tối đa 6, tính cả hàng đợi)
+                int have = 0;
+                for (String q : queue) if (q.equals(r.id())) have++;
+                for (net.minecraft.world.entity.Entity en : player.serverLevel().getAllEntities())
+                    if (en instanceof com.aoe2mod.entity.AoeUnitEntity au && au.isAlive() && au.getUnit().id.equals(r.id()) && au.getOwnerUUID().map(id::equals).orElse(false)) have++;
+                if (have >= capMax) return "message.aoe2.train.limit";
+            }
+            com.aoe2mod.civ.Civ unitCiv = com.aoe2mod.civ.CivData.getCiv(player);
+            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), unitCiv == null ? "" : unitCiv.id, age);   // Supplies + Goths: bộ binh rẻ hơn
+        }
+        if (cost == null) return "message.aoe2.train.invalid";
+        if (!com.aoe2mod.economy.ResourceData.spend(player, cost[0], cost[1], cost[2], cost[3])) return "message.aoe2.train.cost";
+        queue.add(item);
+        setChanged();
+        if (tech == null && com.aoe2mod.pop.PopData.capped(player)) {
+            player.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);       // vẫn xếp hàng, nhưng sẽ chờ nhà mới
+        }
+        return null;
+    }
+
+    /** Hủy một mục trong hàng đợi, hoàn đủ tiền. */
+    public void cancel(net.minecraft.server.level.ServerPlayer player, int index) {
+        if (index < 0 || index >= queue.size()) return;
+        com.aoe2mod.civ.Civ cancelCiv = com.aoe2mod.civ.CivData.getCiv(player);
+        com.aoe2mod.tech.PlayerTechData cancelTd = com.aoe2mod.tech.PlayerTechData.get(player.server);
+        int[] c = com.aoe2mod.tech.MilTech.cost(queue.remove(index), cancelTd.techs(player.getUUID()), cancelCiv == null ? "" : cancelCiv.id, cancelTd.age(player.getUUID()));
+        if (c != null) {
+            com.aoe2mod.economy.ResourceData.add(player, com.aoe2mod.economy.ResourceType.FOOD, c[0]);
+            com.aoe2mod.economy.ResourceData.add(player, com.aoe2mod.economy.ResourceType.WOOD, c[1]);
+            com.aoe2mod.economy.ResourceData.add(player, com.aoe2mod.economy.ResourceType.GOLD, c[2]);
+            com.aoe2mod.economy.ResourceData.add(player, com.aoe2mod.economy.ResourceType.STONE, c[3]);
+        }
+        if (index == 0) progress = 0;
+        setChanged();
+    }
+
+    private static boolean isMilitaryKind(com.aoe2mod.economy.AreaKind k) {
+        return k == com.aoe2mod.economy.AreaKind.BARRACKS || k == com.aoe2mod.economy.AreaKind.ARCHERY_RANGE || k == com.aoe2mod.economy.AreaKind.STABLE
+                || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP || k == com.aoe2mod.economy.AreaKind.CASTLE || k == com.aoe2mod.economy.AreaKind.DOCK;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
+        if (!be.garrison.isEmpty() && level instanceof net.minecraft.server.level.ServerLevel gh && level.getGameTime() % 20L == 7L) com.aoe2mod.building.Garrison.tick(gh, be);
+        if (be.getKind().defends() && level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.BuildingDefense.tick(dl, be);
+        if (level instanceof net.minecraft.server.level.ServerLevel el && level.getGameTime() % 10 == (be.getBlockPos().getX() & 7)) com.aoe2mod.building.BuildingHealth.damageEffects(el, be);
+        if (be.getKind() == com.aoe2mod.economy.AreaKind.XENON_HOSPITAL && level instanceof net.minecraft.server.level.ServerLevel hl) com.aoe2mod.building.HospitalHeal.tick(hl, be);
+        if (be.getKind().isGate() && level instanceof net.minecraft.server.level.ServerLevel gl) com.aoe2mod.building.GateLogic.tick(gl, be);
+        if (be.queue.isEmpty() || be.owner == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        if (com.aoe2mod.play.PlayStyleData.current(level) != com.aoe2mod.play.PlayStyle.RTS) return;
+        net.minecraft.server.level.ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(be.owner);
+        if (owner == null) return;                            // chủ offline: tạm dừng
+        String item = be.queue.get(0);
+        int[] c = com.aoe2mod.tech.QueueItems.cost(item);
+        if (c == null) { be.queue.remove(0); be.progress = 0; be.setChanged(); return; }
+        int add = com.aoe2mod.tech.CheatData.aegis(level) ? c[4] : com.aoe2mod.tech.CheatData.speed(level);   // aegis: xong ngay
+        if (be.getKind() == com.aoe2mod.economy.AreaKind.STABLE && !com.aoe2mod.tech.QueueItems.isTech(item)
+                && level.getGameTime() % 5 < 2 && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "chivalry")) add *= 2;   // Chivalry: Stable nhanh hơn 40%
+        if (be.getKind() == com.aoe2mod.economy.AreaKind.STABLE && !com.aoe2mod.tech.QueueItems.isTech(item)
+                && level.getGameTime() % 10 == 0 && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "yam_network")) add *= 2;   // Yam Network (Mongols): Stable nhanh hơn ~10%
+        if (be.getKind() == com.aoe2mod.economy.AreaKind.BARRACKS && !com.aoe2mod.tech.QueueItems.isTech(item)
+                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "perfusion")) add *= 2;   // Perfusion (Goths): Barracks nhanh gấp đôi
+        if (level.getGameTime() % 5 == 0 && !com.aoe2mod.tech.QueueItems.isTech(item)) {                      // bonus đồng đội: toà huấn luyện nhanh hơn 20%
+            String teamCiv = com.aoe2mod.civ.TeamBonus.fasterBuildingCiv(be.getKind());
+            if (teamCiv != null && com.aoe2mod.civ.TeamBonus.has(sl.getServer(), be.owner, teamCiv)) add *= 2;
+        }
+        if (level.getGameTime() % 3 == 0 && !com.aoe2mod.tech.QueueItems.isTech(item) && isMilitaryKind(be.getKind())
+                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "conscription")) add += com.aoe2mod.tech.CheatData.aegis(level) ? 0 : com.aoe2mod.tech.CheatData.speed(level);   // Conscription: nhà quân sự + Castle nhanh hơn 33%
+        be.progress += add;
+        if (level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
+        if (be.progress < c[4]) return;
+        com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
+        if (tech == null && com.aoe2mod.pop.PopData.capped(owner)) {
+            be.progress = c[4];                               // đã huấn luyện xong nhưng hết chỗ ở: giữ nguyên, chờ xây thêm nhà
+            if (level.getGameTime() % 100 == 0) {
+                owner.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);
+                com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
+            }
+            return;
+        }
+        be.progress = 0;
+        be.queue.remove(0);
+        be.setChanged();
+        if (tech != null) {
+            finishTech(sl, owner, tech);
+        } else {
+            String made = spawnTrained(sl, pos, owner, item);
+            owner.displayClientMessage(Component.translatable("message.aoe2.train.done",
+                    Component.translatable("entity.aoe2." + made)), true);
+        }
+        com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
+    }
+
+    /** Nghiên cứu xong: lên Age, hoặc ghi nhận nâng cấp rồi đổi lính hiện có. */
+    public static void finishTech(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer owner,
+                                  com.aoe2mod.tech.Tech tech) {
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        com.aoe2mod.tech.PlayerTechData.complete(server, owner.getUUID(), tech);
+        if (tech.isAge()) {
+            owner.displayClientMessage(Component.translatable("message.aoe2.age.reached",
+                    Component.translatable("age.aoe2." + com.aoe2mod.tech.Age.byOrdinal(tech.toAge()).key)), false);
+        } else {
+            if (tech.isUpgrade()) com.aoe2mod.tech.UnitUpgrades.convertAll(server, owner.getUUID(), tech.from());
+            else com.aoe2mod.tech.UnitUpgrades.refreshAll(server, owner.getUUID());
+            for (String line : com.aoe2mod.tech.Techs.navalLines(tech.id())) com.aoe2mod.tech.UnitUpgrades.convertAll(server, owner.getUUID(), line);   // v414: Medium / Heavy Warships
+            owner.displayClientMessage(Component.translatable("message.aoe2.tech.researched",
+                    com.aoe2mod.tech.QueueItems.techName(tech)), false);
+        }
+        level.playSound(null, owner.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    /** Tạo đơn vị mới ở chỗ trống ngoài trời gần lõi (ra khỏi sảnh qua cửa). Trả về id đơn vị thật sự (sau nâng cấp). */
+    public static String spawnTrained(net.minecraft.server.level.ServerLevel level, BlockPos core,
+                                       net.minecraft.server.level.ServerPlayer owner, String id) {
+        net.minecraft.world.entity.Mob[] made = new net.minecraft.world.entity.Mob[1];
+        String resolved = spawnAt(level, findExit(level, core), owner, id, made);
+        if (made[0] instanceof com.aoe2mod.entity.TradeCartEntity cart) cart.setHome(core);
+        if (made[0] != null && level.getBlockEntity(core) instanceof OwnedBlockEntity be && be.rally != null) {
+            if (be.rally.equals(core)) com.aoe2mod.building.Garrison.enter(level, be, made[0]);          // điểm tập hợp đặt lên chính công trình: lính mới vào đồn trú (nhà quân sự 10 chỗ)
+            else applyRally(level, made[0], be.rally);
+        }
+        return resolved;
+    }
+
+    /** Đưa đơn vị mới ra tới điểm tập hợp: lính đi tới đó; dân làng làm việc nếu đó là tài nguyên, không thì đi tới đó. */
+    public static void applyRally(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Mob mob, BlockPos rally) {
+        if (mob instanceof com.aoe2mod.entity.AoeUnitEntity u) {
+            u.setTarget(null);
+            u.setRally(rally);
+            u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
+        } else if (mob instanceof com.aoe2mod.entity.VillagerUnit v) {
+            var w = com.aoe2mod.network.ModNetwork.GroupOrder.workFor(level, rally, -1);
+            if (w != null) {
+                v.setProfession(w.prof());
+                v.setWorkSite(w.site());
+            } else {
+                v.getNavigation().moveTo(rally.getX() + 0.5D, rally.getY(), rally.getZ() + 0.5D, 1.0D);
+            }
+        }
+    }
+
+    /** Tạo đơn vị `id` (đã áp dụng nâng cấp của chủ) tại `at`, thuộc về `owner`, đứng yên chờ lệnh. */
+    public static String spawnAt(net.minecraft.server.level.ServerLevel level, BlockPos at,
+                                 net.minecraft.server.level.ServerPlayer owner, String id) {
+        return spawnAt(level, at, owner, id, null);
+    }
+
+    /** Như trên; nếu `out` khác null thì out[0] là thực thể vừa tạo. */
+    public static String spawnAt(net.minecraft.server.level.ServerLevel level, BlockPos at,
+                                 net.minecraft.server.level.ServerPlayer owner, String id, @Nullable net.minecraft.world.entity.Mob[] out) {
+        net.minecraft.world.entity.Mob mob;
+        if (id.equals("villager")) {
+            com.aoe2mod.entity.VillagerUnit v = com.aoe2mod.registry.ModEntities.VILLAGER.get().create(level);
+            if (v == null) return id;
+            v.setOwner(owner);
+            mob = v;
+        } else if (id.equals("trade_cart")) {
+            com.aoe2mod.entity.TradeCartEntity c = com.aoe2mod.registry.ModEntities.TRADE_CART.get().create(level);
+            if (c == null) return id;
+            c.setOwner(owner);
+            mob = c;
+        } else {
+            id = com.aoe2mod.tech.Techs.resolve(com.aoe2mod.tech.PlayerTechData.get(level.getServer()).techs(owner.getUUID()), id);
+            com.aoe2mod.entity.AoeUnitEntity u = com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId(id)).get().create(level);
+            if (u == null) return id;
+            u.setOwner(owner);
+            u.setCommand(com.aoe2mod.unit.UnitCommand.IDLE);       // RTS: lính đứng chờ lệnh nhưng tự tìm / đuổi địch
+            u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);   // RTS: mặc định thế Aggressive
+            mob = u;
+        }
+        mob.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, level.random.nextFloat() * 360.0F, 0.0F);
+        if (mob instanceof com.aoe2mod.entity.ShipUnit) {                   // v414: tàu hạ thủy ở ô nước sâu gần Dock nhất
+            BlockPos w = com.aoe2mod.entity.ShipWater.findNavigable(level, at, 24);
+            if (w != null) mob.moveTo(w.getX() + 0.5D + (level.random.nextDouble() - 0.5D), w.getY() + 1.0D - com.aoe2mod.entity.ShipUnit.DRAFT,
+                    w.getZ() + 0.5D + (level.random.nextDouble() - 0.5D), level.random.nextFloat() * 360.0F, 0.0F);
+        }
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        level.addFreshEntity(mob);
+        if (out != null && out.length > 0) out[0] = mob;
+        return id;
+    }
+
+    /** Chỗ sinh lính: ngoài trời, bên ngoài vùng chiếm của công trình (không sinh bên trong nhà). */
+    private static BlockPos findExit(Level level, BlockPos core) {
+        AreaKind kind = level.getBlockEntity(core) instanceof OwnedBlockEntity be ? be.getKind() : AreaKind.TOWN_CENTER;
+        return com.aoe2mod.building.BuildingExits.exitFor(level, core, kind);
+    }
+}

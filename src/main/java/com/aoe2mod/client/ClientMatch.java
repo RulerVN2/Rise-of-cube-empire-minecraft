@@ -1,0 +1,123 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.network.ModNetwork;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Bản sao phía client của trạng thái phòng chờ / ván (server gửi bằng ModNetwork.SyncMatch). */
+public final class ClientMatch {
+    public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8;
+
+    public static boolean known;
+    public static int state = 1, countdown, mySlot = -1, size = 512, players = 2, generation = -1;
+    public static boolean host;
+    /** Custom map: chưa đặt Town Center khởi đầu (CommandScreen tự vào chế độ đặt Town Center). */
+    public static boolean pendingTc;
+    /** Vừa mở màn hình Open to LAN từ phòng chờ: đóng xong thì mở lại phòng chờ. */
+    public static boolean reopenLobbyAfterLan;
+    /** v440: người chơi đang xem phòng chờ GIỮA TRẬN (nút command block ở góc trên phải); trận vẫn chạy, bảng chỉ xem + chat. */
+    public static boolean lobbyPeek;
+    public static long seed;
+    public static int[] settings = new int[0];
+    public static String[] names = new String[0];
+    public static int[] civ = new int[0], color = new int[0], team = new int[0], tcs = new int[0];
+    public static boolean[] taken = new boolean[0], ready = new boolean[0], online = new boolean[0];
+
+    private ClientMatch() {}
+
+    public static void setPendingTc(boolean v) {
+        pendingTc = v;
+        if (!v) RtsPlacement.stop();
+    }
+
+    public static boolean inLobby() { return known && state == 0; }
+
+    /** Mở phòng chờ ở chế độ xem giữa trận; đóng thì quay lại màn {@code back} (màn chỉ huy RTS). */
+    public static void openLobbyPeek(net.minecraft.client.gui.screens.Screen back) {
+        if (!known || inLobby()) return;
+        lobbyPeek = true;
+        Minecraft.getInstance().setScreen(new LobbyScreen(back));
+    }
+
+    public static int setting(int id) { return id < settings.length ? settings[id] : 0; }
+
+    /** Sương mù chiến tranh: tắt được trong phòng chờ (ngoài map Arabia luôn bật). */
+    /** Hiệu ứng biên giới map có hiện không (cài đặt phòng chờ + tùy chọn client hideBorderEffect). */
+    public static boolean borderEffectOn() {
+        if (com.aoe2mod.ClientConfig.HIDE_BORDER_EFFECT.get()) return false;
+        return !known || settings.length <= S_BORDER || settings[S_BORDER] != 0;
+    }
+
+    public static boolean fogOn() { return !known || settings.length <= S_FOG || settings[S_FOG] != 0; }
+
+    public static void apply(ModNetwork.SyncMatch m) {
+        boolean wasLobby = inLobby();
+        if (m.state() == 0) lobbyPeek = false;                                              // ván mới / quay về phòng chờ thật: hết chế độ xem
+        if (generation >= 0 && m.generation() != generation) Minimap.resetExplored();     // /aoe2 newgame: quên bản đồ đã khám phá của ván trước
+        known = true;
+        state = m.state(); countdown = m.countdown(); host = m.host(); mySlot = m.mySlot();
+        size = m.size(); players = m.players(); seed = m.seed(); settings = m.settings();
+        names = m.names(); civ = m.civ(); color = m.color(); team = m.team();
+        taken = m.taken(); ready = m.ready(); online = m.online(); tcs = m.tcs(); generation = m.generation();
+        Minecraft mc = Minecraft.getInstance();
+        if (inLobby()) {
+            if (m.open()) {
+                if (RtsCamera.active) RtsCamera.exit();
+                mc.setScreen(new LobbyScreen());
+            } else if (mc.screen instanceof LobbyScreen ls) {
+                ls.refresh();
+            }
+        } else {
+            if (mc.screen instanceof LobbyScreen ls) {
+                if (lobbyPeek) ls.refresh();                                                    // v440: đang xem phòng chờ giữa trận: giữ nguyên, chỉ cập nhật số liệu
+                else mc.setScreen(null);
+            }
+            if (wasLobby) RtsCamera.resetAuto();                                            // vừa bắt đầu: tự vào camera RTS như mọi khi
+            // Đang trong ván: cách chơi lấy thẳng từ cài đặt phòng (không chờ gói SyncPlayStyle riêng, tránh lệch thứ tự gói lúc vào trận)
+            if (state == 1 && settings.length > S_STYLE) {
+                com.aoe2mod.play.PlayStyle want = settings[S_STYLE] != 0 ? com.aoe2mod.play.PlayStyle.ADVENTURE : com.aoe2mod.play.PlayStyle.RTS;
+                if (com.aoe2mod.play.PlayStyle.client != want) {
+                    org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] play style fixed from room settings: {} -> {}", Aoe2Mod.BUILD, com.aoe2mod.play.PlayStyle.client, want);
+                    com.aoe2mod.play.PlayStyle.client = want;
+                    RtsCamera.resetAuto();
+                }
+            }
+            if (wasLobby && state == 1 && com.aoe2mod.play.PlayStyle.client == com.aoe2mod.play.PlayStyle.RTS && mc.player != null) {     // v287: vào camera RTS thẳng từ đây, không phụ thuộc vào vòng tick của RtsCamera
+                org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] match started: opening the RTS command screen directly (screen={})", Aoe2Mod.BUILD, mc.screen);
+                mc.setScreen(new CommandScreen());
+            }
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
+    public static class Events {
+        @SubscribeEvent
+        public static void onClientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+            if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {      // v320: tắt bảng hướng dẫn "Find a tree / Punch it" của Minecraft
+                mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+                mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+                mc.options.save();
+            }
+            if (!reopenLobbyAfterLan) return;
+            if (mc.screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return;
+            reopenLobbyAfterLan = false;
+            if (mc.screen == null && inLobby()) mc.setScreen(new LobbyScreen());          // Open to LAN xong: quay lại phòng chờ
+        }
+
+        @SubscribeEvent
+        public static void onLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+            known = false;
+            lobbyPeek = false;
+            pendingTc = false;
+            state = 1;
+            generation = -1;
+            settings = new int[0];
+            tcs = new int[0];
+        }
+    }
+}

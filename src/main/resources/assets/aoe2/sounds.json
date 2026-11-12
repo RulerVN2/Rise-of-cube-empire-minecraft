@@ -1,0 +1,20 @@
+{
+  "alert": {
+    "subtitle": "subtitles.aoe2.alert",
+    "sounds": [
+      {
+        "name": "aoe2:alert",
+        "stream": false
+      }
+    ]
+  },
+  "match_start": {
+    "subtitle": "subtitles.aoe2.match_start",
+    "sounds": [
+      {
+        "name": "aoe2:match_start",
+        "stream": true
+      }
+    ]
+  }
+}

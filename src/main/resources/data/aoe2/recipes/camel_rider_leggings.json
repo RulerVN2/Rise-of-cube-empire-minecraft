@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "P S",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "item": "aoe2:camel_rider_leggings"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#forge:is_overworld",
+  "features": "aoe2:gold_field_rare",
+  "step": "vegetal_decoration"
+}

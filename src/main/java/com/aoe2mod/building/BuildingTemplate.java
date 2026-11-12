@@ -1,0 +1,89 @@
+package com.aoe2mod.building;
+
+import com.aoe2mod.Aoe2Mod;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Mẫu khối của một công trình, đọc từ data/aoe2/buildings/<id>.json (sinh bởi tools/gen_buildings.py). */
+public final class BuildingTemplate {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<String, BuildingTemplate> CACHE = new java.util.HashMap<>();
+
+    /** Bộ kiến trúc châu Á (data/aoe2/buildings/<id>_asia.json) cho các civ này; công trình không có bản riêng dùng mẫu chung. */
+    private static final java.util.Set<String> ASIA_CIVS = java.util.Set.of("japanese", "chinese", "mongols");
+
+    /** Tên bộ kiến trúc theo civ của chủ: "asia" hoặc "" (mẫu chung). Chủ không online / chưa chọn civ thì dùng mẫu chung. */
+    public static String variantOf(MinecraftServer server, @javax.annotation.Nullable java.util.UUID owner) {
+        if (server == null || owner == null) return "";
+        var p = server.getPlayerList().getPlayer(owner);
+        if (p == null) return "";
+        var civ = com.aoe2mod.civ.CivData.getCiv(p);
+        if (civ != null && civ.id.equals("chinese")) return "chinese";      // có bản riêng (castle_chinese), thiếu thì rơi về "asia" rồi mẫu chung
+        return civ != null && ASIA_CIVS.contains(civ.id) ? "asia" : "";
+    }
+
+    public record Entry(int x, int y, int z, BlockState state) {}
+
+    public final List<Entry> entries = new ArrayList<>();
+
+    public static BuildingTemplate get(MinecraftServer server, Building building) { return get(server, building, ""); }
+
+    public static synchronized BuildingTemplate get(MinecraftServer server, Building building, String variant) {
+        String key = building.id + "|" + variant;
+        BuildingTemplate cached = CACHE.get(key);
+        if (cached != null) return cached;
+        BuildingTemplate t = new BuildingTemplate();
+        ResourceLocation loc = new ResourceLocation(Aoe2Mod.MODID, "buildings/" + building.id + (variant.isEmpty() ? "" : "_" + variant) + ".json");
+        Optional<Resource> res = server.getResourceManager().getResource(loc);
+        if (res.isEmpty() && !variant.isEmpty()) {                       // không có bản riêng cho bộ kiến trúc này: dùng mẫu chung
+            BuildingTemplate base = get(server, building, variant.equals("chinese") ? "asia" : "");
+            CACHE.put(key, base);
+            return base;
+        }
+        if (res.isEmpty()) {
+            LOGGER.error("[aoe2] Missing building template {}", loc);
+            return t;                       // rỗng: công trình chỉ có lõi
+        }
+        try (Reader reader = new InputStreamReader(res.get().open())) {
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            JsonArray palette = root.getAsJsonArray("palette");
+            BlockState[] states = new BlockState[palette.size()];
+            for (int i = 0; i < states.length; i++) {
+                String s = palette.get(i).getAsString();
+                try {
+                    states[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s, false).blockState();
+                } catch (CommandSyntaxException e) {
+                    LOGGER.error("[aoe2] Bad block state '{}' in {}: {}", s, loc, e.getMessage());
+                }
+            }
+            for (var el : root.getAsJsonArray("blocks")) {
+                JsonArray a = el.getAsJsonArray();
+                BlockState st = states[a.get(3).getAsInt()];
+                if (st != null) t.entries.add(new Entry(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), st));
+            }
+        } catch (IOException | RuntimeException e) {
+            LOGGER.error("[aoe2] Failed to read building template {}", loc, e);
+        }
+        CACHE.put(key, t);
+        return t;
+    }
+}

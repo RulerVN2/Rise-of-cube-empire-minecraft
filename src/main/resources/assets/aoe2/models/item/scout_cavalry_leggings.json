@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/scout_cavalry_leggings",
+    "layer1": "aoe2:item/scout_cavalry_leggings_overlay"
+  }
+}

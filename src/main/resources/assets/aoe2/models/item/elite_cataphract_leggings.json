@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/elite_cataphract_leggings",
+    "layer1": "aoe2:item/elite_cataphract_leggings_overlay"
+  }
+}

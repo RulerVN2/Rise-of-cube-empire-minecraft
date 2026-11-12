@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/throwing_axeman_leggings",
+    "layer1": "aoe2:item/throwing_axeman_leggings_overlay"
+  }
+}

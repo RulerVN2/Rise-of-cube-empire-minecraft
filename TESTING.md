@@ -1,0 +1,2084 @@
+# Testing cheatsheet (Minecraft 1.20.1, Forge 47.3.0, Java 17)
+
+## 1. Build / run
+The project has **no Gradle wrapper** (no `gradlew`, no `gradle/` folder). Copy these from the official
+Forge 1.20.1 MDK (https://files.minecraftforge.net, 1.20.1 -> 47.3.0 -> MDK) into the project root:
+`gradlew`, `gradlew.bat`, `gradle/wrapper/*`. Keep our `build.gradle`, `gradle.properties`, `settings.gradle`.
+
+```
+./gradlew genIntellijRuns        # or genEclipseRuns, once
+./gradlew runClient              # start the game with the mod
+./gradlew runServer              # optional dedicated server
+./gradlew build                  # jar goes to build/libs/aoe2-0.1.0.jar
+./gradlew compileJava            # compile only, fastest way to see Java errors
+```
+Regenerating resources after editing anything in `tools/` (needs Python 3 + Pillow):
+```
+python3 tools/build_all.py
+```
+
+## 2. Test world setup (in game)
+```
+/gamemode creative
+/time set day
+/weather clear
+/difficulty normal
+/gamerule doMobSpawning false      # fewer surprises; use /summon for enemies
+/gamerule mobGriefing false
+```
+Open the creative tab "Age of Empires II" for items, spawn eggs and summon cards.
+
+## 3. Civilization menu
+```
+/civ                       open the menu (also key K)
+/civ set britons           also: mongols, franks, byzantines
+/civ reset <player>        OP only, reopens the menu for that player
+```
+The menu opens by itself the first time a player joins a world without a civ.
+Check bonuses: `/attribute @s minecraft:generic.max_health get`, `/attribute @s minecraft:generic.armor get`,
+`/attribute @s minecraft:generic.movement_speed get`.
+
+## 4. Spawn units
+Spawn eggs and summon cards are in the creative tab. A unit belongs to the nearest player.
+```
+/summon aoe2:militia
+/summon aoe2:archer ~ ~ ~
+/summon aoe2:knight ~2 ~ ~           # spawns with a horse
+/execute as @p at @s run summon aoe2:mangudai ~3 ~ ~
+```
+All unit ids: militia, man_at_arms, spearman, long_swordsman, pikeman, archer, longbowman, elite_longbowman, throwing_axeman, elite_throwing_axeman, cataphract, elite_cataphract, mangudai, elite_mangudai, skirmisher, scout_cavalry, crossbowman, elite_skirmisher, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, two_handed_swordsman, champion, halberdier, arbalester, heavy_cavalry_archer, hand_cannoneer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
+Mounted (spawn with a horse): cataphract, elite_cataphract, mangudai, elite_mangudai, scout_cavalry, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, heavy_cavalry_archer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
+
+Spawn many at once:
+```
+/execute as @p at @s run summon aoe2:champion ~3 ~ ~
+/execute as @p at @s run summon aoe2:champion ~3 ~ ~2
+/execute as @p at @s run summon aoe2:champion ~3 ~ ~-2
+```
+Give summon cards / eggs: `/give @s aoe2:knight_summon_card 16`, `/give @s aoe2:knight_spawn_egg`.
+
+## 5. Controlling units
+- Right-click a unit with an empty hand: cycles Follow -> Hold position -> Free roam (action bar message).
+- Unowned unit: first player to right-click becomes its owner.
+- Units fight hostile mobs and whoever hurts or is hurt by the owner. They do not heal by themselves.
+
+Test enemies:
+```
+/summon minecraft:zombie ~5 ~ ~
+/summon minecraft:skeleton ~8 ~ ~
+/summon minecraft:pillager ~10 ~ ~
+/summon minecraft:zombie ~5 ~ ~ {IsBaby:1b}
+```
+Inspect a unit: `/data get entity @e[type=aoe2:knight,limit=1,sort=nearest]`
+(shows `Owner`, `Command`, `Civ`, `MountDone`, `Health`).
+
+Heal / reset:
+```
+/effect give @e[type=aoe2:knight,distance=..10] minecraft:instant_health 1 10
+/kill @e[type=aoe2:militia]
+/kill @e[type=minecraft:horse,nbt={Tame:1b}]
+```
+Remove everything near you (units, horses, items): `/kill @e[type=!minecraft:player,distance=..40]`
+
+## 6. Items / combat checks
+```
+/give @s aoe2:longbowman_bow
+/give @s aoe2:throwing_axeman_axe 16
+/give @s aoe2:camel_rider_scimitar
+/give @s aoe2:cataphract_sword
+/give @s aoe2:hand_cannoneer_cannon
+/give @s minecraft:gunpowder 32
+/give @s minecraft:arrow 64
+```
+Dye armor: put a piece and a dye in the crafting grid. Wash colour: right-click a water cauldron.
+Dyed colour test: `/give @s aoe2:knight_chestplate{display:{color:16711680}}`
+
+## 7. What to look for (known risks, never compiled or run)
+1. Compile errors: run `./gradlew compileJava` first and send me the output.
+2. Mounted units: does the horse follow the owner and chase enemies, or stand still / wander?
+3. Archers: do they shoot, keep distance, avoid wasting arrows (no arrow is consumed)?
+4. Throwing axeman / skirmisher: thrown projectiles use the vanilla arrow model for now.
+5. Civ GUI: layout fits, buttons work, bonus text wraps, key K opens it.
+6. Armor textures on the player and on units (two layers + dye overlay).
+7. Log: `run/logs/latest.log` and `run/crash-reports/`. Attach them when something breaks.
+
+## 8. Economy / Villager
+```
+/give @s aoe2:villager_spawn_egg
+/give @s aoe2:lumber_area
+/give @s aoe2:farm_area
+/give @s aoe2:gold_area
+/give @s aoe2:stone_area
+/give @s aoe2:drop_off
+/summon aoe2:villager
+/resources
+/resources add @s food 500
+/resources set @s wood 0
+```
+Setup: place a Work Area next to what the villager should gather (logs / mature crops / gold ore / stone), place a Drop-off Post within 128 blocks,
+right-click the villager with an empty hand to claim it and cycle its profession. The owner must be online to receive deliveries.
+Survival mode only counts for your own mining (creative does not). Collected totals show in the top-left HUD.
+
+## Deposits
+`/give @s aoe2:gold_deposit` (also stone_deposit, berry_bush, fish_shoal), place and mine: resources are added, block stays; when depleted the model changes and it refills slowly (1 unit per 40-100 ticks).
+
+## Worldgen
+Create a NEW world (old chunks keep their caves). Check: no caves/canyons, no underground gold ore, patches of gold/stone deposits on the surface (hills/mountains for gold), berry bushes in forests/plains, fish shoals in rivers/oceans. Locate: `/locate biome` won't help; fly around with creative. If the world fails to load, send latest.log (suspect noise_settings override).
+
+## Disable vanilla monsters
+Edit `config/aoe2-common.toml` -> `disableVanillaMonsters = true` (or world `serverconfig` copy is not used; it is a COMMON config). Natural/structure/spawner/patrol spawns of vanilla hostile mobs are cancelled; spawn eggs and `/summon` still work. Existing monsters stay until killed: `/kill @e[type=!player,type=!aoe2:villager,...]` or `/kill @e[type=minecraft:zombie]`.
+
+## Wildlife
+`/summon aoe2:wild_boar`, `/summon aoe2:deer`, `/summon aoe2:wild_elephant`. Spawn eggs in creative tab. Boar and elephant fight back; deer flees. Killing gives Food (55/25/130) and meat drops. Natural spawn: boar in forest/taiga/jungle/swamp, deer in forest/plains/taiga, elephant in savanna/jungle (weight 3).
+
+## Hunter / Fisher / livestock
+Craft or `/give @s aoe2:hunt_area` / `aoe2:fish_area` + `aoe2:drop_off`. Right-click a villager with an empty hand until the action bar says Hunter / Fisher. Place Hunting Area near sheep/pigs/`/summon aoe2:deer`; Fishing Area on a shore within ~18 blocks of a fish shoal. Livestock: stand within 6 blocks of a sheep/pig (green particles when it changes owner); another player/unit nearer takes it. Chickens unaffected.
+
+## Camps (real buildings)
+`/give @s aoe2:lumber_camp` (also mining_camp, mill), or craft. `/resources add @s wood 500` (or creative = free). Hold the item and look at the ground: a green/red outline appears (yellow cell = front). Right-click to start a Construction Site; stand outside, it builds one layer every ~2.5s. Cancel by breaking the site block (refund). Assign a villager (Lumberjack + `aoe2:lumber_area` near trees); it delivers to the nearest camp that accepts its resource. Mining Camp takes gold and stone, Mill takes food (farm, berries, hunting, fishing).
+
+## Town Center (v51+)
+`/give @s aoe2:town_center` (cost 275 wood + 100 stone, creative = free). Footprint 21x15x21 (front is where the red banners/stairs face), needs a clear box with no trees and flat ground (<=3 blocks of slope). Core sits in the hall; it accepts all resources and hosts farms. Same look for every civ for now.
+
+## Unit commands (v51+)
+- Shift + right-click an owned unit opens the order menu even while holding an item (summon-card units included).
+- Starting kits were removed: civs no longer give summon cards on first choice.
+- Archers hold their bow forward when idle (right arm raised); report if the bow looks wrong, tune `BOW_DISPLAY` in tools/gen_data.py and `AoeUnitModel.setupAnim`.
+
+## Command mode (v54) - UNTESTED in game
+Press **G** (rebindable). Cursor appears, game keeps running. Drag a box = select your soldiers; click = one; double-click = all of that type on screen; Ctrl+A = all; Shift = add/remove. Right-click ground = march there in a grid formation; right-click a monster/enemy unit = attack. Bottom buttons: Follow/Hold/Free, stances, Stop, Disband (2 clicks). WASD walks, arrow keys turn. G or Esc exits. If clicks land in the wrong place, the projection (`CommandView`, FOV from `ViewportEvent.ComputeFov`) needs tuning; send a screenshot.
+
+## HD textures (v53)
+tools/gen_hd.py upscales item/armor-layer/skin PNGs after the normal generators (build_all runs it last). Items 64x64, armor layers 128x64, skins 128x128. Preview: `python3 tools/gen_hd.py --preview out.png <dir-of-1x-textures>`.
+
+## Hai cách chơi (v55) — CHƯA TEST TRONG GAME
+Lệnh: `/aoe2 style` (xem), `/aoe2 style adventure|rts` (đổi, cần quyền OP/cheat). Áp dụng cho cả thế giới, lưu theo world, HUD góc trái hiện "Play style".
+1. Mặc định Phiêu lưu: thẻ triệu hồi + trứng dùng bình thường; chuột phải lõi Town Center → thông báo "dùng thẻ/trứng".
+2. `/aoe2 style rts`: dùng thẻ triệu hồi → bị chặn (creative vẫn dùng được). Chuột phải lõi Town Center (của mình) → mở bảng huấn luyện.
+3. Bấm Villager/Militia/...: trừ tài nguyên ngay, vào hàng đợi (tối đa 10), thanh tiến độ chạy; xong → đơn vị xuất hiện ngoài trời gần Town Center, thuộc về bạn. Lính đứng yên (HOLD), dùng chế độ chỉ huy (G).
+4. Bấm "x" ở hàng đợi → hủy, hoàn đủ tài nguyên; hủy món đầu thì tiến độ về 0.
+5. Thoát game / chủ offline: hàng đợi tạm dừng, lưu qua save/load.
+6. Người khác bấm chuột phải Town Center → "công trình của người khác".
+Chưa có giới hạn dân số; tạm thời Town Center huấn luyện cả lính cơ bản (sau này chuyển sang Barracks/Archery Range/Stable).
+
+## Map Arabia (v56) — CHƯA TEST TRONG GAME
+Tạo world mới → nút "World Type" → chọn "AoE2: Arabia (Tiny, 2 players)" (256 block) hoặc "(Small, 4 players)" (384 block).
+1. Tạo world: không crash, map sinh ra là đất vàng khô gần phẳng, biển ở ngoài biên, trời không mưa, không quái.
+2. Vào world lần đầu: tự bật RTS (HUD "Play style: RTS"), world border = kích thước map, bạn đứng cạnh Town Center đã dựng sẵn (của bạn, màu theo civ), 3 dân làng, 200 mỗi loại tài nguyên. Chuột phải vào lõi Town Center → bảng huấn luyện.
+3. Cạnh Town Center có: 6 bụi berry, 7 mỏ vàng, 5 mỏ đá, một cụm rừng. Giữa map có thêm rừng/mỏ rải đều và vài ao nhỏ.
+4. Người thứ hai vào (LAN/server) → khu xuất phát đối diện. Người thứ năm trở đi: không có Town Center (có thông báo).
+5. Hươu/heo rừng sinh ra ngoài đồng (tỉ lệ thấp).
+6. Thoát rồi vào lại: không dựng lại Town Center, không cấp lại tài nguyên.
+7. Ảnh xem trước bố cục: previews/arabia_tiny.png, arabia_small.png (tạo bằng tools/ArabiaPreview.java; độ cao trong ảnh là giả, cây/mỏ/khu xuất phát là đúng bố cục).
+Rủi ro đã biết: bộ sinh viết từ trí nhớ API 1.20.1 nên có thể cần sửa vài chữ ký hàm khi compile; độ dốc/ao phụ thuộc noise thật; cây vanilla (oak/acacia) có thể bị cây khác che nếu quá sát.
+
+## Barracks / Archery Range / Stable (v57) — CHƯA TEST TRONG GAME
+Ba "bản vẽ" công trình mới (item `barracks`, `archery_range`, `stable`; creative tab hoặc craft shapeless: gạch đá/rơm + ván + kiếm sắt/cung/da). Giá 175 gỗ, dựng từng lớp như Town Center. Xem trước: previews/military_buildings.png.
+1. Đặt từng công trình trên đất phẳng: Barracks cần hộp 15x13x19, Archery Range 19x17x15, Stable 15x11x11. Mẫu có chứa khối lạ (hình nộm bí, target, fletching table, calcite) - kiểm tra không có khối bị thiếu/lỗi hình.
+2. Xây xong → lõi công trình (bục huấn luyện) xuất hiện: Barracks ở giữa sân, Archery Range trong sảnh, Stable trong chuồng.
+3. RTS (`/aoe2 style rts`): chuột phải lõi → bảng huấn luyện. Barracks: Militia, Spearman. Archery Range: Archer, Skirmisher. Stable: Scout Cavalry. Town Center giờ chỉ huấn luyện Villager.
+4. Đơn vị xuất hiện ngoài trời gần công trình (Barracks: trong sân, đi ra qua cổng). Kiểm tra không bị kẹt trên đầu tường.
+5. Phiêu lưu: chuột phải lõi → thông báo dùng thẻ/trứng.
+(Age và nâng cấp đơn vị: xem mục v58 bên dưới. Chưa có giới hạn dân số.)
+
+## Age, nâng cấp lính, lệnh cheat (v58) — CHƯA TEST TRONG GAME
+**Cheat** (cần "Allow Cheats" khi tạo world, hoặc quyền OP; gõ `/aoe2 cheat` rồi Tab để gợi ý):
+- `/aoe2 cheat resources [số]` — thêm số (mặc định 1000) mỗi loại tài nguyên.
+- `/aoe2 cheat age dark|feudal|castle|imperial` — đặt Age ngay.
+- `/aoe2 cheat research <id|all>` — nghiên cứu xong ngay một nâng cấp (vd `man_at_arms`, `feudal_age`) hoặc tất cả.
+- `/aoe2 cheat fast true|false` — huấn luyện / nghiên cứu / xây công trình nhanh gấp 20 lần.
+- `/aoe2 cheat spawn <đơn vị> [số]` — tạo lính của bạn quanh chỗ đứng (đã áp dụng nâng cấp), đứng yên chờ lệnh.
+- `/aoe2 cheat build <công trình>` — dựng NGAY công trình ở chỗ ngắm (đất phẳng, nhìn xuống mặt đất), thuộc về bạn.
+- `/aoe2 cheat reset` — về Dark Age, xóa nâng cấp.
+
+**Age** (HUD góc trái "Age: ..."; bảng Town Center có nút "Advance: ..."):
+1. Feudal: 500 food, 130s; cần 2 LOẠI công trình Dark Age khác nhau (Lumber Camp, Mining Camp, Mill, Barracks). Castle: 800 food + 200 gold, 160s; cần Archery Range + Stable. Imperial: 1000 food + 800 gold, 190s; tạm dùng cùng điều kiện Castle (chưa có công trình Castle Age). Creative bỏ qua điều kiện công trình (không bỏ qua giá).
+2. Nút bị xám khi chưa đủ điều kiện; rê chuột để xem lý do ("Requires Feudal Age", ...). Xong → thông báo "You reached the ...!", HUD đổi.
+3. Chỉ RTS: Dark Age chỉ huấn luyện Villager, Militia; Archery Range và Stable chỉ xây được từ Feudal (thông báo nếu chưa đủ Age; creative bỏ qua). Spearman/Archer/Skirmisher/Scout: Feudal. Knight/Camel Rider/Cavalry Archer: Castle. Hand Cannoneer: Imperial.
+
+**Nâng cấp lính** (nút "Upgrade: ..." trong bảng Barracks/Archery Range/Stable, xếp chung hàng đợi với lính):
+- Barracks: Militia→Man-at-Arms (Feudal)→Long Swordsman (Castle)→Two-Handed→Champion (Imperial); Spearman→Pikeman (Castle)→Halberdier (Imperial).
+- Archery Range: Archer→Crossbowman (Castle)→Arbalester (Imperial); Skirmisher→Elite Skirmisher (Castle); Cavalry Archer→Heavy Cavalry Archer (Imperial).
+- Stable: Scout→Light Cavalry (Castle)→Hussar (Imperial); Knight→Cavalier→Paladin (Imperial); Camel Rider→Heavy Camel Rider (Imperial).
+1. Nghiên cứu xong: mọi lính cũ của bạn đang nạp trong world ĐỔI thành đời mới ngay (giữ vị trí, lệnh, thế đứng, % máu, tên; kỵ binh đổi ngựa). Lính mới huấn luyện ra là đời mới; nút huấn luyện hiện tên đời mới.
+2. Lính ở chunk chưa nạp lúc nghiên cứu: được đổi khi chunk nạp lại (và thẻ/trứng triệu hồi của người đã có nâng cấp cũng ra đời mới).
+3. Hủy mục trong hàng đợi (x) hoàn đủ tiền, kể cả nghiên cứu. Thanh tiến độ trong bảng tự cập nhật mỗi giây.
+**Giá**: lên Age và Two-Handed đã tra; các giá nâng cấp khác nhớ theo AoE2 DE, CHƯA kiểm chứng — chỉnh ở `tech/Techs.java` (nâng cấp) và `economy/TrainRecipe.java` (lính). Hand Cannoneer đặt ở Archery Range (chưa kiểm chứng).
+Chưa có: Elite unique units, nâng cấp Blacksmith (giáp/vũ khí), điều kiện công trình Castle Age, giới hạn dân số.
+
+## Camera RTS kiểu Reign of Nether (v59) — CHƯA TEST TRONG GAME
+Ở thế giới RTS, vừa vào world là tự vào camera RTS (có thể thoát bằng Esc hoặc G, bấm G để vào lại). Nhân vật đứng yên, camera nhìn chéo từ trên cao xuống một điểm trên mặt đất.
+1. WASD hoặc mũi tên = kéo camera; đưa chuột sát mép màn hình cũng kéo; Shift = nhanh gấp 2.5; Q/E = xoay camera; lăn chuột = zoom (8–64 block).
+2. Camera đi xa nhân vật quá 40 block thì nhân vật tự được dời theo (server) để chunk quanh camera luôn nạp. Kiểm tra: kéo camera xa hết cỡ, không thấy khoảng trống/chunk chưa nạp; minimap theo kịp.
+3. Kéo chuột trái = chọn lính (khung xanh), nhấp = chọn một, nhấp đúp = chọn cùng loại, Ctrl+A = chọn hết, chuột phải = đi tới / tấn công (như chế độ G cũ), thanh nút dưới = lệnh/thế.
+4. Nhấp trái vào công trình của mình (tường, mái, sân...) khi không có lính dưới con trỏ → mở bảng huấn luyện/nghiên cứu. Đóng bảng thì quay lại camera RTS. Bảng của công trình người khác không mở.
+5. Phiêu lưu (`/aoe2 style adventure`) thì G vẫn là chế độ chỉ huy cũ (góc nhìn thường).
+6. Cảnh báo: camera dùng một thực thể giả gắn vào camera của Minecraft; nếu thấy màn hình đen/giật khi vào-ra, hoặc camera bị lún vào đất/cây, báo mình.
+(Thanh dưới đáy, chuột phải dân làng, đặt công trình bằng chuột: xem mục v60.)
+
+## Thanh giao diện dưới đáy, chuột phải dân làng, đặt công trình bằng chuột (v60) — CHƯA TEST TRONG GAME
+Chỉ ở thế giới RTS (camera RTS). Thanh dưới đáy chừa góc phải cho minimap.
+1. Thanh dưới: ô trái = số lượng và loại đang chọn (vd "5x Villager"); giữa = lệnh (Follow/Hold/Wander/Stop, thế Aggressive/Defensive/Passive, Disband, "Build Farm" cho dân làng); phải = nút "Build (B)".
+2. Kéo chuột để chọn: giờ chọn được cả dân làng lẫn lính. Nhấp đúp = chọn cùng loại, Ctrl+A = chọn hết.
+3. Chuột phải với dân làng đang chọn:
+   - lên cây (cả tán lá) → nghề Lumberjack, chặt cây quanh đó (bán kính ~10) rồi mang về Drop-off/Town Center/Lumber Camp gần nhất;
+   - lên mỏ vàng / đá, bụi berry, ruộng, bãi cá → đổi nghề tương ứng và làm quanh chỗ đó;
+   - lên con thú (hươu, heo rừng, voi, bò...) → Hunter đi săn;
+   - lên đất trống → đi tới đó và dừng làm việc (nghề Idle).
+   Chọn lẫn lính và dân: dân làm việc, lính đi tới điểm đó. Dân sau khi được lệnh vẫn làm việc quanh điểm đã chỉ, không quay về Work Area.
+4. Build (B): menu 7 công trình (Lumber Camp, Mining Camp, Mill, Town Center, Barracks, Archery Range, Stable). Rê chuột xem giá; công trình chưa đủ Age bị xám. Chọn → khung xem trước (xanh = đặt được, đỏ = vướng/dốc/nước, ô vàng = mặt trước) bám theo con trỏ trên mặt đất; R = xoay, nhấp trái = đặt (trừ tài nguyên và bắt đầu xây từng lớp), Shift giữ chế độ đặt liên tục, chuột phải hoặc Esc = hủy.
+5. Kiểm tra: đặt công trình trong khi một người khác/lính đang đứng trong khu → bị chờ, như đặt bằng bản vẽ. Không đủ tài nguyên → thông báo giá.
+Rủi ro đã biết: nhấp vào tán lá có thể chọn nhầm cây khác gần đó; dân làng đi ra khỏi vùng nạp chunk thì dừng; "Build Farm" dùng dân đầu tiên trong nhóm.
+
+## Hiệu ứng làm việc, dân làng rảnh (v61) — CHƯA TEST TRONG GAME
+Ảnh mô phỏng bố cục: previews/ui_mock_v61.png (vẽ tay bằng Python, không phải ảnh chụp game).
+1. Dân làng khi làm việc: vung dụng cụ mỗi 8 tick kèm tiếng đánh theo loại khối (gỗ, đá, quặng...) và hạt vỡ khối; chặt cây/đào mỏ có vết nứt lớn dần trên khối đang đập (10 bậc, như người chơi phá khối); xong lượt thì tiếng vỡ + đám hạt lớn. Nông dân: hạt happy-villager + tiếng gieo; ngư dân: bọt, tiếng thả cần; thợ săn: tiếng đánh và hạt crit lên con mồi.
+2. Vật đang mang hiện ở tay trái: gỗ (khúc log), vàng (thỏi), đá (cobblestone), thực phẩm (bánh mì); nộp xong thì biến mất, kèm tiếng nhặt và hạt ở điểm nộp.
+3. Dân làng rảnh (nghề Idle): chữ "Zz" vàng trên đầu trong camera RTS, nút "Idle: N" ở thanh dưới (hoặc phím `.`) chọn hết dân rảnh và đưa camera tới người gần nhất. Dân mới huấn luyện / Arabia lúc đầu đều rảnh cho tới khi bạn giao việc (chuột phải).
+4. Nếu dân được giao việc mà vẫn đứng yên: báo mình điểm đã chỉ (cây/mỏ/...), có Drop-off trong 128 block không, và thông báo trên màn hình.
+
+## Sửa camera rung + bố cục thanh dưới theo GUI scale (v62) — CHƯA TEST TRONG GAME
+- Camera: kéo/zoom có tăng-giảm tốc mượt, độ cao bám đất lấy trung bình lưới 3x3 rồi làm mượt chậm (trước đây độ cao nhảy theo từng bậc đồi/thân cây nên rung). Đi chéo không còn nhanh hơn. Chạm mép màn hình không kéo khi đang giữ chuột trái. Nếu vẫn rung: nói rõ rung lúc đứng yên hay lúc kéo/zoom, và GUI scale đang dùng.
+- Thanh dưới: lưới lệnh 3x3 với nhãn ngắn (Follow/Hold/Roam, Stop/Disband/Farm, Attack/Defend/Passive), tự co theo bề rộng màn hình (kiểm tra ở GUI scale 2, 3, 4). Dòng gợi ý chuyển sang bên phải thanh tài nguyên và tự xuống dòng, không đè lên số tài nguyên nữa.
+
+## v63 — Edge scroll, stuck villagers, minimap
+- RTS camera: move the mouse to a screen edge (about 10px) and the camera scrolls (faster toward the edge). It does not scroll while the left button is held (box select).
+- Villagers deliver at the building's edge, not inside it. Trained units spawn outside the footprint (>= half-size + 2 blocks).
+- Units standing inside their own building's footprint for ~5 s are moved out automatically. `/aoe2 unstick` does it immediately.
+- Units can open doors (wooden doors).
+- Minimap (192px): shaded relief, building footprints (rotated), white camera rectangle, selected units with a white border, player marker. Left click = move camera; right click = move order to that point.
+- UNTESTED in-game (cannot build in sandbox): all of the above; javac syntax check only.
+
+## v64 — RoN-style controls, builders walk to site, small buildings, rally points
+Camera (RTS world):
+- WASD / arrows / screen edge: W = up the screen, A = left. Wheel = zoom (up = closer). Alt+wheel also zooms.
+- Alt + hold left mouse + drag = grab the map. Alt + right mouse drag (or hold middle mouse) and drag left/right = rotate. Q/E = smooth rotate. Alt+Left/Right = snap 90 degrees.
+- The camera is forced to first-person view while active (third-person F5 made it shake / mirror) and the player's hand is hidden. FOV is a fixed narrow 38 degrees (closer to RoN's orthographic look). Distance 20..96, default 48.
+- If it still shakes or controls are mirrored, tell me exactly: which key/mouse action, which direction, and your F5 view / FOV / GUI scale.
+Building:
+- Select villagers first, then B or the Build button: an icon grid opens (hover = name, cost, footprint; grey X = age locked; red tint = cannot afford). Pick one, place with left click (R rotates, Shift keeps placing, right click / Esc cancels).
+- The villagers you had selected walk to the site and build it. No builders = construction paused. More builders = faster (~n^0.7). Right-click a site with villagers selected to add builders. After finishing they return to their old job.
+- Creative with no villager selected builds on a timer as before.
+- Footprints are smaller (TC 11x11, Barracks 9x11, Archery 11x9, Stable 9x7, camps 5x5, Mill 5x5). Old worlds keep old buildings; new ones use the new templates.
+Orders / groups / waypoints:
+- Right-click ground = move (green dotted lines from the units). 1-9 recall a group, Ctrl+1-9 save, double-tap = jump there, Space = camera to selection.
+- Click a building: training panel opens; "Set rally point" then click ground. With a building selected and no units, a plain right-click on the ground sets the rally. Units walk there; a new villager works if the point is a tree/mine/bush/field/fish.
+- Minimap: the white trapezoid is exactly what the camera sees and rotates with it.
+UNTESTED in game (no build possible in sandbox): everything above; javac syntax check only.
+
+## v65 — Hiệu ứng làm việc, địa hình phẳng, né nước, HUD kiểu RoN, chỉ số + thanh máu — CHƯA TEST TRONG GAME
+Chạy: `./gradlew runClient`, tạo thế giới mới (loại RTS / Arabia).
+1. **Địa hình**: đi/zoom quanh bản đồ — không có bậc thang cao ≥2 block trên đất liền (đã kiểm bằng test Java riêng: bậc tối đa 1).
+2. **Né nước**: ra lệnh đi qua hồ/sông cho lính, dân, ngựa — đơn vị phải đi vòng, không lội xuống nước.
+3. **Hiệu ứng làm việc**: dân chặt cây (mảnh lá, tiếng chặt), đào mỏ (tia lửa/bụi đá), hái quả, săn, cày ruộng; khi giao hàng ở công trình hiện chữ nổi "+N tài nguyên"; xây thì có búa + bụi.
+4. **Thanh dưới khi chọn công trình** (nhấp Town Center / Barracks...): các nút lệnh biến mất, hiện lưới biểu tượng huấn luyện/nghiên cứu. Bấm = xếp hàng, Shift = x5, chuột phải = hủy mục cuối cùng cùng loại; ô bên trái hiện tên, "Queue n/10", thanh tiến độ và biểu tượng hàng đợi (bấm để hủy). Nút "Rally" (Shift+bấm = xóa). Rê chuột vào ô: giá, thời gian, HP/tốc độ/tầm.
+5. **Chọn 1 đơn vị**: ô trái hiện Máu/Công/Giáp/Tốc/Tầm và nghề + đang mang gì. Chọn nhiều: số lượng + tổng máu.
+6. **Thanh máu**: hiện trên lính/dân đang chọn, đang rê chuột, hoặc bị thương (cả địch, thú săn). Dân đang làm: thanh tiến độ xanh dương + thanh tài nguyên mang theo. Rê chuột lên đơn vị bất kỳ → chú thích chỉ số.
+Cần để ý: thanh máu nhấp nháy/lệch vị trí khi zoom xa; lưới biểu tượng bị tràn khi công trình có nhiều mục; TrainScreen cũ vẫn là dự phòng ngoài camera RTS.
+
+## v66 — Mô tả đơn vị kiểu AoE2 — CHƯA TEST TRONG GAME
+Dữ liệu: `tools/unit_info.py` (35 lính + dân làng; chỉ tiếng Anh).
+1. Chọn Town Center / Barracks...: rê chuột vào ô huấn luyện → tooltip có tên, giá, chỉ số, mô tả, Strong vs / Weak vs, chuỗi nâng cấp.
+2. Rê chuột lên một đơn vị ngoài bản đồ → tooltip chỉ số + mô tả.
+3. Chọn đúng 1 đơn vị, rê chuột vào ô thông tin bên trái thanh dưới → tooltip đầy đủ.
+Cần để ý: dòng bị tràn/cắt khi tooltip dài trên màn hình nhỏ.
+
+## v67 — Icon đơn vị — CHƯA TEST TRONG GAME
+Icon 32x32 sinh bằng `tools/gen_unit_icons.py` -> `textures/gui/unit/<id>.png` (35 lính + dân làng; chấm ◆ = bậc nâng cấp, vàng = bậc cuối).
+1. Chọn công trình: ô huấn luyện và hàng đợi (ô nhỏ bên trái) dùng icon đơn vị thay vì vật phẩm vũ khí; nghiên cứu vẫn là đồng hồ/sách.
+2. Chọn 1 đơn vị (màn hình đủ rộng): chân dung nhỏ cạnh chỉ số. Chọn nhiều: icon nhỏ trước mỗi loại.
+3. `leftW()` đổi: 84 / 120 / 164 theo bề rộng GUI — kiểm tra các nút lệnh không đè lên nhau ở GUI scale 2, 3, 4.
+
+## v68 — Icon dạng mặt đơn vị + huy hiệu cận chiến / tầm xa — CHƯA TEST TRONG GAME
+Icon thay bằng mặt thật của từng đơn vị (cắt từ skin) + mũ sắt (dân làng: mũ rơm). Huy hiệu góc dưới phải: kiếm = cận chiến, cung/nỏ = tầm xa, cuốc = dân làng.
+`tools/gen_unit_icons.py` chạy trong build_all sau gen_economy (cần skin có sẵn).
+Kiểm: icon trong ô huấn luyện / hàng đợi / chân dung, huy hiệu còn nhìn rõ ở kích thước nhỏ (hàng đợi 12px, multi-select 10px).
+
+## v69 — Nhà (House), giới hạn dân số, hitbox công trình  (CHƯA TEST TRONG GAME)
+- **Dân số**: Town Center +5, House +5 (25 gỗ, 4x4). Trần cứng `maxPopulation` (mặc định 150), tắt bằng `populationLimit=false` trong config. Chỉ áp dụng chế độ RTS; creative bỏ qua.
+- Khi đầy: hàng đợi huấn luyện giữ ở trạng thái "xong" (không mất tiền), HUD hiện `x/y` màu đỏ + "Need more houses". Xây nhà → tự chạy tiếp.
+- Công trình bị phá giảm trần nhưng KHÔNG giết lính.
+- Lệnh: `/aoe2 pop` (xem), `/aoe2 pop recount` (quyền 2, đếm lại nếu lệch).
+- **Hitbox**: công trình (mới xây) lấp ô trống bằng BARRIER vô hình → lính không đi xuyên. Viền xanh/đỏ/vàng trên nền ở camera RTS; chọn công trình → khung 3D; phím **H** bật khung 3D mọi công trình.
+- Cần test: xây House bằng item, đạt trần, phá nhà, đi vòng công trình, đặt TC rồi xem lính ra cửa, viền hiển thị, chơi nhiều người.
+- Hạn chế: công trình từ world cũ không có hitbox (chưa lưu id/hướng); barrier trùng với barrier người chơi tự đặt; ray chuột RTS có thể trúng ô barrier ở sân trong.
+
+## v70 — Blacksmith (nhà rèn) + 15 công nghệ  (CHƯA TEST TRONG GAME)
+- **Blacksmith**: 150 gỗ, cần Feudal Age, 9x10x11, kiểu Tây Âu (đáy đá, sảnh nửa gỗ, mái ngói, ống khói có lửa). Lõi (bục rèn) ở giữa sân: chuột phải / chọn trong camera RTS để mở bảng nghiên cứu. Tính là công trình Feudal cho điều kiện lên Castle (Archery Range / Stable / Blacksmith).
+- **Công nghệ** (cần công nghệ cấp trước; giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng; chỉnh ở `tech/Techs.java`, hiệu ứng ở `tech/SmithBonuses.java`):
+  - Forging (Feudal) → Iron Casting (Castle) → Blast Furnace (Imperial): bộ binh + kỵ binh +1/+1/+2 sát thương cận chiến (lính ném rìu +0,5/+0,5/+1 đạn).
+  - Fletching → Bodkin Arrow → Bracer: cung thủ, kỵ cung, lính phóng lao +0,5 sát thương đạn và +2 block tầm bắn mỗi cấp (KHÔNG áp dụng cho Hand Cannoneer).
+  - Scale/Chain/Plate Mail Armor: bộ binh +1/+1/+2 giáp. Scale/Chain/Plate Barding: kỵ binh (không gồm kỵ cung) +1/+1/+2.
+  - Padded/Leather/Ring Archer Armor: cung thủ, kỵ cung, lính phóng lao và Hand Cannoneer +1/+1/+2 giáp.
+- Hiệu ứng áp cho lính đang có ngay khi nghiên cứu xong, và cho lính huấn luyện/nâng cấp sau đó (đồng bộ lại mỗi 2 giây). Chỉ số hiện trong ô thông tin/tooltip lính của mình (sát thương đạn, tầm bắn đã cộng; giáp lấy từ attribute).
+- `/aoe2 cheat research_all` cũng nghiên cứu hết công nghệ rèn.
+- Cần test: xây Blacksmith (có thấy hitbox, cửa ra vào), mở bảng, nghiên cứu từng cấp (khóa theo Age/tech trước), xem giáp/sát thương lính tăng, huấn luyện lính mới sau khi đã nghiên cứu, thoát/vào lại world.
+- Lưu ý cân bằng: giáp Minecraft ~4%/điểm, đạn cung nhỏ nên +0,5 mỗi cấp; chỉnh nếu thấy yếu/mạnh.
+
+## v71 — Icon pixel cho công nghệ  (CHƯA TEST TRONG GAME)
+- 33 icon 32x32 (`textures/gui/tech/<id>.png`, sinh bởi `tools/gen_tech_icons.py`): công nghệ Blacksmith (kiếm / mũi tên / giáp / giáp ngựa / mũ cung thủ, nền theo nhóm, chấm = cấp, vàng = cấp cuối), lên Age (cờ / tháp / vương miện), nâng cấp lính (icon lính mới + mũi tên xanh lên).
+- Hiện trong lưới nghiên cứu ở thanh dưới và ô hàng đợi của công trình (thay sách / đồng hồ / vật phẩm vanilla). Cần xem: hiển thị đúng, không méo ở các độ phân giải GUI khác nhau.
+
+## v72 — University + 3 công nghệ  (CHƯA TEST TRONG GAME)
+- **University**: 200 gỗ, cần Castle Age, 15x11x13 (gồm vành vườn 1 ô: cỏ, dương xỉ, hoa, bụi cây, dây leo tường), theo ảnh AoE2 Tây Âu: sảnh dài mái nâu, hiên cửa nhô ra có bậc gỗ và mái chữ thập, tháp mái chóp bên phải, dải xanh màu đội quanh tường, kệ sách/bục đọc bên trong; lõi (bục đọc) ở (6,0,5) trong sảnh chính, chuột phải / chọn trong camera RTS để nghiên cứu.
+- **Điều kiện lên Imperial đổi**: cần công trình Castle Age (hiện chỉ có University) thay cho 2 công trình Feudal như trước (quy tắc chung: cần 2 loại khác nhau của Age liền trước, hoặc tất cả nếu Age đó có ít hơn 2 loại).
+- **Công nghệ** (giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng; chỉnh ở `tech/Techs.java`):
+  - Ballistics (Castle, 300 food 175 gold): đạn chụm hơn 50% cho cung thủ, kỵ cung, lính phóng lao, Hand Cannoneer.
+  - Treadmill Crane (Castle, 300 food 200 wood): dân làng xây nhanh hơn 20%.
+  - Chemistry (Imperial, cần Ballistics, 300 food 200 gold): +0,5 sát thương đạn, cả Hand Cannoneer.
+- Chưa làm (mod chưa có tường/tháp/máy bắn đá/máu công trình): Masonry, Architecture, Fortified Wall, Guard Tower, Keep, Heated Shot, Arrowslits, Murder Holes, Siege Engineers, Bombard Tower.
+- Icon pixel cho 3 công nghệ mới (bia bắn, bánh xe cẩu, bình hóa chất): tổng 36 icon trong `textures/gui/tech`.
+
+## v75 — University có vườn  (CHƯA TEST TRONG GAME)
+- Bỏ tượng; thêm vành vườn quanh University (`minecraft:grass`, fern, poppy/dandelion/cornflower/azure_bluet, bụi lá sồi, vine bám tường). Lõi chuyển sang (7,0,6) do vành mới.
+- Cần xem trong game: cây cỏ không bị rụng do cập nhật khối (đất dưới là grass_block), dây leo bám đúng tường, hitbox vành vườn.
+
+## v76 — Market + cơ chế chợ + Xe buôn  (CHƯA TEST TRONG GAME)
+- **Market**: 175 gỗ, cần Feudal Age, 15x12x11, theo ảnh AoE2 (sảnh nửa gỗ mái dài + cột cẩu/tháp canh trên mái, hai dãy sạp mái che sọc xanh/trắng/cam chữ L quanh sân, thùng/bao/xe đẩy). Lõi (bục sạp) ở giữa sân; chuột phải / chọn trong camera RTS để mở bảng. Market tính vào điều kiện lên Castle (Feudal giờ có 4 loại: Archery, Stable, Blacksmith, Market; vẫn cần 2 loại khác nhau).
+- **Mua/bán** (bảng chợ, ô có dấu `+` xanh = mua, `-` đỏ = bán; Shift = ×5): giá cơ sở food/wood/stone mỗi người chơi riêng (bắt đầu 100). Mua 100 tốn base×1,3 vàng, bán 100 nhận base×0,7 vàng. Mỗi lần mua base +3, bán −3 (giới hạn 20..9999). Giá cơ sở tự trôi 1 đơn vị về 100 mỗi 15 giây (số trôi là tự thiết kế, CHƯA kiểm chứng). Lưu trong `aoe2_market` (SavedData), đồng bộ gói `SyncMarket`.
+- **Tribute**: đã chuyển sang menu ngoại giao (xem v77), không còn ô tribute trong bảng chợ.
+- **Công nghệ chợ** (giá/thời gian/hiệu ứng nhớ theo AoE2 DE, CHƯA kiểm chứng; chỉnh ở `tech/Techs.java`, `MarketData`, `TradeCartEntity`): Caravan (Castle, 200 food 200 gold: xe buôn +20% tốc độ), Coinage (Castle, 150 food 50 gold: phí tribute 30→20%), Banking (Imperial, cần Coinage, 200 food 100 gold: phí tribute →10%), Guilds (Imperial, 300 food 200 gold: phí mua/bán 30→15%). 4 icon pixel mới (xe, đồng xu, chồng vàng, khiên).
+- **Xe buôn (Trade Cart)**: huấn luyện ở Market (100 gỗ 50 vàng, 25 giây, tính 1 chỗ dân số). Tự đi giữa các Market CỦA BẠN: chọn Market xa nhất đang nạp chunk (≥30 block) làm đích, tới nơi nhận vàng ≈ (khoảng cách/3)² × 0,010 (tối đa 517, hệ số 0,010 là tự chỉnh để cùng bậc với AoE2, CHƯA kiểm chứng), rồi quay đầu. Cần ≥2 Market cách nhau ≥30 block; không có thì hiện thông báo trên thanh hành động. Không chọn/ra lệnh được trong RTS (tự động hoàn toàn). Model/texture tự vẽ (`TradeCartModel`, `textures/entity/trade_cart.png` sinh bởi `tools/gen_trade_cart.py`), bánh xe quay theo quãng đường.
+- Cần test: xây Market (hitbox, cửa), bảng mở được, mua/bán thay đổi tài nguyên và giá, giá trôi dần, tribute giữa 2 người (cần 2 client), 4 công nghệ có hiệu lực, xe buôn ra khỏi chợ, đi được tới Market kia (địa hình gồ ghề/nước có thể kẹt; có cơ chế thử lối khác sau ~10 giây kẹt), nhận vàng + thông báo, xe buôn không bị mất khi thoát/vào lại world, tính đúng dân số.
+- Giới hạn đã biết: xe chỉ đi khi chunk quanh nó được nạp (xa người chơi/camera RTS thì đứng yên); chưa có tính năng chọn đích thủ công; bảng chợ ngoài chế độ RTS (TrainScreen) chỉ nghiên cứu công nghệ, mua/bán chỉ có trong bảng RTS; giao thức mạng lên "13" nên client/server phải cùng bản.
+
+## v77 — Menu ngoại giao + tribute + preview xe buôn  (CHƯA TEST TRONG GAME)
+- **Menu ngoại giao**: phím **O** (đổi được trong Controls) hoặc nút **Dip** cạnh nút Build ở thanh dưới camera RTS. Liệt kê mọi người chơi khác đang online: đặt thái độ của MÌNH với họ (Ally / Neutral / Enemy), xem thái độ của họ với bạn, và tribute 100 food/wood/gold/stone (nút có icon vật phẩm). Esc / O / Done để đóng (trở về camera RTS nếu đang ở đó). Làm mới mỗi 2 giây.
+- **Quy tắc** (`diplomacy/DiplomacyData`, lưu `aoe2_diplomacy`, mặc định Neutral = hành vi cũ, lính không tự đánh nhau):
+  - Enemy: lính của bạn ở thế **Aggressive** tự đánh lính / dân / chính người chơi đã bị đặt Enemy, trong tầm 10 block.
+  - Ally: chỉ có hiệu lực khi **cả hai cùng đặt Ally** (hiện chữ "Allied!"); khi đó lính/dân không bị làm đau bởi nhau và không đánh nhau.
+  - Khi bạn đổi thái độ, người kia nhận thông báo chat.
+- **Tribute** cần đã có Market xây xong (đang nạp chunk) — chưa có thì nút bị khóa kèm tooltip. Người nhận được 100 trừ phí 30% (Coinage 20%, Banking 10%). Tribute được cho cả kẻ thù.
+- Cần test với 2 client: đặt Enemy rồi cho lính Aggressive lại gần; kết minh hai chiều rồi thử đánh nhau; tribute (kể cả khi chưa/đã có chợ); đổi key; mở bằng nút Dip trong RTS rồi đóng không bị kẹt camera.
+- Giới hạn: quan hệ chỉ áp cho người chơi đang online trong danh sách; villager không tự chiến đấu nên Enemy chỉ ảnh hưởng lính; chưa có chia sẻ tầm nhìn/minimap giữa đồng minh; Market nằm ngoài chunk nạp không được tính là "đã có chợ"; giao thức mạng lên "14".
+- **Xe buôn**: bánh xe đổi thành hình bát giác (3 tấm chồng nhau + trục); `tools/preview_cart.py` render ảnh xem trước từ đúng các hộp của model.
+
+## v78 — Ngựa kéo xe buôn  (CHƯA TEST TRONG GAME)
+- Xe buôn giờ có con ngựa Minecraft kéo phía trước (`client/TradeCartHorseLayer`): dùng model + texture ngựa vanilla (màu theo UUID xe: brown/chestnut/black/darkbrown/gray/creamy/white), chân ngựa chạy cùng nhịp với bánh xe. Thùng xe dời ra sau 14 px (`TradeCartModel.CART_SHIFT`), ngựa đặt ở `HORSE_Z` = -19 px; chỉnh hai số này nếu ngựa và càng xe bị hở/chồng.
+- Hitbox xe tăng lên 1,5x1,6 (hình vuông, không bao hết ngựa: đầu ngựa có thể xuyên qua tường hẹp). Thêm âm thanh ngựa (tiếng kêu, bị thương, chết, bước chân).
+- Cần xem trong game: ngựa/thùng xe thẳng hàng, đầu ngựa không bị lệch khi xe rẽ, không lỗi khi render (dùng HorseModel với thực thể ngựa giả), âm thanh không quá ồn, xe có luồn được qua cổng/đường hẹp không.
+- `tools/preview_cart.py` vẽ ngựa bằng hộp màu phẳng (xấp xỉ, không có texture vanilla trong sandbox).
+
+## v79 — Tu viện (Monastery) + Monk + công nghệ Tu viện + cây công nghệ theo civ  (CHƯA TEST TRONG GAME, CHƯA BIÊN DỊCH)
+Nguồn số liệu: aoe2techtree `data.json` (giá, thời gian, civ nào có gì) + wiki AoE2 (hiệu ứng). Mọi hiệu ứng chiến đấu của Monk là số THU NHỎ cho Minecraft do mình tự đặt (placeholder, chỉnh ở `tech/MonkTech.java`).
+- **Tu viện**: 175 đá (stone), cần Castle Age, 15x14x13 (nhà thờ đá, tháp có lỗ châu mai, cửa kính màu). Tính vào điều kiện lên Imperial cùng University (cần 2 loại khác nhau). Huấn luyện Monk (100 vàng, 51 giây, Castle).
+- **Monk** (`AoeUnitEntity` với tag `monk`, 16 máu, chậm hơn lính, cầm gậy, mũ trùm + áo choàng nhuộm được):
+  - Không chiến đấu; tránh quái vật trong 8 block.
+  - **Chữa lành**: tự đi tới đồng đội bị thương (lính cùng chủ/đồng minh, dân làng của bạn, chính bạn) trong 16 block, chữa 1,5 máu/giây trong tầm 7 block.
+  - **Cải đạo**: nhắm lính/dân của người bạn đặt **Enemy** (Aggressive tự tìm) hoặc mục tiêu bạn ra lệnh Attack: niệm ~3,5 giây trong tầm 9 block, thành công 90% (trừ kháng của đối phương) thì mục tiêu đổi chủ (đổi màu đội); sau mỗi lần thử nghỉ 30 giây. Monk địch chỉ cải đạo được khi có Atonement.
+- **Công nghệ Tu viện** (giá/thời gian đúng data.json): Castle: Fervor 140g/50s, Sanctity 175g/60s, Redemption 475g/50s, Atonement 325g/40s, Herbal Medicine 200g/35s, Heresy 1000g/60s, Devotion 100f+200g/40s. Imperial: Faith 550f+750g/60s (cần Devotion), Illumination 120g/65s, Block Printing 200g/55s, Theocracy 200g/75s.
+  - Có hiệu ứng: Fervor +15% tốc độ Monk; Sanctity +8 máu; Block Printing +3 block tầm; Illumination nghỉ nhanh hơn 40%; Theocracy (Monk khác cùng nhắm một mục tiêu không phải nghỉ); Atonement; Heresy (đơn vị bị cải đạo khỏi bạn chết); Devotion −10% và Faith −30% xác suất bị cải đạo (số tự đặt).
+  - **KHÔNG có tác dụng**: Redemption (mod chưa có máy công thành / cải đạo công trình) và Herbal Medicine (chưa có đồn trú) — vẫn nghiên cứu được, mô tả ghi rõ.
+- **Cây công nghệ theo civ** (`tools/aoe2_civs.py` mục `lacks`, sinh `Civ.lacks`): server từ chối (`message.aoe2.civ.unavailable`) và UI khóa kèm tooltip các mục civ KHÔNG có, theo data.json:
+  - Britons: không có Cavalry Archer, Hand Cannoneer, Camel Rider, Heavy Cavalry Archer, Hussar, Heavy Camel, Paladin, Redemption, Atonement, Heresy.
+  - Mongols: không có Hand Cannoneer, Paladin, Halberdier, Plate Barding, Ring Archer Armor, Guilds, Block Printing, Sanctity, Illumination, Theocracy, Redemption.
+  - Franks: không có Cavalry Archer, Camel Rider, Arbalester, Heavy Cavalry Archer, Hussar, Heavy Camel, Bracer, Ring Archer Armor, Guilds, Redemption, Atonement.
+  - Byzantines: không có Blast Furnace, Herbal Medicine.
+  - Chưa chọn civ = không bị hạn chế. Client biết civ qua gói `SyncTech` (có thêm trường civ); giao thức mạng lên "15".
+- **Sửa giá/thời gian công nghệ cũ theo data.json**: Long Swordsman 150f/40s, Two-Handed 200f/45s, Champion 650f/70s, Pikeman 160f/35s, Crossbow 175f+100g, Arbalest 450f+350g, Elite Skirmisher 230 gỗ + 130 vàng (không còn food), Cavalier 80s, Paladin 170s, Heavy Camel 105s, Fletching 30s, Scale Barding 45s, Chain Barding 250f+150g/60s, Plate Barding 75s, Leather Archer 55s, Ring Archer 70s, Chain Mail 200f, Ballistics 300 GỖ + 175 vàng (trước ghi nhầm food), Caravan 40s, Coinage 200f+100g/70s, Banking 300f+200g/70s. (Các dòng giá Market ở mục v76 đã lỗi thời.)
+- Cần test: xây Tu viện (hitbox, cửa), huấn luyện Monk ra đúng chỗ + tính dân số, Monk chữa người chơi/lính/dân, cải đạo lính của người chơi thứ hai (2 client, đặt Enemy), Heresy làm lính chết, Atonement, Sanctity/Fervor áp lên Monk sẵn có, UI khóa đúng theo civ, không còn nút "tech" của civ khác, giá hiển thị đúng.
+- Giới hạn: đơn vị đặc biệt của civ (Longbowman, Mangudai, Throwing Axeman, Cataphract) vẫn chưa huấn luyện được từ công trình; Monk không có hoạt ảnh niệm chú riêng (chỉ hạt); cải đạo cần chủ đang online; chỉ 4 civ nên mọi dữ liệu civ khác chưa có; chưa chạy Gradle nên có thể còn lỗi biên dịch (đã kiểm tra các ký hiệu do mình viết bằng javac, không kiểm được API Minecraft).
+
+## v80 — Công nghệ kinh tế (13 công nghệ)  (CHƯA TEST TRONG GAME, CHƯA BIÊN DỊCH)
+Giá, thời gian, Age, civ nào có: đối chiếu aoe2techtree `data.json`; phần trăm hiệu ứng theo wiki AoE2 (đã thu nhỏ/quy đổi cho Minecraft). Chuột phải vào công trình (hoặc chọn trong camera RTS) để mở bảng nghiên cứu: Mill, Lumber Camp, Mining Camp giờ có bảng (trước đây chỉ Town Center).
+- **Town Center**: Loom (Dark, 50 vàng, 25s: dân làng +12 máu, +1 giáp), Wheelbarrow (Feudal, 175 food + 50 gỗ, 75s: mang +25%, chạy +10%), Hand Cart (Castle, cần Wheelbarrow, 300 food + 200 gỗ, 55s: mang thêm +50%, chạy thêm +10%).
+- **Mill**: Horse Collar (Feudal, 75f+75w, 20s), Heavy Plow (Castle, 125f+125w, 40s), Crop Rotation (Imperial, 250f+250w, 70s) — mỗi cái nông dân làm nhanh hơn 20%.
+- **Lumber Camp**: Double-Bit Axe (Feudal, 100f+50w, 25s, +20%), Bow Saw (Castle, 150f+100w, 50s, +20%), Two-Man Saw (Imperial, 300f+200w, 100s, +10%) — tiều phu chặt nhanh hơn.
+- **Mining Camp**: Gold Mining / Stone Mining (Feudal, 100f+75w, 30s, +15%), Gold Shaft Mining / Stone Shaft Mining (Castle, 175f+75w, 75s, +15%).
+- Chuỗi tiền đề: Wheelbarrow→Hand Cart, Horse Collar→Heavy Plow→Crop Rotation, Double-Bit→Bow Saw→Two-Man Saw, (Gold|Stone) Mining→Shaft Mining (tiền đề tự suy theo AoE2, wiki không ghi).
+- **Khóa theo civ** (data.json): Britons không có Stone Shaft Mining, Crop Rotation; Mongols không có Two-Man Saw, Crop Rotation; Franks không có Stone Shaft Mining, Two-Man Saw; Byzantines có đủ.
+- Cơ chế: `tech/EconBonuses` (số liệu) → `VillagerUnit.refreshEcon()` (mỗi 2 giây + khi nghiên cứu xong) áp Loom/tốc độ qua attribute, `VillagerGatherGoal` rút ngắn thời gian mỗi lượt thu hoạch theo hệ số nghề (tối thiểu 6 tick), sức mang đọc từ `carryCapacity()`; thanh mang trên HUD dùng sức mang theo công nghệ của chính bạn.
+- **Không đúng AoE2 / tự đặt**: (1) AoE2 DE cho Horse Collar/Heavy Plow/Crop Rotation tăng SỨC CHỨA ruộng (+75/+125/+175 food); ruộng mod tái sinh vô hạn nên quy thành +20% tốc độ làm ruộng mỗi cấp. (2) Hand Cart cộng dồn +50% lên gốc (tổng +75%) — wiki không rõ cộng dồn hay thay thế. (3) Máu Loom +12 quy theo máu dân làng của mod (20), giáp +1 gộp melee/pierce. (4) Heavy Plow +1 sức mang bỏ qua.
+- **Chưa làm**: Town Watch / Town Patrol (chỉ tăng tầm nhìn, mod chưa có sương mù chiến tranh nên vô nghĩa), Gillnets / Fishing Lines / công nghệ Dock (chưa có Dock), Husbandry (Stable), công nghệ riêng của Hunter; bonus kinh tế riêng của civ (chăn cừu Britons, săn bắn Mongols...) vẫn để sau.
+- Cần test: Mill/Lumber/Mining mở được bảng (kể cả công trình xây từ bản cũ: lõi cũ có thể chưa có block entity, nên xây mới để thử), nghiên cứu xong dân làng hiện có đổi tốc độ trong ≤2 giây, thời gian chặt/đào ngắn hơn rõ rệt, sức mang tăng (thanh mang đầy ở mức mới), Loom tăng máu, UI khóa đúng theo civ, giá hiển thị đúng.
+
+## v81 — Fog of war giai đoạn 1 + Town Watch / Town Patrol  (CHƯA TEST TRONG GAME, CHƯA BIÊN DỊCH, CHƯA XEM ĐƯỢC HÌNH)
+Thuần hình ảnh, chỉ phía client, chỉ khi camera RTS bật (`client/Fog.java`). Phím **J** bật/tắt (đổi được trong Controls), có thông báo trên thanh hành động.
+- **Ba trạng thái ô 2x2 block**: chưa khám phá = phủ đen hoàn toàn; đã khám phá nhưng không còn thấy = phủ đen 50% (`DARK_ALPHA`); đang thấy = bình thường. Dữ liệu tầm nhìn và vùng đã khám phá dùng chung với minimap (`Minimap.updateVision/isVisible/isExplored`), nên minimap và thế giới luôn khớp; vùng khám phá vẫn lưu theo từng world như trước.
+- **Tầm nhìn**: người chơi 40, lính 30, dân làng 24, công trình 32 block (số cũ của minimap, tự đặt). Cập nhật mỗi 10 tick, quét công trình trong ±160 block quanh điểm nhìn camera. Chỉ tính thực thể/công trình của chính bạn (chưa chia sẻ tầm nhìn đồng minh).
+- **Lớp phủ**: các hình chữ nhật đen đặt cách mặt trên địa hình 0,04 block theo heightmap, gộp theo hàng cùng độ cao/trạng thái (`RenderType.debugQuads`, vẽ ở `AFTER_TRANSLUCENT_BLOCKS`). Vùng vẽ = bốn góc màn hình chiếu xuống đất, tối đa ±110 block quanh điểm nhìn.
+- **Ẩn thực thể**: `RenderLivingEvent.Pre` bị hủy cho mọi sinh vật (lính, dân làng, thú, người chơi khác) nằm ngoài vùng đang thấy. Công trình của người khác KHÔNG bị ẩn riêng: chúng chỉ bị phủ đen/tối như địa hình, và không được "nhớ" như AoE2.
+- **Town Watch** (TC, Feudal, 75 food, 25s) và **Town Patrol** (TC, Castle, 300 food + 100 vàng, 40s, cần Town Watch): mỗi cái cộng 8 block tầm nhìn cho mọi công trình của bạn (AoE2: +4 ô). Giá/thời gian theo data.json; cả bốn civ đều có.
+- Cần xem trong game (rủi ro lớn nhất): lớp phủ có hiện đúng chỗ, có z-fighting/nhấp nháy ở mép, mặt bên vách đá có lộ ra, có đè lên thực thể/hiệu ứng, có đè lên chữ nổi/thanh máu, FPS khi zoom xa nhất, shader (Iris/OptiFine) làm hỏng lớp phủ không, đổi dimension, bật/tắt J, thoát camera RTS thì fog biến mất.
+- Giới hạn: không chống gian lận (client mod đã sửa vẫn thấy địch); không chia sẻ tầm nhìn đồng minh; công trình địch không để lại "bóng ma"; sương mù chỉ trong camera RTS (ngoài RTS chỉ minimap có fog như cũ); tầm nhìn không bị chắn bởi núi/công trình (hình tròn).
+
+## v82 — Thanh máu khi chọn lính + ruộng mới (CHƯA TEST — chưa biên dịch với Minecraft thật)
+- **Thanh máu**: (1) Trong màn hình lệnh (`CommandScreen`) thanh máu đơn vị lớn hơn (5px, viền đen, nền đỏ sẫm, vạch chia 1/4, số `máu/tối đa` khi chọn/rê chuột) và hiện cả khi không ở camera RTS. (2) Mới: `client/UnitBars.java` vẽ thanh máu 3D trên đầu mỗi lính đang chọn khi đã đóng màn hình lệnh (`RenderLivingEvent.Post`, `debugQuads`, xanh/vàng/đỏ theo máu). Cần xem: có hiện đúng khi chọn, hướng đầy/rỗng có đúng (trái→phải), kích thước/độ cao theo từng loại lính (ngựa, voi), bị che bởi tên/chữ nổi, shader làm hỏng màu, thanh có bị hiện xuyên tường không.
+- **Ruộng**: khối mới `aoe2:field_soil` (đất cày có luống, cao 15/16) và `aoe2:field_crop` (lúa 8 giai đoạn, texture riêng, sinh bởi `tools/gen_field.py`). Villager dựng ruộng bằng 2 khối này thay farmland/wheat vanilla. Lúa mọc bằng randomTick riêng (đất luôn ẩm, tốc độ ≈ lúa vanilla trên đất ẩm, chia đôi vì ruộng liền khối) — tốc độ thực tế CHƯA đo. Thu hoạch/gieo lại dùng `CropBlock` nên không đổi.
+- Cần xem: model `minecraft:block/crop` + `template_farmland` có nhận texture đúng khóa (`crop`, `dirt`, `top`), lúa không bị trong suốt sai (render layer cutout lấy từ BushBlock/CropBlock vanilla, chưa kiểm), ruộng cũ trong world cũ vẫn là farmland vanilla (không đổi), bấm phá/đặt khối, hạt lúa vanilla không đặt được lên `field_soil`, bột xương có hoạt động.
+- Chưa có: item/đặt tay cho 2 khối này (chỉ Villager dựng), loot khi phá.
+
+## v83 — Menu AoE2 riêng khi tạo thế giới (CHƯA TEST — chưa biên dịch với Minecraft thật)
+- Màn hình "Create New World" có nút **Age of Empires II...** (góc trên trái, hiện ở mọi tab). Bấm → màn hình `Aoe2WorldScreen`: danh sách map bên trái (Arabia Tiny 2 người / Small 4 người), ảnh xem trước bên phải, nút **Use this map** / **Normal Minecraft** / **Cancel**.
+- Nút World Type giờ chỉ còn 1 mục **Age of Empires II...**; chọn nó thì menu tự mở. Hai map Arabia chuyển sang danh sách phụ (`minecraft:extended` tag, giữ Alt khi bấm World Type vẫn thấy). Đóng menu khi chưa chọn map (Esc/Cancel) → trả World Type về Default.
+- Ảnh xem trước (`world/ArabiaMapPreview`, pure Java): cây/mỏ vàng/đá/quả và vị trí xuất phát lấy ĐÚNG từ `ArabiaLayout` theo seed đang nhập ở tab World (không nhập seed → seed mẫu, có ghi chú); độ cao đồi chỉ minh họa. Ảnh mẫu: previews/aoe2_menu_maps.png (đã chạy thật bằng JDK; phần giao diện thì chưa).
+- Cần xem: (1) nút có hiện và bấm được ở mọi tab (dùng `ScreenEvent.Init.Post.addListener`, nếu không hiện thì phải đổi sang addRenderableWidget qua accessor); (2) chọn mục AoE2 ở World Type có mở menu, không bị mở lặp / treo; (3) sau khi bấm Use this map, nút World Type hiển thị tên map (danh sách chính không chứa map đó → nhãn có thể không đổi, nhưng thế giới vẫn tạo đúng map — kiểm tra bằng việc vào world thấy Arabia và Town Center); (4) thử đổi seed rồi mở lại menu xem ảnh đổi; (5) GUI scale lớn/nhỏ, chữ có bị đè; (6) ảnh xem trước có nhấp nháy/đen (DynamicTexture), thoát menu không rò texture; (7) world cũ đã tạo bằng preset cũ vẫn load bình thường.
+- API chưa kiểm với jar thật: `CreateWorldScreen.getUiState()`, `WorldCreationUiState.getNormalPresetList/getAltPresetList/setWorldType/addListener/getSeed`, `WorldTypeEntry.preset()`, `WorldOptions.parseSeed`.
+- Chỉ có 2 map (cùng thuật toán Arabia, khác kích thước/số người). Thêm map: thêm vào `PRESETS` trong tools/gen_maps.py và `Aoe2WorldScreen.MAPS`.
+
+## v84 — Rừng Arabia dày và liền nhau hơn (CHƯA TEST TRONG GAME)
+- `ArabiaLayout`: rừng ngoài khu xuất phát bán kính 5–9 block (trước 5–10), số lần thử trồng ×5 (0,32→1,7 × bán kính²), rừng khởi đầu 40→70 lần thử. Khoảng cách tối thiểu giữa 2 cây không đổi (≥ √5 block). Đo bằng seed mẫu (code thật, JDK): cây 370→587 (map 256) và 771→1321 (map 384); cây đứng lẻ (không có cây nào trong 3 block) 41→3 và 112→7.
+- Ảnh so sánh cũ/mới (cùng seed, cùng vùng): previews/trees_compare.png.
+- Cần xem trong game: rừng có quá dày khiến lính/dân kẹt hoặc khó đi qua, tán acacia chồng nhau trông có đẹp không, thời gian sinh chunk (nhiều cây hơn), khu xuất phát có còn đủ chỗ xây (rừng khởi đầu cách TC ~28 block). Nếu quá dày: giảm hệ số 1.7 ở `cellSpots` hoặc số 70 ở `startSpots`.
+- World đã tạo giữ nguyên rừng cũ ở chunk đã sinh; chỉ chunk mới (hoặc world mới) theo bố cục mới.
+
+## v85 — Rừng chặn đường như AoE2 (CHƯA TEST TRONG GAME)
+- Quy tắc AoE2: lính/dân không đi xuyên rừng. Mỗi cây Arabia mọc xong thì `world/ForestHalo.surround` bao quanh gốc bằng 2 lớp lá thấp (21 ô: hình vuông 5x5 bỏ 4 góc, cao 2 block — lính chỉ bước lên được 1 block nên không trèo qua; lá là `BlockPathTypes.LEAVES` = chặn đường mặc định). Cả khu rừng thành một mảng đặc, đi vòng ngoài hoặc chặt dần từ rìa vào. Chỉ áp dụng cho cây do map Arabia sinh (cây vanilla/người chơi trồng không có).
+- Thứ tự: mọi cây mọc trước, lá bao sau (nếu bao trước, lá cây này chiếm chỗ cây kế bên).
+- Lá không persistent, khoảng cách (distance) đặt sẵn ≤ 4: vanilla tự rụng khi hết gỗ gần đó. Dân đốn gỗ chặt một khúc thì `ForestHalo.release` dọn ngay các ô lá sát đất không còn khúc gỗ nào gần → rừng đã chặt thì đi qua được.
+- Thợ đốn gỗ (Lumberjack) tầm làm việc tăng 3→4 block (đứng ngoài vành lá chặt cây ở rìa).
+- Cần xem: (1) lính/dân/kỵ binh có thật sự không xuyên rừng, có đi vòng được (không kẹt/đứng im khi đích nằm sau rừng); (2) thợ đốn có chặt được cây rìa rừng, có bị "kẹt" ở cây sâu bên trong (bị đưa vào danh sách chặn 30 giây rồi chọn cây khác); (3) hình dạng rừng trông có quá "khối hộp"/quá cao, lá sát đất che khuất tầm nhìn camera RTS; (4) sau khi chặt hết, lá còn sót lại có rụng / dọn đúng không, có rơi nhiều vật phẩm (cây con, gậy) không; (5) cây ở sát biên chunk có bị mất vài cây do lá của chunk bên cạnh; (6) FPS/thời gian sinh chunk (nhiều lá hơn); (7) khu xuất phát, mỏ vàng/đá/quả có bị rừng bịt kín không (rừng cách TC ≥ ~21 block, mỏ cách rừng chưa kiểm).
+- Giới hạn: người chơi cũng không đi xuyên rừng (lá là khối đặc, phải chặt); chunk đã sinh trước v85 vẫn rừng cũ (lính đi xuyên được kẽ giữa các thân cây).
+
+## v86 — Siege Workshop + 3 vũ khí công thành tự vận hành + công trình có máu (CHƯA TEST — chưa biên dịch với Minecraft thật, chưa xem model trong game)
+- **Siege Workshop** (Castle Age, 200 gỗ, cả 4 civ đều có theo data.json): nhà kho khung gỗ trên nền đá, tường vữa, mái ngói nhô ra trước, cửa lớn mở, bên trong đang lắp Ram + Mangonel, cần cẩu gỗ ngoài sân; 15x14x13 (đã làm lại ở bản v86b), ảnh previews/siege_workshop.png (render isometric từ chính template khối). Lõi "Assembly Post" mở bảng huấn luyện: **Battering Ram** (160 gỗ 75 vàng, 36s), **Mangonel** (160 gỗ 135 vàng, 46s), **Scorpion** (75 gỗ 75 vàng, 30s) — giá/thời gian theo data.json, đều mở ở Castle. Cả 4 civ có đủ 3 máy (đã đối chiếu data.json); chỉ đời 1 (chưa có Siege Ram / Onager / Heavy Scorpion...).
+- **Tự vận hành, không người lái**: mỗi máy là một đơn vị `AoeUnitEntity` như lính (thuộc chủ, chọn bằng khung, ra lệnh đi/giữ/theo, tính 1 pop, có trứng + thẻ triệu hồi + biểu tượng). AI riêng `SiegeAttackGoal`:
+  - Ram: chỉ đánh công trình; tự đi sát tường rồi húc mỗi 5s (150 sát thương/đòn). Không đánh lính.
+  - Mangonel: ném đá vòng cung (nổ bán kính ~2,6 block, không phá khối) vào lính kẻ địch hoặc công trình; tầm 24 block, tầm tối thiểu 8 (bị áp sát thì tự lùi). Đá gây 14 sát thương lính (giảm theo khoảng cách), 35 lên công trình.
+  - Scorpion: bắn tên nỏ lớn thẳng, xuyên tối đa 4 mục tiêu; tầm 24; lên công trình chỉ 4/phát.
+- **Công trình có máu**: lưu ở lõi (`OwnedBlockEntity.hp`, NBT "Hp"; chưa bị đánh = đầy). Máu theo data.json: TC 2400, House 550, Lumber/Mining/Mill 600, Barracks 1200, Archery/Stable/Siege Workshop 1500, Blacksmith/Market 1800, Monastery/University 2100. Hết máu thì SẬP: xóa mọi khối trong vùng chiếm (không rơi đồ), hiệu ứng nổ, mất lõi (bỏ chỗ ở/pop, gỡ hitbox), chủ nhận thông báo. Chỉ công trình của người bạn đã đặt **Enemy** trong menu Ngoại giao mới bị đánh (đòn vào công trình bạn/đồng minh/trung lập bị bỏ qua).
+- **Thanh máu công trình**: hiện lơ lửng trên công trình bị hỏng (`client/BuildingBars`), ẩn khi còn đầy máu. Máu gửi qua gói hitbox (`HitboxSync.Box.frac`) khi công trình bị đánh (gộp tối đa mỗi 0,5s).
+- **Ra lệnh**: (1) tự động — thế AGGRESSIVE, không đang lệnh MOVE: máy tự tìm công trình kẻ thù gần nhất (Ram 24 block, máy bắn trong tầm). (2) Thủ công — ở màn hình chỉ huy chọn máy rồi **chuột phải lên công trình kẻ thù** (lệnh mới `GroupOrder.ATTACK_BUILDING`); lính khác trong nhóm chỉ đi tới gần. Chuột phải lên lính địch (lệnh ATTACK cũ) hoạt động như trước (Ram bỏ qua vì không đánh lính). Gói mạng đổi → `ModNetwork.VERSION` 15→16 (server/client phải cùng bản).
+- **Model**: `client/SiegeModel` (3 model dựng bằng khối hộp, một texture chung `textures/entity/siege.png` 128x128 sinh bởi `tools/gen_siege_art.py`). Hoạt họa: bánh xe quay theo quãng đường, Ram: khúc gỗ đung đưa khi đang đánh, Mangonel: cần ném vung lên khi bắn, Scorpion: dây nỏ giật. Biểu tượng 32x32 (previews/siege_icons.png).
+- **Cần xem trong game (rủi ro lớn nhất)**: (1) KHÔNG xem được model từ sandbox — hình dạng, tỉ lệ, hướng mặt (đầu xe quay ra -z), góc vung cần ném (dấu xRot có thể ngược), bánh xe có xoay đúng chiều/có lệch trục; texture có bị lệch UV không (vùng sắt/dây/đá tại v=64/80/96); (2) đá Mangonel rơi có đúng chỗ (đường bay tính bằng mô phỏng có lực cản 0,99 và trọng lực 0,03 của Snowball vanilla; chưa kiểm thực tế, sai lệch thêm ±0,8 block cố ý); đá có bị chặn giữa đường bởi tán lá/rừng v85; (3) Ram có tìm được đường tới tường công trình (đích là điểm cách mặt hitbox 1 block, chỗ đó phải đi được; công trình nằm sát rừng/vách có thể kẹt → máy bỏ mục tiêu 5 giây rồi tìm lại); (4) công trình sập có xóa hết khối, lõi biến mất, barrier không sót, không treo server với công trình lớn (TC 11x10x11 ~1,2k khối); lớp đất nền dưới sàn không bị xóa; (5) thanh máu công trình có hiện/đúng hướng/nhấp nháy; (6) tên đạn: Snowball vẽ ra viên cobblestone? (client chỉ biết `Snowball` vanilla + item đã đồng bộ); mũi tên nỏ có xuyên đúng, có cắm đầy đất; (7) hit sau khi chủ rời game: máy vẫn thuộc chủ nhưng `isEnemy` dùng UUID chủ nên vẫn hoạt động; (8) civ bonus theo tag (`siege`, `siege_ram`...) chưa có civ nào dùng; (9) unit bar HP của máy khi chọn (dùng chung cơ chế lính).
+- Ảnh kiểm tra từ sandbox chỉ có: công trình Siege Workshop (render khối) + 3 biểu tượng. Model 3D và animation CHƯA có ảnh.
+- Giới hạn đã biết: lính thường KHÔNG đánh được công trình (chỉ máy công thành); chưa có sửa chữa công trình (Villager repair); Ram không đánh lính (kể cả khi bị tấn công); Ram/Mangonel/Scorpion chưa nâng cấp (Siege Ram, Onager, Heavy Scorpion, Siege Engineers, Capped Ram...); chưa có Siege Tower/Bombard Cannon; công trình trung lập (không chủ, trang trí) không đánh được; công trình đã đặt trước v86 (chưa có "Hp") vẫn đánh được bình thường (xem như đầy máu); công trình đang xây (công trường) không đánh được; đá nổ KHÔNG gây sát thương lên lính của chính chủ/đồng minh (khác AoE2, đỡ phiền); không có vùng chết (min range) cho Scorpion.
+
+## v87 — Imperial siege: Capped/Siege Ram, Onager/Siege Onager, Heavy Scorpion, Bombard Cannon + model siege làm lại (CHƯA TEST — chưa biên dịch với Minecraft thật, chưa xem model/animation trong game)
+- **Nâng cấp ở Siege Workshop** (cùng cơ chế Techs.up như nâng cấp lính; máy cũ trên map tự đổi): Capped Ram (Castle; 300 thức ăn, 50s), Siege Ram (Imperial; 1000 thức ăn, 75s), Onager (Castle; 800 thức ăn 500 vàng, 75s), Siege Onager (Imperial; 1450 thức ăn 1000 vàng, 150s), Heavy Scorpion (Imperial; 800 thức ăn 750 gỗ, 50s). Chuỗi: Battering→Capped→Siege Ram; Mangonel→Onager→Siege Onager; Scorpion→Heavy Scorpion. Số liệu lấy từ data.json ở bước dữ liệu — nên đối chiếu lại.
+- **Bombard Cannon**: huấn luyện trực tiếp ở Siege Workshop (225 gỗ + 225 vàng), chỉ có khẩu pháo (không người đẩy), tự vận hành như các máy khác. Tầm 41 block, tầm tối thiểu 13, đạn nổ bán kính 1,5 (sát thương lên lính 22, lên công trình 95), nạp đạn 130 tick; bắn có khói/lửa/âm nổ và nòng giật lùi. Đạn là Snowball vanilla mang item `siege_cannonball` (đạn pháo đen) — Mangonel dùng `siege_boulder`.
+- **Hạn chế theo civ** (data.json): Britons thiếu Siege Onager, Siege Ram, Bombard Cannon; Mongols thiếu Bombard Cannon; Franks thiếu Siege Onager, Siege Ram; Byzantines thiếu Heavy Scorpion, Siege Onager.
+- **Model làm lại hoàn toàn**: 9 model (ram x3, onager x3, scorpion x2, bombard) sinh bởi `tools/siege_models.py` → `client/SiegeModels.java` (đừng sửa tay), texture mới 128x216 (`tools/siege_tex.py`: gỗ/sắt/dây/đá/đồng/vải/sắt đen). Bánh xe có nan hoa 8 mảnh vành; vải cờ nhuộm theo màu team vanilla của chủ (`Entity.getTeamColor`, trắng → đỏ); Ram: khúc gỗ trượt tới lui khi đang đánh; Onager: cần ném nằm ngửa → quật lên khi bắn, đá biến mất lúc ném; Scorpion: hai nửa dây nỏ bật về trước, mũi tên ẩn lúc bắn; Bombard: nòng giật lùi 5px. Biểu tượng 32x32 dựng từ chính model 3D.
+- Ảnh từ sandbox (previews/siege_*.png) là render bằng bộ rasterizer Python tự viết trên đúng texture + đúng dữ liệu khối, không phải Minecraft: hình dạng chắc chắn đúng dữ liệu, nhưng ánh sáng/bóng/UV thực tế trong game có thể khác chút.
+- **Cần xem trong game**: (1) model có dựng được không (LayerDefinition 128x216, ~150 khối/model, tên part trùng với SiegeModel); khối có kích thước lẻ → UV có thể lệch nửa pixel; (2) hướng xoay: đầu xe có ra -z, cần ném quật có đúng chiều (dấu xRot), dây nỏ có bật đúng; (3) vải cờ có nhuộm đúng màu đội, không bị vẽ 2 lần; (4) bánh xe quay đúng chiều/tốc độ; (5) Bombard: đạn bay đường thẳng hơn (góc 14°) có đáp gần điểm ngắm không, có trúng công trình, khói/âm có quá to; tầm 41 block có quá xa (chunk chưa tải); (6) Onager/Siege Onager tầm 27, nổ 3,2/3,9 block có quá mạnh; (7) nâng cấp: máy cũ có đổi sang bản mới (giữ máu, chủ, thế); (8) tiêu hao: SiegeModels.java ~135KB — mỗi phương thức dưới giới hạn 64KB bytecode của JVM (đã ước lượng, chưa kiểm).
+- Giới hạn đã biết: chưa có Siege Engineers (giảm giá/tầm), chưa có Siege Tower, civ bonus (Franks/Byzantines...) chưa tác động lên máy công thành; Bombard Cannon không thể bắn lên mục tiêu rất gần; item `siege_boulder`/`siege_cannonball` xuất hiện trong creative tab (chỉ để hiển thị đạn).
+
+## v88 — Fog giai đoạn 2 (tầm nhìn đồng minh) + HUD gọn kiểu RoN + bụi quả mới + sửa camera/UI + hiệu ứng làm việc (CHƯA TEST — chưa biên dịch với Minecraft thật)
+- **Sửa v87 lúc biên dịch**: `BuildingHealth` (instanceof thừa) và `MonkConvertGoal` (`setTarget` chỉ có ở Mob) — đã sửa ở bản v87 gửi lại.
+- **Camera RTS không kéo xuống được**: mép dưới màn hình trước chỉ nhạy trong 3px cuối (cửa sổ có viền / thanh tác vụ không bao giờ chạm tới); nay dùng cùng vùng như mép trên (>= 14px, tăng dần tốc độ). Nếu vẫn không được, dùng S / mũi tên xuống. Cần thử: cửa sổ (windowed), toàn màn hình, độ phân giải/GUI scale khác nhau; vùng 14px có đè lên nút/ bảng dưới không.
+- **Nút "Age of Empires II" ở màn Create New World**: dời từ (6,6) xuống (6,30) (dưới thanh tab Game/World/More) và thu hẹp theo bề rộng cửa sổ (54-150px) để không đè thanh tab và cột nội dung (rộng ~210px). Cần xem ở các GUI scale (nhất là 3-4, cửa sổ nhỏ): có đè ô nhập tên world / nút nào không (nếu đè, báo mình kích thước).
+- **HUD gọn kiểu RoN** (chỉ client, `CommandScreen` + `ResourceHud` + `UnitBars`):
+  - Bảng lệnh dưới CHỈ hiện khi đang chọn lính / công trình (hoặc đang mở menu Build, đặt công trình, đặt điểm tập hợp). Không chọn gì: chỉ còn dải nhỏ ba nút (Build, Diplomacy, Idle) cạnh minimap, nên khung chat góc dưới trái không bị che. Phần nút lệnh được ẩn bằng `visible=false`; vùng bấm của bảng cũng thu lại.
+  - Gợi ý phím (dòng chữ dài ở trên) chỉ hiện 14 giây đầu sau khi mở màn chỉ huy (hoặc khi đang đặt công trình).
+  - Thanh tài nguyên thu nhỏ còn một dải mỏng (icon 12px, số, dân số, tên Age); bỏ dòng "Play style" và dòng Age riêng.
+  - Thanh máu trên đầu: 3px, không số, không vạch chia (số máu vẫn xem ở bảng thông tin / khi rê chuột). Thanh mang tài nguyên của dân làng: biểu tượng tài nguyên 8px + thanh mảnh 1px; tiến độ làm việc: ô xanh nhỏ + thanh mảnh. Thanh máu 3D khi đóng bảng chỉ huy cũng nhỏ hơn (0,6 block).
+  - Cần xem: bảng có hiện/ẩn đúng lúc chọn/bỏ chọn, nút Build/Idle còn bấm được khi không chọn gì, popup Build vẫn mở bình thường (đặt phía trên dải nút), icon nhỏ có đọc được, kích thước chữ trên GUI scale lớn.
+- **Fog giai đoạn 2 — chia sẻ tầm nhìn đồng minh**: mỗi giây server (`AllyVisionEvents`, gói mạng mới `SyncAllyVision`; `ModNetwork.VERSION` 16→17, server/client phải cùng bản) gửi cho từng người chơi vị trí người chơi/lính/dân làng/công trình xong của ĐỒNG MINH THẬT SỰ (cả hai cùng đặt Ally) trong cùng thế giới; client thêm chúng làm nguồn nhìn (cùng bán kính như của mình) nên sương mù, minimap và việc ẩn/hiện thực thể đều mở theo. Thưa hóa: một nguồn mỗi ô 6x6 block / loại, tối đa 700. Đồng minh bị bỏ/hủy: gửi một gói rỗng để xóa vùng nhìn. Chưa thử với nhiều người (chỉ lập luận từ code). Giới hạn: vùng đồng minh nhìn ở chunk client chưa tải thì không ghi nhớ địa hình (chỉ mở sương mù); Town Watch/Patrol của đồng minh không cộng vào; không có "bóng ma" công trình.
+- **Bụi quả**: mô hình khối mới (8 cụm lá chồng nhau, to hơn một ô — nhô ra ngoài khối tới 3px, cao 16px — kèm ~20 quả đỏ 2x2x2 gắn quanh), texture lá mới (`berry_leaf`, `berry_leaf_dry`, `berry_fruit`, cutout). Bản cạn quả: chỉ 4 cụm lá úa vàng, không quả. Icon vật phẩm `berry_bush.png` vẽ lại (bụi tròn có bóng). Hitbox đổi 2..14 → 0..16 (cao 15). Ảnh xem trước từ sandbox (`previews/bush.png`) là render Python, không phải Minecraft: cần xem: model có hiện đúng (render_type cutout, các mặt không bị biến mất do culling), phần nhô ra ngoài ô có bị cắt/tối (ánh sáng lấy theo ô chính), nó có đè lên khối bên cạnh, hạt khi phá, và tốc độ khung hình với nhiều bụi (mỗi bụi ~30 khối con).
+- **Hiệu ứng dân làng**: hái quả riêng (tiếng hái quả, mảnh bụi quả, quả bay ra, ánh vui vẻ); xây dựng: dân làng gõ búa dày hơn (mỗi 6 tick thay vì 10; thêm tia lửa), công trường có bụi lơ lửng ở tầng đang xây, mảnh vật liệu bắn lên khi mỗi tầng được đặt, âm thanh đặt theo loại khối, và khi xong có tiếng "level up", vòng bụi quanh chân, pháo hoa nhỏ trên nóc. Cần xem: mật độ hạt có quá nhiều/lag với nhiều công trường, âm thanh có ồn.
+
+## v89 — Góc nhìn RoN + lưới biểu tượng công trình cho dân làng (CHƯA TEST — chưa biên dịch với Minecraft thật)
+- **Camera RTS**: góc cúi 55° → 33° (thấp như RoN / AoE2: ruộng thành hình thoi ~2:1, thấy mặt bên công trình), vào camera luôn ở góc chéo 45° (yaw = 45 + 90k gần hướng người chơi nhất; Q/E xoay trơn, Alt+←/→ xoay 90° vẫn như cũ), khoảng cách mặc định 48 → 44. FOV 38° không đổi. Hệ quả cần xem: (1) ở sườn đồi/núi sau lưng điểm nhìn camera có thể nằm trong khối (không có va chạm camera) → thấy xuyên mặt trong; nếu khó chịu mình sẽ nâng camera theo địa hình; (2) công trình cao che nhau nhiều hơn; (3) khung nhìn xa hơn về phía trước (mép trên màn hình chiếu xuống đất ~60 block sau điểm nhìn) có thể chạm biên chunk đã tải / vùng vẽ fog tối đa ±110 block; (4) kéo bản đồ Alt+chuột trái, cuộn mép màn hình, khung camera trên minimap: công thức dùng chung nên chỉ cần xem có lệch không; (5) cảm giác tốc độ di chuyển camera.
+- **Thanh build của dân làng**: khi chỉ chọn dân làng (không lẫn lính), bảng dưới hiện lưới biểu tượng TẤT CẢ công trình hiện có (ô 26px, 2 hàng; cửa sổ hẹp thì ô 19px, 3 hàng) — biểu tượng chính là icon isometric render từ mẫu khối của từng công trình (cùng icon vật phẩm 16x16, `gen_buildings.make_icon`). Bấm một ô = vào chế độ đặt công trình (như chọn trong menu Build cũ): ô mờ đen = chưa đủ Age, ô đỏ nhạt = thiếu tài nguyên, ô đang đặt viền xanh; rê chuột ra chú thích (tên, giá, kích thước, Age cần). Cột bên cạnh có nút Stop và Farm; nút Build cũ ẩn khi lưới hiện (vẫn dùng được khi không chọn dân làng, ví dụ Creative). Không có phím tắt QWERT như RoN vì Q/E đang là xoay camera. Cần xem: lưới có vừa bảng dưới ở các GUI scale, icon 16x16 phóng 1,25x có đủ rõ để phân biệt các công trình (nhiều công trình icon hơi giống nhau do render nhỏ), bấm xong có vào chế độ đặt, nút Stop/Farm có hoạt động.
+
+## v90 — Castle, Trebuchet, unique unit vào Castle, dòng tháp (Watch/Guard/Keep/Bombard), tech University còn lại (CHƯA TEST — chưa biên dịch với Minecraft thật; chỉ có javac kiểm cú pháp, không lỗi ngoài thiếu class Minecraft)
+- **Castle** (Castle Age, 650 đá, HP 4800; v91 làm lại chi tiết: 21x32x21, ~3000 khối, 80 tick/lớp): 4 tháp góc tròn + tường rèm dày 2 có lỗ châu mai, cổng chính có lưới sắt, tòa chính giữa chóp xanh, cờ màu đội. Lõi ở giữa tòa chính. Huấn luyện: Trebuchet (200 gỗ 200 vàng, 50s), Longbowman (35g/40v, 18s), Mangudai (55g/65v, 26s), Throwing Axeman (55 thức ăn/25v, 13s), Cataphract (70 ăn/75v, 20s) — mỗi civ chỉ thấy unit unique của mình (civ khác bị ẩn, id nằm trong `lacks`). Nâng cấp Elite ở Castle (Imperial): Elite Longbowman 850F/850G, Elite Throwing Axeman 850F/550G, Elite Cataphract 1200F/800G, Elite Mangudai 1100F/675G.
+- **Tháp**: Watch Tower (Feudal, 125 đá + 35 gỗ, HP 850), Guard Tower (cần tech Guard Tower, HP 1500), Keep (cần tech Keep, HP 2250; Mongols/Franks không có), Bombard Tower (cần tech Bombard Tower, 125 đá + 100 vàng, HP 2220; chỉ Byzantines có). Mỗi tháp là công trình RIÊNG (xây mới sau khi nghiên cứu tech), KHÔNG nâng cấp tại chỗ công trình cũ như AoE2. Khác AoE2: không có garrison nên số mũi tên là mức cân bằng riêng.
+- **Tự bắn** (`BuildingDefense`, tick ở lõi mỗi 5 tick khi hết hồi chiêu 40 tick): chọn kẻ thù gần nhất (lính/dân/người chơi của chủ ĐÃ đặt ENEMY trong menu ngoại giao, và quái vật vanilla) trong tầm 26-30 block; bắn `TowerArrow` (Arrow vanilla chỉ trúng kẻ thù). Watch/Guard 1 mũi, Keep 2, Castle 3 (từ 4 tháp góc thay nhau); sát thương = sát thương AoE2 (5/7/8/11) x0,75. Bombard Tower: đạn đại bác nổ 1,8 block mỗi 6s, tầm tối thiểu 8. Tầm tối thiểu 2,5 block tính từ mép công trình (Murder Holes bỏ).
+- **Trebuchet** (Castle): tầm 54 block, tầm tối thiểu 14, nổ 2,4, 175 sát thương công trình, nạp 10s, HP 84, chậm (0,15). Bắn lính lệch nhiều (jitter 3,2). Model mới (`siege_models.trebuchet`, khung chữ A, hộp đối trọng, cần dài + gáo), dùng cùng hoạt họa cần ném như Onager (xRot -1,3 → quật). Chỉ có dạng "đã dựng", không có chế độ đóng gói/mở như AoE2.
+- **Tech University** (giá/thời gian theo data.json; Age + tech tiên quyết nhớ theo AoE2 DE — CHƯA kiểm chứng): Masonry (Castle, 150F 175W) +10% máu công trình; Architecture (Imperial, 300F 200W, cần Masonry) +10% nữa; Guard Tower / Keep / Bombard Tower (mở khóa công trình; Keep cần Guard Tower, Bombard cần Chemistry); Arrowslits (+1 sát thương mũi tên tháp, không áp lên Castle); Murder Holes (200F 100 đá, bỏ tầm chết); Siege Engineers (500F 600W: máy công thành tầm xa +3,4 block tầm và mọi máy +20% sát thương công trình). Đã có từ trước: Ballistics, Treadmill Crane, Chemistry. KHÔNG làm: Fortified Wall (mod chưa có tường/cổng), Heated Shot (chống tàu = hải quân), Hoardings/Sappers (là tech của Castle chứ không phải University).
+- **Hạn chế civ** (data.json): Britons thiếu Bombard Tower; Mongols thiếu Architecture, Treadmill Crane, Arrowslits, Keep, Bombard Tower; Franks thiếu Keep, Bombard Tower; Byzantines thiếu Masonry, Architecture, Siege Engineers. Tòa chưa nghiên cứu / civ không có: ô xây mờ đen + dòng đỏ giải thích; server cũng chặn.
+- **Cần xem trong game**: (1) biên dịch (đặc biệt `BuildingDefense`, `TowerArrow` — Arrow(Level,x,y,z), `SiegeBoulder` constructor mới dùng Snowball(Level,x,y,z)); (2) Castle/tháp có thật sự bắn (ticker chạy cho lõi `defends()`), tên có trúng kẻ thù mà không trúng quân mình, độ lệch tên/độ rơi ở tầm 26-30; (3) xây Castle 19x25x19 (layerTicks 120): dây leo `vine` trong tháp có bị rụng khi đặt (dây chỉ đặt cạnh khối đá đúng hướng); công trình có chỗ đặt đủ phẳng (19x19); (4) thanh máu Castle; (5) bảng Castle có đủ ô (Trebuchet + unique của mình + Elite), icon Trebuchet; (6) Trebuchet bắn 54 block: đạn có tới nơi (chunk chưa tải), có quá mạnh/yếu; (7) Masonry/Architecture đổi máu tối đa — công trình đang sẵn có giữ nguyên số máu hiện tại nhưng trần tăng; (8) lưới build của dân làng giờ có 18 công trình: có vừa bảng không; (9) Keep/Bombard chỉ hiện ở civ có; (10) Elite unit của civ khác đã ẩn; (11) Imperial Age cần 2 loại công trình Castle Age: nay có thêm Castle.
+- Giới hạn đã biết: không garrison (không nhét lính vào Castle/tháp), không Hoardings/Sappers/unique tech/Conscription-style, Castle không phát hiện địch đang chiếm, tháp không đánh công trình, tường/cổng chưa có (nên không có Fortified Wall), chưa nâng cấp tháp tại chỗ.
+
+## v91 — Castle làm kỹ hơn (CHƯA TEST trong game)
+- Làm lại hoàn toàn mẫu Castle (`tools/castle_building.py`): 21x32x21; chân vát bậc đá + trụ chống (buttress) quanh tường; gạch trộn (mossy/cracked/cobble) và dải đá chạm; 4 tháp góc tròn có gờ đỡ machicolation (bậc úp + lỗ ném song sắt), lỗ châu mai, khe bắn tên, cửa vào từ sân, cột cờ đỉnh vàng + cờ nheo xanh; tường rèm có sàn đi bộ + lan can + cầu thang đá hai bên; nhà cổng cao hơn tường có vòm chạm, lưới sắt, đèn treo, 3 cờ xanh, cầu gỗ phía trước; tòa chính nhiều tầng (dải đá, cửa sổ kính + song sắt, cửa chính vòm), lầu nhỏ có cửa sổ trên nóc + chóp xanh nhọn đỉnh vàng, cờ xanh treo quanh; sân: lát đá, giếng có mái, cọc tập, thùng, rơm, cột đèn; ngoài tường: bụi cây, hoa.
+- Cần xem: (1) `water_cauldron`, `gold_block`, `chiseled/cracked_stone_bricks` ghép đúng (preview Python không vẽ gold đúng màu); (2) `layerTicks` 80 x 32 lớp ≈ 2 phút; (3) chân vát (stairs) có tạo vật cản nhỏ quanh công trình làm khó lính đi vào/ra không; (4) vùng 21x21 phải phẳng mới đặt được (Castle chiếm nhiều chỗ hơn v90).
+
+## v92 (UNTESTED - no Gradle/Minecraft in sandbox)
+- Black fields: crop models now `render_type: cutout` (transparent pixels were drawn black).
+- Clicking: RTS ray passes through leaves/bushes; own buildings are picked by their hitbox (easier clicks).
+- Villager "teleporting": the anti-stuck push-out used the bounding square of a building (not the real footprint) and fired after 5 s; now uses the real hitbox and 8 s.
+- Tech menus show only the next tech of each chain (researched / locked-by-chain / other civ's / far-future hidden; only the next Age).
+- Command buttons are icons (hover = name + description); single-unit panel shows icons for HP, attack, melee armor, pierce armor, speed, range. Melee and pierce armor currently show the same value (the mod has one armor stat).
+- Work reach 5 blocks (RoN value). RoN's visual details could not be read online (source not reachable).
+
+## v93 (UNTESTED)
+- Auto-work: when a Lumber Camp / Mining Camp / Mill finishes, the villagers that built it switch to lumberjack / gold (else stone) miner / food gatherer and work on the nearest matching resource within 24 blocks of the building. Nothing happens if no resource is in range.
+
+## v94 (UNTESTED)
+- Builders now walk up to ~1 block from the real footprint edge (was ~3-4 blocks from the bounding square) and hammer from there; look at the footprint centre.
+
+## v95 (UNTESTED)
+- In RTS worlds NO player model is rendered (RenderPlayerEvent.Pre cancelled for every player), like RoN.
+
+## v97 (UNTESTED)
+- Right-click ground with villagers: only resources within 1 block of the clicked block count; natural stone only if the clicked block itself is exposed stone. Leaves click still finds the trunk below. Plain ground = walk there (no more stone mining).
+- Hunting: the villager hunts the exact animal clicked (huntTargetId); the client picks the animal closest to the mouse ray, not closest to the camera.
+- Construction sites: the footprint is drawn as a yellow grid on the ground and right-clicking anywhere in the site volume with villagers selected sends them to build.
+
+## v98 (UNTESTED) - control polish
+- Own building under the cursor gets a bright 3D outline (hover).
+- Minimap: hold left button and drag to move the camera.
+- Ctrl+click a unit = select all of that type on screen (same as double-click).
+- Box select with soldiers and villagers mixed keeps only soldiers (Shift keeps all).
+- Esc deselects first; a second Esc leaves the screen.
+
+## v99 (UNTESTED) - RoN controls (from DeepWiki's RoN docs)
+- V = select idle villagers (was "."), Backspace = deselect all, "," and "." = rotate camera 90 degrees, Ctrl+D = selected villagers return carried resources to the nearest stockpile (plain D stays camera-right).
+- Context icon next to the cursor: sword over enemies, bow over huntable animals, hammer over own construction site, axe / pickaxe / hoe / rod over resources (villagers selected).
+- Not done: Shift-queued commands, attack-move, follow other units, repair, Tab cycling, hotkeys Q-Y on the command card (they clash with WASD camera).
+
+## v100 (UNTESTED) - RoN work effects (only what RoN's public docs state; visuals/animations/sounds are not documented there)
+- Gather progress bar is drawn on the block being worked (yellow) instead of over the villager's head (new synced work block).
+- Chopping a log makes connected logs above fall (FallingBlockEntity, no item drops); they land as blocks that can be chopped again.
+- Foundation (template layer y=-1) is placed the moment a building is placed; the upper layers still need builders.
+
+## v101 (UNTESTED) - scaffolding
+- Ground gaps under a building deeper than 3 blocks (up to 8, was refused as "steep") are filled with vanilla scaffolding columns when the site is placed. On completion the edge columns become a cobblestone plinth and the inside is cleared; cancelling removes all scaffolding. Gaps of 1-3 blocks still get dirt.
+- Check: place a building on a steep slope, make sure scaffolding does not fall / break (placed with distance 0 on solid ground).
+
+## v102 (UNTESTED) - villager build menu icons
+- New 32x32 building icons (isometric render of each building with a dark outline) in textures/gui/building/<id>.png, generated by gen_buildings.py.
+- Villager build grid: cells 38px (icon 32px, drawn 1:1), 2 rows; falls back to 32 / 26 / 22px cells on narrow windows. Build popup (B) cells are 38px too. Bottom panel is 80px tall (was 62).
+
+## v103 (UNTESTED) - villager stutter
+- Goals no longer call navigation.stop() when they end (a new move order given while a villager was working got cancelled one tick later, so the villager froze).
+- Path re-creation every 8-12 ticks (restarted movement -> stutter) replaced by VillagerUnit.moveToSmart: new path only when the goal changes by >2 blocks, the path is finished, or after 4 s.
+
+## v104 (UNTESTED)
+- Lumberjacks / miners ignore blocks inside any building footprint, construction site or the plinth/scaffolding area just below (AreaRegistry.isInsideBuilding); also used by click-to-gather and AutoWork.
+- Builders: "near" radius 2.4 (was 1.9); if they cannot get closer (nav done, within 5 blocks) for 1.5 s they count as working; site builder count also includes villagers in ACT_BUILDING and a 2-block wider search. Fixes "Construction paused".
+- Each player starts with 1 Scout Cavalry (MapEvents.setUpStart).
+- Chat: T or / in RTS mode opens chat, closing returns to the command screen (first typed char swallowed).
+
+## v105 - HUD kiểu RoN (UNTESTED)
+- ResourceHud: cột dọc góc trên trái; mỗi hàng = icon | số lượng | ô nhỏ số dân đang thu (food/wood/gold/stone), hàng dân số (ô nhỏ = dân rảnh), tên Age. Kiểm tra số dân thu đổi khi đổi nghề / giao việc.
+- CommandScreen: bỏ thanh nền to. Thẻ 24px ở góc dưới trái: dân làng = lưới 6x3 icon công trình (icon tự vẽ trong textures/gui/bicon) + nút Stop/Farm; lính = lưới lệnh 3x3; công trình = lưới huấn luyện/nghiên cứu (tối đa 9 cột x 3 hàng).
+- Khung thông tin bên phải thẻ: tên trên chân dung, thanh máu dưới chân dung, ô chỉ số (attack, range, armor melee/pierce, speed, hp), ô mang đồ + rương (bấm = đem về kho, như Ctrl+D). Nhiều đơn vị: mỗi loại 1 ô icon + số lượng + tổng máu. Công trình: icon công trình, hàng đợi 16px, thanh tiến độ.
+- Cột nút mép phải trên: Build (B), Diplomacy, Idle (V, huy hiệu số), Rally (khi chọn công trình huấn luyện).
+- Menu Build (B) neo trái phía trên thẻ. Không chọn gì: chỉ còn cột nút phải + minimap.
+- Cần thử: click xuyên qua vùng UI (overUi), đặt công trình khi click gần thẻ, hover tooltip ô lưới, hàng đợi (click ô = hủy), màn hình hẹp (ô mang đồ tự ẩn nếu chạm minimap), chế độ không-RTS vẫn dùng được 3x3 lệnh.
+- Chưa có phím tắt chữ cái trong ô (WASD/Q/E đang dùng cho camera); chỉ B, V, Ctrl+D như cũ.
+
+## v106 (UNTESTED)
+- Train / nghiên cứu thỉnh thoảng không ăn: server từng bỏ im lặng lệnh nếu người chơi (không phải camera) cách công trình > 40 block; nay 400 block. Ô bị khóa / thiếu tài nguyên giờ báo lý do trên action bar. Thử: kéo camera xa rồi bấm train / nâng cấp liên tục.
+- Dân làng: VillagerModel tự giơ dụng cụ lên rồi giáng xuống liên tục khi ACT_WORKING (rìu / hoe / cuốc) và ACT_BUILDING (xẻng; dựng ruộng vẫn hoe), thân hơi cúi. Tay cầm tự đổi theo hoạt động (refreshTool mỗi 5 tick). FarmBuildGoal giờ đặt ACT_BUILDING. Thử: nhịp tay có khớp tiếng / hạt (chu kỳ 8 tick làm việc, 12 tick xây), thanh tiến độ ruộng.
+- Cừu: lúc vào game có 8 cừu quanh Town Center (bán kính 10-12 block, hai cụm, đúng màu người chơi). Thú hoang / gia súc tự sinh trong bán kính 52 block quanh mỗi khu xuất phát bị chặn (SpawnEvents) và dọn thú sẵn có khi tạo khu. Thử: chunk quanh TC mới có thật sự không còn heo / bò / hươu, và cừu có đi lạc xa không.
+- HUD đặt công trình: bỏ dòng chữ dài, chỉ còn một dòng ngắn trên cùng + chip cạnh con trỏ (icon + giá từng loại, đỏ nếu thiếu). Menu B chỉ còn lưới icon 6 cột (không tiêu đề).
+- Camera: pitch 45 độ, FOV 24 (gần trực giao), yaw 135 lần đầu vào, zoom theo chiều cao vùng nhìn 16..90 block (mặc định 34), tắt sương mù khi ở camera RTS, giới hạn độ cao camera theo build height. KHÔNG phải ma trận trực giao thật như RoN và chưa có ẩn lá quanh đơn vị. Thử: zoom xa nhất có bị cắt / mờ không, tốc độ cuộn mép, minimap khung nhìn.
+
+## v107 (UNTESTED)
+- Ruộng đặt ở đâu cũng được (RTS): bấm nút Farm -> ghost 5x5 theo con trỏ (xanh = được, đỏ = không), bấm trái để đặt, chuột phải / Esc hủy; dân làng đang chọn gần nhất sẽ đi dựng, trừ 60 gỗ khi đặt (hoàn lại nếu quá hạn). Không còn cần Mill / Town Center bên cạnh.
+- Điều kiện chỗ đặt (FarmPlots.checkCenter, dùng cả client và server): lệch độ cao tối đa 2 block, không đè nước / thân cây / khối có block entity, phía trên thoáng, không trùng ruộng đang giữ chỗ, không nằm trong công trình. Chỗ thấp được đắp đất khi dựng. Thử: đặt trên cát, đồi dốc nhẹ, sát nước, sát rừng, hai ruộng sát nhau.
+- Gói mới RtsFarm (id thêm vào cuối danh sách đăng ký trước SetRally => client và server phải cùng bản mod).
+- Lệnh BUILD_FARM cũ (tự tìm chỗ cạnh Mill / TC) vẫn còn cho chế độ không-RTS.
+
+## v108 (UNTESTED)
+- Đặt công trình / ruộng không trừ tài nguyên: nguyên nhân là người chơi ở chế độ Creative, mà code coi Creative là miễn phí. Nay trong chế độ RTS, Creative vẫn phải trả tài nguyên, phải chọn dân làng để xây, kiểm tra Age / civ / tech và bị giới hạn dân số (PlayStyleData.freeBuild chỉ miễn ngoài RTS). Huấn luyện đơn vị vốn đã trừ tiền; chỉ vẫn bỏ qua điều kiện Age khi Creative (để test).
+- Thử: ở Creative và Survival, đặt House => gỗ giảm 25 và hiện ngay trên HUD; hủy công trình => hoàn lại; đặt ruộng => trừ 60 gỗ; train đủ dân tới trần => bị chặn.
+
+## v109 (UNTESTED)
+- Ruộng không đặt được: nới điều kiện (lệch độ cao tối đa 3, cho đè cỏ / hoa), FarmPlots.check trả về LÝ DO và hiện ngay dưới chip cạnh con trỏ (đỏ) + trên action bar khi server từ chối. Nếu vẫn không đặt được, ghi lại dòng lý do đó. Server còn kiểm tra không trùng ruộng / công trình ở 5 điểm.
+- Minimap kiểu RoN (camera RTS): vuông, cố định cả bản đồ (không chạy theo camera nữa => bấm vào không còn làm bản đồ "nhảy"), bắc ở trên, kích thước theo chiều cao màn hình (112-168px), công trình là ô vuông tối thiểu 5px, đơn vị chấm 3x3 viền đen (chọn = viền trắng), khung camera trắng. Ngoài camera RTS vẫn dùng minimap thoi cũ. Texture 256px, dựng lại mỗi 1 giây.
+- Bấm minimap tới chỗ xa: RtsRecenter trước đây bị server bỏ nếu > 150 block hoặc chunk chưa nạp => camera nhìn vào chỗ trống. Nay server nạp chunk đích (trong biên bản đồ), camera bay thẳng tới độ cao mới. Thử: bấm góc đối diện bản đồ, xem có thấy địa hình ngay không, có bị giật độ cao không.
+- Dân làng thu hoạch xong đứng im: (1) nông dân đang giữ lúa mà ruộng chưa chín giờ nộp trước rồi mới chăm lúa; (2) nếu đường đi tới điểm nộp kết thúc mà chưa tới mép công trình thì sau 1,5 giây coi như tới nếu đã sát (<= nửa cạnh + 7 block), còn không thì bỏ điểm nộp đó 30 giây để thử điểm khác; (3) không có điểm nộp nào => báo trên action bar (message.aoe2.villager.nodrop) thay vì đứng im lặng. Nếu vẫn đứng im, xem tin nhắn action bar nói gì.
+
+## v110 (UNTESTED)
+- Lá cây không còn làm đặt móng báo "vướng": BuildingPlacement.check bỏ qua LEAVES trong khối xây (thân cây / log vẫn chặn); khi bắt đầu tầng 0 lá nằm trong khối xây bị dọn. Thử: đặt móng sát / dưới tán rừng; log vẫn phải báo vướng.
+- Động vật, lính và dân làng tự né khỏi móng: mỗi 0,5 giây công trường bảo mọi sinh vật (trừ người chơi và thợ đang được lệnh xây chính công trường đó) đi bộ ra mép gần nhất + 2 block; sau ~1,5 giây vẫn kẹt thì bị dịch tới chỗ đó. Người chơi vẫn phải tự bước ra (có tin nhắn chờ). Thử: đặt móng đè lên bầy cừu / lính đang đứng yên / dân đang chặt gỗ; xem có đi ra gọn không, có bị kẹt vào tường / nước không.
+- Zoom giống RoN hơn: mặc định gần hơn (vùng nhìn cao 22 block, trước là 34), zoom gần nhất 10, xa nhất 80. Dân, lính và thú to hơn 1,2 lần khi ở camera RTS (renderer scale; hitbox giữ nguyên). Thử: có dễ chọn bằng khung kéo không, bóng/ thanh máu có lệch không. Xe công thành (SiegeRenderer) chưa phóng to.
+- Bỏ thanh tiến độ làm việc của dân (cả thanh vàng trên khối đang thu hoạch lẫn thanh xanh dưới chân). Vẫn giữ thanh máu và thanh lượng đồ đang mang; nói nếu muốn bỏ nốt thanh đồ mang.
+
+## v111 (UNTESTED)
+- Không còn ban đêm: DaylightEvents tắt gamerule doDaylightCycle khi server khởi động, đặt giờ về trưa (6000) và mỗi 5 giây kéo về trưa nếu ai đó /time set night. Thử: thế giới cũ đang đêm có sáng lại ngay không.
+- Tech Barracks: Supplies (Feudal 150F 100G: dòng Militia -15 food, cả giá hiện trên thẻ), Gambesons (Feudal 100F 50G: dòng Militia +1 giáp), Squires (Castle 200F: bộ binh +10% tốc độ), Arson (Castle 150F 50G: CHƯA có hiệu ứng vì bộ binh chưa đánh công trình).
+- Tech Archery Range: Thumb Ring (Castle 300F 250W: cung thủ + kỵ cung bắn nhanh 18%, chụm hơn), Parthian Tactics (Imperial 200F 250G: kỵ cung +2 giáp).
+- Tech Stable: Bloodlines (Feudal 150F 100G: kỵ +6 máu), Husbandry (Castle 150F: kỵ +10% tốc độ, cả con ngựa đang cưỡi), Steppe Lancer (Castle 70F 40G, chỉ Mongols) + Elite Steppe Lancer (Imperial 900F 550G).
+- Unique tech ở Castle: Britons Yeomen (cung thủ đi bộ +2 block tầm, tháp +2 sát thương) / Warwolf (Trebuchet nổ rộng 50%); Mongols Nomads (nhà bị phá giữ chỗ ở) / Drill (vũ khí Siege Workshop +50% tốc độ); Franks Bearded Axe (Throwing Axeman +2 tầm) / Chivalry (Stable huấn luyện nhanh 40%); Byzantines Greek Fire (CHƯA có hiệu ứng: chưa có tàu) / Logistica (Cataphract gây 25% sát thương lan).
+- Giá / Age / civ nào thiếu tech: nhớ theo AoE2 DE, CHƯA kiểm chứng (không truy cập được aoe2techtree). Đã đặt: Franks không có Thumb Ring, Parthian; Britons không Parthian; chỉ Mongols có Steppe Lancer.
+- Wall: Palisade Wall (Dark Age, 2 gỗ / đoạn, 250 HP) và Stone Wall (Feudal, 5 đá / đoạn, 1800 HP). Mỗi đoạn 2x2 block (= 1 ô AoE2). RTS: chọn dân, bấm nút tường trong menu B, bấm lần 1 = điểm đầu, rê chuột thấy dãy khung (xanh/đỏ từng đoạn), bấm lần 2 = đặt cả dãy (tối đa 40 đoạn, đi chéo thành bậc thang). Shift + bấm = nối tiếp từ cuối dãy. Chuột phải = bỏ điểm đầu / hủy. Hết tài nguyên giữa chừng thì dừng ở đoạn đó. Gói mới RtsWall (cuối danh sách đăng ký). CHƯA có Gate và Fortified Wall: tường kín sẽ chặn cả lính mình.
+- Thợ xây xong một công trình tự sang công trường chưa xong gần nhất (14 block) của cùng chủ (như AoE2) — dùng cho dãy tường.
+- Dân làng làm xong việc mà còn mang đồ (bị đổi sang rảnh, hết tài nguyên, xây xong...) tự đi nộp ở điểm nộp gần nhất. Lệnh đi bộ của người chơi thì không tự đi nộp. Đổi sang rảnh không còn làm mất đồ đang mang (chỉ đổi sang nghề khác loại tài nguyên mới mất).
+- Mượt hơn: dân làng / lính / thú gửi vị trí mỗi 2 tick (trước là 3). Lệnh MOVE: lính không còn tự quay ra đánh giữa đường (nguyên nhân khựng), chỉ tính lại đường khi đích đổi / hết đường / lâu không tiến. Model: tư thế làm việc, ôm đồ, giương cung, thủ thế cận chiến đều chuyển dần trong ~5-6 tick (AnimBlend) thay vì giật; đi bộ có lắc vai nhẹ.
+- Đơn vị bị công trình / cây / đồi che khỏi camera RTS hiện viền phát sáng màu đội (ClientOcclusion, tia mỗi 4 tick). Thử: số lượng lớn (100+ đơn vị) có tụt FPS không; viền có nhấp nháy khi đi sát mép nhà không.
+- Tỉ lệ: giữ đơn vị x1.2 khi ở camera RTS (từ v110). Công trình là khối Minecraft nên không phóng được; cỡ công trình đã là bản thu nhỏ kiểu RoN.
+
+## v112 (UNTESTED) — theo bản AoE2 DE mới nhất
+- Bỏ Supplies (bản 04/2025, theo tổng hợp của cộng đồng trên Steam): dòng Militia giá gốc 50F 20G (trước 60F 20G). Arson xuống Feudal Age, 75F 25G.
+- Franks (Update 185872, 22/09/2026, patch notes chính thức): bỏ Bearded Axe, thêm Ordonnance Companies (Castle Age, 400F 250G, 40s: Mounted Crossbowman rẻ hơn 40% vàng). Throwing Axeman tầm 3 -> 5 ô (mod: 9 -> 15 block), Elite 6 ô (+3 block). Chivalry 600W 500G, Imperial, 40s (theo aoe2insights).
+- Mounted Crossbowman (Archery Range, Castle Age, 40W 65G, 40s — giá theo aoe2counterhub) cho Britons và Franks, thay Cavalry Archer; Mongols và Byzantines vẫn dùng Cavalry Archer.
+- CHƯA làm: Heavy Mounted Crossbowman và Cranequins (+1 tầm, +2 vs bộ binh) vì không tìm được giá chính xác (trang fandom không truy cập được).
+- Logistica khớp bản mới (chỉ còn trample, bỏ +6 vs bộ binh).
+
+## v113 (UNTESTED)
+- Heavy Mounted Crossbowman: đơn vị mới (55 HP / 8 tấn công AoE2 -> mod 29 máu, đạn 2.3; dùng chung nỏ + giáp của Mounted Crossbowman, ngựa giáp sắt, skin riêng). Nâng cấp ở Archery Range, Imperial. GIÁ NÂNG CẤP TẠM = Heavy Cavalry Archer (900F 500G 50s) vì không đọc được trang fandom — cần sửa khi có số đúng.
+- Cranequins (Archery Range, Imperial, 300F 200G 70s, theo issue aoe2mc #2161 trích infobox wiki): Mounted Crossbowman / Heavy +4 block tầm (+1 ô), +0.6 sát thương đạn lên bộ binh (AoE2 +2). Chỉ Britons, Franks (thay Parthian Tactics); Mongols, Byzantines không có.
+- v114: giá nâng cấp Heavy Mounted Crossbowman sửa thành 1000F 650G, 50s (theo ảnh chụp wiki fandom người dùng gửi).
+
+## v115 (UNTESTED) — Oil Smithy (Britons)
+- Đơn vị mới Oil Smithy, mượn từ *Empires: Dawn of the Modern World* (trang Empire Earth wiki chỉ ghi: vũ khí dã chiến của người Anh, huấn luyện ở Siege Factory, mạnh với nhóm đông, yếu với từng đơn vị, kỹ năng Boiling Oil đổ dầu cháy lên một vùng). Trang KHÔNG có chỉ số/giá, nên mọi con số là mod tự đặt, CHƯA cân bằng.
+- Huấn luyện ở Siege Workshop, Castle Age, 140W 110G, 40s. Chỉ Britons có (3 civ còn lại trong `lacks`).
+- Chỉ số: 30 máu, tầm 13 block, tầm tối thiểu 3, nổ rộng 4,2 block, sát thương 7 + đốt cháy 6 giây (lửa bỏ qua giáp), đánh công trình rất yếu (5). Siege Engineers / Drill / Smith vẫn áp dụng như vũ khí công thành khác.
+- Model 3D riêng (xe đẩy, nồi sắt có vành đồng, lò than, thùng dầu); nồi nghiêng về trước khi bắn. Đạn hiện bằng viên fire charge, bay vòng cung như đá Mangonel.
+- Cần thử trong game: Britons thấy Oil Smithy ở Siege Workshop và 3 civ kia KHÔNG thấy; đạn rơi đúng chỗ, lính địch bốc cháy, lính phe mình không bị đốt; nồi nghiêng đúng chiều; icon + tooltip hiển thị; đốt có làm cháy cây/nhà gỗ không (lý thuyết là không).
+
+## v116 (UNTESTED) — Oil Smithy thành đơn vị hỗ trợ
+- Thay thiết kế v115: dầu KHÔNG gây sát thương nữa. Bình dầu rơi chỉ "đánh dấu" kẻ địch trong vùng nổ 4,2 block trong 12 giây (hạt nhỏ giọt tối màu trên người để nhận biết).
+- Kẻ địch đang dính dầu bị foot archer (Archer, Crossbowman, Arbalester, Longbowman...) hoặc Trebuchet của phe mình bắn trúng thì chịu +50% sát thương và cháy 4 giây (chỉ kẻ địch bị đốt; mỗi lần đánh dấu kích hoạt một lần). Mangonel, Scorpion, tháp, kỵ cung... KHÔNG được tăng. Cận chiến không tính.
+- Không đánh công trình (không tự tìm công trình để bắn). Tầm 16 block (tối thiểu 3). Giá hạ còn 100W 75G, 35s. Không làm chậm kẻ địch.
+- Code mới: event/OilEvents.java (bảng đánh dấu theo UUID trên server, LivingHurtEvent + hạt). Dấu không lưu khi tắt game.
+- Cần thử: tăng sát thương đúng cho Trebuchet (đá nổ đi qua `thrown(boulder, shooter)`) và cung thủ; không đốt quân bạn; Oil Smithy không tự lao vào công trình; dầu không làm cháy cây / nhà.
+
+## v117 (UNTESTED) — 2 lệnh cheat mới (cần quyền 2 / bật Allow Cheats)
+- `/aoe2 cheat pop [số]`: đặt NGAY giới hạn dân số (mặc định 200, tối đa 1000), bỏ qua nhà và trần `maxPopulation` trong config. `/aoe2 cheat pop reset` trả về tính theo nhà. Giá trị lưu cùng thế giới. HUD cập nhật trong khoảng nửa giây.
+- `/aoe2 cheat finish`: mọi công nghệ đang nghiên cứu (đầu hàng đợi) ở công trình của mình xong ngay ở tick kế tiếp. Không đụng tới lính đang huấn luyện. Muốn nghiên cứu thẳng một công nghệ cụ thể (không cần đặt hàng) dùng lệnh đã có `/aoe2 cheat research <id>`.
+
+## v118 (UNTESTED) — thợ xây trễ sau khi hết vướng; minimap không theo dõi Scout
+- Xây dở sau khi vướng: nghi can chính là THÂN người chơi. Ở chế độ RTS, thân người chơi bị dời tới chỗ camera (RtsRecenter, chỉ dời lại khi camera cách >40 block), thường nằm ngay trên móng nên công trường dừng "chờ người chơi tránh ra" (chỉ hiện thông báo mỗi 5 giây) cho tới khi camera đi xa. Giờ ở RTS, công trường nhấc thân người chơi ra mép gần nhất và KHÔNG dừng. Thêm: khi hết vướng, thợ dựng lại đường ngay (không đợi). CHƯA tái hiện được lỗi gốc, nếu vẫn trễ hãy cho biết hoàn cảnh (có thú / lính / dân làng đứng trong móng không, bao lâu).
+- Minimap: server gửi (mỗi 0,5 giây) vị trí lính / dân làng của MÌNH cách người chơi >70 block (client không có thực thể của chúng: tầm theo dõi giới hạn). Minimap vẽ chấm và coi chúng là nguồn nhìn (mở sương mù) như khi ở gần. Gói mới `SyncOwnFar` (đăng ký cuối cùng).
+- Đơn vị đang đi ở xa (cách >70 block, đang có đường đi) được giữ chunk quanh nó nạp (ticket 2 chunk, sống 2 giây) để không đứng khựng khi ra khỏi vùng mô phỏng. Chú ý hiệu năng: Scout đi xa làm sinh chunk liên tục.
+- Giới hạn: màu địa hình minimap vùng xa vẫn lấy từ chunk client đã nạp (cần chunk nằm trong tầm client), nên vùng Scout đi qua có thể có chấm + tầm nhìn nhưng nền đen nếu client chưa từng nạp chunk đó.
+
+## v119 (UNTESTED) — cheat aegis
+- `/aoe2 cheat aegis [true|false]` (không tham số = đảo bật/tắt, quyền 2): như mã aegis của AoE2. Khi bật: lính huấn luyện và công nghệ nghiên cứu xong ở tick kế tiếp (thanh tiến độ nhảy thẳng tới đích); công trường xây liền mọi tầng trong một lượt và KHÔNG cần dân làng đứng làm. Vẫn trừ tài nguyên và vẫn bị chặn bởi giới hạn dân số (dùng `/aoe2 cheat pop`). Lưu theo thế giới, độc lập với `fast`.
+- Cần thử: xây Town Center / tường xong ngay, đặt hàng đợi nhiều lính ra liên tiếp, công nghệ xong ngay, và tắt aegis xong mọi thứ về tốc độ thường.
+
+## v120 (UNTESTED) — Đầu hàng (kiểu Reign of Nether)
+- Tham chiếu RoN (theo trang deepwiki của repo SoLegendary/reignofnether): lệnh `/rts-surrender` "Surrender and leave the game"; thua khi hết công trình hoặc đầu hàng; thắng khi mọi đối thủ bị đánh bại. Tài liệu KHÔNG nói rõ đơn vị / công trình của người đầu hàng bị gì: mod chọn xóa hết (theo trí nhớ về RoN, chưa kiểm chứng).
+- `/aoe2 surrender` (mọi người chơi, chỉ cách chơi RTS) và nút "Surrender" trong bảng Ngoại giao (có hộp xác nhận): thông báo cho cả server, mọi lính / dân / xe buôn của mình biến mất, công trình sập (hiệu ứng nổ), công trường hủy, người đó thành Spectator, hiện tiêu đề "DEFEAT". Đăng nhập lại vẫn là Spectator; không đặt được công trình, không xếp hàng huấn luyện / nghiên cứu.
+- Đồ ở chunk chưa nạp được dọn dần (quét lại mỗi 5 giây).
+- `/aoe2 cheat revive`: xóa trạng thái đã thua (về Survival), không trả lại đồ đã mất.
+- Chưa làm: thua khi mất hết công trình, thông báo thắng, kết thúc ván (chờ bạn chọn luật).
+
+## v121 (UNTESTED) — luật thắng / thua
+- Thua: (1) đầu hàng (v120), hoặc (2) mất HẾT công trình quan trọng: Town Center, Castle, Barracks, Archery Range, Stable, Siege Workshop (nhà dân, tường, tháp... KHÔNG tính; công trường của loại đó đang dựng vẫn tính là còn). Lúc hết công trình hiện thông báo, đếm ngược 60 giây (thanh trên cùng mỗi 10 giây); dựng lại kịp thì "You are safe again", hết giờ thì thua như đầu hàng (mất lính + công trình còn lại, thành Spectator).
+- Chỉ xét người "đã vào ván" (từng có ít nhất một công trình quan trọng xong), đang online và đang ở cách chơi RTS. Người offline không bị xử thua lúc đang offline.
+- Danh sách công trình quan trọng lưu theo vị trí (giống PopData) nên công trình ở chunk chưa nạp vẫn được tính. Thế giới cũ: danh sách được điền khi chunk chứa công trình nạp lại.
+- Thắng: có >= 2 người đã vào ván, ít nhất một người đã thua, và mọi người còn lại là đồng minh của nhau (cả hai chiều). Gửi chat toàn server "<tên> won the game!" và tiêu đề VICTORY cho người thắng online; chỉ báo một lần (cờ lưu trong thế giới).
+- Cheat: `/aoe2 cheat rematch` trả mọi người thua về ván và xóa cờ kết thúc.
+- Cần thử đặc biệt: phá hết công trình quan trọng của người kia (đếm ngược có hiện không), xây lại trong 60 giây có cứu được không, 2 phe + thắng; phá Town Center khi người chơi còn công trường Castle đang dựng.
+- Chưa làm: chế độ Wonder / King of the Hill (để sau theo yêu cầu).
+
+## v122 (UNTESTED) — Multiplayer giai đoạn 1: phòng chờ, bắt đầu đồng loạt, vào giữa ván, ván mới
+- Thế giới Arabia MỚI: không còn phát Town Center lúc đăng nhập. Ai vào cũng là Spectator bay trên tâm map và thấy màn hình Phòng chờ (Esc để đóng, `/aoe2 lobby` mở lại). Người vào đầu tiên là chủ phòng (op luôn có quyền chủ phòng).
+- Phòng chờ: mỗi hàng là một vị trí xuất phát (số vị trí = số người chọn khi tạo map, tối đa 4), bản đồ xem trước đánh số vị trí theo màu người ngồi. Người chơi: Ngồi vào / x (rời), Civ (Random hoặc 4 civ), Màu (màu trống kế tiếp), Đội (- = tự do, T1-T4), Sẵn sàng.
+- Cài đặt (chỉ chủ phòng, đổi cài đặt thì mọi người phải Sẵn sàng lại như AoE2): Tài nguyên 200/500/1000, Age khởi đầu Dark-Imperial (chỉ đặt Age, CHƯA phát thêm dân / công trình như AoE2), Giới hạn dân số 75-200 (mặc định 150), Cho phép cheat (mặc định BẬT, tắt thì `/aoe2 cheat` biến mất kể cả với op), Sương mù (tắt = thấy mọi đơn vị), Khóa đội (mặc định bật: không đổi ngoại giao trong ván), Lộ Town Center (kiểu RoN).
+- Nút: Xáo chỗ, Bắt đầu (cần >= 2 người ngồi và đều Sẵn sàng), Bắt đầu ngay (chơi một mình / bỏ qua Sẵn sàng), Hủy bắt đầu khi đang đếm. Lệnh tương đương: `/aoe2 start [force]`.
+- Bắt đầu: đếm ngược 5 giây (tiêu đề giữa màn hình), rồi trong cùng một tick mọi người ngồi trong phòng nhận civ (Random được bốc), màu, Town Center + 3 dân + Scout + 8 cừu + tài nguyên theo cài đặt, chuyển Survival, camera RTS tự bật. Ngoại giao: cùng đội = Ally, còn lại = Enemy. Người không ngồi ở lại làm khán giả.
+- Vào giữa ván: làm khán giả; chủ phòng / op dùng `/aoe2 slot <người chơi> <chỗ 1-4>` để cho họ một vị trí còn trống (đánh tự do với mọi người, civ đã chọn trước đó hoặc ngẫu nhiên).
+- Người trong ván thoát quá 5 phút (server vẫn chạy) bị xử thua như đầu hàng ("left the game for too long").
+- `/aoe2 newgame` (chủ phòng / op): dọn lính, dân, công trình của mọi người, xóa civ / tài nguyên / công nghệ / ngoại giao / thắng thua, về Phòng chờ. Đồ ở chunk chưa nạp bị dọn khi chunk nạp lại (mỗi ván có "thế hệ", đồ thế hệ cũ bị xóa). Địa hình (cây đã chặt, mỏ đã đào) KHÔNG phục hồi: muốn map mới hoàn toàn thì tạo thế giới mới. Minimap quên vùng đã khám phá.
+- Thế giới Arabia CŨ (đã chơi trước v122): coi như đang chơi, giữ nguyên mọi thứ, cheat bật; người mới vào làm khán giả (chủ phòng xếp chỗ bằng `/aoe2 slot`). Người cũ offline > 5 phút trên server đang chạy sẽ bị xử thua.
+- Soát server riêng (chỉ đọc code): lớp dùng chung không import net.minecraft.client; hai chỗ gọi ClientOcclusion trong entity có chặn bằng FMLEnvironment.dist. Cần chạy thử server riêng thật.
+- Cần thử nhiều nhất (cần 2 máy hoặc 2 client LAN): ngồi / đổi civ / màu / đội đồng bộ cho người kia; Start chỉ sáng khi đủ điều kiện; đếm ngược; cả hai cùng nhận Town Center; cùng đội là đồng minh (chia sẻ tầm nhìn), khác đội đánh nhau; khóa đội chặn đổi ngoại giao; tắt cheat làm mất lệnh cheat; vào giữa ván + /aoe2 slot; thoát 5 phút; /aoe2 newgame rồi chơi ván thứ hai.
+
+## v123 (UNTESTED) — nút "Mở cho bạn bè" trong phòng chờ
+- Chỉ hiện ở máy đang chạy thế giới (chủ phòng chơi đơn): bấm mở màn hình Open to LAN của game (chọn chế độ, Allow Cheats nếu muốn dùng cheat), bấm Start LAN World xong thì phòng chờ tự mở lại. Sau khi mở: nút chuyển thành "Open to friends (port N)" (tắt) và có dòng nhắc bạn bè vào bằng Multiplayer > Direct Connect.
+- Mod KHÔNG tự tạo đường hầm Internet: cùng Wi-Fi thì dùng được ngay; qua Internet cần chủ phòng cài e4mc (địa chỉ hiện trong chat, bạn bè không cần e4mc) hoặc Essential / World Host / VPN (Radmin, ZeroTier, Tailscale). Mọi người cần cùng Forge + cùng bản mod.
+- Bố cục phòng chờ: sửa chiều cao bảng (trước đây hàng cài đặt có thể đè lên hàng nút khi ít vị trí); dòng "Starting..." chuyển lên hàng tiêu đề.
+- Cần thử: bấm nút khi chưa mở LAN, Cancel trong màn hình Open to LAN (quay lại phòng chờ), Start LAN World (phòng chờ mở lại, nút hiện cổng), có e4mc thì địa chỉ hiện trong chat.
+
+## v124 (UNTESTED) — công nghệ Castle còn thiếu (Hoardings, Sappers, Conscription, Spies)
+- Đối chiếu aoe2techtree data.json: 4 civ (Britons, Mongols, Franks, Byzantines) đều có Hoardings, Conscription, Spies; Sappers chỉ Byzantines KHÔNG có. Heated Shot (University, chỉ Britons, đánh tàu) và Stronghold (chỉ Celts) bỏ qua vì mod chưa có tàu / civ đó.
+- Giá / thời gian lấy từ data.json: Hoardings 400F 400W 75s, Sappers 400F 200W 10s, Conscription 150F 150G 60s, Spies 200G. Age (Hoardings, Sappers = Castle; Conscription, Spies = Imperial) NHỚ THEO AoE2 DE, CHƯA kiểm chứng.
+- Hoardings: Castle +20% máu tối đa (BuildingHealth, như Masonry).
+- Conscription: Barracks, Archery Range, Stable, Siege Workshop, Castle huấn luyện nhanh hơn 33% (cộng dồn với Chivalry). Không ảnh hưởng nghiên cứu công nghệ.
+- Spies: nhận thêm tầm nhìn của kẻ địch (đặt ENEMY): lính, dân, công trình địch mở sương mù quanh chúng, minimap hiện quân địch. Dùng chung gói SyncAllyVision (mỗi giây). AoE2 tính 200 vàng MỖI dân/xe buôn địch; mod dùng giá cố định 200 vàng.
+- Sappers: CHƯA có tác dụng (dân làng chưa đánh công trình), giống Arson; chỉ để đủ cây công nghệ.
+- Icon mới: hoardings, sappers, conscription, spies (vẽ tay bằng code, chưa xem trong game).
+- Cần thử: 4 tech hiện ở Castle đúng Age; Byzantines không thấy Sappers; Hoardings tăng máu Castle (thanh máu); Conscription rút ngắn thời gian huấn luyện (so sánh đồng hồ); Spies với 2 người: thấy quân địch ngoài tầm nhìn của mình trên minimap và trong thế giới.
+
+## v125 (UNTESTED) — ngựa chết cùng người, ruộng, thanh tiến trình, Gate, khai thác nhầm, knockback
+- Kỵ binh: ngựa chết thì người chết, người chết thì ngựa chết (MountEvents, chặn đệ quy bằng cờ). Ngựa của kỵ binh không rớt yên / giáp (cờ `aoe2_mount` trong NBT riêng; ngựa tạo từ bản cũ không có cờ nên vẫn rớt đồ, nhưng vẫn chết cùng người). Cần thử: đánh chết người, đánh chết ngựa (Spearman dùng +dame lên ngựa), kiểm tra không còn ngựa trơ trọi / người đứng một mình.
+- Ruộng (RTS): bỏ gần hết điều kiện. Chỉ từ chối: chunk chưa nạp, chênh cao > 8 block, có nước, hoặc đè công trình / ruộng khác (server). Ruộng tự san phẳng theo độ cao ở tâm: dọn cây, cỏ, đất nhô lên, đắp đất chỗ trũng (FarmPlots.build). Lý do bản cũ "ở đâu cũng không được" chưa tái hiện được; nếu vẫn đỏ, chụp màn hình + chữ báo lý do (gui.aoe2.farm.bad.*). Cần thử: sa mạc, đồi, giữa rừng, sát công trình.
+- Thanh tiến trình: bỏ thanh tài nguyên mang theo trên đầu dân làng (vết nứt trên khối đang khai thác được GIỮ LẠI ở v126). Lượng mang vẫn xem ở bảng thông tin. (Nếu "thanh tiến trình" bạn nói là cái khác, cho mình biết nó hiện ở đâu.)
+- Gate: Palisade Gate (30 gỗ, Dark Age) và Stone Gate (30 đá, Feudal): đặt như công trình thường (R để xoay), 6 rộng x 2 sâu, lối đi 2 ô rộng 3 cao ở giữa, lõi nằm trong lối đi nhưng KHÔNG va chạm. Cánh cổng là khối của mẫu: mặc định MỞ, ĐÓNG khi có kẻ địch trong 10 block, trừ khi quân mình / đồng minh đứng sát cổng (2,5 block) thì giữ mở. Máu: Palisade 400, Stone 2750 (nhớ theo AoE2, CHƯA kiểm chứng). Chưa có: gắn cổng vào tường (đặt đúng khe tường tay), nâng cấp. Cần thử: đặt, xây xong, quân mình đi qua, địch lại gần thì đóng, địch đánh được cổng, cổng đổ, đường đi của lính có tính lại khi cổng đóng, ngựa / xe công thành có lọt lối 2x3 không.
+- Khai thác nhầm: vùng "trong công trình" nới lề 0,8 block ngang và 1,5 block phía trên; thêm chốt chặn lúc thu hoạch; cây đổ không kéo gỗ của công trình đổ theo (TreeFelling).
+- Knockback: không còn knockback với nạn nhân vừa bị lính / dân làng đánh, và với mọi lính / dân làng (LivingKnockBackEvent); bỏ cờ knockback của đạn cannon. Hiệu ứng đánh (HitEvents): đòn cận chiến có tia chí mạng, máu bắn, vệt chém (lính) và tiếng đòn; tên trúng có tia nhỏ. Cần thử: dân làng săn thú (thú không bị hất), lính đánh nhau (đứng yên tại chỗ), cannon, hiệu ứng có quá rối khi đông quân không.
+
+## v127 (UNTESTED) — âm báo bị tấn công, lính cận chiến đánh công trình, hư hại công trình
+- Âm báo: khi lính / dân / bạn / công trình của bạn bị kẻ địch (đặt ENEMY, hoặc quái) đánh: tiếng tù và (tự tổng hợp bằng Python, sounds/alert.ogg, KHÔNG phải âm thanh AoE2), dòng chữ "You are under attack!", chấm đỏ nhấp nháy 6 giây trên minimap (cả minimap tròn và bản đồ lớn) tại chỗ bị đánh. Tối đa 1 lần / 12 giây / người. Cần thử: âm lượng, có phát khi RTS camera và khi không, công trình bị bắn bởi máy công thành / lính, quái đánh.
+- Lính cận chiến (bộ binh, kỵ binh; KHÔNG cung thủ, Monk, máy công thành) chuột phải lên công trình địch (cần đặt chủ đó là Enemy) thì chạy tới và đánh: 80% sát thương thường mỗi giây (+2 nếu bộ binh có Arson). Số liệu tự đặt, chưa cân bằng. Thấy lính địch thì quay sang đánh lính, xong thì tiếp tục công trình. Không tự đánh công trình khi rảnh. Cung thủ vẫn chỉ đi tới gần.
+- Hư hại công trình (kiểu RoN): mảnh vỡ đúng loại khối ở mặt bị đánh + bụi + tiếng vỡ của vật liệu; dưới 75% máu bốc khói, dưới 50% khói đen + lửa, dưới 25% cháy dữ dội + dung nham, thỉnh thoảng có tiếng lửa cháy. Cần thử: nhiều công trình hư cùng lúc có giật không.
+
+## v128 (UNTESTED) — giáp công trình (cận chiến / giáp cung) như AoE2
+- Chỉ số lấy từ aoe2techtree data.json (melee / pierce): Town Center 3/5, House -2/7, Lumber / Mining Camp / Mill / Barracks / Blacksmith / Monastery 0/7, Archery Range / Stable / Siege Workshop / Market 1/8, University 2/9, Castle 8/11, Watch Tower 1/7, Guard Tower 2/8, Keep và Bombard Tower 3/9, Palisade Wall 2/5, Stone Wall 8/10, hai loại cổng 0/0 (đúng như data). Masonry và Architecture mỗi cái +1/+1 (AoE2: +1/+1). Máu cổng đổi theo data: Palisade Gate 240, Stone Gate 1650 (trước đó mình đoán 400 / 2750).
+- Cách tính (mình tự đặt, AoE2 trừ thẳng điểm giáp vì số sát thương của nó lớn hơn): sát thương sau giáp = đòn - giáp/3 (mod có máu lính khoảng 1/3 AoE2), tối thiểu còn 10% đòn gốc. Đòn cận chiến của lính trừ giáp cận chiến, bolt Scorpion trừ giáp cung, máy công thành (Ram, đá ném Mangonel / Trebuchet, đại bác) bỏ qua giáp. Nhà ở giáp cận chiến -2 nên bị đánh mạnh hơn.
+- Hiện giáp ở bảng công trình (cạnh tiến độ): "HP <tối đa>   Armor <cận chiến> / <cung>".
+- Tên tên (cung thủ, tháp) trong mod vốn không gây sát thương lên công trình nên giáp cung chỉ ảnh hưởng Scorpion.
+- Cần thử: so sánh lính đánh House (giáp -2) với Castle (8): thời gian phá khác rõ; Masonry làm giáp tăng; bảng hiện đúng.
+
+## v129 — Trebuchet packed/unpacked + crown icons (UNTESTED)
+- Trebuchet starts packed (can move, cannot fire). Ordered to attack: stops, unpacks for 4 s (80 ticks), then fires. When the target is gone it packs again for 4 s, and only then can move. Check the arm/frame animation (A-frame legs splay when unpacked) and dust/sound at the end of each transition.
+- Castle unique techs: silver crown (Castle Age: Yeomen, Nomads, Ordonnance Companies, Greek Fire), gold crown (Imperial Age: Warwolf, Drill, Chivalry, Logistica). Pixel art drawn by me, not the original art.
+- Not covered: move order while unpacked just waits for packing, no progress bar; only Trebuchet (not Mangonel etc.).
+
+## v130 — Farm "Area not loaded yet" fix (UNTESTED)
+- Cause: FarmPlots.check used the MOTION_BLOCKING_NO_LEAVES heightmap, which the server never sends to the client, so the client saw the world floor and reported "chunk". Now both sides use FarmPlots.groundTop (WORLD_SURFACE, skipping leaves/logs/plants).
+- Test: farm ghost should turn green on flat ground, under trees, and on slopes up to 8 blocks; click places it and a villager builds it.
+
+## v131 — overlap, castle size, XP bar, build tabs, lobby layout (UNTESTED)
+- Buildings can no longer be placed overlapping another building/construction site (server check + red ghost on client; message "Another building is already here."). Touching edges is allowed (walls).
+- Castle 21x21 -> 19x19 (two columns/rows removed from the generated layout; core still centred). Check the walls/towers/gate still look right.
+- Vanilla XP bar hidden (client overlay cancelled).
+- Build menu split into Civil / Military tabs (both the villager grid at the bottom and the B popup). Military: barracks, archery, stable, siege workshop, castle, towers, keep, bombard tower, walls, gates. Others are Civil.
+- Lobby: layout shrinks for large GUI scale (preview hidden, rows compacted, settings 4 columns). If buttons still overlap, tell me the window size + GUI scale.
+
+## v132 — smaller minimap, visible thrown weapons (UNTESTED)
+- Minimap 96 -> 74 (diamond ~105 px wide).
+- Throwing Axeman / Elite: the projectile is now the axe item, tumbling in flight. Skirmishers: javelin item pointing along flight. Hand Cannoneer / Janissary: a dark ball with smoke trail, muzzle flame + smoke; ball disappears on hitting the ground. Bows/crossbows still use vanilla arrows (already visible).
+- Check: damage values unchanged (cannon still gets the gun multiplier); projectiles can still be picked up? (axes/javelins: unchanged behaviour, pickup disallowed).
+
+## v133 — compile fix (UNTESTED)
+- v132 failed to compile: duplicate old `addTabButtons(vx, y0 + 50, 22, 11)` call left in CommandScreen. Removed. My javac check cannot resolve Minecraft classes, so it misses this kind of error; real compile is only on your side.
+
+## v134 — siege effects, oil, resource-field effects, farm harvesting (UNTESTED, never compiled by me)
+- Siege projectiles are now their own entity types (siege_boulder, siege_bolt) so they can be drawn bigger: Trebuchet stone x3.8 (smoke + flame trail, spinning), Mangonel family x2.4, cannonball x1.6, Scorpion bolt = arrow x2.6 with crit/spark trail. Impact: TNT-style explosion particles (Trebuchet = big explosion emitter), smoke, flames, block debris, explode sound. No block damage.
+- Oil Smithy: pot is a fire charge with flame + lava + black-smoke trail; impact leaves a burst of flames/lava/smoke; oil-marked enemies show flames + smoke for 12 s.
+- Resource fields: ambient client particles (gold sparkle, stone dust/sparks, berry leaves + berries, fish bubbles); burst + sound when a deposit is depleted, chime when it regrows.
+- Farm: root causes found: (1) farmers only "tended" crops once every ~30 ticks (search cooldown) so a crop took ~20 min to grow and the villager looked idle; (2) clicking a farm with young crops did nothing because only mature crops counted as work; (3) a farmer without own plot never tended. Fixes: continuous tending (1 growth step per second, swing + sound + particles), clicking young crops or field soil assigns Farmer, tends the clicked farm; switches to harvesting as soon as a crop is mature.
+- If farming still fails, tell me: does the villager walk to the farm? Does the crop grow? Is the farm within 3 blocks of another building (cells inside a building are skipped)?
+
+## v135 — Shift+click Mill / Town Center to place farms around it (UNTESTED, never compiled by me)
+- In farm placement mode, hold Shift over one of your Mill / Town Center and click: every selected idle villager gets one farm in a free spot around it (nearest ring, ~1 block gap, no overlap with buildings, other farms or reserved spots; up to 12). Placement mode stays active so you can click again. 60 wood each; stops when wood or space runs out.
+- Server re-checks that the clicked spot is inside a Mill/Town Center owned by you (packet RtsFarmAround, appended last).
+
+## v136 — projectiles pass through trees (UNTESTED, never compiled by me)
+- New ProjectileEvents: arrows from AoE units, tower arrows, javelins/axes, Scorpion bolts and siege boulders ignore leaves and logs (ProjectileImpactEvent cancelled). Blocks belonging to a building (isInsideBuilding) still stop them. Player-fired vanilla arrows are unchanged.
+- Check: shooting through a forest hits the target behind it; a log wall of a building still blocks; the client arrow may briefly stop/skip near buildings (client does not know building boxes).
+
+## v137 — farmer animation/effects, villager voices, RTS camera polish, ore deposits (UNTESTED, never compiled by me)
+- Farmer: new pose (bent over, both hands digging/pulling with a slight sway, knees bent, 16-tick cycle) instead of the lumberjack overhead chop. Effects: soil kicks up where it hoes, crop leaves rustle, compost sparkles, seeds fly on harvest, crop-break sound.
+- Voices (temporary): every non-siege unit uses villager hurt/death sounds and a quiet idle "hmm" (every ~16 s, only when it has no target); villagers too. Ordering a group plays the villager "yes" once (lower pitch for attack orders).
+- RTS camera: survival HUD hidden (hotbar, hearts, food, armor, air, crosshair, item name, vignette); scroll zooms toward the cursor (ground point under the cursor stays put).
+- Gold deposit uses vanilla gold_ore texture, stone deposit vanilla iron_ore texture (depleted rubble textures unchanged). If you also want the depleted state to look different, tell me what.
+
+## v138 — RTS camera pan speed (UNTESTED)
+- Pan speed (WASD / edge scroll) = 7 + 0.24 * camera distance blocks/s (was 10 + 0.37 * distance; ~35% slower, ~18 vs 29 at default zoom). Shift = x2. Constants SCROLL_BASE / SCROLL_PER_DIST in RtsCamera.java.
+- Pitch unchanged: fixed 45 degrees (set earlier to match RoN).
+
+## v139 — Celts civilization (UNTESTED, never compiled by me)
+- New civ **Celts** (pick it in the civ screen). Tech tree = aoe2techtree data.json + patch 22.09.2026 (Celts gain Mounted Crossbowman, lose Cavalry Archer / Treadmill Crane). The Tree wiki page could not be fetched, so the lacks list comes from data.json only: no Hand Cannoneer, Bombard Cannon, Camel line, Steppe Lancer line, Arbalester, Cavalry Archer line, Thumb Ring, Parthian Tactics, Cranequins, Bracer, Squires, Bloodlines, Plate Barding, Crop Rotation, Two-Man Saw, Architecture, Treadmill Crane, Bombard Tower, Block Printing, Illumination, Redemption, Atonement, Theocracy. Other civs lack Woad Raider / Stronghold / Furor Celtica.
+- Bonuses implemented: infantry (incl. Woad Raider) +15% speed; Siege Workshop weapons fire 25% faster (existing civ rate hook, applies to Mangonel/Scorpion/Trebuchet...). Player +1 heart is a placeholder. NOT implemented (no economy yet): lumberjacks 15% faster, herdable conversion, team bonus (Siege Workshops 20% faster).
+- Woad Raider (Castle, 70F 25G, 10 s) and Elite Woad Raider (Imperial, 1000F 800G, 45 s): fast infantry swordsmen (HP 34/42, speed 0.32, no shield, claymore). New items: woad_raider_sword + armor set (+elite), summon cards, spawn eggs, skins, icons.
+- Stronghold (Castle Age, 250F 200G, 30 s): Castles and towers fire 25% faster (BuildingDefense cooldown / 1.25). Furor Celtica (Imperial, 750F 450G, 50 s): Siege Workshop units +40% max HP (MilTech.total, base HP x 0.4). Silver / gold crown icons.
+- Check: Celts appear in the civ list with a green triskele shield; Castle shows Woad Raider only for Celts and not for other civs; the Elite upgrade appears in Imperial; Stronghold speeds up castle arrows; Furor Celtica raises siege HP (existing siege units update on research).
+- Unit stats / Elite upgrade cost: Elite Woad cost is from data.json; stats scaled to the mod's HP / speed scale (not exact AoE2 numbers).
+
+## v140 — Woad Raider redesigned from your reference art + Celts lumberjack bonus (UNTESTED, never compiled by me)
+- Lumberjack +15% for Celts: VillagerUnit.gatherMult multiplies wood gathering speed by 1.15 when the villager's owner is Celts (civ id is now stored on the villager: set in setOwner, saved in NBT "Civ", refreshed every 2 s while the owner is online). Check: Celts villager chops noticeably faster than another civ's; a villager that existed before you picked Celts picks it up within ~2 s.
+- Woad Raider now uses an AXE (woad_raider_axe, renamed from the claymore) and a tall wooden shield with a player-colored cross; Elite: gold-crested helmet with player-colored plume, round stone-grey shield with a player-colored center + gold spirals, gold torc and gold bracers. Bare muscular chest, long auburn hair, vertical striped trousers (player color / white), dark belt, as in your pictures.
+- New armor texture options: helmet styles "bare" (no helmet) and "celtic_helm", chest body "none" (bare torso), torc / bracer_gold, legs "stripes"; new shield kinds "woad" / "woad_elite"; new skin options bare / stripes. Armor item icons are white until dyed (same as other sets).
+- Check in game: the Woad Raider holds the axe (right hand) and shield (left hand), torso stays bare, trousers show stripes in your color; the Elite shows the helmet + plume. If the look is off in game (the layer-2 stripes over the belt, plume position), send a screenshot.
+- Recipe changed: woad_raider_axe = iron axe + lapis + leather (summon card recipe uses it).
+
+## v141 — Celts herdable bonus (UNTESTED, never compiled by me)
+- LivestockEvents: sheep/pigs are claimed by the nearest unit within 6 blocks as before; Celtic soldiers (AoeUnitEntity with civ "celts", not villagers) claim them within 12 blocks, even if an enemy owns them or stands closer. Taking an enemy-owned animal shows enchant particles (neutral claim: the usual green sparkle). Wool takes the new owner's color. New getter AoeUnitEntity.getCivId().
+- Check: place a Celtic soldier ~10 blocks from an enemy-owned sheep: it should switch within ~2 s; a non-Celtic soldier 10 blocks away should not take it. Celts team bonus (Siege Workshop +20% speed) is still not implemented.
+
+## v142 — Highlander replaces Champion for Celts (UNTESTED, never compiled by me)
+- Celts no longer have the Champion upgrade (added to their lacks); the Barracks upgrade Two-Handed Swordsman -> **Highlander** (650F 350G, 70 s, same as Champion) is Celts-only. Other civs lack Highlander. Existing Two-Handed Swordsmen convert like any upgrade.
+- Highlander: HP 40, speed 0.29 (+15% Celts infantry bonus applies), claymore tier damage a bit below Champion (4.0 vs 4.5) since it hits more. Ability: every 3rd successful melee hit, a second swing lands 6 ticks later (swing animation, crit particles, sweep sound) for 50% of its current attack (attribute value incl. tech/civ bonuses). The second hit resets the target's invulnerability frames so it really deals damage. Only against living targets within 4 blocks; buildings are not affected.
+- Look: the fandom page has no appearance description, so this is MY interpretation (kilted Highland warrior): long red hair and beard, bare chest with a player-colored sash, tartan kilt (player color / white plaid), steel helm with player-colored band and feather, big claymore with red-wrapped grip, no shield. If you have the actual reference picture, send it and I'll redraw.
+- Check: Celts Barracks shows Highlander (no Champion); other civs show Champion only; 3rd hit double strike; recipe highlander_claymore = Two-Handed sword + 2 iron + red dye.
+
+## v143 — Highlander redrawn from your reference picture (UNTESTED, never compiled by me)
+- Weapon is now a short broadsword (item highlander_sword, was highlander_claymore) + a round dark-wood targe (highlander_shield, player-colored boss). Ability unchanged (every 3rd hit strikes twice, 2nd at 50%).
+- Look: auburn braided hair + full beard, red short-sleeved shirt (player-colored on the armor layer), brown leather crossed-strap harness + belt, fixed green tartan kilt (dark lines, red dots; NOT recolored by team), argyle stockings (player color / black), plain leather shoes, no helmet. Armor item icons are white until dyed.
+- Recipe: highlander_sword = Two-Handed sword + 2 iron + red dye.
+- Check: the kilt reads green and the stockings/shirt show your team color; if the proportions look off in game, send a screenshot.
+
+## v144 — Chinese civilization (UNTESTED, never compiled by me)
+Cần kiểm tra:
+1. Chọn Chinese: bắt đầu có 3 dân làng thêm; kho khởi đầu bị trừ 200 Food, 50 Wood.
+2. Town Center của người Chinese cho +15 dân số tối đa (đặt, phá, thoát/vào lại world vẫn giữ).
+3. Công nghệ (không phải lên đời) giảm giá 5% / 10% / 15% ở Dark / Feudal / Castle — chỉ trừ lúc trả tiền, menu vẫn hiện giá gốc.
+4. Chu Ko Nu (Castle, 40W 35G) bắn 3 mũi tên mỗi loạt; Elite Chu Ko Nu (1300F 1300G) lên từ Chu Ko Nu.
+5. Great Wall (Castle, 400W 200S): tường, cổng, Watch/Guard Tower, Keep, Bombard Tower +30% máu.
+6. Rocketry (Imperial, 1100F 900G): Scorpion / Heavy Scorpion +25% sát thương.
+7. Kiểm tra danh sách thiếu của Chinese (không có Hand Cannoneer, Camel, Hussar, Paladin, Redemption, Heresy, Guilds, Crop Rotation, Gambesons, Hoardings, Siege Engineers, Mangonel line, Bombard Cannon, Heavy Cav Archer…).
+8. Craft: Chu Ko Nu helmet = leather + brick; Elite = iron_ingot + redstone.
+Chưa làm: TC +7 tầm nhìn, Fire Lancer/Rocket Cart/Lou Chuan/Dragon Ship, Fire Ship/Fire Lancer speed, team bonus (farm +10%).
+
+## v145 — Fire Lancer + Elite Fire Lancer (Chinese) (UNTESTED, never compiled by me)
+Cần kiểm tra:
+1. Barracks của Chinese huấn luyện Fire Lancer (Castle, 45W 45G, 35 s); civ khác không thấy. Elite Fire Lancer: 750F 400G, 50 s, nâng từ Fire Lancer (Imperial).
+2. Lính cầm Hỏa Thương (giáo có ống thuốc súng xanh), mũ chùm lông, giáp đinh tán xanh; Elite có mũ giáp cổ xích và đai vàng.
+3. Đánh kỵ binh: ×1.9 (Elite ×2.1) và mục tiêu bị đốt 2 giây mỗi đòn trúng.
+4. Texture vũ khí, giáp, icon; công thức craft: fire_lancer_spear = spearman_spear + gunpowder + iron_ingot + blue_dye; elite = fire_lancer_spear + gunpowder + gold_nugget.
+Chưa làm: bắn phát súng ngắn trước khi cận chiến, +1 sát thương công trình; Rocket Cart; Lou Chuan; Dragon Ship.
+
+## v146 — Rocket Cart + Heavy Rocket Cart (Chinese) (UNTESTED, never compiled by me)
+Hiệu ứng làm theo kiểu "Nest of Bees" (mod Hundred Years Warfare) — mình KHÔNG xem được video nên chỉ đoán: bắn cả loạt tên lửa nhỏ, có vệt lửa/khói, nổ nhỏ.
+Cần kiểm tra:
+1. Siege Workshop của Chinese train Rocket Cart (Castle, 135W 155G, 40 s); Heavy Rocket Cart nâng cấp ở Imperial (800W 600G, 75 s). Civ khác không thấy.
+2. Model 3D: xe hai bánh, giá tên lửa nghiêng (6x4 ống, Heavy 7x5 bọc sắt), cờ màu đội; bánh quay khi chạy.
+3. Khi tấn công: một loạt 8 quả tên lửa, mỗi quả cách nhau 2 tick, từ các ống ngẫu nhiên, bay thẳng (không rơi), tản quanh mục tiêu; vệt lửa + khói + tia lửa; nổ nhỏ (bán kính ~1.5 block) gây sát thương lên lính, giảm máu công trình.
+4. Rocketry: sát thương tên lửa +25%.
+5. Tên lửa hụt tự biến mất sau 4 giây; quân mình không bị trúng.
+Chưa làm: hoạt họa giá tên lửa (ống biến mất khi bắn), Lou Chuan, Dragon Ship.
+
+## v147 — Friendly fire của máy công thành (UNTESTED, never compiled by me)
+- Mangonel / Onager / Siege Onager / Bombard Cannon / Trebuchet / Rocket Cart: vụ nổ giờ gây sát thương cả lên quân mình và đồng minh (lính, dân làng), KHÔNG lên người chơi.
+- Scorpion / Heavy Scorpion: KHÔNG friendly fire (mũi tên nỏ bỏ qua quân mình như cũ).
+- Oil Smithy (Britons) KHÔNG friendly fire; lính thường (cung, giáo, kiếm...) và tháp/Bombard Tower KHÔNG friendly fire (không đổi).
+- Kiểm tra: đặt Mangonel bắn vào chỗ đang có lính mình đứng gần mục tiêu → lính mình mất máu; Oil Smithy thì không.
+
+## v149 — Huo Hu Gunner (súng Hỏa Hổ) cho Chinese (UNTESTED, never compiled by me)
+Đơn vị do người dùng thiết kế (Chinese, sau này Vietnamese). Mọi chỉ số/giá đều do mình tự đặt, CHƯA cân bằng.
+1. Archery Range của Chinese train Huo Hu Gunner (Imperial, 45F 55G, 30 s); civ khác không thấy.
+2. Bắn chùm 5 viên đạn chì toả hình nón (kiểu shotgun), nạp 100 tick (chậm hơn Hand Cannoneer 70 tick).
+3. Sát thương mỗi viên theo khoảng cách lúc bắn: ≤2 block ×1.7, giảm dần tới ×0.35 ở 10 block (tầm tối đa 10 block). Đạn toả nên xa thì còn trượt nhiều.
+4. AI: áp sát tới ~5 block rồi mới bắn, KHÔNG lùi giữ khoảng cách như các xạ thủ khác.
+5. Hình: mũ tròn nhuộm màu đội, áo dài xám, đai đỏ, súng báng đỏ miệng loe. Craft: huo_hu_gun = hand_cannoneer_cannon + red_dye + iron_ingot.
+6. Tag "cannoneer": ăn nâng cấp Blacksmith của súng.
+
+## v150 — Ẩn đơn vị civ không có + tooltip gọn hơn (UNTESTED, never compiled by me)
+1. Mở bảng huấn luyện (Barracks, Archery Range, Stable, Siege Workshop, Castle...): đơn vị mà civ của bạn không có KHÔNG còn hiện (trước đây chỉ Castle ẩn, các toà khác hiện mờ). Ví dụ Chinese không thấy Camel Rider, Hand Cannoneer, Cavalry Archer...
+2. Tooltip đơn vị: mô tả giờ chỉ 1 câu ngắn; dòng "Upgrades: Does not upgrade." bị bỏ. Vẫn còn dòng Strong vs / Weak vs / chuỗi nâng cấp (nếu có).
+3. Bảng cũ TrainScreen cũng lọc theo civ.
+
+## v151 — Goths (UNTESTED, never compiled by me)
+Cây công nghệ lấy từ data.json (trang Tree trên wiki không tải được). Chỉ số Huskarl do mình tự đặt, CHƯA cân bằng.
+1. Chọn civ Goths: không có Steppe Lancer, Mounted Crossbowman, Cranequins, Thumb Ring, Parthian Tactics...
+2. Huskarl (Castle, 75F 35G) train ở Castle; Barracks chỉ hiện Huskarl SAU KHI nghiên cứu Anarchy (Castle, Feudal+, 450F 250G). Elite Huskarl (Imperial, 1200F 550G) nâng từ Castle.
+3. Huskarl nhận sát thương đạn bắn (mũi tên, lao, đạn) chỉ còn 55% (Elite 40%); đánh cận chiến xạ thủ/skirmisher/kỵ cung +60% (Elite +80%).
+4. Goths: bộ binh rẻ hơn 15/20/25/30% theo Age (cả menu và lúc trả tiền); Loom xong ngay; thợ săn mang +15; +10 dân số khi lên Imperial (chủ phải online); Perfusion (Castle, Imperial, 400W 600G) làm Barracks train nhanh gấp đôi.
+5. Hình: Huskarl mũ thép chùm lông xanh + khiên tròn trắng-xanh; Elite mũ vảy mạ vàng + giáp vảy vàng.
+6. Chưa làm: bộ binh +dame vs công trình, săn bắn lâu hơn, team bonus (Barracks +20% nhanh).
+
+## v152 — Lính tầm xa cũng đánh được công trình (UNTESTED, never compiled by me)
+Trước đó (v127) chỉ lính cận chiến (bộ binh, kỵ binh) đánh công trình khi chuột phải lên công trình địch. Giờ thêm cung thủ, skirmisher, kỵ cung, súng (không Monk, không villager).
+1. Chọn lính tầm xa rồi chuột phải công trình địch: lính tiến tới trong ~80% tầm bắn rồi bắn (âm thanh cung/súng + hạt), theo tốc độ bắn của chính nó.
+2. Sát thương = 80% sát thương đạn (+ nâng cấp Blacksmith), tính giáp xuyên của công trình (thường rất nhỏ) nên đánh chậm, đúng tinh thần AoE2.
+3. Gặp lính địch thì quay sang đánh lính (như lính cận chiến).
+
+## v153 — Icon civ mới cho Goths / Chinese / Celts (UNTESTED)
+Vẽ lại theo hình tham khảo của người dùng: khiên tròn. Goths = ván xanh dương, chim đỏ viền trắng, núm thép. Chinese = nền đỏ chấm, nút thắt vàng. Celts = ván xanh lục, triskele trắng. Chỉ đổi texture gui/civ (32x32), không đổi code.
+
+## v154 — Icon Chinese đổi hình nút thắt (UNTESTED)
+Hình cũ (sao tám cánh) dễ nhầm với Saracens. Giờ là nút thắt vàng gồm bốn vòng tròn đan vào nhau + thoi nhỏ ở giữa, nền đỏ chấm. Chỉ đổi texture gui/civ/chinese.png.
+
+## v156 — Bonus đồng đội (team) + bộ binh Goths đánh công trình mạnh hơn (UNTESTED, never compiled by me)
+Hệ thống đội đã có sẵn từ phòng chờ (cùng đội = hai bên đặt ALLY). Mới thêm civ/TeamBonus.java: bonus đồng đội của civ X áp cho chính người chơi civ X và mọi đồng minh thật sự (civ của người offline lấy từ bộ nhớ đệm, chỉ biết sau khi họ chọn civ / đăng nhập trong lần chạy server này).
+1. Britons: Archery Range nhanh hơn 20%. Byzantines: Monastery nhanh hơn 20%. Celts: Siege Workshop nhanh hơn 20%. Goths: Barracks nhanh hơn 20%. (Chỉ huấn luyện lính, không tính nghiên cứu tech.) Kiểm tra: đo thời gian train cùng một lính khi có / không có đồng minh civ đó.
+2. Chinese: thợ làm ruộng của bạn và đồng minh làm nhanh hơn 10% (dân làng cập nhật mỗi ~2 giây).
+3. Goths: bộ binh đánh công trình +1 / +2 / +3 sát thương ở Feudal / Castle / Imperial (cộng thêm Arson +2). Chỉ tính khi chủ là Goths.
+4. Chưa làm: team bonus Mongols, Franks (tầm nhìn), TC +7 LOS của Chinese, săn bắn lâu hơn của Goths.
+
+## v157 — Hiệu ứng bắn tầm xa + icon siege mới (UNTESTED, never compiled by me)
+Chỉ thêm hạt (particle) / âm thanh, không đổi sát thương hay tốc độ.
+1. Lúc bắn (entity/ShotFx): súng = chớp sáng + lửa + khói đen toả hình nón + tia lửa; nỏ = tia sáng ngắn + gió; lao/rìu = vệt vung (sweep) + gió; cung = tia sáng nhỏ. Huo Hu Gunner nổ lớn hơn.
+2. Đạn đang bay (event/ProjectileFxEvents): mũi tên có vệt sáng mảnh, lao/rìu có luồng gió trắng, đạn chì có khói + tia lửa. Server theo dõi tối đa 600 mũi tên cùng lúc.
+3. Trúng đích: người = tia sáng (đạn chì thêm khói / lửa); khối = mảnh vỡ của khối bị trúng.
+4. Siege: đạn đá / đạn pháo nổ có thêm vòng bụi xung kích toả ra + mảnh vỡ; Mangonel / Onager / Trebuchet bật lên có bụi tung ở chân máy; Scorpion có tia sáng + gió lúc nhả dây.
+5. Icon siege (13 icon): dựng 3D to hơn, viền mực quanh hình, bóng đổ dưới bánh xe, nền gradient có điểm sáng, chấm thoi bậc nâng cấp (vàng = bậc cuối).
+6. Lưu ý hiệu năng: nếu thấy lag khi nhiều lính bắn cùng lúc, báo mình để giảm số hạt.
+
+## v158 — Lính không đứng trên lá cây (UNTESTED, never compiled by me)
+Lá chạm đất cao 1 block nên lính nhảy lên được rồi leo theo tán cây. Thêm entity/LeafGuard.java, gọi từ AoeUnitEntity, VillagerUnit, TradeCartEntity (mỗi 3 tick, chỉ server).
+1. Nếu một đơn vị đang đứng trên khối lá (tag leaves) thì bị đưa xuống ô mặt đất gần nhất không phải lá (quét vòng tròn mở rộng tới 6 block, xuống tối đa 14 block), dừng đường đi để goal tìm lại đường.
+2. Lính cưỡi thú: dịch chuyển cả cụm (vật cưỡi).
+3. Kiểm tra: ra lệnh cho lính đi sát cây có lá chạm đất / đẩy lính vào bụi lá. Lính có thể "nhảy lên rồi bị kéo xuống" trong khoảng 3 tick; nếu thấy giật thì báo mình để chặn ngay từ lúc nhảy.
+
+## v159 — Lính trên bộ không xuống nước, vòng qua (UNTESTED, never compiled by me)
+Pathfinding đã cấm nước từ trước (lính, dân làng); v159 thêm entity/WaterGuard.java (mỗi tick, server) làm lưới an toàn cho các đường đi vẫn đưa lính xuống nước (đường đi một phần, cung thủ lùi, bị đẩy, đuổi mục tiêu). Xe buôn cũng được cấm đường qua nước.
+1. Ô phía trước ~0,8 block (hoặc mép bờ rơi xuống nước trong 2 block) là nước: lính dừng lại và hủy đường đi, goal tìm đường vòng.
+2. Lính lỡ ở dưới nước (spawn, bị đẩy): cho bơi vào bờ; sau 3 giây chưa lên thì bị đưa lên mặt đất khô gần nhất.
+3. LeafGuard cũng không còn đáp xuống nước khi kéo lính khỏi lá.
+4. Hạn chế: nếu đích nằm hẳn bên kia sông không có đường bộ, lính sẽ đứng ở bờ (không bơi qua). Thợ câu cá vẫn đứng ở bờ bình thường; nếu thợ câu bị kẹt thì báo mình.
+
+## v160 — Sửa 2 lỗi compile của v158 (log người dùng gửi)
+1. VillagerUnit.carryCapacity(): dùng getProfession() thay cho biến `job` không tồn tại.
+2. Techs.java: Elite Fire Lancer gọi nhầm up() với 9 tham số; đổi thành upw() (food, wood, gold, giây).
+Các thay đổi v159 (WaterGuard) vẫn CHƯA được compile.
+
+## v161 — Fire Lancer phun lửa rõ hơn, tiếng Pillager khi chọn, Rocket Cart chụm hơn (UNTESTED, never compiled by me)
+1. Fire Lancer (cả Elite): mỗi đòn đánh (lính hoặc công trình) có luồng lửa phun từ mũi giáo tới mục tiêu (hạt lửa + khói dọc đường, chớp sáng đầu giáo, bùng lửa ở mục tiêu, tiếng Blaze phụt lửa). Sát thương không đổi.
+2. Chọn đơn vị (click, khung chọn, nút chọn dân rảnh): phát tiếng "ừm" của Pillager, âm cao thấp hơi ngẫu nhiên. Chỉ phát khi tập chọn thay đổi và không rỗng. Nếu thấy phiền / to quá, báo mình để giảm hoặc thêm tuỳ chọn tắt.
+3. Rocket Cart: độ tản quanh điểm ngắm giảm từ ±2,2 xuống ±1,15 block (Ballistics giảm thêm tới 70%), độ lệch lúc bắn 1,5 -> 0,5 độ (Ballistics giảm thêm); bắn đón đầu mục tiêu sống đang chạy: 60% quãng di chuyển khi chưa có Ballistics, 100% khi có. Kiểm tra: bắn thử vào động vật đang chạy / đứng yên so với bản trước.
+
+## v162 — Danh sách chọn civ trong phòng chờ + icon công trình 16px (UNTESTED, never compiled by me)
+1. Phòng chờ (/aoe2 lobby): bấm nút civ của hàng mình ngồi -> hiện danh sách (Random + 7 civ, có khiên nhỏ, civ hiện tại tô xanh); bấm một dòng để chọn; bấm ra ngoài hoặc Esc để đóng (Esc đóng danh sách trước, bấm lần nữa mới đóng phòng chờ). Hàng cuối sát đáy màn hình thì danh sách mở lên trên.
+2. Icon công trình trong lưới xây dựng (khi chọn dân làng) và bảng chọn công trình: vẽ 16x16 (cỡ icon ô vật phẩm) đặt giữa ô, thay vì 20x20. Chưa đổi: icon lớn 32px của công trình đang chọn ở bảng thông tin, và item công trình trong inventory / creative (vẫn là texture 64x64 hiển thị ở cỡ ô thường).
+
+## v163 — Một nút đổi qua lại công trình Dân sự / Quân sự (UNTESTED, never compiled by me)
+Menu xây dựng (nút Build khi chọn dân làng, và lưới xây khi chỉ chọn dân làng): hai tab Civil / Military được gộp thành MỘT nút "<> Military" / "<> Civil" (nhãn là trang sẽ chuyển tới). Bấm để đổi qua lại; chú thích cho biết trang đang xem. Nút chiếm đúng chỗ hai tab cũ.
+
+## v164 — UNTESTED (chưa biên dịch, chưa chạy)
+- **Tư thế cung thủ**: bỏ tư thế "tay giơ ngang" lúc nghỉ → dùng tư thế cầm vật của vanilla (tay buông tự nhiên, hơi thở nhẹ). Khi giao chiến: cung = BOW_AND_ARROW (tay trái kéo dây, rung nhẹ), nỏ = CROSSBOW_HOLD (hai tay nâng nỏ). Kiểm tra: Archer, Crossbowman, Chu Ko Nu, Mangudai (trên ngựa) — nghỉ, đi bộ, bắn.
+- **Watch Tower / Guard Tower** thiết kế lại: chân 9x9 (trước là 7x7), thân tròn, ban công, mái nón, cờ. Kiểm tra: đặt công trình, kích thước nền, cửa ra vào, không đè lên công trình khác.
+- **Menu xây ẩn công trình cũ**: Watch Tower ẩn sau khi nghiên cứu Guard Tower; Guard Tower ẩn sau Keep; Stone Wall ẩn sau Fortified Wall (công trình đã xây vẫn còn).
+- **Fortified Wall** (mới): tech University "Fortified Wall" (200F 100W, 50s, Castle... Feudal Age) mở công trình Fortified Wall (HP 3000, giáp 12/12 — số tự đặt, chưa đối chiếu DE). Kiểm tra: tech xuất hiện ở University, sau nghiên cứu thì Fortified Wall có trong tab Military, Stone Wall biến mất; đặt tường liền mạch, cổng nối được; icon + lang.
+- **Voice**: chọn dân làng → tiếng villager vanilla (VILLAGER_YES); lính vẫn tiếng pillager.
+
+## v165 — UNTESTED (chưa biên dịch, chưa chạy)
+- **Keep** thiết kế lại: nền 11x11 (trước 9x9), cao 22; thân vuông 7x7, bốn tháp góc có mái nhọn + cờ, cửa vòm có chấn song, cửa sổ có cánh chớp, lỗ châu mai nhô ra, chòi gác giữa nóc. Kiểm tra: đặt công trình, kích thước nền/hitbox, cửa ra vào, không đè công trình khác, ảnh icon.
+
+## v166 — UNTESTED (chưa biên dịch, chưa chạy)
+- **Thu nhỏ tháp**: Watch Tower 7x22x7 (v164: 9x26x9), Guard Tower 7x23x7 (v164: 9x27x9), Keep 9x18x9 (v165: 11x22x11). Kiểm tra: kích thước nền/hitbox khi đặt, cửa vào, không đè công trình khác, icon công trình.
+
+## v167 — UNTESTED (chưa biên dịch, chưa chạy)
+- **Hiệu ứng đánh cận chiến** (event/HitEvents.meleeFx): theo loại vũ khí cầm trên tay.
+  - Kiếm: cung chém ~100° quanh nạn nhân + tia enchanted hit, vệt quét.
+  - Rìu / chùy / đao: vệt quét rộng hơn, bụi đất dưới chân, tiếng đập nặng.
+  - Thương / đinh ba / lance: vệt đâm thẳng từ người đánh tới nạn nhân, tiếng trident.
+  - Vũ khí khác: cung chém nhỏ như cũ.
+  Kiểm tra: Men-at-arms / Long Swordsman (kiếm), Militia / Woad Raider (rìu), Spearman / Pikeman (thương), và đòn của dân làng.
+
+## v168 — UNTESTED (chưa biên dịch, chưa chạy) — "Better Combat" kiểu, không có hệ thống cấp vũ khí
+- **Kiểu vung theo vũ khí** (client/AoeUnitModel.meleeSwing): kiếm = chém ngang (đòn kế tiếp vung ngược chiều), rìu / chùy / đao = bổ từ trên xuống, thương = kéo về rồi đâm thẳng. Vũ khí khác giữ vung vanilla.
+- **Quét nhiều mục tiêu** (entity/AoeUnitEntity.sweepExtra): kiếm gây 50%, rìu/chùy/đao gây 60% sát thương cơ bản cho địch đứng cạnh, trong cung 2.2 block phía trước người đánh (thêm vào đòn chính).
+- Phân loại vũ khí dùng chung: combat/MeleeStyle.kind (client + server, cũng dùng cho hiệu ứng đánh của v167).
+- **Chưa làm**: hệ thống cấp / thành thạo vũ khí (phần lên level đã bỏ theo yêu cầu), tăng tầm đánh cho thương, đánh hai tay, tốc độ đánh riêng từng vũ khí.
+- Kiểm tra: Men-at-arms / Long Swordsman (chém ngang, đổi chiều), Militia / Woad Raider (bổ), Spearman / Pikeman (đâm), đánh 2 địch đứng gần nhau (có trúng cả hai), đồng đội không bị quét trúng, công trình không bị ảnh hưởng.
+
+## v169 — UNTESTED (chưa biên dịch, chưa chạy) — chỉ hiệu ứng, không đánh lan
+- Bỏ hoàn toàn sát thương quét nhiều mục tiêu của v168 (AoeUnitEntity.sweepExtra đã xóa). Đòn đánh chỉ mục tiêu chính như cũ.
+- Giữ: kiểu vung theo vũ khí (chém ngang đổi chiều / bổ từ trên / đâm thẳng) và hiệu ứng đòn của v167.
+- Đánh lan chỉ dành cho đơn vị / nâng cấp cụ thể về sau (chưa làm).
+
+## v170 — UNTESTED (chưa biên dịch, chưa chạy) — Royal Saiones thay Cavalier cho Goths (MOD-ONLY, không khớp AoE2 DE)
+- **Royal Saiones**: kỵ binh Imperial Age ở Stable, nâng cấp từ Knight (240F 220G, 70s — tự đặt, rẻ hơn Cavalier ~20%). Máu 34 (Cavalier 40), tốc độ 0.32 (Cavalier 0.30), giáp da [2,4,3,1] (Cavalier sắt [3,7,5,2]), thương nhẹ (sát thương 2.0, Steppe Lancer 3.0), khiên tròn tái dùng kiểu kite, màu đỏ-trắng-vàng theo ảnh tham khảo.
+- **Goths**: không còn Cavalier, Hand Cannoneer, Bombard Cannon. Huskarl, Anarchy, Perfusion không đổi. Civ khác vẫn có Cavalier; civ khác không thấy Royal Saiones.
+- File chính đã sửa: tools/aoe2_sets.py (SETS, _U, MOUNTS, _TAGS, SHIELD), tools/aoe2_civs.py (lacks Goths + CIV_ONLY_UPGRADES), tools/skins.py, tools/unit_info.py, tools/gen_unit_icons.py, ModArmorMaterials, ModItems (thương + khiên + giáp), Techs (up STABLE).
+- Kiểm tra: Goths có Stable Imperial -> nâng Knight thành Royal Saiones; Goths không đặt được Cavalier / Hand Cannoneer / Bombard; civ khác không có Royal Saiones; hình người (đỏ-trắng-vàng, thương dài, khiên tròn) và icon; công thức chế tạo giáp (ingredient redstone) không trùng.
+
+## v171 — UNTESTED (chưa biên dịch, chưa chạy) — Royal Saiones chỉnh lại
+- **Sát thương**: thương 3.5 + tier 1.0 = 4.5, hơn Steppe Lancer (4.0), kém Cavalier (6.0). Vẫn là kỵ binh hạng nặng.
+- **Hình ảnh**: mũ kettle, áo giáp vảy thép + bảo vệ cẳng tay, ủng cao hơn, tóc nâu và râu đầy để khác Steppe Lancer. Giáp vẫn nhuộm theo màu người chơi.
+- Kiểm tra: so sánh sát thương với Steppe Lancer và Cavalier; hình người trên ngựa trong game.
+
+## v172 — UNTESTED (chưa biên dịch, chưa chạy) — Smoke Bomber (Mông Cổ, MOD-ONLY, không có trong AoE2 DE)
+- **Smoke Bomber**: lính đi bộ hỗ trợ ở Archery Range, Castle Age, chỉ Mông Cổ (civ khác bị khóa). 0F 40W 45G, 28s (giá tự đặt). Máu 24, tốc độ 0.29, giáp da. KHÔNG có đòn đánh.
+- **Cơ chế**: cứ 6 giây (120 tick) ném một bình gốm vào địch trong 10 block, ưu tiên kẻ chưa bị khói. Bình bay vòng cung (hạt khói + vụn gốm), nổ khói khi chạm. Địch trúng bị hiệu ứng **Smoked** 8 giây: sát thương gây ra giảm 40% (cận chiến, tên, đạn, công thành; event/SmokeEvents). Khói lởn vởn quanh địch bị dính.
+- **Hình**: giáp nâu đỏ theo ảnh (mũ lông, áo choàng da, vảy), bình gốm có băng sắt + ngòi cháy; tay ném kiểu giơ cao rồi vung (AoeUnitModel, kind "throw").
+- File mới: registry/ModEffects, effect/SmokedEffect, event/SmokeEvents, entity/goal/SmokeThrowGoal, tools/gen_effect_icons.py. Sửa: Aoe2Mod, AoeUnitEntity (goal), TrainRecipe, ModArmorMaterials, ModItems, tools (sets, civs, skins, unit_info, gen_data, gen_units, weapon_art).
+- Kiểm tra: Mông Cổ train được ở Archery Range sau khi lên Castle, civ khác không thấy; ném đúng 6s/lần; lính địch bị khói đánh yếu đi (so sánh sát thương trước/sau); không bị ném lại khi còn khói; không tự đánh cận chiến; lệnh tấn công / HOLD hoạt động; hiệu ứng hiện trên HUD khi người chơi bị trúng (icon textures/mob_effect/smoked.png).
+
+## v173 — UNTESTED (chưa biên dịch, chưa chạy) — Smoke Bomber chỉnh lại
+- Giảm sát thương gây ra còn **30%** (trước 40%), vẫn 8 giây, hồi 6 giây.
+- Chuyển sang **Imperial Age** (TrainRecipe tuổi 3, SETS "Imperial Age").
+- **Giáp tốt hơn**: [3,6,4,2] giáp xích (trước [2,3,2,1] da), áo vảy thép, nguyên liệu sắt + đất sét; máu 30 (trước 24).
+- Kiểm tra: không train được trước Imperial; số sát thương địch giảm 30% khi dính khói; công thức giáp (iron + clay) không trùng.
+
+## v174 — UNTESTED (chưa biên dịch, chưa chạy)
+- Smoke Bomber: thời gian khói (Smoked) giảm còn **5 giây** (100 tick; trước 8 giây). Vẫn giảm 30% sát thương gây ra, ném mỗi 6 giây.
+
+## v175 — Chinese Fork Cart line (UNTESTED, uncompiled)
+- Chinese lose Battering/Capped/Siege Ram; Siege Workshop trains Fork Cart (Castle, 120W 60G) -> Heavy Fork Cart (Imperial, 500W 400G). Mod-only addition (source: Empires: Dawn of the Modern World wiki; not in AoE2 DE). All numbers are my own guesses, unbalanced.
+- HP 60 / 80 (rams 90/102/138); building damage 95 / 115, reload 90 ticks. Only attacks buildings.
+- Every 3rd hit on the same building adds +12% damage to later hits (max +96%); resets on target change/stop.
+- Check: Chinese cannot train rams; other civs cannot train Fork Cart; model/icon look; damage escalation visible via building HP; Heavy upgrade works.
+
+## v176 — Fork Cart redesigned (Empire Earth style) (UNTESTED, uncompiled)
+- New model: gantry + lever arm with counterweight; heavy iron blade (Heavy: wider, 3 prongs) is held raised, slammed down onto the building, held ~2 ticks, then hauled up slowly (16-tick client animation per hit, SiegeModel.FORK_START). Removed the old thrusting prong beam.
+- Hits: stone-brick debris particles per hit; every 3rd hit (the damage-escalation hit) spawns more debris, smoke and a stone-break sound.
+- Check: blade rest pose raised; slam lines up with damage/sound; blade doesn't clip the cart; per-entity animation independent between several carts.
+
+## v177 — Opening music at match start (UNTESTED, uncompiled)
+- User-supplied shamburger6.wav converted to OGG (vorbis q4, 44.1 kHz stereo, 5:06, 4.7 MB) -> sounds/match_start.ogg (stream:true), event `aoe2:match_start`.
+- Played once to every online player right when the match begins (MatchControl.begin, next to the "GO" title) through ClientboundSoundEntityPacket on the MUSIC channel (volume follows the Music slider).
+- Check: plays at match start; stops/not looping; Music slider controls it; vanilla music doesn't overlap badly; (not yet: stop on defeat/leave, loop). Copyright of the track is the user's responsibility.
+
+## v178 — Smoke Bomber + Fork Cart effects polish (UNTESTED, uncompiled)
+- Smoke Bomber: fuse lit on throw (flint sound + sparks), burning-fuse + long smoke trail while the pot flies, flash + ground smoke ring on impact, a lingering smoke cloud at the impact point (~3 s), and the Smoked victim now has a swirling smoke ring around the body (SmokedEffect). Gameplay unchanged (−30% damage, 5 s, 6 s cooldown).
+- Fork Cart: damage + debris are now delayed ~3 ticks to match the blade's fall (forkImpact); chain-release sound on drop, chain-pull sound ~3 ticks after impact; sparks, dust ring on the ground, stone-break sound; every 3rd hit adds more debris, smoke and a boom; the cart body rocks slightly on impact (client, damped, SiegeModel base.xRot).
+- Check: timing of damage vs blade; the cart rock direction/size; too many particles with several units (perf).
+
+## v179 — Fog leak fix, HUD row, Civ Info screen (UNTESTED, uncompiled)
+1. Fog leak: jumping/dragging the camera on the minimap showed unexplored terrain un-fogged for up to 0.5 s (fog grid refreshed only every 10 ticks, and not at all for chunks arriving later). Now `RtsCamera.focusOn` calls `Fog.invalidate()`; Fog updates every tick while the focus moves, every 3 ticks while some cells have no chunk yet, else every 10. Check: drag on the minimap into black areas: terrain should stay black. Watch FPS while dragging (grid rebuild each tick).
+2. Top-right buttons (Build, Diplomacy, Idle, Civ info, Rally) are now a horizontal row of 16 px buttons (was a 22 px column). Minimap smaller (square 80–116 px, was 112–168); command panel reserve MINIMAP_W 182 -> 134.
+3. New Civ info button (flag icon) -> CivInfoScreen: tab Bonuses (civ bonus text) and tab Tech tree (per building rows of unit/tech icons; green frame = available, red = not in civ tree; hover for name; mouse wheel scrolls). Reads ClientTech.civ / civHas. Check: icon availability (some tech icons may be missing -> purple/black), text overflow, scrolling, Esc/Close returns to the command screen.
+
+## v180 — Dummy Target (UNTESTED, uncompiled)
+- New mob `aoe2:dummy_target` (class DummyTarget: Mob + Enemy, 2000 HP, no AI, no knockback, no pushing, never despawns). Straw-man look: vanilla humanoid model (ModelLayers.PLAYER) + generated texture textures/entity/dummy_target.png (UV layout guessed: red/white target on chest, X eyes).
+- Name above it shows the last hit's damage ("-12.3"); full heal + name reset after 5 s without hits; invulnerableTime reset to 0 so every hit counts.
+- Spawn egg `dummy_target_spawn_egg` (creative tab) and `/aoe2 cheat dummy` (spawns where you aim, like `cheat build`: 60 blocks, uses the player's view ray, NOT the RTS mouse cursor — in RTS camera mode it may land somewhere else; use the egg there).
+- Units/towers/siege of your own treat it as an enemy (Enemy mobs). Check: units auto-attack it; damage numbers appear; no riding/pushing; renderer texture ok.
+
+## v181 — Vanilla bow / crossbow poses and shooting cycle (UNTESTED, uncompiled)
+- AoeUnitModel: for BOW / LONGBOW / CROSSBOW units holding a bow/crossbow, the arms now use pure vanilla poses (no custom blending): bow = BOW_AND_ARROW while aggressive/using, else ITEM; crossbow = CROSSBOW_CHARGE while loading, CROSSBOW_HOLD when loaded or aggressive, else ITEM. Javelin/axe/cannon units keep the old custom aim blend.
+- UnitRangedAttackGoal: units now really "use" the item like vanilla mobs: bow draws for ~20 ticks (startUsingItem) then releases and fires; crossbow loads ~20 ticks (charged bolt shown via setCharged), is held loaded ~6 ticks, then fires and unloads. Goal stops/loses target -> string released.
+- ClientModEvents: pull/pulling/charged/firework item predicates now registered for EVERY aoe2 BowItem/CrossbowItem (before: only some; Chu Ko Nu and Mangudai crossbows/bows were missing for crossbows).
+- Check: archers on foot and on horse (cavalry archer, mangudai), crossbowman, arbalester, Chu Ko Nu (3-bolt volley: only first shot's visual), mounted crossbowman; bow texture changes while drawing; no weird head/arm poses; no arrow spam/desync; units still fire with the same interval.
+
+## v182 — Units acquire targets behind buildings (UNTESTED, uncompiled)
+- AoeUnitEntity target goals #4 (Enemy mobs, e.g. Dummy Target) and #5 (diplomatic enemies): `mustSee` true -> false. With mustSee=true vanilla requires line of sight to pick AND keep a target (drops it after 3 s unseen), so targets behind buildings/trees were ignored or abandoned. Range is unchanged (FOLLOW_RANGE 32).
+- Still limited by: stance must be AGGRESSIVE; melee units need a walkable path (fully walled-in target = no attack); ranged units still need line of sight to actually shoot, so they walk around until they see it; DefendOwner goals (#1/#2) can pull units onto whatever the player last hit.
+- Check: Dummy Target behind a house, units set to Aggressive should walk around and attack it.
+
+## v183 — RTS default: units idle but aggressive (UNTESTED, uncompiled)
+- Cause of "units sometimes don't attack": RTS-trained units (OwnedBlockEntity.spawnAt) started with command HOLD, which stops navigation every tick (stand ground), so melee units only hit what walks into reach; arriving at a MOVE rally point also set HOLD.
+- New `UnitCommand.IDLE` (appended after MOVE): stands still, no follow/wander, but chases and attacks per stance. RTS spawns now use IDLE + stance AGGRESSIVE (explicit); reaching a rally point -> IDLE. The Stop button / right-click cycle still give real HOLD. UnitOrderScreen shows only the first 4 commands (IDLE has no button).
+- Existing saved units keep their old command (HOLD) until you press an order.
+- Check: train/cheat-spawn units, they should engage a Dummy Target behind a house; Stop button makes them stand ground again; units that finish MOVE now chase nearby enemies.
+
+## v184 — Dummy Target is attacked only on command (UNTESTED, uncompiled)
+- Units no longer auto-acquire the Dummy Target (auto-target goal #4 excludes DummyTarget; Smoke Bomber's victim scan also skips it unless it is the unit's current target). Attack orders from the player (and "defend owner" targets: whatever you last hit) still work.
+- Towers/Keeps/Castles (BuildingDefense.isFoe) still shoot it, so you can test tower effects; say if you want that off too.
+
+## v185 — Archers face the target (UNTESTED, uncompiled)
+- Suspected cause of "still wrong" bow poses: vanilla BOW_AND_ARROW / CROSSBOW poses aim the arms along the HEAD yaw, but our archers only turned the head (up to 75° from the body, mounted riders only ±60° from the horse), so the bow pointed sideways while the body stayed put.
+- UnitRangedAttackGoal: foot bow/crossbow units now rotate yRot + yBodyRot toward the target (max 35°/tick) while they can see it.
+- AoeUnitEntity.tick: mounted bow/crossbow riders (aggressive) turn the torso up to ±110° from the horse toward the target (yHeadRot follows within ±10°); other riders keep ±60°.
+- Not changed: item display transforms use the vanilla bow/crossbow rotations/translations but scale 1.4 (vanilla 0.9); if the bow still looks too big, change BOW_DISPLAY / CROSSBOW_DISPLAY in tools/gen_data.py.
+- Check: foot archers/crossbowmen aim straight at the target; cavalry archers sit turned toward the target while the horse faces elsewhere; no jitter when the target moves; if still off, screenshot from the side + say which unit.
+
+## v186 — Dummy Target shows "Smoked" status (UNTESTED, uncompiled)
+- Smoke Bomber deals no damage, so the Dummy Target gave no feedback. Its name now reads "Dummy Target - Smoked 4.3s" while the Smoked effect is active (shown when no hit in the last 5 s).
+- Reminder: since v184 units never auto-target the Dummy Target; select the Smoke Bomber and give an attack order on it (it must be within ~18 blocks with a line of sight to throw; throws every 6 s). Report if the name never changes after a direct attack order.
+
+## v187 — Smoke Bomber throw range 18 (UNTESTED, uncompiled)
+- Throw range raised from 10 to 18 blocks (same as Cavalry Archer / Style.BOW). It approaches to 16 blocks, keeps min distance 4. Flight time capped at 30 ticks (was 22) so long throws still arc.
+
+## v188 — Weapon shading pass + remaining economy bonuses (UNTESTED, uncompiled)
+- **Weapon visuals** (tools/gen_hd.py `hd_item`): Phong-style specular highlight from the top-left light on a blurred height map (metal strongest, gold/wood subtle), cavity darkening for crevices (crossguards, wraps, rivets), bottom-right edge shading. Applies to all weapon/shield/armor item icons (64x64). Checked in a contact sheet: blades are brighter, details crisper. Check in-game in hand and in the inventory; if metal looks too white, lower the 62.0 / 34.0 / 12.0 multipliers in gen_hd.py.
+- **Britons**: Town Center costs 50% less wood (137 instead of 275); shepherds (hunters killing livestock: sheep, cows, pigs, chickens) hit 25% faster.
+- **Mongols**: hunters work 40% faster (attack cooldown 14 -> 10 ticks) on all prey.
+- **Franks**: Castle costs 15% less (552 stone); Horse Collar / Heavy Plow / Crop Rotation cost no food (wood still paid).
+- **Byzantines**: Imperial Age costs 33% less (menu shows the full price, you pay less, same as the Chinese/Goths tech discount).
+- **Goths**: wild game (deer, boar...; not livestock) gives 20% more meat. This stands in for "hunting lasts 20% longer" (a simplified, mod-adapted version).
+- New `economy/BuildCost.java` used by BuildingItem.placeAt, RTS wall placement, construction refund, and the client afford/cost display (reads ClientTech.civ). Check: as Britons place a Town Center, the cost tooltip and the deducted wood show 137; cancel the site and the same amount is refunded.
+- Not done: Chinese Town Center +7 LOS, Byzantine stronger buildings, Franks/Mongols team bonuses.
+
+## v189 — Remaining bonuses: Chinese TC LOS, Byzantine building HP, Franks/Mongols team LOS (UNTESTED, uncompiled)
+- **Chinese**: own Town Centers reveal fog +14 blocks (7 tiles x 2 blocks; Minimap `collectSources`, `Marker.tc`). Check: radius around a TC is 46 (32+14) instead of 32.
+- **Byzantines**: building max HP x1.10 / 1.20 / 1.30 / 1.40 in Dark / Feudal / Castle / Imperial (`BuildingHealth.civMul`, applied in OwnedBlockEntity.getMaxHp and the building stats line in CommandScreen). Check: a Byzantine Barracks shows more HP than another civ's, and it rises on the next Age.
+- **Franks team bonus**: own Knight / Cavalier / Paladin see +4 blocks farther. **Mongols team bonus**: Scout / Light Cavalry / Hussar +4 blocks. Applies when you or an ally is that civ. The "team civs" list rides on SyncTech after the civ id (`chinese;franks,mongols`), so it refreshes on the next tech/age sync, not instantly when an ally changes. Allies' own units already share their vision at the base radius (no bonus added for them).
+- **Unverified**: the Mongols team bonus is written from memory (Scout line +2 LOS); the Franks one is Knights +2 LOS. Please compare with aoe2techtree.net if you can.
+
+## v190 — Wild game no longer despawns when the camera moves away (UNTESTED, uncompiled)
+- Cause: in RTS mode the player entity is teleported to the camera (RtsRecenter), so deer/boar/elephants near the old spot counted as "far from the player" and vanilla despawned them (instantly beyond 128 blocks, randomly beyond 32). WildGameEntity now never despawns (like vanilla Animals). Vanilla livestock was already persistent.
+- Caveats: only entities in loaded chunks move; game in chunks nobody loads stands still until the camera comes back. Existing already-despawned animals do not return. If animals still vanish, report whether the whole herd disappears at once and the distance.
+
+## v191 — RTS camera matched to Reign of Nether, simpler move marker (UNTESTED, uncompiled)
+Numbers read from the RoN 1.5.1 jar (OrthoviewClientEvents) and checked against the video: orthographic projection, pitch 45, default yaw 135, zoom = visible height in blocks (default 30, min 10, max 90, scroll step 1), the screen shows ground lines at ~35 degrees (matches the video).
+- **Zoom**: default 30 (was 22), range 10-90 (was 10-80), linear step of 1 per scroll notch (was x0.88 per notch). Pan speed scales with the zoom the same as before.
+- **Projection**: vanilla has no orthographic mode without a mixin (RoN uses one). The camera is now a fixed 150 blocks from the focus point and the vertical FOV is computed so the visible height equals the zoom (FOV ~11 at zoom 30, ~33 at zoom 90), instead of the old fixed FOV 24 with a close camera. Perspective is roughly halved but NOT zero: far parts of the screen are ~10-15% smaller than near parts. Going further needs a mixin (extra build setup); say if you want that.
+- **Check**: at default zoom the screen should show about 30 blocks vertically (a villager about 1/15 of the screen height); buildings should look as in the RoN video. If thin layers flicker (z-fighting), lower CAM_DIST in RtsCamera.java (150) to ~110; if the view is still too "perspective", raise it (max safe ~200).
+- **Move marker** (CommandScreen): replaced the expanding yellow outline + dotted line with RoN's solid green square on the ground and a thin solid green line from each selected unit; it disappears once the units reach it (max 9 s). Attack orders show a red square for 1.2 s. Selection outline (green box, white/colored hover) is unchanged: RoN uses the same kind of box outline.
+
+## v192 — True orthographic RTS camera through a Mixin, like RoN (UNTESTED, uncompiled)
+- New: `mixin/GameRendererMixin` (replaces `GameRenderer.getProjectionMatrix` with an orthographic matrix while the RTS camera is on: height = zoom blocks, near/far +-3000, same as RoN) and `mixin/FrustumMixin` (skips `offsetToFullyIncludeCameraCube` in ortho, same as RoN). Config: `src/main/resources/aoe2.mixins.json`, registered by `[[mixins]]` in mods.toml and `MixinConfigs` in the jar manifest. No Mixin Gradle plugin / refmap: the target method is given with both names (`getProjectionMatrix`, SRG `m_253088_`; `offsetToFullyIncludeCameraCube`, `m_194441_`) and `remap=false`. `required:false` + `defaultRequire:0`, so if a mixin cannot apply the game still starts and the camera falls back to the v191 near-orthographic perspective (`RtsCamera.orthoWorking()` stays false).
+- Ortho mode: camera 100 blocks from the focus point; `CommandView.origin(mx,my)` / `ray` / `project` and `RtsCamera.groundCorners` (minimap frame) use parallel rays; entity occlusion test (`ClientOcclusion`) starts its ray `originFor(target)` 100 blocks behind along the view direction. Picking, selection boxes, markers, placement previews must line up with the world: this is the main thing to test (click a unit/building/ground at the screen corners and the centre).
+- Check the log at startup for `Mixin` errors mentioning aoe2.mixins.json. If the build fails with "package org.spongepowered.asm does not exist", add `compileOnly 'org.spongepowered:mixin:0.8.5'` to build.gradle dependencies (the repository https://repo.spongepowered.org/repository/maven-public/ may be needed). If the game crashes at startup because of the mixin, delete the `[[mixins]]` block in mods.toml and the `MixinConfigs` line in build.gradle to get back to v191 behaviour.
+- Visible result when it works: straight parallel lines, no perspective at all, identical to RoN at the same zoom (30 default).
+
+## v193 — Lower Castle and Siege Workshop (UNTESTED, uncompiled)
+- Castle 32 -> 28 blocks tall: main keep body 2 lower (KEEP_Y 15 -> 13), the flagpole on top 1 shorter, and the template trimmed to the real top. Towers, walls, gatehouse unchanged.
+- Siege Workshop 14 -> 13: one wall layer removed (`drop_layer` in bgrid.py): the walls are now plaster at y2-3 with the beam at y4, the roof drops with them; the hanging lanterns were re-placed. The big door is now 3 tall.
+- Footprints unchanged (Castle 19x19, SW 15x13). Old placed buildings keep their old shape; place new ones. The hitbox height shrinks too (28 / 13). Check: the door of the SW is still walkable (3 high), units still spawn out of it, nothing floats.
+
+## v194 — Tower / Castle / Bombard arrows and far units invisible from the RTS camera (UNTESTED, uncompiled)
+- Server side of tower fire (BuildingDefense) was re-read and is unchanged and consistent (targets, range, cooldown), so the shots were most likely happening but not drawn: vanilla only renders an entity within (average bounding-box size x 64 x Entity Distance scale) blocks of the camera. An arrow is 0.5 -> 32 blocks, a villager/soldier ~1.05 -> ~67 blocks, a boulder ~1-2 -> 64-128, while the RTS camera sits 50-150 blocks from the ground (100 in orthographic mode, v192) -> arrows never drawn, units would disappear at the default zoom in v191/v192.
+- Fix: while the RTS camera is on, `Entity.setViewScale(5.0)` (the maximum of the Entity Distance option; restored on exit). Arrows now render up to 160 blocks, units ~336.
+- Check: stand an enemy/Dummy Target near a Watch Tower, Castle and Bombard Tower; arrows / cannonballs should be visible and the dummy should take damage numbers. If arrows are still invisible but the dummy takes damage, tell me and I will look at the arrow renderer; if it takes no damage, the problem is on the server side (tell me the owner / stance setup).
+
+## v195 — Cobblestone ammo + Chemistry fire effects (UNTESTED, uncompiled)
+- Mangonel, Onager, Siege Onager and Trebuchet (everything that threw the custom boulder item) now throw a cobblestone block item (spinning, scaled as before). Cannons (Bombard Cannon, Bombard Tower) still use the cannonball.
+- After Chemistry (University) is researched: (a) arrows, crossbow bolts, javelins, throwing axes and Scorpion bolts of that player get sparks at the tip in flight (`entity/ChemistryFx`, server sends SMALL_FLAME + FIREWORK particles; gun units - Hand Cannoneer, Huo Hu Gunner - and Rocket Carts are excluded); (b) Mangonel line + Trebuchet stones burn: vanilla fire block drawn around the cobblestone (BoulderRenderer) + flame/lava particles + a bigger flame burst on impact. Visual only: no extra damage, targets are not set on fire. The old always-on flame trail of plain boulders was removed (now only when burning).
+- Check: before Chemistry the stone is a plain cobblestone with a smoke trail; after it, fire around it. Sparks on arrows should be visible from the RTS camera (v194 raised the entity render distance, the particles are separate). If the fire block looks too large/small, change `s * 0.6F` in ClientModEvents.BoulderRenderer. If the fire block shows as a flat/dark quad, tell me and I will switch to particles only.
+
+## v196 — Camera diagnostics + FOV hardening, and no vanilla music in RTS (UNTESTED, uncompiled)
+- The user's screenshot showed a wide, strongly perspective view (like FOV ~70 from a close camera) instead of RoN's flat 30-block view. The code path (Mixin ortho, or the fallback FOV ~11 deg from 150 blocks) should not look like that, so this build (a) sets the FOV at both HIGHEST and LOWEST priority, (b) makes `CommandView` picking use `RtsCamera.fov()` directly, and (c) writes a line to `logs/latest.log` every 5 s while the RTS camera is on: `[aoe2 v196] RTS camera: view=.. fovWanted=.. fovUsed=.. camDist=.. ortho=.. focusY=..`.
+- A small `aoe2 v196` stamp is drawn at the bottom-left of the command screen so you can confirm the new jar is really the one running (an old jar would explain the screenshot).
+- Check: expect `ortho=true` (Mixin working: perfectly parallel lines, 30 blocks tall) or, if the Mixin did not apply, `ortho=false fovWanted~11 fovUsed~11`. If `fovUsed` differs from `fovWanted`, something overrides the FOV: send me that log line. Also send any `Mixin` / `aoe2.mixins.json` lines from the log.
+- New `client/MusicGuard`: while the world is RTS, every MUSIC-source sound that is not from `aoe2` (vanilla background music) is cancelled and the vanilla MusicManager is stopped each tick, so only the game's own opening track (`match_start`) plays. Discs and ambient sounds are unaffected.
+- Check: no Minecraft background tune should start in an RTS world, even after waiting several minutes; the opening track still plays at match start.
+
+## v197 — Flicker hardening, resource info on click, no tutorial toast, no "Zz" (UNTESTED, uncompiled)
+- Units / animals that blink in and out: cause not confirmed (not reproducible here). Changes that should remove the likely causes: `noCulling = true` on soldiers, villagers, wild game, trade carts and the Dummy Target (no more frustum culling flicker with the narrow/orthographic camera); the "hidden behind a building/tree" outline (`ClientOcclusion`) now needs 2 identical checks in a row before it switches; fog-of-war (`Fog`) keeps drawing an entity for 0.4 s after it leaves the visible area; javelin entity tracking range 4 -> 10 and update interval 20 -> 2; wild game tracking range 8 -> 10. If it still blinks, say which units (own / enemy / animals), whether it is only at the edge of the screen, and send the v196+ `RTS camera:` log lines.
+- Click a resource in the RTS camera (a small panel at the top centre, 9 s or until the next click): tree (Wood = 5 per connected log, the whole tree is counted), gold / stone / berry bush / fish shoal (`current / max`, asked from the server with the new `ResourceQuery` / `ResourceReply` packets; they regenerate so the number can go up), wild game (Food you get when it is killed + its HP). New files: `client/ResourceInfo`, two records in `ModNetwork`.
+- The white tutorial toast is turned off (`client/NoTutorial`, sets the tutorial step to NONE once a world is loaded; this also saves tutorialStep:none in options.txt).
+- Removed the yellow "Zz" over idle villagers (the idle-villager button in the top bar is unchanged).
+- Check: click a tree, a gold/stone mine, a berry bush, a deer: panel shows the numbers; after a villager mines, click again: the number is lower. Check that clicking your own building still opens its training panel and that unit selection still works.
+
+## v198 — Flicker while moving the camera (UNTESTED, uncompiled)
+- User report: units blink in and out constantly whenever the camera moves. Likely causes handled: (1) the "hidden behind a building/tree" outline was recomputed every 4 ticks from the moving camera, so units at the edge of a hider toggled constantly; now the result is frozen while the camera moves/rotates/zooms (`RtsCamera.stillFor(250)`) and recomputed once it is still, on top of the 2-in-a-row hysteresis from v197. (2) Orthographic camera distance 100 -> 64 blocks (`ORTHO_DIST`): the image is identical in orthographic projection, but the camera now sits inside the chunk area vanilla keeps compiled around the camera, so far sections/entities are not dropped and rebuilt while the focus moves (suspected, not confirmed). Fallback (no Mixin) distance is unchanged (150).
+- Check: drag the camera with WASD / screen edge over units: they must not blink. If they still do, send the `RTS camera:` log line (ortho=true/false) and say whether the blinking units are own units, enemies or animals, and whether the terrain also pops in and out at the far edge of the screen.
+
+## v199 — Mixin loaded in runClient + render-distance cap on the fallback camera (UNTESTED, uncompiled)
+- From the user's v198 log: `ortho=false fovWanted=11.42 fovUsed=70.00 camDist=150`. So in `runClient` the Mixin was NOT applied (no error, it just never ran) and the observed FOV stayed at 70.
+- `build.gradle`: client run now has `args '-mixin.config=aoe2.mixins.json'` (the standard MixinGradle-less recipe), so the orthographic camera should switch on in `gradlew runClient`. (The built jar already lists it in the manifest.) Expected log: `ortho=true`.
+- Fallback camera (no Mixin): `camDist` is now also capped to the render distance: horizontal offset must stay inside renderDistance*16 - 48 blocks (far screen edge was probably outside the chunk area vanilla keeps, which makes terrain/units pop while moving). Log shows `renderDist=`.
+- New log fields: `fovEvents` (how many ComputeFov events fired), `fovIn` (value before our handler), `fovOut` (value after the last handler). If `fovEvents=0` the Forge FOV event never reaches us; if `fovOut` is not ~11.4 something overrides it.
+- Check: `ortho=true` in the log, picture without any perspective, units stable while dragging the camera.
+
+## v200 — Clouds off by default (UNTESTED, uncompiled)
+- `client/NoTutorial` also sets Options > Video Settings > Clouds to Off the first time a world is loaded after each game start (saved to options.txt). If you turn clouds back on during that session they stay on until the next launch.
+
+## v201 — Diagonal stripes over the screen + sudden exit from RTS mode (UNTESTED, uncompiled)
+- Screenshot (v199, orthographic camera now working): the whole scene is covered by regular diagonal dark stripes. Cause (probable): in orthographic projection the near plane is -3000, so things BEHIND the camera are still drawn, in front of the scene: the cloud layer (y~192) above the camera. Fix: the RTS camera saves the Clouds option, forces it Off while active, and restores it on exit/logout. If stripes remain, it is probably rain/snow (also drawn around the camera): tell me the weather.
+- Sudden exit from RTS: the camera used to leave RTS whenever the screen became null for any reason (a container-close packet, another screen closing, ...). Now, if the screen was closed by something other than G / Esc (those call exit() themselves first), the Command screen is reopened and a log line `RTS screen was closed by something else (last screen: X)` is written; `RtsCamera.exit()` now logs a stack trace (`who called exit`) so the real caller shows up in latest.log.
+- Check: rotate a lot (Q/E, Alt+drag, middle drag). If it still leaves RTS, send the lines around `RtsCamera.exit() called` / `closed by something else`.
+
+## v202 — UNTESTED (not compiled)
+- Crossbow units (Chu Ko Nu, Arbalester...) always hold the crossbow with both hands like a Pillager (CROSSBOW_HOLD), also while idle/walking.
+- Chu Ko Nu / Elite: new plumed dome helm, cream robe + player-colour trim, ornate gold embroidery on Elite.
+- Fire Lancer / Elite: orange flame-crest helm + flame trim; Smoke Bomber: goggled hood, dark leather; Royal Saiones: spangenhelm. Check in-game that these armors look distinct.
+- Villagers/horses/units inside berry bushes / fish shoals take no damage (new HazardEvents + non-suffocating blocks).
+- Resource info on click: new OUTLINE-based picking (ResourceInfo.pick). Click gold / stone / berry bush / fish / tree in RTS camera: panel at top-centre. Log line: "resource click: deposit ...".
+- Occlusion outline: glows if feet/mid/top blocked; ON immediately, OFF after 2 clear checks.
+- Camera log line now also prints fogCulled= and glowing= (send latest.log if units still flicker).
+
+## v203 — UNTESTED (not compiled)
+- New mod-only Franks unit: Oriflamme Bearer (Castle, Castle Age; 60F 50G). It does not fight: it carries the royal banner and avoids monsters.
+- Aura (radius 8 blocks, same owner, only Franks units that are Foot Soldiers [infantry/pike tags] or Light Horsemen [scout/light cavalry/hussar tags]): +12% attack speed and +1 pierce armor (projectile damage x0.94). Refreshed every 0.5 s, lasts 1.5 s after leaving. Gold sparkles above the bearer.
+- Melee units now use AoeMeleeGoal (own 20-tick cooldown divided by 1 + unit.getCivRate()); ranged goals already used getCivRate. Check that normal melee units still attack at the same speed outside the aura.
+- Test: summon as Franks (Castle / summon card), stand next to Militia/Spearman/Scout and compare attack speed with and without the bearer; other civs must not be able to train it.
+- Not done: the stat panel does not show the +1 pierce armor from the aura.
+
+## v204 — UNTESTED (not compiled)
+- Oriflamme Bearer is now trained at the Barracks (Castle Age, Franks only) instead of the Castle. Check it appears in the Barracks list for Franks only and no longer in the Castle list.
+
+## v205 — UNTESTED (not compiled)
+- Carnyx Player (Celts only, Barracks, Castle Age; 50F 40G). Does not fight. When a foe is within 16 blocks it blows the carnyx (roar + notes), then every unit of the same owner within 10 blocks takes x0.70 damage from the first hit by an enemy living entity (melee or projectile) and x0.90 from the second; buff lasts at most 10 s; 15 s cooldown. Does not affect villagers or siege.
+- Wagon Laager (Goths only, Siege Workshop, Castle Age; 120W 30G). Siege-pipeline unit with its own 3D model. Does not fight. Command Hold = planted: it stops, blocks (collidable) and takes up to 4 foot archers. Boarding ONLY by order: select foot archers, right-click the planted wagon (they walk over and climb on within 4.5 blocks, 30 s timeout). Moving the wagon out of Hold drops everyone; giving an archer a Move order drops that archer. Archers stand (not sit) on the deck.
+- Things to check: passenger positions/height on the deck, archers actually shooting from the wagon, the wagon not drifting when archers' goals try to move it, planted wagon blocking enemy/own units, "Plant the wagon first" message, unit panel/icon for both new units.
+
+## v206 — UNTESTED (not compiled)
+- Wagon Laager is now a mobile wall: HP 260 (about 2x Palisade Wall's 250 on the unit HP scale; not calibrated against real damage numbers). No armor stat (the unit system has one armor value and siege units have none).
+- Planting is PERMANENT: only the Hold order sent from the command panel (GroupOrder) plants it. After that the wagon never moves again (setCommand is ignored, travel is zero), blocks the way, and foot archers can board it (right-click the planted wagon with archers selected). Before planting, archers cannot board.
+- Hold from the old right-click command cycle outside RTS does not plant. A Hold order on a mixed selection that includes a wagon will plant it.
+- Test: Hold order on the wagon (message "Wagon Laager planted"), then try Move on it (must stay), board archers, kill it and check it blocks enemies meanwhile.
+
+## v207 — UNTESTED (not compiled)
+- Wagon Laager has its own "Plant" button: it takes the Farm slot of the order grid while a not-yet-planted wagon is selected (Farm comes back otherwise). Click twice to confirm (4 s window), sends GroupOrder.PLANT. The Hold button no longer plants it.
+- Wagon armor 6 (vanilla armor points, one value for melee and pierce) as "slightly better than a Palisade Wall"; the AoE2 palisade is 2 melee / 5 pierce, which has no direct equivalent in this mod. Tune WAGON_ARMOR in AoeUnitEntity.
+- New icon textures/gui/cmd/plant.png and lang keys gui.aoe2.panel.plant(.tip/.confirm).
+
+## v208 — Xenon Hospital (Byzantines) — UNTESTED (chưa compile, chưa chạy)
+- Công trình mới **Xenon Hospital** (chỉ Byzantines; tab quân sự của menu xây; Castle Age (đã đổi ở v209); 150 gỗ + 50 đá). Civ khác: không hiện trong menu, đặt bằng cách khác sẽ báo "civ unavailable".
+- Hồi máu: mỗi giây +0.5 máu cho quân/dân làng/chủ của mình trong bán kính 8 ô quanh công trình (Monk = 1.5/giây).
+- Huấn luyện Skirmisher (25F 35W, Castle Age). Hiện ở Tech tree của Byzantines.
+Cần thử: (1) xây được, công trường hoàn thành, lõi ở giữa sảnh; (2) quân bị thương đứng cạnh hồi chậm; (3) mở bảng huấn luyện ra Skirmisher; (4) civ khác không thấy công trình; (5) công trình bị phá thì ngừng hồi.
+
+## v209 — Hospital mở từ Castle Age + Monastery train Spearman (Byzantines) — UNTESTED (chưa compile, chưa chạy)
+- Xenon Hospital và Skirmisher ở đó yêu cầu Castle Age (trước là Feudal).
+- Byzantines: Monastery huấn luyện thêm dòng Spearman (35F 25W, Castle Age; tự thành Pikeman/Halberdier theo công nghệ Barracks đã có). Civ khác không thấy món này (TrainRecipe.civBlocked, kiểm ở server + TrainScreen + CommandScreen + CivInfoScreen).
+Cần thử: Byzantines train spearman ở Monastery và lên đúng Pikeman/Halberdier; civ khác không thấy; hospital bị chặn ở Feudal.
+
+## v210 — Varangian Guard + Elite Varangian Guard (Byzantines) — UNTESTED (chưa compile, chưa chạy)
+- Đơn vị mới ở Castle (Castle Age): 65F 45G; Elite Varangian Guard nâng cấp ở Castle (Imperial, 750F 475G, 50s). Chỉ Byzantines.
+- Chỉ số (theo wiki bạn gửi, quy đổi sang máu Minecraft như Huskarl/Woad ×0.6): máu 42 / 48 (gốc 70/80), sát thương tier 4/5 (gốc 13/17), tốc độ .29 (gốc 1.05), giáp 3-5-4-2 / 3-6-5-2 (gốc melee 2, pierce 1/2). Không có khiên.
+- Khả năng: đánh trúng đơn vị địch thì chủ nhận vàng: 35/phút (Elite 42/phút), tính theo đòn đánh cách nhau 2 giây (VarangianEvents). Đánh công trình không sinh vàng.
+- Vũ khí mới `axe_dane` (rìu Dane hai tay, sprite tự vẽ); mũ regular dùng kiểu "nasal", elite dùng "huskarl_elite" (tạm).
+Cần thử: train ở Castle (Byzantines), vàng tăng khi đánh địch, upgrade Elite chuyển đúng unit, civ khác không thấy, skin/icon/trứng hiển thị đúng.
+
+## v211 — Tách giáp cận chiến / giáp xuyên — UNTESTED (chưa compile, chưa chạy)
+- Thuộc tính mới `aoe2:pierce_armor` (registry/ModAttributes, đồng bộ client). Thuộc tính ARMOR của vanilla = giáp cận chiến (melee armor).
+- Giáp gốc từng đơn vị theo bảng AoE2 DE trong `unit/BaseArmor.java` (số theo trí nhớ, CHƯA kiểm chứng; đơn vị không có trong bảng giữ giáp trang bị cho cả hai). Giáp trang bị chỉ còn để hiển thị: AoeUnitEntity.refreshBaseArmor bù trừ cho tổng đúng bảng. Wagon Laager: 6/6. Varangian Guard 2/1, Elite 2/2.
+- Sát thương đạn (IS_PROJECTILE) lên lính/dân làng tính theo giáp xuyên (ArmorEvents, công thức quy đổi từ giáp vanilla). Cận chiến vẫn dùng giáp cận chiến. Huskarl vẫn còn hệ số giảm đạn riêng (0.55/0.40) và Oriflamme (0.94) chồng thêm.
+- Blacksmith: mỗi cấp giáp +1 cận chiến, xuyên +1/+1/+2; Gambesons +1 xuyên; Parthian +1 cận chiến +2 xuyên; Loom +1/+1; bonus civ "+giáp" cộng cả hai.
+- UI: dòng thông tin hiện `MEL x  PRC y`; tooltip có hai dòng giáp.
+LƯU Ý: lính đã có trong save cũ sẽ nhận giáp mới khi refresh lần đầu; nhiều đơn vị giảm giáp mạnh so với trước (trước dùng tổng giáp trang bị ~10-20) nên cần cân bằng lại.
+Cần thử: tooltip hai số đúng, lính bị bắn mất máu theo giáp xuyên (Huskarl/skirmisher trâu hơn Archer), cận chiến theo giáp cận chiến, Blacksmith tăng đúng số.
+
+## v212 — War Engineer (Chinese, Siege Workshop) — UNTESTED (chưa compile, chưa chạy)
+- Đơn vị hỗ trợ mới, huấn luyện ở Siege Workshop (Castle Age), giá 60F 40W (tự đặt), chỉ Chinese. Không có tấn công.
+- **Thuốc nổ:** chọn kỹ sư, chuột phải vào công trình kẻ thù: đi tới, đặt bọc, ngòi 4 giây rồi nổ gây 15% máu tối đa (bỏ qua giáp công trình). Mỗi kỹ sư 15 giây mới chuẩn bị được bọc khác; công trình đang có bọc thì không đặt thêm (diễn giải: một bọc tại một thời điểm, sau khi nổ có thể đặt lại). Kỹ sư chạy ra xa 7 block sau khi đặt.
+- **Xây tường:** chọn kỹ sư, mở Build, chọn Palisade Wall / Stone Wall, kéo thả như dân làng; kỹ sư không đặt được công trình khác. Kỹ sư tính là thợ ở công trường (tốc độ xây như dân làng).
+- **Sửa chữa:** khi rảnh tự đi sửa vũ khí công thành của mình / đồng minh trong 16 block, 6 máu/giây. (Dân làng trong mod hiện chưa sửa được gì nên chỉ kỹ sư sửa.)
+- Không có cơ chế chui vào Ram: chỉ Wagon Laager có chỗ ngồi (chỉ foot archer), nên kỹ sư không lên được xe nào.
+Cần thử: right-click công trình địch, kỹ sư đặt bọc và công trình mất 15% máu; chọn kỹ sư + Build + tường; sửa ram/mangonel bị thương; ra lệnh đi thì hủy việc đang làm; civ khác không thấy.
+
+## v213 — Xenon Hospital trang trí lại — UNTESTED (chưa compile, chưa chạy)
+- Công trình lớn hơn: 13x14x13 (trước 11x8x11). Sảnh thạch anh có cột + cửa sổ vòm, hiên cột + bậc thềm phía trước, mái ngói đỏ, mái vòm trung tâm có thập tự vàng, thập tự đỏ mặt tiền; bên trong có thảm đỏ, 6 giường, kệ sách, bục sách, bàn thuốc; sân có tường thấp + đèn, vườn hoa trước, giếng và vườn thảo dược sau.
+- Lưu ý: kích thước đổi nên chiếm nhiều chỗ hơn khi đặt; hitbox/HP không đổi. Công trình đã xây theo bản v208-v212 giữ hình cũ.
+Cần thử: đặt được, lõi ở giữa sảnh (6,0,6) đúng chỗ, không kẹt cửa, quân đi ra vào được, các khối nước/composter/cauldron đặt đúng trạng thái.
+
+## v214 — art_override + kiếm Cataphract vẽ bằng AI — UNTESTED (chưa compile, chưa chạy)
+- Cơ chế mới: thư mục `tools/art_override/`. File PNG vuông, nền trong suốt, kích thước tự nhiên (16/32/40...), tên trùng texture trong `textures/item` (hoặc có `_layer_` cho giáp) sẽ thay ảnh do script sinh; `tools/apply_overrides.py` chạy cuối `build_all.py`, phóng nguyên số lần (nearest) tới >= 64 px.
+- Ảnh đầu tiên: `cataphract_sword.png` (40x40, vẽ bằng Gemini, đã bỏ nền caro, lấy lại lưới 40x40, gom 14 màu) -> ra file 80x80.
+- Chưa đổi: Elite Cataphract Sword vẫn là ảnh script.
+Cần thử: kiếm Cataphract hiện đúng trong inventory, tay cầm góc nhìn thứ nhất / thứ ba (model handheld giữ nguyên), không viền sáng quanh kiếm khi thu nhỏ.
+
+## v215 — kiếm Elite Cataphract dùng chung kiểu kiếm mới — UNTESTED (chưa compile, chưa chạy)
+- `art_override/elite_cataphract_sword.png`: cùng hình kiếm Cataphract (bỏ bản script xấu), thêm đường khảm vàng chạy dọc lưỡi và một dải vàng gần chắn tay. Cataphract thường: dùng bảng màu 26 màu mới (giữ màu chuôi xanh rõ hơn v214).
+Cần thử: hai kiếm hiện đúng trong inventory và trên tay, phân biệt được Elite nhờ lưỡi vàng.
+
+## v216 — rìu Varangian + mũ War Engineer vẽ bằng AI — UNTESTED (chưa compile, chưa chạy)
+- `art_override/varangian_guard_axe.png` (80x80), `elite_varangian_guard_axe.png` (cùng hình + viền vàng ở lưỡi), `war_engineer_helmet_overlay.png` (120x120). Ảnh AI đã bỏ nền caro, lấy lại lưới pixel, gom màu.
+- Icon mũ giáp là 2 lớp: lớp 0 xám được nhuộm theo màu, lớp 1 overlay giữ nguyên. Ảnh mũ nhiều màu nên đặt ở lớp overlay, lớp 0 để trong suốt (`war_engineer_helmet.png` trống). Hệ quả: nhuộm mũ chỉ đổi màu giáp mặc trên người, icon mũ không đổi màu.
+- Giáp mặc trên người (layer 64x32) vẫn do script vẽ; chỉ icon vật phẩm đổi.
+Cần thử: rìu hiện đúng trong inventory / trên tay (model handheld giữ nguyên), mũ hiện đúng màu không bị nhân màu nhuộm, mũ không còn mảng xám thừa.
+
+## v217 — giáp mặc Chu Ko Nu / Elite Chu Ko Nu từ gói UV — UNTESTED (chưa compile, chưa chạy)
+- 8 file `art_override/*chu_ko_nu_layer_{1,2}[_overlay].png` (64x32, theo khuôn UV giáp vanilla) thay lớp giáp mặc trên người do script vẽ; được phóng gấp đôi nearest thành 128x64 như các lớp giáp HD khác.
+- Chỉ đổi giáp mặc; icon mũ/áo/quần/giày trong inventory của Chu Ko Nu vẫn do script vẽ.
+Cần thử: lính Chu Ko Nu đội mũ/mặc áo hiện đúng chỗ (đầu, thân, tay, chân không lệch UV), Elite khác bản thường, lớp overlay không bị nhuộm sai màu, không lộ vùng trong suốt trên thân.
+- (cập nhật v217) Lớp nền giáp bị NHÂN màu nhuộm trong game, nên gói Chu Ko Nu (nền nhiều màu) được `apply_overrides.py` gộp nền + overlay thành overlay, nền để trong suốt. Hệ quả: giáp Chu Ko Nu hiện đúng màu vẽ, không đổi theo màu nhuộm. Cần thử: màu giáp đúng như ảnh xem trước, không bị đỏ/tối hơn.
+
+## v218 — giáp mặc Varangian Guard / War Engineer / Cataphract từ gói UV — UNTESTED (chưa compile, chưa chạy)
+- 12 file `art_override/{varangian_guard,war_engineer,cataphract}_layer_{1,2}[_overlay].png` thay lớp giáp mặc trên người (64x32 -> 128x64). Lớp nền nhiều màu được gộp vào overlay như v217 (không bị nhân màu nhuộm).
+- Elite Varangian Guard và Elite Cataphract vẫn dùng giáp do script vẽ (chưa có gói).
+Cần thử: mũ War Engineer trên đầu khớp icon mũ, Varangian/Cataphract đúng vị trí UV, không lộ vùng trong suốt trên thân, màu không bị tối.
+
+## v219 — liên nỏ Chu Ko Nu vẽ bằng Retro Diffusion — UNTESTED (chưa compile, chưa chạy)
+- 12 file `art_override/{,elite_}chu_ko_nu_crossbow{,_pulling_0,_pulling_1,_pulling_2,_arrow,_firework}.png` (128x128): cùng một ảnh cho mọi trạng thái nên MẤT hiệu ứng kéo dây/lắp tên. Ảnh gốc 256 pixel được lật ngang, xoay 30 độ để nòng hướng lên phải, thu về 128x128 và gom 28 màu.
+- Cần thử: nỏ hiện đúng trong inventory; góc cầm tay (model cha `minecraft:item/crossbow` với display tùy chỉnh) có thể lệch so với sprite cũ chéo 45 độ — nếu lệch cần chỉnh `display` trong models/item/*chu_ko_nu_crossbow*.json; kích thước 128x128 làm model 3D cầm tay nhiều mặt hơn (kiểm tra FPS khi nhiều lính).
+
+## v220 — icon đơn vị Varangian Guard từ chân dung vẽ tay — UNTESTED (chưa compile, chưa chạy)
+- `gen_unit_icons.py` hỗ trợ chân dung: `tools/art_override/portrait_<id>.png` (128x128). Icon 32x32 (gui/unit/<id>.png) cắt vùng mũ + vai của chân dung, thu về 28x28, vẫn giữ nền màu, khung, chấm bậc và huy hiệu kiếm. Bản elite dùng chung chân dung bản thường (khung vàng).
+- Mới có chân dung `varangian_guard` (và elite dùng lại). Các đơn vị khác vẫn dùng mặt cắt từ skin.
+Cần thử: icon hiện đúng trong bảng huấn luyện / bảng lệnh, nhìn rõ ở cỡ nhỏ; huy hiệu kiếm không che mặt quá nhiều.
+- (sửa lỗi) `apply_overrides.py` bỏ qua file `portrait_*` (trước đó làm build_all dừng giữa chừng).
+
+## v221 — icon đơn vị Cataphract / Elite Cataphract từ chân dung — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_cataphract.png`, `portrait_elite_cataphract.png` (256x256). Icon 32x32: cắt theo khung bao toàn thân kỵ binh (Cataphract), Elite cắt bỏ mũi kiếm giơ cao (CROP_FRAC trong gen_unit_icons.py), thu về 28x28, giữ nền/khung/chấm bậc/huy hiệu kiếm.
+Cần thử: icon trong bảng huấn luyện/lệnh nhận ra được kỵ binh vàng; huy hiệu kiếm che chân ngựa nhưng không che kỵ sĩ.
+
+## v222 — icon đơn vị Halberdier từ chân dung — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_halberdier.png` (256x256, lưới gốc chỉ 32x32 nên khá thô). Cắt lấy người lính (bỏ lưỡi kích), thu về 28x28 trong khung icon.
+Cần thử: icon hiện đúng ở Barracks / bảng lệnh, nhận ra được lính giáp xám đội mũ vàng.
+
+## v223 — icon đơn vị Huskarl / Elite Huskarl từ chân dung — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_huskarl.png`, `portrait_elite_huskarl.png` (256x256). Icon cắt nửa người trên (CROP_FRAC "huskarl"), thu về 28x28, giữ nền/khung/chấm bậc/huy hiệu kiếm. Elite khung vàng.
+Cần thử: icon hiện ở Castle/bảng lệnh, phân biệt được Huskarl (xanh xám) và Elite (nâu xanh lá).
+
+## v224 — icon Longbowman / Elite Longbowman từ chân dung — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_longbowman.png`, `portrait_elite_longbowman.png` (256x256). Icon cắt vùng người + cung (CROP_FRAC "longbowman"), thu về 28x28.
+- Icon có chân dung dùng nền xám đậm trung tính thay cho nền màu đơn vị, để áo xanh và nâu không bị chìm. Elite khung vàng.
+Cần thử: icon Longbowman dễ đọc ở bảng huấn luyện, cung hiện rõ, nền không làm mờ người.
+
+## v225 — icon Throwing Axeman / Elite Throwing Axeman từ thẻ có khung — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_throwing_axeman.png` và `portrait_elite_throwing_axeman.png` là cắt sát đầu và thân từ ảnh thẻ (đã bỏ chữ NORMAL/ELITE, còn một phần khung gỗ/đá phía trên). Elite khung vàng.
+- Ảnh thẻ nhỏ nên icon 32x32 vẫn còn mờ; lần sau nên gửi chân dung đơn lẻ.
+Cần thử: icon Throwing Axeman đọc được ở bảng huấn luyện; bản Elite (giáp đen, sừng vàng) tách khỏi bản thường.
+
+## v226 — icon giáp Chu Ko Nu / Elite (nhóm 1, 8 ảnh 32x32) — UNTESTED (chưa compile, chưa chạy)
+- 8 file `art_override/{,elite_}chu_ko_nu_{helmet,chestplate,leggings,boots}_overlay.png` (32x32 -> 64x64) là icon nhiều màu nên đặt vào lớp overlay (không nhuộm). Lớp nền `X.png` để trong suốt, giống cách làm mũ War Engineer.
+- Hệ quả: icon giáp Chu Ko Nu không đổi màu theo nhuộm; chỉ giáp mặc trên người mới nhuộm.
+Cần thử: 4 icon mỗi bản hiện đúng trong inventory, không bị nhân màu; Elite khác bản thường.
+
+## v227 — icon Mangudai / Elite Mangudai từ ảnh kỵ binh pixel — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_mangudai.png` (cắt quanh kỵ binh, nền trắng đã thành trong suốt); `portrait_elite_mangudai.png` là bản tăng sáng các chi tiết vàng (khác nhẹ), khung vàng.
+- Nền icon Mangudai dùng màu xám be sáng (ngựa đen cần nền sáng để tách).
+Cần thử: icon đọc được ở bảng huấn luyện; Elite khác bản thường (hiện chênh lệch nhỏ, có thể cần chỉnh màu tay).
+
+## v228 — icon liên nỏ Chu Ko Nu / Elite (5 trạng thái, 32x32 -> 64x64) — UNTESTED (chưa compile, chưa chạy)
+- 10 file `art_override/{,elite_}chu_ko_nu_crossbow{,_pulling_0,_pulling_1,_pulling_2,_arrow}.png` từ gói nhóm 2 (32x32, thay bản 128x128 của v219).
+- Gói không có ảnh bắn pháo hoa (`_firework`): tạm dùng ảnh nghỉ cho hai file này. Cần vẽ riêng nếu dùng.
+Cần thử: nỏ hiện đúng trong inventory; khi kéo dây đổi trạng thái đúng; cầm trên tay ở góc nhìn thứ ba không bị lệch hay quá nhỏ (ảnh 32 px nên chi tiết ít hơn bản 128 px cũ).
+
+## v229 — icon Militia và Man-at-Arms từ ảnh full-body (Retro) — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_militia.png`, `portrait_man_at_arms.png`: ảnh toàn thân, nền trắng đã thành trong suốt, cắt bbox rồi thu về khung icon 28x28 (không cắt chân dung).
+- Chưa làm: Long Swordsman, Two-Handed Swordsman, Champion (chờ chọn ảnh).
+Cần thử: icon toàn thân đọc được ở cỡ 32 px; militia và man-at-arms khác nhau.
+
+## v230 — icon Long Swordsman, Two-Handed Swordsman, Champion từ ảnh Retro — UNTESTED (chưa compile, chưa chạy)
+- Chọn theo vũ khí và tông: Long Swordsman = mũ đỏ cầm kiếm dài (lưới 3x2, dưới giữa); Two-Handed Swordsman = lính giáp nâu cầm rìu lớn (lưới 2x2, trên trái); Champion = giáp vàng mũi nhọn (lưới 3x2, trên giữa). Các hình còn lại không dùng.
+- Icon toàn thân, cắt bbox, thu về 28x28. Pip bậc: Long 2, Two-Handed 3, Champion 3 vàng (theo TIER trong gen_unit_icons.py).
+Cần thử: 3 icon phân biệt được; Champion nổi bật ở bảng huấn luyện.
+
+## v231 — giáp mặc nhóm 3 (Elite Varangian Guard, Elite Cataphract, và bản làm lại Varangian/Cataphract/War Engineer) — UNTESTED (chưa compile, chưa chạy)
+- 20 file `art_override/*_layer_{1,2}[_overlay].png` (64x32 -> 128x64) từ gói nhóm 3. Đây là lần đầu có giáp mặc cho Elite Varangian Guard và Elite Cataphract; bản thường ba đơn vị được thay bằng bản mới.
+- Lớp nền nhiều màu được gộp vào overlay như các bản trước (không bị nhân màu nhuộm).
+Cần thử: Elite Varangian và Elite Cataphract đúng vị trí UV; màu không tối; mũ War Engineer khớp icon.
+
+## v232 — icon đơn vị Chu Ko Nu từ chân dung tròn — UNTESTED (chưa compile, chưa chạy)
+- `art_override/portrait_chu_ko_nu.png` (1024, nền trắng thành trong suốt); CROP_FRAC "chu_ko_nu" cắt vùng mũ + người + nỏ. Elite Chu Ko Nu dùng lại chân dung này (khung vàng, chấm bậc vàng); huy hiệu nỏ ở góc dưới phải.
+Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo giáp đỏ cầm nỏ.
+
+## v233 - Woad Raider icons (UNTESTED)
+- New `tools/art_override/portrait_woad_raider.png` (spear replaced by an axe, trousers added) and `portrait_elite_woad_raider.png` (gold-edged blade); crop set in `CROP_FRAC`.
+- Regenerated `textures/gui/unit/woad_raider.png` and `elite_woad_raider.png`.
+- Check in game: both icons are readable in the Castle/Barracks menu and the Elite has the gold frame.
+- NOT compiled or run in the sandbox.
+
+## v234 - Yam Network replaces Nomads (UNTESTED)
+- Mongols' Castle Age unique tech Nomads is now **Yam Network** (400F 300G, 50s): cavalry and cavalry archers +5% speed (MilTech.total), Stable trains ~10% faster (OwnedBlockEntity.serverTick).
+- The Nomads effect is now a Mongols civ bonus from Imperial Age: destroyed Houses keep their population room (OwnedBlockEntity.onDestroyed; needs the owner online to read the civ).
+- Check: Mongols see Yam Network in the Castle, other civs do not; Yam speeds up cavalry; a Mongol player in Imperial Age keeps pop room after a House is destroyed, a non-Mongol does not, a Mongol in Castle Age does not; the civ bonus list shows the new line.
+- NOT compiled or run in the sandbox.
+
+## v235 - Archer icon (UNTESTED)
+- New `tools/art_override/portrait_archer.png`, crop in `CROP_FRAC`; regenerated `textures/gui/unit/archer.png`.
+- Check in game: the Archer icon is readable in the Archery Range menu.
+- NOT compiled or run in the sandbox.
+
+## v236 - Crossbowman icon (UNTESTED)
+- New `tools/art_override/portrait_crossbowman.png`, crop in `CROP_FRAC`, light beige-grey background (the armor is near-black); regenerated `textures/gui/unit/crossbowman.png`.
+- Check in game: the icon is readable in the Archery Range menu.
+- NOT compiled or run in the sandbox.
+
+## v237 - Arbalester icon (UNTESTED)
+- New `tools/art_override/portrait_arbalester.png`, crop in `CROP_FRAC`; regenerated `textures/gui/unit/arbalester.png`.
+- Check in game: the icon is readable in the Archery Range menu.
+- NOT compiled or run in the sandbox.
+
+## v238 - Knight icon (UNTESTED)
+- New `tools/art_override/portrait_knight.png`, crop in `CROP_FRAC`; regenerated `textures/gui/unit/knight.png`.
+- Check in game: the icon is readable in the Stable menu.
+- NOT compiled or run in the sandbox.
+
+## v239 - Cavalier icon (UNTESTED)
+- New `tools/art_override/portrait_cavalier.png` (broken horse and shield fragments removed, rider only), crop in `CROP_FRAC`; regenerated `textures/gui/unit/cavalier.png`.
+- Check in game: the icon is readable in the Stable menu.
+- NOT compiled or run in the sandbox.
+
+## v240 - Paladin icon (UNTESTED)
+- New `tools/art_override/portrait_paladin.png` (kite shield with a gold cross added by me, drawn on the 128 px grid), crop on the rider in `CROP_FRAC`; regenerated `textures/gui/unit/paladin.png`.
+- Check in game: the icon is readable in the Stable menu.
+- NOT compiled or run in the sandbox.
+
+## v241 - Light Cavalry icon (UNTESTED)
+- New `tools/art_override/portrait_light_cavalry.png`, crop in `CROP_FRAC`; regenerated `textures/gui/unit/light_cavalry.png`.
+- Check in game: the icon is readable in the Stable menu.
+- NOT compiled or run in the sandbox.
+
+## v242 - Scout Cavalry icon (UNTESTED)
+- New `tools/art_override/portrait_scout_cavalry.png`: the rider from the user's image composited by me onto a brown horse (horse reused from the Paladin art, recoloured, rider removed; a leg and boot added), crop in `CROP_FRAC`, light background; regenerated `textures/gui/unit/scout_cavalry.png`.
+- Check in game: the icon is readable in the Stable menu.
+- NOT compiled or run in the sandbox.
+
+## v243 - Lobby "Play style" setting (UNTESTED)
+- New lobby setting button (8th) "Play style: RTS / Adventure" (`MatchData.S_STYLE`, 0 = RTS default, 1 = Adventure); host-only like the other settings, changing it clears Ready.
+- It is applied when the match starts (`MatchControl.tryStart` -> `PlayStyleData.set`) and is then locked: the button is disabled once the match is PLAYING, the server ignores the change, and `/aoe2 style ...` refuses with a message while a match is playing. `/aoe2 newgame` returns to the lobby and unlocks it.
+- Old saves keep working (the settings array is padded with the default RTS).
+- Check: host changes the button in the lobby, other players see it, Start applies the style (cards disabled in RTS, adventure behaviour otherwise); after Start the button is greyed and /aoe2 style is refused; /aoe2 newgame unlocks it.
+- Not decided yet: Adventure lobbies still use the same Arabia start (Town Center, villagers, resources).
+- NOT compiled or run in the sandbox.
+
+## v244 - Spectator option in the lobby civ list (UNTESTED)
+- The civ list (click a seated row's civ button) has a new last entry "Spectator" (`MatchData.SPECTATOR = -2`). Chosen by the player on their own seat.
+- A Spectator seat does not count as a player and does not need to press Ready (`MatchControl.tryStart`), does not block a colour (`MatchData.colorUsed`), and at match start gets no start area: the player is moved to the centre of the map in Spectator mode, with the "spectating" message, and the seat is released (`MatchControl.begin`).
+- Players who never sit were already spectators; this option just lets a seated player say so in the lobby (useful for hosts who only want to watch).
+- Check: the new list entry shows and can be selected; a lobby of 1 player + 1 spectator can start with "Start now"; the spectator flies, is not given a Town Center and does not appear in match slots afterwards.
+- Known limit: a Spectator still takes one of the 4 seats while in the lobby.
+- NOT compiled or run in the sandbox.
+
+## v245 - Play style resync + border effect option (UNTESTED)
+- Reported: "chose RTS in the lobby but the match started as Adventure". The cause was NOT found by reading the code (the lobby value 0 maps to RTS and `begin` sets it). Hardening: the server now re-sends the play style to the player every time the lobby/match state is synced (`MatchControl.sync`), and the match start prints "Match started in <RTS|Adventure> mode." in chat so the real value can be read. If it still says Adventure after choosing RTS, report that chat line.
+- New lobby setting #9 "Border effect: On/Off" (`MatchData.S_BORDER`, default On): Off sets the world border warning distance/time to 0 (no red screen edge), applied on change and on every Arabia login (`MatchControl.applyBorder`). It is locked after Start like Play style.
+- Client option `hideBorderEffect` in `config/aoe2-client.toml` (new `ClientConfig`): hides the border wall for this player only, works in any world.
+- New `LevelRendererMixin` cancels `LevelRenderer.renderWorldBorder` (official name, `remap=false`) when `ClientMatch.borderEffectOn()` is false. Only the official name is listed, so in a built jar (SRG names) it may not apply; in `runClient` it should. A wrong name is silently ignored (defaultRequire 0).
+- Check: the setting shows and is greyed after Start; with Off, standing near the edge shows no red tint and, in runClient, no striped wall; `hideBorderEffect = true` hides the wall in any world.
+- NOT compiled or run in the sandbox.
+
+## v246 - Log fixes (UNTESTED)
+- From the user's v244 log: 5 recipe load errors on every world load ("Unknown item 'aoe2:monk_helmet / boots / leggings / chestplate / staff'"). Monk is a unit only (no gear items registered), so `tools/build_all.py` now deletes the stale `monk_*.json` recipes after generating.
+- The same log showed the RTS camera active (`ortho=true`) for the whole match and RTS research messages, i.e. the client style was RTS in that run; the "became Adventure" report could not be reproduced from it (see v245 notes for the added chat line).
+- Harmless warning left alone: `aoe2:item/war_engineer_helmet` is 120x120 so the mip level is limited from 4 to 3.
+- Check: world load log has no `RecipeManager` errors.
+- NOT compiled or run in the sandbox.
+
+## v247 - Play style taken from room settings during a match (UNTESTED)
+- Reported: right at match start the game "falls back to default Minecraft" (no RTS camera). Cause not proven. Hardening: `ClientMatch.apply` now sets `PlayStyle.client` straight from the room setting `S_STYLE` whenever the match is PLAYING (no wait for the separate `SyncPlayStyle` packet) and re-arms the RTS auto-camera; logs "play style fixed from room settings" if it had to correct it.
+- Check: start a match with Play style = RTS; the RTS camera should open by itself. If it still does not, send latest.log (look for "play style fixed", "RtsCamera.exit() called") and the chat line "Match started in ... mode."
+- Also: armor UV template for the Gemini brief (`aoe2_armor_uv_template.png`, not part of the mod).
+- NOT compiled or run in the sandbox.
+
+## v248 - Group 4 armor icons from Gemini (UNTESTED)
+- New 32x32 inventory icons (helmet/chestplate/leggings/boots) for cataphract, elite_cataphract, varangian_guard, elite_varangian_guard, plus war_engineer chestplate/leggings/boots, copied to `tools/art_override/` and applied by `build_all`. War Engineer helmet was not in the batch and is unchanged.
+- Check: icons show in the inventory and the unit icon/GUI pages; they are items only (worn layers unchanged).
+- NOT compiled or run in the sandbox.
+
+## v249 - Group 4 worn armor layers from Gemini (UNTESTED)
+- `<id>_layer_1.png` / `_layer_2.png` replaced for cataphract, elite_cataphract, varangian_guard, elite_varangian_guard, war_engineer (cut from 64x64 sheets drawn on the UV template; pixels outside the UV islands cleared). Applied by `build_all`/`apply_overrides` (colorful layers go to the untinted overlay).
+- Check: wear each set and look from front, side and back for seams between faces, wrong parts (arms vs body) and missing pieces. Plumes were drawn outside the UV on the head sheet and were cleared, so helmets have no plume on the worn model.
+- NOT compiled or run in the sandbox.
+
+## v250 - Barracks batch 1 from Gemini: Militia + Man-at-Arms (UNTESTED)
+- Replaced: weapon/shield items, 4 armor icons each and worn layers `layer_1/2` for militia and man_at_arms (cut from 2048x1024 / 4096x1024 / 1024x1024 sheets with exact 32/16-px blocks; all blocks were uniform).
+- The two Gemini portraits were NOT installed: they are plain faceless busts (no weapon), weaker than the current unit icons. Kept in scratchpad `work/hold/`.
+- Check: items in the inventory, worn armor from front/side/back.
+- NOT compiled or run in the sandbox.
+
+## v251 - Barracks batch 2 from Gemini: Spearman, Long Swordsman, Pikeman (UNTESTED)
+- Replaced: weapons/shield, 4 armor icons each and worn layers `layer_1/2` (all blocks uniform). Portraits again not installed (same faceless-bust problem as batch 1).
+- Check: inventory icons, worn armor from front/side/back.
+- NOT compiled or run in the sandbox.
+
+## v252 - Barracks batch 3 from Gemini: units 6-13 (UNTESTED)
+- Replaced weapons/shield, 4 armor icons and worn layers for two_handed_swordsman, champion, halberdier, fire_lancer, elite_fire_lancer, oriflamme_bearer, carnyx_player, highlander (all blocks uniform). Portraits intentionally NOT installed (user's decision).
+- With this, all 13 Barracks units have the new item art (portrait/unit-icon art unchanged).
+- Check: inventory icons and worn armor (front/side/back); Fire Lancer vs Elite Fire Lancer should look different (gold).
+- NOT compiled or run in the sandbox.
+
+## v253 - Archery Range batch 1 from Gemini, 128 px icons (UNTESTED)
+- New: archer (bow + 3 pulling frames), skirmisher and elite_skirmisher (javelin + shield), plus 4 armor icons and worn layers for archer, skirmisher, elite_skirmisher, crossbowman, arbalester. Item icons are now 128x128 (8-px blocks, all uniform). Crossbow weapon frames were NOT replaced (user: old ones are fine). Portraits not installed.
+- Check: 128-px items look right in the inventory and in hand (the 3D model uses the same texture; bow pulling frames switch while drawing); no mip/atlas warnings in the log.
+- NOT compiled or run in the sandbox.
+
+## v254 - Militia unit icon (UNTESTED)
+- New `portrait_militia.png` (user's bearded militiaman; black background removed by edge flood fill) with `CROP_FRAC["militia"] = (0.24, 0, 0.96, 0.60)` in `gen_unit_icons.py`; the 32x32 icon is regenerated by `build_all`.
+- Check: Militia GUI icon in the train menu shows helmet and beard, not a blur.
+- NOT compiled or run in the sandbox.
+
+## v255 - Man-at-Arms unit icon (UNTESTED)
+- New `portrait_man_at_arms.png` (full-body soldier with sword and round shield; white background removed by edge flood fill), `CROP_FRAC["man_at_arms"] = (0.28, 0.06, 0.98, 0.50)` (helmet + shield) and added to the light-background list in `gen_unit_icons.py` because the grey helmet vanishes on the dark gradient.
+- Check: the 32x32 icon shows a helmeted head and a round shield.
+- NOT compiled or run in the sandbox.
+
+## v256 - Long Swordsman unit icon (UNTESTED)
+- New `portrait_long_swordsman.png` (transparent PNG from the user; legs cropped out via `CROP_FRAC["long_swordsman"] = (0.24, 0.11, 0.88, 0.58)`, helmet + torso + shield). Default dark background (silver armor reads best on it).
+- NOT compiled or run in the sandbox.
+
+## v257 - Two-Handed Swordsman unit icon (UNTESTED)
+- New `portrait_two_handed_swordsman.png` (transparent PNG from the user), `CROP_FRAC["two_handed_swordsman"] = (0.06, 0.03, 0.96, 0.66)`; default dark background.
+- NOT compiled or run in the sandbox.
+
+## v258 - Champion unit icon (UNTESTED)
+- New `portrait_champion.png` (mini figure at top-left erased), `CROP_FRAC["champion"] = (0.26, 0.08, 0.95, 0.50)` (helmet, face, shoulder, sword; the gold shield is cropped out).
+- NOT compiled or run in the sandbox.
+
+## v259 - Skirmisher unit icon (UNTESTED)
+- New `portrait_skirmisher.png` (transparent PNG from the user), `CROP_FRAC["skirmisher"] = (0.06, 0.02, 0.74, 0.62)` (spear head, face, tunic; most of the shield is outside the crop).
+- NOT compiled or run in the sandbox.
+
+## v260 - Elite Skirmisher unit icon (UNTESTED)
+- New `portrait_elite_skirmisher.png` (transparent PNG from the user), `CROP_FRAC["elite_skirmisher"] = (0.08, 0, 0.86, 0.56)`: legs and base cut off (helmet, beard, spear head, shoulder).
+- NOT compiled or run in the sandbox.
+
+## v261 - Hand Cannoneer unit icon (UNTESTED)
+- New `portrait_hand_cannoneer.png`, mirrored so the soldier faces left like the other icons (the gun and muzzle flash point to the left); `CROP_FRAC["hand_cannoneer"] = (0.04, 0.15, 0.96, 0.62)`; added to the light-background list in `gen_unit_icons.py` (grey helmet).
+- NOT compiled or run in the sandbox.
+
+## v262 - Camel Rider unit icon (UNTESTED)
+- New `portrait_camel_rider.png` (transparent PNG from the user), `CROP_FRAC["camel_rider"] = (0.04, 0, 0.98, 0.64)`: legs cut off (turban, face, sword, armor). Heavy Camel Rider is a separate unit id and keeps its old icon.
+- NOT compiled or run in the sandbox.
+
+## v263 - Heavy Camel Rider unit icon (UNTESTED)
+- New `portrait_heavy_camel_rider.png`, `CROP_FRAC["heavy_camel_rider"] = (0.10, 0, 1.0, 0.60)`: legs cut off (hat, visor, armor).
+- NOT compiled or run in the sandbox.
+
+## v264 - Unit icons without the weapon-class badge (UNTESTED)
+- `tools/gen_unit_icons.py`: new `SHOW_BADGE = False`; the bottom-right badge (melee/ranged/crossbow/monk) is no longer drawn, so portraits are fully visible. Tier diamonds (bottom-left) and the gold/bronze frame stay. Set `SHOW_BADGE = True` and rebuild to bring it back.
+- Check: unit icons in the train menu and command bar show the full portrait.
+- NOT compiled or run in the sandbox.
+
+## v265 - Highlander unit icon (UNTESTED)
+- New `portrait_highlander.png` (transparent PNG from the user), `CROP_FRAC["highlander"] = (0.12, 0, 0.88, 0.56)`: head, torso, sword hilt and round shield.
+- NOT compiled or run in the sandbox.
+
+## v266 - Crossbowman icon with the crossbow in front (UNTESTED)
+- `portrait_crossbowman.png` edited from the user's image: the crossbow slung behind the back was erased and a new pixel-art crossbow (wood stock, steel prod, string, bolt; drawn on a 128 grid) is held across the chest, with the left glove drawn over it. `CROP_FRAC["crossbowman"] = (0.20, 0.04, 0.85, 0.68)`; removed from the light-background list (dark background shows the helmet and crossbow better).
+- Check: the 32x32 icon shows a helmeted face and a diagonal crossbow across the body.
+- NOT compiled or run in the sandbox.
+
+## v267 - Pikeman unit icon (UNTESTED)
+- New `portrait_pikeman.png` (transparent PNG from the user), `CROP_FRAC["pikeman"] = (0.16, 0, 1.0, 0.62)`: pointed helmet, beard, upper armor and the pike head.
+- NOT compiled or run in the sandbox.
+
+## v268 - Archery Range batch 2 from Gemini (UNTESTED)
+- Installed 128-px weapons/bows (cavalry_archer and heavy_cavalry_archer bows with 3 pulling frames, hand_cannoneer_cannon, huo_hu_gun, smoke_pot), plus 4 armor icons and worn layers for cavalry_archer, heavy_cavalry_archer, mounted_crossbowman, hand_cannoneer, huo_hu_gunner, smoke_bomber. Mounted Crossbowman crossbow frames were NOT replaced (user keeps the old ones). No portraits in this batch.
+- Archery Range is now fully covered for items and armor.
+- Check: bows switch frames while drawing; cannon / gun / pot appear correctly in hand.
+- NOT compiled or run in the sandbox.
+
+## v269 - Spearman unit icon (UNTESTED)
+- New `portrait_spearman.png` (user's image; the blue-white shield was erased, keeping the spear), `CROP_FRAC["spearman"] = (0.27, 0.07, 0.70, 0.50)`: helmet, torso and spear tip.
+- NOT compiled or run in the sandbox.
+
+## v270 - Stable batch 1 from Gemini: scout, light cavalry, hussar, knight (UNTESTED)
+- Installed 128-px weapons/shields (scout lance; light cavalry sabre + shield; hussar sabre + eagle shield; knight lance, sword, shield), 4 armor icons and worn layers for the four units. Portraits in the zip were NOT installed (user: no unit icons from now on).
+- Check: lance/sword/shield in hand, rider armor from front/side/back.
+- NOT compiled or run in the sandbox.
+
+## v271 - Mounted and Heavy Mounted Crossbowman unit icons (UNTESTED)
+- New `portrait_mounted_crossbowman.png` and `portrait_heavy_mounted_crossbowman.png` (transparent PNGs from the user) with crops `(0.02,0.04,0.80,0.68)` and `(0.06,0.04,1.0,0.66)`; the heavy one uses the light background (silver plate).
+- NOT compiled or run in the sandbox.
+
+## v272 - Cavalry Archer and Heavy Cavalry Archer unit icons (UNTESTED)
+- New `portrait_cavalry_archer.png` (blond archer drawing a bow) and `portrait_heavy_cavalry_archer.png` (plumed helmet, lamellar), crops `(0.10,0.03,0.98,0.62)` and `(0.30,0,1.0,0.62)`; dark background for both.
+- NOT compiled or run in the sandbox.
+
+## v273 - Monk unit icon (UNTESTED)
+- New `portrait_monk.png` (bald bearded monk in a fur-trimmed blue robe, transparent PNG from the user), `CROP_FRAC["monk"] = (0.30, 0, 0.94, 0.52)` (head and shoulders). The old drawn cream hood is only used when no portrait exists.
+- NOT compiled or run in the sandbox.
+
+## v274 - Stable batch 2 from Gemini: units 5-11 (UNTESTED)
+- Installed 128-px weapons/shields, 4 armor icons and worn layers for camel_rider, heavy_camel_rider, cavalier, paladin (lance, sword, shield), steppe_lancer, elite_steppe_lancer, royal_saiones. Tiny stray specks (<= 32 px, or isolated <= 64 px) removed from the armor icons. Portraits NOT installed.
+- With this, all 11 Stable units have the new item art.
+- Check: lances/swords/shields in hand, rider armor from front/side/back.
+- NOT compiled or run in the sandbox.
+
+## v275 - Steppe Lancer + Elite Steppe Lancer unit icons (UNTESTED)
+- New `portrait_steppe_lancer.png` (blue-surcoat knight with banner; floating sword and stray speck removed) and `portrait_elite_steppe_lancer.png` (dark rider with red scarf; horse is cropped out). `CROP_FRAC` steppe_lancer `(0.30,0,0.80,0.50)`, elite_steppe_lancer `(0.43,0,1.0,0.44)`; elite uses the light background.
+- NOT compiled or run in the sandbox.
+
+## v276 - Huo Hu Gunner renamed Tiger Gunner + unit icon (UNTESTED)
+- Display names only: "Huo Hu Gunner"/"Huo Hu Gun" -> "Tiger Gunner"/"Tiger Gun" (hat, robe, skirt, sandals, spawn egg, summon card, civ bonus text). Registry ids (`huo_hu_gunner`, `huo_hu_gun`) unchanged, so saves and recipes keep working.
+- New `portrait_huo_hu_gunner.png` (red-plumed hat, dark robe, gun), crop `(0.22,0.03,0.98,0.58)`, light background.
+- NOT compiled or run in the sandbox.
+
+## v277 - Smoke Bomber unit icon (UNTESTED)
+- New `portrait_smoke_bomber.png` (green vest, grey trousers, flail ball), crop `(0.32,0.10,0.70,0.46)` (head and chest), dark background.
+- NOT compiled or run in the sandbox.
+
+## v278 - Fire Lancer + Elite Fire Lancer unit icons (UNTESTED)
+- New `portrait_fire_lancer.png` (spiked wide-brim hat, blue cloak, flaming lance) and `portrait_elite_fire_lancer.png` (plumed helmet, plate shoulders). Crops `(0.25,0,0.98,0.60)` and `(0.30,0,0.95,0.60)`, dark background.
+- NOT compiled or run in the sandbox.
+
+## v279 - Oriflamme Bearer unit icon (UNTESTED)
+- New `portrait_oriflamme_bearer.png` (largest of three poses: helmet with wing crest, blue scarf, ochre tabard, blue pole), crop `(0.10,0.10,0.60,0.50)`, dark background.
+- NOT compiled or run in the sandbox.
+
+## v280 - Carnyx Player unit icon (UNTESTED)
+- New `portrait_carnyx_player.png` (moustached warrior in a bell-topped helmet, blue cloak, braids); the image is already a bust, so no crop fraction is set (whole figure, padded square), dark background.
+- NOT compiled or run in the sandbox.
+
+## v281 - Elite Longbowman + Villager unit icons (UNTESTED)
+- New `portrait_elite_longbowman.png` (replaces the shared Longbowman image for the Elite; 128x128 with its own grey background) and `portrait_villager.png` (128x128 with its own black background and frame). Crops `(0.12,0.08,0.92,0.70)` and `(0.07,0.07,0.93,0.93)` (inside the frame).
+- The user states both images were drawn by Gemini.
+- NOT compiled or run in the sandbox.
+
+## v282 - Royal Saiones unit icon (UNTESTED)
+- New `portrait_royal_saiones.png` (Goth rider with red round shield; made with Retro Diffusion by the user, 128x128; white sky flood-filled to transparent). Crop `(0.42,0,0.92,0.50)`, dark background.
+- NOT compiled or run in the sandbox.
+
+## v283 - Bombard Cannon unit icon (UNTESTED)
+- New `portrait_bombard_cannon.png` (close-up of a bronze cannon on a wheeled carriage, brightness +25%), whole image used (no crop).
+- `tools/gen_siege_art.py` now uses `gen_unit_icons.make_icon` for a siege unit when `portrait_<id>.png` exists in `art_override/`; otherwise it still renders the icon from the 3D model. This lets the other siege machines get hand-made icons later.
+- NOT compiled or run in the sandbox.
+
+## v284 - Hussar unit icon (UNTESTED)
+- New `portrait_hussar.png` (winged hussar with a sabre, 128x128 Retro Diffusion image, kept with its own dark background), crop `(0.20,0,0.80,0.60)` (helmet and sabre).
+- NOT compiled or run in the sandbox.
+
+## Tool note (no build bump) - tech tree images
+- New `tools/gen_tech_tree_images.py`: one PNG per civ in the style of a tech-tree board (card per building, column per age, arrows for upgrades/prerequisites, red X = civ lacks it, gold star = unique to the civ). Reads Techs.java, TrainRecipe.java, aoe2_civs.py and en_us.json, and uses the mod's own icons. Output: `../tech_trees_aoe_style/<civ>_tech_tree.png`.
+- `tools/gen_tech_trees.py` (Graphviz version) now also parses the Blacksmith, Market and Monastery techs (smith/mkt/mon), which it missed before.
+- Not part of the game: no change to the jar.
+
+----
+
+## v285 - Trebuchet icon (UNTESTED, not compiled)
+- Unit GUI icon for Trebuchet from the Gemini image (portrait_trebuchet.png). Check the icon in the Siege Workshop menu.
+
+## v286 - RTS camera auto-enter hardening (UNTESTED, not compiled)
+- Log from v285 showed the match started at 12:27:03 but the RTS camera only became active at 12:27:19 (no errors). v286 re-opens the RTS screen ~1 s after the match starts if it is still not active (unless you closed it yourself with G), and logs "auto-opening RTS screen" / "RTS camera was not active during a running match".
+- Test: host lobby, Start, and check the camera enters by itself within ~1 s. Press G (exits), confirm it does NOT re-enter on its own; press G again to re-enter. Send latest.log (lines with `aoe2`) if it still does not enter.
+
+## v287 - Varangian Guard to Barracks, red attack lines, tower arrows, glow flicker (UNTESTED, not compiled)
+- Varangian Guard (and the Elite Varangian Guard upgrade) are now trained/researched at the Barracks, not the Castle (Byzantines only).
+- Attack orders: red 2-px lines from every selected unit to the target, a pulsing red square around it (follows a moving target), fades after ~2.2 s.
+- Castle/Tower vs Dummy Target: the arrow starts at the building top, probably inside roof blocks, so it may have hit the building itself. Arrows now ignore block hits inside the shooter's own hitbox. Server log prints "[aoe2] CASTLE at ... fires at ..." once per building. If you still see no damage, send latest.log: no such line = target not found; line present = arrow problem.
+- Unit flicker while rotating with Q/E: the "hidden behind a building" glow outline is now off while the camera moves and returns 0.25 s after it stops. If units still flicker, it is not the glow; tell me whether it is the units, the shadows or the outlines.
+- Chat then no selection: could not find the cause in code or log (v285 log had no chat/camera event). v287 logs "chat closed: reopening command screen"; please repeat: press T, type, Enter, then try selecting; send latest.log.
+- Includes v286 camera auto-enter hardening (the log you sent was still v285: check the first line shows "[aoe2 v287]" in the RTS camera log).
+
+## v288 - Camera still not entering after Start: direct open + diagnostics (UNTESTED, not compiled)
+- v287 log: after "The game has started" no "auto-opening" / "was not active" line appeared and no camera log, so the per-tick auto-enter never ran its branches; cause not found by reading code.
+- v288: when the match starts (lobby -> playing) ClientMatch.apply now opens the RTS command screen directly (log: "match started: opening the RTS command screen directly"). RtsCamera also logs every 5 s while the camera is not active: "camera idle: style=... lobby=... autoDone=... userExited=... screen=...".
+- Test: lobby -> Ready -> Start, expect the camera to enter by itself. If not, send latest.log (lines with `aoe2`, especially "camera idle" and "match started").
+
+## v289 - Return to the command screen immediately after chat / cheat commands (UNTESTED, not compiled)
+- Reported: after typing in chat (or a cheat command) clicking in RTS mode does nothing until G is pressed again. Cause not confirmed (the logs sent so far had no chat in them). v289 closes the RTS chat by going straight back to the SAME command screen in the same frame (before: a new screen one tick later, with a tick in between with no screen and the mouse grabbed). Log line: "chat closed: back to the command screen at once".
+- Test: T, type, Enter, then click-select a unit; same with "/" and a cheat command; same with Esc to cancel the chat. If it still fails, send latest.log right after doing it once (lines with `aoe2`).
+
+## v290 - Castle / tower arrows start outside the building (UNTESTED, not compiled)
+- Screenshot (v287): 4 arrows hang motionless in the air at the corner points above the Castle when it "fires". Probable cause: the arrow is a vanilla Arrow on the client, which does not know about v287's "ignore blocks of the shooter" rule, so it collides/sticks client-side; or it spawns inside blocks.
+- v290: each arrow now starts at the point where the line to the target leaves the building's hitbox (inflated 0.8), so it never touches the building. Same-line direction as before.
+- Check: Castle / Watch Tower vs Dummy Target: arrows should leave the building and hit the dummy (damage numbers above it); no arrows left hanging. Server log line "[aoe2] CASTLE at ... fires at ..." (v287) is printed once per building; send latest.log if arrows still hang or the dummy takes no damage.
+
+## v291 - Gates, tower focus fire, flicker switch (UNTESTED, not compiled)
+- v287 log: CASTLE/KEEP did fire at the Dummy Target (server log "[aoe2] CASTLE ... fires at ... dummy_target"), so automatic fire works.
+- Gates: found why they never opened: the block entity of a gate had NO ticker (OwnedBlock.getTicker only allowed buildings that train/research or defend), so GateLogic never ran and the gate stayed closed. Fixed. The gate is also wider: 8 blocks wide (was 6), opening 4 wide x 4 high (was 2 x 3); both gates regenerated (new template + icon). OLD placed gates keep the old shape: place new ones.
+- Tower focus fire: towers / Keep / Bombard Tower / Castle can now be selected (click them; before only buildings with a menu could be). With one selected, right-click an enemy (e.g. Dummy Target) to make it the building's priority target for 20 s (message "Focus fire ordered."; red lines from the building to the target). Right-click on the ground still sets the rally point for the Castle.
+- Flicker while moving the camera: the "hidden behind a building" outline is now OFF by default (config/aoe2-client.toml -> occlusionGlow = false). If units still flash while panning with this off, the outline was not the cause: tell me whether it is the whole unit or only the colour/outline, own or enemy units, and whether trees/terrain also blink.
+- Check: place a Palisade Gate and a Stone Gate, walk units through; select a Watch Tower, right-click the Dummy Target.
+
+## v292 - Civ info screen compacted like the tech tree images (UNTESTED, not compiled)
+- The Civ info screen (small button, top right of the command screen) -> "Tech tree" tab is now a window up to 720 x 420 that scales with the screen, with one CARD per building (3 columns, cards packed into the shortest column), 16 px icons: units first, then techs. Green frame = available, gold frame + star = only your civ has it, dimmed + red X = not in your tech tree. Hover an icon for its name (gold / green / red). Scroll with the wheel if it does not all fit (small windows / high GUI scale).
+- "Only your civ" is computed from the civ data: every other civ lacks the item. The Bonus tab is unchanged except it uses the larger window.
+- Check: open it for a civ with many unique items (Chinese, Byzantines, Celts) and one with few; check nothing overlaps at GUI scale 2 and 3 and the star/X are readable.
+
+## v293 - Militia-line icons (UNTESTED, not compiled)
+- New art for Militia, Man-at-Arms, Long Swordsman, Two-Handed Swordsman, Champion (tools/art_override/portrait_*.png).
+- Check: open the Barracks training menu and the civ info screen; icons should show the new helmets/faces with tier diamonds.
+
+## v294 - Spearman and Halberdier icons (UNTESTED, not compiled)
+- New art for Spearman and Halberdier. Pikeman still old/unchanged.
+
+## v295 - Crossbowman icon (UNTESTED, not compiled)
+- New art for Crossbowman only (Archer, Arbalester unchanged).
+
+## v296 - Smoke Bomber icon (UNTESTED, not compiled)
+- New art for the Mongol Smoke Bomber only.
+
+## v297 - Fire Lancer + Elite Fire Lancer icons (UNTESTED, not compiled)
+
+## v298 - Woad Raider + Elite Woad Raider icons (UNTESTED, not compiled)
+
+## v299 - trade_cart icon + flicker diagnostics (UNTESTED, not compiled)
+- Fixed missing aoe2:textures/gui/unit/trade_cart.png (log error in civ info screen).
+- New FlickerDiag: while RTS camera is on, logs "[FlickerDiag] LEAVE/JOIN <unit> ... distFocus distPlayer reason" for units removed/re-added on the client. If flickering units show LEAVE+JOIN pairs, the cause is server entity tracking, not rendering.
+
+## v300 - civ info filter, upgrade icons, Byzantines, gates/walls (UNTESTED, not compiled)
+- Civ info screen hides units/techs that only one OTHER civ has (their unique units/techs).
+- Byzantines no longer have Parthian Tactics (aoe2_civs.py MIL_LACKS, Civ.java regenerated).
+- Upgrade icons regenerated from the new unit art (build_all.py).
+- Gates/walls: now selectable by click in RTS (bottom panel shows their name + HP); towers/houses got titles too.
+- Gate panel button cycles Auto / Held open / Held shut (new packet GateMode, saved in NBT). Opening/closing now also spawns cloud/poof particles plus the door sound.
+
+## v301 - looping match music (UNTESTED, not compiled)
+- match_start music now loops for the whole RTS match (client/MatchMusic.java); server no longer sends the one-shot sound. Stops when the match ends / lobby / leaving the world. Volume follows the Music slider.
+
+## v302 - University grid, map border guard, animal fog hysteresis (UNTESTED, not compiled)
+- Building panel grid grows to the screen width / shrinks cells (min 14px) so every University tech is shown and clickable.
+- RTS camera focus is clamped to the world border; new BorderGuard pushes units/villagers/carts/animals back inside the border every 0.5 s (works with border effect off).
+- Fog: entities keep being drawn within 5 blocks outside the vision edge once seen (animal edge flicker). FlickerDiag now also logs animals (LEAVE/JOIN).
+
+## v303 - controllable Trade Carts, vertical upgrade lines in civ info (UNTESTED, not compiled)
+- Trade Carts can be selected (click / box / Ctrl+A) and ordered to move with right-click. While under manual control they stop auto-trading; they resume once parked within 14 blocks of one of your Markets.
+- Civ info screen: unit lines are vertical columns, lowest tier on top, highest at the bottom, with a down arrow between tiers.
+
+## v304 - occlusion outline back on, edge flicker mixin (UNTESTED, not compiled)
+- Units/villagers hidden behind buildings/trees get an outline in their player's colour again, enemies too. New config key `occlusionOutline` (default true) in aoe2-client.toml; the old `occlusionGlow` key is ignored. While the camera moves the last outline state is kept.
+- New EntityRenderDispatcherMixin: with the ortho RTS camera no entity near the view is frustum-culled (covers mount horses, animals) to stop edge flicker.
+- FlickerDiag ignores the first 20 s of RTS camera (match-start spawn burst filled the old log).
+
+## v305 - minimap markers (UNTESTED, not compiled)
+- Construction-site markers use the owner's colour instead of grey; building squares drawn at 60% size; unit dots shrunk (r=0: 1px + 1px border) in both minimap styles.
+
+## v306 - melee attack display (UNTESTED, not compiled)
+- Vanilla does not sync generic.attack_damage to clients, so every melee unit showed "Attack 1". UnitStats.attack now computes base + main-hand weapon modifiers + Blacksmith melee bonus. (Real damage was already correct server-side.)
+
+## v307 - stat display includes civ bonuses (UNTESTED, not compiled)
+- Melee attack = (base + weapon + Blacksmith) x (1 + civ damage bonus); ranged range also includes the civ range bonus. HP, armor, pierce armor, speed already come from synced attributes (they update on unit/Blacksmith upgrades).
+
+## v308 - University slots, minimap colours, civ info of other civs (UNTESTED, not compiled)
+- Chemistry and Bombard Tower get their own University slot (shown dimmed with the reason until the prerequisite is researched) instead of sharing Ballistics' / Guard Tower's slot.
+- Minimap: owner colour now falls back to the lobby colour slot / colours learned from the owner's units; footprints in the rotated map are opaque squares with a black border.
+- Civ info: < > buttons cycle through every civ (selection kept). Hovering a unit shows HP/attack/armor/speed/range etc., hovering a tech shows cost + description.
+
+## v309 - civ info: civ list bar (UNTESTED, not compiled)
+- The < > buttons are replaced by a vertical bar of civ buttons (name + icon) on the left, like the civ select screen; the selected civ is greyed. Content moved right by 104 px.
+
+## v310 (UNTESTED)
+- Attack alert: sound + minimap border flashes red + shrinking red square at attack spot (both minimap styles). Neutral attackers now alert too; cooldown 5s; log line "[aoe2] AttackAlert".
+
+## v311 (UNTESTED)
+- Minimap building squares never grey (team chat colour / UUID-stable fallback colour).
+- Chu Ko Nu / Elite: 3 arrows fanned +-8 degrees (visible volley).
+
+## v312 (UNTESTED)
+- Chemistry no longer needs Ballistics.
+- Thrown axe sits still when stuck in the ground (spin uses position delta).
+- Building prerequisites: Archery Range/Stable need Barracks, Market needs Mill, Siege Workshop needs Blacksmith (server check in BuildingItem + red tooltip line). Age-up already needs 2 different buildings of previous Age.
+
+## v313 (UNTESTED)
+- New icons: War Engineer, Huo Hu (Tiger) Gunner.
+
+## v314 (UNTESTED)
+- New icons: Mangudai, Elite Mangudai.
+
+## v315 (UNTESTED)
+- New icons: Cataphract, Elite Cataphract.
+
+## v316 (UNTESTED)
+- Parthian Tactics icon redrawn (horse archer shooting backwards).
+
+## v317 (UNTESTED)
+- Parthian Tactics icon now uses the supplied art (tools/art_tech/parthian_tactics.png; tech art lives in tools/art_tech, not art_override).
+
+## v318 (UNTESTED)
+- Lobby: Open to LAN is now a normal-size cell in the settings grid (shorter label, hint in tooltip) so it no longer overlaps the bottom buttons.
+
+## v319 (UNTESTED)
+- ROOT CAUSE of grey minimap buildings: OwnedBlockEntity / ConstructionSiteBlockEntity never synced to the client (owner always null). Added getUpdateTag/getUpdatePacket + sendBlockUpdated on setOwner/start. Check: minimap squares now player coloured (own = lobby colour).
+- Occlusion outline hysteresis: on after 2 consecutive checks, off after 6 (less flicker along building edges).
+
+## v320 (UNTESTED)
+- Vanilla tutorial toast (Find a tree) switched off by the mod (tutorialStep=NONE).
+
+## v321 (UNTESTED)
+- Gold/stone deposits get a 1.5-block-tall collision box (like fences): nobody can jump on / climb over piles.
+- Gold and stone miners work within 2.5 blocks of the block (was 5 for every job).
+
+## v322 (UNTESTED)
+- Canopy leaves vanish quickly after a tree is chopped (world/LeafDecay: scans at +0.6/2/4.5 s, removes DISTANCE=7 non-persistent leaves, 8 per tick).
+
+## v323 (UNTESTED)
+- NEW MAP "RoN Arabia" (create world > Age of Empires II... > RoN Arabia, 304x304, 4 players; baked from the fan-made tribute map, see tools/ron_import/README.md).
+  Check: world generates (sand, mounds, spruce forests, gold/stone mines, pumpkin patches), 4 starts (slots 0/1 opposite), lobby preview, TCs placed flat, no trees on start areas, border at 304.
+- Pumpkins / melons / carved pumpkins count as a berry patch: villagers forage them (12 food each), click shows patch total, orange / green on minimap.
+
+## v324 (UNTESTED)
+- Flicker fix attempt: LevelRendererMixin forces vanilla's isChunkCompiled check to true in the ortho RTS camera (entities no longer skipped while their chunk section recompiles after leaf decay / felling / building).
+- RTS camera log line now ends with uncompiledFixed=N distCulled=M (N>0 means this was the cause; M>0 means entities were dropped by view distance). Send latest.log if units still flicker, and say which units / where on screen.
+
+## v325 (UNTESTED)
+- Franks and Byzantines no longer get Bloodlines (Stable tech hidden / locked for them); other civs unchanged.
+- Yeomen (Britons) now gives +2 blocks range to Skirmishers (all tiers) as well as foot archers; description updated.
+
+## v326 (UNTESTED)
+- New user-made icons: Scorpion, Heavy Scorpion, Elite Steppe Lancer, Paladin (portrait_*.png + CROP_FRAC). Check the unit icons in the build menus / unit panel.
+
+## v327 (UNTESTED)
+- New user-made Arbalester icon (watermark removed, CROP_FRAC squared).
+
+## v328 (UNTESTED)
+- New user-made Bombard Cannon icon.
+
+## v329 (UNTESTED)
+- NEW CIV: Japanese (lobby civ list now has 8). Bonuses: infantry attack 33% faster from Feudal; Mill / Lumber Camp / Mining Camp 50% cheaper; Cavalry Archers +0.7 dmg vs archers (not Skirmishers).
+  Not implemented: Fishing Ships, Galley team bonus (no ships).
+- Samurai (Castle, 60F 30G) + Elite Samurai (Castle upgrade, 1000F 600G): x2.2 / x2.4 damage vs other civs' unique units. Armor + katana art from tools/art_override (armor built by tools/art_staging/samurai/gen_samurai_armor.py). Icon is the default generated one until the user's art arrives.
+- Yasama (Castle Age): Watch / Guard Tower and Keep fire 2 extra arrows. Kataparuto (Imperial): Trebuchet packs/unpacks 4x faster and fires 33% faster. Prices are guesses.
+- Tech tree: lacks Hussar, Paladin, Camels, Steppe Lancer, Mounted Crossbowman line, Cranequins, Siege Ram, Siege Onager, Bombard Cannon, Plate Barding, Architecture, Bombard Tower, Heresy, Herbal Medicine, Sappers, Crop Rotation, Stone Shaft Mining, Guilds.
+- Also in this build since v324: flicker fix attempt (isChunkCompiled), Bloodlines removed for Franks/Byzantines, Yeomen affects Skirmishers.
+
+## v330 (UNTESTED)
+- New user-made Samurai and Elite Samurai icons.
+
+## v331 (UNTESTED)
+- Japanese civ icon replaced with the user's tomoe shield (tools/art_civ/japanese.png, auto circle-cropped to 32x32 by gen_civs.py; any civ can be overridden the same way).
+
+## v332 (UNTESTED)
+- NEW UNIT: Ninja (Japanese, Barracks, Castle Age, 45F 25G, 28 HP, fast) and Elite Ninja (Barracks upgrade, Imperial, 700F 450G, 36 HP). Placeholder armor/weapon art until the user's art arrives; icons are the user's.
+  Ninja hits x2.0 (Elite x2.2) vs Scout / Light Cavalry / Hussar, Spearman / Pikeman / Halberdier, Skirmisher / Elite Skirmisher. Against Skirmishers it throws shuriken (3-9 blocks) while closing in, then slashes.
+  Check: Barracks menu (Japanese only, hidden for other civs), shuriken flight + damage, x2 hit numbers, Elite upgrade at Barracks.
+
+## v333 (UNTESTED)
+- User art for Ninja / Elite Ninja ninjato and shuriken (held weapon + thrown projectile sprites).
+
+## v334 (UNTESTED)
+- Ninja / Elite Ninja armour textures built from the user's reference sheets (tools/art_staging/ninja/gen_ninja_armor.py): hood + mask, crossed wraps, navy (Elite: crimson) sash, studded bracers, leg wraps; Elite adds gold trim, steel pauldrons / greaves, shuriken bandolier.
+
+## v335 (UNTESTED)
+- Tools only: tech-tree images now mark Ninja / Elite Ninja as Japanese-unique (aoe2_civs.CIV_ONLY_UPGRADES); no gameplay change.
+
+## v336 (UNTESTED)
+- NEW UNIT: Ashigaru (Japanese, Archery Range, Imperial Age, 40F 40G, 54s) REPLACES the Hand Cannoneer for Japanese (Hand Cannoneer now in Japanese lacks; other civs lack Ashigaru).
+  vs Hand Cannoneer: 7.2 dmg (HC 9.0), reload 60 ticks (HC 70), spread 3 (HC 1), 22 HP (HC 20), ~15% cheaper. Same "cannoneer" tag (Ballistics/Chemistry/smithy upgrades apply), NOT infantry (no Japanese infantry attack bonus). No Elite, no volley bonus.
+  Art: user's icon, matchlock musket sprite, armour built from the reference sheet (tools/art_staging/ashigaru/gen_ashigaru_armor.py).
+  Check: Archery Range menu (Japanese only; HC hidden), musket in hand, jingasa/cuirass/greaves on the unit, shot smoke/damage, tech tree image.
+
+## v337 (UNTESTED)
+- NEW UNIT: Taiko Drummer (Japanese support, Barracks, Imperial Age only, 35F 60G, 30 HP, 0/0 armor). Fights no one, avoids monsters. Beats a war drum: Japanese infantry (+ spearman/pike line) within 8 blocks of the owner attack +12% faster (additive with the +33% Japanese infantry bonus; does not stack with more drummers). Beat = base-drum sound + note particles + arm swing once per second, only while at least one infantry unit is in range.
+  Art: user's icon, bachi sticks, armour built from the sheet (tools/art_staging/taiko/gen_taiko_armor.py: hair + crimson hachimaki, indigo hanten with drum on the chest, black wrist/leg wraps).
+  Check: Barracks menu (Japanese only, Imperial only), aura visibly speeds up Samurai/Ninja swings, no stacking, drummer does not wander into fights.
+
+## v338 (UNTESTED)
+- Support units now show a ring on the ground (RTS camera only) marking their reach: Taiko Drummer 8 blocks (gold), Oriflamme Bearer 8 (red), Carnyx Player 10 (green), Smoke Bomber 18 = throw range (grey). Only your own units; faint when unselected, bright when selected.
+  New: client/SupportAuraRenderer.java, AoeUnitEntity.auraRadius(). Check: ring size matches the real buff range, no flicker/z-fighting on slopes, no ring for enemy units.
+
+## v339 (UNTESTED)
+- University no longer requires a Market (Techs.requiredBuilding). Market still needs Mill, Siege Workshop still needs Blacksmith.
+- Flicker after clicking the minimap: log v338 showed distCulled jumping 0 -> ~1300 per 5 s right after minimap jumps. Cause: the ortho camera sits 64 blocks from the focus point, and vanilla Entity.shouldRender culls units farther than ~64 x hitbox size (~67) from the camera, so units a few blocks below / behind the focus point (new terrain height) popped in and out. Fix: inside the RTS focus radius the distance check is skipped too (EntityRenderDispatcherMixin). distCulled in the log now = how many of those were rescued per 5 s, not a problem.
+  Check: click around the minimap on hills/valleys, units must stay steady.
+
+## v340 (UNTESTED)
+- Bottom-panel unit stats: the Pierce Armor box was showing the MELEE armor value (CommandScreen used armorValue() for both boxes), so e.g. Huskarl (0 melee / 6 pierce) displayed 0 pierce. It now reads the real pierce armor attribute (UnitStats.pierceValue). Gameplay damage was already using the correct pierce value (ArmorEvents), this was display only.
+  Check: select Huskarl (expect 0 / 6), Elite Huskarl (0 / 8), Knight (2 / 2), Skirmisher (0 / 3), Samurai (1 / 1) and after Blacksmith armour techs both boxes rise correctly.
+
+## v341 (UNTESTED)
+- NEW: Asian architecture set for House, Barracks, Archery Range (same footprint and core position as the normal ones), used when the building owner is Japanese, Chinese or Mongols. Red mangrove pillars, calcite walls, two-tier hip roofs (dark-prismarine lower tier, deepslate-tile upper tier) with stone-brick "horns" at the corners, lanterns, racks, dummies, targets, team-colour banners (blue_wool, recoloured as before).
+  Mechanism: tools/asian_buildings.py -> data/aoe2/buildings/<id>_asia.json; BuildingTemplate.get(server, building, variant) falls back to the normal template when no _asia file exists; the construction site stores the variant ("Variant" NBT) so a half-built site keeps its set; buildInstantly (map start / cheats) picks it by the owner's civ. Only picked when the owner is online (otherwise the normal set).
+  Preview of the blocks: `python3 tools/preview_asia.py out.png [yaw]` (isometric render, approximate colours).
+  Check: place a House / Barracks / Archery Range as Japanese, Chinese, Mongols (Asian look) and as Britons etc. (old look); doors open (units come out of Barracks / Archery Range), build-up layers look right, cancelling a site cleans up correctly, roof blocks not floating/missing.
+  Not done yet: other buildings (Town Center, Mill, camps, Stable, Blacksmith, Market, Monastery, University, Siege Workshop) and the Castle keep the normal set.
+
+## v342 (UNTESTED)
+- NEW: Asian set also for Town Center (11x10x11, stone platform with railings, two-tier roof, small watchtower in the back-right corner, hall door at x4..6 with steps), Lumber Camp, Mining Camp and Mill (5x5x5 / 5x5x5 / 5x7x5, open four-post pavilions with tiled roofs; Mill has a gable roof, grindstone, hay racks). Same footprints and core positions as the normal ones; used for Japanese / Chinese / Mongols when the owner is online.
+  Check: start a map as Japanese (the starting Town Center is built by buildInstantly -> should be Asian), place camps/mill as Asian and non-Asian civ; units can still reach the core and drop off (Town Center door, Mill side openings, camp fronts); farms around Mill/TC still place; Town Center railings do not trap units; tower does not overlap neighbours.
+  Preview: `python3 tools/preview_asia.py out.png`.
+  Not done: Stable, Blacksmith, Market, Monastery, University, Siege Workshop, Castle (normal set).
+
+
+## v343 (UNTESTED)
+- NEW: Asian set for the remaining buildings: Stable (9x7x7), Blacksmith (9x10x11, forge + chimney behind), Market (15x12x11, red / light-blue wool stalls, two-tier gatehouse at the back, fence ring), Monastery (15x14x13, two halls + 4-tier pagoda, gate), University (15x11x13, back hall with bookshelves, front range with gate, observatory with copper sphere + lightning rod on the right), Siege Workshop (15x13x13, open pillared hall, green hip roof + grey gable on top, forge, engine frames). Castle and walls/towers/gates keep the normal set. Same footprints and core positions; used for Japanese / Chinese / Mongols when the owner is online.
+  New roof helpers in tools/asian_buildings.py: gable() / gable_fill().
+  Check: place each as an Asian civ and as a non-Asian civ; units trained from Stable / Siege Workshop / Monastery appear outside and can walk away (railings in Market / Monastery are only around the edge); villagers can still deliver / research; no floating blocks while a site is being built layer by layer; block states valid (lava_cauldron, lightning_rod, potted_oak_sapling, spruce_trapdoor open, furnace lit).
+  Only Castle (and defensive structures) remain without an Asian variant.
+
+
+## v344 (UNTESTED)
+- NEW: Garrison (AoE2 table). Town Center 15 / Castle 20 / Watch-Guard Tower-Keep 5 take villagers, infantry, foot archers, monks (Castle also cavalry / cavalry archers; towers + TC refuse mounted units and siege). Military buildings (Barracks, Archery Range, Stable, Siege Workshop) hold 10 units trained there: select the building, right-click ON the building itself to set the rally onto it -> new units are stored directly inside instead of walking out. Rams (Battering 4 / Capped 5 / Siege 6, Fork Cart 4 / Heavy 5) take villagers, infantry, foot archers.
+  Orders: select units, right-click own TC / Castle / tower (villagers: Ctrl + right-click) -> they walk to the edge and vanish inside; right-click own ram with infantry/villagers/foot archers selected -> they board. Unload: select the building, click the green "Garrison n/N" line in the bottom panel or press U; with rams selected, U unloads them. Garrisoned units stay in the population count and are saved in the building / ram NBT; when the building collapses or the ram dies everyone pops out.
+  Effects: extra arrows = floor(total ranged DPS inside / building shot damage), villager = 2.5 DPS, capped TC 10 / Castle 20 / towers base + 4 (melee infantry and cavalry add nothing). Town Center now shoots 1 base arrow at enemies in 24 blocks. Heal: towers 0.1 HP/s, Castle 0.2 HP/s (x0.55 mod HP scale), Herbal Medicine x6, TC and rams no heal. Rams: each infantry / villager inside +10% speed and +10 building damage (foot archers give nothing).
+  Check: enter / exit TC with 15 villagers (pop count must not change, none lost on /reload or relog); archers in a tower -> more arrows per volley; cavalry ride out with a fresh horse; kill the TC -> units spawn outside; ram with 6 infantry is visibly faster and breaks buildings quicker; ram killed -> riders appear.
+  Not implemented (no such content in the mod): Monastery relics, Khmer House, Folwark, Harbor, Transport Ship, Siege Tower, Hussite Wagon, Krepost / Donjon, Teutons TC heal.
+
+
+## v345 (UNTESTED)
+- RENAME: the mod is now called "Rise of Cubic Empire" everywhere the player sees it (mod list name/description, pack.mcmeta, creative tab, key bindings category, world-type entry and menu title, map names, lobby message, a few tooltips that mentioned AoE2). Mod id `aoe2`, package names, lang keys, `/aoe2` commands and the `[aoe2 vNNN]` log tag are unchanged, so existing worlds keep working.
+  Check: Mods screen shows the new name; creative tab title; Controls screen category; Create New World -> World Type entry + menu title; map list names are not cut off (they are longer now: "Rise of Cubic Empire: Arabia (Small, 4 players)").
+
+
+## v346 (UNTESTED)
+- FIX: compile error in ConstructionSiteBlockEntity.serverTick (static method used the instance field `variant`; now `be.variant`). It came from the Asian-variant change (v341+), so v341-v345 did not compile.
+
+
+## v347 (UNTESTED)
+- FIX (camera stutter while scrolling): the RTS camera height followed the AVERAGE heightmap of a 3x3 grid, so scrolling over tall buildings / trunks made the target height jump by several blocks and the camera bobbed. Now it samples a 5x5 grid (4 blocks apart), takes the lower quartile (≈ ground), lets the target rise at most 2.5 blocks above the current height, and smooths by velocity (soft start). Minimap jumps (>12 blocks) still snap.
+- NEW diagnostic: latest.log prints `frame hitch N ms while scrolling (...)` (max once per second) whenever a render frame takes >60 ms while the camera is moving. If the stutter remains, send the log: the lines tell whether it is frame-time hitches (chunk meshing / server load) or something else.
+  Check: scroll over the Town Center / Castle / forests; the view should no longer bob up and down.
+
+
+## v348 (UNTESTED)
+- UI: the bottom info block (name, stats, queue, garrison line; for single units, groups, villagers and every building) now sits on a dark translucent framed backdrop so the text is readable over sand / grass / buildings. Backdrop spans from the info column to infoX+192 (clamped to the minimap edge), card top to screen bottom.
+  Check: select a Keep / Town Center / Barracks, a single unit, a villager (with carry box), a mixed group of 6 types: text fully inside the frame, nothing clipped, grid / queue clicks still work.
+
+
+## v349 (UNTESTED)
+- INVESTIGATION (blank blue screen after sending a Scout far away; the v348 log has no exception, but focusY stays 83.0 and no entities are rendered -> the client has no terrain around the camera focus). Not yet root-caused; this build adds diagnostics + a retry:
+  - Client: when the 5x5 height sampling finds < 9 terrain samples for 0.8 s, the screen shows "Loading terrain..." and latest.log prints `no terrain near focus (x, z): focusChunkLoaded=... player=(...) distToPlayer=... worldBorder=[...]` every 3 s.
+  - Client: while terrain is missing, the recenter request (player teleport so the chunks load) is re-sent even if the player is only >12 blocks from the focus (was: only >40).
+  - Server: logs every RtsRecenter (`recenter: player -> ...`), refusals outside the world border, and refuses to teleport the player into a void column (no blocks) with a WARN.
+  Check: send a Scout to the far south island, scroll the camera there. If the screen is still blank, send latest.log: the `no terrain near focus` / `recenter` lines tell whether the chunks never arrive (server / teleport), the target is void, or it is outside the border.
+
+
+## v350 (UNTESTED)
+- NEW: starting hunt around every player (all maps, including RoN Arabia tribute): 2 wild boars (one pair, 22-30 blocks from the Town Center) + 3-5 deer in one or two small herds (20-34 blocks) + 0-2 random strays (boar or deer, 38-58 blocks). Max 9 animals per player, spawned in MapEvents.setUpStart after the sheep. Spots over water / non-solid ground / the world border are skipped (6 tries each).
+  Check: start a match on RoN Arabia and a generated Arabia map: animals appear around the Town Center (not inside buildings / water), villagers can hunt them, numbers are not excessive with 2-4 players.
+
+## v351 (UNTESTED)
+- FIX: the "Loading terrain..." text no longer appears while terrain is visible. Now only shown when fewer than 9 of the 25 height samples around the focus point are loaded (before it also compared against the player's height).
+  Check: start a match, scroll around, send a Scout far away: no false text over visible terrain; if the screen is truly blank the text appears and the log shows "no terrain near focus".
+- NEW: soldiers / villagers / trade carts are moved off pumpkin, melon and carved pumpkin blocks (same guard as leaves: LeafGuard, every 3 ticks) and these blocks are no longer valid ground when picking a safe spot.
+  Check: walk units through a pumpkin/melon field: they should not stay on top (they may briefly hop and get put back beside); villagers can still harvest them.
+- NEW: minimap: hunt animals, unowned (no-team) units are 2x2 dots without border; unowned buildings are smaller (min 2-3 px, 0 extra in the square minimap).
+
+## v352 (UNTESTED)
+- CHANGE: the "Loading terrain..." text is now a small grey label (with a dark backdrop) at the top-left, under the resource bar, instead of white text in the middle of the screen.
+
+## v353 (UNTESTED)
+- NEW: whole-map preload (client/MapPreload): when the RTS camera is on, render distance and simulation distance are raised to cover the whole map border from any player position (map size/16 + 2 chunks, 12..32). The integrated server follows these client options each tick. The player's original values are restored on leaving the world. Log: "map preload: view distance A -> B".
+  Check: start a RoN Arabia / Arabia match, send a Scout far away and jump with the minimap: no blank screen, no "Loading terrain...". Units/fields far from the camera keep working (simulation distance). Watch memory/FPS on the 384 map (view distance 26).
+  Not done: dedicated servers still need view-distance=25 / simulation-distance=25 in server.properties (as Reign of Nether recommends).
+- CHANGE: fog of war: unexplored areas are now ~80% dark (terrain faintly visible) instead of pure black; explored-but-not-visible stays 50%.
+
+## v354 (UNTESTED)
+- DIAG: when a military unit entity is destroyed on the server, the log prints "unit removed: <id> id=<n> reason=<KILLED|DISCARDED|...> pos=(x, y, z) hp=.. lastDamage=<source>" (to find out why a Scout vanished: killed by void/outside world, by an enemy, or discarded).
+
+## v355 (UNTESTED)
+- FIX (root cause of "samples=0" / permanent "Loading terrain..."): the camera and minimap-move read ground height with Heightmap MOTION_BLOCKING_NO_LEAVES, which the server never sends to the client (client chunks only get MOTION_BLOCKING / WORLD_SURFACE), so every sample was "void" and the camera focus height stayed at the start height (75). Now uses MOTION_BLOCKING (lower-quartile of a 5x5 grid still ignores most roofs). Side effect: the camera now really follows the ground height (smoothed), also over forests a little.
+  Check: scroll over hills / the south island: camera height follows the ground, no "Loading terrain..." label when terrain is visible.
+- FIX: Scout vanished at 175 blocks from the player (FlickerDiag "LEAVE scout_cavalry ... reason=DISCARDED" = the entity went out of tracking range 10 chunks and the client dropped it; the player body was NOT moved to the camera because no recenter happened, see below). Entity tracking range of villagers, trade carts, game and all military units is now 20 chunks (capped by the server view distance).
+- DIAG: log lines "recenter request sent: focus=.. player=.." (client) and "recenter ignored: play style is not RTS" (server). In the v354 log there was NO recenter at all even at 180 blocks from the camera: this must be found. Send latest.log again after scrolling > 40 blocks away from the Town Center.
+
+## v356 (UNTESTED)
+- NEW: scrollable text. Tooltips (hover over the unit portrait, buttons, tech/unit cells in the civ info screen...) now word-wrap to at most 240 px and, when taller than the screen, show only a window of lines with a "↕ a-b / n" footer; scroll them with the mouse wheel (the wheel scrolls the tooltip instead of zooming the camera while such a tooltip is visible). New client/ScrollTip.
+- NEW: Civ info screen: the bonus tab (long bonus lists) is clipped inside its frame and scrolls with the wheel; both tabs get a thin scrollbar. Civ select screen: same for the bonus list.
+  Check: hover the unit portrait of a unit with a long description, scroll; open the civ info (bonuses + tech tree) and the civ select screen with a long civ; resize the window small to force overflow.
+  Not covered yet: other long texts if you still see any overflow, tell me which screen.
+- Seen in the v355 log: no "no terrain near focus" line any more and the camera height follows the ground; the Scout no longer vanishes. No "recenter request sent" line either because the camera never went > 40 blocks from the player in that run: still to check by scrolling far from the Town Center.
+
+## v357 (UNTESTED)
+- FIX: the green selection square, health bar and hover tooltip of units were only drawn for units within 90 blocks of the PLAYER body (which does not follow the camera in the log), so a Scout far from the Town Center had no green square. Now the search area is centred on the camera focus point and selected units are always included. myUnits() (idle villager / select-all style commands) now spans 400 blocks around the player (whole map).
+  Check: send a Scout far away, select it there: green square + HP bar; hover other units far from the base.
+
+## v358 - New crossbow art (Gemini) + own weapon for Heavy Mounted Crossbowman (UNTESTED)
+- New 40x40 pixel art (scaled to 80x80) for `crossbowman_crossbow` and `mounted_crossbowman_crossbow`, 5 frames each (idle, 3 draw stages, loaded); the firework frame was derived by script (red rocket along the bolt). Sources in `tools/art_override/`.
+- Heavy Mounted Crossbowman now has its OWN item `heavy_mounted_crossbowman_crossbow` (before it shared the Mounted one): `ModItems` registration, `tools/gen_heavy_xbow.py` (models, base textures, lang, recipe; added to `build_all.py`), `aoe2_sets.py` weapon id. Recipe: Mounted crossbow + 3 iron ingots. Summon card recipe now uses the new crossbow.
+- Check: Crossbowman / Mounted / Heavy Mounted show the new weapon in hand, the draw/loaded frames change while shooting, the firework frame looks OK, no "missing model" in the log, Heavy Mounted still spawns and shoots.
+
+## v359 - New Arbalester crossbow art (Gemini) (UNTESTED)
+- `arbalester_crossbow` + `_pulling_0/1/2` + `_arrow` + `_firework` from the new sheet (40x40, scaled to 80x80; the sheet was smooth art, so it was box-downscaled and re-quantized to 32 colours, not grid-snapped). Firework frame derived by script. Sources in `tools/art_override/`.
+- Known: the source frame 4 (fully drawn) has an almost invisible string, so it looks bare. Check in game and redraw if it bothers.
+
+## v360 - New Huskarl / Elite Huskarl sword + shield art (Gemini) (UNTESTED)
+- `huskarl_sword`, `elite_huskarl_sword` (32x32, scaled to 64) and the round shields. The shields are dyeable items (layer0 is tinted by the unit colour), so the full-colour art goes into `huskarl_shield_overlay.png` / `elite_huskarl_shield_overlay.png` (not tinted) and layer0 is left transparent.
+- Check: Huskarl holds the blue shield and steel sword, Elite the gold-trim shield and gold-hilt sword; the shield colour does NOT change with the team colour (it is full-colour art); no pink or black squares.
+
+## v361 - New Woad Raider / Samurai / Mangudai weapon art (Gemini) (UNTESTED)
+- Woad Raider + Elite: `woad_raider_axe`, `elite_woad_raider_axe` (32 -> 64 px); the shields are dyeable items, so the full-colour art is in `*_shield_overlay.png` and layer0 is transparent (same as Huskarl, v360).
+- Samurai + Elite: `samurai_katana`, `elite_samurai_katana` (40 -> 80 px). The blades are thin after the downscale.
+- Mangudai + Elite: `mangudai_bow` and `_pulling_0/1/2`, same for `elite_mangudai_bow` (40 -> 80 px). The source idle frame of the Elite bow has no blue paint (it looks like the plain bow); the three drawn frames are blue.
+- Check: each weapon in hand, the bows animate while drawing, no pink or black squares, the shields keep their painted colours whatever the team colour is.
+
+## v362 - New Longbowman / Elite Longbowman bow art (Gemini) (UNTESTED)
+- `longbowman_bow` and `elite_longbowman_bow`, each idle + `_pulling_0/1/2` (64x64; downscaled with finer sampling than the other bows so the 1-2 px string stays unbroken). Same orientation as the Mangudai bows.
+- Check: the long bow looks right in hand, the draw animation changes frames, the string is continuous, no pink or black squares, no watermark left on the Elite frame 4.
+
+## v363 - Farm foundation marker (UNTESTED)
+- When a villager accepts "Build Farm" (button, RTS placement or Shift around a Mill / Town Center) the 5x5 plot is covered with carpet in the player's colour (`FarmPlots.markFoundation`), so the player can see where the farm is going. Each cell's carpet disappears as the villager builds that cell (`FarmPlots.build` already clears the crop layer); leftovers are removed on cancel / timeout / finish (`clearFoundation`) and when the villager is killed mid-order (`VillagerUnit.remove`).
+- Carpet is only placed on empty, solid-floored cells that are not inside a building.
+- Check: order a farm -> a coloured 5x5 carpet appears at once; it vanishes cell by cell as the farmland appears; cancel (villager killed, no wood path) leaves no carpet; units can walk over it; 2 farm orders do not overlap.
+
+## v364 (UNTESTED)
+- Thú hoang (WildGameEntity) giờ có LeafGuard: không đứng trên lá, bí ngô, dưa, bụi dâu (vanilla + DepositBlock); bị đẩy xuống đất.
+- Kiểu RTS (đã chốt ở lobby): Esc mở menu tạm dừng (PauseScreen) rồi tự quay lại màn RTS; G không thoát RTS. Kiểm tra: Esc -> Resume quay về RTS; Esc -> Save and Quit vẫn thoát được.
+
+## v365 (UNTESTED)
+- Monk có skin riêng (tools/skins.py profile "monk"): đầu hói, râu bạc, áo choàng trắng viền đỏ, dây lưng đỏ; không còn giống dân làng.
+
+## v366 (UNTESTED)
+- Icon tài nguyên (HUD, ô mang đồ, giá ruộng, giá xây) vẽ bằng item vanilla: beef / oak log / gold ingot / cobblestone (ResourceHud.draw). Kiểm tra độ nét ở size 10-11 px.
+
+## v367 (UNTESTED)
+- Nhãn phong cách civ (vd Celts: Infantry and Siege Civ) hiện cạnh tên ở CivSelectScreen và đầu tab Bonuses của CivInfoScreen (lang civ.aoe2.<id>.role, en + vi).
+
+## v368 (UNTESTED)
+- Nhãn Chinese đổi thành Archer and Gunpowder Civ.
+
+## v369 (UNTESTED)
+- Kiếm cong Camel Rider / Heavy Camel Rider vẽ lại (art_override camel_rider_scimitar, heavy_camel_rider_scimitar, 64x64).
+
+## v372 (UNTESTED)
+- Màn hình chính: logo Minecraft/edition thay bằng ảnh trong suốt (assets/minecraft/textures/gui/title) + tiêu đề tự vẽ "Rise Of Cubic Empire" (TitleBranding); splash vàng = "Also play Reign Of Nether and AOE2:DE" (assets/minecraft/texts/splashes.txt). Kiểm tra: logo cũ biến mất, splash luôn hiện đúng dòng này, tiêu đề không đè nút.
+
+## v373 (UNTESTED)
+- Tiêu đề màn hình chính dùng ảnh Gemini textures/gui/title_logo.png (996x305) thay chữ tự vẽ; co theo cỡ cửa sổ, không đè hàng nút đầu. Kiểm tra splash vàng không đè logo.
+
+## v377 (UNTESTED)
+- Cranequins chỉ nâng giáp: Mounted + Heavy Mounted Crossbowman +2 giáp xuyên, +1 giáp cận chiến (số liệu ước lượng, như Parthian Tactics). Bỏ +1 tầm và +2 sát thương lên bộ binh (MilTech.total, UnitRangedAttackGoal). Kiểm tra: nghiên cứu Cranequins thì bảng thông tin Kỵ Nỏ hiện giáp tăng; mô tả tech trong menu đã đổi.
+
+## v398 (UNTESTED)
+- Castle kiểu Trung Hoa cho civ Chinese (castle_chinese.json, 19x28x19): tường đá + lỗ châu mai, nhà cổng đỏ có đèn lồng, 4 đình góc mái cong, đại điện chùa 5 tầng đỉnh vàng + cờ đội, sân có giếng. Chinese đặt Castle phải ra mẫu này (Japanese/Mongols vẫn Castle chung); lõi huấn luyện vẫn nằm giữa đại điện, đi qua cổng vào được; xem có tầng nào đè/hở bất thường không.
+
+## v399 (UNTESTED)
+- Castle Trung Hoa chỉnh lại: mái hiên rộng vểnh cong ở 4 góc + đèn lồng treo, xà đỏ dưới mỗi tầng mái, trụ chống + khe bắn (iron bars) + lan can đỏ + cờ đội trên tường, bệ đá và bậc thềm quanh đại điện. Kiểm tra mái không đè cổng/đình, đường từ cổng tới cửa đại điện còn thông.
+
+## v400 (UNTESTED)
+- Castle Trung Hoa v3: đại điện thân tầng cao 4-5 khối (lộ cột đỏ, tường trắng, cửa sổ), thu nhỏ vành mái; 2 đình sau thấp hơn 2 đình trước. Chùa cao tới y26. Xem đại điện có quá cao/lệch so với tường, lõi huấn luyện còn vào được.
+
+## v401 (UNTESTED)
+- Castle Trung Hoa dùng tạm cho cả Japanese và Mongols (castle_asia.json = castle_chinese.json); sau này có castle riêng thì thay file *_asia / thêm variant.
+
+## v402 (UNTESTED)
+- Menu chọn map (Rise of Cubic Empire... ở màn Create World): thay hàng nút bằng một thanh "Tên map ▼"; bấm mở danh sách thả xuống (6 dòng, cuộn chuột khi nhiều map), bấm map để chọn, bấm ngoài để đóng. Kiểm tra danh sách che đúng lên chữ phía dưới, preview đổi theo map, Esc/Use this map vẫn chạy.
+
+## v403 (UNTESTED)
+- Custom map: màn "Rise of Cubic Empire..." có hai nút Standard map / Custom map. Custom: thanh thả xuống liệt kê các save trong thư mục saves (mới nhất trước), nút "Preview map" vẽ ảnh nhìn từ trên xuống từ file region (chỉ save 1.18+), nút "Create world" sao chép save (bỏ playerdata, dữ liệu aoe2_*, thêm aoe2_custom.json) rồi mở thế giới (nếu không tự mở được thì về danh sách thế giới, bấm Play).
+- Vào thế giới Custom: phòng chờ 4 ô, không có ảnh xem trước/biên map; sau Start, mỗi người tự đặt Town Center miễn phí ở bất cứ đâu (chuột trái, không cần dân, chuột phải không hủy được), rồi nhận dân/Scout/cừu/tài nguyên. Kiểm tra: xoay bằng phím, chỗ đặt xấu báo "cannot build here", 2 người đặt gần nhau, thoát vào lại giữa chừng (pendingTc lưu trong MatchData).
+
+## v404 (UNTESTED)
+- Cài đặt: menu Esc có nút "RoCE Settings..." (góc trên trái): tải sẵn cả map bật/tắt + giới hạn chunk, khoảng vẽ đơn vị, chu kỳ minimap, sương mù cập nhật chậm, viền đơn vị bị che, vệt vung vũ khí, ẩn tường biên; hai nút preset (máy yếu / mặc định). Kiểm tra giá trị lưu lại sau khi thoát game, tắt tải sẵn thì render distance trở về giá trị cũ.
+- Sát thương kiểu AoE2 (config chung aoe2DamageFormula, mặc định bật): lên lính / dân = max(1, tấn công - giáp), cận chiến dùng giáp cận chiến, đạn dùng giáp xuyên, tính sau mọi hệ số khắc chế. Thử: Archer bắn Huskarl / Skirmisher phải gần như 1 sát thương; Militia đánh Knight; lính có Blacksmith; tháp / công thành bắn lính. So lại thời gian giết của các cặp đấu chính, xem có cặp nào quá lệch.
+- Vệt vung vũ khí (Better Combat style): kiếm = cung ngang, rìu/chùy = cung dọc, thương = vệt đâm; tắt được trong Settings. Xem hướng cung có khớp chiều tay vung, có bị vẽ xuyên sương mù không.
+- HUD: ô lưới (xây dựng, huấn luyện, công nghệ) và nút lệnh 24 -> 18px; minimap RTS 80..116 -> 64..92px, minimap thường 74 -> 60. Kiểm tra chữ / badge trong ô không bị đè, khung thông tin không chồng lên lưới, bấm minimap vẫn đúng vị trí.
+- Tư thế cung / nỏ: nỏ ôm thấp khi nghỉ, nâng lên khi giao chiến; cung đứng nghiêng người, tay kéo dây lùi theo độ căng. Xem cả kỵ cung và Chu Ko Nu.
+
+## v405 (UNTESTED)
+- Keep: bốn tháp góc có mái nhọn bậc thang (y13-15) + cột cờ; chòi gác giữa nóc lên thêm một tầng cửa kính, mái chóp 3 bậc nhô ra, đỉnh vàng + cờ đội (cao hơn bốn tháp góc). Kích thước giữ 9x18x9. Xem mái không đè lan can nóc, đèn lồng trong chòi.
+
+## v408 (UNTESTED)
+- Sát thương khắc chế kiểu AoE2: phần bonus (giáo/lạc đà vs kỵ binh, xung phong, Samurai...) không bị giáp thường trừ; giáp chỉ trừ phần tấn công thường. Thử: Halberdier đánh Knight / Paladin (giáp 2) - sát thương phải >= tấn công thường (tối thiểu) + bonus; lính thường đánh Champion vẫn ~ min 1. Tắt `aoe2DamageFormula` thì quay lại công thức cũ.
+
+## v409 (UNTESTED)
+- Giáp chống bonus (`unit/BonusArmor.java`): Cataphract giảm 75% phần bonus từ Spearman/Pikeman/Halberdier và Camel (Elite 90%). Thử Halberdier vs Cataphract so với vs Knight - phải gần như chỉ còn sát thương thường. Số chưa kiểm chứng.
+
+## v411 (UNTESTED)
+- Menu xây tách thành hai nút ở hàng nút góc trên phải: xẻng sắt = công trình dân sự (phím B), kiếm sắt = quân sự (Shift+B). Bấm lại nút đang mở thì đóng menu; bấm nút kia thì chuyển ngay. Menu hiện tiêu đề "Dân sự / Quân sự" ở đầu; nút chuyển tab cũ trong menu đã bỏ (lưới của dân làng vẫn giữ nút chuyển). Hàng nút giờ có 6 nút (dịch sang trái 1 ô): kiểm tra không đè lên minimap / chữ tài nguyên, tooltip đúng, Esc đóng menu, rally vẫn hiện khi chọn công trình.
+
+## v412 (UNTESTED)
+- Hai nút xây (xẻng = dân sự B, kiếm = quân sự Shift+B) chuyển xuống góc dưới trái: nằm ngay trên bảng lệnh khi đang chọn gì đó, sát đáy màn hình khi không chọn gì; menu công trình mở ngay phía trên hai nút. Mở menu xây không còn bật cả bảng dưới. Hàng nút góc trên phải trở lại 4 nút (Diplomacy, Idle, Civ info, Rally). Kiểm tra: nút đổi chỗ đúng khi chọn / bỏ chọn, bấm nút không bị coi là bấm xuống đất / chọn lính, khung chat góc dưới trái không bị che nặng.
+
+## v413 (UNTESTED)
+- Ô công trình (menu xây xẻng/kiếm và lưới công trình khi chọn dân làng) thu từ 18 xuống 16px (icon 14px). Ô huấn luyện / công nghệ giữ 18px vì vẽ vật phẩm 16px. Kiểm tra: icon vẫn rõ (Wall / Gate / Keep không lẫn), bấm đúng ô, lưới dân làng không đè khung thông tin / nút Stop-Farm bên phải lưới.
+
+## Xác nhận từ tester (2026-11-11, bản v413)
+- 4 người thử cơ bản "phần 1", chơi map RoN, chưa ghi nhận lỗi.
+- Máy yếu dùng cài đặt thấp (Settings > low-end preset) chạy khá mượt: màn hình cài đặt + preset máy yếu hoạt động.
+- Chưa xác nhận: map 384, Custom map, công thức sát thương mới (cân bằng), hai nút xẻng/kiếm, vệt chém, lâu đài Châu Á.
+
+## v414 (UNTESTED) - Hải quân bước đầu (N1 + N3 trong docs/NAVAL_DESIGN.md)
+Cần bản đồ có nước sâu (>= 2 block, rộng >= 5 block); Arabia không có nước. Thử nhanh: Custom map có biển / hồ, hoặc thế giới thường + trứng / thẻ triệu hồi tàu.
+- **Dock** (150 gỗ, Dark Age, tab quân sự - nút kiếm): đặt lõi trên bờ, cầu tàu tự quay ra phía nước (RTS). Báo đỏ + thông báo khi không đủ nước ("dock_shore") hoặc nước nông / hẹp ("dock_deep"). Bản Châu Âu (nhà thuyền gỗ + cần cẩu) và Châu Á (cổng torii, mái ngói) cho Chinese / Japanese / Mongols. Kiểm tra: dân làng xây được, cọc gỗ đóng xuống đáy, không lấp đất xuống nước, phá Dock xong nước trở lại bình thường.
+- **Tàu** huấn luyện ở Dock từ Feudal: Galley (90 gỗ 30 vàng), Fire Galley (75 gỗ 45 vàng), Hulk (85 gỗ 40 vàng). Hạ thủy ở ô nước sâu gần Dock nhất. Medium Warships (Castle, 150 gỗ 100 vàng) và Heavy Warships (Imperial, 400 gỗ 315 vàng) nâng cả ba dòng, tàu đang có cũng đổi đời.
+- **Di chuyển**: chọn / kéo khung / chuột phải như lính. Tàu quay mũi dần rồi mới tiến, trượt nhẹ khi dừng. Bấm lên bờ: tàu tới ô nước gần nhất rồi dừng. Đường dài (qua cả bản đồ, vòng đảo) đi theo từng chặng: kiểm tra tàu không dừng giữa chừng. Kiểm tra KHÔNG mắc cạn, KHÔNG mất máu khi sát bờ / cầu tàu / chen nhau, chui gầm cầu cao được; bị đẩy vào chỗ cạn thì sau ~3 giây tự về nước sâu.
+- **Chiến đấu / cân bằng** (bảng mô phỏng tay đôi: Fire thắng Galley còn ~65% máu, Hulk thắng Fire còn ~75%, Galley thắng Hulk còn ~25%; đấu gương 13-45 giây): Galley bắn tên tầm 20 / 22 / 24, bắn được lính và (khi ra lệnh) công trình ven bờ; Fire phun lửa sát thân x2 lên dòng Galley; Hulk giáp cận chiến 2 / 3 / 4, x1.5 lên Fire; Galley x1.75 lên Hulk. Blacksmith: Fletching / Bodkin / Bracer + Ballistics / Chemistry áp cho dòng Galley, Forging / Iron Casting / Blast Furnace áp cho dòng Hulk; tàu lửa không hưởng. Tháp / Castle bắn được tàu. Lính cận chiến trên bờ không với tới tàu (có thể đứng chờ ở mép nước).
+- **Hình ảnh**: ba model (galley có mái chèo, fire có ống phun đồng, hulk bầu có lầu), buồm + cờ theo màu người chơi; nhấp nhô nhẹ, buồm căng khi chạy, mái chèo khua; chết thì nghiêng và chìm trong 2 giây. Icon tàu / Dock / công nghệ là hình tạm vẽ bằng code.
+- Chưa có: tàu cá, vận tải, tàu công thành, công nghệ University cho tàu, bonus civ hải quân, giới hạn số tàu.
+
+## v415 (UNTESTED) - Tàu cá (N2)
+- **Fishing Ship** ở Dock từ Dark Age: 75 gỗ, 40 giây, 15 máu, không đánh. Tự đánh cá khi rảnh: tìm bãi cá (fish shoal) còn cá trong 28 block, tới ô nước sâu gần bãi nhất, thả lưới (với tới 7,5 block vì tàu không vào chỗ cạn), đầy khoang (24 Thực) thì về Dock gần nhất của chủ (trong 160 block), hiện chữ "+N Food", rồi quay lại. Bãi cạn thì tự sang bãi khác; quanh đó hết cá thì đem phần đang có về rồi 5 giây tìm lại một lần.
+- Điều khiển: chuột phải tới vùng có cá -> tới nơi tàu tự bắt đầu đánh. Hold = ngừng đánh cá. Không có Dock: tàu đứng chờ, vẫn giữ cá. Chủ thoát game: giữ cá, nộp khi chủ vào lại.
+- **Fishing Lines** (Feudal, 50 thực 100 gỗ) và **Gillnets** (Castle, 100 thực 125 gỗ, cần Fishing Lines) ở Dock: mỗi cái mẻ lưới nhanh hơn ~10% (20 -> 18 -> 16 tick / 8 Thực) và chở thêm 8.
+- Kiểm tra: tốc độ thu so với dân câu cá trên bờ (8 Thực / 24 tick) có hợp lý không; tàu cá có đi vòng vèo / kẹt khi bãi cá sát bờ; bãi nằm sâu trong chỗ cạn (không có nước sâu trong 5 block) sẽ bị bỏ qua; nhiều tàu cùng một bãi; lượng Thực cộng đúng; tàu chiến địch tự đánh tàu cá.
+- Model tàu cá: thuyền nhỏ một buồm (màu người chơi), thùng cá, cần lưới bên mạn phải. Icon tạm.
+
+## v416 (UNTESTED)
+- Icon tàu: tranh vẽ tay (Gemini) cho Fishing Ship, dòng Galley, Fire, Hulk (nguồn nền trong suốt 256px: tools/art_override/portrait_<id>.png, sinh icon 32x32 bằng tools/gen_naval_art.py). Kiểm tra ở ô huấn luyện Dock (14-18px) và thanh chọn: tàu cao nên chiếm dải hẹp, xem có đủ nhận ra từng cấp; icon công nghệ Medium / Heavy Warships dùng lại icon War Galley / Galleon + mũi tên.
+
+## v417 (UNTESTED) — Transport Ship + Catapult / Cannon Galleon
+- Dock giờ huấn luyện thêm: **Transport Ship** (125 gỗ, Feudal), **Catapult Galleon** (150 gỗ 125 vàng, Imperial), **Cannon Galleon** (200 gỗ 150 vàng, Imperial, cần Chemistry). Icon là hình vẽ bằng code (tạm), chưa có tranh Gemini.
+- Lên tàu vận tải: chọn lính / dân làng (kể cả kỵ binh, Monk; không máy công thành), chuột phải vào tàu của mình → họ đi tới bờ gần tàu (tối đa 7 block) và lên tàu, tối đa 20 người. Kiểm tra: người biến mất khỏi thế giới nhưng dân số vẫn tính.
+- Đổ bộ: chọn tàu, dùng nút thả người (như xe ram) → lính ra ở bờ gần nhất (trong 16 block); không có bờ thì giữ nguyên. Tàu bị chìm thì người trên tàu chết.
+- Tàu công thành: tự bắn lính / công trình địch trong tầm (20 / 22 block), tự di chuyển trên nước gần mục tiêu nhất. Siege Engineers và Chemistry áp dụng. Cannon Galleon đạn nhanh, Catapult Galleon nổ rộng hơn. Cần xem: tàu có đứng yên mà không bắn khi công trình quá xa bờ không.
+
+## v418 (UNTESTED) — Elite Cannon Galleon + icon tàu công thành
+- Dock có công nghệ nâng cấp **Elite Cannon Galleon** (Imperial, 525 thức ăn 400 vàng, 60 giây): Cannon Galleon đang có chuyển hết thành bản Elite (60 máu, sát thương 20, tầm 24). Kiểm tra: icon công nghệ có hiện không (có thể là ô trống), tàu cũ đổi đúng loại.
+- Icon tranh vẽ (Gemini) của Catapult Galleon, Cannon Galleon, Elite Cannon Galleon đã cài; Transport Ship vẫn là icon tạm.
+
+## v419 (UNTESTED) — Vikings (giai đoạn 1) + Longship
+- **Civ Vikings** có trong bảng chọn civ (khiên teal-kem). Bonus đã làm: bộ binh +15% máu (thay 10/15/20% theo đời), tàu chiến rẻ 10/15/20% theo đời (menu vẫn hiện giá gốc), Wheelbarrow / Hand Cart miễn phí (nghiên cứu 1 tick), bonus đồng đội Dock rẻ 15% (cho cả đồng minh). Cây công nghệ theo `docs/CIV_VIKINGS.md` (thiếu Halberdier, Thumb Ring, Hussar, Paladin, Lạc Đà, Bloodlines, Husbandry, Keep, Bombard Tower, Arrowslits, Redemption..., không có Cannon Galleon).
+- **Longship / Elite Longship** (Dock, Castle Age; 100 gỗ 50 vàng; Elite 750 thức ăn 475 vàng, 60 s): chỉ Vikings thấy trong menu Dock (7 civ cũ không có). Mỗi loạt 4 mũi tên xoè quạt (1 chính, 3 phụ sát thương 0,5). Chưa có: bonus +9 / +7 vs tàu / công trình, Danes / Saxons / Varangians. Model dùng chung họ galley (chưa có model rồng riêng).
+- CHƯA LÀM: Berserk / Elite Berserk, Chieftains, Bogsveigar, dòng Norse Bowman và dòng bộ binh rìu (Vikings dùng Archer / Militia thường).
+
+## v420 (UNTESTED) — menu hiện đúng giá sau giảm
+- Mọi menu huấn luyện / nghiên cứu (bảng công trình trong HUD RTS, màn TrainScreen) giờ hiện **giá và thời gian thật** như server trừ: Goths (bộ binh -15/20/25/30%), Chinese (công nghệ -5/10/15%), Byzantines (lên Imperial -33%), Franks (tech Mill 0 thức ăn), Vikings (tàu chiến -10/15/20%, Wheelbarrow / Hand Cart 0 tiền, 1 tick), Supplies, Ordonnance Companies. Trước đây hiện giá gốc.
+- Giá xây công trình hiện kèm bonus đồng đội Vikings (Dock -15%, cả đồng minh): client nhận cờ team "vikings" qua sync. Kiểm tra: đồng minh chơi Vikings, Dock của mình hiện 128 gỗ (thay vì 150) và đúng số tiền bị trừ.
+- Chưa đổi: tooltip giá trong màn xem cây công nghệ của civ khác (CivInfoScreen) vẫn là giá gốc.
+
+## v421 (UNTESTED) — Vikings giai đoạn 2: đơn vị riêng + tech riêng
+- **Dòng bộ binh rìu** (Barracks, thay Militia-line cho Vikings): Raider, Axe Raider, Bearded Axeman, Great Axeman, Hirdman; nâng cấp giá như Militia-line. Máu -12%, sát thương +15%, giáp 0/0, chạy nhanh hơn một chút. Gambesons áp dụng. **Dòng cung thủ** (Archery Range, thay Archer-line): Norse Bowman, Hird Bowman, Marksman of the Hird (trâu hơn, chậm hơn, đánh nhẹ hơn). Vikings không còn Militia / Archer line; 8 civ khác không có dòng mới.
+- **Berserk / Elite Berserk** (Castle, 65 thức ăn 25 vàng; Elite 750 thức ăn 550 vàng tại Castle): nhanh, tự hồi ~0,37 máu/giây không cần Monk. Cũng tính là đơn vị riêng (Samurai đánh bonus). Kiểm tra: tự hồi có chạy, icon và giáp/khiên hiện đúng tranh Gemini.
+- **Chieftains** (Castle, 600 thức ăn 450 vàng, 40 s): mọi bộ binh (cả lính giáo) +5 sát thương lên kỵ binh, +4 lên lạc đà (thang mod x0,55); hạ dân làng +5 vàng, Monk hoặc xe buôn +20 vàng. **Bogsveigar** (Imperial, 650 thức ăn 500 vàng, 45 s): cung thủ đi bộ và Longship +1 sát thương tên (0,5 theo thang mod).
+- **Bonus +15% máu bộ binh của Vikings KHÔNG áp cho lính giáo** (cơ chế mới: tag `"!pike"` trong bonus civ). Chieftains vẫn áp cho lính giáo.
+- Chưa có: khiên cho dòng cung thủ (tranh khiên cung thủ chưa dùng), icon riêng 5 đơn vị bộ binh rìu (dùng icon sinh tự động), mô hình rìu / cung có animation riêng, Danes / Saxons / Varangians, bonus +9 / +7 của Longship.
+
+## v422 (UNTESTED) — bonus của Longship
+- Longship / Elite Longship: mũi tên chính +4,5 / +5,5 sát thương lên tàu, mỗi mũi phụ +1,0 (AoE2 +9 / +11, thang mod x0,5); bắn công trình +3,5 / +4,0 (AoE2 +7 / +8). Kiểm tra: bầy Longship hạ Galleon nhanh rõ so với Galleon cùng số lượng; bắn công trình ven bờ có đáng kể không (cần thử cân bằng).
+
+## v423 (UNTESTED) — cân bằng lại dàn cung Bắc Âu
+Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuyên +1/+2 quá mạnh (thắng 100%) nên bỏ. Chỉ số mới: Norse Bowman 18hp, dmg 1.8, bắn 40 tick; Hird Bowman 19hp, 1.8, 50 tick; Marksman of the Hird 23hp, 1.9, 36 tick. Giáp xuyên 0 cả ba. Kỳ vọng: ngang Archer/Crossbowman/Arbalester (~50–60%), Bogsveigar (+0,5) tạo lợi thế rõ.
+- Kiểm: đấu 10v10 Norse vs Archer, Hird vs Crossbowman, Marksman vs Arbalester; thử có/không Bogsveigar.
+
+## v424 (UNTESTED) — khiên cung thủ Bắc Âu + chân dung bộ binh rìu
+- Norse Bowman / Hird Bowman / Marksman of the Hird nay cầm khiên tay trái (item *_shield + overlay, chỉ là trang trí, không đổi chỉ số). Kiểm: khiên hiện đúng trên lính, cung vẫn kéo/bắn bình thường.
+- Chân dung 5 bộ binh rìu (Raider → Hirdman) đã có trong menu huấn luyện/thẻ.
+
+## v425 (UNTESTED) — Varangian Guard cho Vikings, công nghệ hải quân
+- Vikings nay có Varangian Guard / Elite Varangian Guard (Barracks), không còn nằm trong `lacks`.
+- Công nghệ mới: University — Carvel Hull (Đời III, +10% tốc độ mọi tàu), Clinker Construction (Đời IV, thêm +10%), Siphons (Fire Ship +30% sát thương lên tàu), Incendiaries (Fire Ship chìm nổ 4 sát thương trong 4 block; Vikings KHÔNG có). Dock — Careening (+0,5 giáp xuyên mọi tàu), Dry Dock (+0,5 nữa), Shipwright (tàu -20% Gỗ, đóng nhanh 54%; Vikings KHÔNG có). Cần thử: tốc độ tàu đổi, giáp tàu tăng trong thanh chỉ số, giá/thời gian đóng tàu sau Shipwright, Fire Ship nổ lan.
+- Thêm tên/mô tả (EN + VI) cho 4 công nghệ Dock cũ (Fishing Lines, Gillnets, Medium/Heavy Warships) vốn chưa có chuỗi lang.
+
+## v426 (UNTESTED) — Britons: Watchman / Elite Watchman
+- Watchman: Barracks, Castle Age, 50 Thực + 40 Vàng, 26 HP, giáo móc (SpearItem, tầm +2.0), giáp {1,0}. Elite Watchman: nâng cấp ở Barracks Đời IV (500 Thực + 300 Vàng, 45s), 33 HP, giáp {1,1}. Chỉ Britons có (civ khác `lacks`).
+- Bonus (CombatEvents, một hệ số gộp): Scout/Light Cavalry/Hussar x2,2 (Elite x2,4); Knight/Cavalier/Paladin x1,25 (Elite x1,35); thêm 0,5 sát thương (Elite 0,75) cho MỖI điểm giáp xuyên của mục tiêu (cộng như bonus, không bị giáp cận chiến trừ). Bonus giáp Cataphract vẫn áp dụng.
+- Art: giáo, khiên (overlay), chân dung từ Gemini; giáp (mũ/áo/quần/giày) là icon tự sinh tạm. Kiểm: ra lính ở Barracks sau khi lên Castle, khiên + giáo hiện đúng, đấu với Scout/Knight/Skirmisher, nâng Elite; Mongols/Franks... không thấy Watchman.
+
+## v427 (UNTESTED) — cây công nghệ hải quân theo tài liệu 9 civ + Dromon / Lou Chuan / Dragon Ship
+- Fast Fire Ship tách khỏi Heavy Warships thành nâng cấp riêng (Dock, Đời IV, 280F 200G, cần Heavy Warships); Celts, Franks, Goths, Chinese không có. Chinese có Dragon Ship thay thế (340F 260G). Heavy Warships chỉ còn nâng War Galley → Galleon, War Hulk → Carrack. Kiểm: nghiên cứu Heavy rồi Fast Fire, tàu lửa cũ đổi sang đúng loại.
+- `lacks` hải quân từng civ theo `docs/NAVAL_CIV_TREES.md` (Goths / Franks không Heavy Warships; Britons / Mongols / Japanese... thiếu Elite Cannon, Shipwright, Dry Dock, Clinker, Siphons, Incendiaries tùy civ). Goths thêm thiếu Bracer. Catapult Galleon nay CHỈ Vikings có.
+- Tàu mới (icon tạm bằng code): Dromon (Byzantines, Goths; 160G... 160 Gỗ + 110 Vàng, Đời IV, nổ lan), Lou Chuan (Chinese; 220 Gỗ + 200 Vàng, cần Chemistry), Dragon Ship. Kiểm: ra tàu ở Dock đúng civ, bắn công trình ven bờ, Dragon Ship phun lửa như Fast Fire Ship.
+
+## v428 (UNTESTED)
+- Model riêng cho Dromon (máy ném đá + mỏ đồng), Lou Chuan (3 tầng, tháp, 2 buồm, texture ship_cn.png), Dragon Ship (đầu rồng vàng, 2 buồm, ship_cn.png). Kiểm tra: không crash khi spawn, buồm nhuộm màu đội, mái chèo quay, kích thước hợp lý, icon sơn từ tranh Gemini.
+
+## v429 (UNTESTED)
+- Dromon/Lou Chuan/Dragon Ship: model chi tiết hơn (mũi bậc thang, hàng khiên, lỗ châu mai + mái cong, cổ rồng cong + râu + sừng, đuôi cuộn, vây lưng, 4 cặp chèo Dromon/Lou Chuan). Cần ngắm bắn đá nằm ở đầu cần. Lou Chuan size 1.2.
+
+## v430 (UNTESTED)
+- Dromon: buồm latin tam giác chéo (sào chéo từ mũi thấp lên đuôi cao), cột thấp hơn, thêm chèo lái ở đuôi. Kiểm tra buồm nhuộm màu đội và lắc nhẹ khi chạy, không cắt xuyên máy ném đá.
+
+## v431 (UNTESTED)
+- Lou Chuan: dồn lầu 3 tầng về phía lái, buồm đặt trước lầu (z=-10) và sau lầu (z=42) nên không còn xuyên vào khoang; còn 2 cột buồm.
+
+## v432 (UNTESTED)
+- Dragon Ship: chỉ còn 1 cột + 1 buồm nhỏ phía trước, thêm 1 mái rơm cỡ vừa (4 bậc, 4 cột) giữa thuyền; vùng texture rơm mới ở (0,92) trong ship_cn.png.
+
+## v433 (UNTESTED)
+- Franks: đơn vị mới Scara (Stable, Imperial Age, 100F 80G, 50 máu, đứng riêng không nâng cấp từ đâu, tối đa 6 con tính cả hàng đợi ở toà đang xếp). Thử: huấn luyện con thứ 7 phải báo "Unit limit reached"; civ khác không thấy Scara.
+- Goths: tàu Camara (Dock, Feudal, 70W 25G, 22 máu, nhanh, x2 sát thương lên Fishing/Transport Ship; không thay Fire Galley); Dromon của Goths rẻ hơn 10% (Byzantines giữ giá gốc).
+- Camara dùng model riêng (mũi/đuôi cong, 5 khiên mỗi bên, 4 chèo); ShipModel nay quản lý 4 cặp chèo.
+- Art Scara/Camara là bản tự sinh tạm; chờ prompt vũ khí/giáp/icon (người dùng sẽ xin sau).
+
+## v434 (UNTESTED)
+- Scara: art thật (thương, khiên, icon do người dùng gửi, đã cài). Aura mới: Knight / Cavalier / Paladin cùng chủ trong 6 block được +1 sát thương cận chiến (không cộng dồn), vòng aura bán kính 6 hiện như các đơn vị hỗ trợ. Giá tăng lên 140F 110G, 50s. Thử: đứng cạnh Scara, so sát thương Knight có/không có Scara; lùi ra >6 block thì mất buff sau ~1,5s.
+
+## v435 (UNTESTED)
+- Camara (Goths): icon tranh do người dùng gửi (portrait_camara.png); Scara icon cắt gần mặt.
+
+## v436 (UNTESTED)
+- Dựng lại model 4 tàu theo bảng tham chiếu: Dromon (buồm lateen chéo bậc thang, 8 khiên/bên, 7 mái chèo, cần ném có muỗng), Lou Chuan (2 pagoda, máy ném ở mũi, 2 cột buồm), Dragon Ship (đầu rồng 3 bậc, đuôi xoắn, 1 mái rơm + 1 buồm nhỏ), Camara (thân dài hẹp, sừng mũi cao/đuôi thấp, 1 buồm).
+- Kiểm tra: không xuyên cabin, buồm đung đưa quanh tâm, mái chèo không lệch, log `[aoe2 v436]`.
+
+## v437 (UNTESTED)
+- Model mới theo bảng tham chiếu: Fishing (buồm tam giác nghiêng, lưới, thùng, giỏ), Galley/War Galley/Galleon (bục cung thủ mũi, mỏ đồng, 7 khiên + 7 chèo/bên, đài đuôi), Fire Galley/Fire Ship/Fast Fire Ship (2 ống phun đồng, thùng dầu, than, 4 chèo/bên), Hulk/War Hulk/Carrack (bảng thứ 4 là Hulk: thân tròn, ván dựng ở mũi, nhà đuôi, kiện hàng, không chèo). Transport tạm dùng chung model Hulk, chờ bảng riêng.
+- Kiểm tra: tàu Transport không còn dùng model Hulk; log `[aoe2 v437]`; buồm tam giác Fishing đung đưa quanh tâm.
+
+## v438 (UNTESTED)
+- Mỗi biến thể tàu có model riêng (thêm family): War Galley (sàn giữa + cột mũi nhỏ, 9 khiên), Galleon/Elite Cannon Galleon (3 tầng, lỗ pháo, 2 cột, cột xiên mũi), Fire Galley (1 ống phun), Fast Fire Ship (thêm cột mũi), War Hulk (hàng khiên), Carrack (lầu lái cao + cột lái). Transport vẫn dùng model Hulk.
+- Kiểm tra: mỗi id tàu hiện đúng model, không crash khi đăng ký layer; log `[aoe2 v438]`.
+
+## v439 (UNTESTED)
+- Sửa nhầm bảng: bảng có cầu đổ bộ là Transport Ship (family "transport" riêng); Hulk dựng lại theo bảng mới (mũi cong + neo treo, lầu mũi/lái có răng cưa, thúng quan sát trên cột, nắp hầm). War Hulk = Hulk + hàng khiên; Carrack = Hulk + lầu lái thêm tầng + cột lái.
+- Kiểm tra: Transport hiện cầu đổ bộ, Hulk/War Hulk/Carrack đúng model; log `[aoe2 v439]`.
+
+## v440 (UNTESTED)
+- NÚT PHÒNG CHỜ TRONG TRẬN: màn chỉ huy RTS có nút command block (icon mới `lobby.png`, do `tools/gen_cmd_icons.py` sinh) ở GÓC TRÊN PHẢI NGOÀI CÙNG. Bấm: mở `LobbyScreen` ở chế độ xem (bản đồ xem trước, danh sách người chơi, civ/màu/đội), mọi nút đổi cài đặt bị khóa (kể cả chủ phòng), trận vẫn chạy. Nút "Về trận" hoặc Esc quay lại ĐÚNG màn chỉ huy cũ (camera RTS không thoát). Chủ phòng cũng dùng như vậy.
+- CHAT TRONG PHÒNG CHỜ: bấm T hoặc / trong phòng chờ (cả lúc chờ ván lẫn xem giữa trận) mở chat; Enter / Esc xong quay lại phòng chờ.
+- Kiểm tra: nút hiện đúng góc, không đè nút Diplomacy; bấm qua lại nhiều lần không mất camera; có tin nhắn chat vẫn thấy; ván kết thúc / newgame khi đang xem phòng chờ thì không bị kẹt màn hình; chế độ Adventure (không có màn chỉ huy) CHƯA có nút này; log `[aoe2 v440]`.
+
+## v441 (UNTESTED)
+- Quặng kim cương và ngọc lục bảo (cả bản deepslate) giờ cho VÀNG khi đào: 20 vàng mỗi khối, gấp đôi quặng vàng thường (10). Áp dụng cho người chơi đào tay, dân làng và khai thác tự động (đều qua `GatherRates.forBlock`).
+- Kiểm tra: đào Diamond / Emerald ore thấy +20 vàng; quặng vàng thường vẫn +10; dân làng nhận cùng lượng; không nhận thêm vật phẩm kim cương / ngọc rơi ra nếu đã có luật cấm rơi đồ khi đào.

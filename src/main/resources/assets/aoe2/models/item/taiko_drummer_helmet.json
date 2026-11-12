@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/taiko_drummer_helmet",
+    "layer1": "aoe2:item/taiko_drummer_helmet_overlay"
+  }
+}

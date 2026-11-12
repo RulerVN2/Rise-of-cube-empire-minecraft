@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "depleted=false,waterlogged=false": {
+      "model": "aoe2:block/berry_bush"
+    },
+    "depleted=false,waterlogged=true": {
+      "model": "aoe2:block/berry_bush"
+    },
+    "depleted=true,waterlogged=false": {
+      "model": "aoe2:block/berry_bush_depleted"
+    },
+    "depleted=true,waterlogged=true": {
+      "model": "aoe2:block/berry_bush_depleted"
+    }
+  }
+}

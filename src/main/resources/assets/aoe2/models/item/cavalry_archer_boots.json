@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/cavalry_archer_boots",
+    "layer1": "aoe2:item/cavalry_archer_boots_overlay"
+  }
+}

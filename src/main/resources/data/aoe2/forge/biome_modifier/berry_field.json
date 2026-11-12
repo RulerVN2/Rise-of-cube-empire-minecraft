@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#aoe2:berry_biomes",
+  "features": "aoe2:berry_field",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/ninja_chestplate",
+    "layer1": "aoe2:item/ninja_chestplate_overlay"
+  }
+}

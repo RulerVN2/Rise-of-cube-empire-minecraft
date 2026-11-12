@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/halberdier_leggings",
+    "layer1": "aoe2:item/halberdier_leggings_overlay"
+  }
+}

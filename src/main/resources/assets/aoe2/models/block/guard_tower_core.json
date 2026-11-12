@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "aoe2:block/guard_tower_core_top",
+    "bottom": "aoe2:block/guard_tower_core_bottom",
+    "side": "aoe2:block/guard_tower_core_side"
+  }
+}

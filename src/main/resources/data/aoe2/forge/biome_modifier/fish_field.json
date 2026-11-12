@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#aoe2:fish_biomes",
+  "features": "aoe2:fish_field",
+  "step": "vegetal_decoration"
+}

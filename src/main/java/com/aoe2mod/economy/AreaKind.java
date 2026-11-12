@@ -1,0 +1,100 @@
+package com.aoe2mod.economy;
+
+/** Các khối đánh dấu của kinh tế: 4 loại Work Area (khoanh vùng làm việc) và điểm nộp tài nguyên. */
+public enum AreaKind {
+    LUMBER("lumber_area", "Lumber Area"),
+    FARM("farm_area", "Farm Area"),
+    GOLD("gold_area", "Gold Mining Area"),
+    STONE("stone_area", "Stone Quarry Area"),
+    HUNT("hunt_area", "Hunting Area"),
+    FISH("fish_area", "Fishing Area"),
+    DROP_OFF("drop_off", "Drop-off Post"),
+    // lõi của công trình thật (do Construction Site tạo ra, không có item)
+    LUMBER_CAMP("lumber_camp_core", "Lumber Camp Stockpile", false),
+    MINING_CAMP("mining_camp_core", "Mining Camp Stockpile", false),
+    MILL("mill_core", "Mill Stockpile", false),
+    TOWN_CENTER("town_center_core", "Town Center Stockpile", false),
+    // công trình huấn luyện quân: lõi là "bục huấn luyện" (chuột phải để mở bảng huấn luyện)
+    BARRACKS("barracks_core", "Barracks Training Post", false),
+    ARCHERY_RANGE("archery_range_core", "Archery Range Training Post", false),
+    STABLE("stable_core", "Stable Training Post", false),
+    // nhà dân: cho thêm chỗ ở (population)
+    HOUSE("house_core", "House Hearth", false),
+    // nhà rèn: chỉ nghiên cứu công nghệ (không huấn luyện)
+    BLACKSMITH("blacksmith_core", "Blacksmith Forge", false),
+    // đại học (Castle Age): chỉ nghiên cứu công nghệ
+    UNIVERSITY("university_core", "University Lectern", false),
+    // chợ: mua bán tài nguyên, tribute, xe buôn, công nghệ chợ
+    MARKET("market_core", "Market Stall", false),
+    // tu viện (Castle Age): huấn luyện Monk, nghiên cứu công nghệ tu viện
+    MONASTERY("monastery_core", "Monastery Altar", false),
+    // xưởng công thành (Castle Age): huấn luyện Battering Ram, Mangonel, Scorpion
+    // bệnh viện Xenon (Byzantines, Feudal Age): chậm rãi hồi máu cho quân mình đứng quanh, huấn luyện Skirmisher
+    XENON_HOSPITAL("xenon_hospital_core", "Xenon Hospital Ward", false),
+    SIEGE_WORKSHOP("siege_workshop_core", "Siege Workshop Assembly Post", false),
+    // lâu đài (Castle Age): huấn luyện Trebuchet + đơn vị unique của civ, tự bắn tên vào kẻ thù
+    CASTLE("castle_core", "Castle Keep Post", false),
+    // dòng tháp canh: tự bắn tên (Bombard Tower bắn đạn đại bác) vào kẻ thù trong tầm
+    WATCH_TOWER("watch_tower_core", "Watch Tower Beacon", false),
+    GUARD_TOWER("guard_tower_core", "Guard Tower Beacon", false),
+    KEEP("keep_core", "Keep Beacon", false),
+    BOMBARD_TOWER("bombard_tower_core", "Bombard Tower Beacon", false),
+    // tường (một đoạn 2x2 block = 1 ô AoE2), kéo thả để đặt cả dãy
+    PALISADE_WALL("palisade_wall_core", "Palisade Wall Post", false),
+    STONE_WALL("stone_wall_core", "Stone Wall Block", false),
+    FORTIFIED_WALL("fortified_wall_core", "Fortified Wall Block", false),
+    // cổng (v125): mở cho quân mình / đồng minh, đóng khi kẻ địch lại gần (xem building/GateLogic)
+    PALISADE_GATE("palisade_gate_core", "Palisade Gate Post", false),
+    STONE_GATE("stone_gate_core", "Stone Gate Post", false),
+    // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
+    DOCK("dock_core", "Dock Slipway", false);
+
+    /** Cổng (Palisade Gate / Stone Gate). */
+    public boolean isGate() { return this == PALISADE_GATE || this == STONE_GATE; }
+
+    /** Đoạn tường (Palisade / Stone Wall). */
+    public boolean isWall() { return this == PALISADE_WALL || this == STONE_WALL || this == FORTIFIED_WALL; }
+
+    public final String id;
+    public final String englishName;
+
+    public final boolean placeable;
+
+    AreaKind(String id, String englishName) {
+        this(id, englishName, true);
+    }
+
+    AreaKind(String id, String englishName, boolean placeable) {
+        this.id = id;
+        this.englishName = englishName;
+        this.placeable = placeable;
+    }
+
+    /** Công trình tự bắn kẻ thù trong tầm (Castle và dòng tháp). */
+    public boolean defends() {
+        return this == TOWN_CENTER || this == CASTLE || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP || this == BOMBARD_TOWER;
+    }
+
+    /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */
+    public int housing() {
+        return switch (this) {
+            case TOWN_CENTER -> 5;
+            case HOUSE -> 5;
+            default -> 0;
+        };
+    }
+
+    /** Công trình mà Villager có thể xây ruộng cạnh bên (Mill, Town Center). */
+    public boolean hostsFarms() { return this == MILL || this == TOWN_CENTER; }
+
+    /** Điểm nộp này nhận loại tài nguyên nào. */
+    public boolean accepts(ResourceType type) {
+        return switch (this) {
+            case DROP_OFF, TOWN_CENTER -> true;
+            case LUMBER_CAMP -> type == ResourceType.WOOD;
+            case MINING_CAMP -> type == ResourceType.GOLD || type == ResourceType.STONE;
+            case MILL -> type == ResourceType.FOOD;
+            default -> false;
+        };
+    }
+}

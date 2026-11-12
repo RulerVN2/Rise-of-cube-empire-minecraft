@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aoe2:block/archery_range_core"
+    }
+  }
+}

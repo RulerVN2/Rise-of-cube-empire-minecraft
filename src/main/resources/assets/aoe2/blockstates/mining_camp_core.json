@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aoe2:block/mining_camp_core"
+    }
+  }
+}

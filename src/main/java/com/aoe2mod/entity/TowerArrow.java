@@ -1,0 +1,30 @@
+package com.aoe2mod.entity;
+
+import com.aoe2mod.building.BuildingDefense;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.UUID;
+
+/** Mũi tên của Castle / tháp: là Arrow vanilla không có người bắn; chỉ trúng kẻ địch của chủ công trình (và quái vật), bay xuyên quân bạn / trung lập. */
+public class TowerArrow extends Arrow {
+    @Nullable private final UUID ownerPlayer;
+    /** v287: hộp của công trình đã bắn; khối trong hộp này không chặn mũi tên (tên bắn từ đỉnh tháp / Castle, có thể bắt đầu bên trong khối mái / tường). */
+    @Nullable public net.minecraft.world.phys.AABB originBox;
+
+    public TowerArrow(Level level, double x, double y, double z, @Nullable UUID ownerPlayer, double damage) {
+        super(level, x, y, z);
+        this.ownerPlayer = ownerPlayer;
+        this.setBaseDamage(damage);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity e) {
+        if (level().isClientSide || level().getServer() == null) return false;
+        return BuildingDefense.isFoe(level().getServer(), ownerPlayer, e) && super.canHitEntity(e);
+    }
+}

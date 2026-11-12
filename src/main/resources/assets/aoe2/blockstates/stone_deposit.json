@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "depleted=false,waterlogged=false": {
+      "model": "aoe2:block/stone_deposit"
+    },
+    "depleted=false,waterlogged=true": {
+      "model": "aoe2:block/stone_deposit"
+    },
+    "depleted=true,waterlogged=false": {
+      "model": "aoe2:block/stone_deposit_depleted"
+    },
+    "depleted=true,waterlogged=true": {
+      "model": "aoe2:block/stone_deposit_depleted"
+    }
+  }
+}

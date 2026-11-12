@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/huo_hu_gunner_helmet",
+    "layer1": "aoe2:item/huo_hu_gunner_helmet_overlay"
+  }
+}

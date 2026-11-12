@@ -1,0 +1,207 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.entity.ThrownJavelin;
+import com.aoe2mod.registry.ModEntities;
+import com.aoe2mod.registry.ModItems;
+import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
+
+@Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public class ClientModEvents {
+
+    /**
+     * Cung và nỏ của các đơn vị cần các thuộc tính model (pull/pulling/charged/firework)
+     * để đổi texture khi kéo dây, giống cung/nỏ vanilla.
+     */
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        com.aoe2mod.client.ClientHitboxes.init();
+        event.enqueueWork(() -> {
+            for (Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues()) {          // mọi cung / nỏ của mod (cả Chu Ko Nu, Mangudai, ...)
+                var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+                if (key == null || !Aoe2Mod.MODID.equals(key.getNamespace())) continue;
+                if (item instanceof net.minecraft.world.item.BowItem) {
+                    ItemProperties.register(item, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+                        if (entity == null || entity.getUseItem() != stack) return 0.0F;
+                        return (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
+                    });
+                    ItemProperties.register(item, new ResourceLocation("pulling"), (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                } else if (item instanceof CrossbowItem) {
+                    ItemProperties.register(item, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+                        if (entity == null) return 0.0F;
+                        return CrossbowItem.isCharged(stack) ? 0.0F
+                                : (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks())
+                                        / (float) CrossbowItem.getChargeDuration(stack);
+                    });
+                    ItemProperties.register(item, new ResourceLocation("pulling"), (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack
+                                    && !CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+                    ItemProperties.register(item, new ResourceLocation("charged"), (stack, level, entity, seed) ->
+                            entity != null && CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+                    ItemProperties.register(item, new ResourceLocation("firework"), (stack, level, entity, seed) ->
+                            entity != null && CrossbowItem.isCharged(stack)
+                                    && CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET) ? 1.0F : 0.0F);
+                }
+            }
+        });
+    }
+
+    /** Tô màu lớp 0 (lớp xám) của icon giáp/khiên theo màu nhuộm; lớp 1 (overlay) giữ nguyên. */
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> tintIndex == 0
+                        ? ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
+                ModItems.DYEABLE_ARMOR.stream().map(RegistryObject::get).toArray(Item[]::new));
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.JAVELIN.get(), JavelinRenderer::new);
+        event.registerEntityRenderer(ModEntities.SIEGE_BOULDER.get(), BoulderRenderer::new);
+        event.registerEntityRenderer(ModEntities.SIEGE_BOLT.get(), BoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.VILLAGER.get(), VillagerRenderer::new);
+        event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
+        ModEntities.UNITS.forEach((unit, type) -> {
+            if (unit.tags.contains("ship")) event.registerEntityRenderer(type.get(), ctx -> new ShipRenderer(ctx, unit.id));      // v414
+            else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
+            else event.registerEntityRenderer(type.get(), AoeUnitRenderer::new);
+        });
+        ModEntities.GAME.forEach((kind, type) -> event.registerEntityRenderer(type.get(), ctx -> new GameRenderer(ctx, kind)));
+        event.registerEntityRenderer(ModEntities.TRADE_CART.get(), TradeCartRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(TradeCartModel.LAYER, TradeCartModel::createLayer);
+        for (String f : ShipModel.FAMILIES)
+            event.registerLayerDefinition(ShipModel.layer(f), () -> ShipModel.create(f));
+        for (String k : SiegeModels.IDS)
+            event.registerLayerDefinition(SiegeModel.layer(k), () -> SiegeModels.create(k));
+        event.registerLayerDefinition(GameRenderer.layer(com.aoe2mod.entity.GameKind.BOAR), GameModels::createBoar);
+        event.registerLayerDefinition(GameRenderer.layer(com.aoe2mod.entity.GameKind.DEER), GameModels::createDeer);
+        event.registerLayerDefinition(GameRenderer.layer(com.aoe2mod.entity.GameKind.ELEPHANT), GameModels::createElephant);
+    }
+
+    /** Lao / rìu / đạn đại bác đang bay: vẽ chính vật phẩm (rìu xoay tròn, lao hướng theo đường bay, đạn là viên tròn đen). */
+    public static class JavelinRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<ThrownJavelin> {
+        private final net.minecraft.client.renderer.entity.ItemRenderer items;
+
+        public JavelinRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            this.items = context.getItemRenderer();
+        }
+
+        @Override
+        public void render(ThrownJavelin e, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps,
+                           net.minecraft.client.renderer.MultiBufferSource buf, int light) {
+            net.minecraft.world.item.ItemStack stack = e.displayStack();
+            if (stack.isEmpty()) return;
+            int kind = e.getKind();
+            ps.pushPose();
+            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(net.minecraft.util.Mth.lerp(pt, e.yRotO, e.getYRot()) - 90.0F));
+            float pitch = net.minecraft.util.Mth.lerp(pt, e.xRotO, e.getXRot());
+            double mvx = e.getX() - e.xo, mvy = e.getY() - e.yo, mvz = e.getZ() - e.zo;
+            boolean flying = mvx * mvx + mvy * mvy + mvz * mvz > 0.0004D;        // v312: cắm đất thì đứng yên (deltaMovement vẫn còn dư nên không dùng)
+            if (kind == 1) {
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(flying ? -(e.tickCount + pt) * 55.0F : pitch));   // rìu xoay trong mặt phẳng đứng
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45.0F));
+                ps.scale(1.5F, 1.5F, 1.5F);
+            } else if (kind == 2) {
+                ps.scale(0.6F, 0.6F, 0.6F);
+            } else {
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(pitch));
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45.0F));                                          // mũi lao hướng về phía bay
+                ps.scale(1.9F, 1.9F, 1.9F);
+            }
+            items.renderStatic(stack, net.minecraft.world.item.ItemDisplayContext.FIXED, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                    ps, buf, e.level(), e.getId());
+            ps.popPose();
+            super.render(e, yaw, pt, ps, buf, light);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(ThrownJavelin entity) {
+            return net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS;
+        }
+    }
+
+    /** Đạn máy bắn đá: vẽ viên đá / đạn / bình dầu (fire charge) phóng to, xoay khi bay, luôn sáng nhẹ để dễ nhìn. */
+    public static class BoulderRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<com.aoe2mod.entity.SiegeBoulder> {
+        private final net.minecraft.client.renderer.entity.ItemRenderer items;
+
+        public BoulderRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            this.items = context.getItemRenderer();
+        }
+
+        @Override
+        public void render(com.aoe2mod.entity.SiegeBoulder e, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps,
+                           net.minecraft.client.renderer.MultiBufferSource buf, int light) {
+            if (e.tickCount < 2) return;                                   // tránh nháy ngay tại nòng
+            ps.pushPose();
+            float s = e.getScale();
+            ps.scale(s, s, s);
+            ps.translate(0.0D, 0.25D, 0.0D);
+            if (e.isRocket()) {                                            // tên lửa: không xoay tròn, luôn quay mặt về camera
+                ps.mulPose(this.entityRenderDispatcher.cameraOrientation());
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
+            } else {
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees((e.tickCount + pt) * 17.0F));
+                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees((e.tickCount + pt) * 23.0F));
+            }
+            items.renderStatic(e.getItem(), net.minecraft.world.item.ItemDisplayContext.GROUND, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                    ps, buf, e.level(), e.getId());
+            ps.popPose();
+            if (e.isOnFire() && !e.isRocket() && !e.isOil()) {                 // Chemistry: lửa Minecraft quanh viên đá (khối lửa, không xoay theo viên đá)
+                ps.pushPose();
+                ps.scale(s * 0.6F, s * 0.6F, s * 0.6F);
+                ps.translate(-0.5D, 0.0D, -0.5D);
+                net.minecraft.client.Minecraft.getInstance().getBlockRenderer().renderSingleBlock(net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState(), ps, buf,
+                        0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                ps.popPose();
+            }
+            super.render(e, yaw, pt, ps, buf, light);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.aoe2mod.entity.SiegeBoulder entity) {
+            return net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS;
+        }
+    }
+
+    /** Mũi tên nỏ khổng lồ của Scorpion: mũi tên vanilla phóng to gấp ~2,6 lần. */
+    public static class BoltRenderer extends ArrowRenderer<com.aoe2mod.entity.SiegeBolt> {
+        private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/projectiles/arrow.png");
+
+        public BoltRenderer(EntityRendererProvider.Context context) { super(context); }
+
+        @Override
+        public void render(com.aoe2mod.entity.SiegeBolt e, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps,
+                           net.minecraft.client.renderer.MultiBufferSource buf, int light) {
+            ps.pushPose();
+            ps.scale(2.6F, 2.6F, 2.6F);
+            super.render(e, yaw, pt, ps, buf, 0xF000F0);
+            ps.popPose();
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.aoe2mod.entity.SiegeBolt entity) { return TEXTURE; }
+    }
+}

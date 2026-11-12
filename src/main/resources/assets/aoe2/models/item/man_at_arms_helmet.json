@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2:item/man_at_arms_helmet",
+    "layer1": "aoe2:item/man_at_arms_helmet_overlay"
+  }
+}
