@@ -2088,3 +2088,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v443 (UNTESTED)
 - HUD dưới trái: lưới công trình không còn hiện sẵn khi chọn dân làng (VILLAGER_GRID=false); hai nút xây dời xuống đáy, xếp dọc, dùng vật phẩm Minecraft (xẻng sắt / kiếm sắt) kèm tên đầy đủ (Dân sự / Quân sự); thẻ lệnh dời sang phải; menu xây mở ngay trên thẻ lệnh.
+
+## v444 (UNTESTED)
+- Khung chat vanilla được nâng lên trên HUD dưới trái khi ở màn chỉ huy RTS (ChatLift) nên chữ "Researched: ..." không đè icon.
+- Hiệu ứng đòn cận chiến (hạt, vệt, âm thanh) vẽ bù từ AoeMeleeGoal sau mỗi đòn trúng (HitEvents.ensureMeleeFx), để đánh động vật / Dummy Target luôn có hiệu ứng; thử: ra lệnh lính cận chiến đánh Dummy Target và một con thú.

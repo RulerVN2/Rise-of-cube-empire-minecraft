@@ -52,7 +52,8 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         if (cooldown <= 0 && distSqr <= getAttackReachSqr(target)) {
             cooldown = Math.max(8, (int) Math.round(20.0D / (1.0D + unit.getCivRate())));
             unit.swing(InteractionHand.MAIN_HAND);
-            unit.doHurtTarget(target);
+            boolean hit = unit.doHurtTarget(target);
+            if (hit) com.aoe2mod.event.HitEvents.ensureMeleeFx(unit, target, (float) unit.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
         }
     }
 }

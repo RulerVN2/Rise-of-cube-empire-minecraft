@@ -73,6 +73,8 @@ public class CommandScreen extends Screen {
     private Button disbandButton;
     private Button farmButton, plantButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
     private long plantConfirmUntil;
+    /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
+    public static int chatLift;
     private boolean buildOpen;
     /** Tab menu xây: 0 = dân sự, 1 = quân sự (như AoE2). */
     private static int buildTab;
@@ -1843,6 +1845,7 @@ public class CommandScreen extends Screen {
         }
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
+        chatLift = rts() ? (shown ? CARD_H + 8 : 2 * BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
         if (buildButton != null) buildButton.setY(bbY());
         if (milButton != null) milButton.setY(milY());
         for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) w.visible = shown && !vm;

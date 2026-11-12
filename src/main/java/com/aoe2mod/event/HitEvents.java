@@ -42,17 +42,38 @@ public final class HitEvents {
         float amt = event.getAmount();
         double x = t.getX(), y = t.getY() + t.getBbHeight() * 0.6D, z = t.getZ();
         boolean melee = event.getSource().getDirectEntity() == src;
-        if (melee) {
+        if (melee) meleeHit(sl, src, t, amt);
+        else {
+            sl.sendParticles(ParticleTypes.CRIT, x, y, z, 3, 0.15D, 0.15D, 0.15D, 0.2D);
+            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), x, y, z, 3, 0.15D, 0.15D, 0.15D, 0.05D);
+        }
+    }
+
+    private static final String FX_TAG = "aoe2_melee_fx";
+
+    /**
+     * v444: hiệu ứng một đòn cận chiến (hạt, vệt chém, âm thanh). Gọi từ onDamage; AoeMeleeGoal cũng gọi {@link #ensureMeleeFx} sau mỗi đòn
+     * để đòn lên động vật / Dummy Target luôn có hiệu ứng dù sự kiện sát thương không tới được (không trùng nhờ cờ theo tick).
+     */
+    private static void meleeHit(ServerLevel sl, Entity src, LivingEntity t, float amt) {
+        src.getPersistentData().putLong(FX_TAG, sl.getGameTime());
+        double x = t.getX(), y = t.getY() + t.getBbHeight() * 0.6D, z = t.getZ();
+        {
             sl.sendParticles(ParticleTypes.CRIT, x, y, z, Math.min(14, 4 + (int) amt), 0.25D, 0.25D, 0.25D, 0.35D);
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), x, y, z, Math.min(10, 3 + (int) amt), 0.2D, 0.2D, 0.2D, 0.08D);
             if (amt >= 4.0F) sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, x, y + 0.2D, z, Math.min(4, 1 + (int) (amt / 4.0F)), 0.2D, 0.1D, 0.2D, 0.1D);
             meleeFx(sl, src, t, x, y, z, amt);
             sl.playSound(null, x, y, z, src instanceof AoeUnitEntity ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK,
                     SoundSource.NEUTRAL, 0.7F, 0.85F + sl.random.nextFloat() * 0.3F);
-        } else {
-            sl.sendParticles(ParticleTypes.CRIT, x, y, z, 3, 0.15D, 0.15D, 0.15D, 0.2D);
-            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), x, y, z, 3, 0.15D, 0.15D, 0.15D, 0.05D);
         }
+    }
+
+    /** v444: gọi sau doHurtTarget của lính cận chiến: nếu sự kiện sát thương chưa kịp vẽ hiệu ứng trong tick này thì vẽ bù. */
+    public static void ensureMeleeFx(Entity src, LivingEntity t, float amt) {
+        if (!(src.level() instanceof ServerLevel sl)) return;
+        if (src.getPersistentData().getLong(FX_TAG) == sl.getGameTime()) return;
+        org.slf4j.LoggerFactory.getLogger("aoe2").debug("[aoe2 {}] melee fx fallback vs {}", com.aoe2mod.Aoe2Mod.BUILD, t.getType());
+        meleeHit(sl, src, t, Math.max(1.0F, amt));
     }
 
     /** Loại vũ khí cận chiến suy ra từ vật cầm trên tay: kiếm (sword), đinh ba / thương (spear), rìu / chùy / đao (heavy), còn lại (other). */
