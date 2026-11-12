@@ -2092,3 +2092,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v444 (UNTESTED)
 - Khung chat vanilla được nâng lên trên HUD dưới trái khi ở màn chỉ huy RTS (ChatLift) nên chữ "Researched: ..." không đè icon.
 - Hiệu ứng đòn cận chiến (hạt, vệt, âm thanh) vẽ bù từ AoeMeleeGoal sau mỗi đòn trúng (HitEvents.ensureMeleeFx), để đánh động vật / Dummy Target luôn có hiệu ứng; thử: ra lệnh lính cận chiến đánh Dummy Target và một con thú.
+
+## v445 (UNTESTED)
+- Màn chọn map (Create World): cột trái / thanh chọn map + danh sách save rộng tối đa 250px (tuỳ màn hình) để hiện đủ tên map / tên save; cắt chữ chỉ khi vẫn quá dài. Thử: Custom map với save có tên dài, và map chuẩn "RoN Arabia (fan-made tribute)".

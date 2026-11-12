@@ -43,6 +43,7 @@ public class Aoe2WorldScreen extends Screen {
     private boolean seedGiven;
     private long seed;
     private Button mapBar;
+    private int lw = 160;                                  // v445: bề rộng cột trái (thanh chọn map + danh sách) co giãn theo màn hình để hiện đủ tên map / save
     private boolean listOpen;
     private int scroll;
     private static final int ROW_H = 18, MAX_ROWS = 6;
@@ -70,14 +71,15 @@ public class Aoe2WorldScreen extends Screen {
     protected void init() {
         int p = Math.max(96, Math.min(176, height - 96));
         previewSize = p;
-        int totalW = 168 + p;
+        lw = Math.max(160, Math.min(250, width - p - 40));
+        int totalW = lw + 8 + p;
         int left = (width - totalW) / 2;
-        previewX = left + 168;
+        previewX = left + lw + 8;
         previewY = 34;
-        modeStd = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.mode_std"), b -> setMode(false)).bounds(left, 34, 79, 20).build());
-        modeCustom = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.mode_custom"), b -> setMode(true)).bounds(left + 81, 34, 79, 20).build());
-        mapBar = addRenderableWidget(Button.builder(Component.empty(), b -> { listOpen = !listOpen; scroll = Math.max(0, Math.min(scroll, count() - MAX_ROWS)); }).bounds(left, BAR_Y, 160, 20).build());
-        previewBtn = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.custom_preview"), b -> startPreview()).bounds(left, BAR_Y + 24, 160, 20).build());
+        modeStd = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.mode_std"), b -> setMode(false)).bounds(left, 34, (lw - 2) / 2, 20).build());
+        modeCustom = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.mode_custom"), b -> setMode(true)).bounds(left + (lw - 2) / 2 + 2, 34, (lw - 2) / 2, 20).build());
+        mapBar = addRenderableWidget(Button.builder(Component.empty(), b -> { listOpen = !listOpen; scroll = Math.max(0, Math.min(scroll, count() - MAX_ROWS)); }).bounds(left, BAR_Y, lw, 20).build());
+        previewBtn = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.custom_preview"), b -> startPreview()).bounds(left, BAR_Y + 24, lw, 20).build());
         int by = height - 28, bw = 110, gap = 6, bx = width / 2 - (bw * 3 + gap * 2) / 2;
         useBtn = addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.use"), b -> apply()).bounds(bx, by, bw, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.aoe2.world.off"), b -> off()).bounds(bx + bw + gap, by, bw, 20).build());
@@ -287,10 +289,10 @@ public class Aoe2WorldScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
-        g.drawString(font, Component.translatable("screen.aoe2.world.maps"), previewX - 168, 24, 0xAAAAAA, false);
+        g.drawString(font, Component.translatable("screen.aoe2.world.maps"), previewX - lw - 8, 24, 0xAAAAAA, false);
         super.render(g, mx, my, pt);
         MapDef m = MAPS[selected];
-        int left = previewX - 168;
+        int left = previewX - lw - 8;
         if (custom) {
             renderCustom(g, left);
             renderList(g, mx, my);
@@ -299,8 +301,8 @@ public class Aoe2WorldScreen extends Screen {
         int y = BAR_Y + 24 + 6;
         g.drawString(font, Component.translatable("screen.aoe2.world.size", m.size(), m.size()), left, y, 0xFFFFFF, false);
         g.drawString(font, Component.translatable("screen.aoe2.world.players", m.players()), left, y + 11, 0xFFFFFF, false);
-        g.drawWordWrap(font, Component.translatable("screen.aoe2.world.start"), left, y + 22, 160, 0xCCCCCC);
-        y += 22 + font.wordWrapHeight(Component.translatable("screen.aoe2.world.start"), 160) + 6;
+        g.drawWordWrap(font, Component.translatable("screen.aoe2.world.start"), left, y + 22, lw, 0xCCCCCC);
+        y += 22 + font.wordWrapHeight(Component.translatable("screen.aoe2.world.start"), lw) + 6;
         g.drawString(font, Component.translatable("screen.aoe2.world.legend"), left, y, 0xAAAAAA, false);
         y += 11;
         y = legend(g, left, y, ArabiaMapPreview.MARKER, "screen.aoe2.world.legend_start");
@@ -324,11 +326,11 @@ public class Aoe2WorldScreen extends Screen {
 
     private void renderCustom(GuiGraphics g, int left) {
         int y = BAR_Y + 24 + 24;
-        g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_info"), left, y, 160, 0xCCCCCC);
-        y += font.wordWrapHeight(Component.translatable("screen.aoe2.world.custom_info"), 160) + 8;
-        if (saves.isEmpty()) g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_none"), left, y, 160, 0xFFAA66);
+        g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_info"), left, y, lw, 0xCCCCCC);
+        y += font.wordWrapHeight(Component.translatable("screen.aoe2.world.custom_info"), lw) + 8;
+        if (saves.isEmpty()) g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_none"), left, y, lw, 0xFFAA66);
         if (customCopying) g.drawString(font, Component.translatable("screen.aoe2.world.custom_copying"), left, y, 0xFFE9C46A, false);
-        else if ("error".equals(customStatus)) g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_error"), left, y, 160, 0xFF6666);
+        else if ("error".equals(customStatus)) g.drawWordWrap(font, Component.translatable("screen.aoe2.world.custom_error"), left, y, lw, 0xFF6666);
         if (customDone && !customUploaded && texture != null) {
             int[] pix = customPixels;
             NativeImage img = texture.getPixels();
@@ -353,25 +355,25 @@ public class Aoe2WorldScreen extends Screen {
 
     private void renderList(GuiGraphics g, int mx, int my) {
         if (listOpen) {
-            int lx = previewX - 168, ly = BAR_Y + 20, rows = Math.min(MAX_ROWS, Math.max(1, count()));
+            int lx = previewX - lw - 8, ly = BAR_Y + 20, rows = Math.min(MAX_ROWS, Math.max(1, count()));
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            g.fill(lx - 1, ly - 1, lx + 161, ly + rows * ROW_H + 1, 0xFFFFFFFF);
-            g.fill(lx, ly, lx + 160, ly + rows * ROW_H, 0xFF101010);
+            g.fill(lx - 1, ly - 1, lx + lw + 1, ly + rows * ROW_H + 1, 0xFFFFFFFF);
+            g.fill(lx, ly, lx + lw, ly + rows * ROW_H, 0xFF101010);
             for (int r = 0; r < rows; r++) {
                 int idx = scroll + r;
                 if (idx >= count()) break;
                 int ry = ly + r * ROW_H;
                 boolean cur = custom ? idx == savePick : idx == selected;
-                boolean hov = mx >= lx && mx < lx + 154 && my >= ry && my < ry + ROW_H;
-                if (hov || cur) g.fill(lx, ry, lx + 154, ry + ROW_H, cur ? 0xFF3A3A60 : 0xFF303030);
-                Component label = custom ? Component.literal(font.plainSubstrByWidth(saves.get(idx).getFileName().toString(), 146)) : MAPS[idx].name();
+                boolean hov = mx >= lx && mx < lx + lw - 6 && my >= ry && my < ry + ROW_H;
+                if (hov || cur) g.fill(lx, ry, lx + lw - 6, ry + ROW_H, cur ? 0xFF3A3A60 : 0xFF303030);
+                Component label = custom ? Component.literal(font.plainSubstrByWidth(saves.get(idx).getFileName().toString(), lw - 14)) : MAPS[idx].name();
                 g.drawString(font, label, lx + 4, ry + 5, 0xFFFFFF, false);
             }
             if (count() > MAX_ROWS) {                        // thanh cuộn
                 int tot = rows * ROW_H, th = Math.max(10, tot * MAX_ROWS / count());
                 int ty = ly + (tot - th) * scroll / (count() - MAX_ROWS);
-                g.fill(lx + 154, ly, lx + 160, ly + tot, 0xFF202020);
+                g.fill(lx + lw - 6, ly, lx + lw, ly + tot, 0xFF202020);
                 g.fill(lx + 155, ty, lx + 159, ty + th, 0xFFA0A0A0);
             }
             g.pose().popPose();
@@ -379,8 +381,8 @@ public class Aoe2WorldScreen extends Screen {
     }
 
     private boolean inList(double mx, double my) {
-        int lx = previewX - 168, ly = BAR_Y + 20, rows = Math.min(MAX_ROWS, Math.max(1, count()));
-        return mx >= lx && mx < lx + 160 && my >= ly && my < ly + rows * ROW_H;
+        int lx = previewX - lw - 8, ly = BAR_Y + 20, rows = Math.min(MAX_ROWS, Math.max(1, count()));
+        return mx >= lx && mx < lx + lw && my >= ly && my < ly + rows * ROW_H;
     }
 
     @Override
