@@ -2112,3 +2112,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - NGUYÊN NHÂN hiệu ứng cận chiến (và mọi hạt) không thấy trong camera RTS: vanilla chỉ gửi hạt cho người chơi trong 32 block quanh THÂN và client bỏ hạt cách CAMERA hơn 32 block (camera RTS cách 64). Mixin mới `ServerLevelMixin` ép longDistance khi play style = RTS (tầm 512, client bỏ giới hạn 32). Log v449 đã chứng minh server chạy hiệu ứng (dòng "melee fx: hirdman -> dummy_target"). Thử: lính đánh Dummy Target / thú, xem cung chém + hạt máu; khói / tia lửa tháp cũng phải thấy.
 - Town Center không còn tên gốc: chỉ bắn khi có lính tầm xa garrison bên trong (dân làng không tính). Tháp / Castle giữ tên gốc. Thử: Dummy Target đứng gần TC không bị bắn; garrison cung thủ vào TC thì bắn.
 - Âm thanh đòn đánh vẫn theo khoảng cách tới THÂN người chơi (chưa sửa).
+
+## v451 (UNTESTED)
+- HUD nhiều lính được chọn: mỗi người một ô nhỏ (icon 16px) có thanh máu nhỏ ngay dưới, tối đa 3 hàng (số cột theo bề rộng bảng), phần dư hiện "+N"; tổng máu ở cùng dòng "Selected: N". Bấm ô = chọn riêng người đó, Shift+bấm = bỏ khỏi nhóm; rê chuột hiện tên + máu. Thử: chọn 7+ lính khác loại, bấm từng ô, Shift+bấm; chọn >24 lính xem "+N".

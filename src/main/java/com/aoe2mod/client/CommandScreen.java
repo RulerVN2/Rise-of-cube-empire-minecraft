@@ -75,6 +75,7 @@ public class CommandScreen extends Screen {
     private long plantConfirmUntil;
     /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
     public static int chatLift;
+    private final List<int[]> selCells = new ArrayList<>();        // v451: ô nhỏ từng lính đang chọn {x, y, w, h, id}
     private boolean buildOpen;
     /** Tab menu xây: 0 = dân sự, 1 = quân sự (như AoE2). */
     private static int buildTab;
@@ -918,6 +919,16 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (super.mouseClicked(mx, my, button)) return true;
+        if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: bấm ô nhỏ của một lính trong nhóm đang chọn
+            for (int[] c : selCells) {
+                if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
+                    if (hasShiftDown()) SELECTED.remove(c[4]);
+                    else { SELECTED.clear(); SELECTED.add(c[4]); }
+                    rebuildWidgets();
+                    return true;
+                }
+            }
+        }
         if (rts() && RtsCamera.active && (button == 2 || (hasAltDown() && (button == 0 || button == 1)))) {   // RoN: Alt+trái kéo bản đồ, Alt+phải / chuột giữa xoay
             camDrag = button == 0 ? 1 : 2;
             return true;
@@ -1684,30 +1695,37 @@ public class CommandScreen extends Screen {
             }
             return;
         }
-        // nhiều đơn vị: mỗi loại một ô icon kèm số lượng, dưới là tổng máu
-        g.drawString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), ix, top, GREEN, true);
-        int n = 0, tx = ix;
-        for (Map.Entry<EntityType<?>, Integer> en : counts.entrySet()) {
-            if (n++ >= 6) break;
-            LivingEntity smp = sample.get(en.getKey());
-            String iid = UnitStats.infoId(smp);
-            g.fill(tx, top + 11, tx + 28, top + 39, 0xB0140C06);
-            outline(g, tx, top + 11, tx + 27, top + 38, 0xFF4A3820);
-            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, tx + 4, top + 13, 20);
-            String c = Integer.toString(en.getValue());
-            g.drawString(font, c, tx + 26 - font.width(c), top + 30, 0xFFFFFFFF, true);
-            if (mx >= tx && mx < tx + 28 && my >= top + 11 && my < top + 39) hoverTip = List.of(en.getKey().getDescription().copy().withStyle(net.minecraft.ChatFormatting.GOLD));
-            tx += 30;
-        }
+        // v451: nhiều đơn vị: mỗi người một ô nhỏ (icon 16px) có thanh máu nhỏ ngay dưới; bấm ô = chọn riêng người đó, Shift+bấm = bỏ khỏi nhóm
         float hp = 0, max = 0;
         for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
+        g.drawString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), ix, top, GREEN, true);
         if (max > 0) {
-            float f = Math.max(0F, Math.min(1F, hp / max));
-            int bw = Math.max(40, tx - ix - 2);
-            g.fill(ix, top + 43, ix + bw, top + 49, 0xFF0E0904);
-            g.fill(ix + 1, top + 44, ix + 1 + (int) ((bw - 2) * f), top + 48, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
-            g.drawString(font, Math.round(hp) + "/" + Math.round(max), ix, top + 51, 0xFFC9B79C, true);
+            String tot = Math.round(hp) + "/" + Math.round(max);
+            int tx0 = Math.min(panelRight(), infoX() + 192) - 8 - font.width(tot);
+            if (tx0 > ix + font.width(Component.translatable("gui.aoe2.command.selected", SELECTED.size())) + 8) g.drawString(font, tot, tx0, top, 0xFFC9B79C, true);
         }
+        sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
+        final int CW = 19, CH = 21, ROWS = 3;
+        int right = Math.min(panelRight(), infoX() + 192) - 6;
+        int cols = Math.max(1, (right - ix) / CW);
+        int cap = cols * ROWS;
+        selCells.clear();
+        for (int k = 0; k < sel.size() && k < cap; k++) {
+            LivingEntity e = sel.get(k);
+            int cx = ix + (k % cols) * CW, cy = top + 12 + (k / cols) * CH;
+            boolean hov = mx >= cx && mx < cx + CW - 1 && my >= cy && my < cy + CH - 1;
+            g.fill(cx, cy, cx + CW - 2, cy + 17, hov ? 0xFF5A4424 : 0xB0140C06);
+            outline(g, cx, cy, cx + CW - 3, cy + 16, hov ? 0xFFE9C46A : 0xFF4A3820);
+            String iid = UnitStats.infoId(e);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 1, cy + 1, 15);
+            float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
+            g.fill(cx, cy + 18, cx + CW - 2, cy + 20, 0xFF0E0904);
+            g.fill(cx, cy + 18, cx + Math.round((CW - 2) * f), cy + 20, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            selCells.add(new int[]{cx, cy, CW - 2, CH - 1, e.getId()});
+            if (hov) hoverTip = List.of(e.getName().copy().withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.literal(Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth())).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        if (sel.size() > cap) g.drawString(font, "+" + (sel.size() - cap), right - font.width("+" + (sel.size() - cap)), top + 12 + ROWS * CH - 9, 0xFFFFE070, true);
     }
 
     // ------------------------------------------------------------------ thanh máu và chú thích trên đầu đơn vị
