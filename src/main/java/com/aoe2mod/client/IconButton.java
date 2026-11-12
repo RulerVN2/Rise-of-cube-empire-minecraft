@@ -10,6 +10,16 @@ import net.minecraft.resources.ResourceLocation;
 public class IconButton extends Button {
     private final ResourceLocation icon;
     private boolean active2 = true;
+    private net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;     // v443: nút dùng vật phẩm Minecraft + tên thay cho biểu tượng vẽ
+    private Component label;
+
+    /** v443: nút rộng w x h: vật phẩm Minecraft bên trái, tên đầy đủ bên phải. */
+    public IconButton(int x, int y, int w, int h, net.minecraft.world.item.ItemStack stack, Component label, Component title, Component desc, OnPress onPress) {
+        this(x, y, h, "build_civ", title, desc, onPress);
+        setWidth(w);
+        this.stack = stack;
+        this.label = label;
+    }
 
     public IconButton(int x, int y, int size, String key, Component title, Component desc, OnPress onPress) {
         super(x, y, size, size, title, onPress, DEFAULT_NARRATION);
@@ -36,6 +46,17 @@ public class IconButton extends Button {
         g.fill(getX(), getY() + height - 1, getX() + width, getY() + height, c);
         g.fill(getX(), getY(), getX() + 1, getY() + height, c);
         g.fill(getX() + width - 1, getY(), getX() + width, getY() + height, c);
+        if (!stack.isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(getX() + 2, getY() + 1, 0);
+            g.pose().scale(0.875f, 0.875f, 1f);
+            g.renderItem(stack, 0, 0);
+            g.pose().popPose();
+            var f = net.minecraft.client.Minecraft.getInstance().font;
+            g.drawString(f, f.plainSubstrByWidth(label.getString(), width - 20), getX() + 18, getY() + (height - 8) / 2 + 1, hov ? 0xFFFFE9A8 : 0xFFE9C46A, true);
+            if (!active2) g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, 0x88000000);
+            return;
+        }
         int pad = Math.max(1, (width - 16) / 2);
         int sz = Math.min(width, height) - 2 * Math.min(pad, 3);
         draw(g, iconKey(), getX() + (width - sz) / 2, getY() + (height - sz) / 2, sz);

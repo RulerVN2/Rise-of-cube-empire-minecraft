@@ -2085,3 +2085,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v442 (UNTESTED)
 - Sửa lỗi biên dịch: thiếu `import java.io.File;` trong `Aoe2WorldScreen.java` (phát hiện bằng GitHub Actions, javac cú pháp bỏ sót).
+
+## v443 (UNTESTED)
+- HUD dưới trái: lưới công trình không còn hiện sẵn khi chọn dân làng (VILLAGER_GRID=false); hai nút xây dời xuống đáy, xếp dọc, dùng vật phẩm Minecraft (xẻng sắt / kiếm sắt) kèm tên đầy đủ (Dân sự / Quân sự); thẻ lệnh dời sang phải; menu xây mở ngay trên thẻ lệnh.
