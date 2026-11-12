@@ -2095,3 +2095,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v445 (UNTESTED)
 - Màn chọn map (Create World): cột trái / thanh chọn map + danh sách save rộng tối đa 250px (tuỳ màn hình) để hiện đủ tên map / tên save; cắt chữ chỉ khi vẫn quá dài. Thử: Custom map với save có tên dài, và map chuẩn "RoN Arabia (fan-made tribute)".
+
+## v446 (UNTESTED)
+- Thêm 37 chuỗi tên còn thiếu trong lang (trước đây game hiện nguyên khoá thô): màn Create World chế độ Custom map (Standard maps / Custom map, chọn save, xem trước, tạo thế giới, các thông báo), tin nhắn đặt Town Center ở Custom map, nút Military buildings (xây quân sự) + chú thích, toàn bộ màn Cài đặt client (nút, chú thích, mẫu). Kiểm tra: mở Create World > Rise of Cubic Empire > Custom map; vào Custom map và đặt TC; rê chuột lên nút Quân sự; mở Cài đặt client.
