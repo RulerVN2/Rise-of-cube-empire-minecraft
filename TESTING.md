@@ -2082,3 +2082,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v441 (UNTESTED)
 - Quặng kim cương và ngọc lục bảo (cả bản deepslate) giờ cho VÀNG khi đào: 20 vàng mỗi khối, gấp đôi quặng vàng thường (10). Áp dụng cho người chơi đào tay, dân làng và khai thác tự động (đều qua `GatherRates.forBlock`).
 - Kiểm tra: đào Diamond / Emerald ore thấy +20 vàng; quặng vàng thường vẫn +10; dân làng nhận cùng lượng; không nhận thêm vật phẩm kim cương / ngọc rơi ra nếu đã có luật cấm rơi đồ khi đào.
+
+## v442 (UNTESTED)
+- Sửa lỗi biên dịch: thiếu `import java.io.File;` trong `Aoe2WorldScreen.java` (phát hiện bằng GitHub Actions, javac cú pháp bỏ sót).
