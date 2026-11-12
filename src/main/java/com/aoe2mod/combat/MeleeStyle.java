@@ -19,8 +19,8 @@ public final class MeleeStyle {
         if (st.isEmpty()) return "other";
         String id = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
         if (id.contains("spear") || id.contains("pike") || id.contains("lance") || id.contains("javelin")) return "spear";
-        if (id.contains("axe") || id.contains("mace") || id.contains("scimitar")) return "heavy";
-        if (id.contains("sword") || id.contains("highlander") || id.contains("knight")) return "sword";
+        if (id.contains("axe") || id.contains("mace") || id.contains("scimitar") || id.contains("halberd")) return "heavy";
+        if (id.contains("sword") || id.contains("katana") || id.contains("highlander") || id.contains("knight")) return "sword";
         return "other";
     }
 }

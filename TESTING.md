@@ -2101,3 +2101,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v447 (UNTESTED)
 - Tên người chơi trong chat hiện đúng màu người chơi (PlayerEvent.NameFormat, màu RGB của PlayerColor; làm mới tên khi đổi màu). Thử: 2 người chơi chọn màu khác nhau ở phòng chờ rồi chat (cả trong phòng chờ lẫn trong trận); đổi màu giữa chừng thì tên đổi theo.
+
+## v448 (UNTESTED)
+- Hiệu ứng cận chiến rõ hơn: cung chém nhiều tia hơn (tối đa 11), thêm 2 vệt SWEEP_ATTACK hai bên + khói; dân làng săn thú dùng kiểu chém như kiếm; katana / halberd được nhận diện (trước là "other"); ensureMeleeFx cũng gọi khi dân làng săn. Log mới mỗi 2 giây: `[aoe2 v448] melee fx: <attacker> -> <victim> kind=... dmg=...`. Thử: lính cận chiến và dân làng săn nai / lợn rừng, xem log có dòng melee fx.

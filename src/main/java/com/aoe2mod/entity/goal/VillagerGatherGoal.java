@@ -447,6 +447,7 @@ public class VillagerGatherGoal extends Goal {
         villager.setActivity(VillagerUnit.ACT_WORKING, Math.round(100.0F - 100.0F * prey.getHealth() / Math.max(1.0F, prey.getMaxHealth())));
         villager.swing(InteractionHand.MAIN_HAND);
         prey.hurt(villager.damageSources().mobAttack(villager), 5.0F);
+        com.aoe2mod.event.HitEvents.ensureMeleeFx(villager, prey, 5.0F);                                   // v448: săn thú luôn có hiệu ứng đòn
         if (villager.level() instanceof ServerLevel sl) {
             sl.playSound(null, prey.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 0.8F, 1.0F);
             sl.sendParticles(ParticleTypes.CRIT, prey.getX(), prey.getY() + prey.getBbHeight() * 0.6, prey.getZ(), 6, 0.3, 0.2, 0.3, 0.2);
