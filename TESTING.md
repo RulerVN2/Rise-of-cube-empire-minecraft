@@ -2118,3 +2118,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v452 (UNTESTED)
 - Hai nút xây (xẻng/kiếm) chỉ hiện khi đang chọn dân làng; chỉ còn icon, đặt ngang nhau góc dưới trái. Không chọn dân: nút ẩn, popup đóng, thẻ lệnh dịch sát trái. Thử: chọn lính thường (không thấy nút), chọn dân (thấy 2 icon), bấm xẻng/kiếm mở menu.
+
+## v453 (UNTESTED)
+- Tên/lao/đạn của lính (AbstractArrow, ThrownJavelin, SiegeBolt) bay xuyên qua lính cùng chủ và đồng minh, không còn bị chặn giữa đường (ProjectileEvents, hủy impact khi trúng thực thể cùng phe). Máy bắn đá (SiegeBoulder) giữ friendly fire. Thử: xếp 2 hàng cung thủ, hàng sau bắn qua hàng trước vào dummy; thử với đồng minh.

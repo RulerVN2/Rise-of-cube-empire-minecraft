@@ -24,6 +24,17 @@ import net.minecraftforge.fml.common.Mod;
 public class ProjectileEvents {
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453: tên/đạn của lính bay xuyên qua quân mình và đồng minh (không bị chặn giữa đường)
+            Projectile pr = event.getProjectile();
+            if (pr.level().isClientSide || pr instanceof SiegeBoulder) return;
+            if (!(pr instanceof AbstractArrow || pr instanceof ThrownJavelin || pr instanceof SiegeBolt)) return;
+            net.minecraft.world.entity.Entity own = pr.getOwner(), tg = eh.getEntity();
+            if (own == null || own == tg) return;
+            java.util.UUID a1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(own), b1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(tg);
+            if (a1 == null || b1 == null) return;
+            if (a1.equals(b1) || com.aoe2mod.diplomacy.DiplomacyData.alliedTo(own, a1, tg)) event.setCanceled(true);
+            return;
+        }
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
         Projectile p = event.getProjectile();
         if (p instanceof TowerArrow ta && ta.originBox != null && ta.originBox.contains(hit.getLocation())) {      // v287: tên vừa rời công trình bắn: không va vào chính nó
