@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "com.aoe2mod.mixin",
   "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ServerLevelMixin"
+  ],
   "client": [
     "GameRendererMixin",
     "FrustumMixin",

@@ -40,7 +40,7 @@ public final class BuildingDefense {
     /** {tầm, sát thương AoE2 mỗi mũi, số mũi, hồi chiêu tick, tầm tối thiểu cho đạn nổ}. */
     private static double[] stats(AreaKind k) {
         return switch (k) {
-            case TOWN_CENTER -> new double[]{24, 5, 1, 40, 0};
+            case TOWN_CENTER -> new double[]{24, 5, 0, 40, 0};      // v450: Town Center không có tên gốc: chỉ bắn khi có lính tầm xa garrison bên trong
             case WATCH_TOWER -> new double[]{26, 5, 1, 40, 0};
             case GUARD_TOWER -> new double[]{26, 7, 1, 40, 0};
             case KEEP -> new double[]{28, 8, 2, 40, 0};
@@ -67,6 +67,7 @@ public final class BuildingDefense {
         double[] st = stats(k);
         AABB box = be.hitbox();
         if (st == null || box == null) return;
+        if (k == AreaKind.TOWN_CENTER && Garrison.extraArrows(be, st[1]) <= 0) return;          // v450: không ai garrison (hoặc toàn dân làng): Town Center không bắn
         UUID owner = be.getOwner();
         Set<String> techs = PlayerTechData.get(level.getServer()).techs(owner);
         boolean murder = techs.contains("murder_holes");

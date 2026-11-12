@@ -2107,3 +2107,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v449 (UNTESTED)
 - `/aoe2 cheat dummy`: Dummy Target bay lơ lửng theo con trỏ chuột trong camera RTS (gửi vị trí mặt đất dưới con trỏ ~20 lần/giây qua DummyMove); nhấp trái = đặt xuống (rơi nhẹ), nhấp phải / Esc = hủy (xóa bia). Dòng gợi ý ở giữa phía trên. Ngoài camera RTS: đặt ngay chỗ đang nhắm như cũ. Thử: vào trận RTS, gõ lệnh, di chuột, nhấp trái; thử hủy; thử khi đang đứng trên thanh giao diện (không gửi vị trí).
+
+## v450 (UNTESTED)
+- NGUYÊN NHÂN hiệu ứng cận chiến (và mọi hạt) không thấy trong camera RTS: vanilla chỉ gửi hạt cho người chơi trong 32 block quanh THÂN và client bỏ hạt cách CAMERA hơn 32 block (camera RTS cách 64). Mixin mới `ServerLevelMixin` ép longDistance khi play style = RTS (tầm 512, client bỏ giới hạn 32). Log v449 đã chứng minh server chạy hiệu ứng (dòng "melee fx: hirdman -> dummy_target"). Thử: lính đánh Dummy Target / thú, xem cung chém + hạt máu; khói / tia lửa tháp cũng phải thấy.
+- Town Center không còn tên gốc: chỉ bắn khi có lính tầm xa garrison bên trong (dân làng không tính). Tháp / Castle giữ tên gốc. Thử: Dummy Target đứng gần TC không bị bắn; garrison cung thủ vào TC thì bắn.
+- Âm thanh đòn đánh vẫn theo khoảng cách tới THÂN người chơi (chưa sửa).
