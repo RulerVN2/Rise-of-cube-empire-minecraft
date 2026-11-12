@@ -170,7 +170,7 @@ public class CommandScreen extends Screen {
     private static final int GC = 18;                    // v404: ô lưới cỡ một ô inventory (trước 24)
     private static final int CARD_H = 72;                // chiều cao khung thẻ giữ nguyên (khung thông tin bên phải cần 72px)
     private int entryCount;                                  // số ô huấn luyện / nghiên cứu của công trình đang chọn (cache từ buildingEntries)
-    private int cardX() { return 4 + BW + 4; }
+    private int cardX() { return 4 + (rts() && !builtForBuilding && selectedHasVillager() ? BW + 4 : 0); }      // v452: không có nút xây thì thẻ dịch sang trái
     private int cardY() { return height - 4 - CARD_H; }
     private int cardCols() {
         if (rts() && builtForBuilding && ClientBuilding.active()) return Math.max(6, Math.min(Math.max(9, (panelRight() - 8 - 180) / GC), (entryCount + 2) / 3));     // v302: University có nhiều tech: rộng tối đa theo màn hình
@@ -193,10 +193,10 @@ public class CommandScreen extends Screen {
     /** v412: hai nút xây (xẻng / kiếm) ở góc dưới trái: ngay trên bảng lệnh khi có bảng, sát đáy khi không chọn gì. */
     /** v443: false = không hiện sẵn lưới công trình dưới thẻ dân làng (menu xây chỉ mở khi bấm nút xây). */
     private static final boolean VILLAGER_GRID = false;
-    private static final int BW = 62;                                          // v443: nút xây có tên (icon + chữ)
+    private static final int BW = 2 * 16 + 2;                                   // v452: hai nút xây chỉ có icon, xếp ngang
     /** v443: nút Quân sự sát đáy, nút Dân sự ngay trên; thẻ lệnh dời sang phải hai nút. */
     private int milY() { return height - 4 - BTN; }
-    private int civY() { return milY() - BTN - 2; }
+    private int civY() { return milY(); }
     /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
     private int popBottom() { return panelShown() ? cardY() - 2 : civY() - 2; }
     private int bbY() { return civY(); }
@@ -305,7 +305,7 @@ public class CommandScreen extends Screen {
     private boolean overUi(double mx, double my) {
         if (panelShown() && my >= cardY() - 2 && mx <= uiRight()) return true;
         if (rts() && mx >= rowX(BTN_COUNT - 1) - 2 && my <= 4 + BTN + 2) return true;
-        if (rts() && mx <= 4 + BW + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
+        if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
         if (Minimap.contains(mx, my, width, height)) return true;
         if (buildOpen) return mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom();
         return false;
@@ -387,9 +387,9 @@ public class CommandScreen extends Screen {
         }
         if (rts()) {
             // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
-            buildButton = addRenderableWidget(new IconButton(4, civY(), BW, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL), Component.translatable("gui.aoe2.build.tab.civil"), Component.translatable("gui.aoe2.command.build"),
+            buildButton = addRenderableWidget(new IconButton(4, civY(), BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL), Component.translatable("gui.aoe2.build.tab.civil"), Component.translatable("gui.aoe2.command.build"),
                     Component.translatable("gui.aoe2.command.build_tip"), b -> toggleBuild(0)));
-            milButton = addRenderableWidget(new IconButton(4, milY(), BW, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD), Component.translatable("gui.aoe2.build.tab.military"), Component.translatable("gui.aoe2.command.build_mil"),
+            milButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD), Component.translatable("gui.aoe2.build.tab.military"), Component.translatable("gui.aoe2.command.build_mil"),
                     Component.translatable("gui.aoe2.command.build_mil_tip"), b -> toggleBuild(1)));
             // v440: command block ở góc trên phải ngoài cùng: về phòng chờ (xem bản đồ, chat); trận vẫn chạy, đóng thì quay lại đây
             addRenderableWidget(new IconButton(rowX(0), 4, BTN, "lobby", Component.translatable("gui.aoe2.lobby.button"),
@@ -1869,9 +1869,11 @@ public class CommandScreen extends Screen {
         }
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
-        chatLift = rts() ? (shown ? CARD_H + 8 : 2 * BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
-        if (buildButton != null) buildButton.setY(bbY());
-        if (milButton != null) milButton.setY(milY());
+        chatLift = rts() ? (shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
+        boolean bbShow = rts() && !builtForBuilding && selectedHasVillager();                  // v452: hai nút xây chỉ hiện khi đang chọn dân làng
+        if (!bbShow && buildOpen) buildOpen = false;
+        if (buildButton != null) { buildButton.setY(bbY()); buildButton.visible = bbShow; }
+        if (milButton != null) { milButton.setY(milY()); milButton.visible = bbShow; }
         for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) w.visible = shown && !vm;
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
         if (plantButton != null) {                                          // v205: ô Plant thay ô Farm khi chọn Wagon Laager chưa cắm

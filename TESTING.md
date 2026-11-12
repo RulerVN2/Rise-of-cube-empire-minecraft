@@ -2115,3 +2115,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v451 (UNTESTED)
 - HUD nhiều lính được chọn: mỗi người một ô nhỏ (icon 16px) có thanh máu nhỏ ngay dưới, tối đa 3 hàng (số cột theo bề rộng bảng), phần dư hiện "+N"; tổng máu ở cùng dòng "Selected: N". Bấm ô = chọn riêng người đó, Shift+bấm = bỏ khỏi nhóm; rê chuột hiện tên + máu. Thử: chọn 7+ lính khác loại, bấm từng ô, Shift+bấm; chọn >24 lính xem "+N".
+
+## v452 (UNTESTED)
+- Hai nút xây (xẻng/kiếm) chỉ hiện khi đang chọn dân làng; chỉ còn icon, đặt ngang nhau góc dưới trái. Không chọn dân: nút ẩn, popup đóng, thẻ lệnh dịch sát trái. Thử: chọn lính thường (không thấy nút), chọn dân (thấy 2 icon), bấm xẻng/kiếm mở menu.

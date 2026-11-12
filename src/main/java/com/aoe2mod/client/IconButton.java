@@ -48,12 +48,14 @@ public class IconButton extends Button {
         g.fill(getX() + width - 1, getY(), getX() + width, getY() + height, c);
         if (!stack.isEmpty()) {
             g.pose().pushPose();
-            g.pose().translate(getX() + 2, getY() + 1, 0);
+            g.pose().translate(width >= 40 ? getX() + 2 : getX() + (width - 14) / 2.0F, width >= 40 ? getY() + 1 : getY() + (height - 14) / 2.0F, 0);
             g.pose().scale(0.875f, 0.875f, 1f);
             g.renderItem(stack, 0, 0);
             g.pose().popPose();
-            var f = net.minecraft.client.Minecraft.getInstance().font;
-            g.drawString(f, f.plainSubstrByWidth(label.getString(), width - 20), getX() + 18, getY() + (height - 8) / 2 + 1, hov ? 0xFFFFE9A8 : 0xFFE9C46A, true);
+            if (width >= 40) {
+                var f = net.minecraft.client.Minecraft.getInstance().font;
+                g.drawString(f, f.plainSubstrByWidth(label.getString(), width - 20), getX() + 18, getY() + (height - 8) / 2 + 1, hov ? 0xFFFFE9A8 : 0xFFE9C46A, true);
+            }
             if (!active2) g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, 0x88000000);
             return;
         }
