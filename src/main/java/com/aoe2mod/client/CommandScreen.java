@@ -912,6 +912,11 @@ public class CommandScreen extends Screen {
     // ------------------------------------------------------------------ chuột
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (DummyCarryClient.active) {                              // v449: bia tập đang bám theo chuột: trái = đặt xuống, phải = hủy
+            if (button == 0 && !overUi(mx, my)) DummyCarryClient.drop();
+            else if (button == 1) DummyCarryClient.cancel();
+            return true;
+        }
         if (super.mouseClicked(mx, my, button)) return true;
         if (rts() && RtsCamera.active && (button == 2 || (hasAltDown() && (button == 0 || button == 1)))) {   // RoN: Alt+trái kéo bản đồ, Alt+phải / chuột giữa xoay
             camDrag = button == 0 ? 1 : 2;
@@ -1394,6 +1399,7 @@ public class CommandScreen extends Screen {
             CivKeys.ForgeBus.requestDiplomacy();
             return true;
         }
+        if (key == GLFW.GLFW_KEY_ESCAPE && DummyCarryClient.active) { DummyCarryClient.cancel(); return true; }
         if (key == GLFW.GLFW_KEY_ESCAPE && (RtsPlacement.active() || buildOpen)) {      // Esc: hủy đặt / đóng menu xây, chưa thoát
             RtsPlacement.stop();
             buildOpen = false;
@@ -1966,6 +1972,15 @@ public class CommandScreen extends Screen {
             g.drawCenteredString(font, Component.translatable(hint), width / 2, 6, 0xFFE8E8E8);
             g.drawCenteredString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), width / 2, 18, GREEN);
         }
+        if (DummyCarryClient.active && !overUi(mx, my)) {            // v449: gửi vị trí mặt đất dưới con trỏ cho bia tập
+            Minecraft mcd = Minecraft.getInstance();
+            if (mcd.level != null) {
+                Vec3 od = CommandView.origin(mx, my);
+                BlockHitResult hd = clipThroughLeaves(mcd, od, od.add(CommandView.ray(mx, my).scale(200.0D)));
+                if (hd.getType() != HitResult.Type.MISS) DummyCarryClient.follow(hd.getLocation());
+            }
+        }
+        if (DummyCarryClient.active) g.drawCenteredString(font, Component.translatable("gui.aoe2.dummy.hint"), width / 2, 4, 0xFFFFE070);
         super.render(g, mx, my, partial);
         drawContextCursor(g, mx, my);
         if (rts() && RtsPlacement.active() && !overUi(mx, my)) drawPlacementChip(g, mx, my);

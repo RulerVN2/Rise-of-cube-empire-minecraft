@@ -2104,3 +2104,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v448 (UNTESTED)
 - Hiệu ứng cận chiến rõ hơn: cung chém nhiều tia hơn (tối đa 11), thêm 2 vệt SWEEP_ATTACK hai bên + khói; dân làng săn thú dùng kiểu chém như kiếm; katana / halberd được nhận diện (trước là "other"); ensureMeleeFx cũng gọi khi dân làng săn. Log mới mỗi 2 giây: `[aoe2 v448] melee fx: <attacker> -> <victim> kind=... dmg=...`. Thử: lính cận chiến và dân làng săn nai / lợn rừng, xem log có dòng melee fx.
+
+## v449 (UNTESTED)
+- `/aoe2 cheat dummy`: Dummy Target bay lơ lửng theo con trỏ chuột trong camera RTS (gửi vị trí mặt đất dưới con trỏ ~20 lần/giây qua DummyMove); nhấp trái = đặt xuống (rơi nhẹ), nhấp phải / Esc = hủy (xóa bia). Dòng gợi ý ở giữa phía trên. Ngoài camera RTS: đặt ngay chỗ đang nhắm như cũ. Thử: vào trận RTS, gõ lệnh, di chuột, nhấp trái; thử hủy; thử khi đang đứng trên thanh giao diện (không gửi vị trí).

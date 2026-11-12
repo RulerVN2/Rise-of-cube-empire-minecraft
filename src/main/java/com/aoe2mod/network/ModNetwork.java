@@ -64,6 +64,8 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, GarrisonRelease.class, GarrisonRelease::encode, GarrisonRelease::decode, GarrisonRelease::handle);
         CHANNEL.registerMessage(id++, CustomStart.class, CustomStart::encode, CustomStart::decode, CustomStart::handle);
         CHANNEL.registerMessage(id++, FoundCapital.class, FoundCapital::encode, FoundCapital::decode, FoundCapital::handle);
+        CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
+        CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
     }
 
     /** Server → người chơi: mở bảng chọn civ (current = civ đang dùng, "" nếu chưa chọn). */
@@ -1248,6 +1250,36 @@ public final class ModNetwork {
                 if (p == null || !com.aoe2mod.game.MatchControl.pendingTc(p)) return;
                 if (p.distanceToSqr(m.origin.getX() + 0.5, p.getY(), m.origin.getZ() + 0.5) > 2000.0D * 2000.0D) return;
                 com.aoe2mod.game.MatchControl.foundCapital(p, m.origin, net.minecraft.world.level.block.Rotation.values()[Math.floorMod(m.rot, 4)]);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Server → người chơi (v449): bắt đầu (true) hoặc kết thúc (false) chế độ "bia tập bám theo chuột". */
+    public record DummyCarry(boolean on) {
+        static void encode(DummyCarry m, FriendlyByteBuf buf) { buf.writeBoolean(m.on); }
+        static DummyCarry decode(FriendlyByteBuf buf) { return new DummyCarry(buf.readBoolean()); }
+
+        static void handle(DummyCarry m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.DummyCarryClient.set(m.on)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Người chơi → server (v449): mode 0 = dời bia tập tới (x, y, z); 1 = đặt xuống; 2 = hủy (xóa bia). */
+    public record DummyMove(int mode, double x, double y, double z) {
+        static void encode(DummyMove m, FriendlyByteBuf buf) { buf.writeVarInt(m.mode); buf.writeDouble(m.x); buf.writeDouble(m.y); buf.writeDouble(m.z); }
+        static DummyMove decode(FriendlyByteBuf buf) { return new DummyMove(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble()); }
+
+        static void handle(DummyMove m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p == null || !com.aoe2mod.game.DummyCarry.carrying(p)) return;       // chỉ khi đang cầm bia do lệnh cheat tạo
+                if (m.mode == 0) {
+                    if (Double.isFinite(m.x) && Double.isFinite(m.y) && Double.isFinite(m.z) && Math.abs(m.x) < 3.0E7 && Math.abs(m.z) < 3.0E7)
+                        com.aoe2mod.game.DummyCarry.move(p, m.x, m.y, m.z);
+                } else if (m.mode == 1) com.aoe2mod.game.DummyCarry.drop(p);
+                else com.aoe2mod.game.DummyCarry.cancel(p);
             });
             ctx.get().setPacketHandled(true);
         }

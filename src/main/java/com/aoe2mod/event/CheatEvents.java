@@ -180,6 +180,8 @@ public class CheatEvents {
         if (d == null) return 0;
         d.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, p.getYRot() + 180.0F, 0.0F);
         level.addFreshEntity(d);
+        com.aoe2mod.game.DummyCarry.start(p, d);            // v449: bia bám theo con trỏ chuột, bấm lần nữa để đặt
+        com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.aoe2mod.network.ModNetwork.DummyCarry(true));
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.dummy"), true);
         return 1;
     }
