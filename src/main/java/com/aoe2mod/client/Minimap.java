@@ -683,8 +683,7 @@ public final class Minimap {
 
     private static void renderSquare(GuiGraphics g, Minecraft mc, int width, int height) {
         int s = squareSize(height), x0 = sqX(width, height), y0 = sqY(height);
-        g.fill(x0 - 3, y0 - 3, x0 + s + 3, y0 + s + 3, 0xFF1A1208);
-        g.fill(x0 - 2, y0 - 2, x0 + s + 2, y0 + s + 2, AlertClient.flashing() ? 0xFFFF2020 : 0xFFB08A3C);
+        if (AlertClient.flashing()) g.fill(x0 - 2, y0 - 2, x0 + s + 2, y0 + s + 2, 0xFFFF2020);      // v454: bỏ khung vàng nhiều lớp, chỉ còn viền đen 1px (đỏ khi báo động)
         g.fill(x0 - 1, y0 - 1, x0 + s + 1, y0 + s + 1, 0xFF000000);
         g.blit(TEXTURE_ID, x0, y0, s, s, 0, 0, TEX, TEX, TEX, TEX);
         g.enableScissor(x0, y0, x0 + s, y0 + s);
@@ -742,7 +741,6 @@ public final class Minimap {
         }
         for (int i = 0; i < 4; i++) screenLine(g, pts[i * 2], pts[i * 2 + 1], pts[(i + 1) % 4 * 2], pts[(i + 1) % 4 * 2 + 1], 0xFFFFFFFF);
         g.disableScissor();
-        g.drawString(mc.font, "N", x0 + s / 2 - 2, y0 - 12, 0xFFE9C46A, true);
     }
 
     private static void screenLine(GuiGraphics g, float x0, float y0, float x1, float y1, int color) {

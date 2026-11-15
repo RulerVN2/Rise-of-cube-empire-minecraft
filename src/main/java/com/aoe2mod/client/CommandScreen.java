@@ -170,13 +170,22 @@ public class CommandScreen extends Screen {
     private static final int GC = 18;                    // v404: ô lưới cỡ một ô inventory (trước 24)
     private static final int CARD_H = 72;                // chiều cao khung thẻ giữ nguyên (khung thông tin bên phải cần 72px)
     private int entryCount;                                  // số ô huấn luyện / nghiên cứu của công trình đang chọn (cache từ buildingEntries)
-    private int cardX() { return 4 + (rts() && !builtForBuilding && selectedHasVillager() ? BW + 4 : 0); }      // v452: không có nút xây thì thẻ dịch sang trái
+    private int cardX() { return 4; }                                                                          // v454: lưới lệnh luôn ở góc dưới trái; hai nút xây nằm ngay dưới
+    private boolean bbShown() { return rts() && !builtForBuilding && selectedHasVillager(); }
+    /** v454: đỉnh lưới lệnh 3x3 của lính: sát đáy; có hai nút xây (đang chọn dân) thì nhích lên một hàng. */
+    private int cmdY() { return rts() ? height - 4 - 3 * GC - (bbShown() ? BTN + 2 : 0) : cardY(); }
+    private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
+    private void hudBg(GuiGraphics g, int x0, int y0, int x1) { g.fill(x0, y0, x1, height - 1, 0x90000000); hudTop = y0; hudRight = x1; }
+    private final Map<net.minecraft.client.gui.components.AbstractWidget, Integer> cmdRow = new java.util.HashMap<>();
     private int cardY() { return height - 4 - CARD_H; }
     private int cardCols() {
         if (rts() && builtForBuilding && ClientBuilding.active()) return Math.max(6, Math.min(Math.max(9, (panelRight() - 8 - 180) / GC), (entryCount + 2) / 3));     // v302: University có nhiều tech: rộng tối đa theo màn hình
         return villagerMode() ? 6 : 3;
     }
-    private int infoX() { return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0); }
+    private int infoX() {
+        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 3 * GC) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
+        return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0);
+    }
     private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
     /** Hàng nút nhỏ ngang ở góc trên phải (16px, cách 2px): Build, Diplomacy, Idle, Civ info, (Rally). i = 0 là nút ngoài cùng bên phải. */
     private static final int BTN = 16, BTN_GAP = 2, BTN_COUNT = 5;
@@ -198,7 +207,7 @@ public class CommandScreen extends Screen {
     private int milY() { return height - 4 - BTN; }
     private int civY() { return milY(); }
     /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
-    private int popBottom() { return panelShown() ? cardY() - 2 : civY() - 2; }
+    private int popBottom() { return civY() - 2; }                                  // v454: menu xây nằm gọn ở góc dưới trái, ngay trên hai nút xây (thay chỗ lưới lệnh)
     private int bbY() { return civY(); }
 
     /** Chỉ chọn dân làng (không lẫn lính): bảng dưới hiện lưới biểu tượng công trình (như thanh build của RoN) thay cho nút lệnh lính. */
@@ -303,7 +312,13 @@ public class CommandScreen extends Screen {
     }
 
     private boolean overUi(double mx, double my) {
-        if (panelShown() && my >= cardY() - 2 && mx <= uiRight()) return true;
+        if (panelShown()) {
+            if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
+            else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
+                if (mx <= 4 + 3 * GC + 2 && my >= cmdY() - 2) return true;
+                if (mx <= hudRight && my >= hudTop) return true;
+            }
+        }
         if (rts() && mx >= rowX(BTN_COUNT - 1) - 2 && my <= 4 + BTN + 2) return true;
         if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
         if (Minimap.contains(mx, my, width, height)) return true;
@@ -318,8 +333,9 @@ public class CommandScreen extends Screen {
         int top = panelTop();
         int gap = 2;
         int x0 = cardX();
-        int y0 = cardY();
         builtForBuilding = ClientBuilding.active();
+        int y0 = cmdY();
+        cmdRow.clear();
         panelWidgets.clear();
         int widgetsBefore = children().size();
         // lưới lệnh 3 cột x 3 hàng: [Follow Hold Roam] [Stop Disband Farm] [Aggro Defend Passive]
@@ -371,7 +387,7 @@ public class CommandScreen extends Screen {
             }
         }
         for (int i = widgetsBefore; i < children().size(); i++) {
-            if (children().get(i) instanceof net.minecraft.client.gui.components.AbstractWidget w) panelWidgets.add(w);
+            if (children().get(i) instanceof net.minecraft.client.gui.components.AbstractWidget w) { panelWidgets.add(w); cmdRow.put(w, (w.getY() - y0) / (cs + gap)); }
         }
         villagerWidgets.clear();
         if (rts() && !builtForBuilding) {
@@ -1630,14 +1646,12 @@ public class CommandScreen extends Screen {
 
     private void drawPanel(GuiGraphics g, int mx, int my) {
         carryBox = null;
+        hudTop = Integer.MAX_VALUE;
+        selCells.clear();
         if (!panelShown()) return;                                           // không chọn gì: màn hình sạch, chỉ còn cột nút bên phải
         Minecraft mc = Minecraft.getInstance();
-        if ((builtForBuilding && ClientBuilding.active()) || !SELECTED.isEmpty()) {          // v348: nền tối sau khối thông tin (tên, chỉ số, hàng đợi, đồn trú) để chữ dễ đọc trên mọi nền map
-            int bx0 = infoX() - 4, by0 = cardY() - 4, bx1 = Math.min(panelRight(), infoX() + 192), by1 = height - 1;
-            g.fill(bx0, by0, bx1, by1, 0xC0100A05);
-            outline(g, bx0, by0, bx1 - 1, by1 - 1, 0xFF4A3820);
-        }
         if (builtForBuilding && ClientBuilding.active()) {
+            hudBg(g, infoX() - 4, cardY() - 4, Math.min(panelRight(), infoX() + 192));
             drawBuildingPanel(g, mx, my);
             return;
         }
@@ -1656,76 +1670,104 @@ public class CommandScreen extends Screen {
                 sample.putIfAbsent(e.getType(), e);
             }
         }
-        if (sel.size() == 1) {                                               // một đơn vị: tên trên chân dung, thanh máu, các ô chỉ số
+        if (sel.size() == 1) {                                               // v454: một đơn vị, gọn kiểu RoN: tên, chân dung vuông, thanh máu có số, cột chỉ số hẹp
             LivingEntity e = sel.get(0);
-            g.drawString(font, font.plainSubstrByWidth(e.getName().getString(), 170), ix, top, GREEN, true);
+            String nm = e.getName().getString();
+            boolean vil = e instanceof VillagerUnit;
+            int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
+            top = height - 4 - 56;
+            hudBg(g, ix - 3, top - 3, ix + w + 3);
+            g.drawString(font, font.plainSubstrByWidth(nm, w), ix, top, GREEN, true);
+            int py = top + 10;
             String iid = UnitStats.infoId(e);
-            g.fill(ix, top + 11, ix + 40, top + 51, 0xB0140C06);
-            outline(g, ix, top + 11, ix + 39, top + 50, 0xFF4A3820);
-            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 4, top + 15, 32);
+            g.fill(ix, py, ix + 34, py + 34, 0x80000000);
+            outline(g, ix, py, ix + 33, py + 33, 0xFF2B2B2B);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 1, py + 1, 32);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            g.fill(ix, top + 53, ix + 40, top + 59, 0xFF0E0904);
-            g.fill(ix + 1, top + 54, ix + 1 + (int) (38 * f), top + 58, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
-            if (mx >= ix && mx <= ix + 40 && my >= top && my <= top + 59) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
-            int sx = ix + 44, bw = 38;
-            double atk = UnitStats.attack(e), arm = UnitStats.armorValue(e);
-            statBox(g, "attack", UnitStats.fmt(atk), "gui.aoe2.stat.attack", sx, top + 11, bw, mx, my);
-            if (UnitStats.range(e) > 0) statBox(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx + bw + 2, top + 11, bw, mx, my);
-            statBox(g, "armor_melee", UnitStats.fmt(arm), "gui.aoe2.stat.melee_armor", sx, top + 27, bw, mx, my);
-            statBox(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx + bw + 2, top + 27, bw, mx, my);
-            statBox(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, top + 43, bw, mx, my);
-            statBox(g, "hp", Integer.toString(Math.round(e.getHealth())), "gui.aoe2.stat.health", sx + bw + 2, top + 43, bw, mx, my);
-            if (e instanceof VillagerUnit v && sx + 2 * bw + 6 + 40 <= panelRight()) {          // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
-                int cx = sx + 2 * bw + 6;
-                g.fill(cx, top + 11, cx + 40, top + 59, 0xB0140C06);
-                outline(g, cx, top + 11, cx + 39, top + 58, 0xFF4A3820);
+            int by = py + 35;
+            g.fill(ix, by, ix + 34, by + 10, 0xFF000000);
+            g.fill(ix + 1, by + 1, ix + 1 + (int) (32 * f), by + 9, f > 0.5F ? 0xFF2E9E2E : f > 0.25F ? 0xFFB89A20 : 0xFFB02828);
+            drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), ix + 17, by + 1, 31);      // số máu ngay trên thanh
+            if (mx >= ix && mx <= ix + 34 && my >= top && my <= by + 10) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
+            int sx = ix + 37, ry = py;
+            statRow(g, "attack", UnitStats.fmt(UnitStats.attack(e)), "gui.aoe2.stat.attack", sx, ry, mx, my); ry += 9;
+            if (UnitStats.range(e) > 0) { statRow(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx, ry, mx, my); ry += 9; }
+            statRow(g, "armor_melee", UnitStats.fmt(UnitStats.armorValue(e)), "gui.aoe2.stat.melee_armor", sx, ry, mx, my); ry += 9;
+            statRow(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx, ry, mx, my); ry += 9;
+            statRow(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, ry, mx, my);
+            if (e instanceof VillagerUnit v) {                                  // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
+                int cx = sx + 33;
                 var ct = v.shownCarriedType();
                 if (ct != null) {
-                    ResourceHud.draw(g, ct.ordinal(), cx + 4, top + 15, 10);
-                    g.drawString(font, Integer.toString(v.shownCarried()), cx + 17, top + 16, 0xFFFFFFFF, true);
+                    ResourceHud.draw(g, ct.ordinal(), cx, py, 10);
+                    g.drawString(font, Integer.toString(v.shownCarried()), cx + 12, py + 1, 0xFFFFFFFF, true);
                 }
-                boolean hov = mx >= cx + 2 && mx < cx + 38 && my >= top + 30 && my < top + 56;
-                g.fill(cx + 2, top + 30, cx + 38, top + 56, hov ? 0xFF5A4424 : 0xFF2A1E10);
-                outline(g, cx + 2, top + 30, cx + 37, top + 55, hov ? 0xFFE9C46A : 0xFF4A3820);
-                IconButton.draw(g, "chest", cx + 8, top + 33, 20);
-                g.drawString(font, "D", cx + 30, top + 46, 0xFFE9C46A, true);
-                carryBox = new int[]{cx + 2, top + 30, 36, 26};
+                boolean hov = mx >= cx && mx < cx + 22 && my >= py + 14 && my < py + 36;
+                g.fill(cx, py + 14, cx + 22, py + 36, hov ? 0xA05A4424 : 0x80000000);
+                outline(g, cx, py + 14, cx + 21, py + 35, hov ? 0xFFE9C46A : 0xFF2B2B2B);
+                IconButton.draw(g, "chest", cx + 3, py + 17, 16);
+                carryBox = new int[]{cx, py + 14, 22, 22};
                 if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
                         Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
             return;
         }
-        // v451: nhiều đơn vị: mỗi người một ô nhỏ (icon 16px) có thanh máu nhỏ ngay dưới; bấm ô = chọn riêng người đó, Shift+bấm = bỏ khỏi nhóm
+        // v454: nhiều đơn vị: mỗi người một ô cỡ ô inventory (18px), nền đen trong suốt, thanh máu 2px ở đáy ô; bấm ô = chọn riêng, Shift+bấm = bỏ khỏi nhóm
         float hp = 0, max = 0;
         for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
-        g.drawString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), ix, top, GREEN, true);
-        if (max > 0) {
-            String tot = Math.round(hp) + "/" + Math.round(max);
-            int tx0 = Math.min(panelRight(), infoX() + 192) - 8 - font.width(tot);
-            if (tx0 > ix + font.width(Component.translatable("gui.aoe2.command.selected", SELECTED.size())) + 8) g.drawString(font, tot, tx0, top, 0xFFC9B79C, true);
-        }
         sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
-        final int CW = 19, CH = 21, ROWS = 3;
-        int right = Math.min(panelRight(), infoX() + 192) - 6;
-        int cols = Math.max(1, (right - ix) / CW);
-        int cap = cols * ROWS;
+        final int C = 18;
+        int n = sel.size();
+        int maxCols = Math.max(3, (panelRight() - ix - 6) / C);
+        int cols = Math.min(maxCols, Math.max(Math.min(n, 6), (n + 2) / 3));
+        int rows = Math.min(3, (n + cols - 1) / cols), cap = cols * rows;
+        Component head = Component.translatable("gui.aoe2.command.selected", SELECTED.size());
+        int w = Math.max(cols * C, font.width(head));
+        top = height - 4 - (10 + rows * C);
+        hudBg(g, ix - 3, top - 3, ix + w + 3);
+        g.drawString(font, head, ix, top, GREEN, true);
+        String tot = Math.round(hp) + "/" + Math.round(max);
+        if (max > 0 && font.width(head) + 8 + font.width(tot) <= w) g.drawString(font, tot, ix + w - font.width(tot), top, 0xFFC9B79C, true);
         selCells.clear();
-        for (int k = 0; k < sel.size() && k < cap; k++) {
+        boolean over = n > cap;
+        int shownCells = over ? cap - 1 : n;
+        for (int k = 0; k < shownCells; k++) {
             LivingEntity e = sel.get(k);
-            int cx = ix + (k % cols) * CW, cy = top + 12 + (k / cols) * CH;
-            boolean hov = mx >= cx && mx < cx + CW - 1 && my >= cy && my < cy + CH - 1;
-            g.fill(cx, cy, cx + CW - 2, cy + 17, hov ? 0xFF5A4424 : 0xB0140C06);
-            outline(g, cx, cy, cx + CW - 3, cy + 16, hov ? 0xFFE9C46A : 0xFF4A3820);
+            int cx = ix + (k % cols) * C, cy = top + 10 + (k / cols) * C;
+            boolean hov = mx >= cx && mx < cx + C && my >= cy && my < cy + C;
+            g.fill(cx, cy, cx + C, cy + C, hov ? 0xA05A4424 : 0x70000000);
+            outline(g, cx, cy, cx + C - 1, cy + C - 1, hov ? 0xFFE9C46A : 0xFF2B2B2B);
             String iid = UnitStats.infoId(e);
-            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 1, cy + 1, 15);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 2, cy + 1, 14);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            g.fill(cx, cy + 18, cx + CW - 2, cy + 20, 0xFF0E0904);
-            g.fill(cx, cy + 18, cx + Math.round((CW - 2) * f), cy + 20, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
-            selCells.add(new int[]{cx, cy, CW - 2, CH - 1, e.getId()});
+            g.fill(cx + 1, cy + C - 3, cx + C - 1, cy + C - 1, 0xFF000000);
+            g.fill(cx + 1, cy + C - 3, cx + 1 + Math.round((C - 2) * f), cy + C - 1, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            selCells.add(new int[]{cx, cy, C, C, e.getId()});
             if (hov) hoverTip = List.of(e.getName().copy().withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.literal(Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth())).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
-        if (sel.size() > cap) g.drawString(font, "+" + (sel.size() - cap), right - font.width("+" + (sel.size() - cap)), top + 12 + ROWS * CH - 9, 0xFFFFE070, true);
+        if (over) drawFit(g, "+" + (n - shownCells), ix + (shownCells % cols) * C + C / 2, top + 10 + (shownCells / cols) * C + 5, C - 2);
+    }
+
+    /** Một dòng chỉ số hẹp: icon 8px + số; rê chuột hiện tên chỉ số. */
+    private void statRow(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int mx, int my) {
+        IconButton.draw(g, icon, x, y, 8);
+        g.drawString(font, value, x + 10, y, 0xFFFFFFFF, true);
+        if (mx >= x && mx < x + 32 && my >= y && my < y + 9) {
+            hoverTip = List.of(Component.translatable(labelKey).withStyle(net.minecraft.ChatFormatting.GOLD), Component.literal(value).withStyle(net.minecraft.ChatFormatting.WHITE));
+        }
+    }
+
+    /** Chữ căn giữa tại cx, tự thu nhỏ nếu rộng hơn maxW. */
+    private void drawFit(GuiGraphics g, String str, int cx, int y, int maxW) {
+        int w = font.width(str);
+        if (w <= maxW) { g.drawString(font, str, cx - w / 2, y, 0xFFFFFFFF, true); return; }
+        float k = maxW / (float) w;
+        g.pose().pushPose();
+        g.pose().translate(cx, y + 4, 0);
+        g.pose().scale(k, k, 1.0F);
+        g.drawString(font, str, -w / 2, -4, 0xFFFFFFFF, true);
+        g.pose().popPose();
     }
 
     // ------------------------------------------------------------------ thanh máu và chú thích trên đầu đơn vị
@@ -1869,17 +1911,21 @@ public class CommandScreen extends Screen {
         }
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
-        chatLift = rts() ? (shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
+        chatLift = rts() ? (buildOpen ? popH() + BTN + 12 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
         boolean bbShow = rts() && !builtForBuilding && selectedHasVillager();                  // v452: hai nút xây chỉ hiện khi đang chọn dân làng
         if (!bbShow && buildOpen) buildOpen = false;
         if (buildButton != null) { buildButton.setY(bbY()); buildButton.visible = bbShow; }
         if (milButton != null) { milButton.setY(milY()); milButton.visible = bbShow; }
-        for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) w.visible = shown && !vm;
+        for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) {
+            w.visible = shown && !vm && !(buildOpen && cmdRow.containsKey(w));                // v454: menu xây mở thì thay chỗ lưới lệnh
+            Integer row = cmdRow.get(w);
+            if (row != null) w.setY(cmdY() + row * GC);
+        }
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
         if (plantButton != null) {                                          // v205: ô Plant thay ô Farm khi chọn Wagon Laager chưa cắm
-            boolean pl = shown && !vm && selectedHasPlantableWagon();
+            boolean pl = shown && !vm && !buildOpen && selectedHasPlantableWagon();
             plantButton.visible = pl;
-            if (farmButton != null) farmButton.visible = shown && !vm && !pl;
+            if (farmButton != null) farmButton.visible = shown && !vm && !pl && !buildOpen;
         }
         drawUnitBars(g, mx, my);
         if (rts() && RtsCamera.active && RtsCamera.terrainLoading) {                 // v352: nhãn nhỏ ở góc trái, không chắn giữa màn hình
@@ -1973,6 +2019,20 @@ public class CommandScreen extends Screen {
             outline(g, x1, y1, x2, y2, GREEN);
         }
         if (rts()) drawPanel(g, mx, my);
+        if (rts() && HudNotice.text != null) {                                 // v454: một dòng thông báo (nghiên cứu xong / lên đời) giữa khung thông tin và minimap
+            long left = HudNotice.until - System.currentTimeMillis();
+            if (left <= 0) HudNotice.text = null;
+            else {
+                int l = hudTop != Integer.MAX_VALUE ? hudRight + 6 : 4 + BW + 6, r = panelRight() - 6, w = font.width(HudNotice.text);
+                int ny = height - 16, nx = (l + r - w) / 2;
+                if (w > r - l) { nx = Math.max(4, Math.min((width - w) / 2, r - w)); ny = Math.min(hudTop, height - 4 - CARD_H) - 16; }
+                int a = (int) (255 * Math.min(1.0D, left / 800.0D));
+                if (a > 8) {
+                    g.fill(nx - 4, ny - 3, nx + w + 4, ny + 11, ((a * 0x90 / 255) << 24));
+                    g.drawString(font, HudNotice.text, nx, ny, (a << 24) | 0xFFE070, true);
+                }
+            }
+        }
         if (vm) drawBuildGrid(g, mx, my);
         String hint = RtsPlacement.active() ? "gui.aoe2.command.place" : RtsCamera.active ? "gui.aoe2.command.hint_rts" : "gui.aoe2.command.hint";
         if (rts()) {
@@ -1987,7 +2047,7 @@ public class CommandScreen extends Screen {
             } else if (System.currentTimeMillis() - openedAt < 14000L) {                                 // phím tắt chỉ hiện vài giây đầu cho đỡ chật
                 g.drawWordWrap(font, Component.translatable(hint), 92, 4, Math.max(120, width - 92 - 34), 0xFFE8E8E8);
             }
-            g.drawString(font, "aoe2 " + com.aoe2mod.Aoe2Mod.BUILD, 4, height - 10, 0x66FFFFFF, false);        // số bản dựng (để biết đang chạy jar nào)
+            g.drawString(font, "aoe2 " + com.aoe2mod.Aoe2Mod.BUILD, width - 4 - font.width("aoe2 " + com.aoe2mod.Aoe2Mod.BUILD), 4 + BTN + 3, 0x66FFFFFF, false);        // số bản dựng (để biết đang chạy jar nào)
         } else {
             g.drawCenteredString(font, Component.translatable(hint), width / 2, 6, 0xFFE8E8E8);
             g.drawCenteredString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), width / 2, 18, GREEN);

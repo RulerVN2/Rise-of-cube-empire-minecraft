@@ -2121,3 +2121,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v453 (UNTESTED)
 - Tên/lao/đạn của lính (AbstractArrow, ThrownJavelin, SiegeBolt) bay xuyên qua lính cùng chủ và đồng minh, không còn bị chặn giữa đường (ProjectileEvents, hủy impact khi trúng thực thể cùng phe). Máy bắn đá (SiegeBoulder) giữ friendly fire. Thử: xếp 2 hàng cung thủ, hàng sau bắn qua hàng trước vào dummy; thử với đồng minh.
+
+## v454 (UNTESTED)
+- HUD gọn kiểu RoN. (1) Menu xây mở ra nằm ở góc dưới trái, ngay trên hai nút xẻng/kiếm, thay chỗ lưới lệnh 3x3 (không còn nổi phía trên bảng). (2) Một đơn vị: khung vuông nhỏ cạnh lưới lệnh: tên, chân dung 34px, thanh máu có số "hp/max" ngay trên thanh, cột chỉ số hẹp (icon + số); dân làng thêm ô mang đồ + rương. (3) Nhiều đơn vị: ô 18px cỡ ô inventory, nền đen trong suốt, thanh máu 2px ở đáy ô, khung co theo số lính, quá 3 hàng hiện "+N". (4) Minimap RTS: bỏ khung vàng nhiều lớp và chữ N, chỉ còn viền đen 1px (đỏ khi báo động). (5) Tin "Researched ..." / lên đời trong camera RTS không vào chat mà hiện một dòng (5 giây, mờ dần) giữa khung thông tin và minimap (`HudNotice`). Nhãn bản dựng chuyển lên góc trên phải dưới hàng nút.
+- Thử: chọn 1 lính / 1 dân / 3 lính / 40 lính; chọn dân rồi bấm xẻng, kiếm; bấm ra đất ngay cạnh khung (phải ra lệnh được, không bị HUD chặn); nghiên cứu 1 tech xem dòng thông báo; chọn công trình (bảng công trình giữ bố cục cũ, nền đen mờ).
