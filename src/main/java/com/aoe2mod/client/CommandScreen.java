@@ -751,12 +751,22 @@ public class CommandScreen extends Screen {
         return i < all.length ? all[i] : null;
     }
 
+    /** v457: nút X ở góc trên phải menu xây: đóng menu. */
+    private boolean overPopClose(double mx, double my) {
+        int x1 = popX() + popW() - 3;
+        return mx >= x1 - 11 && mx < x1 && my >= popY() + 1 && my < popY() + 12;
+    }
+
     private void drawPopup(GuiGraphics g, int mx, int my) {
         int x0 = popX(), y0 = popY();
         g.fill(x0, y0, x0 + popW(), y0 + popH(), 0xB0140C06);
         g.drawString(font, Component.translatable(buildTab == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military"), x0 + 4, y0 + 3, 0xFFE9C46A, true);
+        boolean hx = overPopClose(mx, my);
+        int xr = x0 + popW() - 3;
+        g.fill(xr - 11, y0 + 1, xr, y0 + 12, hx ? 0xFFB03030 : 0xFF4A2020);
+        g.drawCenteredString(font, "x", xr - 6, y0 + 3, 0xFFFFFFFF);
         Building[] all = tabList();
-        Building hover = popupAt(mx, my);
+        Building hover = hx ? null : popupAt(mx, my);
         java.util.List<Component> tip = null;
         for (int i = 0; i < all.length; i++) {
             Building bd = all[i];
@@ -978,6 +988,7 @@ public class CommandScreen extends Screen {
             if (clickBuildingPanel(mx, my, button)) return true;
         }
         if (rts() && buildOpen && button == 0 && mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom()) {
+            if (overPopClose(mx, my)) { buildOpen = false; rebuildWidgets(); return true; }
             Building bd = popupAt(mx, my);
             if (bd != null) startBuilding(bd);
             return true;

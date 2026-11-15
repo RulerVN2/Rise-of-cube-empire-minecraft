@@ -2132,3 +2132,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v456 (UNTESTED)
 - Lệnh RTS rút còn 4 nút (lưới 2x2): Stop, Disband / Attack, Defend. Bỏ Follow, Roam, Passive khỏi giao diện RTS (chế độ Adventure giữ lưới 3x3 cũ). Farm (khi chọn dân làng) và Plant (Wagon Laager chưa cắm) thành nút phụ ở hàng dưới cùng cạnh xẻng + kiếm.
 - Bỏ đội hình: nhóm lính / dân làng được ra lệnh đi thẳng tới đúng điểm bấm, không còn xếp lưới cách 1,6 khối. Thử: chọn 20 lính, bấm đất xa xem có chen nhau / kẹt dồn một chỗ không (nếu tệ, thêm lại độ lệch nhỏ ngẫu nhiên); Attack / Defend vẫn đổi tư thế; Stop dừng lính; Disband hỏi xác nhận; chọn dân làng thấy 3 nút phụ (xẻng, kiếm, Farm); chọn Wagon Laager thấy Plant.
+
+## v457 (UNTESTED)
+- Menu xây có nút X đỏ nhỏ ở góc trên phải: bấm để đóng menu khi không cần xây nữa (trước chỉ đóng bằng bấm lại xẻng/kiếm hoặc Esc). Thử: mở menu, bấm X thì đóng và lưới lệnh hiện lại; rê chuột lên X không hiện tooltip công trình.
