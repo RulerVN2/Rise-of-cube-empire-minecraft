@@ -424,8 +424,7 @@ public final class ModNetwork {
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) {
                         int cols = (int) Math.ceil(Math.sqrt(n));
                         int rows = (n + cols - 1) / cols;
-                        double ox = ((idx % cols) - (cols - 1) / 2.0) * 1.6;
-                        double oz = ((idx / cols) - (rows - 1) / 2.0) * 1.6;
+                        double ox = 0.0D, oz = 0.0D;                           // v456: bỏ đội hình lưới
                         idx++;
                         v.setWorkSite(null);
                         v.setBuildSite(null);
@@ -447,8 +446,7 @@ public final class ModNetwork {
         private static void moveTo(com.aoe2mod.entity.AoeUnitEntity t, net.minecraft.core.BlockPos pos, int i, int n) {
             int cols = (int) Math.ceil(Math.sqrt(n));
             int rows = (n + cols - 1) / cols;
-            double ox = ((i % cols) - (cols - 1) / 2.0) * 1.6;
-            double oz = ((i / cols) - (rows - 1) / 2.0) * 1.6;
+            double ox = 0.0D, oz = 0.0D;                                   // v456: bỏ đội hình lưới, mọi người đi thẳng tới điểm bấm
             t.setTarget(null);
             t.setRally(net.minecraft.core.BlockPos.containing(pos.getX() + 0.5 + ox, pos.getY(), pos.getZ() + 0.5 + oz));
             t.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);

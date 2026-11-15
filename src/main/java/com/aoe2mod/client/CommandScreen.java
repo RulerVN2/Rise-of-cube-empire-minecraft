@@ -173,7 +173,8 @@ public class CommandScreen extends Screen {
     private int cardX() { return 4; }                                                                          // v454: lưới lệnh luôn ở góc dưới trái; hai nút xây nằm ngay dưới
     private boolean bbShown() { return rts() && !builtForBuilding && selectedHasVillager(); }
     /** v454: đỉnh lưới lệnh 3x3 của lính: sát đáy; có hai nút xây (đang chọn dân) thì nhích lên một hàng. */
-    private int cmdY() { return rts() ? height - 4 - 3 * GC - (bbShown() ? BTN + 2 : 0) : cardY(); }
+    private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && selectedHasPlantableWagon()); }      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
+    private int cmdY() { return rts() ? height - 4 - 2 * GC - (extraRow() ? BTN + 2 : 0) : cardY(); }
     private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
     private void hudBg(GuiGraphics g, int x0, int y0, int x1) { g.fill(x0, y0, x1, height - 1, 0x90000000); hudTop = y0; hudRight = x1; }
     private final Map<net.minecraft.client.gui.components.AbstractWidget, Integer> cmdRow = new java.util.HashMap<>();
@@ -183,7 +184,7 @@ public class CommandScreen extends Screen {
         return villagerMode() ? 6 : 3;
     }
     private int infoX() {
-        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 3 * GC) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
+        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 2 * GC) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
         return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0);
     }
     private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
@@ -315,7 +316,7 @@ public class CommandScreen extends Screen {
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
             else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
-                if (mx <= 4 + 3 * GC + 2 && my >= cmdY() - 2) return true;
+                if (mx <= 4 + 2 * GC + 2 && my >= cmdY() - 2) return true;
                 if (mx <= hudRight && my >= hudTop) return true;
             }
         }
@@ -339,10 +340,12 @@ public class CommandScreen extends Screen {
         panelWidgets.clear();
         int widgetsBefore = children().size();
         // lưới lệnh 3 cột x 3 hàng: [Follow Hold Roam] [Stop Disband Farm] [Aggro Defend Passive]
-        String[][] cmd = {{"follow", "hold", "wander"}, {"stop", "disband", "farm"}, {"aggressive", "defensive", "passive"}};
+        // v456: RTS chỉ còn 4 lệnh cơ bản (2x2): Stop, Disband / Attack, Defend. Không còn Follow, Roam, Passive; Farm / Plant thành nút phụ cạnh xẻng + kiếm.
+        String[][] cmd = rts() ? new String[][]{{"stop", "disband"}, {"aggressive", "defensive"}}
+                : new String[][]{{"follow", "hold", "wander"}, {"stop", "disband", "farm"}, {"aggressive", "defensive", "passive"}};
         final int cs = GC - 2;                              // v404: nút lệnh cùng cỡ ô lưới
-        for (int r = 0; r < 3 && !builtForBuilding; r++) {
-            for (int c = 0; c < 3; c++) {
+        for (int r = 0; r < cmd.length && !builtForBuilding; r++) {
+            for (int c = 0; c < cmd[r].length; c++) {
                 String key = cmd[r][c];
                 int bx = x0 + c * (cs + gap), by = y0 + r * (cs + gap);
                 Component label = Component.translatable("gui.aoe2.panel." + key);
@@ -400,6 +403,20 @@ public class CommandScreen extends Screen {
                 villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0 + 24, 22, "farm", Component.translatable("gui.aoe2.panel.farm"),
                         Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm())));
             }
+        }
+        if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng
+            farmButton = addRenderableWidget(new IconButton(4 + 2 * (BTN + BTN_GAP), milY(), BTN, "farm", Component.translatable("gui.aoe2.panel.farm"), Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
+            plantButton = addRenderableWidget(new IconButton(4, milY(), BTN, "plant", Component.translatable("gui.aoe2.panel.plant"),
+                    Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
+                long now = System.currentTimeMillis();
+                if (now > plantConfirmUntil) {
+                    plantConfirmUntil = now + 4000L;
+                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.panel.plant.confirm"), true);
+                } else {
+                    plantConfirmUntil = 0L;
+                    send(ModNetwork.GroupOrder.PLANT, BlockPos.ZERO, -1);
+                }
+            }));
         }
         if (rts()) {
             // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
@@ -1922,11 +1939,15 @@ public class CommandScreen extends Screen {
             if (row != null) w.setY(cmdY() + row * GC);
         }
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
-        if (plantButton != null) {                                          // v205: ô Plant thay ô Farm khi chọn Wagon Laager chưa cắm
-            boolean pl = shown && !vm && !buildOpen && selectedHasPlantableWagon();
+        if (plantButton != null) {                                          // v456: Plant (Wagon Laager chưa cắm) hoặc Farm (có dân làng) ở hàng nút dưới cùng
+            boolean pl = rts() && !builtForBuilding && !vm && selectedHasPlantableWagon();
             plantButton.visible = pl;
-            if (farmButton != null) farmButton.visible = shown && !vm && !pl && !buildOpen;
-        }
+            plantButton.setY(milY());
+            if (farmButton != null) {
+                farmButton.visible = rts() ? bbShow : shown && !vm && !pl && !buildOpen;
+                if (rts()) farmButton.setY(milY());
+            }
+     }
         drawUnitBars(g, mx, my);
         if (rts() && RtsCamera.active && RtsCamera.terrainLoading) {                 // v352: nhãn nhỏ ở góc trái, không chắn giữa màn hình
             Component lt = Component.translatable("gui.aoe2.terrain.loading");
