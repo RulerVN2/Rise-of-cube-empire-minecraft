@@ -27,7 +27,7 @@ public class MatchData extends SavedData {
     public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8, S_COUNT = 9;     // S_BORDER: 1 = hiện hiệu ứng biên giới map (mặc định), 0 = tắt   // S_STYLE: 0 = RTS, 1 = Adventure; chủ phòng chọn trước Start, khóa sau Start
     public static final int[] RES_VALUES = {200, 500, 1000};
     public static final int[] POP_VALUES = {75, 100, 125, 150, 200};
-    private static final int[] DEFAULTS = {0, 0, 3, 1, 1, 1, 0, 0, 1};     // cheat mặc định BẬT cho tiện thử mod (chủ phòng tắt được)
+    private static final int[] DEFAULTS = {0, 0, 3, 1, 1, 1, 0, 0, 0};     // v455: hiệu ứng biên giới mặc định TẮT     // cheat mặc định BẬT cho tiện thử mod (chủ phòng tắt được)
     private static final int[] MAX = {RES_VALUES.length - 1, 3, POP_VALUES.length - 1, 1, 1, 1, 1, 1, 1};
 
     public static final class Slot {
