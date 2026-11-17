@@ -2138,3 +2138,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v458 — UNTESTED
 - Added ChatGPT-generated art: weapon/shield/armor icons (downscaled to 128px) and 20 ship portraits; existing shield overlays kept. Check item icons and ship icons in game.
+
+## v459 — UNTESTED
+- ChatGPT UV art: 72 armor sets (layers 1/2, cloth split into tinted base + overlay) and new ship.png / ship_cn.png atlases (apply_overrides: entity_ prefix). Check worn armor seams, team-color tint and ship textures in game.

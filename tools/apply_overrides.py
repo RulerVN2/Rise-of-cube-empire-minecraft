@@ -30,7 +30,10 @@ if os.path.isdir(SRC):
             merged[f] = Image.new("RGBA", base.size, (0, 0, 0, 0))
     for f in files:
         im = merged.get(f) or load(f)
-        if "_layer_" in f:
+        if f.startswith("entity_"):      # entity_ship.png -> textures/entity/ship.png (atlas tàu, giữ nguyên kích thước)
+            k = 1
+            dst = os.path.join(TEX, "entity", f[len("entity_"):])
+        elif "_layer_" in f:
             k = max(1, math.ceil(128 / im.width)) if im.width < 128 else 1
             dst = os.path.join(ARMOR, f)
         else:
