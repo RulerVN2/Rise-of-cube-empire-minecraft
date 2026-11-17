@@ -2141,3 +2141,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v459 — UNTESTED
 - ChatGPT UV art: 72 armor sets (layers 1/2, cloth split into tinted base + overlay) and new ship.png / ship_cn.png atlases (apply_overrides: entity_ prefix). Check worn armor seams, team-color tint and ship textures in game.
+
+## v460 — UNTESTED
+- Melee sprite effects (ChatGPT art, textures/fx): sword combo of 3 slashes, heavy overhead chop + ground impact, spear thrust, hit sparks; replace the old trail (MeleeFxRenderer.ENABLED). Check: visible in RTS camera, size/timing, effects face the right way, no FPS drop in big fights.

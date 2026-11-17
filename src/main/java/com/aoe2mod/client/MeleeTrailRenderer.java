@@ -39,7 +39,7 @@ public final class MeleeTrailRenderer {
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
-        if (!com.aoe2mod.ClientConfig.MELEE_TRAILS.get()) return;
+        if (MeleeFxRenderer.ENABLED || !com.aoe2mod.ClientConfig.MELEE_TRAILS.get()) return;      // v460: hiệu ứng sprite thay vệt cũ
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         Vec3 cam = event.getCamera().getPosition();
