@@ -63,6 +63,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, ResourceReply.class, ResourceReply::encode, ResourceReply::decode, ResourceReply::handle);
         CHANNEL.registerMessage(id++, GarrisonRelease.class, GarrisonRelease::encode, GarrisonRelease::decode, GarrisonRelease::handle);
         CHANNEL.registerMessage(id++, CustomStart.class, CustomStart::encode, CustomStart::decode, CustomStart::handle);
+        CHANNEL.registerMessage(id++, ScenarioResult.class, ScenarioResult::encode, ScenarioResult::decode, ScenarioResult::handle);
         CHANNEL.registerMessage(id++, FoundCapital.class, FoundCapital::encode, FoundCapital::decode, FoundCapital::handle);
         CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
         CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
@@ -1227,6 +1228,17 @@ public final class ModNetwork {
     }
 
     /** Server → người chơi (Custom map): true = hãy đặt Town Center khởi đầu ở bất cứ đâu; false = đã đặt xong. */
+    /** Server → client: kịch bản kết thúc (hành động "result" của trigger): hiện màn Thắng / Thua. */
+    public record ScenarioResult(boolean win, String text) {
+        static void encode(ScenarioResult m, FriendlyByteBuf buf) { buf.writeBoolean(m.win); buf.writeUtf(m.text, 600); }
+        static ScenarioResult decode(FriendlyByteBuf buf) { return new ScenarioResult(buf.readBoolean(), buf.readUtf(600)); }
+
+        static void handle(ScenarioResult m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.campaign.CampaignEvents.onResult(m.win, m.text)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     public record CustomStart(boolean pending) {
         static void encode(CustomStart m, FriendlyByteBuf buf) { buf.writeBoolean(m.pending); }
         static CustomStart decode(FriendlyByteBuf buf) { return new CustomStart(buf.readBoolean()); }

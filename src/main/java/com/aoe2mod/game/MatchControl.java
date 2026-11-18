@@ -138,6 +138,7 @@ public final class MatchControl {
             if (d.host == null || (server.getPlayerList().getPlayer(d.host) == null && d.slotOf(d.host) < 0)) d.host = sp.getUUID();
             d.setDirty();
             toCenter(sp);
+            if (campaignAutoStart(sp, d)) return;
             sp.displayClientMessage(Component.translatable("message.aoe2.lobby.welcome"), false);
             syncAll(server, sp.getUUID());
             return;
@@ -164,6 +165,28 @@ public final class MatchControl {
         } else {
             OFFLINE_SINCE.put(sp.getUUID(), server.overworld().getGameTime());
         }
+    }
+
+    /**
+     * Thế giới chép từ menu Chiến dịch (có aoe2_campaign.json cạnh aoe2_scenario.json): người vào đầu tiên tự ngồi vào ô của người chơi
+     * (humanSlot của kịch bản) và ván tự bắt đầu, không qua phòng chờ.
+     */
+    private static boolean campaignAutoStart(ServerPlayer sp, MatchData d) {
+        MinecraftServer server = sp.server;
+        ScenarioData sc = ScenarioData.get(server);
+        if (sc == null || d.countdown > 0 || !java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(ScenarioData.CAMPAIGN_MARKER))) return false;
+        int slot = Math.max(0, Math.min(slotCount(server) - 1, sc.humanSlot - 1));
+        MatchData.Slot s = d.slots[slot];
+        if (s.player != null && !s.player.equals(sp.getUUID())) return false;
+        for (MatchData.Slot o : d.slots) if (o.player != null && o.player.equals(sp.getUUID())) o.clear();
+        s.player = sp.getUUID();
+        s.name = sp.getGameProfile().getName();
+        s.civ = -1;                                                       // begin() lấy văn minh, màu, đội theo kịch bản
+        s.color = firstFreeColor(d, slot, CivData.getColor(sp).ordinal());
+        s.ready = true;
+        d.host = sp.getUUID();
+        d.setDirty();
+        return tryStart(sp, true);
     }
 
     /** Khán giả bay trên tâm map. */

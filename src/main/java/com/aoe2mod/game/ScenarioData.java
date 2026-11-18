@@ -22,6 +22,8 @@ import java.util.UUID;
  */
 public final class ScenarioData {
     public static final String FILE = "aoe2_scenario.json";
+    /** Dấu do menu Chiến dịch ghi vào thế giới đã chép: server tự ngồi người chơi vào ô của họ và bắt đầu ván. */
+    public static final String CAMPAIGN_MARKER = "aoe2_campaign.json";
     public static final int SLOTS = 8;
 
     public static final class Player {
@@ -49,6 +51,7 @@ public final class ScenarioData {
     public final boolean fog;
     public final Player[] players = new Player[SLOTS];
     public int difficulty = 1;                                                    // 0 Dễ, 1 Thường, 2 Khó
+    public int humanSlot = 1;                                                     // ô (1..8) của người chơi khi chơi đơn / chiến dịch
     public final Map<String, Zone> zones = new java.util.LinkedHashMap<>();
     public final Map<String, TaskForce> taskforces = new java.util.LinkedHashMap<>();
     public final AiCfg[] ai = new AiCfg[SLOTS];
@@ -149,6 +152,7 @@ public final class ScenarioData {
             }
         }
         s.difficulty = Math.max(0, Math.min(2, num(root, "difficulty", 1)));
+        s.humanSlot = Math.max(1, Math.min(SLOTS, num(root, "humanSlot", 1)));
         if (root.has("buildings") && root.get("buildings").isJsonArray()) for (JsonElement el : root.getAsJsonArray("buildings")) {
             if (!el.isJsonObject()) continue;
             JsonObject o = el.getAsJsonObject();

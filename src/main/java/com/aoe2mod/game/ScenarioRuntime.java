@@ -266,12 +266,8 @@ public final class ScenarioRuntime {
     private static void result(MinecraftServer server, ScenarioState st, boolean win, String text) {
         st.result = win ? 1 : 2;
         st.setDirty();
-        Component title = Component.literal(win ? "CHIẾN THẮNG" : "THẤT BẠI");
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 80, 20));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title));
-        }
-        if (!text.isEmpty()) server.getPlayerList().broadcastSystemMessage(Component.literal(text), false);
+        // màn Thắng / Thua do client vẽ (client/campaign/ResultScreen); lời nhắn đi kèm trong gói
+        com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new com.aoe2mod.network.ModNetwork.ScenarioResult(win, text));
     }
 
     // ------------------------------------------------------------------ đội quân (TaskForce)
