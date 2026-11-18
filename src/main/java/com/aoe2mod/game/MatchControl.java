@@ -382,7 +382,11 @@ public final class MatchControl {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.style_started",
                 Component.translatable("style.aoe2." + com.aoe2mod.play.PlayStyleData.get(server).current().key)), false);      // cho mọi người thấy cách chơi đã chốt
         d.state = MatchData.PLAYING;
-        if (sc != null) for (ServerLevel lv : server.getAllLevels()) for (Entity en : new ArrayList<>(lv.getAllEntities())) ScenarioData.tryAdopt(en);   // quân đã nạp sẵn nhận chủ; quân nạp sau nhận qua sự kiện join
+        if (sc != null) for (ServerLevel lv : server.getAllLevels()) {
+            List<Entity> loaded = new ArrayList<>();
+            for (Entity en : lv.getAllEntities()) loaded.add(en);
+            for (Entity en : loaded) ScenarioData.tryAdopt(en);
+        }   // quân đã nạp sẵn nhận chủ; quân nạp sau nhận qua sự kiện join
         d.startTick = ow.getGameTime();
         d.setDirty();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
