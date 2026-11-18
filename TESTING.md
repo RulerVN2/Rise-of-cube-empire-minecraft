@@ -2150,3 +2150,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v462 — UNTESTED
 - Team color on steel/mail armor made stronger (70% team color). Check it still looks like armor and that teams are easy to tell apart at RTS distance.
+
+## v463 — UNTESTED
+- 29 armor sets without dyeable cloth (Mangudai, Chu Ko Nu, Longbowman, Paladin, Cataphract...) now get a team-colored shoulder band and waist sash. Check they look fine and not too chunky.

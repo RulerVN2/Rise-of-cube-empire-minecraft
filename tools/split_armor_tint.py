@@ -35,6 +35,19 @@ def down(path, f):
     return out
 
 
+ACC = []
+
+
+def accent(base, ov, full):
+    """Dải vai (6 hàng trên cùng của mặt tay) + đai lưng (4 hàng quanh thân) vẽ xám 215 để game nhuộm màu đội; chỉ vẽ lên pixel đang có giáp."""
+    for (x0, x1, y0, y1) in ((80, 112, 40, 46), (32, 80, 51, 55)):
+        for y in range(y0, y1):
+            shade = 1.0 if y == y0 else 0.94 if y == y1 - 1 else 0.98
+            for x in range(x0, x1):
+                if full[y, x, 3] > 0:
+                    base[y, x] = (int(215 * shade),) * 3 + (255,); ov[y, x] = 0
+
+
 def run():
     for x in s.SETS:
         name = x["id"]
@@ -65,8 +78,12 @@ def run():
                     ov[mask, 3] = 80
                 else:
                     ov[mask] = 0
+            if L == 1 and (base[40:64, 32:112, 3] > 0).sum() < 0.08 * (full[40:64, 32:112, 3] > 0).sum():
+                accent(base, ov, full)       # bộ không có vải nhuộm được: thêm đai lưng + dải vai màu đội
+                ACC.append(name)
             Image.fromarray(base).save(D + f"{name}_layer_{L}.png"); Image.fromarray(ov).save(D + f"{name}_layer_{L}_overlay.png")
 
 
 if __name__ == "__main__":
     run()
+    print("accent added:", len(ACC), ACC)
