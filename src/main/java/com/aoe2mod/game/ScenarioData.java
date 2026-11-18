@@ -30,7 +30,20 @@ public final class ScenarioData {
         public PlayerColor color = PlayerColor.BLUE;
         public int team, age;
         public int food, wood, gold, stone;
+        public boolean hasStart;                       // điểm camera bắt đầu do editor tính (Town Center đầu tiên > công trình > quân > vật giữ chỗ)
+        public int startX, startZ;
+        public String startKind = "";                  // town_center | building | unit | placeholder
     }
+
+    /** Công trình đặt sẵn trong editor: mod dựng xong ngay khi ván bắt đầu. rot 0..3 theo thứ tự Rotation (NONE, CW90, CW180, CCW90). */
+    public static final class Placed {
+        public int slot, x, z, rot;
+        public String building = "";
+    }
+
+    public final java.util.List<Placed> buildings = new java.util.ArrayList<>();
+    /** Ô có vật giữ chỗ vô hình (như "Invisible Object" của AoE2): không bị loại khi hết công trình quan trọng. Chỉ số 1..8. */
+    public final boolean[] placeholder = new boolean[SLOTS + 1];
 
     public final String name;
     public final boolean fog;
@@ -130,8 +143,24 @@ public final class ScenarioData {
                 p.food = Math.max(0, num(r, "food", 0)); p.wood = Math.max(0, num(r, "wood", 0));
                 p.gold = Math.max(0, num(r, "gold", 0)); p.stone = Math.max(0, num(r, "stone", 0));
             }
+            if (o.has("start") && o.get("start").isJsonObject()) {
+                JsonObject st = o.getAsJsonObject("start");
+                p.hasStart = true; p.startX = num(st, "x", 0); p.startZ = num(st, "z", 0); p.startKind = str(st, "kind", "unit");
+            }
         }
         s.difficulty = Math.max(0, Math.min(2, num(root, "difficulty", 1)));
+        if (root.has("buildings") && root.get("buildings").isJsonArray()) for (JsonElement el : root.getAsJsonArray("buildings")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            Placed b = new Placed();
+            b.slot = num(o, "slot", 0); b.building = str(o, "building", ""); b.x = num(o, "x", 0); b.z = num(o, "z", 0); b.rot = Math.floorMod(num(o, "rot", 0), 4);
+            if (b.slot >= 1 && b.slot <= SLOTS && !b.building.isEmpty()) s.buildings.add(b);
+        }
+        if (root.has("placeholders") && root.get("placeholders").isJsonArray()) for (JsonElement el : root.getAsJsonArray("placeholders")) {
+            if (!el.isJsonObject()) continue;
+            int slot = num(el.getAsJsonObject(), "slot", 0);
+            if (slot >= 1 && slot <= SLOTS) s.placeholder[slot] = true;
+        }
         if (root.has("zones") && root.get("zones").isJsonArray()) for (JsonElement el : root.getAsJsonArray("zones")) {
             if (!el.isJsonObject()) continue;
             JsonObject o = el.getAsJsonObject();
@@ -204,6 +233,15 @@ public final class ScenarioData {
     /** UUID cố định đại diện cho ô không có người ngồi. */
     public static UUID syntheticOwner(int slot) {
         return UUID.nameUUIDFromBytes(("aoe2-scenario-slot-" + slot).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** Chủ `id` (người ngồi hoặc chủ ảo) thuộc một ô có vật giữ chỗ vô hình? */
+    public static boolean hasPlaceholder(MinecraftServer server, UUID id) {
+        ScenarioData sc = get(server);
+        if (sc == null || id == null) return false;
+        int slot = slotOfSynthetic(id);
+        if (slot == 0) { int i = MatchData.get(server).slotOf(id); slot = i >= 0 ? i + 1 : 0; }
+        return slot >= 1 && slot <= SLOTS && sc.placeholder[slot];
     }
 
     /** Chủ của ô `slot` (1..8): người đang ngồi, hoặc UUID cố định. */

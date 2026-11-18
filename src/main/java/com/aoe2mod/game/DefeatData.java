@@ -119,6 +119,7 @@ public class DefeatData extends SavedData {
     }
 
     private static boolean hasKey(MinecraftServer server, DefeatData d, UUID id) {
+        if (ScenarioData.hasPlaceholder(server, id)) return true;            // vật giữ chỗ vô hình của kịch bản: không bị loại vì hết công trình
         Set<String> s = d.keys.get(id);
         if (s != null && !s.isEmpty()) return true;
         for (ServerLevel lv : server.getAllLevels()) {                       // công trường quan trọng đang dựng cũng cho thời gian

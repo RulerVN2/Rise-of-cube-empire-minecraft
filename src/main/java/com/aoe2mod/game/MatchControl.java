@@ -383,6 +383,7 @@ public final class MatchControl {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.style_started",
                 Component.translatable("style.aoe2." + com.aoe2mod.play.PlayStyleData.get(server).current().key)), false);      // cho mọi người thấy cách chơi đã chốt
         d.state = MatchData.PLAYING;
+        if (sc != null) scenarioStart(server, sc, d);          // công trình đặt sẵn + đưa camera tới điểm bắt đầu của từng ô
         if (sc != null) for (ServerLevel lv : server.getAllLevels()) {
             List<Entity> loaded = new ArrayList<>();
             for (Entity en : lv.getAllEntities()) loaded.add(en);
@@ -400,6 +401,31 @@ public final class MatchControl {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.started"), false);
         syncAll(server, null);
         for (ServerPlayer p : inGame) com.aoe2mod.tech.PlayerTechData.sync(p);
+    }
+
+    /**
+     * Kịch bản: dựng công trình đặt sẵn, rồi đưa mỗi người ngồi tới điểm bắt đầu của ô mình (Town Center đầu tiên, nếu không thì công trình / quân / vật giữ chỗ).
+     * Ô đã có Town Center đặt sẵn thì không phải đặt Town Center khởi đầu nữa.
+     */
+    private static void scenarioStart(MinecraftServer server, ScenarioData sc, MatchData d) {
+        ServerLevel ow = server.overworld();
+        java.util.Set<Integer> tcSlots = ScenarioStart.placeBuildings(server, sc);
+        for (int i = 0; i < slotCount(server); i++) {
+            if (d.slots[i].player == null) continue;
+            ServerPlayer sp = server.getPlayerList().getPlayer(d.slots[i].player);
+            if (sp == null || !sc.activeSlot(i + 1)) continue;
+            ScenarioData.Player pl = sc.player(i + 1);
+            if (tcSlots.contains(i + 1) && d.pendingTc.remove(sp.getUUID())) {
+                d.setDirty();
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new ModNetwork.CustomStart(false));
+            }
+            if (!pl.hasStart) continue;
+            int[] at = ScenarioStart.cameraSpot(pl);
+            ow.getChunk(at[0] >> 4, at[1] >> 4);
+            int py = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[0], at[1]);
+            sp.teleportTo(ow, at[0] + 0.5D, py, at[1] + 0.5D, 0.0F, 0.0F);
+            sp.setRespawnPosition(ow.dimension(), new BlockPos(at[0], py, at[1]), 0.0F, true, false);
+        }
     }
 
     /** Một người vào ván ở ô `slot`: civ, màu, Age khởi đầu, khu xuất phát, chế độ Survival. */
