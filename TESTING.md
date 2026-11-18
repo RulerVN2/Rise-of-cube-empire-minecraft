@@ -2181,3 +2181,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - AI (`AiDirector`, only for slots with `ai.enabled` and nobody seated): cheat income per minute (toggle by trigger), sends N villagers to each of its foundations, splits idle villagers over food/wood/gold/stone by the job table (needs a drop-off building of that slot + a deposit near it).
 - Commands: `/aoe2 difficulty 0|1|2` (before Start), `/aoe2 objectives`. Objectives and win/lose are chat + title only (no HUD yet).
 - Check first: (1) createTeam spawns + pays, (2) teamOrder move/attack/guard/hold/home, (3) AI villagers actually gather and deliver, (4) aiBuild places a foundation and villagers build it, (5) detect and inZone fire, (6) /aoe2 objectives. Orders `attack` = walk to zone then stand guard and fight what comes (no active search for enemy buildings yet).
+
+## v469 — chẩn đoán dân không nộp tài nguyên + sửa map test
+- Log mới (`latest.log`): `[aoe2 v469] villager #N mang X vàng nhưng không có điểm nộp: owner=... điểm nộp bất kỳ chủ=... chủ của nó=...` (mỗi 10 giây) và `không tới được điểm nộp`. Nếu `owner` khác `chủ của nó` thì Town Center đặt sẵn đang thuộc chủ khác dân; nếu điểm nộp bất kỳ là null thì Town Center chưa vào AreaRegistry.
+- Map test: cụm vàng của địch dời từ (135,25) sang (130,31) vì đè lên nền Town Center ở (140,20) ("blocked"), nên địch không có Town Center và đội tấn công 0/7.

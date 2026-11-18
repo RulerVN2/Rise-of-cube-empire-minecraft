@@ -505,6 +505,7 @@ public class VillagerGatherGoal extends Goal {
     private final java.util.Map<BlockPos, Long> badDrops = new HashMap<>();        // điểm nộp không tới được: bỏ qua một lúc
     private int deliverStall;
     private long lastNoDropMsg;
+    private long lastNoDropLog;
 
     private void deliver(UUID owner) {
         if (villager.getCarried() <= 0) { phase = Phase.GATHER; deliverStall = 0; return; }
@@ -514,6 +515,13 @@ public class VillagerGatherGoal extends Goal {
         badDrops.values().removeIf(t -> t < now);
         BlockPos drop = AreaRegistry.nearestDrop(villager.level(), villager.blockPosition(), owner, carriedType, DROP_SEARCH, badDrops.keySet());
         if (drop == null) {                            // chưa có Drop-off (hoặc đều không tới được): đứng chờ, giữ số đang mang, nhưng báo cho người chơi
+            if (now - lastNoDropLog > 200L) {                   // v469: chẩn đoán "cầm tài nguyên mà không nộp" (chủ không khớp? điểm nộp bị loại?)
+                lastNoDropLog = now;
+                BlockPos any = AreaRegistry.nearestDrop(villager.level(), villager.blockPosition(), null, carriedType, DROP_SEARCH);
+                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} mang {} {} nhưng không có điểm nộp: owner={} badDrops={} điểm nộp bất kỳ chủ={} chủ của nó={}",
+                        villager.getId(), villager.getCarried(), carriedType.key(), owner, badDrops.size(), any,
+                        any != null && villager.level().getBlockEntity(any) instanceof com.aoe2mod.block.OwnedBlockEntity ob0 ? ob0.getOwner() : null);
+            }
             villager.setActivity(VillagerUnit.ACT_IDLE, 0);
             if (now - lastNoDropMsg > 300L && villager.getServer() != null) {
                 lastNoDropMsg = now;
@@ -537,6 +545,7 @@ public class VillagerGatherGoal extends Goal {
                     if (Math.max(dx, dz) <= half + 7.0D && Math.abs(villager.getY() - drop.getY()) <= 8.0D) {
                         // đã ở sát công trình (đường vòng bị chắn): coi như tới nơi
                     } else {
+                        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} không tới được điểm nộp {} (kẹt đường), thử điểm khác", villager.getId(), drop);
                         badDrops.put(drop, now + 600L);        // thử điểm nộp khác
                         return;
                     }
