@@ -72,7 +72,8 @@ public final class MatchControl {
         synchronized (CUSTOM) {
             Boolean c = CUSTOM.get(server);
             if (c == null) {
-                c = java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(CUSTOM_MARKER));
+                c = java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(CUSTOM_MARKER))
+                        || java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(ScenarioData.FILE));
                 CUSTOM.put(server, c);
             }
             return c;
@@ -328,15 +329,28 @@ public final class MatchControl {
         java.util.Random rnd = new java.util.Random(ow.getGameTime() ^ ow.getSeed());
         List<Integer> used = new ArrayList<>();
         List<ServerPlayer> inGame = new ArrayList<>();
+        ScenarioData sc = ScenarioData.get(server);          // kịch bản từ Map Builder: văn minh, màu, phe, tài nguyên, thời đại, sương mù theo ô
+        if (sc != null) d.set(MatchData.S_FOG, sc.fog ? 1 : 0);
         for (int i = 0; i < slotCount(server); i++) {
             MatchData.Slot s = d.slots[i];
             if (s.player == null) continue;
             ServerPlayer sp = server.getPlayerList().getPlayer(s.player);
             if (sp == null) { s.clear(); continue; }
             if (s.civ == MatchData.SPECTATOR) { toCenter(sp); s.clear(); continue; }          // khán giả: bay trên tâm map, không nhận khu xuất phát, nhả ghế
+            if (sc != null) {
+                if (!sc.activeSlot(i + 1)) { toCenter(sp); s.clear(); continue; }               // ô bị tắt trong kịch bản: người ngồi nhầm thành khán giả
+                ScenarioData.Player sp1 = sc.player(i + 1);
+                s.civ = sp1.civ.ordinal(); s.color = sp1.color.ordinal(); s.team = sp1.team;
+            }
             Civ civ = s.civ < 0 || s.civ >= Civ.values().length ? Civ.values()[rnd.nextInt(Civ.values().length)] : Civ.values()[s.civ];
             s.civ = civ.ordinal();
             setUpPlayer(server, sp, layout, i, s.color, civ, d);
+            if (sc != null) {
+                ScenarioData.Player sp1 = sc.player(i + 1);
+                ResourceData.set(sp, ResourceType.FOOD, sp1.food); ResourceData.set(sp, ResourceType.WOOD, sp1.wood);
+                ResourceData.set(sp, ResourceType.GOLD, sp1.gold); ResourceData.set(sp, ResourceType.STONE, sp1.stone);
+                if (sp1.age > 0) PlayerTechData.setAge(server, sp.getUUID(), sp1.age);
+            }
             amd.setSlot(sp.getUUID(), i);
             used.add(i);
             inGame.add(sp);
@@ -352,6 +366,13 @@ public final class MatchControl {
             MatchData.Slot a = d.slots[i], b = d.slots[j];
             dip.set(a.player, b.player, a.team > 0 && a.team == b.team ? Stance.ALLY : Stance.ENEMY);
         }
+        if (sc != null) {                                    // ngoại giao theo phe của kịch bản, kể cả ô không ai ngồi
+            for (int i = 1; i <= ScenarioData.SLOTS; i++) for (int j = 1; j <= ScenarioData.SLOTS; j++) {
+                if (i == j || !sc.activeSlot(i) || !sc.activeSlot(j)) continue;
+                int ti = sc.player(i).team;
+                dip.set(ScenarioData.ownerOf(server, i), ScenarioData.ownerOf(server, j), ti > 0 && ti == sc.player(j).team ? Stance.ALLY : Stance.ENEMY);
+            }
+        }
         com.aoe2mod.pop.PopData.setMatchCap(server, d.popLimit());
         int[] tcs = layout == null ? new int[0] : new int[used.size() * 2];
         if (layout != null) for (int k = 0; k < used.size(); k++) { tcs[k * 2] = layout.startX(used.get(k)); tcs[k * 2 + 1] = layout.startZ(used.get(k)); }
@@ -361,6 +382,7 @@ public final class MatchControl {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.style_started",
                 Component.translatable("style.aoe2." + com.aoe2mod.play.PlayStyleData.get(server).current().key)), false);      // cho mọi người thấy cách chơi đã chốt
         d.state = MatchData.PLAYING;
+        if (sc != null) for (ServerLevel lv : server.getAllLevels()) for (Entity en : new ArrayList<>(lv.getAllEntities())) ScenarioData.tryAdopt(en);   // quân đã nạp sẵn nhận chủ; quân nạp sau nhận qua sự kiện join
         d.startTick = ow.getGameTime();
         d.setDirty();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {

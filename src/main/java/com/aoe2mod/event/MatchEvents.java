@@ -43,6 +43,7 @@ public class MatchEvents {
         var e = event.getEntity();
         if (e instanceof com.aoe2mod.entity.AoeUnitEntity || e instanceof com.aoe2mod.entity.VillagerUnit || e instanceof com.aoe2mod.entity.TradeCartEntity)
             MatchControl.stampEntity(e);
+        com.aoe2mod.game.ScenarioData.tryAdopt(e);
     }
 
     @SubscribeEvent
@@ -52,7 +53,7 @@ public class MatchEvents {
                 .then(Commands.literal("start").executes(c -> start(c.getSource(), false))
                         .then(Commands.literal("force").executes(c -> start(c.getSource(), true))))
                 .then(Commands.literal("slot").then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, 4))
+                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, com.aoe2mod.game.MatchData.MAX_SLOTS))
                                 .executes(c -> slot(c.getSource(), EntityArgument.getPlayer(c, "player"), IntegerArgumentType.getInteger(c, "slot"))))))
                 .then(Commands.literal("newgame").executes(c -> newGame(c.getSource()))));
     }

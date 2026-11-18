@@ -169,6 +169,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         super.addAdditionalSaveData(tag);
         getOwnerUUID().ifPresent(id -> tag.putUUID("Owner", id));
         tag.putInt("Profession", getProfession().ordinal());
+        if (scenarioSlot > 0) tag.putInt("ScenarioSlot", scenarioSlot);
         tag.putString("Civ", civId);
         tag.putInt("Carried", carried);
         if (farmOrder != null) tag.putLong("FarmOrder", farmOrder.asLong());
@@ -181,6 +182,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.scenarioSlot = tag.getInt("ScenarioSlot");
         this.entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
         setProfession(Profession.byOrdinal(tag.getInt("Profession")));
         civId = tag.getString("Civ");
@@ -224,6 +226,18 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         com.aoe2mod.civ.Civ ownerCiv = player == null ? null : com.aoe2mod.civ.CivData.getCiv(player);
         civId = ownerCiv == null ? "" : ownerCiv.id;
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.civ.TeamColors.join(this, sp);
+    }
+
+    /** Ô người chơi do Map Builder gán (1..8, 0 = Gaia). */
+    public int scenarioSlot;
+
+    public void adoptScenario(UUID owner, com.aoe2mod.civ.Civ civ, com.aoe2mod.civ.PlayerColor color) {
+        this.entityData.set(DATA_OWNER, Optional.of(owner));
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.aoe2mod.pop.PopData.retarget(sl.getServer(), null, owner, getUUID());
+            com.aoe2mod.civ.TeamColors.joinColor(this, sl.getServer(), color);
+        }
+        civId = civ == null ? "" : civ.id;
     }
 
     public Profession getProfession() { return Profession.byOrdinal(this.entityData.get(DATA_PROFESSION)); }

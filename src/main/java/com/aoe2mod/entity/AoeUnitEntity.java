@@ -166,6 +166,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         tag.putInt("Stance", getStance().ordinal());
         if (rally != null) tag.putLong("Rally", rally.asLong());
         if (buildSite != null) tag.putLong("BuildSite", buildSite.asLong());
+        if (scenarioSlot > 0) tag.putInt("ScenarioSlot", scenarioSlot);
         tag.putString("Civ", civId);
         tag.putBoolean("MountDone", mountDone);
         riders.save(tag);
@@ -180,6 +181,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.set(DATA_STANCE, tag.getInt("Stance"));
         this.rally = tag.contains("Rally") ? net.minecraft.core.BlockPos.of(tag.getLong("Rally")) : null;
         this.buildSite = tag.contains("BuildSite") ? net.minecraft.core.BlockPos.of(tag.getLong("BuildSite")) : null;
+        this.scenarioSlot = tag.getInt("ScenarioSlot");
         this.civId = tag.getString("Civ");
         this.mountDone = tag.getBoolean("MountDone");
         riders.load(tag);
@@ -187,6 +189,27 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     public Optional<UUID> getOwnerUUID() { return this.entityData.get(DATA_OWNER); }
+
+    /** Ô người chơi do Map Builder gán (1..8, 0 = Gaia). Mod đọc khi ván kịch bản bắt đầu. */
+    public int scenarioSlot;
+
+    /** Nhận chủ theo ô kịch bản (chủ có thể là UUID cố định của ô không ai ngồi, nên không có Player). */
+    public void adoptScenario(UUID owner, Civ civ, com.aoe2mod.civ.PlayerColor color) {
+        this.entityData.set(DATA_OWNER, Optional.of(owner));
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.aoe2mod.pop.PopData.retarget(sl.getServer(), null, owner, getUUID());
+            com.aoe2mod.civ.TeamColors.joinColor(this, sl.getServer(), color);
+        }
+        this.civId = civ == null ? "" : civ.id;
+        applyCivBonuses(true);
+        refreshSmith();
+        Player op = this.level().getPlayerByUUID(owner);
+        int rgb = (op != null ? com.aoe2mod.civ.CivData.getColor(op) : color).rgb;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = getItemBySlot(slot);
+            if (stack.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem d) d.setColor(stack, rgb);
+        }
+    }
 
     /**
      * Áp công nghệ Blacksmith của chủ lên lính này: sát thương cận chiến và giáp qua attribute (đồng bộ về client),

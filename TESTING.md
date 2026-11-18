@@ -2156,3 +2156,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v464 — UNTESTED
 - Lobby now has 8 slots (MAX_SLOTS 8, teams 0..8, 8 start points on generated Arabia, new map "Arabia (Medium, 8 players)" 512). RoN Arabia stays 4. Check: lobby with 8 rows fits the screen at GUI scale 2/3, colors/teams work, start of an 8-slot match, Arabia Medium world creation (World Type menu).
+
+## v465 — UNTESTED
+- Scenario support (Map Builder `aoe2_scenario.json` + entity tag `ScenarioSlot`). A world with `aoe2_scenario.json` next to level.dat counts as a Custom map (lobby + 8 slots). At match start: lobby slots are forced to the scenario's civ/color/team, resources and starting age are applied, fog setting follows the scenario, slots switched off become spectators, diplomacy is set by scenario teams (also for empty slots). Units tagged `ScenarioSlot` 1..8 get the seated player as owner, or a fixed synthetic owner when nobody sits in that slot (they get that slot's civ, team color, pop count, enemy/ally stance). Units tagged 0 stay Gaia. Check: export a world from Map Builder with units on slots 1 and 2 plus one empty slot 3, start with 1 player, confirm: own units follow you, slot-2/3 units are enemy and have team color, fog follows the scenario toggle, resources/age match. `/aoe2 slot` now accepts 1..8.
+- Known limits: scenario worlds still make the player place a Town Center (no editor buildings yet); synthetic-owner slots have no economy or AI; stale entities loaded before Start stay unowned until Start.

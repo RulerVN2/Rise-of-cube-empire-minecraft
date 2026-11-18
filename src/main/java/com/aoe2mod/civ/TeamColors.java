@@ -34,6 +34,12 @@ public final class TeamColors {
     }
 
     /** Gọi khi một đơn vị có chủ mới. */
+    /** Đơn vị của ô kịch bản không có người ngồi: vào team màu của ô. */
+    public static void joinColor(Entity unit, net.minecraft.server.MinecraftServer server, PlayerColor color) {
+        Scoreboard sb = server.getScoreboard();
+        sb.addPlayerToTeam(unit.getStringUUID(), team(sb, color));
+    }
+
     public static void join(Entity unit, ServerPlayer owner) {
         Scoreboard sb = owner.getServer().getScoreboard();
         sb.addPlayerToTeam(unit.getStringUUID(), team(sb, CivData.getColor(owner)));
