@@ -2144,3 +2144,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v460 — UNTESTED
 - Melee sprite effects (ChatGPT art, textures/fx): sword combo of 3 slashes, heavy overhead chop + ground impact, spear thrust, hit sparks; replace the old trail (MeleeFxRenderer.ENABLED). Check: visible in RTS camera, size/timing, effects face the right way, no FPS drop in big fights.
+
+## v461 — UNTESTED
+- Armor tint split redone (tools/split_armor_tint.py): cloth tinted by team color, steel/mail keeps 60% of its real color with a light team tint; no more red speckles. Check team color is readable at RTS distance.
