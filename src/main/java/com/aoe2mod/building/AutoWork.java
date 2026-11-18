@@ -45,6 +45,9 @@ public final class AutoWork {
         }
     }
 
+    /** Cho AI kịch bản: khối tài nguyên loại `type` gần `core` nhất (như lúc xây xong trại). */
+    public static BlockPos nearestDeposit(ServerLevel level, BlockPos core, ResourceType type) { return nearest(level, core, type); }
+
     /** Khối tài nguyên loại `type` gần `core` nhất (trong SEARCH block); với mỏ đá chỉ nhận khối lộ thiên. */
     private static BlockPos nearest(ServerLevel level, BlockPos core, ResourceType type) {
         BlockPos best = null;

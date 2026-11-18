@@ -550,8 +550,11 @@ public class VillagerGatherGoal extends Goal {
         }
         deliverStall = 0;
         ServerPlayer player = villager.getServer() == null ? null : villager.getServer().getPlayerList().getPlayer(owner);
-        if (player == null || villager.getCarriedType() == null) return;   // chủ không online: giữ lại, nộp sau
-        ResourceData.add(player, villager.getCarriedType(), villager.getCarried());
+        if (villager.getCarriedType() == null) return;
+        if (player != null) ResourceData.add(player, villager.getCarriedType(), villager.getCarried());
+        else if (villager.getServer() != null && com.aoe2mod.game.ScenarioData.isSynthetic(owner))
+            com.aoe2mod.game.Economy.add(villager.getServer(), owner, villager.getCarriedType(), villager.getCarried());   // ô kịch bản không người ngồi: nộp vào kho của kịch bản
+        else return;   // chủ không online: giữ lại, nộp sau
         if (villager.level() instanceof ServerLevel fl) {            // chữ nổi "+N tài nguyên" tại chỗ nộp
             net.minecraft.ChatFormatting col = switch (villager.getCarriedType()) {
                 case WOOD -> net.minecraft.ChatFormatting.GOLD;

@@ -35,11 +35,49 @@ public final class ScenarioData {
     public final String name;
     public final boolean fog;
     public final Player[] players = new Player[SLOTS];
+    public int difficulty = 1;                                                    // 0 Dễ, 1 Thường, 2 Khó
+    public final Map<String, Zone> zones = new java.util.LinkedHashMap<>();
+    public final Map<String, TaskForce> taskforces = new java.util.LinkedHashMap<>();
+    public final AiCfg[] ai = new AiCfg[SLOTS];
+    public final java.util.List<Trigger> triggers = new java.util.ArrayList<>();
+
+    /** Vùng chữ nhật vẽ trong editor (toạ độ khối, gồm cả hai đầu). */
+    public static final class Zone {
+        public String id = "", name = "";
+        public int x0, z0, x1, z1;
+        public boolean contains(double x, double z) { return x >= x0 && x < x1 + 1 && z >= z0 && z < z1 + 1; }
+        public int cx() { return (x0 + x1) / 2; }
+        public int cz() { return (z0 + z1) / 2; }
+    }
+
+    /** Thành phần một đội: danh sách (loại quân, số lượng). */
+    public static final class TaskForce {
+        public String id = "", name = "";
+        public final java.util.List<String> units = new java.util.ArrayList<>();
+        public final java.util.List<Integer> counts = new java.util.ArrayList<>();
+    }
+
+    /** Cài đặt AI của một ô không có người ngồi. jobs = tỉ trọng {food, wood, gold, stone}. */
+    public static final class AiCfg {
+        public boolean enabled, cheat;
+        public int cheatRate = 60;                     // mỗi loại tài nguyên mỗi phút khi cheat bật
+        public int builders = 2;                       // số dân tới xây mỗi công trường
+        public int[] jobs = {25, 40, 20, 15};
+    }
+
+    public static final class Trigger {
+        public String id = "", name = "";
+        public boolean enabled = true, once = true, any;
+        public int repeat;                              // giây giữa hai lần chạy khi không "once"
+        public boolean[] diff = {true, true, true};
+        public final java.util.List<JsonObject> conds = new java.util.ArrayList<>();
+        public final java.util.List<JsonObject> acts = new java.util.ArrayList<>();
+    }
 
     private ScenarioData(String name, boolean fog) {
         this.name = name;
         this.fog = fog;
-        for (int i = 0; i < SLOTS; i++) players[i] = new Player();
+        for (int i = 0; i < SLOTS; i++) { players[i] = new Player(); ai[i] = new AiCfg(); }
     }
 
     private static final Map<MinecraftServer, ScenarioData> CACHE = new java.util.WeakHashMap<>();
@@ -93,11 +131,75 @@ public final class ScenarioData {
                 p.gold = Math.max(0, num(r, "gold", 0)); p.stone = Math.max(0, num(r, "stone", 0));
             }
         }
+        s.difficulty = Math.max(0, Math.min(2, num(root, "difficulty", 1)));
+        if (root.has("zones") && root.get("zones").isJsonArray()) for (JsonElement el : root.getAsJsonArray("zones")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            Zone z = new Zone();
+            z.id = str(o, "id", ""); z.name = str(o, "name", z.id);
+            int a = num(o, "x0", 0), b = num(o, "x1", 0), c = num(o, "z0", 0), d = num(o, "z1", 0);
+            z.x0 = Math.min(a, b); z.x1 = Math.max(a, b); z.z0 = Math.min(c, d); z.z1 = Math.max(c, d);
+            if (!z.id.isEmpty()) s.zones.put(z.id, z);
+        }
+        if (root.has("taskforces") && root.get("taskforces").isJsonArray()) for (JsonElement el : root.getAsJsonArray("taskforces")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            TaskForce tf = new TaskForce();
+            tf.id = str(o, "id", ""); tf.name = str(o, "name", tf.id);
+            if (o.has("units") && o.get("units").isJsonArray()) for (JsonElement ue : o.getAsJsonArray("units")) {
+                if (!ue.isJsonObject()) continue;
+                JsonObject u = ue.getAsJsonObject();
+                int n = Math.max(0, Math.min(200, num(u, "count", 1)));
+                if (n > 0 && !str(u, "unit", "").isEmpty()) { tf.units.add(str(u, "unit", "")); tf.counts.add(n); }
+            }
+            if (!tf.id.isEmpty()) s.taskforces.put(tf.id, tf);
+        }
+        if (root.has("ai") && root.get("ai").isJsonArray()) for (JsonElement el : root.getAsJsonArray("ai")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            int slot = num(o, "slot", 0);
+            if (slot < 1 || slot > SLOTS) continue;
+            AiCfg c = s.ai[slot - 1];
+            c.enabled = o.has("enabled") && o.get("enabled").getAsBoolean();
+            c.cheat = o.has("cheat") && o.get("cheat").getAsBoolean();
+            c.cheatRate = Math.max(0, Math.min(10000, num(o, "cheatRate", 60)));
+            c.builders = Math.max(1, Math.min(10, num(o, "builders", 2)));
+            if (o.has("jobs") && o.get("jobs").isJsonObject()) {
+                JsonObject j = o.getAsJsonObject("jobs");
+                c.jobs = new int[]{Math.max(0, num(j, "food", 0)), Math.max(0, num(j, "wood", 0)), Math.max(0, num(j, "gold", 0)), Math.max(0, num(j, "stone", 0))};
+            }
+        }
+        if (root.has("triggers") && root.get("triggers").isJsonArray()) for (JsonElement el : root.getAsJsonArray("triggers")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            Trigger tr = new Trigger();
+            tr.id = str(o, "id", ""); tr.name = str(o, "name", tr.id);
+            tr.enabled = !o.has("enabled") || o.get("enabled").getAsBoolean();
+            tr.once = !o.has("once") || o.get("once").getAsBoolean();
+            tr.any = o.has("any") && o.get("any").getAsBoolean();
+            tr.repeat = Math.max(0, num(o, "repeat", 0));
+            if (o.has("diff") && o.get("diff").isJsonArray()) {
+                JsonArray da = o.getAsJsonArray("diff");
+                for (int i = 0; i < 3 && i < da.size(); i++) tr.diff[i] = da.get(i).getAsBoolean();
+            }
+            if (o.has("conditions") && o.get("conditions").isJsonArray()) for (JsonElement ce : o.getAsJsonArray("conditions")) if (ce.isJsonObject()) tr.conds.add(ce.getAsJsonObject());
+            if (o.has("actions") && o.get("actions").isJsonArray()) for (JsonElement ae : o.getAsJsonArray("actions")) if (ae.isJsonObject()) tr.acts.add(ae.getAsJsonObject());
+            if (!tr.id.isEmpty()) s.triggers.add(tr);
+        }
         return s;
     }
 
-    private static String str(JsonObject o, String k, String d) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : d; }
-    private static int num(JsonObject o, String k, int d) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsInt() : d; }
+    static String str(JsonObject o, String k, String d) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : d; }
+    static int num(JsonObject o, String k, int d) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsInt() : d; }
+
+    private static final java.util.Set<UUID> SYNTHETIC = new java.util.HashSet<>();
+    static { for (int i = 1; i <= SLOTS; i++) SYNTHETIC.add(syntheticOwner(i)); }
+
+    /** Chủ này là "chủ ảo" của một ô kịch bản không có người ngồi (kinh tế do AI/kịch bản quản lý)? */
+    public static boolean isSynthetic(@Nullable UUID id) { return id != null && SYNTHETIC.contains(id); }
+
+    /** Số ô (1..8) ứng với chủ ảo, hoặc 0. */
+    public static int slotOfSynthetic(UUID id) { for (int i = 1; i <= SLOTS; i++) if (syntheticOwner(i).equals(id)) return i; return 0; }
 
     /** UUID cố định đại diện cho ô không có người ngồi. */
     public static UUID syntheticOwner(int slot) {

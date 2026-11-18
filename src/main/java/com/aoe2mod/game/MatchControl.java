@@ -317,6 +317,7 @@ public final class MatchControl {
             if (--d.countdown == 0) begin(server);
         }
         if (d.state == MatchData.PLAYING && server.getTickCount() % 20 == 13) offlineCheck(server);
+        if (d.state == MatchData.PLAYING) ScenarioRuntime.tick(server);
     }
 
     /** Hết đếm ngược: mọi người ngồi trong phòng cùng nhận khu xuất phát trong một tick. */
@@ -330,7 +331,7 @@ public final class MatchControl {
         List<Integer> used = new ArrayList<>();
         List<ServerPlayer> inGame = new ArrayList<>();
         ScenarioData sc = ScenarioData.get(server);          // kịch bản từ Map Builder: văn minh, màu, phe, tài nguyên, thời đại, sương mù theo ô
-        if (sc != null) d.set(MatchData.S_FOG, sc.fog ? 1 : 0);
+        if (sc != null) { d.set(MatchData.S_FOG, sc.fog ? 1 : 0); ScenarioState.reset(server); }
         for (int i = 0; i < slotCount(server); i++) {
             MatchData.Slot s = d.slots[i];
             if (s.player == null) continue;

@@ -55,7 +55,30 @@ public class MatchEvents {
                 .then(Commands.literal("slot").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("slot", IntegerArgumentType.integer(1, com.aoe2mod.game.MatchData.MAX_SLOTS))
                                 .executes(c -> slot(c.getSource(), EntityArgument.getPlayer(c, "player"), IntegerArgumentType.getInteger(c, "slot"))))))
+                .then(Commands.literal("difficulty").then(Commands.argument("level", IntegerArgumentType.integer(0, 2))
+                        .executes(c -> difficulty(c.getSource(), IntegerArgumentType.getInteger(c, "level")))))
+                .then(Commands.literal("objectives").executes(c -> objectives(c.getSource())))
                 .then(Commands.literal("newgame").executes(c -> newGame(c.getSource()))));
+    }
+
+    /** /aoe2 difficulty <0 Dễ | 1 Thường | 2 Khó>: chọn độ khó cho trigger của kịch bản (đặt trước Start). */
+    private static int difficulty(CommandSourceStack src, int level) {
+        if (!hostOrOp(src)) { src.sendFailure(Component.translatable("message.aoe2.lobby.host_only")); return 0; }
+        com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
+        st.difficulty = level; st.setDirty();
+        src.sendSuccess(() -> Component.literal("Độ khó kịch bản: " + new String[]{"Dễ", "Thường", "Khó"}[level]), false);
+        return 1;
+    }
+
+    /** /aoe2 objectives: liệt kê mục tiêu của kịch bản. */
+    private static int objectives(CommandSourceStack src) {
+        com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
+        if (st.objectives.isEmpty()) { src.sendSuccess(() -> Component.literal("Chưa có mục tiêu nào."), false); return 1; }
+        for (var e : st.objectives.entrySet()) {
+            String mark = e.getValue().state == 1 ? "✔ " : e.getValue().state == 2 ? "✘ " : "➤ ";
+            src.sendSuccess(() -> Component.literal(mark + e.getValue().text), false);
+        }
+        return 1;
     }
 
     private static boolean hostOrOp(CommandSourceStack src) {
