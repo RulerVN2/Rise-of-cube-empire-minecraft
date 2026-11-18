@@ -38,6 +38,16 @@ for sheet, rects in J['sheets'].items():
         sprites.append((sid, im.size[0], im.size[1]))
 for fn, sid in [('c1_background.png', 'bg_campaign'), ('b2_victory_bg.png', 'bg_victory'), ('b3_defeat_bg.png', 'bg_defeat'), ('c3_map_base.png', 'map_base')]:
     im = Image.open(os.path.join(src, fn)).convert('RGB')
+    if sid == 'map_base':                                   # nền trắng ngoài mép giấy rách: loang từ các cạnh, bỏ điểm gần trắng
+        im = im.convert('RGBA'); d = im.load(); w, h = im.size
+        seen = set(); stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+        while stack:
+            x, y = stack.pop()
+            if (x, y) in seen or not (0 <= x < w and 0 <= y < h): continue
+            r, g, b, a = d[x, y]
+            if r < 236 or g < 236 or b < 236: continue
+            seen.add((x, y)); d[x, y] = (0, 0, 0, 0)
+            stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
     im.save(os.path.join(out, sid + '.png'), optimize=True)
     sprites.append((sid, im.size[0], im.size[1]))
 

@@ -40,8 +40,8 @@ public class BriefingScreen extends UiScreen {
         UiKit.draw(g, UiSprites.B1_BRIEFING_SCROLL, sx, sy);
         UiKit.draw(g, UiSprites.B1_PORTRAIT, sx + 40, sy + 62, 140, 140);
         UiKit.draw(g, CampaignScreen.portrait(level.portrait), sx + 54, sy + 76, 112, 112);
-        UiKit.text(g, font, UiKit.fit(font, level.name, 380, 1.4F), sx + 200, sy + 66, DARK, 1.4F, false);
-        UiKit.paragraph(g, font, level.briefing, sx + 200, sy + 96, 380, DARK, 0.95F, 7, false);
+        UiKit.text(g, font, UiKit.fit(font, level.name, 380, 1.4F), sx + 200, sy + 98, DARK, 1.4F, false);
+        UiKit.paragraph(g, font, level.briefing, sx + 200, sy + 128, 380, DARK, 0.95F, 8, false);
         UiKit.draw(g, UiSprites.C5_DIVIDER, sx + 160, sy + 212, 320, 22);
         int y = sy + 242;
         for (int i = 0; i < level.objectives.size() && i < 4; i++, y += 28) {
