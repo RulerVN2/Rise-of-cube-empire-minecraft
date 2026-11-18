@@ -10,6 +10,7 @@ ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2")
 PRESETS = {  # id: (tên hiển thị, kích thước, số người)
     "arabia_tiny": ("Rise of Cubic Empire: Arabia (Tiny, 2 players)", 256, 2),
     "arabia_small": ("Rise of Cubic Empire: Arabia (Small, 4 players)", 384, 4),
+    "arabia_medium": ("Rise of Cubic Empire: Arabia (Medium, 8 players)", 512, 8),
     "ron_arabia": ("Rise of Cubic Empire: RoN Arabia (4 players)", 304, 4),   # size 304 = bản đồ nướng sẵn từ "[Tribute] RoN Arabia" (world/RonMap)
     "age_of_empires": ("Rise of Cubic Empire...", 384, 4),   # mục duy nhất trong nút World Type: chọn nó thì mở menu AoE2 (client/Aoe2WorldScreen)
 }
@@ -88,12 +89,13 @@ def lang():
           "screen.aoe2.world.note": "Hills in the preview are only illustrative.",
           "screen.aoe2.world.map.arabia_tiny": "Arabia (Tiny)",
           "screen.aoe2.world.map.arabia_small": "Arabia (Small)",
+          "screen.aoe2.world.map.arabia_medium": "Arabia (Medium)",
           "screen.aoe2.world.map.ron_arabia": "RoN Arabia (fan-made tribute)"}
     en.update({"generator.aoe2." + p: name for p, (name, _, _) in PRESETS.items()})
     vi = {"biome.aoe2.arabia": "Arabia",
           "message.aoe2.map.welcome": "Arabia: Town Center của bạn đã sẵn sàng, kèm 3 dân làng và 200 mỗi loại tài nguyên. Chúc may mắn!",
           "message.aoe2.map.extra": "Arabia: các vị trí xuất phát đã hết, bạn không có Town Center. Hãy tự xây.",
-          "generator.aoe2.arabia_tiny": "Rise of Cubic Empire: Arabia (Nhỏ, 2 người)", "generator.aoe2.arabia_small": "Rise of Cubic Empire: Arabia (Vừa, 4 người)",
+          "generator.aoe2.arabia_tiny": "Rise of Cubic Empire: Arabia (Nhỏ, 2 người)", "generator.aoe2.arabia_small": "Rise of Cubic Empire: Arabia (Vừa, 4 người)", "generator.aoe2.arabia_medium": "Rise of Cubic Empire: Arabia (Lớn, 8 người)", "screen.aoe2.world.map.arabia_medium": "Arabia (Lớn)",
           "generator.aoe2.ron_arabia": "Rise of Cubic Empire: RoN Arabia (4 người)", "screen.aoe2.world.map.ron_arabia": "RoN Arabia (bản tribute fan-made)"}
     for fn, extra in (("en_us.json", en), ("vi_vn.json", vi)):
         p = os.path.join(ASSETS, "lang", fn)

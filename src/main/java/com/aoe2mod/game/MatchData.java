@@ -19,7 +19,7 @@ import java.util.UUID;
 public class MatchData extends SavedData {
     private static final String NAME = "aoe2_match";
     public static final int LOBBY = 0, PLAYING = 1;
-    public static final int MAX_SLOTS = 4;
+    public static final int MAX_SLOTS = 8;                 // v464: 4 -> 8 (khớp 8 màu PlayerColor)
     /** Giá trị civ đặc biệt: người ngồi ghế này chỉ xem (Spectator), không nhận khu xuất phát. */
     public static final int SPECTATOR = -2;
 
@@ -35,7 +35,7 @@ public class MatchData extends SavedData {
         public String name = "";
         public int civ = -1;          // -1 = ngẫu nhiên, còn lại là thứ tự Civ.values()
         public int color = -1;
-        public int team;              // 0 = đánh tự do, 1..4 = đội
+        public int team;              // 0 = đánh tự do, 1..8 = đội
         public boolean ready;
 
         void clear() { player = null; name = ""; civ = -1; color = -1; team = 0; ready = false; }

@@ -47,7 +47,7 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
     public static final Codec<ArabiaChunkGenerator> CODEC = RecordCodecBuilder.create(i -> i.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource),
             Codec.intRange(128, 1024).fieldOf("size").forGetter(g -> g.layout.size),
-            Codec.intRange(1, 4).fieldOf("players").forGetter(g -> g.layout.players)
+            Codec.intRange(1, 8).fieldOf("players").forGetter(g -> g.layout.players)
     ).apply(i, i.stable(ArabiaChunkGenerator::new)));
 
     private final ArabiaLayout layout;

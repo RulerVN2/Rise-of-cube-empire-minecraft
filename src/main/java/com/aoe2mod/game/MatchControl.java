@@ -218,7 +218,7 @@ public final class MatchControl {
                 me.color = b;
             }
             case A_TEAM -> {
-                if (me == null || b < 0 || b > 4) return;
+                if (me == null || b < 0 || b > MatchData.MAX_SLOTS) return;
                 me.team = b;
                 me.ready = false;
             }

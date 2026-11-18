@@ -30,7 +30,7 @@ public class Aoe2WorldScreen extends Screen {
         public Component name() { return Component.translatable("screen.aoe2.world.map." + id); }
     }
 
-    public static final MapDef[] MAPS = {new MapDef("arabia_tiny", 256, 2), new MapDef("arabia_small", 384, 4), new MapDef("ron_arabia", 304, 4)};
+    public static final MapDef[] MAPS = {new MapDef("arabia_tiny", 256, 2), new MapDef("arabia_small", 384, 4), new MapDef("arabia_medium", 512, 8), new MapDef("ron_arabia", 304, 4)};
     private static final long SAMPLE_SEED = 20261030L;
 
     private final CreateWorldScreen parent;

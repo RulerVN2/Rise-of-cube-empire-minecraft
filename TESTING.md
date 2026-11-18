@@ -2153,3 +2153,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v463 — UNTESTED
 - 29 armor sets without dyeable cloth (Mangudai, Chu Ko Nu, Longbowman, Paladin, Cataphract...) now get a team-colored shoulder band and waist sash. Check they look fine and not too chunky.
+
+## v464 — UNTESTED
+- Lobby now has 8 slots (MAX_SLOTS 8, teams 0..8, 8 start points on generated Arabia, new map "Arabia (Medium, 8 players)" 512). RoN Arabia stays 4. Check: lobby with 8 rows fits the screen at GUI scale 2/3, colors/teams work, start of an 8-slot match, Arabia Medium world creation (World Type menu).

@@ -69,6 +69,7 @@ public class LobbyScreen extends Screen {
         showPreview = ClientMatch.size > 0 && width - 16 >= 452 && avail >= 30 + Math.max(slots() * rowH, PREVIEW + 4) + 3 * 22 + 26 + 30;
         panelW = showPreview ? 452 : Math.min(width - 16, 340);
         if (!showPreview && avail < 30 + slots() * rowH + 3 * 22 + 26 + 30) { rowH = 22; setCols = 4; setRowH = 22; }
+        if (slots() > 4 && avail < 30 + slots() * rowH + 3 * 22 + 26 + 30) { rowH = 20; setRowH = 20; }      // v464: 8 slot, GUI scale lớn: nén thêm hàng
         boolean hasLan = minecraft.getSingleplayerServer() != null;      // v318: nút LAN là một ô cùng cỡ trong lưới cài đặt (không còn hàng riêng đè các nút)
         int setRows = ((hasLan ? 10 : 9) + setCols - 1) / setCols;
         int settingsOff = 30 + (showPreview ? Math.max(slots() * rowH, PREVIEW + 4) : slots() * rowH);
@@ -94,7 +95,7 @@ public class LobbyScreen extends Screen {
             int cx = rowsX + 112;
             Button civ = Button.builder(civName(ClientMatch.civ[i]), b -> civPopupSlot = civPopupSlot == slot ? -1 : slot).bounds(cx, y, 72, 20).build();         // bấm: mở danh sách civ
             Button col = Button.builder(Component.literal(" "), b -> send(A_COLOR, 0, nextColor(slot))).bounds(cx + 74, y, 22, 20).build();
-            Button team = Button.builder(teamName(ClientMatch.team[i]), b -> send(A_TEAM, 0, (ClientMatch.team[slot] + 1) % 5)).bounds(cx + 98, y, 30, 20).build();
+            Button team = Button.builder(teamName(ClientMatch.team[i]), b -> send(A_TEAM, 0, (ClientMatch.team[slot] + 1) % 9)).bounds(cx + 98, y, 30, 20).build();
             Button rdy = Button.builder(Component.translatable(ClientMatch.ready[i] ? "gui.aoe2.lobby.ready" : "gui.aoe2.lobby.not_ready"),
                     b -> send(A_READY, 0, 0)).bounds(cx + 130, y, 56, 20).build();
             civ.active = col.active = team.active = rdy.active = mine && !locked() && !view();

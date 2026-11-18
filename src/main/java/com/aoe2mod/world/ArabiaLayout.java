@@ -29,13 +29,14 @@ public final class ArabiaLayout {
     public ArabiaLayout(int size, int players) {
         this.size = size;
         this.half = size / 2;
-        this.players = Math.max(1, Math.min(4, players));
         this.ron = size == RonMap.SIZE;
+        this.players = Math.max(1, Math.min(ron ? 4 : 8, players));          // v464: map sinh tự động tới 8 người; bản đồ nướng sẵn RoN chỉ có 4 khu xuất phát
         int a = (int) (size * 0.3);
-        int[][] all = {{-a, -a}, {a, a}, {a, -a}, {-a, a}};
+        int e = (int) (size * 0.42);                                              // 4 khu thêm nằm giữa cạnh map
+        int[][] all = {{-a, -a}, {a, a}, {a, -a}, {-a, a}, {-e, 0}, {e, 0}, {0, -e}, {0, e}};
         if (ron) {
             RonMap m = RonMap.get();
-            all = new int[][]{{m.startX(0), m.startZ(0)}, {m.startX(1), m.startZ(1)}, {m.startX(2), m.startZ(2)}, {m.startX(3), m.startZ(3)}};
+            all = new int[][]{{m.startX(0), m.startZ(0)}, {m.startX(1), m.startZ(1)}, {m.startX(2), m.startZ(2)}, {m.startX(3), m.startZ(3)}};      // RoN: tối đa 4
         }
         this.starts = Arrays.copyOf(all, this.players);
     }
@@ -48,7 +49,7 @@ public final class ArabiaLayout {
     public int startZ(int slot) { return starts[slot % players][1]; }
 
     /** Dấu hướng về tâm map theo trục x / z (+1 hoặc -1) của khu xuất phát. */
-    public int towardCenterX(int slot) { return startX(slot) < 0 ? 1 : -1; }
+    public int towardCenterX(int slot) { return startX(slot) < 0 ? 1 : -1; }      // khu ở giữa cạnh (toạ độ 0): chọn -1 / +1 tuỳ ý, cụm tài nguyên vẫn nằm hai bên khu xuất phát
 
     public int towardCenterZ(int slot) { return startZ(slot) < 0 ? 1 : -1; }
 

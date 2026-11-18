@@ -1324,6 +1324,8 @@
   "message.aoe2.map.extra": "Arabia: các vị trí xuất phát đã hết, bạn không có Town Center. Hãy tự xây.",
   "generator.aoe2.arabia_tiny": "Rise of Cubic Empire: Arabia (Nhỏ, 2 người)",
   "generator.aoe2.arabia_small": "Rise of Cubic Empire: Arabia (Vừa, 4 người)",
+  "generator.aoe2.arabia_medium": "Rise of Cubic Empire: Arabia (Lớn, 8 người)",
+  "screen.aoe2.world.map.arabia_medium": "Arabia (Lớn)",
   "generator.aoe2.ron_arabia": "Rise of Cubic Empire: RoN Arabia (4 người)",
   "screen.aoe2.world.map.ron_arabia": "RoN Arabia (bản tribute fan-made)",
   "item.aoe2.heavy_mounted_crossbowman_crossbow": "Nỏ Cranequin Hạng Nặng"
