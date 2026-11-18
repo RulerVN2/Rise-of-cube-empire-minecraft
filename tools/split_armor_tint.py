@@ -61,8 +61,8 @@ def run():
                 g = full[mask][:, :3].astype(float)
                 k = 215 / max(g.mean(), 1)
                 base[mask, :3] = np.clip(g * k, 0, 255).astype(np.uint8); base[mask, 3] = 255
-                if metal:                      # thép / giáp xích: giữ 60% màu thật, 40% ánh màu đội (đồng nhất theo vùng, không lốm đốm)
-                    ov[mask, 3] = 150
+                if metal:                      # thép / giáp xích: giữ 30% màu thật, 70% màu đội (đồng nhất theo vùng, không lốm đốm)
+                    ov[mask, 3] = 80
                 else:
                     ov[mask] = 0
             Image.fromarray(base).save(D + f"{name}_layer_{L}.png"); Image.fromarray(ov).save(D + f"{name}_layer_{L}_overlay.png")
