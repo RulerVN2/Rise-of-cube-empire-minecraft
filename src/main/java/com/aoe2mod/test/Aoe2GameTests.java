@@ -105,4 +105,16 @@ public class Aoe2GameTests {
         h.assertTrue(got > 0 && be.getAmount() == before - got, "trữ lượng không giảm: " + before + " -> " + be.getAmount() + " (lấy " + got + ")");
         h.succeed();
     }
+
+    /** Fire Lancer phun một loạt lửa tầm ngắn lên mục tiêu trước khi áp sát (AoE2 DE), rồi nạp lại. */
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void fireLancerOpeningVolley(GameTestHelper h) {
+        floor(h);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIRE_LANCER).get(), new BlockPos(4, 1, 6));
+        u.adoptScenario(owner, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
+        h.succeedWhen(() -> h.assertTrue(u.openingVolleys >= 1, "chưa phun loạt lửa mở màn (số loạt " + u.openingVolleys + ")"));
+    }
 }

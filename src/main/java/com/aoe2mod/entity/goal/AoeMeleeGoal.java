@@ -45,8 +45,35 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         throwCooldown = Math.max(8, (int) Math.round(24.0D / (1.0D + unit.getCivRate())));
     }
 
+    private int lanceCooldown;
+
+    /**
+     * v478 Fire Lancer (như AoE2 DE): trước khi áp sát phun một loạt lửa tầm ngắn (3 phát xuyên giáp), nạp lại 30 giây;
+     * không dùng lên công trình / máy công thành. Sau đó đánh giáp lá cà như thường.
+     */
+    private void maybeFireVolley(LivingEntity target, double distSqr) {
+        if (lanceCooldown > 0) { lanceCooldown--; return; }
+        String id = unit.getUnit().id;
+        if (!id.endsWith("fire_lancer")) return;
+        if (target instanceof AoeUnitEntity tu && tu.getUnit().tags.stream().anyMatch(t -> t.startsWith("siege"))) return;
+        if (distSqr < 4.0D || distSqr > 49.0D || !unit.getSensing().hasLineOfSight(target)) return;     // 2 - 7 block
+        boolean elite = id.startsWith("elite_");
+        float dmg = elite ? 4.0F : 3.0F;
+        net.minecraft.world.phys.Vec3 aim = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+        unit.swing(InteractionHand.MAIN_HAND);
+        com.aoe2mod.entity.ShotFx.fireJet(unit, aim);
+        for (int i = 0; i < 3; i++) {                                         // 3 phát; bỏ khung miễn sát thương giữa các phát
+            target.invulnerableTime = 0;
+            target.hurt(unit.damageSources().mobAttack(unit), dmg);
+        }
+        target.setSecondsOnFire(2);
+        unit.openingVolleys++;
+        lanceCooldown = 600;
+    }
+
     @Override
     protected void checkAndPerformAttack(LivingEntity target, double distSqr) {
+        maybeFireVolley(target, distSqr);
         maybeThrowShuriken(target, distSqr);
         if (cooldown > 0) cooldown--;
         if (cooldown <= 0 && distSqr <= getAttackReachSqr(target)) {

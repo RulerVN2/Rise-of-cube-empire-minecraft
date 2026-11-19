@@ -193,6 +193,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Ô người chơi do Map Builder gán (1..8, 0 = Gaia). Mod đọc khi ván kịch bản bắt đầu. */
     public int scenarioSlot;
 
+    /** v478: số loạt lửa mở màn Fire Lancer đã phun (GameTest đọc). */
+    public int openingVolleys;
+
     /** Nhận chủ theo ô kịch bản (chủ có thể là UUID cố định của ô không ai ngồi, nên không có Player). */
     public void adoptScenario(UUID owner, Civ civ, com.aoe2mod.civ.PlayerColor color) {
         this.entityData.set(DATA_OWNER, Optional.of(owner));
