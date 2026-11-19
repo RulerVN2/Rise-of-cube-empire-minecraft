@@ -156,11 +156,20 @@ public final class ResourceInfo {
             case FOOD -> "Food";
             default -> "";
         } : "";
+        long keep = until;
         show(name, res + ": " + amount + " / " + max, 0xFFF0D060);
+        if (keep > 0L && keep > System.currentTimeMillis()) until = keep;      // cập nhật số không kéo dài thời gian hiển thị
     }
+
+    private static long lastRefresh;
 
     public static void draw(GuiGraphics g, Font font, int screenW) {
         if (System.currentTimeMillis() > until) return;
+        long nowMs = System.currentTimeMillis();
+        if (pendingPos != null && nowMs - lastRefresh > 1000L) {             // v477: bảng trữ lượng tự cập nhật mỗi giây (trước đây đứng yên số lúc bấm)
+            lastRefresh = nowMs;
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.ResourceQuery(pendingPos));
+        }
         int w = Math.max(font.width(title), font.width(line)) + 16, h = 30;
         int x = screenW / 2 - w / 2, y = 40;
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000);

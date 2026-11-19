@@ -90,4 +90,19 @@ public class Aoe2GameTests {
         h.assertTrue(!v.orderFarmAt(p, site.getX() + 8, site.getZ()), "dân đã có ruộng vẫn nhận ruộng thứ hai");
         h.succeed();
     }
+
+    /** Khai thác mỏ vàng phải làm trữ lượng giảm (bảng thông tin mỏ đọc đúng con số này). */
+    @GameTest(template = EMPTY)
+    public static void goldDepositAmountDrops(GameTestHelper h) {
+        floor(h);
+        BlockPos p = new BlockPos(5, 1, 5);
+        h.setBlock(p, com.aoe2mod.registry.ModBlocks.DEPOSITS.get(com.aoe2mod.economy.DepositKind.GOLD).get());
+        BlockPos abs = h.absolutePos(p);
+        var be = (com.aoe2mod.block.DepositBlockEntity) h.getLevel().getBlockEntity(abs);
+        h.assertTrue(be != null, "mỏ vàng không có block entity");
+        int before = be.getAmount();
+        int got = com.aoe2mod.block.DepositBlock.harvest(h.getLevel(), abs);
+        h.assertTrue(got > 0 && be.getAmount() == before - got, "trữ lượng không giảm: " + before + " -> " + be.getAmount() + " (lấy " + got + ")");
+        h.succeed();
+    }
 }

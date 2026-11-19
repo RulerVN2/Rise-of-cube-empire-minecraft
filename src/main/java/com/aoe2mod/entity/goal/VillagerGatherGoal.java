@@ -129,11 +129,13 @@ public class VillagerGatherGoal extends Goal {
             BlockPos area = plot != null ? plot : villager.getWorkSite() != null ? villager.getWorkSite()
                     : AreaRegistry.nearest(villager.level(), villager.blockPosition(), job.area, owner, AREA_SEARCH);
             if (area == null) {                       // không có Work Area: nếu đang mang thì đem đi nộp
+                idleLog(job, "không có khu làm việc (Work Area) trong " + AREA_SEARCH + " block");
                 if (villager.getCarried() > 0) phase = Phase.DELIVER;
                 return;
             }
             target = findResource(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
             if (target == null) {
+                idleLog(job, "không còn tài nguyên trong " + (plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS) + " block quanh " + area + " (đang cấm tạm " + blacklist.size() + " khối)");
                 if (villager.getCarried() > 0) { phase = Phase.DELIVER; return; }   // hết việc quanh khu này (hoặc lúa chưa chín): nộp phần đang có trước
                 if (job == Profession.FARMER) {                    // ruộng riêng hoặc ruộng được bấm: chăm lúa non cho tới khi chín
                     tendCenter = plot != null ? plot : area;
@@ -504,6 +506,15 @@ public class VillagerGatherGoal extends Goal {
     // ------------------------------------------------------------------ nộp
     private final java.util.Map<BlockPos, Long> badDrops = new HashMap<>();        // điểm nộp không tới được: bỏ qua một lúc
     private int deliverStall;
+    private long lastIdleLog;
+
+    /** v477: chẩn đoán "dân làng tự dừng làm việc": ghi lý do (tối đa 1 dòng / 10 giây / dân). */
+    private void idleLog(Profession job, String why) {
+        long now = villager.level().getGameTime();
+        if (now - lastIdleLog < 200L) return;
+        lastIdleLog = now;
+        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v477] villager #{} ({}) dừng việc: {} (pos={}, mang={})", villager.getId(), job, why, villager.blockPosition(), villager.getCarried());
+    }
     private long lastNoDropMsg;
     private long lastNoDropLog;
 
