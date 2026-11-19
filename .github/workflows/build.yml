@@ -15,3 +15,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
       - run: ./gradlew build --no-daemon --stacktrace
+      - run: ./gradlew runGameTestServer --no-daemon --stacktrace
