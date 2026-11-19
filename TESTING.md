@@ -2207,3 +2207,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v474 — GameTest trên CI
 - `./gradlew runGameTestServer` chạy sau `build` trong CI; test hỏng thì CI đỏ (đã thử bằng một test "canary" cố ý hỏng: CI đỏ, gỡ đi thì xanh). Test nằm ở `test/Aoe2GameTests.java`, mỗi lỗi từng gặp thành một test.
 - Hiện có 2 test (giữ chỗ ruộng mồ côi, dân mới chưa có ruộng). Log của bước này không in tên test hỏng, cần thêm báo cáo nếu muốn xem chi tiết.
+
+## v476 — GameTest (5 test, CI xanh)
+- Có: giữ chỗ ruộng mồ côi không chặn; dân mới chưa có ruộng; dân giao vàng vào Town Center (chủ ô kịch bản); lính cận chiến (Hirdman, AGGRESSIVE) tự đánh Dummy; mỗi dân chỉ một ruộng (ruộng đã dựng thì lệnh thứ hai bị từ chối).
+- CI in "All N required tests passed" hoặc tên + lý do test hỏng (bước "Kết quả GameTest"). Thế giới GameTest nằm dưới địa hình thật nên không test được việc dân đi bộ tới ruộng.
+- Chưa phủ: lỗi vàng với chủ là người chơi thật / mỏ xa, HUD, camera RTS.
