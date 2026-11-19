@@ -2185,3 +2185,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v469 — chẩn đoán dân không nộp tài nguyên + sửa map test
 - Log mới (`latest.log`): `[aoe2 v469] villager #N mang X vàng nhưng không có điểm nộp: owner=... điểm nộp bất kỳ chủ=... chủ của nó=...` (mỗi 10 giây) và `không tới được điểm nộp`. Nếu `owner` khác `chủ của nó` thì Town Center đặt sẵn đang thuộc chủ khác dân; nếu điểm nộp bất kỳ là null thì Town Center chưa vào AreaRegistry.
 - Map test: cụm vàng của địch dời từ (135,25) sang (130,31) vì đè lên nền Town Center ở (140,20) ("blocked"), nên địch không có Town Center và đội tấn công 0/7.
+
+## v470 — icon công trình / ruộng mới (ChatGPT, bản HUD đơn giản) + sửa nút Farm đè khung thông tin
+- 25 icon công trình mới (64x64) thay `textures/gui/bicon/*` (menu xây) và `textures/gui/building/*` (Civ info). Cần thử: menu xây dân sự / quân sự, bảng Civ info, kiểm tra icon rõ và không bị vỡ. Lưu ý `tools/gen_building_icons.py` sẽ ghi đè icon mới nếu chạy lại.
+- `cmd/farm.png` (hoẹ + ruộng) và `cmd/plant.png` (xe + mầm) mới, thu về 32x32; `bicon/farm.png` (ruộng 64x64) thêm sẵn, chưa dùng.
+- Sửa: khi chọn dân làng (hoặc Wagon Laager chưa cắm) có hàng nút phụ ở dưới cùng bên trái (xẻng, kiếm, Farm / Plant). Nút thứ ba vươn tới x=56 trong khi khung thông tin bắt đầu ở x=46 nên bị đè; giờ khung thông tin dời sang phải 18px khi có hàng nút phụ. Cần thử: chọn dân làng, thấy nút Farm không đè khung thông tin; chọn lính thường thì khung vẫn ở chỗ cũ.
+- Khung HUD (panel, button, info, minimap) và mockup lưu ở `tools/art_staging/hud_simplified/`, CHƯA áp dụng vào HUD trong game.

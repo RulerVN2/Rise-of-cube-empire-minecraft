@@ -184,7 +184,7 @@ public class CommandScreen extends Screen {
         return villagerMode() ? 6 : 3;
     }
     private int infoX() {
-        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 2 * GC) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
+        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 2 * GC + (extraRow() ? BTN + BTN_GAP : 0)) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
         return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0);
     }
     private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
@@ -258,7 +258,7 @@ public class CommandScreen extends Screen {
 
     /** Biểu tượng công trình 32x32 (render isometric của chính công trình), thu / phóng về size x size. */
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
-        g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+        g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 64, 64, 64, 64);
     }
 
     private Building gridAt(double mx, double my) {
@@ -321,7 +321,7 @@ public class CommandScreen extends Screen {
             }
         }
         if (rts() && mx >= rowX(BTN_COUNT - 1) - 2 && my <= 4 + BTN + 2) return true;
-        if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
+        if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + BTN + BTN_GAP + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
         if (Minimap.contains(mx, my, width, height)) return true;
         if (buildOpen) return mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom();
         return false;

@@ -250,7 +250,7 @@ public class CivInfoScreen extends Screen {
                 if (y + cd.h < listTop() || y > listBottom()) continue;
                 g.fill(x, y, x + cd.w, y + cd.h, 0xFF4A3822);
                 g.fill(x + 1, y + 1, x + cd.w - 1, y + cd.h - 1, 0xFF33261A);
-                g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD, y + 2, 10, 10, 0, 0, 32, 32, 32, 32);
+                g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD, y + 2, 10, 10, 0, 0, 64, 64, 64, 64);
                 g.drawString(font, Component.translatable("item.aoe2." + cd.row.building), x + PAD + 13, y + 3, 0xFFE9C46A, false);
                 int cy = y + 14;
                 Cell h1 = drawLines(g, cd.row, x + PAD, cy, cols, mx, my);

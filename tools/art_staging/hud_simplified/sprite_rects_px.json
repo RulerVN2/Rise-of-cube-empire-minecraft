@@ -1,0 +1,246 @@
+{
+  "buildings.png": [
+    {
+      "name": "town_center",
+      "x": 8,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "house",
+      "x": 88,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "lumber_camp",
+      "x": 168,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "mining_camp",
+      "x": 248,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "mill",
+      "x": 328,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "barracks",
+      "x": 8,
+      "y": 88,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "archery_range",
+      "x": 88,
+      "y": 88,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "stable",
+      "x": 168,
+      "y": 88,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "siege_workshop",
+      "x": 248,
+      "y": 88,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "blacksmith",
+      "x": 328,
+      "y": 88,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "market",
+      "x": 8,
+      "y": 168,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "monastery",
+      "x": 88,
+      "y": 168,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "university",
+      "x": 168,
+      "y": 168,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "castle",
+      "x": 248,
+      "y": 168,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "watch_tower",
+      "x": 328,
+      "y": 168,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "guard_tower",
+      "x": 8,
+      "y": 248,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "keep",
+      "x": 88,
+      "y": 248,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "bombard_tower",
+      "x": 168,
+      "y": 248,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "dock",
+      "x": 248,
+      "y": 248,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "xenon_hospital",
+      "x": 328,
+      "y": 248,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "palisade_wall",
+      "x": 8,
+      "y": 328,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "stone_wall",
+      "x": 88,
+      "y": 328,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "fortified_wall",
+      "x": 168,
+      "y": 328,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "palisade_gate",
+      "x": 248,
+      "y": 328,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "stone_gate",
+      "x": 328,
+      "y": 328,
+      "w": 64,
+      "h": 64
+    }
+  ],
+  "fields.png": [
+    {
+      "name": "farm",
+      "x": 8,
+      "y": 8,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "name": "farm_build",
+      "x": 88,
+      "y": 8,
+      "w": 48,
+      "h": 48
+    },
+    {
+      "name": "plant_wagon",
+      "x": 168,
+      "y": 8,
+      "w": 48,
+      "h": 48
+    }
+  ],
+  "hud_frames.png": [
+    {
+      "name": "panel",
+      "x": 8,
+      "y": 8,
+      "w": 96,
+      "h": 64
+    },
+    {
+      "name": "button_normal",
+      "x": 120,
+      "y": 8,
+      "w": 40,
+      "h": 40
+    },
+    {
+      "name": "button_hover",
+      "x": 232,
+      "y": 8,
+      "w": 40,
+      "h": 40
+    },
+    {
+      "name": "button_pressed",
+      "x": 8,
+      "y": 120,
+      "w": 40,
+      "h": 40
+    },
+    {
+      "name": "info_frame",
+      "x": 120,
+      "y": 120,
+      "w": 96,
+      "h": 64
+    },
+    {
+      "name": "minimap_frame",
+      "x": 232,
+      "y": 120,
+      "w": 96,
+      "h": 96
+    }
+  ]
+}
