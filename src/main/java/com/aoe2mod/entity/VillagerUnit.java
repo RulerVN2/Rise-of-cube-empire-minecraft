@@ -375,11 +375,13 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             return false;
         }
         if (hasFarm()) {
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] farm refused: dân đã có ruộng", com.aoe2mod.Aoe2Mod.BUILD);
             player.displayClientMessage(Component.translatable("gui.aoe2.villager.has_farm"), true);
             return false;
         }
         com.aoe2mod.economy.FarmPlots.Check chk = com.aoe2mod.economy.FarmPlots.check(sl, cx, cz);
         if (!chk.ok()) {
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] farm refused at ({},{}): {}", com.aoe2mod.Aoe2Mod.BUILD, cx, cz, chk.bad());
             player.displayClientMessage(Component.translatable("gui.aoe2.farm.bad." + chk.bad()), true);
             return false;
         }
@@ -396,6 +398,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         }
         if (!com.aoe2mod.play.PlayStyleData.freeBuild(player) && !com.aoe2mod.economy.ResourceData.spend(player, 0,
                 com.aoe2mod.economy.FarmPlots.COST_WOOD, 0, 0)) {
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] farm refused at ({},{}): không đủ gỗ", com.aoe2mod.Aoe2Mod.BUILD, cx, cz);
             player.displayClientMessage(Component.translatable("message.aoe2.farm.nowood", com.aoe2mod.economy.FarmPlots.COST_WOOD), true);
             return false;
         }
