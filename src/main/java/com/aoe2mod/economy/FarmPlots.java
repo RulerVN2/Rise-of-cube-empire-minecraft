@@ -22,16 +22,33 @@ public final class FarmPlots {
     public static final int COST_WOOD = 60;
     private static final int MIN_RING = 7, MAX_RING = 18;
     private static final Map<Long, Long> RESERVED = new ConcurrentHashMap<>();   // tâm → thời điểm hết giữ chỗ
+    private static final Map<Long, java.util.UUID> HOLDER = new ConcurrentHashMap<>();   // tâm → dân làng đang giữ chỗ (v473)
+
+    /** v473: xoá mọi giữ chỗ (đổi / vào thế giới mới) — bản đồ này là static nên trước đây giữ chỗ cũ sống sót qua các lần vào thế giới. */
+    public static void clearAll() { RESERVED.clear(); HOLDER.clear(); }
+
+    public static void reserve(BlockPos center, long until, java.util.UUID holder) { reserve(center, until); HOLDER.put(center.asLong(), holder); }
+
+    /** Giữ chỗ chỉ có nghĩa khi dân làng giữ nó còn sống và vẫn đang có lệnh dựng đúng chỗ đó. */
+    private static boolean stale(ServerLevel level, long key) {
+        java.util.UUID h = HOLDER.get(key);
+        if (h == null) return false;
+        if (level.getEntity(h) instanceof com.aoe2mod.entity.VillagerUnit v && v.isAlive()) {
+            BlockPos fo = v.getFarmOrder();
+            return fo == null || fo.asLong() != key;
+        }
+        return true;
+    }
 
     private FarmPlots() {}
 
     public static void reserve(BlockPos center, long until) { RESERVED.put(center.asLong(), until); }
 
-    public static void release(BlockPos center) { RESERVED.remove(center.asLong()); }
+    public static void release(BlockPos center) { RESERVED.remove(center.asLong()); HOLDER.remove(center.asLong()); }
 
-    private static boolean reservedNear(BlockPos c, long now) {
+    private static boolean reservedNear(ServerLevel level, BlockPos c, long now) {
         for (Map.Entry<Long, Long> e : RESERVED.entrySet()) {
-            if (e.getValue() < now) continue;
+            if (e.getValue() < now || stale(level, e.getKey())) continue;
             BlockPos o = BlockPos.of(e.getKey());
             if (Math.abs(o.getX() - c.getX()) <= 2 * HALF + 1 && Math.abs(o.getZ() - c.getZ()) <= 2 * HALF + 1) return true;
         }
@@ -50,7 +67,7 @@ public final class FarmPlots {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     int cx = core.getX() + dx, cz = core.getZ() + dz;
                     BlockPos c = validCenter(level, cx, cz);
-                    if (c == null || reservedNear(c, now)) continue;
+                    if (c == null || reservedNear(level, c, now)) continue;
                     double d = dx * dx + dz * dz;
                     if (d < bestD) {
                         bestD = d;
@@ -81,7 +98,7 @@ public final class FarmPlots {
                     Check chk = check(level, cx, cz);
                     if (!chk.ok()) continue;
                     BlockPos c = new BlockPos(cx, chk.y(), cz);
-                    if (reservedNear(c, now) || overlapsFarmOrBuilding(level, c)) continue;
+                    if (reservedNear(level, c, now) || overlapsFarmOrBuilding(level, c)) continue;
                     double d = dx * dx + dz * dz;
                     if (d < bestD) { bestD = d; best = c; }
                 }
@@ -167,7 +184,7 @@ public final class FarmPlots {
     }
 
     /** Chỗ này đã có ruộng khác đang được giữ chỗ chưa. */
-    public static boolean taken(BlockPos center, long now) { return reservedNear(center, now); }
+    public static boolean taken(ServerLevel level, BlockPos center, long now) { return reservedNear(level, center, now); }
 
     /** Ô thứ i (0 = nước ở giữa, 1..24 = farmland) của ruộng có tâm `c`. */
     public static BlockPos cell(BlockPos c, int i) {

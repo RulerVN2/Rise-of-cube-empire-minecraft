@@ -316,6 +316,18 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Nullable public BlockPos getFarmOrder() { return farmOrder; }
     @Nullable public BlockPos getFarmPlot() { return farmPlot; }
 
+    /** v473: mỗi dân làng chỉ làm một ruộng. Ruộng cũ đã bị phá (ô nước/đất giữa mất) thì không tính nữa. */
+    public boolean hasFarm() {
+        if (farmOrder != null) return true;
+        if (farmPlot == null) return false;
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl && sl.hasChunkAt(farmPlot)
+                && !(sl.getBlockState(com.aoe2mod.economy.FarmPlots.cell(farmPlot, 1).below()).getBlock() instanceof com.aoe2mod.block.FieldSoilBlock)) {
+            farmPlot = null;
+            return false;
+        }
+        return true;
+    }
+
     /**
      * Lệnh "Build Farm": tìm Mill/Town Center gần nhất của chủ, chọn chỗ phẳng cạnh đó, trừ 60 gỗ rồi đi dựng.
      * Gửi thông báo cho người chơi và trả về true nếu nhận lệnh.
@@ -324,6 +336,10 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return false;
         if (farmOrder != null) {
             player.displayClientMessage(Component.translatable("message.aoe2.farm.busy"), true);
+            return false;
+        }
+        if (hasFarm()) {
+            player.displayClientMessage(Component.translatable("gui.aoe2.villager.has_farm"), true);
             return false;
         }
         BlockPos host = com.aoe2mod.economy.AreaRegistry.nearestFarmHost(sl, blockPosition(), player.getUUID(), 128.0D);
@@ -342,7 +358,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
                     com.aoe2mod.economy.FarmPlots.COST_WOOD), true);
             return false;
         }
-        com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L);
+        com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L, getUUID());
         com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: nền móng để thấy chỗ dựng
         farmOrder = site;
         player.displayClientMessage(Component.translatable("message.aoe2.farm.started"), true);
@@ -358,6 +374,10 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             player.displayClientMessage(Component.translatable("message.aoe2.farm.busy"), true);
             return false;
         }
+        if (hasFarm()) {
+            player.displayClientMessage(Component.translatable("gui.aoe2.villager.has_farm"), true);
+            return false;
+        }
         com.aoe2mod.economy.FarmPlots.Check chk = com.aoe2mod.economy.FarmPlots.check(sl, cx, cz);
         if (!chk.ok()) {
             player.displayClientMessage(Component.translatable("gui.aoe2.farm.bad." + chk.bad()), true);
@@ -368,7 +388,9 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         for (int[] o : new int[][]{{0, 0}, {-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
             if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(sl, site.offset(o[0], -1, o[1]))) onBuilding = true;
         }
-        if (onBuilding || com.aoe2mod.economy.FarmPlots.taken(site, sl.getGameTime())) {
+        boolean resv = com.aoe2mod.economy.FarmPlots.taken(sl, site, sl.getGameTime());
+        if (onBuilding || resv) {
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] farm refused at {}: building={} reserved={}", com.aoe2mod.Aoe2Mod.BUILD, site, onBuilding, resv);
             player.displayClientMessage(Component.translatable("gui.aoe2.farm.bad.taken"), true);
             return false;
         }
@@ -377,7 +399,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             player.displayClientMessage(Component.translatable("message.aoe2.farm.nowood", com.aoe2mod.economy.FarmPlots.COST_WOOD), true);
             return false;
         }
-        com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L);
+        com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L, getUUID());
         com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: nền móng để thấy chỗ dựng
         farmOrder = site;
         setWorkSite(null);

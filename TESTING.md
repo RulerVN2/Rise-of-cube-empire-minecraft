@@ -2198,3 +2198,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v472 — HUD skin kiểu RoN
 - Nền bảng lệnh/thông tin, nút lệnh (IconButton: thường/rê/bấm) và các ô tài nguyên góc trái dùng khung đồng nâu chín mảnh (`client/HudSkin`, `textures/gui/hud/*.png`).
 - Minimap vẫn là hình thoi. Chưa chạy trong game: kiểm tra viền không bị méo ở GUI scale 2/3/4, chữ trong ô tài nguyên còn đọc được.
+
+## v473 — ruộng, Dummy Target
+- Ruộng báo "Another farm or building is here" oan: giữ chỗ ruộng giờ gắn với dân làng đang có lệnh dựng (chết / đổi lệnh là nhả), xoá khi vào thế giới mới; log `farm refused at ...: building=? reserved=?` cho biết lý do thật nếu vẫn bị từ chối.
+- Mỗi dân làng chỉ một ruộng (nút Farm, đặt ruộng RTS, Shift+click Mill/TC đều bỏ qua người đã có ruộng; ruộng bị phá thì tính lại được).
+- Lính ở thế AGGRESSIVE tự đánh Dummy Target (trước đây chỉ khi được lệnh).

@@ -876,7 +876,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
         // mustSee = false: lính RTS tự nhận địch cả khi bị công trình / cây che (vanilla bỏ mục tiêu nếu không thấy 3 giây), rồi vòng qua để tới đánh
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Mob.class, 10, false, false,
-                target -> target instanceof Enemy && !(target instanceof AoeUnitEntity) && !(target instanceof DummyTarget)) {   // Dummy Target: chỉ đánh khi được lệnh tấn công
+                target -> target instanceof Enemy && !(target instanceof AoeUnitEntity)) {   // v473: Dummy Target cũng là mục tiêu tự động (thế AGGRESSIVE) để thử lính cận chiến
             @Override
             public boolean canUse() {                                       // chỉ chủ động tìm địch khi ở thế AGGRESSIVE
                 return getStance() == com.aoe2mod.unit.UnitStance.AGGRESSIVE && super.canUse();

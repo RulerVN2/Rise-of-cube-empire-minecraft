@@ -108,7 +108,7 @@ public final class ModNetwork {
     /** Server → người chơi: mở bảng ra lệnh cho một Villager (nghề hiện tại, đã có ruộng chưa). */
     public static void openVillagerMenu(ServerPlayer player, com.aoe2mod.entity.VillagerUnit v) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new OpenVillagerMenu(v.getId(), v.getProfession().ordinal(), v.getFarmPlot() != null || v.getFarmOrder() != null));
+                new OpenVillagerMenu(v.getId(), v.getProfession().ordinal(), v.hasFarm()));
     }
 
     public record OpenVillagerMenu(int entityId, int profession, boolean hasFarm) {
@@ -810,7 +810,7 @@ public final class ModNetwork {
                 com.aoe2mod.entity.VillagerUnit best = null;
                 double bd = Double.MAX_VALUE;
                 for (int id : m.builders) {
-                    if (p.level().getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit v && v.isAlive() && v.getFarmOrder() == null
+                    if (p.level().getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit v && v.isAlive() && !v.hasFarm()
                             && v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) {
                         double d = v.distanceToSqr(m.x + 0.5D, v.getY(), m.z + 0.5D);
                         if (d < bd) { bd = d; best = v; }
@@ -1115,7 +1115,7 @@ public final class ModNetwork {
                 int ordered = 0;
                 for (int id : m.builders) {
                     if (ordered >= 12) break;
-                    if (!(sl.getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit v) || !v.isAlive() || v.getFarmOrder() != null
+                    if (!(sl.getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit v) || !v.isAlive() || v.hasFarm()
                             || !v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) continue;
                     net.minecraft.core.BlockPos site = com.aoe2mod.economy.FarmPlots.findAround(sl, host.getBlockPos(), extent);
                     if (site == null) { p.displayClientMessage(Component.translatable("message.aoe2.farm.around.nospace"), true); break; }
