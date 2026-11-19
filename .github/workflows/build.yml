@@ -16,3 +16,8 @@ jobs:
       - run: chmod +x gradlew
       - run: ./gradlew build --no-daemon --stacktrace
       - run: ./gradlew runGameTestServer --no-daemon --stacktrace
+      - name: Kết quả GameTest
+        if: always()
+        run: |
+          f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
+          echo "log: $f"; [ -n "$f" ] && grep -a -i "gametest\|test\b.*\(fail\|pass\)\|FAIL\|required\|aoe2.*test\|Exception" "$f" | grep -a -v "DEBUG\|Transforming" | head -60 || true
