@@ -33,10 +33,4 @@ public class Aoe2GameTests {
         h.assertTrue(!v.hasFarm(), "dân mới không được có ruộng");
         h.succeed();
     }
-
-    /** TẠM: kiểm tra CI có thực sự chạy và báo đỏ khi test hỏng. */
-    @GameTest(template = EMPTY)
-    public static void ciCanaryMustFail(GameTestHelper h) {
-        h.fail("canary: CI phải đỏ ở đây");
-    }
 }

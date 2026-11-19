@@ -2203,3 +2203,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Ruộng báo "Another farm or building is here" oan: giữ chỗ ruộng giờ gắn với dân làng đang có lệnh dựng (chết / đổi lệnh là nhả), xoá khi vào thế giới mới; log `farm refused at ...: building=? reserved=?` cho biết lý do thật nếu vẫn bị từ chối.
 - Mỗi dân làng chỉ một ruộng (nút Farm, đặt ruộng RTS, Shift+click Mill/TC đều bỏ qua người đã có ruộng; ruộng bị phá thì tính lại được).
 - Lính ở thế AGGRESSIVE tự đánh Dummy Target (trước đây chỉ khi được lệnh).
+
+## v474 — GameTest trên CI
+- `./gradlew runGameTestServer` chạy sau `build` trong CI; test hỏng thì CI đỏ (đã thử bằng một test "canary" cố ý hỏng: CI đỏ, gỡ đi thì xanh). Test nằm ở `test/Aoe2GameTests.java`, mỗi lỗi từng gặp thành một test.
+- Hiện có 2 test (giữ chỗ ruộng mồ côi, dân mới chưa có ruộng). Log của bước này không in tên test hỏng, cần thêm báo cáo nếu muốn xem chi tiết.
