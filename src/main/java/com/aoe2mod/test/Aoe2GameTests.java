@@ -82,7 +82,10 @@ public class Aoe2GameTests {
         BlockPos site = h.absolutePos(new BlockPos(12, 1, 12));
         h.assertTrue(v.orderFarmAt(p, site.getX(), site.getZ()), "lệnh dựng ruộng đầu tiên bị từ chối");
         h.succeedWhen(() -> {
-            h.assertTrue(v.getFarmOrder() == null && v.getFarmPlot() != null, "ruộng chưa dựng xong");
+            h.assertTrue(v.getFarmOrder() == null && v.getFarmPlot() != null, "ruộng chưa dựng xong: order=" + v.getFarmOrder() + " plot=" + v.getFarmPlot()
+                    + " pos=" + v.blockPosition() + " site=" + site + " activity=" + v.getActivity() + " navDone=" + v.getNavigation().isDone()
+                    + " goals=" + v.goalSelector.getRunningGoals().map(g -> g.getGoal().getClass().getSimpleName()).toList()
+                    + " centerBlock=" + level.getBlockState(site.below()) + " crop=" + level.getBlockState(site));
             h.assertTrue(!v.orderFarmAt(p, site.getX() + 8, site.getZ()), "dân đã có ruộng vẫn nhận ruộng thứ hai");
         });
     }
