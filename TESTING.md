@@ -2191,3 +2191,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `cmd/farm.png` (hoẹ + ruộng) và `cmd/plant.png` (xe + mầm) mới, thu về 32x32; `bicon/farm.png` (ruộng 64x64) thêm sẵn, chưa dùng.
 - Sửa: khi chọn dân làng (hoặc Wagon Laager chưa cắm) có hàng nút phụ ở dưới cùng bên trái (xẻng, kiếm, Farm / Plant). Nút thứ ba vươn tới x=56 trong khi khung thông tin bắt đầu ở x=46 nên bị đè; giờ khung thông tin dời sang phải 18px khi có hàng nút phụ. Cần thử: chọn dân làng, thấy nút Farm không đè khung thông tin; chọn lính thường thì khung vẫn ở chỗ cũ.
 - Khung HUD (panel, button, info, minimap) và mockup lưu ở `tools/art_staging/hud_simplified/`, CHƯA áp dụng vào HUD trong game.
+
+## v471 — sửa crash "/ by zero" khi vẽ bảng chọn nhiều đơn vị
+- Crash `ArithmeticException: / by zero` ở `CommandScreen.drawPanel` (nhánh nhiều đơn vị): danh sách thực thể đang chọn rỗng (đơn vị đã chết hoặc chưa nạp) làm số cột bằng 0. Giờ tối thiểu 1 cột. Cần thử: chọn một nhóm lính rồi để chúng chết / đi xa, bảng không còn làm game sập.

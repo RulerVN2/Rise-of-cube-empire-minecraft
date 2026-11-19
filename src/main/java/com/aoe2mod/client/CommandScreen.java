@@ -1747,7 +1747,7 @@ public class CommandScreen extends Screen {
         final int C = 18;
         int n = sel.size();
         int maxCols = Math.max(3, (panelRight() - ix - 6) / C);
-        int cols = Math.min(maxCols, Math.max(Math.min(n, 6), (n + 2) / 3));
+        int cols = Math.max(1, Math.min(maxCols, Math.max(Math.min(n, 6), (n + 2) / 3)));      // v471: n = 0 (đã chọn nhưng thực thể không còn / chưa nạp) trước đây ra 0 cột và chia cho 0
         int rows = Math.min(3, (n + cols - 1) / cols), cap = cols * rows;
         Component head = Component.translatable("gui.aoe2.command.selected", SELECTED.size());
         int w = Math.max(cols * C, font.width(head));
