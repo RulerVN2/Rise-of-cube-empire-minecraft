@@ -56,4 +56,34 @@ public class Aoe2GameTests {
             h.assertTrue(now >= before + 10 && v.getCarried() == 0, "vàng chưa được nộp: kho " + before + " -> " + now + ", đang mang " + v.getCarried());
         });
     }
+
+    /** Lính cận chiến ở thế AGGRESSIVE phải tự đánh Dummy Target đứng gần (lỗi "lính cận chiến không đánh dummy"). */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void meleeAttacksDummy(GameTestHelper h) {
+        floor(h);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.HIRDMAN).get(), new BlockPos(6, 1, 6));
+        u.adoptScenario(owner, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
+        h.succeedWhen(() -> h.assertTrue(d.getHealth() < d.getMaxHealth() || d.getCustomName().getString().startsWith("-"),
+                "Dummy chưa bị đánh, máu " + d.getHealth() + " / " + d.getMaxHealth()));
+    }
+
+    /** Mỗi dân chỉ một ruộng: sau khi dựng xong ruộng, lệnh dựng ruộng thứ hai bị từ chối. */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void villagerBuildsOnlyOneFarm(GameTestHelper h) {
+        floor(h);
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        com.aoe2mod.economy.ResourceData.add(p, com.aoe2mod.economy.ResourceType.WOOD, 500);
+        VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 3));
+        v.setOwner(p);
+        BlockPos site = h.absolutePos(new BlockPos(12, 1, 12));
+        h.assertTrue(v.orderFarmAt(p, site.getX(), site.getZ()), "lệnh dựng ruộng đầu tiên bị từ chối");
+        h.succeedWhen(() -> {
+            h.assertTrue(v.getFarmOrder() == null && v.getFarmPlot() != null, "ruộng chưa dựng xong");
+            h.assertTrue(!v.orderFarmAt(p, site.getX() + 8, site.getZ()), "dân đã có ruộng vẫn nhận ruộng thứ hai");
+        });
+    }
 }
