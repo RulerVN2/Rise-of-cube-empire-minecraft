@@ -2212,3 +2212,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Có: giữ chỗ ruộng mồ côi không chặn; dân mới chưa có ruộng; dân giao vàng vào Town Center (chủ ô kịch bản); lính cận chiến (Hirdman, AGGRESSIVE) tự đánh Dummy; mỗi dân chỉ một ruộng (ruộng đã dựng thì lệnh thứ hai bị từ chối).
 - CI in "All N required tests passed" hoặc tên + lý do test hỏng (bước "Kết quả GameTest"). Thế giới GameTest nằm dưới địa hình thật nên không test được việc dân đi bộ tới ruộng.
 - Chưa phủ: lỗi vàng với chủ là người chơi thật / mỏ xa, HUD, camera RTS.
+
+## v477
+- Bảng trữ lượng mỏ (bấm vào mỏ vàng / đá) tự hỏi lại server mỗi giây, nên số giảm theo khi dân đào. Test `goldDepositAmountDrops` (6/6 GameTest xanh) xác nhận server trừ trữ lượng đúng.
+- Dân làng tự dừng việc: log `[aoe2 v477] villager #N (JOB) dừng việc: <lý do>` (không có khu làm việc / không còn tài nguyên trong 10 block quanh khu). Cần log này từ lần chơi tiếp theo để biết lý do thật.
+- Chưa đổi: Fire Lancer vẫn cận chiến thuần (đốt cháy mục tiêu).
