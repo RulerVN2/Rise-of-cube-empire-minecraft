@@ -40,12 +40,7 @@ public class IconButton extends Button {
     @Override
     public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         boolean hov = isHoveredOrFocused();
-        g.fill(getX(), getY(), getX() + width, getY() + height, hov ? 0xFF5A4424 : 0xFF2A1E10);
-        int c = hov ? 0xFFE9C46A : 0xFF4A3820;
-        g.fill(getX(), getY(), getX() + width, getY() + 1, c);
-        g.fill(getX(), getY() + height - 1, getX() + width, getY() + height, c);
-        g.fill(getX(), getY(), getX() + 1, getY() + height, c);
-        g.fill(getX() + width - 1, getY(), getX() + width, getY() + height, c);
+        HudSkin.button(g, getX(), getY(), getX() + width, getY() + height, hov, hov && org.lwjgl.glfw.GLFW.glfwGetMouseButton(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), 0) == 1);
         if (!stack.isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(width >= 40 ? getX() + 2 : getX() + (width - 14) / 2.0F, width >= 40 ? getY() + 1 : getY() + (height - 14) / 2.0F, 0);

@@ -72,11 +72,10 @@ public final class ResourceHud {
     }
 
     private static void row(GuiGraphics g, Minecraft mc, int y, Runnable icon, String value, int valueColor, String count, int countColor) {
-        g.fill(2, y, 62, y + 13, 0x90140C06);
-        g.fill(2, y, 3, y + 13, 0xFFB08A3C);
+        HudSkin.panel(g, 2, y, 62, y + 13);
         icon.run();
         g.drawString(mc.font, value, 19, y + 3, valueColor, true);
-        g.fill(63, y, 83, y + 13, 0x90140C06);
+        HudSkin.panel(g, 63, y, 83, y + 13);
         g.drawCenteredString(mc.font, count, 73, y + 3, countColor);
     }
 
@@ -99,8 +98,7 @@ public final class ResourceHud {
             y += 14;
         }
         net.minecraft.network.chat.Component age = net.minecraft.network.chat.Component.translatable("age.aoe2." + com.aoe2mod.tech.Age.byOrdinal(com.aoe2mod.tech.ClientTech.age).key);
-        g.fill(2, y, 83, y + 13, 0x90140C06);
-        g.fill(2, y, 3, y + 13, 0xFFB08A3C);
+        HudSkin.panel(g, 2, y, 83, y + 13);
         g.drawString(mc.font, mc.font.plainSubstrByWidth(age.getString(), 76), 6, y + 3, 0xFFE9C46A, true);
         y += 14;
         if (ClientPop.enabled && ClientPop.full())

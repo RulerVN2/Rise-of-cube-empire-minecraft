@@ -2194,3 +2194,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v471 — sửa crash "/ by zero" khi vẽ bảng chọn nhiều đơn vị
 - Crash `ArithmeticException: / by zero` ở `CommandScreen.drawPanel` (nhánh nhiều đơn vị): danh sách thực thể đang chọn rỗng (đơn vị đã chết hoặc chưa nạp) làm số cột bằng 0. Giờ tối thiểu 1 cột. Cần thử: chọn một nhóm lính rồi để chúng chết / đi xa, bảng không còn làm game sập.
+
+## v472 — HUD skin kiểu RoN
+- Nền bảng lệnh/thông tin, nút lệnh (IconButton: thường/rê/bấm) và các ô tài nguyên góc trái dùng khung đồng nâu chín mảnh (`client/HudSkin`, `textures/gui/hud/*.png`).
+- Minimap vẫn là hình thoi. Chưa chạy trong game: kiểm tra viền không bị méo ở GUI scale 2/3/4, chữ trong ô tài nguyên còn đọc được.

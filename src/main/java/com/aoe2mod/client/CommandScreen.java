@@ -176,7 +176,7 @@ public class CommandScreen extends Screen {
     private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && selectedHasPlantableWagon()); }      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
     private int cmdY() { return rts() ? height - 4 - 2 * GC - (extraRow() ? BTN + 2 : 0) : cardY(); }
     private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
-    private void hudBg(GuiGraphics g, int x0, int y0, int x1) { g.fill(x0, y0, x1, height - 1, 0x90000000); hudTop = y0; hudRight = x1; }
+    private void hudBg(GuiGraphics g, int x0, int y0, int x1) { HudSkin.panel(g, x0, y0, x1, height - 1); hudTop = y0; hudRight = x1; }
     private final Map<net.minecraft.client.gui.components.AbstractWidget, Integer> cmdRow = new java.util.HashMap<>();
     private int cardY() { return height - 4 - CARD_H; }
     private int cardCols() {
