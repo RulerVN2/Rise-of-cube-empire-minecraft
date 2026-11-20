@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  * Tàu (v414): đơn vị có tag "ship". Dùng lại toàn bộ hệ chọn / lệnh / mục tiêu của AoeUnitEntity, chỉ khác phần di chuyển:
  * <ul>
  *   <li>Nổi ở mặt nước (không chìm, không nhảy), tự giữ độ cao theo mặt nước; lái kiểu tàu: quay mũi dần rồi tiến theo hướng mũi.</li>
- *   <li>Tìm đường bằng ShipNavigation: chỉ qua nước sâu cách bờ ~2 block, nên không mắc cạn.</li>
+ *   <li>Tìm đường bằng ShipNavigation: chỉ qua nước sâu cách bờ ~1 block, nên không mắc cạn.</li>
  *   <li>Không bị hư hại do va đất / ngạt / rơi / chen chúc; bị đẩy vào chỗ cạn thì tự đưa về nước sâu gần nhất ("LandGuard").</li>
  * </ul>
  */

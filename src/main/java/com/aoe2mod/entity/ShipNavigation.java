@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.PriorityQueue;
 
 /**
- * Điều hướng của tàu (v414): A* trên lưới 2D ở mặt nước, chỉ qua các ô ShipWater.navigable (nước sâu, cách bờ ~2 block), nên tàu không bao giờ
+ * Điều hướng của tàu (v414): A* trên lưới 2D ở mặt nước, chỉ qua các ô ShipWater.navigable (nước sâu, cách bờ ~1 block), nên tàu không bao giờ
  * được dẫn vào bãi cạn hay sát đất. Đích không tới được (trên bờ, trong vịnh hẹp): đi tới ô nước gần đích nhất. Không dùng pathfinder vanilla.
  * Đường thẳng thông thoáng thì đi thẳng (không A*); kết quả A* được kéo thẳng (bỏ các điểm giữa nhìn thấy nhau) cho tàu chạy mượt.
  */

@@ -11,14 +11,14 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>wet: ô có nước ở tầng mặt, phía trên trống (không cầu tàu / cầu / vách đá chìa ra).</li>
  *   <li>deep: wet và sâu ít nhất 2 block (bãi cạn 1 block không tính).</li>
- *   <li>navigable: tâm là nước sâu và cả vùng 5x5 quanh nó đều wet, tức thân tàu luôn cách bờ ít nhất ~2 block: không mắc cạn, không cạ vào đất.</li>
+ *   <li>navigable: tâm là nước sâu và cả vùng 3x3 quanh nó đều wet (v492: trước đây 5x5), tức kênh / sông rộng từ 3 khối trở lên tàu đi được: không mắc cạn, không cạ vào đất.</li>
  * </ul>
  * Chunk chưa tải coi như không đi được (không bao giờ ép tải chunk).
  */
 public final class ShipWater {
     public static final int NONE = Integer.MIN_VALUE;
     /** Bán kính (ô) phải toàn nước quanh tâm tàu. */
-    public static final int CLEAR = 2;
+    public static final int CLEAR = 1;
 
     private ShipWater() {}
 

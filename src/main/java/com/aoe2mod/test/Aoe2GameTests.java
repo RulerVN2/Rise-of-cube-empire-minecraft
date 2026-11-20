@@ -750,17 +750,17 @@ public class Aoe2GameTests {
         return String.format("%.1f", Math.sqrt((u.getX() - abs.getX() - .5) * (u.getX() - abs.getX() - .5) + (u.getZ() - abs.getZ() - .5) * (u.getZ() - abs.getZ() - .5)));
     }
 
-    /** Tàu đi qua con kênh rộng 7 khối (luật: tâm tàu phải có nước 5x5 xung quanh nên kênh 5 khối chỉ còn đúng một hàng ô đi được, tàu lệch nhẹ là kẹt). */
+    /** Tàu đi qua con kênh rộng 3 khối (luật: tâm tàu cần nước 3x3 xung quanh, nên kênh 3 khối chỉ còn đúng một hàng ô đi được). */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void shipNarrowChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 8); stone(h, 10, 14, 16, 23);
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12)), new BlockPos(20, 0, 12));
     }
 
-    /** Kênh rộng 3 khối (hẹp hơn thân tàu + khoảng cách bờ): tàu phải dừng gọn trước cửa kênh, không quay vòng hay lặp mãi. */
+    /** Kênh rộng 2 khối (hẹp hơn thân tàu): tàu phải dừng gọn trước cửa kênh, không quay vòng hay lặp mãi. */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void shipChannelTooNarrowStopsCleanly(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 13, 23);
         var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
         moveOrder(h, ship, new BlockPos(20, 0, 12));
         BlockPos gate = h.absolutePos(new BlockPos(10, 0, 12));
@@ -796,7 +796,7 @@ public class Aoe2GameTests {
     /** Bốn tàu cùng đi qua một con kênh hẹp: không kẹt cứng. */
     @GameTest(template = EMPTY, timeoutTicks = 2800)
     public static void shipsCrowdChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 8); stone(h, 10, 14, 16, 23);
+        pool(h); stone(h, 10, 14, 0, 9); stone(h, 10, 14, 15, 23);
         var ships = new java.util.ArrayList<com.aoe2mod.entity.AoeUnitEntity>();
         for (int i = 0; i < 4; i++) { var s = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 8 + i * 3)); ships.add(s); moveOrder(h, s, new BlockPos(20, 0, 12)); }
         BlockPos abs = h.absolutePos(new BlockPos(20, 0, 12));
