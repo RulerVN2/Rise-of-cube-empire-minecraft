@@ -2217,3 +2217,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bảng trữ lượng mỏ (bấm vào mỏ vàng / đá) tự hỏi lại server mỗi giây, nên số giảm theo khi dân đào. Test `goldDepositAmountDrops` (6/6 GameTest xanh) xác nhận server trừ trữ lượng đúng.
 - Dân làng tự dừng việc: log `[aoe2 v477] villager #N (JOB) dừng việc: <lý do>` (không có khu làm việc / không còn tài nguyên trong 10 block quanh khu). Cần log này từ lần chơi tiếp theo để biết lý do thật.
 - Chưa đổi: Fire Lancer vẫn cận chiến thuần (đốt cháy mục tiêu).
+
+## v482–v483 — tìm đường (GameTest, 22/22 xanh)
+- Test: đồng trống, khe tường 1 block, rừng thân gỗ khe 1 block, bậc thang lên cao nguyên, đi vòng Town Center, kỵ binh qua khe 2/3/4 block, đường vòng dài dọc tường (bộ binh + kỵ binh).
+- Lỗi tìm thấy và đã sửa: người cưỡi dùng navigation của NGỰA (Mob.getNavigation) và ngựa vanilla có tầm tìm đường 16, nên kỵ binh không vòng qua được vật cản cách đích > ~16 block (đứng sát tường rồi dừng). Giờ ngựa có tầm 64; bộ binh / dân làng cũng nâng từ 32 lên 64 (đường vòng dài hơn ~30 block bị cắt).
+- Chưa test: nước / hồ, vách đá lớn, đám đông chen nhau, tàu thuyền, địa hình thật của map.
