@@ -956,7 +956,7 @@ public class Aoe2GameTests {
         float full = tc.getHp();
         var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId(unitId)).get(), new BlockPos(4, 1, 12));
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), null, com.aoe2mod.civ.PlayerColor.byOrdinal(7));
-        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);      // không đuổi theo Dummy / đơn vị của test khác chạy song song
         u.setSiegeTarget(tc.getBlockPos());
         h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " chưa làm Town Center mất máu: " + tc.getHp() + "/" + full + " (cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", lệnh=" + u.getCommand() + ", mục tiêu=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", vị trí=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
     }
