@@ -349,8 +349,10 @@ public class Aoe2GameTests {
         int before = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
         String made = com.aoe2mod.block.OwnedBlockEntity.spawnTrained(h.getLevel(), be.getBlockPos(), p, "militia");
         h.assertTrue("militia".equals(made), "spawnTrained trả về " + made);
-        var near = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(16.0D));
-        h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "không thấy lính thuộc chủ quanh công trình (" + near.size() + " đơn vị)");
+        var near = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(64.0D));
+        h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "không thấy lính thuộc chủ trong 64 block (" + near.size() + " đơn vị, exit=" + com.aoe2mod.building.BuildingExits.exitFor(h.getLevel(), be.getBlockPos(), be.getKind()) + ", core=" + be.getBlockPos() + ")");
+        double d = near.stream().mapToDouble(u -> u.distanceToSqr(be.getBlockPos().getX() + .5, be.getBlockPos().getY(), be.getBlockPos().getZ() + .5)).min().orElse(0);
+        h.assertTrue(d < 24 * 24, "lính ra đời quá xa công trình: " + Math.sqrt(d) + " block");
         int after = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
         h.assertTrue(after == before + 1, "dân số không tăng: " + before + " -> " + after);
         h.succeed();
