@@ -683,7 +683,7 @@ public class Aoe2GameTests {
         for (int i = 1; i <= 8; i++) pl.append(i > 1 ? "," : "").append("{\"slot\":").append(i).append(",\"active\":true}");
         String objs = "{\"id\":\"a\",\"text\":\"Xây\",\"shown\":true},{\"id\":\"b\",\"text\":\"Hạ 3\",\"shown\":true,\"goal\":3,\"flag\":\"kills_1\"},{\"id\":\"c\",\"text\":\"Ẩn sẵn\",\"shown\":false}";
         String trgs = trg("t1", true, "{\"type\":\"flag\",\"name\":\"x\",\"op\":\">=\",\"n\":1}", "{\"type\":\"objective\",\"id\":\"a\",\"state\":\"done\"},{\"type\":\"objective\",\"id\":\"c\",\"state\":\"show\"}")
-                + "," + trg("t2", true, "{\"type\":\"objectiveIs\",\"id\":\"a\",\"state\":\"done\"}", "{\"type\":\"setFlag\",\"name\":\"sawdone\",\"op\":\"set\",\"n\":1},{\"type\":\"objective\",\"id\":\"c\",\"state\":\"hide\"}");
+                + "," + trg("t2", true, "{\"type\":\"objectiveIs\",\"id\":\"a\",\"state\":\"done\"},{\"type\":\"flag\",\"name\":\"y\",\"op\":\">=\",\"n\":1}", "{\"type\":\"setFlag\",\"name\":\"sawdone\",\"op\":\"set\",\"n\":1},{\"type\":\"objective\",\"id\":\"c\",\"state\":\"hide\"}");
         var sc = com.aoe2mod.game.ScenarioData.parseForTest("{\"name\":\"t\",\"players\":[" + pl + "],\"objectives\":[" + objs + "],\"triggers\":[" + trgs + "]}");
         var st = new com.aoe2mod.game.ScenarioState();
         var srv = srv(h);
@@ -694,6 +694,7 @@ public class Aoe2GameTests {
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);
         h.assertTrue(st.objectives.get("a").state == 1, "hoàn thành mục tiêu a không có tác dụng");
         h.assertTrue(st.objectives.get("c").state == 0, "hiện mục tiêu c không có tác dụng");
+        st.flags.put("y", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 3);
         h.assertTrue(st.flags.getOrDefault("sawdone", 0) == 1, "điều kiện objectiveIs done không nhận ra a đã xong");
         h.assertTrue(st.objectives.get("c").state == 3, "ẩn mục tiêu c không có tác dụng");
