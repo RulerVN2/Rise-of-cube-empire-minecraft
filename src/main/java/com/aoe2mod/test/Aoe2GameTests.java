@@ -750,11 +750,22 @@ public class Aoe2GameTests {
         return String.format("%.1f", Math.sqrt((u.getX() - abs.getX() - .5) * (u.getX() - abs.getX() - .5) + (u.getZ() - abs.getZ() - .5) * (u.getZ() - abs.getZ() - .5)));
     }
 
-    /** Tàu đi qua con kênh rộng 3 khối giữa hai bờ. */
+    /** Tàu đi qua con kênh rộng 5 khối (hẹp nhất tàu đi được: tâm tàu phải có nước 5x5 xung quanh). */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void shipNarrowChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        pool(h); stone(h, 10, 14, 0, 9); stone(h, 10, 14, 15, 23);
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12)), new BlockPos(20, 0, 12));
+    }
+
+    /** Kênh rộng 3 khối (hẹp hơn thân tàu + khoảng cách bờ): tàu phải dừng gọn trước cửa kênh, không quay vòng hay lặp mãi. */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void shipChannelTooNarrowStopsCleanly(GameTestHelper h) {
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
+        moveOrder(h, ship, new BlockPos(20, 0, 12));
+        BlockPos gate = h.absolutePos(new BlockPos(10, 0, 12));
+        h.succeedWhen(() -> h.assertTrue(ship.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE && Double.parseDouble(dist(ship, gate)) <= 8.0D,
+                "tàu chưa dừng gọn trước kênh hẹp: lệnh=" + ship.getCommand() + ", cách cửa kênh " + dist(ship, gate)));
     }
 
     /** Kênh uốn chữ S (hai bức tường so le): tàu phải rẽ ngược lên xuống. */
@@ -764,11 +775,11 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 4)), new BlockPos(21, 0, 20));
     }
 
-    /** Tàu nằm trong vịnh hình chữ U, đích ở phía sau lưng vịnh: phải lùi ra rồi đi vòng. */
+    /** Tàu nằm trong vịnh hình chữ U mở về phía tây, đích ở phía đông sau lưng vịnh: phải lùi ra, đi vòng qua rìa vịnh. */
     @GameTest(template = EMPTY, timeoutTicks = 2400)
     public static void shipBayBackOut(GameTestHelper h) {
-        pool(h); stone(h, 6, 15, 4, 5); stone(h, 6, 15, 18, 19); stone(h, 14, 15, 4, 19);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(9, 0, 12)), new BlockPos(21, 0, 12));
+        pool(h); stone(h, 7, 14, 9, 9); stone(h, 7, 14, 15, 15); stone(h, 14, 14, 9, 15);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(10, 0, 12)), new BlockPos(21, 0, 12));
     }
 
     /** Đích nằm trên bờ: tàu phải dừng gần bờ (không kẹt lặp lại mãi hoặc quay vòng). */
@@ -785,7 +796,7 @@ public class Aoe2GameTests {
     /** Bốn tàu cùng đi qua một con kênh hẹp: không kẹt cứng. */
     @GameTest(template = EMPTY, timeoutTicks = 2800)
     public static void shipsCrowdChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        pool(h); stone(h, 10, 14, 0, 8); stone(h, 10, 14, 16, 23);
         var ships = new java.util.ArrayList<com.aoe2mod.entity.AoeUnitEntity>();
         for (int i = 0; i < 4; i++) { var s = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 8 + i * 3)); ships.add(s); moveOrder(h, s, new BlockPos(20, 0, 12)); }
         BlockPos abs = h.absolutePos(new BlockPos(20, 0, 12));
@@ -870,7 +881,7 @@ public class Aoe2GameTests {
     private static void rallyTest(GameTestHelper h, com.aoe2mod.building.Building b, String unitId, BlockPos rallyRel, Runnable setup, int timeout) {
         var level = h.getLevel();
         var p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
-        floor(h);
+        flat(h);                                                    // dọn cột phía trên: heightmap (dùng cho điểm ra) khớp địa hình phẳng như ngoài đời
         if (setup != null) setup.run();
         BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
         com.aoe2mod.building.BuildingPlacement.buildInstantly(level, core, b, net.minecraft.world.level.block.Rotation.NONE, p.getUUID(), 0);
@@ -908,6 +919,19 @@ public class Aoe2GameTests {
     public static void rallyThroughWallGap(GameTestHelper h) {
         rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 4), () -> {
             for (int x = 19; x <= 19; x++) for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 20) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        }, 1500);
+    }
+
+    /** Công trình nằm trong sân bao tường cao, tường chỉ có một cổng 2 khối: lính mới ra trong sân phải tìm cổng để tới điểm tập hợp bên ngoài. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void rallyEnclosedByWall(GameTestHelper h) {
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 22), () -> {
+            for (int i = 3; i <= 21; i++) for (int y = 1; y <= 3; y++) {
+                h.setBlock(new BlockPos(i, y, 3), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+                h.setBlock(new BlockPos(i, y, 21), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+                h.setBlock(new BlockPos(3, y, i), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+                if (i < 11 || i > 12) h.setBlock(new BlockPos(21, y, i), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+            }
         }, 1500);
     }
 
