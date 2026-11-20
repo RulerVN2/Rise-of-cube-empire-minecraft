@@ -251,7 +251,7 @@ public final class ScenarioRuntime {
                 if (m != null) for (UUID u : new ArrayList<>(m)) { Entity e = server.overworld().getEntity(u); if (e != null && e.isAlive()) e.kill(); }
             }
             case "sound" -> {
-                var snd = switch (ScenarioData.str(a, "sound", "horn")) { case "bell" -> net.minecraft.sounds.SoundEvents.BELL_BLOCK; case "growl" -> net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL; default -> net.minecraft.sounds.SoundEvents.RAID_HORN; };
+                net.minecraft.sounds.SoundEvent snd = switch (ScenarioData.str(a, "sound", "horn")) { case "bell" -> net.minecraft.sounds.SoundEvents.BELL_BLOCK; case "growl" -> net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL; default -> net.minecraft.sounds.SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(0).value(); };
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) p.level().playSound(null, p.blockPosition(), snd, net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);
             }
             case "setStance" -> {
