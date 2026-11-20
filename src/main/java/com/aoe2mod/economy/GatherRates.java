@@ -83,7 +83,8 @@ public final class GatherRates {
         else {
             boolean log = state.is(BlockTags.LOGS);
             level.destroyBlock(pos, false);
-            // v479: cây đơn giản như RoN: chặt khối nào thì chỉ khối đó biến mất (không đổ thân trên, không dọn lá lan)
+            // v479: cây đơn giản như RoN: chặt khối nào thì chỉ khối đó biến mất (không đổ thân trên)
+            if (log && level instanceof net.minecraft.server.level.ServerLevel sl) com.aoe2mod.world.LeafDecay.trigger(sl, pos);   // v481: chỉ dọn lá mồ côi (không còn thân gỗ nào trong 6 ô) cho đỡ vướng
         }
         return gain;
     }
