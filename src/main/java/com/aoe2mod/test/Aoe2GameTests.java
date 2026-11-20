@@ -151,4 +151,72 @@ public class Aoe2GameTests {
         h.assertTrue(bad == 0, bad + " / " + logs + " khối gỗ của Town Center không được nhận là của công trình");
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ tìm đường
+    private static com.aoe2mod.entity.AoeUnitEntity mover(GameTestHelper h, com.aoe2mod.unit.UnitType type, BlockPos from) {
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(type).get(), from);
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        return u;
+    }
+
+    /** Ra lệnh MOVE tới `to`; đạt khi tới cách đích <= 3 block. */
+    private static void goTo(GameTestHelper h, com.aoe2mod.entity.AoeUnitEntity u, BlockPos to) {
+        BlockPos abs = h.absolutePos(to);
+        u.setRally(abs);
+        u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
+        h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5) <= 9.0D,
+                "chưa tới đích: " + u.blockPosition() + " -> " + abs + " cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5)))));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void pathOpenField(GameTestHelper h) {
+        floor(h);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 3)), new BlockPos(20, 1, 20));
+    }
+
+    /** Tường cao 3 dài hết map chỉ chừa một khe rộng 1 block: lính bộ binh phải đi qua khe. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathThroughWallGap(GameTestHelper h) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 18) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+    }
+
+    /** Rừng thân gỗ cách nhau 1 block (khe rộng 1): bộ binh phải len qua được. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathThroughForest(GameTestHelper h) {
+        floor(h);
+        for (int x = 8; x <= 16; x += 2) for (int z = 0; z < 24; z += 2) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.OAK_LOG);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 7)), new BlockPos(21, 1, 7));
+    }
+
+    /** Dốc bậc thang (mỗi bậc cao 1) lên cao nguyên cao 3, rồi tới đích trên đó. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathUpStairs(GameTestHelper h) {
+        floor(h);
+        for (int x = 10; x < 24; x++) for (int z = 0; z < 24; z++) {
+            int top = Math.min(3, x - 9);                       // x=10 -> 1, 11 -> 2, 12.. -> 3
+            for (int y = 1; y <= top; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 12)), new BlockPos(20, 4, 12));
+    }
+
+    /** Một Town Center chắn giữa đường: phải đi vòng, không đứng kẹt trước nó. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathAroundBuilding(GameTestHelper h) {
+        floor(h);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(12, 1, 12)), com.aoe2mod.building.Building.TOWN_CENTER,
+                net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(2, 1, 12)), new BlockPos(22, 1, 12));
+    }
+
+    /** Kỵ binh (thân to hơn) đi qua khe rộng 2 block trên tường. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathCavalryThroughWideGap(GameTestHelper h) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 17 && z != 18) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+    }
 }
