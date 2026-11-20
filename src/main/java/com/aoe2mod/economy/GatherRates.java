@@ -83,7 +83,6 @@ public final class GatherRates {
         else {
             boolean log = state.is(BlockTags.LOGS);
             level.destroyBlock(pos, false);
-            if (log) com.aoe2mod.world.ForestHalo.release(level, pos);
             // v479: cây đơn giản như RoN: chặt khối nào thì chỉ khối đó biến mất (không đổ thân trên, không dọn lá lan)
         }
         return gain;

@@ -165,8 +165,7 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
                 trunkAcacia.add(useAcacia);
             }
         }
-        // sau khi mọi cây đã mọc mới bao lá quanh gốc (nếu bao trước, lá của cây này sẽ chiếm chỗ của cây kế bên)
-        for (int i = 0; i < trunks.size(); i++) ForestHalo.surround(level, trunks.get(i), trunkAcacia.get(i));
+        // v480: không còn bao lớp lá thấp quanh gốc (làm tìm đường bị lỗi)
     }
 
     /** RoN Arabia: đặt cây vân sam, bãi bí ngô, cỏ, mỏ vàng / đá đã nướng sẵn cho các cột thuộc chunk này, rồi bao lá chặn đường quanh gốc cây. */
@@ -195,7 +194,6 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
                 default -> { }
             }
         }
-        for (BlockPos t : trunks) ForestHalo.surround(level, t, Blocks.SPRUCE_LEAVES);
     }
 
     @Override
