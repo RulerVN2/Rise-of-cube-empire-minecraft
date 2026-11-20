@@ -119,4 +119,38 @@ public class Aoe2GameTests {
         com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
         h.succeedWhen(() -> h.assertTrue(u.openingVolleys >= 1, "chưa phun loạt lửa mở màn (số loạt " + u.openingVolleys + ")"));
     }
+
+    /** Cây đơn giản: chặt một khối gỗ chỉ mất khối đó, khối gỗ phía trên vẫn còn, nhận 5 gỗ. */
+    @GameTest(template = EMPTY)
+    public static void chopOnlyRemovesThatLog(GameTestHelper h) {
+        floor(h);
+        BlockPos low = new BlockPos(5, 1, 5), high = new BlockPos(5, 2, 5);
+        h.setBlock(low, net.minecraft.world.level.block.Blocks.OAK_LOG);
+        h.setBlock(high, net.minecraft.world.level.block.Blocks.OAK_LOG);
+        var gain = com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
+        h.assertTrue(gain != null && gain.amount() == 5 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chặt gỗ không cho 5 gỗ: " + gain);
+        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.AIR, "khối bị chặt chưa biến mất");
+        h.assertBlock(high, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "khối gỗ phía trên bị mất theo");
+        h.succeed();
+    }
+
+    /** Mọi khối gỗ nằm trong công trình đều bị coi là của công trình (dân không chặt nhầm). */
+    @GameTest(template = EMPTY)
+    public static void buildingLogsAreNotResources(GameTestHelper h) {
+        floor(h);
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        BlockPos tc = h.absolutePos(new BlockPos(12, 1, 12));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(level, tc, com.aoe2mod.building.Building.TOWN_CENTER,
+                net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        int logs = 0, bad = 0;
+        for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) for (int y = -1; y <= 12; y++) {
+            BlockPos q = tc.offset(x, y, z);
+            if (!level.getBlockState(q).is(net.minecraft.tags.BlockTags.LOGS)) continue;
+            logs++;
+            if (!com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) bad++;
+        }
+        h.assertTrue(bad == 0, bad + " / " + logs + " khối gỗ của Town Center không được nhận là của công trình");
+        h.succeed();
+    }
 }
