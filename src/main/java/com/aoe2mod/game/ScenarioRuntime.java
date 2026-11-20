@@ -53,6 +53,7 @@ public final class ScenarioRuntime {
 
     /** Một nhịp xét trigger + AI (tách ra để GameTest gọi thẳng với kịch bản dựng sẵn). */
     public static void run(MinecraftServer server, ScenarioData sc, ScenarioState st, long secs) {
+        if (!st.objInit) initObjectives(sc, st);
         for (Iterator<ScenarioState.Delayed> it = st.delayed.iterator(); it.hasNext(); ) {       // trigger hẹn giờ: chạy hành động, bỏ qua điều kiện
             ScenarioState.Delayed dl = it.next();
             if (secs < dl.due()) continue;
@@ -71,6 +72,7 @@ public final class ScenarioRuntime {
             st.fired.add(t.id); st.lastRun.put(t.id, secs); st.setDirty();
             for (JsonObject a : t.acts) act(server, sc, st, a, secs);
         }
+        autoCompleteObjectives(server, st);
         AiDirector.tick(server, sc, st);
         syncObjectives(server, st);
     }
@@ -134,6 +136,11 @@ public final class ScenarioRuntime {
                 return rt != null && cmp(Economy.get(server, ScenarioData.ownerOf(server, slotOf(c, "slot")), rt), op, n);
             }
             case "flag": return cmp(st.flags.getOrDefault(ScenarioData.str(c, "name", ""), 0), op, n);
+            case "objectiveIs": {
+                var o = st.objectives.get(ScenarioData.str(c, "id", ""));
+                int want = switch (ScenarioData.str(c, "state", "done")) { case "active" -> 0; case "fail" -> 2; case "hidden" -> 3; default -> 1; };
+                return o != null && o.state == want;
+            }
             case "ageReached": return cmp(com.aoe2mod.tech.PlayerTechData.get(server).age(ScenarioData.ownerOf(server, slotOf(c, "slot"))), op, ScenarioData.num(c, "n", 1));
             case "techDone": return com.aoe2mod.tech.PlayerTechData.get(server).has(ScenarioData.ownerOf(server, slotOf(c, "slot")), ScenarioData.str(c, "tech", ""));
             case "population": return cmp(com.aoe2mod.pop.PopData.get(server).count(ScenarioData.ownerOf(server, slotOf(c, "slot"))), op, n);
@@ -286,19 +293,40 @@ public final class ScenarioRuntime {
         }
     }
 
+    /** Nạp mục tiêu khai báo trong editor vào trạng thái ván (đầu ván): mục tiêu không "hiện từ đầu" bắt đầu ở trạng thái ẩn. */
+    static void initObjectives(ScenarioData sc, ScenarioState st) {
+        st.objInit = true;
+        for (ScenarioData.ObjDef d : sc.objectives) {
+            ScenarioState.Objective o = st.objectives.computeIfAbsent(d.id, k -> new ScenarioState.Objective());
+            o.text = d.text; o.goal = d.goal; o.flag = d.flag; o.state = d.shown ? 0 : 3;
+        }
+        st.setDirty();
+    }
+
+    /** Mục tiêu đếm số: cờ đạt đích thì tự hoàn thành (bị gạch). */
+    private static void autoCompleteObjectives(MinecraftServer server, ScenarioState st) {
+        for (var o : st.objectives.values()) {
+            if (o.state == 0 && o.goal > 0 && st.flags.getOrDefault(o.flag, 0) >= o.goal) {
+                o.state = 1; st.setDirty();
+                server.getPlayerList().broadcastSystemMessage(Component.literal("✔ Hoàn thành: " + o.text), false);
+            }
+        }
+    }
+
     private static void objective(MinecraftServer server, ScenarioState st, String id, String text, String state, int goal, String flag) {
         if (id.isEmpty()) return;
         ScenarioState.Objective o = st.objectives.computeIfAbsent(id, k -> new ScenarioState.Objective());
-        if (!text.isEmpty()) o.text = text;
+        if (!text.isEmpty()) o.text = text;                    // tương thích tệp cũ: mục tiêu khai báo ngay trong hành động
         if (goal > 0) { o.goal = goal; o.flag = flag; }
         String prefix;
         switch (state) {
             case "done" -> { o.state = 1; prefix = "✔ Hoàn thành: "; }
             case "fail" -> { o.state = 2; prefix = "✘ Thất bại: "; }
+            case "hide" -> { o.state = 3; prefix = null; }
             default -> { o.state = 0; prefix = "➤ Mục tiêu mới: "; }
         }
         st.setDirty();
-        server.getPlayerList().broadcastSystemMessage(Component.literal(prefix + o.text), false);
+        if (prefix != null) server.getPlayerList().broadcastSystemMessage(Component.literal(prefix + o.text), false);
     }
 
     private static int lastObjHash = Integer.MIN_VALUE;
@@ -307,6 +335,7 @@ public final class ScenarioRuntime {
     static void syncObjectives(MinecraftServer server, ScenarioState st) {
         List<String> texts = new ArrayList<>(); List<int[]> nums = new ArrayList<>();
         for (var e : st.objectives.values()) {
+            if (e.state == 3) continue;                                         // ẩn: không hiện trên HUD
             texts.add(e.text);
             nums.add(new int[]{e.state, e.goal > 0 ? Math.min(e.goal, st.flags.getOrDefault(e.flag, 0)) : 0, e.goal});
         }

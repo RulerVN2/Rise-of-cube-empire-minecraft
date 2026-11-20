@@ -32,22 +32,25 @@ public final class ObjectivesHud {
 
     private static void render(GuiGraphics g, Minecraft mc, int width) {
         var font = mc.font;
-        int w = 150, rows = 0;
+        int w = 168;
         List<String> lines = new ArrayList<>();
         for (int i = 0; i < texts.size(); i++) {
             int[] n = nums.get(i);
-            String mark = n[0] == 1 ? "✔ " : n[0] == 2 ? "✘ " : "➤ ";
             String prog = n[2] > 0 && n[0] == 0 ? " (" + n[1] + "/" + n[2] + ")" : "";
-            lines.add(mark + font.plainSubstrByWidth(texts.get(i), w - 18 - font.width(prog)) + prog);
+            lines.add(font.plainSubstrByWidth(texts.get(i), w - 26 - font.width(prog)) + prog);
         }
-        int h = 16 + lines.size() * 11;
+        int h = 18 + lines.size() * 12;
         int x0 = width - w - 6, y0 = 6;
         HudSkin.panel(g, x0, y0, x0 + w, y0 + h);
         g.drawString(font, "Mục tiêu", x0 + 8, y0 + 5, 0xFFE9C46A, true);
         for (int i = 0; i < lines.size(); i++) {
             int[] n = nums.get(i);
-            int col = n[0] == 1 ? 0xFF7BD88F : n[0] == 2 ? 0xFFE06C6C : 0xFFFFFFFF;
-            g.drawString(font, lines.get(i), x0 + 8, y0 + 17 + i * 11, col, true);
+            int y = y0 + 18 + i * 12;
+            String mark = n[0] == 1 ? "✔" : n[0] == 2 ? "✘" : "•";
+            int col = n[0] == 1 ? 0xFF8FB89A : n[0] == 2 ? 0xFFE06C6C : 0xFFFFFFFF;
+            g.drawString(font, mark, x0 + 8, y, col, true);
+            g.drawString(font, lines.get(i), x0 + 20, y, col, true);
+            if (n[0] == 1) g.fill(x0 + 19, y + 4, x0 + 20 + font.width(lines.get(i)) + 1, y + 5, 0xFFC8E6CF);   // hoàn thành: gạch ngang như AoE2
         }
     }
 }

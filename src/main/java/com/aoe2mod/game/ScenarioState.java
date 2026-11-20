@@ -20,7 +20,7 @@ import java.util.UUID;
 public final class ScenarioState extends SavedData {
     private static final String NAME = "aoe2_scenario_state";
 
-    public static final class Objective { public String text = ""; public int state; public int goal; public String flag = ""; }   // goal > 0: đếm tiến độ theo cờ `flag`     // 0 đang làm, 1 xong, 2 thất bại
+    public static final class Objective { public String text = ""; public int state; public int goal; public String flag = ""; }   // goal > 0: đếm tiến độ theo cờ `flag`     // 0 đang làm, 1 xong (gạch), 2 thất bại, 3 ẩn (không hiện)
     public record Delayed(long due, String trigger) {}
 
     public final Map<UUID, int[]> aiRes = new HashMap<>();                 // {food, wood, gold, stone}
@@ -35,6 +35,7 @@ public final class ScenarioState extends SavedData {
     public final int[] cheatRate = new int[ScenarioData.SLOTS];
     public final double[] cheatCarry = new double[ScenarioData.SLOTS];
     public final List<Delayed> delayed = new ArrayList<>();
+    public boolean objInit;                                                // mục tiêu khai báo đã nạp vào ván này chưa
     public int result;                                                     // 0 đang chơi, 1 thắng, 2 thua
     public int difficulty = -1;                                            // -1 theo tệp kịch bản
 
@@ -48,7 +49,7 @@ public final class ScenarioState extends SavedData {
         int diff = s.difficulty;
         s.aiRes.clear(); s.flags.clear(); s.fired.clear(); s.enabled.clear(); s.lastRun.clear(); s.objectives.clear(); s.teams.clear(); s.delayed.clear();
         for (int i = 0; i < ScenarioData.SLOTS; i++) { s.jobs[i] = null; s.cheat[i] = 0; s.cheatRate[i] = 0; s.cheatCarry[i] = 0; }
-        s.result = 0; s.difficulty = diff; ScenarioRuntime.resetObjectiveSync();
+        s.result = 0; s.objInit = false; s.difficulty = diff; ScenarioRuntime.resetObjectiveSync();
         s.setDirty();
     }
 
@@ -76,7 +77,7 @@ public final class ScenarioState extends SavedData {
         ListTag dl = new ListTag();
         for (Delayed d : delayed) { CompoundTag o = new CompoundTag(); o.putLong("due", d.due()); o.putString("id", d.trigger()); dl.add(o); }
         tag.put("delayed", dl);
-        tag.putInt("result", result); tag.putInt("difficulty", difficulty);
+        tag.putBoolean("objInit", objInit); tag.putInt("result", result); tag.putInt("difficulty", difficulty);
         return tag;
     }
 
@@ -102,7 +103,7 @@ public final class ScenarioState extends SavedData {
         int[] c = tag.getIntArray("cheat"), cr = tag.getIntArray("cheatRate");
         for (int i = 0; i < ScenarioData.SLOTS; i++) { if (i < c.length) s.cheat[i] = c[i]; if (i < cr.length) s.cheatRate[i] = cr[i]; }
         for (Tag t : tag.getList("delayed", Tag.TAG_COMPOUND)) { CompoundTag o = (CompoundTag) t; s.delayed.add(new Delayed(o.getLong("due"), o.getString("id"))); }
-        s.result = tag.getInt("result");
+        s.objInit = tag.getBoolean("objInit"); s.result = tag.getInt("result");
         s.difficulty = tag.contains("difficulty") ? tag.getInt("difficulty") : -1;
         return s;
     }

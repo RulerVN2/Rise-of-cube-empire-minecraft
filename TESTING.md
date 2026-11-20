@@ -2235,3 +2235,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `ScenarioRuntime.run(server, sc, st, secs)` tách khỏi `tick` để GameTest chạy trigger trực tiếp; `ScenarioData.parseForTest`.
 - 8 GameTest mới (batch "scenario", 37/37 xanh): scenarioCondsBasic, scenarioCondsEntities, scenarioActionsBasic, aiTriggerTeamMarches (trigger lập đội, trừ tiền, đội đi tới vùng B), aiTriggerStanceAndKill, aiTriggerAssignsJobs (AI đứng yên tới khi trigger chia việc, rồi đào vàng, kho tăng), aiTriggerBuildsFoundation (công trường + dân đi xây), aiTriggerCheatOnOff.
 - Chưa test: HUD Mục tiêu, âm thanh, đếm kills trong giao tranh thật (chỉ test đọc cờ), AI trên map thật (test dùng sàn phẳng).
+
+## v488 — Mục tiêu kiểu AoE2
+- Editor: khung "Mục tiêu (hiện trong game)" ở đầu tab [Kịch bản]: danh sách mục tiêu (nội dung, hiện từ đầu, cờ đếm + đích) kèm bản xem trước HUD. Trigger dùng mục tiêu bằng danh sách chọn: hành động "Đổi trạng thái mục tiêu" (Hiện / Hoàn thành / Thất bại / Ẩn) và điều kiện "Trạng thái mục tiêu". Tệp cũ (text/goal/flag nằm trong hành động) tự chuyển thành mục tiêu khai báo.
+- Mod: `aoe2_scenario.json` có mảng `objectives`; đầu ván nạp vào ScenarioState (không hiện từ đầu = ẩn, state 3). HUD góc trên phải: • đang làm (x/y), ✔ xong + chữ bị gạch ngang, ✘ thất bại đỏ, ẩn thì không có dòng. Mục tiêu có `goal` tự hoàn thành khi cờ đạt đích.
+- Map test: `node scripts/make-sample.js out/MapBuilderTest 1024` nay kèm kịch bản mẫu (Ô 1 đấu AI Ô 2; 3 mục tiêu; 5 trigger: Barracks xong → gạch, 2 phút địch đánh → hiện mục tiêu đợt 1 → diệt xong gạch rồi ẩn sau 20 giây, thắng khi xong 2 mục tiêu).
+- GameTest mới: scenarioObjectives (38 test). HUD chưa xem trong game.

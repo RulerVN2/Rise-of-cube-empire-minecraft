@@ -56,6 +56,14 @@ public final class ScenarioData {
     public final Map<String, TaskForce> taskforces = new java.util.LinkedHashMap<>();
     public final AiCfg[] ai = new AiCfg[SLOTS];
     public final java.util.List<Trigger> triggers = new java.util.ArrayList<>();
+    public final java.util.List<ObjDef> objectives = new java.util.ArrayList<>();
+
+    /** Mục tiêu khai báo trong editor: hiện từ đầu (shown) hoặc đợi trigger; goal > 0 thì tự hoàn thành khi cờ `flag` đạt goal. */
+    public static final class ObjDef {
+        public String id = "", text = "", flag = "";
+        public boolean shown = true;
+        public int goal;
+    }
 
     /** Vùng chữ nhật vẽ trong editor (toạ độ khối, gồm cả hai đầu). */
     public static final class Zone {
@@ -204,6 +212,15 @@ public final class ScenarioData {
                 JsonObject j = o.getAsJsonObject("jobs");
                 c.jobs = new int[]{Math.max(0, num(j, "food", 0)), Math.max(0, num(j, "wood", 0)), Math.max(0, num(j, "gold", 0)), Math.max(0, num(j, "stone", 0))};
             }
+        }
+        if (root.has("objectives") && root.get("objectives").isJsonArray()) for (JsonElement el : root.getAsJsonArray("objectives")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject o = el.getAsJsonObject();
+            ObjDef d = new ObjDef();
+            d.id = str(o, "id", ""); d.text = str(o, "text", d.id); d.flag = str(o, "flag", "");
+            d.shown = !o.has("shown") || o.get("shown").getAsBoolean();
+            d.goal = Math.max(0, num(o, "goal", 0));
+            if (!d.id.isEmpty()) s.objectives.add(d);
         }
         if (root.has("triggers") && root.get("triggers").isJsonArray()) for (JsonElement el : root.getAsJsonArray("triggers")) {
             if (!el.isJsonObject()) continue;

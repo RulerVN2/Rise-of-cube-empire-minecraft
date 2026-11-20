@@ -19,6 +19,10 @@ import java.util.UUID;
 public final class ScenarioKillEvents {
     private ScenarioKillEvents() {}
 
+    /** Người mới vào giữa ván: gửi lại danh sách mục tiêu ở nhịp kế. */
+    @SubscribeEvent
+    public static void onLogin(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) { com.aoe2mod.game.ScenarioRuntime.resetObjectiveSync(); }
+
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         var victim = event.getEntity();
