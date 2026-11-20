@@ -20,4 +20,4 @@ jobs:
         if: always()
         run: |
           f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
-          echo "log: $f"; [ -n "$f" ] && grep -a "farm refused\|GameTestServer\|GameTestBatchRunner\|LogTestReporter\|GameTestRunner\|GameTestInfo\|Test.*\(failed\|FAILED\)\|required\|optional" "$f" | tail -60 || true
+          echo "log: $f"; echo "=== TEST HỎNG ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; echo "=== TỔNG ==="; [ -n "$f" ] && grep -a "farm refused\|GameTestServer\|GameTestBatchRunner\|LogTestReporter\|GameTestRunner\|GameTestInfo\|Test.*\(failed\|FAILED\)\|required\|optional" "$f" | tail -60 || true
