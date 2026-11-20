@@ -250,24 +250,4 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
-
-    /** TẠM chẩn đoán: kỵ binh xuống ngựa có tìm được đường vòng không (so với đang cưỡi). */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
-    public static void zzProbe(GameTestHelper h) {
-        floor(h);
-        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 20) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
-        com.aoe2mod.entity.AoeUnitEntity k = mover(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 6));
-        BlockPos dest = h.absolutePos(new BlockPos(20, 1, 6));
-        h.runAfterDelay(5, () -> {
-            StringBuilder sb = new StringBuilder();
-            k.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64);
-            var p1 = k.getNavigation().createPath(dest, 0);
-            sb.append("cưỡi fr64: ").append(p1 == null ? "null" : p1.canReach() + "/" + p1.getNodeCount());
-            var veh = k.getVehicle();
-            k.stopRiding();
-            var p2 = k.getNavigation().createPath(dest, 0);
-            sb.append(" | xuống ngựa: ").append(p2 == null ? "null" : p2.canReach() + "/" + p2.getNodeCount()).append(" y=").append(k.getY()).append(" onGround=").append(k.onGround());
-            h.fail(sb.toString());
-        });
-    }
 }

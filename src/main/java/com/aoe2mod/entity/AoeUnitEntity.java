@@ -139,7 +139,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
                 .add(Attributes.MOVEMENT_SPEED, unit.speed)
                 .add(Attributes.ATTACK_DAMAGE, ship && !unit.isRanged() ? unit.projDamage : 1.0D)       // lính: cộng thêm sát thương của vũ khí cầm tay; tàu cận chiến (v414): projDamage là sát thương mỗi đòn
                 .add(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), 0.0D)
-                .add(Attributes.FOLLOW_RANGE, 32.0D)
+                .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, ship ? 1.0D : 0.1D);
     }
 

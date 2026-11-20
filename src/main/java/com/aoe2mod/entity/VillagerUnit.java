@@ -150,7 +150,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
                 .add(Attributes.MOVEMENT_SPEED, 0.26D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D)
                 .add(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), 0.0D)
-                .add(Attributes.FOLLOW_RANGE, 32.0D);
+                .add(Attributes.FOLLOW_RANGE, 64.0D);
     }
 
     @Override
