@@ -305,4 +305,54 @@ public class Aoe2GameTests {
         com.aoe2mod.entity.AoeUnitEntity ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
         goTo(h, ship, new BlockPos(20, 0, 12));
     }
+
+    // ------------------------------------------------------------------ huấn luyện
+    private static com.aoe2mod.block.OwnedBlockEntity barracksFor(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
+        floor(h);
+        BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, com.aoe2mod.building.Building.BARRACKS,
+                net.minecraft.world.level.block.Rotation.NONE, p.getUUID(), 0);
+        return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
+    }
+
+    /** Xếp lính vào hàng đợi trừ đúng giá (Militia 50 Food + 20 Gold) và thêm vào hàng đợi. */
+    @GameTest(template = EMPTY)
+    public static void trainDeductsCost(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
+        var be = barracksFor(h, p);
+        var rt = com.aoe2mod.economy.ResourceType.class;
+        for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
+        String err = be.enqueue(p, "militia");
+        h.assertTrue(err == null, "xếp hàng bị từ chối: " + err);
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 150, "Food không bị trừ 50: " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 180, "Gold không bị trừ 20: " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
+        h.succeed();
+    }
+
+    /** Hết tiền thì không xếp hàng và không mất gì. */
+    @GameTest(template = EMPTY)
+    public static void trainRefusesWhenPoor(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
+        var be = barracksFor(h, p);
+        for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 10);
+        String err = be.enqueue(p, "militia");
+        h.assertTrue("message.aoe2.train.cost".equals(err), "phải báo thiếu tiền, nhưng nhận: " + err);
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 10, "bị trừ tiền dù bị từ chối");
+        h.succeed();
+    }
+
+    /** Lính huấn luyện xong ra đời gần công trình, thuộc về chủ và được tính vào dân số. */
+    @GameTest(template = EMPTY)
+    public static void trainedUnitSpawnsOwnedAndCounted(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
+        var be = barracksFor(h, p);
+        int before = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
+        String made = com.aoe2mod.block.OwnedBlockEntity.spawnTrained(h.getLevel(), be.getBlockPos(), p, "militia");
+        h.assertTrue("militia".equals(made), "spawnTrained trả về " + made);
+        var near = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(16.0D));
+        h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "không thấy lính thuộc chủ quanh công trình (" + near.size() + " đơn vị)");
+        int after = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
+        h.assertTrue(after == before + 1, "dân số không tăng: " + before + " -> " + after);
+        h.succeed();
+    }
 }
