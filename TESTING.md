@@ -2255,4 +2255,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thú (Animal / WildGame) chết ở kiểu RTS không rơi vật phẩm và không rơi kinh nghiệm (thịt vẫn do dân nhận trực tiếp).
 - RtsCamera: kiểu RTS tự vào lại camera sau 0,5 giây nếu không có màn hình nào (đóng menu Esc / cài đặt), bỏ điều kiện `userExited`. CHƯA thử trong game (log của bạn không có dòng exit nào nên chưa tìm ra nguyên nhân gốc).
 - LeafGuard áp dụng cho cừu / thú săn: không đứng trên bí ngô / dưa / lá.
-- Test mới: lính cận chiến, cung, skirmisher, nỏ làm Town Center mất máu; tháp canh và lâu đài bắn trúng địch; mũi tên tháp không làm công trình địch mất máu (đúng luật AoE2).
+- Test mới: lính cận chiến, cung, skirmisher, nỏ làm Town Center mất máu; tháp canh và lâu đài bắn trúng địch; mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (v494, đúng luật AoE2).
+
+## v494 — Mũi tên tháp / lâu đài gây sát thương nhỏ lên công trình địch
+- `TowerArrow.onHitBlock`: sát thương gốc 1.0, xuyên giáp, tối thiểu 10%. Test `towerArrowsChipEnemyBuilding`. Tháp vẫn chỉ nhắm đơn vị, nên chỉ trúng công trình khi mũi tên cắm vào tường.

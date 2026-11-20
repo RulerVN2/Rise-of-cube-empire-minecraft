@@ -990,17 +990,23 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void castleShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.CASTLE, new BlockPos(11, 1, 11), new BlockPos(23, 1, 23)); }
 
-    /** Mũi tên tháp không được trúng công trình của địch (chỉ có công thành / lính mới đánh được công trình). */
+    /** Luật AoE2: mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (mất máu nhưng rất ít). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
-    public static void towerArrowsDoNotHurtEnemyBuilding(GameTestHelper h) {
+    public static void towerArrowsChipEnemyBuilding(GameTestHelper h) {
         flat(h);
-        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
-        BlockPos core = h.absolutePos(new BlockPos(12, 1, 5));
-        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, com.aoe2mod.building.Building.WATCH_TOWER, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(1), 0);
-        var tc = tcFor(h, 2, 12, 17);
+        setStance(h, 8, 9, com.aoe2mod.diplomacy.Stance.ENEMY);
+        var tc = tcFor(h, 9, 14, 12);
         float full = tc.getHp();
-        h.runAfterDelay(300, () -> {
-            if (tc.getHp() < full - 0.01F) throw new IllegalStateException("tháp làm công trình địch mất máu: " + tc.getHp() + "/" + full);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(8);
+        for (int i = 0; i < 20; i++) {
+            var a = new com.aoe2mod.entity.TowerArrow(h.getLevel(), h.absolutePos(new BlockPos(2, 2, 12)).getX() + 0.5, h.absolutePos(new BlockPos(2, 2, 12)).getY() + 0.5, h.absolutePos(new BlockPos(2, 2, 12)).getZ() + 0.5 + (i % 5 - 2) * 0.4, o, 2.0D);
+            a.shoot(1.0D, 0.0D, 0.0D, 2.0F, 0.0F);
+            h.getLevel().addFreshEntity(a);
+        }
+        h.runAfterDelay(120, () -> {
+            float lost = full - tc.getHp();
+            h.assertTrue(lost > 0.01F, "mũi tên tháp không làm công trình địch mất máu (" + tc.getHp() + "/" + full + ")");
+            h.assertTrue(lost < full * 0.05F, "mất quá nhiều máu: " + lost + " / " + full);
             h.succeed();
         });
     }

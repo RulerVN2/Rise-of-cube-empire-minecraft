@@ -27,4 +27,15 @@ public class TowerArrow extends Arrow {
         if (level().isClientSide || level().getServer() == null) return false;
         return BuildingDefense.isFoe(level().getServer(), ownerPlayer, e) && super.canHitEntity(e);
     }
+
+    /** v493 (luật AoE2): mũi tên tháp / Castle cắm vào công trình địch vẫn gây sát thương nhỏ (xuyên giáp, tối thiểu 10% đòn gốc). */
+    @Override
+    protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
+        super.onHitBlock(hit);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl && ownerPlayer != null)
+            com.aoe2mod.building.BuildingHealth.damageAt(sl, hit.getLocation(), 0.6D, CHIP, ownerPlayer, com.aoe2mod.building.BuildingHealth.Hit.PIERCE);
+    }
+
+    /** Sát thương gốc của một mũi tên lên công trình (trước giáp xuyên). */
+    public static final float CHIP = 1.0F;
 }
