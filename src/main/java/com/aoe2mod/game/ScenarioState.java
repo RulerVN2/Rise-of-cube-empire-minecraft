@@ -20,7 +20,7 @@ import java.util.UUID;
 public final class ScenarioState extends SavedData {
     private static final String NAME = "aoe2_scenario_state";
 
-    public static final class Objective { public String text = ""; public int state; }     // 0 đang làm, 1 xong, 2 thất bại
+    public static final class Objective { public String text = ""; public int state; public int goal; public String flag = ""; }   // goal > 0: đếm tiến độ theo cờ `flag`     // 0 đang làm, 1 xong, 2 thất bại
     public record Delayed(long due, String trigger) {}
 
     public final Map<UUID, int[]> aiRes = new HashMap<>();                 // {food, wood, gold, stone}
@@ -48,7 +48,7 @@ public final class ScenarioState extends SavedData {
         int diff = s.difficulty;
         s.aiRes.clear(); s.flags.clear(); s.fired.clear(); s.enabled.clear(); s.lastRun.clear(); s.objectives.clear(); s.teams.clear(); s.delayed.clear();
         for (int i = 0; i < ScenarioData.SLOTS; i++) { s.jobs[i] = null; s.cheat[i] = 0; s.cheatRate[i] = 0; s.cheatCarry[i] = 0; }
-        s.result = 0; s.difficulty = diff;
+        s.result = 0; s.difficulty = diff; ScenarioRuntime.resetObjectiveSync();
         s.setDirty();
     }
 
@@ -66,7 +66,7 @@ public final class ScenarioState extends SavedData {
         CompoundTag en = new CompoundTag(); for (var e : enabled.entrySet()) en.putBoolean(e.getKey(), e.getValue()); tag.put("enabled", en);
         CompoundTag lr = new CompoundTag(); for (var e : lastRun.entrySet()) lr.putLong(e.getKey(), e.getValue()); tag.put("lastRun", lr);
         CompoundTag ob = new CompoundTag();
-        for (var e : objectives.entrySet()) { CompoundTag o = new CompoundTag(); o.putString("text", e.getValue().text); o.putInt("state", e.getValue().state); ob.put(e.getKey(), o); }
+        for (var e : objectives.entrySet()) { CompoundTag o = new CompoundTag(); o.putString("text", e.getValue().text); o.putInt("state", e.getValue().state); o.putInt("goal", e.getValue().goal); o.putString("flag", e.getValue().flag); ob.put(e.getKey(), o); }
         tag.put("objectives", ob);
         CompoundTag tm = new CompoundTag();
         for (var e : teams.entrySet()) { ListTag l = new ListTag(); for (UUID u : e.getValue()) l.add(StringTag.valueOf(u.toString())); tm.put(e.getKey(), l); }
@@ -91,7 +91,7 @@ public final class ScenarioState extends SavedData {
         CompoundTag en = tag.getCompound("enabled"); for (String k : en.getAllKeys()) s.enabled.put(k, en.getBoolean(k));
         CompoundTag lr = tag.getCompound("lastRun"); for (String k : lr.getAllKeys()) s.lastRun.put(k, lr.getLong(k));
         CompoundTag ob = tag.getCompound("objectives");
-        for (String k : ob.getAllKeys()) { Objective o = new Objective(); o.text = ob.getCompound(k).getString("text"); o.state = ob.getCompound(k).getInt("state"); s.objectives.put(k, o); }
+        for (String k : ob.getAllKeys()) { Objective o = new Objective(); o.text = ob.getCompound(k).getString("text"); o.state = ob.getCompound(k).getInt("state"); o.goal = ob.getCompound(k).getInt("goal"); o.flag = ob.getCompound(k).getString("flag"); s.objectives.put(k, o); }
         CompoundTag tm = tag.getCompound("teams");
         for (String k : tm.getAllKeys()) {
             List<UUID> l = new ArrayList<>();

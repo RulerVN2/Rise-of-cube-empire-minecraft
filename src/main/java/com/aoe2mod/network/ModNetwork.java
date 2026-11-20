@@ -63,6 +63,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, ResourceReply.class, ResourceReply::encode, ResourceReply::decode, ResourceReply::handle);
         CHANNEL.registerMessage(id++, GarrisonRelease.class, GarrisonRelease::encode, GarrisonRelease::decode, GarrisonRelease::handle);
         CHANNEL.registerMessage(id++, CustomStart.class, CustomStart::encode, CustomStart::decode, CustomStart::handle);
+        CHANNEL.registerMessage(id++, ScenarioObjectives.class, ScenarioObjectives::encode, ScenarioObjectives::decode, ScenarioObjectives::handle);
         CHANNEL.registerMessage(id++, ScenarioResult.class, ScenarioResult::encode, ScenarioResult::decode, ScenarioResult::handle);
         CHANNEL.registerMessage(id++, FoundCapital.class, FoundCapital::encode, FoundCapital::decode, FoundCapital::handle);
         CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
@@ -1235,6 +1236,24 @@ public final class ModNetwork {
 
         static void handle(ScenarioResult m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.campaign.CampaignEvents.onResult(m.win, m.text)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Server → client: danh sách mục tiêu kịch bản (text; {trạng thái, tiến độ, đích}) cho HUD. */
+    public record ScenarioObjectives(java.util.List<String> texts, java.util.List<int[]> nums) {
+        static void encode(ScenarioObjectives m, FriendlyByteBuf buf) {
+            buf.writeVarInt(m.texts.size());
+            for (int i = 0; i < m.texts.size(); i++) { buf.writeUtf(m.texts.get(i), 300); int[] n = m.nums.get(i); buf.writeVarInt(n[0]); buf.writeVarInt(n[1]); buf.writeVarInt(n[2]); }
+        }
+        static ScenarioObjectives decode(FriendlyByteBuf buf) {
+            int c = Math.min(buf.readVarInt(), 64);
+            java.util.List<String> t = new java.util.ArrayList<>(); java.util.List<int[]> n = new java.util.ArrayList<>();
+            for (int i = 0; i < c; i++) { t.add(buf.readUtf(300)); n.add(new int[]{buf.readVarInt(), buf.readVarInt(), buf.readVarInt()}); }
+            return new ScenarioObjectives(t, n);
+        }
+        static void handle(ScenarioObjectives m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.ObjectivesHud.set(m.texts, m.nums)));
             ctx.get().setPacketHandled(true);
         }
     }

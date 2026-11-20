@@ -124,6 +124,9 @@ public final class ScenarioData {
         }
     }
 
+    /** Dành cho GameTest: dựng kịch bản từ JSON mà không cần tệp / không đụng kịch bản thật của thế giới. */
+    public static ScenarioData parseForTest(String text) { return parse(text); }
+
     static ScenarioData parse(String text) {
         JsonObject root = JsonParser.parseString(text).getAsJsonObject();
         ScenarioData s = new ScenarioData(str(root, "name", "Scenario"), !root.has("fog") || root.get("fog").getAsBoolean());

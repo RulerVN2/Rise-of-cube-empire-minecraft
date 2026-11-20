@@ -48,7 +48,11 @@ public final class ScenarioRuntime {
         if (st.result != 0) return;
         ServerLevel ow = server.overworld();
         long secs = (ow.getGameTime() - d.startTick) / 20;
+        run(server, sc, st, secs);
+    }
 
+    /** Một nhịp xét trigger + AI (tách ra để GameTest gọi thẳng với kịch bản dựng sẵn). */
+    public static void run(MinecraftServer server, ScenarioData sc, ScenarioState st, long secs) {
         for (Iterator<ScenarioState.Delayed> it = st.delayed.iterator(); it.hasNext(); ) {       // trigger hẹn giờ: chạy hành động, bỏ qua điều kiện
             ScenarioState.Delayed dl = it.next();
             if (secs < dl.due()) continue;
@@ -68,6 +72,7 @@ public final class ScenarioRuntime {
             for (JsonObject a : t.acts) act(server, sc, st, a, secs);
         }
         AiDirector.tick(server, sc, st);
+        syncObjectives(server, st);
     }
 
     private static ScenarioData.Trigger find(ScenarioData sc, String id) {
@@ -129,6 +134,17 @@ public final class ScenarioRuntime {
                 return rt != null && cmp(Economy.get(server, ScenarioData.ownerOf(server, slotOf(c, "slot")), rt), op, n);
             }
             case "flag": return cmp(st.flags.getOrDefault(ScenarioData.str(c, "name", ""), 0), op, n);
+            case "ageReached": return cmp(com.aoe2mod.tech.PlayerTechData.get(server).age(ScenarioData.ownerOf(server, slotOf(c, "slot"))), op, ScenarioData.num(c, "n", 1));
+            case "techDone": return com.aoe2mod.tech.PlayerTechData.get(server).has(ScenarioData.ownerOf(server, slotOf(c, "slot")), ScenarioData.str(c, "tech", ""));
+            case "population": return cmp(com.aoe2mod.pop.PopData.get(server).count(ScenarioData.ownerOf(server, slotOf(c, "slot"))), op, n);
+            case "kills": return cmp(st.flags.getOrDefault("kills_" + slotOf(c, "slot"), 0), op, n);
+            case "teamCount": {
+                List<UUID> m = st.teams.get(ScenarioData.str(c, "team", ""));
+                if (m == null) return false;
+                int alive = 0;
+                for (UUID u : m) { Entity e = ow.getEntity(u); if (e != null && e.isAlive()) alive++; }
+                return cmp(alive, op, n);
+            }
             case "teamDead": {
                 List<UUID> m = st.teams.get(ScenarioData.str(c, "team", ""));
                 if (m == null || m.isEmpty()) return false;                          // đội chưa từng được lập: chưa "bị diệt"
@@ -220,7 +236,28 @@ public final class ScenarioRuntime {
                     dip.set(o1, o2, sn); dip.set(o2, o1, sn);
                 }
             }
-            case "objective" -> objective(server, st, ScenarioData.str(a, "id", ""), ScenarioData.str(a, "text", ""), ScenarioData.str(a, "state", "add"));
+            case "objective" -> objective(server, st, ScenarioData.str(a, "id", ""), ScenarioData.str(a, "text", ""), ScenarioData.str(a, "state", "add"), ScenarioData.num(a, "goal", 0), ScenarioData.str(a, "flag", ""));
+            case "setAge" -> { if (slot >= 1 && slot <= ScenarioData.SLOTS) com.aoe2mod.tech.PlayerTechData.setAge(server, ScenarioData.ownerOf(server, slot), ScenarioData.num(a, "age", 1)); }
+            case "research" -> {
+                String id = ScenarioData.str(a, "tech", "");
+                if (slot >= 1 && slot <= ScenarioData.SLOTS && !id.isEmpty()) {
+                    UUID o = ScenarioData.ownerOf(server, slot);
+                    com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.Techs.byId(id);
+                    if (tech != null) com.aoe2mod.tech.PlayerTechData.complete(server, o, tech); else com.aoe2mod.tech.PlayerTechData.addTech(server, o, id);
+                }
+            }
+            case "killTeam" -> {
+                List<UUID> m = st.teams.get(ScenarioData.str(a, "team", ""));
+                if (m != null) for (UUID u : new ArrayList<>(m)) { Entity e = server.overworld().getEntity(u); if (e != null && e.isAlive()) e.kill(); }
+            }
+            case "sound" -> {
+                var snd = switch (ScenarioData.str(a, "sound", "horn")) { case "bell" -> net.minecraft.sounds.SoundEvents.BELL_BLOCK; case "growl" -> net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL; default -> net.minecraft.sounds.SoundEvents.RAID_HORN; };
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) p.level().playSound(null, p.blockPosition(), snd, net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);
+            }
+            case "setStance" -> {
+                List<UUID> m = st.teams.get(ScenarioData.str(a, "team", ""));
+                if (m != null) for (UUID u : m) if (server.overworld().getEntity(u) instanceof AoeUnitEntity un && un.isAlive()) un.setStance(switch (ScenarioData.str(a, "stance", "aggressive")) { case "defensive" -> UnitStance.DEFENSIVE; case "passive" -> UnitStance.PASSIVE; default -> UnitStance.AGGRESSIVE; });
+            }
             case "result" -> result(server, st, "win".equals(ScenarioData.str(a, "value", "win")), ScenarioData.str(a, "text", ""));
             case "message" -> server.getPlayerList().broadcastSystemMessage(Component.literal(ScenarioData.str(a, "text", "")), false);
             case "setFlag" -> {
@@ -249,10 +286,11 @@ public final class ScenarioRuntime {
         }
     }
 
-    private static void objective(MinecraftServer server, ScenarioState st, String id, String text, String state) {
+    private static void objective(MinecraftServer server, ScenarioState st, String id, String text, String state, int goal, String flag) {
         if (id.isEmpty()) return;
         ScenarioState.Objective o = st.objectives.computeIfAbsent(id, k -> new ScenarioState.Objective());
         if (!text.isEmpty()) o.text = text;
+        if (goal > 0) { o.goal = goal; o.flag = flag; }
         String prefix;
         switch (state) {
             case "done" -> { o.state = 1; prefix = "✔ Hoàn thành: "; }
@@ -262,6 +300,24 @@ public final class ScenarioRuntime {
         st.setDirty();
         server.getPlayerList().broadcastSystemMessage(Component.literal(prefix + o.text), false);
     }
+
+    private static int lastObjHash = Integer.MIN_VALUE;
+
+    /** Gửi danh sách mục tiêu cho mọi người chơi khi nó thay đổi (HUD Mục tiêu). */
+    static void syncObjectives(MinecraftServer server, ScenarioState st) {
+        List<String> texts = new ArrayList<>(); List<int[]> nums = new ArrayList<>();
+        for (var e : st.objectives.values()) {
+            texts.add(e.text);
+            nums.add(new int[]{e.state, e.goal > 0 ? Math.min(e.goal, st.flags.getOrDefault(e.flag, 0)) : 0, e.goal});
+        }
+        int h = texts.hashCode() * 31 + java.util.Arrays.deepHashCode(nums.toArray());
+        if (h == lastObjHash) return;
+        lastObjHash = h;
+        com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new com.aoe2mod.network.ModNetwork.ScenarioObjectives(texts, nums));
+    }
+
+    /** Ván mới / người mới vào: gửi lại từ đầu. */
+    public static void resetObjectiveSync() { lastObjHash = Integer.MIN_VALUE; }
 
     private static void result(MinecraftServer server, ScenarioState st, boolean win, String text) {
         st.result = win ? 1 : 2;

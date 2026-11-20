@@ -357,4 +357,322 @@ public class Aoe2GameTests {
         h.assertTrue(after == before + 1, "dân số không tăng: " + before + " -> " + after);
         h.succeed();
     }
+
+    // ================================================================== trigger kịch bản + AI (v487)
+    private static final String SC = "scenario";   // chạy riêng một đợt, không lẫn với test khác
+
+    private static net.minecraft.server.MinecraftServer srv(GameTestHelper h) { return h.getLevel().getServer(); }
+
+    private static com.aoe2mod.game.ScenarioData scen(String zones, String tfs, String ai, String triggers) {
+        StringBuilder pl = new StringBuilder();
+        for (int i = 1; i <= 8; i++) pl.append(i > 1 ? "," : "").append("{\"slot\":").append(i).append(",\"active\":true}");
+        return com.aoe2mod.game.ScenarioData.parseForTest("{\"name\":\"t\",\"players\":[" + pl + "],\"zones\":[" + zones + "],\"taskforces\":[" + tfs
+                + "],\"ai\":[" + ai + "],\"triggers\":[" + triggers + "]}");
+    }
+
+    private static String trg(String id, boolean once, String conds, String acts) {
+        return "{\"id\":\"" + id + "\",\"name\":\"" + id + "\",\"once\":" + once + ",\"repeat\":0,\"conditions\":[" + conds + "],\"actions\":[" + acts + "]}";
+    }
+
+    private static final String HIT = "{\"type\":\"setFlag\",\"name\":\"hit\",\"op\":\"set\",\"n\":1}";
+
+    /** Điều kiện `cond` có làm trigger chạy không (xét một nhịp với `secs` giây). */
+    private static boolean fires(GameTestHelper h, com.aoe2mod.game.ScenarioState st, String cond, long secs) {
+        st.fired.clear(); st.flags.remove("hit");
+        com.aoe2mod.game.ScenarioRuntime.run(srv(h), scen("", "", "", trg("t", true, cond, HIT)), st, secs);
+        return st.flags.getOrDefault("hit", 0) == 1;
+    }
+
+    private static void expect(GameTestHelper h, com.aoe2mod.game.ScenarioState st, String name, String cond, long secs, boolean want) {
+        h.assertTrue(fires(h, st, cond, secs) == want, "điều kiện '" + name + "' phải " + (want ? "ĐÚNG" : "SAI") + ": " + cond);
+    }
+
+    /** Sàn phẳng cỏ phủ cả ô thử + dọn cây/đất phía trên, để AI (dùng heightmap) đứng đúng trên sàn dù map thật ở đâu. */
+    private static int flat(GameTestHelper h) {
+        net.minecraft.server.level.ServerLevel lv = h.getLevel();
+        int floorY = h.absolutePos(BlockPos.ZERO).getY();
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) {
+            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+            int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());
+            for (int y = a.getY() + 1; y <= Math.max(top + 2, a.getY() + 12); y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            lv.setBlock(a, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        return floorY;
+    }
+
+    private static String zoneJson(GameTestHelper h, String id, int rx0, int rz0, int rx1, int rz1) {
+        BlockPos a = h.absolutePos(new BlockPos(rx0, 0, rz0)), b = h.absolutePos(new BlockPos(rx1, 0, rz1));
+        return "{\"id\":\"" + id + "\",\"name\":\"" + id + "\",\"x0\":" + Math.min(a.getX(), b.getX()) + ",\"x1\":" + Math.max(a.getX(), b.getX())
+                + ",\"z0\":" + Math.min(a.getZ(), b.getZ()) + ",\"z1\":" + Math.max(a.getZ(), b.getZ()) + "}";
+    }
+
+    private static com.aoe2mod.entity.AoeUnitEntity soldier(GameTestHelper h, int slot, int rx, int rz) {
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("militia")).get(), new BlockPos(rx, 1, rz));
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(slot - 1));
+        return u;
+    }
+
+    private static void give(GameTestHelper h, java.util.UUID o, int n) {
+        for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.game.Economy.add(srv(h), o, r, n);
+    }
+
+    /** Điều kiện kinh tế / thời gian / cờ / thời đại / tech / số địch đã hạ. */
+    @GameTest(template = EMPTY, batch = SC)
+    public static void scenarioCondsBasic(GameTestHelper h) {
+        var st = new com.aoe2mod.game.ScenarioState();
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(6);
+        expect(h, st, "timer 50 @100s", "{\"type\":\"timer\",\"seconds\":50}", 100, true);
+        expect(h, st, "timer 200 @100s", "{\"type\":\"timer\",\"seconds\":200}", 100, false);
+        st.flags.put("a", 3);
+        expect(h, st, "flag a>=3", "{\"type\":\"flag\",\"name\":\"a\",\"op\":\">=\",\"n\":3}", 0, true);
+        expect(h, st, "flag a>3", "{\"type\":\"flag\",\"name\":\"a\",\"op\":\">\",\"n\":3}", 0, false);
+        com.aoe2mod.game.Economy.add(srv(h), o, com.aoe2mod.economy.ResourceType.GOLD, 300);
+        int g = com.aoe2mod.game.Economy.get(srv(h), o, com.aoe2mod.economy.ResourceType.GOLD);
+        expect(h, st, "gold>=g", "{\"type\":\"resource\",\"slot\":6,\"res\":\"gold\",\"op\":\">=\",\"n\":" + g + "}", 0, true);
+        expect(h, st, "gold>=g+1", "{\"type\":\"resource\",\"slot\":6,\"res\":\"gold\",\"op\":\">=\",\"n\":" + (g + 1) + "}", 0, false);
+        com.aoe2mod.tech.PlayerTechData.setAge(srv(h), o, 2);
+        expect(h, st, "age>=2", "{\"type\":\"ageReached\",\"slot\":6,\"op\":\">=\",\"n\":2}", 0, true);
+        expect(h, st, "age>=3", "{\"type\":\"ageReached\",\"slot\":6,\"op\":\">=\",\"n\":3}", 0, false);
+        com.aoe2mod.tech.PlayerTechData.addTech(srv(h), o, "zz_test");
+        expect(h, st, "tech có", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_test\"}", 0, true);
+        expect(h, st, "tech khác", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_khac\"}", 0, false);
+        st.flags.put("kills_6", 5);
+        expect(h, st, "kills>=5", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":5}", 0, true);
+        expect(h, st, "kills>=6", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":6}", 0, false);
+        // "tất cả" và "một trong"
+        st.fired.clear(); st.flags.remove("hit");
+        String two = "{\"type\":\"timer\",\"seconds\":50},{\"type\":\"timer\",\"seconds\":500}";
+        com.aoe2mod.game.ScenarioRuntime.run(srv(h), scen("", "", "", trg("t", true, two, HIT)), st, 100);
+        h.assertTrue(st.flags.getOrDefault("hit", 0) == 0, "TẤT CẢ: một điều kiện sai thì không được chạy");
+        com.aoe2mod.tech.PlayerTechData.setAge(srv(h), o, 0);
+        h.succeed();
+    }
+
+    /** Điều kiện về quân / dân số / đội / vùng / công trình (cần thực thể nên đợi vài tick cho dân số cập nhật). */
+    @GameTest(template = EMPTY, batch = SC)
+    public static void scenarioCondsEntities(GameTestHelper h) {
+        flat(h);
+        var st = new com.aoe2mod.game.ScenarioState();
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(7);
+        var a = soldier(h, 7, 4, 4); var b = soldier(h, 7, 5, 4); var c = soldier(h, 7, 6, 4);
+        st.teams.put("a", new java.util.ArrayList<>(java.util.List.of(a.getUUID(), b.getUUID(), c.getUUID())));
+        BlockPos rax = h.absolutePos(new BlockPos(14, 1, 14));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), rax, com.aoe2mod.building.Building.BARRACKS, net.minecraft.world.level.block.Rotation.NONE, o, 0);
+        String zone = zoneJson(h, "z", 2, 2, 8, 8);
+        h.runAfterDelay(5, () -> {
+            var sc = scen(zone, "", "", "");
+            java.util.function.BiConsumer<String, Boolean> ex = (cond, want) -> {
+                st.fired.clear(); st.flags.remove("hit");
+                var s2 = scen(zone, "", "", trg("t", true, cond, HIT));
+                com.aoe2mod.game.ScenarioRuntime.run(srv(h), s2, st, 0);
+                h.assertTrue((st.flags.getOrDefault("hit", 0) == 1) == want, "điều kiện phải " + (want ? "ĐÚNG" : "SAI") + ": " + cond);
+            };
+            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":4}", false);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
+            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":4}", false);
+            ex.accept("{\"type\":\"inZone\",\"slot\":7,\"zone\":\"z\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"inZone\",\"slot\":8,\"zone\":\"z\",\"op\":\">=\",\"n\":1}", false);
+            ex.accept("{\"type\":\"buildingCount\",\"slot\":7,\"building\":\"barracks\",\"op\":\">=\",\"n\":1}", true);
+            ex.accept("{\"type\":\"buildingCount\",\"slot\":7,\"building\":\"stable\",\"op\":\">=\",\"n\":1}", false);
+            ex.accept("{\"type\":\"teamCount\",\"team\":\"a\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"teamDead\",\"team\":\"a\"}", false);
+            a.kill();
+            ex.accept("{\"type\":\"teamCount\",\"team\":\"a\",\"op\":\"<=\",\"n\":2}", true);
+            b.kill(); c.kill();
+            ex.accept("{\"type\":\"teamDead\",\"team\":\"a\"}", true);
+            ex.accept("{\"type\":\"teamCount\",\"team\":\"khong_co\",\"op\":\"<=\",\"n\":0}", false);
+            h.succeed();
+        });
+    }
+
+    /** Hành động đơn giản: tài nguyên, thời đại, tech, cờ, mục tiêu đếm số, ngoại giao, thắng/thua, bật/tắt/chạy trigger khác, chỉ chạy một lần / lặp. */
+    @GameTest(template = EMPTY, batch = SC)
+    public static void scenarioActionsBasic(GameTestHelper h) {
+        var st = new com.aoe2mod.game.ScenarioState();
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(8);
+        var srv = srv(h);
+        int gold0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
+        String acts = "{\"type\":\"giveRes\",\"slot\":8,\"res\":\"gold\",\"n\":50},{\"type\":\"setAge\",\"slot\":8,\"age\":2},{\"type\":\"research\",\"slot\":8,\"tech\":\"zz_tech\"},"
+                + "{\"type\":\"setFlag\",\"name\":\"c\",\"op\":\"add\",\"n\":2},{\"type\":\"objective\",\"id\":\"m1\",\"text\":\"Hạ 20\",\"state\":\"add\",\"goal\":20,\"flag\":\"kills_8\"},"
+                + "{\"type\":\"diplomacy\",\"a\":7,\"b\":8,\"stance\":\"ally\"},{\"type\":\"message\",\"text\":\"xin chào\"},{\"type\":\"sound\",\"sound\":\"bell\"}";
+        var sc = scen("", "", "", trg("t1", true, "", acts));
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);   // lần hai: trigger "một lần" không được chạy lại
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == gold0 + 50, "giveRes chạy sai số lần: " + gold0 + " -> " + com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD));
+        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).age(o) == 2, "setAge không đặt được Castle Age");
+        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).has(o, "zz_tech"), "research không ghi tech");
+        h.assertTrue(st.flags.getOrDefault("c", 0) == 2, "setFlag add chạy sai số lần: " + st.flags.get("c"));
+        var ob = st.objectives.get("m1");
+        h.assertTrue(ob != null && ob.goal == 20 && "kills_8".equals(ob.flag) && ob.state == 0, "mục tiêu đếm số không được tạo đúng");
+        h.assertTrue(com.aoe2mod.diplomacy.DiplomacyData.get(srv).allied(com.aoe2mod.game.ScenarioData.syntheticOwner(7), o), "diplomacy ally không có tác dụng");
+        // lặp lại: once=false chạy mỗi nhịp
+        var st2 = new com.aoe2mod.game.ScenarioState();
+        var rep = scen("", "", "", trg("r", false, "", "{\"type\":\"setFlag\",\"name\":\"n\",\"op\":\"add\",\"n\":1}"));
+        for (int i = 0; i < 3; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, rep, st2, i);
+        h.assertTrue(st2.flags.getOrDefault("n", 0) == 3, "trigger lặp phải chạy 3 lần, thực tế " + st2.flags.get("n"));
+        // trigger điều khiển trigger: t2 đang tắt sẵn; t1 bật nó; sau đó t2 chạy
+        var st3 = new com.aoe2mod.game.ScenarioState();
+        String t2 = "{\"id\":\"t2\",\"name\":\"t2\",\"enabled\":false,\"once\":true,\"conditions\":[],\"actions\":[{\"type\":\"setFlag\",\"name\":\"t2ran\",\"op\":\"set\",\"n\":1}]}";
+        var chain = scen("", "", "", trg("t1", true, "{\"type\":\"flag\",\"name\":\"go\",\"op\":\">=\",\"n\":1}", "{\"type\":\"trigger\",\"id\":\"t2\",\"op\":\"enable\",\"delay\":0}") + "," + t2);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 1);
+        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 0, "t2 tắt sẵn mà vẫn chạy");
+        st3.flags.put("go", 1);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 2);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 3);
+        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 1, "t2 không chạy sau khi được bật");
+        // thắng / thua dừng mọi trigger sau đó
+        var st4 = new com.aoe2mod.game.ScenarioState();
+        var end = scen("", "", "", trg("a", true, "", "{\"type\":\"result\",\"value\":\"lose\",\"text\":\"thua\"}") + "," + trg("b", true, "", "{\"type\":\"setFlag\",\"name\":\"after\",\"op\":\"set\",\"n\":1}"));
+        com.aoe2mod.game.ScenarioRuntime.run(srv, end, st4, 1);
+        h.assertTrue(st4.result == 2, "result lose không đặt kết quả thua");
+        h.assertTrue(st4.flags.getOrDefault("after", 0) == 0, "trigger sau result vẫn chạy");
+        com.aoe2mod.tech.PlayerTechData.setAge(srv, o, 0);
+        h.succeed();
+    }
+
+    private static com.aoe2mod.block.OwnedBlockEntity tcFor(GameTestHelper h, int slot, int rx, int rz) {
+        BlockPos core = h.absolutePos(new BlockPos(rx, 1, rz));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, com.aoe2mod.building.Building.TOWN_CENTER,
+                net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(slot), 0);
+        return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
+    }
+
+    /** AI làm việc theo trigger #1: lập đội (tốn tài nguyên), đội đi tới vùng khác theo lệnh attack, rồi đổi thế đánh và diệt đội. */
+    @GameTest(template = EMPTY, batch = SC, timeoutTicks = 1500)
+    public static void aiTriggerTeamMarches(GameTestHelper h) {
+        flat(h);
+        var srv = srv(h);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        tcFor(h, 2, 12, 20);
+        give(h, o, 1000);
+        com.aoe2mod.pop.PopData.setCapOverride(srv, o, 50);
+        String zones = zoneJson(h, "A", 3, 3, 6, 6) + "," + zoneJson(h, "B", 18, 3, 21, 6);
+        String tfs = "{\"id\":\"tf\",\"name\":\"tf\",\"units\":[{\"unit\":\"militia\",\"count\":3}]}";
+        String acts = "{\"type\":\"createTeam\",\"slot\":2,\"taskforce\":\"tf\",\"zone\":\"A\",\"team\":\"doi\"},{\"type\":\"teamOrder\",\"team\":\"doi\",\"order\":\"attack\",\"zone\":\"B\"}";
+        var sc = scen(zones, tfs, "", trg("go", true, "", acts));
+        var st = new com.aoe2mod.game.ScenarioState();
+        int food0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.FOOD);
+        BlockPos bc = h.absolutePos(new BlockPos(19, 1, 4));
+        double[] start = {-1};
+        h.succeedWhen(() -> {
+            com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, h.getTick() / 20);
+            var team = st.teams.get("doi");
+            h.assertTrue(team != null && team.size() == 3, "trigger chưa lập đủ 3 quân: " + (team == null ? "chưa có đội" : team.size()));
+            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.FOOD) < food0, "lập đội không trừ thức ăn");
+            double best = 1e9;
+            for (java.util.UUID id : team) {
+                var e = h.getLevel().getEntity(id);
+                h.assertTrue(e != null && e.isAlive(), "quân trong đội biến mất");
+                best = Math.min(best, Math.hypot(e.getX() - bc.getX() - .5, e.getZ() - bc.getZ() - .5));
+            }
+            if (start[0] < 0) start[0] = best;
+            h.assertTrue(best < 9.0D, "đội chưa tới vùng B (gần nhất cách " + (int) best + " khối, lúc đầu " + (int) start[0] + ")");
+        });
+    }
+
+    /** AI làm việc theo trigger #2: đổi thế đánh rồi diệt cả đội bằng hành động. */
+    @GameTest(template = EMPTY, batch = SC)
+    public static void aiTriggerStanceAndKill(GameTestHelper h) {
+        flat(h);
+        var srv = srv(h);
+        var a = soldier(h, 3, 4, 4); var b = soldier(h, 3, 6, 4);
+        var st = new com.aoe2mod.game.ScenarioState();
+        st.teams.put("doi", new java.util.ArrayList<>(java.util.List.of(a.getUUID(), b.getUUID())));
+        var sc = scen("", "", "", trg("s", true, "", "{\"type\":\"setStance\",\"team\":\"doi\",\"stance\":\"passive\"}")
+                + "," + trg("k", true, "{\"type\":\"flag\",\"name\":\"die\",\"op\":\">=\",\"n\":1}", "{\"type\":\"killTeam\",\"team\":\"doi\"}"));
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
+        h.assertTrue(a.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE && b.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE, "setStance không đổi thế đánh");
+        h.assertTrue(a.isAlive() && b.isAlive(), "killTeam chạy khi chưa đủ điều kiện");
+        st.flags.put("die", 1);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);
+        h.assertTrue(!a.isAlive() && !b.isAlive(), "killTeam không diệt đội");
+        h.succeed();
+    }
+
+    /** AI làm việc theo trigger #3: AI không tự làm gì cho tới khi trigger chia việc; sau đó dân đào vàng và kho vàng tăng. */
+    @GameTest(template = EMPTY, batch = SC, timeoutTicks = 1800)
+    public static void aiTriggerAssignsJobs(GameTestHelper h) {
+        flat(h);
+        var srv = srv(h);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(4);
+        tcFor(h, 4, 12, 14);
+        h.setBlock(new BlockPos(12, 1, 4), com.aoe2mod.registry.ModBlocks.DEPOSITS.get(com.aoe2mod.economy.DepositKind.GOLD).get());
+        java.util.List<VillagerUnit> vs = new java.util.ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(6 + i, 1, 8));
+            v.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(3));
+            vs.add(v);
+        }
+        String ai = "{\"slot\":4,\"enabled\":true,\"builders\":2,\"jobs\":{\"food\":0,\"wood\":0,\"gold\":0,\"stone\":0}}";
+        var sc = scen("", "", ai, trg("work", true, "{\"type\":\"flag\",\"name\":\"go\",\"op\":\">=\",\"n\":1}",
+                "{\"type\":\"aiJobs\",\"slot\":4,\"food\":0,\"wood\":0,\"gold\":100,\"stone\":0}"));
+        var st = new com.aoe2mod.game.ScenarioState();
+        int gold0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
+        h.succeedWhen(() -> {
+            long secs = h.getTick() / 20;
+            com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, secs);
+            if (h.getTick() < 40) {
+                for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.entity.Profession.IDLE, "AI giao việc khi trigger chưa cho phép (tỉ trọng 0)");
+                h.fail("chờ giai đoạn 2");
+            }
+            if (st.flags.getOrDefault("go", 0) == 0) { st.flags.put("go", 1); st.setDirty(); h.fail("vừa bật cờ, chờ dân nhận việc"); }
+            for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.entity.Profession.GOLD_MINER, "dân chưa được giao đào vàng: " + v.getProfession());
+            int now = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
+            h.assertTrue(now > gold0, "dân đã được giao việc nhưng kho vàng chưa tăng (" + gold0 + " -> " + now + ")");
+        });
+    }
+
+    /** AI làm việc theo trigger #4: trigger đặt công trình trong vùng, công trường xuất hiện và dân của AI được cử đi xây. */
+    @GameTest(template = EMPTY, batch = SC, timeoutTicks = 900)
+    public static void aiTriggerBuildsFoundation(GameTestHelper h) {
+        flat(h);
+        var srv = srv(h);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(5);
+        tcFor(h, 5, 18, 18);
+        give(h, o, 600);
+        java.util.List<VillagerUnit> vs = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3 + i, 1, 12));
+            v.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(4));
+            vs.add(v);
+        }
+        String ai = "{\"slot\":5,\"enabled\":true,\"builders\":2,\"jobs\":{\"food\":0,\"wood\":0,\"gold\":0,\"stone\":0}}";
+        var sc = scen(zoneJson(h, "site", 4, 4, 8, 8), "", ai, trg("b", true, "", "{\"type\":\"aiBuild\",\"slot\":5,\"building\":\"house\",\"zone\":\"site\"}"));
+        var st = new com.aoe2mod.game.ScenarioState();
+        BlockPos centre = h.absolutePos(new BlockPos(6, 1, 6));
+        h.succeedWhen(() -> {
+            com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, h.getTick() / 20);
+            var site = com.aoe2mod.economy.AreaRegistry.activeSites(h.getLevel()).stream().filter(s -> o.equals(s.getOwner())).findFirst().orElse(null);
+            h.assertTrue(site != null, "chưa thấy công trường của AI (trigger aiBuild)");
+            h.assertTrue(site.getBlockPos().distSqr(centre) < 20 * 20, "công trường đặt xa vùng: " + site.getBlockPos());
+            h.assertTrue(vs.stream().anyMatch(v -> site.getBlockPos().equals(v.getBuildSite())), "dân của AI chưa được cử đi xây công trường");
+        });
+    }
+
+    /** AI làm việc theo trigger #5: bật cheat tài nguyên bằng trigger thì kho tăng đều, tắt thì dừng. */
+    @GameTest(template = EMPTY, batch = SC)
+    public static void aiTriggerCheatOnOff(GameTestHelper h) {
+        var srv = srv(h);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        String ai = "{\"slot\":1,\"enabled\":true,\"cheat\":false,\"cheatRate\":120,\"jobs\":{\"food\":0,\"wood\":0,\"gold\":0,\"stone\":0}}";
+        var sc = scen("", "", ai, trg("on", true, "{\"type\":\"flag\",\"name\":\"on\",\"op\":\">=\",\"n\":1}", "{\"type\":\"aiCheat\",\"slot\":1,\"on\":true,\"rate\":120}")
+                + "," + trg("off", true, "{\"type\":\"flag\",\"name\":\"off\",\"op\":\">=\",\"n\":1}", "{\"type\":\"aiCheat\",\"slot\":1,\"on\":false}"));
+        var st = new com.aoe2mod.game.ScenarioState();
+        var gold = com.aoe2mod.economy.ResourceType.GOLD;
+        int g0 = com.aoe2mod.game.Economy.get(srv, o, gold);
+        for (int i = 0; i < 30; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) == g0, "cheat đang tắt mà kho vẫn tăng");
+        st.flags.put("on", 1);
+        for (int i = 30; i < 90; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
+        int g1 = com.aoe2mod.game.Economy.get(srv, o, gold);
+        h.assertTrue(g1 >= g0 + 100, "bật cheat 60 nhịp phải tăng ~120 vàng, thực tế " + (g1 - g0));
+        st.flags.put("off", 1);
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 90);
+        int g2 = com.aoe2mod.game.Economy.get(srv, o, gold);
+        for (int i = 91; i < 130; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) <= g2 + 4, "tắt cheat rồi kho vẫn tăng");
+        h.succeed();
+    }
 }
