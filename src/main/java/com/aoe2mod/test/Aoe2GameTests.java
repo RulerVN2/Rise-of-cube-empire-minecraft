@@ -166,7 +166,9 @@ public class Aoe2GameTests {
         u.setRally(abs);
         u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5) <= 9.0D,
-                "chưa tới đích: " + u.blockPosition() + " -> " + abs + " cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5)))));
+                "chưa tới đích: " + u.blockPosition() + " -> " + abs + " vehicle=" + (u.getVehicle() == null ? "none" : u.getVehicle().getType().toShortString() + "@" + u.getVehicle().blockPosition())
+                        + " cmd=" + u.getCommand() + " navDone=" + u.getNavigation().isDone() + " path=" + (u.getNavigation().getPath() == null ? "null" : "reach=" + u.getNavigation().getPath().canReach() + " n=" + u.getNavigation().getPath().getNodeCount())
+                        + " follow=" + u.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) + " cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5)))));
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 600)
