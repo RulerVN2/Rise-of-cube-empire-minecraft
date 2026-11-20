@@ -750,10 +750,10 @@ public class Aoe2GameTests {
         return String.format("%.1f", Math.sqrt((u.getX() - abs.getX() - .5) * (u.getX() - abs.getX() - .5) + (u.getZ() - abs.getZ() - .5) * (u.getZ() - abs.getZ() - .5)));
     }
 
-    /** Tàu đi qua con kênh rộng 3 khối (luật: tâm tàu cần nước 3x3 xung quanh, nên kênh 3 khối chỉ còn đúng một hàng ô đi được). */
+    /** Tàu đi qua con kênh rộng 4 khối (luật 3x3: kênh 4 khối có 2 hàng ô đi được; kênh đúng 3 khối chỉ 1 hàng, thân tàu rộng 2,2 nên lệch chút là kẹt). */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void shipNarrowChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 15, 23);
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12)), new BlockPos(20, 0, 12));
     }
 

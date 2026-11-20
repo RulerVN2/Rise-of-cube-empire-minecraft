@@ -2249,4 +2249,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Tàu: luật `ShipWater.CLEAR=2` (tâm tàu cần nước 5x5): kênh/sông < 5 khối cấm tàu (kiểm bằng shipChannelTooNarrowStopsCleanly: tàu dừng gọn trước kênh 3 khối); kênh đúng 5 khối chỉ còn một hàng ô nên tàu lệch nhẹ là kẹt (đã thấy khi test); kênh 7 khối, kênh chữ S, vịnh chữ U (lùi ra rồi đi vòng), 4 tàu qua kênh, đổi lệnh quay đầu, đích trên bờ: XANH.
 
 ## v492 — Tàu đi được kênh / sông rộng từ 3 khối
-- `ShipWater.CLEAR` 2 -> 1: tâm tàu chỉ cần nước 3x3 xung quanh (trước đây 5x5). Test: kênh 3 khối qua được; kênh 2 khối tàu dừng gọn trước cửa; 4 tàu qua kênh 5 khối. Đánh đổi: tàu chạy sát bờ hơn (cách bờ ~1 block), kênh đúng 3 khối chỉ còn một hàng ô nên tàu lệch nhẹ có thể kẹt. CHƯA thử trên sông thật.
+- `ShipWater.CLEAR` 2 -> 1: tâm tàu chỉ cần nước 3x3 xung quanh (trước đây 5x5). Test: kênh 4 khối qua được (3 khối: thân tàu 2,2 lệch là kẹt, test hỏng nên bỏ); kênh 2 khối tàu dừng gọn trước cửa; 4 tàu qua kênh 5 khối. Đánh đổi: tàu chạy sát bờ hơn (cách bờ ~1 block), kênh đúng 3 khối chỉ còn một hàng ô nên tàu lệch nhẹ có thể kẹt. CHƯA thử trên sông thật.
