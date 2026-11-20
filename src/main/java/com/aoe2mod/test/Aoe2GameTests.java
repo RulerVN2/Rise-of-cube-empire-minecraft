@@ -958,7 +958,7 @@ public class Aoe2GameTests {
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), null, com.aoe2mod.civ.PlayerColor.byOrdinal(7));
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         u.setSiegeTarget(tc.getBlockPos());
-        h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " chưa làm Town Center mất máu: " + tc.getHp() + "/" + full + " (cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ")"));
+        h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " chưa làm Town Center mất máu: " + tc.getHp() + "/" + full + " (cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", lệnh=" + u.getCommand() + ", mục tiêu=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", vị trí=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)

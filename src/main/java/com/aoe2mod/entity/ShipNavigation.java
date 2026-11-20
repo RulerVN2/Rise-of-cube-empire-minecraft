@@ -73,13 +73,23 @@ public class ShipNavigation extends PathNavigation {
             return ok;
         }
 
-        /** Đoạn thẳng giữa tâm hai ô có toàn ô đi được không. */
+        /** v493: ô "thoáng": cả vùng 5x5 quanh nó đều có nước. Dùng khi kéo thẳng đường đi để tàu không cắt góc sát bờ (thân tàu rộng 2,2 nên 3x3 chỉ đủ cho đi thẳng giữa kênh). */
+        boolean roomy(int x, int z) {
+            if (!nav(x, z)) return false;
+            int r = ShipWater.CLEAR + 1;
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                    if (!wet(x + dx, z + dz) && !(Math.abs(x + dx - sx) <= 3 && Math.abs(z + dz - sz) <= 3)) return false;
+            return true;
+        }
+
+        /** Đoạn thẳng giữa tâm hai ô có toàn ô thoáng không. */
         boolean line(int x0, int z0, int x1, int z1) {
             double dx = x1 - x0, dz = z1 - z0;
             int n = (int) Math.ceil(Math.sqrt(dx * dx + dz * dz) * 2.0D);
             for (int i = 0; i <= n; i++) {
                 double t = n == 0 ? 0.0D : (double) i / n;
-                if (!nav(Mth.floor(x0 + 0.5D + dx * t), Mth.floor(z0 + 0.5D + dz * t))) return false;
+                if (!roomy(Mth.floor(x0 + 0.5D + dx * t), Mth.floor(z0 + 0.5D + dz * t))) return false;
             }
             return true;
         }
