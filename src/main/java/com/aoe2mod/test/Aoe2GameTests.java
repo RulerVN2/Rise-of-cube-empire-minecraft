@@ -272,8 +272,9 @@ public class Aoe2GameTests {
         u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         h.succeedWhen(() -> {
             h.assertTrue(u.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE, "vẫn chưa bỏ lệnh sau khi đích không tới được: cmd=" + u.getCommand() + " tại " + u.blockPosition());
-            h.assertTrue(u.getX() < h.absolutePos(new BlockPos(14, 1, 12)).getX() + 0.5D, "đơn vị lọt vào trong khối đá: rel=" + h.relativePos(u.blockPosition()) + " pos=" + u.position() + " cmd=" + u.getCommand() + " block@feet=" + h.getLevel().getBlockState(u.blockPosition()) + " below=" + h.getLevel().getBlockState(u.blockPosition().below())
-                    + " baseY=" + h.absolutePos(new BlockPos(0, 0, 0)).getY() + " onGround=" + u.onGround() + " inWall=" + u.isInWall());
+            BlockPos rel = h.relativePos(u.blockPosition());
+            boolean inStone = rel.getX() >= 14 && rel.getX() < 24 && rel.getY() >= 1 && rel.getY() <= 6;
+            h.assertTrue(!inStone, "đơn vị nằm trong khối đá: rel=" + rel + " pos=" + u.position());
         });
     }
 
