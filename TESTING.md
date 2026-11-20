@@ -2222,3 +2222,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Test: đồng trống, khe tường 1 block, rừng thân gỗ khe 1 block, bậc thang lên cao nguyên, đi vòng Town Center, kỵ binh qua khe 2/3/4 block, đường vòng dài dọc tường (bộ binh + kỵ binh).
 - Lỗi tìm thấy và đã sửa: người cưỡi dùng navigation của NGỰA (Mob.getNavigation) và ngựa vanilla có tầm tìm đường 16, nên kỵ binh không vòng qua được vật cản cách đích > ~16 block (đứng sát tường rồi dừng). Giờ ngựa có tầm 64; bộ binh / dân làng cũng nâng từ 32 lên 64 (đường vòng dài hơn ~30 block bị cắt).
 - Chưa test: nước / hồ, vách đá lớn, đám đông chen nhau, tàu thuyền, địa hình thật của map.
+
+## v484 — thêm test tìm đường (26/26 xanh)
+- Ao nước chắn đường (bộ binh đi vòng, không lội), 20 bộ binh qua khe 2 block (>= 18 tới nơi), tàu Galley đi vòng đảo: đều xanh.
+- Vách đá không có lối lên: đơn vị bỏ lệnh (IDLE) và không chui vào đá; nhưng vị trí cuối của nó nằm ngoài vùng test (toạ độ tương đối lạ), nên coi kết quả này là chưa chắc.
+- Chưa test: địa hình thật của map, cầu / bến tàu / cảng, nhiều tàu chen nhau, kỵ binh đông chen khe.
