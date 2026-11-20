@@ -393,6 +393,12 @@ public class OwnedBlockEntity extends BlockEntity {
     public static String spawnTrained(net.minecraft.server.level.ServerLevel level, BlockPos core,
                                        net.minecraft.server.level.ServerPlayer owner, String id) {
         net.minecraft.world.entity.Mob[] made = new net.minecraft.world.entity.Mob[1];
+        return spawnTrainedMob(level, core, owner, id, made);
+    }
+
+    /** Như spawnTrained, và out[0] là thực thể vừa tạo (GameTest dùng để theo dõi lính ra theo điểm tập hợp). */
+    public static String spawnTrainedMob(net.minecraft.server.level.ServerLevel level, BlockPos core,
+                                          net.minecraft.server.level.ServerPlayer owner, String id, net.minecraft.world.entity.Mob[] made) {
         String resolved = spawnAt(level, findExit(level, core), owner, id, made);
         if (made[0] instanceof com.aoe2mod.entity.TradeCartEntity cart) cart.setHome(core);
         if (made[0] != null && level.getBlockEntity(core) instanceof OwnedBlockEntity be && be.rally != null) {

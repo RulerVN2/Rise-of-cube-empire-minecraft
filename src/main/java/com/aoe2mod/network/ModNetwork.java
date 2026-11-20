@@ -223,8 +223,8 @@ public final class ModNetwork {
                         t.setStance(com.aoe2mod.unit.UnitStance.byOrdinal(m.action - STANCE_BASE));
                     } else {
                         com.aoe2mod.unit.UnitCommand c = com.aoe2mod.unit.UnitCommand.byOrdinal(m.action);
-                        if (c == com.aoe2mod.unit.UnitCommand.MOVE) t.setRally(p.blockPosition());
-                        t.setCommand(c);
+                        if (c == com.aoe2mod.unit.UnitCommand.MOVE) t.orderMove(p.blockPosition());
+                        else t.setCommand(c);
                     }
                 }
                 p.displayClientMessage(Component.translatable(m.action == DISBAND ? "message.aoe2.unit.disbanded"

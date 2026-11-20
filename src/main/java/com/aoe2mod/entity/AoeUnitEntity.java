@@ -803,6 +803,13 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public UnitCommand getCommand() { return UnitCommand.byOrdinal(this.entityData.get(DATA_COMMAND)); }
 
+    /** Lệnh "đi tới": bỏ mục tiêu đang đánh rồi mới đặt điểm đến (trước đây lính đang giao chiến nhận lệnh đi nhưng vẫn đứng đánh tới khi mục tiêu chết). */
+    public void orderMove(net.minecraft.core.BlockPos to) {
+        setTarget(null);
+        setRally(to);
+        setCommand(UnitCommand.MOVE);
+    }
+
     public void setCommand(UnitCommand command) {
         if (isPlanted()) return;                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
         this.entityData.set(DATA_COMMAND, command.ordinal());

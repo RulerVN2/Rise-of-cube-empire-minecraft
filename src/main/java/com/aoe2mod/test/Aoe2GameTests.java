@@ -706,4 +706,220 @@ public class Aoe2GameTests {
         h.assertTrue(st.objectives.get("b").state == 1, "mục tiêu đếm số không tự hoàn thành khi đạt 3/3");
         h.succeed();
     }
+
+    // ================================================================== lỗi tiềm năng (v489)
+    private static void setStance(GameTestHelper h, int a, int b, com.aoe2mod.diplomacy.Stance s) {
+        var d = com.aoe2mod.diplomacy.DiplomacyData.get(srv(h));
+        var o1 = com.aoe2mod.game.ScenarioData.syntheticOwner(a); var o2 = com.aoe2mod.game.ScenarioData.syntheticOwner(b);
+        d.set(o1, o2, s); d.set(o2, o1, s);
+    }
+
+    /** Cung thủ bắn Dummy Target phía sau một đơn vị đứng chắn đường: tên không được trúng người chắn (cùng chủ hoặc đồng minh). */
+    private static void arrowLine(GameTestHelper h, int shooterSlot, int blockerSlot) {
+        floor(h);
+        if (blockerSlot != shooterSlot) setStance(h, shooterSlot, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ARCHER).get(), new BlockPos(3, 1, 12));
+        archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(shooterSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(7, 1, 12));
+        blocker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(blockerSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        blocker.setNoAi(true);
+        var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(14, 1, 12));
+        h.succeedWhen(() -> {
+            if (blocker.getHealth() < blocker.getMaxHealth() - 0.01F) throw new IllegalStateException("tên trúng đơn vị đứng chắn (" + (blockerSlot == shooterSlot ? "cùng chủ" : "đồng minh") + "): máu " + blocker.getHealth() + "/" + blocker.getMaxHealth());
+            h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"),
+                    "tên chưa tới được Dummy phía sau người chắn (máu " + dummy.getHealth() + ", cung thủ mục tiêu=" + archer.getTarget() + ")");
+        });
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 700)
+    public static void arrowsPassThroughOwnUnit(GameTestHelper h) { arrowLine(h, 1, 1); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 700)
+    public static void arrowsPassThroughAlliedUnit(GameTestHelper h) { arrowLine(h, 1, 5); }
+
+    // ---- tàu
+    private static void pool(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = -3; y <= 0; y++) h.setBlock(new BlockPos(x, y, z), WATER);
+    }
+    private static void stone(GameTestHelper h, int x0, int x1, int z0, int z1) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int y = -3; y <= 1; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+    }
+    private static void moveOrder(GameTestHelper h, com.aoe2mod.entity.AoeUnitEntity u, BlockPos rel) { u.orderMove(h.absolutePos(rel)); }
+    private static String dist(com.aoe2mod.entity.AoeUnitEntity u, BlockPos abs) {
+        return String.format("%.1f", Math.sqrt((u.getX() - abs.getX() - .5) * (u.getX() - abs.getX() - .5) + (u.getZ() - abs.getZ() - .5) * (u.getZ() - abs.getZ() - .5)));
+    }
+
+    /** Tàu đi qua con kênh rộng 3 khối giữa hai bờ. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void shipNarrowChannel(GameTestHelper h) {
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12)), new BlockPos(20, 0, 12));
+    }
+
+    /** Kênh uốn chữ S (hai bức tường so le): tàu phải rẽ ngược lên xuống. */
+    @GameTest(template = EMPTY, timeoutTicks = 2400)
+    public static void shipWindingCanal(GameTestHelper h) {
+        pool(h); stone(h, 8, 9, 0, 15); stone(h, 16, 17, 8, 23);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 4)), new BlockPos(21, 0, 20));
+    }
+
+    /** Tàu nằm trong vịnh hình chữ U, đích ở phía sau lưng vịnh: phải lùi ra rồi đi vòng. */
+    @GameTest(template = EMPTY, timeoutTicks = 2400)
+    public static void shipBayBackOut(GameTestHelper h) {
+        pool(h); stone(h, 6, 15, 4, 5); stone(h, 6, 15, 18, 19); stone(h, 14, 15, 4, 19);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(9, 0, 12)), new BlockPos(21, 0, 12));
+    }
+
+    /** Đích nằm trên bờ: tàu phải dừng gần bờ (không kẹt lặp lại mãi hoặc quay vòng). */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void shipTargetOnLandStopsAtShore(GameTestHelper h) {
+        pool(h); stone(h, 16, 23, 0, 23);
+        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
+        BlockPos abs = h.absolutePos(new BlockPos(20, 1, 12));
+        moveOrder(h, ship, new BlockPos(20, 1, 12));
+        h.succeedWhen(() -> h.assertTrue(ship.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE && Double.parseDouble(dist(ship, abs)) <= 8.0D,
+                "tàu chưa dừng sát bờ: cách đích " + dist(ship, abs) + ", lệnh " + ship.getCommand()));
+    }
+
+    /** Bốn tàu cùng đi qua một con kênh hẹp: không kẹt cứng. */
+    @GameTest(template = EMPTY, timeoutTicks = 2800)
+    public static void shipsCrowdChannel(GameTestHelper h) {
+        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 14, 23);
+        var ships = new java.util.ArrayList<com.aoe2mod.entity.AoeUnitEntity>();
+        for (int i = 0; i < 4; i++) { var s = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 8 + i * 3)); ships.add(s); moveOrder(h, s, new BlockPos(20, 0, 12)); }
+        BlockPos abs = h.absolutePos(new BlockPos(20, 0, 12));
+        h.succeedWhen(() -> {
+            for (var s : ships) h.assertTrue(Double.parseDouble(dist(s, abs)) <= 7.0D,
+                    "tàu chưa qua kênh: " + s.blockPosition() + " cách đích " + dist(s, abs));
+        });
+    }
+
+    /** Đổi lệnh giữa chừng: đang đi sang phải thì quay đầu về trái. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void shipReversesOnNewOrder(GameTestHelper h) {
+        pool(h);
+        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(6, 0, 12));
+        BlockPos west = h.absolutePos(new BlockPos(2, 0, 12));
+        moveOrder(h, ship, new BlockPos(22, 0, 12));
+        boolean[] turned = {false};
+        h.succeedWhen(() -> {
+            if (!turned[0]) { h.assertTrue(h.getTick() >= 50, "chờ tàu chạy"); turned[0] = true; moveOrder(h, ship, new BlockPos(2, 0, 12)); }
+            h.assertTrue(Double.parseDouble(dist(ship, west)) <= 4.0D, "tàu chưa quay về hướng mới: cách " + dist(ship, west) + ", lệnh " + ship.getCommand());
+        });
+    }
+
+    // ---- độ trễ lệnh
+    private static final int LATENCY_TICKS = 10;
+
+    /** Từ lúc ra lệnh đi tới lúc đơn vị thực sự di chuyển >= 0.6 block không được quá `limit` tick. */
+    private static void latencyOf(GameTestHelper h, com.aoe2mod.unit.UnitType type, BlockPos from, BlockPos to, boolean water, int limit) {
+        if (water) pool(h); else floor(h);
+        var u = mover(h, type, from);
+        double[] st = new double[3];
+        int[] issued = {-1};
+        h.succeedWhen(() -> {
+            if (issued[0] < 0) {
+                h.assertTrue(h.getTick() >= 20, "chờ đơn vị ổn định");
+                st[0] = u.getX(); st[1] = u.getZ(); issued[0] = h.getTick();
+                moveOrder(h, u, to);
+            }
+            double moved = Math.hypot(u.getX() - st[0], u.getZ() - st[1]);
+            int dt = h.getTick() - issued[0];
+            if (moved < 0.6D && dt > limit) throw new IllegalStateException(type.id + ": sau " + dt + " tick kể từ lệnh mới di chuyển " + String.format("%.2f", moved) + " block (cho phép " + limit + " tick), lệnh=" + u.getCommand() + " navDone=" + u.getNavigation().isDone());
+            h.assertTrue(moved >= 0.6D, "chưa di chuyển");
+        });
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void latencyInfantry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void latencyCavalry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.ARCHER, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void latencyShip(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12), new BlockPos(20, 0, 12), true, 20); }
+
+    /** Lính đang giao chiến (có mục tiêu) nhận lệnh đi phải bỏ trận và rời đi ngay, không đứng đánh tới khi mục tiêu chết. */
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void latencyMoveWhileFighting(GameTestHelper h) {
+        floor(h);
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.HIRDMAN).get(), new BlockPos(6, 1, 6));
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(9, 1, 6));
+        BlockPos far = h.absolutePos(new BlockPos(6, 1, 22));
+        int[] issued = {-1};
+        h.succeedWhen(() -> {
+            if (issued[0] < 0) {
+                h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "chờ lính bắt đầu đánh");
+                issued[0] = h.getTick();
+                u.orderMove(far);                                   // đúng đường lệnh của bảng lệnh / RTS
+            }
+            int dt = h.getTick() - issued[0];
+            double away = Math.hypot(u.getX() - dummy.getX(), u.getZ() - dummy.getZ());
+            if (away < 4.0D && dt > 25) throw new IllegalStateException("lính vẫn đứng đánh " + dt + " tick sau lệnh đi (cách Dummy " + String.format("%.1f", away) + ", mục tiêu=" + u.getTarget() + ", lệnh=" + u.getCommand() + ")");
+            h.assertTrue(away >= 6.0D, "chưa rời trận");
+        });
+    }
+
+    // ---- điểm tập hợp (waypoint)
+    private static void rallyTest(GameTestHelper h, com.aoe2mod.building.Building b, String unitId, BlockPos rallyRel, Runnable setup, int timeout) {
+        var level = h.getLevel();
+        var p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        floor(h);
+        if (setup != null) setup.run();
+        BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(level, core, b, net.minecraft.world.level.block.Rotation.NONE, p.getUUID(), 0);
+        var be = (com.aoe2mod.block.OwnedBlockEntity) level.getBlockEntity(core);
+        BlockPos rally = h.absolutePos(rallyRel);
+        be.setRally(rally);
+        net.minecraft.world.entity.Mob[] made = new net.minecraft.world.entity.Mob[1];
+        com.aoe2mod.block.OwnedBlockEntity.spawnTrainedMob(level, core, p, unitId, made);
+        h.assertTrue(made[0] != null, "không tạo được " + unitId);
+        var mob = made[0];
+        h.succeedWhen(() -> h.assertTrue(Math.hypot(mob.getX() - rally.getX() - .5, mob.getZ() - rally.getZ() - .5) <= 4.0D,
+                unitId + " không ra tới điểm tập hợp " + rally + ": đang ở " + mob.blockPosition() + ", cách " + String.format("%.1f", Math.hypot(mob.getX() - rally.getX() - .5, mob.getZ() - rally.getZ() - .5))
+                        + (mob instanceof com.aoe2mod.entity.AoeUnitEntity u ? ", lệnh=" + u.getCommand() + ", rally=" + u.getRally() : "")));
+    }
+
+    /** Điểm tập hợp ngoài trời phía đông công trình. */
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void rallyOpenField(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(21, 1, 12), null, 900); }
+
+    /** Điểm tập hợp ở bốn góc / phía sau công trình: lính phải đi vòng qua công trình. */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void rallyBehindBuilding(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
+        BlockPos exit = com.aoe2mod.building.BuildingExits.exitFor(level, core, com.aoe2mod.economy.AreaKind.BARRACKS);
+        int dx = Integer.signum(exit.getX() - core.getX()), dz = Integer.signum(exit.getZ() - core.getZ());
+        BlockPos rel0 = h.relativePos(core);
+        int rx = Math.max(1, Math.min(22, rel0.getX() - dx * 9)), rz = Math.max(1, Math.min(22, rel0.getZ() - dz * 9));
+        // lưu ý: exitFor chạy trước khi dựng công trình nên chỉ là ước lượng hướng cửa; đích luôn nằm ngoài vùng chiếm
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(rx, 1, rz), null, 1200);
+    }
+
+    /** Điểm tập hợp nằm sau bức tường chỉ có một khe: lính phải tìm khe để ra. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void rallyThroughWallGap(GameTestHelper h) {
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 4), () -> {
+            for (int x = 19; x <= 19; x++) for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 20) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        }, 1500);
+    }
+
+    /** Điểm tập hợp ở góc xa nhất của khu thử (đường dài chéo). */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void rallyDiagonalFar(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 22), null, 1200); }
+
+    /** Kỵ binh từ Stable ra theo điểm tập hợp (ngựa + người). */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void rallyCavalryFromStable(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.STABLE, "knight", new BlockPos(21, 1, 5), null, 1200); }
+
+    /** Cung thủ từ Archery Range ra theo điểm tập hợp. */
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void rallyArcherFromRange(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.ARCHERY_RANGE, "archer", new BlockPos(3, 1, 20), null, 1200); }
 }

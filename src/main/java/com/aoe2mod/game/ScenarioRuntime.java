@@ -436,8 +436,7 @@ public final class ScenarioRuntime {
 
     private static void go(ServerLevel ow, AoeUnitEntity u, BlockPos xz) {
         int y = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xz.getX(), xz.getZ());
-        u.setRally(new BlockPos(xz.getX(), y, xz.getZ()));
-        u.setCommand(UnitCommand.MOVE);
+        u.orderMove(new BlockPos(xz.getX(), y, xz.getZ()));
     }
 
     // ------------------------------------------------------------------ đặt foundation cho AI
