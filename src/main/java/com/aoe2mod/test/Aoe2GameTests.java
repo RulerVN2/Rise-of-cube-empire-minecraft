@@ -821,11 +821,11 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> {
             if (issued[0] < 0) {
                 h.assertTrue(h.getTick() >= 20, "chờ đơn vị ổn định");
-                st[0] = u.getX(); st[1] = u.getZ(); issued[0] = h.getTick();
+                st[0] = u.getX(); st[1] = u.getZ(); issued[0] = (int) h.getTick();
                 moveOrder(h, u, to);
             }
             double moved = Math.hypot(u.getX() - st[0], u.getZ() - st[1]);
-            int dt = h.getTick() - issued[0];
+            int dt = (int) h.getTick() - issued[0];
             if (moved < 0.6D && dt > limit) throw new IllegalStateException(type.id + ": sau " + dt + " tick kể từ lệnh mới di chuyển " + String.format("%.2f", moved) + " block (cho phép " + limit + " tick), lệnh=" + u.getCommand() + " navDone=" + u.getNavigation().isDone());
             h.assertTrue(moved >= 0.6D, "chưa di chuyển");
         });
@@ -856,10 +856,10 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> {
             if (issued[0] < 0) {
                 h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "chờ lính bắt đầu đánh");
-                issued[0] = h.getTick();
+                issued[0] = (int) h.getTick();
                 u.orderMove(far);                                   // đúng đường lệnh của bảng lệnh / RTS
             }
-            int dt = h.getTick() - issued[0];
+            int dt = (int) h.getTick() - issued[0];
             double away = Math.hypot(u.getX() - dummy.getX(), u.getZ() - dummy.getZ());
             if (away < 4.0D && dt > 25) throw new IllegalStateException("lính vẫn đứng đánh " + dt + " tick sau lệnh đi (cách Dummy " + String.format("%.1f", away) + ", mục tiêu=" + u.getTarget() + ", lệnh=" + u.getCommand() + ")");
             h.assertTrue(away >= 6.0D, "chưa rời trận");
