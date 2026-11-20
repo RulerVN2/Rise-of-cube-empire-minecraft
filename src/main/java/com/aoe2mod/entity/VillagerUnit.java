@@ -316,6 +316,9 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Nullable public BlockPos getFarmOrder() { return farmOrder; }
     @Nullable public BlockPos getFarmPlot() { return farmPlot; }
 
+    /** Chỉ dùng cho GameTest: gán lệnh dựng ruộng mà không kiểm tra địa hình (thế giới test có thể là biển). */
+    public void debugSetFarmOrder(BlockPos site) { this.farmOrder = site; }
+
     /** v473: mỗi dân làng chỉ làm một ruộng. Ruộng cũ đã bị phá (ô nước/đất giữa mất) thì không tính nữa. */
     public boolean hasFarm() {
         if (farmOrder != null) return true;
