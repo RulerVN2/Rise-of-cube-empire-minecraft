@@ -250,4 +250,22 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
+
+    /** TẠM chẩn đoán: so sánh đường đi của người cưỡi và của chính con ngựa. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void zzProbe(GameTestHelper h) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 20) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        com.aoe2mod.entity.AoeUnitEntity k = mover(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 6));
+        BlockPos dest = h.absolutePos(new BlockPos(20, 1, 6));
+        h.runAfterDelay(5, () -> {
+            var rp = k.getNavigation().createPath(dest, 0);
+            net.minecraft.world.entity.Mob horse = k.getVehicle() instanceof net.minecraft.world.entity.Mob m ? m : null;
+            var hp = horse == null ? null : horse.getNavigation().createPath(dest, 0);
+            String msg = "rider path=" + (rp == null ? "null" : "reach=" + rp.canReach() + " n=" + rp.getNodeCount()) + " riderY=" + k.getY() + " riderBB=" + k.getBbWidth() + "x" + k.getBbHeight()
+                    + " | horse path=" + (hp == null ? "null" : "reach=" + hp.canReach() + " n=" + hp.getNodeCount()) + " horseBB=" + (horse == null ? "-" : horse.getBbWidth() + "x" + horse.getBbHeight())
+                    + " horseNav=" + (horse == null ? "-" : horse.getNavigation().getClass().getSimpleName()) + " riderNav=" + k.getNavigation().getClass().getSimpleName();
+            h.fail(msg);
+        });
+    }
 }
