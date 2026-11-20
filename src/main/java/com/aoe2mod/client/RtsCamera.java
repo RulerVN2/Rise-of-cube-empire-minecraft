@@ -437,7 +437,9 @@ public final class RtsCamera {
             return;
         }
         if (!active) {
-            if (mc.screen == null && !ClientMatch.inLobby() && !userExited && autoDone && ++stuckTicks >= 20) {   // v286: ván đã chạy mà vẫn chưa vào camera RTS (cờ autoDone bị dùng hết sớm) => vào lại, trừ khi người chơi tự thoát bằng G
+            if (mc.screen != null) stuckTicks = 0;
+            if (mc.screen == null && !ClientMatch.inLobby() && autoDone && ++stuckTicks >= 10) {   // v493: kiểu RTS không thoát bằng G nên mọi lần camera tắt khi đang không có màn hình (vd. đóng menu Esc / cài đặt) đều tự vào lại sau nửa giây, không cần bấm G
+                  // v286: ván đã chạy mà vẫn chưa vào camera RTS (cờ autoDone bị dùng hết sớm) => vào lại, trừ khi người chơi tự thoát bằng G
                 stuckTicks = 0;
                 LOG.info("[aoe2 {}] RTS camera was not active during a running match (autoDone=true, no screen); opening it now", Aoe2Mod.BUILD);
                 mc.setScreen(new CommandScreen());

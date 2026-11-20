@@ -2250,3 +2250,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v492 — Tàu đi được kênh / sông rộng từ 3 khối
 - `ShipWater.CLEAR` 2 -> 1: tâm tàu chỉ cần nước 3x3 xung quanh (trước đây 5x5). Test: kênh 4 khối qua được (3 khối: thân tàu 2,2 lệch là kẹt, test hỏng nên bỏ); kênh 2 khối tàu dừng gọn trước cửa; 4 tàu qua kênh 5 khối. Đánh đổi: tàu chạy sát bờ hơn (cách bờ ~1 block), kênh đúng 3 khối chỉ còn một hàng ô nên tàu lệch nhẹ có thể kẹt. CHƯA thử trên sông thật.
+
+## v493 — RTS: không rơi đồ từ thú, Esc không thoát camera, thú không leo bí ngô; test sát thương công trình
+- Thú (Animal / WildGame) chết ở kiểu RTS không rơi vật phẩm và không rơi kinh nghiệm (thịt vẫn do dân nhận trực tiếp).
+- RtsCamera: kiểu RTS tự vào lại camera sau 0,5 giây nếu không có màn hình nào (đóng menu Esc / cài đặt), bỏ điều kiện `userExited`. CHƯA thử trong game (log của bạn không có dòng exit nào nên chưa tìm ra nguyên nhân gốc).
+- LeafGuard áp dụng cho cừu / thú săn: không đứng trên bí ngô / dưa / lá.
+- Test mới: lính cận chiến, cung, skirmisher, nỏ làm Town Center mất máu; tháp canh và lâu đài bắn trúng địch; mũi tên tháp không làm công trình địch mất máu (đúng luật AoE2).

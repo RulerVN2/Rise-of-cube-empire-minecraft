@@ -946,4 +946,62 @@ public class Aoe2GameTests {
     /** Cung thủ từ Archery Range ra theo điểm tập hợp. */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void rallyArcherFromRange(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.ARCHERY_RANGE, "archer", new BlockPos(3, 1, 20), null, 1200); }
+
+    // ---- sát thương lên công trình (v493)
+
+    private static void buildingHit(GameTestHelper h, String unitId, int timeout) {
+        flat(h);
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        var tc = tcFor(h, 2, 17, 12);
+        float full = tc.getHp();
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId(unitId)).get(), new BlockPos(4, 1, 12));
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        u.setSiegeTarget(tc.getBlockPos());
+        h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " chưa làm Town Center mất máu: " + tc.getHp() + "/" + full + " (cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ")"));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "militia", 900); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void archerDamagesBuilding(GameTestHelper h) { buildingHit(h, "archer", 900); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void skirmisherDamagesBuilding(GameTestHelper h) { buildingHit(h, "skirmisher", 900); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "crossbowman", 900); }
+
+    /** Tháp / lâu đài bắn đơn vị địch trong tầm (AoE2: tên tháp chỉ trúng đơn vị, không đánh công trình). */
+    private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe) {
+        flat(h);
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        BlockPos core = h.absolutePos(at);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, b, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(1), 0);
+        var enemy = soldier(h, 2, foe.getX(), foe.getZ());
+        enemy.setNoAi(true);
+        h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " chưa bắn trúng đơn vị địch: máu " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void castleShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.CASTLE, new BlockPos(11, 1, 11), new BlockPos(23, 1, 23)); }
+
+    /** Mũi tên tháp không được trúng công trình của địch (chỉ có công thành / lính mới đánh được công trình). */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void towerArrowsDoNotHurtEnemyBuilding(GameTestHelper h) {
+        flat(h);
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        BlockPos core = h.absolutePos(new BlockPos(12, 1, 5));
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, com.aoe2mod.building.Building.WATCH_TOWER, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(1), 0);
+        var tc = tcFor(h, 2, 12, 17);
+        float full = tc.getHp();
+        h.runAfterDelay(300, () -> {
+            if (tc.getHp() < full - 0.01F) throw new IllegalStateException("tháp làm công trình địch mất máu: " + tc.getHp() + "/" + full);
+            h.succeed();
+        });
+    }
 }
