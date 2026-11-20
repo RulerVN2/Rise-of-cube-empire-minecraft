@@ -250,24 +250,4 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
-
-    /** TẠM chẩn đoán: ngựa trơn / bộ binh trơn / bộ binh cưỡi ngựa, cùng điểm xuất phát và đường vòng. */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
-    public static void zzProbe(GameTestHelper h) {
-        floor(h);
-        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 20) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
-        BlockPos dest = h.absolutePos(new BlockPos(20, 1, 6));
-        net.minecraft.world.entity.animal.horse.Horse horseAlone = h.spawn(net.minecraft.world.entity.EntityType.HORSE, new BlockPos(3, 1, 6));
-        com.aoe2mod.entity.AoeUnitEntity foot = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 7));
-        net.minecraft.world.entity.animal.horse.Horse mount = h.spawn(net.minecraft.world.entity.EntityType.HORSE, new BlockPos(3, 1, 8));
-        com.aoe2mod.entity.AoeUnitEntity rider = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 9));
-        rider.startRiding(mount, true);
-        h.runAfterDelay(5, () -> {
-            for (var m : new net.minecraft.world.entity.Mob[]{horseAlone, foot, rider})
-                m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64);
-            mount.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64);
-            java.util.function.Function<net.minecraft.world.entity.Mob, String> f = m -> { var p = m.getNavigation().createPath(dest, 0); return p == null ? "null" : p.canReach() + "/" + p.getNodeCount(); };
-            h.fail("ngựa trơn " + f.apply(horseAlone) + " | bộ binh trơn " + f.apply(foot) + " | bộ binh cưỡi: người " + f.apply(rider) + " ngựa " + f.apply(mount) + " riderPassenger=" + rider.isPassenger());
-        });
-    }
 }

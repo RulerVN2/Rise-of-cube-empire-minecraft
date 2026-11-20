@@ -1005,6 +1005,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         horse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(30.0D);
         horse.setHealth(30.0F);
         horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3375D);
+        horse.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64.0D);       // v483: người cưỡi dùng navigation của NGỰA (Mob.getNavigation), ngựa vanilla chỉ có tầm 16 nên kỵ binh không tìm được đường vòng
         Item armor = switch (getUnit().horseArmor) {
             case "leather" -> Items.LEATHER_HORSE_ARMOR;
             case "iron" -> Items.IRON_HORSE_ARMOR;
