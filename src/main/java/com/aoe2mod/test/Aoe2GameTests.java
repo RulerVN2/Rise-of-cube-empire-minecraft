@@ -614,11 +614,11 @@ public class Aoe2GameTests {
             long secs = h.getTick() / 20;
             com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, secs);
             if (h.getTick() < 40) {
-                for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.entity.Profession.IDLE, "AI giao việc khi trigger chưa cho phép (tỉ trọng 0)");
+                for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.IDLE, "AI giao việc khi trigger chưa cho phép (tỉ trọng 0)");
                 h.fail("chờ giai đoạn 2");
             }
             if (st.flags.getOrDefault("go", 0) == 0) { st.flags.put("go", 1); st.setDirty(); h.fail("vừa bật cờ, chờ dân nhận việc"); }
-            for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.entity.Profession.GOLD_MINER, "dân chưa được giao đào vàng: " + v.getProfession());
+            for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "dân chưa được giao đào vàng: " + v.getProfession());
             int now = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
             h.assertTrue(now > gold0, "dân đã được giao việc nhưng kho vàng chưa tăng (" + gold0 + " -> " + now + ")");
         });
