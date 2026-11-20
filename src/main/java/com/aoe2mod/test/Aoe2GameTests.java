@@ -250,4 +250,57 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
+
+    // ------------------------------------------------------------------ tìm đường: nước, vách đá, đám đông, tàu
+    private static final net.minecraft.world.level.block.Block WATER = net.minecraft.world.level.block.Blocks.WATER;
+
+    /** Ao nước chắn giữa bản đồ (chừa lối đi ở mép): bộ binh phải đi vòng, không lội nước. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathAroundPond(GameTestHelper h) {
+        floor(h);
+        for (int x = 9; x <= 15; x++) for (int z = 0; z <= 19; z++) h.setBlock(new BlockPos(x, 0, z), WATER);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+    }
+
+    /** Cao nguyên cao 6 không có lối lên: đích không tới được thì đơn vị phải dừng lại (IDLE), không lặp mãi. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void pathUnreachableCliffStops(GameTestHelper h) {
+        floor(h);
+        for (int x = 14; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = 1; y <= 6; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 12));
+        u.setRally(h.absolutePos(new BlockPos(20, 7, 12)));
+        u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
+        h.succeedWhen(() -> {
+            h.assertTrue(u.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE, "vẫn chưa bỏ lệnh sau khi đích không tới được: cmd=" + u.getCommand() + " tại " + u.blockPosition());
+            h.assertTrue(u.getX() < h.absolutePos(new BlockPos(14, 1, 12)).getX() + 0.5D, "đơn vị lọt vào trong khối đá: " + u.blockPosition());
+        });
+    }
+
+    /** 20 bộ binh cùng đi qua khe rộng 2 block: hầu hết phải tới được (không tắc nghẽn mãi). */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void pathCrowdThroughGap(GameTestHelper h) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 11 && z != 12) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        java.util.List<com.aoe2mod.entity.AoeUnitEntity> crowd = new java.util.ArrayList<>();
+        BlockPos dest = h.absolutePos(new BlockPos(20, 1, 12));
+        for (int i = 0; i < 20; i++) {
+            com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(2 + i % 4, 1, 8 + i / 4));
+            u.setRally(dest);
+            u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
+            crowd.add(u);
+        }
+        h.succeedWhen(() -> {
+            long near = crowd.stream().filter(u -> u.distanceToSqr(dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5) <= 49.0D).count();
+            h.assertTrue(near >= 18, "chỉ " + near + " / 20 tới gần đích (<= 7 block)");
+        });
+    }
+
+    /** Tàu đi vòng quanh một hòn đảo giữa vùng nước. */
+    @GameTest(template = EMPTY, timeoutTicks = 1500)
+    public static void pathShipAroundIsland(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = -3; y <= 0; y++) h.setBlock(new BlockPos(x, y, z), WATER);
+        for (int x = 10; x <= 14; x++) for (int z = 4; z <= 19; z++) for (int y = -3; y <= 1; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        com.aoe2mod.entity.AoeUnitEntity ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
+        goTo(h, ship, new BlockPos(20, 0, 12));
+    }
 }
