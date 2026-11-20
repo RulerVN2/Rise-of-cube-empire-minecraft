@@ -236,4 +236,16 @@ public class Aoe2GameTests {
         for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 19) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 17)), new BlockPos(20, 1, 17));
     }
+
+    private static void detour(GameTestHelper h, com.aoe2mod.unit.UnitType type, int gap, int startZ) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 17 + gap) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        goTo(h, mover(h, type, new BlockPos(3, 1, startZ)), new BlockPos(20, 1, startZ));
+    }
+
+    /** Đường vòng dài tới khe (đi dọc tường ~11 block): kỵ binh khe 2 / 3 / 4, bộ binh khe 2. */
+    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 2, 6); }
+    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
+    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
+    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
 }
