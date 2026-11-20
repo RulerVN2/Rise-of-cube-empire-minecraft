@@ -2227,3 +2227,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Ao nước chắn đường (bộ binh đi vòng, không lội), 20 bộ binh qua khe 2 block (>= 18 tới nơi), tàu Galley đi vòng đảo: đều xanh.
 - Vách đá không có lối lên: đơn vị bỏ lệnh (IDLE) và không chui vào đá; nhưng vị trí cuối của nó nằm ngoài vùng test (toạ độ tương đối lạ), nên coi kết quả này là chưa chắc.
 - Chưa test: địa hình thật của map, cầu / bến tàu / cảng, nhiều tàu chen nhau, kỵ binh đông chen khe.
+
+## v487 — Trigger mới, HUD Mục tiêu, GameTest trigger + AI
+- Điều kiện mới: Đã lên thời đại (`ageReached`), Đã nghiên cứu xong (`techDone`), Dân số (`population`), Số địch đã hạ (`kills`, đọc cờ `kills_<ô>` do `ScenarioKillEvents` ghi khi lính/dân của ô hạ địch không đồng minh), Số quân còn sống của đội (`teamCount`).
+- Hành động mới: Đặt thời đại (`setAge`), Cho công nghệ (`research`), Diệt cả đội (`killTeam`), Đổi thế đánh của đội (`setStance`), Phát âm thanh (`sound`: horn/bell/growl). Hành động Mục tiêu có thêm `goal` + `flag` (đếm tiến độ theo cờ, ví dụ `kills_1`).
+- HUD Mục tiêu (góc trên phải, `ObjectivesHud`): ➤ đang làm kèm (x/y), ✔ xong, ✘ thất bại; server gửi `ScenarioObjectives` mỗi khi danh sách đổi. CHƯA thấy trong game (CI không vẽ được HUD).
+- `ScenarioRuntime.run(server, sc, st, secs)` tách khỏi `tick` để GameTest chạy trigger trực tiếp; `ScenarioData.parseForTest`.
+- 8 GameTest mới (batch "scenario", 37/37 xanh): scenarioCondsBasic, scenarioCondsEntities, scenarioActionsBasic, aiTriggerTeamMarches (trigger lập đội, trừ tiền, đội đi tới vùng B), aiTriggerStanceAndKill, aiTriggerAssignsJobs (AI đứng yên tới khi trigger chia việc, rồi đào vàng, kho tăng), aiTriggerBuildsFoundation (công trường + dân đi xây), aiTriggerCheatOnOff.
+- Chưa test: HUD Mục tiêu, âm thanh, đếm kills trong giao tranh thật (chỉ test đọc cờ), AI trên map thật (test dùng sàn phẳng).
