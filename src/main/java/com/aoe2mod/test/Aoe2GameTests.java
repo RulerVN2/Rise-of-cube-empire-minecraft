@@ -212,11 +212,28 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(2, 1, 12)), new BlockPos(22, 1, 12));
     }
 
-    /** Kỵ binh (thân to hơn) đi qua khe rộng 2 block trên tường. */
-    @GameTest(template = EMPTY, timeoutTicks = 800)
-    public static void pathCavalryThroughWideGap(GameTestHelper h) {
+    private static void cavalryGap(GameTestHelper h, int gap) {
         floor(h);
-        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 17 && z != 18) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 17 + gap) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        com.aoe2mod.entity.AoeUnitEntity k = mover(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 17));
+        goTo(h, k, new BlockPos(20, 1, 17));
+    }
+
+    /** Kỵ binh (thân to) qua khe tường rộng 2 / 3 / 4 block: cho biết khe nhỏ nhất kỵ binh đi qua được. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathCavalryGap2(GameTestHelper h) { cavalryGap(h, 2); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathCavalryGap3(GameTestHelper h) { cavalryGap(h, 3); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathCavalryGap4(GameTestHelper h) { cavalryGap(h, 4); }
+
+    /** Cùng khe 2 block nhưng bộ binh (đối chứng). */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void pathInfantryGap2(GameTestHelper h) {
+        floor(h);
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 19) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 17)), new BlockPos(20, 1, 17));
     }
 }
