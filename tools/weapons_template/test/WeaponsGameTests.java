@@ -91,14 +91,16 @@ public class WeaponsGameTests {
     }
 
     /** Mặc đủ bộ giáp thì có chỉ số giáp > 0. */
-    @GameTest(template = EMPTY)
+    @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void armorSetGivesArmorPoints(GameTestHelper h) {
         var player = h.makeMockPlayer();
         for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             String part = switch (slot) { case HEAD -> "helmet"; case CHEST -> "chestplate"; case LEGS -> "leggings"; default -> "boots"; };
             player.setItemSlot(slot, new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "knight_" + part))));
         }
-        h.assertTrue(player.getArmorValue() >= 10, "bộ giáp Knight chỉ cho " + player.getArmorValue() + " giáp");
-        h.succeed();
+        h.runAfterDelay(5, () -> {                       // thuộc tính giáp chỉ cập nhật sau vài tick
+            h.assertTrue(player.getArmorValue() >= 10, "bộ giáp Knight chỉ cho " + player.getArmorValue() + " giáp");
+            h.succeed();
+        });
     }
 }
