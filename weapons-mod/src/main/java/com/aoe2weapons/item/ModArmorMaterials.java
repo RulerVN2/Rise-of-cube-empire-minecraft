@@ -1,6 +1,6 @@
 package com.aoe2weapons.item;
 
-import com.aoe2weapons.Aoe2Mod;
+import com.aoe2weapons.WeaponsMod;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;

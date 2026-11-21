@@ -84,7 +84,7 @@ def find_items():
 
 
 def rewrite_java(s):
-    return s.replace(OLD_PKG, NEW_PKG).replace('Aoe2Mod.MODID', 'WeaponsMod.MODID')
+    return s.replace(OLD_PKG, NEW_PKG).replace('import com.aoe2weapons.Aoe2Mod;', 'import com.aoe2weapons.WeaponsMod;').replace('Aoe2Mod.MODID', 'WeaponsMod.MODID')
 
 
 def model_closure(item_id, models, textures):
