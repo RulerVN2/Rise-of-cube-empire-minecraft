@@ -1,4 +1,6 @@
 name: Build
+permissions:
+  contents: write
 on:
   push:
   pull_request:
@@ -43,3 +45,13 @@ jobs:
           path: |
             build/libs/*.jar
             weapons-mod/build/libs/*.jar
+      - name: Đẩy jar lên nhánh jars (để tải về dễ)
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+          rm -rf /tmp/jars && mkdir /tmp/jars
+          cp weapons-mod/build/libs/aoe2weapons-*.jar /tmp/jars/ 2>/dev/null || true
+          cp build/libs/aoe2-*.jar /tmp/jars/ 2>/dev/null || true
+          rm -f /tmp/jars/*-sources.jar
+          cd /tmp/jars && git init -q -b jars && git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -qm "jar từ ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" jars
