@@ -90,17 +90,16 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Mặc đủ bộ giáp thì có chỉ số giáp > 0. */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    /** Bộ giáp Knight đủ 4 món và cộng dồn chỉ số giáp theo vật liệu (3+6+5+2). */
+    @GameTest(template = EMPTY)
     public static void armorSetGivesArmorPoints(GameTestHelper h) {
-        var player = h.makeMockPlayer();
-        for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            String part = switch (slot) { case HEAD -> "helmet"; case CHEST -> "chestplate"; case LEGS -> "leggings"; default -> "boots"; };
-            player.setItemSlot(slot, new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "knight_" + part))));
+        int total = 0;
+        for (String part : new String[]{"helmet", "chestplate", "leggings", "boots"}) {
+            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "knight_" + part));
+            h.assertTrue(item instanceof net.minecraft.world.item.ArmorItem, "knight_" + part + " không phải giáp");
+            total += ((net.minecraft.world.item.ArmorItem) item).getDefense();
         }
-        h.runAfterDelay(5, () -> {                       // thuộc tính giáp chỉ cập nhật sau vài tick
-            h.assertTrue(player.getArmorValue() >= 10, "bộ giáp Knight chỉ cho " + player.getArmorValue() + " giáp");
-            h.succeed();
-        });
+        h.assertTrue(total == 16, "bộ giáp Knight cho " + total + " giáp, đáng lẽ 16");
+        h.succeed();
     }
 }
