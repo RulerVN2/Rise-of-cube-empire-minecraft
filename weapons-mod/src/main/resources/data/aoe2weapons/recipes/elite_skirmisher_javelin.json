@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "aoe2weapons:skirmisher_javelin"
+    },
+    {
+      "item": "aoe2weapons:skirmisher_javelin"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    }
+  ],
+  "result": {
+    "item": "aoe2weapons:elite_skirmisher_javelin",
+    "count": 2
+  }
+}
