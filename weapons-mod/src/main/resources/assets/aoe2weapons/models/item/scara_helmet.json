@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/scara_helmet",
+    "layer1": "aoe2weapons:item/scara_helmet_overlay"
+  }
+}

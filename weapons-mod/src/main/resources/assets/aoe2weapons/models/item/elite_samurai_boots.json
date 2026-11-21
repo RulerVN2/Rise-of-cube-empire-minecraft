@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/elite_samurai_boots",
+    "layer1": "aoe2weapons:item/elite_samurai_boots_overlay"
+  }
+}

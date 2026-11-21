@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/taiko_drummer_leggings",
+    "layer1": "aoe2weapons:item/taiko_drummer_leggings_overlay"
+  }
+}

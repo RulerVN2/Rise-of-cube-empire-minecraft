@@ -19,16 +19,16 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class WeaponsGameTests {
     private static final String EMPTY = "empty";
 
-    /** Mọi vũ khí trong danh sách đã đăng ký, và mod KHÔNG có thứ gì ngoài vũ khí. */
+    /** Mọi món trong danh sách (vũ khí, khiên, giáp) đã đăng ký, và mod KHÔNG có thứ gì ngoài danh sách (không lính, công trình...). */
     @GameTest(template = EMPTY)
     public static void onlyWeaponsAreRegistered(GameTestHelper h) {
         java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(WeaponList.IDS));
         for (String id : want)
-            h.assertTrue(ForgeRegistries.ITEMS.containsKey(new ResourceLocation(WeaponsMod.MODID, id)), "thiếu vũ khí " + id);
+            h.assertTrue(ForgeRegistries.ITEMS.containsKey(new ResourceLocation(WeaponsMod.MODID, id)), "thiếu món " + id);
         for (var e : ForgeRegistries.ITEMS.getEntries())
             if (e.getKey().location().getNamespace().equals(WeaponsMod.MODID))
-                h.assertTrue(want.contains(e.getKey().location().getPath()), "có món không phải vũ khí: " + e.getKey().location());
-        h.assertTrue(want.size() > 50, "quá ít vũ khí: " + want.size());
+                h.assertTrue(want.contains(e.getKey().location().getPath()), "có món ngoài danh sách: " + e.getKey().location());
+        h.assertTrue(want.size() > 200, "quá ít món: " + want.size());
         h.succeed();
     }
 
@@ -73,6 +73,32 @@ public class WeaponsGameTests {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
         jav.use(h.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
         h.assertTrue(stack.getCount() == 1, "lao không bị trừ sau khi ném: " + stack.getCount());
+        h.succeed();
+    }
+
+    /** Giáp nhuộm được: chưa nhuộm thì có màu mặc định, nhuộm rồi thì lấy màu nhuộm. Khiên cũng vậy. */
+    @GameTest(template = EMPTY)
+    public static void armorAndShieldsAreDyeable(GameTestHelper h) {
+        var helmet = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "militia_helmet")));
+        var shield = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "militia_shield")));
+        for (var st : new ItemStack[]{helmet, shield}) {
+            var dye = (net.minecraft.world.item.DyeableLeatherItem) st.getItem();
+            h.assertTrue(dye.getColor(st) == 0x3D63B8, st.getItem() + " không có màu mặc định: " + Integer.toHexString(dye.getColor(st)));
+            dye.setColor(st, 0x112233);
+            h.assertTrue(dye.getColor(st) == 0x112233, st.getItem() + " không nhận màu nhuộm");
+        }
+        h.succeed();
+    }
+
+    /** Mặc đủ bộ giáp thì có chỉ số giáp > 0. */
+    @GameTest(template = EMPTY)
+    public static void armorSetGivesArmorPoints(GameTestHelper h) {
+        var player = h.makeMockPlayer();
+        for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            String part = switch (slot) { case HEAD -> "helmet"; case CHEST -> "chestplate"; case LEGS -> "leggings"; default -> "boots"; };
+            player.setItemSlot(slot, new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "knight_" + part))));
+        }
+        h.assertTrue(player.getArmorValue() >= 10, "bộ giáp Knight chỉ cho " + player.getArmorValue() + " giáp");
         h.succeed();
     }
 }

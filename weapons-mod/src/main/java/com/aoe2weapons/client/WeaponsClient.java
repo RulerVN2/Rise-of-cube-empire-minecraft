@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -47,6 +49,13 @@ public class WeaponsClient {
                 }
             }
         });
+    }
+
+    /** Tô màu lớp 0 (lớp xám) của icon giáp / khiên theo màu nhuộm; lớp 1 (overlay) giữ nguyên. */
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> tintIndex == 0 ? ((net.minecraft.world.item.DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
+                com.aoe2weapons.registry.ModItems.DYEABLE_ARMOR.stream().map(RegistryObject::get).toArray(Item[]::new));
     }
 
     @SubscribeEvent

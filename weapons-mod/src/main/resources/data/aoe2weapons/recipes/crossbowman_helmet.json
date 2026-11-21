@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "P S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "minecraft:tripwire_hook"
+    }
+  },
+  "result": {
+    "item": "aoe2weapons:crossbowman_helmet"
+  }
+}

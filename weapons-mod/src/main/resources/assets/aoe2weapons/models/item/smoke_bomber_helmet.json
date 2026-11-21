@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/smoke_bomber_helmet",
+    "layer1": "aoe2weapons:item/smoke_bomber_helmet_overlay"
+  }
+}

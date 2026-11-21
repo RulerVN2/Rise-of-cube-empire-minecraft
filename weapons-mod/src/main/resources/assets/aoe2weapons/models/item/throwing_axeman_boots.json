@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/throwing_axeman_boots",
+    "layer1": "aoe2weapons:item/throwing_axeman_boots_overlay"
+  }
+}

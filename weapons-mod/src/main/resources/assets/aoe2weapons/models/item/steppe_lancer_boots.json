@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/steppe_lancer_boots",
+    "layer1": "aoe2weapons:item/steppe_lancer_boots_overlay"
+  }
+}

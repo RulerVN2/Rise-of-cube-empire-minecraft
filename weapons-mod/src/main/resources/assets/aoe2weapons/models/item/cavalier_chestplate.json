@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/cavalier_chestplate",
+    "layer1": "aoe2weapons:item/cavalier_chestplate_overlay"
+  }
+}

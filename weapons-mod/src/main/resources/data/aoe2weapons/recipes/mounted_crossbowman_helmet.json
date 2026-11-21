@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "P S"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "item": "aoe2weapons:mounted_crossbowman_helmet"
+  }
+}

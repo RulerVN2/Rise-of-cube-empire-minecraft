@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "P S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "aoe2weapons:carnyx_player_helmet"
+  }
+}

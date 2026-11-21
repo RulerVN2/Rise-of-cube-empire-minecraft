@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "P P",
+    "S P"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:blue_wool"
+    }
+  },
+  "result": {
+    "item": "aoe2weapons:elite_watchman_boots"
+  }
+}

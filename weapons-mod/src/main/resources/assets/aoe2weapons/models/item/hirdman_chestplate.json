@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/hirdman_chestplate",
+    "layer1": "aoe2weapons:item/hirdman_chestplate_overlay"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/carnyx_player_leggings",
+    "layer1": "aoe2weapons:item/carnyx_player_leggings_overlay"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/huo_hu_gunner_chestplate",
+    "layer1": "aoe2weapons:item/huo_hu_gunner_chestplate_overlay"
+  }
+}

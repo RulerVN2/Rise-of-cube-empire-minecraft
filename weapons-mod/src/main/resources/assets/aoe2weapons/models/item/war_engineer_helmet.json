@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/war_engineer_helmet",
+    "layer1": "aoe2weapons:item/war_engineer_helmet_overlay"
+  }
+}

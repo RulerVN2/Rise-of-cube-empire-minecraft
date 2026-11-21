@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/two_handed_swordsman_leggings",
+    "layer1": "aoe2weapons:item/two_handed_swordsman_leggings_overlay"
+  }
+}

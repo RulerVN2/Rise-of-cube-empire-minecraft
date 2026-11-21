@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aoe2weapons:item/huskarl_leggings",
+    "layer1": "aoe2weapons:item/huskarl_leggings_overlay"
+  }
+}
