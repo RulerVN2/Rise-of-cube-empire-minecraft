@@ -191,3 +191,10 @@ Khi một civ có dòng/đơn vị THAY cho dòng chính phổ thông (Raider th
 
 ## Quy tắc prompt (user yêu cầu)
 - Mọi prompt Gemini phải TỰ ĐỦ: mỗi code block chứa luôn khối phong cách chung (multi-view 2x2 FRONT/SIDE/BACK/TOP-DOWN, nền magenta #FF00FF, không bóng/nước/watermark, buồm trơn để nhuộm màu đội), để user copy một lần là xong. Không tách "khối chung" ra riêng.
+
+## Mod vũ khí riêng (weapons-mod, mod id `aoe2weapons`)
+- Thư mục `weapons-mod/` là mod độc lập chỉ có **vũ khí AoE2** (kiếm, giáo, cung, nỏ, lao, rìu ném, súng cầm tay), KHÔNG có khiên / giáp / lính / công trình.
+- Nó **tự sinh** từ mod chính bằng `python3 tools/sync_weapons_mod.py` (đừng sửa tay `weapons-mod/`; phần viết tay nằm ở `tools/weapons_template/`).
+- **QUY TẮC: mỗi lần thêm / sửa / xóa vũ khí trong `ModItems`, `ModTiers`, `SpearItem`, model, texture, lang, recipes hoặc số khắc chế ở `CombatEvents` thì chạy lại script và commit cả `weapons-mod/`.** CI có bước `--check` sẽ báo đỏ nếu quên.
+- Món được coi là vũ khí nếu tạo bằng `SwordItem / SpearItem / ArcherBowItem / UnitCrossbowItem / HandCannonItem / JavelinItem` (hoặc nằm trong `EXTRA_WEAPONS` của script). Cơ chế mới gắn với vũ khí (ngoài bảng khắc chế đơn giản) phải thêm vào `tools/weapons_template/event/WeaponCombat.java`.
+- Chạy thử: `cd weapons-mod && ../gradlew runClient`. Jar: `cd weapons-mod && ../gradlew build` (file ở `weapons-mod/build/libs/`).

@@ -2259,3 +2259,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v494 — Mũi tên tháp / lâu đài gây sát thương nhỏ lên công trình địch
 - `TowerArrow.onHitBlock`: sát thương gốc 1.0, xuyên giáp, tối thiểu 10%. Test `towerArrowsChipEnemyBuilding`. Tháp vẫn chỉ nhắm đơn vị, nên chỉ trúng công trình khi mũi tên cắm vào tường.
+
+## Mod vũ khí riêng (weapons-mod)
+- 72 vũ khí, 62 công thức, bảng khắc chế vs ngựa / khi cưỡi lấy tự động từ `CombatEvents`. CI: build + 4 GameTest (chỉ có vũ khí, giáo khắc kỵ binh đúng hệ số, cung nhân sát thương, lao ném được) + `--check` đồng bộ.
+- CHƯA thử trong game: hình hiện vật phẩm, kéo cung / nỏ đổi texture, lao bay.
+- Chưa mang sang: các hiệu ứng vũ khí cần đơn vị AoE2 (Huskarl vs xạ thủ, Ninja, Samurai, Watchman, Chieftains) vì mod này không có lính.
