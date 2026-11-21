@@ -43,7 +43,7 @@ public class Aoe2GameTests {
     public static void villagerDeliversGoldToTownCenter(GameTestHelper h) {
         flat(h);      // nền phẳng thật: điểm nộp tính theo heightmap
         net.minecraft.server.level.ServerLevel level = h.getLevel();
-        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(11)      // slot riêng, không dùng chung kho với test chạy song song;
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(11);      // slot riêng, không dùng chung kho với test chạy song song
         BlockPos tc = h.absolutePos(new BlockPos(12, 1, 12));
         com.aoe2mod.building.BuildingPlacement.buildInstantly(level, tc, com.aoe2mod.building.Building.TOWN_CENTER,
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
