@@ -105,13 +105,14 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         var style = unit.getUnit().style;
         boolean ranged = unit.getUnit().isRanged();
         boolean launcher = style == com.aoe2mod.unit.UnitType.Style.BOW || style == com.aoe2mod.unit.UnitType.Style.LONGBOW
-                || style == com.aoe2mod.unit.UnitType.Style.CROSSBOW;
+                || style == com.aoe2mod.unit.UnitType.Style.CROSSBOW || style == com.aoe2mod.unit.UnitType.Style.CANNON;
+        // v498: súng (CANNON: hand cannoneer, ashigaru, huo hu...) dùng tư thế nỏ của Pillager; cung dùng tư thế Skeleton.
         // v496: cung / nỏ GIỮ ĐÚNG như vanilla (bỏ các chỉnh v404 làm tư thế lệch / ngược lên).
         //  - Nỏ = Pillager: lên dây (đang dùng, chưa nạp) = CROSSBOW_CHARGE, còn lại luôn CROSSBOW_HOLD (hai tay giơ nỏ ngang vai).
         //  - Cung = Skeleton: giao chiến (hoặc đang kéo) = BOW_AND_ARROW (tay phải chĩa cung, tay trái kéo dây, cả hai theo hướng đầu); nghỉ = ITEM.
         //  Không xoay thân, không cộng thêm góc tay. Chỉ trộn mượt giữa nghỉ và bắn cho cung (hai đầu mút là tư thế vanilla nguyên bản).
         if (launcher && !unit.getMainHandItem().isEmpty()) {
-            boolean xbow = style == com.aoe2mod.unit.UnitType.Style.CROSSBOW;
+            boolean xbow = style == com.aoe2mod.unit.UnitType.Style.CROSSBOW || style == com.aoe2mod.unit.UnitType.Style.CANNON;
             this.leftArmPose = unit.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
             if (xbow) {
                 boolean charging = unit.isUsingItem() && !net.minecraft.world.item.CrossbowItem.isCharged(unit.getMainHandItem());

@@ -2274,3 +2274,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đơn vị không thuộc nhóm nào (và Skirmisher/Archer) giữ nhánh cũ `meleeSwing`.
 - Chưa làm: đà bước (lunge) — chỉ là chuyển động thân, không dịch vị trí; tick sát thương vẫn do server quyết định, không đổi theo hit_tick của bảng.
 - Test CI: `meleeClipsLoadAndSample`. Cần xem trong game: khiên/điểm cầm tay trái, cưỡi ngựa/lạc đà, khớp khung trúng với lúc mất máu.
+
+## v498 — Súng dùng tư thế Pillager (CHƯA XEM TRONG GAME)
+- `AoeUnitModel`: Style.CANNON (Hand Cannoneer, Ashigaru, Huo Hu Gunner) vào nhánh launcher như nỏ: hai tay giữ súng ngang vai (CROSSBOW_HOLD, như Pillager). Cung / cung dài giữ BOW_AND_ARROW (như Skeleton), nỏ giữ như cũ.
