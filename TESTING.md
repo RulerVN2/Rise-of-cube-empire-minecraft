@@ -2277,3 +2277,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v498 — Súng dùng tư thế Pillager (CHƯA XEM TRONG GAME)
 - `AoeUnitModel`: Style.CANNON (Hand Cannoneer, Ashigaru, Huo Hu Gunner) vào nhánh launcher như nỏ: hai tay giữ súng ngang vai (CROSSBOW_HOLD, như Pillager). Cung / cung dài giữ BOW_AND_ARROW (như Skeleton), nỏ giữ như cũ.
+
+## v499 — Cung cầm tay bị xoay 90° (CHƯA XEM TRONG GAME)
+- Nguyên nhân tìm được: 10 texture cung "nghỉ" (archer, cavalry_archer, longbowman, elite_longbowman, mangudai, elite_mangudai, heavy_cavalry_archer, hird_bowman, norse_bowman, marksman_of_the_hird) vẽ hướng bắn lên-TRÁI, còn các khung kéo `_pulling_*` và cung vanilla hướng lên-PHẢI. Display giống hệt vanilla nên cung nghỉ xoay 90° trong tay (chĩa lên trời) vì lính giao chiến hay ở trạng thái "giương nhưng chưa kéo" = dùng texture nghỉ.
+- Sửa: xoay 90° theo chiều kim đồng hồ 10 texture đó. Icon túi đồ cũng đổi theo (giống vanilla).
+- Chưa kiểm tra nỏ / súng có lệch tương tự không.
