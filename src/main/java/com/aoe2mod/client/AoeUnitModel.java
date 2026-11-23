@@ -60,6 +60,26 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         }
     }
 
+    private static final float[] POSE = new float[12];
+
+    /** Đặt pose lấy mẫu từ bảng keyframe (MeleeClips) lên các khớp; xử lý biến thể cưỡi và tay trái theo quy ước của bảng. */
+    private void applyClip(AoeUnitEntity unit, com.aoe2mod.combat.MeleeClips.Group g, boolean mounted) {
+        float[] p = POSE;
+        if (mounted) com.aoe2mod.combat.MeleeClips.applyMounted(p);
+        this.rightArm.xRot = p[0]; this.rightArm.yRot = p[1]; this.rightArm.zRot = p[2];
+        float lx = p[3], ly = p[4], lz = p[5];
+        boolean noShield = unit.getOffhandItem().isEmpty();
+        if (g.offhand.equals("shield_if_equipped") && noShield) { lx = -0.38F; ly = 0.08F; lz = -0.14F; }
+        if (g.offhand.equals("by_rider") && mounted) {
+            String id = unit.getUnit().id;
+            if (!(id.equals("knight") || id.equals("paladin"))) { lx = -0.70F; ly = 0.05F; lz = -0.12F; }
+        }
+        this.leftArm.xRot = lx; this.leftArm.yRot = ly; this.leftArm.zRot = lz;
+        this.body.xRot = p[6]; this.body.yRot = p[7];
+        this.head.xRot += p[8]; this.head.yRot += p[9];   // cộng vào hướng nhìn để vẫn ngắm theo mục tiêu
+        if (!mounted) { this.rightLeg.xRot = p[10]; this.leftLeg.xRot = p[11]; }
+    }
+
     /** Tư thế tay phải của cung thủ / nỏ thủ theo đúng logic vanilla. */
     private static ArmPose launcherPose(AoeUnitEntity unit, boolean crossbow) {
         if (crossbow) {
@@ -129,9 +149,28 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         }
         // đòn cận chiến theo vũ khí (Better Combat kiểu): kiếm chém ngang, rìu bổ từ trên, thương đâm; đòn kế tiếp vung đối xứng
         String mk = unit.getUnit().id.equals("smoke_bomber") ? "throw" : com.aoe2mod.combat.MeleeStyle.kind(unit);
-        float[] sw = SWING.computeIfAbsent(unit, u -> new float[]{0.0F, 1.0F});
-        if (this.attackTime > 0.0F && sw[0] <= 0.0F) sw[1] = -sw[1];   // đòn mới bắt đầu: đảo chiều vung
+        float[] sw = SWING.computeIfAbsent(unit, u -> new float[]{0.0F, 1.0F, 0.0F});
+        if (this.attackTime > 0.0F && sw[0] <= 0.0F) { sw[1] = -sw[1]; sw[2]++; }   // đòn mới bắt đầu: đảo chiều vung, tăng số nhịp combo
         sw[0] = this.attackTime;
+        var grp = ranged ? null : com.aoe2mod.combat.MeleeClips.find(unit.getUnit().id, mk.equals("spear"));
+        if (grp != null && !grp.clips.isEmpty()) {
+            boolean mounted = this.riding;
+            var clip = grp.clips.get((int) sw[2] % grp.clips.size());
+            if (this.attackTime > 0.0F) {
+                com.aoe2mod.combat.MeleeClips.sample(clip, this.attackTime * 100.0F, POSE);
+                applyClip(unit, grp, mounted);
+                return;
+            }
+            if (guard > 0.0F) {                       // tư thế chờ = hàng đầu của nhịp đầu tiên
+                float[] ra = AnimBlend.save(this.rightArm), la = AnimBlend.save(this.leftArm), bo = AnimBlend.save(this.body);
+                com.aoe2mod.combat.MeleeClips.sample(grp.clips.get(0), 0.0F, POSE);
+                applyClip(unit, grp, mounted);
+                AnimBlend.mix(this.rightArm, ra, guard);
+                AnimBlend.mix(this.leftArm, la, guard);
+                AnimBlend.mix(this.body, bo, guard);
+                return;
+            }
+        }
         if (!ranged && this.attackTime > 0.0F && !mk.equals("other")) {
             meleeSwing(mk, sw[1], this.attackTime);
             return;

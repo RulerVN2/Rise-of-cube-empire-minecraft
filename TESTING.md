@@ -2267,3 +2267,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v496 — Tư thế cung / nỏ giữ đúng vanilla
 - AoeUnitModel: bỏ các chỉnh v404 (xoay thân, cộng góc tay, nỏ ôm thấp). Nỏ = Pillager (CHARGE khi lên dây, còn lại luôn HOLD); cung = Skeleton (BOW_AND_ARROW khi giao chiến / kéo, ITEM khi nghỉ), chỉ trộn mượt hai đầu mút. CHƯA xem trong game (code model phía client, CI không kiểm được hình).
+
+## v497 — Animation cận chiến theo bảng keyframe (CHƯA XEM TRONG GAME)
+- `assets/aoe2/melee_poses.json` (schema roce.melee.poses.v1, do AI thiết kế từ ảnh đơn vị) + `combat/MeleeClips` (nạp, lấy mẫu easeIn/easeOut/linear, biến thể cưỡi ×0.40/×0.50) + `AoeUnitModel.applyClip`.
+- 12 nhóm: foot_sword, shield_sword, greatsword, axe_mace, spear, halberd, katana, short_blade, camel, horse_sword, horse_lance, fire_lancer. Combo xoay vòng các clip theo từng đòn. Tư thế chờ khi giao chiến = hàng đầu của clip.
+- Đơn vị không thuộc nhóm nào (và Skirmisher/Archer) giữ nhánh cũ `meleeSwing`.
+- Chưa làm: đà bước (lunge) — chỉ là chuyển động thân, không dịch vị trí; tick sát thương vẫn do server quyết định, không đổi theo hit_tick của bảng.
+- Test CI: `meleeClipsLoadAndSample`. Cần xem trong game: khiên/điểm cầm tay trái, cưỡi ngựa/lạc đà, khớp khung trúng với lúc mất máu.

@@ -1010,4 +1010,28 @@ public class Aoe2GameTests {
             h.succeed();
         });
     }
+
+    /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
+    @GameTest(template = EMPTY)
+    public static void meleeClipsLoadAndSample(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "số nhóm != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
+        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "champion", "berserk", "spearman", "pikeman", "halberdier",
+                "samurai", "ninja", "camel_rider", "hussar", "scout_cavalry", "fire_lancer", "elite_varangian_guard"}) {
+            h.assertTrue(com.aoe2mod.combat.MeleeClips.find(id, false) != null, "không có nhóm cho " + id);
+        }
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", true).id.equals("horse_lance"), "knight cầm thương phải là horse_lance");
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", false).id.equals("horse_sword"), "knight cầm kiếm phải là horse_sword");
+        float[] out = new float[12];
+        for (var g : com.aoe2mod.combat.MeleeClips.groups()) for (var c : g.clips) {
+            com.aoe2mod.combat.MeleeClips.sample(c, 0.0F, out);
+            h.assertTrue(out[0] == c.pose[0][0], g.id + ": mốc đầu sai");
+            com.aoe2mod.combat.MeleeClips.sample(c, 100.0F, out);
+            h.assertTrue(out[0] == c.pose[c.pose.length - 1][0], g.id + ": mốc cuối sai");
+            for (float pct = 0; pct <= 100; pct += 5) {
+                com.aoe2mod.combat.MeleeClips.sample(c, pct, out);
+                for (float v : out) h.assertTrue(!Float.isNaN(v) && Math.abs(v) < 4.0F, g.id + ": góc bất thường " + v);
+            }
+        }
+        h.succeed();
+    }
 }
