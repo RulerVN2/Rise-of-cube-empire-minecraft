@@ -2264,3 +2264,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - 389 món (72 vũ khí, 33 khiên, 71 bộ giáp nhuộm được), 360 công thức, bảng khắc chế vs ngựa / khi cưỡi lấy tự động từ `CombatEvents`. CI: build + 6 GameTest (chỉ có vũ khí / khiên / giáp, giáo khắc kỵ binh đúng hệ số, cung nhân sát thương, lao ném được) + `--check` đồng bộ.
 - CHƯA thử trong game: hình hiện vật phẩm, kéo cung / nỏ đổi texture, lao bay.
 - Chưa mang sang: các hiệu ứng vũ khí cần đơn vị AoE2 (Huskarl vs xạ thủ, Ninja, Samurai, Watchman, Chieftains) vì mod này không có lính.
+
+## v496 — Tư thế cung / nỏ giữ đúng vanilla
+- AoeUnitModel: bỏ các chỉnh v404 (xoay thân, cộng góc tay, nỏ ôm thấp). Nỏ = Pillager (CHARGE khi lên dây, còn lại luôn HOLD); cung = Skeleton (BOW_AND_ARROW khi giao chiến / kéo, ITEM khi nghỉ), chỉ trộn mượt hai đầu mút. CHƯA xem trong game (code model phía client, CI không kiểm được hình).

@@ -86,55 +86,30 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         boolean ranged = unit.getUnit().isRanged();
         boolean launcher = style == com.aoe2mod.unit.UnitType.Style.BOW || style == com.aoe2mod.unit.UnitType.Style.LONGBOW
                 || style == com.aoe2mod.unit.UnitType.Style.CROSSBOW;
-        // v404: cung / nỏ tự nhiên hơn.
-        //  - Nỏ: lúc nghỉ / đi bộ ôm nỏ thấp ngang hông bằng hai tay; chỉ nâng lên vai khi giao chiến, lên dây khi nạp (chuyển mượt).
-        //  - Cung: đứng nghiêng người (vai cầm cung đưa ra trước), tay kéo dây lùi dần theo độ căng rồi bật về khi thả tên.
+        // v496: cung / nỏ GIỮ ĐÚNG như vanilla (bỏ các chỉnh v404 làm tư thế lệch / ngược lên).
+        //  - Nỏ = Pillager: lên dây (đang dùng, chưa nạp) = CROSSBOW_CHARGE, còn lại luôn CROSSBOW_HOLD (hai tay giơ nỏ ngang vai).
+        //  - Cung = Skeleton: giao chiến (hoặc đang kéo) = BOW_AND_ARROW (tay phải chĩa cung, tay trái kéo dây, cả hai theo hướng đầu); nghỉ = ITEM.
+        //  Không xoay thân, không cộng thêm góc tay. Chỉ trộn mượt giữa nghỉ và bắn cho cung (hai đầu mút là tư thế vanilla nguyên bản).
         if (launcher && !unit.getMainHandItem().isEmpty()) {
             boolean xbow = style == com.aoe2mod.unit.UnitType.Style.CROSSBOW;
+            this.leftArmPose = unit.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
+            if (xbow) {
+                boolean charging = unit.isUsingItem() && !net.minecraft.world.item.CrossbowItem.isCharged(unit.getMainHandItem());
+                this.rightArmPose = charging ? ArmPose.CROSSBOW_CHARGE : ArmPose.CROSSBOW_HOLD;
+                super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
+                this.rightArmPose = restRight;
+                return;
+            }
             boolean engaged = unit.isAggressive() || unit.isUsingItem();
             float aimK = AnimBlend.step(unit, 0, engaged, age, 5.0F);
             this.rightArmPose = ArmPose.ITEM;
-            this.leftArmPose = unit.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
             super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
-            float walkL = Math.min(1.0F, limbSwingAmount);
-            if (!this.riding) this.body.yRot += Mth.sin(limbSwing * 0.6662F) * 0.05F * walkL;
-            float breath = Mth.sin(age * 0.09F) * 0.02F;
-            if (xbow) {                                        // ôm nỏ thấp, tay trái đỡ thân nỏ
-                this.rightArm.xRot = -0.85F + breath + Mth.cos(limbSwing * 0.6662F) * 0.08F * walkL;
-                this.rightArm.yRot = -0.35F;
-                this.rightArm.zRot = 0.0F;
-                this.leftArm.xRot = -0.8F + breath + Mth.cos(limbSwing * 0.6662F) * 0.08F * walkL;
-                this.leftArm.yRot = 0.7F;
-                this.leftArm.zRot = 0.0F;
-            } else {
-                this.rightArm.xRot += breath;
-                this.leftArm.xRot -= breath;
-            }
             if (aimK > 0.0F) {
-                float[] ra = AnimBlend.save(this.rightArm), la = AnimBlend.save(this.leftArm), bo = AnimBlend.save(this.body);
-                if (xbow) {
-                    boolean charging = unit.isUsingItem() && !net.minecraft.world.item.CrossbowItem.isCharged(unit.getMainHandItem());
-                    this.rightArmPose = charging ? ArmPose.CROSSBOW_CHARGE : ArmPose.CROSSBOW_HOLD;
-                    super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
-                } else {
-                    this.rightArmPose = ArmPose.BOW_AND_ARROW;
-                    super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
-                    float draw = unit.isUsingItem() ? Mth.clamp((unit.getTicksUsingItem() + 1.0F) / 18.0F, 0.0F, 1.0F) : 0.15F;
-                    draw = draw * draw * (3.0F - 2.0F * draw);
-                    this.body.yRot = -(0.22F + 0.33F * draw);                    // vai phải (cầm cung) đưa ra trước, vai trái lùi theo độ căng
-                    this.rightArm.yRot += 0.12F;                                   // tay cầm cung vẫn chỉ thẳng vào mục tiêu
-                    this.leftArm.yRot += 0.15F + 0.3F * draw;                      // bàn tay kéo dây giữ trên đường dây cung khi vai lùi
-                    this.leftArm.xRot += Mth.sin(age * 0.5F) * 0.02F * draw;      // dây căng rung nhẹ
-                }
+                float[] ra = AnimBlend.save(this.rightArm), la = AnimBlend.save(this.leftArm);
+                this.rightArmPose = ArmPose.BOW_AND_ARROW;
+                super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
                 AnimBlend.mix(this.rightArm, ra, aimK);
                 AnimBlend.mix(this.leftArm, la, aimK);
-                AnimBlend.mix(this.body, bo, aimK);
-            }
-            if (this.body.yRot != 0.0F) {                     // vai xoay theo thân (như đòn vung tay của vanilla)
-                this.rightArm.z = Mth.sin(this.body.yRot) * 5.0F;
-                this.rightArm.x = -Mth.cos(this.body.yRot) * 5.0F;
-                this.leftArm.z = -Mth.sin(this.body.yRot) * 5.0F;
-                this.leftArm.x = Mth.cos(this.body.yRot) * 5.0F;
             }
             this.rightArmPose = restRight;
             return;
