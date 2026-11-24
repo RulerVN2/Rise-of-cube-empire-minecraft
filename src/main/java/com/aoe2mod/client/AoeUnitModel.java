@@ -150,15 +150,18 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         }
         // đòn cận chiến theo vũ khí (Better Combat kiểu): kiếm chém ngang, rìu bổ từ trên, thương đâm; đòn kế tiếp vung đối xứng
         String mk = unit.getUnit().id.equals("smoke_bomber") ? "throw" : com.aoe2mod.combat.MeleeStyle.kind(unit);
-        float[] sw = SWING.computeIfAbsent(unit, u -> new float[]{0.0F, 1.0F, 0.0F});
-        if (this.attackTime > 0.0F && sw[0] <= 0.0F) { sw[1] = -sw[1]; sw[2]++; }   // đòn mới bắt đầu: đảo chiều vung, tăng số nhịp combo
+        float[] sw = SWING.computeIfAbsent(unit, u -> new float[]{0.0F, 1.0F, 0.0F, -1000.0F});
+        if (this.attackTime > 0.0F && sw[0] <= 0.0F) { sw[1] = -sw[1]; sw[2]++; sw[3] = age; }   // đòn mới bắt đầu: đảo chiều vung, tăng số nhịp combo
         sw[0] = this.attackTime;
         var grp = ranged ? null : com.aoe2mod.combat.MeleeClips.find(unit.getUnit().id, mk.equals("spear"));
+        if (grp == null && !ranged) grp = com.aoe2mod.combat.MeleeClips.byKind(mk, this.riding);
         if (grp != null && !grp.clips.isEmpty()) {
             boolean mounted = this.riding;
-            var clip = grp.clips.get((int) sw[2] % grp.clips.size());
-            if (this.attackTime > 0.0F) {
-                com.aoe2mod.combat.MeleeClips.sample(clip, this.attackTime * 100.0F, POSE);
+            var clip = grp.clips.get(Math.max(0, (int) sw[2] - 1) % grp.clips.size());
+            // v500: đòn chạy theo đồng hồ riêng của clip (clip.ticks tick), không theo attackTime của vanilla (chỉ 6 tick = quá nhanh, không thấy)
+            float el = age - sw[3];
+            if (el >= 0.0F && el < clip.ticks) {
+                com.aoe2mod.combat.MeleeClips.sample(clip, el / clip.ticks * 100.0F, POSE);
                 applyClip(unit, grp, mounted);
                 return;
             }

@@ -96,6 +96,19 @@ public final class MeleeClips {
         return find0(unitId, spearInHand);
     }
 
+    /** Nhóm dự phòng theo kiểu vũ khí cho đơn vị không có tên trong bảng (hirdman, bản dân tộc...): sword/heavy/spear, có biến thể cưỡi. */
+    public static Group byKind(String kind, boolean mounted) {
+        String id = switch (kind) {
+            case "sword" -> mounted ? "horse_sword" : "foot_sword";
+            case "heavy" -> mounted ? "horse_sword" : "axe_mace";
+            case "spear" -> mounted ? "horse_lance" : "spear";
+            default -> null;
+        };
+        if (id == null) return null;
+        for (Group g : groups()) if (g.id.equals(id)) return g;
+        return null;
+    }
+
     private static Group find0(String unitId, boolean spearInHand) {
         Group pick = null;
         for (Group g : groups()) {

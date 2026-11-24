@@ -2282,3 +2282,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nguyên nhân tìm được: 10 texture cung "nghỉ" (archer, cavalry_archer, longbowman, elite_longbowman, mangudai, elite_mangudai, heavy_cavalry_archer, hird_bowman, norse_bowman, marksman_of_the_hird) vẽ hướng bắn lên-TRÁI, còn các khung kéo `_pulling_*` và cung vanilla hướng lên-PHẢI. Display giống hệt vanilla nên cung nghỉ xoay 90° trong tay (chĩa lên trời) vì lính giao chiến hay ở trạng thái "giương nhưng chưa kéo" = dùng texture nghỉ.
 - Sửa: xoay 90° theo chiều kim đồng hồ 10 texture đó. Icon túi đồ cũng đổi theo (giống vanilla).
 - Chưa kiểm tra nỏ / súng có lệch tương tự không.
+
+## v500 — Đòn cận chiến đủ chậm để thấy + dải màu đội (CHƯA XEM TRONG GAME)
+- Log người dùng (v499): lính đánh dummy đúng nhịp nhưng không thấy vung. Nguyên nhân: v497 lấy mẫu theo `attackTime` của vanilla, mà một nhát vung vanilla chỉ 6 tick (0.3 giây). Sửa: clip chạy theo đồng hồ riêng (`clip.ticks` = 12-24 tick) bắt đầu khi `attackTime` vừa >0 (`AoeUnitModel`).
+- Đơn vị không có tên trong bảng (hirdman, bản dân tộc...) dùng nhóm dự phòng theo kiểu vũ khí `MeleeClips.byKind` (sword→foot_sword, heavy→axe_mace, spear→spear; cưỡi: horse_sword / horse_lance).
+- `TeamBandLayer`: vòng cổ + tabard trước/sau màu đội (lấy từ team vanilla của đơn vị, đặt bởi TeamColors).
+- Còn lệch: sát thương vẫn tính ngay đầu nhát (server), còn khung "trúng" của clip ở khoảng 50% nên mất máu sớm hơn hình vung vài tick.
