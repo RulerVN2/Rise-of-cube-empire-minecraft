@@ -90,6 +90,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(TradeCartModel.LAYER, TradeCartModel::createLayer);
+        event.registerLayerDefinition(ExtraGearLayer.LAYER, ExtraGearLayer::create);
         for (String f : ShipModel.FAMILIES)
             event.registerLayerDefinition(ShipModel.layer(f), () -> ShipModel.create(f));
         for (String k : SiegeModels.IDS)

@@ -2293,3 +2293,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Log v500 cho thấy lính đánh dummy đều (2 giây / nhát) nhưng người dùng vẫn không thấy vung. Chưa tìm ra nguyên nhân bằng đọc code: thêm log `[aoe2 v501] swing start: unit=… kind=… group=… combo=… riding=…` (tối đa 40 dòng) để biết đoạn code vung có chạy trên client không.
 - `TeamBandLayer` thành generic: thêm vòng vuông màu đội dưới chân (mọi lính + dân), dân làng thêm quần theo màu đội. Dự phòng lấy màu của người chủ online nếu team chưa đồng bộ về client.
 - Giáp: texture `textures/models/armor/*` (128x64) có nhiều bộ dán icon vật phẩm lên tờ UV nên trông như "ảnh kẹt trong khối vuông" — chưa sửa, cần vẽ lại hoặc làm hình khối riêng.
+
+## v502 — Giáp vẽ lại lượt 1 + khối riêng (CHƯA XEM TRONG GAME)
+- `tools/import_armor_batch.py <thư mục>`: nhập lượt giáp ChatGPT vẽ (kiểm kích thước, chép texture, cập nhật `assets/aoe2/armor_extras.json`).
+- Lượt 1: militia, man_at_arms, spearman, skirmisher, elite_skirmisher (texture layer_1/layer_2 + overlay thay file cũ). Chỉ elite_skirmisher có khối riêng (PAULDRON x2).
+- `ExtraGearLayer`: vẽ khối riêng (pauldron, crest, plume, horn, cape, tasset, bracer) từ `<id>_extra.png` 128x192, gắn vào đầu / thân / tay theo `armor_extras.json`. Chưa xem trong game: vị trí các khối, mặt UV có đúng chiều không.
+- Mod vũ khí: texture giáp mới đi theo qua sync; khối riêng chỉ có trong mod chính.
