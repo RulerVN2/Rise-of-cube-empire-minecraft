@@ -2299,3 +2299,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Lượt 1: militia, man_at_arms, spearman, skirmisher, elite_skirmisher (texture layer_1/layer_2 + overlay thay file cũ). Chỉ elite_skirmisher có khối riêng (PAULDRON x2).
 - `ExtraGearLayer`: vẽ khối riêng (pauldron, crest, plume, horn, cape, tasset, bracer) từ `<id>_extra.png` 128x192, gắn vào đầu / thân / tay theo `armor_extras.json`. Chưa xem trong game: vị trí các khối, mặt UV có đúng chiều không.
 - Mod vũ khí: texture giáp mới đi theo qua sync; khối riêng chỉ có trong mod chính.
+
+## v503 — Giáp lượt 2 (CHƯA XEM TRONG GAME)
+- throwing_axeman (bracer), elite_throwing_axeman (bracer + cape), raider, axe_raider (pauldron), bearded_axeman. Nhập bằng `tools/import_armor_batch.py`.

@@ -1,6 +1,19 @@
 {
+ "axe_raider": [
+  "pauldron_r",
+  "pauldron_l"
+ ],
  "elite_skirmisher": [
   "pauldron_r",
   "pauldron_l"
+ ],
+ "elite_throwing_axeman": [
+  "cape",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "throwing_axeman": [
+  "bracer_r",
+  "bracer_l"
  ]
 }
