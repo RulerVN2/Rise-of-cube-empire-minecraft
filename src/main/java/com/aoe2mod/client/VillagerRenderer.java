@@ -14,6 +14,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
+        this.addLayer(new TeamBandLayer<>(this, true));
     }
 
     @Override

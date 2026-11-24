@@ -61,6 +61,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
     }
 
     private static final float[] POSE = new float[12];
+    private static int swingLogs;
 
     /** Đặt pose lấy mẫu từ bảng keyframe (MeleeClips) lên các khớp; xử lý biến thể cưỡi và tay trái theo quy ước của bảng. */
     private void applyClip(AoeUnitEntity unit, com.aoe2mod.combat.MeleeClips.Group g, boolean mounted) {
@@ -155,6 +156,9 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         sw[0] = this.attackTime;
         var grp = ranged ? null : com.aoe2mod.combat.MeleeClips.find(unit.getUnit().id, mk.equals("spear"));
         if (grp == null && !ranged) grp = com.aoe2mod.combat.MeleeClips.byKind(mk, this.riding);
+        if (!ranged && this.attackTime > 0.0F && sw[3] == age && swingLogs++ < 40)       // v501: chẩn đoán - log một dòng mỗi nhát (tối đa 40 dòng)
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] swing start: unit={} kind={} group={} combo={} clips={} riding={}",
+                    com.aoe2mod.Aoe2Mod.BUILD, unit.getUnit().id, mk, grp == null ? "none(old)" : grp.id, (int) sw[2], grp == null ? 0 : grp.clips.size(), this.riding);
         if (grp != null && !grp.clips.isEmpty()) {
             boolean mounted = this.riding;
             var clip = grp.clips.get(Math.max(0, (int) sw[2] - 1) % grp.clips.size());

@@ -18,7 +18,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         super(ctx, new AoeUnitModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
         this.layers.removeIf(l -> l instanceof net.minecraft.client.renderer.entity.layers.ItemInHandLayer);
         this.addLayer(new UnitHandLayer(this, ctx.getItemInHandRenderer()));
-        this.addLayer(new TeamBandLayer(this));
+        this.addLayer(new TeamBandLayer<>(this, false));
         this.addLayer(new HumanoidArmorLayer<>(this,
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),

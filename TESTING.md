@@ -2288,3 +2288,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đơn vị không có tên trong bảng (hirdman, bản dân tộc...) dùng nhóm dự phòng theo kiểu vũ khí `MeleeClips.byKind` (sword→foot_sword, heavy→axe_mace, spear→spear; cưỡi: horse_sword / horse_lance).
 - `TeamBandLayer`: vòng cổ + tabard trước/sau màu đội (lấy từ team vanilla của đơn vị, đặt bởi TeamColors).
 - Còn lệch: sát thương vẫn tính ngay đầu nhát (server), còn khung "trúng" của clip ở khoảng 50% nên mất máu sớm hơn hình vung vài tick.
+
+## v501 — Vòng màu đội, quần dân làng theo màu, log chẩn đoán vung (CHƯA XEM TRONG GAME)
+- Log v500 cho thấy lính đánh dummy đều (2 giây / nhát) nhưng người dùng vẫn không thấy vung. Chưa tìm ra nguyên nhân bằng đọc code: thêm log `[aoe2 v501] swing start: unit=… kind=… group=… combo=… riding=…` (tối đa 40 dòng) để biết đoạn code vung có chạy trên client không.
+- `TeamBandLayer` thành generic: thêm vòng vuông màu đội dưới chân (mọi lính + dân), dân làng thêm quần theo màu đội. Dự phòng lấy màu của người chủ online nếu team chưa đồng bộ về client.
+- Giáp: texture `textures/models/armor/*` (128x64) có nhiều bộ dán icon vật phẩm lên tờ UV nên trông như "ảnh kẹt trong khối vuông" — chưa sửa, cần vẽ lại hoặc làm hình khối riêng.
