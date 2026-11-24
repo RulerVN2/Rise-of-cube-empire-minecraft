@@ -2302,3 +2302,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v503 — Giáp lượt 2 (CHƯA XEM TRONG GAME)
 - throwing_axeman (bracer), elite_throwing_axeman (bracer + cape), raider, axe_raider (pauldron), bearded_axeman. Nhập bằng `tools/import_armor_batch.py`.
+
+## v504 — Giáp lượt 3 + 4 (CHƯA XEM TRONG GAME)
+- Lượt 3: long_swordsman, two_handed_swordsman (mào, vai, áo choàng), champion (chùm lông, vai, váy giáp, áo choàng), pikeman, halberdier (vai).
+- Lượt 4: great_axeman (vai, áo choàng), highlander (váy giáp), hirdman (vai, áo choàng), huskarl, elite_huskarl (chùm lông, vai, áo choàng).

@@ -3,6 +3,19 @@
   "pauldron_r",
   "pauldron_l"
  ],
+ "champion": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape",
+  "tasset"
+ ],
+ "elite_huskarl": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape"
+ ],
  "elite_skirmisher": [
   "pauldron_r",
   "pauldron_l"
@@ -12,8 +25,31 @@
   "bracer_r",
   "bracer_l"
  ],
+ "great_axeman": [
+  "pauldron_r",
+  "pauldron_l",
+  "cape"
+ ],
+ "halberdier": [
+  "pauldron_r",
+  "pauldron_l"
+ ],
+ "highlander": [
+  "tasset"
+ ],
+ "hirdman": [
+  "pauldron_r",
+  "pauldron_l",
+  "cape"
+ ],
  "throwing_axeman": [
   "bracer_r",
   "bracer_l"
+ ],
+ "two_handed_swordsman": [
+  "pauldron_r",
+  "pauldron_l",
+  "crest",
+  "cape"
  ]
 }
