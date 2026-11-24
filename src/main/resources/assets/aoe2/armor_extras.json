@@ -1,10 +1,45 @@
 {
+ "arbalester": [
+  "pauldron_r",
+  "pauldron_l",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "archer": [
+  "plume",
+  "cape"
+ ],
+ "ashigaru": [
+  "pauldron_r",
+  "pauldron_l"
+ ],
  "axe_raider": [
   "pauldron_r",
   "pauldron_l"
  ],
  "berserk": [
   "cape"
+ ],
+ "camel_rider": [
+  "cape"
+ ],
+ "carnyx_player": [
+  "bracer_r",
+  "bracer_l"
+ ],
+ "cataphract": [
+  "cape"
+ ],
+ "cavalier": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape",
+  "tasset"
+ ],
+ "cavalry_archer": [
+  "bracer_r",
+  "bracer_l"
  ],
  "champion": [
   "pauldron_r",
@@ -20,15 +55,58 @@
   "horn_l",
   "cape"
  ],
+ "elite_cataphract": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape",
+  "tasset"
+ ],
+ "elite_chu_ko_nu": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume"
+ ],
+ "elite_fire_lancer": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape"
+ ],
  "elite_huskarl": [
   "pauldron_r",
   "pauldron_l",
   "plume",
   "cape"
  ],
+ "elite_longbowman": [
+  "bracer_r",
+  "bracer_l"
+ ],
+ "elite_mangudai": [
+  "plume"
+ ],
+ "elite_ninja": [
+  "pauldron_r",
+  "pauldron_l",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "elite_samurai": [
+  "pauldron_r",
+  "pauldron_l",
+  "horn_r",
+  "horn_l",
+  "tasset"
+ ],
  "elite_skirmisher": [
   "pauldron_r",
   "pauldron_l"
+ ],
+ "elite_steppe_lancer": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume"
  ],
  "elite_throwing_axeman": [
   "cape",
@@ -41,9 +119,19 @@
   "plume",
   "cape"
  ],
+ "elite_watchman": [
+  "pauldron_r",
+  "pauldron_l",
+  "crest"
+ ],
  "elite_woad_raider": [
   "pauldron_r",
   "pauldron_l"
+ ],
+ "fire_lancer": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume"
  ],
  "great_axeman": [
   "pauldron_r",
@@ -54,13 +142,93 @@
   "pauldron_r",
   "pauldron_l"
  ],
+ "hand_cannoneer": [
+  "pauldron_r",
+  "pauldron_l",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "heavy_camel_rider": [
+  "pauldron_r",
+  "pauldron_l",
+  "cape"
+ ],
+ "heavy_cavalry_archer": [
+  "pauldron_r",
+  "pauldron_l"
+ ],
  "highlander": [
   "tasset"
+ ],
+ "hird_bowman": [
+  "pauldron_r",
+  "pauldron_l"
  ],
  "hirdman": [
   "pauldron_r",
   "pauldron_l",
   "cape"
+ ],
+ "huo_hu_gunner": [
+  "plume"
+ ],
+ "hussar": [
+  "plume",
+  "cape"
+ ],
+ "knight": [
+  "pauldron_r",
+  "pauldron_l",
+  "cape",
+  "tasset"
+ ],
+ "marksman_of_the_hird": [
+  "pauldron_r",
+  "pauldron_l",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "mounted_crossbowman": [
+  "pauldron_r",
+  "pauldron_l"
+ ],
+ "oriflamme_bearer": [
+  "pauldron_r",
+  "pauldron_l",
+  "crest",
+  "cape"
+ ],
+ "paladin": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "horn_r",
+  "horn_l",
+  "cape",
+  "tasset",
+  "bracer_r",
+  "bracer_l"
+ ],
+ "royal_saiones": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape"
+ ],
+ "samurai": [
+  "pauldron_r",
+  "pauldron_l",
+  "horn_r",
+  "horn_l",
+  "tasset"
+ ],
+ "scara": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape",
+  "bracer_r",
+  "bracer_l"
  ],
  "throwing_axeman": [
   "bracer_r",
@@ -76,5 +244,9 @@
   "pauldron_r",
   "pauldron_l",
   "cape"
+ ],
+ "war_engineer": [
+  "bracer_r",
+  "bracer_l"
  ]
 }

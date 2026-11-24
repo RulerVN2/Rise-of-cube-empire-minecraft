@@ -2309,3 +2309,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v505 — Giáp lượt 5 (CHƯA XEM TRONG GAME)
 - berserk (áo choàng da sói), elite_berserk (sừng, vai, áo choàng), varangian_guard (vai, áo choàng), elite_varangian_guard (chùm lông, vai, áo choàng), woad_raider, elite_woad_raider (vai).
+
+## v506 — Giáp lượt 6 + 7 (CHƯA XEM TRONG GAME)
+- Lượt 6 (cung / nỏ / súng / kỵ binh) và lượt 7 (kỵ cung, châu Á, hỗ trợ), nhập bằng `tools/import_armor_batch.py`. Khối riêng theo `armor_extras.json`.
