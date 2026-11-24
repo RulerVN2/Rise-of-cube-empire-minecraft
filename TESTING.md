@@ -2306,3 +2306,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v504 — Giáp lượt 3 + 4 (CHƯA XEM TRONG GAME)
 - Lượt 3: long_swordsman, two_handed_swordsman (mào, vai, áo choàng), champion (chùm lông, vai, váy giáp, áo choàng), pikeman, halberdier (vai).
 - Lượt 4: great_axeman (vai, áo choàng), highlander (váy giáp), hirdman (vai, áo choàng), huskarl, elite_huskarl (chùm lông, vai, áo choàng).
+
+## v505 — Giáp lượt 5 (CHƯA XEM TRONG GAME)
+- berserk (áo choàng da sói), elite_berserk (sừng, vai, áo choàng), varangian_guard (vai, áo choàng), elite_varangian_guard (chùm lông, vai, áo choàng), woad_raider, elite_woad_raider (vai).

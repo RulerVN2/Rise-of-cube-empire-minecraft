@@ -3,12 +3,22 @@
   "pauldron_r",
   "pauldron_l"
  ],
+ "berserk": [
+  "cape"
+ ],
  "champion": [
   "pauldron_r",
   "pauldron_l",
   "plume",
   "cape",
   "tasset"
+ ],
+ "elite_berserk": [
+  "pauldron_r",
+  "pauldron_l",
+  "horn_r",
+  "horn_l",
+  "cape"
  ],
  "elite_huskarl": [
   "pauldron_r",
@@ -24,6 +34,16 @@
   "cape",
   "bracer_r",
   "bracer_l"
+ ],
+ "elite_varangian_guard": [
+  "pauldron_r",
+  "pauldron_l",
+  "plume",
+  "cape"
+ ],
+ "elite_woad_raider": [
+  "pauldron_r",
+  "pauldron_l"
  ],
  "great_axeman": [
   "pauldron_r",
@@ -50,6 +70,11 @@
   "pauldron_r",
   "pauldron_l",
   "crest",
+  "cape"
+ ],
+ "varangian_guard": [
+  "pauldron_r",
+  "pauldron_l",
   "cape"
  ]
 }
