@@ -2324,3 +2324,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Gắn tạm để thử: `ashigaru_musket` dùng Musket, `hand_cannoneer_cannon` dùng Rocket Launcher (cả hai đều tư thế nỏ/súng).
 - Hướng cầm tính bằng tay (nòng +x → display xoay [0,90,0] cho nòng chỉ về trước khi tay giơ ngang). Nếu nòng chỉ sai hướng, ngược mặt trên/dưới, hoặc cầm lệch chỗ: sửa `display` (xoay / translation / scale) trong `gen_human_weapons.py`, chạy lại.
 - Bombard Cannon chưa làm (model thực thể sinh từ `tools/siege_models.py`).
+
+## v509 — Chỉ còn 1 civ: Human (CHƯA CHẠY TRONG GAME)
+- 9 civ cũ bị gỡ; `Civ.java` chỉ có `HUMAN` (icon villager 32x32 `textures/gui/civ/human.png`). Mặc định scenario là Human.
+- Cây công nghệ giữ format cũ; Human tạm dùng id đơn vị cũ làm chỗ giữ (Swordman = militia→long_swordsman, Musketeer = ashigaru, Rocket Soldier = hand_cannoneer, Cavalry = knight→paladin, Field Medic = monk, Bombard Cannon). Không có cung thủ, hải quân, đơn vị unique của civ cũ.
+- Kiểm: mở bảng chọn civ (chỉ 1 mục, icon dân làng); mở Barracks / Stable / Castle / Dock xem danh sách huấn luyện đã rút gọn.

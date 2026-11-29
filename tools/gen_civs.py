@@ -79,16 +79,8 @@ public enum Civ {
     open(JAVA, "w", encoding="utf-8").write(src)
 
 
-ROLES = {   # v367: nhãn phong cách chơi của từng civ (en, vi)
-    "britons": ("Archer Civ", "Civ cung thủ"),
-    "mongols": ("Cavalry Archer Civ", "Civ kỵ cung"),
-    "franks": ("Cavalry Civ", "Civ kỵ binh"),
-    "byzantines": ("Defensive Civ (anti-cavalry)", "Civ phòng thủ (chống kỵ binh)"),
-    "celts": ("Infantry and Siege Civ", "Civ bộ binh và công thành"),
-    "chinese": ("Archer and Gunpowder Civ", "Civ cung thủ và thuốc súng"),
-    "goths": ("Infantry Civ", "Civ bộ binh"),
-    "japanese": ("Infantry Civ", "Civ bộ binh"),
-    "vikings": ("Infantry and Navy Civ", "Civ bộ binh và hải quân"),
+ROLES = {   # nhãn phong cách chơi của từng civ (en, vi)
+    "human": ("Economy and Gunpowder Civ", "Civ kinh tế và thuốc súng"),
 }
 
 
@@ -117,7 +109,9 @@ def gen_lang():
     }
     for name, lang in (("en_us", "en"), ("vi_vn", "vi")):
         p = os.path.join(RES, f"{name}.json")
+        if name == "vi_vn": p = os.path.join(HERE, "lang_vi", "vi_vn.json")     # bản Việt cất ngoài mod
         d = json.load(open(p, encoding="utf-8")); d.update(ui[name])
+        for k in [k for k in d if k.startswith("civ.aoe2.") and k.split(".")[2] not in {c["id"] for c in CIVS}]: del d[k]   # xóa civ cũ
         for c in CIVS:
             d[f"civ.aoe2.{c['id']}"] = c[lang]
             d[f"civ.aoe2.{c['id']}.unique"] = c[f"unique_{lang}"]
@@ -215,6 +209,10 @@ def gen_icons():
     def shade(c, f): return tuple(max(0, min(255, int(v * f))) for v in c)
     art_dir = os.path.join(HERE, "art_civ")
     for civ in CIVS:
+        native = os.path.join(art_dir, civ["id"] + "_native.png")
+        if os.path.exists(native):                                 # icon 32x32 vẽ sẵn: chép thẳng
+            Image.open(native).convert("RGBA").save(os.path.join(out, civ["id"] + ".png"))
+            continue
         art = os.path.join(art_dir, civ["id"] + ".png")
         if os.path.exists(art):                                    # ảnh khiên do người dùng cung cấp (cắt tròn, thu về 32x32)
             src = Image.open(art).convert("RGBA"); w, h = src.size

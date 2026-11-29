@@ -28,7 +28,7 @@ public final class ScenarioData {
 
     public static final class Player {
         public boolean active;
-        public Civ civ = Civ.BRITONS;
+        public Civ civ = Civ.HUMAN;
         public PlayerColor color = PlayerColor.BLUE;
         public int team, age;
         public int food, wood, gold, stone;
