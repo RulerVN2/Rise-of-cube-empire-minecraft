@@ -2329,3 +2329,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - 9 civ cũ bị gỡ; `Civ.java` chỉ có `HUMAN` (icon villager 32x32 `textures/gui/civ/human.png`). Mặc định scenario là Human.
 - Cây công nghệ giữ format cũ; Human tạm dùng id đơn vị cũ làm chỗ giữ (Swordman = militia→long_swordsman, Musketeer = ashigaru, Rocket Soldier = hand_cannoneer, Cavalry = knight→paladin, Field Medic = monk, Bombard Cannon). Không có cung thủ, hải quân, đơn vị unique của civ cũ.
 - Kiểm: mở bảng chọn civ (chỉ 1 mục, icon dân làng); mở Barracks / Stable / Castle / Dock xem danh sách huấn luyện đã rút gọn.
+
+## v510 — Icon công nghệ Human (CHƯA XEM TRONG GAME)
+- 20 icon 32x32 mới (`textures/gui/tech/`): ghi đè loom, wheelbarrow, hand_cart, town_watch, town_patrol, guard_tower, keep (xem ở bảng nghiên cứu của Town Center / University); 13 icon còn lại (sharpened_axes, deep_picks, heavy_satchels, rapid_training, civil_guard, farm_house_expansion, blades, plating, gunpowder, siege_ordnance, reinforced_frame, tier_2, tier_3) CHƯA dùng vì các công nghệ này chưa có trong code.
+- Kiểm: mở Town Center, University và xem icon 7 công nghệ trên có nền vàng đồng / xanh dương, không méo.
