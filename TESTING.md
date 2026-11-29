@@ -2354,3 +2354,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Công nghệ Human/Nomad trong bảng công nghệ, hàng đợi và cây công nghệ giờ vẽ bằng vật phẩm vanilla (đồng hồ, kiếm/rìu sắt, giáp, khiên, thuốc súng, TNT, xe mỏ...) thay cho PNG tự vẽ; công nghệ không có ánh xạ vẫn dùng PNG cũ. Ánh xạ nằm ở `client/VanillaIcons.java`.
 - Vũ khí Nomad ánh xạ sẵn: rìu sắt, nỏ, đinh ba (giáo Raider), đuốc, cuốc sắt (Slave), Totem bất tử (Summoner), đá cuội (Mounted Catapult). Đã xóa 7 texture `item/nomad_*.png` vì dùng vanilla. Icon đơn vị, kỹ năng, công trình giữ bản vẽ riêng.
 - Kiểm: mở bảng công nghệ ở Town Center / Blacksmith xem icon là vật phẩm vanilla, rõ nét ở cả ô 16 và 32 px; xem cây công nghệ civ.
+
+## v515 — Icon dân số là bánh mì (CHƯA CHẠY TRONG GAME)
+- HUD tài nguyên: dòng dân số (đã dùng/trần) vẽ bánh mì vanilla thay icon dân làng. Kiểm: vào RTS, xem dòng dân số có bánh mì rõ nét.

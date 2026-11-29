@@ -62,6 +62,16 @@ public final class VanillaIcons {
     public static Item tech(String techId) { return TECH.get(techId); }
     public static Item weapon(String id) { return WEAPON.get(id); }
 
+    /** Biểu tượng dân số (HUD): bánh mì. */
+    public static void drawPop(GuiGraphics g, int x, int y, int size) {
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(size / 16.0F, size / 16.0F, 1.0F);
+        g.renderItem(new ItemStack(Items.BREAD), 0, 0);
+        pose.popPose();
+    }
+
     /** Vẽ vật phẩm vanilla co về size x size; trả false nếu id không có ánh xạ. */
     public static boolean drawTech(GuiGraphics g, String techId, int x, int y, int size) {
         Item it = TECH.get(techId);

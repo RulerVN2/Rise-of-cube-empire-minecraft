@@ -93,7 +93,7 @@ public final class ResourceHud {
         if (ClientPop.enabled) {
             final int yy = y;
             boolean full = ClientPop.full(), near = !full && ClientPop.count >= ClientPop.cap - 2;
-            row(g, mc, y, () -> UnitStats.drawIcon(g, "villager", 4, yy, 12), ClientPop.count + "/" + ClientPop.cap,
+            row(g, mc, y, () -> VanillaIcons.drawPop(g, 4, yy, 12), ClientPop.count + "/" + ClientPop.cap,
                     full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF, Integer.toString(idle), idle > 0 ? 0xFFFFD060 : 0xFF8A7A5C);
             y += 14;
         }
