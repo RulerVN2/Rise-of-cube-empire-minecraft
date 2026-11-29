@@ -1,0 +1,39 @@
+SIZE: 5 x 4 x 5
+. = minecraft:air
+a = minecraft:oak_log[axis=x]
+b = minecraft:blue_wool
+c = minecraft:stone_bricks
+d = minecraft:grindstone[face=floor,facing=north]
+e = minecraft:oak_log[axis=y]
+f = minecraft:oak_planks
+LAYER y=-1
+ccccc
+ccccc
+ccccc
+ccccc
+ccccc
+LAYER y=0
+e....
+e...e
+.....
+aaa.d
+aaa.e
+LAYER y=1
+.....
+e...e
+.....
+.....
+e...e
+LAYER y=2
+.....
+b...e
+.....
+.....
+e...e
+LAYER y=3
+.....
+fffff
+fffff
+fffff
+fffff
+CHECK: số block khác không khí = 64

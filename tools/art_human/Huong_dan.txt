@@ -1,0 +1,13 @@
+HUMAN · 13 công trình Minecraft Java 1.20.1
+
+Thư mục blueprints chứa mỗi công trình dưới dạng bản chữ máy đọc được và PNG isometric nhìn từ trước-phải trên nền trắng.
+
+Hệ tọa độ: x trái sang phải, z=0 là phía trước, y=0 là lớp đứng, y=-1 là nền. SIZE có thứ tự rộng × cao × sâu. Chiều cao tính các lớp 0 đến CAO-1, nền y=-1 nằm dưới chân. Các lớp ghi đầy đủ, kể cả lớp trống. Ký hiệu phân biệt chữ hoa/chữ thường, mỗi ký hiệu đúng một trạng thái block vanilla.
+
+Mỗi công trình có blue_wool nhỏ làm màu đội và ô lõi x=rong//2,z=sau//2,y=0 để trống. Có hành lang cao 2 block từ z=0 tới lõi. Governor Center giữ đúng khung 5×5. Các tháp tuân thủ giới hạn 10/12/12 block. Keep có hai tháp góc và tường răng cưa, Watch Tower gỗ và Guard Tower chân đá.
+
+Các đồ chức năng (barrel, water_cauldron, lava_cauldron, bell, rail, ladder, lantern, grindstone, blast_furnace...) có trạng thái rõ trong bảng ký hiệu. Giá vũ khí dùng song sắt, đạn đại bác dùng polished_deepslate. Mái dốc dùng bậc khối spruce_planks. Camp nhỏ không đủ chỗ cho nhiều đồ, giữ 1–2 điểm nhận diện theo yêu cầu.
+
+Ảnh minh họa được chiếu từ chính các block trong bản chữ. Mỗi block được vẽ bằng một hộp màu để thấy vị trí; hình chi tiết của fence, ladder, cauldron, bell, bars và lantern cần xem renderer vanilla trong game. Đây là bản vẽ để chuyển thành mẫu khối của mod.
+
+Đã đọc lại đủ lưới từng lớp, đếm block, đối chiếu SIZE, giới hạn chiều cao, blue_wool, lõi trống, hành lang hai block và liên kết sáu mặt về nền. Chưa mở trong Minecraft. Đường đi tầng trên của tháp, hình dạng va chạm đồ trang trí và trạng thái block sau khi đặt cần thử trong mod.

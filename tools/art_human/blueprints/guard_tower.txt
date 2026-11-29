@@ -1,0 +1,115 @@
+SIZE: 7 x 12 x 7
+. = minecraft:air
+a = minecraft:iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]
+b = minecraft:blue_wool
+c = minecraft:stone_bricks
+d = minecraft:ladder[facing=north,waterlogged=false]
+e = minecraft:oak_log[axis=y]
+f = minecraft:spruce_planks
+g = minecraft:stone_bricks
+h = minecraft:oak_planks
+LAYER y=-1
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+LAYER y=0
+gg..ggg
+ge...dg
+g....eg
+g.....g
+g.....g
+ge...eg
+ggggggg
+LAYER y=1
+gg..ggg
+ge...dg
+g....eg
+g.....g
+g.....g
+ge...eg
+ggggggg
+LAYER y=2
+ggggggg
+ge...dg
+g....eg
+g.....g
+g.....g
+ge...eg
+ggggggg
+LAYER y=3
+gagggag
+ae...da
+g....eg
+g.....g
+g.....g
+ae...ea
+ggggggg
+LAYER y=4
+ggggggg
+ge...dg
+g....eg
+g.....g
+g.....g
+ge...eg
+ggggggg
+LAYER y=5
+ggggggg
+ge...dg
+g....eg
+g.....g
+g.....g
+ge...eg
+ggggggg
+LAYER y=6
+.......
+.hhhh..
+.hhhhh.
+.hhhhh.
+.hhhhh.
+.hhhhh.
+.......
+LAYER y=7
+.......
+.ggggg.
+.g...g.
+.g...g.
+.g...g.
+.ggggg.
+.......
+LAYER y=8
+.......
+.e...e.
+.......
+...e...
+.......
+.e...e.
+.......
+LAYER y=9
+fffffff
+fffffff
+fffffff
+fffefff
+fffffff
+fffffff
+fffffff
+LAYER y=10
+.fffff.
+.fffff.
+.fffff.
+.ffeff.
+.fffff.
+.fffff.
+.fffff.
+LAYER y=11
+.......
+..fff..
+..fff..
+..fbf..
+..fff..
+..fff..
+.......
+CHECK: số block khác không khí = 363

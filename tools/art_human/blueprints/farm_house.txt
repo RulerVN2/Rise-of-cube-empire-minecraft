@@ -1,0 +1,34 @@
+SIZE: 4 x 4 x 4
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:blue_wool
+c = minecraft:stone_bricks
+d = minecraft:glass
+e = minecraft:spruce_planks
+f = minecraft:oak_planks
+LAYER y=-1
+cccc
+cccc
+cccc
+cccc
+LAYER y=0
+a..f
+f..f
+f..f
+ffff
+LAYER y=1
+f..f
+f..f
+f..d
+ffff
+LAYER y=2
+beee
+eeee
+eeee
+eeee
+LAYER y=3
+.ee.
+.ee.
+.ee.
+.ee.
+CHECK: số block khác không khí = 60

@@ -1,0 +1,141 @@
+SIZE: 9 x 12 x 9
+. = minecraft:air
+a = minecraft:iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]
+b = minecraft:blue_wool
+c = minecraft:stone_bricks
+d = minecraft:iron_block
+e = minecraft:ladder[facing=north,waterlogged=false]
+f = minecraft:oak_log[axis=y]
+g = minecraft:stone_bricks
+h = minecraft:oak_planks
+LAYER y=-1
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+LAYER y=0
+ggg..gggg
+gg.....eg
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+gg.....gg
+ggggggggg
+LAYER y=1
+ggg..gggg
+gg.....eg
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+gg.....gg
+ggggggggg
+LAYER y=2
+ggggggggg
+gg.....eg
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+gg.....gg
+ggggggggg
+LAYER y=3
+gagggggag
+ag.....ea
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+ag.....ga
+ggggggggg
+LAYER y=4
+ggggggggg
+gg.....eg
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+gg.....gg
+ggggggggg
+LAYER y=5
+ggggggggg
+gg.....eg
+g......fg
+g.......g
+g.......g
+g.......g
+g.......g
+gg.....gg
+ggggggggg
+LAYER y=6
+.........
+.hhhhhh..
+.hhhhhhh.
+.hhhhhhh.
+.hhhhhhh.
+.hhhhhhh.
+.hhhhhhh.
+.hhhhhhh.
+.........
+LAYER y=7
+.........
+.ggggggg.
+.g.....g.
+.g.....g.
+.g.....g.
+.g.....g.
+.g.....g.
+.ggggggg.
+.........
+LAYER y=8
+.........
+.g.....g.
+.........
+.........
+.........
+.........
+.........
+.g.....g.
+.........
+LAYER y=9
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+LAYER y=10
+g.g.g.g.g
+.........
+g.......g
+.........
+g...d...g
+.........
+g.......g
+gg.....gg
+ggg.g.ggg
+LAYER y=11
+.........
+.........
+.........
+.........
+....b....
+.........
+.........
+.........
+g......g.
+CHECK: số block khác không khí = 482

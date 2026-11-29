@@ -1,0 +1,41 @@
+SIZE: 5 x 4 x 5
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:cauldron
+c = minecraft:stone_bricks
+d = minecraft:gold_ore
+e = minecraft:lantern[hanging=true,waterlogged=false]
+f = minecraft:oak_log[axis=y]
+g = minecraft:rail[shape=north_south,waterlogged=false]
+h = minecraft:stone_bricks
+LAYER y=-1
+ccccc
+ccccc
+ccccc
+ccccc
+ccccc
+LAYER y=0
+g....
+g...f
+.....
+.....
+b...d
+LAYER y=1
+.....
+f...f
+.....
+.....
+f...f
+LAYER y=2
+.....
+a...f
+.....
+.e...
+f...f
+LAYER y=3
+.....
+hhhhh
+hhhhh
+hhhhh
+hhhhh
+CHECK: số block khác không khí = 59

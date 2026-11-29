@@ -1,0 +1,98 @@
+SIZE: 7 x 10 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+c = minecraft:stone_bricks
+d = minecraft:ladder[facing=north,waterlogged=false]
+e = minecraft:oak_log[axis=y]
+f = minecraft:spruce_planks
+g = minecraft:oak_planks
+LAYER y=-1
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+LAYER y=0
+.......
+.e...d.
+.....e.
+.......
+.......
+.e...e.
+.......
+LAYER y=1
+.......
+.e...d.
+.....e.
+.......
+.......
+.e...e.
+.......
+LAYER y=2
+.......
+.e...d.
+.....e.
+.......
+.......
+.e...e.
+.......
+LAYER y=3
+.......
+.e...d.
+.....e.
+.......
+.......
+.e...e.
+.......
+LAYER y=4
+.......
+.e...d.
+.....e.
+.......
+.......
+.e...e.
+.......
+LAYER y=5
+.......
+.gggg..
+.ggggg.
+.ggggg.
+.ggggg.
+.ggggg.
+.......
+LAYER y=6
+.......
+.bbbbb.
+.b...b.
+.b...b.
+.b...b.
+.bbbbb.
+.......
+LAYER y=7
+.......
+.e...e.
+.......
+...e...
+.......
+.e...e.
+.......
+LAYER y=8
+fffffff
+fffffff
+fffffff
+fffefff
+fffffff
+fffffff
+fffffff
+LAYER y=9
+.fffff.
+.fffff.
+.fffff.
+.ffaff.
+.fffff.
+.fffff.
+.fffff.
+CHECK: số block khác không khí = 203

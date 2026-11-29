@@ -2357,3 +2357,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v515 — Icon dân số là bánh mì (CHƯA CHẠY TRONG GAME)
 - HUD tài nguyên: dòng dân số (đã dùng/trần) vẽ bánh mì vanilla thay icon dân làng. Kiểm: vào RTS, xem dòng dân số có bánh mì rõ nét.
+
+## v516 — Bộ công trình Human (13 mẫu `_human`) (CHƯA CHẠY TRONG GAME)
+- Nhập 13 bản vẽ GPT (`tools/art_human/blueprints`, script `tools/gen_human_pack.py`): House=farm_house, Town Center, Lumber/Mining Camp, Mill=Governor Center (5x5), Barracks, Stable, University=Academy, Siege Workshop=War Workshop, Blacksmith, Watch Tower, Guard Tower, Keep. Civ Human dùng bộ này; công trình khác (Archery Range, Market, Monastery, Castle, Dock) vẫn mẫu cũ.
+- Mẫu thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn, hoàn thành. Chưa kiểm hành lang 2 block, cầu thang tháp, block có trạng thái (chuông, vạc, lồng đèn) sau khi đặt.

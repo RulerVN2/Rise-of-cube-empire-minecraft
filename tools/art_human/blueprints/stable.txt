@@ -1,0 +1,59 @@
+SIZE: 9 x 5 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+c = minecraft:stone_bricks
+d = minecraft:oak_fence_gate[facing=north,in_wall=false,open=true,powered=false]
+e = minecraft:hay_block[axis=y]
+f = minecraft:oak_log[axis=y]
+g = minecraft:spruce_planks
+h = minecraft:water_cauldron[level=3]
+LAYER y=-1
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+LAYER y=0
+bbbd.bbbb
+b.......b
+b.......b
+b.......b
+b.......b
+be.....hb
+bbbbbbbbb
+LAYER y=1
+.........
+.........
+.........
+f.......f
+.........
+.........
+f.......f
+LAYER y=2
+.........
+.........
+.........
+f.......f
+.........
+.........
+f.......f
+LAYER y=3
+.........
+.........
+.........
+agggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+LAYER y=4
+.........
+.........
+.........
+.ggggggg.
+.ggggggg.
+.ggggggg.
+.ggggggg.
+CHECK: số block khác không khí = 164

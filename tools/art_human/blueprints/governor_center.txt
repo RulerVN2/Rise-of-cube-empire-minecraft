@@ -1,0 +1,54 @@
+SIZE: 5 x 6 x 5
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:chest[facing=north,type=single,waterlogged=false]
+c = minecraft:smooth_sandstone
+d = minecraft:oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+e = minecraft:stone_bricks
+f = minecraft:gold_block
+g = minecraft:lantern[hanging=true,waterlogged=false]
+h = minecraft:spruce_planks
+i = minecraft:stone_bricks
+LAYER y=-1
+eeeee
+eeeee
+eeeee
+eeeee
+eeeee
+LAYER y=0
+c...b
+i..ii
+f...i
+i...i
+iiiii
+LAYER y=1
+c...c
+i..ii
+i...i
+i...i
+iiiii
+LAYER y=2
+c...c
+iiiii
+i...i
+ig..i
+iiiii
+LAYER y=3
+ccccc
+ccccc
+ccccc
+ccccc
+ccccc
+LAYER y=4
+dd.dd
+.....
+.hhh.
+.hhh.
+.hhh.
+LAYER y=5
+.....
+.....
+..a..
+..h..
+..h..
+CHECK: số block khác không khí = 111
