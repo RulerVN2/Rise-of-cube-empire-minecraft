@@ -2312,3 +2312,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v506 — Giáp lượt 6 + 7 (CHƯA XEM TRONG GAME)
 - Lượt 6 (cung / nỏ / súng / kỵ binh) và lượt 7 (kỵ cung, châu Á, hỗ trợ), nhập bằng `tools/import_armor_batch.py`. Khối riêng theo `armor_extras.json`.
+
+## v507 — Bỏ chế độ Adventure, chỉ còn RTS (CHƯA CHẠY TRONG GAME)
+- `PlayStyle` chỉ còn `RTS` (mặc định client và thế giới mới đều là RTS). Thế giới cũ lưu "Style" kiểu cũ vẫn đọc được và thành RTS.
+- Bỏ lệnh `/aoe2 style`; phòng chờ vẫn hiện dòng cách chơi nhưng khóa ở "RTS" (giữ chỗ để không đổi gói tin, `S_STYLE` không còn dùng).
+- Bỏ nhánh "Chế độ Phiêu lưu" ở bục huấn luyện và các chuỗi ngôn ngữ liên quan. Thẻ triệu hồi và trứng vẫn còn, chỉ dùng được ở Creative (dùng để thử).
+- Hệ quả: Creative không còn xây miễn phí (`PlayStyleData.freeBuild` luôn false), giới hạn dân số luôn bật (nếu `POP_LIMIT` bật). Test cũ có thể bị ảnh hưởng, xem kết quả CI.

@@ -10,7 +10,7 @@ import net.minecraftforge.network.PacketDistributor;
 /** Cách chơi của thế giới, lưu cùng dữ liệu thế giới (overworld). */
 public class PlayStyleData extends SavedData {
     private static final String NAME = "aoe2_play_style";
-    private PlayStyle style = PlayStyle.ADVENTURE;
+    private PlayStyle style = PlayStyle.RTS;
 
     public static PlayStyleData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(PlayStyleData::load, PlayStyleData::new, NAME);

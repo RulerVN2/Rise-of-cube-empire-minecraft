@@ -78,7 +78,7 @@ public final class ClientMatch {
             if (wasLobby) RtsCamera.resetAuto();                                            // vừa bắt đầu: tự vào camera RTS như mọi khi
             // Đang trong ván: cách chơi lấy thẳng từ cài đặt phòng (không chờ gói SyncPlayStyle riêng, tránh lệch thứ tự gói lúc vào trận)
             if (state == 1 && settings.length > S_STYLE) {
-                com.aoe2mod.play.PlayStyle want = settings[S_STYLE] != 0 ? com.aoe2mod.play.PlayStyle.ADVENTURE : com.aoe2mod.play.PlayStyle.RTS;
+                com.aoe2mod.play.PlayStyle want = com.aoe2mod.play.PlayStyle.RTS;
                 if (com.aoe2mod.play.PlayStyle.client != want) {
                     org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] play style fixed from room settings: {} -> {}", Aoe2Mod.BUILD, com.aoe2mod.play.PlayStyle.client, want);
                     com.aoe2mod.play.PlayStyle.client = want;

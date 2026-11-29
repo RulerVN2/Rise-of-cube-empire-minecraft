@@ -10,8 +10,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.aoe2mod.play.PlayStyle;
-import com.aoe2mod.play.PlayStyleData;
 import com.aoe2mod.registry.ModBlockEntities;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -75,10 +73,6 @@ public class OwnedBlock extends BaseEntityBlock {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof OwnedBlockEntity be)) return InteractionResult.PASS;
         if (be.getOwner() != null && !be.getOwner().equals(player.getUUID())) {
             player.displayClientMessage(Component.translatable("message.aoe2.train.not_owner"), true);
-            return InteractionResult.CONSUME;
-        }
-        if (PlayStyleData.current(level) != PlayStyle.RTS) {
-            player.displayClientMessage(Component.translatable("message.aoe2.train.adventure"), true);
             return InteractionResult.CONSUME;
         }
         com.aoe2mod.network.ModNetwork.openTrainMenu(sp, pos, be);

@@ -1,12 +1,11 @@
 package com.aoe2mod.play;
 
 /**
- * Hai cách chơi, đặt cho cả thế giới (lệnh /aoe2 style):
- * ADVENTURE = phiêu lưu: thẻ triệu hồi + trứng, đi cùng lính, bấm từng lính.
- * RTS = chiến lược: không dùng thẻ, lính được huấn luyện ở công trình bằng tài nguyên, điều khiển bằng chế độ chỉ huy (phím G).
+ * Cách chơi duy nhất còn lại: RTS = chiến lược (lính được huấn luyện ở công trình bằng tài nguyên, điều khiển bằng chế độ chỉ huy, phím G).
+ * v507: đã bỏ chế độ Adventure (thẻ triệu hồi + trứng). Giữ enum một giá trị để mã cũ vẫn so sánh được và dữ liệu thế giới cũ vẫn đọc được.
  */
 public enum PlayStyle {
-    ADVENTURE("adventure"), RTS("rts");
+    RTS("rts");
 
     public final String key;
 
@@ -18,5 +17,5 @@ public enum PlayStyle {
     }
 
     /** Giá trị client đang biết (server gửi khi vào thế giới và mỗi khi đổi). */
-    public static PlayStyle client = ADVENTURE;
+    public static PlayStyle client = RTS;
 }

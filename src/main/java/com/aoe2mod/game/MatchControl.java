@@ -401,8 +401,7 @@ public final class MatchControl {
         int[] tcs = layout == null ? new int[0] : new int[used.size() * 2];
         if (layout != null) for (int k = 0; k < used.size(); k++) { tcs[k * 2] = layout.startX(used.get(k)); tcs[k * 2 + 1] = layout.startZ(used.get(k)); }
         d.startTcs = tcs;
-        com.aoe2mod.play.PlayStyleData.set(server, d.flag(MatchData.S_STYLE) && layout != null
-                ? com.aoe2mod.play.PlayStyle.ADVENTURE : com.aoe2mod.play.PlayStyle.RTS);      // chốt cách chơi của ván (Custom map luôn là RTS: đặt Town Center bằng camera)
+        com.aoe2mod.play.PlayStyleData.set(server, com.aoe2mod.play.PlayStyle.RTS);      // v507: chỉ còn RTS
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.style_started",
                 Component.translatable("style.aoe2." + com.aoe2mod.play.PlayStyleData.get(server).current().key)), false);      // cho mọi người thấy cách chơi đã chốt
         d.state = MatchData.PLAYING;

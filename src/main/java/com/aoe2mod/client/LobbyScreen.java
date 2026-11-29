@@ -120,7 +120,7 @@ public class LobbyScreen extends Screen {
             final int id = s;
             int sx = left + 8 + (s % setCols) * (sw + 4), sy = settingsY + (s / setCols) * setRowH;
             Button b = Button.builder(settingLabel(s), x -> send(A_SETTING, id, nextSetting(id))).bounds(sx, sy, sw, 20).build();
-            b.active = ClientMatch.host && !locked() && !view() && (id != ClientMatch.S_STYLE || ClientMatch.state == 0) && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
+            b.active = ClientMatch.host && !locked() && !view() && id != ClientMatch.S_STYLE && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
             addRenderableWidget(b);
         }
 
@@ -296,7 +296,7 @@ public class LobbyScreen extends Screen {
             case 0 -> Component.literal(String.valueOf(RES[Math.min(v, 2)]));
             case 1 -> Component.translatable("age.aoe2." + Age.byOrdinal(v).key);
             case 2 -> Component.literal(String.valueOf(POP[Math.min(v, 4)]));
-            case 7 -> Component.translatable(v != 0 ? "style.aoe2.adventure" : "style.aoe2.rts");
+            case 7 -> Component.translatable("style.aoe2.rts");      // v507: chỉ còn RTS, không đổi được
             default -> Component.translatable(v != 0 ? "gui.aoe2.lobby.on" : "gui.aoe2.lobby.off");
         };
         return Component.translatable("gui.aoe2.lobby.setting." + id, value);
