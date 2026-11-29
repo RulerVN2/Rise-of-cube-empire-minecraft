@@ -2361,3 +2361,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v516 — Bộ công trình Human (13 mẫu `_human`) (CHƯA CHẠY TRONG GAME)
 - Nhập 13 bản vẽ GPT (`tools/art_human/blueprints`, script `tools/gen_human_pack.py`): House=farm_house, Town Center, Lumber/Mining Camp, Mill=Governor Center (5x5), Barracks, Stable, University=Academy, Siege Workshop=War Workshop, Blacksmith, Watch Tower, Guard Tower, Keep. Civ Human dùng bộ này; công trình khác (Archery Range, Market, Monastery, Castle, Dock) vẫn mẫu cũ.
 - Mẫu thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn, hoàn thành. Chưa kiểm hành lang 2 block, cầu thang tháp, block có trạng thái (chuông, vạc, lồng đèn) sau khi đặt.
+
+## v517 — Lớp 1: đổi tên / mô tả đơn vị đang dùng cho Human và Nomad (CHƯA CHẠY TRONG GAME)
+- Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Summoner" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
+- Kiểm: vào danh sách huấn luyện Barracks/Stable/Siege Workshop xem tên + mô tả.
