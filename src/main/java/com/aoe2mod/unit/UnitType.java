@@ -95,27 +95,7 @@ public enum UnitType {
     ROCKET_CART("rocket_cart", "", null, "", Style.BOLT, 26D, 0.18D, 110, 2.2D, 1.8F, 1F, 0xC0392B, 0xE8E4D4, false, "", 1.7F, 1.8F, 2, 110, 24F, 0F, 0F, "siege", "siege_rocket"),
     HEAVY_ROCKET_CART("heavy_rocket_cart", "", null, "", Style.BOLT, 36D, 0.18D, 105, 2.8D, 1.8F, 1F, 0x8E1F14, 0xE8E4D4, false, "", 1.8F, 1.9F, 3, 105, 24F, 0F, 0F, "siege", "siege_rocket"),
     WAGON_LAAGER("wagon_laager", "", null, "", Style.NONE, 260D, 0.17D, 0, 0D, 0F, 0F, 0x6B4A2B, 0xE8E4D4, false, "", 2.0F, 1.5F, 0, 100, 0F, 0F, 0F, "siege", "siege_wagon"),
-    OIL_SMITHY("oil_smithy", "", null, "", Style.BOULDER, 30D, 0.19D, 100, 0D, 1.5F, 0F, 0xD9622B, 0xE8E4D4, false, "", 1.5F, 1.6F, 0, 100, 16F, 3F, 4.2F, "siege", "siege_artillery", "siege_oil"),
-    FISHING_SHIP("fishing_ship", "", null, "", Style.NONE, 15D, 0.29D, 0, 0D, 0F, 0F, 0x5C8FB0, 0xE8E4D4, false, "", 1.8F, 2.0F, 0, 0, 0F, 0F, 0F, "ship", "ship_fishing"),
-    GALLEY("galley", "", null, "", Style.BOW, 40D, 0.3D, 50, 3.0D, 1.9F, 4F, 0x4A7FB5, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 20F, 0F, 0F, "ship", "ship_ranged"),
-    WAR_GALLEY("war_galley", "", null, "", Style.BOW, 45D, 0.3D, 50, 3.5D, 2.0F, 3F, 0x3A6CA0, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 22F, 0F, 0F, "ship", "ship_ranged"),
-    GALLEON("galleon", "", null, "", Style.BOW, 55D, 0.3D, 50, 4.0D, 2.1F, 2F, 0x2A5488, 0xE8E4D4, false, "", 2.4F, 2.8F, 0, 0, 24F, 0F, 0F, "ship", "ship_ranged"),
-    FIRE_GALLEY("fire_galley", "", null, "", Style.NONE, 30D, 0.31D, 0, 2.0D, 0F, 0F, 0xC8532A, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 0F, 0F, 0F, "ship", "ship_fire"),
-    FIRE_SHIP("fire_ship", "", null, "", Style.NONE, 33D, 0.31D, 0, 2.5D, 0F, 0F, 0xB03E1E, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 0F, 0F, 0F, "ship", "ship_fire"),
-    FAST_FIRE_SHIP("fast_fire_ship", "", null, "", Style.NONE, 40D, 0.33D, 0, 3.0D, 0F, 0F, 0x8E2A14, 0xE8E4D4, false, "", 2.4F, 2.8F, 0, 0, 0F, 0F, 0F, "ship", "ship_fire"),
-    HULK("hulk", "", null, "", Style.NONE, 28D, 0.32D, 0, 3.0D, 0F, 0F, 0x8C6A3A, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 0F, 0F, 0F, "ship", "ship_hulk"),
-    WAR_HULK("war_hulk", "", null, "", Style.NONE, 34D, 0.32D, 0, 3.5D, 0F, 0F, 0x75562C, 0xE8E4D4, false, "", 2.2F, 2.4F, 0, 0, 0F, 0F, 0F, "ship", "ship_hulk"),
-    CARRACK("carrack", "", null, "", Style.NONE, 40D, 0.32D, 0, 4.0D, 0F, 0F, 0x5E4320, 0xE8E4D4, false, "", 2.4F, 2.8F, 0, 0, 0F, 0F, 0F, "ship", "ship_hulk"),
-    TRANSPORT_SHIP("transport_ship", "", null, "", Style.NONE, 35D, 0.27D, 0, 0D, 0F, 0F, 0x6E7F8A, 0xE8E4D4, false, "", 2.4F, 2.8F, 0, 0, 0F, 0F, 0F, "ship", "ship_transport"),
-    CATAPULT_GALLEON("catapult_galleon", "", null, "", Style.BOULDER, 45D, 0.26D, 140, 12D, 1.5F, 0F, 0x7A5A34, 0xE8E4D4, false, "", 2.4F, 2.8F, 30, 140, 20F, 5F, 2.2F, "ship", "siege", "siege_artillery", "ship_siege"),
-    CANNON_GALLEON("cannon_galleon", "", null, "", Style.BOULDER, 45D, 0.26D, 130, 16D, 1.5F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 2.4F, 2.8F, 48, 130, 22F, 5F, 2.4F, "ship", "siege", "siege_artillery", "siege_cannon", "ship_siege"),
-    LONGSHIP("longship", "", null, "", Style.BOW, 44D, 0.33D, 55, 3.5D, 2.0F, 3F, 0x7A4A2A, 0xE8E4D4, false, "", 2.0F, 2.4F, 0, 0, 20F, 0F, 0F, "ship", "ship_ranged", "ship_longship"),
-    ELITE_LONGSHIP("elite_longship", "", null, "", Style.BOW, 54D, 0.33D, 55, 4.0D, 2.1F, 2F, 0x5A3418, 0xD9B45A, false, "", 2.0F, 2.4F, 0, 0, 22F, 0F, 0F, "ship", "ship_ranged", "ship_longship"),
-    ELITE_CANNON_GALLEON("elite_cannon_galleon", "", null, "", Style.BOULDER, 60D, 0.26D, 120, 20D, 1.5F, 0F, 0x2E3138, 0xD9B45A, false, "", 2.6F, 3.0F, 62, 120, 24F, 5F, 2.8F, "ship", "siege", "siege_artillery", "siege_cannon", "ship_siege"),
-    DROMON("dromon", "", null, "", Style.BOULDER, 42D, 0.26D, 150, 10D, 1.5F, 0F, 0x8A6A44, 0xE8E4D4, false, "", 2.4F, 2.8F, 22, 150, 20F, 4F, 3.4F, "ship", "siege", "siege_artillery", "ship_siege"),
-    LOU_CHUAN("lou_chuan", "", null, "", Style.BOULDER, 75D, 0.24D, 120, 14D, 1.5F, 0F, 0xB0442C, 0xD9B45A, false, "", 2.6F, 3.0F, 40, 120, 26F, 5F, 2.4F, "ship", "siege", "siege_artillery", "ship_siege", "ship_lou_chuan"),
-    CAMARA("camara", "", null, "", Style.NONE, 22D, 0.36D, 0, 2.5D, 0F, 0F, 0x6A7A4A, 0xE8E4D4, false, "", 1.8F, 2.0F, 0, 0, 0F, 0F, 0F, "ship", "ship_camara"),
-    DRAGON_SHIP("dragon_ship", "", null, "", Style.NONE, 48D, 0.33D, 0, 3.6D, 0F, 0F, 0x9C2A18, 0xE8E4D4, false, "", 2.4F, 2.8F, 0, 0, 0F, 0F, 0F, "ship", "ship_fire");
+    OIL_SMITHY("oil_smithy", "", null, "", Style.BOULDER, 30D, 0.19D, 100, 0D, 1.5F, 0F, 0xD9622B, 0xE8E4D4, false, "", 1.5F, 1.6F, 0, 100, 16F, 3F, 4.2F, "siege", "siege_artillery", "siege_oil");
 
     /** Kiểu bắn xa: tầm bắn (block) và độ nâng đường đạn. NONE = cận chiến. */
     public enum Style {

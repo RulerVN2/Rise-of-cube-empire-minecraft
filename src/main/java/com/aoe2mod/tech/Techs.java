@@ -167,17 +167,6 @@ public final class Techs {
         mil(AreaKind.CASTLE, "conscription", 3, 150, 0, 150, 60, null);
         mil(AreaKind.CASTLE, "spies", 3, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
         // Dock (v414, Naval Overhaul): một công nghệ nâng cả ba dòng tàu chiến (xem resolve / navalLines)
-        mil(AreaKind.DOCK, "fishing_lines", 1, 50, 100, 0, 30, null);          // v415: tàu cá nhanh hơn ~10%, chở thêm 8 (FishingShipGoal)
-        mil(AreaKind.DOCK, "gillnets", 2, 100, 125, 0, 45, "fishing_lines");
-        mil(AreaKind.DOCK, "medium_warships", 2, 0, 150, 100, 45, null);
-        mil(AreaKind.DOCK, "heavy_warships", 3, 0, 400, 315, 60, "medium_warships");
-        up(AreaKind.DOCK, "elite_longship", 3, 750, 475, 60, null, "longship");               // v419: Longship -> Elite Longship (Imperial, giá theo AoE2)
-        up(AreaKind.DOCK, "fast_fire_ship", 3, 280, 200, 35, "heavy_warships", "fire_ship");      // v427: tách khỏi Heavy Warships (Celts, Franks, Chinese không có); giá tự đặt
-        up(AreaKind.DOCK, "dragon_ship", 3, 340, 260, 45, "heavy_warships", "fire_ship");         // v427 Chinese: Dragon Ship thay Fast Fire Ship
-        up(AreaKind.DOCK, "elite_cannon_galleon", 3, 525, 400, 60, null, "cannon_galleon");       // v417: Cannon Galleon -> Elite (giá tự đặt, CHƯA cân bằng)
-        mil(AreaKind.DOCK, "careening", 2, 100, 0, 200, 50, null);                    // v425: +0,5 giáp xuyên cho mọi tàu (thang mod; AoE2 +1)
-        mil(AreaKind.DOCK, "dry_dock", 3, 200, 0, 400, 60, "careening");              // v425: thêm +0,5 giáp xuyên
-        mil(AreaKind.DOCK, "shipwright", 3, 1000, 0, 300, 60, null);                  // v425: tàu rẻ hơn 20% Gỗ, đóng nhanh hơn 54%
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
         univ("ballistics", 2, 0, 300, 175, 60, null);
         univ("treadmill_crane", 2, 300, 200, 0, 50, null);
@@ -191,10 +180,6 @@ public final class Techs {
         ALL.add(new Tech("murder_holes", AreaKind.UNIVERSITY, 2, 200, 0, 0, 100, 35 * 20, null, null, null, 0));   // 200 food + 100 đá
         univ("siege_engineers", 3, 500, 600, 0, 45, null);
         // v425 Hải quân (University; giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        univ("carvel_hull", 2, 150, 100, 0, 40, null);                 // tàu +10% tốc độ
-        univ("clinker_construction", 3, 350, 200, 0, 50, "carvel_hull");   // thêm +10% tốc độ
-        univ("siphons", 2, 100, 0, 175, 40, null);                     // Fire Ship +30% sát thương phun lửa
-        univ("incendiaries", 3, 200, 0, 325, 50, "siphons");           // Fire Ship chìm sẽ nổ, gây sát thương lan cho tàu địch ở gần
         // Market (giá/thời gian/hiệu ứng nhớ theo AoE2 DE, CHƯA kiểm chứng)
         mkt("caravan", 2, 200, 0, 200, 40, null);
         mkt("coinage", 2, 200, 0, 100, 70, null);
@@ -247,7 +232,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, CASTLE, DOCK -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, CASTLE -> true;
             default -> false;
         };
     }

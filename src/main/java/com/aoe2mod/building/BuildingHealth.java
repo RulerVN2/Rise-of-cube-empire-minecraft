@@ -35,7 +35,6 @@ public final class BuildingHealth {
             case LUMBER_CAMP, MINING_CAMP, MILL -> 600;
             case BARRACKS -> 1200;
             case STABLE, SIEGE_WORKSHOP -> 1500;
-            case DOCK -> 1800;
             case BLACKSMITH, MARKET -> 1800;
             case UNIVERSITY -> 2100;
             case CASTLE -> 4800;
@@ -64,7 +63,7 @@ public final class BuildingHealth {
             case TOWN_CENTER -> { m = 3; p = 5; }
             case HOUSE -> { m = -2; p = 7; }
             case LUMBER_CAMP, MINING_CAMP, MILL, BARRACKS, BLACKSMITH -> { m = 0; p = 7; }
-            case STABLE, SIEGE_WORKSHOP, MARKET, DOCK -> { m = 1; p = 8; }
+            case STABLE, SIEGE_WORKSHOP, MARKET -> { m = 1; p = 8; }
             case UNIVERSITY -> { m = 2; p = 9; }
             case CASTLE -> { m = 8; p = 11; }
             case WATCH_TOWER -> { m = 1; p = 7; }

@@ -79,8 +79,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.VILLAGER.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
         ModEntities.UNITS.forEach((unit, type) -> {
-            if (unit.tags.contains("ship")) event.registerEntityRenderer(type.get(), ctx -> new ShipRenderer(ctx, unit.id));      // v414
-            else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
+            if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
             else event.registerEntityRenderer(type.get(), AoeUnitRenderer::new);
         });
         ModEntities.GAME.forEach((kind, type) -> event.registerEntityRenderer(type.get(), ctx -> new GameRenderer(ctx, kind)));
@@ -91,8 +90,6 @@ public class ClientModEvents {
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(TradeCartModel.LAYER, TradeCartModel::createLayer);
         event.registerLayerDefinition(ExtraGearLayer.LAYER, ExtraGearLayer::create);
-        for (String f : ShipModel.FAMILIES)
-            event.registerLayerDefinition(ShipModel.layer(f), () -> ShipModel.create(f));
         for (String k : SiegeModels.IDS)
             event.registerLayerDefinition(SiegeModel.layer(k), () -> SiegeModels.create(k));
         event.registerLayerDefinition(GameRenderer.layer(com.aoe2mod.entity.GameKind.BOAR), GameModels::createBoar);

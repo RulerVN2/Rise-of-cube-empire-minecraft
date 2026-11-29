@@ -60,20 +60,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("woad_raider", 70, 0, 25, 0, 200, 2),        // Celts (data.json: 70F 25G, 10s)
             new TrainRecipe("cataphract", 70, 0, 75, 0, 400, 2));
 
-    /** Dock (v414; giá theo AoE2 DE, Hulk tự đặt, CHƯA cân bằng): ba dòng tàu chiến của tam giác khắc chế mới. Lên War Galley / Fire Ship / War Hulk ... qua Medium / Heavy Warships. */
-    public static final List<TrainRecipe> DOCK = List.of(
-            new TrainRecipe("fishing_ship", 0, 75, 0, 0, 800, 0),            // v415: tàu cá từ Dark Age (AoE2: 75 gỗ)
-            new TrainRecipe("galley", 0, 90, 30, 0, 1100, 1),
-            new TrainRecipe("fire_galley", 0, 75, 45, 0, 1200, 1),
-            new TrainRecipe("hulk", 0, 85, 40, 0, 1100, 1),
-            new TrainRecipe("longship", 0, 100, 50, 0, 500, 2),             // v419: Bắc Âu (Vikings, Danes, Saxons, Varangians); các civ khác có id trong `lacks`
-            new TrainRecipe("transport_ship", 0, 125, 0, 0, 1000, 1),         // v417: chở 20 người (AoE2: 125 gỗ)
-            new TrainRecipe("catapult_galleon", 0, 150, 125, 0, 1400, 3),      // v417: tàu công thành Imperial, CHƯA cân bằng
-            new TrainRecipe("camara", 0, 70, 25, 0, 1000, 1),                 // v433 Goths: tàu cướp biển nhỏ, nhanh (giá tự đặt, CHƯA cân bằng)
-            new TrainRecipe("dromon", 0, 160, 110, 0, 1300, 3),                // v427 Byzantines, Goths: Imperial, không cần Chemistry (CHƯA cân bằng)
-            new TrainRecipe("lou_chuan", 0, 220, 200, 0, 1800, 3),             // v427 Chinese: cần Chemistry như Cannon Galleon (CHƯA cân bằng)
-            new TrainRecipe("cannon_galleon", 0, 200, 150, 0, 1500, 3));       // v417: cần Chemistry (thuốc súng)
-
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {
         return switch (kind) {
@@ -83,7 +69,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
             case CASTLE -> CASTLE;
-            case DOCK -> DOCK;
             default -> List.of();
         };
     }
@@ -92,7 +77,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
 
     /** Món này ở toà này cần công nghệ chưa nghiên cứu (Huskarl ở Barracks cần Anarchy)? true = đang bị khoá, ẩn / từ chối. */
     public static boolean needsTech(AreaKind kind, String id, java.util.Set<String> techs) {
-        if (kind == AreaKind.DOCK && (id.equals("cannon_galleon") || id.equals("lou_chuan"))) return !techs.contains("chemistry");      // v417: Cannon Galleon cần Chemistry
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 

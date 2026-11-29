@@ -41,9 +41,8 @@ public enum AreaKind {
     FORTIFIED_WALL("fortified_wall_core", "Fortified Wall Block", false),
     // cổng (v125): mở cho quân mình / đồng minh, đóng khi kẻ địch lại gần (xem building/GateLogic)
     PALISADE_GATE("palisade_gate_core", "Palisade Gate Post", false),
-    STONE_GATE("stone_gate_core", "Stone Gate Post", false),
+    STONE_GATE("stone_gate_core", "Stone Gate Post", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
-    DOCK("dock_core", "Dock Slipway", false);
 
     /** Cổng (Palisade Gate / Stone Gate). */
     public boolean isGate() { return this == PALISADE_GATE || this == STONE_GATE; }

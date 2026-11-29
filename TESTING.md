@@ -2369,3 +2369,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v518 — Vòng A: gỡ Archery Range, Monastery, Xenon Hospital, Bombard Tower (CHƯA CHẠY TRONG GAME)
 - Xóa 4 công trình (enum, block lõi, model, icon, mẫu khối, công thức vật phẩm), công nghệ Monastery (11), công nghệ Archery Range (10) và Bombard Tower, cùng lang/icon liên quan. Market, Trade Cart, Castle, Dock vẫn còn (vòng sau).
 - Kiểm: menu xây dựng không còn 4 công trình; cây công nghệ civ không lỗi; vào được Barracks / Stable / Siege Workshop.
+
+## v519 — Vòng B: gỡ Dock và toàn bộ tàu (CHƯA CHẠY TRONG GAME)
+- Xóa công trình Dock, 20 loại tàu (UnitType), lớp ShipUnit / ShipNavigation / ShipRenderer / ShipModel / FishingShipGoal, 9 test tàu, công nghệ Dock + 4 công nghệ University về tàu (Carvel Hull, Clinker, Siphons, Incendiaries), thẻ triệu hồi / trứng / icon / lang của tàu. Còn sót mã chết nhỏ (nhánh isShip, ShipWater, bản đồ NAVAL trong Techs) sẽ dọn ở vòng sau.
+- Kiểm: menu xây dựng không còn Dock; vào được game, huấn luyện lính bình thường; không lỗi khi mở cây công nghệ.

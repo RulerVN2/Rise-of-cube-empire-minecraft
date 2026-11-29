@@ -89,7 +89,7 @@ public class CommandScreen extends Screen {
 
     private static boolean military(Building b) {
         return switch (b.core) {
-            case BARRACKS, STABLE, SIEGE_WORKSHOP, CASTLE, WATCH_TOWER, GUARD_TOWER, KEEP, DOCK,
+            case BARRACKS, STABLE, SIEGE_WORKSHOP, CASTLE, WATCH_TOWER, GUARD_TOWER, KEEP,
                  PALISADE_WALL, STONE_WALL, FORTIFIED_WALL, PALISADE_GATE, STONE_GATE -> true;
             default -> false;
         };
@@ -1654,7 +1654,6 @@ public class CommandScreen extends Screen {
             RtsPlacement.ok = RtsPlacement.wallOkCount() > 0;
             return;
         }
-        if (b == Building.DOCK) RtsPlacement.rot = BuildingPlacement.dockRotation(mc.level, origin, b).ordinal();      // v414: Dock tự quay cầu tàu ra phía nước
         RtsPlacement.origin = origin;
         RtsPlacement.ok = faceOk && BuildingPlacement.check(mc.level, origin, b, Rotation.values()[RtsPlacement.rot]) == null;
     }

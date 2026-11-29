@@ -23,8 +23,7 @@ public enum Building {
     STONE_WALL("stone_wall", 2, 5, 2, AreaKind.STONE_WALL, 0, 0, 0, 5, 32),
     FORTIFIED_WALL("fortified_wall", 2, 6, 2, AreaKind.FORTIFIED_WALL, 0, 0, 0, 5, 32),
     PALISADE_GATE("palisade_gate", 8, 7, 2, AreaKind.PALISADE_GATE, 0, 30, 0, 0, 30),
-    STONE_GATE("stone_gate", 8, 8, 2, AreaKind.STONE_GATE, 0, 0, 0, 30, 32),
-    DOCK("dock", 11, 9, 13, AreaKind.DOCK, 0, 150, 0, 0, 50);
+    STONE_GATE("stone_gate", 8, 8, 2, AreaKind.STONE_GATE, 0, 0, 0, 30, 32);
 
     public final String id;
     public final int width, height, depth;

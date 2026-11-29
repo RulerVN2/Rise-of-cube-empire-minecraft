@@ -838,8 +838,6 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.EngineerGoal(this));
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
-        } else if (getUnit().tags.contains("ship_fishing")) {
-            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.FishingShipGoal(this));      // v415: tàu cá không đánh, tự đánh cá khi rảnh
         } else if (getUnit().tags.contains("siege_wagon") || getUnit().tags.contains("ship_transport")) {
             // Wagon Laager: không đánh gì, chỉ là xe vây / bệ bắn cho foot archer
         } else if (getUnit().id.equals("oriflamme_bearer") || getUnit().id.equals("carnyx_player") || getUnit().id.equals("taiko_drummer")) {

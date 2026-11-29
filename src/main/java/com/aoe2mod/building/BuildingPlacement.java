@@ -58,7 +58,7 @@ public final class BuildingPlacement {
     public static String check(Level level, BlockPos origin, Building b, Rotation r) {
         if (origin.getY() + b.height >= level.getMaxBuildHeight() || origin.getY() - 4 <= level.getMinBuildHeight()) return "height";
         if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, footprint(origin, b, r).deflate(0.01D))) return "overlap";   // không đặt đè lên công trình khác
-        final boolean dock = b == Building.DOCK;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
+        final boolean dock = false;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
         int waterCols = 0;
         for (int lx = 0; lx < b.width; lx++) {
             for (int lz = 0; lz < b.depth; lz++) {
@@ -124,7 +124,7 @@ public final class BuildingPlacement {
                     if (level.getBlockState(lp).is(net.minecraft.tags.BlockTags.LEAVES)) level.setBlock(lp, Blocks.AIR.defaultBlockState(), 2 | 16);
                 }
                 BlockPos top = worldPos(origin, b, lx, 0, lz, r).below();
-                if (b == Building.DOCK) {                                     // v414: cột trên mặt nước không lấp đất; đóng cọc gỗ xuống đáy ở một số cột
+                if (false) {                                     // v414: cột trên mặt nước không lấp đất; đóng cọc gỗ xuống đáy ở một số cột
                     boolean water = false;
                     BlockPos w = top;
                     for (int i = 0; i < 4; i++) {

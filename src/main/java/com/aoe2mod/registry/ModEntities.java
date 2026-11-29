@@ -86,7 +86,6 @@ public class ModEntities {
 
     /** v414: đơn vị có tag "ship" dùng lớp ShipUnit (đi trên nước), còn lại là AoeUnitEntity. */
     private static EntityType.EntityFactory<AoeUnitEntity> factoryFor(UnitType unit) {
-        if (unit.tags.contains("ship")) return com.aoe2mod.entity.ShipUnit::new;
         return AoeUnitEntity::new;
     }
 }

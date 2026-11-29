@@ -316,7 +316,7 @@ public class OwnedBlockEntity extends BlockEntity {
 
     private static boolean isMilitaryKind(com.aoe2mod.economy.AreaKind k) {
         return k == com.aoe2mod.economy.AreaKind.BARRACKS || k == com.aoe2mod.economy.AreaKind.STABLE
-                || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP || k == com.aoe2mod.economy.AreaKind.CASTLE || k == com.aoe2mod.economy.AreaKind.DOCK;
+                || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP || k == com.aoe2mod.economy.AreaKind.CASTLE;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
@@ -454,11 +454,6 @@ public class OwnedBlockEntity extends BlockEntity {
             mob = u;
         }
         mob.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, level.random.nextFloat() * 360.0F, 0.0F);
-        if (mob instanceof com.aoe2mod.entity.ShipUnit) {                   // v414: tàu hạ thủy ở ô nước sâu gần Dock nhất
-            BlockPos w = com.aoe2mod.entity.ShipWater.findNavigable(level, at, 24);
-            if (w != null) mob.moveTo(w.getX() + 0.5D + (level.random.nextDouble() - 0.5D), w.getY() + 1.0D - com.aoe2mod.entity.ShipUnit.DRAFT,
-                    w.getZ() + 0.5D + (level.random.nextDouble() - 0.5D), level.random.nextFloat() * 360.0F, 0.0F);
-        }
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
         level.addFreshEntity(mob);
         if (out != null && out.length > 0) out[0] = mob;

@@ -297,14 +297,6 @@ public class Aoe2GameTests {
         });
     }
 
-    /** Tàu đi vòng quanh một hòn đảo giữa vùng nước. */
-    @GameTest(template = EMPTY, timeoutTicks = 1500)
-    public static void pathShipAroundIsland(GameTestHelper h) {
-        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = -3; y <= 0; y++) h.setBlock(new BlockPos(x, y, z), WATER);
-        for (int x = 10; x <= 14; x++) for (int z = 4; z <= 19; z++) for (int y = -3; y <= 1; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
-        com.aoe2mod.entity.AoeUnitEntity ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
-        goTo(h, ship, new BlockPos(20, 0, 12));
-    }
 
     // ------------------------------------------------------------------ huấn luyện
     private static com.aoe2mod.block.OwnedBlockEntity barracksFor(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
@@ -750,75 +742,12 @@ public class Aoe2GameTests {
         return String.format("%.1f", Math.sqrt((u.getX() - abs.getX() - .5) * (u.getX() - abs.getX() - .5) + (u.getZ() - abs.getZ() - .5) * (u.getZ() - abs.getZ() - .5)));
     }
 
-    /** Tàu đi qua con kênh rộng 4 khối (luật 3x3: kênh 4 khối có 2 hàng ô đi được; kênh đúng 3 khối chỉ 1 hàng, thân tàu rộng 2,2 nên lệch chút là kẹt). */
-    @GameTest(template = EMPTY, timeoutTicks = 1500)
-    public static void shipNarrowChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 15, 23);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12)), new BlockPos(20, 0, 12));
-    }
 
-    /** Kênh rộng 2 khối (hẹp hơn thân tàu): tàu phải dừng gọn trước cửa kênh, không quay vòng hay lặp mãi. */
-    @GameTest(template = EMPTY, timeoutTicks = 1200)
-    public static void shipChannelTooNarrowStopsCleanly(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 10); stone(h, 10, 14, 13, 23);
-        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
-        moveOrder(h, ship, new BlockPos(20, 0, 12));
-        BlockPos gate = h.absolutePos(new BlockPos(10, 0, 12));
-        h.succeedWhen(() -> h.assertTrue(ship.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE && Double.parseDouble(dist(ship, gate)) <= 8.0D,
-                "tàu chưa dừng gọn trước kênh hẹp: lệnh=" + ship.getCommand() + ", cách cửa kênh " + dist(ship, gate)));
-    }
 
-    /** Kênh uốn chữ S (hai bức tường so le): tàu phải rẽ ngược lên xuống. */
-    @GameTest(template = EMPTY, timeoutTicks = 2400)
-    public static void shipWindingCanal(GameTestHelper h) {
-        pool(h); stone(h, 8, 9, 0, 15); stone(h, 16, 17, 8, 23);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 4)), new BlockPos(21, 0, 20));
-    }
 
-    /** Tàu nằm trong vịnh hình chữ U mở về phía tây, đích ở phía đông sau lưng vịnh: phải lùi ra, đi vòng qua rìa vịnh. */
-    @GameTest(template = EMPTY, timeoutTicks = 2400)
-    public static void shipBayBackOut(GameTestHelper h) {
-        pool(h); stone(h, 7, 14, 9, 9); stone(h, 7, 14, 15, 15); stone(h, 14, 14, 9, 15);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(10, 0, 12)), new BlockPos(21, 0, 12));
-    }
 
-    /** Đích nằm trên bờ: tàu phải dừng gần bờ (không kẹt lặp lại mãi hoặc quay vòng). */
-    @GameTest(template = EMPTY, timeoutTicks = 1200)
-    public static void shipTargetOnLandStopsAtShore(GameTestHelper h) {
-        pool(h); stone(h, 16, 23, 0, 23);
-        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12));
-        BlockPos abs = h.absolutePos(new BlockPos(20, 1, 12));
-        moveOrder(h, ship, new BlockPos(20, 1, 12));
-        h.succeedWhen(() -> h.assertTrue(ship.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE && Double.parseDouble(dist(ship, abs)) <= 8.0D,
-                "tàu chưa dừng sát bờ: cách đích " + dist(ship, abs) + ", lệnh " + ship.getCommand()));
-    }
 
-    /** Bốn tàu cùng đi qua một con kênh hẹp: không kẹt cứng. */
-    @GameTest(template = EMPTY, timeoutTicks = 2800)
-    public static void shipsCrowdChannel(GameTestHelper h) {
-        pool(h); stone(h, 10, 14, 0, 8); stone(h, 10, 14, 16, 23);
-        var ships = new java.util.ArrayList<com.aoe2mod.entity.AoeUnitEntity>();
-        for (int i = 0; i < 4; i++) { var s = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 8 + i * 3)); ships.add(s); moveOrder(h, s, new BlockPos(20, 0, 12)); }
-        BlockPos abs = h.absolutePos(new BlockPos(20, 0, 12));
-        h.succeedWhen(() -> {
-            for (var s : ships) h.assertTrue(Double.parseDouble(dist(s, abs)) <= 9.0D,      // 4 tàu dồn về cùng một điểm nên xếp hàng sau nhau
-                    "tàu chưa qua kênh: " + s.blockPosition() + " cách đích " + dist(s, abs));
-        });
-    }
 
-    /** Đổi lệnh giữa chừng: đang đi sang phải thì quay đầu về trái. */
-    @GameTest(template = EMPTY, timeoutTicks = 1500)
-    public static void shipReversesOnNewOrder(GameTestHelper h) {
-        pool(h);
-        var ship = mover(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(6, 0, 12));
-        BlockPos west = h.absolutePos(new BlockPos(2, 0, 12));
-        moveOrder(h, ship, new BlockPos(22, 0, 12));
-        boolean[] turned = {false};
-        h.succeedWhen(() -> {
-            if (!turned[0]) { h.assertTrue(h.getTick() >= 50, "chờ tàu chạy"); turned[0] = true; moveOrder(h, ship, new BlockPos(2, 0, 12)); }
-            h.assertTrue(Double.parseDouble(dist(ship, west)) <= 4.0D, "tàu chưa quay về hướng mới: cách " + dist(ship, west) + ", lệnh " + ship.getCommand());
-        });
-    }
 
     // ---- độ trễ lệnh
     private static final int LATENCY_TICKS = 10;
@@ -851,8 +780,6 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 300)
     public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.ARCHER, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 300)
-    public static void latencyShip(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.GALLEY, new BlockPos(3, 0, 12), new BlockPos(20, 0, 12), true, 20); }
 
     /** Lính đang giao chiến (có mục tiêu) nhận lệnh đi phải bỏ trận và rời đi ngay, không đứng đánh tới khi mục tiêu chết. */
     @GameTest(template = EMPTY, timeoutTicks = 600)
