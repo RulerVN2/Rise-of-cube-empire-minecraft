@@ -93,6 +93,7 @@ def tex_px(name, kind, x, y, n):
             c = clamp([v * 0.78 for v in c])
         return c
     table = {
+        **NOMAD_COLORS,
         "hay_block": ((206, 172, 48), 0.3), "gold_block": ((246, 208, 60), 0.12), "red_concrete": ((168, 38, 34), 0.05), "white_stained_glass_pane": ((220, 232, 242), 0.06), "red_bed": ((176, 38, 38), 0.08), "white_bed": ((236, 236, 240), 0.05), "cauldron": ((58, 58, 64), 0.2), "red_tulip": ((210, 40, 40), 0.15), "white_tulip": ((235, 235, 245), 0.1), "allium": ((170, 110, 220), 0.12), "lily_of_the_valley": ((240, 240, 240), 0.1), "blue_orchid": ((40, 170, 220), 0.12), "oxeye_daisy": ((240, 240, 240), 0.1), "brewing_stand": ((90, 80, 70), 0.2), "potted_red_tulip": ((200, 60, 60), 0.15), "potted_white_tulip": ((235, 235, 245), 0.1), "brown_carpet": ((116, 80, 48), 0.25), "chain": ((60, 64, 74), 0.2), "stonecutter": ((136, 136, 140), 0.25), "water_cauldron": ((58, 58, 64), 0.2), "chest": ((156, 114, 52), 0.2), "podzol": ((106, 74, 38), 0.4), "blue_wool": ((44, 76, 196), 0.12), "iron_bars": ((150, 152, 158), 0.2), "white_wool": ((236, 236, 238), 0.06), "red_wool": ((170, 36, 36), 0.12), "calcite": ((214, 214, 208), 0.08), "glass_pane": ((170, 210, 224), 0.1), "spruce_planks": ((118, 86, 50), 0.2), "coal_block": ((34, 34, 38), 0.3),
         "raw_gold_block": ((226, 184, 64), 0.4), "raw_iron_block": ((206, 156, 124), 0.4), "gold_ore": ((130, 130, 130), 0.3),
         "iron_ore": ((130, 130, 130), 0.3), "coal_ore": ((130, 130, 130), 0.3), "anvil": ((60, 60, 66), 0.2),
@@ -300,3 +301,11 @@ def render(blocks, size, scale=44, yaw=142, pitch=30, margin=2, ground=True, bg=
     o = order[ok[order]]
     img[sy[o], sx[o], :3] = np.clip(C[o], 0, 255).astype(np.uint8)
     return Image.fromarray(img, "RGBA")
+
+# --- bộ kiến trúc Nomad (nomad_buildings.py): màu cho bản xem trước
+NOMAD_COLORS = {"brown_wool": ((112, 76, 44), 0.12), "gray_wool": ((88, 90, 94), 0.1), "red_terracotta": ((148, 66, 50), 0.12),
+                "bone_block": ((226, 220, 196), 0.1), "skeleton_skull": ((220, 220, 210), 0.1), "blackstone": ((40, 36, 42), 0.15),
+                "polished_blackstone": ((52, 48, 56), 0.12), "bricks": ((150, 84, 66), 0.2), "soul_campfire": ((60, 120, 140), 0.2),
+                "campfire": ((150, 100, 40), 0.2), "amethyst_cluster": ((150, 110, 200), 0.2), "lava_cauldron": ((220, 100, 30), 0.2),
+                "smithing_table": ((70, 60, 60), 0.2), "grindstone": ((130, 130, 136), 0.2), "lectern": ((140, 106, 60), 0.2),
+                "bookshelf": ((120, 90, 50), 0.3), "ladder": ((130, 96, 56), 0.2), "crafting_table": ((150, 112, 64), 0.2)}

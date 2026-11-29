@@ -808,6 +808,21 @@ def write_asia_json():
             f.write("\n")
 
 
+def write_nomad_json():
+    """Bộ kiến trúc Nomad (nomad_buildings.py): <id>_nomad.json cùng kích thước với bản chung; civ Nomad dùng (BuildingTemplate.variantOf)."""
+    from nomad_buildings import NOMAD
+    base = {b[0]: b[2]() for b in BUILDINGS}
+    for bid, fn in NOMAD.items():
+        g = fn()
+        assert (g.w, g.h, g.d) == (base[bid].w, base[bid].h, base[bid].d), (bid, (g.w, g.h, g.d))
+        palette = sorted({v for v in g.b.values()})
+        idx = {p: i for i, p in enumerate(palette)}
+        blocks = [[x, y, z, idx[v]] for (x, y, z), v in sorted(g.b.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2]))]
+        with open(os.path.join(DATA, "buildings", bid + "_nomad.json"), "w", encoding="utf-8") as f:
+            json.dump({"size": [g.w, g.h, g.d], "palette": palette, "blocks": blocks}, f)
+            f.write("\n")
+
+
 def write_java():
     rows = []
     for bid, name, fn, core, color, icon, cost, ticks, recipe in BUILDINGS:
@@ -946,6 +961,7 @@ def make_site_assets():
 def main():
     write_json()
     write_asia_json()
+    write_nomad_json()
     import chinese_castle
     chinese_castle.write(DATA)
     import dock_building          # v414: Dock (Châu Âu + Châu Á)

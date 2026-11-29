@@ -37,6 +37,7 @@ public final class BuildingTemplate {
         var p = server.getPlayerList().getPlayer(owner);
         if (p == null) return "";
         var civ = com.aoe2mod.civ.CivData.getCiv(p);
+        if (civ != null && civ.id.equals("nomad")) return "nomad";          // bộ lều / trại Nomad (<id>_nomad.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("chinese")) return "chinese";      // có bản riêng (castle_chinese), thiếu thì rơi về "asia" rồi mẫu chung
         return civ != null && ASIA_CIVS.contains(civ.id) ? "asia" : "";
     }

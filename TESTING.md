@@ -2333,3 +2333,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v510 — Icon công nghệ Human (CHƯA XEM TRONG GAME)
 - 20 icon 32x32 mới (`textures/gui/tech/`): ghi đè loom, wheelbarrow, hand_cart, town_watch, town_patrol, guard_tower, keep (xem ở bảng nghiên cứu của Town Center / University); 13 icon còn lại (sharpened_axes, deep_picks, heavy_satchels, rapid_training, civil_guard, farm_house_expansion, blades, plating, gunpowder, siege_ordnance, reinforced_frame, tier_2, tier_3) CHƯA dùng vì các công nghệ này chưa có trong code.
 - Kiểm: mở Town Center, University và xem icon 7 công nghệ trên có nền vàng đồng / xanh dương, không méo.
+
+## v511 — Bộ block công trình Nomad (CHƯA XEM TRONG GAME)
+- 13 mẫu khối `data/aoe2/buildings/<id>_nomad.json` (Great Tent, Tent, Lumber/Mining Camp, Loot Market, War Camp, Beast Pen, Shaman Hut, Siege Camp, Forge Tent, Outpost 3 bậc) từ `tools/nomad_buildings.py`; cùng kích thước và vị trí lõi với bản chung.
+- Chưa có civ Nomad trong mod nên bộ này CHƯA hiện trong game; `BuildingTemplate.variantOf` đã trỏ sẵn civ id `nomad` -> bộ này. Chỉ kiểm: game vẫn chạy bình thường, công trình Human không đổi.
+- Xem trước: `python3 tools/gen_buildings.py --preview` không gồm Nomad; ảnh xem trước nằm ở thư mục scratch (đã gửi cho người dùng).
