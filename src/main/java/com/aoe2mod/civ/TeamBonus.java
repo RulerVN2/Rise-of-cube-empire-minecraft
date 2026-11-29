@@ -51,8 +51,6 @@ public final class TeamBonus {
     @Nullable
     public static String fasterBuildingCiv(AreaKind kind) {
         return switch (kind) {
-            case ARCHERY_RANGE -> "britons";
-            case MONASTERY -> "byzantines";
             case SIEGE_WORKSHOP -> "celts";
             case BARRACKS -> "goths";
             default -> null;

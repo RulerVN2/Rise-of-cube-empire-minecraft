@@ -52,7 +52,7 @@ public final class Garrison {
             case TOWN_CENTER -> 15;
             case CASTLE -> 20;
             case WATCH_TOWER, GUARD_TOWER, KEEP -> 5;
-            case BARRACKS, ARCHERY_RANGE, STABLE, SIEGE_WORKSHOP -> 10;
+            case BARRACKS, STABLE, SIEGE_WORKSHOP -> 10;
             default -> 0;
         };
     }

@@ -943,9 +943,6 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void rallyCavalryFromStable(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.STABLE, "knight", new BlockPos(21, 1, 5), null, 1200); }
 
-    /** Cung thủ từ Archery Range ra theo điểm tập hợp. */
-    @GameTest(template = EMPTY, timeoutTicks = 1200)
-    public static void rallyArcherFromRange(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.ARCHERY_RANGE, "archer", new BlockPos(3, 1, 20), null, 1200); }
 
     // ---- sát thương lên công trình (v493)
 

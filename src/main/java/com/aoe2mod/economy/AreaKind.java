@@ -16,7 +16,6 @@ public enum AreaKind {
     TOWN_CENTER("town_center_core", "Town Center Stockpile", false),
     // công trình huấn luyện quân: lõi là "bục huấn luyện" (chuột phải để mở bảng huấn luyện)
     BARRACKS("barracks_core", "Barracks Training Post", false),
-    ARCHERY_RANGE("archery_range_core", "Archery Range Training Post", false),
     STABLE("stable_core", "Stable Training Post", false),
     // nhà dân: cho thêm chỗ ở (population)
     HOUSE("house_core", "House Hearth", false),
@@ -27,10 +26,8 @@ public enum AreaKind {
     // chợ: mua bán tài nguyên, tribute, xe buôn, công nghệ chợ
     MARKET("market_core", "Market Stall", false),
     // tu viện (Castle Age): huấn luyện Monk, nghiên cứu công nghệ tu viện
-    MONASTERY("monastery_core", "Monastery Altar", false),
     // xưởng công thành (Castle Age): huấn luyện Battering Ram, Mangonel, Scorpion
     // bệnh viện Xenon (Byzantines, Feudal Age): chậm rãi hồi máu cho quân mình đứng quanh, huấn luyện Skirmisher
-    XENON_HOSPITAL("xenon_hospital_core", "Xenon Hospital Ward", false),
     SIEGE_WORKSHOP("siege_workshop_core", "Siege Workshop Assembly Post", false),
     // lâu đài (Castle Age): huấn luyện Trebuchet + đơn vị unique của civ, tự bắn tên vào kẻ thù
     CASTLE("castle_core", "Castle Keep Post", false),
@@ -38,7 +35,6 @@ public enum AreaKind {
     WATCH_TOWER("watch_tower_core", "Watch Tower Beacon", false),
     GUARD_TOWER("guard_tower_core", "Guard Tower Beacon", false),
     KEEP("keep_core", "Keep Beacon", false),
-    BOMBARD_TOWER("bombard_tower_core", "Bombard Tower Beacon", false),
     // tường (một đoạn 2x2 block = 1 ô AoE2), kéo thả để đặt cả dãy
     PALISADE_WALL("palisade_wall_core", "Palisade Wall Post", false),
     STONE_WALL("stone_wall_core", "Stone Wall Block", false),
@@ -72,7 +68,7 @@ public enum AreaKind {
 
     /** Công trình tự bắn kẻ thù trong tầm (Castle và dòng tháp). */
     public boolean defends() {
-        return this == TOWN_CENTER || this == CASTLE || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP || this == BOMBARD_TOWER;
+        return this == TOWN_CENTER || this == CASTLE || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP;
     }
 
     /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */

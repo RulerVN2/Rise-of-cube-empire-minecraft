@@ -89,7 +89,7 @@ public class CommandScreen extends Screen {
 
     private static boolean military(Building b) {
         return switch (b.core) {
-            case BARRACKS, ARCHERY_RANGE, STABLE, XENON_HOSPITAL, SIEGE_WORKSHOP, CASTLE, WATCH_TOWER, GUARD_TOWER, KEEP, BOMBARD_TOWER, DOCK,
+            case BARRACKS, STABLE, SIEGE_WORKSHOP, CASTLE, WATCH_TOWER, GUARD_TOWER, KEEP, DOCK,
                  PALISADE_WALL, STONE_WALL, FORTIFIED_WALL, PALISADE_GATE, STONE_GATE -> true;
             default -> false;
         };

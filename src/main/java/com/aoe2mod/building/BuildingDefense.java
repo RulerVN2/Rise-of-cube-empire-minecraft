@@ -45,7 +45,6 @@ public final class BuildingDefense {
             case GUARD_TOWER -> new double[]{26, 7, 1, 40, 0};
             case KEEP -> new double[]{28, 8, 2, 40, 0};
             case CASTLE -> new double[]{30, 11, 3, 40, 0};
-            case BOMBARD_TOWER -> new double[]{28, 14, 1, 120, 8};
             default -> null;
         };
     }
@@ -79,14 +78,14 @@ public final class BuildingDefense {
             if (level.getGameTime() > be.focusUntil) be.focusId = -1;
             else if (level.getEntity(be.focusId) instanceof LivingEntity f && isFoe(level.getServer(), owner, f)) {
                 double fe = BuildingHealth.distanceTo(be, f.position());
-                double fmin = k == AreaKind.BOMBARD_TOWER ? st[4] : (murder ? 0.0D : MIN_RANGE);
+                double fmin = (murder ? 0.0D : MIN_RANGE);
                 if (fe <= range && fe >= fmin) { best = f; bestD = 0.0D; }
             } else be.focusId = -1;
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box.inflate(range), x -> isFoe(level.getServer(), owner, x))) {
             double edge = BuildingHealth.distanceTo(be, e.position());
             if (edge > range) continue;
-            double min = k == AreaKind.BOMBARD_TOWER ? st[4] : (murder ? 0.0D : MIN_RANGE);
+            double min = (murder ? 0.0D : MIN_RANGE);
             if (edge < min) continue;
             double d = e.distanceToSqr(top);
             if (d < bestD) { bestD = d; best = e; }
@@ -95,15 +94,6 @@ public final class BuildingDefense {
         if (!be.defLogged) { be.defLogged = true; org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2] {} at {} fires at {} ({} blocks)", k, be.getBlockPos(), best.getType().getDescriptionId(), String.format("%.1f", Math.sqrt(best.distanceToSqr(top)))); }
         be.defCool = (int) Math.max(1, Math.round(st[3] / (techs.contains("stronghold") ? 1.25D : 1.0D)));   // Stronghold (Celts): bắn nhanh hơn 25%
         Vec3 aim = best.position().add(0.0D, best.getBbHeight() * 0.65D, 0.0D);
-        if (k == AreaKind.BOMBARD_TOWER) {
-            Vec3 v = SiegeBoulder.solve(aim.x - top.x, aim.y - top.y, aim.z - top.z, true);
-            SiegeBoulder b = new SiegeBoulder(level, top.x, top.y, top.z, owner, (float) st[1] * 0.6F, 0F, 1.8F, true);
-            b.shoot(v.x, v.y, v.z, (float) v.length(), 0.0F);
-            level.addFreshEntity(b);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, top.x, top.y, top.z, 12, 0.2D, 0.2D, 0.2D, 0.03D);
-            level.playSound(null, top.x, top.y, top.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 1.0F, 1.2F);
-            return;
-        }
         double atk = st[1] + (k != AreaKind.CASTLE && techs.contains("arrowslits") ? 1.0D : 0.0D)
                 + (k != AreaKind.CASTLE && techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
         int n = (int) st[2] + (k != AreaKind.CASTLE && techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên

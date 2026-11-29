@@ -315,7 +315,7 @@ public class OwnedBlockEntity extends BlockEntity {
     }
 
     private static boolean isMilitaryKind(com.aoe2mod.economy.AreaKind k) {
-        return k == com.aoe2mod.economy.AreaKind.BARRACKS || k == com.aoe2mod.economy.AreaKind.ARCHERY_RANGE || k == com.aoe2mod.economy.AreaKind.STABLE
+        return k == com.aoe2mod.economy.AreaKind.BARRACKS || k == com.aoe2mod.economy.AreaKind.STABLE
                 || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP || k == com.aoe2mod.economy.AreaKind.CASTLE || k == com.aoe2mod.economy.AreaKind.DOCK;
     }
 
@@ -323,7 +323,6 @@ public class OwnedBlockEntity extends BlockEntity {
         if (!be.garrison.isEmpty() && level instanceof net.minecraft.server.level.ServerLevel gh && level.getGameTime() % 20L == 7L) com.aoe2mod.building.Garrison.tick(gh, be);
         if (be.getKind().defends() && level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.BuildingDefense.tick(dl, be);
         if (level instanceof net.minecraft.server.level.ServerLevel el && level.getGameTime() % 10 == (be.getBlockPos().getX() & 7)) com.aoe2mod.building.BuildingHealth.damageEffects(el, be);
-        if (be.getKind() == com.aoe2mod.economy.AreaKind.XENON_HOSPITAL && level instanceof net.minecraft.server.level.ServerLevel hl) com.aoe2mod.building.HospitalHeal.tick(hl, be);
         if (be.getKind().isGate() && level instanceof net.minecraft.server.level.ServerLevel gl) com.aoe2mod.building.GateLogic.tick(gl, be);
         if (be.queue.isEmpty() || be.owner == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
         if (com.aoe2mod.play.PlayStyleData.current(level) != com.aoe2mod.play.PlayStyle.RTS) return;

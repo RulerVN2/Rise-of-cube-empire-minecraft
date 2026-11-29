@@ -27,8 +27,8 @@ public class CivInfoScreen extends Screen {
     private final List<Button> civButtons = new ArrayList<>();
     private static final int ICON = 16, GAP = 2, COLS = 3, PAD = 4;
     private int W = 380, H = 250;          // v292: cỡ bảng theo màn hình (tối đa 720 x 420), cây công nghệ xếp thành thẻ như ảnh tech tree
-    private static final AreaKind[] KINDS = {AreaKind.TOWN_CENTER, AreaKind.BARRACKS, AreaKind.ARCHERY_RANGE, AreaKind.STABLE, AreaKind.SIEGE_WORKSHOP,
-            AreaKind.CASTLE, AreaKind.MONASTERY, AreaKind.XENON_HOSPITAL, AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY, AreaKind.DOCK};
+    private static final AreaKind[] KINDS = {AreaKind.TOWN_CENTER, AreaKind.BARRACKS, AreaKind.STABLE, AreaKind.SIEGE_WORKSHOP,
+            AreaKind.CASTLE, AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY, AreaKind.DOCK};
 
     private record Cell(String iconId, Component name, boolean has, boolean unique) {}
     private record Row(String building, List<List<Cell>> lines, List<Cell> techs) {}
@@ -54,12 +54,9 @@ public class CivInfoScreen extends Screen {
         return switch (k) {
             case TOWN_CENTER -> "town_center";
             case BARRACKS -> "barracks";
-            case ARCHERY_RANGE -> "archery_range";
             case STABLE -> "stable";
             case SIEGE_WORKSHOP -> "siege_workshop";
             case CASTLE -> "castle";
-            case MONASTERY -> "monastery";
-            case XENON_HOSPITAL -> "xenon_hospital";
             case MARKET -> "market";
             case BLACKSMITH -> "blacksmith";
             case DOCK -> "dock";
@@ -112,7 +109,6 @@ public class CivInfoScreen extends Screen {
     private void buildRows() {
         rows.clear();
         for (AreaKind k : KINDS) {
-            if (k == AreaKind.XENON_HOSPITAL && !has("xenon_hospital")) continue;
             List<List<Cell>> lines = new ArrayList<>();
             java.util.Map<String, List<Cell>> tail = new java.util.HashMap<>();      // v303: id đơn vị cuối của mỗi dòng nâng cấp -> dòng đó
             List<Cell> techs = new ArrayList<>();

@@ -44,11 +44,6 @@ public final class Techs {
         ALL.add(new Tech(id, AreaKind.MARKET, minAge, food, wood, gold, 0, seconds * 20, requires, null, null, 0));
     }
 
-    /** Công nghệ Monastery (không đổi lính): hiệu ứng ở MonkTech / AoeUnitEntity. */
-    private static void mon(String id, int minAge, int food, int gold, int seconds, String requires) {
-        ALL.add(new Tech(id, AreaKind.MONASTERY, minAge, food, 0, gold, 0, seconds * 20, requires, null, null, 0));
-    }
-
     /** Công nghệ kinh tế (không đổi lính): hiệu ứng ở EconBonuses (áp lên dân làng). */
     private static void eco(AreaKind building, String id, int minAge, int food, int wood, int gold, int seconds, String requires) {
         ALL.add(new Tech(id, building, minAge, food, wood, gold, 0, seconds * 20, requires, null, null, 0));
@@ -96,17 +91,7 @@ public final class Techs {
         mil(AreaKind.BARRACKS, "squires", 2, 200, 0, 0, 40, null);
         mil(AreaKind.BARRACKS, "arson", 1, 75, 0, 25, 25, null);              // bản 2025: Arson xuống Feudal, 75F 25G (Supplies bị bỏ)
         // Archery Range
-        up(AreaKind.ARCHERY_RANGE, "hird_bowman", 2, 175, 100, 35, null, "norse_bowman");         // v421 Vikings: dòng cung thủ Bắc Âu, giá như Archer-line
-        up(AreaKind.ARCHERY_RANGE, "marksman_of_the_hird", 3, 450, 350, 50, "hird_bowman", "hird_bowman");
-        up(AreaKind.ARCHERY_RANGE, "crossbowman", 2, 175, 100, 35, null, "archer");
-        up(AreaKind.ARCHERY_RANGE, "arbalester", 3, 450, 350, 50, "crossbowman", "crossbowman");
-        upw(AreaKind.ARCHERY_RANGE, "elite_skirmisher", 2, 0, 230, 130, 50, null, "skirmisher");
-        up(AreaKind.ARCHERY_RANGE, "heavy_cavalry_archer", 3, 900, 500, 50, null, "cavalry_archer");
-        mil(AreaKind.ARCHERY_RANGE, "thumb_ring", 2, 300, 250, 0, 45, null);
-        mil(AreaKind.ARCHERY_RANGE, "parthian_tactics", 3, 200, 0, 250, 65, null);
         // Update 185872: Heavy Mounted Crossbowman, nâng cấp 1000F 650G 50s (theo wiki fandom)
-        up(AreaKind.ARCHERY_RANGE, "heavy_mounted_crossbowman", 3, 1000, 650, 50, null, "mounted_crossbowman");
-        mil(AreaKind.ARCHERY_RANGE, "cranequins", 3, 300, 0, 200, 70, null);       // Imperial 300F 200G 70s: Mounted + Heavy Mounted Crossbowman +2 giáp xuyên, +1 giáp cận chiến (v377)
         // Stable
         up(AreaKind.STABLE, "light_cavalry", 2, 150, 50, 45, null, "scout_cavalry");
         up(AreaKind.STABLE, "hussar", 3, 500, 600, 50, "light_cavalry", "light_cavalry");
@@ -202,7 +187,6 @@ public final class Techs {
         univ("architecture", 3, 300, 200, 0, 70, "masonry");
         univ("guard_tower", 2, 100, 250, 0, 30, null);
         univ("keep", 3, 500, 350, 0, 75, "guard_tower");
-        univ("bombard_tower", 3, 800, 400, 0, 60, "chemistry");
         univ("arrowslits", 3, 250, 250, 0, 25, null);
         ALL.add(new Tech("murder_holes", AreaKind.UNIVERSITY, 2, 200, 0, 0, 100, 35 * 20, null, null, null, 0));   // 200 food + 100 đá
         univ("siege_engineers", 3, 500, 600, 0, 45, null);
@@ -217,17 +201,6 @@ public final class Techs {
         mkt("banking", 3, 300, 0, 200, 70, "coinage");
         mkt("guilds", 3, 300, 0, 200, 50, null);
         // Monastery (giá/thời gian theo aoe2techtree data.json; hiệu ứng thu nhỏ cho Minecraft, xem MonkTech)
-        mon("fervor", 2, 0, 140, 50, null);
-        mon("sanctity", 2, 0, 175, 60, null);
-        mon("redemption", 2, 0, 475, 50, null);
-        mon("atonement", 2, 0, 325, 40, null);
-        mon("herbal_medicine", 2, 0, 200, 35, null);
-        mon("heresy", 2, 0, 1000, 60, null);
-        mon("devotion", 2, 100, 200, 40, null);
-        mon("faith", 3, 550, 750, 60, "devotion");
-        mon("illumination", 3, 0, 120, 65, null);
-        mon("block_printing", 3, 0, 200, 55, null);
-        mon("theocracy", 3, 0, 200, 75, null);
     }
 
     private Techs() {}
@@ -274,7 +247,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, ARCHERY_RANGE, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, MONASTERY, XENON_HOSPITAL, SIEGE_WORKSHOP, CASTLE, DOCK -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, CASTLE, DOCK -> true;
             default -> false;
         };
     }
@@ -282,11 +255,11 @@ public final class Techs {
     /** Age tối thiểu để xây công trình (0 Dark ... 3 Imperial). */
     public static int buildingAge(AreaKind k) {
         return switch (k) {
-            case ARCHERY_RANGE, STABLE, BLACKSMITH, MARKET -> 1;
-            case UNIVERSITY, MONASTERY, XENON_HOSPITAL, SIEGE_WORKSHOP, CASTLE, GUARD_TOWER -> 2;
+            case STABLE, BLACKSMITH, MARKET -> 1;
+            case UNIVERSITY, SIEGE_WORKSHOP, CASTLE, GUARD_TOWER -> 2;
             case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
             case FORTIFIED_WALL -> 2;
-            case KEEP, BOMBARD_TOWER -> 3;
+            case KEEP -> 3;
             default -> 0;
         };
     }
@@ -294,7 +267,7 @@ public final class Techs {
     /** Công trình (đã xây xong) phải có trước, theo cây công nghệ AoE2 (nhớ theo DE, chưa kiểm chứng); null nếu không cần. */
     public static AreaKind requiredBuilding(AreaKind k) {
         return switch (k) {
-            case ARCHERY_RANGE, STABLE -> AreaKind.BARRACKS;
+            case STABLE -> AreaKind.BARRACKS;
             case MARKET -> AreaKind.MILL;
             case SIEGE_WORKSHOP -> AreaKind.BLACKSMITH;
             default -> null;
@@ -306,7 +279,6 @@ public final class Techs {
         return switch (k) {
             case GUARD_TOWER -> "guard_tower";
             case KEEP -> "keep";
-            case BOMBARD_TOWER -> "bombard_tower";
             case FORTIFIED_WALL -> "fortified_wall";
             default -> null;
         };

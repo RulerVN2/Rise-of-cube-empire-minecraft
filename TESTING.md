@@ -2365,3 +2365,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v517 — Lớp 1: đổi tên / mô tả đơn vị đang dùng cho Human và Nomad (CHƯA CHẠY TRONG GAME)
 - Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Summoner" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
 - Kiểm: vào danh sách huấn luyện Barracks/Stable/Siege Workshop xem tên + mô tả.
+
+## v518 — Vòng A: gỡ Archery Range, Monastery, Xenon Hospital, Bombard Tower (CHƯA CHẠY TRONG GAME)
+- Xóa 4 công trình (enum, block lõi, model, icon, mẫu khối, công thức vật phẩm), công nghệ Monastery (11), công nghệ Archery Range (10) và Bombard Tower, cùng lang/icon liên quan. Market, Trade Cart, Castle, Dock vẫn còn (vòng sau).
+- Kiểm: menu xây dựng không còn 4 công trình; cây công nghệ civ không lỗi; vào được Barracks / Stable / Siege Workshop.

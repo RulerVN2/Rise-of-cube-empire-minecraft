@@ -23,14 +23,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 2),      // Human: Rocket Soldier (tạm)
             new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),               // Human: Field Medic, Nomad: Summoner (tạm)
             new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
-    public static final List<TrainRecipe> ARCHERY_RANGE = List.of(
-            new TrainRecipe("archer", 0, 25, 45, 0, 700, 1),
-            new TrainRecipe("norse_bowman", 0, 25, 45, 0, 700, 1),      // v421 Vikings: thay Archer-line
-            new TrainRecipe("skirmisher", 25, 35, 0, 0, 440, 1),
-            new TrainRecipe("cavalry_archer", 0, 40, 60, 0, 680, 2),
-            new TrainRecipe("mounted_crossbowman", 0, 40, 65, 0, 800, 2),   // Update 185872: thay Cavalry Archer cho Britons, Franks (40W 65G 40s)
-            new TrainRecipe("smoke_bomber", 0, 40, 45, 0, 560, 3),        // Mongols (mod-only, giá tự đặt): Imperial Age
-            new TrainRecipe("huo_hu_gunner", 45, 0, 55, 0, 600, 3));      // Chinese (mod tự đặt giá, CHƯA cân bằng)
     public static final List<TrainRecipe> STABLE = List.of(
             new TrainRecipe("scout_cavalry", 80, 0, 0, 0, 600, 1),
             new TrainRecipe("knight", 60, 0, 75, 0, 600, 2),
@@ -40,12 +32,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("scara", 140, 0, 110, 0, 1000, 3));         // v433 Franks: Imperial, đứng riêng, tối đa 6 (maxAlive), aura +1 tấn công cho Knight-line; ĐẮT (giá tự đặt, CHƯA cân bằng) (AoE2 DE: 70F 40G 24s, CHƯA kiểm chứng)
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
-    /** Xenon Hospital (Byzantines, mod-only): chỉ huấn luyện Skirmisher (giá/thời gian như Archery Range). */
-    public static final List<TrainRecipe> XENON_HOSPITAL = List.of(
-            new TrainRecipe("skirmisher", 25, 35, 0, 0, 440, 2));
-    public static final List<TrainRecipe> MONASTERY = List.of(
-            new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),
-            new TrainRecipe("spearman", 35, 25, 0, 0, 440, 2));        // Byzantines (mod-only): Monastery cũng huấn luyện dòng Spearman (tự lên Pikeman / Halberdier theo công nghệ)
     /** Siege Workshop (data.json): Battering Ram 160W 75G 36s, Mangonel 160W 135G 46s, Scorpion 75W 75G 30s (Castle Age); Bombard Cannon 225W 225G 56s (Imperial Age). */
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(
             new TrainRecipe("battering_ram", 0, 160, 75, 0, 720, 2),
@@ -93,11 +79,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         return switch (kind) {
             case TOWN_CENTER -> TOWN_CENTER;
             case BARRACKS -> BARRACKS;
-            case ARCHERY_RANGE -> ARCHERY_RANGE;
             case STABLE -> STABLE;
             case MARKET -> MARKET;
-            case MONASTERY -> MONASTERY;
-            case XENON_HOSPITAL -> XENON_HOSPITAL;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
             case CASTLE -> CASTLE;
             case DOCK -> DOCK;
@@ -118,7 +101,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
 
     /** Món chỉ dành cho một civ ở loại công trình này (Byzantines: Monastery huấn luyện Spearman). */
     public static boolean civBlocked(AreaKind kind, String id, String civId) {
-        return kind == AreaKind.MONASTERY && id.equals("spearman") && !"byzantines".equals(civId);
+        return false;
     }
 
     /** Có bảng điều khiển (huấn luyện hoặc nghiên cứu): Town Center, Barracks, Archery Range, Stable, Blacksmith. */
