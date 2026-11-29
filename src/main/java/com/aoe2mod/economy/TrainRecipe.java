@@ -17,15 +17,18 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("oriflamme_bearer", 60, 0, 50, 0, 500, 2),
             new TrainRecipe("watchman", 50, 0, 40, 0, 400, 2),            // v426 Britons: 50F 40G (giá tự đặt, CHƯA cân bằng)
             new TrainRecipe("varangian_guard", 65, 0, 45, 0, 360, 2),     // Byzantines (DLC The Viking Sagas): 65F 45G, v287: huấn luyện ở Barracks (không phải Castle)
-            new TrainRecipe("carnyx_player", 50, 0, 40, 0, 460, 2));      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
+            new TrainRecipe("carnyx_player", 50, 0, 40, 0, 460, 2),
+            // v513: Human / Nomad không có Archery Range; đơn vị tạm huấn luyện ở Barracks (đổi id/tên ở bước cuối)
+            new TrainRecipe("ashigaru", 40, 0, 40, 0, 540, 1),            // Human: Musketeer (tạm)
+            new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 2),      // Human: Rocket Soldier (tạm)
+            new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),               // Human: Field Medic, Nomad: Summoner (tạm)
+            new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
     public static final List<TrainRecipe> ARCHERY_RANGE = List.of(
             new TrainRecipe("archer", 0, 25, 45, 0, 700, 1),
             new TrainRecipe("norse_bowman", 0, 25, 45, 0, 700, 1),      // v421 Vikings: thay Archer-line
             new TrainRecipe("skirmisher", 25, 35, 0, 0, 440, 1),
             new TrainRecipe("cavalry_archer", 0, 40, 60, 0, 680, 2),
             new TrainRecipe("mounted_crossbowman", 0, 40, 65, 0, 800, 2),   // Update 185872: thay Cavalry Archer cho Britons, Franks (40W 65G 40s)
-            new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 3),
-            new TrainRecipe("ashigaru", 40, 0, 40, 0, 540, 3),            // Japanese (mod-only, giá tự đặt, CHƯA cân bằng): rẻ hơn Hand Cannoneer ~15%
             new TrainRecipe("smoke_bomber", 0, 40, 45, 0, 560, 3),        // Mongols (mod-only, giá tự đặt): Imperial Age
             new TrainRecipe("huo_hu_gunner", 45, 0, 55, 0, 600, 3));      // Chinese (mod tự đặt giá, CHƯA cân bằng)
     public static final List<TrainRecipe> STABLE = List.of(
@@ -33,6 +36,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("knight", 60, 0, 75, 0, 600, 2),
             new TrainRecipe("camel_rider", 55, 0, 60, 0, 440, 2),
             new TrainRecipe("steppe_lancer", 70, 0, 40, 0, 480, 2),    // Mongols
+            new TrainRecipe("mounted_crossbowman", 0, 40, 65, 0, 800, 2),   // v513 Nomad: kỵ nỏ huấn luyện ở Stable (Beast Pen)
             new TrainRecipe("scara", 140, 0, 110, 0, 1000, 3));         // v433 Franks: Imperial, đứng riêng, tối đa 6 (maxAlive), aura +1 tấn công cho Knight-line; ĐẮT (giá tự đặt, CHƯA cân bằng) (AoE2 DE: 70F 40G 24s, CHƯA kiểm chứng)
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));

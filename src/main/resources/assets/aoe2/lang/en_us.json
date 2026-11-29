@@ -1877,5 +1877,9 @@
   "civ.aoe2.human": "Human",
   "civ.aoe2.human.unique": "Iron Golem",
   "civ.aoe2.human.role": "Economy and Gunpowder Civ",
-  "civ.aoe2.human.bonuses": "Villager-led kingdom with a strong economy\nGunpowder: Musketeers and Rocket Soldiers\nCavalry and Field Medics support the line\nBombard Cannon and Iron Golem siege (Iron Golem coming)"
+  "civ.aoe2.human.bonuses": "Villager-led kingdom with a strong economy\nGunpowder: Musketeers and Rocket Soldiers\nCavalry and Field Medics support the line\nBombard Cannon and Iron Golem siege (Iron Golem coming)",
+  "civ.aoe2.nomad": "Nomad",
+  "civ.aoe2.nomad.unique": "Rhino Ram",
+  "civ.aoe2.nomad.role": "Raider and Siege Civ",
+  "civ.aoe2.nomad.bonuses": "Nomad raiders led by Pillagers and Illagers\nSlaves work fast and carry light\nCrossbows, mounted crossbowmen and torch-wielding Raiders\nRhino Ram and Mounted Catapult siege\nRaids buildings for a little extra loot"
 }

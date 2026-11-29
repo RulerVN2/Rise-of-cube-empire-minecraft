@@ -1294,5 +1294,9 @@
   "civ.aoe2.human": "Con Người",
   "civ.aoe2.human.unique": "Người Sắt (Iron Golem)",
   "civ.aoe2.human.role": "Civ kinh tế và thuốc súng",
-  "civ.aoe2.human.bonuses": "Vương quốc do dân làng dẫn dắt, kinh tế mạnh\nThuốc súng: Lính Súng Hỏa Mai và Lính Tên Lửa\nKỵ binh và Quân Y hỗ trợ tuyến đầu\nĐại bác Bombard và Người Sắt công thành (Người Sắt sắp có)"
+  "civ.aoe2.human.bonuses": "Vương quốc do dân làng dẫn dắt, kinh tế mạnh\nThuốc súng: Lính Súng Hỏa Mai và Lính Tên Lửa\nKỵ binh và Quân Y hỗ trợ tuyến đầu\nĐại bác Bombard và Người Sắt công thành (Người Sắt sắp có)",
+  "civ.aoe2.nomad": "Du Mục",
+  "civ.aoe2.nomad.unique": "Tê Giác Công Thành",
+  "civ.aoe2.nomad.role": "Civ cướp bóc và công thành",
+  "civ.aoe2.nomad.bonuses": "Bộ tộc du mục do Pillager và Illager dẫn đầu\nSlave làm việc nhanh, mang ít\nNỏ, kỵ nỏ và Raider cầm đuốc\nCông thành bằng Tê Giác và máy bắn đá cơ động\nCướp nhẹ tài nguyên khi phá công trình"
 }

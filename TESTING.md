@@ -2343,3 +2343,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - 13 mẫu khối `<id>_nomad.json` đổi sang bản vẽ do GPT thiết kế (`tools/art_nomad/blueprints`, đọc bằng `tools/gen_nomad_pack.py`); thấp hơn bản nháp v511 (tháp tối đa 12 block). Mẫu thấp hơn chiều cao `Building` chung: khi gắn civ Nomad cần kiểm tra thanh tiến độ xây và vùng chặn.
 - Icon Nomad (47) vào `textures/gui/nomad/<nhóm>/` và `textures/item/nomad_*.png`; trang phục (UV) vào `textures/entity/nomad/`. Tất cả CHƯA được dùng vì chưa có civ / đơn vị Nomad. Lưu ý: `rhino_ram_overlay.png` là 128x128 (gói ghi 128x64), cần xem lại khi làm lớp phủ Ravager.
 - Chỉ kiểm: game chạy bình thường, không đổi gì cho Human.
+
+## v513 — Thêm civ Nomad + sửa nơi huấn luyện (CHƯA CHẠY TRONG GAME)
+- Bảng chọn civ giờ có 2 civ: Human và Nomad (icon Crossbowman). Nomad dùng bộ block `_nomad` (lều, trại, tháp) khi chủ chọn civ này.
+- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (hand_cannoneer) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Crossbowman và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
+- Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (hand_cannoneer), Field Medic (monk).
+- Mẫu Nomad thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn và việc công trình hoàn thành.

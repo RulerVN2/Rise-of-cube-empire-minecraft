@@ -26,6 +26,23 @@ CIVS = [
                    "Thuốc súng: Lính Súng Hỏa Mai và Lính Tên Lửa",
                    "Kỵ binh và Quân Y hỗ trợ tuyến đầu",
                    "Đại bác Bombard và Người Sắt công thành (Người Sắt sắp có)"]),
+    # Phe Nomad (Pillager). Tạm dùng id đơn vị cũ làm chỗ giữ: militia/man_at_arms = Axeman, crossbowman = Crossbowman,
+    # mounted_crossbowman, monk = Summoner, raider = Raider, battering_ram/capped_ram = Rhino Ram, mangonel/onager = Mounted Catapult. Đổi tên/id ở bước cuối.
+    dict(id="nomad", en="Nomad", vi="Du Mục", color=0xA4503F, unique_en="Rhino Ram", unique_vi="Tê Giác Công Thành",
+         player=[],
+         units=[],
+         lacks=['spearman', 'long_swordsman', 'pikeman', 'archer', 'longbowman', 'elite_longbowman', 'throwing_axeman', 'elite_throwing_axeman', 'chu_ko_nu', 'elite_chu_ko_nu', 'highlander', 'axe_raider', 'bearded_axeman', 'great_axeman', 'hirdman', 'norse_bowman', 'hird_bowman', 'marksman_of_the_hird', 'berserk', 'elite_berserk', 'watchman', 'elite_watchman', 'varangian_guard', 'elite_varangian_guard', 'war_engineer', 'woad_raider', 'elite_woad_raider', 'cataphract', 'elite_cataphract', 'mangudai', 'elite_mangudai', 'light_cavalry', 'cavalier', 'smoke_bomber', 'carnyx_player', 'oriflamme_bearer', 'taiko_drummer', 'royal_saiones', 'scara', 'skirmisher', 'scout_cavalry', 'elite_skirmisher', 'cavalry_archer', 'knight', 'camel_rider', 'steppe_lancer', 'two_handed_swordsman', 'champion', 'halberdier', 'huskarl', 'elite_huskarl', 'ninja', 'elite_ninja', 'samurai', 'elite_samurai', 'fire_lancer', 'elite_fire_lancer', 'arbalester', 'heavy_cavalry_archer', 'hand_cannoneer', 'huo_hu_gunner', 'ashigaru', 'paladin', 'hussar', 'heavy_camel_rider', 'elite_steppe_lancer', 'heavy_mounted_crossbowman', 'siege_ram', 'fork_cart', 'heavy_fork_cart', 'siege_onager', 'scorpion', 'heavy_scorpion', 'bombard_cannon', 'trebuchet', 'rocket_cart', 'heavy_rocket_cart', 'wagon_laager', 'oil_smithy', 'fishing_ship', 'galley', 'war_galley', 'galleon', 'fire_galley', 'fire_ship', 'fast_fire_ship', 'hulk', 'war_hulk', 'carrack', 'transport_ship', 'catapult_galleon', 'cannon_galleon', 'longship', 'elite_longship', 'elite_cannon_galleon', 'dromon', 'lou_chuan', 'camara', 'dragon_ship', 'thumb_ring', 'parthian_tactics', 'cranequins', 'anarchy', 'perfusion', 'yasama', 'kataparuto', 'chieftains', 'bogsveigar', 'yeomen', 'warwolf', 'yam_network', 'drill', 'ordonnance_companies', 'chivalry', 'greek_fire', 'logistica', 'great_wall', 'rocketry', 'stronghold', 'furor_celtica', 'fishing_lines', 'gillnets', 'medium_warships', 'heavy_warships', 'careening', 'dry_dock', 'shipwright'],
+         kit=[],
+         lines_en=["Nomad raiders led by Pillagers and Illagers",
+                   "Slaves work fast and carry light",
+                   "Crossbows, mounted crossbowmen and torch-wielding Raiders",
+                   "Rhino Ram and Mounted Catapult siege",
+                   "Raids buildings for a little extra loot"],
+         lines_vi=["Bộ tộc du mục do Pillager và Illager dẫn đầu",
+                   "Slave làm việc nhanh, mang ít",
+                   "Nỏ, kỵ nỏ và Raider cầm đuốc",
+                   "Công thành bằng Tê Giác và máy bắn đá cơ động",
+                   "Cướp nhẹ tài nguyên khi phá công trình"]),
 ]
 
 

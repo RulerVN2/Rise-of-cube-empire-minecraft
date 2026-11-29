@@ -81,6 +81,7 @@ public enum Civ {
 
 ROLES = {   # nhãn phong cách chơi của từng civ (en, vi)
     "human": ("Economy and Gunpowder Civ", "Civ kinh tế và thuốc súng"),
+    "nomad": ("Raider and Siege Civ", "Civ cướp bóc và công thành"),
 }
 
 
