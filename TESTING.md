@@ -2318,3 +2318,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bỏ lệnh `/aoe2 style`; phòng chờ vẫn hiện dòng cách chơi nhưng khóa ở "RTS" (giữ chỗ để không đổi gói tin, `S_STYLE` không còn dùng).
 - Bỏ nhánh "Chế độ Phiêu lưu" ở bục huấn luyện và các chuỗi ngôn ngữ liên quan. Thẻ triệu hồi và trứng vẫn còn, chỉ dùng được ở Creative (dùng để thử).
 - Hệ quả: Creative không còn xây miễn phí (`PlayStyleData.freeBuild` luôn false), giới hạn dân số luôn bật (nếu `POP_LIMIT` bật). Test cũ có thể bị ảnh hưởng, xem kết quả CI.
+
+## v508 — Model 3D Musket + Rocket Launcher (CHƯA XEM TRONG GAME)
+- `tools/gen_human_weapons.py <thư mục references của gói Human_V2>` sinh atlas `textures/item/human_atlas.png` (64x64, 8 vật liệu + ô đỏ) và hai model khối hộp `human_musket`, `human_rocket_launcher` theo bản chiếu vuông góc.
+- Gắn tạm để thử: `ashigaru_musket` dùng Musket, `hand_cannoneer_cannon` dùng Rocket Launcher (cả hai đều tư thế nỏ/súng).
+- Hướng cầm tính bằng tay (nòng +x → display xoay [0,90,0] cho nòng chỉ về trước khi tay giơ ngang). Nếu nòng chỉ sai hướng, ngược mặt trên/dưới, hoặc cầm lệch chỗ: sửa `display` (xoay / translation / scale) trong `gen_human_weapons.py`, chạy lại.
+- Bombard Cannon chưa làm (model thực thể sinh từ `tools/siege_models.py`).
