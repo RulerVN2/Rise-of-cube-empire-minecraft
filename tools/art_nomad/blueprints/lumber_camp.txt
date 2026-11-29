@@ -1,0 +1,39 @@
+SIZE: 5 x 4 x 5
+. = minecraft:air
+a = minecraft:spruce_log[axis=x]
+b = minecraft:blue_wool
+c = minecraft:coarse_dirt
+d = minecraft:grindstone[face=floor,facing=north]
+e = minecraft:brown_wool
+f = minecraft:stripped_spruce_log[axis=y]
+LAYER y=-1
+ccccc
+ccccc
+ccccc
+ccccc
+ccccc
+LAYER y=0
+f....
+f...f
+.....
+aaa.d
+aaa.f
+LAYER y=1
+.....
+f...f
+.....
+.....
+f...f
+LAYER y=2
+b....
+eeeee
+eeeee
+eeeee
+eeeee
+LAYER y=3
+.....
+.....
+.....
+.....
+.....
+CHECK: số block khác không khí = 61

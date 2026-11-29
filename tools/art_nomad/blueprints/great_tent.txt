@@ -1,0 +1,97 @@
+SIZE: 11 x 6 x 11
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:blue_wool
+c = minecraft:bone_block[axis=y]
+d = minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]
+e = minecraft:coarse_dirt
+f = minecraft:hay_block[axis=y]
+g = minecraft:brown_wool
+h = minecraft:stripped_spruce_log[axis=y]
+i = minecraft:terracotta
+j = minecraft:skeleton_skull[rotation=8]
+LAYER y=-1
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+LAYER y=0
+.d.........
+..c.....c..
+...........
+.ggg..gggg.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.a.......f.
+.ggggggggg.
+LAYER y=1
+...........
+..c.....c..
+...........
+.ggg..gggg.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.ggggggggg.
+LAYER y=2
+...........
+..j.....j..
+...........
+.ggggggggg.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.g.......g.
+.ggggggggg.
+LAYER y=3
+...........
+...........
+...........
+.ggggggggg.
+.ggggggggg.
+.ggggggggg.
+.gggghgggg.
+.ggggggggg.
+.ggggggggg.
+.ggggggggg.
+.ggggggggg.
+LAYER y=4
+...........
+...........
+...........
+...........
+..iiiiiii..
+..iiiiiii..
+..iiihiii..
+..iiiiiii..
+..iiiiiii..
+..iiiiiii..
+...........
+LAYER y=5
+...........
+...........
+...........
+...........
+...........
+...........
+.....b.....
+...........
+...........
+...........
+...........
+CHECK: số block khác không khí = 329

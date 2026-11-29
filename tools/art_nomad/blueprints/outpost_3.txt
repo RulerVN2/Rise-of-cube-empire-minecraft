@@ -1,0 +1,145 @@
+SIZE: 9 x 12 x 9
+. = minecraft:air
+a = minecraft:iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]
+b = minecraft:blue_wool
+c = minecraft:bone_block[axis=y]
+d = minecraft:spruce_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+e = minecraft:coarse_dirt
+f = minecraft:brown_wool
+g = minecraft:ladder[facing=north,waterlogged=false]
+h = minecraft:stripped_spruce_log[axis=y]
+i = minecraft:terracotta
+j = minecraft:skeleton_skull[rotation=8]
+k = minecraft:cobblestone
+l = minecraft:spruce_planks
+LAYER y=-1
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+LAYER y=0
+kck..kkck
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=1
+kjk..kkjk
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=2
+kkk..kkkk
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=3
+kakkkkkak
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=4
+kkkkkkkkk
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=5
+kkkkkkkkk
+kh.....gk
+k......hk
+k.......k
+k.......k
+k.......k
+k.......k
+kh.....hk
+kkkkkkkkk
+LAYER y=6
+.........
+.llllll..
+.lllllll.
+.lllllll.
+.lllllll.
+.lllllll.
+.lllllll.
+.lllllll.
+.........
+LAYER y=7
+.........
+.ddddddd.
+.d.....d.
+.d.....d.
+.d.....d.
+.d.....d.
+.d.....d.
+.ddddddd.
+.........
+LAYER y=8
+.........
+.h.....h.
+.........
+.........
+.........
+.........
+.........
+.h.....h.
+.........
+LAYER y=9
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+LAYER y=10
+.........
+.iiiiiii.
+.iiiiiii.
+.iiiiiii.
+.iiiiiii.
+.iiiiiii.
+.iiiiiii.
+.iiiiiii.
+.........
+LAYER y=11
+.........
+.........
+.........
+.........
+....b....
+.........
+.........
+.........
+.........
+CHECK: số block khác không khí = 504

@@ -2338,3 +2338,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - 13 mẫu khối `data/aoe2/buildings/<id>_nomad.json` (Great Tent, Tent, Lumber/Mining Camp, Loot Market, War Camp, Beast Pen, Shaman Hut, Siege Camp, Forge Tent, Outpost 3 bậc) từ `tools/nomad_buildings.py`; cùng kích thước và vị trí lõi với bản chung.
 - Chưa có civ Nomad trong mod nên bộ này CHƯA hiện trong game; `BuildingTemplate.variantOf` đã trỏ sẵn civ id `nomad` -> bộ này. Chỉ kiểm: game vẫn chạy bình thường, công trình Human không đổi.
 - Xem trước: `python3 tools/gen_buildings.py --preview` không gồm Nomad; ảnh xem trước nằm ở thư mục scratch (đã gửi cho người dùng).
+
+## v512 — Nhập gói Nomad (CHƯA XEM TRONG GAME)
+- 13 mẫu khối `<id>_nomad.json` đổi sang bản vẽ do GPT thiết kế (`tools/art_nomad/blueprints`, đọc bằng `tools/gen_nomad_pack.py`); thấp hơn bản nháp v511 (tháp tối đa 12 block). Mẫu thấp hơn chiều cao `Building` chung: khi gắn civ Nomad cần kiểm tra thanh tiến độ xây và vùng chặn.
+- Icon Nomad (47) vào `textures/gui/nomad/<nhóm>/` và `textures/item/nomad_*.png`; trang phục (UV) vào `textures/entity/nomad/`. Tất cả CHƯA được dùng vì chưa có civ / đơn vị Nomad. Lưu ý: `rhino_ram_overlay.png` là 128x128 (gói ghi 128x64), cần xem lại khi làm lớp phủ Ravager.
+- Chỉ kiểm: game chạy bình thường, không đổi gì cho Human.

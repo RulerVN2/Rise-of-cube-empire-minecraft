@@ -1,0 +1,52 @@
+SIZE: 9 x 4 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:bone_block[axis=y]
+c = minecraft:cauldron
+d = minecraft:spruce_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+e = minecraft:coarse_dirt
+f = minecraft:hay_block[axis=y]
+g = minecraft:brown_wool
+h = minecraft:stripped_spruce_log[axis=y]
+i = minecraft:skeleton_skull[rotation=8]
+LAYER y=-1
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+eeeeeeeee
+LAYER y=0
+dddd.dddd
+d.......d
+d.......d
+d.......d
+h.......h
+df.....cd
+ddddddddd
+LAYER y=1
+b.......b
+.........
+.........
+.........
+h.......h
+.........
+.........
+LAYER y=2
+i.......i
+.........
+.........
+.........
+h.......h
+........a
+.........
+LAYER y=3
+.........
+.........
+.........
+.........
+ggggggggg
+ggggggggg
+ggggggggg
+CHECK: số block khác không khí = 128

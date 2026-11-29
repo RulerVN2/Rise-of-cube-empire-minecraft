@@ -1,0 +1,27 @@
+SIZE: 4 x 3 x 4
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:blue_wool
+c = minecraft:coarse_dirt
+d = minecraft:brown_wool
+LAYER y=-1
+cccc
+cccc
+cccc
+cccc
+LAYER y=0
+a...
+d..d
+d..d
+d..d
+LAYER y=1
+....
+d..d
+d..d
+d..d
+LAYER y=2
+dddb
+dddd
+dddd
+dddd
+CHECK: số block khác không khí = 45

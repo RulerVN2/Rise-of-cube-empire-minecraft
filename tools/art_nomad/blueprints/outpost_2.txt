@@ -1,0 +1,118 @@
+SIZE: 7 x 12 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:bone_block[axis=y]
+c = minecraft:spruce_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+d = minecraft:coarse_dirt
+e = minecraft:brown_wool
+f = minecraft:ladder[facing=north,waterlogged=false]
+g = minecraft:stripped_spruce_log[axis=y]
+h = minecraft:terracotta
+i = minecraft:skeleton_skull[rotation=8]
+j = minecraft:cobblestone
+k = minecraft:spruce_planks
+LAYER y=-1
+ddddddd
+ddddddd
+ddddddd
+ddddddd
+ddddddd
+ddddddd
+ddddddd
+LAYER y=0
+jb..jbj
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=1
+ji..jij
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=2
+jj..jjj
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=3
+jjjjjjj
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=4
+jjjjjjj
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=5
+jjjjjjj
+jg...fj
+j....gj
+j.....j
+j.....j
+jg...gj
+jjjjjjj
+LAYER y=6
+.......
+.kkkk..
+.kkkkk.
+.kkkkk.
+.kkkkk.
+.kkkkk.
+.......
+LAYER y=7
+.......
+.ccccc.
+.c...c.
+.c...c.
+.c...c.
+.ccccc.
+.......
+LAYER y=8
+.......
+.g...g.
+.......
+.......
+.......
+.g...g.
+.......
+LAYER y=9
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+LAYER y=10
+.......
+.hhhhh.
+.hhhhh.
+.hhhhh.
+.hhhhh.
+.hhhhh.
+.......
+LAYER y=11
+.......
+.......
+.......
+...a...
+.......
+.......
+.......
+CHECK: số block khác không khí = 336
