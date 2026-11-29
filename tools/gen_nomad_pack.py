@@ -84,9 +84,7 @@ def copy_icons(pack):
         os.makedirs(out, exist_ok=True)
         for f in sorted(os.listdir(os.path.join(pack, "native", grp))):
             shutil.copy(os.path.join(pack, "native", grp, f), os.path.join(out, f))
-    out = os.path.join(ASSETS, "textures", "item")
-    for f in sorted(os.listdir(os.path.join(pack, "native", "items"))):
-        shutil.copy(os.path.join(pack, "native", "items", f), os.path.join(out, f if f.startswith("nomad_") else "nomad_" + f))
+    # v514: icon vật phẩm (vũ khí) dùng vanilla (client/VanillaIcons.java), không chép texture item nữa
 
 
 def copy_wear():

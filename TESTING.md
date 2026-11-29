@@ -2349,3 +2349,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (hand_cannoneer) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Crossbowman và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
 - Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (hand_cannoneer), Field Medic (monk).
 - Mẫu Nomad thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn và việc công trình hoàn thành.
+
+## v514 — Icon vanilla cho vũ khí + công nghệ Human/Nomad (CHƯA CHẠY TRONG GAME)
+- Công nghệ Human/Nomad trong bảng công nghệ, hàng đợi và cây công nghệ giờ vẽ bằng vật phẩm vanilla (đồng hồ, kiếm/rìu sắt, giáp, khiên, thuốc súng, TNT, xe mỏ...) thay cho PNG tự vẽ; công nghệ không có ánh xạ vẫn dùng PNG cũ. Ánh xạ nằm ở `client/VanillaIcons.java`.
+- Vũ khí Nomad ánh xạ sẵn: rìu sắt, nỏ, đinh ba (giáo Raider), đuốc, cuốc sắt (Slave), Totem bất tử (Summoner), đá cuội (Mounted Catapult). Đã xóa 7 texture `item/nomad_*.png` vì dùng vanilla. Icon đơn vị, kỹ năng, công trình giữ bản vẽ riêng.
+- Kiểm: mở bảng công nghệ ở Town Center / Blacksmith xem icon là vật phẩm vanilla, rõ nét ở cả ô 16 và 32 px; xem cây công nghệ civ.
