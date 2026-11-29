@@ -37,7 +37,6 @@ public final class BuildingHealth {
             case STABLE, SIEGE_WORKSHOP -> 1500;
             case BLACKSMITH, MARKET -> 1800;
             case UNIVERSITY -> 2100;
-            case CASTLE -> 4800;
             case WATCH_TOWER -> 850;
             case GUARD_TOWER -> 1500;
             case KEEP -> 2250;
@@ -65,7 +64,6 @@ public final class BuildingHealth {
             case LUMBER_CAMP, MINING_CAMP, MILL, BARRACKS, BLACKSMITH -> { m = 0; p = 7; }
             case STABLE, SIEGE_WORKSHOP, MARKET -> { m = 1; p = 8; }
             case UNIVERSITY -> { m = 2; p = 9; }
-            case CASTLE -> { m = 8; p = 11; }
             case WATCH_TOWER -> { m = 1; p = 7; }
             case GUARD_TOWER -> { m = 2; p = 8; }
             case KEEP -> { m = 3; p = 9; }
@@ -95,7 +93,6 @@ public final class BuildingHealth {
         float mul = 1.0F;
         if (techs.contains("masonry")) mul += 0.10F;
         if (techs.contains("architecture")) mul += 0.10F;
-        if (k == AreaKind.CASTLE && techs.contains("hoardings")) mul += 0.20F;         // Hoardings: Castle +20% máu
         if (techs.contains("great_wall") && (k.isWall() || k.isGate() || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER
                 || k == AreaKind.KEEP)) mul += 0.30F;       // Great Wall (Chinese): tường + tháp +30% máu
         return maxHp(k) * mul;

@@ -738,8 +738,6 @@ BUILDINGS = [
      ["tag:minecraft:planks", "minecraft:gold_ingot", "minecraft:barrel", "minecraft:emerald"]),
     ("siege_workshop", "Siege Workshop", siege_workshop, "SIEGE_WORKSHOP", (120, 84, 52), "gear", (0, 200, 0, 0), 55,
      ["tag:minecraft:planks", "minecraft:dark_oak_log", "minecraft:iron_ingot", "minecraft:piston"]),
-    ("castle", "Castle", castle, "CASTLE", (150, 150, 158), "castle", (0, 0, 0, 650), 80,
-     ["minecraft:stone_bricks", "minecraft:iron_ingot", "minecraft:blue_banner", "minecraft:crossbow"]),
     ("watch_tower", "Watch Tower", watch_tower, "WATCH_TOWER", (150, 150, 158), "tower", (0, 35, 0, 125), 60,
      ["minecraft:stone_bricks", "tag:minecraft:planks", "minecraft:vine", "minecraft:bow"]),
     ("guard_tower", "Guard Tower", guard_tower, "GUARD_TOWER", (120, 120, 130), "tower", (0, 35, 0, 125), 60,
@@ -946,8 +944,6 @@ def main():
     write_json()
     write_asia_json()
     write_nomad_json()
-    import chinese_castle
-    chinese_castle.write(DATA)
     import dock_building          # v414: Dock (Châu Âu + Châu Á)
     dock_building.write(DATA)
     write_java()

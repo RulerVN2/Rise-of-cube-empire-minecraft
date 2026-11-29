@@ -28,7 +28,7 @@ public class CivInfoScreen extends Screen {
     private static final int ICON = 16, GAP = 2, COLS = 3, PAD = 4;
     private int W = 380, H = 250;          // v292: cỡ bảng theo màn hình (tối đa 720 x 420), cây công nghệ xếp thành thẻ như ảnh tech tree
     private static final AreaKind[] KINDS = {AreaKind.TOWN_CENTER, AreaKind.BARRACKS, AreaKind.STABLE, AreaKind.SIEGE_WORKSHOP,
-            AreaKind.CASTLE, AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY};
+            AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY};
 
     private record Cell(String iconId, Component name, boolean has, boolean unique) {}
     private record Row(String building, List<List<Cell>> lines, List<Cell> techs) {}
@@ -56,7 +56,6 @@ public class CivInfoScreen extends Screen {
             case BARRACKS -> "barracks";
             case STABLE -> "stable";
             case SIEGE_WORKSHOP -> "siege_workshop";
-            case CASTLE -> "castle";
             case MARKET -> "market";
             case BLACKSMITH -> "blacksmith";
             default -> "university";

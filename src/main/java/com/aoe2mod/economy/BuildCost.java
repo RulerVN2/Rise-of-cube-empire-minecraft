@@ -13,7 +13,6 @@ public final class BuildCost {
         int[] c = {b.food, b.wood, b.gold, b.stone};
         if ("britons".equals(civId) && b.id.equals("town_center")) c[1] = Math.round(c[1] * 0.5F);
         if ("japanese".equals(civId) && (b.id.equals("mill") || b.id.equals("lumber_camp") || b.id.equals("mining_camp"))) c[1] = Math.round(c[1] * 0.5F);   // Japanese: Mill / Lumber Camp / Mining Camp -50%
-        if ("franks".equals(civId) && b.id.equals("castle")) for (int i = 0; i < 4; i++) c[i] = Math.round(c[i] * 0.85F);
         return c;
     }
 

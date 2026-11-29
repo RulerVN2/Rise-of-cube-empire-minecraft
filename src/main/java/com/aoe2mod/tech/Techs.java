@@ -127,45 +127,17 @@ public final class Techs {
         smith("leather_archer_armor", 2, 150, 150, 55, "padded_archer_armor");
         smith("ring_archer_armor", 3, 250, 250, 70, "leather_archer_armor");
         // Castle: nâng cấp đơn vị unique lên Elite (giá/thời gian theo aoe2techtree data.json, Imperial Age)
-        up(AreaKind.CASTLE, "elite_longbowman", 3, 850, 850, 60, null, "longbowman");
-        up(AreaKind.CASTLE, "elite_throwing_axeman", 3, 850, 550, 45, null, "throwing_axeman");
-        up(AreaKind.CASTLE, "elite_cataphract", 3, 1200, 800, 50, null, "cataphract");
-        up(AreaKind.CASTLE, "elite_huskarl", 3, 1200, 550, 40, null, "huskarl");               // Goths (data.json: 1200F 550G, 40s)
-        ALL.add(new Tech("anarchy", AreaKind.CASTLE, 2, 450, 0, 250, 0, 40 * 20, null, null, null, 0));     // Goths: Huskarl train được ở Barracks (data.json: 450F 250G, 40s)
-        ALL.add(new Tech("perfusion", AreaKind.CASTLE, 3, 0, 400, 600, 0, 40 * 20, null, null, null, 0));  // Goths: Barracks nhanh gấp đôi (data.json: 400W 600G, 40s)
         up(AreaKind.BARRACKS, "elite_ninja", 3, 700, 450, 40, null, "ninja");                  // Japanese (mod-only, giá tự đặt)
-        up(AreaKind.CASTLE, "elite_samurai", 3, 1000, 600, 40, null, "samurai");               // Japanese (giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        mil(AreaKind.CASTLE, "yasama", 2, 400, 0, 300, 50, null);                              // Japanese: tháp bắn thêm 2 mũi tên (BuildingDefense)
-        mil(AreaKind.CASTLE, "kataparuto", 3, 0, 300, 300, 50, null);                          // Japanese: Trebuchet tháo / lắp nhanh gấp 4, bắn nhanh hơn 33% (giá CHƯA kiểm chứng)
-        up(AreaKind.CASTLE, "elite_chu_ko_nu", 3, 1300, 1300, 50, null, "chu_ko_nu");      // data.json: 1300F 1300G, 50s
         up(AreaKind.BARRACKS, "elite_watchman", 3, 500, 300, 45, null, "watchman");          // v426 Britons (giá tự đặt, CHƯA cân bằng)
         up(AreaKind.BARRACKS, "elite_varangian_guard", 3, 750, 475, 50, null, "varangian_guard");   // Byzantines (wiki: 750F 475G, 50s)
-        up(AreaKind.CASTLE, "elite_woad_raider", 3, 1000, 800, 45, null, "woad_raider");
-        up(AreaKind.CASTLE, "elite_mangudai", 3, 1100, 675, 50, null, "mangudai");
         // Unique tech (Castle Age / Imperial Age) của từng civ: hiệu ứng ở MilTech
-        mil(AreaKind.CASTLE, "chieftains", 2, 600, 0, 450, 40, null);          // v421 Vikings: bộ binh +5 / +4 vs kỵ / lạc đà, vàng khi hạ dân / Monk / xe buôn
-        mil(AreaKind.CASTLE, "bogsveigar", 3, 650, 0, 500, 45, null);         // v421 Vikings: cung thủ đi bộ và Longship +1 sát thương tên
-        up(AreaKind.CASTLE, "elite_berserk", 3, 750, 550, 40, null, "berserk");
-        mil(AreaKind.CASTLE, "yeomen", 2, 750, 0, 450, 60, null);
-        mil(AreaKind.CASTLE, "warwolf", 3, 0, 800, 400, 60, null);
-        mil(AreaKind.CASTLE, "yam_network", 2, 400, 0, 300, 50, null);
-        mil(AreaKind.CASTLE, "drill", 3, 500, 0, 450, 60, null);
         // Franks (Update 185872, 09/2026): Bearded Axe bị bỏ, thay bằng Ordonnance Companies; Chivalry 600W 500G (Imperial, 40s)
-        mil(AreaKind.CASTLE, "ordonnance_companies", 2, 400, 0, 250, 40, null);
-        mil(AreaKind.CASTLE, "chivalry", 3, 0, 600, 500, 40, null);
-        mil(AreaKind.CASTLE, "greek_fire", 2, 250, 0, 300, 60, null);
-        mil(AreaKind.CASTLE, "logistica", 3, 1000, 0, 600, 60, null);
         // Chinese (data.json): Great Wall 400W 200S 40s (Castle) / Rocketry 1100F 900G 60s (Imperial)
-        ALL.add(new Tech("great_wall", AreaKind.CASTLE, 2, 0, 400, 0, 200, 40 * 20, null, null, null, 0));
-        mil(AreaKind.CASTLE, "rocketry", 3, 1100, 0, 900, 60, null);
         // Celts (data.json): Stronghold 250F 200G 30s (Castle) / Furor Celtica 750F 450G 50s (Imperial)
-        mil(AreaKind.CASTLE, "stronghold", 2, 250, 0, 200, 30, null);
-        mil(AreaKind.CASTLE, "furor_celtica", 3, 750, 0, 450, 50, null);
         // Castle chung (v124; giá/thời gian theo aoe2techtree data.json, Age nhớ theo AoE2 DE, CHƯA kiểm chứng): Byzantines thiếu Sappers
-        mil(AreaKind.CASTLE, "hoardings", 2, 400, 400, 0, 75, null);
-        mil(AreaKind.CASTLE, "sappers", 2, 400, 200, 0, 10, null);
-        mil(AreaKind.CASTLE, "conscription", 3, 150, 0, 150, 60, null);
-        mil(AreaKind.CASTLE, "spies", 3, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
+        mil(AreaKind.UNIVERSITY, "sappers", 2, 400, 200, 0, 10, null);
+        mil(AreaKind.UNIVERSITY, "conscription", 3, 150, 0, 150, 60, null);
+        mil(AreaKind.UNIVERSITY, "spies", 3, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
         // Dock (v414, Naval Overhaul): một công nghệ nâng cả ba dòng tàu chiến (xem resolve / navalLines)
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
         univ("ballistics", 2, 0, 300, 175, 60, null);
@@ -232,7 +204,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, CASTLE -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP -> true;
             default -> false;
         };
     }
@@ -241,7 +213,7 @@ public final class Techs {
     public static int buildingAge(AreaKind k) {
         return switch (k) {
             case STABLE, BLACKSMITH, MARKET -> 1;
-            case UNIVERSITY, SIEGE_WORKSHOP, CASTLE, GUARD_TOWER -> 2;
+            case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
             case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
             case FORTIFIED_WALL -> 2;
             case KEEP -> 3;

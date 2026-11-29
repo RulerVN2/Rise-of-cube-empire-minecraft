@@ -12,7 +12,6 @@ public enum Building {
     BLACKSMITH("blacksmith", 9, 10, 11, AreaKind.BLACKSMITH, 0, 150, 0, 0, 50),
     MARKET("market", 15, 12, 11, AreaKind.MARKET, 0, 175, 0, 0, 50),
     SIEGE_WORKSHOP("siege_workshop", 15, 13, 13, AreaKind.SIEGE_WORKSHOP, 0, 200, 0, 0, 55),
-    CASTLE("castle", 19, 28, 19, AreaKind.CASTLE, 0, 0, 0, 650, 80),
     WATCH_TOWER("watch_tower", 7, 22, 7, AreaKind.WATCH_TOWER, 0, 35, 0, 125, 60),
     GUARD_TOWER("guard_tower", 7, 23, 7, AreaKind.GUARD_TOWER, 0, 35, 0, 125, 60),
     KEEP("keep", 9, 18, 9, AreaKind.KEEP, 0, 35, 0, 125, 70),

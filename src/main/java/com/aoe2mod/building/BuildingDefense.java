@@ -44,7 +44,6 @@ public final class BuildingDefense {
             case WATCH_TOWER -> new double[]{26, 5, 1, 40, 0};
             case GUARD_TOWER -> new double[]{26, 7, 1, 40, 0};
             case KEEP -> new double[]{28, 8, 2, 40, 0};
-            case CASTLE -> new double[]{30, 11, 3, 40, 0};
             default -> null;
         };
     }
@@ -71,7 +70,7 @@ public final class BuildingDefense {
         Set<String> techs = PlayerTechData.get(level.getServer()).techs(owner);
         boolean murder = techs.contains("murder_holes");
         double range = st[0];
-        Vec3 top = new Vec3(box.getCenter().x, box.maxY - (k == AreaKind.CASTLE ? 2.5D : 1.5D), box.getCenter().z);
+        Vec3 top = new Vec3(box.getCenter().x, box.maxY - 1.5D, box.getCenter().z);
         LivingEntity best = null;
         double bestD = Double.MAX_VALUE;
         if (be.focusId >= 0) {                                                  // v291: mục tiêu người chơi chỉ định, ưu tiên nếu còn sống, còn trong tầm
@@ -94,18 +93,14 @@ public final class BuildingDefense {
         if (!be.defLogged) { be.defLogged = true; org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2] {} at {} fires at {} ({} blocks)", k, be.getBlockPos(), best.getType().getDescriptionId(), String.format("%.1f", Math.sqrt(best.distanceToSqr(top)))); }
         be.defCool = (int) Math.max(1, Math.round(st[3] / (techs.contains("stronghold") ? 1.25D : 1.0D)));   // Stronghold (Celts): bắn nhanh hơn 25%
         Vec3 aim = best.position().add(0.0D, best.getBbHeight() * 0.65D, 0.0D);
-        double atk = st[1] + (k != AreaKind.CASTLE && techs.contains("arrowslits") ? 1.0D : 0.0D)
-                + (k != AreaKind.CASTLE && techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
-        int n = (int) st[2] + (k != AreaKind.CASTLE && techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên
+        double atk = st[1] + (techs.contains("arrowslits") ? 1.0D : 0.0D)
+                + (techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
+        int n = (int) st[2] + (techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên
         n = Math.min(Garrison.arrowCap(k, n), n + Garrison.extraArrows(be, atk));            // Garrison: floor(tổng DPS tầm xa bên trong / sát thương một mũi); TC tối đa 10, Castle 20, tháp +4
         double baseDamage = atk * 0.75D / ARROW_SPEED;
         double reach = box.getXsize() * 0.5D - 2.5D;
         for (int i = 0; i < n; i++) {
             Vec3 from = top;
-            if (k == AreaKind.CASTLE) {                                         // 4 tháp góc thay nhau bắn
-                int c = (int) ((level.getGameTime() / 40L + i) % 4L);
-                from = new Vec3(top.x + ((c & 1) == 0 ? -reach : reach), top.y + 1.0D, top.z + ((c & 2) == 0 ? -reach : reach));
-            }
             double dx = aim.x - from.x, dy = aim.y - from.y, dz = aim.z - from.z;
             double flat = Math.sqrt(dx * dx + dz * dz);
             Vec3 start = from;                                                  // v289: tên bắt đầu ngoài hộp công trình (ở giao điểm hộp với đường tới mục tiêu); khối của công trình không bao giờ chạm tên, cả ở client lẫn server

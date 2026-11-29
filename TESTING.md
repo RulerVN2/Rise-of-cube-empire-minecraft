@@ -2373,3 +2373,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v519 — Vòng B: gỡ Dock và toàn bộ tàu (CHƯA CHẠY TRONG GAME)
 - Xóa công trình Dock, 20 loại tàu (UnitType), lớp ShipUnit / ShipNavigation / ShipRenderer / ShipModel / FishingShipGoal, 9 test tàu, công nghệ Dock + 4 công nghệ University về tàu (Carvel Hull, Clinker, Siphons, Incendiaries), thẻ triệu hồi / trứng / icon / lang của tàu. Còn sót mã chết nhỏ (nhánh isShip, ShipWater, bản đồ NAVAL trong Techs) sẽ dọn ở vòng sau.
 - Kiểm: menu xây dựng không còn Dock; vào được game, huấn luyện lính bình thường; không lỗi khi mở cây công nghệ.
+
+## v520 — Vòng C: gỡ Castle và công nghệ riêng của civ cũ (CHƯA CHẠY TRONG GAME)
+- Xóa công trình Castle (cả mẫu `_asia`, `_chinese`), danh sách huấn luyện Castle, 30 công nghệ Castle (bản Elite của đơn vị unique, Anarchy, Yeomen, Yasama, Great Wall...) và Hoardings. Sappers, Conscription, Spies chuyển sang University. Đơn vị unique của civ cũ vẫn còn trong mã (xóa ở vòng D).
+- Kiểm: menu xây không còn Castle; University có thêm Sappers / Conscription / Spies; tháp vẫn bắn.

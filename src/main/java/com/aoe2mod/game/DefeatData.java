@@ -56,7 +56,7 @@ public class DefeatData extends SavedData {
     public static final long GRACE_TICKS = 1200L;     // 60 giây dựng lại
 
     public static boolean isKeyKind(com.aoe2mod.economy.AreaKind k) {
-        return k == com.aoe2mod.economy.AreaKind.TOWN_CENTER || k == com.aoe2mod.economy.AreaKind.CASTLE || k == com.aoe2mod.economy.AreaKind.BARRACKS
+        return k == com.aoe2mod.economy.AreaKind.TOWN_CENTER || k == com.aoe2mod.economy.AreaKind.BARRACKS
                 || k == com.aoe2mod.economy.AreaKind.STABLE || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP;
     }
 

@@ -911,8 +911,6 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void castleShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.CASTLE, new BlockPos(11, 1, 11), new BlockPos(23, 1, 23)); }
 
     /** Luật AoE2: mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (mất máu nhưng rất ít). */
     @GameTest(template = EMPTY, timeoutTicks = 400)

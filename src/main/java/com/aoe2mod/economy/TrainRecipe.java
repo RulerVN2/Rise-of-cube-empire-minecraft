@@ -44,22 +44,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("oil_smithy", 0, 100, 75, 0, 700, 2),   // Britons (mod tự đặt giá, CHƯA cân bằng)
             new TrainRecipe("bombard_cannon", 0, 225, 225, 0, 1120, 3));
 
-    /**
-     * Castle (data.json): Trebuchet 200W 200G 50s; Longbowman 35W 40G 18s; Mangudai 55W 65G 26s; Throwing Axeman 55F 25G 13s; Woad Raider 70F 25G 10s; Chu Ko Nu 40W 35G 16s; Cataphract 70F 75G 20s (Castle Age).
-     * Đơn vị unique chỉ hiện với civ sở hữu (các civ khác có id trong `lacks`, xem aoe2_civs.py).
-     */
-    public static final List<TrainRecipe> CASTLE = List.of(
-            new TrainRecipe("berserk", 65, 0, 25, 0, 280, 2),             // v421 Vikings (AoE2: 65F 25G, 14s)
-            new TrainRecipe("trebuchet", 0, 200, 200, 0, 1000, 2),
-            new TrainRecipe("longbowman", 0, 35, 40, 0, 360, 2),
-            new TrainRecipe("mangudai", 0, 55, 65, 0, 520, 2),
-            new TrainRecipe("throwing_axeman", 55, 0, 25, 0, 260, 2),
-            new TrainRecipe("huskarl", 75, 0, 35, 0, 260, 2),             // Goths (data.json: 75F 35G, 13s)
-            new TrainRecipe("samurai", 60, 0, 30, 0, 180, 2),            // Japanese (AoE2: 60F 30G, 9s)
-            new TrainRecipe("chu_ko_nu", 0, 40, 35, 0, 320, 2),          // Chinese (data.json: 40W 35G, 16s)
-            new TrainRecipe("woad_raider", 70, 0, 25, 0, 200, 2),        // Celts (data.json: 70F 25G, 10s)
-            new TrainRecipe("cataphract", 70, 0, 75, 0, 400, 2));
-
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {
         return switch (kind) {
@@ -68,7 +52,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case STABLE -> STABLE;
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
-            case CASTLE -> CASTLE;
             default -> List.of();
         };
     }

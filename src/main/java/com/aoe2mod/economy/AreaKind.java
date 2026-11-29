@@ -30,7 +30,6 @@ public enum AreaKind {
     // bệnh viện Xenon (Byzantines, Feudal Age): chậm rãi hồi máu cho quân mình đứng quanh, huấn luyện Skirmisher
     SIEGE_WORKSHOP("siege_workshop_core", "Siege Workshop Assembly Post", false),
     // lâu đài (Castle Age): huấn luyện Trebuchet + đơn vị unique của civ, tự bắn tên vào kẻ thù
-    CASTLE("castle_core", "Castle Keep Post", false),
     // dòng tháp canh: tự bắn tên (Bombard Tower bắn đạn đại bác) vào kẻ thù trong tầm
     WATCH_TOWER("watch_tower_core", "Watch Tower Beacon", false),
     GUARD_TOWER("guard_tower_core", "Guard Tower Beacon", false),
@@ -67,7 +66,7 @@ public enum AreaKind {
 
     /** Công trình tự bắn kẻ thù trong tầm (Castle và dòng tháp). */
     public boolean defends() {
-        return this == TOWN_CENTER || this == CASTLE || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP;
+        return this == TOWN_CENTER || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP;
     }
 
     /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */
