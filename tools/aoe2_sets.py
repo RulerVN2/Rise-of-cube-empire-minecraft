@@ -1242,3 +1242,10 @@ SHIPS = [
     _ship("camara", "Camara", "Thuyền Camara", "NONE", 22, 0.36, 0, 2.5, 0, 0, 0x6A7A4A, "ship_camara", small=True),   # v433 Goths: tàu cướp biển nhỏ, nhanh, giỏi đánh tàu cá / tàu vận tải
     _ship("dragon_ship", "Dragon Ship", "Thuyền Hỏa Long", "NONE", 48, 0.33, 0, 3.6, 0, 0, 0x9C2A18, "ship_fire", big=True),
 ]
+
+
+# v521: gỡ đơn vị / tàu của các civ AoE2 cũ (chỉ còn đơn vị của Human / Nomad)
+_REMOVED = set(['arbalester', 'archer', 'axe_raider', 'bearded_axeman', 'berserk', 'camara', 'camel_rider', 'cannon_galleon', 'carnyx_player', 'carrack', 'cataphract', 'catapult_galleon', 'cavalry_archer', 'champion', 'chu_ko_nu', 'dragon_ship', 'dromon', 'elite_berserk', 'elite_cannon_galleon', 'elite_cataphract', 'elite_chu_ko_nu', 'elite_fire_lancer', 'elite_huskarl', 'elite_longbowman', 'elite_longship', 'elite_mangudai', 'elite_ninja', 'elite_samurai', 'elite_skirmisher', 'elite_steppe_lancer', 'elite_throwing_axeman', 'elite_varangian_guard', 'elite_watchman', 'elite_woad_raider', 'fast_fire_ship', 'fire_galley', 'fire_lancer', 'fire_ship', 'fishing_ship', 'fork_cart', 'galleon', 'galley', 'great_axeman', 'halberdier', 'heavy_camel_rider', 'heavy_cavalry_archer', 'heavy_fork_cart', 'heavy_mounted_crossbowman', 'heavy_rocket_cart', 'heavy_scorpion', 'highlander', 'hird_bowman', 'hirdman', 'hulk', 'huo_hu_gunner', 'huskarl', 'hussar', 'light_cavalry', 'longbowman', 'longship', 'lou_chuan', 'mangudai', 'marksman_of_the_hird', 'ninja', 'norse_bowman', 'oil_smithy', 'oriflamme_bearer', 'pikeman', 'rocket_cart', 'royal_saiones', 'samurai', 'scara', 'scorpion', 'scout_cavalry', 'siege_onager', 'siege_ram', 'skirmisher', 'smoke_bomber', 'spearman', 'steppe_lancer', 'taiko_drummer', 'throwing_axeman', 'transport_ship', 'trebuchet', 'two_handed_swordsman', 'varangian_guard', 'wagon_laager', 'war_engineer', 'war_galley', 'war_hulk', 'watchman', 'woad_raider'])
+UNITS = [u for u in UNITS if u["id"] not in _REMOVED]
+SIEGE = [u for u in SIEGE if u["id"] not in _REMOVED]
+SHIPS = []

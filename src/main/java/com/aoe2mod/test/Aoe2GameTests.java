@@ -62,7 +62,7 @@ public class Aoe2GameTests {
     public static void meleeAttacksDummy(GameTestHelper h) {
         floor(h);
         java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
-        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.HIRDMAN).get(), new BlockPos(6, 1, 6));
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(6, 1, 6));
         u.adoptScenario(owner, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
@@ -106,17 +106,6 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Fire Lancer phun một loạt lửa tầm ngắn lên mục tiêu trước khi áp sát (AoE2 DE), rồi nạp lại. */
-    @GameTest(template = EMPTY, timeoutTicks = 300)
-    public static void fireLancerOpeningVolley(GameTestHelper h) {
-        floor(h);
-        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
-        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIRE_LANCER).get(), new BlockPos(4, 1, 6));
-        u.adoptScenario(owner, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
-        com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
-        h.succeedWhen(() -> h.assertTrue(u.openingVolleys >= 1, "chưa phun loạt lửa mở màn (số loạt " + u.openingVolleys + ")"));
-    }
 
     /** Cây đơn giản: chặt một khối gỗ chỉ mất khối đó, khối gỗ phía trên vẫn còn, nhận 5 gỗ. */
     @GameTest(template = EMPTY)
@@ -710,7 +699,7 @@ public class Aoe2GameTests {
     private static void arrowLine(GameTestHelper h, int shooterSlot, int blockerSlot) {
         floor(h);
         if (blockerSlot != shooterSlot) setStance(h, shooterSlot, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
-        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ARCHER).get(), new BlockPos(3, 1, 12));
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(3, 1, 12));
         archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(shooterSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(7, 1, 12));
@@ -778,14 +767,14 @@ public class Aoe2GameTests {
     public static void latencyCavalry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
     @GameTest(template = EMPTY, timeoutTicks = 300)
-    public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.ARCHER, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+    public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.CROSSBOWMAN, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
 
     /** Lính đang giao chiến (có mục tiêu) nhận lệnh đi phải bỏ trận và rời đi ngay, không đứng đánh tới khi mục tiêu chết. */
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void latencyMoveWhileFighting(GameTestHelper h) {
         floor(h);
-        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.HIRDMAN).get(), new BlockPos(6, 1, 6));
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(6, 1, 6));
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(9, 1, 6));
@@ -888,11 +877,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "militia", 900); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void archerDamagesBuilding(GameTestHelper h) { buildingHit(h, "archer", 900); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void skirmisherDamagesBuilding(GameTestHelper h) { buildingHit(h, "skirmisher", 900); }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "crossbowman", 900); }
@@ -937,8 +922,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "số nhóm != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
-        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "champion", "berserk", "spearman", "pikeman", "halberdier",
-                "samurai", "ninja", "camel_rider", "hussar", "scout_cavalry", "fire_lancer", "elite_varangian_guard"}) {
+        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman"}) {
             h.assertTrue(com.aoe2mod.combat.MeleeClips.find(id, false) != null, "không có nhóm cho " + id);
         }
         h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", true).id.equals("horse_lance"), "knight cầm thương phải là horse_lance");

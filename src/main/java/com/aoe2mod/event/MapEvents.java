@@ -109,7 +109,7 @@ public class MapEvents {
         com.aoe2mod.civ.Civ startCiv = CivData.getCiv(sp);
         boolean chinese = startCiv != null && "chinese".equals(startCiv.id);                 // Chinese: +3 dân làng nhưng -200 thức ăn, -50 gỗ
         for (int i = 0; i < START_VILLAGERS + (chinese ? 3 : 0); i++) OwnedBlockEntity.spawnTrained(ow, origin, sp, "villager");
-        OwnedBlockEntity.spawnTrained(ow, origin, sp, "scout_cavalry");                   // như AoE2: mỗi người chơi có 1 Scout Cavalry lúc đầu
+        OwnedBlockEntity.spawnTrained(ow, origin, sp, startCiv != null && "nomad".equals(startCiv.id) ? "mounted_crossbowman" : "knight");                   // như AoE2: mỗi người chơi có 1 Scout Cavalry lúc đầu
         for (ResourceType t : ResourceType.values()) {
             int amount = resources;
             if (chinese && t == ResourceType.FOOD) amount = Math.max(0, resources - 200);

@@ -2377,3 +2377,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v520 — Vòng C: gỡ Castle và công nghệ riêng của civ cũ (CHƯA CHẠY TRONG GAME)
 - Xóa công trình Castle (cả mẫu `_asia`, `_chinese`), danh sách huấn luyện Castle, 30 công nghệ Castle (bản Elite của đơn vị unique, Anarchy, Yeomen, Yasama, Great Wall...) và Hoardings. Sappers, Conscription, Spies chuyển sang University. Đơn vị unique của civ cũ vẫn còn trong mã (xóa ở vòng D).
 - Kiểm: menu xây không còn Castle; University có thêm Sappers / Conscription / Spies; tháp vẫn bắn.
+
+## v521 — Vòng D: gỡ đơn vị và công thành cũ (CHƯA CHẠY TRONG GAME)
+- Xóa 72 đơn vị / công thành của civ AoE2 cũ khỏi `UnitType` (còn 17: militia, man_at_arms, long_swordsman, raider, crossbowman, mounted_crossbowman, knight, cavalier, paladin, monk, ashigaru, hand_cannoneer, battering_ram, capped_ram, mangonel, onager, bombard_cannon), công thức huấn luyện, nâng cấp, thẻ triệu hồi, trứng, icon, skin, lang. Vật phẩm vũ khí / giáp của chúng (ModItems) và mod vũ khí GIỮ NGUYÊN, sẽ xử lý sau.
+- Mỗi người chơi bắt đầu với 1 Knight (Human) hoặc Mounted Crossbowman (Nomad) thay cho Scout Cavalry.
+- Test: bỏ test archer / skirmisher / fire lancer; test dùng Hirdman / Archer nay dùng Militia / Crossbowman.
+- Kiểm: bắt đầu ván, xem lính khởi đầu; Barracks / Stable / Siege Workshop huấn luyện bình thường; mở cây công nghệ civ.

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2:item/bearded_axeman_summon_card"
-  }
-}

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2:item/heavy_rocket_cart_summon_card"
-  }
-}

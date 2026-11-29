@@ -77,39 +77,19 @@ public final class Techs {
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         up(AreaKind.BARRACKS, "man_at_arms", 1, 100, 40, 40, null, "militia");
         up(AreaKind.BARRACKS, "long_swordsman", 2, 150, 65, 40, "man_at_arms", "man_at_arms");
-        up(AreaKind.BARRACKS, "two_handed_swordsman", 3, 200, 100, 45, "long_swordsman", "long_swordsman");
-        up(AreaKind.BARRACKS, "champion", 3, 650, 350, 70, "two_handed_swordsman", "two_handed_swordsman");
-        up(AreaKind.BARRACKS, "axe_raider", 1, 100, 40, 40, null, "raider");                       // v421 Vikings: dòng bộ binh rìu, giá như Militia-line
-        up(AreaKind.BARRACKS, "bearded_axeman", 2, 150, 65, 40, "axe_raider", "axe_raider");
-        up(AreaKind.BARRACKS, "great_axeman", 3, 200, 100, 45, "bearded_axeman", "bearded_axeman");
-        up(AreaKind.BARRACKS, "hirdman", 3, 650, 350, 70, "great_axeman", "great_axeman");
-        up(AreaKind.BARRACKS, "highlander", 3, 650, 350, 70, "two_handed_swordsman", "two_handed_swordsman");   // Celts thay Champion (giá như Champion)
-        upw(AreaKind.BARRACKS, "elite_fire_lancer", 3, 750, 0, 400, 50, null, "fire_lancer");     // Chinese (data.json: 750F 400G, 50s)
-        up(AreaKind.BARRACKS, "pikeman", 2, 160, 90, 35, null, "spearman");
-        up(AreaKind.BARRACKS, "halberdier", 3, 300, 600, 50, "pikeman", "pikeman");
         mil(AreaKind.BARRACKS, "gambesons", 1, 100, 0, 50, 25, null);
         mil(AreaKind.BARRACKS, "squires", 2, 200, 0, 0, 40, null);
         mil(AreaKind.BARRACKS, "arson", 1, 75, 0, 25, 25, null);              // bản 2025: Arson xuống Feudal, 75F 25G (Supplies bị bỏ)
         // Archery Range
         // Update 185872: Heavy Mounted Crossbowman, nâng cấp 1000F 650G 50s (theo wiki fandom)
         // Stable
-        up(AreaKind.STABLE, "light_cavalry", 2, 150, 50, 45, null, "scout_cavalry");
-        up(AreaKind.STABLE, "hussar", 3, 500, 600, 50, "light_cavalry", "light_cavalry");
         up(AreaKind.STABLE, "cavalier", 3, 300, 300, 80, null, "knight");
-        up(AreaKind.STABLE, "royal_saiones", 3, 240, 220, 70, null, "knight");   // Goths thay Cavalier: rẻ hơn ~20%, mod tự đặt
         up(AreaKind.STABLE, "paladin", 3, 1300, 750, 170, "cavalier", "cavalier");
-        up(AreaKind.STABLE, "heavy_camel_rider", 3, 325, 360, 105, null, "camel_rider");
-        up(AreaKind.STABLE, "elite_steppe_lancer", 3, 900, 550, 80, null, "steppe_lancer");
         mil(AreaKind.STABLE, "bloodlines", 1, 150, 0, 100, 50, null);
         mil(AreaKind.STABLE, "husbandry", 2, 150, 0, 0, 40, null);
         // Siege Workshop (giá/thời gian theo aoe2techtree data.json): Ram -> Capped Ram -> Siege Ram, Mangonel -> Onager -> Siege Onager, Scorpion -> Heavy Scorpion
         up(AreaKind.SIEGE_WORKSHOP, "capped_ram", 2, 300, 0, 50, null, "battering_ram");
-        up(AreaKind.SIEGE_WORKSHOP, "siege_ram", 3, 1000, 0, 75, "capped_ram", "capped_ram");
         up(AreaKind.SIEGE_WORKSHOP, "onager", 2, 800, 500, 75, null, "mangonel");
-        up(AreaKind.SIEGE_WORKSHOP, "siege_onager", 3, 1450, 1000, 150, "onager", "onager");
-        upw(AreaKind.SIEGE_WORKSHOP, "heavy_scorpion", 3, 800, 750, 0, 50, null, "scorpion");
-        upw(AreaKind.SIEGE_WORKSHOP, "heavy_fork_cart", 3, 0, 500, 400, 60, null, "fork_cart");   // Chinese (mod tự đặt, CHƯA cân bằng)
-        upw(AreaKind.SIEGE_WORKSHOP, "heavy_rocket_cart", 3, 0, 800, 600, 75, null, "rocket_cart");   // Chinese (data.json: 800W 600G, 75s)
         // Blacksmith (giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng)
         smith("forging", 1, 150, 0, 50, null);
         smith("iron_casting", 2, 220, 120, 75, "forging");
@@ -127,9 +107,6 @@ public final class Techs {
         smith("leather_archer_armor", 2, 150, 150, 55, "padded_archer_armor");
         smith("ring_archer_armor", 3, 250, 250, 70, "leather_archer_armor");
         // Castle: nâng cấp đơn vị unique lên Elite (giá/thời gian theo aoe2techtree data.json, Imperial Age)
-        up(AreaKind.BARRACKS, "elite_ninja", 3, 700, 450, 40, null, "ninja");                  // Japanese (mod-only, giá tự đặt)
-        up(AreaKind.BARRACKS, "elite_watchman", 3, 500, 300, 45, null, "watchman");          // v426 Britons (giá tự đặt, CHƯA cân bằng)
-        up(AreaKind.BARRACKS, "elite_varangian_guard", 3, 750, 475, 50, null, "varangian_guard");   // Byzantines (wiki: 750F 475G, 50s)
         // Unique tech (Castle Age / Imperial Age) của từng civ: hiệu ứng ở MilTech
         // Franks (Update 185872, 09/2026): Bearded Axe bị bỏ, thay bằng Ordonnance Companies; Chivalry 600W 500G (Imperial, 40s)
         // Chinese (data.json): Great Wall 400W 200S 40s (Castle) / Rocketry 1100F 900G 60s (Imperial)

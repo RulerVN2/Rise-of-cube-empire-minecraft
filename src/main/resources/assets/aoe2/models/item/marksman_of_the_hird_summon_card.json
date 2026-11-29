@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2:item/marksman_of_the_hird_summon_card"
-  }
-}
