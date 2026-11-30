@@ -10,34 +10,35 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         food = 0;
     }
 
+    // v539: giá theo bảng Warcraft 3 (vàng là chính, gỗ ít); "Food" của Warcraft 3 = chỗ ở (dân số) xem UnitPop.
+    // Human ~ Liên Minh, Nomad tham chiếu Night Elf theo vai trò, The Horde rẻ hơn một chút (thắng nhờ số đông). Số CHƯA cân bằng qua chơi thật.
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
-            new TrainRecipe("villager", 50, 0, 0, 0, 500, 0));
+            new TrainRecipe("villager", 0, 0, 75, 0, 500, 0));                      // Peasant 75g
     public static final List<TrainRecipe> BARRACKS = List.of(
-            new TrainRecipe("militia", 50, 0, 20, 0, 420, 0),
-            new TrainRecipe("raider", 50, 0, 20, 0, 420, 0),
-            new TrainRecipe("ashigaru", 40, 0, 40, 0, 540, 1),
-            new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 2),
-            new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),
-            new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1),
-            new TrainRecipe("swordman", 0, 50, 20, 0, 420, 0),              // Human: 1 loại kiếm sĩ duy nhất (gỗ + vàng)
-            new TrainRecipe("axeman", 0, 45, 20, 0, 420, 0),                // Nomad
-            new TrainRecipe("field_medic", 0, 0, 100, 0, 1020, 2),
-            new TrainRecipe("summoner", 0, 0, 100, 0, 1020, 2),
-            new TrainRecipe("husk", 0, 50, 15, 0, 420, 0),                  // The Horde (gỗ + vàng, không thức ăn); giá tự đặt, CHƯA cân bằng
-            new TrainRecipe("skeleton_archer", 0, 40, 30, 0, 500, 0));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
+            new TrainRecipe("militia", 0, 0, 135, 0, 420, 0),                     // id cũ, không phe nào dùng
+            new TrainRecipe("raider", 0, 20, 145, 0, 480, 0),                     // Nomad Raider (lính đột kích cầm đuốc)
+            new TrainRecipe("ashigaru", 0, 30, 205, 0, 540, 1),                   // Human Musketeer ~ Rifleman 205g 30w
+            new TrainRecipe("hand_cannoneer", 0, 70, 180, 0, 600, 2),             // Human Rocket Soldier ~ Mortar Team 180g 70w
+            new TrainRecipe("monk", 0, 10, 135, 0, 800, 2),                       // id cũ
+            new TrainRecipe("crossbowman", 0, 10, 130, 0, 500, 1),                // Nomad ~ Archer 130g 10w
+            new TrainRecipe("swordman", 0, 0, 135, 0, 420, 0),                    // Human ~ Footman 135g
+            new TrainRecipe("axeman", 0, 0, 135, 0, 420, 0),                      // Nomad ~ Footman 135g
+            new TrainRecipe("field_medic", 0, 10, 135, 0, 800, 2),                // Human ~ Priest 135g 10w
+            new TrainRecipe("summoner", 0, 20, 135, 0, 800, 2),                   // Nomad ~ Druid of the Talon 135g 20w
+            new TrainRecipe("husk", 0, 0, 115, 0, 400, 0),                        // The Horde: rẻ hơn Footman
+            new TrainRecipe("skeleton_archer", 0, 10, 115, 0, 460, 0));           // The Horde: rẻ hơn Archer
     public static final List<TrainRecipe> CRYPT = List.of(
-            new TrainRecipe("zombie_brute", 0, 80, 60, 0, 700, 1));
+            new TrainRecipe("zombie_brute", 0, 50, 230, 0, 700, 1));              // The Horde: lính nặng ~ Knight nhưng chậm
     public static final List<TrainRecipe> STABLE = List.of(
-            new TrainRecipe("knight", 60, 0, 75, 0, 600, 2),
-            new TrainRecipe("mounted_crossbowman", 0, 40, 65, 0, 800, 2));         // v433 Franks: Imperial, đứng riêng, tối đa 6 (maxAlive), aura +1 tấn công cho Knight-line; ĐẮT (giá tự đặt, CHƯA cân bằng) (AoE2 DE: 70F 40G 24s, CHƯA kiểm chứng)
+            new TrainRecipe("knight", 0, 60, 245, 0, 600, 2),                     // Human Cavalry ~ Knight 245g 60w
+            new TrainRecipe("mounted_crossbowman", 0, 60, 145, 0, 640, 1));       // Nomad ~ Dryad 145g 60w (kỵ xạ nhanh)
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
-    /** Siege Workshop (data.json): Battering Ram 160W 75G 36s, Mangonel 160W 135G 46s, Scorpion 75W 75G 30s (Castle Age); Bombard Cannon 225W 225G 56s (Imperial Age). */
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(
-            new TrainRecipe("battering_ram", 0, 160, 75, 0, 720, 2),
-            new TrainRecipe("mangonel", 0, 160, 135, 0, 920, 2),
-            new TrainRecipe("bombard_cannon", 0, 225, 225, 0, 1120, 3),
-            new TrainRecipe("iron_golem", 0, 180, 120, 0, 1000, 2));       // Human (giá tự đặt, CHƯA cân bằng)
+            new TrainRecipe("battering_ram", 0, 80, 255, 0, 720, 2),              // Nomad Rhino Ram ~ Druid of the Claw 255g 80w
+            new TrainRecipe("mangonel", 0, 70, 200, 0, 860, 2),                   // Nomad Mounted Catapult
+            new TrainRecipe("bombard_cannon", 0, 60, 195, 0, 900, 2),             // Human Cannon ~ Siege Engine 195g 60w (trước đây minAge 3 nên không bao giờ luyện được)
+            new TrainRecipe("iron_golem", 0, 70, 280, 0, 1000, 2));               // Human unique ~ Gryphon Rider 280g 70w
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {

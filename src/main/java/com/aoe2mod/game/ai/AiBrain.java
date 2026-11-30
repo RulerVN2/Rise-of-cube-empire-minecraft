@@ -200,10 +200,10 @@ public final class AiBrain {
     /** Tỉ trọng mong muốn theo giai đoạn: đầu ván nặng thức ăn + gỗ, về sau thêm vàng. Không dùng đá (AI không xây tháp / tường). */
     private int[] wantedJobs(MinecraftServer server, int villagers) {
         int age = PlayerTechData.get(server).age(id);
-        if (age == 0 && villagers < 12) return new int[]{0, 75, 25, 0};       // v538: không còn lương thực, chỉ gỗ + vàng
-        if (age == 0) return new int[]{0, 62, 38, 0};
-        if (age == 1) return new int[]{0, 55, 45, 0};
-        return new int[]{0, 50, 50, 0};
+        if (age == 0 && villagers < 8) return new int[]{0, 40, 60, 0};        // v539: giá kiểu Warcraft 3, vàng là chính (dân 75 vàng)
+        if (age == 0) return new int[]{0, 42, 58, 0};
+        if (age == 1) return new int[]{0, 38, 62, 0};
+        return new int[]{0, 35, 65, 0};
     }
 
     private void assignJobs(MinecraftServer server, ServerLevel lv, List<VillagerUnit> vils, long now) {
@@ -352,11 +352,11 @@ public final class AiBrain {
         if (!PopData.enabled(lv)) return;
         PopData pd = PopData.get(server);
         int queued = 0;
-        for (OwnedBlockEntity be : mine) for (String q : be.getQueue()) if (!QueueItems.isTech(q)) queued++;
+        for (OwnedBlockEntity be : mine) for (String q : be.getQueue()) if (!QueueItems.isTech(q)) queued += com.aoe2mod.unit.UnitPop.of(q);
         int cap = pd.cap(id), used = pd.count(id) + queued;
         int building = 0;
         for (ConstructionSiteBlockEntity s : sites) if (s.building() == Building.HOUSE) building++;
-        if (cap >= 200 || cap - used > level.houseMargin() + building * 5) return;
+        if (cap >= 200 || cap - used > level.houseMargin() + building * 8) return;
         if (building >= (level == AiLevel.HARD ? 2 : 1)) return;
         place(server, lv, civ, Building.HOUSE, home, 9, 30);
     }

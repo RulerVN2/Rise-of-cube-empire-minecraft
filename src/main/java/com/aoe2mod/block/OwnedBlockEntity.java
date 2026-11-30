@@ -362,7 +362,8 @@ public class OwnedBlockEntity extends BlockEntity {
         if (owner != null && level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
         if (be.progress < c[4]) return;
         com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
-        if (tech == null && (owner != null ? com.aoe2mod.pop.PopData.capped(owner) : com.aoe2mod.pop.PopData.capped(sl.getServer(), be.owner))) {
+        int need = tech == null ? com.aoe2mod.unit.UnitPop.of(item) : 0;      // v539: đơn vị chiếm nhiều chỗ ở
+        if (tech == null && (owner != null ? com.aoe2mod.pop.PopData.capped(owner, need) : com.aoe2mod.pop.PopData.capped(sl.getServer(), be.owner, need))) {
             be.progress = c[4];                               // đã huấn luyện xong nhưng hết chỗ ở: giữ nguyên, chờ xây thêm nhà
             if (owner != null && level.getGameTime() % 100 == 0) {
                 owner.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);

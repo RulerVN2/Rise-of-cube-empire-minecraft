@@ -2485,3 +2485,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Máy (AI) chỉ chia dân đi gỗ + vàng, không xây Mill, không làm ruộng / đi săn.
 - Chưa đổi: bụi quả trên bản đồ, nút dựng ruộng, Mill trong menu xây vẫn còn (chờ quyết định có bỏ hẳn không).
 - Test mới `noFoodCosts`.
+
+## v539 — Giá lính kiểu Warcraft 3 + chỗ ở theo đơn vị (CHƯA CHẠY TRONG GAME)
+- Giá chủ yếu bằng vàng, ít gỗ, theo bảng Warcraft 3 (Human ~ Liên Minh; Nomad tham chiếu Night Elf theo vai trò; The Horde rẻ hơn một chút): dân 75 vàng; Swordman / Axeman 135 vàng; Musketeer 205v 30g; Rocket Soldier 180v 70g; Cavalry 245v 60g; Field Medic 135v 10g; Cannon 195v 60g; Iron Golem 280v 70g; Crossbowman 130v 10g; Raider 145v 20g; Mounted Crossbowman 145v 60g; Summoner 135v 20g; Rhino Ram 255v 80g; Mounted Catapult 200v 70g; Husk 115v; Skeleton Archer 115v 10g; Zombie Brute 230v 50g.
+- Chỗ ở (như Food của Warcraft 3): dân 1, bộ binh / cung / hỗ trợ 2, súng / kỵ xạ / máy bắn 3, kỵ binh / Iron Golem / Rhino Ram / Zombie Brute 4 (`unit/UnitPop`). Town Center cho 12 chỗ, nhà 8 chỗ.
+- Cannon trước đây cần Age 3 (không tồn tại) nên không luyện được: nay Age 2. Mounted Crossbowman Age 1.
+- Máy (AI) chia dân nhiều vàng hơn gỗ (khoảng 60/40).
+- Kiểm: thanh dân số tăng 2-4 khi ra lính lớn; hết chỗ thì lính chờ nhà.

@@ -206,6 +206,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void adoptScenario(UUID owner, Civ civ, com.aoe2mod.civ.PlayerColor color) {
         this.entityData.set(DATA_OWNER, Optional.of(owner));
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.aoe2mod.pop.PopData.setWeight(sl.getServer(), getUUID(), com.aoe2mod.unit.UnitPop.of(getUnit().id));
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), null, owner, getUUID());
             com.aoe2mod.civ.TeamColors.joinColor(this, sl.getServer(), color);
         }
@@ -322,6 +323,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Ghi đơn vị này vào dân số của chủ (idempotent). */
     private void trackPop() {
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.aoe2mod.pop.PopData.setWeight(sl.getServer(), getUUID(), com.aoe2mod.unit.UnitPop.of(getUnit().id));     // v539: chỗ ở theo loại
             getOwnerUUID().ifPresent(o -> com.aoe2mod.pop.PopData.track(sl.getServer(), o, getUUID()));
         }
     }
@@ -343,6 +345,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         UUID prevOwner = getOwnerUUID().orElse(null);
         this.entityData.set(DATA_OWNER, Optional.ofNullable(player).map(Entity::getUUID));
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.aoe2mod.pop.PopData.setWeight(sl.getServer(), getUUID(), com.aoe2mod.unit.UnitPop.of(getUnit().id));
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), prevOwner, player == null ? null : player.getUUID(), getUUID());
         }
         Civ civ = player == null ? null : CivData.getCiv(player);

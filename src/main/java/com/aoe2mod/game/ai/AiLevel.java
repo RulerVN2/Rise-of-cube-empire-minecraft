@@ -9,11 +9,11 @@ public record AiLevel(String key, int thinkTicks, int villagers, int maxArmy, in
                       int researchGapSec, int houseMargin, int buildersPerSite, double defendRadius, int maxSiege) {
 
     public static final AiLevel EASY = new AiLevel("easy", 60, 14, 14, 900, 6, 2,
-            12, 16, 480, 1200, 1, false, 90, 3, 1, 28.0D, 0);
+            12, 16, 480, 1200, 1, false, 90, 4, 1, 28.0D, 0);
     public static final AiLevel NORMAL = new AiLevel("normal", 30, 24, 32, 600, 10, 3,
-            16, 22, 0, 0, 2, true, 30, 5, 2, 40.0D, 2);
+            16, 22, 0, 0, 2, true, 30, 7, 2, 40.0D, 2);
     public static final AiLevel HARD = new AiLevel("hard", 15, 34, 60, 420, 14, 5,
-            18, 24, 0, 0, 3, true, 10, 8, 3, 52.0D, 4);
+            18, 24, 0, 0, 3, true, 10, 10, 3, 52.0D, 4);
 
     public static AiLevel of(int level) {
         return level <= AiPlayers.EASY ? EASY : level >= AiPlayers.HARD ? HARD : NORMAL;

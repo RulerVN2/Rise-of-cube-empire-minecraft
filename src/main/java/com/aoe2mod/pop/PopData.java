@@ -33,6 +33,8 @@ public class PopData extends SavedData {
     private static final String NAME = "aoe2_pop";
 
     private final Map<UUID, Set<UUID>> units = new HashMap<>();
+    /** v539: chỗ ở của từng đơn vị khác 1 (như Food của Warcraft 3), xem UnitPop. */
+    private final Map<UUID, Integer> weights = new HashMap<>();
     private final Map<UUID, Map<String, Integer>> housing = new HashMap<>();
     /** Lệnh cheat /aoe2 cheat pop: ép giới hạn dân số của người chơi (bỏ qua chỗ ở và trần config). */
     private final Map<UUID, Integer> capOverride = new HashMap<>();
@@ -51,7 +53,17 @@ public class PopData extends SavedData {
     // ------------------------------------------------------------------ truy vấn
     public int count(UUID owner) {
         Set<UUID> s = units.get(owner);
-        return s == null ? 0 : s.size();
+        if (s == null) return 0;
+        int n = 0;
+        for (UUID u : s) n += weights.getOrDefault(u, 1);
+        return n;
+    }
+
+    /** Ghi số chỗ ở đơn vị `unit` chiếm (1 thì không cần ghi). */
+    public static void setWeight(MinecraftServer server, UUID unit, int w) {
+        PopData d = get(server);
+        Integer old = w == 1 ? d.weights.remove(unit) : d.weights.put(unit, w);
+        if (old == null ? w != 1 : old != w) d.setDirty();
     }
 
     /** Tổng chỗ ở từ công trình (chưa áp trần). */
@@ -102,10 +114,20 @@ public class PopData extends SavedData {
     }
 
     /** Như capped(ServerPlayer) nhưng theo UUID (người chơi máy). */
-    public static boolean capped(MinecraftServer server, UUID owner) {
+    public static boolean capped(MinecraftServer server, UUID owner) { return capped(server, owner, 1); }
+
+    /** Thêm một đơn vị chiếm `need` chỗ có vượt trần không (người chơi máy). */
+    public static boolean capped(MinecraftServer server, UUID owner, int need) {
         if (!enabled(server.overworld())) return false;
         PopData d = get(server);
-        return d.count(owner) >= d.cap(owner);
+        return d.count(owner) + need > d.cap(owner);
+    }
+
+    /** Người chơi: thêm đơn vị chiếm `need` chỗ có vượt trần không. Creative không bị chặn. */
+    public static boolean capped(ServerPlayer owner, int need) {
+        if (com.aoe2mod.play.PlayStyleData.freeBuild(owner) || !enabled(owner.level())) return false;
+        PopData d = get(owner.server);
+        return d.count(owner.getUUID()) + need > d.cap(owner.getUUID());
     }
 
     // ------------------------------------------------------------------ đơn vị
@@ -138,6 +160,10 @@ public class PopData extends SavedData {
                 else if (e instanceof com.aoe2mod.entity.VillagerUnit v && v.isAlive()) owner = v.getOwnerUUID().orElse(null);
                 if (owner == null) continue;
                 d.units.computeIfAbsent(owner, k -> new HashSet<>()).add(e.getUUID());
+                if (e instanceof com.aoe2mod.entity.AoeUnitEntity u) {
+                    int w = com.aoe2mod.unit.UnitPop.of(u.getUnit().id);
+                    if (w != 1) d.weights.put(e.getUUID(), w);
+                }
                 n++;
             }
         }
@@ -218,6 +244,10 @@ public class PopData extends SavedData {
             for (String k : src.getAllKeys()) m.put(k, src.getInt(k));
         }
         d.matchCap = tag.getInt("MatchCap");
+        CompoundTag ws = tag.getCompound("Weights");
+        for (String k : ws.getAllKeys()) {
+            try { d.weights.put(UUID.fromString(k), ws.getInt(k)); } catch (IllegalArgumentException ignored) {}
+        }
         for (Tag t : tag.getList("CapOverride", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             if (c.hasUUID("Owner")) d.capOverride.put(c.getUUID("Owner"), c.getInt("Cap"));
@@ -237,6 +267,11 @@ public class PopData extends SavedData {
             us.add(c);
         });
         tag.put("Units", us);
+        CompoundTag ws = new CompoundTag();
+        java.util.Set<UUID> live = new java.util.HashSet<>();
+        for (Set<UUID> s : units.values()) live.addAll(s);
+        weights.forEach((u, w) -> { if (live.contains(u)) ws.putInt(u.toString(), w); });
+        tag.put("Weights", ws);
         ListTag hs = new ListTag();
         housing.forEach((owner, m) -> {
             CompoundTag c = new CompoundTag();

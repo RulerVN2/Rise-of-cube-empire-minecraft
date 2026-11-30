@@ -76,8 +76,8 @@ public enum AreaKind {
     /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */
     public int housing() {
         return switch (this) {
-            case TOWN_CENTER -> 5;
-            case HOUSE -> 5;
+            case TOWN_CENTER -> 12;           // v539: như Warcraft 3 (Town Hall 12, Farm 6); đơn vị chiếm 1-4 chỗ
+            case HOUSE -> 8;
             default -> 0;
         };
     }
