@@ -2555,3 +2555,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đá: Building / Tech / TrainRecipe cộng giá đá vào gỗ; không còn gom đá / quặng đồng, không sinh mỏ đá ở map, HUD ẩn hàng đá, nghề STONE_MINER bị bỏ khỏi vòng đổi nghề, AI không tìm đá. Hằng số STONE vẫn còn (tương thích save / mạng).
 - Bí ngô, dưa hấu, bí khắc: cho 12 gỗ mỗi khối (thợ đốn gỗ hái).
 - Cần xem: giá tháp / tường tăng gỗ (tháp 160, tường đá 5, cổng đá 30), test AI xây tháp. Map Builder không thay đổi.
+
+## v549 — Nhập bộ Concept Revamp (35 mẫu công trình 3 phe) (CHƯA CHẠY TRONG GAME)
+- `tools/import_schem.py <thư mục Faction_Concept_Revamp>`: đọc .schem Sponge v2 (Offset y=-1 = lớp móng), đặt giữa khung `Building`, kiểm lõi trống + có blue_wool, ghi `<slot>_<civ>.json`. Ánh xạ: Human 11 (trừ Barracks giữ bản v547), Nomad 12, Horde 12 (kể cả crypt / witch_hut / swamp_nest -> `_horde`).
+- Storage Pit ghi cho cả `lumber_camp_<civ>` và `mining_camp_<civ>` (Mining Camp gộp). Horde: Bone Pit 9x9 nằm giữa khung 9x11, Ritual Circle 11x11 nằm giữa khung 15x13, Rot Depot / Brew Station nhỏ hơn khung.
+- Cần xem trong game: chiều cao mẫu thấp hơn khung `Building` (thanh tiến độ xây), nước ao Swamp Nest (nằm ở lớp móng y=-1), chuông / đầu lâu / vạc / lò, tháp và Keep (cầu thang, vùng chặn), kính màu đội ở Brew Station bị đổi theo màu đội.
+- Chưa làm: 3 trạng thái mỏ vàng chung (Shared/gold_mine_*), tháp Horde (dùng mẫu chung). Map Builder không thay đổi.
