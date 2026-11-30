@@ -28,6 +28,7 @@ public final class SiegeModels {
             case "heavy_rocket_cart" -> heavy_rocket_cart();
             case "fork_cart" -> fork_cart();
             case "heavy_fork_cart" -> heavy_fork_cart();
+            case "mounted_catapult" -> MountedCatapult.layer();
             default -> throw new IllegalArgumentException(id);
         };
     }
@@ -73,11 +74,12 @@ public final class SiegeModels {
             case "heavy_rocket_cart" -> new String[]{"cloth_0"};
             case "fork_cart" -> new String[]{"cloth_0"};
             case "heavy_fork_cart" -> new String[]{"cloth_0"};
+            case "mounted_catapult" -> MountedCatapult.CLOTH;
             default -> new String[0];
         };
     }
 
-    public static final String[] IDS = {"wagon_laager", "battering_ram", "capped_ram", "siege_ram", "mangonel", "onager", "siege_onager", "scorpion", "heavy_scorpion", "bombard_cannon", "trebuchet", "oil_smithy", "rocket_cart", "heavy_rocket_cart", "fork_cart", "heavy_fork_cart"};
+    public static final String[] IDS = {"wagon_laager", "battering_ram", "capped_ram", "siege_ram", "mangonel", "onager", "siege_onager", "scorpion", "heavy_scorpion", "bombard_cannon", "trebuchet", "oil_smithy", "rocket_cart", "heavy_rocket_cart", "fork_cart", "heavy_fork_cart", "mounted_catapult"};
 
     private static LayerDefinition wagon_laager() {
         MeshDefinition mesh = new MeshDefinition();

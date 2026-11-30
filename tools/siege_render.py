@@ -88,6 +88,7 @@ public final class SiegeModels {{
     public static LayerDefinition create(String id) {{
         return switch (id) {{
 {cases}
+            case "mounted_catapult" -> MountedCatapult.layer();
             default -> throw new IllegalArgumentException(id);
         }};
     }}
@@ -103,11 +104,12 @@ public final class SiegeModels {{
     public static String[] cloth(String id) {{
         return switch (id) {{
 {ccases}
+            case "mounted_catapult" -> MountedCatapult.CLOTH;
             default -> new String[0];
         }};
     }}
 
-    public static final String[] IDS = {{{ids}}};
+    public static final String[] IDS = {{{ids}, "mounted_catapult"}};
 
 {body}
 }}

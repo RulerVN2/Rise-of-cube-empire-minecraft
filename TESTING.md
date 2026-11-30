@@ -2396,3 +2396,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v524 — Icon Nomad là mặt mob vanilla nhìn thẳng (CHƯA CHẠY TRONG GAME)
 - Icon đơn vị Nomad vẽ phần đầu của Vindicator / Pillager / Evoker / Ravager / Ngựa bằng model vanilla thật (nhìn đối diện, cắt vào ô), kèm huy hiệu vật phẩm nhỏ ở góc dưới phải để phân biệt biến thể. Khi chưa vào thế giới thì vẫn dùng trứng mob thay thế.
 - Kiểm: đầu có nằm đúng giữa ô và nhìn thẳng không, tỉ lệ đầu Ravager / Ngựa, hiệu năng khi mở bảng huấn luyện, màn hình tiêu đề không lỗi.
+
+## v525 — Model Mounted Catapult (Nomad) do GPT vẽ (CHƯA CHẠY TRONG GAME)
+- Mangonel / Onager (Nomad) tạm hiển thị bằng model Mounted Catapult: máy ném đá giữa hai ngựa, 94 khối hộp, texture gộp 128x280. Dữ liệu `tools/art_nomad/mounted_catapult/`, sinh bằng `tools/gen_mounted_catapult.py`.
+- Hoạt hoạ: chân ngựa vung theo quãng đường, cần ném 0.25 -> 1.9 rad khi bắn, đá biến mất lúc bắn, vải đổi màu đội.
+- Kiểm: chiều quật của cần ném (nếu ngược thì đổi dấu góc), ngựa có đứng sát đất không, hộp va chạm hẹp hơn hình (hình rộng ~2.6 block), đá có rời gàu đúng lúc.

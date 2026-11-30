@@ -30,6 +30,7 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
     private float recoilZ, boltY;
     private static final java.util.Map<AoeUnitEntity, Float> FORK_START = new java.util.WeakHashMap<>();
     private int teamColor = 0xB8322A;
+    private final ModelPart[] horseLegs = new ModelPart[8];     // Mounted Catapult: chân hai ngựa (l0..l3, r0..r3)
 
     public SiegeModel(ModelPart root, String id) {
         this.root = root;
@@ -44,6 +45,9 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
         if (root.hasChild("post_lf")) { postLf = root.getChild("post_lf"); postRf = root.getChild("post_rf"); postLb = root.getChild("post_lb"); postRb = root.getChild("post_rb"); }
         if (root.hasChild("recoil")) { recoil = root.getChild("recoil"); recoilZ = recoil.z; }
         if (bolt != null) boltY = bolt.y;
+        if (id.equals("mounted_catapult")) {
+            for (int i = 0; i < 4; i++) { horseLegs[i] = root.getChild("horse_l").getChild("horse_l_leg_" + i); horseLegs[4 + i] = root.getChild("horse_r").getChild("horse_r_leg_" + i); }
+        }
     }
 
     @Override
@@ -53,7 +57,15 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
         for (ModelPart w : smallWheels) w.xRot = spin * 1.9F;
         float atk = this.attackTime;                                // 0..1 trong vài tick sau mỗi đòn (LivingEntity.swing)
         float pulse = (float) Math.sin(atk * Math.PI);
-        if (swing != null) {
+        if (horseLegs[0] != null) {                                 // ngựa: chân vung chéo theo quãng đường, hai ngựa đồng bộ
+            float a = (float) Math.cos(limbSwing * 0.6662F) * 1.2F * limbSwingAmount;
+            for (int i = 0; i < 8; i++) horseLegs[i].xRot = (i % 4 == 0 || i % 4 == 3) ? a : -a;
+        }
+        if (id.equals("mounted_catapult") && swing != null) {         // cần ném nghỉ 0.25 rad, quật tới 1.9 rad (góc đã đổi sang hệ ModelPart); đá rời gàu lúc bắn
+            swing.xRot = 0.25F + 1.65F * pulse;
+            if (rock != null) rock.visible = atk <= 0.0F;
+            if (recoil != null) recoil.z = recoilZ + 1.0F * pulse;
+        } else if (swing != null) {
             if (id.endsWith("fork_cart")) {                         // lưỡi sắt: kéo lên sẵn, giáng xuống công trình, giữ một nhịp rồi kéo lên lại (16 tick)
                 Float st = FORK_START.get(e);
                 if (atk > 0.0F && atk < 0.5F && (st == null || ageInTicks - st >= 16.0F || ageInTicks < st)) { FORK_START.put(e, ageInTicks); st = ageInTicks; }
@@ -89,7 +101,7 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
             if (bolt != null) bolt.visible = atk <= 0.0F;           // mũi tên biến mất lúc bắn rồi hiện lại khi nạp
         }
         if (tilt != null) tilt.xRot = 1.05F * pulse;                // nồi dầu: nghiêng về phía trước để hắt dầu rồi dựng lại
-        if (recoil != null) recoil.z = recoilZ + 5.0F * pulse;     // nòng pháo giật lùi
+        if (recoil != null && !id.equals("mounted_catapult")) recoil.z = recoilZ + 5.0F * pulse;     // nòng pháo giật lùi
         this.teamColor = e.getTeamColor();
     }
 

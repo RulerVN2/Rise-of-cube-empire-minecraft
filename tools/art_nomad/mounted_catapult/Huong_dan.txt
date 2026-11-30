@@ -1,0 +1,13 @@
+MOUNTED CATAPULT · NOMAD
+
+JSON ghi tọa độ cube cục bộ của part. at và rot thuộc hệ tọa độ parent; root theo x phải, y lên, z sau. Model tiến theo -z. 16 px = 1 block.
+
+Để nhập vào ModelPart Minecraft (y hướng xuống), đổi y của pivot thành -y, cube y thành -(y+h), góc X và Z đổi dấu, góc Y giữ nguyên. Nếu dùng gốc render y=24, chỉ thêm 24 vào pivot root, không cộng cho mọi part. Mỗi part giữ đúng quan hệ parent. swing chứa thanh và gàu, rock là child có thể ẩn/hiện. Chân mỗi ngựa có part riêng. Các dây strap ở root giữ ổn định so với khung.
+
+Thân máy x=-5..5, z=-12..12. Hai thân ngựa x=-21..-11 và x=11..21, song song hướng -z. Chân chạm y=0, lưng y=18, tai tới y=26. Ngựa dài thân 24 và rộng 10 px. Dây và thảm đặt sát mặt lưng.
+
+Texture máy 128×216 dùng đúng các dải vật liệu trong yêu cầu. UV dùng unwrap hộp Minecraft cổ điển, cube cùng vật liệu có thể dùng chung vùng UV. Vải màu xám ngà để nhân màu đội. bronze dùng bảng màu da nâu, không vàng sáng. Texture ngựa 64×64 theo UV vanilla, dựa trên horse_brown 1.20.1 và đổi bảng màu; yên/thảm dùng các đảo UV phụ. Mô hình ngựa dùng 20 cube, xấp xỉ bằng hộp ở đúng tỷ lệ, có UV trong JSON.
+
+Pose theo hệ y-up đã xuất: swing.xRot=-0.25 rad khi nghỉ, -1.9 rad lúc bắn. Gợi ý chu kỳ 24 tick, lấy đà 0..8, vung 8..12, nhả rock ở tick 11, thu hồi 12..24. Recoil dời z tối đa +1 px rồi về 0. Đây là góc/nhịp đề xuất, cần đồng bộ tick projectile của mod.
+
+Ảnh ba hướng là bản chiếu hình hộp để đọc cấu trúc và bố cục, dùng màu vật liệu phẳng; ảnh PNG texture là dữ liệu phủ thực tế. Bản này chưa được nhập hay thử trong Minecraft.
