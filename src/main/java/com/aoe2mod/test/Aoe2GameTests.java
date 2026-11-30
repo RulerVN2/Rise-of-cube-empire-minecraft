@@ -970,4 +970,37 @@ public class Aoe2GameTests {
         h.assertTrue(fast[4] < base[4], "Rapid Training phải rút ngắn thời gian huấn luyện");
         h.succeed();
     }
+
+    /** The Horde (lát 1): civ danh sách trắng, 12 mẫu công trình đọc đủ khối, ô lõi trống, Human / Nomad không thấy đồ của Horde. */
+    @GameTest(template = EMPTY)
+    public static void hordeFactionIsConsistent(GameTestHelper h) {
+        com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
+        h.assertTrue(horde != null && !horde.playable, "Horde phải có và chưa chơi ngẫu nhiên được");
+        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "stable", "blacksmith", "university", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
+            h.assertTrue(horde.has(id), "Horde thiếu " + id);
+        for (String id : new String[]{"mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "militia", "village_age", "sharpened_axes", "deep_picks"})
+            h.assertTrue(!horde.has(id), "Horde không được có " + id);
+        for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
+            h.assertTrue(!hu.has(id) && !no.has(id), "đồ Horde lộ sang Human / Nomad: " + id);
+            if (!id.equals("witch_hut") && !id.equals("crypt") && !id.equals("swamp_nest")) h.assertTrue(com.aoe2mod.tech.Techs.byId(id) != null, "thiếu tech " + id);
+        }
+        h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "Horde chưa playable không được random vào trận");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes phải +20% gỗ");
+        java.util.Map<String, Integer> expect = java.util.Map.ofEntries(java.util.Map.entry("town_center", 553), java.util.Map.entry("house", 56), java.util.Map.entry("lumber_camp", 62),
+                java.util.Map.entry("mill", 53), java.util.Map.entry("barracks", 120), java.util.Map.entry("stable", 245), java.util.Map.entry("siege_workshop", 504),
+                java.util.Map.entry("university", 158), java.util.Map.entry("blacksmith", 144), java.util.Map.entry("witch_hut", 175), java.util.Map.entry("crypt", 305), java.util.Map.entry("swamp_nest", 93));
+        for (var e : expect.entrySet()) {
+            com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
+            h.assertTrue(b != null, "không có Building " + e.getKey());
+            var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), b, "horde");
+            h.assertTrue(t.entries.size() == e.getValue(), "mẫu Horde " + e.getKey() + " có " + t.entries.size() + " khối, cần " + e.getValue());
+            for (var en : t.entries) {
+                h.assertTrue(en.x() >= 0 && en.x() < b.width && en.z() >= 0 && en.z() < b.depth && en.y() >= -1 && en.y() < b.height, "khối ngoài khung " + b.id + " tại " + en.x() + "," + en.y() + "," + en.z());
+                h.assertTrue(!(en.x() == b.width / 2 && en.y() == 0 && en.z() == b.depth / 2), "ô lõi bị chặn: " + b.id);
+            }
+        }
+        for (com.aoe2mod.economy.AreaKind k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.WITCH_HUT, com.aoe2mod.economy.AreaKind.CRYPT, com.aoe2mod.economy.AreaKind.SWAMP_NEST})
+            h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(k) != null, "chưa đăng ký khối lõi " + k);
+        h.succeed();
+    }
 }

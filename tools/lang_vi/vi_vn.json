@@ -926,5 +926,17 @@
   "tech.aoe2.plunder": "Cướp bóc",
   "tech.aoe2.plunder.desc": "Hạ một đơn vị địch được 3 vàng.",
   "tech.aoe2.light_packs": "Hành lý nhẹ",
-  "tech.aoe2.light_packs.desc": "Đơn vị rẻ hơn 10%."
+  "tech.aoe2.light_packs.desc": "Đơn vị rẻ hơn 10%.",
+  "civ.aoe2.horde": "The Horde",
+  "civ.aoe2.horde.unique": "Necromancer-Witch (Phù thủy gọi hồn)",
+  "civ.aoe2.horde.role": "Civ bầy đàn và nguyền rủa",
+  "civ.aoe2.horde.bonuses": "Các Witch đã thu phục quái vật ban đêm bắt chúng nghe lệnh\nQuân rẻ, yếu từng con, thắng nhờ số lượng và hiệu ứng xấu\nZombie Worker vừa chặt gỗ vừa chiến đấu; Witch hút vàng từ mỏ\nPhòng thủ rất yếu, kinh tế khó điều chỉnh",
+  "tech.aoe2.rite_of_the_swarm": "Nghi lễ Bầy đàn",
+  "tech.aoe2.rite_of_the_swarm.desc": "Lên Bầy đàn (cấp 2).",
+  "tech.aoe2.rite_of_the_blight": "Nghi lễ Dịch hạch",
+  "tech.aoe2.rite_of_the_blight.desc": "Lên Dịch hạch (cấp 3).",
+  "tech.aoe2.rotwood_axes": "Rìu gỗ mục",
+  "tech.aoe2.rotwood_axes.desc": "Zombie Worker chặt gỗ nhanh hơn 20%.",
+  "tech.aoe2.bone_housing": "Nhà xương",
+  "tech.aoe2.bone_housing.desc": "+10 giới hạn dân số."
 }

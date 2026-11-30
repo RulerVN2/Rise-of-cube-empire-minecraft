@@ -366,7 +366,7 @@ public final class MatchControl {
                 ScenarioData.Player sp1 = sc.player(i + 1);
                 s.civ = sp1.civ.ordinal(); s.color = sp1.color.ordinal(); s.team = sp1.team;
             }
-            Civ civ = s.civ < 0 || s.civ >= Civ.values().length ? Civ.values()[rnd.nextInt(Civ.values().length)] : Civ.values()[s.civ];
+            Civ civ = s.civ < 0 || s.civ >= Civ.values().length ? Civ.random(rnd) : Civ.values()[s.civ];
             s.civ = civ.ordinal();
             setUpPlayer(server, sp, layout, i, s.color, civ, d);
             if (sc != null) {
@@ -489,7 +489,7 @@ public final class MatchControl {
         s.name = target.getGameProfile().getName();
         s.color = firstFreeColor(d, slot, CivData.getColor(target).ordinal());
         Civ civ = CivData.getCiv(target);
-        if (civ == null) civ = Civ.values()[server.overworld().random.nextInt(Civ.values().length)];
+        if (civ == null) civ = Civ.random(new java.util.Random(server.overworld().random.nextLong()));
         s.civ = civ.ordinal();
         setUpPlayer(server, target, layout, slot, s.color, civ, d);
         amd.setSlot(target.getUUID(), slot);

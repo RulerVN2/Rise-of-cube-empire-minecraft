@@ -1,0 +1,42 @@
+SIZE: 5 x 4 x 5
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:cauldron
+c = minecraft:coarse_dirt
+d = minecraft:lime_stained_glass
+e = minecraft:dark_oak_log[axis=y]
+f = minecraft:purple_wool
+g = minecraft:red_stained_glass
+h = minecraft:water_cauldron[level=3]
+i = minecraft:dark_oak_planks
+LAYER y=-1
+ccccc
+ccccc
+ccccc
+ccccc
+ccccc
+LAYER y=0
+.....
+.....
+.....
+b.h.b
+e...e
+LAYER y=1
+.....
+.....
+.....
+g...d
+a...e
+LAYER y=2
+.....
+.....
+.....
+.....
+ef.fe
+LAYER y=3
+.....
+.....
+iiiii
+iiiii
+iiiii
+CHECK: số block khác không khí = 53

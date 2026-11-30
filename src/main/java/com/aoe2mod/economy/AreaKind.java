@@ -40,7 +40,11 @@ public enum AreaKind {
     FORTIFIED_WALL("fortified_wall_core", "Fortified Wall Block", false),
     // cổng (v125): mở cho quân mình / đồng minh, đóng khi kẻ địch lại gần (xem building/GateLogic)
     PALISADE_GATE("palisade_gate_core", "Palisade Gate Post", false),
-    STONE_GATE("stone_gate_core", "Stone Gate Post", false);
+    STONE_GATE("stone_gate_core", "Stone Gate Post", false),
+    // The Horde: công trình huấn luyện riêng của phe (Witch Hut / Crypt / Swamp Nest)
+    WITCH_HUT("witch_hut_core", "Witch Hut Cauldron", false),
+    CRYPT("crypt_core", "Crypt Training Post", false),
+    SWAMP_NEST("swamp_nest_core", "Swamp Nest Training Post", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */

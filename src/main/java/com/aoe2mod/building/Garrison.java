@@ -51,7 +51,7 @@ public final class Garrison {
         return switch (k) {
             case TOWN_CENTER -> 15;
             case WATCH_TOWER, GUARD_TOWER, KEEP -> 5;
-            case BARRACKS, STABLE, SIEGE_WORKSHOP -> 10;
+            case BARRACKS, STABLE, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST -> 10;
             default -> 0;
         };
     }

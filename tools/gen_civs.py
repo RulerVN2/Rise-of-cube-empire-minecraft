@@ -21,8 +21,9 @@ def gen_java():
                        f'{f(u.get("range", 0))}, {f(u.get("rate", 0))})' for u in c["units"])
         kit = ", ".join(f'new KitItem("{i}", {n})' for i, n in c["kit"])
         lk = ", ".join(f'"{x}"' for x in c.get("lacks", []))
+        only = "null" if c.get("only") is None else "Set.of(" + ", ".join(f'"{x}"' for x in c["only"]) + ")"
         rows.append(f'    {c["id"].upper()}("{c["id"]}", 0x{c["color"]:06X},\n'
-                    f'            List.of({pl}),\n            List.of({ub}),\n            List.of({kit}),\n            Set.of({lk}))')
+                    f'            List.of({pl}),\n            List.of({ub}),\n            List.of({kit}),\n            Set.of({lk}),\n            {only},\n            {"true" if c.get("playable", True) else "false"})')
     src = """package com.aoe2mod.civ;
 
 import java.util.List;
@@ -56,18 +57,33 @@ public enum Civ {
     public final List<KitItem> kit;
     /** Đơn vị / công nghệ không có trong cây công nghệ của civ. */
     public final Set<String> lacks;
+    /** Danh sách trắng (The Horde): nếu khác null, civ CHỈ có đúng những id này. */
+    public final Set<String> only;
+    /** false = phe đang làm dở: chưa được chọn ngẫu nhiên vào trận (vẫn chọn tay được để thử). */
+    public final boolean playable;
 
-    Civ(String id, int color, List<PlayerBonus> player, List<UnitBonus> units, List<KitItem> kit, Set<String> lacks) {
+    Civ(String id, int color, List<PlayerBonus> player, List<UnitBonus> units, List<KitItem> kit, Set<String> lacks, Set<String> only, boolean playable) {
         this.id = id;
         this.color = color;
         this.player = player;
         this.units = units;
         this.kit = kit;
         this.lacks = lacks;
+        this.only = only;
+        this.playable = playable;
+    }
+
+    /** Chọn ngẫu nhiên một civ đã chơi được (bỏ civ làm dở). */
+    public static Civ random(java.util.Random r) {
+        int n = 0;
+        for (Civ c : values()) if (c.playable) n++;
+        int k = r.nextInt(Math.max(1, n));
+        for (Civ c : values()) if (c.playable && k-- == 0) return c;
+        return values()[0];
     }
 
     /** Civ này có đơn vị / công nghệ `id` trong cây công nghệ không. */
-    public boolean has(String id) { return !lacks.contains(id); }
+    public boolean has(String id) { return !lacks.contains(id) && (only == null || only.contains(id)); }
 
     public static Civ byId(String id) {
         for (Civ c : values()) if (c.id.equals(id)) return c;
@@ -82,6 +98,7 @@ public enum Civ {
 ROLES = {   # nhãn phong cách chơi của từng civ (en, vi)
     "human": ("Economy and Gunpowder Civ", "Civ kinh tế và thuốc súng"),
     "nomad": ("Raider and Siege Civ", "Civ cướp bóc và công thành"),
+    "horde": ("Swarm and Curse Civ", "Civ bầy đàn và nguyền rủa"),
 }
 
 
@@ -306,4 +323,4 @@ def gen_icons():
 
 
 if __name__ == "__main__":
-    gen_java(); gen_lang(); gen_icons(); print("ok: civs")
+    gen_java(); gen_lang(); print("ok: civs (gen_icons bỏ qua: icon civ làm tay từ v5xx)")

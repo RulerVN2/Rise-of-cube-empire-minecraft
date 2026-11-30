@@ -1,0 +1,58 @@
+SIZE: 9 x 5 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:bone_block[axis=y]
+c = minecraft:coarse_dirt
+d = minecraft:dark_oak_log[axis=y]
+e = minecraft:moss_block
+f = minecraft:cobweb
+g = minecraft:dark_oak_planks
+LAYER y=-1
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+LAYER y=0
+ddd...ddd
+d.......d
+d.......d
+db.....bd
+d.......d
+d.......d
+ddddddddd
+LAYER y=1
+ddd...ddd
+df.....fd
+d.......d
+d.......d
+d.......d
+df.....fd
+adddddddd
+LAYER y=2
+ddddddddd
+d.......d
+d.......d
+d.......d
+d.......d
+d.......d
+ddddddddd
+LAYER y=3
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+ggggggggg
+LAYER y=4
+.........
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.........
+CHECK: số block khác không khí = 245

@@ -1,0 +1,69 @@
+SIZE: 9 x 5 x 9
+. = minecraft:air
+a = minecraft:iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]
+b = minecraft:blue_wool
+c = minecraft:coarse_dirt
+d = minecraft:dark_oak_log[axis=y]
+e = minecraft:moss_block
+f = minecraft:mossy_cobblestone
+LAYER y=-1
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+ccccccccc
+LAYER y=0
+ffa...aff
+ff.....ff
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+dffffffff
+LAYER y=1
+ffa...aff
+ff.....ff
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+bffffffff
+LAYER y=2
+fffffffff
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+f.......f
+fffffffff
+LAYER y=3
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+fffffffff
+LAYER y=4
+.........
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.eeeeeee.
+.........
+CHECK: số block khác không khí = 305

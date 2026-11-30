@@ -2443,3 +2443,12 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nếu ghép khung lỗi thì mod ghi log `[aoe2] không ghép được khung ...` và dùng skin cũ, không sập game.
 - CHƯA làm: lớp giáp 128×64, khối riêng (vai, sừng, áo choàng...), model Cannon, yên Rhino Ram, giáo Raider, vũ khí cầm tay mới, ngựa mới cho đơn vị cưỡi.
 - Kiểm: mỗi lính hiện đúng skin theo phe; đầu, mũi, thân, chân không lệch UV (mặt mũi còn nguyên); tay cầm vũ khí đúng chỗ (tay Villager chỉ dài 8 px nên vật cầm hơi cao); tư thế đánh, đi, cưỡi ngựa vẫn bình thường; đổi giữa Human và Nomad trong cùng thế giới không lẫn skin.
+
+## v533 — The Horde lát 1: phe, 12 công trình, công nghệ lên Tier (CHƯA CHẠY TRONG GAME)
+- Phe thứ ba `horde` trong `Civ` (danh sách trắng `only`, chưa `playable` nên KHÔNG bị chọn ngẫu nhiên; chọn tay ở bảng chọn civ để thử). Human và Nomad nay "thiếu" đồ riêng của Horde.
+- 12 bản vẽ GPT chuyển thành mẫu khối `<id>_horde.json` bằng `tools/gen_horde_pack.py` (bản nhỏ hơn khung được đệm không khí để ô lõi trùng). Hollow Hall = Town Center, Bone House = House, Rot Depot = Lumber Camp (Horde không có Mining Camp), Brew Station = Mill, Bone Pit = Barracks, Spider Den = Stable, Blight Forge = Siege Workshop, Ritual Circle = University, Graveyard = Blacksmith.
+- 3 công trình mới (khối lõi, item, icon, công thức, tên): Witch Hut, Crypt, Swamp Nest. CHƯA huấn luyện được gì (đơn vị làm ở lát 2).
+- Công nghệ: Rite of the Swarm / Rite of the Blight (lên Tier 2 / 3), Rotwood Axes (+20% gỗ), Bone Housing (+10 dân số). Icon công nghệ Horde (21 png) đã nhập, mới 4 cái dùng.
+- Tên hiển thị công trình vẫn là tên chung (Town Center, House...) cho tới bước đổi tên cuối. Ritual Circle đang ở Age 3 (ô University) dù thiết kế là Tier 2: chờ lát công nghệ.
+- Test mới `hordeFactionIsConsistent`: civ trắng, Human / Nomad không thấy đồ Horde, 12 mẫu đọc đủ số khối, không khối nào ngoài khung hay chặn ô lõi.
+- Kiểm: chọn civ The Horde, đặt Hollow Hall và các công trình xem có đúng hình, lối vào thông, khối lõi ở giữa; menu xây chỉ hiện 10 công trình của Horde (không Mining Camp, Market, tháp, tường).

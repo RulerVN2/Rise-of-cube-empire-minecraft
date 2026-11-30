@@ -10,6 +10,12 @@ Bonus kinh tế đã làm (v188): Britons (TC -50% gỗ, người chăn +25%), M
 Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus tự đặt cho Minecraft (placeholder, chỉnh được).
 """
 
+# ---- The Horde (phe thứ ba, Witch thu phục quái vật). HORDE_ONLY = mọi id CHỈ phe này có; Human / Nomad thêm vào `lacks`.
+# HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
+HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing']
+HORDE_SHARED = ['town_center', 'house', 'lumber_camp', 'mill', 'barracks', 'stable', 'blacksmith', 'university', 'siege_workshop', 'villager']
+HORDE_HAS = HORDE_ONLY + HORDE_SHARED
+
 CIVS = [
     # Phe Human (Villager). Tạm dùng id đơn vị cũ làm chỗ giữ: militia/man_at_arms/long_swordsman = Swordman, ashigaru = Musketeer,
     # hand_cannoneer = Rocket Soldier, knight/cavalier/paladin = Cavalry, monk = Field Medic. Iron Golem chưa có đơn vị. Đổi tên/id ở bước cuối.
@@ -44,6 +50,19 @@ CIVS = [
                    "Công thành bằng Tê Giác và máy bắn đá cơ động",
                    "Cướp nhẹ tài nguyên khi phá công trình"]),
 ]
+
+for _c in CIVS:                      # Human / Nomad không có đồ của Horde
+    _c["lacks"] = list(_c["lacks"]) + [x for x in HORDE_ONLY if x not in _c["lacks"]]
+CIVS.append(dict(id="horde", en="The Horde", vi="The Horde", color=0x5C7A2E, unique_en="Necromancer-Witch", unique_vi="Necromancer-Witch (Phù thủy gọi hồn)",
+                 player=[], units=[], only=HORDE_HAS, playable=False, lacks=[], kit=[],
+                 lines_en=["Witches have bound the monsters of the night to their will",
+                           "Cheap, weak units that win through numbers and bad effects",
+                           "Zombie Workers chop wood and fight; Witches drain gold from mines",
+                           "Very weak defense, hard economy to manage"],
+                 lines_vi=["Các Witch đã thu phục quái vật ban đêm bắt chúng nghe lệnh",
+                           "Quân rẻ, yếu từng con, thắng nhờ số lượng và hiệu ứng xấu",
+                           "Zombie Worker vừa chặt gỗ vừa chiến đấu; Witch hút vàng từ mỏ",
+                           "Phòng thủ rất yếu, kinh tế khó điều chỉnh"]))
 
 
 # ---- v90: Castle + dòng tháp + tech University (đối chiếu aoe2techtree data.json: civ nào KHÔNG có id nào)

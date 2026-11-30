@@ -60,6 +60,8 @@ public final class Techs {
         age("kingdom_age", 1, 2, 0, 600, 300, 90);
         age("raiders_camp_age", 0, 1, 0, 250, 100, 60);
         age("warhorde_age", 1, 2, 0, 550, 300, 90);
+        age("rite_of_the_swarm", 0, 1, 0, 275, 100, 60);          // The Horde: Tier 2
+        age("rite_of_the_blight", 1, 2, 0, 550, 300, 90);         // The Horde: Tier 3
         // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
         eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 100, 50, 30, null);
         eco(AreaKind.MINING_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);
@@ -72,6 +74,9 @@ public final class Techs {
         eco(AreaKind.TOWN_CENTER, "civil_guard", 1, 0, 100, 100, 40, null);
         mil(AreaKind.BARRACKS, "rapid_training", 1, 0, 100, 100, 40, null);
         mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 150, 100, 45, null);
+        // The Horde
+        eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 100, 50, 30, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
+        eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
         // Nomad
         eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 75, 50, 30, null);
         smith("honed_axes", 1, 0, 100, 40, null);
@@ -156,7 +161,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST -> true;
             default -> false;
         };
     }
@@ -164,7 +169,7 @@ public final class Techs {
     /** Age tối thiểu để xây công trình (0 Dark ... 3 Imperial). */
     public static int buildingAge(AreaKind k) {
         return switch (k) {
-            case STABLE, BLACKSMITH, MARKET -> 1;
+            case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST -> 1;
             case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
             case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
             case FORTIFIED_WALL -> 2;
@@ -176,7 +181,7 @@ public final class Techs {
     /** Công trình (đã xây xong) phải có trước, theo cây công nghệ AoE2 (nhớ theo DE, chưa kiểm chứng); null nếu không cần. */
     public static AreaKind requiredBuilding(AreaKind k) {
         return switch (k) {
-            case STABLE -> AreaKind.BARRACKS;
+            case STABLE, CRYPT, SWAMP_NEST -> AreaKind.BARRACKS;
             case MARKET -> AreaKind.MILL;
             case SIEGE_WORKSHOP -> AreaKind.BLACKSMITH;
             default -> null;

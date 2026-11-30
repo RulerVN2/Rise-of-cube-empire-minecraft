@@ -85,6 +85,8 @@ public final class VanillaIcons {
         BUILDING.put("guard_tower", Items.CROSSBOW);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
         BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
+        BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde
+        BUILDING.put("swamp_nest", Items.SLIME_BALL);
         BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_DOOR);
 
         HUMAN_UNIT.put("militia", Items.STONE_SWORD);     HUMAN_UNIT.put("man_at_arms", Items.IRON_SWORD);
@@ -215,7 +217,14 @@ public final class VanillaIcons {
     }
 
     /** Vẽ vật phẩm vanilla co về size x size; trả false nếu id không có ánh xạ. */
+    /** Công nghệ The Horde có icon PNG riêng (textures/gui/horde/tech/<id>.png, 32x32, do GPT vẽ). */
+    private static final java.util.Set<String> HORDE_TECH = java.util.Set.of("bone_arrows", "bone_housing", "bottomless_satchel", "brew_of_greed", "brittle_plate", "cave_spider", "cursed_tithe", "deep_siphon", "frost_husks", "gnawing_hunger", "graverobbing", "greater_slime", "lingering_frost", "mounted_brewers", "potent_poison", "rite_of_the_blight", "rite_of_the_swarm", "rotwood_axes", "short_fuse", "soul_siphon", "volatile_mix");
+
     public static boolean drawTech(GuiGraphics g, String techId, int x, int y, int size) {
+        if (HORDE_TECH.contains(techId)) {
+            g.blit(new net.minecraft.resources.ResourceLocation("aoe2", "textures/gui/horde/tech/" + techId + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+            return true;
+        }
         Item it = tech(techId);
         if (it == null) return false;
         var pose = g.pose();

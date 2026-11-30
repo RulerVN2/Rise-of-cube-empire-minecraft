@@ -57,7 +57,8 @@ public class DefeatData extends SavedData {
 
     public static boolean isKeyKind(com.aoe2mod.economy.AreaKind k) {
         return k == com.aoe2mod.economy.AreaKind.TOWN_CENTER || k == com.aoe2mod.economy.AreaKind.BARRACKS
-                || k == com.aoe2mod.economy.AreaKind.STABLE || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP;
+                || k == com.aoe2mod.economy.AreaKind.STABLE || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP
+                || k == com.aoe2mod.economy.AreaKind.WITCH_HUT || k == com.aoe2mod.economy.AreaKind.CRYPT || k == com.aoe2mod.economy.AreaKind.SWAMP_NEST;
     }
 
     private static String keyOf(ServerLevel l, BlockPos p) { return l.dimension().location() + "|" + p.asLong(); }

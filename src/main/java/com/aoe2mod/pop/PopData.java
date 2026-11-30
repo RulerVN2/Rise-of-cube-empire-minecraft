@@ -72,7 +72,8 @@ public class PopData extends SavedData {
         ServerPlayer p = srv.getPlayerList().getPlayer(owner);
         if (p == null) return 0;
         com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.CivData.getCiv(p);
-        return com.aoe2mod.tech.PlayerTechData.get(srv).has(owner, "tent_expansion") ? TENT_POP : 0;
+        var td = com.aoe2mod.tech.PlayerTechData.get(srv);
+        return td.has(owner, "tent_expansion") || td.has(owner, "bone_housing") ? TENT_POP : 0;   // Nomad: Tent Expansion; The Horde: Bone Housing
     }
 
     /** Giới hạn dân số thật sự (đã áp trần cứng trong config). */

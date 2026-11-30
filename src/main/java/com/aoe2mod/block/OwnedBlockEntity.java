@@ -316,7 +316,8 @@ public class OwnedBlockEntity extends BlockEntity {
 
     private static boolean isMilitaryKind(com.aoe2mod.economy.AreaKind k) {
         return k == com.aoe2mod.economy.AreaKind.BARRACKS || k == com.aoe2mod.economy.AreaKind.STABLE
-                || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP;
+                || k == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP || k == com.aoe2mod.economy.AreaKind.WITCH_HUT
+                || k == com.aoe2mod.economy.AreaKind.CRYPT || k == com.aoe2mod.economy.AreaKind.SWAMP_NEST;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
