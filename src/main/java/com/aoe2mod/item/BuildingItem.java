@@ -83,7 +83,7 @@ public class BuildingItem extends Item {
             }
             com.aoe2mod.economy.AreaKind needB = com.aoe2mod.tech.Techs.requiredBuilding(b.core);
             if (needB != null && com.aoe2mod.economy.AreaRegistry.countByOwner(level, sp.getUUID()).getOrDefault(needB.id, 0) <= 0) {
-                player.displayClientMessage(Component.translatable("message.aoe2.building.need_building", Component.translatable("item.aoe2." + needB.id.replace("_core", ""))), true);
+                player.displayClientMessage(Component.translatable("message.aoe2.building.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), com.aoe2mod.civ.CivData.getCiv(sp) == null ? "" : com.aoe2mod.civ.CivData.getCiv(sp).id)), true);
                 return false;
             }
             String req = com.aoe2mod.tech.Techs.requiredTech(b.core);

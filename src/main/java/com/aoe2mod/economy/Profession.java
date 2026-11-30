@@ -20,7 +20,7 @@ public enum Profession {
 
     public String key() { return name().toLowerCase(java.util.Locale.ROOT); }
 
-    public Profession next() { return values()[(ordinal() + 1) % values().length]; }
+    public Profession next() { Profession p = values()[(ordinal() + 1) % values().length]; return p == STONE_MINER ? p.next() : p; }   // v548: bỏ nghề thợ đá
 
     public static Profession byOrdinal(int i) { return values()[Math.floorMod(i, values().length)]; }
 }

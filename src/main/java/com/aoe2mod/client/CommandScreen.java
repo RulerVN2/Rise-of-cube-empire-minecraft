@@ -103,7 +103,7 @@ public class CommandScreen extends Screen {
     /** Công trình riêng của civ khác (vd. Xenon Hospital chỉ Byzantines) thì ẩn khỏi menu xây. */
     private static boolean civLacks(Building b) {
         com.aoe2mod.civ.Civ c = com.aoe2mod.civ.Civ.byId(ClientTech.civ);
-        return c != null && !c.has(b.id);
+        return b == Building.MINING_CAMP || c != null && !c.has(b.id);   // v548: Mining Camp gộp vào Storage Pit (Lumber Camp)
     }
 
     private static boolean superseded(Building b) {
@@ -280,7 +280,7 @@ public class CommandScreen extends Screen {
         if (!ClientTech.civHas(bd.id)) out.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));
         com.aoe2mod.economy.AreaKind needB = Techs.requiredBuilding(bd.core);
         if (needB != null && ClientTech.buildings.getOrDefault(needB.id, 0) <= 0) {
-            out.add(Component.translatable("gui.aoe2.build.need_building", Component.translatable("item.aoe2." + needB.id.replace("_core", ""))).withStyle(net.minecraft.ChatFormatting.RED));
+            out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
         }
         String req = Techs.requiredTech(bd.core);
         if (req != null && !ClientTech.techs.contains(req)) {
@@ -304,7 +304,7 @@ public class CommandScreen extends Screen {
             if (locked) g.drawCenteredString(font, "x", cx + bgCell / 2 - 1, cy + bgCell / 2 - 4, 0xFFFF6060);
             if (bd == hover) {
                 List<Component> tip = new ArrayList<>();
-                tip.add(Component.translatable("item.aoe2." + bd.id).withStyle(net.minecraft.ChatFormatting.GOLD));
+                tip.add(com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
                 tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
                 tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
                 tip.addAll(lockLines(bd));
@@ -657,7 +657,7 @@ public class CommandScreen extends Screen {
     private void drawBuildingPanel(GuiGraphics g, int mx, int my) {
         int ix = infoX(), cy = cardY();
         // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
-        g.drawString(font, font.plainSubstrByWidth(Component.translatable("gui.aoe2.train.title." + ClientBuilding.kind.id).getString(), 170), ix, cy, 0xFFE9C46A, true);
+        g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
         g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
         outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
         Building own = buildingOfKind(ClientBuilding.kind);
@@ -780,7 +780,7 @@ public class CommandScreen extends Screen {
             if (locked || poor) g.fill(cx + 1, cy + 1, cx + BC - 3, cy + BC - 3, locked ? 0xAA000000 : 0x66400000);
             if (bd == hover) {
                 tip = new ArrayList<>();
-                tip.add(Component.translatable("item.aoe2." + bd.id).withStyle(net.minecraft.ChatFormatting.GOLD));
+                tip.add(com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
                 tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
                 tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
                 tip.addAll(lockLines(bd));

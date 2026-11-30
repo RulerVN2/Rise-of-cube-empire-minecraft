@@ -34,7 +34,7 @@ public class TrainScreen extends Screen {
     private BlockPos rally;
 
     public TrainScreen(BlockPos pos, String kindId, int progress, List<String> queue, BlockPos rally) {
-        super(Component.translatable("gui.aoe2.train.title." + kindId));
+        super(com.aoe2mod.building.BuildingNames.title(kindId, com.aoe2mod.tech.ClientTech.civ));
         AreaKind found = AreaKind.TOWN_CENTER;
         for (AreaKind k : AreaKind.values()) if (k.id.equals(kindId)) found = k;
         this.kind = found;

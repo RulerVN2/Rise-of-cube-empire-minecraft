@@ -264,7 +264,7 @@ public final class BuildingHealth {
         level.setBlock(core, Blocks.AIR.defaultBlockState(), 3);                 // OwnedBlock.onRemove: bỏ chỗ ở, gỡ barrier còn sót, báo client
         ServerPlayer sp = owner == null || b == null ? null : level.getServer().getPlayerList().getPlayer(owner);
         if (sp != null) {
-            sp.displayClientMessage(Component.translatable("message.aoe2.building.destroyed", Component.translatable("item.aoe2." + b.id)), false);
+            sp.displayClientMessage(Component.translatable("message.aoe2.building.destroyed", BuildingNames.of(b.id, com.aoe2mod.civ.CivData.getCiv(sp) == null ? "" : com.aoe2mod.civ.CivData.getCiv(sp).id)), false);
         }
     }
 }

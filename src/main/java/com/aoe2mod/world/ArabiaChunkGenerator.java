@@ -140,7 +140,7 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
         BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
         // mỏ và bụi quả trước, cây sau (cây sẽ tự né ô đã có khối)
         for (ArabiaLayout.Spot s : spots) {
-            if (s.kind() == ArabiaLayout.TREE) continue;
+            if (s.kind() == ArabiaLayout.TREE || s.kind() == ArabiaLayout.STONE) continue;   // v548: không còn mỏ đá
             int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, s.x(), s.z());
             mp.set(s.x(), y, s.z());
             if (!level.getBlockState(mp).isAir() || !level.getBlockState(mp.below()).is(Blocks.GRASS_BLOCK)) continue;
@@ -189,8 +189,8 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
                     mp.set(o.x(), map.ground(o.x(), o.z()) + 1, o.z());
                     if (level.getBlockState(mp).isAir()) level.setBlock(mp, Blocks.GRASS.defaultBlockState(), 2);
                 }
-                case RonMap.GOLD, RonMap.STONE -> level.setBlock(mp.set(o.x(), map.ground(o.x(), o.z()) + 1, o.z()),
-                        ModBlocks.DEPOSITS.get(o.type() == RonMap.GOLD ? DepositKind.GOLD : DepositKind.STONE).get().defaultBlockState(), 2);
+                case RonMap.GOLD -> level.setBlock(mp.set(o.x(), map.ground(o.x(), o.z()) + 1, o.z()),
+                        ModBlocks.DEPOSITS.get(DepositKind.GOLD).get().defaultBlockState(), 2);
                 default -> { }
             }
         }

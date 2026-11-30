@@ -246,7 +246,7 @@ public class CivInfoScreen extends Screen {
                 g.fill(x + 1, y + 1, x + cd.w - 1, y + cd.h - 1, 0xFF33261A);
                 if (!VanillaIcons.drawBuilding(g, cd.row.building, x + PAD, y + 2, 10))
                     g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD, y + 2, 10, 10, 0, 0, 64, 64, 64, 64);
-                g.drawString(font, Component.translatable("item.aoe2." + cd.row.building), x + PAD + 13, y + 3, 0xFFE9C46A, false);
+                g.drawString(font, com.aoe2mod.building.BuildingNames.of(cd.row.building, civ != null ? civ.id : ClientTech.civ), x + PAD + 13, y + 3, 0xFFE9C46A, false);
                 int cy = y + 14;
                 Cell h1 = drawLines(g, cd.row, x + PAD, cy, cols, mx, my);
                 int uh = linesHeight(cd.row, cols);

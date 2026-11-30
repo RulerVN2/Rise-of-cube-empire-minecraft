@@ -95,7 +95,7 @@ public final class ResourceInfo {
         if (GatherRates.isForage(st)) {                                           // bãi quả (bí ngô / dưa hấu): tổng Food của cả bãi
             int n = countPatch(mc, pos, st.getBlock());
             pendingPos = null;
-            show(st.getBlock().getName().getString(), "Food: " + (n * 12) + "   (" + n + " blocks)", 0xFFE08A1E);
+            show(st.getBlock().getName().getString(), "Wood: " + (n * 12) + "   (" + n + " blocks)", 0xFFE08A1E);
             return true;
         }
         if (st.is(BlockTags.LOGS)) {

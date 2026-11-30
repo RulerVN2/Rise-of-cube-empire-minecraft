@@ -41,9 +41,9 @@ public enum Building {
         this.depth = depth;
         this.core = core;
         this.food = food;
-        this.wood = wood;
+        this.wood = wood + stone;                 // v548: không còn đá, giá đá cũ tính vào gỗ
         this.gold = gold;
-        this.stone = stone;
+        this.stone = 0;
         this.layerTicks = layerTicks;
     }
 

@@ -291,7 +291,7 @@ public final class AiBrain {
         if (site != null && !inside(site)) site = null;
         if (site == null) site = farDeposit(lv, t);
         if (site == null) return false;
-        v.setProfession(t == ResourceType.WOOD ? Profession.LUMBERJACK : t == ResourceType.GOLD ? Profession.GOLD_MINER : Profession.STONE_MINER);
+        v.setProfession(t == ResourceType.WOOD ? Profession.LUMBERJACK : t == ResourceType.GOLD ? Profession.GOLD_MINER : Profession.FARMER);
         v.setWorkSite(site);
         return true;
     }
@@ -399,7 +399,6 @@ public final class AiBrain {
             if (b == Building.LUMBER_CAMP) { BlockPos w = farDeposit(lv, ResourceType.WOOD); if (w != null) { near = w; minR = 4; maxR = 14; } }
             if (b == Building.MINING_CAMP) {
                 BlockPos g = farDeposit(lv, ResourceType.GOLD);
-                if (g == null) g = farDeposit(lv, ResourceType.STONE);
                 if (g == null) continue;
                 near = g; minR = 4; maxR = 12;
             }

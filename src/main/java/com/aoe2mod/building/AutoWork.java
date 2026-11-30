@@ -31,7 +31,7 @@ public final class AutoWork {
             case MINING_CAMP -> {
                 BlockPos gold = nearest(level, core, ResourceType.GOLD);
                 if (gold != null) { job = Profession.GOLD_MINER; site = gold; }
-                else { job = Profession.STONE_MINER; site = nearest(level, core, ResourceType.STONE); }
+                else { job = Profession.LUMBERJACK; site = nearest(level, core, ResourceType.WOOD); }
             }
             case MILL -> { job = Profession.FARMER; site = nearest(level, core, ResourceType.FOOD); }
             default -> { return; }

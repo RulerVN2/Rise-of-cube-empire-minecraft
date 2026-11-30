@@ -33,13 +33,10 @@ public final class GatherRates {
             return new Gain(ResourceType.GOLD, 20);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
         }
         if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 40);
-        if (b == Blocks.STONE || b == Blocks.DEEPSLATE || b == Blocks.COBBLESTONE
-                || b == Blocks.ANDESITE || b == Blocks.DIORITE || b == Blocks.GRANITE
-                || b == Blocks.TUFF || b == Blocks.SANDSTONE || b == Blocks.BLACKSTONE) return new Gain(ResourceType.STONE, 2);
-        if (b == Blocks.COPPER_ORE || b == Blocks.DEEPSLATE_COPPER_ORE) return new Gain(ResourceType.STONE, 6);
+        // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);
         if (b instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= 3) return new Gain(ResourceType.FOOD, 8);
-        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.FOOD, 12);
+        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.WOOD, 12);   // v548: bí ngô / dưa cho gỗ
         if (b == Blocks.SWEET_BERRY_BUSH && state.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2) {
             return new Gain(ResourceType.FOOD, 6);
         }

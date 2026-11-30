@@ -6,8 +6,9 @@ import java.util.List;
 public record TrainRecipe(String id, int food, int wood, int gold, int stone, int ticks, int minAge) {
     /** v538: không còn lương thực (cả 3 phe chỉ dùng gỗ + vàng): phần giá food cũ cộng vào gỗ. */
     public TrainRecipe {
-        wood += food;
+        wood += food + stone;   // v548: không còn đá
         food = 0;
+        stone = 0;
     }
 
     /** v540: giá / thời gian / đời lấy từ bảng cân bằng (unit/Balance). */

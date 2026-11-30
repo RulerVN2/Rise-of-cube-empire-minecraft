@@ -10,8 +10,9 @@ public record Tech(String id, AreaKind building, int minAge, int food, int wood,
                    String requires, String from, String to, int toAge) {
     /** v538: không còn lương thực: phần giá food cũ cộng vào gỗ. */
     public Tech {
-        wood += food;
+        wood += food + stone;   // v548: không còn đá
         food = 0;
+        stone = 0;
     }
 
     public boolean isAge() { return toAge > 0; }

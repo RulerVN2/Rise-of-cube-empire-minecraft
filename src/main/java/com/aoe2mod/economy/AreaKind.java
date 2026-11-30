@@ -89,8 +89,8 @@ public enum AreaKind {
     public boolean accepts(ResourceType type) {
         return switch (this) {
             case DROP_OFF, TOWN_CENTER -> true;
-            case LUMBER_CAMP -> type == ResourceType.WOOD;
-            case MINING_CAMP -> type == ResourceType.GOLD || type == ResourceType.STONE;
+            case LUMBER_CAMP -> type == ResourceType.WOOD || type == ResourceType.GOLD;   // v548: Storage Pit nhận cả gỗ và vàng
+            case MINING_CAMP -> type == ResourceType.GOLD;
             case MILL -> type == ResourceType.FOOD;
             default -> false;
         };

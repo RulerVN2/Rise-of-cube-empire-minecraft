@@ -2548,3 +2548,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Lính: Corpse Wagon (Blight Forge, 170 vàng 90 gỗ, 3 chỗ, Age 2): ném đầu zombie vòng cung tầm 22, nổ 2,4 block, trúng gây độc 4 giây. 5 gai chỉ là hình (chưa húc). Đèn chưa phát sáng riêng (renderer chưa hỗ trợ fullbright từng cube).
 - Test mới `corpseWagonPoisons`.
 - Kiểm trong game (góc trước-phải): 8 đầu trong thùng, 1 đầu trong gàu, 2 bánh, 5 gai, cờ đúng màu đội; gàu quật khi ném, đầu trong gàu biến mất đúng lúc đạn bay ra.
+
+## v548 — Tên công trình theo phe, bỏ tài nguyên Đá, bí/dưa cho gỗ (CHƯA CHẠY TRONG GAME)
+- `building/BuildingNames` (như UnitNames): tên theo phe, khóa `building.aoe2.<slot>.<civ>` và tiêu đề bảng `gui.aoe2.train.title.<core>.<civ>`. Human: Town Center, Farm House, Governor Center (slot mill), Barracks, Stable, Academy (slot university), War Workshop, Blacksmith. Nomad: Great Tent, Tent, Loot Market, War Camp, Beast Pen, Shaman Hut, Siege Camp, Forge Tent, Outpost / Fortified / Great Outpost. Horde: Hollow Hall, Bone House, Brew Station, Bone Pit, Spider Den, Ritual Circle, Blight Forge, Graveyard. Lumber Camp và Mining Camp đều tên Storage Pit (Lumber Camp nhận cả gỗ + vàng; Mining Camp ẩn khỏi menu xây).
+- Dùng ở: menu xây, tooltip, bảng huấn luyện, Tech tree (theo civ đang xem), thông báo thiếu công trình / bị phá.
+- Đá: Building / Tech / TrainRecipe cộng giá đá vào gỗ; không còn gom đá / quặng đồng, không sinh mỏ đá ở map, HUD ẩn hàng đá, nghề STONE_MINER bị bỏ khỏi vòng đổi nghề, AI không tìm đá. Hằng số STONE vẫn còn (tương thích save / mạng).
+- Bí ngô, dưa hấu, bí khắc: cho 12 gỗ mỗi khối (thợ đốn gỗ hái).
+- Cần xem: giá tháp / tường tăng gỗ (tháp 160, tường đá 5, cổng đá 30), test AI xây tháp. Map Builder không thay đổi.
