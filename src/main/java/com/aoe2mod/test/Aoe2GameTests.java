@@ -1019,6 +1019,7 @@ public class Aoe2GameTests {
             h.assertTrue(item != null && item != net.minecraft.world.item.Items.AIR, "chưa đăng ký vũ khí " + r[1]);
             var type = com.aoe2mod.unit.UnitType.byId(r[0]);
             com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(type).get(), new BlockPos(3 + 2 * i++, 1, 3));
+            u.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null, null);
             h.assertTrue(u.getMainHandItem().getItem() == item, "lính không cầm " + r[1]);
             h.assertTrue(u.getUnit() == type, "loại lính sai: " + r[0]);
         }
