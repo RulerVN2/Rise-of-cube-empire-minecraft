@@ -410,6 +410,7 @@ public final class AiBrain {
         if (now - placeFail.getOrDefault(key, -100000L) < 400L) return false;     // vừa tìm không ra: đừng quét lại ngay
         int[] cost = BuildCost.of(b, civ == null ? "" : civ.id);
         if (!Economy.has(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
+        Map<String, Integer> why = new HashMap<>();
         Rotation[] rots = {Rotation.NONE, Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90};
         double a0 = rnd.nextDouble() * Math.PI * 2.0D;
         for (int r = minR; r <= maxR; r += 2) {
@@ -417,16 +418,17 @@ public final class AiBrain {
             for (int k = 0; k < steps; k++) {
                 double a = a0 + k * Math.PI * 2.0D / steps;
                 int x = near.getX() + (int) Math.round(Math.cos(a) * r), z = near.getZ() + (int) Math.round(Math.sin(a) * r);
-                if (!lv.hasChunkAt(new BlockPos(x, near.getY(), z))) continue;
-                if (home != null && b != Building.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) continue;   // sân trước Town Center để trống
+                if (!lv.hasChunkAt(new BlockPos(x, near.getY(), z))) { why.merge("chunk", 1, Integer::sum); continue; }
+                if (home != null && b != Building.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // sân trước Town Center để trống
                 int y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 Rotation rot = rots[Math.floorMod((int) Math.round((Math.atan2(home.getZ() - z, home.getX() - x) / (Math.PI / 2.0D))), 4)];
                 for (int dy : new int[]{0, -1, 1}) {
                     BlockPos origin = new BlockPos(x, y + dy, z);
-                    if (!inside(BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) continue;
-                    if (BuildingPlacement.check(lv, origin, b, rot) != null) continue;
-                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) continue;   // lối đi
-                    if (overlapsSite(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) continue;
+                    if (!inside(BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
+                    String err = BuildingPlacement.check(lv, origin, b, rot);
+                    if (err != null) { why.merge(err, 1, Integer::sum); continue; }
+                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
+                    if (overlapsSite(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) { why.merge("site", 1, Integer::sum); continue; }
                     if (!Economy.spend(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
                     BuildingPlacement.fillBase(lv, origin, b, rot);
                     lv.setBlock(origin, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
@@ -440,6 +442,7 @@ public final class AiBrain {
             }
         }
         placeFail.put(key, now);
+        note("nospot " + b.id + " " + why);
         return false;
     }
 
@@ -581,6 +584,7 @@ public final class AiBrain {
             pressAttack(lv);
         }
         int want = level.attackSize() + wave * level.attackGrow();
+        if (thinks % 20 == 1) note("army " + army.size() + "/" + want + " secs " + secs + " threat " + (threat != null) + " target " + enemyTarget(lv, home));
         if (attackTarget == null && secs >= level.firstAttackSec() && threat == null) {
             List<AoeUnitEntity> ready = new ArrayList<>();
             for (AoeUnitEntity u : army) if (!attackers.contains(u.getUUID()) && !u.getUnit().tags.contains("monk")) ready.add(u);
