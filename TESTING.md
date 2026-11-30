@@ -2522,6 +2522,12 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
 
+## v547 — Barracks Human mới (CHƯA CHẠY TRONG GAME)
+- Đặt Barracks khi chơi Human: doanh trại khung gỗ 9 x 11 x 8, tường vữa sandstone + khung gỗ sồi, chân tường gạch đá, mái hai dốc vân sam, cửa gỗ ở mặt tiền, 2 bảng len xanh dương hai bên cửa (đổi theo màu đội), cột cờ màu đội, hiên nhỏ.
+- Sân trước 3 ô là CỎ (không còn lát đá / sỏi), có hàng rào, 2 bia tập bắn trên rơm, thùng gỗ; lối đường đất vào cửa. Sàn trong sảnh là ván.
+- Kiểm tra: dựng theo từng tầng không bị rơi khối, ô lõi giữa vẫn trống để đặt khối điều khiển, lính ra đúng phía mặt tiền, đổi màu đội đúng.
+- Sinh bởi tools/gen_barracks_human.py (không chạy gen_human_pack.py hay gen_buildings.py).
+
 ## v546 — Icon đầu vanilla + tên theo phe (CHƯA CHẠY TRONG GAME)
 - Icon mọi đơn vị = mặt trước đầu cắt thẳng từ skin của chính đơn vị theo UV vanilla (Villager / Illager / Zombie / Skeleton / Creeper / Spider có mắt đỏ / Slime / Iron Golem), góc dưới phải có huy hiệu vật phẩm vanilla (kiếm, nỏ, rìu, đuốc, yên ngựa...). Rhino Ram = mặt Ravager; Cannon = TNT; Corpse Wagon = đầu Zombie; Mounted Catapult = Dispenser.
 - Dân làng: Peasant (Human), Slave (Nomad), Zombie Worker (The Horde) ở tooltip, hàng chờ, bảng civ, thông báo luyện xong, tên trên đầu.

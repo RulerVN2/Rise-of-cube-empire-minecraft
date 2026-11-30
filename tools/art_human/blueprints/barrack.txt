@@ -1,95 +1,134 @@
-SIZE: 9 x 6 x 11
+SIZE: 9 x 8 x 11
 . = minecraft:air
-a = minecraft:iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]
+a = minecraft:barrel[facing=up,open=false]
 b = minecraft:blue_wool
-c = minecraft:oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]
-d = minecraft:stone_bricks
+c = minecraft:dirt_path
+d = minecraft:grass_block[snowy=false]
 e = minecraft:hay_block[axis=y]
-f = minecraft:oak_log[axis=y]
-g = minecraft:spruce_planks
-h = minecraft:stone_bricks
+f = minecraft:iron_bars[east=false,north=true,south=true,west=false,waterlogged=false]
+g = minecraft:iron_bars[east=true,north=false,south=false,west=true,waterlogged=false]
+h = minecraft:oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]
+i = minecraft:oak_fence[east=false,north=false,south=false,west=true,waterlogged=false]
+j = minecraft:oak_fence[east=true,north=false,south=false,west=false,waterlogged=false]
+k = minecraft:oak_fence[east=true,north=false,south=false,west=true,waterlogged=false]
+l = minecraft:oak_log[axis=x]
+m = minecraft:oak_log[axis=y]
+n = minecraft:oak_log[axis=z]
+o = minecraft:smooth_sandstone
+p = minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]
+q = minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]
+r = minecraft:spruce_planks
+s = minecraft:spruce_slab[type=top,waterlogged=false]
+t = minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+u = minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+v = minecraft:stone_bricks
+w = minecraft:target[power=0]
 LAYER y=-1
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
-ddddddddd
+ddddcdddd
+ddddcdddd
+ddddcdddd
+ddddcdddd
+drrrrrrrd
+drrrrrrrd
+drrrrrrrd
+drrrrrrrd
+drrrrrrrd
+drrrrrrrd
 ddddddddd
 LAYER y=0
-cccc.cccc
-.......f.
-.e.......
-.........
-hhh..hhhh
-h.......h
-h.......h
-h.......h
-h.......h
-h.......h
-hhhhhhhhh
+.jki.jkia
+..e...e.a
+h..h.h...
+vvvvpvvvv
+v.......v
+v.......v
+v.......v
+v.......v
+v.......v
+v.......v
+vvvvvvvvv
 LAYER y=1
-b........
-.......f.
-.e....aa.
 .........
-hhh..hhhh
-h.......h
-h.......h
-h.......h
-h.......h
-h.......h
-hhhhhhhhh
+..w...w.a
+h..h.h...
+moboqobom
+o.......o
+o.......o
+o.......o
+o.......o
+o.......o
+o.......o
+mooomooom
 LAYER y=2
 .........
-.......a.
 .........
-.........
-hhhhhhhhh
-h.......h
-h.......h
-h.......h
-h.......h
-h.......h
-hhhhhhhhh
+hbbh.h...
+moborobom
+o.......o
+f.......f
+o.......o
+o.......o
+f.......f
+o.......o
+mogomogom
 LAYER y=3
 .........
 .........
-.........
-.........
-bgggggggg
-ggggggggg
-ggggggggg
-ggggggggg
-ggggggggg
-ggggggggg
-ggggggggg
+...sss...
+lllllllll
+n.......n
+n.......n
+n.......n
+n.......n
+n.......n
+n.......n
+lllllllll
 LAYER y=4
 .........
 .........
 .........
-.........
-.ggggggg.
-.ggggggg.
-.ggggggg.
-.ggggggg.
-.ggggggg.
-.ggggggg.
-.ggggggg.
+uuuuuuuuu
+o.......o
+o.......o
+o.......o
+o.......o
+o.......o
+o.......o
+ttttttttt
 LAYER y=5
 .........
 .........
 .........
 .........
-..ggggg..
-..ggggg..
-..ggggg..
-..ggggg..
-..ggggg..
-..ggggg..
-..ggggg..
+uuuuuuuuu
+o.......o
+o.......o
+o.......o
+o.......o
+ttttttttt
+.........
+LAYER y=6
+.........
+.........
+.........
+.........
+.........
+uuuuuuuuu
+o.......o
+o.......o
+ttttttttt
+.........
+.........
+LAYER y=7
+.........
+.........
+.........
+.........
+.........
+.........
+uuuuuuuuu
+ttttttttt
+.........
+.........
+.........
 CHECK: số block khác không khí = 342
