@@ -1188,5 +1188,13 @@
   "tech.aoe2.tent_expansion": "Tent Expansion",
   "tech.aoe2.tent_expansion.desc": "+10 population capacity.",
   "tech.aoe2.beast_plating": "Beast Plating",
-  "tech.aoe2.beast_plating.desc": "Cavalry: +1 armor."
+  "tech.aoe2.beast_plating.desc": "Cavalry: +1 armor.",
+  "tech.aoe2.siege_ordnance": "Siege Ordnance",
+  "tech.aoe2.siege_ordnance.desc": "Siege weapons: +3 projectile damage.",
+  "tech.aoe2.fire_pots": "Fire Pots",
+  "tech.aoe2.fire_pots.desc": "Mounted Catapult stones burn their targets.",
+  "tech.aoe2.plunder": "Plunder",
+  "tech.aoe2.plunder.desc": "Defeating an enemy unit earns 3 gold.",
+  "tech.aoe2.light_packs": "Light Packs",
+  "tech.aoe2.light_packs.desc": "Units cost 10% less."
 }

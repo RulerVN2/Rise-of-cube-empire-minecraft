@@ -291,7 +291,7 @@ public class SiegeAttackGoal extends Goal {
             double out = cannon ? 2.2D : 0.0D;                                // đạn đại bác ra từ miệng nòng
             b.setPos(muzzle.x + dir.x * out, muzzle.y + (cannon ? 0.1D : 0.0D), muzzle.z + dir.z * out);
             b.shoot(v.x, v.y, v.z, (float) v.length(), 0.0F);
-            if (!cannon && !oil && unit.ownerHasTech("chemistry")) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
+            if (!cannon && !oil && (unit.ownerHasTech("chemistry") || unit.ownerHasTech("fire_pots"))) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
             if (type.tags.contains("siege_trebuchet")) b.setScale(3.8F);      // đạn Trebuchet to + vệt khói lửa để dễ nhìn
             if (oil) b.setOil();
             sl.addFreshEntity(b);

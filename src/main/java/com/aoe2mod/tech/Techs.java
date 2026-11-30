@@ -68,6 +68,7 @@ public final class Techs {
         smith("blades", 1, 0, 100, 40, null);
         smith("plating", 1, 0, 100, 40, null);
         smith("gunpowder", 2, 0, 200, 60, "blades");
+        mil(AreaKind.SIEGE_WORKSHOP, "siege_ordnance", 2, 0, 200, 200, 60, null);
         eco(AreaKind.TOWN_CENTER, "civil_guard", 1, 0, 100, 100, 40, null);
         mil(AreaKind.BARRACKS, "rapid_training", 1, 0, 100, 100, 40, null);
         mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 150, 100, 45, null);
@@ -78,6 +79,9 @@ public final class Techs {
         smith("bolt_tips", 1, 0, 100, 40, null);
         eco(AreaKind.TOWN_CENTER, "tent_expansion", 1, 0, 150, 50, 40, null);
         smith("beast_plating", 1, 0, 120, 45, null);
+        mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 150, 100, 45, null);
+        mil(AreaKind.BARRACKS, "plunder", 1, 0, 100, 150, 45, null);
+        eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 100, 100, 40, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         up(AreaKind.BARRACKS, "man_at_arms", 1, 100, 40, 40, null, "militia");
         up(AreaKind.BARRACKS, "long_swordsman", 2, 150, 65, 40, "man_at_arms", "man_at_arms");

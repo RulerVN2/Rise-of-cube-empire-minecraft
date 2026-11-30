@@ -940,4 +940,34 @@ public class Aoe2GameTests {
         }
         h.succeed();
     }
+
+    /** Công nghệ mới của Human / Nomad: mỗi tech có thật, tên lang đủ, Human và Nomad không thấy tech của nhau, hiệu ứng cộng đúng. */
+    @GameTest(template = EMPTY)
+    public static void newTechTreeIsConsistent(GameTestHelper h) {
+        String[] human = {"village_age", "kingdom_age", "blades", "plating", "gunpowder", "heavy_satchels", "civil_guard", "rapid_training", "reinforced_frame", "siege_ordnance"};
+        String[] nomad = {"raiders_camp_age", "warhorde_age", "honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs"};
+        com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
+        for (String t : human) {
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "thiếu tech Human " + t);
+            h.assertTrue(hu.has(t) && !no.has(t), "tech Human lộ sang Nomad: " + t);
+        }
+        for (String t : nomad) {
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "thiếu tech Nomad " + t);
+            h.assertTrue(no.has(t) && !hu.has(t), "tech Nomad lộ sang Human: " + t);
+        }
+        for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "tech chung phải cả hai civ có: " + t);
+        for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "tech cũ còn: " + old);
+        java.util.Set<String> have = java.util.Set.of("sharpened_axes", "deep_picks", "heavy_satchels", "swift_legs");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, have) - 1.25D) < 1e-6, "Sharpened Axes phải +25% gỗ");
+        h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(have) == 45, "Heavy Satchels phải +50% sức mang");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.speedBonus(have) - 0.10D) < 1e-6, "Swift Legs phải +10% tốc độ");
+        java.util.Set<String> inf = java.util.Set.of("infantry");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("blades"), inf).melee() == 1.0D, "Blades phải +1 cận chiến");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("plating"), inf).armor() == 1.0D, "Plating phải +1 giáp");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("siege_ordnance"), java.util.Set.of("siege")).proj() == 3.0D, "Siege Ordnance phải +3 đạn công thành");
+        int[] base = com.aoe2mod.tech.MilTech.cost("militia", java.util.Set.of());
+        int[] fast = com.aoe2mod.tech.MilTech.cost("militia", java.util.Set.of("rapid_training"));
+        h.assertTrue(fast[4] < base[4], "Rapid Training phải rút ngắn thời gian huấn luyện");
+        h.succeed();
+    }
 }

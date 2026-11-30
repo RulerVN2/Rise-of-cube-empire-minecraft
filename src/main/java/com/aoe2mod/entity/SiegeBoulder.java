@@ -167,6 +167,7 @@ public class SiegeBoulder extends Snowball {
             float f = (float) (1.0D - 0.6D * d / radius);
             if (oil) { com.aoe2mod.event.OilEvents.mark(e); continue; }       // dầu: chỉ đánh dấu, không gây sát thương
             e.hurt(damageSources().thrown(this, shooter), unitDamage * f);
+            if (isOnFire()) e.setSecondsOnFire(3);                          // đạn bốc lửa (Chemistry / Fire Pots) đốt mục tiêu
         }
         if (oil) {
             sl.sendParticles(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, p.x, p.y + 0.6D, p.z, 30, radius * 0.4D, 0.4D, radius * 0.4D, 0.0D);

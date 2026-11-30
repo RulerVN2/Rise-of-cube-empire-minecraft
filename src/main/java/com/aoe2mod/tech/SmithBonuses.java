@@ -17,7 +17,7 @@ public final class SmithBonuses {
     private SmithBonuses() {}
 
     /** Nhóm công nghệ. */
-    public enum Group { MELEE, RANGED, INF_ARMOR, CAV_ARMOR, ARCHER_ARMOR, BALLISTIC }
+    public enum Group { MELEE, RANGED, INF_ARMOR, CAV_ARMOR, ARCHER_ARMOR, BALLISTIC, SIEGE }
 
     /** Hiệu ứng của một công nghệ: sát thương đòn đánh gần, sát thương đạn, tầm bắn (block) và giáp. */
     public record Effect(Group group, int tier, double melee, double proj, double range, double armor, double accuracy, Item icon) {}
@@ -40,6 +40,7 @@ public final class SmithBonuses {
         add("plating", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.IRON_CHESTPLATE);
         add("hide_armor", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.LEATHER_CHESTPLATE);
         add("bolt_tips", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.SPECTRAL_ARROW);
+        add("siege_ordnance", Group.SIEGE, 1, 0, 3.0D, 0, 0, Items.TNT);       // Human: đạn công thành +3 sát thương
         addBallistic("gunpowder", 1, 0.5D, 0, Items.GUNPOWDER);
         // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Hand Cannoneer)
         addBallistic("ballistics", 1, 0, 0.5D, Items.TARGET);
@@ -55,6 +56,7 @@ public final class SmithBonuses {
             case RANGED -> tags.contains("foot_archer") || tags.contains("cavalry_archer") || tags.contains("skirmisher") || tags.contains("ship_ranged");   // v414: dòng Galley hưởng Fletching / Bodkin / Bracer
             case INF_ARMOR -> tags.contains("infantry");
             case CAV_ARMOR -> tags.contains("cavalry");
+            case SIEGE -> tags.contains("siege");
             case ARCHER_ARMOR, BALLISTIC -> tags.contains("foot_archer") || tags.contains("cavalry_archer") || tags.contains("skirmisher")
                     || tags.contains("cannoneer");
             // (v414) giáp cung thủ không áp cho tàu; Ballistics / Chemistry của dòng Galley: xem total()

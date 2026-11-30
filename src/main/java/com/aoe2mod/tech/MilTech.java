@@ -64,6 +64,7 @@ public final class MilTech {
         c = c.clone();
         c[0] = Math.max(0, c[0] - foodDiscount(item, techs));
         c[2] = gold(item, c[2], techs);
+        if (techs.contains("light_packs") && QueueItems.tech(item) == null) for (int i = 0; i < 3; i++) c[i] = Math.round(c[i] * 0.9F);   // Light Packs (Nomad): đơn vị rẻ hơn 10%
         if (techs.contains("rapid_training") && QueueItems.tech(item) == null) c[4] = Math.max(1, Math.round(c[4] * 0.8F));   // Rapid Training (Human): huấn luyện nhanh hơn 20%
         return c;
     }

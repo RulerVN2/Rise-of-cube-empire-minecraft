@@ -2413,3 +2413,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Human: Civil Guard (dân +12 máu, +1 giáp, ở Town Center), Rapid Training (huấn luyện nhanh hơn 20%, ở Barracks), Reinforced Frame (vũ khí công thành +25% máu, ở Siege Workshop). Nomad: Tent Expansion (+10 giới hạn dân số, Town Center), Beast Plating (kỵ binh +1 giáp, Blacksmith).
 - Bỏ bonus +10 dân số của Goths (cũ). Vẫn CHƯA làm: Farm House Expansion, Siege Ordnance, Light Packs, Outpost 2/3, Fire Pots, Plunder.
 - Kiểm: dân hiện thanh máu cao hơn sau Civil Guard, thời gian huấn luyện ngắn hơn, giới hạn dân số tăng 10 sau Tent Expansion, Mounted Crossbowman / ngựa có thêm giáp.
+
+## v528 — Thêm 4 công nghệ nữa và test (CHƯA CHẠY TRONG GAME)
+- Human: Siege Ordnance (vũ khí công thành +3 sát thương đạn, Siege Workshop, cấp 3). Nomad: Fire Pots (đá Mounted Catapult bốc lửa, đốt mục tiêu 3 giây, Siege Workshop), Plunder (hạ một đơn vị địch được 3 vàng, Barracks), Light Packs (đơn vị rẻ hơn 10%, Town Center). Chemistry cũng làm đạn bốc lửa đốt mục tiêu.
+- Test mới `newTechTreeIsConsistent`: kiểm mọi tech Human / Nomad có thật, civ này không thấy tech civ kia, tech cũ đã mất, hiệu ứng thu hoạch / mang / chạy / cận chiến / giáp / công thành và Rapid Training đúng.
+- Vẫn CHƯA làm: Farm House Expansion (Human không có thức ăn) và Outpost 2 / 3 (chưa có công trình Outpost).
+- Icon Mounted Catapult: đã là mặt ngựa kèm đá cuội (Mangonel) / cầu lửa (Onager), không cần đổi.
+- Kiểm: Plunder cộng vàng đúng chủ, đá bốc lửa có đốt kẻ địch, Light Packs giảm giá hiển thị.

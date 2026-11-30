@@ -918,5 +918,13 @@
   "tech.aoe2.tent_expansion": "Mở rộng lều",
   "tech.aoe2.tent_expansion.desc": "+10 giới hạn dân số.",
   "tech.aoe2.beast_plating": "Giáp thú",
-  "tech.aoe2.beast_plating.desc": "Kỵ binh: +1 giáp."
+  "tech.aoe2.beast_plating.desc": "Kỵ binh: +1 giáp.",
+  "tech.aoe2.siege_ordnance": "Đạn công thành",
+  "tech.aoe2.siege_ordnance.desc": "Vũ khí công thành: +3 sát thương đạn.",
+  "tech.aoe2.fire_pots": "Bình lửa",
+  "tech.aoe2.fire_pots.desc": "Đá của Mounted Catapult đốt cháy mục tiêu.",
+  "tech.aoe2.plunder": "Cướp bóc",
+  "tech.aoe2.plunder.desc": "Hạ một đơn vị địch được 3 vàng.",
+  "tech.aoe2.light_packs": "Hành lý nhẹ",
+  "tech.aoe2.light_packs.desc": "Đơn vị rẻ hơn 10%."
 }
