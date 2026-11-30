@@ -85,12 +85,22 @@ public final class ArmorEvents {
         return (float) Math.max(0.1D, raw * com.aoe2mod.unit.Balance.mult(at, ar) * com.aoe2mod.unit.Balance.armorFactor(armor));
     }
 
+    /** Sát thương gai của Corpse Wagon trả lại mỗi đòn cận chiến. */
+    public static final float CORPSE_SPIKES = 1.5F;
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDamage(LivingDamageEvent event) {
         LivingEntity v = event.getEntity();
         net.minecraft.world.entity.Entity src = event.getSource().getEntity();
         if ((v instanceof AoeUnitEntity || v instanceof VillagerUnit) && (src instanceof AoeUnitEntity || src instanceof VillagerUnit))
             v.invulnerableTime = 0;      // v543: lính đánh lính không có khung miễn sát thương 0,5 giây của Minecraft (nhiều lính vây một mục tiêu mới đủ sát thương)
+        if (v instanceof AoeUnitEntity wagon && wagon.getUnit().id.equals("corpse_wagon") && src instanceof LivingEntity hitter && hitter != wagon
+                && event.getSource().getDirectEntity() == src && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
+                && !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)
+                && !(hitter instanceof AoeUnitEntity hu && hu.getUnit().isSiege())) {
+            hitter.invulnerableTime = 0;  // v545: gai trước xe Corpse Wagon đâm lại kẻ đánh cận chiến
+            hitter.hurt(wagon.damageSources().thorns(wagon), CORPSE_SPIKES);
+        }
         float[] p = PENDING.remove(event.getEntity());
         if (p == null || p[2] != (float) event.getEntity().level().getGameTime()) return;
         if (p[1] > 0.0F) event.setAmount(p[0] * event.getAmount() / p[1]);

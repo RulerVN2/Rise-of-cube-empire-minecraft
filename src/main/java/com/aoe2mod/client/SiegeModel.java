@@ -26,6 +26,7 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
     private final List<ModelPart> wheels = new ArrayList<>();
     private final List<ModelPart> smallWheels = new ArrayList<>();
     private final List<ModelPart> cloth = new ArrayList<>();
+    private ModelPart lantern;
     private ModelPart base, swing, rock, stringL, stringR, bolt, recoil, tilt, postLf, postRf, postLb, postRb;
     private float recoilZ, boltY;
     private static final java.util.Map<AoeUnitEntity, Float> FORK_START = new java.util.WeakHashMap<>();
@@ -41,6 +42,7 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
         if (root.hasChild("swing")) { swing = root.getChild("swing"); if (swing.hasChild("rock")) rock = swing.getChild("rock"); }
         if (root.hasChild("string_l")) { stringL = root.getChild("string_l"); stringR = root.getChild("string_r"); }
         if (root.hasChild("bolt")) bolt = root.getChild("bolt");
+        if (root.hasChild("lantern")) lantern = root.getChild("lantern");
         if (root.hasChild("tilt")) tilt = root.getChild("tilt");
         if (root.hasChild("post_lf")) { postLf = root.getChild("post_lf"); postRf = root.getChild("post_rf"); postLb = root.getChild("post_lb"); postRb = root.getChild("post_rb"); }
         if (root.hasChild("recoil")) { recoil = root.getChild("recoil"); recoilZ = recoil.z; }
@@ -112,7 +114,13 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
     @Override
     public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
         for (ModelPart c : cloth) c.visible = false;
+        if (lantern != null) lantern.visible = false;
         root.render(ps, vc, light, overlay, r, g, b, a);
+        if (lantern != null) {                                      // v545: đèn lồng Corpse Wagon tự sáng (full bright) cả trong đêm
+            lantern.visible = true;
+            lantern.render(ps, vc, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay, r, g, b, a);
+            lantern.visible = false;
+        }
         if (!cloth.isEmpty()) {                                     // vải: vẽ riêng với màu đội
             int col = teamColor == 0xFFFFFF || teamColor == -1 ? 0xB8322A : teamColor;
             float cr = ((col >> 16) & 255) / 255.0F, cg = ((col >> 8) & 255) / 255.0F, cb = (col & 255) / 255.0F;

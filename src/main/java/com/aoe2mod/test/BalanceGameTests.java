@@ -292,4 +292,23 @@ public class BalanceGameTests {
             h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "trúng đầu zombie mà không bị độc");
         });
     }
+
+    /** v545: đánh cận chiến vào Corpse Wagon thì bị gai đâm lại. */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
+    public static void corpseWagonSpikes(GameTestHelper h) {
+        flat(h);
+        clearDummies(h);
+        UUID[] e = enemies(h, "spikes");
+        AoeUnitEntity w = unit(h, UnitType.CORPSE_WAGON, e[0], 4, new BlockPos(10, 1, 10));
+        AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(11, 1, 12));
+        w.setStance(UnitStance.PASSIVE);
+        foe.setStance(UnitStance.PASSIVE);
+        h.runAfterDelay(5, () -> {
+            float before = foe.getHealth(), wb = w.getHealth();
+            foe.doHurtTarget(w);
+            h.assertTrue(w.getHealth() < wb, "Swordman chém mà xe không mất máu");
+            h.assertTrue(foe.getHealth() < before, "chém Corpse Wagon mà không bị gai đâm lại (" + before + " -> " + foe.getHealth() + ")");
+            h.succeed();
+        });
+    }
 }

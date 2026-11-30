@@ -2522,6 +2522,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
 
+## v545 — Corpse Wagon: đèn lồng tự sáng, gai đâm lại (CHƯA CHẠY TRONG GAME)
+- Ban đêm / trong hang: đèn lồng trên xe vẫn sáng rõ (full bright), phần còn lại tối theo ánh sáng.
+- Cho lính cận chiến địch chém xe: mỗi đòn chúng mất ~1,3 máu (gai 1,5, qua bảng giáp). Đòn bắn xa và máy công thành không bị gai.
+- Kỵ binh (Cavalry) đã tự chém khi địch vào tầm (sửa ở v544).
+
 ## v544 — The Horde: Corpse Wagon V2 (CHƯA CHẠY TRONG GAME)
 - v543 đã xanh: Cavalry nay thắng Crossbowman trong trận tay đôi thật (lỗi tầm đánh khi cưỡi ngựa đã hết).
 - Nhập model Corpse Wagon V2 của GPT: `tools/gen_corpse_wagon.py` -> `client/CorpseWagon.java` (103 cube / 23 part, kích thước lẻ giữ nguyên, xoay X/Y/Z đủ, y-up -> ModelPart: pivot -y, cube -(y+h), đổi dấu góc X/Z). Texture riêng `textures/entity/corpse_wagon.png` 128x216.
