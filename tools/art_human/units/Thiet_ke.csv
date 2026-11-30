@@ -1,0 +1,9 @@
+﻿id,tên,mob gốc,khối riêng / màu
+worker,Worker,Villager,CREST; navy + hide
+swordsman,Swordsman,Villager,PAULDRON; navy + iron
+musketeer,Musketeer,Villager,"CREST, CAPE; navy + cream"
+rocket_soldier,Rocket Soldier,Villager,PAULDRON; hide + brass
+cavalry,Cavalry,Villager,"PAULDRON, CAPE; navy + iron"
+field_medic,Field Medic,Villager,"CREST, TASSET; cream + hide"
+iron_golem,Iron Golem,Iron Golem,"PAULDRON, TASSET; cream + iron"
+cannon,Cannon,Cuboid model,

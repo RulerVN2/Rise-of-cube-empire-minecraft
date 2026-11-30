@@ -1,0 +1,51 @@
+{
+  "units": "minecraft_pixels",
+  "attachment": "body",
+  "parts": {
+    "base": {
+      "parent": null,
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0.2
+      ]
+    }
+  },
+  "cubes": [
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 3,
+      "y": -6,
+      "z": 4,
+      "w": 1,
+      "h": 20,
+      "d": 1,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "raider_back_spear_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 2,
+      "y": 14,
+      "z": 3.5,
+      "w": 3,
+      "h": 4,
+      "d": 2,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "raider_back_spear_128x216.png"
+    }
+  ]
+}

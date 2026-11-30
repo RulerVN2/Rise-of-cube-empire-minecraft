@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -148,7 +149,34 @@ public final class VanillaIcons {
     }
 
     /** Vẽ icon đơn vị Human / Nomad (theo civ đang chơi); false nếu chưa có ánh xạ. */
+    /** Icon đầu 32x32 do GPT vẽ (textures/gui/unit_head/<art>_head.png): id đơn vị tạm theo civ -> tên bản vẽ mới. */
+    private static final Map<String, String> HUMAN_HEAD = new HashMap<>();
+    private static final Map<String, String> NOMAD_HEAD = new HashMap<>();
+    private static final Map<String, ResourceLocation> HEAD_TEX = new HashMap<>();
+
+    static {
+        for (String u : new String[]{"militia", "man_at_arms", "long_swordsman"}) HUMAN_HEAD.put(u, "swordsman");
+        for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN_HEAD.put(u, "cavalry");
+        HUMAN_HEAD.put("villager", "worker");  HUMAN_HEAD.put("ashigaru", "musketeer");
+        HUMAN_HEAD.put("hand_cannoneer", "rocket_soldier");  HUMAN_HEAD.put("monk", "field_medic");
+        HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
+        for (String u : new String[]{"militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
+        NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
+        NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
+        NOMAD_HEAD.put("monk", "summoner");
+        for (String u : new String[]{"battering_ram", "capped_ram"}) NOMAD_HEAD.put(u, "rhino_ram");
+    }
+
+    private static boolean drawHeadPng(GuiGraphics g, String art, int x, int y, int size) {
+        if (art == null) return false;
+        ResourceLocation tex = HEAD_TEX.computeIfAbsent(art, a -> new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/unit_head/" + a + "_head.png"));
+        g.blit(tex, x, y, size, size, 0.0F, 0.0F, 32, 32, 32, 32);
+        return true;
+    }
+
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
+        boolean nomadCiv = "nomad".equals(com.aoe2mod.tech.ClientTech.civ);
+        if (drawHeadPng(g, (nomadCiv ? NOMAD_HEAD : HUMAN_HEAD).get(unitId), x, y, size)) return true;
         if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
             Badge b = NOMAD_UNIT.get(unitId);
             if (b != null) {

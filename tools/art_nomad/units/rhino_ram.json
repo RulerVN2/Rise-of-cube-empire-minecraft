@@ -1,0 +1,234 @@
+{
+  "units": "minecraft_pixels",
+  "axes": {
+    "x": "right",
+    "y": "up from feet",
+    "z": "back; front=-z"
+  },
+  "parts": {
+    "base": {
+      "parent": null,
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "cloth_saddle": {
+      "parent": "base",
+      "at": [
+        0,
+        27,
+        -1
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "cubes": [
+    {
+      "part": "base",
+      "material": "bronze",
+      "x": -9,
+      "y": 27,
+      "z": -8,
+      "w": 18,
+      "h": 1,
+      "d": 17,
+      "uv": [
+        0,
+        128
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -10,
+      "y": 28,
+      "z": -9,
+      "w": 2,
+      "h": 2,
+      "d": 19,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 8,
+      "y": 28,
+      "z": -9,
+      "w": 2,
+      "h": 2,
+      "d": 19,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -8,
+      "y": 28,
+      "z": -9,
+      "w": 16,
+      "h": 2,
+      "d": 2,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -8,
+      "y": 28,
+      "z": 8,
+      "w": 16,
+      "h": 2,
+      "d": 2,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -7,
+      "y": 28,
+      "z": -5,
+      "w": 14,
+      "h": 1,
+      "d": 10,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "bronze",
+      "x": -10.3,
+      "y": 19,
+      "z": -5,
+      "w": 1,
+      "h": 10,
+      "d": 2,
+      "uv": [
+        0,
+        128
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "bronze",
+      "x": 9.3,
+      "y": 19,
+      "z": -5,
+      "w": 1,
+      "h": 10,
+      "d": 2,
+      "uv": [
+        0,
+        128
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -9,
+      "y": 28,
+      "z": -6,
+      "w": 1,
+      "h": 2,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 8,
+      "y": 28,
+      "z": -6,
+      "w": 1,
+      "h": 2,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -9,
+      "y": 28,
+      "z": 5,
+      "w": 1,
+      "h": 2,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 8,
+      "y": 28,
+      "z": 5,
+      "w": 1,
+      "h": 2,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "rhino_ram_128x216.png"
+    },
+    {
+      "part": "cloth_saddle",
+      "material": "cloth",
+      "x": -7,
+      "y": 0,
+      "z": -4,
+      "w": 14,
+      "h": 0.3,
+      "d": 2,
+      "uv": [
+        0,
+        184
+      ],
+      "texture": "rhino_ram_128x216.png"
+    }
+  ],
+  "attachment": "vanilla Ravager root at feet; saddle-only model; mob rendered separately"
+}

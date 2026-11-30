@@ -1,0 +1,8 @@
+﻿id,tên,mob gốc,khối riêng / màu
+slave,Slave,Villager,
+axeman,Axeman,Vindicator,PAULDRON; hide + iron
+crossbowman,Crossbowman,Pillager,"PAULDRON, CAPE; hide + bone"
+mounted_crossbowman,Mounted Crossbowman,Pillager,"PAULDRON, CAPE; red + hide"
+summoner,Summoner,Evoker,"HORN, CAPE; dark + red"
+raider,Raider,Pillager,TASSET; hide + red
+rhino_ram,Rhino Ram,Ravager,

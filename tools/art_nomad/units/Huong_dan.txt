@@ -1,0 +1,34 @@
+BỘ ĐƠN VỊ Nomad · Minecraft Java 1.20.1
+
+Tệp phẳng theo ID trong Thiet_ke.csv. ID Human swordsman dùng chính tả mới trong Word, khác swordman của bộ icon cũ. Nomad không bao gồm Mounted Catapult vì đã làm riêng.
+
+_skin.png là skin 64×64 cho mob đã ghi trong CSV. Iron Golem dùng skin 128×128. Ravager Java 1.20.1 gốc thực tế dùng atlas128×128. rhino_ram_overlay_vanilla.png là lớp phủ128×128 nên dùng với renderer gốc. rhino_ram_overlay.png128×64 theo kích thước trong Word chỉ là nửa trên, cần importer riêng nếu chọn bản này; không dùng trực tiếp lên Ravager vanilla. Những tệp đầu mặt không dựng bằng khung Villager cho Golem và Ravager. Icon _head 32×32 nền trong, thiết kế để đọc ở 16×16. Đây là icon pixel-art riêng đi theo mũ/mặt của từng đơn vị.
+
+Hai layer giáp 128×64 dùng UV armor cổ điển. Mảng màu phe ở base giữ xanh navy/kem hoặc đỏ gạch/nâu cố định. Overlay xám ngà chỉ chứa dải vải tay và mẩu vải thắt lưng để renderer nhân màu đội. Slave chỉ dùng màu cố định và băng đỏ cổ tay. Khi dựng trên mob gốc cần skin renderer tương ứng; các layer armor phụ thuộc renderer giáp đang dùng trong mod. Không nhân màu lên toàn bộ skin.
+
+_extra.png theo đúng atlas phụ 64×96 nhân đôi:
+PAULDRON UV (0,0), hộp 6×4×6, dùng cho hai vai.
+CREST UV (0,12), hộp 2×5×10, gắn đầu.
+HORN UV (0,40), hộp 2×6×2, hai bên đầu.
+CAPE UV (0,52), hộp 10×16×1, gắn sau thân.
+TASSET UV (0,72), hộp 10×5×6, dùng làm túi/váy hông.
+Tọa độ UV trên tính theo atlas 64×96; nhân 2 khi đọc PNG128×192. Slot đã dùng được ghi trong CSV, slot khác trong suốt.
+PAULDRON của Crossbowman là lông xương màu ngà; Summoner có hai sừng xương. CREST của Musketeer chỉ là mào hộp trên đầu với họa tiết mũ; kiểu ba góc thật cần nhiều hộp, không có mặt tam giác trong bộ này. Vải rách biểu diễn bằng nét màu trên skin, không có mesh tưa dạng cong.
+CAPE có dải xám ngà rất hẹp ở mép để dùng màu đội; các texel đỏ/xanh trên phần còn lại là màu cố định. Cần mask hoặc tách mặt khi nhuộm extra, không tô toàn bộ part CAPE.
+
+Đơn vị cưỡi có skin ngựa vanilla64×64 và horse_armor64×64 riêng. Da/yên/thảm là màu phe cố định.
+
+Cannon có model JSON theo cùng schema Mounted Catapult: parts, cubes, material, uv, texture; y lên, z âm trước. recoil chứa nòng, cloth_flag chứa cờ xám ngà. Rhino Ram JSON chỉ là bộ yên và phụ kiện gắn với Ravager vanilla, root đặt tại gốc chân. Nhuộm riêng part cloth_saddle. Không vẽ lại toàn bộ Ravager trong model yên.
+Raider có raider_back_spear.json và texture128×216, gắn sau body. raider_back_spear.png là sprite vật phụ, vật chính vẫn là đuốc. Gợi ý các trục gắn cần đối chiếu rig trong mod.
+Iron Golem dùng PAULDRON và TASSET (làm ba lô), người tích hợp đặt pivot phù hợp vai/lưng Golem thay vì pivot humanoid mặc định.
+
+Phần kiểm tra đã chạy:
+- Mỗi ID có đủ các tệp áp dụng được, PNG đúng kích thước và mở giải mã được.
+- Icon đầu, vũ khí và khiên có nền trong suốt.
+- Lớp nhuộm giáp chỉ có màu xám ngà.
+- Model cube đều có part và UV nằm trong kích thước texture; số cube <=120.
+- ZIP mở lại và CRC khớp.
+
+Chưa chạy import_armor_batch.py vì chưa có script hoặc repo mod. Chưa thử trong Minecraft. Cần kiểm tra pivot phụ kiện, yên Ravager, góc cầm đồ, cape khi cưỡi và shader nhuộm đội khi tích hợp. Ảnh concept trong chat là tham chiếu thẩm mỹ; PNG và JSON trong gói là dữ liệu để nhập và thử.
+
+Các khuôn mặt mob và UV tham chiếu dựa trên texture Minecraft Java1.20.1, những mảng trang phục, phụ kiện và item được thiết kế lại cho hai phe.

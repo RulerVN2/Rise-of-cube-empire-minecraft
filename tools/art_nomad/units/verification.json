@@ -1,0 +1,38 @@
+{
+  "units": {
+    "slave": {
+      "required_files": 5,
+      "mob": "Villager"
+    },
+    "axeman": {
+      "required_files": 6,
+      "mob": "Vindicator"
+    },
+    "crossbowman": {
+      "required_files": 6,
+      "mob": "Pillager"
+    },
+    "mounted_crossbowman": {
+      "required_files": 8,
+      "mob": "Pillager"
+    },
+    "summoner": {
+      "required_files": 6,
+      "mob": "Evoker"
+    },
+    "raider": {
+      "required_files": 6,
+      "mob": "Pillager"
+    },
+    "rhino_ram": {
+      "required_files": 5,
+      "mob": "Ravager",
+      "cubes": 13
+    },
+    "raider_back_spear": {
+      "cubes": 2
+    }
+  },
+  "tested_in_minecraft": false,
+  "import_script_tested": false
+}

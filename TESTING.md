@@ -2425,3 +2425,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Model GPT bản 2: 118 khối hộp, 37 part. Thêm bờm và đuôi đen, đầu ngựa tách riêng (`horse_*_head`), dây kéo da nối ngực ngựa vào khung (3 đoạn, xoay nhẹ), cờ đỏ trên cột gỗ (`cloth_flag`, nhuộm theo đội), đinh sắt và ván sàn. Texture ngựa có mắt trắng, dây cương, yên và thảm đỏ.
 - Cờ nằm dưới `base` trong dữ liệu nên bộ sinh đưa nó lên part gốc (cộng toạ độ) để vẽ riêng được màu đội.
 - Kiểm: dây kéo có nối đúng ngực ngựa không, cờ và hai vải cloth_l / cloth_r nhuộm đúng màu đội, bờm và đuôi hiện đen, chân ngựa vẫn vung khi đi.
+
+## v530 — Icon đầu đơn vị Human và Nomad do GPT vẽ (CHƯA CHẠY TRONG GAME)
+- Nhận bộ Human_Units và Nomad_Units của GPT (15 icon đầu 32×32, skin, giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider). Mọi tệp gốc lưu ở `tools/art_human/units/` và `tools/art_nomad/units/`.
+- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Crossbowman, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
+- CHƯA dùng: skin, lớp giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider, vũ khí cầm tay. Lý do: renderer hiện vẽ lính bằng model Zombie, skin Villager / Illager của GPT dùng UV khác, cần model riêng cho từng mob gốc; và texture giáp / skin đang đặt theo id đơn vị cũ, dùng chung giữa hai civ.
+- Kiểm: icon đầu rõ ở 16×16 trong bảng huấn luyện, bảng cây công nghệ và bảng chọn civ; civ nào hiện đúng đầu civ đó.

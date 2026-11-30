@@ -1,0 +1,39 @@
+{
+  "units": {
+    "worker": {
+      "required_files": 6,
+      "mob": "Villager"
+    },
+    "swordsman": {
+      "required_files": 7,
+      "mob": "Villager"
+    },
+    "musketeer": {
+      "required_files": 6,
+      "mob": "Villager"
+    },
+    "rocket_soldier": {
+      "required_files": 6,
+      "mob": "Villager"
+    },
+    "cavalry": {
+      "required_files": 9,
+      "mob": "Villager"
+    },
+    "field_medic": {
+      "required_files": 6,
+      "mob": "Villager"
+    },
+    "iron_golem": {
+      "required_files": 3,
+      "mob": "Iron Golem"
+    },
+    "cannon": {
+      "required_files": 4,
+      "mob": "Cuboid model",
+      "cubes": 19
+    }
+  },
+  "tested_in_minecraft": false,
+  "import_script_tested": false
+}
