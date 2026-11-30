@@ -3,6 +3,7 @@ package com.aoe2mod.client;
 import com.aoe2mod.Aoe2Mod;
 import com.aoe2mod.entity.VillagerUnit;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -12,14 +13,34 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Aoe2Mod.MODID, "textures/entity/villager.png");
 
+    private final VillagerModel zombieModel;
+    private final VillagerModel villagerModel;
+
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
+        this.zombieModel = this.model;
+        ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
+        this.villagerModel = vr == null ? null : new VillagerModel(vr);
+        UnitArt.villagerOk = vr != null;
         this.addLayer(new TeamBandLayer<>(this, true));
+    }
+
+    /** Worker (Human) / Slave (Nomad) dùng khung Villager vanilla; phe chưa rõ giữ khung và skin cũ. */
+    @Override
+    public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
+                       net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
+        this.model = villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;
+        try {
+            super.render(entity, yaw, partialTick, pose, buffer, light);
+        } finally {
+            this.model = zombieModel;
+        }
     }
 
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
-        return TEXTURE;
+        ResourceLocation skin = UnitArt.villagerSkin(entity.civId());
+        return skin != null ? skin : TEXTURE;
     }
 
     /** Trong chế độ RTS đơn vị to hơn một chút để dễ chọn / điều khiển (như RoN). */

@@ -83,8 +83,11 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     /** Civ của chủ (lưu để bonus kinh tế còn hiệu lực khi chủ offline). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_CIV =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(VillagerUnit.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
     private String civId = "";
-    public String civId() { return civId; }
+    private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
+    public String civId() { return level().isClientSide ? entityData.get(DATA_CIV) : civId; }
     private boolean teamFarm;          // chủ hoặc đồng minh là Chinese (bonus đồng đội), cập nhật trong refreshEcon
 
     /** Sức mang tối đa hiện tại (Wheelbarrow, Hand Cart). */
@@ -99,7 +102,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         net.minecraft.server.level.ServerPlayer ownerPlayer = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
         if (ownerPlayer != null) {                      // chủ đang online: cập nhật civ (đổi civ sau khi dân làng đã ra đời)
             com.aoe2mod.civ.Civ c = com.aoe2mod.civ.CivData.getCiv(ownerPlayer);
-            civId = c == null ? "" : c.id;
+            setCiv(c == null ? "" : c.id);
         }
         teamFarm = owner != null && com.aoe2mod.civ.TeamBonus.has(sl.getServer(), owner, "chinese");
         boolean loom = econTechs.contains("civil_guard");
@@ -158,6 +161,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         super.defineSynchedData();
         this.entityData.define(DATA_OWNER, Optional.empty());
         this.entityData.define(DATA_PROFESSION, Profession.IDLE.ordinal());
+        this.entityData.define(DATA_CIV, "");
         this.entityData.define(DATA_CARRY, 0);
         this.entityData.define(DATA_ACTIVITY, ACT_IDLE);
         this.entityData.define(DATA_PROGRESS, 0);
@@ -185,7 +189,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         this.scenarioSlot = tag.getInt("ScenarioSlot");
         this.entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
         setProfession(Profession.byOrdinal(tag.getInt("Profession")));
-        civId = tag.getString("Civ");
+        setCiv(tag.getString("Civ"));
         carried = tag.getInt("Carried");
         farmOrder = tag.contains("FarmOrder") ? BlockPos.of(tag.getLong("FarmOrder")) : null;
         farmPlot = tag.contains("FarmPlot") ? BlockPos.of(tag.getLong("FarmPlot")) : null;
@@ -224,7 +228,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), prevOwner, player == null ? null : player.getUUID(), getUUID());
         }
         com.aoe2mod.civ.Civ ownerCiv = player == null ? null : com.aoe2mod.civ.CivData.getCiv(player);
-        civId = ownerCiv == null ? "" : ownerCiv.id;
+        setCiv(ownerCiv == null ? "" : ownerCiv.id);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.civ.TeamColors.join(this, sp);
     }
 
@@ -237,7 +241,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), null, owner, getUUID());
             com.aoe2mod.civ.TeamColors.joinColor(this, sl.getServer(), color);
         }
-        civId = civ == null ? "" : civ.id;
+        setCiv(civ == null ? "" : civ.id);
     }
 
     public Profession getProfession() { return Profession.byOrdinal(this.entityData.get(DATA_PROFESSION)); }

@@ -104,7 +104,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Nullable private BlockPos garrisonCore;
     private int garrisonRam = -1;
     private int garrisonUntil;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_CIV =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(AoeUnitEntity.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
     private String civId = "";
+
+    /** Đặt nền văn minh và đồng bộ xuống client (để vẽ đúng skin theo phe). */
+    private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
     private double civRange;
     private double civRate;
     /** Cộng thêm từ công nghệ Blacksmith của chủ (đạn, tầm bắn); đòn cận chiến và giáp đi qua attribute. */
@@ -155,6 +160,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_PLANTED, false);
         this.entityData.define(DATA_STANCE, com.aoe2mod.unit.UnitStance.AGGRESSIVE.ordinal());
         this.entityData.define(DATA_PACK, 0);
+        this.entityData.define(DATA_CIV, "");
     }
 
     @Override
@@ -182,7 +188,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.rally = tag.contains("Rally") ? net.minecraft.core.BlockPos.of(tag.getLong("Rally")) : null;
         this.buildSite = tag.contains("BuildSite") ? net.minecraft.core.BlockPos.of(tag.getLong("BuildSite")) : null;
         this.scenarioSlot = tag.getInt("ScenarioSlot");
-        this.civId = tag.getString("Civ");
+        setCiv(tag.getString("Civ"));
         this.mountDone = tag.getBoolean("MountDone");
         riders.load(tag);
         applyCivBonuses(false);
@@ -203,7 +209,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), null, owner, getUUID());
             com.aoe2mod.civ.TeamColors.joinColor(this, sl.getServer(), color);
         }
-        this.civId = civ == null ? "" : civ.id;
+        setCiv(civ == null ? "" : civ.id);
         applyCivBonuses(true);
         refreshSmith();
         Player op = this.level().getPlayerByUUID(owner);
@@ -340,7 +346,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             com.aoe2mod.pop.PopData.retarget(sl.getServer(), prevOwner, player == null ? null : player.getUUID(), getUUID());
         }
         Civ civ = player == null ? null : CivData.getCiv(player);
-        this.civId = civ == null ? "" : civ.id;
+        setCiv(civ == null ? "" : civ.id);
         applyCivBonuses(true);
         refreshSmith();
         dyeGear();
@@ -354,7 +360,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.set(DATA_COMMAND, old.entityData.get(DATA_COMMAND));
         this.entityData.set(DATA_STANCE, old.entityData.get(DATA_STANCE));
         this.rally = old.rally;
-        this.civId = old.civId;
+        setCiv(old.civId);
         if (old.hasCustomName()) setCustomName(old.getCustomName());
         applyCivBonuses(false);
         refreshSmith();
@@ -701,7 +707,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     /** Id nền văn minh của chủ ("" nếu không có). */
-    public String getCivId() { return civId; }
+    public String getCivId() { return level().isClientSide ? entityData.get(DATA_CIV) : civId; }
 
     private int highlanderHits;
     private int highlanderDelay;

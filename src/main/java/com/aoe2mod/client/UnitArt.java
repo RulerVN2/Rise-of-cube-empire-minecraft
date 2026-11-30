@@ -1,0 +1,63 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.entity.AoeUnitEntity;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Bản vẽ mới của Human / Nomad (GPT): id đơn vị hiện tại (tạm) + phe -> tên bản vẽ và khung mob gốc.
+ * ILLAGER: skin theo UV Pillager / Vindicator / Evoker (Nomad). VILLAGER: skin theo UV Villager (Human, Slave).
+ * Skin nằm ở textures/entity/unit/art/<tên>_skin.png. Đơn vị chưa có bản vẽ dùng skin cũ.
+ */
+public final class UnitArt {
+    private UnitArt() {}
+
+    public enum Frame { ILLAGER, VILLAGER }
+
+    public record Art(String name, Frame frame, ResourceLocation skin) {}
+
+    private static final Map<String, Art> HUMAN = new HashMap<>();
+    private static final Map<String, Art> NOMAD = new HashMap<>();
+
+    private static Art art(String name, Frame f) {
+        return new Art(name, f, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"));
+    }
+
+    static {
+        Art sword = art("swordsman", Frame.VILLAGER), cav = art("cavalry", Frame.VILLAGER);
+        for (String u : new String[]{"militia", "man_at_arms", "long_swordsman"}) HUMAN.put(u, sword);
+        for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN.put(u, cav);
+        HUMAN.put("ashigaru", art("musketeer", Frame.VILLAGER));
+        HUMAN.put("hand_cannoneer", art("rocket_soldier", Frame.VILLAGER));
+        HUMAN.put("monk", art("field_medic", Frame.VILLAGER));
+        Art axe = art("axeman", Frame.ILLAGER);
+        for (String u : new String[]{"militia", "man_at_arms"}) NOMAD.put(u, axe);
+        NOMAD.put("crossbowman", art("crossbowman", Frame.ILLAGER));
+        NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
+        NOMAD.put("raider", art("raider", Frame.ILLAGER));
+        NOMAD.put("monk", art("summoner", Frame.ILLAGER));
+    }
+
+    /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
+    public static volatile boolean illagerOk, villagerOk;
+
+    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : villagerOk; }
+
+    /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
+    public static Art of(AoeUnitEntity e) {
+        String civ = e.getCivId();
+        Art a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : null;
+        return a != null && frameOk(a.frame()) ? a : null;
+    }
+
+    /** Skin dân làng theo phe: Worker (Human) hoặc Slave (Nomad); null nếu phe chưa rõ. */
+    public static ResourceLocation villagerSkin(String civ) {
+        if (!villagerOk) return null;
+        if ("human".equals(civ)) return art("worker", Frame.VILLAGER).skin();
+        if ("nomad".equals(civ)) return art("slave", Frame.VILLAGER).skin();
+        return null;
+    }
+}

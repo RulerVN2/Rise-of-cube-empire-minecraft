@@ -1,0 +1,66 @@
+package com.aoe2mod.client;
+
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Ghép khung mob vanilla (đã nướng sẵn, nên đúng hình học và UV gốc) thành bộ phận theo tên của HumanoidModel
+ * (head, hat, body, right_arm, left_arm, right_leg, left_leg) để dùng chung các tư thế của AoeUnitModel / VillagerModel.
+ * Illager: lấy nguyên tay riêng của Pillager (ẩn tay khoanh). Villager: không có tay riêng nên thêm hai tay 4x8x4 theo UV tay Villager.
+ */
+public final class ArtModels {
+    private ArtModels() {}
+
+    /** Gốc kiểu Illager từ root đã nướng của ModelLayers.PILLAGER (hoặc VINDICATOR / EVOKER). */
+    public static ModelPart illagerRoot(ModelPart baked) {
+        try {
+            return illagerRoot0(baked);
+        } catch (RuntimeException ex) {
+            System.err.println("[aoe2] không ghép được khung Illager, dùng skin cũ: " + ex);
+            return null;
+        }
+    }
+
+    private static ModelPart illagerRoot0(ModelPart baked) {
+        ModelPart head = baked.getChild("head");
+        ModelPart hat = head.getChild("hat");
+        hat.visible = true;
+        return new ModelPart(List.of(), Map.of(
+                "head", head, "hat", hat, "body", baked.getChild("body"),
+                "right_arm", baked.getChild("right_arm"), "left_arm", baked.getChild("left_arm"),
+                "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
+    }
+
+    /** Gốc kiểu Villager từ root đã nướng của ModelLayers.VILLAGER, kèm hai tay thẳng theo UV tay Villager (44,22). */
+    public static ModelPart villagerRoot(ModelPart baked) {
+        try {
+            return villagerRoot0(baked);
+        } catch (RuntimeException ex) {
+            System.err.println("[aoe2] không ghép được khung Villager, dùng skin cũ: " + ex);
+            return null;
+        }
+    }
+
+    private static ModelPart villagerRoot0(ModelPart baked) {
+        ModelPart head = baked.getChild("head");
+        ModelPart hat = head.getChild("hat");
+        hat.visible = true;
+        if (hat.hasChild("hat_rim")) hat.getChild("hat_rim").visible = false;       // vành mũ phẳng của Villager vanilla: ẩn
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(44, 22).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F),
+                PartPose.offset(-5.0F, 2.0F, 0.0F));
+        mesh.getRoot().addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(44, 22).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F),
+                PartPose.offset(5.0F, 2.0F, 0.0F));
+        ModelPart arms = LayerDefinition.create(mesh, 64, 64).bakeRoot();
+        return new ModelPart(List.of(), Map.of(
+                "head", head, "hat", hat, "body", baked.getChild("body"),
+                "right_arm", arms.getChild("right_arm"), "left_arm", arms.getChild("left_arm"),
+                "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
+    }
+}

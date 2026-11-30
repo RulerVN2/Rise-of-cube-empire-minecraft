@@ -2435,3 +2435,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v531 — Icon Outpost 2 / Outpost 3 cho Nomad (CHƯA CHẠY TRONG GAME)
 - Với Nomad, công nghệ Guard Tower hiện icon Outpost 2 và Keep hiện icon Outpost 3 (cùng cơ chế mở tháp như Human: Watch Tower → Guard Tower → Keep). Tên chữ vẫn là Guard Tower / Keep cho tới khi đổi tên id ở bước cuối.
 - Kiểm: bảng nghiên cứu University của Nomad có icon Outpost đúng, Human vẫn dùng icon cũ.
+
+## v532 — Skin mới của Human và Nomad trên mob thật (CHƯA CHẠY TRONG GAME, nhiều rủi ro hiển thị)
+- Phe của lính và dân làng nay được đồng bộ xuống client (trường mới `DATA_CIV`).
+- Nomad: Axeman (militia / man_at_arms), Crossbowman, Mounted Crossbowman, Raider, Summoner (monk) vẽ trên khung Pillager vanilla (ghép từ khung đã nướng, ẩn tay khoanh), skin `textures/entity/unit/art/<tên>_skin.png`. Slave (dân làng Nomad) và Human (Swordsman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Worker) vẽ trên khung Villager vanilla với hai tay thẳng 4×8×4 do mod thêm.
+- Đơn vị có skin mới thì TẮT giáp cũ và khối riêng cũ (skin mới đã gồm trang phục). Đơn vị chưa có bản vẽ (kể cả Rhino Ram, Cannon, Iron Golem) giữ nguyên.
+- Nếu ghép khung lỗi thì mod ghi log `[aoe2] không ghép được khung ...` và dùng skin cũ, không sập game.
+- CHƯA làm: lớp giáp 128×64, khối riêng (vai, sừng, áo choàng...), model Cannon, yên Rhino Ram, giáo Raider, vũ khí cầm tay mới, ngựa mới cho đơn vị cưỡi.
+- Kiểm: mỗi lính hiện đúng skin theo phe; đầu, mũi, thân, chân không lệch UV (mặt mũi còn nguyên); tay cầm vũ khí đúng chỗ (tay Villager chỉ dài 8 px nên vật cầm hơi cao); tư thế đánh, đi, cưỡi ngựa vẫn bình thường; đổi giữa Human và Nomad trong cùng thế giới không lẫn skin.

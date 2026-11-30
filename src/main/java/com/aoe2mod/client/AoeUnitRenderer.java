@@ -3,6 +3,7 @@ package com.aoe2mod.client;
 import com.aoe2mod.Aoe2Mod;
 import com.aoe2mod.entity.AoeUnitEntity;
 import net.minecraft.client.model.HumanoidArmorModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -14,16 +15,59 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit.png");
 
+    private final AoeUnitModel zombieModel;
+    private final AoeUnitModel illagerModel;
+    private final AoeUnitModel villagerModel;
+
     public AoeUnitRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new AoeUnitModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
+        this.zombieModel = this.model;
+        ModelPart ir = ArtModels.illagerRoot(ctx.bakeLayer(ModelLayers.PILLAGER));
+        ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
+        this.illagerModel = ir == null ? null : new AoeUnitModel(ir);
+        this.villagerModel = vr == null ? null : new AoeUnitModel(vr);
+        UnitArt.illagerOk = ir != null;
+        UnitArt.villagerOk = vr != null;
         this.layers.removeIf(l -> l instanceof net.minecraft.client.renderer.entity.layers.ItemInHandLayer);
         this.addLayer(new UnitHandLayer(this, ctx.getItemInHandRenderer()));
-        this.addLayer(new ExtraGearLayer(this, ctx.bakeLayer(ExtraGearLayer.LAYER)));
+        // Đơn vị đã có bản vẽ mới thì bỏ khối riêng và giáp cũ (bản vẽ mới đã gồm trang phục)
+        this.addLayer(new GatedLayer(this, new ExtraGearLayer(this, ctx.bakeLayer(ExtraGearLayer.LAYER))));
         this.addLayer(new TeamBandLayer<>(this, false));
-        this.addLayer(new HumanoidArmorLayer<>(this,
+        this.addLayer(new GatedLayer(this, new HumanoidArmorLayer<>(this,
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),
-                ctx.getModelManager()));
+                ctx.getModelManager())));
+    }
+
+    /** Chọn khung mob theo bản vẽ của lính (Illager / Villager / khung Zombie cũ) rồi vẽ như thường. */
+    @Override
+    public void render(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
+                       net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
+        UnitArt.Art art = UnitArt.of(entity);
+        this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : villagerModel;
+        try {
+            super.render(entity, yaw, partialTick, pose, buffer, light);
+        } finally {
+            this.model = zombieModel;
+        }
+    }
+
+    /** Bọc một lớp vẽ: chỉ vẽ cho đơn vị CHƯA có bản vẽ mới. */
+    private static final class GatedLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> {
+        private final net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> inner;
+
+        GatedLayer(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, AoeUnitModel> parent,
+                   net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> inner) {
+            super(parent);
+            this.inner = inner;
+        }
+
+        @Override
+        public void render(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffer, int light,
+                           AoeUnitEntity e, float limbSwing, float limbSwingAmount, float partialTick, float age, float yaw, float pitch) {
+            if (UnitArt.of(e) != null) return;
+            inner.render(pose, buffer, light, e, limbSwing, limbSwingAmount, partialTick, age, yaw, pitch);
+        }
     }
 
     private static final java.util.Map<String, ResourceLocation> SKINS = new java.util.HashMap<>();
@@ -31,6 +75,8 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     /** Skin riêng cho từng loại lính (textures/entity/unit/<id>.png). */
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) {
+        UnitArt.Art art = UnitArt.of(entity);
+        if (art != null) return art.skin();
         return SKINS.computeIfAbsent(entity.getUnit().id,
                 id -> new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/" + id + ".png"));
     }
