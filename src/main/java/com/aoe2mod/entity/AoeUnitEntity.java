@@ -140,8 +140,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public static AttributeSupplier.Builder createAttributes(UnitType unit) {
         boolean ship = unit.tags.contains("ship");
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, unit.health)
-                .add(Attributes.MOVEMENT_SPEED, unit.speed)
+                .add(Attributes.MAX_HEALTH, com.aoe2mod.unit.Balance.has(unit.id) ? com.aoe2mod.unit.Balance.of(unit.id).hp() : unit.health)      // v540: bảng cân bằng
+                .add(Attributes.MOVEMENT_SPEED, com.aoe2mod.unit.Balance.has(unit.id) ? com.aoe2mod.unit.Balance.of(unit.id).speed() : unit.speed)
                 .add(Attributes.ATTACK_DAMAGE, (ship || unit.tags.contains("golem")) && !unit.isRanged() ? unit.projDamage : 1.0D)       // lính: cộng thêm sát thương của vũ khí cầm tay; tàu cận chiến (v414): projDamage là sát thương mỗi đòn
                 .add(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), 0.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
@@ -424,6 +424,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         double eq = equipmentArmor();
         int[] t = com.aoe2mod.unit.BaseArmor.of(getUnit().id);
         double m = t != null ? t[0] : (isWagon() ? WAGON_ARMOR : eq), p = t != null ? t[1] : (isWagon() ? WAGON_ARMOR : eq);
+        var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
+        if (bal != null) { m = bal.armor(); p = bal.armor(); }                  // v540: một điểm giáp như Warcraft 3 (loại giáp tính ở ArmorEvents)
         double cm = m - eq;
         if (cm == baseArmorM && p == baseArmorP && getAttribute(Attributes.ARMOR) != null && getAttribute(Attributes.ARMOR).getModifier(BASE_ARMOR_M) != null) return;
         baseArmorM = cm;
@@ -1112,6 +1114,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         equip(EquipmentSlot.LEGS, getUnit().armor + "_leggings");
         equip(EquipmentSlot.FEET, getUnit().armor + "_boots");
         for (EquipmentSlot slot : EquipmentSlot.values()) setDropChance(slot, 0.0F);
+        applyBalanceMelee();
         dyeGear();
     }
 
@@ -1126,6 +1129,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             ItemStack stack = getItemBySlot(slot);
             if (stack.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem d) d.setColor(stack, rgb);
         }
+    }
+
+    /** v540: sát thương cận chiến mỗi đòn = bảng cân bằng (trừ phần vũ khí cầm tay đã cộng sẵn); công nghệ / civ vẫn cộng thêm bằng modifier riêng. */
+    private void applyBalanceMelee() {
+        var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
+        var attr = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (bal == null || bal.range() > 0 || getUnit().isSiege() || attr == null) return;
+        double weapon = 0.0D;
+        ItemStack w = getMainHandItem();
+        for (AttributeModifier m : w.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE)) weapon += m.getAmount();
+        attr.setBaseValue(bal.dmg() - weapon);
     }
 
     private void equip(EquipmentSlot slot, String itemName) {

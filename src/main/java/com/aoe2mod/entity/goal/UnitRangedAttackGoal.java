@@ -41,7 +41,7 @@ public class UnitRangedAttackGoal extends Goal {
 
     /** Tick (cooldown còn lại) tại đó bắt đầu kéo cung / lên dây nỏ: cung 20 tick như vanilla; nỏ lên dây 20 tick rồi giữ đạn 6 tick trước khi bắn. */
     private int lead() {
-        int iv = Math.max(8, type.shootInterval);
+        int iv = Math.max(8, com.aoe2mod.unit.Balance.interval(type));
         return crossbow() ? Math.min(26, iv - 2) : Math.min(20, iv - 2);
     }
 
@@ -81,7 +81,7 @@ public class UnitRangedAttackGoal extends Goal {
         LivingEntity target = unit.getTarget();
         if (target == null) return;
         boolean shotgun = shotgun();
-        float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : type.range() + (float) unit.getCivRange();      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
         double dist = unit.distanceToSqr(target);
         boolean sees = unit.getSensing().hasLineOfSight(target);
         seeTime = sees ? seeTime + 1 : 0;
@@ -128,7 +128,7 @@ public class UnitRangedAttackGoal extends Goal {
         if (--cooldown <= 0 && ready) {
             if (launcher()) releaseLauncher();
             shoot(target);
-            cooldown = Math.max(5, (int) Math.round(type.shootInterval / (1.0D + unit.getCivRate())));
+            cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())));
         }
     }
 

@@ -44,6 +44,11 @@ public final class ArmorEvents {
         if (dmg <= 0.0F) return;
         float tough = (float) e.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float viaMelee = CombatRules.getDamageAfterAbsorb(dmg, (float) e.getArmorValue(), tough);
+        float wc3 = balanced(event, e, proj, dmg);
+        if (wc3 >= 0.0F) {                                           // v540: mô hình Warcraft 3 cho 3 phe (unit/Balance)
+            PENDING.put(e, new float[]{wc3, viaMelee, e.level().getGameTime()});
+            return;
+        }
         if (ModConfig.AOE2_DAMAGE.get()) {
             double armor = proj && pierce != null ? pierce.getValue() : e.getArmorValue();
             float min = Math.min(dmg, ModConfig.MIN_DAMAGE.get().floatValue());
@@ -56,6 +61,28 @@ public final class ArmorEvents {
         if (!proj || pierce == null) return;
         float viaPierce = CombatRules.getDamageAfterAbsorb(dmg, (float) pierce.getValue(), tough);
         if (viaMelee > 0.0F) event.setAmount(dmg * viaPierce / viaMelee);
+    }
+
+    /** Thẻ trên mũi tên / đạn: sát thương chính xác mong muốn (vanilla làm tròn lên theo vận tốc). */
+    public static final String EXACT_TAG = "aoe2_exact_dmg";
+
+    /**
+     * Sát thương theo bảng Warcraft 3 nếu bên đánh hoặc bên bị đánh thuộc bảng cân bằng (hoặc là dân làng); -1 nếu không áp dụng.
+     * = sát thương gốc x hệ số [loại đòn][loại giáp] x (giảm theo điểm giáp).
+     */
+    private static float balanced(LivingHurtEvent event, LivingEntity e, boolean proj, float dmg) {
+        net.minecraft.world.entity.Entity src = event.getSource().getEntity();
+        AoeUnitEntity atk = src instanceof AoeUnitEntity a ? a : null;
+        com.aoe2mod.unit.Balance.Stat tb = e instanceof AoeUnitEntity tu ? com.aoe2mod.unit.Balance.of(tu.getUnit().id) : null;
+        boolean atkBal = atk != null && com.aoe2mod.unit.Balance.has(atk.getUnit().id);
+        if (tb == null && !(e instanceof VillagerUnit) && !atkBal) return -1.0F;
+        float raw = dmg;
+        if (proj && event.getSource().getDirectEntity() != null && event.getSource().getDirectEntity().getPersistentData().contains(EXACT_TAG))
+            raw = event.getSource().getDirectEntity().getPersistentData().getFloat(EXACT_TAG);
+        com.aoe2mod.unit.Balance.Atk at = atk != null ? com.aoe2mod.unit.Balance.atkOf(atk.getUnit(), proj) : proj ? com.aoe2mod.unit.Balance.Atk.PIERCE : com.aoe2mod.unit.Balance.Atk.NORMAL;
+        com.aoe2mod.unit.Balance.Arm ar = tb != null ? tb.arm() : com.aoe2mod.unit.Balance.Arm.MEDIUM;
+        double armor = tb != null || e instanceof VillagerUnit ? e.getArmorValue() : (proj && e.getAttribute(ModAttributes.PIERCE_ARMOR.get()) != null ? e.getAttributeValue(ModAttributes.PIERCE_ARMOR.get()) : e.getArmorValue());
+        return (float) Math.max(0.1D, raw * com.aoe2mod.unit.Balance.mult(at, ar) * com.aoe2mod.unit.Balance.armorFactor(armor));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

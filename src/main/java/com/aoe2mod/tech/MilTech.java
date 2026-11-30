@@ -73,6 +73,7 @@ public final class MilTech {
     public static int[] cost(String item, Set<String> techs, String civId, int age) {
         int[] c = cost(item, techs);
         if (c == null) return c;
+        if (item.equals("villager")) c[2] = Math.round(com.aoe2mod.unit.Balance.villagerGold(civId) * (techs.contains("light_packs") ? 0.9F : 1.0F));   // v540: dân theo phe
         if ("franks".equals(civId) || "byzantines".equals(civId)) {
             Tech ft = QueueItems.tech(item);
             if (ft != null && "franks".equals(civId) && (ft.id().equals("horse_collar") || ft.id().equals("heavy_plow") || ft.id().equals("crop_rotation")))

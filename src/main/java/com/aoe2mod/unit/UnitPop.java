@@ -8,6 +8,8 @@ public final class UnitPop {
     private UnitPop() {}
 
     public static int of(String id) {
+        Balance.Stat s = Balance.of(id);
+        if (s != null) return s.pop();
         return switch (id) {
             case "villager", "trade_cart" -> 1;
             case "swordman", "axeman", "raider", "crossbowman", "field_medic", "summoner", "husk", "skeleton_archer", "militia", "man_at_arms", "monk" -> 2;

@@ -25,6 +25,7 @@ public class CombatEvents {
     public static void onLivingHurt(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (event.getSource().getDirectEntity() != attacker) return;   // chỉ tính đòn cận chiến
+        if (attacker instanceof com.aoe2mod.entity.AoeUnitEntity ba && com.aoe2mod.unit.Balance.has(ba.getUnit().id)) return;   // v540: 3 phe dùng bảng Warcraft 3, không cộng bonus vũ khí kiểu cũ
 
         ItemStack weapon = attacker.getMainHandItem();
         LivingEntity target = event.getEntity();
@@ -170,6 +171,12 @@ public class CombatEvents {
         if (!(event.getEntity() instanceof AbstractArrow arrow) || (arrow instanceof ThrownJavelin tj && tj.getKind() != 2)) return;      // đạn đại bác vẫn nhân hệ số của súng
         if (!(arrow.getOwner() instanceof LivingEntity shooter)) return;
         if (arrow.getPersistentData().getBoolean(BOOSTED_TAG)) return;
+        if (shooter instanceof com.aoe2mod.entity.AoeUnitEntity bu && com.aoe2mod.unit.Balance.damage(bu.getUnit()) >= 0.0D) {     // v540: sát thương đúng bảng
+            float exact = (float) (com.aoe2mod.unit.Balance.damage(bu.getUnit()) + bu.getSmithProj());
+            arrow.getPersistentData().putFloat(ArmorEvents.EXACT_TAG, exact);
+            arrow.getPersistentData().putBoolean(BOOSTED_TAG, true);
+            return;
+        }
 
         double multiplier = 1.0D;
         if (shooter.getMainHandItem().getItem() instanceof RangedBoost boost) {

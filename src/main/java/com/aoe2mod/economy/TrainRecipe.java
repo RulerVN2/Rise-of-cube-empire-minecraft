@@ -10,35 +10,25 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         food = 0;
     }
 
-    // v539: giá theo bảng Warcraft 3 (vàng là chính, gỗ ít); "Food" của Warcraft 3 = chỗ ở (dân số) xem UnitPop.
-    // Human ~ Liên Minh, Nomad tham chiếu Night Elf theo vai trò, The Horde rẻ hơn một chút (thắng nhờ số đông). Số CHƯA cân bằng qua chơi thật.
+    /** v540: giá / thời gian / đời lấy từ bảng cân bằng (unit/Balance). */
+    private static TrainRecipe b(String id) {
+        var s = com.aoe2mod.unit.Balance.of(id);
+        return new TrainRecipe(id, 0, s.wood(), s.gold(), 0, s.ticks(), s.age());
+    }
+
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
-            new TrainRecipe("villager", 0, 0, 75, 0, 500, 0));                      // Peasant 75g
+            new TrainRecipe("villager", 0, 0, 75, 0, 400, 0));                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
             new TrainRecipe("militia", 0, 0, 135, 0, 420, 0),                     // id cũ, không phe nào dùng
-            new TrainRecipe("raider", 0, 20, 145, 0, 480, 0),                     // Nomad Raider (lính đột kích cầm đuốc)
-            new TrainRecipe("ashigaru", 0, 30, 205, 0, 540, 1),                   // Human Musketeer ~ Rifleman 205g 30w
-            new TrainRecipe("hand_cannoneer", 0, 70, 180, 0, 600, 2),             // Human Rocket Soldier ~ Mortar Team 180g 70w
             new TrainRecipe("monk", 0, 10, 135, 0, 800, 2),                       // id cũ
-            new TrainRecipe("crossbowman", 0, 10, 130, 0, 500, 1),                // Nomad ~ Archer 130g 10w
-            new TrainRecipe("swordman", 0, 0, 135, 0, 420, 0),                    // Human ~ Footman 135g
-            new TrainRecipe("axeman", 0, 0, 135, 0, 420, 0),                      // Nomad ~ Footman 135g
-            new TrainRecipe("field_medic", 0, 10, 135, 0, 800, 2),                // Human ~ Priest 135g 10w
-            new TrainRecipe("summoner", 0, 20, 135, 0, 800, 2),                   // Nomad ~ Druid of the Talon 135g 20w
-            new TrainRecipe("husk", 0, 0, 115, 0, 400, 0),                        // The Horde: rẻ hơn Footman
-            new TrainRecipe("skeleton_archer", 0, 10, 115, 0, 460, 0));           // The Horde: rẻ hơn Archer
-    public static final List<TrainRecipe> CRYPT = List.of(
-            new TrainRecipe("zombie_brute", 0, 50, 230, 0, 700, 1));              // The Horde: lính nặng ~ Knight nhưng chậm
-    public static final List<TrainRecipe> STABLE = List.of(
-            new TrainRecipe("knight", 0, 60, 245, 0, 600, 2),                     // Human Cavalry ~ Knight 245g 60w
-            new TrainRecipe("mounted_crossbowman", 0, 60, 145, 0, 640, 1));       // Nomad ~ Dryad 145g 60w (kỵ xạ nhanh)
+            b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
+            b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
+            b("husk"), b("skeleton_archer"));                                      // The Horde
+    public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"));
+    public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
-    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(
-            new TrainRecipe("battering_ram", 0, 80, 255, 0, 720, 2),              // Nomad Rhino Ram ~ Druid of the Claw 255g 80w
-            new TrainRecipe("mangonel", 0, 70, 200, 0, 860, 2),                   // Nomad Mounted Catapult
-            new TrainRecipe("bombard_cannon", 0, 60, 195, 0, 900, 2),             // Human Cannon ~ Siege Engine 195g 60w (trước đây minAge 3 nên không bao giờ luyện được)
-            new TrainRecipe("iron_golem", 0, 70, 280, 0, 1000, 2));               // Human unique ~ Gryphon Rider 280g 70w
+    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("iron_golem"));
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {

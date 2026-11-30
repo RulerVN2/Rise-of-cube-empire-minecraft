@@ -1,0 +1,109 @@
+package com.aoe2mod.unit;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Bảng cân bằng 3 phe (v540), nguồn số duy nhất cho giá, chỗ ở, máu, tốc độ, sát thương, nhịp đánh, tầm, giáp.
+ * Mô hình sát thương kiểu Warcraft 3: loại đòn (Thường / Xuyên / Công thành / Phép) x loại giáp (Nhẹ / Vừa / Nặng / Công trình / Không giáp),
+ * rồi giảm theo điểm giáp: giảm = 6% x giáp / (1 + 6% x giáp). Xem docs/CAN_BANG.md.
+ * Thang Minecraft: máu ~ Warcraft 3 / 16, sát thương ~ / 6, nhịp đánh = giây x 20 tick. Số đặt tay + mô phỏng thô, CHƯA cân bằng qua chơi thật.
+ * Đơn vị không có trong bảng (dòng AoE2 cũ) giữ cơ chế cũ.
+ */
+public final class Balance {
+    private Balance() {}
+
+    public enum Atk { NORMAL, PIERCE, SIEGE, MAGIC }
+
+    public enum Arm { LIGHT, MEDIUM, HEAVY, FORTIFIED, UNARMORED }
+
+    /** Hệ số [loại đòn][loại giáp] theo Warcraft 3 (bản 1.30). */
+    private static final double[][] TABLE = {
+            //  LIGHT MEDIUM HEAVY FORT UNARM
+            {1.00, 1.50, 1.00, 0.70, 1.00},   // NORMAL
+            {2.00, 0.75, 1.00, 0.35, 1.50},   // PIERCE
+            {1.00, 0.50, 1.00, 1.50, 1.50},   // SIEGE
+            {1.25, 0.75, 2.00, 0.35, 1.00},   // MAGIC
+    };
+
+    public static double mult(Atk a, Arm b) { return TABLE[a.ordinal()][b.ordinal()]; }
+
+    /** Phần sát thương còn lại sau giáp điểm (giáp âm tăng sát thương như Warcraft 3). */
+    public static double armorFactor(double armor) {
+        if (armor >= 0.0D) return 1.0D - 0.06D * armor / (1.0D + 0.06D * armor);
+        return 2.0D - Math.pow(0.94D, -armor);
+    }
+
+    /**
+     * gold, wood: giá; pop: chỗ ở; ticks: thời gian luyện; age: đời tối thiểu (0..2);
+     * hp, speed (thuộc tính MOVEMENT_SPEED); atk, dmg, cd (tick giữa hai đòn), range (0 = cận chiến); arm, armor (điểm).
+     */
+    public record Stat(int gold, int wood, int pop, int ticks, int age, double hp, double speed,
+                       Atk atk, double dmg, int cd, float range, Arm arm, double armor) {}
+
+    private static final Map<String, Stat> T = new HashMap<>();
+
+    private static void s(String id, int gold, int wood, int pop, int sec, int age, double hp, double speed,
+                          Atk atk, double dmg, int cd, float range, Arm arm, double armor) {
+        T.put(id, new Stat(gold, wood, pop, sec * 20, age, hp, speed, atk, dmg, cd, range, arm, armor));
+    }
+
+    static {
+        // ---- Human (Liên Minh): bền, giáp dày, chất lượng; đắt, nhiều chỗ ở
+        s("swordman",       135,  0, 2, 20, 0, 30, 0.27, Atk.NORMAL, 2.4, 27, 0,  Arm.HEAVY, 2);
+        s("ashigaru",       205, 30, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
+        s("hand_cannoneer", 180, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier
+        s("knight",         245, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
+        s("field_medic",    135, 10, 2, 28, 2, 18, 0.25, Atk.MAGIC,  1.2, 40, 0,  Arm.UNARMORED, 0);
+        s("iron_golem",     280, 70, 4, 45, 2, 66, 0.20, Atk.NORMAL, 6.0, 40, 0,  Arm.HEAVY, 5);
+        // ---- Nomad (Du mục): nhanh, bắn xa, giáp mỏng; rẻ hơn, nhiều gỗ hơn
+        s("axeman",         120,  0, 2, 18, 0, 29, 0.28, Atk.NORMAL, 2.6, 26, 0,  Arm.MEDIUM, 1);
+        s("raider",         130, 20, 2, 20, 0, 24, 0.32, Atk.NORMAL, 2.2, 24, 0,  Arm.LIGHT, 1);
+        s("crossbowman",    125, 15, 2, 22, 1, 17, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.MEDIUM, 0);
+        s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.8, 30, 20, Arm.LIGHT, 0);
+        s("summoner",       140, 20, 2, 28, 2, 17, 0.25, Atk.MAGIC,  2.0, 30, 0,  Arm.UNARMORED, 0);
+        // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn
+        s("husk",            75,  0, 1, 14, 0, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
+        s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
+        s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
+        // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)
+        s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
+        s("battering_ram",  220, 80, 4, 36, 2, 80, 0.15, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
+        s("mangonel",       190, 70, 3, 43, 2, 19, 0.18, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
+    }
+
+    public static Stat of(String id) { return T.get(id); }
+
+    /** Nhịp bắn (tick) của đơn vị: theo bảng nếu có, không thì theo UnitType. */
+    public static int interval(UnitType t) {
+        Stat s = T.get(t.id);
+        return s != null && s.range() > 0 && !t.isSiege() ? s.cd() : t.shootInterval;
+    }
+
+    /** Tầm bắn (block): theo bảng nếu có, không thì theo UnitType. */
+    public static float range(UnitType t) {
+        Stat s = T.get(t.id);
+        return s != null && s.range() > 0 && !t.isSiege() ? s.range() : t.range();
+    }
+
+    /** Sát thương mỗi đòn mong muốn (đã chia sẵn cho vận tốc đạn ở CombatEvents) hoặc -1 nếu không theo bảng. */
+    public static double damage(UnitType t) {
+        Stat s = T.get(t.id);
+        return s != null && !t.isSiege() ? s.dmg() : -1.0D;
+    }
+
+    public static Atk atkOf(UnitType t, boolean projectile) {
+        Stat s = T.get(t.id);
+        return s != null ? s.atk() : projectile ? Atk.PIERCE : Atk.NORMAL;
+    }
+
+    public static boolean has(String id) { return T.containsKey(id); }
+
+    /** Giá dân làng theo phe (Peasant 75 / Slave 60 / Zombie Worker 50 vàng). */
+    public static int villagerGold(String civId) {
+        return "nomad".equals(civId) ? 60 : "horde".equals(civId) ? 50 : 75;
+    }
+
+    /** Loại giáp của dân làng: Vừa (như Peasant / Wisp). */
+    public static final Arm VILLAGER_ARM = Arm.MEDIUM;
+}

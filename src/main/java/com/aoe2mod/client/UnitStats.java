@@ -90,7 +90,7 @@ public final class UnitStats {
 
     /** Tầm đánh (block); 0 = cận chiến. */
     public static double range(LivingEntity e) {
-        return e instanceof AoeUnitEntity u && u.getUnit().isRanged() ? u.getUnit().style.range + smith(e).range() + civBonus(u)[1] : 0.0D;
+        return e instanceof AoeUnitEntity u && u.getUnit().isRanged() ? com.aoe2mod.unit.Balance.range(u.getUnit()) + smith(e).range() + civBonus(u)[1] : 0.0D;
     }
 
     /** Bốn dòng gọn cho ô thông tin ở thanh dưới: máu / tấn công + giáp / tốc độ + tầm / việc đang làm. */

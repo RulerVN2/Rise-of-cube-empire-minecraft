@@ -2492,3 +2492,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Cannon trước đây cần Age 3 (không tồn tại) nên không luyện được: nay Age 2. Mounted Crossbowman Age 1.
 - Máy (AI) chia dân nhiều vàng hơn gỗ (khoảng 60/40).
 - Kiểm: thanh dân số tăng 2-4 khi ra lính lớn; hết chỗ thì lính chờ nhà.
+
+## v540 — Cân bằng sát thương + kinh tế kiểu Warcraft 3 (CHƯA CHẠY TRONG GAME)
+- Bảng cân bằng mới `unit/Balance.java` (giải thích ở `docs/CAN_BANG.md`): giá, chỗ ở, máu, tốc độ, sát thương, nhịp đánh, tầm, giáp của mọi lính 3 phe.
+- Sát thương theo loại đòn (Thường / Xuyên / Công thành / Phép) x loại giáp (Nhẹ / Vừa / Nặng / Công trình / Không giáp) như Warcraft 3; giáp giảm theo %.
+- Giá theo phong cách phe: Human đắt / bền, Nomad rẻ hơn / nhanh, Horde rất rẻ / 1 chỗ ở. Dân: 75 / 60 / 50 vàng.
+- Lính 3 phe không còn nhận bonus vũ khí kiểu AoE2 cũ (giáo khắc ngựa...): khắc chế nay đến từ bảng loại đòn / giáp.
+- Test mới `BalanceGameTests`.
+- Kiểm trong game: chọn lính xem chỉ số; cho Cavalry đánh cung thủ, Husk đánh Swordman; cung bắn Raider phải đau.

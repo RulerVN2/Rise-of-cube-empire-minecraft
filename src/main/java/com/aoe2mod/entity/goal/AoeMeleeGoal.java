@@ -77,7 +77,9 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         maybeThrowShuriken(target, distSqr);
         if (cooldown > 0) cooldown--;
         if (cooldown <= 0 && distSqr <= getAttackReachSqr(target)) {
-            cooldown = Math.max(8, (int) Math.round(20.0D / (1.0D + unit.getCivRate())));
+            var bal = com.aoe2mod.unit.Balance.of(unit.getUnit().id);
+            int base = bal != null && bal.range() <= 0 ? bal.cd() : 20;          // v540: nhịp đánh theo bảng cân bằng
+            cooldown = Math.max(8, (int) Math.round(base / (1.0D + unit.getCivRate())));
             unit.swing(InteractionHand.MAIN_HAND);
             boolean hit = unit.doHurtTarget(target);
             if (hit) com.aoe2mod.event.HitEvents.ensureMeleeFx(unit, target, (float) unit.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
