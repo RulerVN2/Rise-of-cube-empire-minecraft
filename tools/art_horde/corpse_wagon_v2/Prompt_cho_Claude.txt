@@ -1,0 +1,12 @@
+Hãy nhập Corpse Wagon V2 trong ZIP này vào mod Forge1.20.1 đang mở.
+
+1. Đọc importer và renderer Corpse Wagon hiện tại. Thay dữ liệu model/texture theo corpse_wagon.json và Huong_dan.txt, giữ các quan hệ parent và đầy đủ rot X/Y/Z. Đối chiếu số103 cube/23 part.
+2. Chuyển đúng hệ px,y-up,z âm trước sang ModelPart. Kiểm tra UV128×216, tránh làm tròn các cube mỏng. Mặt đội chỉ là cloth_flag, dùng màu người chơi từ hệ thống mod.
+3. Nối swing, recoil, rock visibility vào logic bắn sẵn có. Gợi ý release tick11/24 chỉ để tham khảo, dùng cơ chế đồng bộ sẵn có của mod. rock phải là con swing. Các cargo_head theo recoil.
+4. Gắn5 spike như chi tiết hình học; dùng logic chiến đấu hiện có. Hai bánh có thể quay quanh X khi di chuyển nếu renderer đã hỗ trợ.
+5. Dùng icon corpse_wagon_head.png hoặc hệ thống render portrait trong game nếu đã triển khai. Đối chiếu với hai PNG preview được render từ JSON.
+6. Nếu có hỗ trợ fullbright theo cube/material, áp vào ô kính xanh ngọc của lantern; các khối khác giữ ánh sáng thường.
+7. Build theo lệnh chuẩn repo và sửa lỗi tích hợp. Nếu chạy được client, chụp góc trước-phải, kiểm tra8 đầu trong thùng,1 đầu trong gàu,2 bánh,5 gai,cờ đúng màu đội và nhịp bắn. Nếu chưa chạy client, ghi rõ.
+8. Trả về các file code đã sửa, kết quả build, các góc/pivot đã điều chỉnh và điểm cần tôi kiểm tra trong game.
+
+Mục tiêu là đưa đúng model đã duyệt vào mod và giữ tính tương thích với gameplay hiện có.

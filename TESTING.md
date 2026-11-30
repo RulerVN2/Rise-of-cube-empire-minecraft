@@ -2521,3 +2521,12 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Lính đánh lính không còn khung miễn sát thương 0,5 giây (nhiều lính vây một mục tiêu đều gây đủ sát thương).
 - Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
+
+## v544 — The Horde: Corpse Wagon V2 (CHƯA CHẠY TRONG GAME)
+- v543 đã xanh: Cavalry nay thắng Crossbowman trong trận tay đôi thật (lỗi tầm đánh khi cưỡi ngựa đã hết).
+- Nhập model Corpse Wagon V2 của GPT: `tools/gen_corpse_wagon.py` -> `client/CorpseWagon.java` (103 cube / 23 part, kích thước lẻ giữ nguyên, xoay X/Y/Z đủ, y-up -> ModelPart: pivot -y, cube -(y+h), đổi dấu góc X/Z). Texture riêng `textures/entity/corpse_wagon.png` 128x216.
+- base đứng yên nên các con trực tiếp của base (swing, recoil, cloth_flag, wheel_l/r, rope, spike_0..4, lantern) được đưa lên gốc; cargo_head_0..7 vẫn dưới recoil, rock vẫn dưới swing.
+- Hoạt ảnh nối vào SiegeModel: gàu nghỉ 0,32 rad, quật 1,65 rad lúc ném (theo xung đòn sẵn có), đầu zombie trong gàu ẩn lúc ném, thùng giật lùi 0,7 px; bánh quay theo quãng đường; cờ nhuộm màu đội.
+- Lính: Corpse Wagon (Blight Forge, 170 vàng 90 gỗ, 3 chỗ, Age 2): ném đầu zombie vòng cung tầm 22, nổ 2,4 block, trúng gây độc 4 giây. 5 gai chỉ là hình (chưa húc). Đèn chưa phát sáng riêng (renderer chưa hỗ trợ fullbright từng cube).
+- Test mới `corpseWagonPoisons`.
+- Kiểm trong game (góc trước-phải): 8 đầu trong thùng, 1 đầu trong gàu, 2 bánh, 5 gai, cờ đúng màu đội; gàu quật khi ném, đầu trong gàu biến mất đúng lúc đạn bay ra.

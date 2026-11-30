@@ -61,6 +61,7 @@ Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh 
 | Horde | creeper | 110 | 20 | 2 | 20 | Công thành | 0,5 / 30 | – | Nặng 0 |
 | Human | bombard_cannon | 195 | 60 | 3 | 44 | Công thành | 12,0 / 90 | 28 | Công trình 2 |
 | Nomad | battering_ram | 220 | 80 | 4 | 80 | Công thành | – | – | Công trình 3 |
+| Horde | corpse_wagon | 170 | 90 | 3 | 30 | Công thành | 8,0 / 110 | 22 | Công trình 1 |
 | Nomad | mangonel | 190 | 70 | 3 | 19 | Công thành | 9,7 / 66 | 28 | Vừa 0 |
 
 Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số này.

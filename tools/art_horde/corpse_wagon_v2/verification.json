@@ -1,0 +1,12 @@
+{
+  "revision": 2,
+  "cube_count": 103,
+  "part_count": 23,
+  "spikes": 5,
+  "cargo_heads": 8,
+  "projectile_heads": 1,
+  "uv_bounds_valid": true,
+  "csv_matches_json": true,
+  "team_mask_only_cloth": true,
+  "tested_in_minecraft": false
+}

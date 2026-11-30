@@ -109,6 +109,16 @@ public class SiegeBoulder extends Snowball {
         return this;
     }
 
+    private boolean corpse;
+
+    /** The Horde - Corpse Wagon: đạn là đầu zombie, trúng gây độc 4 giây cho mọi kẻ địch trong vùng nổ. */
+    public SiegeBoulder setCorpse() {
+        this.corpse = true;
+        this.entityData.set(DATA_SCALE, 1.6F);
+        this.setItem(new ItemStack(net.minecraft.world.item.Items.ZOMBIE_HEAD));
+        return this;
+    }
+
     /** Oil Smithy: bình dầu (hiện bằng viên fire charge), trúng thì chỉ đánh dấu mọi kẻ địch trong vùng (xem OilEvents), không sát thương. */
     public SiegeBoulder setOil() {
         this.oil = true;
@@ -167,6 +177,7 @@ public class SiegeBoulder extends Snowball {
             float f = (float) (1.0D - 0.6D * d / radius);
             if (oil) { com.aoe2mod.event.OilEvents.mark(e); continue; }       // dầu: chỉ đánh dấu, không gây sát thương
             e.hurt(damageSources().thrown(this, shooter), unitDamage * f);
+            if (corpse) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0));   // Corpse Wagon: đầu zombie gây độc
             if (isOnFire()) e.setSecondsOnFire(3);                          // đạn bốc lửa (Chemistry / Fire Pots) đốt mục tiêu
         }
         if (oil) {

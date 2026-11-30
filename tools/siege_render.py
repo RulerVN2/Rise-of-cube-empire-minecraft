@@ -89,6 +89,7 @@ public final class SiegeModels {{
         return switch (id) {{
 {cases}
             case "mounted_catapult" -> MountedCatapult.layer();
+            case "corpse_wagon" -> CorpseWagon.layer();
             default -> throw new IllegalArgumentException(id);
         }};
     }}
@@ -97,6 +98,7 @@ public final class SiegeModels {{
     public static String[] wheels(String id) {{
         return switch (id) {{
 {wcases}
+            case "corpse_wagon" -> CorpseWagon.WHEELS;
             default -> new String[0];
         }};
     }}
@@ -105,11 +107,12 @@ public final class SiegeModels {{
         return switch (id) {{
 {ccases}
             case "mounted_catapult" -> MountedCatapult.CLOTH;
+            case "corpse_wagon" -> CorpseWagon.CLOTH;
             default -> new String[0];
         }};
     }}
 
-    public static final String[] IDS = {{{ids}, "mounted_catapult"}};
+    public static final String[] IDS = {{{ids}, "mounted_catapult", "corpse_wagon"}};
 
 {body}
 }}

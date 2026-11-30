@@ -37,7 +37,8 @@ public enum UnitType {
     CAPPED_RAM("capped_ram", "", null, "", Style.NONE, 102D, 0.155D, 0, 0D, 0F, 0F, 0xA8743A, 0xE8E4D4, false, "", 1.5F, 1.7F, 165, 100, 0F, 0F, 0F, "siege", "siege_ram"),
     MANGONEL("mangonel", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),
     ONAGER("onager", "", null, "", Style.BOULDER, 34D, 0.18D, 120, 19D, 1.5F, 0F, 0x2F5FA0, 0xE8E4D4, false, "", 1.6F, 1.6F, 48, 120, 27F, 8F, 3.2F, "siege", "siege_artillery"),
-    BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon");
+    BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon"),
+    CORPSE_WAGON("corpse_wagon", "", null, "", Style.BOULDER, 30D, 0.17D, 110, 8D, 1.4F, 0F, 0x4E5B2E, 0xE8E4D4, false, "", 1.5F, 1.6F, 40, 110, 22F, 5F, 2.4F, "siege", "siege_artillery", "siege_corpse");
 
     /** Kiểu bắn xa: tầm bắn (block) và độ nâng đường đạn. NONE = cận chiến. */
     public enum Style {

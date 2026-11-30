@@ -172,6 +172,7 @@ public final class VanillaIcons {
         HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
         HORDE_HEAD.put("slime_small", "slime");
+        HORDE_HEAD.put("corpse_wagon", "corpse_wagon");
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
         NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
         NOMAD_HEAD.put("monk", "summoner");

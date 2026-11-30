@@ -61,7 +61,11 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
             float a = (float) Math.cos(limbSwing * 0.6662F) * 1.2F * limbSwingAmount;
             for (int i = 0; i < 8; i++) horseLegs[i].xRot = (i % 4 == 0 || i % 4 == 3) ? a : -a;
         }
-        if (id.equals("mounted_catapult") && swing != null) {         // cần ném nghỉ 0.25 rad, quật tới 1.9 rad (góc đã đổi sang hệ ModelPart); đá rời gàu lúc bắn
+        if (id.equals("corpse_wagon") && swing != null) {             // Corpse Wagon: gàu nghỉ / quật (theo poses trong JSON), đầu zombie rời gàu lúc ném, thùng giật lùi
+            swing.xRot = CorpseWagon.SWING_REST + (CorpseWagon.SWING_FIRE - CorpseWagon.SWING_REST) * pulse;
+            if (rock != null) rock.visible = atk <= 0.0F;
+            if (recoil != null) recoil.z = recoilZ + CorpseWagon.RECOIL * pulse;
+        } else if (id.equals("mounted_catapult") && swing != null) {         // cần ném nghỉ 0.25 rad, quật tới 1.9 rad (góc đã đổi sang hệ ModelPart); đá rời gàu lúc bắn
             swing.xRot = 0.25F + 1.65F * pulse;
             if (rock != null) rock.visible = atk <= 0.0F;
             if (recoil != null) recoil.z = recoilZ + 1.0F * pulse;
@@ -101,7 +105,7 @@ public class SiegeModel extends EntityModel<AoeUnitEntity> {
             if (bolt != null) bolt.visible = atk <= 0.0F;           // mũi tên biến mất lúc bắn rồi hiện lại khi nạp
         }
         if (tilt != null) tilt.xRot = 1.05F * pulse;                // nồi dầu: nghiêng về phía trước để hắt dầu rồi dựng lại
-        if (recoil != null && !id.equals("mounted_catapult")) recoil.z = recoilZ + 5.0F * pulse;     // nòng pháo giật lùi
+        if (recoil != null && !id.equals("mounted_catapult") && !id.equals("corpse_wagon")) recoil.z = recoilZ + 5.0F * pulse;     // nòng pháo giật lùi
         this.teamColor = e.getTeamColor();
     }
 

@@ -12,7 +12,7 @@ Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus t�
 
 # ---- The Horde (phe thứ ba, Witch thu phục quái vật). HORDE_ONLY = mọi id CHỈ phe này có; Human / Nomad thêm vào `lacks`.
 # HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
-HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper']
+HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper', 'corpse_wagon']
 HUMAN_ONLY = ['swordman', 'field_medic', 'iron_golem']      # id riêng của Human (Iron Golem thêm sau)
 NOMAD_ONLY = ['axeman', 'summoner']
 OLD_SHARED = ['militia', 'man_at_arms', 'long_swordsman', 'monk']   # id cũ dùng chung: không phe nào còn dùng

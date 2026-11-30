@@ -1,0 +1,34 @@
+CORPSE WAGON V2 · MINECRAFT JAVA / FORGE 1.20.1
+
+Bản dựng theo concept được duyệt: thùng ván lệch và vá nẹp sắt; tám đầu zombie có góc xoay riêng; gàu mang một đầu để ném; hai bánh bát giác bậc bằng hộp; năm gai gỗ bọc sắt ở đầu xe; đèn linh hồn nhỏ; cờ xám ngà rách bậc.
+103 cube, 23 part. Chỉ dùng cuboid, hình tám cạnh của bánh là đường viền bậc xấp xỉ. Tất cả PNG preview được render từ chính JSON V2 và texture trong gói bằng phép chiếu và depth buffer; phong cách ánh sáng khác renderer game.
+
+TỆP VÀ HỆ TỌA ĐỘ
+corpse_wagon.json giữ cấu trúc parts/cubes, thêm revision, axes, texture_bands, team_parts, projectile_part và gợi ý hoạt ảnh. cubes.csv ghi cùng103 cube, phù hợp để so sánh.
+Đơn vị px Minecraft,16px=1block. x sang phải, y lên từ mặt đất, z âm phía trước. Tọa độ cube cục bộ theo part. at tính tương đối parent; rot là radian theo trật tự X rồi Y rồi Z. Với đầu cargo, dùng cả ba góc xoay; bỏ góc Y/Z sẽ mất dáng đống đầu nghiêng.
+base là gốc. swing, recoil và cloth_flag nằm trực tiếp dưới base theo yêu cầu trước. cargo_head_0..7 nằm dưới recoil. rock là child swing, có thể ẩn/hiện khi ném. wheel_l/r để sau này xoay quanh X, spike_0..4 dùng xoay X nhẹ hướng lên. Mỗi spike ba cube.
+Nhập sang ModelPart y-down: đổi pivot y thành -y, tọa độ cube y thành -(y+h), đổi dấu góc X và Z, giữ góc Y. Nếu renderer dùng root y=24 thì chỉ cộng24 vào root. Đừng cộng24 vào mọi part.
+
+UV VÀ MÀU ĐỘI
+Texture128×216 giữ dải cũ: wood0..63, iron64..95, rope96..111, stone112..127, bronze128..183, cloth184..199, dark200..215.
+uv từng cube là góc gốc box unwrap thông thường. Cần dùng đúng kích thước hộp bao gồm số lẻ; không làm tròn toàn bộ geometry vì sẽ mất vòng dây, nẹp và gai. Dải stone có4 biến thể mặt zombie ở u0/20/40/60 và ô xanh ngọc u96 dùng cho đèn. Material tên stone là slot texture lịch sử, ở đây được dùng cho đầu zombie và kính đèn.
+Chỉ nhuộm cloth_flag qua material cloth hoặc team_mask; xanh rêu của đầu, gỗ và sắt là màu cố định. Tệp team_mask có alpha ngoài dải cloth bằng0. Cờ có mép khuyết tạo từ4 hộp, không cần mặt tam giác.
+
+ĐÈN VÀ HOẠT ẢNH
+Đèn là hộp có texture xanh ngọc, chưa có logic phát sáng hay nguồn sáng động. Muốn nhìn sáng trong tối, Claude có thể thêm pass fullbright riêng cho cube kính lantern; ánh sáng động cần hệ thống có sẵn của mod.
+Pose nghỉ swing.x=-0.32; pose bắn đề xuất=-1.65 rad trong hệ y-up. Gợi ý24tick: lấy đà0..8, vung8..12, nhả đạn ở11, thu về12..24. Recoil.z tối đa+0.7px rồi về0.
+rock ẩn đúng tick server tạo projectile, không spawn thêm projectile phía client. Cờ và các đầu hàng chỉ đi theo part parent, không cần particle.
+Gai hiện là chi tiết ngoại hình. Nếu muốn thêm sát thương húc cần yêu cầu gameplay riêng.
+Icon head32×32 render toàn xe vì đây là siege unit. weapon16×16 là đầu zombie làm biểu tượng vật ném.
+
+ĐÃ KIỂM TRA
+- JSON đọc lại, parent hợp lệ, không có chu trình.
+-103 cube,23 part,5 spike,8 cargo head và1 projectile head.
+- swing/recoil/cloth_flag là con trực tiếp base.
+- Cube có kích thước dương, UV nằm đúng dải vật liệu và không vượt PNG.
+- CSV đối chiếu từng dòng khớp JSON.
+- Mask đội chỉ nằm dải cloth, màu xám ngà.
+- Mở lại tất cả PNG, ZIP kiểm tra CRC.
+
+CHƯA KIỂM TRA
+Chưa nhập model vào Minecraft, chưa chạy importer hoặc build mod. Cần thử chuyển hệ trục, thứ tự xoay, vị trí renderer root, hoạt ảnh, hitbox, culling và cách game nhân màu. Concept có nhiều chi tiết vân/rỉ nhỏ hơn mức atlas đang dùng; bản chính thức giản lược chúng để hợp texture128×216.

@@ -1270,5 +1270,8 @@
   "item.aoe2.cave_spider_summon_card": "Cave Spider Summon Card",
   "entity.aoe2.creeper": "Creeper",
   "item.aoe2.creeper_spawn_egg": "Creeper Spawn Egg",
-  "item.aoe2.creeper_summon_card": "Creeper Summon Card"
+  "item.aoe2.creeper_summon_card": "Creeper Summon Card",
+  "entity.aoe2.corpse_wagon": "Corpse Wagon",
+  "item.aoe2.corpse_wagon_spawn_egg": "Corpse Wagon Spawn Egg",
+  "item.aoe2.corpse_wagon_summon_card": "Corpse Wagon Summon Card"
 }

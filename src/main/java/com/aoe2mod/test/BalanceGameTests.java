@@ -267,4 +267,21 @@ public class BalanceGameTests {
             h.succeed();
         });
     }
+
+    /** The Horde: Corpse Wagon ném đầu zombie vòng cung, trúng thì lính địch mất máu và bị độc. */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)
+    public static void corpseWagonPoisons(GameTestHelper h) {
+        flat(h);
+        clearDummies(h);
+        UUID[] e = enemies(h, "corpse");
+        AoeUnitEntity w = unit(h, UnitType.CORPSE_WAGON, e[0], 4, new BlockPos(4, 1, 12));
+        AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(16, 1, 12));
+        foe.setStance(UnitStance.PASSIVE);
+        foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+        w.setTarget(foe);
+        h.succeedWhen(() -> {
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Corpse Wagon chưa ném trúng (máu địch " + foe.getHealth() + ")");
+            h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "trúng đầu zombie mà không bị độc");
+        });
+    }
 }

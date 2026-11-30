@@ -991,5 +991,8 @@
   "item.aoe2.cave_spider_summon_card": "Thẻ Triệu Hồi Nhện Hang",
   "entity.aoe2.creeper": "Creeper",
   "item.aoe2.creeper_spawn_egg": "Trứng Creeper",
-  "item.aoe2.creeper_summon_card": "Thẻ Triệu Hồi Creeper"
+  "item.aoe2.creeper_summon_card": "Thẻ Triệu Hồi Creeper",
+  "entity.aoe2.corpse_wagon": "Xe Xác",
+  "item.aoe2.corpse_wagon_spawn_egg": "Trứng Xe Xác",
+  "item.aoe2.corpse_wagon_summon_card": "Thẻ Triệu Hồi Xe Xác"
 }

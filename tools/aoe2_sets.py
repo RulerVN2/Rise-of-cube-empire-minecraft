@@ -1222,6 +1222,9 @@ SIEGE = [
          egg=(0x6B4A2B, 0xE8E4D4), tags=["siege", "siege_wagon"], width=2.0, height=1.5, building=0, reload=100),
     dict(id="oil_smithy", en="Oil Smithy", vi="Xe Dầu Sôi", hp=30, speed=0.19, style="BOULDER", interval=100, dmg=0, vel=1.5, spread=0,
          egg=(0xD9622B, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_oil"], width=1.5, height=1.6, building=0, reload=100, reach=16, minreach=3, blast=4.2),
+    # The Horde (v544): Corpse Wagon - ném đầu zombie vòng cung, nổ nhỏ + độc (SiegeBoulder.setCorpse); model riêng client/CorpseWagon (GPT V2)
+    dict(id="corpse_wagon", en="Corpse Wagon", vi="Xe Xác", hp=30, speed=0.17, style="BOULDER", interval=110, dmg=8, vel=1.4, spread=0,
+         egg=(0x4E5B2E, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_corpse"], width=1.5, height=1.6, building=40, reload=110, reach=22, minreach=5, blast=2.4),
 ]
 
 # ---- v414 Hải quân: tàu (lớp ShipUnit, tag "ship"). Cùng dạng dòng với SIEGE (không vũ khí / giáp, hitbox riêng). Tàu cận chiến (style NONE) dùng dmg làm sát thương mỗi đòn.

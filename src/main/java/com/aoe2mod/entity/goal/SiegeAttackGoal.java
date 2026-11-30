@@ -294,6 +294,7 @@ public class SiegeAttackGoal extends Goal {
             if (!cannon && !oil && (unit.ownerHasTech("chemistry") || unit.ownerHasTech("fire_pots"))) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
             if (type.tags.contains("siege_trebuchet")) b.setScale(3.8F);      // đạn Trebuchet to + vệt khói lửa để dễ nhìn
             if (oil) b.setOil();
+            if (type.tags.contains("siege_corpse")) b.setCorpse();
             sl.addFreshEntity(b);
             if (oil) {
                 sl.sendParticles(ParticleTypes.SQUID_INK, muzzle.x, muzzle.y, muzzle.z, 8, 0.2D, 0.2D, 0.2D, 0.03D);
