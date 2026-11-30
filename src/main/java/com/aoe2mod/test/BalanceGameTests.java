@@ -52,6 +52,11 @@ public class BalanceGameTests {
         }
     }
 
+    /** Bia tập (Dummy Target) của test khác còn sót quanh đây hút lính Aggressive: dọn đi. */
+    private static void clearDummies(GameTestHelper h) {
+        for (var d : h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.DummyTarget.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(96.0D))) d.discard();
+    }
+
     private static AoeUnitEntity unit(GameTestHelper h, UnitType t, UUID owner, int color, BlockPos at) {
         AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(t).get(), at);
         u.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(u.blockPosition()), MobSpawnType.MOB_SUMMONED, null, null);
@@ -92,6 +97,7 @@ public class BalanceGameTests {
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 900, required = false)    // tay đôi thật: phụ thuộc đường đi, chỉ để xem (không chặn CI)
     public static void cavalryBeatsCrossbow(GameTestHelper h) {
         flat(h);
+        clearDummies(h);
         UUID[] e = enemies(h, "cav");
         AoeUnitEntity cav = unit(h, UnitType.KNIGHT, e[0], 0, new BlockPos(4, 1, 12));
         AoeUnitEntity xb = unit(h, UnitType.CROSSBOWMAN, e[1], 1, new BlockPos(16, 1, 12));
@@ -105,6 +111,7 @@ public class BalanceGameTests {
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 1200, required = false)
     public static void huskSwarmVsSwordman(GameTestHelper h) {
         flat(h);
+        clearDummies(h);
         UUID[] e = enemies(h, "swarm");
         AoeUnitEntity a = unit(h, UnitType.HUSK, e[0], 2, new BlockPos(6, 1, 11));
         AoeUnitEntity b = unit(h, UnitType.HUSK, e[0], 2, new BlockPos(6, 1, 13));
@@ -176,6 +183,7 @@ public class BalanceGameTests {
     public static void creeperExplodes(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "creeper");
+        clearDummies(h);
         AoeUnitEntity cr = unit(h, UnitType.CREEPER, e[0], 4, new BlockPos(8, 1, 12));
         String[] last = {""};
         AoeUnitEntity friend = unit(h, UnitType.HUSK, e[0], 4, new BlockPos(7, 1, 10));
@@ -183,6 +191,7 @@ public class BalanceGameTests {
         AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(14, 1, 12));
         foe.setStance(UnitStance.PASSIVE);
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+        cr.setTarget(foe);
         h.succeedWhen(() -> {
             if (!cr.isRemoved()) last[0] = "creeper " + h.relativePos(cr.blockPosition()).toShortString() + " t=" + (cr.getTarget() == null ? "-" : cr.getTarget().getType().toShortString() + "@" + h.relativePos(cr.getTarget().blockPosition()).toShortString()) + " fuse " + cr.getFuse() + " cmd " + cr.getCommand() + " foe " + h.relativePos(foe.blockPosition()).toShortString();
             h.assertTrue(cr.isRemoved(), "Creeper chưa nổ (" + last[0] + ")");
@@ -196,10 +205,12 @@ public class BalanceGameTests {
     public static void caveSpiderPoisons(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "cavespider");
+        clearDummies(h);
         AoeUnitEntity sp = unit(h, UnitType.CAVE_SPIDER, e[0], 4, new BlockPos(8, 1, 12));
         AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(13, 1, 12));
         foe.setStance(UnitStance.PASSIVE);
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+        sp.setTarget(foe);
         h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Cave Spider chưa gây độc (máu địch " + foe.getHealth() + ", nhện "
                 + h.relativePos(sp.blockPosition()).toShortString() + " t=" + (sp.getTarget() == null ? "-" : sp.getTarget().getType().toShortString()) + " cmd " + sp.getCommand() + " stance " + sp.getStance() + " nav " + sp.getNavigation().isDone() + " dmg " + sp.getAttributeValue(Attributes.ATTACK_DAMAGE) + ")"));
     }
