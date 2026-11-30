@@ -341,7 +341,15 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
      * v544: kỵ binh cận chiến tự chém khi mục tiêu trong tầm (tính ngang từ thân ngựa), không phụ thuộc MeleeAttackGoal: khi cưỡi ngựa goal đó
      * nhiều lúc không chạy (ngựa giữ quyền di chuyển) nên kỵ binh đứng sát cung thủ hàng chục giây mà không chém. Tới tầm thì ghìm ngựa lại.
      */
+    /** Ngựa đã gỡ AI riêng (yếu: tự hết khi ngựa bị dỡ khỏi bộ nhớ, lúc nạp lại goals dựng lại thì gỡ lại). */
+    private static final java.util.Set<Mob> TAMED_MOUNTS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private void mountedStrike() {
+        // v546: ngựa của kỵ binh bỏ hết AI riêng (PanicGoal làm ngựa bị bắn thì chạy loạn, kỵ binh không áp sát được cung thủ); chỉ đi theo người cưỡi.
+        if (getVehicle() instanceof Mob hm && hm.getPersistentData().getBoolean(MOUNT_TAG) && TAMED_MOUNTS.add(hm)) {
+            hm.goalSelector.removeAllGoals(g -> true);
+            hm.targetSelector.removeAllGoals(g -> true);
+        }
         if (!(getVehicle() instanceof LivingEntity horse) || getUnit().isRanged() || getUnit().isSiege()) return;
         if (mountedCd > 0) { mountedCd--; return; }
         LivingEntity t = getTarget();
