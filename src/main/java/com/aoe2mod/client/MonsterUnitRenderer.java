@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -39,7 +38,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
         this.skin = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
-        if (id.startsWith("slime")) this.addLayer(new SlimeOuterLayer<>(this, ctx.getModelSet()));
+        if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
     }
 
     private static EntityModel<AoeUnitEntity> model(EntityRendererProvider.Context ctx, String id) {
@@ -100,5 +99,25 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         for (int i = 0; i < 4; i++)
             vc.vertex(m, p[i][0], p[i][1], p[i][2]).color(r, g, b, 1.0F).uv(uv[i][0], uv[i][1])
                     .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
+    }
+
+    /** Lớp vỏ trong mờ của Slime (như SlimeOuterLayer vanilla, nhưng nhận parent kiểu EntityModel). */
+    private static final class SlimeOuter extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
+        private final EntityModel<AoeUnitEntity> outer;
+
+        SlimeOuter(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, EntityModel<AoeUnitEntity>> parent, net.minecraft.client.model.geom.EntityModelSet set) {
+            super(parent);
+            this.outer = new SlimeModel<>(set.bakeLayer(ModelLayers.SLIME_OUTER));
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
+            if (e.isInvisible()) return;
+            getParentModel().copyPropertiesTo(outer);
+            outer.prepareMobModel(e, limb, limbAmt, pt);
+            outer.setupAnim(e, limb, limbAmt, age, yaw, pitch);
+            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(e)));
+            outer.renderToBuffer(pose, vc, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 }
