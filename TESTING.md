@@ -2387,3 +2387,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v522 — Dọn mã chết hải quân (CHƯA CHẠY TRONG GAME)
 - Bỏ xử lý sát thương tàu (CombatEvents), giá Shipwright và tốc độ / giáp tàu (MilTech), bản đồ nâng cấp tàu (Techs, CheatEvents, OwnedBlockEntity). Không đổi hành vi với Human / Nomad.
 - Kiểm: nghiên cứu công nghệ, lệnh cheat research all vẫn chạy.
+
+## v523 — Icon công trình và đơn vị bằng vật phẩm vanilla (CHƯA CHẠY TRONG GAME)
+- Công trình: chuông (Town Center), cửa (House), rìu (Lumber), cuốc (Mining), thỏi vàng (Mill), ngọc lục bảo (Market), kiếm sắt (Barracks), yên (Stable), đe (Blacksmith), bàn phù phép (University), dispenser (Siege Workshop), cung / nỏ / gạch (tháp), hàng rào / tường / cổng. Vẽ ở menu xây và bảng cây công nghệ.
+- Đơn vị Human: kiếm đá / sắt / kim cương, giáp ngựa sắt / vàng / kim cương, táo vàng (Field Medic), TNT (Cannon), súng hỏa mai / tên lửa (vật phẩm của mod). Đơn vị Nomad: trứng Vindicator / Pillager / Evoker / Ravager / Ngựa làm nền + huy hiệu nhỏ góc dưới phải (rìu đá / sắt, nỏ, yên, đuốc, Totem, ván gỗ / giáp, đá cuội / cầu lửa). Theo civ đang chơi.
+- Kiểm: huy hiệu có nằm trên nền không (z-order), rõ nét ở ô nhỏ 14–16 px.

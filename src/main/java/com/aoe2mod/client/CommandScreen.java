@@ -258,6 +258,7 @@ public class CommandScreen extends Screen {
 
     /** Biểu tượng công trình 32x32 (render isometric của chính công trình), thu / phóng về size x size. */
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
+        if (VanillaIcons.drawBuilding(g, bd.id, x, y, size)) return;                      // v523: icon công trình bằng vật phẩm vanilla
         g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 64, 64, 64, 64);
     }
 

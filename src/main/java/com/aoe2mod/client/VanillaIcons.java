@@ -59,6 +59,85 @@ public final class VanillaIcons {
         WEAPON.put("catapult_stone", Items.COBBLESTONE);
     }
 
+    // ---- Công trình: một vật phẩm vanilla đại diện
+    private static final Map<String, Item> BUILDING = new HashMap<>();
+    // ---- Đơn vị Human: một vật phẩm (vũ khí / giáp ngựa); mod item (musket, rocket) dùng aoe2:<tên>
+    private static final Map<String, Item> HUMAN_UNIT = new HashMap<>();
+    // ---- Đơn vị Nomad: trứng của mob Illager làm nền + huy hiệu nhỏ ở góc dưới phải để phân biệt biến thể
+    private record Badge(Item base, Item badge) {}
+    private static final Map<String, Badge> NOMAD_UNIT = new HashMap<>();
+
+    static {
+        BUILDING.put("town_center", Items.BELL);          BUILDING.put("house", Items.OAK_DOOR);
+        BUILDING.put("lumber_camp", Items.IRON_AXE);      BUILDING.put("mining_camp", Items.IRON_PICKAXE);
+        BUILDING.put("mill", Items.GOLD_INGOT);           BUILDING.put("market", Items.EMERALD);
+        BUILDING.put("barracks", Items.IRON_SWORD);       BUILDING.put("stable", Items.SADDLE);
+        BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
+        BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.BOW);
+        BUILDING.put("guard_tower", Items.CROSSBOW);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
+        BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
+        BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
+        BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_DOOR);
+
+        HUMAN_UNIT.put("militia", Items.STONE_SWORD);     HUMAN_UNIT.put("man_at_arms", Items.IRON_SWORD);
+        HUMAN_UNIT.put("long_swordsman", Items.DIAMOND_SWORD);
+        HUMAN_UNIT.put("knight", Items.IRON_HORSE_ARMOR); HUMAN_UNIT.put("cavalier", Items.GOLDEN_HORSE_ARMOR);
+        HUMAN_UNIT.put("paladin", Items.DIAMOND_HORSE_ARMOR);
+        HUMAN_UNIT.put("monk", Items.GOLDEN_APPLE);       HUMAN_UNIT.put("bombard_cannon", Items.TNT);
+        HUMAN_UNIT.put("battering_ram", Items.IRON_BLOCK);
+
+        NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
+        NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
+        NOMAD_UNIT.put("crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
+        NOMAD_UNIT.put("mounted_crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.SADDLE));
+        NOMAD_UNIT.put("raider", new Badge(Items.PILLAGER_SPAWN_EGG, Items.TORCH));
+        NOMAD_UNIT.put("monk", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
+        NOMAD_UNIT.put("battering_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.OAK_PLANKS));
+        NOMAD_UNIT.put("capped_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.IRON_CHESTPLATE));
+        NOMAD_UNIT.put("mangonel", new Badge(Items.HORSE_SPAWN_EGG, Items.COBBLESTONE));
+        NOMAD_UNIT.put("onager", new Badge(Items.HORSE_SPAWN_EGG, Items.FIRE_CHARGE));
+    }
+
+    private static void item(GuiGraphics g, ItemStack st, float x, float y, float size, float z) {
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.scale(size / 16.0F, size / 16.0F, 1.0F);
+        g.renderItem(st, 0, 0);
+        pose.popPose();
+    }
+
+    private static ItemStack mod(String name) {
+        var it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("aoe2", name));
+        return it == null || it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it);
+    }
+
+    /** Vẽ icon công trình bằng vật phẩm vanilla; false nếu chưa có ánh xạ. */
+    public static boolean drawBuilding(GuiGraphics g, String buildingId, int x, int y, int size) {
+        Item it = BUILDING.get(buildingId);
+        if (it == null) return false;
+        item(g, new ItemStack(it), x, y, size, 0.0F);
+        return true;
+    }
+
+    /** Vẽ icon đơn vị Human / Nomad (theo civ đang chơi); false nếu chưa có ánh xạ. */
+    public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
+        if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
+            Badge b = NOMAD_UNIT.get(unitId);
+            if (b != null) {
+                item(g, new ItemStack(b.base()), x, y, size, 0.0F);
+                float bs = size * 0.55F;
+                item(g, new ItemStack(b.badge()), x + size - bs, y + size - bs, bs, 100.0F);     // huy hiệu nổi lên trên
+                return true;
+            }
+        }
+        ItemStack st = unitId.equals("ashigaru") ? mod("ashigaru_musket") : unitId.equals("hand_cannoneer") ? mod("hand_cannoneer_cannon") : ItemStack.EMPTY;
+        if (st.isEmpty()) { Item it = HUMAN_UNIT.get(unitId); if (it != null) st = new ItemStack(it); }
+        if (st.isEmpty()) return false;
+        item(g, st, x, y, size, 0.0F);
+        return true;
+    }
+
     public static Item tech(String techId) { return TECH.get(techId); }
     public static Item weapon(String id) { return WEAPON.get(id); }
 

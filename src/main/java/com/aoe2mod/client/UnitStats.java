@@ -169,6 +169,7 @@ public final class UnitStats {
 
     /** Vẽ biểu tượng đơn vị (textures/gui/unit/<id>.png) hoặc công nghệ (id dạng "tech/<id>" -> textures/gui/tech/<id>.png), 32x32, thu/phóng về size x size. */
     public static void drawIcon(net.minecraft.client.gui.GuiGraphics g, String id, int x, int y, int size) {
+        if (!id.startsWith("tech/") && VanillaIcons.drawUnit(g, id, x, y, size)) return;                 // v523: icon đơn vị Human / Nomad lấy từ vật phẩm vanilla
         if (id.startsWith("tech/") && VanillaIcons.drawTech(g, id.substring(5), x, y, size)) return;   // v514: công nghệ Human/Nomad dùng vật phẩm vanilla
         String path = id.startsWith("tech/") ? "textures/gui/" + id + ".png" : "textures/gui/unit/" + id + ".png";
         g.blit(new ResourceLocation("aoe2", path), x, y, size, size, 0, 0, 32, 32, 32, 32);
