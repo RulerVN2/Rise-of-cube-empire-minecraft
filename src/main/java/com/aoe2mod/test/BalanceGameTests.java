@@ -142,7 +142,10 @@ public class BalanceGameTests {
             int gain = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) - g0;
             int draining = 0;
             for (AoeUnitEntity w : ws) if (w.drained > 0) draining++;
-            h.assertTrue(gain >= 60, "Witch hút quá ít vàng: " + gain);
+            StringBuilder dbg = new StringBuilder();
+            for (AoeUnitEntity w : ws) dbg.append(" [").append(w.drained).append(' ').append(w.getCommand()).append(" t=").append(w.getTarget() == null ? "-" : w.getTarget().getType().toShortString())
+                    .append(" pos=").append(h.relativePos(w.blockPosition()).toShortString()).append(" alive=").append(w.isAlive()).append(']');
+            h.assertTrue(gain >= 60, "Witch hút quá ít vàng: " + gain + dbg);
             h.assertTrue(draining == com.aoe2mod.game.WitchDrain.PER_MINE, "số Witch cùng hút một mỏ phải là 5, đang " + draining);
             com.aoe2mod.game.ai.AiPlayers.get(srv).remove(o);
             h.succeed();
