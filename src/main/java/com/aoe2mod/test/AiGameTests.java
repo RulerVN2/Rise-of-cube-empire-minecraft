@@ -137,7 +137,11 @@ public class AiGameTests {
             for (VillagerUnit v : vs) if (v.getProfession() != Profession.IDLE || v.getBuildSite() != null) working++;
             var td = PlayerTechData.get(s);
             AiBrain b = AiBrain.get(o);
-            String log = b == null ? "" : " log=" + b.log.subList(Math.max(0, b.log.size() - 10), b.log.size());
+            var pd = com.aoe2mod.pop.PopData.get(s);
+            StringBuilder q = new StringBuilder();
+            for (OwnedBlockEntity be : AreaRegistry.coresOf(h.getLevel(), o)) if (BuildingHealth.isBuilding(be)) q.append(be.getKind().id).append(be.getQueue()).append(' ');
+            String log = " pop " + pd.count(o) + "/" + pd.cap(o) + " res " + Economy.get(s, o, ResourceType.FOOD) + "f " + Economy.get(s, o, ResourceType.WOOD) + "w " + Economy.get(s, o, ResourceType.GOLD) + "g"
+                    + " cores " + q + (b == null ? "" : " first=" + b.log.subList(0, Math.min(14, b.log.size())) + " last=" + b.log.subList(Math.max(0, b.log.size() - 4), b.log.size()));
             h.assertTrue(vs.size() >= v0 + 4, civ + ": AI chưa huấn luyện thêm dân (" + vs.size() + "/" + (v0 + 4) + ")" + log);
             h.assertTrue(working >= vs.size() - 2, civ + ": dân rảnh việc quá nhiều (" + working + "/" + vs.size() + ")" + log);
             h.assertTrue(gathered[0], civ + ": chưa có dân nào thu được tài nguyên" + log);
