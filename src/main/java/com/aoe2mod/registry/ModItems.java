@@ -109,6 +109,8 @@ public class ModItems {
             () -> new SwordItem(ModTiers.HUSK_BLADE, 3, -2.4F, new Item.Properties()));
     public static final RegistryObject<Item> BRUTE_CLUB = ITEMS.register("brute_club",
             () -> new SwordItem(ModTiers.BRUTE_CLUB, 3, -2.8F, new Item.Properties()));
+    public static final RegistryObject<Item> WITCH_FLASK = ITEMS.register("witch_flask",
+            () -> new com.aoe2mod.item.JavelinItem(new Item.Properties().stacksTo(16), 1.8D, 1.2F, 32));
     public static final RegistryObject<Item> SKELETON_BOW = ITEMS.register("skeleton_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(480), 1.0D));
 

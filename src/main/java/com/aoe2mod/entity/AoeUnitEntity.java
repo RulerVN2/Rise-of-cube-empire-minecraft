@@ -315,6 +315,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     public double getSmithProj() { return smithProj; }
+
+    /** Witch: tổng vàng đã hút (gỡ lỗi / test). */
+    public int drained;
     public double getSmithRange() { return smithRange; }
 
     /** Phần trăm giảm độ lệch đạn (Ballistics). */
@@ -978,6 +981,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         WaterGuard.check(this);                                         // không bước xuống nước, vòng qua
         }
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
+        if (getUnit().tags.contains("witch")) com.aoe2mod.game.WitchDrain.tick(this);      // The Horde: Witch hút vàng từ mỏ
         // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm
         if (getCommand() == UnitCommand.HOLD) this.getNavigation().stop();
         if (!ship && this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));

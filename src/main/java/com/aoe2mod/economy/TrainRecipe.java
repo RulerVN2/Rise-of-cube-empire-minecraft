@@ -25,6 +25,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
             b("husk"), b("skeleton_archer"));                                      // The Horde
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"));
+    public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
@@ -37,6 +38,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case BARRACKS -> BARRACKS;
             case STABLE -> STABLE;
             case CRYPT -> CRYPT;
+            case WITCH_HUT -> WITCH_HUT;
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
             default -> List.of();

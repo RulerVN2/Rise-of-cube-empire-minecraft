@@ -156,6 +156,7 @@ public final class VanillaIcons {
     /** Icon đầu 32x32 do GPT vẽ (textures/gui/unit_head/<art>_head.png): id đơn vị tạm theo civ -> tên bản vẽ mới. */
     private static final Map<String, String> HUMAN_HEAD = new HashMap<>();
     private static final Map<String, String> NOMAD_HEAD = new HashMap<>();
+    private static final Map<String, String> HORDE_HEAD = new HashMap<>();
     private static final Map<String, ResourceLocation> HEAD_TEX = new HashMap<>();
 
     static {
@@ -167,6 +168,8 @@ public final class VanillaIcons {
         HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
         NOMAD_HEAD.put("summoner", "summoner");
+        HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");      // The Horde (ảnh đầu GPT)
+        HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
         NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
         NOMAD_HEAD.put("monk", "summoner");
@@ -182,7 +185,9 @@ public final class VanillaIcons {
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
         boolean nomadCiv = "nomad".equals(com.aoe2mod.tech.ClientTech.civ);
-        if (drawHeadPng(g, (nomadCiv ? NOMAD_HEAD : HUMAN_HEAD).get(unitId), x, y, size)) return true;
+        boolean hordeCiv = "horde".equals(com.aoe2mod.tech.ClientTech.civ);
+        if (drawHeadPng(g, (nomadCiv ? NOMAD_HEAD : hordeCiv ? HORDE_HEAD : HUMAN_HEAD).get(unitId), x, y, size)) return true;
+        if (!hordeCiv && HORDE_HEAD.containsKey(unitId) && !unitId.equals("villager") && drawHeadPng(g, HORDE_HEAD.get(unitId), x, y, size)) return true;
         if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
             Badge b = NOMAD_UNIT.get(unitId);
             if (b != null) {

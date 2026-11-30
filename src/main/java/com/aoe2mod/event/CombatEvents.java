@@ -168,7 +168,7 @@ public class CombatEvents {
     @SubscribeEvent
     public static void onArrowJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (!(event.getEntity() instanceof AbstractArrow arrow) || (arrow instanceof ThrownJavelin tj && tj.getKind() != 2)) return;      // đạn đại bác vẫn nhân hệ số của súng
+        if (!(event.getEntity() instanceof AbstractArrow arrow)) return;
         if (!(arrow.getOwner() instanceof LivingEntity shooter)) return;
         if (arrow.getPersistentData().getBoolean(BOOSTED_TAG)) return;
         if (shooter instanceof com.aoe2mod.entity.AoeUnitEntity bu && com.aoe2mod.unit.Balance.damage(bu.getUnit()) >= 0.0D) {     // v540: sát thương đúng bảng
@@ -177,6 +177,7 @@ public class CombatEvents {
             arrow.getPersistentData().putBoolean(BOOSTED_TAG, true);
             return;
         }
+        if (arrow instanceof ThrownJavelin tj && tj.getKind() != 2) return;      // lao / rìu: không nhân hệ số (đạn đại bác vẫn nhân hệ số của súng)
 
         double multiplier = 1.0D;
         if (shooter.getMainHandItem().getItem() instanceof RangedBoost boost) {

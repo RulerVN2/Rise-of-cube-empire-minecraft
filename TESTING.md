@@ -2500,3 +2500,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Lính 3 phe không còn nhận bonus vũ khí kiểu AoE2 cũ (giáo khắc ngựa...): khắc chế nay đến từ bảng loại đòn / giáp.
 - Test mới `BalanceGameTests`.
 - Kiểm trong game: chọn lính xem chỉ số; cho Cavalry đánh cung thủ, Husk đánh Swordman; cung bắn Raider phải đau.
+
+## v541 — The Horde: Zombie Worker + Witch (CHƯA CHẠY TRONG GAME)
+- Zombie Worker: dân của Horde vẽ bằng khung Zombie với skin GPT; 50 vàng; chỉ chặt gỗ (không đào vàng / đá).
+- Witch (Witch Hut, 85 vàng 15 gỗ, 1 chỗ): đánh xa bằng bình phép (đòn Phép, mạnh lên giáp Nặng), khung Villager với skin phù thủy. Đứng cạnh mỏ vàng (5 block) thì hút ~1 vàng/giây cho chủ; mỗi mỏ tối đa 5 Witch. Mỏ CHƯA bị cạn.
+- Ảnh đầu (HUD) cho Zombie Worker, Witch, Husk, Skeleton Archer, Zombie Brute.
+- Máy chơi Horde: xây Witch Hut, luyện Witch (Dễ 3 / TB 5 / Khó 8) và đưa tới mỏ vàng, dân chỉ chặt gỗ.
+- Test mới `witchesDrainGold`; test máy Horde phải luyện Witch.
+- Kiểm trong game: chọn civ The Horde, xây Witch Hut, luyện Witch, cho đứng cạnh quặng vàng: thấy hạt linh hồn và vàng tăng.

@@ -16,6 +16,8 @@ UNITS = [
      ["minecraft:bone", "minecraft:iron_ingot", "minecraft:rotten_flesh"]),
     ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", 0x4F6B3A, "Brute Club", "Chùy Hộ Pháp",
      ["minecraft:bone_block", "minecraft:iron_ingot", "minecraft:rotten_flesh"]),
+    ("witch", "Witch", "Phù Thủy", "witch_flask", 0x6A3D8C, "Witch Flask", "Bình Phù Thủy",
+     ["minecraft:glass_bottle", "minecraft:gunpowder", "minecraft:spider_eye"]),
 ]
 
 
@@ -26,7 +28,7 @@ def main():
     tpl = json.load(open(os.path.join(A, "models", "item", "militia_mace.json")))
     for (i, e, v, w, col, we, wv, rec) in UNITS:
         shutil.copy(os.path.join(SRC, f"{i}_skin.png"), os.path.join(A, "textures", "entity", "unit", f"{i}.png"))
-        shutil.copy(os.path.join(SRC, f"{i}_weapon.png"), os.path.join(A, "textures", "item", f"{w}.png"))
+        shutil.copy(os.path.join(SRC, "flask_blast.png" if w == "witch_flask" else f"{i}_weapon.png"), os.path.join(A, "textures", "item", f"{w}.png"))
         if w == "skeleton_bow":
             G.wj(os.path.join(A, "models", "item", f"{w}.json"), {"parent": "minecraft:item/bow", "textures": {"layer0": f"aoe2:item/{w}"}})
         else:
@@ -48,6 +50,8 @@ def main():
             L[f"item.aoe2.{w}"] = wn
             L[f"item.aoe2.{i}_spawn_egg"] = f"{n} Spawn Egg" if L is en else f"Trứng {n}"
             L[f"item.aoe2.{i}_summon_card"] = f"{n} Summon Card" if L is en else f"Thẻ Triệu Hồi {n}"
+    for art in ("witch", "zombie_worker", "necromancer_witch"):                     # bản vẽ dùng khung Villager (Witch) / Zombie (Worker)
+        shutil.copy(os.path.join(SRC, f"{art}_skin.png"), os.path.join(A, "textures", "entity", "unit", "art", f"{art}_skin.png"))
     G.wj(os.path.join(A, "lang", "en_us.json"), en)
     G.wj(vp, vi)
 

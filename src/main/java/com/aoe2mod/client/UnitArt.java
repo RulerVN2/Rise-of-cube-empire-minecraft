@@ -21,6 +21,7 @@ public final class UnitArt {
 
     private static final Map<String, Art> HUMAN = new HashMap<>();
     private static final Map<String, Art> NOMAD = new HashMap<>();
+    private static final Map<String, Art> HORDE = new HashMap<>();
 
     private static Art art(String name, Frame f) {
         return new Art(name, f, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"));
@@ -35,6 +36,7 @@ public final class UnitArt {
         HUMAN.put("hand_cannoneer", art("rocket_soldier", Frame.VILLAGER));
         HUMAN.put("monk", art("field_medic", Frame.VILLAGER));
         HUMAN.put("iron_golem", art("iron_golem", Frame.GOLEM));
+        HORDE.put("witch", art("witch", Frame.VILLAGER));                 // Witch: atlas thân Villager 64x64
         Art axe = art("axeman", Frame.ILLAGER);
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
         NOMAD.put("summoner", art("summoner", Frame.ILLAGER));
@@ -52,7 +54,8 @@ public final class UnitArt {
     /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
     public static Art of(AoeUnitEntity e) {
         String civ = e.getCivId();
-        Art a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : null;
+        Art a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
+        if (a == null && "witch".equals(e.getUnit().id)) a = art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         return a != null && frameOk(a.frame()) ? a : null;
     }
 
@@ -62,5 +65,10 @@ public final class UnitArt {
         if ("human".equals(civ)) return art("worker", Frame.VILLAGER).skin();
         if ("nomad".equals(civ)) return art("slave", Frame.VILLAGER).skin();
         return null;
+    }
+
+    /** The Horde: Zombie Worker vẽ bằng khung Zombie với skin riêng; null nếu không phải Horde. */
+    public static ResourceLocation zombieWorkerSkin(String civ) {
+        return "horde".equals(civ) ? new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/zombie_worker_skin.png") : null;
     }
 }

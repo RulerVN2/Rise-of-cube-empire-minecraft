@@ -149,6 +149,7 @@ public class AiGameTests {
             h.assertTrue(buildings(h, o) >= 3, civ + ": AI chưa xây xong đủ 3 công trình (" + buildings(h, o) + ")" + log);
             h.assertTrue(!td.techs(o).isEmpty() || td.age(o) > 0, civ + ": AI chưa nghiên cứu gì" + log);
             h.assertTrue(!army(h, o).isEmpty(), civ + ": AI chưa luyện quân" + log);
+            if (civ.equals("horde")) h.assertTrue(army(h, o).stream().anyMatch(com.aoe2mod.game.WitchDrain::isWitch), "horde: AI chưa luyện Witch để hút vàng" + log);
         });
     }
 

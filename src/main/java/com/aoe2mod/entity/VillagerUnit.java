@@ -250,6 +250,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     public boolean manualMove;
 
     public void setProfession(Profession p) {
+        if ((p == Profession.GOLD_MINER || p == Profession.STONE_MINER) && "horde".equals(civId())) p = Profession.LUMBERJACK;   // The Horde: Zombie Worker không đào mỏ (vàng do Witch hút)
         this.entityData.set(DATA_PROFESSION, p.ordinal());
         if (p != Profession.IDLE) manualMove = false;
         if (carriedType != null && p.resource != null && carriedType != p.resource) {   // đổi sang nghề khác loại tài nguyên: bỏ số đang mang (rảnh tay thì giữ lại để đi nộp)

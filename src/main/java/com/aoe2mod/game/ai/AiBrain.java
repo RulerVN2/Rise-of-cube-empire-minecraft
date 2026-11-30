@@ -147,7 +147,9 @@ public final class AiBrain {
         if (home == null) return;
         AABB area = new AABB(home).inflate(160.0D, 64.0D, 160.0D);
         List<VillagerUnit> vils = lv.getEntitiesOfClass(VillagerUnit.class, area, v -> v.isAlive() && id.equals(v.getOwnerUUID().orElse(null)));
-        List<AoeUnitEntity> army = lv.getEntitiesOfClass(AoeUnitEntity.class, area, u -> u.isAlive() && id.equals(u.getOwnerUUID().orElse(null)));
+        List<AoeUnitEntity> all = lv.getEntitiesOfClass(AoeUnitEntity.class, area, u -> u.isAlive() && id.equals(u.getOwnerUUID().orElse(null)));
+        List<AoeUnitEntity> army = new ArrayList<>(), witches = new ArrayList<>();
+        for (AoeUnitEntity u : all) (com.aoe2mod.game.WitchDrain.isWitch(u) ? witches : army).add(u);     // Witch là lực lượng kinh tế (hút vàng), không đi đánh
         List<ConstructionSiteBlockEntity> sites = new ArrayList<>();
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(lv)) if (id.equals(s.getOwner())) sites.add(s);
         Map<String, Integer> have = AreaRegistry.countByOwner(lv, id);
@@ -166,6 +168,7 @@ public final class AiBrain {
         houses(server, lv, civ, vils, army, sites, mine);
         buildOrder(server, lv, civ, age, have, sites, vils, mine, secs);
         research(server, civ, age, have, vils, mine, secs, now);
+        witches(server, lv, mine, witches);
         military(server, lv, civ, age, mine, army, secs, vils.size());
     }
 
@@ -210,7 +213,7 @@ public final class AiBrain {
         List<VillagerUnit> workers = new ArrayList<>();
         for (VillagerUnit v : vils) if (v.getBuildSite() == null && v.getFarmOrder() == null) workers.add(v);
         if (workers.isEmpty()) return;
-        int[] jobs = wantedJobs(server, vils.size());
+        int[] jobs = "horde".equals(entry.civ) ? new int[]{0, 100, 0, 0} : wantedJobs(server, vils.size());   // Horde: Zombie Worker chỉ chặt gỗ
         Map<ResourceType, Integer> have = new EnumMap<>(ResourceType.class);
         List<VillagerUnit> idle = new ArrayList<>();
         for (VillagerUnit v : workers) {
@@ -368,6 +371,7 @@ public final class AiBrain {
         record Step(Building b, int count, int minVillagers) {}
         List<Step> order = new ArrayList<>();
         order.add(new Step(Building.LUMBER_CAMP, 1, 4));
+        order.add(new Step(Building.WITCH_HUT, 1, 4));                         // The Horde: vàng do Witch hút
         order.add(new Step(Building.MINING_CAMP, 1, 9));
         order.add(new Step(Building.BARRACKS, 1, 10));
         order.add(new Step(Building.LUMBER_CAMP, 2, 14));
@@ -520,6 +524,26 @@ public final class AiBrain {
         return k == AreaKind.LUMBER_CAMP || k == AreaKind.MINING_CAMP || k == AreaKind.MILL || k == AreaKind.TOWN_CENTER || k == AreaKind.MARKET;
     }
 
+    // ------------------------------------------------------------------ Witch (The Horde)
+    /** Luyện Witch tới mức theo độ khó, đưa Witch rảnh tới mỏ vàng gần nhất (mỗi mỏ tối đa 5). */
+    private void witches(MinecraftServer server, ServerLevel lv, List<OwnedBlockEntity> mine, List<AoeUnitEntity> witches) {
+        int want = level == AiLevel.EASY ? 3 : level == AiLevel.NORMAL ? 5 : 8;
+        int queued = 0;
+        OwnedBlockEntity hut = null;
+        for (OwnedBlockEntity be : mine) if (be.getKind() == AreaKind.WITCH_HUT) { hut = be; for (String q : be.getQueue()) if (q.equals("witch")) queued++; }
+        if (hut != null && witches.size() + queued < want && hut.getQueue().size() < 2 && hut.enqueueFor(server, id, "witch") == null) note("train witch");
+        BlockPos gold = farDeposit(lv, ResourceType.GOLD);
+        if (gold == null) return;
+        int k = 0;
+        for (AoeUnitEntity w : witches) {
+            if (w.getTarget() != null || w.getCommand() == UnitCommand.MOVE) continue;
+            if (com.aoe2mod.game.WitchDrain.goldNear(lv, w.blockPosition(), com.aoe2mod.game.WitchDrain.REACH) != null) continue;   // đang hút
+            double a = (k++) * Math.PI * 2.0D / 5.0D;                                 // đứng vòng quanh mỏ, không chen nhau
+            int x = gold.getX() + (int) Math.round(Math.cos(a) * 3.0D), z = gold.getZ() + (int) Math.round(Math.sin(a) * 3.0D);
+            w.orderMove(new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
+        }
+    }
+
     // ------------------------------------------------------------------ quân sự
     private void military(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, int age, List<OwnedBlockEntity> mine,
                           List<AoeUnitEntity> army, long secs, int vilCount) {
@@ -539,7 +563,7 @@ public final class AiBrain {
             Map<String, Integer> byTag = new HashMap<>();
             for (AoeUnitEntity u : army) { if (u.getUnit().isSiege()) siege++; for (String tg : u.getUnit().tags) byTag.merge(tg, 1, Integer::sum); }
             for (OwnedBlockEntity be : mine) {
-                if (be.getKind() == AreaKind.TOWN_CENTER || be.getQueue().size() >= 2) continue;
+                if (be.getKind() == AreaKind.TOWN_CENTER || be.getKind() == AreaKind.WITCH_HUT || be.getQueue().size() >= 2) continue;
                 List<TrainRecipe> opts = new ArrayList<>();
                 for (TrainRecipe r : TrainRecipe.forKind(be.getKind())) {
                     if (r.id().equals("villager") || r.id().equals("trade_cart")) continue;

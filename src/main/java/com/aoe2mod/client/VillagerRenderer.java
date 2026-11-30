@@ -29,7 +29,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     @Override
     public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
-        this.model = villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;
+        this.model = villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;   // Horde: khung Zombie (Zombie Worker)
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);
         } finally {
@@ -40,6 +40,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
         ResourceLocation skin = UnitArt.villagerSkin(entity.civId());
+        if (skin == null) skin = UnitArt.zombieWorkerSkin(entity.civId());
         return skin != null ? skin : TEXTURE;
     }
 

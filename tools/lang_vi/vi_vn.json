@@ -972,5 +972,9 @@
   "gui.aoe2.lobby.ai.1": "Trung bình",
   "gui.aoe2.lobby.ai.2": "Khó",
   "gui.aoe2.lobby.ai_level_tip": "Bấm để đổi độ khó của máy",
-  "gui.aoe2.lobby.remove_ai": "Bỏ người chơi máy này"
+  "gui.aoe2.lobby.remove_ai": "Bỏ người chơi máy này",
+  "entity.aoe2.witch": "Phù Thủy",
+  "item.aoe2.witch_flask": "Bình Phù Thủy",
+  "item.aoe2.witch_spawn_egg": "Trứng Phù Thủy",
+  "item.aoe2.witch_summon_card": "Thẻ Triệu Hồi Phù Thủy"
 }

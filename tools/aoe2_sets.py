@@ -1121,12 +1121,13 @@ _U = [
     ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "skeleton_bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
     ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
     ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
+    ("witch", "Witch", "Phù Thủy", "witch_flask", None, "JAVELIN", 18, .25, 32, 1.8, 1.2, 3),
 ]
 # lính dùng chung bộ giáp của lính khác (id -> id bộ giáp)
 ARMOR_OF = {"heavy_mounted_crossbowman": "mounted_crossbowman", "swordman": "man_at_arms", "axeman": "axe_raider", "field_medic": "monk", "summoner": "monk"}
 _COLOR = {s["id"]: s["color"] for s in SETS}
 _COLOR.setdefault("heavy_mounted_crossbowman", 0x1F4E9A)
-_COLOR.update(iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
+_COLOR.update(witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
 # Lính cưỡi ngựa khi spawn: id -> giáp ngựa ("" = không có)
 MOUNTS = {
     "scout_cavalry": "", "hussar": "", "light_cavalry": "", "cavalier": "iron", "steppe_lancer": "", "elite_steppe_lancer": "leather",
@@ -1148,6 +1149,7 @@ _TAGS = {
     "skirmisher": ["skirmisher", "elite_skirmisher"],
     "monk": ["monk", "field_medic", "summoner"],
     "golem": ["iron_golem"],
+    "witch": ["witch"],
     "engineer": ["war_engineer"],
     "support": ["smoke_bomber", "oriflamme_bearer", "carnyx_player", "taiko_drummer"],
     "cannoneer": ["hand_cannoneer", "ashigaru", "huo_hu_gunner"],

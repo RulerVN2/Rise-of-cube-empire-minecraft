@@ -1251,5 +1251,9 @@
   "gui.aoe2.lobby.ai.1": "Normal",
   "gui.aoe2.lobby.ai.2": "Hard",
   "gui.aoe2.lobby.ai_level_tip": "Click to change the computer's difficulty",
-  "gui.aoe2.lobby.remove_ai": "Remove this computer player"
+  "gui.aoe2.lobby.remove_ai": "Remove this computer player",
+  "entity.aoe2.witch": "Witch",
+  "item.aoe2.witch_flask": "Witch Flask",
+  "item.aoe2.witch_spawn_egg": "Witch Spawn Egg",
+  "item.aoe2.witch_summon_card": "Witch Summon Card"
 }
