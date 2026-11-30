@@ -2525,6 +2525,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v546 — Icon đầu vanilla + tên theo phe (CHƯA CHẠY TRONG GAME)
 - Icon mọi đơn vị = mặt trước đầu cắt thẳng từ skin của chính đơn vị theo UV vanilla (Villager / Illager / Zombie / Skeleton / Creeper / Spider có mắt đỏ / Slime / Iron Golem), góc dưới phải có huy hiệu vật phẩm vanilla (kiếm, nỏ, rìu, đuốc, yên ngựa...). Rhino Ram = mặt Ravager; Cannon = TNT; Corpse Wagon = đầu Zombie; Mounted Catapult = Dispenser.
 - Dân làng: Peasant (Human), Slave (Nomad), Zombie Worker (The Horde) ở tooltip, hàng chờ, bảng civ, thông báo luyện xong, tên trên đầu.
+- Đầu trận không còn đơn vị ngựa (Scout): chỉ Town Center + 3 dân làng + tài nguyên (cả người chơi lẫn AI).
+- Ngựa của kỵ binh bỏ AI riêng: bị bắn không còn hoảng chạy loạn.
 - Mô tả Mạnh / Yếu viết lại cho cả 3 phe theo bảng giáp mới (bỏ tên AoE2 cũ: spearmen, camels, hunting...).
 
 ## v545 — Corpse Wagon: đèn lồng tự sáng, gai đâm lại (CHƯA CHẠY TRONG GAME)

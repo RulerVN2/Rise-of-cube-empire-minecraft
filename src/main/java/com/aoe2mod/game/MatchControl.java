@@ -557,7 +557,7 @@ public final class MatchControl {
         return custom(sp.server) && MatchData.get(sp.server).pendingTc.contains(sp.getUUID());
     }
 
-    /** Người chơi bấm đặt Town Center khởi đầu tại `origin`: dựng ngay, phát dân + Scout + cừu + tài nguyên, rồi mở khóa xây dựng thường. */
+    /** Người chơi bấm đặt Town Center khởi đầu tại `origin`: dựng ngay, phát dân + tài nguyên, rồi mở khóa xây dựng thường. */
     public static void foundCapital(ServerPlayer sp, BlockPos origin, net.minecraft.world.level.block.Rotation rot) {
         MinecraftServer server = sp.server;
         MatchData d = MatchData.get(server);

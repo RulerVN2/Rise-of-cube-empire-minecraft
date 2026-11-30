@@ -25,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Thế giới Arabia: lần đầu có người vào thì bật RTS, đặt biên map. Từ v122 người chơi vào PHÒNG CHỜ (MatchControl) và chỉ nhận
- * khu xuất phát (Town Center dựng sẵn, 3 dân làng, 1 Scout, 8 cừu, tài nguyên theo cài đặt) khi chủ phòng bấm Start.
+ * khu xuất phát (Town Center dựng sẵn, 3 dân làng, tài nguyên theo cài đặt) khi chủ phòng bấm Start.
  * Thế giới tạo trước v122 giữ cách cũ: đang chơi; người mới vào làm khán giả (chủ phòng xếp chỗ bằng /aoe2 slot).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
@@ -62,7 +62,7 @@ public class MapEvents {
         com.aoe2mod.game.MatchControl.onArabiaLogin(sp, wasInitialized);
     }
 
-    /** Phát khu xuất phát `slot` cho người chơi (Town Center, dân, Scout, cừu, tài nguyên) rồi đưa họ tới đó. */
+    /** Phát khu xuất phát `slot` cho người chơi (Town Center, dân, tài nguyên) rồi đưa họ tới đó. */
     public static void giveStart(ServerLevel ow, ServerPlayer sp, ArabiaLayout layout, int slot, int resources) {
         try {
             setUpStart(ow, sp, layout, slot, resources);
@@ -109,7 +109,7 @@ public class MapEvents {
         com.aoe2mod.civ.Civ startCiv = CivData.getCiv(sp);
         boolean chinese = startCiv != null && "chinese".equals(startCiv.id);                 // Chinese: +3 dân làng nhưng -200 thức ăn, -50 gỗ
         for (int i = 0; i < START_VILLAGERS + (chinese ? 3 : 0); i++) OwnedBlockEntity.spawnTrained(ow, origin, sp, "villager");
-        OwnedBlockEntity.spawnTrained(ow, origin, sp, startCiv != null && "nomad".equals(startCiv.id) ? "mounted_crossbowman" : "knight");                   // như AoE2: mỗi người chơi có 1 Scout Cavalry lúc đầu
+        // v546: không còn đơn vị ngựa (Scout) lúc đầu trận, chỉ Town Center + dân làng + tài nguyên
         for (ResourceType t : ResourceType.values()) {
             int amount = resources;
             if (chinese && t == ResourceType.FOOD) amount = Math.max(0, resources - 200);
@@ -210,9 +210,6 @@ public class MapEvents {
         BuildingPlacement.buildInstantly(ow, origin, Building.TOWN_CENTER, rot, owner, color.ordinal());
         com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.Owners.civ(server, owner);
         for (int i = 0; i < START_VILLAGERS; i++) OwnedBlockEntity.spawnTrainedFor(ow, origin, owner, "villager", new net.minecraft.world.entity.Mob[1]);
-        for (String scout : new String[]{"knight", "mounted_crossbowman", "husk"}) {
-            if (civ == null || civ.has(scout)) { OwnedBlockEntity.spawnTrainedFor(ow, origin, owner, scout, new net.minecraft.world.entity.Mob[1]); break; }
-        }
         for (ResourceType t : ResourceType.values()) {
             int have = com.aoe2mod.game.Economy.get(server, owner, t);
             com.aoe2mod.game.Economy.add(server, owner, t, resources - have);
