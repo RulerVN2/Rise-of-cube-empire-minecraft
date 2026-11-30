@@ -380,7 +380,6 @@ public class OwnedBlockEntity extends BlockEntity {
         } else {
             if (tech.isUpgrade()) com.aoe2mod.tech.UnitUpgrades.convertAll(server, owner.getUUID(), tech.from());
             else com.aoe2mod.tech.UnitUpgrades.refreshAll(server, owner.getUUID());
-            for (String line : com.aoe2mod.tech.Techs.navalLines(tech.id())) com.aoe2mod.tech.UnitUpgrades.convertAll(server, owner.getUUID(), line);   // v414: Medium / Heavy Warships
             owner.displayClientMessage(Component.translatable("message.aoe2.tech.researched",
                     com.aoe2mod.tech.QueueItems.techName(tech)), false);
         }
