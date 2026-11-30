@@ -2392,3 +2392,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Công trình: chuông (Town Center), cửa (House), rìu (Lumber), cuốc (Mining), thỏi vàng (Mill), ngọc lục bảo (Market), kiếm sắt (Barracks), yên (Stable), đe (Blacksmith), bàn phù phép (University), dispenser (Siege Workshop), cung / nỏ / gạch (tháp), hàng rào / tường / cổng. Vẽ ở menu xây và bảng cây công nghệ.
 - Đơn vị Human: kiếm đá / sắt / kim cương, giáp ngựa sắt / vàng / kim cương, táo vàng (Field Medic), TNT (Cannon), súng hỏa mai / tên lửa (vật phẩm của mod). Đơn vị Nomad: trứng Vindicator / Pillager / Evoker / Ravager / Ngựa làm nền + huy hiệu nhỏ góc dưới phải (rìu đá / sắt, nỏ, yên, đuốc, Totem, ván gỗ / giáp, đá cuội / cầu lửa). Theo civ đang chơi.
 - Kiểm: huy hiệu có nằm trên nền không (z-order), rõ nét ở ô nhỏ 14–16 px.
+
+## v524 — Icon Nomad là mặt mob vanilla nhìn thẳng (CHƯA CHẠY TRONG GAME)
+- Icon đơn vị Nomad vẽ phần đầu của Vindicator / Pillager / Evoker / Ravager / Ngựa bằng model vanilla thật (nhìn đối diện, cắt vào ô), kèm huy hiệu vật phẩm nhỏ ở góc dưới phải để phân biệt biến thể. Khi chưa vào thế giới thì vẫn dùng trứng mob thay thế.
+- Kiểm: đầu có nằm đúng giữa ô và nhìn thẳng không, tỉ lệ đầu Ravager / Ngựa, hiệu năng khi mở bảng huấn luyện, màn hình tiêu đề không lỗi.

@@ -65,6 +65,11 @@ public final class VanillaIcons {
     private static final Map<String, Item> HUMAN_UNIT = new HashMap<>();
     // ---- Đơn vị Nomad: trứng của mob Illager làm nền + huy hiệu nhỏ ở góc dưới phải để phân biệt biến thể
     private record Badge(Item base, Item badge) {}
+    /** Mặt trước của mob vanilla: loại, độ cao tâm đầu (block, tính từ chân), bề rộng đầu (block). */
+    private record Head(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> type, float y, float w) {}
+    private static final Map<Item, Head> HEADS = new HashMap<>();
+    private static final Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.LivingEntity> MOBS = new HashMap<>();
+    private static net.minecraft.world.level.Level mobLevel;
     private static final Map<String, Badge> NOMAD_UNIT = new HashMap<>();
 
     static {
@@ -86,6 +91,11 @@ public final class VanillaIcons {
         HUMAN_UNIT.put("monk", Items.GOLDEN_APPLE);       HUMAN_UNIT.put("bombard_cannon", Items.TNT);
         HUMAN_UNIT.put("battering_ram", Items.IRON_BLOCK);
 
+        HEADS.put(Items.VINDICATOR_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.VINDICATOR, 1.62F, 0.62F));
+        HEADS.put(Items.PILLAGER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.PILLAGER, 1.62F, 0.62F));
+        HEADS.put(Items.EVOKER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.EVOKER, 1.62F, 0.62F));
+        HEADS.put(Items.RAVAGER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.RAVAGER, 1.95F, 1.1F));
+        HEADS.put(Items.HORSE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HORSE, 1.45F, 0.9F));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
         NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
         NOMAD_UNIT.put("crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
@@ -107,6 +117,21 @@ public final class VanillaIcons {
         pose.popPose();
     }
 
+    /** Vẽ mặt trước của mob (render thật bằng model vanilla, cắt phần đầu); false nếu chưa có thế giới client. */
+    private static boolean drawHead(GuiGraphics g, Head h, int x, int y, int size) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) return false;
+        if (mobLevel != mc.level) { MOBS.clear(); mobLevel = mc.level; }
+        net.minecraft.world.entity.LivingEntity e = MOBS.computeIfAbsent(h.type(), t -> (net.minecraft.world.entity.LivingEntity) t.create(mc.level));
+        if (e == null) return false;
+        float scale = size / h.w();                                    // px mỗi block: đầu rộng h.w block lấp đầy ô
+        int cx = x + size / 2, feet = Math.round(y + size / 2.0F + h.y() * scale);
+        g.enableScissor(x, y, x + size, y + size);
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feet, Math.round(scale), 0.0F, 0.0F, e);
+        g.disableScissor();
+        return true;
+    }
+
     private static ItemStack mod(String name) {
         var it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("aoe2", name));
         return it == null || it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it);
@@ -125,7 +150,8 @@ public final class VanillaIcons {
         if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
             Badge b = NOMAD_UNIT.get(unitId);
             if (b != null) {
-                item(g, new ItemStack(b.base()), x, y, size, 0.0F);
+                Head hd = HEADS.get(b.base());
+                if (hd == null || !drawHead(g, hd, x, y, size)) item(g, new ItemStack(b.base()), x, y, size, 0.0F);
                 float bs = size * 0.55F;
                 item(g, new ItemStack(b.badge()), x + size - bs, y + size - bs, bs, 100.0F);     // huy hiệu nổi lên trên
                 return true;
