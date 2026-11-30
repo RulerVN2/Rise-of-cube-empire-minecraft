@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class LobbyScreen extends Screen {
     private static final int A_SIT = 0, A_LEAVE = 1, A_CIV = 2, A_COLOR = 3, A_TEAM = 4, A_READY = 5, A_SETTING = 6,
-            A_START = 7, A_CANCEL = 8, A_RANDOM_SLOTS = 9;
+            A_START = 7, A_CANCEL = 8, A_RANDOM_SLOTS = 9, A_AI = 10, A_AI_CIV = 11, A_AI_COLOR = 12, A_AI_TEAM = 13;
     private static final int PREVIEW = 112;
     private int rowH = 26, setCols = 3, setRowH = 22;
     private boolean showPreview = true;
@@ -87,9 +87,33 @@ public class LobbyScreen extends Screen {
             int y = top + 24 + i * rowH;
             boolean mine = ClientMatch.mySlot == i;
             if (!ClientMatch.taken[i]) {
-                Button sit = Button.builder(Component.translatable("gui.aoe2.lobby.sit"), b -> send(A_SIT, slot, 0)).bounds(rowsX + 112, y, 92, 20).build();
+                Button sit = Button.builder(Component.translatable("gui.aoe2.lobby.sit"), b -> send(A_SIT, slot, 0)).bounds(rowsX + 112, y, ClientMatch.host ? 60 : 92, 20).build();
                 sit.active = !locked() && !view();
                 addRenderableWidget(sit);
+                if (ClientMatch.host) {                                                     // chủ phòng: thêm người chơi máy vào ô trống
+                    Button ai = Button.builder(Component.translatable("gui.aoe2.lobby.add_ai"), b -> send(A_AI, slot, 1)).bounds(rowsX + 112 + 62, y, 30, 20).build();
+                    ai.active = !locked() && !view();
+                    ai.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.add_ai_tip")));
+                    addRenderableWidget(ai);
+                }
+                continue;
+            }
+            if (ClientMatch.isAi(i)) {                                                      // ô người chơi máy: chỉ chủ phòng chỉnh
+                int ax = rowsX + 112;
+                boolean can = ClientMatch.host && !locked() && !view();
+                Button civ = Button.builder(civName(ClientMatch.civ[i]), b -> civPopupSlot = civPopupSlot == slot ? -1 : slot).bounds(ax, y, 72, 20).build();
+                Button col = Button.builder(Component.literal(" "), b -> send(A_AI_COLOR, slot, nextColor(slot))).bounds(ax + 74, y, 22, 20).build();
+                Button team = Button.builder(teamName(ClientMatch.team[i]), b -> send(A_AI_TEAM, slot, (ClientMatch.team[slot] + 1) % 9)).bounds(ax + 98, y, 30, 20).build();
+                Button lvl = Button.builder(Component.translatable("gui.aoe2.lobby.ai." + ClientMatch.ai[i]), b -> send(A_AI, slot, (ClientMatch.ai[slot] + 1) % 3)).bounds(ax + 130, y, 56, 20).build();
+                Button del = Button.builder(Component.literal("x"), b -> send(A_AI, slot, -1)).bounds(ax + 188, y, 16, 20).build();
+                civ.active = col.active = team.active = lvl.active = del.active = can;
+                lvl.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.ai_level_tip")));
+                del.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.remove_ai")));
+                addRenderableWidget(civ);
+                addRenderableWidget(col);
+                addRenderableWidget(team);
+                addRenderableWidget(lvl);
+                addRenderableWidget(del);
                 continue;
             }
             int cx = rowsX + 112;
@@ -254,6 +278,7 @@ public class LobbyScreen extends Screen {
         if (civPopupSlot >= 0) {                                                            // danh sách đang mở: chỉ xử lý nó
             int idx = civPopupIndexAt(mx, my);
             if (idx != NONE && button == 0 && ClientMatch.mySlot == civPopupSlot && !locked()) send(A_CIV, 0, idx);
+            else if (idx != NONE && idx != SPEC && button == 0 && ClientMatch.isAi(civPopupSlot) && ClientMatch.host && !locked()) send(A_AI_CIV, civPopupSlot, idx);
             civPopupSlot = -1;
             return true;
         }

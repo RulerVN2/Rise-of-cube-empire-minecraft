@@ -372,6 +372,20 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         return true;
     }
 
+    /** Người chơi máy: dựng ruộng cạnh Mill / Town Center gần nhất của chủ, trả gỗ từ kho chủ ảo. true nếu nhận việc. */
+    public boolean orderFarmFor(UUID owner) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || farmOrder != null || hasFarm()) return false;
+        BlockPos host = com.aoe2mod.economy.AreaRegistry.nearestFarmHost(sl, blockPosition(), owner, 128.0D);
+        if (host == null) return false;
+        BlockPos site = com.aoe2mod.economy.FarmPlots.findSite(sl, host);
+        if (site == null) return false;
+        if (!com.aoe2mod.game.Economy.spend(sl.getServer(), owner, 0, com.aoe2mod.economy.FarmPlots.COST_WOOD, 0, 0)) return false;
+        com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L, getUUID());
+        com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.Owners.color(sl.getServer(), owner).dye());
+        farmOrder = site;
+        return true;
+    }
+
     /**
      * Lệnh dựng ruộng tại chỗ người chơi chọn (RTS): đặt ở đâu cũng được nếu địa hình đủ phẳng. Trừ 60 gỗ rồi đi dựng.
      */

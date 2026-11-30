@@ -148,6 +148,8 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
 
     private Rotation rot() { return Rotation.values()[Math.floorMod(rotation, 4)]; }
 
+    public Rotation rotation() { return rot(); }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, ConstructionSiteBlockEntity be) {
         if (be.finished || !(level instanceof ServerLevel sl) || level.getGameTime() % 10 != 0) return;
         Building b = be.building();

@@ -1,0 +1,251 @@
+package com.aoe2mod.test;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.block.OwnedBlockEntity;
+import com.aoe2mod.building.Building;
+import com.aoe2mod.building.BuildingHealth;
+import com.aoe2mod.building.BuildingPlacement;
+import com.aoe2mod.diplomacy.DiplomacyData;
+import com.aoe2mod.diplomacy.Stance;
+import com.aoe2mod.economy.AreaRegistry;
+import com.aoe2mod.economy.Profession;
+import com.aoe2mod.economy.ResourceType;
+import com.aoe2mod.entity.AoeUnitEntity;
+import com.aoe2mod.entity.VillagerUnit;
+import com.aoe2mod.game.Economy;
+import com.aoe2mod.game.ai.AiBrain;
+import com.aoe2mod.game.ai.AiPlayers;
+import com.aoe2mod.game.ai.Formation;
+import com.aoe2mod.registry.ModEntities;
+import com.aoe2mod.tech.PlayerTechData;
+import com.aoe2mod.unit.UnitCommand;
+import com.aoe2mod.unit.UnitType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Người chơi máy (v537): chạy trên sân 64x64 ("arena"), một đợt riêng có cheat "fast" (xây / huấn luyện / nghiên cứu nhanh x20)
+ * để rút ngắn thời gian; thu gom tài nguyên vẫn tốc độ thường. Mỗi test gọi AiBrain.thinkNow định kỳ (trận đấu thật dùng AiBrain.tickAll).
+ */
+@GameTestHolder(Aoe2Mod.MODID)
+@PrefixGameTestTemplate(false)
+public class AiGameTests {
+    private static final String ARENA = "arena";
+    private static final String AI = "ai";
+    private static com.aoe2mod.play.PlayStyle prevStyle;
+    private static boolean prevFast;
+
+    @BeforeBatch(batch = AI)
+    public static void before(ServerLevel lv) {
+        MinecraftServer s = lv.getServer();
+        prevStyle = com.aoe2mod.play.PlayStyleData.get(s).current();
+        prevFast = com.aoe2mod.tech.CheatData.get(s).isFast();
+        com.aoe2mod.play.PlayStyleData.set(s, com.aoe2mod.play.PlayStyle.RTS);
+        com.aoe2mod.tech.CheatData.get(s).setFast(true);
+    }
+
+    @AfterBatch(batch = AI)
+    public static void after(ServerLevel lv) {
+        MinecraftServer s = lv.getServer();
+        if (prevStyle != null) com.aoe2mod.play.PlayStyleData.set(s, prevStyle);
+        com.aoe2mod.tech.CheatData.get(s).setFast(prevFast);
+    }
+
+    private static MinecraftServer srv(GameTestHelper h) { return h.getLevel().getServer(); }
+
+    /** Nền cỏ phẳng 64x64, rừng ở một góc, mỏ vàng ở góc khác, bụi quả, không gian trống phía trên. */
+    private static void arena(GameTestHelper h, boolean resources) {
+        ServerLevel lv = h.getLevel();
+        for (int x = 0; x < 64; x++) for (int z = 0; z < 64; z++) {
+            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+            for (int y = 1; y <= 15; y++) lv.setBlock(a.above(y), Blocks.AIR.defaultBlockState(), 2);
+            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        if (!resources) return;
+        for (int x = 46; x <= 60; x += 3) for (int z = 4; z <= 22; z += 3) {          // rừng
+            BlockPos t = h.absolutePos(new BlockPos(x, 1, z));
+            for (int y = 0; y < 4; y++) lv.setBlock(t.above(y), Blocks.OAK_LOG.defaultBlockState(), 2);
+            lv.setBlock(t.above(4), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+        }
+        for (int x = 4; x <= 8; x++) for (int z = 50; z <= 54; z++)                     // mỏ vàng lộ thiên
+            lv.setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.GOLD_ORE.defaultBlockState(), 2);
+        for (int x = 48; x <= 52; x += 2) for (int z = 48; z <= 52; z += 2)             // bụi quả chín
+            lv.setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3), 2);
+    }
+
+    /** Một người chơi máy có Town Center ở (cx, cz), `vils` dân, `res` mỗi loại tài nguyên. */
+    private static UUID ai(GameTestHelper h, String tag, String civ, int level, int color, int cx, int cz, int vils, int res) {
+        MinecraftServer s = srv(h);
+        UUID o = UUID.nameUUIDFromBytes(("aoe2-ai-test-" + tag).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AiPlayers.get(s).register(o, 7, civ, color, 0, level, "AI " + tag);
+        AiBrain.limit(o, new AABB(h.absolutePos(new BlockPos(1, 0, 1)), h.absolutePos(new BlockPos(63, 15, 63))));
+        PlayerTechData.clear(s, o);
+        com.aoe2mod.pop.PopData.setCapOverride(s, o, 0);
+        BlockPos core = h.absolutePos(new BlockPos(cx, 1, cz));
+        BuildingPlacement.buildInstantly(h.getLevel(), core, Building.TOWN_CENTER, Rotation.NONE, o, color);
+        for (int i = 0; i < vils; i++)
+            OwnedBlockEntity.spawnAtFor(h.getLevel(), h.absolutePos(new BlockPos(cx - 3 + i % 6, 1, cz + 8 + i / 6)), o, "villager", null);
+        for (ResourceType t : ResourceType.values()) Economy.add(s, o, t, res - Economy.get(s, o, t));
+        return o;
+    }
+
+    private static List<VillagerUnit> villagers(GameTestHelper h, UUID o) {
+        return h.getLevel().getEntitiesOfClass(VillagerUnit.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(0, 0, 0).expandTowards(64, 16, 64).inflate(8.0D),
+                v -> v.isAlive() && o.equals(v.getOwnerUUID().orElse(null)));
+    }
+
+    private static List<AoeUnitEntity> army(GameTestHelper h, UUID o) {
+        return h.getLevel().getEntitiesOfClass(AoeUnitEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(64, 16, 64).inflate(8.0D),
+                u -> u.isAlive() && o.equals(u.getOwnerUUID().orElse(null)));
+    }
+
+    private static int buildings(GameTestHelper h, UUID o) {
+        int n = 0;
+        for (OwnedBlockEntity be : AreaRegistry.coresOf(h.getLevel(), o)) if (BuildingHealth.isBuilding(be) && be.getKind() != com.aoe2mod.economy.AreaKind.TOWN_CENTER) n++;
+        return n;
+    }
+
+    // ------------------------------------------------------------------ chơi một phe từ đầu: dân, nhà, công trình, nghiên cứu, quân
+    private static void plays(GameTestHelper h, String civ) {
+        arena(h, true);
+        MinecraftServer s = srv(h);
+        UUID o = ai(h, "plays-" + civ, civ, AiPlayers.HARD, 2, 26, 30, 4, 3000);
+        int v0 = villagers(h, o).size();
+        boolean[] gathered = {false};
+        h.succeedWhen(() -> {
+            if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
+            List<VillagerUnit> vs = villagers(h, o);
+            for (VillagerUnit v : vs) if (v.getCarried() > 0) gathered[0] = true;
+            int working = 0;
+            for (VillagerUnit v : vs) if (v.getProfession() != Profession.IDLE || v.getBuildSite() != null) working++;
+            var td = PlayerTechData.get(s);
+            AiBrain b = AiBrain.get(o);
+            String log = b == null ? "" : " log=" + b.log;
+            h.assertTrue(vs.size() >= v0 + 4, civ + ": AI chưa huấn luyện thêm dân (" + vs.size() + "/" + (v0 + 4) + ")" + log);
+            h.assertTrue(working >= vs.size() - 2, civ + ": dân rảnh việc quá nhiều (" + working + "/" + vs.size() + ")" + log);
+            h.assertTrue(gathered[0], civ + ": chưa có dân nào thu được tài nguyên" + log);
+            h.assertTrue(buildings(h, o) >= 3, civ + ": AI chưa xây xong đủ 3 công trình (" + buildings(h, o) + ")" + log);
+            h.assertTrue(!td.techs(o).isEmpty() || td.age(o) > 0, civ + ": AI chưa nghiên cứu gì" + log);
+            h.assertTrue(!army(h, o).isEmpty(), civ + ": AI chưa luyện quân" + log);
+        });
+    }
+
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)
+    public static void aiPlaysHuman(GameTestHelper h) { plays(h, "human"); }
+
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)
+    public static void aiPlaysNomad(GameTestHelper h) { plays(h, "nomad"); }
+
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)
+    public static void aiPlaysHorde(GameTestHelper h) { plays(h, "horde"); }
+
+    // ------------------------------------------------------------------ tấn công: gom quân, đi theo đội hình, phá công trình địch
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3000)
+    public static void aiAttacksEnemyBuilding(GameTestHelper h) {
+        arena(h, false);
+        MinecraftServer s = srv(h);
+        UUID o = ai(h, "attacker", "human", AiPlayers.HARD, 1, 12, 12, 0, 0);
+        UUID enemy = UUID.nameUUIDFromBytes("aoe2-ai-test-enemy".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        BlockPos target = h.absolutePos(new BlockPos(48, 1, 48));
+        BuildingPlacement.buildInstantly(h.getLevel(), target, Building.HOUSE, Rotation.NONE, enemy, 3);
+        DiplomacyData dip = DiplomacyData.get(s);
+        dip.set(o, enemy, Stance.ENEMY);
+        dip.set(enemy, o, Stance.ENEMY);
+        List<AoeUnitEntity> squad = new ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            net.minecraft.world.entity.Mob[] out = new net.minecraft.world.entity.Mob[1];
+            OwnedBlockEntity.spawnAtFor(h.getLevel(), h.absolutePos(new BlockPos(4 + i % 5, 1, 24 + i / 5 * 2)), o, "swordman", out);
+            if (out[0] instanceof AoeUnitEntity u) squad.add(u);
+        }
+        AiBrain.thinkNow(s, o);
+        AiBrain.get(o).ageBy(3600);                                       // coi như đã qua giờ tấn công
+        float[] hp0 = {-1};
+        h.succeedWhen(() -> {
+            if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
+            AiBrain b = AiBrain.get(o);
+            h.assertTrue(b.wave() >= 1, "AI chưa phát động đợt tấn công nào: " + b.log);
+            OwnedBlockEntity house = BuildingHealth.at(h.getLevel(), target);
+            if (house != null && hp0[0] < 0) hp0[0] = house.getMaxHp();
+            h.assertTrue(house == null || house.isRemoved() || house.getHp() < house.getMaxHp(),
+                    "công trình địch chưa bị đánh (" + (house == null ? "?" : house.getHp() + "/" + house.getMaxHp()) + ") " + b.log);
+        });
+    }
+
+    // ------------------------------------------------------------------ phòng thủ: địch tới gần nhà thì quân rảnh ra đánh
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 1200)
+    public static void aiDefendsBase(GameTestHelper h) {
+        arena(h, false);
+        MinecraftServer s = srv(h);
+        UUID o = ai(h, "defender", "nomad", AiPlayers.NORMAL, 4, 20, 20, 0, 0);
+        UUID enemy = UUID.nameUUIDFromBytes("aoe2-ai-test-raider".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        DiplomacyData.get(s).set(o, enemy, Stance.ENEMY);
+        DiplomacyData.get(s).set(enemy, o, Stance.ENEMY);
+        for (int i = 0; i < 4; i++) OwnedBlockEntity.spawnAtFor(h.getLevel(), h.absolutePos(new BlockPos(32 + i, 1, 34)), o, "axeman", null);
+        AoeUnitEntity raider = h.spawn(ModEntities.UNITS.get(UnitType.HUSK).get(), new BlockPos(20, 1, 40));
+        raider.adoptScenario(enemy, null, com.aoe2mod.civ.PlayerColor.byOrdinal(6));
+        raider.setCommand(UnitCommand.HOLD);
+        h.succeedWhen(() -> {
+            if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
+            int on = 0;
+            for (AoeUnitEntity u : army(h, o)) if (u.getTarget() == raider) on++;
+            h.assertTrue(!raider.isAlive() || on >= 2, "quân AI chưa ra chặn địch gần nhà (" + on + " lính nhắm tới)");
+        });
+    }
+
+    // ------------------------------------------------------------------ đội hình: 12 lính tới một điểm không dồn đống, không kẹt
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 900)
+    public static void formationNoPileUp(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-formation".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        List<AoeUnitEntity> us = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(UnitType.SWORDMAN).get(), new BlockPos(6 + i % 4, 1, 6 + i / 4));
+            u.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+            us.add(u);
+        }
+        BlockPos dest = h.absolutePos(new BlockPos(44, 1, 40));
+        Formation.move(h.getLevel(), us, Vec3.atCenterOf(dest));
+        h.succeedWhen(() -> {
+            double minPair = Double.MAX_VALUE, far = 0;
+            for (int i = 0; i < us.size(); i++) {
+                AoeUnitEntity a = us.get(i);
+                far = Math.max(far, Math.hypot(a.getX() - dest.getX() - 0.5D, a.getZ() - dest.getZ() - 0.5D));
+                h.assertTrue(a.getCommand() != UnitCommand.MOVE, "còn lính đang đi (" + i + ")");
+                for (int j = i + 1; j < us.size(); j++) minPair = Math.min(minPair, Math.hypot(a.getX() - us.get(j).getX(), a.getZ() - us.get(j).getZ()));
+            }
+            h.assertTrue(far < 8.0D, "có lính dừng xa đích (" + String.format("%.1f", far) + " block): kẹt dọc đường");
+            h.assertTrue(minPair > 0.5D, "lính đứng chồng lên nhau (gần nhất " + String.format("%.2f", minPair) + " block)");
+        });
+    }
+
+    // ------------------------------------------------------------------ độ khó khác nhau thật
+    @GameTest(template = "empty", batch = AI)
+    public static void aiLevelsDiffer(GameTestHelper h) {
+        var e = com.aoe2mod.game.ai.AiLevel.EASY;
+        var n = com.aoe2mod.game.ai.AiLevel.NORMAL;
+        var x = com.aoe2mod.game.ai.AiLevel.HARD;
+        h.assertTrue(e.thinkTicks() > n.thinkTicks() && n.thinkTicks() > x.thinkTicks(), "nhịp nghĩ phải nhanh dần theo độ khó");
+        h.assertTrue(e.villagers() < n.villagers() && n.villagers() < x.villagers(), "số dân mục tiêu phải tăng theo độ khó");
+        h.assertTrue(e.firstAttackSec() > n.firstAttackSec() && n.firstAttackSec() > x.firstAttackSec(), "tấn công sớm dần theo độ khó");
+        h.assertTrue(e.maxArmy() < n.maxArmy() && n.maxArmy() < x.maxArmy(), "quân tối đa tăng theo độ khó");
+        h.assertTrue(com.aoe2mod.game.ai.AiLevel.of(AiPlayers.EASY) == e && com.aoe2mod.game.ai.AiLevel.of(AiPlayers.HARD) == x, "AiLevel.of sai");
+        h.succeed();
+    }
+}

@@ -14,19 +14,24 @@ import java.util.UUID;
 public final class Economy {
     private Economy() {}
 
+    /** Chủ ảo dùng kho trong ScenarioState: ô kịch bản không người ngồi, hoặc người chơi máy (AiPlayers). */
+    public static boolean virtual(MinecraftServer server, UUID id) {
+        return ScenarioData.isSynthetic(id) || com.aoe2mod.game.ai.AiPlayers.isAi(server, id);
+    }
+
     public static boolean known(MinecraftServer server, UUID id) {
-        return ScenarioData.isSynthetic(id) || server.getPlayerList().getPlayer(id) != null;
+        return virtual(server, id) || server.getPlayerList().getPlayer(id) != null;
     }
 
     public static int get(MinecraftServer server, UUID id, ResourceType t) {
-        if (ScenarioData.isSynthetic(id)) return ScenarioState.get(server).res(id)[t.ordinal()];
+        if (virtual(server, id)) return ScenarioState.get(server).res(id)[t.ordinal()];
         ServerPlayer p = server.getPlayerList().getPlayer(id);
         return p == null ? 0 : ResourceData.get(p, t);
     }
 
     /** Cộng (hoặc trừ nếu âm) tài nguyên; trả về false nếu không có kho nào cho chủ này (người chơi đang offline). */
     public static boolean add(MinecraftServer server, UUID id, ResourceType t, int amount) {
-        if (ScenarioData.isSynthetic(id)) {
+        if (virtual(server, id)) {
             ScenarioState st = ScenarioState.get(server);
             int[] r = st.res(id);
             r[t.ordinal()] = (int) Math.max(0, Math.min(ResourceData.MAX, (long) r[t.ordinal()] + amount));

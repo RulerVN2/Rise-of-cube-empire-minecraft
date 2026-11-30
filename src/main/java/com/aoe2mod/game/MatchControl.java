@@ -47,7 +47,8 @@ import java.util.UUID;
  */
 public final class MatchControl {
     public static final int A_SIT = 0, A_LEAVE = 1, A_CIV = 2, A_COLOR = 3, A_TEAM = 4, A_READY = 5, A_SETTING = 6,
-            A_START = 7, A_CANCEL = 8, A_RANDOM_SLOTS = 9;
+            A_START = 7, A_CANCEL = 8, A_RANDOM_SLOTS = 9,
+            A_AI = 10, A_AI_CIV = 11, A_AI_COLOR = 12, A_AI_TEAM = 13;        // chủ phòng: thêm / đổi độ khó / bỏ người chơi máy, đổi civ / màu / đội của nó
     public static final int COUNTDOWN = 100;
     public static final long OFFLINE_SURRENDER = 6000L;            // 5 phút
 
@@ -219,6 +220,28 @@ public final class MatchControl {
         int mine = d.slotOf(sp.getUUID());
         MatchData.Slot me = mine >= 0 ? d.slots[mine] : null;
         switch (action) {
+            case A_AI -> {
+                if (!host || a < 0 || a >= n) return;
+                MatchData.Slot s = d.slots[a];
+                if (b < 0) { if (s.isAi()) s.clear(); }
+                else if (s.isAi()) s.ai = Math.min(2, b);
+                else if (s.player == null) {
+                    s.player = ScenarioData.syntheticOwner(a + 1);
+                    s.ai = Math.min(2, b);
+                    s.name = "AI " + (a + 1);
+                    s.civ = -1;
+                    s.team = 0;
+                    s.color = firstFreeColor(d, a, a % PlayerColor.values().length);
+                    s.ready = true;
+                }
+            }
+            case A_AI_CIV, A_AI_COLOR, A_AI_TEAM -> {
+                if (!host || a < 0 || a >= n || !d.slots[a].isAi()) return;
+                MatchData.Slot s = d.slots[a];
+                if (action == A_AI_CIV) { if (b < -1 || b >= Civ.values().length) return; s.civ = b; }
+                else if (action == A_AI_COLOR) { if (b < 0 || b >= PlayerColor.values().length || d.colorUsed(b, a)) return; s.color = b; }
+                else { if (b < 0 || b > MatchData.MAX_SLOTS) return; s.team = b; }
+            }
             case A_SIT -> {
                 if (a < 0 || a >= n || d.slots[a].player != null) return;
                 int keepColor = me != null ? me.color : -1, keepCiv = me != null ? me.civ : -1, keepTeam = me != null ? me.team : 0;
@@ -252,7 +275,7 @@ public final class MatchControl {
                 if (a == MatchData.S_STYLE && d.state != MatchData.LOBBY) return;      // cách chơi chỉ quyết định một lần, trước khi Start
                 d.set(a, b);
                 if (a == MatchData.S_BORDER) applyBorder(server);
-                for (MatchData.Slot s : d.slots) s.ready = false;             // như AoE2: đổi cài đặt thì mọi người phải bấm Sẵn sàng lại
+                for (MatchData.Slot s : d.slots) s.ready = s.isAi();          // như AoE2: đổi cài đặt thì mọi người phải bấm Sẵn sàng lại (máy luôn sẵn sàng)
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(p);
             }
             case A_START -> { if (host) tryStart(sp, b == 1); }
@@ -271,6 +294,7 @@ public final class MatchControl {
                 Collections.shuffle(order, new java.util.Random(server.overworld().getGameTime() * 31 + 7));
                 for (int i = 0; i < n; i++) d.slots[i].clear();
                 for (int i = 0; i < seated.size(); i++) paste(seated.get(i), d.slots[order.get(i)]);
+                for (int i = 0; i < n; i++) if (d.slots[i].isAi()) { d.slots[i].player = ScenarioData.syntheticOwner(i + 1); d.slots[i].name = "AI " + (i + 1); }   // chủ ảo gắn theo ô
             }
             default -> { return; }
         }
@@ -285,7 +309,7 @@ public final class MatchControl {
     }
 
     private static void paste(MatchData.Slot from, MatchData.Slot to) {
-        to.player = from.player; to.name = from.name; to.civ = from.civ; to.color = from.color; to.team = from.team; to.ready = from.ready;
+        to.player = from.player; to.name = from.name; to.civ = from.civ; to.color = from.color; to.team = from.team; to.ready = from.ready; to.ai = from.ai;
     }
 
     private static int firstFreeColor(MatchData d, int slot, int prefer) {
@@ -299,14 +323,16 @@ public final class MatchControl {
         MinecraftServer server = sp.server;
         MatchData d = MatchData.get(server);
         if (d.state != MatchData.LOBBY || d.countdown > 0) return false;
-        int seated = 0, ready = 0;
+        int seated = 0, ready = 0, humans = 0;
         for (int i = 0; i < slotCount(server); i++) {
             MatchData.Slot s = d.slots[i];
+            if (s.isAi()) { seated++; ready++; continue; }
             if (s.player == null || s.civ == MatchData.SPECTATOR || server.getPlayerList().getPlayer(s.player) == null) continue;      // khán giả không tính là người chơi
             seated++;
+            humans++;
             if (s.ready) ready++;
         }
-        if (seated == 0 || (!force && (seated < 2 || ready < seated))) {
+        if (humans == 0 || (!force && (seated < 2 || ready < seated))) {
             sp.displayClientMessage(Component.translatable(force ? "message.aoe2.lobby.need_one" : "message.aoe2.lobby.need_ready"), false);
             return false;
         }
@@ -341,6 +367,7 @@ public final class MatchControl {
         }
         if (d.state == MatchData.PLAYING && server.getTickCount() % 20 == 13) offlineCheck(server);
         if (d.state == MatchData.PLAYING) ScenarioRuntime.tick(server);
+        if (d.state == MatchData.PLAYING) com.aoe2mod.game.ai.AiBrain.tickAll(server);       // người chơi máy
     }
 
     /** Hết đếm ngược: mọi người ngồi trong phòng cùng nhận khu xuất phát trong một tick. */
@@ -355,9 +382,28 @@ public final class MatchControl {
         List<ServerPlayer> inGame = new ArrayList<>();
         ScenarioData sc = ScenarioData.get(server);          // kịch bản từ Map Builder: văn minh, màu, phe, tài nguyên, thời đại, sương mù theo ô
         if (sc != null) { d.set(MatchData.S_FOG, sc.fog ? 1 : 0); ScenarioState.reset(server); }
+        com.aoe2mod.game.ai.AiPlayers.get(server).clear();
         for (int i = 0; i < slotCount(server); i++) {
             MatchData.Slot s = d.slots[i];
             if (s.player == null) continue;
+            if (s.isAi()) {                                                                  // người chơi máy
+                if (sc != null || layout == null) { s.clear(); continue; }                   // kịch bản / Custom map: chưa hỗ trợ (kịch bản tự có AI riêng)
+                Civ civ = s.civ < 0 || s.civ >= Civ.values().length ? Civ.random(rnd) : Civ.values()[s.civ];
+                s.civ = civ.ordinal();
+                if (s.color < 0) s.color = firstFreeColor(d, i, i % PlayerColor.values().length);
+                UUID owner = ScenarioData.syntheticOwner(i + 1);
+                s.player = owner;
+                String[] lv = {"Easy", "Normal", "Hard"};
+                s.name = "AI " + (i + 1) + " (" + lv[Math.max(0, Math.min(2, s.ai))] + ")";
+                com.aoe2mod.game.ai.AiPlayers.get(server).register(owner, i, civ.id, s.color, s.team, s.ai, s.name);
+                PlayerTechData.clear(server, owner);
+                int age = d.setting(MatchData.S_AGE);
+                if (age > 0) PlayerTechData.setAge(server, owner, age);
+                MapEvents.giveStartAi(ow, owner, layout, i, d.startResources());
+                amd.setSlot(owner, i);
+                used.add(i);
+                continue;
+            }
             ServerPlayer sp = server.getPlayerList().getPlayer(s.player);
             if (sp == null) { s.clear(); continue; }
             if (s.civ == MatchData.SPECTATOR) { toCenter(sp); s.clear(); continue; }          // khán giả: bay trên tâm map, không nhận khu xuất phát, nhả ghế
@@ -535,6 +581,7 @@ public final class MatchControl {
         MatchData d = MatchData.get(server);
         for (UUID id : new ArrayList<>(amd.players())) {
             if (DefeatData.isDefeated(server, id)) continue;
+            if (com.aoe2mod.game.ai.AiPlayers.isAi(server, id)) continue;                  // người chơi máy không bao giờ "offline"
             if (server.getPlayerList().getPlayer(id) != null) { OFFLINE_SINCE.remove(id); continue; }
             long since = OFFLINE_SINCE.computeIfAbsent(id, k -> now);
             if (now - since < OFFLINE_SURRENDER) continue;
@@ -562,6 +609,7 @@ public final class MatchControl {
             if (p != null) resetPlayer(p); else d.pendingReset.add(id);
         }
         DefeatData.resetAll(server);
+        com.aoe2mod.game.ai.AiPlayers.get(server).clear();
         DiplomacyData.get(server).clearAll();
         amd.clearSlots();
         com.aoe2mod.pop.PopData.setMatchCap(server, 0);
@@ -644,6 +692,7 @@ public final class MatchControl {
         String[] names = new String[n];
         int[] civ = new int[n], color = new int[n], team = new int[n];
         boolean[] taken = new boolean[n], ready = new boolean[n], online = new boolean[n];
+        int[] ai = new int[n];
         for (int i = 0; i < n; i++) {
             MatchData.Slot s = d.slots[i];
             taken[i] = s.player != null;
@@ -652,10 +701,11 @@ public final class MatchControl {
             color[i] = s.color;
             team[i] = s.team;
             ready[i] = s.ready;
-            online[i] = s.player != null && server.getPlayerList().getPlayer(s.player) != null;
+            online[i] = s.isAi() || s.player != null && server.getPlayerList().getPlayer(s.player) != null;
+            ai[i] = s.ai;
         }
         int[] tcs = d.state == MatchData.PLAYING && d.flag(MatchData.S_REVEAL) ? d.startTcs : new int[0];
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new ModNetwork.SyncMatch(d.state, d.countdown, isHost(p), d.slotOf(p.getUUID()),
-                l == null ? 0 : l.size, n, server.overworld().getSeed(), d.settings.clone(), names, civ, color, team, taken, ready, online, tcs, d.generation, open));
+                l == null ? 0 : l.size, n, server.overworld().getSeed(), d.settings.clone(), names, civ, color, team, taken, ready, online, tcs, d.generation, open, ai));
     }
 }

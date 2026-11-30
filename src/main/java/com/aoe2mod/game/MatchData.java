@@ -37,8 +37,12 @@ public class MatchData extends SavedData {
         public int color = -1;
         public int team;              // 0 = đánh tự do, 1..8 = đội
         public boolean ready;
+        /** Người chơi máy: -1 = không (người thật / trống), 0 Dễ, 1 Trung bình, 2 Khó. player = chủ ảo của ô. */
+        public int ai = -1;
 
-        void clear() { player = null; name = ""; civ = -1; color = -1; team = 0; ready = false; }
+        public boolean isAi() { return ai >= 0; }
+
+        void clear() { player = null; name = ""; civ = -1; color = -1; team = 0; ready = false; ai = -1; }
     }
 
     public boolean known;             // đã xác định trạng thái cho thế giới này chưa (thế giới cũ => PLAYING)
@@ -112,6 +116,8 @@ public class MatchData extends SavedData {
             s.civ = c.contains("Civ") ? c.getInt("Civ") : -1;
             s.color = c.contains("Color") ? c.getInt("Color") : -1;
             s.team = c.getInt("Team");
+            s.ai = c.contains("Ai") ? c.getInt("Ai") : -1;
+            if (s.ai >= 0) s.ready = true;
         }
         for (Tag t : tag.getList("Pending", Tag.TAG_INT_ARRAY)) d.pendingReset.add(net.minecraft.nbt.NbtUtils.loadUUID(t));
         d.startTcs = tag.getIntArray("StartTcs");
@@ -135,6 +141,7 @@ public class MatchData extends SavedData {
             c.putInt("Civ", s.civ);
             c.putInt("Color", s.color);
             c.putInt("Team", s.team);
+            c.putInt("Ai", s.ai);
             sl.add(c);
         }
         tag.put("Slots", sl);

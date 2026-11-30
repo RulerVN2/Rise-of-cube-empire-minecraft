@@ -34,9 +34,7 @@ public final class BuildingTemplate {
     /** Tên bộ kiến trúc theo civ của chủ: "asia" hoặc "" (mẫu chung). Chủ không online / chưa chọn civ thì dùng mẫu chung. */
     public static String variantOf(MinecraftServer server, @javax.annotation.Nullable java.util.UUID owner) {
         if (server == null || owner == null) return "";
-        var p = server.getPlayerList().getPlayer(owner);
-        if (p == null) return "";
-        var civ = com.aoe2mod.civ.CivData.getCiv(p);
+        var civ = com.aoe2mod.civ.Owners.civ(server, owner);                 // người chơi online hoặc người chơi máy
         if (civ != null && civ.id.equals("nomad")) return "nomad";          // bộ lều / trại Nomad (<id>_nomad.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("horde")) return "horde";          // bộ công trình The Horde (<id>_horde.json); công trình mới của phe không có bản riêng thì dùng <id>.json
         if (civ != null && civ.id.equals("human")) return "human";          // bộ công trình Human (<id>_human.json); thiếu bản nào thì rơi về mẫu chung

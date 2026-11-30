@@ -172,7 +172,10 @@ public class MapEvents {
 
     /** Như AoE2: 8 con cừu quanh Town Center ngay từ đầu (hai cụm bốn con), thuộc về người chơi. */
     private static void spawnStartSheep(ServerLevel ow, ServerPlayer sp, BlockPos origin) {
-        net.minecraft.world.item.DyeColor dye = CivData.getColor(sp).dye();
+        spawnStartSheep(ow, sp.getUUID(), CivData.getColor(sp).dye(), origin);
+    }
+
+    private static void spawnStartSheep(ServerLevel ow, java.util.UUID owner, net.minecraft.world.item.DyeColor dye, BlockPos origin) {
         for (int i = 0; i < 8; i++) {
             double ang = Math.toRadians(30.0D + (i % 4) * 22.0D + (i / 4) * 180.0D);
             double r = 10.0D + (i % 2) * 1.5D + (i / 4) * 0.5D;
@@ -185,7 +188,39 @@ public class MapEvents {
             if (sheep == null) continue;
             sheep.setColor(dye);
             sheep.setPersistenceRequired();
-            sheep.getPersistentData().putUUID(LivestockEvents.OWNER_TAG, sp.getUUID());
+            sheep.getPersistentData().putUUID(LivestockEvents.OWNER_TAG, owner);
         }
+    }
+
+    /** Người chơi máy: khu xuất phát như người chơi (Town Center, dân, lính trinh sát, cừu, thú săn), tài nguyên vào kho chủ ảo. */
+    public static void giveStartAi(ServerLevel ow, java.util.UUID owner, ArabiaLayout layout, int slot, int resources) {
+        try {
+            int sx = layout.startX(slot), sz = layout.startZ(slot);
+            ow.getChunk(sx >> 4, sz >> 4);
+            int y = ow.getHeight(Heightmap.Types.WORLD_SURFACE_WG, sx, sz);
+            BlockPos origin = new BlockPos(sx, y, sz);
+            Rotation rot = layout.towardCenterZ(slot) > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;
+            giveStartAiAt(ow, owner, origin, rot, resources);
+        } catch (RuntimeException e) {
+            LogUtils.getLogger().error("AoE2: failed to set up AI start for slot {}", slot, e);
+        }
+    }
+
+    public static void giveStartAiAt(ServerLevel ow, java.util.UUID owner, BlockPos origin, Rotation rot, int resources) {
+        net.minecraft.server.MinecraftServer server = ow.getServer();
+        com.aoe2mod.civ.PlayerColor color = com.aoe2mod.civ.Owners.color(server, owner);
+        BuildingPlacement.buildInstantly(ow, origin, Building.TOWN_CENTER, rot, owner, color.ordinal());
+        com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.Owners.civ(server, owner);
+        for (int i = 0; i < START_VILLAGERS; i++) OwnedBlockEntity.spawnTrainedFor(ow, origin, owner, "villager", new net.minecraft.world.entity.Mob[1]);
+        for (String scout : new String[]{"knight", "mounted_crossbowman", "husk"}) {
+            if (civ == null || civ.has(scout)) { OwnedBlockEntity.spawnTrainedFor(ow, origin, owner, scout, new net.minecraft.world.entity.Mob[1]); break; }
+        }
+        for (ResourceType t : ResourceType.values()) {
+            int have = com.aoe2mod.game.Economy.get(server, owner, t);
+            com.aoe2mod.game.Economy.add(server, owner, t, resources - have);
+        }
+        clearWildlife(ow, origin);
+        spawnStartSheep(ow, owner, color.dye(), origin);
+        spawnStartGame(ow, origin);
     }
 }

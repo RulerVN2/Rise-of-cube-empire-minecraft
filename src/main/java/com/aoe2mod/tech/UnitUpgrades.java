@@ -61,6 +61,7 @@ public final class UnitUpgrades {
         neu.getOwnerUUID().ifPresent(id -> {
             ServerPlayer sp = level.getServer().getPlayerList().getPlayer(id);
             if (sp != null) TeamColors.join(neu, sp);
+            else if (com.aoe2mod.game.ai.AiPlayers.isAi(level.getServer(), id)) TeamColors.joinColor(neu, level.getServer(), com.aoe2mod.civ.Owners.color(level.getServer(), id));   // người chơi máy
         });
         return neu;
     }

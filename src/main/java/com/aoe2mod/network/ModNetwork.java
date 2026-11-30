@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 
 /** Gói tin cho bảng chọn nền văn minh. */
 public final class ModNetwork {
-    private static final String VERSION = "17";
+    private static final String VERSION = "18";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Aoe2Mod.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -1177,14 +1177,14 @@ public final class ModNetwork {
     /** Server → người chơi: trạng thái phòng chờ / ván (MatchControl). state 0 phòng chờ, 1 đang chơi; open = mở màn hình phòng chờ. */
     public record SyncMatch(int state, int countdown, boolean host, int mySlot, int size, int players, long seed, int[] settings,
                             String[] names, int[] civ, int[] color, int[] team, boolean[] taken, boolean[] ready, boolean[] online,
-                            int[] tcs, int generation, boolean open) {
+                            int[] tcs, int generation, boolean open, int[] ai) {
         static void encode(SyncMatch m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.state); buf.writeVarInt(m.countdown); buf.writeBoolean(m.host); buf.writeVarInt(m.mySlot + 1);
             buf.writeVarInt(m.size); buf.writeVarInt(m.players); buf.writeLong(m.seed); buf.writeVarIntArray(m.settings);
             buf.writeVarInt(m.names.length);
             for (int i = 0; i < m.names.length; i++) {
                 buf.writeUtf(m.names[i], 32); buf.writeVarInt(m.civ[i] + 1); buf.writeVarInt(m.color[i] + 1); buf.writeVarInt(m.team[i]);
-                buf.writeBoolean(m.taken[i]); buf.writeBoolean(m.ready[i]); buf.writeBoolean(m.online[i]);
+                buf.writeBoolean(m.taken[i]); buf.writeBoolean(m.ready[i]); buf.writeBoolean(m.online[i]); buf.writeVarInt(m.ai[i] + 1);
             }
             buf.writeVarIntArray(m.tcs); buf.writeVarInt(m.generation); buf.writeBoolean(m.open);
         }
@@ -1198,14 +1198,15 @@ public final class ModNetwork {
             String[] names = new String[n];
             int[] civ = new int[n], color = new int[n], team = new int[n];
             boolean[] taken = new boolean[n], ready = new boolean[n], online = new boolean[n];
+            int[] ai = new int[n];
             for (int i = 0; i < n; i++) {
                 names[i] = buf.readUtf(32); civ[i] = buf.readVarInt() - 1; color[i] = buf.readVarInt() - 1; team[i] = buf.readVarInt();
-                taken[i] = buf.readBoolean(); ready[i] = buf.readBoolean(); online[i] = buf.readBoolean();
+                taken[i] = buf.readBoolean(); ready[i] = buf.readBoolean(); online[i] = buf.readBoolean(); ai[i] = buf.readVarInt() - 1;
             }
             int[] tcs = buf.readVarIntArray(64);
             int gen = buf.readVarInt();
             boolean open = buf.readBoolean();
-            return new SyncMatch(state, countdown, host, mySlot, size, players, seed, settings, names, civ, color, team, taken, ready, online, tcs, gen, open);
+            return new SyncMatch(state, countdown, host, mySlot, size, players, seed, settings, names, civ, color, team, taken, ready, online, tcs, gen, open, ai);
         }
 
         static void handle(SyncMatch m, Supplier<NetworkEvent.Context> ctx) {

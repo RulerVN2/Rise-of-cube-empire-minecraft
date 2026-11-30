@@ -965,5 +965,12 @@
   "item.aoe2.summoner_summon_card": "Thẻ Triệu Hồi Triệu Hồi Sư",
   "entity.aoe2.iron_golem": "Người Sắt",
   "item.aoe2.iron_golem_spawn_egg": "Trứng Người Sắt",
-  "item.aoe2.iron_golem_summon_card": "Thẻ Triệu Hồi Người Sắt"
+  "item.aoe2.iron_golem_summon_card": "Thẻ Triệu Hồi Người Sắt",
+  "gui.aoe2.lobby.add_ai": "+Máy",
+  "gui.aoe2.lobby.add_ai_tip": "Thêm người chơi máy vào ô này",
+  "gui.aoe2.lobby.ai.0": "Dễ",
+  "gui.aoe2.lobby.ai.1": "Trung bình",
+  "gui.aoe2.lobby.ai.2": "Khó",
+  "gui.aoe2.lobby.ai_level_tip": "Bấm để đổi độ khó của máy",
+  "gui.aoe2.lobby.remove_ai": "Bỏ người chơi máy này"
 }

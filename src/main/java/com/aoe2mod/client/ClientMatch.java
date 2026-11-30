@@ -25,6 +25,10 @@ public final class ClientMatch {
     public static String[] names = new String[0];
     public static int[] civ = new int[0], color = new int[0], team = new int[0], tcs = new int[0];
     public static boolean[] taken = new boolean[0], ready = new boolean[0], online = new boolean[0];
+    /** Người chơi máy theo ô: -1 không, 0 Dễ, 1 Trung bình, 2 Khó. */
+    public static int[] ai = new int[0];
+
+    public static boolean isAi(int i) { return i >= 0 && i < ai.length && ai[i] >= 0; }
 
     private ClientMatch() {}
 
@@ -61,7 +65,7 @@ public final class ClientMatch {
         state = m.state(); countdown = m.countdown(); host = m.host(); mySlot = m.mySlot();
         size = m.size(); players = m.players(); seed = m.seed(); settings = m.settings();
         names = m.names(); civ = m.civ(); color = m.color(); team = m.team();
-        taken = m.taken(); ready = m.ready(); online = m.online(); tcs = m.tcs(); generation = m.generation();
+        taken = m.taken(); ready = m.ready(); online = m.online(); tcs = m.tcs(); generation = m.generation(); ai = m.ai();
         Minecraft mc = Minecraft.getInstance();
         if (inLobby()) {
             if (m.open()) {

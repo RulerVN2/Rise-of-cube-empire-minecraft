@@ -90,6 +90,8 @@ public class DefeatData extends SavedData {
     private static String nameOf(MinecraftServer server, UUID id) {
         ServerPlayer p = server.getPlayerList().getPlayer(id);
         if (p != null) return p.getGameProfile().getName();
+        com.aoe2mod.game.ai.AiPlayers.Entry ai = com.aoe2mod.game.ai.AiPlayers.entry(server, id);
+        if (ai != null) return ai.name;
         return server.getProfileCache() == null ? "Player" : server.getProfileCache().get(id).map(g -> g.getName()).orElse("Player");
     }
 
@@ -101,6 +103,12 @@ public class DefeatData extends SavedData {
         for (UUID id : new ArrayList<>(d.active.keySet())) {
             if (d.defeated.containsKey(id)) continue;
             ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null && com.aoe2mod.game.ai.AiPlayers.isAi(server, id)) {          // người chơi máy: cùng luật, không cần online
+                if (hasKey(server, d, id)) { d.noKeySince.remove(id); continue; }
+                Long since = d.noKeySince.computeIfAbsent(id, k -> now);
+                if (now - since >= GRACE_TICKS) { d.noKeySince.remove(id); defeatAi(server, id); }
+                continue;
+            }
             if (p == null || com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) { d.noKeySince.remove(id); continue; }
             if (hasKey(server, d, id)) {
                 if (d.noKeySince.remove(id) != null) p.displayClientMessage(Component.translatable("message.aoe2.nokey.safe"), true);
@@ -205,6 +213,19 @@ public class DefeatData extends SavedData {
         p.displayClientMessage(Component.translatable("message.aoe2.surrender.self"), false);
         checkVictory(server);
         return true;
+    }
+
+    /** Người chơi máy thua (hết công trình quan trọng quá thời gian): đánh dấu, thông báo, dọn đơn vị + công trình. */
+    public static void defeatAi(MinecraftServer server, UUID id) {
+        DefeatData d = get(server);
+        if (d.defeated.containsKey(id)) return;
+        com.aoe2mod.game.ai.AiPlayers.Entry e = com.aoe2mod.game.ai.AiPlayers.entry(server, id);
+        String name = e == null ? "AI" : e.name;
+        d.defeated.put(id, name);
+        d.setDirty();
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.defeat.broadcast", name), false);
+        sweep(server, id);
+        checkVictory(server);
     }
 
     /** Cheat: cho `id` chơi lại (xóa trạng thái thua, trả về Survival). Không hồi sinh đơn vị / công trình đã mất. */

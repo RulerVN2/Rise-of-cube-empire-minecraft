@@ -35,6 +35,8 @@ public final class TeamBonus {
             Civ c = CivData.getCiv(p);
             if (c != null) { LAST.put(id, c.id); return c.id; }
         }
+        com.aoe2mod.game.ai.AiPlayers.Entry ai = com.aoe2mod.game.ai.AiPlayers.entry(server, id);      // người chơi máy
+        if (ai != null && !ai.civ.isEmpty()) return ai.civ;
         return LAST.get(id);
     }
 

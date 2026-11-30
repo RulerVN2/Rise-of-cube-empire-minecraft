@@ -1244,5 +1244,12 @@
   "item.aoe2.summoner_summon_card": "Summoner Summon Card",
   "entity.aoe2.iron_golem": "Iron Golem",
   "item.aoe2.iron_golem_spawn_egg": "Iron Golem Spawn Egg",
-  "item.aoe2.iron_golem_summon_card": "Iron Golem Summon Card"
+  "item.aoe2.iron_golem_summon_card": "Iron Golem Summon Card",
+  "gui.aoe2.lobby.add_ai": "+AI",
+  "gui.aoe2.lobby.add_ai_tip": "Add a computer player to this slot",
+  "gui.aoe2.lobby.ai.0": "Easy",
+  "gui.aoe2.lobby.ai.1": "Normal",
+  "gui.aoe2.lobby.ai.2": "Hard",
+  "gui.aoe2.lobby.ai_level_tip": "Click to change the computer's difficulty",
+  "gui.aoe2.lobby.remove_ai": "Remove this computer player"
 }

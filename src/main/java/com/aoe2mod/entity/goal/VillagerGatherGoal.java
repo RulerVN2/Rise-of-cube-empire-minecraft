@@ -572,7 +572,7 @@ public class VillagerGatherGoal extends Goal {
         ServerPlayer player = villager.getServer() == null ? null : villager.getServer().getPlayerList().getPlayer(owner);
         if (villager.getCarriedType() == null) return;
         if (player != null) ResourceData.add(player, villager.getCarriedType(), villager.getCarried());
-        else if (villager.getServer() != null && com.aoe2mod.game.ScenarioData.isSynthetic(owner))
+        else if (villager.getServer() != null && com.aoe2mod.game.Economy.virtual(villager.getServer(), owner))
             com.aoe2mod.game.Economy.add(villager.getServer(), owner, villager.getCarriedType(), villager.getCarried());   // ô kịch bản không người ngồi: nộp vào kho của kịch bản
         else return;   // chủ không online: giữ lại, nộp sau
         if (villager.level() instanceof ServerLevel fl) {            // chữ nổi "+N tài nguyên" tại chỗ nộp

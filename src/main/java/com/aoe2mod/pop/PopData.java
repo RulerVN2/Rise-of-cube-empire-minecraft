@@ -69,9 +69,6 @@ public class PopData extends SavedData {
     private static int civBonus(UUID owner) {
         MinecraftServer srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (srv == null) return 0;
-        ServerPlayer p = srv.getPlayerList().getPlayer(owner);
-        if (p == null) return 0;
-        com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.CivData.getCiv(p);
         var td = com.aoe2mod.tech.PlayerTechData.get(srv);
         return td.has(owner, "tent_expansion") || td.has(owner, "bone_housing") ? TENT_POP : 0;   // Nomad: Tent Expansion; The Horde: Bone Housing
     }
@@ -102,6 +99,13 @@ public class PopData extends SavedData {
         if (com.aoe2mod.play.PlayStyleData.freeBuild(owner) || !enabled(owner.level())) return false;
         PopData d = get(owner.server);
         return d.count(owner.getUUID()) >= d.cap(owner.getUUID());
+    }
+
+    /** Như capped(ServerPlayer) nhưng theo UUID (người chơi máy). */
+    public static boolean capped(MinecraftServer server, UUID owner) {
+        if (!enabled(server.overworld())) return false;
+        PopData d = get(server);
+        return d.count(owner) >= d.cap(owner);
     }
 
     // ------------------------------------------------------------------ đơn vị

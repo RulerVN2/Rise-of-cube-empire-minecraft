@@ -239,17 +239,35 @@ public class OwnedBlockEntity extends BlockEntity {
      */
     @Nullable
     public String enqueue(net.minecraft.server.level.ServerPlayer player, String item) {
-        if (com.aoe2mod.game.DefeatData.isDefeated(player.server, player.getUUID())) return "message.aoe2.surrender.defeated";
+        String err = enqueueCore(player.server, player.serverLevel(), player.getUUID(), com.aoe2mod.civ.CivData.getCiv(player),
+                player.getAbilities().instabuild, c -> com.aoe2mod.economy.ResourceData.spend(player, c[0], c[1], c[2], c[3]), item);
+        if (err == null && com.aoe2mod.tech.QueueItems.tech(item) == null && com.aoe2mod.pop.PopData.capped(player)) {
+            player.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);       // vẫn xếp hàng, nhưng sẽ chờ nhà mới
+        }
+        return err;
+    }
+
+    /** Người chơi máy (AiPlayers): xếp hàng theo UUID, trả tiền từ kho chủ ảo (Economy). Cùng luật như người chơi, không Creative. */
+    @Nullable
+    public String enqueueFor(net.minecraft.server.MinecraftServer server, java.util.UUID id, String item) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) return "message.aoe2.train.invalid";
+        return enqueueCore(server, sl, id, com.aoe2mod.civ.Owners.civ(server, id), false,
+                c -> com.aoe2mod.game.Economy.spend(server, id, c[0], c[1], c[2], c[3]), item);
+    }
+
+    @Nullable
+    private String enqueueCore(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.ServerLevel lvl, java.util.UUID id,
+                               @Nullable com.aoe2mod.civ.Civ civ, boolean creative, java.util.function.Predicate<int[]> pay, String item) {
+        if (com.aoe2mod.game.DefeatData.isDefeated(server, id)) return "message.aoe2.surrender.defeated";
         if (queue.size() >= MAX_QUEUE) return "message.aoe2.train.full";
-        boolean creative = player.getAbilities().instabuild;
-        com.aoe2mod.tech.PlayerTechData td = com.aoe2mod.tech.PlayerTechData.get(player.server);
-        java.util.UUID id = player.getUUID();
+        com.aoe2mod.tech.PlayerTechData td = com.aoe2mod.tech.PlayerTechData.get(server);
         int age = td.age(id);
+        String civId = civ == null ? "" : civ.id;
         int[] cost;
         com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
         if (tech != null) {
             if (tech.building() != getKind()) return "message.aoe2.train.invalid";
-            if (!com.aoe2mod.civ.CivData.allows(player, tech.id())) return "message.aoe2.civ.unavailable";
+            if (civ != null && !civ.has(tech.id())) return "message.aoe2.civ.unavailable";
             if (tech.isAge()) {
                 if (age >= tech.toAge()) return "message.aoe2.tech.done";
                 if (age < tech.toAge() - 1) return "message.aoe2.tech.age";
@@ -258,7 +276,7 @@ public class OwnedBlockEntity extends BlockEntity {
                     if (other != null && other.isAge()) return "message.aoe2.tech.queued";
                 }
                 if (!creative && !com.aoe2mod.tech.Techs.hasBuildings(
-                        com.aoe2mod.economy.AreaRegistry.countByOwner(player.serverLevel(), id), tech.toAge())) {
+                        com.aoe2mod.economy.AreaRegistry.countByOwner(lvl, id), tech.toAge())) {
                     return "message.aoe2.tech.buildings";
                 }
             } else {
@@ -267,34 +285,28 @@ public class OwnedBlockEntity extends BlockEntity {
                 if (age < tech.minAge() && !creative) return "message.aoe2.tech.age";
                 if (tech.requires() != null && !td.has(id, tech.requires())) return "message.aoe2.tech.requires";
             }
-            com.aoe2mod.civ.Civ techCiv = com.aoe2mod.civ.CivData.getCiv(player);
-            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), techCiv == null ? "" : techCiv.id, age);      // Chinese: công nghệ rẻ hơn theo Age
+            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), civId, age);      // Chinese: công nghệ rẻ hơn theo Age
         } else {
             com.aoe2mod.economy.TrainRecipe r = com.aoe2mod.economy.TrainRecipe.byId(getKind(), item);
             if (r == null) return "message.aoe2.train.invalid";
-            if (!com.aoe2mod.civ.CivData.allows(player, r.id())) return "message.aoe2.civ.unavailable";
+            if (civ != null && !civ.has(r.id())) return "message.aoe2.civ.unavailable";
             if (com.aoe2mod.economy.TrainRecipe.needsTech(getKind(), r.id(), td.techs(id))) return "message.aoe2.civ.unavailable";   // Huskarl ở Barracks cần Anarchy
-            com.aoe2mod.civ.Civ ownCiv = com.aoe2mod.civ.CivData.getCiv(player);
-            if (com.aoe2mod.economy.TrainRecipe.civBlocked(getKind(), r.id(), ownCiv == null ? "" : ownCiv.id)) return "message.aoe2.civ.unavailable";
+            if (com.aoe2mod.economy.TrainRecipe.civBlocked(getKind(), r.id(), civId)) return "message.aoe2.civ.unavailable";
             if (age < r.minAge() && !creative) return "message.aoe2.train.age";
             int capMax = com.aoe2mod.economy.TrainRecipe.maxAlive(r.id());
             if (capMax > 0) {                                                  // v433: giới hạn số lượng (Scara tối đa 6, tính cả hàng đợi)
                 int have = 0;
                 for (String q : queue) if (q.equals(r.id())) have++;
-                for (net.minecraft.world.entity.Entity en : player.serverLevel().getAllEntities())
+                for (net.minecraft.world.entity.Entity en : lvl.getAllEntities())
                     if (en instanceof com.aoe2mod.entity.AoeUnitEntity au && au.isAlive() && au.getUnit().id.equals(r.id()) && au.getOwnerUUID().map(id::equals).orElse(false)) have++;
                 if (have >= capMax) return "message.aoe2.train.limit";
             }
-            com.aoe2mod.civ.Civ unitCiv = com.aoe2mod.civ.CivData.getCiv(player);
-            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), unitCiv == null ? "" : unitCiv.id, age);   // Supplies + Goths: bộ binh rẻ hơn
+            cost = com.aoe2mod.tech.MilTech.cost(item, td.techs(id), civId, age);   // Supplies + Goths: bộ binh rẻ hơn
         }
         if (cost == null) return "message.aoe2.train.invalid";
-        if (!com.aoe2mod.economy.ResourceData.spend(player, cost[0], cost[1], cost[2], cost[3])) return "message.aoe2.train.cost";
+        if (!pay.test(cost)) return "message.aoe2.train.cost";
         queue.add(item);
         setChanged();
-        if (tech == null && com.aoe2mod.pop.PopData.capped(player)) {
-            player.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);       // vẫn xếp hàng, nhưng sẽ chờ nhà mới
-        }
         return null;
     }
 
@@ -328,7 +340,8 @@ public class OwnedBlockEntity extends BlockEntity {
         if (be.queue.isEmpty() || be.owner == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
         if (com.aoe2mod.play.PlayStyleData.current(level) != com.aoe2mod.play.PlayStyle.RTS) return;
         net.minecraft.server.level.ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(be.owner);
-        if (owner == null) return;                            // chủ offline: tạm dừng
+        boolean ai = owner == null && com.aoe2mod.game.ai.AiPlayers.isAi(sl.getServer(), be.owner);   // người chơi máy: không cần online
+        if (owner == null && !ai) return;                     // chủ offline: tạm dừng
         String item = be.queue.get(0);
         int[] c = com.aoe2mod.tech.QueueItems.cost(item);
         if (c == null) { be.queue.remove(0); be.progress = 0; be.setChanged(); return; }
@@ -346,12 +359,12 @@ public class OwnedBlockEntity extends BlockEntity {
         if (level.getGameTime() % 3 == 0 && !com.aoe2mod.tech.QueueItems.isTech(item) && isMilitaryKind(be.getKind())
                 && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "conscription")) add += com.aoe2mod.tech.CheatData.aegis(level) ? 0 : com.aoe2mod.tech.CheatData.speed(level);   // Conscription: nhà quân sự + Castle nhanh hơn 33%
         be.progress += add;
-        if (level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
+        if (owner != null && level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
         if (be.progress < c[4]) return;
         com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
-        if (tech == null && com.aoe2mod.pop.PopData.capped(owner)) {
+        if (tech == null && (owner != null ? com.aoe2mod.pop.PopData.capped(owner) : com.aoe2mod.pop.PopData.capped(sl.getServer(), be.owner))) {
             be.progress = c[4];                               // đã huấn luyện xong nhưng hết chỗ ở: giữ nguyên, chờ xây thêm nhà
-            if (level.getGameTime() % 100 == 0) {
+            if (owner != null && level.getGameTime() % 100 == 0) {
                 owner.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);
                 com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
             }
@@ -360,6 +373,11 @@ public class OwnedBlockEntity extends BlockEntity {
         be.progress = 0;
         be.queue.remove(0);
         be.setChanged();
+        if (owner == null) {                                  // người chơi máy
+            if (tech != null) finishTechFor(sl, be.owner, tech);
+            else spawnTrainedFor(sl, pos, be.owner, item, new net.minecraft.world.entity.Mob[1]);
+            return;
+        }
         if (tech != null) {
             finishTech(sl, owner, tech);
         } else {
@@ -386,6 +404,54 @@ public class OwnedBlockEntity extends BlockEntity {
         }
         level.playSound(null, owner.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    /** Người chơi máy nghiên cứu xong: ghi nhận, đổi / làm mới lính (không thông báo). */
+    public static void finishTechFor(net.minecraft.server.level.ServerLevel level, java.util.UUID owner, com.aoe2mod.tech.Tech tech) {
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        com.aoe2mod.tech.PlayerTechData.complete(server, owner, tech);
+        if (tech.isAge()) return;
+        if (tech.isUpgrade()) com.aoe2mod.tech.UnitUpgrades.convertAll(server, owner, tech.from());
+        else com.aoe2mod.tech.UnitUpgrades.refreshAll(server, owner);
+    }
+
+    /** Người chơi máy: sinh đơn vị ở cửa công trình, rồi đưa tới điểm tập hợp như người chơi. */
+    public static String spawnTrainedFor(net.minecraft.server.level.ServerLevel level, BlockPos core, java.util.UUID owner, String id,
+                                         net.minecraft.world.entity.Mob[] made) {
+        String resolved = spawnAtFor(level, findExit(level, core), owner, id, made);
+        if (made[0] != null && level.getBlockEntity(core) instanceof OwnedBlockEntity be && be.rally != null && !be.rally.equals(core)) applyRally(level, made[0], be.rally);
+        return resolved;
+    }
+
+    /** Như spawnAt nhưng chủ là UUID (người chơi máy / chủ ảo): civ và màu lấy theo Owners. Xe buôn không hỗ trợ. */
+    public static String spawnAtFor(net.minecraft.server.level.ServerLevel level, BlockPos at, java.util.UUID owner, String id,
+                                    @Nullable net.minecraft.world.entity.Mob[] out) {
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.Owners.civ(server, owner);
+        com.aoe2mod.civ.PlayerColor color = com.aoe2mod.civ.Owners.color(server, owner);
+        net.minecraft.world.entity.Mob mob;
+        if (id.equals("villager")) {
+            com.aoe2mod.entity.VillagerUnit v = com.aoe2mod.registry.ModEntities.VILLAGER.get().create(level);
+            if (v == null) return id;
+            v.adoptScenario(owner, civ, color);
+            mob = v;
+        } else {
+            id = com.aoe2mod.tech.Techs.resolve(com.aoe2mod.tech.PlayerTechData.get(server).techs(owner), id);
+            com.aoe2mod.unit.UnitType type;
+            try { type = com.aoe2mod.unit.UnitType.byId(id); } catch (IllegalArgumentException ex) { return id; }
+            com.aoe2mod.entity.AoeUnitEntity u = com.aoe2mod.registry.ModEntities.UNITS.get(type).get().create(level);
+            if (u == null) return id;
+            u.adoptScenario(owner, civ, color);
+            u.setCommand(com.aoe2mod.unit.UnitCommand.IDLE);
+            u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+            mob = u;
+        }
+        mob.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, level.random.nextFloat() * 360.0F, 0.0F);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        if (mob instanceof com.aoe2mod.entity.AoeUnitEntity u) u.adoptScenario(owner, civ, color);       // nhuộm giáp vừa trang bị theo màu đội
+        level.addFreshEntity(mob);
+        if (out != null && out.length > 0) out[0] = mob;
+        return id;
     }
 
     /** Tạo đơn vị mới ở chỗ trống ngoài trời gần lõi (ra khỏi sảnh qua cửa). Trả về id đơn vị thật sự (sau nâng cấp). */

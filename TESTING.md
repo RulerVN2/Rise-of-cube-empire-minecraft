@@ -2468,3 +2468,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `client/UnitPortrait.java`: entity mẫu phía client (không vào thế giới), chép dữ liệu đồng bộ + trang bị + UUID của lính thật, vẽ vào RenderTarget 128x128 nền trong, thu về ô 32x32 chân dung (bảng 1 đơn vị trong chế độ chỉ huy). Cache theo loại / phe / màu đội / trang bị / RTS, giải phóng khi F3+T hoặc thoát thế giới. Lỗi thì tự tắt và quay về icon cũ.
 - Bản thử chỉ bật cho Husk (Zombie Worker chưa có trong code). Chỉnh khung ở `UnitPortrait.PROFILES` (zoom, focusY, yaw, pitch).
 - Kiểm: chọn 1 Husk -> ô chân dung thấy đầu + vai, đúng skin, đúng băng màu đội, nền trong, ảnh không lộn ngược, không rung. Sau đó xem HUD, hotbar, thế giới vẫn vẽ bình thường; đổi màu đội, F3+T, thoát vào lại thế giới.
+
+## v537 — Người chơi máy (AI) 3 mức Dễ / Trung bình / Khó cho cả 3 phe (CHƯA CHẠY TRONG GAME)
+- Phòng chờ: chủ phòng bấm "+AI" ở ô trống để thêm máy; trên ô máy chỉnh civ (kể cả The Horde), màu, đội, độ khó (bấm nút độ khó để đổi), "x" để bỏ. Máy luôn Sẵn sàng; cần ít nhất 1 người thật để Start.
+- Máy là "chủ ảo" theo UUID: có Town Center, 3 dân, lính trinh sát, cừu như người chơi; dùng đúng luật giá / đời / công trình yêu cầu / civ. Không gian lận tài nguyên hay tầm nhìn.
+- Bộ não (`game/ai/AiBrain`): chia dân theo loại thiếu (săn / bụi quả / ruộng, gỗ, vàng), cử thợ xây, luyện dân, xây nhà khi gần chạm trần, xây theo thứ tự (trại gỗ / Mill / mỏ, nhà lính, Blacksmith, Stable / Crypt...), chừa 2 ô lối đi quanh mỗi công trình, lên đời, nghiên cứu, luyện quân hỗn hợp, phòng thủ khi địch tới gần nhà, tấn công theo đợt.
+- Di chuyển nhóm của máy dùng đội hình (`game/ai/Formation`): mỗi lính một ô đích riêng, không dồn một điểm.
+- Độ khó (`game/ai/AiLevel`): Dễ nghĩ 3 giây/lần, 14 dân, đánh từ phút 15; Trung bình 1,5 giây, 24 dân, phút 10; Khó 0,75 giây, 34 dân, phút 7, nhiều nhà lính hơn. Số đặt tay, CHƯA cân bằng.
+- Thua: máy mất hết công trình quan trọng quá 60 giây thì bị loại như người chơi.
+- Test mới (`AiGameTests`, sân 64x64, cheat fast): máy từng phe tự luyện dân / xây / nghiên cứu / luyện quân; máy tấn công công trình địch; máy phòng thủ; đội hình 12 lính không chồng lên nhau; độ khó khác nhau.
+- Chưa có: máy trong kịch bản Map Builder và Custom map (bị bỏ qua), máy chưa dùng tường / tháp / chợ, chưa rút lui lính máu thấp, cơ chế riêng Horde (Witch hút vàng...) chưa có nên máy Horde chơi như phe thường.
