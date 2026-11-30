@@ -335,7 +335,7 @@ public class Aoe2GameTests {
         double d = near.stream().mapToDouble(u -> u.distanceToSqr(be.getBlockPos().getX() + .5, be.getBlockPos().getY(), be.getBlockPos().getZ() + .5)).min().orElse(0);
         h.assertTrue(d < 24 * 24, "lính ra đời quá xa công trình: " + Math.sqrt(d) + " block");
         int after = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
-        h.assertTrue(after == before + 1, "dân số không tăng: " + before + " -> " + after);
+        h.assertTrue(after == before + com.aoe2mod.unit.UnitPop.of("militia"), "dân số không tăng đúng số chỗ: " + before + " -> " + after);
         h.succeed();
     }
 
@@ -451,8 +451,8 @@ public class Aoe2GameTests {
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":4}", false);
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
-            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":3}", true);
-            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":4}", false);
+            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 chỗ
+            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":7}", false);
             ex.accept("{\"type\":\"inZone\",\"slot\":7,\"zone\":\"z\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"inZone\",\"slot\":8,\"zone\":\"z\",\"op\":\">=\",\"n\":1}", false);
             ex.accept("{\"type\":\"buildingCount\",\"slot\":7,\"building\":\"barracks\",\"op\":\">=\",\"n\":1}", true);
