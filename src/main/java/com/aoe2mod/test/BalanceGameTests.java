@@ -105,9 +105,9 @@ public class BalanceGameTests {
         h.onEachTick(() -> {
             if (h.getTick() % 40 != 0 || log.length() > 1400) return;
             net.minecraft.world.entity.Entity v = cav.getVehicle();
-            log.append(String.format(" [t%d d%.1f dy%.1f ride=%s hv=%.0f hp=%.0f tgt=%s nav=%s xb=%.1f]", h.getTick(), Math.sqrt(cav.distanceToSqr(xb)), cav.getY() - xb.getY(),
+            log.append(String.format(" [t%d d%.1f dy%.1f ride=%s hv=%.0f hp=%.0f tgt=%s nav=%s xb=%.1f hits=%d]", h.getTick(), Math.sqrt(cav.distanceToSqr(xb)), cav.getY() - xb.getY(),
                     v == null ? "-" : v.getType().toShortString(), v instanceof net.minecraft.world.entity.LivingEntity lv ? lv.getHealth() : -1.0F, cav.getHealth(),
-                    cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth()));
+                    cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth(), cav.meleeHits));
         });
         h.succeedWhen(() -> {
             h.assertTrue(!xb.isAlive(), "Crossbowman vẫn sống (" + xb.getHealth() + "), Cavalry còn " + cav.getHealth() + log);

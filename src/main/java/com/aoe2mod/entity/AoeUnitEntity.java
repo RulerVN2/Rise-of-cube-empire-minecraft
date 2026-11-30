@@ -332,6 +332,31 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     /** Witch: tổng vàng đã hút (gỡ lỗi / test). */
     public int drained;
+
+    /** Số đòn cận chiến đã trúng (gỡ lỗi / test). */
+    public int meleeHits;
+    private int mountedCd;
+
+    /**
+     * v544: kỵ binh cận chiến tự chém khi mục tiêu trong tầm (tính ngang từ thân ngựa), không phụ thuộc MeleeAttackGoal: khi cưỡi ngựa goal đó
+     * nhiều lúc không chạy (ngựa giữ quyền di chuyển) nên kỵ binh đứng sát cung thủ hàng chục giây mà không chém. Tới tầm thì ghìm ngựa lại.
+     */
+    private void mountedStrike() {
+        if (!(getVehicle() instanceof LivingEntity horse) || getUnit().isRanged() || getUnit().isSiege()) return;
+        if (mountedCd > 0) { mountedCd--; return; }
+        LivingEntity t = getTarget();
+        if (t == null || !t.isAlive() || getStance() == com.aoe2mod.unit.UnitStance.PASSIVE) return;
+        double dx = t.getX() - horse.getX(), dz = t.getZ() - horse.getZ();
+        double reach = horse.getBbWidth() * 0.5D + t.getBbWidth() * 0.5D + 1.3D;
+        if (dx * dx + dz * dz > reach * reach || Math.abs(t.getY() - horse.getY()) > 2.5D) return;
+        if (horse instanceof Mob hm) hm.getNavigation().stop();
+        getNavigation().stop();
+        getLookControl().setLookAt(t, 30.0F, 30.0F);
+        var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
+        mountedCd = Math.max(8, (int) Math.round((bal != null ? bal.cd() : 20) / (1.0D + getCivRate())));
+        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        doHurtTarget(t);
+    }
     public double getSmithRange() { return smithRange; }
 
     /** Phần trăm giảm độ lệch đạn (Ballistics). */
@@ -753,6 +778,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         boolean hit = super.doHurtTarget(target);
+        if (hit) meleeHits++;
         if (hit && getUnit().id.equals("highlander") && target instanceof LivingEntity victim && ++highlanderHits % 3 == 0) {
             highlanderTarget = victim;                       // đòn thứ 3: vung thêm nhát nữa sau 6 tick
             highlanderDelay = 6;
@@ -997,6 +1023,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
         if (getUnit().tags.contains("witch")) com.aoe2mod.game.WitchDrain.tick(this);      // The Horde: Witch hút vàng từ mỏ
         if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper châm ngòi...
+        mountedStrike();
         // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm
         if (getCommand() == UnitCommand.HOLD) this.getNavigation().stop();
         if (!ship && this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));
