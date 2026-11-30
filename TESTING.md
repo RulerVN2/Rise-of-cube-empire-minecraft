@@ -2458,3 +2458,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Skin lấy thẳng từ gói GPT (`tools/gen_horde_units.py`), vẽ bằng khung Zombie cũ; lớp giáp/phụ kiện/hiệu ứng CHƯA có. Zombie Worker, Witch và quái thu phục để lát sau.
 - Test mới `hordeSimpleUnitsWork`: đúng phe, công thức tốn gỗ+vàng (không thức ăn), vũ khí đã đăng ký, lính sinh ra cầm đúng vũ khí.
 - Kiểm trong game: chọn civ The Horde, xây Bone Pit / Crypt, huấn luyện 3 lính, xem skin không bị méo, cung thủ bắn được, vũ khí cầm đúng tay.
+
+## v535 — Human / Nomad: đội hình riêng theo phe + Iron Golem (CHƯA CHẠY TRONG GAME)
+- Id riêng theo phe: Human có `swordman` (chỉ 1 loại kiếm sĩ, bỏ Militia / Man-at-Arms / Long Swordsman), `field_medic`, Cavalry (= `knight`, bỏ Cavalier / Paladin); Nomad có `axeman`, `summoner`. Id cũ `militia`, `man_at_arms`, `long_swordsman`, `monk` không phe nào còn dùng (giữ cho test và mod vũ khí).
+- Iron Golem (Human, War Workshop, 180 gỗ 120 vàng, Age 2): 120 máu, to 1,4 x 2,7, đòn 9 sát thương, vẽ bằng khung Iron Golem vanilla với skin 128x128 của gói GPT. Chưa có kỹ năng đặc biệt.
+- Test mới `humanNomadRosters`. Kiểm trong game: Iron Golem hiện đúng hình / không méo tay chân, Swordman và Axeman có skin riêng, Field Medic chữa được, Summoner gọi nanh.

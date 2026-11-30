@@ -8,6 +8,7 @@ import java.util.Map;
  */
 public final class BaseArmor {
     private static final Map<String, int[]> TABLE = Map.ofEntries(
+            Map.entry("swordman", new int[]{0, 1}), Map.entry("axeman", new int[]{0, 1}), Map.entry("field_medic", new int[]{0, 0}), Map.entry("summoner", new int[]{0, 0}),
             Map.entry("militia", new int[]{0, 1}), Map.entry("man_at_arms", new int[]{0, 1}),
             Map.entry("long_swordsman", new int[]{1, 1}), Map.entry("two_handed_swordsman", new int[]{1, 1}), Map.entry("champion", new int[]{1, 1}),
             Map.entry("highlander", new int[]{1, 1}), Map.entry("spearman", new int[]{0, 0}), Map.entry("pikeman", new int[]{0, 0}),

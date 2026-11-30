@@ -89,6 +89,7 @@ public final class VanillaIcons {
         BUILDING.put("swamp_nest", Items.SLIME_BALL);
         BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_DOOR);
 
+        HUMAN_UNIT.put("swordman", Items.IRON_SWORD); HUMAN_UNIT.put("field_medic", Items.GOLDEN_APPLE);
         HUMAN_UNIT.put("militia", Items.STONE_SWORD);     HUMAN_UNIT.put("man_at_arms", Items.IRON_SWORD);
         HUMAN_UNIT.put("long_swordsman", Items.DIAMOND_SWORD);
         HUMAN_UNIT.put("knight", Items.IRON_HORSE_ARMOR); HUMAN_UNIT.put("cavalier", Items.GOLDEN_HORSE_ARMOR);
@@ -101,6 +102,7 @@ public final class VanillaIcons {
         HEADS.put(Items.EVOKER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.EVOKER, 1.62F, 0.62F));
         HEADS.put(Items.RAVAGER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.RAVAGER, 1.95F, 1.1F));
         HEADS.put(Items.HORSE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HORSE, 1.45F, 0.9F));
+        NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
         NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
         NOMAD_UNIT.put("crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
@@ -157,12 +159,14 @@ public final class VanillaIcons {
     private static final Map<String, ResourceLocation> HEAD_TEX = new HashMap<>();
 
     static {
-        for (String u : new String[]{"militia", "man_at_arms", "long_swordsman"}) HUMAN_HEAD.put(u, "swordsman");
+        for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) HUMAN_HEAD.put(u, "swordsman");
+        HUMAN_HEAD.put("field_medic", "field_medic");
         for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN_HEAD.put(u, "cavalry");
         HUMAN_HEAD.put("villager", "worker");  HUMAN_HEAD.put("ashigaru", "musketeer");
         HUMAN_HEAD.put("hand_cannoneer", "rocket_soldier");  HUMAN_HEAD.put("monk", "field_medic");
         HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
-        for (String u : new String[]{"militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
+        for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
+        NOMAD_HEAD.put("summoner", "summoner");
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
         NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
         NOMAD_HEAD.put("monk", "summoner");

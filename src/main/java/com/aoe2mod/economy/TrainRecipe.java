@@ -13,6 +13,10 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 2),
             new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),
             new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1),
+            new TrainRecipe("swordman", 0, 50, 20, 0, 420, 0),              // Human: 1 loại kiếm sĩ duy nhất (gỗ + vàng)
+            new TrainRecipe("axeman", 0, 45, 20, 0, 420, 0),                // Nomad
+            new TrainRecipe("field_medic", 0, 0, 100, 0, 1020, 2),
+            new TrainRecipe("summoner", 0, 0, 100, 0, 1020, 2),
             new TrainRecipe("husk", 0, 50, 15, 0, 420, 0),                  // The Horde (gỗ + vàng, không thức ăn); giá tự đặt, CHƯA cân bằng
             new TrainRecipe("skeleton_archer", 0, 40, 30, 0, 500, 0));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
     public static final List<TrainRecipe> CRYPT = List.of(
@@ -26,7 +30,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(
             new TrainRecipe("battering_ram", 0, 160, 75, 0, 720, 2),
             new TrainRecipe("mangonel", 0, 160, 135, 0, 920, 2),
-            new TrainRecipe("bombard_cannon", 0, 225, 225, 0, 1120, 3));
+            new TrainRecipe("bombard_cannon", 0, 225, 225, 0, 1120, 3),
+            new TrainRecipe("iron_golem", 0, 180, 120, 0, 1000, 2));       // Human (giá tự đặt, CHƯA cân bằng)
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {

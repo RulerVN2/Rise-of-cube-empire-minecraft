@@ -15,7 +15,7 @@ import java.util.Map;
 public final class UnitArt {
     private UnitArt() {}
 
-    public enum Frame { ILLAGER, VILLAGER }
+    public enum Frame { ILLAGER, VILLAGER, GOLEM }
 
     public record Art(String name, Frame frame, ResourceLocation skin) {}
 
@@ -28,13 +28,16 @@ public final class UnitArt {
 
     static {
         Art sword = art("swordsman", Frame.VILLAGER), cav = art("cavalry", Frame.VILLAGER);
-        for (String u : new String[]{"militia", "man_at_arms", "long_swordsman"}) HUMAN.put(u, sword);
+        for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) HUMAN.put(u, sword);
+        HUMAN.put("field_medic", art("field_medic", Frame.VILLAGER));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN.put(u, cav);
         HUMAN.put("ashigaru", art("musketeer", Frame.VILLAGER));
         HUMAN.put("hand_cannoneer", art("rocket_soldier", Frame.VILLAGER));
         HUMAN.put("monk", art("field_medic", Frame.VILLAGER));
+        HUMAN.put("iron_golem", art("iron_golem", Frame.GOLEM));
         Art axe = art("axeman", Frame.ILLAGER);
-        for (String u : new String[]{"militia", "man_at_arms"}) NOMAD.put(u, axe);
+        for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
+        NOMAD.put("summoner", art("summoner", Frame.ILLAGER));
         NOMAD.put("crossbowman", art("crossbowman", Frame.ILLAGER));
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
@@ -42,9 +45,9 @@ public final class UnitArt {
     }
 
     /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
-    public static volatile boolean illagerOk, villagerOk;
+    public static volatile boolean illagerOk, villagerOk, golemOk;
 
-    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : villagerOk; }
+    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : villagerOk; }
 
     /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
     public static Art of(AoeUnitEntity e) {

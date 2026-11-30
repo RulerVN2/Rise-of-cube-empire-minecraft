@@ -1025,4 +1025,29 @@ public class Aoe2GameTests {
         }
         h.succeed();
     }
+
+    /** Human / Nomad: đội hình riêng theo phe (1 kiếm sĩ duy nhất, id riêng Swordman / Axeman / Field Medic / Summoner, Iron Golem của Human). */
+    @GameTest(template = EMPTY)
+    public static void humanNomadRosters(GameTestHelper h) {
+        com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
+        for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "hand_cannoneer", "bombard_cannon", "villager"})
+            h.assertTrue(hu.has(id), "Human thiếu " + id);
+        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
+            h.assertTrue(!hu.has(id), "Human không được có " + id);
+        for (String id : new String[]{"axeman", "summoner", "raider", "crossbowman", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
+            h.assertTrue(no.has(id), "Nomad thiếu " + id);
+        for (String id : new String[]{"swordman", "field_medic", "iron_golem", "militia", "man_at_arms", "monk", "knight", "ashigaru"})
+            h.assertTrue(!no.has(id), "Nomad không được có " + id);
+        for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner", "iron_golem"})
+            h.assertTrue(!ho.has(id), "Horde không được có " + id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") != null, "thiếu công thức Iron Golem");
+        for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner"})
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "thiếu công thức " + id);
+        var golem = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(4, 1, 4));
+        h.assertTrue(golem.getBbHeight() > 2.5F, "Iron Golem phải to: " + golem.getBbHeight());
+        h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem phải đánh nặng");
+        var med = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIELD_MEDIC).get(), new BlockPos(6, 1, 4));
+        h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic phải hưởng cơ chế monk");
+        h.succeed();
+    }
 }

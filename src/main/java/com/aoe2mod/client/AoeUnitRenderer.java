@@ -18,12 +18,16 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     private final AoeUnitModel zombieModel;
     private final AoeUnitModel illagerModel;
     private final AoeUnitModel villagerModel;
+    private final AoeUnitModel golemModel;
 
     public AoeUnitRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new AoeUnitModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
         this.zombieModel = this.model;
         ModelPart ir = ArtModels.illagerRoot(ctx.bakeLayer(ModelLayers.PILLAGER));
         ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
+        ModelPart gr = ArtModels.golemRoot(ctx.bakeLayer(ModelLayers.IRON_GOLEM));
+        this.golemModel = gr == null ? null : new AoeUnitModel(gr);
+        UnitArt.golemOk = gr != null;
         this.illagerModel = ir == null ? null : new AoeUnitModel(ir);
         this.villagerModel = vr == null ? null : new AoeUnitModel(vr);
         UnitArt.illagerOk = ir != null;
@@ -44,7 +48,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     public void render(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
         UnitArt.Art art = UnitArt.of(entity);
-        this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : villagerModel;
+        this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : art.frame() == UnitArt.Frame.GOLEM ? golemModel : villagerModel;
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);
         } finally {

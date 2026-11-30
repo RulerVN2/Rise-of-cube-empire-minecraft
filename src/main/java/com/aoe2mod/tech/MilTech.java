@@ -39,7 +39,7 @@ public final class MilTech {
 
     public static boolean militiaLine(String unit) {
         return switch (unit) {
-            case "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "highlander",
+            case "swordman", "axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "highlander",
                  "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman" -> true;
             default -> false;
         };

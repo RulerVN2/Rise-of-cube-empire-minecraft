@@ -63,4 +63,17 @@ public final class ArtModels {
                 "right_arm", arms.getChild("right_arm"), "left_arm", arms.getChild("left_arm"),
                 "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
     }
+
+    /** Gốc kiểu Iron Golem từ root đã nướng của ModelLayers.IRON_GOLEM (không có "hat": thêm bộ phận rỗng cho HumanoidModel). */
+    public static ModelPart golemRoot(ModelPart baked) {
+        try {
+            return new ModelPart(List.of(), Map.of(
+                    "head", baked.getChild("head"), "hat", new ModelPart(List.of(), Map.of()), "body", baked.getChild("body"),
+                    "right_arm", baked.getChild("right_arm"), "left_arm", baked.getChild("left_arm"),
+                    "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
+        } catch (RuntimeException ex) {
+            System.err.println("[aoe2] không ghép được khung Iron Golem, dùng skin cũ: " + ex);
+            return null;
+        }
+    }
 }

@@ -13,6 +13,9 @@ Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus t�
 # ---- The Horde (phe thứ ba, Witch thu phục quái vật). HORDE_ONLY = mọi id CHỈ phe này có; Human / Nomad thêm vào `lacks`.
 # HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
 HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute']
+HUMAN_ONLY = ['swordman', 'field_medic', 'iron_golem']      # id riêng của Human (Iron Golem thêm sau)
+NOMAD_ONLY = ['axeman', 'summoner']
+OLD_SHARED = ['militia', 'man_at_arms', 'long_swordsman', 'monk']   # id cũ dùng chung: không phe nào còn dùng
 HORDE_SHARED = ['town_center', 'house', 'lumber_camp', 'mill', 'barracks', 'stable', 'blacksmith', 'university', 'siege_workshop', 'villager']
 HORDE_HAS = HORDE_ONLY + HORDE_SHARED
 
@@ -51,8 +54,9 @@ CIVS = [
                    "Cướp nhẹ tài nguyên khi phá công trình"]),
 ]
 
-for _c in CIVS:                      # Human / Nomad không có đồ của Horde
-    _c["lacks"] = list(_c["lacks"]) + [x for x in HORDE_ONLY if x not in _c["lacks"]]
+for _c in CIVS:                      # Human / Nomad không có đồ của Horde, id cũ dùng chung, và đồ riêng của phe kia
+    _extra = HORDE_ONLY + OLD_SHARED + (NOMAD_ONLY + ['cavalier', 'paladin'] if _c["id"] == "human" else HUMAN_ONLY)
+    _c["lacks"] = list(_c["lacks"]) + [x for x in _extra if x not in _c["lacks"]]
 CIVS.append(dict(id="horde", en="The Horde", vi="The Horde", color=0x5C7A2E, unique_en="Necromancer-Witch", unique_vi="Necromancer-Witch (Phù thủy gọi hồn)",
                  player=[], units=[], only=HORDE_HAS, playable=False, lacks=[], kit=[],
                  lines_en=["Witches have bound the monsters of the night to their will",

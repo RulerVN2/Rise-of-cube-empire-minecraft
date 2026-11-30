@@ -950,5 +950,20 @@
   "entity.aoe2.zombie_brute": "Xác Sống Hộ Pháp",
   "item.aoe2.brute_club": "Chùy Hộ Pháp",
   "item.aoe2.zombie_brute_spawn_egg": "Trứng Xác Sống Hộ Pháp",
-  "item.aoe2.zombie_brute_summon_card": "Thẻ Triệu Hồi Xác Sống Hộ Pháp"
+  "item.aoe2.zombie_brute_summon_card": "Thẻ Triệu Hồi Xác Sống Hộ Pháp",
+  "entity.aoe2.swordman": "Kiếm Sĩ",
+  "item.aoe2.swordman_spawn_egg": "Trứng Kiếm Sĩ",
+  "item.aoe2.swordman_summon_card": "Thẻ Triệu Hồi Kiếm Sĩ",
+  "entity.aoe2.axeman": "Chiến Binh Rìu",
+  "item.aoe2.axeman_spawn_egg": "Trứng Chiến Binh Rìu",
+  "item.aoe2.axeman_summon_card": "Thẻ Triệu Hồi Chiến Binh Rìu",
+  "entity.aoe2.field_medic": "Quân Y",
+  "item.aoe2.field_medic_spawn_egg": "Trứng Quân Y",
+  "item.aoe2.field_medic_summon_card": "Thẻ Triệu Hồi Quân Y",
+  "entity.aoe2.summoner": "Triệu Hồi Sư",
+  "item.aoe2.summoner_spawn_egg": "Trứng Triệu Hồi Sư",
+  "item.aoe2.summoner_summon_card": "Thẻ Triệu Hồi Triệu Hồi Sư",
+  "entity.aoe2.iron_golem": "Người Sắt",
+  "item.aoe2.iron_golem_spawn_egg": "Trứng Người Sắt",
+  "item.aoe2.iron_golem_summon_card": "Thẻ Triệu Hồi Người Sắt"
 }

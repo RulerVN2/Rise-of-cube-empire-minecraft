@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from aoe2_sets import UNITS, SIEGE, SHIPS
+from aoe2_sets import UNITS, SIEGE, SHIPS, SIZE
 
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 ASSETS = os.path.join(RES, "assets", "aoe2")
@@ -92,7 +92,7 @@ def gen_java():
         off = f'"{u["offhand"]}"' if u["offhand"] else "null"
         rows.append(f'    {u["id"].upper()}("{u["id"]}", "{u["weapon"]}", {off}, "{u["armor"]}", Style.{u["style"]}, '
                     f'{u["hp"]}D, {u["speed"]}D, {u["interval"]}, {u["dmg"]}D, {u["vel"]}F, {u["spread"]}F, '
-                    f'0x{u["egg"][0]:06X}, 0x{u["egg"][1]:06X}, ' + f'{"true" if u["mounted"] else "false"}, "{u["horse_armor"]}", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, ' + ", ".join(f'"{x}"' for x in u["tags"]) + ')')
+                    f'0x{u["egg"][0]:06X}, 0x{u["egg"][1]:06X}, ' + f'{"true" if u["mounted"] else "false"}, "{u["horse_armor"]}", {SIZE.get(u["id"], (0.6, 1.95))[0]}F, {SIZE.get(u["id"], (0.6, 1.95))[1]}F, 0, 0, 0F, 0F, 0F, ' + ", ".join(f'"{x}"' for x in u["tags"]) + ')')
     for u in SIEGE + SHIPS:       # (v414: tàu cùng dạng dòng) vũ khí công thành: không vũ khí/khiên/giáp, hitbox riêng, sát thương vào công trình (building) + hồi chiêu (reload, tick)
         rows.append(f'    {u["id"].upper()}("{u["id"]}", "", null, "", Style.{u["style"]}, '
                     f'{u["hp"]}D, {u["speed"]}D, {u["interval"]}, {u["dmg"]}D, {u["vel"]}F, {u["spread"]}F, '
