@@ -2452,3 +2452,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Tên hiển thị công trình vẫn là tên chung (Town Center, House...) cho tới bước đổi tên cuối. Ritual Circle đang ở Age 3 (ô University) dù thiết kế là Tier 2: chờ lát công nghệ.
 - Test mới `hordeFactionIsConsistent`: civ trắng, Human / Nomad không thấy đồ Horde, 12 mẫu đọc đủ số khối, không khối nào ngoài khung hay chặn ô lõi.
 - Kiểm: chọn civ The Horde, đặt Hollow Hall và các công trình xem có đúng hình, lối vào thông, khối lõi ở giữa; menu xây chỉ hiện 10 công trình của Horde (không Mining Camp, Market, tháp, tường).
+
+## v534 — The Horde lát 2: 3 lính đơn giản (CHƯA CHẠY TRONG GAME)
+- Lính mới (chỉ Horde): Skeleton Archer (Bone Pit, 40 gỗ 30 vàng), Husk (Bone Pit, 50 gỗ 15 vàng), Zombie Brute (Crypt, 80 gỗ 60 vàng, cần Age 2). Vũ khí mới: `skeleton_bow`, `husk_blade`, `brute_club` (cũng có trong mod vũ khí).
+- Skin lấy thẳng từ gói GPT (`tools/gen_horde_units.py`), vẽ bằng khung Zombie cũ; lớp giáp/phụ kiện/hiệu ứng CHƯA có. Zombie Worker, Witch và quái thu phục để lát sau.
+- Test mới `hordeSimpleUnitsWork`: đúng phe, công thức tốn gỗ+vàng (không thức ăn), vũ khí đã đăng ký, lính sinh ra cầm đúng vũ khí.
+- Kiểm trong game: chọn civ The Horde, xây Bone Pit / Crypt, huấn luyện 3 lính, xem skin không bị méo, cung thủ bắn được, vũ khí cầm đúng tay.

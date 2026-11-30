@@ -61,6 +61,12 @@ public class ModItems {
     public static final RegistryObject<Item> ELITE_FIRE_LANCER_SPEAR = ITEMS.register("elite_fire_lancer_spear",
             () -> new SpearItem(ModTiers.ELITE_FIRE_LANCER, 3.0F, -3.0F, 2.1D, new Item.Properties()));
     static { registerArmorSet("elite_fire_lancer", ModArmorMaterials.ELITE_FIRE_LANCER); }
+    public static final RegistryObject<Item> HUSK_BLADE = ITEMS.register("husk_blade",
+            () -> new SwordItem(ModTiers.HUSK_BLADE, 3, -2.4F, new Item.Properties()));
+    public static final RegistryObject<Item> BRUTE_CLUB = ITEMS.register("brute_club",
+            () -> new SwordItem(ModTiers.BRUTE_CLUB, 3, -2.8F, new Item.Properties()));
+    public static final RegistryObject<Item> SKELETON_BOW = ITEMS.register("skeleton_bow",
+            () -> new ArcherBowItem(new Item.Properties().durability(480), 1.0D));
     public static final RegistryObject<Item> ARCHER_BOW = ITEMS.register("archer_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(480), 1.25D));
     static { registerArmorSet("archer", ModArmorMaterials.ARCHER); }

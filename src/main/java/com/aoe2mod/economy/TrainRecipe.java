@@ -12,7 +12,11 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("ashigaru", 40, 0, 40, 0, 540, 1),
             new TrainRecipe("hand_cannoneer", 45, 0, 50, 0, 600, 2),
             new TrainRecipe("monk", 0, 0, 100, 0, 1020, 2),
-            new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
+            new TrainRecipe("crossbowman", 0, 40, 45, 0, 600, 1),
+            new TrainRecipe("husk", 0, 50, 15, 0, 420, 0),                  // The Horde (gỗ + vàng, không thức ăn); giá tự đặt, CHƯA cân bằng
+            new TrainRecipe("skeleton_archer", 0, 40, 30, 0, 500, 0));        // Nomad: Crossbowman (tạm)      // Celts (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age   // Franks (mod-only, giá tự đặt, CHƯA cân bằng): Castle Age
+    public static final List<TrainRecipe> CRYPT = List.of(
+            new TrainRecipe("zombie_brute", 0, 80, 60, 0, 700, 1));
     public static final List<TrainRecipe> STABLE = List.of(
             new TrainRecipe("knight", 60, 0, 75, 0, 600, 2),
             new TrainRecipe("mounted_crossbowman", 0, 40, 65, 0, 800, 2));         // v433 Franks: Imperial, đứng riêng, tối đa 6 (maxAlive), aura +1 tấn công cho Knight-line; ĐẮT (giá tự đặt, CHƯA cân bằng) (AoE2 DE: 70F 40G 24s, CHƯA kiểm chứng)
@@ -30,6 +34,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case TOWN_CENTER -> TOWN_CENTER;
             case BARRACKS -> BARRACKS;
             case STABLE -> STABLE;
+            case CRYPT -> CRYPT;
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
             default -> List.of();

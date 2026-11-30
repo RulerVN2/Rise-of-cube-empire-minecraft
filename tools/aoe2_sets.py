@@ -1111,11 +1111,16 @@ _U = [
     ("elite_steppe_lancer", "Elite Steppe Lancer", "Kỵ Thương Thảo Nguyên Tinh Nhuệ", "elite_steppe_lancer_lance", None, "NONE", 28, .31, 0, 0, 0, 0),
     # Update 185872: Heavy Mounted Crossbowman (AoE2: 55 HP, 8 tấn công so với 45 / 7 của bản thường). Dùng chung giáp của Mounted Crossbowman; nỏ riêng (heavy_mounted_crossbowman_crossbow, v358).
     ("heavy_mounted_crossbowman", "Heavy Mounted Crossbowman", "Kỵ Nỏ Hạng Nặng", "heavy_mounted_crossbowman_crossbow", None, "CROSSBOW", 29, .30, 46, 2.3, 2.1, 4),
+    # The Horde (lát 2)
+    ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "skeleton_bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
+    ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
+    ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
 ]
 # lính dùng chung bộ giáp của lính khác (id -> id bộ giáp)
 ARMOR_OF = {"heavy_mounted_crossbowman": "mounted_crossbowman"}
 _COLOR = {s["id"]: s["color"] for s in SETS}
 _COLOR.setdefault("heavy_mounted_crossbowman", 0x1F4E9A)
+_COLOR.update(skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
 # Lính cưỡi ngựa khi spawn: id -> giáp ngựa ("" = không có)
 MOUNTS = {
     "scout_cavalry": "", "hussar": "", "light_cavalry": "", "cavalier": "iron", "steppe_lancer": "", "elite_steppe_lancer": "leather",
@@ -1130,9 +1135,9 @@ UNITS = [dict(id=i, en=en, vi=vi, weapon=w, offhand=sh, style=st, hp=hp, speed=s
          for (i, en, vi, w, sh, st, hp, sp, iv, dm, vl, sd) in _U]
 
 _TAGS = {
-    "infantry": ["watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
+    "infantry": ["husk", "zombie_brute", "watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
     "pike": ["pikeman", "halberdier"],
-    "foot_archer": ["norse_bowman", "hird_bowman", "marksman_of_the_hird", "archer", "crossbowman", "arbalester", "longbowman", "elite_longbowman", "chu_ko_nu", "elite_chu_ko_nu"],
+    "foot_archer": ["skeleton_archer", "norse_bowman", "hird_bowman", "marksman_of_the_hird", "archer", "crossbowman", "arbalester", "longbowman", "elite_longbowman", "chu_ko_nu", "elite_chu_ko_nu"],
     "skirmisher": ["skirmisher", "elite_skirmisher"],
     "monk": ["monk"],
     "engineer": ["war_engineer"],

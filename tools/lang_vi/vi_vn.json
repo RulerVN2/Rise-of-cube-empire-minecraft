@@ -938,5 +938,17 @@
   "tech.aoe2.rotwood_axes": "Rìu gỗ mục",
   "tech.aoe2.rotwood_axes.desc": "Zombie Worker chặt gỗ nhanh hơn 20%.",
   "tech.aoe2.bone_housing": "Nhà xương",
-  "tech.aoe2.bone_housing.desc": "+10 giới hạn dân số."
+  "tech.aoe2.bone_housing.desc": "+10 giới hạn dân số.",
+  "entity.aoe2.skeleton_archer": "Xạ Thủ Xương",
+  "item.aoe2.skeleton_bow": "Cung Xương",
+  "item.aoe2.skeleton_archer_spawn_egg": "Trứng Xạ Thủ Xương",
+  "item.aoe2.skeleton_archer_summon_card": "Thẻ Triệu Hồi Xạ Thủ Xương",
+  "entity.aoe2.husk": "Xác Khô",
+  "item.aoe2.husk_blade": "Lưỡi Xác Khô",
+  "item.aoe2.husk_spawn_egg": "Trứng Xác Khô",
+  "item.aoe2.husk_summon_card": "Thẻ Triệu Hồi Xác Khô",
+  "entity.aoe2.zombie_brute": "Xác Sống Hộ Pháp",
+  "item.aoe2.brute_club": "Chùy Hộ Pháp",
+  "item.aoe2.zombie_brute_spawn_egg": "Trứng Xác Sống Hộ Pháp",
+  "item.aoe2.zombie_brute_summon_card": "Thẻ Triệu Hồi Xác Sống Hộ Pháp"
 }

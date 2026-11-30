@@ -55,7 +55,9 @@ public enum ModTiers implements Tier {
     SAMURAI(2, 440, 6.0F, 3.0F, 11, () -> Ingredient.of(Items.IRON_INGOT)),
     ELITE_SAMURAI(3, 620, 6.5F, 4.0F, 12, () -> Ingredient.of(Items.IRON_INGOT)),
     FIRE_LANCER(2, 380, 5.0F, 3.0F, 10, () -> Ingredient.of(Items.IRON_INGOT)),
-    ELITE_FIRE_LANCER(3, 520, 5.0F, 4.0F, 11, () -> Ingredient.of(Items.IRON_INGOT));
+    ELITE_FIRE_LANCER(3, 520, 5.0F, 4.0F, 11, () -> Ingredient.of(Items.IRON_INGOT)),
+    HUSK_BLADE(2, 300, 5.5F, 2.0F, 10, () -> Ingredient.of(Items.BONE)),
+    BRUTE_CLUB(2, 400, 5.0F, 3.5F, 8, () -> Ingredient.of(Items.BONE_BLOCK));
 
     private final int level;
     private final int uses;

@@ -1217,5 +1217,17 @@
   "tech.aoe2.rotwood_axes": "Rotwood Axes",
   "tech.aoe2.rotwood_axes.desc": "Zombie Workers chop wood 20% faster.",
   "tech.aoe2.bone_housing": "Bone Housing",
-  "tech.aoe2.bone_housing.desc": "+10 population capacity."
+  "tech.aoe2.bone_housing.desc": "+10 population capacity.",
+  "entity.aoe2.skeleton_archer": "Skeleton Archer",
+  "item.aoe2.skeleton_bow": "Skeleton Bow",
+  "item.aoe2.skeleton_archer_spawn_egg": "Skeleton Archer Spawn Egg",
+  "item.aoe2.skeleton_archer_summon_card": "Skeleton Archer Summon Card",
+  "entity.aoe2.husk": "Husk",
+  "item.aoe2.husk_blade": "Husk Blade",
+  "item.aoe2.husk_spawn_egg": "Husk Spawn Egg",
+  "item.aoe2.husk_summon_card": "Husk Summon Card",
+  "entity.aoe2.zombie_brute": "Zombie Brute",
+  "item.aoe2.brute_club": "Brute Club",
+  "item.aoe2.zombie_brute_spawn_egg": "Zombie Brute Spawn Egg",
+  "item.aoe2.zombie_brute_summon_card": "Zombie Brute Summon Card"
 }
