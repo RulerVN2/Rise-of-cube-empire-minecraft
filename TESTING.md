@@ -2515,3 +2515,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Witch: giới hạn 5 Witch tính theo cả cụm mỏ; máy đặt Witch ở thế Phòng thủ khi đứng hút vàng.
 - Test mới: Slime tách, Creeper nổ, Cave Spider gây độc, một đòn thật đúng bảng sát thương. Hai trận tay đôi (Cavalry vs Crossbowman, Husk vs Swordman) chuyển sang "không bắt buộc" vì phụ thuộc đường đi; kết quả vẫn ghi trong log CI.
 - Kiểm trong game: luyện từng con ở Swamp Nest, xem hình (Slime 2 lớp, Nhện đúng hướng, Creeper phồng), cho Creeper lao vào nhà địch.
+
+## v543 — Sửa kỵ binh + cân bằng lại (CHƯA CHẠY TRONG GAME)
+- Sửa lỗi kỵ binh không chém được: tầm đánh cận chiến tính theo thân ngựa và chênh độ cao khi cưỡi.
+- Lính đánh lính không còn khung miễn sát thương 0,5 giây (nhiều lính vây một mục tiêu đều gây đủ sát thương).
+- Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
+- Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.

@@ -39,23 +39,29 @@ Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh 
 
 | Phe | Đơn vị (id) | Vàng | Gỗ | Chỗ | Máu | Đòn | Sát thương / nhịp | Tầm | Giáp |
 |---|---|---|---|---|---|---|---|---|---|
-| Human | Swordman (swordman) | 135 | 0 | 2 | 30 | Thường | 2,4 / 27 | – | Nặng 2 |
-| Human | Musketeer (ashigaru) | 205 | 30 | 3 | 32 | Xuyên | 4,0 / 30 | 20 | Vừa 0 |
-| Human | Rocket Soldier (hand_cannoneer) | 180 | 70 | 3 | 22 | Công thành | 9,0 / 70 | 26 | Vừa 0 |
-| Human | Cavalry (knight) | 245 | 60 | 4 | 46 | Thường | 4,6 / 28 | – | Nặng 4 |
-| Human | Field Medic | 135 | 10 | 2 | 18 | Phép | 1,2 / 40 | – | Không giáp |
-| Human | Iron Golem | 280 | 70 | 4 | 66 | Thường | 6,0 / 40 | – | Nặng 5 |
-| Human | Cannon (bombard_cannon) | 195 | 60 | 3 | 44 | Công thành | (máy công thành) | 28 | Công trình 2 |
-| Nomad | Axeman | 120 | 0 | 2 | 29 | Thường | 2,6 / 26 | – | Vừa 1 |
-| Nomad | Raider | 130 | 20 | 2 | 24 | Thường | 2,2 / 24 | – | Nhẹ 1 |
-| Nomad | Crossbowman | 125 | 15 | 2 | 17 | Xuyên | 3,2 / 30 | 22 | Vừa 0 |
-| Nomad | Mounted Crossbowman | 160 | 40 | 3 | 26 | Xuyên | 2,8 / 30 | 20 | Nhẹ 0 |
-| Nomad | Summoner | 140 | 20 | 2 | 17 | Phép | 2,0 / 30 | – | Không giáp |
-| Nomad | Rhino Ram (battering_ram) | 220 | 80 | 4 | 80 | Công thành | (đánh công trình) | – | Công trình 3 |
-| Nomad | Mounted Catapult (mangonel) | 190 | 70 | 3 | 19 | Công thành | (máy công thành) | 28 | Vừa 0 |
-| Horde | Husk | 75 | 0 | 1 | 16 | Thường | 1,5 / 22 | – | Nặng 0 |
-| Horde | Skeleton Archer | 70 | 10 | 1 | 11 | Xuyên | 2,0 / 28 | 20 | Vừa 0 |
-| Horde | Zombie Brute | 200 | 40 | 3 | 40 | Thường | 3,6 / 36 | – | Nặng 2 |
+| Human | swordman | 135 | 0 | 2 | 30 | Thường | 2,4 / 27 | – | Nặng 2 |
+| Human | ashigaru | 205 | 30 | 3 | 32 | Xuyên | 4,0 / 30 | 20 | Vừa 0 |
+| Human | hand_cannoneer | 180 | 70 | 3 | 22 | Công thành | 9,0 / 70 | 26 | Vừa 0 |
+| Human | knight | 245 | 60 | 4 | 46 | Thường | 4,6 / 28 | – | Nặng 4 |
+| Human | field_medic | 135 | 10 | 2 | 22 | Phép | 1,6 / 40 | – | Không giáp 0 |
+| Human | iron_golem | 300 | 80 | 4 | 56 | Thường | 5,2 / 40 | – | Nặng 4 |
+| Nomad | axeman | 120 | 0 | 2 | 29 | Thường | 2,6 / 26 | – | Vừa 1 |
+| Nomad | raider | 125 | 15 | 2 | 24 | Thường | 2,3 / 24 | – | Nhẹ 1 |
+| Nomad | crossbowman | 125 | 15 | 2 | 19 | Xuyên | 3,4 / 30 | 22 | Vừa 0 |
+| Nomad | mounted_crossbowman | 160 | 40 | 3 | 26 | Xuyên | 2,9 / 30 | 20 | Vừa 0 |
+| Nomad | summoner | 140 | 20 | 2 | 22 | Phép | 2,4 / 30 | – | Không giáp 0 |
+| Horde | husk | 75 | 0 | 1 | 16 | Thường | 1,5 / 22 | – | Nặng 0 |
+| Horde | skeleton_archer | 70 | 10 | 1 | 11 | Xuyên | 2,0 / 28 | 20 | Vừa 0 |
+| Horde | zombie_brute | 200 | 40 | 3 | 40 | Thường | 3,6 / 36 | – | Nặng 2 |
+| Horde | witch | 85 | 15 | 1 | 18 | Phép | 1,8 / 32 | 14 | Không giáp 0 |
+| Horde | slime | 110 | 0 | 2 | 28 | Thường | 1,9 / 26 | – | Vừa 0 |
+| Horde | slime_small | 0 | 0 | 0 | 8 | Thường | 0,9 / 22 | – | Nhẹ 0 |
+| Horde | spider | 110 | 10 | 2 | 22 | Thường | 2,2 / 22 | – | Nhẹ 1 |
+| Horde | cave_spider | 105 | 15 | 2 | 17 | Thường | 1,5 / 22 | – | Nhẹ 0 |
+| Horde | creeper | 110 | 20 | 2 | 20 | Công thành | 0,5 / 30 | – | Nặng 0 |
+| Human | bombard_cannon | 195 | 60 | 3 | 44 | Công thành | 12,0 / 90 | 28 | Công trình 2 |
+| Nomad | battering_ram | 220 | 80 | 4 | 80 | Công thành | – | – | Công trình 3 |
+| Nomad | mangonel | 190 | 70 | 3 | 19 | Công thành | 9,7 / 66 | 28 | Vừa 0 |
 
 Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số này.
 
@@ -64,7 +70,14 @@ Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số 
 - `BalanceGameTests`: công thức, số trên lính thật, Cavalry thắng Crossbowman, 2 Husk vs 1 Swordman là trận sát nút.
 - Mô phỏng thô (ngoài repo) dùng để chọn số ban đầu: quân hỗn hợp cùng số vàng của 3 phe thắng thua trong khoảng ±0,5 phần quân còn lại.
 
-## 5. Chưa làm
+## 5. Thay đổi v543
+
+- Sửa: lính cưỡi ngựa nay chém tới mục tiêu (tầm đánh tính theo thân ngựa + chênh độ cao).
+- Sửa: lính đánh lính không còn khung miễn sát thương 0,5 giây của Minecraft (bầy đông mới đủ sức).
+- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Crossbowman / Mounted Crossbowman / Summoner / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
+- Raider phá công trình x2,5, Zombie Brute x1,5. Cave Spider rẻ hơn, độc cấp II. Creeper rẻ hơn, nổ mạnh hơn. Slime đắt hơn chút.
+
+## 6. Chưa làm
 
 - Cơ chế riêng Horde (Husk làm chậm, Slime tách, Creeper nổ...), kỹ năng Summoner / Field Medic theo bảng mới.
 - Kỹ năng bắn rồi lùi (kite), sát thương lan của Rocket Soldier / Catapult theo loại giáp.

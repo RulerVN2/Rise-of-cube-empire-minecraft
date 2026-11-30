@@ -54,25 +54,25 @@ public final class Balance {
         s("ashigaru",       205, 30, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
         s("hand_cannoneer", 180, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier
         s("knight",         245, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
-        s("field_medic",    135, 10, 2, 28, 2, 18, 0.25, Atk.MAGIC,  1.2, 40, 0,  Arm.UNARMORED, 0);
-        s("iron_golem",     280, 70, 4, 45, 2, 66, 0.20, Atk.NORMAL, 6.0, 40, 0,  Arm.HEAVY, 5);
+        s("field_medic", 135, 10, 2, 28, 2, 22, 0.25, Atk.MAGIC,  1.6, 40, 0,  Arm.UNARMORED, 0);
+        s("iron_golem", 300, 80, 4, 45, 2, 56, 0.20, Atk.NORMAL, 5.2, 40, 0,  Arm.HEAVY, 4);
         // ---- Nomad (Du mục): nhanh, bắn xa, giáp mỏng; rẻ hơn, nhiều gỗ hơn
         s("axeman",         120,  0, 2, 18, 0, 29, 0.28, Atk.NORMAL, 2.6, 26, 0,  Arm.MEDIUM, 1);
-        s("raider",         130, 20, 2, 20, 0, 24, 0.32, Atk.NORMAL, 2.2, 24, 0,  Arm.LIGHT, 1);
-        s("crossbowman",    125, 15, 2, 22, 1, 17, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.MEDIUM, 0);
-        s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.8, 30, 20, Arm.LIGHT, 0);
-        s("summoner",       140, 20, 2, 28, 2, 17, 0.25, Atk.MAGIC,  2.0, 30, 0,  Arm.UNARMORED, 0);
+        s("raider", 125, 15, 2, 20, 0, 24, 0.32, Atk.NORMAL, 2.3, 24, 0,  Arm.LIGHT, 1);
+        s("crossbowman", 125, 15, 2, 22, 1, 19, 0.27, Atk.PIERCE, 3.4, 30, 22, Arm.MEDIUM, 0);
+        s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.9, 30, 20, Arm.MEDIUM, 0);
+        s("summoner", 140, 20, 2, 28, 2, 22, 0.25, Atk.MAGIC,  2.4, 30, 0,  Arm.UNARMORED, 0);
         // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn
         s("husk",            75,  0, 1, 14, 0, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
         s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình; đứng cạnh mỏ vàng thì hút vàng (WitchDrain)
         // quái thu phục (Swamp Nest): xem game/HordeMonsters
-        s("slime",           95,  0, 2, 22, 0, 30, 0.24, Atk.NORMAL, 2.0, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
+        s("slime", 110,  0, 2, 22, 0, 28, 0.24, Atk.NORMAL, 1.9, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
         s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở
         s("spider",         110, 10, 2, 20, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
-        s("cave_spider",    120, 20, 2, 22, 1, 16, 0.33, Atk.NORMAL, 1.4, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
-        s("creeper",        140, 30, 2, 26, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
+        s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
+        s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
         // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)
         s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
         s("battering_ram",  220, 80, 4, 36, 2, 80, 0.15, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
@@ -80,6 +80,11 @@ public final class Balance {
     }
 
     public static Stat of(String id) { return T.get(id); }
+
+    /** Hệ số sát thương cận chiến lên công trình (mặc định 1): Raider cầm đuốc cướp phá x2,5. */
+    public static double buildingMult(String id) {
+        return switch (id) { case "raider" -> 2.5D; case "zombie_brute" -> 1.5D; default -> 1.0D; };
+    }
 
     /** Nhịp bắn (tick) của đơn vị: theo bảng nếu có, không thì theo UnitType. */
     public static int interval(UnitType t) {

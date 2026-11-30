@@ -71,6 +71,19 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         lanceCooldown = 600;
     }
 
+    /**
+     * v543: tầm đánh tính theo thân thật: lính cưỡi ngựa ngồi giữa lưng ngựa (rộng 1,4) và cao hơn mục tiêu ~1 block, nên công thức vanilla
+     * (2 x bề rộng người cưỡi) gần như không bao giờ chạm tới: kỵ binh cứ chạy vòng mà không chém (lỗi "Cavalry thua Crossbowman").
+     * Nay: nửa bề rộng thân (ngựa nếu đang cưỡi) + nửa bề rộng mục tiêu + 1,2 block, cộng phần chênh độ cao khi đang cưỡi.
+     */
+    @Override
+    protected double getAttackReachSqr(LivingEntity target) {
+        net.minecraft.world.entity.Entity body = unit.getVehicle() != null ? unit.getVehicle() : unit;
+        double r = body.getBbWidth() * 0.5D + target.getBbWidth() * 0.5D + 1.2D;
+        double up = unit.getVehicle() != null ? 1.2D : 0.0D;
+        return Math.max(super.getAttackReachSqr(target), r * r + up * up);
+    }
+
     @Override
     protected void checkAndPerformAttack(LivingEntity target, double distSqr) {
         maybeFireVolley(target, distSqr);

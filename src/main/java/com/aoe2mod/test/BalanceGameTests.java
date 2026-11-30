@@ -94,7 +94,7 @@ public class BalanceGameTests {
     }
 
     /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Crossbowman, giáp Vừa) đứng gần: khắc chế cơ bản. */
-    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900, required = false)    // tay đôi thật: phụ thuộc đường đi, chỉ để xem (không chặn CI)
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)      // v543: bắt buộc lại sau khi sửa tầm đánh khi cưỡi ngựa
     public static void cavalryBeatsCrossbow(GameTestHelper h) {
         flat(h);
         clearDummies(h);
@@ -243,6 +243,27 @@ public class BalanceGameTests {
                 if (Math.abs(got - want) > 0.15D) bad.append(a.getUnit().id).append("->").append(b.getUnit().id).append(" được ").append(String.format("%.2f", got)).append(" cần ").append(String.format("%.2f", want)).append("; ");
             }
             h.assertTrue(bad.length() == 0, "sát thương lệch bảng: " + bad);
+            h.succeed();
+        });
+    }
+
+    /** v543: hai lính cùng chém một mục tiêu trong cùng một tick đều gây đủ sát thương (không bị khung miễn sát thương của Minecraft nuốt). */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
+    public static void swarmHitsStack(GameTestHelper h) {
+        flat(h);
+        UUID[] e = enemies(h, "stack");
+        AoeUnitEntity a = unit(h, UnitType.HUSK, e[0], 2, new BlockPos(10, 1, 11));
+        AoeUnitEntity b = unit(h, UnitType.HUSK, e[0], 2, new BlockPos(10, 1, 13));
+        AoeUnitEntity t = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(11, 1, 12));
+        for (AoeUnitEntity u : new AoeUnitEntity[]{a, b, t}) u.setStance(UnitStance.PASSIVE);
+        h.runAfterDelay(20, () -> {
+            float hp0 = t.getHealth();
+            a.doHurtTarget(t);
+            b.doHurtTarget(t);
+            float got = hp0 - t.getHealth();
+            Balance.Stat sa = Balance.of("husk"), sb = Balance.of("swordman");
+            double one = sa.dmg() * Balance.mult(sa.atk(), sb.arm()) * Balance.armorFactor(sb.armor());
+            h.assertTrue(Math.abs(got - 2 * one) < 0.2D, "2 đòn liền chỉ gây " + String.format("%.2f", got) + ", cần " + String.format("%.2f", 2 * one));
             h.succeed();
         });
     }

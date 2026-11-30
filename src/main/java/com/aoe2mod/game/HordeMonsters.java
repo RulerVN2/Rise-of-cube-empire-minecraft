@@ -26,7 +26,9 @@ public final class HordeMonsters {
     private HordeMonsters() {}
 
     public static final int POISON_TICKS = 60, FUSE = 30, SPLIT = 3;
-    public static final float BLAST_DAMAGE = 14.0F, BLAST_RADIUS = 3.5F, BLAST_BUILDING = 60.0F;
+    public static final float BLAST_DAMAGE = 16.0F, BLAST_RADIUS = 3.5F, BLAST_BUILDING = 70.0F;
+    /** Độc của Cave Spider: cấp II (1 sát thương mỗi ~0,6 giây) trong 3 giây ~ 5 sát thương mỗi lần cắn mới. */
+    public static final int POISON_LEVEL = 1;
 
     public static void onDeath(AoeUnitEntity u) {
         if (!(u.level() instanceof ServerLevel sl) || !u.getUnit().id.equals("slime")) return;

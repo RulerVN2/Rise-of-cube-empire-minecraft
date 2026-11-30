@@ -104,7 +104,7 @@ public class UnitBuildingAttackGoal extends Goal {
             return;
         }
         cooldown = 20;
-        float bd = (float) unit.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8F;
+        float bd = (float) unit.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8F * (float) com.aoe2mod.unit.Balance.buildingMult(unit.getUnit().id);   // v543: Raider phá công trình mạnh
         if (unit.getUnit().tags.contains("infantry") && unit.getOwnerUUID().isPresent()) {            // Goths: bộ binh +1 / +2 / +3 lên công trình (Feudal / Castle / Imperial)
             java.util.UUID ow = unit.getOwnerUUID().get();
             if ("goths".equals(com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), ow)))

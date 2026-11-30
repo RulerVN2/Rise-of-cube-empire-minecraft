@@ -87,6 +87,10 @@ public final class ArmorEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDamage(LivingDamageEvent event) {
+        LivingEntity v = event.getEntity();
+        net.minecraft.world.entity.Entity src = event.getSource().getEntity();
+        if ((v instanceof AoeUnitEntity || v instanceof VillagerUnit) && (src instanceof AoeUnitEntity || src instanceof VillagerUnit))
+            v.invulnerableTime = 0;      // v543: lính đánh lính không có khung miễn sát thương 0,5 giây của Minecraft (nhiều lính vây một mục tiêu mới đủ sát thương)
         float[] p = PENDING.remove(event.getEntity());
         if (p == null || p[2] != (float) event.getEntity().level().getGameTime()) return;
         if (p[1] > 0.0F) event.setAmount(p[0] * event.getAmount() / p[1]);
