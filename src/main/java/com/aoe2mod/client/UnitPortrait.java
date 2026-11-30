@@ -1,0 +1,248 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.entity.AoeUnitEntity;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Chân dung đầu - vai của đơn vị, vẽ bằng chính renderer entity (đúng skin, khung, lớp trang bị, băng màu đội) vào một
+ * RenderTarget 128x128 nền trong, rồi thu về ô 32x32 của bảng thông tin. Cách dựng theo InventoryScreen.renderEntityInInventory.
+ *
+ * - Entity mẫu chỉ ở client: EntityType.create(level) nhưng KHÔNG addFreshEntity, không tick, không gửi lên server.
+ * - Trang bị / phe / chủ / màu đội: chép SynchedEntityData + ô trang bị + UUID của lính thật (UUID giúp TeamBandLayer tìm đúng team).
+ * - Cache theo khóa (loại, phe, màu đội, trang bị, RTS); chỉ vẽ lại khi khóa đổi, xóa khi reload tài nguyên / thoát thế giới.
+ * - Bản thử: mới bật cho Husk (The Horde). Zombie Worker CHƯA có trong code (dân Horde vẫn là VillagerUnit dùng chung),
+ *   nên Husk là đơn vị Horde gần nhất cùng khung Zombie. Thêm đơn vị khác: thêm một dòng vào PROFILES.
+ */
+public final class UnitPortrait {
+    private UnitPortrait() {}
+
+    /** Khung hình của từng loại lính. zoom: pixel / block trên ảnh 128; focusY: độ cao (block, từ chân) đặt vào giữa ảnh;
+     *  yaw: góc nghiêng thân (độ, 0 = nhìn thẳng); pitch: cúi camera (độ, dương = nhìn từ trên xuống). */
+    public record Profile(float zoom, float focusY, float yaw, float pitch) {}
+
+    /** === CHỈNH Ở ĐÂY: góc camera, zoom và độ cao khung cho từng loại mob. === */
+    public static final Map<String, Profile> PROFILES = new HashMap<>();
+    static {
+        PROFILES.put("husk", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
+    }
+
+    private static final int RES = 128;              // độ phân giải ảnh dựng
+    private static final int MAX_CACHE = 24;         // số ảnh giữ lại (LRU), ảnh bị đẩy ra được giải phóng GPU ngay
+
+    private static final Map<String, RenderTarget> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, RenderTarget> e) {
+            if (size() <= MAX_CACHE) return false;
+            e.getValue().destroyBuffers();
+            return true;
+        }
+    };
+    private static final Map<EntityType<?>, LivingEntity> SAMPLES = new HashMap<>();
+    private static Level samplesLevel;
+    private static boolean failed;                   // lỗi dựng một lần thì tắt hẳn, quay về icon cũ (không spam log / không làm hỏng khung hình)
+
+    /** Vẽ chân dung vào ô size x size tại (x, y). false = không vẽ (đơn vị chưa bật / level chưa sẵn / lỗi): dùng icon dự phòng. */
+    public static boolean draw(GuiGraphics g, LivingEntity real, int x, int y, int size) {
+        if (failed || !(real instanceof AoeUnitEntity u) || !RenderSystem.isOnRenderThread()) return false;
+        Profile prof = PROFILES.get(u.getUnit().id);
+        Minecraft mc = Minecraft.getInstance();
+        if (prof == null || mc.level == null || real.level() != mc.level) return false;
+        try {
+            String key = key(u);
+            RenderTarget target = CACHE.get(key);
+            if (target == null) {
+                LivingEntity sample = sample(u, mc.level);
+                if (sample == null) return false;
+                g.flush();                                // đẩy hết đồ GUI đang chờ trước khi đổi framebuffer (dùng chung bufferSource)
+                target = new TextureTarget(RES, RES, true, Minecraft.ON_OSX);
+                target.setFilterMode(9729);               // GL_LINEAR: thu 128 -> 32 mượt hơn
+                try {
+                    renderInto(mc, target, sample, prof);
+                } catch (RuntimeException ex) {
+                    target.destroyBuffers();
+                    throw ex;
+                }
+                CACHE.put(key, target);
+            }
+            blit(g, target, x, y, size);
+            return true;
+        } catch (RuntimeException ex) {
+            failed = true;
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] chân dung đơn vị lỗi, quay về icon cũ: {}", ex.toString());
+            return false;
+        }
+    }
+
+    /** Khóa cache: loại lính + phe + màu đội + từng ô trang bị + chế độ RTS (renderer phóng 1,2 lần khi RTS). */
+    static String key(AoeUnitEntity u) {
+        StringBuilder sb = new StringBuilder(u.getUnit().id).append('|').append(u.getCivId()).append('|').append(TeamBandLayer.teamRgb(u))
+                .append('|').append(RtsCamera.active);
+        for (EquipmentSlot s : EquipmentSlot.values()) {
+            var st = u.getItemBySlot(s);
+            sb.append('|').append(st.isEmpty() ? "-" : ForgeRegistries.ITEMS.getKey(st.getItem()));
+            if (st.hasTag()) sb.append('#').append(st.getTag().hashCode());   // màu nhuộm giáp nằm trong NBT
+        }
+        return sb.toString();
+    }
+
+    /** Entity mẫu (một cái cho mỗi loại, dùng lại), chép trạng thái hiển thị của lính thật và đặt tư thế đứng yên. */
+    private static LivingEntity sample(AoeUnitEntity real, Level level) {
+        if (samplesLevel != level) { SAMPLES.clear(); samplesLevel = level; }
+        LivingEntity s = SAMPLES.get(real.getType());
+        if (s == null) {
+            Entity made = real.getType().create(level);   // KHÔNG thêm vào thế giới
+            if (!(made instanceof LivingEntity le)) return null;
+            s = le;
+            SAMPLES.put(real.getType(), s);
+        }
+        var values = real.getEntityData().getNonDefaultValues();
+        if (values != null) s.getEntityData().assignValues(values);     // phe, chủ, cờ... qua đúng logic đồng bộ của mod
+        s.setUUID(real.getUUID());                                       // team (màu đội) tra theo tên scoreboard = UUID
+        for (EquipmentSlot slot : EquipmentSlot.values()) s.setItemSlot(slot, real.getItemBySlot(slot).copy());
+        // tư thế cố định: không đi, không đánh, không bị thương, không tên nổi
+        s.setPose(Pose.STANDING);
+        s.setSprinting(false);
+        s.setShiftKeyDown(false);
+        s.setInvisible(false);
+        s.setCustomNameVisible(false);
+        s.setCustomName(null);
+        if (s instanceof net.minecraft.world.entity.Mob m) m.setAggressive(false);
+        s.hurtTime = 0;
+        s.deathTime = 0;
+        s.swinging = false;
+        s.attackAnim = 0.0F;
+        s.oAttackAnim = 0.0F;
+        s.tickCount = 0;
+        s.walkAnimation.setSpeed(0.0F);
+        return s;
+    }
+
+    private static void renderInto(Minecraft mc, RenderTarget target, LivingEntity e, Profile p) {
+        Matrix4f oldProj = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting oldSort = RenderSystem.getVertexSorting();
+        PoseStack mv = RenderSystem.getModelViewStack();
+        EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
+        float k = RtsCamera.active ? 1.2F : 1.0F;          // AoeUnitRenderer.scale phóng 1,2 khi RTS: bù để khung không đổi
+        float s = p.zoom() / k;
+        // thân quay về phía camera (giống InventoryScreen: 180 = nhìn thẳng), đầu theo thân, không cúi
+        e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
+        e.yHeadRot = e.yHeadRotO = e.yBodyRot;
+        e.setYRot(e.yBodyRot);
+        e.yRotO = e.yBodyRot;
+        e.setXRot(0.0F);
+        e.xRotO = 0.0F;
+        mv.pushPose();
+        try {
+            target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+            target.clear(Minecraft.ON_OSX);
+            target.bindWrite(true);                           // đặt viewport 128x128
+            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, RES, RES, 0.0F, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
+            mv.setIdentity();
+            mv.translate(0.0F, 0.0F, -11000.0F);
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.enableDepthTest();
+            Lighting.setupForEntityInInventory();
+            PoseStack pose = new PoseStack();
+            pose.translate(RES / 2.0F, RES / 2.0F + p.focusY() * p.zoom(), 50.0F);   // chân đặt dưới tâm để điểm focusY nằm giữa ảnh
+            pose.mulPoseMatrix(new Matrix4f().scaling(s, s, -s));
+            Quaternionf rot = Axis.ZP.rotationDegrees(180.0F);
+            Quaternionf cam = Axis.XP.rotationDegrees(p.pitch());
+            rot.mul(cam);
+            pose.mulPose(rot);
+            cam.conjugate();
+            d.overrideCameraOrientation(cam);
+            d.setRenderShadow(false);
+            MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+            RenderSystem.runAsFancy(() -> d.render(e, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, pose, buf, 0xF000F0));
+            buf.endBatch();
+        } finally {
+            d.setRenderShadow(true);
+            mv.popPose();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(oldProj, oldSort);
+            Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
+            mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+        }
+    }
+
+    /** Vẽ texture màu của RenderTarget vào ô GUI. Texture framebuffer gốc ở dưới-trái nên lật v (trên = 1). */
+    private static void blit(GuiGraphics g, RenderTarget t, int x, int y, int size) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, t.getColorTextureId());
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        Matrix4f m = g.pose().last().pose();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        b.vertex(m, x, y, 0.0F).uv(0.0F, 1.0F).endVertex();
+        b.vertex(m, x, y + size, 0.0F).uv(0.0F, 0.0F).endVertex();
+        b.vertex(m, x + size, y + size, 0.0F).uv(1.0F, 0.0F).endVertex();
+        b.vertex(m, x + size, y, 0.0F).uv(1.0F, 1.0F).endVertex();
+        BufferUploader.drawWithShader(b.end());
+        RenderSystem.disableBlend();
+    }
+
+    /** Giải phóng mọi RenderTarget và entity mẫu (chỉ gọi trên render thread). */
+    public static void clear() {
+        Runnable r = () -> {
+            for (RenderTarget t : CACHE.values()) t.destroyBuffers();
+            CACHE.clear();
+            SAMPLES.clear();
+            samplesLevel = null;
+            failed = false;
+        };
+        if (RenderSystem.isOnRenderThread()) r.run();
+        else RenderSystem.recordRenderCall(r::run);
+    }
+
+    @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static class ModBus {
+        @SubscribeEvent
+        public static void onReload(RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener((ResourceManagerReloadListener) rm -> clear());   // F3+T: skin / model mới thì vẽ lại
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
+    public static class ForgeBus {
+        @SubscribeEvent
+        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) { clear(); }
+    }
+}

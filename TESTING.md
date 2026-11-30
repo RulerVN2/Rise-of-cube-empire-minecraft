@@ -2463,3 +2463,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Id riêng theo phe: Human có `swordman` (chỉ 1 loại kiếm sĩ, bỏ Militia / Man-at-Arms / Long Swordsman), `field_medic`, Cavalry (= `knight`, bỏ Cavalier / Paladin); Nomad có `axeman`, `summoner`. Id cũ `militia`, `man_at_arms`, `long_swordsman`, `monk` không phe nào còn dùng (giữ cho test và mod vũ khí).
 - Iron Golem (Human, War Workshop, 180 gỗ 120 vàng, Age 2): 120 máu, to 1,4 x 2,7, đòn 9 sát thương, vẽ bằng khung Iron Golem vanilla với skin 128x128 của gói GPT. Chưa có kỹ năng đặc biệt.
 - Test mới `humanNomadRosters`. Kiểm trong game: Iron Golem hiện đúng hình / không méo tay chân, Swordman và Axeman có skin riêng, Field Medic chữa được, Summoner gọi nanh.
+
+## v536 — Chân dung đơn vị dựng bằng renderer (thử với Husk) (CHƯA CHẠY TRONG GAME)
+- `client/UnitPortrait.java`: entity mẫu phía client (không vào thế giới), chép dữ liệu đồng bộ + trang bị + UUID của lính thật, vẽ vào RenderTarget 128x128 nền trong, thu về ô 32x32 chân dung (bảng 1 đơn vị trong chế độ chỉ huy). Cache theo loại / phe / màu đội / trang bị / RTS, giải phóng khi F3+T hoặc thoát thế giới. Lỗi thì tự tắt và quay về icon cũ.
+- Bản thử chỉ bật cho Husk (Zombie Worker chưa có trong code). Chỉnh khung ở `UnitPortrait.PROFILES` (zoom, focusY, yaw, pitch).
+- Kiểm: chọn 1 Husk -> ô chân dung thấy đầu + vai, đúng skin, đúng băng màu đội, nền trong, ảnh không lộn ngược, không rung. Sau đó xem HUD, hotbar, thế giới vẫn vẽ bình thường; đổi màu đội, F3+T, thoát vào lại thế giới.
