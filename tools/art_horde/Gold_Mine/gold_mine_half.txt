@@ -1,0 +1,63 @@
+SIZE: 7 x 5 x 7
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:deepslate[axis=y]
+c = minecraft:deepslate_gold_ore
+d = minecraft:gold_ore
+e = minecraft:grass_block[snowy=false]
+f = minecraft:lantern[hanging=true,waterlogged=false]
+g = minecraft:oak_log[axis=y]
+h = minecraft:oak_planks
+i = minecraft:rail[shape=north_south,waterlogged=false]
+j = minecraft:raw_gold_block
+k = minecraft:mossy_cobblestone
+l = minecraft:stone
+LAYER y=-1
+lllllll
+lllllll
+lllllll
+lllllll
+lllllll
+lllllll
+lllllll
+LAYER y=0
+jg...gd
+al...lk
+dli..lc
+dbi..bl
+blllbll
+lllblll
+llblllb
+LAYER y=1
+dg...gd
+al...lc
+lb...bl
+bl...ll
+lllblll
+llblllb
+lblllbl
+LAYER y=2
+fg...gb
+lb...bl
+bl...ll
+ll...ll
+elbllle
+lblllbl
+blllbll
+LAYER y=3
+hhhhhh.
+.lllbl.
+.llbll.
+.lblll.
+.blllb.
+.lllbl.
+.llbll.
+LAYER y=4
+.......
+.......
+.......
+.bljlb.
+.ldlbl.
+.ldbll.
+.delel.
+CHECK: số block khác không khí = 218

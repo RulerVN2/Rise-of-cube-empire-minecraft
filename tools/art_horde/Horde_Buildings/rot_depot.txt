@@ -1,0 +1,39 @@
+SIZE: 5 x 4 x 5
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:coarse_dirt
+c = minecraft:gold_ore
+d = minecraft:soul_lantern[hanging=true,waterlogged=false]
+e = minecraft:dark_oak_log[axis=y]
+f = minecraft:dark_oak_planks
+LAYER y=-1
+bbbbb
+bbbbb
+bbbbb
+bbbbb
+bbbbb
+LAYER y=0
+.....
+e...e
+.....
+ee..c
+ee..e
+LAYER y=1
+.....
+e...e
+.....
+.....
+a...e
+LAYER y=2
+.....
+e...e
+.....
+.d...
+e...e
+LAYER y=3
+.....
+fffff
+fffff
+fffff
+fffff
+CHECK: số block khác không khí = 62

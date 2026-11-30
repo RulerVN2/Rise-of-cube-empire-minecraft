@@ -1,0 +1,8 @@
+THE HORDE · Minecraft Java / Forge 1.20.1
+Bộ chính thức theo concept đã duyệt và các sửa đổi: mọi đơn vị có mảng vải xám ngà nhuộm đội; đầu Rite of the Swarm là zombie; mọi công trình có lõi và lối vào thông; mỏ giữ SIZE7×5×7.
+Bản kiểm tra trong verification.json là kiểm tra dữ liệu và ảnh. Chưa thử trong Minecraft và chưa chạy importer/CI của mod vì chưa có repo/script.
+
+Ba mỏ có cùng SIZE7×5×7, cùng tập tọa độ block và cùng khung đồi/khung cửa; chỉ đổi đá sang quặng. FULL24 block vàng, HALF12, EMPTY0. Y từ0 đến4, nền-1.
+Cửa rộng3 x cao3, phần lối đi giữa sâu4 ô; hai hàng phía trước(z0,z1) trống cả3×3 block. Rails ở phía trái từz2 để giữ ô trung tâm x3,z3,y0 là air. Lồng đèn đặt mép ngoài trái, thùng và đá ở hai bên cửa.
+Không có minecart trong bản chữ vì đó là entity, có thể thêm khi chạy game. gold_sack.png16×16 nền trong suốt dùng cho dân mang vàng.
+Đã giải mã mọi lớp, kiểm tra hình học đồng nhất ba trạng thái, số block vàng24/12/0, cửa3×3, khoảng trống trước cửa và độ sâu. Chưa thử Minecraft hoặc logic dân vào/ra mỏ.

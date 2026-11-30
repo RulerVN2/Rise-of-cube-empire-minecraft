@@ -1,0 +1,35 @@
+SIZE: 4 x 4 x 4
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:bone_block[axis=y]
+c = minecraft:coarse_dirt
+d = minecraft:dark_oak_log[axis=y]
+e = minecraft:moss_block
+f = minecraft:purple_wool
+g = minecraft:dark_oak_planks
+LAYER y=-1
+cccc
+cccc
+cccc
+cccc
+LAYER y=0
+b..b
+g..g
+g..g
+dggb
+LAYER y=1
+b..b
+g..g
+g..g
+aggb
+LAYER y=2
+ffff
+ffff
+ffff
+ffff
+LAYER y=3
+....
+.ee.
+.ee.
+....
+CHECK: số block khác không khí = 56

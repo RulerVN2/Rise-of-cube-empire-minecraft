@@ -1,0 +1,47 @@
+{
+  "full": {
+    "size": [
+      7,
+      5,
+      7
+    ],
+    "ore_blocks": 24,
+    "clear_entry_apron": [
+      3,
+      3,
+      2
+    ],
+    "tunnel_depth": 4,
+    "core_air": true
+  },
+  "half": {
+    "size": [
+      7,
+      5,
+      7
+    ],
+    "ore_blocks": 12,
+    "clear_entry_apron": [
+      3,
+      3,
+      2
+    ],
+    "tunnel_depth": 4,
+    "core_air": true
+  },
+  "empty": {
+    "size": [
+      7,
+      5,
+      7
+    ],
+    "ore_blocks": 0,
+    "clear_entry_apron": [
+      3,
+      3,
+      2
+    ],
+    "tunnel_depth": 4,
+    "core_air": true
+  }
+}

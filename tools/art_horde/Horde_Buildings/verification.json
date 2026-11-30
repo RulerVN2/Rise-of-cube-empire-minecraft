@@ -1,0 +1,146 @@
+{
+  "hollow_hall": {
+    "size": [
+      11,
+      8,
+      11
+    ],
+    "blocks": 553,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "bone_house": {
+    "size": [
+      4,
+      4,
+      4
+    ],
+    "blocks": 56,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "rot_depot": {
+    "size": [
+      5,
+      4,
+      5
+    ],
+    "blocks": 62,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "witch_hut": {
+    "size": [
+      7,
+      5,
+      7
+    ],
+    "blocks": 175,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "brew_station": {
+    "size": [
+      5,
+      4,
+      5
+    ],
+    "blocks": 53,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "bone_pit": {
+    "size": [
+      9,
+      5,
+      9
+    ],
+    "blocks": 120,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "crypt": {
+    "size": [
+      9,
+      5,
+      9
+    ],
+    "blocks": 305,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "swamp_nest": {
+    "size": [
+      9,
+      4,
+      9
+    ],
+    "blocks": 93,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "spider_den": {
+    "size": [
+      9,
+      5,
+      7
+    ],
+    "blocks": 245,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "blight_forge": {
+    "size": [
+      15,
+      7,
+      13
+    ],
+    "blocks": 504,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "ritual_circle": {
+    "size": [
+      11,
+      6,
+      11
+    ],
+    "blocks": 158,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  },
+  "graveyard": {
+    "size": [
+      9,
+      5,
+      11
+    ],
+    "blocks": 144,
+    "core_air": true,
+    "entry_to_core_clear": true,
+    "blue_wool": true,
+    "ground_connected": true
+  }
+}

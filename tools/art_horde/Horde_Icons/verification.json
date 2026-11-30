@@ -1,0 +1,13 @@
+{
+  "icon_count": 21,
+  "native": [
+    32,
+    32
+  ],
+  "large": [
+    1024,
+    1024
+  ],
+  "nearest_neighbor_matches": true,
+  "swarm_heads": "two eyes and horizontal zombie mouth"
+}

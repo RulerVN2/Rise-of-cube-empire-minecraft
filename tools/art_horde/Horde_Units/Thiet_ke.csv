@@ -1,0 +1,12 @@
+﻿id,tên,mob gốc,khối riêng / màu
+zombie_worker,Zombie Worker,zombie,TASSET; moss + xám ngà
+skeleton_archer,Skeleton Archer,skeleton,CAPE; bone + xám ngà
+witch,Witch,witch,"CREST, CAPE, TASSET; purple + xám ngà"
+husk,Husk,husk,
+slime,Slime,slime,
+spider,Spider,spider,TASSET; dark + xám ngà
+cave_spider,Cave Spider,cave_spider,TASSET; teal + xám ngà
+creeper,Creeper,creeper,TASSET; moss + xám ngà
+corpse_wagon,Corpse Wagon,model,
+zombie_brute,Zombie Brute,zombie,"PAULDRON, BRACER; mossdark + xám ngà"
+necromancer_witch,Necromancer-Witch,witch,"CREST, CAPE; plum + xám ngà"

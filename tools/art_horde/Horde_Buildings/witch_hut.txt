@@ -1,0 +1,57 @@
+SIZE: 7 x 5 x 7
+. = minecraft:air
+a = minecraft:blue_wool
+b = minecraft:cauldron
+c = minecraft:coarse_dirt
+d = minecraft:dark_oak_log[axis=y]
+e = minecraft:moss_block
+f = minecraft:dark_oak_planks
+LAYER y=-1
+dcccccd
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+dcccccd
+LAYER y=0
+ff...ff
+f.....f
+f.....f
+f.....f
+fb....f
+f.....f
+dffffff
+LAYER y=1
+ff...ff
+f.....f
+f.....f
+f.....f
+f.....f
+f.....f
+affffff
+LAYER y=2
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+eeeeeee
+LAYER y=3
+.......
+.eeeee.
+.eeeee.
+.eeeee.
+.eeeee.
+.eeeee.
+.......
+LAYER y=4
+.......
+.......
+..eee..
+..eee..
+..eee..
+.......
+.......
+CHECK: số block khác không khí = 175

@@ -1,0 +1,117 @@
+SIZE: 11 x 8 x 11
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:blue_wool
+c = minecraft:chest[facing=north,type=single,waterlogged=false]
+d = minecraft:coarse_dirt
+e = minecraft:dark_oak_log[axis=y]
+f = minecraft:moss_block
+LAYER y=-1
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+ddddddddddd
+LAYER y=0
+eeee...eeee
+e.........e
+e.........e
+f.........e
+e.........f
+e.........e
+e.........e
+e.........e
+f.........e
+ea.......cf
+eeeeeeeeeee
+LAYER y=1
+eeee...eeee
+e.........e
+e.........e
+f.........e
+e.........f
+e.........e
+e.........e
+e.........e
+f.........e
+e.........f
+beeeeeeeeee
+LAYER y=2
+eeeeeeeeeee
+e.........e
+e.........e
+f.........e
+e.........f
+e.........e
+e.........e
+e.........e
+f.........e
+e.........f
+eeeeeeeeeee
+LAYER y=3
+eeeeeeeeeee
+e.........e
+e.........e
+f.........e
+e.........f
+e.........e
+e.........e
+e.........e
+f.........e
+e.........f
+eeeeeeeeeee
+LAYER y=4
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+feeeeeeeeee
+eeeeeeeeeef
+eeeeeeeeeee
+eeeeeeeeeee
+eeeeeeeeeee
+feeeeeeeeee
+eeeeeeeeeef
+eeeeeeeeeee
+LAYER y=5
+...........
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+.fffffffff.
+...........
+LAYER y=6
+...........
+...........
+..eeeeeee..
+..eeeeeee..
+..eeeeeee..
+..eeeeeee..
+..eeeeeee..
+..eeeeeee..
+..eeeeeee..
+...........
+...........
+LAYER y=7
+...........
+...........
+...........
+...fffff...
+...fffff...
+...fffff...
+...fffff...
+...fffff...
+...........
+...........
+...........
+CHECK: số block khác không khí = 553

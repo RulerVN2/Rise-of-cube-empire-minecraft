@@ -1,0 +1,60 @@
+SIZE: 7 x 5 x 7
+. = minecraft:air
+a = minecraft:barrel[facing=up,open=false]
+b = minecraft:deepslate[axis=y]
+c = minecraft:grass_block[snowy=false]
+d = minecraft:lantern[hanging=true,waterlogged=false]
+e = minecraft:oak_log[axis=y]
+f = minecraft:oak_planks
+g = minecraft:rail[shape=north_south,waterlogged=false]
+h = minecraft:mossy_cobblestone
+i = minecraft:stone
+LAYER y=-1
+iiiiiii
+iiiiiii
+iiiiiii
+iiiiiii
+iiiiiii
+iiiiiii
+iiiiiii
+LAYER y=0
+be...ei
+ai...ih
+iig..ib
+ibg..bi
+biiibii
+iiibiii
+iibiiib
+LAYER y=1
+ie...ei
+ai...ib
+ib...bi
+bi...ii
+iiibiii
+iibiiib
+ibiiibi
+LAYER y=2
+de...eb
+ib...bi
+bi...ii
+ii...ii
+cibiiic
+ibiiibi
+biiibii
+LAYER y=3
+ffffff.
+.iiibi.
+.iibii.
+.ibiii.
+.biiib.
+.iiibi.
+.iibii.
+LAYER y=4
+.......
+.......
+.......
+.biiib.
+.iiibi.
+.iibii.
+.icici.
+CHECK: số block khác không khí = 218

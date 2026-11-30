@@ -1,0 +1,15 @@
+THE HORDE · Minecraft Java / Forge 1.20.1
+Bộ chính thức theo concept đã duyệt và các sửa đổi: mọi đơn vị có mảng vải xám ngà nhuộm đội; đầu Rite of the Swarm là zombie; mọi công trình có lõi và lối vào thông; mỏ giữ SIZE7×5×7.
+Bản kiểm tra trong verification.json là kiểm tra dữ liệu và ảnh. Chưa thử trong Minecraft và chưa chạy importer/CI của mod vì chưa có repo/script.
+
+11 đơn vị theo Thiet_ke.csv. Mọi ID có _head32×32 và _team_mask cùng kích thước skin. Skin được vẽ lại trên các UV/đặc điểm vanilla1.20.1. Chỉ nhân màu đội qua team_mask, các màu xanh/tím/nâu cố định. Khi có layer giáp, dùng overlay để có băng tay xám ngà thay vì tô lại toàn skin. _extra_team_mask đánh dấu phần vải trên phụ kiện. Tất cả mob, kể cả Husk, Brute, Worker, Creeper và Spider, có vùng mask không rỗng.
+
+Zombie/Husk/Brute64×64; Skeleton64×64 theo yêu cầu ghép khung Zombie của tài liệu. Lớp Skeleton vanilla32 px gốc được đặt vào nửa trên atlas64, cần renderer ghép lại phần tay chân khi dùng khung Zombie. Witch/Necromancer dùng atlas64×64 phần thân Villager, hat chuyển thành CREST. Mũ nhọn là khối hộp, hình nhọn và vương miện nhiều tầng trong concept được giản lược. Các soul wisps và gió cát là hiệu ứng cần lập trình, không nhúng vào skin.
+
+Slime có inner và outer riêng64×32, outer alpha96 trừ vùng vải rõ. Ba Slime con dùng cùng texture và scale nhỏ trong game. Spider/Cave Spider64×32 với TASSET làm yên, gắn pivot lên lưng mob thay vì hông người. Mảng xám ngà trên thân là đai màu đội, không nhuộm toàn nhện. Creeper64×32, TASSET dùng làm ba lô bình nổ; hiệu ứng ngòi cháy cần renderer/particle.
+
+Atlas extra128×192 có UV gốc64×96: PAULDRON(0,0)6×4×6; CREST(0,12)2×5×10; CAPE(0,52)10×16×1; TASSET(0,72)10×5×6; BRACER(0,86)5×4×5. Các pivot cần khớp mob gốc.
+
+Wagon43 cube, chỉ hộp, JSON theo px y-up/z âm trước. swing/recoil/cloth_flag đều là con trực tiếp của base. Cờ dùng dải cloth xám ngà. Đầu zombie và vật ném dùng khối vuông. Ảnh ba hướng dùng màu vật liệu phẳng để đọc hình; texture PNG mới là dữ liệu phủ thực tế. Các góc swing chỉ là gợi ý và cần gắn tick projectile. Mọi vũ khí PNG16×16 nền trong suốt. Ba bình blast/slow/poison ở tệp riêng.
+
+Đã kiểm tra11 mask màu đội, kích thước PNG, skin/mask khớp nhau, phụ kiện,43 cube wagon và UV trong texture; ZIP đọc lại được. Chưa kiểm tra mesh trang bị, collider, pivot và góc cầm trong game.

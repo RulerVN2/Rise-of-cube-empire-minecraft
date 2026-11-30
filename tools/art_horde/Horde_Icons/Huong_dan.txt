@@ -1,0 +1,6 @@
+THE HORDE · Minecraft Java / Forge 1.20.1
+Bộ chính thức theo concept đã duyệt và các sửa đổi: mọi đơn vị có mảng vải xám ngà nhuộm đội; đầu Rite of the Swarm là zombie; mọi công trình có lõi và lối vào thông; mỏ giữ SIZE7×5×7.
+Bản kiểm tra trong verification.json là kiểm tra dữ liệu và ảnh. Chưa thử trong Minecraft và chưa chạy importer/CI của mod vì chưa có repo/script.
+
+21 icon, mỗi ID có bản1024×1024 và _32.png. Bản lớn phóng nguyên pixel từ32×32. Màu nền theo nhóm; không có chữ/số/vạch cấp trong sprite. Danh_sach.csv ghi nhóm.
+Rite of the Swarm dùng ba đầu xanh rêu, hai mắt và miệng zombie ngang; Creeper chỉ xuất hiện ở Short Fuse. Đã so khớp chính xác mọi bản lớn với nearest-neighbor, mở lại các PNG và ZIP. Hiển thị32px trong HUD cần thử trong mod.

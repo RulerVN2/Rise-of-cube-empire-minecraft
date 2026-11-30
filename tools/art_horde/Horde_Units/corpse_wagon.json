@@ -1,0 +1,722 @@
+{
+  "units": "minecraft_pixels",
+  "axes": {
+    "x": "right",
+    "y": "up from ground",
+    "z": "back; front=-z"
+  },
+  "parts": {
+    "base": {
+      "parent": null,
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "swing": {
+      "parent": "base",
+      "at": [
+        0,
+        13,
+        8
+      ],
+      "rot": [
+        -0.3,
+        0,
+        0
+      ]
+    },
+    "recoil": {
+      "parent": "base",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "cloth_flag": {
+      "parent": "base",
+      "at": [
+        6,
+        16,
+        9
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "cubes": [
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -7,
+      "y": 5,
+      "z": -10,
+      "w": 14,
+      "h": 2,
+      "d": 23,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "wood",
+      "x": -7,
+      "y": 7,
+      "z": -9,
+      "w": 1,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "wood",
+      "x": 6,
+      "y": 7,
+      "z": -9,
+      "w": 1,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "wood",
+      "x": -6,
+      "y": 7,
+      "z": -9,
+      "w": 12,
+      "h": 5,
+      "d": 1,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "wood",
+      "x": -6,
+      "y": 7,
+      "z": 8,
+      "w": 12,
+      "h": 5,
+      "d": 1,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -6,
+      "y": 7,
+      "z": -9,
+      "w": 0.5,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -3,
+      "y": 7,
+      "z": -9,
+      "w": 0.5,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 0,
+      "y": 7,
+      "z": -9,
+      "w": 0.5,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 3,
+      "y": 7,
+      "z": -9,
+      "w": 0.5,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 6,
+      "y": 7,
+      "z": -9,
+      "w": 0.5,
+      "h": 5,
+      "d": 18,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -11,
+      "y": 4,
+      "z": 0,
+      "w": 22,
+      "h": 2,
+      "d": 2,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -11,
+      "y": 1,
+      "z": -3,
+      "w": 2,
+      "h": 10,
+      "d": 8,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -11,
+      "y": 0,
+      "z": -1,
+      "w": 2,
+      "h": 12,
+      "d": 4,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -11.1,
+      "y": 5,
+      "z": 0,
+      "w": 2.2,
+      "h": 2,
+      "d": 2,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 9,
+      "y": 1,
+      "z": -3,
+      "w": 2,
+      "h": 10,
+      "d": 8,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 9,
+      "y": 0,
+      "z": -1,
+      "w": 2,
+      "h": 12,
+      "d": 4,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 8.9,
+      "y": 5,
+      "z": 0,
+      "w": 2.2,
+      "h": 2,
+      "d": 2,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": -5,
+      "y": 9,
+      "z": -7,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": 0,
+      "y": 9,
+      "z": -7,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": -5,
+      "y": 9,
+      "z": -2,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": 0,
+      "y": 9,
+      "z": -2,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": -4,
+      "y": 13,
+      "z": -5,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "recoil",
+      "material": "stone",
+      "x": 1,
+      "y": 13,
+      "z": -3,
+      "w": 4,
+      "h": 4,
+      "d": 4,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": -5,
+      "y": 7,
+      "z": 7,
+      "w": 1,
+      "h": 6,
+      "d": 2,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 4,
+      "y": 7,
+      "z": 7,
+      "w": 1,
+      "h": 6,
+      "d": 2,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -6,
+      "y": 12.5,
+      "z": 7.5,
+      "w": 12,
+      "h": 1,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": -1,
+      "y": 0,
+      "z": -3,
+      "w": 2,
+      "h": 1,
+      "d": 12,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": -2,
+      "y": 0.5,
+      "z": 6,
+      "w": 4,
+      "h": 0.6,
+      "d": 4,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": -2,
+      "y": 1.1,
+      "z": 6,
+      "w": 0.5,
+      "h": 1.5,
+      "d": 4,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": 1.5,
+      "y": 1.1,
+      "z": 6,
+      "w": 0.5,
+      "h": 1.5,
+      "d": 4,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": -1.5,
+      "y": 1.1,
+      "z": 6,
+      "w": 3,
+      "h": 1.5,
+      "d": 0.5,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "wood",
+      "x": -1.5,
+      "y": 1.1,
+      "z": 9.5,
+      "w": 3,
+      "h": 1.5,
+      "d": 0.5,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "swing",
+      "material": "stone",
+      "x": -1.5,
+      "y": 1.1,
+      "z": 6.5,
+      "w": 3,
+      "h": 3,
+      "d": 3,
+      "uv": [
+        0,
+        112
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "rope",
+      "x": -5,
+      "y": 12,
+      "z": 7,
+      "w": 1,
+      "h": 2,
+      "d": 0.75,
+      "uv": [
+        0,
+        96
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "rope",
+      "x": -5,
+      "y": 12,
+      "z": 8,
+      "w": 1,
+      "h": 2,
+      "d": 0.75,
+      "uv": [
+        0,
+        96
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "rope",
+      "x": 4,
+      "y": 12,
+      "z": 7,
+      "w": 1,
+      "h": 2,
+      "d": 0.75,
+      "uv": [
+        0,
+        96
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "rope",
+      "x": 4,
+      "y": 12,
+      "z": 8,
+      "w": 1,
+      "h": 2,
+      "d": 0.75,
+      "uv": [
+        0,
+        96
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "wood",
+      "x": 6,
+      "y": 6,
+      "z": 9,
+      "w": 0.6,
+      "h": 14,
+      "d": 0.6,
+      "uv": [
+        0,
+        0
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "cloth_flag",
+      "material": "cloth",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 4,
+      "h": 3,
+      "d": 0.4,
+      "uv": [
+        0,
+        184
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -7,
+      "y": 7,
+      "z": -9,
+      "w": 1,
+      "h": 1,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": -7,
+      "y": 7,
+      "z": 8,
+      "w": 1,
+      "h": 1,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 6,
+      "y": 7,
+      "z": -9,
+      "w": 1,
+      "h": 1,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    },
+    {
+      "part": "base",
+      "material": "iron",
+      "x": 6,
+      "y": 7,
+      "z": 8,
+      "w": 1,
+      "h": 1,
+      "d": 1,
+      "uv": [
+        0,
+        64
+      ],
+      "texture": "corpse_wagon_128x216.png"
+    }
+  ],
+  "poses": {
+    "rest": {
+      "swing_x": -0.3,
+      "recoil_z": 0
+    },
+    "fire": {
+      "swing_x": -1.7,
+      "recoil_z": 1
+    }
+  },
+  "team_parts": [
+    "cloth_flag"
+  ]
+}

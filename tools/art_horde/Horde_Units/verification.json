@@ -1,0 +1,94 @@
+{
+  "units": {
+    "zombie_worker": {
+      "team_mask_present": true,
+      "team_pixels": 12,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "skeleton_archer": {
+      "team_mask_present": true,
+      "team_pixels": 12,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "witch": {
+      "team_mask_present": true,
+      "team_pixels": 16,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "husk": {
+      "team_mask_present": true,
+      "team_pixels": 12,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "slime": {
+      "team_mask_present": true,
+      "team_pixels": 16,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "spider": {
+      "team_mask_present": true,
+      "team_pixels": 20,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "cave_spider": {
+      "team_mask_present": true,
+      "team_pixels": 20,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "creeper": {
+      "team_mask_present": true,
+      "team_pixels": 16,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "corpse_wagon": {
+      "team_mask_present": true,
+      "team_pixels": 2048,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "zombie_brute": {
+      "team_mask_present": true,
+      "team_pixels": 12,
+      "head": [
+        32,
+        32
+      ]
+    },
+    "necromancer_witch": {
+      "team_mask_present": true,
+      "team_pixels": 16,
+      "head": [
+        32,
+        32
+      ]
+    }
+  },
+  "wagon_cubes": 43,
+  "tested_in_minecraft": false
+}

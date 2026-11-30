@@ -1,0 +1,8 @@
+THE HORDE · Minecraft Java / Forge 1.20.1
+Bộ chính thức theo concept đã duyệt và các sửa đổi: mọi đơn vị có mảng vải xám ngà nhuộm đội; đầu Rite of the Swarm là zombie; mọi công trình có lõi và lối vào thông; mỏ giữ SIZE7×5×7.
+Bản kiểm tra trong verification.json là kiểm tra dữ liệu và ảnh. Chưa thử trong Minecraft và chưa chạy importer/CI của mod vì chưa có repo/script.
+
+12 bản chữ SIZE/bảng ký hiệu/LAYER/CHECK, từng PNG isometric và ảnh tổng hợp. x trái-phải,z0 phía trước,y0 là lớp đứng,y-1 nền. Chiều cao SIZE tính từy0, mọi lớp đếnCAO-1 đều được ghi. Ô lõi rỗng; hành lang giữa rộng đến3 block, cao2 block, từ phía trước đến lõi, bao gồm Crypt.
+Đã kiểm tra từng lưới, số block, giới hạn SIZE, blue_wool, liên kết khối về nền và lối vào. Ảnh dùng hộp màu cho đúng vị trí từng block; cobweb, cauldron, lantern, candle và fence có hình riêng trong vanilla.
+Witch Hut có chân cọc ngắn từ lớp nền, sàn vào ngang mặt đất để giữ lối đi. Bone Pit dùng xương đặt rải và đường đi giữa nguyên mức nền. Brew Station dùng cauldron + khối kính đỏ/xanh lục để chỉ màu thuốc; vanilla không có nước vạc đỏ/xanh lục. Những chấm xanh-tím phát sáng trong concept cần hiệu ứng riêng.
+Chưa thử đặt công trình trong Minecraft; cần kiểm tra cập nhật blockstate và hình dạng va chạm sau khi nhập.
