@@ -1178,5 +1178,15 @@
   "tech.aoe2.gunpowder": "Gunpowder",
   "tech.aoe2.gunpowder.desc": "Archers and gunners: +0.5 projectile damage and better accuracy.",
   "tech.aoe2.bolt_tips": "Bolt Tips",
-  "tech.aoe2.bolt_tips.desc": "Crossbowmen and archers: +0.5 projectile damage and +2 blocks range."
+  "tech.aoe2.bolt_tips.desc": "Crossbowmen and archers: +0.5 projectile damage and +2 blocks range.",
+  "tech.aoe2.civil_guard": "Civil Guard",
+  "tech.aoe2.civil_guard.desc": "Villagers: +12 health and +1 armor.",
+  "tech.aoe2.rapid_training": "Rapid Training",
+  "tech.aoe2.rapid_training.desc": "Units train 20% faster.",
+  "tech.aoe2.reinforced_frame": "Reinforced Frame",
+  "tech.aoe2.reinforced_frame.desc": "Siege weapons: +25% health.",
+  "tech.aoe2.tent_expansion": "Tent Expansion",
+  "tech.aoe2.tent_expansion.desc": "+10 population capacity.",
+  "tech.aoe2.beast_plating": "Beast Plating",
+  "tech.aoe2.beast_plating.desc": "Cavalry: +1 armor."
 }

@@ -2408,3 +2408,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đã bỏ: Loom, Wheelbarrow, Hand Cart, Town Watch / Patrol, ba tech Mill, ba tech Lumber, bốn tech Mining, mọi tech Forging / Fletching / giáp của Blacksmith, Gambesons, Squires, Arson, Bloodlines, Husbandry, ba Age cũ. Công nghệ University, Market và nâng cấp lính vẫn giữ (gắn với công trình) nhưng bị hạ xuống tối đa cấp 3.
 - CHƯA làm (cần cơ chế mới): Farm House Expansion, Civil Guard, Rapid Training, Siege Ordnance, Reinforced Frame, Light Packs, Tent Expansion, Outpost 2/3, Beast Plating, Fire Pots, Plunder.
 - Kiểm: nghiên cứu từng tech có trừ đúng gỗ / vàng, tiến cấp hiện đủ công trình đúng cấp, dân chặt gỗ / đào vàng nhanh hơn, tech của civ kia không hiện.
+
+## v527 — Thêm 5 công nghệ còn thiếu (CHƯA CHẠY TRONG GAME)
+- Human: Civil Guard (dân +12 máu, +1 giáp, ở Town Center), Rapid Training (huấn luyện nhanh hơn 20%, ở Barracks), Reinforced Frame (vũ khí công thành +25% máu, ở Siege Workshop). Nomad: Tent Expansion (+10 giới hạn dân số, Town Center), Beast Plating (kỵ binh +1 giáp, Blacksmith).
+- Bỏ bonus +10 dân số của Goths (cũ). Vẫn CHƯA làm: Farm House Expansion, Siege Ordnance, Light Packs, Outpost 2/3, Fire Pots, Plunder.
+- Kiểm: dân hiện thanh máu cao hơn sau Civil Guard, thời gian huấn luyện ngắn hơn, giới hạn dân số tăng 10 sau Tent Expansion, Mounted Crossbowman / ngựa có thêm giáp.

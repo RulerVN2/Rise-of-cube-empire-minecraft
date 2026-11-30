@@ -908,5 +908,15 @@
   "tech.aoe2.gunpowder": "Thuốc súng",
   "tech.aoe2.gunpowder.desc": "Cung thủ và xạ thủ: +0,5 sát thương đạn và bắn chụm hơn.",
   "tech.aoe2.bolt_tips": "Mũi nỏ",
-  "tech.aoe2.bolt_tips.desc": "Lính nỏ và cung thủ: +0,5 sát thương đạn và xa hơn 2 block."
+  "tech.aoe2.bolt_tips.desc": "Lính nỏ và cung thủ: +0,5 sát thương đạn và xa hơn 2 block.",
+  "tech.aoe2.civil_guard": "Dân vệ",
+  "tech.aoe2.civil_guard.desc": "Dân làng: +12 máu và +1 giáp.",
+  "tech.aoe2.rapid_training": "Huấn luyện nhanh",
+  "tech.aoe2.rapid_training.desc": "Huấn luyện đơn vị nhanh hơn 20%.",
+  "tech.aoe2.reinforced_frame": "Khung gia cố",
+  "tech.aoe2.reinforced_frame.desc": "Vũ khí công thành: +25% máu.",
+  "tech.aoe2.tent_expansion": "Mở rộng lều",
+  "tech.aoe2.tent_expansion.desc": "+10 giới hạn dân số.",
+  "tech.aoe2.beast_plating": "Giáp thú",
+  "tech.aoe2.beast_plating.desc": "Kỵ binh: +1 giáp."
 }

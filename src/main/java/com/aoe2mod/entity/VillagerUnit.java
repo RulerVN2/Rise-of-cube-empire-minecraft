@@ -102,7 +102,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             civId = c == null ? "" : c.id;
         }
         teamFarm = owner != null && com.aoe2mod.civ.TeamBonus.has(sl.getServer(), owner, "chinese");
-        boolean loom = econTechs.contains("loom");
+        boolean loom = econTechs.contains("civil_guard");
         double speed = com.aoe2mod.tech.EconBonuses.speedBonus(econTechs);
         if (econInit && loom == econLoom && speed == econSpeed) return;
         econInit = true;

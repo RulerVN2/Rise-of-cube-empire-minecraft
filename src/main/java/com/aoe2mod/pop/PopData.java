@@ -63,14 +63,16 @@ public class PopData extends SavedData {
         return sum;
     }
 
-    /** Goths: +10 chỗ ở dân số khi đã lên Imperial (tính khi chủ đang online). */
+    /** Tent Expansion (Nomad): +10 chỗ ở dân số (tính khi chủ đang online). */
+    private static final int TENT_POP = 10;
+
     private static int civBonus(UUID owner) {
         MinecraftServer srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (srv == null) return 0;
         ServerPlayer p = srv.getPlayerList().getPlayer(owner);
         if (p == null) return 0;
         com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.CivData.getCiv(p);
-        return civ != null && "goths".equals(civ.id) && com.aoe2mod.tech.PlayerTechData.get(srv).age(owner) >= 3 ? 10 : 0;
+        return com.aoe2mod.tech.PlayerTechData.get(srv).has(owner, "tent_expansion") ? TENT_POP : 0;
     }
 
     /** Giới hạn dân số thật sự (đã áp trần cứng trong config). */
