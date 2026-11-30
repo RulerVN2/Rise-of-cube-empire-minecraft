@@ -115,7 +115,7 @@ public class CivInfoScreen extends Screen {
                 if (!seen.add(r.id()) || r.id().equals("villager") && k != AreaKind.TOWN_CENTER || TrainRecipe.civBlocked(k, r.id(), civ != null ? civ.id : ClientTech.civ)) continue;
                 if (othersUnique(r.id())) continue;                          // v300: không liệt kê đơn vị unique của civ khác
                 List<Cell> ch = new ArrayList<>();
-                ch.add(new Cell(r.id(), Component.translatable("entity.aoe2." + r.id()), has(r.id()), unique(r.id())));
+                ch.add(new Cell(r.id(), com.aoe2mod.unit.UnitNames.of(r.id(), civ != null ? civ.id : ClientTech.civ), has(r.id()), unique(r.id())));
                 lines.add(ch);
                 tail.put(r.id(), ch);
             }

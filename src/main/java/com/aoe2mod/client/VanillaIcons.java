@@ -186,7 +186,114 @@ public final class VanillaIcons {
         return true;
     }
 
+    // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
+    //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER }
+    private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
+    private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>();
+    private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
+
+    private static Face art(String name, Kind k, Item badge) {
+        int t = k == Kind.GOLEM ? 128 : 64;
+        return new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"), k, t, k == Kind.CUBE || k == Kind.SPIDER || k == Kind.SLIME ? 32 : t, badge);
+    }
+
+    static {
+        for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, art("swordsman", Kind.VILLAGER, Items.IRON_SWORD));
+        FACE_HUMAN.put("villager", art("worker", Kind.VILLAGER, null));
+        FACE_HUMAN.put("ashigaru", art("musketeer", Kind.VILLAGER, Items.FLINT_AND_STEEL));
+        FACE_HUMAN.put("hand_cannoneer", art("rocket_soldier", Kind.VILLAGER, Items.FIREWORK_ROCKET));
+        for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, art("cavalry", Kind.VILLAGER, Items.IRON_HORSE_ARMOR));
+        FACE_HUMAN.put("field_medic", art("field_medic", Kind.VILLAGER, Items.GOLDEN_APPLE));
+        FACE_HUMAN.put("monk", art("field_medic", Kind.VILLAGER, Items.GOLDEN_APPLE));
+        FACE_HUMAN.put("iron_golem", art("iron_golem", Kind.GOLEM, null));
+        FACE_NOMAD.put("villager", art("slave", Kind.VILLAGER, null));
+        for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, art("axeman", Kind.VILLAGER, Items.IRON_AXE));
+        FACE_NOMAD.put("raider", art("raider", Kind.VILLAGER, Items.TORCH));
+        FACE_NOMAD.put("crossbowman", art("crossbowman", Kind.VILLAGER, Items.CROSSBOW));
+        FACE_NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Kind.VILLAGER, Items.SADDLE));
+        FACE_NOMAD.put("summoner", art("summoner", Kind.VILLAGER, Items.TOTEM_OF_UNDYING));
+        FACE_NOMAD.put("monk", art("summoner", Kind.VILLAGER, Items.TOTEM_OF_UNDYING));
+        for (String u : new String[]{"battering_ram", "capped_ram"})
+            FACE_NOMAD.put(u, new Face(new ResourceLocation("minecraft", "textures/entity/illager/ravager.png"), Kind.RAVAGER, 128, 128, null));
+        FACE_HORDE.put("villager", art("zombie_worker", Kind.HUMANOID, null));
+        for (String u : new String[]{"husk", "skeleton_archer", "zombie_brute"})
+            FACE_HORDE.put(u, new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/" + u + ".png"), Kind.HUMANOID, 64, 64, null));
+        FACE_HORDE.put("witch", art("witch", Kind.VILLAGER, null));
+        FACE_HORDE.put("creeper", art("creeper", Kind.CUBE, null));
+        FACE_HORDE.put("spider", art("spider", Kind.SPIDER, null));
+        FACE_HORDE.put("cave_spider", art("cave_spider", Kind.SPIDER, null));
+        FACE_HORDE.put("slime", art("slime", Kind.SLIME, null));
+        FACE_HORDE.put("slime_small", art("slime_small", Kind.SLIME, null));
+    }
+
+    /** Máy công thành không có mặt: vật phẩm vanilla. */
+    private static final Map<String, Item> SIEGE_ITEM = Map.of("bombard_cannon", Items.TNT, "corpse_wagon", Items.ZOMBIE_HEAD,
+            "mangonel", Items.DISPENSER, "onager", Items.DISPENSER);
+
+    private static void part(GuiGraphics g, ResourceLocation t, int dx, int dy, int dw, int dh, int u, int v, int uw, int vh, int tw, int th) {
+        g.blit(t, dx, dy, dw, dh, (float) u, (float) v, uw, vh, tw, th);
+    }
+
+    /** Vẽ mặt trong lưới 10x10 (đơn vị = size / 10 px). */
+    private static void drawFace(GuiGraphics g, Face f, int x, int y, int size) {
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0.0F);
+        pose.scale(size / 10.0F, size / 10.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        ResourceLocation t = f.tex();
+        int tw = f.tw(), th = f.th();
+        switch (f.kind()) {
+            case VILLAGER, GOLEM -> {                        // đầu 8x10 + mũi 2x4 (Villager / Illager / Witch / Iron Golem)
+                part(g, t, 1, 0, 8, 10, 8, 8, 8, 10, tw, th);
+                if (f.kind() == Kind.VILLAGER) part(g, t, 1, 0, 8, 10, 40, 8, 8, 10, tw, th);     // lớp mũ / tóc
+                part(g, t, 4, 7, 2, 3, 26, 2, 2, 3, tw, th);
+            }
+            case HUMANOID -> {                               // Zombie / Husk / Skeleton: mặt 8x8 + lớp mũ
+                part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
+                part(g, t, 1, 1, 8, 8, 40, 8, 8, 8, tw, th);
+            }
+            case CUBE -> part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);                      // Creeper
+            case SPIDER -> {                                 // đầu nhện + mắt đỏ vanilla
+                part(g, t, 1, 1, 8, 8, 40, 12, 8, 8, tw, th);
+                part(g, SPIDER_EYES, 1, 1, 8, 8, 40, 12, 8, 8, 64, 32);
+            }
+            case SLIME -> {                                  // lõi + mắt + miệng, phủ lớp vỏ ngoài
+                part(g, t, 2, 2, 6, 6, 6, 22, 6, 6, tw, th);
+                part(g, t, 2, 3, 2, 2, 34, 2, 2, 2, tw, th);
+                part(g, t, 6, 3, 2, 2, 34, 6, 2, 2, tw, th);
+                part(g, t, 5, 6, 1, 1, 33, 9, 1, 1, tw, th);
+                part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
+            }
+            case RAVAGER -> part(g, t, 1, 0, 8, 10, 16, 16, 16, 20, tw, th);               // Rhino Ram = Ravager
+        }
+        pose.popPose();
+        if (f.badge() != null) {
+            float bs = size * 0.5F;
+            item(g, new ItemStack(f.badge()), x + size - bs, y + size - bs, bs, 100.0F);
+        }
+    }
+
+    private static Face face(String unitId) {
+        String civ = com.aoe2mod.tech.ClientTech.civ;
+        Map<String, Face> own = "nomad".equals(civ) ? FACE_NOMAD : "horde".equals(civ) ? FACE_HORDE : FACE_HUMAN;
+        Face f = own.get(unitId);
+        if (f != null) return f;
+        for (Map<String, Face> m : java.util.List.of(FACE_HUMAN, FACE_NOMAD, FACE_HORDE)) if (m != own && !unitId.equals("villager") && m.containsKey(unitId)) return m.get(unitId);
+        return null;
+    }
+
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
+        Face f = face(unitId);
+        if (f != null) { drawFace(g, f, x, y, size); return true; }
+        Item si = SIEGE_ITEM.get(unitId);
+        if (si != null) { item(g, new ItemStack(si), x, y, size, 0.0F); return true; }
+        return drawUnitOld(g, unitId, x, y, size);
+    }
+
+    private static boolean drawUnitOld(GuiGraphics g, String unitId, int x, int y, int size) {
         boolean nomadCiv = "nomad".equals(com.aoe2mod.tech.ClientTech.civ);
         boolean hordeCiv = "horde".equals(com.aoe2mod.tech.ClientTech.civ);
         if (drawHeadPng(g, (nomadCiv ? NOMAD_HEAD : hordeCiv ? HORDE_HEAD : HUMAN_HEAD).get(unitId), x, y, size)) return true;

@@ -36,6 +36,6 @@ public final class QueueItems {
     public static Component name(String item) {
         Tech t = tech(item);
         if (t != null) return techName(t);
-        return Component.translatable("entity.aoe2." + item);
+        return com.aoe2mod.unit.UnitNames.of(item, ClientTech.civ);
     }
 }

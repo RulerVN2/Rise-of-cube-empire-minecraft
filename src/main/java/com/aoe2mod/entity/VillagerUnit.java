@@ -88,6 +88,10 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     private String civId = "";
     private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
     public String civId() { return level().isClientSide ? entityData.get(DATA_CIV) : civId; }
+
+    /** v546: tên theo phe (Peasant / Slave / Zombie Worker) thay cho "Villager". */
+    @Override
+    protected Component getTypeName() { return com.aoe2mod.unit.UnitNames.of("villager", civId()); }
     private boolean teamFarm;          // chủ hoặc đồng minh là Chinese (bonus đồng đội), cập nhật trong refreshEcon
 
     /** Sức mang tối đa hiện tại (Wheelbarrow, Hand Cart). */

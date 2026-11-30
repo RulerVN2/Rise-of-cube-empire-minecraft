@@ -501,7 +501,7 @@ public class CommandScreen extends Screen {
             if (rc == null) rc = new int[]{r.food(), r.wood(), r.gold(), r.stone(), r.ticks()};
             boolean poor = !affordable(rc[0], rc[1], rc[2], rc[3]);
             List<Component> tip = new ArrayList<>();
-            tip.add(Component.translatable("entity.aoe2." + unit).withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(com.aoe2mod.unit.UnitNames.of(unit, com.aoe2mod.tech.ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
             tip.add(Component.literal(TrainScreen.costText(new int[]{rc[0], rc[1], rc[2], rc[3]}) + "  -  " + (Math.max(1, rc[4]) / 20) + "s")
                     .withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
             if (noCiv) tip.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));

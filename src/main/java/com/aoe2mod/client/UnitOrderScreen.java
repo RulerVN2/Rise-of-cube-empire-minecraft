@@ -26,7 +26,7 @@ public class UnitOrderScreen extends Screen {
     private Button groupButton, disbandButton;
 
     public UnitOrderScreen(int entityId, String unitId, int command, int stance, int groupCount) {
-        super(Component.translatable("entity.aoe2." + unitId));
+        super(com.aoe2mod.unit.UnitNames.of(unitId, com.aoe2mod.tech.ClientTech.civ));
         this.entityId = entityId;
         this.unitId = unitId;
         this.command = command;
@@ -91,7 +91,7 @@ public class UnitOrderScreen extends Screen {
     }
 
     private void refresh() {
-        Component unitName = Component.translatable("entity.aoe2." + unitId);
+        Component unitName = com.aoe2mod.unit.UnitNames.of(unitId, com.aoe2mod.tech.ClientTech.civ);
         groupButton.setMessage(Component.translatable(group ? "gui.aoe2.unit.group_on" : "gui.aoe2.unit.group_off",
                 unitName, groupCount, (int) ModNetwork.GROUP_RADIUS));
         for (int i = 0; i < commandButtons.size(); i++) commandButtons.get(i).active = i != command || i == UnitCommand.MOVE.ordinal();

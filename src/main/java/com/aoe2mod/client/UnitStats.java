@@ -154,8 +154,10 @@ public final class UnitStats {
     /** Mô tả kiểu AoE2: đoạn mô tả, mạnh vs, yếu vs, chuỗi nâng cấp (tự xuống dòng). Rỗng nếu không có. */
     public static List<Component> info(String unitId) {
         List<Component> out = new ArrayList<>();
-        if (unitId == null || !net.minecraft.client.resources.language.I18n.exists("unit.aoe2.info." + unitId + ".desc")) return out;
-        String k = "unit.aoe2.info." + unitId;
+        if (unitId == null) return out;
+        String k = "unit.aoe2.info." + com.aoe2mod.unit.UnitNames.key(unitId, com.aoe2mod.tech.ClientTech.civ);   // v546: dân làng mỗi phe một mô tả
+        if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) k = "unit.aoe2.info." + unitId;
+        if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) return out;
         wrap(out, Component.translatable(k + ".desc").withStyle(ChatFormatting.WHITE), 190);
         wrap(out, Component.translatable("gui.aoe2.info.strong", Component.translatable(k + ".strong")).withStyle(ChatFormatting.GREEN), 190);
         wrap(out, Component.translatable("gui.aoe2.info.weak", Component.translatable(k + ".weak")).withStyle(ChatFormatting.RED), 190);

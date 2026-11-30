@@ -2522,6 +2522,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
 
+## v546 — Icon đầu vanilla + tên theo phe (CHƯA CHẠY TRONG GAME)
+- Icon mọi đơn vị = mặt trước đầu cắt thẳng từ skin của chính đơn vị theo UV vanilla (Villager / Illager / Zombie / Skeleton / Creeper / Spider có mắt đỏ / Slime / Iron Golem), góc dưới phải có huy hiệu vật phẩm vanilla (kiếm, nỏ, rìu, đuốc, yên ngựa...). Rhino Ram = mặt Ravager; Cannon = TNT; Corpse Wagon = đầu Zombie; Mounted Catapult = Dispenser.
+- Dân làng: Peasant (Human), Slave (Nomad), Zombie Worker (The Horde) ở tooltip, hàng chờ, bảng civ, thông báo luyện xong, tên trên đầu.
+- Mô tả Mạnh / Yếu viết lại cho cả 3 phe theo bảng giáp mới (bỏ tên AoE2 cũ: spearmen, camels, hunting...).
+
 ## v545 — Corpse Wagon: đèn lồng tự sáng, gai đâm lại (CHƯA CHẠY TRONG GAME)
 - Ban đêm / trong hang: đèn lồng trên xe vẫn sáng rõ (full bright), phần còn lại tối theo ánh sáng.
 - Cho lính cận chiến địch chém xe: mỗi đòn chúng mất ~1,3 máu (gai 1,5, qua bảng giáp). Đòn bắn xa và máy công thành không bị gai.

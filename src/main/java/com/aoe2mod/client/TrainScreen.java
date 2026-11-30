@@ -120,7 +120,7 @@ public class TrainScreen extends Screen {
         int i = 0;
         for (TrainRecipe r : recipes) {
             String unit = r.id().equals("villager") ? r.id() : Techs.resolve(ClientTech.techs, r.id());
-            Button b = Button.builder(Component.translatable("entity.aoe2." + unit), btn ->
+            Button b = Button.builder(com.aoe2mod.unit.UnitNames.of(unit, com.aoe2mod.tech.ClientTech.civ), btn ->
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.TrainOrder(pos, r.id(), -1)))
                     .bounds(left + 10 + (i % 2) * 120, top + 30 + (i / 2) * 22, 120, 20).build();
             int[] rc = com.aoe2mod.tech.MilTech.shown(r.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);

@@ -384,7 +384,7 @@ public class OwnedBlockEntity extends BlockEntity {
         } else {
             String made = spawnTrained(sl, pos, owner, item);
             owner.displayClientMessage(Component.translatable("message.aoe2.train.done",
-                    Component.translatable("entity.aoe2." + made)), true);
+                    com.aoe2mod.unit.UnitNames.of(made, com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), owner.getUUID()))), true);
         }
         com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
     }
