@@ -2478,3 +2478,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thua: máy mất hết công trình quan trọng quá 60 giây thì bị loại như người chơi.
 - Test mới (`AiGameTests`, sân 64x64, cheat fast): máy từng phe tự luyện dân / xây / nghiên cứu / luyện quân; máy tấn công công trình địch; máy phòng thủ; đội hình 12 lính không chồng lên nhau; độ khó khác nhau.
 - Chưa có: máy trong kịch bản Map Builder và Custom map (bị bỏ qua), máy chưa dùng tường / tháp / chợ, chưa rút lui lính máu thấp, cơ chế riêng Horde (Witch hút vàng...) chưa có nên máy Horde chơi như phe thường.
+
+## v538 — Bỏ lương thực (CHƯA CHẠY TRONG GAME)
+- Không còn tài nguyên lương thực: mọi giá food cũ (lính, dân, công nghệ, công trình) cộng vào gỗ. Dân làng 50 gỗ. Thanh tài nguyên không hiện hàng food nữa.
+- Khu xuất phát không còn cừu và thú săn (người chơi và máy).
+- Máy (AI) chỉ chia dân đi gỗ + vàng, không xây Mill, không làm ruộng / đi săn.
+- Chưa đổi: bụi quả trên bản đồ, nút dựng ruộng, Mill trong menu xây vẫn còn (chờ quyết định có bỏ hẳn không).
+- Test mới `noFoodCosts`.

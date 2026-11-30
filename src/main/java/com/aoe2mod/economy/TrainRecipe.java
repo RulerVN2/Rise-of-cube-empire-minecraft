@@ -4,6 +4,12 @@ import java.util.List;
 
 /** Một món huấn luyện: giá (food, wood, gold, stone) và thời gian (tick). Giá/thời gian lấy theo AoE2 (đời cơ bản; minAge: 0 Dark ... 3 Imperial, nâng cấp lính đổi đơn vị ra ở Techs). */
 public record TrainRecipe(String id, int food, int wood, int gold, int stone, int ticks, int minAge) {
+    /** v538: không còn lương thực (cả 3 phe chỉ dùng gỗ + vàng): phần giá food cũ cộng vào gỗ. */
+    public TrainRecipe {
+        wood += food;
+        food = 0;
+    }
+
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
             new TrainRecipe("villager", 50, 0, 0, 0, 500, 0));
     public static final List<TrainRecipe> BARRACKS = List.of(

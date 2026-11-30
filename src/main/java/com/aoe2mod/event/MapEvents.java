@@ -116,9 +116,7 @@ public class MapEvents {
             if (chinese && t == ResourceType.WOOD) amount = Math.max(0, resources - 50);
             ResourceData.set(sp, t, amount);
         }
-        clearWildlife(ow, origin);
-        spawnStartSheep(ow, sp, origin);
-        spawnStartGame(ow, origin);
+        clearWildlife(ow, origin);          // v538: không còn lương thực: không thả cừu / thú săn khởi đầu
     }
 
     /**
@@ -219,8 +217,6 @@ public class MapEvents {
             int have = com.aoe2mod.game.Economy.get(server, owner, t);
             com.aoe2mod.game.Economy.add(server, owner, t, resources - have);
         }
-        clearWildlife(ow, origin);
-        spawnStartSheep(ow, owner, color.dye(), origin);
-        spawnStartGame(ow, origin);
+        clearWildlife(ow, origin);          // v538: không còn lương thực: không thả cừu / thú săn khởi đầu
     }
 }

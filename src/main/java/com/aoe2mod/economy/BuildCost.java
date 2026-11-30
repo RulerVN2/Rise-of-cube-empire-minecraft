@@ -10,7 +10,7 @@ public final class BuildCost {
     private BuildCost() {}
 
     public static int[] of(Building b, String civId) {
-        int[] c = {b.food, b.wood, b.gold, b.stone};
+        int[] c = {0, b.wood + b.food, b.gold, b.stone};             // v538: không còn lương thực, giá food cũ tính vào gỗ
         if ("britons".equals(civId) && b.id.equals("town_center")) c[1] = Math.round(c[1] * 0.5F);
         if ("japanese".equals(civId) && (b.id.equals("mill") || b.id.equals("lumber_camp") || b.id.equals("mining_camp"))) c[1] = Math.round(c[1] * 0.5F);   // Japanese: Mill / Lumber Camp / Mining Camp -50%
         return c;

@@ -84,6 +84,7 @@ public final class ResourceHud {
         countGatherers(mc);
         int y = 3;
         for (ResourceType t : ResourceType.values()) {
+            if (t == ResourceType.FOOD) continue;                 // v538: không còn lương thực
             final int yy = y;
             int n = GATHER[t.ordinal()];
             row(g, mc, y, () -> draw(g, t.ordinal(), 5, yy + 1, 11),

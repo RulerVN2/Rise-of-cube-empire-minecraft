@@ -296,7 +296,7 @@ public class Aoe2GameTests {
         return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
     }
 
-    /** Xếp lính vào hàng đợi trừ đúng giá (Militia 50 Food + 20 Gold) và thêm vào hàng đợi. */
+    /** Xếp lính vào hàng đợi trừ đúng giá (Militia 70 gỗ + 20 vàng; v538 food cũ tính vào gỗ) và thêm vào hàng đợi. */
     @GameTest(template = EMPTY)
     public static void trainDeductsCost(GameTestHelper h) {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
@@ -305,7 +305,8 @@ public class Aoe2GameTests {
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
         String err = be.enqueue(p, "militia");
         h.assertTrue(err == null, "xếp hàng bị từ chối: " + err);
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 150, "Food không bị trừ 50: " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.WOOD) == 130, "Gỗ không bị trừ 70 (v538: 50 food cũ tính vào gỗ): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.WOOD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "không được trừ lương thực nữa");
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 180, "Gold không bị trừ 20: " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
         h.succeed();
     }
@@ -534,14 +535,14 @@ public class Aoe2GameTests {
         String acts = "{\"type\":\"createTeam\",\"slot\":2,\"taskforce\":\"tf\",\"zone\":\"A\",\"team\":\"doi\"},{\"type\":\"teamOrder\",\"team\":\"doi\",\"order\":\"attack\",\"zone\":\"B\"}";
         var sc = scen(zones, tfs, "", trg("go", true, "", acts));
         var st = new com.aoe2mod.game.ScenarioState();
-        int food0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.FOOD);
+        int food0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.WOOD);
         BlockPos bc = h.absolutePos(new BlockPos(19, 1, 4));
         double[] start = {-1};
         h.succeedWhen(() -> {
             com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, h.getTick() / 20);
             var team = st.teams.get("doi");
             h.assertTrue(team != null && team.size() == 3, "trigger chưa lập đủ 3 quân: " + (team == null ? "chưa có đội" : team.size()));
-            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.FOOD) < food0, "lập đội không trừ thức ăn");
+            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.WOOD) < food0, "lập đội không trừ gỗ");
             double best = 1e9;
             for (java.util.UUID id : team) {
                 var e = h.getLevel().getEntity(id);
@@ -1048,6 +1049,17 @@ public class Aoe2GameTests {
         h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem phải đánh nặng");
         var med = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIELD_MEDIC).get(), new BlockPos(6, 1, 4));
         h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic phải hưởng cơ chế monk");
+        h.succeed();
+    }
+
+    /** v538: không còn lương thực: không đơn vị / công nghệ / công trình nào đòi food. */
+    @GameTest(template = EMPTY)
+    public static void noFoodCosts(GameTestHelper h) {
+        for (com.aoe2mod.economy.AreaKind k : com.aoe2mod.economy.AreaKind.values())
+            for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.food() == 0, "còn giá food: " + r.id());
+        for (var t : com.aoe2mod.tech.Techs.ALL) h.assertTrue(t.food() == 0, "công nghệ còn giá food: " + t.id());
+        for (var b : com.aoe2mod.building.Building.values()) h.assertTrue(com.aoe2mod.economy.BuildCost.of(b, "human")[0] == 0, "công trình còn giá food: " + b.id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "villager").wood() == 50, "dân làng phải 50 gỗ");
         h.succeed();
     }
 }

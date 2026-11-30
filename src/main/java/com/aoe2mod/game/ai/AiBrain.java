@@ -200,10 +200,10 @@ public final class AiBrain {
     /** Tỉ trọng mong muốn theo giai đoạn: đầu ván nặng thức ăn + gỗ, về sau thêm vàng. Không dùng đá (AI không xây tháp / tường). */
     private int[] wantedJobs(MinecraftServer server, int villagers) {
         int age = PlayerTechData.get(server).age(id);
-        if (age == 0 && villagers < 12) return new int[]{55, 40, 5, 0};
-        if (age == 0) return new int[]{45, 38, 17, 0};
-        if (age == 1) return new int[]{38, 34, 28, 0};
-        return new int[]{34, 32, 34, 0};
+        if (age == 0 && villagers < 12) return new int[]{0, 75, 25, 0};       // v538: không còn lương thực, chỉ gỗ + vàng
+        if (age == 0) return new int[]{0, 62, 38, 0};
+        if (age == 1) return new int[]{0, 55, 45, 0};
+        return new int[]{0, 50, 50, 0};
     }
 
     private void assignJobs(MinecraftServer server, ServerLevel lv, List<VillagerUnit> vils, long now) {
@@ -368,7 +368,6 @@ public final class AiBrain {
         record Step(Building b, int count, int minVillagers) {}
         List<Step> order = new ArrayList<>();
         order.add(new Step(Building.LUMBER_CAMP, 1, 4));
-        order.add(new Step(Building.MILL, 1, 6));
         order.add(new Step(Building.MINING_CAMP, 1, 9));
         order.add(new Step(Building.BARRACKS, 1, 10));
         order.add(new Step(Building.LUMBER_CAMP, 2, 14));

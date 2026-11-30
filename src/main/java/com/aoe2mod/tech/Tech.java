@@ -8,6 +8,12 @@ import com.aoe2mod.economy.AreaKind;
  */
 public record Tech(String id, AreaKind building, int minAge, int food, int wood, int gold, int stone, int ticks,
                    String requires, String from, String to, int toAge) {
+    /** v538: không còn lương thực: phần giá food cũ cộng vào gỗ. */
+    public Tech {
+        wood += food;
+        food = 0;
+    }
+
     public boolean isAge() { return toAge > 0; }
 
     /** Nâng cấp đổi lính (from -> to), khác với công nghệ cộng chỉ số của Blacksmith. */
