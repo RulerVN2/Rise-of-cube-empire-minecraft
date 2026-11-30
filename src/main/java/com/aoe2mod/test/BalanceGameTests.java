@@ -101,8 +101,16 @@ public class BalanceGameTests {
         UUID[] e = enemies(h, "cav");
         AoeUnitEntity cav = unit(h, UnitType.KNIGHT, e[0], 0, new BlockPos(4, 1, 12));
         AoeUnitEntity xb = unit(h, UnitType.CROSSBOWMAN, e[1], 1, new BlockPos(16, 1, 12));
+        StringBuilder log = new StringBuilder();
+        h.onEachTick(() -> {
+            if (h.getTick() % 40 != 0 || log.length() > 1400) return;
+            net.minecraft.world.entity.Entity v = cav.getVehicle();
+            log.append(String.format(" [t%d d%.1f dy%.1f ride=%s hv=%.0f hp=%.0f tgt=%s nav=%s xb=%.1f]", h.getTick(), Math.sqrt(cav.distanceToSqr(xb)), cav.getY() - xb.getY(),
+                    v == null ? "-" : v.getType().toShortString(), v instanceof net.minecraft.world.entity.LivingEntity lv ? lv.getHealth() : -1.0F, cav.getHealth(),
+                    cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth()));
+        });
         h.succeedWhen(() -> {
-            h.assertTrue(!xb.isAlive(), "Crossbowman vẫn sống (" + xb.getHealth() + "), Cavalry còn " + cav.getHealth());
+            h.assertTrue(!xb.isAlive(), "Crossbowman vẫn sống (" + xb.getHealth() + "), Cavalry còn " + cav.getHealth() + log);
             h.assertTrue(cav.isAlive(), "Cavalry chết trước");
         });
     }
