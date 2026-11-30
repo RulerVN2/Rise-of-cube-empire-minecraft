@@ -15,7 +15,7 @@ public final class UnitNames {
         return id;
     }
 
-    public static Component of(String id, String civ) {
+    public static net.minecraft.network.chat.MutableComponent of(String id, String civ) {
         return Component.translatable("entity.aoe2." + key(id, civ));
     }
 }
