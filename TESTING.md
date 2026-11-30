@@ -2561,3 +2561,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Storage Pit ghi cho cả `lumber_camp_<civ>` và `mining_camp_<civ>` (Mining Camp gộp). Horde: Bone Pit 9x9 nằm giữa khung 9x11, Ritual Circle 11x11 nằm giữa khung 15x13, Rot Depot / Brew Station nhỏ hơn khung.
 - Cần xem trong game: chiều cao mẫu thấp hơn khung `Building` (thanh tiến độ xây), nước ao Swamp Nest (nằm ở lớp móng y=-1), chuông / đầu lâu / vạc / lò, tháp và Keep (cầu thang, vùng chặn), kính màu đội ở Brew Station bị đổi theo màu đội.
 - Chưa làm: 3 trạng thái mỏ vàng chung (Shared/gold_mine_*), tháp Horde (dùng mẫu chung). Map Builder không thay đổi.
+
+## v550 — Icon phe trong lobby (CHƯA CHẠY TRONG GAME)
+- `textures/gui/civ/{human,nomad,horde}.png` (32x32) dùng ảnh do người chơi gửi: Human = đầu Villager, Nomad = đầu Pillager (nền trong suốt), The Horde = đầu Zombie. Hiện ở Lobby, màn chọn civ và Civ Info. Map Builder không thay đổi.
