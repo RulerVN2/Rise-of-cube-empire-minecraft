@@ -18,6 +18,14 @@ def f(v):
 def main():
     d = json.load(open(os.path.join(SRC, "mounted_catapult.json")))
     parts, order = d["parts"], list(d["parts"])
+    # cloth_* phải là part gốc (SiegeModel vẽ riêng để nhuộm màu đội): nếu nằm dưới part cha không xoay (vd. cờ dưới base) thì đưa lên gốc, cộng toạ độ cha
+    for n in order:
+        p = parts[n]
+        if n.startswith("cloth_") and p["parent"] is not None:
+            par = parts[p["parent"]]
+            assert par["parent"] is None and not any(par["rot"]), n
+            p["at"] = [p["at"][i] + par["at"][i] for i in range(3)]
+            p["parent"] = None
     cubes = {p: [] for p in order}
     for c in d["cubes"]:
         u, v = c["uv"]
@@ -40,7 +48,7 @@ def main():
         L.append(f'        PartDefinition p{i} = {parent}.addOrReplaceChild("{name}", {cl}, {pose});')
     L.append("        return LayerDefinition.create(mesh, 128, %d);" % (HORSE_V + 64))
     L.append("    }")
-    cloth = ", ".join(f'"{n}"' for n in order if n.startswith("cloth_"))
+    cloth = ", ".join(f'"{n}"' for n in order if n.startswith("cloth_") and parts[n]["parent"] is None)
     src = f'''package com.aoe2mod.client;
 
 import net.minecraft.client.model.geom.PartPose;

@@ -2420,3 +2420,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Vẫn CHƯA làm: Farm House Expansion (Human không có thức ăn) và Outpost 2 / 3 (chưa có công trình Outpost).
 - Icon Mounted Catapult: đã là mặt ngựa kèm đá cuội (Mangonel) / cầu lửa (Onager), không cần đổi.
 - Kiểm: Plunder cộng vàng đúng chủ, đá bốc lửa có đốt kẻ địch, Light Packs giảm giá hiển thị.
+
+## v529 — Mounted Catapult bản 2 theo ảnh concept (CHƯA CHẠY TRONG GAME)
+- Model GPT bản 2: 118 khối hộp, 37 part. Thêm bờm và đuôi đen, đầu ngựa tách riêng (`horse_*_head`), dây kéo da nối ngực ngựa vào khung (3 đoạn, xoay nhẹ), cờ đỏ trên cột gỗ (`cloth_flag`, nhuộm theo đội), đinh sắt và ván sàn. Texture ngựa có mắt trắng, dây cương, yên và thảm đỏ.
+- Cờ nằm dưới `base` trong dữ liệu nên bộ sinh đưa nó lên part gốc (cộng toạ độ) để vẽ riêng được màu đội.
+- Kiểm: dây kéo có nối đúng ngực ngựa không, cờ và hai vải cloth_l / cloth_r nhuộm đúng màu đội, bờm và đuôi hiện đen, chân ngựa vẫn vung khi đi.

@@ -1,13 +1,9 @@
-MOUNTED CATAPULT · NOMAD
+MOUNTED CATAPULT V2
 
-JSON ghi tọa độ cube cục bộ của part. at và rot thuộc hệ tọa độ parent; root theo x phải, y lên, z sau. Model tiến theo -z. 16 px = 1 block.
-
-Để nhập vào ModelPart Minecraft (y hướng xuống), đổi y của pivot thành -y, cube y thành -(y+h), góc X và Z đổi dấu, góc Y giữ nguyên. Nếu dùng gốc render y=24, chỉ thêm 24 vào pivot root, không cộng cho mọi part. Mỗi part giữ đúng quan hệ parent. swing chứa thanh và gàu, rock là child có thể ẩn/hiện. Chân mỗi ngựa có part riêng. Các dây strap ở root giữ ổn định so với khung.
-
-Thân máy x=-5..5, z=-12..12. Hai thân ngựa x=-21..-11 và x=11..21, song song hướng -z. Chân chạm y=0, lưng y=18, tai tới y=26. Ngựa dài thân 24 và rộng 10 px. Dây và thảm đặt sát mặt lưng.
-
-Texture máy 128×216 dùng đúng các dải vật liệu trong yêu cầu. UV dùng unwrap hộp Minecraft cổ điển, cube cùng vật liệu có thể dùng chung vùng UV. Vải màu xám ngà để nhân màu đội. bronze dùng bảng màu da nâu, không vàng sáng. Texture ngựa 64×64 theo UV vanilla, dựa trên horse_brown 1.20.1 và đổi bảng màu; yên/thảm dùng các đảo UV phụ. Mô hình ngựa dùng 20 cube, xấp xỉ bằng hộp ở đúng tỷ lệ, có UV trong JSON.
-
-Pose theo hệ y-up đã xuất: swing.xRot=-0.25 rad khi nghỉ, -1.9 rad lúc bắn. Gợi ý chu kỳ 24 tick, lấy đà 0..8, vung 8..12, nhả rock ở tick 11, thu hồi 12..24. Recoil dời z tối đa +1 px rồi về 0. Đây là góc/nhịp đề xuất, cần đồng bộ tick projectile của mod.
-
-Ảnh ba hướng là bản chiếu hình hộp để đọc cấu trúc và bố cục, dùng màu vật liệu phẳng; ảnh PNG texture là dữ liệu phủ thực tế. Bản này chưa được nhập hay thử trong Minecraft.
+Cùng schema mounted_catapult.json và cubes.csv của bản trước, bổ sung revision và notes. Các part gốc giữ nguyên parent, pivot và rotation. Tọa độ y lên, z âm phía trước; cube cục bộ theo part.
+horse_l_head/horse_r_head chứa đầu, mõm, tai, mắt và dây cương, có horse_*_mane làm con để renderer icon chỉ cần duyệt cây head. horse_*_tail làm con horse_*. Cả hai ngựa có cùng cấu trúc, khác dấu tọa độ x. Các leg part cũ giữ nguyên.
+trace_l/r đặt dưới horse_l/r ở ngực. Mỗi trace có ba segment con, xoay trục X/Y để gần giống dây da võng. Tổng thể vẫn hoàn toàn là cuboid. Chi tiết dây tròn và nút thắt cong trong concept được xấp xỉ bằng khối hộp.
+Màu đỏ thảm ngựa nằm trong texture ngựa, dùng material bronze để chỉ da. Các cloth_l/r cũ và cloth_flag mới đều dùng dải cloth xám ngà của texture máy cho phép nhân màu đội. Khi nhuộm cần áp cho các part cloth_*.
+Cột cờ gỗ nằm trên base, cờ đặt ở phía sau z=9, đỉnh y=23. Ván sàn, đinh và góc sắt tăng độ nhận diện. Rock vẫn là child swing và ẩn/hiện bằng part visibility.
+Texture ngựa dùng UV 64×64 theo bố cục vanilla với một số ô phụ cho mắt/yên; hình học thân ngựa có UV chia đôi để vừa giới hạn. Bờm và đuôi dùng ô đen. Không đưa texture này vào ngựa vanilla với kỳ vọng từng nét trùng hệt model tùy chỉnh; dùng cube UV trong JSON để đọc đúng bản này.
+Đã kiểm tra UV, parent, pivot và chiều cao ở tư thế nghỉ; chưa thử model trong Minecraft.
