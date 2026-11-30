@@ -75,7 +75,8 @@ public class AiGameTests {
         ServerLevel lv = h.getLevel();
         for (int x = 0; x < 64; x++) for (int z = 0; z < 64; z++) {
             BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
-            for (int y = 1; y <= 15; y++) lv.setBlock(a.above(y), Blocks.AIR.defaultBlockState(), 2);
+            int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());      // sân thử nằm dưới mặt đất thế giới: dọn hết phía trên để heightmap đúng nền sân
+            for (int y = a.getY() + 1; y <= Math.max(top + 2, a.getY() + 15); y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
             lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         }
         if (!resources) return;
