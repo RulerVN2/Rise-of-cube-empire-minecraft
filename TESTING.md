@@ -2431,3 +2431,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Crossbowman, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
 - CHƯA dùng: skin, lớp giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider, vũ khí cầm tay. Lý do: renderer hiện vẽ lính bằng model Zombie, skin Villager / Illager của GPT dùng UV khác, cần model riêng cho từng mob gốc; và texture giáp / skin đang đặt theo id đơn vị cũ, dùng chung giữa hai civ.
 - Kiểm: icon đầu rõ ở 16×16 trong bảng huấn luyện, bảng cây công nghệ và bảng chọn civ; civ nào hiện đúng đầu civ đó.
+
+## v531 — Icon Outpost 2 / Outpost 3 cho Nomad (CHƯA CHẠY TRONG GAME)
+- Với Nomad, công nghệ Guard Tower hiện icon Outpost 2 và Keep hiện icon Outpost 3 (cùng cơ chế mở tháp như Human: Watch Tower → Guard Tower → Keep). Tên chữ vẫn là Guard Tower / Keep cho tới khi đổi tên id ở bước cuối.
+- Kiểm: bảng nghiên cứu University của Nomad có icon Outpost đúng, Human vẫn dùng icon cũ.

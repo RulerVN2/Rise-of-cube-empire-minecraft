@@ -194,7 +194,14 @@ public final class VanillaIcons {
         return true;
     }
 
-    public static Item tech(String techId) { return TECH.get(techId); }
+    /** Nomad: Guard Tower / Keep là Outpost 2 / Outpost 3 (cùng công nghệ mở tháp, đổi icon theo civ). */
+    public static Item tech(String techId) {
+        if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
+            if (techId.equals("guard_tower")) return TECH.get("outpost_2");
+            if (techId.equals("keep")) return TECH.get("outpost_3");
+        }
+        return TECH.get(techId);
+    }
     public static Item weapon(String id) { return WEAPON.get(id); }
 
     /** Biểu tượng dân số (HUD): bánh mì. */
@@ -209,7 +216,7 @@ public final class VanillaIcons {
 
     /** Vẽ vật phẩm vanilla co về size x size; trả false nếu id không có ánh xạ. */
     public static boolean drawTech(GuiGraphics g, String techId, int x, int y, int size) {
-        Item it = TECH.get(techId);
+        Item it = tech(techId);
         if (it == null) return false;
         var pose = g.pose();
         pose.pushPose();
