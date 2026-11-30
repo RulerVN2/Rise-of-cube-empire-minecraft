@@ -1255,5 +1255,20 @@
   "entity.aoe2.witch": "Witch",
   "item.aoe2.witch_flask": "Witch Flask",
   "item.aoe2.witch_spawn_egg": "Witch Spawn Egg",
-  "item.aoe2.witch_summon_card": "Witch Summon Card"
+  "item.aoe2.witch_summon_card": "Witch Summon Card",
+  "entity.aoe2.slime": "Slime",
+  "item.aoe2.slime_spawn_egg": "Slime Spawn Egg",
+  "item.aoe2.slime_summon_card": "Slime Summon Card",
+  "entity.aoe2.slime_small": "Small Slime",
+  "item.aoe2.slime_small_spawn_egg": "Small Slime Spawn Egg",
+  "item.aoe2.slime_small_summon_card": "Small Slime Summon Card",
+  "entity.aoe2.spider": "Spider",
+  "item.aoe2.spider_spawn_egg": "Spider Spawn Egg",
+  "item.aoe2.spider_summon_card": "Spider Summon Card",
+  "entity.aoe2.cave_spider": "Cave Spider",
+  "item.aoe2.cave_spider_spawn_egg": "Cave Spider Spawn Egg",
+  "item.aoe2.cave_spider_summon_card": "Cave Spider Summon Card",
+  "entity.aoe2.creeper": "Creeper",
+  "item.aoe2.creeper_spawn_egg": "Creeper Spawn Egg",
+  "item.aoe2.creeper_summon_card": "Creeper Summon Card"
 }

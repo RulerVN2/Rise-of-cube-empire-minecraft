@@ -2508,3 +2508,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Máy chơi Horde: xây Witch Hut, luyện Witch (Dễ 3 / TB 5 / Khó 8) và đưa tới mỏ vàng, dân chỉ chặt gỗ.
 - Test mới `witchesDrainGold`; test máy Horde phải luyện Witch.
 - Kiểm trong game: chọn civ The Horde, xây Witch Hut, luyện Witch, cho đứng cạnh quặng vàng: thấy hạt linh hồn và vàng tăng.
+
+## v542 — The Horde: Slime, Spider, Cave Spider, Creeper (CHƯA CHẠY TRONG GAME)
+- Swamp Nest luyện: Slime (95 vàng, chết tách 3 Slime nhỏ không tính chỗ ở), Spider (110v 10g, nhanh), Cave Spider (120v 20g, Age 2, mỗi đòn gây độc 3 giây), Creeper (140v 30g, Age 2, áp sát lính / công trình địch thì châm ngòi 1,5 giây rồi nổ: đòn Công thành lan 3,5 block, đánh mạnh công trình, không nổ quân mình).
+- Renderer mới `MonsterUnitRenderer`: khung Slime / Nhện / Creeper vanilla + skin GPT + vòng màu đội dưới chân; Creeper phồng lên khi châm ngòi.
+- Witch: giới hạn 5 Witch tính theo cả cụm mỏ; máy đặt Witch ở thế Phòng thủ khi đứng hút vàng.
+- Test mới: Slime tách, Creeper nổ, Cave Spider gây độc, một đòn thật đúng bảng sát thương. Hai trận tay đôi (Cavalry vs Crossbowman, Husk vs Swordman) chuyển sang "không bắt buộc" vì phụ thuộc đường đi; kết quả vẫn ghi trong log CI.
+- Kiểm trong game: luyện từng con ở Swamp Nest, xem hình (Slime 2 lớp, Nhện đúng hướng, Creeper phồng), cho Creeper lao vào nhà địch.

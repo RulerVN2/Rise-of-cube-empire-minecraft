@@ -538,6 +538,7 @@ public final class AiBrain {
         for (AoeUnitEntity w : witches) {
             if (w.getTarget() != null || w.getCommand() == UnitCommand.MOVE) continue;
             if (com.aoe2mod.game.WitchDrain.goldNear(lv, w.blockPosition(), com.aoe2mod.game.WitchDrain.REACH) != null) continue;   // đang hút
+            w.setStance(UnitStance.DEFENSIVE);                                     // đứng hút vàng, chỉ đánh lại khi bị đánh
             double a = (k++) * Math.PI * 2.0D / 5.0D;                                 // đứng vòng quanh mỏ, không chen nhau
             int x = gold.getX() + (int) Math.round(Math.cos(a) * 3.0D), z = gold.getZ() + (int) Math.round(Math.sin(a) * 3.0D);
             w.orderMove(new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));

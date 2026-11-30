@@ -45,7 +45,7 @@ public final class WitchDrain {
         List<AoeUnitEntity> near = sl.getEntitiesOfClass(AoeUnitEntity.class, new AABB(ore).inflate(REACH + 1.0D),
                 u -> u.isAlive() && isWitch(u) && u.getTarget() == null && u.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE);
         int r = 0;
-        for (AoeUnitEntity u : near) if (u != me && u.getId() < me.getId() && ore.equals(goldNear(sl, u.blockPosition(), REACH))) r++;
+        for (AoeUnitEntity u : near) if (u != me && u.getId() < me.getId() && goldNear(sl, u.blockPosition(), REACH) != null) r++;   // cả cụm mỏ quanh đó tính chung
         return r;
     }
 

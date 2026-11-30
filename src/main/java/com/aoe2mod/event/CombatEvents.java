@@ -25,6 +25,8 @@ public class CombatEvents {
     public static void onLivingHurt(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (event.getSource().getDirectEntity() != attacker) return;   // chỉ tính đòn cận chiến
+        if (attacker instanceof com.aoe2mod.entity.AoeUnitEntity ca0 && ca0.getUnit().id.equals("cave_spider"))
+            event.getEntity().addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, com.aoe2mod.game.HordeMonsters.POISON_TICKS, 0));   // Nhện Hang: độc
         if (attacker instanceof com.aoe2mod.entity.AoeUnitEntity ba && com.aoe2mod.unit.Balance.has(ba.getUnit().id)) return;   // v540: 3 phe dùng bảng Warcraft 3, không cộng bonus vũ khí kiểu cũ
 
         ItemStack weapon = attacker.getMainHandItem();

@@ -80,6 +80,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
         ModEntities.UNITS.forEach((unit, type) -> {
             if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
+            else if (MonsterUnitRenderer.handles(unit.id)) event.registerEntityRenderer(type.get(), ctx -> new MonsterUnitRenderer(ctx, unit.id));   // The Horde: quái thu phục
             else event.registerEntityRenderer(type.get(), AoeUnitRenderer::new);
         });
         ModEntities.GAME.forEach((kind, type) -> event.registerEntityRenderer(type.get(), ctx -> new GameRenderer(ctx, kind)));

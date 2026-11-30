@@ -976,5 +976,20 @@
   "entity.aoe2.witch": "Phù Thủy",
   "item.aoe2.witch_flask": "Bình Phù Thủy",
   "item.aoe2.witch_spawn_egg": "Trứng Phù Thủy",
-  "item.aoe2.witch_summon_card": "Thẻ Triệu Hồi Phù Thủy"
+  "item.aoe2.witch_summon_card": "Thẻ Triệu Hồi Phù Thủy",
+  "entity.aoe2.slime": "Slime",
+  "item.aoe2.slime_spawn_egg": "Trứng Slime",
+  "item.aoe2.slime_summon_card": "Thẻ Triệu Hồi Slime",
+  "entity.aoe2.slime_small": "Slime Nhỏ",
+  "item.aoe2.slime_small_spawn_egg": "Trứng Slime Nhỏ",
+  "item.aoe2.slime_small_summon_card": "Thẻ Triệu Hồi Slime Nhỏ",
+  "entity.aoe2.spider": "Nhện",
+  "item.aoe2.spider_spawn_egg": "Trứng Nhện",
+  "item.aoe2.spider_summon_card": "Thẻ Triệu Hồi Nhện",
+  "entity.aoe2.cave_spider": "Nhện Hang",
+  "item.aoe2.cave_spider_spawn_egg": "Trứng Nhện Hang",
+  "item.aoe2.cave_spider_summon_card": "Thẻ Triệu Hồi Nhện Hang",
+  "entity.aoe2.creeper": "Creeper",
+  "item.aoe2.creeper_spawn_egg": "Trứng Creeper",
+  "item.aoe2.creeper_summon_card": "Thẻ Triệu Hồi Creeper"
 }

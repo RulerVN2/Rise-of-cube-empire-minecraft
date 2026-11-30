@@ -1122,12 +1122,18 @@ _U = [
     ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
     ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
     ("witch", "Witch", "Phù Thủy", "witch_flask", None, "JAVELIN", 18, .25, 32, 1.8, 1.2, 3),
+    # The Horde: quái thu phục (không cầm vũ khí, vẽ bằng khung quái vanilla ở MonsterUnitRenderer)
+    ("slime", "Slime", "Slime", "", None, "NONE", 30, .24, 0, 0, 0, 0),
+    ("slime_small", "Small Slime", "Slime Nhỏ", "", None, "NONE", 8, .26, 0, 0, 0, 0),
+    ("spider", "Spider", "Nhện", "", None, "NONE", 22, .33, 0, 0, 0, 0),
+    ("cave_spider", "Cave Spider", "Nhện Hang", "", None, "NONE", 16, .33, 0, 0, 0, 0),
+    ("creeper", "Creeper", "Creeper", "", None, "NONE", 20, .27, 0, 0, 0, 0),
 ]
 # lính dùng chung bộ giáp của lính khác (id -> id bộ giáp)
 ARMOR_OF = {"heavy_mounted_crossbowman": "mounted_crossbowman", "swordman": "man_at_arms", "axeman": "axe_raider", "field_medic": "monk", "summoner": "monk"}
 _COLOR = {s["id"]: s["color"] for s in SETS}
 _COLOR.setdefault("heavy_mounted_crossbowman", 0x1F4E9A)
-_COLOR.update(witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
+_COLOR.update(slime=0x6DBE5A, slime_small=0x8FD47A, spider=0x3A2E2A, cave_spider=0x1F5A5C, creeper=0x4CA03A, witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
 # Lính cưỡi ngựa khi spawn: id -> giáp ngựa ("" = không có)
 MOUNTS = {
     "scout_cavalry": "", "hussar": "", "light_cavalry": "", "cavalier": "iron", "steppe_lancer": "", "elite_steppe_lancer": "leather",
@@ -1141,7 +1147,7 @@ UNITS = [dict(id=i, en=en, vi=vi, weapon=w, offhand=sh, style=st, hp=hp, speed=s
               mounted=i in MOUNTS, horse_armor=MOUNTS.get(i, ""), armor=ARMOR_OF.get(i, i))
          for (i, en, vi, w, sh, st, hp, sp, iv, dm, vl, sd) in _U]
 
-SIZE = {"iron_golem": (1.4, 2.7)}      # hitbox riêng (mặc định 0.6 x 1.95)
+SIZE = {"iron_golem": (1.4, 2.7), "slime": (1.04, 1.04), "slime_small": (0.52, 0.52), "spider": (1.4, 0.9), "cave_spider": (0.7, 0.5), "creeper": (0.6, 1.7)}      # hitbox riêng (mặc định 0.6 x 1.95)
 _TAGS = {
     "infantry": ["iron_golem", "swordman", "axeman", "husk", "zombie_brute", "watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
     "pike": ["pikeman", "halberdier"],
@@ -1150,6 +1156,7 @@ _TAGS = {
     "monk": ["monk", "field_medic", "summoner"],
     "golem": ["iron_golem"],
     "witch": ["witch"],
+    "monster": ["slime", "slime_small", "spider", "cave_spider", "creeper"],
     "engineer": ["war_engineer"],
     "support": ["smoke_bomber", "oriflamme_bearer", "carnyx_player", "taiko_drummer"],
     "cannoneer": ["hand_cannoneer", "ashigaru", "huo_hu_gunner"],

@@ -67,6 +67,12 @@ public final class Balance {
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
         s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình; đứng cạnh mỏ vàng thì hút vàng (WitchDrain)
+        // quái thu phục (Swamp Nest): xem game/HordeMonsters
+        s("slime",           95,  0, 2, 22, 0, 30, 0.24, Atk.NORMAL, 2.0, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
+        s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở
+        s("spider",         110, 10, 2, 20, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
+        s("cave_spider",    120, 20, 2, 22, 1, 16, 0.33, Atk.NORMAL, 1.4, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
+        s("creeper",        140, 30, 2, 26, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
         // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)
         s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
         s("battering_ram",  220, 80, 4, 36, 2, 80, 0.15, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram

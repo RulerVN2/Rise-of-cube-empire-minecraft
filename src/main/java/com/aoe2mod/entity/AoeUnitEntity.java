@@ -72,6 +72,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Trebuchet: 0 = đã gấp (đi được, không bắn được) ... PACK_TICKS = đã dựng (bắn được, không đi được). */
     private static final EntityDataAccessor<Integer> DATA_PACK =
             SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
+    /** Creeper (The Horde): số tick ngòi đã cháy (0 = chưa châm), đồng bộ để client vẽ phồng lên. */
+    private static final EntityDataAccessor<Integer> DATA_FUSE =
+            SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
     public static final int PACK_TICKS = 80;
     private boolean wantUnpack;
     private static final EntityDataAccessor<Integer> DATA_STANCE =
@@ -161,6 +164,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_STANCE, com.aoe2mod.unit.UnitStance.AGGRESSIVE.ordinal());
         this.entityData.define(DATA_PACK, 0);
         this.entityData.define(DATA_CIV, "");
+        this.entityData.define(DATA_FUSE, 0);
+    }
+
+    public int getFuse() { return this.entityData.get(DATA_FUSE); }
+
+    public void setFuse(int f) { this.entityData.set(DATA_FUSE, f); }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if (!level().isClientSide) com.aoe2mod.game.HordeMonsters.onDeath(this);      // Slime tách đôi...
     }
 
     @Override
@@ -982,6 +996,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
         if (getUnit().tags.contains("witch")) com.aoe2mod.game.WitchDrain.tick(this);      // The Horde: Witch hút vàng từ mỏ
+        if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper châm ngòi...
         // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm
         if (getCommand() == UnitCommand.HOLD) this.getNavigation().stop();
         if (!ship && this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));
