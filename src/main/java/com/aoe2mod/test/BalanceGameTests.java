@@ -161,7 +161,7 @@ public class BalanceGameTests {
         AoeUnitEntity sl = unit(h, UnitType.SLIME, o, 3, new BlockPos(12, 1, 12));
         int pop0 = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
         sl.kill();
-        h.runAfterDelay(5, () -> {
+        h.runAfterDelay(40, () -> {                                      // xác Slime biến mất sau hoạt cảnh chết (~20 tick) mới trả chỗ ở
             var small = h.getLevel().getEntitiesOfClass(AoeUnitEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(4),
                     u -> u.isAlive() && u.getUnit() == UnitType.SLIME_SMALL && o.equals(u.getOwnerUUID().orElse(null)));
             h.assertTrue(small.size() == 3, "Slime phải tách 3 con nhỏ, đang " + small.size());
@@ -177,14 +177,16 @@ public class BalanceGameTests {
         flat(h);
         UUID[] e = enemies(h, "creeper");
         AoeUnitEntity cr = unit(h, UnitType.CREEPER, e[0], 4, new BlockPos(8, 1, 12));
+        String[] last = {""};
         AoeUnitEntity friend = unit(h, UnitType.HUSK, e[0], 4, new BlockPos(7, 1, 10));
         friend.setStance(UnitStance.PASSIVE);
         AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(14, 1, 12));
         foe.setStance(UnitStance.PASSIVE);
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
         h.succeedWhen(() -> {
-            h.assertTrue(cr.isRemoved(), "Creeper chưa nổ (ngòi " + cr.getFuse() + ", máu địch " + foe.getHealth() + ")");
-            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "nổ mà địch không mất máu");
+            if (!cr.isRemoved()) last[0] = "creeper " + h.relativePos(cr.blockPosition()).toShortString() + " t=" + (cr.getTarget() == null ? "-" : cr.getTarget().getType().toShortString() + "@" + h.relativePos(cr.getTarget().blockPosition()).toShortString()) + " fuse " + cr.getFuse() + " cmd " + cr.getCommand() + " foe " + h.relativePos(foe.blockPosition()).toShortString();
+            h.assertTrue(cr.isRemoved(), "Creeper chưa nổ (" + last[0] + ")");
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "nổ mà địch không mất máu (lúc trước khi nổ: " + last[0] + ")");
             h.assertTrue(friend.getHealth() >= friend.getMaxHealth(), "nổ trúng quân mình");
         });
     }
@@ -194,11 +196,12 @@ public class BalanceGameTests {
     public static void caveSpiderPoisons(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "cavespider");
-        unit(h, UnitType.CAVE_SPIDER, e[0], 4, new BlockPos(8, 1, 12));
+        AoeUnitEntity sp = unit(h, UnitType.CAVE_SPIDER, e[0], 4, new BlockPos(8, 1, 12));
         AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(13, 1, 12));
         foe.setStance(UnitStance.PASSIVE);
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
-        h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Cave Spider chưa gây độc (máu địch " + foe.getHealth() + ")"));
+        h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Cave Spider chưa gây độc (máu địch " + foe.getHealth() + ", nhện "
+                + h.relativePos(sp.blockPosition()).toShortString() + " t=" + (sp.getTarget() == null ? "-" : sp.getTarget().getType().toShortString()) + " cmd " + sp.getCommand() + " stance " + sp.getStance() + " nav " + sp.getNavigation().isDone() + " dmg " + sp.getAttributeValue(Attributes.ATTACK_DAMAGE) + ")"));
     }
 
     /** Một đòn thật (doHurtTarget) gây đúng sát thương theo bảng: gốc x hệ số loại đòn / giáp x giảm theo điểm giáp. */
