@@ -2401,3 +2401,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mangonel / Onager (Nomad) tạm hiển thị bằng model Mounted Catapult: máy ném đá giữa hai ngựa, 94 khối hộp, texture gộp 128x280. Dữ liệu `tools/art_nomad/mounted_catapult/`, sinh bằng `tools/gen_mounted_catapult.py`.
 - Hoạt hoạ: chân ngựa vung theo quãng đường, cần ném 0.25 -> 1.9 rad khi bắn, đá biến mất lúc bắn, vải đổi màu đội.
 - Kiểm: chiều quật của cần ném (nếu ngược thì đổi dấu góc), ngựa có đứng sát đất không, hộp va chạm hẹp hơn hình (hình rộng ~2.6 block), đá có rời gàu đúng lúc.
+
+## v526 — Công nghệ mới của Human và Nomad (CHƯA CHẠY TRONG GAME)
+- Còn 3 cấp (bỏ Imperial). Human: Village → Kingdom. Nomad: Raiders' Camp → Warhorde. Tên cấp hiện trong menu nghiên cứu ở Town Center; chỗ báo "cần Age" vẫn ghi chung Cấp 2 / Cấp 3.
+- Dùng chung: Sharpened Axes (+25% gỗ, Lumber Camp), Deep Picks (+25% vàng, Mining Camp). Human: Heavy Satchels (+50% sức mang, Town Center), Blades (+1 cận chiến), Plating (+1 giáp bộ binh), Gunpowder (+0,5 sát thương đạn, cần Blades). Nomad: Swift Legs (+10% tốc độ chạy, Town Center), Honed Axes, Hide Armor, Bolt Tips (+0,5 đạn, +2 tầm), tất cả ở Blacksmith. Mỗi civ chỉ thấy công nghệ của mình.
+- Đã bỏ: Loom, Wheelbarrow, Hand Cart, Town Watch / Patrol, ba tech Mill, ba tech Lumber, bốn tech Mining, mọi tech Forging / Fletching / giáp của Blacksmith, Gambesons, Squires, Arson, Bloodlines, Husbandry, ba Age cũ. Công nghệ University, Market và nâng cấp lính vẫn giữ (gắn với công trình) nhưng bị hạ xuống tối đa cấp 3.
+- CHƯA làm (cần cơ chế mới): Farm House Expansion, Civil Guard, Rapid Training, Siege Ordnance, Reinforced Frame, Light Packs, Tent Expansion, Outpost 2/3, Beast Plating, Fire Pots, Plunder.
+- Kiểm: nghiên cứu từng tech có trừ đúng gỗ / vàng, tiến cấp hiện đủ công trình đúng cấp, dân chặt gỗ / đào vàng nhanh hơn, tech của civ kia không hiện.

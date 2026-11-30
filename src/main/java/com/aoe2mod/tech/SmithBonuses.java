@@ -34,24 +34,13 @@ public final class SmithBonuses {
     }
 
     static {
-        // tấn công cận chiến (+1, +1, +2 như AoE2); đạn của lính ném (Throwing Axeman) tăng bằng nửa
-        add("forging", Group.MELEE, 1, 1.0D, 0.5D, 0, 0, Items.IRON_SWORD);
-        add("iron_casting", Group.MELEE, 2, 1.0D, 0.5D, 0, 0, Items.DIAMOND_SWORD);
-        add("blast_furnace", Group.MELEE, 3, 2.0D, 1.0D, 0, 0, Items.NETHERITE_SWORD);
-        // tấn công tầm xa: +sát thương đạn và +2 block tầm bắn mỗi cấp (AoE2: +1 tầm)
-        add("fletching", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.ARROW);
-        add("bodkin_arrow", Group.RANGED, 2, 0, 0.5D, 2.0D, 0, Items.SPECTRAL_ARROW);
-        add("bracer", Group.RANGED, 3, 0, 0.5D, 2.0D, 0, Items.CROSSBOW);
-        // giáp
-        add("scale_mail_armor", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.CHAINMAIL_CHESTPLATE);
-        add("chain_mail_armor", Group.INF_ARMOR, 2, 0, 0, 0, 1.0D, Items.IRON_CHESTPLATE);
-        add("plate_mail_armor", Group.INF_ARMOR, 3, 0, 0, 0, 2.0D, Items.DIAMOND_CHESTPLATE);
-        add("scale_barding_armor", Group.CAV_ARMOR, 1, 0, 0, 0, 1.0D, Items.LEATHER_HORSE_ARMOR);
-        add("chain_barding_armor", Group.CAV_ARMOR, 2, 0, 0, 0, 1.0D, Items.IRON_HORSE_ARMOR);
-        add("plate_barding_armor", Group.CAV_ARMOR, 3, 0, 0, 0, 2.0D, Items.DIAMOND_HORSE_ARMOR);
-        add("padded_archer_armor", Group.ARCHER_ARMOR, 1, 0, 0, 0, 1.0D, Items.LEATHER_HELMET);
-        add("leather_archer_armor", Group.ARCHER_ARMOR, 2, 0, 0, 0, 1.0D, Items.CHAINMAIL_HELMET);
-        add("ring_archer_armor", Group.ARCHER_ARMOR, 3, 0, 0, 0, 2.0D, Items.IRON_HELMET);
+        // Human: Blades (cận chiến), Plating (giáp bộ binh), Gunpowder (đạn súng, kể cả cung nỏ). Nomad: Honed Axes, Hide Armor, Bolt Tips.
+        add("blades", Group.MELEE, 1, 1.0D, 0.5D, 0, 0, Items.IRON_SWORD);
+        add("honed_axes", Group.MELEE, 1, 1.0D, 0.5D, 0, 0, Items.DIAMOND_AXE);
+        add("plating", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.IRON_CHESTPLATE);
+        add("hide_armor", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.LEATHER_CHESTPLATE);
+        add("bolt_tips", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.SPECTRAL_ARROW);
+        addBallistic("gunpowder", 1, 0.5D, 0, Items.GUNPOWDER);
         // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Hand Cannoneer)
         addBallistic("ballistics", 1, 0, 0.5D, Items.TARGET);
         addBallistic("chemistry", 2, 0.5D, 0, Items.GUNPOWDER);

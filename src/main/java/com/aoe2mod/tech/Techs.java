@@ -16,8 +16,8 @@ public final class Techs {
     /** Tiền tố của mục công nghệ trong hàng đợi (phân biệt với id đơn vị). */
     public static final String PREFIX = "tech:";
 
-    private static void age(String id, int minAge, int toAge, int food, int gold, int seconds) {
-        ALL.add(new Tech(id, AreaKind.TOWN_CENTER, minAge, food, 0, gold, 0, seconds * 20, null, null, null, toAge));
+    private static void age(String id, int minAge, int toAge, int food, int wood, int gold, int seconds) {
+        ALL.add(new Tech(id, AreaKind.TOWN_CENTER, minAge, food, wood, gold, 0, seconds * 20, null, null, null, toAge));
     }
 
     private static void up(AreaKind building, String to, int minAge, int food, int gold, int seconds, String requires, String from) {
@@ -55,57 +55,36 @@ public final class Techs {
     }
 
     static {
-        age("feudal_age", 0, 1, 500, 0, 130);
-        age("castle_age", 1, 2, 800, 200, 160);
-        age("imperial_age", 2, 3, 1000, 800, 190);
-        // Kinh tế (giá/thời gian theo aoe2techtree data.json, hiệu ứng thu nhỏ cho Minecraft: xem EconBonuses)
-        eco(AreaKind.TOWN_CENTER, "loom", 0, 0, 0, 50, 25, null);
-        eco(AreaKind.TOWN_CENTER, "wheelbarrow", 1, 175, 50, 0, 75, null);
-        eco(AreaKind.TOWN_CENTER, "hand_cart", 2, 300, 200, 0, 55, "wheelbarrow");
-        eco(AreaKind.TOWN_CENTER, "town_watch", 1, 75, 0, 0, 25, null);
-        eco(AreaKind.TOWN_CENTER, "town_patrol", 2, 300, 0, 100, 40, "town_watch");
-        eco(AreaKind.MILL, "horse_collar", 1, 75, 75, 0, 20, null);
-        eco(AreaKind.MILL, "heavy_plow", 2, 125, 125, 0, 40, "horse_collar");
-        eco(AreaKind.MILL, "crop_rotation", 3, 250, 250, 0, 70, "heavy_plow");
-        eco(AreaKind.LUMBER_CAMP, "double_bit_axe", 1, 100, 50, 0, 25, null);
-        eco(AreaKind.LUMBER_CAMP, "bow_saw", 2, 150, 100, 0, 50, "double_bit_axe");
-        eco(AreaKind.LUMBER_CAMP, "two_man_saw", 3, 300, 200, 0, 100, "bow_saw");
-        eco(AreaKind.MINING_CAMP, "gold_mining", 1, 100, 75, 0, 30, null);
-        eco(AreaKind.MINING_CAMP, "gold_shaft_mining", 2, 175, 75, 0, 75, "gold_mining");
-        eco(AreaKind.MINING_CAMP, "stone_mining", 1, 100, 75, 0, 30, null);
-        eco(AreaKind.MINING_CAMP, "stone_shaft_mining", 2, 175, 75, 0, 75, "stone_mining");
+        // Lên cấp (3 cấp: Hamlet/Village/Kingdom cho Human, Wanderers/Raiders' Camp/Warhorde cho Nomad). Chỉ dùng gỗ và vàng.
+        age("village_age", 0, 1, 0, 300, 100, 60);
+        age("kingdom_age", 1, 2, 0, 600, 300, 90);
+        age("raiders_camp_age", 0, 1, 0, 250, 100, 60);
+        age("warhorde_age", 1, 2, 0, 550, 300, 90);
+        // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
+        eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 100, 50, 30, null);
+        eco(AreaKind.MINING_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);
+        // Human
+        eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 100, 50, 30, null);
+        smith("blades", 1, 0, 100, 40, null);
+        smith("plating", 1, 0, 100, 40, null);
+        smith("gunpowder", 2, 0, 200, 60, "blades");
+        // Nomad
+        eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 75, 50, 30, null);
+        smith("honed_axes", 1, 0, 100, 40, null);
+        smith("hide_armor", 1, 0, 100, 40, null);
+        smith("bolt_tips", 1, 0, 100, 40, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         up(AreaKind.BARRACKS, "man_at_arms", 1, 100, 40, 40, null, "militia");
         up(AreaKind.BARRACKS, "long_swordsman", 2, 150, 65, 40, "man_at_arms", "man_at_arms");
-        mil(AreaKind.BARRACKS, "gambesons", 1, 100, 0, 50, 25, null);
-        mil(AreaKind.BARRACKS, "squires", 2, 200, 0, 0, 40, null);
-        mil(AreaKind.BARRACKS, "arson", 1, 75, 0, 25, 25, null);              // bản 2025: Arson xuống Feudal, 75F 25G (Supplies bị bỏ)
         // Archery Range
         // Update 185872: Heavy Mounted Crossbowman, nâng cấp 1000F 650G 50s (theo wiki fandom)
         // Stable
-        up(AreaKind.STABLE, "cavalier", 3, 300, 300, 80, null, "knight");
-        up(AreaKind.STABLE, "paladin", 3, 1300, 750, 170, "cavalier", "cavalier");
-        mil(AreaKind.STABLE, "bloodlines", 1, 150, 0, 100, 50, null);
-        mil(AreaKind.STABLE, "husbandry", 2, 150, 0, 0, 40, null);
+        up(AreaKind.STABLE, "cavalier", 2, 300, 300, 80, null, "knight");
+        up(AreaKind.STABLE, "paladin", 2, 1300, 750, 170, "cavalier", "cavalier");
         // Siege Workshop (giá/thời gian theo aoe2techtree data.json): Ram -> Capped Ram -> Siege Ram, Mangonel -> Onager -> Siege Onager, Scorpion -> Heavy Scorpion
         up(AreaKind.SIEGE_WORKSHOP, "capped_ram", 2, 300, 0, 50, null, "battering_ram");
         up(AreaKind.SIEGE_WORKSHOP, "onager", 2, 800, 500, 75, null, "mangonel");
         // Blacksmith (giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        smith("forging", 1, 150, 0, 50, null);
-        smith("iron_casting", 2, 220, 120, 75, "forging");
-        smith("blast_furnace", 3, 275, 225, 100, "iron_casting");
-        smith("fletching", 1, 100, 50, 30, null);
-        smith("bodkin_arrow", 2, 200, 100, 35, "fletching");
-        smith("bracer", 3, 300, 200, 40, "bodkin_arrow");
-        smith("scale_mail_armor", 1, 100, 0, 40, null);
-        smith("chain_mail_armor", 2, 200, 100, 55, "scale_mail_armor");
-        smith("plate_mail_armor", 3, 300, 150, 70, "chain_mail_armor");
-        smith("scale_barding_armor", 1, 150, 0, 45, null);
-        smith("chain_barding_armor", 2, 250, 150, 60, "scale_barding_armor");
-        smith("plate_barding_armor", 3, 350, 200, 75, "chain_barding_armor");
-        smith("padded_archer_armor", 1, 100, 0, 40, null);
-        smith("leather_archer_armor", 2, 150, 150, 55, "padded_archer_armor");
-        smith("ring_archer_armor", 3, 250, 250, 70, "leather_archer_armor");
         // Castle: nâng cấp đơn vị unique lên Elite (giá/thời gian theo aoe2techtree data.json, Imperial Age)
         // Unique tech (Castle Age / Imperial Age) của từng civ: hiệu ứng ở MilTech
         // Franks (Update 185872, 09/2026): Bearded Axe bị bỏ, thay bằng Ordonnance Companies; Chivalry 600W 500G (Imperial, 40s)
@@ -113,27 +92,27 @@ public final class Techs {
         // Celts (data.json): Stronghold 250F 200G 30s (Castle) / Furor Celtica 750F 450G 50s (Imperial)
         // Castle chung (v124; giá/thời gian theo aoe2techtree data.json, Age nhớ theo AoE2 DE, CHƯA kiểm chứng): Byzantines thiếu Sappers
         mil(AreaKind.UNIVERSITY, "sappers", 2, 400, 200, 0, 10, null);
-        mil(AreaKind.UNIVERSITY, "conscription", 3, 150, 0, 150, 60, null);
-        mil(AreaKind.UNIVERSITY, "spies", 3, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
+        mil(AreaKind.UNIVERSITY, "conscription", 2, 150, 0, 150, 60, null);
+        mil(AreaKind.UNIVERSITY, "spies", 2, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
         
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
         univ("ballistics", 2, 0, 300, 175, 60, null);
         univ("treadmill_crane", 2, 300, 200, 0, 50, null);
-        univ("chemistry", 3, 300, 0, 200, 100, null);
+        univ("chemistry", 2, 300, 0, 200, 100, null);
         univ("masonry", 2, 150, 175, 0, 50, null);
         univ("fortified_wall", 2, 200, 100, 0, 50, null);        // data.json: 200F 100W, 50s; mở Fortified Wall, thay Stone Wall trong menu xây
-        univ("architecture", 3, 300, 200, 0, 70, "masonry");
+        univ("architecture", 2, 300, 200, 0, 70, "masonry");
         univ("guard_tower", 2, 100, 250, 0, 30, null);
-        univ("keep", 3, 500, 350, 0, 75, "guard_tower");
-        univ("arrowslits", 3, 250, 250, 0, 25, null);
+        univ("keep", 2, 500, 350, 0, 75, "guard_tower");
+        univ("arrowslits", 2, 250, 250, 0, 25, null);
         ALL.add(new Tech("murder_holes", AreaKind.UNIVERSITY, 2, 200, 0, 0, 100, 35 * 20, null, null, null, 0));   // 200 food + 100 đá
-        univ("siege_engineers", 3, 500, 600, 0, 45, null);
+        univ("siege_engineers", 2, 500, 600, 0, 45, null);
         // v425 Hải quân (University; giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
         // Market (giá/thời gian/hiệu ứng nhớ theo AoE2 DE, CHƯA kiểm chứng)
         mkt("caravan", 2, 200, 0, 200, 40, null);
         mkt("coinage", 2, 200, 0, 100, 70, null);
-        mkt("banking", 3, 300, 0, 200, 70, "coinage");
-        mkt("guilds", 3, 300, 0, 200, 50, null);
+        mkt("banking", 2, 300, 0, 200, 70, "coinage");
+        mkt("guilds", 2, 300, 0, 200, 50, null);
         // Monastery (giá/thời gian theo aoe2techtree data.json; hiệu ứng thu nhỏ cho Minecraft, xem MonkTech)
     }
 
@@ -180,7 +159,7 @@ public final class Techs {
             case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
             case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
             case FORTIFIED_WALL -> 2;
-            case KEEP -> 3;
+            case KEEP -> 2;
             default -> 0;
         };
     }

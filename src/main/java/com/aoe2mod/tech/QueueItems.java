@@ -23,7 +23,7 @@ public final class QueueItems {
 
     /** Tên hiển thị của công nghệ. */
     public static Component techName(Tech t) {
-        if (t.isAge()) return Component.translatable("gui.aoe2.tech.age", Component.translatable("age.aoe2." + Age.byOrdinal(t.toAge()).key));
+        if (t.isAge()) return Component.translatable("gui.aoe2.tech.age", Component.translatable("tech.aoe2." + t.id()));
         if (t.isSmith()) return Component.translatable("tech.aoe2." + t.id());
         return Component.translatable("gui.aoe2.tech.upgrade", Component.translatable("entity.aoe2." + t.to()));
     }

@@ -122,7 +122,7 @@ public class CheatEvents {
         ServerPlayer p = src.getPlayerOrException();
         var server = src.getServer();
         if (id.equals("all")) {
-            PlayerTechData.setAge(server, p.getUUID(), Age.IMPERIAL.ordinal());
+            PlayerTechData.setAge(server, p.getUUID(), Age.CASTLE.ordinal());
             for (Tech t : Techs.ALL) if (!t.isAge()) PlayerTechData.addTech(server, p.getUUID(), t.id());
             for (Tech t : Techs.ALL) if (t.isUpgrade()) UnitUpgrades.convertAll(server, p.getUUID(), t.from());
             UnitUpgrades.refreshAll(server, p.getUUID());

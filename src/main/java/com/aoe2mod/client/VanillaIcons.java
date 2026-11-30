@@ -18,6 +18,8 @@ public final class VanillaIcons {
     static {
         // Human
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
+        TECH.put("village_age", Items.CLOCK);  TECH.put("kingdom_age", Items.CLOCK);
+        TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("warhorde_age", Items.CLOCK);
         TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
         TECH.put("plating", Items.IRON_CHESTPLATE);
