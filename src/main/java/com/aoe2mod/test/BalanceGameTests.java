@@ -89,7 +89,7 @@ public class BalanceGameTests {
     }
 
     /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Crossbowman, giáp Vừa) đứng gần: khắc chế cơ bản. */
-    @GameTest(template = "empty", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)
     public static void cavalryBeatsCrossbow(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "cav");
@@ -102,7 +102,7 @@ public class BalanceGameTests {
     }
 
     /** Bầy Horde: 2 Husk (150 vàng) đấu 1 Swordman (135 vàng) phải là trận sát nút (bên thắng còn ít máu). */
-    @GameTest(template = "empty", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 1200)
     public static void huskSwarmVsSwordman(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "swarm");
@@ -119,7 +119,7 @@ public class BalanceGameTests {
     }
 
     /** The Horde: Witch đứng cạnh mỏ vàng thì hút vàng; mỗi mỏ tối đa 5 Witch (Witch thứ 6 đứng chờ). Zombie Worker không đào vàng. */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 600)
     public static void witchesDrainGold(GameTestHelper h) {
         flat(h);
         var srv = h.getLevel().getServer();
@@ -131,6 +131,7 @@ public class BalanceGameTests {
             double a = i * Math.PI / 3.0D;
             AoeUnitEntity w = unit(h, UnitType.WITCH, o, 5, new BlockPos(12 + (int) Math.round(Math.cos(a) * 3), 1, 12 + (int) Math.round(Math.sin(a) * 3)));
             w.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+            w.setStance(UnitStance.PASSIVE);                                      // chỉ thử hút vàng, không đi đánh
             ws.add(w);
         }
         int g0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
