@@ -106,7 +106,8 @@ public final class AiBrain {
     private final AiPlayers.Entry entry;
     AiLevel level;
     private final Random rnd;
-    private long born = -1;
+    private long born;
+    private boolean started;
     @Nullable BlockPos home;
     private final List<UUID> attackers = new ArrayList<>();
     @Nullable private BlockPos attackTarget;
@@ -134,7 +135,7 @@ public final class AiBrain {
         ServerLevel lv = server.overworld();
         if (DefeatData.isDefeated(server, id)) return;
         long now = lv.getGameTime();
-        if (born < 0) born = now;
+        if (!started) { started = true; born = now; }
         long secs = (now - born) / 20L;
         thinks++;
         Civ civ = Owners.civ(server, id);
@@ -152,6 +153,13 @@ public final class AiBrain {
         Map<String, Integer> have = AreaRegistry.countByOwner(lv, id);
         int age = PlayerTechData.get(server).age(id);
 
+        if (thinks % 20 == 2) {                                               // gỡ lỗi: tình trạng công trường + dân
+            StringBuilder sb = new StringBuilder("sites:");
+            for (ConstructionSiteBlockEntity cs : sites) sb.append(" [").append(cs.debug()).append("]");
+            sb.append(" vils:");
+            for (VillagerUnit v : vils) sb.append(" ").append(v.getProfession()).append(v.getBuildSite() != null ? "@b" + (int) Math.sqrt(v.blockPosition().distSqr(v.getBuildSite())) + (v.isBuildingNow() ? "!" : "") : "").append("/a").append(v.getActivity());
+            note(sb.toString());
+        }
         assignBuilders(lv, vils, sites);
         assignJobs(server, lv, vils, now);
         trainVillagers(server, tc, vils, mine);
@@ -751,7 +759,7 @@ public final class AiBrain {
     }
 
     /** GameTest: coi như đã qua `secs` giây kể từ khi AI bắt đầu (để thử tấn công / lên đời mà không phải đợi). */
-    public void ageBy(long secs) { if (born >= 0) born -= secs * 20L; }
+    public void ageBy(long secs) { born -= secs * 20L; }
 
     public static Entity entity(ServerLevel lv, UUID u) { return lv.getEntity(u); }
 }

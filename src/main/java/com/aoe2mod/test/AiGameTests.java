@@ -137,7 +137,7 @@ public class AiGameTests {
             for (VillagerUnit v : vs) if (v.getProfession() != Profession.IDLE || v.getBuildSite() != null) working++;
             var td = PlayerTechData.get(s);
             AiBrain b = AiBrain.get(o);
-            String log = b == null ? "" : " log=" + b.log;
+            String log = b == null ? "" : " log=" + b.log.subList(Math.max(0, b.log.size() - 10), b.log.size());
             h.assertTrue(vs.size() >= v0 + 4, civ + ": AI chưa huấn luyện thêm dân (" + vs.size() + "/" + (v0 + 4) + ")" + log);
             h.assertTrue(working >= vs.size() - 2, civ + ": dân rảnh việc quá nhiều (" + working + "/" + vs.size() + ")" + log);
             h.assertTrue(gathered[0], civ + ": chưa có dân nào thu được tài nguyên" + log);
@@ -180,11 +180,11 @@ public class AiGameTests {
         h.succeedWhen(() -> {
             if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
             AiBrain b = AiBrain.get(o);
-            h.assertTrue(b.wave() >= 1, "AI chưa phát động đợt tấn công nào: " + b.log);
+            h.assertTrue(b.wave() >= 1, "AI chưa phát động đợt tấn công nào: " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
             OwnedBlockEntity house = BuildingHealth.at(h.getLevel(), target);
             if (house != null && hp0[0] < 0) hp0[0] = house.getMaxHp();
             h.assertTrue(house == null || house.isRemoved() || house.getHp() < house.getMaxHp(),
-                    "công trình địch chưa bị đánh (" + (house == null ? "?" : house.getHp() + "/" + house.getMaxHp()) + ") " + b.log);
+                    "công trình địch chưa bị đánh (" + (house == null ? "?" : house.getHp() + "/" + house.getMaxHp()) + ") " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
         });
     }
 

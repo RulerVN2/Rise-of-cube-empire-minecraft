@@ -254,6 +254,9 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     /** Đang bị vướng (có thứ đứng trong móng) trong lần kiểm tra gần nhất. */
     public boolean isBlocked() { return waited > 0; }
 
+    /** Gỡ lỗi (AI / test): tình trạng công trường. */
+    public String debug() { return building() + " layer " + layer + " timer " + buildTimer + " builders " + builders + " waited " + waited + " need " + needBuilders + " fin " + finished; }
+
     private void finish(ServerLevel level, Building b) {
         finished = true;
         BlockState core = ModBlocks.AREAS.get(b.core).get().defaultBlockState();
