@@ -2383,3 +2383,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mỗi người chơi bắt đầu với 1 Knight (Human) hoặc Mounted Crossbowman (Nomad) thay cho Scout Cavalry.
 - Test: bỏ test archer / skirmisher / fire lancer; test dùng Hirdman / Archer nay dùng Militia / Crossbowman.
 - Kiểm: bắt đầu ván, xem lính khởi đầu; Barracks / Stable / Siege Workshop huấn luyện bình thường; mở cây công nghệ civ.
+
+## v522 — Dọn mã chết hải quân (CHƯA CHẠY TRONG GAME)
+- Bỏ xử lý sát thương tàu (CombatEvents), giá Shipwright và tốc độ / giáp tàu (MilTech), bản đồ nâng cấp tàu (Techs, CheatEvents, OwnedBlockEntity). Không đổi hành vi với Human / Nomad.
+- Kiểm: nghiên cứu công nghệ, lệnh cheat research all vẫn chạy.

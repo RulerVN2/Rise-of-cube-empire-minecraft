@@ -115,7 +115,7 @@ public final class Techs {
         mil(AreaKind.UNIVERSITY, "sappers", 2, 400, 200, 0, 10, null);
         mil(AreaKind.UNIVERSITY, "conscription", 3, 150, 0, 150, 60, null);
         mil(AreaKind.UNIVERSITY, "spies", 3, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
-        // Dock (v414, Naval Overhaul): một công nghệ nâng cả ba dòng tàu chiến (xem resolve / navalLines)
+        
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
         univ("ballistics", 2, 0, 300, 175, 60, null);
         univ("treadmill_crane", 2, 300, 200, 0, 50, null);
@@ -150,20 +150,7 @@ public final class Techs {
         return out;
     }
 
-    /** Đơn vị hiện đại nhất của dòng lính `unit` theo các công nghệ đã nghiên cứu. */
-    private static final Map<String, String> NAVAL_MEDIUM = Map.of("galley", "war_galley", "fire_galley", "fire_ship", "hulk", "war_hulk");
-    private static final Map<String, String> NAVAL_HEAVY = Map.of("war_galley", "galleon", "war_hulk", "carrack");     // v427: Fast Fire Ship / Dragon Ship là nâng cấp riêng (up bên dưới) để civ có thể thiếu
-
-    /** Các đơn vị cần đổi sang đời mới khi nghiên cứu xong công nghệ tàu chiến `techId` (rỗng nếu không phải). */
-    public static List<String> navalLines(String techId) {
-        if (techId.equals("medium_warships")) return List.of("galley", "fire_galley", "hulk");
-        if (techId.equals("heavy_warships")) return List.of("galley", "fire_galley", "hulk", "war_galley", "war_hulk");
-        return List.of();
-    }
-
     public static String resolve(Set<String> have, String unit) {
-        if (have.contains("medium_warships") && NAVAL_MEDIUM.containsKey(unit)) unit = NAVAL_MEDIUM.get(unit);
-        if (have.contains("heavy_warships") && NAVAL_HEAVY.containsKey(unit)) unit = NAVAL_HEAVY.get(unit);
         boolean changed = true;
         while (changed) {
             changed = false;

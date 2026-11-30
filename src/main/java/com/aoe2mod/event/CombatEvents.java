@@ -131,49 +131,8 @@ public class CombatEvents {
         }
     }
 
-    /**
-     * v414 Hải quân - tam giác khắc chế (bảng thử: tools ngoài mod, tt/naval_balance.py): Fire > Galley (x2.0), Hulk > Fire (x1.5), Galley > Hulk (x1.75, xem onShipArrow).
-     * Tàu lửa phun lửa mỗi đòn (chỉ là hiệu ứng: tàu ở trên nước nên không bị cháy).
-     */
-    @SubscribeEvent
-    public static void onShipMelee(LivingHurtEvent event) {
-        if (!(event.getSource().getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity sa) || event.getSource().getDirectEntity() != sa || !sa.isShip()) return;
-        LivingEntity target = event.getEntity();
-        boolean fire = sa.getUnit().tags.contains("ship_fire");
-        if (fire) com.aoe2mod.entity.ShotFx.fireJet(sa, target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D));
-        if (!(target instanceof com.aoe2mod.entity.AoeUnitEntity st) || !st.isShip()) return;
-        if (sa.getUnit().tags.contains("ship_camara") && (st.getUnit().tags.contains("ship_fishing") || st.getUnit().tags.contains("ship_transport"))) bonus(event, 2.0F);   // v433 Camara: x2 lên tàu cá / tàu vận tải
-        if (fire && st.getUnit().tags.contains("ship_ranged")) bonus(event, 2.0F);
-        if (fire && sa.ownerHasTech("siphons")) bonus(event, 1.3F);      // v425 Siphons: lửa mạnh hơn 30%
-        if (sa.getUnit().tags.contains("ship_hulk") && st.getUnit().tags.contains("ship_fire")) bonus(event, 1.5F);
-    }
 
-    /** v425 Incendiaries: Fire Ship chìm thì nổ, gây sát thương lan cho tàu địch trong 4 block (không làm chìm dây chuyền quá mạnh: 4 sát thương / tàu). */
-    @SubscribeEvent
-    public static void onFireShipDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity fs) || !fs.isShip() || !fs.getUnit().tags.contains("ship_fire")) return;
-        if (!(fs.level() instanceof net.minecraft.server.level.ServerLevel sl) || !fs.ownerHasTech("incendiaries")) return;
-        java.util.UUID owner = fs.getOwnerUUID().orElse(null);
-        for (com.aoe2mod.entity.AoeUnitEntity o : sl.getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, fs.getBoundingBox().inflate(4.0D), x -> x != fs && x.isShip() && x.isAlive())) {
-            if (!com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), owner, o)) continue;
-            o.hurt(sl.damageSources().explosion(fs, fs), 4.0F);
-        }
-        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, fs.getX(), fs.getY() + 0.5D, fs.getZ(), 30, 1.2D, 0.4D, 1.2D, 0.02D);
-    }
 
-    /** v414: tàu bắn tên (Galley line) gây thêm sát thương lên dòng Hulk. */
-    @SubscribeEvent
-    public static void onShipArrow(LivingHurtEvent event) {
-        if (!(event.getSource().getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity sh) || !(event.getSource().getDirectEntity() instanceof AbstractArrow)) return;
-        if (!sh.getUnit().tags.contains("ship_ranged")) return;
-        if (event.getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity st && st.getUnit().tags.contains("ship_hulk")) bonus(event, 1.75F);
-        // Longship (v421): +9 / +11 sát thương lên tàu (AoE2, thang mod x0,5), cộng dồn từ cả mũi chính và 3 mũi phụ
-        if (sh.getUnit().tags.contains("ship_longship") && event.getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity ts && ts.isShip() && event.getAmount() > 0.0F
-                && event.getSource().getDirectEntity() instanceof AbstractArrow ar) {
-            float flat = ar.getBaseDamage() <= 0.6D ? 1.0F : (sh.getUnit().id.startsWith("elite_") ? 5.5F : 4.5F);
-            bonus(event, 1.0F + flat / event.getAmount());
-        }
-    }
 
     /** Đơn vị riêng của các civ (trừ Samurai): mục tiêu của bonus Samurai. */
     private static final java.util.Set<String> UNIQUE_IDS = java.util.Set.of("longbowman", "elite_longbowman", "mangudai", "elite_mangudai", "throwing_axeman",

@@ -64,13 +64,6 @@ public final class MilTech {
         c = c.clone();
         c[0] = Math.max(0, c[0] - foodDiscount(item, techs));
         c[2] = gold(item, c[2], techs);
-        if (techs.contains("shipwright") && QueueItems.tech(item) == null) {          // v425 Shipwright: tàu rẻ hơn 20% Gỗ, đóng nhanh hơn 54%
-            com.aoe2mod.unit.UnitType ut = com.aoe2mod.unit.UnitType.byId(item);
-            if (ut != null && ut.tags.contains("ship")) {
-                c[1] = (int) Math.round(c[1] * 0.8D);
-                c[4] = (int) Math.max(1, Math.round(c[4] / 1.54D));
-            }
-        }
         return c;
     }
 
@@ -165,12 +158,6 @@ public final class MilTech {
         if ((foot || tags.contains("skirmisher")) && t.contains("yeomen")) range += 2.0D;   // v325: cả Skirmisher
         if (unit.equals("elite_throwing_axeman")) range += 3.0D;
         if (mountedCrossbow(unit) && t.contains("cranequins")) { armor += 2.0D; meleeArmor += 1.0D; }      // v377: Cranequins chỉ nâng giáp (như Parthian Tactics của Kỵ cung): +2 giáp xuyên, +1 giáp cận chiến   // không phải tech: Elite Throwing Axeman tầm 6 ô (thường 5 ô) theo Update 185872
-        if (tags.contains("ship")) {                                        // v425 Hải quân: Carvel Hull / Clinker (tốc độ), Careening / Dry Dock (giáp xuyên)
-            if (t.contains("carvel_hull")) speed += 0.10D;
-            if (t.contains("clinker_construction")) speed += 0.10D;
-            if (t.contains("careening")) armor += 0.5D;
-            if (t.contains("dry_dock")) armor += 0.5D;
-        }
         if (tags.contains("siege") && !tags.contains("siege_trebuchet") && t.contains("drill")) speed += 0.50D;
         if (tags.contains("siege") && t.contains("furor_celtica")) hp += com.aoe2mod.unit.UnitType.byId(unit).health * 0.40D;   // Furor Celtica: +40% máu cho vũ khí công thành
         return new Total(hp, speed, armor, range, rate, acc, meleeArmor);

@@ -125,7 +125,6 @@ public class CheatEvents {
             PlayerTechData.setAge(server, p.getUUID(), Age.IMPERIAL.ordinal());
             for (Tech t : Techs.ALL) if (!t.isAge()) PlayerTechData.addTech(server, p.getUUID(), t.id());
             for (Tech t : Techs.ALL) if (t.isUpgrade()) UnitUpgrades.convertAll(server, p.getUUID(), t.from());
-            for (String line : Techs.navalLines("heavy_warships")) UnitUpgrades.convertAll(server, p.getUUID(), line);
             UnitUpgrades.refreshAll(server, p.getUUID());
             src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.research_all"), true);
             return 1;
@@ -138,7 +137,6 @@ public class CheatEvents {
         PlayerTechData.complete(server, p.getUUID(), t);
         if (t.isUpgrade()) UnitUpgrades.convertAll(server, p.getUUID(), t.from());
         else if (t.isSmith()) UnitUpgrades.refreshAll(server, p.getUUID());
-        for (String line : Techs.navalLines(t.id())) UnitUpgrades.convertAll(server, p.getUUID(), line);
         src.sendSuccess(() -> Component.translatable("message.aoe2.tech.researched", com.aoe2mod.tech.QueueItems.techName(t)), true);
         return 1;
     }
