@@ -96,7 +96,7 @@ public class CommandScreen extends Screen {
     }
 
     private static Building[] tabList() {
-        return java.util.Arrays.stream(Building.values()).filter(b -> military(b) == (buildTab == 1) && !superseded(b) && !civLacks(b)).toArray(Building[]::new);
+        return java.util.Arrays.stream(Building.values()).filter(b -> !b.isWall() && !b.core.isGate() && !superseded(b) && !civLacks(b)).toArray(Building[]::new);
     }
 
     /** Công trình cũ đã được nâng cấp thì ẩn khỏi menu xây (công trình đã xây vẫn còn): Watch Tower -> Guard Tower -> Keep, Stone Wall -> Fortified Wall. */
@@ -108,8 +108,9 @@ public class CommandScreen extends Screen {
 
     private static boolean superseded(Building b) {
         return switch (b) {
-            case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");
-            case GUARD_TOWER -> ClientTech.techs.contains("keep");
+            case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");      // v595: tháp gộp 1 ô, chỉ hiện bản của bậc đã nghiên cứu
+            case GUARD_TOWER -> !ClientTech.techs.contains("guard_tower") || ClientTech.techs.contains("keep");
+            case KEEP -> !ClientTech.techs.contains("keep");
             case STONE_WALL -> ClientTech.techs.contains("fortified_wall");
             default -> false;
         };
@@ -424,7 +425,6 @@ public class CommandScreen extends Screen {
         if (rts() && !builtForBuilding) {
             layoutBuildGrid();
             int vx = gridX() + bgCols * bgCell + 3;
-            addTabButtons(vx, y0 + 50, 22, 11, villagerWidgets, true);
             {
                 villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0, 22, "stop", Component.translatable("gui.aoe2.panel.stop"),
                         Component.translatable("gui.aoe2.panel.stop.tip"), b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1))));
@@ -450,8 +450,6 @@ public class CommandScreen extends Screen {
             // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
             buildButton = addRenderableWidget(new IconButton(4, civY(), BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL), Component.translatable("gui.aoe2.build.tab.civil"), Component.translatable("gui.aoe2.command.build"),
                     Component.translatable("gui.aoe2.command.build_tip"), b -> toggleBuild(0)));
-            milButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD), Component.translatable("gui.aoe2.build.tab.military"), Component.translatable("gui.aoe2.command.build_mil"),
-                    Component.translatable("gui.aoe2.command.build_mil_tip"), b -> toggleBuild(1)));
             // v440: command block ở góc trên phải ngoài cùng: về phòng chờ (xem bản đồ, chat); trận vẫn chạy, đóng thì quay lại đây
             addRenderableWidget(new IconButton(rowX(0), 4, BTN, "lobby", Component.translatable("gui.aoe2.lobby.button"),
                     Component.translatable("gui.aoe2.lobby.button_tip"), b -> ClientMatch.openLobbyPeek(this)));
@@ -788,7 +786,7 @@ public class CommandScreen extends Screen {
     private void drawPopup(GuiGraphics g, int mx, int my) {
         int x0 = popX(), y0 = popY();
         g.fill(x0, y0, x0 + popW(), y0 + popH(), 0xB0140C06);
-        g.drawString(font, Component.translatable(buildTab == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military"), x0 + 4, y0 + 3, 0xFFE9C46A, true);
+        g.drawString(font, Component.translatable("gui.aoe2.build.tab.civil"), x0 + 4, y0 + 3, 0xFFE9C46A, true);
         boolean hx = overPopClose(mx, my);
         int xr = x0 + popW() - 3;
         g.fill(xr - 11, y0 + 1, xr, y0 + 12, hx ? 0xFFB03030 : 0xFF4A2020);

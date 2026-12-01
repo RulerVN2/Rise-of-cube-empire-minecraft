@@ -171,7 +171,7 @@ public final class VanillaIcons {
         HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
         NOMAD_HEAD.put("summoner", "summoner");
-        HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");      // The Horde (ảnh đầu GPT)
+        HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (ảnh đầu GPT)
         HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
         HORDE_HEAD.put("slime_small", "slime");
@@ -220,6 +220,7 @@ public final class VanillaIcons {
         for (String u : new String[]{"battering_ram", "capped_ram"})
             FACE_NOMAD.put(u, new Face(new ResourceLocation("minecraft", "textures/entity/illager/ravager.png"), Kind.RAVAGER, 128, 128, null));
         FACE_HORDE.put("villager", art("zombie_worker", Kind.HUMANOID, null));
+        FACE_HORDE.put("zombie", new Face(new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png"), Kind.HUMANOID, 64, 64, null));
         for (String u : new String[]{"husk", "skeleton_archer", "zombie_brute"})
             FACE_HORDE.put(u, new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/" + u + ".png"), Kind.HUMANOID, 64, 64, null));
         FACE_HORDE.put("witch", art("witch", Kind.VILLAGER, null));
@@ -290,7 +291,7 @@ public final class VanillaIcons {
 
     // v594: icon đơn vị = chân dung render từ chính renderer (textures/gui/portrait/<id>.png, 64x64, đã bỏ ô chọn xanh).
     private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
-            "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "iron_golem", "knight", "mangonel",
+            "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "summoner", "swordman", "villager",
             "witch", "zombie_brute");
     private static final Map<String, ResourceLocation> PORTRAIT_TEX = new HashMap<>();

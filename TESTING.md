@@ -2772,3 +2772,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v594
 - Icon đơn vị Human/Nomad/Horde dùng chân dung render (textures/gui/portrait, 24 ảnh, đã bỏ ô xanh); Slave/Zombie Worker và đơn vị thiếu ảnh giữ icon mặt cũ. Chưa chạy game: kiểm tra kích thước/độ rõ ở thanh huấn luyện và bảng thông tin.
+
+## v595
+- Horde: Zombie vanilla (id `zombie`) là tier 1 ở Barracks (50 vàng, 1 chỗ ở, tuổi 0); Husk lên tier 2 (tuổi 1). Zombie Worker vẽ bằng khung + skin Zombie Villager vanilla.
+- Skeleton Archer cầm cung vanilla `minecraft:bow`.
+- Menu xây gộp 1 trang (bỏ nút Dân sự/Quân sự); Tường và Cổng ẩn khỏi menu (code vẫn còn, sẽ xoá riêng); tháp chỉ 1 ô: Watch -> Guard (sau tech guard_tower) -> Keep (sau tech keep).
+- Chưa chạy game: kiểm tra Zombie Worker (nhất là mũ/tóc, tay), cung vanilla kéo dây, menu xây.

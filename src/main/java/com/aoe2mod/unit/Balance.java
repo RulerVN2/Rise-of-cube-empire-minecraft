@@ -62,7 +62,8 @@ public final class Balance {
         s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.9, 30, 20, Arm.MEDIUM, 0);
         s("summoner", 140, 20, 2, 28, 2, 22, 0.25, Atk.MAGIC,  2.4, 30, 0,  Arm.UNARMORED, 0);
         // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn
-        s("husk",            75,  0, 1, 14, 0, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
+        s("zombie",          50,  0, 1, 12, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // Horde tier 1 (Barracks), vanilla Zombie
+        s("husk",            75,  0, 1, 14, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
         s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)

@@ -109,6 +109,7 @@ public final class UnitArt {
     public static ResourceLocation vanillaZombieSkin(AoeUnitEntity e) {
         if (!com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;   // v588: theo id lính, không phụ thuộc civ của chủ
         return switch (e.getUnit().id) {
+            case "zombie" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
             case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             default -> null;
@@ -132,6 +133,12 @@ public final class UnitArt {
                 : art("worker", Frame.VILLAGER).skin();
         if ("nomad".equals(civ)) return new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/slave_lumberjack_skin.png"); // v593: Pillager lumberjack (CC BY 4.0)
         return null;
+    }
+
+    /** v595: Zombie Worker (Horde) = khung + skin Zombie Villager vanilla; null nếu không phải Horde hoặc tắt chế độ vanilla. */
+    public static ResourceLocation zombieVillagerSkin(String civ) {
+        if (!"horde".equals(civ) || !com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;
+        return new ResourceLocation("minecraft", "textures/entity/zombie_villager/zombie_villager.png");
     }
 
     /** The Horde: Zombie Worker vẽ bằng khung Zombie với skin riêng; null nếu không phải Horde. */

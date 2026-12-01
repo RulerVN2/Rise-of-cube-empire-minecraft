@@ -1118,7 +1118,7 @@ _U = [
     ("summoner", "Summoner", "Triệu Hồi Sư", "monk_staff", None, "NONE", 16, .23, 0, 0, 0, 0),
     ("iron_golem", "Iron Golem", "Người Sắt", "", None, "NONE", 120, .20, 0, 9.0, 0, 0),   # Human unique: cận chiến rất nặng, projDamage = sát thương mỗi đòn (như tàu cận chiến)
     # The Horde (lát 2)
-    ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "skeleton_bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
+    ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "minecraft:bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
     ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
     ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
     ("witch", "Witch", "Phù Thủy", "witch_flask", None, "JAVELIN", 18, .25, 32, 1.8, 1.2, 3),

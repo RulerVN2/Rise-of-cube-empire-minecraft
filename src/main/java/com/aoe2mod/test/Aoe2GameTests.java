@@ -1120,7 +1120,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void hordeSimpleUnitsWork(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
-        String[][] rows = {{"skeleton_archer", "skeleton_bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}, {"zombie_brute", "brute_warhammer", "CRYPT"}};
+        String[][] rows = {{"skeleton_archer", "minecraft:bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}, {"zombie_brute", "brute_warhammer", "CRYPT"}};
         int i = 0;
         for (String[] r : rows) {
             h.assertTrue(horde.has(r[0]) && !hu.has(r[0]) && !no.has(r[0]), "phân phe sai: " + r[0]);

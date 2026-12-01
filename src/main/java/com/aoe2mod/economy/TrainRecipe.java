@@ -22,7 +22,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> BARRACKS = List.of(
             b("swordman"), b("ashigaru"), b("field_medic"),  // Human
             b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
-            b("husk"), b("skeleton_archer"));                                      // The Horde
+            b("zombie"), b("husk"), b("skeleton_archer"));                                      // The Horde
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"), b("creeper"));

@@ -59,6 +59,7 @@ public final class UnitPortrait {
     /** === CHỈNH Ở ĐÂY: góc camera, zoom và độ cao khung cho từng loại mob. === */
     public static final Map<String, Profile> PROFILES = new HashMap<>();
     static {
+        PROFILES.put("zombie", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
         PROFILES.put("husk", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
     }
 

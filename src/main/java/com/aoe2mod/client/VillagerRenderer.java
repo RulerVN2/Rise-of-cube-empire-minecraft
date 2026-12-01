@@ -15,6 +15,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     private final VillagerModel zombieModel;
     private final VillagerModel villagerModel;
+    private final VillagerModel zombieVillagerModel;     // v595: Zombie Worker = Zombie Villager vanilla
 
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
@@ -22,6 +23,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
         ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
         this.villagerModel = vr == null ? null : new VillagerModel(vr);
         UnitArt.villagerOk = vr != null;
+        this.zombieVillagerModel = new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE_VILLAGER));
         this.addLayer(new TeamBandLayer<>(this, true));
     }
 
@@ -29,7 +31,8 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     @Override
     public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
-        this.model = villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;   // Horde: khung Zombie (Zombie Worker)
+        this.model = UnitArt.zombieVillagerSkin(entity.civId()) != null ? zombieVillagerModel
+                : villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);
         } finally {
@@ -39,7 +42,8 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
-        ResourceLocation skin = UnitArt.villagerSkin(entity.civId());
+        ResourceLocation skin = UnitArt.zombieVillagerSkin(entity.civId());
+        if (skin == null) skin = UnitArt.villagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.zombieWorkerSkin(entity.civId());
         return skin != null ? skin : TEXTURE;
     }
