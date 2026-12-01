@@ -975,6 +975,16 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v571: bộ icon lệnh và trạng thái mới có đủ file 32x32. */
+    @GameTest(template = EMPTY)
+    public static void commandIconsArePresent(GameTestHelper h) {
+        for (String k : new String[]{"move", "attack", "stop", "hold", "patrol", "rally", "build", "repair", "gather", "return", "train", "research", "cancel", "melee_up", "armor_up", "ranged_up", "speed_up", "autocast", "idle"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/cmd/" + k + ".png") != null, "thiếu icon lệnh " + k);
+        for (String k : new String[]{"wood", "gold", "population", "idle_worker", "army"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/status/" + k + ".png") != null, "thiếu icon trạng thái " + k);
+        h.succeed();
+    }
+
     /** v570: khung RoN và ảnh thu nhỏ công trình có đủ file; ánh xạ chỉ trỏ tới công trình có thật. */
     @GameTest(template = EMPTY)
     public static void hudArtIsPresent(GameTestHelper h) {

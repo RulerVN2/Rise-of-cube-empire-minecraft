@@ -27,6 +27,10 @@ public final class ResourceHud {
 
     /** v366: icon tài nguyên là item vanilla: thức ăn = thịt bò, gỗ = oak log, vàng = gold ingot, đá = cobblestone. */
     public static void draw(net.minecraft.client.gui.GuiGraphics g, int ordinal, int x, int y, int size) {
+        if (ordinal == 1 || ordinal == 2) {                                   // v571: gỗ và vàng dùng icon pixel art của HUD (textures/gui/hud/status)
+            g.blit(new ResourceLocation(Aoe2Mod.MODID, "textures/gui/hud/status/" + (ordinal == 1 ? "wood" : "gold") + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+            return;
+        }
         if (STACKS == null) STACKS = new net.minecraft.world.item.ItemStack[] {
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF),
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG),

@@ -35,11 +35,31 @@ public class IconButton extends Button {
         g.blit(tex(key), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 
+    private static final ResourceLocation FRAME = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame.png");
+    private static final ResourceLocation FRAME_SEL = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame_selected.png");
+
+    /** Khung ô nút RoN: thường 88x88, sáng (96x96, tràn 1 pixel mỗi phía) khi rê chuột hoặc đang chọn. */
+    public static void frame(GuiGraphics g, int x, int y, int size, boolean selected) {
+        if (selected) {
+            int sel = Math.round(size * 96F / 88F), off = (sel - size) / 2;
+            g.blit(FRAME_SEL, x - off, y - off, sel, sel, 0, 0, 96, 96, 96, 96);
+        } else g.blit(FRAME, x, y, size, size, 0, 0, 88, 88, 88, 88);
+    }
+
     public void setIconActive(boolean a) { active2 = a; }
 
     @Override
     public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         boolean hov = isHoveredOrFocused();
+        if (stack.isEmpty()) {                                               // v571: nút chỉ có biểu tượng dùng khung Reign of Nether (GPL-3.0)
+            int x = getX(), y = getY(), w = Math.min(width, height);
+            g.fill(x, y, x + width, y + height, hov ? 0xFF3A2C16 : 0xFF14100A);
+            int in = Math.round(w * 3F / 22F);
+            draw(g, iconKey(), x + in, y + in, w - 2 * in);
+            frame(g, x, y, w, hov);
+            if (!active2) g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0x88000000);
+            return;
+        }
         HudSkin.button(g, getX(), getY(), getX() + width, getY() + height, hov, hov && org.lwjgl.glfw.GLFW.glfwGetMouseButton(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), 0) == 1);
         if (!stack.isEmpty()) {
             g.pose().pushPose();
