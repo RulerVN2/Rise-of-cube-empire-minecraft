@@ -27,3 +27,7 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 ## MusketMod (MIT)
 - Tác giả: ewewukek. Nguồn: https://github.com/ewewukek/mc-musketmod . Copyright (c) 2021 ewewukek; giấy phép MIT (toàn văn trong repo gốc, giữ nguyên thông báo bản quyền).
 - Dùng: model và texture súng hoả mai (`musket`) và súng nòng loe (`blunderbuss`) làm vũ khí của Ashigaru và Hand Cannoneer (`models/item/mm_*.json`, `textures/item/mm_*.png`); tiếng bắn `musket_fire.ogg`, `blunderbuss_fire.ogg`. Theo `credits.txt` của họ, các âm này dựa trên nguồn CC0 (freesound: straget 410552, unfa 609588...).
+
+## Spartan Weaponry (Apache-2.0)
+- Nguồn: https://github.com/Spartan-Weaponry (mod Spartan Weaponry, trang Modrinth / CurseForge). Giấy phép Apache-2.0 (toàn văn trong repo gốc); đã sửa: đổi tên tệp, bỏ phần thuộc tính, đặt vào namespace `aoe2`.
+- Dùng: texture `stone_spear` (làm `raider_spear`) và `stone_battleaxe` (làm `axeman_battleaxe`), cùng bảng hiển thị trong tay của model `spear` và `battleaxe`.

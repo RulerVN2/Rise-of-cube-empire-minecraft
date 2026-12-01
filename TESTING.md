@@ -2713,3 +2713,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v578 — Xoá hẳn đơn vị cũ và Hand Cannoneer (CHƯA CHẠY TRONG GAME)
 - Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Hand Cannoneer. Gỡ công thức huấn luyện Militia / Monk / Hand Cannoneer, chỉ số cân bằng của Hand Cannoneer, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Summoner / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
 - Test dùng Swordman thay cho Militia. Giữ lại: item vũ khí / giáp / khiên của các đơn vị này (bộ giáp `man_at_arms`, `knight` vẫn dùng cho Swordman / Knight), chuỗi lang, và vài chuỗi id nằm trong bảng (UnitPop, BaseArmor, icon). Không ảnh hưởng chơi. `/aoe2 cheat spawnall` và `/aoe2chandung` chỉ còn đơn vị đang dùng. Map Builder không thay đổi.
+
+## v579 — Raider cầm giáo, Axeman cầm battle axe (Spartan Weaponry) (CHƯA CHẠY TRONG GAME)
+- Item mới `raider_spear` (SwordItem đá, chỉ số như stone_sword cũ) và `axeman_battleaxe` (AxeItem sắt, như iron_axe cũ); texture đá của Spartan Weaponry, model dùng bảng hiển thị gốc (giáo phóng khoảng 2 lần). Raider chuyển sang nhóm đòn đâm giáo trong `melee_poses.json`. Chỉ hai vũ khí này, theo yêu cầu.
+- Chưa kiểm: kích thước / góc cầm giáo trên khung Illager, đuốc tay trái của Raider có vướng giáo không, animation đâm. Map Builder không thay đổi.

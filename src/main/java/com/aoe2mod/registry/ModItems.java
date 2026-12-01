@@ -41,6 +41,12 @@ public class ModItems {
     private static final Supplier<Ingredient> WOOD = () -> Ingredient.of(ItemTags.PLANKS);
     private static final Supplier<Ingredient> IRON = () -> Ingredient.of(Items.IRON_INGOT);
 
+    // v579: vũ khí Nomad lấy hình từ Spartan Weaponry (Apache-2.0). Chỉ số tương đương stone_sword / iron_axe cũ.
+    public static final RegistryObject<Item> RAIDER_SPEAR = ITEMS.register("raider_spear",
+            () -> new SwordItem(net.minecraft.world.item.Tiers.STONE, 3, -2.4F, new Item.Properties()));
+    public static final RegistryObject<Item> AXEMAN_BATTLEAXE = ITEMS.register("axeman_battleaxe",
+            () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
+
     // ================= BARRACKS =================
     // ---- Dark Age
     public static final RegistryObject<Item> MILITIA_MACE = ITEMS.register("militia_mace",

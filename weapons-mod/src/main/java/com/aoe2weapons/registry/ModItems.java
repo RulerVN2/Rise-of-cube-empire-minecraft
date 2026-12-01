@@ -24,6 +24,8 @@ public class ModItems {
     private static final Supplier<Ingredient> WOOD = () -> Ingredient.of(ItemTags.PLANKS);
     private static final Supplier<Ingredient> IRON = () -> Ingredient.of(Items.IRON_INGOT);
 
+    public static final RegistryObject<Item> RAIDER_SPEAR = ITEMS.register("raider_spear",
+            () -> new SwordItem(net.minecraft.world.item.Tiers.STONE, 3, -2.4F, new Item.Properties()));
     public static final RegistryObject<Item> MILITIA_MACE = ITEMS.register("militia_mace",
             () -> new SwordItem(ModTiers.MILITIA, 3, -2.4F, new Item.Properties()));
     static { registerShield("militia_shield", ModArmorMaterials.MILITIA, 240, WOOD); }
