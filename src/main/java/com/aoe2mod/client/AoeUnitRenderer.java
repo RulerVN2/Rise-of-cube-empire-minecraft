@@ -36,6 +36,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         this.addLayer(new UnitHandLayer(this, ctx.getItemInHandRenderer()));
         // Đơn vị đã có bản vẽ mới thì bỏ khối riêng và giáp cũ (bản vẽ mới đã gồm trang phục)
         this.addLayer(new GatedLayer(this, new ExtraGearLayer(this, ctx.bakeLayer(ExtraGearLayer.LAYER))));
+        this.addLayer(new ProfessionOverlayLayer(this));
         this.addLayer(new TeamBandLayer<>(this, false));
         this.addLayer(new GatedLayer(this, new HumanoidArmorLayer<>(this,
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
@@ -53,6 +54,19 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
             super.render(entity, yaw, partialTick, pose, buffer, light);
         } finally {
             this.model = zombieModel;
+        }
+    }
+
+    /** Lớp nghề vanilla (Villager): vẽ lại cùng khung với texture nghề trong suốt chồng lên skin nền. */
+    private static final class ProfessionOverlayLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> {
+        ProfessionOverlayLayer(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, AoeUnitModel> parent) { super(parent); }
+
+        @Override
+        public void render(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffer, int light,
+                           AoeUnitEntity e, float limbSwing, float limbSwingAmount, float partialTick, float age, float yaw, float pitch) {
+            UnitArt.Art art = UnitArt.of(e);
+            if (art == null || art.overlay() == null || e.isInvisible()) return;
+            renderColoredCutoutModel(getParentModel(), art.overlay(), pose, buffer, light, e, 1.0F, 1.0F, 1.0F);
         }
     }
 

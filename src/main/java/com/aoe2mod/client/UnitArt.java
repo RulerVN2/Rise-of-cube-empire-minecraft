@@ -17,7 +17,23 @@ public final class UnitArt {
 
     public enum Frame { ILLAGER, VILLAGER, GOLEM }
 
-    public record Art(String name, Frame frame, ResourceLocation skin) {}
+    /** overlay: lớp nghề vẽ chồng lên skin (texture vanilla của Villager), hoặc null. */
+    public record Art(String name, Frame frame, ResourceLocation skin, ResourceLocation overlay) {
+        public Art(String name, Frame frame, ResourceLocation skin) { this(name, frame, skin, null); }
+    }
+
+    private static final Map<String, Art> VAN_HUMAN = new HashMap<>();
+    private static final Map<String, Art> VAN_NOMAD = new HashMap<>();
+    private static final ResourceLocation VANILLA_VILLAGER = new ResourceLocation("minecraft", "textures/entity/villager/villager.png");
+
+    private static Art villager(String profession) {
+        return new Art("vanilla_" + profession, Frame.VILLAGER, VANILLA_VILLAGER,
+                new ResourceLocation("minecraft", "textures/entity/villager/profession/" + profession + ".png"));
+    }
+
+    private static Art illager(String mob) {
+        return new Art("vanilla_" + mob, Frame.ILLAGER, new ResourceLocation("minecraft", "textures/entity/illager/" + mob + ".png"));
+    }
 
     private static final Map<String, Art> HUMAN = new HashMap<>();
     private static final Map<String, Art> NOMAD = new HashMap<>();
@@ -44,6 +60,11 @@ public final class UnitArt {
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
         NOMAD.put("monk", art("summoner", Frame.ILLAGER));
+        // Thử nghiệm: texture vanilla (ClientConfig.VANILLA_UNIT_TRIAL)
+        VAN_HUMAN.put("swordman", villager("weaponsmith"));
+        VAN_HUMAN.put("field_medic", villager("cleric"));
+        VAN_NOMAD.put("axeman", illager("vindicator"));
+        VAN_NOMAD.put("crossbowman", illager("pillager"));
     }
 
     /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
@@ -54,7 +75,10 @@ public final class UnitArt {
     /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
     public static Art of(AoeUnitEntity e) {
         String civ = e.getCivId();
-        Art a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
+        Art a = null;
+        if (com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get())
+            a = "human".equals(civ) ? VAN_HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? VAN_NOMAD.get(e.getUnit().id) : null;
+        if (a == null) a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
         if (a == null && "witch".equals(e.getUnit().id)) a = art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         return a != null && frameOk(a.frame()) ? a : null;
     }

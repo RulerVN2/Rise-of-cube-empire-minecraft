@@ -2617,3 +2617,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khung `Building` nới Rộng/Sâu: House 7×7×5, Storage Pit 6×6×6, Mill 7×9×7, Barracks 10×10×11, Stable 10×9×8, Blacksmith 10×11×11, Keep 11×20×11, Crypt 10×13×10 (layerTicks 33 -> 23). Ô lõi dời tới (W/2, D/2) mới; mọi mẫu đã kiểm vừa khung, lõi trống, có blue_wool.
 - Số khối chưa đạt mục tiêu (do khung / lối đi): Farm House 160 / 330, Storage Pit 127 / 230, Governor Center 281 / 430, Tent 97 / 330, Loot Market 209 / 430, Bone House 161 / 330, Brew Station 239 / 430. Các công trình còn lại đạt.
 - `hordeFactionIsConsistent` kiểm 15 mẫu Horde với số khối mới. Map Builder không thay đổi.
+
+## v561 — Thử nghiệm texture vanilla thay skin riêng (CHƯA CHẠY TRONG GAME)
+- Bốn đơn vị dùng texture vanilla: Swordman (Human) = Villager + nghề weaponsmith, Field Medic (Human) = Villager + cleric, Axeman (Nomad) = Vindicator, Crossbowman (Nomad) = Pillager. Lớp nghề là texture vanilla trong suốt vẽ chồng lên `villager.png` (`ProfessionOverlayLayer`).
+- Tuỳ chọn client `vanillaUnitTrial` (config/aoe2-client.toml, mặc định true): đặt false để quay về skin riêng, so sánh hai bản trong game. Màu đội vẫn do TeamBandLayer và khiên nhuộm.
+- Chưa kiểm: lớp mũ (hat) của Villager với texture nghề, vị trí tay cầm vũ khí trên khung Villager, khả năng phân biệt từ camera RTS. Map Builder không thay đổi.

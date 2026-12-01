@@ -13,6 +13,7 @@ public class ClientConfig {
     public static final ForgeConfigSpec.IntValue UNIT_DRAW_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue FOG_SLOW;
     public static final ForgeConfigSpec.BooleanValue MELEE_TRAILS;
+    public static final ForgeConfigSpec.BooleanValue VANILLA_UNIT_TRIAL;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -40,6 +41,9 @@ public class ClientConfig {
         MELEE_TRAILS = b
                 .comment("Draw weapon swing trails on melee attacks (Better Combat style).")
                 .define("meleeTrails", true);
+        VANILLA_UNIT_TRIAL = b
+                .comment("Trial: Swordman, Field Medic (Human), Axeman and Crossbowman (Nomad) use vanilla Villager / Vindicator / Pillager textures (profession outfit) instead of the custom skins. Set false to compare with the custom skins.")
+                .define("vanillaUnitTrial", true);
         SPEC = b.build();
     }
 }
