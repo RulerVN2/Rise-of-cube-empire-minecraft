@@ -2590,3 +2590,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Vũ khí vanilla: Swordman, Knight, Cavalier: iron_sword + khiên; Axeman: iron_axe (bỏ khiên); Raider: stone_sword + đuốc (torch) tay trái. Cung / nỏ vẫn dùng vật phẩm riêng của mod vì có hệ số sát thương riêng.
 - Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Crossbowman, Raider, Summoner, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
 - Chưa làm: skin quái (Husk, Skeleton Archer, Zombie Brute, Zombie Worker, Creeper, Spider, Cave Spider, Slime), Witch, Iron Golem, ngựa và các máy công thành. Map Builder không thay đổi.
+
+## v556 — 7 công trình The Horde bản nâng cấp (CHƯA CHẠY TRONG GAME)
+- Nhập `The_Horde_7_Cong_Trinh_Nang_Cap` bằng `tools/import_schem.py <thư mục> Horde`: Hollow Hall 389 -> 705 khối, Crypt 191 -> 332, Swamp Nest 162 -> 209, Witch Hut 110 -> 144, Brew Station 85 -> 106, Storage Pit 61 -> 77, Bone House 48 -> 64. Năm công trình còn lại (Bone Pit, Spider Den, Ritual Circle, Blight Forge, Graveyard) giữ bản v554.
+- Bone House, Witch Hut, Storage Pit và Brew Station chưa đạt số khối mục tiêu (khung nhỏ, thể tích khung chỉ 80 / 245 / 125 / 175 ô). Muốn chi tiết hơn phải nới khung `Building`, việc đó đổi cả vùng chiếm chỗ nên cần bạn quyết.
+- Cần xem trong game: bậc thang đúng hướng, dải len xanh, lối vào hướng nam. Map Builder không thay đổi.
