@@ -4,11 +4,11 @@ import com.aoe2mod.economy.AreaKind;
 
 /** SINH TỰ ĐỘNG bởi tools/gen_buildings.py - đừng sửa tay. Lõi công trình luôn nằm ở giữa mặt nền (ô giữa, y=0). */
 public enum Building {
-    LUMBER_CAMP("lumber_camp", 6, 6, 6, AreaKind.LUMBER_CAMP, 0, 100, 0, 0, 42),
-    MINING_CAMP("mining_camp", 6, 6, 6, AreaKind.MINING_CAMP, 0, 100, 0, 0, 42),
-    MILL("mill", 7, 9, 7, AreaKind.MILL, 0, 100, 0, 0, 39),
+    LUMBER_CAMP("lumber_camp", 8, 7, 8, AreaKind.LUMBER_CAMP, 0, 100, 0, 0, 42),
+    MINING_CAMP("mining_camp", 8, 7, 8, AreaKind.MINING_CAMP, 0, 100, 0, 0, 42),
+    MILL("mill", 9, 10, 9, AreaKind.MILL, 0, 100, 0, 0, 39),
     TOWN_CENTER("town_center", 11, 12, 11, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
-    HOUSE("house", 7, 7, 5, AreaKind.HOUSE, 0, 25, 0, 0, 21),
+    HOUSE("house", 9, 9, 7, AreaKind.HOUSE, 0, 25, 0, 0, 21),
     BLACKSMITH("blacksmith", 10, 11, 11, AreaKind.BLACKSMITH, 0, 150, 0, 0, 45),
     MARKET("market", 15, 12, 11, AreaKind.MARKET, 0, 175, 0, 0, 50),
     SIEGE_WORKSHOP("siege_workshop", 15, 13, 13, AreaKind.SIEGE_WORKSHOP, 0, 200, 0, 0, 55),
@@ -26,7 +26,7 @@ public enum Building {
     // The Horde (thêm tay, không do gen_buildings.py sinh): mẫu khối từ tools/gen_horde_pack.py
     WITCH_HUT("witch_hut", 7, 13, 7, AreaKind.WITCH_HUT, 0, 100, 0, 0, 21),
     CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 0, 0, 23),
-    SWAMP_NEST("swamp_nest", 9, 6, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40);
+    SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40);
 
     public final String id;
     public final int width, height, depth;

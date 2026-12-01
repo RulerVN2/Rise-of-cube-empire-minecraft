@@ -2643,3 +2643,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Tribute (bảng ngoại giao) không còn đòi có Market: `MarketData.hasMarket` luôn true, phí cố định 30% (Banking / Coinage đã bỏ).
 - Chưa xoá mã chết: `Building.MARKET`, `AreaKind.MARKET`, `MarketData` (mua bán), `TradeCartEntity`, `MarketEvents` còn trong mã nhưng không còn đường nào xây Market. Nếu muốn dọn sạch thì làm ở bản riêng.
 - Test `newTechTreeIsConsistent` kiểm Market và bốn công nghệ không còn. Chưa kiểm trong game: bảng xây không còn Market, bảng ngoại giao cho tribute ngay. Map Builder không thay đổi.
+
+## v566 — Nhập bộ V3 (23 công trình) và nới khung (CHƯA CHẠY TRONG GAME)
+- Nhập `Rise_of_Cubic_Empire_V3_23_Full_39`: 7 Human, 6 Nomad, 9 Horde (nhà, kho, Mill, Swamp Nest, công trình quân sự và xưởng). Loot Market bị bỏ theo yêu cầu: Mill Nomad giữ mẫu cũ, chỉ dời vào khung mới (+1,+1) để lõi đúng tâm.
+- Khung `Building` mới: House 9,9,7; Lumber / Mining Camp 8,7,8; Mill 9,10,9; Swamp Nest 9,8,9. Mẫu chung và mẫu Asia cũ nhỏ hơn khung nên lệch tâm hơn trước (không thuộc ba phe mới).
+- `hordeFactionIsConsistent` cập nhật số khối Horde. `layerTicks` giữ nguyên.
+- Chưa kiểm trong game: lõi bấm được ở nhà 9×9×7, chân công trình đủ chỗ cho Mill / kho mới, cảm giác thời gian xây. Map Builder không thay đổi.
