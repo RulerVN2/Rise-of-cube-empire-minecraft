@@ -244,7 +244,10 @@ public class ModItems {
 
     // ================= LÍNH (trứng spawn + thẻ triệu hồi) =================
     static {
+        // Đơn vị cũ (id còn trong mã cho test / dữ liệu cũ) không còn trứng và thẻ triệu hồi: người chơi không gặp được
+        java.util.Set<String> legacy = java.util.Set.of("militia", "man_at_arms", "long_swordsman", "cavalier", "paladin", "monk", "capped_ram", "onager");
         for (UnitType unit : UnitType.values()) {
+            if (legacy.contains(unit.id)) continue;
             ITEMS.register(unit.id + "_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.UNITS.get(unit),
                     unit.eggBackground, unit.eggSpots, new Item.Properties()));
             ITEMS.register(unit.id + "_summon_card", () -> new SummonCardItem(unit,

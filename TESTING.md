@@ -2584,3 +2584,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nhập `The_Horde_12_Buildings` bằng `tools/import_schem.py <thư mục> Horde` (thêm tên `storage_pit` -> Lumber Camp và Mining Camp). 12 mẫu: Hollow Hall, Bone House, Storage Pit, Brew Station, Bone Pit, Spider Den, Ritual Circle, Blight Forge, Graveyard, Witch Hut, Crypt, Swamp Nest. Đã kiểm: vừa khung, lõi trống, có blue_wool.
 - Số khối nhiều mẫu ít hơn bản Concept Revamp (Hollow Hall 457 -> 389, Crypt 267 -> 191, Witch Hut 178 -> 110, Bone House 60 -> 48), nên chi tiết có thể thô hơn; cần xem trong game (bậc thang đúng hướng, ánh đèn soul, lối vào hướng nam).
 - Tháp Horde (Watch Tower, Guard Tower, Keep) vẫn dùng mẫu chung. Map Builder không thay đổi.
+
+## v555 — Gỡ đơn vị cũ, vũ khí vanilla, skin mới từ concept (CHƯA CHẠY TRONG GAME)
+- Gỡ: bỏ các công nghệ nâng cấp Man-at-Arms, Long Swordsman, Cavalier, Paladin, Capped Ram, Onager; bỏ trứng và thẻ triệu hồi của Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager. Các id này còn trong mã nội bộ (GameTest dùng Militia, tag "monk" của Field Medic / Summoner) nhưng người chơi không gặp được.
+- Vũ khí vanilla: Swordman, Knight, Cavalier: iron_sword + khiên; Axeman: iron_axe (bỏ khiên); Raider: stone_sword + đuốc (torch) tay trái. Cung / nỏ vẫn dùng vật phẩm riêng của mod vì có hệ số sát thương riêng.
+- Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Crossbowman, Raider, Summoner, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
+- Chưa làm: skin quái (Husk, Skeleton Archer, Zombie Brute, Zombie Worker, Creeper, Spider, Cave Spider, Slime), Witch, Iron Golem, ngựa và các máy công thành. Map Builder không thay đổi.

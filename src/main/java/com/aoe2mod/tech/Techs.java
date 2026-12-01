@@ -88,16 +88,10 @@ public final class Techs {
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 100, 150, 45, null);
         eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 100, 100, 40, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
-        up(AreaKind.BARRACKS, "man_at_arms", 1, 100, 40, 40, null, "militia");
-        up(AreaKind.BARRACKS, "long_swordsman", 2, 150, 65, 40, "man_at_arms", "man_at_arms");
         // Archery Range
         // Update 185872: Heavy Mounted Crossbowman, nâng cấp 1000F 650G 50s (theo wiki fandom)
         // Stable
-        up(AreaKind.STABLE, "cavalier", 2, 300, 300, 80, null, "knight");
-        up(AreaKind.STABLE, "paladin", 2, 1300, 750, 170, "cavalier", "cavalier");
         // Siege Workshop (giá/thời gian theo aoe2techtree data.json): Ram -> Capped Ram -> Siege Ram, Mangonel -> Onager -> Siege Onager, Scorpion -> Heavy Scorpion
-        up(AreaKind.SIEGE_WORKSHOP, "capped_ram", 2, 300, 0, 50, null, "battering_ram");
-        up(AreaKind.SIEGE_WORKSHOP, "onager", 2, 800, 500, 75, null, "mangonel");
         // Blacksmith (giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng)
         // Castle: nâng cấp đơn vị unique lên Elite (giá/thời gian theo aoe2techtree data.json, Imperial Age)
         // Unique tech (Castle Age / Imperial Age) của từng civ: hiệu ứng ở MilTech
