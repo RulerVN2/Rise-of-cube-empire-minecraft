@@ -2697,3 +2697,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Trước đây lớp giáp bị `GatedLayer` tắt cho mọi lính đã có bản vẽ mới (Villager / Illager) nên chúng không mặc giáp. Thêm `UnitArmorLayer` (dựng theo `VillagerUnitArmorLayer` của Reign of Nether): model giáp chuẩn trong / ngoài, lấy tư thế từ model lính bằng `copyPropertiesTo`. Chỉ vẽ bốn bộ trong `UnitArmorLayer.ARMORS`.
 - Texture: `heavy` -> Long Swordsman, Paladin; `warrior` -> Man-at-Arms, Knight, đặt ở file `_overlay` (không nhuộm), lớp nhuộm để trống. Chưa làm: bộ `bone` cho Skeleton Archer / Husk (hai đơn vị này chưa có item giáp), các bộ còn lại.
 - Chưa kiểm trong game: giáp có khớp thân Villager (rộng hơn Humanoid) và tay không, mũ có đè lên mũi, và Knight / Paladin có vẽ cho kỵ binh. Chụp lại bằng `/aoe2 cheat spawnall` + `/aoe2chandung`. Map Builder không thay đổi.
+
+## v575b — Bỏ giáp thử khỏi lính cũ (CHƯA CHẠY TRONG GAME)
+- Long Swordsman, Paladin, Militia, Man-at-Arms, Cavalier đã bị loại khỏi Human và Nomad nên không dùng giáp thử cho chúng nữa. Trả lại texture cũ cho `long_swordsman`, `paladin`. Bộ giáp `man_at_arms` là giáp của Swordman (Human), bộ `knight` là của Knight. `UnitArmorLayer.ARMORS` chỉ còn hai bộ này, cùng dùng texture `warrior` của Immersive Armors. Map Builder không thay đổi.

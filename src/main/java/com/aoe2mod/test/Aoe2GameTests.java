@@ -978,7 +978,7 @@ public class Aoe2GameTests {
     /** v575: giáp Immersive Armors có đủ texture cho bốn bộ giáp Human. */
     @GameTest(template = EMPTY)
     public static void immersiveArmorTexturesPresent(GameTestHelper h) {
-        for (String u : new String[]{"long_swordsman", "paladin", "man_at_arms", "knight"})
+        for (String u : new String[]{"man_at_arms", "knight"})
             for (int n = 1; n <= 2; n++)
                 h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/models/armor/" + u + "_layer_" + n + "_overlay.png") != null, "thiếu texture giáp " + u + " " + n);
         h.succeed();

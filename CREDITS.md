@@ -21,5 +21,5 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 ## Immersive Armors (GPL-3.0-only)
 - Tác giả: Luke100000. Nguồn: https://modrinth.com/mod/immersive-armors , https://github.com/Luke100000/ImmersiveArmors
-- Dùng: texture giáp `heavy` và `warrior` (layer_1, layer_2) làm lớp giáp của Long Swordsman, Paladin (heavy) và Man-at-Arms, Knight (warrior). Các file `assets/aoe2/textures/models/armor/{long_swordsman,paladin,man_at_arms,knight}_layer_{1,2}_overlay.png`.
+- Dùng: texture giáp `warrior` (layer_1, layer_2) làm lớp giáp của Swordman (bộ giáp man_at_arms) và Knight (warrior). Các file `assets/aoe2/textures/models/armor/{man_at_arms,knight}_layer_{1,2}_overlay.png`.
 - Mã lớp giáp trên khung Villager / Illager (`client/UnitArmorLayer.java`) dựng theo `VillagerUnitArmorLayer` của Reign of Nether (GPL-3.0, solegendary).
