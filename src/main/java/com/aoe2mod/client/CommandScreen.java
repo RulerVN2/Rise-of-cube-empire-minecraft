@@ -257,7 +257,36 @@ public class CommandScreen extends Screen {
     private int bgY() { return cardY(); }
 
     /** Biểu tượng công trình 32x32 (render isometric của chính công trình), thu / phóng về size x size. */
+    private static final java.util.Map<String, Boolean> THUMB_OK = new java.util.HashMap<>();
+    private static final ResourceLocation FRAME = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame.png");
+    private static final ResourceLocation FRAME_SEL = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame_selected.png");
+
+    /** v570: khung ô nút của Reign of Nether (GPL-3.0): icon 16/22 ở giữa; chọn / rê chuột thì dùng khung sáng (96/88, tràn 1 pixel mỗi phía). */
+    private static void drawFrame(GuiGraphics g, int x, int y, int size, boolean selected) {
+        if (selected) {
+            int sel = Math.round(size * 96F / 88F), off = (sel - size) / 2;
+            g.blit(FRAME_SEL, x - off, y - off, sel, sel, 0, 0, 96, 96, 96, 96);
+        } else g.blit(FRAME, x, y, size, size, 0, 0, 88, 88, 88, 88);
+    }
+
+    /** Ô công trình có khung RoN: nền theo trạng thái, khung, rồi icon thu vào giữa. */
+    private static void drawBuildCell(GuiGraphics g, Building bd, int x, int y, int size, boolean hover, boolean cur) {
+        g.fill(x, y, x + size, y + size, cur ? 0xFF3A4A1A : hover ? 0xFF3A2C16 : 0xFF14100A);
+        int in = Math.round(size * 3F / 22F);
+        drawBuildingIcon(g, bd, x + in, y + in, size - 2 * in);
+        drawFrame(g, x, y, size, hover || cur);
+    }
+
+    private static boolean thumbExists(ResourceLocation rl) {
+        return THUMB_OK.computeIfAbsent(rl.toString(), k -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(rl).isPresent());
+    }
+
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
+        String tp = HudThumbs.path(ClientTech.civ, bd.id);
+        if (tp != null) {                                                                  // v570: ảnh thu nhỏ công trình của phe (Human / Nomad / Horde)
+            ResourceLocation rl = new ResourceLocation("aoe2", tp);
+            if (thumbExists(rl)) { g.blit(rl, x, y, size, size, 0, 0, 32, 32, 32, 32); return; }
+        }
         if (VanillaIcons.drawBuilding(g, bd.id, x, y, size)) return;                      // v523: icon công trình bằng vật phẩm vanilla
         g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 64, 64, 64, 64);
     }
@@ -297,9 +326,7 @@ public class CommandScreen extends Screen {
             int cx = gridX() + (i % bgCols) * bgCell, cy = bgY() + (i / bgCols) * bgCell;
             boolean locked = !lockLines(bd).isEmpty(), poor = !canAfford(bd);
             boolean cur = RtsPlacement.building == bd;
-            g.fill(cx, cy, cx + bgCell - 2, cy + bgCell - 2, cur ? 0xFF5A6A2A : bd == hover ? 0xFF5A4424 : 0xFF2A1E10);
-            outline(g, cx, cy, cx + bgCell - 3, cy + bgCell - 3, cur ? GREEN : bd == hover ? 0xFFE9C46A : 0xFF4A3820);
-            drawBuildingIcon(g, bd, cx, cy, bgCell - 2);
+            drawBuildCell(g, bd, cx, cy, bgCell - 2, bd == hover, cur);
             if (locked || poor) g.fill(cx + 1, cy + 1, cx + bgCell - 3, cy + bgCell - 3, locked ? 0xAA000000 : 0x66400000);
             if (locked) g.drawCenteredString(font, "x", cx + bgCell / 2 - 1, cy + bgCell / 2 - 4, 0xFFFF6060);
             if (bd == hover) {
@@ -774,9 +801,7 @@ public class CommandScreen extends Screen {
             int cx = x0 + 3 + (i % POP_COLS) * BC, cy = y0 + 3 + TAB_H + (i / POP_COLS) * BC;
             boolean locked = !lockLines(bd).isEmpty();
             boolean poor = !canAfford(bd);
-            g.fill(cx, cy, cx + BC - 2, cy + BC - 2, bd == hover ? 0xFF5A4424 : 0xFF2A1E10);
-            outline(g, cx, cy, cx + BC - 3, cy + BC - 3, bd == hover ? 0xFFE9C46A : 0xFF4A3820);
-            drawBuildingIcon(g, bd, cx, cy, BC - 2);
+            drawBuildCell(g, bd, cx, cy, BC - 2, bd == hover, false);
             if (locked || poor) g.fill(cx + 1, cy + 1, cx + BC - 3, cy + BC - 3, locked ? 0xAA000000 : 0x66400000);
             if (bd == hover) {
                 tip = new ArrayList<>();

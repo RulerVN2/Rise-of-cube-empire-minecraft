@@ -8,8 +8,13 @@ Nguồn: Reign of Nether (tác giả SoLegendary; port 1.20.1 bởi Goodbird), g
 - `src/main/resources/assets/aoe2/sounds/victory.ogg` (thắng)
 - `src/main/resources/assets/aoe2/sounds/defeat.ogg` (thua)
 
+- `src/main/resources/assets/aoe2/textures/gui/hud/frames/*.png` (40 texture HUD: khung nút, khung đơn vị, thanh máu, tick, cross...), nguyên văn, commit e8e655ebf9fea17ffb47bb93cdbc51e6bb56ff70 nhánh 1.20.1-dev
+
 Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign of Nether được chép; bố cục HUD, camera, chân dung là mã tự viết lại.
 
 ## Khác
 - Bản đồ "RoN Arabia" dựa theo bản fan-made "[Tribute] RoN Arabia" (tác giả cho phép dùng tự do).
 - Texture, âm thanh vanilla là tài sản của Mojang Studios; mod chỉ tham chiếu lúc chạy, không đóng gói lại.
+
+## Ảnh thu nhỏ công trình
+`textures/gui/hud/buildings/*.png`: dựng từ schematic V3 của dự án (không lấy từ nguồn ngoài).

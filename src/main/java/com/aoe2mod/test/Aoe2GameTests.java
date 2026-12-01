@@ -975,6 +975,24 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v570: khung RoN và ảnh thu nhỏ công trình có đủ file; ánh xạ chỉ trỏ tới công trình có thật. */
+    @GameTest(template = EMPTY)
+    public static void hudArtIsPresent(GameTestHelper h) {
+        for (String f : new String[]{"icon_frame", "icon_frame_bronze", "icon_frame_diamond", "icon_frame_red", "icon_frame_selected", "unit_frame", "healthbars"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/frames/" + f + ".png") != null, "thiếu khung " + f);
+        int n = 0;
+        for (var civ : com.aoe2mod.client.HudThumbs.all().entrySet())
+            for (var e : civ.getValue().entrySet()) {
+                h.assertTrue(com.aoe2mod.building.Building.byId(e.getKey()) != null, "công trình không tồn tại: " + e.getKey());
+                String path = com.aoe2mod.client.HudThumbs.path(civ.getKey(), e.getKey());
+                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + path) != null, "thiếu ảnh " + path);
+                n++;
+            }
+        h.assertTrue(n >= 30, "ánh xạ ảnh công trình quá ít: " + n);
+        h.assertTrue(com.aoe2mod.client.HudThumbs.path("human", "market") == null, "Market không có ảnh");
+        h.succeed();
+    }
+
     /** v569: chỉ còn Wood và Gold: thu hoạch Food / Stone được tính thành Wood, Gold giữ nguyên. */
     @GameTest(template = EMPTY)
     public static void onlyWoodAndGoldAreCredited(GameTestHelper h) {

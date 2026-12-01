@@ -2667,3 +2667,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Số liệu thu: ruộng 8, berry 6, thú 8-25, cá 10 gỗ mỗi lần (cây 5, vàng 10). Chưa cân bằng lại số liệu: cần chơi để biết nông dân có quá hời so với tiều phu không.
 - Chưa dọn mã chết: hằng `FOOD` / `STONE` trong `ResourceType`, mỏ đá do `ArabiaLayout` / bản đồ RoN vẫn đặt trên map (không ai khai thác trực tiếp được; nay nếu khai thác sẽ ra gỗ).
 - Test mới `onlyWoodAndGoldAreCredited`. Map Builder không thay đổi.
+
+## v570 — Khung RoN và ảnh thu nhỏ công trình (CHƯA CHẠY TRONG GAME)
+- Nhập từ gói HUD của GPT phần dùng được: 40 khung HUD của Reign of Nether (nguyên byte, GPL-3.0, ghi trong CREDITS.md) vào `textures/gui/hud/frames/`, và 38 ảnh thu nhỏ công trình 32x32 dựng từ schematic V3 vào `textures/gui/hud/buildings/` (bỏ Loot Market). Các icon lệnh lấy từ `icons/items` (texture vanilla), 30 icon công nghệ (không khớp công nghệ thật) và chân dung AI chưa nhập.
+- `CommandScreen`: ô công trình trong bảng xây và bảng nổi dùng khung `icon_frame` (hover / đang chọn dùng `icon_frame_selected`), icon thu vào giữa 16/22 như RoN. Ảnh thu nhỏ theo phe (`HudThumbs`, theo `ClientTech.civ`) được thử trước; Mill Nomad và các phe khác không có ảnh thì vẫn dùng icon vật phẩm / ảnh cũ.
+- Test `hudArtIsPresent` kiểm khung, ảnh và ánh xạ. Chưa kiểm trong game: khung có nhìn lệch ở GUI scale khác, ảnh 32 px có mờ khi phóng lên 32+, độ tương phản của ô bị khoá. Map Builder không thay đổi.
