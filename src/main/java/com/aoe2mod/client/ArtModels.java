@@ -76,4 +76,26 @@ public final class ArtModels {
             return null;
         }
     }
+
+    /** Gốc kiểu Witch từ root đã nướng của ModelLayers.WITCH (đầu + mũ + mũi, thân, chân) kèm hai tay thẳng theo UV tay Villager; texture 64x128. */
+    public static ModelPart witchRoot(ModelPart baked) {
+        try {
+            ModelPart head = baked.getChild("head");
+            ModelPart hat = head.getChild("hat");
+            hat.visible = true;
+            MeshDefinition mesh = new MeshDefinition();
+            mesh.getRoot().addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(44, 22).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F),
+                    PartPose.offset(-5.0F, 2.0F, 0.0F));
+            mesh.getRoot().addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(44, 22).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F),
+                    PartPose.offset(5.0F, 2.0F, 0.0F));
+            ModelPart arms = LayerDefinition.create(mesh, 64, 128).bakeRoot();
+            return new ModelPart(List.of(), Map.of(
+                    "head", head, "hat", hat, "body", baked.getChild("body"),
+                    "right_arm", arms.getChild("right_arm"), "left_arm", arms.getChild("left_arm"),
+                    "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
+        } catch (RuntimeException ex) {
+            System.err.println("[aoe2] không ghép được khung Witch, dùng skin cũ: " + ex);
+            return null;
+        }
+    }
 }

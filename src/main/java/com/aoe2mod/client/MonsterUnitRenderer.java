@@ -37,8 +37,18 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     public MonsterUnitRenderer(EntityRendererProvider.Context ctx, String id) {
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
-        this.skin = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
+        this.skin = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
+                : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
+    }
+
+    private static ResourceLocation vanilla(String id) {
+        return new ResourceLocation("minecraft", switch (id) {
+            case "slime", "slime_small" -> "textures/entity/slime/slime.png";
+            case "spider" -> "textures/entity/spider/spider.png";
+            case "cave_spider" -> "textures/entity/spider/cave_spider.png";
+            default -> "textures/entity/creeper/creeper.png";
+        });
     }
 
     private static EntityModel<AoeUnitEntity> model(EntityRendererProvider.Context ctx, String id) {

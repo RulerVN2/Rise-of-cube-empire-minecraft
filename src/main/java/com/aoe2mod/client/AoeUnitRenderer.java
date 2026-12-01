@@ -19,6 +19,8 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     private final AoeUnitModel illagerModel;
     private final AoeUnitModel villagerModel;
     private final AoeUnitModel golemModel;
+    private final AoeUnitModel skeletonModel;
+    private final AoeUnitModel witchModel;
 
     public AoeUnitRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new AoeUnitModel(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
@@ -28,6 +30,12 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         ModelPart gr = ArtModels.golemRoot(ctx.bakeLayer(ModelLayers.IRON_GOLEM));
         this.golemModel = gr == null ? null : new AoeUnitModel(gr);
         UnitArt.golemOk = gr != null;
+        ModelPart sr = ctx.bakeLayer(ModelLayers.SKELETON);
+        this.skeletonModel = new AoeUnitModel(sr);
+        UnitArt.skeletonOk = true;
+        ModelPart wr = ArtModels.witchRoot(ctx.bakeLayer(ModelLayers.WITCH));
+        this.witchModel = wr == null ? null : new AoeUnitModel(wr);
+        UnitArt.witchOk = wr != null;
         this.illagerModel = ir == null ? null : new AoeUnitModel(ir);
         this.villagerModel = vr == null ? null : new AoeUnitModel(vr);
         UnitArt.illagerOk = ir != null;
@@ -52,7 +60,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     public void render(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
         UnitArt.Art art = UnitArt.of(entity);
-        this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : art.frame() == UnitArt.Frame.GOLEM ? golemModel : villagerModel;
+        this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : art.frame() == UnitArt.Frame.GOLEM ? golemModel : art.frame() == UnitArt.Frame.SKELETON ? skeletonModel : art.frame() == UnitArt.Frame.WITCH ? witchModel : villagerModel;
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);
         } finally {
@@ -98,6 +106,8 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) {
         UnitArt.Art art = UnitArt.of(entity);
         if (art != null) return art.skin();
+        ResourceLocation vz = UnitArt.vanillaZombieSkin(entity);
+        if (vz != null) return vz;
         return SKINS.computeIfAbsent(entity.getUnit().id,
                 id -> new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/" + id + ".png"));
     }

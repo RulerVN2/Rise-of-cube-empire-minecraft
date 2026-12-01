@@ -15,7 +15,7 @@ import java.util.Map;
 public final class UnitArt {
     private UnitArt() {}
 
-    public enum Frame { ILLAGER, VILLAGER, GOLEM }
+    public enum Frame { ILLAGER, VILLAGER, GOLEM, SKELETON, WITCH }
 
     /** overlay: lớp nghề vẽ chồng lên skin (texture vanilla của Villager), hoặc null. */
     public record Art(String name, Frame frame, ResourceLocation skin, ResourceLocation overlay) {
@@ -43,6 +43,7 @@ public final class UnitArt {
     private static final Map<String, Art> HUMAN = new HashMap<>();
     private static final Map<String, Art> NOMAD = new HashMap<>();
     private static final Map<String, Art> HORDE = new HashMap<>();
+    private static final Map<String, Art> VAN_HORDE = new HashMap<>();   // v582: The Horde dùng texture vanilla (như Reign of Nether)
 
     private static Art art(String name, Frame f) {
         return new Art(name, f, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"));
@@ -83,22 +84,34 @@ public final class UnitArt {
         VAN_NOMAD.put("mounted_crossbowman", invasion("provoker"));
         VAN_NOMAD.put("summoner", illager("evoker"));
         VAN_NOMAD.put("monk", illager("evoker"));
+        VAN_HORDE.put("skeleton_archer", new Art("vanilla_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/skeleton.png")));
+        VAN_HORDE.put("witch", new Art("vanilla_witch", Frame.WITCH, new ResourceLocation("minecraft", "textures/entity/witch.png")));
     }
 
     /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
-    public static volatile boolean illagerOk, villagerOk, golemOk;
+    public static volatile boolean illagerOk, villagerOk, golemOk, skeletonOk, witchOk;
 
-    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : villagerOk; }
+    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : f == Frame.SKELETON ? skeletonOk : f == Frame.WITCH ? witchOk : villagerOk; }
 
     /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
     public static Art of(AoeUnitEntity e) {
         String civ = e.getCivId();
         Art a = null;
         if (com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get())
-            a = "human".equals(civ) ? VAN_HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? VAN_NOMAD.get(e.getUnit().id) : null;
+            a = "human".equals(civ) ? VAN_HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? VAN_NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? VAN_HORDE.get(e.getUnit().id) : null;
         if (a == null) a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
-        if (a == null && "witch".equals(e.getUnit().id)) a = art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
+        if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         return a != null && frameOk(a.frame()) ? a : null;
+    }
+
+    /** Husk / Zombie Brute: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
+    public static ResourceLocation vanillaZombieSkin(AoeUnitEntity e) {
+        if (!"horde".equals(e.getCivId()) || !com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;
+        return switch (e.getUnit().id) {
+            case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
+            case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
+            default -> null;
+        };
     }
 
     /** Skin dân làng theo phe: Worker (Human) hoặc Slave (Nomad); null nếu phe chưa rõ. */
@@ -111,6 +124,8 @@ public final class UnitArt {
 
     /** The Horde: Zombie Worker vẽ bằng khung Zombie với skin riêng; null nếu không phải Horde. */
     public static ResourceLocation zombieWorkerSkin(String civ) {
-        return "horde".equals(civ) ? new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/zombie_worker_skin.png") : null;
+        if (!"horde".equals(civ)) return null;
+        return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png")
+                : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/zombie_worker_skin.png");
     }
 }

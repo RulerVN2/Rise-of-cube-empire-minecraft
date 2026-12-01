@@ -2724,3 +2724,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v581 — Mounted Crossbowman hiển thị là "Provoker" (CHƯA CHẠY TRONG GAME)
 - Theo tên gốc của Illager Invasion (skin Provoker). Chỉ đổi tên hiển thị trong en_us.json; id `mounted_crossbowman` giữ nguyên. Map Builder không thay đổi.
+
+## v582 — The Horde dùng texture vanilla (như Reign of Nether) (CHƯA CHẠY TRONG GAME)
+- Bật bởi `ClientConfig.VANILLA_UNIT_TRIAL` (mặc định true; tắt thì về skin GPT cũ). Tham chiếu texture của Minecraft, không sao chép file.
+- Husk -> `zombie/husk.png`, Zombie Brute và Zombie Worker -> `zombie/zombie.png` (khung Zombie giữ nguyên). Skeleton Archer -> `skeleton/skeleton.png` trên khung Skeleton (64x32). Witch -> `witch.png` trên khung Witch (đầu / mũ / mũi vanilla + hai tay thẳng thêm). Slime, Spider, Cave Spider, Creeper -> texture vanilla trên khung cũ.
+- Corpse Wagon giữ model riêng. Icon / chân dung UI của Horde chưa đổi (VanillaIcons vẫn dùng ảnh cũ).
+- Chưa kiểm: khung Skeleton / Witch có khớp tư thế đánh và cầm cung, mũ Witch, Slime nhỏ. Map Builder không thay đổi.
