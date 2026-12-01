@@ -1089,9 +1089,9 @@ public class Aoe2GameTests {
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(horde != null && !horde.playable, "Horde phải có và chưa chơi ngẫu nhiên được");
-        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "stable", "blacksmith", "university", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
+        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
             h.assertTrue(horde.has(id), "Horde thiếu " + id);
-        for (String id : new String[]{"mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
+        for (String id : new String[]{"stable", "university", "mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde không được có " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
             h.assertTrue(!hu.has(id) && !no.has(id), "đồ Horde lộ sang Human / Nomad: " + id);
@@ -1100,7 +1100,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "Horde chưa playable không được random vào trận");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes phải +20% gỗ");
         java.util.Map<String, Integer> expect = java.util.Map.ofEntries(
-                java.util.Map.entry("town_center", 711), java.util.Map.entry("house", 440), java.util.Map.entry("lumber_camp", 330), java.util.Map.entry("mill", 607), java.util.Map.entry("barracks", 731), java.util.Map.entry("stable", 468), java.util.Map.entry("siege_workshop", 1559), java.util.Map.entry("university", 921), java.util.Map.entry("blacksmith", 742), java.util.Map.entry("witch_hut", 480), java.util.Map.entry("crypt", 642), java.util.Map.entry("swamp_nest", 423), java.util.Map.entry("watch_tower", 661), java.util.Map.entry("guard_tower", 719), java.util.Map.entry("keep", 1258));
+                java.util.Map.entry("town_center", 711), java.util.Map.entry("house", 440), java.util.Map.entry("lumber_camp", 330), java.util.Map.entry("mill", 607), java.util.Map.entry("barracks", 731), java.util.Map.entry("siege_workshop", 1559), java.util.Map.entry("blacksmith", 742), java.util.Map.entry("witch_hut", 480), java.util.Map.entry("crypt", 642), java.util.Map.entry("swamp_nest", 423), java.util.Map.entry("watch_tower", 661), java.util.Map.entry("guard_tower", 719), java.util.Map.entry("keep", 1258));
         for (var e : expect.entrySet()) {
             com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
             h.assertTrue(b != null, "không có Building " + e.getKey());

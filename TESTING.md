@@ -2785,3 +2785,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v597
 - Horde bỏ Stable và University khỏi danh sách công trình (chỉ nâng cấp nhện để đơn vị cưỡi, như RoN: chưa làm). Human vốn đã không có Battering Ram / Mounted Catapult (danh sách loại trừ của Human chứa chúng), không đổi.
+- v598: sửa test hordeFactionIsConsistent (Horde không còn stable/university).
