@@ -2730,3 +2730,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Husk -> `zombie/husk.png`, Zombie Brute và Zombie Worker -> `zombie/zombie.png` (khung Zombie giữ nguyên). Skeleton Archer -> `skeleton/skeleton.png` trên khung Skeleton (64x32). Witch -> `witch.png` trên khung Witch (đầu / mũ / mũi vanilla + hai tay thẳng thêm). Slime, Spider, Cave Spider, Creeper -> texture vanilla trên khung cũ.
 - Corpse Wagon giữ model riêng. Icon / chân dung UI của Horde chưa đổi (VanillaIcons vẫn dùng ảnh cũ).
 - Chưa kiểm: khung Skeleton / Witch có khớp tư thế đánh và cầm cung, mũ Witch, Slime nhỏ. Map Builder không thay đổi.
+
+## v583 — Zombie Brute to hơn và có giáp nặng (CHƯA CHẠY TRONG GAME)
+- Brute vẽ to 1.25 lần (hitbox giữ nguyên 0.6x1.95) và có bộ giáp mới `zombie_brute_*` (giáp `heavy` của Immersive Armors, GPL-3.0). Giáp vẽ bằng lớp giáp cũ trên khung Zombie, đội màu nhuộm vào lớp nền trong suốt.
+- Chưa kiểm: giáp có hiện đúng trên khung Zombie, kích thước so với hitbox, chỉ số giáp thực tế (chỉ số trận vẫn lấy từ Balance). Map Builder không thay đổi.

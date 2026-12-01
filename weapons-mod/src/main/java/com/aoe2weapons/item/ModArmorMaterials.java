@@ -44,6 +44,8 @@ public enum ModArmorMaterials implements ArmorMaterial {
             () -> Ingredient.of(Items.LEATHER)),
     KNIGHT("knight", 16, new int[]{3, 6, 5, 2}, 11, SoundEvents.ARMOR_EQUIP_IRON, 0x4B3F9A,
             () -> Ingredient.of(Items.IRON_INGOT)),
+    ZOMBIE_BRUTE("zombie_brute", 16, new int[]{3, 6, 5, 2}, 11, SoundEvents.ARMOR_EQUIP_IRON, 0x4F6B3A,
+            () -> Ingredient.of(Items.IRON_INGOT)),
     CAMEL_RIDER("camel_rider", 11, new int[]{2, 4, 3, 1}, 11, SoundEvents.ARMOR_EQUIP_CHAIN, 0xD9A441,
             () -> Ingredient.of(Items.LEATHER)),
     STEPPE_LANCER("steppe_lancer", 9, new int[]{1, 3, 2, 1}, 11, SoundEvents.ARMOR_EQUIP_LEATHER, 0x8B2F3C,
