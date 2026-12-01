@@ -74,6 +74,8 @@ public class CheatEvents {
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 50))
                         .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"))))));
 
+        cheat.then(Commands.literal("spawnall").executes(c -> spawnAll(c.getSource())));   // v573: mỗi loại lính một con, để chụp chân dung (/aoe2chandung)
+
         List<String> buildingIds = new ArrayList<>();
         for (Building b : Building.values()) buildingIds.add(b.id);
         cheat.then(Commands.literal("build").then(Commands.argument("building", StringArgumentType.word())
@@ -162,6 +164,23 @@ public class CheatEvents {
         }
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.spawned", count, Component.translatable("entity.aoe2." + id)), true);
         return count;
+    }
+
+    private static int spawnAll(CommandSourceStack src) throws CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        ServerLevel level = p.serverLevel();
+        List<String> ids = new ArrayList<>();
+        ids.add("villager");
+        for (UnitType u : UnitType.values()) ids.add(u.id);
+        int i = 0;
+        for (String id : ids) {
+            BlockPos at = p.blockPosition().offset(3 + (i % 8) * 2, 0, -8 + (i / 8) * 2);
+            com.aoe2mod.block.OwnedBlockEntity.spawnAt(level, at, p, id);
+            i++;
+        }
+        int total = i;
+        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Đã tạo " + total + " đơn vị. Chờ vài giây rồi gõ /aoe2chandung"), true);
+        return total;
     }
 
     /** Bia tập (Dummy Target) đặt tại điểm trên đất mà người chơi đang nhắm (như /aoe2 cheat build). */

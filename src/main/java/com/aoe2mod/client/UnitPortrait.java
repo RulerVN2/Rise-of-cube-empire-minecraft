@@ -172,14 +172,14 @@ public final class UnitPortrait {
             target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);                           // đặt viewport 128x128
-            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, RES, RES, 0.0F, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
+            RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, target.width, target.height, 0.0F, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
             mv.setIdentity();
             mv.translate(0.0F, 0.0F, -11000.0F);
             RenderSystem.applyModelViewMatrix();
             RenderSystem.enableDepthTest();
             Lighting.setupForEntityInInventory();
             PoseStack pose = new PoseStack();
-            pose.translate(RES / 2.0F, RES / 2.0F + p.focusY() * p.zoom(), 50.0F);   // chân đặt dưới tâm để điểm focusY nằm giữa ảnh
+            pose.translate(target.width / 2.0F, target.height / 2.0F + p.focusY() * p.zoom(), 50.0F);   // chân đặt dưới tâm để điểm focusY nằm giữa ảnh
             pose.mulPoseMatrix(new Matrix4f().scaling(s, s, -s));
             Quaternionf rot = Axis.ZP.rotationDegrees(180.0F);
             Quaternionf cam = Axis.XP.rotationDegrees(p.pitch());
@@ -230,6 +230,77 @@ public final class UnitPortrait {
         };
         if (RenderSystem.isOnRenderThread()) r.run();
         else RenderSystem.recordRenderCall(r::run);
+    }
+
+    // ===== v573: xuất chân dung PNG cho mọi đơn vị đang có trong thế giới (lệnh client /aoe2chandung) =====
+    private static final int DUMP_RES = 256;
+
+    /** Chụp từng cặp (loại lính, phe) đang đứng trong thế giới client thành PNG nền trong, khung tự tính theo hộp va chạm. Trả về số ảnh. */
+    public static int dumpAll(Minecraft mc, java.nio.file.Path dir) throws java.io.IOException {
+        if (mc.level == null) return 0;
+        java.nio.file.Files.createDirectories(dir);
+        java.util.Set<String> done = new java.util.HashSet<>();
+        int n = 0;
+        for (Entity real : mc.level.entitiesForRendering()) {
+            String id, civ;
+            if (real instanceof AoeUnitEntity u) { id = u.getUnit().id; civ = u.getCivId(); }
+            else if (real instanceof com.aoe2mod.entity.VillagerUnit v) { id = "villager"; civ = v.civId(); }
+            else continue;
+            if (!done.add(id + "_" + civ)) continue;
+            LivingEntity s = dumpSample((LivingEntity) real, mc.level);
+            if (s == null) continue;
+            float h = Math.max(1.0F, real.getBbHeight());
+            float zoom = DUMP_RES * 0.80F / h;
+            RenderTarget t = new TextureTarget(DUMP_RES, DUMP_RES, true, Minecraft.ON_OSX);
+            try {
+                renderInto(mc, t, s, new Profile(zoom, h * 0.5F, 25.0F, 8.0F));
+                com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(DUMP_RES, DUMP_RES, false);
+                try {
+                    RenderSystem.bindTexture(t.getColorTextureId());
+                    img.downloadTexture(0, false);
+                    img.flipY();
+                    img.writeToFile(dir.resolve((civ.isEmpty() ? "none" : civ) + "_" + id + ".png"));
+                    n++;
+                } finally { img.close(); }
+            } finally { t.destroyBuffers(); }
+        }
+        return n;
+    }
+
+    /** Entity mẫu mới (không thêm vào thế giới) chép dữ liệu hiển thị và trang bị của lính thật, đứng yên. */
+    private static LivingEntity dumpSample(LivingEntity real, Level level) {
+        Entity made = real.getType().create(level);
+        if (!(made instanceof LivingEntity s)) return null;
+        var values = real.getEntityData().getNonDefaultValues();
+        if (values != null) s.getEntityData().assignValues(values);
+        s.setUUID(real.getUUID());
+        for (EquipmentSlot slot : EquipmentSlot.values()) s.setItemSlot(slot, real.getItemBySlot(slot).copy());
+        s.setPose(Pose.STANDING);
+        s.setInvisible(false);
+        s.setCustomNameVisible(false);
+        s.setCustomName(null);
+        if (s instanceof net.minecraft.world.entity.Mob m) m.setAggressive(false);
+        s.walkAnimation.setSpeed(0.0F);
+        return s;
+    }
+
+    @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
+    public static class DumpCommand {
+        @SubscribeEvent
+        public static void register(net.minecraftforge.client.event.RegisterClientCommandsEvent e) {
+            e.getDispatcher().register(net.minecraft.commands.Commands.literal("aoe2chandung").executes(c -> {
+                Minecraft mc = Minecraft.getInstance();
+                java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("aoe2_portraits");
+                try {
+                    int n = dumpAll(mc, dir);
+                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Đã lưu " + n + " ảnh vào " + dir), false);
+                    return n;
+                } catch (Exception ex) {
+                    c.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Lỗi: " + ex));
+                    return 0;
+                }
+            }));
+        }
     }
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

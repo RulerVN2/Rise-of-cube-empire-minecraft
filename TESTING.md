@@ -2682,3 +2682,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v572 — Xoá 11 công nghệ AoE2 cũ (CHƯA CHẠY TRONG GAME)
 - Bỏ khỏi `Techs`: Sappers, Conscription, Spies, Ballistics, Treadmill Crane, Chemistry, Masonry, Architecture, Arrowslits, Murder Holes, Siege Engineers. Hiệu ứng tương ứng ở xây dựng, tháp, công thành, tầm nhìn đồng minh, Blacksmith đã tắt. Giữ Guard Tower / Keep / Fortified Wall vì là công nghệ mở công trình của mod.
 - Chưa dọn: khoá lang `tech.aoe2.*` của các công nghệ đó, `ChemistryFx`, và các nhánh civ AoE2 trong `MilTech` (không còn đường nào kích hoạt). Test `oldAoe2TechsAreGone`. Map Builder không thay đổi.
+
+## v573 — Xuất chân dung đơn vị ra PNG (CHƯA CHẠY TRONG GAME)
+- `/aoe2 cheat spawnall` tạo mỗi loại lính một con cạnh bạn (cần pop đủ: gõ `/aoe2 cheat pop` trước). Đổi phe bằng `/civ` rồi lặp lại cho từng phe.
+- `/aoe2chandung` (lệnh client) chụp mọi đơn vị đang hiển thị thành PNG 256x256 nền trong, khung tự tính theo hộp va chạm, góc 3/4 (yaw 25, pitch 8), lưu ở `run/aoe2_portraits/<phe>_<đơn vị>.png`.
+- Chưa kiểm: khung hình từng loại (kỵ binh, Ravager, Cave Spider), lính cầm cung có kéo dây không, pixel đọc lại bị lật hay mờ. Map Builder không thay đổi.
