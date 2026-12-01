@@ -19,7 +19,7 @@ public enum UnitType {
     IRON_GOLEM("iron_golem", "", null, "iron_golem", Style.NONE, 120D, 0.2D, 0, 9.0D, 0F, 0F, 0xB9B9B0, 0xE8E4D4, false, "", 1.4F, 2.7F, 0, 0, 0F, 0F, 0F, "infantry", "golem"),
     SKELETON_ARCHER("skeleton_archer", "skeleton_bow", null, "skeleton_archer", Style.BOW, 14D, 0.28D, 44, 2.0D, 1.7F, 6F, 0xC9C5B0, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
-    ZOMBIE_BRUTE("zombie_brute", "minecraft:iron_axe", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 18D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
     SLIME("slime", "", null, "slime", Style.NONE, 30D, 0.24D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),
     SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 8D, 0.26D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),

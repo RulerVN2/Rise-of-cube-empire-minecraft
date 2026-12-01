@@ -47,6 +47,9 @@ public class ModItems {
     public static final RegistryObject<Item> AXEMAN_BATTLEAXE = ITEMS.register("axeman_battleaxe",
             () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
 
+    public static final RegistryObject<Item> BRUTE_WARHAMMER = ITEMS.register("brute_warhammer",
+            () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));   // v584: như iron_axe cũ
+
     // ================= BARRACKS =================
     // ---- Dark Age
     public static final RegistryObject<Item> MILITIA_MACE = ITEMS.register("militia_mace",

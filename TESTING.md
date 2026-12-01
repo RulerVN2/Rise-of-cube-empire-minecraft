@@ -2734,3 +2734,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v583 — Zombie Brute to hơn và có giáp nặng (CHƯA CHẠY TRONG GAME)
 - Brute vẽ to 1.25 lần (hitbox giữ nguyên 0.6x1.95) và có bộ giáp mới `zombie_brute_*` (giáp `heavy` của Immersive Armors, GPL-3.0). Giáp vẽ bằng lớp giáp cũ trên khung Zombie, đội màu nhuộm vào lớp nền trong suốt.
 - Chưa kiểm: giáp có hiện đúng trên khung Zombie, kích thước so với hitbox, chỉ số giáp thực tế (chỉ số trận vẫn lấy từ Balance). Map Builder không thay đổi.
+
+## v584 — Zombie Brute cầm Warhammer (Spartan Weaponry) (CHƯA CHẠY TRONG GAME)
+- Item `brute_warhammer` (AxeItem sắt, chỉ số như iron_axe cũ), texture `iron_warhammer` + bảng hiển thị của Spartan Weaponry (Apache-2.0). Chỉ một vũ khí này, theo yêu cầu. Chưa kiểm: kích thước / góc cầm trên khung Zombie phóng 1.25, animation đánh. Map Builder không thay đổi.
