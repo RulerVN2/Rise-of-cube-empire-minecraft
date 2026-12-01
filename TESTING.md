@@ -2564,3 +2564,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v550 — Icon phe trong lobby (CHƯA CHẠY TRONG GAME)
 - `textures/gui/civ/{human,nomad,horde}.png` (32x32) dùng ảnh do người chơi gửi: Human = đầu Villager, Nomad = đầu Pillager (nền trong suốt), The Horde = đầu Zombie. Hiện ở Lobby, màn chọn civ và Civ Info. Map Builder không thay đổi.
+
+## v551 — Công trình Nomad bản mới từ Kodari (8 mẫu) (CHƯA CHẠY TRONG GAME)
+- `tools/import_schem.py <thư mục> Nomad` đọc cả Sponge v3 (Kodari: Blocks.Palette / Blocks.Data, lớp đầu là móng). Nhập: Tent, Great Tent, Storage Pit (cả Lumber và Mining Camp), War Camp, Beast Pen, Shaman Hut, Siege Camp, Forge Tent. Đã kiểm: vừa khung, lõi trống, có blue_wool, không xanh khác.
+- Chưa có: Outpost 1 (file sai: 12x15x16, 512 khối đá, bị bỏ qua nên Watch Tower Nomad vẫn dùng bản cũ), Outpost 2, Outpost 3.
+- Lưu ý xem trong game: vài ô đá / lá vân sam rải trên nền làm đồ trang trí; Great Tent và Forge Tent mở cửa hơi hẹp ở hàng y=1. Map Builder không thay đổi.

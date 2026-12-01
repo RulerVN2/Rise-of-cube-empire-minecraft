@@ -57,8 +57,11 @@ def read_nbt(b):
 def load(path):
     d = read_nbt(gzip.open(path).read()); d = d.get("Schematic", d)
     W, H, L = d["Width"], d["Height"], d["Length"]
-    pal = {v: k for k, v in d["Palette"].items()}
-    data, i, vals = d["BlockData"], 0, []
+    if "Blocks" in d:                                  # Sponge v3 (Kodari): Blocks.Palette / Blocks.Data, lớp đầu là lớp móng
+        pal = {v: k for k, v in d["Blocks"]["Palette"].items()}; data = d["Blocks"]["Data"]
+    else:
+        pal = {v: k for k, v in d["Palette"].items()}; data = d["BlockData"]
+    i, vals = 0, []
     while i < len(data):
         v = sh = 0
         while True:
@@ -97,12 +100,20 @@ def convert(path, slot, dims):
     return {"size": [bw, bh, bd], "palette": pal, "blocks": out}
 
 
-def main(src):
+def main(src, only=None):
+    """only = tên phe (vd. "Nomad"): thư mục phẳng chứa <tên>.schem của phe đó; file hỏng bị bỏ qua và báo lỗi."""
     dims = building_dims()
     for fac, m in SLOTS.items():
+        if only and fac != only: continue
         civ = fac.lower()
         for name, slot in m.items():
-            j = convert(os.path.join(src, fac, name + ".schem"), slot, dims)
+            p = os.path.join(src, name + ".schem") if only else os.path.join(src, fac, name + ".schem")
+            if only and not os.path.exists(p): print("THIEU", fac, name); continue
+            try:
+                j = convert(p, slot, dims)
+            except AssertionError as e:
+                if not only: raise
+                print("BO QUA", fac, name, e); continue
             targets = [slot]
             if slot == "lumber_camp": targets.append("mining_camp")      # Mining Camp gộp vào Storage Pit: cùng kiểu
             for t in targets:
@@ -112,4 +123,4 @@ def main(src):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
