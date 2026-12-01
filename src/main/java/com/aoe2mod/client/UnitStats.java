@@ -188,7 +188,7 @@ public final class UnitStats {
 
     /** Biểu tượng vật phẩm của mod (aoe2:<name>); rỗng nếu chưa đăng ký. */
     public static ItemStack modItem(String name) {
-        var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("aoe2", name));
+        var item = ForgeRegistries.ITEMS.getValue(name.indexOf(':') >= 0 ? new ResourceLocation(name) : new ResourceLocation("aoe2", name));
         return item == null || item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 

@@ -232,7 +232,22 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = getItemBySlot(slot);
             if (stack.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem d) d.setColor(stack, rgb);
+            else if (stack.getItem() instanceof net.minecraft.world.item.ShieldItem)
+                stack.getOrCreateTagElement("BlockEntityTag").putInt("Base", nearestDye(rgb).getId());   // khiên vanilla: nền banner theo màu đội
         }
+    }
+
+    /** Màu nhuộm vanilla gần nhất với màu đội (để khiên vanilla mang màu đội). */
+    private static net.minecraft.world.item.DyeColor nearestDye(int rgb) {
+        net.minecraft.world.item.DyeColor best = net.minecraft.world.item.DyeColor.WHITE;
+        long bd = Long.MAX_VALUE;
+        for (net.minecraft.world.item.DyeColor d : net.minecraft.world.item.DyeColor.values()) {
+            int c = d.getTextColor();
+            long dr = ((c >> 16) & 255) - ((rgb >> 16) & 255), dg = ((c >> 8) & 255) - ((rgb >> 8) & 255), db = (c & 255) - (rgb & 255);
+            long dist = dr * dr + dg * dg + db * db;
+            if (dist < bd) { bd = dist; best = d; }
+        }
+        return best;
     }
 
     /**
@@ -1197,8 +1212,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     private void equip(EquipmentSlot slot, String itemName) {
-        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Aoe2Mod.MODID, itemName));
-        if (item != null) setItemSlot(slot, new ItemStack(item));
+        // tên có "namespace:" (vd minecraft:iron_sword) là vật phẩm vanilla; không có thì là vật phẩm của mod
+        ResourceLocation id = itemName.indexOf(':') >= 0 ? new ResourceLocation(itemName) : new ResourceLocation(Aoe2Mod.MODID, itemName);
+        Item item = ForgeRegistries.ITEMS.getValue(id);
+        if (item != null && item != net.minecraft.world.item.Items.AIR) setItemSlot(slot, new ItemStack(item));
     }
 
     // ------------------------------------------------------------ khác

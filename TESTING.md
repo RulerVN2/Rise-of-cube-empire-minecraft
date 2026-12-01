@@ -2574,3 +2574,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thay toàn bộ 8 mẫu v551 và thêm Outpost 1/2/3 (Watch Tower / Guard Tower / Keep Nomad). Mẫu dùng stairs, slab, fence nên mái dốc; chưa xem trong game đúng hướng bậc thang (facing) và hàng rào có nối đúng không.
 - Storage Pit vẫn ghi cho cả Lumber Camp và Mining Camp. Loot Market (slot Mill) không có mẫu mới, vẫn dùng bản cũ.
 - Map Builder không thay đổi.
+
+## v553 — Swordman và Cavalry dùng kiếm sắt và khiên vanilla (CHƯA CHẠY TRONG GAME)
+- Swordman, Knight, Cavalier cầm `minecraft:iron_sword` + `minecraft:shield`; Paladin cầm `minecraft:diamond_sword` + khiên. `equip()` hiểu tên có `namespace:` là vật phẩm vanilla. Sát thương không đổi (bảng cân bằng trừ phần vũ khí).
+- Khiên vanilla được đặt nền banner theo màu nhuộm vanilla gần nhất với màu đội (nên có thể lệch nhẹ so với màu đội gốc). Cần xem trong game: khiên có hiện đúng màu và cầm đúng tay trái không, tư thế đỡ đòn của Swordman / Cavalry.
+- Chưa làm: skin mới từ bộ concept 26 đơn vị (cần bộ chuyển concept sang UV). Map Builder không thay đổi.
