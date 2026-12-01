@@ -2721,3 +2721,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v580 — Skin Illager Invasion, đổi tên hiển thị (CHƯA CHẠY TRONG GAME)
 - Raider hiển thị là "Savager" (skin Savager của Illager Invasion); Mounted Crossbowman dùng skin Provoker; Summoner hiển thị là "Evoker" (skin Evoker vanilla như trước). Chỉ đổi tên hiển thị trong en_us.json, id nội bộ (`raider`, `summoner`) giữ nguyên.
 - Chưa kiểm: skin có khớp khung Illager (UV 64x64 chuẩn), mũ / mũi có vướng giáp không. Map Builder không thay đổi.
+
+## v581 — Mounted Crossbowman hiển thị là "Provoker" (CHƯA CHẠY TRONG GAME)
+- Theo tên gốc của Illager Invasion (skin Provoker). Chỉ đổi tên hiển thị trong en_us.json; id `mounted_crossbowman` giữ nguyên. Map Builder không thay đổi.
