@@ -68,6 +68,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, FoundCapital.class, FoundCapital::encode, FoundCapital::decode, FoundCapital::handle);
         CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
         CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
+        CHANNEL.registerMessage(id++, MatchResultSound.class, MatchResultSound::encode, MatchResultSound::decode, MatchResultSound::handle);
     }
 
     /** Server → người chơi: mở bảng chọn civ (current = civ đang dùng, "" nếu chưa chọn). */
@@ -1159,6 +1160,18 @@ public final class ModNetwork {
         static void handle(ResourceReply m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.aoe2mod.client.ResourceInfo.onDeposit(m.pos, m.amount, m.max)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Server → người chơi: phát âm thắng (win) hoặc thua. */
+    public record MatchResultSound(boolean win) {
+        static void encode(MatchResultSound m, FriendlyByteBuf buf) { buf.writeBoolean(m.win); }
+        static MatchResultSound decode(FriendlyByteBuf buf) { return new MatchResultSound(buf.readBoolean()); }
+
+        static void handle(MatchResultSound m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.aoe2mod.client.AlertClient.resultSound(m.win)));
             ctx.get().setPacketHandled(true);
         }
     }

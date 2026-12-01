@@ -160,6 +160,7 @@ public class DefeatData extends SavedData {
             if (p == null) continue;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 100, 30));
             p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.aoe2.victory.title")));
+            com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.aoe2mod.network.ModNetwork.MatchResultSound(true));
         }
     }
 
@@ -210,6 +211,7 @@ public class DefeatData extends SavedData {
         p.setGameMode(GameType.SPECTATOR);
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.aoe2.defeat.title")));
+        com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.aoe2mod.network.ModNetwork.MatchResultSound(false));
         p.displayClientMessage(Component.translatable("message.aoe2.surrender.self"), false);
         checkVictory(server);
         return true;

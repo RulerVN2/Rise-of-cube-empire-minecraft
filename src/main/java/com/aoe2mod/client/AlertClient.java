@@ -18,12 +18,17 @@ public final class AlertClient {
 
     public static void alert(float x, float z) {
         Minecraft mc = Minecraft.getInstance();
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.ALERT.get(), 1.0F, 1.0F));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.ALERT.get(), 1.0F, 0.6F));
         if (mc.player != null) mc.player.displayClientMessage(Component.translatable("message.aoe2.alert.attacked"), true);
         synchronized (PINGS) {
             PINGS.removeIf(p -> System.currentTimeMillis() - p.at > LIFE_MS);
             PINGS.add(new Ping(x, z, System.currentTimeMillis()));
         }
+    }
+
+    /** Âm thắng / thua (âm UI, nghe rõ dù camera ở xa). */
+    public static void resultSound(boolean win) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI((win ? ModSounds.VICTORY : ModSounds.DEFEAT).get(), 1.0F, 0.7F));
     }
 
     /** Hình vuông thu nhỏ: {x, z, t} với t 0..1 (0 = to nhất, 1 = nhỏ nhất), lặp mỗi 1 giây trong suốt thời gian báo. */

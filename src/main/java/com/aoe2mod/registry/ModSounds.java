@@ -11,13 +11,19 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Aoe2Mod.MODID);
 
-    /** Tiếng tù và báo đang bị tấn công (tự tổng hợp, không dùng âm thanh của AoE2). */
+    /** Tiếng tù và báo đang bị tấn công (âm `under_attack` của Reign of Nether, GPL-3.0; xem CREDITS). */
     public static final RegistryObject<SoundEvent> ALERT = SOUNDS.register("alert",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "alert")));
 
     /** Nhạc mở đầu khi ván bắt đầu (file do người dùng cung cấp, stream từ đĩa). */
     public static final RegistryObject<SoundEvent> MATCH_START = SOUNDS.register("match_start",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "match_start")));
+
+    /** Âm thanh thắng / thua (từ Reign of Nether, GPL-3.0; xem CREDITS). */
+    public static final RegistryObject<SoundEvent> VICTORY = SOUNDS.register("victory",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "victory")));
+    public static final RegistryObject<SoundEvent> DEFEAT = SOUNDS.register("defeat",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "defeat")));
 
     private ModSounds() {}
 }

@@ -975,6 +975,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v568: âm thanh cảnh báo / thắng / thua đã khai báo và có file. */
+    @GameTest(template = EMPTY)
+    public static void matchSoundsArePresent(GameTestHelper h) {
+        for (String n : new String[]{"under_attack", "victory", "defeat"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/sounds/" + n + ".ogg") != null, "thiếu file âm " + n);
+        h.assertTrue(com.aoe2mod.registry.ModSounds.VICTORY.getId().getPath().equals("victory"), "VICTORY chưa đăng ký");
+        h.assertTrue(com.aoe2mod.registry.ModSounds.DEFEAT.getId().getPath().equals("defeat"), "DEFEAT chưa đăng ký");
+        try (var in = Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/sounds.json")) {
+            String j = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            h.assertTrue(j.contains("\"victory\"") && j.contains("\"defeat\"") && j.contains("aoe2:under_attack"), "sounds.json thiếu mục");
+        } catch (java.io.IOException e) { h.fail("không đọc được sounds.json"); }
+        h.succeed();
+    }
+
     /** v567: bố trí vàng. Mỗi khu xuất phát có một bãi vàng gần, còn lại là vàng trung lập ở xa mọi khu xuất phát; bản đồ RoN giữ đúng 16 mỏ. */
     @GameTest(template = EMPTY)
     public static void goldLayoutIsDesigned(GameTestHelper h) {
