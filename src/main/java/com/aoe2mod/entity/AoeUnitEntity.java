@@ -125,6 +125,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private double smithMelee = Double.NaN;
     private double smithArmor = Double.NaN;
 
+    /** v591: hồi chiêu và vũng bình của Witch (chỉ server, không lưu). */
+    private com.aoe2mod.game.WitchPotions.State witchState;
+
     public AoeUnitEntity(EntityType<? extends AoeUnitEntity> type, Level level) {
         super(type, level);
         this.unit = getUnit();
@@ -1046,6 +1049,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         WaterGuard.check(this);                                         // không bước xuống nước, vòng qua
         }
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
+        if (getUnit().tags.contains("witch")) {                                          // v591: Witch tự ném bình như Reign of Nether
+            if (witchState == null) witchState = new com.aoe2mod.game.WitchPotions.State();
+            com.aoe2mod.game.WitchPotions.tick(this, witchState);
+        }
         if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper châm ngòi...
         mountedStrike();
         // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm

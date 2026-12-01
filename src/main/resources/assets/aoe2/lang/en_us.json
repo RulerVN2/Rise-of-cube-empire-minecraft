@@ -1337,7 +1337,7 @@
   "unit.aoe2.info.zombie_brute.strong": "Medium-armored units, buildings",
   "unit.aoe2.info.zombie_brute.weak": "Magic (Evokers, Medics), focused fire",
   "unit.aoe2.info.zombie_brute.up": "Trained at the Crypt.",
-  "unit.aoe2.info.witch.desc": "Throws harmful potions.",
+  "unit.aoe2.info.witch.desc": "Throws potions like a Reign of Nether witch: a lingering harming pool at her target, a healing potion for badly hurt allies, a lingering regeneration pool when allies are hurt in a group.",
   "unit.aoe2.info.witch.strong": "Heavy armor (Swordmen, Cavalry, Iron Golems)",
   "unit.aoe2.info.witch.weak": "Pierce attacks (Crossbowmen, Musketeers), fast melee",
   "unit.aoe2.info.witch.up": "Trained at the Witch Hut.",

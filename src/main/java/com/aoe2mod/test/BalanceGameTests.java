@@ -161,6 +161,27 @@ public class BalanceGameTests {
         });
     }
 
+    /** v591: Witch kiểu RoN: bình hồi máu cứu đồng minh bị thương nặng, bình độc đọng làm đau kẻ địch đang đánh. */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
+    public static void witchThrowsPotions(GameTestHelper h) {
+        flat(h);
+        UUID[] o = enemies(h, "witchpotions");
+        AoeUnitEntity witch = unit(h, UnitType.WITCH, o[0], 5, new BlockPos(8, 1, 12));
+        AoeUnitEntity ally = unit(h, UnitType.SWORDMAN, o[0], 5, new BlockPos(10, 1, 12));
+        ally.setHealth(ally.getMaxHealth() * 0.3F);
+        float hp0 = ally.getHealth();
+        AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, o[1], 3, new BlockPos(20, 1, 12));
+        foe.setStance(UnitStance.PASSIVE);
+        foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+        float foe0 = foe.getHealth();
+        witch.setTarget(foe);
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(ally.getHealth() > hp0 + 4.0F, "Witch phải ném bình hồi máu cho đồng minh: " + hp0 + " -> " + ally.getHealth());
+            h.assertTrue(foe.getHealth() < foe0 - 1.0F || !foe.isAlive(), "Bình độc đọng phải làm đau kẻ địch: " + foe0 + " -> " + foe.getHealth());
+            h.succeed();
+        });
+    }
+
     /** The Horde: Slime chết tách 3 Slime nhỏ cùng chủ, không tính chỗ ở. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
     public static void slimeSplits(GameTestHelper h) {
