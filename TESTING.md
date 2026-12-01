@@ -2756,3 +2756,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v589 — Slime nhảy thật như vanilla (CHƯA CHẠY TRONG GAME)
 - `SlimeHopControl` thay MoveControl của Slime / Slime nhỏ: chạm đất chờ 3 tick rồi `jump()`, chỉ tiến khi ở trên không (như SlimeMoveControl vanilla), tốc độ trên không nhân 1.9 để bù thời gian đứng. Hiệu ứng vẽ chuyển sang nén / giãn theo vận tốc dọc thật (bỏ hiệu ứng giả của v587).
 - Rủi ro chưa kiểm: tốc độ trung bình, pathfinding qua bậc thềm, tấn công trong lúc nhảy (Slime không đánh khi đang bay?), chọn / đi theo nhóm. Chỉnh `GROUND_WAIT` và `AIR_BOOST` nếu chậm / nhanh. Map Builder không thay đổi.
+
+## v590 — Horde: Zombie Worker đào vàng, Witch chỉ ném bình (CHƯA CHẠY TRONG GAME)
+- Bỏ cơ chế Witch hút vàng (xoá `WitchDrain`); AI Horde luyện Witch như quân chiến đấu, không còn gửi ra mỏ vàng. Zombie Worker đào được vàng (giá vẫn 50, rẻ nhất) nhưng sức mang 60% (tối thiểu 4). Test `witchesDrainGold` đổi thành `witchNoDrainZombieMinesGold`. Chưa kiểm: tốc độ đào của Zombie Worker so với Peasant / Slave, Witch có còn bị AI cho đứng yên không. Map Builder không thay đổi.

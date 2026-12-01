@@ -149,7 +149,7 @@ public final class AiBrain {
         List<VillagerUnit> vils = lv.getEntitiesOfClass(VillagerUnit.class, area, v -> v.isAlive() && id.equals(v.getOwnerUUID().orElse(null)));
         List<AoeUnitEntity> all = lv.getEntitiesOfClass(AoeUnitEntity.class, area, u -> u.isAlive() && id.equals(u.getOwnerUUID().orElse(null)));
         List<AoeUnitEntity> army = new ArrayList<>(), witches = new ArrayList<>();
-        for (AoeUnitEntity u : all) (com.aoe2mod.game.WitchDrain.isWitch(u) ? witches : army).add(u);     // Witch là lực lượng kinh tế (hút vàng), không đi đánh
+        for (AoeUnitEntity u : all) { army.add(u); if (u.getUnit().tags.contains("witch")) witches.add(u); }     // v590: Witch là quân chiến đấu (ném bình), chỉ đếm riêng để luyện
         List<ConstructionSiteBlockEntity> sites = new ArrayList<>();
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(lv)) if (id.equals(s.getOwner())) sites.add(s);
         Map<String, Integer> have = AreaRegistry.countByOwner(lv, id);
@@ -213,7 +213,7 @@ public final class AiBrain {
         List<VillagerUnit> workers = new ArrayList<>();
         for (VillagerUnit v : vils) if (v.getBuildSite() == null && v.getFarmOrder() == null) workers.add(v);
         if (workers.isEmpty()) return;
-        int[] jobs = "horde".equals(entry.civ) ? new int[]{0, 100, 0, 0} : wantedJobs(server, vils.size());   // Horde: Zombie Worker chỉ chặt gỗ
+        int[] jobs = "horde".equals(entry.civ) ? new int[]{0, 60, 40, 0} : wantedJobs(server, vils.size());   // v590: Horde: Zombie Worker chặt gỗ và đào vàng
         Map<ResourceType, Integer> have = new EnumMap<>(ResourceType.class);
         List<VillagerUnit> idle = new ArrayList<>();
         for (VillagerUnit v : workers) {
@@ -524,24 +524,13 @@ public final class AiBrain {
     }
 
     // ------------------------------------------------------------------ Witch (The Horde)
-    /** Luyện Witch tới mức theo độ khó, đưa Witch rảnh tới mỏ vàng gần nhất (mỗi mỏ tối đa 5). */
+    /** Luyện Witch tới mức theo độ khó (Witch đi cùng quân, không còn hút vàng). */
     private void witches(MinecraftServer server, ServerLevel lv, List<OwnedBlockEntity> mine, List<AoeUnitEntity> witches) {
         int want = level == AiLevel.EASY ? 3 : level == AiLevel.NORMAL ? 5 : 8;
         int queued = 0;
         OwnedBlockEntity hut = null;
         for (OwnedBlockEntity be : mine) if (be.getKind() == AreaKind.WITCH_HUT) { hut = be; for (String q : be.getQueue()) if (q.equals("witch")) queued++; }
         if (hut != null && witches.size() + queued < want && hut.getQueue().size() < 2 && hut.enqueueFor(server, id, "witch") == null) note("train witch");
-        BlockPos gold = farDeposit(lv, ResourceType.GOLD);
-        if (gold == null) return;
-        int k = 0;
-        for (AoeUnitEntity w : witches) {
-            if (w.getTarget() != null || w.getCommand() == UnitCommand.MOVE) continue;
-            if (com.aoe2mod.game.WitchDrain.goldNear(lv, w.blockPosition(), com.aoe2mod.game.WitchDrain.REACH) != null) continue;   // đang hút
-            w.setStance(UnitStance.DEFENSIVE);                                     // đứng hút vàng, chỉ đánh lại khi bị đánh
-            double a = (k++) * Math.PI * 2.0D / 5.0D;                                 // đứng vòng quanh mỏ, không chen nhau
-            int x = gold.getX() + (int) Math.round(Math.cos(a) * 3.0D), z = gold.getZ() + (int) Math.round(Math.sin(a) * 3.0D);
-            w.orderMove(new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
-        }
     }
 
     // ------------------------------------------------------------------ quân sự

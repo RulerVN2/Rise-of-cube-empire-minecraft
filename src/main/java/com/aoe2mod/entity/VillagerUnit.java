@@ -95,7 +95,10 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     private boolean teamFarm;          // chủ hoặc đồng minh là Chinese (bonus đồng đội), cập nhật trong refreshEcon
 
     /** Sức mang tối đa hiện tại (Wheelbarrow, Hand Cart). */
-    public int carryCapacity() { return com.aoe2mod.tech.EconBonuses.carryCapacity(econTechs) + (getProfession() == Profession.HUNTER && "goths".equals(civId) ? 15 : 0); }   // Goths: thợ săn mang +15
+    public int carryCapacity() {
+        int c = com.aoe2mod.tech.EconBonuses.carryCapacity(econTechs) + (getProfession() == Profession.HUNTER && "goths".equals(civId) ? 15 : 0);
+        return "horde".equals(civId()) ? Math.max(4, (int) Math.round(c * 0.6D)) : c;     // v590: Zombie Worker rẻ nhất nhưng mang ít (60%)
+    }   // Goths: thợ săn mang +15
 
     /** Đọc lại công nghệ kinh tế của chủ: Loom (máu, giáp), Wheelbarrow / Hand Cart (tốc độ). Chỉ server. */
     public void refreshEcon() {
@@ -254,7 +257,6 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     public boolean manualMove;
 
     public void setProfession(Profession p) {
-        if ((p == Profession.GOLD_MINER || p == Profession.STONE_MINER) && "horde".equals(civId())) p = Profession.LUMBERJACK;   // The Horde: Zombie Worker không đào mỏ (vàng do Witch hút)
         this.entityData.set(DATA_PROFESSION, p.ordinal());
         if (p != Profession.IDLE) manualMove = false;
         if (carriedType != null && p.resource != null && carriedType != p.resource) {   // đổi sang nghề khác loại tài nguyên: bỏ số đang mang (rảnh tay thì giữ lại để đi nộp)

@@ -133,36 +133,29 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde: Witch đứng cạnh mỏ vàng thì hút vàng; mỗi mỏ tối đa 5 Witch (Witch thứ 6 đứng chờ). Zombie Worker không đào vàng. */
-    @GameTest(template = "empty", batch = "duel", timeoutTicks = 600)
-    public static void witchesDrainGold(GameTestHelper h) {
+    /** The Horde (v590): Witch KHÔNG còn hút vàng; Zombie Worker được đào vàng nhưng mang ít hơn dân thường. */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 300)
+    public static void witchNoDrainZombieMinesGold(GameTestHelper h) {
         flat(h);
         var srv = h.getLevel().getServer();
-        UUID o = UUID.nameUUIDFromBytes("aoe2-witch-drain".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        UUID o = UUID.nameUUIDFromBytes("aoe2-witch-nodrain".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         com.aoe2mod.game.ai.AiPlayers.get(srv).register(o, 6, "horde", 5, 0, 1, "Witch test");     // chủ ảo có kho
         for (int x = 11; x <= 12; x++) for (int z = 11; z <= 12; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.GOLD_ORE);
-        java.util.List<AoeUnitEntity> ws = new java.util.ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            double a = i * Math.PI / 3.0D;
-            AoeUnitEntity w = unit(h, UnitType.WITCH, o, 5, new BlockPos(12 + (int) Math.round(Math.cos(a) * 3), 1, 12 + (int) Math.round(Math.sin(a) * 3)));
+        for (int i = 0; i < 3; i++) {
+            AoeUnitEntity w = unit(h, UnitType.WITCH, o, 5, new BlockPos(9 + i, 1, 12));
             w.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
-            w.setStance(UnitStance.PASSIVE);                                      // chỉ thử hút vàng, không đi đánh
-            ws.add(w);
+            w.setStance(UnitStance.PASSIVE);
         }
         int g0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
         var v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 3));
         v.adoptScenario(o, com.aoe2mod.civ.Civ.byId("horde"), com.aoe2mod.civ.PlayerColor.byOrdinal(5));
         v.setProfession(com.aoe2mod.economy.Profession.GOLD_MINER);
-        h.assertTrue(v.getProfession() != com.aoe2mod.economy.Profession.GOLD_MINER, "Zombie Worker không được đào vàng");
-        h.runAfterDelay(400, () -> {
-            int gain = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) - g0;
-            int draining = 0;
-            for (AoeUnitEntity w : ws) if (w.drained > 0) draining++;
-            StringBuilder dbg = new StringBuilder();
-            for (AoeUnitEntity w : ws) dbg.append(" [").append(w.drained).append(' ').append(w.getCommand()).append(" t=").append(w.getTarget() == null ? "-" : w.getTarget().getType().toShortString())
-                    .append(" pos=").append(h.relativePos(w.blockPosition()).toShortString()).append(" alive=").append(w.isAlive()).append(']');
-            h.assertTrue(gain >= 60, "Witch hút quá ít vàng: " + gain + dbg);
-            h.assertTrue(draining == com.aoe2mod.game.WitchDrain.PER_MINE, "số Witch cùng hút một mỏ phải là 5, đang " + draining);
+        h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "Zombie Worker phải đào được vàng");
+        var human = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(4, 1, 3));
+        human.adoptScenario(o, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(5));
+        h.assertTrue(v.carryCapacity() < human.carryCapacity(), "Zombie Worker phải mang ít hơn: " + v.carryCapacity() + " vs " + human.carryCapacity());
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == g0, "Witch không được tự cộng vàng");
             com.aoe2mod.game.ai.AiPlayers.get(srv).remove(o);
             h.succeed();
         });

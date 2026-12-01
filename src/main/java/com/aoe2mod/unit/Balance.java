@@ -65,7 +65,7 @@ public final class Balance {
         s("husk",            75,  0, 1, 14, 0, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
-        s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình; đứng cạnh mỏ vàng thì hút vàng (WitchDrain)
+        s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)
         // quái thu phục (Swamp Nest): xem game/HordeMonsters
         s("slime", 110,  0, 2, 22, 0, 28, 0.24, Atk.NORMAL, 1.9, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
         s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở

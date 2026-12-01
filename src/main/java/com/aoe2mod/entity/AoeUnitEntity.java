@@ -347,7 +347,6 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public double getSmithProj() { return smithProj; }
 
     /** Witch: tổng vàng đã hút (gỡ lỗi / test). */
-    public int drained;
 
     /** Số đòn cận chiến đã trúng (gỡ lỗi / test). */
     public int meleeHits;
@@ -1047,7 +1046,6 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         WaterGuard.check(this);                                         // không bước xuống nước, vòng qua
         }
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
-        if (getUnit().tags.contains("witch")) com.aoe2mod.game.WitchDrain.tick(this);      // The Horde: Witch hút vàng từ mỏ
         if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper châm ngòi...
         mountedStrike();
         // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm
