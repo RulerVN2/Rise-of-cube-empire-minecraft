@@ -76,13 +76,12 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             float xz = (1.0F + f * 0.4F) * w, y = (1.0F + f * 0.1F) / w;
             pose.scale(xz, y, xz);
         }
-        if (id.startsWith("slime")) {                                             // v587: nhảy như Slime vanilla (nén lúc chạm đất, giãn lúc bật lên)
-            float speed = e.walkAnimation.speed(partialTick);
-            float hop = speed > 0.02F ? Math.abs(Mth.sin(e.walkAnimation.position(partialTick) * 0.9F)) : 0.0F;
-            float squash = 1.0F - 0.25F * (1.0F - hop) * Math.min(1.0F, speed * 4.0F);
-            float stretch = 1.0F + 0.2F * hop * Math.min(1.0F, speed * 4.0F);
-            pose.translate(0.0F, 0.001F + hop * 0.45F * Math.min(1.0F, speed * 4.0F) * (id.equals("slime") ? 1.0F : 0.5F), 0.0F);
-            pose.scale(1.0F / squash * 0.9F + 0.1F, stretch * 0.9F + 0.1F * squash, 1.0F / squash * 0.9F + 0.1F);
+        if (id.startsWith("slime")) {                                             // v589: nén / giãn theo vận tốc nhảy thật (Slime di chuyển bằng SlimeHopControl)
+            float dy = Mth.clamp((float) e.getDeltaMovement().y, -0.5F, 0.5F);
+            float stretch = 1.0F + dy * 0.6F, wide = 1.0F - dy * 0.3F;
+            if (e.onGround() && Math.abs(dy) < 0.05F) { stretch = 1.0F; wide = 1.0F; }
+            pose.translate(0.0F, 0.001F, 0.0F);
+            pose.scale(wide, stretch, wide);
         }
         if (RtsCamera.active) s *= 1.2F;                                          // RTS: to hơn chút như lính khác
         pose.scale(s, s, s);

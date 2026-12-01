@@ -128,6 +128,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public AoeUnitEntity(EntityType<? extends AoeUnitEntity> type, Level level) {
         super(type, level);
         this.unit = getUnit();
+        if (this.unit != null && this.unit.id.startsWith("slime")) this.moveControl = new SlimeHopControl(this);   // v589: Slime nhảy thật như vanilla
         this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
         this.setPersistenceRequired();
     }

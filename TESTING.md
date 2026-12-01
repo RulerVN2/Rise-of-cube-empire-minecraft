@@ -2752,3 +2752,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v588 — Husk / Zombie Brute dùng skin vanilla bất kể civ của chủ (CHƯA CHẠY TRONG GAME)
 - Kiểm tra lại v586-v587 phát hiện `vanillaZombieSkin` còn đòi civ Horde nên lính spawn bằng cheat dưới civ khác vẫn mang skin cũ. Đã bỏ điều kiện đó. Kiểm tĩnh: 23 UnitType đều có bản vẽ hoặc renderer riêng; 36 model nỏ hợp lệ, dùng texture `minecraft:item/crossbow_*`. Map Builder không thay đổi.
+
+## v589 — Slime nhảy thật như vanilla (CHƯA CHẠY TRONG GAME)
+- `SlimeHopControl` thay MoveControl của Slime / Slime nhỏ: chạm đất chờ 3 tick rồi `jump()`, chỉ tiến khi ở trên không (như SlimeMoveControl vanilla), tốc độ trên không nhân 1.9 để bù thời gian đứng. Hiệu ứng vẽ chuyển sang nén / giãn theo vận tốc dọc thật (bỏ hiệu ứng giả của v587).
+- Rủi ro chưa kiểm: tốc độ trung bình, pathfinding qua bậc thềm, tấn công trong lúc nhảy (Slime không đánh khi đang bay?), chọn / đi theo nhóm. Chỉnh `GROUND_WAIT` và `AIR_BOOST` nếu chậm / nhanh. Map Builder không thay đổi.
