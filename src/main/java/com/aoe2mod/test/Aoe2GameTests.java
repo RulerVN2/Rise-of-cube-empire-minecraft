@@ -975,6 +975,15 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v575: giáp Immersive Armors có đủ texture cho bốn bộ giáp Human. */
+    @GameTest(template = EMPTY)
+    public static void immersiveArmorTexturesPresent(GameTestHelper h) {
+        for (String u : com.aoe2mod.client.UnitArmorLayer.ARMORS)
+            for (int n = 1; n <= 2; n++)
+                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/models/armor/" + u + "_layer_" + n + "_overlay.png") != null, "thiếu texture giáp " + u + " " + n);
+        h.succeed();
+    }
+
     /** v572: công nghệ AoE2 cũ đã bị xoá khỏi danh sách. */
     @GameTest(template = EMPTY)
     public static void oldAoe2TechsAreGone(GameTestHelper h) {

@@ -42,6 +42,9 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),
                 ctx.getModelManager())));
+        this.addLayer(new UnitArmorLayer(this,                                   // v575: giáp trên khung Villager / Illager (kiểu Reign of Nether)
+                new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
+                new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR))));
     }
 
     /** Chọn khung mob theo bản vẽ của lính (Illager / Villager / khung Zombie cũ) rồi vẽ như thường. */
