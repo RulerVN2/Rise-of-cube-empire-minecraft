@@ -448,8 +448,8 @@ public class Aoe2GameTests {
                 com.aoe2mod.game.ScenarioRuntime.run(srv(h), s2, st, 0);
                 h.assertTrue((st.flags.getOrDefault("hit", 0) == 1) == want, "điều kiện phải " + (want ? "ĐÚNG" : "SAI") + ": " + cond);
             };
-            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":3}", true);
-            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"militia\",\"op\":\">=\",\"n\":4}", false);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":4}", false);
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
             ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 chỗ
             ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":7}", false);
@@ -530,7 +530,7 @@ public class Aoe2GameTests {
         give(h, o, 1000);
         com.aoe2mod.pop.PopData.setCapOverride(srv, o, 50);
         String zones = zoneJson(h, "A", 3, 3, 6, 6) + "," + zoneJson(h, "B", 18, 3, 21, 6);
-        String tfs = "{\"id\":\"tf\",\"name\":\"tf\",\"units\":[{\"unit\":\"militia\",\"count\":3}]}";
+        String tfs = "{\"id\":\"tf\",\"name\":\"tf\",\"units\":[{\"unit\":\"swordman\",\"count\":3}]}";
         String acts = "{\"type\":\"createTeam\",\"slot\":2,\"taskforce\":\"tf\",\"zone\":\"A\",\"team\":\"doi\"},{\"type\":\"teamOrder\",\"team\":\"doi\",\"order\":\"attack\",\"zone\":\"B\"}";
         var sc = scen(zones, tfs, "", trg("go", true, "", acts));
         var st = new com.aoe2mod.game.ScenarioState();
