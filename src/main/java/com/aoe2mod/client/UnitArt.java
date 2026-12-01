@@ -65,6 +65,18 @@ public final class UnitArt {
         VAN_HUMAN.put("field_medic", villager("cleric"));
         VAN_NOMAD.put("axeman", illager("vindicator"));
         VAN_NOMAD.put("crossbowman", illager("pillager"));
+        // v574: mọi lính Human / Nomad có khung vanilla tương ứng đều dùng texture vanilla
+        VAN_HUMAN.put("militia", villager("mason"));
+        VAN_HUMAN.put("man_at_arms", villager("weaponsmith"));
+        VAN_HUMAN.put("long_swordsman", villager("armorer"));
+        for (String u : new String[]{"knight", "cavalier", "paladin"}) VAN_HUMAN.put(u, villager("armorer"));
+        VAN_HUMAN.put("monk", villager("cleric"));
+        VAN_HUMAN.put("ashigaru", villager("fletcher"));
+        VAN_HUMAN.put("hand_cannoneer", villager("toolsmith"));
+        for (String u : new String[]{"militia", "man_at_arms", "raider"}) VAN_NOMAD.put(u, illager("vindicator"));
+        VAN_NOMAD.put("mounted_crossbowman", illager("pillager"));
+        VAN_NOMAD.put("summoner", illager("evoker"));
+        VAN_NOMAD.put("monk", illager("evoker"));
     }
 
     /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */

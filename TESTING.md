@@ -2687,3 +2687,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `/aoe2 cheat spawnall` tạo mỗi loại lính một con cạnh bạn (cần pop đủ: gõ `/aoe2 cheat pop` trước). Đổi phe bằng `/civ` rồi lặp lại cho từng phe.
 - `/aoe2chandung` (lệnh client) chụp mọi đơn vị đang hiển thị thành PNG 256x256 nền trong, khung tự tính theo hộp va chạm, góc 3/4 (yaw 25, pitch 8), lưu ở `run/aoe2_portraits/<phe>_<đơn vị>.png`.
 - Chưa kiểm: khung hình từng loại (kỵ binh, Ravager, Cave Spider), lính cầm cung có kéo dây không, pixel đọc lại bị lật hay mờ. Map Builder không thay đổi.
+
+## v574 — Vũ khí cận chiến vanilla và texture vanilla cho thêm lính (CHƯA CHẠY TRONG GAME)
+- Vũ khí: Militia stone_sword + shield, Man-at-Arms / Long Swordsman iron_sword + shield, Monk stick, Field Medic golden_carrot, Summoner blaze_rod (trước đó trỏ tới `monk_staff` đã bị xoá, nên tay không), Husk stone_sword, Zombie Brute iron_axe. Cung / nỏ / súng / bình độc giữ item riêng vì mang cơ chế bắn.
+- Texture vanilla (cấu hình `vanillaUnitTrial`, mặc định bật): Human thêm Militia, Man-at-Arms, Long Swordsman, Knight/Cavalier/Paladin, Monk, Ashigaru, Hand Cannoneer (khung Villager + áo nghề). Nomad thêm Militia, Man-at-Arms, Raider (Vindicator), Mounted Crossbowman (Pillager), Summoner và Monk (Evoker).
+- Chưa đổi: quái Horde (Husk, Zombie Brute, Skeleton, Witch, nhện, Creeper, Slime, Iron Golem), dân làng, máy công thành. Ảnh chụp chân dung rộng hơn không bị cắt (`/aoe2chandung`). Map Builder không thay đổi.

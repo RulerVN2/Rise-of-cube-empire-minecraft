@@ -250,7 +250,8 @@ public final class UnitPortrait {
             LivingEntity s = dumpSample((LivingEntity) real, mc.level);
             if (s == null) continue;
             float h = Math.max(1.0F, real.getBbHeight());
-            float zoom = DUMP_RES * 0.80F / h;
+            float fit = Math.max(h, real.getBbWidth() * 1.5F);   // đơn vị rộng (máy công thành, nhện) không bị cắt hai bên
+            float zoom = DUMP_RES * 0.80F / fit;
             RenderTarget t = new TextureTarget(DUMP_RES, DUMP_RES, true, Minecraft.ON_OSX);
             try {
                 renderInto(mc, t, s, new Profile(zoom, h * 0.5F, 25.0F, 8.0F));
