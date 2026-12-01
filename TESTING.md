@@ -2579,3 +2579,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Swordman, Knight, Cavalier cầm `minecraft:iron_sword` + `minecraft:shield`; Paladin cầm `minecraft:diamond_sword` + khiên. `equip()` hiểu tên có `namespace:` là vật phẩm vanilla. Sát thương không đổi (bảng cân bằng trừ phần vũ khí).
 - Khiên vanilla được đặt nền banner theo màu nhuộm vanilla gần nhất với màu đội (nên có thể lệch nhẹ so với màu đội gốc). Cần xem trong game: khiên có hiện đúng màu và cầm đúng tay trái không, tư thế đỡ đòn của Swordman / Cavalry.
 - Chưa làm: skin mới từ bộ concept 26 đơn vị (cần bộ chuyển concept sang UV). Map Builder không thay đổi.
+
+## v554 — Công trình The Horde bản mới (12 mẫu) (CHƯA CHẠY TRONG GAME)
+- Nhập `The_Horde_12_Buildings` bằng `tools/import_schem.py <thư mục> Horde` (thêm tên `storage_pit` -> Lumber Camp và Mining Camp). 12 mẫu: Hollow Hall, Bone House, Storage Pit, Brew Station, Bone Pit, Spider Den, Ritual Circle, Blight Forge, Graveyard, Witch Hut, Crypt, Swamp Nest. Đã kiểm: vừa khung, lõi trống, có blue_wool.
+- Số khối nhiều mẫu ít hơn bản Concept Revamp (Hollow Hall 457 -> 389, Crypt 267 -> 191, Witch Hut 178 -> 110, Bone House 60 -> 48), nên chi tiết có thể thô hơn; cần xem trong game (bậc thang đúng hướng, ánh đèn soul, lối vào hướng nam).
+- Tháp Horde (Watch Tower, Guard Tower, Keep) vẫn dùng mẫu chung. Map Builder không thay đổi.

@@ -17,7 +17,7 @@ SLOTS = {
               "outpost_2": "guard_tower", "outpost_3": "keep", "shaman_hut": "university", "siege_camp": "siege_workshop",
               "storage_pit": "lumber_camp", "tent": "house", "war_camp": "barracks"},
     "Horde": {"blight_forge": "siege_workshop", "bone_house": "house", "bone_pit": "barracks", "brew_station": "mill", "crypt": "crypt",
-              "graveyard": "blacksmith", "hollow_hall": "town_center", "ritual_circle": "university", "rot_depot": "lumber_camp",
+              "graveyard": "blacksmith", "hollow_hall": "town_center", "ritual_circle": "university", "rot_depot": "lumber_camp", "storage_pit": "lumber_camp",
               "spider_den": "stable", "swamp_nest": "swamp_nest", "witch_hut": "witch_hut"},
 }
 
