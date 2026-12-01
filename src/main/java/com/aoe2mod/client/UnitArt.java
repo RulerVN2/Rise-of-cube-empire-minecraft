@@ -128,7 +128,8 @@ public final class UnitArt {
     /** Skin dân làng theo phe: Worker (Human) hoặc Slave (Nomad); null nếu phe chưa rõ. */
     public static ResourceLocation villagerSkin(String civ) {
         if (!villagerOk) return null;
-        if ("human".equals(civ)) return art("worker", Frame.VILLAGER).skin();
+        if ("human".equals(civ)) return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VANILLA_VILLAGER      // v592: Peasant = Villager vanilla như RoN
+                : art("worker", Frame.VILLAGER).skin();
         if ("nomad".equals(civ)) return art("slave", Frame.VILLAGER).skin();
         return null;
     }

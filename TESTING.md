@@ -2763,3 +2763,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v591 — Witch ném bình như Reign of Nether (CHƯA CHẠY TRONG GAME)
 - `WitchPotions`: Witch tự dùng (kiểu autocast của RoN, chưa có nút bấm / bật tắt): bình độc đọng (vũng 5 giây, 2.5 sát thương / giây lên kẻ địch trong bán kính 2.5, hồi 10 giây) vào mục tiêu đang đánh; bình hồi máu (+10 cho đồng minh quanh người trúng, hồi 12 giây) cho đồng minh dưới 60% máu trong 14 block; bình hồi phục đọng (vũng 1.5 máu / giây, hồi 15 giây) khi ≥3 đồng minh dưới 90% máu đứng gần nhau. Bình thật là bình nước không hiệu ứng, chỉ để có đường bay; hiệu ứng tính riêng sau 20 tick. Không có bình nước của RoN. Witch vẫn giữ đòn ném bình thường cũ.
 - Chưa có: nút kỹ năng + tuỳ chọn tự dùng, Witch Hut không đổi. Test `witchThrowsPotions`. Map Builder không thay đổi.
+
+## v592 — Peasant (Human) dùng skin Villager vanilla (CHƯA CHẠY TRONG GAME)
+- `UnitArt.villagerSkin`: Human -> `minecraft:textures/entity/villager/villager.png` (khung Villager vanilla, không áo nghề) khi `VANILLA_UNIT_TRIAL` bật; tắt thì về skin GPT cũ. Slave (Nomad) giữ nguyên. Map Builder không thay đổi.
