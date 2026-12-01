@@ -2700,3 +2700,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v575b — Bỏ giáp thử khỏi lính cũ (CHƯA CHẠY TRONG GAME)
 - Long Swordsman, Paladin, Militia, Man-at-Arms, Cavalier đã bị loại khỏi Human và Nomad nên không dùng giáp thử cho chúng nữa. Trả lại texture cũ cho `long_swordsman`, `paladin`. Bộ giáp `man_at_arms` là giáp của Swordman (Human), bộ `knight` là của Knight. `UnitArmorLayer.ARMORS` chỉ còn hai bộ này, cùng dùng texture `warrior` của Immersive Armors. Map Builder không thay đổi.
+
+## v576 — Ram = Ravager vanilla (CHƯA CHẠY TRONG GAME)
+- Đơn vị `battering_ram` (và `capped_ram`) vẽ bằng model và texture Ravager vanilla (`RavagerRamRenderer`, chép tư thế chân/đầu từ RavagerModel) thay cho xe ram gỗ. Tên hiển thị đổi từ Rhino Ram thành Ravager. Chỉ đổi hình và tên: máu, tốc độ, sát thương công trình và hộp va chạm 1,5x1,6 giữ nguyên.
+- Sửa lỗi v575b: dấu `;` của `UnitArmorLayer.ARMORS` bị nằm trong chú thích nên không biên dịch.
+- Chưa kiểm: Ravager phóng 1,0 (nhỏ hơn 1,95x2,2 của mob gốc) có lọt khỏi hộp va chạm, hoạt cảnh húc (chỉ há miệng), băng màu đội chưa có trên Ravager. Map Builder không thay đổi.

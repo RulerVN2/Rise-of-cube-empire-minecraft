@@ -79,7 +79,8 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.VILLAGER.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
         ModEntities.UNITS.forEach((unit, type) -> {
-            if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
+            if (unit.id.equals("battering_ram") || unit.id.equals("capped_ram")) event.registerEntityRenderer(type.get(), RavagerRamRenderer::new);   // v576: Ram = Ravager vanilla
+            else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
             else if (MonsterUnitRenderer.handles(unit.id)) event.registerEntityRenderer(type.get(), ctx -> new MonsterUnitRenderer(ctx, unit.id));   // The Horde: quái thu phục
             else event.registerEntityRenderer(type.get(), AoeUnitRenderer::new);
         });

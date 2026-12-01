@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public class UnitArmorLayer extends RenderLayer<AoeUnitEntity, AoeUnitModel> {
     /** Tên vật liệu giáp (aoe2:<tên>) được vẽ trên khung mới. */
-    public static final Set<String> ARMORS = Set.of("man_at_arms", "knight")   // man_at_arms = giáp của Swordman (Human); Knight (Human);
+    public static final Set<String> ARMORS = Set.of("man_at_arms", "knight");   // man_at_arms = giáp của Swordman (Human); knight = Knight (Human)
 
     private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
     private final HumanoidArmorModel<AoeUnitEntity> inner, outer;
