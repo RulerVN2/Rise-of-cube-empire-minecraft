@@ -52,17 +52,36 @@ public final class RonMap {
             for (int i = 0; i < span * span; i++) { gy[i] = in.readByte(); sf[i] = in.readByte(); }
             RonMap m = new RonMap(span, gy, sf);
             int n = in.readInt();
+            java.util.List<Obj> raw = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 Obj o = new Obj(in.readShort(), in.readShort(), in.readShort(), in.readByte(), in.readByte());
                 if (o.type == START) { m.starts[Math.floorMod(o.aux, 4)] = new int[]{o.x, o.z}; continue; }
-                m.all.add(o);
-                m.byChunk.computeIfAbsent(chunkKey(o.x >> 4, o.z >> 4), k -> new ArrayList<>()).add(o);
+                if (o.type == GOLD) continue;                              // vàng của bản gốc bỏ hết, đặt lại theo GOLD_SITES
+                raw.add(o);
             }
+            for (Obj o : raw) m.add(o);
+            for (int[] c : GOLD_SITES) for (int[] d : GOLD_SHAPE) m.add(new Obj(c[0] + d[0], c[1] + d[1], m.ground(c[0] + d[0], c[1] + d[1]) + 1, GOLD, 0));
             return m;
         } catch (IOException e) {
             throw new IllegalStateException("Cannot load RoN Arabia map data", e);
         }
     }
+
+    private void add(Obj o) {
+        all.add(o);
+        byChunk.computeIfAbsent(chunkKey(o.x >> 4, o.z >> 4), k -> new ArrayList<>()).add(o);
+    }
+
+    /** Hình một mỏ vàng (7 khối quanh tâm). */
+    private static final int[][] GOLD_SHAPE = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 0}, {1, -1}, {1, 1}};
+    /**
+     * Mỏ vàng: bốn mỏ gần (mỗi người một, cách khu xuất phát 40) rồi tám mỏ trung lập xếp thành bốn cặp đối xứng xoay 180° quanh tâm
+     * (khu xuất phát cũng đối xứng xoay 180°): hai mỏ gần giữa map, hai mỏ sườn, hai mỏ giữa-xa, hai mỏ sát mép. Đã kiểm: nền phẳng, không đè cây.
+     */
+    public static final int[][] GOLD_SITES = {
+        {-14, -70}, {14, 70}, {-70, 70}, {70, -70},                        // gần: khu xuất phát 0, 1, 2, 3
+        {-28, 28}, {28, -28}, {-84, -28}, {84, 28}, {28, -56}, {-28, 56}, {-112, -42}, {112, 42}   // trung lập
+    };
 
     private static long chunkKey(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL); }
 

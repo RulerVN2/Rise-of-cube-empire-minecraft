@@ -2649,3 +2649,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khung `Building` mới: House 9,9,7; Lumber / Mining Camp 8,7,8; Mill 9,10,9; Swamp Nest 9,8,9. Mẫu chung và mẫu Asia cũ nhỏ hơn khung nên lệch tâm hơn trước (không thuộc ba phe mới).
 - `hordeFactionIsConsistent` cập nhật số khối Horde. `layerTicks` giữ nguyên.
 - Chưa kiểm trong game: lõi bấm được ở nhà 9×9×7, chân công trình đủ chỗ cho Mill / kho mới, cảm giác thời gian xây. Map Builder không thay đổi.
+
+## v567 — Bố trí mỏ vàng (CHƯA CHẠY TRONG GAME)
+- Map tự sinh (Arabia tiny / small / medium): mỗi người một bãi vàng gần (~22 block, như cũ), thêm một bãi vàng trung lập phía trước khu xuất phát (~42 block, đối xứng gương), và năm bãi vàng trung lập ở giữa map (tâm + bốn mỏ trên hai trục, cách tâm size/8). Vàng rải ngẫu nhiên theo ô 40 block bị bỏ.
+- RoN Arabia: 22 mỏ của bản gốc thay bằng 12 mỏ (`RonMap.GOLD_SITES`): 4 mỏ gần (cách khu xuất phát 40, mỗi người một; khu 1 trước đó không có mỏ nào trong 60 block) và 8 mỏ trung lập xếp thành 4 cặp đối xứng xoay 180° (khu xuất phát cũng đối xứng 180°). Vị trí đã kiểm trên dữ liệu: nền phẳng, không đè cây.
+- Test mới `goldLayoutIsDesigned`: mỗi khu xuất phát có >= 6 khối vàng trong 45 block, có vàng trung lập, RoN đúng 12 mỏ. Chưa kiểm trong game: mỏ có bị cây / đá đè, khoảng cách quân tới mỏ gần có hợp, preview map hiện đúng. Map Builder không thay đổi.

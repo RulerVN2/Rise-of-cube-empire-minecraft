@@ -975,6 +975,27 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v567: bố trí vàng. Mỗi khu xuất phát có một bãi vàng gần, còn lại là vàng trung lập ở xa mọi khu xuất phát; bản đồ RoN giữ đúng 12 mỏ. */
+    @GameTest(template = EMPTY)
+    public static void goldLayoutIsDesigned(GameTestHelper h) {
+        int[][] cfg = {{256, 2}, {384, 4}, {512, 8}, {com.aoe2mod.world.RonMap.SIZE, 4}};
+        for (int[] c : cfg) {
+            var l = new com.aoe2mod.world.ArabiaLayout(c[0], c[1]);
+            int half = l.half;
+            var golds = l.spots(12345L, -half, -half, half, half).stream().filter(sp -> sp.kind() == com.aoe2mod.world.ArabiaLayout.GOLD).toList();
+            int near = 0, neutral = 0;
+            for (int i = 0; i < l.players; i++) {
+                final int slot = i;
+                long n = golds.stream().filter(sp -> Math.hypot(sp.x() - l.startX(slot), sp.z() - l.startZ(slot)) <= 45).count();
+                h.assertTrue(n >= 6, "người chơi " + i + " thiếu bãi vàng gần (map " + c[0] + "): " + n);
+            }
+            for (var sp : golds) { if (l.startDistance(sp.x(), sp.z()) > 45) neutral++; else near++; }
+            h.assertTrue(neutral >= 5, "vàng trung lập quá ít (map " + c[0] + "): " + neutral);
+            if (l.ron) h.assertTrue(golds.size() == 12 * 7, "RoN phải có đúng 12 mỏ vàng, có " + golds.size() / 7.0);
+        }
+        h.succeed();
+    }
+
     /** The Horde (lát 1): civ danh sách trắng, 12 mẫu công trình đọc đủ khối, ô lõi trống, Human / Nomad không thấy đồ của Horde. */
     @GameTest(template = EMPTY)
     public static void hordeFactionIsConsistent(GameTestHelper h) {

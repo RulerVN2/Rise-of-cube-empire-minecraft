@@ -142,6 +142,17 @@ public final class ArabiaLayout {
         cluster(out, GOLD, SHAPE_7, sx + mx * -17, sz + mz * -15, 0);
         cluster(out, STONE, SHAPE_5, sx + mx * -19, sz + mz * 13, 0);
         forest(out, new Random(mix(seed, slot, 7, 3)), sx + mx * 23, sz + mz * 17, 7, 70, 0);
+        cluster(out, GOLD, SHAPE_6, sx + mx * 38, sz + mz * 18, 0);          // mỏ vàng trung lập thứ nhất của người chơi: phía trước khu xuất phát, ~42 block, đối xứng gương như bãi vàng gần
+    }
+
+    /** Mỏ vàng trung lập ở giữa map (không thuộc ai): tâm map và bốn mỏ trên hai trục, cách tâm size/8; dịch ra khỏi khu xuất phát nếu trùng. */
+    private void centralGold(List<Spot> out) {
+        int r = size / 8;
+        cluster(out, GOLD, SHAPE_7, -1, -1, 36);
+        cluster(out, GOLD, SHAPE_6, r - 1, -1, 36);
+        cluster(out, GOLD, SHAPE_6, -r - 1, -1, 36);
+        cluster(out, GOLD, SHAPE_6, -1, r - 1, 36);
+        cluster(out, GOLD, SHAPE_6, -1, -r - 1, 36);
     }
 
     private void cellSpots(long seed, int cx, int cz, List<Spot> out) {
@@ -156,7 +167,6 @@ public final class ArabiaLayout {
         int gx = cx * CELL + r.nextInt(CELL - 4), gz = cz * CELL + r.nextInt(CELL - 4);
         int sx = cx * CELL + r.nextInt(CELL - 4), sz = cz * CELL + r.nextInt(CELL - 4);
         int bx = cx * CELL + r.nextInt(CELL - 4), bz = cz * CELL + r.nextInt(CELL - 4);
-        if (pg < 0.22) cluster(out, GOLD, SHAPE_6, gx, gz, 44);
         if (ps < 0.22) cluster(out, STONE, SHAPE_5, sx, sz, 44);
         if (pb < 0.18) cluster(out, BERRY, SHAPE_6, bx, bz, 40);
     }
@@ -180,6 +190,7 @@ public final class ArabiaLayout {
             return all;
         }
         for (int i = 0; i < players; i++) startSpots(seed, i, all);
+        centralGold(all);
         int c0x = Math.floorDiv(minX - 16, CELL), c1x = Math.floorDiv(maxX + 16, CELL);
         int c0z = Math.floorDiv(minZ - 16, CELL), c1z = Math.floorDiv(maxZ + 16, CELL);
         for (int cx = c0x; cx <= c1x; cx++) for (int cz = c0z; cz <= c1z; cz++) cellSpots(seed, cx, cz, all);
