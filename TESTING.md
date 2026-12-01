@@ -2611,3 +2611,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đối chiếu RtsCamera với thông số RoN: trực giao, nghiêng 45 độ, yaw 135, zoom 10–90 mặc định 30, tỉ lệ khung theo cửa sổ, kéo mép / chuột giữa (tốc độ theo zoom), bám độ cao địa hình: đã có sẵn từ trước, không đổi.
 - Mới: phím L trong camera RTS ẩn / hiện toàn bộ lá cây (`LeavesHideMixin` làm `getRenderShape` của lá trả INVISIBLE khi đang ở camera RTS, rồi `levelRenderer.allChanged()` dựng lại). Ra khỏi camera RTS thì lá hiện lại. Chỉ đổi hiển thị, không đổi va chạm.
 - Chưa làm: chế độ ẩn lá chỉ quanh quân / con trỏ như RoN (cần dựng lại từng mảnh chunk theo con trỏ). Tên SRG của mixin (m_7514_) chưa kiểm trong bản chạy thật; nếu sai thì mixin không áp dụng (defaultRequire 0) và phím L không có tác dụng. Map Builder không thay đổi.
+
+## v560 — 39 công trình mới, khung nới theo RoN (CHƯA CHẠY TRONG GAME)
+- Nhập `Rise_of_Cubic_Empire_39` (Human 12, Nomad 12, Horde 15) bằng `tools/import_schem.py <thư mục> <Phe>`; thêm ánh xạ Human `great_hall`, `barracks` và Horde `watch_tower`, `guard_tower`, `keep`. Horde giờ có tháp và Keep riêng (trước dùng mẫu chung). Barracks Human thay bản v547.
+- Khung `Building` nới Rộng/Sâu: House 7×7×5, Storage Pit 6×6×6, Mill 7×9×7, Barracks 10×10×11, Stable 10×9×8, Blacksmith 10×11×11, Keep 11×20×11, Crypt 10×13×10 (layerTicks 33 -> 23). Ô lõi dời tới (W/2, D/2) mới; mọi mẫu đã kiểm vừa khung, lõi trống, có blue_wool.
+- Số khối chưa đạt mục tiêu (do khung / lối đi): Farm House 160 / 330, Storage Pit 127 / 230, Governor Center 281 / 430, Tent 97 / 330, Loot Market 209 / 430, Bone House 161 / 330, Brew Station 239 / 430. Các công trình còn lại đạt.
+- `hordeFactionIsConsistent` kiểm 15 mẫu Horde với số khối mới. Map Builder không thay đổi.

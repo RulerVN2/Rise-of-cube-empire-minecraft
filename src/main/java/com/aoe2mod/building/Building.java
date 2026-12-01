@@ -4,20 +4,20 @@ import com.aoe2mod.economy.AreaKind;
 
 /** SINH TỰ ĐỘNG bởi tools/gen_buildings.py - đừng sửa tay. Lõi công trình luôn nằm ở giữa mặt nền (ô giữa, y=0). */
 public enum Building {
-    LUMBER_CAMP("lumber_camp", 5, 6, 5, AreaKind.LUMBER_CAMP, 0, 100, 0, 0, 42),
-    MINING_CAMP("mining_camp", 5, 6, 5, AreaKind.MINING_CAMP, 0, 100, 0, 0, 42),
-    MILL("mill", 5, 9, 5, AreaKind.MILL, 0, 100, 0, 0, 39),
+    LUMBER_CAMP("lumber_camp", 6, 6, 6, AreaKind.LUMBER_CAMP, 0, 100, 0, 0, 42),
+    MINING_CAMP("mining_camp", 6, 6, 6, AreaKind.MINING_CAMP, 0, 100, 0, 0, 42),
+    MILL("mill", 7, 9, 7, AreaKind.MILL, 0, 100, 0, 0, 39),
     TOWN_CENTER("town_center", 11, 12, 11, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
-    HOUSE("house", 4, 7, 4, AreaKind.HOUSE, 0, 25, 0, 0, 21),
-    BLACKSMITH("blacksmith", 9, 11, 11, AreaKind.BLACKSMITH, 0, 150, 0, 0, 45),
+    HOUSE("house", 7, 7, 5, AreaKind.HOUSE, 0, 25, 0, 0, 21),
+    BLACKSMITH("blacksmith", 10, 11, 11, AreaKind.BLACKSMITH, 0, 150, 0, 0, 45),
     MARKET("market", 15, 12, 11, AreaKind.MARKET, 0, 175, 0, 0, 50),
     SIEGE_WORKSHOP("siege_workshop", 15, 13, 13, AreaKind.SIEGE_WORKSHOP, 0, 200, 0, 0, 55),
     WATCH_TOWER("watch_tower", 7, 22, 7, AreaKind.WATCH_TOWER, 0, 35, 0, 125, 60),
     GUARD_TOWER("guard_tower", 7, 23, 7, AreaKind.GUARD_TOWER, 0, 35, 0, 125, 60),
-    KEEP("keep", 9, 20, 9, AreaKind.KEEP, 0, 35, 0, 125, 63),
+    KEEP("keep", 11, 20, 11, AreaKind.KEEP, 0, 35, 0, 125, 63),
     UNIVERSITY("university", 15, 14, 13, AreaKind.UNIVERSITY, 0, 200, 0, 0, 39),
-    BARRACKS("barracks", 9, 10, 11, AreaKind.BARRACKS, 0, 175, 0, 0, 48),
-    STABLE("stable", 9, 9, 7, AreaKind.STABLE, 0, 175, 0, 0, 47),
+    BARRACKS("barracks", 10, 10, 11, AreaKind.BARRACKS, 0, 175, 0, 0, 48),
+    STABLE("stable", 10, 9, 8, AreaKind.STABLE, 0, 175, 0, 0, 47),
     PALISADE_WALL("palisade_wall", 2, 4, 2, AreaKind.PALISADE_WALL, 0, 2, 0, 0, 30),
     STONE_WALL("stone_wall", 2, 5, 2, AreaKind.STONE_WALL, 0, 0, 0, 5, 32),
     FORTIFIED_WALL("fortified_wall", 2, 6, 2, AreaKind.FORTIFIED_WALL, 0, 0, 0, 5, 32),
@@ -25,7 +25,7 @@ public enum Building {
     STONE_GATE("stone_gate", 8, 8, 2, AreaKind.STONE_GATE, 0, 0, 0, 30, 32),
     // The Horde (thêm tay, không do gen_buildings.py sinh): mẫu khối từ tools/gen_horde_pack.py
     WITCH_HUT("witch_hut", 7, 13, 7, AreaKind.WITCH_HUT, 0, 100, 0, 0, 21),
-    CRYPT("crypt", 9, 9, 9, AreaKind.CRYPT, 0, 150, 0, 0, 33),
+    CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 0, 0, 23),
     SWAMP_NEST("swamp_nest", 9, 6, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40);
 
     public final String id;

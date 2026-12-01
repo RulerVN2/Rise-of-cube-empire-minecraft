@@ -986,9 +986,8 @@ public class Aoe2GameTests {
         }
         h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "Horde chưa playable không được random vào trận");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes phải +20% gỗ");
-        java.util.Map<String, Integer> expect = java.util.Map.ofEntries(java.util.Map.entry("town_center", 705), java.util.Map.entry("house", 64), java.util.Map.entry("lumber_camp", 77),
-                java.util.Map.entry("mill", 106), java.util.Map.entry("barracks", 273), java.util.Map.entry("stable", 190), java.util.Map.entry("siege_workshop", 593),
-                java.util.Map.entry("university", 339), java.util.Map.entry("blacksmith", 253), java.util.Map.entry("witch_hut", 144), java.util.Map.entry("crypt", 332), java.util.Map.entry("swamp_nest", 209));
+        java.util.Map<String, Integer> expect = java.util.Map.ofEntries(
+                java.util.Map.entry("town_center", 711), java.util.Map.entry("house", 161), java.util.Map.entry("lumber_camp", 126), java.util.Map.entry("mill", 239), java.util.Map.entry("barracks", 584), java.util.Map.entry("stable", 441), java.util.Map.entry("siege_workshop", 870), java.util.Map.entry("university", 921), java.util.Map.entry("blacksmith", 508), java.util.Map.entry("witch_hut", 420), java.util.Map.entry("crypt", 642), java.util.Map.entry("swamp_nest", 335), java.util.Map.entry("watch_tower", 661), java.util.Map.entry("guard_tower", 719), java.util.Map.entry("keep", 1258));
         for (var e : expect.entrySet()) {
             com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
             h.assertTrue(b != null, "không có Building " + e.getKey());

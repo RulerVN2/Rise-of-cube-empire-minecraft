@@ -11,14 +11,15 @@ OUT = os.path.join(ROOT, "src/main/resources/data/aoe2/buildings")
 
 SLOTS = {
     "Human": {"academy": "university", "farm_house": "house", "governor_center": "mill", "guard_tower": "guard_tower", "keep": "keep",
-              "stable": "stable", "storage_pit": "lumber_camp", "town_center": "town_center", "war_workshop": "siege_workshop",
-              "watch_tower": "watch_tower", "blacksmith": "blacksmith"},
+              "stable": "stable", "storage_pit": "lumber_camp", "town_center": "town_center", "great_hall": "town_center", "war_workshop": "siege_workshop",
+              "watch_tower": "watch_tower", "blacksmith": "blacksmith", "barracks": "barracks"},
     "Nomad": {"beast_pen": "stable", "forge_tent": "blacksmith", "great_tent": "town_center", "loot_market": "mill", "outpost_1": "watch_tower",
               "outpost_2": "guard_tower", "outpost_3": "keep", "shaman_hut": "university", "siege_camp": "siege_workshop",
               "storage_pit": "lumber_camp", "tent": "house", "war_camp": "barracks"},
     "Horde": {"blight_forge": "siege_workshop", "bone_house": "house", "bone_pit": "barracks", "brew_station": "mill", "crypt": "crypt",
               "graveyard": "blacksmith", "hollow_hall": "town_center", "ritual_circle": "university", "rot_depot": "lumber_camp", "storage_pit": "lumber_camp",
-              "spider_den": "stable", "swamp_nest": "swamp_nest", "witch_hut": "witch_hut"},
+              "spider_den": "stable", "swamp_nest": "swamp_nest", "witch_hut": "witch_hut",
+              "watch_tower": "watch_tower", "guard_tower": "guard_tower", "keep": "keep"},
 }
 
 
