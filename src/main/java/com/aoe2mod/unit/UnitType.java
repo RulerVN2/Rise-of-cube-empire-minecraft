@@ -12,6 +12,7 @@ public enum UnitType {
     MOUNTED_CROSSBOWMAN("mounted_crossbowman", "mounted_crossbowman_crossbow", null, "mounted_crossbowman", Style.CROSSBOW, 24D, 0.3D, 46, 2.0D, 2.1F, 4F, 0x2F72C8, 0xE8E4D4, true, "leather", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
     KNIGHT("knight", "minecraft:iron_sword", "minecraft:shield", "knight", Style.NONE, 34D, 0.3D, 0, 0D, 0F, 0F, 0x4B3F9A, 0xE8E4D4, true, "iron", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cavalry"),
     ASHIGARU("ashigaru", "ashigaru_musket", null, "ashigaru", Style.CANNON, 22D, 0.27D, 60, 7.2D, 4.2F, 3F, 0x3A3F4B, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
+    HAND_CANNONEER("hand_cannoneer", "hand_cannoneer_cannon", null, "hand_cannoneer", Style.CANNON, 20D, 0.27D, 70, 9.0D, 4.2F, 1F, 0x4A5568, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
     SWORDMAN("swordman", "minecraft:iron_sword", "minecraft:shield", "man_at_arms", Style.NONE, 26D, 0.27D, 0, 0D, 0F, 0F, 0x3D63B8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     AXEMAN("axeman", "axeman_battleaxe", null, "axe_raider", Style.NONE, 23D, 0.28D, 0, 0D, 0F, 0F, 0xB8603D, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     FIELD_MEDIC("field_medic", "minecraft:golden_carrot", null, "monk", Style.NONE, 16D, 0.23D, 0, 0D, 0F, 0F, 0xE0A030, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "monk"),
