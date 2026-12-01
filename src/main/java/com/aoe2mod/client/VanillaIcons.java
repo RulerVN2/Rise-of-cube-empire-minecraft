@@ -288,7 +288,38 @@ public final class VanillaIcons {
         return null;
     }
 
+    // v594: icon đơn vị = chân dung render từ chính renderer (textures/gui/portrait/<id>.png, 64x64, đã bỏ ô chọn xanh).
+    private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
+            "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "iron_golem", "knight", "mangonel",
+            "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "summoner", "swordman", "villager",
+            "witch", "zombie_brute");
+    private static final Map<String, ResourceLocation> PORTRAIT_TEX = new HashMap<>();
+
+    /** Tên chân dung cho (civ, đơn vị); null nếu chưa có ảnh (dân Nomad/Horde, v.v. dùng icon mặt cũ). */
+    private static String portraitName(String unitId) {
+        String civ = com.aoe2mod.tech.ClientTech.civ;
+        boolean nomad = "nomad".equals(civ), horde = "horde".equals(civ);
+        if (unitId.equals("villager")) return nomad || horde ? null : "villager";
+        String n = switch (unitId) {
+            case "militia", "man_at_arms", "long_swordsman" -> nomad ? "axeman" : "swordman";
+            case "cavalier", "paladin" -> "knight";
+            case "monk" -> nomad ? "summoner" : "field_medic";
+            case "capped_ram" -> "battering_ram";
+            case "onager" -> "mangonel";
+            case "hand_cannoneer" -> "ashigaru";
+            default -> unitId;
+        };
+        return PORTRAITS.contains(n) ? n : null;
+    }
+
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
+        String pn = portraitName(unitId);
+        if (pn != null) {
+            ResourceLocation t = PORTRAIT_TEX.computeIfAbsent(pn, a -> new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/portrait/" + a + ".png"));
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            g.blit(t, x, y, size, size, 0.0F, 0.0F, 64, 64, 64, 64);
+            return true;
+        }
         Face f = face(unitId);
         if (f != null) { drawFace(g, f, x, y, size); return true; }
         Item si = SIEGE_ITEM.get(unitId);

@@ -2769,3 +2769,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v593
 - Nomad Slave dùng skin Pillager lumberjack (remap UV sang khung Villager). Chưa chạy trong game: kiểm tra mắt/mũi khớp, tay thẳng.
+
+## v594
+- Icon đơn vị Human/Nomad/Horde dùng chân dung render (textures/gui/portrait, 24 ảnh, đã bỏ ô xanh); Slave/Zombie Worker và đơn vị thiếu ảnh giữ icon mặt cũ. Chưa chạy game: kiểm tra kích thước/độ rõ ở thanh huấn luyện và bảng thông tin.
