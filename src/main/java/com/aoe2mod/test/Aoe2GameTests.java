@@ -62,7 +62,7 @@ public class Aoe2GameTests {
     public static void meleeAttacksDummy(GameTestHelper h) {
         floor(h);
         java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
-        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(6, 1, 6));
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(6, 1, 6));
         u.adoptScenario(owner, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
@@ -163,7 +163,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void pathOpenField(GameTestHelper h) {
         floor(h);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 3)), new BlockPos(20, 1, 20));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 3)), new BlockPos(20, 1, 20));
     }
 
     /** Tường cao 3 dài hết map chỉ chừa một khe rộng 1 block: lính bộ binh phải đi qua khe. */
@@ -171,7 +171,7 @@ public class Aoe2GameTests {
     public static void pathThroughWallGap(GameTestHelper h) {
         floor(h);
         for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 18) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
     }
 
     /** Rừng thân gỗ cách nhau 1 block (khe rộng 1): bộ binh phải len qua được. */
@@ -179,7 +179,7 @@ public class Aoe2GameTests {
     public static void pathThroughForest(GameTestHelper h) {
         floor(h);
         for (int x = 8; x <= 16; x += 2) for (int z = 0; z < 24; z += 2) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.OAK_LOG);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 7)), new BlockPos(21, 1, 7));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 7)), new BlockPos(21, 1, 7));
     }
 
     /** Dốc bậc thang (mỗi bậc cao 1) lên cao nguyên cao 3, rồi tới đích trên đó. */
@@ -190,7 +190,7 @@ public class Aoe2GameTests {
             int top = Math.min(3, x - 9);                       // x=10 -> 1, 11 -> 2, 12.. -> 3
             for (int y = 1; y <= top; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
         }
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 12)), new BlockPos(20, 4, 12));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 12)), new BlockPos(20, 4, 12));
     }
 
     /** Một Town Center chắn giữa đường: phải đi vòng, không đứng kẹt trước nó. */
@@ -200,7 +200,7 @@ public class Aoe2GameTests {
         java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
         com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(12, 1, 12)), com.aoe2mod.building.Building.TOWN_CENTER,
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(2, 1, 12)), new BlockPos(22, 1, 12));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(2, 1, 12)), new BlockPos(22, 1, 12));
     }
 
     private static void cavalryGap(GameTestHelper h, int gap) {
@@ -225,7 +225,7 @@ public class Aoe2GameTests {
     public static void pathInfantryGap2(GameTestHelper h) {
         floor(h);
         for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z < 17 || z >= 19) h.setBlock(new BlockPos(12, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 17)), new BlockPos(20, 1, 17));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 17)), new BlockPos(20, 1, 17));
     }
 
     private static void detour(GameTestHelper h, com.aoe2mod.unit.UnitType type, int gap, int startZ) {
@@ -238,7 +238,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 2, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
-    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.MILITIA, 2, 6); }
+    @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.SWORDMAN, 2, 6); }
 
     // ------------------------------------------------------------------ tìm đường: nước, vách đá, đám đông, tàu
     private static final net.minecraft.world.level.block.Block WATER = net.minecraft.world.level.block.Blocks.WATER;
@@ -248,7 +248,7 @@ public class Aoe2GameTests {
     public static void pathAroundPond(GameTestHelper h) {
         floor(h);
         for (int x = 9; x <= 15; x++) for (int z = 0; z <= 19; z++) h.setBlock(new BlockPos(x, 0, z), WATER);
-        goTo(h, mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
+        goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
     }
 
     /** Cao nguyên cao 6 không có lối lên: đích không tới được thì đơn vị phải dừng lại (IDLE), không lặp mãi. */
@@ -256,7 +256,7 @@ public class Aoe2GameTests {
     public static void pathUnreachableCliffStops(GameTestHelper h) {
         floor(h);
         for (int x = 14; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = 1; y <= 6; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
-        com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 12));
+        com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 12));
         u.setRally(h.absolutePos(new BlockPos(20, 7, 12)));
         u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         h.succeedWhen(() -> {
@@ -275,7 +275,7 @@ public class Aoe2GameTests {
         java.util.List<com.aoe2mod.entity.AoeUnitEntity> crowd = new java.util.ArrayList<>();
         BlockPos dest = h.absolutePos(new BlockPos(20, 1, 12));
         for (int i = 0; i < 20; i++) {
-            com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(2 + i % 4, 1, 8 + i / 4));
+            com.aoe2mod.entity.AoeUnitEntity u = mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(2 + i % 4, 1, 8 + i / 4));
             u.setRally(dest);
             u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
             crowd.add(u);
@@ -303,7 +303,7 @@ public class Aoe2GameTests {
         var be = barracksFor(h, p);
         var rt = com.aoe2mod.economy.ResourceType.class;
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
-        String err = be.enqueue(p, "militia");
+        String err = be.enqueue(p, "swordman");
         h.assertTrue(err == null, "xếp hàng bị từ chối: " + err);
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 65, "Vàng không bị trừ 135 (v539): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "không được trừ lương thực nữa");
@@ -316,7 +316,7 @@ public class Aoe2GameTests {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
         var be = barracksFor(h, p);
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 10);
-        String err = be.enqueue(p, "militia");
+        String err = be.enqueue(p, "swordman");
         h.assertTrue("message.aoe2.train.cost".equals(err), "phải báo thiếu tiền, nhưng nhận: " + err);
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 10, "bị trừ tiền dù bị từ chối");
         h.succeed();
@@ -328,14 +328,14 @@ public class Aoe2GameTests {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
         var be = barracksFor(h, p);
         int before = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
-        String made = com.aoe2mod.block.OwnedBlockEntity.spawnTrained(h.getLevel(), be.getBlockPos(), p, "militia");
-        h.assertTrue("militia".equals(made), "spawnTrained trả về " + made);
+        String made = com.aoe2mod.block.OwnedBlockEntity.spawnTrained(h.getLevel(), be.getBlockPos(), p, "swordman");
+        h.assertTrue("swordman".equals(made), "spawnTrained trả về " + made);
         var near = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(64.0D));
         h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "không thấy lính thuộc chủ trong 64 block (" + near.size() + " đơn vị, exit=" + com.aoe2mod.building.BuildingExits.exitFor(h.getLevel(), be.getBlockPos(), be.getKind()) + ", core=" + be.getBlockPos() + ")");
         double d = near.stream().mapToDouble(u -> u.distanceToSqr(be.getBlockPos().getX() + .5, be.getBlockPos().getY(), be.getBlockPos().getZ() + .5)).min().orElse(0);
         h.assertTrue(d < 24 * 24, "lính ra đời quá xa công trình: " + Math.sqrt(d) + " block");
         int after = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
-        h.assertTrue(after == before + com.aoe2mod.unit.UnitPop.of("militia"), "dân số không tăng đúng số chỗ: " + before + " -> " + after);
+        h.assertTrue(after == before + com.aoe2mod.unit.UnitPop.of("swordman"), "dân số không tăng đúng số chỗ: " + before + " -> " + after);
         h.succeed();
     }
 
@@ -388,7 +388,7 @@ public class Aoe2GameTests {
     }
 
     private static com.aoe2mod.entity.AoeUnitEntity soldier(GameTestHelper h, int slot, int rx, int rz) {
-        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("militia")).get(), new BlockPos(rx, 1, rz));
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("swordman")).get(), new BlockPos(rx, 1, rz));
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(slot - 1));
         return u;
     }
@@ -702,7 +702,7 @@ public class Aoe2GameTests {
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(3, 1, 12));
         archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(shooterSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
-        var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(7, 1, 12));
+        var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 12));
         blocker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(blockerSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
         blocker.setNoAi(true);
         var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(14, 1, 12));
@@ -761,7 +761,7 @@ public class Aoe2GameTests {
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 300)
-    public static void latencyInfantry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.MILITIA, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+    public static void latencyInfantry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
     @GameTest(template = EMPTY, timeoutTicks = 300)
     public static void latencyCavalry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
@@ -774,7 +774,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void latencyMoveWhileFighting(GameTestHelper h) {
         floor(h);
-        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MILITIA).get(), new BlockPos(6, 1, 6));
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(6, 1, 6));
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(9, 1, 6));
@@ -815,7 +815,7 @@ public class Aoe2GameTests {
 
     /** Điểm tập hợp ngoài trời phía đông công trình. */
     @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void rallyOpenField(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(21, 1, 12), null, 900); }
+    public static void rallyOpenField(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(21, 1, 12), null, 900); }
 
     /** Điểm tập hợp ở bốn góc / phía sau công trình: lính phải đi vòng qua công trình. */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
@@ -827,13 +827,13 @@ public class Aoe2GameTests {
         BlockPos rel0 = h.relativePos(core);
         int rx = Math.max(1, Math.min(22, rel0.getX() - dx * 9)), rz = Math.max(1, Math.min(22, rel0.getZ() - dz * 9));
         // lưu ý: exitFor chạy trước khi dựng công trình nên chỉ là ước lượng hướng cửa; đích luôn nằm ngoài vùng chiếm
-        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(rx, 1, rz), null, 1200);
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(rx, 1, rz), null, 1200);
     }
 
     /** Điểm tập hợp nằm sau bức tường chỉ có một khe: lính phải tìm khe để ra. */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void rallyThroughWallGap(GameTestHelper h) {
-        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 4), () -> {
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 4), () -> {
             for (int x = 19; x <= 19; x++) for (int z = 0; z < 24; z++) for (int y = 1; y <= 3; y++) if (z != 20) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
         }, 1500);
     }
@@ -841,7 +841,7 @@ public class Aoe2GameTests {
     /** Công trình nằm trong sân bao tường cao, tường chỉ có một cổng 2 khối: lính mới ra trong sân phải tìm cổng để tới điểm tập hợp bên ngoài. */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void rallyEnclosedByWall(GameTestHelper h) {
-        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 22), () -> {
+        rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 22), () -> {
             for (int i = 3; i <= 21; i++) for (int y = 1; y <= 3; y++) {
                 h.setBlock(new BlockPos(i, y, 3), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
                 h.setBlock(new BlockPos(i, y, 21), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
@@ -853,7 +853,7 @@ public class Aoe2GameTests {
 
     /** Điểm tập hợp ở góc xa nhất của khu thử (đường dài chéo). */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
-    public static void rallyDiagonalFar(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "militia", new BlockPos(22, 1, 22), null, 1200); }
+    public static void rallyDiagonalFar(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 22), null, 1200); }
 
     /** Kỵ binh từ Stable ra theo điểm tập hợp (ngựa + người). */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
@@ -875,7 +875,7 @@ public class Aoe2GameTests {
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "militia", 900); }
+    public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "swordman", 900); }
 
 
 
@@ -922,7 +922,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "số nhóm != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
-        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman"}) {
+        for (String id : new String[]{"swordman", "axeman"}) {
             h.assertTrue(com.aoe2mod.combat.MeleeClips.find(id, false) != null, "không có nhóm cho " + id);
         }
         h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", true).id.equals("horse_lance"), "knight cầm thương phải là horse_lance");
@@ -969,8 +969,8 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("blades"), inf).melee() == 1.0D, "Blades phải +1 cận chiến");
         h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("plating"), inf).armor() == 1.0D, "Plating phải +1 giáp");
         h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("siege_ordnance"), java.util.Set.of("siege")).proj() == 3.0D, "Siege Ordnance phải +3 đạn công thành");
-        int[] base = com.aoe2mod.tech.MilTech.cost("militia", java.util.Set.of());
-        int[] fast = com.aoe2mod.tech.MilTech.cost("militia", java.util.Set.of("rapid_training"));
+        int[] base = com.aoe2mod.tech.MilTech.cost("swordman", java.util.Set.of());
+        int[] fast = com.aoe2mod.tech.MilTech.cost("swordman", java.util.Set.of("rapid_training"));
         h.assertTrue(fast[4] < base[4], "Rapid Training phải rút ngắn thời gian huấn luyện");
         h.succeed();
     }
@@ -1091,7 +1091,7 @@ public class Aoe2GameTests {
         h.assertTrue(horde != null && !horde.playable, "Horde phải có và chưa chơi ngẫu nhiên được");
         for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "stable", "blacksmith", "university", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
             h.assertTrue(horde.has(id), "Horde thiếu " + id);
-        for (String id : new String[]{"mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "militia", "village_age", "sharpened_axes", "deep_picks"})
+        for (String id : new String[]{"mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde không được có " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
             h.assertTrue(!hu.has(id) && !no.has(id), "đồ Horde lộ sang Human / Nomad: " + id);
@@ -1142,7 +1142,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void humanNomadRosters(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
-        for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "hand_cannoneer", "bombard_cannon", "villager"})
+        for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "bombard_cannon", "villager"})
             h.assertTrue(hu.has(id), "Human thiếu " + id);
         for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
             h.assertTrue(!hu.has(id), "Human không được có " + id);

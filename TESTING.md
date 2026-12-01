@@ -2709,3 +2709,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v577 — Súng và tiếng súng của MusketMod (CHƯA CHẠY TRONG GAME)
 - Ashigaru cầm model `musket`, Hand Cannoneer cầm `blunderbuss` của MusketMod (MIT). Thay model súng tự làm trước đó (`human_musket`, `human_rocket_launcher` vẫn còn trong thư mục, không dùng nữa). Tiếng nổ chung `GENERIC_EXPLODE` đổi thành `musket_fire` / `blunderbuss_fire` ở bắn lính và bắn công trình.
 - Chưa kiểm: hướng nòng súng trong tay (model dùng bảng display của MusketMod, bản ngắm), kích thước, âm lượng 0,9. Chưa dùng Spartan Weaponry (Apache-2.0). Test `gunAssetsArePresent`. Map Builder không thay đổi.
+
+## v578 — Xoá hẳn đơn vị cũ và Hand Cannoneer (CHƯA CHẠY TRONG GAME)
+- Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Hand Cannoneer. Gỡ công thức huấn luyện Militia / Monk / Hand Cannoneer, chỉ số cân bằng của Hand Cannoneer, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Summoner / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
+- Test dùng Swordman thay cho Militia. Giữ lại: item vũ khí / giáp / khiên của các đơn vị này (bộ giáp `man_at_arms`, `knight` vẫn dùng cho Swordman / Knight), chuỗi lang, và vài chuỗi id nằm trong bảng (UnitPop, BaseArmor, icon). Không ảnh hưởng chơi. `/aoe2 cheat spawnall` và `/aoe2chandung` chỉ còn đơn vị đang dùng. Map Builder không thay đổi.

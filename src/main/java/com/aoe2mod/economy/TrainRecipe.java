@@ -20,9 +20,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
             new TrainRecipe("villager", 0, 0, 75, 0, 400, 0));                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
-            new TrainRecipe("militia", 0, 0, 135, 0, 420, 0),                     // id cũ, không phe nào dùng
-            new TrainRecipe("monk", 0, 10, 135, 0, 800, 2),                       // id cũ
-            b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
+            b("swordman"), b("ashigaru"), b("field_medic"),  // Human
             b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
             b("husk"), b("skeleton_archer"));                                      // The Horde
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"));
