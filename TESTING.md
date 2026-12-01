@@ -2744,3 +2744,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v586 — Nomad đúng bản vẽ vanilla khi spawn bằng cheat, nỏ dùng texture vanilla (CHƯA CHẠY TRONG GAME)
 - `UnitArt.of`: nếu civ của lính không có bản vẽ cho id đó thì tìm ở phe khác (Nomad, Horde, Human). Trước đây lính Nomad spawn bởi `/aoe2 cheat spawnall` mang civ của người chơi (Human) nên rơi về skin cũ. Một số id dùng chung giữa phe (militia, man_at_arms, monk) vẫn ưu tiên civ thật của lính.
 - Mọi model nỏ của lính (`*_crossbow*.json`) đổi texture sang `minecraft:item/crossbow_*` (tham chiếu, không sao chép). Musketeer (ashigaru) đã dùng `mm_musket` của MusketMod từ v577 (kiểm tra file, chưa kiểm trong game). Map Builder không thay đổi.
+
+## v587 — Giọng mob vanilla cho từng quân, Slime nhảy khi di chuyển (CHƯA CHẠY TRONG GAME)
+- `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Crossbowman, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Summoner), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
+- Slime / Slime nhỏ: `MonsterUnitRenderer.scale` nhún nhảy theo vận tốc đi (nén lúc chạm đất, giãn khi bật lên); chỉ là hiệu ứng vẽ, hitbox không đổi.
+- Animation đi bộ của các khung vanilla (Villager / Illager / Zombie / Skeleton / Witch / Spider...) đã là animation vanilla từ v574-v582; không có animation nào khác của RoN được sao chép (RoN dùng chính mob vanilla). Map Builder không thay đổi.

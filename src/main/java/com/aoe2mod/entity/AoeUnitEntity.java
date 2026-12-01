@@ -1224,10 +1224,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Ngồi sát yên như người chơi (mặc định 0 làm lính lơ lửng phía trên lưng ngựa). */
     @Override public double getMyRidingOffset() { return -0.45D; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
-    // tạm dùng giọng dân làng Minecraft cho mọi đơn vị (máy bắn đá vẫn là tiếng gỗ)
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_HIT : SoundEvents.VILLAGER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_BREAK : SoundEvents.VILLAGER_DEATH; }
-    @Override protected SoundEvent getAmbientSound() { return getUnit().isSiege() || isShip() || getTarget() != null ? null : SoundEvents.VILLAGER_AMBIENT; }
+    // v587: giọng mob vanilla theo từng loại lính (UnitVoices); máy công thành vẫn là tiếng gỗ
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_HIT : com.aoe2mod.unit.UnitVoices.of(getUnit().id).hurt(); }
+    @Override protected SoundEvent getDeathSound() { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_BREAK : com.aoe2mod.unit.UnitVoices.of(getUnit().id).death(); }
+    @Override protected SoundEvent getAmbientSound() { return getUnit().isSiege() || isShip() || getTarget() != null ? null : com.aoe2mod.unit.UnitVoices.of(getUnit().id).ambient(); }
     @Override public int getAmbientSoundInterval() { return 320; }
     @Override protected float getSoundVolume() { return 0.6F; }
     @Override protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose,
