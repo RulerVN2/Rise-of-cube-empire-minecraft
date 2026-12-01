@@ -52,14 +52,14 @@ public final class RonMap {
             for (int i = 0; i < span * span; i++) { gy[i] = in.readByte(); sf[i] = in.readByte(); }
             RonMap m = new RonMap(span, gy, sf);
             int n = in.readInt();
-            java.util.List<Obj> raw = new ArrayList<>();
+            java.util.List<Obj> objs = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 Obj o = new Obj(in.readShort(), in.readShort(), in.readShort(), in.readByte(), in.readByte());
                 if (o.type == START) { m.starts[Math.floorMod(o.aux, 4)] = new int[]{o.x, o.z}; continue; }
                 if (o.type == GOLD) continue;                              // vàng của bản gốc bỏ hết, đặt lại theo GOLD_SITES
-                raw.add(o);
+                objs.add(o);
             }
-            for (Obj o : raw) m.add(o);
+            for (Obj o : objs) m.add(o);
             for (int[] c : GOLD_SITES) for (int[] d : GOLD_SHAPE) m.add(new Obj(c[0] + d[0], c[1] + d[1], m.ground(c[0] + d[0], c[1] + d[1]) + 1, GOLD, 0));
             return m;
         } catch (IOException e) {
