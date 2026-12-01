@@ -2595,3 +2595,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nhập `The_Horde_7_Cong_Trinh_Nang_Cap` bằng `tools/import_schem.py <thư mục> Horde`: Hollow Hall 389 -> 705 khối, Crypt 191 -> 332, Swamp Nest 162 -> 209, Witch Hut 110 -> 144, Brew Station 85 -> 106, Storage Pit 61 -> 77, Bone House 48 -> 64. Năm công trình còn lại (Bone Pit, Spider Den, Ritual Circle, Blight Forge, Graveyard) giữ bản v554.
 - Bone House, Witch Hut, Storage Pit và Brew Station chưa đạt số khối mục tiêu (khung nhỏ, thể tích khung chỉ 80 / 245 / 125 / 175 ô). Muốn chi tiết hơn phải nới khung `Building`, việc đó đổi cả vùng chiếm chỗ nên cần bạn quyết.
 - Cần xem trong game: bậc thang đúng hướng, dải len xanh, lối vào hướng nam. Map Builder không thay đổi.
+
+## v557 — Khung công trình cao hơn theo tỉ lệ Reign of Nether (CHƯA CHẠY TRONG GAME)
+- Camera: đã khớp thông số RoN từ trước (trực giao, nghiêng 45 độ, yaw 135, zoom 10–90 mặc định 30, kéo mép màn hình, chuột giữa, xoay), nên không đổi. Chưa có tuỳ chọn ẩn lá cây quanh quân / con trỏ của RoN (hiện chỉ cho tia chọn đi xuyên lá).
+- Khung `Building`: House 4×5×4 -> 4×7×4, Witch Hut 7×5×7 -> 7×13×7, Crypt 9×5×9 -> 9×9×9, Swamp Nest 9×4×9 -> 9×6×9. `layerTicks` giảm theo tỉ lệ để tổng thời gian xây gần như giữ nguyên.
+- Mẫu hiện có thấp hơn khung mới (đặt sát đáy), nên thanh tiến độ xây chạy trọn khung cao; mẫu mới cao hơn cần làm lại bằng prompt mới. House khung này dùng chung với Human / Nomad: mẫu của họ vẫn nguyên, chỉ khung cao thêm 2 ô.
+- Map Builder không thay đổi.
