@@ -975,6 +975,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v577: súng dùng model và tiếng của MusketMod. */
+    @GameTest(template = EMPTY)
+    public static void gunAssetsArePresent(GameTestHelper h) {
+        for (String f : new String[]{"sounds/musket_fire.ogg", "sounds/blunderbuss_fire.ogg", "textures/item/mm_musket.png", "textures/item/mm_blunderbuss.png", "models/item/mm_musket.json", "models/item/mm_blunderbuss.json"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + f) != null, "thiếu " + f);
+        h.succeed();
+    }
+
     /** v575: giáp Immersive Armors có đủ texture cho bốn bộ giáp Human. */
     @GameTest(template = EMPTY)
     public static void immersiveArmorTexturesPresent(GameTestHelper h) {

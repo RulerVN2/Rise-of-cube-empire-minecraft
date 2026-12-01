@@ -97,7 +97,7 @@ public class UnitBuildingAttackGoal extends Goal {
             if (unit.getUnit().tags.contains("ship_longship")) pd += unit.getUnit().id.startsWith("elite_") ? 4.0F : 3.5F;      // Longship (v421): +7 / +8 lên công trình (thang mod x0,5)
             unit.swing(InteractionHand.MAIN_HAND, true);
             boolean gun = unit.getUnit().style == com.aoe2mod.unit.UnitType.Style.CANNON;
-            unit.playSound(gun ? SoundEvents.GENERIC_EXPLODE : SoundEvents.ARROW_SHOOT, gun ? 0.5F : 0.8F, 0.9F + unit.getRandom().nextFloat() * 0.3F);
+            unit.playSound(gun ? com.aoe2mod.registry.ModSounds.gunFire(unit.getUnit().id) : SoundEvents.ARROW_SHOOT, gun ? 0.9F : 0.8F, gun ? 1.0F : 0.9F + unit.getRandom().nextFloat() * 0.3F);
             com.aoe2mod.entity.ShotFx.shoot(unit, unit.getUnit().style, false);
             sl.sendParticles(gun ? net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE : net.minecraft.core.particles.ParticleTypes.CRIT, cp.x, cp.y, cp.z, 5, 0.2D, 0.2D, 0.2D, 0.03D);
             BuildingHealth.damage(sl, be, Math.max(1.0F, pd), unit.getOwnerUUID().orElse(null), unit.position(), BuildingHealth.Hit.PIERCE);

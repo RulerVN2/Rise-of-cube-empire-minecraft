@@ -23,3 +23,7 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - Tác giả: Luke100000. Nguồn: https://modrinth.com/mod/immersive-armors , https://github.com/Luke100000/ImmersiveArmors
 - Dùng: texture giáp `warrior` (layer_1, layer_2) làm lớp giáp của Swordman (bộ giáp man_at_arms) và Knight (warrior). Các file `assets/aoe2/textures/models/armor/{man_at_arms,knight}_layer_{1,2}_overlay.png`.
 - Mã lớp giáp trên khung Villager / Illager (`client/UnitArmorLayer.java`) dựng theo `VillagerUnitArmorLayer` của Reign of Nether (GPL-3.0, solegendary).
+
+## MusketMod (MIT)
+- Tác giả: ewewukek. Nguồn: https://github.com/ewewukek/mc-musketmod . Copyright (c) 2021 ewewukek; giấy phép MIT (toàn văn trong repo gốc, giữ nguyên thông báo bản quyền).
+- Dùng: model và texture súng hoả mai (`musket`) và súng nòng loe (`blunderbuss`) làm vũ khí của Ashigaru và Hand Cannoneer (`models/item/mm_*.json`, `textures/item/mm_*.png`); tiếng bắn `musket_fire.ogg`, `blunderbuss_fire.ogg`. Theo `credits.txt` của họ, các âm này dựa trên nguồn CC0 (freesound: straget 410552, unfa 609588...).

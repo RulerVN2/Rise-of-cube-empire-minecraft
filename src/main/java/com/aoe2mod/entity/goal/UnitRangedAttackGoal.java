@@ -157,7 +157,7 @@ public class UnitRangedAttackGoal extends Goal {
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 6, 0.1D, 0.08D, 0.1D, 0.05D);
         }
         com.aoe2mod.entity.ShotFx.shoot(unit, UnitType.Style.CANNON, true);
-        unit.playSound(SoundEvents.GENERIC_EXPLODE, 0.7F, 1.3F);
+        unit.playSound(com.aoe2mod.registry.ModSounds.gunFire(type.id), 0.9F, 1.0F);
     }
 
     private void shoot(LivingEntity target) {
@@ -206,13 +206,13 @@ public class UnitRangedAttackGoal extends Goal {
             return;
         }
         SoundEvent sound = switch (type.style) {
-            case CANNON -> SoundEvents.GENERIC_EXPLODE;
+            case CANNON -> com.aoe2mod.registry.ModSounds.gunFire(type.id);
             case CROSSBOW -> SoundEvents.CROSSBOW_SHOOT;
             case JAVELIN, AXE -> SoundEvents.TRIDENT_THROW;
             default -> SoundEvents.ARROW_SHOOT;
         };
-        unit.playSound(sound, type.style == UnitType.Style.CANNON ? 0.5F : 1.0F,
-                1.0F / (unit.getRandom().nextFloat() * 0.4F + 0.8F));
+        unit.playSound(sound, type.style == UnitType.Style.CANNON ? 0.9F : 1.0F,
+                type.style == UnitType.Style.CANNON ? 1.0F : 1.0F / (unit.getRandom().nextFloat() * 0.4F + 0.8F));
         unit.level().addFreshEntity(proj);
     }
 

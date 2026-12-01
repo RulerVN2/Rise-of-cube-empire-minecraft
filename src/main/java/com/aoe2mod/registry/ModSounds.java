@@ -25,5 +25,16 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DEFEAT = SOUNDS.register("defeat",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "defeat")));
 
+    /** Tiếng súng (MusketMod của ewewukek, MIT; âm gốc CC0, xem CREDITS.md). */
+    public static final RegistryObject<SoundEvent> MUSKET_FIRE = SOUNDS.register("musket_fire",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "musket_fire")));
+    public static final RegistryObject<SoundEvent> BLUNDERBUSS_FIRE = SOUNDS.register("blunderbuss_fire",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "blunderbuss_fire")));
+
+    /** Tiếng nổ súng theo đơn vị: Hand Cannoneer = súng nòng loe, còn lại = súng hoả mai. */
+    public static SoundEvent gunFire(String unitId) {
+        return (unitId.equals("hand_cannoneer") ? BLUNDERBUSS_FIRE : MUSKET_FIRE).get();
+    }
+
     private ModSounds() {}
 }

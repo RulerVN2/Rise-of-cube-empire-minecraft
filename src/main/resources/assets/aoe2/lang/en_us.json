@@ -663,6 +663,7 @@
   "gui.aoe2.building.stats": "HP %s   Armor %s / %s",
   "subtitles.aoe2.victory": "Victory",
   "subtitles.aoe2.defeat": "Defeat",
+  "subtitles.aoe2.gunshot": "Gunshot",
   "subtitles.aoe2.alert": "Attack alert",
   "subtitles.aoe2.match_start": "Opening music",
   "message.aoe2.fog.on": "Fog of war: on",

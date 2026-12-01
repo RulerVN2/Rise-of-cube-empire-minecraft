@@ -2705,3 +2705,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đơn vị `battering_ram` (và `capped_ram`) vẽ bằng model và texture Ravager vanilla (`RavagerRamRenderer`, chép tư thế chân/đầu từ RavagerModel) thay cho xe ram gỗ. Tên hiển thị đổi từ Rhino Ram thành Ravager. Chỉ đổi hình và tên: máu, tốc độ, sát thương công trình và hộp va chạm 1,5x1,6 giữ nguyên.
 - Sửa lỗi v575b: dấu `;` của `UnitArmorLayer.ARMORS` bị nằm trong chú thích nên không biên dịch.
 - Chưa kiểm: Ravager phóng 1,0 (nhỏ hơn 1,95x2,2 của mob gốc) có lọt khỏi hộp va chạm, hoạt cảnh húc (chỉ há miệng), băng màu đội chưa có trên Ravager. Map Builder không thay đổi.
+
+## v577 — Súng và tiếng súng của MusketMod (CHƯA CHẠY TRONG GAME)
+- Ashigaru cầm model `musket`, Hand Cannoneer cầm `blunderbuss` của MusketMod (MIT). Thay model súng tự làm trước đó (`human_musket`, `human_rocket_launcher` vẫn còn trong thư mục, không dùng nữa). Tiếng nổ chung `GENERIC_EXPLODE` đổi thành `musket_fire` / `blunderbuss_fire` ở bắn lính và bắn công trình.
+- Chưa kiểm: hướng nòng súng trong tay (model dùng bảng display của MusketMod, bản ngắm), kích thước, âm lượng 0,9. Chưa dùng Spartan Weaponry (Apache-2.0). Test `gunAssetsArePresent`. Map Builder không thay đổi.

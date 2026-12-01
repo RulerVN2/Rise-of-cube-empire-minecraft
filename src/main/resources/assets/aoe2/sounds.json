@@ -34,5 +34,23 @@
         "stream": false
       }
     ]
+  },
+  "musket_fire": {
+    "subtitle": "subtitles.aoe2.gunshot",
+    "sounds": [
+      {
+        "name": "aoe2:musket_fire",
+        "stream": false
+      }
+    ]
+  },
+  "blunderbuss_fire": {
+    "subtitle": "subtitles.aoe2.gunshot",
+    "sounds": [
+      {
+        "name": "aoe2:blunderbuss_fire",
+        "stream": false
+      }
+    ]
   }
 }
