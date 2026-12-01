@@ -2633,3 +2633,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nhập `Rise_of_Cubic_Empire_Rework_16_Full_39` (bộ 39 đầy đủ, 16 mẫu dựng lại theo prompt làm lại): Tent Nomad, Witch Hut và Swamp Nest Horde, Keep Human, và bốn công trình quân sự (Barracks, Stable, Blacksmith, War Workshop / Siege) của cả ba phe. Khung `Building` không đổi so với v560.
 - Số khối nhóm quân sự giảm vì sân, chuồng và xưởng mở được trả lại không gian rỗng: Barracks 582 -> 382 (Human) / 389 (Horde), Stable 430 -> 325 / 328, Blacksmith 523 -> 306 / 318, Siege 862 -> 552. Tent Nomad 97 -> 148 (chưa đạt 215; gói giải thích do hình nón rỗng mâu thuẫn với mục tiêu số khối). Keep Human 1333 khối, đá chiếm 90%.
 - `hordeFactionIsConsistent` cập nhật số khối Horde theo 15 mẫu. Map Builder không thay đổi.
+
+## v564 — Ô lõi chỉ còn một ô (CHƯA CHẠY TRONG GAME)
+- `tools/import_schem.py` không còn từ chối mẫu có khối ở ô lõi: khối ở đúng `(W/2, 0, D/2)` bị bỏ (khối lõi thay vào), còn phía trên (y1 trở lên) được xây tự do. Trước đây prompt yêu cầu trống y0–y2 chỉ là quy ước; code (`BuildingHitbox.seal`, `buildInstantly`) chỉ bỏ qua đúng ô y0.
+- Chưa kiểm trong game: bấm vào lõi trong camera RTS khi y1, y2 phía trên bị lấp bởi bàn / lò / mái. Nếu khó bấm thì quay về yêu cầu trống y0–y1. Test Horde vẫn kiểm ô lõi y0 không bị chặn. Map Builder không thay đổi.

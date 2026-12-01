@@ -2,7 +2,7 @@
 """v549: nhập bộ Concept Revamp (.schem Sponge v2) -> data/aoe2/buildings/<slot>_<civ>.json.
 Dùng: python3 tools/import_schem.py <thư mục Faction_Concept_Revamp>
 - Offset y=-1: lớp đầu của schem là lớp móng y=-1 của mẫu.
-- Mẫu nhỏ hơn khung Building thì được đặt giữa khung (ô lõi (W/2,0,D/2) vẫn nằm giữa); lõi phải để trống.
+- Mẫu nhỏ hơn khung Building thì được đặt giữa khung (ô lõi (W/2,0,D/2) vẫn nằm giữa); khối của mẫu ở đúng ô lõi (y0) bị bỏ, khối phía trên giữ nguyên.
 - Barracks Human giữ bản v547 (tools/gen_barracks_human.py), không nhập đè."""
 import gzip, json, os, re, struct, sys
 
@@ -96,7 +96,7 @@ def convert(path, slot, dims):
         if n not in pal: pal.append(n)
         out.append([x + ox, y, z + oz, pal.index(n)])
     core = (bw // 2, 0, bd // 2)
-    assert not any(tuple(b[:3]) == core for b in out), (path, "lõi bị chặn", core)
+    out = [b for b in out if tuple(b[:3]) != core]          # v564: ô lõi (một ô y0) sẽ bị khối lõi thay thế; khối của mẫu ở đó bị bỏ, phía trên xây tự do
     assert any(n.startswith("minecraft:blue_") for n in pal), (path, "thiếu blue_wool")
     return {"size": [bw, bh, bd], "palette": pal, "blocks": out}
 
