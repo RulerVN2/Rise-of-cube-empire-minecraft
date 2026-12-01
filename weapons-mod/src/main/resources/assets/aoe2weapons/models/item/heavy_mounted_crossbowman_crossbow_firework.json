@@ -71,6 +71,6 @@
     }
   },
   "textures": {
-    "layer0": "aoe2weapons:item/heavy_mounted_crossbowman_crossbow_firework"
+    "layer0": "minecraft:item/crossbow_firework"
   }
 }

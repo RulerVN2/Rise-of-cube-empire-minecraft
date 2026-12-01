@@ -100,6 +100,7 @@ public final class UnitArt {
         if (com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get())
             a = "human".equals(civ) ? VAN_HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? VAN_NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? VAN_HORDE.get(e.getUnit().id) : null;
         if (a == null) a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
+        if (a == null) a = fallback(e.getUnit().id);   // v586: quân sinh ra khi civ của chủ khác phe (cheat spawnall, quân thu phục) vẫn dùng bản vẽ của phe đúng
         if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         return a != null && frameOk(a.frame()) ? a : null;
     }
@@ -112,6 +113,16 @@ public final class UnitArt {
             case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             default -> null;
         };
+    }
+
+    /** Tìm bản vẽ theo id lính khi civ hiện tại không có: thử Nomad, Horde rồi Human (trong mỗi phe ưu tiên bản vanilla). */
+    private static Art fallback(String id) {
+        boolean van = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get();
+        for (Map<String, Art> m : van ? java.util.List.of(VAN_NOMAD, VAN_HORDE, VAN_HUMAN, NOMAD, HORDE, HUMAN) : java.util.List.of(NOMAD, HORDE, HUMAN)) {
+            Art a = m.get(id);
+            if (a != null && frameOk(a.frame())) return a;
+        }
+        return null;
     }
 
     /** Skin dân làng theo phe: Worker (Human) hoặc Slave (Nomad); null nếu phe chưa rõ. */

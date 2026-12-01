@@ -71,6 +71,6 @@
     }
   },
   "textures": {
-    "layer0": "aoe2weapons:item/elite_chu_ko_nu_crossbow_firework"
+    "layer0": "minecraft:item/crossbow_firework"
   }
 }

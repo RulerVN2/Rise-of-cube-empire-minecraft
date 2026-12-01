@@ -71,7 +71,7 @@
     }
   },
   "textures": {
-    "layer0": "aoe2weapons:item/mounted_crossbowman_crossbow"
+    "layer0": "minecraft:item/crossbow_standby"
   },
   "overrides": [
     {

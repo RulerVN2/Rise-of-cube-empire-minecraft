@@ -71,7 +71,7 @@
     }
   },
   "textures": {
-    "layer0": "aoe2:item/chu_ko_nu_crossbow"
+    "layer0": "minecraft:item/crossbow_standby"
   },
   "overrides": [
     {

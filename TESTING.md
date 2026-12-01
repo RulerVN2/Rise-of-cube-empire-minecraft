@@ -2740,3 +2740,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v585 — Mounted Catapult và Corpse Wagon to hơn (CHƯA CHẠY TRONG GAME)
 - `SiegeRenderer.scale`: Mounted Catapult (id mangonel) và Corpse Wagon vẽ x1.4; hitbox 1.5 giữ nguyên. Chưa kiểm: tỉ lệ có hợp, hitbox có thấp hơn hình, bóng đổ. Map Builder không thay đổi.
+
+## v586 — Nomad đúng bản vẽ vanilla khi spawn bằng cheat, nỏ dùng texture vanilla (CHƯA CHẠY TRONG GAME)
+- `UnitArt.of`: nếu civ của lính không có bản vẽ cho id đó thì tìm ở phe khác (Nomad, Horde, Human). Trước đây lính Nomad spawn bởi `/aoe2 cheat spawnall` mang civ của người chơi (Human) nên rơi về skin cũ. Một số id dùng chung giữa phe (militia, man_at_arms, monk) vẫn ưu tiên civ thật của lính.
+- Mọi model nỏ của lính (`*_crossbow*.json`) đổi texture sang `minecraft:item/crossbow_*` (tham chiếu, không sao chép). Musketeer (ashigaru) đã dùng `mm_musket` của MusketMod từ v577 (kiểm tra file, chưa kiểm trong game). Map Builder không thay đổi.

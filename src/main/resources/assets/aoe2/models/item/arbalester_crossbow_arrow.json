@@ -71,6 +71,6 @@
     }
   },
   "textures": {
-    "layer0": "aoe2:item/arbalester_crossbow_arrow"
+    "layer0": "minecraft:item/crossbow_arrow"
   }
 }
