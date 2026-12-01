@@ -2628,3 +2628,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Sharpness (+1 sát thương) đã có sẵn là Honed Axes (+1 cận chiến), nên không thêm. Mới: Quick Charge (nỏ + nỏ cưỡi ngựa bắn nhanh hơn 15%, Feudal, 75 gỗ 100 vàng, 40s), Maiming (Axeman, Raider làm chậm 3 giây khi đánh trúng, Castle, 100 gỗ 150 vàng, 45s), Multishot (cần Quick Charge, Crossbowman bắn 3 mũi, hai mũi phụ 60% sát thương, Castle, 150 gỗ 150 vàng, 50s).
 - Human không có ba công nghệ này (thêm vào NOMAD_ONLY, sinh lại Civ.java bằng `tools/gen_civs.py`). Giá RoN (25 gỗ 40 quặng ...) rẻ hơn nhiều so với thang giá của mod, nên đặt theo giá công nghệ Blacksmith (~100 vàng).
 - Cân bằng chưa thử trong game: Multishot nhân 2,2 lần sát thương tối đa mỗi loạt nếu cả 3 mũi trúng (1 + 0,6 + 0,6), cộng Quick Charge nhanh 15% có thể quá mạnh cho Crossbowman. Cần xem lại sau khi thử. Map Builder không thay đổi.
+
+## v563 — 16 công trình làm lại (CHƯA CHẠY TRONG GAME)
+- Nhập `Rise_of_Cubic_Empire_Rework_16_Full_39` (bộ 39 đầy đủ, 16 mẫu dựng lại theo prompt làm lại): Tent Nomad, Witch Hut và Swamp Nest Horde, Keep Human, và bốn công trình quân sự (Barracks, Stable, Blacksmith, War Workshop / Siege) của cả ba phe. Khung `Building` không đổi so với v560.
+- Số khối nhóm quân sự giảm vì sân, chuồng và xưởng mở được trả lại không gian rỗng: Barracks 582 -> 382 (Human) / 389 (Horde), Stable 430 -> 325 / 328, Blacksmith 523 -> 306 / 318, Siege 862 -> 552. Tent Nomad 97 -> 148 (chưa đạt 215; gói giải thích do hình nón rỗng mâu thuẫn với mục tiêu số khối). Keep Human 1333 khối, đá chiếm 90%.
+- `hordeFactionIsConsistent` cập nhật số khối Horde theo 15 mẫu. Map Builder không thay đổi.
