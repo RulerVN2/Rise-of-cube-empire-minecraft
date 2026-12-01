@@ -25,7 +25,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             b("zombie"), b("husk"), b("skeleton_archer"));                                      // The Horde
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
-    public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"), b("creeper"));
+    public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("spider_jockey"), b("cave_spider"), b("creeper"));
     public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
@@ -50,6 +50,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
 
     /** Món này ở toà này cần công nghệ chưa nghiên cứu (Huskarl ở Barracks cần Anarchy)? true = đang bị khoá, ẩn / từ chối. */
     public static boolean needsTech(AreaKind kind, String id, java.util.Set<String> techs) {
+        if (kind == AreaKind.SWAMP_NEST && id.equals("spider_jockey")) return !techs.contains("spider_jockeys");     // RoN: Spider Jockeys phải nghiên cứu
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 

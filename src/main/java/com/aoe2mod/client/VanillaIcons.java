@@ -20,6 +20,7 @@ public final class VanillaIcons {
         // Human
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
         TECH.put("village_age", Items.CLOCK);  TECH.put("kingdom_age", Items.CLOCK);
+        TECH.put("spider_jockeys", Items.SPIDER_EYE);
         TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("warhorde_age", Items.CLOCK);
         TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
@@ -174,6 +175,7 @@ public final class VanillaIcons {
         HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (ảnh đầu GPT)
         HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
+        HORDE_HEAD.put("spider_jockey", "spider");
         HORDE_HEAD.put("slime_small", "slime");
         HORDE_HEAD.put("corpse_wagon", "corpse_wagon");
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
@@ -226,6 +228,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("witch", art("witch", Kind.VILLAGER, null));
         FACE_HORDE.put("creeper", art("creeper", Kind.CUBE, null));
         FACE_HORDE.put("spider", art("spider", Kind.SPIDER, null));
+        FACE_HORDE.put("spider_jockey", art("spider", Kind.SPIDER, Items.BOW));
         FACE_HORDE.put("cave_spider", art("cave_spider", Kind.SPIDER, null));
         FACE_HORDE.put("slime", art("slime", Kind.SLIME, null));
         FACE_HORDE.put("slime_small", art("slime_small", Kind.SLIME, null));

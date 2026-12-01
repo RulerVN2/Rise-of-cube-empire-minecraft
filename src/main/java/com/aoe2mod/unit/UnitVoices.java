@@ -29,7 +29,7 @@ public final class UnitVoices {
             case "witch" -> new Voice(SoundEvents.WITCH_AMBIENT, SoundEvents.WITCH_HURT, SoundEvents.WITCH_DEATH);
             case "slime" -> new Voice(null, SoundEvents.SLIME_HURT, SoundEvents.SLIME_DEATH);
             case "slime_small" -> new Voice(null, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL);
-            case "spider", "cave_spider" -> new Voice(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
+            case "spider", "cave_spider", "spider_jockey" -> new Voice(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
             case "creeper" -> new Voice(null, SoundEvents.CREEPER_HURT, SoundEvents.CREEPER_DEATH);
             default -> VILLAGER;
         };

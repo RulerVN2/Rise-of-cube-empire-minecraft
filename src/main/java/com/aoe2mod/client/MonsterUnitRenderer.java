@@ -26,7 +26,7 @@ import java.util.Set;
  * cộng vòng màu đội dưới chân (quái không có áo để nhuộm). Slime nhỏ dùng skin Slime, thu nhỏ. Creeper phồng lên khi châm ngòi.
  */
 public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "cave_spider", "creeper");
+    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper");
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     public static boolean handles(String unitId) { return IDS.contains(unitId); }
@@ -40,12 +40,13 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         this.skin = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
                 : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
+        if (id.equals("spider_jockey")) this.addLayer(new SkeletonRider(this, ctx));
     }
 
     private static ResourceLocation vanilla(String id) {
         return new ResourceLocation("minecraft", switch (id) {
             case "slime", "slime_small" -> "textures/entity/slime/slime.png";
-            case "spider" -> "textures/entity/spider/spider.png";
+            case "spider", "spider_jockey" -> "textures/entity/spider/spider.png";
             case "cave_spider" -> "textures/entity/spider/cave_spider.png";
             default -> "textures/entity/creeper/creeper.png";
         });
@@ -54,13 +55,13 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     private static EntityModel<AoeUnitEntity> model(EntityRendererProvider.Context ctx, String id) {
         return switch (id) {
             case "slime", "slime_small" -> new SlimeModel<>(ctx.bakeLayer(ModelLayers.SLIME));
-            case "spider", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
+            case "spider", "spider_jockey", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
             default -> new CreeperModel<>(ctx.bakeLayer(ModelLayers.CREEPER));
         };
     }
 
     private static float shadow(String id) {
-        return switch (id) { case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
+        return switch (id) { case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider", "spider_jockey" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
     }
 
     @Override
@@ -134,6 +135,41 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             outer.setupAnim(e, limb, limbAmt, age, yaw, pitch);
             VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(e)));
             outer.renderToBuffer(pose, vc, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    /** Spider Jockey: Skeleton vanilla ngồi trên lưng Spider (như jockey vanilla), cầm cung vanilla. */
+    private static final class SkeletonRider extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
+        private static final ResourceLocation SKELETON = new ResourceLocation("minecraft", "textures/entity/skeleton/skeleton.png");
+        private final AoeUnitModel rider;
+
+        SkeletonRider(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, EntityModel<AoeUnitEntity>> parent, EntityRendererProvider.Context ctx) {
+            super(parent);
+            this.rider = new AoeUnitModel(ctx.bakeLayer(ModelLayers.SKELETON));
+            this.rider.riding = true;
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
+            if (e.isInvisible()) return;
+            pose.pushPose();
+            pose.translate(0.0F, -0.45F, 0.0F);                                      // ngồi lên lưng nhện
+            rider.prepareMobModel(e, limb, limbAmt, pt);
+            rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
+            rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKELETON)), light,
+                    net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+            net.minecraft.world.item.ItemStack bow = e.getMainHandItem();
+            if (!bow.isEmpty()) {
+                pose.pushPose();
+                rider.translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90.0F));
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
+                pose.translate(1.0F / 16.0F, 0.125F, -0.625F);
+                net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(e, bow,
+                        net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, pose, buffer, light);
+                pose.popPose();
+            }
+            pose.popPose();
         }
     }
 }

@@ -2786,3 +2786,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v597
 - Horde bỏ Stable và University khỏi danh sách công trình (chỉ nâng cấp nhện để đơn vị cưỡi, như RoN: chưa làm). Human vốn đã không có Battering Ram / Mounted Catapult (danh sách loại trừ của Human chứa chúng), không đổi.
 - v598: sửa test hordeFactionIsConsistent (Horde không còn stable/university).
+
+## v599
+- Horde, theo RoN: nghiên cứu "Spider Jockeys" ở Swamp Nest (age 1, 200 gỗ + 150 vàng, 100 s) mở đơn vị Spider Jockey (Skeleton Archer cưỡi Spider): 190 vàng + 40 gỗ, 2 chỗ ở, 28 s, máu 30, tốc 0.30, bắn cung vanilla tầm 20 (xuyên, giáp nhẹ). Cân bằng thô: ≈ Skeleton (70) + Spider (110) cộng phí cưỡi; chưa chơi thật.
+- Vẽ: một thực thể (khung Spider vanilla + Skeleton vanilla ngồi trên lưng, cung vanilla trong tay). Chưa chạy game: kiểm tra độ cao ngồi, tay cầm cung, hitbox 1.2x1.8, nút nghiên cứu ở Swamp Nest.

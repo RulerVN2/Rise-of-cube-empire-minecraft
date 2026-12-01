@@ -76,6 +76,7 @@ public final class Techs {
         mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 150, 100, 45, null);
         // The Horde
         eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 100, 50, 30, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
+        mil(AreaKind.SWAMP_NEST, "spider_jockeys", 1, 0, 200, 150, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider ở Swamp Nest
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
         // Nomad
         eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 75, 50, 30, null);
