@@ -956,6 +956,7 @@ public class Aoe2GameTests {
             h.assertTrue(no.has(t) && !hu.has(t), "tech Nomad lộ sang Human: " + t);
         }
         for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "tech chung phải cả hai civ có: " + t);
+        for (String t : new String[]{"market", "caravan", "coinage", "banking", "guilds"}) h.assertTrue(!hu.has(t) && !no.has(t) && com.aoe2mod.tech.Techs.byId(t) == null, "Market đã bỏ nhưng còn " + t);
         java.util.Set<String> qc = java.util.Set.of("quick_charge");
         h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge phải +15% tốc độ bắn nỏ");
         h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge không được ảnh hưởng Axeman");

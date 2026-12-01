@@ -2637,3 +2637,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v564 — Ô lõi chỉ còn một ô (CHƯA CHẠY TRONG GAME)
 - `tools/import_schem.py` không còn từ chối mẫu có khối ở ô lõi: khối ở đúng `(W/2, 0, D/2)` bị bỏ (khối lõi thay vào), còn phía trên (y1 trở lên) được xây tự do. Trước đây prompt yêu cầu trống y0–y2 chỉ là quy ước; code (`BuildingHitbox.seal`, `buildInstantly`) chỉ bỏ qua đúng ô y0.
 - Chưa kiểm trong game: bấm vào lõi trong camera RTS khi y1, y2 phía trên bị lấp bởi bàn / lò / mái. Nếu khó bấm thì quay về yêu cầu trống y0–y1. Test Horde vẫn kiểm ô lõi y0 không bị chặn. Map Builder không thay đổi.
+
+## v565 — Bỏ cơ chế Market (CHƯA CHẠY TRONG GAME)
+- Market không còn trong cây công nghệ của Human / Nomad (`market`, `caravan`, `coinage`, `banking`, `guilds` thêm vào `lacks`, sinh lại `Civ.java` bằng `tools/gen_civs.py`); bốn công nghệ thương mại bị xoá khỏi `Techs.java`. Horde vốn không có Market.
+- Tribute (bảng ngoại giao) không còn đòi có Market: `MarketData.hasMarket` luôn true, phí cố định 30% (Banking / Coinage đã bỏ).
+- Chưa xoá mã chết: `Building.MARKET`, `AreaKind.MARKET`, `MarketData` (mua bán), `TradeCartEntity`, `MarketEvents` còn trong mã nhưng không còn đường nào xây Market. Nếu muốn dọn sạch thì làm ở bản riêng.
+- Test `newTechTreeIsConsistent` kiểm Market và bốn công nghệ không còn. Chưa kiểm trong game: bảng xây không còn Market, bảng ngoại giao cho tribute ngay. Map Builder không thay đổi.

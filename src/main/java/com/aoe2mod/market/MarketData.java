@@ -103,15 +103,10 @@ public class MarketData extends SavedData {
         return null;
     }
 
-    /** Người chơi đã có Market xây xong chưa (điều kiện để tribute). */
-    public static boolean hasMarket(ServerPlayer p) {
-        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.coresOf(p.serverLevel(), p.getUUID())) {
-            if (be.getKind() == com.aoe2mod.economy.AreaKind.MARKET) return true;
-        }
-        return false;
-    }
+    /** v565: Market đã bỏ, nên tribute không còn đòi có Market (luôn true). */
+    public static boolean hasMarket(ServerPlayer p) { return true; }
 
-    /** Tribute 100 tài nguyên từ `p` cho `to` (cần có Market; phí theo công nghệ). Trả về khóa lang của lỗi hoặc null. */
+    /** Tribute 100 tài nguyên từ `p` cho `to` (không còn cần Market; phí cố định 30%). Trả về khóa lang của lỗi hoặc null. */
     @Nullable
     public static String tribute(ServerPlayer p, ServerPlayer to, ResourceType t) {
         if (to == null || to == p) return "message.aoe2.market.no_target";

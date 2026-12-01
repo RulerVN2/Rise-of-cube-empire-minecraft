@@ -120,11 +120,7 @@ public final class Techs {
         ALL.add(new Tech("murder_holes", AreaKind.UNIVERSITY, 2, 200, 0, 0, 100, 35 * 20, null, null, null, 0));   // 200 food + 100 đá
         univ("siege_engineers", 2, 500, 600, 0, 45, null);
         // v425 Hải quân (University; giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        // Market (giá/thời gian/hiệu ứng nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        mkt("caravan", 2, 200, 0, 200, 40, null);
-        mkt("coinage", 2, 200, 0, 100, 70, null);
-        mkt("banking", 2, 300, 0, 200, 70, "coinage");
-        mkt("guilds", 2, 300, 0, 200, 50, null);
+        // Market đã bỏ (v565): không còn công nghệ thương mại
         // Monastery (giá/thời gian theo aoe2techtree data.json; hiệu ứng thu nhỏ cho Minecraft, xem MonkTech)
     }
 
