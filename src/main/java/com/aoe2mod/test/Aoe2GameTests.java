@@ -1103,14 +1103,14 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void hordeSimpleUnitsWork(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
-        String[][] rows = {{"skeleton_archer", "skeleton_bow", "BARRACKS"}, {"husk", "husk_blade", "BARRACKS"}, {"zombie_brute", "brute_club", "CRYPT"}};
+        String[][] rows = {{"skeleton_archer", "skeleton_bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}, {"zombie_brute", "minecraft:iron_axe", "CRYPT"}};
         int i = 0;
         for (String[] r : rows) {
             h.assertTrue(horde.has(r[0]) && !hu.has(r[0]) && !no.has(r[0]), "phân phe sai: " + r[0]);
             var k = com.aoe2mod.economy.AreaKind.valueOf(r[2]);
             var rec = com.aoe2mod.economy.TrainRecipe.byId(k, r[0]);
             h.assertTrue(rec != null && rec.food() == 0 && rec.gold() > 0, "công thức huấn luyện sai: " + r[0]);
-            var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("aoe2", r[1]));
+            var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(r[1].contains(":") ? new net.minecraft.resources.ResourceLocation(r[1]) : new net.minecraft.resources.ResourceLocation("aoe2", r[1]));
             h.assertTrue(item != null && item != net.minecraft.world.item.Items.AIR, "chưa đăng ký vũ khí " + r[1]);
             var type = com.aoe2mod.unit.UnitType.byId(r[0]);
             com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(type).get(), new BlockPos(3 + 2 * i++, 1, 3));
