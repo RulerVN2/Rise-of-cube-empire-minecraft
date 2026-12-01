@@ -31,3 +31,7 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 ## Spartan Weaponry (Apache-2.0)
 - Nguồn: https://github.com/Spartan-Weaponry (mod Spartan Weaponry, trang Modrinth / CurseForge). Giấy phép Apache-2.0 (toàn văn trong repo gốc); đã sửa: đổi tên tệp, bỏ phần thuộc tính, đặt vào namespace `aoe2`.
 - Dùng: texture `stone_spear` (làm `raider_spear`) và `stone_battleaxe` (làm `axeman_battleaxe`), cùng bảng hiển thị trong tay của model `spear` và `battleaxe`.
+
+## Illager Invasion (MIT)
+- Tác giả: Fuzs (Fuzss), https://modrinth.com/mod/illager-invasion . Giấy phép MIT cho mã và asset (Copyright (c) 2022 Dricky, giữ nguyên thông báo bản quyền).
+- Dùng: skin `savager` (cho Savager, tức Raider) và `provoker` (cho Mounted Crossbowman), đặt tại `textures/entity/unit/art/ii_*.png`, không sửa pixel.

@@ -35,6 +35,11 @@ public final class UnitArt {
         return new Art("vanilla_" + mob, Frame.ILLAGER, new ResourceLocation("minecraft", "textures/entity/illager/" + mob + ".png"));
     }
 
+    /** v580: skin Illager Invasion (MIT) theo UV Illager chuẩn, xem CREDITS.md. */
+    private static Art invasion(String name) {
+        return new Art("ii_" + name, Frame.ILLAGER, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/ii_" + name + ".png"));
+    }
+
     private static final Map<String, Art> HUMAN = new HashMap<>();
     private static final Map<String, Art> NOMAD = new HashMap<>();
     private static final Map<String, Art> HORDE = new HashMap<>();
@@ -73,8 +78,9 @@ public final class UnitArt {
         VAN_HUMAN.put("monk", villager("cleric"));
         VAN_HUMAN.put("ashigaru", villager("fletcher"));
         VAN_HUMAN.put("hand_cannoneer", villager("toolsmith"));
-        for (String u : new String[]{"militia", "man_at_arms", "raider"}) VAN_NOMAD.put(u, illager("vindicator"));
-        VAN_NOMAD.put("mounted_crossbowman", illager("pillager"));
+        for (String u : new String[]{"militia", "man_at_arms"}) VAN_NOMAD.put(u, illager("vindicator"));
+        VAN_NOMAD.put("raider", invasion("savager"));
+        VAN_NOMAD.put("mounted_crossbowman", invasion("provoker"));
         VAN_NOMAD.put("summoner", illager("evoker"));
         VAN_NOMAD.put("monk", illager("evoker"));
     }
