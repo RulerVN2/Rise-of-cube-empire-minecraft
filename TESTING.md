@@ -2660,3 +2660,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chép ba file âm từ Reign of Nether (GPL-3.0): `under_attack.ogg` (thay `alert` trong `sounds.json`, âm lượng 0,6), `victory.ogg`, `defeat.ogg` (0,7). Vì có chép nên thêm `LICENSE` (GPL-3.0), `CREDITS.md`, và `mod_license=GNU GPLv3` trong `gradle.properties`. File `alert.ogg` cũ không còn dùng nhưng giữ lại.
 - Gói mới `MatchResultSound(win)` (đăng ký cuối danh sách): `DefeatData.defeat` gửi "thua" cho người bị loại, `checkVictory` gửi "thắng" cho phe còn lại. Client phát bằng `AlertClient.resultSound` (âm UI). Cảnh báo tấn công giữ cooldown 12 giây phía server như cũ, chưa có điều kiện "chỉ khi ngoài màn hình" của RoN.
 - Test mới `matchSoundsArePresent`. Chưa kiểm trong game: độ lớn so với nhạc nền, thắng/thua có phát đúng người khi nhiều người chơi, và đơn vị thua do AI / offline (không có client nên không phát). Map Builder không thay đổi.
+
+## v569 — Chỉ còn Wood và Gold (CHƯA CHẠY TRONG GAME)
+- Kiểm lại thì mod đã chỉ còn hai tài nguyên từ trước: v538 bỏ lương thực (giá food cũ cộng vào gỗ), v548 bỏ đá (giá đá cũ cộng vào gỗ); chi phí đơn vị vốn đã chỉ gồm vàng và gỗ, HUD không hiển thị Food / Stone, AI chỉ dùng gỗ và vàng. Câu trả lời trước của tôi (mod còn 4 tài nguyên, tháp tốn 125 đá) là sai.
+- Chỗ còn lệch: ruộng, berry, săn bắn, câu cá, và mỏ đá vẫn cộng vào kho Food / Stone, hai kho ẩn không ai tiêu nên nghề nông, thợ săn, thợ câu cho ra số 0 hữu ích. Sửa: `ResourceType.credited()` đổi FOOD / STONE thành WOOD tại bốn chỗ thu hoạch (`ResourceEvents` x3, `VillagerGatherGoal` x2). Giống bí ngô / dưa từ v548 (12 gỗ).
+- Số liệu thu: ruộng 8, berry 6, thú 8-25, cá 10 gỗ mỗi lần (cây 5, vàng 10). Chưa cân bằng lại số liệu: cần chơi để biết nông dân có quá hời so với tiều phu không.
+- Chưa dọn mã chết: hằng `FOOD` / `STONE` trong `ResourceType`, mỏ đá do `ArabiaLayout` / bản đồ RoN vẫn đặt trên map (không ai khai thác trực tiếp được; nay nếu khai thác sẽ ra gỗ).
+- Test mới `onlyWoodAndGoldAreCredited`. Map Builder không thay đổi.

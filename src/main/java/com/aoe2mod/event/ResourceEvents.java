@@ -33,18 +33,18 @@ public class ResourceEvents {
         if (event.getState().getBlock() instanceof com.aoe2mod.block.DepositBlock deposit) {
             event.setCanceled(true);                  // bãi tài nguyên không bị phá: chỉ lấy dần trữ lượng
             int got = com.aoe2mod.block.DepositBlock.harvest(player.level(), event.getPos());
-            if (got > 0) ResourceData.add(player, deposit.kind.type, got);
+            if (got > 0) ResourceData.add(player, deposit.kind.type.credited(), got);
             return;
         }
         GatherRates.Gain gain = GatherRates.forBlock(event.getState());
-        if (gain != null) ResourceData.add(player, gain.type(), gain.amount());
+        if (gain != null) ResourceData.add(player, gain.type().credited(), gain.amount());
     }
 
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         GatherRates.Gain gain = GatherRates.forKill(event.getEntity().getType());
-        if (gain != null) ResourceData.add(player, gain.type(), gain.amount());
+        if (gain != null) ResourceData.add(player, gain.type().credited(), gain.amount());
     }
 
     @SubscribeEvent

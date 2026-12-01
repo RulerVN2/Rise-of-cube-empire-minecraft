@@ -975,6 +975,27 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v569: chỉ còn Wood và Gold: thu hoạch Food / Stone được tính thành Wood, Gold giữ nguyên. */
+    @GameTest(template = EMPTY)
+    public static void onlyWoodAndGoldAreCredited(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.economy.ResourceType.FOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "FOOD phải tính thành WOOD");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.STONE.credited() == com.aoe2mod.economy.ResourceType.WOOD, "STONE phải tính thành WOOD");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.GOLD.credited() == com.aoe2mod.economy.ResourceType.GOLD, "GOLD giữ nguyên");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.WOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "WOOD giữ nguyên");
+        for (var d : com.aoe2mod.economy.DepositKind.values()) {
+            var t = d.type.credited();
+            h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "bãi " + d.id + " cho loại ngoài Wood / Gold");
+        }
+        for (var b : com.aoe2mod.building.Building.values())
+            h.assertTrue(b.food == 0 || b.wood >= 0, "giá công trình " + b.id);
+        for (var pr : com.aoe2mod.economy.Profession.values())
+            if (pr.resource != null) {
+                var t = pr.resource.credited();
+                h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "nghề " + pr + " cho loại ngoài Wood / Gold");
+            }
+        h.succeed();
+    }
+
     /** v568: âm thanh cảnh báo / thắng / thua đã khai báo và có file. */
     @GameTest(template = EMPTY)
     public static void matchSoundsArePresent(GameTestHelper h) {
