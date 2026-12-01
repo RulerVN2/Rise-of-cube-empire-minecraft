@@ -2569,3 +2569,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `tools/import_schem.py <thư mục> Nomad` đọc cả Sponge v3 (Kodari: Blocks.Palette / Blocks.Data, lớp đầu là móng). Nhập: Tent, Great Tent, Storage Pit (cả Lumber và Mining Camp), War Camp, Beast Pen, Shaman Hut, Siege Camp, Forge Tent. Đã kiểm: vừa khung, lõi trống, có blue_wool, không xanh khác.
 - Chưa có: Outpost 1 (file sai: 12x15x16, 512 khối đá, bị bỏ qua nên Watch Tower Nomad vẫn dùng bản cũ), Outpost 2, Outpost 3.
 - Lưu ý xem trong game: vài ô đá / lá vân sam rải trên nền làm đồ trang trí; Great Tent và Forge Tent mở cửa hơi hẹp ở hàng y=1. Map Builder không thay đổi.
+
+## v552 — Công trình Nomad bản 2 (11 mẫu, có bậc thang / hàng rào) (CHƯA CHẠY TRONG GAME)
+- Thay toàn bộ 8 mẫu v551 và thêm Outpost 1/2/3 (Watch Tower / Guard Tower / Keep Nomad). Mẫu dùng stairs, slab, fence nên mái dốc; chưa xem trong game đúng hướng bậc thang (facing) và hàng rào có nối đúng không.
+- Storage Pit vẫn ghi cho cả Lumber Camp và Mining Camp. Loot Market (slot Mill) không có mẫu mới, vẫn dùng bản cũ.
+- Map Builder không thay đổi.
