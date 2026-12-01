@@ -21,6 +21,8 @@ public final class VanillaIcons {
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
         TECH.put("village_age", Items.CLOCK);  TECH.put("kingdom_age", Items.CLOCK);
         TECH.put("spider_jockeys", Items.SPIDER_EYE);
+        TECH.put("rite_of_the_swarm", Items.ROTTEN_FLESH);  TECH.put("rite_of_the_blight", Items.WITHER_ROSE);   // v600: Horde dùng vật phẩm vanilla thay icon GPT
+        TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
         TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("warhorde_age", Items.CLOCK);
         TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
@@ -374,14 +376,7 @@ public final class VanillaIcons {
     }
 
     /** Vẽ vật phẩm vanilla co về size x size; trả false nếu id không có ánh xạ. */
-    /** Công nghệ The Horde có icon PNG riêng (textures/gui/horde/tech/<id>.png, 32x32, do GPT vẽ). */
-    private static final java.util.Set<String> HORDE_TECH = java.util.Set.of("bone_arrows", "bone_housing", "bottomless_satchel", "brew_of_greed", "brittle_plate", "cave_spider", "cursed_tithe", "deep_siphon", "frost_husks", "gnawing_hunger", "graverobbing", "greater_slime", "lingering_frost", "mounted_brewers", "potent_poison", "rite_of_the_blight", "rite_of_the_swarm", "rotwood_axes", "short_fuse", "soul_siphon", "volatile_mix");
-
     public static boolean drawTech(GuiGraphics g, String techId, int x, int y, int size) {
-        if (HORDE_TECH.contains(techId)) {
-            g.blit(new net.minecraft.resources.ResourceLocation("aoe2", "textures/gui/horde/tech/" + techId + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
-            return true;
-        }
         Item it = tech(techId);
         if (it == null) return false;
         var pose = g.pose();

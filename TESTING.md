@@ -2790,3 +2790,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v599
 - Horde, theo RoN: nghiên cứu "Spider Jockeys" ở Swamp Nest (age 1, 200 gỗ + 150 vàng, 100 s) mở đơn vị Spider Jockey (Skeleton Archer cưỡi Spider): 190 vàng + 40 gỗ, 2 chỗ ở, 28 s, máu 30, tốc 0.30, bắn cung vanilla tầm 20 (xuyên, giáp nhẹ). Cân bằng thô: ≈ Skeleton (70) + Spider (110) cộng phí cưỡi; chưa chơi thật.
 - Vẽ: một thực thể (khung Spider vanilla + Skeleton vanilla ngồi trên lưng, cung vanilla trong tay). Chưa chạy game: kiểm tra độ cao ngồi, tay cầm cung, hitbox 1.2x1.8, nút nghiên cứu ở Swamp Nest.
+
+## v600
+- Icon công nghệ: Horde dùng vật phẩm vanilla (Rotten Flesh, Wither Rose, Stone Axe, Bone Block, Spider Eye); xoá 112 ảnh GPT cũ (gui/horde/tech, gui/tech, gui/nomad/technology): Human và Nomad vốn đã dùng vật phẩm vanilla, phần lớn ảnh đó là công nghệ không còn trong game. Chưa chạy game: xem icon trong menu nghiên cứu.
