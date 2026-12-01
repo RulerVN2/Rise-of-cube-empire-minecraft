@@ -357,7 +357,7 @@ public class OwnedBlockEntity extends BlockEntity {
             if (teamCiv != null && com.aoe2mod.civ.TeamBonus.has(sl.getServer(), be.owner, teamCiv)) add *= 2;
         }
         if (level.getGameTime() % 3 == 0 && !com.aoe2mod.tech.QueueItems.isTech(item) && isMilitaryKind(be.getKind())
-                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "conscription")) add += com.aoe2mod.tech.CheatData.aegis(level) ? 0 : com.aoe2mod.tech.CheatData.speed(level);   // Conscription: nhà quân sự + Castle nhanh hơn 33%
+                && false) add += 0;
         be.progress += add;
         if (owner != null && level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
         if (be.progress < c[4]) return;

@@ -43,8 +43,6 @@ public final class SmithBonuses {
         add("siege_ordnance", Group.SIEGE, 1, 0, 3.0D, 0, 0, Items.TNT);       // Human: đạn công thành +3 sát thương
         addBallistic("gunpowder", 1, 0.5D, 0, Items.GUNPOWDER);
         // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Hand Cannoneer)
-        addBallistic("ballistics", 1, 0, 0.5D, Items.TARGET);
-        addBallistic("chemistry", 2, 0.5D, 0, Items.GUNPOWDER);
     }
 
     public static boolean isSmith(String techId) { return EFFECTS.containsKey(techId); }

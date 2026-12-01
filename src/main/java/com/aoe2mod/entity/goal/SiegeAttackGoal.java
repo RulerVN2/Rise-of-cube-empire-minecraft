@@ -77,7 +77,7 @@ public class SiegeAttackGoal extends Goal {
     private boolean engineers() {
         UUID o = owner();
         return o != null && unit.level() instanceof ServerLevel sl
-                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(o, "siege_engineers");
+                && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(o, "removed_siege_engineers");
     }
 
     private float range() { return type.range() + (float) unit.getCivRange() + (!ram && engineers() ? 3.4F : 0F); }

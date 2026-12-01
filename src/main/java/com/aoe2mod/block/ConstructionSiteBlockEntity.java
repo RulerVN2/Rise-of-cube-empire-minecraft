@@ -202,9 +202,6 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
             speed = Math.max(1, Math.round(speed * (float) Math.pow(be.builders, 0.7D)));
         }
         int step = 10 * speed;
-        if (be.owner != null && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "treadmill_crane")) {
-            step = Math.round(step * 1.2F);                          // Treadmill Crane: thợ xây nhanh hơn 20%
-        }
         sl.sendParticles(ParticleTypes.POOF, box.getCenter().x, pos.getY() + be.layer + 0.4D, box.getCenter().z, 3,
                 box.getXsize() * 0.35D, 0.25D, box.getZsize() * 0.35D, 0.01D);        // bụi công trường lơ lửng ở tầng đang xây
         be.buildTimer += step;

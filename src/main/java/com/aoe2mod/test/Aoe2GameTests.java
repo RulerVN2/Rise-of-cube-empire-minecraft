@@ -975,6 +975,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v572: công nghệ AoE2 cũ đã bị xoá khỏi danh sách. */
+    @GameTest(template = EMPTY)
+    public static void oldAoe2TechsAreGone(GameTestHelper h) {
+        for (String k : new String[]{"sappers", "conscription", "spies", "ballistics", "treadmill_crane", "chemistry", "masonry", "architecture", "arrowslits", "murder_holes", "siege_engineers"})
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(k) == null, "công nghệ cũ còn sót: " + k);
+        h.succeed();
+    }
+
     /** v571: bộ icon lệnh và trạng thái mới có đủ file 32x32. */
     @GameTest(template = EMPTY)
     public static void commandIconsArePresent(GameTestHelper h) {

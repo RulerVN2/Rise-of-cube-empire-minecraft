@@ -103,22 +103,11 @@ public final class Techs {
         // Chinese (data.json): Great Wall 400W 200S 40s (Castle) / Rocketry 1100F 900G 60s (Imperial)
         // Celts (data.json): Stronghold 250F 200G 30s (Castle) / Furor Celtica 750F 450G 50s (Imperial)
         // Castle chung (v124; giá/thời gian theo aoe2techtree data.json, Age nhớ theo AoE2 DE, CHƯA kiểm chứng): Byzantines thiếu Sappers
-        mil(AreaKind.UNIVERSITY, "sappers", 2, 400, 200, 0, 10, null);
-        mil(AreaKind.UNIVERSITY, "conscription", 2, 150, 0, 150, 60, null);
-        mil(AreaKind.UNIVERSITY, "spies", 2, 0, 0, 200, 1, null);               // AoE2: 200 vàng MỖI dân/xe buôn của địch; mod: giá cố định 200 vàng
         
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        univ("ballistics", 2, 0, 300, 175, 60, null);
-        univ("treadmill_crane", 2, 300, 200, 0, 50, null);
-        univ("chemistry", 2, 300, 0, 200, 100, null);
-        univ("masonry", 2, 150, 175, 0, 50, null);
         univ("fortified_wall", 2, 200, 100, 0, 50, null);        // data.json: 200F 100W, 50s; mở Fortified Wall, thay Stone Wall trong menu xây
-        univ("architecture", 2, 300, 200, 0, 70, "masonry");
         univ("guard_tower", 2, 100, 250, 0, 30, null);
         univ("keep", 2, 500, 350, 0, 75, "guard_tower");
-        univ("arrowslits", 2, 250, 250, 0, 25, null);
-        ALL.add(new Tech("murder_holes", AreaKind.UNIVERSITY, 2, 200, 0, 0, 100, 35 * 20, null, null, null, 0));   // 200 food + 100 đá
-        univ("siege_engineers", 2, 500, 600, 0, 45, null);
         // v425 Hải quân (University; giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
         // Market đã bỏ (v565): không còn công nghệ thương mại
         // Monastery (giá/thời gian theo aoe2techtree data.json; hiệu ứng thu nhỏ cho Minecraft, xem MonkTech)

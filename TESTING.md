@@ -2678,3 +2678,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `IconButton`: nút chỉ có biểu tượng vẽ khung `icon_frame` của RoN (rê chuột: `icon_frame_selected`), icon thu vào giữa 16/22. Nút có vật phẩm và nhãn giữ kiểu cũ.
 - `ResourceHud.draw`: Gỗ và Vàng dùng icon pixel art mới thay cho khúc gỗ / thỏi vàng vanilla.
 - Test `commandIconsArePresent`. Chưa kiểm trong game: nút nhỏ (dưới 16 px) bị khung nuốt mất icon, độ tương phản trên nền tối, và các nơi khác dùng chung khoá `cmd/*.png` (ví dụ `chest`, `farm`) không đổi. Map Builder không thay đổi.
+
+## v572 — Xoá 11 công nghệ AoE2 cũ (CHƯA CHẠY TRONG GAME)
+- Bỏ khỏi `Techs`: Sappers, Conscription, Spies, Ballistics, Treadmill Crane, Chemistry, Masonry, Architecture, Arrowslits, Murder Holes, Siege Engineers. Hiệu ứng tương ứng ở xây dựng, tháp, công thành, tầm nhìn đồng minh, Blacksmith đã tắt. Giữ Guard Tower / Keep / Fortified Wall vì là công nghệ mở công trình của mod.
+- Chưa dọn: khoá lang `tech.aoe2.*` của các công nghệ đó, `ChemistryFx`, và các nhánh civ AoE2 trong `MilTech` (không còn đường nào kích hoạt). Test `oldAoe2TechsAreGone`. Map Builder không thay đổi.

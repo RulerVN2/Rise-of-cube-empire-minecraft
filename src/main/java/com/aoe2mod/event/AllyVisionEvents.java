@@ -67,7 +67,7 @@ public final class AllyVisionEvents {
         for (ServerPlayer p : players) {
             List<Entry> all = byLevel.get(p.serverLevel());
             Map<UUID, Boolean> ally = new HashMap<>();
-            boolean spies = com.aoe2mod.tech.PlayerTechData.get(server).has(p.getUUID(), "spies");      // Spies: thấy tầm nhìn của kẻ địch
+            boolean spies = false;      // Spies: thấy tầm nhìn của kẻ địch
             float[] xs = new float[Math.min(MAX, all.size())], zs = new float[xs.length];
             byte[] ts = new byte[xs.length];
             int n = 0;

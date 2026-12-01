@@ -68,7 +68,7 @@ public final class BuildingDefense {
         if (k == AreaKind.TOWN_CENTER && Garrison.extraArrows(be, st[1]) <= 0) return;          // v450: không ai garrison (hoặc toàn dân làng): Town Center không bắn
         UUID owner = be.getOwner();
         Set<String> techs = PlayerTechData.get(level.getServer()).techs(owner);
-        boolean murder = techs.contains("murder_holes");
+        boolean murder = false;
         double range = st[0];
         Vec3 top = new Vec3(box.getCenter().x, box.maxY - 1.5D, box.getCenter().z);
         LivingEntity best = null;
@@ -93,7 +93,7 @@ public final class BuildingDefense {
         if (!be.defLogged) { be.defLogged = true; org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2] {} at {} fires at {} ({} blocks)", k, be.getBlockPos(), best.getType().getDescriptionId(), String.format("%.1f", Math.sqrt(best.distanceToSqr(top)))); }
         be.defCool = (int) Math.max(1, Math.round(st[3] / (techs.contains("stronghold") ? 1.25D : 1.0D)));   // Stronghold (Celts): bắn nhanh hơn 25%
         Vec3 aim = best.position().add(0.0D, best.getBbHeight() * 0.65D, 0.0D);
-        double atk = st[1] + (techs.contains("arrowslits") ? 1.0D : 0.0D)
+        double atk = st[1]
                 + (techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
         int n = (int) st[2] + (techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên
         n = Math.min(Garrison.arrowCap(k, n), n + Garrison.extraArrows(be, atk));            // Garrison: floor(tổng DPS tầm xa bên trong / sát thương một mũi); TC tối đa 10, Castle 20, tháp +4

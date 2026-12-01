@@ -74,8 +74,6 @@ public final class BuildingHealth {
             case FORTIFIED_WALL -> { m = 12; p = 12; }
             default -> { m = 0; p = 0; }                    // cổng (data.json: 0 / 0) và các lõi khác
         }
-        if (techs.contains("masonry")) { m++; p++; }
-        if (techs.contains("architecture")) { m++; p++; }
         return new int[]{m, p};
     }
 
@@ -93,8 +91,6 @@ public final class BuildingHealth {
     /** Máu tối đa kèm công nghệ University của chủ: Masonry +10%, Architecture +10% (AoE2: cộng vào mọi công trình trừ tường / ruộng). */
     public static float maxHp(AreaKind k, java.util.Set<String> techs) {
         float mul = 1.0F;
-        if (techs.contains("masonry")) mul += 0.10F;
-        if (techs.contains("architecture")) mul += 0.10F;
         if (techs.contains("great_wall") && (k.isWall() || k.isGate() || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER
                 || k == AreaKind.KEEP)) mul += 0.30F;       // Great Wall (Chinese): tường + tháp +30% máu
         return maxHp(k) * mul;
