@@ -2601,3 +2601,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khung `Building`: House 4×5×4 -> 4×7×4, Witch Hut 7×5×7 -> 7×13×7, Crypt 9×5×9 -> 9×9×9, Swamp Nest 9×4×9 -> 9×6×9. `layerTicks` giảm theo tỉ lệ để tổng thời gian xây gần như giữ nguyên.
 - Mẫu hiện có thấp hơn khung mới (đặt sát đáy), nên thanh tiến độ xây chạy trọn khung cao; mẫu mới cao hơn cần làm lại bằng prompt mới. House khung này dùng chung với Human / Nomad: mẫu của họ vẫn nguyên, chỉ khung cao thêm 2 ô.
 - Map Builder không thay đổi.
+
+## v558 — Nâng chiều cao khung cho các công trình còn lại (CHƯA CHẠY TRONG GAME)
+- Khung `Building` (chỉ đổi chiều cao, giữ Rộng và Sâu): Town Center 10 -> 12, Lumber / Mining Camp 5 -> 6, Mill 7 -> 9, Blacksmith 10 -> 11, University 11 -> 14, Barracks 8 -> 10, Stable 7 -> 9, Keep 18 -> 20. Watch / Guard Tower, Siege Workshop, Market giữ nguyên.
+- `layerTicks` giảm theo tỉ lệ (làm tròn) để tổng thời gian xây gần như giữ nguyên.
+- Mẫu hiện có thấp hơn khung mới nên đứng sát đáy; mẫu cao hơn cần làm lại theo file prompt 3 phe. Map Builder không thay đổi.
