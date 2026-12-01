@@ -2737,3 +2737,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v584 — Zombie Brute cầm Warhammer (Spartan Weaponry) (CHƯA CHẠY TRONG GAME)
 - Item `brute_warhammer` (AxeItem sắt, chỉ số như iron_axe cũ), texture `iron_warhammer` + bảng hiển thị của Spartan Weaponry (Apache-2.0). Chỉ một vũ khí này, theo yêu cầu. Chưa kiểm: kích thước / góc cầm trên khung Zombie phóng 1.25, animation đánh. Map Builder không thay đổi.
+
+## v585 — Mounted Catapult và Corpse Wagon to hơn (CHƯA CHẠY TRONG GAME)
+- `SiegeRenderer.scale`: Mounted Catapult (id mangonel) và Corpse Wagon vẽ x1.4; hitbox 1.5 giữ nguyên. Chưa kiểm: tỉ lệ có hợp, hitbox có thấp hơn hình, bóng đổ. Map Builder không thay đổi.

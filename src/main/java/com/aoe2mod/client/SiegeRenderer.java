@@ -26,6 +26,13 @@ public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
 
     private static float shadowFor(String id) { return id.equals("corpse_wagon") ? 1.0F : id.contains("ram") ? 1.1F : id.equals("bombard_cannon") ? 0.9F : id.equals("mounted_catapult") ? 1.3F : 0.85F; }
 
+    /** v585: Mounted Catapult và Corpse Wagon vẽ to hơn (trước đó nhỏ so với lính và các máy công thành khác). */
+    @Override
+    protected void scale(AoeUnitEntity entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+        float k = mounted || corpse ? 1.4F : 1.0F;
+        if (k != 1.0F) pose.scale(k, k, k);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) {
         return mounted ? MOUNTED : corpse ? CORPSE : TEXTURE;
