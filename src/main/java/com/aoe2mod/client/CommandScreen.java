@@ -1504,6 +1504,11 @@ public class CommandScreen extends Screen {
             Minecraft.getInstance().player.displayClientMessage(Component.translatable(HitboxRenderer.showAll ? "message.aoe2.hitbox.on" : "message.aoe2.hitbox.off"), true);
             return true;
         }
+        if (rts() && key == GLFW.GLFW_KEY_L) {                          // L: ẩn / hiện lá cây (như tuỳ chọn ẩn lá của RoN)
+            RtsCamera.toggleLeaves();
+            Minecraft.getInstance().player.displayClientMessage(Component.literal(RtsCamera.hideLeaves ? "Đã ẩn lá cây (L để hiện lại)" : "Đã hiện lá cây"), true);
+            return true;
+        }
         if (rts() && key == GLFW.GLFW_KEY_V) {                         // RoN: V = chọn dân làng đang rảnh
             selectIdle();
             return true;

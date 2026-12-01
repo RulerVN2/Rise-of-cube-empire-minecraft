@@ -10,7 +10,8 @@
     "GameRendererMixin",
     "FrustumMixin",
     "LevelRendererMixin",
-    "EntityRenderDispatcherMixin"
+    "EntityRenderDispatcherMixin",
+    "LeavesHideMixin"
   ],
   "injectors": {
     "defaultRequire": 0

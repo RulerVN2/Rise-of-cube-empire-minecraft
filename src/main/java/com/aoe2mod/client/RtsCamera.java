@@ -116,11 +116,22 @@ public final class RtsCamera {
     /** Cho phép tự mở camera RTS lại (vừa từ phòng chờ vào ván). */
     public static void resetAuto() { autoDone = false; userExited = false; stuckTicks = 0; }
 
+    /** Như RoN: ẩn lá cây để không che quân / công trình (phím L trong camera RTS). Chỉ có hiệu lực khi đang ở camera RTS. */
+    public static boolean hideLeaves;
+    public static boolean leavesHidden() { return hideLeaves && active; }
+    public static void toggleLeaves() {
+        hideLeaves = !hideLeaves;
+        var mc = Minecraft.getInstance();
+        if (mc.levelRenderer != null) mc.levelRenderer.allChanged();           // dựng lại mọi mảnh để lá biến mất / hiện lại
+    }
+
     public static void exit() {
         Minecraft mc = Minecraft.getInstance();
         if (!active) return;
+        boolean hadHidden = hideLeaves;
         LOG.info("[aoe2 {}] RtsCamera.exit() called (last screen: {})", Aoe2Mod.BUILD, lastScreen, new Throwable("who called exit"));
         active = false;
+        if (hadHidden && mc.levelRenderer != null) mc.levelRenderer.allChanged();   // ra khỏi camera RTS: lá hiện lại
         dummy = null;
         restoreEntityDistance();
         restoreClouds();

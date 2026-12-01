@@ -2606,3 +2606,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khung `Building` (chỉ đổi chiều cao, giữ Rộng và Sâu): Town Center 10 -> 12, Lumber / Mining Camp 5 -> 6, Mill 7 -> 9, Blacksmith 10 -> 11, University 11 -> 14, Barracks 8 -> 10, Stable 7 -> 9, Keep 18 -> 20. Watch / Guard Tower, Siege Workshop, Market giữ nguyên.
 - `layerTicks` giảm theo tỉ lệ (làm tròn) để tổng thời gian xây gần như giữ nguyên.
 - Mẫu hiện có thấp hơn khung mới nên đứng sát đáy; mẫu cao hơn cần làm lại theo file prompt 3 phe. Map Builder không thay đổi.
+
+## v559 — Camera RTS: ẩn lá cây như RoN (CHƯA CHẠY TRONG GAME)
+- Đối chiếu RtsCamera với thông số RoN: trực giao, nghiêng 45 độ, yaw 135, zoom 10–90 mặc định 30, tỉ lệ khung theo cửa sổ, kéo mép / chuột giữa (tốc độ theo zoom), bám độ cao địa hình: đã có sẵn từ trước, không đổi.
+- Mới: phím L trong camera RTS ẩn / hiện toàn bộ lá cây (`LeavesHideMixin` làm `getRenderShape` của lá trả INVISIBLE khi đang ở camera RTS, rồi `levelRenderer.allChanged()` dựng lại). Ra khỏi camera RTS thì lá hiện lại. Chỉ đổi hiển thị, không đổi va chạm.
+- Chưa làm: chế độ ẩn lá chỉ quanh quân / con trỏ như RoN (cần dựng lại từng mảnh chunk theo con trỏ). Tên SRG của mixin (m_7514_) chưa kiểm trong bản chạy thật; nếu sai thì mixin không áp dụng (defaultRequire 0) và phím L không có tác dụng. Map Builder không thay đổi.
