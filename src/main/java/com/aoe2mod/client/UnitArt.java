@@ -107,7 +107,7 @@ public final class UnitArt {
 
     /** Husk / Zombie Brute: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
     public static ResourceLocation vanillaZombieSkin(AoeUnitEntity e) {
-        if (!"horde".equals(e.getCivId()) || !com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;
+        if (!com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;   // v588: theo id lính, không phụ thuộc civ của chủ
         return switch (e.getUnit().id) {
             case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
             case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");

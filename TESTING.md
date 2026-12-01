@@ -2749,3 +2749,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Crossbowman, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Summoner), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
 - Slime / Slime nhỏ: `MonsterUnitRenderer.scale` nhún nhảy theo vận tốc đi (nén lúc chạm đất, giãn khi bật lên); chỉ là hiệu ứng vẽ, hitbox không đổi.
 - Animation đi bộ của các khung vanilla (Villager / Illager / Zombie / Skeleton / Witch / Spider...) đã là animation vanilla từ v574-v582; không có animation nào khác của RoN được sao chép (RoN dùng chính mob vanilla). Map Builder không thay đổi.
+
+## v588 — Husk / Zombie Brute dùng skin vanilla bất kể civ của chủ (CHƯA CHẠY TRONG GAME)
+- Kiểm tra lại v586-v587 phát hiện `vanillaZombieSkin` còn đòi civ Horde nên lính spawn bằng cheat dưới civ khác vẫn mang skin cũ. Đã bỏ điều kiện đó. Kiểm tĩnh: 23 UnitType đều có bản vẽ hoặc renderer riêng; 36 model nỏ hợp lệ, dùng texture `minecraft:item/crossbow_*`. Map Builder không thay đổi.
