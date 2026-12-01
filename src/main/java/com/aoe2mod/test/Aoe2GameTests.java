@@ -945,7 +945,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void newTechTreeIsConsistent(GameTestHelper h) {
         String[] human = {"village_age", "kingdom_age", "blades", "plating", "gunpowder", "heavy_satchels", "civil_guard", "rapid_training", "reinforced_frame", "siege_ordnance"};
-        String[] nomad = {"raiders_camp_age", "warhorde_age", "honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs"};
+        String[] nomad = {"raiders_camp_age", "warhorde_age", "honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs", "quick_charge", "maiming", "multishot"};
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         for (String t : human) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "thiếu tech Human " + t);
@@ -956,6 +956,9 @@ public class Aoe2GameTests {
             h.assertTrue(no.has(t) && !hu.has(t), "tech Nomad lộ sang Human: " + t);
         }
         for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "tech chung phải cả hai civ có: " + t);
+        java.util.Set<String> qc = java.util.Set.of("quick_charge");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge phải +15% tốc độ bắn nỏ");
+        h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge không được ảnh hưởng Axeman");
         for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "tech cũ còn: " + old);
         java.util.Set<String> have = java.util.Set.of("sharpened_axes", "deep_picks", "heavy_satchels", "swift_legs");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, have) - 1.25D) < 1e-6, "Sharpened Axes phải +25% gỗ");

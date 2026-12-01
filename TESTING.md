@@ -2622,3 +2622,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bốn đơn vị dùng texture vanilla: Swordman (Human) = Villager + nghề weaponsmith, Field Medic (Human) = Villager + cleric, Axeman (Nomad) = Vindicator, Crossbowman (Nomad) = Pillager. Lớp nghề là texture vanilla trong suốt vẽ chồng lên `villager.png` (`ProfessionOverlayLayer`).
 - Tuỳ chọn client `vanillaUnitTrial` (config/aoe2-client.toml, mặc định true): đặt false để quay về skin riêng, so sánh hai bản trong game. Màu đội vẫn do TeamBandLayer và khiên nhuộm.
 - Chưa kiểm: lớp mũ (hat) của Villager với texture nghề, vị trí tay cầm vũ khí trên khung Villager, khả năng phân biệt từ camera RTS. Map Builder không thay đổi.
+
+## v562 — Phù phép kiểu Reign of Nether cho Nomad (CHƯA CHẠY TRONG GAME)
+- RoN có hai cơ chế: nghiên cứu một lần cho cả người chơi, và phù phép trả phí cho từng lính ở Library (changelog 1.0.7). Mod này đã có kiểu nghiên cứu một lần ở công trình, nên ba phù phép mới của RoN được làm thành công nghệ Barracks của Nomad (không làm bảng phù phép từng lính).
+- Sharpness (+1 sát thương) đã có sẵn là Honed Axes (+1 cận chiến), nên không thêm. Mới: Quick Charge (nỏ + nỏ cưỡi ngựa bắn nhanh hơn 15%, Feudal, 75 gỗ 100 vàng, 40s), Maiming (Axeman, Raider làm chậm 3 giây khi đánh trúng, Castle, 100 gỗ 150 vàng, 45s), Multishot (cần Quick Charge, Crossbowman bắn 3 mũi, hai mũi phụ 60% sát thương, Castle, 150 gỗ 150 vàng, 50s).
+- Human không có ba công nghệ này (thêm vào NOMAD_ONLY, sinh lại Civ.java bằng `tools/gen_civs.py`). Giá RoN (25 gỗ 40 quặng ...) rẻ hơn nhiều so với thang giá của mod, nên đặt theo giá công nghệ Blacksmith (~100 vàng).
+- Cân bằng chưa thử trong game: Multishot nhân 2,2 lần sát thương tối đa mỗi loạt nếu cả 3 mũi trúng (1 + 0,6 + 0,6), cộng Quick Charge nhanh 15% có thể quá mạnh cho Crossbowman. Cần xem lại sau khi thử. Map Builder không thay đổi.

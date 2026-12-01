@@ -14,7 +14,7 @@ Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus t�
 # HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
 HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper', 'corpse_wagon']
 HUMAN_ONLY = ['swordman', 'field_medic', 'iron_golem']      # id riêng của Human (Iron Golem thêm sau)
-NOMAD_ONLY = ['axeman', 'summoner']
+NOMAD_ONLY = ['axeman', 'summoner', 'quick_charge', 'multishot', 'maiming']   # v562: phù phép kiểu RoN (công nghệ Barracks của Nomad)
 OLD_SHARED = ['militia', 'man_at_arms', 'long_swordsman', 'monk']   # id cũ dùng chung: không phe nào còn dùng
 HORDE_SHARED = ['town_center', 'house', 'lumber_camp', 'mill', 'barracks', 'stable', 'blacksmith', 'university', 'siege_workshop', 'villager']
 HORDE_HAS = HORDE_ONLY + HORDE_SHARED

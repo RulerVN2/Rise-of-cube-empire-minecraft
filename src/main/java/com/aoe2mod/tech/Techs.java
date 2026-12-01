@@ -86,6 +86,10 @@ public final class Techs {
         smith("beast_plating", 1, 0, 120, 45, null);
         mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 150, 100, 45, null);
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 100, 150, 45, null);
+        // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.
+        mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 75, 100, 40, null);      // Crossbowman + Mounted Crossbowman bắn nhanh hơn 15%
+        mil(AreaKind.BARRACKS, "maiming", 2, 0, 100, 150, 45, null);          // Axeman + Raider: đòn đánh làm chậm
+        mil(AreaKind.BARRACKS, "multishot", 2, 0, 150, 150, 50, "quick_charge");   // Crossbowman: bắn 3 mũi tên
         eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 100, 100, 40, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         // Archery Range
