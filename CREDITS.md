@@ -38,3 +38,6 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - Tác giả: Fuzs (Fuzss), https://modrinth.com/mod/illager-invasion . Giấy phép MIT cho mã và asset (Copyright (c) 2022 Dricky, giữ nguyên thông báo bản quyền).
 - Dùng: skin `savager` (cho Savager, tức Raider) và `provoker` (cho Mounted Crossbowman), đặt tại `textures/entity/unit/art/ii_*.png`, không sửa pixel.
 - v584: texture `iron_warhammer` (làm `brute_warhammer` cho Zombie Brute) và bảng hiển thị của model `warhammer`.
+
+## Pillager lumberjack (Nomad Slave skin)
+- "Pillager lumberjack" by бобер (bober), https://skfb.ly/pzIYE, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Texture remapped onto the vanilla Villager UV layout (`slave_lumberjack_skin.png`).

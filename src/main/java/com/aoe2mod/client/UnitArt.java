@@ -130,7 +130,7 @@ public final class UnitArt {
         if (!villagerOk) return null;
         if ("human".equals(civ)) return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VANILLA_VILLAGER      // v592: Peasant = Villager vanilla như RoN
                 : art("worker", Frame.VILLAGER).skin();
-        if ("nomad".equals(civ)) return art("slave", Frame.VILLAGER).skin();
+        if ("nomad".equals(civ)) return new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/slave_lumberjack_skin.png"); // v593: Pillager lumberjack (CC BY 4.0)
         return null;
     }
 

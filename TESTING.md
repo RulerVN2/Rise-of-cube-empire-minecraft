@@ -2766,3 +2766,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v592 — Peasant (Human) dùng skin Villager vanilla (CHƯA CHẠY TRONG GAME)
 - `UnitArt.villagerSkin`: Human -> `minecraft:textures/entity/villager/villager.png` (khung Villager vanilla, không áo nghề) khi `VANILLA_UNIT_TRIAL` bật; tắt thì về skin GPT cũ. Slave (Nomad) giữ nguyên. Map Builder không thay đổi.
+
+## v593
+- Nomad Slave dùng skin Pillager lumberjack (remap UV sang khung Villager). Chưa chạy trong game: kiểm tra mắt/mũi khớp, tay thẳng.
