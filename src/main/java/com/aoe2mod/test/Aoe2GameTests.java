@@ -975,7 +975,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v567: bố trí vàng. Mỗi khu xuất phát có một bãi vàng gần, còn lại là vàng trung lập ở xa mọi khu xuất phát; bản đồ RoN giữ đúng 12 mỏ. */
+    /** v567: bố trí vàng. Mỗi khu xuất phát có một bãi vàng gần, còn lại là vàng trung lập ở xa mọi khu xuất phát; bản đồ RoN giữ đúng 16 mỏ. */
     @GameTest(template = EMPTY)
     public static void goldLayoutIsDesigned(GameTestHelper h) {
         int[][] cfg = {{256, 2}, {384, 4}, {512, 8}, {com.aoe2mod.world.RonMap.SIZE, 4}};
@@ -991,7 +991,7 @@ public class Aoe2GameTests {
             }
             for (var sp : golds) { if (l.startDistance(sp.x(), sp.z()) > 45) neutral++; else near++; }
             h.assertTrue(neutral >= 5, "vàng trung lập quá ít (map " + c[0] + "): " + neutral);
-            if (l.ron) h.assertTrue(golds.size() == 12 * 7, "RoN phải có đúng 12 mỏ vàng, có " + golds.size() / 7.0);
+            if (l.ron) h.assertTrue(golds.size() == 16 * 7, "RoN phải có đúng 16 mỏ vàng, có " + golds.size() / 7.0);
         }
         h.succeed();
     }

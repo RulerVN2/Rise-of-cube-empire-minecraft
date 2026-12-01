@@ -75,11 +75,13 @@ public final class RonMap {
     /** Hình một mỏ vàng (7 khối quanh tâm). */
     private static final int[][] GOLD_SHAPE = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 0}, {1, -1}, {1, 1}};
     /**
-     * Mỏ vàng: bốn mỏ gần (mỗi người một, cách khu xuất phát 40) rồi tám mỏ trung lập xếp thành bốn cặp đối xứng xoay 180° quanh tâm
-     * (khu xuất phát cũng đối xứng xoay 180°): hai mỏ gần giữa map, hai mỏ sườn, hai mỏ giữa-xa, hai mỏ sát mép. Đã kiểm: nền phẳng, không đè cây.
+     * Mỏ vàng kiểu Warcraft 3: mỗi khu xuất phát có một mỏ chính nằm sau lưng căn cứ, cách ~16 block (đi ngắn, dễ bảo vệ), một mỏ "expansion"
+     * cách 40 block phía trước (cần ra ngoài mới lấy được), rồi tám mỏ trung lập xếp thành bốn cặp đối xứng xoay 180° quanh tâm
+     * (khu xuất phát cũng đối xứng 180°) ở giữa và hai sườn map. Đã kiểm trên dữ liệu: nền phẳng, không đè cây.
      */
     public static final int[][] GOLD_SITES = {
-        {-14, -70}, {14, 70}, {-70, 70}, {70, -70},                        // gần: khu xuất phát 0, 1, 2, 3
+        {-42, -114}, {42, 114}, {-112, 50}, {112, -50},                    // mỏ chính: khu xuất phát 0, 1, 2, 3
+        {-14, -70}, {14, 70}, {-70, 70}, {70, -70},                        // expansion: mỗi người một
         {-28, 28}, {28, -28}, {-84, -28}, {84, 28}, {28, -56}, {-28, 56}, {-112, -42}, {112, 42}   // trung lập
     };
 

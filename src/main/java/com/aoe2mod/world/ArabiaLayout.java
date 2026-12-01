@@ -139,10 +139,10 @@ public final class ArabiaLayout {
         int sx = starts[slot][0], sz = starts[slot][1];
         int mx = towardCenterX(slot), mz = towardCenterZ(slot);
         cluster(out, BERRY, SHAPE_6, sx + mx * 16, sz + mz * -12, 0);
-        cluster(out, GOLD, SHAPE_7, sx + mx * -17, sz + mz * -15, 0);
+        cluster(out, GOLD, SHAPE_7, sx + mx * -14, sz + mz * -14, 0);          // mỏ chính kiểu WC3: sau lưng căn cứ, ~20 block
         cluster(out, STONE, SHAPE_5, sx + mx * -19, sz + mz * 13, 0);
         forest(out, new Random(mix(seed, slot, 7, 3)), sx + mx * 23, sz + mz * 17, 7, 70, 0);
-        cluster(out, GOLD, SHAPE_6, sx + mx * 38, sz + mz * 18, 0);          // mỏ vàng trung lập thứ nhất của người chơi: phía trước khu xuất phát, ~42 block, đối xứng gương như bãi vàng gần
+        cluster(out, GOLD, SHAPE_6, sx + mx * 38, sz + mz * 18, 0);          // mỏ vàng expansion của người chơi (kiểu WC3): phía trước khu xuất phát, ~42 block, đối xứng gương như bãi vàng gần
     }
 
     /** Mỏ vàng trung lập ở giữa map (không thuộc ai): tâm map và bốn mỏ trên hai trục, cách tâm size/8; dịch ra khỏi khu xuất phát nếu trùng. */
