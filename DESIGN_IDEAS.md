@@ -191,3 +191,52 @@ Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không 
 ## Ghi chú: đơn vị KHÔNG có trong game (chỉ còn id cũ trong code)
 - Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Crossbowman, Raider, Ashigaru, Hand Cannoneer...
 - Khi làm skin / icon / cân bằng, chỉ xét đơn vị thật trong `UnitType`. Các id cũ trong `UnitArt` / `Civ` chỉ là tàn dư, đừng thêm nội dung mới cho chúng.
+
+## Nether - đề xuất đơn vị, công trình, công nghệ (gộp mọi ý đã lưu; 03/12/2026, chưa làm)
+Kinh tế: chỉ Gỗ + Vàng, nộp tại Portal. Khung: vanilla (Piglin, Hoglin, Wither Skeleton, Blaze, Ghast, Magma Cube); không quân dùng cơ chế v606. Mọi công trình (trừ Portal cơ bản) chỉ xây trên khối Nether (vùng Nether bán kính 6 -> 30 như RoN).
+
+### Công trình (gắn với những gì đã chọn)
+| Công trình | Nguồn mẫu | Vai trò |
+|---|---|---|
+| Portal (cơ bản) | Dark Nether Portal (Legogdo) | Điểm nộp gỗ + vàng, mở vùng Nether; công trình đầu tiên |
+| Portal Xanh (warped) | cùng khung portal | Tăng chỗ ở (thay House) |
+| Portal Đỏ (crimson) | cùng khung portal | Trại lính: Grunt, Headhunter, Marksman, Brute |
+| Hoglin Stable | Compact Hoglin Stable | Hoglin, Hoglin Rider |
+| Flame Spire | Nether Torch Decoration (jjeroen) | Blaze, Ghast (không quân) |
+| Nether House ("Bastion" trong RoN) | Nether Fantasy House (SussyFalcon) | Nghiên cứu công nghệ (thay Blacksmith / University) |
+| Fortress (Citadel) | ứng viên: Citadel của Bygone Nether (MIT) hoặc city_tower BetterNether (MIT) | Tháp phòng thủ lớn + Wither Skeleton, Magma Cube (cần xem trước nbt) |
+
+### Đơn vị (11)
+| Đơn vị | Khung | Nơi luyện | Vai trò |
+|---|---|---|---|
+| Piglin Laborer | Piglin (không vũ khí) | Portal | Dân: chặt gỗ, đào vàng (đào vàng nhanh hơn dân thường) |
+| Piglin Grunt | Piglin + kiếm vàng | Portal Đỏ | Bộ binh nền tảng, rẻ |
+| Piglin Headhunter | Piglin + lao | Portal Đỏ | Skirmisher, khắc kỵ binh / Hoglin |
+| Piglin Marksman | Piglin Brute-skin + nỏ | Portal Đỏ | Tầm xa nền tảng, đánh được không quân |
+| Piglin Brute | Piglin Brute + rìu | Portal Đỏ (Age 2) | Tank cận chiến, trâu, chậm |
+| Hoglin | Hoglin | Hoglin Stable | Kỵ binh húc, mạnh vào bộ binh |
+| Hoglin Rider | Hoglin + Piglin ngồi | Hoglin Stable (Age 3) | Kỵ binh nặng (cơ chế người cưỡi như Spider Jockey) |
+| Wither Skeleton | Wither Skeleton | Fortress (Age 3) | Bộ binh nặng, đòn gây héo (sát thương theo thời gian) |
+| Blaze | Blaze | Flame Spire | Không quân tầm xa, bắn lửa, mong manh |
+| Ghast | Ghast | Flame Spire (Age 3) | Không quân công thành: cầu lửa nổ diện rộng, chậm, đắt |
+| Magma Cube | Magma Cube | Fortress (Age 3) | Phá công trình, tách thành 2 con nhỏ khi chết |
+
+Tùy chọn từ Bygone Nether (MIT, cần chuyển model sang cube Java): Wither Skeleton Horse (làm "Wither Rider"), Wraither (pháp sư hồn), Piglin Hunter (thay Headhunter bằng model riêng). BetterNether: Flying Pig làm trinh sát bay rẻ, Naga làm hero cuối; chưa cần.
+
+### Công nghệ (nghiên cứu tại Nether House, tên theo bản sắc lãnh thổ + lửa)
+Lãnh thổ (đặc trưng):
+- Crimson Spread (Age 1): +4 bán kính vùng Nether tối đa, vùng lan nhanh hơn.
+- Warped Roots (Age 2): công trình xây nhanh hơn 15% khi nằm trong vùng.
+- Hellfire Ward (Age 2): lính trong vùng hồi máu chậm.
+- Soul Foundry (Age 3): +4 bán kính nữa, công trình trong vùng +15% máu.
+Kinh tế:
+- Gold Sense (Age 1): +25% vàng đào. Ember Axes (Age 1): +25% gỗ. Piglin Barter (Age 2): mỗi lần nộp vàng thêm 10% (kiểu Piglin mê vàng).
+Quân sự (thay cho Blacksmith):
+- Gilded Blades (+1/+2 sát thương cận chiến, Age 1/2), Blackstone Plating (+1/+2 giáp cận chiến), Netherite Fletching (+1/+2 sát thương tầm xa), Basalt Shields (+giáp xuyên).
+- Piglin Fury: Brute / Grunt nổi giận dưới 50% máu (+sát thương). Hoglin Charge: Hoglin / Rider lao nhanh hơn. Blaze Rods (+tầm Blaze), Ghast Tears (+bán kính nổ Ghast), Wither Touch (+sát thương héo), Fireproof (miễn sát thương lửa / dung nham, Magma Cube hồi máu khi đứng dung nham).
+Kinh nghiệm cân bằng: mọi công nghệ lãnh thổ phải tốn gỗ + vàng và thời gian; xây ngoài vùng là không thể nên Crimson Spread là mục tiêu số một.
+
+### Việc còn mở
+- Importer .nbt (BetterNether / Bygone Nether) để xem trước city / Citadel, rồi chọn cho Fortress, Piglin Marksman house...
+- Quyết định lõi Portal (ô lõi bị chiếm), loại điểm nộp (gỗ + vàng một loại), công nghệ nào có thật sự cần, cân bằng số.
+- Làm theo thứ tự: Civ Nether + Piglin Laborer + Portal -> NetherZone -> Portal Đỏ / Xanh + Grunt, Marksman -> Hoglin Stable -> Flame Spire + Blaze -> Nether House + công nghệ -> Fortress + Wither / Magma / Ghast.
