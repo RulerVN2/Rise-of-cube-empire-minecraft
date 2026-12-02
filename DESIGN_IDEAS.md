@@ -121,3 +121,16 @@ Trạng thái: chỉ là ý tưởng, chưa làm. Người dùng gửi gói "Orc
 
 ### Gợi ý ánh xạ (chỉ khi có giấy phép hợp lệ)
 Minion = tier 1, Warrior = bộ binh, Archer = cung / nỏ thủ, Shield = vật phẩm khiên, Giant = tank, Boar = kỵ binh, King = đơn vị hero / cuối cùng. Cần cân nhắc: model lớn nên đặt hitbox và tỉ lệ cho đơn vị cho hợp.
+
+### Elves: ứng viên Treant và Spriggan từ mod Wandering Orc — ý tưởng đã lưu 02/12/2026
+Hai mob "cây" của mod Wandering Orc có thể làm đơn vị Elves: **Treant** (tank lớn, hợp thay phương án Iron Golem phủ rêu) và **Spriggan** (pháp sư / hỗ trợ kiểu thần rừng, có đòn cast và đào xuống đất). Chưa chép gì vào repo.
+
+Dữ liệu đọc từ `wandering_orc-1.2.7-1.20.1.jar` (người dùng gửi):
+- Treant: 25 cube, 10 bone, animation: walk, idle, attack, attack2, planting. Texture `treant.png` 128x128. Có thêm khối `treant_sapling`, `treant_essence_dirt`, vật phẩm `treant_essence`, tiếng `treant_ambience` x3.
+- Spriggan: 23 cube, 16 bone, animation: idle, walk, walk_back, cast, cast_go_transition, cast_end_transition, attack, attack2, dig. Texture `spriggan.png` 128x128, kèm projectile và glowmask.
+- Định dạng GeckoLib (`.geo.json` + `.animation.json`), nên cần chuyển sang model cube Java và viết lại animation, hoặc thêm GeckoLib vào mod.
+
+**Giấy phép: chưa rõ, đang mâu thuẫn, KHÔNG dùng khi chưa xác nhận**
+- Trang CurseForge file 1.2.0 ghi MIT (1.20.1, Forge và Fabric).
+- Nhưng `fabric.mod.json` của chính jar 1.2.7 ghi `"license": "ARR"` (All Rights Reserved), tác giả "Malfu!". Có thể mod đã đổi giấy phép ở bản sau, hoặc trang CurseForge ghi khác với tệp. Jar 1.2.7 này là bản Fabric, phụ thuộc fabric-api, geckolib >= 4.4 và azurelib armor >= 2.0.14.
+- Việc cần làm: hỏi tác giả Malfu! (hoặc đọc trang chính thức của 1.2.7) xem điều khoản hiện tại. Nếu ARR thì không dùng. Nếu MIT cho cả bản 1.2.7 thì ghi công vào CREDITS.md.
