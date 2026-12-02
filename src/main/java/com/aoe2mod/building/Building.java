@@ -28,6 +28,7 @@ public enum Building {
     CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 0, 0, 23),
     SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40),
     // v612: cầu (dùng chung mọi phe), cho phép dựng trên nước; xây từng đoạn nối đuôi nhau
+    PORTAL("portal", 5, 7, 8, AreaKind.PORTAL, 0, 100, 0, 0, 42),
     BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 40, 0, 0, 14);
 
     public final String id;

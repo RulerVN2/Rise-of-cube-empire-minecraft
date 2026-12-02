@@ -2867,3 +2867,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thêm phe `nether` (playable=false, chọn tay được): công trình trung tâm là Nether Portal (mẫu `town_center_nether.json`, khung Town Center 11x12x11, cổng nether brick trên sân blackstone, ô lõi để trống), thợ là "Piglin Laborer" (tạm dùng khung Villager, chưa có model Piglin). Chỉ có Portal, Villager, House, Lumber Camp, Bridge.
 - Cần xem: Portal có hiện đúng khi bắt đầu trận, lõi đặt ở đâu, thợ nộp tài nguyên vào Portal, civ có xuất hiện trong chọn phe.
 - Lưu ý: tools/gen_civs.py đã lỗi thời so với Civ.java (đã sửa tay nhiều lần); đừng chạy lại.
+
+## v617
+- Them cong trinh Portal rieng cho Nether (5x7x8, 100 go): diem nop go + vang. Town Center Nether doi ten Central Portal. Chua chay trong game.

@@ -46,7 +46,9 @@ public enum AreaKind {
     CRYPT("crypt_core", "Crypt Training Post", false),
     SWAMP_NEST("swamp_nest_core", "Swamp Nest Training Post", false),
     // cầu (v612): bắc qua nước / khe, dùng chung cho Villager và Illager
-    BRIDGE("bridge_core", "Bridge Deck", false);
+    BRIDGE("bridge_core", "Bridge Deck", false),
+    // v617: Portal nhỏ của Nether: điểm nộp gỗ + vàng
+    PORTAL("portal_core", "Nether Portal", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */
@@ -91,6 +93,7 @@ public enum AreaKind {
     public boolean accepts(ResourceType type) {
         return switch (this) {
             case DROP_OFF, TOWN_CENTER -> true;
+            case PORTAL -> type == ResourceType.WOOD || type == ResourceType.GOLD;
             case LUMBER_CAMP -> type == ResourceType.WOOD || type == ResourceType.GOLD;   // v548: Storage Pit nhận cả gỗ và vàng
             case MINING_CAMP -> type == ResourceType.GOLD;
             case MILL -> type == ResourceType.FOOD;
