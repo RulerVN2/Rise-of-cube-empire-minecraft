@@ -103,3 +103,19 @@ Elven Longbow, Forest Armor, Wolf Bond, Rite of Thorns (Treant), Sprite Swarm.
 - Quyết định cơ chế Ẩn mình và Rừng ban phước có làm không.
 - Elf Gatherer cần skin tự vẽ trên khung Villager.
 - Chốt tên và bố cục công trình Elves, rồi mới đặt hàng bản vẽ.
+
+## Orc (phe về sau) — ý tưởng đã lưu 02/12/2026
+Trạng thái: chỉ là ý tưởng, chưa làm. Người dùng gửi gói "Orc Pack Models" (công khai trên 9Minecraft). Chưa chép gì từ gói này vào repo.
+
+### Trong gói có gì
+- 7 model Blockbench (.bbmodel, toàn cube nên hợp phong cách Minecraft, có animation): orc_minion (63 cube, 5 anim), orc_warrior (115 cube, 8 anim), orc_archer (130 cube, 4 anim, kèm crossbow), orc_shield (2 cube), orc_giant (117 cube, 9 anim), orc_king (259 cube, 12 anim), orc_boar (80 cube, 3 anim, thú cưỡi cho Orc King).
+- Texture lớn: warrior, giant, king, boar 256x256; minion 128x128; archer 64x64 (dùng chung texture warrior và crossbow).
+- Định dạng dành cho server Spigot: ModelEngine + MythicMobs + MCPets (file .yml và resourcepack `modelengine`). Không phải mod Forge, nên không dùng thẳng được; muốn dùng phải mở .bbmodel trong Blockbench rồi xuất sang model Java của Forge và tự viết animation / renderer (như AoeUnitRenderer hiện có).
+- Tên tác giả trong file MythicMobs: "samus2002". Có thêm dòng "User: Twillight_L1" (nhiều khả năng là dấu của người tải).
+
+### Giấy phép: chưa xác minh
+- Gói không kèm giấy phép. 9Minecraft chỉ là trang đăng lại, việc "công khai" ở đó không phải là cho phép dùng lại trong mod khác.
+- Trước khi dùng cần: tìm bài gốc của samus2002 (hoặc nơi đăng đầu tiên) để đọc điều khoản, hoặc hỏi xin phép tác giả. Nếu được phép thì ghi công trong CREDITS.md. Nếu không rõ thì không đưa vào mod.
+
+### Gợi ý ánh xạ nếu dùng được
+Minion = tier 1, Warrior = bộ binh, Archer = cung / nỏ thủ, Shield = vật phẩm khiên, Giant = tank, Boar = kỵ binh, King = đơn vị hero / cuối cùng. Cần cân nhắc: model lớn nên đặt hitbox và tỉ lệ cho đơn vị cho hợp.
