@@ -24,7 +24,7 @@ public enum Civ {
             List.of(),
             List.of(),
             Set.of(),
-            Set.of("witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing", "skeleton_archer", "zombie", "husk", "zombie_brute", "phantom", "witch", "slime", "slime_small", "spider", "spider_jockey", "spider_jockeys", "cave_spider", "creeper", "corpse_wagon", "town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "villager"),
+            Set.of("witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing", "skeleton_archer", "zombie", "husk", "zombie_brute", "phantom", "witch", "slime", "slime_small", "spider", "spider_jockey", "spider_jockeys", "cave_spider", "creeper", "corpse_wagon", "bridge", "town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "villager"),
             false);
 
     /** Bonus lên người chơi: thuộc tính (max_health, armor, movement_speed), lượng, mult=true là cộng theo tỉ lệ. */

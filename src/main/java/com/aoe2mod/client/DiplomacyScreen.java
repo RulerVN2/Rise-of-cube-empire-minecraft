@@ -18,7 +18,7 @@ import java.util.List;
 /** Bảng ngoại giao: đặt Ally / Neutral / Enemy với từng người chơi khác, và tribute 100 tài nguyên (cần có Market). */
 public class DiplomacyScreen extends Screen {
     private static final int W = 316, ROW_H = 54, HEAD = 26;
-    private static final net.minecraft.world.item.Item[] RES_ITEM = {Items.WHEAT, Items.OAK_LOG, Items.GOLD_INGOT, Items.COBBLESTONE};
+    private static final net.minecraft.world.item.Item[] RES_ITEM = {Items.WHEAT, Items.OAK_LOG, Items.RAW_GOLD, Items.COBBLESTONE};
     private static final String[] RES_KEY = {"food", "wood", "gold", "stone"};
 
     private final Screen previous;

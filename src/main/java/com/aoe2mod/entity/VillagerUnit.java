@@ -506,7 +506,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (carried > 0 && carriedType != null) {
             stack = new ItemStack(switch (carriedType) {
                 case WOOD -> Items.OAK_LOG;
-                case GOLD -> Items.GOLD_INGOT;
+                case GOLD -> Items.RAW_GOLD;
                 case STONE -> Items.COBBLESTONE;
                 case FOOD -> Items.BREAD;
             });

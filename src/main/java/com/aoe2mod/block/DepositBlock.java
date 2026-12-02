@@ -125,7 +125,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public static int harvest(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DepositBlock d) || state.getValue(DEPLETED)) return 0;
-        if (level.getBlockEntity(pos) instanceof DepositBlockEntity be) return be.take(d.kind.chunk);
+        if (level.getBlockEntity(pos) instanceof DepositBlockEntity be) return be.take(d.kind.chunk * 3);
         return 0;
     }
 }

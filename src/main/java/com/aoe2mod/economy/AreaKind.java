@@ -44,7 +44,9 @@ public enum AreaKind {
     // The Horde: công trình huấn luyện riêng của phe (Witch Hut / Crypt / Swamp Nest)
     WITCH_HUT("witch_hut_core", "Witch Hut Cauldron", false),
     CRYPT("crypt_core", "Crypt Training Post", false),
-    SWAMP_NEST("swamp_nest_core", "Swamp Nest Training Post", false);
+    SWAMP_NEST("swamp_nest_core", "Swamp Nest Training Post", false),
+    // cầu (v612): bắc qua nước / khe, dùng chung cho Villager và Illager
+    BRIDGE("bridge_core", "Bridge Deck", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */

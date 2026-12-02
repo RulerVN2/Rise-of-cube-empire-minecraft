@@ -24,19 +24,19 @@ public final class GatherRates {
     public static Gain forBlock(BlockState state) {
         Block b = state.getBlock();
         if (b instanceof DepositBlock d) {
-            return state.getValue(DepositBlock.DEPLETED) ? null : new Gain(d.kind.type, d.kind.chunk);
+            return state.getValue(DepositBlock.DEPLETED) ? null : new Gain(d.kind.type, d.kind.chunk * 3);
         }
-        if (state.is(BlockTags.LOGS)) return new Gain(ResourceType.WOOD, 5);
-        if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return new Gain(ResourceType.GOLD, 10);
-        if (b == Blocks.NETHER_GOLD_ORE) return new Gain(ResourceType.GOLD, 6);
+        if (state.is(BlockTags.LOGS)) return new Gain(ResourceType.WOOD, 15);
+        if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return new Gain(ResourceType.GOLD, 30);
+        if (b == Blocks.NETHER_GOLD_ORE) return new Gain(ResourceType.GOLD, 18);
         if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_EMERALD_ORE) {
-            return new Gain(ResourceType.GOLD, 20);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
+            return new Gain(ResourceType.GOLD, 60);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
         }
-        if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 40);
+        if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 120);
         // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);
         if (b instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= 3) return new Gain(ResourceType.FOOD, 8);
-        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.WOOD, 12);   // v548: bí ngô / dưa cho gỗ
+        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.WOOD, 36);   // v548: bí ngô / dưa cho gỗ
         if (b == Blocks.SWEET_BERRY_BUSH && state.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2) {
             return new Gain(ResourceType.FOOD, 6);
         }

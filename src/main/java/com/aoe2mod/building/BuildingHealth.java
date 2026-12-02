@@ -43,6 +43,7 @@ public final class BuildingHealth {
             case GUARD_TOWER -> 1500;
             case KEEP -> 2250;
             case PALISADE_WALL -> 250;
+            case BRIDGE -> 600;
             case STONE_WALL -> 1800;
             case FORTIFIED_WALL -> 3000;
             case PALISADE_GATE -> 240;                       // theo aoe2techtree data.json (v128)

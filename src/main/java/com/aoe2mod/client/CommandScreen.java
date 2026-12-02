@@ -91,6 +91,7 @@ public class CommandScreen extends Screen {
         return switch (b.core) {
             case BARRACKS, STABLE, SIEGE_WORKSHOP, WATCH_TOWER, GUARD_TOWER, KEEP, WITCH_HUT, CRYPT, SWAMP_NEST,
                  PALISADE_WALL, STONE_WALL, FORTIFIED_WALL, PALISADE_GATE, STONE_GATE -> true;
+            case BRIDGE -> false;
             default -> false;
         };
     }

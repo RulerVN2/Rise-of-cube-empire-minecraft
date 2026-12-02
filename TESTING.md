@@ -2842,3 +2842,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v611: ba Portal Nether (bản nháp, chưa nối vào game)
 - `tools/import_litematic.py` nhập thêm `portal_basic` (5x7x8, 88 khối), `portal_red` (Crimson) và `portal_blue` (Warped) (8x7x7, 132 khối mỗi bản, sau khi bỏ nylium / netherrack nền). Chuyển cho 1.20.1: `iron_chain` (tên từ 1.21.9) -> `chain`; `nether_portal` -> `purple_stained_glass` (khối portal thật dịch chuyển lính sang Nether).
 - Cả ba đều có ô lõi (giữa mặt nền) bị khối chiếm: cần quyết cách xử lý (đổi ô lõi thành khối không cản, dời công trình, hoặc cho phép lõi nằm trong khung cổng) trước khi đặt `blue_wool`. Chưa nối vào game, Map Builder không thay đổi.
+
+## v612 (chưa chạy trong game, CI chỉ biên dịch + GameTest)
+- Đổi tên hiển thị: Human→Villager, Nomad→Illager (id nội bộ `human`/`nomad` giữ nguyên).
+- Gỗ/vàng thu hoạch x3 (cây 15, quặng vàng 30, bãi tài nguyên x3); icon HUD: oak log + raw gold.
+- Cầu (Bridge, 3x9, dùng chung mọi phe): đặt được trên nước, đóng cọc gỗ. Chưa kiểm tra: kéo thả nối nhiều đoạn, đặt trên nước sâu.
+- Villager ngồi lái Gyrodyne (chỉ hình ảnh); vị trí ghế/tỉ lệ cần chỉnh sau khi xem trong game.

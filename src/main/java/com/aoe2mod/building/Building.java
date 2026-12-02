@@ -26,7 +26,9 @@ public enum Building {
     // The Horde (thêm tay, không do gen_buildings.py sinh): mẫu khối từ tools/gen_horde_pack.py
     WITCH_HUT("witch_hut", 7, 13, 7, AreaKind.WITCH_HUT, 0, 100, 0, 0, 21),
     CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 0, 0, 23),
-    SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40);
+    SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40),
+    // v612: cầu (dùng chung mọi phe), cho phép dựng trên nước; xây từng đoạn nối đuôi nhau
+    BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 40, 0, 0, 14);
 
     public final String id;
     public final int width, height, depth;
