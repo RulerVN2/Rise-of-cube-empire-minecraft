@@ -2801,3 +2801,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v602: xoay công trình bằng con lăn (như RoN)
 - Đang đặt công trình (chế độ RTS): cuộn lên xoay thuận 90 độ, cuộn xuống xoay ngược; Ctrl + con lăn vẫn zoom camera; phím R vẫn xoay. Tường không xoay.
 - Chưa chạy trong game: cần thử bản xem trước xoay đúng chiều và camera có còn zoom bình thường khi không đặt công trình.
+
+## v603: Wolf (Human tier 1, Barracks)
+- Wolf: 60 vàng, 1 chỗ ở, máu 12, tốc độ 0.40 (nhanh nhất lính thường), sát thương nhỏ 1.2. Khung Wolf vanilla (WolfUnitModel dựng lại từ ModelLayers.WOLF vì WolfModel vanilla đòi thực thể Wolf), texture vanilla, tiếng Wolf vanilla. Nomad và Horde không có.
+- Chưa chạy trong game: Wolf chạy / đầu xoay / đuôi đúng chưa, kích thước hitbox 0.6 x 0.85, chân dung chưa có (dùng icon mặc định). Cơ chế "dò" hiện chỉ nhờ tốc độ, chưa có tầm nhìn riêng.
