@@ -61,3 +61,45 @@ Identity: strong economy + mobility + raiding; weak heavy infantry, heavy cavalr
 Names (invented from Sanskrit roots, not verified): Tech 1 = **Gajaprahara** (gaja "elephant" + prahara "strike"); Tech 2 = **Vajrabhedana** (vajra "thunderbolt" + bhedana "piercing"). Piercing balance as proposed above (max 2 targets in a line, second target ~50% damage).
 
 Status: Champa is postponed to a later version (not in the first shared beta). Naval units / harbor also postponed (the free trade cog bonus needs them).
+
+## Elves (phe thứ 5, lấy cảm hứng Twilight Forest) — ý tưởng đã lưu 02/12/2026
+Trạng thái: chưa có phe. Mới có 2 đơn vị xem trước (Elf Warden, Elf Ranger, v601, chỉ trứng và Summon Card). Phe Nether làm trước Elves; Steampunk đã gạt đi.
+
+Nguyên tắc: chỉ lấy cảm hứng chủ đề, không copy asset Twilight Forest (chưa xác minh được giấy phép). Dùng mob vanilla, skin có ghi công, hoặc tự vẽ.
+
+### Đơn vị đề xuất
+| Đơn vị | Khung / nguồn | Vai trò |
+|---|---|---|
+| Elf Gatherer | Villager, skin xanh lá tự vẽ | Dân lao động: chặt gỗ nhanh, đào vàng chậm |
+| Elf Warden | Khung humanoid + skin Wood Elf (đã có) | Bộ binh kiếm sắt |
+| Elf Ranger | Khung humanoid + skin Woodland Elf (đã có), cung vanilla | Cung thủ tầm xa |
+| Wolf Rider | Một thực thể Wolf kèm người cưỡi (giống Spider Jockey) | Kỵ binh nhanh |
+| Elf Cavalry | Horse có sẵn | Kỵ binh nặng |
+| Druid | Witch hoặc Evoker | Hồi máu |
+| Shadow Mage | Illusioner | Pháp sư tầm trung, gây choáng / làm chậm |
+| Treant | Iron Golem phủ rêu (texture vanilla), hoặc model CC BY bake sang cube | Tank lớn nhất, chống công trình |
+| Sprite Scout | Allay hoặc Bee | Trinh sát bay, máu thấp |
+
+### Công trình đề xuất
+Town Center (nhà trên cây: oak, cherry, azalea), Grove Barracks, Archery Glade (cung thủ + Wolf Rider + Cavalry, không có Stable), Druid Grove (Druid, Shadow Mage, nghiên cứu), Ent Nest (Treant), Lumber Camp, Gold Mine, Living Watchtower (tháp gộp 1 ô). Không tường, không cổng.
+
+### Cơ chế riêng
+- Rừng ban phước: hồi máu chậm khi đứng gần cây / lá (đọc khối trong game).
+- Ẩn mình: Ranger trong lá khó bị phát hiện hơn (chưa chắc khả thi với AI hiện tại, cần xem code).
+- Kinh tế vẫn Gỗ + Vàng.
+
+### Nghiên cứu gợi ý
+Elven Longbow, Forest Armor, Wolf Bond, Rite of Thorns (Treant), Sprite Swarm.
+
+### Nguồn và ghi công (đã dùng / ứng viên)
+- Dùng rồi (CREDITS.md): Rich's Races: Wood Elves (richcareylol, GPLv3 theo trang CurseForge; texture chỉnh từ skin của tunatotumble và leawyantha); Woodland Elf của Braintous (Planet Minecraft). Tác giả mod nhờ gửi link khi phát hành.
+- Chưa dùng: skin Woodland Elf thứ hai (link woodland-elf-2137287, tác giả The_Villager theo lời người dùng); 6 texture tai (`*_ears_texture.png`, cần viết lại lớp tai bằng code của mình); texture Elven Bow.
+- Ứng viên model CC BY 4.0 trên Sketchfab (cần ghi công nếu dùng): Treeman (DJMaesen), Ancient Forest Golem (LBruene), Dryad Guardian (Skodvirr), Some Minecraft creatures (VoxelBear), Low Poly Forest Druid (Roflan).
+- Đã loại: Friends & Foes (CC BY-NC-ND), Simple Wooden Armor (ARR), Alfheim (1.7.10), Elder Origins (ARR), Forest Defender / Archer / Elf Minecraft Girl / Blockbench Dryad (không rõ giấy phép hoặc hàng bán).
+
+### Việc còn mở
+- Viết lại lớp tai nhọn cho Elf (cube nhỏ ở đầu).
+- Quyết định Treant: texture Iron Golem phủ rêu hay bake model CC BY.
+- Quyết định cơ chế Ẩn mình và Rừng ban phước có làm không.
+- Elf Gatherer cần skin tự vẽ trên khung Villager.
+- Chốt tên và bố cục công trình Elves, rồi mới đặt hàng bản vẽ.
