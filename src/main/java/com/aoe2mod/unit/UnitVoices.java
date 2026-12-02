@@ -15,7 +15,47 @@ public final class UnitVoices {
 
     private static final Voice VILLAGER = new Voice(SoundEvents.VILLAGER_AMBIENT, SoundEvents.VILLAGER_HURT, SoundEvents.VILLAGER_DEATH);
 
-    public static Voice of(String id) {
+    private static final Voice WOLF = new Voice(SoundEvents.WOLF_AMBIENT, SoundEvents.WOLF_HURT, SoundEvents.WOLF_DEATH);
+    private static final Voice PILLAGER = new Voice(SoundEvents.PILLAGER_AMBIENT, SoundEvents.PILLAGER_HURT, SoundEvents.PILLAGER_DEATH);
+    private static final Voice VINDICATOR = new Voice(SoundEvents.VINDICATOR_AMBIENT, SoundEvents.VINDICATOR_HURT, SoundEvents.VINDICATOR_DEATH);
+    private static final Voice EVOKER = new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
+    private static final Voice ZOMBIE_VILLAGER = new Voice(SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundEvents.ZOMBIE_VILLAGER_HURT, SoundEvents.ZOMBIE_VILLAGER_DEATH);
+
+    /** Giọng theo id lính, không biết phe (dùng cho lính chưa rõ phe / spawn cheat). */
+    public static Voice of(String id) { return of(id, ""); }
+
+    /**
+     * v604: giọng theo phe. Human: toàn bộ Villager (trừ Wolf = tiếng Wolf). Nomad: toàn bộ họ Illager (cung / nỏ = Pillager, cận chiến = Vindicator,
+     * thầy phép / hỗ trợ = Evoker, Slave = Pillager). Horde: đúng tiếng mob gốc của từng con (Zombie Worker = Zombie Villager).
+     */
+    public static Voice of(String id, String civ) {
+        if ("human".equals(civ)) return "wolf".equals(id) ? WOLF : VILLAGER;
+        if ("nomad".equals(civ)) return nomad(id);
+        if ("horde".equals(civ)) return horde(id);
+        return legacy(id);
+    }
+
+    private static Voice nomad(String id) {
+        if ("villager".equals(id)) return PILLAGER;                                  // Slave mặc skin Pillager
+        UnitType u = UnitType.byId(id);
+        if (u != null) {
+            if (u.tags.contains("monk")) return EVOKER;                               // Summoner / hỗ trợ
+            if (u.tags.contains("foot_archer") || u.tags.contains("cavalry_archer") || u.tags.contains("cannoneer")) return PILLAGER;
+        }
+        return switch (id) {
+            case "summoner", "field_medic", "monk" -> EVOKER;
+            case "crossbowman", "mounted_crossbowman" -> PILLAGER;
+            case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
+            default -> VINDICATOR;                                                    // Raider, Axeman, kỵ binh, bộ binh còn lại
+        };
+    }
+
+    private static Voice horde(String id) {
+        if ("villager".equals(id)) return ZOMBIE_VILLAGER;                            // Zombie Worker = Zombie Villager
+        return legacy(id);                                                            // các mob Horde đã đúng tiếng mob gốc
+    }
+
+    private static Voice legacy(String id) {
         return switch (id) {
             case "iron_golem" -> new Voice(null, SoundEvents.IRON_GOLEM_HURT, SoundEvents.IRON_GOLEM_DEATH);
             case "crossbowman", "mounted_crossbowman" -> new Voice(SoundEvents.PILLAGER_AMBIENT, SoundEvents.PILLAGER_HURT, SoundEvents.PILLAGER_DEATH);

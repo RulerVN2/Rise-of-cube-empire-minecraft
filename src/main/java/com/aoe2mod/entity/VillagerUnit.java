@@ -591,9 +591,9 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     @Override public boolean removeWhenFarAway(double distance) { return false; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.VILLAGER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.VILLAGER_DEATH; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.VILLAGER_AMBIENT; }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return com.aoe2mod.unit.UnitVoices.of("villager", civId()).hurt(); }
+    @Override protected SoundEvent getDeathSound() { return com.aoe2mod.unit.UnitVoices.of("villager", civId()).death(); }
+    @Override protected SoundEvent getAmbientSound() { return com.aoe2mod.unit.UnitVoices.of("villager", civId()).ambient(); }
     @Override public int getAmbientSoundInterval() { return 320; }
     @Override protected float getSoundVolume() { return 0.6F; }
 }

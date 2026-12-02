@@ -2805,3 +2805,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v603: Wolf (Human tier 1, Barracks)
 - Wolf: 60 vàng, 1 chỗ ở, máu 12, tốc độ 0.40 (nhanh nhất lính thường), sát thương nhỏ 1.2. Khung Wolf vanilla (WolfUnitModel dựng lại từ ModelLayers.WOLF vì WolfModel vanilla đòi thực thể Wolf), texture vanilla, tiếng Wolf vanilla. Nomad và Horde không có.
 - Chưa chạy trong game: Wolf chạy / đầu xoay / đuôi đúng chưa, kích thước hitbox 0.6 x 0.85, chân dung chưa có (dùng icon mặc định). Cơ chế "dò" hiện chỉ nhờ tốc độ, chưa có tầm nhìn riêng.
+
+## v604: giọng nói theo phe
+- Human: toàn bộ tiếng Villager (trừ Wolf = tiếng Wolf; Iron Golem cũng dùng tiếng Villager theo yêu cầu). Nomad: họ Illager (cung / nỏ / Slave = Pillager, cận chiến = Vindicator, Summoner / Field Medic = Evoker, Ram = Ravager). Horde: tiếng mob gốc từng con, Zombie Worker = Zombie Villager. Lính chưa rõ phe giữ bảng cũ theo id.
+- Chưa nghe trong game: cần thử từng phe có đúng giọng không (ambient mỗi ~16 giây khi không có mục tiêu).
