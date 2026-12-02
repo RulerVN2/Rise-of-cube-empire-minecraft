@@ -1218,4 +1218,23 @@ public class Aoe2GameTests {
         archer.setTarget(gyro);
         h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()));
     }
+
+    /** v607 Phantom (không quân Horde): chỉ Horde, luyện ở Crypt; cận chiến không nhắm được, lính tầm xa thì có; Phantom (cận chiến) nhắm được lính mặt đất. */
+    @GameTest(template = EMPTY)
+    public static void phantomAirRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has("phantom") && !com.aoe2mod.civ.Civ.byId("human").has("phantom") && !com.aoe2mod.civ.Civ.byId("nomad").has("phantom"), "Phantom chỉ của Horde");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.CRYPT, "phantom") != null, "thiếu công thức Phantom ở Crypt");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        var ph = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.PHANTOM).get(), new BlockPos(8, 5, 4));
+        ph.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        ph.setNoAi(true);
+        var sword = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 4));
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
+        sword.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(ph.isAirUnit() && !ph.canHitAir(), "Phantom là không quân cận chiến");
+        h.assertTrue(!sword.canAttack(ph) && archer.canAttack(ph), "chỉ lính tầm xa nhắm được Phantom");
+        h.assertTrue(ph.canAttack(sword), "Phantom phải nhắm được lính mặt đất");
+        h.succeed();
+    }
 }

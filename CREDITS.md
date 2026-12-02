@@ -53,3 +53,6 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 ## v606: Gyrodyne (Human, không quân)
 - Model và texture "Gyrodyne" của mod Immersive Aircraft (https://www.curseforge.com/minecraft/mc-mods/immersive-aircraft , Luke100000 và cộng sự), giấy phép GPL-3.0 (theo LICENSE và mods.toml của repo). README ghi: stohun làm lại texture thực thể, 김작업 làm lại icon (icon chưa dùng). Dữ liệu ở `tools/art_human/gyrodyne/`, chuyển bằng `tools/gen_gyrodyne.py`, không sửa pixel.
+
+## v607: Phantom (Horde)
+- Khung, texture, tiếng của Phantom vanilla Minecraft (dùng trực tiếp tài nguyên của game, không sao chép vào mod).

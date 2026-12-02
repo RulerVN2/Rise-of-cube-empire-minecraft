@@ -37,7 +37,13 @@ public class AirMoveControl extends MoveControl {
             }
         }
         double ground = this.mob.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(this.mob.getX()), Mth.floor(this.mob.getZ()));
-        double vy = Mth.clamp((ground + HOVER - this.mob.getY()) * 0.2D, -0.25D, 0.25D);
+        double want = ground + HOVER;
+        if (this.mob instanceof AoeUnitEntity u && !u.getUnit().isRanged() && u.getTarget() != null) {      // không quân cận chiến (Phantom): lao xuống ngang mục tiêu khi tới gần để đánh được
+            var t = u.getTarget();
+            double tx = t.getX() - u.getX(), tz = t.getZ() - u.getZ();
+            if (tx * tx + tz * tz < 100.0D) want = t.getY() + 0.3D;
+        }
+        double vy = Mth.clamp((want - this.mob.getY()) * 0.2D, -0.25D, 0.25D);
         this.mob.setNoGravity(true);
         this.mob.setDeltaMovement(vx, vy, vz);
     }

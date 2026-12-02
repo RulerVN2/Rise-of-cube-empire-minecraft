@@ -71,6 +71,7 @@ public final class UnitVoices {
             case "slime_small" -> new Voice(null, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL);
             case "spider", "cave_spider", "spider_jockey" -> new Voice(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
             case "creeper" -> new Voice(null, SoundEvents.CREEPER_HURT, SoundEvents.CREEPER_DEATH);
+            case "phantom" -> new Voice(SoundEvents.PHANTOM_AMBIENT, SoundEvents.PHANTOM_HURT, SoundEvents.PHANTOM_DEATH);
             case "wolf" -> new Voice(SoundEvents.WOLF_AMBIENT, SoundEvents.WOLF_HURT, SoundEvents.WOLF_DEATH);
             default -> VILLAGER;
         };

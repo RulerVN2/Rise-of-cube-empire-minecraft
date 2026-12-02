@@ -2819,3 +2819,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mới: Gyrodyne lơ lửng 4.5 block trên mặt đất / mái nhà, bay thẳng (AirMoveControl, AirNavigation), bắn đạn tầm 18. Lính cận chiến, Monk và vũ khí công thành không nhắm được nó (AoeUnitEntity.canAttack / setTarget); lính tầm xa (cung, nỏ, súng) đánh được. UnitMoveGoal tính khoảng cách ngang cho không quân.
 - GameTest mới: gyrodyneAirRules (luật nhắm, chỉ Human, có công thức), archerShootsAirUnit (cung thủ bắn trúng Gyrodyne lơ lửng).
 - Chưa xem trong game: model vẽ đúng chưa (mặt UV tự do vẽ trực tiếp bằng quad, hướng nhìn / mặt bị lật / sáng tối), cánh quạt quay, độ cao lơ lửng có mượt không, bay qua công trình, hitbox 1.6 x 1.3 bị vẽ ở độ cao khác, chọn bằng chuột trong camera RTS, icon dùng mặc định, Gyrodyne tự đánh địch ở xa (AI), thẻ summon dùng ảnh tạm của Wolf.
+
+## v607: Phantom (Horde, không quân, Crypt)
+- Phantom: 85 vàng, 15 gỗ, 1 chỗ ở, Age 1, máu 14, tốc độ 0.38, đánh cận chiến 2.0. Khung, texture và tiếng Phantom vanilla (PhantomUnitModel dựng lại từ ModelLayers.PHANTOM: vỗ cánh, vẫy đuôi). Luyện ở Crypt, chỉ Horde. Dùng chung cơ chế không quân của Gyrodyne: lính cận chiến, Monk, công thành không nhắm được; lính tầm xa đánh được.
+- Khác Gyrodyne: không quân cận chiến lao xuống ngang mục tiêu khi cách dưới 10 block ngang (AirMoveControl) để đánh được, rồi lại bay lên khi mất mục tiêu.
+- GameTest mới: phantomAirRules.
+- Chưa xem trong game: Phantom lao xuống / bay lên mượt không, vỗ cánh đúng, kích thước hitbox 1.0 x 0.6 so với model vanilla, mắt phát sáng (chưa có layer), cánh nghiêng theo hướng bay (chưa có), thẻ summon dùng ảnh tạm.
