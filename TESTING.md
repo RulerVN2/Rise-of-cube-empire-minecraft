@@ -2825,3 +2825,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khác Gyrodyne: không quân cận chiến lao xuống ngang mục tiêu khi cách dưới 10 block ngang (AirMoveControl) để đánh được, rồi lại bay lên khi mất mục tiêu.
 - GameTest mới: phantomAirRules.
 - Chưa xem trong game: Phantom lao xuống / bay lên mượt không, vỗ cánh đúng, kích thước hitbox 1.0 x 0.6 so với model vanilla, mắt phát sáng (chưa có layer), cánh nghiêng theo hướng bay (chưa có), thẻ summon dùng ảnh tạm.
+
+## v608: Witch giống hệt Witch vanilla / Reign of Nether
+- Witch không còn cầm vật phẩm trên tay (trước đây cầm `witch_flask` nên nhìn lạ, nhất là ở chân dung). Bình ném vẫn là đạn bay ra như cũ.
+- Luôn dùng texture và khung Witch vanilla (không còn nhánh skin atlas Villager): đầu, mũ, mũi, thân, chân và hai tay khoanh trước ngực như vanilla (`ArtModels.witchRoot` giữ part "arms" của model Witch, hai tay giả ẩn để AoeUnitModel không lỗi).
+- Chưa xem trong game: mũ và mũi đúng chỗ, tay khoanh có theo thân khi quay / đi không, chân dung Witch, tư thế khi ném bình (không còn vung tay, chỉ đứng và bình bay ra), có bị mất khung trả về zombie không (nếu có sẽ thấy dòng `[aoe2] không ghép được khung Witch` trong log).

@@ -77,7 +77,10 @@ public final class ArtModels {
         }
     }
 
-    /** Gốc kiểu Witch từ root đã nướng của ModelLayers.WITCH (đầu + mũ + mũi, thân, chân) kèm hai tay thẳng theo UV tay Villager; texture 64x128. */
+    /**
+     * Gốc kiểu Witch từ root đã nướng của ModelLayers.WITCH, giữ đúng như Witch vanilla: đầu, mũ, mũi, thân, chân và hai tay khoanh trước ngực ("arms").
+     * AoeUnitModel vẫn cần right_arm / left_arm nên thêm hai tay giả ẩn (không vẽ); "arms" được gắn chung vào nút thân để được vẽ cùng thân.
+     */
     public static ModelPart witchRoot(ModelPart baked) {
         try {
             ModelPart head = baked.getChild("head");
@@ -89,9 +92,14 @@ public final class ArtModels {
             mesh.getRoot().addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(44, 22).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F),
                     PartPose.offset(5.0F, 2.0F, 0.0F));
             ModelPart arms = LayerDefinition.create(mesh, 64, 128).bakeRoot();
+            ModelPart ra = arms.getChild("right_arm"), la = arms.getChild("left_arm");
+            ra.visible = false;
+            la.visible = false;
+            Map<String, ModelPart> bodyKids = baked.hasChild("arms") ? Map.of("torso", baked.getChild("body"), "arms", baked.getChild("arms")) : Map.of("torso", baked.getChild("body"));
+            ModelPart body = new ModelPart(List.of(), bodyKids);
             return new ModelPart(List.of(), Map.of(
-                    "head", head, "hat", hat, "body", baked.getChild("body"),
-                    "right_arm", arms.getChild("right_arm"), "left_arm", arms.getChild("left_arm"),
+                    "head", head, "hat", hat, "body", body,
+                    "right_arm", ra, "left_arm", la,
                     "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
         } catch (RuntimeException ex) {
             System.err.println("[aoe2] không ghép được khung Witch, dùng skin cũ: " + ex);

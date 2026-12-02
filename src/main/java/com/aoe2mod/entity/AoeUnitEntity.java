@@ -1199,7 +1199,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     private void equipUnit() {
         if (getUnit().isSiege() || isShip()) return;                        // máy công thành / tàu không cầm vũ khí / mặc giáp
-        equip(EquipmentSlot.MAINHAND, getUnit().weapon);
+        if (!getUnit().tags.contains("witch")) equip(EquipmentSlot.MAINHAND, getUnit().weapon);      // v608: Witch tay không như Witch vanilla / Reign of Nether (bình ném chỉ là đạn, không cầm trên tay)
         if (getUnit().offhand != null) equip(EquipmentSlot.OFFHAND, getUnit().offhand);
         equip(EquipmentSlot.HEAD, getUnit().armor + "_helmet");
         equip(EquipmentSlot.CHEST, getUnit().armor + "_chestplate");
