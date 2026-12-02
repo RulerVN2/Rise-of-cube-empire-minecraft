@@ -2797,3 +2797,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v601: Elves (xem trước)
 - Thêm 2 đơn vị Elf Warden (kiếm sắt) và Elf Ranger (cung vanilla), skin Wood Elf / Woodland Elf đổi sang tay thường 64x64. Chỉ có trứng và Summon Card, chưa có phe, công trình hay nghiên cứu.
 - Chưa chạy trong game: skin trên khung Zombie có khớp tay/chân không, cung kéo có đúng tư thế không.
+
+## v602: xoay công trình bằng con lăn (như RoN)
+- Đang đặt công trình (chế độ RTS): cuộn lên xoay thuận 90 độ, cuộn xuống xoay ngược; Ctrl + con lăn vẫn zoom camera; phím R vẫn xoay. Tường không xoay.
+- Chưa chạy trong game: cần thử bản xem trước xoay đúng chiều và camera có còn zoom bình thường khi không đặt công trình.

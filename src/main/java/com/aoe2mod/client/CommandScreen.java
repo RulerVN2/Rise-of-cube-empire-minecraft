@@ -1337,6 +1337,10 @@ public class CommandScreen extends Screen {
         if (ScrollTip.active()) { ScrollTip.scroll(delta); return true; }               // v356: chú thích dài đang hiện: con lăn cuộn chú thích, không zoom camera
         if (rts() && RtsCamera.active) {
             if (buildOpen && mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom()) return true;
+            if (RtsPlacement.building != null && !RtsPlacement.building.isWall() && !hasControlDown() && delta != 0.0D) {   // v602: như RoN, đang đặt công trình thì con lăn xoay 90° (Ctrl + con lăn vẫn zoom)
+                RtsPlacement.rot = Math.floorMod(RtsPlacement.rot + (delta > 0 ? 1 : -1), 4);
+                return true;
+            }
             Vec3 zo = CommandView.origin(mx, my), zr = CommandView.ray(mx, my);
             if (!overUi(mx, my) && zr.y < -0.05D) {                                          // zoom về phía con trỏ (điểm đất dưới con trỏ đứng yên)
                 double zt = (RtsCamera.focusY() - zo.y) / zr.y;
