@@ -163,3 +163,10 @@ Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không 
 - Nội dung gói: model Blockbench kiểu Minecraft, 98 cube, 1 animation, texture 128x128, kích thước khoảng 21 x 22 x 44 px (≈ 1,3 x 1,4 x 2,75 khối), có bản OBJ/FBX và ảnh minh hoạ. Ngoại hình: nòng sắt xám, thân gỗ, bánh xe vàng, có ngòi nổ trên cùng. Hợp vai Cannon (`bombard_cannon`) của Human.
 - Cập nhật 02/12/2026: người dùng xác nhận tên file "Old Cannon" chỉ là tên đặt trong gói; đây chính là model "Minecraft - Wagon Cannon (Free)" của **Mr.Chilly** (Sketchfab, tải miễn phí qua Mega). Trang Sketchfab không ghi giấy phép và không có nhãn NoAI. Chưa rõ điều khoản dùng trong mod công khai: nên nhắn Mr.Chilly (Discord ghi trên trang) xin xác nhận một câu, rồi ghi công vào CREDITS.md.
 - Kỹ thuật khi dùng: chuyển model sang model Java của Forge (vẽ bằng renderer riêng như `SiegeRenderer`); animation duy nhất có thể là hiệu ứng bắn, cần xem lại bằng Blockbench.
+
+## Steam Engine (Human, Siege Workshop) - ý tưởng, chưa làm
+- Lấy cảm hứng từ Siege Engine của Human Warcraft 3 (Human của mod một phần lấy từ WC3 nên steam không lạc tông). Tên đơn vị đề xuất `steam_engine`.
+- Vai trò: xe công thành hạng nặng, rất trâu, đánh mạnh vào công trình, yếu vào lính (cần hộ tống). Gợi ý: ~190 vàng, 60 gỗ, dân số 4, Age 3, Siege Workshop, chỉ Human. Số liệu cần cân bằng sau. Mở rộng: bắn trúng đơn vị bay (kiểu Barrage) khi có đơn vị bay.
+- Model: "Steam Tank" trên Sketchfab, https://sketchfab.com/3d-models/steam-tank-14d0c0df2d4e49dabca8d62a5f1831ce . Người dùng nói đã lọc CC BY và không có nhãn NoAI (Claude chưa đọc được trang, chưa xác nhận tác giả/số tam giác). Cần dựng lại bằng cube (không import trực tiếp), đi qua SiegeModels như Wagon Cannon.
+- Việc còn lại: người dùng gửi file model (glTF/OBJ/FBX) + ảnh nhiều góc + tên tác giả; sau đó làm một lượt như Wolf (UnitType, Balance, TrainRecipe, lang, spawn egg, card, giọng nói, model, CREDITS.md).
+- NHẮC người dùng: cần gửi file model Steam Tank và tác giả.
