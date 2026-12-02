@@ -1203,6 +1203,18 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v616 Nether (làm dở): phe chỉ có Portal (khung Town Center), Villager, Bridge...; mẫu Portal tải được và ô lõi để trống. */
+    @GameTest(template = EMPTY)
+    public static void netherCivBasics(GameTestHelper h) {
+        com.aoe2mod.civ.Civ n = com.aoe2mod.civ.Civ.byId("nether");
+        h.assertTrue(n != null && n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether chỉ có đồ cơ bản");
+        h.assertTrue(!n.playable, "Nether chưa chơi được");
+        var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.TOWN_CENTER, "nether");
+        h.assertTrue(t.entries.size() > 150, "mẫu Portal Nether không tải được: " + t.entries.size());
+        for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "ô lõi (5,0,5) phải trống");
+        h.succeed();
+    }
+
     /** v613 Airship (không quân Illager, thả TNT): chỉ Illager có; không quân nhưng không đánh được không quân; nhắm được lính mặt đất. */
     @GameTest(template = EMPTY)
     public static void airshipRules(GameTestHelper h) {

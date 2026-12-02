@@ -37,6 +37,7 @@ public final class BuildingTemplate {
         var civ = com.aoe2mod.civ.Owners.civ(server, owner);                 // người chơi online hoặc người chơi máy
         if (civ != null && civ.id.equals("nomad")) return "nomad";          // bộ lều / trại Nomad (<id>_nomad.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("horde")) return "horde";          // bộ công trình The Horde (<id>_horde.json); công trình mới của phe không có bản riêng thì dùng <id>.json
+        if (civ != null && civ.id.equals("nether")) return "nether";        // v616: bộ công trình Nether (<id>_nether.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("human")) return "human";          // bộ công trình Human (<id>_human.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("chinese")) return "chinese";      // có bản riêng (castle_chinese), thiếu thì rơi về "asia" rồi mẫu chung
         return civ != null && ASIA_CIVS.contains(civ.id) ? "asia" : "";

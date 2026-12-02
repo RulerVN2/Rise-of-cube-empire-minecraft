@@ -2862,3 +2862,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v615 (chưa chạy trong game)
 - Swordman / Knight / Cavalier / Paladin của Villager mặc skin Villager Knight theo màu đội (xanh dương, đỏ, xanh lá, tím); màu khác giữ skin cũ. Cần xem: màu theo đội đúng không, skin khớp khung Villager và áo giáp, đầu / mũ.
+
+## v616 Nether bước 1 (làm dở, chưa chạy trong game)
+- Thêm phe `nether` (playable=false, chọn tay được): công trình trung tâm là Nether Portal (mẫu `town_center_nether.json`, khung Town Center 11x12x11, cổng nether brick trên sân blackstone, ô lõi để trống), thợ là "Piglin Laborer" (tạm dùng khung Villager, chưa có model Piglin). Chỉ có Portal, Villager, House, Lumber Camp, Bridge.
+- Cần xem: Portal có hiện đúng khi bắt đầu trận, lõi đặt ở đâu, thợ nộp tài nguyên vào Portal, civ có xuất hiện trong chọn phe.
+- Lưu ý: tools/gen_civs.py đã lỗi thời so với Civ.java (đã sửa tay nhiều lần); đừng chạy lại.

@@ -11,7 +11,7 @@ public final class UnitNames {
 
     /** Khóa lang (không gồm tiền tố) của đơn vị theo phe: "villager_horde" hoặc chính id. */
     public static String key(String id, String civ) {
-        if ("villager".equals(id) && ("human".equals(civ) || "nomad".equals(civ) || "horde".equals(civ))) return id + "_" + civ;
+        if ("villager".equals(id) && ("human".equals(civ) || "nomad".equals(civ) || "horde".equals(civ) || "nether".equals(civ))) return id + "_" + civ;
         return id;
     }
 

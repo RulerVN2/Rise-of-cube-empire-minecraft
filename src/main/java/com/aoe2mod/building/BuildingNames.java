@@ -14,12 +14,12 @@ public final class BuildingNames {
     private static boolean faction(String civ) { return "human".equals(civ) || "nomad".equals(civ) || "horde".equals(civ); }
 
     public static MutableComponent of(String id, String civ) {
-        return Component.translatable(BY_CIV.contains(id) && faction(civ) ? "building.aoe2." + id + "." + civ : "item.aoe2." + id);
+        return Component.translatable(BY_CIV.contains(id) && (faction(civ) || "nether".equals(civ) && id.equals("town_center")) ? "building.aoe2." + id + "." + civ : "item.aoe2." + id);
     }
 
     /** Tiêu đề bảng huấn luyện / nghiên cứu của lõi công trình (vd. "mill_core"). */
     public static MutableComponent title(String coreId, String civ) {
         String id = coreId.replace("_core", "");
-        return Component.translatable(BY_CIV.contains(id) && faction(civ) ? "gui.aoe2.train.title." + coreId + "." + civ : "gui.aoe2.train.title." + coreId);
+        return Component.translatable(BY_CIV.contains(id) && (faction(civ) || "nether".equals(civ) && id.equals("town_center")) ? "gui.aoe2.train.title." + coreId + "." + civ : "gui.aoe2.train.title." + coreId);
     }
 }
