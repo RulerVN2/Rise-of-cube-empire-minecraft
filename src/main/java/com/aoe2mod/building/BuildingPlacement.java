@@ -46,6 +46,11 @@ public final class BuildingPlacement {
                 Math.max(a.getX(), c.getX()) + 1, origin.getY() + b.height, Math.max(a.getZ(), c.getZ()) + 1);
     }
 
+    /** v614 (như RoN: viền công trình không được chồng lên nhau dù khác độ cao): với công trình thường, vùng kiểm tra chồng chéo kéo dài suốt chiều cao thế giới. */
+    public static AABB columnOf(AABB fp, Building b) {
+        return b == Building.BRIDGE ? fp : new AABB(fp.minX, -64.0D, fp.minZ, fp.maxX, 320.0D, fp.maxZ);
+    }
+
     /** Chỗ trống dưới nền sâu hơn 3 block thì dựng giàn giáo (tối đa chừng này block). */
     public static final int MAX_SCAFFOLD = 8;
 
@@ -57,7 +62,7 @@ public final class BuildingPlacement {
     @Nullable
     public static String check(Level level, BlockPos origin, Building b, Rotation r) {
         if (origin.getY() + b.height >= level.getMaxBuildHeight() || origin.getY() - 4 <= level.getMinBuildHeight()) return "height";
-        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, footprint(origin, b, r).deflate(0.01D))) return "overlap";   // không đặt đè lên công trình khác
+        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, r).deflate(0.01D), b))) return "overlap";   // không đặt đè lên công trình khác
         final boolean dock = b == Building.BRIDGE;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
         int waterCols = 0;
         for (int lx = 0; lx < b.width; lx++) {

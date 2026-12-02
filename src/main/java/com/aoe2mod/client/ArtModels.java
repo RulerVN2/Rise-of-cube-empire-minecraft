@@ -98,7 +98,7 @@ public final class ArtModels {
             Map<String, ModelPart> bodyKids = baked.hasChild("arms") ? Map.of("torso", baked.getChild("body"), "arms", baked.getChild("arms")) : Map.of("torso", baked.getChild("body"));
             ModelPart body = new ModelPart(List.of(), bodyKids);
             return new ModelPart(List.of(), Map.of(
-                    "head", head, "hat", hat, "body", body,
+                    "head", head, "hat", new ModelPart(List.of(), Map.of()), "body", body,
                     "right_arm", ra, "left_arm", la,
                     "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
         } catch (RuntimeException ex) {

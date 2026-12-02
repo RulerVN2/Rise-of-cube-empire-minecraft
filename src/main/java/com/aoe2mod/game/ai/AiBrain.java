@@ -437,8 +437,9 @@ public final class AiBrain {
                     if (!inside(BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
                     String err = BuildingPlacement.check(lv, origin, b, rot);
                     if (err != null) { why.merge(err, 1, Integer::sum); continue; }
-                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
-                    if (overlapsSite(lv, BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D))) { why.merge("site", 1, Integer::sum); continue; }
+                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
+                    if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
+                    if (treeNear(lv, BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)
                     if (!Economy.spend(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
                     BuildingPlacement.fillBase(lv, origin, b, rot);
                     lv.setBlock(origin, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
@@ -453,6 +454,18 @@ public final class AiBrain {
         }
         placeFail.put(key, now);
         note("nospot " + b.id + " " + why);
+        return false;
+    }
+
+    /** Có thân cây / lá trong vùng nền (nới 1 ô, từ 4 block dưới nền tới đỉnh) -> không đặt ở đây. */
+    private static boolean treeNear(ServerLevel lv, AABB fp) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = (int) Math.floor(fp.minX); x < fp.maxX; x++)
+            for (int z = (int) Math.floor(fp.minZ); z < fp.maxZ; z++)
+                for (int y = (int) fp.minY - 4; y < fp.maxY + 1; y++) {
+                    net.minecraft.world.level.block.state.BlockState s = lv.getBlockState(p.set(x, y, z));
+                    if (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES)) return true;
+                }
         return false;
     }
 

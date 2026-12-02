@@ -429,8 +429,6 @@ public class CommandScreen extends Screen {
             {
                 villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0, 22, "stop", Component.translatable("gui.aoe2.panel.stop"),
                         Component.translatable("gui.aoe2.panel.stop.tip"), b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1))));
-                villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0 + 24, 22, "farm", Component.translatable("gui.aoe2.panel.farm"),
-                        Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm())));
             }
         }
         if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng

@@ -2852,3 +2852,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v613 Airship (chưa chạy trong game)
 - Illager huấn luyện Airship ở Siege Workshop (200 vàng/120 gỗ, pop 4). Bay chậm (0,14), thả TNT khi tới ngay trên mục tiêu: chỉ sát thương, KHÔNG phá khối; Pillager ngồi trên bắn tên tự vệ (≤14 block).
 - Cần kiểm tra: model/khí cầu đúng hướng và màu; tỉ lệ (scale 2.0); vị trí ghế Pillager; bom rơi đúng chỗ, TNT không phá block; hover; đánh công trình khi được lệnh.
+
+## v614 (từ log người chơi, chưa chạy trong game)
+- AI đặt công trình: vùng chồng chéo giờ kéo dài hết chiều cao (như RoN), AI né cây (thân + lá) quanh nền.
+- Witch: không còn đòn đánh thường (hết "ném vũ khí lỗi"), chỉ ném bình như RoN; mũ không còn vẽ hai lần (lệch).
+- Bỏ nút Farm cũ cạnh lưới xây.
+- Thợ chặt: hết cây quanh khu làm việc thì tự tìm cây gần nhất (bán kính 20 quanh dân, rồi 32 quanh khu) thay vì đứng yên.
+- Thêm model spawn egg Airship + icon GUI Airship/Gyrodyne (log báo thiếu).

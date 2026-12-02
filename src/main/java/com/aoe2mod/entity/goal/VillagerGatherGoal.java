@@ -134,6 +134,11 @@ public class VillagerGatherGoal extends Goal {
                 return;
             }
             target = findResource(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
+            if (target == null && plot == null && job != Profession.FARMER) {      // v614 (như RoN): hết tài nguyên quanh khu làm việc thì tự đi tìm khối cùng loại gần nhất, rộng dần
+                target = findResource(villager.blockPosition(), job, 20);
+                if (target == null) target = findResource(area, job, 32);
+                searchCooldown = target == null ? 60 : 30;
+            }
             if (target == null) {
                 idleLog(job, "không còn tài nguyên trong " + (plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS) + " block quanh " + area + " (đang cấm tạm " + blacklist.size() + " khối)");
                 if (villager.getCarried() > 0) { phase = Phase.DELIVER; return; }   // hết việc quanh khu này (hoặc lúa chưa chín): nộp phần đang có trước

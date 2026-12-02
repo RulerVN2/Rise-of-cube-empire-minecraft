@@ -936,6 +936,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
         } else if (getUnit().tags.contains("siege_wagon") || getUnit().tags.contains("ship_transport")) {
             // Wagon Laager: không đánh gì, chỉ là xe vây / bệ bắn cho foot archer
+        } else if (getUnit().tags.contains("witch")) {
+            // v614: Witch như RoN: không có đòn đánh thường, chỉ ném bình (game/WitchPotions); tránh quái vật
+            this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
+                    net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
         } else if (getUnit().id.equals("oriflamme_bearer") || getUnit().id.equals("carnyx_player") || getUnit().id.equals("taiko_drummer")) {
             // Oriflamme Bearer / Carnyx Player: không đánh, chỉ hỗ trợ; tránh quái vật
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
