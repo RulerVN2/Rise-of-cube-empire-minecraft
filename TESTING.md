@@ -2859,3 +2859,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bỏ nút Farm cũ cạnh lưới xây.
 - Thợ chặt: hết cây quanh khu làm việc thì tự tìm cây gần nhất (bán kính 20 quanh dân, rồi 32 quanh khu) thay vì đứng yên.
 - Thêm model spawn egg Airship + icon GUI Airship/Gyrodyne (log báo thiếu).
+
+## v615 (chưa chạy trong game)
+- Swordman / Knight / Cavalier / Paladin của Villager mặc skin Villager Knight theo màu đội (xanh dương, đỏ, xanh lá, tím); màu khác giữ skin cũ. Cần xem: màu theo đội đúng không, skin khớp khung Villager và áo giáp, đầu / mũ.

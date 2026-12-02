@@ -64,3 +64,5 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 - **Airship** (Illager, không quân): model và texture từ mod Immersive Aircraft (GPL-3.0; texture do stohun làm lại). Nguồn: `tools/art_illager/airship/`, sinh bởi `tools/gen_airship.py`.
 - Icon thẻ triệu hồi Airship / Gyrodyne: texture item của Immersive Aircraft (GPL-3.0), 16x16.
+
+- **Villager Knight skins** (`vk_blue/red/green/purple.png`, Swordman và Knight của Villager): từ gói Fresh Animation của Annoying Villagers (pla_is_me; texture của MrLech, Blue_Hair030, Motschen, Unitypusheen, Hivane, Maximino, TheArix), dự án GPL-3.0. Giấy phép riêng của từng texture chưa xác minh, tạm theo giấy phép dự án.

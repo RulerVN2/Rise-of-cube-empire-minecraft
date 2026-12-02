@@ -103,7 +103,24 @@ public final class UnitArt {
         if (a == null) a = fallback(e.getUnit().id);   // v586: quân sinh ra khi civ của chủ khác phe (cheat spawnall, quân thu phục) vẫn dùng bản vẽ của phe đúng
         if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch luôn là Witch vanilla như Reign of Nether (texture, khung, tay khoanh)
+        a = knightSkin(e, civ, a);
         return a != null && frameOk(a.frame()) ? a : null;
+    }
+
+    private static final Map<String, Art> KNIGHT_SKIN = new HashMap<>();
+
+    /** v615: Swordman và đời Knight của Villager mặc giáp Villager Knight (Annoying Villagers, GPL-3.0) theo màu đội: xanh dương / đỏ / xanh lá / tím; màu khác giữ skin cũ. */
+    private static Art knightSkin(AoeUnitEntity e, String civ, Art cur) {
+        if (!"human".equals(civ)) return cur;
+        String id = e.getUnit().id;
+        if (!(id.equals("swordman") || id.equals("knight") || id.equals("cavalier") || id.equals("paladin"))) return cur;
+        net.minecraft.world.scores.Team t = e.getTeam();
+        if (!(t instanceof net.minecraft.world.scores.PlayerTeam pt)) return cur;
+        String c = switch (pt.getColor()) {
+            case BLUE -> "blue"; case RED -> "red"; case DARK_GREEN -> "green"; case DARK_PURPLE -> "purple"; default -> null;
+        };
+        if (c == null) return cur;
+        return KNIGHT_SKIN.computeIfAbsent(c, k -> new Art("vk_" + k, Frame.VILLAGER, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/vk_" + k + ".png")));
     }
 
     /** Husk / Zombie Brute: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
