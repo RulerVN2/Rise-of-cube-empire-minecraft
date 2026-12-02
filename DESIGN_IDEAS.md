@@ -139,3 +139,21 @@ Dữ liệu đọc từ `wandering_orc-1.2.7-1.20.1.jar` (người dùng gửi):
 - Cập nhật 02/12/2026 (ảnh chụp trang dự án CurseForge do người dùng gửi): ô Details của dự án Wandering Orc (Project ID 1204701) ghi **License: MIT License**, Mod Loaders: Fabric và Forge, Game Version 1.20.1; danh sách file (1.2.0 đến 1.2.7) đều gắn nhãn Forge +1. Người dùng chốt lấy trang dự án làm căn cứ. Vì vậy Treant và Spriggan **khả thi** về giấy phép: coi là MIT theo khai báo chính thức trên trang tải, dù `fabric.mod.json` trong jar ghi "ARR" (jar bản 1.2.1 và 1.2.7 chỉ có mã Fabric, không có `mods.toml`; nhiều khả năng là giá trị mẫu chưa chỉnh).
 - Khi dùng thật: ghi Wandering Orc (Malfu!, MIT, https://www.curseforge.com/minecraft/mc-mods/wandering-orc) vào CREDITS.md, kèm toàn văn giấy phép MIT và dòng bản quyền của tác giả (cần lấy từ trang giấy phép của dự án trước khi đưa vào repo). Rủi ro còn lại: mâu thuẫn giữa trang và jar, nên cân nhắc nhắn tác giả một lời xác nhận khi phát hành.
 - Cách làm đề xuất: chỉ lấy texture và `*.geo.json`, chuyển sang model cube Java của Forge và tự viết animation (không thêm GeckoLib / AzurLib vào mod).
+
+## Chiến lược nội dung cho phe mới (người dùng chốt 02/12/2026)
+Cách làm về sau: **phối hợp** tài nguyên miễn phí có giấy phép rõ (vanilla, mod mở, Sketchfab CC BY) cho phần có thể, rồi **thuê người giá rẻ** làm phần còn thiếu (thường là model, skin riêng, bản vẽ công trình). Không tự vẽ bằng AI (kết quả không đẹp, đã thử), không dùng gói trả phí lấy lại từ trang đăng lại.
+
+Quy ước kiểm tra trước khi dùng bất kỳ tài nguyên nào: (1) đọc giấy phép ở trang gốc, không tin trang đăng lại; (2) nếu jar và trang ghi khác nhau thì ghi cả hai và hỏi tác giả khi phát hành; (3) ghi công trong CREDITS.md; (4) chỉ lấy texture / model, không lấy mã của mod khác.
+
+### Elves: đã có và còn thiếu
+| Hạng mục | Đã có (free) | Còn thiếu (cần thuê hoặc tìm) |
+|---|---|---|
+| Người (Warden, Ranger) | 6 skin Wood Elf (mod Rich's Races) + skin Woodland Elf (Braintous) | Tai nhọn (viết lại bằng code), Druid, Shadow Mage, Gatherer (skin trên khung Villager) |
+| Hộ vệ lớn | Treant, Spriggan (Wandering Orc, MIT theo trang dự án) | Chuyển model GeckoLib sang cube Java (việc của mod, không phải thuê) |
+| Kỵ binh, bay | Vanilla (Wolf, Horse, Allay, Bee) | Skin người cưỡi riêng cho Wolf Rider |
+| Công trình | Chưa có | Bản vẽ công trình Elves (nhà cây): Town Center, House, Barracks, Archery Glade, Druid Grove, Ent Nest, trại, tháp |
+| Âm thanh, icon | Vanilla | Icon nghiên cứu riêng nếu cần |
+
+### Ghi nhận cho các phe sau
+- Nether: roster đã ghi (Piglin, Hoglin, Blaze, Strider...), phần lớn dùng khung vanilla; chưa tìm tài nguyên ngoài.
+- Orc: gói Orc Pack của SamusDev là hàng bán, không dùng. Cần tìm model/skin free hoặc thuê.
