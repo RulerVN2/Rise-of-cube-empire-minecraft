@@ -109,6 +109,16 @@ public class SiegeBoulder extends Snowball {
         return this;
     }
 
+    private boolean bomb;
+
+    /** v613 Airship: bom TNT thả thẳng xuống; nổ diện rộng chỉ gây sát thương (không phá khối), không làm đau quân mình. */
+    public SiegeBoulder setBomb() {
+        this.bomb = true;
+        this.entityData.set(DATA_SCALE, 1.0F);
+        this.setItem(new ItemStack(net.minecraft.world.item.Items.TNT));
+        return this;
+    }
+
     private boolean corpse;
 
     /** The Horde - Corpse Wagon: đạn là đầu zombie, trúng gây độc 4 giây cho mọi kẻ địch trong vùng nổ. */

@@ -77,6 +77,7 @@ public final class Balance {
         s("elf_ranger",     110, 30, 2, 22, 1, 17, 0.28, Atk.PIERCE, 2.2, 28, 22, Arm.LIGHT, 0);    // Elves: cung thủ rừng (bản xem trước)
         s("wolf",            60,  0, 1, 12, 0, 12, 0.40, Atk.NORMAL, 1.2, 20, 0,  Arm.UNARMORED, 0);   // Human tier 1 (Barracks): dò đường, rất nhanh, sát thương nhỏ
         s("gyrodyne",       150, 60, 3, 36, 2, 34, 0.30, Atk.PIERCE, 2.6, 18, 18, Arm.LIGHT, 0);   // Human không quân (Siege Workshop): lơ lửng 4.5 block, chỉ lính tầm xa đánh được
+        s("airship",        200, 120, 4, 50, 2, 60, 0.14, Atk.NORMAL, 9.0, 60, 0,  Arm.LIGHT, 0);   // Illager không quân (Siege Workshop): bay chậm, thả TNT (chỉ sát thương, không phá khối), Pillager bắn tự vệ
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được
         s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
         s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)

@@ -2848,3 +2848,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Gỗ/vàng thu hoạch x3 (cây 15, quặng vàng 30, bãi tài nguyên x3); icon HUD: oak log + raw gold.
 - Cầu (Bridge, 3x9, dùng chung mọi phe): đặt được trên nước, đóng cọc gỗ. Chưa kiểm tra: kéo thả nối nhiều đoạn, đặt trên nước sâu.
 - Villager ngồi lái Gyrodyne (chỉ hình ảnh); vị trí ghế/tỉ lệ cần chỉnh sau khi xem trong game.
+
+## v613 Airship (chưa chạy trong game)
+- Illager huấn luyện Airship ở Siege Workshop (200 vàng/120 gỗ, pop 4). Bay chậm (0,14), thả TNT khi tới ngay trên mục tiêu: chỉ sát thương, KHÔNG phá khối; Pillager ngồi trên bắn tên tự vệ (≤14 block).
+- Cần kiểm tra: model/khí cầu đúng hướng và màu; tỉ lệ (scale 2.0); vị trí ghế Pillager; bom rơi đúng chỗ, TNT không phá block; hover; đánh công trình khi được lệnh.

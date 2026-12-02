@@ -1203,6 +1203,24 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v613 Airship (không quân Illager, thả TNT): chỉ Illager có; không quân nhưng không đánh được không quân; nhắm được lính mặt đất. */
+    @GameTest(template = EMPTY)
+    public static void airshipRules(GameTestHelper h) {
+        com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
+        h.assertTrue(no.has("airship") && !hu.has("airship") && !ho.has("airship"), "Airship chỉ của Illager");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "airship") != null, "thiếu công thức Airship");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        var ship = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.AIRSHIP).get(), new BlockPos(8, 5, 4));
+        ship.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        ship.setNoAi(true);
+        h.assertTrue(ship.isAirUnit() && !ship.canHitAir(), "Airship là không quân nhưng không đánh được không quân");
+        var sword = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 4));
+        sword.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(ship.canAttack(sword), "Airship phải nhắm được lính mặt đất");
+        h.assertTrue(!sword.canAttack(ship), "lính cận chiến không được nhắm Airship");
+        h.succeed();
+    }
+
     /** v605: cung thủ thật sự bắn trúng Gyrodyne lơ lửng cao 4 block (đạn tính độ cao, tầm tính 3D). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void archerShootsAirUnit(GameTestHelper h) {

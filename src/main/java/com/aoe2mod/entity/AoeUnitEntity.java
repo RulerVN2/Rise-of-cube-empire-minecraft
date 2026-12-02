@@ -943,6 +943,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         } else if (getUnit().id.equals("smoke_bomber")) {
             // Smoke Bomber: không đánh, chỉ ném bom khói làm địch gây ít sát thương hơn
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.SmokeThrowGoal(this));
+        } else if (getUnit().tags.contains("bomber")) {
+            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.AirshipBombGoal(this));      // v613: airship thả TNT + Pillager tự vệ
         } else if (getUnit().isSiege()) {
             // vũ khí công thành tự vận hành: tự nhắm địch (lính, công trình) trong tầm, tự tiến lên / lùi lại và bắn
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.SiegeAttackGoal(this));

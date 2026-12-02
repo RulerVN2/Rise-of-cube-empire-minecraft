@@ -23,6 +23,7 @@ public enum UnitType {
     ELF_RANGER("elf_ranger", "minecraft:bow", null, "", Style.BOW, 17D, 0.28D, 46, 2.2D, 1.8F, 6F, 0x2E6B3A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     WOLF("wolf", "", null, "", Style.NONE, 12D, 0.4D, 0, 1.2D, 0F, 0F, 0xB8B2A6, 0xE8E4D4, false, "", 0.6F, 0.85F, 0, 0, 0F, 0F, 0F, "scout"),
     GYRODYNE("gyrodyne", "", null, "", Style.CANNON, 34D, 0.30D, 18, 2.6D, 2.6F, 3F, 0x9A7A4A, 0xE8E4D4, false, "", 1.6F, 1.3F, 0, 0, 0F, 0F, 0F, "air", "gyro"),
+    AIRSHIP("airship", "", null, "", Style.NONE, 60D, 0.14D, 0, 9.0D, 0F, 0F, 0x4A4A52, 0xB04A3A, false, "", 2.2F, 2.8F, 0, 0, 0F, 0F, 0F, "air", "bomber"),
     PHANTOM("phantom", "", null, "", Style.NONE, 14D, 0.38D, 0, 2.0D, 0F, 0F, 0x43518A, 0x88FF00, false, "", 1.0F, 0.6F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
