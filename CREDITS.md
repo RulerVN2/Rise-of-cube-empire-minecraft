@@ -63,3 +63,4 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - v611: "Nether Portal Crimson / Warped 8x8x8" (bản phối lại vật liệu của người dùng cung cấp, từ mẫu "nether-portal-decoration-3" của F3deMatt25; tác giả gốc được giữ trong metadata, nguồn đăng của mẫu gốc chưa rõ, cần xác nhận giấy phép) làm Portal đỏ (trại lính) và Portal xanh (chỗ ở) của Nether; "Dark Nether Portal" của Legogdo làm Portal cơ bản. Bản nháp ở `tools/art_nether/portal_{basic,red,blue}.json`.
 
 - **Airship** (Illager, không quân): model và texture từ mod Immersive Aircraft (GPL-3.0; texture do stohun làm lại). Nguồn: `tools/art_illager/airship/`, sinh bởi `tools/gen_airship.py`.
+- Icon thẻ triệu hồi Airship / Gyrodyne: texture item của Immersive Aircraft (GPL-3.0), 16x16.
