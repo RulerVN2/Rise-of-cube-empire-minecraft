@@ -2838,3 +2838,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v610: Hoglin Stable bản thu gọn (bản nháp, chưa nối vào game)
 - Dùng bản Compact 16x15x17 (chỉ bỏ nền viền): sau khi bỏ địa hình còn 16x10x17, 510 khối, lõi (8,0,8) trống. Nhỏ hơn bản trước 18x10x19 và nằm trong trần 19x19 đã đề xuất. Chưa nối vào game, Map Builder không thay đổi.
+
+## v611: ba Portal Nether (bản nháp, chưa nối vào game)
+- `tools/import_litematic.py` nhập thêm `portal_basic` (5x7x8, 88 khối), `portal_red` (Crimson) và `portal_blue` (Warped) (8x7x7, 132 khối mỗi bản, sau khi bỏ nylium / netherrack nền). Chuyển cho 1.20.1: `iron_chain` (tên từ 1.21.9) -> `chain`; `nether_portal` -> `purple_stained_glass` (khối portal thật dịch chuyển lính sang Nether).
+- Cả ba đều có ô lõi (giữa mặt nền) bị khối chiếm: cần quyết cách xử lý (đổi ô lõi thành khối không cản, dời công trình, hoặc cho phép lõi nằm trong khung cổng) trước khi đặt `blue_wool`. Chưa nối vào game, Map Builder không thay đổi.

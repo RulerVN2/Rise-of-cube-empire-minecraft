@@ -11,7 +11,10 @@ from PIL import Image, ImageDraw
 GROUND = {"air", "cave_air", "void_air", "dirt", "grass_block", "crimson_nylium", "warped_nylium", "coarse_dirt", "bedrock", "netherrack", "podzol", "dirt_path",
           "crimson_roots", "warped_roots", "short_grass", "grass", "tall_grass", "fern", "stone", "gravel", "sand"}
 CUT = {"nether-torch-decoration-2": [9, 10]}          # lớp (tính từ lớp thấp nhất của công trình) bị bỏ
-NAMES = {"nether-torch-decoration-2": "flame_spire", "nether-fantasy-hoglin-stable": "hoglin_stable", "fantasy-nether-house": "nether_house"}
+NAMES = {"nether-torch-decoration-2": "flame_spire", "nether-fantasy-hoglin-stable": "hoglin_stable", "fantasy-nether-house": "nether_house",
+         "Nether_Portal_Crimson": "portal_red", "Nether_Portal_Warped": "portal_blue", "dark-nether-portal-decoration": "portal_basic"}
+# đổi tên / bỏ khối khi nhập cho 1.20.1: iron_chain (1.21.9+) = chain; nether_portal thật sẽ dịch chuyển lính sang Nether nên thay bằng kính tím
+REMAP = {"minecraft:iron_chain": "minecraft:chain", "minecraft:nether_portal": "minecraft:purple_stained_glass"}
 
 
 def nbt(b):
@@ -88,10 +91,10 @@ def render(cells, size, path):
 def main(src, dst):
     os.makedirs(dst, exist_ok=True)
     for f in sorted(glob.glob(os.path.join(src, "*.litematic"))):
-        stem = os.path.basename(f)[:-9].split("-", 1)[1] if os.path.basename(f)[:8].count("-") == 0 and "-" in os.path.basename(f)[:9] else os.path.basename(f)[:-9]
+        stem = os.path.basename(f)[:-9]
         key = next((k for k in NAMES if stem.endswith(k) or k in stem), None)
         if not key: continue
-        blocks = [(x, y, z, n, pr) for x, y, z, n, pr in regions(f) if n.replace("minecraft:", "") not in GROUND]
+        blocks = [(x, y, z, REMAP.get(n, n), {} if n in REMAP and n.endswith("nether_portal") else pr) for x, y, z, n, pr in regions(f) if n.replace("minecraft:", "") not in GROUND]
         y0 = min(b[1] for b in blocks); x0 = min(b[0] for b in blocks); z0 = min(b[2] for b in blocks)
         cut = {y0 + c for c in CUT.get(key, [])}
         drop = sorted(cut); shift = lambda y: y - sum(1 for c in drop if c < y)
