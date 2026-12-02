@@ -73,6 +73,8 @@ public final class Balance {
         s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở
         s("spider",         110, 10, 2, 20, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
         s("spider_jockey", 190, 40, 2, 28, 1, 30, 0.30, Atk.PIERCE, 2.3, 32, 20, Arm.LIGHT, 0);   // RoN: Spider Jockey = Skeleton cưỡi Spider; mở bằng nghiên cứu Spider Jockeys ở Swamp Nest
+        s("elf_warden",     120, 20, 2, 20, 1, 26, 0.28, Atk.NORMAL, 2.3, 26, 0,  Arm.MEDIUM, 1);   // Elves: bộ binh rừng (bản xem trước, chưa có phe)
+        s("elf_ranger",     110, 30, 2, 22, 1, 17, 0.28, Atk.PIERCE, 2.2, 28, 22, Arm.LIGHT, 0);    // Elves: cung thủ rừng (bản xem trước)
         s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
         s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
         // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)

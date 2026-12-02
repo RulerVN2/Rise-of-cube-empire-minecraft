@@ -41,3 +41,8 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 ## Pillager lumberjack (Nomad Slave skin)
 - "Pillager lumberjack" by бобер (bober), https://skfb.ly/pzIYE, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Texture remapped onto the vanilla Villager UV layout (`slave_lumberjack_skin.png`).
+
+## Elves (skin)
+- "Rich's Races: Wood Elves" (mod của richcareylol, GPLv3 theo trang CurseForge, tác giả cho phép dùng lại texture trong mod, đề nghị ghi công và gửi link khi phát hành): skin `woodelf_male_2` (đã đổi tay slim sang tay thường) làm `elf_warden.png`. Texture của họ được chỉnh từ hai skin của tunatotumble (https://www.planetminecraft.com/skin/elf-d-6157060/) và leawyantha (https://www.minecraftskins.com/skin/22652895/wood-elf/).
+- "Woodland Elf" (Planet Minecraft) của Braintous, https://www.planetminecraft.com/skin/woodland-elf/ (skin công khai cho tải): làm `elf_ranger.png` (đổi từ 64x32 sang 64x64, chi trái lật từ chi phải).
+- Skin "Woodland Elf" thứ hai (https://www.planetminecraft.com/skin/woodland-elf-2137287/): tác giả The_Villager theo lời người dùng; chưa dùng trong mod.

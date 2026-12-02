@@ -19,6 +19,8 @@ public enum UnitType {
     SUMMONER("summoner", "minecraft:blaze_rod", null, "monk", Style.NONE, 16D, 0.23D, 0, 0D, 0F, 0F, 0x8A3DB8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "monk"),
     IRON_GOLEM("iron_golem", "", null, "iron_golem", Style.NONE, 120D, 0.2D, 0, 9.0D, 0F, 0F, 0xB9B9B0, 0xE8E4D4, false, "", 1.4F, 2.7F, 0, 0, 0F, 0F, 0F, "infantry", "golem"),
     SKELETON_ARCHER("skeleton_archer", "minecraft:bow", null, "skeleton_archer", Style.BOW, 14D, 0.28D, 44, 2.0D, 1.7F, 6F, 0xC9C5B0, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
+    ELF_WARDEN("elf_warden", "minecraft:iron_sword", null, "", Style.NONE, 24D, 0.28D, 0, 0D, 0F, 0F, 0x4E8F4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    ELF_RANGER("elf_ranger", "minecraft:bow", null, "", Style.BOW, 17D, 0.28D, 46, 2.2D, 1.8F, 6F, 0x2E6B3A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),

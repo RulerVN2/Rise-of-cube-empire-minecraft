@@ -2793,3 +2793,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v600
 - Icon công nghệ: Horde dùng vật phẩm vanilla (Rotten Flesh, Wither Rose, Stone Axe, Bone Block, Spider Eye); xoá 112 ảnh GPT cũ (gui/horde/tech, gui/tech, gui/nomad/technology): Human và Nomad vốn đã dùng vật phẩm vanilla, phần lớn ảnh đó là công nghệ không còn trong game. Chưa chạy game: xem icon trong menu nghiên cứu.
+
+## v601: Elves (xem trước)
+- Thêm 2 đơn vị Elf Warden (kiếm sắt) và Elf Ranger (cung vanilla), skin Wood Elf / Woodland Elf đổi sang tay thường 64x64. Chỉ có trứng và Summon Card, chưa có phe, công trình hay nghiên cứu.
+- Chưa chạy trong game: skin trên khung Zombie có khớp tay/chân không, cung kéo có đúng tư thế không.
