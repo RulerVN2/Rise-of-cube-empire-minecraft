@@ -2830,3 +2830,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Witch không còn cầm vật phẩm trên tay (trước đây cầm `witch_flask` nên nhìn lạ, nhất là ở chân dung). Bình ném vẫn là đạn bay ra như cũ.
 - Luôn dùng texture và khung Witch vanilla (không còn nhánh skin atlas Villager): đầu, mũ, mũi, thân, chân và hai tay khoanh trước ngực như vanilla (`ArtModels.witchRoot` giữ part "arms" của model Witch, hai tay giả ẩn để AoeUnitModel không lỗi).
 - Chưa xem trong game: mũ và mũi đúng chỗ, tay khoanh có theo thân khi quay / đi không, chân dung Witch, tư thế khi ném bình (không còn vung tay, chỉ đứng và bình bay ra), có bị mất khung trả về zombie không (nếu có sẽ thấy dòng `[aoe2] không ghép được khung Witch` trong log).
+
+## v609: bộ đọc .litematic + bản nháp công trình Nether (chưa nối vào game)
+- `tools/import_litematic.py` đọc .litematic, bỏ khối nền / địa hình, dời công trình về góc, cắt lớp theo bảng, ghi JSON (cùng định dạng data/aoe2/buildings) và ảnh xem trước ba góc vào `tools/art_nether/`. Không thay đổi code game, Map Builder không thay đổi.
+- Bản nháp: flame_spire 11x13x11 (Torch bỏ 2 lớp thân, lõi trống), hoglin_stable 18x10x19 (lõi trống), nether_house 13x13x9 (lõi đang bị khối chiếm, cần mở lối / dọn trước khi dùng).
+- Chưa làm: Civ Nether, khung Building riêng cho Nether, vùng chuyển đổi khối Nether, dặm lại ô lõi và blue_wool, nhìn thử trong game.

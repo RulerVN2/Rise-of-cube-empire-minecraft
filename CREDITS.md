@@ -56,3 +56,6 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 ## v607: Phantom (Horde)
 - Khung, texture, tiếng của Phantom vanilla Minecraft (dùng trực tiếp tài nguyên của game, không sao chép vào mod).
+
+## Nether (công trình, bản nháp chưa nối vào game)
+- Công trình .litematic đăng trên 9Minecraft (người dùng xác nhận mọi công trình ở đó là free to use): "Nether Fantasy Hoglin Stable" và "Nether Fantasy House" của SussyFalcon; "Nether Torch Decoration" (Big Torch) của jjeroen (bản dùng đã cắt bớt 2 lớp thân trụ giữa). Chưa dùng: "Nether Geode Portal" của Miah5. Bản nháp ở `tools/art_nether/`, tạo bằng `tools/import_litematic.py`.
