@@ -109,11 +109,11 @@ public final class UnitArt {
 
     private static final Map<String, Art> KNIGHT_SKIN = new HashMap<>();
 
-    /** v615: Swordman và đời Knight của Villager mặc giáp Villager Knight (Annoying Villagers, GPL-3.0) theo màu đội: xanh dương / đỏ / xanh lá / tím; màu khác giữ skin cũ. */
+    /** v615: Swordman và Knight của Villager mặc giáp Villager Knight (Annoying Villagers, GPL-3.0) theo màu đội: xanh dương / đỏ / xanh lá / tím; màu khác giữ skin cũ. */
     private static Art knightSkin(AoeUnitEntity e, String civ, Art cur) {
         if (!"human".equals(civ)) return cur;
         String id = e.getUnit().id;
-        if (!(id.equals("swordman") || id.equals("knight") || id.equals("cavalier") || id.equals("paladin"))) return cur;
+        if (!(id.equals("swordman") || id.equals("knight"))) return cur;
         net.minecraft.world.scores.Team t = e.getTeam();
         if (!(t instanceof net.minecraft.world.scores.PlayerTeam pt)) return cur;
         String c = switch (pt.getColor()) {
