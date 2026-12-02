@@ -59,3 +59,4 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 
 ## Nether (công trình, bản nháp chưa nối vào game)
 - Công trình .litematic đăng trên 9Minecraft (người dùng xác nhận mọi công trình ở đó là free to use): "Nether Fantasy Hoglin Stable" và "Nether Fantasy House" của SussyFalcon; "Nether Torch Decoration" (Big Torch) của jjeroen (bản dùng đã cắt bớt 2 lớp thân trụ giữa). Chưa dùng: "Nether Geode Portal" của Miah5. Bản nháp ở `tools/art_nether/`, tạo bằng `tools/import_litematic.py`.
+- v610: bản nháp `hoglin_stable` đổi sang bản thu gọn nền "Nether Hoglin Stable Compact 16x15x17" (người dùng cung cấp; chỉ bỏ 139 khối đất / nylium ở viền, phần nhà giữ nguyên hình học theo README của bản đó; công trình gốc vẫn của SussyFalcon). Lưu ý: metadata của file ghi nguồn là mcbuild.org/schematics/17135 (không phải 9Minecraft như các bản khác), cần xác nhận giấy phép của trang đó.

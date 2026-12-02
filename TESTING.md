@@ -2835,3 +2835,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `tools/import_litematic.py` đọc .litematic, bỏ khối nền / địa hình, dời công trình về góc, cắt lớp theo bảng, ghi JSON (cùng định dạng data/aoe2/buildings) và ảnh xem trước ba góc vào `tools/art_nether/`. Không thay đổi code game, Map Builder không thay đổi.
 - Bản nháp: flame_spire 11x13x11 (Torch bỏ 2 lớp thân, lõi trống), hoglin_stable 18x10x19 (lõi trống), nether_house 13x13x9 (lõi đang bị khối chiếm, cần mở lối / dọn trước khi dùng).
 - Chưa làm: Civ Nether, khung Building riêng cho Nether, vùng chuyển đổi khối Nether, dặm lại ô lõi và blue_wool, nhìn thử trong game.
+
+## v610: Hoglin Stable bản thu gọn (bản nháp, chưa nối vào game)
+- Dùng bản Compact 16x15x17 (chỉ bỏ nền viền): sau khi bỏ địa hình còn 16x10x17, 510 khối, lõi (8,0,8) trống. Nhỏ hơn bản trước 18x10x19 và nằm trong trần 19x19 đã đề xuất. Chưa nối vào game, Map Builder không thay đổi.
