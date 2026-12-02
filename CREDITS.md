@@ -50,3 +50,6 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 ## v605: Wagon Cannon (Bombard Cannon, Human)
 - "Minecraft - Wagon Cannon (Free)" của Mr.Chilly, https://sketchfab.com/3d-models/minecraft-wagon-cannon-free-a2b7adacddf647cab2f8d12c75df5d64 . Tác giả để tải miễn phí nhưng KHÔNG ghi giấy phép bằng văn bản (file tải về tên "Minecraft - Old Cannon"). Dùng theo quyết định của chủ dự án; giấy phép chưa rõ, nếu tác giả yêu cầu gỡ thì thay model.
 - Dữ liệu gốc ở `tools/art_human/wagon_cannon/`, chuyển sang Java bằng `tools/gen_wagon_cannon.py` (không sửa pixel texture 128x128).
+
+## v606: Gyrodyne (Human, không quân)
+- Model và texture "Gyrodyne" của mod Immersive Aircraft (https://www.curseforge.com/minecraft/mc-mods/immersive-aircraft , Luke100000 và cộng sự), giấy phép GPL-3.0 (theo LICENSE và mods.toml của repo). README ghi: stohun làm lại texture thực thể, 김작업 làm lại icon (icon chưa dùng). Dữ liệu ở `tools/art_human/gyrodyne/`, chuyển bằng `tools/gen_gyrodyne.py`, không sửa pixel.

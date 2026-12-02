@@ -1176,4 +1176,46 @@ public class Aoe2GameTests {
             for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.minAge() <= 2, "món không bao giờ luyện được (đời > 2): " + r.id());
         h.succeed();
     }
+
+    /** v605 Gyrodyne (không quân Human): chỉ Human có, luyện ở Siege Workshop; lính cận chiến và vũ khí công thành không nhắm được, lính tầm xa thì có. */
+    @GameTest(template = EMPTY)
+    public static void gyrodyneAirRules(GameTestHelper h) {
+        com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
+        h.assertTrue(hu.has("gyrodyne") && !no.has("gyrodyne") && !ho.has("gyrodyne"), "Gyrodyne chỉ của Human");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "gyrodyne") != null, "thiếu công thức Gyrodyne");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        var gyro = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GYRODYNE).get(), new BlockPos(8, 5, 4));
+        gyro.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        gyro.setNoAi(true);
+        h.assertTrue(gyro.isAirUnit() && gyro.canHitAir(), "Gyrodyne phải là không quân và đánh được không quân");
+        var sword = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 4));
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
+        var cannon = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BOMBARD_CANNON).get(), new BlockPos(5, 1, 8));
+        for (var u : new com.aoe2mod.entity.AoeUnitEntity[]{sword, archer, cannon}) u.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(!sword.canAttack(gyro), "lính cận chiến không được nhắm không quân");
+        h.assertTrue(!cannon.canAttack(gyro), "vũ khí công thành không được nhắm không quân");
+        h.assertTrue(archer.canAttack(gyro), "cung thủ phải nhắm được không quân");
+        h.assertTrue(gyro.canAttack(sword) && gyro.canAttack(archer), "Gyrodyne phải nhắm được lính mặt đất");
+        sword.setTarget(gyro);
+        h.assertTrue(sword.getTarget() == null, "lệnh nhắm của lính cận chiến vào không quân phải bị bỏ");
+        archer.setTarget(gyro);
+        h.assertTrue(archer.getTarget() == gyro, "cung thủ phải nhận mục tiêu không quân");
+        h.succeed();
+    }
+
+    /** v605: cung thủ thật sự bắn trúng Gyrodyne lơ lửng cao 4 block (đạn tính độ cao, tầm tính 3D). */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void archerShootsAirUnit(GameTestHelper h) {
+        floor(h);
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        var gyro = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GYRODYNE).get(), new BlockPos(9, 5, 4));
+        gyro.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        gyro.setNoAi(true);                                  // đứng yên tại độ cao 4 block (AI bay lên theo địa hình thật phía trên)
+        gyro.setNoGravity(true);
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
+        archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        archer.setTarget(gyro);
+        h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()));
+    }
 }

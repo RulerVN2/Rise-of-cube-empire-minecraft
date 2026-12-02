@@ -2814,3 +2814,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thay model Bombard Cannon (Human) bằng Wagon Cannon: 98 cube, texture 128x128 riêng (`wagon_cannon.png`), bánh xe quay theo quãng đường, nòng giật lùi khi bắn. Không còn bánh nhỏ và cờ đội màu.
 - Chưa xem trong game: hướng nòng (đã tính nòng ở -z = phía trước), kích thước so với lính, độ giật, bóng đổ, ảnh icon/portrait cũ vẫn là TNT.
 - Giấy phép model chưa rõ (xem CREDITS.md).
+
+## v606: Gyrodyne (Human, không quân, Siege Workshop)
+- Mới: Gyrodyne lơ lửng 4.5 block trên mặt đất / mái nhà, bay thẳng (AirMoveControl, AirNavigation), bắn đạn tầm 18. Lính cận chiến, Monk và vũ khí công thành không nhắm được nó (AoeUnitEntity.canAttack / setTarget); lính tầm xa (cung, nỏ, súng) đánh được. UnitMoveGoal tính khoảng cách ngang cho không quân.
+- GameTest mới: gyrodyneAirRules (luật nhắm, chỉ Human, có công thức), archerShootsAirUnit (cung thủ bắn trúng Gyrodyne lơ lửng).
+- Chưa xem trong game: model vẽ đúng chưa (mặt UV tự do vẽ trực tiếp bằng quad, hướng nhìn / mặt bị lật / sáng tối), cánh quạt quay, độ cao lơ lửng có mượt không, bay qua công trình, hitbox 1.6 x 1.3 bị vẽ ở độ cao khác, chọn bằng chuột trong camera RTS, icon dùng mặc định, Gyrodyne tự đánh địch ở xa (AI), thẻ summon dùng ảnh tạm của Wolf.

@@ -40,6 +40,10 @@ public class UnitMoveGoal extends Goal {
         BlockPos r = unit.getRally();
         if (r == null) return;
         double d = unit.distanceToSqr(r.getX() + 0.5, r.getY(), r.getZ() + 0.5);
+        if (unit.isAirUnit()) {                              // v605: không quân lơ lửng trên cao nên chỉ tính khoảng cách ngang
+            double ax = unit.getX() - (r.getX() + 0.5), az = unit.getZ() - (r.getZ() + 0.5);
+            d = ax * ax + az * az;
+        }
         if (unit.isShip()) {                                 // v414: tàu chỉ tính khoảng cách ngang (điểm bấm là đáy nước / trên bờ)
             double hx = unit.getX() - (r.getX() + 0.5), hz = unit.getZ() - (r.getZ() + 0.5);
             d = hx * hx + hz * hz;

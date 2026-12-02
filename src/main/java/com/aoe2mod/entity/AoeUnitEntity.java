@@ -132,8 +132,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         super(type, level);
         this.unit = getUnit();
         if (this.unit != null && this.unit.id.startsWith("slime")) this.moveControl = new SlimeHopControl(this);   // v589: Slime nhảy thật như vanilla
+        if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: không quân (Gyrodyne) bay lơ lửng
         this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
         this.setPersistenceRequired();
+    }
+
+    /** Không quân (tag "air"): lơ lửng cao hơn tầm với của lính cận chiến, chỉ đơn vị tầm xa không phải vũ khí công thành mới đánh được. */
+    public boolean isAirUnit() { return getUnit() != null && getUnit().tags.contains("air"); }
+
+    /** Đánh được không quân: lính tầm xa bắn đạn (cung, nỏ, súng); cận chiến và vũ khí công thành thì không. */
+    public boolean canHitAir() { return getUnit() != null && getUnit().isRanged() && !getUnit().isSiege(); }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        UnitType u = getUnit();
+        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : super.createNavigation(level);
     }
 
     public UnitType getUnit() {
@@ -866,6 +879,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && getStance() == com.aoe2mod.unit.UnitStance.PASSIVE) target = null;
+        if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) target = null;      // v605: cận chiến / công thành không nhắm được không quân
         // như AoE2: đang thi hành lệnh đi (MOVE) thì không tự quay ra đánh (trước đây lính khựng lại giữa đường vì tự nhận mục tiêu)
         if (target != null && getCommand() == UnitCommand.MOVE && getRally() != null) return;
         super.setTarget(target);
@@ -904,10 +918,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         final boolean ship = isShip();                                    // v414: tàu không nổi kiểu sinh vật, không mở cửa, không vào đồn trú, không đi theo chủ / đi lang thang
         if (!ship) {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        if (!getUnit().isSiege() || com.aoe2mod.building.Garrison.ramCapacity(getUnit().id) == 0) this.goalSelector.addGoal(0, new com.aoe2mod.entity.goal.GarrisonGoal(this));
+        if (!isAirUnit() && (!getUnit().isSiege() || com.aoe2mod.building.Garrison.ramCapacity(getUnit().id) == 0)) this.goalSelector.addGoal(0, new com.aoe2mod.entity.goal.GarrisonGoal(this));
         if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
         avoidWater(this);
-        this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        if (!isAirUnit()) this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         }
         if (getUnit().tags.contains("monk")) {
             // Monk không chiến đấu: cải đạo kẻ địch, chữa đồng đội, tránh quái vật
@@ -1131,6 +1145,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) return false;
         return !isAlliedTo(target) && super.canAttack(target);
     }
 
