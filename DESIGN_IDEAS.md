@@ -157,3 +157,9 @@ Quy ước kiểm tra trước khi dùng bất kỳ tài nguyên nào: (1) đọ
 ### Ghi nhận cho các phe sau
 - Nether: roster đã ghi (Piglin, Hoglin, Blaze, Strider...), phần lớn dùng khung vanilla; chưa tìm tài nguyên ngoài.
 - Orc: gói Orc Pack của SamusDev là hàng bán, không dùng. Cần tìm model/skin free hoặc thuê.
+
+## Pháo cổ cho Human (Cannon / Bombard) — ý tưởng đã lưu 02/12/2026
+Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không kèm giấy phép trong gói). Trước đó đã gửi link Sketchfab "Minecraft - Wagon Cannon (Free)" của Mr.Chilly (tải qua Mega, không ghi giấy phép). Chưa chép gì vào repo.
+- Nội dung gói: model Blockbench kiểu Minecraft, 98 cube, 1 animation, texture 128x128, kích thước khoảng 21 x 22 x 44 px (≈ 1,3 x 1,4 x 2,75 khối), có bản OBJ/FBX và ảnh minh hoạ. Ngoại hình: nòng sắt xám, thân gỗ, bánh xe vàng, có ngòi nổ trên cùng. Hợp vai Cannon (`bombard_cannon`) của Human.
+- Chưa rõ: tác giả và điều khoản dùng lại (trang gốc là link Mega của Mr.Chilly hay trang khác). Cần hỏi tác giả trước khi dùng, rồi ghi công vào CREDITS.md.
+- Kỹ thuật khi dùng: chuyển model sang model Java của Forge (vẽ bằng renderer riêng như `SiegeRenderer`); animation duy nhất có thể là hiệu ứng bắn, cần xem lại bằng Blockbench.
