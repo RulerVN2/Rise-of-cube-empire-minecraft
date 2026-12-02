@@ -21,7 +21,7 @@ public final class SiegeModels {
             case "siege_onager" -> siege_onager();
             case "scorpion" -> scorpion();
             case "heavy_scorpion" -> heavy_scorpion();
-            case "bombard_cannon" -> bombard_cannon();
+            case "bombard_cannon" -> WagonCannon.layer();
             case "trebuchet" -> trebuchet();
             case "oil_smithy" -> oil_smithy();
             case "rocket_cart" -> rocket_cart();
@@ -46,7 +46,7 @@ public final class SiegeModels {
             case "siege_onager" -> new String[]{"wheel_lf", "wheel_rf", "wheel_lb", "wheel_rb"};
             case "scorpion" -> new String[]{"wheel_l", "wheel_r"};
             case "heavy_scorpion" -> new String[]{"wheel_l", "wheel_r"};
-            case "bombard_cannon" -> new String[]{"wheel_l", "wheel_r", "wheel_s_t"};
+            case "bombard_cannon" -> new String[]{"wheel_l", "wheel_r"};
             case "trebuchet" -> new String[]{"wheel_lf", "wheel_rf", "wheel_lb", "wheel_rb"};
             case "oil_smithy" -> new String[]{"wheel_lf", "wheel_rf", "wheel_lb", "wheel_rb"};
             case "rocket_cart" -> new String[]{"wheel_l", "wheel_r"};
@@ -69,7 +69,7 @@ public final class SiegeModels {
             case "siege_onager" -> new String[]{"cloth_0"};
             case "scorpion" -> new String[]{"cloth_0"};
             case "heavy_scorpion" -> new String[]{"cloth_0"};
-            case "bombard_cannon" -> new String[]{"cloth_0"};
+            case "bombard_cannon" -> new String[0];
             case "trebuchet" -> new String[]{"cloth_0"};
             case "oil_smithy" -> new String[]{"cloth_0"};
             case "rocket_cart" -> new String[]{"cloth_0"};

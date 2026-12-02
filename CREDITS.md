@@ -46,3 +46,7 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - "Rich's Races: Wood Elves" (mod của richcareylol, GPLv3 theo trang CurseForge, tác giả cho phép dùng lại texture trong mod, đề nghị ghi công và gửi link khi phát hành): skin `woodelf_male_2` (đã đổi tay slim sang tay thường) làm `elf_warden.png`. Texture của họ được chỉnh từ hai skin của tunatotumble (https://www.planetminecraft.com/skin/elf-d-6157060/) và leawyantha (https://www.minecraftskins.com/skin/22652895/wood-elf/).
 - "Woodland Elf" (Planet Minecraft) của Braintous, https://www.planetminecraft.com/skin/woodland-elf/ (skin công khai cho tải): làm `elf_ranger.png` (đổi từ 64x32 sang 64x64, chi trái lật từ chi phải).
 - Skin "Woodland Elf" thứ hai (https://www.planetminecraft.com/skin/woodland-elf-2137287/): tác giả The_Villager theo lời người dùng; chưa dùng trong mod.
+
+## v605: Wagon Cannon (Bombard Cannon, Human)
+- "Minecraft - Wagon Cannon (Free)" của Mr.Chilly, https://sketchfab.com/3d-models/minecraft-wagon-cannon-free-a2b7adacddf647cab2f8d12c75df5d64 . Tác giả để tải miễn phí nhưng KHÔNG ghi giấy phép bằng văn bản (file tải về tên "Minecraft - Old Cannon"). Dùng theo quyết định của chủ dự án; giấy phép chưa rõ, nếu tác giả yêu cầu gỡ thì thay model.
+- Dữ liệu gốc ở `tools/art_human/wagon_cannon/`, chuyển sang Java bằng `tools/gen_wagon_cannon.py` (không sửa pixel texture 128x128).

@@ -2809,3 +2809,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v604: giọng nói theo phe
 - Human: toàn bộ tiếng Villager (trừ Wolf = tiếng Wolf; Iron Golem cũng dùng tiếng Villager theo yêu cầu). Nomad: họ Illager (cung / nỏ / Slave = Pillager, cận chiến = Vindicator, Summoner / Field Medic = Evoker, Ram = Ravager). Horde: tiếng mob gốc từng con, Zombie Worker = Zombie Villager. Lính chưa rõ phe giữ bảng cũ theo id.
 - Chưa nghe trong game: cần thử từng phe có đúng giọng không (ambient mỗi ~16 giây khi không có mục tiêu).
+
+## v605: Bombard Cannon dùng model Wagon Cannon (Mr.Chilly)
+- Thay model Bombard Cannon (Human) bằng Wagon Cannon: 98 cube, texture 128x128 riêng (`wagon_cannon.png`), bánh xe quay theo quãng đường, nòng giật lùi khi bắn. Không còn bánh nhỏ và cờ đội màu.
+- Chưa xem trong game: hướng nòng (đã tính nòng ở -z = phía trước), kích thước so với lính, độ giật, bóng đổ, ảnh icon/portrait cũ vẫn là TNT.
+- Giấy phép model chưa rõ (xem CREDITS.md).
