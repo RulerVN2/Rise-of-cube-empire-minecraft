@@ -113,9 +113,11 @@ Trạng thái: chỉ là ý tưởng, chưa làm. Người dùng gửi gói "Orc
 - Định dạng dành cho server Spigot: ModelEngine + MythicMobs + MCPets (file .yml và resourcepack `modelengine`). Không phải mod Forge, nên không dùng thẳng được; muốn dùng phải mở .bbmodel trong Blockbench rồi xuất sang model Java của Forge và tự viết animation / renderer (như AoeUnitRenderer hiện có).
 - Tên tác giả trong file MythicMobs: "samus2002". Có thêm dòng "User: Twillight_L1" (nhiều khả năng là dấu của người tải).
 
-### Giấy phép: chưa xác minh
-- Gói không kèm giấy phép. 9Minecraft chỉ là trang đăng lại, việc "công khai" ở đó không phải là cho phép dùng lại trong mod khác.
-- Trước khi dùng cần: tìm bài gốc của samus2002 (hoặc nơi đăng đầu tiên) để đọc điều khoản, hoặc hỏi xin phép tác giả. Nếu được phép thì ghi công trong CREDITS.md. Nếu không rõ thì không đưa vào mod.
+### Giấy phép: gói này là hàng bán, KHÔNG dùng (cập nhật 02/12/2026)
+- Nguồn gốc tìm được: https://mcmodels.net/model/orc-pack , cửa hàng "SamusDev", giá 34,99 USD, không có bản miễn phí. Nội dung khớp gói người dùng gửi (Minion, Warrior, Archer, Giant, King, Boar, kèm resource pack và âm thanh).
+- Trang bán không nêu điều khoản dùng lại hay phát hành lại. Bản trên 9Minecraft là bản đăng lại (không phải kênh chính thức của tác giả), nên không đủ làm cơ sở xin phép.
+- Kết luận: không đưa model, texture hay âm thanh của gói này vào mod. Muốn dùng phải mua hoặc xin phép bằng văn bản từ SamusDev (mod này GPL-3.0 và có thể công khai nên phải hỏi rõ điều khoản).
+- Hướng thay thế cho phe Orc: tự vẽ trên khung vanilla (Vindicator, Piglin, Iron Golem phủ da xanh, Ravager làm thú cưỡi) hoặc tìm model CC BY.
 
-### Gợi ý ánh xạ nếu dùng được
+### Gợi ý ánh xạ (chỉ khi có giấy phép hợp lệ)
 Minion = tier 1, Warrior = bộ binh, Archer = cung / nỏ thủ, Shield = vật phẩm khiên, Giant = tank, Boar = kỵ binh, King = đơn vị hero / cuối cùng. Cần cân nhắc: model lớn nên đặt hitbox và tỉ lệ cho đơn vị cho hợp.
