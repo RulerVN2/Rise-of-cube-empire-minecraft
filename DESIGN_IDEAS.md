@@ -77,7 +77,8 @@ Nguyên tắc: chỉ lấy cảm hứng chủ đề, không copy asset Twilight 
 | Elf Cavalry | Horse có sẵn | Kỵ binh nặng |
 | Druid | Witch hoặc Evoker | Hồi máu |
 | Shadow Mage | Illusioner | Pháp sư tầm trung, gây choáng / làm chậm |
-| Treant | Iron Golem phủ rêu (texture vanilla), hoặc model CC BY bake sang cube | Tank lớn nhất, chống công trình |
+| Treant | **Ưu tiên:** model Treant của Wandering Orc (MIT theo trang dự án, chuyển sang cube Java); dự phòng: Iron Golem phủ rêu hoặc model CC BY bake sang cube | Tank lớn nhất, chống công trình |
+| Spriggan | Model Spriggan của Wandering Orc (MIT theo trang dự án, có animation cast / dig) | Pháp sư / hỗ trợ thần rừng, thay hoặc bổ sung Shadow Mage / Druid |
 | Sprite Scout | Allay hoặc Bee | Trinh sát bay, máu thấp |
 
 ### Công trình đề xuất
@@ -99,7 +100,7 @@ Elven Longbow, Forest Armor, Wolf Bond, Rite of Thorns (Treant), Sprite Swarm.
 
 ### Việc còn mở
 - Viết lại lớp tai nhọn cho Elf (cube nhỏ ở đầu).
-- Quyết định Treant: texture Iron Golem phủ rêu hay bake model CC BY.
+- Treant và Spriggan: dùng model Wandering Orc (xem mục riêng bên dưới, chỉ khi lấy đúng dòng bản quyền MIT của tác giả); phương án dự phòng là Iron Golem phủ rêu hoặc bake model CC BY.
 - Quyết định cơ chế Ẩn mình và Rừng ban phước có làm không.
 - Elf Gatherer cần skin tự vẽ trên khung Villager.
 - Chốt tên và bố cục công trình Elves, rồi mới đặt hàng bản vẽ.
