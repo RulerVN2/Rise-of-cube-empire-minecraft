@@ -51,7 +51,10 @@ public enum AreaKind {
     PORTAL("portal_core", "Nether Portal", false),
     // v621: Nether: Military Portal (huấn luyện hết quân như RoN) và Fortress (nghiên cứu)
     PORTAL_MILITARY("portal_military_core", "Military Portal", false),
-    FORTRESS("fortress_core", "Nether Fortress", false);
+    FORTRESS("fortress_core", "Nether Fortress", false),
+    HOGLIN_STABLE("hoglin_stable_core", "Hoglin Stable", false),
+    FLAME_SPIRE("flame_spire_core", "Flame Spire", false),
+    NETHER_HOUSE("nether_house_core", "Nether House", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */

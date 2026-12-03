@@ -82,7 +82,7 @@ public class PopData extends SavedData {
         MinecraftServer srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (srv == null) return 0;
         var td = com.aoe2mod.tech.PlayerTechData.get(srv);
-        return td.has(owner, "tent_expansion") || td.has(owner, "bone_housing") ? TENT_POP : 0;   // Nomad: Tent Expansion; The Horde: Bone Housing
+        return td.has(owner, "tent_expansion") || td.has(owner, "bone_housing") || td.has(owner, "nether_housing") ? TENT_POP : 0;   // Nomad: Tent Expansion; The Horde: Bone Housing
     }
 
     /** Giới hạn dân số thật sự (đã áp trần cứng trong config). */

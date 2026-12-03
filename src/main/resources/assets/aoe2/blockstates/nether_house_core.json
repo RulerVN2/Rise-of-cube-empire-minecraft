@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aoe2:block/nether_house_core"
+    }
+  }
+}

@@ -19,8 +19,8 @@ public final class EconBonuses {
     public static double gatherMult(Profession job, Set<String> t) {
         double m = 1.0D;
         switch (job) {
-            case LUMBERJACK -> { if (t.contains("sharpened_axes")) m += 0.25D; if (t.contains("rotwood_axes")) m += 0.20D; }
-            case GOLD_MINER -> { if (t.contains("deep_picks")) m += 0.25D; }
+            case LUMBERJACK -> { if (t.contains("sharpened_axes")) m += 0.25D; if (t.contains("charred_axes")) m += 0.25D; if (t.contains("rotwood_axes")) m += 0.20D; }
+            case GOLD_MINER -> { if (t.contains("deep_picks")) m += 0.25D; if (t.contains("gilded_picks")) m += 0.25D; }
             default -> { }
         }
         return m;

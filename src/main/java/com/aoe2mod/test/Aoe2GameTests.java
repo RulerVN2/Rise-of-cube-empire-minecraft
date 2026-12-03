@@ -1217,7 +1217,13 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal luyện Grunt");
         com.aoe2mod.civ.Civ nn = com.aoe2mod.civ.Civ.byId("nether"), hh = com.aoe2mod.civ.Civ.byId("human"), oo = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(nn.has("portal_military") && nn.has("fortress") && nn.has("piglin_grunt") && !hh.has("piglin_grunt") && !oo.has("fortress") && !hh.has("portal_military"), "Nether-only buildings/units");
-        for (String bid : new String[]{"fortress", "portal_military"}) {
+        for (String tid : new String[]{"hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "ghast_summoning", "wither_rites", "nether_housing"}) {
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(tid) != null && nn.has(tid) && !hh.has(tid) && !oo.has(tid), "tech Nether " + tid);
+        }
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of())
+                && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of("ghast_summoning")), "Ghast cần Ghast Summoning");
+        for (String bid : new String[]{"fortress", "portal_military", "hoglin_stable", "flame_spire", "nether_house", "portal_blue"}) {
+            h.assertTrue(nn.has(bid) && !hh.has(bid) && !oo.has(bid), "tòa Nether " + bid);
             var tpl = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.byId(bid), "nether");
             h.assertTrue(tpl.entries.size() > 100, "mẫu " + bid + " không tải được");
         }

@@ -55,6 +55,11 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     /** Món này ở toà này cần công nghệ chưa nghiên cứu (Huskarl ở Barracks cần Anarchy)? true = đang bị khoá, ẩn / từ chối. */
     public static boolean needsTech(AreaKind kind, String id, java.util.Set<String> techs) {
         if (kind == AreaKind.SWAMP_NEST && id.equals("spider_jockey")) return !techs.contains("spider_jockeys");     // RoN: Spider Jockeys phải nghiên cứu
+        if (kind == AreaKind.PORTAL_MILITARY) {                                           // v622: RoN: mỗi công trình nghiên cứu mở một đơn vị
+            if (id.equals("hoglin_rider")) return !techs.contains("hoglin_cavalry");
+            if (id.equals("ghast")) return !techs.contains("ghast_summoning");
+            if (id.equals("wither_skeleton")) return !techs.contains("wither_rites");
+        }
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 

@@ -23,7 +23,7 @@ public final class VanillaIcons {
         TECH.put("spider_jockeys", Items.SPIDER_EYE);
         TECH.put("rite_of_the_swarm", Items.ROTTEN_FLESH);  TECH.put("rite_of_the_blight", Items.WITHER_ROSE);   // v600: Horde dùng vật phẩm vanilla thay icon GPT
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
-        TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("warhorde_age", Items.CLOCK);
+        TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("hellfire_age", Items.CLOCK);  TECH.put("infernal_age", Items.CLOCK);  TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("warhorde_age", Items.CLOCK);
         TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
         TECH.put("plating", Items.IRON_CHESTPLATE);
@@ -89,7 +89,7 @@ public final class VanillaIcons {
         BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
         BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.BOW);
         BUILDING.put("guard_tower", Items.CROSSBOW);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
-        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_PLANKS);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
+        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_PLANKS);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
         BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde
         BUILDING.put("swamp_nest", Items.SLIME_BALL);

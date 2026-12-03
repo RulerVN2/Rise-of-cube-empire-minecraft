@@ -2882,3 +2882,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v621
 - Nether theo RoN: Military Portal huấn luyện hầu hết quân (Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast, Magma Cube); Central Portal huấn luyện Laborer + Grunt. Fortress (mẫu Nether Castle V3) là công trình Age 2, chưa có công nghệ. Chưa chạy trong game.
+
+## v622
+- Nether nối nốt: Hoglin Stable (mở Hoglin Rider), Flame Spire (mở Ghast), Nether House (+10 dân số), Warped Portal (nhà ở), Fortress mở Wither Skeleton; Age Hellfire/Infernal; Charred Axes / Gilded Picks (+25

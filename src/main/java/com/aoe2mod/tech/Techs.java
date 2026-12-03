@@ -78,6 +78,15 @@ public final class Techs {
         eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 100, 50, 30, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
         mil(AreaKind.SWAMP_NEST, "spider_jockeys", 1, 0, 200, 150, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider ở Swamp Nest
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
+        // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
+        age("hellfire_age", 0, 1, 0, 275, 100, 60);
+        age("infernal_age", 1, 2, 0, 550, 300, 90);
+        eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Laborer chặt gỗ +25%
+        eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Laborer đào vàng +25%
+        mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 150, 100, 45, null);        // mở Hoglin Rider
+        mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 200, 150, 60, null);          // mở Ghast
+        mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 200, 200, 60, null);                // mở Wither Skeleton
+        eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 150, 50, 40, null);          // +10 dân số
         // Nomad
         eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 75, 50, 30, null);
         smith("honed_axes", 1, 0, 100, 40, null);
@@ -145,7 +154,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> true;
             default -> false;
         };
     }
@@ -155,7 +164,7 @@ public final class Techs {
         return switch (k) {
             case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST -> 1;
             case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
-            case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
+            case WATCH_TOWER, STONE_WALL, STONE_GATE, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> 1;
             case FORTIFIED_WALL -> 2;
             case KEEP, FORTRESS -> 2;
             default -> 0;
