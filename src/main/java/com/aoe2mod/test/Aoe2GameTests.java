@@ -1447,7 +1447,7 @@ public class Aoe2GameTests {
         gyro.setNoGravity(true);
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
         archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        archer.setStance(com.aoe2mod.unit.UnitStance.DEFENSIVE);       // v634: AGGRESSIVE tự đổi mục tiêu sang DummyTarget của test bên cạnh; DEFENSIVE giữ đúng mục tiêu được chỉ định
         archer.setTarget(gyro);
         h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()
                 + " | cung thủ sống=" + archer.isAlive() + " target=" + archer.getTarget() + " khoảng cách=" + archer.distanceTo(gyro) + " mũi tên quanh=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
