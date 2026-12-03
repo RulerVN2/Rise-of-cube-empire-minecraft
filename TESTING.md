@@ -2980,3 +2980,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v647
 - Hai test mô phỏng thật: `netherStartBaseOpensZoneAndConverts` (dựng Central Portal bằng buildInstantly như điểm xuất phát, kiểm vùng, đổi cát, luật xây) và `gloomDarkensGround`. Chưa chạy trên client.
+
+## v649
+- Nguyên nhân thật của "Nether không xây được": vùng Nether bắt đầu bán kính 6 nhưng Central Portal rộng 16x15 nên cả vùng nằm dưới chân công trình. Nay bán kính đầu 18, tối đa 40, lớn thêm 1 block mỗi 3 giây. Hai test v646 sửa lại để dùng mặt đất thật của thế giới thử nghiệm (khu test nằm sâu dưới mặt đất nên getHeight trả về mặt đất ở trên). Chưa chạy client.

@@ -1418,22 +1418,23 @@ public class Aoe2GameTests {
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
         var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(46);
         var nn = com.aoe2mod.civ.Civ.byId("nether");
-        for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++) {
-            lv.setBlock(origin.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
-            for (int dy = 0; dy < 24; dy++) lv.setBlock(origin.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-        }
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, com.aoe2mod.building.Building.CENTRAL_PORTAL, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         boolean opened = com.aoe2mod.game.NetherZone.inZone(server, owner, origin.offset(3, 0, 0));
+        // mặt đất thật của thế giới thử nghiệm nằm cao hơn khu test: đặt một khối cát lên đúng mặt đất tại cột cách lõi 11 block rồi cho vùng quét qua
+        int fx = origin.getX() + 11, fz = origin.getZ();
+        int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz) - 1;
+        var col = new net.minecraft.core.BlockPos(fx, top, fz);
+        lv.setBlock(col, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
         int n = com.aoe2mod.game.NetherZone.convert(lv, origin, 9, 12);
-        var far = origin.offset(11, -1, 0);
-        boolean converted = lv.getBlockState(far).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
-        String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(4, 0, 0));
+        boolean converted = lv.getBlockState(col).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
+        String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(14, 0, 0));
         String ruleOut = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(9000, 0, 0));
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
         h.assertTrue(opened, "Central Portal dựng như điểm xuất phát phải mở vùng Nether");
-        h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(far) + ", origin.y=" + origin.getY() + " getHeight=" + lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, far.getX(), far.getZ()) + " inside=" + com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, far) + " chunk=" + lv.hasChunkAt(far) + ")");
-        h.assertTrue(ruleIn == null, "trong vùng phải xây được Military Portal: " + ruleIn);
+        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "vùng đầu phải rộng hơn chân Central Portal để còn chỗ xây");
+        h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(col) + ")");
+        h.assertTrue(ruleIn == null, "trong vùng phải xây được Military Portal cách lõi 14 block: " + ruleIn);
         h.assertTrue("nether_zone".equals(ruleOut), "ngoài vùng phải bị từ chối: " + ruleOut);
         h.succeed();
     }
@@ -1443,14 +1444,15 @@ public class Aoe2GameTests {
     public static void gloomDarkensGround(GameTestHelper h) {
         var lv = h.getLevel();
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
-        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
-            lv.setBlock(origin.offset(dx, -1, dz), (dx & 1) == 0 ? net.minecraft.world.level.block.Blocks.SAND.defaultBlockState() : net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-            lv.setBlock(origin.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-        }
+        var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        var sandPos = new net.minecraft.core.BlockPos(origin.getX() + 2, lv.getHeight(T, origin.getX() + 2, origin.getZ()) - 1, origin.getZ());
+        var grassPos = new net.minecraft.core.BlockPos(origin.getX() + 3, lv.getHeight(T, origin.getX() + 3, origin.getZ()) - 1, origin.getZ());
+        lv.setBlock(sandPos, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
+        lv.setBlock(grassPos, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 5);
-        var a = lv.getBlockState(origin.offset(2, -1, 0)).getBlock();
-        var g = lv.getBlockState(origin.offset(3, -1, 0)).getBlock();
-        h.assertTrue(n > 40 && a != net.minecraft.world.level.block.Blocks.SAND && g != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "mặt đất phải tối đi (đã đổi " + n + ", cát->" + a + ", cỏ->" + g + ", origin.y=" + origin.getY() + " getHeight=" + lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX() + 2, origin.getZ()) + " inside=" + com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, origin.offset(2, -1, 0)) + ")");
+        var a = lv.getBlockState(sandPos).getBlock();
+        var g = lv.getBlockState(grassPos).getBlock();
+        h.assertTrue(n > 0 && a != net.minecraft.world.level.block.Blocks.SAND && g != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "mặt đất phải tối đi (đã đổi " + n + ", cát->" + a + ", cỏ->" + g + ")");
         h.succeed();
     }
 
