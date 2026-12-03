@@ -2885,3 +2885,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v622
 - Nether nối nốt: Hoglin Stable (mở Hoglin Rider), Flame Spire (mở Ghast), Nether House (+10 dân số), Warped Portal (nhà ở), Fortress mở Wither Skeleton; Age Hellfire/Infernal; Charred Axes / Gilded Picks (+25
+## v622
+- Nether nối nốt: Hoglin Stable (mở Hoglin Rider), Flame Spire (mở Ghast), Nether House (+10 dân số), Warped Portal (nhà ở), Fortress mở Wither Skeleton; Age Hellfire/Infernal; Charred Axes / Gilded Picks (+25 phần trăm). Chưa có NetherZone (vùng nền), chưa chạy trong game.
