@@ -275,7 +275,7 @@ public final class VanillaIcons {
 
     /** Máy công thành không có mặt: vật phẩm vanilla. */
     private static final Map<String, Item> SIEGE_ITEM = Map.of("bombard_cannon", Items.TNT, "corpse_wagon", Items.ZOMBIE_HEAD,
-            "mangonel", Items.DISPENSER, "onager", Items.DISPENSER);
+            "mangonel", Items.DISPENSER, "onager", Items.DISPENSER, "wolf", Items.BONE);
 
     private static void part(GuiGraphics g, ResourceLocation t, int dx, int dy, int dw, int dh, int u, int v, int uw, int vh, int tw, int th) {
         g.blit(t, dx, dy, dw, dh, (float) u, (float) v, uw, vh, tw, th);

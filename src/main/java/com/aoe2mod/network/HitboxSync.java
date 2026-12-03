@@ -62,10 +62,10 @@ public final class HitboxSync {
         List<Box> boxes = new ArrayList<>();
         for (OwnedBlockEntity be : AreaRegistry.all(level)) {
             AABB b = be.isRemoved() ? null : be.hitbox();
-            if (b != null && boxes.size() < 400) boxes.add(new Box(be.getBlockPos(), b, false, be.getOwner(), be.getHp() / Math.max(1F, be.getMaxHp())));
+            if (b != null && boxes.size() < 1500) boxes.add(new Box(be.getBlockPos(), b, false, be.getOwner(), be.getHp() / Math.max(1F, be.getMaxHp())));
         }
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(level)) {
-            if (boxes.size() < 400) boxes.add(new Box(s.getBlockPos(), s.area(), true, s.getOwner()));
+            if (boxes.size() < 1500) boxes.add(new Box(s.getBlockPos(), s.area(), true, s.getOwner()));
         }
         return new Msg(boxes);
     }
@@ -90,7 +90,7 @@ public final class HitboxSync {
         }
 
         static Msg decode(FriendlyByteBuf buf) {
-            int n = Math.min(buf.readVarInt(), 400);
+            int n = Math.min(buf.readVarInt(), 1500);
             List<Box> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 BlockPos core = buf.readBlockPos();

@@ -1355,6 +1355,7 @@ public class Aoe2GameTests {
         for (var e : found.entrySet()) {
             try (var r = e.getValue().openAsReader()) {
                 var pal = com.google.gson.JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("palette");
+                if (pal == null) continue;
                 for (var el : pal) {
                     String st = el.getAsString();
                     try { net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), st, false); }

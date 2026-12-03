@@ -2949,3 +2949,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v638
 - Sửa từ latest.log của bạn: (1) central_portal.json có 4 block đầu lâu Wither Skeleton dùng thuộc tính `powered` không tồn tại ở 1.20.1 nên bị bỏ khi dựng: đã bỏ `powered=...`; (2) Dark Tower thiếu icon (`textures/gui/bicon/dark_tower.png` FileNotFound): dùng icon vật phẩm vanilla (Soul Lantern) như các công trình Nether khác; (3) tên dân làng: Human "Peasant" -> "Villager", Nomad "Slave" -> "Pillager" (đúng skin đang dùng). Cảnh báo khác trong log (texture thiếu của zombie_brute_*#inventory, goat horn sound, texture war_engineer_helmet_overlay 120x120) chưa sửa, không ảnh hưởng chơi.
 - Test mới templatesParseAndWorkerNames: mọi palette trong data/aoe2/buildings/*.json phải parse được bằng BlockStateParser.
+
+## v639
+- Sửa test `templatesParseAndWorkerNames` (bỏ qua JSON không có palette).
+- RtsUse không còn từ chối khi người chơi cách điểm bấm > 160 block (camera sát biên bản đồ không kéo được người chơi lại gần); danh sách hitbox gửi cho client tăng 400 → 1500.
+- Wolf có icon riêng (xương) thay vì thẻ summoner.
+- Chưa chạy trong game; nguyên nhân gốc của lỗi "không select được gần border" chưa xác nhận bằng log.

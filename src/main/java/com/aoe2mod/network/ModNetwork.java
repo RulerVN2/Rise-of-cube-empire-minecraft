@@ -685,7 +685,7 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null || com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) return;
-                if (p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) > 160.0D * 160.0D) return;
+                if (!p.level().hasChunkAt(m.pos)) return;                                  // v639: bỏ giới hạn 160 block theo người chơi (camera sát biên bản đồ không đưa được người chơi lại gần); chủ công trình vẫn được kiểm bên dưới
                 net.minecraft.core.BlockPos best = null;
                 double bestD = Double.MAX_VALUE;
                 for (com.aoe2mod.economy.AreaKind kind : com.aoe2mod.economy.AreaKind.values()) {
