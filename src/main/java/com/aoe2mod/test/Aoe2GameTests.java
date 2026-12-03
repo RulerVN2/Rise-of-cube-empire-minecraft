@@ -1382,6 +1382,22 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v644: Town Center có sẵn (không qua onBuilt) vẫn tạo vùng Gloom sau heal. */
+    @GameTest(template = EMPTY, batch = "v644_gloom")
+    public static void gloomHealsExistingTownCenter(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var rel = new net.minecraft.core.BlockPos(2, 2, 2);
+        var abs = h.absolutePos(rel);
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(44);
+        h.setBlock(rel, com.aoe2mod.registry.ModBlocks.AREAS.get(com.aoe2mod.building.Building.TOWN_CENTER.core).get().defaultBlockState());
+        if (h.getLevel().getBlockEntity(abs) instanceof com.aoe2mod.block.OwnedBlockEntity be) be.setOwner(owner);
+        com.aoe2mod.game.GloomZone.heal(h.getLevel());
+        boolean ok = com.aoe2mod.game.GloomZone.inGloom(server, owner, abs.getX() + 10, abs.getZ());
+        com.aoe2mod.game.GloomZone.removeAt(server, abs);
+        h.assertTrue(ok, "Town Center có sẵn phải mở vùng Gloom bán kính 24");
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {

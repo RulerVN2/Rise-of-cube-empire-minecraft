@@ -2968,3 +2968,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v643
 - Vùng Nether: Central Portal có sẵn (không đi qua BuildingPlacement) trước đây không đăng ký vùng nên mọi công trình Nether bị từ chối "nether_zone". Nay `NetherZone.heal` đăng ký bù khi kiểm luật và mỗi 5 giây; thêm vòng lửa linh hồn ở mép vùng. Test `netherZoneHealsExistingPortal`. Chưa chạy game.
+
+## v644
+- Gloom của Horde: Town Center / Crypt có sẵn không đăng ký vùng (cùng lỗi Nether v643) nên lính Horde bị trừ giáp suốt; thêm `GloomZone.heal`. Vòng khói chỉ hiện cho người chơi Horde. Test `gloomHealsExistingTownCenter`. Chưa chạy game.

@@ -97,6 +97,23 @@ public class GloomZone extends SavedData {
         d.setDirty();
     }
 
+    /** v644: Town Center / Crypt có sẵn (điểm xuất phát, scenario) chưa đi qua onBuilt thì mở vùng bù; cùng lỗi với NetherZone ở v643: lính Horde ngoài vùng bị trừ giáp mãi. */
+    public static void heal(ServerLevel level) {
+        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
+            if (be.isRemoved() || be.getOwner() == null) continue;
+            net.minecraft.world.level.block.Block blk = be.getBlockState().getBlock();
+            if (blk == com.aoe2mod.registry.ModBlocks.AREAS.get(Building.TOWN_CENTER.core).get()) onBuilt(level, be.getBlockPos(), Building.TOWN_CENTER, be.getOwner());
+            else if (blk == com.aoe2mod.registry.ModBlocks.AREAS.get(Building.CRYPT.core).get()) onBuilt(level, be.getBlockPos(), Building.CRYPT, be.getOwner());
+        }
+    }
+
+    /** Vùng này có thuộc người chơi Horde đang online không (vòng khói chỉ hiện cho Horde, không hiện ở Town Center của phe khác). */
+    private static boolean hordeOwner(MinecraftServer server, Zone z) {
+        if (z.owner == null) return false;
+        var p = server.getPlayerList().getPlayer(z.owner);
+        return p != null && "horde".equals(com.aoe2mod.civ.CivData.getCiv(p).id);
+    }
+
     /** Test / dọn dẹp: bỏ vùng tại `pos`. */
     public static void removeAt(MinecraftServer server, BlockPos pos) {
         GloomZone d = get(server);
@@ -168,8 +185,9 @@ public class GloomZone extends SavedData {
                 if (ow.getBlockState(z.pos).getBlock() != com.aoe2mod.registry.ModBlocks.AREAS.get(z.core).get()) { it.remove(); dirty = true; }
             }
             if (dirty) d.setDirty();
+            heal(ow);
             update(ow, false);
-            if (server.getTickCount() % (CHECK_TICKS * 5) == 0) for (Zone z : d.zones) if (ow.hasChunkAt(z.pos)) ring(ow, z);
+            if (server.getTickCount() % (CHECK_TICKS * 5) == 0) for (Zone z : d.zones) if (ow.hasChunkAt(z.pos) && hordeOwner(server, z)) ring(ow, z);
         }
     }
 }
