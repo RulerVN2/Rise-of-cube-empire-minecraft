@@ -1108,6 +1108,7 @@
   "item.aoe2.palisade_wall": "Palisade Wall",
   "item.aoe2.bridge": "Bridge",
   "item.aoe2.portal": "Nether Portal",
+  "item.aoe2.central_portal": "Central Portal",
   "block.aoe2.portal_core": "Nether Portal",
   "gui.aoe2.train.title.portal_core": "Nether Portal",
   "block.aoe2.bridge_core": "Bridge Deck",

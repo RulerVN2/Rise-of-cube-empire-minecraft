@@ -1220,13 +1220,14 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void netherCivBasics(GameTestHelper h) {
         com.aoe2mod.civ.Civ n = com.aoe2mod.civ.Civ.byId("nether");
-        h.assertTrue(n != null && n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether chỉ có đồ cơ bản");
+        h.assertTrue(n != null && n.has("central_portal") && !n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether chỉ có đồ cơ bản");
         h.assertTrue(!n.playable, "Nether chưa chơi được");
         h.assertTrue(n.has("portal") && !com.aoe2mod.civ.Civ.byId("human").has("portal") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal") && !com.aoe2mod.civ.Civ.byId("horde").has("portal"), "Portal chỉ của Nether");
         h.assertTrue(com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.WOOD) && com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.GOLD), "Portal phải nhận gỗ + vàng");
-        var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.TOWN_CENTER, "nether");
-        h.assertTrue(t.entries.size() > 150, "mẫu Portal Nether không tải được: " + t.entries.size());
-        for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "ô lõi (5,0,5) phải trống");
+        var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.CENTRAL_PORTAL, "nether");
+        h.assertTrue(t.entries.size() > 600, "mẫu Central Portal không tải được: " + t.entries.size());
+        for (var e : t.entries) h.assertTrue(!(e.x() == 8 && e.y() == 0 && e.z() == 7), "ô lõi (8,0,7) phải trống");
+        h.assertTrue(com.aoe2mod.building.Building.townCenterFor(n) == com.aoe2mod.building.Building.CENTRAL_PORTAL && com.aoe2mod.building.Building.townCenterFor(com.aoe2mod.civ.Civ.byId("human")) == com.aoe2mod.building.Building.TOWN_CENTER, "Town Center theo civ");
         h.succeed();
     }
 

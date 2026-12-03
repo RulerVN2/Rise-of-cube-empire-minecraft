@@ -50,7 +50,7 @@ public final class ScenarioStart {
             }
             UUID owner = ScenarioData.ownerOf(server, p.slot);
             BuildingPlacement.buildInstantly(ow, origin, b, rot, owner, sc.player(p.slot).color.ordinal());
-            if (b == Building.TOWN_CENTER) tcSlots.add(p.slot);
+            if (b.core == com.aoe2mod.economy.AreaKind.TOWN_CENTER) tcSlots.add(p.slot);
         }
         return tcSlots;
     }

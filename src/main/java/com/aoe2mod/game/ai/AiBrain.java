@@ -176,7 +176,7 @@ public final class AiBrain {
     private void assignBuilders(ServerLevel lv, List<VillagerUnit> vils, List<ConstructionSiteBlockEntity> sites) {
         for (ConstructionSiteBlockEntity s : sites) {
             BlockPos p = s.getBlockPos();
-            int need = level.buildersPerSite() + (s.building() == Building.TOWN_CENTER ? 1 : 0);
+            int need = level.buildersPerSite() + (s.building().core == com.aoe2mod.economy.AreaKind.TOWN_CENTER ? 1 : 0);
             int have = 0;
             for (VillagerUnit v : vils) if (p.equals(v.getBuildSite())) have++;
             while (have < need) {
@@ -429,7 +429,7 @@ public final class AiBrain {
                 double a = a0 + k * Math.PI * 2.0D / steps;
                 int x = near.getX() + (int) Math.round(Math.cos(a) * r), z = near.getZ() + (int) Math.round(Math.sin(a) * r);
                 if (!lv.hasChunkAt(new BlockPos(x, near.getY(), z))) { why.merge("chunk", 1, Integer::sum); continue; }
-                if (home != null && b != Building.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // sân trước Town Center để trống
+                if (home != null && b.core != com.aoe2mod.economy.AreaKind.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // sân trước Town Center để trống
                 int y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 Rotation rot = rots[Math.floorMod((int) Math.round((Math.atan2(home.getZ() - z, home.getX() - x) / (Math.PI / 2.0D))), 4)];
                 for (int dy : new int[]{0, -1, 1}) {

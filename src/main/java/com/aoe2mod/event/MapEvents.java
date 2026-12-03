@@ -105,7 +105,7 @@ public class MapEvents {
     }
 
     private static void setUpStartAt(ServerLevel ow, ServerPlayer sp, BlockPos origin, Rotation rot, int resources) {
-        BuildingPlacement.buildInstantly(ow, origin, Building.TOWN_CENTER, rot, sp.getUUID(), CivData.getColor(sp).ordinal());
+        BuildingPlacement.buildInstantly(ow, origin, Building.townCenterFor(CivData.getCiv(sp)), rot, sp.getUUID(), CivData.getColor(sp).ordinal());
         com.aoe2mod.civ.Civ startCiv = CivData.getCiv(sp);
         boolean chinese = startCiv != null && "chinese".equals(startCiv.id);                 // Chinese: +3 dân làng nhưng -200 thức ăn, -50 gỗ
         for (int i = 0; i < START_VILLAGERS + (chinese ? 3 : 0); i++) OwnedBlockEntity.spawnTrained(ow, origin, sp, "villager");
@@ -207,7 +207,7 @@ public class MapEvents {
     public static void giveStartAiAt(ServerLevel ow, java.util.UUID owner, BlockPos origin, Rotation rot, int resources) {
         net.minecraft.server.MinecraftServer server = ow.getServer();
         com.aoe2mod.civ.PlayerColor color = com.aoe2mod.civ.Owners.color(server, owner);
-        BuildingPlacement.buildInstantly(ow, origin, Building.TOWN_CENTER, rot, owner, color.ordinal());
+        BuildingPlacement.buildInstantly(ow, origin, Building.townCenterFor(com.aoe2mod.civ.Owners.civ(server, owner)), rot, owner, color.ordinal());
         com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.Owners.civ(server, owner);
         for (int i = 0; i < START_VILLAGERS; i++) OwnedBlockEntity.spawnTrainedFor(ow, origin, owner, "villager", new net.minecraft.world.entity.Mob[1]);
         for (ResourceType t : ResourceType.values()) {

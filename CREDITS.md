@@ -66,3 +66,6 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - Icon thẻ triệu hồi Airship / Gyrodyne: texture item của Immersive Aircraft (GPL-3.0), 16x16.
 
 - **Villager Knight skins** (`vk_blue/red/green/purple.png`, Swordman và Knight của Villager): từ gói Fresh Animation của Annoying Villagers (pla_is_me; texture của MrLech, Blue_Hair030, Motschen, Unitypusheen, Hivane, Maximino, TheArix), dự án GPL-3.0. Giấy phép riêng của từng texture chưa xác minh, tạm theo giấy phép dự án.
+
+## Central Portal (Nether)
+`data/aoe2/buildings/central_portal.json`: mẫu "Nethergate" (bản Dark Nether 16x20x15, vật liệu Tuff đổi sang Blackstone) do người dùng cung cấp. **Tác giả gốc và giấy phép của mẫu chưa được xác nhận** — cần làm rõ trước khi phát hành. Đã đổi khối nether_portal thành kính tím (tránh dịch chuyển người chơi) và bỏ ô lõi.

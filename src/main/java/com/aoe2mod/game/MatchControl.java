@@ -563,7 +563,7 @@ public final class MatchControl {
         MatchData d = MatchData.get(server);
         if (!d.pendingTc.contains(sp.getUUID())) return;
         ServerLevel ow = server.overworld();
-        String why = com.aoe2mod.building.BuildingPlacement.check(ow, origin, com.aoe2mod.building.Building.TOWN_CENTER, rot);
+        String why = com.aoe2mod.building.BuildingPlacement.check(ow, origin, com.aoe2mod.building.Building.townCenterFor(com.aoe2mod.civ.CivData.getCiv(sp)), rot);
         if (why != null) {
             sp.displayClientMessage(Component.translatable("message.aoe2.custom.bad_spot"), true);
             return;
