@@ -1377,6 +1377,7 @@ public class Aoe2GameTests {
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         h.setBlock(rel, com.aoe2mod.registry.ModBlocks.AREAS.get(com.aoe2mod.building.Building.CENTRAL_PORTAL.core).get().defaultBlockState());
         if (h.getLevel().getBlockEntity(abs) instanceof com.aoe2mod.block.OwnedBlockEntity be) be.setOwner(owner);
+        com.aoe2mod.game.NetherZone.convert(h.getLevel(), abs, -1, 24);
         h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "Central Portal có sẵn phải mở vùng Nether");
         com.aoe2mod.game.NetherZone.removeAt(server, abs);
         h.succeed();
@@ -1427,6 +1428,8 @@ public class Aoe2GameTests {
         lv.setBlock(col, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
         int n = com.aoe2mod.game.NetherZone.convert(lv, origin, 9, 12);
         boolean converted = lv.getBlockState(col).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
+        String ruleBefore = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(14, 0, 0));
+        com.aoe2mod.game.NetherZone.convert(lv, origin, -1, 24);
         String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(14, 0, 0));
         String ruleOut = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(9000, 0, 0));
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
@@ -1434,7 +1437,8 @@ public class Aoe2GameTests {
         h.assertTrue(opened, "Central Portal dựng như điểm xuất phát phải mở vùng Nether");
         h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "vùng đầu phải rộng hơn chân Central Portal để còn chỗ xây");
         h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(col) + ")");
-        h.assertTrue(ruleIn == null, "trong vùng phải xây được Military Portal cách lõi 14 block: " + ruleIn);
+        h.assertTrue("nether_zone".equals(ruleBefore), "nền chưa đổi sang Nether thì chưa được xây: " + ruleBefore);
+        h.assertTrue(ruleIn == null, "nền đã đổi sang Nether thì xây được Military Portal cách lõi 14 block: " + ruleIn);
         h.assertTrue("nether_zone".equals(ruleOut), "ngoài vùng phải bị từ chối: " + ruleOut);
         h.succeed();
     }
@@ -1453,6 +1457,29 @@ public class Aoe2GameTests {
         var a = lv.getBlockState(sandPos).getBlock();
         var g = lv.getBlockState(grassPos).getBlock();
         h.assertTrue(n > 0 && a != net.minecraft.world.level.block.Blocks.SAND && g != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "mặt đất phải tối đi (đã đổi " + n + ", cát->" + a + ", cỏ->" + g + ")");
+        h.succeed();
+    }
+
+    /** v650: đất đổi sang Nether được ghi lại khối gốc và trả về khi vùng co lại (Central Portal bị phá). */
+    @GameTest(template = EMPTY, batch = "v650_restore")
+    public static void netherZoneRestoresGround(GameTestHelper h) {
+        var lv = h.getLevel();
+        var server = lv.getServer();
+        var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(47);
+        com.aoe2mod.game.NetherZone.register(lv, origin, owner);
+        var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        int fx = origin.getX() + 9, fz = origin.getZ();
+        var col = new net.minecraft.core.BlockPos(fx, lv.getHeight(T, fx, fz) - 1, fz);
+        lv.setBlock(col, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        com.aoe2mod.game.NetherZone.convert(lv, origin, 5, 12);
+        boolean converted = com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(col).getBlock());
+        var zone = com.aoe2mod.game.NetherZone.get(server).zones().stream().filter(z -> z.pos.equals(origin)).findFirst().orElse(null);
+        int left = zone == null ? -1 : com.aoe2mod.game.NetherZone.restoreSome(lv, zone, 1.0D);
+        var back = lv.getBlockState(col).getBlock();
+        com.aoe2mod.game.NetherZone.removeAt(server, origin);
+        h.assertTrue(zone != null && converted, "cỏ phải đổi sang khối Nether (vùng=" + zone + ")");
+        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "co vùng phải trả lại cỏ gốc, còn " + left + " khối, hiện là " + back);
         h.succeed();
     }
 

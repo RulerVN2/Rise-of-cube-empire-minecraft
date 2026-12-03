@@ -25,20 +25,24 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v623: vùng Nether quanh Central Portal (như Reign of Nether): bán kính 18 lớn dần tới 40 (1 block mỗi 3 giây), mặt đất trong vùng
- * biến thành đá Nether. Công trình Nether (trừ Central Portal, Portal nhỏ, Bridge) chỉ xây được trong vùng của chính chủ.
- * Mặt đất đã biến đổi KHÔNG tự trả lại khi Central Portal bị phá (chưa làm). Cây, nước và đất dưới công trình được giữ nguyên.
+ * v650: vùng Nether quanh Central Portal theo cơ chế Reign of Nether: bán kính 12 lớn dần tới 30 (0,4 block mỗi giây), mặt đất trong vùng đổi dần
+ * từng cột ngẫu nhiên (gần tâm đổi nhanh hơn) thành khối Nether. Công trình Nether (trừ Central Portal, Portal nhỏ, Bridge) chỉ xây được khi
+ * trên 80% cột nền của nó nằm trên khối Nether thật. Central Portal bị phá thì vùng co lại: đất đã đổi được trả về khối gốc đã ghi lại.
  */
 public class NetherZone extends SavedData {
     private static final String NAME = "aoe2_nether_zone";
-    public static final int MIN_RADIUS = 18, MAX_RADIUS = 40, GROW_TICKS = 60;        // v649: Central Portal rộng 16x15 nên vùng bán kính 6 nằm gọn dưới chân nó: không còn chỗ nào để xây
+    public static final int MIN_RADIUS = 12, MAX_RADIUS = 30, STEP_TICKS = 20;
+    public static final double GROW_PER_STEP = 0.4D, MIN_NETHER_PERCENT = 0.8D;
 
     public static final class Zone {
         public final BlockPos pos;
         @Nullable public final UUID owner;
-        public int radius;
+        public double range;
+        public boolean restoring;
+        public final java.util.Map<Long, Block> orig = new java.util.HashMap<>();
 
-        Zone(BlockPos pos, @Nullable UUID owner, int radius) { this.pos = pos; this.owner = owner; this.radius = radius; }
+        Zone(BlockPos pos, @Nullable UUID owner, double range) { this.pos = pos; this.owner = owner; this.range = range; }
+        public int radius() { return (int) range; }
     }
 
     private final List<Zone> zones = new ArrayList<>();
@@ -51,7 +55,14 @@ public class NetherZone extends SavedData {
         NetherZone d = new NetherZone();
         for (Tag t : tag.getList("zones", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
-            d.zones.add(new Zone(BlockPos.of(c.getLong("pos")), c.hasUUID("owner") ? c.getUUID("owner") : null, c.getInt("r")));
+            Zone z = new Zone(BlockPos.of(c.getLong("pos")), c.hasUUID("owner") ? c.getUUID("owner") : null, c.contains("range") ? c.getDouble("range") : c.getInt("r"));
+            z.restoring = c.getBoolean("restoring");
+            for (Tag ot : c.getList("orig", Tag.TAG_COMPOUND)) {
+                CompoundTag o = (CompoundTag) ot;
+                Block b = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation(o.getString("b")));
+                if (b != null) z.orig.put(o.getLong("p"), b);
+            }
+            d.zones.add(z);
         }
         return d;
     }
@@ -63,7 +74,16 @@ public class NetherZone extends SavedData {
             CompoundTag c = new CompoundTag();
             c.putLong("pos", z.pos.asLong());
             if (z.owner != null) c.putUUID("owner", z.owner);
-            c.putInt("r", z.radius);
+            c.putDouble("range", z.range);
+            c.putBoolean("restoring", z.restoring);
+            ListTag ol = new ListTag();
+            for (var e : z.orig.entrySet()) {
+                CompoundTag o = new CompoundTag();
+                o.putLong("p", e.getKey());
+                o.putString("b", String.valueOf(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(e.getValue())));
+                ol.add(o);
+            }
+            c.put("orig", ol);
             l.add(c);
         }
         tag.put("zones", l);
@@ -78,12 +98,12 @@ public class NetherZone extends SavedData {
         if (d.zones.removeIf(z -> z.pos.equals(pos))) d.setDirty();
     }
 
-    /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính 6. */
+    /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính MIN_RADIUS. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner) {
         NetherZone d = get(level.getServer());
         for (Zone z : d.zones) if (z.pos.equals(pos)) return;
         d.zones.add(new Zone(pos.immutable(), owner, MIN_RADIUS));
-        int n = convert(level, pos, -1, MIN_RADIUS);
+        int n = convert(level, pos, -1, MIN_RADIUS, 1.0D);
         org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] Nether zone opened at {} (owner {}), converted {} ground blocks", Aoe2Mod.BUILD, pos, owner, n);
         d.setDirty();
     }
@@ -96,18 +116,53 @@ public class NetherZone extends SavedData {
         for (Zone z : get(server).zones) {
             if (owner != null && z.owner != null && !owner.equals(z.owner)) continue;
             long dx = pos.getX() - z.pos.getX(), dz = pos.getZ() - z.pos.getZ();
-            if (dx * dx + dz * dz <= (long) z.radius * z.radius) return true;
+            if (!z.restoring && dx * dx + dz * dz <= z.range * z.range) return true;
         }
         return false;
     }
 
-    /** null = đặt được; "nether_zone" nếu công trình của phe Nether nằm ngoài vùng Nether của chủ. */
+    /** Khối Nether mà vùng tạo ra (và khối Nether tự nhiên): nền hợp lệ cho công trình Nether. */
+    public static boolean isNetherGround(Block b) {
+        return b == Blocks.NETHERRACK || b == Blocks.CRIMSON_NYLIUM || b == Blocks.WARPED_NYLIUM || b == Blocks.SOUL_SAND || b == Blocks.SOUL_SOIL
+                || b == Blocks.BLACKSTONE || b == Blocks.BASALT || b == Blocks.MAGMA_BLOCK || b == Blocks.NETHER_BRICKS || b == Blocks.GILDED_BLACKSTONE;
+    }
+
+    /** Tỉ lệ cột nền (bỏ cột dưới công trình khác và cột nước) nằm trên khối Nether khi đặt công trình `b` với lõi tại `origin`; thử cả hai hướng xoay, lấy hướng tốt hơn. */
+    public static double netherShare(ServerLevel level, Building b, BlockPos origin) {
+        double best = 0.0D;
+        for (int rot = 0; rot < 2; rot++) {
+            int w = rot == 0 ? b.width : b.depth, d = rot == 0 ? b.depth : b.width;
+            int good = 0, total = 0;
+            for (int dx = -(w / 2); dx < w - w / 2; dx++) {
+                for (int dz = -(d / 2); dz < d - d / 2; dz++) {
+                    int x = origin.getX() + dx, z = origin.getZ() + dz;
+                    BlockPos probe = new BlockPos(x, origin.getY(), z);
+                    if (!level.hasChunkAt(probe)) { total++; continue; }
+                    BlockPos g = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                    if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, g)) continue;
+                    BlockState st = level.getBlockState(g);
+                    if (!st.getFluidState().isEmpty()) continue;
+                    total++;
+                    if (isNetherGround(st.getBlock())) good++;
+                }
+            }
+            if (total > 0) best = Math.max(best, (double) good / total);
+        }
+        return best;
+    }
+
+    /** null = đặt được; "nether_zone" nếu nền của công trình phe Nether chưa đủ khối Nether (cần trên 80%). */
     @Nullable
     public static String rule(MinecraftServer server, @Nullable com.aoe2mod.civ.Civ civ, @Nullable UUID owner, Building b, BlockPos origin) {
         if (civ == null || !"nether".equals(civ.id) || exempt(b)) return null;
-        if (!inZone(server, owner, origin)) heal(server.overworld());
-        if (!inZone(server, owner, origin)) org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}), zones={}", Aoe2Mod.BUILD, b.id, origin, owner, get(server).zones.size());                       // v643: Central Portal có sẵn (điểm xuất phát, scenario) chưa từng đăng ký vùng
-        return inZone(server, owner, origin) ? null : "nether_zone";
+        ServerLevel ow = server.overworld();
+        boolean any = false;
+        for (Zone z : get(server).zones) if (owner == null || z.owner == null || owner.equals(z.owner)) { any = true; break; }
+        if (!any) heal(ow);                                                                // v643: Central Portal có sẵn chưa đăng ký vùng
+        double share = netherShare(ow, b, origin);
+        if (share > MIN_NETHER_PERCENT) return null;
+        org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}): {}% nền là khối Nether, cần trên {}%", Aoe2Mod.BUILD, b.id, origin, owner, (int) (share * 100), (int) (MIN_NETHER_PERCENT * 100));
+        return "nether_zone";
     }
 
     /** v643: mọi Central Portal đang nạp mà chưa có vùng thì mở vùng cho nó (log thật: Central Portal có từ đầu ván không bao giờ gọi register nên không xây được gì). */
@@ -122,23 +177,31 @@ public class NetherZone extends SavedData {
 
     /** Vòng lửa linh hồn ở mép vùng để người chơi thấy vùng được xây. */
     private static void ring(ServerLevel level, Zone z) {
-        int n = Math.max(24, z.radius * 2);
+        int n = Math.max(24, z.radius() * 2);
         for (int i = 0; i < n; i++) {
             double a = Math.PI * 2 * i / n;
-            double x = z.pos.getX() + 0.5D + Math.cos(a) * z.radius, zz = z.pos.getZ() + 0.5D + Math.sin(a) * z.radius;
+            double x = z.pos.getX() + 0.5D + Math.cos(a) * z.range, zz = z.pos.getZ() + 0.5D + Math.sin(a) * z.range;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(zz));
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.2D, zz, 1, 0.0D, 0.05D, 0.0D, 0.0D);
         }
     }
 
-    /** Biến mặt đất của các cột có lo < khoảng cách <= hi quanh `c` thành khối Nether (lo = -1: gồm cả tâm). */
-    public static int convert(ServerLevel level, BlockPos c, int lo, int hi) {
+    @Nullable
+    private static Zone zoneAt(MinecraftServer server, BlockPos c) {
+        for (Zone z : get(server).zones) if (z.pos.equals(c)) return z;
+        return null;
+    }
+
+    /** Đổi mặt đất các cột có lo < khoảng cách <= hi quanh `c` sang khối Nether; mỗi cột đổi với xác suất chance * (1 - d²/MAX²) (chance >= 1: đổi hết). Ghi lại khối gốc để trả khi vùng co lại. */
+    public static int convert(ServerLevel level, BlockPos c, int lo, int hi, double chance) {
         int done = 0;
         RandomSource rnd = level.getRandom();
+        Zone zone = zoneAt(level.getServer(), c);
         for (int dx = -hi; dx <= hi; dx++) {
             for (int dz = -hi; dz <= hi; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
                 if (d > hi || d <= lo) continue;
+                if (chance < 1.0D && rnd.nextDouble() > chance * Math.max(0.15D, 1.0D - d * d / ((double) MAX_RADIUS * MAX_RADIUS))) continue;
                 int x = c.getX() + dx, z = c.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
@@ -148,6 +211,7 @@ public class NetherZone extends SavedData {
                 if (!s.getFluidState().isEmpty()) continue;
                 Block to = target(s.getBlock(), rnd);
                 if (to == null) continue;
+                if (zone != null) zone.orig.putIfAbsent(p.asLong(), s.getBlock());
                 level.setBlock(p, to.defaultBlockState(), 2);
                 done++;
                 BlockPos up = p.above();
@@ -155,6 +219,26 @@ public class NetherZone extends SavedData {
             }
         }
         return done;
+    }
+
+    /** Test / cưỡng bức: đổi hết mọi cột trong bán kính (không ngẫu nhiên). */
+    public static int convert(ServerLevel level, BlockPos c, int lo, int hi) { return convert(level, c, lo, hi, 1.0D); }
+
+    /** Trả `fraction` (0..1) số cột đã đổi về khối gốc; trả về số cột còn lại. Chỉ trả cột vẫn là khối Nether và không nằm dưới công trình. */
+    public static int restoreSome(ServerLevel level, Zone z, double fraction) {
+        RandomSource rnd = level.getRandom();
+        Iterator<java.util.Map.Entry<Long, Block>> it = z.orig.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            if (fraction < 1.0D && rnd.nextDouble() > fraction) continue;
+            BlockPos p = BlockPos.of(e.getKey());
+            if (level.hasChunkAt(p)) {
+                BlockState cur = level.getBlockState(p);
+                if (isNetherGround(cur.getBlock()) && !com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) level.setBlock(p, e.getValue().defaultBlockState(), 2);
+            }
+            it.remove();
+        }
+        return z.orig.size();
     }
 
     @Nullable
@@ -178,18 +262,23 @@ public class NetherZone extends SavedData {
         public static void onTick(TickEvent.ServerTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-            if (server == null || server.getTickCount() % 20 != 0) return;
+            if (server == null || server.getTickCount() % STEP_TICKS != 0) return;
             ServerLevel ow = server.overworld();
             NetherZone d = get(server);
-            for (Zone z : d.zones) if (ow.hasChunkAt(z.pos) && server.getTickCount() % 60 == 0) ring(ow, z);      // v643: hiện viền vùng Nether
-            if (server.getTickCount() % GROW_TICKS != 0) return;
             heal(ow);
             boolean dirty = false;
             for (Iterator<Zone> it = d.zones.iterator(); it.hasNext(); ) {
                 Zone z = it.next();
                 if (!ow.hasChunkAt(z.pos)) continue;
-                if (!(ow.getBlockState(z.pos).getBlock() == com.aoe2mod.registry.ModBlocks.AREAS.get(Building.CENTRAL_PORTAL.core).get())) { it.remove(); dirty = true; continue; }   // Central Portal đã bị phá
-                if (z.radius < MAX_RADIUS) { z.radius++; convert(ow, z.pos, z.radius - 1, z.radius); dirty = true; }
+                if (!z.restoring && ow.getBlockState(z.pos).getBlock() != com.aoe2mod.registry.ModBlocks.AREAS.get(Building.CENTRAL_PORTAL.core).get()) { z.restoring = true; dirty = true; }   // Central Portal đã bị phá
+                if (z.restoring) {
+                    if (restoreSome(ow, z, 0.2D) <= 0) it.remove();
+                    dirty = true;
+                    continue;
+                }
+                if (server.getTickCount() % (STEP_TICKS * 3) == 0) ring(ow, z);                    // hiện viền vùng Nether
+                if (z.range < MAX_RADIUS) z.range = Math.min(MAX_RADIUS, z.range + GROW_PER_STEP);
+                if (convert(ow, z.pos, -1, z.radius() + 1, 0.12D) > 0) dirty = true;
             }
             if (dirty) d.setDirty();
         }

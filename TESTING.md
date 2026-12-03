@@ -2983,3 +2983,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v649
 - Nguyên nhân thật của "Nether không xây được": vùng Nether bắt đầu bán kính 6 nhưng Central Portal rộng 16x15 nên cả vùng nằm dưới chân công trình. Nay bán kính đầu 18, tối đa 40, lớn thêm 1 block mỗi 3 giây. Hai test v646 sửa lại để dùng mặt đất thật của thế giới thử nghiệm (khu test nằm sâu dưới mặt đất nên getHeight trả về mặt đất ở trên). Chưa chạy client.
+
+## v650
+- Vùng Nether theo cơ chế RoN: bán kính 12 -> 30 (0,4 block/giây), đổi đất ngẫu nhiên dần (gần tâm nhanh hơn, chỉ mặt đất), luật xây theo nền (trên 80% cột nền là khối Nether), ghi khối gốc và trả đất khi Central Portal bị phá. Tests: netherStartBaseOpensZoneAndConverts, netherZoneHealsExistingPortal, netherZoneRestoresGround. Chưa chạy client.
