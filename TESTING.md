@@ -2971,3 +2971,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v644
 - Gloom của Horde: Town Center / Crypt có sẵn không đăng ký vùng (cùng lỗi Nether v643) nên lính Horde bị trừ giáp suốt; thêm `GloomZone.heal`. Vòng khói chỉ hiện cho người chơi Horde. Test `gloomHealsExistingTownCenter`. Chưa chạy game.
+
+## v645
+- Kỵ binh đang cưỡi: tầm đánh tăng thêm 0,8 block (giả thuyết cho test chập chờn cavalryBeatsCrossbow: ngựa lượn ở cách 3,3-4 block, meleeHits=0). Chưa chạy game.

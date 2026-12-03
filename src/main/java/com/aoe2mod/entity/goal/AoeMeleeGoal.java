@@ -79,7 +79,7 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
     @Override
     protected double getAttackReachSqr(LivingEntity target) {
         net.minecraft.world.entity.Entity body = unit.getVehicle() != null ? unit.getVehicle() : unit;
-        double r = body.getBbWidth() * 0.5D + target.getBbWidth() * 0.5D + 1.2D;
+        double r = body.getBbWidth() * 0.5D + target.getBbWidth() * 0.5D + (unit.getVehicle() != null ? 2.0D : 1.2D);       // v645: kỵ binh có cán giáo dài hơn; log CI cavalryBeatsCrossbow: ngựa lượn ở cách 3,3-4 block mà không chém được lần nào
         double up = unit.getVehicle() != null ? 1.2D : 0.0D;
         return Math.max(super.getAttackReachSqr(target), r * r + up * up);
     }
