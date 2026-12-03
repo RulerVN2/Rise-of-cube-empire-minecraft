@@ -16,6 +16,9 @@ Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign 
 - Bản đồ "RoN Arabia" dựa theo bản fan-made "[Tribute] RoN Arabia" (tác giả cho phép dùng tự do).
 - Texture, âm thanh vanilla là tài sản của Mojang Studios; mod chỉ tham chiếu lúc chạy, không đóng gói lại.
 
+## Công trình Human / Nomad / The Horde
+Mẫu công trình của ba phe (`data/aoe2/buildings/*.json`) do chủ dự án cùng GPT và Claude tự thiết kế, không lấy từ tác giả hay mod ngoài; vì vậy không có dòng Credit nguồn ngoài trong game.
+
 ## Ảnh thu nhỏ công trình
 `textures/gui/hud/buildings/*.png`: dựng từ schematic V3 của dự án (không lấy từ nguồn ngoài).
 
