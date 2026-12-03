@@ -1439,6 +1439,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void archerShootsAirUnit(GameTestHelper h) {
         floor(h);
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);          // v634: không còn dựa vào test tháp đặt hộ
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         var gyro = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GYRODYNE).get(), new BlockPos(9, 5, 4));
         gyro.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
