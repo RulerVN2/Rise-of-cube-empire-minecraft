@@ -81,8 +81,8 @@ public final class Techs {
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
         age("hellfire_age", 0, 1, 0, 275, 100, 60);
         age("infernal_age", 1, 2, 0, 550, 300, 90);
-        eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Laborer chặt gỗ +25%
-        eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Laborer đào vàng +25%
+        eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Zombified Piglin chặt gỗ +25%
+        eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Zombified Piglin đào vàng +25%
         mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 150, 100, 45, null);        // mở Hoglin Rider
         mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 200, 150, 60, null);          // mở Ghast
         mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 200, 200, 60, null);                // mở Wither Skeleton

@@ -2899,3 +2899,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v625
 - Piglin Laborer dùng skin Zombified Piglin (cùng khung Piglin) để phân biệt với Grunt / lính Piglin. Chưa chạy trong game.
+
+## v626
+- Dân kinh tế của Nether đổi tên thành "Zombified Piglin" (đúng tên vanilla, đã dùng skin Zombified Piglin từ v625). Mọi mô tả công nghệ / công trình đổi theo.

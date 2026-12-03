@@ -15,7 +15,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     private final VillagerModel zombieModel;
     private final VillagerModel villagerModel;
-    private final VillagerModel piglinModel;            // v624: Piglin Laborer (Nether)
+    private final VillagerModel piglinModel;            // v624: Zombified Piglin (dân kinh tế Nether)
     private final VillagerModel zombieVillagerModel;     // v595: Zombie Worker = Zombie Villager vanilla
 
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
