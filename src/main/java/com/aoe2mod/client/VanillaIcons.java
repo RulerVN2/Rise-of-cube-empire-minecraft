@@ -242,35 +242,35 @@ public final class VanillaIcons {
         FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
         FACE_NETHER.put("magma_cube", vanilla("slime/magmacube", Kind.MAGMA, 64, 32, Items.MAGMA_BLOCK));   // v635
         FACE_NETHER.put("ghast", vanilla("ghast/ghast", Kind.GHAST, 64, 32, Items.FIRE_CHARGE));
-        for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, art("swordsman", Kind.VILLAGER, Items.IRON_SWORD));
-        FACE_HUMAN.put("villager", art("worker", Kind.VILLAGER, null));
-        FACE_HUMAN.put("ashigaru", art("musketeer", Kind.VILLAGER, Items.FLINT_AND_STEEL));
-        FACE_HUMAN.put("hand_cannoneer", art("rocket_soldier", Kind.VILLAGER, Items.FIREWORK_ROCKET));
-        for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, art("cavalry", Kind.VILLAGER, Items.IRON_HORSE_ARMOR));
-        FACE_HUMAN.put("field_medic", art("field_medic", Kind.VILLAGER, Items.GOLDEN_APPLE));
-        FACE_HUMAN.put("monk", art("field_medic", Kind.VILLAGER, Items.GOLDEN_APPLE));
-        FACE_HUMAN.put("iron_golem", art("iron_golem", Kind.GOLEM, null));
-        FACE_NOMAD.put("villager", art("slave", Kind.VILLAGER, null));
-        for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, art("axeman", Kind.VILLAGER, Items.IRON_AXE));
-        FACE_NOMAD.put("raider", art("raider", Kind.VILLAGER, Items.TORCH));
-        FACE_NOMAD.put("crossbowman", art("crossbowman", Kind.VILLAGER, Items.CROSSBOW));
-        FACE_NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Kind.VILLAGER, Items.SADDLE));
-        FACE_NOMAD.put("summoner", art("summoner", Kind.VILLAGER, Items.TOTEM_OF_UNDYING));
-        FACE_NOMAD.put("monk", art("summoner", Kind.VILLAGER, Items.TOTEM_OF_UNDYING));
+        // v640: cả ba phe còn lại cũng cắt mặt thẳng từ skin vanilla (như Nether), phân biệt lính bằng huy hiệu vật phẩm
+        FACE_HUMAN.put("villager", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
+        for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_SWORD));
+        FACE_HUMAN.put("ashigaru", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FLINT_AND_STEEL));
+        FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIREWORK_ROCKET));
+        for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
+        for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
+        FACE_HUMAN.put("iron_golem", vanilla("iron_golem/iron_golem", Kind.GOLEM, 128, 128, null));
+        FACE_NOMAD.put("villager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.IRON_SHOVEL));
+        for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
+        FACE_NOMAD.put("raider", vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.TORCH));
+        FACE_NOMAD.put("crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
+        FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));
+        for (String u : new String[]{"summoner", "monk"}) FACE_NOMAD.put(u, vanilla("illager/evoker", Kind.VILLAGER, 64, 64, Items.TOTEM_OF_UNDYING));
         for (String u : new String[]{"battering_ram", "capped_ram"})
             FACE_NOMAD.put(u, new Face(new ResourceLocation("minecraft", "textures/entity/illager/ravager.png"), Kind.RAVAGER, 128, 128, null));
-        FACE_HORDE.put("villager", art("zombie_worker", Kind.HUMANOID, null));
-        FACE_HORDE.put("zombie", new Face(new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png"), Kind.HUMANOID, 64, 64, null));
-        for (String u : new String[]{"husk", "skeleton_archer", "zombie_brute"})
-            FACE_HORDE.put(u, new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/" + u + ".png"), Kind.HUMANOID, 64, 64, null));
-        FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));   // v632
-        FACE_HORDE.put("witch", art("witch", Kind.VILLAGER, null));
-        FACE_HORDE.put("creeper", art("creeper", Kind.CUBE, null));
-        FACE_HORDE.put("spider", art("spider", Kind.SPIDER, null));
-        FACE_HORDE.put("spider_jockey", art("spider", Kind.SPIDER, Items.BOW));
-        FACE_HORDE.put("cave_spider", art("cave_spider", Kind.SPIDER, null));
-        FACE_HORDE.put("slime", art("slime", Kind.SLIME, null));
-        FACE_HORDE.put("slime_small", art("slime_small", Kind.SLIME, null));
+        FACE_HORDE.put("villager", vanilla("zombie_villager/zombie_villager", Kind.VILLAGER, 64, 64, Items.IRON_HOE));
+        FACE_HORDE.put("zombie", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));
+        FACE_HORDE.put("husk", vanilla("zombie/husk", Kind.HUMANOID, 64, 64, null));
+        FACE_HORDE.put("skeleton_archer", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, Items.BOW));
+        FACE_HORDE.put("zombie_brute", new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/zombie_brute.png"), Kind.HUMANOID, 64, 64, Items.IRON_AXE));
+        FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));
+        FACE_HORDE.put("witch", vanilla("witch", Kind.VILLAGER, 64, 128, null));
+        FACE_HORDE.put("creeper", vanilla("creeper/creeper", Kind.CUBE, 64, 32, null));
+        FACE_HORDE.put("spider", vanilla("spider/spider", Kind.SPIDER, 64, 32, null));
+        FACE_HORDE.put("spider_jockey", vanilla("spider/spider", Kind.SPIDER, 64, 32, Items.BOW));
+        FACE_HORDE.put("cave_spider", vanilla("spider/cave_spider", Kind.SPIDER, 64, 32, null));
+        FACE_HORDE.put("slime", vanilla("slime/slime", Kind.SLIME, 64, 32, null));
+        FACE_HORDE.put("slime_small", vanilla("slime/slime", Kind.SLIME, 64, 32, Items.SLIME_BALL));
     }
 
     /** Máy công thành không có mặt: vật phẩm vanilla. */
@@ -352,10 +352,12 @@ public final class VanillaIcons {
             "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "summoner", "swordman", "villager",
             "witch", "zombie_brute");
+    private static final boolean USE_PORTRAITS = false;
     private static final Map<String, ResourceLocation> PORTRAIT_TEX = new HashMap<>();
 
     /** Tên chân dung cho (civ, đơn vị); null nếu chưa có ảnh (dân Nomad/Horde, v.v. dùng icon mặt cũ). */
     private static String portraitName(String unitId) {
+        if (!USE_PORTRAITS) return null;                                           // v640: mọi phe dùng mặt cắt từ skin vanilla như Nether
         String civ = com.aoe2mod.tech.ClientTech.civ;
         boolean nomad = "nomad".equals(civ), horde = "horde".equals(civ);
         if ("nether".equals(civ)) return null;                                      // v629: Nether không dùng chân dung Human

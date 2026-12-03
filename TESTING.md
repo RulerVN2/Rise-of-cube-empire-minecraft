@@ -2955,3 +2955,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - RtsUse không còn từ chối khi người chơi cách điểm bấm > 160 block (camera sát biên bản đồ không kéo được người chơi lại gần); danh sách hitbox gửi cho client tăng 400 → 1500.
 - Wolf có icon riêng (xương) thay vì thẻ summoner.
 - Chưa chạy trong game; nguyên nhân gốc của lỗi "không select được gần border" chưa xác nhận bằng log.
+
+## v640
+- Icon đơn vị của Villager / Illager / Horde chuyển sang mặt cắt thẳng từ skin vanilla (villager, pillager, vindicator, evoker, zombie_villager, zombie, husk, skeleton, stray, witch, creeper, spider, cave_spider, slime, iron golem) + huy hiệu vật phẩm, giống Nether. Chân dung PNG cũ tắt bằng `USE_PORTRAITS=false`. Zombie Brute vẫn dùng skin của mod.
+- Chưa chạy game: cần xem mắt thật Witch (mũi) và Slime (lớp vỏ) có cắt đúng không.
