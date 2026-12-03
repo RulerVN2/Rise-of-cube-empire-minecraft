@@ -4,7 +4,7 @@ import com.aoe2mod.Aoe2Mod;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
-/** Khung HUD kiểu RoN (đồng nâu, chín mảnh): textures/gui/hud/<tên>.png, do tools/art_staging/hud_simplified sinh ra. */
+/** Khung HUD. Từ v636 panel / button vẽ kiểu vanilla (màu, không ảnh); frame() chín mảnh cũ vẫn còn cho ảnh textures/gui/hud nếu cần. */
 public final class HudSkin {
     private HudSkin() {}
 
@@ -35,11 +35,28 @@ public final class HudSkin {
         }
     }
 
-    /** Nền bảng tối (panel 96x64). */
-    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) { frame(g, "panel", 96, 64, 6, x0, y0, x1, y1, 2); }
+    /** v636: HUD kiểu vanilla / RoN: nền tối bán trong suốt + viền tím nhạt như tooltip Minecraft, cùng tông với ScrollTip. Không dùng ảnh. */
+    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        if (x1 - x0 < 2 || y1 - y0 < 2) { g.fill(x0, y0, x1, y1, 0xF0100010); return; }
+        g.fill(x0 + 1, y0, x1 - 1, y1, 0xF0100010);
+        g.fill(x0, y0 + 1, x1, y1 - 1, 0xF0100010);
+        g.fillGradient(x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0x505000FF, 0x5028007F);       // viền trái
+        g.fillGradient(x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0x505000FF, 0x5028007F);       // viền phải
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0x505000FF);                            // viền trên
+        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0x5028007F);                            // viền dưới
+    }
 
-    /** Nút vuông 40x40: bình thường / rê chuột / đang bấm. */
+    /** Nút vuông kiểu nút Minecraft: bình thường / rê chuột / đang bấm. Vẽ bằng màu, không phụ thuộc kích thước. */
     public static void button(GuiGraphics g, int x0, int y0, int x1, int y1, boolean hover, boolean pressed) {
-        frame(g, pressed ? "button_pressed" : hover ? "button_hover" : "button_normal", 40, 40, 5, x0, y0, x1, y1, 2);
+        if (x1 - x0 < 3 || y1 - y0 < 3) { g.fill(x0, y0, x1, y1, 0xFF6F6F6F); return; }
+        int face = pressed ? 0xFF55557A : hover ? 0xFF7A83B8 : 0xFF6F6F6F;
+        int light = pressed ? 0xFF2E2E48 : 0xFFB4B7D8, dark = pressed ? 0xFFB4B7D8 : 0xFF3A3A3A;
+        if (!hover && !pressed) light = 0xFFA0A0A0;
+        g.fill(x0, y0, x1, y1, 0xFF000000);                                            // viền đen
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, face);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, light);                                 // sáng trên và trái
+        g.fill(x0 + 1, y0 + 1, x0 + 2, y1 - 1, light);
+        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, dark);                                  // tối dưới và phải
+        g.fill(x1 - 2, y0 + 1, x1 - 1, y1 - 1, dark);
     }
 }

@@ -2939,3 +2939,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v635
 - Icon Magma Cube (Nether): ghép lúc chạy từ chính texture vanilla `entity/slime/magmacube.png` (không đóng gói gì của Mojang): nền 8x8 đỏ sẫm từ thân (8,8) + 2 mắt (cam ở (33,18) / (37,18), vàng ở hàng 27), thay cho render 3D. RoN không cắt lúc chạy mà dùng ảnh dựng sẵn `mobheads/magma_cube.png`; ảnh đó không được chép sang. Toạ độ lấy từ texture 1.17.1, chưa xem trong game 1.20.1: nếu mắt lệch thì chỉnh case MAGMA trong VanillaIcons.drawFace.
+
+## v636
+- HUD đổi sang kiểu vanilla / RoN đơn giản: `HudSkin.panel` = nền tối bán trong suốt + viền tím nhạt như tooltip Minecraft (cùng tông ScrollTip); `HudSkin.button` = nút xám kiểu Minecraft (viền đen, sáng trên-trái, tối dưới-phải; rê chuột ngả xanh, bấm lõm xuống). Vẽ bằng màu, không dùng ảnh nâu cũ (ảnh textures/gui/hud còn trong repo nhưng không còn được panel/button dùng). Mới qua biên dịch CI, chưa xem trong game; chỉnh màu ở HudSkin nếu thấy chưa hợp. Ảnh nút cũ nằm trong HUD có thể cần bỏ nền nâu nếu icon có sẵn khung riêng.
