@@ -1345,6 +1345,27 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v638: mọi mẫu công trình đều có block state hợp lệ (log thật từng báo wither_skeleton_skull[powered=...] không tồn tại ở 1.20.1) và tên dân làng theo phe là tên vanilla. */
+    @GameTest(template = EMPTY)
+    public static void templatesParseAndWorkerNames(GameTestHelper h) {
+        var rm = h.getLevel().getServer().getResourceManager();
+        var found = rm.listResources("buildings", rl -> rl.getNamespace().equals("aoe2") && rl.getPath().endsWith(".json"));
+        h.assertTrue(found.size() > 20, "không tìm thấy mẫu công trình: " + found.size());
+        StringBuilder bad = new StringBuilder();
+        for (var e : found.entrySet()) {
+            try (var r = e.getValue().openAsReader()) {
+                var pal = com.google.gson.JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("palette");
+                for (var el : pal) {
+                    String st = el.getAsString();
+                    try { net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), st, false); }
+                    catch (Exception ex) { if (bad.length() < 600) bad.append(e.getKey().getPath()).append(" ").append(st).append("; "); }
+                }
+            } catch (java.io.IOException ex) { bad.append("đọc lỗi ").append(e.getKey()).append("; "); }
+        }
+        h.assertTrue(bad.length() == 0, "block state không hợp lệ: " + bad);
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {

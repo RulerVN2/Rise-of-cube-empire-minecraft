@@ -2945,3 +2945,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v637
 - Lobby, popup chọn phe, màn chọn phe (CivSelectScreen) và thông tin phe (CivInfoScreen) bỏ nền nâu, dùng HudSkin.panel (nền tối + viền tím nhạt kiểu tooltip Minecraft) như HUD v636; ô chọn dùng tông xanh tím, chữ phụ đổi từ nâu be sang xám nhạt. Chữ tiêu đề vẫn vàng (E9C46A). Chỉ đổi màu và khung, không đổi bố cục. Mới qua biên dịch CI, chưa xem trong game; chỉnh ở LobbyScreen / CivSelectScreen / CivInfoScreen nếu thấy chưa hợp.
+
+## v638
+- Sửa từ latest.log của bạn: (1) central_portal.json có 4 block đầu lâu Wither Skeleton dùng thuộc tính `powered` không tồn tại ở 1.20.1 nên bị bỏ khi dựng: đã bỏ `powered=...`; (2) Dark Tower thiếu icon (`textures/gui/bicon/dark_tower.png` FileNotFound): dùng icon vật phẩm vanilla (Soul Lantern) như các công trình Nether khác; (3) tên dân làng: Human "Peasant" -> "Villager", Nomad "Slave" -> "Pillager" (đúng skin đang dùng). Cảnh báo khác trong log (texture thiếu của zombie_brute_*#inventory, goat horn sound, texture war_engineer_helmet_overlay 120x120) chưa sửa, không ảnh hưởng chơi.
+- Test mới templatesParseAndWorkerNames: mọi palette trong data/aoe2/buildings/*.json phải parse được bằng BlockStateParser.
