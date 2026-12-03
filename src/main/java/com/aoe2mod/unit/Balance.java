@@ -66,6 +66,7 @@ public final class Balance {
         s("zombie",          50,  0, 1, 12, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // Horde tier 1 (Barracks), vanilla Zombie
         s("husk",            75,  0, 1, 14, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
+        s("stray",           85, 20, 1, 20, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
         s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)
         // quái thu phục (Swamp Nest): xem game/HordeMonsters

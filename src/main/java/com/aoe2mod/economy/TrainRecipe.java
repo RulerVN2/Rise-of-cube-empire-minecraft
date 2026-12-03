@@ -22,7 +22,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> BARRACKS = List.of(
             b("wolf"), b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
             b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
-            b("zombie"), b("husk"), b("skeleton_archer"));                                      // The Horde
+            b("zombie"), b("husk"), b("skeleton_archer"), b("stray"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"), b("hoglin_rider"),
             b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));

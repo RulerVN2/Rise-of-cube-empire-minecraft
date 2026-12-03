@@ -2919,3 +2919,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v631
 - Gloom: phạt ngoài vùng giờ có tác dụng thật: -1 giáp được trừ trực tiếp trong ArmorEvents (giáp có thể âm, tăng sát thương nhận), không phụ thuộc giới hạn >= 0 của thuộc tính giáp Minecraft.
 - Tiếng xác nhận khi chọn / ra lệnh (CommandScreen.playSelectVoice, ModNetwork) dùng UnitVoices.ack: giọng của chính đơn vị theo phe (Human = Villager, Nomad = Illager, Horde = mob gốc, Nether = Piglin...), máy công thành = gỗ. Trước đây luôn Pillager (lính) / Villager (ra lệnh). Chưa chạy trong game.
+
+## v632
+- Stray (Horde): đơn vị riêng song song với Skeleton Archer (không thay thế), luyện ở Barracks (Age 1). Khung Skeleton + texture Stray vanilla (không có lớp áo overlay), tiếng Stray vanilla. Đạn làm chậm: Slowness II 2 giây (StrayEvents, chỉ đạn của Stray). Số liệu nháp: 85 gỗ/vàng theo bảng Balance, 13 máu, 1,8 sát thương xuyên, tầm 20. Mới qua GameTest strayRules, chưa chạy trong game.
+- Kiểm tra trong game: bắn Stray vào lính địch phải thấy chậm lại; icon mặt Stray; Stray có hiện trong menu Barracks của Horde.

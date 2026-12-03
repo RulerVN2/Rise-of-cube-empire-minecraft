@@ -83,3 +83,6 @@ Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang S
 
 ## Gloom (The Horde)
 - Ý tưởng cơ chế lấy cảm hứng từ Night Source / ban đêm của phe Monster trong Reign of Nether (SoLegendary, https://github.com/SoLegendary/reignofnether). Mã và số liệu tự viết lại cho mod này (vùng cố định theo công trình, không dựa vào ngày đêm), không sao chép mã nguồn của RoN.
+
+## Stray (The Horde)
+- Mô hình và texture Stray của Minecraft vanilla (Mojang Studios), dùng qua tài nguyên có sẵn trong game, không đóng gói lại tài nguyên Mojang.

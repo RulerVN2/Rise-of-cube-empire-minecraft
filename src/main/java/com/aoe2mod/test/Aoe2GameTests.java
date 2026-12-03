@@ -1301,6 +1301,32 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v632 Stray (Horde): đơn vị riêng song song với Skeleton Archer, đạn làm chậm, chỉ Horde có, giọng và tên đúng. */
+    @GameTest(template = EMPTY)
+    public static void strayRules(GameTestHelper h) {
+        var ho = com.aoe2mod.civ.Civ.byId("horde");
+        h.assertTrue(ho.has("stray") && ho.has("skeleton_archer") && !com.aoe2mod.civ.Civ.byId("human").has("stray") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray") && !com.aoe2mod.civ.Civ.byId("nether").has("stray"), "Stray chỉ của Horde, song song với Skeleton Archer");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "stray") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "skeleton_archer") != null, "thiếu công thức Stray ở Barracks");
+        var st = com.aoe2mod.unit.Balance.of("stray");
+        h.assertTrue(st != null && st.pop() == 1 && st.range() > 0, "Balance Stray");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.of("stray", "horde").hurt() == net.minecraft.sounds.SoundEvents.STRAY_HURT, "giọng Stray");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        var stray = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.STRAY).get(), new BlockPos(8, 1, 4));
+        stray.adoptScenario(a, ho, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); stray.setNoAi(true);
+        var target = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
+        target.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); target.setNoAi(true);
+        var arrow = stray.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), stray), stray);
+        h.assertTrue(com.aoe2mod.event.StrayEvents.apply(arrow, target) && target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
+                && target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 1, "mũi tên Stray phải gắn Slowness II");
+        var plain = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(6, 1, 4));
+        plain.adoptScenario(a, ho, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); plain.setNoAi(true);
+        var t2 = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(5, 1, 4));
+        t2.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); t2.setNoAi(true);
+        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(plain.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), plain), plain), t2) && !t2.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Skeleton Archer thường không làm chậm");
+        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(stray.damageSources().mobAttack(stray), t2), "đòn cận chiến của Stray không làm chậm");
+        h.succeed();
+    }
+
     /** v631: tiếng xác nhận khi chọn / ra lệnh theo phe (trước đây mọi lính đều Pillager, dân làng đều Villager). */
     @GameTest(template = EMPTY)
     public static void ackVoiceFollowsCiv(GameTestHelper h) {
