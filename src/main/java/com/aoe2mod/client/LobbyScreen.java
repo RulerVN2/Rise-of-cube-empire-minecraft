@@ -260,13 +260,12 @@ public class LobbyScreen extends Screen {
         int hover = civPopupIndexAt(mx, my), cur = ClientMatch.civ[civPopupSlot];
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, 400.0F);                                           // phủ lên mọi nút
-        g.fill(p[0], p[1], p[0] + POP_W, p[1] + h, 0xF0140C06);
-        g.renderOutline(p[0], p[1], POP_W, h, 0xFFE9C46A);
+        HudSkin.panel(g, p[0], p[1], p[0] + POP_W, p[1] + h);
         for (int row = -1; row <= Civ.values().length; row++) {
             int k = row == Civ.values().length ? SPEC : row;
             int ry = p[1] + 2 + (row + 1) * POP_ROW;
-            if (k == hover) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF5A4424);
-            else if (k == cur) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF2E3A18);
+            if (k == hover) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF3A3A60);
+            else if (k == cur) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF24402A);
             if (k >= 0) VanillaIcons.drawCivIcon(g, Civ.values()[k], p[0] + 3, ry + 2, 10);
             g.drawString(font, civName(k), p[0] + 16, ry + 3, k == cur ? 0xFF7CFC00 : 0xFFFFFFFF, false);
         }
@@ -362,11 +361,10 @@ public class LobbyScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        g.fill(left, top, left + panelW, top + panelH, 0xE0201A14);
-        g.renderOutline(left, top, panelW, panelH, 0xFF8A6A3A);
+        HudSkin.panel(g, left, top, left + panelW, top + panelH);
         g.drawString(font, title, left + 8, top + 8, 0xFFE9C46A, false);
         Component role = Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest");
-        g.drawString(font, role, left + panelW - 8 - font.width(role), top + 8, 0xFFC9B79C, false);
+        g.drawString(font, role, left + panelW - 8 - font.width(role), top + 8, 0xFFB8B8C8, false);
 
         for (int i = 0; i < slots(); i++) {
             int y = top + 24 + i * rowH;
@@ -393,7 +391,7 @@ public class LobbyScreen extends Screen {
 
         if (showPreview && textureLoc != null) {
             g.blit(textureLoc, previewX, previewY, 0, 0, PREVIEW, PREVIEW, PREVIEW, PREVIEW);
-            g.renderOutline(previewX - 1, previewY - 1, PREVIEW + 2, PREVIEW + 2, 0xFF8A6A3A);
+            g.renderOutline(previewX - 1, previewY - 1, PREVIEW + 2, PREVIEW + 2, 0xFF50507A);
             ArabiaLayout l = new ArabiaLayout(ClientMatch.size, ClientMatch.players);
             for (int i = 0; i < Math.min(slots(), l.players); i++) {
                 int cx = previewX + ArabiaMapPreview.markerX(l, i, PREVIEW), cy = previewY + ArabiaMapPreview.markerY(l, i, PREVIEW);
@@ -411,7 +409,7 @@ public class LobbyScreen extends Screen {
         } else if (view()) {
             g.drawString(font, Component.translatable("gui.aoe2.lobby.in_match"), left + 8, top + panelH - 20, 0xFF9CD08A, false);
         } else if (!ClientMatch.host) {
-            g.drawString(font, Component.translatable("gui.aoe2.lobby.wait_host"), left + 8, top + panelH - 20, 0xFFC9B79C, false);
+            g.drawString(font, Component.translatable("gui.aoe2.lobby.wait_host"), left + 8, top + panelH - 20, 0xFFB8B8C8, false);
         }
         renderCivPopup(g, mx, my);
     }

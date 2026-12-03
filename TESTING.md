@@ -2942,3 +2942,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v636
 - HUD đổi sang kiểu vanilla / RoN đơn giản: `HudSkin.panel` = nền tối bán trong suốt + viền tím nhạt như tooltip Minecraft (cùng tông ScrollTip); `HudSkin.button` = nút xám kiểu Minecraft (viền đen, sáng trên-trái, tối dưới-phải; rê chuột ngả xanh, bấm lõm xuống). Vẽ bằng màu, không dùng ảnh nâu cũ (ảnh textures/gui/hud còn trong repo nhưng không còn được panel/button dùng). Mới qua biên dịch CI, chưa xem trong game; chỉnh màu ở HudSkin nếu thấy chưa hợp. Ảnh nút cũ nằm trong HUD có thể cần bỏ nền nâu nếu icon có sẵn khung riêng.
+
+## v637
+- Lobby, popup chọn phe, màn chọn phe (CivSelectScreen) và thông tin phe (CivInfoScreen) bỏ nền nâu, dùng HudSkin.panel (nền tối + viền tím nhạt kiểu tooltip Minecraft) như HUD v636; ô chọn dùng tông xanh tím, chữ phụ đổi từ nâu be sang xám nhạt. Chữ tiêu đề vẫn vàng (E9C46A). Chỉ đổi màu và khung, không đổi bố cục. Mới qua biên dịch CI, chưa xem trong game; chỉnh ở LobbyScreen / CivSelectScreen / CivInfoScreen nếu thấy chưa hợp.

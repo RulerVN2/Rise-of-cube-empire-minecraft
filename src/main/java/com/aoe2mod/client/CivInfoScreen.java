@@ -200,9 +200,8 @@ public class CivInfoScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         int left = (width - W) / 2, top = (height - H) / 2;
-        g.fill(left - 2, top - 2, left + W + 2, top + H + 2, 0xFF1A1208);
-        g.fill(left, top, left + W, top + H, 0xFF3B2C1A);
-        g.fill(left + 4, top + 4, left + W - 4, top + 24, 0xFF2A1E10);
+        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: nền kiểu vanilla
+        g.fill(left + 4, top + 4, left + W - 4, top + 24, 0x66000000);
         if (civ == null) {
             g.drawCenteredString(font, Component.translatable("gui.aoe2.civinfo.none"), left + W / 2, top + 12, 0xFFE9C46A);
             super.render(g, mx, my, pt);
@@ -211,8 +210,8 @@ public class CivInfoScreen extends Screen {
         VanillaIcons.drawCivIcon(g, civ, left + 8, top + 6, 16);
         g.drawString(font, Component.translatable("gui.aoe2.civinfo.title", Component.translatable("civ.aoe2." + civ.id)), left + 30, top + 10, 0xFFE9C46A, true);
         int cl = left + SIDE;                                                       // gốc nội dung (bên phải thanh civ)
-        g.fill(left + 4, top + 28, left + SIDE - 2, top + H - 18, 0xFF2A1E10);       // nền thanh civ
-        g.fill(cl + 2, top + 48, left + W - 4, top + H - 18, 0xFF2A1E10);
+        g.fill(left + 4, top + 28, left + SIDE - 2, top + H - 18, 0x66000000);       // nền thanh civ
+        g.fill(cl + 2, top + 48, left + W - 4, top + H - 18, 0x66000000);
         Cell hover = null;
         if (!treeTab) {
             bonusScroll = Math.max(0, Math.min(bonusScroll, bonusMax));
@@ -220,7 +219,7 @@ public class CivInfoScreen extends Screen {
             g.enableScissor(cl + 2, top + 48, left + W - 4, top + H - 18);
             g.drawString(font, Component.translatable("civ.aoe2." + civ.id + ".role"), cl + 8, y, 0xFFE9C46A, false);
             y += 12;
-            g.drawString(font, Component.translatable("gui.aoe2.civ.unique", Component.translatable("civ.aoe2." + civ.id + ".unique")), cl + 8, y, 0xFFC9B79C, false);
+            g.drawString(font, Component.translatable("gui.aoe2.civ.unique", Component.translatable("civ.aoe2." + civ.id + ".unique")), cl + 8, y, 0xFFB8B8C8, false);
             y += 14;
             for (String line : Component.translatable("civ.aoe2." + civ.id + ".bonuses").getString().split("\n")) {
                 for (FormattedCharSequence seq : font.split(Component.literal("• " + line), W - SIDE - 30)) {
@@ -242,8 +241,8 @@ public class CivInfoScreen extends Screen {
             for (Card cd : cards) {
                 int x = ox + cd.x, y = oy + cd.y;
                 if (y + cd.h < listTop() || y > listBottom()) continue;
-                g.fill(x, y, x + cd.w, y + cd.h, 0xFF4A3822);
-                g.fill(x + 1, y + 1, x + cd.w - 1, y + cd.h - 1, 0xFF33261A);
+                g.fill(x, y, x + cd.w, y + cd.h, 0xFF50507A);
+                g.fill(x + 1, y + 1, x + cd.w - 1, y + cd.h - 1, 0xFF1C1C2E);
                 if (!VanillaIcons.drawBuilding(g, cd.row.building, x + PAD, y + 2, 10))
                     g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD, y + 2, 10, 10, 0, 0, 64, 64, 64, 64);
                 g.drawString(font, com.aoe2mod.building.BuildingNames.of(cd.row.building, civ != null ? civ.id : ClientTech.civ), x + PAD + 13, y + 3, 0xFFE9C46A, false);
@@ -256,7 +255,7 @@ public class CivInfoScreen extends Screen {
             }
             g.disableScissor();
             ScrollTip.bar(g, left + W - 8, listTop(), listBottom() - 2, scroll, maxScroll, viewH);
-            g.drawString(font, Component.translatable("gui.aoe2.civinfo.legend"), cl + 6, top + H - 13, 0xFFA89880, false);
+            g.drawString(font, Component.translatable("gui.aoe2.civinfo.legend"), cl + 6, top + H - 13, 0xFF9A9AAA, false);
         }
         super.render(g, mx, my, pt);
         Civ[] allCivs = Civ.values();
@@ -295,7 +294,7 @@ public class CivInfoScreen extends Screen {
                     if (c != null) hover = c;
                     if (j + 1 < ch.size()) {                                          // mũi tên chỉ xuống
                         int ax = cx + ICON / 2, ay = cy + ICON + 1;
-                        int col = ch.get(j + 1).has ? 0xFFE9C46A : 0xFF8A6A5A;
+                        int col = ch.get(j + 1).has ? 0xFFE9C46A : 0xFF6A6A80;
                         g.fill(ax, ay, ax + 1, ay + 2, col);
                         g.fill(ax - 2, ay + 2, ax + 3, ay + 3, col);
                         g.fill(ax - 1, ay + 3, ax + 2, ay + 4, col);

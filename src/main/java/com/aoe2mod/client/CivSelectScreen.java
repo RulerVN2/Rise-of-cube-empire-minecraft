@@ -75,18 +75,17 @@ public class CivSelectScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         int left = (width - W) / 2, top = (height - H) / 2;
-        g.fill(left - 2, top - 2, left + W + 2, top + H + 2, 0xFF1A1208);          // viền
-        g.fill(left, top, left + W, top + H, 0xFF3B2C1A);                           // nền
-        g.fill(left + 4, top + 4, left + W - 4, top + 22, 0xFF2A1E10);              // thanh tiêu đề
+        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: nền kiểu vanilla
+        g.fill(left + 4, top + 4, left + W - 4, top + 22, 0x66000000);              // thanh tiêu đề
         g.drawCenteredString(font, title, left + W / 2, top + 9, 0xFFE9C46A);
 
         int rx = left + LIST_W + 18, ry = top + 30, rw = W - LIST_W - 28;
-        g.fill(rx - 4, ry - 4, left + W - 6, top + H - 62, 0xFF2A1E10);             // khung bonus
+        g.fill(rx - 4, ry - 4, left + W - 6, top + H - 62, 0x66000000);             // khung bonus
         g.fill(rx - 4, ry - 4, rx - 1, ry + 14, 0xFF000000 | selected.color);       // dải màu civ
         g.drawString(font, Component.translatable("civ.aoe2." + selected.id), rx + 3, ry, 0xFFFFFFFF, true);
         g.drawString(font, Component.translatable("civ.aoe2." + selected.id + ".role"), rx + 6 + font.width(Component.translatable("civ.aoe2." + selected.id)), ry, 0xFFE9C46A, false);
         g.drawString(font, Component.translatable("gui.aoe2.civ.unique",
-                Component.translatable("civ.aoe2." + selected.id + ".unique")), rx, ry + 14, 0xFFC9B79C, false);
+                Component.translatable("civ.aoe2." + selected.id + ".unique")), rx, ry + 14, 0xFFB8B8C8, false);
         g.drawString(font, Component.translatable("gui.aoe2.civ.bonuses"), rx, ry + 30, 0xFFE9C46A, false);
         bonusScroll = Math.max(0, Math.min(bonusScroll, bonusMax));
         int by0 = ry + 40, by1 = top + H - 64, y = ry + 42 - bonusScroll;                 // v356: danh sách thưởng dài: cắt trong khung + cuộn
