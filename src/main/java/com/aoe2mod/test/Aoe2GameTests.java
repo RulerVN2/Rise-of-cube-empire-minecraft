@@ -1301,6 +1301,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v633 Dark Tower (Nether): tháp phòng thủ của Nether (như Bastion của RoN), chỉ Nether xây được, tự bắn, garrison 5. */
+    @GameTest(template = EMPTY)
+    public static void darkTowerRules(GameTestHelper h) {
+        var n = com.aoe2mod.civ.Civ.byId("nether");
+        var B = com.aoe2mod.building.Building.DARK_TOWER;
+        h.assertTrue(n.has("dark_tower") && !com.aoe2mod.civ.Civ.byId("human").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("nomad").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("horde").has("dark_tower"), "Dark Tower chỉ của Nether");
+        h.assertTrue(B.width == 11 && B.height == 18 && B.depth == 11 && B.core == com.aoe2mod.economy.AreaKind.DARK_TOWER && B.core.defends(), "kích thước / loại Dark Tower");
+        h.assertTrue(com.aoe2mod.building.Garrison.capacity(B.core) == 5 && com.aoe2mod.building.Garrison.playerEnterable(B.core), "garrison 5 người");
+        h.assertTrue(com.aoe2mod.building.BuildingHealth.class != null && com.aoe2mod.tech.Techs.buildingAge(B.core) == 1, "tuổi xây Dark Tower");
+        var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), B, "nether");
+        h.assertTrue(t.entries.size() > 500, "mẫu Dark Tower không tải được: " + t.entries.size());
+        for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "ô lõi (5,0,5) phải trống");
+        h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(B.core) != null, "thiếu block lõi Dark Tower");
+        h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), n, com.aoe2mod.game.ScenarioData.syntheticOwner(1), B, h.absolutePos(new BlockPos(2, 2, 2)))), "Dark Tower phải nằm trong vùng Nether");
+        h.succeed();
+    }
+
     /** v632 Stray (Horde): đơn vị riêng song song với Skeleton Archer, đạn làm chậm, chỉ Horde có, giọng và tên đúng. */
     @GameTest(template = EMPTY)
     public static void strayRules(GameTestHelper h) {

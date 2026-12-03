@@ -44,6 +44,7 @@ public final class BuildingDefense {
             case WATCH_TOWER -> new double[]{26, 5, 1, 40, 0};
             case GUARD_TOWER -> new double[]{26, 7, 1, 40, 0};
             case KEEP -> new double[]{28, 8, 2, 40, 0};
+            case DARK_TOWER -> new double[]{28, 7, 1, 36, 0};      // v633: tầm 28, 7 sát thương, bắn nhanh hơn Guard Tower chút
             default -> null;
         };
     }

@@ -42,6 +42,7 @@ public final class BuildingHealth {
             case WATCH_TOWER -> 850;
             case GUARD_TOWER -> 1500;
             case KEEP -> 2250;
+            case DARK_TOWER -> 1800;
             case PALISADE_WALL -> 250;
             case BRIDGE -> 600;
             case PORTAL -> 1200;
@@ -76,6 +77,7 @@ public final class BuildingHealth {
             case WATCH_TOWER -> { m = 1; p = 7; }
             case GUARD_TOWER -> { m = 2; p = 8; }
             case KEEP -> { m = 3; p = 9; }
+            case DARK_TOWER -> { m = 3; p = 8; }
             case PALISADE_WALL -> { m = 2; p = 5; }
             case STONE_WALL -> { m = 8; p = 10; }
             case FORTIFIED_WALL -> { m = 12; p = 12; }

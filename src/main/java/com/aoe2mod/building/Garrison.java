@@ -50,7 +50,7 @@ public final class Garrison {
     public static int capacity(AreaKind k) {
         return switch (k) {
             case TOWN_CENTER -> 15;
-            case WATCH_TOWER, GUARD_TOWER, KEEP -> 5;
+            case WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER -> 5;
             case BARRACKS, STABLE, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST -> 10;
             default -> 0;
         };
@@ -58,7 +58,7 @@ public final class Garrison {
 
     /** Công trình mà người chơi ra lệnh cho lính vào được (nhà quân sự chỉ nhận lính mới huấn luyện). */
     public static boolean playerEnterable(AreaKind k) {
-        return k == AreaKind.TOWN_CENTER || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER || k == AreaKind.KEEP;
+        return k == AreaKind.TOWN_CENTER || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER || k == AreaKind.KEEP || k == AreaKind.DARK_TOWER;
     }
 
     /** Đơn vị `e` được vào công trình loại `k` không (chưa xét sức chứa). */
@@ -270,7 +270,7 @@ public final class Garrison {
     /** Gọi mỗi giây: hồi máu cho lính trong tháp / Castle. */
     public static void tick(ServerLevel level, OwnedBlockEntity be) {
         double rate = switch (be.getKind()) {
-            case WATCH_TOWER, GUARD_TOWER, KEEP -> 0.1D;
+            case WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER -> 0.1D;
             default -> 0.0D;
         };
         if (rate <= 0.0D || be.garrison.isEmpty()) return;

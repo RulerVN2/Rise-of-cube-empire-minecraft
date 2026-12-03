@@ -36,6 +36,7 @@ public enum Building {
     NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 200, 0, 0, 50),
     PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 25, 0, 0, 21),
     FORTRESS("fortress", 15, 24, 17, AreaKind.FORTRESS, 0, 200, 100, 0, 70),
+    DARK_TOWER("dark_tower", 11, 18, 11, AreaKind.DARK_TOWER, 0, 175, 50, 0, 60),     // v633: tháp phòng thủ Nether (mẫu Dark Wizard Tower)
     PORTAL("portal", 5, 7, 8, AreaKind.PORTAL, 0, 100, 0, 0, 42),
     BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 40, 0, 0, 14);
 

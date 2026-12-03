@@ -34,6 +34,7 @@ public enum AreaKind {
     WATCH_TOWER("watch_tower_core", "Watch Tower Beacon", false),
     GUARD_TOWER("guard_tower_core", "Guard Tower Beacon", false),
     KEEP("keep_core", "Keep Beacon", false),
+    DARK_TOWER("dark_tower_core", "Dark Tower Beacon", false),                       // v633: tháp phòng thủ của Nether (tên RoN: Bastion)
     // tường (một đoạn 2x2 block = 1 ô AoE2), kéo thả để đặt cả dãy
     PALISADE_WALL("palisade_wall_core", "Palisade Wall Post", false),
     STONE_WALL("stone_wall_core", "Stone Wall Block", false),
@@ -80,7 +81,7 @@ public enum AreaKind {
 
     /** Công trình tự bắn kẻ thù trong tầm (Castle và dòng tháp). */
     public boolean defends() {
-        return this == TOWN_CENTER || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP;
+        return this == TOWN_CENTER || this == WATCH_TOWER || this == GUARD_TOWER || this == KEEP || this == DARK_TOWER;
     }
 
     /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */

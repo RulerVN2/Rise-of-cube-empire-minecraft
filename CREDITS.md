@@ -86,3 +86,6 @@ Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang S
 
 ## Stray (The Horde)
 - Mô hình và texture Stray của Minecraft vanilla (Mojang Studios), dùng qua tài nguyên có sẵn trong game, không đóng gói lại tài nguyên Mojang.
+
+## Dark Tower (Nether)
+- Mẫu Dark Wizard Tower (Nether) 11x18x11 (.schem) do chủ dự án gửi; tên tác giả và license CHƯA xác nhận, cần bổ sung. Khối nether_portal trong mẫu được đổi thành kính tím. Cơ chế (công trình phòng thủ có garrison, tên gốc Bastion) lấy cảm hứng từ Reign of Nether.

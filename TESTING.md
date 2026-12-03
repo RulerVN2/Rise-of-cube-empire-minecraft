@@ -2923,3 +2923,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v632
 - Stray (Horde): đơn vị riêng song song với Skeleton Archer (không thay thế), luyện ở Barracks (Age 1). Khung Skeleton + texture Stray vanilla (không có lớp áo overlay), tiếng Stray vanilla. Đạn làm chậm: Slowness II 2 giây (StrayEvents, chỉ đạn của Stray). Số liệu nháp: 85 gỗ/vàng theo bảng Balance, 13 máu, 1,8 sát thương xuyên, tầm 20. Mới qua GameTest strayRules, chưa chạy trong game.
 - Kiểm tra trong game: bắn Stray vào lính địch phải thấy chậm lại; icon mặt Stray; Stray có hiện trong menu Barracks của Horde.
+
+## v633
+- Dark Tower (Nether, tên RoN là Bastion): tháp phòng thủ 11x18x11 từ mẫu Dark Wizard Tower (schem bạn gửi, đã đổi nether_portal thành kính tím). Tự bắn trong 28 block (7 sát thương, hồi chiêu 36 tick), garrison 5 người (hồi máu như tháp khác), 1800 máu, mở ở Age 1, giá 175 gỗ + 50 vàng. Phải nằm trong vùng Nether. Số liệu nháp, mới qua GameTest darkTowerRules. Chưa làm: 3 nâng cấp kiểu RoN (Brute Shields, Greedy Tridents, Cleaving Flails), đạn lửa riêng, tường / cổng Nether.
+- Kiểm tra trong game: mẫu 11x18x11 có vừa chỗ không, ô lõi, tháp có bắn, lính vào garrison được.

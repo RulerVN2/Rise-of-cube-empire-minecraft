@@ -164,7 +164,7 @@ public final class Techs {
         return switch (k) {
             case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST -> 1;
             case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
-            case WATCH_TOWER, STONE_WALL, STONE_GATE, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> 1;
+            case WATCH_TOWER, DARK_TOWER, STONE_WALL, STONE_GATE, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> 1;
             case FORTIFIED_WALL -> 2;
             case KEEP, FORTRESS -> 2;
             default -> 0;
