@@ -883,35 +883,42 @@ public class Aoe2GameTests {
     public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "crossbowman", 900); }
 
     /** Tháp / lâu đài bắn đơn vị địch trong tầm (AoE2: tên tháp chỉ trúng đơn vị, không đánh công trình). */
-    private static com.aoe2mod.block.OwnedBlockEntity placeTower(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at) {
+    private static com.aoe2mod.entity.AoeUnitEntity towerFoe(GameTestHelper h, int slot, BlockPos foe) {
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("swordman")).get(), foe);
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        u.setNoAi(true);
+        return u;
+    }
+
+    private static com.aoe2mod.block.OwnedBlockEntity placeTower(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, int slot) {
         flat(h);
-        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        setStance(h, slot, slot + 1, com.aoe2mod.diplomacy.Stance.ENEMY);
         BlockPos core = h.absolutePos(at);
-        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, b, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(1), 0);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, b, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(slot), 0);
         return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
     }
 
-    /** v634: tháp CHỈ bắn khi có lính tầm xa bên trong (kiểu Reign of Nether). withArcher = đưa một Crossbowman vào garrison. */
-    private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe) {
-        var be = placeTower(h, b, at);
+    /** v634: tháp CHỈ bắn khi có lính tầm xa bên trong (kiểu Reign of Nether). Mỗi test dùng cặp chủ riêng (slot, slot+1) để tháp của test khác không bắn nhầm. */
+    private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, int slot) {
+        var be = placeTower(h, b, at, slot);
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(2, 1, 2));
-        archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, archer), "lính tầm xa phải vào được " + b);
-        var enemy = soldier(h, 2, foe.getX(), foe.getZ());
-        enemy.setNoAi(true);
+        h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 1, "một lính tầm xa = một mũi tên");
+        var enemy = towerFoe(h, slot + 1, foe);
         h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " chưa bắn trúng đơn vị địch: máu " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
     }
 
     /** Tháp trống, hoặc chỉ có dân làng bên trong: KHÔNG bắn (chống đẩy tháp sát nhà đối phương). */
-    private static void defenseHoldsFire(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, boolean villagerInside) {
-        var be = placeTower(h, b, at);
+    private static void defenseHoldsFire(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, boolean villagerInside, int slot) {
+        var be = placeTower(h, b, at, slot);
         if (villagerInside) {
             var v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(2, 1, 2));
-            v.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+            v.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
             h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, v), "dân làng vẫn vào được tháp");
+            h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 0, "dân làng không tính mũi tên của tháp");
         }
-        var enemy = soldier(h, 2, foe.getX(), foe.getZ());
-        enemy.setNoAi(true);
+        var enemy = towerFoe(h, slot + 1, foe);
         h.runAfterDelay(200, () -> {
             h.assertTrue(enemy.getHealth() >= enemy.getMaxHealth() - 0.01F, b + " không có lính tầm xa mà vẫn bắn: máu " + enemy.getHealth());
             h.succeed();
@@ -919,19 +926,19 @@ public class Aoe2GameTests {
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
+    public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), 30); }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void darkTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
+    public static void darkTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), 32); }
 
     @GameTest(template = EMPTY, timeoutTicks = 400)
-    public static void emptyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false); }
+    public static void emptyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 34); }
 
     @GameTest(template = EMPTY, timeoutTicks = 400)
-    public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false); }
+    public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 36); }
 
     @GameTest(template = EMPTY, timeoutTicks = 400)
-    public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true); }
+    public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true, 38); }
 
 
     /** Luật AoE2: mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (mất máu nhưng rất ít). */

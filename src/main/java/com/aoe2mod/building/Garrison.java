@@ -303,8 +303,13 @@ public final class Garrison {
     /** v634: withVillagers = false (tháp): dân làng bên trong không tính, chỉ lính tầm xa mới bắn. */
     public static int extraArrows(OwnedBlockEntity be, double shotDamage, boolean withVillagers) {
         if (be.garrison.isEmpty() || shotDamage <= 0.0D) return 0;
+        if (!withVillagers) {                                    // tháp (kiểu RoN): mỗi lính tầm xa bên trong bắn một mũi tên, dân làng không tính
+            int n = 0;
+            for (CompoundTag t : be.garrison.list()) if (!idOf(t).equals("villager") && dpsOf(t) > 0.0D) n++;
+            return n;
+        }
         double dps = 0.0D;
-        for (CompoundTag t : be.garrison.list()) if (withVillagers || !idOf(t).equals("villager")) dps += dpsOf(t);
+        for (CompoundTag t : be.garrison.list()) dps += dpsOf(t);
         return (int) Math.floor(dps / shotDamage);
     }
 
@@ -312,6 +317,7 @@ public final class Garrison {
     public static int arrowCap(AreaKind k, int base) {
         return switch (k) {
             case TOWN_CENTER -> 10;
+            case WATCH_TOWER, DARK_TOWER -> 5;                  // v634: tối đa 5 lính tầm xa = 5 mũi tên
             default -> base + 4;
         };
     }
