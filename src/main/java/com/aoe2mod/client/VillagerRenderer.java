@@ -44,7 +44,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
-        if ("nether".equals(entity.civId())) return new ResourceLocation("minecraft", "textures/entity/piglin/piglin.png");
+        if ("nether".equals(entity.civId())) return new ResourceLocation("minecraft", "textures/entity/piglin/zombified_piglin.png");   // v625: Laborer = Zombified Piglin (phân biệt với lính Piglin)
         ResourceLocation skin = UnitArt.zombieVillagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.villagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.zombieWorkerSkin(entity.civId());

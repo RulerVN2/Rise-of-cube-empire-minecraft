@@ -77,3 +77,6 @@ Giấy phép: trang cá nhân của tác giả ghi "I'll share some of my creati
 ## Nether Fortress / Military Portal
 - Fortress (`fortress.json`): "Nether Tower Castle #1" của **Shranter** (bản thu gọn "Nether Castle Compact V3 15x24x17" do chủ dự án cung cấp). Giấy phép gốc chưa xác nhận. Khối nether_portal đổi thành kính tím.
 - Military Portal (`portal_military.json`): "Nether Portal Crimson" 8x8x8 (bản phối lại vật liệu từ mẫu "nether-portal-decoration-3" của F3deMatt25; nguồn đăng gốc chưa rõ, cần xác nhận giấy phép).
+
+## Piglin Laborer
+Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang Studios; mod chỉ tham chiếu lúc chạy.
