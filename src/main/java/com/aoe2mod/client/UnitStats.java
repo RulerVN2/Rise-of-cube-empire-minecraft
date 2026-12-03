@@ -159,10 +159,12 @@ public final class UnitStats {
         if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) k = "unit.aoe2.info." + unitId;
         if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) return out;
         wrap(out, Component.translatable(k + ".desc").withStyle(ChatFormatting.WHITE), 190);
+        out.add(ScrollTip.DIV);                                                   // v628: đường kẻ giữa mô tả và khối mạnh / yếu
         wrap(out, Component.translatable("gui.aoe2.info.strong", Component.translatable(k + ".strong")).withStyle(ChatFormatting.GREEN), 190);
         wrap(out, Component.translatable("gui.aoe2.info.weak", Component.translatable(k + ".weak")).withStyle(ChatFormatting.RED), 190);
         String up = net.minecraft.client.resources.language.I18n.get(k + ".up");
         if (!up.equals("Does not upgrade.")) wrap(out, Component.translatable("gui.aoe2.info.up", up).withStyle(ChatFormatting.DARK_AQUA), 190);   // bỏ dòng thừa "Does not upgrade."
+        if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) out.add(ScrollTip.DIV);
         if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable(k + ".credit")).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);   // v620: nguồn model / texture / skin
         return out;
     }
@@ -171,6 +173,7 @@ public final class UnitStats {
     public static List<Component> buildingInfo(String id) {
         List<Component> out = new ArrayList<>();
         if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.desc." + id)) wrap(out, Component.translatable("building.aoe2.desc." + id).withStyle(ChatFormatting.WHITE), 190);
+        if (!out.isEmpty() && net.minecraft.client.resources.language.I18n.exists("building.aoe2.credit." + id)) out.add(ScrollTip.DIV);
         if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.credit." + id)) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable("building.aoe2.credit." + id)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);
         return out;
     }
