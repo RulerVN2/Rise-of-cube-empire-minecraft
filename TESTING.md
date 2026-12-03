@@ -2936,3 +2936,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v634 (sửa 2): archerShootsAirUnit từng dựa vào việc test tháp cũ đặt Stance ENEMY cho slot 1 / 2; test tháp giờ dùng slot riêng nên test này tự đặt stance.
 - v634 (sửa 3): archerShootsAirUnit / cavalryBeatsCrossbow nhạy với bố cục các test chạy song song (cung thủ bỏ mục tiêu để đuổi DummyTarget của test bên cạnh). Test mới của v634 (darkTowerShootsEnemy, 3 test tháp trống, singleTowerPerCiv) chạy ở batch riêng "v634_towers" để không làm xê dịch bố cục batch mặc định.
 - v634 (sửa 4): archerShootsAirUnit dùng stance DEFENSIVE (giữ mục tiêu Gyrodyne được chỉ định) thay vì AGGRESSIVE, vì AGGRESSIVE làm cung thủ chạy đi bắn DummyTarget của test bên cạnh (chẩn đoán CI: target=DummyTarget, khoảng cách 12,3).
+
+## v635
+- Icon Magma Cube (Nether): ghép lúc chạy từ chính texture vanilla `entity/slime/magmacube.png` (không đóng gói gì của Mojang): nền 8x8 đỏ sẫm từ thân (8,8) + 2 mắt (cam ở (33,18) / (37,18), vàng ở hàng 27), thay cho render 3D. RoN không cắt lúc chạy mà dùng ảnh dựng sẵn `mobheads/magma_cube.png`; ảnh đó không được chép sang. Toạ độ lấy từ texture 1.17.1, chưa xem trong game 1.20.1: nếu mắt lệch thì chỉnh case MAGMA trong VanillaIcons.drawFace.

@@ -214,7 +214,7 @@ public final class VanillaIcons {
 
     // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
     //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
-    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN }
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
     private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
     private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
@@ -240,6 +240,7 @@ public final class VanillaIcons {
         FACE_NETHER.put("hoglin_rider", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.SADDLE));
         FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));
         FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
+        FACE_NETHER.put("magma_cube", vanilla("slime/magmacube", Kind.MAGMA, 64, 32, Items.MAGMA_BLOCK));   // v635
         FACE_NETHER.put("ghast", vanilla("ghast/ghast", Kind.GHAST, 64, 32, Items.FIRE_CHARGE));
         for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, art("swordsman", Kind.VILLAGER, Items.IRON_SWORD));
         FACE_HUMAN.put("villager", art("worker", Kind.VILLAGER, null));
@@ -311,6 +312,15 @@ public final class VanillaIcons {
                 part(g, t, 6, 3, 2, 2, 34, 6, 2, 2, tw, th);
                 part(g, t, 5, 6, 1, 1, 33, 9, 1, 1, tw, th);
                 part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
+            }
+            case MAGMA -> {                                  // v635: Magma Cube không có ô mặt sẵn: nền đỏ sẫm của thân + 2 mắt ghép từ điểm ảnh của chính texture (cam trên, vàng dưới)
+                part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
+                part(g, t, 2, 3, 2, 1, 33, 18, 2, 1, tw, th);
+                part(g, t, 6, 3, 2, 1, 37, 18, 2, 1, tw, th);
+                part(g, t, 2, 4, 1, 1, 33, 27, 1, 1, tw, th);
+                part(g, t, 3, 4, 1, 1, 34, 27, 1, 1, tw, th);
+                part(g, t, 6, 4, 1, 1, 37, 27, 1, 1, tw, th);
+                part(g, t, 7, 4, 1, 1, 38, 27, 1, 1, tw, th);
             }
             case RAVAGER -> part(g, t, 1, 0, 8, 10, 16, 16, 16, 20, tw, th);
             case PIGLIN -> {                                 // đầu Piglin 10x8 + mũi 4x4 (Piglin / Brute / Zombified Piglin)
