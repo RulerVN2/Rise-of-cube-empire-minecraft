@@ -68,6 +68,10 @@ public class BuildingItem extends Item {
             player.displayClientMessage(Component.translatable("message.aoe2.building." + err), true);
             return false;
         }
+        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer nsp) {                       // v623: Nether chỉ xây trên nền Nether
+            String zr = com.aoe2mod.game.NetherZone.rule(nsp.server, com.aoe2mod.civ.CivData.getCiv(nsp), nsp.getUUID(), b, origin);
+            if (zr != null) { player.displayClientMessage(Component.translatable("message.aoe2.building." + zr), true); return false; }
+        }
         boolean free = com.aoe2mod.play.PlayStyleData.freeBuild(player);
         if (!free && com.aoe2mod.play.PlayStyleData.current(level) == com.aoe2mod.play.PlayStyle.RTS
                 && player instanceof net.minecraft.server.level.ServerPlayer sp) {

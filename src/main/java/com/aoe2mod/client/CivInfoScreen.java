@@ -208,7 +208,7 @@ public class CivInfoScreen extends Screen {
             super.render(g, mx, my, pt);
             return;
         }
-        g.blit(new ResourceLocation("aoe2", "textures/gui/civ/" + civ.id + ".png"), left + 8, top + 6, 16, 16, 0, 0, 32, 32, 32, 32);
+        VanillaIcons.drawCivIcon(g, civ, left + 8, top + 6, 16);
         g.drawString(font, Component.translatable("gui.aoe2.civinfo.title", Component.translatable("civ.aoe2." + civ.id)), left + 30, top + 10, 0xFFE9C46A, true);
         int cl = left + SIDE;                                                       // gốc nội dung (bên phải thanh civ)
         g.fill(left + 4, top + 28, left + SIDE - 2, top + H - 18, 0xFF2A1E10);       // nền thanh civ
@@ -260,7 +260,7 @@ public class CivInfoScreen extends Screen {
         }
         super.render(g, mx, my, pt);
         Civ[] allCivs = Civ.values();
-        for (int i = 0; i < allCivs.length; i++) g.blit(new ResourceLocation("aoe2", "textures/gui/civ/" + allCivs[i].id + ".png"), left + 10, top + 30 + i * 22 + 2, 16, 16, 0, 0, 32, 32, 32, 32);
+        for (int i = 0; i < allCivs.length; i++) VanillaIcons.drawCivIcon(g, allCivs[i], left + 10, top + 30 + i * 22 + 2, 16);
         if (hover != null) {
             java.util.List<Component> tip = new ArrayList<>();
             tip.add(hover.name.copy().withStyle(hover.unique ? net.minecraft.ChatFormatting.GOLD : hover.has ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED));

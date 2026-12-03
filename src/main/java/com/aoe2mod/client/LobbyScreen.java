@@ -267,7 +267,7 @@ public class LobbyScreen extends Screen {
             int ry = p[1] + 2 + (row + 1) * POP_ROW;
             if (k == hover) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF5A4424);
             else if (k == cur) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF2E3A18);
-            if (k >= 0) g.blit(new ResourceLocation("aoe2", "textures/gui/civ/" + Civ.values()[k].id + ".png"), p[0] + 3, ry + 2, 10, 10, 0, 0, 32, 32, 32, 32);
+            if (k >= 0) VanillaIcons.drawCivIcon(g, Civ.values()[k], p[0] + 3, ry + 2, 10);
             g.drawString(font, civName(k), p[0] + 16, ry + 3, k == cur ? 0xFF7CFC00 : 0xFFFFFFFF, false);
         }
         g.pose().popPose();

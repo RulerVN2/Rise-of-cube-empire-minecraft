@@ -111,9 +111,9 @@ public class CivSelectScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         Civ[] all = Civ.values();
         for (int i = 0; i < all.length; i++) {
-            g.blit(icon(all[i]), left + 10, top + 30 + i * 22 + 2, 16, 16, 0, 0, 32, 32, 32, 32);
+            VanillaIcons.drawCivIcon(g, all[i], left + 10, top + 30 + i * 22 + 2, 16);
         }
-        g.blit(icon(selected), rx + rw - 32, ry - 2, 32, 32, 0, 0, 32, 32, 32, 32);
+        VanillaIcons.drawCivIcon(g, selected, rx + rw - 32, ry - 2, 32);
     }
 
     private static net.minecraft.resources.ResourceLocation icon(Civ civ) {

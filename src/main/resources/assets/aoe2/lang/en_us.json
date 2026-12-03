@@ -1163,6 +1163,7 @@
   "item.aoe2.stone_gate": "Stone Gate",
   "block.aoe2.construction_site": "Construction Site",
   "message.aoe2.building.face": "Aim at the top of a block to place a building.",
+  "message.aoe2.building.nether_zone": "Nether buildings can only be built on Nether ground around your Central Portal.",
   "message.aoe2.building.blocked": "Something is in the way of this building.",
   "message.aoe2.building.overlap": "Another building is already here.",
   "message.aoe2.building.water": "A building cannot be placed on or in water.",

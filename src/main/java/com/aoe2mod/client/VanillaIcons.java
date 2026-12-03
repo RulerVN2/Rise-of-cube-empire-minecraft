@@ -80,6 +80,7 @@ public final class VanillaIcons {
     private static final Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.LivingEntity> MOBS = new HashMap<>();
     private static net.minecraft.world.level.Level mobLevel;
     private static final Map<String, Badge> NOMAD_UNIT = new HashMap<>();
+    private static final Map<String, Badge> NETHER_UNIT = new HashMap<>();
 
     static {
         BUILDING.put("town_center", Items.BELL);          BUILDING.put("house", Items.OAK_DOOR);
@@ -108,6 +109,24 @@ public final class VanillaIcons {
         HEADS.put(Items.EVOKER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.EVOKER, 1.62F, 0.62F));
         HEADS.put(Items.RAVAGER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.RAVAGER, 1.95F, 1.1F));
         HEADS.put(Items.HORSE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HORSE, 1.45F, 0.9F));
+        // v623: Nether: mặt Piglin Brute làm biểu tượng phe; đơn vị = mặt mob + huy hiệu vũ khí
+        HEADS.put(Items.PIGLIN_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.PIGLIN, 1.62F, 0.62F));
+        HEADS.put(Items.PIGLIN_BRUTE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.PIGLIN_BRUTE, 1.62F, 0.62F));
+        HEADS.put(Items.HOGLIN_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HOGLIN, 1.1F, 0.9F));
+        HEADS.put(Items.WITHER_SKELETON_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.WITHER_SKELETON, 2.0F, 0.62F));
+        HEADS.put(Items.BLAZE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.BLAZE, 1.5F, 0.8F));
+        HEADS.put(Items.MAGMA_CUBE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.MAGMA_CUBE, 0.5F, 0.5F));
+        NETHER_UNIT.put("villager", new Badge(Items.PIGLIN_SPAWN_EGG, Items.IRON_PICKAXE));
+        NETHER_UNIT.put("piglin_grunt", new Badge(Items.PIGLIN_SPAWN_EGG, Items.GOLDEN_SWORD));
+        NETHER_UNIT.put("piglin_headhunter", new Badge(Items.PIGLIN_SPAWN_EGG, Items.TRIDENT));
+        NETHER_UNIT.put("piglin_marksman", new Badge(Items.PIGLIN_SPAWN_EGG, Items.CROSSBOW));
+        NETHER_UNIT.put("piglin_brute", new Badge(Items.PIGLIN_BRUTE_SPAWN_EGG, Items.GOLDEN_AXE));
+        NETHER_UNIT.put("hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.CRIMSON_FUNGUS));
+        NETHER_UNIT.put("hoglin_rider", new Badge(Items.HOGLIN_SPAWN_EGG, Items.SADDLE));
+        NETHER_UNIT.put("wither_skeleton", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.STONE_SWORD));
+        NETHER_UNIT.put("blaze", new Badge(Items.BLAZE_SPAWN_EGG, Items.BLAZE_ROD));
+        NETHER_UNIT.put("ghast", new Badge(Items.GHAST_SPAWN_EGG, Items.FIRE_CHARGE));
+        NETHER_UNIT.put("magma_cube", new Badge(Items.MAGMA_CUBE_SPAWN_EGG, Items.MAGMA_BLOCK));
         NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
         NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
@@ -318,6 +337,13 @@ public final class VanillaIcons {
         return PORTRAITS.contains(n) ? n : null;
     }
 
+    /** v623: biểu tượng phe: Illager = mặt Vindicator, Nether = mặt Piglin Brute (vẽ thật bằng model vanilla); phe khác vẽ PNG như cũ. */
+    public static void drawCivIcon(GuiGraphics g, com.aoe2mod.civ.Civ civ, int x, int y, int size) {
+        Head hd = civ == null ? null : "nomad".equals(civ.id) ? HEADS.get(Items.VINDICATOR_SPAWN_EGG) : "nether".equals(civ.id) ? HEADS.get(Items.PIGLIN_BRUTE_SPAWN_EGG) : null;
+        if (hd != null && drawHead(g, hd, x, y, size)) return;
+        g.blit(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/civ/" + (civ == null ? "human" : civ.id) + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+    }
+
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
         String pn = portraitName(unitId);
         if (pn != null) {
@@ -338,8 +364,8 @@ public final class VanillaIcons {
         boolean hordeCiv = "horde".equals(com.aoe2mod.tech.ClientTech.civ);
         if (drawHeadPng(g, (nomadCiv ? NOMAD_HEAD : hordeCiv ? HORDE_HEAD : HUMAN_HEAD).get(unitId), x, y, size)) return true;
         if (!hordeCiv && HORDE_HEAD.containsKey(unitId) && !unitId.equals("villager") && drawHeadPng(g, HORDE_HEAD.get(unitId), x, y, size)) return true;
-        if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
-            Badge b = NOMAD_UNIT.get(unitId);
+        if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ) || "nether".equals(com.aoe2mod.tech.ClientTech.civ)) {
+            Badge b = ("nether".equals(com.aoe2mod.tech.ClientTech.civ) ? NETHER_UNIT : NOMAD_UNIT).get(unitId);
             if (b != null) {
                 Head hd = HEADS.get(b.base());
                 if (hd == null || !drawHead(g, hd, x, y, size)) item(g, new ItemStack(b.base()), x, y, size, 0.0F);

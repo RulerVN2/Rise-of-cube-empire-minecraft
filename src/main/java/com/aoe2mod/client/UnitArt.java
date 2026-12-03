@@ -15,7 +15,7 @@ import java.util.Map;
 public final class UnitArt {
     private UnitArt() {}
 
-    public enum Frame { ILLAGER, VILLAGER, GOLEM, SKELETON, WITCH }
+    public enum Frame { ILLAGER, VILLAGER, GOLEM, SKELETON, WITCH, PIGLIN }
 
     /** overlay: lớp nghề vẽ chồng lên skin (texture vanilla của Villager), hoặc null. */
     public record Art(String name, Frame frame, ResourceLocation skin, ResourceLocation overlay) {
@@ -89,9 +89,9 @@ public final class UnitArt {
     }
 
     /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
-    public static volatile boolean illagerOk, villagerOk, golemOk, skeletonOk, witchOk;
+    public static volatile boolean illagerOk, villagerOk, golemOk, skeletonOk, witchOk, piglinOk;
 
-    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : f == Frame.SKELETON ? skeletonOk : f == Frame.WITCH ? witchOk : villagerOk; }
+    public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : f == Frame.SKELETON ? skeletonOk : f == Frame.WITCH ? witchOk : f == Frame.PIGLIN ? piglinOk : villagerOk; }
 
     /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
     public static Art of(AoeUnitEntity e) {
@@ -104,6 +104,9 @@ public final class UnitArt {
         if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch luôn là Witch vanilla như Reign of Nether (texture, khung, tay khoanh)
         if ("wither_skeleton".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v618
+        String uid = e.getUnit().id;
+        if (uid.equals("piglin_grunt") || uid.equals("piglin_headhunter") || uid.equals("piglin_marksman")) a = new Art("vanilla_piglin", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin.png"));   // v623
+        if (uid.equals("piglin_brute")) a = new Art("vanilla_piglin_brute", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin_brute.png"));
         a = knightSkin(e, civ, a);
         return a != null && frameOk(a.frame()) ? a : null;
     }

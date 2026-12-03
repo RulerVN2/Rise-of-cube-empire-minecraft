@@ -201,5 +201,6 @@ public final class BuildingPlacement {
             owned.setOwner(owner);
         }
         BuildingHitbox.seal(level, origin, b, r);
+        if (b == Building.CENTRAL_PORTAL) com.aoe2mod.game.NetherZone.register(level, origin, owner);      // v623: mở vùng Nether
     }
 }

@@ -2887,3 +2887,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nether nối nốt: Hoglin Stable (mở Hoglin Rider), Flame Spire (mở Ghast), Nether House (+10 dân số), Warped Portal (nhà ở), Fortress mở Wither Skeleton; Age Hellfire/Infernal; Charred Axes / Gilded Picks (+25
 ## v622
 - Nether nối nốt: Hoglin Stable (mở Hoglin Rider), Flame Spire (mở Ghast), Nether House (+10 dân số), Warped Portal (nhà ở), Fortress mở Wither Skeleton; Age Hellfire/Infernal; Charred Axes / Gilded Picks (+25 phần trăm). Chưa có NetherZone (vùng nền), chưa chạy trong game.
+
+## v623
+- NetherZone: Central Portal mở vùng Nether bán kính 6, lớn dần tới 30 (1 block mỗi 5 giây), mặt đất đổi sang netherrack / soul sand / blackstone...; công trình Nether (trừ Central Portal, Portal nhỏ, Bridge) chỉ xây trong vùng của chủ (thông báo message.aoe2.building.nether_zone). Chưa trả đất khi Central Portal bị phá; RTS preview chưa biết luật (server từ chối khi đặt).
+- Model: Piglin (Grunt, Headhunter, Marksman, Brute) dùng khung Piglin vanilla; Hoglin, Hoglin Rider (Piglin Brute ngồi trên lưng, độ cao chưa kiểm), Magma Cube dùng khung vanilla dựng lại; tiếng riêng cho Nether.
+- Biểu tượng phe: Illager = mặt Vindicator, Nether = mặt Piglin Brute (vẽ thật bằng model vanilla lúc chạy). Icon đơn vị Nether = mặt mob + huy hiệu vũ khí. Chưa chạy trong game.
+- Kiểm tra trong game: dựng Central Portal bằng /cheat rồi xem vùng lớn dần; đặt Military Portal ngoài vùng phải bị từ chối.
