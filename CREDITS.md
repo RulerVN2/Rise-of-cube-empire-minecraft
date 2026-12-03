@@ -80,3 +80,6 @@ Giấy phép: trang cá nhân của tác giả ghi "I'll share some of my creati
 
 ## Zombified Piglin (dân kinh tế Nether)
 Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang Studios; mod chỉ tham chiếu lúc chạy.
+
+## Gloom (The Horde)
+- Ý tưởng cơ chế lấy cảm hứng từ Night Source / ban đêm của phe Monster trong Reign of Nether (SoLegendary, https://github.com/SoLegendary/reignofnether). Mã và số liệu tự viết lại cho mod này (vùng cố định theo công trình, không dựa vào ngày đêm), không sao chép mã nguồn của RoN.

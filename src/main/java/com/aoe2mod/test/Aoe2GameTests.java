@@ -1250,6 +1250,56 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v630 Gloom của Horde: bán kính nguồn, chủ sở hữu, buff trong vùng, phạt ngoài vùng, không cộng dồn, phe khác không bị. */
+    @GameTest(template = EMPTY)
+    public static void hordeGloomRules(GameTestHelper h) {
+        var srv = h.getLevel().getServer();
+        h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.TOWN_CENTER) == 24 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 40
+                && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "bán kính nguồn Gloom sai");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
+        BlockPos p = h.absolutePos(new BlockPos(8, 1, 4));
+        com.aoe2mod.game.GloomZone.removeAt(srv, p);
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.BARRACKS, a);
+        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX(), p.getZ()), "Barracks không được tạo Gloom");
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.CRYPT, a);
+        h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 39, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 41, p.getZ() + 0.5D),
+                "Crypt phải phủ đúng 40 block");
+        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, b, p.getX(), p.getZ()) && !com.aoe2mod.game.GloomZone.inGloom(srv, null, p.getX(), p.getZ()), "chỉ chủ nguồn được hưởng Gloom");
+        com.aoe2mod.game.GloomZone.removeAt(srv, p);
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
+        h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 23, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 25, p.getZ() + 0.5D),
+                "Town Center phải phủ đúng 24 block");
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
+        long same = com.aoe2mod.game.GloomZone.get(srv).zones().stream().filter(z -> z.pos.equals(p)).count();
+        h.assertTrue(same == 1, "đăng ký trùng không được tạo thêm vùng: " + same);
+
+        var horde = com.aoe2mod.civ.Civ.byId("horde");
+        var in = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(8, 1, 4));
+        in.adoptScenario(a, horde, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); in.setNoAi(true);
+        var other = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(9, 1, 4));
+        other.adoptScenario(b, horde, com.aoe2mod.civ.PlayerColor.byOrdinal(1)); other.setNoAi(true);
+        var human = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
+        human.adoptScenario(a, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); human.setNoAi(true);
+        var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        double base = in.getAttributeBaseValue(speed);
+        in.setHealth(in.getMaxHealth() - 5.0F); other.setHealth(other.getMaxHealth() - 5.0F);
+        float hin = in.getHealth(), hot = other.getHealth();
+        com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
+        com.aoe2mod.game.GloomZone.update(h.getLevel(), false);
+        h.assertTrue(Math.abs(in.getAttributeValue(speed) - base * 1.10D) < 1.0E-6, "lính trong Gloom phải +10% tốc độ (không cộng dồn): " + in.getAttributeValue(speed) + " / " + base);
+        h.assertTrue(in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null, "lính trong Gloom không bị phạt giáp");
+        h.assertTrue(in.getHealth() >= hin + 1.0F, "lính trong Gloom phải hồi máu");
+        h.assertTrue(other.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null && other.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính Horde ngoài Gloom của chủ phải bị -1 giáp, không buff tốc độ");
+        h.assertTrue(other.getHealth() == hot, "ngoài Gloom không hồi máu");
+        h.assertTrue(human.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null && human.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính phe khác không bị ảnh hưởng");
+        com.aoe2mod.game.GloomZone.removeAt(srv, p);
+        com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
+        h.assertTrue(in.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null && in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null,
+                "mất nguồn Gloom: bỏ buff tốc độ và bị phạt giáp");
+        h.succeed();
+    }
+
     /** v613 Airship (không quân Illager, thả TNT): chỉ Illager có; không quân nhưng không đánh được không quân; nhắm được lính mặt đất. */
     @GameTest(template = EMPTY)
     public static void airshipRules(GameTestHelper h) {

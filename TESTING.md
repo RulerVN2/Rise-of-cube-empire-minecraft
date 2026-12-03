@@ -2911,3 +2911,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v629
 - Icon mặt kiểu RoN, không vẽ model 3D mỗi khung hình: biểu tượng phe Illager (mặt Vindicator) và Nether (mặt Piglin Brute), icon đơn vị Nether (Zombified Piglin, Grunt, Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast) cắt thẳng từ skin vanilla lúc chạy (đã dùng sẵn cơ chế drawFace của mod). Magma Cube vẫn dùng mặt vẽ live. Vị trí cắt (mũi Piglin, mặt Hoglin, Ghast) chưa kiểm trong game, có thể lệch vài điểm ảnh.
+
+## v630
+- Gloom của The Horde (cảm hứng từ Night Source của Reign of Nether, thiết kế lại vì ván luôn ban ngày): Town Center (bán kính 24) và Crypt (40) của Horde tạo vùng; lính Horde của chủ trong vùng +10% tốc độ, hồi 1 máu / 8 giây; ngoài vùng -1 giáp (không slow, không cháy). Vùng không cộng dồn, mất khi công trình nguồn bị phá. Dân làng không bị ảnh hưởng. Vòng linh hồn ở mép vùng. Mới qua GameTest hordeGloomRules, chưa chạy trong game. Lưu ý: thuộc tính giáp của Minecraft không xuống dưới 0 nên lính vốn 0 giáp không bị phạt thật.
+- Kiểm tra trong game: dựng Crypt / Town Center Horde, xem vòng hạt linh hồn, kéo lính ra xa rồi xem tốc độ giảm.
