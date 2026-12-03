@@ -20,9 +20,9 @@ def main():
     s = d.get("Schematic", d)
     W, H, L = s["Width"], s["Height"], s["Length"]
     b = s.get("Blocks", s)
-    pal = b["Palette"]
+    pal = b["Palette"] if "Palette" in b else s["Palette"]          # v3: Blocks.Palette; v2: Palette ở gốc
     names = {v: k for k, v in pal.items()}
-    raw = b["Data"]
+    raw = b["Data"] if "Data" in b else s["BlockData"]
     data, i, cur = [], 0, bytes(raw)
     while i < len(cur):
         v = sh = 0
