@@ -15,6 +15,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     private final VillagerModel zombieModel;
     private final VillagerModel villagerModel;
+    private final VillagerModel piglinModel;            // v624: Piglin Laborer (Nether)
     private final VillagerModel zombieVillagerModel;     // v595: Zombie Worker = Zombie Villager vanilla
 
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
@@ -23,6 +24,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
         ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
         this.villagerModel = vr == null ? null : new VillagerModel(vr);
         UnitArt.villagerOk = vr != null;
+        this.piglinModel = new VillagerModel(ctx.bakeLayer(ModelLayers.PIGLIN));
         this.zombieVillagerModel = new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE_VILLAGER));
         this.addLayer(new TeamBandLayer<>(this, true));
     }
@@ -31,7 +33,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     @Override
     public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
-        this.model = UnitArt.zombieVillagerSkin(entity.civId()) != null ? zombieVillagerModel
+        this.model = "nether".equals(entity.civId()) ? piglinModel : UnitArt.zombieVillagerSkin(entity.civId()) != null ? zombieVillagerModel
                 : villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);
@@ -42,6 +44,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
+        if ("nether".equals(entity.civId())) return new ResourceLocation("minecraft", "textures/entity/piglin/piglin.png");
         ResourceLocation skin = UnitArt.zombieVillagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.villagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.zombieWorkerSkin(entity.civId());

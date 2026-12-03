@@ -2893,3 +2893,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Model: Piglin (Grunt, Headhunter, Marksman, Brute) dùng khung Piglin vanilla; Hoglin, Hoglin Rider (Piglin Brute ngồi trên lưng, độ cao chưa kiểm), Magma Cube dùng khung vanilla dựng lại; tiếng riêng cho Nether.
 - Biểu tượng phe: Illager = mặt Vindicator, Nether = mặt Piglin Brute (vẽ thật bằng model vanilla lúc chạy). Icon đơn vị Nether = mặt mob + huy hiệu vũ khí. Chưa chạy trong game.
 - Kiểm tra trong game: dựng Central Portal bằng /cheat rồi xem vùng lớn dần; đặt Military Portal ngoài vùng phải bị từ chối.
+
+## v624
+- Piglin Laborer dùng khung và skin Piglin vanilla (VillagerRenderer, civ nether). Chưa chạy trong game: xem tay cầm dụng cụ có đúng chỗ không.
