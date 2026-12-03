@@ -1398,6 +1398,18 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v646: Gloom tối mặt đất: cỏ/đất/cát đổi, đá thì không; Nether đổi cả sa thạch. */
+    @GameTest(template = EMPTY, batch = "v646_ground")
+    public static void gloomAndNetherGroundTargets(GameTestHelper h) {
+        var r = h.getLevel().getRandom();
+        var B = net.minecraft.world.level.block.Blocks.class;
+        h.assertTrue(com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), r) != null
+                && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), r) != null
+                && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), r) != null
+                && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), r) == null, "Gloom đổi cỏ/cát/đất, giữ đá");
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {

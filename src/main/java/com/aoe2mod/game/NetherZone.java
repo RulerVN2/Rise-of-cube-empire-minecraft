@@ -83,7 +83,8 @@ public class NetherZone extends SavedData {
         NetherZone d = get(level.getServer());
         for (Zone z : d.zones) if (z.pos.equals(pos)) return;
         d.zones.add(new Zone(pos.immutable(), owner, MIN_RADIUS));
-        convert(level, pos, -1, MIN_RADIUS);
+        int n = convert(level, pos, -1, MIN_RADIUS);
+        org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] Nether zone opened at {} (owner {}), converted {} ground blocks", Aoe2Mod.BUILD, pos, owner, n);
         d.setDirty();
     }
 
@@ -104,7 +105,8 @@ public class NetherZone extends SavedData {
     @Nullable
     public static String rule(MinecraftServer server, @Nullable com.aoe2mod.civ.Civ civ, @Nullable UUID owner, Building b, BlockPos origin) {
         if (civ == null || !"nether".equals(civ.id) || exempt(b)) return null;
-        if (!inZone(server, owner, origin)) heal(server.overworld());                       // v643: Central Portal có sẵn (điểm xuất phát, scenario) chưa từng đăng ký vùng
+        if (!inZone(server, owner, origin)) heal(server.overworld());
+        if (!inZone(server, owner, origin)) org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}), zones={}", Aoe2Mod.BUILD, b.id, origin, owner, get(server).zones.size());                       // v643: Central Portal có sẵn (điểm xuất phát, scenario) chưa từng đăng ký vùng
         return inZone(server, owner, origin) ? null : "nether_zone";
     }
 
@@ -130,7 +132,8 @@ public class NetherZone extends SavedData {
     }
 
     /** Biến mặt đất của các cột có lo < khoảng cách <= hi quanh `c` thành khối Nether (lo = -1: gồm cả tâm). */
-    static void convert(ServerLevel level, BlockPos c, int lo, int hi) {
+    static int convert(ServerLevel level, BlockPos c, int lo, int hi) {
+        int done = 0;
         RandomSource rnd = level.getRandom();
         for (int dx = -hi; dx <= hi; dx++) {
             for (int dz = -hi; dz <= hi; dz++) {
@@ -146,10 +149,12 @@ public class NetherZone extends SavedData {
                 Block to = target(s.getBlock(), rnd);
                 if (to == null) continue;
                 level.setBlock(p, to.defaultBlockState(), 2);
+                done++;
                 BlockPos up = p.above();
                 if (level.getBlockState(up).getBlock() instanceof net.minecraft.world.level.block.BushBlock) level.setBlock(up, Blocks.AIR.defaultBlockState(), 2);   // cỏ, hoa
             }
         }
+        return done;
     }
 
     @Nullable
@@ -160,6 +165,10 @@ public class NetherZone extends SavedData {
         if (b == Blocks.GRAVEL) return Blocks.SOUL_SOIL;
         if (b == Blocks.STONE || b == Blocks.ANDESITE || b == Blocks.GRANITE || b == Blocks.DIORITE) return r.nextBoolean() ? Blocks.BLACKSTONE : Blocks.BASALT;
         if (b == Blocks.SNOW_BLOCK || b == Blocks.PODZOL) return Blocks.NETHERRACK;
+        if (b == Blocks.SANDSTONE || b == Blocks.SMOOTH_SANDSTONE || b == Blocks.CUT_SANDSTONE || b == Blocks.RED_SANDSTONE || b == Blocks.SMOOTH_RED_SANDSTONE) return Blocks.SOUL_SAND;   // v646: sa mạc có thể lót sa thạch
+        if (b == Blocks.TERRACOTTA || b == Blocks.CLAY || b == Blocks.MUD) return Blocks.NETHERRACK;
+        if (b.defaultBlockState().is(net.minecraft.tags.BlockTags.SAND)) return Blocks.SOUL_SAND;
+        if (b.defaultBlockState().is(net.minecraft.tags.BlockTags.DIRT)) return Blocks.NETHERRACK;
         return null;
     }
 

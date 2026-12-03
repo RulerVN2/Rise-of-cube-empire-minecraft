@@ -720,7 +720,7 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null || com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) return;
                 com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(m.building);
-                if (b == null || p.distanceToSqr(m.origin.getX() + 0.5, m.origin.getY() + 0.5, m.origin.getZ() + 0.5) > 160.0D * 160.0D) return;
+                if (b == null || !p.level().hasChunkAt(m.origin)) return;                 // v646: bỏ giới hạn 160 block theo người chơi (như RtsUse)
                 net.minecraft.world.level.block.Rotation rot = net.minecraft.world.level.block.Rotation.values()[Math.floorMod(m.rot, 4)];
                 java.util.List<com.aoe2mod.entity.VillagerUnit> crew = new java.util.ArrayList<>();
                 for (int id : m.builders) {
@@ -774,7 +774,7 @@ public final class ModNetwork {
                 java.util.List<net.minecraft.core.BlockPos> placed = new java.util.ArrayList<>();
                 for (long l : m.segments) {
                     net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.of(l);
-                    if (p.distanceToSqr(o.getX() + 0.5, o.getY() + 0.5, o.getZ() + 0.5) > 160.0D * 160.0D) continue;
+                    if (!p.level().hasChunkAt(o)) continue;
                     int[] bc = com.aoe2mod.economy.BuildCost.of(b, p);
                     if (!free && !com.aoe2mod.economy.ResourceData.has(p, bc[0], bc[1], bc[2], bc[3])) {
                         p.displayClientMessage(Component.translatable("message.aoe2.building.cost", com.aoe2mod.item.BuildingItem.costText(b, bc)), true);

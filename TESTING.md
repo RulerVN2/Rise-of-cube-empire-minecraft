@@ -2974,3 +2974,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v645
 - Kỵ binh đang cưỡi: tầm đánh tăng thêm 0,8 block (giả thuyết cho test chập chờn cavalryBeatsCrossbow: ngựa lượn ở cách 3,3-4 block, meleeHits=0). Chưa chạy game.
+
+## v646
+- Gloom của Horde nay làm tối mặt đất (podzol / đất thô / sỏi) trong vùng để thấy được từ camera RTS; NetherZone nhận thêm sa thạch / tag cát-đất; RtsPlace/RtsWall bỏ giới hạn 160 block; thêm log `Nether zone opened`, `nether_zone refused`, `Gloom zone opened` để dò lỗi lần sau. Chưa chạy game.

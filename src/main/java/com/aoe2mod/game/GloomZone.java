@@ -95,6 +95,44 @@ public class GloomZone extends SavedData {
         for (Zone z : d.zones) if (z.pos.equals(pos)) return;
         d.zones.add(new Zone(pos.immutable(), owner, b.core, r));
         d.setDirty();
+        var civ = com.aoe2mod.civ.Owners.civ(level.getServer(), owner);
+        if (civ != null && "horde".equals(civ.id)) {
+            int n = darken(level, pos, r);
+            org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] Gloom zone opened at {} radius {} (owner {}), darkened {} ground blocks", Aoe2Mod.BUILD, pos, r, owner, n);
+        }
+    }
+
+    /** v646: mặt đất trong Gloom tối đi (cỏ -> podzol / đất thô, đất -> đất thô, cát và sa thạch -> đất thô / sỏi) để vùng "ban đêm" của Horde nhìn thấy được từ camera RTS. */
+    public static int darken(ServerLevel level, BlockPos c, int radius) {
+        int done = 0;
+        net.minecraft.util.RandomSource rnd = level.getRandom();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius) continue;
+                int x = c.getX() + dx, z = c.getZ() + dz;
+                if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                BlockPos p = new BlockPos(x, y, z);
+                if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) continue;
+                var s = level.getBlockState(p);
+                if (!s.getFluidState().isEmpty()) continue;
+                net.minecraft.world.level.block.Block to = darkTarget(s, rnd);
+                if (to == null) continue;
+                level.setBlock(p, to.defaultBlockState(), 2);
+                done++;
+            }
+        }
+        return done;
+    }
+
+    @Nullable
+    public static net.minecraft.world.level.block.Block darkTarget(net.minecraft.world.level.block.state.BlockState s, net.minecraft.util.RandomSource r) {
+        var b = s.getBlock();
+        if (b == net.minecraft.world.level.block.Blocks.GRASS_BLOCK) return r.nextInt(4) == 0 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.PODZOL;
+        if (b == net.minecraft.world.level.block.Blocks.DIRT || b == net.minecraft.world.level.block.Blocks.DIRT_PATH || b == net.minecraft.world.level.block.Blocks.FARMLAND) return net.minecraft.world.level.block.Blocks.COARSE_DIRT;
+        if (s.is(net.minecraft.tags.BlockTags.SAND) || b == net.minecraft.world.level.block.Blocks.SANDSTONE || b == net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE || b == net.minecraft.world.level.block.Blocks.CUT_SANDSTONE)
+            return r.nextInt(3) == 0 ? net.minecraft.world.level.block.Blocks.GRAVEL : net.minecraft.world.level.block.Blocks.COARSE_DIRT;
+        return null;
     }
 
     /** v644: Town Center / Crypt có sẵn (điểm xuất phát, scenario) chưa đi qua onBuilt thì mở vùng bù; cùng lỗi với NetherZone ở v643: lính Horde ngoài vùng bị trừ giáp mãi. */
