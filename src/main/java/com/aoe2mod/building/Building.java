@@ -30,6 +30,8 @@ public enum Building {
     // v612: cầu (dùng chung mọi phe), cho phép dựng trên nước; xây từng đoạn nối đuôi nhau
     // v619: Town Center của Nether (mẫu Nethergate Dark Nether 16x20x15)
     CENTRAL_PORTAL("central_portal", 16, 20, 15, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
+    PORTAL_MILITARY("portal_military", 8, 7, 7, AreaKind.PORTAL_MILITARY, 0, 175, 0, 0, 48),
+    FORTRESS("fortress", 15, 24, 17, AreaKind.FORTRESS, 0, 200, 100, 0, 70),
     PORTAL("portal", 5, 7, 8, AreaKind.PORTAL, 0, 100, 0, 0, 42),
     BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 40, 0, 0, 14);
 

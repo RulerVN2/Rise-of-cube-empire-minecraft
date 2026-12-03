@@ -48,7 +48,10 @@ public enum AreaKind {
     // cầu (v612): bắc qua nước / khe, dùng chung cho Villager và Illager
     BRIDGE("bridge_core", "Bridge Deck", false),
     // v617: Portal nhỏ của Nether: điểm nộp gỗ + vàng
-    PORTAL("portal_core", "Nether Portal", false);
+    PORTAL("portal_core", "Nether Portal", false),
+    // v621: Nether: Military Portal (huấn luyện hết quân như RoN) và Fortress (nghiên cứu)
+    PORTAL_MILITARY("portal_military_core", "Military Portal", false),
+    FORTRESS("fortress_core", "Nether Fortress", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */

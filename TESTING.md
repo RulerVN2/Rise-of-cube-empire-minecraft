@@ -2879,3 +2879,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v620
 - Mô tả công trình (tooltip menu xây) + dòng "Credit:" nguồn model/texture/skin cho đơn vị và công trình có tài nguyên ngoài. Chưa chạy trong game. Công trình nhập từ bộ riêng của dự án (Human/Nomad/Horde) chưa có credit vì chưa ghi nguồn.
+
+## v621
+- Nether theo RoN: Military Portal huấn luyện hầu hết quân (Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast, Magma Cube); Central Portal huấn luyện Laborer + Grunt. Fortress (mẫu Nether Castle V3) là công trình Age 2, chưa có công nghệ. Chưa chạy trong game.

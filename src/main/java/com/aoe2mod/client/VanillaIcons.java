@@ -89,7 +89,7 @@ public final class VanillaIcons {
         BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
         BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.BOW);
         BUILDING.put("guard_tower", Items.CROSSBOW);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
-        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_PLANKS);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
+        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_PLANKS);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
         BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde
         BUILDING.put("swamp_nest", Items.SLIME_BALL);

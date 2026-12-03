@@ -73,3 +73,7 @@ Mẫu công trình của ba phe (`data/aoe2/buildings/*.json`) do chủ dự án
 ## Central Portal (Nether)
 `data/aoe2/buildings/central_portal.json`: mẫu "Nether Gate" của **Heavenly Road** (Planet Minecraft: https://www.planetminecraft.com/project/nether-gate-6737317/), bản đổi vật liệu Tuff -> Blackstone (Nether) do chủ dự án làm; đã đổi khối nether_portal thành kính tím và bỏ ô lõi.
 Giấy phép: trang cá nhân của tác giả ghi "I'll share some of my creations for you to download and use them on your own worlds and servers. No credit required." (không có giấy phép riêng cho từng mẫu). Vẫn ghi công tác giả cho đúng nguồn gốc.
+
+## Nether Fortress / Military Portal
+- Fortress (`fortress.json`): "Nether Tower Castle #1" của **Shranter** (bản thu gọn "Nether Castle Compact V3 15x24x17" do chủ dự án cung cấp). Giấy phép gốc chưa xác nhận. Khối nether_portal đổi thành kính tím.
+- Military Portal (`portal_military.json`): "Nether Portal Crimson" 8x8x8 (bản phối lại vật liệu từ mẫu "nether-portal-decoration-3" của F3deMatt25; nguồn đăng gốc chưa rõ, cần xác nhận giấy phép).

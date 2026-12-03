@@ -145,7 +145,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY -> true;
             default -> false;
         };
     }
@@ -157,7 +157,7 @@ public final class Techs {
             case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
             case WATCH_TOWER, STONE_WALL, STONE_GATE -> 1;
             case FORTIFIED_WALL -> 2;
-            case KEEP -> 2;
+            case KEEP, FORTRESS -> 2;
             default -> 0;
         };
     }
