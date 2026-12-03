@@ -214,9 +214,9 @@ public final class VanillaIcons {
 
     // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
     //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
-    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER }
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
-    private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>();
+    private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
     private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
 
     private static Face art(String name, Kind k, Item badge) {
@@ -224,7 +224,23 @@ public final class VanillaIcons {
         return new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"), k, t, k == Kind.CUBE || k == Kind.SPIDER || k == Kind.SLIME ? 32 : t, badge);
     }
 
+    private static Face vanilla(String path, Kind k, int tw, int th, Item badge) {
+        return new Face(new ResourceLocation("minecraft", "textures/entity/" + path + ".png"), k, tw, th, badge);
+    }
+
     static {
+        // v629: Nether: mặt cắt thẳng từ skin vanilla (như mobheads của RoN, nhưng không đóng gói ảnh nào)
+        Face piglin = vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, null);
+        FACE_NETHER.put("villager", vanilla("piglin/zombified_piglin", Kind.PIGLIN, 64, 64, Items.IRON_PICKAXE));
+        FACE_NETHER.put("piglin_grunt", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.GOLDEN_SWORD));
+        FACE_NETHER.put("piglin_headhunter", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.TRIDENT));
+        FACE_NETHER.put("piglin_marksman", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.CROSSBOW));
+        FACE_NETHER.put("piglin_brute", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.GOLDEN_AXE));
+        FACE_NETHER.put("hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.CRIMSON_FUNGUS));
+        FACE_NETHER.put("hoglin_rider", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.SADDLE));
+        FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));
+        FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
+        FACE_NETHER.put("ghast", vanilla("ghast/ghast", Kind.GHAST, 64, 32, Items.FIRE_CHARGE));
         for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, art("swordsman", Kind.VILLAGER, Items.IRON_SWORD));
         FACE_HUMAN.put("villager", art("worker", Kind.VILLAGER, null));
         FACE_HUMAN.put("ashigaru", art("musketeer", Kind.VILLAGER, Items.FLINT_AND_STEEL));
@@ -295,7 +311,13 @@ public final class VanillaIcons {
                 part(g, t, 5, 6, 1, 1, 33, 9, 1, 1, tw, th);
                 part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
             }
-            case RAVAGER -> part(g, t, 1, 0, 8, 10, 16, 16, 16, 20, tw, th);               // Rhino Ram = Ravager
+            case RAVAGER -> part(g, t, 1, 0, 8, 10, 16, 16, 16, 20, tw, th);
+            case PIGLIN -> {                                 // đầu Piglin 10x8 + mũi 4x4 (Piglin / Brute / Zombified Piglin)
+                part(g, t, 0, 1, 10, 8, 8, 8, 10, 8, tw, th);
+                part(g, t, 3, 5, 4, 4, 32, 2, 4, 4, tw, th);
+            }
+            case GHAST -> part(g, t, 0, 0, 10, 10, 16, 16, 16, 16, tw, th);
+            case HOGLIN -> part(g, t, 0, 2, 10, 5, 80, 20, 14, 6, tw, th);               // Rhino Ram = Ravager
         }
         pose.popPose();
         if (f.badge() != null) {
@@ -306,6 +328,7 @@ public final class VanillaIcons {
 
     private static Face face(String unitId) {
         String civ = com.aoe2mod.tech.ClientTech.civ;
+        if ("nether".equals(civ)) return FACE_NETHER.get(unitId);
         Map<String, Face> own = "nomad".equals(civ) ? FACE_NOMAD : "horde".equals(civ) ? FACE_HORDE : FACE_HUMAN;
         Face f = own.get(unitId);
         if (f != null) return f;
@@ -324,6 +347,7 @@ public final class VanillaIcons {
     private static String portraitName(String unitId) {
         String civ = com.aoe2mod.tech.ClientTech.civ;
         boolean nomad = "nomad".equals(civ), horde = "horde".equals(civ);
+        if ("nether".equals(civ)) return null;                                      // v629: Nether không dùng chân dung Human
         if (unitId.equals("villager")) return nomad || horde ? null : "villager";
         String n = switch (unitId) {
             case "militia", "man_at_arms", "long_swordsman" -> nomad ? "axeman" : "swordman";
@@ -339,8 +363,8 @@ public final class VanillaIcons {
 
     /** v623: biểu tượng phe: Illager = mặt Vindicator, Nether = mặt Piglin Brute (vẽ thật bằng model vanilla); phe khác vẽ PNG như cũ. */
     public static void drawCivIcon(GuiGraphics g, com.aoe2mod.civ.Civ civ, int x, int y, int size) {
-        Head hd = civ == null ? null : "nomad".equals(civ.id) ? HEADS.get(Items.VINDICATOR_SPAWN_EGG) : "nether".equals(civ.id) ? HEADS.get(Items.PIGLIN_BRUTE_SPAWN_EGG) : null;
-        if (hd != null && drawHead(g, hd, x, y, size)) return;
+        if (civ != null && "nomad".equals(civ.id)) { drawFace(g, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, null), x, y, size); return; }       // v629: mặt Vindicator
+        if (civ != null && "nether".equals(civ.id)) { drawFace(g, vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, null), x, y, size); return; }   // mặt Piglin Brute
         g.blit(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/civ/" + (civ == null ? "human" : civ.id) + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 

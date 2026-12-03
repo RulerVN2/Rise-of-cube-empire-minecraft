@@ -2908,3 +2908,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v628
 - Khung chú thích kiểu Reign of Nether (ScrollTip.render): nền tối mờ + viền gradient vẽ bằng fill (không dùng ảnh), đường kẻ ngang sau tên và giữa khối mô tả / mạnh-yếu / credit. Vẫn cuộn bằng con lăn. Chưa làm: chân khung có icon chỉ số. Chưa chạy trong game: xem chữ có tràn khung, đường kẻ có đúng chỗ, tooltip có bị che bởi nút.
+
+## v629
+- Icon mặt kiểu RoN, không vẽ model 3D mỗi khung hình: biểu tượng phe Illager (mặt Vindicator) và Nether (mặt Piglin Brute), icon đơn vị Nether (Zombified Piglin, Grunt, Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast) cắt thẳng từ skin vanilla lúc chạy (đã dùng sẵn cơ chế drawFace của mod). Magma Cube vẫn dùng mặt vẽ live. Vị trí cắt (mũi Piglin, mặt Hoglin, Ghast) chưa kiểm trong game, có thể lệch vài điểm ảnh.
