@@ -1449,7 +1449,8 @@ public class Aoe2GameTests {
         archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         archer.setTarget(gyro);
-        h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()));
+        h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()
+                + " | cung thủ sống=" + archer.isAlive() + " target=" + archer.getTarget() + " khoảng cách=" + archer.distanceTo(gyro) + " mũi tên quanh=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
     /** v607 Phantom (không quân Horde): chỉ Horde, luyện ở Crypt; cận chiến không nhắm được, lính tầm xa thì có; Phantom (cận chiến) nhắm được lính mặt đất. */
