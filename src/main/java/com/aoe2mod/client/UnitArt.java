@@ -103,6 +103,7 @@ public final class UnitArt {
         if (a == null) a = fallback(e.getUnit().id);   // v586: quân sinh ra khi civ của chủ khác phe (cheat spawnall, quân thu phục) vẫn dùng bản vẽ của phe đúng
         if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch luôn là Witch vanilla như Reign of Nether (texture, khung, tay khoanh)
+        if ("wither_skeleton".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v618
         a = knightSkin(e, civ, a);
         return a != null && frameOk(a.frame()) ? a : null;
     }

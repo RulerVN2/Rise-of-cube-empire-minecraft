@@ -26,7 +26,7 @@ import java.util.Set;
  * cộng vòng màu đội dưới chân (quái không có áo để nhuộm). Slime nhỏ dùng skin Slime, thu nhỏ. Creeper phồng lên khi châm ngòi.
  */
 public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper", "wolf", "phantom");
+    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper", "wolf", "phantom", "blaze", "ghast");
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     public static boolean handles(String unitId) { return IDS.contains(unitId); }
@@ -37,7 +37,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     public MonsterUnitRenderer(EntityRendererProvider.Context ctx, String id) {
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
-        this.skin = id.equals("wolf") || id.equals("phantom") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
+        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("blaze") || id.equals("ghast") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
                 : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
         if (id.equals("spider_jockey")) this.addLayer(new SkeletonRider(this, ctx));
@@ -50,6 +50,8 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "cave_spider" -> "textures/entity/spider/cave_spider.png";
             case "wolf" -> "textures/entity/wolf/wolf.png";
             case "phantom" -> "textures/entity/phantom.png";
+            case "blaze" -> "textures/entity/blaze.png";
+            case "ghast" -> "textures/entity/ghast/ghast.png";
             default -> "textures/entity/creeper/creeper.png";
         });
     }
@@ -59,6 +61,8 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "slime", "slime_small" -> new SlimeModel<>(ctx.bakeLayer(ModelLayers.SLIME));
             case "wolf" -> new WolfUnitModel(ctx.bakeLayer(ModelLayers.WOLF));
             case "phantom" -> new PhantomUnitModel(ctx.bakeLayer(ModelLayers.PHANTOM));
+            case "blaze" -> new net.minecraft.client.model.BlazeModel<>(ctx.bakeLayer(ModelLayers.BLAZE));
+            case "ghast" -> new net.minecraft.client.model.GhastModel<>(ctx.bakeLayer(ModelLayers.GHAST));
             case "spider", "spider_jockey", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
             default -> new CreeperModel<>(ctx.bakeLayer(ModelLayers.CREEPER));
         };
@@ -73,7 +77,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
-        float s = switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; default -> 1.0F; };
+        float s = switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; default -> 1.0F; };
         if (id.equals("creeper") && e.getFuse() > 0) {                            // phồng dần như Creeper vanilla
             float f = Mth.clamp((e.getFuse() + partialTick) / com.aoe2mod.game.HordeMonsters.FUSE, 0.0F, 1.0F);
             float w = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;

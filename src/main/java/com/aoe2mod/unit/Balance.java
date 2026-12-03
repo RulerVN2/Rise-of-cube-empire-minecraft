@@ -78,6 +78,17 @@ public final class Balance {
         s("wolf",            60,  0, 1, 12, 0, 12, 0.40, Atk.NORMAL, 1.2, 20, 0,  Arm.UNARMORED, 0);   // Human tier 1 (Barracks): dò đường, rất nhanh, sát thương nhỏ
         s("gyrodyne",       150, 60, 3, 36, 2, 34, 0.30, Atk.PIERCE, 2.6, 18, 18, Arm.LIGHT, 0);   // Human không quân (Siege Workshop): lơ lửng 4.5 block, chỉ lính tầm xa đánh được
         s("airship",        200, 120, 4, 50, 2, 60, 0.14, Atk.NORMAL, 9.0, 60, 0,  Arm.LIGHT, 0);   // Illager không quân (Siege Workshop): bay chậm, thả TNT (chỉ sát thương, không phá khối), Pillager bắn tự vệ
+        // v618: Nether (bản khung, chưa có công trình luyện)
+        s("piglin_grunt", 70, 25, 1, 18, 0, 22, 0.27, Atk.NORMAL, 2.2, 24, 0, Arm.MEDIUM, 0);
+        s("piglin_headhunter", 60, 30, 1, 20, 0, 16, 0.28, Atk.PIERCE, 2.6, 26, 14, Arm.LIGHT, 0);
+        s("piglin_marksman", 90, 40, 1, 22, 1, 15, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.LIGHT, 0);
+        s("piglin_brute", 150, 40, 2, 30, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
+        s("hoglin", 120, 0, 2, 24, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
+        s("hoglin_rider", 170, 40, 3, 30, 2, 38, 0.34, Atk.NORMAL, 3.6, 28, 0, Arm.HEAVY, 2);
+        s("wither_skeleton", 140, 30, 2, 28, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
+        s("blaze", 150, 50, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
+        s("ghast", 220, 120, 4, 48, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
+        s("magma_cube", 110, 60, 2, 26, 2, 45, 0.22, Atk.NORMAL, 3.4, 30, 0, Arm.HEAVY, 2);
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được
         s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
         s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)

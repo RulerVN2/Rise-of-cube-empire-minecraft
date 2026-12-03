@@ -2870,3 +2870,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v617
 - Them cong trinh Portal rieng cho Nether (5x7x8, 100 go): diem nop go + vang. Town Center Nether doi ten Central Portal. Chua chay trong game.
+
+## v618
+- Khung 10 đơn vị Nether (Grunt, Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast, Magma Cube): chỉ số + tên + trứng/thẻ. Chưa có công trình luyện. Render: Wither Skeleton/Blaze/Ghast dùng model vanilla; còn lại tạm khung dân làng. Chưa chạy trong game.

@@ -1205,6 +1205,19 @@ public class Aoe2GameTests {
 
     /** v616 Nether (làm dở): phe chỉ có Portal (khung Town Center), Villager, Bridge...; mẫu Portal tải được và ô lõi để trống. */
     @GameTest(template = EMPTY)
+    public static void netherUnitFrames(GameTestHelper h) {
+        String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube"};
+        for (String id : ids) {
+            com.aoe2mod.unit.UnitType u = null;
+            for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) u = x;
+            h.assertTrue(u != null, "thiếu đơn vị Nether " + id);
+        }
+        for (String id : new String[]{"blaze", "ghast"})
+            for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) h.assertTrue(x.tags.contains("air"), id + " phải là không quân");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void netherCivBasics(GameTestHelper h) {
         com.aoe2mod.civ.Civ n = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(n != null && n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether chỉ có đồ cơ bản");
