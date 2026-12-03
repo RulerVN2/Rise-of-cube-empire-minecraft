@@ -163,6 +163,15 @@ public final class UnitStats {
         wrap(out, Component.translatable("gui.aoe2.info.weak", Component.translatable(k + ".weak")).withStyle(ChatFormatting.RED), 190);
         String up = net.minecraft.client.resources.language.I18n.get(k + ".up");
         if (!up.equals("Does not upgrade.")) wrap(out, Component.translatable("gui.aoe2.info.up", up).withStyle(ChatFormatting.DARK_AQUA), 190);   // bỏ dòng thừa "Does not upgrade."
+        if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable(k + ".credit")).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);   // v620: nguồn model / texture / skin
+        return out;
+    }
+
+    /** v620: mô tả + nguồn (credit) của công trình, hiện trong tooltip menu xây. */
+    public static List<Component> buildingInfo(String id) {
+        List<Component> out = new ArrayList<>();
+        if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.desc." + id)) wrap(out, Component.translatable("building.aoe2.desc." + id).withStyle(ChatFormatting.WHITE), 190);
+        if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.credit." + id)) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable("building.aoe2.credit." + id)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);
         return out;
     }
 

@@ -336,6 +336,7 @@ public class CommandScreen extends Screen {
                 tip.add(com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
                 tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
                 tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                tip.addAll(UnitStats.buildingInfo(bd.id));
                 tip.addAll(lockLines(bd));
                 hoverTip = tip;
             }
@@ -805,6 +806,7 @@ public class CommandScreen extends Screen {
                 tip.add(com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
                 tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
                 tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                tip.addAll(UnitStats.buildingInfo(bd.id));
                 tip.addAll(lockLines(bd));
             }
         }

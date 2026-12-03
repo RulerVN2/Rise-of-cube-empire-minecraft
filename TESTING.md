@@ -2875,4 +2875,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Khung 10 đơn vị Nether (Grunt, Headhunter, Marksman, Brute, Hoglin, Hoglin Rider, Wither Skeleton, Blaze, Ghast, Magma Cube): chỉ số + tên + trứng/thẻ. Chưa có công trình luyện. Render: Wither Skeleton/Blaze/Ghast dùng model vanilla; còn lại tạm khung dân làng. Chưa chạy trong game.
 
 ## v619
-- Central Portal (Town Center Nether) dùng mẫu Nethergate Dark Nether 16x20x15 (Building.CENTRAL_PORTAL, đổi khối nether_portal -> kính tím). tools/import_schem.py đọc .schem. Chưa chạy trong game; giấy phép mẫu chưa xác nhận.
+- Central Portal (Town Center Nether) dùng mẫu Nethergate Dark Nether 16x20x15 (Building.CENTRAL_PORTAL, đổi khối nether_portal -> kính tím). tools/import_schem_one.py đọc một .schem. Chưa chạy trong game; giấy phép mẫu chưa xác nhận.
+
+## v620
+- Mô tả công trình (tooltip menu xây) + dòng "Credit:" nguồn model/texture/skin cho đơn vị và công trình có tài nguyên ngoài. Chưa chạy trong game. Công trình nhập từ bộ riêng của dự án (Human/Nomad/Horde) chưa có credit vì chưa ghi nguồn.
