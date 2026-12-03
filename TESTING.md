@@ -2959,3 +2959,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v640
 - Icon đơn vị của Villager / Illager / Horde chuyển sang mặt cắt thẳng từ skin vanilla (villager, pillager, vindicator, evoker, zombie_villager, zombie, husk, skeleton, stray, witch, creeper, spider, cave_spider, slime, iron golem) + huy hiệu vật phẩm, giống Nether. Chân dung PNG cũ tắt bằng `USE_PORTRAITS=false`. Zombie Brute vẫn dùng skin của mod.
 - Chưa chạy game: cần xem mắt thật Witch (mũi) và Slime (lớp vỏ) có cắt đúng không.
+
+## v641
+- Hand Cannoneer đổi huy hiệu sang Fire Charge, Musketeer (Ashigaru) sang Crossbow để dễ phân biệt. Chưa chạy game.
