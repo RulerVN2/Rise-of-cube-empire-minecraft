@@ -2902,3 +2902,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v626
 - Dân kinh tế của Nether đổi tên thành "Zombified Piglin" (đúng tên vanilla, đã dùng skin Zombified Piglin từ v625). Mọi mô tả công nghệ / công trình đổi theo.
+
+## v627
+- Sửa mô tả Zombified Piglin: luyện ở Central Portal, nâng cấp thu hoạch nghiên cứu ở Nether Portal.
