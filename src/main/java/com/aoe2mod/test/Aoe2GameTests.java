@@ -928,16 +928,16 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), 30); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 900)
+    @GameTest(template = EMPTY, timeoutTicks = 900, batch = "v634_towers")
     public static void darkTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), 32); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 400)
+    @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void emptyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 34); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 400)
+    @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 36); }
 
-    @GameTest(template = EMPTY, timeoutTicks = 400)
+    @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true, 38); }
 
 
@@ -1346,7 +1346,7 @@ public class Aoe2GameTests {
     }
 
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
-    @GameTest(template = EMPTY)
+    @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
             var c = com.aoe2mod.civ.Civ.byId(id);
