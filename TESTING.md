@@ -2977,3 +2977,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v646
 - Gloom của Horde nay làm tối mặt đất (podzol / đất thô / sỏi) trong vùng để thấy được từ camera RTS; NetherZone nhận thêm sa thạch / tag cát-đất; RtsPlace/RtsWall bỏ giới hạn 160 block; thêm log `Nether zone opened`, `nether_zone refused`, `Gloom zone opened` để dò lỗi lần sau. Chưa chạy game.
+
+## v647
+- Hai test mô phỏng thật: `netherStartBaseOpensZoneAndConverts` (dựng Central Portal bằng buildInstantly như điểm xuất phát, kiểm vùng, đổi cát, luật xây) và `gloomDarkensGround`. Chưa chạy trên client.

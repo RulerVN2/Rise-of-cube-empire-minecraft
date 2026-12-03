@@ -1410,6 +1410,50 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v646: tự dựng Central Portal như điểm xuất phát (buildInstantly) trên nền cát: phải mở vùng Nether, đổi cát thành cát linh hồn khi vùng lớn dần, và cho xây Military Portal trong vùng nhưng không xây ngoài vùng. */
+    @GameTest(template = EMPTY, batch = "v646_nether_start", timeoutTicks = 200)
+    public static void netherStartBaseOpensZoneAndConverts(GameTestHelper h) {
+        var lv = h.getLevel();
+        var server = lv.getServer();
+        var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(46);
+        var nn = com.aoe2mod.civ.Civ.byId("nether");
+        for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++) {
+            lv.setBlock(origin.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
+            for (int dy = 0; dy < 24; dy++) lv.setBlock(origin.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, com.aoe2mod.building.Building.CENTRAL_PORTAL, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        boolean opened = com.aoe2mod.game.NetherZone.inZone(server, owner, origin.offset(3, 0, 0));
+        int n = com.aoe2mod.game.NetherZone.convert(lv, origin, 9, 12);
+        var far = origin.offset(11, -1, 0);
+        boolean converted = lv.getBlockState(far).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
+        String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(4, 0, 0));
+        String ruleOut = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(9000, 0, 0));
+        com.aoe2mod.game.NetherZone.removeAt(server, origin);
+        com.aoe2mod.game.GloomZone.removeAt(server, origin);
+        h.assertTrue(opened, "Central Portal dựng như điểm xuất phát phải mở vùng Nether");
+        h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(far) + ")");
+        h.assertTrue(ruleIn == null, "trong vùng phải xây được Military Portal: " + ruleIn);
+        h.assertTrue("nether_zone".equals(ruleOut), "ngoài vùng phải bị từ chối: " + ruleOut);
+        h.succeed();
+    }
+
+    /** v646: Gloom của Horde làm tối mặt đất thật trên nền cát / cỏ. */
+    @GameTest(template = EMPTY, batch = "v646_gloom_dark")
+    public static void gloomDarkensGround(GameTestHelper h) {
+        var lv = h.getLevel();
+        var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            lv.setBlock(origin.offset(dx, -1, dz), (dx & 1) == 0 ? net.minecraft.world.level.block.Blocks.SAND.defaultBlockState() : net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            lv.setBlock(origin.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+        int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 5);
+        var a = lv.getBlockState(origin.offset(2, -1, 0)).getBlock();
+        var g = lv.getBlockState(origin.offset(3, -1, 0)).getBlock();
+        h.assertTrue(n > 40 && a != net.minecraft.world.level.block.Blocks.SAND && g != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "mặt đất phải tối đi (đã đổi " + n + ", cát->" + a + ", cỏ->" + g + ")");
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {

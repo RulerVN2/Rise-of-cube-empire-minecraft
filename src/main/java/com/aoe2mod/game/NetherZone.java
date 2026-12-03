@@ -132,7 +132,7 @@ public class NetherZone extends SavedData {
     }
 
     /** Biến mặt đất của các cột có lo < khoảng cách <= hi quanh `c` thành khối Nether (lo = -1: gồm cả tâm). */
-    static int convert(ServerLevel level, BlockPos c, int lo, int hi) {
+    public static int convert(ServerLevel level, BlockPos c, int lo, int hi) {
         int done = 0;
         RandomSource rnd = level.getRandom();
         for (int dx = -hi; dx <= hi; dx++) {
