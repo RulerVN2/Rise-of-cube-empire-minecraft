@@ -1293,10 +1293,27 @@ public class Aoe2GameTests {
         h.assertTrue(other.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null && other.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính Horde ngoài Gloom của chủ phải bị -1 giáp, không buff tốc độ");
         h.assertTrue(other.getHealth() == hot, "ngoài Gloom không hồi máu");
         h.assertTrue(human.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null && human.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính phe khác không bị ảnh hưởng");
+        h.assertTrue(com.aoe2mod.game.GloomZone.armorPenalty(other) == 1.0D && com.aoe2mod.game.GloomZone.armorPenalty(in) == 0.0D && com.aoe2mod.game.GloomZone.armorPenalty(human) == 0.0D, "phạt giáp thật chỉ áp cho lính Horde ngoài Gloom");
         com.aoe2mod.game.GloomZone.removeAt(srv, p);
         com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
         h.assertTrue(in.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null && in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null,
                 "mất nguồn Gloom: bỏ buff tốc độ và bị phạt giáp");
+        h.succeed();
+    }
+
+    /** v631: tiếng xác nhận khi chọn / ra lệnh theo phe (trước đây mọi lính đều Pillager, dân làng đều Villager). */
+    @GameTest(template = EMPTY)
+    public static void ackVoiceFollowsCiv(GameTestHelper h) {
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        var zb = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(8, 1, 4));
+        zb.adoptScenario(a, com.aoe2mod.civ.Civ.byId("horde"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); zb.setNoAi(true);
+        var sw = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
+        sw.adoptScenario(a, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); sw.setNoAi(true);
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(zb) == net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT, "Zombie Horde phải kêu như Zombie");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) == net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, "lính Human phải kêu như Villager, không phải Pillager");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT && com.aoe2mod.unit.UnitVoices.ack(zb) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT, "không còn Pillager cho phe khác");
+        var hv = h.spawn(com.aoe2mod.registry.ModEntities.VILLAGER.get(), new BlockPos(6, 1, 4));
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(hv) == net.minecraft.sounds.SoundEvents.VILLAGER_YES, "dân làng chưa rõ phe giữ tiếng Villager");
         h.succeed();
     }
 

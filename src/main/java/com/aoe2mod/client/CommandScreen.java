@@ -1205,9 +1205,11 @@ public class CommandScreen extends Screen {
     private static void playSelectVoice() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        boolean vil = false;
-        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof com.aoe2mod.entity.VillagerUnit) { vil = true; break; }
-        var ev = vil ? net.minecraft.sounds.SoundEvents.VILLAGER_YES : net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT;   // dân làng: tiếng villager vanilla; lính: pillager
+        net.minecraft.world.entity.Entity first = null;
+        for (int id : SELECTED) { var en = mc.level.getEntity(id); if (en != null) { first = en; if (en instanceof com.aoe2mod.entity.VillagerUnit) break; } }
+        if (first == null) return;
+        boolean vil = first instanceof com.aoe2mod.entity.VillagerUnit;
+        var ev = com.aoe2mod.unit.UnitVoices.ack(first);          // v631: giọng theo phe của đơn vị được chọn
         mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 0.9F + mc.level.random.nextFloat() * 0.25F, vil ? 1.0F : 0.8F));
     }
 

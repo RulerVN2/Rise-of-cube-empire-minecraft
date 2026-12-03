@@ -373,7 +373,7 @@ public final class ModNetwork {
                 }
                 {                                                              // tiếng "Hrmm!" xác nhận lệnh (tạm dùng giọng dân làng Minecraft)
                     net.minecraft.world.entity.Entity voice = !units.isEmpty() ? units.get(0) : villagers.get(0);
-                    voice.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_YES, 0.9F, (m.action == ATTACK || m.action == ATTACK_BUILDING) ? 0.8F : 1.0F);
+                    voice.playSound(com.aoe2mod.unit.UnitVoices.ack(voice), 0.9F, (m.action == ATTACK || m.action == ATTACK_BUILDING) ? 0.8F : 1.0F);
                 }
                 if (m.action == ATTACK_BUILDING) {
                     if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;

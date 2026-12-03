@@ -21,6 +21,20 @@ public final class UnitVoices {
     private static final Voice EVOKER = new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
     private static final Voice ZOMBIE_VILLAGER = new Voice(SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundEvents.ZOMBIE_VILLAGER_HURT, SoundEvents.ZOMBIE_VILLAGER_DEATH);
 
+    /** v631: tiếng xác nhận khi chọn / ra lệnh = giọng của chính đơn vị theo phe (trước đây luôn là Pillager / Villager cho mọi phe). */
+    public static SoundEvent ack(net.minecraft.world.entity.Entity e) {
+        if (e instanceof com.aoe2mod.entity.AoeUnitEntity u) {
+            if (u.getUnit().isSiege() || u.isShip()) return SoundEvents.WOOD_HIT;
+            Voice v = of(u.getUnit().id, u.getCivId());
+            return v.ambient() != null ? v.ambient() : v.hurt();
+        }
+        if (e instanceof com.aoe2mod.entity.VillagerUnit w && !"human".equals(w.civId()) && !w.civId().isEmpty()) {
+            Voice v = of("villager", w.civId());
+            return v.ambient() != null ? v.ambient() : v.hurt();
+        }
+        return SoundEvents.VILLAGER_YES;
+    }
+
     /** Giọng theo id lính, không biết phe (dùng cho lính chưa rõ phe / spawn cheat). */
     public static Voice of(String id) { return of(id, ""); }
 

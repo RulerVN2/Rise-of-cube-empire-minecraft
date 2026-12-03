@@ -123,6 +123,12 @@ public class GloomZone extends SavedData {
         a.addTransientModifier(new AttributeModifier(id, name, amount, op));
     }
 
+    /** Điểm giáp bị trừ thật (giáp Minecraft không xuống dưới 0 nên tính riêng trong ArmorEvents): 1 nếu đang chịu phạt ngoài Gloom. */
+    public static double armorPenalty(net.minecraft.world.entity.LivingEntity e) {
+        AttributeInstance a = e.getAttribute(Attributes.ARMOR);
+        return a != null && a.getModifier(ARMOR_ID) != null ? -OUTSIDE_ARMOR : 0.0D;
+    }
+
     /** Áp hiệu ứng lên lính Horde trong `level`. forceHeal = hồi máu ngay (dùng cho test), nếu không thì mỗi 8 giây một lần. */
     public static void update(ServerLevel level, boolean forceHeal) {
         for (Entity e : level.getAllEntities()) {

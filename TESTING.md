@@ -2915,3 +2915,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v630
 - Gloom của The Horde (cảm hứng từ Night Source của Reign of Nether, thiết kế lại vì ván luôn ban ngày): Town Center (bán kính 24) và Crypt (40) của Horde tạo vùng; lính Horde của chủ trong vùng +10% tốc độ, hồi 1 máu / 8 giây; ngoài vùng -1 giáp (không slow, không cháy). Vùng không cộng dồn, mất khi công trình nguồn bị phá. Dân làng không bị ảnh hưởng. Vòng linh hồn ở mép vùng. Mới qua GameTest hordeGloomRules, chưa chạy trong game. Lưu ý: thuộc tính giáp của Minecraft không xuống dưới 0 nên lính vốn 0 giáp không bị phạt thật.
 - Kiểm tra trong game: dựng Crypt / Town Center Horde, xem vòng hạt linh hồn, kéo lính ra xa rồi xem tốc độ giảm.
+
+## v631
+- Gloom: phạt ngoài vùng giờ có tác dụng thật: -1 giáp được trừ trực tiếp trong ArmorEvents (giáp có thể âm, tăng sát thương nhận), không phụ thuộc giới hạn >= 0 của thuộc tính giáp Minecraft.
+- Tiếng xác nhận khi chọn / ra lệnh (CommandScreen.playSelectVoice, ModNetwork) dùng UnitVoices.ack: giọng của chính đơn vị theo phe (Human = Villager, Nomad = Illager, Horde = mob gốc, Nether = Piglin...), máy công thành = gỗ. Trước đây luôn Pillager (lính) / Villager (ra lệnh). Chưa chạy trong game.
