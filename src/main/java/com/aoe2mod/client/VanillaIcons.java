@@ -29,7 +29,7 @@ public final class VanillaIcons {
         TECH.put("plating", Items.IRON_CHESTPLATE);
         TECH.put("reinforced_frame", Items.SHIELD);
         TECH.put("gunpowder", Items.GUNPOWDER);
-        TECH.put("siege_ordnance", Items.TNT);
+        TECH.put("siege_ordnance", Items.PISTON);
         TECH.put("heavy_satchels", Items.BUNDLE);
         TECH.put("rapid_training", Items.GOLDEN_CARROT);
         TECH.put("civil_guard", Items.IRON_HELMET);

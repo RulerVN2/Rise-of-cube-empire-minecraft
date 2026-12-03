@@ -2962,3 +2962,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v641
 - Hand Cannoneer đổi huy hiệu sang Fire Charge, Musketeer (Ashigaru) sang Crossbow để dễ phân biệt. Chưa chạy game.
+
+## v642
+- Tech Siege Ordnance đổi icon từ TNT sang Piston (TNT chỉ còn dành cho Bombard Cannon). Chưa chạy game.
