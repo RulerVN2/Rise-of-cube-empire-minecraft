@@ -883,18 +883,55 @@ public class Aoe2GameTests {
     public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "crossbowman", 900); }
 
     /** Tháp / lâu đài bắn đơn vị địch trong tầm (AoE2: tên tháp chỉ trúng đơn vị, không đánh công trình). */
-    private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe) {
+    private static com.aoe2mod.block.OwnedBlockEntity placeTower(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at) {
         flat(h);
         setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
         BlockPos core = h.absolutePos(at);
         com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), core, b, net.minecraft.world.level.block.Rotation.NONE, com.aoe2mod.game.ScenarioData.syntheticOwner(1), 0);
+        return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
+    }
+
+    /** v634: tháp CHỈ bắn khi có lính tầm xa bên trong (kiểu Reign of Nether). withArcher = đưa một Crossbowman vào garrison. */
+    private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe) {
+        var be = placeTower(h, b, at);
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(2, 1, 2));
+        archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, archer), "lính tầm xa phải vào được " + b);
         var enemy = soldier(h, 2, foe.getX(), foe.getZ());
         enemy.setNoAi(true);
         h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " chưa bắn trúng đơn vị địch: máu " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
     }
 
+    /** Tháp trống, hoặc chỉ có dân làng bên trong: KHÔNG bắn (chống đẩy tháp sát nhà đối phương). */
+    private static void defenseHoldsFire(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, boolean villagerInside) {
+        var be = placeTower(h, b, at);
+        if (villagerInside) {
+            var v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(2, 1, 2));
+            v.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+            h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, v), "dân làng vẫn vào được tháp");
+        }
+        var enemy = soldier(h, 2, foe.getX(), foe.getZ());
+        enemy.setNoAi(true);
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(enemy.getHealth() >= enemy.getMaxHealth() - 0.01F, b + " không có lính tầm xa mà vẫn bắn: máu " + enemy.getHealth());
+            h.succeed();
+        });
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void watchTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void darkTowerShootsEnemy(GameTestHelper h) { defenseShoots(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6)); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void emptyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true); }
 
 
     /** Luật AoE2: mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (mất máu nhưng rất ít). */
@@ -1091,7 +1128,7 @@ public class Aoe2GameTests {
         h.assertTrue(horde != null && !horde.playable, "Horde phải có và chưa chơi ngẫu nhiên được");
         for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
             h.assertTrue(horde.has(id), "Horde thiếu " + id);
-        for (String id : new String[]{"stable", "university", "mining_camp", "market", "watch_tower", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
+        for (String id : new String[]{"stable", "university", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde không được có " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
             h.assertTrue(!hu.has(id) && !no.has(id), "đồ Horde lộ sang Human / Nomad: " + id);
@@ -1298,6 +1335,19 @@ public class Aoe2GameTests {
         com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
         h.assertTrue(in.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null && in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null,
                 "mất nguồn Gloom: bỏ buff tốc độ và bị phạt giáp");
+        h.succeed();
+    }
+
+    /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
+    @GameTest(template = EMPTY)
+    public static void singleTowerPerCiv(GameTestHelper h) {
+        for (String id : new String[]{"human", "nomad", "horde"}) {
+            var c = com.aoe2mod.civ.Civ.byId(id);
+            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && !c.has("keep") && !c.has("dark_tower"), id + " chỉ có Watch Tower");
+        }
+        var n = com.aoe2mod.civ.Civ.byId("nether");
+        h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether chỉ có Dark Tower");
+        h.assertTrue(com.aoe2mod.tech.Techs.byId("guard_tower") == null && com.aoe2mod.tech.Techs.byId("keep") == null, "đã bỏ tech nâng cấp tháp");
         h.succeed();
     }
 

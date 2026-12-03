@@ -39,7 +39,7 @@ public final class BuildingHealth {
             case STABLE, SIEGE_WORKSHOP -> 1500;
             case BLACKSMITH, MARKET -> 1800;
             case UNIVERSITY -> 2100;
-            case WATCH_TOWER -> 850;
+            case WATCH_TOWER -> 1500;      // v634: tháp duy nhất, bền như Guard Tower cũ
             case GUARD_TOWER -> 1500;
             case KEEP -> 2250;
             case DARK_TOWER -> 1800;
@@ -74,7 +74,7 @@ public final class BuildingHealth {
             case LUMBER_CAMP, MINING_CAMP, MILL, BARRACKS, BLACKSMITH, WITCH_HUT, CRYPT, SWAMP_NEST -> { m = 0; p = 7; }
             case STABLE, SIEGE_WORKSHOP, MARKET -> { m = 1; p = 8; }
             case UNIVERSITY -> { m = 2; p = 9; }
-            case WATCH_TOWER -> { m = 1; p = 7; }
+            case WATCH_TOWER -> { m = 2; p = 8; }
             case GUARD_TOWER -> { m = 2; p = 8; }
             case KEEP -> { m = 3; p = 9; }
             case DARK_TOWER -> { m = 3; p = 8; }

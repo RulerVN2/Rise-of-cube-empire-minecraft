@@ -41,10 +41,10 @@ public final class BuildingDefense {
     private static double[] stats(AreaKind k) {
         return switch (k) {
             case TOWN_CENTER -> new double[]{24, 5, 0, 40, 0};      // v450: Town Center không có tên gốc: chỉ bắn khi có lính tầm xa garrison bên trong
-            case WATCH_TOWER -> new double[]{26, 5, 1, 40, 0};
+            case WATCH_TOWER -> new double[]{26, 6, 0, 40, 0};      // v634: tháp duy nhất của mỗi phe, chỉ bắn khi có lính tầm xa bên trong (base 0 mũi)
             case GUARD_TOWER -> new double[]{26, 7, 1, 40, 0};
             case KEEP -> new double[]{28, 8, 2, 40, 0};
-            case DARK_TOWER -> new double[]{28, 7, 1, 36, 0};      // v633: tầm 28, 7 sát thương, bắn nhanh hơn Guard Tower chút
+            case DARK_TOWER -> new double[]{28, 7, 0, 36, 0};      // v633/v634: tầm 28, 7 sát thương, chỉ bắn khi có lính tầm xa bên trong
             default -> null;
         };
     }
@@ -66,7 +66,7 @@ public final class BuildingDefense {
         double[] st = stats(k);
         AABB box = be.hitbox();
         if (st == null || box == null) return;
-        if (k == AreaKind.TOWN_CENTER && Garrison.extraArrows(be, st[1]) <= 0) return;          // v450: không ai garrison (hoặc toàn dân làng): Town Center không bắn
+        if (st[2] <= 0 && Garrison.extraArrows(be, st[1], k == AreaKind.TOWN_CENTER) <= 0) return;          // v450: không ai garrison (hoặc toàn dân làng): Town Center không bắn
         UUID owner = be.getOwner();
         Set<String> techs = PlayerTechData.get(level.getServer()).techs(owner);
         boolean murder = false;
@@ -97,7 +97,7 @@ public final class BuildingDefense {
         double atk = st[1]
                 + (techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
         int n = (int) st[2] + (techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên
-        n = Math.min(Garrison.arrowCap(k, n), n + Garrison.extraArrows(be, atk));            // Garrison: floor(tổng DPS tầm xa bên trong / sát thương một mũi); TC tối đa 10, Castle 20, tháp +4
+        n = Math.min(Garrison.arrowCap(k, n), n + Garrison.extraArrows(be, atk, k == AreaKind.TOWN_CENTER));            // Garrison: floor(tổng DPS tầm xa bên trong / sát thương một mũi); TC tối đa 10, Castle 20, tháp +4
         double baseDamage = atk * 0.75D / ARROW_SPEED;
         double reach = box.getXsize() * 0.5D - 2.5D;
         for (int i = 0; i < n; i++) {

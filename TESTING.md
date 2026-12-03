@@ -2927,3 +2927,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v633
 - Dark Tower (Nether, tên RoN là Bastion): tháp phòng thủ 11x18x11 từ mẫu Dark Wizard Tower (schem bạn gửi, đã đổi nether_portal thành kính tím). Tự bắn trong 28 block (7 sát thương, hồi chiêu 36 tick), garrison 5 người (hồi máu như tháp khác), 1800 máu, mở ở Age 1, giá 175 gỗ + 50 vàng. Phải nằm trong vùng Nether. Số liệu nháp, mới qua GameTest darkTowerRules. Chưa làm: 3 nâng cấp kiểu RoN (Brute Shields, Greedy Tridents, Cleaving Flails), đạn lửa riêng, tường / cổng Nether.
 - Kiểm tra trong game: mẫu 11x18x11 có vừa chỗ không, ô lõi, tháp có bắn, lính vào garrison được.
+
+## v634
+- Tháp theo kiểu Reign of Nether: tháp KHÔNG tự bắn, chỉ bắn khi có lính tầm xa garrison bên trong (tối đa 5, mỗi người thêm mũi tên, tối đa 4 mũi; dân làng KHÔNG tính ở tháp, vẫn tính ở Town Center). Tháp trống hoặc chỉ có dân làng thì vô hại, nên không còn trò đẩy tháp sát nhà đối phương.
+- Mỗi phe chỉ còn một tháp: Villager (human), Illager (nomad), Horde = Watch Tower (Horde được thêm Watch Tower, vốn chưa có); Nether = Dark Tower. Guard Tower và Keep bị bỏ khỏi Human / Nomad, xoá hai tech University guard_tower và keep. Watch Tower tăng máu lên 1500 (giáp 2 / 8) vì là tháp duy nhất, đạn 6 sát thương.
+- Test mới: watchTowerShootsEnemy / darkTowerShootsEnemy (có Crossbowman), emptyTowerHoldsFire, emptyDarkTowerHoldsFire, villagerOnlyTowerHoldsFire, singleTowerPerCiv. Mẫu khối (enum Building, template) của Guard Tower / Keep còn trong mã nhưng không phe nào xây được. Chưa chạy trong game.

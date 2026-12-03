@@ -298,10 +298,13 @@ public final class Garrison {
     }
 
     /** Số mũi tên phụ nhờ lính bên trong: floor(tổng DPS / sát thương một mũi của công trình). */
-    public static int extraArrows(OwnedBlockEntity be, double shotDamage) {
+    public static int extraArrows(OwnedBlockEntity be, double shotDamage) { return extraArrows(be, shotDamage, true); }
+
+    /** v634: withVillagers = false (tháp): dân làng bên trong không tính, chỉ lính tầm xa mới bắn. */
+    public static int extraArrows(OwnedBlockEntity be, double shotDamage, boolean withVillagers) {
         if (be.garrison.isEmpty() || shotDamage <= 0.0D) return 0;
         double dps = 0.0D;
-        for (CompoundTag t : be.garrison.list()) dps += dpsOf(t);
+        for (CompoundTag t : be.garrison.list()) if (withVillagers || !idOf(t).equals("villager")) dps += dpsOf(t);
         return (int) Math.floor(dps / shotDamage);
     }
 
