@@ -72,6 +72,12 @@ public class NetherZone extends SavedData {
 
     public List<Zone> zones() { return zones; }
 
+    /** Test / dọn dẹp: bỏ vùng tại `pos`. */
+    public static void removeAt(MinecraftServer server, BlockPos pos) {
+        NetherZone d = get(server);
+        if (d.zones.removeIf(z -> z.pos.equals(pos))) d.setDirty();
+    }
+
     /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính 6. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner) {
         NetherZone d = get(level.getServer());
@@ -98,7 +104,29 @@ public class NetherZone extends SavedData {
     @Nullable
     public static String rule(MinecraftServer server, @Nullable com.aoe2mod.civ.Civ civ, @Nullable UUID owner, Building b, BlockPos origin) {
         if (civ == null || !"nether".equals(civ.id) || exempt(b)) return null;
+        if (!inZone(server, owner, origin)) heal(server.overworld());                       // v643: Central Portal có sẵn (điểm xuất phát, scenario) chưa từng đăng ký vùng
         return inZone(server, owner, origin) ? null : "nether_zone";
+    }
+
+    /** v643: mọi Central Portal đang nạp mà chưa có vùng thì mở vùng cho nó (log thật: Central Portal có từ đầu ván không bao giờ gọi register nên không xây được gì). */
+    public static void heal(ServerLevel level) {
+        NetherZone d = get(level.getServer());
+        net.minecraft.world.level.block.Block cp = com.aoe2mod.registry.ModBlocks.AREAS.get(Building.CENTRAL_PORTAL.core).get();
+        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
+            if (be.isRemoved() || be.getBlockState().getBlock() != cp) continue;
+            register(level, be.getBlockPos(), be.getOwner());
+        }
+    }
+
+    /** Vòng lửa linh hồn ở mép vùng để người chơi thấy vùng được xây. */
+    private static void ring(ServerLevel level, Zone z) {
+        int n = Math.max(24, z.radius * 2);
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n;
+            double x = z.pos.getX() + 0.5D + Math.cos(a) * z.radius, zz = z.pos.getZ() + 0.5D + Math.sin(a) * z.radius;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(zz));
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.2D, zz, 1, 0.0D, 0.05D, 0.0D, 0.0D);
+        }
     }
 
     /** Biến mặt đất của các cột có lo < khoảng cách <= hi quanh `c` thành khối Nether (lo = -1: gồm cả tâm). */
@@ -141,9 +169,12 @@ public class NetherZone extends SavedData {
         public static void onTick(TickEvent.ServerTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-            if (server == null || server.getTickCount() % GROW_TICKS != 0) return;
+            if (server == null || server.getTickCount() % 20 != 0) return;
             ServerLevel ow = server.overworld();
             NetherZone d = get(server);
+            for (Zone z : d.zones) if (ow.hasChunkAt(z.pos) && server.getTickCount() % 60 == 0) ring(ow, z);      // v643: hiện viền vùng Nether
+            if (server.getTickCount() % GROW_TICKS != 0) return;
+            heal(ow);
             boolean dirty = false;
             for (Iterator<Zone> it = d.zones.iterator(); it.hasNext(); ) {
                 Zone z = it.next();

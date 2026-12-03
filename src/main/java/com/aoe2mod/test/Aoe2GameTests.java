@@ -1367,6 +1367,21 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v643: Central Portal có sẵn (không qua BuildingPlacement) vẫn mở vùng Nether, nên công trình Nether xây được cạnh nó. */
+    @GameTest(template = EMPTY, batch = "v643_nether")
+    public static void netherZoneHealsExistingPortal(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var rel = new net.minecraft.core.BlockPos(2, 2, 2);
+        var abs = h.absolutePos(rel);
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(43);
+        var nn = com.aoe2mod.civ.Civ.byId("nether");
+        h.setBlock(rel, com.aoe2mod.registry.ModBlocks.AREAS.get(com.aoe2mod.building.Building.CENTRAL_PORTAL.core).get().defaultBlockState());
+        if (h.getLevel().getBlockEntity(abs) instanceof com.aoe2mod.block.OwnedBlockEntity be) be.setOwner(owner);
+        h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "Central Portal có sẵn phải mở vùng Nether");
+        com.aoe2mod.game.NetherZone.removeAt(server, abs);
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {

@@ -2965,3 +2965,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v642
 - Tech Siege Ordnance đổi icon từ TNT sang Piston (TNT chỉ còn dành cho Bombard Cannon). Chưa chạy game.
+
+## v643
+- Vùng Nether: Central Portal có sẵn (không đi qua BuildingPlacement) trước đây không đăng ký vùng nên mọi công trình Nether bị từ chối "nether_zone". Nay `NetherZone.heal` đăng ký bù khi kiểm luật và mỗi 5 giây; thêm vòng lửa linh hồn ở mép vùng. Test `netherZoneHealsExistingPortal`. Chưa chạy game.
