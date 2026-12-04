@@ -3013,3 +3013,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v659
 - Icon nút Detonate đổi sang vật phẩm vanilla Flint and Steel (bỏ ảnh tự vẽ). Chưa chạy trong game.
+
+## v660
+- Vùng Nether mở đầu bán kính 24 (trước 12 nằm gần như dưới chân Central Portal nên log v659 báo "25% nền Nether" và không xây được), lớn dần tới 40. Chưa chạy trong game.

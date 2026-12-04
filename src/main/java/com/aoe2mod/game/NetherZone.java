@@ -25,13 +25,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v650: vùng Nether quanh Central Portal theo cơ chế Reign of Nether: bán kính 12 lớn dần tới 30 (0,4 block mỗi giây), mặt đất trong vùng đổi dần
+ * v650: vùng Nether quanh Central Portal theo cơ chế Reign of Nether: bán kính 24 (v660: lớn hơn RoN để có chỗ xây ngay) lớn dần tới 40 (0,4 block mỗi giây), mặt đất trong vùng đổi dần
  * từng cột ngẫu nhiên (gần tâm đổi nhanh hơn) thành khối Nether. Công trình Nether (trừ Central Portal, Portal nhỏ, Bridge) chỉ xây được khi
  * trên 80% cột nền của nó nằm trên khối Nether thật. Central Portal bị phá thì vùng co lại: đất đã đổi được trả về khối gốc đã ghi lại.
  */
 public class NetherZone extends SavedData {
     private static final String NAME = "aoe2_nether_zone";
-    public static final int MIN_RADIUS = 12, MAX_RADIUS = 30, STEP_TICKS = 20;
+    public static final int MIN_RADIUS = 24, MAX_RADIUS = 40, STEP_TICKS = 20;
     public static final double GROW_PER_STEP = 0.4D, MIN_NETHER_PERCENT = 0.8D;
 
     public static final class Zone {

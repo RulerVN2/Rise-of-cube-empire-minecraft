@@ -1423,7 +1423,7 @@ public class Aoe2GameTests {
         var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(46);
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, com.aoe2mod.building.Building.CENTRAL_PORTAL, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
-        prepNetherGround(lv, origin, 26);
+        prepNetherGround(lv, origin, 40);
         boolean opened = com.aoe2mod.game.NetherZone.inZone(server, owner, origin.offset(3, 0, 0));
         // mặt đất thật của thế giới thử nghiệm nằm cao hơn khu test: đặt một khối cát lên đúng mặt đất tại cột cách lõi 11 block rồi cho vùng quét qua
         int fx = origin.getX() + 11, fz = origin.getZ();
@@ -1432,9 +1432,9 @@ public class Aoe2GameTests {
         lv.setBlock(col, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
         int n = com.aoe2mod.game.NetherZone.convert(lv, origin, 9, 12);
         boolean converted = lv.getBlockState(col).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
-        String ruleBefore = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(14, 0, 0));
-        com.aoe2mod.game.NetherZone.convert(lv, origin, -1, 24);
-        String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(14, 0, 0));
+        String ruleBefore = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(34, 0, 0));
+        com.aoe2mod.game.NetherZone.convert(lv, origin, -1, 38);
+        String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(34, 0, 0));
         String ruleOut = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(9000, 0, 0));
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
@@ -1443,7 +1443,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "vùng đầu phải rộng hơn chân Central Portal để còn chỗ xây");
         h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(col) + ")");
         h.assertTrue("nether_zone".equals(ruleBefore), "nền chưa đổi sang Nether thì chưa được xây: " + ruleBefore);
-        h.assertTrue(ruleIn == null, "nền đã đổi sang Nether thì xây được Military Portal cách lõi 14 block: " + ruleIn);
+        h.assertTrue(ruleIn == null, "nền đã đổi sang Nether thì xây được Military Portal cách lõi 34 block: " + ruleIn);
         h.assertTrue("nether_zone".equals(ruleOut), "ngoài vùng phải bị từ chối: " + ruleOut);
         h.succeed();
     }
