@@ -1454,14 +1454,20 @@ public class Aoe2GameTests {
         var lv = h.getLevel();
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
         var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
-        var sandPos = new net.minecraft.core.BlockPos(origin.getX() + 2, lv.getHeight(T, origin.getX() + 2, origin.getZ()) - 1, origin.getZ());
-        var grassPos = new net.minecraft.core.BlockPos(origin.getX() + 3, lv.getHeight(T, origin.getX() + 3, origin.getZ()) - 1, origin.getZ());
-        lv.setBlock(sandPos, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
-        lv.setBlock(grassPos, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-        int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 5);
-        var a = lv.getBlockState(sandPos).getBlock();
-        var g = lv.getBlockState(grassPos).getBlock();
-        h.assertTrue(n > 0 && a != net.minecraft.world.level.block.Blocks.SAND && g != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "mặt đất phải tối đi (đã đổi " + n + ", cát->" + a + ", cỏ->" + g + ")");
+        // v660: đổi theo mảng 4x4 nên đặt nhiều cột cát / cỏ rồi chỉ cần phần lớn đổi
+        var sand = new java.util.ArrayList<net.minecraft.core.BlockPos>();
+        var grass = new java.util.ArrayList<net.minecraft.core.BlockPos>();
+        for (int dx = 1; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++) {
+            int x = origin.getX() + dx, z = origin.getZ() + dz;
+            var p = new net.minecraft.core.BlockPos(x, lv.getHeight(T, x, z) - 1, z);
+            boolean isSand = (dx + dz) % 2 == 0;
+            lv.setBlock(p, (isSand ? net.minecraft.world.level.block.Blocks.SAND : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+            (isSand ? sand : grass).add(p);
+        }
+        int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 6);
+        long sandChanged = sand.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.SAND).count();
+        long grassChanged = grass.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.GRASS_BLOCK).count();
+        h.assertTrue(n > 0 && sandChanged * 2 >= sand.size() && grassChanged * 2 >= grass.size(), "mặt đất phải tối đi (đã đổi " + n + ", cát " + sandChanged + "/" + sand.size() + ", cỏ " + grassChanged + "/" + grass.size() + ")");
         h.succeed();
     }
 

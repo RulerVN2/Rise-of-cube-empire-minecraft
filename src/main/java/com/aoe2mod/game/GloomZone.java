@@ -116,7 +116,13 @@ public class GloomZone extends SavedData {
                 if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) continue;
                 var s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;
-                net.minecraft.world.level.block.Block to = darkTarget(s, rnd);
+                // v660: mảng 4x4 liền nhau (không rải từng khối như bàn cờ) và thưa dần về mép vùng
+                net.minecraft.util.RandomSource cell = new net.minecraft.world.level.levelgen.LegacyRandomSource(((long) (x >> 2)) * 341873128712L + ((long) (z >> 2)) * 132897987541L);
+                double cover = 0.95D - 0.8D * (dx * dx + dz * dz) / ((double) radius * radius);
+                boolean inCell = cell.nextDouble() < cover;
+                if (rnd.nextDouble() < 0.12D) inCell = !inCell;
+                if (!inCell) continue;
+                net.minecraft.world.level.block.Block to = darkTarget(s, cell);
                 if (to == null) continue;
                 level.setBlock(p, to.defaultBlockState(), 2);
                 done++;
@@ -131,7 +137,7 @@ public class GloomZone extends SavedData {
         if (b == net.minecraft.world.level.block.Blocks.GRASS_BLOCK) return r.nextInt(4) == 0 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.PODZOL;
         if (b == net.minecraft.world.level.block.Blocks.DIRT || b == net.minecraft.world.level.block.Blocks.DIRT_PATH || b == net.minecraft.world.level.block.Blocks.FARMLAND) return net.minecraft.world.level.block.Blocks.COARSE_DIRT;
         if (s.is(net.minecraft.tags.BlockTags.SAND) || b == net.minecraft.world.level.block.Blocks.SANDSTONE || b == net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE || b == net.minecraft.world.level.block.Blocks.CUT_SANDSTONE)
-            return r.nextInt(3) == 0 ? net.minecraft.world.level.block.Blocks.GRAVEL : net.minecraft.world.level.block.Blocks.COARSE_DIRT;
+            return r.nextInt(8) == 0 ? net.minecraft.world.level.block.Blocks.GRAVEL : net.minecraft.world.level.block.Blocks.COARSE_DIRT;
         return null;
     }
 

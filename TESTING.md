@@ -3016,3 +3016,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v660
 - Vùng Nether mở đầu bán kính 24 (trước 12 nằm gần như dưới chân Central Portal nên log v659 báo "25% nền Nether" và không xây được), lớn dần tới 40. Chưa chạy trong game.
+
+## v661
+- Ground Horde tối đi theo mảng 4x4 thưa dần về mép (trước rải từng khối nên giống bàn cờ xanh/nâu), cát -> coarse dirt, ít sỏi. Chưa chạy trong game.
