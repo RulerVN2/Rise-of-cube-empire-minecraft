@@ -51,6 +51,15 @@ public final class HordeMonsters {
         return com.aoe2mod.civ.Owners.color(u.getServer(), owner);
     }
 
+    /** v657: lệnh tự kích hoạt nổ từ nút Detonate: châm ngòi ngay (tick sau đó đếm tới {@link #FUSE} rồi nổ). */
+    public static boolean ignite(AoeUnitEntity u) {
+        if (!u.getUnit().id.equals("creeper") || !(u.level() instanceof ServerLevel sl) || u.getFuse() > 0) return false;
+        sl.playSound(null, u.blockPosition(), SoundEvents.CREEPER_PRIMED, SoundSource.HOSTILE, 1.0F, 0.6F);
+        u.setFuse(1);
+        u.getNavigation().stop();
+        return true;
+    }
+
     /** Mỗi tick server của quái Horde. */
     public static void tick(AoeUnitEntity u) {
         if (!u.getUnit().id.equals("creeper") || !(u.level() instanceof ServerLevel sl)) return;

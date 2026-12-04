@@ -71,7 +71,7 @@ public class CommandScreen extends Screen {
     private long markerTime;
     private boolean confirmDisband;
     private Button disbandButton;
-    private Button farmButton, plantButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
+    private Button farmButton, plantButton, detonateButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
     private long plantConfirmUntil;
     /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
     public static int chatLift;
@@ -207,6 +207,12 @@ public class CommandScreen extends Screen {
     private static final boolean VILLAGER_GRID = false;
     private static final int BW = 2 * 16 + 2;                                   // v452: hai nút xây chỉ có icon, xếp ngang
     /** v443: nút Quân sự sát đáy, nút Dân sự ngay trên; thẻ lệnh dời sang phải hai nút. */
+    private boolean selectedHasCreeper() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.getUnit().id.equals("creeper") && u.getFuse() == 0) return true;
+        return false;
+    }
     private int milY() { return height - 4 - BTN; }
     private int civY() { return milY(); }
     /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
@@ -430,6 +436,9 @@ public class CommandScreen extends Screen {
         }
         if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng
             farmButton = addRenderableWidget(new IconButton(4 + 2 * (BTN + BTN_GAP), milY(), BTN, "farm", Component.translatable("gui.aoe2.panel.farm"), Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
+            detonateButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, "detonate", Component.translatable("gui.aoe2.panel.detonate"),
+                    Component.translatable("gui.aoe2.panel.detonate.tip"), b -> send(ModNetwork.GroupOrder.DETONATE, BlockPos.ZERO, -1)));
+            detonateButton.visible = false;
             plantButton = addRenderableWidget(new IconButton(4, milY(), BTN, "plant", Component.translatable("gui.aoe2.panel.plant"),
                     Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
                 long now = System.currentTimeMillis();
@@ -1981,6 +1990,10 @@ public class CommandScreen extends Screen {
             if (row != null) w.setY(cmdY() + row * GC);
         }
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
+        if (detonateButton != null) {                                       // v657: nút Detonate chỉ hiện khi đang chọn Creeper chưa châm
+            detonateButton.visible = rts() && !builtForBuilding && !vm && selectedHasCreeper();
+            detonateButton.setY(milY());
+        }
         if (plantButton != null) {                                          // v456: Plant (Wagon Laager chưa cắm) hoặc Farm (có dân làng) ở hàng nút dưới cùng
             boolean pl = rts() && !builtForBuilding && !vm && selectedHasPlantableWagon();
             plantButton.visible = pl;

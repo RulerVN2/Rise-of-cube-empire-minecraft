@@ -256,6 +256,8 @@ public final class ModNetwork {
         public static final int GARRISON = 36;
         /** Thả hết người trong xe ram đang chọn (hoặc xe ram targetId). */
         public static final int UNGARRISON = 37;
+        /** v657: Creeper đang chọn tự châm ngòi nổ (nút Detonate). */
+        public static final int DETONATE = 38;
         private static final int MAX_UNITS = 150;
 
         static void encode(GroupOrder m, FriendlyByteBuf buf) {
@@ -297,6 +299,12 @@ public final class ModNetwork {
                     }
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) v.discard();
                     p.displayClientMessage(Component.translatable("message.aoe2.unit.disbanded", units.size() + villagers.size()), true);
+                    return;
+                }
+                if (m.action == DETONATE) {
+                    int n = 0;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) if (com.aoe2mod.game.HordeMonsters.ignite(t)) n++;
+                    if (n > 0) p.displayClientMessage(Component.translatable("message.aoe2.unit.detonate", n), true);
                     return;
                 }
                 if (m.action == PLANT) {

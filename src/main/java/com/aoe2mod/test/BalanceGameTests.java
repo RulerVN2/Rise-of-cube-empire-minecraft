@@ -222,6 +222,27 @@ public class BalanceGameTests {
         });
     }
 
+    /** v657: nút Detonate: Creeper tự châm ngòi khi chưa có địch ở gần, nổ sau FUSE tick và làm địch gần đó mất máu. */
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
+    public static void creeperDetonateOrder(GameTestHelper h) {
+        flat(h);
+        UUID[] e = enemies(h, "creeperdet");
+        clearDummies(h);
+        AoeUnitEntity cr = unit(h, UnitType.CREEPER, e[0], 4, new BlockPos(8, 1, 12));
+        AoeUnitEntity foe = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(9, 1, 12));
+        foe.setStance(UnitStance.PASSIVE);
+        foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
+        cr.setStance(UnitStance.PASSIVE);
+        h.runAfterDelay(2, () -> {
+            h.assertTrue(com.aoe2mod.game.HordeMonsters.ignite(cr), "ignite không châm được ngòi");
+            h.assertTrue(cr.getFuse() > 0, "ngòi chưa cháy sau ignite");
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(cr.isRemoved(), "Creeper chưa nổ sau lệnh Detonate");
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "nổ mà địch không mất máu");
+        });
+    }
+
     /** The Horde: Cave Spider cắn thì gây độc. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void caveSpiderPoisons(GameTestHelper h) {

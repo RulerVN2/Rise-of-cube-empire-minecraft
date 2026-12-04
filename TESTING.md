@@ -3004,3 +3004,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v656
 - Khung ô HUD dùng khung thanh nhanh (hotbar) vanilla thay vì ô túi đồ; chọn/rê chuột dùng khung chọn trắng. Chưa chạy trong game.
+
+## v657
+- Creeper có nút Detonate (RTS, hàng nút dưới cạnh Plant): tự châm ngòi, nổ sau 1,5 giây. GameTest creeperDetonateOrder. Chưa chạy trong game.
