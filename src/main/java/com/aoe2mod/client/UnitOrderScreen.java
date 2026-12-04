@@ -43,6 +43,7 @@ public class UnitOrderScreen extends Screen {
         commandButtons.clear();
         stanceButtons.clear();
         int left = (width - W) / 2, top = (height - H) / 2;
+        final boolean creeper = unitId.equals("creeper");
         // chọn cả nhóm cùng loại quanh đây
         groupButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             group = !group;
@@ -84,7 +85,15 @@ public class UnitOrderScreen extends Screen {
                 send(ModNetwork.UnitOrder.DISBAND);
                 onClose();
             }
-        }).bounds(left + 10, top + H - 54, W - 20, 20).build());
+        }).bounds(left + 10 + (creeper ? (W - 20) / 2 + 2 : 0), top + H - 54, creeper ? (W - 20) / 2 - 2 : W - 20, 20).build());
+        if (creeper) {                                                     // v658: Creeper tự châm ngòi nổ
+            Button det = Button.builder(Component.translatable("gui.aoe2.panel.detonate").withStyle(net.minecraft.ChatFormatting.RED), b -> {
+                send(ModNetwork.UnitOrder.DETONATE);
+                onClose();
+            }).bounds(left + 10, top + H - 54, (W - 20) / 2 - 2, 20).build();
+            det.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.aoe2.panel.detonate.tip")));
+            addRenderableWidget(det);
+        }
         addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.civ.close"), b -> onClose())
                 .bounds(left + W / 2 - 40, top + H - 28, 80, 20).build());
         refresh();

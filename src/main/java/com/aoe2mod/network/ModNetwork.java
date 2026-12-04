@@ -203,7 +203,7 @@ public final class ModNetwork {
      * 10..12 = UnitStance, 20 = tự hủy. group = áp cho mọi lính cùng loại trong GROUP_RADIUS.
      */
     public record UnitOrder(int entityId, int action, boolean group) {
-        public static final int STANCE_BASE = 10, DISBAND = 20;
+        public static final int STANCE_BASE = 10, DISBAND = 20, DETONATE = 21;
 
         static void encode(UnitOrder m, FriendlyByteBuf buf) { buf.writeVarInt(m.entityId); buf.writeVarInt(m.action); buf.writeBoolean(m.group); }
         static UnitOrder decode(FriendlyByteBuf buf) { return new UnitOrder(buf.readVarInt(), buf.readVarInt(), buf.readBoolean()); }
@@ -221,6 +221,8 @@ public final class ModNetwork {
                             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, t.getX(), t.getY() + 1.0, t.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
                         if (t.getVehicle() != null) t.getVehicle().discard();
                         t.discard();
+                    } else if (m.action == DETONATE) {
+                        com.aoe2mod.game.HordeMonsters.ignite(t);
                     } else if (m.action >= STANCE_BASE) {
                         t.setStance(com.aoe2mod.unit.UnitStance.byOrdinal(m.action - STANCE_BASE));
                     } else {
@@ -230,7 +232,7 @@ public final class ModNetwork {
                     }
                 }
                 p.displayClientMessage(Component.translatable(m.action == DISBAND ? "message.aoe2.unit.disbanded"
-                        : "message.aoe2.unit.ordered", targets.size()), true);
+                        : m.action == DETONATE ? "message.aoe2.unit.detonate" : "message.aoe2.unit.ordered", targets.size()), true);
             });
             ctx.get().setPacketHandled(true);
         }

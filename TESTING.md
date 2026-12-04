@@ -3007,3 +3007,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v657
 - Creeper có nút Detonate (RTS, hàng nút dưới cạnh Plant): tự châm ngòi, nổ sau 1,5 giây. GameTest creeperDetonateOrder. Chưa chạy trong game.
+
+## v658
+- Bảng lệnh lính (UnitOrderScreen) của Creeper có nút Detonate cạnh Disband; áp cho cả nhóm nếu bật chọn nhóm. Chưa chạy trong game.
