@@ -1530,7 +1530,7 @@ public class Aoe2GameTests {
         java.util.Map<Long, Integer> solidBefore = new java.util.HashMap<>();
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
             int x = c.getX() + dx, z = c.getZ() + dz;
-            int top = lv.getHeight(T, x, z);
+            int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
             before.put(net.minecraft.core.BlockPos.asLong(x, 0, z), top);
             int n = 0;
             for (int y = top - 8; y <= top + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
@@ -1541,7 +1541,7 @@ public class Aoe2GameTests {
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
             int x = c.getX() + dx, z = c.getZ() + dz;
             long key = net.minecraft.core.BlockPos.asLong(x, 0, z);
-            int top = lv.getHeight(T, x, z);
+            int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
             int n = 0;
             int b0 = before.get(key);
             for (int y = b0 - 8; y <= b0 + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;

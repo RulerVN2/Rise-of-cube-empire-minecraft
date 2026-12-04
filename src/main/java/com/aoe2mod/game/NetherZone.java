@@ -290,7 +290,7 @@ public class NetherZone extends SavedData {
         for (int i = 0; i < 48 && y > min; i++) {
             BlockState st = level.getBlockState(new BlockPos(x, y, z));
             if (!st.getFluidState().isEmpty()) break;
-            if (!st.isAir() && !inBox(boxes, x, y, z)) break;
+            if (!st.isAir() && !inBox(boxes, x, y, z) && !treePart(st)) break;      // v667: tán cây đã đổi (Nether Wart Block) không phải mặt đất
             y--;
         }
         return y;
@@ -343,6 +343,10 @@ public class NetherZone extends SavedData {
             }
         }
         return done;
+    }
+
+    static boolean treePart(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.NETHER_WART_BLOCK) || s.is(Blocks.WARPED_WART_BLOCK) || s.is(Blocks.SHROOMLIGHT);
     }
 
     /** v667: cây theo RoN (NetherBlocks: gỗ -> crimson_stem, lá -> nether wart block): một màu đỏ thống nhất, đôi khi Shroomlight trong tán; null = không phải cây. */
