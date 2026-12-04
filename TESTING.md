@@ -3055,3 +3055,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v670
 - Đổi tên cho khỏi lẫn: Portal nộp tài nguyên -> Nether Storehouse; Portal trơn -> Basic Portal (còn Central / Military / Civilian Portal).
 - AI phe Nether không xây House của người nữa (houses() luôn đặt Building.HOUSE, mẫu nhà cũ nhất của mod): nhà theo phe (Basic Portal), place() bỏ công trình phe không có và kiểm luật nền Nether. GameTest aiHouseMatchesCiv.
+- Nether bỏ "house", "lumber_camp" khỏi danh sách phe (sót từ v616): đây là lý do Piglin xây được House kiểu cũ (cả người chơi lẫn AI).

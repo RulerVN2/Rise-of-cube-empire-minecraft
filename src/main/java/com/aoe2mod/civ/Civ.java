@@ -32,7 +32,7 @@ public enum Civ {
             List.of(),
             List.of(),
             Set.of(),
-            Set.of("bridge", "portal", "central_portal", "hoglin_stable", "flame_spire", "nether_house", "portal_blue", "portal_basic", "hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "ghast_summoning", "wither_rites", "nether_housing", "portal_military", "fortress", "dark_tower", "piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube", "house", "lumber_camp", "villager"),
+            Set.of("bridge", "portal", "central_portal", "hoglin_stable", "flame_spire", "nether_house", "portal_blue", "portal_basic", "hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "ghast_summoning", "wither_rites", "nether_housing", "portal_military", "fortress", "dark_tower", "piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube", "villager")       // v670: bỏ "house", "lumber_camp" sót từ v616 (Nether xây được House / Lumber Camp của người),
             false);
 
     /** Bonus lên người chơi: thuộc tính (max_health, armor, movement_speed), lượng, mult=true là cộng theo tỉ lệ. */
