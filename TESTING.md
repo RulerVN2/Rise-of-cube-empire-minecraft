@@ -3045,3 +3045,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v667
 - Portal trơn dùng mẫu "Nether Portal Plain" người dùng gửi (nền đá đen, khung obsidian). Biến đổi: lõi/chủ/vùng đổi ngay, viền gỗ crimson (Military) / warped (Civilian) mọc dần trong 3 giây trên nền trơn.
 - Cây trong vùng Nether đổi tại chỗ như RoN: thân -> Crimson Stem, lá -> Nether Wart Block (thỉnh thoảng Shroomlight); trả lại khi vùng co (lá giữ không rụng). Chưa chạy trong game.
+
+## v668
+- Vùng Nether không đổi quặng nữa (trước đổi Gold Ore -> Gilded Blackstone, Emerald -> Gilded, Diamond -> Ancient Debris: mỏ vàng biến mất nên dân Piglin không đào được, bấm lệnh đào cũng không nhận). Test netherConvertKeepsHeight kiểm tra mỏ vàng giữ nguyên.

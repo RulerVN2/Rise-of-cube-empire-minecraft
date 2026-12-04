@@ -1536,7 +1536,12 @@ public class Aoe2GameTests {
             for (int y = top - 8; y <= top + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
             solidBefore.put(net.minecraft.core.BlockPos.asLong(x, 0, z), n);
         }
+        var orePos = new net.minecraft.core.BlockPos(c.getX() - 6, lv.getHeight(T, c.getX() - 6, c.getZ() + 6), c.getZ() + 6);   // v668: mỏ vàng trên mặt đất
+        lv.setBlock(orePos, net.minecraft.world.level.block.Blocks.GOLD_ORE.defaultBlockState(), 2);
+        before.put(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, orePos.getX(), orePos.getZ()));
+        solidBefore.merge(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), 1, Integer::sum);
         int conv = com.aoe2mod.game.NetherZone.convertVolume(lv, c, -1, R, 1.0D);
+        h.assertTrue(lv.getBlockState(orePos).is(net.minecraft.world.level.block.Blocks.GOLD_ORE), "mỏ vàng bị vùng Nether đổi mất: " + lv.getBlockState(orePos));
         StringBuilder bad = new StringBuilder();
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
             int x = c.getX() + dx, z = c.getZ() + dz;

@@ -364,10 +364,7 @@ public class NetherZone extends SavedData {
     @Nullable
     static BlockState targetState(BlockState s, RandomSource r, boolean surface) {
         Block b = s.getBlock();
-        if (b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE) return Blocks.NETHER_QUARTZ_ORE.defaultBlockState();
-        if (b == Blocks.IRON_ORE || b == Blocks.COPPER_ORE || b == Blocks.LAPIS_ORE || b == Blocks.REDSTONE_ORE || b == Blocks.DEEPSLATE_IRON_ORE || b == Blocks.DEEPSLATE_COPPER_ORE) return Blocks.NETHER_GOLD_ORE.defaultBlockState();
-        if (b == Blocks.GOLD_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return Blocks.GILDED_BLACKSTONE.defaultBlockState();
-        if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE) return Blocks.ANCIENT_DEBRIS.defaultBlockState();
+        // v668: quặng giữ nguyên: quặng vàng / kim cương / ngọc lục bảo là mỏ vàng của trận (GatherRates); trước đây đổi thành Gilded Blackstone nên dân Piglin không đào được
         Block to = target(b, r);
         if (to == null) return null;
         if (!surface && (to == Blocks.CRIMSON_NYLIUM || to == Blocks.WARPED_NYLIUM)) to = Blocks.NETHERRACK;     // nylium chỉ ở mặt
