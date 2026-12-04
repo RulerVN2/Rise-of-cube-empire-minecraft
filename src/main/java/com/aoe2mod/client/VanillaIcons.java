@@ -140,7 +140,7 @@ public final class VanillaIcons {
         NOMAD_UNIT.put("onager", new Badge(Items.HORSE_SPAWN_EGG, Items.FIRE_CHARGE));
     }
 
-    private static void item(GuiGraphics g, ItemStack st, float x, float y, float size, float z) {
+    static void item(GuiGraphics g, ItemStack st, float x, float y, float size, float z) {
         var pose = g.pose();
         pose.pushPose();
         pose.translate(x, y, z);

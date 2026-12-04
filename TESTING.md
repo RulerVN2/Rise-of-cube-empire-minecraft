@@ -3010,3 +3010,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v658
 - Bảng lệnh lính (UnitOrderScreen) của Creeper có nút Detonate cạnh Disband; áp cho cả nhóm nếu bật chọn nhóm. Chưa chạy trong game.
+
+## v659
+- Icon nút Detonate đổi sang vật phẩm vanilla Flint and Steel (bỏ ảnh tự vẽ). Chưa chạy trong game.
