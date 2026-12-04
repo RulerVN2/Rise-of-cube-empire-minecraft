@@ -1377,9 +1377,11 @@ public class Aoe2GameTests {
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         h.setBlock(rel, com.aoe2mod.registry.ModBlocks.AREAS.get(com.aoe2mod.building.Building.CENTRAL_PORTAL.core).get().defaultBlockState());
         if (h.getLevel().getBlockEntity(abs) instanceof com.aoe2mod.block.OwnedBlockEntity be) be.setOwner(owner);
+        prepNetherGround(h.getLevel(), abs, 26);
         com.aoe2mod.game.NetherZone.convert(h.getLevel(), abs, -1, 24);
         h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "Central Portal có sẵn phải mở vùng Nether");
         com.aoe2mod.game.NetherZone.removeAt(server, abs);
+        h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);       // không để lõi mồ côi cho NetherZone.heal đăng ký lại ở các test khác
         h.succeed();
     }
 
@@ -1395,6 +1397,7 @@ public class Aoe2GameTests {
         com.aoe2mod.game.GloomZone.heal(h.getLevel());
         boolean ok = com.aoe2mod.game.GloomZone.inGloom(server, owner, abs.getX() + 10, abs.getZ());
         com.aoe2mod.game.GloomZone.removeAt(server, abs);
+        h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         h.assertTrue(ok, "Town Center có sẵn phải mở vùng Gloom bán kính 24");
         h.succeed();
     }
@@ -1420,6 +1423,7 @@ public class Aoe2GameTests {
         var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(46);
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, com.aoe2mod.building.Building.CENTRAL_PORTAL, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        prepNetherGround(lv, origin, 26);
         boolean opened = com.aoe2mod.game.NetherZone.inZone(server, owner, origin.offset(3, 0, 0));
         // mặt đất thật của thế giới thử nghiệm nằm cao hơn khu test: đặt một khối cát lên đúng mặt đất tại cột cách lõi 11 block rồi cho vùng quét qua
         int fx = origin.getX() + 11, fz = origin.getZ();
@@ -1434,6 +1438,7 @@ public class Aoe2GameTests {
         String ruleOut = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(9000, 0, 0));
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
+        lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         h.assertTrue(opened, "Central Portal dựng như điểm xuất phát phải mở vùng Nether");
         h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "vùng đầu phải rộng hơn chân Central Portal để còn chỗ xây");
         h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(col) + ")");
@@ -1460,6 +1465,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v653: mặt đất thật của thế giới thử nghiệm đổi theo vị trí lưới (cây, nước, đá lạ) nên test Nether làm phẳng trước: mọi cột mặt trong bán kính r thành đất. */
+    private static void prepNetherGround(net.minecraft.server.level.ServerLevel lv, net.minecraft.core.BlockPos c, int r) {
+        var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            int x = c.getX() + dx, z = c.getZ() + dz;
+            var p = new net.minecraft.core.BlockPos(x, lv.getHeight(T, x, z) - 1, z);
+            var st = lv.getBlockState(p);
+            if (!st.getFluidState().isEmpty() || st.is(net.minecraft.tags.BlockTags.LOGS) || !st.getFluidState().isEmpty()) lv.setBlock(p, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+            else if (com.aoe2mod.game.NetherZone.isNetherGround(st.getBlock())) continue;
+            else lv.setBlock(p, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+        }
+    }
+
     /** v650: đất đổi sang Nether được ghi lại khối gốc và trả về khi vùng co lại (Central Portal bị phá). */
     @GameTest(template = EMPTY, batch = "v650_restore")
     public static void netherZoneRestoresGround(GameTestHelper h) {
@@ -1467,11 +1485,12 @@ public class Aoe2GameTests {
         var server = lv.getServer();
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
         var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(47);
-        com.aoe2mod.game.NetherZone.register(lv, origin, owner);
+        prepNetherGround(lv, origin, 14);
         var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         int fx = origin.getX() + 9, fz = origin.getZ();
         var col = new net.minecraft.core.BlockPos(fx, lv.getHeight(T, fx, fz) - 1, fz);
         lv.setBlock(col, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        com.aoe2mod.game.NetherZone.register(lv, origin, owner);
         com.aoe2mod.game.NetherZone.convert(lv, origin, 5, 12);
         boolean converted = com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(col).getBlock());
         var zone = com.aoe2mod.game.NetherZone.get(server).zones().stream().filter(z -> z.pos.equals(origin)).findFirst().orElse(null);
