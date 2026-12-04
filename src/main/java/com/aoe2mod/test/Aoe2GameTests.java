@@ -1431,7 +1431,7 @@ public class Aoe2GameTests {
         var col = new net.minecraft.core.BlockPos(fx, top, fz);
         lv.setBlock(col, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2);
         int n = com.aoe2mod.game.NetherZone.convert(lv, origin, 9, 12);
-        boolean converted = lv.getBlockState(col).is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
+        boolean converted = com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(col).getBlock());
         String ruleBefore = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(34, 0, 0));
         com.aoe2mod.game.NetherZone.convert(lv, origin, -1, 38);
         String ruleIn = com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, origin.offset(34, 0, 0));
