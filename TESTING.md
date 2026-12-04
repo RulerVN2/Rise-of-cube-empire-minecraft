@@ -3038,3 +3038,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Portal trơn chọn được (TrainRecipe.usable gồm PORTAL_BASIC; trước đó RtsUse bỏ qua nên không bấm vào được).
 - Đất dưới / quanh chân công trình: dùng đúng hitbox (AreaRegistry.isInsideBuilding nới lề 0,8 và kéo xuống tới tầng giàn giáo nên bãi cát quanh Central Portal không bao giờ đổi). Áp cho cả Gloom.
 - Không đổi cây (thân, lá) nữa; khối biến thể chọn theo mảng 4x4 cho liền mảng. Chưa chạy trong game.
+
+## v666
+- GameTest netherConvertKeepsHeight: vùng Nether chỉ thay khối có sẵn (như RoN), không cột nào cao lên, không thêm khối, cây giữ nguyên.

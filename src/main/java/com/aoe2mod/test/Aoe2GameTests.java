@@ -1508,6 +1508,54 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v666: như RoN, vùng Nether chỉ THAY khối có sẵn theo địa hình: không cột nào cao lên, không ô trống nào thành khối đặc, cây không bị đổi. */
+    @GameTest(template = EMPTY, batch = "v666_nether_height", timeoutTicks = 100)
+    public static void netherConvertKeepsHeight(GameTestHelper h) {
+        var lv = h.getLevel();
+        var c = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
+        var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+        int R = 12;
+        // địa hình bậc thang: vài cột cao thêm 1-2 block đất, một cây nhỏ, cỏ trên mặt
+        int tx = c.getX() + 4, tz = c.getZ() + 4;
+        int ty = lv.getHeight(T, tx, tz);
+        for (int k = 0; k < 3; k++) lv.setBlock(new net.minecraft.core.BlockPos(tx, ty + k, tz), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
+        lv.setBlock(new net.minecraft.core.BlockPos(tx, ty + 3, tz), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
+        for (int k = -3; k <= 3; k++) {
+            int x = c.getX() + k, z = c.getZ() - 5;
+            int y = lv.getHeight(T, x, z);
+            lv.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+            if (k % 2 == 0) lv.setBlock(new net.minecraft.core.BlockPos(x, y + 1, z), net.minecraft.world.level.block.Blocks.GRASS.defaultBlockState(), 2);
+        }
+        java.util.Map<Long, Integer> before = new java.util.HashMap<>();
+        java.util.Map<Long, Integer> solidBefore = new java.util.HashMap<>();
+        for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
+            int x = c.getX() + dx, z = c.getZ() + dz;
+            int top = lv.getHeight(T, x, z);
+            before.put(net.minecraft.core.BlockPos.asLong(x, 0, z), top);
+            int n = 0;
+            for (int y = top - 8; y <= top + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
+            solidBefore.put(net.minecraft.core.BlockPos.asLong(x, 0, z), n);
+        }
+        int conv = com.aoe2mod.game.NetherZone.convertVolume(lv, c, -1, R, 1.0D);
+        StringBuilder bad = new StringBuilder();
+        for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
+            int x = c.getX() + dx, z = c.getZ() + dz;
+            long key = net.minecraft.core.BlockPos.asLong(x, 0, z);
+            int top = lv.getHeight(T, x, z);
+            int n = 0;
+            int b0 = before.get(key);
+            for (int y = b0 - 8; y <= b0 + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
+            if (top > b0) bad.append("cột ").append(dx).append(",").append(dz).append(" cao lên ").append(b0).append("->").append(top).append("; ");
+            if (n > solidBefore.get(key)) bad.append("cột ").append(dx).append(",").append(dz).append(" thêm khối; ");
+        }
+        boolean logKept = lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 1, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LOG)
+                && lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 3, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES);
+        h.assertTrue(conv > 0, "không đổi được khối nào");
+        h.assertTrue(bad.length() == 0, "vùng Nether làm địa hình cao lên: " + bad);
+        h.assertTrue(logKept, "cây bị đổi");
+        h.succeed();
+    }
+
     /** v664: rà công nghệ: mỗi công nghệ phải có ít nhất một phe nghiên cứu được, ở một công trình phe đó xây được (Mining Camp đã ẩn khỏi menu). */
     @GameTest(template = EMPTY)
     public static void everyTechResearchable(GameTestHelper h) {
