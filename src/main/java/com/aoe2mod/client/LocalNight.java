@@ -28,7 +28,8 @@ public final class LocalNight {
     public static void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
-        if (!(mc.level instanceof ClientLevel lv)) { cur = Double.NaN; return; }
+        ClientLevel lv = mc.level;
+        if (lv == null) { cur = Double.NaN; return; }
         List<int[]> list = zones;
         double x, z;
         if (RtsCamera.active) { x = RtsCamera.focusX(); z = RtsCamera.focusZ(); }

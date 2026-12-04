@@ -2989,3 +2989,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v651
 - Đêm cục bộ của Horde như RoN: server gửi vùng Gloom (GloomSync), client trượt giờ về nửa đêm khi camera RTS ở trong vùng +6 block, ra khỏi vùng thì về trưa; không có vùng nào thì vanilla. Không dùng mixin (chỉnh giờ ở cuối mỗi tick client, sau khi gói giờ của server đã xử lý). Test `localNightSteps` chỉ kiểm tính toán; độ sáng thật chưa chạy client.
+
+- v652: sửa lỗi biên dịch của v651 (instanceof thừa trong LocalNight).
