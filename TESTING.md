@@ -3048,3 +3048,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v668
 - Vùng Nether không đổi quặng nữa (trước đổi Gold Ore -> Gilded Blackstone, Emerald -> Gilded, Diamond -> Ancient Debris: mỏ vàng biến mất nên dân Piglin không đào được, bấm lệnh đào cũng không nhận). Test netherConvertKeepsHeight kiểm tra mỏ vàng giữ nguyên.
+
+## v669
+- Sửa mặt cổng sáng xoay sai: model nether_gate axis=x dùng nether_portal_ns, axis=z dùng nether_portal_ew (giống blockstate vanilla); trước đó đảo ngược nên mặt tím chiếu dọc qua khung.
