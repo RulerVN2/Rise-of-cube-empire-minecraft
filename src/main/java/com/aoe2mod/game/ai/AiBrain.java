@@ -357,11 +357,22 @@ public final class AiBrain {
         int queued = 0;
         for (OwnedBlockEntity be : mine) for (String q : be.getQueue()) if (!QueueItems.isTech(q)) queued += com.aoe2mod.unit.UnitPop.of(q);
         int cap = pd.cap(id), used = pd.count(id) + queued;
+        Building house = houseFor(civ);                                          // v670: nhà theo phe (Nether trước đây xây House của người -> mẫu nhà cũ nhất của mod)
+        if (house == null) return;
         int building = 0;
-        for (ConstructionSiteBlockEntity s : sites) if (s.building() == Building.HOUSE) building++;
+        for (ConstructionSiteBlockEntity s : sites) if (s.building() == house) building++;
         if (cap >= 200 || cap - used > level.houseMargin() + building * 8) return;
         if (building >= (level == AiLevel.HARD ? 2 : 1)) return;
-        place(server, lv, civ, Building.HOUSE, home, 9, 30);
+        place(server, lv, civ, house, home, 9, 30);
+    }
+
+    /** Công trình tăng dân của phe: House, hoặc Basic Portal với Nether. */
+    @Nullable
+    public static Building houseFor(@Nullable Civ civ) {
+        if (civ == null || civ.has(Building.HOUSE.id)) return Building.HOUSE;
+        if (civ.has(Building.PORTAL_BASIC.id)) return Building.PORTAL_BASIC;
+        if (civ.has(Building.NETHER_HOUSE.id)) return Building.NETHER_HOUSE;
+        return null;
     }
 
     /** Thứ tự xây chung; công trình civ không có / chưa đủ đời / thiếu nhà yêu cầu thì bỏ qua lượt này. */
@@ -418,6 +429,7 @@ public final class AiBrain {
         String key = b.id + "@" + near.asLong();
         long now = lv.getGameTime();
         if (now - placeFail.getOrDefault(key, -100000L) < 400L) return false;     // vừa tìm không ra: đừng quét lại ngay
+        if (civ != null && !civ.has(b.id)) return false;                          // v670: không bao giờ xây công trình phe khác
         int[] cost = BuildCost.of(b, civ == null ? "" : civ.id);
         if (!Economy.has(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
         Map<String, Integer> why = new HashMap<>();
@@ -437,6 +449,7 @@ public final class AiBrain {
                     if (!inside(BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
                     String err = BuildingPlacement.check(lv, origin, b, rot);
                     if (err != null) { why.merge(err, 1, Integer::sum); continue; }
+                    if (com.aoe2mod.game.NetherZone.rule(server, civ, id, b, origin) != null) { why.merge("nether", 1, Integer::sum); continue; }   // v670: Nether chỉ xây trên nền Nether
                     if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
                     if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
                     if (treeNear(lv, BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)

@@ -1561,6 +1561,15 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v670: AI phe Nether không xây House của người (trước đây houses() luôn đặt Building.HOUSE): nhà theo phe. */
+    @GameTest(template = EMPTY)
+    public static void aiHouseMatchesCiv(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("nether")) == com.aoe2mod.building.Building.PORTAL_BASIC, "Nether AI phải xây Basic Portal");
+        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("human")) == com.aoe2mod.building.Building.HOUSE, "Villager AI xây House");
+        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("horde")) == com.aoe2mod.building.Building.HOUSE || !com.aoe2mod.civ.Civ.byId("horde").has("house"), "Horde AI");
+        h.succeed();
+    }
+
     /** v664: rà công nghệ: mỗi công nghệ phải có ít nhất một phe nghiên cứu được, ở một công trình phe đó xây được (Mining Camp đã ẩn khỏi menu). */
     @GameTest(template = EMPTY)
     public static void everyTechResearchable(GameTestHelper h) {

@@ -3051,3 +3051,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v669
 - Sửa mặt cổng sáng xoay sai: model nether_gate axis=x dùng nether_portal_ns, axis=z dùng nether_portal_ew (giống blockstate vanilla); trước đó đảo ngược nên mặt tím chiếu dọc qua khung.
+
+## v670
+- Đổi tên cho khỏi lẫn: Portal nộp tài nguyên -> Nether Storehouse; Portal trơn -> Basic Portal (còn Central / Military / Civilian Portal).
+- AI phe Nether không xây House của người nữa (houses() luôn đặt Building.HOUSE, mẫu nhà cũ nhất của mod): nhà theo phe (Basic Portal), place() bỏ công trình phe không có và kiểm luật nền Nether. GameTest aiHouseMatchesCiv.
