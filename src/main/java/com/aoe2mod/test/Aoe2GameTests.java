@@ -1548,11 +1548,11 @@ public class Aoe2GameTests {
             if (top > b0) bad.append("cột ").append(dx).append(",").append(dz).append(" cao lên ").append(b0).append("->").append(top).append("; ");
             if (n > solidBefore.get(key)) bad.append("cột ").append(dx).append(",").append(dz).append(" thêm khối; ");
         }
-        boolean logKept = lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 1, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LOG)
-                && lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 3, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES);
+        boolean logKept = lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 1, tz)).is(net.minecraft.world.level.block.Blocks.CRIMSON_STEM)
+                && !lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 3, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES);
         h.assertTrue(conv > 0, "không đổi được khối nào");
         h.assertTrue(bad.length() == 0, "vùng Nether làm địa hình cao lên: " + bad);
-        h.assertTrue(logKept, "cây bị đổi");
+        h.assertTrue(logKept, "cây phải đổi tại chỗ thành Crimson Stem / Nether Wart Block");
         h.succeed();
     }
 
@@ -1587,12 +1587,16 @@ public class Aoe2GameTests {
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "Portal trơn chỉ của Nether");
         var tpl = com.aoe2mod.building.BuildingTemplate.get(server, B, "nether");
-        h.assertTrue(tpl.entries.size() > 30, "mẫu portal_basic không tải được: " + tpl.entries.size());
+        h.assertTrue(tpl.entries.size() >= 60, "mẫu portal_basic không tải được: " + tpl.entries.size());
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, B, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         boolean zoneBefore = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_basic"));
         String poor = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
         com.aoe2mod.game.Economy.add(server, owner, com.aoe2mod.economy.ResourceType.WOOD, 1000);
         String ok = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
+        com.aoe2mod.building.PortalTransform.finishAll();
+        int crimson = 0;
+        for (int dx = -5; dx <= 5; dx++) for (int dy = 0; dy <= 7; dy++) for (int dz = -5; dz <= 5; dz++)
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lv.getBlockState(origin.offset(dx, dy, dz)).getBlock()).getPath().startsWith("crimson")) crimson++;
         var be = lv.getBlockEntity(origin) instanceof com.aoe2mod.block.OwnedBlockEntity o ? o : null;
         boolean zoneAfter = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_military"));
         String again = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_BLUE);
@@ -1604,6 +1608,7 @@ public class Aoe2GameTests {
                 "biến đổi hỏng: " + ok + " / " + (be == null ? "không có lõi" : be.getBuilding() + " " + be.getKind()));
         h.assertTrue(be.getOwner() != null && be.getOwner().equals(owner), "mất chủ sau khi biến đổi");
         h.assertTrue(zoneAfter, "vùng Nether phải giữ nguyên và đổi sang Military Portal");
+        h.assertTrue(crimson > 20, "viền gỗ crimson chưa mọc ra: " + crimson);
         h.assertTrue("bad".equals(again), "Military Portal không được biến đổi tiếp");
         h.succeed();
     }

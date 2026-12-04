@@ -188,9 +188,15 @@ public final class BuildingPlacement {
     /** Dựng xong ngay cả công trình (dùng cho điểm xuất phát của map): nền, mọi khối, rồi lõi thuộc về chủ. */
     public static void buildInstantly(net.minecraft.server.level.ServerLevel level, BlockPos origin, Building b, Rotation r,
                                       @Nullable java.util.UUID owner, int color) {
-        fillBase(level, origin, b, r);
+        buildInstantly(level, origin, b, r, owner, color, true);
+    }
+
+    /** v667: placeBlocks = false: chỉ đặt lõi, chủ, hitbox, vùng (khối của mẫu do người gọi tự đặt dần, vd. Portal mọc viền gỗ). */
+    public static void buildInstantly(net.minecraft.server.level.ServerLevel level, BlockPos origin, Building b, Rotation r,
+                                      @Nullable java.util.UUID owner, int color, boolean placeBlocks) {
+        if (placeBlocks) fillBase(level, origin, b, r);
         BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, BuildingTemplate.variantOf(level.getServer(), owner));
-        for (BuildingTemplate.Entry e : t.entries) {
+        for (BuildingTemplate.Entry e : placeBlocks ? t.entries : java.util.List.<BuildingTemplate.Entry>of()) {
             if (e.x() == b.width / 2 && e.y() == 0 && e.z() == b.depth / 2) continue;       // ô lõi đặt sau
             level.setBlock(worldPos(origin, b, e.x(), e.y(), e.z(), r),
                     com.aoe2mod.civ.PlayerColor.byOrdinal(color).recolor(e.state()).rotate(r), 3);

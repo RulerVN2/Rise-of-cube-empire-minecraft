@@ -319,6 +319,17 @@ public class NetherZone extends SavedData {
                     if (zone != null) zone.orig.putIfAbsent(up.asLong(), us.getBlock());
                     level.setBlock(up, (rnd.nextInt(5) == 0 && level.getBlockState(up.below()).isSolidRender(level, up.below()) ? Blocks.CRIMSON_ROOTS : Blocks.AIR).defaultBlockState(), 2);
                 }
+                int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, gy + 24);   // v667: cây đổi theo RoN (thân -> Crimson Stem, lá -> Nether Wart Block), thay tại chỗ
+                for (int y = top; y > gy; y--) {
+                    if (inBox(boxes, x, y, z)) continue;
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(p);
+                    BlockState to = treeState(s, rnd);
+                    if (to == null) continue;
+                    if (zone != null) zone.orig.putIfAbsent(p.asLong(), s.getBlock());
+                    level.setBlock(p, to, 2 | 16);
+                    done++;
+                }
                 for (int y = gy; y >= gy - 4; y--) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState s = level.getBlockState(p);
@@ -332,6 +343,17 @@ public class NetherZone extends SavedData {
             }
         }
         return done;
+    }
+
+    /** v667: cây theo RoN (NetherBlocks: gỗ -> crimson_stem, lá -> nether wart block): một màu đỏ thống nhất, đôi khi Shroomlight trong tán; null = không phải cây. */
+    @Nullable
+    static BlockState treeState(BlockState s, RandomSource r) {
+        if (s.is(net.minecraft.tags.BlockTags.LOGS) && !s.is(Blocks.CRIMSON_STEM) && !s.is(Blocks.WARPED_STEM)) {
+            BlockState out = Blocks.CRIMSON_STEM.defaultBlockState();
+            return s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) ? out.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)) : out;
+        }
+        if (s.is(net.minecraft.tags.BlockTags.LEAVES)) return (r.nextInt(30) == 0 ? Blocks.SHROOMLIGHT : Blocks.NETHER_WART_BLOCK).defaultBlockState();
+        return null;
     }
 
     /** Bảng đổi khối theo RoN (nether/NetherBlocks), thu gọn: null = giữ nguyên. */
@@ -358,7 +380,11 @@ public class NetherZone extends SavedData {
             BlockPos p = BlockPos.of(e.getKey());
             if (level.hasChunkAt(p)) {
                 BlockState cur = level.getBlockState(p);
-                if (cur.getBlock() != e.getValue() && (isNetherGround(cur.getBlock()) || isNetherExtra(cur.getBlock()) || cur.isAir()) && !com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) level.setBlock(p, e.getValue().defaultBlockState(), 2);
+                if (cur.getBlock() != e.getValue() && (isNetherGround(cur.getBlock()) || isNetherExtra(cur.getBlock()) || cur.isAir()) && !com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) {
+                    BlockState back = e.getValue().defaultBlockState();
+                    if (back.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) back = back.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);   // lá trả lại không tự rụng
+                    level.setBlock(p, back, 2);
+                }
             }
             it.remove();
         }
