@@ -206,7 +206,6 @@ public class NetherZone extends SavedData {
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                 BlockPos p = new BlockPos(x, y, z);
-                if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) continue;
                 BlockState s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;
                 Block to = target(s.getBlock(), rnd);

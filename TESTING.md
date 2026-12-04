@@ -3019,3 +3019,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v661
 - Ground Horde tối đi theo mảng 4x4 thưa dần về mép (trước rải từng khối nên giống bàn cờ xanh/nâu), cát -> coarse dirt, ít sỏi. Chưa chạy trong game.
+
+## v662
+- Vùng Nether / Gloom đổi cả mặt đất nằm dưới chân công trình (trước bỏ qua cột trong khung công trình nên quanh nhà còn viền cát cũ). Chưa chạy trong game; ván đã mở cần tạo lại để vùng đổi đất.

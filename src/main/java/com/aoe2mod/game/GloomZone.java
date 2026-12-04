@@ -113,7 +113,6 @@ public class GloomZone extends SavedData {
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
                 int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                 BlockPos p = new BlockPos(x, y, z);
-                if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) continue;
                 var s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;
                 // v660: mảng 4x4 liền nhau (không rải từng khối như bàn cờ) và thưa dần về mép vùng
