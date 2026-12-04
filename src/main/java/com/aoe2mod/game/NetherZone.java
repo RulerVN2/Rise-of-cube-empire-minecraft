@@ -166,6 +166,7 @@ public class NetherZone extends SavedData {
 
     /** Tỉ lệ cột nền (bỏ cột dưới công trình khác và cột nước) nằm trên khối Nether khi đặt công trình `b` với lõi tại `origin`; thử cả hai hướng xoay, lấy hướng tốt hơn. */
     public static double netherShare(ServerLevel level, Building b, BlockPos origin) {
+        java.util.List<net.minecraft.world.phys.AABB> boxes = boxesNear(level, origin, Math.max(b.width, b.depth));
         double best = 0.0D;
         for (int rot = 0; rot < 2; rot++) {
             int w = rot == 0 ? b.width : b.depth, d = rot == 0 ? b.depth : b.width;
@@ -175,7 +176,7 @@ public class NetherZone extends SavedData {
                     int x = origin.getX() + dx, z = origin.getZ() + dz;
                     BlockPos probe = new BlockPos(x, origin.getY(), z);
                     if (!level.hasChunkAt(probe)) { total++; continue; }
-                    BlockPos g = new BlockPos(x, groundY(level, x, z), z);
+                    BlockPos g = new BlockPos(x, groundY(level, x, z, boxes), z);
                     if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, g)) continue;
                     BlockState st = level.getBlockState(g);
                     if (!st.getFluidState().isEmpty()) continue;
@@ -236,6 +237,7 @@ public class NetherZone extends SavedData {
         int done = 0;
         RandomSource rnd = level.getRandom();
         Zone zone = zoneAt(level.getServer(), c);
+        java.util.List<net.minecraft.world.phys.AABB> boxes = boxesNear(level, c, hi);
         for (int dx = -hi; dx <= hi; dx++) {
             for (int dz = -hi; dz <= hi; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -243,7 +245,7 @@ public class NetherZone extends SavedData {
                 if (chance < 1.0D && rnd.nextDouble() > chance * Math.max(0.15D, 1.0D - d * d / ((double) MAX_RADIUS * MAX_RADIUS))) continue;
                 int x = c.getX() + dx, z = c.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
-                int y = groundY(level, x, z);
+                int y = groundY(level, x, z, boxes);
                 BlockPos p = new BlockPos(x, y, z);
                 BlockState s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;
@@ -262,26 +264,45 @@ public class NetherZone extends SavedData {
     /** Test / cưỡng bức: đổi hết mọi cột trong bán kính (không ngẫu nhiên). */
     public static int convert(ServerLevel level, BlockPos c, int lo, int hi) { return convert(level, c, lo, hi, 1.0D); }
 
-    /** v663: tìm khối mặt đất thật của cột (x, z): đi xuống qua khối hộp của công trình và khối rỗng (khối hộp chiếm cả khung công trình nên heightmap trả về nó, đất bên dưới bị bỏ sót). */
-    public static int groundY(ServerLevel level, int x, int z) {
+    /** v665: khung công trình gần (x, z) ĐÚNG như hitbox (AreaRegistry.isInsideBuilding nới lề 0,8 và kéo xuống dưới nền tới tầng giàn giáo,
+     *  nên đất quanh / dưới chân Central Portal bị coi là "trong công trình" và không bao giờ đổi). */
+    public static java.util.List<net.minecraft.world.phys.AABB> boxesNear(ServerLevel level, BlockPos c, int r) {
+        java.util.List<net.minecraft.world.phys.AABB> out = new java.util.ArrayList<>();
+        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
+            if (be.isRemoved() || Math.abs(be.getBlockPos().getX() - c.getX()) > r + 24 || Math.abs(be.getBlockPos().getZ() - c.getZ()) > r + 24) continue;
+            net.minecraft.world.phys.AABB hb = be.hitbox();
+            if (hb != null) out.add(hb);
+        }
+        return out;
+    }
+
+    static boolean inBox(java.util.List<net.minecraft.world.phys.AABB> boxes, int x, int y, int z) {
+        for (net.minecraft.world.phys.AABB b : boxes) if (b.contains(x + 0.5D, y + 0.5D, z + 0.5D)) return true;
+        return false;
+    }
+
+    /** Khối mặt đất thật của cột (x, z): đi xuống qua khối của công trình và khối rỗng (khối hộp chiếm cả khung công trình nên heightmap trả về nó). */
+    public static int groundY(ServerLevel level, int x, int z) { return groundY(level, x, z, boxesNear(level, new BlockPos(x, 0, z), 0)); }
+
+    public static int groundY(ServerLevel level, int x, int z, java.util.List<net.minecraft.world.phys.AABB> boxes) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
         int min = level.getMinBuildHeight() + 1;
         for (int i = 0; i < 48 && y > min; i++) {
-            BlockPos p = new BlockPos(x, y, z);
-            BlockState st = level.getBlockState(p);
-            if (!st.isAir() && st.getFluidState().isEmpty() && !com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) break;
+            BlockState st = level.getBlockState(new BlockPos(x, y, z));
             if (!st.getFluidState().isEmpty()) break;
+            if (!st.isAir() && !inBox(boxes, x, y, z)) break;
             y--;
         }
         return y;
     }
 
-    /** v663 (RoN): đổi theo khối chứ không chỉ mặt: từ ngọn cây xuống 4 block dưới mặt đất, mỗi khối theo bảng đổi (đất, đá, cát, gỗ, lá, quặng...). Khối thuộc công trình thì giữ. */
+    /** v665: đổi mặt đất và 4 block dưới nó; cây (thân, lá) giữ nguyên vì là nguồn gỗ; khối biến thể chọn theo mảng 4x4 nên liền mảng chứ không lốm đốm. */
     public static int convertVolume(ServerLevel level, BlockPos c, int lo, int hi, double chance) {
         int done = 0;
         RandomSource rnd = level.getRandom();
         Zone zone = zoneAt(level.getServer(), c);
         double reach = zone == null ? MAX_RADIUS : zone.max;
+        java.util.List<net.minecraft.world.phys.AABB> boxes = boxesNear(level, c, hi);
         for (int dx = -hi; dx <= hi; dx++) {
             for (int dz = -hi; dz <= hi; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -289,15 +310,20 @@ public class NetherZone extends SavedData {
                 if (chance < 1.0D && rnd.nextDouble() > chance * Math.max(0.15D, 1.0D - d * d / (reach * reach))) continue;
                 int x = c.getX() + dx, z = c.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
-                int gy = groundY(level, x, z);
-                int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), gy + 20);
-                for (int y = top; y >= gy - 4; y--) {
+                int gy = groundY(level, x, z, boxes);
+                RandomSource cell = new net.minecraft.world.level.levelgen.LegacyRandomSource(((long) (x >> 2)) * 341873128712L + ((long) (z >> 2)) * 132897987541L);
+                BlockPos up = new BlockPos(x, gy + 1, z);                                     // cỏ / hoa ngay trên mặt đất
+                BlockState us = level.getBlockState(up);
+                if (!inBox(boxes, x, gy + 1, z) && (us.getBlock() instanceof net.minecraft.world.level.block.BushBlock || us.getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock)
+                        && !(us.getBlock() instanceof net.minecraft.world.level.block.SaplingBlock)) {
+                    if (zone != null) zone.orig.putIfAbsent(up.asLong(), us.getBlock());
+                    level.setBlock(up, (rnd.nextInt(5) == 0 && level.getBlockState(up.below()).isSolidRender(level, up.below()) ? Blocks.CRIMSON_ROOTS : Blocks.AIR).defaultBlockState(), 2);
+                }
+                for (int y = gy; y >= gy - 4; y--) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState s = level.getBlockState(p);
-                    if (s.isAir()) continue;
-                    if (y > gy && com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) continue;
-                    if (!s.getFluidState().isEmpty()) { if (y == gy) break; continue; }
-                    BlockState to = targetState(s, rnd, y == gy);
+                    if (s.isAir() || !s.getFluidState().isEmpty() || inBox(boxes, x, y, z)) continue;
+                    BlockState to = targetState(s, y == gy ? cell : rnd, y == gy);
                     if (to == null) continue;
                     if (zone != null) zone.orig.putIfAbsent(p.asLong(), s.getBlock());
                     level.setBlock(p, to, 2);
@@ -312,15 +338,6 @@ public class NetherZone extends SavedData {
     @Nullable
     static BlockState targetState(BlockState s, RandomSource r, boolean surface) {
         Block b = s.getBlock();
-        if (b instanceof net.minecraft.world.level.block.BushBlock || b instanceof net.minecraft.world.level.block.SnowLayerBlock) {   // cỏ, hoa, cây bụi trên mặt đất
-            return r.nextInt(4) == 0 ? Blocks.CRIMSON_ROOTS.defaultBlockState() : Blocks.AIR.defaultBlockState();
-        }
-        if (s.is(net.minecraft.tags.BlockTags.LOGS)) {
-            Block st = r.nextBoolean() ? Blocks.CRIMSON_STEM : Blocks.WARPED_STEM;
-            BlockState out = st.defaultBlockState();
-            return s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) ? out.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)) : out;
-        }
-        if (s.is(net.minecraft.tags.BlockTags.LEAVES)) return (r.nextInt(5) == 0 ? Blocks.SHROOMLIGHT : r.nextBoolean() ? Blocks.NETHER_WART_BLOCK : Blocks.WARPED_WART_BLOCK).defaultBlockState();
         if (b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE) return Blocks.NETHER_QUARTZ_ORE.defaultBlockState();
         if (b == Blocks.IRON_ORE || b == Blocks.COPPER_ORE || b == Blocks.LAPIS_ORE || b == Blocks.REDSTONE_ORE || b == Blocks.DEEPSLATE_IRON_ORE || b == Blocks.DEEPSLATE_COPPER_ORE) return Blocks.NETHER_GOLD_ORE.defaultBlockState();
         if (b == Blocks.GOLD_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return Blocks.GILDED_BLACKSTONE.defaultBlockState();

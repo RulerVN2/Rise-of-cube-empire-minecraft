@@ -3033,3 +3033,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Nether: Portal trơn (portal_basic, +4 dân) như RoN; chọn nó để biến thành Military Portal (viền crimson) hoặc Civilian Portal (đổi tên từ Warped Portal, viền warped, +8 dân). Hai cổng này không còn trong menu xây. GameTest portalBasicTransforms.
 - Icon: mặt Hoglin lấy mặt trên đầu (mắt + mõm + nanh); Wolf (Villager) dùng mặt sói vanilla.
 - Rà công nghệ: Deep Picks chuyển sang Storage Pit (Mining Camp đã ẩn nên trước đây không nghiên cứu được); Portal / Portal trơn tính cho điều kiện lên Age. GameTest everyTechResearchable. Chưa chạy trong game.
+
+## v665
+- Portal trơn chọn được (TrainRecipe.usable gồm PORTAL_BASIC; trước đó RtsUse bỏ qua nên không bấm vào được).
+- Đất dưới / quanh chân công trình: dùng đúng hitbox (AreaRegistry.isInsideBuilding nới lề 0,8 và kéo xuống tới tầng giàn giáo nên bãi cát quanh Central Portal không bao giờ đổi). Áp cho cả Gloom.
+- Không đổi cây (thân, lá) nữa; khối biến thể chọn theo mảng 4x4 cho liền mảng. Chưa chạy trong game.

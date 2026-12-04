@@ -104,6 +104,7 @@ public class GloomZone extends SavedData {
 
     /** v646: mặt đất trong Gloom tối đi (cỏ -> podzol / đất thô, đất -> đất thô, cát và sa thạch -> đất thô / sỏi) để vùng "ban đêm" của Horde nhìn thấy được từ camera RTS. */
     public static int darken(ServerLevel level, BlockPos c, int radius) {
+        java.util.List<net.minecraft.world.phys.AABB> boxes = NetherZone.boxesNear(level, c, radius);
         int done = 0;
         net.minecraft.util.RandomSource rnd = level.getRandom();
         for (int dx = -radius; dx <= radius; dx++) {
@@ -111,7 +112,7 @@ public class GloomZone extends SavedData {
                 if (dx * dx + dz * dz > radius * radius) continue;
                 int x = c.getX() + dx, z = c.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
-                int y = NetherZone.groundY(level, x, z);
+                int y = NetherZone.groundY(level, x, z, boxes);
                 BlockPos p = new BlockPos(x, y, z);
                 var s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;

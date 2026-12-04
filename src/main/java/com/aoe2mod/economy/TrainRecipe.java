@@ -72,7 +72,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     }
 
     /** Có bảng điều khiển (huấn luyện hoặc nghiên cứu): Town Center, Barracks, Archery Range, Stable, Blacksmith. */
-    public static boolean usable(AreaKind kind) { return trains(kind) || !com.aoe2mod.tech.Techs.forBuilding(kind).isEmpty(); }
+    public static boolean usable(AreaKind kind) { return trains(kind) || !com.aoe2mod.tech.Techs.forBuilding(kind).isEmpty() || kind == AreaKind.PORTAL_BASIC; }   // v665: Portal trơn chọn được (nút biến đổi)
 
     /** Tìm món theo id trong mọi công trình (dùng khi hoàn tiền / sinh đơn vị). */
     public static TrainRecipe byId(String id) {
