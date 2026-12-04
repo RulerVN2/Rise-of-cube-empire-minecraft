@@ -2994,3 +2994,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v653
 - Chạy lại CI 4 lần cùng một bản (v652): netherZoneRestoresGround / netherZoneHealsExistingPortal lỗi chập chờn (2/4). Nguyên nhân là test: mặt đất thế giới thử nghiệm đổi theo vị trí lưới (cây, nước, cát) và lõi mồ côi từ test trước bị heal đăng ký lại. Đã làm phẳng nền trước và dọn lõi sau.
+
+## v654
+- HUD nhỏ hơn ở camera RTS: tùy chọn "RTS HUD size" (GUI scale tối đa 2/3/4, mặc định 2, 0 = giữ của người chơi) trong cài đặt; HudScale hạ GUI scale khi vào camera RTS và trả lại khi rời. Bảng mô tả (ScrollTip) rộng tối đa 200 và cao tối đa 55% màn hình, dài hơn thì cuộn. Chưa chạy client.

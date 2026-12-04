@@ -10,6 +10,7 @@ public class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue MAP_PRELOAD;
     public static final ForgeConfigSpec.IntValue PRELOAD_CAP;
     public static final ForgeConfigSpec.IntValue MINIMAP_REFRESH;
+    public static final ForgeConfigSpec.IntValue HUD_MAX_SCALE;
     public static final ForgeConfigSpec.IntValue UNIT_DRAW_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue FOG_SLOW;
     public static final ForgeConfigSpec.BooleanValue MELEE_TRAILS;
@@ -29,6 +30,9 @@ public class ClientConfig {
         PRELOAD_CAP = b
                 .comment("Upper limit (chunks) for the render / simulation distance that map preload may set.")
                 .defineInRange("mapPreloadCap", 32, 8, 32);
+        HUD_MAX_SCALE = b
+                .comment("RTS camera: largest GUI scale used while the RTS HUD is open (0 = use your normal GUI scale). Your own GUI scale option is restored when you leave the RTS camera.")
+                .defineInRange("hudMaxScale", 2, 0, 4);
         MINIMAP_REFRESH = b
                 .comment("Ticks between minimap terrain rebuilds in the RTS camera (20 = once a second). Higher = lighter.")
                 .defineInRange("minimapRefreshTicks", 20, 10, 100);

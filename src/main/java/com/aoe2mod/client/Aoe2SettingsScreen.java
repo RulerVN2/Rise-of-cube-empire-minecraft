@@ -23,6 +23,7 @@ import net.minecraftforge.fml.common.Mod;
 public class Aoe2SettingsScreen extends Screen {
     private static final int[] DRAW = {64, 96, 128, 192, 256, 384};
     private static final int[] MINI = {10, 20, 40, 60, 100};
+    private static final int[] HUD = {0, 2, 3, 4};
     private static final int[] CAP = {8, 12, 16, 20, 24, 32};
     private final Screen parent;
 
@@ -74,7 +75,8 @@ public class Aoe2SettingsScreen extends Screen {
         toggle(1, 2, "occlusion", ClientConfig.OCCLUSION_GLOW);
         toggle(0, 3, "melee_trails", ClientConfig.MELEE_TRAILS);
         toggle(1, 3, "hide_border", ClientConfig.HIDE_BORDER_EFFECT);
-        int y = 40 + 4 * 24 + 10;
+        cycle(0, 4, "hud_scale", ClientConfig.HUD_MAX_SCALE, HUD);
+        int y = 40 + 5 * 24 + 10;
         addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.settings.preset_low"), b -> preset(true)).bounds(width / 2 - 154, y, 150, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.settings.preset_default"), b -> preset(false)).bounds(width / 2 + 4, y, 150, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width / 2 - 75, y + 30, 150, 20).build());

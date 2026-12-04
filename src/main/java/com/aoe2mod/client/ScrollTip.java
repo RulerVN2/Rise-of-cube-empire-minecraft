@@ -42,7 +42,7 @@ public final class ScrollTip {
         int sg = 1;
         for (Component c : tip) sg = sg * 31 + c.getString().hashCode();
         if (sg != sig) { sig = sg; offset = 0; }                                  // chú thích khác: về đầu
-        int maxW = Math.max(120, Math.min(240, sw - 40));
+        int maxW = Math.max(110, Math.min(200, sw * 38 / 100));                   // v654: gọn hơn (trước tối đa 240)
         List<Row> rows = new ArrayList<>();
         boolean first = true;
         for (Component c : tip) {
@@ -52,7 +52,7 @@ public final class ScrollTip {
             first = false;
         }
         while (!rows.isEmpty() && rows.get(rows.size() - 1).div()) rows.remove(rows.size() - 1);
-        int avail = Math.max(40, sh - 24), total = 0;
+        int avail = Math.max(40, Math.min(sh - 24, sh * 55 / 100)), total = 0;     // v654: không che quá nửa chiều cao màn hình, dài hơn thì cuộn
         for (Row r : rows) total += r.h();
         int from = 0, to = rows.size();
         boolean scroll = total > avail;

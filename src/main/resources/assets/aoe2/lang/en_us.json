@@ -738,6 +738,8 @@
   "gui.aoe2.settings.preload_cap.tip": "Upper limit (chunks) for the render / simulation distance that map preload may set.",
   "gui.aoe2.settings.unit_draw": "Unit draw distance: %s",
   "gui.aoe2.settings.unit_draw.tip": "Units, villagers and wild game farther than this many blocks from the camera are not drawn.",
+  "gui.aoe2.settings.hud_scale": "RTS HUD size: GUI scale %s (0 = yours)",
+  "gui.aoe2.settings.hud_scale.tip": "Largest GUI scale used while the RTS camera is open. 2 = small and compact (default), 3 = medium, 4 = large, 0 = keep your own GUI scale. Your GUI scale is restored when you leave the RTS camera.",
   "gui.aoe2.settings.minimap_refresh": "Minimap refresh: %s ticks",
   "gui.aoe2.settings.minimap_refresh.tip": "Ticks between minimap terrain rebuilds (20 = once a second). Higher = lighter.",
   "gui.aoe2.settings.fog_slow": "Slow fog update: %s",
