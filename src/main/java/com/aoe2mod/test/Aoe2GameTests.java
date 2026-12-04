@@ -1532,8 +1532,10 @@ public class Aoe2GameTests {
         var lv = h.getLevel();
         var server = lv.getServer();
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(6, 2, 6));
-        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(48);
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(8);                 // chủ ảo (ô 1..8) mới có kho tài nguyên
         var B = com.aoe2mod.building.Building.PORTAL_BASIC;
+        int[] res = com.aoe2mod.game.ScenarioState.get(server).res(owner);
+        java.util.Arrays.fill(res, 0);
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "Portal trơn chỉ của Nether");
         var tpl = com.aoe2mod.building.BuildingTemplate.get(server, B, "nether");
