@@ -3001,3 +3001,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v655
 - Khung ô HUD đổi sang kiểu ô vật phẩm vanilla (xám, viền sáng/tối), rê chuột thì phủ trắng mờ.
 - Icon công trình dùng block vanilla (không dùng ảnh thu nhỏ). Chưa chạy trong game.
+
+## v656
+- Khung ô HUD dùng khung thanh nhanh (hotbar) vanilla thay vì ô túi đồ; chọn/rê chuột dùng khung chọn trắng. Chưa chạy trong game.

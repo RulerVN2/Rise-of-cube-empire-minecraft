@@ -50,10 +50,9 @@ public class IconButton extends Button {
         boolean hov = isHoveredOrFocused();
         if (stack.isEmpty()) {                                               // v571: nút chỉ có biểu tượng dùng khung Reign of Nether (GPL-3.0)
             int x = getX(), y = getY(), w = Math.min(width, height);
-            HudSkin.slot(g, x, y, w, false);
+            HudSkin.slot(g, x, y, w, hov);
             int in = Math.round(w * 3F / 22F);
             draw(g, iconKey(), x + in, y + in, w - 2 * in);
-            if (hov) g.fill(x + 1, y + 1, x + w - 1, y + w - 1, 0x80FFFFFF);
             if (!active2) g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0x88000000);
             return;
         }

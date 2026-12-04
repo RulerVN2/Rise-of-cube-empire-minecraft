@@ -60,13 +60,17 @@ public final class HudSkin {
         g.fill(x1 - 2, y0 + 1, x1 - 1, y1 - 1, dark);
     }
 
-    /** v655: khung ô vật phẩm vanilla (xám, viền tối trên-trái, sáng dưới-phải); chọn / rê chuột thì phủ trắng mờ như ô túi đồ. */
+    private static final ResourceLocation WIDGETS = new ResourceLocation("textures/gui/widgets.png");
+
+    /** v656: khung ô thanh nhanh (hotbar) vanilla: nền tối bán trong suốt; chọn / rê chuột thì dùng khung chọn trắng của hotbar. */
     public static void slot(GuiGraphics g, int x, int y, int size, boolean hl) {
-        g.fill(x, y, x + size, y + size, 0xFF373737);
-        g.fill(x + 1, y + 1, x + size, y + size, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0xFF8B8B8B);
-        g.fill(x + size - 1, y, x + size, y + 1, 0xFF8B8B8B);
-        g.fill(x, y + size - 1, x + 1, y + size, 0xFF8B8B8B);
-        if (hl) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x80FFFFFF);
+        g.blit(WIDGETS, x, y, size, size, 21, 1, 20, 20, 256, 256);
+        if (hl) {
+            int s = Math.round(size * 24F / 20F), off = (s - size) / 2;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.blit(WIDGETS, x - off, y - off, s, s, 0, 22, 24, 24, 256, 256);
+            g.pose().popPose();
+        }
     }
 }

@@ -271,9 +271,8 @@ public class CommandScreen extends Screen {
     /** Ô công trình có khung RoN: nền theo trạng thái, khung, rồi icon thu vào giữa. */
     private static void drawBuildCell(GuiGraphics g, Building bd, int x, int y, int size, boolean hover, boolean cur) {
         int in = Math.round(size * 3F / 22F);
-        HudSkin.slot(g, x, y, size, false);
+        HudSkin.slot(g, x, y, size, hover || cur);
         drawBuildingIcon(g, bd, x + in, y + in, size - 2 * in);
-        if (hover || cur) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, cur ? 0x6055FF55 : 0x80FFFFFF);
     }
 
     private static boolean thumbExists(ResourceLocation rl) {
