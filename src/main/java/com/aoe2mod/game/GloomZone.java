@@ -111,7 +111,7 @@ public class GloomZone extends SavedData {
                 if (dx * dx + dz * dz > radius * radius) continue;
                 int x = c.getX() + dx, z = c.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, c.getY(), z))) continue;
-                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                int y = NetherZone.groundY(level, x, z);
                 BlockPos p = new BlockPos(x, y, z);
                 var s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;

@@ -1167,6 +1167,7 @@
   "item.aoe2.palisade_gate": "Palisade Gate",
   "item.aoe2.stone_gate": "Stone Gate",
   "block.aoe2.construction_site": "Construction Site",
+  "block.aoe2.nether_gate": "Nether Gate",
   "message.aoe2.building.face": "Aim at the top of a block to place a building.",
   "message.aoe2.building.nether_zone": "Nether buildings can only be built on Nether ground around your Central Portal.",
   "message.aoe2.building.blocked": "Something is in the way of this building.",

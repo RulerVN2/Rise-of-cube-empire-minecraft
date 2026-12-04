@@ -77,9 +77,18 @@ public final class BuildingTemplate {
                     LOGGER.error("[aoe2] Bad block state '{}' in {}: {}", s, loc, e.getMessage());
                 }
             }
+            java.util.Set<Integer> gx = new java.util.HashSet<>(), gz = new java.util.HashSet<>();   // v663: kính tím -> cổng sáng; trục theo hình dạng mặt kính
+            for (var el : root.getAsJsonArray("blocks")) {
+                JsonArray a = el.getAsJsonArray();
+                BlockState gs = states[a.get(3).getAsInt()];
+                if (gs != null && gs.is(net.minecraft.world.level.block.Blocks.PURPLE_STAINED_GLASS)) { gx.add(a.get(0).getAsInt()); gz.add(a.get(2).getAsInt()); }
+            }
+            BlockState gate = com.aoe2mod.registry.ModBlocks.NETHER_GATE.get().defaultBlockState().setValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS,
+                    gx.size() >= gz.size() ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
             for (var el : root.getAsJsonArray("blocks")) {
                 JsonArray a = el.getAsJsonArray();
                 BlockState st = states[a.get(3).getAsInt()];
+                if (st != null && st.is(net.minecraft.world.level.block.Blocks.PURPLE_STAINED_GLASS) && building != Building.FORTRESS) st = gate;
                 if (st != null) t.entries.add(new Entry(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), st));
             }
         } catch (IOException | RuntimeException e) {

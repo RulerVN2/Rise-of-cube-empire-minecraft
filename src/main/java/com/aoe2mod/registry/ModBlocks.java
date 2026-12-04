@@ -56,4 +56,8 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> FIELD_CROP = BLOCKS.register("field_crop",
             () -> new com.aoe2mod.block.FieldCropBlock(BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.WHEAT).noLootTable()));
+
+    /** v663: cổng sáng trang trí của công trình Nether (xem NetherGateBlock). */
+    public static final RegistryObject<Block> NETHER_GATE = BLOCKS.register("nether_gate",
+            () -> new com.aoe2mod.block.NetherGateBlock(BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.NETHER_PORTAL).noLootTable()));
 }

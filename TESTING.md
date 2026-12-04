@@ -3022,3 +3022,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v662
 - Vùng Nether / Gloom đổi cả mặt đất nằm dưới chân công trình (trước bỏ qua cột trong khung công trình nên quanh nhà còn viền cát cũ). Chưa chạy trong game; ván đã mở cần tạo lại để vùng đổi đất.
+
+## v663
+- Mọi công trình Nether (cổng, chuồng hoglin, flame spire, nhà, dark tower) cũng lan vùng Nether (tầm 20, Central Portal 40) như RoN.
+- Đổi khối theo thể tích (từ ngọn cây xuống 4 block dưới đất) với bảng đa dạng hơn (nylium, soul sand/soil, blackstone, basalt, thân/lá, quặng); tìm đất thật dưới khối hộp công trình (groundY).
+- Kính tím trên cổng thay bằng NetherGateBlock (cổng sáng trang trí, không dịch chuyển, không sinh quái). Chưa chạy trong game.

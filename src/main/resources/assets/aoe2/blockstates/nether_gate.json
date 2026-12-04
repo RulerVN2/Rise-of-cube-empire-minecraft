@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=x": { "model": "aoe2:block/nether_gate_x" },
+    "axis=z": { "model": "aoe2:block/nether_gate_z" }
+  }
+}
