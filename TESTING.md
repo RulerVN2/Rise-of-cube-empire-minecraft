@@ -2986,3 +2986,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v650
 - Vùng Nether theo cơ chế RoN: bán kính 12 -> 30 (0,4 block/giây), đổi đất ngẫu nhiên dần (gần tâm nhanh hơn, chỉ mặt đất), luật xây theo nền (trên 80% cột nền là khối Nether), ghi khối gốc và trả đất khi Central Portal bị phá. Tests: netherStartBaseOpensZoneAndConverts, netherZoneHealsExistingPortal, netherZoneRestoresGround. Chưa chạy client.
+
+## v651
+- Đêm cục bộ của Horde như RoN: server gửi vùng Gloom (GloomSync), client trượt giờ về nửa đêm khi camera RTS ở trong vùng +6 block, ra khỏi vùng thì về trưa; không có vùng nào thì vanilla. Không dùng mixin (chỉnh giờ ở cuối mỗi tick client, sau khi gói giờ của server đã xử lý). Test `localNightSteps` chỉ kiểm tính toán; độ sáng thật chưa chạy client.

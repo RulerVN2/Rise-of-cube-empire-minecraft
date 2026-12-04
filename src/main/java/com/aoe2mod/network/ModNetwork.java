@@ -50,6 +50,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, SyncPop.class, SyncPop::encode, SyncPop::decode, SyncPop::handle);
         CHANNEL.registerMessage(id++, SyncAllyVision.class, SyncAllyVision::encode, SyncAllyVision::decode, SyncAllyVision::handle);
         CHANNEL.registerMessage(id++, HitboxSync.Msg.class, HitboxSync.Msg::encode, HitboxSync.Msg::decode, HitboxSync.Msg::handle);
+        CHANNEL.registerMessage(id++, GloomSync.Msg.class, GloomSync.Msg::encode, GloomSync.Msg::decode, GloomSync.Msg::handle);   // v651
         CHANNEL.registerMessage(id++, SyncMarket.class, SyncMarket::encode, SyncMarket::decode, SyncMarket::handle);
         CHANNEL.registerMessage(id++, DiplomacyAction.class, DiplomacyAction::encode, DiplomacyAction::decode, DiplomacyAction::handle);
         CHANNEL.registerMessage(id++, DiplomacyState.class, DiplomacyState::encode, DiplomacyState::decode, DiplomacyState::handle);

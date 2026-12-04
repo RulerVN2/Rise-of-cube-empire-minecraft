@@ -225,6 +225,7 @@ public class GloomZone extends SavedData {
             if (dirty) d.setDirty();
             heal(ow);
             update(ow, false);
+            if (server.getTickCount() % (CHECK_TICKS * 2) == 0) com.aoe2mod.network.GloomSync.broadcast(server);       // v651: client tự chuyển giờ sang đêm trong vùng
             if (server.getTickCount() % (CHECK_TICKS * 5) == 0) for (Zone z : d.zones) if (ow.hasChunkAt(z.pos) && hordeOwner(server, z)) ring(ow, z);
         }
     }

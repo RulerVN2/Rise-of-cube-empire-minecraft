@@ -1483,6 +1483,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v651: đêm cục bộ phía client: trượt về nửa đêm khi vào vùng, về trưa khi ra, và nhả giờ cho vanilla khi không còn vùng nào. */
+    @GameTest(template = EMPTY)
+    public static void localNightSteps(GameTestHelper h) {
+        var zones = java.util.List.of(new int[]{100, 100, 24});
+        boolean inside = com.aoe2mod.game.LocalNightRules.inside(zones, 110, 100) && !com.aoe2mod.game.LocalNightRules.inside(zones, 160, 100);
+        double t = Double.NaN;
+        for (int i = 0; i < 100; i++) t = com.aoe2mod.game.LocalNightRules.step(t, true, true);
+        double night = t;
+        for (int i = 0; i < 100; i++) t = com.aoe2mod.game.LocalNightRules.step(t, true, false);
+        double back = t;
+        double released = com.aoe2mod.game.LocalNightRules.step(back, false, false);
+        double none = com.aoe2mod.game.LocalNightRules.step(Double.NaN, false, true);
+        h.assertTrue(inside && night == 18000.0D && back == 6000.0D && Double.isNaN(none) && Double.isNaN(released),
+                "đêm cục bộ: inside=" + inside + " night=" + night + " back=" + back + " released=" + released + " none=" + none);
+        h.succeed();
+    }
+
     /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {
