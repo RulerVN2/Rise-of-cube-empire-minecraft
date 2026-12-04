@@ -265,18 +265,15 @@ public class CommandScreen extends Screen {
 
     /** v570: khung ô nút của Reign of Nether (GPL-3.0): icon 16/22 ở giữa; chọn / rê chuột thì dùng khung sáng (96/88, tràn 1 pixel mỗi phía). */
     private static void drawFrame(GuiGraphics g, int x, int y, int size, boolean selected) {
-        if (selected) {
-            int sel = Math.round(size * 96F / 88F), off = (sel - size) / 2;
-            g.blit(FRAME_SEL, x - off, y - off, sel, sel, 0, 0, 96, 96, 96, 96);
-        } else g.blit(FRAME, x, y, size, size, 0, 0, 88, 88, 88, 88);
+        HudSkin.slot(g, x, y, size, selected);
     }
 
     /** Ô công trình có khung RoN: nền theo trạng thái, khung, rồi icon thu vào giữa. */
     private static void drawBuildCell(GuiGraphics g, Building bd, int x, int y, int size, boolean hover, boolean cur) {
-        g.fill(x, y, x + size, y + size, cur ? 0xFF3A4A1A : hover ? 0xFF3A2C16 : 0xFF14100A);
         int in = Math.round(size * 3F / 22F);
+        HudSkin.slot(g, x, y, size, false);
         drawBuildingIcon(g, bd, x + in, y + in, size - 2 * in);
-        drawFrame(g, x, y, size, hover || cur);
+        if (hover || cur) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, cur ? 0x6055FF55 : 0x80FFFFFF);
     }
 
     private static boolean thumbExists(ResourceLocation rl) {
@@ -284,7 +281,7 @@ public class CommandScreen extends Screen {
     }
 
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
-        String tp = HudThumbs.path(ClientTech.civ, bd.id);
+        String tp = null;                                                                  // v655: HUD dùng icon block vanilla, không dùng ảnh thu nhỏ (khó nhìn)
         if (tp != null) {                                                                  // v570: ảnh thu nhỏ công trình của phe (Human / Nomad / Horde)
             ResourceLocation rl = new ResourceLocation("aoe2", tp);
             if (thumbExists(rl)) { g.blit(rl, x, y, size, size, 0, 0, 32, 32, 32, 32); return; }

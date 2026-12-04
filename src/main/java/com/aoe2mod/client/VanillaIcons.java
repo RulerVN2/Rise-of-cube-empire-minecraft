@@ -83,18 +83,18 @@ public final class VanillaIcons {
     private static final Map<String, Badge> NETHER_UNIT = new HashMap<>();
 
     static {
-        BUILDING.put("town_center", Items.BELL);          BUILDING.put("house", Items.OAK_DOOR);
-        BUILDING.put("lumber_camp", Items.IRON_AXE);      BUILDING.put("mining_camp", Items.IRON_PICKAXE);
-        BUILDING.put("mill", Items.GOLD_INGOT);           BUILDING.put("market", Items.EMERALD);
-        BUILDING.put("barracks", Items.IRON_SWORD);       BUILDING.put("stable", Items.SADDLE);
+        BUILDING.put("town_center", Items.BELL);          BUILDING.put("house", Items.OAK_PLANKS);
+        BUILDING.put("lumber_camp", Items.OAK_LOG);      BUILDING.put("mining_camp", Items.IRON_ORE);
+        BUILDING.put("mill", Items.COMPOSTER);           BUILDING.put("market", Items.EMERALD_BLOCK);
+        BUILDING.put("barracks", Items.GRINDSTONE);       BUILDING.put("stable", Items.HAY_BLOCK);
         BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
-        BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.BOW);
-        BUILDING.put("guard_tower", Items.CROSSBOW);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
-        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("dark_tower", Items.SOUL_LANTERN);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_PLANKS);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
+        BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.COBBLESTONE);
+        BUILDING.put("guard_tower", Items.STONE_BRICKS);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
+        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("dark_tower", Items.CHISELED_POLISHED_BLACKSTONE);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_SLAB);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
         BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde
-        BUILDING.put("swamp_nest", Items.SLIME_BALL);
-        BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_DOOR);
+        BUILDING.put("swamp_nest", Items.SLIME_BLOCK);
+        BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_BLOCK);
 
         HUMAN_UNIT.put("swordman", Items.IRON_SWORD); HUMAN_UNIT.put("field_medic", Items.GOLDEN_APPLE);
         HUMAN_UNIT.put("militia", Items.STONE_SWORD);     HUMAN_UNIT.put("man_at_arms", Items.IRON_SWORD);

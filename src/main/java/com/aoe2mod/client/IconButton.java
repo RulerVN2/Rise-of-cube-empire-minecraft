@@ -40,10 +40,7 @@ public class IconButton extends Button {
 
     /** Khung ô nút RoN: thường 88x88, sáng (96x96, tràn 1 pixel mỗi phía) khi rê chuột hoặc đang chọn. */
     public static void frame(GuiGraphics g, int x, int y, int size, boolean selected) {
-        if (selected) {
-            int sel = Math.round(size * 96F / 88F), off = (sel - size) / 2;
-            g.blit(FRAME_SEL, x - off, y - off, sel, sel, 0, 0, 96, 96, 96, 96);
-        } else g.blit(FRAME, x, y, size, size, 0, 0, 88, 88, 88, 88);
+        HudSkin.slot(g, x, y, size, selected);
     }
 
     public void setIconActive(boolean a) { active2 = a; }
@@ -53,10 +50,10 @@ public class IconButton extends Button {
         boolean hov = isHoveredOrFocused();
         if (stack.isEmpty()) {                                               // v571: nút chỉ có biểu tượng dùng khung Reign of Nether (GPL-3.0)
             int x = getX(), y = getY(), w = Math.min(width, height);
-            g.fill(x, y, x + width, y + height, hov ? 0xFF3A2C16 : 0xFF14100A);
+            HudSkin.slot(g, x, y, w, false);
             int in = Math.round(w * 3F / 22F);
             draw(g, iconKey(), x + in, y + in, w - 2 * in);
-            frame(g, x, y, w, hov);
+            if (hov) g.fill(x + 1, y + 1, x + w - 1, y + w - 1, 0x80FFFFFF);
             if (!active2) g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0x88000000);
             return;
         }
