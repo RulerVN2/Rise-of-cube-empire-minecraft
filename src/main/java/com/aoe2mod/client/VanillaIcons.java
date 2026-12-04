@@ -90,7 +90,7 @@ public final class VanillaIcons {
         BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
         BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.COBBLESTONE);
         BUILDING.put("guard_tower", Items.STONE_BRICKS);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
-        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("dark_tower", Items.CHISELED_POLISHED_BLACKSTONE);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_SLAB);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
+        BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_basic", Items.CRYING_OBSIDIAN);   BUILDING.put("portal_blue", Items.WARPED_PLANKS);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("dark_tower", Items.CHISELED_POLISHED_BLACKSTONE);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_SLAB);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
         BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde
         BUILDING.put("swamp_nest", Items.SLIME_BLOCK);
@@ -214,7 +214,7 @@ public final class VanillaIcons {
 
     // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
     //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
-    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA }
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
     private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
     private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
@@ -249,6 +249,7 @@ public final class VanillaIcons {
         FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
         for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
+        FACE_HUMAN.put("wolf", vanilla("wolf/wolf", Kind.WOLF, 64, 32, null));       // v664
         FACE_HUMAN.put("iron_golem", vanilla("iron_golem/iron_golem", Kind.GOLEM, 128, 128, null));
         FACE_NOMAD.put("villager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.IRON_SHOVEL));
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
@@ -328,7 +329,17 @@ public final class VanillaIcons {
                 part(g, t, 3, 5, 4, 4, 32, 2, 4, 4, tw, th);
             }
             case GHAST -> part(g, t, 0, 0, 10, 10, 16, 16, 16, 16, tw, th);
-            case HOGLIN -> part(g, t, 0, 2, 10, 5, 80, 20, 14, 6, tw, th);               // Rhino Ram = Ravager
+            case HOGLIN -> {                                 // v664: mặt trên của đầu Hoglin (mắt + mõm, như mobheads RoN) thay vì mặt trước mõm (chỉ là dải lỗ mũi)
+                part(g, t, 1, 0, 8, 10, 80, 1, 14, 19, tw, th);
+                part(g, t, 0, 5, 1, 3, 2, 14, 2, 4, tw, th);                          // hai răng nanh
+                part(g, t, 9, 5, 1, 3, 12, 14, 2, 4, tw, th);
+            }
+            case WOLF -> {                                   // v664: mặt sói vanilla: đầu 6x6 + tai + mõm
+                part(g, t, 1, 2, 8, 8, 4, 4, 6, 6, tw, th);
+                part(g, t, 1, 0, 2, 2, 17, 15, 2, 2, tw, th);
+                part(g, t, 7, 0, 2, 2, 17, 15, 2, 2, tw, th);
+                part(g, t, 3, 6, 4, 4, 4, 14, 3, 3, tw, th);
+            }
         }
         pose.popPose();
         if (f.badge() != null) {

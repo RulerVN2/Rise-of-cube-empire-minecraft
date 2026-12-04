@@ -70,6 +70,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
         CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
         CHANNEL.registerMessage(id++, MatchResultSound.class, MatchResultSound::encode, MatchResultSound::decode, MatchResultSound::handle);
+        CHANNEL.registerMessage(id++, PortalChange.class, PortalChange::encode, PortalChange::decode, PortalChange::handle);
     }
 
     /** Server → người chơi: mở bảng chọn civ (current = civ đang dùng, "" nếu chưa chọn). */
@@ -899,6 +900,26 @@ public final class ModNetwork {
                 be.setRally(m.clear ? null : m.target);
                 p.displayClientMessage(Component.translatable(m.clear ? "message.aoe2.rally.cleared" : "message.aoe2.rally.set"), true);
                 openTrainMenu(p, m.core, be, false);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** v664: client → server: biến Portal trơn ở `core` thành Military Portal (military = true) hoặc Civilian Portal. */
+    public record PortalChange(net.minecraft.core.BlockPos core, boolean military) {
+        static void encode(PortalChange m, FriendlyByteBuf buf) { buf.writeBlockPos(m.core); buf.writeBoolean(m.military); }
+        static PortalChange decode(FriendlyByteBuf buf) { return new PortalChange(buf.readBlockPos(), buf.readBoolean()); }
+
+        static void handle(PortalChange m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p == null || !p.level().hasChunkAt(m.core)) return;
+                com.aoe2mod.building.Building to = m.military ? com.aoe2mod.building.Building.PORTAL_MILITARY : com.aoe2mod.building.Building.PORTAL_BLUE;
+                String err = com.aoe2mod.building.PortalTransform.apply(p.serverLevel(), m.core, p.getUUID(), to);
+                if ("nores".equals(err)) p.displayClientMessage(Component.translatable("message.aoe2.portal.nores", com.aoe2mod.building.PortalTransform.woodCost(to)), true);
+                if (err != null) return;
+                p.displayClientMessage(Component.translatable("message.aoe2.portal.transformed", Component.translatable("item.aoe2." + to.id)), true);
+                if (p.level().getBlockEntity(m.core) instanceof com.aoe2mod.block.OwnedBlockEntity be) openTrainMenu(p, m.core, be, false);
             });
             ctx.get().setPacketHandled(true);
         }

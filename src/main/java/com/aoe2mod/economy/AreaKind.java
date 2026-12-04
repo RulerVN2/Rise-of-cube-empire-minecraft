@@ -55,7 +55,9 @@ public enum AreaKind {
     FORTRESS("fortress_core", "Nether Fortress", false),
     HOGLIN_STABLE("hoglin_stable_core", "Hoglin Stable", false),
     FLAME_SPIRE("flame_spire_core", "Flame Spire", false),
-    NETHER_HOUSE("nether_house_core", "Nether House", false);
+    NETHER_HOUSE("nether_house_core", "Nether House", false),
+    // v664: cổng trơn (chưa chọn loại) như Basic Portal của RoN
+    PORTAL_BASIC("portal_basic_core", "Portal", false);
     // bến tàu (v414): đóng tàu, đặt ở mép nước (cầu tàu nhô ra nước)
 
     /** Cổng (Palisade Gate / Stone Gate). */
@@ -89,6 +91,7 @@ public enum AreaKind {
         return switch (this) {
             case TOWN_CENTER -> 12;           // v539: như Warcraft 3 (Town Hall 12, Farm 6); đơn vị chiếm 1-4 chỗ
             case HOUSE -> 8;
+            case PORTAL_BASIC -> 4;
             default -> 0;
         };
     }

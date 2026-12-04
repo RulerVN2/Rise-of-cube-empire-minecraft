@@ -107,7 +107,7 @@ public class NetherZone extends SavedData {
 
     /** v663: công trình nào của phe Nether tự lan vùng Nether (như RoN: mọi cổng, chợ, trại đều lan, chỉ khác tầm). */
     public static boolean spreads(Building b) {
-        return b == Building.CENTRAL_PORTAL || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE || b == Building.PORTAL || b == Building.HOGLIN_STABLE
+        return b == Building.CENTRAL_PORTAL || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE || b == Building.PORTAL_BASIC || b == Building.PORTAL || b == Building.HOGLIN_STABLE
                 || b == Building.FLAME_SPIRE || b == Building.NETHER_HOUSE || b == Building.DARK_TOWER;
     }
     public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 6; }
@@ -128,6 +128,15 @@ public class NetherZone extends SavedData {
         int n = convertVolume(level, pos, -1, startRange(b), 1.0D);
         org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] Nether zone opened ({}) at {} (owner {}), converted {} blocks", Aoe2Mod.BUILD, b.id, pos, owner, n);
         d.setDirty();
+    }
+
+    /** v664: cổng trơn vừa biến đổi thành `to` tại cùng ô lõi: vùng Nether của nó giữ nguyên, chỉ đổi loại (để không bị coi là đã bị phá). */
+    public static void retarget(MinecraftServer server, BlockPos pos, Building to) {
+        Zone z = zoneAt(server, pos);
+        if (z == null) return;
+        z.bid = to.id;
+        z.max = Math.max(z.max, maxRange(to));
+        get(server).setDirty();
     }
 
     /** Công trình Nether nào được miễn điều kiện "nền Nether". */

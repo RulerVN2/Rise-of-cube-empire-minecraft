@@ -49,7 +49,7 @@ public class VillagerOrderScreen extends Screen {
             onClose();
         }).bounds(left + 10, top + H - 54, W - 20, 22).build();
         farm.active = affordable;
-        addRenderableWidget(farm);
+        if (FarmPlots.ENABLED) addRenderableWidget(farm);       // v664: Farm đã gỡ
         addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.civ.close"), btn -> onClose())
                 .bounds(left + W / 2 - 40, top + H - 26, 80, 20).build());
         refresh();

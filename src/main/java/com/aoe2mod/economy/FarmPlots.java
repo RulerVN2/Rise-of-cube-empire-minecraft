@@ -17,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * (tầng cây trồng); farmland và nước nằm ở y-1. Mỗi ruộng chỉ một Villager làm (như AoE2).
  */
 public final class FarmPlots {
+    /** v664: kinh tế chỉ còn Gỗ + Vàng: tắt Farm ở mọi phe (nút, lệnh, AI). Mã ruộng giữ lại để thế giới cũ vẫn tải được. */
+    public static final boolean ENABLED = false;
     public static final int HALF = 2;
     public static final int CELLS = (2 * HALF + 1) * (2 * HALF + 1);      // 25 (ô giữa là nước)
     public static final int COST_WOOD = 60;

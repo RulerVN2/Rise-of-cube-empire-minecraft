@@ -1508,6 +1508,56 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v664: rà công nghệ: mỗi công nghệ phải có ít nhất một phe nghiên cứu được, ở một công trình phe đó xây được (Mining Camp đã ẩn khỏi menu). */
+    @GameTest(template = EMPTY)
+    public static void everyTechResearchable(GameTestHelper h) {
+        StringBuilder bad = new StringBuilder();
+        for (com.aoe2mod.tech.Tech t : com.aoe2mod.tech.Techs.ALL) {
+            boolean ok = false;
+            for (com.aoe2mod.civ.Civ c : com.aoe2mod.civ.Civ.values()) {
+                if (!c.has(t.id())) continue;
+                for (com.aoe2mod.building.Building b : com.aoe2mod.building.Building.values())
+                    if (b.core == t.building() && b != com.aoe2mod.building.Building.MINING_CAMP && c.has(b.id)) { ok = true; break; }
+                if (ok) break;
+            }
+            if (!ok) bad.append(t.id()).append(" (").append(t.building()).append(") ");
+        }
+        h.assertTrue(bad.length() == 0, "công nghệ không phe nào nghiên cứu được: " + bad);
+        h.succeed();
+    }
+
+    /** v664: Portal trơn biến thành Military Portal (như RoN): trừ phần chênh giá, lõi và mẫu đổi, vùng Nether giữ nguyên và đổi loại. */
+    @GameTest(template = EMPTY, batch = "v664_portal", timeoutTicks = 100)
+    public static void portalBasicTransforms(GameTestHelper h) {
+        var lv = h.getLevel();
+        var server = lv.getServer();
+        var origin = h.absolutePos(new net.minecraft.core.BlockPos(6, 2, 6));
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(48);
+        var B = com.aoe2mod.building.Building.PORTAL_BASIC;
+        var nn = com.aoe2mod.civ.Civ.byId("nether");
+        h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "Portal trơn chỉ của Nether");
+        var tpl = com.aoe2mod.building.BuildingTemplate.get(server, B, "nether");
+        h.assertTrue(tpl.entries.size() > 30, "mẫu portal_basic không tải được: " + tpl.entries.size());
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, B, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        boolean zoneBefore = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_basic"));
+        String poor = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
+        com.aoe2mod.game.Economy.add(server, owner, com.aoe2mod.economy.ResourceType.WOOD, 1000);
+        String ok = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
+        var be = lv.getBlockEntity(origin) instanceof com.aoe2mod.block.OwnedBlockEntity o ? o : null;
+        boolean zoneAfter = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_military"));
+        String again = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_BLUE);
+        com.aoe2mod.game.NetherZone.removeAt(server, origin);
+        lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        h.assertTrue(zoneBefore, "Portal trơn phải mở vùng Nether");
+        h.assertTrue("nores".equals(poor), "không đủ gỗ mà vẫn biến đổi: " + poor);
+        h.assertTrue(ok == null && be != null && be.getBuilding() == com.aoe2mod.building.Building.PORTAL_MILITARY && be.getKind() == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY,
+                "biến đổi hỏng: " + ok + " / " + (be == null ? "không có lõi" : be.getBuilding() + " " + be.getKind()));
+        h.assertTrue(be.getOwner() != null && be.getOwner().equals(owner), "mất chủ sau khi biến đổi");
+        h.assertTrue(zoneAfter, "vùng Nether phải giữ nguyên và đổi sang Military Portal");
+        h.assertTrue("bad".equals(again), "Military Portal không được biến đổi tiếp");
+        h.succeed();
+    }
+
     /** v651: đêm cục bộ phía client: trượt về nửa đêm khi vào vùng, về trưa khi ra, và nhả giờ cho vanilla khi không còn vùng nào. */
     @GameTest(template = EMPTY)
     public static void localNightSteps(GameTestHelper h) {

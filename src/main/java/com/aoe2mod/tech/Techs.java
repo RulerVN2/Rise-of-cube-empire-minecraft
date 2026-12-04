@@ -64,7 +64,7 @@ public final class Techs {
         age("rite_of_the_blight", 1, 2, 0, 550, 300, 90);         // The Horde: Tier 3
         // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
         eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 100, 50, 30, null);
-        eco(AreaKind.MINING_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);
+        eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
         // Human
         eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 100, 50, 30, null);
         smith("blades", 1, 0, 100, 40, null);
@@ -152,7 +152,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> true;
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE, PORTAL, PORTAL_BASIC -> true;     // v664: Portal nộp và Portal trơn cũng tính cho điều kiện lên Age
             default -> false;
         };
     }

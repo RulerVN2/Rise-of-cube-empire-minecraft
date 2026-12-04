@@ -104,7 +104,8 @@ public class CommandScreen extends Screen {
     /** Công trình riêng của civ khác (vd. Xenon Hospital chỉ Byzantines) thì ẩn khỏi menu xây. */
     private static boolean civLacks(Building b) {
         com.aoe2mod.civ.Civ c = com.aoe2mod.civ.Civ.byId(ClientTech.civ);
-        return b == Building.MINING_CAMP || c != null && !c.has(b.id);   // v548: Mining Camp gộp vào Storage Pit (Lumber Camp)
+        return b == Building.MINING_CAMP || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE    // v664: hai cổng này chỉ có bằng cách biến đổi Portal trơn (như RoN)
+                || c != null && !c.has(b.id);   // v548: Mining Camp gộp vào Storage Pit (Lumber Camp)
     }
 
     private static boolean superseded(Building b) {
@@ -401,7 +402,7 @@ public class CommandScreen extends Screen {
                         }
                     }));
                     case "farm" -> {
-                        if (rts()) farmButton = addRenderableWidget(new IconButton(bx, by, cs, key, label, Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
+                        if (rts() && com.aoe2mod.economy.FarmPlots.ENABLED) farmButton = addRenderableWidget(new IconButton(bx, by, cs, key, label, Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
                         plantButton = addRenderableWidget(new IconButton(bx, by, cs, "plant", Component.translatable("gui.aoe2.panel.plant"),
                                 Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
                             long now = System.currentTimeMillis();
@@ -435,7 +436,7 @@ public class CommandScreen extends Screen {
             }
         }
         if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng
-            farmButton = addRenderableWidget(new IconButton(4 + 2 * (BTN + BTN_GAP), milY(), BTN, "farm", Component.translatable("gui.aoe2.panel.farm"), Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
+            if (com.aoe2mod.economy.FarmPlots.ENABLED) farmButton = addRenderableWidget(new IconButton(4 + 2 * (BTN + BTN_GAP), milY(), BTN, "farm", Component.translatable("gui.aoe2.panel.farm"), Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
             detonateButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, "detonate", Component.translatable("gui.aoe2.panel.detonate"),
                     Component.translatable("gui.aoe2.panel.detonate.tip"), b -> send(ModNetwork.GroupOrder.DETONATE, BlockPos.ZERO, -1)));
             detonateButton.visible = false;
@@ -465,6 +466,17 @@ public class CommandScreen extends Screen {
             idleCount = idleVillagers().size();
             idleButton = addRenderableWidget(new IconButton(rowX(2), 4, BTN, "idle", Component.translatable("gui.aoe2.command.idle", idleVillagers().size()),
                     Component.translatable("gui.aoe2.command.idle_tip"), b -> selectIdle()));
+            if (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC) {      // v664: Portal trơn -> Military / Civilian Portal (như RoN)
+                int py = cardY() - BTN - 6, px = infoX();
+                IconButton mil = addRenderableWidget(new IconButton(px, py, BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRIMSON_PLANKS),
+                        Component.translatable("gui.aoe2.portal.to_military"), Component.translatable("gui.aoe2.portal.to_military"), Component.translatable("gui.aoe2.portal.to_military.tip",
+                        com.aoe2mod.building.PortalTransform.woodCost(Building.PORTAL_MILITARY)), b -> ModNetwork.CHANNEL.sendToServer(new ModNetwork.PortalChange(ClientBuilding.pos, true))));
+                IconButton civ = addRenderableWidget(new IconButton(px + BTN + BTN_GAP, py, BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WARPED_PLANKS),
+                        Component.translatable("gui.aoe2.portal.to_civilian"), Component.translatable("gui.aoe2.portal.to_civilian"), Component.translatable("gui.aoe2.portal.to_civilian.tip",
+                        com.aoe2mod.building.PortalTransform.woodCost(Building.PORTAL_BLUE)), b -> ModNetwork.CHANNEL.sendToServer(new ModNetwork.PortalChange(ClientBuilding.pos, false))));
+                panelWidgets.add(mil);
+                panelWidgets.add(civ);
+            }
             if (builtForBuilding && TrainRecipe.trains(ClientBuilding.kind)) {
                 // điểm tập hợp của công trình đang chọn (Shift + bấm = xóa)
                 IconButton rb = addRenderableWidget(new IconButton(rowX(4), 4, BTN, "rally", Component.translatable("gui.aoe2.rally.button"),
@@ -880,6 +892,7 @@ public class CommandScreen extends Screen {
     }
 
     private void buildFarm() {
+        if (!com.aoe2mod.economy.FarmPlots.ENABLED) return;
         Minecraft mc = Minecraft.getInstance();
         if (rts() && RtsCamera.active) {                             // RTS: chọn chỗ đặt ruộng bằng con trỏ (đặt ở đâu cũng được)
             if (!selectedHasVillager() && (rts() || !mc.player.getAbilities().instabuild)) {
