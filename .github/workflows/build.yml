@@ -40,8 +40,10 @@ jobs:
           echo "=== TEST HỎNG (mod vũ khí) ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; grep -a "required tests" "$f" | tail -3
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: jar
+          retention-days: 1
           path: |
             build/libs/*.jar
             weapons-mod/build/libs/*.jar
