@@ -284,7 +284,7 @@ public class BalanceGameTests {
     }
 
     /** v685: nhóm đi chung chậm theo người chậm nhất; dân rảnh tự đi sửa công trình hư. */
-    @GameTest(template = "empty", timeoutTicks = 400)
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "v685_pace")
     public static void groupPaceAndAutoRepair(GameTestHelper h) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
         var fast = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("knight")).get(), new BlockPos(2, 1, 2));
@@ -294,7 +294,7 @@ public class BalanceGameTests {
         h.assertTrue(mf < 0.99D && mf > 0.5D, "ky binh phải chậm theo lính bộ: " + mf);
         h.assertTrue(ms > 0.99D, "người chậm nhất đi hết tốc độ: " + ms);
 
-        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(9);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(31);
         com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(14, 1, 14)), com.aoe2mod.building.Building.BARRACKS,
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         com.aoe2mod.block.OwnedBlockEntity core = null;
@@ -305,12 +305,11 @@ public class BalanceGameTests {
         final int lostBefore = core.lostPos.size();
         h.assertTrue(lostBefore > 0, "phải mất khối");
         com.aoe2mod.entity.VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(8, 1, 8));
-        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        v.saveWithoutId(tag);
-        tag.putUUID("Owner", owner);
-        v.load(tag);
+        v.adoptScenario(owner, com.aoe2mod.civ.Civ.HUMAN, com.aoe2mod.civ.PlayerColor.values()[0]);
         h.runAfterDelay(300, () -> {
-            h.assertTrue(target.lostPos.size() < lostBefore, "dân rảnh phải tự sửa: " + lostBefore + " -> " + target.lostPos.size());
+            h.assertTrue(target.lostPos.size() < lostBefore, "dân rảnh phải tự sửa: " + lostBefore + " -> " + target.lostPos.size()
+                    + " prof=" + v.getProfession() + " target=" + v.getRepairTarget() + " owner=" + v.getOwnerUUID().isPresent() + " auto=" + v.autoRepair
+                    + " needs=" + com.aoe2mod.building.BuildingHealth.needsRepair(target) + " cores=" + com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner).size());
             h.succeed();
         });
     }
