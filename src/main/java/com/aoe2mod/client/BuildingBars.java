@@ -20,6 +20,8 @@ public final class BuildingBars {
     private static final double RANGE = 110.0D;
     /** v681 (như RoN): công trình đang chọn / đang trỏ chuột luôn hiện thanh máu, không chỉ khi bị hỏng. */
     public static volatile net.minecraft.core.BlockPos selected;
+    /** Công trình bất kỳ chủ (kể cả của địch) đang dưới con trỏ: hiện thanh máu như RoN. */
+    public static volatile net.minecraft.core.BlockPos hovered;
 
     private BuildingBars() {}
 
@@ -36,7 +38,7 @@ public final class BuildingBars {
         boolean any = false;
         for (HitboxSync.Box b : list) {
             if (b.site()) continue;
-            boolean pick = b.core().equals(selected) || b.core().equals(HitboxRenderer.hover);
+            boolean pick = b.core().equals(selected) || b.core().equals(hovered) || b.core().equals(HitboxRenderer.hover);
             if (b.frac() >= 0.999F && !pick) continue;
             Vec3 c = b.box().getCenter();
             if (c.distanceToSqr(cam) > RANGE * RANGE) continue;
@@ -52,7 +54,7 @@ public final class BuildingBars {
             quad(vc, m, -w / 2 - e, -e, w / 2 + e, 0F, 0F, 0F, 0F);
             quad(vc, m, w / 2, 0F, w / 2 + e, h, 0F, 0F, 0F);
             quad(vc, m, -w / 2 - e, 0F, -w / 2, h, 0F, 0F, 0F);
-            int rgb = hp > 0.5F ? 0x3CCB3C : hp > 0.25F ? 0xE0C030 : 0xD83030;
+            int rgb = gradient(hp);
             float edge = w / 2 - w * hp;
             if (hp > 0F) quad(vc, m, edge, 0F, w / 2, h, ((rgb >> 16) & 255) / 255F, ((rgb >> 8) & 255) / 255F, (rgb & 255) / 255F);
             if (hp < 1F) quad(vc, m, -w / 2, 0F, edge, h, 0.29F, 0.08F, 0.08F);
@@ -60,6 +62,12 @@ public final class BuildingBars {
             any = true;
         }
         if (any) buffers.endBatch(RenderType.debugQuads());
+    }
+
+    /** Màu liên tục như RoN: xanh khi đầy, vàng ở 50%, đỏ khi gần hết. */
+    static int gradient(float p) {
+        int r = (int) (255 * Math.max(0F, Math.min(1F, 2F - p * 2F))), g = (int) (255 * Math.max(0F, Math.min(1F, p * 2F)));
+        return (r << 16) | (g << 8);
     }
 
     private static void quad(VertexConsumer vc, Matrix4f m, float x0, float y0, float x1, float y1, float r, float g, float bl) {

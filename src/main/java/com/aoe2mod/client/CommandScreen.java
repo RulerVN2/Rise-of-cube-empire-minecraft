@@ -1312,6 +1312,21 @@ public class CommandScreen extends Screen {
         return best;
     }
 
+    /** Công trình bất kỳ chủ (đã xây xong) mà tia chuột chạm, gần nhất; null nếu không có. */
+    private static BlockPos anyBuildingAt(Vec3 o, Vec3 end) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || b.owner() == null) continue;
+            var c = b.box().inflate(0.4D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d < bd) { bd = d; best = b.core(); }
+            }
+        }
+        return best;
+    }
+
     /** Công trình của mình (có hitbox) mà tia chuột chạm, gần nhất; null nếu không có. */
     private static BlockPos ownBuildingAt(Vec3 o, Vec3 end) {
         Minecraft mc = Minecraft.getInstance();
@@ -1336,7 +1351,8 @@ public class CommandScreen extends Screen {
         Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         BlockPos own = ownBuildingAt(o, end);
-        BuildingBars.selected = own;                                                // v681: bấm công trình nào cũng chọn (hiện thanh máu + bảng thông tin), kể cả nhà / trại không có menu
+        BuildingBars.selected = own != null ? own : anyBuildingAt(o, end);   // v681: bấm công trình địch cũng xem được máu
+        //                                               // v681: bấm công trình nào cũng chọn (hiện thanh máu + bảng thông tin), kể cả nhà / trại không có menu
         if (own != null) { ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(own)); return; }
         net.minecraft.world.entity.Entity game = null;                              // thú săn dưới con trỏ: hiện lượng Food
         double gd = 24.0D * 24.0D;
@@ -1993,7 +2009,7 @@ public class CommandScreen extends Screen {
             g.fill(x - 4, y - 4, x + w + 4, y + 30, 0xC0101010);
             g.drawCenteredString(mc.font, com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), this.width / 2, y, 0xFFE9C46A);
             g.fill(x, y + 12, x + w, y + 20, 0xFF3A1010);
-            g.fill(x, y + 12, x + (int) (w * f), y + 20, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            g.fill(x, y + 12, x + (int) (w * f), y + 20, 0xFF000000 | BuildingBars.gradient(f));
             g.drawCenteredString(mc.font, Math.round(b.hp()) + " / " + Math.round(b.max()), this.width / 2, y + 21, 0xFFFFFFFF);
             return;
         }
@@ -2005,6 +2021,11 @@ public class CommandScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (RtsPlacement.active()) updatePlacement(mx, my);
         HitboxRenderer.hover = null;
+        BuildingBars.hovered = null;
+        if (rts() && RtsCamera.active && !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my) && mc.level != null && mc.player != null) {
+            Vec3 ho2 = CommandView.origin(mx, my);
+            BuildingBars.hovered = anyBuildingAt(ho2, ho2.add(CommandView.ray(mx, my).scale(200.0D)));      // v681: cả công trình địch
+        }
         if (rts() && RtsCamera.active && !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my) && mc.level != null && mc.player != null) {
             Vec3 ho = CommandView.origin(mx, my);
             HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // công trình dưới con trỏ sáng viền
