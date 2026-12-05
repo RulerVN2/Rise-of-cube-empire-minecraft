@@ -65,12 +65,12 @@ public final class HordeMonsters {
         if (!u.getUnit().id.equals("creeper") || !(u.level() instanceof ServerLevel sl)) return;
         boolean near = false;
         LivingEntity t = u.getTarget();
-        if (t != null && t.isAlive() && u.distanceToSqr(t) < 2.6D * 2.6D) near = true;
+        if (t != null && t.isAlive() && u.distanceToSqr(t) < 3.6D * 3.6D) near = true;      // v686: AI creeper dừng cách mục tiêu xa hơn 2,6 nên trước đây không nổ
         UUID owner = u.getOwnerUUID().orElse(null);
         if (!near && owner != null && sl.getGameTime() % 5 == 0) {
             for (OwnedBlockEntity be : AreaRegistry.all(sl)) {
                 if (!BuildingHealth.isBuilding(be) || !BuildingHealth.isEnemy(sl, owner, be)) continue;
-                if (BuildingHealth.distanceTo(be, u.position()) < 2.0D) { near = true; break; }
+                if (BuildingHealth.distanceTo(be, u.position()) < 3.5D) { near = true; break; }
             }
         }
         int f = u.getFuse();

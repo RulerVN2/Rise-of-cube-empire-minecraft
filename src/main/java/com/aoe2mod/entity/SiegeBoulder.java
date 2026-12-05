@@ -198,6 +198,8 @@ public class SiegeBoulder extends Snowball {
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.8D, p.z, 14, radius * 0.3D, 0.4D, radius * 0.3D, 0.03D);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.NEUTRAL, 0.8F, 0.8F);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 1.0F, 0.8F);
+            sl.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.4D, p.z, 2, radius * 0.25D, 0.0D, radius * 0.25D, 0.0D);     // v686: nổ như TNT
+            sl.playSound(null, p.x, p.y, p.z, SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, 0.9F, 1.0F);
             this.discard();
             return;
         }
@@ -208,8 +210,7 @@ public class SiegeBoulder extends Snowball {
             sl.sendParticles(ParticleTypes.FIREWORK, p.x, p.y + 0.3D, p.z, 10, 0.2D, 0.2D, 0.2D, 0.12D);
             sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y + 0.4D, p.z, 5, 0.2D, 0.2D, 0.2D, 0.02D);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 1.0F, 0.9F + level().random.nextFloat() * 0.3F);
-            this.discard();
-            return;
+            // v686: không return: tên lửa cũng nổ như TNT (hiệu ứng) ở khối dưới
         }
         // nổ kiểu TNT (chỉ hiệu ứng, không phá khối): cầu nổ, bụi, lửa, mảnh khối đất / đá văng lên
         int puffs = (int) Math.round(10 + radius * 4);

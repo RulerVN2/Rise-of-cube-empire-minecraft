@@ -64,12 +64,12 @@ public class AirshipBombGoal extends Goal {
         double dx = at.x - unit.getX(), dz = at.z - unit.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         unit.getLookControl().setLookAt(at.x, at.y, at.z, 20.0F, 20.0F);
-        if (flat > OVER && unit.getCommand() != UnitCommand.HOLD && --repath <= 0) {
-            repath = 8;
-            unit.getNavigation().moveTo(at.x, at.y, at.z, 1.0D);          // AirNavigation: bay thẳng, độ cao do AirMoveControl giữ
+        if (flat > OVER && unit.getCommand() != UnitCommand.HOLD) {
+            unit.getMoveControl().setWantedPosition(at.x, unit.getY(), at.z, 1.0D);      // v686: ra lệnh bay mỗi tick (không dựng lại đường 8 tick một lần nên không giật)
+        } else if (flat <= OVER) {
+            unit.getMoveControl().setWantedPosition(unit.getX(), unit.getY(), unit.getZ(), 0.0D);
         }
-        if (flat <= OVER) unit.getNavigation().stop();
-        if (--bombCd <= 0 && flat <= OVER + 0.6D) {
+        if (--bombCd <= 0 && flat <= OVER + 1.5D) {
             bombCd = Math.max(30, com.aoe2mod.unit.Balance.interval(unit.getUnit()));
             float ud = (float) unit.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.6F;
             float bd = 14.0F;
@@ -79,7 +79,7 @@ public class AirshipBombGoal extends Goal {
             sl.addFreshEntity(bomb);
             unit.playSound(SoundEvents.TNT_PRIMED, 0.9F, 1.0F);
         }
-        if (foe && --shotCd <= 0 && flat > OVER + 0.6D && flat <= SHOT_RANGE && unit.getSensing().hasLineOfSight(t)) {      // Pillager tự vệ
+        if (foe && --shotCd <= 0 && flat > OVER + 1.5D && flat <= SHOT_RANGE && unit.getSensing().hasLineOfSight(t)) {      // Pillager tự vệ
             shotCd = 36;
             Arrow a = new com.aoe2mod.entity.UnitArrow(sl, unit);
             a.setBaseDamage(2.4D + unit.getSmithProj());

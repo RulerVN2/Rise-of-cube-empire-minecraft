@@ -62,6 +62,12 @@ public class UnitMoveGoal extends Goal {
         }
         if (d < bestD - 0.25D) { bestD = d; noProgress = 0; } else noProgress++;
         var nav = unit.getNavigation();
+        if (noProgress > 160 && !unit.isAirUnit() && !unit.isShip() && unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v686: kẹt lâu (vd Mounted Catapult ở bãi vàng): nhấc sang ô đứng được cách 3 block về phía đích
+            double ex = r.getX() + 0.5 - unit.getX(), ez = r.getZ() + 0.5 - unit.getZ(), el = Math.max(0.01D, Math.sqrt(ex * ex + ez * ez));
+            BlockPos p = com.aoe2mod.building.BuildingExits.standNear(sl, (int) Math.floor(unit.getX() + ex / el * 3.0D), (int) Math.floor(unit.getZ() + ez / el * 3.0D), unit.getBlockY());
+            if (p != null) unit.teleportTo(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D);
+            noProgress = 0;
+        }
         if (unit.pace != null && !unit.isAirUnit() && !unit.isShip() && !nav.isDone()) nav.setSpeedModifier(speed * unit.pace.multiplier(unit));
         sinceRepath++;
         boolean need = !r.equals(pathFor) || (nav.isDone() && sinceRepath > 5) || noProgress > 40;

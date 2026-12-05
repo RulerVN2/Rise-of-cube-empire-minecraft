@@ -2029,13 +2029,14 @@ public class CommandScreen extends Screen {
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || !b.core().equals(sel)) continue;
             Minecraft mc = Minecraft.getInstance();
-            int w = 150, x = this.width / 2 - w / 2, y = 52;
+            int w = 150, x = infoX(), y = cardY() - 40 - (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC ? BTN + 6 : 0);      // v686: nằm trong HUD dưới, ngay trên thẻ lệnh, không giữa màn hình
+            int cx = x + w / 2;
             float f = Math.max(0F, Math.min(1F, b.frac()));
             g.fill(x - 4, y - 4, x + w + 4, y + 30, 0xC0101010);
-            g.drawCenteredString(mc.font, com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), this.width / 2, y, 0xFFE9C46A);
+            g.drawCenteredString(mc.font, com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), cx, y, 0xFFE9C46A);
             g.fill(x, y + 12, x + w, y + 20, 0xFF3A1010);
             g.fill(x, y + 12, x + (int) (w * f), y + 20, 0xFF000000 | BuildingBars.gradient(f));
-            g.drawCenteredString(mc.font, Math.round(b.hp()) + " / " + Math.round(b.max()), this.width / 2, y + 21, 0xFFFFFFFF);
+            g.drawCenteredString(mc.font, Math.round(b.hp()) + " / " + Math.round(b.max()), cx, y + 21, 0xFFFFFFFF);
             return;
         }
     }

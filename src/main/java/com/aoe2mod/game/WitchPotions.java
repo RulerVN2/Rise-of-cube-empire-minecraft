@@ -115,7 +115,9 @@ public final class WitchPotions {
     private static void throwAt(AoeUnitEntity w, ServerLevel sl, State st, Kind kind, Vec3 target) {
         // bình thật (nước, không hiệu ứng) chỉ để có đường bay và hạt khi vỡ; hiệu ứng tính riêng bên dưới
         ThrownPotion shot = new ThrownPotion(sl, w);
-        shot.setItem(PotionUtils.setPotion(new ItemStack(kind == Kind.HEAL ? Items.SPLASH_POTION : Items.LINGERING_POTION), Potions.WATER));
+        ItemStack bottle = PotionUtils.setPotion(new ItemStack(kind == Kind.HEAL ? Items.SPLASH_POTION : Items.LINGERING_POTION), Potions.WATER);
+        bottle.getOrCreateTag().putInt("CustomPotionColor", kind == Kind.HARM ? 0x5B2A86 : kind == Kind.HEAL ? 0xF82423 : 0xCD5CAB);      // v686: màu theo loại bình (độc tím, hồi máu đỏ, hồi phục hồng), không còn toàn bình nước
+        shot.setItem(bottle);
         Vec3 d = target.subtract(w.getEyePosition()).multiply(1, 0, 1).scale(0.05D).add(0, 0.5D, 0);
         shot.setDeltaMovement(d);
         sl.addFreshEntity(shot);

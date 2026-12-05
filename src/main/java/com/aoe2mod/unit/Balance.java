@@ -99,7 +99,7 @@ public final class Balance {
         s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
         s("battering_ram",  220, 80, 4, 36, 2, 80, 0.15, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
         s("corpse_wagon",   170, 90, 3, 40, 1, 30, 0.17, Atk.SIEGE,  8.0, 110, 22, Arm.FORTIFIED, 1);  // Horde: ném đầu zombie (nổ nhỏ + độc), Age 2
-        s("mangonel",       190, 70, 3, 43, 2, 19, 0.18, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
+        s("mangonel",       190, 70, 3, 43, 2, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
     }
 
     public static Stat of(String id) { return T.get(id); }

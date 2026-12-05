@@ -56,6 +56,13 @@ public class AirMoveControl extends MoveControl {
         }
         double vy = Mth.clamp((want - this.mob.getY()) * 0.25D, -0.25D, this.mob.getY() < want - 1.0D ? 0.5D : 0.25D);   // leo nhanh hơn khi đang thấp hơn độ cao cần
         this.mob.setNoGravity(true);
+        // v686: tăng / giảm tốc mềm (trước đây đổi vận tốc đột ngột nên Airship / Gyrodyne giật), và gỡ khi bị kẹt trong khối
+        vx = dm.x + (vx - dm.x) * 0.2D;
+        vz = dm.z + (vz - dm.z) * 0.2D;
+        if (this.mob.tickCount % 10 == 0 && !this.mob.level().getBlockState(this.mob.blockPosition()).getCollisionShape(this.mob.level(), this.mob.blockPosition()).isEmpty()) {
+            this.mob.setPos(this.mob.getX(), want + 0.5D, this.mob.getZ());
+            vy = 0.0D;
+        }
         this.mob.setDeltaMovement(vx, vy, vz);
     }
 }

@@ -32,7 +32,7 @@ public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
     /** v585: Mounted Catapult và Corpse Wagon vẽ to hơn (trước đó nhỏ so với lính và các máy công thành khác). */
     @Override
     protected void scale(AoeUnitEntity entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
-        float k = mounted || corpse ? 1.4F : 1.0F;
+        float k = wagonCannon ? 1.6F : mounted || corpse ? 1.4F : 1.0F;      // v686: Cannon của Villager to hơn
         if (k != 1.0F) pose.scale(k, k, k);
     }
 
