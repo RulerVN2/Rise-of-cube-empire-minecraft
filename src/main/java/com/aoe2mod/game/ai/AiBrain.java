@@ -204,7 +204,7 @@ public final class AiBrain {
     /** Tỉ trọng mong muốn theo giai đoạn: đầu ván nặng thức ăn + gỗ, về sau thêm vàng. Không dùng đá (AI không xây tháp / tường). */
     private int[] wantedJobs(MinecraftServer server, int villagers) {
         int age = PlayerTechData.get(server).age(id);
-        if (age == 0 && villagers < 8) return new int[]{0, 40, 60, 0};        // v539: giá kiểu Warcraft 3, vàng là chính (dân 75 vàng)
+        if (age == 0 && villagers < 8) return new int[]{0, 40, 60, 0};        // v539: giá kiểu Warcraft 3, vàng là chính (dân 50 vàng)
         if (age == 0) return new int[]{0, 42, 58, 0};
         if (age == 1) return new int[]{0, 38, 62, 0};
         return new int[]{0, 35, 65, 0};

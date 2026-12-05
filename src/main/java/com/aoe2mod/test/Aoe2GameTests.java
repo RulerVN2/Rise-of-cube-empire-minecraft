@@ -1214,7 +1214,7 @@ public class Aoe2GameTests {
             for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.food() == 0, "còn giá food: " + r.id());
         for (var t : com.aoe2mod.tech.Techs.ALL) h.assertTrue(t.food() == 0, "công nghệ còn giá food: " + t.id());
         for (var b : com.aoe2mod.building.Building.values()) h.assertTrue(com.aoe2mod.economy.BuildCost.of(b, "human")[0] == 0, "công trình còn giá food: " + b.id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "villager").gold() == 75, "dân làng phải 75 vàng (Peasant)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "villager").gold() == 50, "dân làng phải 50 vàng");
         h.assertTrue(com.aoe2mod.unit.UnitPop.of("villager") == 1 && com.aoe2mod.unit.UnitPop.of("swordman") == 2 && com.aoe2mod.unit.UnitPop.of("ashigaru") == 3 && com.aoe2mod.unit.UnitPop.of("knight") == 4, "chỗ ở theo đơn vị sai");
         for (var k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.BARRACKS, com.aoe2mod.economy.AreaKind.STABLE, com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, com.aoe2mod.economy.AreaKind.CRYPT})
             for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.minAge() <= 2, "món không bao giờ luyện được (đời > 2): " + r.id());

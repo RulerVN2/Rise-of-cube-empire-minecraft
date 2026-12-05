@@ -132,9 +132,9 @@ public final class Balance {
 
     public static boolean has(String id) { return T.containsKey(id); }
 
-    /** Giá dân làng theo phe (Peasant 75 / Slave 60 / Zombie Worker 50 / Laborer (Nether) 50 vàng). */
+    /** Giá dân làng theo phe (mọi phe 50 vàng). */
     public static int villagerGold(String civId) {
-        return "nomad".equals(civId) ? 60 : "horde".equals(civId) || "nether".equals(civId) ? 50 : 75;
+        return 50;   // v674: mọi phe đều 50 vàng
     }
 
     /** Loại giáp của dân làng: Vừa (như Peasant / Wisp). */
