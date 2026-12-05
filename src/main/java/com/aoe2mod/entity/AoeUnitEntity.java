@@ -138,6 +138,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     /** Không quân (tag "air"): lơ lửng cao hơn tầm với của lính cận chiến, chỉ đơn vị tầm xa không phải vũ khí công thành mới đánh được. */
+    /** v687: không quân (Phantom, Gyrodyne, Airship) không chịu sát thương rơi: có lúc mất lệnh bay / bị kẹt rồi rơi xuống là chết. */
+    @Override
+    public boolean causeFallDamage(float dist, float mult, DamageSource source) { return !isAirUnit() && super.causeFallDamage(dist, mult, source); }
+
     public boolean isAirUnit() { return getUnit() != null && getUnit().tags.contains("air"); }
 
     /** Đánh được không quân: lính tầm xa bắn đạn (cung, nỏ, súng); cận chiến và vũ khí công thành thì không. */
@@ -1159,6 +1163,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && isAirUnit()) return false;
         Entity attacker = source.getEntity();
         boolean siegeBlast = source.getDirectEntity() instanceof com.aoe2mod.entity.SiegeBoulder sb && sb.isFriendlyFire();       // friendly fire của máy công thành (Mangonel, Bombard, Trebuchet, Rocket Cart...; Scorpion thì không)
         if (attacker != null && isAlliedTo(attacker) && !siegeBlast) return false;   // không bị đồng đội/chủ làm đau
