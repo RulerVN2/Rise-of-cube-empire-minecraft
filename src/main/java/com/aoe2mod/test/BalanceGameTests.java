@@ -314,6 +314,16 @@ public class BalanceGameTests {
         });
     }
 
+    /** v688: đọc rtsmap.json của Reign of Nether (Summoner's Rift 6p): tên, 6 điểm xuất phát theo id. */
+    @GameTest(template = "empty")
+    public static void rtsMapParses(GameTestHelper h) {
+        var d = com.aoe2mod.game.RtsMapData.parse("{\"name\":\"Summoner's Rift\",\"startPositions\":[{\"id\":1,\"x\":-52,\"y\":-28,\"z\":276},{\"id\":6,\"x\":-264,\"y\":-28,\"z\":64}],\"modes\":{\"1v1\":[[1],[6]]}}");
+        h.assertTrue(d.name.equals("Summoner's Rift"), "tên map: " + d.name);
+        h.assertTrue(d.startOf(1) != null && d.startOf(1)[0] == -52 && d.startOf(1)[1] == 276, "ô 1 sai");
+        h.assertTrue(d.startOf(6) != null && d.startOf(6)[1] == 64 && d.startOf(2) == null, "ô 6 / ô 2 sai");
+        h.succeed();
+    }
+
     private static int solid(GameTestHelper h, net.minecraft.world.phys.AABB box) {
         int n = 0;
         for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)

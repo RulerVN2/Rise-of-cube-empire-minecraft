@@ -74,7 +74,8 @@ public final class MatchControl {
             Boolean c = CUSTOM.get(server);
             if (c == null) {
                 c = java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(CUSTOM_MARKER))
-                        || java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(ScenarioData.FILE));
+                        || java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(ScenarioData.FILE))
+                        || RtsMapData.exists(server);                                     // v688: map Reign of Nether (rtsmap.json)
                 CUSTOM.put(server, c);
             }
             return c;
@@ -510,6 +511,9 @@ public final class MatchControl {
             for (ResourceType t : ResourceType.values()) ResourceData.set(sp, t, 0);
             ServerLevel ow = server.overworld();
             BlockPos sp0 = ow.getSharedSpawnPos();
+            RtsMapData rts = RtsMapData.get(server);
+            int[] rs = rts == null ? null : rts.startOf(slot + 1);
+            if (rs != null) sp0 = new BlockPos(rs[0], sp0.getY(), rs[1]);                      // v688: map RoN: xuất hiện ở điểm xuất phát của ô mình
             ow.getChunk(sp0.getX() >> 4, sp0.getZ() >> 4);
             sp.teleportTo(ow, sp0.getX() + 0.5D, ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp0.getX(), sp0.getZ()), sp0.getZ() + 0.5D, 0.0F, 0.0F);
             d.pendingTc.add(sp.getUUID());
