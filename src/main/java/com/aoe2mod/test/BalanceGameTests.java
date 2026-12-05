@@ -233,6 +233,15 @@ public class BalanceGameTests {
             var g = com.aoe2mod.economy.GatherRates.forBlock(b.defaultBlockState());
             h.assertTrue(g != null && g.type() == com.aoe2mod.economy.ResourceType.GOLD && g.amount() > 0, "quặng không cho vàng: " + b);
         }
+        // v675: bấm vào quặng đứng trên đất (cả quặng lạ như than) phải ra việc thợ vàng, và Nether Gold / Quartz / Debris cũng vậy
+        net.minecraft.world.level.block.Block[] clickable = { Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.GILDED_BLACKSTONE, Blocks.ANCIENT_DEBRIS };
+        for (var b : clickable) {
+            BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
+            h.getLevel().setBlock(at, b.defaultBlockState(), 2);
+            var w = com.aoe2mod.network.ModNetwork.GroupOrder.workFor(h.getLevel(), at, -1);
+            h.assertTrue(w != null && w.prof() == com.aoe2mod.economy.Profession.GOLD_MINER, "bấm vào " + b + " không ra việc thợ vàng: " + w);
+            h.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+        }
         h.succeed();
     }
 

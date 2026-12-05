@@ -492,7 +492,7 @@ public final class ModNetwork {
                             if (g == null && (st.getBlock() instanceof com.aoe2mod.block.FieldCropBlock || st.getBlock() instanceof com.aoe2mod.block.FieldSoilBlock))
                                 g = new com.aoe2mod.economy.GatherRates.Gain(com.aoe2mod.economy.ResourceType.FOOD, 8);      // ruộng: bấm lúa non hay đất ruộng đều nhận việc làm ruộng
                             if (g == null || (double) (dx * dx + dy * dy + dz * dz) >= best) continue;
-                            if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;
+                            if (com.aoe2mod.economy.GatherRates.isOre(st) ? com.aoe2mod.economy.AreaRegistry.isInsideBuildingStrict(level, q) : com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;
                             if (g.type() == com.aoe2mod.economy.ResourceType.STONE && !(q.equals(pos) && exposedBlock(level, q))) continue;   // đá chỉ khi bấm đúng vào khối lộ thiên
                             best = dx * dx + dy * dy + dz * dz;
                             site = q;
@@ -538,6 +538,7 @@ public final class ModNetwork {
         private static boolean assignWork(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers,
                                           net.minecraft.core.BlockPos pos, int targetId) {
             Work w = workFor(p.level(), pos, targetId);
+            com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] lệnh thu hoạch tại {} ({}): {}", pos, p.level().getBlockState(pos).getBlock(), w == null ? "không có việc" : w.prof() + " @ " + w.site());
             if (w == null) return false;
             for (com.aoe2mod.entity.VillagerUnit v : villagers) {
                 v.setBuildSite(null);

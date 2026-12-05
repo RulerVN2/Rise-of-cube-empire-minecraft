@@ -19,6 +19,12 @@ public final class GatherRates {
 
     public record Gain(ResourceType type, int amount) {}
 
+    /** Khối quặng vanilla (không phải bãi tài nguyên của mod) cho vàng. */
+    public static boolean isOre(BlockState state) {
+        Gain g = forBlock(state);
+        return g != null && g.type() == ResourceType.GOLD && !(state.getBlock() instanceof DepositBlock);
+    }
+
     /** Đào / chặt / thu hoạch một block. */
     @Nullable
     public static Gain forBlock(BlockState state) {
@@ -35,6 +41,10 @@ public final class GatherRates {
         // v672: than, sắt, đá đỏ (cả bản deepslate, redstone sáng/tắt) cũng cho vàng
         if (state.is(BlockTags.COAL_ORES)) return new Gain(ResourceType.GOLD, 20);
         if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.REDSTONE_ORES)) return new Gain(ResourceType.GOLD, 30);
+        // v675: như RoN, mọi loại quặng đều đào được (đồng, lapis, thạch anh Nether, gilded blackstone, ancient debris) và cho vàng
+        if (state.is(BlockTags.COPPER_ORES) || state.is(BlockTags.LAPIS_ORES) || b == Blocks.NETHER_QUARTZ_ORE) return new Gain(ResourceType.GOLD, 20);
+        if (b == Blocks.GILDED_BLACKSTONE) return new Gain(ResourceType.GOLD, 40);
+        if (b == Blocks.ANCIENT_DEBRIS) return new Gain(ResourceType.GOLD, 80);
         if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 120);
         // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);

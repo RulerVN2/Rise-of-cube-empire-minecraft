@@ -159,6 +159,7 @@ public class VillagerGatherGoal extends Goal {
             villager.setActivity(VillagerUnit.ACT_MOVING, 0);
             if (villager.getNavigation().isDone() && ++stuckTicks > 40) {   // không tới được (vd. bãi cá quá xa bờ): bỏ qua một lúc
                 blacklist.put(target, villager.level().getGameTime() + 600L);
+                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] villager #{} ({}) không tới được {} ({}) từ {}: bỏ qua 30 giây", villager.getId(), job, target, villager.level().getBlockState(target).getBlock(), villager.blockPosition());
                 clearCrack();
                 target = null;
                 stuckTicks = 0;
@@ -322,7 +323,8 @@ public class VillagerGatherGoal extends Goal {
         BlockState state = villager.level().getBlockState(pos);
         GatherRates.Gain g = GatherRates.forBlock(state);
         if (g == null || g.type() != job.resource) return false;
-        if (AreaRegistry.isInsideBuilding(villager.level(), pos)) return false;       // gỗ / đá của chính công trình (Lumber Camp...) không phải tài nguyên
+        boolean ore = GatherRates.isOre(state);
+        if (ore ? AreaRegistry.isInsideBuildingStrict(villager.level(), pos) : AreaRegistry.isInsideBuilding(villager.level(), pos)) return false;       // gỗ / đá của chính công trình (Lumber Camp...) không phải tài nguyên
         boolean fish = state.getBlock() instanceof DepositBlock d && d.kind == DepositKind.FISH;
         if (job == Profession.FISHER) return fish;
         if (job == Profession.FARMER) return !fish;

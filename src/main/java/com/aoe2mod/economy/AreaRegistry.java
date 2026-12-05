@@ -42,6 +42,21 @@ public final class AreaRegistry {
         return false;
     }
 
+    /** v675: quặng sát công trình (không nằm trong thân công trình) vẫn là tài nguyên: chỉ loại khối thật sự nằm trong hitbox, không nới lề / mái / giàn giáo như gỗ. */
+    public static boolean isInsideBuildingStrict(Level level, BlockPos pos) {
+        double cx = pos.getX() + 0.5D, cy = pos.getY() + 0.5D, cz = pos.getZ() + 0.5D;
+        for (OwnedBlockEntity be : map(level).values()) {
+            if (Math.abs(be.getBlockPos().getX() - pos.getX()) > 24 || Math.abs(be.getBlockPos().getZ() - pos.getZ()) > 24) continue;
+            net.minecraft.world.phys.AABB hb = be.hitbox();
+            if (hb != null && hb.contains(cx, cy, cz)) return true;
+        }
+        for (BlockPos sp : sites(level)) {
+            if (Math.abs(sp.getX() - pos.getX()) > 24 || Math.abs(sp.getZ() - pos.getZ()) > 24) continue;
+            if (level.getBlockEntity(sp) instanceof com.aoe2mod.block.ConstructionSiteBlockEntity site && !site.isRemoved() && site.area().contains(cx, cy, cz)) return true;
+        }
+        return false;
+    }
+
     /** Client gắn nguồn khung hitbox (ClientHitboxes) để ghost đặt công trình cũng biết chỗ nào đã có công trình. */
     public static java.util.function.Supplier<java.util.List<net.minecraft.world.phys.AABB>> clientBoxes = java.util.List::of;
 
