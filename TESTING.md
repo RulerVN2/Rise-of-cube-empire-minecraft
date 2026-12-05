@@ -3070,4 +3070,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - v682 (theo RoN HealthBarClientEvents): rê chuột lên công trình bất kỳ chủ hiện thanh máu lơ lửng, bấm công trình địch hiện bảng máu; màu thanh máu chuyển liên tục xanh → vàng → đỏ. Chưa làm: RoN còn phá dần từng khối khi công trình mất máu (mod này giữ cách khói / lửa rồi sập một lần vì sửa chữa chưa dựng lại được khối). Chưa kiểm trong game.
 
-- v683: công trình mất máu thì mất dần từng khối ở mặt ngoài (BuildingHealth.crumble, tối đa 55% số khối khi máu về 0, sập hẳn như cũ); tường / cổng không đổi. Hiện mod chưa có chức năng sửa chữa nên khối đã mất không dựng lại. Chưa kiểm trong game: tốc độ rụng khối với từng vũ khí công thành, tải khi nhiều tên bắn cùng lúc.
+- v683: công trình mất máu thì mất dần từng khối ở mặt ngoài (BuildingHealth.crumble, tối đa 55% số khối khi máu về 0, sập hẳn như cũ); tường / cổng không đổi.  Chưa kiểm trong game: tốc độ rụng khối với từng vũ khí công thành, tải khi nhiều tên bắn cùng lúc.
+
+- v684: sửa chữa như RoN: chọn dân làng, chuột phải công trình của mình đang hư (máu < 100%) thì dân tới sát, dựng lại từng khối đã mất (lưu trong lõi, NBT "Lost") và hồi máu, miễn phí. RepairGoal, BuildingHealth.needsRepair/repairStep, ModNetwork.assignRepair. Chưa làm: dân rảnh tự sửa (autocast). Chưa kiểm trong game: dân đứng sát có tới được mọi mặt công trình, tốc độ sửa.

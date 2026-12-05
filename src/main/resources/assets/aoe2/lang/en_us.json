@@ -817,6 +817,7 @@
   "gui.aoe2.group.saved": "Group %s saved (%s units)",
   "message.aoe2.building.select_villager": "Select villagers first - they walk to the site and build it.",
   "message.aoe2.building.need_builders": "Construction paused: no villager is working here.",
+  "message.aoe2.building.repair": "%s villager(s) will repair the building.",
   "message.aoe2.building.crew": "%s villager(s) will build.",
   "message.aoe2.rally.set": "Rally point set.",
   "message.aoe2.tower.focus": "Focus fire ordered.",

@@ -261,6 +261,28 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v684: dân sửa dựng lại các khối đã mất và hồi đầy máu. */
+    @GameTest(template = "empty")
+    public static void buildingRepairRestores(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(8);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(11, 1, 11)), com.aoe2mod.building.Building.BARRACKS,
+                net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        com.aoe2mod.block.OwnedBlockEntity core = null;
+        for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
+        h.assertTrue(core != null, "không thấy lõi Barracks");
+        net.minecraft.world.phys.AABB box = core.hitbox();
+        int before = solid(h, box);
+        h.assertTrue(!com.aoe2mod.building.BuildingHealth.needsRepair(core), "công trình nguyên vẹn không cần sửa");
+        com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.4F, null);
+        h.assertTrue(com.aoe2mod.building.BuildingHealth.needsRepair(core) && !core.lostPos.isEmpty(), "phải ghi nhớ khối đã mất");
+        int guard = 0;
+        while (com.aoe2mod.building.BuildingHealth.repairStep(h.getLevel(), core) && ++guard < 6000) { }
+        h.assertTrue(core.lostPos.isEmpty() && core.getHp() >= core.getMaxHp() - 0.5F, "sửa xong phải đủ khối và đầy máu");
+        h.assertTrue(solid(h, box) == before, "khối sau sửa phải bằng ban đầu: " + before + " vs " + solid(h, box));
+        h.succeed();
+    }
+
     private static int solid(GameTestHelper h, net.minecraft.world.phys.AABB box) {
         int n = 0;
         for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)

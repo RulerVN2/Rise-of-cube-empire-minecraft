@@ -42,6 +42,9 @@ public class OwnedBlockEntity extends BlockEntity {
     public boolean defLogged;     // v287: chẩn đoán, chỉ ghi log lần bắn đầu tiên
 
     /** v683: số khối thân công trình (tính lần đầu bị đánh, không lưu) và phần khối còn "nợ" chưa phá, để phá dần từng khối theo máu mất (như RoN). */
+    /** v684: khối đã bị phá (vị trí + trạng thái) để dân sửa dựng lại đúng chỗ; lưu cùng lõi, tối đa 4000. */
+    public final java.util.ArrayList<BlockPos> lostPos = new java.util.ArrayList<>();
+    public final java.util.ArrayList<net.minecraft.world.level.block.state.BlockState> lostState = new java.util.ArrayList<>();
     public int blockTotal;
     public float blockDebt;
 
@@ -197,6 +200,16 @@ public class OwnedBlockEntity extends BlockEntity {
         if (hp >= 0F) tag.putFloat("Hp", hp);
         if (gen >= 0) tag.putInt("Gen", gen);
         if (gateMode != 0) tag.putInt("GateMode", gateMode);
+        if (!lostPos.isEmpty()) {
+            net.minecraft.nbt.ListTag ll = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < lostPos.size(); i++) {
+                CompoundTag c = new CompoundTag();
+                c.putLong("P", lostPos.get(i).asLong());
+                c.put("S", net.minecraft.nbt.NbtUtils.writeBlockState(lostState.get(i)));
+                ll.add(c);
+            }
+            tag.put("Lost", ll);
+        }
         garrison.save(tag);
         if (!queue.isEmpty()) {
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
@@ -216,6 +229,12 @@ public class OwnedBlockEntity extends BlockEntity {
         hp = tag.contains("Hp") ? tag.getFloat("Hp") : -1F;
         gen = tag.contains("Gen") ? tag.getInt("Gen") : -1;
         gateMode = tag.getInt("GateMode");
+        lostPos.clear(); lostState.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("Lost", 10)) {
+            CompoundTag c = (CompoundTag) t;
+            lostPos.add(BlockPos.of(c.getLong("P")));
+            lostState.add(net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), c.getCompound("S")));
+        }
         garrison.load(tag);
         garrisonCount = tag.contains("GarrisonN") ? tag.getInt("GarrisonN") : garrison.size();
         queue.clear();

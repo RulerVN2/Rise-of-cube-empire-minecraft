@@ -426,6 +426,8 @@ public final class ModNetwork {
                         t.setSiegeTarget(null);
                         t.setTarget(target);
                     }
+                } else if (m.action == GATHER && !villagers.isEmpty() && m.targetId < 0 && assignRepair(p, villagers, m.pos)) {
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) moveTo(t, m.pos.above(), units.indexOf(t), units.size());
                 } else if (m.action == GATHER && !villagers.isEmpty() && m.targetId < 0 && assignBuild(p, villagers, m.pos)) {
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) moveTo(t, m.pos.above(), units.indexOf(t), units.size());
                 } else if (m.action == GATHER && !villagers.isEmpty() && assignWork(p, villagers, m.pos, m.targetId)) {
@@ -552,6 +554,18 @@ public final class ModNetwork {
         }
 
         /** Chuột phải vào công trường đang xây: dân làng đi tới xây. */
+        /** v684: dân làng được chọn đi sửa công trình hư của mình (pos = lõi công trình). */
+        private static boolean assignRepair(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos) {
+            if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl) || !(sl.getBlockEntity(pos) instanceof com.aoe2mod.block.OwnedBlockEntity be)) return false;
+            if (!p.getUUID().equals(be.getOwner()) || !com.aoe2mod.building.BuildingHealth.needsRepair(be)) return false;
+            for (com.aoe2mod.entity.VillagerUnit v : villagers) {
+                v.setRepairTarget(pos);
+                v.getNavigation().stop();
+            }
+            p.displayClientMessage(Component.translatable("message.aoe2.building.repair", villagers.size()), true);
+            return true;
+        }
+
         private static boolean assignBuild(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos) {
             net.minecraft.core.BlockPos site = com.aoe2mod.economy.AreaRegistry.siteNear(p.level(), pos, p.getUUID());
             if (site == null) return false;

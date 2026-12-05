@@ -317,10 +317,15 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         else getNavigation().stop();
     }
 
-    public void setWorkSite(@Nullable BlockPos pos) { this.workSite = pos; if (pos != null) manualMove = false; }
+    public void setWorkSite(@Nullable BlockPos pos) { this.workSite = pos; if (pos != null) { manualMove = false; repairTarget = null; } }
+
+    /** v684: lõi công trình đang được lệnh sửa (RTS); không lưu. */
+    @Nullable private BlockPos repairTarget;
+    @Nullable public BlockPos getRepairTarget() { return repairTarget; }
+    public void setRepairTarget(@Nullable BlockPos core) { this.repairTarget = core; if (core != null) { manualMove = false; buildSite = null; workSite = null; } }
 
     @Nullable public BlockPos getBuildSite() { return buildSite; }
-    public void setBuildSite(@Nullable BlockPos pos) { this.buildSite = pos; if (pos == null) this.buildingNow = false; else manualMove = false; }
+    public void setBuildSite(@Nullable BlockPos pos) { this.buildSite = pos; if (pos == null) this.buildingNow = false; else { manualMove = false; repairTarget = null; } }
     public boolean isBuildingNow() { return buildingNow; }
     public void setBuildingNow(boolean v) { this.buildingNow = v; }
 
@@ -546,6 +551,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 1.0D, 1.25D));
         this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.FarmBuildGoal(this));
         this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.BuildSiteGoal(this));
+        this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.RepairGoal(this));      // v684
         this.goalSelector.addGoal(2, new VillagerGatherGoal(this));
         this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));

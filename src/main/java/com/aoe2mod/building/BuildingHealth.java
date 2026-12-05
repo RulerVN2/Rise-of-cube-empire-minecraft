@@ -237,9 +237,40 @@ public final class BuildingHealth {
             BlockState st = level.getBlockState(p);
             if (!crumbly(st, p, core) || !exposed(level, p)) continue;
             if (level.random.nextInt(3) == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), x + 0.5D, y + 0.5D, z + 0.5D, 6, 0.3D, 0.3D, 0.3D, 0.08D);
+            if (be.lostPos.size() < 4000) { be.lostPos.add(p.immutable()); be.lostState.add(st); }      // v684: nhớ để dân sửa dựng lại
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
             removed++;
         }
+    }
+
+    /** Công trình còn thiếu khối hoặc chưa đầy máu thì sửa được. */
+    public static boolean needsRepair(OwnedBlockEntity be) {
+        return isBuilding(be) && (!be.lostPos.isEmpty() || be.getHp() < be.getMaxHp() - 0.5F);
+    }
+
+    /**
+     * v684 (như RoN BuildRepairGoal): một nhịp sửa của dân: dựng lại một khối đã mất (máu hồi đúng phần khối đó đã làm mất), hoặc hồi một ít máu nếu
+     * công trình hỏng mà không mất khối (tường / cổng). Miễn phí như RoN. Trả về true nếu còn việc.
+     */
+    public static boolean repairStep(ServerLevel level, OwnedBlockEntity be) {
+        if (!needsRepair(be)) return false;
+        float max = be.getMaxHp();
+        float heal = max * 0.02F;
+        while (!be.lostPos.isEmpty()) {
+            int i = be.lostPos.size() - 1;
+            BlockPos p = be.lostPos.remove(i);
+            BlockState st = be.lostState.remove(i);
+            if (!level.getBlockState(p).isAir()) continue;                          // chỗ đó đã có khối khác: bỏ qua
+            level.setBlock(p, st, 2 | 16);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D, 5, 0.25D, 0.25D, 0.25D, 0.03D);
+            heal = max / Math.max(1.0F, CRUMBLE_MAX * Math.max(1, be.blockTotal));
+            break;
+        }
+        float hp = Math.min(max, be.getHp() + heal);
+        if (be.lostPos.isEmpty() && hp >= max - 0.5F) hp = max;
+        be.setHp(hp);
+        com.aoe2mod.network.HitboxSync.markDirty(level);
+        return needsRepair(be);
     }
 
     private static boolean crumbly(BlockState st, BlockPos p, BlockPos core) {

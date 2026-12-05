@@ -1312,6 +1312,14 @@ public class CommandScreen extends Screen {
         return best;
     }
 
+    /** Công trình của mình đang hư (máu < 100%) mà tia chuột chạm; null nếu không có. */
+    private static BlockPos damagedOwnAt(Vec3 o, Vec3 end) {
+        BlockPos own = ownBuildingAt(o, end);
+        if (own == null) return null;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) if (b.core().equals(own)) return b.frac() < 0.999F ? own : null;
+        return null;
+    }
+
     /** Công trình bất kỳ chủ (đã xây xong) mà tia chuột chạm, gần nhất; null nếu không có. */
     private static BlockPos anyBuildingAt(Vec3 o, Vec3 end) {
         BlockPos best = null;
@@ -1452,6 +1460,10 @@ public class CommandScreen extends Screen {
         } else if ((!villagers || hasControlDown()) && garrisonCoreAt(o, end) != null) {
             BlockPos core = garrisonCoreAt(o, end);                       // v344: chuột phải vào Town Center / Castle / tháp của mình = vào đồn trú (dân làng: Ctrl + chuột phải)
             send(ModNetwork.GroupOrder.GARRISON, core, -1);
+            marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
+        } else if (villagers && damagedOwnAt(o, end) != null) {
+            BlockPos core = damagedOwnAt(o, end);                          // v684: chuột phải vào công trình của mình đang hư: dân làng đi sửa (như RoN)
+            send(ModNetwork.GroupOrder.GATHER, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (villagers && ownSiteAt(o, end, blockDist) != null) {
             BlockPos core = ownSiteAt(o, end, blockDist);                 // bấm vào nền công trường: dân làng tới xây
