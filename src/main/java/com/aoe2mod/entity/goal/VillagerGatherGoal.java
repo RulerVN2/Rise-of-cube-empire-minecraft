@@ -188,6 +188,7 @@ public class VillagerGatherGoal extends Goal {
             finishEffect(job, target, before);
             target = null;
             workTicks = 0;
+            searchCooldown = 0;                               // v672: tìm khối kế tiếp ngay, không đứng khựng 1,5 giây sau mỗi khối
         }
     }
 
@@ -325,7 +326,17 @@ public class VillagerGatherGoal extends Goal {
         boolean fish = state.getBlock() instanceof DepositBlock d && d.kind == DepositKind.FISH;
         if (job == Profession.FISHER) return fish;
         if (job == Profession.FARMER) return !fish;
+        if (g.type() == ResourceType.GOLD && !(state.getBlock() instanceof DepositBlock) && !exposed(pos)) return false;   // v672: quặng (than, sắt, kim cương...) chôn kín trong đất không có đường tới: bỏ qua, khỏi chạy lung tung
         return true;
+    }
+
+    /** Quặng có ít nhất một mặt hở (không bị bao kín bởi khối đặc) thì dân mới đứng sát đập được. */
+    private boolean exposed(BlockPos pos) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            BlockPos n = pos.relative(d);
+            if (!villager.level().getBlockState(n).isSolidRender(villager.level(), n)) return true;
+        }
+        return false;
     }
 
     /** Block thu hoạch được gần Villager nhất trong bán kính WORK_RADIUS quanh khối Work Area. */

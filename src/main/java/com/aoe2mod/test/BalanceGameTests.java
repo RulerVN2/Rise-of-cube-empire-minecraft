@@ -37,7 +37,7 @@ public class BalanceGameTests {
         h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "giá bộ binh: Horde < Nomad < Human");
         h.assertTrue(Balance.of("swordman").armor() > Balance.of("axeman").armor() && Balance.of("axeman").armor() >= Balance.of("husk").armor(), "giáp bộ binh: Human > Nomad >= Horde");
         h.assertTrue(Balance.of("raider").speed() > Balance.of("swordman").speed() && Balance.of("mounted_crossbowman").speed() > Balance.of("crossbowman").speed(), "Nomad nhanh hơn");
-        h.assertTrue(Balance.villagerGold("human") == 75 && Balance.villagerGold("nomad") == 60 && Balance.villagerGold("horde") == 50, "giá dân theo phe");
+        h.assertTrue(Balance.villagerGold("human") == 75 && Balance.villagerGold("nomad") == 60 && Balance.villagerGold("horde") == 50 && Balance.villagerGold("nether") == 50, "giá dân theo phe");
         h.assertTrue(com.aoe2mod.tech.MilTech.cost("villager", java.util.Set.of(), "horde", 0)[2] == 50, "Zombie Worker phải 50 vàng khi xếp hàng");
         h.succeed();
     }
