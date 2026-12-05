@@ -26,8 +26,13 @@ public final class RtsMapData {
     private static final Map<MinecraftServer, RtsMapData> CACHE = new java.util.WeakHashMap<>();
     private static final RtsMapData NONE = new RtsMapData("");
 
+    /** Map RoN dạng không có rtsmap.json (như Crossings): điểm xuất phát lưu trong data/saved-start-pos-data.dat, thứ tự trong danh sách = ô 1, 2... */
+    public static final String START_DAT = "data/saved-start-pos-data.dat";
+
     public static boolean exists(@Nullable MinecraftServer server) {
-        return server != null && Files.exists(server.getWorldPath(LevelResource.ROOT).resolve(FILE));
+        if (server == null) return false;
+        Path root = server.getWorldPath(LevelResource.ROOT);
+        return Files.exists(root.resolve(FILE)) || Files.exists(root.resolve(START_DAT));
     }
 
     @Nullable
@@ -36,7 +41,9 @@ public final class RtsMapData {
         synchronized (CACHE) {
             RtsMapData d = CACHE.get(server);
             if (d == null) {
-                d = load(server.getWorldPath(LevelResource.ROOT).resolve(FILE));
+                Path root = server.getWorldPath(LevelResource.ROOT);
+                d = load(root.resolve(FILE));
+                if (d == null) d = loadStartDat(root.resolve(START_DAT));
                 CACHE.put(server, d == null ? NONE : d);
             }
             return d == NONE ? null : d;
@@ -52,6 +59,27 @@ public final class RtsMapData {
             com.mojang.logging.LogUtils.getLogger().warn("Không đọc được {}: {}", file, e.toString());
             return null;
         }
+    }
+
+    @Nullable
+    static RtsMapData loadStartDat(Path file) {
+        try {
+            if (!Files.exists(file)) return null;
+            try (java.io.InputStream in = Files.newInputStream(file)) {
+                return fromStartNbt(net.minecraft.nbt.NbtIo.readCompressed(in), "RTS map");
+            }
+        } catch (Exception e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Không đọc được {}: {}", file, e.toString());
+            return null;
+        }
+    }
+
+    /** NBT của saved-start-pos-data.dat: data.startPoses[{x,y,z,colorId}]. */
+    public static RtsMapData fromStartNbt(net.minecraft.nbt.CompoundTag root, String name) {
+        RtsMapData d = new RtsMapData(name);
+        net.minecraft.nbt.ListTag l = root.getCompound("data").getList("startPoses", 10);
+        for (int i = 0; i < l.size(); i++) d.starts.put(i + 1, new int[]{l.getCompound(i).getInt("x"), l.getCompound(i).getInt("z")});
+        return d;
     }
 
     public static RtsMapData parse(String text) {

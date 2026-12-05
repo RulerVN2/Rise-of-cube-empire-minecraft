@@ -3081,3 +3081,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v687: đơn vị không quân miễn sát thương rơi (override causeFallDamage + chặn DamageTypeTags.IS_FALL trong hurt). Log a6949c92 có 2 Phantom chết lastDamage=fall. Chưa tìm ra vì sao chúng rơi (mất lệnh bay?); chưa kiểm trong game.
 
 - v688: đọc map Reign of Nether: thế giới có rtsmap.json (cạnh level.dat) được xem là Custom map (phòng chờ, chọn văn minh, tự đặt Town Center), người ngồi ô N xuất hiện ở startPositions id N (RtsMapData). Chưa dùng `modes` (1v1/2v2/3v3: đội do phòng chờ chọn) và chưa có AI cho map này. Cách dùng: giải nén map vào thư mục saves, mở như thế giới thường. Chưa kiểm trong game; Crossings_V1.0.rar chưa mở được trong môi trường này (không có công cụ giải nén rar).
+
+- v689: map RoN không có rtsmap.json (Crossings V1.0, 2 điểm xuất phát) lấy điểm xuất phát từ data/saved-start-pos-data.dat (thứ tự trong danh sách = ô 1, 2). Chưa kiểm trong game.

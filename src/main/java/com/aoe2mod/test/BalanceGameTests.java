@@ -324,6 +324,22 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v689: map RoN không có rtsmap.json (Crossings) lấy điểm xuất phát từ saved-start-pos-data.dat. */
+    @GameTest(template = "empty")
+    public static void rtsMapStartDat(GameTestHelper h) {
+        net.minecraft.nbt.CompoundTag a = new net.minecraft.nbt.CompoundTag(), b = new net.minecraft.nbt.CompoundTag();
+        a.putInt("x", -316); a.putInt("y", 74); a.putInt("z", 27);
+        b.putInt("x", -134); b.putInt("y", 74); b.putInt("z", 209);
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        l.add(a); l.add(b);
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag(), root = new net.minecraft.nbt.CompoundTag();
+        data.put("startPoses", l);
+        root.put("data", data);
+        var d = com.aoe2mod.game.RtsMapData.fromStartNbt(root, "Crossings");
+        h.assertTrue(d.startOf(1)[0] == -316 && d.startOf(1)[1] == 27 && d.startOf(2)[0] == -134 && d.startOf(2)[1] == 209 && d.startOf(3) == null, "điểm xuất phát sai");
+        h.succeed();
+    }
+
     private static int solid(GameTestHelper h, net.minecraft.world.phys.AABB box) {
         int n = 0;
         for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)
