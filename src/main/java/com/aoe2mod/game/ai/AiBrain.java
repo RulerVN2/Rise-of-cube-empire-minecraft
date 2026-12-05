@@ -167,6 +167,7 @@ public final class AiBrain {
         trainVillagers(server, tc, vils, mine);
         houses(server, lv, civ, vils, army, sites, mine);
         buildOrder(server, lv, civ, age, have, sites, vils, mine, secs);
+        netherPortals(server, lv, civ, mine, vils.size());
         research(server, civ, age, have, vils, mine, secs, now);
         witches(server, lv, mine, witches);
         military(server, lv, civ, age, mine, army, secs, vils.size());
@@ -394,6 +395,17 @@ public final class AiBrain {
         order.add(new Step(Building.SIEGE_WORKSHOP, level.maxSiege() > 0 ? 1 : 0, 20));
         order.add(new Step(Building.UNIVERSITY, level == AiLevel.EASY ? 0 : 1, 22));
         order.add(new Step(Building.STABLE, level == AiLevel.HARD ? 2 : 1, 26));
+        // v671: phe Nether (lọc theo civ.has nên phe khác bỏ qua): Storehouse cạnh gỗ rồi cạnh vàng, Military Portal (xây Basic Portal rồi biến đổi),
+        // công trình mở khoá đơn vị (Hoglin Stable, Flame Spire, Fortress), Nether House (nghiên cứu dân), Dark Tower phòng thủ.
+        order.add(new Step(Building.PORTAL, 1, 4));
+        order.add(new Step(Building.PORTAL, 2, 8));
+        order.add(new Step(Building.PORTAL_MILITARY, 1, 9));
+        order.add(new Step(Building.HOGLIN_STABLE, 1, 14));
+        order.add(new Step(Building.FLAME_SPIRE, 1, 16));
+        order.add(new Step(Building.NETHER_HOUSE, level == AiLevel.EASY ? 0 : 1, 16));
+        order.add(new Step(Building.PORTAL_MILITARY, level.barracks(), 18));
+        order.add(new Step(Building.DARK_TOWER, level == AiLevel.HARD ? 2 : level == AiLevel.NORMAL ? 1 : 0, 20));
+        order.add(new Step(Building.FORTRESS, level == AiLevel.EASY ? 0 : 1, 22));
         for (Step s : order) {
             if (s.count() <= 0 || vils.size() < s.minVillagers()) continue;
             Building b = s.b();
@@ -403,6 +415,13 @@ public final class AiBrain {
             if (req != null && have.getOrDefault(req.id, 0) <= 0) continue;
             int count = have.getOrDefault(b.core.id, 0);
             for (ConstructionSiteBlockEntity cs : sites) if (cs.building() == b) count++;
+            if (b == Building.PORTAL_MILITARY) {                                // Nether: Military Portal = Basic Portal biến đổi; Basic Portal đang chờ cũng tính
+                count += have.getOrDefault(Building.PORTAL_BASIC.core.id, 0);
+                for (ConstructionSiteBlockEntity cs : sites) if (cs.building() == Building.PORTAL_BASIC) count++;
+                if (count >= s.count()) continue;
+                if (place(server, lv, civ, Building.PORTAL_BASIC, home, 9, 30)) return;
+                return;
+            }
             if (count >= s.count()) continue;
             if (b == Building.STABLE && !trainsAnything(civ, AreaKind.STABLE) && have.getOrDefault(AreaKind.BLACKSMITH.id, 0) > 0) continue;  // Horde: Stable không ra lính
             BlockPos near = home;
@@ -413,9 +432,29 @@ public final class AiBrain {
                 if (g == null) continue;
                 near = g; minR = 4; maxR = 12;
             }
+            if (b == Building.PORTAL) {                                          // Nether Storehouse: cái đầu cạnh rừng, cái sau cạnh mỏ vàng
+                BlockPos d = farDeposit(lv, count == 0 ? ResourceType.WOOD : ResourceType.GOLD);
+                if (d == null) continue;
+                near = d; minR = 4; maxR = 12;
+            }
             if (b == Building.MILL) { BlockPos f = AutoWork.nearestDeposit(lv, home, ResourceType.FOOD); if (f != null) { near = f; minR = 4; maxR = 12; } }
             if (place(server, lv, civ, b, near, minR, maxR)) return;             // mỗi lượt đặt một công trình
             return;                                                             // chưa đủ tiền / chưa có chỗ: giữ thứ tự, chờ lượt sau
+        }
+    }
+
+    /** v671 (Nether): Basic Portal xây xong thì biến đổi: đủ Military Portal theo số dân trước (cần thêm gỗ), còn lại thành Civilian Portal (+8 dân thay +4). */
+    private void netherPortals(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, List<OwnedBlockEntity> mine, int vils) {
+        if (civ == null || !civ.has(Building.PORTAL_BASIC.id)) return;
+        int military = 0;
+        for (OwnedBlockEntity be : mine) if (be.getKind() == AreaKind.PORTAL_MILITARY) military++;
+        int wantMil = vils < 9 ? 0 : vils < 18 ? 1 : level.barracks();
+        for (OwnedBlockEntity be : mine) {
+            if (be.getBuilding() != Building.PORTAL_BASIC) continue;
+            Building to = military < wantMil ? Building.PORTAL_MILITARY : Building.PORTAL_BLUE;
+            String err = com.aoe2mod.building.PortalTransform.apply(lv, be.getBlockPos(), id, to);
+            if (err == null) { note("portal -> " + to.id); if (to == Building.PORTAL_MILITARY) military++; }
+            return;                                                             // mỗi lượt một cổng (thiếu gỗ thì chờ, không đổi sang Civilian)
         }
     }
 
@@ -546,7 +585,8 @@ public final class AiBrain {
 
     private static boolean isEco(Tech t) {
         AreaKind k = t.building();
-        return k == AreaKind.LUMBER_CAMP || k == AreaKind.MINING_CAMP || k == AreaKind.MILL || k == AreaKind.TOWN_CENTER || k == AreaKind.MARKET;
+        return k == AreaKind.LUMBER_CAMP || k == AreaKind.MINING_CAMP || k == AreaKind.MILL || k == AreaKind.TOWN_CENTER || k == AreaKind.MARKET
+                || k == AreaKind.PORTAL || k == AreaKind.NETHER_HOUSE;                      // v671: kinh tế Nether
     }
 
     // ------------------------------------------------------------------ Witch (The Horde)
@@ -583,6 +623,7 @@ public final class AiBrain {
                 for (TrainRecipe r : TrainRecipe.forKind(be.getKind())) {
                     if (r.id().equals("villager") || r.id().equals("trade_cart")) continue;
                     if (civ != null && !civ.has(r.id()) || r.minAge() > age) continue;
+                    if (TrainRecipe.needsTech(be.getKind(), r.id(), PlayerTechData.get(server).techs(id))) continue;   // v671: đơn vị chưa mở khoá (Ghast, Wither Skeleton, Hoglin Rider, Spider Jockey)
                     boolean isSiege = isSiegeId(r.id());
                     if (isSiege && siege >= level.maxSiege()) continue;
                     opts.add(r);

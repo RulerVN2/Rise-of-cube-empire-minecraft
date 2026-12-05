@@ -3056,3 +3056,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Đổi tên cho khỏi lẫn: Portal nộp tài nguyên -> Nether Storehouse; Portal trơn -> Basic Portal (còn Central / Military / Civilian Portal).
 - AI phe Nether không xây House của người nữa (houses() luôn đặt Building.HOUSE, mẫu nhà cũ nhất của mod): nhà theo phe (Basic Portal), place() bỏ công trình phe không có và kiểm luật nền Nether. GameTest aiHouseMatchesCiv.
 - Nether bỏ "house", "lumber_camp" khỏi danh sách phe (sót từ v616): đây là lý do Piglin xây được House kiểu cũ (cả người chơi lẫn AI).
+
+## v671
+- AI phe Nether (Easy / Normal / Hard dùng chung AiLevel): Nether Storehouse cạnh rừng rồi cạnh mỏ vàng, Basic Portal (nhà) và biến đổi: đủ Military Portal theo số dân (1 khi >= 9 dân, level.barracks() khi >= 18) trước, còn lại thành Civilian Portal; Hoglin Stable, Flame Spire, Nether House (Normal+), Dark Tower (Normal 1, Hard 2), Fortress (Normal+). Nghiên cứu kinh tế ở Storehouse / Nether House; không chọn đơn vị chưa mở khoá. GameTest aiPlaysNether.

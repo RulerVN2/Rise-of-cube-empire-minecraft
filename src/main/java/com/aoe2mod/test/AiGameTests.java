@@ -100,7 +100,7 @@ public class AiGameTests {
         PlayerTechData.clear(s, o);
         com.aoe2mod.pop.PopData.setCapOverride(s, o, 0);
         BlockPos core = h.absolutePos(new BlockPos(cx, 1, cz));
-        BuildingPlacement.buildInstantly(h.getLevel(), core, Building.TOWN_CENTER, Rotation.NONE, o, color);
+        BuildingPlacement.buildInstantly(h.getLevel(), core, civ.equals("nether") ? Building.CENTRAL_PORTAL : Building.TOWN_CENTER, Rotation.NONE, o, color);   // v671: Nether mở vùng Nether
         for (int i = 0; i < vils; i++)
             OwnedBlockEntity.spawnAtFor(h.getLevel(), h.absolutePos(new BlockPos(cx - 3 + i % 6, 1, cz + 8 + i / 6)), o, "villager", null);
         for (ResourceType t : ResourceType.values()) Economy.add(s, o, t, res - Economy.get(s, o, t));
@@ -149,6 +149,8 @@ public class AiGameTests {
             h.assertTrue(buildings(h, o) >= 3, civ + ": AI chưa xây xong đủ 3 công trình (" + buildings(h, o) + ")" + log);
             h.assertTrue(!td.techs(o).isEmpty() || td.age(o) > 0, civ + ": AI chưa nghiên cứu gì" + log);
             h.assertTrue(!army(h, o).isEmpty(), civ + ": AI chưa luyện quân" + log);
+            if (civ.equals("nether")) h.assertTrue(AreaRegistry.coresOf(h.getLevel(), o).stream().anyMatch(be -> be.getKind() == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY && BuildingHealth.isBuilding(be)),
+                    "nether: AI chưa có Military Portal" + log);
             if (civ.equals("horde")) h.assertTrue(army(h, o).stream().anyMatch(u -> u.getUnit().tags.contains("witch")), "horde: AI chưa luyện Witch để hút vàng" + log);
         });
     }
@@ -161,6 +163,10 @@ public class AiGameTests {
 
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)
     public static void aiPlaysHorde(GameTestHelper h) { plays(h, "horde"); }
+
+    /** v671: AI phe Nether: Storehouse, Basic Portal -> Military Portal, luyện quân Nether. */
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 4800)
+    public static void aiPlaysNether(GameTestHelper h) { plays(h, "nether"); }
 
     // ------------------------------------------------------------------ tấn công: gom quân, đi theo đội hình, phá công trình địch
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 3000)
