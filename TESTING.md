@@ -3069,3 +3069,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v681: bấm công trình của mình bất kỳ (kể cả nhà, trại gỗ / mỏ, Mill, Nether House: trước đây server chỉ mở menu cho công trình huấn luyện / tháp / tường / cổng nên bấm không thấy gì) sẽ chọn nó: hiện thanh máu lơ lửng + bảng tên và máu hiện / tối đa ở giữa phía trên (như RoN); rê chuột lên công trình cũng hiện thanh máu. HitboxSync.Box có thêm hp, max, id. Chưa kiểm trong game: vị trí bảng so với thanh tài nguyên.
 
 - v682 (theo RoN HealthBarClientEvents): rê chuột lên công trình bất kỳ chủ hiện thanh máu lơ lửng, bấm công trình địch hiện bảng máu; màu thanh máu chuyển liên tục xanh → vàng → đỏ. Chưa làm: RoN còn phá dần từng khối khi công trình mất máu (mod này giữ cách khói / lửa rồi sập một lần vì sửa chữa chưa dựng lại được khối). Chưa kiểm trong game.
+
+- v683: công trình mất máu thì mất dần từng khối ở mặt ngoài (BuildingHealth.crumble, tối đa 55% số khối khi máu về 0, sập hẳn như cũ); tường / cổng không đổi. Hiện mod chưa có chức năng sửa chữa nên khối đã mất không dựng lại. Chưa kiểm trong game: tốc độ rụng khối với từng vũ khí công thành, tải khi nhiều tên bắn cùng lúc.

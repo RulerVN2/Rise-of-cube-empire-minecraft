@@ -241,6 +241,33 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v683: công trình mất máu thì mất dần từng khối (như RoN), chưa sập khi còn máu. */
+    @GameTest(template = "empty")
+    public static void buildingCrumblesGradually(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(7);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(11, 1, 11)), com.aoe2mod.building.Building.BARRACKS,
+                net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        com.aoe2mod.block.OwnedBlockEntity core = null;
+        for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
+        h.assertTrue(core != null, "không thấy lõi Barracks");
+        net.minecraft.world.phys.AABB box = core.hitbox();
+        int before = solid(h, box);
+        com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.4F, null);
+        int after = solid(h, box);
+        h.assertTrue(core.getHp() > 0F && !core.isRemoved(), "công trình chưa được sập ở 60% máu");
+        h.assertTrue(after < before, "mất 40% máu phải mất bớt khối: " + before + " -> " + after);
+        h.assertTrue(after > before / 2, "chưa được phá quá nửa số khối");
+        h.succeed();
+    }
+
+    private static int solid(GameTestHelper h, net.minecraft.world.phys.AABB box) {
+        int n = 0;
+        for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)
+            for (int z = (int) Math.floor(box.minZ); z < box.maxZ; z++) if (!h.getLevel().getBlockState(new BlockPos(x, y, z)).isAir()) n++;
+        return n;
+    }
+
     /** v679: Llama (Human Stable, khạc nhổ) và Camel Rider (Nomad Stable) có chỉ số, công thức huấn luyện, giới hạn phe và đạn đồng bộ xa. */
     @GameTest(template = "empty")
     public static void llamaAndCamelRider(GameTestHelper h) {

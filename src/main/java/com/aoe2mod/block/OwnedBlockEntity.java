@@ -41,6 +41,10 @@ public class OwnedBlockEntity extends BlockEntity {
     public int gateMode;           // v300: cổng — 0 = tự động, 1 = giữ mở, 2 = giữ đóng
     public boolean defLogged;     // v287: chẩn đoán, chỉ ghi log lần bắn đầu tiên
 
+    /** v683: số khối thân công trình (tính lần đầu bị đánh, không lưu) và phần khối còn "nợ" chưa phá, để phá dần từng khối theo máu mất (như RoN). */
+    public int blockTotal;
+    public float blockDebt;
+
     public float getHp() {
         float max = getMaxHp();
         return hp < 0F ? max : Math.min(hp, max);

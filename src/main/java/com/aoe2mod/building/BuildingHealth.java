@@ -199,7 +199,59 @@ public final class BuildingHealth {
             collapse(level, be);
             return true;
         }
+        crumble(level, be, amount);
         be.setHp(hp);
+        return false;
+    }
+
+    /** Phần khối thân tối đa bị phá khi máu về 0 (RoN: công trình sập khi còn ~nửa số khối). */
+    private static final float CRUMBLE_MAX = 0.55F;
+
+    /**
+     * v683 (như RoN destroyRandomBlocks): mất máu thì mất dần từng khối ngẫu nhiên ở mặt ngoài công trình, tỉ lệ với máu mất,
+     * để nhìn thấy công trình tan rã trước khi sập. Tường / cổng giữ nguyên (chỉ sập một lần).
+     */
+    private static void crumble(ServerLevel level, OwnedBlockEntity be, float amount) {
+        if (be.getKind().isWall() || be.getKind().isGate()) return;
+        AABB box = be.hitbox();
+        if (box == null) return;
+        BlockPos core = be.getBlockPos();
+        if (be.blockTotal <= 0) {
+            int n = 0;
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)
+                for (int z = (int) Math.floor(box.minZ); z < box.maxZ; z++) if (crumbly(level.getBlockState(q.set(x, y, z)), q, core)) n++;
+            be.blockTotal = Math.max(1, n);
+        }
+        be.blockDebt += CRUMBLE_MAX * be.blockTotal * amount / Math.max(1F, be.getMaxHp());
+        int k = (int) be.blockDebt;
+        if (k <= 0) return;
+        be.blockDebt -= k;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int removed = 0;
+        for (int tries = 0; tries < k * 40 + 40 && removed < k; tries++) {
+            int x = (int) Math.floor(box.minX + level.random.nextDouble() * box.getXsize());
+            int z = (int) Math.floor(box.minZ + level.random.nextDouble() * box.getZsize());
+            int y = (int) Math.floor(box.maxY - 1 - Math.pow(level.random.nextDouble(), 2.0D) * box.getYsize());      // ưu tiên phần trên (mái, tường cao)
+            p.set(x, y, z);
+            BlockState st = level.getBlockState(p);
+            if (!crumbly(st, p, core) || !exposed(level, p)) continue;
+            if (level.random.nextInt(3) == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), x + 0.5D, y + 0.5D, z + 0.5D, 6, 0.3D, 0.3D, 0.3D, 0.08D);
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+            removed++;
+        }
+    }
+
+    private static boolean crumbly(BlockState st, BlockPos p, BlockPos core) {
+        return !st.isAir() && !p.equals(core) && !st.is(Blocks.BEDROCK) && !st.is(Blocks.BARRIER) && !(st.getBlock() instanceof com.aoe2mod.block.OwnedBlock)
+                && st.getFluidState().isEmpty();
+    }
+
+    private static boolean exposed(ServerLevel level, BlockPos p) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            BlockPos n = p.relative(d);
+            if (!level.getBlockState(n).isSolidRender(level, n)) return true;
+        }
         return false;
     }
 
