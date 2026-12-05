@@ -433,6 +433,19 @@ public class CommandScreen extends Screen {
             {
                 villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0, 22, "stop", Component.translatable("gui.aoe2.panel.stop"),
                         Component.translatable("gui.aoe2.panel.stop.tip"), b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1))));
+                // v685 (như RoN): Call to Arms, Back to Work, bật/tắt tự sửa
+                Object[][] extra = {
+                        {Items.IRON_SWORD, "calltoarms", ModNetwork.GroupOrder.CALL_TO_ARMS},
+                        {Items.IRON_PICKAXE, "backtowork", ModNetwork.GroupOrder.BACK_TO_WORK},
+                        {Items.ANVIL, "autorepair", ModNetwork.GroupOrder.AUTOREPAIR}};
+                int ey = y0 + 24;
+                for (Object[] ex : extra) {
+                    final int act = (Integer) ex[2];
+                    villagerWidgets.add(addRenderableWidget(new IconButton(vx, ey, 22, 22, new ItemStack((net.minecraft.world.item.Item) ex[0]),
+                            Component.translatable("gui.aoe2.panel." + ex[1]), Component.translatable("gui.aoe2.panel." + ex[1]),
+                            Component.translatable("gui.aoe2.panel." + ex[1] + ".tip"), b -> send(act, BlockPos.ZERO, -1))));
+                    ey += 24;
+                }
             }
         }
         if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng
@@ -1466,8 +1479,8 @@ public class CommandScreen extends Screen {
             send(ModNetwork.GroupOrder.GATHER, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (villagers && ownSiteAt(o, end, blockDist) != null) {
-            BlockPos core = ownSiteAt(o, end, blockDist);                 // bấm vào nền công trường: dân làng tới xây
-            send(ModNetwork.GroupOrder.GATHER, core, -1);
+            BlockPos core = ownSiteAt(o, end, blockDist);                 // bấm vào nền công trường: dân làng tới xây (Shift = xếp hàng làm sau)
+            send(hasShiftDown() ? ModNetwork.GroupOrder.GATHER_QUEUE : ModNetwork.GroupOrder.GATHER, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (!villagers && (selectedHasSiege() || selectedHasEngineer()) && enemyBuildingAt(o, end, blockDist) != null) {
             com.aoe2mod.network.HitboxSync.Box bx = enemyBuildingAt(o, end, blockDist);

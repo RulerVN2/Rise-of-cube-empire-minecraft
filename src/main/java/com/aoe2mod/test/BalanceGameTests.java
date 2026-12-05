@@ -283,6 +283,38 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v685: nhóm đi chung chậm theo người chậm nhất; dân rảnh tự đi sửa công trình hư. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void groupPaceAndAutoRepair(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        var fast = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("knight")).get(), new BlockPos(2, 1, 2));
+        var slow = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("swordman")).get(), new BlockPos(2, 1, 4));
+        var pace = new com.aoe2mod.entity.GroupPace(java.util.List.of(fast, slow), h.absolutePos(new BlockPos(20, 1, 3)));
+        double mf = pace.multiplier(fast), ms = pace.multiplier(slow);
+        h.assertTrue(mf < 0.99D && mf > 0.5D, "ky binh phải chậm theo lính bộ: " + mf);
+        h.assertTrue(ms > 0.99D, "người chậm nhất đi hết tốc độ: " + ms);
+
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(9);
+        com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(14, 1, 14)), com.aoe2mod.building.Building.BARRACKS,
+                net.minecraft.world.level.block.Rotation.NONE, owner, 0);
+        com.aoe2mod.block.OwnedBlockEntity core = null;
+        for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
+        h.assertTrue(core != null, "không thấy lõi Barracks");
+        com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.3F, null);
+        final var target = core;
+        final int lostBefore = core.lostPos.size();
+        h.assertTrue(lostBefore > 0, "phải mất khối");
+        com.aoe2mod.entity.VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(8, 1, 8));
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        v.saveWithoutId(tag);
+        tag.putUUID("Owner", owner);
+        v.load(tag);
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(target.lostPos.size() < lostBefore, "dân rảnh phải tự sửa: " + lostBefore + " -> " + target.lostPos.size());
+            h.succeed();
+        });
+    }
+
     private static int solid(GameTestHelper h, net.minecraft.world.phys.AABB box) {
         int n = 0;
         for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) for (int y = (int) Math.floor(box.minY); y < box.maxY; y++)

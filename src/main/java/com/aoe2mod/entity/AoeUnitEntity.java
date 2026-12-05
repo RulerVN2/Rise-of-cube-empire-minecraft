@@ -842,6 +842,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     @Nullable private net.minecraft.core.BlockPos rally;
+    /** v685: nhóm đang đi chung (null = đi riêng). */
+    @Nullable public GroupPace pace;
 
     @Nullable public net.minecraft.core.BlockPos getRally() { return rally; }
 

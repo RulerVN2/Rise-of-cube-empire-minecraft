@@ -65,7 +65,8 @@ public class BuildSiteGoal extends Goal {
         if (site == null || !(villager.level() instanceof ServerLevel level)) return;
         if (!(level.getBlockEntity(site) instanceof ConstructionSiteBlockEntity be) || be.isFinished()) {
             if (++lost > 20) {                                      // công trình xong (hoặc bị hủy): như AoE2, tự sang công trường chưa xong gần nhất, không thì trở lại việc cũ
-                BlockPos next = nextSite(level);
+                BlockPos next = villager.buildQueue.poll();             // v685: công trường xếp hàng (Shift) trước, rồi mới tới công trường gần nhất
+                if (next == null) next = nextSite(level);
                 villager.setBuildSite(next);
                 lost = 0;
             }

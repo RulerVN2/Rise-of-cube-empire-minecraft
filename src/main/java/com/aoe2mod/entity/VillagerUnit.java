@@ -187,6 +187,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (farmPlot != null) tag.putLong("FarmPlot", farmPlot.asLong());
         if (workSite != null) tag.putLong("WorkSite", workSite.asLong());
         if (buildSite != null) tag.putLong("BuildSite", buildSite.asLong());
+        tag.putBoolean("AutoRepair", autoRepair);
         if (carriedType != null) tag.putInt("CarriedType", carriedType.ordinal());
     }
 
@@ -202,6 +203,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         farmPlot = tag.contains("FarmPlot") ? BlockPos.of(tag.getLong("FarmPlot")) : null;
         workSite = tag.contains("WorkSite") ? BlockPos.of(tag.getLong("WorkSite")) : null;
         buildSite = tag.contains("BuildSite") ? BlockPos.of(tag.getLong("BuildSite")) : null;
+        autoRepair = !tag.contains("AutoRepair") || tag.getBoolean("AutoRepair");
         carriedType = tag.contains("CarriedType") ? ResourceType.values()[tag.getInt("CarriedType")] : null;
         updateCarryVisual();
     }
@@ -318,6 +320,27 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     public void setWorkSite(@Nullable BlockPos pos) { this.workSite = pos; if (pos != null) { manualMove = false; repairTarget = null; } }
+
+    /** v685: tự đi sửa công trình hư khi rảnh (như RoN autocast repair); lưu cùng dân. */
+    public boolean autoRepair = true;
+    /** v685: hàng đợi công trường (Shift + chuột phải); không lưu. */
+    public final java.util.ArrayDeque<BlockPos> buildQueue = new java.util.ArrayDeque<>();
+
+    /** Dân rảnh tự tìm công trình hư của mình trong 24 block để sửa. */
+    private void autoRepairTick() {
+        if (!autoRepair || tickCount % 40 != 7 || getProfession() != Profession.IDLE || repairTarget != null || buildSite != null || workSite != null) return;
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        UUID owner = getOwnerUUID().orElse(null);
+        if (owner == null) return;
+        BlockPos best = null;
+        double bd = 24.0D * 24.0D;
+        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.coresOf(sl, owner)) {
+            if (!com.aoe2mod.building.BuildingHealth.needsRepair(be)) continue;
+            double d = be.getBlockPos().distSqr(blockPosition());
+            if (d < bd) { bd = d; best = be.getBlockPos(); }
+        }
+        if (best != null) setRepairTarget(best);
+    }
 
     /** v684: lõi công trình đang được lệnh sửa (RTS); không lưu. */
     @Nullable private BlockPos repairTarget;
@@ -539,6 +562,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));
         if (this.tickCount % 40 == 3) { trackPop(); refreshEcon(); }
         if (this.tickCount % 5 == 0) refreshTool();
+        autoRepairTick();
     }
 
     @Override

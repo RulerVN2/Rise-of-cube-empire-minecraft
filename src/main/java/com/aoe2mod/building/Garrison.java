@@ -204,6 +204,18 @@ public final class Garrison {
         return n;
     }
 
+    /** v685 (Back to Work): chỉ thả dân làng ra, lính ở lại; dân trở lại nghề cũ vì dữ liệu nghề được lưu cùng. */
+    public static int releaseVillagers(ServerLevel level, OwnedBlockEntity be) {
+        int n = 0;
+        for (CompoundTag t : new ArrayList<>(be.garrison.list())) {
+            if (!t.getString("id").endsWith(":villager")) continue;
+            BlockPos at = BuildingExits.exitFor(level, be.getBlockPos(), be.getKind());
+            if (unpack(level, t, Vec3.atBottomCenterOf(at)) != null) { n++; be.garrison.list().remove(t); }
+        }
+        if (n > 0) { be.garrisonChanged(); level.playSound(null, be.getBlockPos(), SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1.0F); }
+        return n;
+    }
+
     /** Cho `m` lên xe ram `ram`. */
     public static boolean board(ServerLevel level, AoeUnitEntity ram, Mob m) {
         int cap = ramCapacity(ram.getUnit().id);

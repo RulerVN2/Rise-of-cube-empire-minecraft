@@ -247,6 +247,8 @@ public final class ModNetwork {
         public static final int ATTACK = 30;
         /** Chuột phải của camera RTS: dân làng tới làm việc ở pos (hoặc săn targetId), lính chỉ đi tới pos. */
         public static final int GATHER = 31;
+        /** v685: Call to Arms (dân vào Town Center gần nhất), Back to Work (thả dân ra), bật/tắt tự sửa, Shift + chuột phải công trường = xếp hàng xây. */
+        public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42;
         /** Lệnh cho vũ khí công thành đánh công trình kẻ thù có lõi ở pos (lính khác chỉ đi tới gần). */
         public static final int ATTACK_BUILDING = 32;
         /** Dân làng đang chọn đem tài nguyên đang mang về kho gần nhất (RoN: D). */
@@ -370,6 +372,42 @@ public final class ModNetwork {
                         sent++;
                     }
                     p.displayClientMessage(Component.translatable(sent == 0 ? "message.aoe2.garrison.none" : "message.aoe2.garrison.go", sent), true);
+                    return;
+                }
+                if (m.action == GATHER_QUEUE) {
+                    if (!villagers.isEmpty()) assignBuild(p, villagers, m.pos, true);
+                    return;
+                }
+                if (m.action == AUTOREPAIR) {
+                    boolean on = !villagers.get(0).autoRepair;
+                    for (com.aoe2mod.entity.VillagerUnit v : villagers) v.autoRepair = on;
+                    p.displayClientMessage(Component.translatable(on ? "message.aoe2.autorepair.on" : "message.aoe2.autorepair.off"), true);
+                    return;
+                }
+                if (m.action == CALL_TO_ARMS || m.action == BACK_TO_WORK) {
+                    if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+                    java.util.List<com.aoe2mod.block.OwnedBlockEntity> tcs = new java.util.ArrayList<>();
+                    for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.coresOf(sl, p.getUUID()))
+                        if (be.getKind() == com.aoe2mod.economy.AreaKind.TOWN_CENTER && com.aoe2mod.building.BuildingHealth.isBuilding(be)) tcs.add(be);
+                    if (m.action == BACK_TO_WORK) {
+                        int out = 0;
+                        for (com.aoe2mod.block.OwnedBlockEntity be : tcs) out += com.aoe2mod.building.Garrison.releaseVillagers(sl, be);
+                        p.displayClientMessage(Component.translatable("message.aoe2.backtowork", out), true);
+                        return;
+                    }
+                    java.util.Map<com.aoe2mod.block.OwnedBlockEntity, Integer> free = new java.util.HashMap<>();
+                    for (com.aoe2mod.block.OwnedBlockEntity be : tcs) free.put(be, com.aoe2mod.building.Garrison.capacity(be.getKind()) - be.garrison.size());
+                    int sent = 0;
+                    for (com.aoe2mod.entity.VillagerUnit v : villagers) {
+                        com.aoe2mod.block.OwnedBlockEntity best = null;
+                        for (com.aoe2mod.block.OwnedBlockEntity be : tcs)
+                            if (free.get(be) > 0 && (best == null || be.getBlockPos().distSqr(v.blockPosition()) < best.getBlockPos().distSqr(v.blockPosition()))) best = be;
+                        if (best == null) break;
+                        free.merge(best, -1, Integer::sum);
+                        v.orderGarrison(best.getBlockPos(), -1, v.tickCount + 1200);
+                        sent++;
+                    }
+                    p.displayClientMessage(Component.translatable(sent == 0 ? "message.aoe2.garrison.none" : "message.aoe2.calltoarms", sent), true);
                     return;
                 }
                 if (m.action == UNGARRISON) {
@@ -567,14 +605,23 @@ public final class ModNetwork {
         }
 
         private static boolean assignBuild(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos) {
+            return assignBuild(p, villagers, pos, false);
+        }
+
+        /** queue = true (Shift): dân đang xây thì nhớ công trường này làm tiếp sau, không đang xây thì đi luôn. */
+        private static boolean assignBuild(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos, boolean queue) {
             net.minecraft.core.BlockPos site = com.aoe2mod.economy.AreaRegistry.siteNear(p.level(), pos, p.getUUID());
             if (site == null) return false;
             for (com.aoe2mod.entity.VillagerUnit v : villagers) {
+                if (queue && v.getBuildSite() != null) {
+                    if (!site.equals(v.getBuildSite()) && !v.buildQueue.contains(site) && v.buildQueue.size() < 16) v.buildQueue.add(site);
+                    continue;
+                }
                 v.setWorkSite(null);
                 v.setBuildSite(site);
                 v.getNavigation().stop();
             }
-            p.displayClientMessage(Component.translatable("message.aoe2.building.crew", villagers.size()), true);
+            p.displayClientMessage(Component.translatable(queue ? "message.aoe2.building.queued" : "message.aoe2.building.crew", villagers.size()), true);
             return true;
         }
     }

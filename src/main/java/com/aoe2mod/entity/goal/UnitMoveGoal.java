@@ -62,6 +62,7 @@ public class UnitMoveGoal extends Goal {
         }
         if (d < bestD - 0.25D) { bestD = d; noProgress = 0; } else noProgress++;
         var nav = unit.getNavigation();
+        if (unit.pace != null && !unit.isAirUnit() && !unit.isShip() && !nav.isDone()) nav.setSpeedModifier(speed * unit.pace.multiplier(unit));
         sinceRepath++;
         boolean need = !r.equals(pathFor) || (nav.isDone() && sinceRepath > 5) || noProgress > 40;
         if (!need) return;
@@ -73,7 +74,7 @@ public class UnitMoveGoal extends Goal {
         sinceRepath = 0;
         noProgress = 0;
         legD = d;
-        boolean ok = nav.moveTo(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, speed);
+        boolean ok = nav.moveTo(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, unit.pace != null && !unit.isAirUnit() && !unit.isShip() ? speed * unit.pace.multiplier(unit) : speed);
         fails = ok ? 0 : fails + 1;
         if (fails > 6) unit.setCommand(UnitCommand.IDLE);
     }
