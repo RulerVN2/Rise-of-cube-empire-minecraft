@@ -36,14 +36,25 @@ public class AirMoveControl extends MoveControl {
                 vz = dz / d * sp;
             }
         }
+        // v680: nhìn trước theo hướng bay (và quanh thân) lấy mặt đất cao nhất, để leo lên TRƯỚC khi tới tường công trình
+        // (trước đây chỉ đo ngay dưới chân nên Airship / Gyrodyne đâm vào mái và tường rồi kẹt thấp hơn công trình).
         double ground = this.mob.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(this.mob.getX()), Mth.floor(this.mob.getZ()));
-        double want = ground + HOVER;
+        double sp2 = Math.sqrt(vx * vx + vz * vz);
+        double hx = sp2 > 0.005D ? vx / sp2 : 0.0D, hz = sp2 > 0.005D ? vz / sp2 : 0.0D;
+        for (int k = 1; k <= 4; k++) {
+            double ax = this.mob.getX() + hx * k * 1.5D, az = this.mob.getZ() + hz * k * 1.5D;
+            ground = Math.max(ground, this.mob.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)));
+        }
+        double r = this.mob.getBbWidth() * 0.5D + 0.5D;
+        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2)
+            ground = Math.max(ground, this.mob.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(this.mob.getX() + sx * r), Mth.floor(this.mob.getZ() + sz * r)));
+        double want = ground + (this.mob instanceof AoeUnitEntity b && b.getUnit().tags.contains("bomber") ? HOVER + 2.0D : HOVER);   // Airship cao hơn một chút để thấy rõ Pillager lái
         if (this.mob instanceof AoeUnitEntity u && !u.getUnit().isRanged() && u.getTarget() != null) {      // không quân cận chiến (Phantom): lao xuống ngang mục tiêu khi tới gần để đánh được
             var t = u.getTarget();
             double tx = t.getX() - u.getX(), tz = t.getZ() - u.getZ();
             if (tx * tx + tz * tz < 100.0D) want = t.getY() + 0.3D;
         }
-        double vy = Mth.clamp((want - this.mob.getY()) * 0.2D, -0.25D, 0.25D);
+        double vy = Mth.clamp((want - this.mob.getY()) * 0.25D, -0.25D, this.mob.getY() < want - 1.0D ? 0.5D : 0.25D);   // leo nhanh hơn khi đang thấp hơn độ cao cần
         this.mob.setNoGravity(true);
         this.mob.setDeltaMovement(vx, vy, vz);
     }

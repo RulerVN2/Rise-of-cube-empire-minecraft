@@ -43,7 +43,7 @@ Mẫu công trình của ba phe (`data/aoe2/buildings/*.json`) do chủ dự án
 - v584: texture `iron_warhammer` (làm `brute_warhammer` cho Zombie Brute) và bảng hiển thị của model `warhammer`.
 
 ## Pillager lumberjack (Nomad Slave skin)
-- "Pillager lumberjack" by бобер (bober), https://skfb.ly/pzIYE, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Texture remapped onto the vanilla Villager UV layout (`slave_lumberjack_skin.png`).
+- "Pillager lumberjack" by бобер (bober), https://skfb.ly/pzIYE, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Texture remapped onto the vanilla Villager UV layout (`slave_lumberjack_skin.png`); v680: missing face / arms repainted by `tools/fix_slave_skin.py`.
 
 ## Elves (skin)
 - "Rich's Races: Wood Elves" (mod của richcareylol, GPLv3 theo trang CurseForge, tác giả cho phép dùng lại texture trong mod, đề nghị ghi công và gửi link khi phát hành): skin `woodelf_male_2` (đã đổi tay slim sang tay thường) làm `elf_warden.png`. Texture của họ được chỉnh từ hai skin của tunatotumble (https://www.planetminecraft.com/skin/elf-d-6157060/) và leawyantha (https://www.minecraftskins.com/skin/22652895/wood-elf/).

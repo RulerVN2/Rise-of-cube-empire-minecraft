@@ -40,8 +40,8 @@ public class AirshipRenderer extends MobRenderer<AoeUnitEntity, AirshipModel> {
                                float partial, float age, float yaw, float pitch) {
                 if (e.isInvisible()) return;
                 pose.pushPose();
-                pose.translate(0.0F, -0.12F, 0.59F);
-                pose.scale(0.5F, 0.5F, 0.5F);
+                pose.translate(0.0F, -0.30F, 0.59F);          // v680: nâng và phóng to để thấy rõ Pillager lái
+                pose.scale(0.66F, 0.66F, 0.66F);
                 pilot.renderToBuffer(pose, buf.getBuffer(RenderType.entityCutoutNoCull(PILLAGER)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
                 pose.popPose();
             }

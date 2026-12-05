@@ -115,7 +115,33 @@ public class VillagerGatherGoal extends Goal {
     }
 
     // ------------------------------------------------------------------ thu thập
+    /** v680 (như RoN "not targeted by another nearby worker"): khối mỗi thợ đang nhắm, để thợ khác chọn khối khác thay vì chen vào cùng một khối rồi kẹt. */
+    private static final java.util.Map<VillagerUnit, BlockPos> CLAIMS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private boolean ignoreClaims;
+    private net.minecraft.world.phys.Vec3 lastPos0;
+    private int stillTicks;
+
+    private int claimsOn(BlockPos pos) {
+        int n = 0;
+        synchronized (CLAIMS) {
+            for (var e : CLAIMS.entrySet()) if (e.getKey() != villager && pos.equals(e.getValue()) && e.getKey().isAlive()) n++;
+        }
+        return n;
+    }
+
     private void gather(Profession job, UUID owner) {
+        gather0(job, owner);
+        if (target == null) CLAIMS.remove(villager); else CLAIMS.put(villager, target);
+    }
+
+    private BlockPos findFree(BlockPos area, Profession job, int radius) {
+        ignoreClaims = false;
+        BlockPos r = findResource(area, job, radius);
+        if (r == null) { ignoreClaims = true; r = findResource(area, job, radius); ignoreClaims = false; }   // không còn khối trống: chấp nhận chung khối để khỏi ngồi chơi
+        return r;
+    }
+
+    private void gather0(Profession job, UUID owner) {
         if (target != null && !isValid(target, job)) { clearCrack(); target = null; workTicks = 0; }
         if (target == null) {
             if (job == Profession.FARMER && tendCenter != null) {                // đang chăm lúa: làm liên tục, không chờ nhịp tìm kiếm
@@ -133,10 +159,10 @@ public class VillagerGatherGoal extends Goal {
                 if (villager.getCarried() > 0) phase = Phase.DELIVER;
                 return;
             }
-            target = findResource(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
+            target = findFree(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
             if (target == null && plot == null && job != Profession.FARMER) {      // v614 (như RoN): hết tài nguyên quanh khu làm việc thì tự đi tìm khối cùng loại gần nhất, rộng dần
-                target = findResource(villager.blockPosition(), job, 20);
-                if (target == null) target = findResource(area, job, 32);
+                target = findFree(villager.blockPosition(), job, 20);
+                if (target == null) target = findFree(area, job, 32);
                 searchCooldown = target == null ? 60 : 30;
             }
             if (target == null) {
@@ -152,11 +178,20 @@ public class VillagerGatherGoal extends Goal {
             }
         }
         double distSq = villager.distanceToSqr(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-        double reach = job == Profession.GOLD_MINER || job == Profession.STONE_MINER ? 6.25D : 25.0D;   // v321: thợ mỏ đứng sát bãi vàng / đá (2,5 block)   // như RoN: làm việc trong vòng 5 block quanh khối (đứng ngoài vành lá của rừng)
+        double reach = job == Profession.GOLD_MINER || job == Profession.STONE_MINER ? 16.0D : 25.0D;   // v680: thợ mỏ làm trong 4 block (RoN 5) để không chen sát một khối
+           // v321: thợ mỏ đứng sát bãi vàng / đá (2,5 block)   // như RoN: làm việc trong vòng 5 block quanh khối (đứng ngoài vành lá của rừng)
         if (distSq > reach) {
             moveNear(target);
             workTicks = 0;
             villager.setActivity(VillagerUnit.ACT_MOVING, 0);
+            if (lastPos0 != null && villager.position().distanceToSqr(lastPos0) < 0.01D) {
+                if (++stillTicks > 80) {                             // v680: đứng im ~4 giây mà chưa tới (bị chen / kẹt): bỏ khối này một lúc, chọn khối khác (như RoN ticksStationaryWithTarget)
+                    blacklist.put(target, villager.level().getGameTime() + 300L);
+                    clearCrack(); target = null; stillTicks = 0; workTicks = 0; searchCooldown = 0;
+                    return;
+                }
+            } else stillTicks = 0;
+            lastPos0 = villager.position();
             if (villager.getNavigation().isDone() && ++stuckTicks > 40) {   // không tới được (vd. bãi cá quá xa bờ): bỏ qua một lúc
                 blacklist.put(target, villager.level().getGameTime() + 600L);
                 com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] villager #{} ({}) không tới được {} ({}) từ {}: bỏ qua 30 giây", villager.getId(), job, target, villager.level().getBlockState(target).getBlock(), villager.blockPosition());
@@ -353,6 +388,7 @@ public class VillagerGatherGoal extends Goal {
                     if (!isValid(p, job)) continue;
                     Long until = blacklist.get(p);
                     if (until != null && until > villager.level().getGameTime()) continue;
+                    if (!ignoreClaims && claimsOn(p) >= (villager.level().getBlockState(p).getBlock() instanceof DepositBlock ? 2 : 1)) continue;   // v680: một thợ một khối (bãi vàng tối đa 2)
                     double d = p.distSqr(villager.blockPosition());
                     if (d < bestD) {
                         bestD = d;

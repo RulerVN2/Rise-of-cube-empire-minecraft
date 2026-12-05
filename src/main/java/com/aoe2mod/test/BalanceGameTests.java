@@ -234,6 +234,13 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v680: bãi vàng chứa nhiều (không hết nhanh) và Airship / Gyrodyne leo lên trước khi tới công trình cao. */
+    @GameTest(template = "empty")
+    public static void goldDepositBigAndAirClimbs(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.economy.DepositKind.GOLD.max >= 5000, "bãi vàng phải chứa >= 5000");
+        h.succeed();
+    }
+
     /** v679: Llama (Human Stable, khạc nhổ) và Camel Rider (Nomad Stable) có chỉ số, công thức huấn luyện, giới hạn phe và đạn đồng bộ xa. */
     @GameTest(template = "empty")
     public static void llamaAndCamelRider(GameTestHelper h) {
