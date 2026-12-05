@@ -22,7 +22,7 @@ jobs:
         if: always()
         run: |
           f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
-          echo "log: $f"; echo "=== TEST HỎNG ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; echo "=== TỔNG ==="; [ -n "$f" ] && grep -a "farm refused\|GameTestServer\|GameTestBatchRunner\|LogTestReporter\|GameTestRunner\|GameTestInfo\|Test.*\(failed\|FAILED\)\|required\|optional" "$f" | tail -60 || true
+          echo "log: $f"; echo "=== NGUYÊN NHÂN CRASH ==="; grep -a -B2 -A12 "crashed\|Caused by\|Exception in\|ReportedException" "$f" | grep -av "DEBUG\|waitUntilNextTick\|initServer" | cut -c1-300 | head -50; echo "=== TEST HỎNG ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; echo "=== TỔNG ==="; [ -n "$f" ] && grep -a "farm refused\|GameTestServer\|GameTestBatchRunner\|LogTestReporter\|GameTestRunner\|GameTestInfo\|Test.*\(failed\|FAILED\)\|required\|optional" "$f" | tail -60 || true
       - name: Mod vũ khí - kiểm tra đã đồng bộ với mod chính
         if: always()
         run: python3 tools/sync_weapons_mod.py --check
