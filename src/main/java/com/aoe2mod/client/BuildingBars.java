@@ -18,6 +18,8 @@ import org.joml.Matrix4f;
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BuildingBars {
     private static final double RANGE = 110.0D;
+    /** v681 (như RoN): công trình đang chọn / đang trỏ chuột luôn hiện thanh máu, không chỉ khi bị hỏng. */
+    public static volatile net.minecraft.core.BlockPos selected;
 
     private BuildingBars() {}
 
@@ -33,7 +35,9 @@ public final class BuildingBars {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         boolean any = false;
         for (HitboxSync.Box b : list) {
-            if (b.site() || b.frac() >= 0.999F) continue;
+            if (b.site()) continue;
+            boolean pick = b.core().equals(selected) || b.core().equals(HitboxRenderer.hover);
+            if (b.frac() >= 0.999F && !pick) continue;
             Vec3 c = b.box().getCenter();
             if (c.distanceToSqr(cam) > RANGE * RANGE) continue;
             float hp = Math.max(0F, Math.min(1F, b.frac()));

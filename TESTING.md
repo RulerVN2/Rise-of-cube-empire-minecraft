@@ -3065,3 +3065,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v679: Llama (Human Stable, khạc nhổ bằng UnitSpit/LlamaSpit tầm 14) và Camel Rider (Nomad Stable, Vindicator cưỡi Camel). Chưa kiểm trong game: độ cao người ngồi trên Camel, tên bộ phận của ModelLayers.CAMEL trong QuadrupedUnitModel (thiếu bộ phận nào thì bỏ qua), vùng cắt UV mặt icon Camel/Llama.
 
 - v680: bãi vàng 10000 (hồi 1 / 20 tick); thợ mỏ chọn khối khác nhau (CLAIMS, bãi vàng tối đa 2 thợ), tầm làm việc 4 block, đứng im >4 giây thì đổi khối; AirMoveControl nhìn trước để leo qua công trình (Airship cao hơn 2 block); Pillager trên Airship phóng to; skin Slave vẽ lại mặt / tay; thêm model spawn egg / summon card cho Llama và Camel Rider. Chưa kiểm trong game.
+
+- v681: bấm công trình của mình bất kỳ (kể cả nhà, trại gỗ / mỏ, Mill, Nether House: trước đây server chỉ mở menu cho công trình huấn luyện / tháp / tường / cổng nên bấm không thấy gì) sẽ chọn nó: hiện thanh máu lơ lửng + bảng tên và máu hiện / tối đa ở giữa phía trên (như RoN); rê chuột lên công trình cũng hiện thanh máu. HitboxSync.Box có thêm hp, max, id. Chưa kiểm trong game: vị trí bảng so với thanh tài nguyên.

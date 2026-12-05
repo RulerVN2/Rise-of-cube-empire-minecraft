@@ -1336,6 +1336,7 @@ public class CommandScreen extends Screen {
         Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         BlockPos own = ownBuildingAt(o, end);
+        BuildingBars.selected = own;                                                // v681: bấm công trình nào cũng chọn (hiện thanh máu + bảng thông tin), kể cả nhà / trại không có menu
         if (own != null) { ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(own)); return; }
         net.minecraft.world.entity.Entity game = null;                              // thú săn dưới con trỏ: hiện lượng Food
         double gd = 24.0D * 24.0D;
@@ -1980,6 +1981,24 @@ public class CommandScreen extends Screen {
         }
     }
 
+    /** v681: bảng thông tin công trình đang chọn: tên, thanh máu và máu hiện tại / tối đa (như RoN). */
+    private void drawBuildingInfo(GuiGraphics g) {
+        net.minecraft.core.BlockPos sel = BuildingBars.selected;
+        if (sel == null || !rts() || !RtsCamera.active) return;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || !b.core().equals(sel)) continue;
+            Minecraft mc = Minecraft.getInstance();
+            int w = 150, x = this.width / 2 - w / 2, y = 52;
+            float f = Math.max(0F, Math.min(1F, b.frac()));
+            g.fill(x - 4, y - 4, x + w + 4, y + 30, 0xC0101010);
+            g.drawCenteredString(mc.font, com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), this.width / 2, y, 0xFFE9C46A);
+            g.fill(x, y + 12, x + w, y + 20, 0xFF3A1010);
+            g.fill(x, y + 12, x + (int) (w * f), y + 20, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            g.drawCenteredString(mc.font, Math.round(b.hp()) + " / " + Math.round(b.max()), this.width / 2, y + 21, 0xFFFFFFFF);
+            return;
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         mouseX = mx; mouseY = my;
@@ -1990,6 +2009,7 @@ public class CommandScreen extends Screen {
             Vec3 ho = CommandView.origin(mx, my);
             HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // công trình dưới con trỏ sáng viền
         }
+        drawBuildingInfo(g);
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
         chatLift = rts() ? (buildOpen ? popH() + BTN + 12 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ

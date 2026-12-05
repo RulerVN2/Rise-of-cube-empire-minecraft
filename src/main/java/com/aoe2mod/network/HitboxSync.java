@@ -62,7 +62,7 @@ public final class HitboxSync {
         List<Box> boxes = new ArrayList<>();
         for (OwnedBlockEntity be : AreaRegistry.all(level)) {
             AABB b = be.isRemoved() ? null : be.hitbox();
-            if (b != null && boxes.size() < 1500) boxes.add(new Box(be.getBlockPos(), b, false, be.getOwner(), be.getHp() / Math.max(1F, be.getMaxHp())));
+            if (b != null && boxes.size() < 1500) boxes.add(new Box(be.getBlockPos(), b, false, be.getOwner(), be.getHp() / Math.max(1F, be.getMaxHp()), be.getHp(), be.getMaxHp(), be.getBuilding() == null ? "" : be.getBuilding().id));
         }
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(level)) {
             if (boxes.size() < 1500) boxes.add(new Box(s.getBlockPos(), s.area(), true, s.getOwner()));
@@ -71,8 +71,8 @@ public final class HitboxSync {
     }
 
     /** Một khung hitbox: lõi, khối hộp (số nguyên), có phải công trường không, chủ. */
-    public record Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner, float frac) {
-        public Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner) { this(core, box, site, owner, 1.0F); }
+    public record Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner, float frac, float hp, float max, String id) {
+        public Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner) { this(core, box, site, owner, 1.0F, 0F, 0F, ""); }
     }
 
     public record Msg(List<Box> boxes) {
@@ -86,6 +86,7 @@ public final class HitboxSync {
                 buf.writeBoolean(b.owner != null);
                 if (b.owner != null) buf.writeUUID(b.owner);
                 buf.writeFloat(b.frac);
+                buf.writeFloat(b.hp); buf.writeFloat(b.max); buf.writeUtf(b.id, 48);      // v681: máu tuyệt đối + id công trình để bảng thông tin khi bấm
             }
         }
 
@@ -97,7 +98,7 @@ public final class HitboxSync {
                 int x0 = buf.readVarInt(), y0 = buf.readVarInt(), z0 = buf.readVarInt(), x1 = buf.readVarInt(), y1 = buf.readVarInt(), z1 = buf.readVarInt();
                 boolean site = buf.readBoolean();
                 UUID owner = buf.readBoolean() ? buf.readUUID() : null;
-                out.add(new Box(core, new AABB(x0, y0, z0, x1, y1, z1), site, owner, buf.readFloat()));
+                out.add(new Box(core, new AABB(x0, y0, z0, x1, y1, z1), site, owner, buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readUtf(48)));
             }
             return new Msg(out);
         }
