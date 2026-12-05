@@ -167,6 +167,7 @@ public class UnitRangedAttackGoal extends Goal {
     }
 
     private void shootOne(LivingEntity target, int n) {
+        if (type.style == UnitType.Style.SPIT) { shootSpit(target); return; }      // v679: Llama khạc nhổ
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {
             Item javelin = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Aoe2Mod.MODID, type.weapon));
@@ -214,6 +215,17 @@ public class UnitRangedAttackGoal extends Goal {
         unit.playSound(sound, type.style == UnitType.Style.CANNON ? 0.9F : 1.0F,
                 type.style == UnitType.Style.CANNON ? 1.0F : 1.0F / (unit.getRandom().nextFloat() * 0.4F + 0.8F));
         unit.level().addFreshEntity(proj);
+    }
+
+    private void shootSpit(LivingEntity target) {
+        com.aoe2mod.entity.UnitSpit spit = new com.aoe2mod.entity.UnitSpit(unit.level(), unit, type.projDamage + unit.getSmithProj());
+        double dx = target.getX() - unit.getX();
+        double dy = target.getY(0.33D) - spit.getY();
+        double dz = target.getZ() - unit.getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        spit.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
+        unit.playSound(SoundEvents.LLAMA_SPIT, 1.0F, 1.0F + (unit.getRandom().nextFloat() - unit.getRandom().nextFloat()) * 0.2F);
+        unit.level().addFreshEntity(spit);
     }
 
     private static net.minecraft.world.level.Level level0(AoeUnitEntity u) { return u.level(); }

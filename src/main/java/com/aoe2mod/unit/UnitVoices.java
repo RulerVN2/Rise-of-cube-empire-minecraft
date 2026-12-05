@@ -43,6 +43,8 @@ public final class UnitVoices {
      * thầy phép / hỗ trợ = Evoker, Slave = Pillager). Horde: đúng tiếng mob gốc của từng con (Zombie Worker = Zombie Villager).
      */
     public static Voice of(String id, String civ) {
+        if ("llama".equals(id)) return new Voice(SoundEvents.LLAMA_AMBIENT, SoundEvents.LLAMA_HURT, SoundEvents.LLAMA_DEATH);          // v679
+        if ("camel_rider".equals(id)) return new Voice(SoundEvents.CAMEL_AMBIENT, SoundEvents.CAMEL_HURT, SoundEvents.CAMEL_DEATH);
         if ("human".equals(civ)) return "wolf".equals(id) ? WOLF : VILLAGER;
         if ("nomad".equals(civ)) return nomad(id);
         if ("horde".equals(civ)) return horde(id);

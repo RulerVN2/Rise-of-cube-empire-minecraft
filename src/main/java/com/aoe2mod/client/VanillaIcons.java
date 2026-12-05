@@ -214,7 +214,7 @@ public final class VanillaIcons {
 
     // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
     //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
-    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF }
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF, LLAMA, CAMEL }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
     private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
     private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
@@ -249,10 +249,12 @@ public final class VanillaIcons {
         FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
         for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
+        FACE_HUMAN.put("llama", vanilla("llama/creamy", Kind.LLAMA, 128, 64, Items.LEAD));          // v679: mặt Llama (mắt + mõm + tai)
         FACE_HUMAN.put("wolf", vanilla("wolf/wolf", Kind.WOLF, 64, 32, null));       // v664
         FACE_HUMAN.put("iron_golem", vanilla("iron_golem/iron_golem", Kind.GOLEM, 128, 128, null));
         FACE_NOMAD.put("villager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.IRON_SHOVEL));
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
+        FACE_NOMAD.put("camel_rider", vanilla("camel/camel", Kind.CAMEL, 128, 128, Items.IRON_AXE));   // v679: mặt Camel
         FACE_NOMAD.put("raider", vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.TORCH));
         FACE_NOMAD.put("crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));
@@ -334,6 +336,13 @@ public final class VanillaIcons {
                 part(g, t, 0, 5, 1, 3, 2, 14, 2, 4, tw, th);                          // hai răng nanh
                 part(g, t, 9, 5, 1, 3, 12, 14, 2, 4, tw, th);
             }
+            case LLAMA -> {                                  // v679: Llama: hai tai + mặt có mắt (hộp cổ 8x18) + mõm 4x4 phía dưới
+                part(g, t, 1, 0, 2, 3, 19, 2, 3, 3, tw, th);
+                part(g, t, 7, 0, 2, 3, 19, 2, 3, 3, tw, th);
+                part(g, t, 1, 2, 8, 8, 6, 20, 8, 8, tw, th);
+                part(g, t, 3, 6, 4, 4, 9, 9, 4, 4, tw, th);
+            }
+            case CAMEL -> part(g, t, 0, 1, 10, 8, 25, 7, 13, 10, tw, th);   // v679: mặt Camel: mặt trước đầu + một phần hai bên (có mắt)
             case WOLF -> {                                   // v664: mặt sói vanilla: đầu 6x6 + tai + mõm
                 part(g, t, 1, 2, 8, 8, 4, 4, 6, 6, tw, th);
                 part(g, t, 1, 0, 2, 2, 17, 15, 2, 2, tw, th);

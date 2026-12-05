@@ -9,6 +9,9 @@ import java.util.Set;
 public enum UnitType {
     RAIDER("raider", "raider_spear", "minecraft:torch", "raider", Style.NONE, 19D, 0.28D, 0, 0D, 0F, 0F, 0x8B6B4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     CROSSBOWMAN("crossbowman", "crossbowman_crossbow", null, "crossbowman", Style.CROSSBOW, 18D, 0.27D, 50, 2.0D, 2.1F, 3F, 0x8FA82E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
+    // v679: Llama (Villager Stable, khạc nhổ tầm trung) và Camel Rider (Illager Stable, Vindicator cưỡi Camel)
+    LLAMA("llama", "", null, "", Style.SPIT, 28D, 0.30D, 34, 3.0D, 1.1F, 5F, 0xC09E7D, 0x995F40, false, "", 0.9F, 1.87F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
+    CAMEL_RIDER("camel_rider", "minecraft:iron_axe", null, "", Style.NONE, 42D, 0.31D, 0, 0D, 0F, 0F, 0xE0B060, 0x6A4A2A, false, "", 1.3F, 2.6F, 0, 0, 0F, 0F, 0F, "cavalry"),
     MOUNTED_CROSSBOWMAN("mounted_crossbowman", "mounted_crossbowman_crossbow", null, "mounted_crossbowman", Style.CROSSBOW, 24D, 0.3D, 46, 2.0D, 2.1F, 4F, 0x2F72C8, 0xE8E4D4, true, "leather", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
     KNIGHT("knight", "minecraft:iron_sword", "minecraft:shield", "knight", Style.NONE, 34D, 0.3D, 0, 0D, 0F, 0F, 0x4B3F9A, 0xE8E4D4, true, "iron", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cavalry"),
     ASHIGARU("ashigaru", "ashigaru_musket", null, "ashigaru", Style.CANNON, 22D, 0.27D, 60, 7.2D, 4.2F, 3F, 0x3A3F4B, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
@@ -55,7 +58,7 @@ public enum UnitType {
     /** Kiểu bắn xa: tầm bắn (block) và độ nâng đường đạn. NONE = cận chiến. */
     public enum Style {
         NONE(0.0F, 0.0D), BOW(18.0F, 0.2D), LONGBOW(24.0F, 0.25D), CROSSBOW(18.0F, 0.15D), JAVELIN(12.0F, 0.2D), AXE(15.0F, 0.12D), CANNON(16.0F, 0.1D),
-        BOULDER(24.0F, 0.0D), BOLT(24.0F, 0.02D);
+        BOULDER(24.0F, 0.0D), BOLT(24.0F, 0.02D), SPIT(14.0F, 0.12D);
 
         public final float range;
         public final double arc;

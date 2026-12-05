@@ -29,7 +29,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("spider_jockey"), b("cave_spider"), b("creeper"));
-    public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"));
+    public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"), b("llama"), b("camel_rider"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("iron_golem"), b("corpse_wagon"), b("gyrodyne"), b("airship"));

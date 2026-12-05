@@ -234,6 +234,23 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v679: Llama (Human Stable, khạc nhổ) và Camel Rider (Nomad Stable) có chỉ số, công thức huấn luyện, giới hạn phe và đạn đồng bộ xa. */
+    @GameTest(template = "empty")
+    public static void llamaAndCamelRider(GameTestHelper h) {
+        var llama = com.aoe2mod.unit.UnitType.byId("llama");
+        var camel = com.aoe2mod.unit.UnitType.byId("camel_rider");
+        h.assertTrue(llama != null && camel != null, "thiếu UnitType llama / camel_rider");
+        h.assertTrue(llama.style == com.aoe2mod.unit.UnitType.Style.SPIT && llama.style.range >= 12.0F, "Llama phải khạc nhổ tầm trung");
+        h.assertTrue(com.aoe2mod.unit.Balance.has("llama") && com.aoe2mod.unit.Balance.has("camel_rider"), "thiếu Balance");
+        boolean l = false, c = false;
+        for (var r : com.aoe2mod.economy.TrainRecipe.STABLE) { l |= r.id().equals("llama"); c |= r.id().equals("camel_rider"); }
+        h.assertTrue(l && c, "Stable phải huấn luyện Llama và Camel Rider");
+        h.assertTrue(!com.aoe2mod.civ.Civ.HUMAN.has("camel_rider") && com.aoe2mod.civ.Civ.HUMAN.has("llama"), "Human: có Llama, không có Camel Rider");
+        h.assertTrue(!com.aoe2mod.civ.Civ.NOMAD.has("llama") && com.aoe2mod.civ.Civ.NOMAD.has("camel_rider"), "Nomad: có Camel Rider, không có Llama");
+        h.assertTrue(ModEntities.UNIT_SPIT.get().clientTrackingRange() >= 10, "nước bọt đồng bộ quá gần");
+        h.succeed();
+    }
+
     /** v672: than, sắt, kim cương, emerald, đá đỏ (cả deepslate) đều cho vàng. */
     @GameTest(template = "empty")
     public static void oresGiveGold(GameTestHelper h) {

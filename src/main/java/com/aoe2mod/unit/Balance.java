@@ -84,6 +84,8 @@ public final class Balance {
         s("piglin_headhunter", 60, 30, 1, 20, 0, 16, 0.28, Atk.PIERCE, 2.6, 26, 14, Arm.LIGHT, 0);
         s("piglin_marksman", 90, 40, 1, 22, 1, 15, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.LIGHT, 0);
         s("piglin_brute", 150, 40, 2, 30, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
+        s("llama",          130, 40, 2, 28, 2, 28, 0.30, Atk.PIERCE, 3.0, 34, 14, Arm.LIGHT, 0);   // v679: Villager Stable, khạc nhổ tầm trung
+        s("camel_rider",    180, 50, 3, 30, 2, 42, 0.31, Atk.NORMAL, 4.2, 28, 0,  Arm.HEAVY, 2);   // v679: Illager Stable, Vindicator cưỡi Camel
         s("hoglin", 120, 0, 2, 24, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
         s("hoglin_rider", 170, 40, 3, 30, 2, 38, 0.34, Atk.NORMAL, 3.6, 28, 0, Arm.HEAVY, 2);
         s("wither_skeleton", 140, 30, 2, 28, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);

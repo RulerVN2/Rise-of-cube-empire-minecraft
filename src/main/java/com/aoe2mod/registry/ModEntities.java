@@ -31,6 +31,9 @@ public class ModEntities {
     public static final RegistryObject<EntityType<com.aoe2mod.entity.UnitArrow>> UNIT_ARROW = ENTITIES.register("unit_arrow",
             () -> EntityType.Builder.<com.aoe2mod.entity.UnitArrow>of(com.aoe2mod.entity.UnitArrow::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(20).build("unit_arrow"));
+    public static final RegistryObject<EntityType<com.aoe2mod.entity.UnitSpit>> UNIT_SPIT = ENTITIES.register("unit_spit",
+            () -> EntityType.Builder.<com.aoe2mod.entity.UnitSpit>of(com.aoe2mod.entity.UnitSpit::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(10).updateInterval(10).build("unit_spit"));
     public static final RegistryObject<EntityType<com.aoe2mod.entity.TowerArrow>> TOWER_ARROW = ENTITIES.register("tower_arrow",
             () -> EntityType.Builder.<com.aoe2mod.entity.TowerArrow>of(com.aoe2mod.entity.TowerArrow::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(20).build("tower_arrow"));
