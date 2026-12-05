@@ -32,6 +32,9 @@ public final class GatherRates {
         if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_EMERALD_ORE) {
             return new Gain(ResourceType.GOLD, 60);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
         }
+        // v672: than, sắt, đá đỏ (cả bản deepslate, redstone sáng/tắt) cũng cho vàng
+        if (state.is(BlockTags.COAL_ORES)) return new Gain(ResourceType.GOLD, 20);
+        if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.REDSTONE_ORES)) return new Gain(ResourceType.GOLD, 30);
         if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 120);
         // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);

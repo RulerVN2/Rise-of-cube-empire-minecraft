@@ -222,6 +222,20 @@ public class BalanceGameTests {
         });
     }
 
+    /** v672: than, sắt, kim cương, emerald, đá đỏ (cả deepslate) đều cho vàng. */
+    @GameTest(template = "empty")
+    public static void oresGiveGold(GameTestHelper h) {
+        net.minecraft.world.level.block.Block[] ores = {
+            Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE,
+            Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE,
+            Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE };
+        for (var b : ores) {
+            var g = com.aoe2mod.economy.GatherRates.forBlock(b.defaultBlockState());
+            h.assertTrue(g != null && g.type() == com.aoe2mod.economy.ResourceType.GOLD && g.amount() > 0, "quặng không cho vàng: " + b);
+        }
+        h.succeed();
+    }
+
     /** v657: nút Detonate: Creeper tự châm ngòi khi chưa có địch ở gần, nổ sau FUSE tick và làm địch gần đó mất máu. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void creeperDetonateOrder(GameTestHelper h) {
