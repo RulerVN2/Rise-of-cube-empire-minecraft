@@ -110,8 +110,8 @@ public class NetherZone extends SavedData {
         return b == Building.CENTRAL_PORTAL || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE || b == Building.PORTAL_BASIC || b == Building.PORTAL || b == Building.HOGLIN_STABLE
                 || b == Building.FLAME_SPIRE || b == Building.NETHER_HOUSE || b == Building.DARK_TOWER;
     }
-    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 6; }
-    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 20; }
+    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 12; }   // v676: công trình phụ mở vùng 12 (trước 6)
+    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 32; }   // v676: lan tới 32 (trước 20)
 
     /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính MIN_RADIUS. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner) { register(level, pos, owner, Building.CENTRAL_PORTAL); }

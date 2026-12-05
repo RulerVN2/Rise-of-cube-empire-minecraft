@@ -27,6 +27,14 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("javelin"));
 
+    /** v676: mũi tên lính / tháp có tầm đồng bộ lớn (camera RTS xa thân người chơi). */
+    public static final RegistryObject<EntityType<com.aoe2mod.entity.UnitArrow>> UNIT_ARROW = ENTITIES.register("unit_arrow",
+            () -> EntityType.Builder.<com.aoe2mod.entity.UnitArrow>of(com.aoe2mod.entity.UnitArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(20).build("unit_arrow"));
+    public static final RegistryObject<EntityType<com.aoe2mod.entity.TowerArrow>> TOWER_ARROW = ENTITIES.register("tower_arrow",
+            () -> EntityType.Builder.<com.aoe2mod.entity.TowerArrow>of(com.aoe2mod.entity.TowerArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(20).build("tower_arrow"));
+
     public static final RegistryObject<EntityType<com.aoe2mod.entity.SiegeBoulder>> SIEGE_BOULDER = ENTITIES.register("siege_boulder",
             () -> EntityType.Builder.<com.aoe2mod.entity.SiegeBoulder>of(com.aoe2mod.entity.SiegeBoulder::new, MobCategory.MISC)
                     .sized(0.6F, 0.6F).clientTrackingRange(10).updateInterval(2).build("siege_boulder"));

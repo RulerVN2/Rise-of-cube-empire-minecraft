@@ -11,12 +11,17 @@ import java.util.UUID;
 
 /** Mũi tên của Castle / tháp: là Arrow vanilla không có người bắn; chỉ trúng kẻ địch của chủ công trình (và quái vật), bay xuyên quân bạn / trung lập. */
 public class TowerArrow extends Arrow {
-    @Nullable private final UUID ownerPlayer;
+    @Nullable private UUID ownerPlayer;
     /** v287: hộp của công trình đã bắn; khối trong hộp này không chặn mũi tên (tên bắn từ đỉnh tháp / Castle, có thể bắt đầu bên trong khối mái / tường). */
     @Nullable public net.minecraft.world.phys.AABB originBox;
 
+    public TowerArrow(net.minecraft.world.entity.EntityType<? extends TowerArrow> type, Level level) {
+        super(type, level);
+    }
+
     public TowerArrow(Level level, double x, double y, double z, @Nullable UUID ownerPlayer, double damage) {
-        super(level, x, y, z);
+        super(com.aoe2mod.registry.ModEntities.TOWER_ARROW.get(), level);
+        this.setPos(x, y, z);
         this.ownerPlayer = ownerPlayer;
         this.setBaseDamage(damage);
         this.pickup = AbstractArrow.Pickup.DISALLOWED;

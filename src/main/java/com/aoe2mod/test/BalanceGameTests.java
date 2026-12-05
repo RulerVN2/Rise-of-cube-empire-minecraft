@@ -222,6 +222,18 @@ public class BalanceGameTests {
         });
     }
 
+    /** v676: mũi tên lính / tháp phải đồng bộ xa (camera RTS cách thân người chơi), và Fungus Feed +15 máu cho Hoglin. */
+    @GameTest(template = "empty")
+    public static void arrowsTrackFarAndFungusFeed(GameTestHelper h) {
+        h.assertTrue(ModEntities.UNIT_ARROW.get().clientTrackingRange() >= 10 && ModEntities.TOWER_ARROW.get().clientTrackingRange() >= 10, "mũi tên đồng bộ quá gần");
+        var arrow = new com.aoe2mod.entity.UnitArrow(ModEntities.UNIT_ARROW.get(), h.getLevel());
+        h.assertTrue(arrow instanceof net.minecraft.world.entity.projectile.Arrow, "UnitArrow phải là Arrow");
+        var base = com.aoe2mod.tech.MilTech.total(java.util.Set.of(), "hoglin", java.util.Set.of("cavalry"));
+        var up = com.aoe2mod.tech.MilTech.total(java.util.Set.of("fungus_feed"), "hoglin_rider", java.util.Set.of("cavalry"));
+        h.assertTrue(base.hp() == 0.0D && up.hp() == 15.0D, "Fungus Feed phải +15 máu: " + up.hp());
+        h.succeed();
+    }
+
     /** v672: than, sắt, kim cương, emerald, đá đỏ (cả deepslate) đều cho vàng. */
     @GameTest(template = "empty")
     public static void oresGiveGold(GameTestHelper h) {

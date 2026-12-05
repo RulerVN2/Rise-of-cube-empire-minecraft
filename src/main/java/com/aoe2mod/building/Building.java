@@ -31,7 +31,7 @@ public enum Building {
     // v619: Town Center của Nether (mẫu Nethergate Dark Nether 16x20x15)
     CENTRAL_PORTAL("central_portal", 16, 20, 15, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
     PORTAL_MILITARY("portal_military", 8, 7, 7, AreaKind.PORTAL_MILITARY, 0, 175, 0, 0, 48),
-    HOGLIN_STABLE("hoglin_stable", 16, 10, 17, AreaKind.HOGLIN_STABLE, 0, 175, 0, 0, 47),
+    HOGLIN_STABLE("hoglin_stable", 13, 10, 17, AreaKind.HOGLIN_STABLE, 0, 175, 0, 0, 47),
     FLAME_SPIRE("flame_spire", 11, 13, 11, AreaKind.FLAME_SPIRE, 0, 150, 50, 0, 45),
     NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 200, 0, 0, 50),
     PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 25, 0, 0, 21),

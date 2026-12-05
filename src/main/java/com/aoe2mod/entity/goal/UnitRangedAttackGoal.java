@@ -180,7 +180,7 @@ public class UnitRangedAttackGoal extends Goal {
                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 3, 0.05D, 0.05D, 0.05D, 0.01D);
             }
         } else {
-            proj = new Arrow(unit.level(), unit);
+            proj = new com.aoe2mod.entity.UnitArrow(unit.level(), unit);
             proj.setBaseDamage(n > 0 && type.tags.contains("ship_longship") ? 0.5D
                     : n > 0 && type.id.equals("crossbowman") ? (type.projDamage + unit.getSmithProj()) * com.aoe2mod.tech.MilTech.MULTISHOT_SIDE_DAMAGE
                     : type.projDamage + unit.getSmithProj());             // cung/nỏ còn được nhân hệ số ở CombatEvents; Longship: 3 mũi phụ chỉ gây sát thương tối thiểu

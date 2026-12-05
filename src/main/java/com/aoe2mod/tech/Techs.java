@@ -84,6 +84,7 @@ public final class Techs {
         eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Zombified Piglin chặt gỗ +25%
         eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Zombified Piglin đào vàng +25%
         mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 150, 100, 45, null);        // mở Hoglin Rider
+        mil(AreaKind.HOGLIN_STABLE, "fungus_feed", 1, 0, 125, 100, 40, null);           // v676: nấm đỏ: Hoglin và Hoglin Rider +15 máu
         mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 200, 150, 60, null);          // mở Ghast
         mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 200, 200, 60, null);                // mở Wither Skeleton
         eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 150, 50, 40, null);          // +10 dân số

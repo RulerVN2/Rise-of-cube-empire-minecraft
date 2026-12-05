@@ -46,7 +46,7 @@ public final class VanillaIcons {
         TECH.put("honed_axes", Items.DIAMOND_AXE);
         TECH.put("bolt_tips", Items.SPECTRAL_ARROW);
         TECH.put("hide_armor", Items.LEATHER_CHESTPLATE);
-        TECH.put("beast_plating", Items.IRON_HORSE_ARMOR);
+        TECH.put("beast_plating", Items.IRON_HORSE_ARMOR);  TECH.put("fungus_feed", Items.RED_MUSHROOM);
         TECH.put("fire_pots", Items.FIRE_CHARGE);
         TECH.put("plunder", Items.EMERALD);
         TECH.put("quick_charge", Items.CROSSBOW);

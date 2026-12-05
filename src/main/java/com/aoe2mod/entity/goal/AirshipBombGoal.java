@@ -81,7 +81,7 @@ public class AirshipBombGoal extends Goal {
         }
         if (foe && --shotCd <= 0 && flat > OVER + 0.6D && flat <= SHOT_RANGE && unit.getSensing().hasLineOfSight(t)) {      // Pillager tự vệ
             shotCd = 36;
-            Arrow a = new Arrow(sl, unit);
+            Arrow a = new com.aoe2mod.entity.UnitArrow(sl, unit);
             a.setBaseDamage(2.4D + unit.getSmithProj());
             a.pickup = AbstractArrow.Pickup.DISALLOWED;
             double ex = t.getX() - unit.getX(), ey = t.getEyeY() - 1.1D - a.getY(), ez = t.getZ() - unit.getZ();

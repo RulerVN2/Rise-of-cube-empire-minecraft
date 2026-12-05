@@ -74,6 +74,8 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.JAVELIN.get(), JavelinRenderer::new);
+        event.registerEntityRenderer(ModEntities.UNIT_ARROW.get(), net.minecraft.client.renderer.entity.TippableArrowRenderer::new);     // v676
+        event.registerEntityRenderer(ModEntities.TOWER_ARROW.get(), net.minecraft.client.renderer.entity.TippableArrowRenderer::new);
         event.registerEntityRenderer(ModEntities.SIEGE_BOULDER.get(), BoulderRenderer::new);
         event.registerEntityRenderer(ModEntities.SIEGE_BOLT.get(), BoltRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAGER.get(), VillagerRenderer::new);

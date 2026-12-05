@@ -33,19 +33,19 @@ public final class GatherRates {
             return state.getValue(DepositBlock.DEPLETED) ? null : new Gain(d.kind.type, d.kind.chunk * 3);
         }
         if (state.is(BlockTags.LOGS)) return new Gain(ResourceType.WOOD, 15);
-        if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return new Gain(ResourceType.GOLD, 30);
-        if (b == Blocks.NETHER_GOLD_ORE) return new Gain(ResourceType.GOLD, 18);
+        if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return new Gain(ResourceType.GOLD, 150);
+        if (b == Blocks.NETHER_GOLD_ORE) return new Gain(ResourceType.GOLD, 120);
         if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_EMERALD_ORE) {
-            return new Gain(ResourceType.GOLD, 60);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
+            return new Gain(ResourceType.GOLD, 300);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
         }
         // v672: than, sắt, đá đỏ (cả bản deepslate, redstone sáng/tắt) cũng cho vàng
-        if (state.is(BlockTags.COAL_ORES)) return new Gain(ResourceType.GOLD, 20);
-        if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.REDSTONE_ORES)) return new Gain(ResourceType.GOLD, 30);
+        if (state.is(BlockTags.COAL_ORES)) return new Gain(ResourceType.GOLD, 80);
+        if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.REDSTONE_ORES)) return new Gain(ResourceType.GOLD, 120);
         // v675: như RoN, mọi loại quặng đều đào được (đồng, lapis, thạch anh Nether, gilded blackstone, ancient debris) và cho vàng
-        if (state.is(BlockTags.COPPER_ORES) || state.is(BlockTags.LAPIS_ORES) || b == Blocks.NETHER_QUARTZ_ORE) return new Gain(ResourceType.GOLD, 20);
-        if (b == Blocks.GILDED_BLACKSTONE) return new Gain(ResourceType.GOLD, 40);
-        if (b == Blocks.ANCIENT_DEBRIS) return new Gain(ResourceType.GOLD, 80);
-        if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 120);
+        if (state.is(BlockTags.COPPER_ORES) || state.is(BlockTags.LAPIS_ORES) || b == Blocks.NETHER_QUARTZ_ORE) return new Gain(ResourceType.GOLD, 100);
+        if (b == Blocks.GILDED_BLACKSTONE) return new Gain(ResourceType.GOLD, 200);
+        if (b == Blocks.ANCIENT_DEBRIS) return new Gain(ResourceType.GOLD, 400);
+        if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 500);
         // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);
         if (b instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= 3) return new Gain(ResourceType.FOOD, 8);

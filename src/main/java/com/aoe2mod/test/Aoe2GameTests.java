@@ -1265,7 +1265,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL) && com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.CENTRAL_PORTAL) && !com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL_MILITARY), "Portal nhỏ / Central Portal miễn nền Nether");
         h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), nn, com.aoe2mod.game.ScenarioData.syntheticOwner(1), com.aoe2mod.building.Building.PORTAL_MILITARY, h.absolutePos(nz).offset(5000, 0, 5000)))
                 && com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), hh, null, com.aoe2mod.building.Building.BARRACKS, h.absolutePos(nz)) == null, "luật nền Nether chỉ áp cho phe Nether");
-        for (String tid : new String[]{"hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "ghast_summoning", "wither_rites", "nether_housing"}) {
+        for (String tid : new String[]{"hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing"}) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(tid) != null && nn.has(tid) && !hh.has(tid) && !oo.has(tid), "tech Nether " + tid);
         }
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of())

@@ -143,6 +143,15 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         this.rightArmPose = restRight;
         super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
         float walk = Math.min(1.0F, limbSwingAmount);
+        String uid = unit.getUnit().id;
+        if (uid.equals("husk") || uid.equals("zombie") || uid.equals("zombie_brute")) {      // v676: Zombie / Husk đi như zombie vanilla: hai tay giơ trước, chân và tay đung đưa theo bước
+            net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, this.attackTime, age);
+            if (!this.riding) {
+                this.rightLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+                this.leftLeg.xRot = Mth.cos(limbSwing * 0.6662F + Mth.PI) * 1.4F * limbSwingAmount;
+                this.rightLeg.yRot = 0.0F; this.leftLeg.yRot = 0.0F;
+            }
+        }
         if (!this.riding) this.body.yRot += Mth.sin(limbSwing * 0.6662F) * 0.05F * walk;
         if (launcher && !unit.getMainHandItem().isEmpty() && aim <= 0.0F) {
             // nghỉ: cung/nỏ cầm thả lỏng bên hông (tư thế ITEM của vanilla), tay còn lại buông tự nhiên; chỉ thêm nhịp thở nhẹ

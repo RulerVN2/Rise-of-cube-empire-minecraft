@@ -1151,6 +1151,8 @@
   "tech.aoe2.charred_axes.desc": "Zombified Piglins chop wood 25% faster.",
   "tech.aoe2.gilded_picks": "Gilded Picks",
   "tech.aoe2.gilded_picks.desc": "Zombified Piglins mine gold 25% faster.",
+  "tech.aoe2.fungus_feed": "Fungus Feed",
+  "tech.aoe2.fungus_feed.desc": "Hoglins and Hoglin Riders: +15 health.",
   "tech.aoe2.hoglin_cavalry": "Hoglin Cavalry",
   "tech.aoe2.hoglin_cavalry.desc": "Unlocks Hoglin Riders at the Military Portal.",
   "tech.aoe2.ghast_summoning": "Ghast Summoning",
