@@ -252,6 +252,7 @@ public final class UnitPortrait {
 
     /** Vẽ texture màu của RenderTarget vào ô GUI. Texture framebuffer gốc ở dưới-trái nên lật v (trên = 1). */
     private static void blit(GuiGraphics g, RenderTarget t, int x, int y, int size) {
+        g.flush();                                            // v715: xả khung ô / nền đang chờ trong bộ đệm GUI, nếu không chúng được vẽ SAU ảnh này và đè mất chân dung
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, t.getColorTextureId());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
