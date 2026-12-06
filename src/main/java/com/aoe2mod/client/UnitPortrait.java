@@ -96,12 +96,12 @@ public final class UnitPortrait {
                 headYaw = lookX; headPitch = lookY;
                 boolean probe = PROBED.add("direct:" + u.getUnit().id);
                 java.nio.ByteBuffer before = probe ? grab(mc, x, y, size) : null;
-                drawDirect(mc, sample, prof, x, y, size);
+                drawVanilla(g, mc, sample, prof, x, y, size);
                 if (probe) {
                     java.nio.ByteBuffer after = grab(mc, x, y, size);
-                    int diff = 0;
-                    if (before != null && after != null && before.capacity() == after.capacity()) for (int i = 0; i < before.capacity(); i++) if (before.get(i) != after.get(i)) diff++;
-                    org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D đo pixel màn hình: {} byte đổi = {} / {} (0 = entity không được vẽ)", u.getUnit().id, diff, before == null ? -1 : before.capacity());
+                    int diff = 0, nzB = 0, nzA = 0;
+                    if (before != null && after != null && before.capacity() == after.capacity()) for (int i = 0; i < before.capacity(); i++) { if (before.get(i) != after.get(i)) diff++; if (before.get(i) != 0) nzB++; if (after.get(i) != 0) nzA++; }
+                    org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D đo pixel màn hình v723: {} byte đổi = {} / {}; khác 0 trước = {}, sau = {} (nếu cả hai = 0 thì không đọc được màn hình)", u.getUnit().id, diff, before == null ? -1 : before.capacity(), nzB, nzA);
                 }
             } finally {
                 headYaw = 0.0F; headPitch = 0.0F;
@@ -238,6 +238,38 @@ public final class UnitPortrait {
             Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
             mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
         }
+    }
+
+    /** v723: đúng cách vanilla InventoryScreen.renderEntityInInventory (PoseStack của GuiGraphics, z=50, scale(s,s,-s)). */
+    private static void drawVanilla(GuiGraphics g, Minecraft mc, LivingEntity e, Profile p, int x, int y, int size) {
+        float k = RtsCamera.active ? 1.2F : 1.0F;
+        float sc = p.zoom() * size / (float) RES / k;
+        float cx = x + size / 2.0F;
+        float feetY = y + size / 2.0F + p.focusY() * p.zoom() * size / (float) RES;
+        e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
+        e.yHeadRot = e.yHeadRotO = e.yBodyRot + headYaw;
+        e.setYRot(e.yBodyRot);
+        e.yRotO = e.yBodyRot;
+        e.setXRot(headPitch);
+        e.xRotO = headPitch;
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(cx, feetY, 50.0D);
+        pose.mulPoseMatrix(new org.joml.Matrix4f().scaling(sc, sc, -sc));
+        Quaternionf rot = Axis.ZP.rotationDegrees(180.0F);
+        Quaternionf cam = Axis.XP.rotationDegrees(p.pitch());
+        rot.mul(cam);
+        pose.mulPose(rot);
+        Lighting.setupForEntityInInventory();
+        EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
+        cam.conjugate();
+        d.overrideCameraOrientation(cam);
+        d.setRenderShadow(false);
+        RenderSystem.runAsFancy(() -> d.render(e, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, pose, g.bufferSource(), 15728880));
+        g.flush();
+        d.setRenderShadow(true);
+        pose.popPose();
+        Lighting.setupFor3DItems();
     }
 
     /** v722: đọc lại pixel khung hình chính trong ô chân dung (chỉ để chẩn đoán, một lần mỗi loại lính). */

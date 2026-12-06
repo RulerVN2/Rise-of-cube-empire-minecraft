@@ -3120,3 +3120,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v720: bỏ mái Dark Tower (Nether), từ tầng y=12 trở lên (82 khối); lính đồn trú đứng trên sàn đá đen. Chưa chạy game.
 - v721: bảng tổng kết cuối trận kiểu RoN (MatchEndScreen): MatchStats đếm công trình xây xong, lính huấn luyện (quân chiến đấu riêng), tài nguyên nộp về; gửi gói MatchSummary cho mọi người khi có người thắng và mở bảng. Dân khởi đầu / lính do cheat / tài nguyên từ nguồn khác không tính. Chưa chạy game, chỉ test logic đếm bằng GameTest (matchStatsCount).
 - v722: log "chân dung 3D đo pixel màn hình": so pixel khung hình chính trong ô chân dung trước/sau khi vẽ để biết entity có được vẽ không (v717 vẫn ra ô trống). Chưa chạy game.
+- v723: chân dung 3D đổi sang cách vanilla InventoryScreen.renderEntityInInventory (PoseStack của GuiGraphics) vì v722 đo được entity không vẽ gì (0 byte đổi); log đo thêm số byte khác 0. Chưa chạy game.
