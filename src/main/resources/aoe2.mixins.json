@@ -4,7 +4,8 @@
   "package": "com.aoe2mod.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "LevelSetBlockMixin"
   ],
   "client": [
     "GameRendererMixin",

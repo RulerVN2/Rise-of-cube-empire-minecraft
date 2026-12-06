@@ -645,6 +645,7 @@
   "message.aoe2.nokey.safe": "You are safe again.",
   "message.aoe2.victory.title": "VICTORY",
   "message.aoe2.victory.replay": "[Click here to play again — host only]",
+  "message.aoe2.lobby.restoring": "Restoring terrain (%s blocks)...",
   "message.aoe2.victory.broadcast": "%s won the game!",
   "gui.aoe2.diplomacy.button": "Dip",
   "gui.aoe2.diplomacy.button_tip": "Diplomacy: set ally / neutral / enemy and send tribute (O)",

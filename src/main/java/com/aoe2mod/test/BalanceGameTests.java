@@ -1,5 +1,6 @@
 package com.aoe2mod.test;
 
+import com.aoe2mod.game.MapRestore;
 import com.aoe2mod.Aoe2Mod;
 import com.aoe2mod.diplomacy.DiplomacyData;
 import com.aoe2mod.diplomacy.Stance;
@@ -312,6 +313,26 @@ public class BalanceGameTests {
                     + " needs=" + com.aoe2mod.building.BuildingHealth.needsRepair(target) + " cores=" + com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner).size());
             h.succeed();
         });
+    }
+
+    /** v696: ghi khối gốc rồi khôi phục: khối bị đổi trở lại như cũ, ghi lần đầu mới tính. */
+    @GameTest(template = "empty")
+    public static void mapRestoreWorks(GameTestHelper h) {
+        var lv = h.getLevel();
+        net.minecraft.core.BlockPos p = h.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        lv.setBlock(p, air, 3);
+        MapRestore.start();
+        MapRestore.record(p, air);
+        lv.setBlock(p, stone, 3);
+        MapRestore.record(p, stone);                       // lần hai không được ghi đè trạng thái gốc
+        h.assertTrue(MapRestore.recorded() == 1, "chỉ 1 khối: " + MapRestore.recorded());
+        int n = MapRestore.beginRestore(lv);
+        h.assertTrue(n == 1, "hàng đợi " + n);
+        h.assertTrue(MapRestore.step(100), "chưa xong");
+        h.assertTrue(lv.getBlockState(p).isAir(), "khối chưa về như cũ");
+        h.succeed();
     }
 
     /** v688: đọc rtsmap.json của Reign of Nether (Summoner's Rift 6p): tên, 6 điểm xuất phát theo id. */

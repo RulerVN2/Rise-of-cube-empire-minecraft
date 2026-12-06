@@ -382,6 +382,7 @@ public final class MatchControl {
         ArabiaLayout layout = layout(server);
         if (layout == null && !custom(server)) return;
         ServerLevel ow = server.overworld();
+        MapRestore.start();                                                                  // v696: ghi khối gốc để "Chơi lại" khôi phục địa hình
         ArabiaMapData amd = ArabiaMapData.get(server);
         java.util.Random rnd = new java.util.Random(ow.getGameTime() ^ ow.getSeed());
         List<Integer> used = new ArrayList<>();
@@ -641,7 +642,9 @@ public final class MatchControl {
             toCenter(p);
             server.getCommands().sendCommands(p);
         }
+        int restored = MapRestore.beginRestore(server.overworld());
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.newgame"), false);
+        if (restored > 0) server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.restoring", restored), false);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) sync(p, true);
     }
 
