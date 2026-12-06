@@ -410,8 +410,8 @@ public final class MatchControl {
                 if (age > 0) PlayerTechData.setAge(server, owner, age);
                 if (layout != null) MapEvents.giveStartAi(ow, owner, layout, i, d.startResources());
                 else {                                                                      // v691: map RoN: AI dựng Town Center ngay tại điểm xuất phát của ô
-                    ow.getChunk(aiStart[0] >> 4, aiStart[1] >> 4);
-                    BlockPos at = new BlockPos(aiStart[0], ow.getHeight(Heightmap.Types.WORLD_SURFACE_WG, aiStart[0], aiStart[1]), aiStart[1]);
+                    ow.getChunk(aiStart[0] >> 4, aiStart[1] >> 4);      // v697: độ cao theo khối THẬT của map (không phải địa hình gốc lúc sinh thế giới: TC bị chìm 5 block)
+                    BlockPos at = new BlockPos(aiStart[0], ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, aiStart[0], aiStart[1]), aiStart[1]);
                     MapEvents.giveStartAiAt(ow, owner, at, net.minecraft.world.level.block.Rotation.NONE, d.startResources());
                 }
                 amd.setSlot(owner, i);
