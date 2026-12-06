@@ -163,7 +163,8 @@ public class VillagerGatherGoal extends Goal {
             if (target == null && plot == null && job != Profession.FARMER) {      // v614 (như RoN): hết tài nguyên quanh khu làm việc thì tự đi tìm khối cùng loại gần nhất, rộng dần
                 target = findFree(villager.blockPosition(), job, 20);
                 if (target == null) target = findFree(area, job, 32);
-                searchCooldown = target == null ? 60 : 30;
+                failedSearches = target == null ? Math.min(failedSearches + 1, 8) : 0;       // v700 (như RoN MAX_FAILED_SEARCHES): tìm hoài không thấy thì thưa dần để đỡ lag
+                searchCooldown = target == null ? 60 + 30 * failedSearches : 30;
             }
             if (target == null) {
                 idleLog(job, "không còn tài nguyên trong " + (plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS) + " block quanh " + area + " (đang cấm tạm " + blacklist.size() + " khối)");
@@ -391,6 +392,7 @@ public class VillagerGatherGoal extends Goal {
                     if (!ignoreClaims && claimsOn(p) >= (villager.level().getBlockState(p).getBlock() instanceof DepositBlock ? 2 : 1)) continue;   // v680: một thợ một khối (bãi vàng tối đa 2)
                     double d = p.distSqr(villager.blockPosition());
                     if (d < bestD) {
+                        if (job.resource == ResourceType.WOOD && !hasStandSpot(p)) continue;
                         bestD = d;
                         best = p.immutable();
                     }
@@ -398,6 +400,25 @@ public class VillagerGatherGoal extends Goal {
             }
         }
         return best;
+    }
+
+    private int failedSearches;
+
+    /** v700 (như RoN hasReachableStandSpot): khối gỗ / quặng phải có chỗ đứng (sàn đặc, đủ 2 ô trống) trong tầm với; loại khúc gỗ treo cao trên tán cây. */
+    private boolean hasStandSpot(BlockPos pos) {
+        var lv = villager.level();
+        BlockPos.MutableBlockPos f = new BlockPos.MutableBlockPos();
+        for (int dy = -4; dy <= 1; dy++)
+            for (int dx = -3; dx <= 3; dx++)
+                for (int dz = -3; dz <= 3; dz++) {
+                    f.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+                    if (!lv.getBlockState(f).getCollisionShape(lv, f).isEmpty()) continue;
+                    BlockPos below = f.below(), head = f.above();
+                    if (lv.getBlockState(below).getCollisionShape(lv, below).isEmpty()) continue;
+                    if (!lv.getBlockState(head).getCollisionShape(lv, head).isEmpty()) continue;
+                    return true;
+                }
+        return false;
     }
 
     private int tendTicks;
