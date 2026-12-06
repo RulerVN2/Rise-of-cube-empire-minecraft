@@ -1805,8 +1805,8 @@ public class CommandScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(nm, w), ix, top, GREEN, true);
             int py = top + 10;
             String iid = UnitStats.infoId(e);
-            g.fill(ix, py, ix + 34, py + 34, 0x80000000);
-            outline(g, ix, py, ix + 33, py + 33, 0xFF2B2B2B);
+            HudSkin.panel(g, ix - 1, py - 1, ix + 35, py + 35);                              // v703: chân dung và khối chỉ số nằm trong khung riêng như RoN
+            HudSkin.panel(g, ix + 35, py - 1, ix + 72, py + 46);
             if (!UnitPortrait.draw(g, e, ix + 1, py + 1, 32) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 1, py + 1, 32);   // v536: chân dung dựng bằng renderer (đơn vị có trong UnitPortrait.PROFILES), còn lại icon cũ
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
             int by = py + 35;

@@ -3100,3 +3100,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v700: khai thác theo RoN: gỗ phải có chỗ đứng trong tầm với (loại khúc gỗ treo cao), tìm thất bại liên tục thì thưa dần (60..300 tick). Chưa chạy game.
 - v701: MapRestore lưu ra SavedData (palette + vị trí): vào lại thế giới giữa ván vẫn tiếp tục ghi / khôi phục. Phần đã đổi TRƯỚC v701 (móng cũ, hố do TC AI đặt lỗi) không có bản gốc nên không tự về được. Chưa chạy game.
 - v702: khung HUD theo ảnh RoN (nền xám đen, viền đen + sáng/tối kiểu nổi); HUD tài nguyên mỗi hàng có ô biểu tượng vuông, ô số, ô số dân. Chưa chạy game.
+- v703: khung đơn vị đơn lẻ: chân dung và cột chỉ số có khung HudSkin.panel riêng (như RoN). Chưa chạy game.
