@@ -17,6 +17,10 @@ import javax.annotation.Nullable;
 public final class GatherRates {
     private GatherRates() {}
 
+    /** v712: số lượt thu hoạch mỗi khúc gỗ / khối quặng (trước đây 1: hết quá nhanh). Đếm trong bộ nhớ, mất khi tắt game. */
+    public static final int LOG_HITS = 4, ORE_HITS = 3;
+    private static final java.util.Map<Long, Integer> HITS = new java.util.concurrent.ConcurrentHashMap<>();
+
     public record Gain(ResourceType type, int amount) {}
 
     /** Khối quặng vanilla (không phải bãi tài nguyên của mod) cho vàng. */
@@ -92,6 +96,13 @@ public final class GatherRates {
         if (state.getBlock() instanceof CropBlock crop) level.setBlock(pos, crop.getStateForAge(0), 3);
         else {
             boolean log = state.is(BlockTags.LOGS);
+            int hits = log ? LOG_HITS : gain.type() == ResourceType.GOLD ? ORE_HITS : 1;
+            if (hits > 1) {                                           // v712: mỗi khúc gỗ / khối quặng chứa nhiều lượt thu hoạch, hết lượt mới biến mất
+                long key = pos.asLong();
+                int used = HITS.merge(key, 1, Integer::sum);
+                if (used < hits) return gain;
+                HITS.remove(key);
+            }
             level.destroyBlock(pos, false);
             // v479: cây đơn giản như RoN: chặt khối nào thì chỉ khối đó biến mất (không đổ thân trên)
             if (log && level instanceof net.minecraft.server.level.ServerLevel sl) com.aoe2mod.world.LeafDecay.trigger(sl, pos);   // v481: chỉ dọn lá mồ côi (không còn thân gỗ nào trong 6 ô) cho đỡ vướng

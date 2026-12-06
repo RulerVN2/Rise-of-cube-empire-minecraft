@@ -120,8 +120,12 @@ public class OwnedBlockEntity extends BlockEntity {
     private int garrisonCount;
 
     /** Kho đổi: lưu và báo client (số lính hiển thị trên bảng). */
+    /** v712: id các bản hiển thị lính đồn trú trên nóc tháp (không lưu; xem GarrisonDisplay). */
+    public final java.util.List<java.util.UUID> garrisonDisplay = new java.util.ArrayList<>();
+
     public void garrisonChanged() {
         garrisonCount = garrison.size();
+        if (level instanceof net.minecraft.server.level.ServerLevel gl) com.aoe2mod.building.GarrisonDisplay.sync(gl, this);
         setChanged();
         syncToClients();
     }
@@ -185,6 +189,7 @@ public class OwnedBlockEntity extends BlockEntity {
     @Override
     public void setRemoved() {
         super.setRemoved();
+        if (level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.GarrisonDisplay.clear(dl, this);
         if (level != null && !level.isClientSide) {
             AreaRegistry.remove(level, worldPosition);
             com.aoe2mod.network.HitboxSync.markDirty(level);

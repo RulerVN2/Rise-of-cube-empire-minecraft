@@ -281,6 +281,7 @@ public final class Garrison {
     // ------------------------------------------------------------------ hiệu ứng
     /** Gọi mỗi giây: hồi máu cho lính trong tháp / Castle. */
     public static void tick(ServerLevel level, OwnedBlockEntity be) {
+        if (GarrisonDisplay.towerLike(be.getKind()) && be.garrisonDisplay.size() != GarrisonDisplay.wanted(be)) GarrisonDisplay.sync(level, be);     // v712: nạp lại thế giới: dựng lại lính hiển thị
         double rate = switch (be.getKind()) {
             case WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER -> 0.1D;
             default -> 0.0D;
