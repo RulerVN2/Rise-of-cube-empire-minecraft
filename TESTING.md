@@ -3103,3 +3103,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v703: khung đơn vị đơn lẻ: chân dung và cột chỉ số có khung HudSkin.panel riêng (như RoN). Chưa chạy game.
 - v704: HudSkin.panel cắt chín mảnh từ ô hotbar vanilla (widgets.png) để mọi khung HUD giống hệt thanh hotbar như RoN. Chưa chạy game.
 - v705: sảnh chờ trở lại khung cũ (panelClassic); dòng đồn trú không tràn ngoài khung; bỏ khung lồng khung / nền đen thừa trong khung đơn vị và công trình (dùng ô hotbar). Công trình còn sót từ các phiên TRƯỚC v701 không có bản ghi gốc nên phải nạp lại map sạch một lần. Chưa chạy game.
+- v706: ô icon đơn vị (hàng đợi, nhóm chọn, rương, nút có item nhỏ) dùng ô hotbar vanilla thay nền đen / nút xám. Chưa chạy game.

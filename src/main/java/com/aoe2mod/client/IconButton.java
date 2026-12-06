@@ -60,6 +60,7 @@ public class IconButton extends Button {
             if (!active2) g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0x88000000);
             return;
         }
+        if (width < 40) HudSkin.slot(g, getX(), getY(), Math.min(width, height), hov); else
         HudSkin.button(g, getX(), getY(), getX() + width, getY() + height, hov, hov && org.lwjgl.glfw.GLFW.glfwGetMouseButton(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), 0) == 1);
         if (!stack.isEmpty()) {
             g.pose().pushPose();

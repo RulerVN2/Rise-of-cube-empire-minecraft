@@ -741,7 +741,7 @@ public class CommandScreen extends Screen {
         int hq = queueSlotAt(mx, my);
         for (int k = 0; k < slots; k++) {
             int x = qx + k * QS;
-            g.fill(x, qy, x + 16, qy + 16, k == hq ? 0xFF7A5A28 : k == 0 ? 0xFF4A3820 : 0xB0140C06);
+            HudSkin.slot(g, x, qy, 16, k == hq);                                  // v706: ô hàng đợi là ô hotbar
             String qu = queueUnit(ClientBuilding.queue.get(k));
             if (qu != null) UnitStats.drawIcon(g, qu, x, qy, 16);
             else g.renderItem(iconOfQueue(ClientBuilding.queue.get(k)), x, qy);
@@ -1826,8 +1826,7 @@ public class CommandScreen extends Screen {
                     g.drawString(font, Integer.toString(v.shownCarried()), cx + 12, py + 1, 0xFFFFFFFF, true);
                 }
                 boolean hov = mx >= cx && mx < cx + 22 && my >= py + 14 && my < py + 36;
-                g.fill(cx, py + 14, cx + 22, py + 36, hov ? 0xA05A4424 : 0x80000000);
-                outline(g, cx, py + 14, cx + 21, py + 35, hov ? 0xFFE9C46A : 0xFF2B2B2B);
+                HudSkin.slot(g, cx, py + 14, 22, hov);
                 IconButton.draw(g, "chest", cx + 3, py + 17, 16);
                 carryBox = new int[]{cx, py + 14, 22, 22};
                 if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
@@ -1858,8 +1857,7 @@ public class CommandScreen extends Screen {
             LivingEntity e = sel.get(k);
             int cx = ix + (k % cols) * C, cy = top + 10 + (k / cols) * C;
             boolean hov = mx >= cx && mx < cx + C && my >= cy && my < cy + C;
-            g.fill(cx, cy, cx + C, cy + C, hov ? 0xA05A4424 : 0x70000000);
-            outline(g, cx, cy, cx + C - 1, cy + C - 1, hov ? 0xFFE9C46A : 0xFF2B2B2B);
+            HudSkin.slot(g, cx, cy, C, hov);                                                // v706: ô đơn vị trong nhóm chọn là ô hotbar
             String iid = UnitStats.infoId(e);
             if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 2, cy + 1, 14);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
@@ -2069,8 +2067,7 @@ public class CommandScreen extends Screen {
             int ix = infoX(), cy = cardY();
             hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
             g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-            g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
-            outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
+            HudSkin.slot(g, ix, cy + 11, 40, false);
             Building bd = Building.byId(b.id());
             if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
             drawBuildingHp(g, sel, ix, cy + 53, 40);
