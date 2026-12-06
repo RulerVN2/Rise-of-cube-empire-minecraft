@@ -291,7 +291,8 @@ public final class UnitPortrait {
             case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman" -> new int[]{-6, 0};   // GruntUnit / BruteUnit / HeadhunterUnit
             case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
             case "llama", "camel_rider" -> new int[]{-6, -10};                 // gần nhất: Horse
-            case "battering_ram", "mangonel", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" -> new int[]{-54, -25};   // không có trong RoN: dùng số của Ravager
+            case "battering_ram", "mangonel", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" ->      // v728: không có trong RoN: chân đặt ở 50/60 ô (cả xe vừa khung), cỡ như Ravager
+                    new int[]{Math.round(50.0F - e.getEyeHeight() / RON_EYE * RON_OFF_Y), -25};
             default -> new int[]{0, 0};
         };
     }
