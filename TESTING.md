@@ -3119,3 +3119,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v719: sửa số khối mẫu Horde watch/guard tower trong test (609 / 667) sau khi bỏ mái.
 - v720: bỏ mái Dark Tower (Nether), từ tầng y=12 trở lên (82 khối); lính đồn trú đứng trên sàn đá đen. Chưa chạy game.
 - v721: bảng tổng kết cuối trận kiểu RoN (MatchEndScreen): MatchStats đếm công trình xây xong, lính huấn luyện (quân chiến đấu riêng), tài nguyên nộp về; gửi gói MatchSummary cho mọi người khi có người thắng và mở bảng. Dân khởi đầu / lính do cheat / tài nguyên từ nguồn khác không tính. Chưa chạy game, chỉ test logic đếm bằng GameTest (matchStatsCount).
+- v722: log "chân dung 3D đo pixel màn hình": so pixel khung hình chính trong ô chân dung trước/sau khi vẽ để biết entity có được vẽ không (v717 vẫn ra ô trống). Chưa chạy game.

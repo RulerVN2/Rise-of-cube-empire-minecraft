@@ -94,7 +94,15 @@ public final class UnitPortrait {
             g.enableScissor(x, y, x + size, y + size);
             try {
                 headYaw = lookX; headPitch = lookY;
+                boolean probe = PROBED.add("direct:" + u.getUnit().id);
+                java.nio.ByteBuffer before = probe ? grab(mc, x, y, size) : null;
                 drawDirect(mc, sample, prof, x, y, size);
+                if (probe) {
+                    java.nio.ByteBuffer after = grab(mc, x, y, size);
+                    int diff = 0;
+                    if (before != null && after != null && before.capacity() == after.capacity()) for (int i = 0; i < before.capacity(); i++) if (before.get(i) != after.get(i)) diff++;
+                    org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D đo pixel màn hình: {} byte đổi = {} / {} (0 = entity không được vẽ)", u.getUnit().id, diff, before == null ? -1 : before.capacity());
+                }
             } finally {
                 headYaw = 0.0F; headPitch = 0.0F;
                 g.disableScissor();
@@ -229,6 +237,22 @@ public final class UnitPortrait {
             RenderSystem.setProjectionMatrix(oldProj, oldSort);
             Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
             mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+        }
+    }
+
+    /** v722: đọc lại pixel khung hình chính trong ô chân dung (chỉ để chẩn đoán, một lần mỗi loại lính). */
+    private static java.nio.ByteBuffer grab(Minecraft mc, int x, int y, int size) {
+        try {
+            double sc = mc.getWindow().getGuiScale();
+            int px = (int) Math.round(x * sc), pw = (int) Math.round(size * sc);
+            int py = mc.getWindow().getHeight() - (int) Math.round((y + size) * sc);
+            java.nio.ByteBuffer b = org.lwjgl.BufferUtils.createByteBuffer(pw * pw * 4);
+            mc.getMainRenderTarget().bindRead();
+            org.lwjgl.opengl.GL11.glReadPixels(px, py, pw, pw, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, b);
+            mc.getMainRenderTarget().unbindRead();
+            return b;
+        } catch (Throwable t) {
+            return null;
         }
     }
 
