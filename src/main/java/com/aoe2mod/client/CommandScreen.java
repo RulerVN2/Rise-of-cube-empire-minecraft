@@ -1819,16 +1819,16 @@ public class CommandScreen extends Screen {
             statRow(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx, ry, mx, my); ry += 9;
             statRow(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, ry, mx, my);
             if (e instanceof VillagerUnit v) {                                  // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
-                int cx = sx + 33;
+                int cx = sx + 41;                                                    // v707: nút về kho nhỏ hơn và lùi ra, không chèn vào cột chỉ số
                 var ct = v.shownCarriedType();
                 if (ct != null) {
                     ResourceHud.draw(g, ct.ordinal(), cx, py, 10);
                     g.drawString(font, Integer.toString(v.shownCarried()), cx + 12, py + 1, 0xFFFFFFFF, true);
                 }
-                boolean hov = mx >= cx && mx < cx + 22 && my >= py + 14 && my < py + 36;
-                HudSkin.slot(g, cx, py + 14, 22, hov);
-                IconButton.draw(g, "chest", cx + 3, py + 17, 16);
-                carryBox = new int[]{cx, py + 14, 22, 22};
+                boolean hov = mx >= cx && mx < cx + 18 && my >= py + 14 && my < py + 32;
+                HudSkin.slot(g, cx, py + 14, 18, hov);
+                IconButton.draw(g, "chest", cx + 3, py + 17, 12);
+                carryBox = new int[]{cx, py + 14, 18, 18};
                 if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
                         Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
