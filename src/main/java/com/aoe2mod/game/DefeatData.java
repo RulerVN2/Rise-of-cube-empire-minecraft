@@ -155,6 +155,9 @@ public class DefeatData extends SavedData {
         StringBuilder names = new StringBuilder();
         for (UUID id : alive) names.append(names.length() == 0 ? "" : ", ").append(d.active.get(id));
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.victory.broadcast", names.toString()), false);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.victory.replay").withStyle(st -> st
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/aoe2 newgame"))
+                .withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true)), false);      // v695: nút "Chơi lại" (chủ phòng) dọn ván cũ, về phòng chờ
         for (UUID id : alive) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null) continue;

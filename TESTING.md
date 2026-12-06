@@ -3092,3 +3092,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - v693: vào lại thế giới đang chơi: gói SyncMatch đầu tiên (state=PLAYING, đã có ô) tự đặt PlayStyle RTS, resetAuto và mở CommandScreen, để không phải bấm G. Chưa tái hiện được lỗi gốc (không có log), nên đây là cách chữa phòng ngừa: nếu vẫn phải bấm G, cần latest.log có dòng 'camera idle: style=...'.
 - v694: thanh máu công trình chuyển vào khung HUD dưới, ngay dưới ô biểu tượng (như thanh máu dưới chân dung đơn vị); bỏ bảng nổi v686. Công trình địch/không có menu có khung HUD riêng (tên, biểu tượng, thanh máu). Chưa chạy game, chỉ CI.
+- v695: hết trận (thắng) hiện dòng chat bấm được "Chơi lại" chạy /aoe2 newgame (chỉ chủ phòng; dọn đơn vị/công trình, về phòng chờ). Giống RoN: không khôi phục địa hình. Chưa chạy game.
