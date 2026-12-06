@@ -667,14 +667,81 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
+    // ------------------------------------------------------------ v732: cưỡi kiểu RoN (MountGoal / Eject)
+    /** Cặp cưỡi như RoN: Skeleton / Stray cưỡi Spider (cả Cave Spider ~ Poison Spider), Headhunter cưỡi Hoglin. */
+    public static boolean mountPair(String rider, String mount) {
+        return (("skeleton_archer".equals(rider) || "stray".equals(rider)) && ("spider".equals(mount) || "cave_spider".equals(mount)))
+                || ("piglin_headhunter".equals(rider) && "hoglin".equals(mount));
+    }
+
+    /** Nghiên cứu phải có để cưỡi loại thú này. */
+    public static String mountTech(String mount) { return mount.contains("spider") ? "spider_jockeys" : "hoglin_cavalry"; }
+
+    public boolean isMountFor(AoeUnitEntity rider) { return rider != null && rider != this && mountPair(rider.getUnit().id, getUnit().id); }
+
+    /** Độ cao chỗ ngồi kiểu vanilla: ridingOffset của thú + myRidingOffset của người cưỡi. */
+    public double seatHeight() {
+        return switch (getUnit().id) {
+            case "spider" -> 0.45D - 0.6D;          // Spider cao 0,9 x 0,5; Skeleton -0,6
+            case "cave_spider" -> 0.25D - 0.6D;
+            case "hoglin" -> 1.25D - 0.45D;         // Hoglin cao 1,4 - 0,15; Piglin -0,45
+            default -> getBbHeight() * 0.75D;
+        };
+    }
+
+    private java.util.UUID mountTarget;
+    private int mountUntil;
+
+    /** Lệnh cưỡi: đi tới con thú rồi leo lên khi trong 2 block (RoN MountGoal.RANGE), tối đa 30 giây. */
+    public void orderMount(java.util.UUID mount) {
+        mountTarget = mount;
+        mountUntil = this.tickCount + 600;
+        setTarget(null);
+        setRally(null);
+        setCommand(UnitCommand.HOLD);
+    }
+
+    public boolean isMounting() { return mountTarget != null; }
+
+    /** v732: máy (AI) tự cưỡi như RoN MountGoal.autofind: thú cùng chủ, còn trống, trong 16 block, đã có nghiên cứu. */
+    private void aiAutoMount(net.minecraft.server.level.ServerLevel sl) {
+        UUID owner = getOwnerUUID().orElse(null);
+        if (owner == null || !com.aoe2mod.game.ai.AiPlayers.isAi(sl.getServer(), owner)) return;
+        String uid = getUnit().id;
+        if (!uid.equals("skeleton_archer") && !uid.equals("stray") && !uid.equals("piglin_headhunter")) return;
+        AoeUnitEntity best = null;
+        for (AoeUnitEntity m : sl.getEntitiesOfClass(AoeUnitEntity.class, getBoundingBox().inflate(16.0D),
+                x -> x.isAlive() && !x.isVehicle() && x.isMountFor(this) && x.getOwnerUUID().filter(owner::equals).isPresent()))
+            if (best == null || m.distanceToSqr(this) < best.distanceToSqr(this)) best = m;
+        if (best == null || !com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner).contains(mountTech(best.getUnit().id))) return;
+        orderMount(best.getUUID());
+    }
+
+    private void tickMount() {
+        if (this.tickCount > mountUntil || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) { mountTarget = null; return; }
+        if (this.tickCount % 5 != 0) return;
+        if (!(sl.getEntity(mountTarget) instanceof AoeUnitEntity m) || !m.isAlive() || m.isVehicle() || !m.isMountFor(this)
+                || !m.getOwnerUUID().equals(getOwnerUUID()) || isPassenger()) { mountTarget = null; return; }
+        double dx = getX() - m.getX(), dz = getZ() - m.getZ();
+        if (dx * dx + dz * dz <= 2.0D * 2.0D) {
+            mountTarget = null;
+            getNavigation().stop();
+            setTarget(null);
+            startRiding(m, true);
+            return;
+        }
+        if (getNavigation().isDone() || this.tickCount % 20 == 0) getNavigation().moveTo(m, 1.0D);
+    }
+
     @Override
     protected boolean canAddPassenger(Entity p) {
-        if (!isWagon()) return super.canAddPassenger(p);
+        if (!isWagon()) return p instanceof AoeUnitEntity a && isMountFor(a) ? getPassengers().isEmpty() : super.canAddPassenger(p);
         return wagonHasSeat() && p instanceof AoeUnitEntity a && a.getUnit().tags.contains("foot_archer");
     }
 
     @Override
     protected void positionRider(Entity p, Entity.MoveFunction f) {
+        if (!isWagon() && p instanceof AoeUnitEntity a && isMountFor(a)) { f.accept(p, getX(), getY() + seatHeight(), getZ()); return; }      // v732
         if (!isWagon()) { super.positionRider(p, f); return; }
         int i = Math.max(0, getPassengers().indexOf(p));
         double dx = (i % 2 == 0) ? -0.45D : 0.45D, dz = (i < 2) ? -0.55D : 0.55D;
@@ -1097,6 +1164,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (carnyxTicks > 0 && --carnyxTicks <= 0) carnyxHits = 0;
         if (isWagon() && !isPlanted() && !getPassengers().isEmpty()) ejectPassengers();     // rời Hold: mọi người xuống xe
         if (boardTarget != null) tickBoard();
+        if (mountTarget != null) tickMount();
+        else if (this.tickCount % 100 == 37 && !isPassenger() && level() instanceof net.minecraft.server.level.ServerLevel sl0) aiAutoMount(sl0);
         else if (isPassenger() && getVehicle() instanceof AoeUnitEntity w && w.isWagon() && getCommand() == UnitCommand.MOVE) stopRiding();   // lệnh đi: xuống xe
         if (getUnit().mounted && !mountDone && !this.isPassenger()) spawnMount();
     }

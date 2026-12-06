@@ -1181,7 +1181,7 @@
   "tech.aoe2.fungus_feed": "Fungus Feed",
   "tech.aoe2.fungus_feed.desc": "Hoglins and Hoglin Riders: +15 health.",
   "tech.aoe2.hoglin_cavalry": "Hoglin Cavalry",
-  "tech.aoe2.hoglin_cavalry.desc": "Unlocks Hoglin Riders at the Military Portal.",
+  "tech.aoe2.hoglin_cavalry.desc": "Lets Piglin Headhunters ride your Hoglins: select Headhunters and right-click one of your Hoglins.",
   "tech.aoe2.ghast_summoning": "Ghast Summoning",
   "tech.aoe2.ghast_summoning.desc": "Unlocks Ghasts at the Military Portal.",
   "tech.aoe2.wither_rites": "Wither Rites",
@@ -1351,7 +1351,7 @@
   "item.aoe2.spider_jockey_spawn_egg": "Spider Jockey Spawn Egg",
   "item.aoe2.spider_jockey_summon_card": "Spider Jockey Summon Card",
   "tech.aoe2.spider_jockeys": "Spider Jockeys",
-  "tech.aoe2.spider_jockeys.desc": "Unlocks Spider Jockeys (a Skeleton riding a Spider) at the Swamp Nest.",
+  "tech.aoe2.spider_jockeys.desc": "Lets Skeleton Archers and Strays ride your Spiders and Cave Spiders: select them and right-click one of your Spiders.",
   "unit.aoe2.info.spider_jockey.desc": "A Skeleton archer riding a Spider: fast, climbs, shoots on the move. Needs the Spider Jockeys research.",
   "unit.aoe2.info.spider_jockey.strong": "Slow melee units, Witches, siege",
   "unit.aoe2.info.spider_jockey.weak": "Armored melee rushes, Cavalry, Musketeers",
@@ -1761,5 +1761,12 @@
   "screen.aoe2.matchend.buildings": "Buildings",
   "screen.aoe2.matchend.units": "Units",
   "screen.aoe2.matchend.military": "Military",
-  "screen.aoe2.matchend.resources": "Resources"
+  "screen.aoe2.matchend.resources": "Resources",
+  "message.aoe2.mount.tech": "Research %s first.",
+  "message.aoe2.mount.taken": "That mount already has a rider.",
+  "message.aoe2.mount.none": "None of the selected units can ride that.",
+  "message.aoe2.mount.go": "Mounting up.",
+  "message.aoe2.mount.ejected": "%s rider(s) dismounted.",
+  "gui.aoe2.panel.eject": "Eject",
+  "gui.aoe2.panel.eject.tip": "The selected mounts drop their riders."
 }

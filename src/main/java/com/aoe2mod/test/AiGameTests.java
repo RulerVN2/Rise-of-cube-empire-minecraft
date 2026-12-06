@@ -221,6 +221,29 @@ public class AiGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ v732: cưỡi kiểu RoN: Skeleton đi tới Spider cùng chủ rồi leo lên, ngồi đúng độ cao vanilla
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
+    public static void mountLikeRoN(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-mount".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AoeUnitEntity spider = h.spawn(ModEntities.UNITS.get(UnitType.SPIDER).get(), new BlockPos(10, 1, 10));
+        AoeUnitEntity sk = h.spawn(ModEntities.UNITS.get(UnitType.SKELETON_ARCHER).get(), new BlockPos(16, 1, 10));
+        AoeUnitEntity sword = h.spawn(ModEntities.UNITS.get(UnitType.SWORDMAN).get(), new BlockPos(16, 1, 14));
+        spider.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        sk.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        sword.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "cặp cưỡi sai");
+        h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "Spider Jockey gộp không còn huấn luyện");
+        sword.startRiding(spider, true);
+        h.assertTrue(sword.getVehicle() == null, "lính không phải cặp cưỡi lại leo được lên Spider");
+        sk.orderMount(spider.getUUID());
+        h.succeedWhen(() -> {
+            h.assertTrue(sk.getVehicle() == spider, "Skeleton chưa cưỡi Spider");
+            h.assertTrue(Math.abs(sk.getY() - (spider.getY() + spider.seatHeight())) < 0.05D, "ngồi sai độ cao: " + (sk.getY() - spider.getY()));
+        });
+    }
+
     // ------------------------------------------------------------------ đội hình: 12 lính tới một điểm không dồn đống, không kẹt
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 900)
     public static void formationNoPileUp(GameTestHelper h) {

@@ -71,7 +71,7 @@ public class CommandScreen extends Screen {
     private long markerTime;
     private boolean confirmDisband;
     private Button disbandButton;
-    private Button farmButton, plantButton, detonateButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
+    private Button farmButton, plantButton, detonateButton, ejectButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
     private long plantConfirmUntil;
     /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
     public static int chatLift;
@@ -453,6 +453,10 @@ public class CommandScreen extends Screen {
             detonateButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, "detonate", Component.translatable("gui.aoe2.panel.detonate"),
                     Component.translatable("gui.aoe2.panel.detonate.tip"), b -> send(ModNetwork.GroupOrder.DETONATE, BlockPos.ZERO, -1)));
             detonateButton.visible = false;
+            ejectButton = addRenderableWidget(new IconButton(4 + 3 * (BTN + BTN_GAP), milY(), BTN, BTN, new ItemStack(net.minecraft.world.item.Items.SADDLE),     // v732: RoN Eject
+                    Component.translatable("gui.aoe2.panel.eject"), Component.translatable("gui.aoe2.panel.eject"),
+                    Component.translatable("gui.aoe2.panel.eject.tip"), b -> send(ModNetwork.GroupOrder.EJECT, BlockPos.ZERO, -1)));
+            ejectButton.visible = false;
             plantButton = addRenderableWidget(new IconButton(4, milY(), BTN, "plant", Component.translatable("gui.aoe2.panel.plant"),
                     Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
                 long now = System.currentTimeMillis();
@@ -1437,6 +1441,17 @@ public class CommandScreen extends Screen {
                 }
             }
         }
+        if (!villagers) {                                                 // v732: chuột phải vào Spider / Hoglin của mình = lính cưỡi được leo lên (RoN Mount)
+            for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
+                    x -> x.isAlive() && mine(x) && !x.isVehicle() && !SELECTED.contains(x.getId()) && selectedCanMount(x))) {
+                var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
+                if (wc.isPresent() && wc.get().distanceTo(o) < blockDist + 1.0D) {
+                    send(ModNetwork.GroupOrder.MOUNT, BlockPos.ZERO, w.getId());
+                    marker = w.position(); markerAttack = false; markerTime = System.currentTimeMillis();
+                    return;
+                }
+            }
+        }
         if (selectedHasRider()) {                                         // v344: chuột phải vào xe ram của mình = bộ binh / dân làng / cung thủ bộ đang chọn lên xe
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && com.aoe2mod.building.Garrison.ramCapacity(x.getUnit().id) > 0 && !SELECTED.contains(x.getId()))) {
@@ -1521,6 +1536,26 @@ public class CommandScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
         for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.canPlant()) return true;
+        return false;
+    }
+
+    /** v732: trong nhóm đang chọn có cặp cưỡi kiểu RoN (thú đang chở người, hoặc người đang cưỡi thú). */
+    private boolean selectedHasMounted() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) {
+            if (!(mc.level.getEntity(id) instanceof AoeUnitEntity u)) continue;
+            if (u.getVehicle() instanceof AoeUnitEntity m && m.isMountFor(u)) return true;
+            for (net.minecraft.world.entity.Entity r : u.getPassengers()) if (r instanceof AoeUnitEntity a && u.isMountFor(a)) return true;
+        }
+        return false;
+    }
+
+    /** v732: trong nhóm đang chọn có lính cưỡi được con thú này. */
+    private boolean selectedCanMount(AoeUnitEntity mount) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && !u.isPassenger() && mount.isMountFor(u)) return true;
         return false;
     }
 
@@ -2107,6 +2142,10 @@ public class CommandScreen extends Screen {
             if (row != null) w.setY(cmdY() + row * GC);
         }
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
+        if (ejectButton != null) {                                          // v732: chỉ hiện khi đang chọn thú có người cưỡi (hoặc người đang cưỡi)
+            ejectButton.visible = rts() && !builtForBuilding && !vm && selectedHasMounted();
+            ejectButton.setY(milY());
+        }
         if (detonateButton != null) {                                       // v657: nút Detonate chỉ hiện khi đang chọn Creeper chưa châm
             detonateButton.visible = rts() && !builtForBuilding && !vm && selectedHasCreeper();
             detonateButton.setY(milY());

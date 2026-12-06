@@ -62,6 +62,22 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     @Override
     public void render(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
+        boolean lift = entity.getVehicle() instanceof AoeUnitEntity m && m.isMountFor(entity);
+        if (lift) {                                                              // v732: thú được vẽ to hơn hitbox (RTS x1,2, Hoglin x1,15...) nên nâng người cưỡi lên đúng lưng thú
+            AoeUnitEntity m = (AoeUnitEntity) entity.getVehicle();
+            float ms = MonsterUnitRenderer.baseScale(m.getUnit().id) * (RtsCamera.active ? 1.2F : 1.0F);
+            pose.pushPose();
+            pose.translate(0.0D, m.seatHeight() * (ms - 1.0F), 0.0D);
+        }
+        try {
+            renderInner(entity, yaw, partialTick, pose, buffer, light);
+        } finally {
+            if (lift) pose.popPose();
+        }
+    }
+
+    private void renderInner(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
+                             net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
         UnitArt.Art art = UnitArt.of(entity);
         this.model = art == null ? zombieModel : art.frame() == UnitArt.Frame.ILLAGER ? illagerModel : art.frame() == UnitArt.Frame.GOLEM ? golemModel : art.frame() == UnitArt.Frame.SKELETON ? skeletonModel : art.frame() == UnitArt.Frame.WITCH ? witchModel : art.frame() == UnitArt.Frame.PIGLIN ? piglinModel : villagerModel;
         try {

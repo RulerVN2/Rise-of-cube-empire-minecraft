@@ -87,7 +87,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
-        float s = switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider" -> 1.15F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
+        float s = baseScale(id);
         if (id.equals("creeper") && e.getFuse() > 0) {                            // phồng dần như Creeper vanilla
             float f = Mth.clamp((e.getFuse() + partialTick) / com.aoe2mod.game.HordeMonsters.FUSE, 0.0F, 1.0F);
             float w = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;
@@ -104,6 +104,11 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         }
         if (RtsCamera.active) s *= 1.2F;                                          // RTS: to hơn chút như lính khác
         pose.scale(s, s, s);
+    }
+
+    /** Hệ số phóng riêng của từng thú (chưa tính 1,2 của RTS). */
+    public static float baseScale(String id) {
+        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider" -> 1.15F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
     }
 
     @Override

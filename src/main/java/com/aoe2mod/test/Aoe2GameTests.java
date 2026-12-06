@@ -1258,7 +1258,7 @@ public class Aoe2GameTests {
             for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) u = x;
             h.assertTrue(u != null, "thiếu đơn vị Nether " + id);
         }
-        for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube"})
+        for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "magma_cube"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals(id)), "Military Portal phải luyện " + id);
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal luyện Grunt");
         com.aoe2mod.civ.Civ nn = com.aoe2mod.civ.Civ.byId("nether"), hh = com.aoe2mod.civ.Civ.byId("human"), oo = com.aoe2mod.civ.Civ.byId("nomad");

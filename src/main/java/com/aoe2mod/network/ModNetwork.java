@@ -265,6 +265,8 @@ public final class ModNetwork {
         public static final int UNGARRISON = 37;
         /** v657: Creeper đang chọn tự châm ngòi nổ (nút Detonate). */
         public static final int DETONATE = 38;
+        /** v732: cưỡi kiểu RoN: targetId = con thú; EJECT: thú đang chọn thả người cưỡi xuống. */
+        public static final int MOUNT = 43, EJECT = 44;
         private static final int MAX_UNITS = 150;
 
         static void encode(GroupOrder m, FriendlyByteBuf buf) {
@@ -422,6 +424,39 @@ public final class ModNetwork {
                 if (m.action == RETURN) {
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) v.forceDeliver = v.getCarried() > 0;
                     return;
+                }
+                if (m.action == MOUNT) {                                       // v732: như RoN MountGoal
+                    if (!(p.level().getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity mt) || !mt.isAlive()
+                            || mt.getOwnerUUID().filter(p.getUUID()::equals).isEmpty()) return;
+                    if (!com.aoe2mod.tech.PlayerTechData.get(p.server).techs(p.getUUID()).contains(com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))) {
+                        p.displayClientMessage(Component.translatable("message.aoe2.mount.tech", Component.translatable("tech.aoe2." + com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))), true);
+                        return;
+                    }
+                    if (mt.isVehicle()) { p.displayClientMessage(Component.translatable("message.aoe2.mount.taken"), true); return; }
+                    com.aoe2mod.entity.AoeUnitEntity best = null;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units)
+                        if (mt.isMountFor(t) && !t.isPassenger() && (best == null || t.distanceToSqr(mt) < best.distanceToSqr(mt))) best = t;
+                    if (best == null) { p.displayClientMessage(Component.translatable("message.aoe2.mount.none"), true); return; }
+                    best.orderMount(mt.getUUID());
+                    mt.getNavigation().stop();
+                    p.displayClientMessage(Component.translatable("message.aoe2.mount.go"), true);
+                    return;
+                }
+                if (m.action == EJECT) {
+                    int n = 0;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) {
+                        com.aoe2mod.entity.AoeUnitEntity mt = t.getVehicle() instanceof com.aoe2mod.entity.AoeUnitEntity v && v.isMountFor(t) ? v : t;
+                        for (net.minecraft.world.entity.Entity r : new java.util.ArrayList<>(mt.getPassengers()))
+                            if (r instanceof com.aoe2mod.entity.AoeUnitEntity a && mt.isMountFor(a)) { a.stopRiding(); a.setCommand(com.aoe2mod.unit.UnitCommand.HOLD); n++; }
+                    }
+                    p.displayClientMessage(Component.translatable("message.aoe2.mount.ejected", n), true);
+                    return;
+                }
+                {                                                              // v732: chọn người cưỡi = điều khiển con thú (như RoN), người cưỡi tự bắn
+                    java.util.List<com.aoe2mod.entity.AoeUnitEntity> mounts = new java.util.ArrayList<>();
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units)
+                        if (t.getVehicle() instanceof com.aoe2mod.entity.AoeUnitEntity mt && mt.isMountFor(t) && !units.contains(mt) && !mounts.contains(mt)) mounts.add(mt);
+                    units.addAll(mounts);
                 }
                 {                                                              // tiếng "Hrmm!" xác nhận lệnh (tạm dùng giọng dân làng Minecraft)
                     net.minecraft.world.entity.Entity voice = !units.isEmpty() ? units.get(0) : villagers.get(0);
