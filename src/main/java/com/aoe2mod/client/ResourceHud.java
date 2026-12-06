@@ -72,11 +72,12 @@ public final class ResourceHud {
     }
 
     private static void row(GuiGraphics g, Minecraft mc, int y, Runnable icon, String value, int valueColor, String count, int countColor) {
-        HudSkin.panel(g, 2, y, 62, y + 13);
+        HudSkin.panel(g, 2, y, 21, y + 18);                                                // ô biểu tượng vuông như RoN
+        HudSkin.panel(g, 20, y, 66, y + 18);
+        HudSkin.panel(g, 65, y, 87, y + 18);
         icon.run();
-        g.drawString(mc.font, value, 19, y + 3, valueColor, true);
-        HudSkin.panel(g, 63, y, 83, y + 13);
-        g.drawCenteredString(mc.font, count, 73, y + 3, countColor);
+        g.drawCenteredString(mc.font, value, 43, y + 5, valueColor);
+        g.drawCenteredString(mc.font, count, 76, y + 5, countColor);
     }
 
     /** Kiểu RoN: cột dọc ở góc trên trái, mỗi hàng = biểu tượng | số lượng | ô nhỏ số dân đang thu; dưới cùng là dân số và Age. */
@@ -87,21 +88,21 @@ public final class ResourceHud {
             if (t == ResourceType.FOOD || t == ResourceType.STONE) continue;   // v538: không còn lương thực; v548: không còn đá
             final int yy = y;
             int n = GATHER[t.ordinal()];
-            row(g, mc, y, () -> draw(g, t.ordinal(), 5, yy + 1, 11),
+            row(g, mc, y, () -> draw(g, t.ordinal(), 5, yy + 3, 12),
                     Integer.toString(ClientResources.get(t.ordinal())), 0xFFFFFFFF, Integer.toString(n), n > 0 ? 0xFF7CFC00 : 0xFF8A7A5C);
-            y += 14;
+            y += 19;
         }
         if (ClientPop.enabled) {
             final int yy = y;
             boolean full = ClientPop.full(), near = !full && ClientPop.count >= ClientPop.cap - 2;
-            row(g, mc, y, () -> VanillaIcons.drawPop(g, 4, yy, 12), ClientPop.count + "/" + ClientPop.cap,
+            row(g, mc, y, () -> VanillaIcons.drawPop(g, 5, yy + 3, 12), ClientPop.count + "/" + ClientPop.cap,
                     full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF, Integer.toString(idle), idle > 0 ? 0xFFFFD060 : 0xFF8A7A5C);
-            y += 14;
+            y += 19;
         }
         net.minecraft.network.chat.Component age = net.minecraft.network.chat.Component.translatable("age.aoe2." + com.aoe2mod.tech.Age.byOrdinal(com.aoe2mod.tech.ClientTech.age).key);
-        HudSkin.panel(g, 2, y, 83, y + 13);
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(age.getString(), 76), 6, y + 3, 0xFFE9C46A, true);
-        y += 14;
+        HudSkin.panel(g, 2, y, 87, y + 15);
+        g.drawString(mc.font, mc.font.plainSubstrByWidth(age.getString(), 79), 6, y + 4, 0xFFE9C46A, true);
+        y += 19;
         if (ClientPop.enabled && ClientPop.full())
             g.drawString(mc.font, net.minecraft.network.chat.Component.translatable("gui.aoe2.pop.need_houses"), 4, y + 2, 0xFFFF5555, true);
     }

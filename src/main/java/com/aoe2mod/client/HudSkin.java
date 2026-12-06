@@ -35,15 +35,15 @@ public final class HudSkin {
         }
     }
 
-    /** v636: HUD kiểu vanilla / RoN: nền tối bán trong suốt + viền tím nhạt như tooltip Minecraft, cùng tông với ScrollTip. Không dùng ảnh. */
+    /** v702: khung HUD như RoN (ảnh tham chiếu): nền xám đen bán trong suốt, viền ngoài đen, viền trong xám sáng ở trên / trái và tối ở dưới / phải. Vẽ bằng màu, không dùng ảnh. */
     public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        if (x1 - x0 < 2 || y1 - y0 < 2) { g.fill(x0, y0, x1, y1, 0xF0100010); return; }
-        g.fill(x0 + 1, y0, x1 - 1, y1, 0xF0100010);
-        g.fill(x0, y0 + 1, x1, y1 - 1, 0xF0100010);
-        g.fillGradient(x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0x505000FF, 0x5028007F);       // viền trái
-        g.fillGradient(x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0x505000FF, 0x5028007F);       // viền phải
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0x505000FF);                            // viền trên
-        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0x5028007F);                            // viền dưới
+        if (x1 - x0 < 4 || y1 - y0 < 4) { g.fill(x0, y0, x1, y1, 0xE0202020); return; }
+        g.fill(x0, y0, x1, y1, 0xFF000000);                                           // viền ngoài đen
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xE02B2B2B);                          // nền
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0xFF7A7A7A);                          // sáng trên và trái
+        g.fill(x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0xFF7A7A7A);
+        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0xFF161616);                          // tối dưới và phải
+        g.fill(x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0xFF161616);
     }
 
     /** Nút vuông kiểu nút Minecraft: bình thường / rê chuột / đang bấm. Vẽ bằng màu, không phụ thuộc kích thước. */
