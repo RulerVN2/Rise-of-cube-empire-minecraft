@@ -35,15 +35,19 @@ public final class HudSkin {
         }
     }
 
-    /** v702: khung HUD như RoN (ảnh tham chiếu): nền xám đen bán trong suốt, viền ngoài đen, viền trong xám sáng ở trên / trái và tối ở dưới / phải. Vẽ bằng màu, không dùng ảnh. */
+    /** v704: khung HUD GIỐNG HỆT thanh hotbar vanilla (như RoN): cắt chín mảnh từ ô hotbar trong widgets.png nên nền / viền chính là của hotbar của game. */
     public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        if (x1 - x0 < 4 || y1 - y0 < 4) { g.fill(x0, y0, x1, y1, 0xE0202020); return; }
-        g.fill(x0, y0, x1, y1, 0xFF000000);                                           // viền ngoài đen
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xE02B2B2B);                          // nền
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0xFF7A7A7A);                          // sáng trên và trái
-        g.fill(x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0xFF7A7A7A);
-        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0xFF161616);                          // tối dưới và phải
-        g.fill(x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0xFF161616);
+        int w = x1 - x0, h = y1 - y0;
+        if (w < 5 || h < 5) { g.fill(x0, y0, x1, y1, 0xA0000000); return; }
+        final int b = 2, su = 21, sv = 1, ss = 20;                                    // ô hotbar nằm ở (21,1) cỡ 20x20, viền 2px
+        int[] xs = {x0, x0 + b, x1 - b, x1}, ys = {y0, y0 + b, y1 - b, y1};
+        int[] us = {su, su + b, su + ss - b, su + ss}, vs = {sv, sv + b, sv + ss - b, sv + ss};
+        for (int j = 0; j < 3; j++)
+            for (int i = 0; i < 3; i++) {
+                int dw = xs[i + 1] - xs[i], dh = ys[j + 1] - ys[j];
+                if (dw <= 0 || dh <= 0) continue;
+                g.blit(WIDGETS, xs[i], ys[j], dw, dh, us[i], vs[j], us[i + 1] - us[i], vs[j + 1] - vs[j], 256, 256);
+            }
     }
 
     /** Nút vuông kiểu nút Minecraft: bình thường / rê chuột / đang bấm. Vẽ bằng màu, không phụ thuộc kích thước. */
