@@ -1754,5 +1754,12 @@
   "building.aoe2.keep.nomad": "Great Outpost",
   "gui.aoe2.train.title.keep_core.nomad": "Great Outpost",
   "building.aoe2.keep.horde": "Keep",
-  "gui.aoe2.train.title.keep_core.horde": "Keep"
+  "gui.aoe2.train.title.keep_core.horde": "Keep",
+  "screen.aoe2.matchend.title": "Match Summary",
+  "screen.aoe2.matchend.close": "Close",
+  "screen.aoe2.matchend.player": "Player",
+  "screen.aoe2.matchend.buildings": "Buildings",
+  "screen.aoe2.matchend.units": "Units",
+  "screen.aoe2.matchend.military": "Military",
+  "screen.aoe2.matchend.resources": "Resources"
 }

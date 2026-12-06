@@ -382,6 +382,7 @@ public final class MatchControl {
         ArabiaLayout layout = layout(server);
         if (layout == null && !custom(server)) return;
         ServerLevel ow = server.overworld();
+        MatchStats.reset();
         MapRestore.start();                                                                  // v696: ghi khối gốc để "Chơi lại" khôi phục địa hình
         ArabiaMapData amd = ArabiaMapData.get(server);
         java.util.Random rnd = new java.util.Random(ow.getGameTime() ^ ow.getSeed());

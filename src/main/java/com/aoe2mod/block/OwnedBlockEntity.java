@@ -404,13 +404,14 @@ public class OwnedBlockEntity extends BlockEntity {
         be.setChanged();
         if (owner == null) {                                  // người chơi máy
             if (tech != null) finishTechFor(sl, be.owner, tech);
-            else spawnTrainedFor(sl, pos, be.owner, item, new net.minecraft.world.entity.Mob[1]);
+            else { spawnTrainedFor(sl, pos, be.owner, item, new net.minecraft.world.entity.Mob[1]); com.aoe2mod.game.MatchStats.unit(be.owner, item); }
             return;
         }
         if (tech != null) {
             finishTech(sl, owner, tech);
         } else {
             String made = spawnTrained(sl, pos, owner, item);
+            com.aoe2mod.game.MatchStats.unit(owner.getUUID(), item);
             owner.displayClientMessage(Component.translatable("message.aoe2.train.done",
                     com.aoe2mod.unit.UnitNames.of(made, com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), owner.getUUID()))), true);
         }

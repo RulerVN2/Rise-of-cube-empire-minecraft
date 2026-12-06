@@ -158,6 +158,7 @@ public class DefeatData extends SavedData {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.victory.replay").withStyle(st -> st
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/aoe2 newgame"))
                 .withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true)), false);      // v695: nút "Chơi lại" (chủ phòng) dọn ván cũ, về phòng chờ
+        sendSummary(server, d, alive);
         for (UUID id : alive) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null) continue;
@@ -165,6 +166,16 @@ public class DefeatData extends SavedData {
             p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.aoe2.victory.title")));
             com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.aoe2mod.network.ModNetwork.MatchResultSound(true));
         }
+    }
+
+    /** v721: gửi bảng tổng kết (thắng / thua + thống kê từng người) cho mọi người chơi đang online. */
+    private static void sendSummary(MinecraftServer server, DefeatData d, List<UUID> alive) {
+        List<com.aoe2mod.network.ModNetwork.MatchSummary.Entry> rows = new ArrayList<>();
+        for (Map.Entry<UUID, String> en : d.active.entrySet()) {
+            MatchStats.Row r = MatchStats.peek(en.getKey());
+            rows.add(new com.aoe2mod.network.ModNetwork.MatchSummary.Entry(en.getValue(), alive.contains(en.getKey()), r.buildings, r.units, r.military, r.resources));
+        }
+        com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new com.aoe2mod.network.ModNetwork.MatchSummary(rows));
     }
 
     public static DefeatData get(MinecraftServer server) {
@@ -193,6 +204,7 @@ public class DefeatData extends SavedData {
     /** /aoe2 newgame: xóa toàn bộ dữ liệu thắng / thua. */
     public static void resetAll(MinecraftServer server) {
         DefeatData d = get(server);
+        MatchStats.reset();
         d.defeated.clear();
         d.active.clear();
         d.keys.clear();

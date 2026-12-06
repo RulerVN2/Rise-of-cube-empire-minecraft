@@ -315,6 +315,24 @@ public class BalanceGameTests {
         });
     }
 
+    /** v721: thống kê cuối trận: đếm công trình, lính (quân chiến đấu tính riêng), tài nguyên nộp; reset xóa sạch. */
+    @GameTest(template = "empty")
+    public static void matchStatsCount(GameTestHelper h) {
+        java.util.UUID a = java.util.UUID.randomUUID();
+        com.aoe2mod.game.MatchStats.reset();
+        com.aoe2mod.game.MatchStats.building(a);
+        com.aoe2mod.game.MatchStats.building(a);
+        com.aoe2mod.game.MatchStats.unit(a, "villager");
+        com.aoe2mod.game.MatchStats.unit(a, "swordman");
+        com.aoe2mod.game.MatchStats.resources(a, 30);
+        com.aoe2mod.game.MatchStats.resources(a, -5);
+        var r = com.aoe2mod.game.MatchStats.peek(a);
+        h.assertTrue(r.buildings == 2 && r.units == 2 && r.military == 1 && r.resources == 30, "số liệu sai: " + r.buildings + "/" + r.units + "/" + r.military + "/" + r.resources);
+        com.aoe2mod.game.MatchStats.reset();
+        h.assertTrue(com.aoe2mod.game.MatchStats.peek(a).units == 0, "reset không xóa");
+        h.succeed();
+    }
+
     /** v696: ghi khối gốc rồi khôi phục: khối bị đổi trở lại như cũ, ghi lần đầu mới tính. */
     @GameTest(template = "empty")
     public static void mapRestoreWorks(GameTestHelper h) {

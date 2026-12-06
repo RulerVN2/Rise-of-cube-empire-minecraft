@@ -3118,3 +3118,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v718: bỏ toàn bộ mái watch tower / guard tower của 3 phe (human, horde, nomad; chỉ còn cột cờ xanh); lính đồn trú hiện trên sàn gỗ của tháp thay vì trên nóc cũ. Các file này sinh từ tools/ nên chạy lại tools sẽ khôi phục mái. Chưa chạy game.
 - v719: sửa số khối mẫu Horde watch/guard tower trong test (609 / 667) sau khi bỏ mái.
 - v720: bỏ mái Dark Tower (Nether), từ tầng y=12 trở lên (82 khối); lính đồn trú đứng trên sàn đá đen. Chưa chạy game.
+- v721: bảng tổng kết cuối trận kiểu RoN (MatchEndScreen): MatchStats đếm công trình xây xong, lính huấn luyện (quân chiến đấu riêng), tài nguyên nộp về; gửi gói MatchSummary cho mọi người khi có người thắng và mở bảng. Dân khởi đầu / lính do cheat / tài nguyên từ nguồn khác không tính. Chưa chạy game, chỉ test logic đếm bằng GameTest (matchStatsCount).

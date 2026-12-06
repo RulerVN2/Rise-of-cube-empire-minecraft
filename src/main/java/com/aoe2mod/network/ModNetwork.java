@@ -71,6 +71,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
         CHANNEL.registerMessage(id++, MatchResultSound.class, MatchResultSound::encode, MatchResultSound::decode, MatchResultSound::handle);
         CHANNEL.registerMessage(id++, SyncStarts.class, SyncStarts::encode, SyncStarts::decode, SyncStarts::handle);
+        CHANNEL.registerMessage(id++, MatchSummary.class, MatchSummary::encode, MatchSummary::decode, MatchSummary::handle);
         CHANNEL.registerMessage(id++, PortalChange.class, PortalChange::encode, PortalChange::decode, PortalChange::handle);
     }
 
@@ -1267,6 +1268,27 @@ public final class ModNetwork {
         static void handle(MatchResultSound m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.aoe2mod.client.AlertClient.resultSound(m.win)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** v721: Server → mọi người chơi: bảng tổng kết cuối trận. */
+    public record MatchSummary(java.util.List<Entry> rows) {
+        public record Entry(String name, boolean winner, int buildings, int units, int military, int resources) {}
+
+        static void encode(MatchSummary m, FriendlyByteBuf buf) {
+            buf.writeVarInt(m.rows.size());
+            for (Entry e : m.rows) { buf.writeUtf(e.name, 64); buf.writeBoolean(e.winner); buf.writeVarInt(e.buildings); buf.writeVarInt(e.units); buf.writeVarInt(e.military); buf.writeVarInt(e.resources); }
+        }
+        static MatchSummary decode(FriendlyByteBuf buf) {
+            int n = Math.min(64, buf.readVarInt());
+            java.util.List<Entry> l = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) l.add(new Entry(buf.readUtf(64), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+            return new MatchSummary(l);
+        }
+        static void handle(MatchSummary m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.aoe2mod.client.MatchEndScreen.open(m.rows)));
             ctx.get().setPacketHandled(true);
         }
     }

@@ -657,6 +657,7 @@ public class VillagerGatherGoal extends Goal {
         else if (villager.getServer() != null && com.aoe2mod.game.Economy.virtual(villager.getServer(), owner))
             com.aoe2mod.game.Economy.add(villager.getServer(), owner, villager.getCarriedType().credited(), villager.getCarried());   // ô kịch bản không người ngồi: nộp vào kho của kịch bản
         else return;   // chủ không online: giữ lại, nộp sau
+        com.aoe2mod.game.MatchStats.resources(owner, villager.getCarried());
         if (villager.level() instanceof ServerLevel fl) {            // chữ nổi "+N tài nguyên" tại chỗ nộp
             net.minecraft.ChatFormatting col = switch (villager.getCarriedType()) {
                 case WOOD -> net.minecraft.ChatFormatting.GOLD;

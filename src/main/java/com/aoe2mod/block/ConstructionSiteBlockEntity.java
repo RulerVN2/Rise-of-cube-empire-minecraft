@@ -268,6 +268,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         if (built != null && com.aoe2mod.game.NetherZone.spreads(built)) com.aoe2mod.game.NetherZone.register(level, worldPosition, owner, built);      // v623: mở vùng Nether
         if (built != null) com.aoe2mod.game.GloomZone.onBuilt(level, worldPosition, built, owner);      // v630: Gloom của Horde
         if (built != null && owner != null) com.aoe2mod.building.AutoWork.onBuilt(level, worldPosition, built.core, owner);
+        if (built != null) com.aoe2mod.game.MatchStats.building(owner);
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
         level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.25F);
         if (built != null) {                                          // hoàn thành: vòng bụi quanh chân, pháo hoa nhỏ và ánh vui vẻ trên nóc
