@@ -3113,3 +3113,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v713: mặc định hudMaxScale = 0 (mod không ép GUI scale, dùng đúng GUI Scale của người chơi như RoN). Người đã có file config cũ giữ giá trị 2 cho tới khi đổi trong cài đặt hoặc xóa file config. Chưa chạy game.
 - v714: đổi khóa config hudMaxScale -> hudScaleCap (mặc định 0) để bỏ giá trị 2 cũ đang ép GUI scale ở camera RTS. Chưa chạy game.
 - v715: chân dung 3D: g.flush() trước khi blit (log v713 cho thấy hàm vẽ chạy, không lỗi; nghi khung ô trong bộ đệm GUI đè lên ảnh). Chưa chạy game.
+- v716: log "chân dung 3D probe: <id> pixel không trong suốt = n / 16384" để biết ảnh dựng ra rỗng hay có hình (v715 vẫn thấy ô trống). Chưa chạy game.

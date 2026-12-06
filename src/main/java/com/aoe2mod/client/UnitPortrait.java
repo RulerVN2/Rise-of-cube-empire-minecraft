@@ -98,6 +98,7 @@ public final class UnitPortrait {
                     headYaw = lookX; headPitch = lookY;
                     try { renderInto(mc, target, sample, prof); } finally { headYaw = 0.0F; headPitch = 0.0F; }
                     LAST_ANGLE.put(key, lookX + lookY * 100.0F);
+                    probe(target, u.getUnit().id);
                 } catch (RuntimeException ex) {
                     target.destroyBuffers();
                     throw ex;
@@ -247,6 +248,21 @@ public final class UnitPortrait {
             RenderSystem.setProjectionMatrix(oldProj, oldSort);
             Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
             mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+        }
+    }
+
+    /** v716: chẩn đoán một lần cho mỗi loại lính: đếm pixel không trong suốt của ảnh vừa dựng, ghi vào log. */
+    private static final java.util.Set<String> PROBED = new java.util.HashSet<>();
+    private static void probe(RenderTarget t, String id) {
+        if (!PROBED.add(id)) return;
+        try (com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(t.width, t.height, false)) {
+            RenderSystem.bindTexture(t.getColorTextureId());
+            img.downloadTexture(0, false);
+            int n = 0;
+            for (int yy = 0; yy < t.height; yy++) for (int xx = 0; xx < t.width; xx++) if ((img.getPixelRGBA(xx, yy) >>> 24) != 0) n++;
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D probe: {} pixel không trong suốt = {} / {}", id, n, t.width * t.height);
+        } catch (Throwable ex) {
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] chân dung 3D probe lỗi: {}", ex.toString());
         }
     }
 
