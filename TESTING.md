@@ -3117,3 +3117,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v717: chân dung 3D vẽ thẳng vào khung hình như RoN (drawEntityOnScreen: modelview translate(x,y,1050) scale(1,1,-1), không offscreen/không đổi projection, cắt bằng scissor) vì bản offscreen vẫn ra ô trống. Chưa chạy game.
 - v718: bỏ toàn bộ mái watch tower / guard tower của 3 phe (human, horde, nomad; chỉ còn cột cờ xanh); lính đồn trú hiện trên sàn gỗ của tháp thay vì trên nóc cũ. Các file này sinh từ tools/ nên chạy lại tools sẽ khôi phục mái. Chưa chạy game.
 - v719: sửa số khối mẫu Horde watch/guard tower trong test (609 / 667) sau khi bỏ mái.
+- v720: bỏ mái Dark Tower (Nether), từ tầng y=12 trở lên (82 khối); lính đồn trú đứng trên sàn đá đen. Chưa chạy game.
