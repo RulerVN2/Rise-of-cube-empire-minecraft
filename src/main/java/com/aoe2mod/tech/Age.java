@@ -17,4 +17,12 @@ public enum Age {
         for (Age a : values()) if (a.key.equals(key)) return a;
         return null;
     }
+
+    /** v710: tên Age theo từng phe (khóa age.aoe2.<civ>.<key>); phe chưa có tên riêng dùng tên chung age.aoe2.<key>. */
+    public static net.minecraft.network.chat.Component nameFor(String civ, int ordinal) {
+        String key = byOrdinal(ordinal).key;
+        String specific = "age.aoe2." + civ + "." + key;
+        if (civ != null && !civ.isEmpty() && net.minecraft.client.resources.language.I18n.exists(specific)) return net.minecraft.network.chat.Component.translatable(specific);
+        return net.minecraft.network.chat.Component.translatable("age.aoe2." + key);
+    }
 }

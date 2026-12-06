@@ -3107,3 +3107,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v707: nút rương "mang về kho" của dân làng nhỏ lại (18px) và lùi ra sau cột chỉ số để không chèn. Chưa chạy game.
 - v708: nút mang về kho vẽ item rương của game (3D) thay icon phẳng. Chưa chạy game.
 - v709: chân dung đơn vị: đầu quay ngẫu nhiên như RoN (chọn hướng mới mỗi 2-5 giây, xoay dần); mọi đơn vị (không chỉ zombie/husk) có chân dung với khung tự tính. Dân làng (VillagerUnit) chưa có. Chưa chạy game; nếu dựng lỗi thì quay về icon cũ.
+- v710: tên Age theo phe (Villager: Hamlet/Village/Kingdom, Illager: Wanderers/Raiders Camp/Warhorde, Horde: The Gathering/The Swarm/The Blight, Nether: Ember/Hellfire/Infernal; tên Age 1 là tên tạm do mình đặt); bảng chọn phe: The Villager, The Illager. Chưa chạy game.

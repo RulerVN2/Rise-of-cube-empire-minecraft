@@ -95,7 +95,7 @@ public class TrainScreen extends Screen {
         return sb.toString();
     }
 
-    static Component ageName(int age) { return Component.translatable("age.aoe2." + Age.byOrdinal(age).key); }
+    static Component ageName(int age) { return Age.nameFor(ClientTech.civ, age); }
 
     /** Lý do không thể xếp mục này (null nếu được). Chỉ để làm xám nút; server vẫn kiểm tra lại. */
     static String lockReason(Tech t) {
