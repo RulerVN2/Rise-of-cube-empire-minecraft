@@ -91,7 +91,7 @@ public final class UnitPortrait {
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
             ronTick(mc, real.getId());
-            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (RoN): {} id={} eye={} mod={}", uid, real.getId(), real.getEyeHeight(), java.util.Arrays.toString(ronMod(uid, real))); }
+            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (RoN): {} id={} eye={} (hitbox {}) mod={}", uid, real.getId(), visualEye(uid, real), real.getEyeHeight(), java.util.Arrays.toString(ronMod(uid, real))); }
             g.flush();
             g.enableScissor(x, y, x + size, y + size);
             drawing = true;
@@ -275,6 +275,31 @@ public final class UnitPortrait {
         }
     }
 
+    /**
+     * v729: độ cao mắt NHÌN THẤY. Hitbox mọi lính của mod đều cỡ người (eye 1,74), còn công thức RoN dựa vào eye của mob vanilla.
+     * Số = eye hitbox vanilla (0,85 x cao, trừ khi mob tự đặt) nhân hệ số phóng riêng của MonsterUnitRenderer so với vanilla.
+     */
+    static float visualEye(String uid, LivingEntity e) {
+        return switch (uid) {
+            case "ghast" -> 2.6F;                       // Ghast 4x4, eye 2,6 (renderer cùng phóng 4,5 như vanilla)
+            case "slime" -> 0.65F;                      // Slime size 2: cao 1,04, eye 0,625 x cao
+            case "slime_small" -> 0.325F;               // size 1
+            case "magma_cube" -> 0.52F;                 // renderer mình phóng 1,6 ~ size 1,6
+            case "spider", "spider_jockey" -> 0.65F;    // Spider
+            case "cave_spider" -> 0.45F;
+            case "creeper" -> 1.445F;                   // cao 1,7
+            case "wolf" -> 0.68F;
+            case "phantom" -> 0.175F;                   // Phantom cao 0,5, eye 0,35 x cao
+            case "blaze" -> 1.53F;
+            case "hoglin", "hoglin_rider" -> 1.19F * 1.15F;   // Hoglin cao 1,4; renderer mình phóng 1,15
+            case "llama" -> 1.7765F * 1.1F;             // Llama cao 1,87, eye 0,95 x cao; renderer phóng 1,1
+            case "camel_rider" -> 2.275F;               // Camel cao 2,375
+            case "iron_golem" -> 2.295F;                // cao 2,7
+            case "wither_skeleton" -> 2.1F;             // cao 2,4
+            default -> e.getEyeHeight();
+        };
+    }
+
     /** RoN PortraitRendererModifiers (yOffset, scale) theo loại mob vanilla tương ứng với khung của lính mình. */
     static int[] ronMod(String uid, LivingEntity e) {
         return switch (uid) {
@@ -292,7 +317,7 @@ public final class UnitPortrait {
             case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
             case "llama", "camel_rider" -> new int[]{-6, -10};                 // gần nhất: Horse
             case "battering_ram", "mangonel", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" ->      // v728: không có trong RoN: chân đặt ở 50/60 ô (cả xe vừa khung), cỡ như Ravager
-                    new int[]{Math.round(50.0F - e.getEyeHeight() / RON_EYE * RON_OFF_Y), -25};
+                    new int[]{Math.round(50.0F - visualEye(uid, e) / RON_EYE * RON_OFF_Y), -25};
             default -> new int[]{0, 0};
         };
     }
@@ -304,7 +329,7 @@ public final class UnitPortrait {
         float k = RtsCamera.active ? 1.2F : 1.0F;                                // renderer của mình phóng 1,2 khi RTS (RoN không): bù lại
         if ("zombie_brute".equals(uid)) k *= 1.25F;
         float drawX = x + RON_OFF_X * r;
-        float drawY = y + (e.getEyeHeight() / RON_EYE * RON_OFF_Y + mod[0]) * r;
+        float drawY = y + (visualEye(uid, e) / RON_EYE * RON_OFF_Y + mod[0]) * r;
         float sz = (RON_SIZE + mod[1]) * r / k;
         float f = (float) Math.atan(-rLookX / 40F);
         float g = (float) Math.atan(-rLookY / 40F);
