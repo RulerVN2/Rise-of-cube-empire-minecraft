@@ -2049,7 +2049,7 @@ public class CommandScreen extends Screen {
             if (b.site() || !b.core().equals(sel)) continue;
             int ix = infoX(), cy = cardY();
             hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
-            g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), 170), ix, cy, 0xFFE9C46A, true);
+            g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
             g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
             outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
             Building bd = Building.byId(b.id());
