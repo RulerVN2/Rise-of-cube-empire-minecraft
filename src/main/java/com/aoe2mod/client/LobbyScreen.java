@@ -260,7 +260,7 @@ public class LobbyScreen extends Screen {
         int hover = civPopupIndexAt(mx, my), cur = ClientMatch.civ[civPopupSlot];
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, 400.0F);                                           // phủ lên mọi nút
-        HudSkin.panel(g, p[0], p[1], p[0] + POP_W, p[1] + h);
+        HudSkin.panelClassic(g, p[0], p[1], p[0] + POP_W, p[1] + h);
         for (int row = -1; row <= Civ.values().length; row++) {
             int k = row == Civ.values().length ? SPEC : row;
             int ry = p[1] + 2 + (row + 1) * POP_ROW;
@@ -361,7 +361,7 @@ public class LobbyScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        HudSkin.panel(g, left, top, left + panelW, top + panelH);
+        HudSkin.panelClassic(g, left, top, left + panelW, top + panelH);
         g.drawString(font, title, left + 8, top + 8, 0xFFE9C46A, false);
         Component role = Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest");
         g.drawString(font, role, left + panelW - 8 - font.width(role), top + 8, 0xFFB8B8C8, false);

@@ -713,8 +713,7 @@ public class CommandScreen extends Screen {
         int ix = infoX(), cy = cardY();
         // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
         g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-        g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
-        outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
+        HudSkin.slot(g, ix, cy + 11, 40, false);                                          // v705: ô biểu tượng là ô hotbar, không còn nền đen chồng lên khung
         Building own = buildingOfKind(ClientBuilding.kind);
         if (own != null) drawBuildingIcon(g, own, ix + 4, cy + 15, 32);
         int qx = queueX(), qy = queueY();
@@ -723,8 +722,8 @@ public class CommandScreen extends Screen {
                 Math.round(com.aoe2mod.building.BuildingHealth.maxHp(ClientBuilding.kind, ClientTech.techs) * com.aoe2mod.building.BuildingHealth.civMul(ClientTech.civ, ClientTech.age)), arm[0], arm[1]).getString(), 130), qx, qy + 42, 0xFFC9B79C, true);
         if (com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) {
             boolean hovG = overGarrisonLine(mx, my);
-            g.drawString(font, Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)),
-                    qx, qy + 51, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
+            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)).getString(), Math.max(40, Math.min(panelRight(), infoX() + 192) - 8 - qx));   // v705: không tràn ra ngoài khung
+            g.drawString(font, gl, qx, qy + 51, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
             if (hovG) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.garrison.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
         }
         if (ClientBuilding.kind.isGate() || ClientBuilding.kind.isWall()) {                  // v300: cổng / tường: không có hàng đợi; cổng có nút chế độ
@@ -1805,8 +1804,7 @@ public class CommandScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(nm, w), ix, top, GREEN, true);
             int py = top + 10;
             String iid = UnitStats.infoId(e);
-            HudSkin.panel(g, ix - 1, py - 1, ix + 35, py + 35);                              // v703: chân dung và khối chỉ số nằm trong khung riêng như RoN
-            HudSkin.panel(g, ix + 35, py - 1, ix + 72, py + 46);
+            HudSkin.slot(g, ix, py, 34, false);                                              // v705: chân dung là ô hotbar, không có khung lồng khung
             if (!UnitPortrait.draw(g, e, ix + 1, py + 1, 32) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 1, py + 1, 32);   // v536: chân dung dựng bằng renderer (đơn vị có trong UnitPortrait.PROFILES), còn lại icon cũ
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
             int by = py + 35;

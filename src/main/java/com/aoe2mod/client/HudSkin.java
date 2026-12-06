@@ -50,6 +50,17 @@ public final class HudSkin {
             }
     }
 
+    /** Khung cũ (v636) tím nhạt: sảnh chờ vẫn dùng như bản trước. */
+    public static void panelClassic(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        if (x1 - x0 < 2 || y1 - y0 < 2) { g.fill(x0, y0, x1, y1, 0xF0100010); return; }
+        g.fill(x0 + 1, y0, x1 - 1, y1, 0xF0100010);
+        g.fill(x0, y0 + 1, x1, y1 - 1, 0xF0100010);
+        g.fillGradient(x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0x505000FF, 0x5028007F);
+        g.fillGradient(x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0x505000FF, 0x5028007F);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0x505000FF);
+        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0x5028007F);
+    }
+
     /** Nút vuông kiểu nút Minecraft: bình thường / rê chuột / đang bấm. Vẽ bằng màu, không phụ thuộc kích thước. */
     public static void button(GuiGraphics g, int x0, int y0, int x1, int y1, boolean hover, boolean pressed) {
         if (x1 - x0 < 3 || y1 - y0 < 3) { g.fill(x0, y0, x1, y1, 0xFF6F6F6F); return; }
