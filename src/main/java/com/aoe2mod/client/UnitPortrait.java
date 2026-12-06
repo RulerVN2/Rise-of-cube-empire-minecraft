@@ -86,38 +86,19 @@ public final class UnitPortrait {
         Minecraft mc = Minecraft.getInstance();
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
-            String key = key(u);
-            RenderTarget target = CACHE.get(key);
-            if (target == null) {
-                LivingEntity sample = sample(u, mc.level);
-                if (sample == null) return false;
-                g.flush();                                // đẩy hết đồ GUI đang chờ trước khi đổi framebuffer (dùng chung bufferSource)
-                target = new TextureTarget(RES, RES, true, Minecraft.ON_OSX);
-                target.setFilterMode(9729);               // GL_LINEAR: thu 128 -> 32 mượt hơn
-                try {
-                    headYaw = lookX; headPitch = lookY;
-                    try { renderInto(mc, target, sample, prof); } finally { headYaw = 0.0F; headPitch = 0.0F; }
-                    LAST_ANGLE.put(key, lookX + lookY * 100.0F);
-                    probe(target, u.getUnit().id);
-                } catch (RuntimeException ex) {
-                    target.destroyBuffers();
-                    throw ex;
-                }
-                CACHE.put(key, target);
-            }
+            LivingEntity sample = sample(u, mc.level);
+            if (sample == null) return false;
             animate(u.getId());
-            if (DIAG_ID != u.getId()) { DIAG_ID = u.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D: {} id={} khung zoom={} focusY={} (auto={})", u.getUnit().id, u.getId(), prof.zoom(), prof.focusY(), PROFILES.get(u.getUnit().id) == null); }                                                              // v709: đầu quay ngẫu nhiên như RoN (PortraitRendererUnit.tickAnimation)
-            Float last = LAST_ANGLE.get(key);
-            if (last == null || Math.abs(last - (lookX + lookY * 100.0F)) >= 1.0F) {
-                LivingEntity sample = sample(u, mc.level);
-                if (sample != null) {
-                    g.flush();
-                    headYaw = lookX; headPitch = lookY;
-                    try { renderInto(mc, target, sample, prof); } finally { headYaw = 0.0F; headPitch = 0.0F; }
-                    LAST_ANGLE.put(key, lookX + lookY * 100.0F);
-                }
+            if (DIAG_ID != u.getId()) { DIAG_ID = u.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (vẽ thẳng như RoN): {} id={} khung zoom={} focusY={} (auto={})", u.getUnit().id, u.getId(), prof.zoom(), prof.focusY(), PROFILES.get(u.getUnit().id) == null); }
+            g.flush();
+            g.enableScissor(x, y, x + size, y + size);
+            try {
+                headYaw = lookX; headPitch = lookY;
+                drawDirect(mc, sample, prof, x, y, size);
+            } finally {
+                headYaw = 0.0F; headPitch = 0.0F;
+                g.disableScissor();
             }
-            blit(g, target, x, y, size);
             return true;
         } catch (RuntimeException ex) {
             failed = true;
@@ -248,6 +229,49 @@ public final class UnitPortrait {
             RenderSystem.setProjectionMatrix(oldProj, oldSort);
             Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
             mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+        }
+    }
+
+    /** v717: vẽ thẳng vào khung hình chính như PortraitRendererUnit.drawEntityOnScreen của RoN (không offscreen, không đổi ma trận chiếu). */
+    private static void drawDirect(Minecraft mc, LivingEntity e, Profile p, int x, int y, int size) {
+        float k = RtsCamera.active ? 1.2F : 1.0F;
+        float sc = p.zoom() * size / (float) RES / k;                           // pixel GUI trên mỗi block
+        float cx = x + size / 2.0F;
+        float feetY = y + size / 2.0F + p.focusY() * p.zoom() * size / (float) RES;
+        e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
+        e.yHeadRot = e.yHeadRotO = e.yBodyRot + headYaw;
+        e.setYRot(e.yBodyRot);
+        e.yRotO = e.yBodyRot;
+        e.setXRot(headPitch);
+        e.xRotO = headPitch;
+        PoseStack mv = RenderSystem.getModelViewStack();
+        mv.pushPose();
+        mv.translate(cx, feetY, 1050.0D);
+        mv.scale(1.0F, 1.0F, -1.0F);
+        RenderSystem.applyModelViewMatrix();
+        PoseStack pose = new PoseStack();
+        pose.translate(0.0D, 0.0D, 10.0D);
+        pose.scale(sc, sc, sc);
+        Quaternionf rot = Axis.ZP.rotationDegrees(180.0F);
+        Quaternionf cam = Axis.XP.rotationDegrees(p.pitch());
+        rot.mul(cam);
+        pose.mulPose(rot);
+        Lighting.setupForEntityInInventory();
+        EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
+        d.setRenderShadow(false);
+        cam.conjugate();
+        d.overrideCameraOrientation(cam);
+        try {
+            RenderSystem.runAsFancy(() -> {
+                MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+                d.render(e, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, pose, buf, 15728880);
+                buf.endBatch();
+            });
+        } finally {
+            d.setRenderShadow(true);
+            mv.popPose();
+            RenderSystem.applyModelViewMatrix();
+            Lighting.setupFor3DItems();
         }
     }
 
