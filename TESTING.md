@@ -3106,3 +3106,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v706: ô icon đơn vị (hàng đợi, nhóm chọn, rương, nút có item nhỏ) dùng ô hotbar vanilla thay nền đen / nút xám. Chưa chạy game.
 - v707: nút rương "mang về kho" của dân làng nhỏ lại (18px) và lùi ra sau cột chỉ số để không chèn. Chưa chạy game.
 - v708: nút mang về kho vẽ item rương của game (3D) thay icon phẳng. Chưa chạy game.
+- v709: chân dung đơn vị: đầu quay ngẫu nhiên như RoN (chọn hướng mới mỗi 2-5 giây, xoay dần); mọi đơn vị (không chỉ zombie/husk) có chân dung với khung tự tính. Dân làng (VillagerUnit) chưa có. Chưa chạy game; nếu dựng lỗi thì quay về icon cũ.

@@ -82,6 +82,7 @@ public final class UnitPortrait {
     public static boolean draw(GuiGraphics g, LivingEntity real, int x, int y, int size) {
         if (failed || !(real instanceof AoeUnitEntity u) || !RenderSystem.isOnRenderThread()) return false;
         Profile prof = PROFILES.get(u.getUnit().id);
+        if (prof == null) prof = autoProfile(u);                                         // v709: mọi đơn vị đều có chân dung, khung tính theo kích thước
         Minecraft mc = Minecraft.getInstance();
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
@@ -94,12 +95,25 @@ public final class UnitPortrait {
                 target = new TextureTarget(RES, RES, true, Minecraft.ON_OSX);
                 target.setFilterMode(9729);               // GL_LINEAR: thu 128 -> 32 mượt hơn
                 try {
-                    renderInto(mc, target, sample, prof);
+                    headYaw = lookX; headPitch = lookY;
+                    try { renderInto(mc, target, sample, prof); } finally { headYaw = 0.0F; headPitch = 0.0F; }
+                    LAST_ANGLE.put(key, lookX + lookY * 100.0F);
                 } catch (RuntimeException ex) {
                     target.destroyBuffers();
                     throw ex;
                 }
                 CACHE.put(key, target);
+            }
+            animate(u.getId());                                                              // v709: đầu quay ngẫu nhiên như RoN (PortraitRendererUnit.tickAnimation)
+            Float last = LAST_ANGLE.get(key);
+            if (last == null || Math.abs(last - (lookX + lookY * 100.0F)) >= 1.0F) {
+                LivingEntity sample = sample(u, mc.level);
+                if (sample != null) {
+                    g.flush();
+                    headYaw = lookX; headPitch = lookY;
+                    try { renderInto(mc, target, sample, prof); } finally { headYaw = 0.0F; headPitch = 0.0F; }
+                    LAST_ANGLE.put(key, lookX + lookY * 100.0F);
+                }
             }
             blit(g, target, x, y, size);
             return true;
@@ -108,6 +122,38 @@ public final class UnitPortrait {
             org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] chân dung đơn vị lỗi, quay về icon cũ: {}", ex.toString());
             return false;
         }
+    }
+
+    // ===== v709: đầu quay ngẫu nhiên (cách RoN: cứ vài giây chọn hướng nhìn mới rồi xoay dần sang đó) =====
+    private static float headYaw, headPitch;                    // góc đầu áp vào lần vẽ hiện tại
+    private static float lookX, lookY, tgtX, tgtY;
+    private static int animId = Integer.MIN_VALUE;
+    private static long nextChange, lastNano;
+    private static final java.util.Random RND = new java.util.Random();
+    private static final Map<String, Float> LAST_ANGLE = new HashMap<>();
+
+    private static void animate(int id) {
+        long now = System.nanoTime();
+        float dt = lastNano == 0 ? 0F : Math.min(0.1F, (now - lastNano) / 1.0E9F);
+        lastNano = now;
+        long ms = now / 1_000_000L;
+        if (id != animId) { animId = id; lookX = lookY = 0F; tgtX = tgtY = 0F; nextChange = ms + 300; }
+        if (ms >= nextChange) {
+            do { tgtX = (RND.nextFloat() * 2F - 1F) * 38F; } while (Math.abs(tgtX - lookX) < 15F);
+            tgtY = (RND.nextFloat() * 2F - 1F) * 16F;
+            nextChange = ms + 2000 + RND.nextInt(3000);
+        }
+        lookX += (tgtX - lookX) * Math.min(1F, 3F * dt);
+        lookY += (tgtY - lookY) * Math.min(1F, 3F * dt);
+    }
+
+    /** Khung tự tính cho đơn vị chưa có trong PROFILES: đầu - vai theo chiều cao, giới hạn theo bề ngang. */
+    private static Profile autoProfile(AoeUnitEntity u) {
+        float h = Math.max(0.5F, u.getBbHeight()), w = Math.max(0.3F, u.getBbWidth());
+        float zoom = RES * 0.80F / (h * 0.42F);
+        float zw = RES * 0.80F / (w * 1.3F);
+        if (zw < zoom) return new Profile(zw, h * 0.5F, 25.0F, 8.0F);       // đơn vị rộng: vẽ cả thân
+        return new Profile(zoom, h * 0.87F, 25.0F, 8.0F);
     }
 
     /** Khóa cache: loại lính + phe + màu đội + từng ô trang bị + chế độ RTS (renderer phóng 1,2 lần khi RTS). */
@@ -163,11 +209,11 @@ public final class UnitPortrait {
         float s = p.zoom() / k;
         // thân quay về phía camera (giống InventoryScreen: 180 = nhìn thẳng), đầu theo thân, không cúi
         e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
-        e.yHeadRot = e.yHeadRotO = e.yBodyRot;
+        e.yHeadRot = e.yHeadRotO = e.yBodyRot + headYaw;
         e.setYRot(e.yBodyRot);
         e.yRotO = e.yBodyRot;
-        e.setXRot(0.0F);
-        e.xRotO = 0.0F;
+        e.setXRot(headPitch);
+        e.xRotO = headPitch;
         mv.pushPose();
         try {
             target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
@@ -225,6 +271,7 @@ public final class UnitPortrait {
         Runnable r = () -> {
             for (RenderTarget t : CACHE.values()) t.destroyBuffers();
             CACHE.clear();
+            LAST_ANGLE.clear();
             SAMPLES.clear();
             samplesLevel = null;
             failed = false;
