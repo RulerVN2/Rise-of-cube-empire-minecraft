@@ -1875,9 +1875,30 @@ public class CommandScreen extends Screen {
     }
 
     /** Một dòng chỉ số hẹp: icon 8px + số; rê chuột hiện tên chỉ số. */
+    private static net.minecraft.world.item.Item statItem(String icon) {
+        return switch (icon) {
+            case "attack" -> net.minecraft.world.item.Items.IRON_SWORD;
+            case "range" -> net.minecraft.world.item.Items.BOW;
+            case "armor_melee" -> net.minecraft.world.item.Items.IRON_CHESTPLATE;
+            case "armor_pierce" -> net.minecraft.world.item.Items.SHIELD;
+            case "speed" -> net.minecraft.world.item.Items.LEATHER_BOOTS;
+            default -> null;
+        };
+    }
+
+    private void drawStatItem(GuiGraphics g, String icon, int x, int y, int size) {
+        var it = statItem(icon);
+        if (it == null) { IconButton.draw(g, icon, x, y, 8); return; }
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
+        g.renderItem(new net.minecraft.world.item.ItemStack(it), 0, 0);
+        g.pose().popPose();
+    }
+
     private void statRow(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int mx, int my) {
-        IconButton.draw(g, icon, x, y, 8);
-        g.drawString(font, value, x + 10, y, 0xFFFFFFFF, true);
+        drawStatItem(g, icon, x, y, 9);                                                    // v699: icon chỉ số là item của game (như RoN), không còn ảnh riêng
+        g.drawString(font, value, x + 11, y, 0xFFFFFFFF, true);
         if (mx >= x && mx < x + 32 && my >= y && my < y + 9) {
             hoverTip = List.of(Component.translatable(labelKey).withStyle(net.minecraft.ChatFormatting.GOLD), Component.literal(value).withStyle(net.minecraft.ChatFormatting.WHITE));
         }
