@@ -1768,5 +1768,7 @@
   "message.aoe2.mount.go": "Mounting up.",
   "message.aoe2.mount.ejected": "%s rider(s) dismounted.",
   "gui.aoe2.panel.eject": "Eject",
-  "gui.aoe2.panel.eject.tip": "The selected mounts drop their riders."
+  "gui.aoe2.panel.eject.tip": "The selected mounts drop their riders.",
+  "message.aoe2.consume.cant": "No selected Slime can absorb that one (it must not be bigger, and the eater must be below size 6 or hurt).",
+  "message.aoe2.consume.go": "Slime absorbing."
 }

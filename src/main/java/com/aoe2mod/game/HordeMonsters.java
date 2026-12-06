@@ -30,21 +30,26 @@ public final class HordeMonsters {
     /** Độc của Cave Spider: cấp II (1 sát thương mỗi ~0,6 giây) trong 3 giây ~ 5 sát thương mỗi lần cắn mới. */
     public static final int POISON_LEVEL = 1;
 
+    /** v733: Slime chết KHÔNG tách nữa (RoN chặn tách khi chết); Slime nhỏ bắn ra khi bị đánh nhỏ đi, xem AoeUnitEntity.hurt. */
     public static void onDeath(AoeUnitEntity u) {
         if (!(u.level() instanceof ServerLevel sl) || !u.getUnit().id.equals("slime")) return;
-        UUID owner = u.getOwnerUUID().orElse(null);
-        for (int i = 0; i < SPLIT; i++) {
-            AoeUnitEntity s = com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SLIME_SMALL).get().create(sl);
-            if (s == null) continue;
-            double a = i * Math.PI * 2.0D / SPLIT;
-            s.moveTo(u.getX() + Math.cos(a) * 0.6D, u.getY(), u.getZ() + Math.sin(a) * 0.6D, u.getYRot(), 0.0F);
-            s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
-            if (owner != null) s.adoptScenario(owner, com.aoe2mod.civ.Owners.civ(sl.getServer(), owner), colorOf(u, owner));
-            s.setStance(u.getStance());
-            s.setCommand(com.aoe2mod.unit.UnitCommand.IDLE);
-            sl.addFreshEntity(s);
-        }
         sl.sendParticles(ParticleTypes.ITEM_SLIME, u.getX(), u.getY() + 0.5D, u.getZ(), 16, 0.4D, 0.3D, 0.4D, 0.05D);
+    }
+
+    /** Một Slime cỡ 1 (đơn vị slime_small, không tính chỗ ở) cùng chủ, quanh Slime mẹ (RoN spawnTinySlime). */
+    public static void spawnTiny(ServerLevel sl, AoeUnitEntity u, int i, int n) {
+        UUID owner = u.getOwnerUUID().orElse(null);
+        AoeUnitEntity s = com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SLIME_SMALL).get().create(sl);
+        if (s == null) return;
+        double a = i * Math.PI * 2.0D / Math.max(1, n), r = u.getBbWidth() * 0.5D + 0.3D;
+        s.moveTo(u.getX() + Math.cos(a) * r, u.getY() + 0.5D, u.getZ() + Math.sin(a) * r, u.getYRot(), 0.0F);
+        s.finalizeSpawn(sl, sl.getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        if (owner != null) s.adoptScenario(owner, com.aoe2mod.civ.Owners.civ(sl.getServer(), owner), colorOf(u, owner));
+        s.setStance(u.getStance());
+        s.setCommand(com.aoe2mod.unit.UnitCommand.IDLE);
+        sl.addFreshEntity(s);
+        s.setSlimeSize(1, true);
+        sl.sendParticles(ParticleTypes.ITEM_SLIME, s.getX(), s.getY() + 0.3D, s.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.05D);
     }
 
     private static com.aoe2mod.civ.PlayerColor colorOf(AoeUnitEntity u, UUID owner) {

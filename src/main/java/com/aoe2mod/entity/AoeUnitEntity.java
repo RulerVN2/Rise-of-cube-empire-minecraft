@@ -186,6 +186,95 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_PACK, 0);
         this.entityData.define(DATA_CIV, "");
         this.entityData.define(DATA_FUSE, 0);
+        this.entityData.define(DATA_SLIME, 0);
+    }
+
+    // ------------------------------------------------------------ v733: Slime kiểu RoN (SlimeUnit): cỡ 1..6, máu / sát thương / hitbox theo cỡ
+    private static final EntityDataAccessor<Integer> DATA_SLIME = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
+    public static final int SLIME_START = 2, SLIME_MAX = 6;
+    /** Máu theo cỡ của RoN (getMaxHealthForSize); mod quy theo tỉ lệ so với máu gốc của loại lính trong bảng cân bằng. */
+    private static final int[] RON_SLIME_HP = {15, 15, 50, 90, 135, 180, 225};
+    private static final UUID SLIME_HP = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7733");
+    private static final UUID SLIME_ATK = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7734");
+
+    public boolean isSizedSlime() { UnitType u = getUnit(); return u != null && (u.id.equals("slime") || u.id.equals("slime_small")); }
+
+    private int slimeBase() { return getUnit().id.equals("slime_small") ? 1 : SLIME_START; }
+
+    public int slimeSize() { int s = this.entityData.get(DATA_SLIME); return s > 0 ? s : slimeBase(); }
+
+    public void setSlimeSize(int n, boolean resetHealth) {
+        n = net.minecraft.util.Mth.clamp(n, 1, SLIME_MAX);
+        this.entityData.set(DATA_SLIME, n);
+        refreshDimensions();
+        removeModifier(Attributes.MAX_HEALTH, SLIME_HP);
+        removeModifier(Attributes.ATTACK_DAMAGE, SLIME_ATK);
+        addModifier(Attributes.MAX_HEALTH, SLIME_HP, RON_SLIME_HP[n] / (double) RON_SLIME_HP[slimeBase()] - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addModifier(Attributes.ATTACK_DAMAGE, SLIME_ATK, n / (double) slimeBase() - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);   // RoN: 2 sát thương mỗi cỡ
+        if (resetHealth) setHealth(getMaxHealth());
+        else if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+    }
+
+    /** Máu tối đa của cỡ n theo tỉ lệ máu hiện tại của mod. */
+    private float slimeHpFor(int n) { return getMaxHealth() / RON_SLIME_HP[slimeSize()] * RON_SLIME_HP[n]; }
+
+    /** RoN getSizeForHealth. */
+    private int slimeSizeForHealth(float h) {
+        if (h >= slimeHpFor(5)) return 6;
+        if (h > slimeHpFor(4)) return 5;
+        if (h > slimeHpFor(3)) return 4;
+        if (h > slimeHpFor(2)) return 3;
+        if (h > slimeHpFor(1)) return 2;
+        return 1;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_SLIME.equals(key)) refreshDimensions();
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        if (isSizedSlime()) { float w = 0.52F * slimeSize(); return net.minecraft.world.entity.EntityDimensions.scalable(w, w); }    // như Slime vanilla
+        return super.getDimensions(pose);
+    }
+
+    @Nullable private UUID consumeTarget;
+    private int consumeUntil;
+
+    /** RoN ConsumeSlime: ăn được Slime cùng chủ không lớn hơn mình, khi mình chưa tối đa cỡ hoặc còn thiếu máu. */
+    public boolean canConsume(AoeUnitEntity t) {
+        return t != this && isSizedSlime() && t.isSizedSlime() && t.isAlive() && t.getOwnerUUID().equals(getOwnerUUID())
+                && slimeSize() >= t.slimeSize() && (slimeSize() < SLIME_MAX || getHealth() < getMaxHealth());
+    }
+
+    public void orderConsume(UUID t) {
+        consumeTarget = t;
+        consumeUntil = this.tickCount + 600;
+        setTarget(null);
+        setRally(null);
+        setCommand(UnitCommand.HOLD);
+    }
+
+    private void tickConsume() {
+        if (this.tickCount > consumeUntil || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) { consumeTarget = null; return; }
+        if (!(sl.getEntity(consumeTarget) instanceof AoeUnitEntity t) || !canConsume(t)) { consumeTarget = null; return; }
+        double reach = (getBbWidth() + t.getBbWidth()) * 0.5D + 0.8D;
+        if (distanceToSqr(t) <= reach * reach) { consume(t); consumeTarget = null; return; }
+        if (getNavigation().isDone() || this.tickCount % 20 == 0) getNavigation().moveTo(t, 1.0D);
+    }
+
+    /** RoN doHurtTarget với consumeTarget: lớn thêm nửa cỡ con bị ăn, hồi máu, con bị ăn biến mất (không tách). */
+    public void consume(AoeUnitEntity t) {
+        float per = getMaxHealth() / RON_SLIME_HP[slimeSize()];            // máu mod / máu RoN
+        float heal = t.slimeSize() != 1 ? t.getMaxHealth() / 2.0F + 20.0F * per : t.getMaxHealth();
+        setSlimeSize(Math.min(SLIME_MAX, slimeSize() + t.slimeSize() / 2), false);
+        heal(heal);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ITEM_SLIME, t.getX(), t.getY() + 0.4D, t.getZ(), 14, 0.3D, 0.3D, 0.3D, 0.05D);
+        playSound(SoundEvents.SLIME_SQUISH, 1.0F, 0.8F);
+        t.discard();
     }
 
     public int getFuse() { return this.entityData.get(DATA_FUSE); }
@@ -211,6 +300,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         tag.putString("Civ", civId);
         tag.putBoolean("MountDone", mountDone);
         riders.save(tag);
+        if (this.entityData.get(DATA_SLIME) > 0) tag.putInt("SlimeSize", this.entityData.get(DATA_SLIME));
     }
 
     @Override
@@ -227,6 +317,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.mountDone = tag.getBoolean("MountDone");
         riders.load(tag);
         applyCivBonuses(false);
+        if (tag.contains("SlimeSize")) setSlimeSize(tag.getInt("SlimeSize"), false);
     }
 
     public Optional<UUID> getOwnerUUID() { return this.entityData.get(DATA_OWNER); }
@@ -1164,6 +1255,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (carnyxTicks > 0 && --carnyxTicks <= 0) carnyxHits = 0;
         if (isWagon() && !isPlanted() && !getPassengers().isEmpty()) ejectPassengers();     // rời Hold: mọi người xuống xe
         if (boardTarget != null) tickBoard();
+        if (consumeTarget != null) tickConsume();
+        if (!level().isClientSide && isSizedSlime() && this.entityData.get(DATA_SLIME) == 0) setSlimeSize(slimeBase(), true);    // v733: cỡ khởi đầu RoN (2), Slime nhỏ cỡ 1
         if (mountTarget != null) tickMount();
         else if (this.tickCount % 100 == 37 && !isPassenger() && level() instanceof net.minecraft.server.level.ServerLevel sl0) aiAutoMount(sl0);
         else if (isPassenger() && getVehicle() instanceof AoeUnitEntity w && w.isWagon() && getCommand() == UnitCommand.MOVE) stopRiding();   // lệnh đi: xuống xe
@@ -1236,7 +1329,16 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         Entity attacker = source.getEntity();
         boolean siegeBlast = source.getDirectEntity() instanceof com.aoe2mod.entity.SiegeBoulder sb && sb.isFriendlyFire();       // friendly fire của máy công thành (Mangonel, Bombard, Trebuchet, Rocket Cart...; Scorpion thì không)
         if (attacker != null && isAlliedTo(attacker) && !siegeBlast) return false;   // không bị đồng đội/chủ làm đau
-        return super.hurt(source, amount);
+        boolean res = super.hurt(source, amount);
+        if (res && isSizedSlime() && isAlive() && level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v733: RoN SlimeUnit.hurt: nhỏ lại theo máu, bắn ra Slime cỡ 1
+            int now = slimeSize(), want = slimeSizeForHealth(getHealth());
+            if (want < now) {
+                int n = (now >= 2 ? 1 : 0) + (now >= 4 ? 1 : 0) + (now >= 6 ? 1 : 0);
+                for (int i = 0; i < n; i++) com.aoe2mod.game.HordeMonsters.spawnTiny(sl, this, i, n);
+            }
+            if (want != now) setSlimeSize(want, false);
+        }
+        return res;
     }
 
     // ------------------------------------------------------------ tương tác
@@ -1334,5 +1436,5 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override public int getAmbientSoundInterval() { return 320; }
     @Override protected float getSoundVolume() { return 0.6F; }
     @Override protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose,
-                                                   net.minecraft.world.entity.EntityDimensions dim) { return getUnit().isSiege() || isShip() ? dim.height * 0.8F : 1.74F; }
+                                                   net.minecraft.world.entity.EntityDimensions dim) { return getUnit().isSiege() || isShip() ? dim.height * 0.8F : isSizedSlime() ? dim.height * 0.625F : 1.74F; }
 }

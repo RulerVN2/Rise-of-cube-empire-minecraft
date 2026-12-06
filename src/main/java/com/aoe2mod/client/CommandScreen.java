@@ -1441,6 +1441,17 @@ public class CommandScreen extends Screen {
                 }
             }
         }
+        if (!villagers && selectedHasSlime()) {                           // v733: chuột phải vào Slime của mình = Slime đang chọn ăn nó (RoN Consume)
+            for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
+                    x -> x.isAlive() && mine(x) && x.isSizedSlime() && !SELECTED.contains(x.getId()))) {
+                var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
+                if (wc.isPresent() && wc.get().distanceTo(o) < blockDist + 1.0D) {
+                    send(ModNetwork.GroupOrder.CONSUME, BlockPos.ZERO, w.getId());
+                    marker = w.position(); markerAttack = false; markerTime = System.currentTimeMillis();
+                    return;
+                }
+            }
+        }
         if (!villagers) {                                                 // v732: chuột phải vào Spider / Hoglin của mình = lính cưỡi được leo lên (RoN Mount)
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && !x.isVehicle() && !SELECTED.contains(x.getId()) && selectedCanMount(x))) {
@@ -1548,6 +1559,13 @@ public class CommandScreen extends Screen {
             if (u.getVehicle() instanceof AoeUnitEntity m && m.isMountFor(u)) return true;
             for (net.minecraft.world.entity.Entity r : u.getPassengers()) if (r instanceof AoeUnitEntity a && u.isMountFor(a)) return true;
         }
+        return false;
+    }
+
+    private boolean selectedHasSlime() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof AoeUnitEntity u && u.isSizedSlime()) return true;
         return false;
     }
 

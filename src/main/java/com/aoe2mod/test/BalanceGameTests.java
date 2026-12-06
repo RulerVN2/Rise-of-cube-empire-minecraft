@@ -183,21 +183,31 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde: Slime chết tách 3 Slime nhỏ cùng chủ, không tính chỗ ở. */
+    /** v733: Slime kiểu RoN: cỡ 2 khi ra đời, bị đánh tụt dưới ngưỡng máu cỡ 1 thì nhỏ lại và bắn ra 1 Slime cỡ 1 (không tính chỗ ở); ăn Slime khác thì lớn thêm. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
     public static void slimeSplits(GameTestHelper h) {
         flat(h);
         UUID o = enemies(h, "slime")[0];
         AoeUnitEntity sl = unit(h, UnitType.SLIME, o, 3, new BlockPos(12, 1, 12));
-        int pop0 = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
-        sl.kill();
-        h.runAfterDelay(40, () -> {                                      // xác Slime biến mất sau hoạt cảnh chết (~20 tick) mới trả chỗ ở
+        AoeUnitEntity food = unit(h, UnitType.SLIME, o, 3, new BlockPos(16, 1, 12));
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(sl.slimeSize() == 2 && Math.abs(sl.getBbWidth() - 1.04F) < 0.01F, "Slime ra đời cỡ 2 (hitbox 1,04): cỡ " + sl.slimeSize() + " rộng " + sl.getBbWidth());
+            int pop0 = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
+            sl.hurt(h.getLevel().damageSources().fellOutOfWorld(), sl.getMaxHealth() - 3.0F);     // bỏ qua giáp
+            h.assertTrue(sl.isAlive() && sl.slimeSize() == 1, "còn 3 máu thì phải về cỡ 1: cỡ " + sl.slimeSize());
             var small = h.getLevel().getEntitiesOfClass(AoeUnitEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(4),
                     u -> u.isAlive() && u.getUnit() == UnitType.SLIME_SMALL && o.equals(u.getOwnerUUID().orElse(null)));
-            h.assertTrue(small.size() == 3, "Slime phải tách 3 con nhỏ, đang " + small.size());
+            h.assertTrue(small.size() == 1, "nhỏ từ cỡ 2 xuống 1 bắn ra 1 Slime nhỏ, đang " + small.size());
             int pop = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
-            h.assertTrue(pop == pop0 - Balance.of("slime").pop(), "Slime nhỏ không được tính chỗ ở: " + pop0 + " -> " + pop);
-            h.succeed();
+            h.assertTrue(pop == pop0, "Slime nhỏ không được tính chỗ ở: " + pop0 + " -> " + pop);
+            h.assertTrue(!sl.canConsume(food), "Slime cỡ 1 không ăn được Slime cỡ 2");
+            h.assertTrue(food.canConsume(sl), "Slime cỡ 2 ăn được Slime cỡ 1");
+            AoeUnitEntity big = unit(h, UnitType.SLIME, o, 3, new BlockPos(18, 1, 16));
+            h.runAfterDelay(3, () -> {
+                food.consume(big);
+                h.assertTrue(food.slimeSize() == 3 && !big.isAlive(), "ăn Slime cỡ 2 thì lớn lên cỡ 3: cỡ " + food.slimeSize());
+                h.succeed();
+            });
         });
     }
 

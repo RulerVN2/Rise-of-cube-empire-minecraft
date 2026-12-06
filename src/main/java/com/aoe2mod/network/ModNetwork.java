@@ -267,6 +267,8 @@ public final class ModNetwork {
         public static final int DETONATE = 38;
         /** v732: cưỡi kiểu RoN: targetId = con thú; EJECT: thú đang chọn thả người cưỡi xuống. */
         public static final int MOUNT = 43, EJECT = 44;
+        /** v733: RoN ConsumeSlime: targetId = Slime cùng chủ bị ăn. */
+        public static final int CONSUME = 45;
         private static final int MAX_UNITS = 150;
 
         static void encode(GroupOrder m, FriendlyByteBuf buf) {
@@ -440,6 +442,18 @@ public final class ModNetwork {
                     best.orderMount(mt.getUUID());
                     mt.getNavigation().stop();
                     p.displayClientMessage(Component.translatable("message.aoe2.mount.go"), true);
+                    return;
+                }
+                if (m.action == CONSUME) {                                     // v733: Slime ăn Slime (RoN ConsumeSlime)
+                    if (!(p.level().getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity food) || !food.isAlive()
+                            || food.getOwnerUUID().filter(p.getUUID()::equals).isEmpty() || !food.isSizedSlime()) return;
+                    com.aoe2mod.entity.AoeUnitEntity best = null;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units)
+                        if (t.canConsume(food) && (best == null || t.distanceToSqr(food) < best.distanceToSqr(food))) best = t;
+                    if (best == null) { p.displayClientMessage(Component.translatable("message.aoe2.consume.cant"), true); return; }
+                    best.orderConsume(food.getUUID());
+                    food.getNavigation().stop();
+                    p.displayClientMessage(Component.translatable("message.aoe2.consume.go"), true);
                     return;
                 }
                 if (m.action == EJECT) {

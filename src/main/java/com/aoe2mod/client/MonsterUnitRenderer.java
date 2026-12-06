@@ -87,7 +87,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
-        float s = baseScale(id);
+        float s = e.isSizedSlime() ? e.slimeSize() : baseScale(id);                // v733: Slime vẽ theo cỡ như SlimeRenderer vanilla
         if (id.equals("creeper") && e.getFuse() > 0) {                            // phồng dần như Creeper vanilla
             float f = Mth.clamp((e.getFuse() + partialTick) / com.aoe2mod.game.HordeMonsters.FUSE, 0.0F, 1.0F);
             float w = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;
