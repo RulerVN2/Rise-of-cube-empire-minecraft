@@ -3123,3 +3123,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v723: chân dung 3D đổi sang cách vanilla InventoryScreen.renderEntityInInventory (PoseStack của GuiGraphics) vì v722 đo được entity không vẽ gì (0 byte đổi); log đo thêm số byte khác 0. Chưa chạy game.
 - v724: NGUYÊN NHÂN chân dung 3D trống: Fog.onRenderLiving và UNIT_DRAW_DISTANCE huỷ vẽ thực thể mẫu vì nó đứng ở (0,0,0) (chỉ hiện khi camera đi gần gốc toạ độ). Thêm cờ UnitPortrait.drawing để các handler bỏ qua. Chưa chạy game.
 - v725: xây xong / mất công trình thì sync PlayerTechData cho client ngay (trước đó chỉ sync khi lên Age / đăng nhập nên War Workshop mở khoá trễ sau khi xây Blacksmith). Chưa chạy game.
+- v726: khung chân dung 3D kiểu RoN cho MỌI đơn vị: tâm theo độ cao mắt (getEyeHeight) thay vì giữa hitbox (Llama trước chỉ thấy thân), vùng nhìn = clamp(0,6 x cao, 1,05..2,6 block). Dân làng cũng có chân dung. Bỏ log đo pixel. Chưa chạy game.

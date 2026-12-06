@@ -80,30 +80,26 @@ public final class UnitPortrait {
 
     /** Vẽ chân dung vào ô size x size tại (x, y). false = không vẽ (đơn vị chưa bật / level chưa sẵn / lỗi): dùng icon dự phòng. */
     public static boolean draw(GuiGraphics g, LivingEntity real, int x, int y, int size) {
-        if (failed || !(real instanceof AoeUnitEntity u) || !RenderSystem.isOnRenderThread()) return false;
-        Profile prof = PROFILES.get(u.getUnit().id);
-        if (prof == null) prof = autoProfile(u);                                         // v709: mọi đơn vị đều có chân dung, khung tính theo kích thước
+        if (failed || !RenderSystem.isOnRenderThread()) return false;
+        String uid;                                                                      // v726: dân làng cũng có chân dung
+        if (real instanceof AoeUnitEntity a) uid = a.getUnit().id;
+        else if (real instanceof com.aoe2mod.entity.VillagerUnit) uid = "villager";
+        else return false;
+        Profile prof = PROFILES.get(uid);
+        if (prof == null) prof = autoProfile(real);                                         // v709: mọi đơn vị đều có chân dung, khung tính theo kích thước
         Minecraft mc = Minecraft.getInstance();
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
-            LivingEntity sample = sample(u, mc.level);
+            LivingEntity sample = sample(real, mc.level);
             if (sample == null) return false;
-            animate(u.getId());
-            if (DIAG_ID != u.getId()) { DIAG_ID = u.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (vẽ thẳng như RoN): {} id={} khung zoom={} focusY={} (auto={})", u.getUnit().id, u.getId(), prof.zoom(), prof.focusY(), PROFILES.get(u.getUnit().id) == null); }
+            animate(real.getId());
+            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (vẽ thẳng như RoN): {} id={} khung zoom={} focusY={} (auto={})", uid, real.getId(), prof.zoom(), prof.focusY(), PROFILES.get(uid) == null); }
             g.flush();
             g.enableScissor(x, y, x + size, y + size);
             try {
                 headYaw = lookX; headPitch = lookY;
                 drawing = true;
-                boolean probe = PROBED.add("direct:" + u.getUnit().id);
-                java.nio.ByteBuffer before = probe ? grab(mc, x, y, size) : null;
                 drawVanilla(g, mc, sample, prof, x, y, size);
-                if (probe) {
-                    java.nio.ByteBuffer after = grab(mc, x, y, size);
-                    int diff = 0, nzB = 0, nzA = 0;
-                    if (before != null && after != null && before.capacity() == after.capacity()) for (int i = 0; i < before.capacity(); i++) { if (before.get(i) != after.get(i)) diff++; if (before.get(i) != 0) nzB++; if (after.get(i) != 0) nzA++; }
-                    org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D đo pixel màn hình v723: {} byte đổi = {} / {}; khác 0 trước = {}, sau = {} (nếu cả hai = 0 thì không đọc được màn hình)", u.getUnit().id, diff, before == null ? -1 : before.capacity(), nzB, nzA);
-                }
             } finally {
                 drawing = false;
                 headYaw = 0.0F; headPitch = 0.0F;
@@ -144,12 +140,15 @@ public final class UnitPortrait {
     }
 
     /** Khung tự tính cho đơn vị chưa có trong PROFILES: đầu - vai theo chiều cao, giới hạn theo bề ngang. */
-    private static Profile autoProfile(AoeUnitEntity u) {
-        float h = Math.max(0.5F, u.getBbHeight()), w = Math.max(0.3F, u.getBbWidth());
-        float zoom = RES * 0.80F / (h * 0.42F);
-        float zw = RES * 0.80F / (w * 1.3F);
-        if (zw < zoom) return new Profile(zw, h * 0.5F, 25.0F, 8.0F);       // đơn vị rộng: vẽ cả thân
-        return new Profile(zoom, h * 0.87F, 25.0F, 8.0F);
+    /**
+     * v726: khung kiểu RoN (PortraitRendererUnit): lấy tâm theo độ cao MẮT của đơn vị, không theo giữa hitbox,
+     * nên thú bốn chân (Llama, Hoglin, Ravager...) cũng thấy mặt. Vùng nhìn theo chiều cao (người ~1,2 block, to hơn thì rộng hơn).
+     */
+    private static Profile autoProfile(LivingEntity e) {
+        float h = Math.max(0.5F, e.getBbHeight());
+        float eye = Math.max(0.3F, Math.min(h, e.getEyeHeight()));
+        float view = Math.max(1.05F, Math.min(2.6F, h * 0.6F));
+        return new Profile(RES / view, eye - view * 0.08F, 25.0F, 8.0F);
     }
 
     /** Khóa cache: loại lính + phe + màu đội + từng ô trang bị + chế độ RTS (renderer phóng 1,2 lần khi RTS). */
@@ -165,7 +164,7 @@ public final class UnitPortrait {
     }
 
     /** Entity mẫu (một cái cho mỗi loại, dùng lại), chép trạng thái hiển thị của lính thật và đặt tư thế đứng yên. */
-    private static LivingEntity sample(AoeUnitEntity real, Level level) {
+    private static LivingEntity sample(LivingEntity real, Level level) {
         if (samplesLevel != level) { SAMPLES.clear(); samplesLevel = level; }
         LivingEntity s = SAMPLES.get(real.getType());
         if (s == null) {
