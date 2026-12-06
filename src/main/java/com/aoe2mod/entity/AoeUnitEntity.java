@@ -735,7 +735,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     protected boolean canAddPassenger(Entity p) {
-        if (!isWagon()) return p instanceof AoeUnitEntity a && isMountFor(a) ? getPassengers().isEmpty() : super.canAddPassenger(p);
+        if (!isWagon()) return p instanceof AoeUnitEntity a && isMountFor(a) && getPassengers().isEmpty();      // v732: chỉ cặp cưỡi kiểu RoN
         return wagonHasSeat() && p instanceof AoeUnitEntity a && a.getUnit().tags.contains("foot_archer");
     }
 
