@@ -116,6 +116,8 @@ public class Aoe2GameTests {
         h.setBlock(high, net.minecraft.world.level.block.Blocks.OAK_LOG);
         var gain = com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
         h.assertTrue(gain != null && gain.amount() == 15 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chặt gỗ không cho 15 gỗ: " + gain);
+        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "v712: khúc gỗ phải còn sau lượt đầu (nhiều lượt)");
+        for (int i = 1; i < com.aoe2mod.economy.GatherRates.LOG_HITS; i++) com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
         h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.AIR, "khối bị chặt chưa biến mất");
         h.assertBlock(high, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "khối gỗ phía trên bị mất theo");
         h.succeed();
