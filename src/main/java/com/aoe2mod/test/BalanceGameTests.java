@@ -335,6 +335,23 @@ public class BalanceGameTests {
         h.succeed();
     }
 
+    /** v701: bản lưu MapRestore ghi / đọc lại đủ khối và trạng thái. */
+    @GameTest(template = "empty")
+    public static void mapRestoreSaves(GameTestHelper h) {
+        MapRestore.start();
+        net.minecraft.core.BlockPos p = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+        MapRestore.record(p, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        var tag = new MapRestore.Data().save(new net.minecraft.nbt.CompoundTag());
+        MapRestore.beginRestore(h.getLevel());
+        MapRestore.step(10);
+        h.assertTrue(MapRestore.recorded() == 0, "chưa dọn");
+        MapRestore.Data.load(tag);
+        h.assertTrue(MapRestore.recorded() == 1, "đọc lại sai: " + MapRestore.recorded());
+        MapRestore.beginRestore(h.getLevel());
+        MapRestore.step(10);
+        h.succeed();
+    }
+
     /** v688: đọc rtsmap.json của Reign of Nether (Summoner's Rift 6p): tên, 6 điểm xuất phát theo id. */
     @GameTest(template = "empty")
     public static void rtsMapParses(GameTestHelper h) {

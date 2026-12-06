@@ -10,6 +10,15 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +57,7 @@ public class MapRestore {
         queue = new ArrayList<>(orig.entrySet());
         orig = new HashMap<>();
         qi = 0; queueLevel = level; restoring = !queue.isEmpty();
+        if (!restoring) flush(level.getServer());
         return queue.size();
     }
 
@@ -66,10 +76,70 @@ public class MapRestore {
 
     public static boolean restoring() { return restoring; }
 
+    // v701: lưu xuống ổ đĩa để vào lại thế giới giữa ván (hoặc khởi động lại) vẫn khôi phục được địa hình
+    private static int savedSize = -1;
+
+    /** Bản lưu: bảng trạng thái khối (palette) + khóa vị trí + chỉ số palette. */
+    public static class Data extends SavedData {
+        public Data() {}
+        static final String NAME = "aoe2_maprestore";
+        @Override public CompoundTag save(CompoundTag tag) {
+            Map<BlockState, Integer> pal = new HashMap<>();
+            ListTag pl = new ListTag();
+            long[] keys = new long[orig.size()];
+            int[] idx = new int[orig.size()];
+            int i = 0;
+            for (var e : orig.entrySet()) {
+                Integer id = pal.get(e.getValue());
+                if (id == null) { id = pal.size(); pal.put(e.getValue(), id); pl.add(NbtUtils.writeBlockState(e.getValue())); }
+                keys[i] = e.getKey(); idx[i++] = id;
+            }
+            tag.put("P", pl); tag.putLongArray("K", keys); tag.putIntArray("I", idx);
+            return tag;
+        }
+        public static Data load(CompoundTag tag) {
+            Data d = new Data();
+            ListTag pl = tag.getList("P", Tag.TAG_COMPOUND);
+            net.minecraft.core.HolderGetter<net.minecraft.world.level.block.Block> reg = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
+            List<BlockState> pal = new ArrayList<>();
+            for (int i = 0; i < pl.size(); i++) pal.add(NbtUtils.readBlockState(reg, pl.getCompound(i)));
+            long[] keys = tag.getLongArray("K"); int[] idx = tag.getIntArray("I");
+            Map<Long, BlockState> m = new HashMap<>();
+            for (int i = 0; i < keys.length && i < idx.length; i++) if (idx[i] >= 0 && idx[i] < pal.size()) m.put(keys[i], pal.get(idx[i]));
+            if (!m.isEmpty()) orig = m;
+            return d;
+        }
+    }
+
+    private static Data data(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(Data::load, Data::new, Data.NAME);
+    }
+
+    @SubscribeEvent
+    public static void onStarted(ServerStartedEvent event) {
+        MinecraftServer server = event.getServer();
+        orig = new HashMap<>();
+        data(server);                                                              // nạp bản lưu (nếu có) vào orig
+        recording = com.aoe2mod.game.MatchControl.active(server) && MatchData.get(server).state == MatchData.PLAYING;
+        savedSize = orig.size();
+    }
+
+    @SubscribeEvent
+    public static void onStopping(ServerStoppingEvent event) { flush(event.getServer()); }
+
+    private static void flush(MinecraftServer server) {
+        if (!recording && orig.isEmpty() && savedSize <= 0) return;
+        if (orig.size() == savedSize) return;
+        data(server).setDirty();
+        savedSize = orig.size();
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !restoring) return;
+        if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) step(PER_TICK);
+        if (server == null) return;
+        if (restoring) { if (step(PER_TICK)) flush(server); return; }
+        if (recording && server.getTickCount() % 600 == 0) flush(server);
     }
 }
