@@ -155,7 +155,9 @@ public class GloomZone extends SavedData {
     private static boolean hordeOwner(MinecraftServer server, Zone z) {
         if (z.owner == null) return false;
         var p = server.getPlayerList().getPlayer(z.owner);
-        return p != null && "horde".equals(com.aoe2mod.civ.CivData.getCiv(p).id);
+        if (p == null) return false;
+        com.aoe2mod.civ.Civ c = com.aoe2mod.civ.CivData.getCiv(p);          // v692: người chơi chưa chọn văn minh (phòng chờ map RoN) có civ null: trước đây làm sập server
+        return c != null && "horde".equals(c.id);
     }
 
     /** Test / dọn dẹp: bỏ vùng tại `pos`. */
