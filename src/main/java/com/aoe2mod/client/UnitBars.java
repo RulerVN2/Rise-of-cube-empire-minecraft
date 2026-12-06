@@ -25,6 +25,7 @@ public final class UnitBars {
     public static void onPost(RenderLivingEvent.Post<?, ?> event) {
         Minecraft mc = Minecraft.getInstance();
         LivingEntity u = event.getEntity();
+        if (UnitPortrait.drawing) return;
         if (mc.screen instanceof CommandScreen || !CommandScreen.isSelected(u.getId()) || !u.isAlive()) return;
         float hp = Math.max(0F, Math.min(1F, u.getHealth() / Math.max(1.0F, u.getMaxHealth())));
         PoseStack ps = event.getPoseStack();

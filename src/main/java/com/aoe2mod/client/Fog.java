@@ -149,7 +149,7 @@ public final class Fog {
         /** Không vẽ thực thể nằm ngoài vùng đang thấy. */
         @SubscribeEvent
         public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-            if (!active() || gw == 0) return;
+            if (!active() || gw == 0 || UnitPortrait.drawing) return;      // v724: thực thể mẫu của chân dung đứng ở (0,0,0), không được cắt theo sương mù
             net.minecraft.world.entity.LivingEntity e = event.getEntity();
             long now = System.currentTimeMillis();
             if (Minimap.isVisible(e.getX(), e.getZ())) { LAST_SEEN.put(e, now); return; }

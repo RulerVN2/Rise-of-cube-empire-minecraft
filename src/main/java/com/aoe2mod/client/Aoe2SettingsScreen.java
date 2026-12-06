@@ -120,6 +120,7 @@ public class Aoe2SettingsScreen extends Screen {
         /** Không vẽ đơn vị / dân / thú ở quá xa camera (unitDrawDistance). */
         @SubscribeEvent
         public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
+            if (UnitPortrait.drawing) return;                        // v724: chân dung 3D không bị cắt theo khoảng cách
             var e = event.getEntity();
             if (!(e instanceof com.aoe2mod.entity.AoeUnitEntity || e instanceof com.aoe2mod.entity.VillagerUnit || e instanceof com.aoe2mod.entity.WildGameEntity)) return;
             var cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

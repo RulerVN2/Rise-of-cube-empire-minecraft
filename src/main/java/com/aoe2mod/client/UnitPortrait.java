@@ -94,6 +94,7 @@ public final class UnitPortrait {
             g.enableScissor(x, y, x + size, y + size);
             try {
                 headYaw = lookX; headPitch = lookY;
+                drawing = true;
                 boolean probe = PROBED.add("direct:" + u.getUnit().id);
                 java.nio.ByteBuffer before = probe ? grab(mc, x, y, size) : null;
                 drawVanilla(g, mc, sample, prof, x, y, size);
@@ -104,6 +105,7 @@ public final class UnitPortrait {
                     org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D đo pixel màn hình v723: {} byte đổi = {} / {}; khác 0 trước = {}, sau = {} (nếu cả hai = 0 thì không đọc được màn hình)", u.getUnit().id, diff, before == null ? -1 : before.capacity(), nzB, nzA);
                 }
             } finally {
+                drawing = false;
                 headYaw = 0.0F; headPitch = 0.0F;
                 g.disableScissor();
             }
@@ -117,6 +119,8 @@ public final class UnitPortrait {
 
     // ===== v709: đầu quay ngẫu nhiên (cách RoN: cứ vài giây chọn hướng nhìn mới rồi xoay dần sang đó) =====
     private static int DIAG_ID = Integer.MIN_VALUE;
+    /** v724: đang vẽ chân dung: các handler RenderLivingEvent (sương mù, khoảng cách vẽ, thanh máu) bỏ qua thực thể mẫu. */
+    public static volatile boolean drawing;
     private static float headYaw, headPitch;                    // góc đầu áp vào lần vẽ hiện tại
     private static float lookX, lookY, tgtX, tgtY;
     private static int animId = Integer.MIN_VALUE;
