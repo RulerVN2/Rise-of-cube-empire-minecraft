@@ -200,7 +200,7 @@ public class CommandScreen extends Screen {
      * Không chọn gì thì chỉ còn dải nhỏ ba nút (Build, Diplomacy, Idle) cạnh minimap, để khung chat ở góc dưới trái không bị che.
      */
     private boolean panelShown() {
-        return !rts() || !SELECTED.isEmpty() || ClientBuilding.active() || RtsPlacement.active() || RtsRally.armed;           // v412: mở menu xây không còn tự bật cả bảng dưới
+        return !rts() || !SELECTED.isEmpty() || ClientBuilding.active() || RtsPlacement.active() || RtsRally.armed || (rts() && BuildingBars.selected != null);           // v412: mở menu xây không còn tự bật cả bảng dưới
     }
 
     /** v412: hai nút xây (xẻng / kiếm) ở góc dưới trái: ngay trên bảng lệnh khi có bảng, sát đáy khi không chọn gì. */
@@ -1776,9 +1776,11 @@ public class CommandScreen extends Screen {
         if (builtForBuilding && ClientBuilding.active()) {
             hudBg(g, infoX() - 4, cardY() - 4, Math.min(panelRight(), infoX() + 192));
             drawBuildingPanel(g, mx, my);
+            drawBuildingHp(g, BuildingBars.selected != null ? BuildingBars.selected : ClientBuilding.pos, infoX(), cardY() + 53, 40);
             return;
         }
         int ix = infoX(), top = cardY();
+        if (SELECTED.isEmpty() && rts() && BuildingBars.selected != null) { drawBuildingOnlyPanel(g, BuildingBars.selected); return; }
         if (SELECTED.isEmpty()) {
             if (!rts()) g.drawWordWrap(font, Component.translatable("gui.aoe2.panel.none"), ix, top + 4, 160, 0xFF9C8C70);
             return;
@@ -2022,21 +2024,37 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** v681: bảng thông tin công trình đang chọn: tên, thanh máu và máu hiện tại / tối đa (như RoN). */
-    private void drawBuildingInfo(GuiGraphics g) {
-        net.minecraft.core.BlockPos sel = BuildingBars.selected;
-        if (sel == null || !rts() || !RtsCamera.active) return;
+    /** v694: thanh máu công trình nằm trong khung HUD, ngay dưới ô biểu tượng (như thanh máu dưới chân dung đơn vị). */
+    private void drawBuildingHp(GuiGraphics g, net.minecraft.core.BlockPos sel, int x, int y, int w) {
+        if (sel == null) return;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || !b.core().equals(sel)) continue;
-            Minecraft mc = Minecraft.getInstance();
-            int w = 150, x = infoX(), y = cardY() - 40 - (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC ? BTN + 6 : 0);      // v686: nằm trong HUD dưới, ngay trên thẻ lệnh, không giữa màn hình
-            int cx = x + w / 2;
             float f = Math.max(0F, Math.min(1F, b.frac()));
-            g.fill(x - 4, y - 4, x + w + 4, y + 30, 0xC0101010);
-            g.drawCenteredString(mc.font, com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), cx, y, 0xFFE9C46A);
-            g.fill(x, y + 12, x + w, y + 20, 0xFF3A1010);
-            g.fill(x, y + 12, x + (int) (w * f), y + 20, 0xFF000000 | BuildingBars.gradient(f));
-            g.drawCenteredString(mc.font, Math.round(b.hp()) + " / " + Math.round(b.max()), cx, y + 21, 0xFFFFFFFF);
+            g.fill(x, y, x + w, y + 10, 0xFF000000);
+            g.fill(x + 1, y + 1, x + 1 + (int) ((w - 2) * f), y + 9, 0xFF000000 | BuildingBars.gradient(f));
+            String t = Math.round(b.hp()) + "/" + Math.round(b.max());
+            float sc = Math.min(1F, (w - 2) / (float) Math.max(1, font.width(t)));
+            g.pose().pushPose();
+            g.pose().translate(x + w / 2F, y + 5.5F - 4F * sc, 0);
+            g.pose().scale(sc, sc, 1F);
+            g.drawString(font, t, -font.width(t) / 2, 0, 0xFFFFFFFF, true);
+            g.pose().popPose();
+            return;
+        }
+    }
+
+    /** v694: công trình chọn được nhưng không có menu (nhà địch, tường...): khung HUD có tên, biểu tượng và thanh máu. */
+    private void drawBuildingOnlyPanel(GuiGraphics g, net.minecraft.core.BlockPos sel) {
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() || !b.core().equals(sel)) continue;
+            int ix = infoX(), cy = cardY();
+            hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
+            g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ), 170), ix, cy, 0xFFE9C46A, true);
+            g.fill(ix, cy + 11, ix + 40, cy + 51, 0xB0140C06);
+            outline(g, ix, cy + 11, ix + 39, cy + 50, 0xFF4A3820);
+            Building bd = Building.byId(b.id());
+            if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
+            drawBuildingHp(g, sel, ix, cy + 53, 40);
             return;
         }
     }
@@ -2056,7 +2074,6 @@ public class CommandScreen extends Screen {
             Vec3 ho = CommandView.origin(mx, my);
             HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // công trình dưới con trỏ sáng viền
         }
-        drawBuildingInfo(g);
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
         chatLift = rts() ? (buildOpen ? popH() + BTN + 12 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
