@@ -41,6 +41,8 @@ public final class GarrisonDisplay {
         if (box == null) return;
         int n = wanted(be);
         double cx = (box.minX + box.maxX) / 2.0D, cz = (box.minZ + box.maxZ) / 2.0D, y = box.maxY;
+        if (be.getKind() == AreaKind.WATCH_TOWER) y = box.minY + 15.0D;         // v718: đã bỏ mái, lính đứng trên sàn gỗ (tầng y=14, mặt sàn y=15)
+        else if (be.getKind() == AreaKind.GUARD_TOWER) y = box.minY + 16.0D;    // sàn guard tower ở tầng y=15
         for (int i = 0; i < n; i++) {
             CompoundTag t = be.garrison.list().get(i).copy();
             t.remove("Owner");                                    // không chủ: không tính dân số, không bị chọn / đánh
