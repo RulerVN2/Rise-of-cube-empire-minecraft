@@ -112,7 +112,13 @@ public final class AreaRegistry {
 
     public static void add(Level level, OwnedBlockEntity be) { map(level).put(be.getBlockPos().immutable(), be); }
 
-    public static void remove(Level level, BlockPos pos) { map(level).remove(pos); }
+    public static void remove(Level level, BlockPos pos) {
+        OwnedBlockEntity gone = map(level).remove(pos);
+        if (gone != null && gone.getOwner() != null && level instanceof net.minecraft.server.level.ServerLevel sl && sl.getServer() != null) {
+            UUID o = gone.getOwner();
+            sl.getServer().execute(() -> com.aoe2mod.tech.PlayerTechData.sync(sl.getServer(), o));      // v725: công trình mất thì cập nhật điều kiện mở khoá
+        }
+    }
 
     /** Các khối của `owner` đang nạp (lõi công trình, Work Area, Drop-off). */
     public static java.util.List<OwnedBlockEntity> coresOf(Level level, UUID owner) {
