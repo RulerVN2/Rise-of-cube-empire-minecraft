@@ -90,19 +90,15 @@ public final class UnitPortrait {
         Minecraft mc = Minecraft.getInstance();
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
-            LivingEntity sample = sample(real, mc.level);
-            if (sample == null) return false;
-            animate(real.getId());
-            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (vẽ thẳng như RoN): {} id={} khung zoom={} focusY={} (auto={})", uid, real.getId(), prof.zoom(), prof.focusY(), PROFILES.get(uid) == null); }
+            ronTick(mc, real.getId());
+            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (RoN): {} id={} eye={} mod={}", uid, real.getId(), real.getEyeHeight(), java.util.Arrays.toString(ronMod(uid, real))); }
             g.flush();
             g.enableScissor(x, y, x + size, y + size);
+            drawing = true;
             try {
-                headYaw = lookX; headPitch = lookY;
-                drawing = true;
-                drawVanilla(g, mc, sample, prof, x, y, size);
+                drawRoN(g, mc, real, uid, x, y, size);
             } finally {
                 drawing = false;
-                headYaw = 0.0F; headPitch = 0.0F;
                 g.disableScissor();
             }
             return true;
@@ -240,6 +236,119 @@ public final class UnitPortrait {
             RenderSystem.setProjectionMatrix(oldProj, oldSort);
             Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
             mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+        }
+    }
+
+    // ===== v727: chép sát PortraitRendererUnit + PortraitRendererModifiers của RoN =====
+    private static final int RON_FRAME = 60, RON_SIZE = 46, RON_OFF_X = 31, RON_OFF_Y = 105;
+    private static final float RON_EYE = 1.74F;
+    private static int rLookX, rLookY, rLastX, rLastY, rTgtX, rTgtY, rTicks, rId = Integer.MIN_VALUE;
+    private static long rLastTick = Long.MIN_VALUE;
+
+    private static int rr(int lo, int hi) { return lo + RND.nextInt(hi - lo + 1); }
+
+    /** RoN randomiseAnimation. */
+    private static void ronRandomise(boolean pos) {
+        if (pos) { rLookX = rr(-100, 100); rLookY = rr(-40, 40); }
+        rTicks = rr(30, 60);
+        rLastX = rTgtX; rLastY = rTgtY;
+        while (Math.abs(rTgtX - rLookX) < 50) rTgtX = rr(-100, 100);
+        while (Math.abs(rTgtY - rLookY) < 20) rTgtY = rr(-40, 40);
+    }
+
+    /** RoN tickAnimation, chạy theo tick game (20/giây) dù khung hình nhanh hay chậm. */
+    private static void ronTick(Minecraft mc, int id) {
+        if (id != rId) { rId = id; ronRandomise(true); rLastTick = Long.MIN_VALUE; }
+        long now = mc.level == null ? 0L : mc.level.getGameTime();
+        if (rLastTick == Long.MIN_VALUE) rLastTick = now;
+        int n = (int) Math.min(20L, Math.max(0L, now - rLastTick));
+        rLastTick = now;
+        for (int t = 0; t < n; t++) {
+            if (--rTicks <= 0) ronRandomise(false);
+            int sx = Math.abs(rLastX - rLookX) / 20, sy = Math.abs(rLastY - rLookY) / 20;
+            if (rLookX < rTgtX) rLookX += sx;
+            if (rLookX > rTgtX) rLookX -= sx;
+            if (rLookY < rTgtY) rLookY += sy;
+            if (rLookY > rTgtY) rLookY -= sy;
+            if (Math.abs(rTgtX - rLookX) < sx) rLookX = rTgtX;
+            if (Math.abs(rTgtY - rLookY) < sy) rLookY = rTgtY;
+        }
+    }
+
+    /** RoN PortraitRendererModifiers (yOffset, scale) theo loại mob vanilla tương ứng với khung của lính mình. */
+    static int[] ronMod(String uid, LivingEntity e) {
+        return switch (uid) {
+            case "iron_golem" -> new int[]{-54, -17};                          // IronGolem
+            case "spider", "spider_jockey" -> new int[]{0, -18};               // Spider
+            case "cave_spider" -> new int[]{9, -11};                           // CaveSpider
+            case "slime", "magma_cube" -> new int[]{33 - 17 * 2, -32};         // Slime (renderer mình phóng ~ size 2)
+            case "slime_small" -> new int[]{33 - 17, -32};
+            case "wolf" -> new int[]{12, 0};                                   // Wolf
+            case "phantom" -> new int[]{20, 0};                                // Phantom
+            case "blaze" -> new int[]{-10, -5};                                // Blaze
+            case "ghast" -> new int[]{-118, -37};                              // Ghast
+            case "hoglin", "hoglin_rider" -> new int[]{-18, -18};              // Hoglin
+            case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman" -> new int[]{-6, 0};   // GruntUnit / BruteUnit / HeadhunterUnit
+            case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
+            case "llama", "camel_rider" -> new int[]{-6, -10};                 // gần nhất: Horse
+            case "battering_ram", "mangonel", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" -> new int[]{-54, -25};   // không có trong RoN: dùng số của Ravager
+            default -> new int[]{0, 0};
+        };
+    }
+
+    /** RoN drawEntityOnScreen: vẽ CHÍNH đơn vị đang sống (giữ động tác đi / đánh), xoay tạm về camera rồi trả lại. Ô của mình nhỏ hơn ô 60px của RoN nên nhân theo tỉ lệ. */
+    private static void drawRoN(GuiGraphics gg, Minecraft mc, LivingEntity e, String uid, int x, int y, int size) {
+        float r = size / (float) RON_FRAME;
+        int[] mod = ronMod(uid, e);
+        float k = RtsCamera.active ? 1.2F : 1.0F;                                // renderer của mình phóng 1,2 khi RTS (RoN không): bù lại
+        if ("zombie_brute".equals(uid)) k *= 1.25F;
+        float drawX = x + RON_OFF_X * r;
+        float drawY = y + (e.getEyeHeight() / RON_EYE * RON_OFF_Y + mod[0]) * r;
+        float sz = (RON_SIZE + mod[1]) * r / k;
+        float f = (float) Math.atan(-rLookX / 40F);
+        float g = (float) Math.atan(-rLookY / 40F);
+        PoseStack mv = RenderSystem.getModelViewStack();
+        mv.pushPose();
+        mv.translate(drawX, drawY, 1050.0D);
+        mv.scale(1.0F, 1.0F, -1.0F);
+        RenderSystem.applyModelViewMatrix();
+        PoseStack pose = new PoseStack();
+        pose.translate(0.0D, 0.0D, 10.0D);
+        pose.scale(sz, sz, sz);
+        float h = e.yBodyRot, i = e.getYRot(), j = e.getXRot(), kO = e.yHeadRotO, l = e.yHeadRot;
+        float bO = e.yBodyRotO, yO = e.yRotO, xO = e.xRotO;
+        Quaternionf q = Axis.ZP.rotationDegrees(180.0F);
+        Quaternionf q2 = Axis.XP.rotationDegrees(g * 20.0F);
+        q.mul(q2);
+        pose.mulPose(q);
+        e.yBodyRot = e.yBodyRotO = 180.0F + f * 20.0F;
+        e.setYRot(180.0F + f * 40.0F);
+        e.yRotO = e.getYRot();
+        e.setXRot(-g * 20.0F);
+        e.xRotO = e.getXRot();
+        e.yHeadRot = e.getYRot();
+        e.yHeadRotO = e.getYRot();
+        Lighting.setupForEntityInInventory();
+        EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
+        d.setRenderShadow(false);
+        q2.conjugate();
+        d.overrideCameraOrientation(q2);
+        try {
+            RenderSystem.runAsFancy(() -> {
+                MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+                d.render(e, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, pose, buf, 15728880);
+                buf.endBatch();
+            });
+        } finally {
+            d.setRenderShadow(true);
+            e.yBodyRot = h; e.yBodyRotO = bO;
+            e.setYRot(i); e.yRotO = yO;
+            e.setXRot(j); e.xRotO = xO;
+            e.yHeadRotO = kO;
+            e.yHeadRot = l;
+            mv.popPose();
+            RenderSystem.applyModelViewMatrix();
+            Lighting.setupFor3DItems();
         }
     }
 
