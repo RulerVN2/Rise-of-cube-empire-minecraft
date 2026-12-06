@@ -104,7 +104,8 @@ public final class UnitPortrait {
                 }
                 CACHE.put(key, target);
             }
-            animate(u.getId());                                                              // v709: đầu quay ngẫu nhiên như RoN (PortraitRendererUnit.tickAnimation)
+            animate(u.getId());
+            if (DIAG_ID != u.getId()) { DIAG_ID = u.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D: {} id={} khung zoom={} focusY={} (auto={})", u.getUnit().id, u.getId(), prof.zoom(), prof.focusY(), PROFILES.get(u.getUnit().id) == null); }                                                              // v709: đầu quay ngẫu nhiên như RoN (PortraitRendererUnit.tickAnimation)
             Float last = LAST_ANGLE.get(key);
             if (last == null || Math.abs(last - (lookX + lookY * 100.0F)) >= 1.0F) {
                 LivingEntity sample = sample(u, mc.level);
@@ -125,6 +126,7 @@ public final class UnitPortrait {
     }
 
     // ===== v709: đầu quay ngẫu nhiên (cách RoN: cứ vài giây chọn hướng nhìn mới rồi xoay dần sang đó) =====
+    private static int DIAG_ID = Integer.MIN_VALUE;
     private static float headYaw, headPitch;                    // góc đầu áp vào lần vẽ hiện tại
     private static float lookX, lookY, tgtX, tgtY;
     private static int animId = Integer.MIN_VALUE;
