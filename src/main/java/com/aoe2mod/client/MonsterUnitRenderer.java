@@ -226,29 +226,40 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         }
     }
 
-    /** v679: Camel Rider: Vindicator (khung Illager vanilla) ngồi trên bướu Camel, cầm rìu (chưa kiểm trong game: độ cao chỗ ngồi). */
+    /**
+     * v731: Camel Rider: dùng model Vindicator VANILLA (IllagerModel + ModelLayers.VINDICATOR, như RoN dùng mob vanilla) thay cho khung ghép AoeUnitModel
+     * (bản v679 chỉ còn thấy rìu). Một Vindicator mẫu (không thêm vào thế giới) cho IllagerModel đọc tư thế tay (đánh / khoanh tay).
+     */
     private static final class VindicatorRider extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
         private static final ResourceLocation VINDICATOR = new ResourceLocation("minecraft", "textures/entity/illager/vindicator.png");
-        private final AoeUnitModel rider;
+        private final net.minecraft.client.model.IllagerModel<net.minecraft.world.entity.monster.Vindicator> rider;
+        private net.minecraft.world.entity.monster.Vindicator dummy;
 
         VindicatorRider(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, EntityModel<AoeUnitEntity>> parent, EntityRendererProvider.Context ctx) {
             super(parent);
-            net.minecraft.client.model.geom.ModelPart root = ArtModels.illagerRoot(ctx.bakeLayer(ModelLayers.PILLAGER));
-            this.rider = new AoeUnitModel(root == null ? ctx.bakeLayer(ModelLayers.ZOMBIE) : root);
-            this.rider.riding = true;
+            this.rider = new net.minecraft.client.model.IllagerModel<>(ctx.bakeLayer(ModelLayers.VINDICATOR));
         }
 
         @Override
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
+            if (dummy == null || dummy.level() != e.level()) {
+                dummy = net.minecraft.world.entity.EntityType.VINDICATOR.create(e.level());
+                if (dummy == null) return;
+            }
+            dummy.setAggressive(e.isAggressive());
+            dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, e.getMainHandItem());
+            dummy.tickCount = e.tickCount;
             pose.pushPose();
-            pose.translate(0.0F, -1.30F, -0.1F);                                  // v729: vanilla Camel ridingOffset 1,775 (cao 2,375 - 0,6) + người cưỡi ~ -0,5; -0,95 cũ bị lẫn trong bướu
-            rider.prepareMobModel(e, limb, limbAmt, pt);
-            rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
-            rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(VINDICATOR)), light,
+            pose.translate(0.0F, -1.30F, -0.1F);                                  // v730: vanilla Camel ridingOffset 1,775 + người cưỡi ~ -0,5
+            rider.riding = true;
+            rider.attackTime = e.getAttackAnim(pt);
+            rider.prepareMobModel(dummy, 0.0F, 0.0F, pt);
+            rider.setupAnim(dummy, 0.0F, 0.0F, age, yaw, pitch);
+            rider.renderToBuffer(pose, buffer.getBuffer(rider.renderType(VINDICATOR)), light,
                     net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
             net.minecraft.world.item.ItemStack weapon = e.getMainHandItem();
-            if (!weapon.isEmpty()) {
+            if (!weapon.isEmpty() && e.isAggressive()) {                         // như Vindicator vanilla: chỉ cầm rìu khi giao chiến (lúc khoanh tay thì cất)
                 pose.pushPose();
                 rider.translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
                 pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90.0F));
