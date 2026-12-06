@@ -171,7 +171,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
             pose.pushPose();
-            pose.translate(0.0F, -0.45F, 0.0F);                                      // ngồi lên lưng nhện
+            pose.translate(0.0F, 0.15F, 0.0F);                                       // v729: vanilla: Spider ridingOffset 0,45 + Skeleton -0,6 = -0,15
             rider.prepareMobModel(e, limb, limbAmt, pt);
             rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
             rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKELETON)), light,
@@ -206,7 +206,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
             pose.pushPose();
-            pose.translate(0.0F, -0.75F, 0.0F);
+            pose.translate(0.0F, -0.80F, 0.0F);                                   // v729: vanilla: Hoglin ridingOffset 1,25 + Piglin -0,45
             rider.prepareMobModel(e, limb, limbAmt, pt);
             rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
             rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(BRUTE)), light,
@@ -242,7 +242,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
             pose.pushPose();
-            pose.translate(0.0F, -0.95F, -0.1F);
+            pose.translate(0.0F, -1.30F, -0.1F);                                  // v729: vanilla Camel ridingOffset 1,775 (cao 2,375 - 0,6) + người cưỡi ~ -0,5; -0,95 cũ bị lẫn trong bướu
             rider.prepareMobModel(e, limb, limbAmt, pt);
             rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
             rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(VINDICATOR)), light,
