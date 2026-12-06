@@ -220,6 +220,22 @@ public class DefeatData extends SavedData {
         return true;
     }
 
+    /** v698 cheat /aoe2 win: mọi người khác (AI, người chơi) thua ngay, người gõ lệnh thắng. Trả số người bị xử thua. */
+    public static int cheatWin(ServerPlayer me) {
+        MinecraftServer server = me.server;
+        DefeatData d = get(server);
+        int n = 0;
+        for (UUID id : new ArrayList<>(d.active.keySet())) {
+            if (id.equals(me.getUUID()) || d.defeated.containsKey(id)) continue;
+            n++;
+            ServerPlayer other = server.getPlayerList().getPlayer(id);
+            if (other != null) defeat(other, false);
+            else if (com.aoe2mod.game.ai.AiPlayers.entry(server, id) != null) defeatAi(server, id);
+            else defeatOffline(server, id, d.active.get(id));
+        }
+        return n;
+    }
+
     /** Người chơi máy thua (hết công trình quan trọng quá thời gian): đánh dấu, thông báo, dọn đơn vị + công trình. */
     public static void defeatAi(MinecraftServer server, UUID id) {
         DefeatData d = get(server);

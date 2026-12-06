@@ -58,6 +58,11 @@ public class MatchEvents {
                 .then(Commands.literal("difficulty").then(Commands.argument("level", IntegerArgumentType.integer(0, 2))
                         .executes(c -> difficulty(c.getSource(), IntegerArgumentType.getInteger(c, "level")))))
                 .then(Commands.literal("objectives").executes(c -> objectives(c.getSource())))
+                .then(Commands.literal("win").requires(c -> c.hasPermission(2)).executes(c -> {      // v698: cheat để thử màn thắng / Chơi lại
+                    int n = com.aoe2mod.game.DefeatData.cheatWin(c.getSource().getPlayerOrException());
+                    if (n == 0) c.getSource().sendFailure(Component.literal("Không có đối thủ nào đang chơi."));
+                    return n;
+                }))
                 .then(Commands.literal("newgame").executes(c -> newGame(c.getSource()))));
     }
 

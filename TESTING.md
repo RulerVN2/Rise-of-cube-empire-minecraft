@@ -3095,3 +3095,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v695: hết trận (thắng) hiện dòng chat bấm được "Chơi lại" chạy /aoe2 newgame (chỉ chủ phòng; dọn đơn vị/công trình, về phòng chờ). Giống RoN: không khôi phục địa hình. Chưa chạy game.
 - v696: Chơi lại khôi phục địa hình: mixin Level.setBlock ghi khối gốc từ lúc begin(); newGame trả khối về 20k khối/tick (MapRestore). Chỉ trong bộ nhớ, không khôi phục nội dung rương; test mapRestoreWorks kiểm logic ghi/khôi phục, mixin chỉ kiểm được khi chạy game thật.
 - v697: AI đặt TC trên map RoN dùng heightmap MOTION_BLOCKING_NO_LEAVES (khối thật) thay vì WORLD_SURFACE_WG (địa hình gốc): log v696 cho thấy TC ở y=-33 trong khi mặt đất ~ -28 nên thợ không tới được. Chưa chạy game.
+- v698: cheat /aoe2 win (OP, quyền 2): mọi đối thủ (AI / người) thua ngay, người gõ thắng, để thử màn Victory và nút Chơi lại. Chưa chạy game.
