@@ -32,7 +32,7 @@ public class ClientConfig {
                 .defineInRange("mapPreloadCap", 32, 8, 32);
         HUD_MAX_SCALE = b
                 .comment("RTS camera: largest GUI scale used while the RTS HUD is open (0 = use your normal GUI scale). Your own GUI scale option is restored when you leave the RTS camera.")
-                .defineInRange("hudMaxScale", 0, 0, 4);
+                .defineInRange("hudScaleCap", 0, 0, 4);
         MINIMAP_REFRESH = b
                 .comment("Ticks between minimap terrain rebuilds in the RTS camera (20 = once a second). Higher = lighter.")
                 .defineInRange("minimapRefreshTicks", 20, 10, 100);
