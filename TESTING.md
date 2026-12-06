@@ -3089,3 +3089,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v691: sửa tên Slave (entity.aoe2.villager_nomad = Slave, trước là Pillager); AI chơi được trên map RoN: ô có điểm xuất phát thì AI dựng Town Center + dân tại đó (trước đây begin() xoá AI ở mọi Custom map). Chưa kiểm trong game: địa hình quanh điểm xuất phát có đủ chỗ cho Town Center không (buildInstantly không kiểm chỗ).
 
 - v692: sửa sập server ở GloomZone.hordeOwner khi người chơi chưa có văn minh (log f425af16, vào map RoN trong phòng chờ): CivData.getCiv trả null. Chưa kiểm trong game; các chỗ khác gọi getCiv(...).id chưa rà hết.
+
+- v693: vào lại thế giới đang chơi: gói SyncMatch đầu tiên (state=PLAYING, đã có ô) tự đặt PlayStyle RTS, resetAuto và mở CommandScreen, để không phải bấm G. Chưa tái hiện được lỗi gốc (không có log), nên đây là cách chữa phòng ngừa: nếu vẫn phải bấm G, cần latest.log có dòng 'camera idle: style=...'.

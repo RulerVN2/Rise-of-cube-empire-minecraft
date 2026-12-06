@@ -61,6 +61,7 @@ public final class ClientMatch {
 
     public static void apply(ModNetwork.SyncMatch m) {
         boolean wasLobby = inLobby();
+        boolean firstSync = !known;                                                        // v693: gói đồng bộ đầu tiên sau khi vào thế giới
         if (m.state() == 0) lobbyPeek = false;                                              // ván mới / quay về phòng chờ thật: hết chế độ xem
         if (generation >= 0 && m.generation() != generation) Minimap.resetExplored();     // /aoe2 newgame: quên bản đồ đã khám phá của ván trước
         known = true;
@@ -82,6 +83,12 @@ public final class ClientMatch {
                 else mc.setScreen(null);
             }
             if (wasLobby) RtsCamera.resetAuto();                                            // vừa bắt đầu: tự vào camera RTS như mọi khi
+            if (firstSync && state == 1 && mySlot >= 0) {                                   // v693: vào lại thế giới đang chơi (save cũ): tự vào camera RTS, không phải bấm G
+                org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] rejoined a running match (slot {}): opening the RTS camera", Aoe2Mod.BUILD, mySlot);
+                com.aoe2mod.play.PlayStyle.client = com.aoe2mod.play.PlayStyle.RTS;
+                RtsCamera.resetAuto();
+                if (mc.player != null && mc.screen == null) mc.setScreen(new CommandScreen());
+            }
             // Đang trong ván: cách chơi lấy thẳng từ cài đặt phòng (không chờ gói SyncPlayStyle riêng, tránh lệch thứ tự gói lúc vào trận)
             if (state == 1 && settings.length > S_STYLE) {
                 com.aoe2mod.play.PlayStyle want = com.aoe2mod.play.PlayStyle.RTS;
