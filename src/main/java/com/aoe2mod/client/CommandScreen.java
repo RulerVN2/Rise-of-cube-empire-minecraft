@@ -1827,7 +1827,11 @@ public class CommandScreen extends Screen {
                 }
                 boolean hov = mx >= cx && mx < cx + 18 && my >= py + 14 && my < py + 32;
                 HudSkin.slot(g, cx, py + 14, 18, hov);
-                IconButton.draw(g, "chest", cx + 3, py + 17, 12);
+                g.pose().pushPose();                                                          // v708: vẽ chính khối rương của game thay icon phẳng
+                g.pose().translate(cx + 2, py + 16, 0);
+                g.pose().scale(14 / 16.0F, 14 / 16.0F, 1.0F);
+                g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
+                g.pose().popPose();
                 carryBox = new int[]{cx, py + 14, 18, 18};
                 if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
                         Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
