@@ -393,7 +393,9 @@ public final class MatchControl {
             MatchData.Slot s = d.slots[i];
             if (s.player == null) continue;
             if (s.isAi()) {                                                                  // người chơi máy
-                if (sc != null || layout == null) { s.clear(); continue; }                   // kịch bản / Custom map: chưa hỗ trợ (kịch bản tự có AI riêng)
+                RtsMapData rtsAi = layout == null && sc == null ? RtsMapData.get(server) : null;
+                int[] aiStart = rtsAi == null ? null : rtsAi.startOf(i + 1);
+                if (sc != null || (layout == null && aiStart == null)) { s.clear(); continue; }   // kịch bản / Custom map thường: chưa hỗ trợ; map RoN có điểm xuất phát thì AI được
                 Civ civ = s.civ < 0 || s.civ >= Civ.values().length ? Civ.random(rnd) : Civ.values()[s.civ];
                 s.civ = civ.ordinal();
                 if (s.color < 0) s.color = firstFreeColor(d, i, i % PlayerColor.values().length);
@@ -405,7 +407,12 @@ public final class MatchControl {
                 PlayerTechData.clear(server, owner);
                 int age = d.setting(MatchData.S_AGE);
                 if (age > 0) PlayerTechData.setAge(server, owner, age);
-                MapEvents.giveStartAi(ow, owner, layout, i, d.startResources());
+                if (layout != null) MapEvents.giveStartAi(ow, owner, layout, i, d.startResources());
+                else {                                                                      // v691: map RoN: AI dựng Town Center ngay tại điểm xuất phát của ô
+                    ow.getChunk(aiStart[0] >> 4, aiStart[1] >> 4);
+                    BlockPos at = new BlockPos(aiStart[0], ow.getHeight(Heightmap.Types.WORLD_SURFACE_WG, aiStart[0], aiStart[1]), aiStart[1]);
+                    MapEvents.giveStartAiAt(ow, owner, at, net.minecraft.world.level.block.Rotation.NONE, d.startResources());
+                }
                 amd.setSlot(owner, i);
                 used.add(i);
                 continue;

@@ -3085,3 +3085,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v689: map RoN không có rtsmap.json (Crossings V1.0, 2 điểm xuất phát) lấy điểm xuất phát từ data/saved-start-pos-data.dat (thứ tự trong danh sách = ô 1, 2). Chưa kiểm trong game.
 
 - v690 (bước 1 kiểu RoN): map RoN trong phòng chờ có cột bụi sáng tại mỗi điểm xuất phát (trắng = trống, màu người chơi = đã ngồi); bấm chuột (trái hoặc phải) vào cột để ngồi ô đó (SyncStarts, ClientMatch.onClick, MatchControl.startMarkers); số ô = số điểm xuất phát. Phòng chờ cũ vẫn dùng để chọn văn minh / màu / bắt đầu. Chưa làm: bỏ màn hình tạo thế giới Custom, nút sẵn sàng ngay trong thế giới. Chưa kiểm trong game: độ chính xác khi nhắm cột, cột có thấy từ xa không.
+
+- v691: sửa tên Slave (entity.aoe2.villager_nomad = Slave, trước là Pillager); AI chơi được trên map RoN: ô có điểm xuất phát thì AI dựng Town Center + dân tại đó (trước đây begin() xoá AI ở mọi Custom map). Chưa kiểm trong game: địa hình quanh điểm xuất phát có đủ chỗ cho Town Center không (buildInstantly không kiểm chỗ).

@@ -1585,7 +1585,7 @@
   "item.aoe2.corpse_wagon_spawn_egg": "Corpse Wagon Spawn Egg",
   "item.aoe2.corpse_wagon_summon_card": "Corpse Wagon Summon Card",
   "entity.aoe2.villager_human": "Villager",
-  "entity.aoe2.villager_nomad": "Pillager",
+  "entity.aoe2.villager_nomad": "Slave",
   "entity.aoe2.villager_horde": "Zombie Worker",
   "unit.aoe2.info.villager_human.desc": "Villager worker: gathers wood, gold and stone, builds and repairs. Weak fighter.",
   "unit.aoe2.info.villager_human.strong": "Gathering, building and repairing",
