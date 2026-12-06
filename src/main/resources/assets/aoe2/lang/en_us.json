@@ -829,6 +829,7 @@
   "gui.aoe2.panel.backtowork.tip": "Release villagers from Town Centers; they return to their jobs.",
   "gui.aoe2.panel.autorepair": "Auto-repair",
   "gui.aoe2.panel.autorepair.tip": "Idle villagers repair damaged buildings nearby. Click to toggle.",
+  "message.aoe2.lobby.pick_start": "Start position %s selected (open the lobby to pick civilization and color).",
   "message.aoe2.building.crew": "%s villager(s) will build.",
   "message.aoe2.rally.set": "Rally point set.",
   "message.aoe2.tower.focus": "Focus fire ordered.",

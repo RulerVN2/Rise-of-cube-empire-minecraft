@@ -70,6 +70,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, DummyCarry.class, DummyCarry::encode, DummyCarry::decode, DummyCarry::handle);
         CHANNEL.registerMessage(id++, DummyMove.class, DummyMove::encode, DummyMove::decode, DummyMove::handle);
         CHANNEL.registerMessage(id++, MatchResultSound.class, MatchResultSound::encode, MatchResultSound::decode, MatchResultSound::handle);
+        CHANNEL.registerMessage(id++, SyncStarts.class, SyncStarts::encode, SyncStarts::decode, SyncStarts::handle);
         CHANNEL.registerMessage(id++, PortalChange.class, PortalChange::encode, PortalChange::decode, PortalChange::handle);
     }
 
@@ -1318,6 +1319,16 @@ public final class ModNetwork {
 
         static void handle(SyncMatch m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.ClientMatch.apply(m)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** v690: Server → client: điểm xuất phát (ô, x, z) của map RoN trong phòng chờ. */
+    public record SyncStarts(int[] flat) {
+        static void encode(SyncStarts m, FriendlyByteBuf buf) { buf.writeVarIntArray(m.flat); }
+        static SyncStarts decode(FriendlyByteBuf buf) { return new SyncStarts(buf.readVarIntArray(64)); }
+        static void handle(SyncStarts m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.ClientMatch.starts = m.flat));
             ctx.get().setPacketHandled(true);
         }
     }

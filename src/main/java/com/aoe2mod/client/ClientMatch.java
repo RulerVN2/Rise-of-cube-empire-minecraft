@@ -27,6 +27,8 @@ public final class ClientMatch {
     public static boolean[] taken = new boolean[0], ready = new boolean[0], online = new boolean[0];
     /** Người chơi máy theo ô: -1 không, 0 Dễ, 1 Trung bình, 2 Khó. */
     public static int[] ai = new int[0];
+    /** v690: điểm xuất phát map RoN (ô, x, z lặp lại) để bấm chọn trong thế giới. */
+    public static int[] starts = new int[0];
 
     public static boolean isAi(int i) { return i >= 0 && i < ai.length && ai[i] >= 0; }
 
@@ -113,6 +115,32 @@ public final class ClientMatch {
             if (mc.screen == null && inLobby()) mc.setScreen(new LobbyScreen());          // Open to LAN xong: quay lại phòng chờ
         }
 
+        /** v690 (như RoN): trong phòng chờ map RoN, bấm chuột vào cột sáng của một điểm xuất phát để ngồi vào ô đó. */
+        @SubscribeEvent
+        public static void onClick(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+            Minecraft mc = Minecraft.getInstance();
+            if (starts.length == 0 || !inLobby() || mc.screen != null || mc.player == null || !(event.isAttack() || event.isUseItem())) return;
+            net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition(), dir = mc.player.getLookAngle();
+            int best = -1;
+            double bd = 6.0D;
+            for (int i = 0; i + 2 < starts.length; i += 3) {
+                double px = starts[i + 1] + 0.5D - eye.x, pz = starts[i + 2] + 0.5D - eye.z;
+                double hl = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
+                if (hl < 1.0E-4D) continue;
+                double t = (px * dir.x + pz * dir.z) / hl;                      // khoảng cách dọc theo hướng nhìn trên mặt phẳng ngang
+                if (t <= 0.0D) continue;
+                double off = Math.abs(px * dir.z - pz * dir.x) / hl;           // lệch ngang khỏi tia
+                double dy = Math.abs(eye.y + dir.y / hl * t - eye.y);
+                double dist = off * (1.0D + t / 200.0D);                       // xa thì cho lệch nhiều hơn
+                if (dist < bd && eye.y + dir.y / hl * t > -64.0D) { bd = dist; best = starts[i]; }
+            }
+            if (best < 0) return;
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.LobbyAction(com.aoe2mod.game.MatchControl.A_SIT, best, 0));
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.aoe2.lobby.pick_start", best + 1), true);
+        }
+
         @SubscribeEvent
         public static void onLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             known = false;
@@ -122,6 +150,7 @@ public final class ClientMatch {
             generation = -1;
             settings = new int[0];
             tcs = new int[0];
+            starts = new int[0];
         }
     }
 }

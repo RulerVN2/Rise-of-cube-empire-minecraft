@@ -89,7 +89,11 @@ public final class MatchControl {
 
     public static int slotCount(MinecraftServer server) {
         ArabiaLayout l = layout(server);
-        if (l == null) return custom(server) ? MatchData.MAX_SLOTS : 0;
+        if (l == null) {
+            RtsMapData rts = custom(server) ? RtsMapData.get(server) : null;
+            if (rts != null && !rts.starts.isEmpty()) return Math.min(MatchData.MAX_SLOTS, rts.starts.size());      // v690: map RoN: số ô = số điểm xuất phát
+            return custom(server) ? MatchData.MAX_SLOTS : 0;
+        }
         return Math.min(MatchData.MAX_SLOTS, l.players);
     }
 
@@ -356,6 +360,7 @@ public final class MatchControl {
         }
         if (!active(server)) return;
         MatchData d = MatchData.get(server);
+        if (d.state == MatchData.LOBBY && server.getTickCount() % 10 == 0) startMarkers(server, d);
         if (d.state == MatchData.LOBBY && d.countdown > 0) {
             if (d.countdown % 20 == 0) {
                 Component t = Component.literal(String.valueOf(d.countdown / 20));
@@ -685,7 +690,42 @@ public final class MatchControl {
         wb.setWarningTime(on ? 15 : 0);
     }
 
+    /** v690 (như RoN StartPos): cột bụi tại mỗi điểm xuất phát của map RoN: trắng = trống, màu người chơi = đã có người ngồi. */
+    private static void startMarkers(MinecraftServer server, MatchData d) {
+        RtsMapData rts = custom(server) ? RtsMapData.get(server) : null;
+        if (rts == null || rts.starts.isEmpty()) return;
+        ServerLevel ow = server.overworld();
+        int n = slotCount(server);
+        for (var e : rts.starts.entrySet()) {
+            int slot = e.getKey() - 1;
+            if (slot < 0 || slot >= n) continue;
+            int x = e.getValue()[0], z = e.getValue()[1];
+            if (!ow.hasChunk(x >> 4, z >> 4)) continue;
+            MatchData.Slot s = d.slots[slot];
+            int rgb = s.player != null && s.color >= 0 ? PlayerColor.byOrdinal(s.color).rgb : 0xFFFFFF;
+            var dust = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F, (rgb & 255) / 255.0F), 2.5F);
+            int y0 = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            for (int k = 0; k < 24; k++)
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) ow.sendParticles(p, dust, true, x + 0.5D, y0 + k * 1.5D, z + 0.5D, 1, 0.15D, 0.0D, 0.15D, 0.0D);
+        }
+    }
+
+    /** Điểm xuất phát của map RoN gửi cho client (ô, x, z) để bấm chọn trong thế giới; rỗng ngoài phòng chờ. */
+    private static void sendStarts(ServerPlayer p) {
+        MinecraftServer server = p.server;
+        RtsMapData rts = custom(server) ? RtsMapData.get(server) : null;
+        int[] flat = new int[0];
+        if (rts != null && MatchData.get(server).state == MatchData.LOBBY) {
+            int n = slotCount(server);
+            java.util.List<Integer> l = new ArrayList<>();
+            for (var e : rts.starts.entrySet()) if (e.getKey() >= 1 && e.getKey() <= n) { l.add(e.getKey() - 1); l.add(e.getValue()[0]); l.add(e.getValue()[1]); }
+            flat = l.stream().mapToInt(Integer::intValue).toArray();
+        }
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new ModNetwork.SyncStarts(flat));
+    }
+
     public static void sync(ServerPlayer p, boolean open) {
+        sendStarts(p);
         MinecraftServer server = p.server;
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
                 new ModNetwork.SyncPlayStyle(com.aoe2mod.play.PlayStyleData.get(server).current().ordinal()));      // luôn đồng bộ lại cách chơi cùng trạng thái phòng
