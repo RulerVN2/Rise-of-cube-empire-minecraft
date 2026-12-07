@@ -3171,3 +3171,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v742 — Vạch đỏ đánh dấu mép vực trong camera RTS
 - `CliffMarker`: quét cột bề mặt trong 48 block quanh tiêu điểm camera (mỗi 0,5 giây), vẽ vạch đỏ mảnh dọc mép chỗ đất đổ xuống từ 4 block trở lên (nơi lính đi qua sẽ rơi). Bỏ qua công trình và cột nhọn như thân cây.
 - Chưa chạy trong game. Thử: nhìn góc map có gờ cao; vạch đỏ có bám mép không, có bị nhiễu quanh cây / công trình / hồ không; FPS khi zoom xa. Nếu nhiễu, báo mình để chỉnh ngưỡng (hiện 4 block).
+
+## v743 — Sửa sập game khi Piglin Headhunter bắn (lỗi do v740)
+- v740 đổi vũ khí Headhunter thành `minecraft:trident` nhưng `UnitRangedAttackGoal.shootOne` luôn thêm tiền tố `aoe2:`, gây `ResourceLocationException` và sập server. Nay tên có dấu ":" được dùng nguyên. CI bắt được ở v742 (GameTest sập), nên v740 và v741 KHÔNG nên dùng.

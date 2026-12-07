@@ -170,7 +170,7 @@ public class UnitRangedAttackGoal extends Goal {
         if (type.style == UnitType.Style.SPIT) { shootSpit(target); return; }      // v679: Llama khạc nhổ
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {
-            Item javelin = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Aoe2Mod.MODID, type.weapon));
+            Item javelin = ForgeRegistries.ITEMS.getValue((type.weapon.contains(":") ? new ResourceLocation(type.weapon) : new ResourceLocation(Aoe2Mod.MODID, type.weapon))      // v742: vũ khí có thể là vật phẩm vanilla (Headhunter: đinh ba));
             proj = new ThrownJavelin(unit.level(), unit, new ItemStack(javelin == null ? Items.AIR : javelin), type.projDamage + unit.getSmithProj())
                     .withKind(type.style == UnitType.Style.AXE ? 1 : 0, javelin == null ? Items.AIR : javelin);      // rìu xoay tròn, lao bay thẳng
         } else if (type.style == UnitType.Style.CANNON) {
