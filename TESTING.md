@@ -3192,3 +3192,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v748
 - Phím F9 (đổi được trong Controls) bật / tắt phòng chờ: ngoài màn hình thường, trong màn chỉ huy RTS và đóng ngay trong phòng chờ. Chưa thử trong game, chỉ CI.
+- v748: HudSkin.panel: ruột khung đặc (0xE6141210) thay vì kéo giãn ô hotbar 16x16 (gây mảng vuông nhòe ở HUD và phòng chờ).

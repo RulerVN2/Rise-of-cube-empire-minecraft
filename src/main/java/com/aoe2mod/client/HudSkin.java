@@ -46,6 +46,7 @@ public final class HudSkin {
             for (int i = 0; i < 3; i++) {
                 int dw = xs[i + 1] - xs[i], dh = ys[j + 1] - ys[j];
                 if (dw <= 0 || dh <= 0) continue;
+                if (i == 1 && j == 1) { g.fill(xs[1], ys[1], xs[2], ys[2], 0xE6141210); continue; }      // v748: ruột khung là màu đặc: kéo giãn ô 16x16 của hotbar ra khung lớn thành các mảng vuông nhòe và xuyên thấu
                 g.blit(WIDGETS, xs[i], ys[j], dw, dh, us[i], vs[j], us[i + 1] - us[i], vs[j + 1] - vs[j], 256, 256);
             }
     }
