@@ -3143,3 +3143,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v736 — Khung chân dung chỉ một viền
 - Chân dung đơn vị / công trình không còn vẽ ô hotbar (viền nhỏ) bên trong khung HUD lớn; chỉ còn khung ngoài (như RoN: một khung, nền đặc). Nền chân dung là màu đặc, không còn lộ nền hotbar trong suốt gây "nhoè". Chưa chạy trong game.
 - Thử: chọn 1 lính, 1 dân, 1 công trình: chân dung chỉ nằm trong một viền, nền tối đồng màu.
+
+## v737 — Tách khung chân dung và khung chỉ số (như RoN)
+- Khi chọn một đơn vị: tên ở trên, một ô viền cho chân dung + thanh máu, một ô viền riêng cho cột chỉ số (không còn một khung lớn bao cả hai). Chưa chạy trong game.
+- Thử: chọn 1 lính và 1 dân (dân có thêm ô đồ mang / nút về kho trong ô chỉ số). Nếu số liệu bị cắt ở mép phải ô chỉ số, báo mình để nới.

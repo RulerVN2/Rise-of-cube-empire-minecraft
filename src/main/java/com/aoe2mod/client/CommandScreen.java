@@ -1853,8 +1853,12 @@ public class CommandScreen extends Screen {
             boolean vil = e instanceof VillagerUnit;
             int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
             top = height - 4 - 56;
-            hudBg(g, ix - 3, top - 3, ix + w + 3);
-            g.drawString(font, font.plainSubstrByWidth(nm, w), ix, top, GREEN, true);
+            int sx = ix + 44, fb = Math.min(height - 1, top + 10 + 35 + 13);                 // v737: như RoN, tách làm HAI khung: ô chân dung (kèm thanh máu) và ô chỉ số
+            int sr = sx + (vil ? 74 : 54);
+            HudSkin.panel(g, ix - 3, top + 7, ix + 37, fb);
+            HudSkin.panel(g, ix + 40, top + 7, sr, fb);
+            hudTop = top + 7; hudRight = sr;
+            g.drawString(font, font.plainSubstrByWidth(nm, Math.max(70, sr - ix)), ix - 3, top - 3, GREEN, true);
             int py = top + 10;
             String iid = UnitStats.infoId(e);
             g.fill(ix, py, ix + 34, py + 34, 0xFF15110D);                                      // v736: như RoN, chỉ MỘT viền (khung HUD ngoài); chân dung nằm trên nền đặc, không có ô viền nhỏ lồng bên trong và không lộ nền hotbar
@@ -1865,7 +1869,7 @@ public class CommandScreen extends Screen {
             g.fill(ix + 1, by + 1, ix + 1 + (int) (32 * f), by + 9, f > 0.5F ? 0xFF2E9E2E : f > 0.25F ? 0xFFB89A20 : 0xFFB02828);
             drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), ix + 17, by + 1, 31);      // số máu ngay trên thanh
             if (mx >= ix && mx <= ix + 34 && my >= top && my <= by + 10) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
-            int sx = ix + 37, ry = py;
+            int ry = py;
             statRow(g, "attack", UnitStats.fmt(UnitStats.attack(e)), "gui.aoe2.stat.attack", sx, ry, mx, my); ry += 9;
             if (UnitStats.range(e) > 0) { statRow(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx, ry, mx, my); ry += 9; }
             statRow(g, "armor_melee", UnitStats.fmt(UnitStats.armorValue(e)), "gui.aoe2.stat.melee_armor", sx, ry, mx, my); ry += 9;
