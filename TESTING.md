@@ -3203,3 +3203,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Giữ mẫu cũ (thân nhà vượt giới hạn): TC Illager/Villager, Keep/House/Mill/Stable/Siege Workshop Villager, Watch/Guard Tower Illager.
 - BuildingTemplate canh giữa mẫu nhỏ hơn khung theo ô lõi.
 - Cần xem trong game: căn cứ có quá rộng không, AI xếp nhà, khoảng cách điểm xuất phát Arabia, mẫu Horde nhỏ (Bone Pit, Graveyard) trong khung lớn. Chưa chạy trong game, chỉ CI.
+- v750: đổi khối 1.21+ trong pack sang 1.20.1 (short_grass->grass, iron_chain->chain, tuff_bricks/polished_tuff->tuff, tường/bậc/phiến tuff->cobbled_deepslate, cửa sập đồng->iron_trapdoor, bỏ cracked của decorated_pot); import_packs.py dùng khung gốc v749 cố định.

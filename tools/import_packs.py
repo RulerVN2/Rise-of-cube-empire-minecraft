@@ -57,10 +57,12 @@ COLORS = ["light_blue", "light_gray", "white", "orange", "magenta", "yellow", "l
           "brown", "green", "red", "black"]
 
 
+# khung GỐC (v749, trước khi nới) — giới hạn nới tính từ đây, để chạy lại công cụ không nới chồng lên khung đã nới
+BASE_DIMS = {"town_center": [11, 12, 11], "house": [9, 9, 7], "lumber_camp": [8, 7, 8], "mining_camp": [8, 7, 8], "mill": [9, 10, 9], "barracks": [10, 10, 11], "crypt": [10, 13, 10], "swamp_nest": [9, 8, 9], "witch_hut": [7, 13, 7], "stable": [10, 9, 8], "siege_workshop": [15, 13, 13], "university": [15, 14, 13], "blacksmith": [10, 11, 11], "market": [15, 12, 11], "watch_tower": [7, 22, 7], "guard_tower": [7, 23, 7], "keep": [11, 20, 11]}
+
+
 def dims():
-    src = open(JAVA, encoding="utf-8").read()
-    return {m.group(1): [int(m.group(2)), int(m.group(3)), int(m.group(4))]
-            for m in re.finditer(r'\w+\("(\w+)", (\d+), (\d+), (\d+),', src)}
+    return {k: list(v) for k, v in BASE_DIMS.items()}
 
 
 def load(path):
@@ -116,11 +118,39 @@ def rotate_state(st):
         elif k == "facing" and v in ROT: out[k] = ROT[v]
         elif k == "axis": out[k] = {"x": "z", "z": "x"}.get(v, v)
         elif k == "rotation": out[k] = str((int(v) + 4) % 16)
+        elif k == "shape" and ("rail" in base):
+            out[k] = {"north_south": "east_west", "east_west": "north_south", "ascending_north": "ascending_east", "ascending_east": "ascending_south",
+                      "ascending_south": "ascending_west", "ascending_west": "ascending_north", "north_east": "south_east", "south_east": "south_west",
+                      "south_west": "north_west", "north_west": "north_east"}.get(v, v)
         else: out[k] = v
     return base + "[" + ",".join(f"{k}={v}" for k, v in out.items()) + "]"
 
 
+# khối của Minecraft 1.21+ (bộ pack xây ở bản mới) -> khối gần nhất có trong 1.20.1
+NEWER = {"short_grass": "grass", "iron_chain": "chain", "tuff_bricks": "tuff", "polished_tuff": "tuff", "chiseled_tuff": "tuff",
+         "chiseled_tuff_bricks": "tuff", "tuff_wall": "cobbled_deepslate_wall", "polished_tuff_wall": "cobbled_deepslate_wall",
+         "tuff_brick_wall": "cobbled_deepslate_wall", "tuff_slab": "cobbled_deepslate_slab", "polished_tuff_slab": "cobbled_deepslate_slab",
+         "tuff_brick_slab": "cobbled_deepslate_slab", "tuff_stairs": "cobbled_deepslate_stairs", "polished_tuff_stairs": "cobbled_deepslate_stairs",
+         "tuff_brick_stairs": "cobbled_deepslate_stairs"}
+DROP_PROPS = {"decorated_pot": {"cracked"}}                  # thuộc tính có từ 1.20.3
+
+
+def to_1201(st):
+    base, sep, props = st.partition("[")
+    n = base.replace("minecraft:", "")
+    if n.endswith("copper_trapdoor"): n = "iron_trapdoor"
+    elif n.endswith("copper_door"): n = "iron_door"
+    elif n.endswith("copper_grate") or n.endswith("chiseled_copper") or n.endswith("copper_bulb"):
+        n = n.replace("copper_grate", "cut_copper").replace("chiseled_copper", "cut_copper").replace("copper_bulb", "cut_copper"); props = ""; sep = ""
+    n = NEWER.get(n, n)
+    if props and n in DROP_PROPS:
+        kv = [p for p in props[:-1].split(",") if p.split("=")[0] not in DROP_PROPS[n]]
+        props = ",".join(kv) + "]"
+    return "minecraft:" + n + (sep + props if props else "")
+
+
 def team_color(st):
+    st = to_1201(st)
     base, sep, props = st.partition("[")
     n = base.replace("minecraft:", "")
     if n == "purple_stained_glass": return "minecraft:magenta_stained_glass" + sep + props
