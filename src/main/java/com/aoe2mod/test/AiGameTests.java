@@ -251,6 +251,8 @@ public class AiGameTests {
         sword.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "cặp cưỡi sai");
         h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
+        h.assertTrue(AoeUnitEntity.mountPair("crossbowman", "battering_ram") && AoeUnitEntity.mountPair("summoner", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
+                && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker cưỡi Ravager (RoN), không cần nghiên cứu");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "Spider Jockey gộp không còn huấn luyện");
         sword.startRiding(spider, false);
         h.assertTrue(sword.getVehicle() == null, "lính không phải cặp cưỡi lại leo được lên Spider");

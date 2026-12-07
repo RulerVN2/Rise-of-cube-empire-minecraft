@@ -430,7 +430,7 @@ public final class ModNetwork {
                 if (m.action == MOUNT) {                                       // v732: như RoN MountGoal
                     if (!(p.level().getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity mt) || !mt.isAlive()
                             || mt.getOwnerUUID().filter(p.getUUID()::equals).isEmpty()) return;
-                    if (!com.aoe2mod.tech.PlayerTechData.get(p.server).techs(p.getUUID()).contains(com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))) {
+                    if (!com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id).isEmpty() && !com.aoe2mod.tech.PlayerTechData.get(p.server).techs(p.getUUID()).contains(com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))) {
                         p.displayClientMessage(Component.translatable("message.aoe2.mount.tech", Component.translatable("tech.aoe2." + com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))), true);
                         return;
                     }
