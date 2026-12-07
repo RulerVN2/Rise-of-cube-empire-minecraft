@@ -3196,3 +3196,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v749
 - Nền khung như RoN: HUD 0xA0000000, phòng chờ 0xDC000000 (HudSkin.panel có tham số bg). Chưa xem trong game, chỉ CI.
+
+## v750 — Bộ công trình mới (Pack1-3)
+- 27 mẫu mới cho Illager (Pack1), The Horde (Pack2), Villager (Pack3), nhập bằng tools/import_packs.py (cắt đất thừa, giữ trang trí).
+- Khung công trình nới (mỗi cạnh tối đa +4, House +2): TC 11x11->14x14, House 9x7->11x9, Lumber/Mining 8x8->10x11, Barracks 10x11->13x14, Stable 10x8->13x10, Blacksmith 10x11->10x13, Keep 11x11->13x15, Watch/Guard Tower 7x7->9x9, Witch Hut 7x7->9x10, Swamp Nest 9x9->9x11.
+- Giữ mẫu cũ (thân nhà vượt giới hạn): TC Illager/Villager, Keep/House/Mill/Stable/Siege Workshop Villager, Watch/Guard Tower Illager.
+- BuildingTemplate canh giữa mẫu nhỏ hơn khung theo ô lõi.
+- Cần xem trong game: căn cứ có quá rộng không, AI xếp nhà, khoảng cách điểm xuất phát Arabia, mẫu Horde nhỏ (Bone Pit, Graveyard) trong khung lớn. Chưa chạy trong game, chỉ CI.

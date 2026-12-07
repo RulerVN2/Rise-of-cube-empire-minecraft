@@ -67,6 +67,12 @@ public final class BuildingTemplate {
         }
         try (Reader reader = new InputStreamReader(res.get().open())) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            int ox = 0, oz = 0;                        // v750: mẫu nhỏ hơn khung (khung được nới cho bộ công trình mới) thì canh để ô lõi trùng ô lõi của khung
+            if (root.has("size")) {
+                JsonArray sz = root.getAsJsonArray("size");
+                ox = Math.max(0, building.width / 2 - sz.get(0).getAsInt() / 2);
+                oz = Math.max(0, building.depth / 2 - sz.get(2).getAsInt() / 2);
+            }
             JsonArray palette = root.getAsJsonArray("palette");
             BlockState[] states = new BlockState[palette.size()];
             for (int i = 0; i < states.length; i++) {
@@ -89,7 +95,7 @@ public final class BuildingTemplate {
                 JsonArray a = el.getAsJsonArray();
                 BlockState st = states[a.get(3).getAsInt()];
                 if (st != null && st.is(net.minecraft.world.level.block.Blocks.PURPLE_STAINED_GLASS) && building != Building.FORTRESS) st = gate;
-                if (st != null) t.entries.add(new Entry(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), st));
+                if (st != null) t.entries.add(new Entry(a.get(0).getAsInt() + ox, a.get(1).getAsInt(), a.get(2).getAsInt() + oz, st));
             }
         } catch (IOException | RuntimeException e) {
             LOGGER.error("[aoe2] Failed to read building template {}", loc, e);
