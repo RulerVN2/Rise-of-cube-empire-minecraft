@@ -16,9 +16,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class CampaignEvents {
     private CampaignEvents() {}
 
+    /** v739: Campaign tạm ẩn khỏi menu chính cho bản beta (giữ nguyên code, đặt true để bật lại). */
+    public static final boolean ENABLED = false;
+
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof TitleScreen title)) return;
+        if (!ENABLED || !(event.getScreen() instanceof TitleScreen title)) return;
         event.addListener(Button.builder(Component.translatable("screen.aoe2.campaign.button"),
                 b -> Minecraft.getInstance().setScreen(new CampaignScreen(title))).bounds(title.width / 2 + 104, title.height / 4 + 48, 78, 20).build());
     }

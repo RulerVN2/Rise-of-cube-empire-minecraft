@@ -91,8 +91,10 @@ public class Aoe2WorldScreen extends Screen {
         if (saves.isEmpty() && minecraft != null) {
             saves.addAll(CustomMapPreview.listSaves(minecraft.gameDirectory.toPath().resolve("saves")));
         }
+        custom = true;                                         // v739: bỏ các map dựng sẵn, chỉ còn Custom map (người chơi tự tải map về rồi chọn save như RoN)
+        modeStd.visible = false;
+        modeCustom.visible = false;
         refreshMode();
-        select(selected);
     }
 
     private int count() { return custom ? saves.size() : MAPS.length; }

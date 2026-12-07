@@ -3151,3 +3151,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v738 — Cỡ khung HUD đơn vị khớp RoN
 - Ô chân dung 60x60 (thanh máu + số máu nằm trong ô, chân dung 42x42), ô chỉ số 44x60 (hàng cách 10px), dân làng thêm ô đồ mang 44x60 với nút về kho ở (x+10, y+38); các ô sát nhau, tên nằm phía trên. Số liệu theo `PortraitRendererUnit` của RoN. Chưa chạy trong game.
 - Thử: chọn 1 lính, 1 dân đang mang đồ: chân dung có bị cắt không, số trong ô chỉ số có tràn không.
+
+## v739 — Bỏ map dựng sẵn và Campaign khỏi giao diện (chuẩn bị beta)
+- Menu chính: nút Campaign ẩn (`CampaignEvents.ENABLED = false`, code giữ nguyên).
+- Tạo thế giới: các map Arabia / RoN Arabia không còn trong danh sách World Type (hai tag preset để trống). Nút "Age of Empires II..." chỉ còn chế độ Custom map: chọn một save người chơi tự tải về trong thư mục saves, mod sao chép ra thế giới mới có đánh dấu. Map RoN có `rtsmap.json` trong save thì tự bật chế độ ván như cũ.
+- Chưa chạy trong game. Thử: Create New World, bấm nút AoE2, chọn một save, xem trước, tạo; kiểm tra menu chính không còn nút Campaign và World Type không còn mục AoE2.
