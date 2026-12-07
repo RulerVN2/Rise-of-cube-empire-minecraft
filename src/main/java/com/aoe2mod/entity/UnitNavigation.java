@@ -47,6 +47,7 @@ public class UnitNavigation extends GroundPathNavigation {
                 if (ex * ex + ez * ez <= r * r) p.advance();
             }
         }
+        if (this.path == null || this.path.isDone()) return;      // v747: advance() ở trên có thể kết thúc đường đi; vanilla sẽ đọc nút thứ n+1 và crash server (IndexOutOfBounds)
         super.followThePath();
     }
 }
