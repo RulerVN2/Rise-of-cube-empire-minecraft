@@ -22,6 +22,29 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class ProjectileEvents {
+    /**
+     * v735 (như RoN AbstractArrowMixin: tên không cắm vào khối của công trình bắn): tên bay xuyên khối mà sự kiện va chạm đã bỏ qua nhưng
+     * dừng NGAY TRONG khối đó thì vanilla coi là "cắm xuống đất" và đứng hình. Gọi sau super.tick(): thả tên ra và đẩy đi tiếp một bước.
+     */
+    public static void freeIfStuckInPassable(net.minecraft.world.entity.projectile.AbstractArrow a, @javax.annotation.Nullable net.minecraft.world.phys.AABB originBox) {
+        if (!a.isNoPhysics() && stuckFlag(a)) {
+            net.minecraft.world.phys.Vec3 v = a.getDeltaMovement();
+            if (v.lengthSqr() < 0.01D) return;
+            net.minecraft.core.BlockPos bp = a.blockPosition();
+            net.minecraft.world.level.block.state.BlockState st = a.level().getBlockState(bp);
+            boolean pass = originBox != null && originBox.contains(a.position());
+            if (!pass && (st.is(BlockTags.LEAVES) || st.is(BlockTags.LOGS))) pass = a.level().isClientSide || !AreaRegistry.isInsideBuilding(a.level(), bp);
+            if (!pass) return;
+            setStuck(a, false);
+            a.setPos(a.getX() + v.x, a.getY() + v.y, a.getZ() + v.z);
+            a.setDeltaMovement(v.scale(0.99D).add(0.0D, -0.05D, 0.0D));
+        }
+    }
+    private static boolean stuckFlag(net.minecraft.world.entity.projectile.AbstractArrow a) { return ((StuckAccess) a).aoe2$inGround(); }
+    private static void setStuck(net.minecraft.world.entity.projectile.AbstractArrow a, boolean v) { ((StuckAccess) a).aoe2$setInGround(v); }
+    /** Cầu nối tới trường protected `inGround` của AbstractArrow (UnitArrow / TowerArrow thực hiện). */
+    public interface StuckAccess { boolean aoe2$inGround(); void aoe2$setInGround(boolean v); }
+
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
         if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453: tên/đạn của lính bay xuyên qua quân mình và đồng minh (không bị chặn giữa đường)
@@ -38,6 +61,10 @@ public class ProjectileEvents {
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
         Projectile p = event.getProjectile();
         if (p instanceof TowerArrow ta && ta.originBox != null && ta.originBox.contains(hit.getLocation())) {      // v287: tên vừa rời công trình bắn: không va vào chính nó
+            event.setCanceled(true);
+            return;
+        }
+        if (p instanceof com.aoe2mod.entity.UnitArrow ua && ua.originBox != null && ua.originBox.contains(hit.getLocation())) {   // v735: lính đồn trú / đứng trên công trình bắn xuyên công trình của mình
             event.setCanceled(true);
             return;
         }

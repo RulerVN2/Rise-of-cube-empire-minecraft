@@ -964,6 +964,32 @@ public class Aoe2GameTests {
         });
     }
 
+    /** v735 (như RoN): tên bắn từ cạnh / trong công trình của mình bay xuyên qua công trình, không cắm vào tường hay đứng hình giữa không trung. */
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void arrowPassesOwnBuildingAndLeaves(GameTestHelper h) {
+        flat(h);
+        var tc = tcFor(h, 8, 14, 12);
+        var hb = tc.hitbox();
+        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter(), 1.0D) != null, "boxAround không tìm thấy công trình");
+        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter().add(60, 0, 0), 1.0D) == null, "boxAround tìm thấy công trình ở nơi không có");
+        var a = new com.aoe2mod.entity.UnitArrow(com.aoe2mod.registry.ModEntities.UNIT_ARROW.get(), h.getLevel());
+        a.setPos(hb.minX - 0.5D, hb.minY + 4.0D, hb.getCenter().z);
+        a.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
+        h.getLevel().addFreshEntity(a);
+        // hàng lá chắn đường một mũi tên khác, đứng sau công trình
+        var leaf = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 3; dy++) h.getLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(hb.maxX + 6 + dx, hb.minY + 3 + dy, hb.getCenter().z), leaf);
+        var b = new com.aoe2mod.entity.UnitArrow(com.aoe2mod.registry.ModEntities.UNIT_ARROW.get(), h.getLevel());
+        b.setPos(hb.maxX + 3.0D, hb.minY + 4.5D, hb.getCenter().z + 0.5D);
+        b.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
+        h.getLevel().addFreshEntity(b);
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(a.getX() > hb.maxX + 1.0D, "tên của công trình bị chặn lại ở x=" + a.getX() + " (hộp tới " + hb.maxX + ")");
+            h.assertTrue(b.getX() > hb.maxX + 11.0D, "tên đứng hình trong lá ở x=" + b.getX());
+            h.succeed();
+        });
+    }
+
     /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {

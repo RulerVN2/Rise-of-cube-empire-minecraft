@@ -57,6 +57,20 @@ public final class AreaRegistry {
         return false;
     }
 
+    /** v735 (như RoN: tên của lính đồn trú bay xuyên công trình của chính nó): hộp công trình (đã nới `inflate`) chứa điểm `p`; chạy cả server lẫn client (client dùng khung hitbox đồng bộ). */
+    @javax.annotation.Nullable
+    public static net.minecraft.world.phys.AABB boxAround(Level level, net.minecraft.world.phys.Vec3 p, double inflate) {
+        if (level.isClientSide) {
+            for (net.minecraft.world.phys.AABB a : clientBoxes.get()) if (a.inflate(inflate).contains(p)) return a.inflate(inflate);
+            return null;
+        }
+        for (OwnedBlockEntity be : map(level).values()) {
+            net.minecraft.world.phys.AABB hb = be.hitbox();
+            if (hb != null && hb.inflate(inflate).contains(p)) return hb.inflate(inflate);
+        }
+        return null;
+    }
+
     /** Client gắn nguồn khung hitbox (ClientHitboxes) để ghost đặt công trình cũng biết chỗ nào đã có công trình. */
     public static java.util.function.Supplier<java.util.List<net.minecraft.world.phys.AABB>> clientBoxes = java.util.List::of;
 

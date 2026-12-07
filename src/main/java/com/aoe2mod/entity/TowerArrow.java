@@ -10,7 +10,9 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /** Mũi tên của Castle / tháp: là Arrow vanilla không có người bắn; chỉ trúng kẻ địch của chủ công trình (và quái vật), bay xuyên quân bạn / trung lập. */
-public class TowerArrow extends Arrow {
+public class TowerArrow extends Arrow implements com.aoe2mod.event.ProjectileEvents.StuckAccess {
+    @Override public boolean aoe2$inGround() { return this.inGround; }
+    @Override public void aoe2$setInGround(boolean v) { this.inGround = v; }
     @Nullable private UUID ownerPlayer;
     /** v287: hộp của công trình đã bắn; khối trong hộp này không chặn mũi tên (tên bắn từ đỉnh tháp / Castle, có thể bắt đầu bên trong khối mái / tường). */
     @Nullable public net.minecraft.world.phys.AABB originBox;
@@ -26,6 +28,15 @@ public class TowerArrow extends Arrow {
         this.setBaseDamage(damage);
         this.pickup = AbstractArrow.Pickup.DISALLOWED;
     }
+
+    /** v735: client không nhận originBox từ server, nên tự dò từ điểm xuất phát (cùng luật với server) để mũi tên không dính vào chính công trình bắn. */
+    @Override
+    public void tick() {
+        if (originBox == null && !originChecked) { originChecked = true; originBox = com.aoe2mod.economy.AreaRegistry.boxAround(level(), position(), 1.0D); }
+        super.tick();
+        com.aoe2mod.event.ProjectileEvents.freeIfStuckInPassable(this, originBox);
+    }
+    private boolean originChecked;
 
     @Override
     protected boolean canHitEntity(Entity e) {
