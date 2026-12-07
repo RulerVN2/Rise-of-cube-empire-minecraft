@@ -177,6 +177,7 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (CivKeys.OPEN_LOBBY.matches(key, scan) && !(chatBox != null && chatBox.isFocused())) { onClose(); return true; }      // F9 bật / tắt
         if (chatBox != null && chatBox.isFocused()) {
             if (key == 257 || key == 335) { sendChatLine(); return true; }
             if (key == 256) { chatBox.setFocused(false); setFocused(null); return true; }

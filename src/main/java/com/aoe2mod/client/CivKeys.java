@@ -26,6 +26,10 @@ public final class CivKeys {
     public static final KeyMapping OPEN_DIPLOMACY = new KeyMapping("key.aoe2.diplomacy",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.aoe2");
 
+    /** v748: F9 (như RoN) bật / tắt phòng chờ: trước trận mở lại phòng chờ, giữa trận xem bản đồ + người chơi + chat. */
+    public static final KeyMapping OPEN_LOBBY = new KeyMapping("key.aoe2.lobby",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, "key.categories.aoe2");
+
     private CivKeys() {}
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -36,6 +40,7 @@ public final class CivKeys {
             event.register(OPEN_UNIT_MENU);
             event.register(OPEN_COMMAND_MODE);
             event.register(OPEN_DIPLOMACY);
+            event.register(OPEN_LOBBY);
         }
     }
 
@@ -52,6 +57,12 @@ public final class CivKeys {
             while (OPEN_UNIT_MENU.consumeClick()) openLookedAtUnit();
             while (OPEN_DIPLOMACY.consumeClick()) {
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().screen == null) requestDiplomacy();
+            }
+            while (OPEN_LOBBY.consumeClick()) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player == null || mc.screen != null || !ClientMatch.known) continue;
+                if (ClientMatch.inLobby()) mc.setScreen(new LobbyScreen());
+                else ClientMatch.openLobbyPeek(null);
             }
             while (OPEN_COMMAND_MODE.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();

@@ -1587,6 +1587,7 @@ public class CommandScreen extends Screen {
     // ------------------------------------------------------------------ phím & di chuyển
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (rts() && CivKeys.OPEN_LOBBY.matches(key, scan) && ClientMatch.known && !ClientMatch.inLobby()) { ClientMatch.openLobbyPeek(this); return true; }      // v748: F9 mở phòng chờ giữa trận
         if (rts() && (Minecraft.getInstance().options.keyChat.matches(key, scan) || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // mở chat (T hoặc /) rồi quay lại màn chỉ huy khi đóng
             Minecraft mc = Minecraft.getInstance();
             RtsCamera.returnAfterChat = true;

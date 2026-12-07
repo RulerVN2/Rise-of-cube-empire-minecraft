@@ -3189,3 +3189,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v747 — Bảng thông tin faction kiểu HUD
 - CivInfoScreen: bỏ kiểu AoE2 (viền xanh/đỏ/vàng, sao, mũi tên nâng cấp, ô X đỏ); chỉ còn ô icon dùng HudSkin.slot 22px như nút RoN, nhóm theo công trình, chỉ hiện đơn vị/tech civ có. Tooltip giữ nguyên chỉ số. Chưa xem trong game, chỉ CI.
 - v747: sửa crash server UnitNavigation.followThePath (advance() làm hết đường rồi vanilla đọc nút kế => IndexOutOfBounds); trước đó bị coi là test chập chờn.
+
+## v748
+- Phím F9 (đổi được trong Controls) bật / tắt phòng chờ: ngoài màn hình thường, trong màn chỉ huy RTS và đóng ngay trong phòng chờ. Chưa thử trong game, chỉ CI.
