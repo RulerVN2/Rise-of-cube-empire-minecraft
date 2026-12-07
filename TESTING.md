@@ -3139,3 +3139,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Tên bay xuyên khối lá / gỗ / công trình mình mà dừng ngay trong khối thì vanilla coi là "cắm đất" và đứng hình: `ProjectileEvents.freeIfStuckInPassable` thả ra và đẩy đi tiếp.
 - Test mới `arrowPassesOwnBuildingAndLeaves`. Chưa chạy trong game. Lưu ý: lính đứng sát (<1 block) tường công trình ĐỊCH thì tên của họ cũng xuyên tường đó.
 - Thử: Castle / tháp có lính, bắn địch đứng sát chân tường; cung thủ đứng trên tường; bắn xuyên rừng.
+
+## v736 — Khung chân dung chỉ một viền
+- Chân dung đơn vị / công trình không còn vẽ ô hotbar (viền nhỏ) bên trong khung HUD lớn; chỉ còn khung ngoài (như RoN: một khung, nền đặc). Nền chân dung là màu đặc, không còn lộ nền hotbar trong suốt gây "nhoè". Chưa chạy trong game.
+- Thử: chọn 1 lính, 1 dân, 1 công trình: chân dung chỉ nằm trong một viền, nền tối đồng màu.

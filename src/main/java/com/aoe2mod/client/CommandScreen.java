@@ -717,7 +717,7 @@ public class CommandScreen extends Screen {
         int ix = infoX(), cy = cardY();
         // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
         g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-        HudSkin.slot(g, ix, cy + 11, 40, false);                                          // v705: ô biểu tượng là ô hotbar, không còn nền đen chồng lên khung
+        g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);       // v736: một viền duy nhất                                          // v705: ô biểu tượng là ô hotbar, không còn nền đen chồng lên khung
         Building own = buildingOfKind(ClientBuilding.kind);
         if (own != null) drawBuildingIcon(g, own, ix + 4, cy + 15, 32);
         int qx = queueX(), qy = queueY();
@@ -1857,7 +1857,7 @@ public class CommandScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(nm, w), ix, top, GREEN, true);
             int py = top + 10;
             String iid = UnitStats.infoId(e);
-            HudSkin.slot(g, ix, py, 34, false);                                              // v705: chân dung là ô hotbar, không có khung lồng khung
+            g.fill(ix, py, ix + 34, py + 34, 0xFF15110D);                                      // v736: như RoN, chỉ MỘT viền (khung HUD ngoài); chân dung nằm trên nền đặc, không có ô viền nhỏ lồng bên trong và không lộ nền hotbar
             if (!UnitPortrait.draw(g, e, ix + 1, py + 1, 32) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, ix + 1, py + 1, 32);   // v536: chân dung dựng bằng renderer (đơn vị có trong UnitPortrait.PROFILES), còn lại icon cũ
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
             int by = py + 35;
@@ -2124,7 +2124,7 @@ public class CommandScreen extends Screen {
             int ix = infoX(), cy = cardY();
             hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
             g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-            HudSkin.slot(g, ix, cy + 11, 40, false);
+            g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);       // v736: một viền duy nhất
             Building bd = Building.byId(b.id());
             if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
             drawBuildingHp(g, sel, ix, cy + 53, 40);
