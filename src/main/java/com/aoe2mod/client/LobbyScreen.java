@@ -16,7 +16,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Phòng chờ kiểu AoE2: mỗi hàng một vị trí xuất phát (ngồi vào, civ, màu, đội, sẵn sàng), bản đồ xem trước có đánh số vị trí,
+ * v744: bố cục như RoN (MatchStartScreen): tiêu đề trên cùng (số người sẵn sàng / đếm ngược), bản đồ bên trái có nút vị trí, danh sách người chơi bên phải
+ * với ô civ + ô sẵn sàng, thanh gợi ý, thanh nút dưới cùng; đủ người sẵn sàng thì server tự đếm ngược 5 giây.
+ * Cũ — Phòng chờ kiểu AoE2: mỗi hàng một vị trí xuất phát (ngồi vào, civ, màu, đội, sẵn sàng), bản đồ xem trước có đánh số vị trí,
  * cài đặt của chủ phòng và nút Start. Mọi thay đổi gửi lên server (ModNetwork.LobbyAction); server gửi lại trạng thái cho mọi người.
  * Đóng bằng Esc, mở lại bằng /aoe2 lobby.
  * v440: giữa trận, nút command block ở góc trên phải màn chỉ huy mở lại bảng này ở chế độ XEM (bản đồ xem trước, danh sách người chơi, chat; mọi nút đổi
@@ -25,20 +27,25 @@ import net.minecraft.resources.ResourceLocation;
 public class LobbyScreen extends Screen {
     private static final int A_SIT = 0, A_LEAVE = 1, A_CIV = 2, A_COLOR = 3, A_TEAM = 4, A_READY = 5, A_SETTING = 6,
             A_START = 7, A_CANCEL = 8, A_RANDOM_SLOTS = 9, A_AI = 10, A_AI_CIV = 11, A_AI_COLOR = 12, A_AI_TEAM = 13;
-    private static final int PREVIEW = 112;
-    private int rowH = 26, setCols = 3, setRowH = 22;
-    private boolean showPreview = true;
+    private static final int PREVIEW = 224;
+    private static final int M = 12, HEADER = 32, BAR = 28, TILE = 20, HINT = 18, SPEC = -2;
+    private static final int PANEL_BG = 0xCC15110D, TILE_BG = 0xFF15110D, TILE_LINE = 0xFF5B4B33, GOLD = 0xFFE9C46A;
 
-    private int civPopupSlot = -1;                   // hàng đang mở danh sách chọn civ (-1 = đóng)
-    private static final int POP_ROW = 14, POP_W = 104;
-
+    private final Screen back;                       // v440: màn quay lại khi đóng ở chế độ xem giữa trận (null = đóng hẳn)
     private DynamicTexture texture;
     private ResourceLocation textureLoc;
     private long texSeed = Long.MIN_VALUE;
     private int texSize, texPlayers;
-    private int left, top, panelW, panelH, rowsX, previewX, previewY, settingsY, lanY;
 
-    private final Screen back;                       // v440: màn quay lại khi đóng ở chế độ xem giữa trận (null = đóng hẳn)
+    private boolean settingsOpen, showMap;
+    private int mapX, mapY, mapS, rosterX, rosterY, rosterW, rosterH, scroll, rowH = 26;
+    private int bodyTop, bodyBottom;
+
+    /** Vùng bấm được dựng lại mỗi khung hình (hình chữ nhật + việc làm + gợi ý). */
+    private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {
+        boolean in(double mx, double my) { return mx >= x && mx < x + w && my >= y && my < y + h; }
+    }
+    private final java.util.List<Hit> hits = new java.util.ArrayList<>();
 
     public LobbyScreen() { this(null); }
 
@@ -47,10 +54,8 @@ public class LobbyScreen extends Screen {
         this.back = back;
     }
 
-    /** Đang xem phòng chờ giữa trận (trận đã bắt đầu): chỉ xem, không đổi được gì. */
     private boolean view() { return ClientMatch.lobbyPeek && !ClientMatch.inLobby(); }
 
-    /** Server vừa gửi trạng thái mới. */
     public void refresh() { rebuildWidgets(); }
 
     private static void send(int action, int a, int b) {
@@ -61,132 +66,69 @@ public class LobbyScreen extends Screen {
 
     private boolean locked() { return ClientMatch.countdown > 0; }
 
+    private boolean canAct() { return !locked() && !view(); }
+
     @Override
     protected void init() {
-        // Bố cục tự co theo cỡ cửa sổ (GUI scale lớn thì bỏ bản đồ xem trước và nén hàng) để các nút không đè lên nhau.
-        int avail = height - 16;
-        rowH = 26; setCols = 3; setRowH = 22;
-        showPreview = ClientMatch.size > 0 && width - 16 >= 452 && avail >= 30 + Math.max(slots() * rowH, PREVIEW + 4) + 3 * 22 + 26 + 30;
-        panelW = showPreview ? 452 : Math.min(width - 16, 340);
-        if (!showPreview && avail < 30 + slots() * rowH + 3 * 22 + 26 + 30) { rowH = 22; setCols = 4; setRowH = 22; }
-        if (slots() > 4 && avail < 30 + slots() * rowH + 3 * 22 + 26 + 30) { rowH = 20; setRowH = 20; }      // v464: 8 slot, GUI scale lớn: nén thêm hàng
-        boolean hasLan = minecraft.getSingleplayerServer() != null;      // v318: nút LAN là một ô cùng cỡ trong lưới cài đặt (không còn hàng riêng đè các nút)
-        int setRows = ((hasLan ? 10 : 9) + setCols - 1) / setCols;
-        int settingsOff = 30 + (showPreview ? Math.max(slots() * rowH, PREVIEW + 4) : slots() * rowH);
-        panelH = Math.min(avail, settingsOff + setRows * setRowH + 30);      // hàng vị trí / bản đồ, các hàng cài đặt, hàng LAN, hàng nút
-        left = (width - panelW) / 2;
-        top = Math.max(8, (height - panelH) / 2);
-        rowsX = left + 8;
-        previewX = left + panelW - PREVIEW - 8;
-        previewY = top + 24;
+        bodyTop = M + HEADER + 4;
+        bodyBottom = height - M - BAR - 4;
+        int bodyH = bodyBottom - bodyTop;
+        int full = width - 2 * M;
+        mapS = Math.min(bodyH - HINT - 4, (int) (full * 0.40F));
+        showMap = mapS >= 110 && full - mapS - 4 >= 330;
+        if (showMap) {
+            mapX = M; mapY = bodyTop;
+            rosterX = M + mapS + 4;
+        } else {
+            rosterX = M;
+        }
+        rosterY = bodyTop;
+        rosterW = width - M - rosterX;
+        rosterH = bodyH;
+        rowH = Math.max(20, Math.min(26, (rosterH - 8) / Math.max(1, slots())));
         ensureTexture();
 
-        // ---- hàng vị trí
-        for (int i = 0; i < slots(); i++) {
-            final int slot = i;
-            int y = top + 24 + i * rowH;
-            boolean mine = ClientMatch.mySlot == i;
-            if (!ClientMatch.taken[i]) {
-                Button sit = Button.builder(Component.translatable("gui.aoe2.lobby.sit"), b -> send(A_SIT, slot, 0)).bounds(rowsX + 112, y, ClientMatch.host ? 60 : 92, 20).build();
-                sit.active = !locked() && !view();
-                addRenderableWidget(sit);
-                if (ClientMatch.host) {                                                     // chủ phòng: thêm người chơi máy vào ô trống
-                    Button ai = Button.builder(Component.translatable("gui.aoe2.lobby.add_ai"), b -> send(A_AI, slot, 1)).bounds(rowsX + 112 + 62, y, 30, 20).build();
-                    ai.active = !locked() && !view();
-                    ai.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.add_ai_tip")));
-                    addRenderableWidget(ai);
-                }
-                continue;
-            }
-            if (ClientMatch.isAi(i)) {                                                      // ô người chơi máy: chỉ chủ phòng chỉnh
-                int ax = rowsX + 112;
-                boolean can = ClientMatch.host && !locked() && !view();
-                Button civ = Button.builder(civName(ClientMatch.civ[i]), b -> civPopupSlot = civPopupSlot == slot ? -1 : slot).bounds(ax, y, 72, 20).build();
-                Button col = Button.builder(Component.literal(" "), b -> send(A_AI_COLOR, slot, nextColor(slot))).bounds(ax + 74, y, 22, 20).build();
-                Button team = Button.builder(teamName(ClientMatch.team[i]), b -> send(A_AI_TEAM, slot, (ClientMatch.team[slot] + 1) % 9)).bounds(ax + 98, y, 30, 20).build();
-                Button lvl = Button.builder(Component.translatable("gui.aoe2.lobby.ai." + ClientMatch.ai[i]), b -> send(A_AI, slot, (ClientMatch.ai[slot] + 1) % 3)).bounds(ax + 130, y, 56, 20).build();
-                Button del = Button.builder(Component.literal("x"), b -> send(A_AI, slot, -1)).bounds(ax + 188, y, 16, 20).build();
-                civ.active = col.active = team.active = lvl.active = del.active = can;
-                lvl.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.ai_level_tip")));
-                del.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.remove_ai")));
-                addRenderableWidget(civ);
-                addRenderableWidget(col);
-                addRenderableWidget(team);
-                addRenderableWidget(lvl);
-                addRenderableWidget(del);
-                continue;
-            }
-            int cx = rowsX + 112;
-            Button civ = Button.builder(civName(ClientMatch.civ[i]), b -> civPopupSlot = civPopupSlot == slot ? -1 : slot).bounds(cx, y, 72, 20).build();         // bấm: mở danh sách civ
-            Button col = Button.builder(Component.literal(" "), b -> send(A_COLOR, 0, nextColor(slot))).bounds(cx + 74, y, 22, 20).build();
-            Button team = Button.builder(teamName(ClientMatch.team[i]), b -> send(A_TEAM, 0, (ClientMatch.team[slot] + 1) % 9)).bounds(cx + 98, y, 30, 20).build();
-            Button rdy = Button.builder(Component.translatable(ClientMatch.ready[i] ? "gui.aoe2.lobby.ready" : "gui.aoe2.lobby.not_ready"),
-                    b -> send(A_READY, 0, 0)).bounds(cx + 130, y, 56, 20).build();
-            civ.active = col.active = team.active = rdy.active = mine && !locked() && !view();
-            col.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.color_tip")));
-            team.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.team_tip")));
-            addRenderableWidget(civ);
-            addRenderableWidget(col);
-            addRenderableWidget(team);
-            addRenderableWidget(rdy);
-            if (mine) {
-                Button leave = Button.builder(Component.literal("x"), b -> send(A_LEAVE, 0, 0)).bounds(cx + 188, y, 16, 20).build();
-                leave.active = !locked() && !view();
-                leave.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.leave")));
-                addRenderableWidget(leave);
-            }
-        }
-
-        // ---- cài đặt (chủ phòng bấm để đổi, người khác chỉ xem)
-        settingsY = top + settingsOff;
-        int sw = (panelW - 16 - (setCols - 1) * 4) / setCols;
-        for (int s = 0; s < 9; s++) {
-            final int id = s;
-            int sx = left + 8 + (s % setCols) * (sw + 4), sy = settingsY + (s / setCols) * setRowH;
-            Button b = Button.builder(settingLabel(s), x -> send(A_SETTING, id, nextSetting(id))).bounds(sx, sy, sw, 20).build();
-            b.active = ClientMatch.host && !locked() && !view() && id != ClientMatch.S_STYLE && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
-            addRenderableWidget(b);
-        }
-
-        // ---- mở cho bạn bè: chỉ hiện ở máy đang chạy thế giới (chủ phòng chơi đơn rồi Open to LAN; e4mc / Essential... gắn vào bước này)
-        lanY = settingsY + ((9) / setCols) * setRowH;
+        // thanh dưới: cài đặt / LAN (chủ phòng), xáo vị trí, Start ngay, hủy, đóng
+        int by = height - M - BAR + 4, x = M;
+        Button set = Button.builder(Component.translatable("gui.aoe2.lobby.settings_btn"), b -> { settingsOpen = !settingsOpen; rebuildWidgets(); }).bounds(x, by, 80, 20).build();
+        addRenderableWidget(set);
+        x += 84;
         var sp = minecraft.getSingleplayerServer();
         if (sp != null) {
             boolean open = sp.isPublished();
-            int lx = left + 8 + (9 % setCols) * (sw + 4);
             Button lan = Button.builder(Component.translatable(open ? "gui.aoe2.lobby.lan_open" : "gui.aoe2.lobby.lan", sp.getPort()), b -> {
                 ClientMatch.reopenLobbyAfterLan = true;
                 minecraft.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this));
-            }).bounds(lx, lanY, sw, 20).build();
+            }).bounds(x, by, 100, 20).build();
             lan.active = !open;
             lan.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.lan_tip")));
             addRenderableWidget(lan);
+            x += 104;
         }
-
-        // ---- nút cuối
-        int by = top + panelH - 26;
         if (ClientMatch.host && !view()) {
             if (locked()) {
-                addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.cancel"), b -> send(A_CANCEL, 0, 0)).bounds(left + 8, by, 100, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.cancel"), b -> send(A_CANCEL, 0, 0)).bounds(x, by, 100, 20).build());
             } else {
-                addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.random_slots"), b -> send(A_RANDOM_SLOTS, 0, 0)).bounds(left + 8, by, 96, 20).build());
-                Button start = Button.builder(Component.translatable("gui.aoe2.lobby.start"), b -> send(A_START, 0, 0)).bounds(left + 108, by, 80, 20).build();
-                start.active = canStart();
-                start.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.start_tip")));
-                addRenderableWidget(start);
-                Button now = Button.builder(Component.translatable("gui.aoe2.lobby.start_now"), b -> send(A_START, 0, 1)).bounds(left + 192, by, 80, 20).build();
+                addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.random_slots"), b -> send(A_RANDOM_SLOTS, 0, 0)).bounds(x, by, 96, 20).build());
+                Button now = Button.builder(Component.translatable("gui.aoe2.lobby.start_now"), b -> send(A_START, 0, 1)).bounds(x + 100, by, 80, 20).build();
                 now.setTooltip(Tooltip.create(Component.translatable("gui.aoe2.lobby.start_now_tip")));
                 addRenderableWidget(now);
             }
         }
-        if (view()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.back_to_game"), b -> onClose()).bounds(left + panelW - 128, by, 120, 20).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(left + panelW - 68, by, 60, 20).build());
+        if (view()) addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.back_to_game"), b -> onClose()).bounds(width - M - 120, by, 120, 20).build());
+        else addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width - M - 60, by, 60, 20).build());
+
+        if (settingsOpen) {                                         // bảng cài đặt phủ lên cột bản đồ (chủ phòng đổi, người khác chỉ xem)
+            int px = M + 6, pw = Math.min(width - 2 * M - 12, 250), py = bodyTop + 22;
+            for (int s = 0; s < 9; s++) {
+                final int id = s;
+                Button b = Button.builder(settingLabel(s), xx -> send(A_SETTING, id, nextSetting(id))).bounds(px, py + s * 22, pw, 20).build();
+                b.active = ClientMatch.host && canAct() && id != ClientMatch.S_STYLE && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
+                addRenderableWidget(b);
+            }
         }
     }
 
-    /** Đóng: giữa trận thì quay lại đúng màn chỉ huy cũ (camera RTS không bị thoát); ngoài ra như cũ. */
     @Override
     public void onClose() {
         if (view()) {
@@ -197,106 +139,14 @@ public class LobbyScreen extends Screen {
         super.onClose();
     }
 
-    /** Chat từ phòng chờ: đóng chat thì quay lại đúng bảng phòng chờ. Bỏ ký tự của chính phím mở chat lọt vào ô nhập. */
-    private static class LobbyChatScreen extends net.minecraft.client.gui.screens.ChatScreen {
-        private final long openedAt = System.currentTimeMillis();
-        private final Screen parent;
-
-        LobbyChatScreen(String initial, Screen parent) { super(initial); this.parent = parent; }
-
-        @Override
-        public boolean keyPressed(int key, int scan, int mods) {
-            boolean r = super.keyPressed(key, scan, mods);
-            if (minecraft.screen == null) minecraft.setScreen(parent);
-            return r;
-        }
-
-        @Override
-        public boolean charTyped(char c, int mods) {
-            if (System.currentTimeMillis() - openedAt < 60L) return true;
-            return super.charTyped(c, mods);
-        }
-    }
-
-    private boolean canStart() {
-        int seated = 0, ready = 0;
-        for (int i = 0; i < slots(); i++) {
-            if (!ClientMatch.taken[i] || !ClientMatch.online[i]) continue;
-            seated++;
-            if (ClientMatch.ready[i]) ready++;
-        }
-        return seated >= 2 && ready == seated;
-    }
-
-    private static final int SPEC = -2, NONE = -99;           // SPEC = Spectator (MatchData.SPECTATOR); NONE = không trúng mục nào
-
     private static Component civName(int c) {
         if (c == SPEC) return Component.translatable("gui.aoe2.lobby.spectator");
         return c < 0 || c >= Civ.values().length ? Component.translatable("gui.aoe2.lobby.random")
                 : Component.translatable("civ.aoe2." + Civ.values()[c].id);
     }
 
-    /** Danh sách chọn civ: mục 0 = Random (-1), các mục sau là từng civ. Trả về {x, y} góc trên trái của danh sách. */
-    private int[] civPopupPos() {
-        int n = Civ.values().length + 2, h = n * POP_ROW + 4;
-        int x = rowsX + 112, y = top + 24 + civPopupSlot * rowH + 20;
-        if (y + h > height - 4) y = Math.max(4, top + 24 + civPopupSlot * rowH - h);      // hết chỗ phía dưới: mở lên trên
-        return new int[]{x, y};
-    }
-
-    private int civPopupIndexAt(double mx, double my) {
-        if (civPopupSlot < 0) return NONE;
-        int[] p = civPopupPos();
-        int n = Civ.values().length + 2;
-        if (mx < p[0] || mx >= p[0] + POP_W || my < p[1] + 2 || my >= p[1] + 2 + n * POP_ROW) return NONE;
-        int k = (int) ((my - p[1] - 2) / POP_ROW) - 1;                                    // -1 = Random, cuối danh sách = Spectator
-        return k == Civ.values().length ? SPEC : k;
-    }
-
-    private void renderCivPopup(GuiGraphics g, int mx, int my) {
-        if (civPopupSlot < 0) return;
-        int[] p = civPopupPos();
-        int n = Civ.values().length + 2, h = n * POP_ROW + 4;
-        int hover = civPopupIndexAt(mx, my), cur = ClientMatch.civ[civPopupSlot];
-        g.pose().pushPose();
-        g.pose().translate(0.0F, 0.0F, 400.0F);                                           // phủ lên mọi nút
-        HudSkin.panelClassic(g, p[0], p[1], p[0] + POP_W, p[1] + h);
-        for (int row = -1; row <= Civ.values().length; row++) {
-            int k = row == Civ.values().length ? SPEC : row;
-            int ry = p[1] + 2 + (row + 1) * POP_ROW;
-            if (k == hover) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF3A3A60);
-            else if (k == cur) g.fill(p[0] + 1, ry, p[0] + POP_W - 1, ry + POP_ROW, 0xFF24402A);
-            if (k >= 0) VanillaIcons.drawCivIcon(g, Civ.values()[k], p[0] + 3, ry + 2, 10);
-            g.drawString(font, civName(k), p[0] + 16, ry + 3, k == cur ? 0xFF7CFC00 : 0xFFFFFFFF, false);
-        }
-        g.pose().popPose();
-    }
-
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (civPopupSlot >= 0) {                                                            // danh sách đang mở: chỉ xử lý nó
-            int idx = civPopupIndexAt(mx, my);
-            if (idx != NONE && button == 0 && ClientMatch.mySlot == civPopupSlot && !locked()) send(A_CIV, 0, idx);
-            else if (idx != NONE && idx != SPEC && button == 0 && ClientMatch.isAi(civPopupSlot) && ClientMatch.host && !locked()) send(A_AI_CIV, civPopupSlot, idx);
-            civPopupSlot = -1;
-            return true;
-        }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public boolean keyPressed(int key, int scan, int mods) {
-        if (civPopupSlot >= 0 && key == 256) { civPopupSlot = -1; return true; }          // Esc: đóng danh sách trước
-        if (civPopupSlot < 0 && (minecraft.options.keyChat.matches(key, scan) || minecraft.options.keyCommand.matches(key, scan))) {
-            minecraft.setScreen(new LobbyChatScreen(minecraft.options.keyCommand.matches(key, scan) ? "/" : "", this));      // v440: chat ngay trong phòng chờ
-            return true;
-        }
-        return super.keyPressed(key, scan, mods);
-    }
-
     private static Component teamName(int t) { return Component.literal(t == 0 ? "-" : "T" + t); }
 
-    /** Màu kế tiếp chưa ai dùng. */
     private static int nextColor(int slot) {
         int n = PlayerColor.values().length, cur = Math.max(0, ClientMatch.color[slot]);
         for (int k = 1; k <= n; k++) {
@@ -306,6 +156,35 @@ public class LobbyScreen extends Screen {
             if (!used) return c;
         }
         return cur;
+    }
+
+    private static int rgbOf(int c) { return c >= 0 && c < PlayerColor.values().length ? PlayerColor.values()[c].rgb : 0x808080; }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (minecraft.options.keyChat.matches(key, scan) || minecraft.options.keyCommand.matches(key, scan)) {
+            minecraft.setScreen(new LobbyChatScreen(minecraft.options.keyCommand.matches(key, scan) ? "/" : "", this));
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (super.mouseClicked(mx, my, button)) return true;
+        if (button != 0) return false;
+        for (int k = hits.size() - 1; k >= 0; k--) {
+            Hit h = hits.get(k);
+            if (h.act != null && h.in(mx, my)) { h.act.run(); minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F)); return true; }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        int total = slots() * rowH, view = rosterH - 8;
+        if (total > view) scroll = Math.max(0, Math.min(total - view, scroll - (int) (delta * 14)));
+        return true;
     }
 
     private static final int[] SETTING_MAX = {2, 3, 4, 1, 1, 1, 1, 1, 1};
@@ -324,6 +203,205 @@ public class LobbyScreen extends Screen {
             default -> Component.translatable(v != 0 ? "gui.aoe2.lobby.on" : "gui.aoe2.lobby.off");
         };
         return Component.translatable("gui.aoe2.lobby.setting." + id, value);
+    }
+
+    private void tile(GuiGraphics g, int x, int y, int w, int h, boolean sel, boolean hover) {
+        g.fill(x, y, x + w, y + h, TILE_BG);
+        g.renderOutline(x, y, w, h, sel ? 0xFFFFD42A : hover ? 0xFFB8A070 : TILE_LINE);
+    }
+
+    private void addHit(int x, int y, int w, int h, boolean enabled, Runnable act, Component tip) {
+        hits.add(new Hit(x, y, w, h, enabled ? act : null, tip));
+    }
+
+    private int readyCount() {
+        int r = 0;
+        for (int i = 0; i < slots(); i++) if (ClientMatch.taken[i] && ClientMatch.civ[i] != SPEC && (ClientMatch.isAi(i) || ClientMatch.ready[i])) r++;
+        return r;
+    }
+
+    private int seatedCount() {
+        int n = 0;
+        for (int i = 0; i < slots(); i++) if (ClientMatch.taken[i] && ClientMatch.civ[i] != SPEC) n++;
+        return n;
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
+        hits.clear();
+        // ---- tiêu đề: trái = tên + vai trò, giữa = bản đồ, phải = đếm ngược hoặc số người sẵn sàng
+        HudSkin.panel(g, M, M, width - M, M + HEADER);
+        g.drawString(font, title, M + 8, M + 6, GOLD, false);
+        g.drawString(font, Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest"), M + 8, M + 18, 0xFFB8B8C8, false);
+        Component mid = Component.translatable(ClientMatch.size > 0 ? "gui.aoe2.lobby.map_arabia" : "gui.aoe2.lobby.map_custom");
+        g.drawCenteredString(font, mid, width / 2, M + 12, 0xFFFFFFFF);
+        Component right = locked()
+                ? Component.translatable("gui.aoe2.lobby.starting_in", (ClientMatch.countdown + 19) / 20)
+                : Component.translatable("gui.aoe2.lobby.ready_count", readyCount(), seatedCount());
+        g.drawString(font, right, width - M - 8 - font.width(right), M + 12, locked() ? 0xFFFFD42A : 0xFFE0E0E0, false);
+
+        // ---- bản đồ (trái)
+        if (showMap) renderMap(g, mx, my);
+        // ---- danh sách (phải)
+        renderRoster(g, mx, my);
+        // ---- thanh dưới
+        HudSkin.panel(g, M, height - M - BAR, width - M, height - M);
+        if (settingsOpen) renderSettingsBack(g);
+        super.render(g, mx, my, pt);
+        for (int k = hits.size() - 1; k >= 0; k--) {
+            Hit h = hits.get(k);
+            if (h.tip != null && h.in(mx, my)) { g.renderTooltip(font, h.tip, mx, my); break; }
+        }
+    }
+
+    private void renderSettingsBack(GuiGraphics g) {
+        int pw = Math.min(width - 2 * M - 12, 250);
+        HudSkin.panel(g, M, bodyTop, M + pw + 12, bodyTop + 22 + 9 * 22 + 4);
+        g.drawString(font, Component.translatable("gui.aoe2.lobby.settings"), M + 6, bodyTop + 8, GOLD, false);
+    }
+
+    private void renderMap(GuiGraphics g, int mx, int my) {
+        HudSkin.panel(g, mapX, mapY, mapX + mapS, mapY + mapS);
+        int inner = mapS - 8, ox = mapX + 4, oy = mapY + 4;
+        if (textureLoc != null) {
+            g.blit(textureLoc, ox, oy, inner, inner, 0.0F, 0.0F, PREVIEW, PREVIEW, PREVIEW, PREVIEW);
+            ArabiaLayout l = new ArabiaLayout(ClientMatch.size, ClientMatch.players);
+            for (int i = 0; i < Math.min(slots(), l.players); i++) {
+                int cx = ox + ArabiaMapPreview.markerX(l, i, inner), cy = oy + ArabiaMapPreview.markerY(l, i, inner);
+                boolean free = !ClientMatch.taken[i];
+                int c = ClientMatch.taken[i] ? rgbOf(ClientMatch.color[i]) : 0xF4F4F4;
+                boolean hov = mx >= cx - 7 && mx < cx + 8 && my >= cy - 7 && my < cy + 8;
+                g.fill(cx - 7, cy - 7, cx + 8, cy + 8, hov && free ? 0xFFFFD42A : 0xFF202020);
+                g.fill(cx - 6, cy - 6, cx + 7, cy + 7, 0xFF000000 | c);
+                String s = String.valueOf(i + 1);
+                g.drawString(font, s, cx - font.width(s) / 2 + 1, cy - 3, 0xFF000000, false);
+                final int slot = i;
+                addHit(cx - 7, cy - 7, 15, 15, free && canAct(), () -> send(A_SIT, slot, 0), Component.translatable("gui.aoe2.lobby.sit"));
+            }
+        } else {
+            g.fill(ox, oy, ox + inner, oy + inner, 0xFF1B1713);
+            g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.map_custom"), mapX + mapS / 2, mapY + mapS / 2 - 4, 0xFFB8B8C8);
+        }
+        // thanh gợi ý: chọn vị trí -> chọn civ -> sẵn sàng -> chờ
+        int hy = mapY + mapS + 4;
+        HudSkin.panel(g, mapX, hy, mapX + mapS, hy + HINT);
+        int me = ClientMatch.mySlot;
+        String key = view() ? "gui.aoe2.lobby.in_match" : locked() ? "gui.aoe2.lobby.hint.starting" : me < 0 ? "gui.aoe2.lobby.hint.pick"
+                : ClientMatch.civ[me] == -1 && !ClientMatch.ready[me] ? "gui.aoe2.lobby.hint.faction" : !ClientMatch.ready[me] ? "gui.aoe2.lobby.hint.ready" : "gui.aoe2.lobby.hint.wait";
+        Component hint = Component.translatable(key);
+        g.drawString(font, font.plainSubstrByWidth(hint.getString(), mapS - 8), mapX + 5, hy + 5, 0xFFE0E0E0, false);
+    }
+
+    private void renderRoster(GuiGraphics g, int mx, int my) {
+        HudSkin.panel(g, rosterX, rosterY, rosterX + rosterW, rosterY + rosterH);
+        int vy0 = rosterY + 4, vy1 = rosterY + rosterH - 4;
+        g.enableScissor(rosterX + 2, vy0, rosterX + rosterW - 2, vy1);
+        int right = rosterX + rosterW - 8;
+        for (int i = 0; i < slots(); i++) {
+            int y = vy0 + i * rowH - scroll;
+            if (y + rowH < vy0 || y > vy1) continue;
+            renderRow(g, i, y, right, mx, my);
+        }
+        g.disableScissor();
+        // hits ngoài vùng cuộn bị cắt bỏ
+        hits.removeIf(h -> h.y + h.h <= vy0 || h.y >= vy1);
+        int chatY = rosterY + rosterH - 12;
+        Component chat = Component.translatable("gui.aoe2.lobby.chat_hint");
+        g.drawString(font, chat, rosterX + rosterW - 8 - font.width(chat), chatY, 0xFF807870, false);
+    }
+
+    private void renderRow(GuiGraphics g, int i, int y, int right, int mx, int my) {
+        int h = rowH - 2, ty = y + (h - TILE) / 2;
+        boolean mine = ClientMatch.mySlot == i, ai = ClientMatch.isAi(i), taken = ClientMatch.taken[i];
+        int x0 = rosterX + 6;
+        boolean rowHover = mx >= x0 && mx < right && my >= y && my < y + h;
+        g.fill(x0, y, right, y + h, mine ? 0x40407028 : rowHover && !taken ? 0x30FFFFFF : 0x20000000);
+        // ô đầu hàng: swatch màu + số vị trí
+        int c = taken ? rgbOf(ClientMatch.color[i]) : 0x606060;
+        g.fill(x0 + 2, y + 2, x0 + 5, y + h - 2, 0xFF000000 | c);
+        g.drawString(font, "#" + (i + 1), x0 + 8, y + (h - 8) / 2, GOLD, false);
+        int nameX = x0 + 28;
+
+        if (!taken) {
+            g.drawString(font, Component.translatable("gui.aoe2.lobby.open"), nameX + 12, y + (h - 8) / 2, 0xFF808080, false);
+            tile(g, nameX - 2, ty, TILE, TILE, false, rowHover);
+            g.drawCenteredString(font, "+", nameX + 8, ty + 6, 0xFFFFFFFF);
+            final int slot = i;
+            int hostW = 0;
+            if (ClientMatch.host) {
+                hostW = 34;
+                boolean ahov = mx >= right - 36 && mx < right - 2 && my >= ty && my < ty + TILE;
+                tile(g, right - 36, ty, 34, TILE, false, ahov);
+                g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.add_ai"), right - 19, ty + 6, 0xFFFFFFFF);
+                addHit(right - 36, ty, 34, TILE, canAct(), () -> send(A_AI, slot, 1), Component.translatable("gui.aoe2.lobby.add_ai_tip"));
+            }
+            addHit(x0, y, right - x0 - hostW - 2, h, canAct(), () -> send(A_SIT, slot, 0), Component.translatable("gui.aoe2.lobby.sit"));
+            return;
+        }
+
+        boolean editable = canAct() && (mine || (ai && ClientMatch.host));
+        // từ phải sang trái: [x] [sẵn sàng / mức AI] [đội] [màu] [civ x6]
+        int rx = right - 2;
+        final int slot = i;
+        if (mine || (ai && ClientMatch.host)) {
+            rx -= 18;
+            boolean hov = mx >= rx && mx < rx + 16 && my >= ty && my < ty + TILE;
+            tile(g, rx, ty, 16, TILE, false, hov);
+            g.drawCenteredString(font, "x", rx + 8, ty + 6, 0xFFE06060);
+            addHit(rx, ty, 16, TILE, editable, () -> { if (ai) send(A_AI, slot, -1); else send(A_LEAVE, 0, 0); },
+                    Component.translatable(ai ? "gui.aoe2.lobby.remove_ai" : "gui.aoe2.lobby.leave"));
+            rx -= 2;
+        }
+        if (ai) {
+            rx -= 52;
+            boolean hov = mx >= rx && mx < rx + 52 && my >= ty && my < ty + TILE;
+            tile(g, rx, ty, 52, TILE, false, hov);
+            g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.ai." + Math.max(0, Math.min(2, ClientMatch.ai[i]))), rx + 26, ty + 6, 0xFFFFFFFF);
+            addHit(rx, ty, 52, TILE, editable, () -> send(A_AI, slot, (ClientMatch.ai[slot] + 1) % 3), Component.translatable("gui.aoe2.lobby.ai_level_tip"));
+        } else {
+            rx -= TILE;
+            boolean rd = ClientMatch.ready[i];
+            tile(g, rx, ty, TILE, TILE, rd, mx >= rx && mx < rx + TILE && my >= ty && my < ty + TILE);
+            g.drawCenteredString(font, rd ? "\u2714" : "\u2718", rx + TILE / 2, ty + 6, rd ? 0xFF55FF55 : 0xFFFF5555);
+            addHit(rx, ty, TILE, TILE, canAct() && mine, () -> send(A_READY, 0, 0), Component.translatable(rd ? "gui.aoe2.lobby.ready" : "gui.aoe2.lobby.not_ready"));
+        }
+        rx -= 2 + 28;
+        {
+            boolean hov = mx >= rx && mx < rx + 28 && my >= ty && my < ty + TILE;
+            tile(g, rx, ty, 28, TILE, false, hov);
+            g.drawCenteredString(font, teamName(ClientMatch.team[i]), rx + 14, ty + 6, 0xFFFFFFFF);
+            addHit(rx, ty, 28, TILE, editable, () -> send(ai ? A_AI_TEAM : A_TEAM, ai ? slot : 0, (ClientMatch.team[slot] + 1) % 9), Component.translatable("gui.aoe2.lobby.team_tip"));
+        }
+        rx -= 2 + TILE;
+        {
+            boolean hov = mx >= rx && mx < rx + TILE && my >= ty && my < ty + TILE;
+            tile(g, rx, ty, TILE, TILE, false, hov);
+            g.fill(rx + 4, ty + 4, rx + TILE - 4, ty + TILE - 4, 0xFF000000 | rgbOf(ClientMatch.color[i]));
+            addHit(rx, ty, TILE, TILE, editable, () -> send(ai ? A_AI_COLOR : A_COLOR, ai ? slot : 0, nextColor(slot)), Component.translatable("gui.aoe2.lobby.color_tip"));
+        }
+        // 4 ô civ + Random (+ Spectator cho người chơi thật)
+        int n = Civ.values().length, tiles = n + 1 + (ai ? 0 : 1);
+        rx -= 4 + tiles * (TILE + 1) - 1;
+        int cur = ClientMatch.civ[i];
+        for (int k = 0; k < tiles; k++) {
+            int tx = rx + k * (TILE + 1);
+            int val = k < n ? k : k == n ? -1 : SPEC;
+            boolean sel = cur == val, hov = mx >= tx && mx < tx + TILE && my >= ty && my < ty + TILE;
+            tile(g, tx, ty, TILE, TILE, sel, hov);
+            if (k < n) VanillaIcons.drawCivIcon(g, Civ.values()[k], tx + 3, ty + 3, 14);
+            else g.drawCenteredString(font, val == -1 ? "?" : "S", tx + TILE / 2, ty + 6, 0xFFFFFFFF);
+            addHit(tx, ty, TILE, TILE, editable, () -> send(ai ? A_AI_CIV : A_CIV, ai ? slot : 0, val), civName(val));
+        }
+        // tên
+        String nm = ClientMatch.names[i];
+        int maxW = rx - nameX - 4;
+        if (font.width(nm) > maxW) nm = font.plainSubstrByWidth(nm, Math.max(0, maxW - 8)) + "\u2026";
+        int col = ClientMatch.online[i] || ai ? 0xFFFFFFFF : 0xFF808080;
+        g.drawString(font, nm, nameX, y + (h - 8) / 2, mine ? 0xFF7CFC00 : col, false);
     }
 
     // ---- bản đồ xem trước
@@ -355,62 +433,25 @@ public class LobbyScreen extends Screen {
     @Override
     public void removed() { releaseTexture(); }
 
-    @Override
-    public boolean isPauseScreen() { return false; }
+    /** Chat từ phòng chờ: đóng chat thì quay lại đúng bảng phòng chờ. Bỏ ký tự của chính phím mở chat lọt vào ô nhập. */
+    private static class LobbyChatScreen extends net.minecraft.client.gui.screens.ChatScreen {
+        private final long openedAt = System.currentTimeMillis();
+        private final Screen parent;
 
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        HudSkin.panelClassic(g, left, top, left + panelW, top + panelH);
-        g.drawString(font, title, left + 8, top + 8, 0xFFE9C46A, false);
-        Component role = Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest");
-        g.drawString(font, role, left + panelW - 8 - font.width(role), top + 8, 0xFFB8B8C8, false);
+        LobbyChatScreen(String initial, Screen parent) { super(initial); this.parent = parent; }
 
-        for (int i = 0; i < slots(); i++) {
-            int y = top + 24 + i * rowH;
-            g.drawString(font, "#" + (i + 1), rowsX, y + 6, 0xFFE9C46A, false);
-            if (ClientMatch.taken[i]) {
-                String n = ClientMatch.names[i];
-                if (font.width(n) > 84) n = font.plainSubstrByWidth(n, 80) + "…";
-                int col = ClientMatch.online[i] ? 0xFFFFFFFF : 0xFF808080;
-                g.drawString(font, n, rowsX + 18, y + 6, ClientMatch.mySlot == i ? 0xFF7CFC00 : col, false);
-                int c = ClientMatch.color[i];
-                int rgb = c >= 0 && c < PlayerColor.values().length ? PlayerColor.values()[c].rgb : 0x808080;
-                g.fill(rowsX + 112 + 74 + 4, y + 4, rowsX + 112 + 74 + 18, y + 16, 0xFF000000 | rgb);   // ô màu trên nút
-            } else {
-                g.drawString(font, Component.translatable("gui.aoe2.lobby.open"), rowsX + 18, y + 6, 0xFF808080, false);
-            }
-        }
-        super.render(g, mx, my, pt);
-        for (int i = 0; i < slots(); i++) {                       // vẽ lại ô màu lên trên nút (nút vẽ sau phủ mất)
-            if (!ClientMatch.taken[i]) continue;
-            int y = top + 24 + i * rowH, c = ClientMatch.color[i];
-            int rgb = c >= 0 && c < PlayerColor.values().length ? PlayerColor.values()[c].rgb : 0x808080;
-            g.fill(rowsX + 112 + 74 + 5, y + 5, rowsX + 112 + 74 + 17, y + 15, 0xFF000000 | rgb);
+        @Override
+        public boolean keyPressed(int key, int scan, int mods) {
+            boolean r = super.keyPressed(key, scan, mods);
+            if (minecraft.screen == null) minecraft.setScreen(parent);
+            return r;
         }
 
-        if (showPreview && textureLoc != null) {
-            g.blit(textureLoc, previewX, previewY, 0, 0, PREVIEW, PREVIEW, PREVIEW, PREVIEW);
-            g.renderOutline(previewX - 1, previewY - 1, PREVIEW + 2, PREVIEW + 2, 0xFF50507A);
-            ArabiaLayout l = new ArabiaLayout(ClientMatch.size, ClientMatch.players);
-            for (int i = 0; i < Math.min(slots(), l.players); i++) {
-                int cx = previewX + ArabiaMapPreview.markerX(l, i, PREVIEW), cy = previewY + ArabiaMapPreview.markerY(l, i, PREVIEW);
-                int c = ClientMatch.taken[i] && ClientMatch.color[i] >= 0 ? PlayerColor.values()[ClientMatch.color[i]].rgb : 0xF4F4F4;
-                g.fill(cx - 6, cy - 6, cx + 7, cy + 7, 0xFF202020);
-                g.fill(cx - 5, cy - 5, cx + 6, cy + 6, 0xFF000000 | c);
-                String s = String.valueOf(i + 1);
-                g.drawString(font, s, cx - font.width(s) / 2 + 1, cy - 3, 0xFF000000, false);
-            }
+        @Override
+        public boolean charTyped(char c, int mods) {
+            if (System.currentTimeMillis() - openedAt < 60L) return true;
+            return super.charTyped(c, mods);
         }
-        g.drawString(font, Component.translatable("gui.aoe2.lobby.settings"), left + 8, settingsY - 11, 0xFFE9C46A, false);
-        if (locked()) {
-            Component c = Component.translatable("gui.aoe2.lobby.starting");
-            g.drawCenteredString(font, c, width / 2, top + 8, 0xFFFFD42A);
-        } else if (view()) {
-            g.drawString(font, Component.translatable("gui.aoe2.lobby.in_match"), left + 8, top + panelH - 20, 0xFF9CD08A, false);
-        } else if (!ClientMatch.host) {
-            g.drawString(font, Component.translatable("gui.aoe2.lobby.wait_host"), left + 8, top + panelH - 20, 0xFFB8B8C8, false);
-        }
-        renderCivPopup(g, mx, my);
     }
+
 }

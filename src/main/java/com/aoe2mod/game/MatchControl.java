@@ -347,6 +347,20 @@ public final class MatchControl {
         return true;
     }
 
+    /** Có ít nhất 1 người thật ngồi, tổng >= 2 ô có người (kể cả máy) và tất cả đã Sẵn sàng. */
+    private static boolean everyoneReady(MinecraftServer server, MatchData d) {
+        int seated = 0, humans = 0;
+        for (int i = 0; i < slotCount(server); i++) {
+            MatchData.Slot s = d.slots[i];
+            if (s.isAi()) { seated++; continue; }
+            if (s.player == null || s.civ == MatchData.SPECTATOR || server.getPlayerList().getPlayer(s.player) == null) continue;
+            seated++;
+            humans++;
+            if (!s.ready) return false;
+        }
+        return humans >= 1 && seated >= 2;
+    }
+
     // ------------------------------------------------------------------ mỗi tick
     public static void tick(MinecraftServer server) {
         if (!STALE_ENTITIES.isEmpty()) {
@@ -361,6 +375,11 @@ public final class MatchControl {
         if (!active(server)) return;
         MatchData d = MatchData.get(server);
         if (d.state == MatchData.LOBBY && server.getTickCount() % 10 == 0) startMarkers(server, d);
+        if (d.state == MatchData.LOBBY && d.countdown == 0 && server.getTickCount() % 10 == 3 && everyoneReady(server, d)) {      // v744: như RoN — mọi người sẵn sàng thì tự đếm ngược 5 giây, không cần chủ phòng bấm Start
+            d.countdown = COUNTDOWN;
+            server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.starting"), false);
+            syncAll(server, null);
+        }
         if (d.state == MatchData.LOBBY && d.countdown > 0) {
             if (d.countdown % 20 == 0) {
                 Component t = Component.literal(String.valueOf(d.countdown / 20));

@@ -3174,3 +3174,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v743 — Sửa sập game khi Piglin Headhunter bắn (lỗi do v740)
 - v740 đổi vũ khí Headhunter thành `minecraft:trident` nhưng `UnitRangedAttackGoal.shootOne` luôn thêm tiền tố `aoe2:`, gây `ResourceLocationException` và sập server. Nay tên có dấu ":" được dùng nguyên. CI bắt được ở v742 (GameTest sập), nên v740 và v741 KHÔNG nên dùng.
+
+## v744 — Phòng chờ kiểu RoN
+- Phòng chờ bố cục như RoN `MatchStartScreen`: tiêu đề (số sẵn sàng / "Starting in N"), bản đồ bên trái với nút vị trí bấm được + thanh gợi ý, danh sách bên phải (ô civ x4 + Random + Spectator, đội, màu, ô sẵn sàng), thanh nút dưới cùng. Cài đặt chủ phòng mở bằng nút "Game settings".
+- Server tự đếm ngược 5 giây khi mọi người ngồi đều Sẵn sàng (>=1 người thật, >=2 ô). Chưa chạy thử trong game, chỉ CI.
+- Cần xem: kích thước ô ở GUI scale lớn, cuộn danh sách, chat vẫn mở bằng T.

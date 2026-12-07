@@ -614,7 +614,7 @@
   "gui.aoe2.lobby.start_now_tip": "Start right away, even alone or with players not ready.",
   "gui.aoe2.lobby.you_host": "You are the host",
   "gui.aoe2.lobby.you_guest": "Guest",
-  "gui.aoe2.lobby.wait_host": "The host starts the game when everyone is Ready.",
+  "gui.aoe2.lobby.wait_host": "The match starts 5 seconds after everyone is ready.",
   "gui.aoe2.lobby.button": "Lobby",
   "gui.aoe2.lobby.button_tip": "Back to the lobby: view the map, see the players and chat. The match keeps running.",
   "gui.aoe2.lobby.back_to_game": "Back to game",
@@ -1770,5 +1770,16 @@
   "gui.aoe2.panel.eject": "Eject",
   "gui.aoe2.panel.eject.tip": "The selected mounts drop their riders.",
   "message.aoe2.consume.cant": "No selected Slime can absorb that one (it must not be bigger, and the eater must be below size 6 or hurt).",
-  "message.aoe2.consume.go": "Slime absorbing."
+  "message.aoe2.consume.go": "Slime absorbing.",
+  "gui.aoe2.lobby.settings_btn": "Game settings",
+  "gui.aoe2.lobby.map_arabia": "Arabia",
+  "gui.aoe2.lobby.map_custom": "Custom map",
+  "gui.aoe2.lobby.starting_in": "Starting in %s",
+  "gui.aoe2.lobby.ready_count": "Ready %s/%s",
+  "gui.aoe2.lobby.hint.pick": "Pick a start position (click it on the map or a row)",
+  "gui.aoe2.lobby.hint.faction": "Choose a faction (or leave it on Random)",
+  "gui.aoe2.lobby.hint.ready": "Click the tick to ready up",
+  "gui.aoe2.lobby.hint.wait": "Waiting for the others to ready up...",
+  "gui.aoe2.lobby.hint.starting": "Starting! Positions are locked.",
+  "gui.aoe2.lobby.chat_hint": "Press T to chat"
 }
