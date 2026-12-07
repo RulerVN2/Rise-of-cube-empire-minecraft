@@ -3167,3 +3167,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v741 — Pillager / Evoker cưỡi Ravager (RoN MountGoal)
 - Crossbowman (Pillager) và Evoker cưỡi được Ravager / Armored Ravager / Siege Ram như lính cưỡi Spider / Hoglin: chuột phải vào Ravager, người cưỡi HIỆN trên lưng thú (khác kiểu "ngồi trong xe" ẩn của bộ binh và dân làng, vẫn giữ). Không cần nghiên cứu. Độ cao chỗ ngồi = ridingOffset Ravager 2,1 - 0,6.
 - Chưa chạy trong game. Thử: chọn Crossbowman + chuột phải vào Ravager; chọn Vindicator + chuột phải vào Ravager (vẫn lên xe ẩn như cũ). Hoglin: chưa tìm ra nguyên nhân rider biến mất, cần ảnh / log lúc xảy ra.
+
+## v742 — Vạch đỏ đánh dấu mép vực trong camera RTS
+- `CliffMarker`: quét cột bề mặt trong 48 block quanh tiêu điểm camera (mỗi 0,5 giây), vẽ vạch đỏ mảnh dọc mép chỗ đất đổ xuống từ 4 block trở lên (nơi lính đi qua sẽ rơi). Bỏ qua công trình và cột nhọn như thân cây.
+- Chưa chạy trong game. Thử: nhìn góc map có gờ cao; vạch đỏ có bám mép không, có bị nhiễu quanh cây / công trình / hồ không; FPS khi zoom xa. Nếu nhiễu, báo mình để chỉnh ngưỡng (hiện 4 block).
