@@ -9,6 +9,7 @@ import com.aoe2mod.world.ArabiaMapPreview;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -39,7 +40,9 @@ public class LobbyScreen extends Screen {
 
     private boolean settingsOpen, showMap;
     private int mapX, mapY, mapS, rosterX, rosterY, rosterW, rosterH, scroll, rowH = 26;
-    private int bodyTop, bodyBottom;
+    private int bodyTop, bodyBottom, listH, chatY, chatH, chatScroll;
+    private static boolean chatOpen = true;
+    private EditBox chatBox;
 
     /** Vùng bấm được dựng lại mỗi khung hình (hình chữ nhật + việc làm + gợi ý). */
     private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {
@@ -84,8 +87,20 @@ public class LobbyScreen extends Screen {
         }
         rosterY = bodyTop;
         rosterW = width - M - rosterX;
+        boolean roomy = bodyH >= 230;
+        chatH = !chatOpen ? 16 : roomy ? Math.min(110, bodyH / 3) : 16;
+        boolean chatShown = chatOpen && roomy;
         rosterH = bodyH;
-        rowH = Math.max(20, Math.min(26, (rosterH - 8) / Math.max(1, slots())));
+        listH = rosterH - chatH - 4;
+        chatY = rosterY + listH + 4;
+        chatBox = null;
+        rowH = Math.max(20, Math.min(26, (listH - 8) / Math.max(1, slots())));
+        if (chatShown) {
+            chatBox = new EditBox(font, rosterX + 6, chatY + chatH - 18, rosterW - 12, 14, Component.translatable("gui.aoe2.lobby.chat_hint"));
+            chatBox.setMaxLength(256);
+            chatBox.setHint(Component.translatable("gui.aoe2.lobby.chat_hint"));
+            addRenderableWidget(chatBox);
+        }
         ensureTexture();
 
         // thanh dưới: cài đặt / LAN (chủ phòng), xáo vị trí, Start ngay, hủy, đóng
@@ -162,6 +177,11 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (chatBox != null && chatBox.isFocused()) {
+            if (key == 257 || key == 335) { sendChatLine(); return true; }
+            if (key == 256) { chatBox.setFocused(false); setFocused(null); return true; }
+            return chatBox.keyPressed(key, scan, mods) || true;
+        }
         if (minecraft.options.keyChat.matches(key, scan) || minecraft.options.keyCommand.matches(key, scan)) {
             minecraft.setScreen(new LobbyChatScreen(minecraft.options.keyCommand.matches(key, scan) ? "/" : "", this));
             return true;
@@ -180,9 +200,19 @@ public class LobbyScreen extends Screen {
         return false;
     }
 
+    private void sendChatLine() {
+        String t = chatBox.getValue().trim();
+        chatBox.setValue("");
+        if (t.isEmpty() || minecraft.player == null) return;
+        if (t.startsWith("/")) minecraft.player.connection.sendCommand(t.substring(1));
+        else minecraft.player.connection.sendChat(t);
+        chatScroll = 0;
+    }
+
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        int total = slots() * rowH, view = rosterH - 8;
+        if (chatBox != null && my >= chatY) { chatScroll = Math.max(0, chatScroll + (int) delta); return true; }
+        int total = slots() * rowH, view = listH - 8;
         if (total > view) scroll = Math.max(0, Math.min(total - view, scroll - (int) (delta * 14)));
         return true;
     }
@@ -297,8 +327,8 @@ public class LobbyScreen extends Screen {
     }
 
     private void renderRoster(GuiGraphics g, int mx, int my) {
-        HudSkin.panel(g, rosterX, rosterY, rosterX + rosterW, rosterY + rosterH);
-        int vy0 = rosterY + 4, vy1 = rosterY + rosterH - 4;
+        HudSkin.panel(g, rosterX, rosterY, rosterX + rosterW, rosterY + listH);
+        int vy0 = rosterY + 4, vy1 = rosterY + listH - 4;
         g.enableScissor(rosterX + 2, vy0, rosterX + rosterW - 2, vy1);
         int right = rosterX + rosterW - 8;
         for (int i = 0; i < slots(); i++) {
@@ -309,9 +339,28 @@ public class LobbyScreen extends Screen {
         g.disableScissor();
         // hits ngoài vùng cuộn bị cắt bỏ
         hits.removeIf(h -> h.y + h.h <= vy0 || h.y >= vy1);
-        int chatY = rosterY + rosterH - 12;
-        Component chat = Component.translatable("gui.aoe2.lobby.chat_hint");
-        g.drawString(font, chat, rosterX + rosterW - 8 - font.width(chat), chatY, 0xFF807870, false);
+        renderChat(g);
+    }
+
+    private void renderChat(GuiGraphics g) {
+        HudSkin.panel(g, rosterX, chatY, rosterX + rosterW, chatY + chatH);
+        Component title = Component.translatable("gui.aoe2.lobby.chat_title");
+        g.drawString(font, title, rosterX + 8, chatY + 4, GOLD, false);
+        int bx = rosterX + rosterW - 18;
+        g.drawString(font, chatOpen ? "-" : "+", bx + 5, chatY + 4, 0xFFFFFFFF, false);
+        addHit(bx, chatY + 1, 14, 14, true, () -> { chatOpen = !chatOpen; chatScroll = 0; rebuildWidgets(); }, Component.translatable("gui.aoe2.lobby.chat_toggle"));
+        if (chatBox == null) return;
+        int top = chatY + 16, bottom = chatY + chatH - 20, w = rosterW - 16;
+        java.util.List<net.minecraft.util.FormattedCharSequence> out = new java.util.ArrayList<>();
+        for (Component c : ChatLog.lines()) out.addAll(font.split(c, w));
+        int fit = Math.max(1, (bottom - top) / 9);
+        int max = Math.max(0, out.size() - fit);
+        chatScroll = Math.min(chatScroll, max);
+        int end = out.size() - chatScroll, start = Math.max(0, end - fit);
+        int y = bottom - (end - start) * 9;
+        g.enableScissor(rosterX + 2, top, rosterX + rosterW - 2, bottom);
+        for (int k = start; k < end; k++, y += 9) g.drawString(font, out.get(k), rosterX + 8, y, 0xFFFFFFFF, false);
+        g.disableScissor();
     }
 
     private void renderRow(GuiGraphics g, int i, int y, int right, int mx, int my) {

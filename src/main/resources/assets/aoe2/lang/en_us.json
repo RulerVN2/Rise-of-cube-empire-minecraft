@@ -1781,5 +1781,7 @@
   "gui.aoe2.lobby.hint.ready": "Click the tick to ready up",
   "gui.aoe2.lobby.hint.wait": "Waiting for the others to ready up...",
   "gui.aoe2.lobby.hint.starting": "Starting! Positions are locked.",
-  "gui.aoe2.lobby.chat_hint": "Press T to chat"
+  "gui.aoe2.lobby.chat_hint": "Type a message (Enter to send, / for commands)",
+  "gui.aoe2.lobby.chat_title": "Chat",
+  "gui.aoe2.lobby.chat_toggle": "Show / hide chat"
 }

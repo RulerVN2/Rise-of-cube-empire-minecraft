@@ -3179,3 +3179,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Phòng chờ bố cục như RoN `MatchStartScreen`: tiêu đề (số sẵn sàng / "Starting in N"), bản đồ bên trái với nút vị trí bấm được + thanh gợi ý, danh sách bên phải (ô civ x4 + Random + Spectator, đội, màu, ô sẵn sàng), thanh nút dưới cùng. Cài đặt chủ phòng mở bằng nút "Game settings".
 - Server tự đếm ngược 5 giây khi mọi người ngồi đều Sẵn sàng (>=1 người thật, >=2 ô). Chưa chạy thử trong game, chỉ CI.
 - Cần xem: kích thước ô ở GUI scale lớn, cuộn danh sách, chat vẫn mở bằng T.
+
+## v745 — Khung chat trong phòng chờ
+- Khung chat dưới danh sách (ChatLog + EditBox, Enter gửi, / lệnh, cuộn chuột, nút -/+ thu gọn; tự thu gọn khi màn hình thấp). Chưa chạy trong game, chỉ CI.
