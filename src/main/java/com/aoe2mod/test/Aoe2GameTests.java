@@ -985,7 +985,7 @@ public class Aoe2GameTests {
         h.getLevel().addFreshEntity(b);
         h.runAfterDelay(80, () -> {
             h.assertTrue(a.getX() > hb.maxX + 1.0D, "tên của công trình bị chặn lại ở x=" + a.getX() + " (hộp tới " + hb.maxX + ")");
-            h.assertTrue(b.getX() > hb.maxX + 11.0D, "tên đứng hình trong lá ở x=" + b.getX());
+            h.assertTrue(b.getX() > hb.maxX + 11.0D, "tên đứng hình trong lá ở x=" + b.getX() + " y=" + b.getY() + " hộp.maxX=" + hb.maxX + " minY=" + hb.minY + " inGround=" + ((com.aoe2mod.event.ProjectileEvents.StuckAccess) b).aoe2$inGround() + " v=" + b.getDeltaMovement() + " removed=" + b.isRemoved() + " lá=" + h.getLevel().getBlockState(b.blockPosition()));
             h.succeed();
         });
     }
