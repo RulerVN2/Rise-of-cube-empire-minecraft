@@ -69,7 +69,7 @@ public class ProjectileEvents {
             return;
         }
         boolean ours = p instanceof SiegeBoulder || p instanceof SiegeBolt || p instanceof ThrownJavelin || p instanceof TowerArrow
-                || (p instanceof AbstractArrow && p.getOwner() instanceof AoeUnitEntity);
+                || p instanceof com.aoe2mod.entity.UnitArrow || (p instanceof AbstractArrow && p.getOwner() instanceof AoeUnitEntity);      // v735: UnitArrow luôn là tên của mod (chủ có thể đã chết giữa đường)
         if (!ours) return;
         BlockState st = p.level().getBlockState(hit.getBlockPos());
         if (!st.is(BlockTags.LEAVES) && !st.is(BlockTags.LOGS)) return;
