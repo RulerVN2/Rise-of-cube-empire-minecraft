@@ -97,7 +97,7 @@ public final class Balance {
         s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
         // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)
         s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
-        s("battering_ram",  220, 80, 4, 36, 2, 80, 0.15, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
+        s("battering_ram",  220, 80, 4, 36, 2, 80, 0.25, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
         s("corpse_wagon",   170, 90, 3, 40, 1, 30, 0.17, Atk.SIEGE,  8.0, 110, 22, Arm.FORTIFIED, 1);  // Horde: ném đầu zombie (nổ nhỏ + độc), Age 2
         s("mangonel",       190, 70, 3, 43, 2, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
     }

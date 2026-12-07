@@ -349,7 +349,7 @@ public final class UnitPortrait {
         e.yBodyRot = e.yBodyRotO = 180.0F + f * 20.0F;
         e.setYRot(180.0F + f * 40.0F);
         e.yRotO = e.getYRot();
-        e.setXRot(-g * 20.0F);
+        e.setXRot("phantom".equals(uid) ? 35.0F : -g * 20.0F);             // v740: Phantom bay ngang, nhìn thẳng từ trước chỉ thấy một vạch cánh: cúi mũi 35° để thấy thân và cánh
         e.xRotO = e.getXRot();
         e.yHeadRot = e.getYRot();
         e.yHeadRotO = e.getYRot();

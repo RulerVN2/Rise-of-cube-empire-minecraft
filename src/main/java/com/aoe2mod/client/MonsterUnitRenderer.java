@@ -176,7 +176,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
             if (e.isInvisible()) return;
             pose.pushPose();
-            pose.translate(0.0F, 0.15F, 0.0F);                                       // v729: vanilla: Spider ridingOffset 0,45 + Skeleton -0,6 = -0,15
+            pose.translate(0.0F, -0.08F, 0.0F);                                      // v740: v729 theo đúng công thức vanilla nhưng Skeleton vẫn lút trong thân Spider của mình: nâng lên (số ước lượng, cần xem trong game)
             rider.prepareMobModel(e, limb, limbAmt, pt);
             rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
             rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKELETON)), light,

@@ -29,7 +29,7 @@ public enum UnitType {
     AIRSHIP("airship", "", null, "", Style.NONE, 60D, 0.14D, 0, 9.0D, 0F, 0F, 0x4A4A52, 0xB04A3A, false, "", 2.2F, 2.8F, 0, 0, 0F, 0F, 0F, "air", "bomber"),
     // v618: khung đơn vị Nether (chỉ số + tên; chưa có công trình luyện, chưa có civ chơi được)
     PIGLIN_GRUNT("piglin_grunt", "minecraft:golden_sword", null, "", Style.NONE, 26D, 0.27D, 0, 0D, 0F, 0F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
-    PIGLIN_HEADHUNTER("piglin_headhunter", "minecraft:golden_axe", null, "", Style.JAVELIN, 18D, 0.28D, 28, 2.4D, 1.5F, 4F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    PIGLIN_HEADHUNTER("piglin_headhunter", "minecraft:trident", null, "", Style.JAVELIN, 18D, 0.28D, 28, 2.4D, 1.5F, 4F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     PIGLIN_MARKSMAN("piglin_marksman", "minecraft:crossbow", null, "", Style.CROSSBOW, 16D, 0.27D, 46, 2.0D, 2.1F, 3F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     PIGLIN_BRUTE("piglin_brute", "minecraft:golden_axe", null, "", Style.NONE, 40D, 0.26D, 0, 0D, 0F, 0F, 0x8A4B2A, 0xE8E4D4, false, "", 0.7F, 2.0F, 0, 0, 0F, 0F, 0F, "infantry"),
     HOGLIN("hoglin", "", null, "", Style.NONE, 32D, 0.34D, 0, 0D, 0F, 0F, 0x8A5A3A, 0xE8E4D4, false, "", 1.3F, 1.4F, 0, 0, 0F, 0F, 0F, "cavalry"),
@@ -50,7 +50,7 @@ public enum UnitType {
     CAVE_SPIDER("cave_spider", "", null, "cave_spider", Style.NONE, 16D, 0.33D, 0, 0D, 0F, 0F, 0x1F5A5C, 0xE8E4D4, false, "", 0.7F, 0.5F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER_JOCKEY("spider_jockey", "minecraft:bow", null, "", Style.BOW, 26D, 0.3D, 40, 2.2D, 1.7F, 5F, 0x3A2E2A, 0xC9C5B0, false, "", 1.2F, 1.8F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     CREEPER("creeper", "", null, "creeper", Style.NONE, 20D, 0.27D, 0, 0D, 0F, 0F, 0x4CA03A, 0xE8E4D4, false, "", 0.6F, 1.7F, 0, 0, 0F, 0F, 0F, "monster"),
-    BATTERING_RAM("battering_ram", "", null, "", Style.NONE, 90D, 0.15D, 0, 0D, 0F, 0F, 0x8C5A2B, 0xE8E4D4, false, "", 1.5F, 1.6F, 150, 100, 0F, 0F, 0F, "siege", "siege_ram"),
+    BATTERING_RAM("battering_ram", "", null, "", Style.NONE, 90D, 0.25D, 0, 0D, 0F, 0F, 0x8C5A2B, 0xE8E4D4, false, "", 1.5F, 1.6F, 150, 100, 0F, 0F, 0F, "siege", "siege_ram"),
     MANGONEL("mangonel", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),
     BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon"),
     CORPSE_WAGON("corpse_wagon", "", null, "", Style.BOULDER, 30D, 0.17D, 110, 8D, 1.4F, 0F, 0x4E5B2E, 0xE8E4D4, false, "", 1.5F, 1.6F, 40, 110, 22F, 5F, 2.4F, "siege", "siege_artillery", "siege_corpse");

@@ -65,6 +65,7 @@ public final class Garrison {
     public static boolean canEnter(AreaKind k, Entity e) {
         if (!playerEnterable(k)) return false;
         if (e instanceof VillagerUnit) return true;
+        if (k == AreaKind.TOWN_CENTER) return false;                          // v740: Town Center chỉ chứa dân làng; quân sự không vào
         if (e instanceof AoeUnitEntity u) {
             UnitType t = u.getUnit();
             if (t.isSiege() || t.tags.contains("siege_wagon")) return false;

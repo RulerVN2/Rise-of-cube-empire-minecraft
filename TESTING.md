@@ -3156,3 +3156,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Menu chính: nút Campaign ẩn (`CampaignEvents.ENABLED = false`, code giữ nguyên).
 - Tạo thế giới: các map Arabia / RoN Arabia không còn trong danh sách World Type (hai tag preset để trống). Nút "Age of Empires II..." chỉ còn chế độ Custom map: chọn một save người chơi tự tải về trong thư mục saves, mod sao chép ra thế giới mới có đánh dấu. Map RoN có `rtsmap.json` trong save thì tự bật chế độ ván như cũ.
 - Chưa chạy trong game. Thử: Create New World, bấm nút AoE2, chọn một save, xem trước, tạo; kiểm tra menu chính không còn nút Campaign và World Type không còn mục AoE2.
+
+## v740 — Vindicator, Headhunter đinh ba, Ravager 0,25, Town Center chỉ chứa dân
+- Tên hiển thị Axeman đổi thành Vindicator (id nội bộ `axeman` giữ nguyên).
+- Piglin Headhunter cầm đinh ba (RoN: lính ném đinh ba).
+- Ravager (`battering_ram`) tốc độ 0,25 như RoN (trước 0,15).
+- Town Center chỉ cho dân làng garrison (`Garrison.canEnter`).
+- Spider Jockey: Skeleton nâng lên 0,23 block so với v729; chân dung Phantom cúi mũi 35° để không còn là một vạch. Cả hai chỉ là ước lượng, chưa xem trong game.
