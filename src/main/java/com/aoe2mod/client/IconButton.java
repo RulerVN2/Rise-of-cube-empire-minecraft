@@ -36,6 +36,7 @@ public class IconButton extends Button {
             VanillaIcons.item(g, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FLINT_AND_STEEL), x, y, size, 0.0F);
             return;
         }
+        if (key.equals("idle") && VanillaIcons.drawUnit(g, "villager", x, y, size)) return;      // v746: nút Idle dùng mặt Villager của civ đang chơi
         g.blit(tex(key), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 

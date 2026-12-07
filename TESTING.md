@@ -3182,3 +3182,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v745 — Khung chat trong phòng chờ
 - Khung chat dưới danh sách (ChatLog + EditBox, Enter gửi, / lệnh, cuộn chuột, nút -/+ thu gọn; tự thu gọn khi màn hình thấp). Chưa chạy trong game, chỉ CI.
+
+## v746
+- Nút Idle Villager dùng mặt Villager của civ đang chơi thay icon cũ (chưa xem trong game, chỉ CI).
