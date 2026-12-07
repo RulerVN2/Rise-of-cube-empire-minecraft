@@ -265,7 +265,7 @@ public class LobbyScreen extends Screen {
         renderBackground(g);
         hits.clear();
         // ---- tiêu đề: trái = tên + vai trò, giữa = bản đồ, phải = đếm ngược hoặc số người sẵn sàng
-        HudSkin.panel(g, M, M, width - M, M + HEADER);
+        HudSkin.panel(g, M, M, width - M, M + HEADER, 0xDC000000);
         g.drawString(font, title, M + 8, M + 6, GOLD, false);
         g.drawString(font, Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest"), M + 8, M + 18, 0xFFB8B8C8, false);
         Component mid = Component.translatable(ClientMatch.size > 0 ? "gui.aoe2.lobby.map_arabia" : "gui.aoe2.lobby.map_custom");
@@ -280,7 +280,7 @@ public class LobbyScreen extends Screen {
         // ---- danh sách (phải)
         renderRoster(g, mx, my);
         // ---- thanh dưới
-        HudSkin.panel(g, M, height - M - BAR, width - M, height - M);
+        HudSkin.panel(g, M, height - M - BAR, width - M, height - M, 0xDC000000);
         if (settingsOpen) renderSettingsBack(g);
         super.render(g, mx, my, pt);
         for (int k = hits.size() - 1; k >= 0; k--) {
@@ -291,12 +291,12 @@ public class LobbyScreen extends Screen {
 
     private void renderSettingsBack(GuiGraphics g) {
         int pw = Math.min(width - 2 * M - 12, 250);
-        HudSkin.panel(g, M, bodyTop, M + pw + 12, bodyTop + 22 + 9 * 22 + 4);
+        HudSkin.panel(g, M, bodyTop, M + pw + 12, bodyTop + 22 + 9 * 22 + 4, 0xDC000000);
         g.drawString(font, Component.translatable("gui.aoe2.lobby.settings"), M + 6, bodyTop + 8, GOLD, false);
     }
 
     private void renderMap(GuiGraphics g, int mx, int my) {
-        HudSkin.panel(g, mapX, mapY, mapX + mapS, mapY + mapS);
+        HudSkin.panel(g, mapX, mapY, mapX + mapS, mapY + mapS, 0xDC000000);
         int inner = mapS - 8, ox = mapX + 4, oy = mapY + 4;
         if (textureLoc != null) {
             g.blit(textureLoc, ox, oy, inner, inner, 0.0F, 0.0F, PREVIEW, PREVIEW, PREVIEW, PREVIEW);
@@ -319,7 +319,7 @@ public class LobbyScreen extends Screen {
         }
         // thanh gợi ý: chọn vị trí -> chọn civ -> sẵn sàng -> chờ
         int hy = mapY + mapS + 4;
-        HudSkin.panel(g, mapX, hy, mapX + mapS, hy + HINT);
+        HudSkin.panel(g, mapX, hy, mapX + mapS, hy + HINT, 0xDC000000);
         int me = ClientMatch.mySlot;
         String key = view() ? "gui.aoe2.lobby.in_match" : locked() ? "gui.aoe2.lobby.hint.starting" : me < 0 ? "gui.aoe2.lobby.hint.pick"
                 : ClientMatch.civ[me] == -1 && !ClientMatch.ready[me] ? "gui.aoe2.lobby.hint.faction" : !ClientMatch.ready[me] ? "gui.aoe2.lobby.hint.ready" : "gui.aoe2.lobby.hint.wait";
@@ -328,7 +328,7 @@ public class LobbyScreen extends Screen {
     }
 
     private void renderRoster(GuiGraphics g, int mx, int my) {
-        HudSkin.panel(g, rosterX, rosterY, rosterX + rosterW, rosterY + listH);
+        HudSkin.panel(g, rosterX, rosterY, rosterX + rosterW, rosterY + listH, 0xDC000000);
         int vy0 = rosterY + 4, vy1 = rosterY + listH - 4;
         g.enableScissor(rosterX + 2, vy0, rosterX + rosterW - 2, vy1);
         int right = rosterX + rosterW - 8;
@@ -344,7 +344,7 @@ public class LobbyScreen extends Screen {
     }
 
     private void renderChat(GuiGraphics g) {
-        HudSkin.panel(g, rosterX, chatY, rosterX + rosterW, chatY + chatH);
+        HudSkin.panel(g, rosterX, chatY, rosterX + rosterW, chatY + chatH, 0xDC000000);
         Component title = Component.translatable("gui.aoe2.lobby.chat_title");
         g.drawString(font, title, rosterX + 8, chatY + 4, GOLD, false);
         int bx = rosterX + rosterW - 18;

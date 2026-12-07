@@ -36,7 +36,10 @@ public final class HudSkin {
     }
 
     /** v704: khung HUD GIỐNG HỆT thanh hotbar vanilla (như RoN): cắt chín mảnh từ ô hotbar trong widgets.png nên nền / viền chính là của hotbar của game. */
-    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
+    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) { panel(g, x0, y0, x1, y1, 0xA0000000); }      // v749: nền như RoN renderFrameWithBg(0xA0000000)
+
+    /** Nền tuỳ chọn (RoN: HUD 0xA0000000, phòng chờ MatchStartScreen BG_PANEL 0xDC000000). */
+    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1, int bg) {
         int w = x1 - x0, h = y1 - y0;
         if (w < 5 || h < 5) { g.fill(x0, y0, x1, y1, 0xA0000000); return; }
         final int b = 2, su = 21, sv = 1, ss = 20;                                    // ô hotbar nằm ở (21,1) cỡ 20x20, viền 2px
@@ -46,7 +49,7 @@ public final class HudSkin {
             for (int i = 0; i < 3; i++) {
                 int dw = xs[i + 1] - xs[i], dh = ys[j + 1] - ys[j];
                 if (dw <= 0 || dh <= 0) continue;
-                if (i == 1 && j == 1) { g.fill(xs[1], ys[1], xs[2], ys[2], 0xE6141210); continue; }      // v748: ruột khung là màu đặc: kéo giãn ô 16x16 của hotbar ra khung lớn thành các mảng vuông nhòe và xuyên thấu
+                if (i == 1 && j == 1) { g.fill(xs[1], ys[1], xs[2], ys[2], bg); continue; }      // v748: ruột khung là màu đặc: kéo giãn ô 16x16 của hotbar ra khung lớn thành các mảng vuông nhòe và xuyên thấu
                 g.blit(WIDGETS, xs[i], ys[j], dw, dh, us[i], vs[j], us[i + 1] - us[i], vs[j + 1] - vs[j], 256, 256);
             }
     }
