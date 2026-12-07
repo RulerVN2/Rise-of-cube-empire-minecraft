@@ -45,6 +45,12 @@ import java.util.UUID;
  * Làm việc quanh khối Work Area cùng loại của chủ rồi mang tài nguyên về Drop-off gần nhất.
  */
 public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
+    /** v734: dùng chung bản vá điều hướng kiểu RoN với lính (không tự tính lại đường khi có khối đổi). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level level) {
+        return new UnitNavigation(this, level);
+    }
+
     private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER =
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> DATA_PROFESSION =

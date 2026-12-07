@@ -221,6 +221,23 @@ public class AiGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ v734: điều hướng kiểu RoN: không tự tính lại khi khối đổi; đơn vị rộng xuống được bậc cao 2 block
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
+    public static void wideUnitDropsOffLedge(GameTestHelper h) {
+        arena(h, false);
+        for (int x = 4; x <= 12; x++) for (int z = 6; z <= 14; z++) for (int y = 1; y <= 2; y++)
+            h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-ledge".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AoeUnitEntity hog = h.spawn(ModEntities.UNITS.get(UnitType.HOGLIN).get(), new BlockPos(8, 3, 10));
+        hog.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(hog.getNavigation() instanceof com.aoe2mod.entity.UnitNavigation nav && !nav.shouldRecomputePath(hog.blockPosition()),
+                "lính phải dùng UnitNavigation và không tự tính lại đường khi khối đổi");
+        BlockPos dest = h.absolutePos(new BlockPos(26, 1, 10));
+        Formation.move(h.getLevel(), new ArrayList<>(List.of(hog)), Vec3.atCenterOf(dest));
+        h.succeedWhen(() -> h.assertTrue(Math.hypot(hog.getX() - dest.getX() - 0.5D, hog.getZ() - dest.getZ() - 0.5D) < 3.0D && hog.getY() < h.absolutePos(new BlockPos(0, 2, 0)).getY(),
+                "Hoglin chưa xuống khỏi bệ cao 2 block tới đích: " + hog.position()));
+    }
+
     // ------------------------------------------------------------------ v732: cưỡi kiểu RoN: Skeleton đi tới Spider cùng chủ rồi leo lên, ngồi đúng độ cao vanilla
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
     public static void mountLikeRoN(GameTestHelper h) {

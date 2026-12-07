@@ -150,7 +150,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
         UnitType u = getUnit();
-        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : super.createNavigation(level);
+        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : new UnitNavigation(this, level);      // v734: bản vá RoN
     }
 
     public UnitType getUnit() {
