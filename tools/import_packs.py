@@ -143,9 +143,11 @@ def to_1201(st):
     elif n.endswith("copper_grate") or n.endswith("chiseled_copper") or n.endswith("copper_bulb"):
         n = n.replace("copper_grate", "cut_copper").replace("chiseled_copper", "cut_copper").replace("copper_bulb", "cut_copper"); props = ""; sep = ""
     n = NEWER.get(n, n)
-    if props and n in DROP_PROPS:
-        kv = [p for p in props[:-1].split(",") if p.split("=")[0] not in DROP_PROPS[n]]
-        props = ",".join(kv) + "]"
+    drop = DROP_PROPS.get(n, set()) | ({"powered"} if n.endswith("_skull") or n.endswith("_head") else set())   # powered của đầu có từ 1.20.2
+    if props and drop:
+        kv = [p for p in props[:-1].split(",") if p.split("=")[0] not in drop]
+        props = ",".join(kv) + "]" if kv else ""
+        if not props: sep = ""
     return "minecraft:" + n + (sep + props if props else "")
 
 
