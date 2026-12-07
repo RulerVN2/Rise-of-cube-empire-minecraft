@@ -978,7 +978,7 @@ public class Aoe2GameTests {
         h.getLevel().addFreshEntity(a);
         // hàng lá chắn đường một mũi tên khác, đứng sau công trình
         var leaf = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
-        for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 3; dy++) h.getLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(hb.maxX + 6 + dx, hb.minY + 3 + dy, hb.getCenter().z), leaf);
+        for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 4; dy++) for (int dz = -1; dz <= 2; dz++) h.getLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(hb.maxX + 6 + dx, hb.minY + 2 + dy, hb.getCenter().z + dz), leaf);
         var b = new com.aoe2mod.entity.UnitArrow(com.aoe2mod.registry.ModEntities.UNIT_ARROW.get(), h.getLevel());
         b.setPos(hb.maxX + 3.0D, hb.minY + 4.5D, hb.getCenter().z + 0.5D);
         b.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
