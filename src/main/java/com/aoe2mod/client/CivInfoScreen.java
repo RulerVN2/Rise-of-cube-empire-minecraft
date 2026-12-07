@@ -25,13 +25,13 @@ import java.util.Set;
 public class CivInfoScreen extends Screen {
     private static final int SIDE = 104;            // v309: thanh chọn civ bên trái như màn hình chọn civ
     private final List<Button> civButtons = new ArrayList<>();
-    private static final int ICON = 16, GAP = 2, COLS = 3, PAD = 4;
+    private static final int ICON = 22, GAP = 2, COLS = 3, PAD = 4;      // v747: ô 22px như khung nút RoN (HudSkin.slot)
     private int W = 380, H = 250;          // v292: cỡ bảng theo màn hình (tối đa 720 x 420), cây công nghệ xếp thành thẻ như ảnh tech tree
     private static final AreaKind[] KINDS = {AreaKind.TOWN_CENTER, AreaKind.BARRACKS, AreaKind.STABLE, AreaKind.SIEGE_WORKSHOP,
             AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY};
 
     private record Cell(String iconId, Component name, boolean has, boolean unique) {}
-    private record Row(String building, List<List<Cell>> lines, List<Cell> techs) {}
+    private record Row(String building, List<Cell> items) {}
     private record Card(Row row, int x, int y, int w, int h) {}
     private final List<Card> cards = new ArrayList<>();
     private int cardsH;
@@ -107,29 +107,20 @@ public class CivInfoScreen extends Screen {
     private void buildRows() {
         rows.clear();
         for (AreaKind k : KINDS) {
-            List<List<Cell>> lines = new ArrayList<>();
-            java.util.Map<String, List<Cell>> tail = new java.util.HashMap<>();      // v303: id đơn vị cuối của mỗi dòng nâng cấp -> dòng đó
-            List<Cell> techs = new ArrayList<>();
+            List<Cell> items = new ArrayList<>();
             Set<String> seen = new LinkedHashSet<>();
+            String cid = civ != null ? civ.id : ClientTech.civ;
             for (TrainRecipe r : TrainRecipe.forKind(k)) {
-                if (!seen.add(r.id()) || r.id().equals("villager") && k != AreaKind.TOWN_CENTER || TrainRecipe.civBlocked(k, r.id(), civ != null ? civ.id : ClientTech.civ)) continue;
-                if (othersUnique(r.id())) continue;                          // v300: không liệt kê đơn vị unique của civ khác
-                List<Cell> ch = new ArrayList<>();
-                ch.add(new Cell(r.id(), com.aoe2mod.unit.UnitNames.of(r.id(), civ != null ? civ.id : ClientTech.civ), has(r.id()), unique(r.id())));
-                lines.add(ch);
-                tail.put(r.id(), ch);
+                if (!seen.add(r.id()) || r.id().equals("villager") && k != AreaKind.TOWN_CENTER || TrainRecipe.civBlocked(k, r.id(), cid)) continue;
+                if (!has(r.id())) continue;
+                items.add(new Cell(r.id(), com.aoe2mod.unit.UnitNames.of(r.id(), cid), true, false));
             }
-            for (Tech t : Techs.forBuilding(k)) {
-                if (t.isAge() || !seen.add(t.id()) || othersUnique(t.id())) continue;   // v300: ẩn tech / nâng cấp unique của civ khác
-                if (t.isUpgrade() && UnitStatsHasIcon(t.to())) {
-                    List<Cell> ch = tail.remove(t.from());
-                    if (ch == null) { ch = new ArrayList<>(); lines.add(ch); }
-                    ch.add(new Cell(t.to(), Component.translatable("entity.aoe2." + t.to()), has(t.id()), unique(t.id())));
-                    tail.put(t.to(), ch);
-                }
-                else techs.add(new Cell("tech/" + t.id(), Component.translatable("tech.aoe2." + t.id()), has(t.id()), unique(t.id())));
+            for (Tech t : Techs.forBuilding(k)) {         // v747: chỉ icon phẳng: bản nâng cấp đơn vị và công nghệ cùng một dãy ô, không mũi tên / viền màu
+                if (t.isAge() || !seen.add(t.id()) || !has(t.id())) continue;
+                if (t.isUpgrade() && UnitStatsHasIcon(t.to())) items.add(new Cell(t.to(), Component.translatable("entity.aoe2." + t.to()), true, false));
+                else items.add(new Cell("tech/" + t.id(), Component.translatable("tech.aoe2." + t.id()), true, false));
             }
-            if (!lines.isEmpty() || !techs.isEmpty()) rows.add(new Row(buildingId(k), lines, techs));
+            if (!items.isEmpty()) rows.add(new Row(buildingId(k), items));
         }
     }
 
@@ -138,46 +129,11 @@ public class CivInfoScreen extends Screen {
     private int listTop() { return (height - H) / 2 + 50; }
     private int listBottom() { return (height - H) / 2 + H - 16; }
 
-    /** Mục chỉ civ này có (mọi civ khác đều thiếu): viền vàng + sao như ảnh cây công nghệ. */
-    private boolean unique(String id) {
-        if (civ == null || !civ.has(id)) return false;
-        boolean any = false;
-        for (Civ o : Civ.values()) {
-            if (o == civ) continue;
-            if (o.has(id)) return false;
-            any = true;
-        }
-        return any;
-    }
-
-    /** Mục mà civ này thiếu nhưng đúng một civ khác có (unit / tech unique của civ đó): không hiện trong bảng. */
-    private boolean othersUnique(String id) {
-        if (civ == null || civ.has(id)) return false;
-        int n = 0;
-        for (Civ o : Civ.values()) if (o != civ && o.has(id)) n++;
-        return n == 1;
-    }
-
-    private static final int STEP = ICON + GAP + 4;          // một nấc dòng nâng cấp: icon + khoảng trống cho mũi tên chỉ xuống
-
-    /** Chiều cao phần đơn vị: các dòng nâng cấp là cột dọc (thấp nhất ở trên, cao nhất ở dưới), xếp cạnh nhau theo từng dải `cols` cột. */
-    private int linesHeight(Row r, int cols) {
-        int h = 0;
-        for (int i = 0; i < r.lines.size(); i += cols) {
-            int mx = 0;
-            for (int k = i; k < Math.min(r.lines.size(), i + cols); k++) mx = Math.max(mx, r.lines.get(k).size());
-            h += mx * STEP;
-        }
-        return h;
-    }
-
     private int cardW() { return (W - SIDE - 16 - (COLS - 1) * 6) / COLS; }
     private int cardCols() { return Math.max(1, (cardW() - 2 * PAD) / (ICON + GAP)); }
 
     private int cardHeight(Row r, int cols) {
-        int uh = linesHeight(r, cols);
-        int tr = r.techs.isEmpty() ? 0 : (r.techs.size() + cols - 1) / cols;
-        return 14 + uh + tr * (ICON + GAP) + (uh > 0 && tr > 0 ? 3 : 0) + PAD;
+        return 16 + ((r.items.size() + cols - 1) / cols) * (ICON + GAP) + PAD;
     }
 
     /** Xếp các thẻ công trình thành COLS cột (thẻ mới vào cột đang thấp nhất), như bố cục ảnh cây công nghệ. */
@@ -201,8 +157,7 @@ public class CivInfoScreen extends Screen {
         renderBackground(g);
         int left = (width - W) / 2, top = (height - H) / 2;
         HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: nền kiểu vanilla
-        g.fill(left + 4, top + 4, left + W - 4, top + 24, 0x66000000);
-        if (civ == null) {
+                if (civ == null) {
             g.drawCenteredString(font, Component.translatable("gui.aoe2.civinfo.none"), left + W / 2, top + 12, 0xFFE9C46A);
             super.render(g, mx, my, pt);
             return;
@@ -241,28 +196,24 @@ public class CivInfoScreen extends Screen {
             for (Card cd : cards) {
                 int x = ox + cd.x, y = oy + cd.y;
                 if (y + cd.h < listTop() || y > listBottom()) continue;
-                g.fill(x, y, x + cd.w, y + cd.h, 0xFF50507A);
-                g.fill(x + 1, y + 1, x + cd.w - 1, y + cd.h - 1, 0xFF1C1C2E);
-                if (!VanillaIcons.drawBuilding(g, cd.row.building, x + PAD, y + 2, 10))
-                    g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD, y + 2, 10, 10, 0, 0, 64, 64, 64, 64);
-                g.drawString(font, com.aoe2mod.building.BuildingNames.of(cd.row.building, civ != null ? civ.id : ClientTech.civ), x + PAD + 13, y + 3, 0xFFE9C46A, false);
-                int cy = y + 14;
-                Cell h1 = drawLines(g, cd.row, x + PAD, cy, cols, mx, my);
-                int uh = linesHeight(cd.row, cols);
-                Cell h2 = drawCells(g, cd.row.techs, x + PAD, cy + uh + (uh > 0 ? 3 : 0), cols, mx, my);
-                if (h1 != null) hover = h1;
+                g.fill(x, y, x + cd.w, y + cd.h, 0xFF15110D);
+                g.renderOutline(x, y, cd.w, cd.h, 0xFF5B4B33);
+                HudSkin.slot(g, x + PAD, y + 2, 12, false);
+                if (!VanillaIcons.drawBuilding(g, cd.row.building, x + PAD + 2, y + 4, 8))
+                    g.blit(new ResourceLocation("aoe2", "textures/gui/building/" + cd.row.building + ".png"), x + PAD + 2, y + 4, 8, 8, 0, 0, 64, 64, 64, 64);
+                g.drawString(font, com.aoe2mod.building.BuildingNames.of(cd.row.building, civ != null ? civ.id : ClientTech.civ), x + PAD + 16, y + 5, 0xFFE9C46A, false);
+                Cell h2 = drawCells(g, cd.row.items, x + PAD, y + 16, cols, mx, my);
                 if (h2 != null) hover = h2;
             }
             g.disableScissor();
             ScrollTip.bar(g, left + W - 8, listTop(), listBottom() - 2, scroll, maxScroll, viewH);
-            g.drawString(font, Component.translatable("gui.aoe2.civinfo.legend"), cl + 6, top + H - 13, 0xFF9A9AAA, false);
         }
         super.render(g, mx, my, pt);
         Civ[] allCivs = Civ.values();
         for (int i = 0; i < allCivs.length; i++) VanillaIcons.drawCivIcon(g, allCivs[i], left + 10, top + 30 + i * 22 + 2, 16);
         if (hover != null) {
             java.util.List<Component> tip = new ArrayList<>();
-            tip.add(hover.name.copy().withStyle(hover.unique ? net.minecraft.ChatFormatting.GOLD : hover.has ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED));
+            tip.add(hover.name.copy().withStyle(net.minecraft.ChatFormatting.GOLD));
             if (hover.iconId.startsWith("tech/")) {                                     // công nghệ: giá + mô tả
                 com.aoe2mod.tech.Tech t = Techs.byId(hover.iconId.substring(5));
                 if (t != null) {
@@ -273,74 +224,21 @@ public class CivInfoScreen extends Screen {
             } else {
                 tip.addAll(UnitStats.recipeStats(hover.iconId));                       // máu, tấn công, giáp, tốc độ, tầm...
             }
-            if (!hover.has) tip.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));
             ScrollTip.render(g, font, tip, mx, my, width, height);
         }
     }
 
-    /** Vẽ các dòng nâng cấp: mỗi dòng một cột, thấp nhất ở trên, mũi tên chỉ xuống tới cấp kế (như bảng công nghệ AoE2). */
-    private Cell drawLines(GuiGraphics g, Row r, int x, int y, int cols, int mx, int my) {
-        Cell hover = null;
-        int by = y;
-        for (int i = 0; i < r.lines.size(); i += cols) {
-            int maxLen = 0;
-            for (int k = i; k < Math.min(r.lines.size(), i + cols); k++) {
-                List<Cell> ch = r.lines.get(k);
-                maxLen = Math.max(maxLen, ch.size());
-                int cx = x + (k - i) * (ICON + GAP);
-                for (int j = 0; j < ch.size(); j++) {
-                    int cy = by + j * STEP;
-                    Cell c = drawCell(g, ch.get(j), cx, cy, mx, my);
-                    if (c != null) hover = c;
-                    if (j + 1 < ch.size()) {                                          // mũi tên chỉ xuống
-                        int ax = cx + ICON / 2, ay = cy + ICON + 1;
-                        int col = ch.get(j + 1).has ? 0xFFE9C46A : 0xFF6A6A80;
-                        g.fill(ax, ay, ax + 1, ay + 2, col);
-                        g.fill(ax - 2, ay + 2, ax + 3, ay + 3, col);
-                        g.fill(ax - 1, ay + 3, ax + 2, ay + 4, col);
-                        g.fill(ax, ay + 4, ax + 1, ay + 5, col);
-                    }
-                }
-            }
-            by += maxLen * STEP;
-        }
-        return hover;
-    }
-
-    /** Vẽ một ô (viền theo trạng thái, X đỏ nếu thiếu, sao nếu unique); trả ô nếu đang rê chuột vào. */
-    private Cell drawCell(GuiGraphics g, Cell c, int cx, int cy, int mx, int my) {
-        int frame = c.unique ? 0xFFF2C14E : c.has ? 0xFF3FA84A : 0xFFB03030;
-        g.fill(cx - 1, cy - 1, cx + ICON + 1, cy + ICON + 1, frame);
-        UnitStats.drawIcon(g, c.iconId, cx, cy, ICON);
-        if (!c.has) {
-            g.fill(cx, cy, cx + ICON, cy + ICON, 0xAA301010);
-            for (int d = 2; d < ICON - 2; d++) {
-                g.fill(cx + d, cy + d, cx + d + 1, cy + d + 1, 0xFFE04040);
-                g.fill(cx + ICON - 1 - d, cy + d, cx + ICON - d, cy + d + 1, 0xFFE04040);
-            }
-        }
-        if (c.unique) g.drawString(font, "\u2605", cx + ICON - 6, cy - 3, 0xFFF2C14E, true);
-        return mx >= cx && mx < cx + ICON && my >= cy && my < cy + ICON && my >= listTop() && my < listBottom() ? c : null;
-    }
-
-    /** Vẽ một dãy biểu tượng từ (x, y) xuống nhiều hàng; trả ô đang được rê chuột (hoặc null). */
+    /** Vẽ một dãy ô kiểu HUD (khung HudSkin.slot, icon lùi 3/22 như nút RoN); trả ô đang được rê chuột (hoặc null). */
     private Cell drawCells(GuiGraphics g, List<Cell> cells, int x, int y, int cols, int mx, int my) {
         Cell hover = null;
+        int in = Math.round(ICON * 3F / 22F);
         for (int i = 0; i < cells.size(); i++) {
             Cell c = cells.get(i);
             int cx = x + (i % cols) * (ICON + GAP), cy = y + (i / cols) * (ICON + GAP);
-            int frame = c.unique ? 0xFFF2C14E : c.has ? 0xFF3FA84A : 0xFFB03030;
-            g.fill(cx - 1, cy - 1, cx + ICON + 1, cy + ICON + 1, frame);
-            UnitStats.drawIcon(g, c.iconId, cx, cy, ICON);
-            if (!c.has) {                                                           // thiếu: mờ + dấu X đỏ
-                g.fill(cx, cy, cx + ICON, cy + ICON, 0xAA301010);
-                for (int d = 2; d < ICON - 2; d++) {
-                    g.fill(cx + d, cy + d, cx + d + 1, cy + d + 1, 0xFFE04040);
-                    g.fill(cx + ICON - 1 - d, cy + d, cx + ICON - d, cy + d + 1, 0xFFE04040);
-                }
-            }
-            if (c.unique) g.drawString(font, "\u2605", cx + ICON - 6, cy - 3, 0xFFF2C14E, true);   // sao vàng
-            if (mx >= cx && mx < cx + ICON && my >= cy && my < cy + ICON && my >= listTop() && my < listBottom()) hover = c;
+            boolean hov = mx >= cx && mx < cx + ICON && my >= cy && my < cy + ICON && my >= listTop() && my < listBottom();
+            HudSkin.slot(g, cx, cy, ICON, hov);
+            UnitStats.drawIcon(g, c.iconId, cx + in, cy + in, ICON - 2 * in);
+            if (hov) hover = c;
         }
         return hover;
     }

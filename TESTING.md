@@ -3185,3 +3185,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v746
 - Nút Idle Villager dùng mặt Villager của civ đang chơi thay icon cũ (chưa xem trong game, chỉ CI).
+
+## v747 — Bảng thông tin faction kiểu HUD
+- CivInfoScreen: bỏ kiểu AoE2 (viền xanh/đỏ/vàng, sao, mũi tên nâng cấp, ô X đỏ); chỉ còn ô icon dùng HudSkin.slot 22px như nút RoN, nhóm theo công trình, chỉ hiện đơn vị/tech civ có. Tooltip giữ nguyên chỉ số. Chưa xem trong game, chỉ CI.
