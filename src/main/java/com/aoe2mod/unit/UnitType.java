@@ -39,6 +39,7 @@ public enum UnitType {
     STRAY("stray", "minecraft:bow", null, "", Style.BOW, 14D, 0.28D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     STRAY_GOAT("stray_goat", "minecraft:bow", null, "", Style.BOW, 20D, 0.33D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.9F, 2.1F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     WINDCALLER("windcaller", "minecraft:feather", null, "", Style.MAGIC, 32D, 0.28D, 60, 3.6D, 1.6F, 2F, 0x7FB3C8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "mage"),
+    WIZARD("wizard", "minecraft:blaze_rod", null, "", Style.MAGIC, 28D, 0.26D, 50, 3.2D, 1.6F, 2F, 0x2F4FA8, 0xE8E4D4, false, "", 0.6F, 1.9F, 0, 0, 0F, 0F, 0F, "mage"),
     WITHER_SKELETON("wither_skeleton", "minecraft:stone_sword", null, "", Style.NONE, 34D, 0.28D, 0, 0D, 0F, 0F, 0x1C1C1C, 0xE8E4D4, false, "", 0.7F, 2.4F, 0, 0, 0F, 0F, 0F, "infantry"),
     BLAZE("blaze", "", null, "", Style.CANNON, 24D, 0.28D, 16, 2.6D, 2.6F, 3F, 0xF5A300, 0xE8E4D4, false, "", 0.6F, 1.8F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     GHAST("ghast", "", null, "", Style.CANNON, 50D, 0.16D, 24, 7.0D, 3.6F, 2F, 0xF2F2F2, 0xE8E4D4, false, "", 4.0F, 4.0F, 0, 0, 0F, 0F, 0F, "air", "flyer"),

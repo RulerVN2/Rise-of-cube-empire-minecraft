@@ -97,7 +97,7 @@ public final class VanillaIcons {
         BUILDING.put("swamp_nest", Items.SLIME_BLOCK);
         BUILDING.put("palisade_gate", Items.OAK_FENCE_GATE); BUILDING.put("stone_gate", Items.IRON_BLOCK);
 
-        HUMAN_UNIT.put("swordman", Items.IRON_SWORD); HUMAN_UNIT.put("field_medic", Items.GOLDEN_APPLE);
+        HUMAN_UNIT.put("swordman", Items.IRON_SWORD); HUMAN_UNIT.put("field_medic", Items.GOLDEN_APPLE); HUMAN_UNIT.put("wizard", Items.BLAZE_ROD);
         HUMAN_UNIT.put("militia", Items.STONE_SWORD);     HUMAN_UNIT.put("man_at_arms", Items.IRON_SWORD);
         HUMAN_UNIT.put("long_swordsman", Items.DIAMOND_SWORD);
         HUMAN_UNIT.put("knight", Items.IRON_HORSE_ARMOR); HUMAN_UNIT.put("cavalier", Items.GOLDEN_HORSE_ARMOR);
@@ -253,6 +253,7 @@ public final class VanillaIcons {
         FACE_HUMAN.put("ashigaru", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
+        FACE_HUMAN.put("wizard", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.BLAZE_ROD));   // v795
         for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
         FACE_HUMAN.put("llama", vanilla("llama/creamy", Kind.LLAMA, 128, 64, Items.LEAD));          // v679: mặt Llama (mắt + mõm + tai)
         FACE_HUMAN.put("wolf", vanilla("wolf/wolf", Kind.WOLF, 64, 32, null));       // v664

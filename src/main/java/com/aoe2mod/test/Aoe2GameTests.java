@@ -1773,6 +1773,18 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v795: Wizard (Villager caster, Academy): Human only, ranged magic, model + texture ship with the mod. */
+    @GameTest(template = EMPTY)
+    public static void wizardRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("human").has("wizard") && !com.aoe2mod.civ.Civ.byId("nomad").has("wizard") && !com.aoe2mod.civ.Civ.byId("horde").has("wizard") && !com.aoe2mod.civ.Civ.byId("nether").has("wizard"), "Wizard is Villager only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.UNIVERSITY, "wizard") != null, "Academy trains the Wizard");
+        var st = com.aoe2mod.unit.Balance.of("wizard");
+        h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.MAGIC, "Balance Wizard");
+        h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/wizard.json") != null && Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/wizard.png") != null, "missing Wizard model or texture");
+        h.assertTrue(h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.WIZARD).get(), new BlockPos(8, 1, 4)) != null, "Wizard spawns");
+        h.succeed();
+    }
+
     /** v794: Windcaller (Illager, Shaman Hut): magic bolts that push the target back; Evoker already exists as the Summoner. */
     @GameTest(template = EMPTY)
     public static void windcallerRules(GameTestHelper h) {

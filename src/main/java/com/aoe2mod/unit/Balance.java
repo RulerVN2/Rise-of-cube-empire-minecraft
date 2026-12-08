@@ -62,6 +62,7 @@ public final class Balance {
         s("raider", 125, 15, 2, 20, 0, 24, 0.32, Atk.NORMAL, 2.3, 24, 0,  Arm.LIGHT, 1);
         s("crossbowman", 110, 80, 2, 32, 1, 19, 0.27, Atk.PIERCE, 3.4, 30, 22, Arm.MEDIUM, 0);
         s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.9, 30, 20, Arm.MEDIUM, 0);
+        s("wizard",         180, 40, 3, 32, 0, 28, 0.26, Atk.MAGIC,  3.2, 50, 20, Arm.UNARMORED, 0);   // v795: Villager caster (Academy): ranged magic, strong against heavy armour
         s("windcaller",     200, 60, 3, 35, 0, 32, 0.28, Atk.MAGIC,  3.6, 60, 22, Arm.UNARMORED, 0);   // v793: RoN Windcaller (illusioner-style caster): slow magic bolts that push the target back
         s("summoner", 140, 20, 2, 28, 2, 22, 0.25, Atk.MAGIC,  2.4, 30, 0,  Arm.UNARMORED, 0);
         // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn

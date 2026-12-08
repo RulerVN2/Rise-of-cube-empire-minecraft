@@ -95,7 +95,7 @@ def main():
         tracks = {}
         for key, an in a["animators"].items():
             bn = an.get("name") or byuuid.get(key)
-            for kf in an["keyframes"]:
+            for kf in an.get("keyframes", []):
                 dp = kf["data_points"][0]
                 tracks.setdefault(bn, {}).setdefault(kf["channel"], []).append([r3(kf["time"]), r3(num(dp.get("x"))), r3(num(dp.get("y"))), r3(num(dp.get("z")))])
         for t in tracks.values():

@@ -3385,3 +3385,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Not done from RoN: flying toggle, Evoker fang lines / Vex research.
 - To check in game: Shaman Hut shows Windcaller next to Evoker, bolt trail visible, knockback strength feels fine, Illusioner texture displays on the Illager frame, button icon.
 - New game test `windcallerRules`.
+
+## v795 — Villager Wizard (Wizard Npc model) at the Academy (NOT RUN IN GAME)
+- New Villager (Human) unit `wizard`: 28 HP, speed 0.26, 3 pop, 180 gold + 40 wood, 32 s, magic bolt 3.2 every 2.5 s, range 20, unarmoured; trained at the Academy (University slot, the Illager Shaman Hut and Horde Ritual Circle do not get it). Same bolt pipeline as the Windcaller (no knockback).
+- Model: "Wizard Npc" by @phillay (CC BY, AI-used) through `BbEntityModel`; clips idle / walk / attack / cast / death (cast loops while it has a target). Scale 0.62 (about 1.8 blocks plus the hat). Previewed only with the software renderer (rest pose looks right); nothing seen in game.
+- To check in game: Academy shows Wizard, model size and facing, cast / attack / walk clips look sane, bolt visible, team ring, name and icon (icon is the villager face with a blaze rod for now).
+- New game test `wizardRules`.

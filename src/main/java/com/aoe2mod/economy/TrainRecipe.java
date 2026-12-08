@@ -34,7 +34,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
     /** v789: Illager: Shaman Hut (University) huấn luyện Summoner (trước ở War Camp). RoN Evoker chưa có trong mod, Summoner là bản thay thế. */
-    public static final List<TrainRecipe> UNIVERSITY = List.of(b("summoner"), b("windcaller"));
+    public static final List<TrainRecipe> UNIVERSITY = List.of(b("summoner"), b("windcaller"), b("wizard"));
     /** v788: Iron Golem của Villager luyện ở Blacksmith (trước ở Siege Workshop). */
     public static final List<TrainRecipe> BLACKSMITH = List.of(b("iron_golem"));
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
