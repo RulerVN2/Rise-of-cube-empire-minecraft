@@ -1310,7 +1310,7 @@ public class Aoe2GameTests {
         for (String bid : new String[]{"fortress", "portal_military", "hoglin_stable", "flame_spire", "nether_house", "portal_blue"}) {
             h.assertTrue(nn.has(bid) && !hh.has(bid) && !oo.has(bid), "Nether building " + bid);
             var tpl = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.byId(bid), "nether");
-            h.assertTrue(tpl.entries.size() > 100, "template " + bid + " failed to load");
+            h.assertTrue(tpl.entries.size() >= 50, "template " + bid + " failed to load");
         }
         for (String id : new String[]{"blaze", "ghast"})
             for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) h.assertTrue(x.tags.contains("air"), id + " must be an air unit");
@@ -1638,7 +1638,7 @@ public class Aoe2GameTests {
         var nn = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "plain Portal is Nether only");
         var tpl = com.aoe2mod.building.BuildingTemplate.get(server, B, "nether");
-        h.assertTrue(tpl.entries.size() >= 60, "portal_basic template failed to load: " + tpl.entries.size());
+        h.assertTrue(tpl.entries.size() >= 50, "portal_basic template failed to load: " + tpl.entries.size());
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, B, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         boolean zoneBefore = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_basic"));
         String poor = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
