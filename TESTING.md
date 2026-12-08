@@ -3246,3 +3246,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - CREDITS.md rewritten in English with the fan-made / RoN-as-foundation statement; new README.md.
 - All player-visible and log strings translated to English (objectives HUD, scenario messages, commands, portrait tool, campaign / villager logs, GameTest messages). melee_poses.json notes translated.
 - Code comments and the design docs under docs/ are still partly Vietnamese (not shown in game).
+
+## v759 — Subtitle
+- Kept the name "Rise of Cubic Empire"; added the subtitle "An unofficial, fan-made expansion for Reign of Nether" to README, CREDITS and the mod description (mods.toml via gradle.properties).

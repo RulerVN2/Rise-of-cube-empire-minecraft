@@ -1,5 +1,7 @@
 # Credits
 
+*Rise of Cubic Empire: an unofficial, fan-made expansion for Reign of Nether.*
+
 Rise of Cubic Empire is an **unofficial, fan-made expansion** of [Reign of Nether](https://github.com/SoLegendary/reignofnether) (RoN, by SoLegendary; 1.20.1 port by Goodbird), and is not affiliated with or endorsed by its author. The camera, HUD, lobby and build-menu layout, and the RTS feel follow RoN's design. The factions, buildings, units, tech tree, scenarios and campaign are this mod's own work.
 
 This mod is released under the **GNU General Public License v3.0** (see `LICENSE`).

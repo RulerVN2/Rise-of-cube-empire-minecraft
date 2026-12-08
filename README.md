@@ -1,6 +1,8 @@
 # Rise of Cubic Empire
 
-An unofficial, fan-made expansion of [Reign of Nether](https://github.com/SoLegendary/reignofnether) for Minecraft Forge 1.20.1 (mod id `aoe2`). Think of the relationship the way Mental Omega relates to Yuri's Revenge: it builds on the original's foundation and grows into its own game.
+*An unofficial, fan-made expansion for Reign of Nether.*
+
+A Minecraft Forge 1.20.1 expansion of [Reign of Nether](https://github.com/SoLegendary/reignofnether) (mod id `aoe2`). Think of the relationship the way Mental Omega relates to Yuri's Revenge: it builds on the original's foundation and grows into its own game.
 
 This project is **not affiliated with or endorsed by** the author of Reign of Nether.
 
