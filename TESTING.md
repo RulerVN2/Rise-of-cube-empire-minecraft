@@ -3235,3 +3235,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bị đánh: mỗi khối rụng có 20% nổ nhỏ (chỉ hạt + âm thanh, không phá địa hình, không làm đau lính); dưới 75% máu có thêm lửa.
 - Sập: nổ rải theo khung (x chẵn, z lẻ, tối đa 14 vụ) thay vì chỉ một vụ lớn ở tâm; vẫn giữ vụ nổ lớn ở giữa.
 - Chưa chạy trong game, chỉ CI. Cần xem: có quá chói / giật khi nhiều nhà bị đánh cùng lúc không.
+
+## v757 — Nổ thật như RoN (không đau lính)
+- Thay hạt giả bằng level.explode thật (không người gây nổ, BlockInteraction NONE): bị đánh bán kính 2.0 (20%/khối, tối đa 2 vụ mỗi đòn, lửa khi <75% máu); sập bán kính 1.0 tối đa 14 vụ ở cột x chẵn z lẻ, không lửa.
+- BuildingHealth.onBuildingBlast (ExplosionEvent.Detonate) xoá thực thể + khối bị ảnh hưởng, chỉ với vụ nổ do BuildingHealth gây ra (cờ inBuildingBlast), nên nổ của nguồn khác không bị ảnh hưởng.
+- Khác RoN: sập dùng NONE thay vì TNT để không phá địa hình / nhà bên cạnh và không rơi vật phẩm.
+- Cần xem trong game: lính đứng cạnh có thật sự không mất máu / không bị hất; lửa có lan sang nhà bên cạnh không.

@@ -25,6 +25,7 @@ import java.util.UUID;
  * (xóa mọi khối trong vùng chiếm, rồi lõi). Chỉ công trình của người chơi mà chủ của đòn đánh đã đặt là ENEMY (menu ngoại giao) mới bị đánh.
  * Máu theo data.json của AoE2 (DE).
  */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = com.aoe2mod.Aoe2Mod.MODID)
 public final class BuildingHealth {
     private BuildingHealth() {}
 
@@ -228,7 +229,7 @@ public final class BuildingHealth {
         if (k <= 0) return;
         be.blockDebt -= k;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        int removed = 0;
+        int removed = 0, blastsLeft = 2;      // tối đa 2 vụ nổ mỗi lần trúng đòn để máy khỏi giật khi bị công thành
         for (int tries = 0; tries < k * 40 + 40 && removed < k; tries++) {
             int x = (int) Math.floor(box.minX + level.random.nextDouble() * box.getXsize());
             int z = (int) Math.floor(box.minZ + level.random.nextDouble() * box.getZsize());
@@ -240,16 +241,33 @@ public final class BuildingHealth {
             if (be.lostPos.size() < 4000) { be.lostPos.add(p.immutable()); be.lostState.add(st); }      // v684: nhớ để dân sửa dựng lại
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
             removed++;
-            if (level.random.nextFloat() < 0.2F) blast(level, x + 0.5D, y + 0.5D, z + 0.5D, false, be.getHp() / Math.max(1F, be.getMaxHp()) < 0.75F);
+            if (blastsLeft > 0 && level.random.nextFloat() < 0.2F) {      // RoN explodeChance 0.2, bán kính 2.0, lửa khi dưới 75%\n                blastsLeft--;\n                blast(level, x + 0.5D, y + 0.5D, z + 0.5D, 2.0F, be.getHp() / Math.max(1F, be.getMaxHp()) < 0.75F);\n            }
         }
     }
 
-    /** v756 (như RoN onBlockBreak): nổ nhỏ không phá địa hình / không làm đau lính, kèm lửa khi công trình còn dưới 75% máu. */
-    private static void blast(ServerLevel level, double x, double y, double z, boolean big, boolean fire) {
-        level.sendParticles(big ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 4, 0.4D, 0.4D, 0.4D, 0.02D);
-        if (fire) level.sendParticles(ParticleTypes.FLAME, x, y, z, 8, 0.4D, 0.4D, 0.4D, 0.04D);
-        level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, big ? 1.5F : 0.6F, 1.0F + level.random.nextFloat() * 0.4F);
+    /** Đang trong vụ nổ do công trình gây ra (explode chạy đồng bộ, Detonate bắn ngay trong lời gọi). */
+    private static boolean inBuildingBlast = false;
+
+    /**
+     * v757 (như RoN onBlockBreak / destroy): nổ THẬT (hạt, âm thanh, lửa) nhưng không có người gây nổ, không phá địa hình
+     * (Explosion.BlockInteraction NONE) và onBuildingBlast xoá danh sách thực thể trúng nổ nên không ai bị đau / hất văng.
+     */
+    private static void blast(ServerLevel level, double x, double y, double z, float radius, boolean fire) {
+        inBuildingBlast = true;
+        try {
+            level.explode(null, null, null, x, y, z, radius, fire, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        } finally {
+            inBuildingBlast = false;
+        }
+    }
+
+    /** Vụ nổ của công trình: bỏ mọi thực thể (lính, vật phẩm...) khỏi danh sách bị ảnh hưởng, như RoN BuildingServerEvents.onExplosion. */
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onBuildingBlast(net.minecraftforge.event.level.ExplosionEvent.Detonate evt) {
+        if (inBuildingBlast) {
+            evt.getAffectedEntities().clear();
+            evt.getAffectedBlocks().clear();
+        }
     }
 
     /** Công trình còn thiếu khối hoặc chưa đầy máu thì sửa được. */
@@ -348,7 +366,7 @@ public final class BuildingHealth {
                         BlockState st = level.getBlockState(p);
                         if (st.isAir() || st.is(Blocks.BEDROCK) || p.equals(core)) continue;
                         if (blasts < 14 && (x & 1) == 0 && (z & 1) == 1 && level.random.nextInt(18) == 0) {      // v756 như RoN: nổ rải theo khung (x chẵn, z lẻ)
-                            blast(level, x + 0.5D, y + 0.5D, z + 0.5D, false, true);
+                            blast(level, x + 0.5D, y + 0.5D, z + 0.5D, 1.0F, false);
                             blasts++;
                         }
                         if (level.random.nextInt(14) == 0) {
