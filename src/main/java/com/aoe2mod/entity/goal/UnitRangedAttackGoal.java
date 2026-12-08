@@ -188,7 +188,8 @@ public class UnitRangedAttackGoal extends Goal {
             // v125: bỏ knockback của đạn đại bác (lính không bị hất lùi)
         }
         proj.pickup = AbstractArrow.Pickup.DISALLOWED;
-        if (type.style == UnitType.Style.MAGIC) proj.setCritArrow(true);                 // v793: Windcaller: luồng gió sáng (vệt crit) thay mũi tên
+        if (type.id.equals("wizard")) proj.setSecondsOnFire(5);                         // v796: Wizard bắn quả cầu lửa: mục tiêu trúng đòn bị đốt
+        else if (type.style == UnitType.Style.MAGIC) proj.setCritArrow(true);                 // v793: Windcaller: luồng gió sáng (vệt crit) thay mũi tên
         double dx = target.getX() - unit.getX();
         double dy = target.getEyeY() - 1.1D - proj.getY();
         double dz = target.getZ() - unit.getZ();
@@ -211,7 +212,7 @@ public class UnitRangedAttackGoal extends Goal {
             case CANNON -> com.aoe2mod.registry.ModSounds.gunFire(type.id);
             case CROSSBOW -> SoundEvents.CROSSBOW_SHOOT;
             case JAVELIN, AXE -> SoundEvents.TRIDENT_THROW;
-            case MAGIC -> SoundEvents.ILLUSIONER_CAST_SPELL;
+            case MAGIC -> type.id.equals("wizard") ? SoundEvents.BLAZE_SHOOT : SoundEvents.ILLUSIONER_CAST_SPELL;
             default -> SoundEvents.ARROW_SHOOT;
         };
         unit.playSound(sound, type.style == UnitType.Style.CANNON ? 0.9F : 1.0F,

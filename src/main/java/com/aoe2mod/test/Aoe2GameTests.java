@@ -1781,8 +1781,19 @@ public class Aoe2GameTests {
         var st = com.aoe2mod.unit.Balance.of("wizard");
         h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.MAGIC, "Balance Wizard");
         h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/wizard.json") != null && Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/wizard.png") != null, "missing Wizard model or texture");
-        h.assertTrue(h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.WIZARD).get(), new BlockPos(8, 1, 4)) != null, "Wizard spawns");
-        h.succeed();
+        var wiz = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.WIZARD).get(), new BlockPos(8, 1, 4));
+        java.util.UUID own = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        wiz.adoptScenario(own, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); wiz.setNoAi(true);
+        var ally = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(6, 1, 4));
+        ally.adoptScenario(own, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); ally.setNoAi(true);
+        ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 600, 0));
+        ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 600, 1));
+        ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 600, 0));
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(!ally.hasEffect(net.minecraft.world.effect.MobEffects.POISON) && !ally.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Wizard must cleanse harmful effects from allies");
+            h.assertTrue(ally.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST), "Wizard must keep helpful effects");
+            h.succeed();
+        });
     }
 
     /** v794: Windcaller (Illager, Shaman Hut): magic bolts that push the target back; Evoker already exists as the Summoner. */

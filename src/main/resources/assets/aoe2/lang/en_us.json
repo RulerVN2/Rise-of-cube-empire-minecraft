@@ -1592,7 +1592,7 @@
   "entity.aoe2.wizard": "Wizard",
   "item.aoe2.wizard_spawn_egg": "Wizard Spawn Egg",
   "item.aoe2.wizard_summon_card": "Wizard Summon Card",
-  "unit.aoe2.info.wizard.desc": "Villager spellcaster with a purple-crystal staff: casts magic bolts from range that melt heavy armor. Frail.",
+  "unit.aoe2.info.wizard.desc": "Villager spellcaster with a purple-crystal staff: throws fire bolts from range that set targets ablaze, and every 2 seconds cleanses harmful effects (poison, slowness, fire...) from itself and allies within 7 blocks. Frail.",
   "unit.aoe2.info.wizard.strong": "Heavy armor (Swordmen, Cavalry, Iron Golems, Zombie Brutes)",
   "unit.aoe2.info.wizard.weak": "Pierce attacks (Crossbowmen, Musketeers), fast melee",
   "unit.aoe2.info.wizard.up": "Trained at the Academy.",

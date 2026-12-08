@@ -3391,3 +3391,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Model: "Wizard Npc" by @phillay (CC BY, AI-used) through `BbEntityModel`; clips idle / walk / attack / cast / death (cast loops while it has a target). Scale 0.62 (about 1.8 blocks plus the hat). Previewed only with the software renderer (rest pose looks right); nothing seen in game.
 - To check in game: Academy shows Wizard, model size and facing, cast / attack / walk clips look sane, bolt visible, team ring, name and icon (icon is the villager face with a blaze rod for now).
 - New game test `wizardRules`.
+
+## v796 — Wizard throws fire and cleanses allies (NOT RUN IN GAME)
+- The Wizard's bolt is now a burning one (`UnitRangedAttackGoal`: arrow on fire 5 s, blaze-shoot sound), so every hit sets the target ablaze.
+- Dispel (`AoeUnitEntity.wizardDispel`): every 2 s the Wizard removes all harmful effects (poison, slowness, wither, weakness...) and extinguishes fire on itself and on allied units / villagers within 7 blocks (happy-villager sparkles, cast sound). Helpful effects stay. Strays' slow, Cave Spider poison and Witch drain are cleansed too, so the Wizard counters the Horde's status effects.
+- To check in game: bolt shows flames and burns, burning ticks do not look too strong against low-HP units, cleanse sparkles appear on poisoned/slowed allies, Strays' slow gets removed fast.
+- `wizardRules` now also tests the cleanse.

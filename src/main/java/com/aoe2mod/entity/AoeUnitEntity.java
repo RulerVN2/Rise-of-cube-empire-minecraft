@@ -1185,11 +1185,31 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return super.isCurrentlyGlowing();
     }
 
+    /** v796: Wizard giải hiệu ứng xấu (độc, chậm, héo, cháy...) cho bản thân và lính mình / đồng minh trong 7 block, mỗi 2 giây. */
+    private void wizardDispel() {
+        int cleaned = 0;
+        for (net.minecraft.world.entity.Mob m : level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, getBoundingBox().inflate(7.0D),
+                x -> x.isAlive() && (x == this || isAlliedTo(x)))) {
+            boolean fixed = m.isOnFire() && m.getRemainingFireTicks() > 0;
+            for (net.minecraft.world.effect.MobEffectInstance e : new java.util.ArrayList<>(m.getActiveEffects())) {
+                if (e.getEffect().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) { m.removeEffect(e.getEffect()); fixed = true; }
+            }
+            if (fixed) {
+                m.clearFire();
+                cleaned++;
+                if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+                    sl.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() * 0.6D, m.getZ(), 6, 0.3D, 0.4D, 0.3D, 0.0D);
+            }
+        }
+        if (cleaned > 0) playSound(net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL, 0.5F, 1.4F);
+    }
+
     /** Kỵ binh: thân người quay cùng hướng con ngựa (nếu không sẽ ngồi lệch ngang). */
     @Override
     public void tick() {
         super.tick();
         com.aoe2mod.game.MilitiaConversion.tick(this);
+        if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
         if (isLavaWalker()) tickLavaWalk();
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)
