@@ -29,7 +29,7 @@ public class BbEntityRenderer extends MobRenderer<AoeUnitEntity, BbEntityModel> 
     }
 
     @Override
-    protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) { { float k = RtsCamera.active ? scale * 1.2F : scale; pose.scale(k, k, k); }
+    protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) { float k = RtsCamera.active ? scale * 1.2F : scale; pose.scale(k, k, k); }
 
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) { return texture; }
