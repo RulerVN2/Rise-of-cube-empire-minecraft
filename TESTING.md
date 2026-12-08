@@ -3277,3 +3277,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - guard_tower_horde = RoN dark_watchtower too (5x14x5, 181 blocks, was 667); new horde frame for guard_tower. Watch Tower and Guard Tower Horde are now the same model.
 - The original Nova Horde watch tower / guard tower / keep are saved in tools/art_future/custom_buildings/horde_nova/ (not in the jar) for a future Sandbox custom-building feature.
 - To check in game: the two towers look identical; consider a differentiating variant later.
+
+## v768 — The Horde: University from Reign of Nether
+- university_horde = RoN laboratory (10x10x8 frame, 242 blocks, was 9x4x9 / 110): spruce / dark oak with blackstone, brewing stands, cobwebs and glow lichen. One blue wool on top. The old Nova version is archived in tools/art_future/custom_buildings/horde_nova/.
+- To check in game: the cobwebs do not slow or trap units walking past the building; the template fits the new frame next to its neighbours.
