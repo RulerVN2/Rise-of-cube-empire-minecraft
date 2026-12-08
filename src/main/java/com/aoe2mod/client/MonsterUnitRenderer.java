@@ -74,7 +74,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "magma_cube" -> new MagmaCubeUnitModel(ctx.bakeLayer(ModelLayers.MAGMA_CUBE));
             case "blaze" -> new net.minecraft.client.model.BlazeModel<>(ctx.bakeLayer(ModelLayers.BLAZE));
             case "ghast" -> new net.minecraft.client.model.GhastModel<>(ctx.bakeLayer(ModelLayers.GHAST));
-            case "strider" -> new net.minecraft.client.model.StriderModel<>(ctx.bakeLayer(ModelLayers.STRIDER));
+            case "strider" -> new StriderUnitModel(ctx.bakeLayer(ModelLayers.STRIDER));
             case "spider", "spider_jockey", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
             default -> new CreeperModel<>(ctx.bakeLayer(ModelLayers.CREEPER));
         };
