@@ -22,6 +22,12 @@ public class GraveHaulerRenderer extends MobRenderer<AoeUnitEntity, GraveHaulerM
         super(ctx, new GraveHaulerModel(), 1.1F);
     }
 
+    /** Hệ số phóng (người chơi muốn xe to hơn: 0,30 px/px của model x 1,4 = khoảng 3,2 block dài, 2,1 rộng, 3 cao). Đổi một chỗ này để chỉnh cỡ. */
+    private static final float SCALE = 1.4F;
+
+    @Override
+    protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) { pose.scale(SCALE, SCALE, SCALE); }
+
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) { return TEXTURE; }
 
@@ -34,7 +40,7 @@ public class GraveHaulerRenderer extends MobRenderer<AoeUnitEntity, GraveHaulerM
         int rgb = TeamBandLayer.teamRgb(e);
         if (rgb < 0 || e.isInvisible()) return;
         float r = (rgb >> 16 & 255) / 255.0F, g = (rgb >> 8 & 255) / 255.0F, b = (rgb & 255) / 255.0F;
-        float half = e.getBbWidth() * 0.5F + 0.15F, t = 0.1F, y = 0.06F;
+        float half = e.getBbWidth() * 0.5F + 0.1F, t = 0.1F, y = 0.06F;
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();

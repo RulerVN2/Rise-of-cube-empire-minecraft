@@ -3307,3 +3307,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Checked offline: a software render of the rest pose matches the preview image of the bbmodel (geometry, rotation convention, UVs). The gen script has `--preview out.png`.
 - Not checked in game: size (scale 0.30 = about 2.3 blocks long, 1.5 wide; hitbox unchanged 1.5 x 1.6), swing direction and timing, wheel spin direction, lighting / normals, texture memory (512x512), ring colour. The old siege-model corpse wagon code is still in the repo, unused. The glowing lantern of the old model is gone.
 - v773 CI note: the first push failed to compile ("code too large": 1,400 quads as Java array literals exceed the 64 KB method limit); the quad data now lives in `models/grave_hauler_quads.bin`, read once at class load.
+
+## v774 — Corpse Wagon bigger (NOT RUN IN GAME)
+- Grave Hauler is drawn 1.4x bigger (about 3.2 blocks long, 2.1 wide, 3 tall; `GraveHaulerRenderer.SCALE`) and the Corpse Wagon hitbox is 1.8 x 2.0 (was 1.5 x 1.6). Not checked in game: whether the wagon now blocks narrow gaps or bridges, selection box vs the visible model, the team ring size. Map Builder unchanged.
