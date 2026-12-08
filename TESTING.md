@@ -3257,3 +3257,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Imported Villager_RoN_V2_12_Cong_Trinh (11 of 12; Keep still skipped): town center 11x12x11, house 8x8x8, mill 11x13x11, barracks 11x8x9, stable 9x8x10, university 9x10x10, siege 9x9x9, blacksmith 9x9x9, watch/guard tower unchanged size. Per-variant frames updated in Building.VARIANT_FRAMES.
 - import_packs.load now reads Sponge v2 as well as v3.
 - To check in game: the watch tower and blacksmith previews show small gaps/floating pieces under the base; door/core cell alignment; AI placement with the smaller frames.
+
+## v762 — Villager V4
+- Updated the Villager set to V4 (V3: fixed outer faces of academy, war workshop, watch tower, keep; V4: reconnected the two sloped roofs of the war workshop). Only siege_workshop, university and watch_tower templates changed; frames unchanged. Keep still not imported.
