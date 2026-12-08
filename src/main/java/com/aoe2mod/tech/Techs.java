@@ -163,8 +163,8 @@ public final class Techs {
     /** Age tối thiểu để xây công trình (0 Dark ... 3 Imperial). */
     public static int buildingAge(AreaKind k) {
         return switch (k) {
-            case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST -> 1;
-            case UNIVERSITY, SIEGE_WORKSHOP, GUARD_TOWER -> 2;
+            case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST, UNIVERSITY -> 1;      // v790: University (Ritual Circle của Horde nghiên cứu Husk / Stray) mở từ Age 1
+            case SIEGE_WORKSHOP, GUARD_TOWER -> 2;
             case WATCH_TOWER, DARK_TOWER, STONE_WALL, STONE_GATE, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> 1;
             case FORTIFIED_WALL -> 2;
             case KEEP, FORTRESS -> 2;
