@@ -66,6 +66,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             if (id.equals("ghast")) return !techs.contains("ghast_summoning");
             if (id.equals("wither_skeleton")) return !techs.contains("wither_rites");
         }
+        if (kind == AreaKind.BARRACKS && id.equals("husk")) return !techs.contains("husks");          // v790 (như RoN, Horde): Husk và Stray chỉ luyện được sau khi nghiên cứu ở Ritual Circle
+        if (kind == AreaKind.BARRACKS && id.equals("stray")) return !techs.contains("strays");
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 

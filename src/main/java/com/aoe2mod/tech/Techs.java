@@ -76,7 +76,10 @@ public final class Techs {
         mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 150, 100, 45, null);
         // The Horde
         eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 100, 50, 30, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
-        mil(AreaKind.SWAMP_NEST, "spider_jockeys", 1, 0, 200, 150, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider ở Swamp Nest
+        // v790 (như RoN, Laboratory = Ritual Circle): đơn vị chỉ huấn luyện được sau khi nghiên cứu xong; giá RoN (thức ăn / gỗ / vàng) đổi sang kinh tế của mod (CHƯA cân bằng)
+        mil(AreaKind.UNIVERSITY, "spider_jockeys", 1, 0, 200, 150, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider (cơ chế cưỡi)
+        mil(AreaKind.UNIVERSITY, "husks", 1, 0, 150, 250, 120, null);                   // RoN Husks: mở Husk ở Graveyard
+        mil(AreaKind.UNIVERSITY, "strays", 1, 0, 250, 150, 120, null);                  // RoN Strays: mở Stray ở Graveyard
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
         age("hellfire_age", 0, 1, 0, 275, 100, 60);

@@ -1779,6 +1779,12 @@ public class Aoe2GameTests {
         var ho = com.aoe2mod.civ.Civ.byId("horde");
         h.assertTrue(ho.has("stray") && ho.has("skeleton_archer") && !com.aoe2mod.civ.Civ.byId("human").has("stray") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray") && !com.aoe2mod.civ.Civ.byId("nether").has("stray"), "Stray is Horde only, alongside Skeleton Archer");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "stray") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "skeleton_archer") != null, "missing Stray recipe at Barracks");
+        java.util.Set<String> none = java.util.Set.of(), done = java.util.Set.of("husks", "strays");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.BARRACKS, "stray", none) && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.BARRACKS, "stray", done), "Stray needs the Strays research");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.BARRACKS, "husk", none) && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.BARRACKS, "husk", done), "Husk needs the Husks research");
+        h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.BARRACKS, "zombie", none), "Zombie needs no research");
+        h.assertTrue(com.aoe2mod.tech.Techs.byId("husks").building() == com.aoe2mod.economy.AreaKind.UNIVERSITY && com.aoe2mod.tech.Techs.byId("strays").building() == com.aoe2mod.economy.AreaKind.UNIVERSITY, "Husks and Strays are researched at the Ritual Circle (University)");
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has("husks") && !com.aoe2mod.civ.Civ.byId("human").has("husks") && !com.aoe2mod.civ.Civ.byId("nomad").has("strays"), "Husks / Strays research is Horde only");
         var st = com.aoe2mod.unit.Balance.of("stray");
         h.assertTrue(st != null && st.pop() == 1 && st.range() > 0, "Balance Stray");
         h.assertTrue(com.aoe2mod.unit.UnitVoices.of("stray", "horde").hurt() == net.minecraft.sounds.SoundEvents.STRAY_HURT, "Stray voice");
