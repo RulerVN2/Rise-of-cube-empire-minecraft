@@ -50,15 +50,15 @@ public enum Building {
     private static final java.util.Map<String, java.util.Map<String, int[]>> VARIANT_FRAMES = java.util.Map.ofEntries(
         java.util.Map.entry("human", java.util.Map.ofEntries(
             java.util.Map.entry("town_center", new int[]{11, 11, 11}),
-            java.util.Map.entry("house", new int[]{8, 8, 8}),
+            java.util.Map.entry("house", new int[]{7, 9, 5}),
             java.util.Map.entry("lumber_camp", new int[]{6, 7, 6}),
             java.util.Map.entry("mining_camp", new int[]{6, 7, 6}),
             java.util.Map.entry("mill", new int[]{12, 10, 11}),
-            java.util.Map.entry("barracks", new int[]{11, 8, 9}),
+            java.util.Map.entry("barracks", new int[]{10, 9, 8}),
             java.util.Map.entry("stable", new int[]{9, 8, 10}),
             java.util.Map.entry("university", new int[]{7, 7, 7}),
             java.util.Map.entry("siege_workshop", new int[]{9, 9, 9}),
-            java.util.Map.entry("blacksmith", new int[]{9, 9, 9}),
+            java.util.Map.entry("blacksmith", new int[]{10, 10, 8}),
             java.util.Map.entry("watch_tower", new int[]{5, 14, 5}),
             java.util.Map.entry("guard_tower", new int[]{7, 14, 7}))),
         java.util.Map.entry("nomad", java.util.Map.ofEntries(

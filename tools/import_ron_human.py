@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v783: Villager buildings taken straight from Reign of Nether's own structures (GPL-3.0, SoLegendary), converted with import_ron_nether.convert:
 town_centre -> town_center_human, stockpile_oak -> lumber_camp_human + mining_camp_human, market_villagers1 -> mill_human,
-library -> university_human, castle -> keep_human, watchtower -> watch_tower_human (v780). Farm House, Barracks and Blacksmith keep the Nova set;
+library -> university_human, castle -> keep_human, watchtower -> watch_tower_human (v780). (v784: villager_house, barracks, blacksmith too.)
 Stable, Siege Workshop and Guard Tower have no Villager structure in RoN and keep the Nova models.
 Usage: python3 tools/import_ron_human.py <dir with the RoN .nbt files> [--dry]   Prints the Building.VARIANT_FRAMES lines."""
 import json, os, sys
@@ -10,7 +10,7 @@ import import_ron_nether as n
 import import_ron_horde as h
 
 JOBS = [("town_centre", ["town_center"]), ("stockpile_oak", ["lumber_camp", "mining_camp"]), ("market_villagers1", ["mill"]),
-        ("library", ["university"]), ("castle", ["keep"]), ("watchtower", ["watch_tower"])]
+        ("library", ["university"]), ("castle", ["keep"]), ("watchtower", ["watch_tower"]), ("villager_house", ["house"]), ("barracks", ["barracks"]), ("blacksmith", ["blacksmith"])]
 
 
 def main(argv):
