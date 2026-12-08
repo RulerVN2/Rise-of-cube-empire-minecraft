@@ -410,7 +410,17 @@ public final class VanillaIcons {
         g.blit(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/civ/" + (civ == null ? "human" : civ.id) + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 
+    /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard");
+    private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
+
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {
+        if (HEAD3D.contains(unitId)) {
+            ResourceLocation t = HEAD3D_TEX.computeIfAbsent(unitId, a -> new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/head3d/" + a + ".png"));
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            g.blit(t, x, y, size, size, 0.0F, 0.0F, 64, 64, 64, 64);
+            return true;
+        }
         String pn = portraitName(unitId);
         if (pn != null) {
             ResourceLocation t = PORTRAIT_TEX.computeIfAbsent(pn, a -> new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/portrait/" + a + ".png"));

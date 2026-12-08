@@ -1773,6 +1773,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v801: units with their own 3D model get an icon rendered from that model's face. */
+    @GameTest(template = EMPTY)
+    public static void head3dIcons(GameTestHelper h) {
+        for (String id : com.aoe2mod.client.VanillaIcons.HEAD3D)
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/head3d/" + id + ".png") != null, "missing 3D face icon for " + id);
+        h.succeed();
+    }
+
     /** v797: Gilded Tusker (Nether ballista, Military Portal): Nether only, siege, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void gildedTuskerRules(GameTestHelper h) {

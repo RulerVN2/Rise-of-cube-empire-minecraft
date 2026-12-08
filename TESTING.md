@@ -3416,3 +3416,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v800 — Spider Jockey rider raised again (NOT RUN IN GAME)
 - RoN has no Spider Jockey unit: the "Spider Jockeys" research only lets Skeletons / Strays mount a Spider, with vanilla seat offsets (Spider bbHeight x 0.5, Skeleton -0.6; RoN overrides nothing for them). This mod already did the same since v732, but the rider still sank into the Spider's back (only the head showed).
 - Mounted Skeleton / Stray seat on a Spider is now 0.40 blocks higher than vanilla (Cave Spider 0.28), and the old merged Spider Jockey model (egg / scenario only) is raised to the same height. The number is an estimate: check in game that the torso shows above the back and the rider does not float; tell me up or down and by how much.
+
+## v801 — Icons of 3D-model units show the model's real face (NOT RUN IN GAME)
+- Chainhook Brute (`zombie_brute`), Stray Goat and Wizard now use icons rendered from their own models (`tools/render_bbicon.py`: head / sack / hat+beard bones seen from the front, 64x64, `textures/gui/head3d/<id>.png`) in every civ view, instead of vanilla skins with badges. Siege units (Gilded Tusker, Grave Hauler...) are left as they were.
+- Game test `head3dIcons` checks the three files exist. To check in game: the selection grid, training buttons and unit panel show the sack-head brute, the grey stray with horns and the bearded wizard in a blue hat.
