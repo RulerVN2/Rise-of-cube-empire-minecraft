@@ -3289,3 +3289,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v770 — Creeper trained with the Corpse Wagon
 - Creeper moved from the Swamp Nest to the Siege Workshop recipes (right after Corpse Wagon); only the Horde civ has creeper, so other civs are unaffected. Swamp Nest now trains Slime, Spider, Cave Spider. Lang descriptions updated.
 - To check in game: the Horde AI still produces Creepers (it needs a Siege Workshop, built from step 20 and only when the AI level allows siege); the train menu of the Dungeon shows Corpse Wagon + Creeper.
+
+## v771 — Rocket Soldier holds the "Rocket Luncher" model (NOT RUN IN GAME)
+- Hand Cannoneer / Rocket Soldier weapon model: `hand_cannoneer_cannon.json` now parents `aoe2:item/rocket_launcher` (6 cubes, 6 textures from the CC BY model by @wildgamer, see CREDITS.md) instead of the MusketMod blunderbuss. Converter: `tools/import_bbmodel_item.py`.
+- Not checked in game: barrel direction in the hand (display values copied from the old `human_rocket_launcher`: rotation y 90, scale 0.55; muzzle assumed at +x), size, whether the red/white tip faces forward. Shot sound is still `blunderbuss_fire`. The Workshop page link was not given, so CREDITS names the page only. Map Builder unchanged.
