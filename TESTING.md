@@ -3249,3 +3249,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v759 — Subtitle
 - Kept the name "Rise of Cubic Empire"; added the subtitle "An unofficial, fan-made expansion for Reign of Nether" to README, CREDITS and the mod description (mods.toml via gradle.properties).
+
+## v760 — Author consent recorded
+- CREDITS.md / README.md: RoN's author agreed on Discord (2026-12-08) that this expansion can be posted as an addon in the RoN server. No code change.
