@@ -3332,3 +3332,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v781 — fix: block names of the re-cut Villager buildings converted to 1.20.1 (NOT RUN IN GAME)
 - The v752 sources still held 1.21 blocks (crafter, oxidized lightning rod), so the v779 CI failed `templatesparseandworkernames`. The re-cut palettes now go through `import_packs.to_1201` (crafter -> crafting table, oxidized lightning rod -> lightning rod). Map Builder unchanged.
+
+## v782 — Governor Center (Mill) no longer floats one block above the ground (NOT RUN IN GAME)
+- The v752 Mill source had its floor on y=1 (no foundation row), unlike the other Villager buildings, so the v779 re-cut model sat one step above the terrain. The cut model is now shifted down by 1 (floor on y=0, as in the old slim model). Same footprint, 539 blocks. Not checked in game: how the entrance meets the ground. Map Builder unchanged.
