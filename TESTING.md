@@ -3224,3 +3224,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thứ tự ô menu xây (CommandScreen.BUILD_ORDER): nhà chính, nhà ở, kho / kinh tế, tháp, quân sự (sớm -> muộn), Blacksmith, University, Fortress, Market, Bridge (theo Factions.registerBuildings của RoN).
 - Chọn toàn dân làng là menu xây tự mở (không cần nút xẻng); đặt xong / hủy đặt công trình thì mở lại; đóng bằng X / Esc thì giữ đóng tới lần chọn sau. Nút xẻng và phím B vẫn dùng được.
 - Menu xây mở thì thay chỗ lưới lệnh như trước (lệnh lính của dân làng vẫn dùng được bằng phím tắt / đóng menu). Chưa chạy trong game, chỉ CI.
+
+## v755 — Bố cục menu xây như RoN
+- Thứ tự ô theo đúng Factions.registerBuildings của RoN: nhà chính, kho (Stockpile), nhà ở, Mill (Farm), tháp, quân sự (sớm -> muộn), Blacksmith, University (Library), Fortress, Bridge, Market. 6 ô / hàng như MAX_BUTTONS_PER_ROW của RoN.
+- Lưới công trình nằm TRÊN lưới lệnh (Stop / Disband / Attack / Defend vẫn hiện), như RoN đặt nút công trình trên hàng nút hành động. Khung thông tin vẫn bên phải lưới công trình; chat nâng theo.
+- Chưa chạy trong game, chỉ CI. Cần xem: lưới có đè chat / khung thông tin ở các GUI scale không.

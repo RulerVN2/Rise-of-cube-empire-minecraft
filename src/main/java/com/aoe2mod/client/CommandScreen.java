@@ -99,15 +99,16 @@ public class CommandScreen extends Screen {
     /** v754: thứ tự ô trong menu xây theo logic RTS / RoN (Factions.registerBuildings): nhà chính -> nhà ở -> kho / kinh tế
      *  -> tháp phòng thủ -> công trình quân sự theo tiến trình -> công nghệ -> công trình cuối -> chợ, cầu. Mỗi civ chỉ thấy phần của mình. */
     private static final List<Building> BUILD_ORDER = List.of(
-            Building.TOWN_CENTER, Building.CENTRAL_PORTAL,                                   // nhà chính
-            Building.HOUSE, Building.PORTAL_BASIC, Building.NETHER_HOUSE,                     // nhà ở / dân số
-            Building.LUMBER_CAMP, Building.MINING_CAMP, Building.PORTAL, Building.MILL,       // kho, kinh tế
-            Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // phòng thủ
+            Building.TOWN_CENTER, Building.CENTRAL_PORTAL,                                   // Q: nhà chính (RoN: Town Centre / Mausoleum / Central Portal)
+            Building.LUMBER_CAMP, Building.MINING_CAMP, Building.PORTAL,                     // W: kho (RoN: Stockpile)
+            Building.HOUSE, Building.PORTAL_BASIC, Building.NETHER_HOUSE,                     // E: nhà ở
+            Building.MILL,                                                                    // R: ruộng / Mill (RoN: Farm)
+            Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // T: tháp
             Building.BARRACKS, Building.STABLE, Building.HOGLIN_STABLE, Building.SWAMP_NEST, Building.WITCH_HUT,
-            Building.FLAME_SPIRE, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // quân sự (sớm -> muộn)
-            Building.BLACKSMITH, Building.UNIVERSITY,                                          // công nghệ
-            Building.FORTRESS,                                                                // công trình cuối
-            Building.MARKET, Building.BRIDGE);                                                // tiện ích
+            Building.FLAME_SPIRE, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: quân sự (sớm -> muộn)
+            Building.BLACKSMITH, Building.UNIVERSITY,                                          // công nghệ (RoN: Library)
+            Building.FORTRESS,                                                                // công trình cuối (RoN: Castle / Stronghold / Fortress)
+            Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market ở cuối
 
     private static int orderOf(Building b) {
         int i = BUILD_ORDER.indexOf(b);
@@ -236,7 +237,7 @@ public class CommandScreen extends Screen {
     private int milY() { return height - 4 - BTN; }
     private int civY() { return milY(); }
     /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
-    private int popBottom() { return civY() - 2; }                                  // v454: menu xây nằm gọn ở góc dưới trái, ngay trên hai nút xây (thay chỗ lưới lệnh)
+    private int popBottom() { return rts() && panelShown() && !builtForBuilding ? cmdY() - 2 : civY() - 2; }      // v755: như RoN, lưới công trình nằm TRÊN lưới lệnh (lệnh vẫn hiện)                                  // v454: menu xây nằm gọn ở góc dưới trái, ngay trên hai nút xây (thay chỗ lưới lệnh)
     private int bbY() { return civY(); }
 
     /** v754: như RoN, chọn dân làng là menu công trình mở luôn (không phải bấm nút xẻng). Chỉ tự mở khi vùng chọn vừa đổi
@@ -2192,13 +2193,13 @@ public class CommandScreen extends Screen {
         }
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
-        chatLift = rts() ? (buildOpen ? popH() + BTN + 12 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
+        chatLift = rts() ? (buildOpen ? height - popY() + 6 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
         boolean bbShow = rts() && !builtForBuilding && selectedHasVillager();                  // v452: hai nút xây chỉ hiện khi đang chọn dân làng
         if (!bbShow && buildOpen) buildOpen = false;
         if (buildButton != null) { buildButton.setY(bbY()); buildButton.visible = bbShow; }
         if (milButton != null) { milButton.setY(milY()); milButton.visible = bbShow; }
         for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) {
-            w.visible = shown && !vm && !(buildOpen && cmdRow.containsKey(w));                // v454: menu xây mở thì thay chỗ lưới lệnh
+            w.visible = shown && !vm;                                                          // v755: menu xây nằm trên lưới lệnh, lệnh vẫn hiện (như RoN)
             Integer row = cmdRow.get(w);
             if (row != null) w.setY(cmdY() + row * GC);
         }
