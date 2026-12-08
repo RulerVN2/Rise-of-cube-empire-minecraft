@@ -79,11 +79,10 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 `data/aoe2/buildings/central_portal.json`: the "Nether Gate" build by **Heavenly Road** (Planet Minecraft: https://www.planetminecraft.com/project/nether-gate-6737317/), with the Tuff -> Blackstone (Nether) material swap done by the project owner; nether_portal blocks were changed to purple glass and the core cell was removed.
 License: the author's personal page states "I'll share some of my creations for you to download and use them on your own worlds and servers. No credit required." (no separate license per build). The author is credited anyway to keep the origin accurate.
 
-## Nether Fortress / Military Portal
-- Fortress (`fortress.json`): "Nether Tower Castle #1" by **Shranter** (the compact version "Nether Castle Compact V3 15x24x17" supplied by the project owner). The original license is unconfirmed. nether_portal blocks were changed to purple glass.
-- Military Portal (`portal_military.json`): "Nether Portal Crimson" 8x8x8 (a material remix of the "nether-portal-decoration-3" build by F3deMatt25; the original posting source is unknown and the license needs confirming).
-- Plain Portal (`portal_basic.json`, v667): "Nether Portal Plain 8x6x8" supplied by the user, a neutral Blackstone / Polished Blackstone Bricks version that keeps the base of the "nether-portal-decoration-3" build (F3deMatt25); the bottom 8x8 slab (buried in the ground) was removed. When it transforms, the wooden frame of the Crimson / Warped versions grows up over the plain base. The original posting source is unknown and the license needs confirming.
-
+## Nether Fortress / Hoglin Stable / Basic and Military Portal (Reign of Nether)
+- v763: the templates `fortress.json`, `hoglin_stable.json`, `portal_basic.json` and `portal_military.json` are converted from the structures `fortress`, `hoglin_stables`, `portal_basic` and `portal_military` of Reign of Nether (SoLegendary, GPL-3.0; source: https://github.com/SoLegendary/reignofnether, `src/main/resources/data/reignofnether/structures/`), with the converter `tools/import_ron_nether.py`. Changes: the portals are centered in the mod's 8x7x7 frame and the empty opening of the obsidian frame is filled with purple glass (turned into the glowing gate by the mod); the core cell is removed; no other block was changed.
+- These replace the earlier community builds (Fortress "Nether Tower Castle #1" by Shranter, Hoglin Stable by SussyFalcon, and the portal remix based on F3deMatt25's "nether-portal-decoration-3"), whose licenses were unconfirmed. Those builds are no longer used by the mod; their drafts under `tools/art_nether/` are kept only as history.
+- Still from other sources: the Blue Portal (`portal_blue.json`, housing) uses the F3deMatt25 remix described above, with the license still to be confirmed.
 ## Zombified Piglin (Nether economy villager)
 The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang Studios; the mod only references them at runtime.
 

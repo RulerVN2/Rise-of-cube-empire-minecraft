@@ -3260,3 +3260,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v762 — Villager V4
 - Updated the Villager set to V4 (V3: fixed outer faces of academy, war workshop, watch tower, keep; V4: reconnected the two sloped roofs of the war workshop). Only siege_workshop, university and watch_tower templates changed; frames unchanged. Keep still not imported.
+
+## v763 — Nether: Fortress, Hoglin Stable, Basic / Military Portal from Reign of Nether
+- Converted RoN structures (GPL-3.0, see CREDITS.md) with tools/import_ron_nether.py: fortress 11x19x11 (was 15x24x17, 746 blocks vs 1850), hoglin_stable 10x6x8 (128 blocks), portal_basic / portal_military centered in the unchanged 8x7x7 frame (55 blocks each, purple glass opening).
+- Building.FORTRESS and HOGLIN_STABLE frames changed; portals keep 8x7x7 so Basic -> Military / Blue transform is unchanged.
+- To check in game: Basic -> Military and Basic -> Blue Portal transformation still looks right (Blue Portal keeps the older template, taller than the new Basic); the fire blocks on the fortress braziers; the Hoglin Stable is lower now (spawn exit position); fortress door side.
