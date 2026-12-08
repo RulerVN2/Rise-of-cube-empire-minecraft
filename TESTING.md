@@ -3329,3 +3329,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v780 — Villager Watch Tower = the actual Reign of Nether watchtower (NOT RUN IN GAME)
 - `watch_tower_human.json` is now converted straight from RoN's `watchtower.nbt` (GPL-3.0, SoLegendary) with `import_ron_nether.convert` plus the blue wool team marker: 5x14x5, 181 blocks. The Human frame for `watch_tower` is 5x14x5. Replaces the v779 7x13x7 model. Not checked in game: the ladder access and where garrisoned units stand. Map Builder unchanged.
+
+## v781 — fix: block names of the re-cut Villager buildings converted to 1.20.1 (NOT RUN IN GAME)
+- The v752 sources still held 1.21 blocks (crafter, oxidized lightning rod), so the v779 CI failed `templatesparseandworkernames`. The re-cut palettes now go through `import_packs.to_1201` (crafter -> crafting table, oxidized lightning rod -> lightning rod). Map Builder unchanged.
