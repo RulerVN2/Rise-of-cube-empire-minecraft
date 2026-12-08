@@ -1773,6 +1773,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v804: Witch như RoN: 40 máu, tầm 8, 180 vàng + 90 gỗ, ba nghiên cứu ở Witch Hut chỉ Horde có. */
+    @GameTest(template = EMPTY)
+    public static void witchRonRules(GameTestHelper h) {
+        var b = com.aoe2mod.unit.Balance.of("witch");
+        h.assertTrue(b != null && b.hp() == 40.0D && b.range() == 8.0F && b.pop() == 3, "Witch: 40 HP, range 8, pop 3");
+        for (String id : new String[]{"lingering_potions", "healing_potions", "water_potions"}) {
+            var t = com.aoe2mod.tech.Techs.byId(id);
+            h.assertTrue(t != null && t.building() == com.aoe2mod.economy.AreaKind.WITCH_HUT, id + " is researched at the Witch Hut");
+            h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has(id) && !com.aoe2mod.civ.Civ.byId("human").has(id) && !com.aoe2mod.civ.Civ.byId("nomad").has(id), id + " Horde only");
+        }
+        h.succeed();
+    }
+
     /** v801: units with their own 3D model get an icon rendered from that model's face. */
     @GameTest(template = EMPTY)
     public static void head3dIcons(GameTestHelper h) {

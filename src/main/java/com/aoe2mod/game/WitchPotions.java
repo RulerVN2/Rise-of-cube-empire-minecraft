@@ -30,13 +30,16 @@ import java.util.List;
 public final class WitchPotions {
     private WitchPotions() {}
 
-    public static final double RANGE = 14.0D, RADIUS = 2.5D;
-    public static final int HARM_CD = 200, HEAL_CD = 240, REGEN_CD = 300, POOL_TICKS = 100, FLIGHT = 20;
-    public static final float HARM_DPS = 2.5F, REGEN_HPS = 1.5F, HEAL_AMOUNT = 10.0F;
+    /** v804 (số của RoN): tầm ném 8; vũng đọng bán kính 3, 5 giây (10 giây sau "Extended Lingering Potions"); bình hồi máu / nước bán kính 4; hồi chiêu 10 / 10 / 12 / 8 giây. */
+    public static final double RANGE = 8.0D, RADIUS = 3.0D, SPLASH_RADIUS = 4.0D;
+    public static final int HARM_CD = 200, REGEN_CD = 200, HEAL_CD = 240, WATER_CD = 160, POOL_TICKS = 100, POOL_TICKS_LONG = 200, FLIGHT = 20;
+    /** Instant Damage II trong vũng đọng: 6 máu mỗi giây (vanilla áp 50% mỗi lần); Instant Health II: 8 máu; Regeneration II: ~2,4 máu mỗi giây. */
+    public static final float HARM_DPS = 6.0F, HEAL_AMOUNT = 8.0F;
+    public static final int REGEN_TICKS = 60;
 
     /** Trạng thái hồi chiêu và vũng đang tồn tại của một Witch (chỉ server, không lưu). */
     public static final class State {
-        int harm, heal, regen;
+        int harm, heal, regen, water;
         final List<Pending> pending = new ArrayList<>();
         final List<Pool> pools = new ArrayList<>();
     }
@@ -46,7 +49,7 @@ public final class WitchPotions {
         final Kind kind; final Vec3 pos; int left;
         Pool(Kind k, Vec3 p, int l) { kind = k; pos = p; left = l; }
     }
-    public enum Kind { HARM, HEAL, REGEN }
+    public enum Kind { HARM, HEAL, REGEN, WATER }
 
     private static boolean isWitchUnit(AoeUnitEntity w) { return w.getUnit().tags.contains("witch"); }
 
@@ -62,6 +65,13 @@ public final class WitchPotions {
         return e.isAlive() && (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof Player) && !ally(w, e) && w.canAttack(e);
     }
 
+    /** Quái undead (Zombie, Skeleton...) được bình sát thương hồi máu: Witch không ném vào chúng (như RoN). */
+    private static boolean undead(LivingEntity e) { return e.getMobType() == net.minecraft.world.entity.MobType.UNDEAD; }
+
+    private static java.util.Set<String> techs(AoeUnitEntity w, ServerLevel sl) {
+        return w.getOwnerUUID().map(o -> com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(o)).orElse(java.util.Set.of());
+    }
+
     private static boolean hurtLow(LivingEntity e, double frac) { return e.isAlive() && e.getHealth() < e.getMaxHealth() * frac; }
 
     /** Gọi mỗi tick server của Witch. */
@@ -70,6 +80,7 @@ public final class WitchPotions {
         if (st.harm > 0) st.harm--;
         if (st.heal > 0) st.heal--;
         if (st.regen > 0) st.regen--;
+        if (st.water > 0) st.water--;
         // bình đang bay: tới nơi thì thành vũng / hồi máu
         for (int i = st.pending.size() - 1; i >= 0; i--) {
             Pending p = st.pending.get(i);
@@ -86,15 +97,21 @@ public final class WitchPotions {
             if (pool.left % 20 != 0) continue;
             AABB box = new AABB(pool.pos, pool.pos).inflate(RADIUS, 1.5D, RADIUS);
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive())) {
-                if (pool.kind == Kind.HARM && enemy(w, e)) e.hurt(sl.damageSources().indirectMagic(w, w), HARM_DPS);
-                else if (pool.kind == Kind.REGEN && ally(w, e)) e.heal(REGEN_HPS);
+                if (pool.kind == Kind.HARM && enemy(w, e) && !undead(e)) { e.invulnerableTime = 0; e.hurt(sl.damageSources().indirectMagic(w, w), HARM_DPS); }
+                else if (pool.kind == Kind.REGEN && ally(w, e)) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, REGEN_TICKS, 1));
             }
         }
         if (w.tickCount % 10 != 0 || w.getOwnerUUID().isEmpty()) return;
         // quyết định ném
         List<LivingEntity> near = sl.getEntitiesOfClass(LivingEntity.class, w.getBoundingBox().inflate(RANGE),
                 e -> e.isAlive() && (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof Player));
-        if (st.heal <= 0) {
+        java.util.Set<String> have = techs(w, sl);
+        if (st.water <= 0 && have.contains("water_potions")) {                          // Water Potion (cần nghiên cứu): dập lửa cho đồng minh đang cháy
+            LivingEntity burning = near.stream().filter(e -> ally(w, e) && e.isOnFire())
+                    .min(Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
+            if (burning != null) { throwAt(w, sl, st, Kind.WATER, burning.position()); st.water = WATER_CD; return; }
+        }
+        if (st.heal <= 0 && have.contains("healing_potions")) {                         // Healing Potion (cần nghiên cứu)
             LivingEntity patient = near.stream().filter(e -> ally(w, e) && hurtLow(e, 0.6D))
                     .min(Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
             if (patient != null) { throwAt(w, sl, st, Kind.HEAL, patient.position()); st.heal = HEAL_CD; return; }
@@ -108,15 +125,15 @@ public final class WitchPotions {
         }
         if (st.harm <= 0) {
             LivingEntity t = w.getTarget();
-            if (t != null && enemy(w, t) && w.distanceToSqr(t) <= RANGE * RANGE) { throwAt(w, sl, st, Kind.HARM, t.position()); st.harm = HARM_CD; }
+            if (t != null && enemy(w, t) && !undead(t) && w.distanceToSqr(t) <= RANGE * RANGE) { throwAt(w, sl, st, Kind.HARM, t.position()); st.harm = HARM_CD; }
         }
     }
 
     private static void throwAt(AoeUnitEntity w, ServerLevel sl, State st, Kind kind, Vec3 target) {
         // bình thật (nước, không hiệu ứng) chỉ để có đường bay và hạt khi vỡ; hiệu ứng tính riêng bên dưới
         ThrownPotion shot = new ThrownPotion(sl, w);
-        ItemStack bottle = PotionUtils.setPotion(new ItemStack(kind == Kind.HEAL ? Items.SPLASH_POTION : Items.LINGERING_POTION), Potions.WATER);
-        bottle.getOrCreateTag().putInt("CustomPotionColor", kind == Kind.HARM ? 0x5B2A86 : kind == Kind.HEAL ? 0xF82423 : 0xCD5CAB);      // v686: màu theo loại bình (độc tím, hồi máu đỏ, hồi phục hồng), không còn toàn bình nước
+        ItemStack bottle = PotionUtils.setPotion(new ItemStack(kind == Kind.HEAL || kind == Kind.WATER ? Items.SPLASH_POTION : Items.LINGERING_POTION), Potions.WATER);
+        bottle.getOrCreateTag().putInt("CustomPotionColor", kind == Kind.HARM ? 0x5B2A86 : kind == Kind.HEAL ? 0xF82423 : kind == Kind.WATER ? 0x385DC6 : 0xCD5CAB);      // v686: màu theo loại bình (độc tím, hồi máu đỏ, hồi phục hồng), không còn toàn bình nước
         shot.setItem(bottle);
         Vec3 d = target.subtract(w.getEyePosition()).multiply(1, 0, 1).scale(0.05D).add(0, 0.5D, 0);
         shot.setDeltaMovement(d);
@@ -129,11 +146,17 @@ public final class WitchPotions {
         if (p.kind == Kind.HEAL) {
             sl.sendParticles(ParticleTypes.HEART, p.pos.x, p.pos.y + 1.0D, p.pos.z, 6, RADIUS * 0.3D, 0.4D, RADIUS * 0.3D, 0.0D);
             sl.playSound(null, p.pos.x, p.pos.y, p.pos.z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, 1.1F);
-            AABB box = new AABB(p.pos, p.pos).inflate(RADIUS, 1.5D, RADIUS);
-            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive())) if (ally(w, e)) e.heal(HEAL_AMOUNT);
+            AABB box = new AABB(p.pos, p.pos).inflate(SPLASH_RADIUS, 2.0D, SPLASH_RADIUS);
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive()))
+                if (ally(w, e) && !undead(e)) e.heal(HEAL_AMOUNT * (float) Math.max(0.0D, 1.0D - Math.sqrt(e.distanceToSqr(p.pos)) / SPLASH_RADIUS));   // vanilla: càng xa tâm càng ít
+        } else if (p.kind == Kind.WATER) {
+            sl.sendParticles(ParticleTypes.SPLASH, p.pos.x, p.pos.y + 0.5D, p.pos.z, 20, SPLASH_RADIUS * 0.3D, 0.3D, SPLASH_RADIUS * 0.3D, 0.0D);
+            sl.playSound(null, p.pos.x, p.pos.y, p.pos.z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            AABB box = new AABB(p.pos, p.pos).inflate(SPLASH_RADIUS, 2.0D, SPLASH_RADIUS);
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive() && x.isOnFire())) e.clearFire();   // như RoN: dập lửa
         } else {
             sl.playSound(null, p.pos.x, p.pos.y, p.pos.z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, 0.9F);
-            st.pools.add(new Pool(p.kind, p.pos, POOL_TICKS));
+            st.pools.add(new Pool(p.kind, p.pos, techs(w, sl).contains("lingering_potions") ? POOL_TICKS_LONG : POOL_TICKS));
         }
     }
 }

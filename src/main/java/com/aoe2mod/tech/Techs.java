@@ -75,6 +75,10 @@ public final class Techs {
         mil(AreaKind.UNIVERSITY, "husks", 1, 0, 0, 1000, 200, null);                   // RoN Husks: mở Husk ở Graveyard
         mil(AreaKind.UNIVERSITY, "strays", 1, 0, 500, 500, 200, null);                  // RoN Strays: mở Stray ở Graveyard
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 375, 125, 80, null);          // +10 dân số (như Tent Expansion)
+        // v804 (như RoN, Witch Hut): Healing / Water Potion phải nghiên cứu mới ném được; Extended Lingering Potions kéo vũng đọng từ 5 lên 10 giây. Giá RoN (gỗ / quặng) đổi sang gỗ / vàng.
+        mil(AreaKind.WITCH_HUT, "lingering_potions", 0, 0, 250, 250, 140, null);
+        mil(AreaKind.WITCH_HUT, "healing_potions", 0, 0, 350, 350, 180, null);
+        mil(AreaKind.WITCH_HUT, "water_potions", 0, 0, 250, 250, 140, null);
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
         eco(AreaKind.PORTAL, "charred_axes", 0, 0, 250, 125, 60, null);          // Zombified Piglin chặt gỗ +25%
         eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 250, 200, 60, null);          // Zombified Piglin đào vàng +25%

@@ -51,7 +51,7 @@ public enum UnitType {
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.9F, 2.5F, 0, 0, 0F, 0F, 0F, "infantry"),
-    WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 18D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
+    WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 40D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
     SLIME("slime", "", null, "slime", Style.NONE, 30D, 0.24D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),
     SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 8D, 0.26D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER("spider", "", null, "spider", Style.NONE, 22D, 0.33D, 0, 0D, 0F, 0F, 0x3A2E2A, 0xE8E4D4, false, "", 1.4F, 0.9F, 0, 0, 0F, 0F, 0F, "monster"),

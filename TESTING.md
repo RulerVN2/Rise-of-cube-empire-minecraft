@@ -3426,3 +3426,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v803 — Governor Center = the original Nova model (NOT RUN IN GAME)
 - Governor Center (Mill) is the original Nova model again (v752 import with 1.20.1 block names: 13 x 15 x 13, 714 blocks, frame 13 x 16 x 13), not the cut-down 11 x 12 x 11 version. v782 had cut it because the whole building sat one block above the ground; check the floor again and tell me if it still floats.
+
+## v804 — Governor Center lowered 1 block; Witch rebuilt on RoN's numbers (NOT RUN IN GAME)
+- Governor Center (original Nova model) is shifted down one block: the 8 loose dirt blocks of the bottom layer are dropped, model 13 x 15 x 13 (706 blocks), frame 13 x 15 x 13. Check that the floor now sits on the ground.
+- Witch (Horde, Witch Hut) now follows RoN's WitchUnit: 40 HP (was 18), speed 0.25, throw range 8 (was 14), 180 gold + 90 wood (RoN 90 food + 90 wood + 90 ore), pop 3, 35 s, takes 40% of magic damage (RoN magicDamageResist 0.6: tagged magic damage and attackers with Magic attack type, e.g. Evoker, Wizard, Blaze, Ghast).
+- Potions: lingering harming pool radius 3, 5 s, 6 damage per second to enemies, never thrown at undead; lingering regeneration pool gives Regeneration II to allies in it (cooldown 10 s); Healing Potion heals 8 with falloff in radius 4 (cooldown 12 s); new Water Potion puts out burning allies (cooldown 8 s).
+- Three new Witch Hut researches like RoN: Extended Lingering Potions (250 wood + 250 gold, 140 s, pools last 10 s), Healing Potions (350 + 350, 180 s, needed to throw the healing potion), Water Potions (250 + 250, 140 s, needed for the water potion). Horde only.
+- Not copied from RoN yet: the player's manual potion buttons (targeted throws), garrisoned Witch range 16.
+- Game tests: `witchThrowsPotions` now grants healing_potions first; new `witchRonRules`.

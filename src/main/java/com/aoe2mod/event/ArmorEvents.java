@@ -103,8 +103,20 @@ public final class ArmorEvents {
             hitter.hurt(wagon.damageSources().thorns(wagon), CORPSE_SPIKES);
         }
         float[] p = PENDING.remove(event.getEntity());
-        if (p == null || p[2] != (float) event.getEntity().level().getGameTime()) return;
-        if (p[1] > 0.0F) event.setAmount(p[0] * event.getAmount() / p[1]);
-        else event.setAmount(p[0]);
+        if (p != null && p[2] == (float) event.getEntity().level().getGameTime()) {
+            if (p[1] > 0.0F) event.setAmount(p[0] * event.getAmount() / p[1]);
+            else event.setAmount(p[0]);
+        }
+        if (v instanceof AoeUnitEntity wu && wu.getUnit().tags.contains("witch") && magicSource(event.getSource()))
+            event.setAmount(event.getAmount() * WITCH_MAGIC_TAKEN);          // v804 (RoN): Witch kháng phép 60%
+    }
+
+    /** RoN Witch: magicDamageResist 0,6 -> nhận 40% sát thương phép. */
+    public static final float WITCH_MAGIC_TAKEN = 0.4F;
+
+    private static boolean magicSource(net.minecraft.world.damagesource.DamageSource s) {
+        if (s.is(net.minecraft.tags.DamageTypeTags.WITCH_RESISTANT_TO)) return true;
+        net.minecraft.world.entity.Entity a = s.getEntity();
+        return a instanceof AoeUnitEntity u && com.aoe2mod.unit.Balance.of(u.getUnit().id) != null && com.aoe2mod.unit.Balance.of(u.getUnit().id).atk() == com.aoe2mod.unit.Balance.Atk.MAGIC;
     }
 }

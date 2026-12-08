@@ -168,6 +168,7 @@ public class BalanceGameTests {
         flat(h);
         UUID[] o = enemies(h, "witchpotions");
         AoeUnitEntity witch = unit(h, UnitType.WITCH, o[0], 5, new BlockPos(8, 1, 12));
+        com.aoe2mod.tech.PlayerTechData.addTech(h.getLevel().getServer(), o[0], "healing_potions");      // v804: bình hồi máu phải nghiên cứu (như RoN)
         AoeUnitEntity ally = unit(h, UnitType.SWORDMAN, o[0], 5, new BlockPos(10, 1, 12));
         ally.setHealth(ally.getMaxHealth() * 0.3F);
         float hp0 = ally.getHealth();
