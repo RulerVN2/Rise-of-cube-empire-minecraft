@@ -14,6 +14,7 @@ Source: Reign of Nether (SoLegendary; 1.20.1 port by Goodbird), licensed under G
 - `src/main/resources/assets/aoe2/sounds/victory.ogg` (victory)
 - `src/main/resources/assets/aoe2/sounds/defeat.ogg` (defeat)
 - Villager buildings converted block by block from RoN's structures (1.20.1-dev), plus one blue wool team-colour block each: `watchtower.nbt` -> `watch_tower_human.json`, `town_centre.nbt` -> `town_center_human.json`, `stockpile_oak.nbt` -> `lumber_camp_human.json` and `mining_camp_human.json`, `castle.nbt` -> `keep_human.json`, `villager_house.nbt` -> `house_human.json`, `barracks.nbt` -> `barracks_human.json`, `blacksmith.nbt` -> `blacksmith_human.json`. Converters: `tools/import_ron_nether.py`, `tools/import_ron_human.py`.
+- `src/main/resources/data/aoe2/buildings/barracks_horde.json` (The Horde Graveyard, the basic monster building): converted block by block from RoN's `graveyard.nbt` (1.20.1-dev), plus one blue wool team-colour block (`tools/import_ron_horde.py`). Its 32x32 menu image `textures/gui/hud/buildings/horde_graveyard.png` is drawn from it with `tools/preview_nbt.py`.
 - `src/main/resources/assets/aoe2/textures/gui/hud/frames/*.png` (40 HUD textures: button frames, unit frames, health bars, tick, cross, ...), verbatim, commit e8e655ebf9fea17ffb47bb93cdbc51e6bb56ff70 of the 1.20.1-dev branch.
 
 For this reason the whole mod is GPL-3.0. No other file of Reign of Nether is copied; the HUD layout, camera, portraits, build-menu order and building/unit effects are re-implemented code that follows RoN's behaviour.

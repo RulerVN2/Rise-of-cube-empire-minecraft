@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import import_ron_nether as n
 
-JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde"), ("dungeon", "siege_workshop_horde")]
+JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde"), ("dungeon", "siege_workshop_horde"), ("graveyard", "barracks_horde")]   # v787: Graveyard of RoN = basic monster building of The Horde
 
 
 def add_team_marker(t):
