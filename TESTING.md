@@ -3313,3 +3313,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v775 — Corpse Wagon hitbox back to 1.5 x 1.6 (NOT RUN IN GAME)
 - The hitbox is back to the original 1.5 x 1.6; the Grave Hauler stays drawn 1.4x bigger (`GraveHaulerRenderer.SCALE`). The team ring is based on the hitbox width. Not checked in game: whether the visible wagon looks too big for its selection box. Map Builder unchanged.
+
+## v776 — Corpse Wagon icon = Zombie head (NOT RUN IN GAME)
+- `VanillaIcons.FACE_HORDE["corpse_wagon"]` now cuts the face from the vanilla Zombie skin (same as the Zombie unit) with a rotten-flesh badge to tell them apart. Before, it fell back to the Zombie Head item. Only the unit icon changed (train menu / queue / command card); the selection portrait still renders the 3D model, the spawn egg and summon card are untouched. Not checked in game: whether the badge is readable at small sizes. Map Builder unchanged.
