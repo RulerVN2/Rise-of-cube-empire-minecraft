@@ -1189,6 +1189,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public void tick() {
         super.tick();
+        com.aoe2mod.game.MilitiaConversion.tick(this);
         if (isLavaWalker()) tickLavaWalk();
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)

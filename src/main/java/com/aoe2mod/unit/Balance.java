@@ -51,6 +51,7 @@ public final class Balance {
     static {
         // ---- Human (Liên Minh): bền, giáp dày, chất lượng; đắt, nhiều chỗ ở
         s("swordman",       135,  0, 2, 20, 0, 30, 0.27, Atk.NORMAL, 2.4, 27, 0,  Arm.HEAVY, 2);
+        s("militia",          0, 50, 1, 15, 0, 30, 0.28, Atk.NORMAL, 3.0, 27, 0,  Arm.MEDIUM, 0);   // v786: như RoN (30 HP, 3 sát thương, 0.28 tốc độ); chỉ có khi dân làng được gọi
         s("ashigaru",       205, 30, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
         s("knight",         245, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
         s("hand_cannoneer", 180, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)

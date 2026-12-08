@@ -17,6 +17,8 @@ public enum UnitType {
     ASHIGARU("ashigaru", "ashigaru_musket", null, "ashigaru", Style.CANNON, 22D, 0.27D, 60, 7.2D, 4.2F, 3F, 0x3A3F4B, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
     HAND_CANNONEER("hand_cannoneer", "hand_cannoneer_cannon", null, "hand_cannoneer", Style.CANNON, 20D, 0.27D, 70, 9.0D, 4.2F, 1F, 0x4A5568, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
     SWORDMAN("swordman", "minecraft:iron_sword", "minecraft:shield", "man_at_arms", Style.NONE, 26D, 0.27D, 0, 0D, 0F, 0F, 0x3D63B8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    // v786: Militia = dân làng được gọi lên (Call to Arms như RoN), cần Governor Center; không luyện ở công trình nào
+    MILITIA("militia", "militia_mace", "militia_shield", "militia", Style.NONE, 30D, 0.28D, 0, 0D, 0F, 0F, 0x6B7FA6, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     AXEMAN("axeman", "axeman_battleaxe", null, "axe_raider", Style.NONE, 23D, 0.28D, 0, 0D, 0F, 0F, 0xB8603D, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     FIELD_MEDIC("field_medic", "minecraft:golden_carrot", null, "monk", Style.NONE, 16D, 0.23D, 0, 0D, 0F, 0F, 0xE0A030, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "monk"),
     SUMMONER("summoner", "minecraft:blaze_rod", null, "monk", Style.NONE, 16D, 0.23D, 0, 0D, 0F, 0F, 0x8A3DB8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "monk"),

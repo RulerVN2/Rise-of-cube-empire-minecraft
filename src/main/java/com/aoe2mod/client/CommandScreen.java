@@ -474,6 +474,7 @@ public class CommandScreen extends Screen {
                 // v685 (như RoN): Call to Arms, Back to Work, bật/tắt tự sửa
                 Object[][] extra = {
                         {Items.IRON_SWORD, "calltoarms", ModNetwork.GroupOrder.CALL_TO_ARMS},
+                        {com.aoe2mod.registry.ModItems.MILITIA_MACE.get(), "militia", ModNetwork.GroupOrder.MILITIA},
                         {Items.IRON_PICKAXE, "backtowork", ModNetwork.GroupOrder.BACK_TO_WORK},
                         {Items.ANVIL, "autorepair", ModNetwork.GroupOrder.AUTOREPAIR}};
                 int ey = y0 + 24;

@@ -250,7 +250,7 @@ public final class ModNetwork {
         /** Chuột phải của camera RTS: dân làng tới làm việc ở pos (hoặc săn targetId), lính chỉ đi tới pos. */
         public static final int GATHER = 31;
         /** v685: Call to Arms (dân vào Town Center gần nhất), Back to Work (thả dân ra), bật/tắt tự sửa, Shift + chuột phải công trường = xếp hàng xây. */
-        public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42;
+        public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42, MILITIA = 43;
         /** Lệnh cho vũ khí công thành đánh công trình kẻ thù có lõi ở pos (lính khác chỉ đi tới gần). */
         public static final int ATTACK_BUILDING = 32;
         /** Dân làng đang chọn đem tài nguyên đang mang về kho gần nhất (RoN: D). */
@@ -390,6 +390,10 @@ public final class ModNetwork {
                     p.displayClientMessage(Component.translatable(on ? "message.aoe2.autorepair.on" : "message.aoe2.autorepair.off"), true);
                     return;
                 }
+                if (m.action == MILITIA) {                       // v786: dân làng gần Town Center thành Militia (cần Governor Center)
+                    com.aoe2mod.game.MilitiaConversion.call(p, villagers);
+                    return;
+                }
                 if (m.action == CALL_TO_ARMS || m.action == BACK_TO_WORK) {
                     if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
                     java.util.List<com.aoe2mod.block.OwnedBlockEntity> tcs = new java.util.ArrayList<>();
@@ -397,6 +401,7 @@ public final class ModNetwork {
                         if (be.getKind() == com.aoe2mod.economy.AreaKind.TOWN_CENTER && com.aoe2mod.building.BuildingHealth.isBuilding(be)) tcs.add(be);
                     if (m.action == BACK_TO_WORK) {
                         int out = 0;
+                        for (com.aoe2mod.entity.AoeUnitEntity t : units) if (t.getTags().contains(com.aoe2mod.game.MilitiaConversion.TAG)) { com.aoe2mod.game.MilitiaConversion.backToVillager(sl, t, p.getUUID()); out++; }
                         for (com.aoe2mod.block.OwnedBlockEntity be : tcs) out += com.aoe2mod.building.Garrison.releaseVillagers(sl, be);
                         p.displayClientMessage(Component.translatable("message.aoe2.backtowork", out), true);
                         return;

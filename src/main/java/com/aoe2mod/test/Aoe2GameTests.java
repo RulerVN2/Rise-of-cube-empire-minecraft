@@ -1223,12 +1223,33 @@ public class Aoe2GameTests {
     }
 
     /** Human / Nomad: đội hình riêng theo phe (1 kiếm sĩ duy nhất, id riêng Swordman / Axeman / Field Medic / Summoner, Iron Golem của Human). */
+    /** v786: Militia là đơn vị của Villager (dân được gọi lên), không luyện ở công trình nào; không có Governor Center thì lệnh bị từ chối. */
+    @GameTest(template = EMPTY)
+    public static void militiaNeedsGovernorCenter(GameTestHelper h) {
+        floor(h);
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("human").has("militia"), "Human must have Militia");
+        h.assertTrue(!com.aoe2mod.civ.Civ.byId("nomad").has("militia"), "Nomad must not have Militia");
+        for (com.aoe2mod.economy.AreaKind k : com.aoe2mod.economy.AreaKind.values())
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(k, "militia") == null, "Militia must not be trained at " + k);
+        VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 3));
+        v.setOwner(p);
+        java.util.List<VillagerUnit> list = java.util.List.of(v);
+        h.assertTrue(com.aoe2mod.game.MilitiaConversion.call(p, list) == 0, "Militia call must fail without a Governor Center");
+        h.assertTrue(v.isAlive(), "the Villager must stay a Villager");
+        net.minecraft.world.entity.Mob[] out = new net.minecraft.world.entity.Mob[1];
+        com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(level, h.absolutePos(new BlockPos(5, 1, 5)), p.getUUID(), "militia", out);
+        h.assertTrue(out[0] instanceof com.aoe2mod.entity.AoeUnitEntity u && u.getUnit().id.equals("militia"), "militia entity can be created");
+        h.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void humanNomadRosters(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "bombard_cannon", "villager"})
             h.assertTrue(hu.has(id), "Human is missing " + id);
-        for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
+        for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
             h.assertTrue(!hu.has(id), "Human must not have " + id);
         for (String id : new String[]{"axeman", "summoner", "raider", "crossbowman", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
             h.assertTrue(no.has(id), "Nomad is missing " + id);
