@@ -3266,3 +3266,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Building.FORTRESS and HOGLIN_STABLE frames changed; portals keep 8x7x7 so Basic -> Military / Blue transform is unchanged.
 - To check in game: Basic -> Military and Basic -> Blue Portal transformation still looks right (Blue Portal keeps the older template, taller than the new Basic); the fire blocks on the fortress braziers; the Hoglin Stable is lower now (spawn exit position); fortress door side.
 - v764: test thresholds for 'template loaded' lowered to 50 blocks (the RoN portals are 55 blocks by design).
+
+## v765 — The Horde: Watch Tower and Keep from Reign of Nether
+- watch_tower_horde = RoN dark_watchtower (5x14x5, 181 blocks, was 609); keep_horde = RoN stronghold (11x22x11, 651 blocks, was 1258). Both deepslate / blackstone with soul lanterns. Added one blue_wool on top for the player color.
+- New per-variant frames in Building.VARIANT_FRAMES for horde watch_tower and keep. Guard Tower Horde unchanged (667 blocks, shared frame 7x23x7), so Watch Tower is now much narrower than the Guard Tower.
+- To check in game: does the dark-stone stronghold fit next to the dark-wood Horde buildings; ladders / entrance of the tower and keep; the single blue wool on top is readable as player color.

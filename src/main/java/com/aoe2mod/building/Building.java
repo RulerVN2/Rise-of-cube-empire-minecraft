@@ -88,7 +88,9 @@ public enum Building {
             java.util.Map.entry("stable", new int[]{9, 5, 9}),
             java.util.Map.entry("siege_workshop", new int[]{8, 6, 7}),
             java.util.Map.entry("university", new int[]{9, 4, 9}),
-            java.util.Map.entry("blacksmith", new int[]{8, 5, 8})))
+            java.util.Map.entry("blacksmith", new int[]{8, 5, 8}),
+            java.util.Map.entry("watch_tower", new int[]{5, 14, 5}),
+            java.util.Map.entry("keep", new int[]{11, 22, 11})))
     );
     /** Khung (rộng, cao, sâu) của công trình này với bộ kiến trúc `variant` ("" = khung chung). */
     public int[] frame(String variant) {
