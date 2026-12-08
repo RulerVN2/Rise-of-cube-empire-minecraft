@@ -96,7 +96,7 @@ public final class AiBrain {
             try {
                 b.think(server);
             } catch (RuntimeException ex) {
-                org.slf4j.LoggerFactory.getLogger("aoe2").warn("[aoe2] AI {} lỗi khi nghĩ: {}", e.name, ex.toString());
+                org.slf4j.LoggerFactory.getLogger("aoe2").warn("[aoe2] AI {} error while thinking: {}", e.name, ex.toString());
             }
         }
     }

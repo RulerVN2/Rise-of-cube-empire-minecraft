@@ -81,7 +81,7 @@ public final class MeleeClips {
                 out.add(g);
             }
         } catch (Exception e) {
-            System.err.println("[aoe2] melee_poses.json lỗi: " + e);
+            System.err.println("[aoe2] melee_poses.json error: " + e);
         }
         return out;
     }

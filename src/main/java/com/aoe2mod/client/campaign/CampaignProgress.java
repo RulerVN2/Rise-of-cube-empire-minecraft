@@ -38,7 +38,7 @@ public final class CampaignProgress {
             }
             if (o.has("best")) for (var e : o.getAsJsonObject("best").entrySet()) BEST.put(e.getKey(), e.getValue().getAsInt());
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] không đọc được progress.json: {}", e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] could not read progress.json: {}", e.toString());
         }
     }
 
@@ -56,7 +56,7 @@ public final class CampaignProgress {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), o.toString());
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] không lưu được progress.json: {}", e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] could not save progress.json: {}", e.toString());
         }
     }
 

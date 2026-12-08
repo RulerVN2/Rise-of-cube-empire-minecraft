@@ -22,7 +22,7 @@ public final class ArtModels {
         try {
             return illagerRoot0(baked);
         } catch (RuntimeException ex) {
-            System.err.println("[aoe2] không ghép được khung Illager, dùng skin cũ: " + ex);
+            System.err.println("[aoe2] could not build the Illager frame, using the old skin: " + ex);
             return null;
         }
     }
@@ -42,7 +42,7 @@ public final class ArtModels {
         try {
             return villagerRoot0(baked);
         } catch (RuntimeException ex) {
-            System.err.println("[aoe2] không ghép được khung Villager, dùng skin cũ: " + ex);
+            System.err.println("[aoe2] could not build the Villager frame, using the old skin: " + ex);
             return null;
         }
     }
@@ -72,7 +72,7 @@ public final class ArtModels {
                     "right_arm", baked.getChild("right_arm"), "left_arm", baked.getChild("left_arm"),
                     "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
         } catch (RuntimeException ex) {
-            System.err.println("[aoe2] không ghép được khung Iron Golem, dùng skin cũ: " + ex);
+            System.err.println("[aoe2] could not build the Iron Golem frame, using the old skin: " + ex);
             return null;
         }
     }
@@ -102,7 +102,7 @@ public final class ArtModels {
                     "right_arm", ra, "left_arm", la,
                     "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
         } catch (RuntimeException ex) {
-            System.err.println("[aoe2] không ghép được khung Witch, dùng skin cũ: " + ex);
+            System.err.println("[aoe2] could not build the Witch frame, using the old skin: " + ex);
             return null;
         }
     }

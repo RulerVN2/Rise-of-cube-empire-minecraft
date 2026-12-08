@@ -3241,3 +3241,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - BuildingHealth.onBuildingBlast (ExplosionEvent.Detonate) xoá thực thể + khối bị ảnh hưởng, chỉ với vụ nổ do BuildingHealth gây ra (cờ inBuildingBlast), nên nổ của nguồn khác không bị ảnh hưởng.
 - Khác RoN: sập dùng NONE thay vì TNT để không phá địa hình / nhà bên cạnh và không rơi vật phẩm.
 - Cần xem trong game: lính đứng cạnh có thật sự không mất máu / không bị hất; lửa có lan sang nhà bên cạnh không.
+
+## v758 — English-only text, fan-made credits
+- CREDITS.md rewritten in English with the fan-made / RoN-as-foundation statement; new README.md.
+- All player-visible and log strings translated to English (objectives HUD, scenario messages, commands, portrait tool, campaign / villager logs, GameTest messages). melee_poses.json notes translated.
+- Code comments and the design docs under docs/ are still partly Vietnamese (not shown in game).

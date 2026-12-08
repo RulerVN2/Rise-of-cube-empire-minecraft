@@ -127,7 +127,7 @@ public final class ScenarioData {
             if (!Files.exists(file)) return null;
             return parse(Files.readString(file));
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("Không đọc được {}: {}", file, e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("Could not read {}: {}", file, e.toString());
             return null;
         }
     }

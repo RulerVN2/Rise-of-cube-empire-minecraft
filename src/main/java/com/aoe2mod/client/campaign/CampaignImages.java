@@ -41,7 +41,7 @@ public final class CampaignImages {
                 return new Img(rl, img.getWidth(), img.getHeight());
             }
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] không đọc được ảnh {}: {}", file, e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] could not read image {}: {}", file, e.toString());
             return NONE;
         }
     }

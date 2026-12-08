@@ -1,97 +1,98 @@
 # Credits
 
-Mod này được phát hành theo **GNU General Public License v3.0** (xem `LICENSE`).
+Rise of Cubic Empire is an **unofficial, fan-made expansion** of [Reign of Nether](https://github.com/SoLegendary/reignofnether) (RoN, by SoLegendary; 1.20.1 port by Goodbird), and is not affiliated with or endorsed by its author. The camera, HUD, lobby and build-menu layout, and the RTS feel follow RoN's design. The factions, buildings, units, tech tree, scenarios and campaign are this mod's own work.
 
-## Tài nguyên lấy từ Reign of Nether (GPL-3.0)
-Nguồn: Reign of Nether (tác giả SoLegendary; port 1.20.1 bởi Goodbird), giấy phép GNU GPLv3.
-- `src/main/resources/assets/aoe2/sounds/under_attack.ogg` (cảnh báo bị tấn công)
-- `src/main/resources/assets/aoe2/sounds/victory.ogg` (thắng)
-- `src/main/resources/assets/aoe2/sounds/defeat.ogg` (thua)
+This mod is released under the **GNU General Public License v3.0** (see `LICENSE`).
 
-- `src/main/resources/assets/aoe2/textures/gui/hud/frames/*.png` (40 texture HUD: khung nút, khung đơn vị, thanh máu, tick, cross...), nguyên văn, commit e8e655ebf9fea17ffb47bb93cdbc51e6bb56ff70 nhánh 1.20.1-dev
+## Assets taken from Reign of Nether (GPL-3.0)
+Source: Reign of Nether (SoLegendary; 1.20.1 port by Goodbird), licensed under GNU GPLv3.
+- `src/main/resources/assets/aoe2/sounds/under_attack.ogg` (under-attack alert)
+- `src/main/resources/assets/aoe2/sounds/victory.ogg` (victory)
+- `src/main/resources/assets/aoe2/sounds/defeat.ogg` (defeat)
+- `src/main/resources/assets/aoe2/textures/gui/hud/frames/*.png` (40 HUD textures: button frames, unit frames, health bars, tick, cross, ...), verbatim, commit e8e655ebf9fea17ffb47bb93cdbc51e6bb56ff70 of the 1.20.1-dev branch.
 
-Nhờ đó cả mod phải theo GPL-3.0. Không có file nào khác của Reign of Nether được chép; bố cục HUD, camera, chân dung là mã tự viết lại.
+For this reason the whole mod is GPL-3.0. No other file of Reign of Nether is copied; the HUD layout, camera, portraits, build-menu order and building/unit effects are re-implemented code that follows RoN's behaviour.
 
-## Khác
-- Bản đồ "RoN Arabia" dựa theo bản fan-made "[Tribute] RoN Arabia" (tác giả cho phép dùng tự do).
-- Texture, âm thanh vanilla là tài sản của Mojang Studios; mod chỉ tham chiếu lúc chạy, không đóng gói lại.
+## Other
+- The "RoN Arabia" map is based on the fan-made "[Tribute] RoN Arabia" (the author allows free use).
+- Vanilla textures and sounds are property of Mojang Studios; the mod only references them at runtime and does not repackage them.
 
-## Công trình Human / Nomad / The Horde
-Mẫu công trình của ba phe (`data/aoe2/buildings/*.json`) do chủ dự án cùng GPT và Claude tự thiết kế, không lấy từ tác giả hay mod ngoài; vì vậy không có dòng Credit nguồn ngoài trong game.
+## Human / Nomad / The Horde buildings
+The building templates of these three factions (`data/aoe2/buildings/*.json`) were designed by the project owner together with GPT and Claude, and are not taken from outside authors or mods, so there is no external source credit in game.
 
-## Ảnh thu nhỏ công trình
-`textures/gui/hud/buildings/*.png`: dựng từ schematic V3 của dự án (không lấy từ nguồn ngoài).
+## Building thumbnails
+`textures/gui/hud/buildings/*.png`: rendered from this project's own V3 schematics (not taken from outside sources).
 
 ## Immersive Armors (GPL-3.0-only)
-- Tác giả: Luke100000. Nguồn: https://modrinth.com/mod/immersive-armors , https://github.com/Luke100000/ImmersiveArmors
-- Dùng: texture giáp `warrior` (layer_1, layer_2) làm lớp giáp của Swordman (bộ giáp man_at_arms) và Knight (warrior). Các file `assets/aoe2/textures/models/armor/{man_at_arms,knight}_layer_{1,2}_overlay.png`.
-- Mã lớp giáp trên khung Villager / Illager (`client/UnitArmorLayer.java`) dựng theo `VillagerUnitArmorLayer` của Reign of Nether (GPL-3.0, solegendary).
+- Author: Luke100000. Source: https://modrinth.com/mod/immersive-armors , https://github.com/Luke100000/ImmersiveArmors
+- Used: the `warrior` armor textures (layer_1, layer_2) as the armor layer of the Swordman (man_at_arms armor set) and the Knight (warrior). Files `assets/aoe2/textures/models/armor/{man_at_arms,knight}_layer_{1,2}_overlay.png`.
+- The armor-layer code on the Villager / Illager frame (`client/UnitArmorLayer.java`) is built after Reign of Nether's `VillagerUnitArmorLayer` (GPL-3.0, SoLegendary).
 
 ## MusketMod (MIT)
-- Tác giả: ewewukek. Nguồn: https://github.com/ewewukek/mc-musketmod . Copyright (c) 2021 ewewukek; giấy phép MIT (toàn văn trong repo gốc, giữ nguyên thông báo bản quyền).
-- Dùng: model và texture súng hoả mai (`musket`) và súng nòng loe (`blunderbuss`) làm vũ khí của Ashigaru và Hand Cannoneer (`models/item/mm_*.json`, `textures/item/mm_*.png`); tiếng bắn `musket_fire.ogg`, `blunderbuss_fire.ogg`. Theo `credits.txt` của họ, các âm này dựa trên nguồn CC0 (freesound: straget 410552, unfa 609588...).
+- Author: ewewukek. Source: https://github.com/ewewukek/mc-musketmod . Copyright (c) 2021 ewewukek; MIT license (full text in the original repository, copyright notice kept).
+- Used: the model and texture of the musket (`musket`) and blunderbuss (`blunderbuss`) as weapons of the Ashigaru and the Hand Cannoneer (`models/item/mm_*.json`, `textures/item/mm_*.png`); the firing sounds `musket_fire.ogg` and `blunderbuss_fire.ogg`. According to their `credits.txt`, these sounds are based on CC0 sources (freesound: straget 410552, unfa 609588, ...).
 
 ## Spartan Weaponry (Apache-2.0)
-- Nguồn: https://github.com/Spartan-Weaponry (mod Spartan Weaponry, trang Modrinth / CurseForge). Giấy phép Apache-2.0 (toàn văn trong repo gốc); đã sửa: đổi tên tệp, bỏ phần thuộc tính, đặt vào namespace `aoe2`.
-- Dùng: texture `stone_spear` (làm `raider_spear`) và `stone_battleaxe` (làm `axeman_battleaxe`), cùng bảng hiển thị trong tay của model `spear` và `battleaxe`.
+- Source: https://github.com/Spartan-Weaponry (Spartan Weaponry mod, Modrinth / CurseForge page). Apache-2.0 license (full text in the original repository); modified: files renamed, attribution properties removed, moved into the `aoe2` namespace.
+- Used: the `stone_spear` texture (as `raider_spear`) and the `stone_battleaxe` texture (as `axeman_battleaxe`), plus the in-hand display transforms of the `spear` and `battleaxe` models.
 
-- v583: bộ giáp `heavy` của Immersive Armors dùng cho Zombie Brute (đặt tại `zombie_brute_layer_N_overlay.png`, không sửa pixel).
+- v583: the `heavy` armor set of Immersive Armors is used for the Zombie Brute (placed at `zombie_brute_layer_N_overlay.png`, pixels unchanged).
 
 ## Illager Invasion (MIT)
-- Tác giả: Fuzs (Fuzss), https://modrinth.com/mod/illager-invasion . Giấy phép MIT cho mã và asset (Copyright (c) 2022 Dricky, giữ nguyên thông báo bản quyền).
-- Dùng: skin `savager` (cho Savager, tức Raider) và `provoker` (cho Mounted Crossbowman), đặt tại `textures/entity/unit/art/ii_*.png`, không sửa pixel.
-- v584: texture `iron_warhammer` (làm `brute_warhammer` cho Zombie Brute) và bảng hiển thị của model `warhammer`.
+- Author: Fuzs (Fuzss), https://modrinth.com/mod/illager-invasion . MIT license for code and assets (Copyright (c) 2022 Dricky, copyright notice kept).
+- Used: the `savager` skin (for the Savager, i.e. the Raider) and the `provoker` skin (for the Mounted Crossbowman), placed at `textures/entity/unit/art/ii_*.png`, pixels unchanged.
+- v584: the `iron_warhammer` texture (as `brute_warhammer` for the Zombie Brute) and the display transforms of the `warhammer` model.
 
 ## Pillager lumberjack (Nomad Slave skin)
 - "Pillager lumberjack" by бобер (bober), https://skfb.ly/pzIYE, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Texture remapped onto the vanilla Villager UV layout (`slave_lumberjack_skin.png`); v680: missing face / arms repainted by `tools/fix_slave_skin.py`.
 
-## Elves (skin)
-- "Rich's Races: Wood Elves" (mod của richcareylol, GPLv3 theo trang CurseForge, tác giả cho phép dùng lại texture trong mod, đề nghị ghi công và gửi link khi phát hành): skin `woodelf_male_2` (đã đổi tay slim sang tay thường) làm `elf_warden.png`. Texture của họ được chỉnh từ hai skin của tunatotumble (https://www.planetminecraft.com/skin/elf-d-6157060/) và leawyantha (https://www.minecraftskins.com/skin/22652895/wood-elf/).
-- "Woodland Elf" (Planet Minecraft) của Braintous, https://www.planetminecraft.com/skin/woodland-elf/ (skin công khai cho tải): làm `elf_ranger.png` (đổi từ 64x32 sang 64x64, chi trái lật từ chi phải).
-- Skin "Woodland Elf" thứ hai (https://www.planetminecraft.com/skin/woodland-elf-2137287/): tác giả The_Villager theo lời người dùng; chưa dùng trong mod.
+## Elves (skins)
+- "Rich's Races: Wood Elves" (mod by richcareylol, GPLv3 according to its CurseForge page; the author allows reuse of the textures in mods and asks for credit and a link on release): skin `woodelf_male_2` (slim arms changed to normal arms) as `elf_warden.png`. Their texture was adapted from two skins by tunatotumble (https://www.planetminecraft.com/skin/elf-d-6157060/) and leawyantha (https://www.minecraftskins.com/skin/22652895/wood-elf/).
+- "Woodland Elf" (Planet Minecraft) by Braintous, https://www.planetminecraft.com/skin/woodland-elf/ (public skin, free to download): used as `elf_ranger.png` (converted from 64x32 to 64x64, left limbs mirrored from the right).
+- A second "Woodland Elf" skin (https://www.planetminecraft.com/skin/woodland-elf-2137287/): author The_Villager according to the user; not used in the mod yet.
 
 ## v605: Wagon Cannon (Bombard Cannon, Human)
-- "Minecraft - Wagon Cannon (Free)" của Mr.Chilly, https://sketchfab.com/3d-models/minecraft-wagon-cannon-free-a2b7adacddf647cab2f8d12c75df5d64 . Tác giả để tải miễn phí nhưng KHÔNG ghi giấy phép bằng văn bản (file tải về tên "Minecraft - Old Cannon"). Dùng theo quyết định của chủ dự án; giấy phép chưa rõ, nếu tác giả yêu cầu gỡ thì thay model.
-- Dữ liệu gốc ở `tools/art_human/wagon_cannon/`, chuyển sang Java bằng `tools/gen_wagon_cannon.py` (không sửa pixel texture 128x128).
+- "Minecraft - Wagon Cannon (Free)" by Mr.Chilly, https://sketchfab.com/3d-models/minecraft-wagon-cannon-free-a2b7adacddf647cab2f8d12c75df5d64 . The author offers it as a free download but does NOT state a license in writing (the downloaded file is named "Minecraft - Old Cannon"). Used by decision of the project owner; the license is unclear, and if the author asks for removal the model will be replaced.
+- Source data is in `tools/art_human/wagon_cannon/`, converted to Java by `tools/gen_wagon_cannon.py` (the 128x128 texture pixels are unchanged).
 
-## v606: Gyrodyne (Human, không quân)
-- Model và texture "Gyrodyne" của mod Immersive Aircraft (https://www.curseforge.com/minecraft/mc-mods/immersive-aircraft , Luke100000 và cộng sự), giấy phép GPL-3.0 (theo LICENSE và mods.toml của repo). README ghi: stohun làm lại texture thực thể, 김작업 làm lại icon (icon chưa dùng). Dữ liệu ở `tools/art_human/gyrodyne/`, chuyển bằng `tools/gen_gyrodyne.py`, không sửa pixel.
+## v606: Gyrodyne (Human, air unit)
+- Model and texture "Gyrodyne" from the Immersive Aircraft mod (https://www.curseforge.com/minecraft/mc-mods/immersive-aircraft , Luke100000 and contributors), GPL-3.0 license (per the repository's LICENSE and mods.toml). Their README states: stohun redid the entity textures, 김작업 redid the icon (icon not used). Data is in `tools/art_human/gyrodyne/`, converted by `tools/gen_gyrodyne.py`, pixels unchanged.
 
 ## v607: Phantom (Horde)
-- Khung, texture, tiếng của Phantom vanilla Minecraft (dùng trực tiếp tài nguyên của game, không sao chép vào mod).
+- The frame, texture and sounds of the vanilla Minecraft Phantom (the game's own resources are used directly and are not copied into the mod).
 
-## Nether (công trình, bản nháp chưa nối vào game)
-- Công trình .litematic đăng trên 9Minecraft (người dùng xác nhận mọi công trình ở đó là free to use): "Nether Fantasy Hoglin Stable" và "Nether Fantasy House" của SussyFalcon; "Nether Torch Decoration" (Big Torch) của jjeroen (bản dùng đã cắt bớt 2 lớp thân trụ giữa). Chưa dùng: "Nether Geode Portal" của Miah5. Bản nháp ở `tools/art_nether/`, tạo bằng `tools/import_litematic.py`.
-- v610: bản nháp `hoglin_stable` đổi sang bản thu gọn nền "Nether Hoglin Stable Compact 16x15x17" (người dùng cung cấp; chỉ bỏ 139 khối đất / nylium ở viền, phần nhà giữ nguyên hình học theo README của bản đó; công trình gốc vẫn của SussyFalcon). Lưu ý: metadata của file ghi nguồn là mcbuild.org/schematics/17135 (không phải 9Minecraft như các bản khác), cần xác nhận giấy phép của trang đó.
-- v611: "Nether Portal Crimson / Warped 8x8x8" (bản phối lại vật liệu của người dùng cung cấp, từ mẫu "nether-portal-decoration-3" của F3deMatt25; tác giả gốc được giữ trong metadata, nguồn đăng của mẫu gốc chưa rõ, cần xác nhận giấy phép) làm Portal đỏ (trại lính) và Portal xanh (chỗ ở) của Nether; "Dark Nether Portal" của Legogdo làm Portal cơ bản. Bản nháp ở `tools/art_nether/portal_{basic,red,blue}.json`.
+## Nether (buildings, drafts not yet wired into the game)
+- Buildings in .litematic format posted on 9Minecraft (the user confirmed that every build there is free to use): "Nether Fantasy Hoglin Stable" and "Nether Fantasy House" by SussyFalcon; "Nether Torch Decoration" (Big Torch) by jjeroen (the version used has 2 layers of the central pillar trimmed). Not used: "Nether Geode Portal" by Miah5. Drafts are in `tools/art_nether/`, created with `tools/import_litematic.py`.
+- v610: the `hoglin_stable` draft was switched to the compact base "Nether Hoglin Stable Compact 16x15x17" (supplied by the user; only 139 dirt / nylium blocks at the edge were removed, the house keeps its geometry per that version's README; the original build is still by SussyFalcon). Note: that file's metadata lists mcbuild.org/schematics/17135 as the source (not 9Minecraft like the others), so the license of that site needs confirming.
+- v611: "Nether Portal Crimson / Warped 8x8x8" (a material remix supplied by the user, from the "nether-portal-decoration-3" build by F3deMatt25; the original author is kept in the metadata, the original posting source is unknown and the license needs confirming) as the red Portal (barracks) and blue Portal (housing) of the Nether; "Dark Nether Portal" by Legogdo as the basic Portal. Drafts are in `tools/art_nether/portal_{basic,red,blue}.json`.
 
-- **Airship** (Illager, không quân): model và texture từ mod Immersive Aircraft (GPL-3.0; texture do stohun làm lại). Nguồn: `tools/art_illager/airship/`, sinh bởi `tools/gen_airship.py`.
-- Icon thẻ triệu hồi Airship / Gyrodyne: texture item của Immersive Aircraft (GPL-3.0), 16x16.
+- **Airship** (Illager, air unit): model and texture from the Immersive Aircraft mod (GPL-3.0; texture redone by stohun). Source: `tools/art_illager/airship/`, generated by `tools/gen_airship.py`.
+- Airship / Gyrodyne summon-card icons: item textures of Immersive Aircraft (GPL-3.0), 16x16.
 
-- **Villager Knight skins** (`vk_blue/red/green/purple.png`, Swordman và Knight của Villager): từ gói Fresh Animation của Annoying Villagers (pla_is_me; texture của MrLech, Blue_Hair030, Motschen, Unitypusheen, Hivane, Maximino, TheArix), dự án GPL-3.0. Giấy phép riêng của từng texture chưa xác minh, tạm theo giấy phép dự án.
+- **Villager Knight skins** (`vk_blue/red/green/purple.png`, Swordman and Knight of the Villager): from the Fresh Animation pack of Annoying Villagers (pla_is_me; textures by MrLech, Blue_Hair030, Motschen, Unitypusheen, Hivane, Maximino, TheArix), a GPL-3.0 project. The individual license of each texture is unverified; the project's license is assumed for now.
 
 ## Central Portal (Nether)
-`data/aoe2/buildings/central_portal.json`: mẫu "Nether Gate" của **Heavenly Road** (Planet Minecraft: https://www.planetminecraft.com/project/nether-gate-6737317/), bản đổi vật liệu Tuff -> Blackstone (Nether) do chủ dự án làm; đã đổi khối nether_portal thành kính tím và bỏ ô lõi.
-Giấy phép: trang cá nhân của tác giả ghi "I'll share some of my creations for you to download and use them on your own worlds and servers. No credit required." (không có giấy phép riêng cho từng mẫu). Vẫn ghi công tác giả cho đúng nguồn gốc.
+`data/aoe2/buildings/central_portal.json`: the "Nether Gate" build by **Heavenly Road** (Planet Minecraft: https://www.planetminecraft.com/project/nether-gate-6737317/), with the Tuff -> Blackstone (Nether) material swap done by the project owner; nether_portal blocks were changed to purple glass and the core cell was removed.
+License: the author's personal page states "I'll share some of my creations for you to download and use them on your own worlds and servers. No credit required." (no separate license per build). The author is credited anyway to keep the origin accurate.
 
 ## Nether Fortress / Military Portal
-- Fortress (`fortress.json`): "Nether Tower Castle #1" của **Shranter** (bản thu gọn "Nether Castle Compact V3 15x24x17" do chủ dự án cung cấp). Giấy phép gốc chưa xác nhận. Khối nether_portal đổi thành kính tím.
-- Military Portal (`portal_military.json`): "Nether Portal Crimson" 8x8x8 (bản phối lại vật liệu từ mẫu "nether-portal-decoration-3" của F3deMatt25; nguồn đăng gốc chưa rõ, cần xác nhận giấy phép).
-- Portal trơn (`portal_basic.json`, v667): "Nether Portal Plain 8x6x8" do người dùng cung cấp, bản trung tính Blackstone / Polished Blackstone Bricks giữ nền đỡ của mẫu "nether-portal-decoration-3" (F3deMatt25); bỏ tấm nền 8x8 dưới cùng (nằm trong đất). Khi biến đổi, viền gỗ của bản Crimson / Warped mọc dần lên trên nền trơn. Nguồn đăng gốc chưa rõ, cần xác nhận giấy phép.
+- Fortress (`fortress.json`): "Nether Tower Castle #1" by **Shranter** (the compact version "Nether Castle Compact V3 15x24x17" supplied by the project owner). The original license is unconfirmed. nether_portal blocks were changed to purple glass.
+- Military Portal (`portal_military.json`): "Nether Portal Crimson" 8x8x8 (a material remix of the "nether-portal-decoration-3" build by F3deMatt25; the original posting source is unknown and the license needs confirming).
+- Plain Portal (`portal_basic.json`, v667): "Nether Portal Plain 8x6x8" supplied by the user, a neutral Blackstone / Polished Blackstone Bricks version that keeps the base of the "nether-portal-decoration-3" build (F3deMatt25); the bottom 8x8 slab (buried in the ground) was removed. When it transforms, the wooden frame of the Crimson / Warped versions grows up over the plain base. The original posting source is unknown and the license needs confirming.
 
-## Zombified Piglin (dân kinh tế Nether)
-Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang Studios; mod chỉ tham chiếu lúc chạy.
+## Zombified Piglin (Nether economy villager)
+The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang Studios; the mod only references them at runtime.
 
 ## Gloom (The Horde)
-- Ý tưởng cơ chế lấy cảm hứng từ Night Source / ban đêm của phe Monster trong Reign of Nether (SoLegendary, https://github.com/SoLegendary/reignofnether). Mã và số liệu tự viết lại cho mod này (vùng cố định theo công trình, không dựa vào ngày đêm), không sao chép mã nguồn của RoN.
+- The mechanic idea is inspired by the Night Source / night of the Monster faction in Reign of Nether (SoLegendary, https://github.com/SoLegendary/reignofnether). Code and numbers are rewritten for this mod (a fixed zone around buildings, independent of day and night); no RoN source code is copied.
 
 ## Stray (The Horde)
-- Mô hình và texture Stray của Minecraft vanilla (Mojang Studios), dùng qua tài nguyên có sẵn trong game, không đóng gói lại tài nguyên Mojang.
+- The Minecraft vanilla Stray model and texture (Mojang Studios), used through the game's own resources; Mojang resources are not repackaged.
 
 ## Dark Tower (Nether)
-- Mẫu Dark Wizard Tower (Nether) 11x18x11 (.schem) do chủ dự án gửi; tên tác giả và license CHƯA xác nhận, cần bổ sung. Khối nether_portal trong mẫu được đổi thành kính tím. Cơ chế (công trình phòng thủ có garrison, tên gốc Bastion) lấy cảm hứng từ Reign of Nether.
+- The Dark Wizard Tower (Nether) 11x18x11 template (.schem) was sent by the project owner; the author's name and license are NOT confirmed and need to be added. The nether_portal blocks in the template were changed to purple glass. The mechanic (a defensive building with a garrison, originally called Bastion) is inspired by Reign of Nether.
 
-## Bộ công trình Pack1-3 (Illager, The Horde, Villager) — v750 / v752
-- v752: bản thu theo tỉ lệ RoN "RoN_36_Cong_Trinh" (36 file .schem dựng từ Pack1-3, do chủ dự án gửi) nằm ở `tools/art_packs/ron36/`, nhập bằng `tools/import_ron36.py`. Bộ này tham chiếu kích thước mẫu NBT của Reign of Nether nhưng không chứa khối hay file nào của RoN.
-- `tools/art_packs/Pack1.schem` (Illager), `Pack2.schem` (The Horde), `Pack3.schem` (Villager): file WorldEdit (.schem v3) do chủ dự án gửi; tác giả / nhà bán: **Nova Studio** (chủ dự án đã mua gói). Chủ dự án xác nhận được dùng tự do (theo lời chủ dự án; chưa có văn bản điều khoản đính kèm).
-- Nhập bằng `tools/import_packs.py`: chỉ bỏ đất / cỏ thừa quanh chân và nền bê tông trưng bày, có thể xoay 90°, đổi len / thảm / cờ màu sang blue_* để nhận màu phe, kính tím sang kính hồng. Không vẽ lại hay sửa hình dạng công trình.
+## Building packs Pack1-3 (Illager, The Horde, Villager) — v750 / v752
+- v752: the RoN-scale version "RoN_36_Cong_Trinh" (36 .schem files built from Pack1-3, sent by the project owner) is in `tools/art_packs/ron36/` and imported by `tools/import_ron36.py`. This set references the size of Reign of Nether's NBT templates but contains no block or file from RoN.
+- `tools/art_packs/Pack1.schem` (Illager), `Pack2.schem` (The Horde), `Pack3.schem` (Villager): WorldEdit (.schem v3) files sent by the project owner; author / seller: **Nova Studio** (the project owner bought the pack). The project owner confirmed free use (per the project owner; no written terms attached).
+- Imported by `tools/import_packs.py`: only the excess dirt / grass around the base and the display concrete slab were removed; builds may be rotated by 90°, wool / carpet / banners were recolored to blue_* to take the faction color, and purple glass was changed to pink glass. The shapes of the buildings were not redrawn or edited.

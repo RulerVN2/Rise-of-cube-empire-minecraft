@@ -289,7 +289,7 @@ public final class ScenarioRuntime {
                     }
                 }
             }
-            default -> com.mojang.logging.LogUtils.getLogger().warn("[aoe2] scenario: hành động không biết '{}'", type);
+            default -> com.mojang.logging.LogUtils.getLogger().warn("[aoe2] scenario: unknown action '{}'", type);
         }
     }
 
@@ -308,7 +308,7 @@ public final class ScenarioRuntime {
         for (var o : st.objectives.values()) {
             if (o.state == 0 && o.goal > 0 && st.flags.getOrDefault(o.flag, 0) >= o.goal) {
                 o.state = 1; st.setDirty();
-                server.getPlayerList().broadcastSystemMessage(Component.literal("✔ Hoàn thành: " + o.text), false);
+                server.getPlayerList().broadcastSystemMessage(Component.literal("✔ Completed: " + o.text), false);
             }
         }
     }
@@ -320,10 +320,10 @@ public final class ScenarioRuntime {
         if (goal > 0) { o.goal = goal; o.flag = flag; }
         String prefix;
         switch (state) {
-            case "done" -> { o.state = 1; prefix = "✔ Hoàn thành: "; }
-            case "fail" -> { o.state = 2; prefix = "✘ Thất bại: "; }
+            case "done" -> { o.state = 1; prefix = "✔ Completed: "; }
+            case "fail" -> { o.state = 2; prefix = "✘ Failed: "; }
             case "hide" -> { o.state = 3; prefix = null; }
-            default -> { o.state = 0; prefix = "➤ Mục tiêu mới: "; }
+            default -> { o.state = 0; prefix = "➤ New objective: "; }
         }
         st.setDirty();
         if (prefix != null) server.getPlayerList().broadcastSystemMessage(Component.literal(prefix + o.text), false);
@@ -376,7 +376,7 @@ public final class ScenarioRuntime {
         ServerLevel ow = server.overworld();
         UUID owner = ScenarioData.ownerOf(server, slot);
         BlockPos c = spawnCenter(ow, sc, owner, zone);
-        if (c == null) { com.mojang.logging.LogUtils.getLogger().warn("[aoe2] scenario: ô {} không có chỗ lập đội '{}' (chưa có công trình, chưa chọn vùng)", slot, tfId); return; }
+        if (c == null) { com.mojang.logging.LogUtils.getLogger().warn("[aoe2] scenario: slot {} has no place to form squad '{}' (no building yet, no area chosen)", slot, tfId); return; }
         ScenarioData.Player pl = sc.player(slot);
         com.aoe2mod.pop.PopData pop = com.aoe2mod.pop.PopData.get(server);
         List<UUID> members = st.teams.computeIfAbsent(label.isEmpty() ? tfId + "@" + slot : label, k -> new ArrayList<>());
@@ -404,7 +404,7 @@ public final class ScenarioRuntime {
             }
         }
         st.setDirty();
-        if (made < wanted) com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: đội '{}' của ô {} chỉ lập được {}/{} (thiếu tài nguyên hoặc chỗ ở)", tfId, slot, made, wanted);
+        if (made < wanted) com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: squad '{}' of slot {} could only form {}/{} (not enough resources or housing)", tfId, slot, made, wanted);
     }
 
     private static void teamOrder(MinecraftServer server, ScenarioData sc, ScenarioState st, String team, String order, String zone) {
@@ -449,7 +449,7 @@ public final class ScenarioRuntime {
         ScenarioData.Player pl = sc.player(slot);
         int[] cost = com.aoe2mod.economy.BuildCost.of(b, pl.civ.id);
         if (!Economy.has(server, owner, cost[0], cost[1], cost[2], cost[3])) {
-            com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: ô {} không đủ tài nguyên đặt {}", slot, buildingId);
+            com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: slot {} lacks resources to place {}", slot, buildingId);
             return;
         }
         Rotation rot = Rotation.NONE;
@@ -476,6 +476,6 @@ public final class ScenarioRuntime {
                 }
             }
         }
-        com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: ô {} không tìm được chỗ đặt {} trong vùng '{}'", slot, buildingId, zone);
+        com.mojang.logging.LogUtils.getLogger().info("[aoe2] scenario: slot {} found no place for {} in area '{}'", slot, buildingId, zone);
     }
 }

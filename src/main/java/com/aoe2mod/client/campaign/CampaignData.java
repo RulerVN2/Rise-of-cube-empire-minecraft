@@ -56,7 +56,7 @@ public final class CampaignData {
                 }
             }
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] không đọc được thư mục chiến dịch: {}", e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] could not read the campaign folder: {}", e.toString());
         }
         return out;
     }
@@ -97,7 +97,7 @@ public final class CampaignData {
             }
             return c.levels.isEmpty() ? null : c;
         } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] campaign.json hỏng ở {}: {}", dir, e.toString());
+            com.mojang.logging.LogUtils.getLogger().warn("[aoe2] campaign.json is broken at {}: {}", dir, e.toString());
             return null;
         }
     }

@@ -50,7 +50,7 @@ public final class CampaignLauncher {
         CompletableFuture.runAsync(() -> copyWorld(src, dst, l.name, c, l, difficulty)).whenComplete((v, err) -> mc.execute(() -> {
             busy = false;
             if (err != null) {
-                com.mojang.logging.LogUtils.getLogger().warn("[aoe2] không chép được màn chiến dịch: {}", err.toString());
+                com.mojang.logging.LogUtils.getLogger().warn("[aoe2] could not copy the campaign level: {}", err.toString());
                 error = "copy";
                 if (onError != null) onError.run();
                 return;

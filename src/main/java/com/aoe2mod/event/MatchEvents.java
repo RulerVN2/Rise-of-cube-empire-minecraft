@@ -60,7 +60,7 @@ public class MatchEvents {
                 .then(Commands.literal("objectives").executes(c -> objectives(c.getSource())))
                 .then(Commands.literal("win").requires(c -> c.hasPermission(2)).executes(c -> {      // v698: cheat để thử màn thắng / Chơi lại
                     int n = com.aoe2mod.game.DefeatData.cheatWin(c.getSource().getPlayerOrException());
-                    if (n == 0) c.getSource().sendFailure(Component.literal("Không có đối thủ nào đang chơi."));
+                    if (n == 0) c.getSource().sendFailure(Component.literal("No opponents are playing."));
                     return n;
                 }))
                 .then(Commands.literal("newgame").executes(c -> newGame(c.getSource()))));
@@ -71,14 +71,14 @@ public class MatchEvents {
         if (!hostOrOp(src)) { src.sendFailure(Component.translatable("message.aoe2.lobby.host_only")); return 0; }
         com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
         st.difficulty = level; st.setDirty();
-        src.sendSuccess(() -> Component.literal("Độ khó kịch bản: " + new String[]{"Dễ", "Thường", "Khó"}[level]), false);
+        src.sendSuccess(() -> Component.literal("Scenario difficulty: " + new String[]{"Easy", "Normal", "Hard"}[level]), false);
         return 1;
     }
 
     /** /aoe2 objectives: liệt kê mục tiêu của kịch bản. */
     private static int objectives(CommandSourceStack src) {
         com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
-        if (st.objectives.isEmpty()) { src.sendSuccess(() -> Component.literal("Chưa có mục tiêu nào."), false); return 1; }
+        if (st.objectives.isEmpty()) { src.sendSuccess(() -> Component.literal("No objectives yet."), false); return 1; }
         for (var e : st.objectives.entrySet()) {
             String mark = e.getValue().state == 1 ? "✔ " : e.getValue().state == 2 ? "✘ " : "➤ ";
             src.sendSuccess(() -> Component.literal(mark + e.getValue().text), false);

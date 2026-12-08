@@ -26,11 +26,11 @@ public final class ScenarioStart {
         ServerLevel ow = server.overworld();
         for (ScenarioData.Placed p : sc.buildings) {
             if (!sc.activeSlot(p.slot)) {
-                LogUtils.getLogger().warn("[aoe2] kịch bản: công trình {} thuộc ô {} đang tắt, bỏ qua", p.building, p.slot);
+                LogUtils.getLogger().warn("[aoe2] scenario: building {} of slot {} is disabled, skipping", p.building, p.slot);
                 continue;
             }
             Building b = Building.byId(p.building);
-            if (b == null) { LogUtils.getLogger().warn("[aoe2] kịch bản: công trình không biết '{}'", p.building); continue; }
+            if (b == null) { LogUtils.getLogger().warn("[aoe2] scenario: unknown building '{}'", p.building); continue; }
             Rotation rot = Rotation.values()[Math.floorMod(p.rot, 4)];
             int reach = Math.max(b.width, b.depth) / 2 + 2;
             for (int cx = (p.x - reach) >> 4; cx <= (p.x + reach) >> 4; cx++)
@@ -45,7 +45,7 @@ public final class ScenarioStart {
                 if (dy == 0) why = r;
             }
             if (origin == null) {
-                LogUtils.getLogger().warn("[aoe2] kịch bản: không đặt được {} của ô {} tại ({}, {}): {}", p.building, p.slot, p.x, p.z, why);
+                LogUtils.getLogger().warn("[aoe2] scenario: could not place {} of slot {} at ({}, {}): {}", p.building, p.slot, p.x, p.z, why);
                 continue;
             }
             UUID owner = ScenarioData.ownerOf(server, p.slot);

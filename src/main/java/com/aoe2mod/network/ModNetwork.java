@@ -629,7 +629,7 @@ public final class ModNetwork {
         private static boolean assignWork(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers,
                                           net.minecraft.core.BlockPos pos, int targetId) {
             Work w = workFor(p.level(), pos, targetId);
-            com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] lệnh thu hoạch tại {} ({}): {}", pos, p.level().getBlockState(pos).getBlock(), w == null ? "không có việc" : w.prof() + " @ " + w.site());
+            com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] gather command at {} ({}): {}", pos, p.level().getBlockState(pos).getBlock(), w == null ? "no work" : w.prof() + " @ " + w.site());
             if (w == null) return false;
             for (com.aoe2mod.entity.VillagerUnit v : villagers) {
                 v.setBuildSite(null);

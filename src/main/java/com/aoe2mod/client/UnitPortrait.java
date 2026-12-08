@@ -91,7 +91,7 @@ public final class UnitPortrait {
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
             ronTick(mc, real.getId());
-            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D (RoN): {} id={} eye={} (hitbox {}) mod={}", uid, real.getId(), visualEye(uid, real), real.getEyeHeight(), java.util.Arrays.toString(ronMod(uid, real))); }
+            if (DIAG_ID != real.getId()) { DIAG_ID = real.getId(); org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] 3D portrait (RoN): {} id={} eye={} (hitbox {}) mod={}", uid, real.getId(), visualEye(uid, real), real.getEyeHeight(), java.util.Arrays.toString(ronMod(uid, real))); }
             g.flush();
             g.enableScissor(x, y, x + size, y + size);
             drawing = true;
@@ -104,7 +104,7 @@ public final class UnitPortrait {
             return true;
         } catch (RuntimeException ex) {
             failed = true;
-            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] chân dung đơn vị lỗi, quay về icon cũ: {}", ex.toString());
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] unit portrait failed, falling back to the old icon: {}", ex.toString());
             return false;
         }
     }
@@ -477,9 +477,9 @@ public final class UnitPortrait {
             img.downloadTexture(0, false);
             int n = 0;
             for (int yy = 0; yy < t.height; yy++) for (int xx = 0; xx < t.width; xx++) if ((img.getPixelRGBA(xx, yy) >>> 24) != 0) n++;
-            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] chân dung 3D probe: {} pixel không trong suốt = {} / {}", id, n, t.width * t.height);
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).info("[aoe2] 3D portrait probe: {} non-transparent pixels = {} / {}", id, n, t.width * t.height);
         } catch (Throwable ex) {
-            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] chân dung 3D probe lỗi: {}", ex.toString());
+            org.slf4j.LoggerFactory.getLogger(Aoe2Mod.MODID).warn("[aoe2] 3D portrait probe error: {}", ex.toString());
         }
     }
 
@@ -578,10 +578,10 @@ public final class UnitPortrait {
                 java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("aoe2_portraits");
                 try {
                     int n = dumpAll(mc, dir);
-                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Đã lưu " + n + " ảnh vào " + dir), false);
+                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Saved " + n + " images to " + dir), false);
                     return n;
                 } catch (Exception ex) {
-                    c.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Lỗi: " + ex));
+                    c.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Error: " + ex));
                     return 0;
                 }
             }));

@@ -179,7 +179,7 @@ public class CheatEvents {
             i++;
         }
         int total = i;
-        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Đã tạo " + total + " đơn vị. Chờ vài giây rồi gõ /aoe2chandung"), true);
+        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Created " + total + " units. Wait a few seconds, then type /aoe2chandung"), true);
         return total;
     }
 

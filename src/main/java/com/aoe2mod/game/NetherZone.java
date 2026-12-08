@@ -199,7 +199,7 @@ public class NetherZone extends SavedData {
         if (!any) heal(ow);                                                                // v643: Central Portal có sẵn chưa đăng ký vùng
         double share = netherShare(ow, b, origin);
         if (share > MIN_NETHER_PERCENT) return null;
-        org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}): {}% nền là khối Nether, cần trên {}%", Aoe2Mod.BUILD, b.id, origin, owner, (int) (share * 100), (int) (MIN_NETHER_PERCENT * 100));
+        org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}): {}% of the ground is Nether blocks, needs more than {}%", Aoe2Mod.BUILD, b.id, origin, owner, (int) (share * 100), (int) (MIN_NETHER_PERCENT * 100));
         return "nether_zone";
     }
 

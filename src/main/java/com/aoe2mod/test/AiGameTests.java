@@ -143,15 +143,15 @@ public class AiGameTests {
             for (OwnedBlockEntity be : AreaRegistry.coresOf(h.getLevel(), o)) if (BuildingHealth.isBuilding(be)) q.append(be.getKind().id).append(be.getQueue()).append(' ');
             String log = " pop " + pd.count(o) + "/" + pd.cap(o) + " res " + Economy.get(s, o, ResourceType.FOOD) + "f " + Economy.get(s, o, ResourceType.WOOD) + "w " + Economy.get(s, o, ResourceType.GOLD) + "g"
                     + " cores " + q + (b == null ? "" : " first=" + b.log.subList(0, Math.min(14, b.log.size())) + " last=" + b.log.subList(Math.max(0, b.log.size() - 4), b.log.size()));
-            h.assertTrue(vs.size() >= v0 + 4, civ + ": AI chưa huấn luyện thêm dân (" + vs.size() + "/" + (v0 + 4) + ")" + log);
-            h.assertTrue(working >= vs.size() - 2, civ + ": dân rảnh việc quá nhiều (" + working + "/" + vs.size() + ")" + log);
-            h.assertTrue(gathered[0], civ + ": chưa có dân nào thu được tài nguyên" + log);
-            h.assertTrue(buildings(h, o) >= 3, civ + ": AI chưa xây xong đủ 3 công trình (" + buildings(h, o) + ")" + log);
-            h.assertTrue(!td.techs(o).isEmpty() || td.age(o) > 0, civ + ": AI chưa nghiên cứu gì" + log);
-            h.assertTrue(!army(h, o).isEmpty(), civ + ": AI chưa luyện quân" + log);
+            h.assertTrue(vs.size() >= v0 + 4, civ + ": AI has not trained more villagers (" + vs.size() + "/" + (v0 + 4) + ")" + log);
+            h.assertTrue(working >= vs.size() - 2, civ + ": too many idle villagers (" + working + "/" + vs.size() + ")" + log);
+            h.assertTrue(gathered[0], civ + ": no villager has gathered resources yet" + log);
+            h.assertTrue(buildings(h, o) >= 3, civ + ": AI has not finished building 3 structures (" + buildings(h, o) + ")" + log);
+            h.assertTrue(!td.techs(o).isEmpty() || td.age(o) > 0, civ + ": AI has not researched anything" + log);
+            h.assertTrue(!army(h, o).isEmpty(), civ + ": AI has not trained any troops" + log);
             if (civ.equals("nether")) h.assertTrue(AreaRegistry.coresOf(h.getLevel(), o).stream().anyMatch(be -> be.getKind() == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY && BuildingHealth.isBuilding(be)),
-                    "nether: AI chưa có Military Portal" + log);
-            if (civ.equals("horde")) h.assertTrue(army(h, o).stream().anyMatch(u -> u.getUnit().tags.contains("witch")), "horde: AI chưa luyện Witch để hút vàng" + log);
+                    "nether: AI has no Military Portal yet" + log);
+            if (civ.equals("horde")) h.assertTrue(army(h, o).stream().anyMatch(u -> u.getUnit().tags.contains("witch")), "horde: AI has not trained a Witch to drain gold" + log);
         });
     }
 
@@ -192,11 +192,11 @@ public class AiGameTests {
         h.succeedWhen(() -> {
             if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
             AiBrain b = AiBrain.get(o);
-            h.assertTrue(b.wave() >= 1, "AI chưa phát động đợt tấn công nào: " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
+            h.assertTrue(b.wave() >= 1, "AI has not launched any attack wave: " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
             OwnedBlockEntity house = BuildingHealth.at(h.getLevel(), target);
             if (house != null && hp0[0] < 0) hp0[0] = house.getMaxHp();
             h.assertTrue(house == null || house.isRemoved() || house.getHp() < house.getMaxHp(),
-                    "công trình địch chưa bị đánh (" + (house == null ? "?" : house.getHp() + "/" + house.getMaxHp()) + ") " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
+                    "enemy building has not been attacked (" + (house == null ? "?" : house.getHp() + "/" + house.getMaxHp()) + ") " + b.log.subList(Math.max(0, b.log.size() - 6), b.log.size()));
         });
     }
 
@@ -217,7 +217,7 @@ public class AiGameTests {
             if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
             int on = 0;
             for (AoeUnitEntity u : army(h, o)) if (u.getTarget() == raider) on++;
-            h.assertTrue(!raider.isAlive() || on >= 2, "quân AI chưa ra chặn địch gần nhà (" + on + " lính nhắm tới)");
+            h.assertTrue(!raider.isAlive() || on >= 2, "AI troops have not moved to intercept enemies near home (" + on + " soldiers targeting)");
         });
     }
 
@@ -231,11 +231,11 @@ public class AiGameTests {
         AoeUnitEntity hog = h.spawn(ModEntities.UNITS.get(UnitType.HOGLIN).get(), new BlockPos(8, 3, 10));
         hog.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(hog.getNavigation() instanceof com.aoe2mod.entity.UnitNavigation nav && !nav.shouldRecomputePath(hog.blockPosition()),
-                "lính phải dùng UnitNavigation và không tự tính lại đường khi khối đổi");
+                "soldiers must use UnitNavigation and not recompute the path when blocks change");
         BlockPos dest = h.absolutePos(new BlockPos(26, 1, 10));
         Formation.move(h.getLevel(), new ArrayList<>(List.of(hog)), Vec3.atCenterOf(dest));
         h.succeedWhen(() -> h.assertTrue(Math.hypot(hog.getX() - dest.getX() - 0.5D, hog.getZ() - dest.getZ() - 0.5D) < 3.0D && hog.getY() < h.absolutePos(new BlockPos(0, 2, 0)).getY(),
-                "Hoglin chưa xuống khỏi bệ cao 2 block tới đích: " + hog.position()));
+                "Hoglin has not come down from the 2-block platform to the destination: " + hog.position()));
     }
 
     // ------------------------------------------------------------------ v732: cưỡi kiểu RoN: Skeleton đi tới Spider cùng chủ rồi leo lên, ngồi đúng độ cao vanilla
@@ -249,17 +249,17 @@ public class AiGameTests {
         spider.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         sk.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         sword.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "cặp cưỡi sai");
+        h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "wrong mount pair");
         h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
         h.assertTrue(AoeUnitEntity.mountPair("crossbowman", "battering_ram") && AoeUnitEntity.mountPair("summoner", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
-                && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker cưỡi Ravager (RoN), không cần nghiên cứu");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "Spider Jockey gộp không còn huấn luyện");
+                && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker ride Ravager (RoN), no research needed");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "merged Spider Jockey is no longer trainable");
         sword.startRiding(spider, false);
-        h.assertTrue(sword.getVehicle() == null, "lính không phải cặp cưỡi lại leo được lên Spider");
+        h.assertTrue(sword.getVehicle() == null, "a soldier that is not a mount pair could climb onto a Spider");
         sk.orderMount(spider.getUUID());
         h.succeedWhen(() -> {
-            h.assertTrue(sk.getVehicle() == spider, "Skeleton chưa cưỡi Spider");
-            h.assertTrue(Math.abs(sk.getY() - (spider.getY() + spider.seatHeight())) < 0.05D, "ngồi sai độ cao: " + (sk.getY() - spider.getY()));
+            h.assertTrue(sk.getVehicle() == spider, "Skeleton is not riding the Spider yet");
+            h.assertTrue(Math.abs(sk.getY() - (spider.getY() + spider.seatHeight())) < 0.05D, "seated at the wrong height: " + (sk.getY() - spider.getY()));
         });
     }
 
@@ -281,11 +281,11 @@ public class AiGameTests {
             for (int i = 0; i < us.size(); i++) {
                 AoeUnitEntity a = us.get(i);
                 far = Math.max(far, Math.hypot(a.getX() - dest.getX() - 0.5D, a.getZ() - dest.getZ() - 0.5D));
-                h.assertTrue(a.getCommand() != UnitCommand.MOVE, "còn lính đang đi (" + i + ")");
+                h.assertTrue(a.getCommand() != UnitCommand.MOVE, "soldiers still walking (" + i + ")");
                 for (int j = i + 1; j < us.size(); j++) minPair = Math.min(minPair, Math.hypot(a.getX() - us.get(j).getX(), a.getZ() - us.get(j).getZ()));
             }
-            h.assertTrue(far < 8.0D, "có lính dừng xa đích (" + String.format("%.1f", far) + " block): kẹt dọc đường");
-            h.assertTrue(minPair > 0.5D, "lính đứng chồng lên nhau (gần nhất " + String.format("%.2f", minPair) + " block)");
+            h.assertTrue(far < 8.0D, "a soldier stopped far from the destination (" + String.format("%.1f", far) + " blocks): stuck on the way");
+            h.assertTrue(minPair > 0.5D, "soldiers are stacked on each other (nearest " + String.format("%.2f", minPair) + " block)");
         });
     }
 
@@ -295,10 +295,10 @@ public class AiGameTests {
         var e = com.aoe2mod.game.ai.AiLevel.EASY;
         var n = com.aoe2mod.game.ai.AiLevel.NORMAL;
         var x = com.aoe2mod.game.ai.AiLevel.HARD;
-        h.assertTrue(e.thinkTicks() > n.thinkTicks() && n.thinkTicks() > x.thinkTicks(), "nhịp nghĩ phải nhanh dần theo độ khó");
-        h.assertTrue(e.villagers() < n.villagers() && n.villagers() < x.villagers(), "số dân mục tiêu phải tăng theo độ khó");
-        h.assertTrue(e.firstAttackSec() > n.firstAttackSec() && n.firstAttackSec() > x.firstAttackSec(), "tấn công sớm dần theo độ khó");
-        h.assertTrue(e.maxArmy() < n.maxArmy() && n.maxArmy() < x.maxArmy(), "quân tối đa tăng theo độ khó");
+        h.assertTrue(e.thinkTicks() > n.thinkTicks() && n.thinkTicks() > x.thinkTicks(), "think interval must get faster with difficulty");
+        h.assertTrue(e.villagers() < n.villagers() && n.villagers() < x.villagers(), "target villager count must grow with difficulty");
+        h.assertTrue(e.firstAttackSec() > n.firstAttackSec() && n.firstAttackSec() > x.firstAttackSec(), "attacks must come earlier with difficulty");
+        h.assertTrue(e.maxArmy() < n.maxArmy() && n.maxArmy() < x.maxArmy(), "max army must grow with difficulty");
         h.assertTrue(com.aoe2mod.game.ai.AiLevel.of(AiPlayers.EASY) == e && com.aoe2mod.game.ai.AiLevel.of(AiPlayers.HARD) == x, "AiLevel.of sai");
         h.succeed();
     }

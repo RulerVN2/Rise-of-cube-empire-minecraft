@@ -22,7 +22,7 @@ public class Aoe2GameTests {
         BlockPos c = h.absolutePos(new BlockPos(4, 2, 4));
         FarmPlots.clearAll();
         FarmPlots.reserve(c, h.getLevel().getGameTime() + 6000L, java.util.UUID.randomUUID());   // dân làng này không tồn tại
-        h.assertTrue(!FarmPlots.taken(h.getLevel(), c, h.getLevel().getGameTime()), "giữ chỗ mồ côi vẫn chặn");
+        h.assertTrue(!FarmPlots.taken(h.getLevel(), c, h.getLevel().getGameTime()), "orphaned reservation still blocks");
         h.succeed();
     }
 
@@ -30,7 +30,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void liveFarmReservationBlocks(GameTestHelper h) {
         VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(2, 2, 2));
-        h.assertTrue(!v.hasFarm(), "dân mới không được có ruộng");
+        h.assertTrue(!v.hasFarm(), "new villager must not have a farm");
         h.succeed();
     }
 
@@ -53,7 +53,7 @@ public class Aoe2GameTests {
         v.addCarried(com.aoe2mod.economy.ResourceType.GOLD, 10);
         h.succeedWhen(() -> {
             int now = com.aoe2mod.game.Economy.get(level.getServer(), owner, com.aoe2mod.economy.ResourceType.GOLD);
-            h.assertTrue(now >= before + 10 && v.getCarried() == 0, "vàng chưa được nộp: kho " + before + " -> " + now + ", đang mang " + v.getCarried());
+            h.assertTrue(now >= before + 10 && v.getCarried() == 0, "gold not delivered: stockpile " + before + " -> " + now + ", carrying " + v.getCarried());
         });
     }
 
@@ -67,7 +67,7 @@ public class Aoe2GameTests {
         u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         com.aoe2mod.entity.DummyTarget d = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(10, 1, 6));
         h.succeedWhen(() -> h.assertTrue(d.getHealth() < d.getMaxHealth() || d.getCustomName().getString().startsWith("-"),
-                "Dummy chưa bị đánh, máu " + d.getHealth() + " / " + d.getMaxHealth()));
+                "Dummy not hit yet, health " + d.getHealth() + " / " + d.getMaxHealth()));
     }
 
     /** Mỗi dân chỉ một ruộng: sau khi dựng xong ruộng, lệnh dựng ruộng thứ hai bị từ chối. */
@@ -83,11 +83,11 @@ public class Aoe2GameTests {
         v.debugSetFarmOrder(site);                                 // địa hình thật phía trên đổi theo lần chạy (có khi là biển): không dùng kiểm tra địa hình
         // Thế giới GameTest nằm sâu dưới địa hình thật nên heightmap trả y mặt đất thật: không để dân đi bộ tới, dựng ruộng thẳng rồi hoàn tất lệnh.
         BlockPos plot = v.getFarmOrder();
-        h.assertTrue(plot != null, "lệnh được nhận nhưng không có farmOrder");
+        h.assertTrue(plot != null, "order accepted but no farmOrder");
         for (int i = 0; i < FarmPlots.CELLS; i++) FarmPlots.build(level, plot, i);
         v.finishFarmOrder();
-        h.assertTrue(v.hasFarm(), "dân vừa dựng xong ruộng mà hasFarm() = false");
-        h.assertTrue(!v.orderFarmAt(p, site.getX() + 8, site.getZ()), "dân đã có ruộng vẫn nhận ruộng thứ hai");
+        h.assertTrue(v.hasFarm(), "villager just built a farm but hasFarm() = false");
+        h.assertTrue(!v.orderFarmAt(p, site.getX() + 8, site.getZ()), "villager that already has a farm accepted a second one");
         h.succeed();
     }
 
@@ -99,10 +99,10 @@ public class Aoe2GameTests {
         h.setBlock(p, com.aoe2mod.registry.ModBlocks.DEPOSITS.get(com.aoe2mod.economy.DepositKind.GOLD).get());
         BlockPos abs = h.absolutePos(p);
         var be = (com.aoe2mod.block.DepositBlockEntity) h.getLevel().getBlockEntity(abs);
-        h.assertTrue(be != null, "mỏ vàng không có block entity");
+        h.assertTrue(be != null, "gold mine has no block entity");
         int before = be.getAmount();
         int got = com.aoe2mod.block.DepositBlock.harvest(h.getLevel(), abs);
-        h.assertTrue(got > 0 && be.getAmount() == before - got, "trữ lượng không giảm: " + before + " -> " + be.getAmount() + " (lấy " + got + ")");
+        h.assertTrue(got > 0 && be.getAmount() == before - got, "reserve did not decrease: " + before + " -> " + be.getAmount() + " (took " + got + ")");
         h.succeed();
     }
 
@@ -115,11 +115,11 @@ public class Aoe2GameTests {
         h.setBlock(low, net.minecraft.world.level.block.Blocks.OAK_LOG);
         h.setBlock(high, net.minecraft.world.level.block.Blocks.OAK_LOG);
         var gain = com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
-        h.assertTrue(gain != null && gain.amount() == 15 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chặt gỗ không cho 15 gỗ: " + gain);
-        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "v712: khúc gỗ phải còn sau lượt đầu (nhiều lượt)");
+        h.assertTrue(gain != null && gain.amount() == 15 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chopping gave no 15 wood: " + gain);
+        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "v712: log must remain after the first pass (multi-pass)");
         for (int i = 1; i < com.aoe2mod.economy.GatherRates.LOG_HITS; i++) com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
-        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.AIR, "khối bị chặt chưa biến mất");
-        h.assertBlock(high, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "khối gỗ phía trên bị mất theo");
+        h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.AIR, "chopped block has not disappeared");
+        h.assertBlock(high, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "log block above was removed too");
         h.succeed();
     }
 
@@ -139,7 +139,7 @@ public class Aoe2GameTests {
             logs++;
             if (!com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) bad++;
         }
-        h.assertTrue(bad == 0, bad + " / " + logs + " khối gỗ của Town Center không được nhận là của công trình");
+        h.assertTrue(bad == 0, bad + " / " + logs + " Town Center log block must not be recognized as part of the building");
         h.succeed();
     }
 
@@ -157,9 +157,9 @@ public class Aoe2GameTests {
         u.setRally(abs);
         u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5) <= 9.0D,
-                "chưa tới đích: " + u.blockPosition() + " -> " + abs + " vehicle=" + (u.getVehicle() == null ? "none" : u.getVehicle().getType().toShortString() + "@" + u.getVehicle().blockPosition())
+                "destination not reached: " + u.blockPosition() + " -> " + abs + " vehicle=" + (u.getVehicle() == null ? "none" : u.getVehicle().getType().toShortString() + "@" + u.getVehicle().blockPosition())
                         + " cmd=" + u.getCommand() + " navDone=" + u.getNavigation().isDone() + " path=" + (u.getNavigation().getPath() == null ? "null" : "reach=" + u.getNavigation().getPath().canReach() + " n=" + u.getNavigation().getPath().getNodeCount())
-                        + " follow=" + u.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) + " cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5)))));
+                        + " follow=" + u.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) + " distance " + String.format("%.1f", Math.sqrt(u.distanceToSqr(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5)))));
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 600)
@@ -262,10 +262,10 @@ public class Aoe2GameTests {
         u.setRally(h.absolutePos(new BlockPos(20, 7, 12)));
         u.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         h.succeedWhen(() -> {
-            h.assertTrue(u.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE, "vẫn chưa bỏ lệnh sau khi đích không tới được: cmd=" + u.getCommand() + " tại " + u.blockPosition());
+            h.assertTrue(u.getCommand() == com.aoe2mod.unit.UnitCommand.IDLE, "order not dropped after destination became unreachable: cmd=" + u.getCommand() + " at " + u.blockPosition());
             BlockPos rel = h.relativePos(u.blockPosition());
             boolean inStone = rel.getX() >= 14 && rel.getX() < 24 && rel.getY() >= 1 && rel.getY() <= 6;
-            h.assertTrue(!inStone, "đơn vị nằm trong khối đá: rel=" + rel + " pos=" + u.position());
+            h.assertTrue(!inStone, "unit is inside a stone block: rel=" + rel + " pos=" + u.position());
         });
     }
 
@@ -284,7 +284,7 @@ public class Aoe2GameTests {
         }
         h.succeedWhen(() -> {
             long near = crowd.stream().filter(u -> u.distanceToSqr(dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5) <= 49.0D).count();
-            h.assertTrue(near >= 18, "chỉ " + near + " / 20 tới gần đích (<= 7 block)");
+            h.assertTrue(near >= 18, "only " + near + " / 20 reached the destination area (<= 7 blocks)");
         });
     }
 
@@ -306,9 +306,9 @@ public class Aoe2GameTests {
         var rt = com.aoe2mod.economy.ResourceType.class;
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
         String err = be.enqueue(p, "swordman");
-        h.assertTrue(err == null, "xếp hàng bị từ chối: " + err);
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 65, "Vàng không bị trừ 135 (v539): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "không được trừ lương thực nữa");
+        h.assertTrue(err == null, "queueing was rejected: " + err);
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 65, "Gold was not deducted by 135 (v539): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "food must not be deducted again");
         h.succeed();
     }
 
@@ -319,8 +319,8 @@ public class Aoe2GameTests {
         var be = barracksFor(h, p);
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 10);
         String err = be.enqueue(p, "swordman");
-        h.assertTrue("message.aoe2.train.cost".equals(err), "phải báo thiếu tiền, nhưng nhận: " + err);
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 10, "bị trừ tiền dù bị từ chối");
+        h.assertTrue("message.aoe2.train.cost".equals(err), "must report insufficient funds, but got: " + err);
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 10, "money deducted despite rejection");
         h.succeed();
     }
 
@@ -331,13 +331,13 @@ public class Aoe2GameTests {
         var be = barracksFor(h, p);
         int before = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
         String made = com.aoe2mod.block.OwnedBlockEntity.spawnTrained(h.getLevel(), be.getBlockPos(), p, "swordman");
-        h.assertTrue("swordman".equals(made), "spawnTrained trả về " + made);
+        h.assertTrue("swordman".equals(made), "spawnTrained returned " + made);
         var near = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(64.0D));
-        h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "không thấy lính thuộc chủ trong 64 block (" + near.size() + " đơn vị, exit=" + com.aoe2mod.building.BuildingExits.exitFor(h.getLevel(), be.getBlockPos(), be.getKind()) + ", core=" + be.getBlockPos() + ")");
+        h.assertTrue(near.stream().anyMatch(u -> u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()), "no owned soldier found within 64 blocks (" + near.size() + " units, exit=" + com.aoe2mod.building.BuildingExits.exitFor(h.getLevel(), be.getBlockPos(), be.getKind()) + ", core=" + be.getBlockPos() + ")");
         double d = near.stream().mapToDouble(u -> u.distanceToSqr(be.getBlockPos().getX() + .5, be.getBlockPos().getY(), be.getBlockPos().getZ() + .5)).min().orElse(0);
-        h.assertTrue(d < 24 * 24, "lính ra đời quá xa công trình: " + Math.sqrt(d) + " block");
+        h.assertTrue(d < 24 * 24, "soldier spawned too far from the building: " + Math.sqrt(d) + " block");
         int after = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(p.getUUID());
-        h.assertTrue(after == before + com.aoe2mod.unit.UnitPop.of("swordman"), "dân số không tăng đúng số chỗ: " + before + " -> " + after);
+        h.assertTrue(after == before + com.aoe2mod.unit.UnitPop.of("swordman"), "population did not increase by the right amount: " + before + " -> " + after);
         h.succeed();
     }
 
@@ -367,7 +367,7 @@ public class Aoe2GameTests {
     }
 
     private static void expect(GameTestHelper h, com.aoe2mod.game.ScenarioState st, String name, String cond, long secs, boolean want) {
-        h.assertTrue(fires(h, st, cond, secs) == want, "điều kiện '" + name + "' phải " + (want ? "ĐÚNG" : "SAI") + ": " + cond);
+        h.assertTrue(fires(h, st, cond, secs) == want, "condition '" + name + "' must be " + (want ? "TRUE" : "SAI") + ": " + cond);
     }
 
     /** Sàn phẳng cỏ phủ cả ô thử + dọn cây/đất phía trên, để AI (dùng heightmap) đứng đúng trên sàn dù map thật ở đâu. */
@@ -417,8 +417,8 @@ public class Aoe2GameTests {
         expect(h, st, "age>=2", "{\"type\":\"ageReached\",\"slot\":6,\"op\":\">=\",\"n\":2}", 0, true);
         expect(h, st, "age>=3", "{\"type\":\"ageReached\",\"slot\":6,\"op\":\">=\",\"n\":3}", 0, false);
         com.aoe2mod.tech.PlayerTechData.addTech(srv(h), o, "zz_test");
-        expect(h, st, "tech có", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_test\"}", 0, true);
-        expect(h, st, "tech khác", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_khac\"}", 0, false);
+        expect(h, st, "tech present", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_test\"}", 0, true);
+        expect(h, st, "other tech", "{\"type\":\"techDone\",\"slot\":6,\"tech\":\"zz_khac\"}", 0, false);
         st.flags.put("kills_6", 5);
         expect(h, st, "kills>=5", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":5}", 0, true);
         expect(h, st, "kills>=6", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":6}", 0, false);
@@ -426,7 +426,7 @@ public class Aoe2GameTests {
         st.fired.clear(); st.flags.remove("hit");
         String two = "{\"type\":\"timer\",\"seconds\":50},{\"type\":\"timer\",\"seconds\":500}";
         com.aoe2mod.game.ScenarioRuntime.run(srv(h), scen("", "", "", trg("t", true, two, HIT)), st, 100);
-        h.assertTrue(st.flags.getOrDefault("hit", 0) == 0, "TẤT CẢ: một điều kiện sai thì không được chạy");
+        h.assertTrue(st.flags.getOrDefault("hit", 0) == 0, "ALL: must not run if any condition is false");
         com.aoe2mod.tech.PlayerTechData.setAge(srv(h), o, 0);
         h.succeed();
     }
@@ -448,7 +448,7 @@ public class Aoe2GameTests {
                 st.fired.clear(); st.flags.remove("hit");
                 var s2 = scen(zone, "", "", trg("t", true, cond, HIT));
                 com.aoe2mod.game.ScenarioRuntime.run(srv(h), s2, st, 0);
-                h.assertTrue((st.flags.getOrDefault("hit", 0) == 1) == want, "điều kiện phải " + (want ? "ĐÚNG" : "SAI") + ": " + cond);
+                h.assertTrue((st.flags.getOrDefault("hit", 0) == 1) == want, "condition must be " + (want ? "TRUE" : "SAI") + ": " + cond);
             };
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":4}", false);
@@ -478,39 +478,39 @@ public class Aoe2GameTests {
         var srv = srv(h);
         int gold0 = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
         String acts = "{\"type\":\"giveRes\",\"slot\":8,\"res\":\"gold\",\"n\":50},{\"type\":\"setAge\",\"slot\":8,\"age\":2},{\"type\":\"research\",\"slot\":8,\"tech\":\"zz_tech\"},"
-                + "{\"type\":\"setFlag\",\"name\":\"c\",\"op\":\"add\",\"n\":2},{\"type\":\"objective\",\"id\":\"m1\",\"text\":\"Hạ 20\",\"state\":\"add\",\"goal\":20,\"flag\":\"kills_8\"},"
-                + "{\"type\":\"diplomacy\",\"a\":7,\"b\":8,\"stance\":\"ally\"},{\"type\":\"message\",\"text\":\"xin chào\"},{\"type\":\"sound\",\"sound\":\"bell\"}";
+                + "{\"type\":\"setFlag\",\"name\":\"c\",\"op\":\"add\",\"n\":2},{\"type\":\"objective\",\"id\":\"m1\",\"text\":\"Kill 20\",\"state\":\"add\",\"goal\":20,\"flag\":\"kills_8\"},"
+                + "{\"type\":\"diplomacy\",\"a\":7,\"b\":8,\"stance\":\"ally\"},{\"type\":\"message\",\"text\":\"hello\"},{\"type\":\"sound\",\"sound\":\"bell\"}";
         var sc = scen("", "", "", trg("t1", true, "", acts));
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);   // lần hai: trigger "một lần" không được chạy lại
-        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == gold0 + 50, "giveRes chạy sai số lần: " + gold0 + " -> " + com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD));
-        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).age(o) == 2, "setAge không đặt được Castle Age");
-        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).has(o, "zz_tech"), "research không ghi tech");
-        h.assertTrue(st.flags.getOrDefault("c", 0) == 2, "setFlag add chạy sai số lần: " + st.flags.get("c"));
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == gold0 + 50, "giveRes ran the wrong number of times: " + gold0 + " -> " + com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD));
+        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).age(o) == 2, "setAge failed to set Castle Age");
+        h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).has(o, "zz_tech"), "research did not record the tech");
+        h.assertTrue(st.flags.getOrDefault("c", 0) == 2, "setFlag add ran the wrong number of times: " + st.flags.get("c"));
         var ob = st.objectives.get("m1");
-        h.assertTrue(ob != null && ob.goal == 20 && "kills_8".equals(ob.flag) && ob.state == 0, "mục tiêu đếm số không được tạo đúng");
-        h.assertTrue(com.aoe2mod.diplomacy.DiplomacyData.get(srv).allied(com.aoe2mod.game.ScenarioData.syntheticOwner(7), o), "diplomacy ally không có tác dụng");
+        h.assertTrue(ob != null && ob.goal == 20 && "kills_8".equals(ob.flag) && ob.state == 0, "counter objective was not created correctly");
+        h.assertTrue(com.aoe2mod.diplomacy.DiplomacyData.get(srv).allied(com.aoe2mod.game.ScenarioData.syntheticOwner(7), o), "diplomacy ally had no effect");
         // lặp lại: once=false chạy mỗi nhịp
         var st2 = new com.aoe2mod.game.ScenarioState();
         var rep = scen("", "", "", trg("r", false, "", "{\"type\":\"setFlag\",\"name\":\"n\",\"op\":\"add\",\"n\":1}"));
         for (int i = 0; i < 3; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, rep, st2, i);
-        h.assertTrue(st2.flags.getOrDefault("n", 0) == 3, "trigger lặp phải chạy 3 lần, thực tế " + st2.flags.get("n"));
+        h.assertTrue(st2.flags.getOrDefault("n", 0) == 3, "repeating trigger must run 3 times, actual " + st2.flags.get("n"));
         // trigger điều khiển trigger: t2 đang tắt sẵn; t1 bật nó; sau đó t2 chạy
         var st3 = new com.aoe2mod.game.ScenarioState();
         String t2 = "{\"id\":\"t2\",\"name\":\"t2\",\"enabled\":false,\"once\":true,\"conditions\":[],\"actions\":[{\"type\":\"setFlag\",\"name\":\"t2ran\",\"op\":\"set\",\"n\":1}]}";
         var chain = scen("", "", "", trg("t1", true, "{\"type\":\"flag\",\"name\":\"go\",\"op\":\">=\",\"n\":1}", "{\"type\":\"trigger\",\"id\":\"t2\",\"op\":\"enable\",\"delay\":0}") + "," + t2);
         com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 1);
-        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 0, "t2 tắt sẵn mà vẫn chạy");
+        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 0, "t2 starts disabled but still ran");
         st3.flags.put("go", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 2);
         com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 3);
-        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 1, "t2 không chạy sau khi được bật");
+        h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 1, "t2 did not run after being enabled");
         // thắng / thua dừng mọi trigger sau đó
         var st4 = new com.aoe2mod.game.ScenarioState();
         var end = scen("", "", "", trg("a", true, "", "{\"type\":\"result\",\"value\":\"lose\",\"text\":\"thua\"}") + "," + trg("b", true, "", "{\"type\":\"setFlag\",\"name\":\"after\",\"op\":\"set\",\"n\":1}"));
         com.aoe2mod.game.ScenarioRuntime.run(srv, end, st4, 1);
-        h.assertTrue(st4.result == 2, "result lose không đặt kết quả thua");
-        h.assertTrue(st4.flags.getOrDefault("after", 0) == 0, "trigger sau result vẫn chạy");
+        h.assertTrue(st4.result == 2, "result lose did not set the defeat result");
+        h.assertTrue(st4.flags.getOrDefault("after", 0) == 0, "trigger after result still ran");
         com.aoe2mod.tech.PlayerTechData.setAge(srv, o, 0);
         h.succeed();
     }
@@ -542,16 +542,16 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> {
             com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, h.getTick() / 20);
             var team = st.teams.get("doi");
-            h.assertTrue(team != null && team.size() == 3, "trigger chưa lập đủ 3 quân: " + (team == null ? "chưa có đội" : team.size()));
-            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) < food0, "lập đội không trừ vàng");
+            h.assertTrue(team != null && team.size() == 3, "trigger has not spawned all 3 soldiers: " + (team == null ? "no team yet" : team.size()));
+            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) < food0, "forming a team did not deduct gold");
             double best = 1e9;
             for (java.util.UUID id : team) {
                 var e = h.getLevel().getEntity(id);
-                h.assertTrue(e != null && e.isAlive(), "quân trong đội biến mất");
+                h.assertTrue(e != null && e.isAlive(), "soldiers in the team disappeared");
                 best = Math.min(best, Math.hypot(e.getX() - bc.getX() - .5, e.getZ() - bc.getZ() - .5));
             }
             if (start[0] < 0) start[0] = best;
-            h.assertTrue(best < 9.0D, "đội chưa tới vùng B (gần nhất cách " + (int) best + " khối, lúc đầu " + (int) start[0] + ")");
+            h.assertTrue(best < 9.0D, "team has not reached zone B (nearest is " + (int) best + " blocks away, initially " + (int) start[0] + ")");
         });
     }
 
@@ -566,11 +566,11 @@ public class Aoe2GameTests {
         var sc = scen("", "", "", trg("s", true, "", "{\"type\":\"setStance\",\"team\":\"doi\",\"stance\":\"passive\"}")
                 + "," + trg("k", true, "{\"type\":\"flag\",\"name\":\"die\",\"op\":\">=\",\"n\":1}", "{\"type\":\"killTeam\",\"team\":\"doi\"}"));
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
-        h.assertTrue(a.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE && b.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE, "setStance không đổi thế đánh");
-        h.assertTrue(a.isAlive() && b.isAlive(), "killTeam chạy khi chưa đủ điều kiện");
+        h.assertTrue(a.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE && b.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE, "setStance did not change the stance");
+        h.assertTrue(a.isAlive() && b.isAlive(), "killTeam ran before its conditions were met");
         st.flags.put("die", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);
-        h.assertTrue(!a.isAlive() && !b.isAlive(), "killTeam không diệt đội");
+        h.assertTrue(!a.isAlive() && !b.isAlive(), "killTeam did not kill the team");
         h.succeed();
     }
 
@@ -597,13 +597,13 @@ public class Aoe2GameTests {
             long secs = h.getTick() / 20;
             com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, secs);
             if (h.getTick() < 40) {
-                for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.IDLE, "AI giao việc khi trigger chưa cho phép (tỉ trọng 0)");
-                h.fail("chờ giai đoạn 2");
+                for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.IDLE, "AI assigned work while the trigger had not allowed it (weight 0)");
+                h.fail("waiting for phase 2");
             }
-            if (st.flags.getOrDefault("go", 0) == 0) { st.flags.put("go", 1); st.setDirty(); h.fail("vừa bật cờ, chờ dân nhận việc"); }
-            for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "dân chưa được giao đào vàng: " + v.getProfession());
+            if (st.flags.getOrDefault("go", 0) == 0) { st.flags.put("go", 1); st.setDirty(); h.fail("flag just enabled, waiting for villagers to take jobs"); }
+            for (VillagerUnit v : vs) h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "villagers not assigned to mine gold: " + v.getProfession());
             int now = com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD);
-            h.assertTrue(now > gold0, "dân đã được giao việc nhưng kho vàng chưa tăng (" + gold0 + " -> " + now + ")");
+            h.assertTrue(now > gold0, "villagers were assigned but the gold stockpile has not increased (" + gold0 + " -> " + now + ")");
         });
     }
 
@@ -628,9 +628,9 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> {
             com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, h.getTick() / 20);
             var site = com.aoe2mod.economy.AreaRegistry.activeSites(h.getLevel()).stream().filter(s -> o.equals(s.getOwner())).findFirst().orElse(null);
-            h.assertTrue(site != null, "chưa thấy công trường của AI (trigger aiBuild)");
-            h.assertTrue(site.getBlockPos().distSqr(centre) < 20 * 20, "công trường đặt xa vùng: " + site.getBlockPos());
-            h.assertTrue(vs.stream().anyMatch(v -> site.getBlockPos().equals(v.getBuildSite())), "dân của AI chưa được cử đi xây công trường");
+            h.assertTrue(site != null, "AI construction site not found (trigger aiBuild)");
+            h.assertTrue(site.getBlockPos().distSqr(centre) < 20 * 20, "construction site placed far from the zone: " + site.getBlockPos());
+            h.assertTrue(vs.stream().anyMatch(v -> site.getBlockPos().equals(v.getBuildSite())), "AI villagers were not sent to build the site");
         });
     }
 
@@ -646,16 +646,16 @@ public class Aoe2GameTests {
         var gold = com.aoe2mod.economy.ResourceType.GOLD;
         int g0 = com.aoe2mod.game.Economy.get(srv, o, gold);
         for (int i = 0; i < 30; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
-        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) == g0, "cheat đang tắt mà kho vẫn tăng");
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) == g0, "cheat is off but the stockpile still increased");
         st.flags.put("on", 1);
         for (int i = 30; i < 90; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
         int g1 = com.aoe2mod.game.Economy.get(srv, o, gold);
-        h.assertTrue(g1 >= g0 + 100, "bật cheat 60 nhịp phải tăng ~120 vàng, thực tế " + (g1 - g0));
+        h.assertTrue(g1 >= g0 + 100, "cheat on for 60 ticks must add ~120 gold, actual " + (g1 - g0));
         st.flags.put("off", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 90);
         int g2 = com.aoe2mod.game.Economy.get(srv, o, gold);
         for (int i = 91; i < 130; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, i);
-        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) <= g2 + 4, "tắt cheat rồi kho vẫn tăng");
+        h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, gold) <= g2 + 4, "stockpile still increased after cheat was turned off");
         h.succeed();
     }
 
@@ -664,29 +664,29 @@ public class Aoe2GameTests {
     public static void scenarioObjectives(GameTestHelper h) {
         StringBuilder pl = new StringBuilder();
         for (int i = 1; i <= 8; i++) pl.append(i > 1 ? "," : "").append("{\"slot\":").append(i).append(",\"active\":true}");
-        String objs = "{\"id\":\"a\",\"text\":\"Xây\",\"shown\":true},{\"id\":\"b\",\"text\":\"Hạ 3\",\"shown\":true,\"goal\":3,\"flag\":\"kills_1\"},{\"id\":\"c\",\"text\":\"Ẩn sẵn\",\"shown\":false}";
+        String objs = "{\"id\":\"a\",\"text\":\"Build\",\"shown\":true},{\"id\":\"b\",\"text\":\"Kill 3\",\"shown\":true,\"goal\":3,\"flag\":\"kills_1\"},{\"id\":\"c\",\"text\":\"Hidden\",\"shown\":false}";
         String trgs = trg("t1", true, "{\"type\":\"flag\",\"name\":\"x\",\"op\":\">=\",\"n\":1}", "{\"type\":\"objective\",\"id\":\"a\",\"state\":\"done\"},{\"type\":\"objective\",\"id\":\"c\",\"state\":\"show\"}")
                 + "," + trg("t2", true, "{\"type\":\"objectiveIs\",\"id\":\"a\",\"state\":\"done\"},{\"type\":\"flag\",\"name\":\"y\",\"op\":\">=\",\"n\":1}", "{\"type\":\"setFlag\",\"name\":\"sawdone\",\"op\":\"set\",\"n\":1},{\"type\":\"objective\",\"id\":\"c\",\"state\":\"hide\"}");
         var sc = com.aoe2mod.game.ScenarioData.parseForTest("{\"name\":\"t\",\"players\":[" + pl + "],\"objectives\":[" + objs + "],\"triggers\":[" + trgs + "]}");
         var st = new com.aoe2mod.game.ScenarioState();
         var srv = srv(h);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
-        h.assertTrue(st.objectives.get("a").state == 0 && st.objectives.get("b").state == 0, "mục tiêu 'hiện từ đầu' phải ở trạng thái đang làm");
-        h.assertTrue(st.objectives.get("c").state == 3, "mục tiêu ẩn sẵn phải ở trạng thái ẩn (" + st.objectives.get("c").state + ")");
+        h.assertTrue(st.objectives.get("a").state == 0 && st.objectives.get("b").state == 0, "'shown from start' objective must be in progress");
+        h.assertTrue(st.objectives.get("c").state == 3, "initially hidden objective must be hidden (" + st.objectives.get("c").state + ")");
         st.flags.put("x", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);
-        h.assertTrue(st.objectives.get("a").state == 1, "hoàn thành mục tiêu a không có tác dụng");
-        h.assertTrue(st.objectives.get("c").state == 0, "hiện mục tiêu c không có tác dụng");
+        h.assertTrue(st.objectives.get("a").state == 1, "completing objective a had no effect");
+        h.assertTrue(st.objectives.get("c").state == 0, "showing objective c had no effect");
         st.flags.put("y", 1);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 3);
-        h.assertTrue(st.flags.getOrDefault("sawdone", 0) == 1, "điều kiện objectiveIs done không nhận ra a đã xong");
-        h.assertTrue(st.objectives.get("c").state == 3, "ẩn mục tiêu c không có tác dụng");
+        h.assertTrue(st.flags.getOrDefault("sawdone", 0) == 1, "objectiveIs done condition did not recognize a as done");
+        h.assertTrue(st.objectives.get("c").state == 3, "hiding objective c had no effect");
         st.flags.put("kills_1", 2);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 4);
-        h.assertTrue(st.objectives.get("b").state == 0, "mục tiêu đếm số xong sớm (2/3)");
+        h.assertTrue(st.objectives.get("b").state == 0, "counter objective finished early (2/3)");
         st.flags.put("kills_1", 3);
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 5);
-        h.assertTrue(st.objectives.get("b").state == 1, "mục tiêu đếm số không tự hoàn thành khi đạt 3/3");
+        h.assertTrue(st.objectives.get("b").state == 1, "counter objective did not auto-complete at 3/3");
         h.succeed();
     }
 
@@ -709,9 +709,9 @@ public class Aoe2GameTests {
         blocker.setNoAi(true);
         var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(14, 1, 12));
         h.succeedWhen(() -> {
-            if (blocker.getHealth() < blocker.getMaxHealth() - 0.01F) throw new IllegalStateException("tên trúng đơn vị đứng chắn (" + (blockerSlot == shooterSlot ? "cùng chủ" : "đồng minh") + "): máu " + blocker.getHealth() + "/" + blocker.getMaxHealth());
+            if (blocker.getHealth() < blocker.getMaxHealth() - 0.01F) throw new IllegalStateException("arrow hit the blocking unit (" + (blockerSlot == shooterSlot ? "same owner" : "ally") + "): health " + blocker.getHealth() + "/" + blocker.getMaxHealth());
             h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"),
-                    "tên chưa tới được Dummy phía sau người chắn (máu " + dummy.getHealth() + ", cung thủ mục tiêu=" + archer.getTarget() + ")");
+                    "arrow did not reach the Dummy behind the blocker (health " + dummy.getHealth() + ", archer target=" + archer.getTarget() + ")");
         });
     }
 
@@ -751,14 +751,14 @@ public class Aoe2GameTests {
         int[] issued = {-1};
         h.succeedWhen(() -> {
             if (issued[0] < 0) {
-                h.assertTrue(h.getTick() >= 20, "chờ đơn vị ổn định");
+                h.assertTrue(h.getTick() >= 20, "waiting for the unit to settle");
                 st[0] = u.getX(); st[1] = u.getZ(); issued[0] = (int) h.getTick();
                 moveOrder(h, u, to);
             }
             double moved = Math.hypot(u.getX() - st[0], u.getZ() - st[1]);
             int dt = (int) h.getTick() - issued[0];
-            if (moved < 0.6D && dt > limit) throw new IllegalStateException(type.id + ": sau " + dt + " tick kể từ lệnh mới di chuyển " + String.format("%.2f", moved) + " block (cho phép " + limit + " tick), lệnh=" + u.getCommand() + " navDone=" + u.getNavigation().isDone());
-            h.assertTrue(moved >= 0.6D, "chưa di chuyển");
+            if (moved < 0.6D && dt > limit) throw new IllegalStateException(type.id + ": sau " + dt + " ticks since the order, moved only " + String.format("%.2f", moved) + " blocks (allowed " + limit + " ticks), order=" + u.getCommand() + " navDone=" + u.getNavigation().isDone());
+            h.assertTrue(moved >= 0.6D, "has not moved");
         });
     }
 
@@ -784,14 +784,14 @@ public class Aoe2GameTests {
         int[] issued = {-1};
         h.succeedWhen(() -> {
             if (issued[0] < 0) {
-                h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "chờ lính bắt đầu đánh");
+                h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "waiting for the soldier to start attacking");
                 issued[0] = (int) h.getTick();
                 u.orderMove(far);                                   // đúng đường lệnh của bảng lệnh / RTS
             }
             int dt = (int) h.getTick() - issued[0];
             double away = Math.hypot(u.getX() - dummy.getX(), u.getZ() - dummy.getZ());
-            if (away < 4.0D && dt > 25) throw new IllegalStateException("lính vẫn đứng đánh " + dt + " tick sau lệnh đi (cách Dummy " + String.format("%.1f", away) + ", mục tiêu=" + u.getTarget() + ", lệnh=" + u.getCommand() + ")");
-            h.assertTrue(away >= 6.0D, "chưa rời trận");
+            if (away < 4.0D && dt > 25) throw new IllegalStateException("soldier kept fighting " + dt + " ticks after the move order (distance to Dummy " + String.format("%.1f", away) + ", target=" + u.getTarget() + ", order=" + u.getCommand() + ")");
+            h.assertTrue(away >= 6.0D, "has not left the fight");
         });
     }
 
@@ -808,11 +808,11 @@ public class Aoe2GameTests {
         be.setRally(rally);
         net.minecraft.world.entity.Mob[] made = new net.minecraft.world.entity.Mob[1];
         com.aoe2mod.block.OwnedBlockEntity.spawnTrainedMob(level, core, p, unitId, made);
-        h.assertTrue(made[0] != null, "không tạo được " + unitId);
+        h.assertTrue(made[0] != null, "failed to create " + unitId);
         var mob = made[0];
         h.succeedWhen(() -> h.assertTrue(Math.hypot(mob.getX() - rally.getX() - .5, mob.getZ() - rally.getZ() - .5) <= 4.0D,
-                unitId + " không ra tới điểm tập hợp " + rally + ": đang ở " + mob.blockPosition() + ", cách " + String.format("%.1f", Math.hypot(mob.getX() - rally.getX() - .5, mob.getZ() - rally.getZ() - .5))
-                        + (mob instanceof com.aoe2mod.entity.AoeUnitEntity u ? ", lệnh=" + u.getCommand() + ", rally=" + u.getRally() : "")));
+                unitId + " did not reach the rally point " + rally + ": currently at " + mob.blockPosition() + ", distance " + String.format("%.1f", Math.hypot(mob.getX() - rally.getX() - .5, mob.getZ() - rally.getZ() - .5))
+                        + (mob instanceof com.aoe2mod.entity.AoeUnitEntity u ? ", order=" + u.getCommand() + ", rally=" + u.getRally() : "")));
     }
 
     /** Điểm tập hợp ngoài trời phía đông công trình. */
@@ -873,7 +873,7 @@ public class Aoe2GameTests {
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), null, com.aoe2mod.civ.PlayerColor.byOrdinal(7));
         u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);      // không đuổi theo Dummy / đơn vị của test khác chạy song song
         u.setSiegeTarget(tc.getBlockPos());
-        h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " chưa làm Town Center mất máu: " + tc.getHp() + "/" + full + " (cách " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", lệnh=" + u.getCommand() + ", mục tiêu=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", vị trí=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
+        h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " did not damage the Town Center: " + tc.getHp() + "/" + full + " (distance " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", order=" + u.getCommand() + ", target=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", position=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
@@ -905,10 +905,10 @@ public class Aoe2GameTests {
         var be = placeTower(h, b, at, slot);
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(2, 1, 2));
         archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, archer), "lính tầm xa phải vào được " + b);
-        h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 1, "một lính tầm xa = một mũi tên");
+        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, archer), "ranged soldier must be able to enter " + b);
+        h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 1, "one ranged soldier = one arrow");
         var enemy = towerFoe(h, slot + 1, foe);
-        h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " chưa bắn trúng đơn vị địch: máu " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
+        h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " did not hit the enemy unit: health " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
     }
 
     /** Tháp trống, hoặc chỉ có dân làng bên trong: KHÔNG bắn (chống đẩy tháp sát nhà đối phương). */
@@ -917,12 +917,12 @@ public class Aoe2GameTests {
         if (villagerInside) {
             var v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(2, 1, 2));
             v.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-            h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, v), "dân làng vẫn vào được tháp");
-            h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 0, "dân làng không tính mũi tên của tháp");
+            h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, v), "villagers can still enter the tower");
+            h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 0, "villagers do not count toward tower arrows");
         }
         var enemy = towerFoe(h, slot + 1, foe);
         h.runAfterDelay(200, () -> {
-            h.assertTrue(enemy.getHealth() >= enemy.getMaxHealth() - 0.01F, b + " không có lính tầm xa mà vẫn bắn: máu " + enemy.getHealth());
+            h.assertTrue(enemy.getHealth() >= enemy.getMaxHealth() - 0.01F, b + " has no ranged soldiers but still fired: health " + enemy.getHealth());
             h.succeed();
         });
     }
@@ -958,8 +958,8 @@ public class Aoe2GameTests {
         }
         h.runAfterDelay(120, () -> {
             float lost = full - tc.getHp();
-            h.assertTrue(lost > 0.01F, "mũi tên tháp không làm công trình địch mất máu (" + tc.getHp() + "/" + full + ")");
-            h.assertTrue(lost < full * 0.05F, "mất quá nhiều máu: " + lost + " / " + full);
+            h.assertTrue(lost > 0.01F, "tower arrows did not damage the enemy building (" + tc.getHp() + "/" + full + ")");
+            h.assertTrue(lost < full * 0.05F, "lost too much health: " + lost + " / " + full);
             h.succeed();
         });
     }
@@ -970,8 +970,8 @@ public class Aoe2GameTests {
         flat(h);
         var tc = tcFor(h, 8, 14, 12);
         var hb = tc.hitbox();
-        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter(), 1.0D) != null, "boxAround không tìm thấy công trình");
-        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter().add(60, 0, 0), 1.0D) == null, "boxAround tìm thấy công trình ở nơi không có");
+        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter(), 1.0D) != null, "boxAround did not find the building");
+        h.assertTrue(com.aoe2mod.economy.AreaRegistry.boxAround(h.getLevel(), hb.getCenter().add(60, 0, 0), 1.0D) == null, "boxAround found a building where there is none");
         var a = new com.aoe2mod.entity.UnitArrow(com.aoe2mod.registry.ModEntities.UNIT_ARROW.get(), h.getLevel());
         a.setPos(hb.minX - 0.5D, hb.minY + 4.0D, hb.getCenter().z);
         a.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
@@ -984,8 +984,8 @@ public class Aoe2GameTests {
         b.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
         h.getLevel().addFreshEntity(b);
         h.runAfterDelay(80, () -> {
-            h.assertTrue(a.getX() > hb.maxX + 1.0D, "tên của công trình bị chặn lại ở x=" + a.getX() + " (hộp tới " + hb.maxX + ")");
-            h.assertTrue(b.getX() > hb.maxX + 11.0D, "tên đứng hình trong lá ở x=" + b.getX() + " y=" + b.getY() + " hộp.maxX=" + hb.maxX + " minY=" + hb.minY + " inGround=" + ((com.aoe2mod.event.ProjectileEvents.StuckAccess) b).aoe2$inGround() + " v=" + b.getDeltaMovement() + " removed=" + b.isRemoved() + " lá=" + h.getLevel().getBlockState(b.blockPosition()));
+            h.assertTrue(a.getX() > hb.maxX + 1.0D, "building arrow was stopped at x=" + a.getX() + " (box extends to " + hb.maxX + ")");
+            h.assertTrue(b.getX() > hb.maxX + 11.0D, "arrow froze in leaves at x=" + b.getX() + " y=" + b.getY() + " box.maxX=" + hb.maxX + " minY=" + hb.minY + " inGround=" + ((com.aoe2mod.event.ProjectileEvents.StuckAccess) b).aoe2$inGround() + " v=" + b.getDeltaMovement() + " removed=" + b.isRemoved() + " leaves=" + h.getLevel().getBlockState(b.blockPosition()));
             h.succeed();
         });
     }
@@ -993,21 +993,21 @@ public class Aoe2GameTests {
     /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "số nhóm != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "group count != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
         for (String id : new String[]{"swordman", "axeman"}) {
-            h.assertTrue(com.aoe2mod.combat.MeleeClips.find(id, false) != null, "không có nhóm cho " + id);
+            h.assertTrue(com.aoe2mod.combat.MeleeClips.find(id, false) != null, "no group for " + id);
         }
-        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", true).id.equals("horse_lance"), "knight cầm thương phải là horse_lance");
-        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", false).id.equals("horse_sword"), "knight cầm kiếm phải là horse_sword");
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", true).id.equals("horse_lance"), "knight holding a lance must be horse_lance");
+        h.assertTrue(com.aoe2mod.combat.MeleeClips.find("knight", false).id.equals("horse_sword"), "knight holding a sword must be horse_sword");
         float[] out = new float[12];
         for (var g : com.aoe2mod.combat.MeleeClips.groups()) for (var c : g.clips) {
             com.aoe2mod.combat.MeleeClips.sample(c, 0.0F, out);
-            h.assertTrue(out[0] == c.pose[0][0], g.id + ": mốc đầu sai");
+            h.assertTrue(out[0] == c.pose[0][0], g.id + ": wrong first keyframe");
             com.aoe2mod.combat.MeleeClips.sample(c, 100.0F, out);
-            h.assertTrue(out[0] == c.pose[c.pose.length - 1][0], g.id + ": mốc cuối sai");
+            h.assertTrue(out[0] == c.pose[c.pose.length - 1][0], g.id + ": wrong last keyframe");
             for (float pct = 0; pct <= 100; pct += 5) {
                 com.aoe2mod.combat.MeleeClips.sample(c, pct, out);
-                for (float v : out) h.assertTrue(!Float.isNaN(v) && Math.abs(v) < 4.0F, g.id + ": góc bất thường " + v);
+                for (float v : out) h.assertTrue(!Float.isNaN(v) && Math.abs(v) < 4.0F, g.id + ": abnormal angle " + v);
             }
         }
         h.succeed();
@@ -1020,30 +1020,30 @@ public class Aoe2GameTests {
         String[] nomad = {"raiders_camp_age", "warhorde_age", "honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs", "quick_charge", "maiming", "multishot"};
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         for (String t : human) {
-            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "thiếu tech Human " + t);
-            h.assertTrue(hu.has(t) && !no.has(t), "tech Human lộ sang Nomad: " + t);
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "missing Human tech " + t);
+            h.assertTrue(hu.has(t) && !no.has(t), "Human tech leaked to Nomad: " + t);
         }
         for (String t : nomad) {
-            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "thiếu tech Nomad " + t);
-            h.assertTrue(no.has(t) && !hu.has(t), "tech Nomad lộ sang Human: " + t);
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "missing Nomad tech " + t);
+            h.assertTrue(no.has(t) && !hu.has(t), "Nomad tech leaked to Human: " + t);
         }
-        for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "tech chung phải cả hai civ có: " + t);
-        for (String t : new String[]{"market", "caravan", "coinage", "banking", "guilds"}) h.assertTrue(!hu.has(t) && !no.has(t) && com.aoe2mod.tech.Techs.byId(t) == null, "Market đã bỏ nhưng còn " + t);
+        for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "shared tech must exist for both civs: " + t);
+        for (String t : new String[]{"market", "caravan", "coinage", "banking", "guilds"}) h.assertTrue(!hu.has(t) && !no.has(t) && com.aoe2mod.tech.Techs.byId(t) == null, "Market was removed but still has " + t);
         java.util.Set<String> qc = java.util.Set.of("quick_charge");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge phải +15% tốc độ bắn nỏ");
-        h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge không được ảnh hưởng Axeman");
-        for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "tech cũ còn: " + old);
+        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge must give +15% crossbow fire rate");
+        h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge must not affect Axeman");
+        for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "old tech remains: " + old);
         java.util.Set<String> have = java.util.Set.of("sharpened_axes", "deep_picks", "heavy_satchels", "swift_legs");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, have) - 1.25D) < 1e-6, "Sharpened Axes phải +25% gỗ");
-        h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(have) == 45, "Heavy Satchels phải +50% sức mang");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.speedBonus(have) - 0.10D) < 1e-6, "Swift Legs phải +10% tốc độ");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, have) - 1.25D) < 1e-6, "Sharpened Axes must give +25% wood");
+        h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(have) == 45, "Heavy Satchels must give +50% carry capacity");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.speedBonus(have) - 0.10D) < 1e-6, "Swift Legs must give +10% speed");
         java.util.Set<String> inf = java.util.Set.of("infantry");
-        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("blades"), inf).melee() == 1.0D, "Blades phải +1 cận chiến");
-        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("plating"), inf).armor() == 1.0D, "Plating phải +1 giáp");
-        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("siege_ordnance"), java.util.Set.of("siege")).proj() == 3.0D, "Siege Ordnance phải +3 đạn công thành");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("blades"), inf).melee() == 1.0D, "Blades must give +1 melee");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("plating"), inf).armor() == 1.0D, "Plating must give +1 armor");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("siege_ordnance"), java.util.Set.of("siege")).proj() == 3.0D, "Siege Ordnance must give +3 siege ammo");
         int[] base = com.aoe2mod.tech.MilTech.cost("swordman", java.util.Set.of());
         int[] fast = com.aoe2mod.tech.MilTech.cost("swordman", java.util.Set.of("rapid_training"));
-        h.assertTrue(fast[4] < base[4], "Rapid Training phải rút ngắn thời gian huấn luyện");
+        h.assertTrue(fast[4] < base[4], "Rapid Training must shorten training time");
         h.succeed();
     }
 
@@ -1051,7 +1051,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void gunAssetsArePresent(GameTestHelper h) {
         for (String f : new String[]{"sounds/musket_fire.ogg", "sounds/blunderbuss_fire.ogg", "textures/item/mm_musket.png", "textures/item/mm_blunderbuss.png", "models/item/mm_musket.json", "models/item/mm_blunderbuss.json"})
-            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + f) != null, "thiếu " + f);
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + f) != null, "missing " + f);
         h.succeed();
     }
 
@@ -1060,7 +1060,7 @@ public class Aoe2GameTests {
     public static void immersiveArmorTexturesPresent(GameTestHelper h) {
         for (String u : new String[]{"man_at_arms", "knight", "zombie_brute"})
             for (int n = 1; n <= 2; n++)
-                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/models/armor/" + u + "_layer_" + n + "_overlay.png") != null, "thiếu texture giáp " + u + " " + n);
+                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/models/armor/" + u + "_layer_" + n + "_overlay.png") != null, "missing armor texture " + u + " " + n);
         h.succeed();
     }
 
@@ -1068,7 +1068,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void oldAoe2TechsAreGone(GameTestHelper h) {
         for (String k : new String[]{"sappers", "conscription", "spies", "ballistics", "treadmill_crane", "chemistry", "masonry", "architecture", "arrowslits", "murder_holes", "siege_engineers"})
-            h.assertTrue(com.aoe2mod.tech.Techs.byId(k) == null, "công nghệ cũ còn sót: " + k);
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(k) == null, "leftover old tech: " + k);
         h.succeed();
     }
 
@@ -1076,9 +1076,9 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void commandIconsArePresent(GameTestHelper h) {
         for (String k : new String[]{"move", "attack", "stop", "hold", "patrol", "rally", "build", "repair", "gather", "return", "train", "research", "cancel", "melee_up", "armor_up", "ranged_up", "speed_up", "autocast", "idle"})
-            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/cmd/" + k + ".png") != null, "thiếu icon lệnh " + k);
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/cmd/" + k + ".png") != null, "missing command icon " + k);
         for (String k : new String[]{"wood", "gold", "population", "idle_worker", "army"})
-            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/status/" + k + ".png") != null, "thiếu icon trạng thái " + k);
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/status/" + k + ".png") != null, "missing status icon " + k);
         h.succeed();
     }
 
@@ -1086,37 +1086,37 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void hudArtIsPresent(GameTestHelper h) {
         for (String f : new String[]{"icon_frame", "icon_frame_bronze", "icon_frame_diamond", "icon_frame_red", "icon_frame_selected", "unit_frame", "healthbars"})
-            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/frames/" + f + ".png") != null, "thiếu khung " + f);
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/hud/frames/" + f + ".png") != null, "missing frame " + f);
         int n = 0;
         for (var civ : com.aoe2mod.client.HudThumbs.all().entrySet())
             for (var e : civ.getValue().entrySet()) {
-                h.assertTrue(com.aoe2mod.building.Building.byId(e.getKey()) != null, "công trình không tồn tại: " + e.getKey());
+                h.assertTrue(com.aoe2mod.building.Building.byId(e.getKey()) != null, "building does not exist: " + e.getKey());
                 String path = com.aoe2mod.client.HudThumbs.path(civ.getKey(), e.getKey());
-                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + path) != null, "thiếu ảnh " + path);
+                h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + path) != null, "missing image " + path);
                 n++;
             }
-        h.assertTrue(n >= 30, "ánh xạ ảnh công trình quá ít: " + n);
-        h.assertTrue(com.aoe2mod.client.HudThumbs.path("human", "market") == null, "Market không có ảnh");
+        h.assertTrue(n >= 30, "too few building image mappings: " + n);
+        h.assertTrue(com.aoe2mod.client.HudThumbs.path("human", "market") == null, "Market has no image");
         h.succeed();
     }
 
     /** v569: chỉ còn Wood và Gold: thu hoạch Food / Stone được tính thành Wood, Gold giữ nguyên. */
     @GameTest(template = EMPTY)
     public static void onlyWoodAndGoldAreCredited(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.economy.ResourceType.FOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "FOOD phải tính thành WOOD");
-        h.assertTrue(com.aoe2mod.economy.ResourceType.STONE.credited() == com.aoe2mod.economy.ResourceType.WOOD, "STONE phải tính thành WOOD");
-        h.assertTrue(com.aoe2mod.economy.ResourceType.GOLD.credited() == com.aoe2mod.economy.ResourceType.GOLD, "GOLD giữ nguyên");
-        h.assertTrue(com.aoe2mod.economy.ResourceType.WOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "WOOD giữ nguyên");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.FOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "FOOD must be counted as WOOD");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.STONE.credited() == com.aoe2mod.economy.ResourceType.WOOD, "STONE must be counted as WOOD");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.GOLD.credited() == com.aoe2mod.economy.ResourceType.GOLD, "GOLD stays unchanged");
+        h.assertTrue(com.aoe2mod.economy.ResourceType.WOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "WOOD stays unchanged");
         for (var d : com.aoe2mod.economy.DepositKind.values()) {
             var t = d.type.credited();
-            h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "bãi " + d.id + " cho loại ngoài Wood / Gold");
+            h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "camp " + d.id + " for a type other than Wood / Gold");
         }
         for (var b : com.aoe2mod.building.Building.values())
-            h.assertTrue(b.food == 0 || b.wood >= 0, "giá công trình " + b.id);
+            h.assertTrue(b.food == 0 || b.wood >= 0, "building cost " + b.id);
         for (var pr : com.aoe2mod.economy.Profession.values())
             if (pr.resource != null) {
                 var t = pr.resource.credited();
-                h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "nghề " + pr + " cho loại ngoài Wood / Gold");
+                h.assertTrue(t == com.aoe2mod.economy.ResourceType.WOOD || t == com.aoe2mod.economy.ResourceType.GOLD, "job " + pr + " for a type other than Wood / Gold");
             }
         h.succeed();
     }
@@ -1125,13 +1125,13 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void matchSoundsArePresent(GameTestHelper h) {
         for (String n : new String[]{"under_attack", "victory", "defeat"})
-            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/sounds/" + n + ".ogg") != null, "thiếu file âm " + n);
-        h.assertTrue(com.aoe2mod.registry.ModSounds.VICTORY.getId().getPath().equals("victory"), "VICTORY chưa đăng ký");
-        h.assertTrue(com.aoe2mod.registry.ModSounds.DEFEAT.getId().getPath().equals("defeat"), "DEFEAT chưa đăng ký");
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/sounds/" + n + ".ogg") != null, "missing sound file " + n);
+        h.assertTrue(com.aoe2mod.registry.ModSounds.VICTORY.getId().getPath().equals("victory"), "VICTORY not registered");
+        h.assertTrue(com.aoe2mod.registry.ModSounds.DEFEAT.getId().getPath().equals("defeat"), "DEFEAT not registered");
         try (var in = Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/sounds.json")) {
             String j = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            h.assertTrue(j.contains("\"victory\"") && j.contains("\"defeat\"") && j.contains("aoe2:under_attack"), "sounds.json thiếu mục");
-        } catch (java.io.IOException e) { h.fail("không đọc được sounds.json"); }
+            h.assertTrue(j.contains("\"victory\"") && j.contains("\"defeat\"") && j.contains("aoe2:under_attack"), "sounds.json is missing an entry");
+        } catch (java.io.IOException e) { h.fail("could not read sounds.json"); }
         h.succeed();
     }
 
@@ -1147,11 +1147,11 @@ public class Aoe2GameTests {
             for (int i = 0; i < l.players; i++) {
                 final int slot = i;
                 long n = golds.stream().filter(sp -> Math.hypot(sp.x() - l.startX(slot), sp.z() - l.startZ(slot)) <= 45).count();
-                h.assertTrue(n >= 6, "người chơi " + i + " thiếu bãi vàng gần (map " + c[0] + "): " + n);
+                h.assertTrue(n >= 6, "player " + i + " lacks a nearby gold camp (map " + c[0] + "): " + n);
             }
             for (var sp : golds) { if (l.startDistance(sp.x(), sp.z()) > 45) neutral++; else near++; }
-            h.assertTrue(neutral >= 5, "vàng trung lập quá ít (map " + c[0] + "): " + neutral);
-            if (l.ron) h.assertTrue(golds.size() == 16 * 7, "RoN phải có đúng 16 mỏ vàng, có " + golds.size() / 7.0);
+            h.assertTrue(neutral >= 5, "too little neutral gold (map " + c[0] + "): " + neutral);
+            if (l.ron) h.assertTrue(golds.size() == 16 * 7, "RoN must have exactly 16 gold mines, has " + golds.size() / 7.0);
         }
         h.succeed();
     }
@@ -1160,27 +1160,27 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
-        h.assertTrue(horde != null && !horde.playable, "Horde phải có và chưa chơi ngẫu nhiên được");
+        h.assertTrue(horde != null && !horde.playable, "Horde must exist and not yet be randomly playable");
         for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
-            h.assertTrue(horde.has(id), "Horde thiếu " + id);
+            h.assertTrue(horde.has(id), "Horde is missing " + id);
         for (String id : new String[]{"stable", "university", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
-            h.assertTrue(!horde.has(id), "Horde không được có " + id);
+            h.assertTrue(!horde.has(id), "Horde must not have " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
-            h.assertTrue(!hu.has(id) && !no.has(id), "đồ Horde lộ sang Human / Nomad: " + id);
-            if (!id.equals("witch_hut") && !id.equals("crypt") && !id.equals("swamp_nest")) h.assertTrue(com.aoe2mod.tech.Techs.byId(id) != null, "thiếu tech " + id);
+            h.assertTrue(!hu.has(id) && !no.has(id), "Horde items leaked to Human / Nomad: " + id);
+            if (!id.equals("witch_hut") && !id.equals("crypt") && !id.equals("swamp_nest")) h.assertTrue(com.aoe2mod.tech.Techs.byId(id) != null, "missing tech " + id);
         }
-        h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "Horde chưa playable không được random vào trận");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes phải +20% gỗ");
+        h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "unplayable Horde must not be randomly picked for a match");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes must give +20% wood");
         java.util.Map<String, Integer> expect = java.util.Map.ofEntries(
                 java.util.Map.entry("town_center", 341), java.util.Map.entry("house", 136), java.util.Map.entry("lumber_camp", 166), java.util.Map.entry("mill", 142), java.util.Map.entry("barracks", 88), java.util.Map.entry("siege_workshop", 170), java.util.Map.entry("blacksmith", 107), java.util.Map.entry("witch_hut", 268), java.util.Map.entry("crypt", 273), java.util.Map.entry("swamp_nest", 198), java.util.Map.entry("stable", 161), java.util.Map.entry("university", 110), java.util.Map.entry("watch_tower", 609), java.util.Map.entry("guard_tower", 667), java.util.Map.entry("keep", 1258));
         for (var e : expect.entrySet()) {
             com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
-            h.assertTrue(b != null, "không có Building " + e.getKey());
+            h.assertTrue(b != null, "no Building " + e.getKey());
             var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), b, "horde");
-            h.assertTrue(t.entries.size() == e.getValue(), "mẫu Horde " + e.getKey() + " có " + t.entries.size() + " khối, cần " + e.getValue());
+            h.assertTrue(t.entries.size() == e.getValue(), "Horde template " + e.getKey() + " has " + t.entries.size() + " blocks, needs " + e.getValue());
             for (var en : t.entries) {
-                h.assertTrue(en.x() >= 0 && en.x() < b.w("horde") && en.z() >= 0 && en.z() < b.d("horde") && en.y() >= -1 && en.y() < b.h("horde"), "khối ngoài khung " + b.id + " tại " + en.x() + "," + en.y() + "," + en.z());
-                h.assertTrue(!(en.x() == b.w("horde") / 2 && en.y() == 0 && en.z() == b.d("horde") / 2), "ô lõi bị chặn: " + b.id);
+                h.assertTrue(en.x() >= 0 && en.x() < b.w("horde") && en.z() >= 0 && en.z() < b.d("horde") && en.y() >= -1 && en.y() < b.h("horde"), "block outside the frame " + b.id + " at " + en.x() + "," + en.y() + "," + en.z());
+                h.assertTrue(!(en.x() == b.w("horde") / 2 && en.y() == 0 && en.z() == b.d("horde") / 2), "core cell is blocked: " + b.id);
             }
         }
         for (String v : new String[]{"human", "nomad", "horde"})                 // v752: mọi mẫu của bộ có khung riêng phải nằm trong khung đó, ô lõi trống
@@ -1188,12 +1188,12 @@ public class Aoe2GameTests {
                 if (java.util.Arrays.equals(b.frame(v), b.frame(""))) continue;      // chỉ công trình có khung riêng
                 var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), b, v);
                 for (var en : t.entries) {
-                    h.assertTrue(en.x() >= 0 && en.x() < b.w(v) && en.z() >= 0 && en.z() < b.d(v) && en.y() >= -1 && en.y() < b.h(v), "khối ngoài khung " + b.id + "_" + v + " tại " + en.x() + "," + en.y() + "," + en.z());
-                    h.assertTrue(!(en.x() == b.w(v) / 2 && en.y() == 0 && en.z() == b.d(v) / 2), "ô lõi bị chặn: " + b.id + "_" + v);
+                    h.assertTrue(en.x() >= 0 && en.x() < b.w(v) && en.z() >= 0 && en.z() < b.d(v) && en.y() >= -1 && en.y() < b.h(v), "block outside the frame " + b.id + "_" + v + " at " + en.x() + "," + en.y() + "," + en.z());
+                    h.assertTrue(!(en.x() == b.w(v) / 2 && en.y() == 0 && en.z() == b.d(v) / 2), "core cell is blocked: " + b.id + "_" + v);
                 }
             }
         for (com.aoe2mod.economy.AreaKind k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.WITCH_HUT, com.aoe2mod.economy.AreaKind.CRYPT, com.aoe2mod.economy.AreaKind.SWAMP_NEST})
-            h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(k) != null, "chưa đăng ký khối lõi " + k);
+            h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(k) != null, "core block not registered " + k);
         h.succeed();
     }
 
@@ -1204,17 +1204,17 @@ public class Aoe2GameTests {
         String[][] rows = {{"skeleton_archer", "minecraft:bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}, {"zombie_brute", "brute_warhammer", "CRYPT"}};
         int i = 0;
         for (String[] r : rows) {
-            h.assertTrue(horde.has(r[0]) && !hu.has(r[0]) && !no.has(r[0]), "phân phe sai: " + r[0]);
+            h.assertTrue(horde.has(r[0]) && !hu.has(r[0]) && !no.has(r[0]), "wrong faction assignment: " + r[0]);
             var k = com.aoe2mod.economy.AreaKind.valueOf(r[2]);
             var rec = com.aoe2mod.economy.TrainRecipe.byId(k, r[0]);
-            h.assertTrue(rec != null && rec.food() == 0 && rec.gold() > 0, "công thức huấn luyện sai: " + r[0]);
+            h.assertTrue(rec != null && rec.food() == 0 && rec.gold() > 0, "wrong training recipe: " + r[0]);
             var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(r[1].contains(":") ? new net.minecraft.resources.ResourceLocation(r[1]) : new net.minecraft.resources.ResourceLocation("aoe2", r[1]));
-            h.assertTrue(item != null && item != net.minecraft.world.item.Items.AIR, "chưa đăng ký vũ khí " + r[1]);
+            h.assertTrue(item != null && item != net.minecraft.world.item.Items.AIR, "weapon not registered " + r[1]);
             var type = com.aoe2mod.unit.UnitType.byId(r[0]);
             com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(type).get(), new BlockPos(3 + 2 * i++, 1, 3));
             u.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null, null);
-            h.assertTrue(u.getMainHandItem().getItem() == item, "lính không cầm " + r[1]);
-            h.assertTrue(u.getUnit() == type, "loại lính sai: " + r[0]);
+            h.assertTrue(u.getMainHandItem().getItem() == item, "soldier is not holding " + r[1]);
+            h.assertTrue(u.getUnit() == type, "wrong soldier type: " + r[0]);
         }
         h.succeed();
     }
@@ -1224,23 +1224,23 @@ public class Aoe2GameTests {
     public static void humanNomadRosters(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "bombard_cannon", "villager"})
-            h.assertTrue(hu.has(id), "Human thiếu " + id);
+            h.assertTrue(hu.has(id), "Human is missing " + id);
         for (String id : new String[]{"militia", "man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
-            h.assertTrue(!hu.has(id), "Human không được có " + id);
+            h.assertTrue(!hu.has(id), "Human must not have " + id);
         for (String id : new String[]{"axeman", "summoner", "raider", "crossbowman", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
-            h.assertTrue(no.has(id), "Nomad thiếu " + id);
+            h.assertTrue(no.has(id), "Nomad is missing " + id);
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "militia", "man_at_arms", "monk", "knight", "ashigaru"})
-            h.assertTrue(!no.has(id), "Nomad không được có " + id);
+            h.assertTrue(!no.has(id), "Nomad must not have " + id);
         for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner", "iron_golem"})
-            h.assertTrue(!ho.has(id), "Horde không được có " + id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") != null, "thiếu công thức Iron Golem");
+            h.assertTrue(!ho.has(id), "Horde must not have " + id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") != null, "missing Iron Golem recipe");
         for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner"})
-            h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "thiếu công thức " + id);
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "missing recipe " + id);
         var golem = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(4, 1, 4));
-        h.assertTrue(golem.getBbHeight() > 2.5F, "Iron Golem phải to: " + golem.getBbHeight());
-        h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem phải đánh nặng");
+        h.assertTrue(golem.getBbHeight() > 2.5F, "Iron Golem must be large: " + golem.getBbHeight());
+        h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem must hit hard");
         var med = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIELD_MEDIC).get(), new BlockPos(6, 1, 4));
-        h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic phải hưởng cơ chế monk");
+        h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic must use the monk mechanic");
         h.succeed();
     }
 
@@ -1248,13 +1248,13 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void noFoodCosts(GameTestHelper h) {
         for (com.aoe2mod.economy.AreaKind k : com.aoe2mod.economy.AreaKind.values())
-            for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.food() == 0, "còn giá food: " + r.id());
-        for (var t : com.aoe2mod.tech.Techs.ALL) h.assertTrue(t.food() == 0, "công nghệ còn giá food: " + t.id());
-        for (var b : com.aoe2mod.building.Building.values()) h.assertTrue(com.aoe2mod.economy.BuildCost.of(b, "human")[0] == 0, "công trình còn giá food: " + b.id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "villager").gold() == 50, "dân làng phải 50 vàng");
-        h.assertTrue(com.aoe2mod.unit.UnitPop.of("villager") == 1 && com.aoe2mod.unit.UnitPop.of("swordman") == 2 && com.aoe2mod.unit.UnitPop.of("ashigaru") == 3 && com.aoe2mod.unit.UnitPop.of("knight") == 4, "chỗ ở theo đơn vị sai");
+            for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.food() == 0, "food cost remains: " + r.id());
+        for (var t : com.aoe2mod.tech.Techs.ALL) h.assertTrue(t.food() == 0, "tech with food cost remains: " + t.id());
+        for (var b : com.aoe2mod.building.Building.values()) h.assertTrue(com.aoe2mod.economy.BuildCost.of(b, "human")[0] == 0, "building with food cost remains: " + b.id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "villager").gold() == 50, "villager must cost 50 gold");
+        h.assertTrue(com.aoe2mod.unit.UnitPop.of("villager") == 1 && com.aoe2mod.unit.UnitPop.of("swordman") == 2 && com.aoe2mod.unit.UnitPop.of("ashigaru") == 3 && com.aoe2mod.unit.UnitPop.of("knight") == 4, "wrong housing per unit");
         for (var k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.BARRACKS, com.aoe2mod.economy.AreaKind.STABLE, com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, com.aoe2mod.economy.AreaKind.CRYPT})
-            for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.minAge() <= 2, "món không bao giờ luyện được (đời > 2): " + r.id());
+            for (var r : com.aoe2mod.economy.TrainRecipe.forKind(k)) h.assertTrue(r.minAge() <= 2, "item that can never be trained (generation > 2): " + r.id());
         h.succeed();
     }
 
@@ -1262,25 +1262,25 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void gyrodyneAirRules(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
-        h.assertTrue(hu.has("gyrodyne") && !no.has("gyrodyne") && !ho.has("gyrodyne"), "Gyrodyne chỉ của Human");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "gyrodyne") != null, "thiếu công thức Gyrodyne");
+        h.assertTrue(hu.has("gyrodyne") && !no.has("gyrodyne") && !ho.has("gyrodyne"), "Gyrodyne is Human only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "gyrodyne") != null, "missing Gyrodyne recipe");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         var gyro = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GYRODYNE).get(), new BlockPos(8, 5, 4));
         gyro.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
         gyro.setNoAi(true);
-        h.assertTrue(gyro.isAirUnit() && gyro.canHitAir(), "Gyrodyne phải là không quân và đánh được không quân");
+        h.assertTrue(gyro.isAirUnit() && gyro.canHitAir(), "Gyrodyne must be an air unit and able to hit air units");
         var sword = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 4));
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
         var cannon = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BOMBARD_CANNON).get(), new BlockPos(5, 1, 8));
         for (var u : new com.aoe2mod.entity.AoeUnitEntity[]{sword, archer, cannon}) u.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        h.assertTrue(!sword.canAttack(gyro), "lính cận chiến không được nhắm không quân");
-        h.assertTrue(!cannon.canAttack(gyro), "vũ khí công thành không được nhắm không quân");
-        h.assertTrue(archer.canAttack(gyro), "cung thủ phải nhắm được không quân");
-        h.assertTrue(gyro.canAttack(sword) && gyro.canAttack(archer), "Gyrodyne phải nhắm được lính mặt đất");
+        h.assertTrue(!sword.canAttack(gyro), "melee soldiers must not target air units");
+        h.assertTrue(!cannon.canAttack(gyro), "siege weapons must not target air units");
+        h.assertTrue(archer.canAttack(gyro), "archers must be able to target air units");
+        h.assertTrue(gyro.canAttack(sword) && gyro.canAttack(archer), "Gyrodyne must be able to target ground soldiers");
         sword.setTarget(gyro);
-        h.assertTrue(sword.getTarget() == null, "lệnh nhắm của lính cận chiến vào không quân phải bị bỏ");
+        h.assertTrue(sword.getTarget() == null, "a melee soldier's order to target an air unit must be dropped");
         archer.setTarget(gyro);
-        h.assertTrue(archer.getTarget() == gyro, "cung thủ phải nhận mục tiêu không quân");
+        h.assertTrue(archer.getTarget() == gyro, "archers must accept air targets");
         h.succeed();
     }
 
@@ -1291,42 +1291,42 @@ public class Aoe2GameTests {
         for (String id : ids) {
             com.aoe2mod.unit.UnitType u = null;
             for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) u = x;
-            h.assertTrue(u != null, "thiếu đơn vị Nether " + id);
+            h.assertTrue(u != null, "missing Nether unit " + id);
         }
         for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "magma_cube"})
-            h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals(id)), "Military Portal phải luyện " + id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal luyện Grunt");
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals(id)), "Military Portal must train " + id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal trains Grunt");
         com.aoe2mod.civ.Civ nn = com.aoe2mod.civ.Civ.byId("nether"), hh = com.aoe2mod.civ.Civ.byId("human"), oo = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(nn.has("portal_military") && nn.has("fortress") && nn.has("piglin_grunt") && !hh.has("piglin_grunt") && !oo.has("fortress") && !hh.has("portal_military"), "Nether-only buildings/units");
         var nz = new net.minecraft.core.BlockPos(2, 2, 2);
-        h.assertTrue(com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL) && com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.CENTRAL_PORTAL) && !com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL_MILITARY), "Portal nhỏ / Central Portal miễn nền Nether");
+        h.assertTrue(com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL) && com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.CENTRAL_PORTAL) && !com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL_MILITARY), "small Portal / Central Portal are exempt from the Nether ground requirement");
         h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), nn, com.aoe2mod.game.ScenarioData.syntheticOwner(1), com.aoe2mod.building.Building.PORTAL_MILITARY, h.absolutePos(nz).offset(5000, 0, 5000)))
-                && com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), hh, null, com.aoe2mod.building.Building.BARRACKS, h.absolutePos(nz)) == null, "luật nền Nether chỉ áp cho phe Nether");
+                && com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), hh, null, com.aoe2mod.building.Building.BARRACKS, h.absolutePos(nz)) == null, "Nether ground rule applies only to the Nether faction");
         for (String tid : new String[]{"hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing"}) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(tid) != null && nn.has(tid) && !hh.has(tid) && !oo.has(tid), "tech Nether " + tid);
         }
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of())
-                && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of("ghast_summoning")), "Ghast cần Ghast Summoning");
+                && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of("ghast_summoning")), "Ghast requires Ghast Summoning");
         for (String bid : new String[]{"fortress", "portal_military", "hoglin_stable", "flame_spire", "nether_house", "portal_blue"}) {
-            h.assertTrue(nn.has(bid) && !hh.has(bid) && !oo.has(bid), "tòa Nether " + bid);
+            h.assertTrue(nn.has(bid) && !hh.has(bid) && !oo.has(bid), "Nether building " + bid);
             var tpl = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.byId(bid), "nether");
-            h.assertTrue(tpl.entries.size() > 100, "mẫu " + bid + " không tải được");
+            h.assertTrue(tpl.entries.size() > 100, "template " + bid + " failed to load");
         }
         for (String id : new String[]{"blaze", "ghast"})
-            for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) h.assertTrue(x.tags.contains("air"), id + " phải là không quân");
+            for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) h.assertTrue(x.tags.contains("air"), id + " must be an air unit");
         h.succeed();
     }
 
     @GameTest(template = EMPTY)
     public static void netherCivBasics(GameTestHelper h) {
         com.aoe2mod.civ.Civ n = com.aoe2mod.civ.Civ.byId("nether");
-        h.assertTrue(n != null && n.has("central_portal") && !n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether chỉ có đồ cơ bản");
-        h.assertTrue(!n.playable, "Nether chưa chơi được");
-        h.assertTrue(n.has("portal") && !com.aoe2mod.civ.Civ.byId("human").has("portal") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal") && !com.aoe2mod.civ.Civ.byId("horde").has("portal"), "Portal chỉ của Nether");
-        h.assertTrue(com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.WOOD) && com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.GOLD), "Portal phải nhận gỗ + vàng");
+        h.assertTrue(n != null && n.has("central_portal") && !n.has("town_center") && n.has("villager") && n.has("bridge") && !n.has("barracks"), "Nether has only basic items");
+        h.assertTrue(!n.playable, "Nether is not playable yet");
+        h.assertTrue(n.has("portal") && !com.aoe2mod.civ.Civ.byId("human").has("portal") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal") && !com.aoe2mod.civ.Civ.byId("horde").has("portal"), "Portal is Nether only");
+        h.assertTrue(com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.WOOD) && com.aoe2mod.economy.AreaKind.PORTAL.accepts(com.aoe2mod.economy.ResourceType.GOLD), "Portal must accept wood + gold");
         var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.CENTRAL_PORTAL, "nether");
-        h.assertTrue(t.entries.size() > 600, "mẫu Central Portal không tải được: " + t.entries.size());
-        for (var e : t.entries) h.assertTrue(!(e.x() == 8 && e.y() == 0 && e.z() == 7), "ô lõi (8,0,7) phải trống");
+        h.assertTrue(t.entries.size() > 600, "Central Portal template failed to load: " + t.entries.size());
+        for (var e : t.entries) h.assertTrue(!(e.x() == 8 && e.y() == 0 && e.z() == 7), "core cell (8,0,7) must be empty");
         h.assertTrue(com.aoe2mod.building.Building.townCenterFor(n) == com.aoe2mod.building.Building.CENTRAL_PORTAL && com.aoe2mod.building.Building.townCenterFor(com.aoe2mod.civ.Civ.byId("human")) == com.aoe2mod.building.Building.TOWN_CENTER, "Town Center theo civ");
         h.succeed();
     }
@@ -1336,23 +1336,23 @@ public class Aoe2GameTests {
     public static void hordeGloomRules(GameTestHelper h) {
         var srv = h.getLevel().getServer();
         h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.TOWN_CENTER) == 24 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 40
-                && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "bán kính nguồn Gloom sai");
+                && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "wrong Gloom source radius");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         BlockPos p = h.absolutePos(new BlockPos(8, 1, 4));
         com.aoe2mod.game.GloomZone.removeAt(srv, p);
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.BARRACKS, a);
-        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX(), p.getZ()), "Barracks không được tạo Gloom");
+        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX(), p.getZ()), "Barracks must not create Gloom");
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.CRYPT, a);
         h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 39, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 41, p.getZ() + 0.5D),
-                "Crypt phải phủ đúng 40 block");
-        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, b, p.getX(), p.getZ()) && !com.aoe2mod.game.GloomZone.inGloom(srv, null, p.getX(), p.getZ()), "chỉ chủ nguồn được hưởng Gloom");
+                "Crypt must cover exactly 40 blocks");
+        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, b, p.getX(), p.getZ()) && !com.aoe2mod.game.GloomZone.inGloom(srv, null, p.getX(), p.getZ()), "only the source owner benefits from Gloom");
         com.aoe2mod.game.GloomZone.removeAt(srv, p);
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
         h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 23, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 25, p.getZ() + 0.5D),
-                "Town Center phải phủ đúng 24 block");
+                "Town Center must cover exactly 24 blocks");
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
         long same = com.aoe2mod.game.GloomZone.get(srv).zones().stream().filter(z -> z.pos.equals(p)).count();
-        h.assertTrue(same == 1, "đăng ký trùng không được tạo thêm vùng: " + same);
+        h.assertTrue(same == 1, "duplicate registration must not create another zone: " + same);
 
         var horde = com.aoe2mod.civ.Civ.byId("horde");
         var in = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(8, 1, 4));
@@ -1368,17 +1368,17 @@ public class Aoe2GameTests {
         float hin = in.getHealth(), hot = other.getHealth();
         com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
         com.aoe2mod.game.GloomZone.update(h.getLevel(), false);
-        h.assertTrue(Math.abs(in.getAttributeValue(speed) - base * 1.10D) < 1.0E-6, "lính trong Gloom phải +10% tốc độ (không cộng dồn): " + in.getAttributeValue(speed) + " / " + base);
-        h.assertTrue(in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null, "lính trong Gloom không bị phạt giáp");
-        h.assertTrue(in.getHealth() >= hin + 1.0F, "lính trong Gloom phải hồi máu");
-        h.assertTrue(other.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null && other.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính Horde ngoài Gloom của chủ phải bị -1 giáp, không buff tốc độ");
-        h.assertTrue(other.getHealth() == hot, "ngoài Gloom không hồi máu");
-        h.assertTrue(human.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null && human.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "lính phe khác không bị ảnh hưởng");
-        h.assertTrue(com.aoe2mod.game.GloomZone.armorPenalty(other) == 1.0D && com.aoe2mod.game.GloomZone.armorPenalty(in) == 0.0D && com.aoe2mod.game.GloomZone.armorPenalty(human) == 0.0D, "phạt giáp thật chỉ áp cho lính Horde ngoài Gloom");
+        h.assertTrue(Math.abs(in.getAttributeValue(speed) - base * 1.10D) < 1.0E-6, "soldiers in Gloom must get +10% speed (non-stacking): " + in.getAttributeValue(speed) + " / " + base);
+        h.assertTrue(in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null, "soldiers in Gloom must not take an armor penalty");
+        h.assertTrue(in.getHealth() >= hin + 1.0F, "soldiers in Gloom must regenerate health");
+        h.assertTrue(other.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null && other.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "Horde soldiers outside their owner's Gloom must get -1 armor and no speed buff");
+        h.assertTrue(other.getHealth() == hot, "no health regeneration outside Gloom");
+        h.assertTrue(human.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null && human.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "soldiers of other factions are unaffected");
+        h.assertTrue(com.aoe2mod.game.GloomZone.armorPenalty(other) == 1.0D && com.aoe2mod.game.GloomZone.armorPenalty(in) == 0.0D && com.aoe2mod.game.GloomZone.armorPenalty(human) == 0.0D, "the actual armor penalty applies only to Horde soldiers outside Gloom");
         com.aoe2mod.game.GloomZone.removeAt(srv, p);
         com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
         h.assertTrue(in.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null && in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null,
-                "mất nguồn Gloom: bỏ buff tốc độ và bị phạt giáp");
+                "Gloom source lost: speed buff removed and armor penalty applied");
         h.succeed();
     }
 
@@ -1387,7 +1387,7 @@ public class Aoe2GameTests {
     public static void templatesParseAndWorkerNames(GameTestHelper h) {
         var rm = h.getLevel().getServer().getResourceManager();
         var found = rm.listResources("buildings", rl -> rl.getNamespace().equals("aoe2") && rl.getPath().endsWith(".json"));
-        h.assertTrue(found.size() > 20, "không tìm thấy mẫu công trình: " + found.size());
+        h.assertTrue(found.size() > 20, "building template not found: " + found.size());
         StringBuilder bad = new StringBuilder();
         for (var e : found.entrySet()) {
             try (var r = e.getValue().openAsReader()) {
@@ -1398,9 +1398,9 @@ public class Aoe2GameTests {
                     try { net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), st, false); }
                     catch (Exception ex) { if (bad.length() < 600) bad.append(e.getKey().getPath()).append(" ").append(st).append("; "); }
                 }
-            } catch (java.io.IOException ex) { bad.append("đọc lỗi ").append(e.getKey()).append("; "); }
+            } catch (java.io.IOException ex) { bad.append("read error ").append(e.getKey()).append("; "); }
         }
-        h.assertTrue(bad.length() == 0, "block state không hợp lệ: " + bad);
+        h.assertTrue(bad.length() == 0, "invalid block state: " + bad);
         h.succeed();
     }
 
@@ -1416,7 +1416,7 @@ public class Aoe2GameTests {
         if (h.getLevel().getBlockEntity(abs) instanceof com.aoe2mod.block.OwnedBlockEntity be) be.setOwner(owner);
         prepNetherGround(h.getLevel(), abs, 26);
         com.aoe2mod.game.NetherZone.convert(h.getLevel(), abs, -1, 24);
-        h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "Central Portal có sẵn phải mở vùng Nether");
+        h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "a pre-placed Central Portal must open a Nether zone");
         com.aoe2mod.game.NetherZone.removeAt(server, abs);
         h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);       // không để lõi mồ côi cho NetherZone.heal đăng ký lại ở các test khác
         h.succeed();
@@ -1435,7 +1435,7 @@ public class Aoe2GameTests {
         boolean ok = com.aoe2mod.game.GloomZone.inGloom(server, owner, abs.getX() + 10, abs.getZ());
         com.aoe2mod.game.GloomZone.removeAt(server, abs);
         h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-        h.assertTrue(ok, "Town Center có sẵn phải mở vùng Gloom bán kính 24");
+        h.assertTrue(ok, "a pre-placed Town Center must open a Gloom zone of radius 24");
         h.succeed();
     }
 
@@ -1447,7 +1447,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), r) != null
                 && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), r) != null
                 && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), r) != null
-                && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), r) == null, "Gloom đổi cỏ/cát/đất, giữ đá");
+                && com.aoe2mod.game.GloomZone.darkTarget(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), r) == null, "Gloom converts grass/sand/dirt, keeps stone");
         h.succeed();
     }
 
@@ -1476,12 +1476,12 @@ public class Aoe2GameTests {
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
         lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-        h.assertTrue(opened, "Central Portal dựng như điểm xuất phát phải mở vùng Nether");
-        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "vùng đầu phải rộng hơn chân Central Portal để còn chỗ xây");
-        h.assertTrue(converted, "cát phải thành cát linh hồn (đã đổi " + n + " khối, khối kiểm là " + lv.getBlockState(col) + ")");
-        h.assertTrue("nether_zone".equals(ruleBefore), "nền chưa đổi sang Nether thì chưa được xây: " + ruleBefore);
-        h.assertTrue(ruleIn == null, "nền đã đổi sang Nether thì xây được Military Portal cách lõi 34 block: " + ruleIn);
-        h.assertTrue("nether_zone".equals(ruleOut), "ngoài vùng phải bị từ chối: " + ruleOut);
+        h.assertTrue(opened, "a Central Portal built as the starting point must open a Nether zone");
+        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "the initial zone must be wider than the Central Portal footprint to leave room to build");
+        h.assertTrue(converted, "sand must become soul sand (converted " + n + " blocks, checked block is " + lv.getBlockState(col) + ")");
+        h.assertTrue("nether_zone".equals(ruleBefore), "must not be buildable before the ground has turned to Nether: " + ruleBefore);
+        h.assertTrue(ruleIn == null, "Military Portal 34 blocks from the core must be buildable once the ground is Nether: " + ruleIn);
+        h.assertTrue("nether_zone".equals(ruleOut), "outside the zone must be rejected: " + ruleOut);
         h.succeed();
     }
 
@@ -1504,7 +1504,7 @@ public class Aoe2GameTests {
         int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 6);
         long sandChanged = sand.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.SAND).count();
         long grassChanged = grass.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.GRASS_BLOCK).count();
-        h.assertTrue(n > 0 && sandChanged * 2 >= sand.size() && grassChanged * 2 >= grass.size(), "mặt đất phải tối đi (đã đổi " + n + ", cát " + sandChanged + "/" + sand.size() + ", cỏ " + grassChanged + "/" + grass.size() + ")");
+        h.assertTrue(n > 0 && sandChanged * 2 >= sand.size() && grassChanged * 2 >= grass.size(), "the ground must darken (converted " + n + ", sand " + sandChanged + "/" + sand.size() + ", grass " + grassChanged + "/" + grass.size() + ")");
         h.succeed();
     }
 
@@ -1540,8 +1540,8 @@ public class Aoe2GameTests {
         int left = zone == null ? -1 : com.aoe2mod.game.NetherZone.restoreSome(lv, zone, 1.0D);
         var back = lv.getBlockState(col).getBlock();
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
-        h.assertTrue(zone != null && converted, "cỏ phải đổi sang khối Nether (vùng=" + zone + ")");
-        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "co vùng phải trả lại cỏ gốc, còn " + left + " khối, hiện là " + back);
+        h.assertTrue(zone != null && converted, "grass must turn into Nether blocks (zone=" + zone + ")");
+        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "shrinking the zone must restore the original grass, still " + left + " blocks, currently " + back);
         h.succeed();
     }
 
@@ -1578,7 +1578,7 @@ public class Aoe2GameTests {
         before.put(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, orePos.getX(), orePos.getZ()));
         solidBefore.merge(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), 1, Integer::sum);
         int conv = com.aoe2mod.game.NetherZone.convertVolume(lv, c, -1, R, 1.0D);
-        h.assertTrue(lv.getBlockState(orePos).is(net.minecraft.world.level.block.Blocks.GOLD_ORE), "mỏ vàng bị vùng Nether đổi mất: " + lv.getBlockState(orePos));
+        h.assertTrue(lv.getBlockState(orePos).is(net.minecraft.world.level.block.Blocks.GOLD_ORE), "gold mine was converted by the Nether zone: " + lv.getBlockState(orePos));
         StringBuilder bad = new StringBuilder();
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
             int x = c.getX() + dx, z = c.getZ() + dz;
@@ -1587,22 +1587,22 @@ public class Aoe2GameTests {
             int n = 0;
             int b0 = before.get(key);
             for (int y = b0 - 8; y <= b0 + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
-            if (top > b0) bad.append("cột ").append(dx).append(",").append(dz).append(" cao lên ").append(b0).append("->").append(top).append("; ");
-            if (n > solidBefore.get(key)) bad.append("cột ").append(dx).append(",").append(dz).append(" thêm khối; ");
+            if (top > b0) bad.append("column ").append(dx).append(",").append(dz).append(" rose ").append(b0).append("->").append(top).append("; ");
+            if (n > solidBefore.get(key)) bad.append("column ").append(dx).append(",").append(dz).append(" extra blocks; ");
         }
         boolean logKept = lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 1, tz)).is(net.minecraft.world.level.block.Blocks.CRIMSON_STEM)
                 && !lv.getBlockState(new net.minecraft.core.BlockPos(tx, ty + 3, tz)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES);
-        h.assertTrue(conv > 0, "không đổi được khối nào");
-        h.assertTrue(bad.length() == 0, "vùng Nether làm địa hình cao lên: " + bad);
-        h.assertTrue(logKept, "cây phải đổi tại chỗ thành Crimson Stem / Nether Wart Block");
+        h.assertTrue(conv > 0, "no block was converted");
+        h.assertTrue(bad.length() == 0, "the Nether zone raised the terrain: " + bad);
+        h.assertTrue(logKept, "trees must convert in place to Crimson Stem / Nether Wart Block");
         h.succeed();
     }
 
     /** v670: AI phe Nether không xây House của người (trước đây houses() luôn đặt Building.HOUSE): nhà theo phe. */
     @GameTest(template = EMPTY)
     public static void aiHouseMatchesCiv(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("nether")) == com.aoe2mod.building.Building.PORTAL_BASIC, "Nether AI phải xây Basic Portal");
-        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("human")) == com.aoe2mod.building.Building.HOUSE, "Villager AI xây House");
+        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("nether")) == com.aoe2mod.building.Building.PORTAL_BASIC, "Nether AI must build a Basic Portal");
+        h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("human")) == com.aoe2mod.building.Building.HOUSE, "Villager AI builds a House");
         h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("horde")) == com.aoe2mod.building.Building.HOUSE || !com.aoe2mod.civ.Civ.byId("horde").has("house"), "Horde AI");
         h.succeed();
     }
@@ -1621,7 +1621,7 @@ public class Aoe2GameTests {
             }
             if (!ok) bad.append(t.id()).append(" (").append(t.building()).append(") ");
         }
-        h.assertTrue(bad.length() == 0, "công nghệ không phe nào nghiên cứu được: " + bad);
+        h.assertTrue(bad.length() == 0, "tech no faction can research: " + bad);
         h.succeed();
     }
 
@@ -1636,9 +1636,9 @@ public class Aoe2GameTests {
         int[] res = com.aoe2mod.game.ScenarioState.get(server).res(owner);
         java.util.Arrays.fill(res, 0);
         var nn = com.aoe2mod.civ.Civ.byId("nether");
-        h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "Portal trơn chỉ của Nether");
+        h.assertTrue(nn.has("portal_basic") && !com.aoe2mod.civ.Civ.byId("human").has("portal_basic") && !com.aoe2mod.civ.Civ.byId("nomad").has("portal_basic"), "plain Portal is Nether only");
         var tpl = com.aoe2mod.building.BuildingTemplate.get(server, B, "nether");
-        h.assertTrue(tpl.entries.size() >= 60, "mẫu portal_basic không tải được: " + tpl.entries.size());
+        h.assertTrue(tpl.entries.size() >= 60, "portal_basic template failed to load: " + tpl.entries.size());
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, B, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         boolean zoneBefore = com.aoe2mod.game.NetherZone.get(server).zones().stream().anyMatch(z -> z.pos.equals(origin) && z.bid.equals("portal_basic"));
         String poor = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_MILITARY);
@@ -1653,14 +1653,14 @@ public class Aoe2GameTests {
         String again = com.aoe2mod.building.PortalTransform.apply(lv, origin, owner, com.aoe2mod.building.Building.PORTAL_BLUE);
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-        h.assertTrue(zoneBefore, "Portal trơn phải mở vùng Nether");
-        h.assertTrue("nores".equals(poor), "không đủ gỗ mà vẫn biến đổi: " + poor);
+        h.assertTrue(zoneBefore, "plain Portal must open a Nether zone");
+        h.assertTrue("nores".equals(poor), "transformed despite insufficient wood: " + poor);
         h.assertTrue(ok == null && be != null && be.getBuilding() == com.aoe2mod.building.Building.PORTAL_MILITARY && be.getKind() == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY,
-                "biến đổi hỏng: " + ok + " / " + (be == null ? "không có lõi" : be.getBuilding() + " " + be.getKind()));
-        h.assertTrue(be.getOwner() != null && be.getOwner().equals(owner), "mất chủ sau khi biến đổi");
-        h.assertTrue(zoneAfter, "vùng Nether phải giữ nguyên và đổi sang Military Portal");
-        h.assertTrue(crimson > 20, "viền gỗ crimson chưa mọc ra: " + crimson);
-        h.assertTrue("bad".equals(again), "Military Portal không được biến đổi tiếp");
+                "transformation failed: " + ok + " / " + (be == null ? "no core" : be.getBuilding() + " " + be.getKind()));
+        h.assertTrue(be.getOwner() != null && be.getOwner().equals(owner), "lost its owner after transforming");
+        h.assertTrue(zoneAfter, "the Nether zone must remain and switch to the Military Portal");
+        h.assertTrue(crimson > 20, "crimson wood border has not grown: " + crimson);
+        h.assertTrue("bad".equals(again), "Military Portal must not transform further");
         h.succeed();
     }
 
@@ -1677,7 +1677,7 @@ public class Aoe2GameTests {
         double released = com.aoe2mod.game.LocalNightRules.step(back, false, false);
         double none = com.aoe2mod.game.LocalNightRules.step(Double.NaN, false, true);
         h.assertTrue(inside && night == 18000.0D && back == 6000.0D && Double.isNaN(none) && Double.isNaN(released),
-                "đêm cục bộ: inside=" + inside + " night=" + night + " back=" + back + " released=" + released + " none=" + none);
+                "local night: inside=" + inside + " night=" + night + " back=" + back + " released=" + released + " none=" + none);
         h.succeed();
     }
 
@@ -1686,11 +1686,11 @@ public class Aoe2GameTests {
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
             var c = com.aoe2mod.civ.Civ.byId(id);
-            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && !c.has("keep") && !c.has("dark_tower"), id + " chỉ có Watch Tower");
+            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && !c.has("keep") && !c.has("dark_tower"), id + " has only Watch Tower");
         }
         var n = com.aoe2mod.civ.Civ.byId("nether");
-        h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether chỉ có Dark Tower");
-        h.assertTrue(com.aoe2mod.tech.Techs.byId("guard_tower") == null && com.aoe2mod.tech.Techs.byId("keep") == null, "đã bỏ tech nâng cấp tháp");
+        h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether has only Dark Tower");
+        h.assertTrue(com.aoe2mod.tech.Techs.byId("guard_tower") == null && com.aoe2mod.tech.Techs.byId("keep") == null, "tower upgrade tech was removed");
         h.succeed();
     }
 
@@ -1699,15 +1699,15 @@ public class Aoe2GameTests {
     public static void darkTowerRules(GameTestHelper h) {
         var n = com.aoe2mod.civ.Civ.byId("nether");
         var B = com.aoe2mod.building.Building.DARK_TOWER;
-        h.assertTrue(n.has("dark_tower") && !com.aoe2mod.civ.Civ.byId("human").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("nomad").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("horde").has("dark_tower"), "Dark Tower chỉ của Nether");
-        h.assertTrue(B.width == 11 && B.height == 18 && B.depth == 11 && B.core == com.aoe2mod.economy.AreaKind.DARK_TOWER && B.core.defends(), "kích thước / loại Dark Tower");
-        h.assertTrue(com.aoe2mod.building.Garrison.capacity(B.core) == 5 && com.aoe2mod.building.Garrison.playerEnterable(B.core), "garrison 5 người");
-        h.assertTrue(com.aoe2mod.building.BuildingHealth.class != null && com.aoe2mod.tech.Techs.buildingAge(B.core) == 1, "tuổi xây Dark Tower");
+        h.assertTrue(n.has("dark_tower") && !com.aoe2mod.civ.Civ.byId("human").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("nomad").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("horde").has("dark_tower"), "Dark Tower is Nether only");
+        h.assertTrue(B.width == 11 && B.height == 18 && B.depth == 11 && B.core == com.aoe2mod.economy.AreaKind.DARK_TOWER && B.core.defends(), "Dark Tower size / type");
+        h.assertTrue(com.aoe2mod.building.Garrison.capacity(B.core) == 5 && com.aoe2mod.building.Garrison.playerEnterable(B.core), "garrison of 5");
+        h.assertTrue(com.aoe2mod.building.BuildingHealth.class != null && com.aoe2mod.tech.Techs.buildingAge(B.core) == 1, "Dark Tower build age");
         var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), B, "nether");
-        h.assertTrue(t.entries.size() > 500, "mẫu Dark Tower không tải được: " + t.entries.size());
-        for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "ô lõi (5,0,5) phải trống");
-        h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(B.core) != null, "thiếu block lõi Dark Tower");
-        h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), n, com.aoe2mod.game.ScenarioData.syntheticOwner(1), B, h.absolutePos(new BlockPos(2, 2, 2)))), "Dark Tower phải nằm trong vùng Nether");
+        h.assertTrue(t.entries.size() > 500, "Dark Tower template failed to load: " + t.entries.size());
+        for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "core cell (5,0,5) must be empty");
+        h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(B.core) != null, "missing Dark Tower core block");
+        h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), n, com.aoe2mod.game.ScenarioData.syntheticOwner(1), B, h.absolutePos(new BlockPos(2, 2, 2)))), "Dark Tower must be inside the Nether zone");
         h.succeed();
     }
 
@@ -1715,11 +1715,11 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void strayRules(GameTestHelper h) {
         var ho = com.aoe2mod.civ.Civ.byId("horde");
-        h.assertTrue(ho.has("stray") && ho.has("skeleton_archer") && !com.aoe2mod.civ.Civ.byId("human").has("stray") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray") && !com.aoe2mod.civ.Civ.byId("nether").has("stray"), "Stray chỉ của Horde, song song với Skeleton Archer");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "stray") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "skeleton_archer") != null, "thiếu công thức Stray ở Barracks");
+        h.assertTrue(ho.has("stray") && ho.has("skeleton_archer") && !com.aoe2mod.civ.Civ.byId("human").has("stray") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray") && !com.aoe2mod.civ.Civ.byId("nether").has("stray"), "Stray is Horde only, alongside Skeleton Archer");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "stray") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "skeleton_archer") != null, "missing Stray recipe at Barracks");
         var st = com.aoe2mod.unit.Balance.of("stray");
         h.assertTrue(st != null && st.pop() == 1 && st.range() > 0, "Balance Stray");
-        h.assertTrue(com.aoe2mod.unit.UnitVoices.of("stray", "horde").hurt() == net.minecraft.sounds.SoundEvents.STRAY_HURT, "giọng Stray");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.of("stray", "horde").hurt() == net.minecraft.sounds.SoundEvents.STRAY_HURT, "Stray voice");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
         var stray = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.STRAY).get(), new BlockPos(8, 1, 4));
         stray.adoptScenario(a, ho, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); stray.setNoAi(true);
@@ -1727,13 +1727,13 @@ public class Aoe2GameTests {
         target.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); target.setNoAi(true);
         var arrow = stray.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), stray), stray);
         h.assertTrue(com.aoe2mod.event.StrayEvents.apply(arrow, target) && target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
-                && target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 1, "mũi tên Stray phải gắn Slowness II");
+                && target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 1, "Stray arrows must apply Slowness II");
         var plain = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(6, 1, 4));
         plain.adoptScenario(a, ho, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); plain.setNoAi(true);
         var t2 = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(5, 1, 4));
         t2.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); t2.setNoAi(true);
-        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(plain.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), plain), plain), t2) && !t2.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Skeleton Archer thường không làm chậm");
-        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(stray.damageSources().mobAttack(stray), t2), "đòn cận chiến của Stray không làm chậm");
+        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(plain.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), plain), plain), t2) && !t2.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "regular Skeleton Archer does not slow");
+        h.assertTrue(!com.aoe2mod.event.StrayEvents.apply(stray.damageSources().mobAttack(stray), t2), "Stray melee attacks do not slow");
         h.succeed();
     }
 
@@ -1745,11 +1745,11 @@ public class Aoe2GameTests {
         zb.adoptScenario(a, com.aoe2mod.civ.Civ.byId("horde"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); zb.setNoAi(true);
         var sw = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
         sw.adoptScenario(a, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); sw.setNoAi(true);
-        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(zb) == net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT, "Zombie Horde phải kêu như Zombie");
-        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) == net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, "lính Human phải kêu như Villager, không phải Pillager");
-        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT && com.aoe2mod.unit.UnitVoices.ack(zb) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT, "không còn Pillager cho phe khác");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(zb) == net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT, "Zombie Horde must sound like a Zombie");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) == net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, "Human soldiers must sound like a Villager, not a Pillager");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(sw) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT && com.aoe2mod.unit.UnitVoices.ack(zb) != net.minecraft.sounds.SoundEvents.PILLAGER_AMBIENT, "no Pillager left for other factions");
         var hv = h.spawn(com.aoe2mod.registry.ModEntities.VILLAGER.get(), new BlockPos(6, 1, 4));
-        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(hv) == net.minecraft.sounds.SoundEvents.VILLAGER_YES, "dân làng chưa rõ phe giữ tiếng Villager");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.ack(hv) == net.minecraft.sounds.SoundEvents.VILLAGER_YES, "villagers of unassigned factions keep the Villager sound");
         h.succeed();
     }
 
@@ -1757,17 +1757,17 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void airshipRules(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
-        h.assertTrue(no.has("airship") && !hu.has("airship") && !ho.has("airship"), "Airship chỉ của Illager");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "airship") != null, "thiếu công thức Airship");
+        h.assertTrue(no.has("airship") && !hu.has("airship") && !ho.has("airship"), "Airship is Illager only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "airship") != null, "missing Airship recipe");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         var ship = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.AIRSHIP).get(), new BlockPos(8, 5, 4));
         ship.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
         ship.setNoAi(true);
-        h.assertTrue(ship.isAirUnit() && !ship.canHitAir(), "Airship là không quân nhưng không đánh được không quân");
+        h.assertTrue(ship.isAirUnit() && !ship.canHitAir(), "Airship is an air unit but cannot hit air units");
         var sword = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 4));
         sword.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        h.assertTrue(ship.canAttack(sword), "Airship phải nhắm được lính mặt đất");
-        h.assertTrue(!sword.canAttack(ship), "lính cận chiến không được nhắm Airship");
+        h.assertTrue(ship.canAttack(sword), "Airship must be able to target ground soldiers");
+        h.assertTrue(!sword.canAttack(ship), "melee soldiers must not target Airship");
         h.succeed();
     }
 
@@ -1785,15 +1785,15 @@ public class Aoe2GameTests {
         archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.setStance(com.aoe2mod.unit.UnitStance.DEFENSIVE);       // v634: AGGRESSIVE tự đổi mục tiêu sang DummyTarget của test bên cạnh; DEFENSIVE giữ đúng mục tiêu được chỉ định
         archer.setTarget(gyro);
-        h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne chưa bị bắn trúng, máu " + gyro.getHealth() + " / " + gyro.getMaxHealth()
-                + " | cung thủ sống=" + archer.isAlive() + " target=" + archer.getTarget() + " khoảng cách=" + archer.distanceTo(gyro) + " mũi tên quanh=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
+        h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne not hit yet, health " + gyro.getHealth() + " / " + gyro.getMaxHealth()
+                + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
     /** v607 Phantom (không quân Horde): chỉ Horde, luyện ở Crypt; cận chiến không nhắm được, lính tầm xa thì có; Phantom (cận chiến) nhắm được lính mặt đất. */
     @GameTest(template = EMPTY)
     public static void phantomAirRules(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has("phantom") && !com.aoe2mod.civ.Civ.byId("human").has("phantom") && !com.aoe2mod.civ.Civ.byId("nomad").has("phantom"), "Phantom chỉ của Horde");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.CRYPT, "phantom") != null, "thiếu công thức Phantom ở Crypt");
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has("phantom") && !com.aoe2mod.civ.Civ.byId("human").has("phantom") && !com.aoe2mod.civ.Civ.byId("nomad").has("phantom"), "Phantom is Horde only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.CRYPT, "phantom") != null, "missing Phantom recipe at Crypt");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         var ph = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.PHANTOM).get(), new BlockPos(8, 5, 4));
         ph.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
@@ -1802,9 +1802,9 @@ public class Aoe2GameTests {
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
         sword.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        h.assertTrue(ph.isAirUnit() && !ph.canHitAir(), "Phantom là không quân cận chiến");
-        h.assertTrue(!sword.canAttack(ph) && archer.canAttack(ph), "chỉ lính tầm xa nhắm được Phantom");
-        h.assertTrue(ph.canAttack(sword), "Phantom phải nhắm được lính mặt đất");
+        h.assertTrue(ph.isAirUnit() && !ph.canHitAir(), "Phantom is a melee air unit");
+        h.assertTrue(!sword.canAttack(ph) && archer.canAttack(ph), "only ranged soldiers can target Phantom");
+        h.assertTrue(ph.canAttack(sword), "Phantom must be able to target ground soldiers");
         h.succeed();
     }
 }

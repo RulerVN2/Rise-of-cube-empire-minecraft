@@ -155,7 +155,7 @@ public class VillagerGatherGoal extends Goal {
             BlockPos area = plot != null ? plot : villager.getWorkSite() != null ? villager.getWorkSite()
                     : AreaRegistry.nearest(villager.level(), villager.blockPosition(), job.area, owner, AREA_SEARCH);
             if (area == null) {                       // không có Work Area: nếu đang mang thì đem đi nộp
-                idleLog(job, "không có khu làm việc (Work Area) trong " + AREA_SEARCH + " block");
+                idleLog(job, "no Work Area in " + AREA_SEARCH + " block");
                 if (villager.getCarried() > 0) phase = Phase.DELIVER;
                 return;
             }
@@ -167,7 +167,7 @@ public class VillagerGatherGoal extends Goal {
                 searchCooldown = target == null ? 60 + 30 * failedSearches : 30;
             }
             if (target == null) {
-                idleLog(job, "không còn tài nguyên trong " + (plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS) + " block quanh " + area + " (đang cấm tạm " + blacklist.size() + " khối)");
+                idleLog(job, "no resources left in " + (plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS) + " block quanh " + area + " (temporarily banned: " + blacklist.size() + " blocks)");
                 if (villager.getCarried() > 0) { phase = Phase.DELIVER; return; }   // hết việc quanh khu này (hoặc lúa chưa chín): nộp phần đang có trước
                 if (job == Profession.FARMER) {                    // ruộng riêng hoặc ruộng được bấm: chăm lúa non cho tới khi chín
                     tendCenter = plot != null ? plot : area;
@@ -195,7 +195,7 @@ public class VillagerGatherGoal extends Goal {
             lastPos0 = villager.position();
             if (villager.getNavigation().isDone() && ++stuckTicks > 40) {   // không tới được (vd. bãi cá quá xa bờ): bỏ qua một lúc
                 blacklist.put(target, villager.level().getGameTime() + 600L);
-                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] villager #{} ({}) không tới được {} ({}) từ {}: bỏ qua 30 giây", villager.getId(), job, target, villager.level().getBlockState(target).getBlock(), villager.blockPosition());
+                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v675] villager #{} ({}) cannot reach {} ({}) from {}: skipping for 30 seconds", villager.getId(), job, target, villager.level().getBlockState(target).getBlock(), villager.blockPosition());
                 clearCrack();
                 target = null;
                 stuckTicks = 0;
@@ -595,7 +595,7 @@ public class VillagerGatherGoal extends Goal {
         long now = villager.level().getGameTime();
         if (now - lastIdleLog < 200L) return;
         lastIdleLog = now;
-        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v477] villager #{} ({}) dừng việc: {} (pos={}, mang={})", villager.getId(), job, why, villager.blockPosition(), villager.getCarried());
+        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v477] villager #{} ({}) stopped working: {} (pos={}, carrying={})", villager.getId(), job, why, villager.blockPosition(), villager.getCarried());
     }
     private long lastNoDropMsg;
     private long lastNoDropLog;
@@ -611,7 +611,7 @@ public class VillagerGatherGoal extends Goal {
             if (now - lastNoDropLog > 200L) {                   // v469: chẩn đoán "cầm tài nguyên mà không nộp" (chủ không khớp? điểm nộp bị loại?)
                 lastNoDropLog = now;
                 BlockPos any = AreaRegistry.nearestDrop(villager.level(), villager.blockPosition(), null, carriedType, DROP_SEARCH);
-                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} mang {} {} nhưng không có điểm nộp: owner={} badDrops={} điểm nộp bất kỳ chủ={} chủ của nó={}",
+                com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} carries {} {} but has no drop-off: owner={} badDrops={} drop-offs of any owner={} of its owner={}",
                         villager.getId(), villager.getCarried(), carriedType.key(), owner, badDrops.size(), any,
                         any != null && villager.level().getBlockEntity(any) instanceof com.aoe2mod.block.OwnedBlockEntity ob0 ? ob0.getOwner() : null);
             }
@@ -638,7 +638,7 @@ public class VillagerGatherGoal extends Goal {
                     if (Math.max(dx, dz) <= half + 7.0D && Math.abs(villager.getY() - drop.getY()) <= 8.0D) {
                         // đã ở sát công trình (đường vòng bị chắn): coi như tới nơi
                     } else {
-                        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} không tới được điểm nộp {} (kẹt đường), thử điểm khác", villager.getId(), drop);
+                        com.mojang.logging.LogUtils.getLogger().info("[aoe2 v469] villager #{} cannot reach drop-off {} (path blocked), trying another", villager.getId(), drop);
                         badDrops.put(drop, now + 600L);        // thử điểm nộp khác
                         return;
                     }

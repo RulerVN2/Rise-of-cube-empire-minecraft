@@ -129,6 +129,6 @@ public enum UnitType {
 
     public static UnitType byId(String id) {
         for (UnitType t : values()) if (t.id.equals(id)) return t;
-        throw new IllegalArgumentException("Đơn vị không tồn tại: " + id);
+        throw new IllegalArgumentException("Unit does not exist: " + id);
     }
 }

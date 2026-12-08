@@ -72,7 +72,7 @@ public class ExtraGearLayer extends RenderLayer<AoeUnitEntity, AoeUnitModel> {
                     }
                 }
             } catch (Exception ex) {
-                System.err.println("[aoe2] armor_extras.json lỗi: " + ex);
+                System.err.println("[aoe2] armor_extras.json error: " + ex);
             }
         }
         return table.getOrDefault(id, List.of());

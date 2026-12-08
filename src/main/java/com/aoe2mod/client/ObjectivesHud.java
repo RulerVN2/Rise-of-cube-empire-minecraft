@@ -11,7 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 
-/** HUD "Mục tiêu" của kịch bản (góc trên phải): ➤ đang làm (kèm tiến độ x/y), ✔ xong, ✘ thất bại. */
+/** HUD "Objectives" của kịch bản (góc trên phải): ➤ đang làm (kèm tiến độ x/y), ✔ xong, ✘ thất bại. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ObjectivesHud {
     private static List<String> texts = new ArrayList<>();
@@ -42,7 +42,7 @@ public final class ObjectivesHud {
         int h = 18 + lines.size() * 12;
         int x0 = width - w - 6, y0 = 6;
         HudSkin.panel(g, x0, y0, x0 + w, y0 + h);
-        g.drawString(font, "Mục tiêu", x0 + 8, y0 + 5, 0xFFE9C46A, true);
+        g.drawString(font, "Objectives", x0 + 8, y0 + 5, 0xFFE9C46A, true);
         for (int i = 0; i < lines.size(); i++) {
             int[] n = nums.get(i);
             int y = y0 + 18 + i * 12;

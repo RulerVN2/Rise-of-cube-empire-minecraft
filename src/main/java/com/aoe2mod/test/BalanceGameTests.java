@@ -28,18 +28,18 @@ public class BalanceGameTests {
 
     @GameTest(template = "empty")
     public static void balanceFormula(GameTestHelper h) {
-        h.assertTrue(Balance.mult(Balance.Atk.PIERCE, Balance.Arm.LIGHT) == 2.0D, "Xuyên vs Nhẹ phải x2");
-        h.assertTrue(Balance.mult(Balance.Atk.MAGIC, Balance.Arm.HEAVY) == 2.0D, "Phép vs Nặng phải x2");
-        h.assertTrue(Balance.mult(Balance.Atk.SIEGE, Balance.Arm.FORTIFIED) == 1.5D, "Công thành vs Công trình phải x1,5");
-        h.assertTrue(Math.abs(Balance.armorFactor(5) - 0.76923D) < 1e-4, "5 giáp phải giảm ~23%: " + Balance.armorFactor(5));
-        h.assertTrue(Balance.armorFactor(0) == 1.0D, "0 giáp không giảm");
+        h.assertTrue(Balance.mult(Balance.Atk.PIERCE, Balance.Arm.LIGHT) == 2.0D, "Pierce vs Light must be x2");
+        h.assertTrue(Balance.mult(Balance.Atk.MAGIC, Balance.Arm.HEAVY) == 2.0D, "Magic vs Heavy must be x2");
+        h.assertTrue(Balance.mult(Balance.Atk.SIEGE, Balance.Arm.FORTIFIED) == 1.5D, "Siege vs Building must be x1.5");
+        h.assertTrue(Math.abs(Balance.armorFactor(5) - 0.76923D) < 1e-4, "5 armor must reduce ~23%: " + Balance.armorFactor(5));
+        h.assertTrue(Balance.armorFactor(0) == 1.0D, "0 armor must not reduce");
         // phong cách phe: Horde rẻ / 1 chỗ, Human đắt / bền, Nomad nhanh
-        h.assertTrue(Balance.of("husk").pop() == 1 && Balance.of("skeleton_archer").pop() == 1, "lính thường Horde chiếm 1 chỗ");
-        h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "giá bộ binh: Horde < Nomad < Human");
-        h.assertTrue(Balance.of("swordman").armor() > Balance.of("axeman").armor() && Balance.of("axeman").armor() >= Balance.of("husk").armor(), "giáp bộ binh: Human > Nomad >= Horde");
-        h.assertTrue(Balance.of("raider").speed() > Balance.of("swordman").speed() && Balance.of("mounted_crossbowman").speed() > Balance.of("crossbowman").speed(), "Nomad nhanh hơn");
-        h.assertTrue(Balance.villagerGold("human") == 50 && Balance.villagerGold("nomad") == 50 && Balance.villagerGold("horde") == 50 && Balance.villagerGold("nether") == 50, "giá dân theo phe");
-        h.assertTrue(com.aoe2mod.tech.MilTech.cost("villager", java.util.Set.of(), "horde", 0)[2] == 50, "Zombie Worker phải 50 vàng khi xếp hàng");
+        h.assertTrue(Balance.of("husk").pop() == 1 && Balance.of("skeleton_archer").pop() == 1, "regular Horde soldier takes 1 housing slot");
+        h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "infantry cost: Horde < Nomad < Human");
+        h.assertTrue(Balance.of("swordman").armor() > Balance.of("axeman").armor() && Balance.of("axeman").armor() >= Balance.of("husk").armor(), "infantry armor: Human > Nomad >= Horde");
+        h.assertTrue(Balance.of("raider").speed() > Balance.of("swordman").speed() && Balance.of("mounted_crossbowman").speed() > Balance.of("crossbowman").speed(), "Nomad is faster");
+        h.assertTrue(Balance.villagerGold("human") == 50 && Balance.villagerGold("nomad") == 50 && Balance.villagerGold("horde") == 50 && Balance.villagerGold("nether") == 50, "villager cost by faction");
+        h.assertTrue(com.aoe2mod.tech.MilTech.cost("villager", java.util.Set.of(), "horde", 0)[2] == 50, "Zombie Worker must cost 50 gold when queued");
         h.succeed();
     }
 
@@ -86,10 +86,10 @@ public class BalanceGameTests {
         h.succeedWhen(() -> {
             for (AoeUnitEntity u : new AoeUnitEntity[]{sw, kn, hk}) {
                 Balance.Stat s = Balance.of(u.getUnit().id);
-                h.assertTrue(Math.abs(u.getMaxHealth() - s.hp()) < 0.01D, u.getUnit().id + " máu " + u.getMaxHealth() + " cần " + s.hp());
+                h.assertTrue(Math.abs(u.getMaxHealth() - s.hp()) < 0.01D, u.getUnit().id + " health " + u.getMaxHealth() + " needs " + s.hp());
                 h.assertTrue(Math.abs(u.getAttributeValue(Attributes.ATTACK_DAMAGE) - s.dmg()) < 0.01D,
-                        u.getUnit().id + " sát thương " + u.getAttributeValue(Attributes.ATTACK_DAMAGE) + " cần " + s.dmg());
-                h.assertTrue(Math.abs(u.getArmorValue() - s.armor()) < 0.6D, u.getUnit().id + " giáp " + u.getArmorValue() + " cần " + s.armor());
+                        u.getUnit().id + " damage " + u.getAttributeValue(Attributes.ATTACK_DAMAGE) + " needs " + s.dmg());
+                h.assertTrue(Math.abs(u.getArmorValue() - s.armor()) < 0.6D, u.getUnit().id + " armor " + u.getArmorValue() + " needs " + s.armor());
             }
         });
     }
@@ -111,8 +111,8 @@ public class BalanceGameTests {
                     cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth(), cav.meleeHits));
         });
         h.succeedWhen(() -> {
-            h.assertTrue(!xb.isAlive(), "Crossbowman vẫn sống (" + xb.getHealth() + "), Cavalry còn " + cav.getHealth() + log);
-            h.assertTrue(cav.isAlive(), "Cavalry chết trước");
+            h.assertTrue(!xb.isAlive(), "Crossbowman is still alive (" + xb.getHealth() + "), Cavalry has " + cav.getHealth() + log);
+            h.assertTrue(cav.isAlive(), "Cavalry died first");
         });
     }
 
@@ -127,10 +127,10 @@ public class BalanceGameTests {
         AoeUnitEntity s = unit(h, UnitType.SWORDMAN, e[1], 0, new BlockPos(14, 1, 12));
         h.succeedWhen(() -> {
             boolean huskWin = !s.isAlive(), swordWin = !a.isAlive() && !b.isAlive();
-            h.assertTrue(huskWin || swordWin, "chưa phân thắng thua");
+            h.assertTrue(huskWin || swordWin, "no winner decided");
             double left = huskWin ? (a.isAlive() ? a.getHealth() / a.getMaxHealth() : 0) + (b.isAlive() ? b.getHealth() / b.getMaxHealth() : 0)
                     : s.getHealth() / s.getMaxHealth();
-            h.assertTrue(left < 1.2D, (huskWin ? "Husk" : "Swordman") + " thắng quá dễ (còn " + String.format("%.2f", left) + " phần máu)");
+            h.assertTrue(left < 1.2D, (huskWin ? "Husk" : "Swordman") + " won too easily (" + String.format("%.2f", left) + " of health left)");
         });
     }
 
@@ -151,12 +151,12 @@ public class BalanceGameTests {
         var v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 3));
         v.adoptScenario(o, com.aoe2mod.civ.Civ.byId("horde"), com.aoe2mod.civ.PlayerColor.byOrdinal(5));
         v.setProfession(com.aoe2mod.economy.Profession.GOLD_MINER);
-        h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "Zombie Worker phải đào được vàng");
+        h.assertTrue(v.getProfession() == com.aoe2mod.economy.Profession.GOLD_MINER, "Zombie Worker must be able to mine gold");
         var human = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(4, 1, 3));
         human.adoptScenario(o, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(5));
-        h.assertTrue(v.carryCapacity() < human.carryCapacity(), "Zombie Worker phải mang ít hơn: " + v.carryCapacity() + " vs " + human.carryCapacity());
+        h.assertTrue(v.carryCapacity() < human.carryCapacity(), "Zombie Worker must carry less: " + v.carryCapacity() + " vs " + human.carryCapacity());
         h.runAfterDelay(200, () -> {
-            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == g0, "Witch không được tự cộng vàng");
+            h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == g0, "Witch must not add gold on her own");
             com.aoe2mod.game.ai.AiPlayers.get(srv).remove(o);
             h.succeed();
         });
@@ -177,8 +177,8 @@ public class BalanceGameTests {
         float foe0 = foe.getHealth();
         witch.setTarget(foe);
         h.runAfterDelay(300, () -> {
-            h.assertTrue(ally.getHealth() > hp0 + 4.0F, "Witch phải ném bình hồi máu cho đồng minh: " + hp0 + " -> " + ally.getHealth());
-            h.assertTrue(foe.getHealth() < foe0 - 1.0F || !foe.isAlive(), "Bình độc đọng phải làm đau kẻ địch: " + foe0 + " -> " + foe.getHealth());
+            h.assertTrue(ally.getHealth() > hp0 + 4.0F, "Witch must throw a healing potion at allies: " + hp0 + " -> " + ally.getHealth());
+            h.assertTrue(foe.getHealth() < foe0 - 1.0F || !foe.isAlive(), "lingering poison potion must hurt enemies: " + foe0 + " -> " + foe.getHealth());
             h.succeed();
         });
     }
@@ -191,21 +191,21 @@ public class BalanceGameTests {
         AoeUnitEntity sl = unit(h, UnitType.SLIME, o, 3, new BlockPos(12, 1, 12));
         AoeUnitEntity food = unit(h, UnitType.SLIME, o, 3, new BlockPos(16, 1, 12));
         h.runAfterDelay(3, () -> {
-            h.assertTrue(sl.slimeSize() == 2 && Math.abs(sl.getBbWidth() - 1.04F) < 0.01F, "Slime ra đời cỡ 2 (hitbox 1,04): cỡ " + sl.slimeSize() + " rộng " + sl.getBbWidth());
+            h.assertTrue(sl.slimeSize() == 2 && Math.abs(sl.getBbWidth() - 1.04F) < 0.01F, "Slime spawns at size 2 (hitbox 1.04): size " + sl.slimeSize() + " width " + sl.getBbWidth());
             int pop0 = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
             sl.hurt(h.getLevel().damageSources().fellOutOfWorld(), sl.getMaxHealth() - 3.0F);     // bỏ qua giáp
-            h.assertTrue(sl.isAlive() && sl.slimeSize() == 1, "còn 3 máu thì phải về cỡ 1: cỡ " + sl.slimeSize());
+            h.assertTrue(sl.isAlive() && sl.slimeSize() == 1, "at 3 health it must shrink to size 1: size " + sl.slimeSize());
             var small = h.getLevel().getEntitiesOfClass(AoeUnitEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(4),
                     u -> u.isAlive() && u.getUnit() == UnitType.SLIME_SMALL && o.equals(u.getOwnerUUID().orElse(null)));
-            h.assertTrue(small.size() == 1, "nhỏ từ cỡ 2 xuống 1 bắn ra 1 Slime nhỏ, đang " + small.size());
+            h.assertTrue(small.size() == 1, "shrinking from size 2 to 1 must spawn 1 small Slime, currently " + small.size());
             int pop = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
-            h.assertTrue(pop == pop0, "Slime nhỏ không được tính chỗ ở: " + pop0 + " -> " + pop);
-            h.assertTrue(!sl.canConsume(food), "Slime cỡ 1 không ăn được Slime cỡ 2");
-            h.assertTrue(food.canConsume(sl), "Slime cỡ 2 ăn được Slime cỡ 1");
+            h.assertTrue(pop == pop0, "small Slime must not count toward housing: " + pop0 + " -> " + pop);
+            h.assertTrue(!sl.canConsume(food), "size 1 Slime cannot eat size 2 Slime");
+            h.assertTrue(food.canConsume(sl), "size 2 Slime can eat size 1 Slime");
             AoeUnitEntity big = unit(h, UnitType.SLIME, o, 3, new BlockPos(18, 1, 16));
             h.runAfterDelay(3, () -> {
                 food.consume(big);
-                h.assertTrue(food.slimeSize() == 3 && !big.isAlive(), "ăn Slime cỡ 2 thì lớn lên cỡ 3: cỡ " + food.slimeSize());
+                h.assertTrue(food.slimeSize() == 3 && !big.isAlive(), "eating a size 2 Slime grows to size 3: size " + food.slimeSize());
                 h.succeed();
             });
         });
@@ -227,28 +227,28 @@ public class BalanceGameTests {
         cr.setTarget(foe);
         h.succeedWhen(() -> {
             if (!cr.isRemoved()) last[0] = "creeper " + h.relativePos(cr.blockPosition()).toShortString() + " t=" + (cr.getTarget() == null ? "-" : cr.getTarget().getType().toShortString() + "@" + h.relativePos(cr.getTarget().blockPosition()).toShortString()) + " fuse " + cr.getFuse() + " cmd " + cr.getCommand() + " foe " + h.relativePos(foe.blockPosition()).toShortString();
-            h.assertTrue(cr.isRemoved(), "Creeper chưa nổ (" + last[0] + ")");
-            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "nổ mà địch không mất máu (lúc trước khi nổ: " + last[0] + ")");
-            h.assertTrue(friend.getHealth() >= friend.getMaxHealth(), "nổ trúng quân mình");
+            h.assertTrue(cr.isRemoved(), "Creeper has not exploded (" + last[0] + ")");
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "exploded but the enemy took no damage (before explosion: " + last[0] + ")");
+            h.assertTrue(friend.getHealth() >= friend.getMaxHealth(), "explosion hit own troops");
         });
     }
 
     /** v676: mũi tên lính / tháp phải đồng bộ xa (camera RTS cách thân người chơi), và Fungus Feed +15 máu cho Hoglin. */
     @GameTest(template = "empty")
     public static void arrowsTrackFarAndFungusFeed(GameTestHelper h) {
-        h.assertTrue(ModEntities.UNIT_ARROW.get().clientTrackingRange() >= 10 && ModEntities.TOWER_ARROW.get().clientTrackingRange() >= 10, "mũi tên đồng bộ quá gần");
+        h.assertTrue(ModEntities.UNIT_ARROW.get().clientTrackingRange() >= 10 && ModEntities.TOWER_ARROW.get().clientTrackingRange() >= 10, "synced arrow is too close");
         var arrow = new com.aoe2mod.entity.UnitArrow(ModEntities.UNIT_ARROW.get(), h.getLevel());
-        h.assertTrue(arrow instanceof net.minecraft.world.entity.projectile.Arrow, "UnitArrow phải là Arrow");
+        h.assertTrue(arrow instanceof net.minecraft.world.entity.projectile.Arrow, "UnitArrow must be an Arrow");
         var base = com.aoe2mod.tech.MilTech.total(java.util.Set.of(), "hoglin", java.util.Set.of("cavalry"));
         var up = com.aoe2mod.tech.MilTech.total(java.util.Set.of("fungus_feed"), "hoglin_rider", java.util.Set.of("cavalry"));
-        h.assertTrue(base.hp() == 0.0D && up.hp() == 15.0D, "Fungus Feed phải +15 máu: " + up.hp());
+        h.assertTrue(base.hp() == 0.0D && up.hp() == 15.0D, "Fungus Feed must give +15 health: " + up.hp());
         h.succeed();
     }
 
     /** v680: bãi vàng chứa nhiều (không hết nhanh) và Airship / Gyrodyne leo lên trước khi tới công trình cao. */
     @GameTest(template = "empty")
     public static void goldDepositBigAndAirClimbs(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.economy.DepositKind.GOLD.max >= 5000, "bãi vàng phải chứa >= 5000");
+        h.assertTrue(com.aoe2mod.economy.DepositKind.GOLD.max >= 5000, "gold camp must hold >= 5000");
         h.succeed();
     }
 
@@ -261,14 +261,14 @@ public class BalanceGameTests {
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         com.aoe2mod.block.OwnedBlockEntity core = null;
         for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
-        h.assertTrue(core != null, "không thấy lõi Barracks");
+        h.assertTrue(core != null, "Barracks core not found");
         net.minecraft.world.phys.AABB box = core.hitbox();
         int before = solid(h, box);
         com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.4F, null);
         int after = solid(h, box);
-        h.assertTrue(core.getHp() > 0F && !core.isRemoved(), "công trình chưa được sập ở 60% máu");
-        h.assertTrue(after < before, "mất 40% máu phải mất bớt khối: " + before + " -> " + after);
-        h.assertTrue(after > before / 2, "chưa được phá quá nửa số khối");
+        h.assertTrue(core.getHp() > 0F && !core.isRemoved(), "building did not collapse at 60% health");
+        h.assertTrue(after < before, "losing 40% health must remove some blocks: " + before + " -> " + after);
+        h.assertTrue(after > before / 2, "more than half of the blocks have not been destroyed");
         h.succeed();
     }
 
@@ -281,16 +281,16 @@ public class BalanceGameTests {
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         com.aoe2mod.block.OwnedBlockEntity core = null;
         for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
-        h.assertTrue(core != null, "không thấy lõi Barracks");
+        h.assertTrue(core != null, "Barracks core not found");
         net.minecraft.world.phys.AABB box = core.hitbox();
         int before = solid(h, box);
-        h.assertTrue(!com.aoe2mod.building.BuildingHealth.needsRepair(core), "công trình nguyên vẹn không cần sửa");
+        h.assertTrue(!com.aoe2mod.building.BuildingHealth.needsRepair(core), "an intact building needs no repair");
         com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.4F, null);
-        h.assertTrue(com.aoe2mod.building.BuildingHealth.needsRepair(core) && !core.lostPos.isEmpty(), "phải ghi nhớ khối đã mất");
+        h.assertTrue(com.aoe2mod.building.BuildingHealth.needsRepair(core) && !core.lostPos.isEmpty(), "must remember the lost blocks");
         int guard = 0;
         while (com.aoe2mod.building.BuildingHealth.repairStep(h.getLevel(), core) && ++guard < 6000) { }
-        h.assertTrue(core.lostPos.isEmpty() && core.getHp() >= core.getMaxHp() - 0.5F, "sửa xong phải đủ khối và đầy máu");
-        h.assertTrue(solid(h, box) == before, "khối sau sửa phải bằng ban đầu: " + before + " vs " + solid(h, box));
+        h.assertTrue(core.lostPos.isEmpty() && core.getHp() >= core.getMaxHp() - 0.5F, "after repair it must have all blocks and full health");
+        h.assertTrue(solid(h, box) == before, "blocks after repair must equal the original: " + before + " vs " + solid(h, box));
         h.succeed();
     }
 
@@ -302,23 +302,23 @@ public class BalanceGameTests {
         var slow = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("swordman")).get(), new BlockPos(2, 1, 4));
         var pace = new com.aoe2mod.entity.GroupPace(java.util.List.of(fast, slow), h.absolutePos(new BlockPos(20, 1, 3)));
         double mf = pace.multiplier(fast), ms = pace.multiplier(slow);
-        h.assertTrue(mf < 0.99D && mf > 0.5D, "ky binh phải chậm theo lính bộ: " + mf);
-        h.assertTrue(ms > 0.99D, "người chậm nhất đi hết tốc độ: " + ms);
+        h.assertTrue(mf < 0.99D && mf > 0.5D, "cavalry must slow down to match infantry: " + mf);
+        h.assertTrue(ms > 0.99D, "the slowest unit must move at full speed: " + ms);
 
         java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(31);
         com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), h.absolutePos(new BlockPos(14, 1, 14)), com.aoe2mod.building.Building.BARRACKS,
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         com.aoe2mod.block.OwnedBlockEntity core = null;
         for (var be : com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner)) if (com.aoe2mod.building.BuildingHealth.isBuilding(be)) core = be;
-        h.assertTrue(core != null, "không thấy lõi Barracks");
+        h.assertTrue(core != null, "Barracks core not found");
         com.aoe2mod.building.BuildingHealth.damage(h.getLevel(), core, core.getMaxHp() * 0.3F, null);
         final var target = core;
         final int lostBefore = core.lostPos.size();
-        h.assertTrue(lostBefore > 0, "phải mất khối");
+        h.assertTrue(lostBefore > 0, "must lose blocks");
         com.aoe2mod.entity.VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(8, 1, 8));
         v.adoptScenario(owner, com.aoe2mod.civ.Civ.HUMAN, com.aoe2mod.civ.PlayerColor.values()[0]);
         h.runAfterDelay(300, () -> {
-            h.assertTrue(target.lostPos.size() < lostBefore, "dân rảnh phải tự sửa: " + lostBefore + " -> " + target.lostPos.size()
+            h.assertTrue(target.lostPos.size() < lostBefore, "idle villagers must repair on their own: " + lostBefore + " -> " + target.lostPos.size()
                     + " prof=" + v.getProfession() + " target=" + v.getRepairTarget() + " owner=" + v.getOwnerUUID().isPresent() + " auto=" + v.autoRepair
                     + " needs=" + com.aoe2mod.building.BuildingHealth.needsRepair(target) + " cores=" + com.aoe2mod.economy.AreaRegistry.coresOf(h.getLevel(), owner).size());
             h.succeed();
@@ -337,9 +337,9 @@ public class BalanceGameTests {
         com.aoe2mod.game.MatchStats.resources(a, 30);
         com.aoe2mod.game.MatchStats.resources(a, -5);
         var r = com.aoe2mod.game.MatchStats.peek(a);
-        h.assertTrue(r.buildings == 2 && r.units == 2 && r.military == 1 && r.resources == 30, "số liệu sai: " + r.buildings + "/" + r.units + "/" + r.military + "/" + r.resources);
+        h.assertTrue(r.buildings == 2 && r.units == 2 && r.military == 1 && r.resources == 30, "wrong data: " + r.buildings + "/" + r.units + "/" + r.military + "/" + r.resources);
         com.aoe2mod.game.MatchStats.reset();
-        h.assertTrue(com.aoe2mod.game.MatchStats.peek(a).units == 0, "reset không xóa");
+        h.assertTrue(com.aoe2mod.game.MatchStats.peek(a).units == 0, "reset did not clear");
         h.succeed();
     }
 
@@ -355,11 +355,11 @@ public class BalanceGameTests {
         MapRestore.record(p, air);
         lv.setBlock(p, stone, 3);
         MapRestore.record(p, stone);                       // lần hai không được ghi đè trạng thái gốc
-        h.assertTrue(MapRestore.recorded() == 1, "chỉ 1 khối: " + MapRestore.recorded());
+        h.assertTrue(MapRestore.recorded() == 1, "only 1 block: " + MapRestore.recorded());
         int n = MapRestore.beginRestore(lv);
-        h.assertTrue(n == 1, "hàng đợi " + n);
-        h.assertTrue(MapRestore.step(100), "chưa xong");
-        h.assertTrue(lv.getBlockState(p).isAir(), "khối chưa về như cũ");
+        h.assertTrue(n == 1, "queue " + n);
+        h.assertTrue(MapRestore.step(100), "not finished");
+        h.assertTrue(lv.getBlockState(p).isAir(), "block not restored to original");
         h.succeed();
     }
 
@@ -372,9 +372,9 @@ public class BalanceGameTests {
         var tag = new MapRestore.Data().save(new net.minecraft.nbt.CompoundTag());
         MapRestore.beginRestore(h.getLevel());
         MapRestore.step(10);
-        h.assertTrue(MapRestore.recorded() == 0, "chưa dọn");
+        h.assertTrue(MapRestore.recorded() == 0, "not cleaned up");
         MapRestore.Data.load(tag);
-        h.assertTrue(MapRestore.recorded() == 1, "đọc lại sai: " + MapRestore.recorded());
+        h.assertTrue(MapRestore.recorded() == 1, "wrong read-back: " + MapRestore.recorded());
         MapRestore.beginRestore(h.getLevel());
         MapRestore.step(10);
         h.succeed();
@@ -384,9 +384,9 @@ public class BalanceGameTests {
     @GameTest(template = "empty")
     public static void rtsMapParses(GameTestHelper h) {
         var d = com.aoe2mod.game.RtsMapData.parse("{\"name\":\"Summoner's Rift\",\"startPositions\":[{\"id\":1,\"x\":-52,\"y\":-28,\"z\":276},{\"id\":6,\"x\":-264,\"y\":-28,\"z\":64}],\"modes\":{\"1v1\":[[1],[6]]}}");
-        h.assertTrue(d.name.equals("Summoner's Rift"), "tên map: " + d.name);
-        h.assertTrue(d.startOf(1) != null && d.startOf(1)[0] == -52 && d.startOf(1)[1] == 276, "ô 1 sai");
-        h.assertTrue(d.startOf(6) != null && d.startOf(6)[1] == 64 && d.startOf(2) == null, "ô 6 / ô 2 sai");
+        h.assertTrue(d.name.equals("Summoner's Rift"), "map name: " + d.name);
+        h.assertTrue(d.startOf(1) != null && d.startOf(1)[0] == -52 && d.startOf(1)[1] == 276, "slot 1 wrong");
+        h.assertTrue(d.startOf(6) != null && d.startOf(6)[1] == 64 && d.startOf(2) == null, "slot 6 / slot 2 wrong");
         h.succeed();
     }
 
@@ -402,7 +402,7 @@ public class BalanceGameTests {
         data.put("startPoses", l);
         root.put("data", data);
         var d = com.aoe2mod.game.RtsMapData.fromStartNbt(root, "Crossings");
-        h.assertTrue(d.startOf(1)[0] == -316 && d.startOf(1)[1] == 27 && d.startOf(2)[0] == -134 && d.startOf(2)[1] == 209 && d.startOf(3) == null, "điểm xuất phát sai");
+        h.assertTrue(d.startOf(1)[0] == -316 && d.startOf(1)[1] == 27 && d.startOf(2)[0] == -134 && d.startOf(2)[1] == 209 && d.startOf(3) == null, "wrong starting point");
         h.succeed();
     }
 
@@ -418,15 +418,15 @@ public class BalanceGameTests {
     public static void llamaAndCamelRider(GameTestHelper h) {
         var llama = com.aoe2mod.unit.UnitType.byId("llama");
         var camel = com.aoe2mod.unit.UnitType.byId("camel_rider");
-        h.assertTrue(llama != null && camel != null, "thiếu UnitType llama / camel_rider");
-        h.assertTrue(llama.style == com.aoe2mod.unit.UnitType.Style.SPIT && llama.style.range >= 12.0F, "Llama phải khạc nhổ tầm trung");
-        h.assertTrue(com.aoe2mod.unit.Balance.has("llama") && com.aoe2mod.unit.Balance.has("camel_rider"), "thiếu Balance");
+        h.assertTrue(llama != null && camel != null, "missing UnitType llama / camel_rider");
+        h.assertTrue(llama.style == com.aoe2mod.unit.UnitType.Style.SPIT && llama.style.range >= 12.0F, "Llama must spit at medium range");
+        h.assertTrue(com.aoe2mod.unit.Balance.has("llama") && com.aoe2mod.unit.Balance.has("camel_rider"), "missing Balance");
         boolean l = false, c = false;
         for (var r : com.aoe2mod.economy.TrainRecipe.STABLE) { l |= r.id().equals("llama"); c |= r.id().equals("camel_rider"); }
-        h.assertTrue(l && c, "Stable phải huấn luyện Llama và Camel Rider");
-        h.assertTrue(!com.aoe2mod.civ.Civ.HUMAN.has("camel_rider") && com.aoe2mod.civ.Civ.HUMAN.has("llama"), "Human: có Llama, không có Camel Rider");
-        h.assertTrue(!com.aoe2mod.civ.Civ.NOMAD.has("llama") && com.aoe2mod.civ.Civ.NOMAD.has("camel_rider"), "Nomad: có Camel Rider, không có Llama");
-        h.assertTrue(ModEntities.UNIT_SPIT.get().clientTrackingRange() >= 10, "nước bọt đồng bộ quá gần");
+        h.assertTrue(l && c, "Stable must train Llama and Camel Rider");
+        h.assertTrue(!com.aoe2mod.civ.Civ.HUMAN.has("camel_rider") && com.aoe2mod.civ.Civ.HUMAN.has("llama"), "Human: has Llama, no Camel Rider");
+        h.assertTrue(!com.aoe2mod.civ.Civ.NOMAD.has("llama") && com.aoe2mod.civ.Civ.NOMAD.has("camel_rider"), "Nomad: has Camel Rider, no Llama");
+        h.assertTrue(ModEntities.UNIT_SPIT.get().clientTrackingRange() >= 10, "synced spit is too close");
         h.succeed();
     }
 
@@ -439,7 +439,7 @@ public class BalanceGameTests {
             Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE };
         for (var b : ores) {
             var g = com.aoe2mod.economy.GatherRates.forBlock(b.defaultBlockState());
-            h.assertTrue(g != null && g.type() == com.aoe2mod.economy.ResourceType.GOLD && g.amount() > 0, "quặng không cho vàng: " + b);
+            h.assertTrue(g != null && g.type() == com.aoe2mod.economy.ResourceType.GOLD && g.amount() > 0, "ore gave no gold: " + b);
         }
         // v675: bấm vào quặng đứng trên đất (cả quặng lạ như than) phải ra việc thợ vàng, và Nether Gold / Quartz / Debris cũng vậy
         net.minecraft.world.level.block.Block[] clickable = { Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.GILDED_BLACKSTONE, Blocks.ANCIENT_DEBRIS };
@@ -447,7 +447,7 @@ public class BalanceGameTests {
             BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
             h.getLevel().setBlock(at, b.defaultBlockState(), 2);
             var w = com.aoe2mod.network.ModNetwork.GroupOrder.workFor(h.getLevel(), at, -1);
-            h.assertTrue(w != null && w.prof() == com.aoe2mod.economy.Profession.GOLD_MINER, "bấm vào " + b + " không ra việc thợ vàng: " + w);
+            h.assertTrue(w != null && w.prof() == com.aoe2mod.economy.Profession.GOLD_MINER, "clicking " + b + " did not result in a gold miner job: " + w);
             h.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2);
         }
         h.succeed();
@@ -465,12 +465,12 @@ public class BalanceGameTests {
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
         cr.setStance(UnitStance.PASSIVE);
         h.runAfterDelay(2, () -> {
-            h.assertTrue(com.aoe2mod.game.HordeMonsters.ignite(cr), "ignite không châm được ngòi");
-            h.assertTrue(cr.getFuse() > 0, "ngòi chưa cháy sau ignite");
+            h.assertTrue(com.aoe2mod.game.HordeMonsters.ignite(cr), "ignite failed to light the fuse");
+            h.assertTrue(cr.getFuse() > 0, "fuse not burning after ignite");
         });
         h.succeedWhen(() -> {
-            h.assertTrue(cr.isRemoved(), "Creeper chưa nổ sau lệnh Detonate");
-            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "nổ mà địch không mất máu");
+            h.assertTrue(cr.isRemoved(), "Creeper has not exploded after the Detonate order");
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "exploded but the enemy took no damage");
         });
     }
 
@@ -485,7 +485,7 @@ public class BalanceGameTests {
         foe.setStance(UnitStance.PASSIVE);
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
         sp.setTarget(foe);
-        h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Cave Spider chưa gây độc (máu địch " + foe.getHealth() + ", nhện "
+        h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Cave Spider has not poisoned (enemy health " + foe.getHealth() + ", spider "
                 + h.relativePos(sp.blockPosition()).toShortString() + " t=" + (sp.getTarget() == null ? "-" : sp.getTarget().getType().toShortString()) + " cmd " + sp.getCommand() + " stance " + sp.getStance() + " nav " + sp.getNavigation().isDone() + " dmg " + sp.getAttributeValue(Attributes.ATTACK_DAMAGE) + ")"));
     }
 
@@ -514,9 +514,9 @@ public class BalanceGameTests {
                 float got = hp0 - b.getHealth();
                 Balance.Stat sa = Balance.of(a.getUnit().id), sb = Balance.of(b.getUnit().id);
                 double want = sa.dmg() * Balance.mult(sa.atk(), sb.arm()) * Balance.armorFactor(sb.armor());
-                if (Math.abs(got - want) > 0.15D) bad.append(a.getUnit().id).append("->").append(b.getUnit().id).append(" được ").append(String.format("%.2f", got)).append(" cần ").append(String.format("%.2f", want)).append("; ");
+                if (Math.abs(got - want) > 0.15D) bad.append(a.getUnit().id).append("->").append(b.getUnit().id).append(" got ").append(String.format("%.2f", got)).append(" needs ").append(String.format("%.2f", want)).append("; ");
             }
-            h.assertTrue(bad.length() == 0, "sát thương lệch bảng: " + bad);
+            h.assertTrue(bad.length() == 0, "damage differs from the table: " + bad);
             h.succeed();
         });
     }
@@ -537,7 +537,7 @@ public class BalanceGameTests {
             float got = hp0 - t.getHealth();
             Balance.Stat sa = Balance.of("husk"), sb = Balance.of("swordman");
             double one = sa.dmg() * Balance.mult(sa.atk(), sb.arm()) * Balance.armorFactor(sb.armor());
-            h.assertTrue(Math.abs(got - 2 * one) < 0.2D, "2 đòn liền chỉ gây " + String.format("%.2f", got) + ", cần " + String.format("%.2f", 2 * one));
+            h.assertTrue(Math.abs(got - 2 * one) < 0.2D, "2 consecutive hits only dealt " + String.format("%.2f", got) + ", needs " + String.format("%.2f", 2 * one));
             h.succeed();
         });
     }
@@ -554,8 +554,8 @@ public class BalanceGameTests {
         foe.setCommand(com.aoe2mod.unit.UnitCommand.HOLD);
         w.setTarget(foe);
         h.succeedWhen(() -> {
-            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Corpse Wagon chưa ném trúng (máu địch " + foe.getHealth() + ")");
-            h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "trúng đầu zombie mà không bị độc");
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Corpse Wagon has not hit (enemy health " + foe.getHealth() + ")");
+            h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "hit the zombie's head without being poisoned");
         });
     }
 
@@ -572,8 +572,8 @@ public class BalanceGameTests {
         h.runAfterDelay(5, () -> {
             float before = foe.getHealth(), wb = w.getHealth();
             foe.doHurtTarget(w);
-            h.assertTrue(w.getHealth() < wb, "Swordman chém mà xe không mất máu");
-            h.assertTrue(foe.getHealth() < before, "chém Corpse Wagon mà không bị gai đâm lại (" + before + " -> " + foe.getHealth() + ")");
+            h.assertTrue(w.getHealth() < wb, "Swordman struck but the wagon took no damage");
+            h.assertTrue(foe.getHealth() < before, "struck the Corpse Wagon without being pricked by thorns (" + before + " -> " + foe.getHealth() + ")");
             h.succeed();
         });
     }
