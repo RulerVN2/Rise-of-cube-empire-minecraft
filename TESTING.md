@@ -3420,3 +3420,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v801 — Icons of 3D-model units show the model's real face (NOT RUN IN GAME)
 - Chainhook Brute (`zombie_brute`), Stray Goat and Wizard now use icons rendered from their own models (`tools/render_bbicon.py`: head / sack / hat+beard bones seen from the front, 64x64, `textures/gui/head3d/<id>.png`) in every civ view, instead of vanilla skins with badges. Siege units (Gilded Tusker, Grave Hauler...) are left as they were.
 - Game test `head3dIcons` checks the three files exist. To check in game: the selection grid, training buttons and unit panel show the sack-head brute, the grey stray with horns and the bearded wizard in a blue hat.
+
+## v802 — Governor Center back to the Nova cut (NOT RUN IN GAME)
+- Governor Center (Mill) uses the Nova v782 cut again (11 x 12 x 11 model, 539 blocks, frame 11 x 12 x 11) instead of RoN's `market_villagers1` (12 x 9 x 11). v782 had made it sit at ground level; check the floor in game again.
