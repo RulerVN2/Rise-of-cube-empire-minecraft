@@ -3408,3 +3408,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Icons: a unit of another civ (Nether Piglins / Hoglin / Ghast / Blaze / Marauder..., Horde units, Nomad units) in a mixed selection now uses its own face (`VanillaIcons.face` also searches the Nether table). If a unit still has no icon file, `UnitStats.drawIcon` draws its weapon item (or an iron sword) instead of the missing-texture square. Log showed missing `textures/gui/unit/<id>.png` for wither_skeleton, strider, piglin_*, phantom, marauder, magma_cube, hoglin(_rider), gilded_tusker, ghast, blaze, elf_warden, elf_ranger.
 - Governor Center (Mill) is back to the v784 model, RoN `market_villagers1` with frame 12x10x11 (the Nova cut from v782/v785 had the floor problem). University keeps the Nova cut. Map Builder unchanged.
 - To check in game: select a mixed army, no magenta squares; Governor Center sits flat on the ground.
+
+## v799 — Wizard drawn bigger (NOT RUN IN GAME)
+- Wizard model scale 0.62 -> 0.82 (about 2.4 blocks tall with hat and staff, like the other full-size units), hitbox 0.65 x 2.2, shadow 0.6.
+- Gilded Tusker scale 0.9 -> 1.3 (about 3.6 blocks long), hitbox 2.2 x 2.0, shadow 1.6.

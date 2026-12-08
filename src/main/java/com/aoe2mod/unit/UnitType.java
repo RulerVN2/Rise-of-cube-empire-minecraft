@@ -39,7 +39,7 @@ public enum UnitType {
     STRAY("stray", "minecraft:bow", null, "", Style.BOW, 14D, 0.28D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     STRAY_GOAT("stray_goat", "minecraft:bow", null, "", Style.BOW, 20D, 0.33D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.9F, 2.1F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     WINDCALLER("windcaller", "minecraft:feather", null, "", Style.MAGIC, 32D, 0.28D, 60, 3.6D, 1.6F, 2F, 0x7FB3C8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "mage"),
-    WIZARD("wizard", "minecraft:blaze_rod", null, "", Style.MAGIC, 28D, 0.26D, 50, 3.2D, 1.6F, 2F, 0x2F4FA8, 0xE8E4D4, false, "", 0.6F, 1.9F, 0, 0, 0F, 0F, 0F, "mage"),
+    WIZARD("wizard", "minecraft:blaze_rod", null, "", Style.MAGIC, 28D, 0.26D, 50, 3.2D, 1.6F, 2F, 0x2F4FA8, 0xE8E4D4, false, "", 0.65F, 2.2F, 0, 0, 0F, 0F, 0F, "mage"),
     WITHER_SKELETON("wither_skeleton", "minecraft:stone_sword", null, "", Style.NONE, 34D, 0.28D, 0, 0D, 0F, 0F, 0x1C1C1C, 0xE8E4D4, false, "", 0.7F, 2.4F, 0, 0, 0F, 0F, 0F, "infantry"),
     BLAZE("blaze", "", null, "", Style.CANNON, 24D, 0.28D, 16, 2.6D, 2.6F, 3F, 0xF5A300, 0xE8E4D4, false, "", 0.6F, 1.8F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     GHAST("ghast", "", null, "", Style.CANNON, 50D, 0.16D, 24, 7.0D, 3.6F, 2F, 0xF2F2F2, 0xE8E4D4, false, "", 4.0F, 4.0F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
@@ -58,7 +58,7 @@ public enum UnitType {
     CAVE_SPIDER("cave_spider", "", null, "cave_spider", Style.NONE, 16D, 0.33D, 0, 0D, 0F, 0F, 0x1F5A5C, 0xE8E4D4, false, "", 0.7F, 0.5F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER_JOCKEY("spider_jockey", "minecraft:bow", null, "", Style.BOW, 26D, 0.3D, 40, 2.2D, 1.7F, 5F, 0x3A2E2A, 0xC9C5B0, false, "", 1.2F, 1.8F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     CREEPER("creeper", "", null, "creeper", Style.NONE, 20D, 0.27D, 0, 0D, 0F, 0F, 0x4CA03A, 0xE8E4D4, false, "", 0.6F, 1.7F, 0, 0, 0F, 0F, 0F, "monster"),
-    GILDED_TUSKER("gilded_tusker", "", null, "", Style.BOLT, 40D, 0.2D, 90, 14D, 3.0F, 0.4F, 0xD9A21B, 0xE8E4D4, false, "", 1.8F, 1.6F, 30, 90, 26F, 0F, 0F, "siege"),   // v797: Piglin ballista
+    GILDED_TUSKER("gilded_tusker", "", null, "", Style.BOLT, 40D, 0.2D, 90, 14D, 3.0F, 0.4F, 0xD9A21B, 0xE8E4D4, false, "", 2.2F, 2.0F, 30, 90, 26F, 0F, 0F, "siege"),   // v797: Piglin ballista
     BATTERING_RAM("battering_ram", "", null, "", Style.NONE, 90D, 0.25D, 0, 0D, 0F, 0F, 0x8C5A2B, 0xE8E4D4, false, "", 1.5F, 1.6F, 150, 100, 0F, 0F, 0F, "siege", "siege_ram"),
     MANGONEL("mangonel", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),
     BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon"),
