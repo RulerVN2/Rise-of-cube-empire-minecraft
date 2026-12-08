@@ -1161,9 +1161,9 @@ public class Aoe2GameTests {
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(horde != null && !horde.playable, "Horde must exist and not yet be randomly playable");
-        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
+        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "university", "husks", "strays", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
             h.assertTrue(horde.has(id), "Horde is missing " + id);
-        for (String id : new String[]{"stable", "university", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
+        for (String id : new String[]{"stable", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde must not have " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"}) {
             h.assertTrue(!hu.has(id) && !no.has(id), "Horde items leaked to Human / Nomad: " + id);
