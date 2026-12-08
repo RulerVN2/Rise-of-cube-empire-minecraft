@@ -3412,3 +3412,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v799 — Wizard drawn bigger (NOT RUN IN GAME)
 - Wizard model scale 0.62 -> 0.82 (about 2.4 blocks tall with hat and staff, like the other full-size units), hitbox 0.65 x 2.2, shadow 0.6.
 - Gilded Tusker scale 0.9 -> 1.3 (about 3.6 blocks long), hitbox 2.2 x 2.0, shadow 1.6.
+
+## v800 — Spider Jockey rider raised again (NOT RUN IN GAME)
+- RoN has no Spider Jockey unit: the "Spider Jockeys" research only lets Skeletons / Strays mount a Spider, with vanilla seat offsets (Spider bbHeight x 0.5, Skeleton -0.6; RoN overrides nothing for them). This mod already did the same since v732, but the rider still sank into the Spider's back (only the head showed).
+- Mounted Skeleton / Stray seat on a Spider is now 0.40 blocks higher than vanilla (Cave Spider 0.28), and the old merged Spider Jockey model (egg / scenario only) is raised to the same height. The number is an estimate: check in game that the torso shows above the back and the rider does not float; tell me up or down and by how much.

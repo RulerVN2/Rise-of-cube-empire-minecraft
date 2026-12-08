@@ -776,8 +776,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Độ cao chỗ ngồi kiểu vanilla: ridingOffset của thú + myRidingOffset của người cưỡi. */
     public double seatHeight() {
         return switch (getUnit().id) {
-            case "spider" -> 0.45D - 0.6D;          // Spider cao 0,9 x 0,5; Skeleton -0,6
-            case "cave_spider" -> 0.25D - 0.6D;
+            case "spider" -> 0.45D - 0.6D + 0.40D;          // Spider cao 0,9 x 0,5; Skeleton -0,6 (RoN dùng đúng công thức vanilla này, nhưng ở mod này Skeleton vẫn lút vào lưng Spider nên v800 nâng thêm 0,40)
+            case "cave_spider" -> 0.25D - 0.6D + 0.28D;
             case "hoglin" -> 1.25D - 0.45D;         // Hoglin cao 1,4 - 0,15; Piglin -0,45
             case "battering_ram", "capped_ram", "siege_ram" -> 2.1D - 0.6D;   // Ravager vanilla: ridingOffset 2,1; Illager -0,6
             default -> getBbHeight() * 0.75D;
