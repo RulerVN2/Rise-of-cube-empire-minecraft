@@ -115,7 +115,7 @@ public class Aoe2GameTests {
         h.setBlock(low, net.minecraft.world.level.block.Blocks.OAK_LOG);
         h.setBlock(high, net.minecraft.world.level.block.Blocks.OAK_LOG);
         var gain = com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
-        h.assertTrue(gain != null && gain.amount() == 15 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chopping gave no 15 wood: " + gain);
+        h.assertTrue(gain != null && gain.amount() == 8 && gain.type() == com.aoe2mod.economy.ResourceType.WOOD, "chopping gave no 8 wood: " + gain);
         h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.OAK_LOG, "v712: log must remain after the first pass (multi-pass)");
         for (int i = 1; i < com.aoe2mod.economy.GatherRates.LOG_HITS; i++) com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(low));
         h.assertBlock(low, b -> b == net.minecraft.world.level.block.Blocks.AIR, "chopped block has not disappeared");

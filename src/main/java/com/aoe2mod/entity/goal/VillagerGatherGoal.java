@@ -207,7 +207,7 @@ public class VillagerGatherGoal extends Goal {
         villager.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
         if (workTicks == 0) arriveEffect(job, target);
         ++workTicks;
-        final int need = Math.max(6, (int) Math.round(WORK_TICKS / villager.gatherMult(job)));   // công nghệ kinh tế rút ngắn thời gian
+        final int need = Math.max(6, (int) Math.round(GatherRates.workTicks(villager.level().getBlockState(target)) / villager.gatherMult(job)));   // v793: thời gian theo loại khối (nhịp RoN)   // công nghệ kinh tế rút ngắn thời gian
         villager.setActivity(VillagerUnit.ACT_WORKING, Math.min(100, workTicks * 100 / need));
         villager.setWorkBlock(target);
         if (workTicks % 8 == 0) {

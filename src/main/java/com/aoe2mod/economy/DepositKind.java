@@ -6,7 +6,7 @@ package com.aoe2mod.economy;
  */
 public enum DepositKind {
     //             id               loại tài nguyên     trữ lượng  mỗi lần  hồi 1 đơn vị sau (tick)
-    GOLD("gold_deposit", ResourceType.GOLD, 10000, 10, 20),
+    GOLD("gold_deposit", ResourceType.GOLD, 10000, 15, 20),
     STONE("stone_deposit", ResourceType.STONE, 350, 8, 40),
     BERRIES("berry_bush", ResourceType.FOOD, 200, 5, 100),
     FISH("fish_shoal", ResourceType.FOOD, 300, 8, 80);

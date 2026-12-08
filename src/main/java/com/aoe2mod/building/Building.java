@@ -4,42 +4,42 @@ import com.aoe2mod.economy.AreaKind;
 
 /** Ban đầu sinh bởi tools/gen_buildings.py; v752: khung chung trở lại cỡ v749, bộ Villager / Illager / Horde có khung riêng (VARIANT_FRAMES). Lõi công trình luôn nằm ở giữa mặt nền (ô giữa, y=0). */
 public enum Building {
-    LUMBER_CAMP("lumber_camp", 8, 7, 8, AreaKind.LUMBER_CAMP, 0, 100, 0, 0, 42),
-    MINING_CAMP("mining_camp", 8, 7, 8, AreaKind.MINING_CAMP, 0, 100, 0, 0, 42),
-    MILL("mill", 9, 10, 9, AreaKind.MILL, 0, 100, 0, 0, 39),
-    TOWN_CENTER("town_center", 11, 12, 11, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
-    HOUSE("house", 9, 9, 7, AreaKind.HOUSE, 0, 25, 0, 0, 21),
-    BLACKSMITH("blacksmith", 10, 11, 11, AreaKind.BLACKSMITH, 0, 150, 0, 0, 45),
-    MARKET("market", 15, 12, 11, AreaKind.MARKET, 0, 175, 0, 0, 50),
-    SIEGE_WORKSHOP("siege_workshop", 15, 13, 13, AreaKind.SIEGE_WORKSHOP, 0, 200, 0, 0, 55),
-    WATCH_TOWER("watch_tower", 7, 22, 7, AreaKind.WATCH_TOWER, 0, 35, 0, 125, 60),
-    GUARD_TOWER("guard_tower", 7, 23, 7, AreaKind.GUARD_TOWER, 0, 35, 0, 125, 60),
-    KEEP("keep", 11, 20, 11, AreaKind.KEEP, 0, 35, 0, 125, 63),
-    UNIVERSITY("university", 15, 14, 13, AreaKind.UNIVERSITY, 0, 200, 0, 0, 39),
-    BARRACKS("barracks", 10, 10, 11, AreaKind.BARRACKS, 0, 175, 0, 0, 48),
-    STABLE("stable", 10, 9, 8, AreaKind.STABLE, 0, 175, 0, 0, 47),
+    LUMBER_CAMP("lumber_camp", 8, 7, 8, AreaKind.LUMBER_CAMP, 0, 75, 0, 0, 42),
+    MINING_CAMP("mining_camp", 8, 7, 8, AreaKind.MINING_CAMP, 0, 75, 0, 0, 42),
+    MILL("mill", 9, 10, 9, AreaKind.MILL, 0, 75, 75, 0, 39),
+    TOWN_CENTER("town_center", 11, 12, 11, AreaKind.TOWN_CENTER, 0, 350, 250, 0, 50),
+    HOUSE("house", 9, 9, 7, AreaKind.HOUSE, 0, 90, 0, 0, 21),
+    BLACKSMITH("blacksmith", 10, 11, 11, AreaKind.BLACKSMITH, 0, 100, 300, 0, 45),
+    MARKET("market", 15, 12, 11, AreaKind.MARKET, 0, 75, 75, 0, 50),
+    SIEGE_WORKSHOP("siege_workshop", 15, 13, 13, AreaKind.SIEGE_WORKSHOP, 0, 150, 100, 0, 55),
+    WATCH_TOWER("watch_tower", 7, 22, 7, AreaKind.WATCH_TOWER, 0, 100, 75, 0, 60),
+    GUARD_TOWER("guard_tower", 7, 23, 7, AreaKind.GUARD_TOWER, 0, 150, 100, 0, 60),
+    KEEP("keep", 11, 20, 11, AreaKind.KEEP, 0, 400, 300, 0, 63),
+    UNIVERSITY("university", 15, 14, 13, AreaKind.UNIVERSITY, 0, 275, 125, 0, 39),
+    BARRACKS("barracks", 10, 10, 11, AreaKind.BARRACKS, 0, 150, 0, 0, 48),
+    STABLE("stable", 10, 9, 8, AreaKind.STABLE, 0, 150, 50, 0, 47),
     PALISADE_WALL("palisade_wall", 2, 4, 2, AreaKind.PALISADE_WALL, 0, 2, 0, 0, 30),
-    STONE_WALL("stone_wall", 2, 5, 2, AreaKind.STONE_WALL, 0, 0, 0, 5, 32),
-    FORTIFIED_WALL("fortified_wall", 2, 6, 2, AreaKind.FORTIFIED_WALL, 0, 0, 0, 5, 32),
+    STONE_WALL("stone_wall", 2, 5, 2, AreaKind.STONE_WALL, 0, 0, 5, 0, 32),
+    FORTIFIED_WALL("fortified_wall", 2, 6, 2, AreaKind.FORTIFIED_WALL, 0, 0, 5, 0, 32),
     PALISADE_GATE("palisade_gate", 8, 7, 2, AreaKind.PALISADE_GATE, 0, 30, 0, 0, 30),
-    STONE_GATE("stone_gate", 8, 8, 2, AreaKind.STONE_GATE, 0, 0, 0, 30, 32),
+    STONE_GATE("stone_gate", 8, 8, 2, AreaKind.STONE_GATE, 0, 0, 30, 0, 32),
     // The Horde (thêm tay, không do gen_buildings.py sinh): mẫu khối từ tools/gen_horde_pack.py
-    WITCH_HUT("witch_hut", 7, 13, 7, AreaKind.WITCH_HUT, 0, 100, 0, 0, 21),
-    CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 0, 0, 23),
-    SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 125, 0, 0, 40),
+    WITCH_HUT("witch_hut", 7, 13, 7, AreaKind.WITCH_HUT, 0, 200, 50, 0, 21),
+    CRYPT("crypt", 10, 13, 10, AreaKind.CRYPT, 0, 150, 75, 0, 23),
+    SWAMP_NEST("swamp_nest", 9, 8, 9, AreaKind.SWAMP_NEST, 0, 150, 75, 0, 40),
     // v612: cầu (dùng chung mọi phe), cho phép dựng trên nước; xây từng đoạn nối đuôi nhau
     // v619: Town Center của Nether (mẫu Nethergate Dark Nether 16x20x15)
-    CENTRAL_PORTAL("central_portal", 16, 20, 15, AreaKind.TOWN_CENTER, 0, 275, 0, 100, 50),
-    PORTAL_MILITARY("portal_military", 8, 7, 7, AreaKind.PORTAL_MILITARY, 0, 175, 0, 0, 48),
-    HOGLIN_STABLE("hoglin_stable", 10, 6, 8, AreaKind.HOGLIN_STABLE, 0, 175, 0, 0, 47),
-    FLAME_SPIRE("flame_spire", 11, 13, 11, AreaKind.FLAME_SPIRE, 0, 150, 50, 0, 45),
-    NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 200, 0, 0, 50),
-    PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 25, 0, 0, 21),
-    PORTAL_BASIC("portal_basic", 8, 7, 7, AreaKind.PORTAL_BASIC, 0, 25, 0, 0, 21),     // v664: cổng trơn như RoN, biến đổi thành Military / Civilian Portal
-    FORTRESS("fortress", 11, 19, 11, AreaKind.FORTRESS, 0, 200, 100, 0, 70),
-    DARK_TOWER("dark_tower", 11, 18, 11, AreaKind.DARK_TOWER, 0, 175, 50, 0, 60),     // v633: tháp phòng thủ Nether (mẫu Dark Wizard Tower)
+    CENTRAL_PORTAL("central_portal", 16, 20, 15, AreaKind.TOWN_CENTER, 0, 350, 250, 0, 50),
+    PORTAL_MILITARY("portal_military", 8, 7, 7, AreaKind.PORTAL_MILITARY, 0, 100, 0, 0, 48),
+    HOGLIN_STABLE("hoglin_stable", 10, 6, 8, AreaKind.HOGLIN_STABLE, 0, 150, 50, 0, 47),
+    FLAME_SPIRE("flame_spire", 11, 13, 11, AreaKind.FLAME_SPIRE, 0, 150, 200, 0, 45),
+    NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 90, 0, 0, 50),
+    PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 75, 0, 0, 21),
+    PORTAL_BASIC("portal_basic", 8, 7, 7, AreaKind.PORTAL_BASIC, 0, 75, 0, 0, 21),     // v664: cổng trơn như RoN, biến đổi thành Military / Civilian Portal
+    FORTRESS("fortress", 11, 19, 11, AreaKind.FORTRESS, 0, 400, 300, 0, 70),
+    DARK_TOWER("dark_tower", 11, 18, 11, AreaKind.DARK_TOWER, 0, 100, 75, 0, 60),     // v633: tháp phòng thủ Nether (mẫu Dark Wizard Tower)
     PORTAL("portal", 5, 7, 8, AreaKind.PORTAL, 0, 100, 0, 0, 42),
-    BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 40, 0, 0, 14);
+    BRIDGE("bridge", 3, 3, 9, AreaKind.BRIDGE, 0, 100, 0, 0, 14);
 
     public final String id;
     /** v619: Town Center của civ (Nether có Central Portal riêng, kích thước khác). */

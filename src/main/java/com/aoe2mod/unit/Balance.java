@@ -51,57 +51,57 @@ public final class Balance {
     static {
         // ---- Human (Liên Minh): bền, giáp dày, chất lượng; đắt, nhiều chỗ ở
         s("swordman",       135,  0, 2, 20, 0, 30, 0.27, Atk.NORMAL, 2.4, 27, 0,  Arm.HEAVY, 2);
-        s("militia",          0, 50, 1, 15, 0, 30, 0.28, Atk.NORMAL, 3.0, 27, 0,  Arm.MEDIUM, 0);   // v786: như RoN (30 HP, 3 sát thương, 0.28 tốc độ); chỉ có khi dân làng được gọi
+        s("militia",          50, 0, 1, 15, 0, 30, 0.28, Atk.NORMAL, 3.0, 27, 0,  Arm.MEDIUM, 0);   // v786: như RoN (30 HP, 3 sát thương, 0.28 tốc độ); chỉ có khi dân làng được gọi
         s("ashigaru",       205, 30, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
         s("knight",         245, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
         s("hand_cannoneer", 180, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)
         s("field_medic", 135, 10, 2, 28, 2, 22, 0.25, Atk.MAGIC,  1.6, 40, 0,  Arm.UNARMORED, 0);
-        s("iron_golem", 300, 80, 4, 45, 2, 56, 0.20, Atk.NORMAL, 5.2, 40, 0,  Arm.HEAVY, 4);
+        s("iron_golem", 250, 50, 4, 45, 2, 56, 0.20, Atk.NORMAL, 5.2, 40, 0,  Arm.HEAVY, 4);
         // ---- Nomad (Du mục): nhanh, bắn xa, giáp mỏng; rẻ hơn, nhiều gỗ hơn
-        s("axeman",         120,  0, 2, 18, 0, 29, 0.28, Atk.NORMAL, 2.6, 26, 0,  Arm.MEDIUM, 1);
+        s("axeman",         130, 0, 2, 24, 0, 29, 0.28, Atk.NORMAL, 2.6, 26, 0,  Arm.MEDIUM, 1);
         s("raider", 125, 15, 2, 20, 0, 24, 0.32, Atk.NORMAL, 2.3, 24, 0,  Arm.LIGHT, 1);
-        s("crossbowman", 125, 15, 2, 22, 1, 19, 0.27, Atk.PIERCE, 3.4, 30, 22, Arm.MEDIUM, 0);
+        s("crossbowman", 110, 80, 2, 32, 1, 19, 0.27, Atk.PIERCE, 3.4, 30, 22, Arm.MEDIUM, 0);
         s("mounted_crossbowman", 160, 40, 3, 28, 1, 26, 0.32, Atk.PIERCE, 2.9, 30, 20, Arm.MEDIUM, 0);
         s("summoner", 140, 20, 2, 28, 2, 22, 0.25, Atk.MAGIC,  2.4, 30, 0,  Arm.UNARMORED, 0);
         // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn
-        s("zombie",          50,  0, 1, 12, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // Horde tier 1 (Barracks), vanilla Zombie
-        s("husk",            75,  0, 1, 14, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
-        s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
-        s("stray",           85, 20, 1, 20, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
-        s("stray_goat",      140, 40, 2, 28, 1, 20, 0.33, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v792: Stray on a goat: faster, sturdier Stray (same slowing arrows); opens after the Strays research
-        s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
-        s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)
+        s("zombie",          75, 0, 1, 18, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // Horde tier 1 (Barracks), vanilla Zombie
+        s("husk",            75, 0, 1, 18, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
+        s("skeleton_archer", 50, 45, 1, 18, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
+        s("stray",           50, 45, 1, 18, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
+        s("stray_goat",      100, 60, 2, 28, 1, 20, 0.33, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v792: Stray on a goat: faster, sturdier Stray (same slowing arrows); opens after the Strays research
+        s("zombie_brute",   200, 50, 3, 35, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
+        s("witch",           130, 40, 1, 30, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)
         // quái thu phục (Swamp Nest): xem game/HordeMonsters
-        s("slime", 110,  0, 2, 22, 0, 28, 0.24, Atk.NORMAL, 1.9, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
+        s("slime", 80, 40, 2, 25, 0, 28, 0.24, Atk.NORMAL, 1.9, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
         s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở
-        s("spider",         110, 10, 2, 20, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
+        s("spider",         100, 20, 2, 25, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
         s("spider_jockey", 190, 40, 2, 28, 1, 30, 0.30, Atk.PIERCE, 2.3, 32, 20, Arm.LIGHT, 0);   // RoN: Spider Jockey = Skeleton cưỡi Spider; mở bằng nghiên cứu Spider Jockeys ở Swamp Nest
         s("elf_warden",     120, 20, 2, 20, 1, 26, 0.28, Atk.NORMAL, 2.3, 26, 0,  Arm.MEDIUM, 1);   // Elves: bộ binh rừng (bản xem trước, chưa có phe)
         s("elf_ranger",     110, 30, 2, 22, 1, 17, 0.28, Atk.PIERCE, 2.2, 28, 22, Arm.LIGHT, 0);    // Elves: cung thủ rừng (bản xem trước)
-        s("wolf",            60,  0, 1, 12, 0, 12, 0.40, Atk.NORMAL, 1.2, 20, 0,  Arm.UNARMORED, 0);   // Human tier 1 (Barracks): dò đường, rất nhanh, sát thương nhỏ
+        s("wolf",            50, 0, 1, 15, 0, 12, 0.40, Atk.NORMAL, 1.2, 20, 0,  Arm.UNARMORED, 0);   // Human tier 1 (Barracks): dò đường, rất nhanh, sát thương nhỏ
         s("gyrodyne",       150, 60, 3, 36, 2, 34, 0.30, Atk.PIERCE, 2.6, 18, 18, Arm.LIGHT, 0);   // Human không quân (Siege Workshop): lơ lửng 4.5 block, chỉ lính tầm xa đánh được
         s("airship",        200, 120, 4, 50, 2, 60, 0.14, Atk.NORMAL, 9.0, 60, 0,  Arm.LIGHT, 0);   // Illager không quân (Siege Workshop): bay chậm, thả TNT (chỉ sát thương, không phá khối), Pillager bắn tự vệ
         // v618: Nether (bản khung, chưa có công trình luyện)
-        s("piglin_grunt", 70, 25, 1, 18, 0, 22, 0.27, Atk.NORMAL, 2.2, 24, 0, Arm.MEDIUM, 0);
-        s("piglin_headhunter", 60, 30, 1, 20, 0, 16, 0.28, Atk.PIERCE, 2.6, 26, 14, Arm.LIGHT, 0);
-        s("piglin_marksman", 90, 40, 1, 22, 1, 15, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.LIGHT, 0);
-        s("piglin_brute", 150, 40, 2, 30, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
+        s("piglin_grunt", 50, 0, 1, 15, 0, 22, 0.27, Atk.NORMAL, 2.2, 24, 0, Arm.MEDIUM, 0);
+        s("piglin_headhunter", 90, 60, 2, 25, 0, 16, 0.28, Atk.PIERCE, 2.6, 26, 14, Arm.LIGHT, 0);
+        s("piglin_marksman", 110, 60, 1, 22, 1, 15, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.LIGHT, 0);
+        s("piglin_brute", 120, 0, 2, 25, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
         s("llama",          130, 40, 2, 28, 2, 28, 0.30, Atk.PIERCE, 3.0, 34, 14, Arm.LIGHT, 0);   // v679: Villager Stable, khạc nhổ tầm trung
         s("camel_rider",    180, 50, 3, 30, 2, 42, 0.31, Atk.NORMAL, 4.2, 28, 0,  Arm.HEAVY, 2);   // v679: Illager Stable, Vindicator cưỡi Camel
-        s("hoglin", 120, 0, 2, 24, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
+        s("hoglin", 210, 0, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
         s("hoglin_rider", 170, 40, 3, 30, 2, 38, 0.34, Atk.NORMAL, 3.6, 28, 0, Arm.HEAVY, 2);
-        s("wither_skeleton", 140, 30, 2, 28, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
-        s("blaze", 150, 50, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
-        s("ghast", 220, 120, 4, 48, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
-        s("marauder", 230, 70, 4, 40, 2, 100, 0.26, Atk.NORMAL, 5.3, 50, 0, Arm.HEAVY, 3);       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
+        s("wither_skeleton", 325, 0, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
+        s("blaze", 140, 40, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
+        s("ghast", 350, 100, 4, 60, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
+        s("marauder", 250, 75, 4, 40, 2, 100, 0.26, Atk.NORMAL, 5.3, 50, 0, Arm.HEAVY, 3);       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
         s("strider", 50, 0, 1, 15, 0, 30, 0.32, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);          // RoN Strider: cheap fast scout, walks on lava
-        s("magma_cube", 110, 60, 2, 26, 2, 45, 0.22, Atk.NORMAL, 3.4, 30, 0, Arm.HEAVY, 2);
+        s("magma_cube", 80, 40, 2, 25, 2, 45, 0.22, Atk.NORMAL, 3.4, 30, 0, Arm.HEAVY, 2);
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được
-        s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
-        s("creeper", 110, 20, 2, 24, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
+        s("cave_spider", 100, 20, 2, 25, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
+        s("creeper", 160, 0, 2, 35, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)
         // ---- công thành (chiến đấu giữ cơ chế máy công thành riêng; bảng này lo giá / chỗ ở / đời)
         s("bombard_cannon", 195, 60, 3, 45, 2, 44, 0.20, Atk.SIEGE, 12.0, 90, 28, Arm.FORTIFIED, 2);   // Human Cannon
-        s("battering_ram",  220, 80, 4, 36, 2, 80, 0.25, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
+        s("battering_ram",  550, 50, 4, 60, 2, 80, 0.25, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
         s("corpse_wagon",   170, 90, 3, 40, 1, 30, 0.17, Atk.SIEGE,  8.0, 110, 22, Arm.FORTIFIED, 1);  // Horde: ném đầu zombie (nổ nhỏ + độc), Age 2
         s("mangonel",       190, 70, 3, 43, 2, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
     }

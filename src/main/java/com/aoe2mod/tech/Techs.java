@@ -57,46 +57,46 @@ public final class Techs {
     static {
         // Lên cấp (3 cấp: Hamlet/Village/Kingdom cho Human, Wanderers/Raiders' Camp/Warhorde cho Nomad). Chỉ dùng gỗ và vàng.
         // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
-        eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 100, 50, 30, null);
-        eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
+        eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 250, 125, 60, null);
+        eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 250, 200, 60, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
         // Human
-        eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 100, 50, 30, null);
-        smith("blades", 1, 0, 100, 40, null);
-        smith("plating", 1, 0, 100, 40, null);
-        smith("gunpowder", 2, 0, 200, 60, "blades");
-        mil(AreaKind.SIEGE_WORKSHOP, "siege_ordnance", 2, 0, 200, 200, 60, null);
-        eco(AreaKind.TOWN_CENTER, "civil_guard", 1, 0, 100, 100, 40, null);
-        mil(AreaKind.BARRACKS, "rapid_training", 1, 0, 100, 100, 40, null);
-        mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 150, 100, 45, null);
+        eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 250, 125, 60, null);
+        smith("blades", 1, 0, 250, 80, null);
+        smith("plating", 1, 0, 250, 80, null);
+        smith("gunpowder", 2, 0, 500, 120, "blades");
+        mil(AreaKind.SIEGE_WORKSHOP, "siege_ordnance", 2, 0, 500, 500, 120, null);
+        eco(AreaKind.TOWN_CENTER, "civil_guard", 1, 0, 250, 250, 80, null);
+        mil(AreaKind.BARRACKS, "rapid_training", 1, 0, 250, 250, 80, null);
+        mil(AreaKind.SIEGE_WORKSHOP, "reinforced_frame", 1, 0, 375, 250, 90, null);
         // The Horde
-        eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 100, 50, 30, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
+        eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 250, 125, 60, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
         // v790 (như RoN, Laboratory = Ritual Circle): đơn vị chỉ huấn luyện được sau khi nghiên cứu xong; giá RoN (thức ăn / gỗ / vàng) đổi sang kinh tế của mod (CHƯA cân bằng)
-        mil(AreaKind.UNIVERSITY, "spider_jockeys", 1, 0, 200, 150, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider (cơ chế cưỡi)
-        mil(AreaKind.UNIVERSITY, "husks", 1, 0, 150, 250, 120, null);                   // RoN Husks: mở Husk ở Graveyard
-        mil(AreaKind.UNIVERSITY, "strays", 1, 0, 250, 150, 120, null);                  // RoN Strays: mở Stray ở Graveyard
-        eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
+        mil(AreaKind.UNIVERSITY, "spider_jockeys", 1, 0, 250, 300, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider (cơ chế cưỡi)
+        mil(AreaKind.UNIVERSITY, "husks", 1, 0, 0, 1000, 200, null);                   // RoN Husks: mở Husk ở Graveyard
+        mil(AreaKind.UNIVERSITY, "strays", 1, 0, 500, 500, 200, null);                  // RoN Strays: mở Stray ở Graveyard
+        eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 375, 125, 80, null);          // +10 dân số (như Tent Expansion)
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
-        eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Zombified Piglin chặt gỗ +25%
-        eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Zombified Piglin đào vàng +25%
-        mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 150, 100, 45, null);        // mở Hoglin Rider
-        mil(AreaKind.HOGLIN_STABLE, "fungus_feed", 1, 0, 125, 100, 40, null);           // v676: nấm đỏ: Hoglin và Hoglin Rider +15 máu
-        mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 200, 150, 60, null);          // mở Ghast
-        mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 200, 200, 60, null);                // mở Wither Skeleton
-        eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 150, 50, 40, null);          // +10 dân số
+        eco(AreaKind.PORTAL, "charred_axes", 0, 0, 250, 125, 60, null);          // Zombified Piglin chặt gỗ +25%
+        eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 250, 200, 60, null);          // Zombified Piglin đào vàng +25%
+        mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 375, 250, 90, null);        // mở Hoglin Rider
+        mil(AreaKind.HOGLIN_STABLE, "fungus_feed", 1, 0, 300, 250, 80, null);           // v676: nấm đỏ: Hoglin và Hoglin Rider +15 máu
+        mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 500, 375, 120, null);          // mở Ghast
+        mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 500, 500, 120, null);                // mở Wither Skeleton
+        eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 375, 125, 80, null);          // +10 dân số
         // Nomad
-        eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 75, 50, 30, null);
-        smith("honed_axes", 1, 0, 100, 40, null);
-        smith("hide_armor", 1, 0, 100, 40, null);
-        smith("bolt_tips", 1, 0, 100, 40, null);
-        eco(AreaKind.TOWN_CENTER, "tent_expansion", 1, 0, 150, 50, 40, null);
-        smith("beast_plating", 1, 0, 120, 45, null);
-        mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 150, 100, 45, null);
-        mil(AreaKind.BARRACKS, "plunder", 1, 0, 100, 150, 45, null);
+        eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 200, 125, 60, null);
+        smith("honed_axes", 1, 0, 250, 80, null);
+        smith("hide_armor", 1, 0, 250, 80, null);
+        smith("bolt_tips", 1, 0, 250, 80, null);
+        eco(AreaKind.TOWN_CENTER, "tent_expansion", 1, 0, 375, 125, 80, null);
+        smith("beast_plating", 1, 0, 300, 90, null);
+        mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 375, 250, 90, null);
+        mil(AreaKind.BARRACKS, "plunder", 1, 0, 250, 375, 90, null);
         // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.
-        mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 75, 100, 40, null);      // Crossbowman + Mounted Crossbowman bắn nhanh hơn 15%
-        mil(AreaKind.BARRACKS, "maiming", 2, 0, 100, 150, 45, null);          // Axeman + Raider: đòn đánh làm chậm
-        mil(AreaKind.BARRACKS, "multishot", 2, 0, 150, 150, 50, "quick_charge");   // Crossbowman: bắn 3 mũi tên
-        eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 100, 100, 40, null);
+        mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 200, 250, 80, null);      // Crossbowman + Mounted Crossbowman bắn nhanh hơn 15%
+        mil(AreaKind.BARRACKS, "maiming", 2, 0, 250, 375, 90, null);          // Axeman + Raider: đòn đánh làm chậm
+        mil(AreaKind.BARRACKS, "multishot", 2, 0, 375, 375, 100, "quick_charge");   // Crossbowman: bắn 3 mũi tên
+        eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 250, 250, 80, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         // Archery Range
         // Update 185872: Heavy Mounted Crossbowman, nâng cấp 1000F 650G 50s (theo wiki fandom)
