@@ -3326,3 +3326,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v779 — Villager buildings re-shrunk without losing blocks; Watch Tower back to the RoN-scale model (NOT RUN IN GAME)
 - Town Center, House, Mill, Barracks, Stable, Academy (University), War Workshop and Blacksmith are rebuilt from the full-size v752 models (`ron36` Pack3) with `tools/cut_lines.py`: whole repeated rows/columns/floors are removed (mirrored pairs on X and Z, cheapest first, outer walls never removed) instead of the V2/V4 slimmed schematics that dropped single blocks. Same footprints as before, so the frames are unchanged; they keep 20-45% more blocks (e.g. Mill 386 -> 540, Academy 326 -> 461).
 - Villager Watch Tower is the v752 model again (375 blocks, 7x13x7). Guard Tower, Keep, Lumber/Mining Camp unchanged. Not checked in game: how the cut buildings look (roof rhythm, doors). Map Builder unchanged.
+
+## v780 — Villager Watch Tower = the actual Reign of Nether watchtower (NOT RUN IN GAME)
+- `watch_tower_human.json` is now converted straight from RoN's `watchtower.nbt` (GPL-3.0, SoLegendary) with `import_ron_nether.convert` plus the blue wool team marker: 5x14x5, 181 blocks. The Human frame for `watch_tower` is 5x14x5. Replaces the v779 7x13x7 model. Not checked in game: the ladder access and where garrisoned units stand. Map Builder unchanged.

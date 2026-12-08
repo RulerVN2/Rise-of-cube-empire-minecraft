@@ -13,6 +13,7 @@ Source: Reign of Nether (SoLegendary; 1.20.1 port by Goodbird), licensed under G
 - `src/main/resources/assets/aoe2/sounds/under_attack.ogg` (under-attack alert)
 - `src/main/resources/assets/aoe2/sounds/victory.ogg` (victory)
 - `src/main/resources/assets/aoe2/sounds/defeat.ogg` (defeat)
+- `src/main/resources/data/aoe2/buildings/watch_tower_human.json` (Villager Watch Tower): converted block by block from RoN's `watchtower.nbt` (1.20.1-dev), plus one blue wool team-colour block on top. Converter: `tools/import_ron_nether.py`.
 - `src/main/resources/assets/aoe2/textures/gui/hud/frames/*.png` (40 HUD textures: button frames, unit frames, health bars, tick, cross, ...), verbatim, commit e8e655ebf9fea17ffb47bb93cdbc51e6bb56ff70 of the 1.20.1-dev branch.
 
 For this reason the whole mod is GPL-3.0. No other file of Reign of Nether is copied; the HUD layout, camera, portraits, build-menu order and building/unit effects are re-implemented code that follows RoN's behaviour.
