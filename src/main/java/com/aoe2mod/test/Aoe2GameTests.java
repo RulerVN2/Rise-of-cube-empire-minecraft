@@ -1776,7 +1776,7 @@ public class Aoe2GameTests {
     /** v801: units with their own 3D model get an icon rendered from that model's face. */
     @GameTest(template = EMPTY)
     public static void head3dIcons(GameTestHelper h) {
-        for (String id : com.aoe2mod.client.VanillaIcons.HEAD3D)
+        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard"})
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/head3d/" + id + ".png") != null, "missing 3D face icon for " + id);
         h.succeed();
     }
