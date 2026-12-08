@@ -1194,6 +1194,9 @@ public class Aoe2GameTests {
             }
         for (com.aoe2mod.economy.AreaKind k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.WITCH_HUT, com.aoe2mod.economy.AreaKind.CRYPT, com.aoe2mod.economy.AreaKind.SWAMP_NEST})
             h.assertTrue(com.aoe2mod.registry.ModBlocks.AREAS.get(k) != null, "core block not registered " + k);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SIEGE_WORKSHOP.stream().anyMatch(r -> r.id().equals("creeper"))
+                && com.aoe2mod.economy.TrainRecipe.SIEGE_WORKSHOP.stream().anyMatch(r -> r.id().equals("corpse_wagon"))
+                && com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("creeper")), "Creeper is trained at the Siege Workshop with the Corpse Wagon, not at the Swamp Nest");
         h.succeed();
     }
 

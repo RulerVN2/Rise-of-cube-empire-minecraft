@@ -3285,3 +3285,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v769 — The Horde: Siege Workshop from Reign of Nether (Dungeon)
 - siege_workshop_horde = RoN dungeon (7x5x7 frame, 63 blocks, was 8x6x7 / 170): deepslate bricks, mossy stone, soul lanterns. The empty spawner block of the original was replaced by iron bars (an unset spawner spawns pigs). One blue wool on top. Mechanics unchanged: it is still the Horde Siege Workshop (rams, mangonel, cannon, golem, corpse wagon, airship...). The Nova version is archived in tools/art_future/custom_buildings/horde_nova/.
 - To check in game: a 7x5x7 building as the Horde siege production building is the smallest of all three factions; units must exit cleanly.
+
+## v770 — Creeper trained with the Corpse Wagon
+- Creeper moved from the Swamp Nest to the Siege Workshop recipes (right after Corpse Wagon); only the Horde civ has creeper, so other civs are unaffected. Swamp Nest now trains Slime, Spider, Cave Spider. Lang descriptions updated.
+- To check in game: the Horde AI still produces Creepers (it needs a Siege Workshop, built from step 20 and only when the AI level allows siege); the train menu of the Dungeon shows Corpse Wagon + Creeper.
