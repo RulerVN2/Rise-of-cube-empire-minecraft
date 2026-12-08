@@ -96,8 +96,27 @@ public class CommandScreen extends Screen {
         };
     }
 
+    /** v754: thứ tự ô trong menu xây theo logic RTS / RoN (Factions.registerBuildings): nhà chính -> nhà ở -> kho / kinh tế
+     *  -> tháp phòng thủ -> công trình quân sự theo tiến trình -> công nghệ -> công trình cuối -> chợ, cầu. Mỗi civ chỉ thấy phần của mình. */
+    private static final List<Building> BUILD_ORDER = List.of(
+            Building.TOWN_CENTER, Building.CENTRAL_PORTAL,                                   // nhà chính
+            Building.HOUSE, Building.PORTAL_BASIC, Building.NETHER_HOUSE,                     // nhà ở / dân số
+            Building.LUMBER_CAMP, Building.MINING_CAMP, Building.PORTAL, Building.MILL,       // kho, kinh tế
+            Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // phòng thủ
+            Building.BARRACKS, Building.STABLE, Building.HOGLIN_STABLE, Building.SWAMP_NEST, Building.WITCH_HUT,
+            Building.FLAME_SPIRE, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // quân sự (sớm -> muộn)
+            Building.BLACKSMITH, Building.UNIVERSITY,                                          // công nghệ
+            Building.FORTRESS,                                                                // công trình cuối
+            Building.MARKET, Building.BRIDGE);                                                // tiện ích
+
+    private static int orderOf(Building b) {
+        int i = BUILD_ORDER.indexOf(b);
+        return i < 0 ? BUILD_ORDER.size() + b.ordinal() : i;
+    }
+
     private static Building[] tabList() {
-        return java.util.Arrays.stream(Building.values()).filter(b -> !b.isWall() && !b.core.isGate() && !superseded(b) && !civLacks(b)).toArray(Building[]::new);
+        return java.util.Arrays.stream(Building.values()).filter(b -> !b.isWall() && !b.core.isGate() && !superseded(b) && !civLacks(b))
+                .sorted(java.util.Comparator.comparingInt(CommandScreen::orderOf)).toArray(Building[]::new);
     }
 
     /** Công trình cũ đã được nâng cấp thì ẩn khỏi menu xây (công trình đã xây vẫn còn): Watch Tower -> Guard Tower -> Keep, Stone Wall -> Fortified Wall. */
@@ -219,6 +238,24 @@ public class CommandScreen extends Screen {
     /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
     private int popBottom() { return civY() - 2; }                                  // v454: menu xây nằm gọn ở góc dưới trái, ngay trên hai nút xây (thay chỗ lưới lệnh)
     private int bbY() { return civY(); }
+
+    /** v754: như RoN, chọn dân làng là menu công trình mở luôn (không phải bấm nút xẻng). Chỉ tự mở khi vùng chọn vừa đổi
+     *  sang toàn dân làng, hoặc vừa đặt xong / hủy đặt một công trình; người chơi đóng bằng X / Esc thì giữ đóng tới lần chọn sau. */
+    private java.util.Set<Integer> lastSel = java.util.Set.of();
+    private boolean wasPlacing;
+
+    private void autoBuildMenu(Minecraft mc) {
+        boolean placing = RtsPlacement.active();
+        boolean changed = !SELECTED.equals(lastSel);
+        if (changed) lastSel = java.util.Set.copyOf(SELECTED);
+        boolean justPlaced = wasPlacing && !placing;
+        wasPlacing = placing;
+        if (!rts() || builtForBuilding || placing || buildOpen || SELECTED.isEmpty() || mc.level == null) return;
+        if (!changed && !justPlaced) return;
+        for (int id : SELECTED) if (!(mc.level.getEntity(id) instanceof VillagerUnit)) return;
+        buildOpen = true;
+        rebuildWidgets();
+    }
 
     /** Chỉ chọn dân làng (không lẫn lính): bảng dưới hiện lưới biểu tượng công trình (như thanh build của RoN) thay cho nút lệnh lính. */
     private boolean villagerMode() {
@@ -1722,6 +1759,7 @@ public class CommandScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         SELECTED.removeIf(id -> mc.level == null || !(mc.level.getEntity(id) instanceof LivingEntity u) || !u.isAlive());
+        autoBuildMenu(mc);
         if (idleButton != null && mc.level != null && mc.level.getGameTime() % 10 == 0) {
             idleCount = idleVillagers().size();
         }

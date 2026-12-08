@@ -3219,3 +3219,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v753 — Dễ bấm chọn công trình nhỏ
 - ClientHitboxes.pickBox: khung BẤM CHỌN công trình tối thiểu cao 6, rộng 8x8 quanh tâm (chỉ khi chọn / nhắm bằng chuột trong CommandScreen; va chạm, viền vẽ và hình dáng giữ nguyên). Chủ yếu giúp bộ Horde thấp (Bone Pit, Ritual Circle, Swamp Nest).
 - Bộ Horde giữ nguyên cỡ v752. Keep Villager vẫn chưa nhập (tech tree hiện chỉ dùng Watch Tower). Chưa chạy trong game, chỉ CI.
+
+## v754 — Menu xây kiểu RoN
+- Thứ tự ô menu xây (CommandScreen.BUILD_ORDER): nhà chính, nhà ở, kho / kinh tế, tháp, quân sự (sớm -> muộn), Blacksmith, University, Fortress, Market, Bridge (theo Factions.registerBuildings của RoN).
+- Chọn toàn dân làng là menu xây tự mở (không cần nút xẻng); đặt xong / hủy đặt công trình thì mở lại; đóng bằng X / Esc thì giữ đóng tới lần chọn sau. Nút xẻng và phím B vẫn dùng được.
+- Menu xây mở thì thay chỗ lưới lệnh như trước (lệnh lính của dân làng vẫn dùng được bằng phím tắt / đóng menu). Chưa chạy trong game, chỉ CI.
