@@ -3281,3 +3281,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v768 — The Horde: University from Reign of Nether
 - university_horde = RoN laboratory (10x10x8 frame, 242 blocks, was 9x4x9 / 110): spruce / dark oak with blackstone, brewing stands, cobwebs and glow lichen. One blue wool on top. The old Nova version is archived in tools/art_future/custom_buildings/horde_nova/.
 - To check in game: the cobwebs do not slow or trap units walking past the building; the template fits the new frame next to its neighbours.
+
+## v769 — The Horde: Siege Workshop from Reign of Nether (Dungeon)
+- siege_workshop_horde = RoN dungeon (7x5x7 frame, 63 blocks, was 8x6x7 / 170): deepslate bricks, mossy stone, soul lanterns. The empty spawner block of the original was replaced by iron bars (an unset spawner spawns pigs). One blue wool on top. Mechanics unchanged: it is still the Horde Siege Workshop (rams, mangonel, cannon, golem, corpse wagon, airship...). The Nova version is archived in tools/art_future/custom_buildings/horde_nova/.
+- To check in game: a 7x5x7 building as the Horde siege production building is the smallest of all three factions; units must exit cleanly.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v765: chuyển 2 cấu trúc phe Monsters của Reign of Nether (GPL-3.0, SoLegendary) sang mẫu công trình The Horde:
-dark_watchtower -> watch_tower_horde and guard_tower_horde (RoN Monsters has no guard tower tier), stronghold -> keep_horde, laboratory -> university_horde. Dùng lại bộ chuyển của import_ron_nether.py.
+dark_watchtower -> watch_tower_horde and guard_tower_horde (RoN Monsters has no guard tower tier), stronghold -> keep_horde, laboratory -> university_horde, dungeon -> siege_workshop_horde. Dùng lại bộ chuyển của import_ron_nether.py.
 
 Dùng:  python3 tools/import_ron_horde.py <thư mục chứa dark_watchtower.nbt, stronghold.nbt> [--dry]
 """
@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import import_ron_nether as n
 
-JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde")]
+JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde"), ("dungeon", "siege_workshop_horde")]
 
 
 def add_team_marker(t):
@@ -25,6 +25,7 @@ def main(argv):
     src = next(a for a in argv if not a.startswith("--"))
     for ron, name in JOBS:
         t = n.convert(os.path.join(src, ron + ".nbt"), None)
+        t["palette"] = [("minecraft:iron_bars" if x == "minecraft:spawner" else x) for x in t["palette"]]   # spawner trống sẽ sinh heo: thay bằng song sắt
         add_team_marker(t)
         w, h, d = t["size"]
         print(f"{ron:16} -> {name:18} khung {w}x{h}x{d}  {len(t['blocks'])} khối  {len(t['palette'])} loại")
