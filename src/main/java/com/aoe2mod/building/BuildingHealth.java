@@ -240,7 +240,16 @@ public final class BuildingHealth {
             if (be.lostPos.size() < 4000) { be.lostPos.add(p.immutable()); be.lostState.add(st); }      // v684: nhớ để dân sửa dựng lại
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
             removed++;
+            if (level.random.nextFloat() < 0.2F) blast(level, x + 0.5D, y + 0.5D, z + 0.5D, false, be.getHp() / Math.max(1F, be.getMaxHp()) < 0.75F);
         }
+    }
+
+    /** v756 (như RoN onBlockBreak): nổ nhỏ không phá địa hình / không làm đau lính, kèm lửa khi công trình còn dưới 75% máu. */
+    private static void blast(ServerLevel level, double x, double y, double z, boolean big, boolean fire) {
+        level.sendParticles(big ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 4, 0.4D, 0.4D, 0.4D, 0.02D);
+        if (fire) level.sendParticles(ParticleTypes.FLAME, x, y, z, 8, 0.4D, 0.4D, 0.4D, 0.04D);
+        level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, big ? 1.5F : 0.6F, 1.0F + level.random.nextFloat() * 0.4F);
     }
 
     /** Công trình còn thiếu khối hoặc chưa đầy máu thì sửa được. */
@@ -331,12 +340,17 @@ public final class BuildingHealth {
         if (box != null) {
             BlockState air = Blocks.AIR.defaultBlockState();
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            int blasts = 0;
             for (int x = (int) Math.floor(box.minX); x < box.maxX; x++) {
                 for (int y = (int) Math.floor(box.minY); y < box.maxY; y++) {
                     for (int z = (int) Math.floor(box.minZ); z < box.maxZ; z++) {
                         p.set(x, y, z);
                         BlockState st = level.getBlockState(p);
                         if (st.isAir() || st.is(Blocks.BEDROCK) || p.equals(core)) continue;
+                        if (blasts < 14 && (x & 1) == 0 && (z & 1) == 1 && level.random.nextInt(18) == 0) {      // v756 như RoN: nổ rải theo khung (x chẵn, z lẻ)
+                            blast(level, x + 0.5D, y + 0.5D, z + 0.5D, false, true);
+                            blasts++;
+                        }
                         if (level.random.nextInt(14) == 0) {
                             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), x + 0.5D, y + 0.5D, z + 0.5D, 4, 0.3D, 0.3D, 0.3D, 0.1D);
                         }

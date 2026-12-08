@@ -3229,3 +3229,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Thứ tự ô theo đúng Factions.registerBuildings của RoN: nhà chính, kho (Stockpile), nhà ở, Mill (Farm), tháp, quân sự (sớm -> muộn), Blacksmith, University (Library), Fortress, Bridge, Market. 6 ô / hàng như MAX_BUTTONS_PER_ROW của RoN.
 - Lưới công trình nằm TRÊN lưới lệnh (Stop / Disband / Attack / Defend vẫn hiện), như RoN đặt nút công trình trên hàng nút hành động. Khung thông tin vẫn bên phải lưới công trình; chat nâng theo.
 - Chưa chạy trong game, chỉ CI. Cần xem: lưới có đè chat / khung thông tin ở các GUI scale không.
+
+## v756 — Hiệu ứng spawn / bị đánh / sập như RoN
+- Spawn đơn vị: 35 hạt POOF (OwnedBlockEntity.spawnTrained / spawnScenario).
+- Bị đánh: mỗi khối rụng có 20% nổ nhỏ (chỉ hạt + âm thanh, không phá địa hình, không làm đau lính); dưới 75% máu có thêm lửa.
+- Sập: nổ rải theo khung (x chẵn, z lẻ, tối đa 14 vụ) thay vì chỉ một vụ lớn ở tâm; vẫn giữ vụ nổ lớn ở giữa.
+- Chưa chạy trong game, chỉ CI. Cần xem: có quá chói / giật khi nhiều nhà bị đánh cùng lúc không.

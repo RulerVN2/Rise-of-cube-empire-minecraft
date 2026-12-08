@@ -486,6 +486,7 @@ public class OwnedBlockEntity extends BlockEntity {
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
         if (mob instanceof com.aoe2mod.entity.AoeUnitEntity u) u.adoptScenario(owner, civ, color);       // nhuộm giáp vừa trang bị theo màu đội
         level.addFreshEntity(mob);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, mob.getX(), mob.getY() + 0.5D, mob.getZ(), 35, 0.4D, 0.5D, 0.4D, 0.1D);      // v756 như RoN: 35 hạt POOF khi spawn
         if (out != null && out.length > 0) out[0] = mob;
         return id;
     }
@@ -558,6 +559,7 @@ public class OwnedBlockEntity extends BlockEntity {
         mob.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, level.random.nextFloat() * 360.0F, 0.0F);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
         level.addFreshEntity(mob);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, mob.getX(), mob.getY() + 0.5D, mob.getZ(), 35, 0.4D, 0.5D, 0.4D, 0.1D);      // v756 như RoN: 35 hạt POOF khi spawn
         if (out != null && out.length > 0) out[0] = mob;
         return id;
     }
