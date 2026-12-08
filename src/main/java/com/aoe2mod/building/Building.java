@@ -90,6 +90,7 @@ public enum Building {
             java.util.Map.entry("university", new int[]{9, 4, 9}),
             java.util.Map.entry("blacksmith", new int[]{8, 5, 8}),
             java.util.Map.entry("watch_tower", new int[]{5, 14, 5}),
+            java.util.Map.entry("guard_tower", new int[]{5, 14, 5}),
             java.util.Map.entry("keep", new int[]{11, 22, 11})))
     );
     /** Khung (rộng, cao, sâu) của công trình này với bộ kiến trúc `variant` ("" = khung chung). */

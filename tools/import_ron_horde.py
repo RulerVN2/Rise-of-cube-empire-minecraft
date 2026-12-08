@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v765: chuyển 2 cấu trúc phe Monsters của Reign of Nether (GPL-3.0, SoLegendary) sang mẫu công trình The Horde:
-dark_watchtower -> watch_tower_horde, stronghold -> keep_horde. Dùng lại bộ chuyển của import_ron_nether.py.
+dark_watchtower -> watch_tower_horde and guard_tower_horde (RoN Monsters has no guard tower tier), stronghold -> keep_horde. Dùng lại bộ chuyển của import_ron_nether.py.
 
 Dùng:  python3 tools/import_ron_horde.py <thư mục chứa dark_watchtower.nbt, stronghold.nbt> [--dry]
 """
@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import import_ron_nether as n
 
-JOBS = [("dark_watchtower", "watch_tower_horde"), ("stronghold", "keep_horde")]
+JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde")]
 
 
 def add_team_marker(t):

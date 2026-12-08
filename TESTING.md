@@ -3272,3 +3272,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - New per-variant frames in Building.VARIANT_FRAMES for horde watch_tower and keep. Guard Tower Horde unchanged (667 blocks, shared frame 7x23x7), so Watch Tower is now much narrower than the Guard Tower.
 - To check in game: does the dark-stone stronghold fit next to the dark-wood Horde buildings; ladders / entrance of the tower and keep; the single blue wool on top is readable as player color.
 - v766: hordeFactionIsConsistent block counts updated (watch_tower 181, keep 651).
+
+## v767 — Horde guard tower from RoN, Nova versions archived
+- guard_tower_horde = RoN dark_watchtower too (5x14x5, 181 blocks, was 667); new horde frame for guard_tower. Watch Tower and Guard Tower Horde are now the same model.
+- The original Nova Horde watch tower / guard tower / keep are saved in tools/art_future/custom_buildings/horde_nova/ (not in the jar) for a future Sandbox custom-building feature.
+- To check in game: the two towers look identical; consider a differentiating variant later.
