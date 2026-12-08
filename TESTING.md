@@ -3423,3 +3423,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v802 — Governor Center back to the Nova cut (NOT RUN IN GAME)
 - Governor Center (Mill) uses the Nova v782 cut again (11 x 12 x 11 model, 539 blocks, frame 11 x 12 x 11) instead of RoN's `market_villagers1` (12 x 9 x 11). v782 had made it sit at ground level; check the floor in game again.
+
+## v803 — Governor Center = the original Nova model (NOT RUN IN GAME)
+- Governor Center (Mill) is the original Nova model again (v752 import with 1.20.1 block names: 13 x 15 x 13, 714 blocks, frame 13 x 16 x 13), not the cut-down 11 x 12 x 11 version. v782 had cut it because the whole building sat one block above the ground; check the floor again and tell me if it still floats.
