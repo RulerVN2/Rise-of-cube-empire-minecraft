@@ -3310,3 +3310,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v774 — Corpse Wagon bigger (NOT RUN IN GAME)
 - Grave Hauler is drawn 1.4x bigger (about 3.2 blocks long, 2.1 wide, 3 tall; `GraveHaulerRenderer.SCALE`) and the Corpse Wagon hitbox is 1.8 x 2.0 (was 1.5 x 1.6). Not checked in game: whether the wagon now blocks narrow gaps or bridges, selection box vs the visible model, the team ring size. Map Builder unchanged.
+
+## v775 — Corpse Wagon hitbox back to 1.5 x 1.6 (NOT RUN IN GAME)
+- The hitbox is back to the original 1.5 x 1.6; the Grave Hauler stays drawn 1.4x bigger (`GraveHaulerRenderer.SCALE`). The team ring is based on the hitbox width. Not checked in game: whether the visible wagon looks too big for its selection box. Map Builder unchanged.
