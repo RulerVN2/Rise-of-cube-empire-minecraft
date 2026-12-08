@@ -71,7 +71,7 @@ def load(path):
     s = nbt(gzip.decompress(open(path, "rb").read()))
     s = s.get("Schematic", s)
     W, H, L = s["Width"], s["Height"], s["Length"]
-    b = s["Blocks"]
+    b = s["Blocks"] if "Blocks" in s else {"Palette": s["Palette"], "Data": s["BlockData"]}   # v3 (Blocks) hoặc v2 (Palette/BlockData ở gốc)
     inv = {v: k for k, v in b["Palette"].items()}
     raw, vals, i = bytes(x & 0xFF for x in b["Data"]), [], 0
     while i < len(raw):

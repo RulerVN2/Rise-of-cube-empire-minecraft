@@ -1,0 +1,4 @@
+Villager – 12 công trình cho Minecraft Java 1.20.1, WorldEdit Sponge Schematic v2.
+Kích thước: X ngang × Y cao × Z sâu. Số block không tính không khí. Loại vật liệu tính theo ID, không tách hướng cầu thang, nửa slab hoặc trạng thái cửa.
+Chép các file .schem trong Villager vào thư mục schematics của WorldEdit. Dùng //schem load <tên file> rồi //paste ở khu đất trống, đã san bằng. Dùng //paste không có -a để ô lõi và lối vào không giữ lại block có sẵn.
+Hai ảnh Preview so sánh từng cặp trước–sau, cùng góc và tỉ lệ. File CSV ghi số đo, cặp đối chứng theo vai trò, tọa độ lõi và cửa. Governor Center là tên hiện tại của Mill. Kiểm tra trên dữ liệu schematic, chưa chạy trong client Minecraft.

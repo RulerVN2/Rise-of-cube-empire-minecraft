@@ -1,0 +1,13 @@
+﻿Villager,X cũ,Y cũ,Z cũ,Block cũ,X mới,Y mới,Z mới,Block mới,Loại block,Trạng thái block,Mẫu Nomad,Block Nomad,Chênh lệch %,Mẫu RoN tham chiếu,Block RoN,Ô lõi XYZ,Cửa XZ
+Town_Center,11,15,13,539,11,12,11,396,60,113,Great Tent,482,-17.84,town_centre,305,"(5, 0, 5)","(10, 8)"
+Farm_House,10,11,10,373,8,8,8,198,42,70,Tent,199,-0.5,villager_house,141,"(4, 0, 4)","(7, 4)"
+Storage_Pit,9,8,9,281,9,8,9,245,22,40,Storage Pit,225,8.89,stockpile_oak,73,"(4, 0, 4)","(8, 4)"
+Governor_Center,13,15,13,714,11,12,11,385,40,61,Loot Market,324,18.83,market_villagers1,377,"(5, 0, 5)","(10, 5)"
+Barrack,11,10,11,417,11,8,9,297,52,98,War Camp,294,1.02,barracks,117,"(5, 0, 4)","(10, 4)"
+Stable,9,8,11,327,9,8,10,270,17,35,Beast Pen,231,16.88,hoglin_stables,128,"(4, 0, 5)","(8, 6)"
+Academy,9,14,11,556,9,10,10,325,50,93,Shaman Hut,274,18.61,library,99,"(4, 0, 5)","(8, 5)"
+War_Workshop,9,9,11,379,9,9,9,277,19,41,Siege Camp,280,-1.07,laboratory,242,"(4, 0, 4)","(8, 4)"
+Blacksmith,10,11,9,343,9,9,9,266,22,59,Forge Tent,257,3.5,blacksmith,240,"(4, 0, 4)","(8, 5)"
+Watch_Tower,7,13,7,374,7,13,7,300,15,67,Outpost I,266,12.78,watchtower,180,"(3, 0, 3)","(6, 3)"
+Guard_Tower,7,14,7,374,7,14,7,362,20,79,Outpost II,448,-19.2,bastion,291,"(3, 0, 3)","(6, 3)"
+Keep,13,17,13,1065,13,15,13,698,28,122,Outpost III,600,16.33,castle,650,"(6, 0, 6)","(12, 6)"

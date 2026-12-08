@@ -49,16 +49,16 @@ public enum Building {
      *  Sinh bởi tools/import_ron36.py; bộ khác / công trình không có trong bảng dùng khung chung width/height/depth. */
     private static final java.util.Map<String, java.util.Map<String, int[]>> VARIANT_FRAMES = java.util.Map.ofEntries(
         java.util.Map.entry("human", java.util.Map.ofEntries(
-            java.util.Map.entry("town_center", new int[]{11, 15, 13}),
-            java.util.Map.entry("house", new int[]{10, 11, 10}),
+            java.util.Map.entry("town_center", new int[]{11, 12, 11}),
+            java.util.Map.entry("house", new int[]{8, 8, 8}),
             java.util.Map.entry("lumber_camp", new int[]{9, 8, 9}),
             java.util.Map.entry("mining_camp", new int[]{9, 8, 9}),
-            java.util.Map.entry("mill", new int[]{13, 16, 13}),
-            java.util.Map.entry("barracks", new int[]{11, 10, 11}),
-            java.util.Map.entry("stable", new int[]{9, 8, 11}),
-            java.util.Map.entry("university", new int[]{9, 14, 11}),
-            java.util.Map.entry("siege_workshop", new int[]{9, 9, 11}),
-            java.util.Map.entry("blacksmith", new int[]{10, 11, 9}),
+            java.util.Map.entry("mill", new int[]{11, 13, 11}),
+            java.util.Map.entry("barracks", new int[]{11, 8, 9}),
+            java.util.Map.entry("stable", new int[]{9, 8, 10}),
+            java.util.Map.entry("university", new int[]{9, 10, 10}),
+            java.util.Map.entry("siege_workshop", new int[]{9, 9, 9}),
+            java.util.Map.entry("blacksmith", new int[]{9, 9, 9}),
             java.util.Map.entry("watch_tower", new int[]{7, 13, 7}),
             java.util.Map.entry("guard_tower", new int[]{7, 14, 7}))),
         java.util.Map.entry("nomad", java.util.Map.ofEntries(
