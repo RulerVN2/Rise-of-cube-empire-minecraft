@@ -241,7 +241,10 @@ public final class BuildingHealth {
             if (be.lostPos.size() < 4000) { be.lostPos.add(p.immutable()); be.lostState.add(st); }      // v684: nhớ để dân sửa dựng lại
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
             removed++;
-            if (blastsLeft > 0 && level.random.nextFloat() < 0.2F) {      // RoN explodeChance 0.2, bán kính 2.0, lửa khi dưới 75%\n                blastsLeft--;\n                blast(level, x + 0.5D, y + 0.5D, z + 0.5D, 2.0F, be.getHp() / Math.max(1F, be.getMaxHp()) < 0.75F);\n            }
+            if (blastsLeft > 0 && level.random.nextFloat() < 0.2F) {      // RoN explodeChance 0.2, bán kính 2.0, lửa khi dưới 75%
+                blastsLeft--;
+                blast(level, x + 0.5D, y + 0.5D, z + 0.5D, 2.0F, be.getHp() / Math.max(1F, be.getMaxHp()) < 0.75F);
+            }
         }
     }
 
