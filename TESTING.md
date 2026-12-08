@@ -3378,3 +3378,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Research: Husks 1000 gold, Strays 500 wood + 500 gold, Spider Jockeys 250 wood + 300 gold (all RoN, 200 / 200 / 100 s); every other tech costs 2.5x the old price and takes 2x as long (RoN-sized).
 - Units with a RoN equivalent use its price / population / training time (gold = food + ore, wood = wood): Zombie and Husk 75 gold (18 s), Skeleton Archer and Stray 50 + 45, Spider 100 + 20, Slime / Magma Cube 80 + 40, Creeper 160, Iron Golem 250 + 50, Ghast 350 + 100, Wither Skeleton 325, Hoglin 210, Marauder 250 + 75, Militia 50 gold, Wolf 50 (scout dog), Battering Ram 550 + 50, Witch 130 + 40, Axeman 130 (still cheaper than Swordman 135). Units without an equivalent keep their old price.
 - To check in game: a villager's income feels slow but steady (about 1-2 per second), a Barracks cannot be kept busy by 2-3 villagers, the first minutes are about villagers + a house + camps, not instant armies. AI games (Hard AI) still get past their first buildings. If it feels too slow or too fast change `GatherRates.workTicks` / amounts in one place.
+
+## v794 — Windcaller for the Illager (Shaman Hut) (NOT RUN IN GAME)
+- Note: the Evoker already exists in the mod as the `summoner` (named "Evoker" in game, heals + magic, trained at the Shaman Hut since v789); only the Windcaller was missing.
+- New Illager unit `windcaller` (RoN Windcaller): 32 HP, speed 0.28, 3 pop, 200 gold + 60 wood, 35 s, magic attack 3.6 every 3 s, range 22, unarmored. Trained at the Shaman Hut. Style `MAGIC`: fires a crit-trail bolt through the normal arrow pipeline (so the damage table and armour apply); each hit pushes the target back (`StrayEvents.apply`). Vanilla Illusioner skin, illusioner voice, spawn egg and summon card.
+- Not done from RoN: flying toggle, Evoker fang lines / Vex research.
+- To check in game: Shaman Hut shows Windcaller next to Evoker, bolt trail visible, knockback strength feels fine, Illusioner texture displays on the Illager frame, button icon.
+- New game test `windcallerRules`.

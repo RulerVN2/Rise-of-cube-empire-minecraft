@@ -62,6 +62,7 @@ public final class UnitArt {
         Art axe = art("axeman", Frame.ILLAGER);
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
         NOMAD.put("summoner", art("summoner", Frame.ILLAGER));
+        NOMAD.put("windcaller", illager("illusioner"));          // v793: vanilla Illusioner
         NOMAD.put("crossbowman", art("crossbowman", Frame.ILLAGER));
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
@@ -83,6 +84,7 @@ public final class UnitArt {
         VAN_NOMAD.put("raider", invasion("savager"));
         VAN_NOMAD.put("mounted_crossbowman", invasion("provoker"));
         VAN_NOMAD.put("summoner", illager("evoker"));
+        VAN_NOMAD.put("windcaller", illager("illusioner"));
         VAN_NOMAD.put("monk", illager("evoker"));
         VAN_HORDE.put("skeleton_archer", new Art("vanilla_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/skeleton.png")));
         VAN_HORDE.put("witch", new Art("vanilla_witch", Frame.WITCH, new ResourceLocation("minecraft", "textures/entity/witch.png")));

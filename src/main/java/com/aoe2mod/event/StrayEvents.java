@@ -25,6 +25,10 @@ public final class StrayEvents {
 
     /** Gọi khi `target` vừa nhận sát thương từ `src`; trả về true nếu đã gắn hiệu ứng làm chậm. */
     public static boolean apply(DamageSource src, LivingEntity target) {
+        if (src.getEntity() instanceof AoeUnitEntity w && w.getUnit().id.equals("windcaller") && src.is(DamageTypeTags.IS_PROJECTILE) && target.isAlive() && target != w) {
+            target.knockback(0.6D, w.getX() - target.getX(), w.getZ() - target.getZ());     // v793: Windcaller: gió đẩy lùi mục tiêu
+            return true;
+        }
         if (!(src.getEntity() instanceof AoeUnitEntity a) || !(a.getUnit().id.equals("stray") || a.getUnit().id.equals("stray_goat"))) return false;
         if (!src.is(DamageTypeTags.IS_PROJECTILE) || !target.isAlive() || target == a) return false;
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS, SLOW_AMP));

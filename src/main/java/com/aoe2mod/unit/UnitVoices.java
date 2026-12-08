@@ -74,6 +74,7 @@ public final class UnitVoices {
         }
         return switch (id) {
             case "summoner", "field_medic", "monk" -> EVOKER;
+            case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
             case "crossbowman", "mounted_crossbowman", "airship" -> PILLAGER;
             case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
             default -> VINDICATOR;                                                    // Raider, Axeman, kỵ binh, bộ binh còn lại

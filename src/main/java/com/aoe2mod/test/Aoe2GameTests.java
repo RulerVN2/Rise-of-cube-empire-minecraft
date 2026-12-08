@@ -1773,6 +1773,24 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v794: Windcaller (Illager, Shaman Hut): magic bolts that push the target back; Evoker already exists as the Summoner. */
+    @GameTest(template = EMPTY)
+    public static void windcallerRules(GameTestHelper h) {
+        var U = com.aoe2mod.economy.AreaKind.UNIVERSITY;
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("nomad").has("windcaller") && !com.aoe2mod.civ.Civ.byId("human").has("windcaller") && !com.aoe2mod.civ.Civ.byId("horde").has("windcaller") && !com.aoe2mod.civ.Civ.byId("nether").has("windcaller"), "Windcaller is Illager only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(U, "windcaller") != null && com.aoe2mod.economy.TrainRecipe.byId(U, "summoner") != null, "Shaman Hut trains Evoker (summoner) and Windcaller");
+        var st = com.aoe2mod.unit.Balance.of("windcaller");
+        h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.MAGIC && st.pop() == 3, "Balance Windcaller");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        var w = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.WINDCALLER).get(), new BlockPos(8, 1, 4));
+        w.adoptScenario(a, com.aoe2mod.civ.Civ.byId("nomad"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); w.setNoAi(true);
+        var target = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
+        target.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); target.setNoAi(true);
+        var arrow = w.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), w), w);
+        h.assertTrue(com.aoe2mod.event.StrayEvents.apply(arrow, target), "Windcaller bolts must push back");
+        h.succeed();
+    }
+
     /** v792: Stray Goat opens with the Strays research (Graveyard, Horde only, arrows slow) and the Brute's Blockbench models + textures ship with the mod. */
     @GameTest(template = EMPTY)
     public static void strayGoatAndChainhookBrute(GameTestHelper h) {

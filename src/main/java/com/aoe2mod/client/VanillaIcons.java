@@ -130,7 +130,7 @@ public final class VanillaIcons {
         NETHER_UNIT.put("blaze", new Badge(Items.BLAZE_SPAWN_EGG, Items.BLAZE_ROD));
         NETHER_UNIT.put("ghast", new Badge(Items.GHAST_SPAWN_EGG, Items.FIRE_CHARGE));
         NETHER_UNIT.put("magma_cube", new Badge(Items.MAGMA_CUBE_SPAWN_EGG, Items.MAGMA_BLOCK));
-        NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
+        NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING)); NOMAD_UNIT.put("windcaller", new Badge(Items.EVOKER_SPAWN_EGG, Items.FEATHER));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
         NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
         NOMAD_UNIT.put("crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
@@ -264,6 +264,7 @@ public final class VanillaIcons {
         FACE_NOMAD.put("crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));
         for (String u : new String[]{"summoner", "monk"}) FACE_NOMAD.put(u, vanilla("illager/evoker", Kind.VILLAGER, 64, 64, Items.TOTEM_OF_UNDYING));
+        FACE_NOMAD.put("windcaller", vanilla("illager/illusioner", Kind.VILLAGER, 64, 64, Items.FEATHER));   // v793
         for (String u : new String[]{"battering_ram", "capped_ram"})
             FACE_NOMAD.put(u, new Face(new ResourceLocation("minecraft", "textures/entity/illager/ravager.png"), Kind.RAVAGER, 128, 128, null));
         FACE_HORDE.put("villager", vanilla("zombie_villager/zombie_villager", Kind.VILLAGER, 64, 64, Items.IRON_HOE));
