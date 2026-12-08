@@ -3335,3 +3335,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v782 — Governor Center (Mill) no longer floats one block above the ground (NOT RUN IN GAME)
 - The v752 Mill source had its floor on y=1 (no foundation row), unlike the other Villager buildings, so the v779 re-cut model sat one step above the terrain. The cut model is now shifted down by 1 (floor on y=0, as in the old slim model). Same footprint, 539 blocks. Not checked in game: how the entrance meets the ground. Map Builder unchanged.
+
+## v783 — Villager buildings back to Reign of Nether's own structures (NOT RUN IN GAME)
+- Town Center, Lumber Camp, Mining Camp, Mill (Governor Center), University (Academy) and Keep are now RoN's `town_centre`, `stockpile_oak` (both camps), `market_villagers1`, `library` and `castle`, converted by `tools/import_ron_human.py`, with the Human frames updated (Town Center 11x11x11, camps 6x7x6, Mill 12x10x11, University 7x7x7; Keep frame unchanged). Watch Tower is already RoN's (v780). House, Barracks and Blacksmith keep the Nova models. Stable, Siege Workshop and Guard Tower keep the Nova models because RoN has no Villager structure for them. Not checked in game: placement on slopes (RoN floors sit at y=0, no foundation row), the Keep's 19-high castle inside the 20-high frame, and the 6x7x6 camps' drop-off area. Map Builder unchanged.
