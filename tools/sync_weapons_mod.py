@@ -278,7 +278,7 @@ def build(out):
     w(os.path.join(rdir, 'pack.mcmeta'), '{\n  "pack": {\n    "description": "AoE2 Weapons Only resources",\n    "pack_format": 15\n  }\n}\n')
     w(os.path.join(out, 'README.md'),
       '# AoE2 Weapons & Armor (mod id `aoe2weapons`)\n\nMod chỉ có **vũ khí, khiên và giáp nhuộm được của AoE2** từ Rise of Cubic Empire (%d món), không có lính / công trình. **Thư mục này được tự sinh** từ mod chính bằng '
-      '`python3 tools/sync_weapons_mod.py`; đừng sửa tay (trừ `tools/weapons_template/`).\n\nChạy thử: `cd weapons-mod && ../gradlew runClient`.\n' % len(ids))
+      '`python3 tools/sync_weapons_mod.py`; đừng sửa tay (trừ `tools/weapons_template/`).\n\nChạy thử: `cd weapons-mod && ../gradlew runClient`.\n\n## Credits\nAll third-party assets are listed in the main repository `CREDITS.md`. Notably: the Rocket Soldier weapon model "Rocket Luncher" by @wildgamer (Blockbench Workshop, CC BY; modified: converted, scaled), and MusketMod models / sounds (MIT, ewewukek).\n' % len(ids))
     return ids, missing, n_recipes, mounted, riding, (len(wids), n_shield, n_armor, n_layers)
 
 
