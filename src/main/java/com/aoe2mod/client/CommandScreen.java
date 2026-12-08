@@ -902,7 +902,7 @@ public class CommandScreen extends Screen {
         java.util.UUID me = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || (b.owner() != null && !b.owner().equals(me))) continue;
-            if (b.box().inflate(1.0D, 2.0D, 1.0D).contains(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D)) return b;
+            if (com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(1.0D, 2.0D, 1.0D).contains(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D)) return b;
         }
         return null;
     }
@@ -994,7 +994,7 @@ public class CommandScreen extends Screen {
         double bd = Double.MAX_VALUE;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || b.owner() == null || b.owner().equals(mc.player.getUUID())) continue;
-            var c = b.box().inflate(0.3D).clip(o, end);
+            var c = com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(0.3D).clip(o, end);
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
                 if (d < bd && d < blockDist + 2.0D) { bd = d; best = b; }
@@ -1319,7 +1319,7 @@ public class CommandScreen extends Screen {
         double bd = Double.MAX_VALUE;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (!b.site() || b.owner() == null || !b.owner().equals(mc.player.getUUID())) continue;
-            var c = b.box().inflate(0.6D).clip(o, end);
+            var c = com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(0.6D).clip(o, end);
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
                 if (d < bd && d < blockDist + 3.0D) { bd = d; best = b.core(); }
@@ -1342,7 +1342,7 @@ public class CommandScreen extends Screen {
         double bd = Double.MAX_VALUE;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || b.owner() == null) continue;
-            var c = b.box().inflate(0.4D).clip(o, end);
+            var c = com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(0.4D).clip(o, end);
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
                 if (d < bd) { bd = d; best = b.core(); }
@@ -1358,7 +1358,7 @@ public class CommandScreen extends Screen {
         double bd = Double.MAX_VALUE;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (b.site() || b.owner() == null || !b.owner().equals(mc.player.getUUID())) continue;
-            var c = b.box().inflate(0.4D).clip(o, end);
+            var c = com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(0.4D).clip(o, end);
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
                 if (d < bd) { bd = d; best = b.core(); }

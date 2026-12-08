@@ -3215,3 +3215,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Building.VARIANT_FRAMES: khung riêng cho human / nomad / horde (thay HORDE_FRAMES của v751). Khung chung trở lại cỡ v749 (TC 11x11, House 9x7...) cho Nether và các civ khác.
 - Bỏ Keep của Villager (giữ mẫu cũ) theo yêu cầu. Bỏ tools/horde_frames.py.
 - Chưa chạy trong game, chỉ CI. Cần xem: hướng cửa, móng đất, màu phe, AI xếp nhà, lính ra khỏi công trình.
+
+## v753 — Dễ bấm chọn công trình nhỏ
+- ClientHitboxes.pickBox: khung BẤM CHỌN công trình tối thiểu cao 6, rộng 8x8 quanh tâm (chỉ khi chọn / nhắm bằng chuột trong CommandScreen; va chạm, viền vẽ và hình dáng giữ nguyên). Chủ yếu giúp bộ Horde thấp (Bone Pit, Ritual Circle, Swamp Nest).
+- Bộ Horde giữ nguyên cỡ v752. Keep Villager vẫn chưa nhập (tech tree hiện chỉ dùng Watch Tower). Chưa chạy trong game, chỉ CI.
