@@ -43,7 +43,7 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 
 ## Breakwall Catapult / Grave Hauler (CC BY)
 - Original author: @yair, "Breakwall Catapult" on the Blockbench Workshop (published 9 Nov 2026, updated 20 Nov 2026), licence CC BY (https://creativecommons.org/licenses/by/4.0/). The Workshop page marks the model "AI-used" and "Original work".
-- Used: a derived variant, the "Grave Hauler" (bone spikes, skull and dark wood / purple palette added on the frame, wheels and boulder; same groups and animations idle / fire / roll), as the model of the Horde Corpse Wagon: `textures/entity/grave_hauler.png`, `client/GraveHaulerQuads.java` (generated), `client/GraveHaulerModel.java`. The variant was supplied by the project owner; sources kept in `tools/art_horde/grave_hauler/`.
+- Used: a derived variant, the "Grave Hauler" (bone spikes, skull and dark wood / purple palette added on the frame, wheels and boulder; same groups and animations idle / fire / roll), as the model of the Horde Corpse Wagon: `textures/entity/grave_hauler.png`, `client/GraveHaulerQuads.java` + `models/grave_hauler_quads.bin` (generated), `client/GraveHaulerModel.java`. The variant was supplied by the project owner; sources kept in `tools/art_horde/grave_hauler/`.
 - Modified: scaled to 0.30, converted by `tools/gen_grave_hauler.py` into directly drawn quads, animations reduced to wheel spin and one throwing swing (arm, bucket, winch, boulder hidden when thrown). The previous Corpse Wagon model (`CorpseWagon.java`, tools/art_horde/corpse_wagon_v2) is no longer used.
 
 ## Spartan Weaponry (Apache-2.0)

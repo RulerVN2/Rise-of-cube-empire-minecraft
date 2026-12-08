@@ -6,7 +6,7 @@ Conventions (checked against the model's own preview): BB space is y-up, front i
 Model space: x,z kept, y_model = 24 - y, everything scaled by S (BB px -> model px).
 Parts: frame (static body, parent of all others), whlR0/whlR1/whlL0/whlL1, winch, arm (parent of bucket), bucket (parent of boulder), boulder.
 Usage: gen_grave_hauler.py [--preview out.png]"""
-import json, math, os, shutil, sys
+import json, math, os, shutil, struct, sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,9 +82,11 @@ def main():
         return ("%g" % (0.0 if v == 0 else v)) + "F"
 
     arrays, pivots, count = {}, {}, {}
+    blob = bytearray()
     for k in order:
         pv = model(parts[k]["origin"]); pivots[k] = pv
         rows = []
+        vals_all = []
         for e in parts[k]["cubes"]:
             for pts, uvs, n in cube_quads(e):
                 vals = []
@@ -92,13 +94,17 @@ def main():
                     m = model(p) - pv
                     vals += [m[0], m[1], m[2], uv[0], uv[1]]
                 vals += [n[0], -n[1], n[2]]
-                rows.append("        " + ", ".join(fmt(t) for t in vals) + ",")
-        arrays[k] = "\n".join(rows); count[k] = len(rows)
+                rows.append(1); vals_all += vals
+        blob += struct.pack(">i", len(vals_all)) + struct.pack(">%df" % len(vals_all), *vals_all)
+        count[k] = len(rows)
 
     def const(name):
         return name.upper()
 
-    body = "".join(f"\n    static final float[] {const(k)} = {{\n{arrays[k]}\n    }};\n" for k in order)
+    body = "".join(f"    static final float[] {const(k)} = PARTS[{i}];\n" for i, k in enumerate(order))
+    BIN = os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "models", "grave_hauler_quads.bin")
+    os.makedirs(os.path.dirname(BIN), exist_ok=True)
+    open(BIN, "wb").write(bytes(blob))
     pv = "".join(f"    static final float[] PIVOT_{const(k)} = {{{fmt(pivots[k][0])}, {fmt(pivots[k][1])}, {fmt(pivots[k][2])}}};\n" for k in order)
     src = f'''package com.aoe2mod.client;
 
@@ -109,7 +115,24 @@ final class GraveHaulerQuads {{
     private GraveHaulerQuads() {{}}
 
     static final int TEX = {TEXSIZE};
-{pv}{body}}}
+{pv}
+    /** Dữ liệu quad nằm trong assets/aoe2/models/grave_hauler_quads.bin (JVM giới hạn 64 KB bytecode mỗi phương thức nên không nhúng thành mảng Java): với mỗi phần theo thứ tự {order}, int số float rồi các float (big-endian). */
+    private static final float[][] PARTS = load();
+
+    private static float[][] load() {{
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(GraveHaulerQuads.class.getResourceAsStream("/assets/aoe2/models/grave_hauler_quads.bin")))) {{
+            float[][] out = new float[{len(order)}][];
+            for (int i = 0; i < out.length; i++) {{
+                out[i] = new float[in.readInt()];
+                for (int j = 0; j < out[i].length; j++) out[i][j] = in.readFloat();
+            }}
+            return out;
+        }} catch (java.io.IOException | NullPointerException e) {{
+            throw new IllegalStateException("grave_hauler_quads.bin is missing or corrupt", e);
+        }}
+    }}
+
+{body}}}
 '''
     open(JAVA, "w", encoding="utf-8", newline="\n").write(src)
     shutil.copy(os.path.join(SRC, "grave_hauler.png"), TEX)

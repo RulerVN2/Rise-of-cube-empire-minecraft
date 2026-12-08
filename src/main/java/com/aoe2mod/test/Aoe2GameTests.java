@@ -1050,7 +1050,7 @@ public class Aoe2GameTests {
     /** v577: súng dùng model và tiếng của MusketMod. */
     @GameTest(template = EMPTY)
     public static void gunAssetsArePresent(GameTestHelper h) {
-        for (String f : new String[]{"sounds/musket_fire.ogg", "sounds/blunderbuss_fire.ogg", "textures/item/mm_musket.png", "textures/item/mm_blunderbuss.png", "models/item/mm_musket.json", "models/item/mm_blunderbuss.json", "models/item/rocket_launcher.json", "textures/entity/grave_hauler.png", "textures/item/rocket_launcher_0.png", "textures/item/rocket_launcher_5.png"})
+        for (String f : new String[]{"sounds/musket_fire.ogg", "sounds/blunderbuss_fire.ogg", "textures/item/mm_musket.png", "textures/item/mm_blunderbuss.png", "models/item/mm_musket.json", "models/item/mm_blunderbuss.json", "models/item/rocket_launcher.json", "textures/entity/grave_hauler.png", "models/grave_hauler_quads.bin", "textures/item/rocket_launcher_0.png", "textures/item/rocket_launcher_5.png"})
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/" + f) != null, "missing " + f);
         h.succeed();
     }
