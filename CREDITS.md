@@ -41,6 +41,11 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 - Used: the model and its six small textures as the weapon of the Rocket Soldier (Hand Cannoneer): `models/item/rocket_launcher.json`, `textures/item/rocket_launcher_0..5.png`; original kept in `tools/art_packs/bbmodel/`.
 - Modified: converted from Blockbench to a Minecraft item model (UV rescaled), scaled 1.2x and re-centred, display transforms added (`tools/import_bbmodel_item.py`). No other change to the cubes or textures.
 
+## Breakwall Catapult / Grave Hauler (CC BY)
+- Original author: @yair, "Breakwall Catapult" on the Blockbench Workshop (published 9 Nov 2026, updated 20 Nov 2026), licence CC BY (https://creativecommons.org/licenses/by/4.0/). The Workshop page marks the model "AI-used" and "Original work".
+- Used: a derived variant, the "Grave Hauler" (bone spikes, skull and dark wood / purple palette added on the frame, wheels and boulder; same groups and animations idle / fire / roll), as the model of the Horde Corpse Wagon: `textures/entity/grave_hauler.png`, `client/GraveHaulerQuads.java` (generated), `client/GraveHaulerModel.java`. The variant was supplied by the project owner; sources kept in `tools/art_horde/grave_hauler/`.
+- Modified: scaled to 0.30, converted by `tools/gen_grave_hauler.py` into directly drawn quads, animations reduced to wheel spin and one throwing swing (arm, bucket, winch, boulder hidden when thrown). The previous Corpse Wagon model (`CorpseWagon.java`, tools/art_horde/corpse_wagon_v2) is no longer used.
+
 ## Spartan Weaponry (Apache-2.0)
 - Source: https://github.com/Spartan-Weaponry (Spartan Weaponry mod, Modrinth / CurseForge page). Apache-2.0 license (full text in the original repository); modified: files renamed, attribution properties removed, moved into the `aoe2` namespace.
 - Used: the `stone_spear` texture (as `raider_spear`) and the `stone_battleaxe` texture (as `axeman_battleaxe`), plus the in-hand display transforms of the `spear` and `battleaxe` models.

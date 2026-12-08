@@ -3301,3 +3301,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Both are Nether-only (`Civ`): Human and Nomad lists exclude them, Horde never had them. Icons use the vanilla spawn eggs; the Strider face icon is a placeholder (square cut from the body texture).
 - Tests: `striderCrossesLava` (5-block lava strip), `marauderThirdHitStuns`, extended `netherUnitFrames`.
 - Not checked in game: Strider on real lava lakes / pathing back out of lava, whether the AI Nether builds either unit, Marauder size and stun feel, Strider model animation with the vanilla `StriderModel`, portraits. Map Builder unchanged.
+
+## v773 — Corpse Wagon uses the Grave Hauler model (NOT RUN IN GAME)
+- New model for the Horde Corpse Wagon: 243-cube "Grave Hauler" (variant of Breakwall Catapult by @yair, CC BY; see CREDITS.md, note: the original Workshop page is marked "AI-used"). `tools/gen_grave_hauler.py` turns the bbmodel into `GraveHaulerQuads.java` + `textures/entity/grave_hauler.png` (512x512); `GraveHaulerModel` / `GraveHaulerRenderer` draw it (wheels spin with distance, arm / bucket / winch swing on each shot, boulder hidden while throwing). A square team-colour ring is drawn under the wagon (the model has no cloth).
+- Checked offline: a software render of the rest pose matches the preview image of the bbmodel (geometry, rotation convention, UVs). The gen script has `--preview out.png`.
+- Not checked in game: size (scale 0.30 = about 2.3 blocks long, 1.5 wide; hitbox unchanged 1.5 x 1.6), swing direction and timing, wheel spin direction, lighting / normals, texture memory (512x512), ring colour. The old siege-model corpse wagon code is still in the repo, unused. The glowing lantern of the old model is gone.
