@@ -1287,20 +1287,53 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v771: Strider đi qua dải lava rộng 5 block tới đích bên kia mà không chết (miễn nhiễm lửa, đứng trên lava). */
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void striderCrossesLava(GameTestHelper h) {
+        floor(h);
+        for (int x = 8; x <= 12; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.LAVA);
+        com.aoe2mod.entity.AoeUnitEntity s = mover(h, com.aoe2mod.unit.UnitType.STRIDER, new BlockPos(3, 1, 12));
+        BlockPos abs = h.absolutePos(new BlockPos(18, 1, 12));
+        s.setRally(abs);
+        s.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
+        h.succeedWhen(() -> {
+            h.assertTrue(s.isAlive(), "the Strider died in lava");
+            h.assertTrue(s.getX() >= h.absolutePos(new BlockPos(14, 1, 12)).getX(), "the Strider did not cross the lava (x=" + s.getX() + ")");
+        });
+    }
+
+    /** v771: Marauder: đòn thứ 3 choáng (Slowness mạnh) và đẩy văng mục tiêu; hai đòn đầu thì không. */
+    @GameTest(template = EMPTY)
+    public static void marauderThirdHitStuns(GameTestHelper h) {
+        floor(h);
+        com.aoe2mod.entity.AoeUnitEntity m = mover(h, com.aoe2mod.unit.UnitType.MARAUDER, new BlockPos(4, 1, 4));
+        com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(5, 1, 4));
+        t.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        for (int i = 1; i <= 3; i++) {
+            t.invulnerableTime = 0;
+            m.doHurtTarget(t);
+            boolean stunned = t.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+            h.assertTrue(stunned == (i == 3), "hit " + i + ": stunned=" + stunned + " (only the 3rd hit may stun)");
+        }
+        h.succeed();
+    }
+
     /** v616 Nether (làm dở): phe chỉ có Portal (khung Town Center), Villager, Bridge...; mẫu Portal tải được và ô lõi để trống. */
     @GameTest(template = EMPTY)
     public static void netherUnitFrames(GameTestHelper h) {
-        String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube"};
+        String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube", "marauder", "strider"};
         for (String id : ids) {
             com.aoe2mod.unit.UnitType u = null;
             for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) u = x;
             h.assertTrue(u != null, "missing Nether unit " + id);
         }
-        for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "magma_cube"})
+        for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "marauder", "wither_skeleton", "blaze", "ghast", "magma_cube"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals(id)), "Military Portal must train " + id);
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal trains Grunt");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("strider")), "Central Portal trains Strider");
         com.aoe2mod.civ.Civ nn = com.aoe2mod.civ.Civ.byId("nether"), hh = com.aoe2mod.civ.Civ.byId("human"), oo = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(nn.has("portal_military") && nn.has("fortress") && nn.has("piglin_grunt") && !hh.has("piglin_grunt") && !oo.has("fortress") && !hh.has("portal_military"), "Nether-only buildings/units");
+        h.assertTrue(nn.has("marauder") && nn.has("strider") && !hh.has("marauder") && !hh.has("strider") && !oo.has("marauder") && !oo.has("strider") && !com.aoe2mod.civ.Civ.byId("horde").has("strider"), "Marauder and Strider are Nether-only");
         var nz = new net.minecraft.core.BlockPos(2, 2, 2);
         h.assertTrue(com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL) && com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.CENTRAL_PORTAL) && !com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL_MILITARY), "small Portal / Central Portal are exempt from the Nether ground requirement");
         h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), nn, com.aoe2mod.game.ScenarioData.syntheticOwner(1), com.aoe2mod.building.Building.PORTAL_MILITARY, h.absolutePos(nz).offset(5000, 0, 5000)))

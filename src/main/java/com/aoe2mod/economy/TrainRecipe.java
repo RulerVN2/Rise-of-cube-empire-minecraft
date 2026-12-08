@@ -18,14 +18,14 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     }
 
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
-            new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("piglin_grunt"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
+            new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("piglin_grunt"), b("strider"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
             b("wolf"), b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
             b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
-            b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
+            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"));      // v770: Creeper chuyển sang Siege Workshop (Dungeon) của Horde, cùng Corpse Wagon

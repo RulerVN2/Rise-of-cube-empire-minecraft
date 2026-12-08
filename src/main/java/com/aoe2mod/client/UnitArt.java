@@ -108,6 +108,7 @@ public final class UnitArt {
         String uid = e.getUnit().id;
         if (uid.equals("piglin_grunt") || uid.equals("piglin_headhunter") || uid.equals("piglin_marksman")) a = new Art("vanilla_piglin", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin.png"));   // v623
         if (uid.equals("piglin_brute")) a = new Art("vanilla_piglin_brute", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin_brute.png"));
+        if (uid.equals("marauder")) a = new Art("vanilla_marauder", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin_brute.png"));   // v771: Marauder uses the Brute frame, bigger (see AoeUnitRenderer)
         a = knightSkin(e, civ, a);
         return a != null && frameOk(a.frame()) ? a : null;
     }

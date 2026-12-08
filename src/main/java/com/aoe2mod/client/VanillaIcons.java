@@ -121,6 +121,8 @@ public final class VanillaIcons {
         NETHER_UNIT.put("piglin_headhunter", new Badge(Items.PIGLIN_SPAWN_EGG, Items.TRIDENT));
         NETHER_UNIT.put("piglin_marksman", new Badge(Items.PIGLIN_SPAWN_EGG, Items.CROSSBOW));
         NETHER_UNIT.put("piglin_brute", new Badge(Items.PIGLIN_BRUTE_SPAWN_EGG, Items.GOLDEN_AXE));
+        NETHER_UNIT.put("marauder", new Badge(Items.PIGLIN_BRUTE_SPAWN_EGG, Items.IRON_AXE));
+        NETHER_UNIT.put("strider", new Badge(Items.STRIDER_SPAWN_EGG, Items.WARPED_FUNGUS_ON_A_STICK));
         NETHER_UNIT.put("hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.CRIMSON_FUNGUS));
         NETHER_UNIT.put("hoglin_rider", new Badge(Items.HOGLIN_SPAWN_EGG, Items.SADDLE));
         NETHER_UNIT.put("wither_skeleton", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.STONE_SWORD));
@@ -236,6 +238,8 @@ public final class VanillaIcons {
         FACE_NETHER.put("piglin_headhunter", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.TRIDENT));
         FACE_NETHER.put("piglin_marksman", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.CROSSBOW));
         FACE_NETHER.put("piglin_brute", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.GOLDEN_AXE));
+        FACE_NETHER.put("marauder", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.IRON_AXE));
+        FACE_NETHER.put("strider", vanilla("strider/strider", Kind.CUBE, 64, 128, Items.WARPED_FUNGUS_ON_A_STICK));
         FACE_NETHER.put("hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.CRIMSON_FUNGUS));
         FACE_NETHER.put("hoglin_rider", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.SADDLE));
         FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));

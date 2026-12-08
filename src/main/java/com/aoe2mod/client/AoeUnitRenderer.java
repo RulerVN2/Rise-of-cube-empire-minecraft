@@ -134,7 +134,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
     /** Trong chế độ RTS đơn vị to hơn một chút để dễ chọn / điều khiển (như RoN). */
     @Override
     protected void scale(AoeUnitEntity entity, com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTick) {
-        float k = "zombie_brute".equals(entity.getUnit().id) ? 1.25F : 1.0F;       // v583: Brute to hơn lính thường
+        float k = "zombie_brute".equals(entity.getUnit().id) ? 1.25F : "marauder".equals(entity.getUnit().id) ? 1.2F : 1.0F;       // v583: Brute to hơn lính thường
         if (RtsCamera.active) k *= 1.2F;
         if (k != 1.0F) poseStack.scale(k, k, k);
     }

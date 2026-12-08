@@ -38,6 +38,9 @@ public enum UnitType {
     WITHER_SKELETON("wither_skeleton", "minecraft:stone_sword", null, "", Style.NONE, 34D, 0.28D, 0, 0D, 0F, 0F, 0x1C1C1C, 0xE8E4D4, false, "", 0.7F, 2.4F, 0, 0, 0F, 0F, 0F, "infantry"),
     BLAZE("blaze", "", null, "", Style.CANNON, 24D, 0.28D, 16, 2.6D, 2.6F, 3F, 0xF5A300, 0xE8E4D4, false, "", 0.6F, 1.8F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     GHAST("ghast", "", null, "", Style.CANNON, 50D, 0.16D, 24, 7.0D, 3.6F, 2F, 0xF2F2F2, 0xE8E4D4, false, "", 4.0F, 4.0F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
+    // v771: RoN Marauder (Military Portal) and Strider (Central Portal, walks on lava)
+    MARAUDER("marauder", "minecraft:iron_axe", null, "", Style.NONE, 100D, 0.26D, 0, 0D, 0F, 0F, 0xA03C1E, 0xE8E4D4, false, "", 0.8F, 2.2F, 0, 0, 0F, 0F, 0F, "infantry"),
+    STRIDER("strider", "", null, "", Style.NONE, 30D, 0.32D, 0, 0.5D, 0F, 0F, 0xA83A2A, 0xE8E4D4, false, "", 0.9F, 1.7F, 0, 0, 0F, 0F, 0F, "scout", "lava_walker"),
     MAGMA_CUBE("magma_cube", "", null, "", Style.NONE, 45D, 0.22D, 0, 0D, 0F, 0F, 0x3A1A10, 0xE8E4D4, false, "", 1.2F, 1.2F, 0, 0, 0F, 0F, 0F, "infantry"),
     PHANTOM("phantom", "", null, "", Style.NONE, 14D, 0.38D, 0, 2.0D, 0F, 0F, 0x43518A, 0x88FF00, false, "", 1.0F, 0.6F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),

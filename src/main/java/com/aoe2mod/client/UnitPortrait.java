@@ -312,7 +312,8 @@ public final class UnitPortrait {
             case "blaze" -> new int[]{-10, -5};                                // Blaze
             case "ghast" -> new int[]{-118, -37};                              // Ghast
             case "hoglin", "hoglin_rider" -> new int[]{-18, -18};              // Hoglin
-            case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman" -> new int[]{-6, 0};   // GruntUnit / BruteUnit / HeadhunterUnit
+            case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman", "marauder" -> new int[]{-6, 0};
+            case "strider" -> new int[]{-6, -8};   // GruntUnit / BruteUnit / HeadhunterUnit
             case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
             case "llama", "camel_rider" -> new int[]{-6, -10};                 // gần nhất: Horse
             case "battering_ram", "mangonel", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" ->      // v728: không có trong RoN: chân đặt ở 50/60 ô (cả xe vừa khung), cỡ như Ravager

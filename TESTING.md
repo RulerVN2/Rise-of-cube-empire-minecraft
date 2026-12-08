@@ -3294,3 +3294,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Hand Cannoneer / Rocket Soldier weapon model: `hand_cannoneer_cannon.json` now parents `aoe2:item/rocket_launcher` (6 cubes, 6 textures from the CC BY model by @wildgamer, see CREDITS.md) instead of the MusketMod blunderbuss. Converter: `tools/import_bbmodel_item.py`.
 - Not checked in game: barrel direction in the hand (display values copied from the old `human_rocket_launcher`: rotation y 90, scale 0.55; muzzle assumed at +x), size, whether the red/white tip faces forward. Shot sound is still `blunderbuss_fire`. The Workshop page link was not given, so CREDITS names the page only. Map Builder unchanged.
 - v771 CI note: the first run failed only at the "weapons mod in sync" step; fixed by running `tools/sync_weapons_mod.py` (the weapons-mod copy now ships the Rocket Luncher files and its README carries the credit).
+
+## v772 — Nether gets Marauder and Strider (from RoN; NOT RUN IN GAME)
+- **Marauder** (Military Portal, Age 2): 100 HP, 5.3 damage every 2.5 s, heavy armour, pop 4, 40 s, 230 gold + 70 wood. Every 3rd hit stuns the target 1.5 s and knocks it back (as RoN). Uses the Piglin Brute model and skin, scaled 1.2x (no RoN model ported yet). RoN's Bloodlust ability and its Bastion requirement are NOT implemented.
+- **Strider** (Central Portal, Age 0): 30 HP, speed 0.32, 50 gold, 15 s, pop 1, almost no attack, fire-immune, stands and walks on lava (`LavaNavigation`, `canStandOnFluid`, lava malus 0). Vanilla Strider model and texture. RoN's "right-click to switch to Baby Hoglin" is NOT implemented.
+- Both are Nether-only (`Civ`): Human and Nomad lists exclude them, Horde never had them. Icons use the vanilla spawn eggs; the Strider face icon is a placeholder (square cut from the body texture).
+- Tests: `striderCrossesLava` (5-block lava strip), `marauderThirdHitStuns`, extended `netherUnitFrames`.
+- Not checked in game: Strider on real lava lakes / pathing back out of lava, whether the AI Nether builds either unit, Marauder size and stun feel, Strider model animation with the vanilla `StriderModel`, portraits. Map Builder unchanged.

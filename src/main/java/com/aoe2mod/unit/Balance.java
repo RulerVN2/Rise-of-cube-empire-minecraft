@@ -91,6 +91,8 @@ public final class Balance {
         s("wither_skeleton", 140, 30, 2, 28, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
         s("blaze", 150, 50, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
         s("ghast", 220, 120, 4, 48, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
+        s("marauder", 230, 70, 4, 40, 2, 100, 0.26, Atk.NORMAL, 5.3, 50, 0, Arm.HEAVY, 3);       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
+        s("strider", 50, 0, 1, 15, 0, 30, 0.32, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);          // RoN Strider: cheap fast scout, walks on lava
         s("magma_cube", 110, 60, 2, 26, 2, 45, 0.22, Atk.NORMAL, 3.4, 30, 0, Arm.HEAVY, 2);
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được
         s("cave_spider", 105, 15, 2, 22, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn

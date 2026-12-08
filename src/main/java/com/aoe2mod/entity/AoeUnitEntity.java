@@ -150,7 +150,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
         UnitType u = getUnit();
-        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : new UnitNavigation(this, level);      // v734: bản vá RoN
+        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : u != null && u.tags.contains("lava_walker") ? new LavaNavigation(this, level) : new UnitNavigation(this, level);      // v734: bản vá RoN
     }
 
     public UnitType getUnit() {
@@ -984,6 +984,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit) meleeHits++;
+        if (hit && getUnit().id.equals("marauder") && target instanceof LivingEntity stunned && meleeHits % 3 == 0) {     // v771: RoN Marauder: mỗi đòn thứ 3 choáng 1,5 giây và đẩy văng mục tiêu
+            stunned.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+            double dx = stunned.getX() - getX(), dz = stunned.getZ() - getZ();
+            stunned.knockback(0.9D, -dx, -dz);
+            playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 0.5F, 1.4F);
+        }
         if (hit && target instanceof LivingEntity maimed && (getUnit().id.equals("axeman") || getUnit().id.equals("raider")) && ownerHasTech("maiming"))
             maimed.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, com.aoe2mod.tech.MilTech.MAIMING_TICKS, 0));   // Maiming (Nomad): làm chậm
         if (hit && getUnit().id.equals("highlander") && target instanceof LivingEntity victim && ++highlanderHits % 3 == 0) {
@@ -1089,6 +1095,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!isAirUnit() && (!getUnit().isSiege() || com.aoe2mod.building.Garrison.ramCapacity(getUnit().id) == 0)) this.goalSelector.addGoal(0, new com.aoe2mod.entity.goal.GarrisonGoal(this));
         if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
         avoidWater(this);
+        if (isLavaWalker()) allowLava(this);            // v771: Strider
         if (!isAirUnit()) this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         }
         if (getUnit().tags.contains("monk")) {
@@ -1182,6 +1189,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public void tick() {
         super.tick();
+        if (isLavaWalker()) tickLavaWalk();
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)
         if (getVehicle() instanceof LivingEntity v) {
@@ -1271,6 +1279,30 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
      * Kỵ binh có ngựa ngay khi spawn: ngựa đã thuần hoá, có yên (và giáp ngựa theo đơn vị), thuộc về chủ.
      * Khi cưỡi, getNavigation() của Mob tự trả về navigation của ngựa nên mọi goal điều khiển được ngựa.
      */
+    /** v771: Strider (tag "lava_walker") đứng và đi được trên lava, miễn nhiễm lửa, như Strider vanilla / RoN. */
+    public boolean isLavaWalker() { return getUnit() != null && getUnit().tags.contains("lava_walker"); }
+
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) { return isLavaWalker() && fluid.is(net.minecraft.tags.FluidTags.LAVA); }
+
+    @Override
+    public boolean fireImmune() { return isLavaWalker() || super.fireImmune(); }
+
+    /** Cho đường đi qua lava / lửa (đảo lại phần avoidWater cho lửa). */
+    public static void allowLava(net.minecraft.world.entity.Mob mob) {
+        mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.LAVA, 0.0F);
+        mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.DANGER_FIRE, 0.0F);
+        mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.DAMAGE_FIRE, 0.0F);
+    }
+
+    /** Như Strider.tick() vanilla: đang ở trong lava thì nổi lên mặt (đứng trên mặt lava), chìm sâu thì được đẩy lên. */
+    private void tickLavaWalk() {
+        if (!isInLava()) return;
+        net.minecraft.world.phys.shapes.CollisionContext ctx = net.minecraft.world.phys.shapes.CollisionContext.of(this);
+        if (ctx.isAbove(net.minecraft.world.level.block.LiquidBlock.STABLE_SHAPE, blockPosition(), true) && !level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.LAVA)) this.setOnGround(true);
+        else this.setDeltaMovement(this.getDeltaMovement().scale(0.5D).add(0.0D, 0.05D, 0.0D));
+    }
+
     /** Đơn vị trên bộ không bao giờ chọn đường đi qua nước (chỉ bơi nếu bị đẩy xuống). */
     public static void avoidWater(net.minecraft.world.entity.Mob mob) {
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.WATER, -1.0F);
