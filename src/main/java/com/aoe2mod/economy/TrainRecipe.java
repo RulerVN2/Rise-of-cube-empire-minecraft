@@ -21,7 +21,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("piglin_grunt"), b("strider"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
             b("wolf"), b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
-            b("axeman"), b("raider"), b("crossbowman"), b("summoner"),            // Nomad
+            b("axeman"), b("raider"), b("crossbowman"),            // Nomad (v789: Summoner ở Shaman Hut)
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
@@ -32,6 +32,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"), b("llama"), b("camel_rider"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
+    /** v789: Illager: Shaman Hut (University) huấn luyện Summoner (trước ở War Camp). RoN Evoker chưa có trong mod, Summoner là bản thay thế. */
+    public static final List<TrainRecipe> UNIVERSITY = List.of(b("summoner"));
     /** v788: Iron Golem của Villager luyện ở Blacksmith (trước ở Siege Workshop). */
     public static final List<TrainRecipe> BLACKSMITH = List.of(b("iron_golem"));
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
@@ -49,6 +51,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
             case BLACKSMITH -> BLACKSMITH;
+            case UNIVERSITY -> UNIVERSITY;
             default -> List.of();
         };
     }

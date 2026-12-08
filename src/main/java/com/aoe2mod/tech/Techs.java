@@ -116,7 +116,6 @@ public final class Techs {
         // Castle chung (v124; giá/thời gian theo aoe2techtree data.json, Age nhớ theo AoE2 DE, CHƯA kiểm chứng): Byzantines thiếu Sappers
         
         // University (giá/thời gian theo aoe2techtree data.json; Age và tech tiên quyết nhớ theo AoE2 DE, CHƯA kiểm chứng)
-        univ("fortified_wall", 2, 200, 100, 0, 50, null);        // data.json: 200F 100W, 50s; mở Fortified Wall, thay Stone Wall trong menu xây
         // v425 Hải quân (University; giá nhớ theo AoE2 DE, CHƯA kiểm chứng)
         // Market đã bỏ (v565): không còn công nghệ thương mại
         // Monastery (giá/thời gian theo aoe2techtree data.json; hiệu ứng thu nhỏ cho Minecraft, xem MonkTech)

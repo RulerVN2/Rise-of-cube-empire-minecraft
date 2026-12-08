@@ -1259,8 +1259,12 @@ public class Aoe2GameTests {
             h.assertTrue(!ho.has(id), "Horde must not have " + id);
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BLACKSMITH, "iron_golem") != null, "missing Iron Golem recipe at the Blacksmith");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") == null, "Iron Golem must no longer be trained at the Siege Workshop");
-        for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner"})
+        for (String id : new String[]{"swordman", "axeman", "field_medic"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "missing recipe " + id);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.UNIVERSITY, "summoner") != null, "Summoner is trained at the Shaman Hut (University)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "summoner") == null, "Summoner is no longer trained at the Barracks");
+        h.assertTrue(com.aoe2mod.tech.Techs.byId("fortified_wall") == null, "Fortified Wall is gone");
+        h.assertTrue(!com.aoe2mod.civ.Civ.byId("human").has("fortified_wall") && !com.aoe2mod.civ.Civ.byId("nomad").has("fortified_wall"), "no civ builds the Fortified Wall");
         var golem = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(4, 1, 4));
         h.assertTrue(golem.getBbHeight() > 2.5F, "Iron Golem must be large: " + golem.getBbHeight());
         h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem must hit hard");
