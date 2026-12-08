@@ -140,6 +140,8 @@ DROP_PROPS = {"decorated_pot": {"cracked"}}                  # thuộc tính có
 def to_1201(st):
     base, sep, props = st.partition("[")
     n = base.replace("minecraft:", "")
+    if n == "crafter": return "minecraft:crafting_table"                      # v752: crafter có từ 1.21
+    if n.endswith("lightning_rod") and n != "lightning_rod": n = "lightning_rod"   # cột thu lôi ôxy hoá / phủ sáp có từ 1.21.9
     if n.endswith("copper_trapdoor"): n = "iron_trapdoor"
     elif n.endswith("copper_door"): n = "iron_door"
     elif n.endswith("copper_grate") or n.endswith("chiseled_copper") or n.endswith("copper_bulb"):
