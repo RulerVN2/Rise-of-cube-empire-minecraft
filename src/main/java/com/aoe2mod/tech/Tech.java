@@ -13,6 +13,7 @@ public record Tech(String id, AreaKind building, int minAge, int food, int wood,
         wood += food + stone;   // v548: không còn đá
         food = 0;
         stone = 0;
+        minAge = 0;             // v791: đã bỏ hệ Age: mọi công nghệ không đòi Age
     }
 
     public boolean isAge() { return toAge > 0; }

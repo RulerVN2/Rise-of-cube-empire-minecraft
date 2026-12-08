@@ -9,6 +9,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         wood += food + stone;   // v548: không còn đá
         food = 0;
         stone = 0;
+        minAge = 0;             // v791: đã bỏ hệ Age: mọi món luyện được ngay (chỉ còn đòi công trình / nghiên cứu)
     }
 
     /** v540: giá / thời gian / đời lấy từ bảng cân bằng (unit/Balance). */

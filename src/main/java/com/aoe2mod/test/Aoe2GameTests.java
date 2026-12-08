@@ -1016,8 +1016,8 @@ public class Aoe2GameTests {
     /** Công nghệ mới của Human / Nomad: mỗi tech có thật, tên lang đủ, Human và Nomad không thấy tech của nhau, hiệu ứng cộng đúng. */
     @GameTest(template = EMPTY)
     public static void newTechTreeIsConsistent(GameTestHelper h) {
-        String[] human = {"village_age", "kingdom_age", "blades", "plating", "gunpowder", "heavy_satchels", "civil_guard", "rapid_training", "reinforced_frame", "siege_ordnance"};
-        String[] nomad = {"raiders_camp_age", "warhorde_age", "honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs", "quick_charge", "maiming", "multishot"};
+        String[] human = {"blades", "plating", "gunpowder", "heavy_satchels", "civil_guard", "rapid_training", "reinforced_frame", "siege_ordnance"};
+        String[] nomad = {"honed_axes", "hide_armor", "bolt_tips", "swift_legs", "tent_expansion", "beast_plating", "fire_pots", "plunder", "light_packs", "quick_charge", "maiming", "multishot"};
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         for (String t : human) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "missing Human tech " + t);
@@ -1032,7 +1032,7 @@ public class Aoe2GameTests {
         java.util.Set<String> qc = java.util.Set.of("quick_charge");
         h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge must give +15% crossbow fire rate");
         h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge must not affect Axeman");
-        for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "old tech remains: " + old);
+        for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age", "village_age", "kingdom_age", "raiders_camp_age", "warhorde_age", "rite_of_the_swarm", "rite_of_the_blight", "hellfire_age", "infernal_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "old tech remains: " + old);
         java.util.Set<String> have = java.util.Set.of("sharpened_axes", "deep_picks", "heavy_satchels", "swift_legs");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, have) - 1.25D) < 1e-6, "Sharpened Axes must give +25% wood");
         h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(have) == 45, "Heavy Satchels must give +50% carry capacity");
@@ -1161,7 +1161,7 @@ public class Aoe2GameTests {
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(horde != null && !horde.playable, "Horde must exist and not yet be randomly playable");
-        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "university", "husks", "strays", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing"})
+        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "university", "husks", "strays", "rotwood_axes", "bone_housing"})
             h.assertTrue(horde.has(id), "Horde is missing " + id);
         for (String id : new String[]{"stable", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde must not have " + id);
@@ -1364,7 +1364,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL) && com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.CENTRAL_PORTAL) && !com.aoe2mod.game.NetherZone.exempt(com.aoe2mod.building.Building.PORTAL_MILITARY), "small Portal / Central Portal are exempt from the Nether ground requirement");
         h.assertTrue("nether_zone".equals(com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), nn, com.aoe2mod.game.ScenarioData.syntheticOwner(1), com.aoe2mod.building.Building.PORTAL_MILITARY, h.absolutePos(nz).offset(5000, 0, 5000)))
                 && com.aoe2mod.game.NetherZone.rule(h.getLevel().getServer(), hh, null, com.aoe2mod.building.Building.BARRACKS, h.absolutePos(nz)) == null, "Nether ground rule applies only to the Nether faction");
-        for (String tid : new String[]{"hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing"}) {
+        for (String tid : new String[]{"charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing"}) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(tid) != null && nn.has(tid) && !hh.has(tid) && !oo.has(tid), "tech Nether " + tid);
         }
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of())
@@ -1764,7 +1764,7 @@ public class Aoe2GameTests {
         h.assertTrue(n.has("dark_tower") && !com.aoe2mod.civ.Civ.byId("human").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("nomad").has("dark_tower") && !com.aoe2mod.civ.Civ.byId("horde").has("dark_tower"), "Dark Tower is Nether only");
         h.assertTrue(B.width == 11 && B.height == 18 && B.depth == 11 && B.core == com.aoe2mod.economy.AreaKind.DARK_TOWER && B.core.defends(), "Dark Tower size / type");
         h.assertTrue(com.aoe2mod.building.Garrison.capacity(B.core) == 5 && com.aoe2mod.building.Garrison.playerEnterable(B.core), "garrison of 5");
-        h.assertTrue(com.aoe2mod.building.BuildingHealth.class != null && com.aoe2mod.tech.Techs.buildingAge(B.core) == 1, "Dark Tower build age");
+        h.assertTrue(com.aoe2mod.building.BuildingHealth.class != null, "Dark Tower build age");
         var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), B, "nether");
         h.assertTrue(t.entries.size() > 500, "Dark Tower template failed to load: " + t.entries.size());
         for (var e : t.entries) h.assertTrue(!(e.x() == 5 && e.y() == 0 && e.z() == 5), "core cell (5,0,5) must be empty");

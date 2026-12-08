@@ -190,7 +190,6 @@ public class TrainScreen extends Screen {
         g.fill(left, top, left + W, top + h, 0xFF3B2C1A);
         g.fill(left + 4, top + 4, left + W - 4, top + 22, 0xFF2A1E10);
         g.drawCenteredString(font, title, left + W / 2, top + 9, 0xFFE9C46A);
-        g.drawString(font, Component.translatable("gui.aoe2.age.tag", ageName(ClientTech.age)), left + W - 90, top + 9, 0xFFB08A3C, false);
         int qTop = top + 30 + ((entries + 1) / 2) * 22 + 4;
         g.drawString(font, Component.translatable("gui.aoe2.train.queue", queue.size(), OWNED_MAX),
                 left + 10, qTop, 0xFFC9B79C, false);

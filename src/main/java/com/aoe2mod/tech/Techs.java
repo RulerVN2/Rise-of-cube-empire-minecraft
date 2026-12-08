@@ -56,12 +56,6 @@ public final class Techs {
 
     static {
         // Lên cấp (3 cấp: Hamlet/Village/Kingdom cho Human, Wanderers/Raiders' Camp/Warhorde cho Nomad). Chỉ dùng gỗ và vàng.
-        age("village_age", 0, 1, 0, 300, 100, 60);
-        age("kingdom_age", 1, 2, 0, 600, 300, 90);
-        age("raiders_camp_age", 0, 1, 0, 250, 100, 60);
-        age("warhorde_age", 1, 2, 0, 550, 300, 90);
-        age("rite_of_the_swarm", 0, 1, 0, 275, 100, 60);          // The Horde: Tier 2
-        age("rite_of_the_blight", 1, 2, 0, 550, 300, 90);         // The Horde: Tier 3
         // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
         eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 100, 50, 30, null);
         eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 100, 75, 30, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
@@ -82,8 +76,6 @@ public final class Techs {
         mil(AreaKind.UNIVERSITY, "strays", 1, 0, 250, 150, 120, null);                  // RoN Strays: mở Stray ở Graveyard
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 150, 50, 40, null);          // +10 dân số (như Tent Expansion)
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
-        age("hellfire_age", 0, 1, 0, 275, 100, 60);
-        age("infernal_age", 1, 2, 0, 550, 300, 90);
         eco(AreaKind.PORTAL, "charred_axes", 0, 0, 100, 50, 30, null);          // Zombified Piglin chặt gỗ +25%
         eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 100, 75, 30, null);          // Zombified Piglin đào vàng +25%
         mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 150, 100, 45, null);        // mở Hoglin Rider
@@ -161,15 +153,9 @@ public final class Techs {
     }
 
     /** Age tối thiểu để xây công trình (0 Dark ... 3 Imperial). */
+    /** v791: đã bỏ hệ Age (như RoN: mở đồ bằng công trình và nghiên cứu); luôn 0, giữ hàm cho mã cũ. */
     public static int buildingAge(AreaKind k) {
-        return switch (k) {
-            case STABLE, BLACKSMITH, MARKET, CRYPT, SWAMP_NEST, UNIVERSITY -> 1;      // v790: University (Ritual Circle của Horde nghiên cứu Husk / Stray) mở từ Age 1
-            case SIEGE_WORKSHOP, GUARD_TOWER -> 2;
-            case WATCH_TOWER, DARK_TOWER, STONE_WALL, STONE_GATE, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE -> 1;
-            case FORTIFIED_WALL -> 2;
-            case KEEP, FORTRESS -> 2;
-            default -> 0;
-        };
+        return 0;
     }
 
     /** Công trình (đã xây xong) phải có trước, theo cây công nghệ AoE2 (nhớ theo DE, chưa kiểm chứng); null nếu không cần. */

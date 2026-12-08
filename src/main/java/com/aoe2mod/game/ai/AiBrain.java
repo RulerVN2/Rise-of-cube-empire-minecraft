@@ -532,34 +532,12 @@ public final class AiBrain {
 
     // ------------------------------------------------------------------ nghiên cứu
     private boolean savingForAge(MinecraftServer server, int villagers) {
-        int age = PlayerTechData.get(server).age(id);
-        return age == 0 && villagers >= level.age1Villagers() || age == 1 && villagers >= level.age2Villagers();
+        return false;                                  // v791: đã bỏ hệ Age, không còn gom tiền lên đời
     }
 
     private void research(MinecraftServer server, @Nullable Civ civ, int age, Map<String, Integer> have, List<VillagerUnit> vils,
                           List<OwnedBlockEntity> mine, long secs, long now) {
         PlayerTechData td = PlayerTechData.get(server);
-        // 1) lên đời
-        if (age < 2) {
-            int needV = age == 0 ? level.age1Villagers() : level.age2Villagers();
-            int needT = age == 0 ? level.age1MinSec() : level.age2MinSec();
-            if (vils.size() >= needV && secs >= needT) {
-                boolean queued = false;
-                for (OwnedBlockEntity be : mine) for (String q : be.getQueue()) { Tech qt = QueueItems.tech(q); if (qt != null && qt.isAge()) queued = true; }
-                if (queued) return;
-                if (Techs.hasBuildings(have, age + 1)) {
-                    for (Tech t : Techs.ALL) {
-                        if (!t.isAge() || t.toAge() != age + 1 || civ != null && !civ.has(t.id())) continue;
-                        for (OwnedBlockEntity be : mine) {
-                            if (be.getKind() != AreaKind.TOWN_CENTER) continue;
-                            if (be.enqueueFor(server, id, Techs.PREFIX + t.id()) == null) { note("age " + t.id()); return; }
-                        }
-                    }
-                    return;                                                        // đủ điều kiện nhưng thiếu tiền: để dành tiền lên đời
-                }
-                // chưa đủ công trình: cứ nghiên cứu / xây tiếp (thứ tự xây sẽ thêm công trình đời trước)
-            }
-        }
         if (now - lastResearch < level.researchGapSec() * 20L) return;
         // 2) công nghệ thường: kinh tế trước, quân sự sau (Easy: chỉ kinh tế)
         Tech pick = null;
