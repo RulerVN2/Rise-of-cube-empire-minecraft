@@ -3322,3 +3322,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v778 — Corpse Wagon icon = the 3D Zombie Head item (NOT RUN IN GAME)
 - Removed the flat-face override of v776/v777: the Corpse Wagon icon is back to the vanilla Zombie Head item (the isometric green head, `VanillaIcons.SIEGE_ITEM`), which is what the unit icon code already used before v776. If the in-game icon is still something else in some menu (spawn egg, summon card, train queue), that menu uses another code path and needs a separate fix. Map Builder unchanged.
+
+## v779 — Villager buildings re-shrunk without losing blocks; Watch Tower back to the RoN-scale model (NOT RUN IN GAME)
+- Town Center, House, Mill, Barracks, Stable, Academy (University), War Workshop and Blacksmith are rebuilt from the full-size v752 models (`ron36` Pack3) with `tools/cut_lines.py`: whole repeated rows/columns/floors are removed (mirrored pairs on X and Z, cheapest first, outer walls never removed) instead of the V2/V4 slimmed schematics that dropped single blocks. Same footprints as before, so the frames are unchanged; they keep 20-45% more blocks (e.g. Mill 386 -> 540, Academy 326 -> 461).
+- Villager Watch Tower is the v752 model again (375 blocks, 7x13x7). Guard Tower, Keep, Lumber/Mining Camp unchanged. Not checked in game: how the cut buildings look (roof rhythm, doors). Map Builder unchanged.
