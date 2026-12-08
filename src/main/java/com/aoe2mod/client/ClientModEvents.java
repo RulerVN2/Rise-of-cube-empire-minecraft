@@ -87,6 +87,7 @@ public class ClientModEvents {
             else if (unit.id.equals("gyrodyne")) event.registerEntityRenderer(type.get(), GyrodyneRenderer::new);         // v605: không quân Human
             else if (unit.id.equals("corpse_wagon")) event.registerEntityRenderer(type.get(), GraveHaulerRenderer::new);   // v773: Grave Hauler (CC BY, @yair), thay model cũ
             else if (unit.id.equals("zombie_brute")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new ChainhookBruteModel(), "chainhook_brute", 0.8F, 1.0F, false));   // v792: Chainhook Brute (CC BY, @yair)
+            else if (unit.id.equals("gilded_tusker")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new GildedTuskerModel(), "gilded_tusker", 0.9F, 1.2F, true));   // v797: Gilded Tusker (CC BY, @yair)
             else if (unit.id.equals("wizard")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new WizardModel(), "wizard", 0.62F, 0.5F, false));   // v795: Wizard NPC (CC BY, @phillay)
             else if (unit.id.equals("stray_goat")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new StrayGoatModel(), "stray_goat", 0.9F, 0.8F, true));   // v792: Stray Goat (CC BY, @elma_taburlas)
             else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));

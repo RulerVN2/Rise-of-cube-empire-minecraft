@@ -1773,6 +1773,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v797: Gilded Tusker (Nether ballista, Military Portal): Nether only, siege, model + texture ship with the mod. */
+    @GameTest(template = EMPTY)
+    public static void gildedTuskerRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("nether").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("human").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("nomad").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("horde").has("gilded_tusker"), "Gilded Tusker is Nether only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "gilded_tusker") != null, "Military Portal trains the Gilded Tusker");
+        var st = com.aoe2mod.unit.Balance.of("gilded_tusker");
+        h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.SIEGE, "Balance Gilded Tusker");
+        h.assertTrue(com.aoe2mod.unit.UnitType.GILDED_TUSKER.isSiege(), "Gilded Tusker is siege");
+        h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/gilded_tusker.json") != null && Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/gilded_tusker.png") != null, "missing Gilded Tusker model or texture");
+        h.assertTrue(h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GILDED_TUSKER).get(), new BlockPos(8, 1, 4)) != null, "Gilded Tusker spawns");
+        h.succeed();
+    }
+
     /** v795: Wizard (Villager caster, Academy): Human only, ranged magic, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void wizardRules(GameTestHelper h) {

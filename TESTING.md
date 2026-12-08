@@ -3397,3 +3397,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Dispel (`AoeUnitEntity.wizardDispel`): every 2 s the Wizard removes all harmful effects (poison, slowness, wither, weakness...) and extinguishes fire on itself and on allied units / villagers within 7 blocks (happy-villager sparkles, cast sound). Helpful effects stay. Strays' slow, Cave Spider poison and Witch drain are cleansed too, so the Wizard counters the Horde's status effects.
 - To check in game: bolt shows flames and burns, burning ticks do not look too strong against low-HP units, cleanse sparkles appear on poisoned/slowed allies, Strays' slow gets removed fast.
 - `wizardRules` now also tests the cleanse.
+
+## v797 — Gilded Tusker (Nether ballista) (NOT RUN IN GAME)
+- New Nether siege unit from the "Stormbolt Ballista" model by @yair (Piglin version supplied by you). Trained at the Military Portal: 280 gold + 120 wood, pop 3, 45 s, 40 HP, range 26, direct-fire siege bolts (same code as the old Scorpion path in `SiegeAttackGoal`), hits units and buildings. Nether only.
+- Clips: loaded_idle at rest, roll_out while moving, aim when it has a target, loose on each shot. wind_back (reload) is not wired.
+- To check in game: model size (0.9 scale, hitbox 1.8 x 1.6), which way the bolt points, wheels turning, bolt hits buildings, Military Portal shows the card with its (placeholder Piglin face) icon, death tips the cart over.
+- New game test `gildedTuskerRules`.

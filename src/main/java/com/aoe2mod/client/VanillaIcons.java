@@ -128,7 +128,7 @@ public final class VanillaIcons {
         NETHER_UNIT.put("hoglin_rider", new Badge(Items.HOGLIN_SPAWN_EGG, Items.SADDLE));
         NETHER_UNIT.put("wither_skeleton", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.STONE_SWORD));
         NETHER_UNIT.put("blaze", new Badge(Items.BLAZE_SPAWN_EGG, Items.BLAZE_ROD));
-        NETHER_UNIT.put("ghast", new Badge(Items.GHAST_SPAWN_EGG, Items.FIRE_CHARGE));
+        NETHER_UNIT.put("ghast", new Badge(Items.GHAST_SPAWN_EGG, Items.FIRE_CHARGE)); NETHER_UNIT.put("gilded_tusker", new Badge(Items.PIGLIN_SPAWN_EGG, Items.CROSSBOW));
         NETHER_UNIT.put("magma_cube", new Badge(Items.MAGMA_CUBE_SPAWN_EGG, Items.MAGMA_BLOCK));
         NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING)); NOMAD_UNIT.put("windcaller", new Badge(Items.EVOKER_SPAWN_EGG, Items.FEATHER));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
@@ -246,6 +246,7 @@ public final class VanillaIcons {
         FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));
         FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
         FACE_NETHER.put("magma_cube", vanilla("slime/magmacube", Kind.MAGMA, 64, 32, Items.MAGMA_BLOCK));   // v635
+        FACE_NETHER.put("gilded_tusker", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.CROSSBOW));   // v797 placeholder
         FACE_NETHER.put("ghast", vanilla("ghast/ghast", Kind.GHAST, 64, 32, Items.FIRE_CHARGE));
         // v640: cả ba phe còn lại cũng cắt mặt thẳng từ skin vanilla (như Nether), phân biệt lính bằng huy hiệu vật phẩm
         FACE_HUMAN.put("villager", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_AXE));

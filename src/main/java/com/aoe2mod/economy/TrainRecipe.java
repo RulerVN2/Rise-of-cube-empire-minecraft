@@ -26,7 +26,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("stray_goat"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
-            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
+            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"), b("gilded_tusker"));
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"));      // v770: Creeper chuyển sang Siege Workshop (Dungeon) của Horde, cùng Corpse Wagon

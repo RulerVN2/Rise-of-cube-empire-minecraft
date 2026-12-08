@@ -1,0 +1,5 @@
+GILDED TUSKER – STORMBOLT BALLISTA
+Mở Gilded_Tusker.bbmodel bằng Blockbench. Texture 128 × 128 đã nhúng sẵn; PNG rời để chỉnh thêm.
+Giữ định dạng và nhóm chuyển động gốc, gồm loaded_idle, wind_back, loose, aim và roll_out.
+Preview tĩnh render từ chính model. Chưa chạy hoạt họa trong Blockbench hoặc xuất sang game.
+Tham chiếu: https://github.com/SoLegendary/reignofnether và https://minecraft.wiki/w/Bastion_remnants
