@@ -3403,3 +3403,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Clips: loaded_idle at rest, roll_out while moving, aim when it has a target, loose on each shot. wind_back (reload) is not wired.
 - To check in game: model size (0.9 scale, hitbox 1.8 x 1.6), which way the bolt points, wheels turning, bolt hits buildings, Military Portal shows the card with its (placeholder Piglin face) icon, death tips the cart over.
 - New game test `gildedTuskerRules`.
+
+## v798 — Unit icons no longer magenta; Governor Center back to the RoN model (NOT RUN IN GAME)
+- Icons: a unit of another civ (Nether Piglins / Hoglin / Ghast / Blaze / Marauder..., Horde units, Nomad units) in a mixed selection now uses its own face (`VanillaIcons.face` also searches the Nether table). If a unit still has no icon file, `UnitStats.drawIcon` draws its weapon item (or an iron sword) instead of the missing-texture square. Log showed missing `textures/gui/unit/<id>.png` for wither_skeleton, strider, piglin_*, phantom, marauder, magma_cube, hoglin(_rider), gilded_tusker, ghast, blaze, elf_warden, elf_ranger.
+- Governor Center (Mill) is back to the v784 model, RoN `market_villagers1` with frame 12x10x11 (the Nova cut from v782/v785 had the floor problem). University keeps the Nova cut. Map Builder unchanged.
+- To check in game: select a mixed army, no magenta squares; Governor Center sits flat on the ground.

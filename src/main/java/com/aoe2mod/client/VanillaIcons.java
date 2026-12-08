@@ -368,11 +368,11 @@ public final class VanillaIcons {
 
     private static Face face(String unitId) {
         String civ = com.aoe2mod.tech.ClientTech.civ;
-        if ("nether".equals(civ)) return FACE_NETHER.get(unitId);
-        Map<String, Face> own = "nomad".equals(civ) ? FACE_NOMAD : "horde".equals(civ) ? FACE_HORDE : FACE_HUMAN;
+        Map<String, Face> own = "nether".equals(civ) ? FACE_NETHER : "nomad".equals(civ) ? FACE_NOMAD : "horde".equals(civ) ? FACE_HORDE : FACE_HUMAN;
         Face f = own.get(unitId);
         if (f != null) return f;
-        for (Map<String, Face> m : java.util.List.of(FACE_HUMAN, FACE_NOMAD, FACE_HORDE)) if (m != own && !unitId.equals("villager") && m.containsKey(unitId)) return m.get(unitId);
+        // v798: a unit of another civ (mixed armies in a test map / spectating) still gets its own face, not the missing-texture square
+        for (Map<String, Face> m : java.util.List.of(FACE_HUMAN, FACE_NOMAD, FACE_HORDE, FACE_NETHER)) if (m != own && !unitId.equals("villager") && m.containsKey(unitId)) return m.get(unitId);
         return null;
     }
 

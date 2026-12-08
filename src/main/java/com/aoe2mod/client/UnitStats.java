@@ -186,7 +186,19 @@ public final class UnitStats {
         if (!id.startsWith("tech/") && VanillaIcons.drawUnit(g, id, x, y, size)) return;                 // v523: icon đơn vị Human / Nomad lấy từ vật phẩm vanilla
         if (id.startsWith("tech/") && VanillaIcons.drawTech(g, id.substring(5), x, y, size)) return;   // v514: công nghệ Human/Nomad dùng vật phẩm vanilla
         String path = id.startsWith("tech/") ? "textures/gui/" + id + ".png" : "textures/gui/unit/" + id + ".png";
-        g.blit(new ResourceLocation("aoe2", path), x, y, size, size, 0, 0, 32, 32, 32, 32);
+        ResourceLocation tex = new ResourceLocation("aoe2", path);
+        if (!id.startsWith("tech/") && !hasTexture(tex)) {                                      // v798: no icon file: weapon item (or sword) instead of the magenta missing-texture square
+            ItemStack st = iconOfUnit(id);
+            VanillaIcons.item(g, st.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.IRON_SWORD) : st, x, y, size, 0.0F);
+            return;
+        }
+        g.blit(tex, x, y, size, size, 0, 0, 32, 32, 32, 32);
+    }
+
+    private static final java.util.Map<ResourceLocation, Boolean> TEX_OK = new java.util.HashMap<>();
+
+    private static boolean hasTexture(ResourceLocation tex) {
+        return TEX_OK.computeIfAbsent(tex, t -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
     }
 
     /** Có biểu tượng pixel cho công nghệ này không (mọi công nghệ trong Techs đều có). */
