@@ -91,6 +91,7 @@ Khung và skin Piglin / Zombified Piglin là tài nguyên vanilla của Mojang S
 ## Dark Tower (Nether)
 - Mẫu Dark Wizard Tower (Nether) 11x18x11 (.schem) do chủ dự án gửi; tên tác giả và license CHƯA xác nhận, cần bổ sung. Khối nether_portal trong mẫu được đổi thành kính tím. Cơ chế (công trình phòng thủ có garrison, tên gốc Bastion) lấy cảm hứng từ Reign of Nether.
 
-## Bộ công trình Pack1-3 (Illager, The Horde, Villager) — v750
+## Bộ công trình Pack1-3 (Illager, The Horde, Villager) — v750 / v752
+- v752: bản thu theo tỉ lệ RoN "RoN_36_Cong_Trinh" (36 file .schem dựng từ Pack1-3, do chủ dự án gửi) nằm ở `tools/art_packs/ron36/`, nhập bằng `tools/import_ron36.py`. Bộ này tham chiếu kích thước mẫu NBT của Reign of Nether nhưng không chứa khối hay file nào của RoN.
 - `tools/art_packs/Pack1.schem` (Illager), `Pack2.schem` (The Horde), `Pack3.schem` (Villager): file WorldEdit (.schem v3) do chủ dự án gửi; tác giả / nhà bán: **Nova Studio** (chủ dự án đã mua gói). Chủ dự án xác nhận được dùng tự do (theo lời chủ dự án; chưa có văn bản điều khoản đính kèm).
 - Nhập bằng `tools/import_packs.py`: chỉ bỏ đất / cỏ thừa quanh chân và nền bê tông trưng bày, có thể xoay 90°, đổi len / thảm / cờ màu sang blue_* để nhận màu phe, kính tím sang kính hồng. Không vẽ lại hay sửa hình dạng công trình.

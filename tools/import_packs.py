@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""v750: nhập 3 bộ công trình (tools/art_packs/Pack1-3.schem, Sponge v3 / WorldEdit) cho Illager, The Horde, Villager.
+"""(Cũ, thay bởi tools/import_ron36.py từ v752 — chạy lại sẽ ghi đè mẫu v752.)
+v750: nhập 3 bộ công trình (tools/art_packs/Pack1-3.schem, Sponge v3 / WorldEdit) cho Illager, The Horde, Villager.
 
 Dùng:  python3 tools/import_packs.py            -> in kế hoạch (khung, phần bị cắt) rồi ghi data/aoe2/buildings/<slot>_<civ>.json
        python3 tools/import_packs.py --dry      -> chỉ in kế hoạch

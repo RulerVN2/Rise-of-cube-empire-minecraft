@@ -1,0 +1,37 @@
+﻿Phe,STT_anh,Cong_trinh,File_nguon,Hop_goc_XYZ_min_max_trong_pack,Goc_X,Goc_Y,Goc_Z,Moi_X,Moi_Y,Moi_Z,Giam_dien_tich_XZ_phan_tram,Block_goc,Block_moi,Block_entity_moi,Xu_ly,Chi_tiet,Mau_RoN_tham_chieu,Mau_RoN_XYZ,File
+Nomad,1,Great Tent,Pack1.schem,"6,0,87 / 32,14,110",27,15,24,13,10,13,73.9,1447,482,0,Thu kiến trúc,"Thu vòm lều quanh cột giữa, giữ hai lối vào",town_centre,11x9x11,Nomad/01_Great_Tent.schem
+Nomad,2,Tent,Pack1.schem,"21,0,57 / 34,6,71",14,7,15,8,7,7,73.3,425,199,0,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,villager_house,7x7x5,Nomad/02_Tent.schem
+Nomad,3,Storage Pit,Pack1.schem,"23,0,44 / 36,6,56",14,7,13,8,7,8,64.8,337,225,13,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,stockpile_oak,6x5x6,Nomad/03_Storage_Pit.schem
+Nomad,4,Loot Market,Pack1.schem,"23,0,26 / 36,7,41",14,8,16,10,8,9,59.8,401,324,18,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,market_piglins1,10x10x11,Nomad/04_Loot_Market.schem
+Nomad,5,War Camp,Pack1.schem,"51,0,92 / 65,7,106",15,8,15,11,8,9,56.0,533,294,2,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,barracks,10x7x8,Nomad/05_War_Camp.schem
+Nomad,6,Beast Pen,Pack1.schem,"53,0,71 / 65,6,85",13,7,15,9,7,10,53.8,370,231,6,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,hoglin_stables,10x5x8,Nomad/06_Beast_Pen.schem
+Nomad,7,Shaman Hut,Pack1.schem,"54,0,56 / 67,8,71",14,9,16,9,9,9,63.8,462,274,10,Thu kiến trúc,Thu thân lều; giữ vòm sáng và đèn linh hồn,altar_of_darkness,8x8x8,Nomad/07_Shaman_Hut.schem
+Nomad,8,Siege Camp,Pack1.schem,"59,0,42 / 69,7,56",11,8,15,9,8,9,50.9,341,280,9,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,laboratory,10x8x8,Nomad/08_Siege_Camp.schem
+Nomad,9,Forge Tent,Pack1.schem,"66,0,98 / 78,8,110",13,9,13,9,9,9,52.1,318,257,9,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,blacksmith,10x8x8,Nomad/09_Forge_Tent.schem
+Nomad,10,Outpost I,Pack1.schem,"68,0,83 / 81,13,97",14,14,15,7,13,7,76.7,747,266,28,Thu kiến trúc,"Giữ lõi thang và thu riêng sàn, diềm mái",watchtower,5x12x5,Nomad/10_Outpost_I.schem
+Nomad,11,Outpost II,Pack1.schem,"65,0,65 / 80,16,79",16,17,15,9,16,9,66.2,858,448,67,Thu kiến trúc,"Giữ lõi thang và thu riêng sàn, diềm mái",bastion,9x11x9,Nomad/11_Outpost_II.schem
+Nomad,12,Outpost III,Pack1.schem,"70,0,45 / 87,18,57",18,19,13,11,18,9,57.7,1147,600,58,Thu kiến trúc,"Giữ lõi thang và thu riêng sàn, diềm mái",fortress,11x18x11,Nomad/12_Outpost_III.schem
+Horde,1,Hollow Hall,Pack2.schem,"15,1,47 / 28,9,60",14,9,14,11,9,11,38.3,471,342,8,Thu kiến trúc,Thu các vòng thân cây và giữ lối vào,mausoleum,10x13x10,Horde/01_Hollow_Hall.schem
+Horde,2,Bone House,Pack2.schem,"22,1,36 / 27,8,42",6,8,7,6,8,7,0.0,136,136,0,Nguyên mẫu,Giữ nguyên từng block công trình,haunted_house,7x7x5,Horde/02_Bone_House.schem
+Horde,3,Rot Depot,Pack2.schem,"22,1,26 / 28,7,32",7,7,7,7,7,7,0.0,166,166,0,Nguyên mẫu,Giữ nguyên từng block công trình,stockpile_spruce,6x5x6,Horde/03_Rot_Depot.schem
+Horde,4,Witch Hut,Pack2.schem,"21,1,14 / 30,10,22",10,10,9,10,10,9,0.0,268,268,8,Nguyên mẫu,Giữ nguyên từng block công trình,haunted_house,7x7x5,Horde/04_Witch_Hut.schem
+Horde,5,Brew Station,Pack2.schem,"37,1,49 / 41,6,57",5,6,9,5,6,9,0.0,142,142,0,Nguyên mẫu,Giữ nguyên từng block công trình,laboratory,10x8x8,Horde/05_Brew_Station.schem
+Horde,6,Bone Pit,Pack2.schem,"36,1,38 / 41,4,44",6,4,7,6,4,7,0.0,88,88,0,Nguyên mẫu,Giữ nguyên từng block công trình,boneyard,8x7x8,Horde/06_Bone_Pit.schem
+Horde,7,Crypt,Pack2.schem,"33,0,24 / 44,7,34",12,8,11,9,8,9,38.6,287,272,0,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,mausoleum,10x13x10,Horde/07_Crypt.schem
+Horde,8,Swamp Nest,Pack2.schem,"37,1,5 / 49,3,19",13,3,15,9,4,9,58.5,185,198,0,Thu kiến trúc,Thu bờ ao và giữ nước trong lòng ao,slime_pit,9x6x9,Horde/08_Swamp_Nest.schem
+Horde,9,Spider Den,Pack2.schem,"45,0,49 / 53,4,59",9,5,11,9,5,9,18.2,179,160,0,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,spider_lair,8x5x8,Horde/09_Spider_Den.schem
+Horde,10,Blight Forge,Pack2.schem,"47,0,40 / 54,5,46",8,6,7,8,6,7,0.0,169,169,3,Nguyên mẫu,Giữ nguyên từng block công trình,blacksmith,10x8x8,Horde/10_Blight_Forge.schem
+Horde,11,Ritual Circle,Pack2.schem,"47,0,29 / 56,3,37",10,4,9,9,4,9,10.0,110,109,0,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,altar_of_darkness,8x8x8,Horde/11_Ritual_Circle.schem
+Horde,12,Graveyard,Pack2.schem,"53,0,15 / 61,4,24",9,5,10,8,5,8,28.9,113,106,0,Chỉ gọt nền,Giữ nguyên kiến trúc; gọt viền đất,graveyard,8x4x8,Horde/12_Graveyard.schem
+Human,1,Town Center,Pack3.schem,"21,0,212 / 33,14,238",13,15,27,11,15,13,59.3,847,539,34,Thu kiến trúc,"Giữ cụm chuông, hai mái hiên và các biển gốc",town_centre,11x9x11,Human/01_Town_Center.schem
+Human,2,Farm House,Pack3.schem,"19,0,241 / 35,10,256",17,11,16,10,11,10,63.2,653,373,23,Thu kiến trúc,"Thu sân; chuyển các cụm hoa, giữ mái và ống khói",villager_house,7x7x5,Human/02_Farm_House.schem
+Human,3,Storage Pit,Pack3.schem,"24,0,180 / 38,7,195",15,8,16,9,8,9,66.2,422,281,4,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,stockpile_oak,6x5x6,Human/03_Storage_Pit.schem
+Human,4,Governor Center,Pack3.schem,"16,1,112 / 37,22,141",22,22,30,13,15,13,74.4,2506,714,53,Thu kiến trúc,"Dựng lại hai lớp mái dốc, giữ vòm và tám đèn gốc",town_centre,11x9x11,Human/04_Governor_Center.schem
+Human,5,Barrack,Pack3.schem,"21,0,162 / 34,9,180",14,10,19,11,10,11,54.5,610,417,13,Thu kiến trúc,"Thu nhịp nhà, giữ sân tập và bia bắn",barracks,10x7x8,Human/05_Barrack.schem
+Human,6,Stable,Pack3.schem,"22,0,144 / 37,7,160",16,8,17,9,8,11,63.6,499,327,0,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,hoglin_stables,10x5x8,Human/06_Stable.schem
+Human,7,Academy,Pack3.schem,"22,0,196 / 36,13,211",15,14,16,9,14,11,58.8,718,556,29,Thu kiến trúc,"Giữ mặt kính, kệ sách, bục đọc và ống khói",library,7x5x7,Human/07_Academy.schem
+Human,8,War Workshop,Pack3.schem,"23,0,97 / 34,8,111",12,9,15,9,9,11,45.0,501,379,11,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,laboratory,10x8x8,Human/08_War_Workshop.schem
+Human,9,Blacksmith,Pack3.schem,"24,0,79 / 38,10,94",15,11,16,10,11,9,62.5,510,343,6,Thu kiến trúc,Thu các nhịp lặp; giữ hai đầu và đồ nghề,blacksmith,10x8x8,Human/09_Blacksmith.schem
+Human,10,Watch Tower,Pack3.schem,"25,0,63 / 36,14,76",12,15,14,7,13,7,70.8,517,374,0,Thu kiến trúc,Giữ nguyên bề ngang vọng lâu trên; thu bệ chân,watchtower,5x12x5,Human/10_Watch_Tower.schem
+Human,11,Guard Tower,Pack3.schem,"25,0,49 / 36,14,60",12,15,12,7,14,7,66.0,496,374,0,Thu kiến trúc,Giữ nguyên bề ngang vọng lâu trên; thu bệ chân,bastion,9x11x9,Human/11_Guard_Tower.schem
+Human,12,Keep,Pack3.schem,"17,0,29 / 35,18,49",19,19,21,13,17,13,57.6,1762,1065,44,Thu kiến trúc,"Giữ bốn tháp góc, các lò lửa, chòi trung tâm và vòm cổng",castle,11x17x11,Human/12_Keep.schem

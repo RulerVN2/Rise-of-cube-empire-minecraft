@@ -1,0 +1,33 @@
+36 CÔNG TRÌNH MINECRAFT • TỈ LỆ REIGN OF NETHER
+=================================================
+
+Bắt đầu từ đây
+- Human/, Nomad/, Horde/: mỗi thư mục có 12 schematic WorldEdit, đánh số theo từng ảnh từ trái sang phải, từ trên xuống dưới. Hai Storage Pit là hai thiết kế riêng, nằm trong hai thư mục phe.
+- Preview/: ba bảng so sánh ảnh trước và sau dựng từ chính block trong schematic. Mỗi cặp dùng cùng góc và tỉ lệ pixel/block. Màu và vật liệu trong ảnh được minh họa giản lược; hình thực tế tùy texture pack và ánh sáng trong game.
+- Kich_thuoc_36.csv: vị trí mẫu trong pack gốc, kích thước trước/sau, phần trăm giảm diện tích trên mặt đất, số block và mẫu RoN tham chiếu. Kích thước luôn ghi X ngang × Y cao × Z sâu, tính cả nền riêng, mái đua và bậc cửa; không tính mặt bàn bê tông trưng bày.
+- Ba thư mục phe giữ vật liệu của file đầu vào: Sponge v3 / Minecraft DataVersion 4556. Nếu bạn chạy mod trên Java 1.20.1, hãy dùng hướng dẫn ngay bên dưới.
+
+Nếu dùng đúng Minecraft Java 1.20.1
+1. Giải nén TOÀN BỘ ZIP vào một thư mục. Công cụ chuyển đổi dùng Python 3.8 trở lên, chạy offline, không cần pip.
+2. Windows: bấm đúp Tao_ban_RoN_1_20_1.cmd. macOS/Linux: chạy python3 Cong_cu/cho_1_20_1.py từ thư mục này.
+3. Dùng các file trong RoN_MC_1_20_1/Human, Nomad, Horde vừa xuất. Ba thư mục gốc không bị thay đổi.
+4. Công cụ viết Sponge v2 / DataVersion 3465, giữ nguyên tọa độ và hình khối. Vật liệu có sau 1.20.1 được đổi sang loại có cùng hình dạng: ví dụ tường tuff → tường andesite, bậc gạch tuff → bậc gạch đá, cửa đồng ôxy hóa → cửa gỗ warped. Các block đổi tên như short_grass và iron_chain dùng tên cũ. Crafter thành crafting table; vật chứa bên trong bình gốm mới không có bản tương đương ở 1.20.1. Các biển chữ và sách trong giá sách được chuyển sang định dạng cũ. Tổng cộng 346/11.778 vị trí đổi tên hoặc thuộc tính block; không thêm hoặc bỏ vị trí nào so với bản chính.
+
+Dán bằng WorldEdit
+Đặt file (hoặc cả thư mục phe) vào thư mục schematics của WorldEdit. Ví dụ nếu giữ cây thư mục Human:
+  //schem load Human/01_Town_Center
+  //paste -a
+Điểm đặt là góc dưới của khung giới hạn, các trục giữ cùng hướng như pack nguồn. Chọn cao độ theo đáy nền của mẫu. -a bỏ qua không khí; nếu có cây/đất thừa ở chỗ đáng lẽ trống, hãy dọn khu đất trước. Đây là file xây dựng, chưa bao gồm định nghĩa công trình, giá tài nguyên hay mã đăng ký công trình cho mod.
+
+Quyết định thu kích thước
+Nguồn: Pack1.schem (Nomad), Pack2.schem (Horde), Pack3.schem (Human). Bố cục và tên gọi đối chiếu với ba ảnh; chi tiết và bảng vật liệu xuất phát từ pack thật. Bản nào vốn không có mảng cờ xanh như trong ảnh thì giữ trang trí nguồn.
+Đối chiếu 32 mẫu NBT RoN tại commit 25c5082ed3d242224ec8e9330bd99695be1d179b trên nhánh 1.20.1-dev:
+https://github.com/SoLegendary/reignofnether/tree/25c5082ed3d242224ec8e9330bd99695be1d179b/src/main/resources/assets/reignofnether/structures
+Đây là khoảng tỉ lệ theo vai trò, không ép mọi mẫu bằng đúng kích thước một công trình của mod.
+- 24 mẫu: thu phần kiến trúc. Rút nhịp mái, khoảng giữa các cột hoặc chiều dài sân; làm riêng các bộ phận như vọng lâu, tháp góc và cửa vòm.
+- 6 mẫu: chỉ gọt phần nền; các block phía trên giữ nguyên. 6 mẫu khác giữ nguyên toàn bộ công trình sau khi tách nền trưng bày.
+- Keep giữ đủ bốn cụm lò lửa (9 campfire mỗi góc), chòi giữa và vòm cổng. Town Center giữ chuông, đèn và ba biển chữ ở mái hiên. Governor Center làm lại nếp mái ở tỉ lệ mới quanh vòm bảy block, giữ tám đèn.
+- Ao Swamp Nest thu từ 13×15 xuống 9×9 trên mặt đất. Chiều cao file tăng 1 do có lớp đất lót dưới nước thay cho bàn bê tông, đủ để ao giữ nước khi dán riêng.
+- Không co đồng loạt từng voxel. Các hoa văn lặp trên mái hay lan can ở mẫu thu lớn có ít nhịp hơn so với nguồn.
+
+Kiểm tra: đã giải mã độc lập 36 schematic sau khi ghi, so sánh toàn bộ vị trí, block state, kích thước, palette và dữ liệu block entity. Đã kiểm tra các nửa giường/cửa/rương đôi, giá đỡ, lối đi chính được thu, và thử xuất/đọc lại cả bộ cho 1.20.1. Chưa chạy thử trực tiếp trong Minecraft.

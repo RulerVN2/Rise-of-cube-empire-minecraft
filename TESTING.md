@@ -3209,3 +3209,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mẫu Horde (Pack2) cắt sát hộp bao bằng tools/horde_frames.py (chạy sau import_packs.py); Building.HORDE_FRAMES giữ khung riêng của Horde (Barracks 6x6x7, House 6x9x7, TC 14x10x14...). Phe khác giữ khung v750.
 - Building.w/h/d(variant) và các hàm BuildingPlacement / BuildingHitbox / BuildingExits nhận thêm tham số bộ kiến trúc; OwnedBlockEntity lưu BuildingVariant để gỡ hitbox đúng khung; ConstructionSite dùng variant của chủ.
 - Thời gian xây của công trình Horde thấp ngắn hơn (số tầng ít hơn). Chưa chạy trong game, chỉ CI. Cần xem: đặt / xây / phá công trình Horde, hitbox, AI Horde xếp nhà, lính ra khỏi Barracks.
+
+## v752 — Bộ 36 công trình tỉ lệ RoN
+- Nhập tools/art_packs/ron36 (Human / Nomad / Horde, mỗi phe 12 file, đã thu sẵn theo tỉ lệ RoN) bằng tools/import_ron36.py: chuyển nguyên khối, lớp đất y=0 thành móng y=-1, không cắt / xoay thêm.
+- Building.VARIANT_FRAMES: khung riêng cho human / nomad / horde (thay HORDE_FRAMES của v751). Khung chung trở lại cỡ v749 (TC 11x11, House 9x7...) cho Nether và các civ khác.
+- Bỏ Keep của Villager (giữ mẫu cũ) theo yêu cầu. Bỏ tools/horde_frames.py.
+- Chưa chạy trong game, chỉ CI. Cần xem: hướng cửa, móng đất, màu phe, AI xếp nhà, lính ra khỏi công trình.
