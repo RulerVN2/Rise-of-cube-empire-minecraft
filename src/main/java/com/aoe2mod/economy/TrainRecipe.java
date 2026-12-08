@@ -32,7 +32,9 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"), b("llama"), b("camel_rider"));
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
-    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("iron_golem"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
+    /** v788: Iron Golem của Villager luyện ở Blacksmith (trước ở Siege Workshop). */
+    public static final List<TrainRecipe> BLACKSMITH = List.of(b("iron_golem"));
+    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {
@@ -46,6 +48,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case SWAMP_NEST -> SWAMP_NEST;
             case MARKET -> MARKET;
             case SIEGE_WORKSHOP -> SIEGE_WORKSHOP;
+            case BLACKSMITH -> BLACKSMITH;
             default -> List.of();
         };
     }
