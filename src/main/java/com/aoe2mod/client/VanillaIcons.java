@@ -268,7 +268,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("villager", vanilla("zombie_villager/zombie_villager", Kind.VILLAGER, 64, 64, Items.IRON_HOE));
         FACE_HORDE.put("zombie", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));
         FACE_HORDE.put("husk", vanilla("zombie/husk", Kind.HUMANOID, 64, 64, null));
-        FACE_HORDE.put("corpse_wagon", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, Items.ROTTEN_FLESH));   // v776: icon Corpse Wagon = mặt Zombie (như Zombie) + huy hiệu thịt thối
+        FACE_HORDE.put("corpse_wagon", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));   // v777: icon Corpse Wagon = mặt Zombie cắt từ skin, không huy hiệu (như icon Creeper)
         FACE_HORDE.put("skeleton_archer", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, Items.BOW));
         FACE_HORDE.put("zombie_brute", new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/zombie_brute.png"), Kind.HUMANOID, 64, 64, Items.IRON_AXE));
         FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));

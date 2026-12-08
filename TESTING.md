@@ -3316,3 +3316,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v776 — Corpse Wagon icon = Zombie head (NOT RUN IN GAME)
 - `VanillaIcons.FACE_HORDE["corpse_wagon"]` now cuts the face from the vanilla Zombie skin (same as the Zombie unit) with a rotten-flesh badge to tell them apart. Before, it fell back to the Zombie Head item. Only the unit icon changed (train menu / queue / command card); the selection portrait still renders the 3D model, the spawn egg and summon card are untouched. Not checked in game: whether the badge is readable at small sizes. Map Builder unchanged.
+
+## v777 — Corpse Wagon icon without badge (NOT RUN IN GAME)
+- The Corpse Wagon icon is the plain Zombie face cut from the vanilla skin, with no item badge, the same way the Creeper icon is a plain face (v776 had a rotten-flesh badge). It now looks identical to the Zombie unit icon; the two are trained in different buildings (Barracks vs Siege Workshop). Map Builder unchanged.
