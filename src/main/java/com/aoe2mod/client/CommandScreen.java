@@ -1797,14 +1797,14 @@ public class CommandScreen extends Screen {
                 BlockPos p = new BlockPos(cx, y, cz);
                 if (!seen.add(((long) cx << 32) ^ (cz & 0xFFFFFFFFL))) continue;
                 RtsPlacement.wall.add(p);
-                RtsPlacement.wallOk.add(BuildingPlacement.check(mc.level, p, b, Rotation.NONE) == null);
+                RtsPlacement.wallOk.add(BuildingPlacement.check(mc.level, p, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)), Rotation.NONE) == null);
             }
             RtsPlacement.origin = RtsPlacement.wall.isEmpty() ? null : RtsPlacement.wall.get(RtsPlacement.wall.size() - 1);
             RtsPlacement.ok = RtsPlacement.wallOkCount() > 0;
             return;
         }
         RtsPlacement.origin = origin;
-        RtsPlacement.ok = faceOk && BuildingPlacement.check(mc.level, origin, b, Rotation.values()[RtsPlacement.rot]) == null;
+        RtsPlacement.ok = faceOk && BuildingPlacement.check(mc.level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)), Rotation.values()[RtsPlacement.rot]) == null;
     }
 
     /** Ô chỉ số gọn kiểu RoN: biểu tượng + số trong hộp nhỏ; rê chuột vào hiện tên chỉ số. */

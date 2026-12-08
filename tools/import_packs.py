@@ -9,6 +9,7 @@ Cách làm:
 - Mỗi pack là nhiều công trình đặt trên nền bê tông trắng / xám (y=0). Tách theo cột có khối (bỏ đất / cỏ, bỏ y=0), mỗi cụm lớn
   là một công trình; cụm nhỏ (đèn, cột, thùng) gần đó (<= 3 ô) gộp vào.
 - "Thân nhà" = cột có khối từ độ cao 3 trở lên. Đồ trang trí thấp ở rìa được cắt dần cho vừa khung, không bao giờ cắt vào thân nhà.
+- (v751) Mẫu Horde sau đó được cắt sát bằng tools/horde_frames.py, khung riêng nằm trong Building.HORDE_FRAMES.
 - Khung: nới vừa đủ để giữ hết trang trí, nhưng mỗi cạnh tối đa +4 ô so với khung cũ (House +2 vì xây rất nhiều).
   Công trình có thân nhà vẫn vượt giới hạn thì KHÔNG nhập (giữ mẫu cũ).
 - Có thể xoay 90 độ (facing / axis / north..west / rotation đều được xoay theo).

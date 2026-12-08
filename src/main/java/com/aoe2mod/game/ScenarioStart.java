@@ -40,7 +40,7 @@ public final class ScenarioStart {
             String why = "";
             for (int dy : new int[]{0, -1}) {
                 BlockPos o = new BlockPos(p.x, y + dy, p.z);
-                String r = BuildingPlacement.check(ow, o, b, rot);
+                String r = BuildingPlacement.check(ow, o, b, com.aoe2mod.building.BuildingTemplate.variantOf(server, ScenarioData.ownerOf(server, p.slot)), rot);
                 if (r == null) { origin = o; break; }
                 if (dy == 0) why = r;
             }

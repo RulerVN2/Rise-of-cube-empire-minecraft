@@ -45,6 +45,30 @@ public enum Building {
     /** v619: Town Center của civ (Nether có Central Portal riêng, kích thước khác). */
     public static Building townCenterFor(com.aoe2mod.civ.Civ civ) { return civ != null && "nether".equals(civ.id) ? CENTRAL_PORTAL : TOWN_CENTER; }
     public final int width, height, depth;
+    /** v751: khung riêng theo bộ kiến trúc (chỉ The Horde, mẫu Pack2 cắt sát); bộ khác dùng khung chung width/height/depth. Sinh bởi tools/horde_frames.py. */
+    private static final java.util.Map<String, int[]> HORDE_FRAMES = java.util.Map.ofEntries(
+        java.util.Map.entry("town_center", new int[]{14, 10, 14}),
+        java.util.Map.entry("house", new int[]{6, 9, 7}),
+        java.util.Map.entry("lumber_camp", new int[]{7, 7, 7}),
+        java.util.Map.entry("mining_camp", new int[]{7, 7, 7}),
+        java.util.Map.entry("mill", new int[]{5, 8, 9}),
+        java.util.Map.entry("barracks", new int[]{6, 6, 7}),
+        java.util.Map.entry("stable", new int[]{11, 6, 9}),
+        java.util.Map.entry("blacksmith", new int[]{7, 6, 7}),
+        java.util.Map.entry("siege_workshop", new int[]{6, 7, 7}),
+        java.util.Map.entry("university", new int[]{9, 5, 9}),
+        java.util.Map.entry("witch_hut", new int[]{9, 11, 10}),
+        java.util.Map.entry("crypt", new int[]{9, 9, 9}),
+        java.util.Map.entry("swamp_nest", new int[]{7, 5, 11})
+    );
+    /** Khung (rộng, cao, sâu) của công trình này với bộ kiến trúc `variant` ("" = khung chung). */
+    public int[] frame(String variant) {
+        if ("horde".equals(variant)) { int[] f = HORDE_FRAMES.get(id); if (f != null) return f; }
+        return new int[]{width, height, depth};
+    }
+    public int w(String variant) { return frame(variant)[0]; }
+    public int h(String variant) { return frame(variant)[1]; }
+    public int d(String variant) { return frame(variant)[2]; }
     public final AreaKind core;
     public final int food, wood, gold, stone;
     public final int layerTicks;

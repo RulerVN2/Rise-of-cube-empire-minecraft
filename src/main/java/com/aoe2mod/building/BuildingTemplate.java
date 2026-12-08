@@ -34,7 +34,11 @@ public final class BuildingTemplate {
     /** Tên bộ kiến trúc theo civ của chủ: "asia" hoặc "" (mẫu chung). Chủ không online / chưa chọn civ thì dùng mẫu chung. */
     public static String variantOf(MinecraftServer server, @javax.annotation.Nullable java.util.UUID owner) {
         if (server == null || owner == null) return "";
-        var civ = com.aoe2mod.civ.Owners.civ(server, owner);                 // người chơi online hoặc người chơi máy
+        return variantOfCiv(com.aoe2mod.civ.Owners.civ(server, owner));      // người chơi online hoặc người chơi máy
+    }
+
+    /** v751: như variantOf nhưng từ civ (client biết civ của mình). */
+    public static String variantOfCiv(@javax.annotation.Nullable com.aoe2mod.civ.Civ civ) {
         if (civ != null && civ.id.equals("nomad")) return "nomad";          // bộ lều / trại Nomad (<id>_nomad.json); thiếu bản nào thì rơi về mẫu chung
         if (civ != null && civ.id.equals("horde")) return "horde";          // bộ công trình The Horde (<id>_horde.json); công trình mới của phe không có bản riêng thì dùng <id>.json
         if (civ != null && civ.id.equals("nether")) return "nether";        // v616: bộ công trình Nether (<id>_nether.json); thiếu bản nào thì rơi về mẫu chung
@@ -70,8 +74,8 @@ public final class BuildingTemplate {
             int ox = 0, oz = 0;                        // v750: mẫu nhỏ hơn khung (khung được nới cho bộ công trình mới) thì canh để ô lõi trùng ô lõi của khung
             if (root.has("size")) {
                 JsonArray sz = root.getAsJsonArray("size");
-                ox = Math.max(0, building.width / 2 - sz.get(0).getAsInt() / 2);
-                oz = Math.max(0, building.depth / 2 - sz.get(2).getAsInt() / 2);
+                ox = Math.max(0, building.w(variant) / 2 - sz.get(0).getAsInt() / 2);
+                oz = Math.max(0, building.d(variant) / 2 - sz.get(2).getAsInt() / 2);
             }
             JsonArray palette = root.getAsJsonArray("palette");
             BlockState[] states = new BlockState[palette.size()];

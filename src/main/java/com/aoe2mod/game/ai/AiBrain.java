@@ -471,6 +471,7 @@ public final class AiBrain {
         if (civ != null && !civ.has(b.id)) return false;                          // v670: không bao giờ xây công trình phe khác
         int[] cost = BuildCost.of(b, civ == null ? "" : civ.id);
         if (!Economy.has(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
+        final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(civ);   // v751: khung riêng của Horde
         Map<String, Integer> why = new HashMap<>();
         Rotation[] rots = {Rotation.NONE, Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90};
         double a0 = rnd.nextDouble() * Math.PI * 2.0D;
@@ -485,15 +486,15 @@ public final class AiBrain {
                 Rotation rot = rots[Math.floorMod((int) Math.round((Math.atan2(home.getZ() - z, home.getX() - x) / (Math.PI / 2.0D))), 4)];
                 for (int dy : new int[]{0, -1, 1}) {
                     BlockPos origin = new BlockPos(x, y + dy, z);
-                    if (!inside(BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
-                    String err = BuildingPlacement.check(lv, origin, b, rot);
+                    if (!inside(BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
+                    String err = BuildingPlacement.check(lv, origin, b, fv, rot);
                     if (err != null) { why.merge(err, 1, Integer::sum); continue; }
                     if (com.aoe2mod.game.NetherZone.rule(server, civ, id, b, origin) != null) { why.merge("nether", 1, Integer::sum); continue; }   // v670: Nether chỉ xây trên nền Nether
-                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
-                    if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
-                    if (treeNear(lv, BuildingPlacement.footprint(origin, b, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)
+                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
+                    if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
+                    if (treeNear(lv, BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)
                     if (!Economy.spend(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
-                    BuildingPlacement.fillBase(lv, origin, b, rot);
+                    BuildingPlacement.fillBase(lv, origin, b, fv, rot);
                     lv.setBlock(origin, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
                     if (lv.getBlockEntity(origin) instanceof ConstructionSiteBlockEntity site) {
                         site.start(b, rot, id, true, Owners.color(server, id).ordinal());
@@ -524,7 +525,7 @@ public final class AiBrain {
     private boolean overlapsSite(ServerLevel lv, AABB box) {
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(lv)) {
             Building b = s.building();
-            if (b != null && BuildingPlacement.footprint(s.getBlockPos(), b, s.rotation()).intersects(box)) return true;
+            if (b != null && BuildingPlacement.footprint(s.getBlockPos(), b, s.variant(), s.rotation()).intersects(box)) return true;
         }
         return false;
     }

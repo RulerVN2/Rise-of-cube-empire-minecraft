@@ -24,14 +24,17 @@ public final class BuildingHitbox {
 
     /** Khối hộp hitbox (toạ độ thế giới): vùng chiếm, từ nền tới đỉnh công trình. */
     public static AABB box(BlockPos core, Building b, Rotation r) { return BuildingPlacement.footprint(core, b, r); }
+    public static AABB box(BlockPos core, Building b, String v, Rotation r) { return BuildingPlacement.footprint(core, b, v, r); }
 
     private static boolean fillable(BlockState s) {
         return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
     }
 
     /** Đưa mọi mob (không phải người chơi) đang đứng trong vùng ra ngoài rồi lấp các ô trống. Trả về số khối đã đặt. */
-    public static int seal(ServerLevel level, BlockPos core, Building b, Rotation r) {
-        AABB box = box(core, b, r);
+    public static int seal(ServerLevel level, BlockPos core, Building b, Rotation r) { return seal(level, core, b, "", r); }
+
+    public static int seal(ServerLevel level, BlockPos core, Building b, String v, Rotation r) {
+        AABB box = box(core, b, v, r);
         List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, box.inflate(0.05D), e -> !(e instanceof Player) && !e.isSpectator());
         for (LivingEntity e : inside) {
             BlockPos out = BuildingExits.exitFor(level, core, b.core);
@@ -41,11 +44,11 @@ public final class BuildingHitbox {
         }
         int n = 0;
         BlockState barrier = Blocks.BARRIER.defaultBlockState();
-        for (int lx = 0; lx < b.width; lx++) {
-            for (int lz = 0; lz < b.depth; lz++) {
-                for (int ly = 0; ly < b.height; ly++) {
-                    if (lx == b.width / 2 && ly == 0 && lz == b.depth / 2) continue;          // ô lõi
-                    BlockPos p = BuildingPlacement.worldPos(core, b, lx, ly, lz, r);
+        for (int lx = 0; lx < b.w(v); lx++) {
+            for (int lz = 0; lz < b.d(v); lz++) {
+                for (int ly = 0; ly < b.h(v); ly++) {
+                    if (lx == b.w(v) / 2 && ly == 0 && lz == b.d(v) / 2) continue;          // ô lõi
+                    BlockPos p = BuildingPlacement.worldPos(core, b, v, lx, ly, lz, r);
                     if (!level.hasChunkAt(p)) continue;
                     if (fillable(level.getBlockState(p))) {
                         level.setBlock(p, barrier, FLAGS);
@@ -58,13 +61,15 @@ public final class BuildingHitbox {
     }
 
     /** Gỡ các khối barrier trong vùng chiếm (khi công trình bị phá). Trả về số khối đã gỡ. */
-    public static int unseal(ServerLevel level, BlockPos core, Building b, Rotation r) {
+    public static int unseal(ServerLevel level, BlockPos core, Building b, Rotation r) { return unseal(level, core, b, "", r); }
+
+    public static int unseal(ServerLevel level, BlockPos core, Building b, String v, Rotation r) {
         int n = 0;
         BlockState air = Blocks.AIR.defaultBlockState();
-        for (int lx = 0; lx < b.width; lx++) {
-            for (int lz = 0; lz < b.depth; lz++) {
-                for (int ly = 0; ly < b.height; ly++) {
-                    BlockPos p = BuildingPlacement.worldPos(core, b, lx, ly, lz, r);
+        for (int lx = 0; lx < b.w(v); lx++) {
+            for (int lz = 0; lz < b.d(v); lz++) {
+                for (int ly = 0; ly < b.h(v); ly++) {
+                    BlockPos p = BuildingPlacement.worldPos(core, b, v, lx, ly, lz, r);
                     if (level.hasChunkAt(p) && level.getBlockState(p).is(Blocks.BARRIER)) {
                         level.setBlock(p, air, FLAGS);
                         n++;

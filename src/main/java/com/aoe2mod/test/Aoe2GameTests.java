@@ -1172,15 +1172,15 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "Horde chưa playable không được random vào trận");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes phải +20% gỗ");
         java.util.Map<String, Integer> expect = java.util.Map.ofEntries(
-                java.util.Map.entry("town_center", 470), java.util.Map.entry("house", 136), java.util.Map.entry("lumber_camp", 165), java.util.Map.entry("mill", 142), java.util.Map.entry("barracks", 80), java.util.Map.entry("siege_workshop", 162), java.util.Map.entry("blacksmith", 80), java.util.Map.entry("witch_hut", 268), java.util.Map.entry("crypt", 261), java.util.Map.entry("swamp_nest", 94), java.util.Map.entry("watch_tower", 609), java.util.Map.entry("guard_tower", 667), java.util.Map.entry("keep", 1258));
+                java.util.Map.entry("town_center", 470), java.util.Map.entry("house", 136), java.util.Map.entry("lumber_camp", 164), java.util.Map.entry("mill", 142), java.util.Map.entry("barracks", 79), java.util.Map.entry("siege_workshop", 162), java.util.Map.entry("blacksmith", 80), java.util.Map.entry("witch_hut", 268), java.util.Map.entry("crypt", 261), java.util.Map.entry("swamp_nest", 94), java.util.Map.entry("watch_tower", 609), java.util.Map.entry("guard_tower", 667), java.util.Map.entry("keep", 1258));
         for (var e : expect.entrySet()) {
             com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
             h.assertTrue(b != null, "không có Building " + e.getKey());
             var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), b, "horde");
             h.assertTrue(t.entries.size() == e.getValue(), "mẫu Horde " + e.getKey() + " có " + t.entries.size() + " khối, cần " + e.getValue());
             for (var en : t.entries) {
-                h.assertTrue(en.x() >= 0 && en.x() < b.width && en.z() >= 0 && en.z() < b.depth && en.y() >= -1 && en.y() < b.height, "khối ngoài khung " + b.id + " tại " + en.x() + "," + en.y() + "," + en.z());
-                h.assertTrue(!(en.x() == b.width / 2 && en.y() == 0 && en.z() == b.depth / 2), "ô lõi bị chặn: " + b.id);
+                h.assertTrue(en.x() >= 0 && en.x() < b.w("horde") && en.z() >= 0 && en.z() < b.d("horde") && en.y() >= -1 && en.y() < b.h("horde"), "khối ngoài khung " + b.id + " tại " + en.x() + "," + en.y() + "," + en.z());
+                h.assertTrue(!(en.x() == b.w("horde") / 2 && en.y() == 0 && en.z() == b.d("horde") / 2), "ô lõi bị chặn: " + b.id);
             }
         }
         for (com.aoe2mod.economy.AreaKind k : new com.aoe2mod.economy.AreaKind[]{com.aoe2mod.economy.AreaKind.WITCH_HUT, com.aoe2mod.economy.AreaKind.CRYPT, com.aoe2mod.economy.AreaKind.SWAMP_NEST})

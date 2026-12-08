@@ -31,6 +31,8 @@ public class OwnedBlockEntity extends BlockEntity {
     /** Công trình mà lõi này thuộc về (id Building) và hướng xoay; rỗng với Work Area / Drop-off hoặc công trình cũ chưa lưu. */
     private String buildingId = "";
     private int buildingRot;
+    /** v751: bộ kiến trúc lúc dựng ("horde" có khung riêng); lưu để hitbox và gỡ hitbox dùng đúng khung. */
+    private String buildingVariant = "";
     /** Máu công trình (âm = chưa bị đánh, còn đầy). Vũ khí công thành giảm máu qua BuildingHealth; hết máu thì sập. */
     private float hp = -1F;
 
@@ -66,7 +68,10 @@ public class OwnedBlockEntity extends BlockEntity {
 
     public void setHp(float v) { this.hp = v; setChanged(); }
 
-    public void setBuilding(com.aoe2mod.building.Building b, net.minecraft.world.level.block.Rotation r) {
+    public void setBuilding(com.aoe2mod.building.Building b, net.minecraft.world.level.block.Rotation r) { setBuilding(b, r, ""); }
+
+    public void setBuilding(com.aoe2mod.building.Building b, net.minecraft.world.level.block.Rotation r, String variant) {
+        this.buildingVariant = variant;
         this.buildingId = b.id;
         this.buildingRot = r.ordinal();
         setChanged();
@@ -81,7 +86,7 @@ public class OwnedBlockEntity extends BlockEntity {
     @Nullable
     public net.minecraft.world.phys.AABB hitbox() {
         com.aoe2mod.building.Building b = getBuilding();
-        return b == null ? null : com.aoe2mod.building.BuildingHitbox.box(worldPosition, b, getBuildingRot());
+        return b == null ? null : com.aoe2mod.building.BuildingHitbox.box(worldPosition, b, buildingVariant, getBuildingRot());
     }
 
     /** Ghi chỗ ở (population) mà công trình này cho chủ của nó. */
@@ -110,7 +115,7 @@ public class OwnedBlockEntity extends BlockEntity {
         com.aoe2mod.pop.PopData.removeHousing(sl, worldPosition);
         com.aoe2mod.game.DefeatData.removeKey(sl, worldPosition);
         com.aoe2mod.building.Building b = getBuilding();
-        if (b != null) com.aoe2mod.building.BuildingHitbox.unseal(sl, worldPosition, b, getBuildingRot());
+        if (b != null) com.aoe2mod.building.BuildingHitbox.unseal(sl, worldPosition, b, buildingVariant, getBuildingRot());
     }
 
     /** Lính đang đồn trú trong công trình này (Garrison, v344). */
@@ -201,7 +206,7 @@ public class OwnedBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("Owner", owner);
         if (rally != null) tag.putLong("Rally", rally.asLong());
-        if (!buildingId.isEmpty()) { tag.putString("Building", buildingId); tag.putInt("BuildingRot", buildingRot); }
+        if (!buildingId.isEmpty()) { tag.putString("Building", buildingId); tag.putInt("BuildingRot", buildingRot); tag.putString("BuildingVariant", buildingVariant); }
         if (hp >= 0F) tag.putFloat("Hp", hp);
         if (gen >= 0) tag.putInt("Gen", gen);
         if (gateMode != 0) tag.putInt("GateMode", gateMode);
@@ -231,6 +236,7 @@ public class OwnedBlockEntity extends BlockEntity {
         rally = tag.contains("Rally") ? BlockPos.of(tag.getLong("Rally")) : null;
         buildingId = tag.getString("Building");
         buildingRot = tag.getInt("BuildingRot");
+        buildingVariant = tag.getString("BuildingVariant");
         hp = tag.contains("Hp") ? tag.getFloat("Hp") : -1F;
         gen = tag.contains("Gen") ? tag.getInt("Gen") : -1;
         gateMode = tag.getInt("GateMode");

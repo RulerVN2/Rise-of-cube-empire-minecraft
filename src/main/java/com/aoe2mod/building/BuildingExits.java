@@ -37,6 +37,9 @@ public final class BuildingExits {
     /** Nửa cạnh lớn nhất của vùng chiếm (không phụ thuộc hướng xoay). */
     public static int half(Building b) { return Math.max(b.width, b.depth) / 2; }
 
+    /** v751: theo khung của bộ kiến trúc `v`. */
+    public static int half(Building b, String v) { return Math.max(b.w(v), b.d(v)) / 2; }
+
     private static int height(AreaKind kind) {
         for (Building b : Building.values()) {
             if (b.core == kind) return b.height;

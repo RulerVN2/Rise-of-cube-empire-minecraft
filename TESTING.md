@@ -3204,3 +3204,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - BuildingTemplate canh giữa mẫu nhỏ hơn khung theo ô lõi.
 - Cần xem trong game: căn cứ có quá rộng không, AI xếp nhà, khoảng cách điểm xuất phát Arabia, mẫu Horde nhỏ (Bone Pit, Graveyard) trong khung lớn. Chưa chạy trong game, chỉ CI.
 - v750: đổi khối 1.21+ trong pack sang 1.20.1 (short_grass->grass, iron_chain->chain, tuff_bricks/polished_tuff->tuff, tường/bậc/phiến tuff->cobbled_deepslate, cửa sập đồng->iron_trapdoor, bỏ cracked của decorated_pot); import_packs.py dùng khung gốc v749 cố định.
+
+## v751 — Khung riêng cho The Horde
+- Mẫu Horde (Pack2) cắt sát hộp bao bằng tools/horde_frames.py (chạy sau import_packs.py); Building.HORDE_FRAMES giữ khung riêng của Horde (Barracks 6x6x7, House 6x9x7, TC 14x10x14...). Phe khác giữ khung v750.
+- Building.w/h/d(variant) và các hàm BuildingPlacement / BuildingHitbox / BuildingExits nhận thêm tham số bộ kiến trúc; OwnedBlockEntity lưu BuildingVariant để gỡ hitbox đúng khung; ConstructionSite dùng variant của chủ.
+- Thời gian xây của công trình Horde thấp ngắn hơn (số tầng ít hơn). Chưa chạy trong game, chỉ CI. Cần xem: đặt / xây / phá công trình Horde, hitbox, AI Horde xếp nhà, lính ra khỏi Barracks.

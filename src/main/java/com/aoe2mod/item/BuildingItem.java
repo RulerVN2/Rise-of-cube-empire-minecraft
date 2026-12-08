@@ -63,7 +63,8 @@ public class BuildingItem extends Item {
             player.displayClientMessage(Component.translatable("message.aoe2.surrender.defeated"), true);
             return false;
         }
-        String err = BuildingPlacement.check(level, origin, b, rot);
+        final String v = level.isClientSide || level.getServer() == null ? "" : com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), player.getUUID());
+        String err = BuildingPlacement.check(level, origin, b, v, rot);
         if (err != null) {
             player.displayClientMessage(Component.translatable("message.aoe2.building." + err), true);
             return false;
@@ -104,7 +105,7 @@ public class BuildingItem extends Item {
             }
             ResourceData.spend(player, bc[0], bc[1], bc[2], bc[3]);
         }
-        BuildingPlacement.fillBase(level, origin, b, rot);
+        BuildingPlacement.fillBase(level, origin, b, v, rot);
         level.setBlock(origin, ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
         if (level.getBlockEntity(origin) instanceof ConstructionSiteBlockEntity site) {
             site.start(b, rot, player.getUUID(), !free, com.aoe2mod.civ.CivData.getColor(player).ordinal());

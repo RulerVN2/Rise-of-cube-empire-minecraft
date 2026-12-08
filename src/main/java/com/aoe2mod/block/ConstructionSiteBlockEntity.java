@@ -67,7 +67,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
             BuildingTemplate t = BuildingTemplate.get(sl.getServer(), b, variant);
             for (BuildingTemplate.Entry e : t.entries) {
                 if (e.y() != -1) continue;
-                sl.setBlock(BuildingPlacement.worldPos(worldPosition, b, e.x(), e.y(), e.z(), r),
+                sl.setBlock(BuildingPlacement.worldPos(worldPosition, b, variant, e.x(), e.y(), e.z(), r),
                         com.aoe2mod.civ.PlayerColor.byOrdinal(color).recolor(e.state()).rotate(r), 3);
             }
         }
@@ -76,6 +76,9 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     }
 
     public boolean isFinished() { return finished; }
+
+    /** v751: bộ kiến trúc của chủ lúc đặt (quyết định khung). */
+    public String variant() { return variant; }
 
     @Nullable public UUID getOwner() { return owner; }
 
@@ -86,19 +89,19 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     /** Vùng (khối hộp) của công trình đang xây. */
     public AABB area() {
         Building b = building();
-        return b == null ? new AABB(worldPosition) : BuildingPlacement.footprint(worldPosition, b, rot());
+        return b == null ? new AABB(worldPosition) : BuildingPlacement.footprint(worldPosition, b, variant, rot());
     }
 
     /** Nửa cạnh lớn nhất của vùng chiếm (để thợ đứng ở mép). */
     public int half() {
         Building b = building();
-        return b == null ? 2 : BuildingExits.half(b);
+        return b == null ? 2 : BuildingExits.half(b, variant);
     }
 
     /** Tiến độ 0..1 theo số lớp đã dựng. */
     public float progress() {
         Building b = building();
-        return b == null ? 0F : Math.min(1F, (layer + buildTimer / (float) Math.max(1, b.layerTicks)) / (float) b.height);
+        return b == null ? 0F : Math.min(1F, (layer + buildTimer / (float) Math.max(1, b.layerTicks)) / (float) b.h(variant));
     }
 
     @Override
@@ -155,7 +158,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         Building b = be.building();
         if (b == null) return;
         Rotation r = be.rot();
-        AABB box = BuildingPlacement.footprint(pos, b, r);
+        AABB box = BuildingPlacement.footprint(pos, b, be.variant, r);
         List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, box.inflate(0.05), e -> !e.isSpectator() && !be.isOwnBuilder(e));
         boolean playerInside = false;
         if (com.aoe2mod.play.PlayStyleData.current(level) == com.aoe2mod.play.PlayStyle.RTS) {
@@ -207,8 +210,8 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         be.buildTimer += step;
         if (be.buildTimer < b.layerTicks) return;
         be.buildTimer = 0;
-        if (be.layer == 0) BuildingPlacement.fillBase(level, pos, b, r);
-        if (be.layer >= b.height) {
+        if (be.layer == 0) BuildingPlacement.fillBase(level, pos, b, be.variant, r);
+        if (be.layer >= b.h(be.variant)) {
             be.finish(sl, b);
             return;
         }
@@ -217,8 +220,8 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         BlockState first = null;
         for (BuildingTemplate.Entry e : t.entries) {
             if (e.y() != be.layer && !(be.layer == 0 && e.y() == -1)) continue;   // lớp nền (y=-1) dựng cùng lớp 0
-            if (e.x() == b.width / 2 && e.y() == 0 && e.z() == b.depth / 2) continue;   // ô lõi
-            BlockPos wp = BuildingPlacement.worldPos(pos, b, e.x(), e.y(), e.z(), r);
+            if (e.x() == b.w(be.variant) / 2 && e.y() == 0 && e.z() == b.d(be.variant) / 2) continue;   // ô lõi
+            BlockPos wp = BuildingPlacement.worldPos(pos, b, be.variant, e.x(), e.y(), e.z(), r);
             BlockState placedState = com.aoe2mod.civ.PlayerColor.byOrdinal(be.color).recolor(e.state()).rotate(r);
             level.setBlock(wp, placedState, 3);
             if (!placedState.isAir()) {
@@ -260,11 +263,11 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         level.setBlock(worldPosition, core, 3);
         Building built = building();
         if (level.getBlockEntity(worldPosition) instanceof OwnedBlockEntity owned) {
-            if (built != null) owned.setBuilding(built, rot());
+            if (built != null) owned.setBuilding(built, rot(), variant);
             owned.setOwner(owner);
         }
-        if (built != null) BuildingPlacement.clearScaffold(level, worldPosition, built, rot(), true);
-        if (built != null) com.aoe2mod.building.BuildingHitbox.seal(level, worldPosition, built, rot());
+        if (built != null) BuildingPlacement.clearScaffold(level, worldPosition, built, variant, rot(), true);
+        if (built != null) com.aoe2mod.building.BuildingHitbox.seal(level, worldPosition, built, variant, rot());
         if (built != null && com.aoe2mod.game.NetherZone.spreads(built)) com.aoe2mod.game.NetherZone.register(level, worldPosition, owner, built);      // v623: mở vùng Nether
         if (built != null) com.aoe2mod.game.GloomZone.onBuilt(level, worldPosition, built, owner);      // v630: Gloom của Horde
         if (built != null && owner != null) com.aoe2mod.building.AutoWork.onBuilt(level, worldPosition, built.core, owner);
@@ -274,11 +277,11 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
         level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.25F);
         if (built != null) {                                          // hoàn thành: vòng bụi quanh chân, pháo hoa nhỏ và ánh vui vẻ trên nóc
-            AABB fp = BuildingPlacement.footprint(worldPosition, built, rot());
+            AABB fp = BuildingPlacement.footprint(worldPosition, built, variant, rot());
             double cx = fp.getCenter().x, cz = fp.getCenter().z;
             level.sendParticles(ParticleTypes.CLOUD, cx, fp.minY + 0.4D, cz, 40, fp.getXsize() * 0.55D, 0.2D, fp.getZsize() * 0.55D, 0.04D);
-            level.sendParticles(ParticleTypes.FIREWORK, cx, fp.minY + built.height + 0.5D, cz, 36, fp.getXsize() * 0.3D, 0.6D, fp.getZsize() * 0.3D, 0.08D);
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, fp.minY + built.height * 0.6D, cz, 24, fp.getXsize() * 0.5D, built.height * 0.35D, fp.getZsize() * 0.5D, 0.0D);
+            level.sendParticles(ParticleTypes.FIREWORK, cx, fp.minY + built.h(variant) + 0.5D, cz, 36, fp.getXsize() * 0.3D, 0.6D, fp.getZsize() * 0.3D, 0.08D);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, fp.minY + built.h(variant) * 0.6D, cz, 24, fp.getXsize() * 0.5D, built.h(variant) * 0.35D, fp.getZsize() * 0.5D, 0.0D);
         }
     }
 
@@ -292,8 +295,8 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         BuildingTemplate t = BuildingTemplate.get(((ServerLevel) level).getServer(), b, variant);
         for (BuildingTemplate.Entry e : t.entries) {
             if (e.y() >= layer) continue;
-            if (e.x() == b.width / 2 && e.y() == 0 && e.z() == b.depth / 2) continue;
-            level.setBlock(BuildingPlacement.worldPos(worldPosition, b, e.x(), e.y(), e.z(), r),
+            if (e.x() == b.w(variant) / 2 && e.y() == 0 && e.z() == b.d(variant) / 2) continue;
+            level.setBlock(BuildingPlacement.worldPos(worldPosition, b, variant, e.x(), e.y(), e.z(), r),
                     (e.y() < 0 ? Blocks.DIRT : Blocks.AIR).defaultBlockState(), 3);
         }
         if (paid && owner != null) {
@@ -306,7 +309,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
                 ResourceData.add(p, com.aoe2mod.economy.ResourceType.STONE, bc[3]);
             }
         }
-        BuildingPlacement.clearScaffold(level, worldPosition, b, r, false);
+        BuildingPlacement.clearScaffold(level, worldPosition, b, variant, r, false);
         tell(timeout ? "message.aoe2.building.timeout" : "message.aoe2.building.cancelled");
         if (timeout) level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3);
     }

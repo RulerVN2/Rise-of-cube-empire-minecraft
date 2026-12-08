@@ -453,6 +453,7 @@ public final class ScenarioRuntime {
             return;
         }
         Rotation rot = Rotation.NONE;
+        final String sv = com.aoe2mod.building.BuildingTemplate.variantOf(server, owner);
         // thử các điểm xoắn ốc quanh tâm vùng (bước = bề rộng công trình), lấy chỗ đầu tiên đặt được
         int step = Math.max(b.width, b.depth) + 1;
         for (int ring = 0; ring <= 4; ring++) {
@@ -463,9 +464,9 @@ public final class ScenarioRuntime {
                 int y = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, zz);
                 for (int dy : new int[]{0, -1}) {
                     BlockPos origin = new BlockPos(x, y + dy, zz);
-                    if (com.aoe2mod.building.BuildingPlacement.check(ow, origin, b, rot) != null) continue;
+                    if (com.aoe2mod.building.BuildingPlacement.check(ow, origin, b, sv, rot) != null) continue;
                     Economy.spend(server, owner, cost[0], cost[1], cost[2], cost[3]);
-                    com.aoe2mod.building.BuildingPlacement.fillBase(ow, origin, b, rot);
+                    com.aoe2mod.building.BuildingPlacement.fillBase(ow, origin, b, sv, rot);
                     ow.setBlock(origin, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
                     if (ow.getBlockEntity(origin) instanceof com.aoe2mod.block.ConstructionSiteBlockEntity site) {
                         site.start(b, rot, owner, true, pl.color.ordinal());

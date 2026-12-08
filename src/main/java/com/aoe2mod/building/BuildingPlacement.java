@@ -25,9 +25,12 @@ public final class BuildingPlacement {
     }
 
     /** Vị trí thế giới của ô (lx, ly, lz) trong mẫu; origin là ô giữa nền (nơi đặt lõi). */
-    public static BlockPos worldPos(BlockPos origin, Building b, int lx, int ly, int lz, Rotation r) {
-        int rx = lx - b.width / 2;
-        int rz = lz - b.depth / 2;
+    public static BlockPos worldPos(BlockPos origin, Building b, int lx, int ly, int lz, Rotation r) { return worldPos(origin, b, "", lx, ly, lz, r); }
+
+    /** v751: như trên nhưng theo khung của bộ kiến trúc `v` (The Horde có khung riêng). */
+    public static BlockPos worldPos(BlockPos origin, Building b, String v, int lx, int ly, int lz, Rotation r) {
+        int rx = lx - b.w(v) / 2;
+        int rz = lz - b.d(v) / 2;
         int wx;
         int wz;
         switch (r) {
@@ -39,11 +42,13 @@ public final class BuildingPlacement {
         return origin.offset(wx, ly, wz);
     }
 
-    public static AABB footprint(BlockPos origin, Building b, Rotation r) {
-        BlockPos a = worldPos(origin, b, 0, 0, 0, r);
-        BlockPos c = worldPos(origin, b, b.width - 1, 0, b.depth - 1, r);
+    public static AABB footprint(BlockPos origin, Building b, Rotation r) { return footprint(origin, b, "", r); }
+
+    public static AABB footprint(BlockPos origin, Building b, String v, Rotation r) {
+        BlockPos a = worldPos(origin, b, v, 0, 0, 0, r);
+        BlockPos c = worldPos(origin, b, v, b.w(v) - 1, 0, b.d(v) - 1, r);
         return new AABB(Math.min(a.getX(), c.getX()), origin.getY(), Math.min(a.getZ(), c.getZ()),
-                Math.max(a.getX(), c.getX()) + 1, origin.getY() + b.height, Math.max(a.getZ(), c.getZ()) + 1);
+                Math.max(a.getX(), c.getX()) + 1, origin.getY() + b.h(v), Math.max(a.getZ(), c.getZ()) + 1);
     }
 
     /** v614 (như RoN: viền công trình không được chồng lên nhau dù khác độ cao): với công trình thường, vùng kiểm tra chồng chéo kéo dài suốt chiều cao thế giới. */
@@ -60,14 +65,17 @@ public final class BuildingPlacement {
 
     /** Trả về null nếu đặt được, ngược lại là khóa lang sau "message.aoe2.building.". */
     @Nullable
-    public static String check(Level level, BlockPos origin, Building b, Rotation r) {
-        if (origin.getY() + b.height >= level.getMaxBuildHeight() || origin.getY() - 4 <= level.getMinBuildHeight()) return "height";
-        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, r).deflate(0.01D), b))) return "overlap";   // không đặt đè lên công trình khác
+    public static String check(Level level, BlockPos origin, Building b, Rotation r) { return check(level, origin, b, "", r); }
+
+    @Nullable
+    public static String check(Level level, BlockPos origin, Building b, String v, Rotation r) {
+        if (origin.getY() + b.h(v) >= level.getMaxBuildHeight() || origin.getY() - 4 <= level.getMinBuildHeight()) return "height";
+        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, v, r).deflate(0.01D), b))) return "overlap";   // không đặt đè lên công trình khác
         final boolean dock = b == Building.BRIDGE;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
         int waterCols = 0;
-        for (int lx = 0; lx < b.width; lx++) {
-            for (int lz = 0; lz < b.depth; lz++) {
-                BlockPos col = worldPos(origin, b, lx, 0, lz, r);
+        for (int lx = 0; lx < b.w(v); lx++) {
+            for (int lz = 0; lz < b.d(v); lz++) {
+                BlockPos col = worldPos(origin, b, v, lx, 0, lz, r);
                 BlockPos q = col.below();
                 BlockState qs = level.getBlockState(q);
                 int depth = 0;
@@ -84,7 +92,7 @@ public final class BuildingPlacement {
                     qs = level.getBlockState(q);
                 }
                 if (overWater) waterCols++;
-                for (int ly = 0; ly < b.height; ly++) {
+                for (int ly = 0; ly < b.h(v); ly++) {
                     BlockState s = level.getBlockState(col.above(ly));
                     if (!s.getFluidState().isEmpty()) return "water";
                     if (!open(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) return "blocked";   // lá cây không cản móng
@@ -116,17 +124,19 @@ public final class BuildingPlacement {
     }
 
     /** Lấp đất dưới nền (tối đa 3 block); chỗ trống sâu hơn thì dựng giàn giáo từ mặt đất lên tới nền (như RoN). */
-    public static void fillBase(Level level, BlockPos origin, Building b, Rotation r) {
+    public static void fillBase(Level level, BlockPos origin, Building b, Rotation r) { fillBase(level, origin, b, "", r); }
+
+    public static void fillBase(Level level, BlockPos origin, Building b, String v, Rotation r) {
         BlockState scaffold = Blocks.SCAFFOLDING.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.STABILITY_DISTANCE, 0)
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false);
-        for (int lx = 0; lx < b.width; lx++) {
-            for (int lz = 0; lz < b.depth; lz++) {
-                for (int ly = 0; ly < b.height; ly++) {                       // dọn lá cây nằm trong khối xây
-                    BlockPos lp = worldPos(origin, b, lx, ly, lz, r);
+        for (int lx = 0; lx < b.w(v); lx++) {
+            for (int lz = 0; lz < b.d(v); lz++) {
+                for (int ly = 0; ly < b.h(v); ly++) {                       // dọn lá cây nằm trong khối xây
+                    BlockPos lp = worldPos(origin, b, v, lx, ly, lz, r);
                     if (level.getBlockState(lp).is(net.minecraft.tags.BlockTags.LEAVES)) level.setBlock(lp, Blocks.AIR.defaultBlockState(), 2 | 16);
                 }
-                BlockPos top = worldPos(origin, b, lx, 0, lz, r).below();
+                BlockPos top = worldPos(origin, b, v, lx, 0, lz, r).below();
                 if (b == Building.BRIDGE) {                      // v612 (cũ v414): cột trên mặt nước không lấp đất; đóng cọc gỗ xuống đáy ở một số cột
                     boolean water = false;
                     BlockPos w = top;
@@ -169,11 +179,13 @@ public final class BuildingPlacement {
     }
 
     /** Gỡ giàn giáo dưới nền: xong công trình thì viền ngoài thành tường đá, ruột để trống; hủy xây thì gỡ sạch. */
-    public static void clearScaffold(Level level, BlockPos origin, Building b, Rotation r, boolean finished) {
-        for (int lx = 0; lx < b.width; lx++) {
-            for (int lz = 0; lz < b.depth; lz++) {
-                boolean edge = lx == 0 || lz == 0 || lx == b.width - 1 || lz == b.depth - 1;
-                BlockPos q = worldPos(origin, b, lx, 0, lz, r).below();
+    public static void clearScaffold(Level level, BlockPos origin, Building b, Rotation r, boolean finished) { clearScaffold(level, origin, b, "", r, finished); }
+
+    public static void clearScaffold(Level level, BlockPos origin, Building b, String v, Rotation r, boolean finished) {
+        for (int lx = 0; lx < b.w(v); lx++) {
+            for (int lz = 0; lz < b.d(v); lz++) {
+                boolean edge = lx == 0 || lz == 0 || lx == b.w(v) - 1 || lz == b.d(v) - 1;
+                BlockPos q = worldPos(origin, b, v, lx, 0, lz, r).below();
                 for (int i = 0; i <= MAX_SCAFFOLD + 1; i++) {
                     BlockState st = level.getBlockState(q);
                     if (st.is(Blocks.SCAFFOLDING)) {
@@ -194,19 +206,20 @@ public final class BuildingPlacement {
     /** v667: placeBlocks = false: chỉ đặt lõi, chủ, hitbox, vùng (khối của mẫu do người gọi tự đặt dần, vd. Portal mọc viền gỗ). */
     public static void buildInstantly(net.minecraft.server.level.ServerLevel level, BlockPos origin, Building b, Rotation r,
                                       @Nullable java.util.UUID owner, int color, boolean placeBlocks) {
-        if (placeBlocks) fillBase(level, origin, b, r);
-        BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, BuildingTemplate.variantOf(level.getServer(), owner));
+        String v = BuildingTemplate.variantOf(level.getServer(), owner);
+        if (placeBlocks) fillBase(level, origin, b, v, r);
+        BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, v);
         for (BuildingTemplate.Entry e : placeBlocks ? t.entries : java.util.List.<BuildingTemplate.Entry>of()) {
-            if (e.x() == b.width / 2 && e.y() == 0 && e.z() == b.depth / 2) continue;       // ô lõi đặt sau
-            level.setBlock(worldPos(origin, b, e.x(), e.y(), e.z(), r),
+            if (e.x() == b.w(v) / 2 && e.y() == 0 && e.z() == b.d(v) / 2) continue;       // ô lõi đặt sau
+            level.setBlock(worldPos(origin, b, v, e.x(), e.y(), e.z(), r),
                     com.aoe2mod.civ.PlayerColor.byOrdinal(color).recolor(e.state()).rotate(r), 3);
         }
         level.setBlock(origin, com.aoe2mod.registry.ModBlocks.AREAS.get(b.core).get().defaultBlockState(), 3);
         if (level.getBlockEntity(origin) instanceof com.aoe2mod.block.OwnedBlockEntity owned) {
-            owned.setBuilding(b, r);
+            owned.setBuilding(b, r, v);
             owned.setOwner(owner);
         }
-        BuildingHitbox.seal(level, origin, b, r);
+        BuildingHitbox.seal(level, origin, b, v, r);
         if (com.aoe2mod.game.NetherZone.spreads(b)) com.aoe2mod.game.NetherZone.register(level, origin, owner, b);      // v623: mở vùng Nether
         com.aoe2mod.game.GloomZone.onBuilt(level, origin, b, owner);      // v630: Gloom của Horde
     }

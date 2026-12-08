@@ -82,7 +82,7 @@ public class BuildPreview {
             boolean faceOk = hit.getDirection() == Direction.UP || level.getBlockState(clicked).canBeReplaced();
             origin = BuildingItem.originFor(level, clicked);
             rot = BuildingPlacement.rotationFor(player.getDirection());
-            ok = faceOk && BuildingPlacement.check(level, origin, b, rot) == null;
+            ok = faceOk && BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)), rot) == null;
         }
 
         Vec3 cam = event.getCamera().getPosition();
@@ -91,13 +91,14 @@ public class BuildPreview {
         VertexConsumer vc = buffers.getBuffer(RenderType.lines());
         float r = ok ? 0.2F : 1.0F;
         float g = ok ? 1.0F : 0.2F;
-        AABB box = BuildingPlacement.footprint(origin, b, rot);
+        final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ));
+        AABB box = BuildingPlacement.footprint(origin, b, fv, rot);
         LevelRenderer.renderLineBox(ps, vc, box.move(-cam.x, -cam.y, -cam.z), r, g, 0.2F, 1.0F);
-        for (int lx = 0; lx < b.width; lx++) {                    // lưới ô nền
-            for (int lz = 0; lz < b.depth; lz++) {
-                BlockPos p = BuildingPlacement.worldPos(origin, b, lx, 0, lz, rot);
+        for (int lx = 0; lx < b.w(fv); lx++) {                    // lưới ô nền
+            for (int lz = 0; lz < b.d(fv); lz++) {
+                BlockPos p = BuildingPlacement.worldPos(origin, b, fv, lx, 0, lz, rot);
                 AABB cell = new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 0.02, p.getZ() + 1);
-                boolean front = lz == 0 && lx == b.width / 2;
+                boolean front = lz == 0 && lx == b.w(fv) / 2;
                 LevelRenderer.renderLineBox(ps, vc, cell.move(-cam.x, -cam.y, -cam.z),
                         front ? 1.0F : r, front ? 0.9F : g, front ? 0.1F : 0.2F, 0.8F);
             }

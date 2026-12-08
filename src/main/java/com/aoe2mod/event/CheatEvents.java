@@ -219,7 +219,7 @@ public class CheatEvents {
         ServerLevel level = p.serverLevel();
         BlockPos origin = BuildingItem.originFor(level, ((BlockHitResult) hit).getBlockPos());
         Rotation rot = BuildingPlacement.rotationFor(p.getDirection());
-        String err = BuildingPlacement.check(level, origin, b, rot);
+        String err = BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), p.getUUID()), rot);
         if (err != null) {
             src.sendFailure(Component.translatable("message.aoe2.building." + err));
             return 0;
