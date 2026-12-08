@@ -24,7 +24,7 @@ public enum Civ {
             List.of(),
             List.of(),
             Set.of(),
-            Set.of("husks", "strays", "university", "watch_tower", "witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing", "skeleton_archer", "stray", "zombie", "husk", "zombie_brute", "phantom", "witch", "slime", "slime_small", "spider", "spider_jockey", "spider_jockeys", "cave_spider", "creeper", "corpse_wagon", "bridge", "town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "villager"),
+            Set.of("husks", "strays", "university", "watch_tower", "witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing", "skeleton_archer", "stray", "stray_goat", "zombie", "husk", "zombie_brute", "phantom", "witch", "slime", "slime_small", "spider", "spider_jockey", "spider_jockeys", "cave_spider", "creeper", "corpse_wagon", "bridge", "town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "villager"),
             false),
     // v616: phe Nether (Piglin) đang làm dở: công trình trung tâm là Nether Portal (dùng khung Town Center), chưa có đơn vị riêng. Sửa tay (generator tools/gen_civs.py đã lỗi thời).
     NETHER("nether", 0xB03A2E,

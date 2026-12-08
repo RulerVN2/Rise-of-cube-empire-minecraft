@@ -68,6 +68,7 @@ public final class Balance {
         s("husk",            75,  0, 1, 14, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 70, 10, 1, 16, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("stray",           85, 20, 1, 20, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
+        s("stray_goat",      140, 40, 2, 28, 1, 20, 0.33, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v792: Stray on a goat: faster, sturdier Stray (same slowing arrows); opens after the Strays research
         s("zombie_brute",   200, 40, 3, 32, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
         s("witch",           85, 15, 1, 20, 0, 18, 0.25, Atk.MAGIC,  1.8, 32, 14, Arm.UNARMORED, 0);   // ném bình vàng (WitchDrain)
         // quái thu phục (Swamp Nest): xem game/HordeMonsters

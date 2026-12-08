@@ -23,7 +23,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> BARRACKS = List.of(
             b("wolf"), b("swordman"), b("ashigaru"), b("hand_cannoneer"), b("field_medic"),  // Human
             b("axeman"), b("raider"), b("crossbowman"),            // Nomad (v789: Summoner ở Shaman Hut)
-            b("zombie"), b("husk"), b("skeleton_archer"), b("stray"));                                      // The Horde
+            b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("stray_goat"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
             b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
@@ -68,7 +68,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             if (id.equals("wither_skeleton")) return !techs.contains("wither_rites");
         }
         if (kind == AreaKind.BARRACKS && id.equals("husk")) return !techs.contains("husks");          // v790 (như RoN, Horde): Husk và Stray chỉ luyện được sau khi nghiên cứu ở Ritual Circle
-        if (kind == AreaKind.BARRACKS && id.equals("stray")) return !techs.contains("strays");
+        if (kind == AreaKind.BARRACKS && (id.equals("stray") || id.equals("stray_goat"))) return !techs.contains("strays");
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 

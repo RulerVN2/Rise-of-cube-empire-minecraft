@@ -1,0 +1,187 @@
+package com.aoe2mod.client;
+
+import com.aoe2mod.entity.AoeUnitEntity;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.EntityModel;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * v792: model of a Blockbench file (bbmodel converted by tools/gen_bbmodel_entity.py into assets/aoe2/models/entity/&lt;name&gt;.json): a bone tree whose quads carry free UVs,
+ * with optional Blockbench animations (keyframes are linear). Every frame the bone matrices are rebuilt in Blockbench space (y up, R = Rz*Ry*Rx about the bone pivot)
+ * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
+ */
+public abstract class BbEntityModel extends EntityModel<AoeUnitEntity> {
+    private static final Gson GSON = new Gson();
+
+    protected static final class Track {
+        float[][] rot, pos, scl;      // rows: time, x, y, z
+    }
+
+    protected static final class Clip {
+        float len;
+        String loop;
+        Track[] tracks;
+    }
+
+    private final String[] names;
+    private final int[] parent;
+    private final float[][] pivot, rest, quads;
+    private final Map<String, Integer> index = new HashMap<>();
+    protected final Map<String, Clip> clips = new HashMap<>();
+    private final float texW, texH;
+    /** Extra rotation in degrees per bone (Blockbench convention), cleared every frame before {@link #animate}. */
+    private final float[][] extra;
+    private Clip clip;
+    private float time;
+    private final Matrix4f[] world;
+
+    protected BbEntityModel(String name) {
+        JsonObject root;
+        try (InputStreamReader in = new InputStreamReader(BbEntityModel.class.getResourceAsStream("/assets/aoe2/models/entity/" + name + ".json"), StandardCharsets.UTF_8)) {
+            root = GSON.fromJson(in, JsonObject.class);
+        } catch (java.io.IOException | NullPointerException e) {
+            throw new IllegalStateException("model " + name + " is missing or corrupt", e);
+        }
+        JsonArray tex = root.getAsJsonArray("tex");
+        texW = tex.get(0).getAsFloat();
+        texH = tex.get(1).getAsFloat();
+        JsonArray bs = root.getAsJsonArray("bones");
+        int n = bs.size();
+        names = new String[n];
+        parent = new int[n];
+        pivot = new float[n][];
+        rest = new float[n][];
+        quads = new float[n][];
+        extra = new float[n][3];
+        world = new Matrix4f[n];
+        for (int i = 0; i < n; i++) {
+            JsonObject b = bs.get(i).getAsJsonObject();
+            names[i] = b.get("n").getAsString();
+            index.put(names[i], i);
+            parent[i] = b.get("p").getAsInt();
+            pivot[i] = floats(b.getAsJsonArray("o"));
+            rest[i] = floats(b.getAsJsonArray("r"));
+            quads[i] = floats(b.getAsJsonArray("q"));
+            world[i] = new Matrix4f();
+        }
+        for (Map.Entry<String, JsonElement> en : root.getAsJsonObject("anims").entrySet()) {
+            JsonObject a = en.getValue().getAsJsonObject();
+            Clip c = new Clip();
+            c.len = a.get("len").getAsFloat();
+            c.loop = a.get("loop").getAsString();
+            c.tracks = new Track[n];
+            for (Map.Entry<String, JsonElement> te : a.getAsJsonObject("t").entrySet()) {
+                Integer bi = index.get(te.getKey());
+                if (bi == null) continue;
+                Track t = new Track();
+                JsonObject o = te.getValue().getAsJsonObject();
+                t.rot = rows(o.getAsJsonArray("rotation"));
+                t.pos = rows(o.getAsJsonArray("position"));
+                t.scl = rows(o.getAsJsonArray("scale"));
+                c.tracks[bi] = t;
+            }
+            clips.put(en.getKey(), c);
+        }
+    }
+
+    private static float[] floats(JsonArray a) {
+        float[] f = new float[a.size()];
+        for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
+        return f;
+    }
+
+    private static float[][] rows(JsonArray a) {
+        if (a == null) return null;
+        float[][] r = new float[a.size()][];
+        for (int i = 0; i < r.length; i++) r[i] = floats(a.get(i).getAsJsonArray());
+        return r;
+    }
+
+    /** Sets which clip plays at which second (looping clips wrap, "once" clips stop at the last frame). Null = rest pose. */
+    protected final void play(String name, float seconds) {
+        clip = name == null ? null : clips.get(name);
+        if (clip == null) return;
+        time = clip.loop.equals("loop") ? ((seconds % clip.len) + clip.len) % clip.len : Math.max(0.0F, Math.min(clip.len, seconds));
+    }
+
+    protected final float len(String name) { return clips.get(name).len; }
+
+    /** Adds degrees to a bone (Blockbench axes: right-handed, y up). Silently ignores unknown bones. */
+    protected final void turn(String bone, float rx, float ry, float rz) {
+        Integer i = index.get(bone);
+        if (i == null) return;
+        extra[i][0] += rx; extra[i][1] += ry; extra[i][2] += rz;
+    }
+
+    protected abstract void animate(AoeUnitEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch);
+
+    @Override
+    public final void setupAnim(AoeUnitEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        for (float[] x : extra) { x[0] = 0; x[1] = 0; x[2] = 0; }
+        clip = null;
+        animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    }
+
+    private static float[] sample(float[][] rows, float t, float def) {
+        if (rows == null || rows.length == 0) return new float[]{def, def, def};
+        if (t <= rows[0][0]) return new float[]{rows[0][1], rows[0][2], rows[0][3]};
+        for (int i = 1; i < rows.length; i++) {
+            if (t <= rows[i][0]) {
+                float[] a = rows[i - 1], b = rows[i];
+                float f = (t - a[0]) / Math.max(1.0E-6F, b[0] - a[0]);
+                return new float[]{a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f};
+            }
+        }
+        float[] l = rows[rows.length - 1];
+        return new float[]{l[1], l[2], l[3]};
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
+        Matrix4f pose = ps.last().pose();
+        Matrix3f nrm = ps.last().normal();
+        Vector4f v = new Vector4f();
+        Vector3f nv = new Vector3f();
+        for (int i = 0; i < names.length; i++) {
+            Track t = clip == null ? null : clip.tracks[i];
+            float[] rot = t == null ? new float[]{0, 0, 0} : sample(t.rot, time, 0.0F);
+            float[] pos = t == null ? new float[]{0, 0, 0} : sample(t.pos, time, 0.0F);
+            float[] scl = t == null || t.scl == null ? new float[]{1, 1, 1} : sample(t.scl, time, 1.0F);
+            float[] o = pivot[i];
+            Matrix4f m = world[i].identity();
+            if (parent[i] >= 0) m.set(world[parent[i]]);
+            m.translate(o[0] + pos[0], o[1] + pos[1], o[2] + pos[2])
+                    .rotateZ((float) Math.toRadians(rest[i][2] + rot[2] + extra[i][2]))
+                    .rotateY((float) Math.toRadians(rest[i][1] + rot[1] + extra[i][1]))
+                    .rotateX((float) Math.toRadians(rest[i][0] + rot[0] + extra[i][0]))
+                    .scale(scl[0], scl[1], scl[2])
+                    .translate(-o[0], -o[1], -o[2]);
+            float[] q = quads[i];
+            for (int k = 0; k + 22 < q.length; k += 23) {
+                nv.set(q[k + 20], q[k + 21], q[k + 22]);
+                m.transformDirection(nv);
+                nv.normalize();
+                for (int c = 0; c < 4; c++) {
+                    int p = k + c * 5;
+                    v.set(q[p], q[p + 1], q[p + 2], 1.0F);
+                    m.transform(v);
+                    vc.vertex(pose, v.x / 16.0F, (24.0F - v.y) / 16.0F, v.z / 16.0F).color(r, g, b, a).uv(q[p + 3] / texW, q[p + 4] / texH)
+                            .overlayCoords(overlay).uv2(light).normal(nrm, nv.x, -nv.y, nv.z).endVertex();
+                }
+            }
+        }
+    }
+}

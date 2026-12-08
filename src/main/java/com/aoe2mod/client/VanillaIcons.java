@@ -272,6 +272,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("skeleton_archer", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, Items.BOW));
         FACE_HORDE.put("zombie_brute", new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/zombie_brute.png"), Kind.HUMANOID, 64, 64, Items.IRON_AXE));
         FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));
+        FACE_HORDE.put("stray_goat", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));   // v792
         FACE_HORDE.put("witch", vanilla("witch", Kind.VILLAGER, 64, 128, null));
         FACE_HORDE.put("creeper", vanilla("creeper/creeper", Kind.CUBE, 64, 32, null));
         FACE_HORDE.put("spider", vanilla("spider/spider", Kind.SPIDER, 64, 32, null));

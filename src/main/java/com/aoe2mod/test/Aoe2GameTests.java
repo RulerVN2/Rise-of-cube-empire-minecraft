@@ -1773,6 +1773,31 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v792: Stray Goat opens with the Strays research (Graveyard, Horde only, arrows slow) and the Brute's Blockbench models + textures ship with the mod. */
+    @GameTest(template = EMPTY)
+    public static void strayGoatAndChainhookBrute(GameTestHelper h) {
+        var ho = com.aoe2mod.civ.Civ.byId("horde");
+        var B = com.aoe2mod.economy.AreaKind.BARRACKS;
+        h.assertTrue(ho.has("stray_goat") && !com.aoe2mod.civ.Civ.byId("human").has("stray_goat") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray_goat") && !com.aoe2mod.civ.Civ.byId("nether").has("stray_goat"), "Stray Goat is Horde only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(B, "stray_goat") != null, "missing Stray Goat recipe");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(B, "stray_goat", java.util.Set.of()) && com.aoe2mod.economy.TrainRecipe.needsTech(B, "stray_goat", java.util.Set.of("husks"))
+                && !com.aoe2mod.economy.TrainRecipe.needsTech(B, "stray_goat", java.util.Set.of("strays")), "Stray Goat needs the Strays research");
+        h.assertTrue(com.aoe2mod.unit.Balance.of("stray_goat") != null && com.aoe2mod.unit.Balance.of("stray_goat").range() > 0, "Balance Stray Goat");
+        h.assertTrue(com.aoe2mod.unit.UnitVoices.of("stray_goat", "horde").hurt() == net.minecraft.sounds.SoundEvents.STRAY_HURT, "Stray Goat voice");
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        var goat = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.STRAY_GOAT).get(), new BlockPos(8, 1, 4));
+        goat.adoptScenario(a, ho, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); goat.setNoAi(true);
+        var target = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
+        target.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); target.setNoAi(true);
+        var arrow = goat.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), goat), goat);
+        h.assertTrue(com.aoe2mod.event.StrayEvents.apply(arrow, target), "Stray Goat arrows must slow too");
+        for (String n : new String[]{"chainhook_brute", "stray_goat"}) {
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/" + n + ".json") != null, "missing model " + n);
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/" + n + ".png") != null, "missing texture " + n);
+        }
+        h.succeed();
+    }
+
     /** v632 Stray (Horde): đơn vị riêng song song với Skeleton Archer, đạn làm chậm, chỉ Horde có, giọng và tên đúng. */
     @GameTest(template = EMPTY)
     public static void strayRules(GameTestHelper h) {
