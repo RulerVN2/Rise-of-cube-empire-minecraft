@@ -3341,3 +3341,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v784 — Villager House, Barracks and Blacksmith also RoN's own structures (NOT RUN IN GAME)
 - `villager_house`, `barracks` and `blacksmith` from RoN replace the Nova Farm House, Barrack and Blacksmith (frames House 7x9x5, Barracks 10x9x8, Blacksmith 10x10x8). Now only Stable, Siege Workshop and Guard Tower (no Villager structure in RoN) keep the Nova models. The Nova models for the three are still in git history (v783) if a "custom building" mode is added later. Map Builder unchanged.
+
+## v785 — Governor Center (Mill) = Nova v782 cut, Academy (University) = Nova v779 cut (NOT RUN IN GAME)
+- Villager Mill is the Nova cut model on the ground (v782, 539 blocks, frame 11x12x11) and University is the Nova cut model (v779/v781, 461 blocks, frame 9x10x10), replacing the RoN `market_villagers1` (a market) and `library` (7x6x7). Everything else of the v784 set stays RoN's. Map Builder unchanged.
