@@ -202,7 +202,6 @@ public class UnitRangedAttackGoal extends Goal {
         }
         double flat = Math.sqrt(dx * dx + dz * dz);
         proj.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
-        if (type.style != UnitType.Style.CANNON) com.aoe2mod.entity.ChemistryFx.track(unit, proj);   // Chemistry: tia lửa ở đầu mũi tên / lao (trừ đơn vị súng)
         if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // chớp nòng / tia gió lúc bắn
         if (n > 0) {
             level0(unit).addFreshEntity(proj);                              // mũi tên phụ của Chu Ko Nu: không thêm tiếng bắn

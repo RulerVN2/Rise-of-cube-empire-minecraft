@@ -291,7 +291,7 @@ public class SiegeAttackGoal extends Goal {
             double out = cannon ? 2.2D : 0.0D;                                // đạn đại bác ra từ miệng nòng
             b.setPos(muzzle.x + dir.x * out, muzzle.y + (cannon ? 0.1D : 0.0D), muzzle.z + dir.z * out);
             b.shoot(v.x, v.y, v.z, (float) v.length(), 0.0F);
-            if (!cannon && !oil && (unit.ownerHasTech("chemistry") || unit.ownerHasTech("fire_pots"))) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
+            if (!cannon && !oil && unit.ownerHasTech("fire_pots")) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
             if (type.tags.contains("siege_trebuchet")) b.setScale(3.8F);      // đạn Trebuchet to + vệt khói lửa để dễ nhìn
             if (oil) b.setOil();
             if (type.tags.contains("siege_corpse")) b.setCorpse();
@@ -327,7 +327,6 @@ public class SiegeAttackGoal extends Goal {
             double dx = aim.x - muzzle.x, dy = aim.y - muzzle.y, dz = aim.z - muzzle.z;
             double flat = Math.sqrt(dx * dx + dz * dz);
             bolt.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
-            com.aoe2mod.entity.ChemistryFx.track(unit, bolt);                       // Chemistry: tia lửa ở đầu mũi tên Scorpion
             sl.addFreshEntity(bolt);
             unit.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 0.6F);
             Vec3 bd0 = new Vec3(dx, dy, dz).normalize();                          // Scorpion: dây nỏ bật, tia sáng + gió theo hướng bắn

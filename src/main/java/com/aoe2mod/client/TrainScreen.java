@@ -54,7 +54,7 @@ public class TrainScreen extends Screen {
 
     /** Kiểu AoE2: chỉ hiện công nghệ kế tiếp của mỗi chuỗi (xong cái này mới hiện cái sau), ẩn cái đã xong / civ không có. */
     /** v308: công nghệ có ô riêng (như AoE2): hiện ngay, mờ cho tới khi xong tech tiên quyết (vd. Chemistry không dùng chung ô với Ballistics). */
-    private static final java.util.Set<String> SEPARATE_SLOT = java.util.Set.of("chemistry", "bombard_tower");
+    private static final java.util.Set<String> SEPARATE_SLOT = java.util.Set.of("bombard_tower");
 
     static List<Tech> visibleTechs(AreaKind kind) {
         List<Tech> out = new ArrayList<>();
