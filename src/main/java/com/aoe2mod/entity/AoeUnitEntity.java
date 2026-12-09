@@ -1314,6 +1314,32 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (cleaned > 0) playSound(net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL, 0.5F, 1.4F);
     }
 
+    private int stuckChecks;
+
+    /** v835: a unit whose hitbox sits inside solid blocks for two checks in a row (e.g. a Town Center was finished over it, a wide siege unit like the Gilded Tusker) is moved to the nearest free ground outside. */
+    private void tickUnstick() {
+        if (!isAlive() || isPassenger() || isNoGravity() || level().noCollision(this)) { stuckChecks = 0; return; }
+        if (++stuckChecks < 2) return;
+        net.minecraft.world.phys.AABB box = getBoundingBox();
+        for (int r = 1; r <= 12; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    for (int dy = 0; dy <= 3; dy++) {
+                        net.minecraft.world.phys.AABB t = box.move(dx, dy, dz);
+                        if (!level().noCollision(this, t)) continue;
+                        net.minecraft.core.BlockPos below = net.minecraft.core.BlockPos.containing((t.minX + t.maxX) / 2.0D, t.minY - 0.5D, (t.minZ + t.maxZ) / 2.0D);
+                        if (level().getBlockState(below).isAir() || !level().getFluidState(below.above()).isEmpty()) continue;
+                        getNavigation().stop();
+                        teleportTo(getX() + dx, getY() + dy, getZ() + dz);
+                        stuckChecks = 0;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     /** Kỵ binh: thân người quay cùng hướng con ngựa (nếu không sẽ ngồi lệch ngang). */
     @Override
     public void tick() {
@@ -1328,6 +1354,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
         if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();
+        if (!level().isClientSide && this.tickCount % 20 == 11) tickUnstick();                                       // v835: unit left inside a block (building finished on top of it) -> pop out
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)
         if (getVehicle() instanceof LivingEntity v) {

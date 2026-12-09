@@ -3594,3 +3594,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Boomhand Gunner: model scale 1.0 -> 1.7, hitbox 0.7x1.9 -> 1.0x2.6.
 - Slime / Magma Cube: the size math is the same as RoN's (size 2 = hitbox 1.04, model scaled by size, plus this mod's x1.2 in RTS view). Nothing changed here; need an example of how RoN looks to compare.
 - To check: Crawler and Baby Hoglin portraits are framed on the body; Stop / Repair / Detonate buttons show RoN icons; Boomhand Gunner is clearly bigger.
+
+## v835 - Units stuck inside a building pop out
+
+- Cause seen in the owner's log: the 62 cheat-spawned units were standing on the ground where a Town Center was then placed, and the wide Gilded Tusker (hitbox 2.2 x 2.0) stayed inside the building blocks.
+- Now every unit checks itself once per second: if its hitbox is inside solid blocks twice in a row (not riding, not flying), it moves to the nearest free ground within 12 blocks. Garrisoned units are removed from the world, so they are not affected.
+- New GameTest `unitInsideBuildingPopsOut` (Gilded Tusker buried in a stone cube).
+- To check: place a building over a few units (cheat `/aoe2 cheat spawnall` style); they end up next to it, not inside. Normal units walking next to buildings are not moved.

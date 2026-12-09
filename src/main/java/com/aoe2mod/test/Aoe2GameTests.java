@@ -1948,6 +1948,16 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v835: a wide unit left inside solid blocks (a building finished on top of it) is moved out to free ground. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void unitInsideBuildingPopsOut(GameTestHelper h) {
+        var tusker = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GILDED_TUSKER).get(), new BlockPos(8, 1, 8));
+        tusker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), com.aoe2mod.civ.Civ.byId("nether"), com.aoe2mod.civ.PlayerColor.values()[0]);
+        for (int x = 5; x <= 11; x++) for (int y = 1; y <= 3; y++) for (int z = 5; z <= 11; z++)
+            h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        h.succeedWhen(() -> h.assertTrue(tusker.isAlive() && h.getLevel().noCollision(tusker), "the Gilded Tusker must be moved out of the solid blocks"));
+    }
+
     /** v795: Wizard (Villager caster, Academy): Human only, ranged magic, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void wizardRules(GameTestHelper h) {
