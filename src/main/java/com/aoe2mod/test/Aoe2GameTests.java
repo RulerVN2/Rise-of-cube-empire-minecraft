@@ -1773,6 +1773,24 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v810: công nghệ RoN mới: Nether (Piglin), Horde (Mass Burials, Slimy Conversion), Villager (phù phép Library). */
+    @GameTest(template = EMPTY)
+    public static void ronTechSets(GameTestHelper h) {
+        String[][] sets = {
+            {"nether", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall"},
+            {"horde", "mass_burial", "slime_conversion"},
+            {"human", "vigor", "zeal", "breaching", "fortifying"}};
+        for (String[] set : sets) {
+            for (int i = 1; i < set.length; i++) {
+                h.assertTrue(com.aoe2mod.tech.Techs.byId(set[i]) != null, set[i] + " exists");
+                for (String c : new String[]{"human", "nomad", "horde", "nether"})
+                    h.assertTrue(com.aoe2mod.civ.Civ.byId(c).has(set[i]) == c.equals(set[0]), set[i] + " only for " + set[0] + " (checked " + c + ")");
+            }
+        }
+        h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("portal_capacity")) > com.aoe2mod.tech.EconBonuses.BASE_CARRY, "portal capacity raises carry");
+        h.succeed();
+    }
+
     /** v806: công nghệ kinh tế Villager: Golem Smithing mở Iron Golem, Resource Capacity tăng sức mang; Illager không có. */
     @GameTest(template = EMPTY)
     public static void villagerEconTechs(GameTestHelper h) {

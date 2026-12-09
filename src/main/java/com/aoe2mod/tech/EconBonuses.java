@@ -30,7 +30,7 @@ public final class EconBonuses {
     public static int carryCapacity(Set<String> t) {
         double m = 1.0D;
         if (t.contains("heavy_satchels")) m += 0.50D;
-        if (t.contains("resource_capacity")) m += 0.75D;      // v806: RoN Resource Capacity (100 -> 200)
+        if (t.contains("resource_capacity") || t.contains("portal_capacity")) m += 0.75D;      // v806: RoN Resource Capacity (100 -> 200)
         return (int) Math.round(BASE_CARRY * m);
     }
 

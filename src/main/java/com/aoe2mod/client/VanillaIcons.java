@@ -33,6 +33,23 @@ public final class VanillaIcons {
         TECH.put("siege_ordnance", Items.PISTON);
         TECH.put("heavy_satchels", Items.BUNDLE);
         TECH.put("golem_smithing", Items.IRON_BLOCK);
+        TECH.put("portal_capacity", Items.CHEST);
+        TECH.put("brute_shields", Items.SHIELD);
+        TECH.put("cleaving_flails", Items.IRON_AXE);
+        TECH.put("greedy_tridents", Items.GOLD_NUGGET);
+        TECH.put("cube_magma", Items.MAGMA_CREAM);
+        TECH.put("bloodlust", Items.REDSTONE);
+        TECH.put("soul_fireballs", Items.FIRE_CHARGE);
+        TECH.put("fire_resistance", Items.BONE);
+        TECH.put("wither_clouds", Items.WITHER_ROSE);
+        TECH.put("blaze_firewall", Items.BLAZE_POWDER);
+        TECH.put("mass_burial", Items.SKELETON_SKULL);
+        TECH.put("slime_conversion", Items.SLIME_BALL);
+        TECH.put("vigor", Items.SUGAR);
+        TECH.put("zeal", Items.ENCHANTED_BOOK);
+        TECH.put("breaching", Items.IRON_SWORD);
+        TECH.put("fortifying", Items.GOLDEN_APPLE);
+
         TECH.put("resource_capacity", Items.CHEST);
         TECH.put("rapid_training", Items.GOLDEN_CARROT);
         TECH.put("civil_guard", Items.IRON_HELMET);

@@ -3456,3 +3456,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v809 — dead Age of Empires II tech leftovers deleted (NOT RUN IN GAME)
 - The old AoE2 techs (Masonry, Architecture, Chemistry, Banking, ...) were already absent from the tech registry since v572 (test `oldAoe2TechsAreGone`); this build removes what was left behind: their 22 lang entries (the v807 renames are gone with them), the unused Chemistry projectile-spark effect and its hooks, and the Age-name tech entries. No gameplay change; the remaining techs (unit/ability unlocks, Resource Capacity, Golem Smithing, stat and economy techs) are untouched.
+
+## v810 — RoN techs: Nether (Piglin), Horde, Villager enchants (NOT RUN IN GAME)
+- Nether (10): Resource Capacity (Civil Portal), Brute Shields, Cleaving Flails, Greedy Tridents, Cube Magma (Military Portal), Bloodlust, Soul Fireballs, Charred Bones, Wither Death Clouds (Fortress), Blaze Firewall (Flame Spire). RoN's manual abilities are automatic here: Brute Shields = a standing Brute takes 34% of projectile damage; Bloodlust = below half health, speed and strength; Cube Magma / Blaze Firewall = burning the enemies around the target; Soul Fireballs = slowness around the impact; Wither Clouds = on death. Not copied: Advanced Portals and Item Backpacks, Commercial Portal (no equivalent mechanics).
+- Horde: Mass Burials (Graveyard keeps up to 8 finished units while population is full, releases them when room frees up) and Slimy Conversion (enemy killed by a slime becomes a slime, big or small by size).
+- Villager (Library = University): Vigor (mage cooldown -25%), Zeal (+25% damage), Breaching (melee hit makes target take +20% damage for 5s), Fortifying (+2 absorption per 5s up to 6).
+- Costs are RoN's, converted to gold (= food + ore) and wood. Test `ronTechSets`.

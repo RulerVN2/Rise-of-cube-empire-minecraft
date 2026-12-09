@@ -128,7 +128,8 @@ public class UnitRangedAttackGoal extends Goal {
         if (--cooldown <= 0 && ready) {
             if (launcher()) releaseLauncher();
             shoot(target);
-            cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())));
+            cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())
+                    * (unit.getUnit().tags.contains("mage") && unit.ownerHasTech("vigor") ? 0.75D : 1.0D)));      // v810 Vigor
         }
     }
 

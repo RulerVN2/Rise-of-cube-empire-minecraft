@@ -992,6 +992,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
         if (hit && target instanceof LivingEntity maimed && (getUnit().id.equals("axeman") || getUnit().id.equals("raider")) && ownerHasTech("maiming"))
             maimed.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, com.aoe2mod.tech.MilTech.MAIMING_TICKS, 0));   // Maiming (Nomad): làm chậm
+        if (hit && target instanceof LivingEntity ronT) com.aoe2mod.event.RonTechEvents.onMeleeHit(this, ronT);      // v810: Cleaving Flails, Cube Magma
         if (hit && getUnit().id.equals("highlander") && target instanceof LivingEntity victim && ++highlanderHits % 3 == 0) {
             highlanderTarget = victim;                       // đòn thứ 3: vung thêm nhát nữa sau 6 tick
             highlanderDelay = 6;
@@ -1210,6 +1211,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         super.tick();
         com.aoe2mod.game.MilitiaConversion.tick(this);
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
+        if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)

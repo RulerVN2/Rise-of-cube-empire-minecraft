@@ -21,6 +21,9 @@ public class OwnedBlockEntity extends BlockEntity {
     private UUID owner;
     /** Hàng đợi huấn luyện (chỉ Town Center): id món, và tiến độ của món đầu hàng (tick). */
     private final List<String> queue = new ArrayList<>();
+    /** v810 (RoN Mass Burials): lính đã luyện xong nhưng hết chỗ ở được cất lại (Graveyard của Horde), ra khi có chỗ. */
+    private final List<String> stored = new ArrayList<>();
+    public static final int MAX_STORED = 8;
     private int progress;
     private int gen = -1;              // thế hệ ván (MatchControl): công trình của ván cũ bị dọn khi nạp lại
     public static final int MAX_QUEUE = 30;
@@ -224,6 +227,7 @@ public class OwnedBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("Owner", owner);
         if (rally != null) tag.putLong("Rally", rally.asLong());
+        if (!stored.isEmpty()) { net.minecraft.nbt.ListTag sl2 = new net.minecraft.nbt.ListTag(); for (String x : stored) sl2.add(net.minecraft.nbt.StringTag.valueOf(x)); tag.put("Stored", sl2); }
         if (mimic != null) tag.put("Mimic", net.minecraft.nbt.NbtUtils.writeBlockState(mimic));
         if (!buildingId.isEmpty()) { tag.putString("Building", buildingId); tag.putInt("BuildingRot", buildingRot); tag.putString("BuildingVariant", buildingVariant); }
         if (hp >= 0F) tag.putFloat("Hp", hp);
@@ -254,6 +258,8 @@ public class OwnedBlockEntity extends BlockEntity {
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         rally = tag.contains("Rally") ? BlockPos.of(tag.getLong("Rally")) : null;
         mimic = tag.contains("Mimic") ? net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("Mimic")) : null;
+        stored.clear();
+        for (net.minecraft.nbt.Tag x : tag.getList("Stored", 8)) stored.add(x.getAsString());
         buildingId = tag.getString("Building");
         buildingRot = tag.getInt("BuildingRot");
         buildingVariant = tag.getString("BuildingVariant");
@@ -283,6 +289,22 @@ public class OwnedBlockEntity extends BlockEntity {
         if (op != null) com.aoe2mod.network.ModNetwork.sendQueue(op, worldPosition, this);
     }
 
+    /** v810: thả một lính đã cất khi có chỗ ở. */
+    private void releaseStored(net.minecraft.server.level.ServerLevel sl, BlockPos pos) {
+        String item = stored.get(0);
+        int need = com.aoe2mod.unit.UnitPop.of(item);
+        net.minecraft.server.level.ServerPlayer op = sl.getServer().getPlayerList().getPlayer(owner);
+        boolean ai = op == null && com.aoe2mod.game.ai.AiPlayers.isAi(sl.getServer(), owner);
+        if (op == null && !ai) return;
+        if (op != null ? com.aoe2mod.pop.PopData.capped(op, need) : com.aoe2mod.pop.PopData.capped(sl.getServer(), owner, need)) return;
+        stored.remove(0);
+        setChanged();
+        if (op != null) { spawnTrained(sl, pos, op, item); com.aoe2mod.game.MatchStats.unit(owner, item); }
+        else { spawnTrainedFor(sl, pos, owner, item, new net.minecraft.world.entity.Mob[1]); com.aoe2mod.game.MatchStats.unit(owner, item); }
+    }
+
+    public List<String> getStored() { return stored; }
+
     /** v805 (RoN): công trình sập thì hoàn tiền cả hàng đợi (người chơi online). */
     public void refundQueue() {
         if (owner == null || queue.isEmpty() || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
@@ -290,7 +312,10 @@ public class OwnedBlockEntity extends BlockEntity {
         if (op == null) return;
         com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.CivData.getCiv(op);
         com.aoe2mod.tech.PlayerTechData td = com.aoe2mod.tech.PlayerTechData.get(sl.getServer());
-        for (String it : queue) {
+        java.util.List<String> all = new ArrayList<>(queue);
+        all.addAll(stored);
+        stored.clear();
+        for (String it : all) {
             int[] c = com.aoe2mod.tech.MilTech.cost(it, td.techs(owner), civ == null ? "" : civ.id, td.age(owner));
             if (c == null) continue;
             com.aoe2mod.economy.ResourceData.add(op, com.aoe2mod.economy.ResourceType.FOOD, c[0]);
@@ -420,6 +445,7 @@ public class OwnedBlockEntity extends BlockEntity {
         if (be.getKind().defends() && level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.BuildingDefense.tick(dl, be);
         if (level instanceof net.minecraft.server.level.ServerLevel el && level.getGameTime() % 10 == (be.getBlockPos().getX() & 7)) com.aoe2mod.building.BuildingHealth.damageEffects(el, be);
         if (be.getKind().isGate() && level instanceof net.minecraft.server.level.ServerLevel gl) com.aoe2mod.building.GateLogic.tick(gl, be);
+        if (!be.stored.isEmpty() && be.owner != null && level instanceof net.minecraft.server.level.ServerLevel stl && level.getGameTime() % 20L == 11L) be.releaseStored(stl, pos);
         if (be.queue.isEmpty() || be.owner == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
         if (com.aoe2mod.play.PlayStyleData.current(level) != com.aoe2mod.play.PlayStyle.RTS) return;
         net.minecraft.server.level.ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(be.owner);
@@ -448,6 +474,15 @@ public class OwnedBlockEntity extends BlockEntity {
         com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
         int need = tech == null ? com.aoe2mod.unit.UnitPop.of(item) : 0;      // v539: đơn vị chiếm nhiều chỗ ở
         if (tech == null && (owner != null ? com.aoe2mod.pop.PopData.capped(owner, need) : com.aoe2mod.pop.PopData.capped(sl.getServer(), be.owner, need))) {
+            if (be.getKind() == com.aoe2mod.economy.AreaKind.BARRACKS && be.stored.size() < MAX_STORED
+                    && com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).has(be.owner, "mass_burial")) {      // v810: Mass Burials: cất lại, hàng đợi chạy tiếp
+                be.stored.add(item);
+                be.progress = 0;
+                be.queue.remove(0);
+                be.setChanged();
+                be.syncGlobalQueue();
+                return;
+            }
             be.progress = c[4];                               // đã huấn luyện xong nhưng hết chỗ ở: giữ nguyên, chờ xây thêm nhà
             if (owner != null && level.getGameTime() % 100 == 0) {
                 owner.displayClientMessage(Component.translatable("message.aoe2.pop.full"), true);

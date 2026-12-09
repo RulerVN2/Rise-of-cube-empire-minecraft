@@ -90,6 +90,25 @@ public final class Techs {
         mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 500, 375, 120, null);          // mở Ghast
         mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 500, 500, 120, null);                // mở Wither Skeleton
         eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 375, 125, 80, null);          // +10 dân số
+        // v810 (RoN, Piglin): công nghệ mở khả năng cho Nether; giá RoN đổi sang vàng (= thức ăn + quặng) và gỗ
+        eco(AreaKind.PORTAL, "portal_capacity", 0, 0, 200, 200, 90, null);                 // Resource Capacity của Civil Portal
+        mil(AreaKind.PORTAL_MILITARY, "brute_shields", 1, 0, 300, 300, 150, null);         // Brute dựng khiên: đứng yên nhận ít sát thương đạn hơn
+        mil(AreaKind.PORTAL_MILITARY, "cleaving_flails", 1, 0, 350, 350, 160, null);       // đòn Marauder lan sang 2 kẻ địch cạnh mục tiêu
+        mil(AreaKind.PORTAL_MILITARY, "greedy_tridents", 1, 0, 350, 350, 160, null);       // Headhunter hạ địch nhận tiền thưởng
+        mil(AreaKind.PORTAL_MILITARY, "cube_magma", 1, 0, 0, 600, 140, null);              // Magma Cube đốt kẻ địch quanh mục tiêu
+        mil(AreaKind.FORTRESS, "bloodlust", 1, 0, 250, 500, 150, null);                    // Piglin / Hoglin dưới nửa máu: nhanh và mạnh hơn
+        mil(AreaKind.FORTRESS, "soul_fireballs", 1, 0, 250, 250, 120, null);               // cầu lửa Ghast: lửa hồn làm chậm
+        mil(AreaKind.FORTRESS, "fire_resistance", 1, 0, 125, 125, 60, null);               // Charred Bones: Wither Skeleton miễn nhiễm lửa thường
+        mil(AreaKind.FORTRESS, "wither_clouds", 1, 0, 0, 600, 150, null);                  // Wither Skeleton chết để lại mây héo
+        mil(AreaKind.FLAME_SPIRE, "blaze_firewall", 1, 0, 300, 300, 140, null);            // đạn Blaze đốt cả nhóm quanh mục tiêu
+        // v810 (RoN, Horde): Mass Burials (Graveyard) và Slimy Conversion (Slime Pit)
+        mil(AreaKind.BARRACKS, "mass_burial", 1, 0, 400, 400, 160, null);
+        mil(AreaKind.SWAMP_NEST, "slime_conversion", 1, 0, 0, 600, 140, null);
+        // v810 (Villager): phù phép kiểu RoN ở Library (University)
+        mil(AreaKind.UNIVERSITY, "vigor", 1, 0, 250, 300, 90, null);                       // Vigor: pháp sư hồi chiêu nhanh hơn 25%
+        mil(AreaKind.UNIVERSITY, "zeal", 1, 0, 250, 300, 90, null);                        // Zeal: pháp sư gây thêm 25% sát thương
+        mil(AreaKind.UNIVERSITY, "breaching", 1, 0, 250, 300, 90, null);                   // Breaching: đòn cận chiến làm giáp địch yếu đi
+        mil(AreaKind.UNIVERSITY, "fortifying", 1, 0, 250, 300, 90, null);                  // Fortifying: lính tích dần máu hấp thụ
         // Nomad
         eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 200, 125, 60, null);
         smith("honed_axes", 1, 0, 250, 80, null);

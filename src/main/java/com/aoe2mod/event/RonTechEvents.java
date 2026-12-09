@@ -1,0 +1,134 @@
+package com.aoe2mod.event;
+
+import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.building.BuildingDefense;
+import com.aoe2mod.economy.ResourceData;
+import com.aoe2mod.economy.ResourceType;
+import com.aoe2mod.entity.AoeUnitEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.UUID;
+
+/**
+ * v810 — hiệu ứng của các công nghệ lấy từ Reign of Nether (Piglin, Horde, enchant của Villager).
+ * Phần lớn khả năng "bật tay" của RoN được làm thành hiệu ứng tự động cho đơn giản.
+ */
+@Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
+public final class RonTechEvents {
+    private RonTechEvents() {}
+
+    private static boolean foe(LivingEntity of, UUID owner, LivingEntity e) {
+        return of.level().getServer() != null && owner != null && e != of && BuildingDefense.isFoe(of.level().getServer(), owner, e);
+    }
+
+    private static String id(LivingEntity e) { return e instanceof AoeUnitEntity u ? u.getUnit().id : ""; }
+
+    /** Gọi từ AoeUnitEntity.doHurtTarget khi đòn cận chiến trúng. */
+    public static void onMeleeHit(AoeUnitEntity a, LivingEntity target) {
+        UUID owner = a.getOwnerUUID().orElse(null);
+        if (owner == null || !(a.level() instanceof ServerLevel sl)) return;
+        String u = a.getUnit().id;
+        if (u.equals("marauder") && a.ownerHasTech("cleaving_flails")) {              // Cleaving Flails: lan sang 2 kẻ địch cạnh mục tiêu, 50% sát thương
+            float dmg = (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F;
+            int n = 0;
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D))) {
+                if (e == target || !foe(a, owner, e)) continue;
+                e.hurt(a.damageSources().mobAttack(a), dmg);
+                if (++n >= 2) break;
+            }
+        }
+        if (u.equals("magma_cube") && a.ownerHasTech("cube_magma")) {                  // Cube Magma: đốt kẻ địch quanh chỗ nó nhảy xuống
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D)))
+                if (e == target || foe(a, owner, e)) e.setSecondsOnFire(3);
+            sl.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 0.2D, target.getZ(), 12, 0.8D, 0.1D, 0.8D, 0.02D);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttack(LivingAttackEvent event) {                              // Charred Bones: Wither Skeleton miễn nhiễm lửa thường (không miễn dung nham)
+        if (event.getEntity() instanceof AoeUnitEntity v && v.getUnit().id.equals("wither_skeleton") && v.ownerHasTech("fire_resistance")
+                && (event.getSource().is(DamageTypes.IN_FIRE) || event.getSource().is(DamageTypes.ON_FIRE))) {
+            v.clearFire();
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel sl)) return;
+        var src = event.getSource();
+        if (victim instanceof AoeUnitEntity v) {
+            String vid = v.getUnit().id;
+            if (vid.equals("piglin_brute") && src.is(DamageTypeTags.IS_PROJECTILE) && v.ownerHasTech("brute_shields")
+                    && v.getDeltaMovement().horizontalDistanceSqr() < 0.0004D)           // Brute Shields: đứng yên = giơ khiên, nhận 34% sát thương đạn
+                event.setAmount(event.getAmount() * 0.34F);
+            if ((vid.startsWith("piglin_") || vid.startsWith("hoglin")) && v.ownerHasTech("bloodlust")
+                    && victim.getHealth() - event.getAmount() < victim.getMaxHealth() * 0.5F) {      // Bloodlust: dưới nửa máu thì nhanh và mạnh hơn
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
+                victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
+            }
+        }
+        if (victim.getPersistentData().getLong("aoe2_breached") > sl.getGameTime()) event.setAmount(event.getAmount() * 1.2F);   // Breaching: giáp yếu đi
+        if (!(src.getEntity() instanceof AoeUnitEntity a)) return;
+        UUID owner = a.getOwnerUUID().orElse(null);
+        if (owner == null) return;
+        String u = a.getUnit().id;
+        if (a.getUnit().tags.contains("mage") && a.ownerHasTech("zeal")) event.setAmount(event.getAmount() * 1.25F);      // Zeal: pháp sư +25% sát thương
+        if (src.getDirectEntity() == a && a.getUnit().tags.contains("infantry") && a.ownerHasTech("breaching") && foe(a, owner, victim))
+            victim.getPersistentData().putLong("aoe2_breached", sl.getGameTime() + 100L);                                 // đòn cận chiến đánh dấu 5 giây
+        if (u.equals("ghast") && a.ownerHasTech("soul_fireballs"))                                                      // Soul Fireballs: lửa hồn làm chậm quanh điểm trúng
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(3.0D)))
+                if (e == victim || foe(a, owner, e)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+        if (u.equals("blaze") && a.ownerHasTech("blaze_firewall"))                                                      // Blaze Firewall: đốt cả nhóm quanh mục tiêu
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(2.5D)))
+                if (e == victim || foe(a, owner, e)) e.setSecondsOnFire(4);
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel sl) || sl.getServer() == null) return;
+        if (victim instanceof AoeUnitEntity w && w.getUnit().id.equals("wither_skeleton") && w.ownerHasTech("wither_clouds")) {       // Wither Death Clouds
+            UUID wo = w.getOwnerUUID().orElse(null);
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(victim.blockPosition()).inflate(4.0D)))
+                if (foe(w, wo, e)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
+                }
+            sl.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY() + 0.8D, victim.getZ(), 30, 1.5D, 0.5D, 1.5D, 0.02D);
+        }
+        if (!(event.getSource().getEntity() instanceof AoeUnitEntity k)) return;
+        UUID owner = k.getOwnerUUID().orElse(null);
+        if (owner == null || !foe(k, owner, victim)) return;
+        String kid = k.getUnit().id;
+        if (kid.equals("piglin_headhunter") && k.ownerHasTech("greedy_tridents") && victim instanceof AoeUnitEntity vu) {       // Greedy Tridents: tiền thưởng
+            var st = com.aoe2mod.unit.Balance.of(vu.getUnit().id);
+            int bounty = Math.max(3, st == null ? 3 : (int) Math.round(st.gold() * 0.15D));
+            ServerPlayer p = sl.getServer().getPlayerList().getPlayer(owner);
+            if (p != null) ResourceData.add(p, ResourceType.GOLD, bounty);
+            else com.aoe2mod.game.Economy.add(sl.getServer(), owner, ResourceType.GOLD, bounty);
+        }
+        if ((kid.equals("slime") || kid.equals("slime_small")) && k.ownerHasTech("slime_conversion")                            // Slimy Conversion: kẻ bị Slime hạ hóa thành Slime
+                && (victim instanceof AoeUnitEntity || victim instanceof com.aoe2mod.entity.VillagerUnit)) {
+            Mob[] out = new Mob[1];
+            com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(sl, BlockPos.containing(victim.position()), owner, victim.getBbHeight() >= 1.7F ? "slime" : "slime_small", out);
+            sl.sendParticles(ParticleTypes.ITEM_SLIME, victim.getX(), victim.getY() + 0.5D, victim.getZ(), 16, 0.4D, 0.4D, 0.4D, 0.05D);
+        }
+    }
+}
