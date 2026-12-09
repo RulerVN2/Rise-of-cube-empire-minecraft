@@ -106,6 +106,7 @@ public final class Techs {
         mil(AreaKind.SWAMP_NEST, "slime_conversion", 1, 0, 0, 600, 140, null);
         // v810 (Villager): phù phép kiểu RoN ở Library (University)
         mil(AreaKind.UNIVERSITY, "vigor", 1, 0, 250, 300, 90, null);                       // Vigor: pháp sư hồi chiêu nhanh hơn 25%
+        mil(AreaKind.UNIVERSITY, "evoker_vexes", 1, 0, 0, 300, 60, null);                  // v814: RoN Evoker Vexes: every 3rd fangs cast of an Evoker also calls 2 vexes
         mil(AreaKind.UNIVERSITY, "zeal", 1, 0, 250, 300, 90, null);                        // Zeal: pháp sư gây thêm 25% sát thương
         mil(AreaKind.UNIVERSITY, "breaching", 1, 0, 250, 300, 90, null);                   // Breaching: đòn cận chiến làm giáp địch yếu đi
         mil(AreaKind.UNIVERSITY, "fortifying", 1, 0, 250, 300, 90, null);                  // Fortifying: lính tích dần máu hấp thụ

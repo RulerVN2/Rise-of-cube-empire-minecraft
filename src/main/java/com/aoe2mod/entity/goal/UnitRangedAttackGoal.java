@@ -167,7 +167,34 @@ public class UnitRangedAttackGoal extends Goal {
         for (int n = 0; n < volley; n++) shootOne(target, n);
     }
 
+    private int evokerCasts;
+
+    /** v814: RoN Evoker Fangs (line): a row of vanilla evoker fangs toward the target; the vanilla fangs skip the caster's allies. Evoker Vexes tech: every 3rd cast also calls 2 vexes. */
+    private void castFangs(LivingEntity target) {
+        double dx = target.getX() - unit.getX(), dz = target.getZ() - unit.getZ();
+        double d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 0.01D) return;
+        dx /= d; dz /= d;
+        float yaw = (float) (Math.atan2(dz, dx));
+        int n = (int) Math.min(12.0D, Math.ceil(d) + 1);
+        for (int i = 1; i <= n; i++)
+            unit.level().addFreshEntity(new net.minecraft.world.entity.projectile.EvokerFangs(unit.level(), unit.getX() + dx * i * 1.2D, target.getY(), unit.getZ() + dz * i * 1.2D, yaw, i / 2, unit));
+        unit.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
+        if (unit.ownerHasTech("evoker_vexes") && ++evokerCasts % 3 == 0) {
+            for (int k = 0; k < 2; k++) {
+                net.minecraft.world.entity.monster.Vex v = net.minecraft.world.entity.EntityType.VEX.create(unit.level());
+                if (v == null) break;
+                v.moveTo(unit.getX() + (k == 0 ? 1 : -1), unit.getY() + 1.0D, unit.getZ(), unit.getYRot(), 0F);
+                v.setOwner(unit);
+                v.setBoundOrigin(unit.blockPosition());
+                v.setLimitedLife(20 * 12);
+                unit.level().addFreshEntity(v);
+            }
+        }
+    }
+
     private void shootOne(LivingEntity target, int n) {
+        if (type.id.equals("summoner")) { castFangs(target); return; }
         if (type.style == UnitType.Style.SPIT) { shootSpit(target); return; }      // v679: Llama khạc nhổ
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {

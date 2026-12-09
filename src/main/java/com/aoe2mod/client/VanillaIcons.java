@@ -47,6 +47,7 @@ public final class VanillaIcons {
         TECH.put("slime_conversion", Items.SLIME_BALL);
         TECH.put("vigor", Items.SUGAR);
         TECH.put("zeal", Items.ENCHANTED_BOOK);
+        TECH.put("evoker_vexes", Items.TOTEM_OF_UNDYING);
         TECH.put("breaching", Items.IRON_SWORD);
         TECH.put("fortifying", Items.GOLDEN_APPLE);
 

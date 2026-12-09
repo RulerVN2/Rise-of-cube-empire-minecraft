@@ -1270,6 +1270,9 @@ public class Aoe2GameTests {
         h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem must hit hard");
         var med = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIELD_MEDIC).get(), new BlockPos(6, 1, 4));
         h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic must use the monk mechanic");
+        var evk = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SUMMONER).get(), new BlockPos(8, 1, 4));
+        h.assertTrue(!evk.getUnit().tags.contains("monk") && evk.getUnit().tags.contains("mage") && evk.getMaxHealth() >= 40.0F, "Evoker is a pure RoN caster: no monk healing, 40 HP");
+        h.assertTrue(com.aoe2mod.tech.Techs.byId("evoker_vexes") != null && com.aoe2mod.civ.Civ.byId("nomad").has("evoker_vexes") && !com.aoe2mod.civ.Civ.byId("human").has("evoker_vexes"), "Evoker Vexes is an Illager tech");
         h.succeed();
     }
 
