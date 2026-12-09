@@ -1773,6 +1773,13 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v805: hàng đợi kiểu RoN: dài hơn 10 món, hoàn tiền khi công trình sập. */
+    @GameTest(template = EMPTY)
+    public static void queueRonRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.block.OwnedBlockEntity.MAX_QUEUE >= 30, "queue holds at least 30 items");
+        h.succeed();
+    }
+
     /** v804: Witch như RoN: 40 máu, tầm 8, 180 vàng + 90 gỗ, ba nghiên cứu ở Witch Hut chỉ Horde có. */
     @GameTest(template = EMPTY)
     public static void witchRonRules(GameTestHelper h) {

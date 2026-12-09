@@ -384,7 +384,10 @@ public class CommandScreen extends Screen {
         }
     }
 
+    private static final int GQ_X = 4, GQ_Y = 30;
+
     private boolean overUi(double mx, double my) {
+        if (rts() && GlobalQueue.over(GQ_X, GQ_Y, (int) mx, (int) my)) return true;
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
             else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
@@ -656,7 +659,7 @@ public class CommandScreen extends Screen {
     }
 
     /** Id đơn vị của một mục hàng đợi (null nếu là nghiên cứu). */
-    private static String queueUnit(String item) {
+    static String queueUnit(String item) {
         if (QueueItems.isTech(item)) {
             Tech t = QueueItems.tech(item);
             return t == null ? null : "tech/" + t.id();
@@ -680,7 +683,7 @@ public class CommandScreen extends Screen {
         return new ItemStack(it != null ? it : Items.BOOK);
     }
 
-    private static ItemStack iconOfQueue(String item) {
+    static ItemStack iconOfQueue(String item) {
         if (QueueItems.isTech(item)) {
             Tech t = QueueItems.tech(item);
             return t == null ? new ItemStack(Items.BOOK) : techIcon(t);
@@ -1060,6 +1063,7 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (super.mouseClicked(mx, my, button)) return true;
+        if (rts() && button == 0 && GlobalQueue.click(GQ_X, GQ_Y, mx, my)) return true;
         if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: bấm ô nhỏ của một lính trong nhóm đang chọn
             for (int[] c : selCells) {
                 if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
@@ -2364,6 +2368,10 @@ public class CommandScreen extends Screen {
             int bx = idleButton.getX() + idleButton.getWidth() - font.width(n) - 1, by = idleButton.getY() + idleButton.getHeight() - 9;
             g.fill(bx - 1, by - 1, bx + font.width(n) + 1, by + 9, 0xCC000000);
             g.drawString(font, n, bx, by, 0xFFFFE070, false);
+        }
+        if (rts() && RtsCamera.active) {                                              // v805: bảng hàng đợi chung (RoN)
+            java.util.List<Component> gt = GlobalQueue.draw(g, font, GQ_X, GQ_Y, mx, my);
+            if (gt != null) hoverTip = new ArrayList<>(gt);
         }
         if (rts() && buildOpen) drawPopup(g, mx, my);
         else if (hoverTip != null && !hoverTip.isEmpty()) ScrollTip.render(g, font, hoverTip, mx, my, width, height);

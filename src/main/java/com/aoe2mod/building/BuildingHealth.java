@@ -354,6 +354,7 @@ public final class BuildingHealth {
     /** Công trình sập: dọn mọi khối trong vùng chiếm (không rơi vật phẩm), hiệu ứng nổ, rồi xóa lõi (bỏ chỗ ở, gỡ hitbox). */
     public static void collapse(ServerLevel level, OwnedBlockEntity be) {
         com.aoe2mod.building.Garrison.releaseAll(level, be);                 // lính đồn trú ra ngoài trước khi nhà sập
+        be.refundQueue();                                                    // v805 (RoN): hoàn tiền hàng đợi
         AABB box = be.hitbox();
         BlockPos core = be.getBlockPos();
         UUID owner = be.getOwner();

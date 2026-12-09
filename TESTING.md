@@ -3434,3 +3434,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Three new Witch Hut researches like RoN: Extended Lingering Potions (250 wood + 250 gold, 140 s, pools last 10 s), Healing Potions (350 + 350, 180 s, needed to throw the healing potion), Water Potions (250 + 250, 140 s, needed for the water potion). Horde only.
 - Not copied from RoN yet: the player's manual potion buttons (targeted throws), garrisoned Witch range 16.
 - Game tests: `witchThrowsPotions` now grants healing_potions first; new `witchRonRules`.
+
+## v805 — RoN production queue: global panel + behaviour (NOT RUN IN GAME)
+- New server→client `QueueSync`: every building of the player pushes its queue (on enqueue/cancel/finish and every second while training). Client `GlobalQueue` merges all queues into one panel under the resource bar: 5 icons per row, identical items stacked with a count, grey overlay that drains with progress, tooltip with name + percent, click selects the building (cycles between buildings holding that item) and centres the camera.
+- Behaviour: queue limit 10 → 30; a collapsing building refunds its whole queue; the old per-building queue row is unchanged.
+- Test: `queueRonRules`. Check in game: queue units in two barracks, see both on the panel; click an icon; destroy a building with a queue and see the refund.

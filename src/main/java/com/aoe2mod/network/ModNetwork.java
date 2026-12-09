@@ -73,6 +73,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, SyncStarts.class, SyncStarts::encode, SyncStarts::decode, SyncStarts::handle);
         CHANNEL.registerMessage(id++, MatchSummary.class, MatchSummary::encode, MatchSummary::decode, MatchSummary::handle);
         CHANNEL.registerMessage(id++, PortalChange.class, PortalChange::encode, PortalChange::decode, PortalChange::handle);
+        CHANNEL.registerMessage(id++, QueueSync.class, QueueSync::encode, QueueSync::decode, QueueSync::handle);
     }
 
     /** Server → người chơi: mở bảng chọn civ (current = civ đang dùng, "" nếu chưa chọn). */
@@ -722,7 +723,7 @@ public final class ModNetwork {
             net.minecraft.core.BlockPos rally = buf.readBlockPos();
             int n = buf.readVarInt();
             java.util.List<String> q = new java.util.ArrayList<>();
-            for (int i = 0; i < n && i < 32; i++) q.add(buf.readUtf(32));
+            for (int i = 0; i < n && i < 64; i++) q.add(buf.readUtf(32));
             return new OpenTrainMenu(pos, kind, progress, q, open, hasRally ? rally : null);
         }
 
@@ -749,6 +750,7 @@ public final class ModNetwork {
                         || be.getOwner() == null || !be.getOwner().equals(p.getUUID())) return;
                 if (m.cancel >= 0) {
                     be.cancel(p, m.cancel);
+                } else if (m.unitId.equals("select")) {            // v805: bấm biểu tượng ở bảng hàng đợi chung => chọn công trình đó
                 } else if (m.unitId.startsWith("mkt:")) {          // mua / bán / tribute ở chợ: xử lý ngay, không xếp hàng
                     String err = be.getKind() == com.aoe2mod.economy.AreaKind.MARKET ? com.aoe2mod.market.MarketData.handle(p, m.unitId) : "message.aoe2.market.bad";
                     if (err != null) p.displayClientMessage(Component.translatable(err), true);
@@ -758,6 +760,32 @@ public final class ModNetwork {
                 }
                 openTrainMenu(p, m.pos, be);
             });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+
+    /** v805 (RoN GlobalProductionQueue): server → client, hàng đợi của MỌI công trình của người chơi (không chỉ cái đang chọn). */
+    public static void sendQueue(ServerPlayer player, net.minecraft.core.BlockPos pos, com.aoe2mod.block.OwnedBlockEntity be) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new QueueSync(pos, be.getKind().id, be.getProgress(), new java.util.ArrayList<>(be.getQueue())));
+    }
+
+    public record QueueSync(net.minecraft.core.BlockPos pos, String kind, int progress, java.util.List<String> queue) {
+        static void encode(QueueSync m, FriendlyByteBuf buf) {
+            buf.writeBlockPos(m.pos); buf.writeUtf(m.kind, 32); buf.writeVarInt(m.progress); buf.writeVarInt(m.queue.size());
+            for (String q : m.queue) buf.writeUtf(q, 32);
+        }
+        static QueueSync decode(FriendlyByteBuf buf) {
+            net.minecraft.core.BlockPos pos = buf.readBlockPos();
+            String kind = buf.readUtf(32);
+            int progress = buf.readVarInt();
+            int n = buf.readVarInt();
+            java.util.List<String> q = new java.util.ArrayList<>();
+            for (int i = 0; i < n && i < 64; i++) q.add(buf.readUtf(32));
+            return new QueueSync(pos, kind, progress, q);
+        }
+        static void handle(QueueSync m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.aoe2mod.client.GlobalQueue.update(m.pos, m.kind, m.progress, m.queue)));
             ctx.get().setPacketHandled(true);
         }
     }

@@ -23,7 +23,7 @@ public class OwnedBlockEntity extends BlockEntity {
     private final List<String> queue = new ArrayList<>();
     private int progress;
     private int gen = -1;              // thế hệ ván (MatchControl): công trình của ván cũ bị dọn khi nạp lại
-    public static final int MAX_QUEUE = 10;
+    public static final int MAX_QUEUE = 30;
     /** Điểm tập hợp (waypoint): lính mới ra tới đây; dân làng mới ra tới đó làm việc nếu đó là tài nguyên. */
     @Nullable
     private BlockPos rally;
@@ -255,6 +255,33 @@ public class OwnedBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------ huấn luyện (RTS)
     public List<String> getQueue() { return queue; }
+
+    /** v805: đẩy hàng đợi của công trình này vào bảng hàng đợi chung của chủ (nếu chủ đang online). */
+    public void syncGlobalQueue() {
+        if (owner == null || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        net.minecraft.server.level.ServerPlayer op = sl.getServer().getPlayerList().getPlayer(owner);
+        if (op != null) com.aoe2mod.network.ModNetwork.sendQueue(op, worldPosition, this);
+    }
+
+    /** v805 (RoN): công trình sập thì hoàn tiền cả hàng đợi (người chơi online). */
+    public void refundQueue() {
+        if (owner == null || queue.isEmpty() || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        net.minecraft.server.level.ServerPlayer op = sl.getServer().getPlayerList().getPlayer(owner);
+        if (op == null) return;
+        com.aoe2mod.civ.Civ civ = com.aoe2mod.civ.CivData.getCiv(op);
+        com.aoe2mod.tech.PlayerTechData td = com.aoe2mod.tech.PlayerTechData.get(sl.getServer());
+        for (String it : queue) {
+            int[] c = com.aoe2mod.tech.MilTech.cost(it, td.techs(owner), civ == null ? "" : civ.id, td.age(owner));
+            if (c == null) continue;
+            com.aoe2mod.economy.ResourceData.add(op, com.aoe2mod.economy.ResourceType.FOOD, c[0]);
+            com.aoe2mod.economy.ResourceData.add(op, com.aoe2mod.economy.ResourceType.WOOD, c[1]);
+            com.aoe2mod.economy.ResourceData.add(op, com.aoe2mod.economy.ResourceType.GOLD, c[2]);
+            com.aoe2mod.economy.ResourceData.add(op, com.aoe2mod.economy.ResourceType.STONE, c[3]);
+        }
+        queue.clear();
+        progress = 0;
+        com.aoe2mod.network.ModNetwork.sendQueue(op, worldPosition, this);
+    }
     public int getProgress() { return progress; }
 
     /** Cheat: nếu mục đang nghiên cứu ở đầu hàng đợi là công nghệ thì cho xong ngay ở tick kế tiếp. Trả về true nếu có. */
@@ -341,6 +368,7 @@ public class OwnedBlockEntity extends BlockEntity {
         if (!pay.test(cost)) return "message.aoe2.train.cost";
         queue.add(item);
         setChanged();
+        syncGlobalQueue();
         return null;
     }
 
@@ -358,6 +386,7 @@ public class OwnedBlockEntity extends BlockEntity {
         }
         if (index == 0) progress = 0;
         setChanged();
+        syncGlobalQueue();
     }
 
     private static boolean isMilitaryKind(com.aoe2mod.economy.AreaKind k) {
@@ -393,6 +422,7 @@ public class OwnedBlockEntity extends BlockEntity {
         if (level.getGameTime() % 3 == 0 && !com.aoe2mod.tech.QueueItems.isTech(item) && isMilitaryKind(be.getKind())
                 && false) add += 0;
         be.progress += add;
+        if (owner != null && level.getGameTime() % 20 == 3) be.syncGlobalQueue();
         if (owner != null && level.getGameTime() % 20 == 0 && be.progress < c[4]) com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
         if (be.progress < c[4]) return;
         com.aoe2mod.tech.Tech tech = com.aoe2mod.tech.QueueItems.tech(item);
@@ -422,6 +452,7 @@ public class OwnedBlockEntity extends BlockEntity {
                     com.aoe2mod.unit.UnitNames.of(made, com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), owner.getUUID()))), true);
         }
         com.aoe2mod.network.ModNetwork.refreshTrainMenu(owner, pos, be);
+        be.syncGlobalQueue();
     }
 
     /** Nghiên cứu xong: lên Age, hoặc ghi nhận nâng cấp rồi đổi lính hiện có. */

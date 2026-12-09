@@ -810,6 +810,7 @@
   "gui.aoe2.rally.button_tip": "Click, then click the ground to set the rally point. Shift+click clears it.",
   "gui.aoe2.train.q_short": "Queue %1$s/%2$s",
   "gui.aoe2.train.grid_tip": "Click: train / research  -  Shift: x5  -  Right-click: cancel last",
+  "gui.aoe2.queue.global_tip": "Click: select this building",
   "gui.aoe2.train.q_cancel": "Click to cancel (refund)",
   "gui.aoe2.stat.hp": "HP",
   "gui.aoe2.stat.atk": "ATK",
