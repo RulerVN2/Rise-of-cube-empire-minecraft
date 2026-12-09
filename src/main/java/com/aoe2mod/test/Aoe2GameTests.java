@@ -1814,6 +1814,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v823: Marauder, Slime and Magma Cube follow RoN: stats, sizes, fire. */
+    @GameTest(template = EMPTY)
+    public static void ronMarauderSlimeMagma(GameTestHelper h) {
+        var mar = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MARAUDER).get(), new BlockPos(3, 1, 3));
+        h.assertTrue(mar.getMaxHealth() == 140.0F && Math.abs(mar.getBbWidth() - 1.4F) < 0.01F, "Marauder: 140 HP, iron-golem hitbox: " + mar.getMaxHealth() + " / " + mar.getBbWidth());
+        var mc = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MAGMA_CUBE).get(), new BlockPos(6, 1, 3));
+        h.assertTrue(mc.isSizedSlime() && mc.slimeSize() == 2 && mc.getMaxHealth() == 50.0F, "Magma Cube starts at size 2 with 50 HP: size " + mc.slimeSize() + " hp " + mc.getMaxHealth());
+        var sl = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SLIME).get(), new BlockPos(9, 1, 3));
+        h.assertTrue(sl.slimeSize() == 2 && sl.getMaxHealth() == 50.0F, "Slime starts at size 2 with 50 HP");
+        mc.setSlimeSize(4, true);
+        h.assertTrue(mc.getMaxHealth() == 135.0F, "size 4 = 135 HP: " + mc.getMaxHealth());
+        h.succeed();
+    }
+
     private static final class BbModelCheck {
         static boolean exists(String id) { return Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/models/entity/" + id + ".json") != null && Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/textures/entity/" + id + ".png") != null; }
     }

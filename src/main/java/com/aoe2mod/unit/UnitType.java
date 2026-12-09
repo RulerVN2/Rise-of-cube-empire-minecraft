@@ -44,9 +44,9 @@ public enum UnitType {
     BLAZE("blaze", "", null, "", Style.CANNON, 24D, 0.28D, 16, 2.6D, 2.6F, 3F, 0xF5A300, 0xE8E4D4, false, "", 0.6F, 1.8F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     GHAST("ghast", "", null, "", Style.CANNON, 50D, 0.16D, 24, 7.0D, 3.6F, 2F, 0xF2F2F2, 0xE8E4D4, false, "", 4.0F, 4.0F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     // v771: RoN Marauder (Military Portal) and Strider (Central Portal, walks on lava)
-    MARAUDER("marauder", "minecraft:iron_axe", null, "", Style.NONE, 100D, 0.26D, 0, 0D, 0F, 0F, 0xA03C1E, 0xE8E4D4, false, "", 0.8F, 2.2F, 0, 0, 0F, 0F, 0F, "infantry"),
+    MARAUDER("marauder", "", null, "", Style.NONE, 140D, 0.28D, 0, 0D, 0F, 0F, 0xA03C1E, 0xE8E4D4, false, "", 1.4F, 2.7F, 0, 0, 0F, 0F, 0F, "infantry"),
     STRIDER("strider", "", null, "", Style.NONE, 30D, 0.32D, 0, 0.5D, 0F, 0F, 0xA83A2A, 0xE8E4D4, false, "", 0.9F, 1.7F, 0, 0, 0F, 0F, 0F, "scout", "lava_walker"),
-    MAGMA_CUBE("magma_cube", "", null, "", Style.NONE, 45D, 0.22D, 0, 0D, 0F, 0F, 0x3A1A10, 0xE8E4D4, false, "", 1.2F, 1.2F, 0, 0, 0F, 0F, 0F, "infantry"),
+    MAGMA_CUBE("magma_cube", "", null, "", Style.NONE, 50D, 0.25D, 0, 0D, 0F, 0F, 0x3A1A10, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "infantry"),
     PHANTOM("phantom", "", null, "", Style.NONE, 14D, 0.38D, 0, 2.0D, 0F, 0F, 0x43518A, 0x88FF00, false, "", 1.0F, 0.6F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
@@ -61,8 +61,8 @@ public enum UnitType {
     FLITTERMASS_SWARM("flittermass_swarm", "", null, "", Style.NONE, 45D, 0.24D, 0, 0D, 0F, 0F, 0x3A3446, 0xE8E4D4, false, "", 1.3F, 2.0F, 0, 0, 0F, 0F, 0F, "infantry"),   // v818: model by @yair (CC BY)
     ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.9F, 2.5F, 0, 0, 0F, 0F, 0F, "infantry"),
     WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 40D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
-    SLIME("slime", "", null, "slime", Style.NONE, 30D, 0.24D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),
-    SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 8D, 0.26D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),
+    SLIME("slime", "", null, "slime", Style.NONE, 50D, 0.25D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),
+    SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 15D, 0.25D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER("spider", "", null, "spider", Style.NONE, 22D, 0.33D, 0, 0D, 0F, 0F, 0x3A2E2A, 0xE8E4D4, false, "", 1.4F, 0.9F, 0, 0, 0F, 0F, 0F, "monster"),
     CAVE_SPIDER("cave_spider", "", null, "cave_spider", Style.NONE, 16D, 0.33D, 0, 0D, 0F, 0F, 0x1F5A5C, 0xE8E4D4, false, "", 0.7F, 0.5F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER_JOCKEY("spider_jockey", "minecraft:bow", null, "", Style.BOW, 26D, 0.3D, 40, 2.2D, 1.7F, 5F, 0x3A2E2A, 0xC9C5B0, false, "", 1.2F, 1.8F, 0, 0, 0F, 0F, 0F, "foot_archer"),

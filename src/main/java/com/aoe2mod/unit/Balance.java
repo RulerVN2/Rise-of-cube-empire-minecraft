@@ -80,8 +80,8 @@ public final class Balance {
         s("flittermass_swarm", 180, 60, 4, 40, 1, 45, 0.24, Atk.NORMAL, 2.4, 16, 0,  Arm.MEDIUM, 0);   // v818 Stronghold (max 2): fast bites that heal it (Siphon), Bat Swarm withers an area
         s("witch",           150, 70, 3, 35, 0, 40, 0.25, Atk.MAGIC,  1.8, 32, 8, Arm.UNARMORED, 0);   // v804 như RoN: 90 thức ăn+90 gỗ+90 quặng, 35 s, dân số 3, 40 máu, tầm ném 8, kháng phép 60%
         // quái thu phục (Swamp Nest): xem game/HordeMonsters
-        s("slime", 80, 40, 2, 25, 0, 28, 0.24, Atk.NORMAL, 1.9, 26, 0,  Arm.MEDIUM, 0);     // chết thì tách 3 Slime nhỏ
-        s("slime_small",      0,  0, 0, 1,  0,  8, 0.26, Atk.NORMAL, 0.9, 22, 0,  Arm.LIGHT, 0);      // không luyện được, không tính chỗ ở
+        s("slime", 110, 50, 2, 25, 0, 50, 0.25, Atk.NORMAL, 4.0, 40, 0,  Arm.MEDIUM, 0);   // v823 RoN SlimeUnit: size 2 = 50 HP, 2 damage per size every 2 s (sizes 1..6: 15 / 50 / 90 / 135 / 180 / 225 HP)     // chết thì tách 3 Slime nhỏ
+        s("slime_small",      0,  0, 0, 1,  0, 15, 0.25, Atk.NORMAL, 2.0, 40, 0,  Arm.LIGHT, 0);      // v823 RoN size 1 Slime: 15 HP, 2 damage; no housing      // không luyện được, không tính chỗ ở
         s("spider",         110, 20, 2, 25, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
         s("spider_jockey", 150, 40, 2, 28, 1, 30, 0.30, Atk.PIERCE, 2.3, 32, 20, Arm.LIGHT, 0);   // RoN: Spider Jockey = Skeleton cưỡi Spider; mở bằng nghiên cứu Spider Jockeys ở Swamp Nest
         s("elf_warden",     120, 20, 2, 20, 1, 26, 0.28, Atk.NORMAL, 2.3, 26, 0,  Arm.MEDIUM, 1);   // Elves: bộ binh rừng (bản xem trước, chưa có phe)
@@ -103,9 +103,9 @@ public final class Balance {
         s("wither_skeleton", 190, 30, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
         s("blaze", 140, 40, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
         s("ghast", 260, 75, 4, 60, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
-        s("marauder", 240, 75, 4, 40, 2, 100, 0.26, Atk.NORMAL, 5.3, 50, 0, Arm.HEAVY, 3);       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
+        s("marauder", 300, 100, 4, 40, 2, 140, 0.28, Atk.NORMAL, 7.0, 50, 0, Arm.HEAVY, 0);   // v823 RoN Marauder: 140 HP, 7 damage every 2.5 s, every third hit +3, knockback and 2 s stun (Cleaving Flails spreads it)       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
         s("strider", 50, 0, 1, 15, 0, 30, 0.32, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);          // RoN Strider: cheap fast scout, walks on lava
-        s("magma_cube", 130, 60, 2, 25, 2, 45, 0.22, Atk.NORMAL, 3.4, 30, 0, Arm.HEAVY, 2);
+        s("magma_cube", 130, 60, 2, 25, 2, 50, 0.25, Atk.NORMAL, 4.0, 40, 0, Arm.HEAVY, 0);   // v823 RoN MagmaCubeUnit (a SlimeUnit): same sizes / HP / damage as the Slime; sets targets on fire, burns melee attackers, immune to fire
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được
         s("cave_spider", 80, 20, 2, 25, 1, 17, 0.33, Atk.NORMAL, 1.5, 22, 0,  Arm.LIGHT, 0);      // + độc 3 giây mỗi đòn
         s("creeper", 160, 0, 2, 35, 1, 20, 0.27, Atk.SIEGE,  0.5, 30, 0,  Arm.HEAVY, 0);      // áp sát thì châm ngòi 1,5 giây rồi nổ (HordeMonsters)

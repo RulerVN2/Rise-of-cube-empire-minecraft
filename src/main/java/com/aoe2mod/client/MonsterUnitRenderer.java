@@ -101,7 +101,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             float xz = (1.0F + f * 0.4F) * w, y = (1.0F + f * 0.1F) / w;
             pose.scale(xz, y, xz);
         }
-        if (id.startsWith("slime")) {                                             // v589: nén / giãn theo vận tốc nhảy thật (Slime di chuyển bằng SlimeHopControl)
+        if (id.startsWith("slime") || id.equals("magma_cube")) {                  // v589: nén / giãn theo vận tốc nhảy thật (Slime di chuyển bằng SlimeHopControl)
             float dy = Mth.clamp((float) e.getDeltaMovement().y, -0.5F, 0.5F);
             float stretch = 1.0F + dy * 0.6F, wide = 1.0F - dy * 0.3F;
             if (e.onGround() && Math.abs(dy) < 0.05F) { stretch = 1.0F; wide = 1.0F; }

@@ -38,6 +38,19 @@ public final class RonTechEvents {
 
     private static String id(LivingEntity e) { return e instanceof AoeUnitEntity u ? u.getUnit().id : ""; }
 
+    /** v823 RoN Cleaving Flails: the Marauder's big hit also hits the 2 nearest enemies within 2 blocks of the target for 2 less damage and stuns them 1 s. */
+    public static void cleave(AoeUnitEntity a, LivingEntity target) {
+        UUID owner = a.getOwnerUUID().orElse(null);
+        if (owner == null || !a.ownerHasTech("cleaving_flails") || !(a.level() instanceof ServerLevel sl)) return;
+        float dmg = Math.max(1.0F, (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) - 2.0F);
+        var near = new java.util.ArrayList<>(sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.0D), e -> e != target && foe(a, owner, e)));
+        near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(a)));
+        for (int i = 0; i < Math.min(2, near.size()); i++) {
+            LivingEntity e = near.get(i);
+            if (e.hurt(a.damageSources().mobAttack(a), dmg)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 6));
+        }
+    }
+
     /** Gọi từ AoeUnitEntity.doHurtTarget khi đòn cận chiến trúng. */
     public static void onMeleeHit(AoeUnitEntity a, LivingEntity target) {
         UUID owner = a.getOwnerUUID().orElse(null);
@@ -45,16 +58,8 @@ public final class RonTechEvents {
         String u = a.getUnit().id;
         if (u.equals("flittermass_swarm")) a.heal((float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F);      // v818 Siphon: heals half of the damage it deals
         if (u.equals("witherborn")) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));        // v815 RoN Witherborn: hits wither
-        if (u.equals("marauder") && a.ownerHasTech("cleaving_flails")) {              // Cleaving Flails: lan sang 2 kẻ địch cạnh mục tiêu, 50% sát thương
-            float dmg = (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F;
-            int n = 0;
-            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D))) {
-                if (e == target || !foe(a, owner, e)) continue;
-                e.hurt(a.damageSources().mobAttack(a), dmg);
-                if (++n >= 2) break;
-            }
-        }
-        if (u.equals("magma_cube") && a.ownerHasTech("cube_magma")) {                  // Cube Magma: đốt kẻ địch quanh chỗ nó nhảy xuống
+        if (u.equals("magma_cube") && a.slimeSize() >= 2) target.setRemainingFireTicks(40 * a.slimeSize());      // v823 RoN MagmaCubeUnit.doHurtTarget: burns 40 ticks per size
+        if (u.equals("magma_cube") && a.slimeSize() >= 4 && a.ownerHasTech("cube_magma")) {                  // Cube Magma (RoN: only size 4+): scorches enemies around the target                  // Cube Magma: đốt kẻ địch quanh chỗ nó nhảy xuống
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D)))
                 if (e == target || foe(a, owner, e)) e.setSecondsOnFire(3);
             sl.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 0.2D, target.getZ(), 12, 0.8D, 0.1D, 0.8D, 0.02D);

@@ -137,7 +137,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public AoeUnitEntity(EntityType<? extends AoeUnitEntity> type, Level level) {
         super(type, level);
         this.unit = getUnit();
-        if (this.unit != null && this.unit.id.startsWith("slime")) this.moveControl = new SlimeHopControl(this);   // v589: Slime nhảy thật như vanilla
+        if (this.unit != null && (this.unit.id.startsWith("slime") || this.unit.id.equals("magma_cube"))) this.moveControl = new SlimeHopControl(this);   // v589: Slime nhảy thật như vanilla
         if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: không quân (Gyrodyne) bay lơ lửng
         this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
         this.setPersistenceRequired();
@@ -204,7 +204,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private static final UUID SLIME_HP = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7733");
     private static final UUID SLIME_ATK = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7734");
 
-    public boolean isSizedSlime() { UnitType u = getUnit(); return u != null && (u.id.equals("slime") || u.id.equals("slime_small")); }
+    public boolean isSizedSlime() { UnitType u = getUnit(); return u != null && (u.id.equals("slime") || u.id.equals("slime_small") || u.id.equals("magma_cube")); }      // v823: the Magma Cube is a SlimeUnit in RoN too
 
     private int slimeBase() { return getUnit().id.equals("slime_small") ? 1 : SLIME_START; }
 
@@ -991,10 +991,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit) meleeHits++;
-        if (hit && getUnit().id.equals("marauder") && target instanceof LivingEntity stunned && meleeHits % 3 == 0) {     // v771: RoN Marauder: mỗi đòn thứ 3 choáng 1,5 giây và đẩy văng mục tiêu
-            stunned.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+        if (hit && getUnit().id.equals("marauder") && target instanceof LivingEntity stunned && meleeHits % 3 == 0) {     // v823 RoN Marauder big hit (every third attack): +3 damage, knockback 1.5 (x0.5 as vanilla), stun 2 s
+            stunned.hurt(damageSources().mobAttack(this), 3.0F);
+            stunned.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 6));
             double dx = stunned.getX() - getX(), dz = stunned.getZ() - getZ();
-            stunned.knockback(0.9D, -dx, -dz);
+            stunned.knockback(0.75D, -dx, -dz);
+            com.aoe2mod.event.RonTechEvents.cleave(this, stunned);                              // Cleaving Flails (RoN: only on the big hit)
             playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 0.5F, 1.4F);
         }
         if (hit && target instanceof LivingEntity maimed && (getUnit().id.equals("axeman") || getUnit().id.equals("raider")) && ownerHasTech("maiming"))
@@ -1399,11 +1401,15 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         Entity attacker = source.getEntity();
         boolean siegeBlast = source.getDirectEntity() instanceof com.aoe2mod.entity.SiegeBoulder sb && sb.isFriendlyFire();       // friendly fire của máy công thành (Mangonel, Bombard, Trebuchet, Rocket Cart...; Scorpion thì không)
         if (attacker != null && isAlliedTo(attacker) && !siegeBlast) return false;   // không bị đồng đội/chủ làm đau
+        if (getUnit().id.equals("magma_cube")) {                                 // v823 RoN MagmaCubeUnit.hurt: immune to fire and lava; melee attackers catch fire (20 ticks per size)
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
+            if (slimeSize() >= 2 && attacker instanceof AoeUnitEntity ma && !ma.getUnit().isRanged() && !ma.getUnit().isSiege()) ma.setRemainingFireTicks(40 * slimeSize() / 2);
+        }
         boolean res = super.hurt(source, amount);
         if (res && isSizedSlime() && isAlive() && level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v733: RoN SlimeUnit.hurt: nhỏ lại theo máu, bắn ra Slime cỡ 1
             int now = slimeSize(), want = slimeSizeForHealth(getHealth());
             if (want < now) {
-                int n = (now >= 2 ? 1 : 0) + (now >= 4 ? 1 : 0) + (now >= 6 ? 1 : 0);
+                int n = getUnit().id.equals("magma_cube") ? 0 : (now >= 2 ? 1 : 0) + (now >= 4 ? 1 : 0) + (now >= 6 ? 1 : 0);      // RoN: the Magma Cube shrinks without spawning small ones (spawnTinySlime is empty)
                 for (int i = 0; i < n; i++) com.aoe2mod.game.HordeMonsters.spawnTiny(sl, this, i, n);
             }
             if (want != now) setSlimeSize(want, false);

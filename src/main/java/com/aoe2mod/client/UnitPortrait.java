@@ -283,8 +283,7 @@ public final class UnitPortrait {
     static float visualEye(String uid, LivingEntity e) {
         return switch (uid) {
             case "ghast" -> 2.6F;                       // Ghast 4x4, eye 2,6 (renderer cùng phóng 4,5 như vanilla)
-            case "slime", "slime_small" -> e instanceof AoeUnitEntity a ? 0.325F * a.slimeSize() : 0.65F;   // v733: eye 0,625 x (0,52 x cỡ)
-            case "magma_cube" -> 0.52F;                 // renderer mình phóng 1,6 ~ size 1,6
+            case "slime", "slime_small", "magma_cube" -> e instanceof AoeUnitEntity a ? 0.325F * a.slimeSize() : 0.65F;   // v733: eye 0,625 x (0,52 x cỡ)
             case "spider", "spider_jockey" -> 0.65F;    // Spider
             case "cave_spider" -> 0.45F;
             case "creeper" -> 1.445F;                   // cao 1,7
@@ -306,8 +305,7 @@ public final class UnitPortrait {
             case "iron_golem" -> new int[]{-54, -17};                          // IronGolem
             case "spider", "spider_jockey" -> new int[]{0, -18};               // Spider
             case "cave_spider" -> new int[]{9, -11};                           // CaveSpider
-            case "slime", "slime_small" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: theo cỡ
-            case "magma_cube" -> new int[]{33 - 17 * 2, -32};
+            case "slime", "slime_small", "magma_cube" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: theo cỡ
             case "wolf" -> new int[]{12, 0};                                   // Wolf
             case "phantom" -> new int[]{20, 0};                                // Phantom
             case "blaze" -> new int[]{-10, -5};                                // Blaze
