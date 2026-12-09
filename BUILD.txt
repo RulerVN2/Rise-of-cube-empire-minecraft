@@ -10,3 +10,4 @@ To regenerate resources after editing tools/: python3 tools/build_all.py
 Lệnh chạy của chủ dự án (Windows, MSYS2 UCRT64, repo ở ~/Documents/Rise-of-cube-empire-minecraft):
   cd ~/Documents/Rise-of-cube-empire-minecraft
   git pull && ./gradlew runClient
+  Ghi chú cho Claude: sau MỖI bản cập nhật, luôn đưa lại 2 lệnh trên cho chủ dự án, mỗi lệnh một khối code riêng để dễ copy.
