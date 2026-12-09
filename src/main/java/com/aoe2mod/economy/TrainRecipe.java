@@ -67,6 +67,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             if (id.equals("ghast")) return !techs.contains("ghast_summoning");
             if (id.equals("wither_skeleton")) return !techs.contains("wither_rites");
         }
+        if (kind == AreaKind.BLACKSMITH && id.equals("iron_golem")) return !techs.contains("golem_smithing");     // v806 (RoN): Iron Golem phải nghiên cứu Golem Smithing
         if (kind == AreaKind.BARRACKS && id.equals("husk")) return !techs.contains("husks");          // v790 (như RoN, Horde): Husk và Stray chỉ luyện được sau khi nghiên cứu ở Ritual Circle
         if (kind == AreaKind.BARRACKS && (id.equals("stray") || id.equals("stray_goat"))) return !techs.contains("strays");
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");

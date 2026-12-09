@@ -21,6 +21,9 @@ public final class EconBonuses {
         switch (job) {
             case LUMBERJACK -> { if (t.contains("sharpened_axes")) m += 0.25D; if (t.contains("charred_axes")) m += 0.25D; if (t.contains("rotwood_axes")) m += 0.20D; }
             case GOLD_MINER -> { if (t.contains("deep_picks")) m += 0.25D; if (t.contains("gilded_picks")) m += 0.25D; }
+            case FARMER -> { if (t.contains("fertile_soil")) m += 0.25D; }
+            case HUNTER -> { if (t.contains("hunters_lore")) m += 0.25D; }
+            case FISHER -> { if (t.contains("fishing_nets")) m += 0.25D; }
             default -> { }
         }
         return m;
@@ -30,6 +33,7 @@ public final class EconBonuses {
     public static int carryCapacity(Set<String> t) {
         double m = 1.0D;
         if (t.contains("heavy_satchels")) m += 0.50D;
+        if (t.contains("resource_capacity")) m += 0.75D;      // v806: RoN Resource Capacity (100 -> 200)
         return (int) Math.round(BASE_CARRY * m);
     }
 

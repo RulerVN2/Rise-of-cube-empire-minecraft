@@ -3439,3 +3439,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - New server→client `QueueSync`: every building of the player pushes its queue (on enqueue/cancel/finish and every second while training). Client `GlobalQueue` merges all queues into one panel under the resource bar: 5 icons per row, identical items stacked with a count, grey overlay that drains with progress, tooltip with name + percent, click selects the building (cycles between buildings holding that item) and centres the camera.
 - Behaviour: queue limit 10 → 30; a collapsing building refunds its whole queue; the old per-building queue row is unchanged.
 - Test: `queueRonRules`. Check in game: queue units in two barracks, see both on the panel; click an icon; destroy a building with a queue and see the refund.
+
+## v806 — Villager economy techs (NOT RUN IN GAME)
+- New Villager-only techs (Illager / Horde / Nether do not get them): Golem Smithing (Blacksmith, 200 gold + 150 wood, 90s; Iron Golem can no longer be trained until researched, like RoN), Resource Capacity (Town Center, 200 gold + 200 wood, 90s, +75% carry on top of Heavy Satchels), Fertile Soil (Mill, farmers +25%), Hunter's Lore and Fishing Nets (Town Center, hunters / fishers +25%).
+- Test: `villagerEconTechs`. Check in game: Iron Golem button is hidden until Golem Smithing is done; carry limit rises after Resource Capacity.
