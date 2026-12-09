@@ -1257,7 +1257,8 @@ public class Aoe2GameTests {
             h.assertTrue(!no.has(id), "Nomad must not have " + id);
         for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner", "iron_golem"})
             h.assertTrue(!ho.has(id), "Horde must not have " + id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BLACKSMITH, "iron_golem") != null, "missing Iron Golem recipe at the Blacksmith");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BLACKSMITH, "iron_golem") == null, "Iron Golem is no longer trained at the Blacksmith (v817, RoN: built as a structure)");
+        h.assertTrue(hu.has("iron_golem_building") && !no.has("iron_golem_building") && !ho.has("iron_golem_building"), "Iron Golem structure is Villager only");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") == null, "Iron Golem must no longer be trained at the Siege Workshop");
         for (String id : new String[]{"swordman", "axeman", "field_medic"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "missing recipe " + id);
@@ -1774,6 +1775,25 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v817 (như RoN): Iron Golem là công trình nhỏ; xây xong thì công trình biến mất và lính Iron Golem xuất hiện cho chủ. */
+    @GameTest(template = EMPTY, timeoutTicks = 800)
+    public static void ironGolemStructureBecomesUnit(GameTestHelper h) {
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(5);
+        BlockPos pos = h.absolutePos(new BlockPos(8, 1, 8));
+        var level = h.getLevel();
+        level.setBlock(pos, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
+        var be = (com.aoe2mod.block.ConstructionSiteBlockEntity) level.getBlockEntity(pos);
+        h.assertTrue(be != null, "construction site block entity");
+        be.start(com.aoe2mod.building.Building.IRON_GOLEM_BUILDING, net.minecraft.world.level.block.Rotation.NONE, owner, false, 0);
+        be.setNeedBuilders(false);
+        h.succeedWhen(() -> {
+            h.assertTrue(be.isFinished(), "Iron Golem structure finished");
+            var near = level.getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(8.0D));
+            h.assertTrue(near.stream().anyMatch(u -> u.getUnit() == com.aoe2mod.unit.UnitType.IRON_GOLEM && u.getOwnerUUID().map(owner::equals).orElse(false)), "an Iron Golem of the builder appeared");
+            h.assertTrue(level.getBlockState(pos).isAir(), "the structure is gone");
+        });
+    }
+
     /** v806: công nghệ kinh tế Villager: Golem Smithing mở Iron Golem, Resource Capacity tăng sức mang; Illager không có. */
     @GameTest(template = EMPTY)
     public static void villagerEconTechs(GameTestHelper h) {
@@ -1784,8 +1804,9 @@ public class Aoe2GameTests {
                     && !com.aoe2mod.civ.Civ.byId("horde").has(id) && !com.aoe2mod.civ.Civ.byId("nether").has(id), id + " is Villager only");
         }
         var B = com.aoe2mod.economy.AreaKind.BLACKSMITH;
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(B, "iron_golem", java.util.Set.of())
-                && !com.aoe2mod.economy.TrainRecipe.needsTech(B, "iron_golem", java.util.Set.of("golem_smithing")), "Iron Golem needs Golem Smithing");
+        var G = com.aoe2mod.building.Building.IRON_GOLEM_BUILDING;
+        h.assertTrue("golem_smithing".equals(com.aoe2mod.tech.Techs.requiredTech(G.core)) && com.aoe2mod.tech.Techs.requiredBuilding(G.core) == B, "Iron Golem structure needs Golem Smithing and a Blacksmith");
+        h.assertTrue(G.wood == 50 && G.gold == 250, "Iron Golem structure costs 50 wood + 250 gold");
         h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("resource_capacity")) > com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("heavy_satchels")), "Resource Capacity raises carry");
         h.succeed();
     }

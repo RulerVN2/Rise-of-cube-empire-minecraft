@@ -89,7 +89,7 @@ public class CommandScreen extends Screen {
 
     private static boolean military(Building b) {
         return switch (b.core) {
-            case BARRACKS, STABLE, SIEGE_WORKSHOP, PORTAL_MILITARY, FORTRESS, WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER, WITCH_HUT, CRYPT, SWAMP_NEST,
+            case BARRACKS, STABLE, SIEGE_WORKSHOP, IRON_GOLEM, PORTAL_MILITARY, FORTRESS, WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER, WITCH_HUT, CRYPT, SWAMP_NEST,
                  PALISADE_WALL, STONE_WALL, FORTIFIED_WALL, PALISADE_GATE, STONE_GATE -> true;
             case BRIDGE -> false;
             default -> false;
@@ -106,7 +106,7 @@ public class CommandScreen extends Screen {
             Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // T: tháp
             Building.BARRACKS, Building.STABLE, Building.HOGLIN_STABLE, Building.SWAMP_NEST, Building.WITCH_HUT,
             Building.FLAME_SPIRE, Building.BASALT_SPRINGS, Building.WITHER_SHRINE, Building.BASTION, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: quân sự (sớm -> muộn)
-            Building.BLACKSMITH, Building.UNIVERSITY,                                          // công nghệ (RoN: Library)
+            Building.BLACKSMITH, Building.IRON_GOLEM_BUILDING, Building.UNIVERSITY,                                          // công nghệ (RoN: Library)
             Building.FORTRESS,                                                                // công trình cuối (RoN: Castle / Stronghold / Fortress)
             Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market ở cuối
 

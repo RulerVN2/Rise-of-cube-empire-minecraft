@@ -193,7 +193,7 @@ public final class Techs {
         return switch (k) {
             case STABLE, CRYPT, SWAMP_NEST -> AreaKind.BARRACKS;
             case MARKET -> AreaKind.MILL;
-            case SIEGE_WORKSHOP -> AreaKind.BLACKSMITH;
+            case SIEGE_WORKSHOP, IRON_GOLEM -> AreaKind.BLACKSMITH;
             default -> null;
         };
     }
@@ -203,6 +203,7 @@ public final class Techs {
         return switch (k) {
             case GUARD_TOWER -> "guard_tower";
             case KEEP -> "keep";
+            case IRON_GOLEM -> "golem_smithing";
             case FORTIFIED_WALL -> "fortified_wall";
             default -> null;
         };

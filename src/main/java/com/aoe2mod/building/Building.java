@@ -35,6 +35,7 @@ public enum Building {
     BASTION("bastion", 9, 13, 9, AreaKind.BASTION, 0, 175, 150, 0, 55),                 // v811: RoN Bastion (nghiên cứu Brute / Headhunter / Marauder)
     WITHER_SHRINE("wither_shrine", 9, 9, 9, AreaKind.WITHER_SHRINE, 0, 150, 200, 0, 45),  // v811: RoN Wither Shrine
     BASALT_SPRINGS("basalt_springs", 10, 8, 9, AreaKind.BASALT_SPRINGS, 0, 150, 200, 0, 45),   // v811: RoN Basalt Springs
+    IRON_GOLEM_BUILDING("iron_golem_building", 5, 5, 3, AreaKind.IRON_GOLEM, 0, 50, 250, 0, 25),   // v817: RoN Iron Golem (50 gỗ + 250 vàng), xây xong thì thành lính
     FLAME_SPIRE("flame_spire", 11, 13, 11, AreaKind.FLAME_SPIRE, 0, 150, 200, 0, 45),
     NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 90, 0, 0, 50),
     PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 75, 0, 0, 21),

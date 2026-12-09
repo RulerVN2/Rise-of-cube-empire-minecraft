@@ -37,8 +37,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
     /** v789: Illager: Shaman Hut (University) huấn luyện Summoner (trước ở War Camp). RoN Evoker chưa có trong mod, Summoner là bản thay thế. */
     public static final List<TrainRecipe> UNIVERSITY = List.of(b("summoner"), b("windcaller"), b("wizard"));
-    /** v788: Iron Golem của Villager luyện ở Blacksmith (trước ở Siege Workshop). */
-    public static final List<TrainRecipe> BLACKSMITH = List.of(b("iron_golem"));
+    /** v817 (như RoN): Iron Golem không luyện ở Blacksmith nữa mà xây như công trình nhỏ (Building.IRON_GOLEM_BUILDING); Blacksmith chỉ nghiên cứu. */
+    public static final List<TrainRecipe> BLACKSMITH = List.of();
     public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
@@ -70,7 +70,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             if (id.equals("ghast")) return !techs.contains("ghast_summoning");
             if (id.equals("wither_skeleton")) return !techs.contains("wither_rites");
         }
-        if (kind == AreaKind.BLACKSMITH && id.equals("iron_golem")) return !techs.contains("golem_smithing");     // v806 (RoN): Iron Golem phải nghiên cứu Golem Smithing
         if (kind == AreaKind.BARRACKS && id.equals("husk")) return !techs.contains("husks");          // v790 (như RoN, Horde): Husk và Stray chỉ luyện được sau khi nghiên cứu ở Ritual Circle
         if (kind == AreaKind.BARRACKS && (id.equals("stray") || id.equals("stray_goat"))) return !techs.contains("strays");
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");

@@ -57,6 +57,7 @@ public enum AreaKind {
     BASTION("bastion_core", "Bastion", false),
     WITHER_SHRINE("wither_shrine_core", "Wither Shrine", false),
     BASALT_SPRINGS("basalt_springs_core", "Basalt Springs", false),
+    IRON_GOLEM("iron_golem_core", "Iron Golem", false),                                   // v817: như RoN, công trình nhỏ xây xong thì biến thành Iron Golem
     FLAME_SPIRE("flame_spire_core", "Flame Spire", false),
     NETHER_HOUSE("nether_house_core", "Nether House", false),
     // v664: cổng trơn (chưa chọn loại) như Basic Portal của RoN

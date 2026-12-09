@@ -3495,3 +3495,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v816 - Castle (Villager) and Stronghold (The Horde) names - NOT RUN IN GAME
 - The Villager Keep was already the Reign of Nether `castle` structure and the Horde Keep the RoN `stronghold` (v765); re-running `tools/import_ron_horde.py` gives byte-identical files. Only the displayed names changed: Villager "Castle", Horde "Stronghold", Illager stays "Great Outpost". The internal id is still `keep`. No Ravager and no Warden were added.
 - To check: the build menu, the training panel title and the University tech "Castle / Stronghold" show the right names per faction.
+
+## v817 - Iron Golem built as a structure, like RoN - NOT RUN IN GAME
+- The Iron Golem is no longer trained at the Blacksmith. As in RoN, the Villager places a small "Iron Golem" structure (RoN `iron_golem` structure, 50 wood + 250 gold, needs a Blacksmith and the Golem Smithing tech); builders construct it and when it is finished it disappears and an Iron Golem unit of the owner appears in its place. Villager only (the structure is hidden for Illager, Horde and Nether). The AI no longer builds Iron Golems (it trains units, it does not place this structure).
+- Stats set to the RoN values: 120 HP, 10 damage, one hit every 2.5 s, speed 0.22, no armor (Balance row; armor type stays Heavy but with 0 armor points). Cost of the unit stays 4 pop.
+- To check in game: the Iron Golem button in the Villager build menu (after Golem Smithing), the build time (25 ticks per layer, 5 layers, maybe too slow or fast), the golem appearing at the right spot and not stuck in the removed blocks, the 5x5x3 shape with the blue wool on top.

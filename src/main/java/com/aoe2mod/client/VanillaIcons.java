@@ -111,7 +111,7 @@ public final class VanillaIcons {
         BUILDING.put("blacksmith", Items.ANVIL);          BUILDING.put("university", Items.ENCHANTING_TABLE);
         BUILDING.put("siege_workshop", Items.DISPENSER);  BUILDING.put("watch_tower", Items.COBBLESTONE);
         BUILDING.put("guard_tower", Items.STONE_BRICKS);      BUILDING.put("keep", Items.DEEPSLATE_BRICKS);
-        BUILDING.put("bastion", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("wither_shrine", Items.WITHER_SKELETON_SKULL);   BUILDING.put("basalt_springs", Items.MAGMA_BLOCK);
+        BUILDING.put("bastion", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("wither_shrine", Items.WITHER_SKELETON_SKULL);   BUILDING.put("basalt_springs", Items.MAGMA_BLOCK);   BUILDING.put("iron_golem_building", Items.IRON_BLOCK);
         BUILDING.put("portal", Items.OBSIDIAN);   BUILDING.put("portal_basic", Items.CRYING_OBSIDIAN);   BUILDING.put("portal_blue", Items.WARPED_PLANKS);   BUILDING.put("portal_military", Items.RED_NETHER_BRICKS);   BUILDING.put("fortress", Items.POLISHED_BLACKSTONE_BRICKS);   BUILDING.put("dark_tower", Items.CHISELED_POLISHED_BLACKSTONE);   BUILDING.put("hoglin_stable", Items.CRIMSON_NYLIUM);   BUILDING.put("flame_spire", Items.SOUL_CAMPFIRE);   BUILDING.put("nether_house", Items.NETHER_BRICKS);   BUILDING.put("portal_blue", Items.WARPED_NYLIUM);   BUILDING.put("central_portal", Items.CRYING_OBSIDIAN);   BUILDING.put("bridge", Items.OAK_SLAB);   BUILDING.put("palisade_wall", Items.OAK_FENCE);   BUILDING.put("stone_wall", Items.COBBLESTONE_WALL);
         BUILDING.put("fortified_wall", Items.STONE_BRICK_WALL);
         BUILDING.put("witch_hut", Items.CAULDRON);        BUILDING.put("crypt", Items.SKELETON_SKULL);   // The Horde

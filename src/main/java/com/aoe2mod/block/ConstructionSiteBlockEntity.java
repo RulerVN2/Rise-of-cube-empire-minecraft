@@ -257,7 +257,26 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     /** Gỡ lỗi (AI / test): tình trạng công trường. */
     public String debug() { return building() + " layer " + layer + " timer " + buildTimer + " builders " + builders + " waited " + waited + " need " + needBuilders + " fin " + finished; }
 
+    /** v817 (như RoN IronGolemBuilding.onBuilt): xây xong thì công trình biến mất và Iron Golem xuất hiện ở chỗ đó cho người xây. */
+    private void finishGolem(ServerLevel level, Building b) {
+        finished = true;
+        BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, variant);
+        Rotation r = rot();
+        for (BuildingTemplate.Entry e : t.entries) {
+            if (e.y() < 0) continue;
+            level.setBlock(BuildingPlacement.worldPos(worldPosition, b, variant, e.x(), e.y(), e.z(), r), Blocks.AIR.defaultBlockState(), 3);
+        }
+        level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3);
+        BuildingPlacement.clearScaffold(level, worldPosition, b, variant, r, false);
+        if (owner != null) {
+            net.minecraft.world.entity.Mob[] made = new net.minecraft.world.entity.Mob[1];
+            OwnedBlockEntity.spawnAtFor(level, worldPosition, owner, "iron_golem", made);
+        }
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.9F);
+    }
+
     private void finish(ServerLevel level, Building b) {
+        if (b == Building.IRON_GOLEM_BUILDING) { finishGolem(level, b); return; }
         finished = true;
         BlockState core = ModBlocks.AREAS.get(b.core).get().defaultBlockState();
         level.setBlock(worldPosition, core, 3);
