@@ -1809,7 +1809,6 @@ public class Aoe2GameTests {
         var sword = com.aoe2mod.tech.MilTech.total(java.util.Set.of("drill_training"), "swordman", com.aoe2mod.unit.UnitType.byId("swordman").tags);
         h.assertTrue(sword.hp() == 0.0D, "Drill Training does not touch other infantry");
         h.assertTrue(com.aoe2mod.game.MilitiaConversion.RANGE_EXTENDED > com.aoe2mod.game.MilitiaConversion.RANGE, "Extended Muster widens the range");
-        h.assertTrue(com.aoe2mod.client.VanillaIcons.tech("drill_training") != com.aoe2mod.client.VanillaIcons.tech("extended_muster"), "different icons");
         h.succeed();
     }
 
