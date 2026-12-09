@@ -43,6 +43,7 @@ public final class RonTechEvents {
         UUID owner = a.getOwnerUUID().orElse(null);
         if (owner == null || !(a.level() instanceof ServerLevel sl)) return;
         String u = a.getUnit().id;
+        if (u.equals("flittermass_swarm")) a.heal((float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F);      // v818 Siphon: heals half of the damage it deals
         if (u.equals("witherborn")) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));        // v815 RoN Witherborn: hits wither
         if (u.equals("marauder") && a.ownerHasTech("cleaving_flails")) {              // Cleaving Flails: lan sang 2 kẻ địch cạnh mục tiêu, 50% sát thương
             float dmg = (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F;

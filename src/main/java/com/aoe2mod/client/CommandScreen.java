@@ -560,7 +560,7 @@ public class CommandScreen extends Screen {
                 panelWidgets.add(mil);
                 panelWidgets.add(civ);
             }
-            if (builtForBuilding && TrainRecipe.trains(ClientBuilding.kind)) {
+            if (builtForBuilding && TrainRecipe.trains(ClientBuilding.kind) && (ClientBuilding.kind != AreaKind.KEEP || "horde".equals(ClientTech.civ))) {
                 // điểm tập hợp của công trình đang chọn (Shift + bấm = xóa)
                 IconButton rb = addRenderableWidget(new IconButton(rowX(4), 4, BTN, "rally", Component.translatable("gui.aoe2.rally.button"),
                         Component.translatable("gui.aoe2.rally.button_tip"), b -> {

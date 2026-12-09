@@ -300,6 +300,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("skeleton_archer", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, Items.BOW));
         FACE_HORDE.put("zombie_brute", new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/zombie_brute.png"), Kind.HUMANOID, 64, 64, Items.IRON_AXE));
         FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));
+        FACE_HORDE.put("bonecrack_crawler", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, null));   FACE_HORDE.put("flittermass_swarm", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));   // v818 (the real faces come from HEAD3D)
         FACE_HORDE.put("stray_goat", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));   // v792
         FACE_HORDE.put("witch", vanilla("witch", Kind.VILLAGER, 64, 128, null));
         FACE_HORDE.put("creeper", vanilla("creeper/creeper", Kind.CUBE, 64, 32, null));
@@ -439,7 +440,7 @@ public final class VanillaIcons {
     }
 
     /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
-    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard");
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "bonecrack_crawler", "flittermass_swarm");
     private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {

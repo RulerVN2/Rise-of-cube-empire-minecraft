@@ -1775,6 +1775,32 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v818: the Stronghold (the Horde's Keep) trains the limited Bonecrack Crawler (4) and Flittermass Swarm (2); the other factions' Keep trains nothing. */
+    @GameTest(template = EMPTY)
+    public static void strongholdMonsters(GameTestHelper h) {
+        var K = com.aoe2mod.economy.AreaKind.KEEP;
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm"}) {
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(K, id) != null, id + " is trained at the Stronghold");
+            h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has(id), "Horde has " + id);
+            h.assertTrue(!com.aoe2mod.civ.Civ.byId("human").has(id) && !com.aoe2mod.civ.Civ.byId("nomad").has(id) && !com.aoe2mod.civ.Civ.byId("nether").has(id), id + " is Horde only");
+            var u = com.aoe2mod.unit.UnitType.byId(id);
+            h.assertTrue(com.aoe2mod.unit.Balance.of(id) != null && u != null, id + " has a Balance row");
+            h.assertTrue(com.aoe2mod.ability.UnitAbilities.of(id).size() == 1, id + " has exactly one ability button");
+            var cm = BbModelCheck.exists(id);
+            h.assertTrue(cm, id + " model file is packaged");
+        }
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.maxAlive("bonecrack_crawler") == 4 && com.aoe2mod.economy.TrainRecipe.maxAlive("flittermass_swarm") == 2, "unit caps 4 and 2");
+        var crawler = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BONECRACK_CRAWLER).get(), new BlockPos(4, 1, 4));
+        var swarm = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FLITTERMASS_SWARM).get(), new BlockPos(8, 1, 4));
+        h.assertTrue(crawler.getMaxHealth() >= 30.0F && crawler.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.3D, "Crawler is fast");
+        h.assertTrue(swarm.getMaxHealth() >= 40.0F, "Swarm health");
+        h.succeed();
+    }
+
+    private static final class BbModelCheck {
+        static boolean exists(String id) { return Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/models/entity/" + id + ".json") != null && Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/textures/entity/" + id + ".png") != null; }
+    }
+
     /** v817 (như RoN): Iron Golem là công trình nhỏ; xây xong thì công trình biến mất và lính Iron Golem xuất hiện cho chủ. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void ironGolemStructureBecomesUnit(GameTestHelper h) {

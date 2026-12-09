@@ -27,6 +27,8 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
             b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"), b("gilded_tusker"));
+    /** v818: The Horde: the Stronghold (the Horde's Keep, RoN Stronghold) trains two limited monsters; Villager Castle and Illager Great Outpost train nothing. */
+    public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"));
     /** v815: RoN Witherborn (hero) at the Wither Shrine. */
     public static final List<TrainRecipe> WITHER_SHRINE = List.of(b("witherborn"));
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
@@ -56,6 +58,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case BLACKSMITH -> BLACKSMITH;
             case UNIVERSITY -> UNIVERSITY;
             case WITHER_SHRINE -> WITHER_SHRINE;
+            case KEEP -> STRONGHOLD;
             default -> List.of();
         };
     }
@@ -76,7 +79,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     }
 
     /** v433: số đơn vị tối đa cùng lúc (sống + đang xếp hàng ở toà này) của một món; 0 = không giới hạn. Scara (Franks): 6. */
-    public static int maxAlive(String id) { return id.equals("scara") ? 6 : id.equals("witherborn") ? 1 : 0; }
+    public static int maxAlive(String id) { return id.equals("scara") ? 6 : id.equals("witherborn") ? 1 : id.equals("bonecrack_crawler") ? 4 : id.equals("flittermass_swarm") ? 2 : 0; }
 
     /** Món chỉ dành cho một civ ở loại công trình này (Byzantines: Monastery huấn luyện Spearman). */
     public static boolean civBlocked(AreaKind kind, String id, String civId) {

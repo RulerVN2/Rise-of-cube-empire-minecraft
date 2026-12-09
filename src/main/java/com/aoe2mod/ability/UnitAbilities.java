@@ -53,8 +53,11 @@ public final class UnitAbilities {
             new Ab("potion_water", Set.of("witch"), "water_potions", 8 * 20, Target.POINT, 8, true, true, Items.WATER_BUCKET, "", false),
             new Ab("potion_regen", Set.of("witch"), null, 10 * 20, Target.POINT, 8, true, true, Items.GLISTERING_MELON_SLICE, "", false),
             new Ab("potion_harm", Set.of("witch"), null, 10 * 20, Target.POINT, 8, true, true, Items.LINGERING_POTION, "", false),
+            new Ab("scream", Set.of("bonecrack_crawler"), null, 25 * 20, Target.NONE, 0, true, true, Items.SCULK_SHRIEKER, "", false),
+            new Ab("bat_swarm", Set.of("flittermass_swarm"), null, 30 * 20, Target.POINT, 12, true, true, Items.BAT_SPAWN_EGG, "", false),
             new Ab("spin_webs", Set.of("spider", "spider_jockey", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false));
 
+    public static final int SCREAM_RANGE = 7, BAT_SWARM_RADIUS = 4, BAT_SWARM_SECONDS = 8;
     public static final int VEXES = 3, VEX_SECONDS = 30, VEX_RANGE = 20, WITHER_CLOUD_SECONDS = 15, WEB_SECONDS = 6, BLOODLUST_SECONDS = 10;
     public static final double SHIELD_SPEED = 0.5D, SHIELD_RESIST = 0.66D, BLOODLUST_ATTACK_SPEED = 1.6D;
 
@@ -161,6 +164,8 @@ public final class UnitAbilities {
             case "potion_regen" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.REGEN, at); return true; }
             case "potion_harm" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.HARM, at); return true; }
             case "spin_webs" -> { webs(u, sl, BlockPos.containing(at)); return true; }
+            case "scream" -> { scream(u, sl); return true; }
+            case "bat_swarm" -> { batSwarm(u, sl, at); return true; }
             default -> { return false; }
         }
     }
@@ -219,6 +224,43 @@ public final class UnitAbilities {
     }
 
 
+    private static boolean foe(AoeUnitEntity u, ServerLevel sl, LivingEntity e) {
+        return e.isAlive() && e != u && com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), u.getOwnerUUID().orElse(null), e);
+    }
+
+    /** v818 Bonecrack Crawler: a scream that slows (Slowness II) and weakens every enemy within 7 blocks for 5 seconds. */
+    private static void scream(AoeUnitEntity u, ServerLevel sl) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, u.getBoundingBox().inflate(SCREAM_RANGE), x -> foe(u, sl, x))) {
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1));
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
+        }
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM, u.getX(), u.getY() + 1.0D, u.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        u.playSound(SoundEvents.ENDERMAN_SCREAM, 1.5F, 0.6F);
+    }
+
+    /** v818 Flittermass Swarm: its bats rush the point; enemies within 4 blocks get Wither and Slowness for 8 seconds. */
+    private static void batSwarm(AoeUnitEntity u, ServerLevel sl, Vec3 at) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(BAT_SWARM_RADIUS), x -> foe(u, sl, x))) {
+            e.addEffect(new MobEffectInstance(MobEffects.WITHER, BAT_SWARM_SECONDS * 20, 0));
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BAT_SWARM_SECONDS * 20, 0));
+        }
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y + 1.0D, at.z, 60, BAT_SWARM_RADIUS * 0.5D, 0.8D, BAT_SWARM_RADIUS * 0.5D, 0.02D);
+        u.playSound(SoundEvents.BAT_TAKEOFF, 1.5F, 0.7F);
+    }
+
+    /** Ticks since this ability was last cast (from the synced state string), or -1 if it never was / is unknown; the client uses it to play the cast animation. */
+    public static long castAge(String sync, String id, long now) {
+        Ab a = byId(id);
+        if (a == null || sync == null) return -1;
+        for (String part : sync.split(";")) {
+            String[] f = part.split(":");
+            if (f.length >= 2 && f[0].equals(id)) {
+                try { long until = Long.parseLong(f[1]); return until > 0 && now >= until - a.cd ? now - (until - a.cd) : -1; } catch (NumberFormatException ex) { return -1; }
+            }
+        }
+        return -1;
+    }
+
     /** RoN SpinWebs: cobwebs around the point for 6 seconds. */
     private static void webs(AoeUnitEntity u, ServerLevel sl, BlockPos c) {
         List<BlockPos> placed = new ArrayList<>();
@@ -258,6 +300,15 @@ public final class UnitAbilities {
             boolean enemy = !sl.getEntitiesOfClass(LivingEntity.class, new AABB(u.blockPosition()).inflate(VEX_RANGE), e -> e.isAlive() && e != u
                     && com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), u.getOwnerUUID().orElse(null), e)).isEmpty();
             if (enemy) { summonVexes(u, sl); startCd(u, byId("summon_vexes")); }
+        }
+        String uid = u.getUnit().id;
+        if (uid.equals("bonecrack_crawler") && auto(u, "scream") && ready(u, "scream")) {
+            LivingEntity t = u.getTarget();
+            if (t != null && t.isAlive() && u.distanceToSqr(t) <= 25.0D) { scream(u, sl); startCd(u, byId("scream")); }
+        }
+        if (uid.equals("flittermass_swarm") && auto(u, "bat_swarm") && ready(u, "bat_swarm")) {
+            LivingEntity t = u.getTarget();
+            if (t != null && t.isAlive() && u.distanceToSqr(t) <= 144.0D) { batSwarm(u, sl, t.position()); startCd(u, byId("bat_swarm")); }
         }
         if (auto(u, "spin_webs") && ready(u, "spin_webs") && u.ownerHasTech("spider_webs") && byId("spin_webs").forUnit(u.getUnit().id)) {
             LivingEntity t = u.getTarget();
