@@ -3560,3 +3560,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `Civ`: removed 20 ids that appear nowhere else in the code (old ship / archer-armor / fletching techs).
 - Audit result for the next batches (nothing removed yet): 61 current units are all available to some faction; 4 buildings are available to none (`market`, `guard_tower`, `keep`, `fortified_wall`); about 100 more old ids are still referenced in `CombatEvents`, `ModItems` / `ModArmorMaterials` (armour and spear items of removed units), `SiegeModels` (AoE2 siege models), `VanillaIcons` (old Age icons), `Garrison`, `UnitPop` and `AoeUnitEntity`.
 - To check: the game still starts and units keep their armour values (only units listed in `BaseArmor` changed nothing).
+
+## v829 - Dead AoE2 code cleanup, batch 2 (no behaviour change)
+
+- `CombatEvents.onLivingHurt`: removed the old held-item bonus table (Spearman / Pikeman / Halberdier / Fire Lancer / Huskarl / Ninja / Samurai / Watchman / Chieftains / Camel / Knight lance / Paladin / Cataphract ... about 100 lines). It was already skipped for every unit with a Balance row (all current units), and its items belong to units that no longer exist. The cave spider poison and the arrow code stay.
+- Also removed from `CombatEvents`: `onJapaneseCavArcher`, `onHuskarlShot`, the unique / trash unit id sets and the bonus helper. `BonusArmor` is deleted (nothing calls it any more), as are `ChieftainsEvents` and `VarangianEvents` (their unit / tech no longer exist).
+- Still in place for later batches: the old weapon and armour items in `ModItems` / `ModArmorMaterials` (they only show in the creative tab), `SiegeModels`, `VanillaIcons` Age icons, `AoeMeleeGoal` fire lancer / ninja branches, `Garrison`, `UnitPop`.
+- To check: melee combat and arrows behave exactly as before (they should; only dead branches went).
