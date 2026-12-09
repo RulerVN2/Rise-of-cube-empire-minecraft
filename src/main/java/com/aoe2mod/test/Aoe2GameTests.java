@@ -1678,7 +1678,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.game.LocalNightRules.clock(6000).equals("12:00pm") && com.aoe2mod.game.LocalNightRules.clock(18000).equals("12:00am"), "12-hour clock");
         h.assertTrue(com.aoe2mod.game.LocalNightRules.BURNS.contains("zombie") && com.aoe2mod.game.LocalNightRules.BURNS.contains("skeleton_archer") && !com.aoe2mod.game.LocalNightRules.BURNS.contains("husk"), "husks do not burn");
         var srv = h.getLevel().getServer();
-        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        java.util.UUID a = java.util.UUID.randomUUID();                 // fresh owner: other tests may have Town Centers of the synthetic owners
         BlockPos p1 = h.absolutePos(new BlockPos(8, 1, 4)), p2 = p1.offset(200, 0, 0);
         com.aoe2mod.game.GloomZone.removeAt(srv, p1); com.aoe2mod.game.GloomZone.removeAt(srv, p2);
         h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 0 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "only the Town Center is a night source");
