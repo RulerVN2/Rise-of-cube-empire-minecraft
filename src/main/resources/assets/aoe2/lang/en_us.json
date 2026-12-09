@@ -1694,7 +1694,7 @@
   "entity.aoe2.boomhand_gunner": "Boomhand Gunner",
   "item.aoe2.boomhand_gunner_spawn_egg": "Boomhand Gunner Spawn Egg",
   "item.aoe2.boomhand_gunner_summon_card": "Boomhand Gunner Summon Card",
-  "unit.aoe2.info.boomhand_gunner.desc": "A guild blacksmith with a hand-held bombard. Close up it fires a burst of five fire charges that hits very hard and sets the target alight; against buildings it shells from mid range. Slow, heavy, expensive. Limited to 3 at a time.",
+  "unit.aoe2.info.boomhand_gunner.desc": "A guild blacksmith with a hand-held bombard. Close up it fires a burst of five fire charges that hits very hard and sets the target alight; against buildings it shells from mid range. Heavy and expensive. Limited to 3 at a time.",
   "unit.aoe2.info.boomhand_gunner.strong": "Heavy melee, buildings, units that rush it",
   "unit.aoe2.info.boomhand_gunner.weak": "Archers, cavalry, light armour",
   "unit.aoe2.info.boomhand_gunner.up": "Trained at the Castle (up to 3 alive).",
