@@ -99,10 +99,7 @@ public final class ResourceHud {
                     full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF, Integer.toString(idle), idle > 0 ? 0xFFFFD060 : 0xFF8A7A5C);
             y += 19;
         }
-        net.minecraft.network.chat.Component age = com.aoe2mod.tech.Age.nameFor(com.aoe2mod.tech.ClientTech.civ, com.aoe2mod.tech.ClientTech.age);
-        HudSkin.panel(g, 2, y, 87, y + 15);
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(age.getString(), 79), 6, y + 4, 0xFFE9C46A, true);
-        y += 19;
+        // v807: không còn thanh Age (mở đồ bằng công trình và nghiên cứu như RoN / Warcraft 3)
         if (ClientPop.enabled && ClientPop.full())
             g.drawString(mc.font, net.minecraft.network.chat.Component.translatable("gui.aoe2.pop.need_houses"), 4, y + 2, 0xFFFF5555, true);
     }

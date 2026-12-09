@@ -11,6 +11,11 @@ A real-time strategy mod for Minecraft in the style of Reign of Nether: an RTS c
 
 Playable factions: **Villager**, **Illager**, **The Horde** and **Nether**.
 
+## Design choices
+- **No Ages.** Units, buildings and upgrades unlock through buildings and research, as in Reign of Nether.
+- **Two resources (gold and wood), Warcraft III style.** The economy is deliberately simplified: no food, no farms to manage. Reign of Nether's food and ore costs are merged into gold.
+- **Own tech tree.** Technologies are named and grouped for this mod, not copied from Age of Empires II.
+
 ## Relationship to Reign of Nether
 - The camera, HUD, lobby and build-menu layout and the RTS feel follow Reign of Nether's design.
 - A small set of RoN assets (HUD frame textures and three sounds) is used verbatim under GPL-3.0; see `CREDITS.md`.

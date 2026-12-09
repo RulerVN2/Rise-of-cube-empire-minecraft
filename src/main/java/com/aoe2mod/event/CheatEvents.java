@@ -51,9 +51,7 @@ public class CheatEvents {
                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))
                         .executes(c -> resources(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))));
 
-        LiteralArgumentBuilder<CommandSourceStack> age = Commands.literal("age");
-        for (Age a : Age.values()) age.then(Commands.literal(a.key).executes(c -> setAge(c.getSource(), a)));
-        cheat.then(age);
+        // v807: đã bỏ lệnh cheat Age (không còn hệ Age)
 
         List<String> techIds = new ArrayList<>();
         for (Tech t : Techs.ALL) techIds.add(t.id());

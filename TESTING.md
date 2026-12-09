@@ -3443,3 +3443,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v806 — Villager economy techs (NOT RUN IN GAME)
 - New Villager-only techs (Illager / Horde / Nether do not get them): Golem Smithing (Blacksmith, 200 gold + 150 wood, 90s; Iron Golem can no longer be trained until researched, like RoN), Resource Capacity (Town Center, 200 gold + 200 wood, 90s, +75% carry on top of Heavy Satchels). No food-gathering techs (removed on request).
 - Test: `villagerEconTechs`. Check in game: Iron Golem button is hidden until Golem Smithing is done; carry limit rises after Resource Capacity.
+
+## v807 — Age leftovers removed, tech renames (NOT RUN IN GAME)
+- Removed the Age line from the resource column, the "Start age" lobby setting and the `/aoe2 ... age` cheat command (the Age system itself was already inert since v791).
+- Renamed 16 techs that still had Age of Empires II names (ids unchanged, so saves keep working): Masonry→Stonecutting, Architecture→Buttressing, Murder Holes→Boiling Oil, Conscription→Drill Orders, Spies→Informants, Caravan→Pack Mules, Coinage→Tax Collectors, Banking→Treasury, Guilds→Merchant Guild, Ballistics→Aim Tables, Chemistry→Alchemy, etc.
+- README now states the design: no Ages, two resources (Warcraft III style), own tech tree.
+- Check in game: the lobby settings list has no Age row and the buttons are evenly spaced; the resource column ends with the population row.

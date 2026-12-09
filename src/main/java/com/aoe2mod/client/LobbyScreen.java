@@ -135,9 +135,11 @@ public class LobbyScreen extends Screen {
 
         if (settingsOpen) {                                         // bảng cài đặt phủ lên cột bản đồ (chủ phòng đổi, người khác chỉ xem)
             int px = M + 6, pw = Math.min(width - 2 * M - 12, 250), py = bodyTop + 22;
+            int row = 0;
             for (int s = 0; s < 9; s++) {
+                if (s == 1) continue;                               // v807: bỏ tùy chọn Age khởi đầu
                 final int id = s;
-                Button b = Button.builder(settingLabel(s), xx -> send(A_SETTING, id, nextSetting(id))).bounds(px, py + s * 22, pw, 20).build();
+                Button b = Button.builder(settingLabel(s), xx -> send(A_SETTING, id, nextSetting(id))).bounds(px, py + (row++) * 22, pw, 20).build();
                 b.active = ClientMatch.host && canAct() && id != ClientMatch.S_STYLE && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
                 addRenderableWidget(b);
             }
