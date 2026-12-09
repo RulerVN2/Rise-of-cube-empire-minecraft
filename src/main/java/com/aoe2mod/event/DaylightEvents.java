@@ -1,6 +1,8 @@
 package com.aoe2mod.event;
 
 import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.game.LocalNightRules;
+import com.aoe2mod.network.ModNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
@@ -8,26 +10,35 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
 
-/** Như AoE2: không có ban đêm. Tắt chu kỳ ngày đêm và giữ trời luôn ở buổi trưa sáng. */
+/**
+ * v815: RoN day / night. The vanilla day cycle runs (20 minutes a day); undead units burn in daylight outside night sources (GloomZone).
+ * Crossing dusk (12500) and dawn (500) is announced to everyone with RoN's wolf howl and rooster (TimeServerEvents.onWorldTick).
+ * (Before v815 the mod kept the sky at noon forever.)
+ */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class DaylightEvents {
-    private static final long NOON = 6000L;
+    private static long lastTime = -1L;
 
     @SubscribeEvent
     public static void onStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
-        server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
-        for (ServerLevel l : server.getAllLevels()) l.setDayTime(NOON);
+        if (server instanceof net.minecraft.gametest.framework.GameTestServer) {        // automated tests: frozen midnight so fights are not decided by sunburn
+            server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+            for (ServerLevel l : server.getAllLevels()) l.setDayTime(LocalNightRules.MIDNIGHT);
+        } else server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, server);
+        lastTime = -1L;
     }
 
     @SubscribeEvent
     public static void onTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel l)) return;
-        if (l.getGameTime() % 100 != 0 || l.dimension() != ServerLevel.OVERWORLD) return;
-        long t = Math.floorMod(l.getDayTime(), 24000L);
-        if (t > 11000L && t < 23500L) l.setDayTime(l.getDayTime() - t + 24000L + NOON);  // /time set night, ngủ... => về trưa
-        if (l.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT))
-            l.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, l.getServer());
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel l) || l.dimension() != ServerLevel.OVERWORLD) return;
+        long now = LocalNightRules.norm(l.getDayTime());
+        if (lastTime >= 0) {
+            if (lastTime <= LocalNightRules.DUSK && now > LocalNightRules.DUSK) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new ModNetwork.DayNight(false));
+            else if (lastTime <= LocalNightRules.DAWN && now > LocalNightRules.DAWN) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new ModNetwork.DayNight(true));
+        }
+        lastTime = now;
     }
 }

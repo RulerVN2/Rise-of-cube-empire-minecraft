@@ -29,6 +29,11 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class BuildPreview {
     @SubscribeEvent
+    /** v815: footprint of the ghost being placed this frame (for RangeCircles). */
+    public static AABB ghostBox;
+    public static Building ghostBuilding;
+    public static long ghostStamp;
+
     public static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
@@ -93,6 +98,7 @@ public class BuildPreview {
         float g = ok ? 1.0F : 0.2F;
         final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ));
         AABB box = BuildingPlacement.footprint(origin, b, fv, rot);
+        ghostBox = box; ghostBuilding = b; ghostStamp = System.currentTimeMillis();      // v815: range circle of the building being placed
         LevelRenderer.renderLineBox(ps, vc, box.move(-cam.x, -cam.y, -cam.z), r, g, 0.2F, 1.0F);
         for (int lx = 0; lx < b.w(fv); lx++) {                    // lưới ô nền
             for (int lz = 0; lz < b.d(fv); lz++) {

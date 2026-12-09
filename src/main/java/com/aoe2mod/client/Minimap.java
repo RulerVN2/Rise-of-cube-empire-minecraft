@@ -646,6 +646,11 @@ public final class Minimap {
     // ------------------------------------------------------------------ minimap vuông kiểu RoN (camera RTS)
     /** Cạnh (pixel GUI) của minimap vuông: to như RoN nhưng không quá nửa chiều cao màn hình. */
     public static int squareSize(int height) { return Math.max(64, Math.min(92, height * 11 / 50)); }
+    /** v815: RoN clock position: on the top-left corner of the square minimap, nudged up-left. */
+    public static int clockX(int width, int height) { return sqX(width, height) - 12; }
+    public static int clockY(int height) { return sqY(height) - 12; }
+    public static boolean shown() { return visible; }
+
     private static int sqX(int width, int height) { return width - squareSize(height) - 6; }
     private static int sqY(int height) { return height - squareSize(height) - 6; }
 

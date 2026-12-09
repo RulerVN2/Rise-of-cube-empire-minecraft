@@ -59,6 +59,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, SyncMatch.class, SyncMatch::encode, SyncMatch::decode, SyncMatch::handle);
         CHANNEL.registerMessage(id++, LobbyAction.class, LobbyAction::encode, LobbyAction::decode, LobbyAction::handle);
         CHANNEL.registerMessage(id++, AttackAlert.class, AttackAlert::encode, AttackAlert::decode, AttackAlert::handle);
+        CHANNEL.registerMessage(id++, DayNight.class, DayNight::encode, DayNight::decode, DayNight::handle);
         CHANNEL.registerMessage(id++, RtsFarmAround.class, RtsFarmAround::encode, RtsFarmAround::decode, RtsFarmAround::handle);
         CHANNEL.registerMessage(id++, ResourceQuery.class, ResourceQuery::encode, ResourceQuery::decode, ResourceQuery::handle);
         CHANNEL.registerMessage(id++, ResourceReply.class, ResourceReply::encode, ResourceReply::decode, ResourceReply::handle);
@@ -1371,6 +1372,18 @@ public final class ModNetwork {
         static void handle(MatchSummary m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.aoe2mod.client.MatchEndScreen.open(m.rows)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** v815: RoN dusk / dawn announcement (message + wolf howl / rooster). */
+    public record DayNight(boolean dawn) {
+        static void encode(DayNight m, FriendlyByteBuf buf) { buf.writeBoolean(m.dawn); }
+        static DayNight decode(FriendlyByteBuf buf) { return new DayNight(buf.readBoolean()); }
+
+        static void handle(DayNight m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.aoe2mod.client.AlertClient.dayNight(m.dawn)));
             ctx.get().setPacketHandled(true);
         }
     }

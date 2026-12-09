@@ -1,6 +1,7 @@
 package com.aoe2mod.client;
 
 import com.aoe2mod.Aoe2Mod;
+import com.aoe2mod.game.LocalNightRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraftforge.api.distmarker.Dist;
@@ -12,30 +13,47 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v651: đêm cục bộ của Horde (như Reign of Nether): chỉ chỉnh giờ ở client. Server luôn giữ giữa trưa; khi camera (hoặc người chơi) ở trong vùng Gloom của Horde,
- * giờ của client trượt về nửa đêm (ánh trăng vẫn đủ sáng để nhìn), ra khỏi vùng thì trượt lại về trưa.
+ * v815: RoN client time (ClientPacketMixin + ClientLevelMixin.tickTime): the client sky follows the real server time, except when the camera
+ * (or the player) is inside a night source, where it slides to midnight ("time is distorted").
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class LocalNight {
     private LocalNight() {}
 
     private static volatile List<int[]> zones = new ArrayList<>();
-    private static double cur = Double.NaN;
+    private static long serverTime = -1L;
+    private static int ticksSince;
+    private static long cur = -1L;
+    public static boolean distorted;
 
-    public static void set(List<int[]> z) { zones = new ArrayList<>(z); }
+    public static void set(List<int[]> z, long dayTime) {
+        zones = new ArrayList<>(z);
+        serverTime = LocalNightRules.norm(Math.abs(dayTime));
+        ticksSince = 0;
+    }
+
+    public static List<int[]> zones() { return zones; }
+
+    /** Real (server) day time as known on the client, -1 before the first sync. */
+    public static long realTime() { return serverTime < 0 ? -1L : LocalNightRules.norm(serverTime + ticksSince); }
 
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel lv = mc.level;
-        if (lv == null) { cur = Double.NaN; return; }
-        List<int[]> list = zones;
+        if (lv == null) { cur = -1L; serverTime = -1L; return; }
+        if (serverTime < 0) return;
+        if (!mc.isPaused()) ticksSince++;
         double x, z;
         if (RtsCamera.active) { x = RtsCamera.focusX(); z = RtsCamera.focusZ(); }
         else if (mc.player != null) { x = mc.player.getX(); z = mc.player.getZ(); }
         else return;
-        cur = com.aoe2mod.game.LocalNightRules.step(cur, !list.isEmpty(), com.aoe2mod.game.LocalNightRules.inside(list, x, z));
-        if (!Double.isNaN(cur)) lv.getLevelData().setDayTime((long) cur);
+        long real = realTime();
+        distorted = LocalNightRules.inside(zones, x, z);
+        long target = distorted ? LocalNightRules.MIDNIGHT : real;
+        if (cur < 0) cur = real;
+        cur = LocalNightRules.step(cur, target, RtsCamera.active);
+        lv.getLevelData().setDayTime(cur);
     }
 }

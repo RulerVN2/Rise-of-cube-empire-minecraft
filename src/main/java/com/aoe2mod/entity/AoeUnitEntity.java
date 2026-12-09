@@ -1210,6 +1210,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void tick() {
         super.tick();
         com.aoe2mod.game.MilitiaConversion.tick(this);
+        if (!level().isClientSide && tickCount % 10 == 0 && isAlive() && com.aoe2mod.game.LocalNightRules.BURNS.contains(getUnit().id)
+                && com.aoe2mod.game.GloomZone.sunBurns(this)) setSecondsOnFire(8);          // v815: RoN undead burn in daylight outside night sources
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
         if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();

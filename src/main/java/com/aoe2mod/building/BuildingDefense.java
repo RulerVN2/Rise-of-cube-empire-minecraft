@@ -49,6 +49,12 @@ public final class BuildingDefense {
         };
     }
 
+    /** v815: attack range of a defensive building (0 = does not shoot), for the client range circle. */
+    public static double range(AreaKind k) {
+        double[] st = stats(k);
+        return st == null ? 0.0D : st[0];
+    }
+
     /** Có nên coi `e` là mục tiêu của công trình thuộc `owner`: lính / dân / người chơi của kẻ thù (ENEMY), hoặc quái vật. */
     public static boolean isFoe(MinecraftServer server, @Nullable UUID owner, Entity e) {
         if (!e.isAlive()) return false;

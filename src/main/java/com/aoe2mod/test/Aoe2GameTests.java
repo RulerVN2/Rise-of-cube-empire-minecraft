@@ -1396,57 +1396,6 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v630 Gloom của Horde: bán kính nguồn, chủ sở hữu, buff trong vùng, phạt ngoài vùng, không cộng dồn, phe khác không bị. */
-    @GameTest(template = EMPTY)
-    public static void hordeGloomRules(GameTestHelper h) {
-        var srv = h.getLevel().getServer();
-        h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.TOWN_CENTER) == 24 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 40
-                && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "wrong Gloom source radius");
-        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
-        BlockPos p = h.absolutePos(new BlockPos(8, 1, 4));
-        com.aoe2mod.game.GloomZone.removeAt(srv, p);
-        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.BARRACKS, a);
-        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX(), p.getZ()), "Barracks must not create Gloom");
-        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.CRYPT, a);
-        h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 39, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 41, p.getZ() + 0.5D),
-                "Crypt must cover exactly 40 blocks");
-        h.assertTrue(!com.aoe2mod.game.GloomZone.inGloom(srv, b, p.getX(), p.getZ()) && !com.aoe2mod.game.GloomZone.inGloom(srv, null, p.getX(), p.getZ()), "only the source owner benefits from Gloom");
-        com.aoe2mod.game.GloomZone.removeAt(srv, p);
-        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
-        h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 23, p.getZ() + 0.5D) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p.getX() + 0.5D + 25, p.getZ() + 0.5D),
-                "Town Center must cover exactly 24 blocks");
-        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p, com.aoe2mod.building.Building.TOWN_CENTER, a);
-        long same = com.aoe2mod.game.GloomZone.get(srv).zones().stream().filter(z -> z.pos.equals(p)).count();
-        h.assertTrue(same == 1, "duplicate registration must not create another zone: " + same);
-
-        var horde = com.aoe2mod.civ.Civ.byId("horde");
-        var in = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(8, 1, 4));
-        in.adoptScenario(a, horde, com.aoe2mod.civ.PlayerColor.byOrdinal(0)); in.setNoAi(true);
-        var other = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(9, 1, 4));
-        other.adoptScenario(b, horde, com.aoe2mod.civ.PlayerColor.byOrdinal(1)); other.setNoAi(true);
-        var human = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 4));
-        human.adoptScenario(a, com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(0)); human.setNoAi(true);
-        var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
-        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
-        double base = in.getAttributeBaseValue(speed);
-        in.setHealth(in.getMaxHealth() - 5.0F); other.setHealth(other.getMaxHealth() - 5.0F);
-        float hin = in.getHealth(), hot = other.getHealth();
-        com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
-        com.aoe2mod.game.GloomZone.update(h.getLevel(), false);
-        h.assertTrue(Math.abs(in.getAttributeValue(speed) - base * 1.10D) < 1.0E-6, "soldiers in Gloom must get +10% speed (non-stacking): " + in.getAttributeValue(speed) + " / " + base);
-        h.assertTrue(in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null, "soldiers in Gloom must not take an armor penalty");
-        h.assertTrue(in.getHealth() >= hin + 1.0F, "soldiers in Gloom must regenerate health");
-        h.assertTrue(other.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null && other.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "Horde soldiers outside their owner's Gloom must get -1 armor and no speed buff");
-        h.assertTrue(other.getHealth() == hot, "no health regeneration outside Gloom");
-        h.assertTrue(human.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) == null && human.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null, "soldiers of other factions are unaffected");
-        h.assertTrue(com.aoe2mod.game.GloomZone.armorPenalty(other) == 1.0D && com.aoe2mod.game.GloomZone.armorPenalty(in) == 0.0D && com.aoe2mod.game.GloomZone.armorPenalty(human) == 0.0D, "the actual armor penalty applies only to Horde soldiers outside Gloom");
-        com.aoe2mod.game.GloomZone.removeAt(srv, p);
-        com.aoe2mod.game.GloomZone.update(h.getLevel(), true);
-        h.assertTrue(in.getAttribute(speed).getModifier(com.aoe2mod.game.GloomZone.SPEED_ID) == null && in.getAttribute(armor).getModifier(com.aoe2mod.game.GloomZone.ARMOR_ID) != null,
-                "Gloom source lost: speed buff removed and armor penalty applied");
-        h.succeed();
-    }
-
     /** v638: mọi mẫu công trình đều có block state hợp lệ (log thật từng báo wither_skeleton_skull[powered=...] không tồn tại ở 1.20.1) và tên dân làng theo phe là tên vanilla. */
     @GameTest(template = EMPTY)
     public static void templatesParseAndWorkerNames(GameTestHelper h) {
@@ -1547,29 +1496,6 @@ public class Aoe2GameTests {
         h.assertTrue("nether_zone".equals(ruleBefore), "must not be buildable before the ground has turned to Nether: " + ruleBefore);
         h.assertTrue(ruleIn == null, "Military Portal 34 blocks from the core must be buildable once the ground is Nether: " + ruleIn);
         h.assertTrue("nether_zone".equals(ruleOut), "outside the zone must be rejected: " + ruleOut);
-        h.succeed();
-    }
-
-    /** v646: Gloom của Horde làm tối mặt đất thật trên nền cát / cỏ. */
-    @GameTest(template = EMPTY, batch = "v646_gloom_dark")
-    public static void gloomDarkensGround(GameTestHelper h) {
-        var lv = h.getLevel();
-        var origin = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
-        var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
-        // v660: đổi theo mảng 4x4 nên đặt nhiều cột cát / cỏ rồi chỉ cần phần lớn đổi
-        var sand = new java.util.ArrayList<net.minecraft.core.BlockPos>();
-        var grass = new java.util.ArrayList<net.minecraft.core.BlockPos>();
-        for (int dx = 1; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++) {
-            int x = origin.getX() + dx, z = origin.getZ() + dz;
-            var p = new net.minecraft.core.BlockPos(x, lv.getHeight(T, x, z) - 1, z);
-            boolean isSand = (dx + dz) % 2 == 0;
-            lv.setBlock(p, (isSand ? net.minecraft.world.level.block.Blocks.SAND : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState(), 2);
-            (isSand ? sand : grass).add(p);
-        }
-        int n = com.aoe2mod.game.GloomZone.darken(lv, origin, 6);
-        long sandChanged = sand.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.SAND).count();
-        long grassChanged = grass.stream().filter(p -> lv.getBlockState(p).getBlock() != net.minecraft.world.level.block.Blocks.GRASS_BLOCK).count();
-        h.assertTrue(n > 0 && sandChanged * 2 >= sand.size() && grassChanged * 2 >= grass.size(), "the ground must darken (converted " + n + ", sand " + sandChanged + "/" + sand.size() + ", grass " + grassChanged + "/" + grass.size() + ")");
         h.succeed();
     }
 
@@ -1729,20 +1655,43 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v651: đêm cục bộ phía client: trượt về nửa đêm khi vào vùng, về trưa khi ra, và nhả giờ cho vanilla khi không còn vùng nào. */
+    /** v815: RoN night: day window, client time stepping, Mausoleum 60/40 rule, only Horde Town Centers, undead burn only outside night. */
     @GameTest(template = EMPTY)
-    public static void localNightSteps(GameTestHelper h) {
-        var zones = java.util.List.of(new int[]{100, 100, 24});
-        boolean inside = com.aoe2mod.game.LocalNightRules.inside(zones, 110, 100) && !com.aoe2mod.game.LocalNightRules.inside(zones, 160, 100);
-        double t = Double.NaN;
-        for (int i = 0; i < 100; i++) t = com.aoe2mod.game.LocalNightRules.step(t, true, true);
-        double night = t;
-        for (int i = 0; i < 100; i++) t = com.aoe2mod.game.LocalNightRules.step(t, true, false);
-        double back = t;
-        double released = com.aoe2mod.game.LocalNightRules.step(back, false, false);
-        double none = com.aoe2mod.game.LocalNightRules.step(Double.NaN, false, true);
-        h.assertTrue(inside && night == 18000.0D && back == 6000.0D && Double.isNaN(none) && Double.isNaN(released),
-                "local night: inside=" + inside + " night=" + night + " back=" + back + " released=" + released + " none=" + none);
+    public static void ronNightRules(GameTestHelper h) {
+        h.assertTrue(!com.aoe2mod.game.LocalNightRules.isDay(500) && com.aoe2mod.game.LocalNightRules.isDay(501) && com.aoe2mod.game.LocalNightRules.isDay(12500)
+                && !com.aoe2mod.game.LocalNightRules.isDay(12501) && !com.aoe2mod.game.LocalNightRules.isDay(18000), "RoN day is (500, 12500]");
+        long t = 6000;
+        for (int i = 0; i < 400; i++) t = com.aoe2mod.game.LocalNightRules.step(t, 18000, false);
+        long back = t;
+        for (int i = 0; i < 400; i++) back = com.aoe2mod.game.LocalNightRules.step(back, 6000, true);
+        h.assertTrue(t == 18000 && back == 6000 && com.aoe2mod.game.LocalNightRules.step(6000, 18000, false) == 5900 && com.aoe2mod.game.LocalNightRules.step(6000, 18000, true) == 5500,
+                "client time slides toward the target (100/tick, 500 in RTS far from dawn/dusk): " + t + " " + back);
+        h.assertTrue(com.aoe2mod.game.LocalNightRules.step(23950, 500, false) == 50, "time wraps forward the short way: " + com.aoe2mod.game.LocalNightRules.step(23950, 500, false));
+        h.assertTrue(com.aoe2mod.game.LocalNightRules.clock(6000).equals("12:00pm") && com.aoe2mod.game.LocalNightRules.clock(18000).equals("12:00am"), "12-hour clock");
+        h.assertTrue(com.aoe2mod.game.LocalNightRules.BURNS.contains("zombie") && com.aoe2mod.game.LocalNightRules.BURNS.contains("skeleton_archer") && !com.aoe2mod.game.LocalNightRules.BURNS.contains("husk"), "husks do not burn");
+        var srv = h.getLevel().getServer();
+        java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
+        BlockPos p1 = h.absolutePos(new BlockPos(8, 1, 4)), p2 = p1.offset(200, 0, 0);
+        com.aoe2mod.game.GloomZone.removeAt(srv, p1); com.aoe2mod.game.GloomZone.removeAt(srv, p2);
+        h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 0 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "only the Town Center is a night source");
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p1, com.aoe2mod.building.Building.TOWN_CENTER, a);
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p2, com.aoe2mod.building.Building.TOWN_CENTER, a);
+        com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p1, com.aoe2mod.building.Building.TOWN_CENTER, a);
+        var zs = com.aoe2mod.game.GloomZone.get(srv).zones().stream().filter(z -> z.pos.equals(p1) || z.pos.equals(p2)).toList();
+        h.assertTrue(zs.size() == 2, "no duplicate zones: " + zs.size());
+        int r1 = zs.stream().filter(z -> z.pos.equals(p1)).findFirst().get().radius, r2 = zs.stream().filter(z -> z.pos.equals(p2)).findFirst().get().radius;
+        h.assertTrue(r1 == 60 && r2 == 40, "oldest Town Center 60, others 40 (RoN Mausoleum): " + r1 + " / " + r2);
+        h.assertTrue(com.aoe2mod.game.GloomZone.inGloom(srv, a, p1.getX() + 59, p1.getZ()) && !com.aoe2mod.game.GloomZone.inGloom(srv, a, p1.getX() + 61, p1.getZ()), "60-block night");
+        com.aoe2mod.game.GloomZone.removeAt(srv, p1);
+        r2 = com.aoe2mod.game.GloomZone.get(srv).zones().stream().filter(z -> z.pos.equals(p2)).findFirst().get().radius;
+        h.assertTrue(r2 == 60, "when the oldest is lost the next one becomes the main night source: " + r2);
+        com.aoe2mod.game.GloomZone.removeAt(srv, p2);
+        var zombie = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.ZOMBIE).get(), new BlockPos(4, 2, 4));
+        long keep = h.getLevel().getDayTime();
+        h.getLevel().setDayTime(18000);
+        boolean nightBurn = com.aoe2mod.game.GloomZone.sunBurns(zombie);
+        h.getLevel().setDayTime(keep);
+        h.assertTrue(!nightBurn, "undead never burn at night");
         h.succeed();
     }
 

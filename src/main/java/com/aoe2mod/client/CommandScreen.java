@@ -386,8 +386,16 @@ public class CommandScreen extends Screen {
 
     private static final int GQ_X = 4, GQ_Y = 30;
 
+    /** v815: RoN "Go to alert" button, just below the idle-villager button (and its count). */
+    private int alertX() { return idleButton.getX(); }
+    private int alertY() { return idleButton.getY() + idleButton.getHeight() + 14; }
+    private boolean overAlert(double mx, double my) {
+        return idleButton != null && AlertClient.buttonShown() && mx >= alertX() && mx < alertX() + 20 && my >= alertY() && my < alertY() + 20;
+    }
+
     private boolean overUi(double mx, double my) {
         if (rts() && GlobalQueue.over(GQ_X, GQ_Y, (int) mx, (int) my)) return true;
+        if (rts() && overAlert(mx, my)) return true;
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
             else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
@@ -1064,6 +1072,7 @@ public class CommandScreen extends Screen {
         }
         if (super.mouseClicked(mx, my, button)) return true;
         if (rts() && button == 0 && GlobalQueue.click(GQ_X, GQ_Y, mx, my)) return true;
+        if (rts() && overAlert(mx, my)) { if (button == 0) AlertClient.goTo(); else AlertClient.ignore(); return true; }
         if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: bấm ô nhỏ của một lính trong nhóm đang chọn
             for (int[] c : selCells) {
                 if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
@@ -2368,6 +2377,28 @@ public class CommandScreen extends Screen {
             int bx = idleButton.getX() + idleButton.getWidth() - font.width(n) - 1, by = idleButton.getY() + idleButton.getHeight() - 9;
             g.fill(bx - 1, by - 1, bx + font.width(n) + 1, by + 9, 0xCC000000);
             g.drawString(font, n, bx, by, 0xFFFFE070, false);
+        }
+        if (rts() && RtsCamera.active && Minimap.shown() && LocalNight.realTime() >= 0) {           // v815: RoN clock above the minimap
+            int cx = Minimap.clockX(width, height), cy = Minimap.clockY(height);
+            g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLOCK), cx, cy);
+            if (mx > cx && mx <= cx + 16 && my > cy && my <= cy + 16) {
+                long real = LocalNight.realTime();
+                String t = com.aoe2mod.game.LocalNightRules.clock(real);
+                java.util.List<Component> tip = new ArrayList<>();
+                if (LocalNight.distorted) { tip.add(Component.translatable("gui.aoe2.clock.distorted")); tip.add(Component.translatable("gui.aoe2.clock.real", t)); }
+                else tip.add(Component.translatable("gui.aoe2.clock.time", t));
+                boolean day = com.aoe2mod.game.LocalNightRules.isDay(real);
+                tip.add(Component.translatable(day ? "gui.aoe2.clock.until_night" : "gui.aoe2.clock.until_day",
+                        com.aoe2mod.game.LocalNightRules.mmss(com.aoe2mod.game.LocalNightRules.until(real, day ? com.aoe2mod.game.LocalNightRules.DUSK : com.aoe2mod.game.LocalNightRules.DAWN))));
+                hoverTip = new ArrayList<>(tip);
+            }
+        }
+        if (rts() && RtsCamera.active && idleButton != null && AlertClient.buttonShown()) {      // v815: RoN attack warning button
+            int ax = alertX(), ay = alertY();
+            g.fill(ax, ay, ax + 20, ay + 20, AlertClient.buttonLit() ? 0xFFC01818 : 0xFF501010);
+            g.renderOutline(ax, ay, 20, 20, 0xFF000000);
+            g.drawCenteredString(font, "!", ax + 10, ay + 6, 0xFFFFFFFF);
+            if (overAlert(mx, my)) hoverTip = new ArrayList<>(java.util.List.of(Component.translatable("gui.aoe2.alert.go"), Component.translatable("gui.aoe2.alert.ignore")));
         }
         if (rts() && RtsCamera.active) {                                              // v805: bảng hàng đợi chung (RoN)
             java.util.List<Component> gt = GlobalQueue.draw(g, font, GQ_X, GQ_Y, mx, my);

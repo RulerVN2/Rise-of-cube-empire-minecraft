@@ -51,7 +51,7 @@ public final class ArmorEvents {
         }
         if (ModConfig.AOE2_DAMAGE.get()) {
             double armor = proj && pierce != null ? pierce.getValue() : e.getArmorValue();
-            armor = Math.max(0.0D, armor) - com.aoe2mod.game.GloomZone.armorPenalty(e);          // v631: phạt Gloom thật (giáp có thể âm)
+            armor = Math.max(0.0D, armor);
             float min = Math.min(dmg, ModConfig.MIN_DAMAGE.get().floatValue());
             float share = CombatEvents.takeBonusShare(e);          // phần bonus khắc chế không bị giáp thường trừ (AoE2)
             float bonus = dmg * share, baseDmg = dmg - bonus;
@@ -82,7 +82,7 @@ public final class ArmorEvents {
             raw = event.getSource().getDirectEntity().getPersistentData().getFloat(EXACT_TAG);
         com.aoe2mod.unit.Balance.Atk at = atk != null ? com.aoe2mod.unit.Balance.atkOf(atk.getUnit(), proj) : proj ? com.aoe2mod.unit.Balance.Atk.PIERCE : com.aoe2mod.unit.Balance.Atk.NORMAL;
         com.aoe2mod.unit.Balance.Arm ar = tb != null ? tb.arm() : com.aoe2mod.unit.Balance.Arm.MEDIUM;
-        double armor = com.aoe2mod.game.GloomZone.armorPenalty(e) * -1.0D + (tb != null || e instanceof VillagerUnit ? e.getArmorValue() : (proj && e.getAttribute(ModAttributes.PIERCE_ARMOR.get()) != null ? e.getAttributeValue(ModAttributes.PIERCE_ARMOR.get()) : e.getArmorValue()));
+        double armor = (tb != null || e instanceof VillagerUnit ? e.getArmorValue() : (proj && e.getAttribute(ModAttributes.PIERCE_ARMOR.get()) != null ? e.getAttributeValue(ModAttributes.PIERCE_ARMOR.get()) : e.getArmorValue()));
         return (float) Math.max(0.1D, raw * com.aoe2mod.unit.Balance.mult(at, ar) * com.aoe2mod.unit.Balance.armorFactor(armor));
     }
 

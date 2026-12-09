@@ -1,4 +1,12 @@
 {
+  "dawn_rooster": {
+    "subtitle": "subtitles.aoe2.dawn",
+    "sounds": [{"name": "aoe2:dawn_rooster", "stream": false}]
+  },
+  "dusk_wolf": {
+    "subtitle": "subtitles.aoe2.dusk",
+    "sounds": [{"name": "aoe2:dusk_wolf", "stream": false}]
+  },
   "alert": {
     "subtitle": "subtitles.aoe2.alert",
     "sounds": [

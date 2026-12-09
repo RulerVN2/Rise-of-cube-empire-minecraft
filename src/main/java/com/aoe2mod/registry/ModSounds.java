@@ -15,6 +15,12 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> ALERT = SOUNDS.register("alert",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "alert")));
 
+    /** v815: dawn / dusk (dawn_rooster, dusk_wolf of Reign of Nether, GPL-3.0; see CREDITS). */
+    public static final RegistryObject<SoundEvent> DAWN_ROOSTER = SOUNDS.register("dawn_rooster",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "dawn_rooster")));
+    public static final RegistryObject<SoundEvent> DUSK_WOLF = SOUNDS.register("dusk_wolf",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "dusk_wolf")));
+
     /** Nhạc mở đầu khi ván bắt đầu (file do người dùng cung cấp, stream từ đĩa). */
     public static final RegistryObject<SoundEvent> MATCH_START = SOUNDS.register("match_start",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "match_start")));

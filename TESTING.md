@@ -3480,3 +3480,12 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Attack copies RoN's EvokerUnit: line fangs (10 fangs, 1.25 apart, range 10) or, when the target is within 3 blocks, circle fangs (5 at r1.5 + 8 at r2.5); 8 s cycle; vanilla fangs skip allies.
 - Shaman Hut tech Evoker Vexes (800 gold, 120 s): Evokers auto-summon 3 vexes for 30 s, 60 s cooldown (RoN's autocast). The channel times and manual toggle/ability buttons are not copied.
 - Not verified in game: fang damage vs. balance, vex behaviour, AI use of the unit.
+
+## v815 — RoN day/night, attack warnings, range circles (NOT RUN IN GAME)
+- Day/night copied from RoN: the vanilla cycle runs again (the mod used to freeze noon). Day = (500, 12500]. Dusk/dawn are announced to everyone with RoN's wolf howl / rooster (copied .ogg, CREDITS).
+- Night sources = Horde Town Centers (RoN Mausoleum): the oldest of each owner 60 blocks, others 40. The Crypt is no longer a source; the v630 Gloom buffs (+10% speed, regen, -1 armor outside) and the v646 darkened ground are removed (RoN has none of them).
+- Undead units (zombie, zombie brute, skeleton archer, stray, wither skeleton, phantom, and the coming drowned/zoglin/witherborn) burn every 10 ticks in daylight under open sky unless in water/rain/snow or inside any night source (RoN NightUtils). Husks do not burn. GameTest server is frozen at midnight so fights in tests are not decided by sunburn.
+- Client sky follows the real server time; inside a night source it slides to midnight (100/tick, 500 in RTS far from dawn/dusk). RoN clock on the minimap corner with tooltip (time, time until night/day, "time is distorted").
+- Range circles (RoN BlockClientEvents): night sources always drawn (black, culled where another night circle covers), green when selected; a selected building shows its arrow range (Town Center 24, towers 26-28) or the Villager Call to Arms range (30); the ghost being placed shows the same (Horde Town Center: 40 night).
+- Attack warning follows RoN: warn only when off-screen (farther than 2x the view), 15 s cooldown, flickering "!" button under the idle-villager button for 30 s: left click = move the camera there, right click = ignore 30 s.
+- Not verified in game: sky darkness at night in RTS view, circle placement/height, clock and alert button positions, whether undead burn sensibly in real matches.
