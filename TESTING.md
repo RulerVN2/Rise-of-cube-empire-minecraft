@@ -3573,3 +3573,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Removed the dead fire lancer / shuriken branches in `AoeMeleeGoal` and `UnitBuildingAttackGoal`, 8 old Age / rite icons in `VanillaIcons`, and fork_cart / onager entries in `Garrison` / `UnitPop`.
 - Left alone on purpose: the 4 buildings no faction can build, `ModItems` / `ModArmorMaterials` / `CombatEvents` (weapons-only mod), and small `capped_ram` / `siege_ram` tag checks (harmless).
 - To check: all siege units (Battering Ram, Mangonel, Bombard Cannon, Mounted Catapult, Corpse Wagon) still render with their models.
+
+## v832 - Lava Tank icon placeholder
+
+- Lava Tank icons (unit badge and portrait) now use a Lava Bucket as the placeholder. Visual only.
+- To check: the Lava Tank shows a Lava Bucket on its Fortress training button and in its unit frame.

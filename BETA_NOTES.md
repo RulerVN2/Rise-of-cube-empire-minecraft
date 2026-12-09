@@ -1,4 +1,4 @@
-# Rise of Cubic Empire — BETA (build v831)
+# Rise of Cubic Empire — BETA (build v832)
 
 *An unofficial, fan-made expansion inspired by Reign of Nether. Minecraft Forge 1.20.1, mod id `aoe2`.*
 
@@ -34,7 +34,7 @@ There is also a separate, small **weapons-only mod** (`weapons-mod/`) that carri
 - Verified only by CI GameTests. Nothing here has had long multiplayer testing.
 - AI is experimental and can get stuck or play badly.
 - Balance is a first pass. Crawler, Swarm, Wither Skeleton, Hoglin and Lava Tank numbers are the most likely to need tuning.
-- The Lava Tank uses a placeholder icon.
+- The Lava Tank icon is a placeholder (Lava Bucket on a Piglin face).
 - Four buildings exist in the code but no faction can build them yet (`market`, `guard_tower`, `keep`, `fortified_wall`).
 - Heroes, special abilities (Attack Ground, Roar, Call Lightning...), Beacons and neutral animals are not in yet.
 - Some internal ids and old files still carry names from the project's earlier Age of Empires II prototype. This is cosmetic and being cleaned up.
@@ -51,7 +51,7 @@ There is also a separate, small **weapons-only mod** (`weapons-mod/`) that carri
 ## How to report a bug
 
 Please include:
-- Build number (shown in game / file name, currently **v831**), Forge version, other mods installed.
+- Build number (shown in game / file name, currently **v832**), Forge version, other mods installed.
 - Singleplayer or multiplayer, and which faction / map / scenario.
 - What you did, what you expected, what happened.
 - `latest.log` or the crash report if there was one, and a screenshot if it is visual.
