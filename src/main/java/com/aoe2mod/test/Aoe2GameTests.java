@@ -307,7 +307,7 @@ public class Aoe2GameTests {
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
         String err = be.enqueue(p, "swordman");
         h.assertTrue(err == null, "queueing was rejected: " + err);
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 65, "Gold was not deducted by 135 (v539): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 50, "Gold was not deducted by 150 (v822): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "food must not be deducted again");
         h.succeed();
     }
