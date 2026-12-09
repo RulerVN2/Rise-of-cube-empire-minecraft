@@ -1520,7 +1520,7 @@ public class Aoe2GameTests {
         int left = -1;
         if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
             zone.restoring = true; zone.range = 6;
-            for (int i = 0; i < 150; i++) com.aoe2mod.game.NetherZone.restoreTick(lv, zone, com.aoe2mod.game.NetherZone.get(server).zones());
+            for (int i = 0; i < 150; i++) com.aoe2mod.game.NetherZone.restoreTick(lv, zone, java.util.List.of(zone));     // v840: only this zone (zones of other tests running at the same time could "hold" the column: flaky)
             left = 0;
         }
         var back = lv.getBlockState(col).getBlock();
@@ -1968,16 +1968,16 @@ public class Aoe2GameTests {
     /** v839: siege weapons step up a 1-block ledge (they used to push against it forever). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void siegeClimbsOneBlockStep(GameTestHelper h) {
-        for (int x = 0; x <= 15; x++) for (int z = 2; z <= 14; z++) {
-            h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
-            if (x >= 9) h.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.STONE);
-        }
-        var tusker = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GILDED_TUSKER).get(), new BlockPos(3, 2, 8));
-        tusker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(9), com.aoe2mod.civ.Civ.byId("nether"), com.aoe2mod.civ.PlayerColor.values()[0]);
+        floor(h);
+        for (int x = 9; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+        var tusker = mover(h, com.aoe2mod.unit.UnitType.GILDED_TUSKER, new BlockPos(3, 1, 12));
         h.assertTrue(tusker.maxUpStep() >= 1.0F, "a siege unit must step up 1 block");
-        var goal = h.absolutePos(new BlockPos(13, 3, 8));
-        h.onEachTick(() -> { if (tusker.getNavigation().isDone()) tusker.getNavigation().moveTo(goal.getX() + 0.5D, goal.getY(), goal.getZ() + 0.5D, 1.0D); });
-        h.succeedWhen(() -> h.assertTrue(tusker.getY() >= goal.getY() - 0.01D && tusker.getX() > h.absolutePos(new BlockPos(9, 0, 0)).getX(), "the Gilded Tusker must climb the 1-block step"));
+        var goal = h.absolutePos(new BlockPos(16, 2, 12));
+        int[] issued = {0};
+        h.onEachTick(() -> { if (h.getTick() == 20 || (h.getTick() > 20 && h.getTick() % 60 == 0)) { tusker.orderMove(goal); issued[0]++; } });
+        double topY = h.absolutePos(new BlockPos(0, 2, 0)).getY(), edgeX = h.absolutePos(new BlockPos(9, 0, 0)).getX();
+        h.succeedWhen(() -> h.assertTrue(tusker.getY() >= topY - 0.01D && tusker.getX() > edgeX + 1.0D,
+                "the Gilded Tusker must climb the 1-block step: at " + String.format("%.2f %.2f %.2f", tusker.getX(), tusker.getY(), tusker.getZ()) + " (ledge x=" + edgeX + ", top y=" + topY + "), orders " + issued[0] + ", nav done " + tusker.getNavigation().isDone()));
     }
 
     /** v835: a wide unit left inside solid blocks (a building finished on top of it) is moved out to free ground. */
