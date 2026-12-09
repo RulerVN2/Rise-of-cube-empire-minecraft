@@ -19,6 +19,8 @@ public final class MilitiaConversion {
     public static final String TAG = "aoe2_called_militia";
     /** Khoảng cách tối đa tới Town Center (ngang, block). */
     public static final int RANGE = 30;
+    /** Extended Muster (Governor Center research). */
+    public static final int RANGE_EXTENDED = 40;
 
     private MilitiaConversion() {}
 
@@ -28,11 +30,16 @@ public final class MilitiaConversion {
         return false;
     }
 
+    public static int range(ServerLevel sl, UUID owner) {
+        return com.aoe2mod.tech.MonkTech.has(sl.getServer(), owner, "extended_muster") ? RANGE_EXTENDED : RANGE;
+    }
+
     public static boolean nearTownCenter(ServerLevel sl, UUID owner, net.minecraft.core.BlockPos pos) {
+        int r = range(sl, owner);
         for (OwnedBlockEntity be : AreaRegistry.coresOf(sl, owner)) {
             if (be.getKind() != AreaKind.TOWN_CENTER || !BuildingHealth.isBuilding(be)) continue;
             double dx = be.getBlockPos().getX() - pos.getX(), dz = be.getBlockPos().getZ() - pos.getZ();
-            if (dx * dx + dz * dz <= (double) RANGE * RANGE) return true;
+            if (dx * dx + dz * dz <= (double) r * r) return true;
         }
         return false;
     }

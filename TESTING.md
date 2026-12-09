@@ -3667,3 +3667,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Building descriptions: a faction can have its own text (`building.aoe2.desc.<id>.<faction>`), so factions no longer read each other's notes. The Horde got its own Mausoleum, Graveyard, Bone Pit, Blight Forge, Laboratory, Stronghold texts; the shared texts lost the "Horde: ..." parts.
 - Removed leftover AoE2 words from descriptions: "advances the Age", "Age 1 / Age 2", "food / farms", "stone" for workers, the old "Archery Range, Castle, Dock" military tip.
 - To check: The Horde build menu shows the Stronghold; hover buildings of each faction and read their descriptions; no red lines at new game.
+
+## v845 - Governor Center research
+
+- The Governor Center now has two Villager-only researches: Drill Training (250 wood, 250 gold, 80 s: Militia +12 health, +1 armor) and Extended Muster (200 wood, 200 gold, 60 s: Call to Arms reaches 40 blocks from the Town Center instead of 30). Icons: Netherite Sword and Goat Horn (not used by any other tech).
+- Game test `governorCenterResearch`; `ronTechSets` also checks both are Villager only.
+- To check: build a Governor Center, open it: both researches show; research Drill Training, Call to Arms: Militia have 42 health; Extended Muster: villagers 31 to 40 blocks away can now be called. The Town Center range circle still draws 30 (it does not know the research yet).

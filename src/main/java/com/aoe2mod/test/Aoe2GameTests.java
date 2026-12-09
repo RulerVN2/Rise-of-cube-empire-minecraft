@@ -1782,7 +1782,7 @@ public class Aoe2GameTests {
         String[][] sets = {
             {"nether", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall"},
             {"horde", "mass_burial", "slime_conversion"},
-            {"human", "vigor", "zeal", "breaching", "fortifying"}};
+            {"human", "vigor", "zeal", "breaching", "fortifying", "drill_training", "extended_muster"}};
         for (String[] set : sets) {
             for (int i = 1; i < set.length; i++) {
                 h.assertTrue(com.aoe2mod.tech.Techs.byId(set[i]) != null, set[i] + " exists");
@@ -1791,6 +1791,25 @@ public class Aoe2GameTests {
             }
         }
         h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("portal_capacity")) > com.aoe2mod.tech.EconBonuses.BASE_CARRY, "portal capacity raises carry");
+        h.succeed();
+    }
+
+    /** v845: Governor Center research: Drill Training buffs only Militia, Extended Muster widens Call to Arms, both are researched at the Governor Center. */
+    @GameTest(template = EMPTY)
+    public static void governorCenterResearch(GameTestHelper h) {
+        for (String id : new String[]{"drill_training", "extended_muster"}) {
+            var t = com.aoe2mod.tech.Techs.byId(id);
+            h.assertTrue(t != null && t.building() == com.aoe2mod.economy.AreaKind.MILL, id + " is researched at the Governor Center");
+            h.assertTrue(com.aoe2mod.tech.Techs.forBuilding(com.aoe2mod.economy.AreaKind.MILL).contains(t), id + " is listed for the Governor Center");
+        }
+        var tags = com.aoe2mod.unit.UnitType.byId("militia").tags;
+        var with = com.aoe2mod.tech.MilTech.total(java.util.Set.of("drill_training"), "militia", tags);
+        var without = com.aoe2mod.tech.MilTech.total(java.util.Set.of(), "militia", tags);
+        h.assertTrue(with.hp() == com.aoe2mod.tech.MilTech.DRILL_HP && with.armor() == 1.0D && without.hp() == 0.0D, "Drill Training: Militia +hp +armor");
+        var sword = com.aoe2mod.tech.MilTech.total(java.util.Set.of("drill_training"), "swordman", com.aoe2mod.unit.UnitType.byId("swordman").tags);
+        h.assertTrue(sword.hp() == 0.0D, "Drill Training does not touch other infantry");
+        h.assertTrue(com.aoe2mod.game.MilitiaConversion.RANGE_EXTENDED > com.aoe2mod.game.MilitiaConversion.RANGE, "Extended Muster widens the range");
+        h.assertTrue(com.aoe2mod.client.VanillaIcons.tech("drill_training") != com.aoe2mod.client.VanillaIcons.tech("extended_muster"), "different icons");
         h.succeed();
     }
 

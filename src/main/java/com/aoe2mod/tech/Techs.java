@@ -113,6 +113,9 @@ public final class Techs {
         mil(AreaKind.UNIVERSITY, "zeal", 1, 0, 250, 300, 90, null);                        // Zeal: pháp sư gây thêm 25% sát thương
         mil(AreaKind.UNIVERSITY, "breaching", 1, 0, 250, 300, 90, null);                   // Breaching: đòn cận chiến làm giáp địch yếu đi
         mil(AreaKind.UNIVERSITY, "fortifying", 1, 0, 250, 300, 90, null);                  // Fortifying: lính tích dần máu hấp thụ
+        // v845 (Villager): Governor Center (Mill) now has its own research for the Call to Arms Militia
+        mil(AreaKind.MILL, "drill_training", 0, 0, 250, 250, 80, null);                    // Drill Training: Militia +12 health, +1 armor
+        mil(AreaKind.MILL, "extended_muster", 0, 0, 200, 200, 60, null);                   // Extended Muster: Call to Arms range 30 -> 40 blocks
         // Nomad
         eco(AreaKind.TOWN_CENTER, "swift_legs", 0, 0, 200, 125, 60, null);
         smith("honed_axes", 1, 0, 250, 80, null);
