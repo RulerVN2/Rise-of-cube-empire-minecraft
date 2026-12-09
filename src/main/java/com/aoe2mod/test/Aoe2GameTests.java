@@ -1919,7 +1919,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void gildedTuskerRules(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.civ.Civ.byId("nether").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("human").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("nomad").has("gilded_tusker") && !com.aoe2mod.civ.Civ.byId("horde").has("gilded_tusker"), "Gilded Tusker is Nether only");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "gilded_tusker") != null, "Military Portal trains the Gilded Tusker");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.FORTRESS, "gilded_tusker") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "gilded_tusker") == null && !com.aoe2mod.civ.Civ.byId("nether").has("camel_rider"), "Fortress (not the Military Portal) trains the Gilded Tusker; Nether has no Camel Rider");
         var st = com.aoe2mod.unit.Balance.of("gilded_tusker");
         h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.SIEGE, "Balance Gilded Tusker");
         h.assertTrue(com.aoe2mod.unit.UnitType.GILDED_TUSKER.isSiege(), "Gilded Tusker is siege");

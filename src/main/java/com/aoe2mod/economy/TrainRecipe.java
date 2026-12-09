@@ -26,9 +26,11 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("stray_goat"), b("zoglin"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
-            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"), b("gilded_tusker"));
+            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
     /** v818/v820: Keep-type building: the Horde Stronghold trains Bonecrack Crawler + Flittermass Swarm, the Villager Castle trains the Boomhand Gunner (Civ lists filter per faction); Illager Great Outpost trains nothing. */
     public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"));
+    /** v826: Fortress huấn luyện Gilded Tusker (Ballista của Nether); Military Portal giữ đúng bộ quân của RoN (+ Marksman của mod). */
+    public static final List<TrainRecipe> FORTRESS = List.of(b("gilded_tusker"));
     /** v815: RoN Witherborn (hero) at the Wither Shrine. */
     public static final List<TrainRecipe> WITHER_SHRINE = List.of(b("witherborn"));
     public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
@@ -58,6 +60,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             case BLACKSMITH -> BLACKSMITH;
             case UNIVERSITY -> UNIVERSITY;
             case WITHER_SHRINE -> WITHER_SHRINE;
+            case FORTRESS -> FORTRESS;
             case KEEP -> STRONGHOLD;
             default -> List.of();
         };
