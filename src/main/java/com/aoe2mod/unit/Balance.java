@@ -67,6 +67,9 @@ public final class Balance {
         s("summoner",       260, 0, 3, 35, 0, 40, 0.25, Atk.MAGIC,  3.0, 160, 10, Arm.UNARMORED, 0);   // v814: pure RoN Evoker (Shaman Hut): 40 HP, fangs line (range 10) / circle (close), 8 s cycle as RoN; no healing
         // ---- The Horde: bầy rẻ, máu thấp, 1 chỗ ở; Zombie Brute là lính chịu đòn
         s("zombie",          75, 0, 1, 18, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // Horde tier 1 (Barracks), vanilla Zombie
+        s("drowned",         75, 0, 1, 18, 0, 13, 0.25, Atk.NORMAL, 1.3, 22, 0,  Arm.MEDIUM, 0);   // v815 RoN Drowned (= Zombie stats; Drowned research)
+        s("zoglin",         140, 0, 2, 25, 0, 26, 0.33, Atk.NORMAL, 3.0, 29, 0,  Arm.MEDIUM, 0);   // v815 RoN Zoglin (100 food + 40 ore), Graveyard
+        s("silverfish",      25, 0, 0, 1, 0, 3.3, 0.25, Atk.NORMAL, 0.9, 26, 0, Arm.LIGHT, 0);     // v815 RoN Silverfish (spawned by the Silverfish research, 10 s life)
         s("husk",            75, 0, 1, 18, 1, 16, 0.26, Atk.NORMAL, 1.5, 22, 0,  Arm.HEAVY, 0);
         s("skeleton_archer", 50, 45, 1, 18, 0, 11, 0.28, Atk.PIERCE, 2.0, 28, 20, Arm.MEDIUM, 0);
         s("stray",           50, 45, 1, 18, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
@@ -90,6 +93,8 @@ public final class Balance {
         s("piglin_brute", 120, 0, 2, 25, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
         s("llama",          130, 40, 2, 28, 2, 28, 0.30, Atk.PIERCE, 3.0, 34, 14, Arm.LIGHT, 0);   // v679: Villager Stable, khạc nhổ tầm trung
         s("camel_rider",    180, 50, 3, 30, 2, 42, 0.31, Atk.NORMAL, 4.2, 28, 0,  Arm.HEAVY, 2);   // v679: Illager Stable, Vindicator cưỡi Camel
+        s("baby_hoglin",     50, 0, 1, 15, 0, 9, 0.33, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);     // v815 RoN Baby Hoglin: scout from the Central Portal
+        s("witherborn",       0, 0, 5, 30, 0, 51, 0.28, Atk.NORMAL, 10.0, 24, 0, Arm.MEDIUM, 0);   // v815 RoN Witherborn (hero, free, max 1), hits wither the target
         s("hoglin", 210, 0, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
         s("hoglin_rider", 170, 40, 3, 30, 2, 38, 0.34, Atk.NORMAL, 3.6, 28, 0, Arm.HEAVY, 2);
         s("wither_skeleton", 325, 0, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);

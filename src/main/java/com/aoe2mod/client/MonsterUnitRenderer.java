@@ -26,7 +26,7 @@ import java.util.Set;
  * cộng vòng màu đội dưới chân (quái không có áo để nhuộm). Slime nhỏ dùng skin Slime, thu nhỏ. Creeper phồng lên khi châm ngòi.
  */
 public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper", "wolf", "phantom", "blaze", "ghast", "hoglin", "hoglin_rider", "magma_cube", "llama", "camel_rider", "strider");
+    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper", "wolf", "phantom", "blaze", "ghast", "hoglin", "hoglin_rider", "magma_cube", "llama", "camel_rider", "strider", "zoglin", "baby_hoglin", "silverfish");
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     public static boolean handles(String unitId) { return IDS.contains(unitId); }
@@ -37,7 +37,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     public MonsterUnitRenderer(EntityRendererProvider.Context ctx, String id) {
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
-        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("strider") || id.equals("hoglin_rider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
+        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("zoglin") || id.equals("baby_hoglin") || id.equals("silverfish") || id.equals("strider") || id.equals("hoglin_rider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
                 : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
         if (id.equals("spider_jockey")) this.addLayer(new SkeletonRider(this, ctx));
@@ -53,7 +53,9 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "wolf" -> "textures/entity/wolf/wolf.png";
             case "phantom" -> "textures/entity/phantom.png";
             case "blaze" -> "textures/entity/blaze.png";
-            case "hoglin", "hoglin_rider" -> "textures/entity/hoglin/hoglin.png";
+            case "hoglin", "hoglin_rider", "baby_hoglin" -> "textures/entity/hoglin/hoglin.png";
+            case "zoglin" -> "textures/entity/hoglin/zoglin.png";
+            case "silverfish" -> "textures/entity/silverfish.png";
             case "magma_cube" -> "textures/entity/slime/magmacube.png";
             case "llama" -> "textures/entity/llama/creamy.png";          // v679
             case "camel_rider" -> "textures/entity/camel/camel.png";
@@ -68,7 +70,9 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "slime", "slime_small" -> new SlimeModel<>(ctx.bakeLayer(ModelLayers.SLIME));
             case "wolf" -> new WolfUnitModel(ctx.bakeLayer(ModelLayers.WOLF));
             case "phantom" -> new PhantomUnitModel(ctx.bakeLayer(ModelLayers.PHANTOM));
-            case "hoglin", "hoglin_rider" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
+            case "hoglin", "hoglin_rider", "baby_hoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
+            case "zoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.ZOGLIN));
+            case "silverfish" -> new net.minecraft.client.model.SilverfishModel<>(ctx.bakeLayer(ModelLayers.SILVERFISH));
             case "llama" -> new QuadrupedUnitModel(ctx.bakeLayer(ModelLayers.LLAMA), false);        // v679
             case "camel_rider" -> new QuadrupedUnitModel(ctx.bakeLayer(ModelLayers.CAMEL), true);
             case "magma_cube" -> new MagmaCubeUnitModel(ctx.bakeLayer(ModelLayers.MAGMA_CUBE));
@@ -110,7 +114,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     /** Hệ số phóng riêng của từng thú (chưa tính 1,2 của RTS). */
     public static float baseScale(String id) {
-        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider" -> 1.15F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
+        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider", "zoglin" -> 1.15F; case "baby_hoglin" -> 0.5F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
     }
 
     @Override

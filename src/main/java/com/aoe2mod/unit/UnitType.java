@@ -50,6 +50,12 @@ public enum UnitType {
     PHANTOM("phantom", "", null, "", Style.NONE, 14D, 0.38D, 0, 2.0D, 0F, 0F, 0x43518A, 0x88FF00, false, "", 1.0F, 0.6F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    // v815: RoN units
+    DROWNED("drowned", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x56C1A6, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
+    ZOGLIN("zoglin", "", null, "", Style.NONE, 26D, 0.33D, 0, 0D, 0F, 0F, 0xC67E78, 0xE8E4D4, false, "", 1.3F, 1.4F, 0, 0, 0F, 0F, 0F, "cavalry"),
+    SILVERFISH("silverfish", "", null, "", Style.NONE, 4D, 0.25D, 0, 0D, 0F, 0F, 0x6E6E6E, 0xE8E4D4, false, "", 0.4F, 0.3F, 0, 0, 0F, 0F, 0F, "monster"),
+    BABY_HOGLIN("baby_hoglin", "", null, "", Style.NONE, 9D, 0.33D, 0, 0.5D, 0F, 0F, 0x8A5A3A, 0xE8E4D4, false, "", 0.65F, 0.7F, 0, 0, 0F, 0F, 0F, "scout"),
+    WITHERBORN("witherborn", "minecraft:stone_sword", null, "", Style.NONE, 51D, 0.28D, 0, 0D, 0F, 0F, 0x2A2A2A, 0xE8E4D4, false, "", 0.8F, 2.8F, 0, 0, 0F, 0F, 0F, "infantry", "hero"),
     ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.9F, 2.5F, 0, 0, 0F, 0F, 0F, "infantry"),
     WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 40D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
     SLIME("slime", "", null, "slime", Style.NONE, 30D, 0.24D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),

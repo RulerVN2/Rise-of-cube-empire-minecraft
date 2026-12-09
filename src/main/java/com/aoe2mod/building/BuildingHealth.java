@@ -177,6 +177,12 @@ public final class BuildingHealth {
         }
         float hp = be.getHp() - amount;
         com.aoe2mod.network.HitboxSync.markDirty(level);
+        if (be.getOwner() != null && attackerOwner != null && level.random.nextFloat() < 0.1F
+                && com.aoe2mod.tech.PlayerTechData.get(level.getServer()).techs(be.getOwner()).contains("silverfish")) {     // v815 RoN Silverfish research: 10% per hit
+            AABB sb = be.hitbox();
+            BlockPos at = sb != null ? BlockPos.containing(sb.getCenter().x, sb.minY, sb.maxZ + 1.0D) : be.getBlockPos();
+            com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(level, at, be.getOwner(), "silverfish", new net.minecraft.world.entity.Mob[1]);
+        }
         if (be.getOwner() != null && attackerOwner != null) {                    // cảnh báo chủ công trình
             AABB bx = be.hitbox();
             net.minecraft.world.phys.Vec3 ac = bx != null ? bx.getCenter() : net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos());

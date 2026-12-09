@@ -61,6 +61,7 @@ public final class UnitPortrait {
     static {
         PROFILES.put("zombie", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
         PROFILES.put("husk", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
+        PROFILES.put("drowned", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
     }
 
     private static final int RES = 128;              // độ phân giải ảnh dựng

@@ -106,6 +106,7 @@ public final class UnitArt {
         if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
         if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch luôn là Witch vanilla như Reign of Nether (texture, khung, tay khoanh)
         if ("wither_skeleton".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v618
+        if ("witherborn".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v815 RoN Witherborn
         if ("stray".equals(e.getUnit().id)) a = new Art("vanilla_stray", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/stray.png"));   // v632
         String uid = e.getUnit().id;
         if (uid.equals("piglin_grunt") || uid.equals("piglin_headhunter") || uid.equals("piglin_marksman")) a = new Art("vanilla_piglin", Frame.PIGLIN, new ResourceLocation("minecraft", "textures/entity/piglin/piglin.png"));   // v623
@@ -137,6 +138,7 @@ public final class UnitArt {
         return switch (e.getUnit().id) {
             case "zombie" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
+            case "drowned" -> new ResourceLocation("minecraft", "textures/entity/zombie/drowned.png");
             case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             default -> null;
         };

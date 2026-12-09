@@ -21,7 +21,7 @@ public final class VanillaIcons {
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
         TECH.put("village_age", Items.CLOCK);  TECH.put("kingdom_age", Items.CLOCK);
         TECH.put("spider_jockeys", Items.SPIDER_EYE);
-        TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL);
+        TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE);
         TECH.put("rite_of_the_swarm", Items.ROTTEN_FLESH);  TECH.put("rite_of_the_blight", Items.WITHER_ROSE);   // v600: Horde dùng vật phẩm vanilla thay icon GPT
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
         TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("hellfire_age", Items.CLOCK);  TECH.put("infernal_age", Items.CLOCK);  TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("warhorde_age", Items.CLOCK);
@@ -146,6 +146,8 @@ public final class VanillaIcons {
         NETHER_UNIT.put("marauder", new Badge(Items.PIGLIN_BRUTE_SPAWN_EGG, Items.IRON_AXE));
         NETHER_UNIT.put("strider", new Badge(Items.STRIDER_SPAWN_EGG, Items.WARPED_FUNGUS_ON_A_STICK));
         NETHER_UNIT.put("hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.CRIMSON_FUNGUS));
+        NETHER_UNIT.put("baby_hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.LEATHER));
+        NETHER_UNIT.put("witherborn", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.WITHER_ROSE));
         NETHER_UNIT.put("hoglin_rider", new Badge(Items.HOGLIN_SPAWN_EGG, Items.SADDLE));
         NETHER_UNIT.put("wither_skeleton", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.STONE_SWORD));
         NETHER_UNIT.put("blaze", new Badge(Items.BLAZE_SPAWN_EGG, Items.BLAZE_ROD));
@@ -263,6 +265,8 @@ public final class VanillaIcons {
         FACE_NETHER.put("marauder", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.IRON_AXE));
         FACE_NETHER.put("strider", vanilla("strider/strider", Kind.CUBE, 64, 128, Items.WARPED_FUNGUS_ON_A_STICK));
         FACE_NETHER.put("hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.CRIMSON_FUNGUS));
+        FACE_NETHER.put("baby_hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.LEATHER));
+        FACE_NETHER.put("witherborn", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.WITHER_ROSE));
         FACE_NETHER.put("hoglin_rider", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.SADDLE));
         FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));
         FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
@@ -302,6 +306,9 @@ public final class VanillaIcons {
         FACE_HORDE.put("spider", vanilla("spider/spider", Kind.SPIDER, 64, 32, null));
         FACE_HORDE.put("spider_jockey", vanilla("spider/spider", Kind.SPIDER, 64, 32, Items.BOW));
         FACE_HORDE.put("cave_spider", vanilla("spider/cave_spider", Kind.SPIDER, 64, 32, null));
+        FACE_HORDE.put("drowned", vanilla("zombie/drowned", Kind.HUMANOID, 64, 64, Items.TRIDENT));
+        FACE_HORDE.put("zoglin", vanilla("hoglin/zoglin", Kind.HOGLIN, 128, 64, null));
+        FACE_HORDE.put("silverfish", vanilla("silverfish", Kind.CUBE, 64, 32, null));
         FACE_HORDE.put("slime", vanilla("slime/slime", Kind.SLIME, 64, 32, null));
         FACE_HORDE.put("slime_small", vanilla("slime/slime", Kind.SLIME, 64, 32, Items.SLIME_BALL));
     }

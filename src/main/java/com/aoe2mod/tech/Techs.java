@@ -76,6 +76,8 @@ public final class Techs {
         // v790 (như RoN, Laboratory = Ritual Circle): đơn vị chỉ huấn luyện được sau khi nghiên cứu xong; giá RoN (thức ăn / gỗ / vàng) đổi sang kinh tế của mod (CHƯA cân bằng)
         mil(AreaKind.UNIVERSITY, "spider_jockeys", 1, 0, 250, 300, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider (cơ chế cưỡi)
         mil(AreaKind.UNIVERSITY, "husks", 1, 0, 0, 1000, 200, null);                   // RoN Husks: mở Husk ở Graveyard
+        up(AreaKind.UNIVERSITY, "drowned", 1, 0, 1000, 200, null, "zombie");          // v815 RoN Drowned (500 food + 500 ore): every Zombie becomes a Drowned
+        mil(AreaKind.UNIVERSITY, "silverfish", 1, 0, 300, 300, 120, null);              // v815 RoN Silverfish (300 wood + 300 ore): damaged buildings may release silverfish
         mil(AreaKind.UNIVERSITY, "strays", 1, 0, 500, 500, 200, null);                  // RoN Strays: mở Stray ở Graveyard
         eco(AreaKind.TOWN_CENTER, "bone_housing", 1, 0, 375, 125, 80, null);          // +10 dân số (như Tent Expansion)
         // v804 (như RoN, Witch Hut): Healing / Water Potion phải nghiên cứu mới ném được; Extended Lingering Potions kéo vũng đọng từ 5 lên 10 giây. Giá RoN (gỗ / quặng) đổi sang gỗ / vàng.

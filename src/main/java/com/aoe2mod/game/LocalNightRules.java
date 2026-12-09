@@ -17,8 +17,8 @@ public final class LocalNightRules {
     public static final int RANGE_MAIN = 60, RANGE_REDUCED = 40;
     /** RoN draws the circle 2 blocks inside so the border itself is safe to walk on. */
     public static final int VISIBLE_BORDER_ADJ = 2;
-    /** Units that burn in daylight (RoN: zombies, skeletons, strays, drowned, zoglins, wither skeletons, witherborn, phantoms). */
-    public static final Set<String> BURNS = Set.of("zombie", "zombie_brute", "skeleton_archer", "stray", "drowned", "zoglin", "wither_skeleton", "witherborn", "phantom");
+    /** Units that burn in daylight (RoN: zombies, skeletons, strays, drowned, zoglins, wither skeletons, phantoms; the Witherborn hero does not). */
+    public static final Set<String> BURNS = Set.of("zombie", "zombie_brute", "skeleton_archer", "stray", "drowned", "zoglin", "wither_skeleton", "phantom");
 
     public static long norm(long t) { return ((t % 24000L) + 24000L) % 24000L; }
 

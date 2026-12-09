@@ -43,6 +43,7 @@ public final class RonTechEvents {
         UUID owner = a.getOwnerUUID().orElse(null);
         if (owner == null || !(a.level() instanceof ServerLevel sl)) return;
         String u = a.getUnit().id;
+        if (u.equals("witherborn")) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));        // v815 RoN Witherborn: hits wither
         if (u.equals("marauder") && a.ownerHasTech("cleaving_flails")) {              // Cleaving Flails: lan sang 2 kẻ địch cạnh mục tiêu, 50% sát thương
             float dmg = (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F;
             int n = 0;
@@ -123,6 +124,12 @@ public final class RonTechEvents {
             ServerPlayer p = sl.getServer().getPlayerList().getPlayer(owner);
             if (p != null) ResourceData.add(p, ResourceType.GOLD, bounty);
             else com.aoe2mod.game.Economy.add(sl.getServer(), owner, ResourceType.GOLD, bounty);
+        }
+        if (kid.equals("drowned") && (victim instanceof com.aoe2mod.entity.VillagerUnit
+                || (victim instanceof AoeUnitEntity pv && pv.getUnit().id.startsWith("piglin_")))) {                    // v815 RoN Drowned: zombify Villagers and Piglins
+            Mob[] out = new Mob[1];
+            com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(sl, BlockPos.containing(victim.position()), owner,
+                    com.aoe2mod.tech.Techs.resolve(com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner), "zombie"), out);
         }
         if ((kid.equals("slime") || kid.equals("slime_small")) && k.ownerHasTech("slime_conversion")                            // Slimy Conversion: kẻ bị Slime hạ hóa thành Slime
                 && (victim instanceof AoeUnitEntity || victim instanceof com.aoe2mod.entity.VillagerUnit)) {

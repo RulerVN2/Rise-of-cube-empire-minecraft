@@ -1643,6 +1643,26 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v815: RoN units Drowned, Zoglin, Silverfish, Baby Hoglin, Witherborn: recipes, faction, upgrade, hero limit, sunburn list. */
+    @GameTest(template = EMPTY)
+    public static void ronNewUnits(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "zoglin") != null, "Zoglin at the Barracks (Graveyard)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "baby_hoglin") != null, "Baby Hoglin at the Central Portal");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.WITHER_SHRINE, "witherborn") != null && com.aoe2mod.economy.TrainRecipe.maxAlive("witherborn") == 1, "one Witherborn from the Wither Shrine");
+        var horde = com.aoe2mod.civ.Civ.byId("horde"); var nether = com.aoe2mod.civ.Civ.byId("nether"); var human = com.aoe2mod.civ.Civ.byId("human"); var nomad = com.aoe2mod.civ.Civ.byId("nomad");
+        for (String id : new String[]{"drowned", "zoglin", "silverfish"}) h.assertTrue(horde.has(id) && !nether.has(id) && !human.has(id) && !nomad.has(id), "Horde only: " + id);
+        for (String id : new String[]{"baby_hoglin", "witherborn"}) h.assertTrue(nether.has(id) && !horde.has(id) && !human.has(id) && !nomad.has(id), "Nether only: " + id);
+        h.assertTrue(com.aoe2mod.tech.Techs.resolve(java.util.Set.of("drowned"), "zombie").equals("drowned") && com.aoe2mod.tech.Techs.resolve(java.util.Set.of(), "zombie").equals("zombie"), "Drowned research upgrades Zombies");
+        h.assertTrue(com.aoe2mod.game.LocalNightRules.BURNS.contains("drowned") && com.aoe2mod.game.LocalNightRules.BURNS.contains("zoglin") && !com.aoe2mod.game.LocalNightRules.BURNS.contains("witherborn"), "sunburn list");
+        for (String id : new String[]{"drowned", "zoglin", "silverfish", "baby_hoglin", "witherborn"}) {
+            h.assertTrue(com.aoe2mod.unit.Balance.of(id) != null, "balance row " + id);
+            var u = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId(id)).get(), new BlockPos(4, 2, 4));
+            h.assertTrue(u.isAlive(), "spawns " + id);
+            u.discard();
+        }
+        h.succeed();
+    }
+
     /** v815: RoN night: day window, client time stepping, Mausoleum 60/40 rule, only Horde Town Centers, undead burn only outside night. */
     @GameTest(template = EMPTY)
     public static void ronNightRules(GameTestHelper h) {
