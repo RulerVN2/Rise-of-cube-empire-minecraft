@@ -65,7 +65,7 @@ public final class HitboxSync {
             if (b != null && boxes.size() < 1500) boxes.add(new Box(be.getBlockPos(), b, false, be.getOwner(), be.getHp() / Math.max(1F, be.getMaxHp()), be.getHp(), be.getMaxHp(), be.getBuilding() == null ? "" : be.getBuilding().id));
         }
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(level)) {
-            if (boxes.size() < 1500) boxes.add(new Box(s.getBlockPos(), s.area(), true, s.getOwner()));
+            if (boxes.size() < 1500) boxes.add(new Box(s.getBlockPos(), s.area(), true, s.getOwner(), s.progress(), 0F, 0F, s.building() == null ? "" : s.building().id));   // v840: foundation progress + id (click the foundation to see it, like RoN)
         }
         return new Msg(boxes);
     }

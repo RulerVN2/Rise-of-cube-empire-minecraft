@@ -3626,3 +3626,16 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Bone Pit (blacksmith) gets 3 upgrades: Serrated Bones (+1 melee), Bone Plating (+1 infantry armor), Bone Arrowheads (+0.5 projectile, +2 range), 250 gold / 80 s each.
 - Baby Hoglin: vanilla baby Hoglin layout (big head, half body) and slow legs like RoN; shadow 0.7. Slime / Magma Cube shadow = 0.25 x size like RoN. Their size math was already RoN's (size 2 at spawn, model x size, squish and roll), plus this mod's x1.2 in RTS view.
 - To check: Horde start: the Mausoleum is the main building; the Slimeweb Lair, Laboratory and Stronghold names and pictures in the build menu; no Brew Station; the Bone Pit shows 3 research buttons; Baby Hoglin looks like a vanilla baby hoglin.
+
+## v839 - Strider face, siege weapons climb 1-block steps
+
+- Strider face icon: it cropped the 8x8 square at (8,8) of the 64x128 Strider texture, which is empty (the face vanished). It now uses the front of the Strider body (16x14 at 16,16).
+- Siege / wide ground units (siege tag or wider than 1 block, not air, not ships) step up 1 block (`maxUpStep` 1.0 like a vanilla Ravager / horse). Vanilla MoveControl never makes a mob wider than about 1.5 blocks jump, so they pushed against 1-block ledges forever.
+- New GameTest `siegeClimbsOneBlockStep` (Gilded Tusker drives up a 1-block ledge).
+- To check: Strider face in its portrait / buttons; Battering Ram, Mangonel, Gilded Tusker, Lava Tank drive up 1-block steps.
+
+## v840 - Core disguised as its neighbours, click a foundation to see progress (RoN)
+
+- When a building is finished, its core block copies the most common block around it (4 sides first, then below) instead of the template's floor block nearest the centre.
+- Click a foundation (any player's building under construction): the HUD shows its name, picture, "Under construction" and a progress bar in %. The foundation progress is sent with the building outlines and refreshed each time a layer is built.
+- To check: finished buildings show no odd block in the middle; clicking a foundation shows the progress panel and it goes up while villagers build.

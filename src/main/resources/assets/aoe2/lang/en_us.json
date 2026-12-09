@@ -1992,5 +1992,6 @@
   "tech.aoe2.bone_plating": "Bone Plating",
   "tech.aoe2.bone_plating.desc": "The Horde (Bone Pit): infantry +1 armor.",
   "tech.aoe2.bone_arrowheads": "Bone Arrowheads",
-  "tech.aoe2.bone_arrowheads.desc": "The Horde (Bone Pit): skeleton archers and other ranged units +0.5 projectile damage and +2 blocks range."
+  "tech.aoe2.bone_arrowheads.desc": "The Horde (Bone Pit): skeleton archers and other ranged units +0.5 projectile damage and +2 blocks range.",
+  "gui.aoe2.site.building": "Under construction"
 }

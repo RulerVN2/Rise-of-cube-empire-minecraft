@@ -1405,6 +1405,21 @@ public class CommandScreen extends Screen {
         return best;
     }
 
+    /** v840: any foundation (building under construction) under the mouse ray, nearest; null if none. */
+    private static BlockPos siteAt(Vec3 o, Vec3 end) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (!b.site()) continue;
+            var c = com.aoe2mod.client.ClientHitboxes.pickBox(b).inflate(0.6D).clip(o, end);
+            if (c.isPresent()) {
+                double d = c.get().distanceTo(o);
+                if (d < bd) { bd = d; best = b.core(); }
+            }
+        }
+        return best;
+    }
+
     /** Công trình của mình đang hư (máu < 100%) mà tia chuột chạm; null nếu không có. */
     private static BlockPos damagedOwnAt(Vec3 o, Vec3 end) {
         BlockPos own = ownBuildingAt(o, end);
@@ -1453,6 +1468,7 @@ public class CommandScreen extends Screen {
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         BlockPos own = ownBuildingAt(o, end);
         BuildingBars.selected = own != null ? own : anyBuildingAt(o, end);   // v681: bấm công trình địch cũng xem được máu
+        if (BuildingBars.selected == null) BuildingBars.selected = siteAt(o, end);      // v840 (RoN): click a foundation to see its build progress
         //                                               // v681: bấm công trình nào cũng chọn (hiện thanh máu + bảng thông tin), kể cả nhà / trại không có menu
         if (own != null) { ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(own)); return; }
         net.minecraft.world.entity.Entity game = null;                              // thú săn dưới con trỏ: hiện lượng Food
@@ -2204,6 +2220,22 @@ public class CommandScreen extends Screen {
     /** v694: công trình chọn được nhưng không có menu (nhà địch, tường...): khung HUD có tên, biểu tượng và thanh máu. */
     private void drawBuildingOnlyPanel(GuiGraphics g, net.minecraft.core.BlockPos sel) {
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
+            if (b.site() && b.core().equals(sel)) {                 // v840 (RoN): selected foundation: name, icon and build progress
+                int ix = infoX(), cy = cardY();
+                hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
+                g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
+                g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);
+                Building bd = Building.byId(b.id());
+                if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
+                float f = Math.max(0F, Math.min(1F, b.frac()));
+                int bw = 140, bx = ix + 46, by = cy + 26;
+                g.drawString(font, Component.translatable("gui.aoe2.site.building").getString(), bx, cy + 14, 0xFFDDDDDD, true);
+                g.fill(bx, by, bx + bw, by + 10, 0xFF000000);
+                g.fill(bx + 1, by + 1, bx + 1 + (int) ((bw - 2) * f), by + 9, 0xFF3FA9F5);
+                String t = Math.round(f * 100F) + "%";
+                g.drawString(font, t, bx + bw / 2 - font.width(t) / 2, by + 1, 0xFFFFFFFF, true);
+                return;
+            }
             if (b.site() || !b.core().equals(sel)) continue;
             int ix = infoX(), cy = cardY();
             hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));

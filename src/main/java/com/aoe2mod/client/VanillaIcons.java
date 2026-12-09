@@ -239,7 +239,7 @@ public final class VanillaIcons {
 
     // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
     //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
-    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF, LLAMA, CAMEL }
+    private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, STRIDER, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF, LLAMA, CAMEL }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
     private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
     private static final ResourceLocation SPIDER_EYES = new ResourceLocation("minecraft", "textures/entity/spider_eyes.png");
@@ -262,7 +262,7 @@ public final class VanillaIcons {
         FACE_NETHER.put("piglin_marksman", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.CROSSBOW));
         FACE_NETHER.put("piglin_brute", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.GOLDEN_AXE));
         FACE_NETHER.put("marauder", vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, Items.IRON_AXE));
-        FACE_NETHER.put("strider", vanilla("strider/strider", Kind.CUBE, 64, 128, Items.WARPED_FUNGUS_ON_A_STICK));
+        FACE_NETHER.put("strider", vanilla("strider/strider", Kind.STRIDER, 64, 128, Items.WARPED_FUNGUS_ON_A_STICK));
         FACE_NETHER.put("hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.CRIMSON_FUNGUS));
         FACE_NETHER.put("baby_hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.LEATHER));
         FACE_NETHER.put("witherborn", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.WITHER_ROSE));
@@ -343,6 +343,7 @@ public final class VanillaIcons {
                 part(g, t, 1, 1, 8, 8, 40, 8, 8, 8, tw, th);
             }
             case CUBE -> part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);                      // Creeper
+            case STRIDER -> part(g, t, 1, 2, 8, 7, 16, 16, 16, 14, tw, th);              // v839: Strider body front (texOffs 0,0, box 16x14x16): the CUBE crop at (8,8) was empty, so the face vanished
             case SPIDER -> {                                 // đầu nhện + mắt đỏ vanilla
                 part(g, t, 1, 1, 8, 8, 40, 12, 8, 8, tw, th);
                 part(g, SPIDER_EYES, 1, 1, 8, 8, 40, 12, 8, 8, 64, 32);

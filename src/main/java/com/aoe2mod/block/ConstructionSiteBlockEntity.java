@@ -236,6 +236,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         net.minecraft.world.level.block.SoundType st = first != null ? first.getSoundType() : null;
         level.playSound(null, pos, st != null ? st.getPlaceSound() : SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.9F);
         be.layer++;
+        com.aoe2mod.network.HitboxSync.markDirty(level);                          // v840: foundation progress shown in the HUD
         be.setChanged();
         if (aegis && !be.finished) serverTick(level, pos, state, be);     // aegis: dựng liền các tầng còn lại trong cùng một lượt
     }
@@ -287,6 +288,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         }
         if (built != null) BuildingPlacement.clearScaffold(level, worldPosition, built, variant, rot(), true);
         if (built != null) com.aoe2mod.building.BuildingHitbox.seal(level, worldPosition, built, variant, rot());
+        if (level.getBlockEntity(worldPosition) instanceof OwnedBlockEntity owned2) owned2.mimicNeighbours();      // v840: disguise the core as the blocks around it
         if (built != null && com.aoe2mod.game.NetherZone.spreads(built)) com.aoe2mod.game.NetherZone.register(level, worldPosition, owner, built);      // v623: mở vùng Nether
         if (built != null) com.aoe2mod.game.GloomZone.onBuilt(level, worldPosition, built, owner);      // v630: Gloom của Horde
         if (built != null && owner != null) com.aoe2mod.building.AutoWork.onBuilt(level, worldPosition, built.core, owner);

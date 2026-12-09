@@ -1965,6 +1965,21 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v839: siege weapons step up a 1-block ledge (they used to push against it forever). */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void siegeClimbsOneBlockStep(GameTestHelper h) {
+        for (int x = 0; x <= 15; x++) for (int z = 2; z <= 14; z++) {
+            h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            if (x >= 9) h.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        var tusker = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GILDED_TUSKER).get(), new BlockPos(3, 2, 8));
+        tusker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(9), com.aoe2mod.civ.Civ.byId("nether"), com.aoe2mod.civ.PlayerColor.values()[0]);
+        h.assertTrue(tusker.maxUpStep() >= 1.0F, "a siege unit must step up 1 block");
+        var goal = h.absolutePos(new BlockPos(13, 3, 8));
+        h.onEachTick(() -> { if (tusker.getNavigation().isDone()) tusker.getNavigation().moveTo(goal.getX() + 0.5D, goal.getY(), goal.getZ() + 0.5D, 1.0D); });
+        h.succeedWhen(() -> h.assertTrue(tusker.getY() >= goal.getY() - 0.01D && tusker.getX() > h.absolutePos(new BlockPos(9, 0, 0)).getX(), "the Gilded Tusker must climb the 1-block step"));
+    }
+
     /** v835: a wide unit left inside solid blocks (a building finished on top of it) is moved out to free ground. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void unitInsideBuildingPopsOut(GameTestHelper h) {

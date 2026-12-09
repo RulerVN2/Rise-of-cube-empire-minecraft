@@ -144,6 +144,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             this.moveControl = this.rollControl;
             this.setMaxUpStep(1.15F);
         }   // v589: Slime nhảy thật như vanilla
+        else if (this.unit != null && !this.unit.tags.contains("air") && !this.unit.tags.contains("ship") && (this.unit.isSiege() || this.getBbWidth() > 1.0F))
+            this.setMaxUpStep(1.0F);   // v839: siege / wide units (2+ blocks) step up 1 block like a vanilla Ravager or horse; vanilla MoveControl never makes a mob wider than ~1.5 blocks jump (it compares the squared distance with the width), so they got stuck at 1-block steps
         if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: không quân (Gyrodyne) bay lơ lửng
         this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
         this.setPersistenceRequired();

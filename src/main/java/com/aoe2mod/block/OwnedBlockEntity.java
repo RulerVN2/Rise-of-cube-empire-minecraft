@@ -98,6 +98,21 @@ public class OwnedBlockEntity extends BlockEntity {
         syncToClients();
     }
 
+    /** v840: once the building is finished, look like the blocks actually around the core (most common of the 4 side neighbours, then below), so the core does not stand out. */
+    public void mimicNeighbours() {
+        if (level == null) return;
+        java.util.Map<BlockState, Integer> n = new java.util.LinkedHashMap<>();
+        for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.DOWN}) {
+            BlockState s = level.getBlockState(worldPosition.relative(d));
+            if (s.isAir() || s.getBlock() instanceof com.aoe2mod.block.OwnedBlock || !s.isSolidRender(level, worldPosition.relative(d))) continue;
+            n.merge(s, d == net.minecraft.core.Direction.DOWN ? 1 : 2, Integer::sum);      // sides first: the core is part of the floor
+        }
+        BlockState best = null;
+        int bestN = 0;
+        for (var e : n.entrySet()) if (e.getValue() > bestN) { bestN = e.getValue(); best = e.getKey(); }
+        if (best != null) { mimic = best; setChanged(); syncToClients(); }
+    }
+
     @Nullable
     public com.aoe2mod.building.Building getBuilding() { return buildingId.isEmpty() ? null : com.aoe2mod.building.Building.byId(buildingId); }
 
