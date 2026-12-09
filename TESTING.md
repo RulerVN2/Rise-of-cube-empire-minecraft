@@ -3561,9 +3561,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Audit result for the next batches (nothing removed yet): 61 current units are all available to some faction; 4 buildings are available to none (`market`, `guard_tower`, `keep`, `fortified_wall`); about 100 more old ids are still referenced in `CombatEvents`, `ModItems` / `ModArmorMaterials` (armour and spear items of removed units), `SiegeModels` (AoE2 siege models), `VanillaIcons` (old Age icons), `Garrison`, `UnitPop` and `AoeUnitEntity`.
 - To check: the game still starts and units keep their armour values (only units listed in `BaseArmor` changed nothing).
 
-## v829 - Dead AoE2 code cleanup, batch 2 (no behaviour change)
+## v829 / v830 - Dead AoE2 code cleanup, batch 2 (no behaviour change)
 
-- `CombatEvents.onLivingHurt`: removed the old held-item bonus table (Spearman / Pikeman / Halberdier / Fire Lancer / Huskarl / Ninja / Samurai / Watchman / Chieftains / Camel / Knight lance / Paladin / Cataphract ... about 100 lines). It was already skipped for every unit with a Balance row (all current units), and its items belong to units that no longer exist. The cave spider poison and the arrow code stay.
-- Also removed from `CombatEvents`: `onJapaneseCavArcher`, `onHuskarlShot`, the unique / trash unit id sets and the bonus helper. `BonusArmor` is deleted (nothing calls it any more), as are `ChieftainsEvents` and `VarangianEvents` (their unit / tech no longer exist).
-- Still in place for later batches: the old weapon and armour items in `ModItems` / `ModArmorMaterials` (they only show in the creative tab), `SiegeModels`, `VanillaIcons` Age icons, `AoeMeleeGoal` fire lancer / ninja branches, `Garrison`, `UnitPop`.
-- To check: melee combat and arrows behave exactly as before (they should; only dead branches went).
+- Removed `ChieftainsEvents` and `VarangianEvents` (their unit / tech no longer exist).
+- NOT removed, on purpose (v830): the old held-item bonus table in `CombatEvents` (and `BonusArmor`). No current unit uses it, but `tools/sync_weapons_mod.py` reads it to build the standalone "AoE2 Weapons Only" mod (`weapons-mod/`, bonus vs mounted / when riding); deleting it made the CI sync check fail and would have emptied that mod's bonuses. The old weapon and armour items in `ModItems` / `ModArmorMaterials` are that mod's content too, so they stay as well.
+- Cleanup that remains safe for later: `SiegeModels` (old AoE2 siege models), `VanillaIcons` Age icons, `AoeMeleeGoal` fire lancer / ninja branches, `Garrison`, `UnitPop`, and the 4 buildings no faction can build. Anything that touches `ModItems`, `ModArmorMaterials` or `CombatEvents` must keep `python3 tools/sync_weapons_mod.py --check` green.
