@@ -6,6 +6,9 @@ A Minecraft Forge 1.20.1 expansion of [Reign of Nether](https://github.com/SoLeg
 
 This project is **not affiliated with or endorsed by** the author of Reign of Nether. Its author has agreed that it may be shared as an addon in the Reign of Nether Discord server (see `CREDITS.md`).
 
+## BETA
+See `BETA_NOTES.md` for the BETA description, known limits and how to report bugs. This mod is standalone: it does not need Reign of Nether installed and is not a modpack.
+
 ## What it is
 A real-time strategy mod for Minecraft in the style of Reign of Nether: an RTS camera and HUD, villagers that gather and build, buildings made of real blocks that crumble and collapse when attacked, and armies you command.
 
