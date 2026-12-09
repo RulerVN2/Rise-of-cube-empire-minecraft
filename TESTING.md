@@ -3471,3 +3471,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v812 — Villager Academy = Reign of Nether's Library (NOT RUN IN GAME)
 - `university_human.json` replaced by RoN's `library` (7x5x7 plus a team-colour marker: frame 7x7x7, 99 blocks). The previous Nova version (9x10x10) is replaced; bigger options considered and not used: Nova original 15x14x16, RoN `library_grand` 7x6x7.
 - Check in game: the Academy places and finishes, units trained there (Wizard, Windcaller, Summoner) come out at a sensible spot, the team marker on top shows the player colour, and the core cell (centre of the floor) looks like the floor.
+
+## v813 — Nova Academy archived as a custom building (no game change)
+- Added `tools/art_future/custom_buildings/villager_nova/` with the Nova Academy (original import 15x14x13, 651 blocks; and the slim 9x10x10 version used in v785-v811) next to a README, like `horde_nova/`. Not loaded by the mod; the in-game Academy stays RoN's Library.
