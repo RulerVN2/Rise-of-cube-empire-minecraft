@@ -3578,3 +3578,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - Lava Tank icons (unit badge and portrait) now show a plain Lava Bucket item (same way as the other siege units). Visual only.
 - To check: the Lava Tank shows a Lava Bucket icon on its Fortress training button and in its unit frame.
+
+## v833 - Start-of-match placement chip and missing item models (from the first in-game log)
+
+- The Custom-map starting Town Center / Central Portal is free, but the placement chip showed 350 wood / 250 gold in red. The chip now shows "FREE".
+- Added the missing item models `marauder` and `strider` (spawn egg + summon card); the log warned "Unable to load model" for them (purple-black item icon).
+- Log review: no crash. The `java.lang.Throwable: who called exit` trace is a deliberate debug trace, and the "Object did not get ID it asked for" lines are normal Forge registry warnings in dev.
+- Still to look at: `zombie_brute` armour item models have missing textures (warning only); the red X marker seen on the grass while placing the Town Center (the chip border was green, so the spot was valid).
+- To check: start a Custom map, pick the Town Center, the chip says FREE; marauder / strider eggs show an icon in the creative tab.

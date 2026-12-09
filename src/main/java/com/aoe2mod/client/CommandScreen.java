@@ -2464,13 +2464,18 @@ public class CommandScreen extends Screen {
         int mul = bd.isWall() ? Math.max(1, RtsPlacement.wallOkCount()) : 1;       // tường: giá cả dãy
         int[] bcc = com.aoe2mod.economy.BuildCost.client(bd);
         int[] amt = {bcc[0] * mul, bcc[1] * mul, bcc[2] * mul, bcc[3] * mul};
+        final boolean freeTc = ClientMatch.pendingTc && (bd == Building.TOWN_CENTER || bd == Building.CENTRAL_PORTAL);    // Custom map: Town Center khởi đầu miễn phí → không hiện giá đỏ
+        if (freeTc) java.util.Arrays.fill(amt, 0);
+        final String freeTxt = Component.translatable("gui.aoe2.command.free").getString();
         int w = 22;
+        if (freeTc) w += font.width(freeTxt) + 3;
         for (int i = 0; i < 4; i++) if (amt[i] > 0) w += 13 + font.width(Integer.toString(amt[i])) + 3;
         int x = Math.min(mx + 16, width - w - 30), y = Math.min(my + 12, height - 24);
         g.fill(x, y, x + w, y + 20, 0xC0140C06);
         outline(g, x, y, x + w - 1, y + 19, RtsPlacement.ok ? GREEN : 0xFFFF5555);
         drawBuildingIcon(g, bd, x + 2, y + 2, 16);
         int cx = x + 22;
+        if (freeTc) g.drawString(font, freeTxt, cx, y + 6, 0xFF7CFF7C, true);
         for (int i = 0; i < 4; i++) {
             if (amt[i] <= 0) continue;
             ResourceHud.draw(g, i, cx, y + 5, 10);

@@ -1,4 +1,4 @@
-# Rise of Cubic Empire — BETA (build v832)
+# Rise of Cubic Empire — BETA (build v833)
 
 *An unofficial, fan-made expansion inspired by Reign of Nether. Minecraft Forge 1.20.1, mod id `aoe2`.*
 
@@ -51,7 +51,7 @@ There is also a separate, small **weapons-only mod** (`weapons-mod/`) that carri
 ## How to report a bug
 
 Please include:
-- Build number (shown in game / file name, currently **v832**), Forge version, other mods installed.
+- Build number (shown in game / file name, currently **v833**), Forge version, other mods installed.
 - Singleplayer or multiplayer, and which faction / map / scenario.
 - What you did, what you expected, what happened.
 - `latest.log` or the crash report if there was one, and a screenshot if it is visual.

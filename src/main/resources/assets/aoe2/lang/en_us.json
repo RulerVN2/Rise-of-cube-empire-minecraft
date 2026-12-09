@@ -861,6 +861,7 @@
   "gui.aoe2.command.farm": "Build Farm",
   "gui.aoe2.command.farm_tip": "The first selected villager builds a farm next to the nearest Mill / Town Center (60 wood).",
   "gui.aoe2.command.no_villager": "Select a villager first.",
+  "gui.aoe2.command.free": "FREE",
   "gui.aoe2.command.cannot_place": "Cannot build here (blocked, steep, water or too close).",
   "gui.aoe2.panel.none": "Nothing selected. Drag to select units, click a building to train.",
   "gui.aoe2.tech.age": "Advance: %s",
