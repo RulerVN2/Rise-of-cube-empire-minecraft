@@ -1619,7 +1619,7 @@
   "unit.aoe2.info.witch.credit": "Vanilla Minecraft model and texture (Mojang Studios).",
   "building.aoe2.desc.lumber_camp": "Drop-off for wood and gold. Research gathering upgrades here.",
   "building.aoe2.desc.mining_camp": "Drop-off for gold.",
-  "building.aoe2.desc.mill": "Villager Governor Center.",
+  "building.aoe2.desc.mill": "Governor Center (Villager): once built, unlocks Call to Arms (villagers within 30 blocks of the Town Center can be turned into Militia).",
   "building.aoe2.desc.town_center": "Your main building: trains workers and stores all resources.",
   "building.aoe2.desc.house": "Raises your population limit.",
   "building.aoe2.desc.blacksmith": "Research attack and armor upgrades.",
