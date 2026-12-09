@@ -19,13 +19,11 @@ public final class VanillaIcons {
     static {
         // Human
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
-        TECH.put("village_age", Items.CLOCK);  TECH.put("kingdom_age", Items.CLOCK);
         TECH.put("spider_jockeys", Items.SPIDER_EYE);
         TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE); TECH.put("spider_webs", Items.COBWEB);
-        TECH.put("rite_of_the_swarm", Items.ROTTEN_FLESH);  TECH.put("rite_of_the_blight", Items.WITHER_ROSE);   // v600: Horde dùng vật phẩm vanilla thay icon GPT
+        // v600: Horde dùng vật phẩm vanilla thay icon GPT
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
-        TECH.put("raiders_camp_age", Items.CLOCK);  TECH.put("hellfire_age", Items.CLOCK);  TECH.put("infernal_age", Items.CLOCK);  TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("warhorde_age", Items.CLOCK);
-        TECH.put("blades", Items.IRON_SWORD);
+        TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
         TECH.put("plating", Items.IRON_CHESTPLATE);
         TECH.put("reinforced_frame", Items.SHIELD);

@@ -79,8 +79,6 @@ public final class Garrison {
             case "battering_ram" -> 4;
             case "capped_ram" -> 5;
             case "siege_ram" -> 6;
-            case "fork_cart" -> 4;
-            case "heavy_fork_cart" -> 5;
             case "transport_ship" -> 20;
             default -> 0;
         };

@@ -117,7 +117,6 @@ public class UnitBuildingAttackGoal extends Goal {
                 bd += Math.max(0, Math.min(3, com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).age(ow)));
         }
         if (unit.getUnit().tags.contains("infantry") && unit.ownerHasTech("arson")) bd += 2.0F;      // Arson: bộ binh +2 lên công trình
-        if (unit.getUnit().id.endsWith("fire_lancer")) com.aoe2mod.entity.ShotFx.fireJet(unit, cp.add(0.0D, 0.5D, 0.0D));      // Fire Lancer phun lửa vào công trình
         unit.swing(InteractionHand.MAIN_HAND, true);
         unit.playSound(SoundEvents.SHIELD_BLOCK, 0.5F, 0.8F + unit.getRandom().nextFloat() * 0.4F);
         BuildingHealth.damage(sl, be, Math.max(1.0F, bd), unit.getOwnerUUID().orElse(null), unit.position(), BuildingHealth.Hit.MELEE);

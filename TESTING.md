@@ -3566,3 +3566,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Removed `ChieftainsEvents` and `VarangianEvents` (their unit / tech no longer exist).
 - NOT removed, on purpose (v830): the old held-item bonus table in `CombatEvents` (and `BonusArmor`). No current unit uses it, but `tools/sync_weapons_mod.py` reads it to build the standalone "AoE2 Weapons Only" mod (`weapons-mod/`, bonus vs mounted / when riding); deleting it made the CI sync check fail and would have emptied that mod's bonuses. The old weapon and armour items in `ModItems` / `ModArmorMaterials` are that mod's content too, so they stay as well.
 - Cleanup that remains safe for later: `SiegeModels` (old AoE2 siege models), `VanillaIcons` Age icons, `AoeMeleeGoal` fire lancer / ninja branches, `Garrison`, `UnitPop`, and the 4 buildings no faction can build. Anything that touches `ModItems`, `ModArmorMaterials` or `CombatEvents` must keep `python3 tools/sync_weapons_mod.py --check` green.
+
+## v831 - Dead AoE2 code cleanup, batch 3 (no behaviour change)
+
+- Removed 13 unused AoE2 siege models from `SiegeModels` (wagon_laager, capped_ram, siege_ram, onager, siege_onager, scorpion, heavy_scorpion, trebuchet, oil_smithy, rocket_cart, heavy_rocket_cart, fork_cart, heavy_fork_cart). Kept: battering_ram, mangonel, bombard_cannon, mounted_catapult, corpse_wagon.
+- Removed the dead fire lancer / shuriken branches in `AoeMeleeGoal` and `UnitBuildingAttackGoal`, 8 old Age / rite icons in `VanillaIcons`, and fork_cart / onager entries in `Garrison` / `UnitPop`.
+- Left alone on purpose: the 4 buildings no faction can build, `ModItems` / `ModArmorMaterials` / `CombatEvents` (weapons-only mod), and small `capped_ram` / `siege_ram` tag checks (harmless).
+- To check: all siege units (Battering Ram, Mangonel, Bombard Cannon, Mounted Catapult, Corpse Wagon) still render with their models.
