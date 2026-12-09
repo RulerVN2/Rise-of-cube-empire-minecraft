@@ -28,12 +28,12 @@ import net.minecraftforge.fml.common.Mod;
 /** Khung xem trước nền công trình khi cầm bản vẽ: xanh = đặt được, đỏ = bị vướng; ô vàng là mặt trước. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class BuildPreview {
-    @SubscribeEvent
     /** v815: footprint of the ghost being placed this frame (for RangeCircles). */
     public static AABB ghostBox;
     public static Building ghostBuilding;
     public static long ghostStamp;
 
+    @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
