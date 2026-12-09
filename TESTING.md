@@ -3506,3 +3506,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Abilities (button + autocast, on by default): Crawler **Scream** (25 s, enemies within 7 blocks get Slowness II + Weakness for 5 s); Swarm **Bat Swarm** (30 s, range 12, enemies within 4 blocks of the target get Wither + Slowness for 8 s) and passive **Siphon** (heals half the damage of every bite). Neither unit burns in daylight (not in the undead list).
 - The Villager Castle and the Illager Great Outpost train nothing (the rally button is hidden for them).
 - To check in game: the Stronghold training panel, the two models in game (scale: Crawler 1.0, Swarm 0.9; the Crawler is about 2.6 blocks long), the scream clip playing when the ability fires, the face icons, the unit cap message when the 5th crawler is queued, whether Scream is too strong when autocast every 25 s.
+
+## v820 - Boomhand Gunner at the Villager Castle, Stronghold as a night source - NOT RUN IN GAME
+- The Villager **Castle** (Keep) trains the **Boomhand Gunner** (model by @yair, CC BY): 300 gold + 100 wood, 4 pop, 45 s, 48 HP, slow (0.22), Heavy armour 1; **max 3 alive** (alive + queued). Horde and Illager do not get it.
+- Close combat: a burst of 5 **fire charge** pellets (5 damage each, Siege attack): x1.9 point-blank falling to x0.3 at 9 blocks, so about 47 total at point-blank, 30 at 5 blocks; targets burn 4 s; shot every 4.5 s. It walks up to about 5 blocks before firing.
+- Against buildings: shells from about 13 blocks, 10 x 0.8 x 2.2 = 17.6 damage per shot every 4.5 s (about 2x a Hand Cannoneer).
+- Ability **Powder Burst** (button + autocast, 22 s): ring blast, 8 damage, knockback and burning to every enemy within 4 blocks; autocast when 2 enemies are close (or 1 below half health).
+- The **Stronghold** is now a night source like RoN (radius 60, fixed; only for the Horde). To check in game: the night zone around a Stronghold, the range circle while placing it, the muzzle flash in the fire clip, whether 47 point-blank damage is too much, the unit cap message when the 4th is queued.

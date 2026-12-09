@@ -277,6 +277,7 @@ public final class VanillaIcons {
         FACE_HUMAN.put("villager", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
         for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_SWORD));
         FACE_HUMAN.put("ashigaru", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
+        FACE_HUMAN.put("boomhand_gunner", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
         FACE_HUMAN.put("wizard", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.BLAZE_ROD));   // v795
@@ -440,7 +441,7 @@ public final class VanillaIcons {
     }
 
     /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
-    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "bonecrack_crawler", "flittermass_swarm");
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner");
     private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {

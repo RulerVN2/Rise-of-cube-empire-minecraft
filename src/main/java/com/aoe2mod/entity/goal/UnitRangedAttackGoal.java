@@ -137,18 +137,27 @@ public class UnitRangedAttackGoal extends Goal {
 
     private static final float SHOTGUN_RANGE = 10.0F;
 
-    private boolean shotgun() { return type.id.equals("huo_hu_gunner"); }
+    private boolean shotgun() { return type.id.equals("huo_hu_gunner") || boom(); }
+
+    private boolean boom() { return type.id.equals("boomhand_gunner"); }
 
     /** Huo Hu Gunner: chùm 5 viên đạn chì toả hình nón; sát thương mỗi viên giảm theo khoảng cách (gần x1.7 -> xa x0.35). */
     private void shootShotgun(LivingEntity target) {
         double d = Math.sqrt(unit.distanceToSqr(target));
         double mult = Math.max(0.35D, Math.min(1.7D, 1.7D - 1.35D * (d - 2.0D) / (SHOTGUN_RANGE - 2.0D)));
-        double base = (type.projDamage + unit.getSmithProj()) * mult;
+        if (boom()) mult = Math.max(0.3D, Math.min(1.9D, 1.9D - 1.6D * (d - 2.0D) / (SHOTGUN_RANGE - 1.0D)));      // v820 Boomhand: x1.9 point-blank -> x0.3 at 9 blocks
+        double base = (boom() ? com.aoe2mod.unit.Balance.damage(type) : type.projDamage) + unit.getSmithProj();
+        base *= mult;
         double dx = target.getX() - unit.getX();
         double dz = target.getZ() - unit.getZ();
         for (int n = 0; n < 5; n++) {
-            ThrownJavelin pellet = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), base).withKind(2, Items.CHARCOAL);
+            ThrownJavelin pellet = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), base).withKind(2, boom() ? Items.FIRE_CHARGE : Items.CHARCOAL);
             pellet.pickup = AbstractArrow.Pickup.DISALLOWED;
+            if (boom()) {                                                  // v820: fire charge pellets: exact damage (skips the Balance override), set the target on fire
+                pellet.getPersistentData().putFloat(com.aoe2mod.event.ArmorEvents.EXACT_TAG, (float) base);
+                pellet.getPersistentData().putBoolean(com.aoe2mod.event.CombatEvents.BOOSTED_TAG, true);
+                pellet.setSecondsOnFire(4);
+            }
             double dy = target.getEyeY() - 1.1D - pellet.getY();
             double flat = Math.sqrt(dx * dx + dz * dz);
             pellet.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));

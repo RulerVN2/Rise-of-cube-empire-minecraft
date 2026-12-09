@@ -108,6 +108,7 @@ public final class RangeCircles {
             int gx = (int) Math.floor(BuildPreview.ghostBox.getCenter().x), gz = (int) Math.floor(BuildPreview.ghostBox.getCenter().z);
             int r = rangeOf(b.core, civ);
             if (b == Building.TOWN_CENTER && "horde".equals(civ)) r = Math.max(r, LocalNightRules.RANGE_REDUCED - LocalNightRules.VISIBLE_BORDER_ADJ);   // RoN getDefaultNightRange
+            if (b == Building.KEEP && "horde".equals(civ)) r = Math.max(r, LocalNightRules.RANGE_MAIN - LocalNightRules.VISIBLE_BORDER_ADJ);                  // v820: Stronghold night range 60
             if (r > 0) for (int[] p : ring(gx, gz, r, null)) {
                 int y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p[0], p[1]) - 1;
                 face(ps, vc, cam, new BlockPos(p[0], y, p[1]), 0F, 0.8F, 0F, 0.3F);

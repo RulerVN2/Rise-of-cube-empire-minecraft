@@ -1706,6 +1706,7 @@ public class Aoe2GameTests {
         BlockPos p1 = h.absolutePos(new BlockPos(8, 1, 4)), p2 = p1.offset(200, 0, 0);
         com.aoe2mod.game.GloomZone.removeAt(srv, p1); com.aoe2mod.game.GloomZone.removeAt(srv, p2);
         h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.CRYPT) == 0 && com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.BARRACKS) == 0, "only the Town Center is a night source");
+        h.assertTrue(com.aoe2mod.game.GloomZone.radiusOf(com.aoe2mod.building.Building.KEEP) == 60, "v820: the Stronghold (Horde Keep) is a 60-block night source (RoN Stronghold.nightRange)");
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p1, com.aoe2mod.building.Building.TOWN_CENTER, a);
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p2, com.aoe2mod.building.Building.TOWN_CENTER, a);
         com.aoe2mod.game.GloomZone.onBuilt(h.getLevel(), p1, com.aoe2mod.building.Building.TOWN_CENTER, a);
@@ -1794,6 +1795,22 @@ public class Aoe2GameTests {
         var swarm = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FLITTERMASS_SWARM).get(), new BlockPos(8, 1, 4));
         h.assertTrue(crawler.getMaxHealth() >= 30.0F && crawler.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.3D, "Crawler is fast");
         h.assertTrue(swarm.getMaxHealth() >= 40.0F, "Swarm health");
+        h.succeed();
+    }
+
+    /** v820: Boomhand Gunner: Villager Castle only, capped at 3, one ability. */
+    @GameTest(template = EMPTY)
+    public static void boomhandGunner(GameTestHelper h) {
+        var K = com.aoe2mod.economy.AreaKind.KEEP;
+        String id = "boomhand_gunner";
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(K, id) != null, "trained at the Castle");
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("human").has(id), "Villager has it");
+        h.assertTrue(!com.aoe2mod.civ.Civ.byId("nomad").has(id) && !com.aoe2mod.civ.Civ.byId("horde").has(id) && !com.aoe2mod.civ.Civ.byId("nether").has(id), "only the Villager has it");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.maxAlive(id) == 3, "cap 3");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of(id).size() == 1, "one ability");
+        h.assertTrue(BbModelCheck.exists(id), "model packaged");
+        var g = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BOOMHAND_GUNNER).get(), new BlockPos(4, 1, 4));
+        h.assertTrue(g.getMaxHealth() >= 45.0F && com.aoe2mod.unit.Balance.damage(com.aoe2mod.unit.UnitType.BOOMHAND_GUNNER) == 5.0D, "stats");
         h.succeed();
     }
 

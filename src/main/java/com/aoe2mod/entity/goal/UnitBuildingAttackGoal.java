@@ -94,6 +94,7 @@ public class UnitBuildingAttackGoal extends Goal {
         if (ranged) {                                                     // cung / skirmisher / súng: bắn vào công trình, tính giáp xuyên
             cooldown = Math.max(8, (int) Math.round(unit.getUnit().shootInterval / (1.0D + unit.getCivRate())));
             float pd = (float) (unit.getUnit().projDamage + unit.getSmithProj()) * 0.8F;
+            if (unit.getUnit().id.equals("boomhand_gunner")) pd *= 2.2F;      // v820: Boomhand: decent siege damage from mid range (~13 blocks)
             if (unit.getUnit().tags.contains("ship_longship")) pd += unit.getUnit().id.startsWith("elite_") ? 4.0F : 3.5F;      // Longship (v421): +7 / +8 lên công trình (thang mod x0,5)
             unit.swing(InteractionHand.MAIN_HAND, true);
             boolean gun = unit.getUnit().style == com.aoe2mod.unit.UnitType.Style.CANNON;

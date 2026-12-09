@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class CombatEvents {
-    private static final String BOOSTED_TAG = "aoe2_boosted";
+    public static final String BOOSTED_TAG = "aoe2_boosted";
 
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {

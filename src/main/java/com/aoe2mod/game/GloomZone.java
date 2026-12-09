@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * v815: night sources of The Horde, as RoN's NightSourceAddon. The Horde's Town Center is RoN's Mausoleum: the oldest one of each owner makes
+ * v815: night sources of The Horde, as RoN's NightSourceAddon (v820: the Stronghold, the Horde Keep, is one too: always 60 blocks, RoN Stronghold.nightRange). The Horde's Town Center is RoN's Mausoleum: the oldest one of each owner makes
  * night in 60 blocks, every other one 40 (RoN Mausoleum.getRange). Inside any night source undead units do not burn in daylight and the client
  * shows midnight. (Replaces the v630 Gloom buffs, the v646 darkened ground and the Crypt source, which RoN does not have.)
  */
@@ -52,7 +52,8 @@ public class GloomZone extends SavedData {
             CompoundTag c = (CompoundTag) t;
             AreaKind k;
             try { k = AreaKind.valueOf(c.getString("core")); } catch (IllegalArgumentException e) { continue; }
-            if (k != Building.TOWN_CENTER.core) continue;                // v815: the Crypt is no longer a night source
+            if (k != Building.TOWN_CENTER.core && k != Building.KEEP.core) continue;                // v815: the Crypt is no longer a night source; v820: the Stronghold (the Horde Keep) is one
+
             d.zones.add(new Zone(BlockPos.of(c.getLong("pos")), c.hasUUID("owner") ? c.getUUID("owner") : null, k, c.getInt("r")));
         }
         return d;
@@ -76,16 +77,20 @@ public class GloomZone extends SavedData {
     public List<Zone> zones() { return zones; }
 
     /** Is this building a night source at all (radius it gets when it is not the owner's oldest). */
-    public static int radiusOf(Building b) { return b == Building.TOWN_CENTER ? LocalNightRules.RANGE_REDUCED : 0; }
+    public static int radiusOf(Building b) { return b == Building.TOWN_CENTER ? LocalNightRules.RANGE_REDUCED : b == Building.KEEP ? LocalNightRules.RANGE_MAIN : 0; }
 
     /** RoN Mausoleum rule: the first (oldest) Town Center of each owner gets 60, the rest 40. Zones are kept in build order. */
     public void rerank() {
         Set<UUID> seen = new HashSet<>();
-        for (Zone z : zones) z.radius = z.owner != null && seen.add(z.owner) ? LocalNightRules.RANGE_MAIN : LocalNightRules.RANGE_REDUCED;
+        for (Zone z : zones) {
+            if (z.core == Building.KEEP.core) { z.radius = LocalNightRules.RANGE_MAIN; continue; }      // v820 RoN Stronghold.nightRange = 60, no matter how many there are
+            z.radius = z.owner != null && seen.add(z.owner) ? LocalNightRules.RANGE_MAIN : LocalNightRules.RANGE_REDUCED;
+        }
     }
 
     public static void onBuilt(ServerLevel level, BlockPos pos, Building b, @Nullable UUID owner) {
         if (radiusOf(b) <= 0 || owner == null) return;
+        if (b == Building.KEEP) { var civ = com.aoe2mod.civ.Owners.civ(level.getServer(), owner); if (civ == null || !"horde".equals(civ.id)) return; }      // only the Horde Keep is a Stronghold
         GloomZone d = get(level.getServer());
         for (Zone z : d.zones) if (z.pos.equals(pos)) return;
         d.zones.add(new Zone(pos.immutable(), owner, b.core, radiusOf(b)));
@@ -99,6 +104,7 @@ public class GloomZone extends SavedData {
         for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
             if (be.isRemoved() || be.getOwner() == null) continue;
             if (be.getBlockState().getBlock() == com.aoe2mod.registry.ModBlocks.AREAS.get(Building.TOWN_CENTER.core).get()) onBuilt(level, be.getBlockPos(), Building.TOWN_CENTER, be.getOwner());
+            else if (be.getBlockState().getBlock() == com.aoe2mod.registry.ModBlocks.AREAS.get(Building.KEEP.core).get()) onBuilt(level, be.getBlockPos(), Building.KEEP, be.getOwner());
         }
     }
 

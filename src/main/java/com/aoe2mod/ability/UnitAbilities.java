@@ -53,11 +53,12 @@ public final class UnitAbilities {
             new Ab("potion_water", Set.of("witch"), "water_potions", 8 * 20, Target.POINT, 8, true, true, Items.WATER_BUCKET, "", false),
             new Ab("potion_regen", Set.of("witch"), null, 10 * 20, Target.POINT, 8, true, true, Items.GLISTERING_MELON_SLICE, "", false),
             new Ab("potion_harm", Set.of("witch"), null, 10 * 20, Target.POINT, 8, true, true, Items.LINGERING_POTION, "", false),
+            new Ab("powder_burst", Set.of("boomhand_gunner"), null, 22 * 20, Target.NONE, 0, true, true, Items.GUNPOWDER, "", false),
             new Ab("scream", Set.of("bonecrack_crawler"), null, 25 * 20, Target.NONE, 0, true, true, Items.SCULK_SHRIEKER, "", false),
             new Ab("bat_swarm", Set.of("flittermass_swarm"), null, 30 * 20, Target.POINT, 12, true, true, Items.BAT_SPAWN_EGG, "", false),
             new Ab("spin_webs", Set.of("spider", "spider_jockey", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false));
 
-    public static final int SCREAM_RANGE = 7, BAT_SWARM_RADIUS = 4, BAT_SWARM_SECONDS = 8;
+    public static final int SCREAM_RANGE = 7, POWDER_BURST_RADIUS = 4, BAT_SWARM_RADIUS = 4, BAT_SWARM_SECONDS = 8;
     public static final int VEXES = 3, VEX_SECONDS = 30, VEX_RANGE = 20, WITHER_CLOUD_SECONDS = 15, WEB_SECONDS = 6, BLOODLUST_SECONDS = 10;
     public static final double SHIELD_SPEED = 0.5D, SHIELD_RESIST = 0.66D, BLOODLUST_ATTACK_SPEED = 1.6D;
 
@@ -164,6 +165,7 @@ public final class UnitAbilities {
             case "potion_regen" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.REGEN, at); return true; }
             case "potion_harm" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.HARM, at); return true; }
             case "spin_webs" -> { webs(u, sl, BlockPos.containing(at)); return true; }
+            case "powder_burst" -> { powderBurst(u, sl); return true; }
             case "scream" -> { scream(u, sl); return true; }
             case "bat_swarm" -> { batSwarm(u, sl, at); return true; }
             default -> { return false; }
@@ -226,6 +228,19 @@ public final class UnitAbilities {
 
     private static boolean foe(AoeUnitEntity u, ServerLevel sl, LivingEntity e) {
         return e.isAlive() && e != u && com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), u.getOwnerUUID().orElse(null), e);
+    }
+
+    /** v820 Boomhand Gunner: Powder Burst, a point-blank ring blast: every enemy within 4 blocks takes 8 damage, is thrown back and burns 4 seconds. */
+    private static void powderBurst(AoeUnitEntity u, ServerLevel sl) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, u.getBoundingBox().inflate(POWDER_BURST_RADIUS), x -> foe(u, sl, x))) {
+            e.hurt(sl.damageSources().mobAttack(u), 8.0F);
+            e.setSecondsOnFire(4);
+            Vec3 away = e.position().subtract(u.position()).multiply(1.0D, 0.0D, 1.0D);
+            if (away.lengthSqr() > 1.0E-4D) { Vec3 k = away.normalize().scale(0.9D); e.push(k.x, 0.35D, k.z); e.hurtMarked = true; }
+        }
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, u.getX(), u.getY() + 0.8D, u.getZ(), 2, 0.6D, 0.2D, 0.6D, 0.0D);
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, u.getX(), u.getY() + 0.5D, u.getZ(), 30, 1.6D, 0.3D, 1.6D, 0.05D);
+        u.playSound(SoundEvents.GENERIC_EXPLODE, 1.0F, 1.3F);
     }
 
     /** v818 Bonecrack Crawler: a scream that slows (Slowness II) and weakens every enemy within 7 blocks for 5 seconds. */
@@ -302,6 +317,10 @@ public final class UnitAbilities {
             if (enemy) { summonVexes(u, sl); startCd(u, byId("summon_vexes")); }
         }
         String uid = u.getUnit().id;
+        if (uid.equals("boomhand_gunner") && auto(u, "powder_burst") && ready(u, "powder_burst")) {
+            int close = sl.getEntitiesOfClass(LivingEntity.class, u.getBoundingBox().inflate(POWDER_BURST_RADIUS - 0.5D), x -> foe(u, sl, x)).size();
+            if (close >= 2 || (close >= 1 && u.getHealth() < u.getMaxHealth() * 0.5F)) { powderBurst(u, sl); startCd(u, byId("powder_burst")); }
+        }
         if (uid.equals("bonecrack_crawler") && auto(u, "scream") && ready(u, "scream")) {
             LivingEntity t = u.getTarget();
             if (t != null && t.isAlive() && u.distanceToSqr(t) <= 25.0D) { scream(u, sl); startCd(u, byId("scream")); }
