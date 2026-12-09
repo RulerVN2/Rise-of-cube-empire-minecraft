@@ -81,7 +81,8 @@ public class UnitRangedAttackGoal extends Goal {
         LivingEntity target = unit.getTarget();
         if (target == null) return;
         boolean shotgun = shotgun();
-        float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
+        if (type.id.equals("summoner") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
         double dist = unit.distanceToSqr(target);
         boolean sees = unit.getSensing().hasLineOfSight(target);
         seeTime = sees ? seeTime + 1 : 0;
@@ -129,7 +130,8 @@ public class UnitRangedAttackGoal extends Goal {
             if (launcher()) releaseLauncher();
             shoot(target);
             cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())
-                    * (unit.getUnit().tags.contains("mage") && unit.ownerHasTech("vigor") ? 0.75D : 1.0D)));      // v810 Vigor
+                    * (unit.getUnit().tags.contains("mage") && unit.ownerHasTech("vigor") ? 0.75D : 1.0D)
+                    / (com.aoe2mod.ability.UnitAbilities.bloodlusting(unit) ? com.aoe2mod.ability.UnitAbilities.BLOODLUST_ATTACK_SPEED : 1.0D)));      // v810 Vigor, v815 Bloodlust
         }
     }
 
@@ -167,16 +169,14 @@ public class UnitRangedAttackGoal extends Goal {
         for (int n = 0; n < volley; n++) shootOne(target, n);
     }
 
-    private long lastVexes = -100000L;
-
     /**
-     * v814: RoN Evoker. Line fangs (10 fangs, 1.25 apart, delay k, range 10) or, when the target is within 3 blocks, circle fangs (5 at r1.5 + 8 at r2.5,
-     * as in RoN's EvokerUnit); fangs are placed on the floor under the line. Vanilla fangs skip the caster's allies.
-     * Evoker Vexes tech: auto-casts 3 vexes for 30 s (60 s cooldown) when an enemy is in range.
+     * v815: RoN Evoker. Line fangs (10 fangs, 1.25 apart, delay k, range 10) or circle fangs (5 at r1.5 + 8 at r2.5, range 3),
+     * chosen with the Fangs buttons like RoN's SetFangsLine / SetFangsCircle (default line). Vanilla fangs skip the caster's allies.
+     * Summon Vexes is its own ability (UnitAbilities).
      */
     private void castFangs(LivingEntity target) {
-        double d2 = unit.distanceToSqr(target);
-        if (d2 <= 9.0D) {
+        boolean circle = com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle");
+        if (circle) {
             for (int k = 0; k < 5; k++) { float a = k * (float) Math.PI * 0.4F; fang(unit.getX() + Math.cos(a) * 1.5D, unit.getZ() + Math.sin(a) * 1.5D, unit.getY(), unit.getY() + 1, a, 0); }
             for (int k = 0; k < 8; k++) { float a = k * (float) Math.PI * 2.0F / 8.0F + 1.2566371F; fang(unit.getX() + Math.cos(a) * 2.5D, unit.getZ() + Math.sin(a) * 2.5D, unit.getY(), unit.getY() + 1, a, 3); }
         } else {
@@ -185,19 +185,6 @@ public class UnitRangedAttackGoal extends Goal {
             for (int k = 0; k < 10; k++) { double r = 1.25D * (k + 1); fang(unit.getX() + Math.cos(a) * r, unit.getZ() + Math.sin(a) * r, lo, hi, a, k); }
         }
         unit.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
-        long now = unit.level().getGameTime();
-        if (unit.ownerHasTech("evoker_vexes") && now - lastVexes >= 20L * 60) {
-            lastVexes = now;
-            for (int k = 0; k < 3; k++) {
-                net.minecraft.world.entity.monster.Vex v = net.minecraft.world.entity.EntityType.VEX.create(unit.level());
-                if (v == null) break;
-                v.moveTo(unit.getX() + (k - 1), unit.getY() + 1.0D, unit.getZ(), unit.getYRot(), 0F);
-                v.setOwner(unit);
-                v.setBoundOrigin(unit.blockPosition());
-                v.setLimitedLife(20 * 30);
-                unit.level().addFreshEntity(v);
-            }
-        }
     }
 
     private void fang(double x, double z, double minY, double maxY, float yaw, int delay) {

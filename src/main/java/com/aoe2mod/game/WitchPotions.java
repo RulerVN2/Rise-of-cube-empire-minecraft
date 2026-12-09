@@ -106,27 +106,33 @@ public final class WitchPotions {
         List<LivingEntity> near = sl.getEntitiesOfClass(LivingEntity.class, w.getBoundingBox().inflate(RANGE),
                 e -> e.isAlive() && (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof Player));
         java.util.Set<String> have = techs(w, sl);
-        if (st.water <= 0 && have.contains("water_potions")) {                          // Water Potion (cần nghiên cứu): dập lửa cho đồng minh đang cháy
+        if (com.aoe2mod.ability.UnitAbilities.ready(w, "potion_water") && com.aoe2mod.ability.UnitAbilities.auto(w, "potion_water") && have.contains("water_potions")) {                          // Water Potion (cần nghiên cứu): dập lửa cho đồng minh đang cháy
             LivingEntity burning = near.stream().filter(e -> ally(w, e) && e.isOnFire())
                     .min(Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
-            if (burning != null) { throwAt(w, sl, st, Kind.WATER, burning.position()); st.water = WATER_CD; return; }
+            if (burning != null) { throwAt(w, sl, st, Kind.WATER, burning.position()); com.aoe2mod.ability.UnitAbilities.startCd(w, com.aoe2mod.ability.UnitAbilities.byId("potion_water")); return; }
         }
-        if (st.heal <= 0 && have.contains("healing_potions")) {                         // Healing Potion (cần nghiên cứu)
+        if (com.aoe2mod.ability.UnitAbilities.ready(w, "potion_heal") && com.aoe2mod.ability.UnitAbilities.auto(w, "potion_heal") && have.contains("healing_potions")) {                         // Healing Potion (cần nghiên cứu)
             LivingEntity patient = near.stream().filter(e -> ally(w, e) && hurtLow(e, 0.6D))
                     .min(Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
-            if (patient != null) { throwAt(w, sl, st, Kind.HEAL, patient.position()); st.heal = HEAL_CD; return; }
+            if (patient != null) { throwAt(w, sl, st, Kind.HEAL, patient.position()); com.aoe2mod.ability.UnitAbilities.startCd(w, com.aoe2mod.ability.UnitAbilities.byId("potion_heal")); return; }
         }
-        if (st.regen <= 0) {
+        if (com.aoe2mod.ability.UnitAbilities.ready(w, "potion_regen") && com.aoe2mod.ability.UnitAbilities.auto(w, "potion_regen")) {
             for (LivingEntity a : near) {
                 if (!ally(w, a) || !hurtLow(a, 0.9D)) continue;
                 long cluster = near.stream().filter(e -> ally(w, e) && hurtLow(e, 0.9D) && e.distanceToSqr(a) <= RADIUS * RADIUS).count();
-                if (cluster >= 3) { throwAt(w, sl, st, Kind.REGEN, a.position()); st.regen = REGEN_CD; return; }
+                if (cluster >= 3) { throwAt(w, sl, st, Kind.REGEN, a.position()); com.aoe2mod.ability.UnitAbilities.startCd(w, com.aoe2mod.ability.UnitAbilities.byId("potion_regen")); return; }
             }
         }
-        if (st.harm <= 0) {
+        if (com.aoe2mod.ability.UnitAbilities.ready(w, "potion_harm") && com.aoe2mod.ability.UnitAbilities.auto(w, "potion_harm")) {
             LivingEntity t = w.getTarget();
-            if (t != null && enemy(w, t) && !undead(t) && w.distanceToSqr(t) <= RANGE * RANGE) { throwAt(w, sl, st, Kind.HARM, t.position()); st.harm = HARM_CD; }
+            if (t != null && enemy(w, t) && !undead(t) && w.distanceToSqr(t) <= RANGE * RANGE) { throwAt(w, sl, st, Kind.HARM, t.position()); com.aoe2mod.ability.UnitAbilities.startCd(w, com.aoe2mod.ability.UnitAbilities.byId("potion_harm")); }
         }
+    }
+
+    /** v815: thrown from the ability button (RoN ThrowXPotion), the cooldown is handled by UnitAbilities. */
+    public static void throwManual(AoeUnitEntity w, Kind kind, Vec3 target) {
+        if (!(w.level() instanceof ServerLevel sl) || target == null) return;
+        throwAt(w, sl, w.witchState(), kind, target);
     }
 
     private static void throwAt(AoeUnitEntity w, ServerLevel sl, State st, Kind kind, Vec3 target) {

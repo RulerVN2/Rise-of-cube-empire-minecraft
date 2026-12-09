@@ -92,7 +92,7 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         if (cooldown <= 0 && distSqr <= getAttackReachSqr(target)) {
             var bal = com.aoe2mod.unit.Balance.of(unit.getUnit().id);
             int base = bal != null && bal.range() <= 0 ? bal.cd() : 20;          // v540: nhịp đánh theo bảng cân bằng
-            cooldown = Math.max(8, (int) Math.round(base / (1.0D + unit.getCivRate())));
+            cooldown = Math.max(8, (int) Math.round(base / (1.0D + unit.getCivRate()) / (com.aoe2mod.ability.UnitAbilities.bloodlusting(unit) ? com.aoe2mod.ability.UnitAbilities.BLOODLUST_ATTACK_SPEED : 1.0D)));
             unit.swing(InteractionHand.MAIN_HAND);
             boolean hit = unit.doHurtTarget(target);
             if (hit) com.aoe2mod.event.HitEvents.ensureMeleeFx(unit, target, (float) unit.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));

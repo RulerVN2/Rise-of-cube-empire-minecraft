@@ -389,6 +389,21 @@ public class CommandScreen extends Screen {
     /** v815: RoN "Go to alert" button, just below the idle-villager button (and its count). */
     private int alertX() { return idleButton.getX(); }
     private int alertY() { return idleButton.getY() + idleButton.getHeight() + 14; }
+    /** v815: RoN ability bar, one row above the command grid. */
+    private int abX() { return cardX(); }
+    private int abY() { return cmdY() - AbilityBar.SIZE - 4; }
+    private java.util.List<AbilityBar.Slot> abSlots() { return rts() && !builtForBuilding && !SELECTED.isEmpty() ? AbilityBar.slots(SELECTED) : java.util.List.of(); }
+    private boolean overAbility(double mx, double my) { java.util.List<AbilityBar.Slot> s = abSlots(); return !s.isEmpty() && AbilityBar.slotAt(s, abX(), abY(), mx, my) >= 0; }
+
+    private void fireAbilityAt(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Vec3 o = CommandView.origin(mx, my);
+        BlockHitResult hit = clipThroughLeaves(mc, o, o.add(CommandView.ray(mx, my).scale(200.0D)));
+        if (hit.getType() == HitResult.Type.MISS) return;
+        AbilityBar.fire(hit.getBlockPos().above());
+    }
+
     private boolean overAlert(double mx, double my) {
         return idleButton != null && AlertClient.buttonShown() && mx >= alertX() && mx < alertX() + 20 && my >= alertY() && my < alertY() + 20;
     }
@@ -396,6 +411,7 @@ public class CommandScreen extends Screen {
     private boolean overUi(double mx, double my) {
         if (rts() && GlobalQueue.over(GQ_X, GQ_Y, (int) mx, (int) my)) return true;
         if (rts() && overAlert(mx, my)) return true;
+        if (rts() && overAbility(mx, my)) return true;
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
             else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
@@ -1073,6 +1089,15 @@ public class CommandScreen extends Screen {
         if (super.mouseClicked(mx, my, button)) return true;
         if (rts() && button == 0 && GlobalQueue.click(GQ_X, GQ_Y, mx, my)) return true;
         if (rts() && overAlert(mx, my)) { if (button == 0) AlertClient.goTo(); else AlertClient.ignore(); return true; }
+        if (rts()) {                                                           // v815: RoN ability buttons
+            java.util.List<AbilityBar.Slot> abs = abSlots();
+            int ai = abs.isEmpty() ? -1 : AbilityBar.slotAt(abs, abX(), abY(), mx, my);
+            if (ai >= 0) { AbilityBar.click(abs.get(ai), SELECTED.stream().mapToInt(Integer::intValue).toArray(), button); return true; }
+            if (AbilityBar.armed != null) {
+                if (button == 1) { AbilityBar.cancel(); return true; }
+                if (button == 0 && !overUi(mx, my)) { fireAbilityAt(mx, my); return true; }
+            }
+        }
         if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: bấm ô nhỏ của một lính trong nhóm đang chọn
             for (int[] c : selCells) {
                 if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
@@ -1662,6 +1687,7 @@ public class CommandScreen extends Screen {
             RtsRally.clear();
             return true;
         }
+        if (key == GLFW.GLFW_KEY_ESCAPE && AbilityBar.armed != null) { AbilityBar.cancel(); return true; }
         if (key == GLFW.GLFW_KEY_ESCAPE && RtsRally.armed) {
             RtsRally.armed = false;
             return true;
@@ -2377,6 +2403,14 @@ public class CommandScreen extends Screen {
             int bx = idleButton.getX() + idleButton.getWidth() - font.width(n) - 1, by = idleButton.getY() + idleButton.getHeight() - 9;
             g.fill(bx - 1, by - 1, bx + font.width(n) + 1, by + 9, 0xCC000000);
             g.drawString(font, n, bx, by, 0xFFFFE070, false);
+        }
+        if (rts() && RtsCamera.active) {                                             // v815: RoN ability bar
+            java.util.List<AbilityBar.Slot> abs = abSlots();
+            if (abs.isEmpty()) AbilityBar.armed = null;
+            else {
+                java.util.List<Component> at = AbilityBar.draw(g, font, abs, abX(), abY(), mx, my);
+                if (at != null) hoverTip = new ArrayList<>(at);
+            }
         }
         if (rts() && RtsCamera.active && Minimap.shown() && LocalNight.realTime() >= 0) {           // v815: RoN clock above the minimap
             int cx = Minimap.clockX(width, height), cy = Minimap.clockY(height);

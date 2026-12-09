@@ -60,6 +60,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, LobbyAction.class, LobbyAction::encode, LobbyAction::decode, LobbyAction::handle);
         CHANNEL.registerMessage(id++, AttackAlert.class, AttackAlert::encode, AttackAlert::decode, AttackAlert::handle);
         CHANNEL.registerMessage(id++, DayNight.class, DayNight::encode, DayNight::decode, DayNight::handle);
+        CHANNEL.registerMessage(id++, UseAbility.class, UseAbility::encode, UseAbility::decode, UseAbility::handle);
         CHANNEL.registerMessage(id++, RtsFarmAround.class, RtsFarmAround::encode, RtsFarmAround::decode, RtsFarmAround::handle);
         CHANNEL.registerMessage(id++, ResourceQuery.class, ResourceQuery::encode, ResourceQuery::decode, ResourceQuery::handle);
         CHANNEL.registerMessage(id++, ResourceReply.class, ResourceReply::encode, ResourceReply::decode, ResourceReply::handle);
@@ -1372,6 +1373,53 @@ public final class ModNetwork {
         static void handle(MatchSummary m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.aoe2mod.client.MatchEndScreen.open(m.rows)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /**
+     * v815: RoN ability button. auto = toggle autocast (right click). Abilities without a target are used by every selected unit that has them;
+     * a targeted ability is used by the nearest ready unit only (RoN oneClickOneUse), so a group can be ordered one cast per click.
+     */
+    public record UseAbility(int[] ids, String ability, net.minecraft.core.BlockPos pos, boolean hasPos, boolean auto) {
+        static void encode(UseAbility m, FriendlyByteBuf buf) {
+            buf.writeVarIntArray(m.ids); buf.writeUtf(m.ability, 32); buf.writeBlockPos(m.pos); buf.writeBoolean(m.hasPos); buf.writeBoolean(m.auto);
+        }
+        static UseAbility decode(FriendlyByteBuf buf) {
+            return new UseAbility(buf.readVarIntArray(150), buf.readUtf(32), buf.readBlockPos(), buf.readBoolean(), buf.readBoolean());
+        }
+
+        static void handle(UseAbility m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p == null) return;
+                var ab = com.aoe2mod.ability.UnitAbilities.byId(m.ability);
+                if (ab == null) return;
+                java.util.List<com.aoe2mod.entity.AoeUnitEntity> units = new java.util.ArrayList<>();
+                for (int id : m.ids) {
+                    if (p.level().getEntity(id) instanceof com.aoe2mod.entity.AoeUnitEntity u && u.isAlive() && ab.forUnit(u.getUnit().id)
+                            && u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) units.add(u);
+                }
+                if (units.isEmpty()) return;
+                net.minecraft.core.BlockPos pos = m.hasPos ? m.pos : null;
+                if (!m.auto && ab.target() == com.aoe2mod.ability.UnitAbilities.Target.POINT && pos != null) {
+                    final net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+                    units.sort(java.util.Comparator.comparingDouble(u -> u.distanceToSqr(c)));
+                    for (var u : units) if (com.aoe2mod.ability.UnitAbilities.use(u, m.ability, pos, false)) break;
+                    return;
+                }
+                if (m.auto) {                                        // one state for the whole group: follow the first unit's flipped value
+                    boolean target = !com.aoe2mod.ability.UnitAbilities.auto(units.get(0), m.ability);
+                    for (var u : units) if (com.aoe2mod.ability.UnitAbilities.auto(u, m.ability) != target) com.aoe2mod.ability.UnitAbilities.use(u, m.ability, null, true);
+                    return;
+                }
+                if (ab.toggle()) {
+                    boolean target = !com.aoe2mod.ability.UnitAbilities.on(units.get(0), m.ability);
+                    for (var u : units) if (com.aoe2mod.ability.UnitAbilities.on(u, m.ability) != target) com.aoe2mod.ability.UnitAbilities.use(u, m.ability, null, false);
+                    return;
+                }
+                for (var u : units) com.aoe2mod.ability.UnitAbilities.use(u, m.ability, pos, false);
+            });
             ctx.get().setPacketHandled(true);
         }
     }

@@ -76,14 +76,8 @@ public final class RonTechEvents {
         var src = event.getSource();
         if (victim instanceof AoeUnitEntity v) {
             String vid = v.getUnit().id;
-            if (vid.equals("piglin_brute") && src.is(DamageTypeTags.IS_PROJECTILE) && v.ownerHasTech("brute_shields")
-                    && v.getDeltaMovement().horizontalDistanceSqr() < 0.0004D)           // Brute Shields: đứng yên = giơ khiên, nhận 34% sát thương đạn
-                event.setAmount(event.getAmount() * 0.34F);
-            if ((vid.startsWith("piglin_") || vid.startsWith("hoglin")) && v.ownerHasTech("bloodlust")
-                    && victim.getHealth() - event.getAmount() < victim.getMaxHealth() * 0.5F) {      // Bloodlust: dưới nửa máu thì nhanh và mạnh hơn
-                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
-                victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
-            }
+            if (vid.equals("piglin_brute") && src.is(DamageTypeTags.IS_PROJECTILE) && com.aoe2mod.ability.UnitAbilities.on(v, "shield"))   // v815 RoN Toggle Shield (button)
+                event.setAmount(event.getAmount() * (float) (1.0D - com.aoe2mod.ability.UnitAbilities.SHIELD_RESIST));
         }
         if (victim.getPersistentData().getLong("aoe2_breached") > sl.getGameTime()) event.setAmount(event.getAmount() * 1.2F);   // Breaching: giáp yếu đi
         if (!(src.getEntity() instanceof AoeUnitEntity a)) return;
@@ -96,24 +90,12 @@ public final class RonTechEvents {
         if (u.equals("ghast") && a.ownerHasTech("soul_fireballs"))                                                      // Soul Fireballs: lửa hồn làm chậm quanh điểm trúng
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(3.0D)))
                 if (e == victim || foe(a, owner, e)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
-        if (u.equals("blaze") && a.ownerHasTech("blaze_firewall"))                                                      // Blaze Firewall: đốt cả nhóm quanh mục tiêu
-            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(2.5D)))
-                if (e == victim || foe(a, owner, e)) e.setSecondsOnFire(4);
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl) || sl.getServer() == null) return;
-        if (victim instanceof AoeUnitEntity w && w.getUnit().id.equals("wither_skeleton") && w.ownerHasTech("wither_clouds")) {       // Wither Death Clouds
-            UUID wo = w.getOwnerUUID().orElse(null);
-            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(victim.blockPosition()).inflate(4.0D)))
-                if (foe(w, wo, e)) {
-                    e.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));
-                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
-                }
-            sl.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY() + 0.8D, victim.getZ(), 30, 1.5D, 0.5D, 1.5D, 0.02D);
-        }
         if (!(event.getSource().getEntity() instanceof AoeUnitEntity k)) return;
         UUID owner = k.getOwnerUUID().orElse(null);
         if (owner == null || !foe(k, owner, victim)) return;

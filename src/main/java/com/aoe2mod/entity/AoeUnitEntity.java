@@ -110,6 +110,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_CIV =
             net.minecraft.network.syncher.SynchedEntityData.defineId(AoeUnitEntity.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
     private String civId = "";
+    /** v815: RoN ability state mirrored to clients (UnitAbilities.encode). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_ABIL =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(AoeUnitEntity.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
+    public void setAbilitySync(String s) { if (!level().isClientSide && !s.equals(entityData.get(DATA_ABIL))) entityData.set(DATA_ABIL, s); }
+    public String getAbilitySync() { return entityData.get(DATA_ABIL); }
 
     /** Đặt nền văn minh và đồng bộ xuống client (để vẽ đúng skin theo phe). */
     private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
@@ -127,6 +132,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     /** v591: hồi chiêu và vũng bình của Witch (chỉ server, không lưu). */
     private com.aoe2mod.game.WitchPotions.State witchState;
+    public com.aoe2mod.game.WitchPotions.State witchState() { if (witchState == null) witchState = new com.aoe2mod.game.WitchPotions.State(); return witchState; }
 
     public AoeUnitEntity(EntityType<? extends AoeUnitEntity> type, Level level) {
         super(type, level);
@@ -185,6 +191,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_STANCE, com.aoe2mod.unit.UnitStance.AGGRESSIVE.ordinal());
         this.entityData.define(DATA_PACK, 0);
         this.entityData.define(DATA_CIV, "");
+        this.entityData.define(DATA_ABIL, "");
         this.entityData.define(DATA_FUSE, 0);
         this.entityData.define(DATA_SLIME, 0);
     }
@@ -1211,6 +1218,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         super.tick();
         com.aoe2mod.game.MilitiaConversion.tick(this);
         if (!level().isClientSide && tickCount > 200 && getUnit().id.equals("silverfish")) { discard(); return; }      // v815 RoN: silverfish live 10 s
+        if (!level().isClientSide) com.aoe2mod.ability.UnitAbilities.tick(this);                                     // v815 RoN abilities (cooldowns, autocast, wither cloud)
         if (!level().isClientSide && tickCount % 10 == 0 && isAlive() && com.aoe2mod.game.LocalNightRules.BURNS.contains(getUnit().id)
                 && com.aoe2mod.game.GloomZone.sunBurns(this)) setSecondsOnFire(8);          // v815: RoN undead burn in daylight outside night sources
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();

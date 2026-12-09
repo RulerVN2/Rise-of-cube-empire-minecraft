@@ -1643,6 +1643,29 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v815: RoN ability buttons: research gating, cooldown, toggle shield, fangs mode, autocast toggle, bloodlust health cost. */
+    @GameTest(template = EMPTY)
+    public static void ronAbilities(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("summoner").size() == 3 && com.aoe2mod.ability.UnitAbilities.of("witch").size() == 4, "Evoker 3 abilities, Witch 4 potions");
+        h.assertTrue(!com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of())
+                && com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of("evoker_vexes")), "research gates the button");
+        var evk = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SUMMONER).get(), new BlockPos(4, 2, 4));
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.mode(evk, "fangs", "fangs_line").equals("fangs_line"), "line fangs by default");
+        com.aoe2mod.ability.UnitAbilities.use(evk, "fangs_circle", null, false);
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.mode(evk, "fangs", "fangs_line").equals("fangs_line") , "no owner -> no research -> unchanged (button hidden)");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.encode(evk).contains("fangs_line:"), "state is mirrored to clients");
+        var brute = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("piglin_brute")).get(), new BlockPos(6, 2, 4));
+        double sp = brute.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        com.aoe2mod.ability.UnitAbilities.setShield(brute, true);
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.on(brute, "shield") && Math.abs(brute.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) - sp * 0.5D) < 1e-6, "raised shield halves speed");
+        com.aoe2mod.ability.UnitAbilities.setShield(brute, false);
+        h.assertTrue(!com.aoe2mod.ability.UnitAbilities.on(brute, "shield") && Math.abs(brute.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) - sp) < 1e-6, "lowered shield restores speed");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.bloodlustCost(brute) >= 1.0F && com.aoe2mod.ability.UnitAbilities.bloodlustCost(brute) < brute.getMaxHealth(), "bloodlust costs part of the health");
+        com.aoe2mod.ability.UnitAbilities.startCd(evk, com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"));
+        h.assertTrue(!com.aoe2mod.ability.UnitAbilities.ready(evk, "summon_vexes"), "cooldown started");
+        h.succeed();
+    }
+
     /** v815: RoN units Drowned, Zoglin, Silverfish, Baby Hoglin, Witherborn: recipes, faction, upgrade, hero limit, sunburn list. */
     @GameTest(template = EMPTY)
     public static void ronNewUnits(GameTestHelper h) {
