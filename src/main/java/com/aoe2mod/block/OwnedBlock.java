@@ -32,7 +32,7 @@ public class OwnedBlock extends BaseEntityBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;        // BaseEntityBlock mặc định là INVISIBLE
+        return RenderShape.INVISIBLE;    // v808: CoreBlockRenderer tự vẽ (giống khối sàn của công trình)
     }
 
     @Nullable

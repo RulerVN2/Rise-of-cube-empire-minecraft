@@ -31,6 +31,10 @@ public class OwnedBlockEntity extends BlockEntity {
     /** Công trình mà lõi này thuộc về (id Building) và hướng xoay; rỗng với Work Area / Drop-off hoặc công trình cũ chưa lưu. */
     private String buildingId = "";
     private int buildingRot;
+    /** v808: khối của bản mẫu nằm đúng ô lõi (sàn...): lõi được vẽ giống nó nên không còn khối màu lạc quẻ giữa công trình. */
+    @Nullable
+    private BlockState mimic;
+    @Nullable public BlockState getMimic() { return mimic; }
     /** v751: bộ kiến trúc lúc dựng ("horde" có khung riêng); lưu để hitbox và gỡ hitbox dùng đúng khung. */
     private String buildingVariant = "";
     /** Máu công trình (âm = chưa bị đánh, còn đầy). Vũ khí công thành giảm máu qua BuildingHealth; hết máu thì sập. */
@@ -74,7 +78,21 @@ public class OwnedBlockEntity extends BlockEntity {
         this.buildingVariant = variant;
         this.buildingId = b.id;
         this.buildingRot = r.ordinal();
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            try {
+                com.aoe2mod.building.BuildingTemplate t = com.aoe2mod.building.BuildingTemplate.get(sl.getServer(), b, variant);
+                int cx = b.w(variant) / 2, cz = b.d(variant) / 2, bestD = Integer.MAX_VALUE;
+                BlockState best = null;
+                for (com.aoe2mod.building.BuildingTemplate.Entry e : t.entries) {       // ô sàn gần tâm nhất, ưu tiên khối đặc nguyên
+                    if (e.y() != 0 || e.state().isAir()) continue;
+                    int d = Math.abs(e.x() - cx) + Math.abs(e.z() - cz) + (e.state().isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO) ? 0 : 1000);
+                    if (d < bestD) { bestD = d; best = e.state(); }
+                }
+                mimic = best == null ? null : best.rotate(r);
+            } catch (RuntimeException ex) { mimic = null; }
+        }
         setChanged();
+        syncToClients();
     }
 
     @Nullable
@@ -206,6 +224,7 @@ public class OwnedBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("Owner", owner);
         if (rally != null) tag.putLong("Rally", rally.asLong());
+        if (mimic != null) tag.put("Mimic", net.minecraft.nbt.NbtUtils.writeBlockState(mimic));
         if (!buildingId.isEmpty()) { tag.putString("Building", buildingId); tag.putInt("BuildingRot", buildingRot); tag.putString("BuildingVariant", buildingVariant); }
         if (hp >= 0F) tag.putFloat("Hp", hp);
         if (gen >= 0) tag.putInt("Gen", gen);
@@ -234,6 +253,7 @@ public class OwnedBlockEntity extends BlockEntity {
         super.load(tag);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         rally = tag.contains("Rally") ? BlockPos.of(tag.getLong("Rally")) : null;
+        mimic = tag.contains("Mimic") ? net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("Mimic")) : null;
         buildingId = tag.getString("Building");
         buildingRot = tag.getInt("BuildingRot");
         buildingVariant = tag.getString("BuildingVariant");

@@ -73,6 +73,7 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.aoe2mod.registry.ModBlockEntities.OWNED.get(), CoreBlockRenderer::new);     // v808
         event.registerEntityRenderer(ModEntities.JAVELIN.get(), JavelinRenderer::new);
         event.registerEntityRenderer(ModEntities.UNIT_ARROW.get(), net.minecraft.client.renderer.entity.TippableArrowRenderer::new);     // v676
         event.registerEntityRenderer(ModEntities.UNIT_SPIT.get(), net.minecraft.client.renderer.entity.LlamaSpitRenderer::new);     // v679

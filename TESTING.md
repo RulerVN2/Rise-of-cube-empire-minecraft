@@ -3449,3 +3449,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Renamed 16 techs that still had Age of Empires II names (ids unchanged, so saves keep working): Masonry→Stonecutting, Architecture→Buttressing, Murder Holes→Boiling Oil, Conscription→Drill Orders, Spies→Informants, Caravan→Pack Mules, Coinage→Tax Collectors, Banking→Treasury, Guilds→Merchant Guild, Ballistics→Aim Tables, Chemistry→Alchemy, etc.
 - README now states the design: no Ages, two resources (Warcraft III style), own tech tree.
 - Check in game: the lobby settings list has no Age row and the buttons are evenly spaced; the resource column ends with the population row.
+
+## v808 — core block blends into the building (NOT RUN IN GAME)
+- The coloured core cube is gone: core blocks are now invisible blocks drawn by `CoreBlockRenderer`, which shows the template block at the core cell (nearest solid floor block, rotated) so the building looks continuous. The mimic block is stored in the block entity (`Mimic` NBT) and synced to clients. A core with no known template block (placed by hand) still draws the old coloured model.
+- Check in game: Town Center, Barracks, Governor Center and a freshly built (construction-finished) building show a floor block instead of a coloured cube; walking/selecting is unchanged; reload the world and it still looks the same; the mimic block must not flicker with Gloom/Nether zone spreading.
