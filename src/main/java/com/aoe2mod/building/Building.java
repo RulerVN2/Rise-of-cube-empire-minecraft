@@ -47,6 +47,8 @@ public enum Building {
 
     public final String id;
     /** v619: Town Center của civ (Nether có Central Portal riêng, kích thước khác). */
+    /** v837: like Reign of Nether, the bottom layer goes INTO the ground (origin = the ground block, not the block above). Only the Villager Governor Center for now: its bottom layer is grass / dirt / stone floor and stood one block high. */
+    public static boolean sinks(Building b, String variant) { return b == MILL && "human".equals(variant); }
     public static Building townCenterFor(com.aoe2mod.civ.Civ civ) { return civ != null && "nether".equals(civ.id) ? CENTRAL_PORTAL : TOWN_CENTER; }
     public final int width, height, depth;
     /** v752: khung riêng theo bộ kiến trúc (Villager "human", Illager "nomad", The Horde "horde"; bộ 36 công trình tỉ lệ RoN).

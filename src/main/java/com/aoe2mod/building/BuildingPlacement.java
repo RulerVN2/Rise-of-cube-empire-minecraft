@@ -73,10 +73,11 @@ public final class BuildingPlacement {
         if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, v, r).deflate(0.01D), b))) return "overlap";   // không đặt đè lên công trình khác
         final boolean dock = b == Building.BRIDGE;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
         int waterCols = 0;
+        final boolean sunk = Building.sinks(b, v);                 // v837: bottom layer goes into the ground (RoN): it may replace solid ground
         for (int lx = 0; lx < b.w(v); lx++) {
             for (int lz = 0; lz < b.d(v); lz++) {
                 BlockPos col = worldPos(origin, b, v, lx, 0, lz, r);
-                BlockPos q = col.below();
+                BlockPos q = sunk ? col : col.below();
                 BlockState qs = level.getBlockState(q);
                 int depth = 0;
                 boolean overWater = false;
@@ -92,7 +93,7 @@ public final class BuildingPlacement {
                     qs = level.getBlockState(q);
                 }
                 if (overWater) waterCols++;
-                for (int ly = 0; ly < b.h(v); ly++) {
+                for (int ly = sunk ? 1 : 0; ly < b.h(v); ly++) {
                     BlockState s = level.getBlockState(col.above(ly));
                     if (!s.getFluidState().isEmpty()) return "water";
                     if (!open(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) return "blocked";   // lá cây không cản móng

@@ -35,6 +35,12 @@ public class BuildingItem extends Item {
         return level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.above();
     }
 
+    /** v837: same, one block lower for a building whose bottom layer sinks into the ground (RoN). */
+    public static BlockPos originFor(Level level, BlockPos clicked, com.aoe2mod.building.Building b, String variant) {
+        BlockPos o = originFor(level, clicked);
+        return b != null && com.aoe2mod.building.Building.sinks(b, variant) ? o.below() : o;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
@@ -47,7 +53,7 @@ public class BuildingItem extends Item {
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockPos origin = originFor(level, ctx.getClickedPos());
+        BlockPos origin = originFor(level, ctx.getClickedPos(), building, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), player.getUUID()));
         Rotation rot = BuildingPlacement.rotationFor(player.getDirection());
         return placeAt(player, level, building, origin, rot) ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }

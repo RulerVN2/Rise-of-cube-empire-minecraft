@@ -1859,7 +1859,7 @@ public class CommandScreen extends Screen {
             return;
         }
         boolean faceOk = hit.getDirection() == Direction.UP || mc.level.getBlockState(hit.getBlockPos()).canBeReplaced();
-        BlockPos origin = BuildingItem.originFor(mc.level, hit.getBlockPos());
+        BlockPos origin = BuildingItem.originFor(mc.level, hit.getBlockPos(), b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)));
         if (b.isWall()) {                                           // tường: dãy đoạn 2x2 từ điểm bắt đầu tới con trỏ (kéo thả kiểu AoE2)
             RtsPlacement.rot = 0;
             RtsPlacement.wall.clear();

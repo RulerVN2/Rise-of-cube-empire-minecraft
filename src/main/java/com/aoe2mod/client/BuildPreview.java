@@ -85,7 +85,7 @@ public class BuildPreview {
             if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
             BlockPos clicked = hit.getBlockPos();
             boolean faceOk = hit.getDirection() == Direction.UP || level.getBlockState(clicked).canBeReplaced();
-            origin = BuildingItem.originFor(level, clicked);
+            origin = BuildingItem.originFor(level, clicked, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)));
             rot = BuildingPlacement.rotationFor(player.getDirection());
             ok = faceOk && BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)), rot) == null;
         }

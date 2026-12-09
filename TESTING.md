@@ -3607,3 +3607,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The building core block draws itself as a floor block of the template (v808). It is a full block, so the light inside it is 0 and it was drawn black (the dark square in the middle of the Barracks). The renderer now uses the brightest light of its 6 neighbours.
 - Not changed yet: the Governor Center standing one block above the ground. Cause found: Reign of Nether places a building with its bottom layer IN the ground (origin = the block under the cursor, `BuildingUtils.getBuildingOriginPos`), this mod places it ON the ground (`BuildingItem.originFor` = one block above). The Governor Center's bottom layer is grass / dirt / stone floor, so it looks raised. Waiting for the owner's choice: sink only the Governor Center, or all buildings like RoN.
 - To check: the centre of the Barracks (and other buildings) shows a normal floor block, not a black one, by day and by night.
+
+## v837 - Governor Center sinks into the ground (like RoN), owner's choice: this building only
+
+- `Building.sinks(b, variant)`: only the Villager Governor Center (`mill`, variant `human`). Its origin is the ground block under the cursor (RoN `BuildingUtils.getBuildingOriginPos`), so its bottom layer (grass / dirt / stone floor) replaces the ground instead of standing on it. The core sits in the floor, at ground level.
+- Changed: `BuildingItem.originFor(level, clicked, building, variant)` (RTS placement, preview, building item, cheat), `BuildingPlacement.check` (a sinking building may replace the ground in its bottom layer), AI site search tries one block lower first for it.
+- All other buildings are unchanged (still placed on top of the ground).
+- New GameTest `governorCenterSinksIntoGround`.
+- To check: build a Governor Center on flat grass: its floor is level with the ground, no raised dirt step; the preview box matches where it is built; the AI also builds it level.

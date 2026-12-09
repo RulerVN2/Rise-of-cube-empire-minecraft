@@ -1948,6 +1948,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v837: like RoN, the Villager Governor Center's bottom layer goes INTO the ground; other buildings still stand on it. */
+    @GameTest(template = EMPTY)
+    public static void governorCenterSinksIntoGround(GameTestHelper h) {
+        var lv = h.getLevel();
+        for (int x = 0; x <= 16; x++) for (int z = 0; z <= 16; z++) h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+        var ground = h.absolutePos(new BlockPos(8, 1, 8));
+        var mill = com.aoe2mod.building.Building.MILL;
+        h.assertTrue(com.aoe2mod.building.Building.sinks(mill, "human") && !com.aoe2mod.building.Building.sinks(mill, "nomad") && !com.aoe2mod.building.Building.sinks(com.aoe2mod.building.Building.BARRACKS, "human"), "only the Villager Governor Center sinks");
+        h.assertTrue(com.aoe2mod.item.BuildingItem.originFor(lv, ground, mill, "human").equals(ground), "Governor Center origin = the ground block under the cursor (RoN)");
+        h.assertTrue(com.aoe2mod.item.BuildingItem.originFor(lv, ground, mill, "nomad").equals(ground.above()), "other buildings still start one block above the ground");
+        String sunk = com.aoe2mod.building.BuildingPlacement.check(lv, ground, mill, "human", net.minecraft.world.level.block.Rotation.NONE);
+        String flat = com.aoe2mod.building.BuildingPlacement.check(lv, ground, mill, "nomad", net.minecraft.world.level.block.Rotation.NONE);
+        h.assertTrue(sunk == null, "the sunk Governor Center may replace the ground layer: " + sunk);
+        h.assertTrue("blocked".equals(flat), "a normal building inside the ground is still blocked: " + flat);
+        h.succeed();
+    }
+
     /** v835: a wide unit left inside solid blocks (a building finished on top of it) is moved out to free ground. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void unitInsideBuildingPopsOut(GameTestHelper h) {

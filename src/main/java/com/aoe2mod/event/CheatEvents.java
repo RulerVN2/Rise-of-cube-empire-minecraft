@@ -215,7 +215,7 @@ public class CheatEvents {
             return 0;
         }
         ServerLevel level = p.serverLevel();
-        BlockPos origin = BuildingItem.originFor(level, ((BlockHitResult) hit).getBlockPos());
+        BlockPos origin = BuildingItem.originFor(level, ((BlockHitResult) hit).getBlockPos(), b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), p.getUUID()));
         Rotation rot = BuildingPlacement.rotationFor(p.getDirection());
         String err = BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), p.getUUID()), rot);
         if (err != null) {

@@ -484,7 +484,7 @@ public final class AiBrain {
                 if (home != null && b.core != com.aoe2mod.economy.AreaKind.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // sân trước Town Center để trống
                 int y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 Rotation rot = rots[Math.floorMod((int) Math.round((Math.atan2(home.getZ() - z, home.getX() - x) / (Math.PI / 2.0D))), 4)];
-                for (int dy : new int[]{0, -1, 1}) {
+                for (int dy : com.aoe2mod.building.Building.sinks(b, fv) ? new int[]{-1, 0, 1} : new int[]{0, -1, 1}) {   // v837: a sinking building (RoN) wants its bottom layer in the ground
                     BlockPos origin = new BlockPos(x, y + dy, z);
                     if (!inside(BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
                     String err = BuildingPlacement.check(lv, origin, b, fv, rot);
