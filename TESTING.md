@@ -3615,3 +3615,14 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - All other buildings are unchanged (still placed on top of the ground).
 - New GameTest `governorCenterSinksIntoGround`.
 - To check: build a Governor Center on flat grass: its floor is level with the ground, no raised dirt step; the preview box matches where it is built; the AI also builds it level.
+
+## v838 - The Horde buildings like RoN Monsters, Baby Hoglin / Slime render from RoN
+
+- Main building: RoN `mausoleum` template, name "Mausoleum" (frame 10x15x10). The old Hollow Hall template is stored unused in `tools/art_packs/custom/hollow_hall_horde.json`.
+- Swamp Nest: RoN `spider_lair` template (frame 8x7x8), renamed "Slimeweb Lair" (one name for spiders and slimes). Old template stored in `tools/art_packs/custom/`.
+- University of The Horde is named "Laboratory" everywhere (was "Ritual Circle").
+- Stronghold added to The Horde (trains Bonecrack Crawler and Flittermass Swarm); needs a finished Laboratory (RoN asks for 3 of Laboratory / Spider Lair / Dungeon / Slime Pit). The removed "keep" tech requirement is gone.
+- Brew Station (mill) removed from The Horde (no food in this mod, it did nothing).
+- Bone Pit (blacksmith) gets 3 upgrades: Serrated Bones (+1 melee), Bone Plating (+1 infantry armor), Bone Arrowheads (+0.5 projectile, +2 range), 250 gold / 80 s each.
+- Baby Hoglin: vanilla baby Hoglin layout (big head, half body) and slow legs like RoN; shadow 0.7. Slime / Magma Cube shadow = 0.25 x size like RoN. Their size math was already RoN's (size 2 at spawn, model x size, squish and roll), plus this mod's x1.2 in RTS view.
+- To check: Horde start: the Mausoleum is the main building; the Slimeweb Lair, Laboratory and Stronghold names and pictures in the build menu; no Brew Station; the Bone Pit shows 3 research buttons; Baby Hoglin looks like a vanilla baby hoglin.

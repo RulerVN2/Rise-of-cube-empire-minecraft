@@ -70,7 +70,8 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "slime", "slime_small" -> new SlimeModel<>(ctx.bakeLayer(ModelLayers.SLIME));
             case "wolf" -> new WolfUnitModel(ctx.bakeLayer(ModelLayers.WOLF));
             case "phantom" -> new PhantomUnitModel(ctx.bakeLayer(ModelLayers.PHANTOM));
-            case "hoglin", "hoglin_rider", "baby_hoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
+            case "hoglin", "hoglin_rider" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
+            case "baby_hoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN), true);      // v838: RoN BabyHoglinUnitRenderer
             case "zoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.ZOGLIN));
             case "silverfish" -> new net.minecraft.client.model.SilverfishModel<>(ctx.bakeLayer(ModelLayers.SILVERFISH));
             case "llama" -> new QuadrupedUnitModel(ctx.bakeLayer(ModelLayers.LLAMA), false);        // v679
@@ -85,7 +86,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     }
 
     private static float shadow(String id) {
-        return switch (id) { case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider", "spider_jockey" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
+        return switch (id) { case "baby_hoglin" -> 0.7F; case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider", "spider_jockey" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
     }
 
     @Override
@@ -116,7 +117,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     /** Hệ số phóng riêng của từng thú (chưa tính 1,2 của RTS). */
     public static float baseScale(String id) {
-        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider", "zoglin" -> 1.15F; case "baby_hoglin" -> 0.5F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
+        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider", "zoglin" -> 1.15F; case "baby_hoglin" -> 1.0F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
     }
 
     @Override
@@ -139,6 +140,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     public void render(AoeUnitEntity e, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
+        if (e.isSizedSlime()) this.shadowRadius = 0.25F * e.slimeSize();          // v838: RoN Slime / MagmaCubeUnitRenderer.render
         super.render(e, yaw, partialTick, pose, buffer, light);
         int rgb = TeamBandLayer.teamRgb(e);
         if (rgb < 0 || e.isInvisible()) return;

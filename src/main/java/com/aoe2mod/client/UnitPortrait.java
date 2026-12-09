@@ -295,7 +295,7 @@ public final class UnitPortrait {
             case "camel_rider" -> 2.275F;               // Camel cao 2,375
             case "iron_golem" -> 2.295F;                // cao 2,7
             case "bonecrack_crawler" -> 0.7F;           // v834: thân thấp (hitbox cao 1,4 nhưng mô hình chỉ ~0,8): mắt thật ở ~0,7 để không bị kéo xuống đáy khung
-            case "baby_hoglin" -> 0.33F;                // v834: hitbox 0,7 nhưng renderer thu 0,5
+            case "baby_hoglin" -> 0.4F;                 // v838: RoN baby layout (vanilla baby Hoglin), hitbox 0,7
             case "wither_skeleton" -> 2.1F;             // cao 2,4
             default -> e.getEyeHeight();
         };

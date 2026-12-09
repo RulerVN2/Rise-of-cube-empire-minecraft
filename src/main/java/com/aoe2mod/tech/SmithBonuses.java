@@ -40,6 +40,9 @@ public final class SmithBonuses {
         add("plating", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.IRON_CHESTPLATE);
         add("hide_armor", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.LEATHER_CHESTPLATE);
         add("bolt_tips", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.SPECTRAL_ARROW);
+        add("serrated_bones", Group.MELEE, 1, 1.0D, 0.5D, 0, 0, Items.BONE);          // v838 The Horde
+        add("bone_plating", Group.INF_ARMOR, 1, 0, 0, 0, 1.0D, Items.BONE_BLOCK);
+        add("bone_arrowheads", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.ARROW);
         add("siege_ordnance", Group.SIEGE, 1, 0, 3.0D, 0, 0, Items.TNT);       // Human: đạn công thành +3 sát thương
         addBallistic("gunpowder", 1, 0.5D, 0, Items.GUNPOWDER);
         // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Hand Cannoneer)

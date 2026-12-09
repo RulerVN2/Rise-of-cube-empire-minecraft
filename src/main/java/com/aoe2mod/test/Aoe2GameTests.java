@@ -1161,9 +1161,9 @@ public class Aoe2GameTests {
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(horde != null && !horde.playable, "Horde must exist and not yet be randomly playable");
-        for (String id : new String[]{"town_center", "house", "lumber_camp", "mill", "barracks", "blacksmith", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "university", "husks", "strays", "rotwood_axes", "bone_housing"})
+        for (String id : new String[]{"town_center", "house", "lumber_camp", "barracks", "blacksmith", "keep", "serrated_bones", "bone_plating", "bone_arrowheads", "siege_workshop", "witch_hut", "crypt", "swamp_nest", "villager", "university", "husks", "strays", "rotwood_axes", "bone_housing"})   // v838: no Brew Station (mill), Stronghold (keep) and Bone Pit upgrades added
             h.assertTrue(horde.has(id), "Horde is missing " + id);
-        for (String id : new String[]{"stable", "mining_camp", "market", "guard_tower", "keep", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
+        for (String id : new String[]{"stable", "mining_camp", "mill", "market", "guard_tower", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde must not have " + id);
         for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rotwood_axes", "bone_housing"}) {
             h.assertTrue(!hu.has(id) && !no.has(id), "Horde items leaked to Human / Nomad: " + id);
@@ -1172,7 +1172,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.civ.Civ.random(new java.util.Random(1)) != horde, "unplayable Horde must not be randomly picked for a match");
         h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.LUMBERJACK, java.util.Set.of("rotwood_axes")) - 1.20D) < 1e-6, "Rotwood Axes must give +20% wood");
         java.util.Map<String, Integer> expect = java.util.Map.ofEntries(
-                java.util.Map.entry("town_center", 341), java.util.Map.entry("house", 136), java.util.Map.entry("lumber_camp", 166), java.util.Map.entry("mill", 142), java.util.Map.entry("barracks", 99), java.util.Map.entry("siege_workshop", 63), java.util.Map.entry("blacksmith", 107), java.util.Map.entry("witch_hut", 268), java.util.Map.entry("crypt", 273), java.util.Map.entry("swamp_nest", 198), java.util.Map.entry("stable", 161), java.util.Map.entry("university", 242), java.util.Map.entry("watch_tower", 181), java.util.Map.entry("guard_tower", 181), java.util.Map.entry("keep", 651));
+                java.util.Map.entry("town_center", 365), java.util.Map.entry("house", 136), java.util.Map.entry("lumber_camp", 166), java.util.Map.entry("barracks", 99), java.util.Map.entry("siege_workshop", 63), java.util.Map.entry("blacksmith", 107), java.util.Map.entry("witch_hut", 268), java.util.Map.entry("crypt", 273), java.util.Map.entry("swamp_nest", 147), java.util.Map.entry("stable", 161), java.util.Map.entry("university", 242), java.util.Map.entry("watch_tower", 181), java.util.Map.entry("guard_tower", 181), java.util.Map.entry("keep", 651));
         for (var e : expect.entrySet()) {
             com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(e.getKey());
             h.assertTrue(b != null, "no Building " + e.getKey());
@@ -1738,7 +1738,7 @@ public class Aoe2GameTests {
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
             var c = com.aoe2mod.civ.Civ.byId(id);
-            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && !c.has("keep") && !c.has("dark_tower"), id + " has only Watch Tower");
+            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && c.has("keep") == id.equals("horde") && !c.has("dark_tower"), id + " has only Watch Tower (v838: The Horde also has the Stronghold, a training building like RoN)");
         }
         var n = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether has only Dark Tower");

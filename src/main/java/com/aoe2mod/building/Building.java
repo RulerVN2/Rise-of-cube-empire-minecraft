@@ -82,7 +82,7 @@ public enum Building {
             java.util.Map.entry("guard_tower", new int[]{9, 16, 9}),
             java.util.Map.entry("keep", new int[]{11, 18, 9}))),
         java.util.Map.entry("horde", java.util.Map.ofEntries(
-            java.util.Map.entry("town_center", new int[]{11, 10, 11}),
+            java.util.Map.entry("town_center", new int[]{10, 15, 10}),          // v838: RoN Mausoleum (Hollow Hall kept in tools/art_packs/custom/)
             java.util.Map.entry("house", new int[]{6, 9, 7}),
             java.util.Map.entry("lumber_camp", new int[]{7, 8, 7}),
             java.util.Map.entry("mining_camp", new int[]{7, 8, 7}),
@@ -90,7 +90,7 @@ public enum Building {
             java.util.Map.entry("mill", new int[]{5, 7, 9}),
             java.util.Map.entry("barracks", new int[]{8, 6, 8}),
             java.util.Map.entry("crypt", new int[]{9, 8, 9}),
-            java.util.Map.entry("swamp_nest", new int[]{9, 4, 9}),
+            java.util.Map.entry("swamp_nest", new int[]{8, 7, 8}),            // v838: RoN Spider Lair
             java.util.Map.entry("stable", new int[]{9, 5, 9}),
             java.util.Map.entry("siege_workshop", new int[]{7, 5, 7}),
             java.util.Map.entry("university", new int[]{10, 10, 8}),

@@ -120,6 +120,10 @@ public final class Techs {
         smith("bolt_tips", 1, 0, 250, 80, null);
         eco(AreaKind.TOWN_CENTER, "tent_expansion", 1, 0, 375, 125, 80, null);
         smith("beast_plating", 1, 0, 300, 90, null);
+        // v838 The Horde (Bone Pit = Blacksmith): its own attack / armor upgrades, same values as Blades / Plating / Bolt Tips
+        smith("serrated_bones", 1, 0, 250, 80, null);
+        smith("bone_plating", 1, 0, 250, 80, null);
+        smith("bone_arrowheads", 1, 0, 250, 80, null);
         mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 375, 250, 90, null);
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 250, 375, 90, null);
         // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.
@@ -194,6 +198,7 @@ public final class Techs {
             case STABLE, CRYPT, SWAMP_NEST -> AreaKind.BARRACKS;
             case MARKET -> AreaKind.MILL;
             case SIEGE_WORKSHOP, IRON_GOLEM -> AreaKind.BLACKSMITH;
+            case KEEP -> AreaKind.UNIVERSITY;                       // v838: The Horde Stronghold needs a finished Laboratory (RoN asks for 3 of Laboratory / Spider Lair / Dungeon / Slime Pit)
             default -> null;
         };
     }
@@ -202,7 +207,6 @@ public final class Techs {
     public static String requiredTech(AreaKind k) {
         return switch (k) {
             case GUARD_TOWER -> "guard_tower";
-            case KEEP -> "keep";
             case IRON_GOLEM -> "golem_smithing";
             case FORTIFIED_WALL -> "fortified_wall";
             default -> null;

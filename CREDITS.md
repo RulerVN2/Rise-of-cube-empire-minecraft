@@ -145,3 +145,6 @@ The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang S
 ## Command icons from Reign of Nether (v834, GPL-3.0)
 Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, copied unchanged to `assets/aoe2/textures/gui/cmd/`:
 - `items/barrier.png` -> `stop.png` (Stop), `items/shovel.png` -> `repair.png` (Repair), `abilities/creeper_explode.png` -> `detonate.png` (Detonate).
+
+- v838: The Horde main building (`town_center_horde.json`, shown as "Mausoleum") and Slimeweb Lair (`swamp_nest_horde.json`) are converted from the Reign of Nether structures `mausoleum` and `spider_lair` (GPL-3.0, SoLegendary) with `tools/import_ron_horde.py` (blue wool team marker added on top). The previous Nova Studio "Hollow Hall" and Swamp Nest templates are kept, unused, in `tools/art_packs/custom/`. Their HUD pictures (`horde_mausoleum.png`, `horde_slimeweb_lair.png`) are rendered from those templates with `tools/block_render.py`.
+- v838: the Baby Hoglin renderer follows RoN `BabyHoglinUnitRenderer` (vanilla baby Hoglin layout, legs at 0.33 speed, shadow 0.7); the Slime / Magma Cube shadow follows RoN `SlimeUnitRenderer` / `MagmaCubeUnitRenderer` (0.25 x size).
