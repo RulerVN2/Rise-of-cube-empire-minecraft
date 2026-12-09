@@ -61,12 +61,9 @@ public final class Techs {
         eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 250, 200, 60, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
         // Human
         eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 250, 125, 60, null);
-        // v806 (Villager, RoN): Golem Smithing mở Iron Golem ở Blacksmith; Resource Capacity như RoN (200 vàng + 200 gỗ, 90s); thêm ba công nghệ thu hoạch
+        // v806 (Villager, RoN): Golem Smithing mở Iron Golem ở Blacksmith; Resource Capacity như RoN (200 vàng + 200 gỗ, 90s)
         eco(AreaKind.BLACKSMITH, "golem_smithing", 1, 0, 150, 200, 90, null);
         eco(AreaKind.TOWN_CENTER, "resource_capacity", 0, 0, 200, 200, 90, null);
-        eco(AreaKind.MILL, "fertile_soil", 0, 0, 200, 150, 60, null);
-        eco(AreaKind.TOWN_CENTER, "hunters_lore", 0, 0, 150, 100, 60, null);
-        eco(AreaKind.TOWN_CENTER, "fishing_nets", 0, 0, 150, 100, 60, null);
         smith("blades", 1, 0, 250, 80, null);
         smith("plating", 1, 0, 250, 80, null);
         smith("gunpowder", 2, 0, 500, 120, "blades");

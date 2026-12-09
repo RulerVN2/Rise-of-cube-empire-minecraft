@@ -3441,5 +3441,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Test: `queueRonRules`. Check in game: queue units in two barracks, see both on the panel; click an icon; destroy a building with a queue and see the refund.
 
 ## v806 — Villager economy techs (NOT RUN IN GAME)
-- New Villager-only techs (Illager / Horde / Nether do not get them): Golem Smithing (Blacksmith, 200 gold + 150 wood, 90s; Iron Golem can no longer be trained until researched, like RoN), Resource Capacity (Town Center, 200 gold + 200 wood, 90s, +75% carry on top of Heavy Satchels), Fertile Soil (Mill, farmers +25%), Hunter's Lore and Fishing Nets (Town Center, hunters / fishers +25%).
+- New Villager-only techs (Illager / Horde / Nether do not get them): Golem Smithing (Blacksmith, 200 gold + 150 wood, 90s; Iron Golem can no longer be trained until researched, like RoN), Resource Capacity (Town Center, 200 gold + 200 wood, 90s, +75% carry on top of Heavy Satchels). No food-gathering techs (removed on request).
 - Test: `villagerEconTechs`. Check in game: Iron Golem button is hidden until Golem Smithing is done; carry limit rises after Resource Capacity.

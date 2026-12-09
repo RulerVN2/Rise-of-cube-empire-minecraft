@@ -34,9 +34,6 @@ public final class VanillaIcons {
         TECH.put("heavy_satchels", Items.BUNDLE);
         TECH.put("golem_smithing", Items.IRON_BLOCK);
         TECH.put("resource_capacity", Items.CHEST);
-        TECH.put("fertile_soil", Items.WHEAT);
-        TECH.put("hunters_lore", Items.BOW);
-        TECH.put("fishing_nets", Items.FISHING_ROD);
         TECH.put("rapid_training", Items.GOLDEN_CARROT);
         TECH.put("civil_guard", Items.IRON_HELMET);
         TECH.put("town_watch", Items.SPYGLASS);

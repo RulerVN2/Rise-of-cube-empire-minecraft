@@ -1773,10 +1773,10 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v806: công nghệ kinh tế Villager: Golem Smithing mở Iron Golem, Resource Capacity tăng sức mang, ba công nghệ thu hoạch; Illager không có. */
+    /** v806: công nghệ kinh tế Villager: Golem Smithing mở Iron Golem, Resource Capacity tăng sức mang; Illager không có. */
     @GameTest(template = EMPTY)
     public static void villagerEconTechs(GameTestHelper h) {
-        String[] ids = {"golem_smithing", "resource_capacity", "fertile_soil", "hunters_lore", "fishing_nets"};
+        String[] ids = {"golem_smithing", "resource_capacity"};
         for (String id : ids) {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(id) != null, id + " exists");
             h.assertTrue(com.aoe2mod.civ.Civ.byId("human").has(id) && !com.aoe2mod.civ.Civ.byId("nomad").has(id)
@@ -1786,7 +1786,6 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(B, "iron_golem", java.util.Set.of())
                 && !com.aoe2mod.economy.TrainRecipe.needsTech(B, "iron_golem", java.util.Set.of("golem_smithing")), "Iron Golem needs Golem Smithing");
         h.assertTrue(com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("resource_capacity")) > com.aoe2mod.tech.EconBonuses.carryCapacity(java.util.Set.of("heavy_satchels")), "Resource Capacity raises carry");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.EconBonuses.gatherMult(com.aoe2mod.economy.Profession.FARMER, java.util.Set.of("fertile_soil")) - 1.25D) < 1e-6, "Fertile Soil +25%");
         h.succeed();
     }
 
