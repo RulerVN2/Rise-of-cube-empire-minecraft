@@ -92,14 +92,14 @@ public final class Techs {
         eco(AreaKind.NETHER_HOUSE, "nether_housing", 1, 0, 375, 125, 80, null);          // +10 dân số
         // v810 (RoN, Piglin): công nghệ mở khả năng cho Nether; giá RoN đổi sang vàng (= thức ăn + quặng) và gỗ
         eco(AreaKind.PORTAL, "portal_capacity", 0, 0, 200, 200, 90, null);                 // Resource Capacity của Civil Portal
-        mil(AreaKind.PORTAL_MILITARY, "brute_shields", 1, 0, 300, 300, 150, null);         // Brute dựng khiên: đứng yên nhận ít sát thương đạn hơn
-        mil(AreaKind.PORTAL_MILITARY, "cleaving_flails", 1, 0, 350, 350, 160, null);       // đòn Marauder lan sang 2 kẻ địch cạnh mục tiêu
-        mil(AreaKind.PORTAL_MILITARY, "greedy_tridents", 1, 0, 350, 350, 160, null);       // Headhunter hạ địch nhận tiền thưởng
-        mil(AreaKind.PORTAL_MILITARY, "cube_magma", 1, 0, 0, 600, 140, null);              // Magma Cube đốt kẻ địch quanh mục tiêu
+        mil(AreaKind.BASTION, "brute_shields", 1, 0, 300, 300, 150, null);         // Brute dựng khiên: đứng yên nhận ít sát thương đạn hơn
+        mil(AreaKind.BASTION, "cleaving_flails", 1, 0, 350, 350, 160, null);       // đòn Marauder lan sang 2 kẻ địch cạnh mục tiêu
+        mil(AreaKind.BASTION, "greedy_tridents", 1, 0, 350, 350, 160, null);       // Headhunter hạ địch nhận tiền thưởng
+        mil(AreaKind.BASALT_SPRINGS, "cube_magma", 1, 0, 0, 600, 140, null);              // Magma Cube đốt kẻ địch quanh mục tiêu
         mil(AreaKind.FORTRESS, "bloodlust", 1, 0, 250, 500, 150, null);                    // Piglin / Hoglin dưới nửa máu: nhanh và mạnh hơn
         mil(AreaKind.FORTRESS, "soul_fireballs", 1, 0, 250, 250, 120, null);               // cầu lửa Ghast: lửa hồn làm chậm
-        mil(AreaKind.FORTRESS, "fire_resistance", 1, 0, 125, 125, 60, null);               // Charred Bones: Wither Skeleton miễn nhiễm lửa thường
-        mil(AreaKind.FORTRESS, "wither_clouds", 1, 0, 0, 600, 150, null);                  // Wither Skeleton chết để lại mây héo
+        mil(AreaKind.WITHER_SHRINE, "fire_resistance", 1, 0, 125, 125, 60, null);               // Charred Bones: Wither Skeleton miễn nhiễm lửa thường
+        mil(AreaKind.WITHER_SHRINE, "wither_clouds", 1, 0, 0, 600, 150, null);                  // Wither Skeleton chết để lại mây héo
         mil(AreaKind.FLAME_SPIRE, "blaze_firewall", 1, 0, 300, 300, 140, null);            // đạn Blaze đốt cả nhóm quanh mục tiêu
         // v810 (RoN, Horde): Mass Burials (Graveyard) và Slimy Conversion (Slime Pit)
         mil(AreaKind.BARRACKS, "mass_burial", 1, 0, 400, 400, 160, null);
@@ -173,7 +173,7 @@ public final class Techs {
     /** Công trình có lõi huấn luyện/cư trú (đếm cho điều kiện lên Age). */
     public static boolean isBuildingCore(AreaKind k) {
         return switch (k) {
-            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY, HOGLIN_STABLE, FLAME_SPIRE, NETHER_HOUSE, PORTAL, PORTAL_BASIC -> true;     // v664: Portal nộp và Portal trơn cũng tính cho điều kiện lên Age
+            case LUMBER_CAMP, MINING_CAMP, MILL, TOWN_CENTER, BARRACKS, STABLE, HOUSE, BLACKSMITH, UNIVERSITY, MARKET, SIEGE_WORKSHOP, WITCH_HUT, CRYPT, SWAMP_NEST, PORTAL_MILITARY, HOGLIN_STABLE, BASTION, WITHER_SHRINE, BASALT_SPRINGS, FLAME_SPIRE, NETHER_HOUSE, PORTAL, PORTAL_BASIC -> true;     // v664: Portal nộp và Portal trơn cũng tính cho điều kiện lên Age
             default -> false;
         };
     }

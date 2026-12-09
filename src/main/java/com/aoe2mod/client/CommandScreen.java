@@ -105,7 +105,7 @@ public class CommandScreen extends Screen {
             Building.MILL,                                                                    // R: ruộng / Mill (RoN: Farm)
             Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // T: tháp
             Building.BARRACKS, Building.STABLE, Building.HOGLIN_STABLE, Building.SWAMP_NEST, Building.WITCH_HUT,
-            Building.FLAME_SPIRE, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: quân sự (sớm -> muộn)
+            Building.FLAME_SPIRE, Building.BASALT_SPRINGS, Building.WITHER_SHRINE, Building.BASTION, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: quân sự (sớm -> muộn)
             Building.BLACKSMITH, Building.UNIVERSITY,                                          // công nghệ (RoN: Library)
             Building.FORTRESS,                                                                // công trình cuối (RoN: Castle / Stronghold / Fortress)
             Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market ở cuối

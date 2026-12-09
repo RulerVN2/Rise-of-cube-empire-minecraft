@@ -32,6 +32,9 @@ public enum Building {
     CENTRAL_PORTAL("central_portal", 16, 20, 15, AreaKind.TOWN_CENTER, 0, 350, 250, 0, 50),
     PORTAL_MILITARY("portal_military", 8, 7, 7, AreaKind.PORTAL_MILITARY, 0, 100, 0, 0, 48),
     HOGLIN_STABLE("hoglin_stable", 10, 6, 8, AreaKind.HOGLIN_STABLE, 0, 150, 50, 0, 47),
+    BASTION("bastion", 9, 13, 9, AreaKind.BASTION, 0, 175, 150, 0, 55),                 // v811: RoN Bastion (nghiên cứu Brute / Headhunter / Marauder)
+    WITHER_SHRINE("wither_shrine", 9, 9, 9, AreaKind.WITHER_SHRINE, 0, 150, 200, 0, 45),  // v811: RoN Wither Shrine
+    BASALT_SPRINGS("basalt_springs", 10, 8, 9, AreaKind.BASALT_SPRINGS, 0, 150, 200, 0, 45),   // v811: RoN Basalt Springs
     FLAME_SPIRE("flame_spire", 11, 13, 11, AreaKind.FLAME_SPIRE, 0, 150, 200, 0, 45),
     NETHER_HOUSE("nether_house", 13, 13, 9, AreaKind.NETHER_HOUSE, 0, 90, 0, 0, 50),
     PORTAL_BLUE("portal_blue", 8, 7, 7, AreaKind.HOUSE, 0, 75, 0, 0, 21),

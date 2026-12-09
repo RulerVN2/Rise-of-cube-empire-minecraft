@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aoe2:block/wither_shrine_core"
+    }
+  }
+}

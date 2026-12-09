@@ -50,6 +50,8 @@ public final class BuildingHealth {
             case PORTAL_MILITARY -> 1800;
             case FORTRESS -> 3000;
             case HOGLIN_STABLE -> 1500;
+            case BASTION -> 2000;
+            case WITHER_SHRINE, BASALT_SPRINGS -> 1200;
             case FLAME_SPIRE -> 1200;
             case NETHER_HOUSE -> 1800;
             case STONE_WALL -> 1800;

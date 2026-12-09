@@ -3462,3 +3462,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Horde: Mass Burials (Graveyard keeps up to 8 finished units while population is full, releases them when room frees up) and Slimy Conversion (enemy killed by a slime becomes a slime, big or small by size).
 - Villager (Library = University): Vigor (mage cooldown -25%), Zeal (+25% damage), Breaching (melee hit makes target take +20% damage for 5s), Fortifying (+2 absorption per 5s up to 6).
 - Costs are RoN's, converted to gold (= food + ore) and wood. Test `ronTechSets`.
+
+## v811 — three Piglin buildings for the Nether from Reign of Nether (NOT RUN IN GAME)
+- New Nether buildings (RoN structures converted by the existing importer): **Bastion** (9x13x9, 175 wood + 150 gold; researches Brute Shields, Greedy Tridents, Cleaving Flails), **Wither Shrine** (9x9x9, 150 wood + 200 gold; Charred Bones, Wither Death Clouds), **Basalt Springs** (10x8x9, 150 wood + 200 gold; Cube Magma). They spread the Nether zone like the other Nether buildings and appear in the build menu after the Flame Spire. The research moved there from the Military Portal / Fortress, so those buildings lose the techs.
+- Not added: Piglin Market (Commercial Portal), Netherwart Farm, Transport Portal, Infernal Portal and Pocket Portal (the mod has no matching mechanics: no food, no heroes, no teleport network). Magma Cubes are still trained at the Military Portal.
+- Check in game: all three buildings place and finish; the Nether zone grows around them; the research panel opens and lists the techs; the structures look right (the Wither Shrine has a skull, Basalt Springs a lava cauldron).

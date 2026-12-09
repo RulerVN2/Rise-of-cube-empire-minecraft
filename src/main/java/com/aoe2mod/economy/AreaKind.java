@@ -54,6 +54,9 @@ public enum AreaKind {
     PORTAL_MILITARY("portal_military_core", "Military Portal", false),
     FORTRESS("fortress_core", "Nether Fortress", false),
     HOGLIN_STABLE("hoglin_stable_core", "Hoglin Stable", false),
+    BASTION("bastion_core", "Bastion", false),
+    WITHER_SHRINE("wither_shrine_core", "Wither Shrine", false),
+    BASALT_SPRINGS("basalt_springs_core", "Basalt Springs", false),
     FLAME_SPIRE("flame_spire_core", "Flame Spire", false),
     NETHER_HOUSE("nether_house_core", "Nether House", false),
     // v664: cổng trơn (chưa chọn loại) như Basic Portal của RoN

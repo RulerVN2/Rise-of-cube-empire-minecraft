@@ -1369,7 +1369,7 @@ public class Aoe2GameTests {
         }
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of())
                 && !com.aoe2mod.economy.TrainRecipe.needsTech(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "ghast", java.util.Set.of("ghast_summoning")), "Ghast requires Ghast Summoning");
-        for (String bid : new String[]{"fortress", "portal_military", "hoglin_stable", "flame_spire", "nether_house", "portal_blue"}) {
+        for (String bid : new String[]{"fortress", "portal_military", "hoglin_stable", "flame_spire", "nether_house", "portal_blue", "bastion", "wither_shrine", "basalt_springs"}) {
             h.assertTrue(nn.has(bid) && !hh.has(bid) && !oo.has(bid), "Nether building " + bid);
             var tpl = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), com.aoe2mod.building.Building.byId(bid), "nether");
             h.assertTrue(tpl.entries.size() >= 50, "template " + bid + " failed to load");
