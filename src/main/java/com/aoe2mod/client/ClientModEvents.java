@@ -93,6 +93,7 @@ public class ClientModEvents {
             else if (unit.id.equals("bonecrack_crawler")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new BonecrackCrawlerModel(), "bonecrack_crawler", 1.0F, 0.9F, false));   // v818: Bonecrack Crawler (CC BY, @yair)
             else if (unit.id.equals("flittermass_swarm")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new FlittermassSwarmModel(), "flittermass_swarm", 0.9F, 1.1F, false));   // v818: Flittermass Swarm (CC BY, @yair)
             else if (unit.id.equals("gilded_tusker")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new GildedTuskerModel(), "gilded_tusker", 1.3F, 1.6F, true));   // v797: Gilded Tusker (CC BY, @yair)
+            else if (unit.id.equals("lava_tank")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new LavaTankModel(), "lava_tank", 0.55F, 1.4F, true));   // v827: Piglin Lava Tank (owner-supplied model)
             else if (unit.id.equals("wizard")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new WizardModel(), "wizard", 0.82F, 0.6F, false));   // v795: Wizard NPC (CC BY, @phillay)
             else if (unit.id.equals("stray_goat")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new StrayGoatModel(), "stray_goat", 0.9F, 0.8F, true));   // v792: Stray Goat (CC BY, @elma_taburlas)
             else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));

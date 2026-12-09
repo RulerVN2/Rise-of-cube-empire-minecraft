@@ -69,7 +69,8 @@ public class UnitBuildingAttackGoal extends Goal {
         Vec3 cp = BuildingHealth.closestPoint(be, unit.position());
         double d = BuildingHealth.distanceTo(be, unit.position());
         boolean ranged = unit.getUnit().isRanged();
-        double reach = ranged ? Math.max(3.0D, (unit.getUnit().style.range + unit.getCivRange()) * 0.8D) : 1.7D + (unit.getVehicle() != null ? 0.7D : 0.0D);
+        boolean flame = unit.getUnit().id.equals("lava_tank");
+        double reach = flame ? 4.5D : ranged ? Math.max(3.0D, (unit.getUnit().style.range + unit.getCivRange()) * 0.8D) : 1.7D + (unit.getVehicle() != null ? 0.7D : 0.0D);
         unit.getLookControl().setLookAt(cp.x, unit.getEyeY(), cp.z, 30.0F, 30.0F);
         if (d > reach) {
             unit.setAggressive(false);
@@ -94,12 +95,16 @@ public class UnitBuildingAttackGoal extends Goal {
         if (ranged) {                                                     // cung / skirmisher / súng: bắn vào công trình, tính giáp xuyên
             cooldown = Math.max(8, (int) Math.round(unit.getUnit().shootInterval / (1.0D + unit.getCivRate())));
             float pd = (float) (unit.getUnit().projDamage + unit.getSmithProj()) * 0.8F;
+            if (flame) pd *= 2.1F;                                              // v827: Lava Tank: about 10 damage per second to buildings
             if (unit.getUnit().id.equals("boomhand_gunner")) pd *= 2.2F;      // v820: Boomhand: decent siege damage from mid range (~13 blocks)
             if (unit.getUnit().tags.contains("ship_longship")) pd += unit.getUnit().id.startsWith("elite_") ? 4.0F : 3.5F;      // Longship (v421): +7 / +8 lên công trình (thang mod x0,5)
             unit.swing(InteractionHand.MAIN_HAND, true);
-            boolean gun = unit.getUnit().style == com.aoe2mod.unit.UnitType.Style.CANNON;
-            unit.playSound(gun ? com.aoe2mod.registry.ModSounds.gunFire(unit.getUnit().id) : SoundEvents.ARROW_SHOOT, gun ? 0.9F : 0.8F, gun ? 1.0F : 0.9F + unit.getRandom().nextFloat() * 0.3F);
-            com.aoe2mod.entity.ShotFx.shoot(unit, unit.getUnit().style, false);
+            boolean gun = unit.getUnit().style == com.aoe2mod.unit.UnitType.Style.CANNON && !flame;
+            if (flame) com.aoe2mod.entity.ShotFx.fireJet(unit, cp.add(0.0D, 0.5D, 0.0D));
+            if (!flame) {
+                unit.playSound(gun ? com.aoe2mod.registry.ModSounds.gunFire(unit.getUnit().id) : SoundEvents.ARROW_SHOOT, gun ? 0.9F : 0.8F, gun ? 1.0F : 0.9F + unit.getRandom().nextFloat() * 0.3F);
+                com.aoe2mod.entity.ShotFx.shoot(unit, unit.getUnit().style, false);
+            }
             sl.sendParticles(gun ? net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE : net.minecraft.core.particles.ParticleTypes.CRIT, cp.x, cp.y, cp.z, 5, 0.2D, 0.2D, 0.2D, 0.03D);
             BuildingHealth.damage(sl, be, Math.max(1.0F, pd), unit.getOwnerUUID().orElse(null), unit.position(), BuildingHealth.Hit.PIERCE);
             return;

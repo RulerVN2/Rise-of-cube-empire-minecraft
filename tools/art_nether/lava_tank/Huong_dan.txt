@@ -1,0 +1,3 @@
+PIGLIN LAVA TANK
+Mở Lava_Tank.bbmodel bằng Blockbench. Texture 256 × 256 đã nhúng; PNG rời dùng để sửa. Giữ bốn nhóm bánh có tâm xoay riêng cùng nhóm thân, tháp và nòng.
+Dung nham là texture tĩnh trong project. Chưa có animation, hiệu ứng phát sáng hay logic trong game.

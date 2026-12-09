@@ -1928,6 +1928,26 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v827: Lava Tank (Nether flame tank, Fortress): Nether only, short range, fire cone burns foes in front but not behind, model + texture ship with the mod. */
+    @GameTest(template = EMPTY)
+    public static void lavaTankRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("nether").has("lava_tank") && !com.aoe2mod.civ.Civ.byId("human").has("lava_tank") && !com.aoe2mod.civ.Civ.byId("nomad").has("lava_tank") && !com.aoe2mod.civ.Civ.byId("horde").has("lava_tank"), "Lava Tank is Nether only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.FORTRESS, "lava_tank") != null, "Fortress trains the Lava Tank");
+        var st = com.aoe2mod.unit.Balance.of("lava_tank");
+        h.assertTrue(st != null && st.range() > 0 && st.range() <= 8 && st.atk() == com.aoe2mod.unit.Balance.Atk.MAGIC, "Balance Lava Tank: short range fire");
+        h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/lava_tank.json") != null && Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/lava_tank.png") != null, "missing Lava Tank model or texture");
+        var tank = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.LAVA_TANK).get(), new BlockPos(8, 1, 8));
+        tank.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(7), com.aoe2mod.civ.Civ.byId("nether"), com.aoe2mod.civ.PlayerColor.values()[0]);
+        var front = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(8, 1, 11));
+        var behind = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(8, 1, 5));
+        front.setNoAi(true); behind.setNoAi(true);
+        float f0 = front.getHealth(), b0 = behind.getHealth();
+        com.aoe2mod.event.RonTechEvents.flame(tank, front);
+        h.assertTrue(front.getHealth() < f0 && front.getRemainingFireTicks() > 0, "the fire cone hurts and ignites the foe in front: " + front.getHealth() + "/" + f0);
+        h.assertTrue(behind.getHealth() == b0 && behind.getRemainingFireTicks() <= 0, "a foe behind the tank is untouched");
+        h.succeed();
+    }
+
     /** v795: Wizard (Villager caster, Academy): Human only, ranged magic, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void wizardRules(GameTestHelper h) {

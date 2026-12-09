@@ -114,6 +114,7 @@ public final class Balance {
         s("battering_ram",  260, 120, 4, 60, 2, 80, 0.25, Atk.SIEGE,  0.0, 100, 0, Arm.FORTIFIED, 3);   // Nomad Rhino Ram
         s("corpse_wagon",   150, 70, 3, 40, 1, 30, 0.17, Atk.SIEGE,  8.0, 110, 22, Arm.FORTIFIED, 1);  // Horde: ném đầu zombie (nổ nhỏ + độc), Age 2
         s("gilded_tusker",  230, 100, 3, 45, 2, 40, 0.2, Atk.SIEGE,  14.0, 90, 26, Arm.MEDIUM, 0);   // v797: Nether ballista (Stormbolt Ballista, Piglin version): direct-fire bolts at units and buildings
+        s("lava_tank",      260, 110, 4, 55, 2, 80, 0.2, Atk.MAGIC, 1.2, 12, 6, Arm.HEAVY, 2);   // v827: Nether flame tank: short-range fire cone (hits every foe in it, sets them on fire)
         s("mangonel",       190, 70, 3, 43, 2, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
     }
 

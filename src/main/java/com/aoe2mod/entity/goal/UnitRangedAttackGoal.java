@@ -103,6 +103,7 @@ public class UnitRangedAttackGoal extends Goal {
                 unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);
             } else {
                 unit.getNavigation().stop();
+                if (flame()) return;                                                       // a tank does not strafe
                 if (--strafeTime <= 0) {
                     strafeTime = 20 + unit.getRandom().nextInt(30);
                     strafeRight = unit.getRandom().nextBoolean();
@@ -172,7 +173,10 @@ public class UnitRangedAttackGoal extends Goal {
         unit.playSound(com.aoe2mod.registry.ModSounds.gunFire(type.id), 0.9F, 1.0F);
     }
 
+    private boolean flame() { return type.id.equals("lava_tank"); }
+
     private void shoot(LivingEntity target) {
+        if (flame()) { com.aoe2mod.event.RonTechEvents.flame(unit, target); return; }          // v827: Lava Tank: fire cone instead of a projectile
         if (shotgun()) { shootShotgun(target); return; }
         int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : type.id.equals("crossbowman") && unit.ownerHasTech("multishot") ? 3 : 1;                  // Chu Ko Nu: 3 mũi tên mỗi loạt
         for (int n = 0; n < volley; n++) shootOne(target, n);

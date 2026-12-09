@@ -51,6 +51,24 @@ public final class RonTechEvents {
         }
     }
 
+    /** v827 Lava Tank: a fire cone in front of the tank (about 40 degrees either side of the target, out to its range): every foe inside takes the table damage and burns for 3 s. */
+    public static void flame(AoeUnitEntity a, LivingEntity target) {
+        UUID owner = a.getOwnerUUID().orElse(null);
+        if (owner == null || !(a.level() instanceof ServerLevel sl)) return;
+        com.aoe2mod.entity.ShotFx.fireJet(a, target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D));
+        double reach = com.aoe2mod.unit.Balance.range(a.getUnit()) + a.getCivRange() + 1.0D;
+        net.minecraft.world.phys.Vec3 dir = new net.minecraft.world.phys.Vec3(target.getX() - a.getX(), 0.0D, target.getZ() - a.getZ());
+        if (dir.lengthSqr() < 1.0E-4D) return;
+        dir = dir.normalize();
+        float dmg = (float) (com.aoe2mod.unit.Balance.damage(a.getUnit()) + a.getSmithProj());
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, a.getBoundingBox().inflate(reach, 2.0D, reach), x -> foe(a, owner, x))) {
+            double dx = e.getX() - a.getX(), dz = e.getZ() - a.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+            if (d > reach + e.getBbWidth() * 0.5D) continue;
+            if (d > 1.5D && (dx * dir.x + dz * dir.z) / d < 0.75D) continue;                 // outside the cone
+            if (e.hurt(a.damageSources().mobAttack(a), dmg)) e.setSecondsOnFire(3);
+        }
+    }
+
     /** Gọi từ AoeUnitEntity.doHurtTarget khi đòn cận chiến trúng. */
     public static void onMeleeHit(AoeUnitEntity a, LivingEntity target) {
         UUID owner = a.getOwnerUUID().orElse(null);

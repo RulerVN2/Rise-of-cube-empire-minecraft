@@ -3545,3 +3545,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The Nether Ballista (Gilded Tusker) is now trained at the Fortress instead of the Military Portal. The Military Portal keeps RoN's set (Brute, Headhunter, Marauder, Hoglin, Blaze, Wither Skeleton, Magma Cube, Ghast) plus the mod's own Piglin Marksman. Central Portal (Grunt, Baby Hoglin, Strider) already matched RoN. Hoglin Rider still comes from the Hoglin Cavalry research, as in RoN.
 - Removed the leftover `camel_rider` from the Nether whitelist (it could never be trained: Nether has no Stable).
 - To check in game: the Fortress shows a training button for the Tusker, and the Nether AI still builds a working army (it may now need a Fortress for its siege).
+
+## v827 - Lava Tank (Nether flame tank)
+
+- New Nether unit, trained at the Fortress with the Gilded Tusker: 260 gold + 110 wood, 4 pop, 80 HP, armour Heavy 2, speed 0.2. It uses the owner-supplied "Piglin Lava Tank" model.
+- Attack: a short fire cone (range 6, about 40 degrees either side of the target) every 12 ticks, 1.2 damage on the magic damage table (x2 against Heavy armour, x0.75 against Medium) to every foe inside plus 3 s of fire; foes behind it are untouched. Against buildings it must drive up close (4.5 blocks) and deals about 10 damage per second with a fire jet. Allies are never hit; fire-immune units only take the direct damage.
+- The wheels roll while it moves and the cannon follows the look pitch. There are no animation clips in the model, and the unit icon is still a Piglin face placeholder.
+- Also changed: `tools/gen_bbmodel_entity.py` accepts Blockbench files that keep groups only in the outliner tree.
+- To check in game: the model size and facing (hitbox 2.4 x 2.2, drawn at scale 0.55), that the fire cone looks right, that the tank walks up to buildings, and whether the price and damage feel right next to the Gilded Tusker. Nothing has been run in game.

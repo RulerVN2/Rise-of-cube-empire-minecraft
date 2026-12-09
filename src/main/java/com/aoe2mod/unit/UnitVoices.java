@@ -79,6 +79,7 @@ public final class UnitVoices {
         }
         return switch (id) {
             case "summoner", "field_medic", "monk" -> EVOKER;
+            case "lava_tank" -> new Voice(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
             case "gilded_tusker" -> new Voice(SoundEvents.PIGLIN_BRUTE_AMBIENT, SoundEvents.PIGLIN_BRUTE_HURT, SoundEvents.PIGLIN_BRUTE_DEATH);
             case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
             case "crossbowman", "mounted_crossbowman", "airship" -> PILLAGER;

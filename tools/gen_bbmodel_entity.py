@@ -66,6 +66,14 @@ def main():
     name, path = sys.argv[1], sys.argv[2]
     d = json.load(open(path, encoding="utf-8"))
     els = {e["uuid"]: e for e in d["elements"]}
+    if "groups" not in d:                                   # v826: some exports (Blockbench 4.x "free" format) keep the groups only inside the outliner tree
+        found = []
+        def collect(nodes):
+            for n in nodes:
+                if isinstance(n, dict):
+                    found.append(n); collect(n.get("children", []))
+        collect(d["outliner"])
+        d["groups"] = found
     groups = {g["uuid"]: g for g in d["groups"]}
     bones = []
     def walk(node, parent):
