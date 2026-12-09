@@ -80,6 +80,12 @@ public final class ResourceHud {
         g.drawCenteredString(mc.font, count, 76, y + 5, countColor);
     }
 
+    /** v842: bottom of the resource panel (rows + the "need houses" line), so the global queue starts under it like RoN. */
+    public static int bottomY() {
+        int rows = 2 + (ClientPop.enabled ? 1 : 0);
+        return 3 + rows * 19 + (ClientPop.enabled && ClientPop.full() ? 11 : 0);
+    }
+
     /** Kiểu RoN: cột dọc ở góc trên trái, mỗi hàng = biểu tượng | số lượng | ô nhỏ số dân đang thu; dưới cùng là dân số và Age. */
     private static void render(GuiGraphics g, Minecraft mc) {
         countGatherers(mc);

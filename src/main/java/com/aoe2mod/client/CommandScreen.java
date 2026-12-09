@@ -384,7 +384,8 @@ public class CommandScreen extends Screen {
         }
     }
 
-    private static final int GQ_X = 4, GQ_Y = 30;
+    private static final int GQ_X = 4;
+    private static int gqY() { return ResourceHud.bottomY() + 6; }      // v842 (RoN): global production queue starts 6 px under the resource panel
 
     /** v815: RoN "Go to alert" button, just below the idle-villager button (and its count). */
     private int alertX() { return idleButton.getX(); }
@@ -409,7 +410,7 @@ public class CommandScreen extends Screen {
     }
 
     private boolean overUi(double mx, double my) {
-        if (rts() && GlobalQueue.over(GQ_X, GQ_Y, (int) mx, (int) my)) return true;
+        if (rts() && GlobalQueue.over(GQ_X, gqY(), (int) mx, (int) my)) return true;
         if (rts() && overAlert(mx, my)) return true;
         if (rts() && overAbility(mx, my)) return true;
         if (panelShown()) {
@@ -788,8 +789,9 @@ public class CommandScreen extends Screen {
     private void drawBuildingPanel(GuiGraphics g, int mx, int my) {
         int ix = infoX(), cy = cardY();
         // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
-        g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-        g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);       // v736: một viền duy nhất                                          // v705: ô biểu tượng là ô hotbar, không còn nền đen chồng lên khung
+        Building ttl = buildingOfKind(ClientBuilding.kind);                       // v842: only the building name (the "- Train / Research" suffix did not fit)
+        g.drawString(font, font.plainSubstrByWidth((ttl != null ? com.aoe2mod.building.BuildingNames.of(ttl.id, ClientTech.civ) : com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ)).getString(), 170), ix, cy, 0xFFE9C46A, true);
+        RonHud.iconFrame(g, ix, cy + 11, 40, false);              // v842: RoN icon frame around the building picture
         Building own = buildingOfKind(ClientBuilding.kind);
         if (own != null) drawBuildingIcon(g, own, ix + 4, cy + 15, 32);
         int qx = queueX(), qy = queueY();
@@ -846,8 +848,7 @@ public class CommandScreen extends Screen {
         for (int i = 0; i < n && i < cols * 3; i++) {
             Entry e = entries.get(i);
             int x = gridX() + (i % cols) * cell, y = gridY() + (i / cols) * cell;
-            g.fill(x, y, x + cell - 2, y + cell - 2, i == hover ? 0xFF5A4424 : 0xFF2A1E10);
-            outline(g, x, y, x + cell - 3, y + cell - 3, i == hover ? 0xFFE9C46A : 0xFF4A3820);
+            RonHud.iconFrame(g, x, y, cell - 2, i == hover);                  // v842: RoN icon frame (was a brown AoE2-style box)
             if (e.unit() != null) UnitStats.drawIcon(g, e.unit(), x + 1, y + 1, cell - 4);
             else g.renderItem(e.icon(), x + (cell - 2 - 16) / 2, y + (cell - 2 - 16) / 2);
             if (e.badge() != null) g.drawString(font, e.badge(), x + cell - 9, y + 1, e.badgeColor(), true);
@@ -1097,7 +1098,7 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (super.mouseClicked(mx, my, button)) return true;
-        if (rts() && button == 0 && GlobalQueue.click(GQ_X, GQ_Y, mx, my)) return true;
+        if (rts() && button == 0 && GlobalQueue.click(GQ_X, gqY(), mx, my)) return true;
         if (rts() && overAlert(mx, my)) { if (button == 0) AlertClient.goTo(); else AlertClient.ignore(); return true; }
         if (rts()) {                                                           // v815: RoN ability buttons
             java.util.List<AbilityBar.Slot> abs = abSlots();
@@ -1915,8 +1916,7 @@ public class CommandScreen extends Screen {
 
     /** Ô chỉ số gọn kiểu RoN: biểu tượng + số trong hộp nhỏ; rê chuột vào hiện tên chỉ số. */
     private void statBox(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int w, int mx, int my) {
-        g.fill(x, y, x + w, y + 14, 0xB0140C06);
-        outline(g, x, y, x + w - 1, y + 13, 0xFF4A3820);
+        RonHud.frameWithBg(g, x, y, w, 14);                                       // v842: RoN frame
         IconButton.draw(g, icon, x + 2, y + 2, 10);
         g.drawString(font, value, x + 14, y + 3, 0xFFFFFFFF, true);
         if (mx >= x && mx < x + w && my >= y && my < y + 14) {
@@ -1967,7 +1967,7 @@ public class CommandScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(nm, 130), ix + 2, top - 10, GREEN, true);
             int py = top + 7;
             String iid = UnitStats.infoId(e);
-            g.fill(fx + 2, top + 2, fx + 58, fb - 2, 0xFF15110D);                              // nền đặc trong một viền duy nhất
+            g.fill(fx + 2, top + 2, fx + 58, fb - 2, RonHud.ICON_BG);                          // v842: RoN icon background
             if (!UnitPortrait.draw(g, e, fx + 9, top + 3, 42) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, fx + 9, top + 3, 42);   // v536: chân dung dựng bằng renderer, còn lại icon cũ
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
             int by = top + 47;                                                           // thanh máu nằm TRONG ô chân dung (RoN: rộng khung-9)
@@ -2235,7 +2235,7 @@ public class CommandScreen extends Screen {
                 int ix = infoX(), cy = cardY();
                 hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
                 g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-                g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);
+                RonHud.iconFrame(g, ix, cy + 11, 40, false);
                 Building bd = Building.byId(b.id());
                 if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
                 float f = Math.max(0F, Math.min(1F, b.frac()));
@@ -2251,7 +2251,7 @@ public class CommandScreen extends Screen {
             int ix = infoX(), cy = cardY();
             hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
             g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-            g.fill(ix, cy + 11, ix + 40, cy + 51, 0xFF15110D);       // v736: một viền duy nhất
+            RonHud.iconFrame(g, ix, cy + 11, 40, false);              // v842: RoN icon frame
             Building bd = Building.byId(b.id());
             if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
             drawBuildingHp(g, sel, ix, cy + 53, 40);
@@ -2479,7 +2479,7 @@ public class CommandScreen extends Screen {
             if (overAlert(mx, my)) hoverTip = new ArrayList<>(java.util.List.of(Component.translatable("gui.aoe2.alert.go"), Component.translatable("gui.aoe2.alert.ignore")));
         }
         if (rts() && RtsCamera.active) {                                              // v805: bảng hàng đợi chung (RoN)
-            java.util.List<Component> gt = GlobalQueue.draw(g, font, GQ_X, GQ_Y, mx, my);
+            java.util.List<Component> gt = GlobalQueue.draw(g, font, GQ_X, gqY(), mx, my);
             if (gt != null) hoverTip = new ArrayList<>(gt);
         }
         if (rts() && buildOpen) drawPopup(g, mx, my);

@@ -3646,3 +3646,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Production queue like RoN: a framed box, top row = the item in progress (its icon greyed for the part not done, "NN% Name" beside it), bottom row = up to 7 waiting items, "+X" when more. Click an icon to cancel it as before. The old "Queue x/y" line and green bar are gone.
 - Idle workers button like RoN: on the right edge at y 130 (22 px frame, worker face), hidden when nobody is idle, count drawn at its lower left. The "Go to alert" button stays just below it. The top-right row keeps Lobby / Diplomacy / Civ info.
 - To check: all HUD frames and buttons have the RoN look; queue 3+ units in a building and look at the queue box; the idle button appears only with idle villagers.
+
+## v842 - Global queue under the resources, RoN frames everywhere in the bottom panel, short building title
+
+- The global production queue (top left) overlapped the resource panel; it now starts 6 px under it like RoN (`resourcePanelBottomY + 6`), moving down when the "need houses" line shows.
+- Old brown AoE2-style boxes replaced by RoN frames: the training / research grid cells, the building picture box, the stat boxes and the unit portrait background.
+- Building panel title is only the building name (no "- Train / Research").
+- To check: queue something in two buildings: the queue box sits under the wood / gold / population rows; the grid buttons and boxes have the grey RoN frame; the title fits.
