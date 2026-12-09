@@ -3553,3 +3553,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The wheels roll while it moves and the cannon follows the look pitch. There are no animation clips in the model, and the unit icon is still a Piglin face placeholder.
 - Also changed: `tools/gen_bbmodel_entity.py` accepts Blockbench files that keep groups only in the outliner tree.
 - To check in game: the model size and facing (hitbox 2.4 x 2.2, drawn at scale 0.55), that the fire cone looks right, that the tank walks up to buildings, and whether the price and damage feel right next to the Gilded Tusker. Nothing has been run in game.
+
+## v828 - Dead AoE2 code cleanup, batch 1 (no behaviour change)
+
+- `BaseArmor`: removed 83 entries of old AoE2 units that no longer exist in `UnitType` (Cataphract, Longbowman, ships, ...); 12 entries for the current units stay. `BonusArmor`: its two Cataphract rows are gone, the table is empty.
+- `Civ`: removed 20 ids that appear nowhere else in the code (old ship / archer-armor / fletching techs).
+- Audit result for the next batches (nothing removed yet): 61 current units are all available to some faction; 4 buildings are available to none (`market`, `guard_tower`, `keep`, `fortified_wall`); about 100 more old ids are still referenced in `CombatEvents`, `ModItems` / `ModArmorMaterials` (armour and spear items of removed units), `SiegeModels` (AoE2 siege models), `VanillaIcons` (old Age icons), `Garrison`, `UnitPop` and `AoeUnitEntity`.
+- To check: the game still starts and units keep their armour values (only units listed in `BaseArmor` changed nothing).

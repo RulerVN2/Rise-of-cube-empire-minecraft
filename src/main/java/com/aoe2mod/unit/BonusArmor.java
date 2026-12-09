@@ -8,9 +8,7 @@ import java.util.Map;
  * Số theo trí nhớ, CHƯA kiểm chứng. Nguồn: "spear" (Spearman/Pikeman/Halberdier), "camel", "other".
  */
 public final class BonusArmor {
-    private static final Map<String, Map<String, Float>> TABLE = Map.of(
-            "cataphract", Map.of("spear", 0.75F, "camel", 0.75F),
-            "elite_cataphract", Map.of("spear", 0.90F, "camel", 0.90F));
+    private static final Map<String, Map<String, Float>> TABLE = Map.of();   // v828: Cataphract (AoE2) đã bỏ; bảng để trống cho tới khi đơn vị nào của mod cần chống khắc chế
 
     private BonusArmor() {}
 
