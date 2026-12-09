@@ -544,11 +544,13 @@ public class CommandScreen extends Screen {
                     Component.translatable("gui.aoe2.lobby.button_tip"), b -> ClientMatch.openLobbyPeek(this)));
             addRenderableWidget(new IconButton(rowX(1), 4, BTN, "diplomacy", Component.translatable("gui.aoe2.diplomacy.name"),
                     Component.translatable("gui.aoe2.diplomacy.button_tip"), b -> CivKeys.ForgeBus.requestDiplomacy()));
-            addRenderableWidget(new IconButton(rowX(3), 4, BTN, "civinfo", Component.translatable("gui.aoe2.civinfo.button"),
+            addRenderableWidget(new IconButton(rowX(2), 4, BTN, "civinfo", Component.translatable("gui.aoe2.civinfo.button"),
                     Component.translatable("gui.aoe2.civinfo.button_tip"), b -> minecraft.setScreen(new CivInfoScreen(this))));
             idleCount = idleVillagers().size();
-            idleButton = addRenderableWidget(new IconButton(rowX(2), 4, BTN, "idle", Component.translatable("gui.aoe2.command.idle", idleVillagers().size()),
+            // v841: RoN idle workers button (right side, y 130, 22 px frame; hidden when nobody is idle)
+            idleButton = addRenderableWidget(new IconButton(width - 28, 130, 22, "idle", Component.translatable("gui.aoe2.command.idle", idleVillagers().size()),
                     Component.translatable("gui.aoe2.command.idle_tip"), b -> selectIdle()));
+            idleButton.visible = idleCount > 0;
             if (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC) {      // v664: Portal trơn -> Military / Civilian Portal (như RoN)
                 int py = cardY() - BTN - 6, px = infoX();
                 IconButton mil = addRenderableWidget(new IconButton(px, py, BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRIMSON_PLANKS),
@@ -674,12 +676,16 @@ public class CommandScreen extends Screen {
     private static final int QS = 18;
     private int queueX() { return infoX() + 44; }
     private int queueY() { return cardY() + 12; }
-    private int queueSlots() { return Math.min(ClientBuilding.queue.size(), 7); }
+    private int queueSlots() { return Math.min(ClientBuilding.queue.size(), 8); }     // v841 (RoN): 1 in progress (top row) + up to 7 waiting (bottom row)
+
+    /** v841: RoN production queue layout: slot 0 = top row (in progress), slots 1.. = bottom row. */
+    private int queueSlotX(int k) { return k == 0 ? queueX() : queueX() + (k - 1) * QS; }
+    private int queueSlotY(int k) { return k == 0 ? queueY() : queueY() + QS + 2; }
 
     private int queueSlotAt(double mx, double my) {
-        if (my < queueY() || my >= queueY() + 16) return -1;
-        int i = (int) Math.floor((mx - queueX()) / (double) QS);
-        return i >= 0 && i < queueSlots() ? i : -1;
+        for (int k = 0; k < queueSlots(); k++)
+            if (mx >= queueSlotX(k) && mx < queueSlotX(k) + QS - 2 && my >= queueSlotY(k) && my < queueSlotY(k) + QS - 2) return k;
+        return -1;
     }
 
     /** Id đơn vị của một mục hàng đợi (null nếu là nghiên cứu). */
@@ -809,22 +815,26 @@ public class CommandScreen extends Screen {
         }
         int slots = queueSlots();
         int hq = queueSlotAt(mx, my);
-        for (int k = 0; k < slots; k++) {
-            int x = qx + k * QS;
-            HudSkin.slot(g, x, qy, 16, k == hq);                                  // v706: ô hàng đợi là ô hotbar
+        if (slots > 0) RonHud.frameWithBg(g, qx - 4, qy - 4, 7 * QS + 8, 2 * QS + 10);        // v841 (RoN): production queue frame
+        for (int k = 0; k < slots; k++) {                                         // v841 (RoN): top row = in progress, bottom row = waiting
+            int x = queueSlotX(k), y = queueSlotY(k);
+            RonHud.iconFrame(g, x, y, QS - 2, k == hq);
             String qu = queueUnit(ClientBuilding.queue.get(k));
-            if (qu != null) UnitStats.drawIcon(g, qu, x, qy, 16);
-            else g.renderItem(iconOfQueue(ClientBuilding.queue.get(k)), x, qy);
+            if (qu != null) UnitStats.drawIcon(g, qu, x + 1, y + 1, QS - 4);
+            else { g.pose().pushPose(); g.pose().translate(x + 1, y + 1, 0); g.pose().scale((QS - 4) / 16F, (QS - 4) / 16F, 1F); g.renderItem(iconOfQueue(ClientBuilding.queue.get(k)), 0, 0); g.pose().popPose(); }
         }
-        if (ClientBuilding.queue.size() > slots) g.drawString(font, "+" + (ClientBuilding.queue.size() - slots), qx + slots * QS, qy + 4, 0xFFC9B79C, true);
+        if (ClientBuilding.queue.size() > slots) g.drawString(font, "+" + (ClientBuilding.queue.size() - slots), queueSlotX(slots - 1) + QS, queueSlotY(slots - 1) + 4, 0xFFFFFFFF, true);
         if (!ClientBuilding.queue.isEmpty()) {
             int[] c = QueueItems.cost(ClientBuilding.queue.get(0));
             float f = c == null ? 0F : Math.min(1F, ClientBuilding.progress / (float) c[4]);
-            int bw = 7 * QS - 2;
-            g.fill(qx, qy + 20, qx + bw, qy + 26, 0xFF0E0904);
-            g.fill(qx + 1, qy + 21, qx + 1 + (int) ((bw - 2) * f), qy + 25, 0xFF6BA84A);
+            int x0 = queueSlotX(0), y0 = queueSlotY(0);
+            g.pose().pushPose();                                                  // RoN greyPercent: the part not yet done is greyed
+            g.pose().translate(0, 0, 250);
+            g.fill(x0 + 1, y0 + 1 + (int) ((QS - 4) * f), x0 + QS - 3, y0 + QS - 3, 0x99000000);
+            g.pose().popPose();
+            String nm = Math.round(f * 100F) + "% " + QueueItems.name(ClientBuilding.queue.get(0)).getString();
+            g.drawString(font, font.plainSubstrByWidth(nm, 7 * QS - QS - 6), x0 + QS + 3, y0 + 5, 0xFFFFFFFF, true);
         }
-        g.drawString(font, Component.translatable("gui.aoe2.train.q_short", ClientBuilding.queue.size(), com.aoe2mod.block.OwnedBlockEntity.MAX_QUEUE), qx, qy + 30, 0xFFC9B79C, true);
         if (hq >= 0) {
             hoverTip = new ArrayList<>();
             hoverTip.add(QueueItems.name(ClientBuilding.queue.get(hq)).copy().withStyle(net.minecraft.ChatFormatting.GOLD));
@@ -1819,6 +1829,7 @@ public class CommandScreen extends Screen {
         autoBuildMenu(mc);
         if (idleButton != null && mc.level != null && mc.level.getGameTime() % 10 == 0) {
             idleCount = idleVillagers().size();
+            idleButton.visible = idleCount > 0;                                     // v841: RoN hides the idle workers button when nobody is idle
         }
         if (rts() && builtForBuilding != ClientBuilding.active()) rebuildWidgets();
         if (ClientMatch.pendingTc && RtsPlacement.building != com.aoe2mod.building.Building.TOWN_CENTER)      // Custom map: bắt buộc đặt Town Center khởi đầu trước
@@ -2432,9 +2443,10 @@ public class CommandScreen extends Screen {
         if (rts() && RtsPlacement.active() && !overUi(mx, my)) drawPlacementChip(g, mx, my);
         if (idleButton != null && idleButton.visible && idleCount > 0) {                  // số dân rảnh: huy hiệu ở góc nút Idle
             String n = Integer.toString(idleCount);
-            int bx = idleButton.getX() + idleButton.getWidth() - font.width(n) - 1, by = idleButton.getY() + idleButton.getHeight() - 9;
-            g.fill(bx - 1, by - 1, bx + font.width(n) + 1, by + 9, 0xCC000000);
-            g.drawString(font, n, bx, by, 0xFFFFE070, false);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.drawString(font, n, idleButton.getX() + 2, idleButton.getY() + 13, 0xFFFFFFFF, true);     // v841: RoN draws the idle count at (x + 2, y + iconSize - 1)
+            g.pose().popPose();
         }
         if (rts() && RtsCamera.active) {                                             // v815: RoN ability bar
             java.util.List<AbilityBar.Slot> abs = abSlots();

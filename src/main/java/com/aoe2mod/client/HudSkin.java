@@ -36,7 +36,7 @@ public final class HudSkin {
     }
 
     /** v704: khung HUD GIỐNG HỆT thanh hotbar vanilla (như RoN): cắt chín mảnh từ ô hotbar trong widgets.png nên nền / viền chính là của hotbar của game. */
-    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) { panel(g, x0, y0, x1, y1, 0xA0000000); }      // v749: nền như RoN renderFrameWithBg(0xA0000000)
+    public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) { RonHud.frameWithBg(g, x0, y0, x1 - x0, y1 - y0); }      // v841: RoN renderFrameWithBg (RoN frame textures)      // v749: nền như RoN renderFrameWithBg(0xA0000000)
 
     /** Nền tuỳ chọn (RoN: HUD 0xA0000000, phòng chờ MatchStartScreen BG_PANEL 0xDC000000). */
     public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1, int bg) {
@@ -79,10 +79,12 @@ public final class HudSkin {
         g.fill(x1 - 2, y0 + 1, x1 - 1, y1 - 1, dark);
     }
 
+    public static boolean RON_FRAMES = true;
     private static final ResourceLocation WIDGETS = new ResourceLocation("textures/gui/widgets.png");
 
     /** v656: khung ô thanh nhanh (hotbar) vanilla: nền tối bán trong suốt; chọn / rê chuột thì dùng khung chọn trắng của hotbar. */
     public static void slot(GuiGraphics g, int x, int y, int size, boolean hl) {
+        if (RON_FRAMES) { RonHud.iconFrame(g, x, y, size, hl); return; }        // v841: RoN icon_frame (+ icon_frame_selected), like RoN Button.render
         g.blit(WIDGETS, x, y, size, size, 21, 1, 20, 20, 256, 256);
         if (hl) {
             int s = Math.round(size * 24F / 20F), off = (s - size) / 2;

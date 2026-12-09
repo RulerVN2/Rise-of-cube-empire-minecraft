@@ -3639,3 +3639,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - When a building is finished, its core block copies the most common block around it (4 sides first, then below) instead of the template's floor block nearest the centre.
 - Click a foundation (any player's building under construction): the HUD shows its name, picture, "Under construction" and a progress bar in %. The foundation progress is sent with the building outlines and refreshed each time a layer is built.
 - To check: finished buildings show no odd block in the middle; clicking a foundation shows the progress panel and it goes up while villagers build.
+
+## v841 - HUD step 1 like RoN: frames, production queue, idle workers button
+
+- New `client/RonHud`: RoN `renderFrameWithBg` (unit_frame_left/right/top/bottom, "_small" sides under 50 px, dark 0xA0000000 fill) and `renderIconFrameWithBg` + selected frame (icon_frame / icon_frame_selected), with RoN's own frame textures. `HudSkin.panel` (HUD panels) and `HudSkin.slot` (every icon slot / button) now use them instead of the vanilla hotbar pieces.
+- Production queue like RoN: a framed box, top row = the item in progress (its icon greyed for the part not done, "NN% Name" beside it), bottom row = up to 7 waiting items, "+X" when more. Click an icon to cancel it as before. The old "Queue x/y" line and green bar are gone.
+- Idle workers button like RoN: on the right edge at y 130 (22 px frame, worker face), hidden when nobody is idle, count drawn at its lower left. The "Go to alert" button stays just below it. The top-right row keeps Lobby / Diplomacy / Civ info.
+- To check: all HUD frames and buttons have the RoN look; queue 3+ units in a building and look at the queue box; the idle button appears only with idle villagers.
