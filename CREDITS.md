@@ -136,3 +136,5 @@ The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang S
 - v812: the Villager Academy (`university_human.json`) is again Reign of Nether's own `library` structure (GPL-3.0, SoLegendary), converted with the same importer as v780 (blue wool team marker added on top). The Nova Studio academy of the slimmed set is no longer used for the Villager.
 
 - **Marauder** (v823): model (`MarauderModel`), animations (`MarauderAnimations`), texture (`marauder_unit.png`) and head icon (`mobheads/marauder.png`) from Reign of Nether by SoLegendary (GPL-3.0, https://github.com/SoLegendary/reignofnether). The model class was adapted to the mod (no pose blending); the animations and texture are unchanged. The Marauder / Slime / Magma Cube stats and abilities follow RoN's `MarauderUnit`, `SlimeUnit`, `MagmaCubeUnit`.
+
+- v825: `game/NetherBlocks.java` and the spreading / restoring algorithm in `game/NetherZone.java` are ported from Reign of Nether (`nether/NetherBlocks.java`, `building/NetherZone.java`, GPL-3.0).

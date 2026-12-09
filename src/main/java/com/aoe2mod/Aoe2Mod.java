@@ -18,7 +18,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class Aoe2Mod {
     public static final String MODID = "aoe2";
     /** Số bản dựng (hiện ở góc màn hình chỉ huy và trong latest.log) để biết đang chạy đúng jar mới. */
-    public static final String BUILD = "v824";
+    public static final String BUILD = "v825";
 
     public Aoe2Mod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -33,6 +33,7 @@ public class Aoe2Mod {
         ModCreativeTabs.TABS.register(modBus);
         com.aoe2mod.registry.ModWorldgen.CHUNK_GENERATORS.register(modBus);
 
+        com.aoe2mod.game.NetherZone.DO_NETHER_CONVERSION.getId();     // v825: đăng ký game rule aoe2DoNetherConversion
         ModLoadingContext.get().registerConfig(Type.COMMON, ModConfig.SPEC);
         ModLoadingContext.get().registerConfig(Type.CLIENT, ClientConfig.SPEC);
         modBus.addListener(this::commonSetup);

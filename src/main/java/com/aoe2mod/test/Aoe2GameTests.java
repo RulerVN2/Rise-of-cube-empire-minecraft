@@ -1480,7 +1480,7 @@ public class Aoe2GameTests {
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
         lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         h.assertTrue(opened, "a Central Portal built as the starting point must open a Nether zone");
-        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS * 2 > Math.max(com.aoe2mod.building.Building.CENTRAL_PORTAL.width, com.aoe2mod.building.Building.CENTRAL_PORTAL.depth) + 4, "the initial zone must be wider than the Central Portal footprint to leave room to build");
+        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS == 6 && com.aoe2mod.game.NetherZone.MAX_RADIUS == 30 && com.aoe2mod.game.NetherZone.STEP_TICKS == 5 && com.aoe2mod.game.NetherZone.maxRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 20 && com.aoe2mod.game.NetherZone.startRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 3, "zone numbers must match Reign of Nether (v825)");
         h.assertTrue(converted, "sand must become soul sand (converted " + n + " blocks, checked block is " + lv.getBlockState(col) + ")");
         h.assertTrue("nether_zone".equals(ruleBefore), "must not be buildable before the ground has turned to Nether: " + ruleBefore);
         h.assertTrue(ruleIn == null, "Military Portal 34 blocks from the core must be buildable once the ground is Nether: " + ruleIn);
@@ -1517,11 +1517,16 @@ public class Aoe2GameTests {
         com.aoe2mod.game.NetherZone.convert(lv, origin, 5, 12);
         boolean converted = com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(col).getBlock());
         var zone = com.aoe2mod.game.NetherZone.get(server).zones().stream().filter(z -> z.pos.equals(origin)).findFirst().orElse(null);
-        int left = zone == null ? -1 : com.aoe2mod.game.NetherZone.restoreSome(lv, zone, 1.0D);
+        int left = -1;
+        if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
+            zone.restoring = true; zone.range = 6;
+            for (int i = 0; i < 150; i++) com.aoe2mod.game.NetherZone.restoreTick(lv, zone, com.aoe2mod.game.NetherZone.get(server).zones());
+            left = 0;
+        }
         var back = lv.getBlockState(col).getBlock();
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         h.assertTrue(zone != null && converted, "grass must turn into Nether blocks (zone=" + zone + ")");
-        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "shrinking the zone must restore the original grass, still " + left + " blocks, currently " + back);
+        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "shrinking the zone must give grass back (RoN reverse mapping), currently " + back);
         h.succeed();
     }
 
