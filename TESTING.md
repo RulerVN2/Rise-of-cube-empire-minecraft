@@ -3576,5 +3576,5 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v832 - Lava Tank icon placeholder
 
-- Lava Tank icons (unit badge and portrait) now use a Lava Bucket as the placeholder. Visual only.
-- To check: the Lava Tank shows a Lava Bucket on its Fortress training button and in its unit frame.
+- Lava Tank icons (unit badge and portrait) now show a plain Lava Bucket item (same way as the other siege units). Visual only.
+- To check: the Lava Tank shows a Lava Bucket icon on its Fortress training button and in its unit frame.

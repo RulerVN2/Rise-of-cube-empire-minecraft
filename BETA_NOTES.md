@@ -34,7 +34,7 @@ There is also a separate, small **weapons-only mod** (`weapons-mod/`) that carri
 - Verified only by CI GameTests. Nothing here has had long multiplayer testing.
 - AI is experimental and can get stuck or play badly.
 - Balance is a first pass. Crawler, Swarm, Wither Skeleton, Hoglin and Lava Tank numbers are the most likely to need tuning.
-- The Lava Tank icon is a placeholder (Lava Bucket on a Piglin face).
+- The Lava Tank icon is a placeholder (Lava Bucket item).
 - Four buildings exist in the code but no faction can build them yet (`market`, `guard_tower`, `keep`, `fortified_wall`).
 - Heroes, special abilities (Attack Ground, Roar, Call Lightning...), Beacons and neutral animals are not in yet.
 - Some internal ids and old files still carry names from the project's earlier Age of Empires II prototype. This is cosmetic and being cleaned up.
