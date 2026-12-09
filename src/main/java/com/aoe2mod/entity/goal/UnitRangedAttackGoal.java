@@ -98,7 +98,7 @@ public class UnitRangedAttackGoal extends Goal {
         if (!hold) {
             if (dist > (shotgun ? 25.0D : range * range * 0.64D) || !sees) {      // shotgun: áp sát tới ~5 block mới bắn
                 unit.getNavigation().moveTo(target, 1.0D);          // tiến tới tầm bắn
-            } else if (dist < 36.0D && !shotgun) {
+            } else if (dist < 36.0D && !shotgun && range > 6.0F) {          // v815: circle fangs (range 3) must not back away
                 Vec3 away = unit.position().subtract(target.position()).normalize().scale(4.0D);
                 unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);
             } else {
