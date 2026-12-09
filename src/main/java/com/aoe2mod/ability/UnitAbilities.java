@@ -119,8 +119,8 @@ public final class UnitAbilities {
     /** Player pressed the button (pos = target point for POINT abilities). Returns true if something happened. */
     public static boolean use(AoeUnitEntity u, String id, @Nullable BlockPos pos, boolean toggleAuto) {
         Ab a = byId(id);
-        if (a == null || !a.forUnit(u.getUnit().id) || !(u.level() instanceof ServerLevel sl) || !u.isAlive()) return false;
-        if (!available(a, com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(u.getOwnerUUID().orElse(null)))) return false;
+        if (a == null || !a.forUnit(u.getUnit().id) || !(u.level() instanceof ServerLevel sl) || !u.isAlive() || u.getOwnerUUID().isEmpty()) return false;
+        if (!available(a, com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(u.getOwnerUUID().get()))) return false;
         if (toggleAuto) {
             if (!a.canAuto) return false;
             tag(u).putBoolean("auto_" + id, !auto(u, id));
