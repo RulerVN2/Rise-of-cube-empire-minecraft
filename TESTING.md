@@ -3513,3 +3513,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Against buildings: shells from about 13 blocks, 10 x 0.8 x 2.2 = 17.6 damage per shot every 4.5 s (about 2x a Hand Cannoneer).
 - Ability **Powder Burst** (button + autocast, 22 s): ring blast, 8 damage, knockback and burning to every enemy within 4 blocks; autocast when 2 enemies are close (or 1 below half health).
 - The **Stronghold** is now a night source like RoN (radius 60, fixed; only for the Horde). To check in game: the night zone around a Stronghold, the range circle while placing it, the muzzle flash in the fire clip, whether 47 point-blank damage is too much, the unit cap message when the 4th is queued.
+
+## v822 - Unit price rebalance (gold + wood only) - NOT RUN IN GAME
+- Prices were re-derived from a rough power score, sqrt(effective HP x damage per second) x (1 + range/60), at about 19-22 resources per point (Villager 22, Illager 20, Horde 19, Nether 20), then adjusted by hand for roles and abilities. Only gold and wood are used; no RoN resource is converted. Stats, pop and training times are unchanged. Elf Warden / Elf Ranger, Militia, Iron Golem, Field Medic, Witherborn, Silverfish and the other cheap utility units were left as they were.
+- Cheaper: Ashigaru stays near, Hand Cannoneer 160g+70w, Bombard 220g+70w, Gyrodyne 180g+70w, Zombie Brute 160g+40w, Flittermass Swarm 180g+60w, Witch 150g+70w, Spider Jockey 150g+40w, Corpse Wagon 150g+70w, Wither Skeleton 190g+30w, Ghast 260g+75w, Hoglin 150g+25w, Battering Ram 260g+120w (was 550g+50w), Gilded Tusker 230g+100w, Boomhand 280g+90w.
+- Dearer: Piglin Grunt 75g+15w (was 50g), Piglin Brute 150g+30w (was 120g), Swordman 150g+20w, Magma Cube 130g+60w, Summoner now 200g+60w (was 260g, no wood).
+- To check in game: the opening build of each faction (can a player afford a first army with only gold + wood?), the Horde swarm cost per pop, Battering Ram value, Nether Grunt spam.
