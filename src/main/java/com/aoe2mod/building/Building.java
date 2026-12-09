@@ -59,7 +59,7 @@ public enum Building {
             java.util.Map.entry("mill", new int[]{13, 15, 13}),
             java.util.Map.entry("barracks", new int[]{10, 9, 8}),
             java.util.Map.entry("stable", new int[]{9, 8, 10}),
-            java.util.Map.entry("university", new int[]{9, 10, 10}),
+            java.util.Map.entry("university", new int[]{7, 7, 7}),
             java.util.Map.entry("siege_workshop", new int[]{9, 9, 9}),
             java.util.Map.entry("blacksmith", new int[]{10, 10, 8}),
             java.util.Map.entry("watch_tower", new int[]{5, 14, 5}),

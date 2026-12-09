@@ -130,3 +130,4 @@ The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang S
 
 - v801: the face icons of Chainhook Brute, Stray Goat and Wizard (`textures/gui/head3d/`) are rendered from those CC BY models (same authors and licence as above) with `tools/render_bbicon.py`.
 - v811: the templates `bastion.json`, `wither_shrine.json` and `basalt_springs.json` are converted from the Reign of Nether structures `bastion`, `wither_shrine` and `basalt_springs` (GPL-3.0, SoLegendary) with `tools/import_ron_nether.py`; a blue wool team marker was added on top (as in v765) and the spawner/skull-free blocks are unchanged.
+- v812: the Villager Academy (`university_human.json`) is again Reign of Nether's own `library` structure (GPL-3.0, SoLegendary), converted with the same importer as v780 (blue wool team marker added on top). The Nova Studio academy of the slimmed set is no longer used for the Villager.
