@@ -3476,6 +3476,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Added `tools/art_future/custom_buildings/villager_nova/` with the Nova Academy (original import 15x14x13, 651 blocks; and the slim 9x10x10 version used in v785-v811) next to a README, like `horde_nova/`. Not loaded by the mod; the in-game Academy stays RoN's Library.
 
 ## v814 — Summoner becomes the pure RoN Evoker (NOT RUN IN GAME)
-- Illager `summoner` (still trained at the Shaman Hut) is now a ranged MAGIC caster with the "mage" tag (Vigor/Zeal apply): 40 HP, 260 gold, 3 pop, 35 s, range 12; the Monk heal/convert behaviour is gone.
-- Its attack casts a line of vanilla Evoker Fangs toward the target (skips allies); new Shaman Hut tech Evoker Vexes: every 3rd cast also calls 2 vexes (12 s) bound to the Evoker.
-- Circular fangs are not implemented. Not verified in game: fang damage vs. balance, vex behaviour, AI use of the unit.
+- Illager `summoner` (still trained at the Shaman Hut) is a ranged MAGIC caster with the "mage" tag (Vigor/Zeal apply): 40 HP, 260 gold, 3 pop, 35 s; the Monk heal/convert behaviour is gone.
+- Attack copies RoN's EvokerUnit: line fangs (10 fangs, 1.25 apart, range 10) or, when the target is within 3 blocks, circle fangs (5 at r1.5 + 8 at r2.5); 8 s cycle; vanilla fangs skip allies.
+- Shaman Hut tech Evoker Vexes (800 gold, 120 s): Evokers auto-summon 3 vexes for 30 s, 60 s cooldown (RoN's autocast). The channel times and manual toggle/ability buttons are not copied.
+- Not verified in game: fang damage vs. balance, vex behaviour, AI use of the unit.

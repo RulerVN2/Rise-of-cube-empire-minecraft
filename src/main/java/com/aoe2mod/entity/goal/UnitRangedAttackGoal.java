@@ -167,30 +167,56 @@ public class UnitRangedAttackGoal extends Goal {
         for (int n = 0; n < volley; n++) shootOne(target, n);
     }
 
-    private int evokerCasts;
+    private long lastVexes = -100000L;
 
-    /** v814: RoN Evoker Fangs (line): a row of vanilla evoker fangs toward the target; the vanilla fangs skip the caster's allies. Evoker Vexes tech: every 3rd cast also calls 2 vexes. */
+    /**
+     * v814: RoN Evoker. Line fangs (10 fangs, 1.25 apart, delay k, range 10) or, when the target is within 3 blocks, circle fangs (5 at r1.5 + 8 at r2.5,
+     * as in RoN's EvokerUnit); fangs are placed on the floor under the line. Vanilla fangs skip the caster's allies.
+     * Evoker Vexes tech: auto-casts 3 vexes for 30 s (60 s cooldown) when an enemy is in range.
+     */
     private void castFangs(LivingEntity target) {
-        double dx = target.getX() - unit.getX(), dz = target.getZ() - unit.getZ();
-        double d = Math.sqrt(dx * dx + dz * dz);
-        if (d < 0.01D) return;
-        dx /= d; dz /= d;
-        float yaw = (float) (Math.atan2(dz, dx));
-        int n = (int) Math.min(12.0D, Math.ceil(d) + 1);
-        for (int i = 1; i <= n; i++)
-            unit.level().addFreshEntity(new net.minecraft.world.entity.projectile.EvokerFangs(unit.level(), unit.getX() + dx * i * 1.2D, target.getY(), unit.getZ() + dz * i * 1.2D, yaw, i / 2, unit));
+        double d2 = unit.distanceToSqr(target);
+        if (d2 <= 9.0D) {
+            for (int k = 0; k < 5; k++) { float a = k * (float) Math.PI * 0.4F; fang(unit.getX() + Math.cos(a) * 1.5D, unit.getZ() + Math.sin(a) * 1.5D, unit.getY(), unit.getY() + 1, a, 0); }
+            for (int k = 0; k < 8; k++) { float a = k * (float) Math.PI * 2.0F / 8.0F + 1.2566371F; fang(unit.getX() + Math.cos(a) * 2.5D, unit.getZ() + Math.sin(a) * 2.5D, unit.getY(), unit.getY() + 1, a, 3); }
+        } else {
+            double lo = Math.min(target.getBlockY(), unit.getY()), hi = Math.max(target.getBlockY(), unit.getY()) + 1.0D;
+            float a = (float) Math.atan2(target.getZ() - unit.getZ(), target.getX() - unit.getX());
+            for (int k = 0; k < 10; k++) { double r = 1.25D * (k + 1); fang(unit.getX() + Math.cos(a) * r, unit.getZ() + Math.sin(a) * r, lo, hi, a, k); }
+        }
         unit.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
-        if (unit.ownerHasTech("evoker_vexes") && ++evokerCasts % 3 == 0) {
-            for (int k = 0; k < 2; k++) {
+        long now = unit.level().getGameTime();
+        if (unit.ownerHasTech("evoker_vexes") && now - lastVexes >= 20L * 60) {
+            lastVexes = now;
+            for (int k = 0; k < 3; k++) {
                 net.minecraft.world.entity.monster.Vex v = net.minecraft.world.entity.EntityType.VEX.create(unit.level());
                 if (v == null) break;
-                v.moveTo(unit.getX() + (k == 0 ? 1 : -1), unit.getY() + 1.0D, unit.getZ(), unit.getYRot(), 0F);
+                v.moveTo(unit.getX() + (k - 1), unit.getY() + 1.0D, unit.getZ(), unit.getYRot(), 0F);
                 v.setOwner(unit);
                 v.setBoundOrigin(unit.blockPosition());
-                v.setLimitedLife(20 * 12);
+                v.setLimitedLife(20 * 30);
                 unit.level().addFreshEntity(v);
             }
         }
+    }
+
+    private void fang(double x, double z, double minY, double maxY, float yaw, int delay) {
+        net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(x, maxY, z);
+        double off = 0.0D;
+        boolean ok = false;
+        do {
+            net.minecraft.core.BlockPos below = bp.below();
+            if (unit.level().getBlockState(below).isFaceSturdy(unit.level(), below, net.minecraft.core.Direction.UP)) {
+                if (!unit.level().isEmptyBlock(bp)) {
+                    var shape = unit.level().getBlockState(bp).getCollisionShape(unit.level(), bp);
+                    if (!shape.isEmpty()) off = shape.max(net.minecraft.core.Direction.Axis.Y);
+                }
+                ok = true;
+                break;
+            }
+            bp = bp.below();
+        } while (bp.getY() >= Math.floor(minY) - 1);
+        if (ok) unit.level().addFreshEntity(new net.minecraft.world.entity.projectile.EvokerFangs(unit.level(), x, bp.getY() + off, z, yaw, delay, unit));
     }
 
     private void shootOne(LivingEntity target, int n) {
