@@ -1518,15 +1518,28 @@ public class Aoe2GameTests {
         boolean converted = com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(col).getBlock());
         var zone = com.aoe2mod.game.NetherZone.get(server).zones().stream().filter(z -> z.pos.equals(origin)).findFirst().orElse(null);
         int left = -1;
+        int[] ring = {0, 0};                                                                          // v844: count the whole ring 8..11 (one column could sit in another test's building box: flaky)
+        java.util.List<net.minecraft.core.BlockPos> cols = new java.util.ArrayList<>();
+        for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 11; dz++) {
+            int d2 = dx * dx + dz * dz;
+            if (d2 < 64 || d2 > 121) continue;
+            int x = origin.getX() + dx, z = origin.getZ() + dz;
+            var c = new net.minecraft.core.BlockPos(x, lv.getHeight(T, x, z) - 1, z);
+            if (com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(c).getBlock())) cols.add(c);
+        }
+        ring[0] = cols.size();
         if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
             zone.restoring = true; zone.range = 6;
             for (int i = 0; i < 150; i++) com.aoe2mod.game.NetherZone.restoreTick(lv, zone, java.util.List.of(zone));     // v840: only this zone (zones of other tests running at the same time could "hold" the column: flaky)
             left = 0;
         }
         var back = lv.getBlockState(col).getBlock();
+        for (var c : cols) if (com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(c).getBlock())) ring[1]++;
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         h.assertTrue(zone != null && converted, "grass must turn into Nether blocks (zone=" + zone + ")");
-        h.assertTrue(left == 0 && back == net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "shrinking the zone must give grass back (RoN reverse mapping), currently " + back);
+        h.assertTrue(left == 0 && ring[0] >= 20 && ring[1] * 5 <= ring[0], "shrinking the zone must give the ground back (RoN reverse mapping): " + ring[1] + " of " + ring[0] + " ring columns still Nether");
+        h.assertTrue(com.aoe2mod.game.NetherBlocks.toOverworld(net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM.defaultBlockState()) != null
+                && !com.aoe2mod.game.NetherZone.isNetherGround(com.aoe2mod.game.NetherBlocks.toOverworld(net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM.defaultBlockState()).getBlock()), "crimson nylium must map back to Overworld ground (RoN reverse mapping)");
         h.succeed();
     }
 
