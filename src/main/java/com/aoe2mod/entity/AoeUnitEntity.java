@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -137,7 +138,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public AoeUnitEntity(EntityType<? extends AoeUnitEntity> type, Level level) {
         super(type, level);
         this.unit = getUnit();
-        if (this.unit != null && (this.unit.id.startsWith("slime") || this.unit.id.equals("magma_cube"))) this.moveControl = new SlimeHopControl(this);   // v589: Slime nhảy thật như vanilla
+        if (this.unit != null && (this.unit.id.startsWith("slime") || this.unit.id.equals("magma_cube"))) {         // v824 RoN SlimeUnit: rolls when far from its target, hops when close
+            this.hopControl = new SlimeHopControl(this);
+            this.rollControl = new SlimeRollControl(this);
+            this.moveControl = this.rollControl;
+            this.setMaxUpStep(1.15F);
+        }   // v589: Slime nhảy thật như vanilla
         if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: không quân (Gyrodyne) bay lơ lửng
         this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
         this.setPersistenceRequired();
@@ -194,6 +200,100 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_ABIL, "");
         this.entityData.define(DATA_FUSE, 0);
         this.entityData.define(DATA_SLIME, 0);
+        this.entityData.define(DATA_HOPPING, false);
+    }
+
+    // ------------------------------------------------------------ v824: RoN SlimeUnit movement / squish / roll state
+    private static final EntityDataAccessor<Boolean> DATA_HOPPING = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.BOOLEAN);
+    private SlimeHopControl hopControl;
+    private SlimeRollControl rollControl;
+    public float squish, oSquish, targetSquish, rollAngle, oRollAngle;
+    private double prevRollX, prevRollZ;
+    private boolean slimeWasOnGround;
+
+    public boolean isHopping() { return this.entityData.get(DATA_HOPPING); }
+
+    /** Server: RoN picks jumping when the target is within 6 blocks and rolling otherwise. */
+    private void chooseSlimeMovement() {
+        if (hopControl == null || !onGround()) return;
+        LivingEntity t = getTarget();
+        boolean hop = t != null && t.isAlive() && distanceToSqr(t) < 36.0D;
+        if (hop != isHopping()) {
+            this.entityData.set(DATA_HOPPING, hop);
+            this.moveControl = hop ? hopControl : rollControl;
+        }
+    }
+
+    /** Both sides, before super.tick (as Slime.tick): squish eases to its target. */
+    private void slimeSquishStart() { squish += (targetSquish - squish) * 0.5F; oSquish = squish; }
+
+    /** Both sides, after super.tick: landing / take-off squish, roll angle (client), magma floor (server). */
+    private void slimeTickEnd() {
+        boolean magma = getUnit().id.equals("magma_cube");
+        if (onGround() && !slimeWasOnGround) {
+            if (level().isClientSide) landParticles(magma);
+            else {
+                playSound(magma ? SoundEvents.MAGMA_CUBE_SQUISH : SoundEvents.SLIME_SQUISH, 0.4F * slimeSize(), 0.7F + random.nextFloat() * 0.2F);
+                if (magma) createMagma();
+            }
+            targetSquish = -0.5F;
+        } else if (!onGround() && slimeWasOnGround) targetSquish = 1.0F;
+        slimeWasOnGround = onGround();
+        targetSquish *= 0.9F;
+        if (level().isClientSide) handleRoll(magma);
+        else if (magma && tickCount % 20 == 0) createMagma();
+        if (!level().isClientSide && tickCount % 5 == 0) chooseSlimeMovement();
+        if (isInWater() || isInLava()) setDeltaMovement(getDeltaMovement().x, 0.25D, getDeltaMovement().z);      // RoN: slimes float
+    }
+
+    private void landParticles(boolean magma) {
+        int n = slimeSize();
+        for (int j = 0; j < n * 8; j++) {
+            float f = random.nextFloat() * 6.2831855F, f1 = random.nextFloat() * 0.5F + 0.5F;
+            level().addParticle(magma ? net.minecraft.core.particles.ParticleTypes.FLAME : net.minecraft.core.particles.ParticleTypes.ITEM_SLIME,
+                    getX() + Mth.sin(f) * n * 0.5F * f1, getY(), getZ() + Mth.cos(f) * n * 0.5F * f1, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    /** RoN SlimeUnit.handleRoll: the body turns a quarter per ~3 blocks moved, settling on the nearest quarter at rest (client only, for the renderer). */
+    private void handleRoll(boolean magma) {
+        double dx = getX() - prevRollX, dz = getZ() - prevRollZ;
+        double moved = Math.sqrt(dx * dx + dz * dz);
+        prevRollX = getX(); prevRollZ = getZ();
+        oRollAngle = rollAngle;
+        if (magma && isHopping()) {                                                   // RoN MagmaCubeUnit: while hopping it settles upright (multiples of 180)
+            float diff = Math.round(rollAngle / 180.0F) * 180.0F - rollAngle;
+            rollAngle += Math.signum(diff) * Math.min(Math.abs(diff), 12.0F);
+        } else {
+            boolean moving = moved > 0.005D;
+            float target = moving ? ((float) Math.floor(rollAngle / 90.0F) + 1.0F) * 90.0F : Math.round(rollAngle / 90.0F) * 90.0F;
+            float maxStep = moving ? (float) (moved * (isHopping() ? 44.0F : 33.0F)) : 12.0F;
+            float diff = target - rollAngle;
+            rollAngle += Math.signum(diff) * Math.min(Math.abs(diff), maxStep);
+        }
+        if (rollAngle >= 360.0F) { rollAngle -= 360.0F; oRollAngle -= 360.0F; }
+    }
+
+    /** RoN MagmaCubeUnit.createMagma: a size 4+ cube with Cube Magma leaves a floor of walkable magma (1 / 5 / 9 / 13 / 21 blocks by size) on natural ground for 5 seconds. */
+    private void createMagma() {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || slimeSize() < 4 || !ownerHasTech("cube_magma")) return;
+        BlockPos on = getOnPos();
+        int s = slimeSize();
+        java.util.List<BlockPos> ps = new java.util.ArrayList<>();
+        ps.add(on);
+        if (s >= 3) { ps.add(on.north()); ps.add(on.east()); ps.add(on.south()); ps.add(on.west()); }
+        if (s >= 4) { ps.add(on.north().east()); ps.add(on.south().west()); ps.add(on.north().west()); ps.add(on.south().east()); }
+        if (s >= 5) { ps.add(on.north(2)); ps.add(on.south(2)); ps.add(on.east(2)); ps.add(on.west(2)); }
+        if (s >= 6) {
+            ps.add(on.north(2).east()); ps.add(on.south(2).east()); ps.add(on.north(2).west()); ps.add(on.south(2).west());
+            ps.add(on.east(2).south()); ps.add(on.west(2).south()); ps.add(on.east(2).north()); ps.add(on.west(2).north());
+        }
+        for (BlockPos p : ps) {
+            var st = sl.getBlockState(p);
+            boolean natural = st.is(net.minecraft.tags.BlockTags.DIRT) || st.is(net.minecraft.tags.BlockTags.SAND) || st.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                    || st.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER) || st.is(net.minecraft.world.level.block.Blocks.GRAVEL) || st.is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
+            if (natural) com.aoe2mod.ability.TempBlocks.addReplacing(sl, p, com.aoe2mod.registry.ModBlocks.WALKABLE_MAGMA.get().defaultBlockState(), 100);   // buildings are not made of these, so they are never replaced
+        }
     }
 
     // ------------------------------------------------------------ v733: Slime kiểu RoN (SlimeUnit): cỡ 1..6, máu / sát thương / hitbox theo cỡ
@@ -1217,7 +1317,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** Kỵ binh: thân người quay cùng hướng con ngựa (nếu không sẽ ngồi lệch ngang). */
     @Override
     public void tick() {
+        if (isSizedSlime()) slimeSquishStart();
         super.tick();
+        if (isSizedSlime()) slimeTickEnd();
         com.aoe2mod.game.MilitiaConversion.tick(this);
         if (!level().isClientSide && tickCount > 200 && getUnit().id.equals("silverfish")) { discard(); return; }      // v815 RoN: silverfish live 10 s
         if (!level().isClientSide) com.aoe2mod.ability.UnitAbilities.tick(this);                                     // v815 RoN abilities (cooldowns, autocast, wither cloud)

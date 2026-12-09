@@ -12,6 +12,13 @@ public class MagmaCubeUnitModel extends EntityModel<AoeUnitEntity> {
 
     public MagmaCubeUnitModel(ModelPart root) { this.root = root; }
 
+    /** v824: as vanilla LavaSlimeModel.prepareMobModel: the body slices spread out with the squish. */
+    @Override
+    public void prepareMobModel(AoeUnitEntity e, float limbSwing, float limbSwingAmount, float partialTick) {
+        float f = Math.max(0.0F, net.minecraft.util.Mth.lerp(partialTick, e.oSquish, e.squish));
+        for (int i = 0; i < 8; i++) if (root.hasChild("cube" + i)) root.getChild("cube" + i).y = -(4 - i) * f * 1.7F;
+    }
+
     @Override
     public void setupAnim(AoeUnitEntity e, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) { }
 

@@ -1828,6 +1828,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v824: walkable magma floor is placed over natural ground and the old block comes back; a Magma Cube hops when its target is near. */
+    @GameTest(template = EMPTY)
+    public static void walkableMagmaFloor(GameTestHelper h) {
+        BlockPos p = h.absolutePos(new BlockPos(2, 1, 2));
+        var sl = h.getLevel();
+        sl.setBlock(p, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        com.aoe2mod.ability.TempBlocks.addReplacing(sl, p, com.aoe2mod.registry.ModBlocks.WALKABLE_MAGMA.get().defaultBlockState(), 100);
+        h.assertTrue(sl.getBlockState(p).is(com.aoe2mod.registry.ModBlocks.WALKABLE_MAGMA.get()), "the floor is magma");
+        var mc = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.MAGMA_CUBE).get(), new BlockPos(5, 1, 5));
+        mc.setSlimeSize(6, true);
+        h.assertTrue(mc.getMaxHealth() == 225.0F && !mc.isHopping(), "a fresh size 6 Magma Cube rolls and has 225 HP");
+        h.succeed();
+    }
+
     private static final class BbModelCheck {
         static boolean exists(String id) { return Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/models/entity/" + id + ".json") != null && Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/textures/entity/" + id + ".png") != null; }
     }

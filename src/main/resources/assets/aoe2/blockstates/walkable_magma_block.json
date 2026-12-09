@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "aoe2:block/walkable_magma_block" }
+  }
+}

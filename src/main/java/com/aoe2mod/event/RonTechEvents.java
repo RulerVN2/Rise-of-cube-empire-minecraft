@@ -59,11 +59,6 @@ public final class RonTechEvents {
         if (u.equals("flittermass_swarm")) a.heal((float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5F);      // v818 Siphon: heals half of the damage it deals
         if (u.equals("witherborn")) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));        // v815 RoN Witherborn: hits wither
         if (u.equals("magma_cube") && a.slimeSize() >= 2) target.setRemainingFireTicks(40 * a.slimeSize());      // v823 RoN MagmaCubeUnit.doHurtTarget: burns 40 ticks per size
-        if (u.equals("magma_cube") && a.slimeSize() >= 4 && a.ownerHasTech("cube_magma")) {                  // Cube Magma (RoN: only size 4+): scorches enemies around the target                  // Cube Magma: đốt kẻ địch quanh chỗ nó nhảy xuống
-            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D)))
-                if (e == target || foe(a, owner, e)) e.setSecondsOnFire(3);
-            sl.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 0.2D, target.getZ(), 12, 0.8D, 0.1D, 0.8D, 0.02D);
-        }
     }
 
     @SubscribeEvent

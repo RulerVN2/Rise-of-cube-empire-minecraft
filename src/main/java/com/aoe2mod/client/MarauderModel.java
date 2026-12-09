@@ -21,7 +21,7 @@ import java.util.WeakHashMap;
 
 /**
  * v823: the Marauder model and animations of Reign of Nether (GPL-3.0, SoLegendary; Blockbench export, class MarauderModel + MarauderAnimations),
- * restored as in RoN: idle / walk / run (Bloodlust) / slam attack / swing attack (the big hit, every third attack). RoN's pose blending between clips is left out.
+ * restored as in RoN: idle / walk / run (Bloodlust) / slam attack / swing attack (the big hit, every third attack).
  */
 public class MarauderModel<T extends Entity> extends HierarchicalModel<T> {
 	// This layer location is baked in MarauderRenderer
@@ -158,7 +158,7 @@ public class MarauderModel<T extends Entity> extends HierarchicalModel<T> {
 	private static final Vector3f CACHE = new Vector3f();
 
 	/** Client-only attack state of one unit (the model instance is shared by every Marauder). */
-	private static final class St { boolean wasSwinging; float attackStart = -1000F; float offset; float speed = 1.2F; float len; AnimationDefinition def; int swings; }
+	private static final class St { float[] lastPose, from; AnimationDefinition lastSource; float blendStart; boolean blending; boolean wasSwinging; float attackStart = -1000F; float offset; float speed = 1.2F; float len; AnimationDefinition def; int swings; }
 	private final WeakHashMap<Entity, St> states = new WeakHashMap<>();
 
 	@Override
@@ -179,14 +179,59 @@ public class MarauderModel<T extends Entity> extends HierarchicalModel<T> {
 		}
 		st.wasSwinging = swinging;
 		float speed = (float) m.getAttributeValue(Attributes.MOVEMENT_SPEED) * 10.0F;
+		AnimationDefinition source;
 		if (st.def != null && ageInTicks - st.attackStart >= 0.0F && ageInTicks - st.attackStart < st.len) {
 			long ms = (long) ((st.offset + (ageInTicks - st.attackStart) / 20.0F * st.speed) * 1000.0F);
 			KeyframeAnimations.animate(this, st.def, ms, 1.0F, CACHE);
+			source = st.def;
 		} else if (limbSwingAmount > 0.001F && !entity.isInWaterOrBubble()) {
 			float s = lust ? speed * 0.4F : speed;
 			KeyframeAnimations.animate(this, lust ? MarauderAnimations.RUN : MarauderAnimations.WALK, (long) (limbSwing * 50.0F * s), Math.min(limbSwingAmount * s, 1.0F), CACHE);
+			source = lust ? MarauderAnimations.RUN : MarauderAnimations.WALK;
 		} else {
 			KeyframeAnimations.animate(this, MarauderAnimations.IDLE, (long) (ageInTicks / 20.0F * 1000.0F), 1.0F, CACHE);
+			source = MarauderAnimations.IDLE;
+		}
+		finishPose(st, source, ageInTicks);
+	}
+
+	// ---- RoN KeyframeHierarchicalModel.finishPose: animations are offsets from the default pose, so changing clip crossfades from the last rendered pose (8 ticks, a third of that into the attacks)
+	private static final int BLEND_TICKS = 8, FLOATS = 9;
+
+	private void finishPose(St st, AnimationDefinition source, float ageInTicks) {
+		java.util.List<ModelPart> parts = this.root().getAllParts().toList();
+		int size = parts.size() * FLOATS;
+		if (st.lastPose == null || st.lastPose.length != size) {
+			st.lastPose = new float[size]; st.from = new float[size]; st.lastSource = source; st.blending = false;
+			capture(parts, st.lastPose);
+			return;
+		}
+		if (source != st.lastSource) {
+			System.arraycopy(st.lastPose, 0, st.from, 0, size);
+			st.blendStart = ageInTicks; st.blending = true; st.lastSource = source;
+		}
+		if (st.blending) {
+			int ticks = source != null && !source.looping() ? Math.max(1, BLEND_TICKS / 3) : BLEND_TICKS;
+			float t = (ageInTicks - st.blendStart) / ticks;
+			if (t >= 1.0F || t < 0.0F) st.blending = false;
+			else blend(parts, st.from, t * t * (3.0F - 2.0F * t));
+		}
+		capture(parts, st.lastPose);
+	}
+
+	private static void capture(java.util.List<ModelPart> parts, float[] out) {
+		for (int i = 0; i < parts.size(); i++) {
+			ModelPart p = parts.get(i); int o = i * FLOATS;
+			out[o] = p.x; out[o + 1] = p.y; out[o + 2] = p.z; out[o + 3] = p.xRot; out[o + 4] = p.yRot; out[o + 5] = p.zRot; out[o + 6] = p.xScale; out[o + 7] = p.yScale; out[o + 8] = p.zScale;
+		}
+	}
+
+	private static void blend(java.util.List<ModelPart> parts, float[] from, float a) {
+		for (int i = 0; i < parts.size(); i++) {
+			ModelPart p = parts.get(i); int o = i * FLOATS;
+			p.x = net.minecraft.util.Mth.lerp(a, from[o], p.x); p.y = net.minecraft.util.Mth.lerp(a, from[o + 1], p.y); p.z = net.minecraft.util.Mth.lerp(a, from[o + 2], p.z);
+			p.xRot = net.minecraft.util.Mth.lerp(a, from[o + 3], p.xRot); p.yRot = net.minecraft.util.Mth.lerp(a, from[o + 4], p.yRot); p.zRot = net.minecraft.util.Mth.lerp(a, from[o + 5], p.zRot);
+			p.xScale = net.minecraft.util.Mth.lerp(a, from[o + 6], p.xScale); p.yScale = net.minecraft.util.Mth.lerp(a, from[o + 7], p.yScale); p.zScale = net.minecraft.util.Mth.lerp(a, from[o + 8], p.zScale);
 		}
 	}
 

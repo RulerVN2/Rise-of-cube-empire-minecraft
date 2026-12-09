@@ -46,6 +46,9 @@ public class ModBlocks {
         }
     }
 
+    /** v824: RoN walkable magma floor left by big Magma Cubes (no item). */
+    public static final RegistryObject<Block> WALKABLE_MAGMA = BLOCKS.register("walkable_magma_block",
+            () -> new com.aoe2mod.block.WalkableMagmaBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)));
     public static final RegistryObject<Block> CONSTRUCTION_SITE = BLOCKS.register("construction_site",
             () -> new com.aoe2mod.block.ConstructionSiteBlock(BlockBehaviour.Properties.of()
                     .strength(0.5F).sound(SoundType.SCAFFOLDING).noLootTable().noOcclusion()));

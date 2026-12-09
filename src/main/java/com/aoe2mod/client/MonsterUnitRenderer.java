@@ -101,14 +101,16 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             float xz = (1.0F + f * 0.4F) * w, y = (1.0F + f * 0.1F) / w;
             pose.scale(xz, y, xz);
         }
-        if (id.startsWith("slime") || id.equals("magma_cube")) {                  // v589: nén / giãn theo vận tốc nhảy thật (Slime di chuyển bằng SlimeHopControl)
-            float dy = Mth.clamp((float) e.getDeltaMovement().y, -0.5F, 0.5F);
-            float stretch = 1.0F + dy * 0.6F, wide = 1.0F - dy * 0.3F;
-            if (e.onGround() && Math.abs(dy) < 0.05F) { stretch = 1.0F; wide = 1.0F; }
-            pose.translate(0.0F, 0.001F, 0.0F);
-            pose.scale(wide, stretch, wide);
-        }
         if (RtsCamera.active) s *= 1.2F;                                          // RTS: to hơn chút như lính khác
+        if (e.isSizedSlime()) {                                                   // v824 RoN SlimeUnitRenderer.scale: squish from the landing / take-off state
+            pose.scale(0.999F, 0.999F, 0.999F);
+            pose.translate(0.0F, 0.001F, 0.0F);
+            float size = e.slimeSize();
+            float q = Mth.lerp(partialTick, e.oSquish, e.squish) / (size * 0.5F + 1.0F);
+            float w = 1.0F / (q + 1.0F);
+            pose.scale(w * s, 1.0F / w * s, w * s);
+            return;
+        }
         pose.scale(s, s, s);
     }
 
@@ -119,6 +121,18 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     protected float getWhiteOverlayProgress(AoeUnitEntity e, float partialTick) { return 0.0F; }
+
+    /** v824 RoN SlimeUnitRenderer.setupRotations: the body rolls about X around its middle. */
+    @Override
+    protected void setupRotations(AoeUnitEntity e, PoseStack pose, float ageInTicks, float yaw, float partialTick) {
+        super.setupRotations(e, pose, ageInTicks, yaw, partialTick);
+        if (!e.isSizedSlime()) return;
+        float roll = Mth.lerp(partialTick, e.oRollAngle, e.rollAngle);
+        float half = e.getBbHeight() / 2.0F;
+        pose.translate(0.0F, half, 0.0F);
+        pose.mulPose(com.mojang.math.Axis.XN.rotationDegrees(roll));
+        pose.translate(0.0F, -half, 0.0F);
+    }
 
     @Override
     protected float getFlipDegrees(AoeUnitEntity e) { return id.contains("spider") ? 180.0F : 90.0F; }
