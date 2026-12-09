@@ -172,7 +172,9 @@ public final class UnitStats {
     /** v620: mô tả + nguồn (credit) của công trình, hiện trong tooltip menu xây. */
     public static List<Component> buildingInfo(String id) {
         List<Component> out = new ArrayList<>();
-        if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.desc." + id)) wrap(out, Component.translatable("building.aoe2.desc." + id).withStyle(ChatFormatting.WHITE), 190);
+        String civKey = "building.aoe2.desc." + id + "." + com.aoe2mod.tech.ClientTech.civ;      // v843: faction-specific text first (The Horde's Mausoleum, Stronghold...), so factions do not read each other's notes
+        String key = net.minecraft.client.resources.language.I18n.exists(civKey) ? civKey : "building.aoe2.desc." + id;
+        if (net.minecraft.client.resources.language.I18n.exists(key)) wrap(out, Component.translatable(key).withStyle(ChatFormatting.WHITE), 190);
         if (!out.isEmpty() && net.minecraft.client.resources.language.I18n.exists("building.aoe2.credit." + id)) out.add(ScrollTip.DIV);
         if (net.minecraft.client.resources.language.I18n.exists("building.aoe2.credit." + id)) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable("building.aoe2.credit." + id)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);
         return out;

@@ -132,7 +132,7 @@ public class CommandScreen extends Screen {
         return switch (b) {
             case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");      // v595: tháp gộp 1 ô, chỉ hiện bản của bậc đã nghiên cứu
             case GUARD_TOWER -> !ClientTech.techs.contains("guard_tower") || ClientTech.techs.contains("keep");
-            case KEEP -> !ClientTech.techs.contains("keep");
+            case KEEP -> !"horde".equals(ClientTech.civ) && !ClientTech.techs.contains("keep");     // v843: The Horde Stronghold is a normal building (needs a Laboratory), not a tower upgrade
             case STONE_WALL -> ClientTech.techs.contains("fortified_wall");
             default -> false;
         };

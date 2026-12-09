@@ -3659,3 +3659,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The Tech tree tab used a fixed AoE2 list (Town Center, Barracks, Stable, Siege Workshop, Market, Blacksmith, University), so the Nether showed only Central Portal and Stable, The Horde missed Crypt / Witch Hut / Slimeweb Lair / Stronghold, and the Villager showed a Market it cannot build.
 - Now it lists every building the selected faction can build that trains or researches something, main building first, in building order, with that faction's building names.
 - To check: open Civ info > Tech tree for each of the 4 factions; Nether shows its portals, Fortress, Bastion, etc.; no Market for anyone.
+
+## v844 - Horde Stronghold in the build menu, no red cliff lines, faction descriptions
+
+- The Horde Stronghold was hidden in the build menu (it was still treated as the old Keep tower upgrade that needed the removed "keep" tech). It now shows for The Horde (needs a Laboratory).
+- The thin red cliff lines (v742 `CliffMarker`, drawn where the ground drops 4+ blocks, e.g. around flattened start areas) are turned off: RoN has no such marker and it looked like a bug at new game.
+- Building descriptions: a faction can have its own text (`building.aoe2.desc.<id>.<faction>`), so factions no longer read each other's notes. The Horde got its own Mausoleum, Graveyard, Bone Pit, Blight Forge, Laboratory, Stronghold texts; the shared texts lost the "Horde: ..." parts.
+- Removed leftover AoE2 words from descriptions: "advances the Age", "Age 1 / Age 2", "food / farms", "stone" for workers, the old "Archery Range, Castle, Dock" military tip.
+- To check: The Horde build menu shows the Stronghold; hover buildings of each faction and read their descriptions; no red lines at new game.

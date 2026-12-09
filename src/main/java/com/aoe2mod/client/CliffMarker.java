@@ -26,6 +26,9 @@ import java.util.List;
 public final class CliffMarker {
     private CliffMarker() {}
 
+    /** v843: off. RoN has no cliff marker, and the red line around flattened start areas looked like a bug. */
+    public static boolean ENABLED = false;
+
     private static final int RADIUS = 48, MIN_DROP = 4, MAX_EDGES = 4000;
     private static final float W = 0.14F;                       // bề rộng vạch
     private static final List<int[]> EDGES = new ArrayList<>();   // {x, y, z, hướng 0..3}
@@ -66,7 +69,7 @@ public final class CliffMarker {
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        if (!ENABLED || event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
         if (!RtsCamera.active || mc.level == null || mc.isPaused()) return;
         long now = System.currentTimeMillis();
