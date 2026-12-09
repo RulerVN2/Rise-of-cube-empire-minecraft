@@ -3586,3 +3586,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Log review: no crash. The `java.lang.Throwable: who called exit` trace is a deliberate debug trace, and the "Object did not get ID it asked for" lines are normal Forge registry warnings in dev.
 - Still to look at: `zombie_brute` armour item models have missing textures (warning only); the red X marker seen on the grass while placing the Town Center (the chip border was green, so the spot was valid).
 - To check: start a Custom map, pick the Town Center, the chip says FREE; marauder / strider eggs show an icon in the creative tab.
+
+## v834 - Portrait framing, RoN command icons, bigger Boomhand Gunner (from owner's screenshots)
+
+- Portrait frame: Bonecrack Crawler and Baby Hoglin showed only a sliver at the bottom of the portrait (their hitbox eye height is much higher than the visible model). Added visible-eye heights (and a bit of zoom for Baby Hoglin) in `UnitPortrait`. These numbers are estimates made without seeing the result: please send a new screenshot to fine-tune.
+- Command icons copied from RoN (GPL-3.0, see `CREDITS.md`): Stop (barrier), Repair (shovel), Detonate (creeper_explode). The button frames were already RoN's `icon_frame`.
+- Boomhand Gunner: model scale 1.0 -> 1.7, hitbox 0.7x1.9 -> 1.0x2.6.
+- Slime / Magma Cube: the size math is the same as RoN's (size 2 = hitbox 1.04, model scaled by size, plus this mod's x1.2 in RTS view). Nothing changed here; need an example of how RoN looks to compare.
+- To check: Crawler and Baby Hoglin portraits are framed on the body; Stop / Repair / Detonate buttons show RoN icons; Boomhand Gunner is clearly bigger.

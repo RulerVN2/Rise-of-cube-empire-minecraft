@@ -294,6 +294,8 @@ public final class UnitPortrait {
             case "llama" -> 1.7765F * 1.1F;             // Llama cao 1,87, eye 0,95 x cao; renderer phóng 1,1
             case "camel_rider" -> 2.275F;               // Camel cao 2,375
             case "iron_golem" -> 2.295F;                // cao 2,7
+            case "bonecrack_crawler" -> 0.7F;           // v834: thân thấp (hitbox cao 1,4 nhưng mô hình chỉ ~0,8): mắt thật ở ~0,7 để không bị kéo xuống đáy khung
+            case "baby_hoglin" -> 0.33F;                // v834: hitbox 0,7 nhưng renderer thu 0,5
             case "wither_skeleton" -> 2.1F;             // cao 2,4
             default -> e.getEyeHeight();
         };
@@ -307,6 +309,7 @@ public final class UnitPortrait {
             case "cave_spider" -> new int[]{9, -11};                           // CaveSpider
             case "slime", "slime_small", "magma_cube" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: theo cỡ
             case "wolf" -> new int[]{12, 0};                                   // Wolf
+            case "baby_hoglin" -> new int[]{0, 14};                            // v834: nhỏ nên phóng thêm cho đầy khung
             case "phantom" -> new int[]{20, 0};                                // Phantom
             case "blaze" -> new int[]{-10, -5};                                // Blaze
             case "ghast" -> new int[]{-118, -37};                              // Ghast

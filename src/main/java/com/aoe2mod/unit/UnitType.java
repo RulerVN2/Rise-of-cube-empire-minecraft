@@ -56,7 +56,7 @@ public enum UnitType {
     SILVERFISH("silverfish", "", null, "", Style.NONE, 4D, 0.25D, 0, 0D, 0F, 0F, 0x6E6E6E, 0xE8E4D4, false, "", 0.4F, 0.3F, 0, 0, 0F, 0F, 0F, "monster"),
     BABY_HOGLIN("baby_hoglin", "", null, "", Style.NONE, 9D, 0.33D, 0, 0.5D, 0F, 0F, 0x8A5A3A, 0xE8E4D4, false, "", 0.65F, 0.7F, 0, 0, 0F, 0F, 0F, "scout"),
     WITHERBORN("witherborn", "minecraft:stone_sword", null, "", Style.NONE, 51D, 0.28D, 0, 0D, 0F, 0F, 0x2A2A2A, 0xE8E4D4, false, "", 0.8F, 2.8F, 0, 0, 0F, 0F, 0F, "infantry", "hero"),
-    BOOMHAND_GUNNER("boomhand_gunner", "", null, "", Style.CANNON, 48D, 0.27D, 90, 10.0D, 3.4F, 5F, 0x6B4A2A, 0xD08A2A, false, "", 0.7F, 1.9F, 0, 0, 0F, 0F, 0F, "cannoneer"),     // v820: Villager Castle (max 3); model by @yair (CC BY)
+    BOOMHAND_GUNNER("boomhand_gunner", "", null, "", Style.CANNON, 48D, 0.27D, 90, 10.0D, 3.4F, 5F, 0x6B4A2A, 0xD08A2A, false, "", 1.0F, 2.6F, 0, 0, 0F, 0F, 0F, "cannoneer"),     // v820: Villager Castle (max 3); model by @yair (CC BY)
     BONECRACK_CRAWLER("bonecrack_crawler", "", null, "", Style.NONE, 34D, 0.35D, 0, 0D, 0F, 0F, 0xB8B0A0, 0xE8E4D4, false, "", 1.2F, 1.4F, 0, 0, 0F, 0F, 0F, "infantry"),     // v818: model by @yair (CC BY)
     FLITTERMASS_SWARM("flittermass_swarm", "", null, "", Style.NONE, 45D, 0.24D, 0, 0D, 0F, 0F, 0x3A3446, 0xE8E4D4, false, "", 1.3F, 2.0F, 0, 0, 0F, 0F, 0F, "infantry"),   // v818: model by @yair (CC BY)
     ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.9F, 2.5F, 0, 0, 0F, 0F, 0F, "infantry"),
