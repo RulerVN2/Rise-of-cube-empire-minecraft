@@ -3653,3 +3653,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Old brown AoE2-style boxes replaced by RoN frames: the training / research grid cells, the building picture box, the stat boxes and the unit portrait background.
 - Building panel title is only the building name (no "- Train / Research").
 - To check: queue something in two buildings: the queue box sits under the wood / gold / population rows; the grid buttons and boxes have the grey RoN frame; the title fits.
+
+## v843 - Faction info: tech tree lists the faction's own buildings
+
+- The Tech tree tab used a fixed AoE2 list (Town Center, Barracks, Stable, Siege Workshop, Market, Blacksmith, University), so the Nether showed only Central Portal and Stable, The Horde missed Crypt / Witch Hut / Slimeweb Lair / Stronghold, and the Villager showed a Market it cannot build.
+- Now it lists every building the selected faction can build that trains or researches something, main building first, in building order, with that faction's building names.
+- To check: open Civ info > Tech tree for each of the 4 factions; Nether shows its portals, Fortress, Bastion, etc.; no Market for anyone.

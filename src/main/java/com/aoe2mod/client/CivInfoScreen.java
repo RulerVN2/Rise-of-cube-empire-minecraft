@@ -1,5 +1,6 @@
 package com.aoe2mod.client;
 
+import com.aoe2mod.building.Building;
 import com.aoe2mod.civ.Civ;
 import com.aoe2mod.economy.AreaKind;
 import com.aoe2mod.economy.TrainRecipe;
@@ -106,7 +107,14 @@ public class CivInfoScreen extends Screen {
 
     private void buildRows() {
         rows.clear();
-        for (AreaKind k : KINDS) {
+        Set<AreaKind> done = new java.util.HashSet<>();
+        Building tc = Building.townCenterFor(civ != null ? civ : Civ.byId(ClientTech.civ));
+        List<Building> order = new ArrayList<>();
+        order.add(tc);
+        for (Building b : Building.values()) if (b != tc) order.add(b);
+        for (Building bd : order) {                         // v842: every building THIS faction can build (Nether portals, Horde Crypt / Witch Hut / Stronghold...), not a fixed AoE2 list
+            AreaKind k = bd.core;
+            if (!has(bd.id) || !done.add(k) || !TrainRecipe.usable(k)) continue;
             List<Cell> items = new ArrayList<>();
             Set<String> seen = new LinkedHashSet<>();
             String cid = civ != null ? civ.id : ClientTech.civ;
@@ -120,7 +128,7 @@ public class CivInfoScreen extends Screen {
                 if (t.isUpgrade() && UnitStatsHasIcon(t.to())) items.add(new Cell(t.to(), Component.translatable("entity.aoe2." + t.to()), true, false));
                 else items.add(new Cell("tech/" + t.id(), Component.translatable("tech.aoe2." + t.id()), true, false));
             }
-            if (!items.isEmpty()) rows.add(new Row(buildingId(k), items));
+            if (!items.isEmpty()) rows.add(new Row(bd.id, items));
         }
     }
 
