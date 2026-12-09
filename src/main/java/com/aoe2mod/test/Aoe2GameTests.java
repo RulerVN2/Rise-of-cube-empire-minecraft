@@ -1480,7 +1480,7 @@ public class Aoe2GameTests {
         com.aoe2mod.game.GloomZone.removeAt(server, origin);
         lv.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         h.assertTrue(opened, "a Central Portal built as the starting point must open a Nether zone");
-        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS == 6 && com.aoe2mod.game.NetherZone.MAX_RADIUS == 30 && com.aoe2mod.game.NetherZone.STEP_TICKS == 5 && com.aoe2mod.game.NetherZone.maxRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 20 && com.aoe2mod.game.NetherZone.startRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 3, "zone numbers must match Reign of Nether (v825)");
+        h.assertTrue(com.aoe2mod.game.NetherZone.MIN_RADIUS == 24 && com.aoe2mod.game.NetherZone.MAX_RADIUS == 40 && com.aoe2mod.game.NetherZone.STEP_TICKS == 5 && com.aoe2mod.game.NetherZone.maxRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 32 && com.aoe2mod.game.NetherZone.startRange(com.aoe2mod.building.Building.PORTAL_MILITARY) == 12, "zone ranges (v825: RoN mechanism, mod ranges)");
         h.assertTrue(converted, "sand must become soul sand (converted " + n + " blocks, checked block is " + lv.getBlockState(col) + ")");
         h.assertTrue("nether_zone".equals(ruleBefore), "must not be buildable before the ground has turned to Nether: " + ruleBefore);
         h.assertTrue(ruleIn == null, "Military Portal 34 blocks from the core must be buildable once the ground is Nether: " + ruleIn);

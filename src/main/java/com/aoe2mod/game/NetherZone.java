@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v825: vùng Nether theo ĐÚNG cơ chế NetherZone của Reign of Nether (phe Piglin): mỗi 5 tick bán kính +0,1 (Central Portal 6 -> 30, công trình khác 3 -> 20),
+ * v825: vùng Nether theo ĐÚNG cơ chế NetherZone của Reign of Nether (phe Piglin): mỗi 5 tick bán kính +0,1 (tầm của mod: Central Portal 24 -> 40, công trình khác 12 -> 32; RoN là 6 -> 30 và 3 -> 20),
  * quét khối 3D (ngang +-range, đứng +-range/2), mỗi khối đổi với xác suất (1 - d^2/max^2)/10, nước sát >= 3 obsidian đổi chắc chắn, bỏ qua khối trong công trình,
  * cây cỏ phía trên đổi theo, giữ mức chảy khi nước <-> dung nham; tới tầm tối đa còn quét thêm 60 lần. Công trình bị phá (hoặc tắt luật aoe2DoNetherConversion)
  * thì vùng co lại 0,05 mỗi nhịp, trả khối về Overworld (10% mỗi khối ngoài tầm + 5, bỏ qua khối thuộc vùng khác còn đang lan), xong sau 60 lần quét thêm.
@@ -33,7 +33,7 @@ import java.util.UUID;
  */
 public class NetherZone extends SavedData {
     private static final String NAME = "aoe2_nether_zone";
-    public static final int MIN_RADIUS = 6, MAX_RADIUS = 30, STEP_TICKS = 5, MAX_CONVERTS_AFTER_CONSTANT_RANGE = 60;   // v825: số của RoN CentralPortal (6 -> 30)
+    public static final int MIN_RADIUS = 24, MAX_RADIUS = 40, STEP_TICKS = 5, MAX_CONVERTS_AFTER_CONSTANT_RANGE = 60;   // tầm của mod giữ nguyên (RoN: 6 -> 30): AI / người chơi cần chỗ xây ngay
     public static final double GROW_PER_STEP = 0.1D, SHRINK_PER_STEP = 0.05D, MIN_NETHER_PERCENT = 0.8D;
 
     /** v825: luật tắt / bật lan Nether (như doNetherConversion của RoN): /gamerule aoe2DoNetherConversion false thì mọi vùng co lại. */
@@ -108,8 +108,8 @@ public class NetherZone extends SavedData {
         return b == Building.CENTRAL_PORTAL || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE || b == Building.PORTAL_BASIC || b == Building.PORTAL || b == Building.HOGLIN_STABLE
                 || b == Building.BASTION || b == Building.WITHER_SHRINE || b == Building.BASALT_SPRINGS || b == Building.FLAME_SPIRE || b == Building.NETHER_HOUSE || b == Building.DARK_TOWER;
     }
-    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 3; }   // v825: như RoN: Central Portal 6, công trình khác 3
-    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 20; }   // v825: như RoN: Central Portal 30, công trình khác 20
+    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 12; }   // tầm của mod (RoN: 6 / 3)
+    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 32; }   // tầm của mod (RoN: 30 / 20)
 
     /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính MIN_RADIUS. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner) { register(level, pos, owner, Building.CENTRAL_PORTAL); }
