@@ -87,7 +87,6 @@ public class ClientModEvents {
             else if (unit.id.equals("airship")) event.registerEntityRenderer(type.get(), AirshipRenderer::new);          // v613: không quân Illager
             else if (unit.id.equals("gyrodyne")) event.registerEntityRenderer(type.get(), GyrodyneRenderer::new);         // v605: không quân Human
             else if (unit.id.equals("corpse_wagon")) event.registerEntityRenderer(type.get(), GraveHaulerRenderer::new);   // v773: Grave Hauler (CC BY, @yair), thay model cũ
-            else if (unit.id.equals("zombie_brute")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new ChainhookBruteModel(), "chainhook_brute", 0.8F, 1.0F, false));   // v792: Chainhook Brute (CC BY, @yair)
             else if (unit.id.equals("marauder")) event.registerEntityRenderer(type.get(), MarauderRenderer::new);   // v823: RoN Marauder model
             else if (unit.id.equals("boomhand_gunner")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new BoomhandGunnerModel(), "boomhand_gunner", 1.7F, 0.9F, true));   // v820: Boomhand Gunner (CC BY, @yair)
             else if (unit.id.equals("bonecrack_crawler")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new BonecrackCrawlerModel(), "bonecrack_crawler", 1.0F, 0.9F, false));   // v818: Bonecrack Crawler (CC BY, @yair)

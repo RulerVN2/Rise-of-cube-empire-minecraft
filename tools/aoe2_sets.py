@@ -1120,7 +1120,6 @@ _U = [
     # The Horde (lát 2)
     ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "minecraft:bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
     ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
-    ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
     ("witch", "Witch", "Phù Thủy", "witch_flask", None, "JAVELIN", 18, .25, 32, 1.8, 1.2, 3),
     # The Horde: quái thu phục (không cầm vũ khí, vẽ bằng khung quái vanilla ở MonsterUnitRenderer)
     ("slime", "Slime", "Slime", "", None, "NONE", 30, .24, 0, 0, 0, 0),
@@ -1133,7 +1132,7 @@ _U = [
 ARMOR_OF = {"heavy_mounted_crossbowman": "mounted_crossbowman", "swordman": "man_at_arms", "axeman": "axe_raider", "field_medic": "monk", "summoner": "monk"}
 _COLOR = {s["id"]: s["color"] for s in SETS}
 _COLOR.setdefault("heavy_mounted_crossbowman", 0x1F4E9A)
-_COLOR.update(slime=0x6DBE5A, slime_small=0x8FD47A, spider=0x3A2E2A, cave_spider=0x1F5A5C, creeper=0x4CA03A, witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
+_COLOR.update(slime=0x6DBE5A, slime_small=0x8FD47A, spider=0x3A2E2A, cave_spider=0x1F5A5C, creeper=0x4CA03A, witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, summoner=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E)  # The Horde
 # Lính cưỡi ngựa khi spawn: id -> giáp ngựa ("" = không có)
 MOUNTS = {
     "scout_cavalry": "", "hussar": "", "light_cavalry": "", "cavalier": "iron", "steppe_lancer": "", "elite_steppe_lancer": "leather",
@@ -1149,7 +1148,7 @@ UNITS = [dict(id=i, en=en, vi=vi, weapon=w, offhand=sh, style=st, hp=hp, speed=s
 
 SIZE = {"iron_golem": (1.4, 2.7), "slime": (1.04, 1.04), "slime_small": (0.52, 0.52), "spider": (1.4, 0.9), "cave_spider": (0.7, 0.5), "creeper": (0.6, 1.7)}      # hitbox riêng (mặc định 0.6 x 1.95)
 _TAGS = {
-    "infantry": ["iron_golem", "swordman", "axeman", "husk", "zombie_brute", "watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
+    "infantry": ["iron_golem", "swordman", "axeman", "husk", "watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
     "pike": ["pikeman", "halberdier"],
     "foot_archer": ["skeleton_archer", "norse_bowman", "hird_bowman", "marksman_of_the_hird", "archer", "crossbowman", "arbalester", "longbowman", "elite_longbowman", "chu_ko_nu", "elite_chu_ko_nu"],
     "skirmisher": ["skirmisher", "elite_skirmisher"],

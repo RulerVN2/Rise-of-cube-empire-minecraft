@@ -115,7 +115,6 @@ public class ModItems {
             () -> new SwordItem(ModTiers.KNIGHT, 3, -2.4F, new Item.Properties()));
     static { registerShield("knight_shield", ModArmorMaterials.KNIGHT, 400, IRON); }
     static { registerArmorSet("knight", ModArmorMaterials.KNIGHT); }
-    static { registerArmorSet("zombie_brute", ModArmorMaterials.ZOMBIE_BRUTE); }
     public static final RegistryObject<Item> CAMEL_RIDER_SCIMITAR = ITEMS.register("camel_rider_scimitar",
             () -> new SwordItem(ModTiers.CAMEL_RIDER, 3, -2.4F, new Item.Properties()));
     static { registerShield("camel_rider_shield", ModArmorMaterials.CAMEL_RIDER, 260, WOOD); }

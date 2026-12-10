@@ -3705,3 +3705,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The cloud is a vanilla lingering cloud for the look, but it carries no effect itself (a vanilla cloud would poison everyone, your own army too). The mod applies Poison I for 3 s once a second only to enemies inside it: enemy players' units at war and hostile mobs. Own units, allies and neutral players are never touched; undead (most of the Horde, Wither Skeletons) are immune as in Minecraft, and poison never kills (stops at 1 health), as in Minecraft.
 - Game test `plagueCloudPoisonsOnlyEnemies`; `ronTechSets` checks it is Horde only.
 - To check: research Plague Cloud, fire a Corpse Wagon at enemy Villagers / Illagers: a green cloud stays; enemies walking through get poisoned; your own units standing in it do not.
+
+## v852 - Zombie Brute (Chainhook Brute) removed
+
+- The Horde no longer has the Zombie Brute / Chainhook Brute: unit, balance, voice, renderer and Blockbench model, portrait / head / 3D face icons, its 4 armor pieces (and the Immersive `heavy` armor textures), spawn egg, summon card and recipe, lang entries and tests are gone. The Crypt now trains only the Phantom. The Brute Club and Brute Warhammer weapons stay as plain weapons.
+- Weapons-only mod regenerated (71 armor sets). Game test `strayGoatAndChainhookBrute` is now `strayGoatOpensWithStrays`; `hordeSimpleUnitsWork`, `immersiveArmorTexturesPresent`, `head3dIcons` and the Balance pair test no longer list the Brute.
+- Old worlds: any Zombie Brute entity saved in a world is removed when the chunk loads (unknown entity). Without the v851 icon work (reverted).
+- To check: the Horde Crypt shows only the Phantom; no "Chainhook Brute" in the creative tab, spawn eggs, or the Civ info screen; latest.log has no "zombie_brute" errors.
