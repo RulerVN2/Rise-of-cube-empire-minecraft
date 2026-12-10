@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import import_ron_nether as n
 
-JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde"), ("dungeon", "siege_workshop_horde"), ("graveyard", "barracks_horde"), ("iron_golem", "iron_golem_building"), ("mausoleum", "town_center_horde"), ("spider_lair", "swamp_nest_horde")]   # v838: Mausoleum = The Horde main building (RoN), Spider Lair = Swamp Nest   # v817: Iron Golem of RoN is a small structure that becomes the unit when built   # v787: Graveyard of RoN = basic monster building of The Horde
+JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tower_horde"), ("stronghold", "keep_horde"), ("laboratory", "university_horde"), ("dungeon", "siege_workshop_horde"), ("graveyard", "barracks_horde"), ("iron_golem", "iron_golem_building"), ("mausoleum", "town_center_horde"), ("spider_lair", "swamp_nest_horde"), ("haunted_house", "house_horde")]   # v847: Haunted House = The Horde house (RoN); the old Bone House is in tools/art_packs/custom/bone_house_horde.json   # v838: Mausoleum = The Horde main building (RoN), Spider Lair = Swamp Nest   # v817: Iron Golem of RoN is a small structure that becomes the unit when built   # v787: Graveyard of RoN = basic monster building of The Horde
 
 
 def add_team_marker(t):

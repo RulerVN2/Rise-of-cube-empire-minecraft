@@ -3679,3 +3679,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - When a villager drops resources the owner now sees "+N" with the resource icon at the drop-off, drawn by the client like RoN: it starts 2.5 blocks above the building, rises 1 block per second, stays 10 seconds and fades out (alpha like RoN). Bigger in RTS view (scale 0.075, normal 0.05). Only the owner sees it.
 - Replaces the old server-side text entity (TextDisplay), which showed the word ("+10 Wood") on every drop for every nearby player. Network version is now 19, so client and server must both be v846.
 - To check: send villagers to chop wood and mine gold: each drop shows "+N" and the wood / gold icon above the Town Center or camp, rising and fading; also in the first-person view.
+
+## v847 - The Horde house: RoN Haunted House
+
+- The Horde house is now the RoN Haunted House (`haunted_house`, converted with `tools/import_ron_horde.py`, 7 x 9 x 5, 139 blocks, one blue wool on top). The old Bone House template and its HUD icon are kept as custom art in `tools/art_packs/custom/` (`bone_house_horde.json`, `horde_bone_house_thumb.png`), not used.
+- Renamed: build menu / info title "Haunted House", the +10 population tech "Haunted Housing". New HUD icon `horde_haunted_house.png`.
+- To check: The Horde build menu: the house looks like a haunted house with the new icon; place one: it fits the footprint and gives population.
