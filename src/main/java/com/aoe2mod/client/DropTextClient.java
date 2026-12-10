@@ -2,7 +2,6 @@ package com.aoe2mod.client;
 
 import com.aoe2mod.Aoe2Mod;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,6 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +56,15 @@ public final class DropTextClient {
         }
     }
 
+    private static net.minecraft.world.item.ItemStack stackFor(int resource) {
+        return new net.minecraft.world.item.ItemStack(switch (resource) {
+            case 0 -> net.minecraft.world.item.Items.BEEF;
+            case 1 -> net.minecraft.world.item.Items.OAK_LOG;
+            case 2 -> net.minecraft.world.item.Items.RAW_GOLD;
+            default -> net.minecraft.world.item.Items.COBBLESTONE;
+        });
+    }
+
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent evt) {
         if (evt.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
@@ -85,13 +92,14 @@ public final class DropTextClient {
                 float icon = 9.0F;
                 float x0 = -(w + 3 + icon) / 2.0F;
                 font.drawInBatch(Component.literal(t.text), x0, 0, textCol, false, pose.last().pose(), buf, Font.DisplayMode.NORMAL, bgCol, LightTexture.FULL_BRIGHT);
-                VertexConsumer vc = buf.getBuffer(RenderType.text(ResourceHud.icon(t.resource)));
-                Matrix4f m = pose.last().pose();
+                // v856: giống RoN và thanh tài nguyên: vẽ đúng item vanilla (gỗ = oak log, vàng = raw gold), không phải ảnh vẽ tay
                 float ix = x0 + w + 3, iy = -0.5F;
-                vc.vertex(m, ix, iy, 0).color(255, 255, 255, a).uv(0, 0).uv2(LightTexture.FULL_BRIGHT).endVertex();
-                vc.vertex(m, ix, iy + icon, 0).color(255, 255, 255, a).uv(0, 1).uv2(LightTexture.FULL_BRIGHT).endVertex();
-                vc.vertex(m, ix + icon, iy + icon, 0).color(255, 255, 255, a).uv(1, 1).uv2(LightTexture.FULL_BRIGHT).endVertex();
-                vc.vertex(m, ix + icon, iy, 0).color(255, 255, 255, a).uv(1, 0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+                pose.pushPose();
+                pose.translate(ix + icon / 2.0F, iy + icon / 2.0F, 0.0F);
+                pose.scale(icon, -icon, 0.01F);
+                mc.getItemRenderer().renderStatic(stackFor(t.resource), net.minecraft.world.item.ItemDisplayContext.GUI,
+                        LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose, buf, mc.level, 0);
+                pose.popPose();
                 pose.popPose();
             }
             buf.endBatch();

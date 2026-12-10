@@ -3728,3 +3728,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Gilded Tusker (Nether) and Cannon (Human) now have a face icon rendered from their own models with `tools/render_bbicon.py`, like the Chainhook Brute / Stray Goat / Wizard: the Tusker shows its crossbow arms, strings and bolt seen from the front, the Cannon its barrel, cart and wheels (`textures/gui/head3d/gilded_tusker.png`, `bombard_cannon.png`). They replace the old Piglin face with a crossbow badge and the TNT item. The Cannon model is `tools/art_human/wagon_cannon/wagon_cannon.bbmodel` converted with `tools/gen_bbmodel_entity.py` (not kept in the mod, only used to render the face).
 - Game test `head3dIcons` checks both files exist.
 - To check: select a Gilded Tusker / Cannon: the portrait chip, the selection icon and the train button show the new faces.
+
+## v856 - "+N" drop text uses the real item icon
+
+- The floating "+N" at the villager drop point now draws the vanilla item (oak log for wood, raw gold for gold) like the top-left resource bar and like RoN, instead of the hand-drawn PNG icon.
+- To check: drop wood/gold at a building: "+10" with the log / raw gold item next to it.
