@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 
 /** Gói tin cho bảng chọn nền văn minh. */
 public final class ModNetwork {
-    private static final String VERSION = "18";
+    private static final String VERSION = "19";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Aoe2Mod.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -27,6 +27,7 @@ public final class ModNetwork {
     public static void register() {
         int id = 0;
         CHANNEL.registerMessage(id++, OpenCivScreen.class, OpenCivScreen::encode, OpenCivScreen::decode, OpenCivScreen::handle);
+        CHANNEL.registerMessage(id++, DropText.class, DropText::encode, DropText::decode, DropText::handle);
         CHANNEL.registerMessage(id++, SelectCiv.class, SelectCiv::encode, SelectCiv::decode, SelectCiv::handle);
         CHANNEL.registerMessage(id++, SyncResources.class, SyncResources::encode, SyncResources::decode, SyncResources::handle);
         CHANNEL.registerMessage(id++, OpenVillagerMenu.class, OpenVillagerMenu::encode, OpenVillagerMenu::decode, OpenVillagerMenu::handle);
@@ -1108,6 +1109,19 @@ public final class ModNetwork {
     /** Server → người chơi: số dư tài nguyên (food, wood, gold, stone) để vẽ HUD. */
     public static void syncResources(ServerPlayer player, int[] values) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncResources(values));
+    }
+
+    /** v846 (như RoN showFloatingText): chủ thấy "+N" kèm icon tại chỗ nộp tài nguyên. */
+    public record DropText(net.minecraft.core.BlockPos pos, int resource, int amount) {
+        static void encode(DropText m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); buf.writeVarInt(m.resource); buf.writeVarInt(m.amount); }
+
+        static DropText decode(FriendlyByteBuf buf) { return new DropText(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt()); }
+
+        static void handle(DropText m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.aoe2mod.client.DropTextClient.add(m.pos, m.resource, m.amount)));
+            ctx.get().setPacketHandled(true);
+        }
     }
 
     public record SyncResources(int[] values) {

@@ -658,17 +658,9 @@ public class VillagerGatherGoal extends Goal {
             com.aoe2mod.game.Economy.add(villager.getServer(), owner, villager.getCarriedType().credited(), villager.getCarried());   // ô kịch bản không người ngồi: nộp vào kho của kịch bản
         else return;   // chủ không online: giữ lại, nộp sau
         com.aoe2mod.game.MatchStats.resources(owner, villager.getCarried());
-        if (villager.level() instanceof ServerLevel fl) {            // chữ nổi "+N tài nguyên" tại chỗ nộp
-            net.minecraft.ChatFormatting col = switch (villager.getCarriedType()) {
-                case WOOD -> net.minecraft.ChatFormatting.GOLD;
-                case GOLD -> net.minecraft.ChatFormatting.YELLOW;
-                case STONE -> net.minecraft.ChatFormatting.GRAY;
-                case FOOD -> net.minecraft.ChatFormatting.RED;
-            };
-            com.aoe2mod.effect.FloatingText.spawn(fl, villager.getX(), villager.getY() + 2.3D, villager.getZ(),
-                    net.minecraft.network.chat.Component.literal("+" + villager.getCarried() + " ")
-                            .append(net.minecraft.network.chat.Component.translatable("resource.aoe2." + villager.getCarriedType().key())).withStyle(col));
-        }
+        if (player != null)                       // v846 (như RoN): chủ thấy "+N" kèm icon bay lên ở chỗ nộp (client tự vẽ, DropText)
+            com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    new com.aoe2mod.network.ModNetwork.DropText(drop, villager.getCarriedType().credited().ordinal(), villager.getCarried()));
         if (villager.level() instanceof ServerLevel sl) {
             sl.playSound(null, drop, SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.8F, 1.1F);
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, villager.getX(), villager.getY() + 1.6, villager.getZ(), 6, 0.3, 0.3, 0.3, 0.0);

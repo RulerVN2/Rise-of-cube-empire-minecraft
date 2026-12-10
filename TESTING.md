@@ -3673,3 +3673,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The Governor Center now has two Villager-only researches: Drill Training (250 wood, 250 gold, 80 s: Militia +12 health, +1 armor) and Extended Muster (200 wood, 200 gold, 60 s: Call to Arms reaches 40 blocks from the Town Center instead of 30). Icons: Netherite Sword and Goat Horn (not used by any other tech).
 - Game test `governorCenterResearch`; `ronTechSets` also checks both are Villager only.
 - To check: build a Governor Center, open it: both researches show; research Drill Training, Call to Arms: Militia have 42 health; Extended Muster: villagers 31 to 40 blocks away can now be called. The Town Center range circle still draws 30 (it does not know the research yet).
+
+## v846 - Resource drop text like RoN
+
+- When a villager drops resources the owner now sees "+N" with the resource icon at the drop-off, drawn by the client like RoN: it starts 2.5 blocks above the building, rises 1 block per second, stays 10 seconds and fades out (alpha like RoN). Bigger in RTS view (scale 0.075, normal 0.05). Only the owner sees it.
+- Replaces the old server-side text entity (TextDisplay), which showed the word ("+10 Wood") on every drop for every nearby player. Network version is now 19, so client and server must both be v846.
+- To check: send villagers to chop wood and mine gold: each drop shows "+N" and the wood / gold icon above the Town Center or camp, rising and fading; also in the first-person view.
