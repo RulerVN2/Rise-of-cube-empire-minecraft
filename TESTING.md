@@ -3733,3 +3733,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - The floating "+N" at the villager drop point now draws the vanilla item (oak log for wood, raw gold for gold) like the top-left resource bar and like RoN, instead of the hand-drawn PNG icon.
 - To check: drop wood/gold at a building: "+10" with the log / raw gold item next to it.
+
+## v857 - HUD cleanup closer to RoN
+
+- Removed the long key-hint line at the top (and the "aoe2 vNNN" build label on screen; the build is still in the log).
+- Population row is one wide box like RoN (the third number box was a duplicate of the idle-villager button).
+- Garrison line is short ("Garrison 0/15"), so it is not cut off; the U / click hint stays in the hover tooltip.
+- Civ info screen: only the tech tree remains (the Bonuses text tab is gone); civ names no longer sit under their icons.

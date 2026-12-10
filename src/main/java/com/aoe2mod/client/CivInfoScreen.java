@@ -40,7 +40,7 @@ public class CivInfoScreen extends Screen {
     private static String viewId;                        // v308: civ đang xem (null = civ của mình); giữ khi mở lại bảng
     private final Screen parent;
     private Civ civ;
-    private boolean treeTab;
+    private boolean treeTab = true;      // v856: bỏ tab Bonus (phần miêu tả), chỉ còn cây công nghệ như RoN
     private int scroll;
     private int bonusScroll, bonusMax;                  // v356: cuộn tab thưởng civ
     private final List<Row> rows = new ArrayList<>();
@@ -78,7 +78,7 @@ public class CivInfoScreen extends Screen {
         civButtons.clear();
         int cy = top + 30;
         for (Civ c : Civ.values()) {
-            civButtons.add(addRenderableWidget(Button.builder(Component.translatable("civ.aoe2." + c.id), b -> selectCiv(c)).bounds(left + 6, cy, SIDE - 12, 20).build()));
+            civButtons.add(addRenderableWidget(Button.builder(Component.literal("       ").append(Component.translatable("civ.aoe2." + c.id)), b -> selectCiv(c)).bounds(left + 6, cy, SIDE - 12, 20).build()));
             cy += 22;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.civinfo.close"), b -> onClose())
@@ -97,8 +97,11 @@ public class CivInfoScreen extends Screen {
     }
 
     private void refresh() {
-        bonusBtn.active = treeTab;
-        treeBtn.active = !treeTab;
+        treeTab = true;
+        bonusBtn.visible = false;
+        bonusBtn.active = false;
+        treeBtn.visible = false;
+        treeBtn.active = false;
         Civ[] all = Civ.values();
         for (int i = 0; i < civButtons.size(); i++) civButtons.get(i).active = all[i] != civ;
     }

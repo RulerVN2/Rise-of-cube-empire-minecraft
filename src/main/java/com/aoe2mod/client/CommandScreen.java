@@ -2421,10 +2421,7 @@ public class CommandScreen extends Screen {
                            : Component.translatable("gui.aoe2.command.wall_end", RtsPlacement.wallOkCount()))
                         : Component.translatable("gui.aoe2.command.place_short");
                 g.drawCenteredString(font, line, width / 2, 4, 0xFFE8E8E8);    // một dòng ngắn thay cho dòng hướng dẫn dài
-            } else if (System.currentTimeMillis() - openedAt < 14000L) {                                 // phím tắt chỉ hiện vài giây đầu cho đỡ chật
-                g.drawWordWrap(font, Component.translatable(hint), 92, 4, Math.max(120, width - 92 - 34), 0xFFE8E8E8);
             }
-            g.drawString(font, "aoe2 " + com.aoe2mod.Aoe2Mod.BUILD, width - 4 - font.width("aoe2 " + com.aoe2mod.Aoe2Mod.BUILD), 4 + BTN + 3, 0x66FFFFFF, false);        // số bản dựng (để biết đang chạy jar nào)
         } else {
             g.drawCenteredString(font, Component.translatable(hint), width / 2, 6, 0xFFE8E8E8);
             g.drawCenteredString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), width / 2, 18, GREEN);

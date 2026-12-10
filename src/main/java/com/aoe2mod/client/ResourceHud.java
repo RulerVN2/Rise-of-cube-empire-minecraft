@@ -101,8 +101,10 @@ public final class ResourceHud {
         if (ClientPop.enabled) {
             final int yy = y;
             boolean full = ClientPop.full(), near = !full && ClientPop.count >= ClientPop.cap - 2;
-            row(g, mc, y, () -> VanillaIcons.drawPop(g, 5, yy + 3, 12), ClientPop.count + "/" + ClientPop.cap,
-                    full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF, Integer.toString(idle), idle > 0 ? 0xFFFFD060 : 0xFF8A7A5C);
+            HudSkin.panel(g, 2, y, 21, y + 18);                                            // v856 (RoN): dân số = một ô rộng, không có ô số thứ ba (dân rảnh đã có nút J bên phải)
+            HudSkin.panel(g, 20, y, 87, y + 18);
+            VanillaIcons.drawPop(g, 5, yy + 3, 12);
+            g.drawCenteredString(mc.font, ClientPop.count + "/" + ClientPop.cap, 54, y + 5, full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF);
             y += 19;
         }
         // v807: không còn thanh Age (mở đồ bằng công trình và nghiên cứu như RoN / Warcraft 3)
