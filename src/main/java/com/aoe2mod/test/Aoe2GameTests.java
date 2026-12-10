@@ -1547,7 +1547,8 @@ public class Aoe2GameTests {
             if (com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(c).getBlock())) cols.add(c);
         }
         var boxes = com.aoe2mod.game.NetherZone.boxesNear(lv, origin, 40);                           // v848: the restore skips ground under any building box; other tests' buildings nearby made this flaky, so count only free columns
-        cols.removeIf(c -> com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, c)
+        int oy = com.aoe2mod.game.NetherZone.groundY(lv, origin.getX(), origin.getZ()) - 1;           // v850: the restore (like RoN) only scans +-5 blocks around the zone centre height; columns on other tests' floors can sit outside that window (the real flaky cause)
+        cols.removeIf(c -> Math.abs(c.getY() - oy) > 4 || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, c)
                 || boxes.stream().anyMatch(bx -> bx.inflate(1.0D).contains(c.getX() + 0.5D, c.getY() + 0.5D, c.getZ() + 0.5D)));
         ring[0] = cols.size();
         if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
