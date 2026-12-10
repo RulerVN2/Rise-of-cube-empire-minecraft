@@ -3722,3 +3722,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - Report: the core block flickers inside buildings. Likely cause (not seen in game): the disguised core is drawn by a block entity renderer, and vanilla skips those beyond 64 blocks of the camera; the RTS camera is 64 blocks away in ortho view (150 in perspective), exactly on that limit, so the core blinked in and out. `CoreBlockRenderer.getViewDistance()` is now 512.
 - To check: zoom and pan the RTS camera over a building: the core cell should stay the same as the surrounding floor and not flicker. If it still flickers, say whether it happens only far away / only when moving, or all the time (then it is z-fighting with the neighbouring faces and a different fix is needed).
+
+## v855 - Face icons for Gilded Tusker and Cannon
+
+- Gilded Tusker (Nether) and Cannon (Human) now have a face icon rendered from their own models with `tools/render_bbicon.py`, like the Chainhook Brute / Stray Goat / Wizard: the Tusker shows its crossbow arms, strings and bolt seen from the front, the Cannon its barrel, cart and wheels (`textures/gui/head3d/gilded_tusker.png`, `bombard_cannon.png`). They replace the old Piglin face with a crossbow badge and the TNT item. The Cannon model is `tools/art_human/wagon_cannon/wagon_cannon.bbmodel` converted with `tools/gen_bbmodel_entity.py` (not kept in the mod, only used to render the face).
+- Game test `head3dIcons` checks both files exist.
+- To check: select a Gilded Tusker / Cannon: the portrait chip, the selection icon and the train button show the new faces.
