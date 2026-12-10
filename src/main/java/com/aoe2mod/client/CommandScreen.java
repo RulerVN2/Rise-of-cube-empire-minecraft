@@ -675,8 +675,10 @@ public class CommandScreen extends Screen {
 
     /** Ô hàng đợi (biểu tượng nhỏ trong ô thông tin bên trái) dưới con trỏ, hoặc -1. */
     private static final int QS = 18;
-    private int queueX() { return infoX() + 44; }
-    private int queueY() { return cardY() + 12; }
+    private int bTop() { return height - 4 - 60; }                                       // v858 (RoN): khung chân dung công trình 60x60 sát đáy như khung đơn vị
+    private int queueX() { return infoX() + 60 + 5; }                                    // khung hàng chờ nằm sát bên phải khung chân dung
+    private int queueY() { return bTop() + 7; }
+    private int queueFrameW() { return 7 * QS + 10; }
     private int queueSlots() { return Math.min(ClientBuilding.queue.size(), 8); }     // v841 (RoN): 1 in progress (top row) + up to 7 waiting (bottom row)
 
     /** v841: RoN production queue layout: slot 0 = top row (in progress), slots 1.. = bottom row. */
@@ -733,7 +735,7 @@ public class CommandScreen extends Screen {
     private boolean overGarrisonLine(double mx, double my) {
         if (com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind) <= 0 || !com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) return false;
         int qx = queueX(), qy = queueY();
-        return mx >= qx && mx < qx + 170 && my >= qy + 50 && my < qy + 61;
+        return mx >= qx && mx < qx + 170 && my >= qy + 42 && my < qy + 53;
     }
 
     private static int garrisonCountAt(BlockPos core) {
@@ -786,22 +788,30 @@ public class CommandScreen extends Screen {
         return null;
     }
 
+    /** v858 (RoN): tên phía trên khung, icon công trình 42px, thanh máu nằm trong khung; chỉ số (máu, giáp) hiện khi rê chuột. */
+    private void drawBuildingPortrait(GuiGraphics g, int mx, int my, int x, int top, Building bd, net.minecraft.core.BlockPos pos) {
+        String name = bd != null ? com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).getString()
+                : com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString();
+        g.drawString(font, font.plainSubstrByWidth(name, 170), x + 2, top - 10, 0xFFE9C46A, true);
+        g.fill(x + 2, top + 2, x + 58, top + 58, RonHud.ICON_BG);
+        if (bd != null) drawBuildingIcon(g, bd, x + 9, top + 3, 42);
+        drawBuildingHp(g, pos, x + 5, top + 47, 51);
+        if (mx >= x && mx <= x + 60 && my >= top && my <= top + 60 && ClientBuilding.kind != null && ClientBuilding.active()) {
+            int[] arm = com.aoe2mod.building.BuildingHealth.armor(ClientBuilding.kind, ClientTech.techs);
+            hoverTip = new ArrayList<>();
+            hoverTip.add(Component.literal(name).withStyle(net.minecraft.ChatFormatting.GOLD));
+            hoverTip.add(Component.translatable("gui.aoe2.building.stats",
+                    Math.round(com.aoe2mod.building.BuildingHealth.maxHp(ClientBuilding.kind, ClientTech.techs) * com.aoe2mod.building.BuildingHealth.civMul(ClientTech.civ, ClientTech.age)), arm[0], arm[1]).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    }
+
     private void drawBuildingPanel(GuiGraphics g, int mx, int my) {
         int ix = infoX(), cy = cardY();
-        // tên công trình, chân dung (icon công trình), hàng đợi và tiến độ gọn như RoN
-        Building ttl = buildingOfKind(ClientBuilding.kind);                       // v842: only the building name (the "- Train / Research" suffix did not fit)
-        g.drawString(font, font.plainSubstrByWidth((ttl != null ? com.aoe2mod.building.BuildingNames.of(ttl.id, ClientTech.civ) : com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ)).getString(), 170), ix, cy, 0xFFE9C46A, true);
-        RonHud.iconFrame(g, ix, cy + 11, 40, false);              // v842: RoN icon frame around the building picture
-        Building own = buildingOfKind(ClientBuilding.kind);
-        if (own != null) drawBuildingIcon(g, own, ix + 4, cy + 15, 32);
         int qx = queueX(), qy = queueY();
-        int[] arm = com.aoe2mod.building.BuildingHealth.armor(ClientBuilding.kind, ClientTech.techs);
-        g.drawString(font, font.plainSubstrByWidth(Component.translatable("gui.aoe2.building.stats",
-                Math.round(com.aoe2mod.building.BuildingHealth.maxHp(ClientBuilding.kind, ClientTech.techs) * com.aoe2mod.building.BuildingHealth.civMul(ClientTech.civ, ClientTech.age)), arm[0], arm[1]).getString(), 130), qx, qy + 42, 0xFFC9B79C, true);
         if (com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) {
             boolean hovG = overGarrisonLine(mx, my);
-            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)).getString(), Math.max(40, Math.min(panelRight(), infoX() + 192) - 8 - qx));   // v705: không tràn ra ngoài khung
-            g.drawString(font, gl, qx, qy + 51, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
+            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)).getString(), Math.max(40, Math.min(panelRight(), infoX() + 60 + queueFrameW()) - 8 - qx));   // v705: không tràn ra ngoài khung
+            g.drawString(font, gl, qx, qy + 43, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
             if (hovG) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.garrison.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
         }
         if (ClientBuilding.kind.isGate() || ClientBuilding.kind.isWall()) {                  // v300: cổng / tường: không có hàng đợi; cổng có nút chế độ
@@ -817,7 +827,6 @@ public class CommandScreen extends Screen {
         }
         int slots = queueSlots();
         int hq = queueSlotAt(mx, my);
-        if (slots > 0) RonHud.frameWithBg(g, qx - 4, qy - 4, 7 * QS + 8, 2 * QS + 10);        // v841 (RoN): production queue frame
         for (int k = 0; k < slots; k++) {                                         // v841 (RoN): top row = in progress, bottom row = waiting
             int x = queueSlotX(k), y = queueSlotY(k);
             RonHud.iconFrame(g, x, y, QS - 2, k == hq);
@@ -1933,9 +1942,12 @@ public class CommandScreen extends Screen {
         if (!panelShown()) return;                                           // không chọn gì: màn hình sạch, chỉ còn cột nút bên phải
         Minecraft mc = Minecraft.getInstance();
         if (builtForBuilding && ClientBuilding.active()) {
-            hudBg(g, infoX() - 4, cardY() - 4, Math.min(panelRight(), infoX() + 192));
+            int bx = infoX(), bt = bTop();
+            HudSkin.panel(g, bx, bt, bx + 60, bt + 60);                                    // v858 (RoN): khung 1 = chân dung, khung 2 = hàng chờ
+            HudSkin.panel(g, bx + 60, bt, Math.min(panelRight(), bx + 60 + queueFrameW()), bt + 60);
+            hudTop = bt; hudRight = Math.min(panelRight(), bx + 60 + queueFrameW());
+            drawBuildingPortrait(g, mx, my, bx, bt, buildingOfKind(ClientBuilding.kind), BuildingBars.selected != null ? BuildingBars.selected : ClientBuilding.pos);
             drawBuildingPanel(g, mx, my);
-            drawBuildingHp(g, BuildingBars.selected != null ? BuildingBars.selected : ClientBuilding.pos, infoX(), cardY() + 53, 40);
             return;
         }
         int ix = infoX(), top = cardY();
@@ -2231,30 +2243,22 @@ public class CommandScreen extends Screen {
     /** v694: công trình chọn được nhưng không có menu (nhà địch, tường...): khung HUD có tên, biểu tượng và thanh máu. */
     private void drawBuildingOnlyPanel(GuiGraphics g, net.minecraft.core.BlockPos sel) {
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
-            if (b.site() && b.core().equals(sel)) {                 // v840 (RoN): selected foundation: name, icon and build progress
-                int ix = infoX(), cy = cardY();
-                hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
-                g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-                RonHud.iconFrame(g, ix, cy + 11, 40, false);
-                Building bd = Building.byId(b.id());
-                if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
-                float f = Math.max(0F, Math.min(1F, b.frac()));
-                int bw = 140, bx = ix + 46, by = cy + 26;
-                g.drawString(font, Component.translatable("gui.aoe2.site.building").getString(), bx, cy + 14, 0xFFDDDDDD, true);
-                g.fill(bx, by, bx + bw, by + 10, 0xFF000000);
-                g.fill(bx + 1, by + 1, bx + 1 + (int) ((bw - 2) * f), by + 9, 0xFF3FA9F5);
-                String t = Math.round(f * 100F) + "%";
-                g.drawString(font, t, bx + bw / 2 - font.width(t) / 2, by + 1, 0xFFFFFFFF, true);
-                return;
-            }
-            if (b.site() || !b.core().equals(sel)) continue;
-            int ix = infoX(), cy = cardY();
-            hudBg(g, ix - 4, cy - 4, Math.min(panelRight(), ix + 192));
-            g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix, cy, 0xFFE9C46A, true);
-            RonHud.iconFrame(g, ix, cy + 11, 40, false);              // v842: RoN icon frame
+            if (!b.core().equals(sel)) continue;
+            int ix = infoX(), bt = bTop();
             Building bd = Building.byId(b.id());
-            if (bd != null) drawBuildingIcon(g, bd, ix + 4, cy + 15, 32);
-            drawBuildingHp(g, sel, ix, cy + 53, 40);
+            HudSkin.panel(g, ix, bt, ix + 60, bt + 60);                                    // v858 (RoN): khung chân dung 60x60 như đơn vị
+            hudTop = bt; hudRight = ix + 60;
+            g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix + 2, bt - 10, 0xFFE9C46A, true);
+            g.fill(ix + 2, bt + 2, ix + 58, bt + 58, RonHud.ICON_BG);
+            if (bd != null) drawBuildingIcon(g, bd, ix + 9, bt + 3, 42);
+            if (b.site()) {                                                               // v840 (RoN): nền móng đang xây: thanh tiến độ trong khung chân dung
+                float f = Math.max(0F, Math.min(1F, b.frac()));
+                g.fill(ix + 5, bt + 47, ix + 56, bt + 57, 0xFF000000);
+                g.fill(ix + 6, bt + 48, ix + 6 + (int) (49 * f), bt + 56, 0xFF3FA9F5);
+                drawFit(g, Math.round(f * 100F) + "%", ix + 30, bt + 48, 49);
+            } else {
+                drawBuildingHp(g, sel, ix + 5, bt + 47, 51);
+            }
             return;
         }
     }

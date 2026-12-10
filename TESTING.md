@@ -3740,3 +3740,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Population row is one wide box like RoN (the third number box was a duplicate of the idle-villager button).
 - Garrison line is short ("Garrison 0/15"), so it is not cut off; the U / click hint stays in the hover tooltip.
 - Civ info screen: only the tech tree remains (the Bonuses text tab is gone); civ names no longer sit under their icons.
+
+## v858 - Building HUD split into frames like RoN
+
+- Selecting a building now shows two frames sitting on the bottom edge, like the unit panel: a 60x60 portrait frame (name above it, building icon, HP bar inside) and a separate production-queue frame (progress row, waiting row, garrison line). Armor / HP details moved to the portrait hover tooltip.
+- Enemy buildings, walls and foundations use the same 60x60 portrait frame (foundations show the build % in the bar).
+- To check: select a Town Center / Barracks / enemy house / a foundation: frames line up with the unit panel; queue slots, cancel-by-click, gate button and the garrison line (U / click) still work.
