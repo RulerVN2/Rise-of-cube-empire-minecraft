@@ -3717,3 +3717,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - v852 removed the Chainhook Brute by mistake: it is the same unit as the old Zombie Brute (id `zombie_brute`, drawn with the Chainhook Brute model since v792), so removing "the Zombie Brute" removed the new unit too. v852 is reverted.
 - The 4 Zombie Brute armor icons found missing in `latest.log` (v851) are back (copied from the Knight armor icons, dyed green-grey in game), so the "Missing textures in model aoe2:zombie_brute_*" warnings are gone.
 - To check: the Crypt trains the Chainhook Brute and the Phantom; the Brute armor pieces show icons in the creative inventory.
+
+## v854 - Core block flicker
+
+- Report: the core block flickers inside buildings. Likely cause (not seen in game): the disguised core is drawn by a block entity renderer, and vanilla skips those beyond 64 blocks of the camera; the RTS camera is 64 blocks away in ortho view (150 in perspective), exactly on that limit, so the core blinked in and out. `CoreBlockRenderer.getViewDistance()` is now 512.
+- To check: zoom and pan the RTS camera over a building: the core cell should stay the same as the surrounding floor and not flicker. If it still flickers, say whether it happens only far away / only when moving, or all the time (then it is z-fighting with the neighbouring faces and a different fix is needed).

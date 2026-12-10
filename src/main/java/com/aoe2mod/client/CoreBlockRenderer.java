@@ -17,6 +17,14 @@ import net.minecraftforge.client.model.data.ModelData;
 public class CoreBlockRenderer implements BlockEntityRenderer<OwnedBlockEntity> {
     public CoreBlockRenderer(BlockEntityRendererProvider.Context ctx) {}
 
+    /**
+     * v854: vanilla only draws a block entity within 64 blocks of the camera. The RTS camera floats 64-150 blocks away (camDist=64 in ortho view),
+     * so the disguised core sat right on that limit and blinked in and out (showing the invisible block = a hole) as the camera moved.
+     * Draw it from any RTS distance.
+     */
+    @Override
+    public int getViewDistance() { return 512; }
+
     @Override
     public void render(OwnedBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var dispatcher = Minecraft.getInstance().getBlockRenderer();
