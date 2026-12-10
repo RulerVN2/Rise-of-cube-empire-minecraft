@@ -3757,3 +3757,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 - With several units selected the portrait + stats frames (and the carry frame for villagers) of the first unit are shown again, and the group frame sits right next to them, like RoN.
 - The ability row moves above the bottom frames when it is longer than the free space on the left, so it does not cover the unit icons.
+
+## v861 - Multi-selection matched to RoN's HudClientEvents more exactly
+
+- Portrait/stats/carry/building frames now sit on the very bottom edge (RoN y = screenHeight - 60; they were 4 px higher).
+- The group frame starts where RoN puts it: 9 px after the stats frame, or touching the carry frame for villagers.
+- Group icons: every unit of the same type as the portrait gets the selected frame (RoN isSelected); clicking an icon of ANOTHER type switches the portrait to that type, clicking one of the same type selects only that unit, Shift+click removes it. HP bars are 4 px tall right above each icon like RoN; the "+N" text is 1 px lower.

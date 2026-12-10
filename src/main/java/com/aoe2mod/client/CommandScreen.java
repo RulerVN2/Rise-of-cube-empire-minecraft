@@ -75,6 +75,8 @@ public class CommandScreen extends Screen {
     private long plantConfirmUntil;
     /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
     public static int chatLift;
+    private static int primaryId = -1;                              // v859: id đơn vị đang hiện chân dung khi chọn nhiều
+    private net.minecraft.world.entity.EntityType<?> primaryType;
     private final List<int[]> selCells = new ArrayList<>();        // v451: ô nhỏ từng lính đang chọn {x, y, w, h, id}
     private boolean buildOpen;
     /** Tab menu xây: 0 = dân sự, 1 = quân sự (như AoE2). */
@@ -679,7 +681,7 @@ public class CommandScreen extends Screen {
 
     /** Ô hàng đợi (biểu tượng nhỏ trong ô thông tin bên trái) dưới con trỏ, hoặc -1. */
     private static final int QS = 18;
-    private int bTop() { return height - 4 - 60; }                                       // v858 (RoN): khung chân dung công trình 60x60 sát đáy như khung đơn vị
+    private int bTop() { return height - 60; }                                       // v858 (RoN): khung chân dung công trình 60x60 sát đáy như khung đơn vị
     private int queueX() { return infoX() + 60 + 5; }                                    // khung hàng chờ nằm sát bên phải khung chân dung
     private int queueY() { return bTop() + 7; }
     private int queueFrameW() { return 7 * QS + 10; }
@@ -1126,7 +1128,11 @@ public class CommandScreen extends Screen {
             for (int[] c : selCells) {
                 if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
                     if (hasShiftDown()) SELECTED.remove(c[4]);
-                    else { SELECTED.clear(); SELECTED.add(c[4]); }
+                    else {
+                        var ce = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(c[4]);
+                        if (ce != null && primaryType != null && ce.getType() != primaryType) { primaryId = c[4]; return true; }   // RoN: bấm loại khác = đổi chân dung sang loại đó
+                        SELECTED.clear(); SELECTED.add(c[4]);
+                    }
                     rebuildWidgets();
                     return true;
                 }
@@ -1945,7 +1951,7 @@ public class CommandScreen extends Screen {
         String nm = e.getName().getString();
         boolean vil = e instanceof VillagerUnit;
         int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
-        top = height - 4 - 60;                                                     // v738: cỡ khung đúng RoN: ô chân dung 60x60, ô chỉ số 44x60, ô đồ mang 44x60 (sát nhau, không khe)
+        top = height - 60;                                                         // v859: RoN: khung chân dung sát đáy màn hình (blitY = screenHeight - frameHeight); v738: cỡ khung đúng RoN: ô chân dung 60x60, ô chỉ số 44x60, ô đồ mang 44x60 (sát nhau, không khe)
         int fx = ix, sx = ix + 60 + 6, sr = ix + 60 + 44, fb = top + 60;
         HudSkin.panel(g, fx, top, fx + 60, fb);
         HudSkin.panel(g, ix + 60, top, sr, fb);
@@ -2022,7 +2028,11 @@ public class CommandScreen extends Screen {
         }
         sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
         if (sel.isEmpty()) return;
-        int gx = drawUnitPanel(g, mx, my, sel.get(0), ix);          // v859 (RoN): chọn nhiều vẫn hiện chân dung + chỉ số của đơn vị đầu tiên
+        LivingEntity primary = sel.get(0);
+        for (LivingEntity e : sel) if (e.getId() == primaryId) { primary = e; break; }          // RoN hudSelectedEntity: loại đơn vị đang hiện chân dung (bấm icon loại khác để đổi)
+        primaryType = primary.getType();
+        int gx = drawUnitPanel(g, mx, my, primary, ix);
+        gx = primary instanceof VillagerUnit ? gx - 1 : gx + 9;                             // RoN: icon bắt đầu sau khung chỉ số +14 (khung nhóm lùi 5), sau khung đồ mang +4          // v859 (RoN): chọn nhiều vẫn hiện chân dung + chỉ số của đơn vị đầu tiên
         if (sel.size() == 1) return;
         // v454: nhiều đơn vị: mỗi người một ô cỡ ô inventory (18px), nền đen trong suốt, thanh máu 2px ở đáy ô; bấm ô = chọn riêng, Shift+bấm = bỏ khỏi nhóm
         float hp = 0, max = 0;
@@ -2043,12 +2053,12 @@ public class CommandScreen extends Screen {
             LivingEntity e = sel.get(k);
             int cx = gx + 5 + (k % bpr) * F, cy = baseY + (k / bpr) * (F + 6);
             boolean hov = mx >= cx && mx < cx + F && my >= cy && my < cy + F;
-            RonHud.iconFrame(g, cx, cy, F, hov);
+            RonHud.iconFrame(g, cx, cy, F, hov || e.getType() == primaryType);       // RoN isSelected: mọi con cùng loại với chân dung có khung chọn
             String iid = UnitStats.infoId(e);
             if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 3, cy + 3, 16);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            g.fill(cx + 1, cy - 5, cx + F - 1, cy - 2, 0xFF000000);                                  // thanh máu phía trên ô
-            g.fill(cx + 2, cy - 4, cx + 2 + Math.round((F - 4) * f), cy - 3, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            g.fill(cx, cy - 5, cx + F, cy - 1, 0xFF000000);                                  // thanh máu phía trên ô
+            g.fill(cx + 1, cy - 4, cx + 1 + Math.round((F - 2) * f), cy - 2, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
             selCells.add(new int[]{cx, cy, F, F, e.getId()});
             if (hov) hoverTip = List.of(e.getName().copy().withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.literal(Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth())).withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -2056,7 +2066,7 @@ public class CommandScreen extends Screen {
         if (over) {
             int cx = gx + 5 + (shownCells % bpr) * F, cy = baseY + (shownCells / bpr) * (F + 6);
             RonHud.iconFrame(g, cx, cy, F, false);
-            g.drawCenteredString(font, "+" + (n - shownCells), cx + F / 2, cy + 7, 0xFFFFFFFF);
+            g.drawCenteredString(font, "+" + (n - shownCells), cx + F / 2, cy + 8, 0xFFFFFFFF);
             if (mx >= cx && mx < cx + F && my >= cy && my < cy + F) {                                  // tooltip: các loại bị ẩn, "xN tên" như RoN
                 Map<String, Integer> extra = new LinkedHashMap<>();
                 for (int k = shownCells; k < n; k++) extra.merge(sel.get(k).getName().getString(), 1, Integer::sum);
