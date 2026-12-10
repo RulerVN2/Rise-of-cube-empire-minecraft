@@ -1527,6 +1527,9 @@ public class Aoe2GameTests {
             var c = new net.minecraft.core.BlockPos(x, lv.getHeight(T, x, z) - 1, z);
             if (com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(c).getBlock())) cols.add(c);
         }
+        var boxes = com.aoe2mod.game.NetherZone.boxesNear(lv, origin, 40);                           // v848: the restore skips ground under any building box; other tests' buildings nearby made this flaky, so count only free columns
+        cols.removeIf(c -> com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, c)
+                || boxes.stream().anyMatch(bx -> bx.inflate(1.0D).contains(c.getX() + 0.5D, c.getY() + 0.5D, c.getZ() + 0.5D)));
         ring[0] = cols.size();
         if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
             zone.restoring = true; zone.range = 6;
@@ -1537,7 +1540,7 @@ public class Aoe2GameTests {
         for (var c : cols) if (com.aoe2mod.game.NetherZone.isNetherGround(lv.getBlockState(c).getBlock())) ring[1]++;
         com.aoe2mod.game.NetherZone.removeAt(server, origin);
         h.assertTrue(zone != null && converted, "grass must turn into Nether blocks (zone=" + zone + ")");
-        h.assertTrue(left == 0 && ring[0] >= 20 && ring[1] * 5 <= ring[0], "shrinking the zone must give the ground back (RoN reverse mapping): " + ring[1] + " of " + ring[0] + " ring columns still Nether");
+        h.assertTrue(left == 0 && ring[0] >= 12 && ring[1] * 5 <= ring[0], "shrinking the zone must give the ground back (RoN reverse mapping): " + ring[1] + " of " + ring[0] + " ring columns still Nether");
         h.assertTrue(com.aoe2mod.game.NetherBlocks.toOverworld(net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM.defaultBlockState()) != null
                 && !com.aoe2mod.game.NetherZone.isNetherGround(com.aoe2mod.game.NetherBlocks.toOverworld(net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM.defaultBlockState()).getBlock()), "crimson nylium must map back to Overworld ground (RoN reverse mapping)");
         h.succeed();
