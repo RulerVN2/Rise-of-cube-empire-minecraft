@@ -3763,3 +3763,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Portrait/stats/carry/building frames now sit on the very bottom edge (RoN y = screenHeight - 60; they were 4 px higher).
 - The group frame starts where RoN puts it: 9 px after the stats frame, or touching the carry frame for villagers.
 - Group icons: every unit of the same type as the portrait gets the selected frame (RoN isSelected); clicking an icon of ANOTHER type switches the portrait to that type, clicking one of the same type selects only that unit, Shift+click removes it. HP bars are 4 px tall right above each icon like RoN; the "+N" text is 1 px lower.
+
+## v862 - Detonate / Eject buttons no longer cover the Defend button
+
+- The Creeper "Detonate" and the "Eject" buttons sit in the extra button row under the command grid; that row was only reserved for villagers / a Wagon Laager, so with a Creeper (or a mounted unit) selected they were drawn on top of the Defend slot. The row is now reserved for them too, and the command grid moves up one row.

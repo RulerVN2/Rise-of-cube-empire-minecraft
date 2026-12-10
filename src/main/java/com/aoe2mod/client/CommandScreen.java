@@ -198,7 +198,7 @@ public class CommandScreen extends Screen {
     private int cardX() { return 4; }                                                                          // v454: lưới lệnh luôn ở góc dưới trái; hai nút xây nằm ngay dưới
     private boolean bbShown() { return rts() && !builtForBuilding && selectedHasVillager(); }
     /** v454: đỉnh lưới lệnh 3x3 của lính: sát đáy; có hai nút xây (đang chọn dân) thì nhích lên một hàng. */
-    private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && selectedHasPlantableWagon()); }      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
+    private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && (selectedHasPlantableWagon() || selectedHasCreeper() || selectedHasMounted())); }      // v862: Detonate / Eject cũng cần hàng nút phụ, không đè lên lưới lệnh      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
     private int cmdY() { return rts() ? height - 4 - 2 * GC - (extraRow() ? BTN + 2 : 0) : cardY(); }
     private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
     private void hudBg(GuiGraphics g, int x0, int y0, int x1) { HudSkin.panel(g, x0, y0, x1, height - 1); hudTop = y0; hudRight = x1; }
