@@ -1794,6 +1794,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v848: artillery solves a flat arc that still reaches every range and height: never saturates the speed cap, always aims upward, flatter than before. */
+    @GameTest(template = EMPTY)
+    public static void artilleryArcIsFlatButReaches(GameTestHelper h) {
+        for (boolean cannon : new boolean[]{false, true}) {
+            for (double d = 6.0D; d <= 28.0D; d += 2.0D) {
+                for (double dy = -3.0D; dy <= 6.0D; dy += 3.0D) {
+                    var v = com.aoe2mod.entity.SiegeBoulder.solve(d, dy, 0.0D, cannon);
+                    h.assertTrue(v.y > 0.0D && v.length() < 3.19D, "shot reaches d=" + d + " dy=" + dy + " cannon=" + cannon + " speed=" + v.length());
+                    double ang = Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
+                    h.assertTrue(ang <= (cannon ? 31.0D : 58.5D), "arc not too steep: " + ang);
+                    if (dy <= 1.5D) h.assertTrue(ang <= (cannon ? 10.5D : 36.5D), "flat arc at d=" + d + " cannon=" + cannon + ": " + ang);
+                }
+            }
+        }
+        h.succeed();
+    }
+
     /** v845: Governor Center research: Drill Training buffs only Militia, Extended Muster widens Call to Arms, both are researched at the Governor Center. */
     @GameTest(template = EMPTY)
     public static void governorCenterResearch(GameTestHelper h) {

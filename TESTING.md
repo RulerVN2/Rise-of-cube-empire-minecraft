@@ -3685,3 +3685,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The Horde house is now the RoN Haunted House (`haunted_house`, converted with `tools/import_ron_horde.py`, 7 x 9 x 5, 139 blocks, one blue wool on top). The old Bone House template and its HUD icon are kept as custom art in `tools/art_packs/custom/` (`bone_house_horde.json`, `horde_bone_house_thumb.png`), not used.
 - Renamed: build menu / info title "Haunted House", the +10 population tech "Haunted Housing". New HUD icon `horde_haunted_house.png`.
 - To check: The Horde build menu: the house looks like a haunted house with the new icon; place one: it fits the footprint and gives population.
+
+## v848 - Siege shots fly faster
+
+- Thrown shots (Mounted Catapult, Corpse Wagon, Cannon) now use flatter arcs, so they reach the target sooner: catapults 58 / 48 deg -> 36 / 30 deg, cannons 14 / 22 deg -> 8 / 10 deg. Flight time is about 30-40% shorter (catapult at 28 blocks: 50 -> 37 ticks; cannon at 28 blocks: 30 -> 20 ticks). The range is unchanged; the aim still solves the speed for the exact landing spot.
+- A target higher than the shooter (more than 1.5 blocks) makes the arc steeper, so the low arc does not fall short on hills.
+- The direct-fire bolts (Gilded Tusker ballista, Scorpion) already fly at 3 blocks per tick and were not changed.
+- To check: fire the catapult, cannon and Corpse Wagon at a building and at a unit: the shot should look flatter and faster and still land on the target, also uphill; if shots hit walls or trees in front of the target, say so and the angle can go back up a little.

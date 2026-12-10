@@ -239,7 +239,11 @@ public class SiegeBoulder extends Snowball {
     public static Vec3 solve(double dx, double dy, double dz, boolean cannon) {
         double dist = Math.sqrt(dx * dx + dz * dz);
         if (dist < 0.5D) return new Vec3(0.0D, 1.0D, 0.0D);
-        double theta = Math.toRadians(cannon ? (dist > 24.0D ? 22.0D : 14.0D) : (dist > 18.0D ? 48.0D : 58.0D));
+        // v848: flatter arcs so the shot flies faster (catapults 58/48 deg -> 36/30 deg, cannons 14/22 deg -> 8/10 deg: flight time about 30-40% shorter).
+        // A target above the muzzle needs a steeper arc, or the low apex falls short of it.
+        double deg = cannon ? (dist > 24.0D ? 10.0D : 8.0D) : (dist > 18.0D ? 30.0D : 36.0D);
+        if (dy > 1.5D) deg = Math.min(cannon ? 30.0D : 58.0D, deg + (dy - 1.5D) * 5.0D);
+        double theta = Math.toRadians(deg);
         double lo = 0.15D, hi = 3.2D;
         for (int i = 0; i < 24; i++) {
             double mid = (lo + hi) * 0.5D;
