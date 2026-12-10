@@ -1167,7 +1167,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (target != null && getStance() == com.aoe2mod.unit.UnitStance.PASSIVE) target = null;
         if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) target = null;      // v605: cận chiến / công thành không nhắm được không quân
         // như AoE2: đang thi hành lệnh đi (MOVE) thì không tự quay ra đánh (trước đây lính khựng lại giữa đường vì tự nhận mục tiêu)
-        if (target != null && getCommand() == UnitCommand.MOVE && getRally() != null) return;
+        if (target != null && getCommand() == UnitCommand.MOVE && getRally() != null && !attackMove) return;      // v863: attack-move (RoN Attack on the ground) still fights
         super.setTarget(target);
     }
 
@@ -1186,7 +1186,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public UnitCommand getCommand() { return UnitCommand.byOrdinal(this.entityData.get(DATA_COMMAND)); }
 
     /** Lệnh "đi tới": bỏ mục tiêu đang đánh rồi mới đặt điểm đến (trước đây lính đang giao chiến nhận lệnh đi nhưng vẫn đứng đánh tới khi mục tiêu chết). */
+    /** v863: RoN attack-move: the MOVE order keeps engaging enemies met on the way (cleared by any other order). */
+    public boolean attackMove;
+
     public void orderMove(net.minecraft.core.BlockPos to) {
+        attackMove = false;
         setTarget(null);
         setRally(to);
         setCommand(UnitCommand.MOVE);
@@ -1195,6 +1199,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void setCommand(UnitCommand command) {
         if (isPlanted()) return;                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
         this.entityData.set(DATA_COMMAND, command.ordinal());
+        if (command != UnitCommand.MOVE) attackMove = false;
         if (command != UnitCommand.WANDER) this.siegeTarget = null;       // lệnh khác (đi, giữ, theo) huỷ lệnh đánh công trình
     }
 

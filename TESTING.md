@@ -3767,3 +3767,15 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v862 - Detonate / Eject buttons no longer cover the Defend button
 
 - The Creeper "Detonate" and the "Eject" buttons sit in the extra button row under the command grid; that row was only reserved for villagers / a Wagon Laager, so with a Creeper (or a mounted unit) selected they were drawn on top of the Defend slot. The row is now reserved for them too, and the command grid moves up one row.
+
+## v863 - RoN command set (action row + ability grid + hotkeys)
+
+- Removed from the RTS HUD: Disband, Aggressive / Defensive stance buttons, the extra button row (shovel / sword build menu, Farm, Detonate, Eject, Plant) and the build popup.
+- Action row like RoN `HudClientEvents` / `ActionButtons`: at the bottom-left corner (x 0, screen bottom - 22), 22 px RoN buttons with the hotkey letter: Attack (A, soldiers), Build/Repair (B) and Gather (G, villagers), Garrison (N) or Ungarrison (N, loaded ram), Hold Position (H, not villagers), Stop (S), Call to Arms (V, villagers). Icons are RoN's (sword, shovel, axe / pickaxe / no_gather, barrier, chestplate) and vanilla ladder / trapdoor / bell.
+- Ability rows above (screen bottom - 48, 6 per row, extra rows go up): villagers = their building buttons with RoN's hotkeys (Q W E R T Y U I O P L F C X H), then Farm, Militia, Back to Work; other units = their abilities (Q, W, E...), then Detonate (Creeper), Eject (mounts), Plant (Wagon Laager). Cooldowns grey the button from the top like RoN.
+- Attack / Build-Repair / Garrison arm the next left click (cursor shows the icon; right click or Esc cancels; Shift keeps it armed). Attack on the ground = attack-move: units walk there but fight enemies on the way. Build/Repair: click a foundation or a damaged building; right-click the button = auto-repair on/off. Gather toggles the villagers between wood and gold.
+- Stop drops the order (soldiers stand but still fight; villagers stop working). Hold Position stops and stays.
+- Keys like RoN: camera = arrow keys + screen edge (WASD and Q/E no longer move / rotate; Alt+arrows and < > still rotate). Chat = Enter (T is an ability key), / = command. J = idle villagers, K = all military, D = return resources (also shown on the chest button). Hitbox toggle is now Ctrl+H, leaves Ctrl+L.
+- Portrait frames start at x 143 like RoN (hudStartingXPos), leaving the left part for the buttons.
+- Fixed: the Militia order shared its id with Mount (43), so right-clicking a Spider / Hoglin with riders selected ran the Militia call instead of mounting.
+- Game test `attackMoveAndOrderIdsLikeRon`.

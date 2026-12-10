@@ -209,7 +209,7 @@ public class CommandScreen extends Screen {
         return villagerMode() ? 6 : 3;
     }
     private int infoX() {
-        if (rts() && !(builtForBuilding && ClientBuilding.active())) return 4 + (buildOpen ? popW() : 2 * GC + (extraRow() ? BTN + BTN_GAP : 0)) + 6;      // v454: khung thông tin vuông nằm ngay cạnh lưới lệnh / menu xây
+        if (rts() && !(builtForBuilding && ClientBuilding.active())) return RF * 6 + RF / 2;      // v863: RoN hudStartingXPos = 22 * 6 + 11 (the left part is the action / ability grid)
         return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0);
     }
     private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
@@ -248,6 +248,7 @@ public class CommandScreen extends Screen {
     private boolean wasPlacing;
 
     private void autoBuildMenu(Minecraft mc) {
+        if (rts()) return;                                                    // v863: RoN: building buttons are the villager ability grid, no popup
         boolean placing = RtsPlacement.active();
         boolean changed = !SELECTED.equals(lastSel);
         if (changed) lastSel = java.util.Set.copyOf(SELECTED);
@@ -400,7 +401,7 @@ public class CommandScreen extends Screen {
         return y;
     }
     private java.util.List<AbilityBar.Slot> abSlots() { return rts() && !builtForBuilding && !SELECTED.isEmpty() ? AbilityBar.slots(SELECTED) : java.util.List.of(); }
-    private boolean overAbility(double mx, double my) { java.util.List<AbilityBar.Slot> s = abSlots(); return !s.isEmpty() && AbilityBar.slotAt(s, abX(), abY(), mx, my) >= 0; }
+    private boolean overAbility(double mx, double my) { return overRon(mx, my); }
 
     private void fireAbilityAt(double mx, double my) {
         Minecraft mc = Minecraft.getInstance();
@@ -422,7 +423,6 @@ public class CommandScreen extends Screen {
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
             else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
-                if (mx <= 4 + 2 * GC + 2 && my >= cmdY() - 2) return true;
                 if (mx <= hudRight && my >= hudTop) return true;
             }
         }
@@ -450,7 +450,7 @@ public class CommandScreen extends Screen {
         String[][] cmd = rts() ? new String[][]{{"stop", "disband"}, {"aggressive", "defensive"}}
                 : new String[][]{{"follow", "hold", "wander"}, {"stop", "disband", "farm"}, {"aggressive", "defensive", "passive"}};
         final int cs = GC - 2;                              // v404: nút lệnh cùng cỡ ô lưới
-        for (int r = 0; r < cmd.length && !builtForBuilding; r++) {
+        for (int r = 0; r < cmd.length && !builtForBuilding && !rts(); r++) {      // v863: RTS uses the RoN action row (Attack, Hold, Stop...) instead
             for (int c = 0; c < cmd[r].length; c++) {
                 String key = cmd[r][c];
                 int bx = x0 + c * (cs + gap), by = y0 + r * (cs + gap);
@@ -521,31 +521,9 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        if (rts() && !builtForBuilding) {                                    // v456: Farm (dân làng) và Plant (Wagon Laager) = nút phụ ở hàng dưới cùng
-            if (com.aoe2mod.economy.FarmPlots.ENABLED) farmButton = addRenderableWidget(new IconButton(4 + 2 * (BTN + BTN_GAP), milY(), BTN, "farm", Component.translatable("gui.aoe2.panel.farm"), Component.translatable("gui.aoe2.command.farm_tip"), b -> buildFarm()));
-            detonateButton = addRenderableWidget(new IconButton(4 + BTN + BTN_GAP, milY(), BTN, "detonate", Component.translatable("gui.aoe2.panel.detonate"),
-                    Component.translatable("gui.aoe2.panel.detonate.tip"), b -> send(ModNetwork.GroupOrder.DETONATE, BlockPos.ZERO, -1)));
-            detonateButton.visible = false;
-            ejectButton = addRenderableWidget(new IconButton(4 + 3 * (BTN + BTN_GAP), milY(), BTN, BTN, new ItemStack(net.minecraft.world.item.Items.SADDLE),     // v732: RoN Eject
-                    Component.translatable("gui.aoe2.panel.eject"), Component.translatable("gui.aoe2.panel.eject"),
-                    Component.translatable("gui.aoe2.panel.eject.tip"), b -> send(ModNetwork.GroupOrder.EJECT, BlockPos.ZERO, -1)));
-            ejectButton.visible = false;
-            plantButton = addRenderableWidget(new IconButton(4, milY(), BTN, "plant", Component.translatable("gui.aoe2.panel.plant"),
-                    Component.translatable("gui.aoe2.panel.plant.tip"), b -> {
-                long now = System.currentTimeMillis();
-                if (now > plantConfirmUntil) {
-                    plantConfirmUntil = now + 4000L;
-                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.panel.plant.confirm"), true);
-                } else {
-                    plantConfirmUntil = 0L;
-                    send(ModNetwork.GroupOrder.PLANT, BlockPos.ZERO, -1);
-                }
-            }));
-        }
+        // v863: Farm, Detonate, Eject, Plant are RoN ability buttons now (abilityButtons)
         if (rts()) {
             // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
-            buildButton = addRenderableWidget(new IconButton(4, civY(), BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL), Component.translatable("gui.aoe2.build.tab.civil"), Component.translatable("gui.aoe2.command.build"),
-                    Component.translatable("gui.aoe2.command.build_tip"), b -> toggleBuild(0)));
             // v440: command block ở góc trên phải ngoài cùng: về phòng chờ (xem bản đồ, chat); trận vẫn chạy, đóng thì quay lại đây
             addRenderableWidget(new IconButton(rowX(0), 4, BTN, "lobby", Component.translatable("gui.aoe2.lobby.button"),
                     Component.translatable("gui.aoe2.lobby.button_tip"), b -> ClientMatch.openLobbyPeek(this)));
@@ -1116,9 +1094,7 @@ public class CommandScreen extends Screen {
         if (rts() && button == 0 && GlobalQueue.click(GQ_X, gqY(), mx, my)) return true;
         if (rts() && overAlert(mx, my)) { if (button == 0) AlertClient.goTo(); else AlertClient.ignore(); return true; }
         if (rts()) {                                                           // v815: RoN ability buttons
-            java.util.List<AbilityBar.Slot> abs = abSlots();
-            int ai = abs.isEmpty() ? -1 : AbilityBar.slotAt(abs, abX(), abY(), mx, my);
-            if (ai >= 0) { AbilityBar.click(abs.get(ai), SELECTED.stream().mapToInt(Integer::intValue).toArray(), button); return true; }
+            if (clickRon(mx, my, button)) return true;                         // v863: RoN action + ability buttons
             if (AbilityBar.armed != null) {
                 if (button == 1) { AbilityBar.cancel(); return true; }
                 if (button == 0 && !overUi(mx, my)) { fireAbilityAt(mx, my); return true; }
@@ -1236,6 +1212,11 @@ public class CommandScreen extends Screen {
                     send(UnitCommand.MOVE.ordinal(), new BlockPos((int) Math.floor(w[0]), y, (int) Math.floor(w[1])), -1);
                 }
             }
+            return true;
+        }
+        if (rts() && leftAction != null && !overUi(mx, my)) {             // v863: RoN left-click action (Attack / Build-Repair / Garrison); right click cancels
+            if (button == 0) doLeftAction(mx, my);
+            else leftAction = null;
             return true;
         }
         if (overUi(mx, my)) return true;
@@ -1711,12 +1692,14 @@ public class CommandScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (rts() && CivKeys.OPEN_LOBBY.matches(key, scan) && ClientMatch.known && !ClientMatch.inLobby()) { ClientMatch.openLobbyPeek(this); return true; }      // v748: F9 mở phòng chờ giữa trận
-        if (rts() && (Minecraft.getInstance().options.keyChat.matches(key, scan) || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // mở chat (T hoặc /) rồi quay lại màn chỉ huy khi đóng
+        if (rts() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // v863 (RoN): chat = Enter (T is an ability key), / = command
             Minecraft mc = Minecraft.getInstance();
             RtsCamera.returnAfterChat = true;
             mc.setScreen(new RtsChatScreen(mc.options.keyCommand.matches(key, scan) ? "/" : "", this));
             return true;
         }
+        if (key == GLFW.GLFW_KEY_ESCAPE && leftAction != null) { leftAction = null; return true; }
+        if (rts() && RtsCamera.active && !hasControlDown() && !hasAltDown() && !(key == GLFW.GLFW_KEY_R && RtsPlacement.building != null) && ronHotkey(key)) return true;   // v863: RoN hotkeys
         if (CivKeys.OPEN_DIPLOMACY.matches(key, scan)) {
             CivKeys.ForgeBus.requestDiplomacy();
             return true;
@@ -1766,18 +1749,14 @@ public class CommandScreen extends Screen {
             else if (selectedHasLoadedRam()) send(ModNetwork.GroupOrder.UNGARRISON, BlockPos.ZERO, -1);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_H) {                          // H: bật / tắt khung hitbox 3D của mọi công trình
+        if (rts() && key == GLFW.GLFW_KEY_H && hasControlDown()) {     // v863: Ctrl+H (H = Hold like RoN)                          // H: bật / tắt khung hitbox 3D của mọi công trình
             HitboxRenderer.showAll = !HitboxRenderer.showAll;
             Minecraft.getInstance().player.displayClientMessage(Component.translatable(HitboxRenderer.showAll ? "message.aoe2.hitbox.on" : "message.aoe2.hitbox.off"), true);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_L) {                          // L: ẩn / hiện lá cây (như tuỳ chọn ẩn lá của RoN)
+        if (rts() && key == GLFW.GLFW_KEY_L && hasControlDown()) {     // v863: Ctrl+L (L = a building hotkey like RoN)                          // L: ẩn / hiện lá cây (như tuỳ chọn ẩn lá của RoN)
             RtsCamera.toggleLeaves();
             Minecraft.getInstance().player.displayClientMessage(Component.literal(RtsCamera.hideLeaves ? "Leaves hidden (press L to show again)" : "Leaves shown"), true);
-            return true;
-        }
-        if (rts() && key == GLFW.GLFW_KEY_V) {                         // RoN: V = chọn dân làng đang rảnh
-            selectIdle();
             return true;
         }
         if (rts() && key == GLFW.GLFW_KEY_BACKSPACE) {                 // RoN: Backspace = bỏ chọn tất cả
@@ -1791,10 +1770,6 @@ public class CommandScreen extends Screen {
         }
         if (rts() && key == GLFW.GLFW_KEY_D && hasControlDown() && selectedHasVillager()) {   // Ctrl+D: dân làng đem tài nguyên về kho
             send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);
-            return true;
-        }
-        if (rts() && key == GLFW.GLFW_KEY_B) {
-            toggleBuild(hasShiftDown() ? 1 : 0);          // B = dân sự, Shift+B = quân sự
             return true;
         }
         if (RtsPlacement.building != null && key == GLFW.GLFW_KEY_R) {
@@ -1943,6 +1918,308 @@ public class CommandScreen extends Screen {
         }
     }
 
+    // ------------------------------------------------------------------ v863: RoN action + ability buttons (HudClientEvents, ActionButtons, Button.render)
+    /** RoN CursorClientEvents.leftClickAction: the next left click in the world is an Attack / Build-Repair / Garrison order. */
+    private static String leftAction;
+    private static final int RF = 22;                                                     // RoN Button.DEFAULT_ICON_FRAME_SIZE
+    private static final int[] AB_KEYS = {GLFW.GLFW_KEY_Q, GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_E, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_T,
+            GLFW.GLFW_KEY_Y, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_P};
+    /** RoN Factions.registerBuildings: abilitySlot1..10, then hotkey2 (L), hotkey3 (F), hotkey4 (C), hotkey9 (X), hotkey10 (H). */
+    private static final int[] BUILD_KEYS = {GLFW.GLFW_KEY_Q, GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_E, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_T,
+            GLFW.GLFW_KEY_Y, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_P,
+            GLFW.GLFW_KEY_L, GLFW.GLFW_KEY_F, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_H};
+    private static ResourceLocation ronIcon(String n) { return new ResourceLocation("aoe2", "textures/gui/hud/ron_icons/" + n + ".png"); }
+    private static final ResourceLocation LADDER = new ResourceLocation("minecraft", "textures/block/ladder.png"),
+            TRAPDOOR = new ResourceLocation("minecraft", "textures/block/oak_trapdoor.png");
+
+    /** One RoN button: icon (texture, item, mod icon or building), hotkey, tooltip, selected frame, enabled, cooldown grey, left / right click. */
+    private record RonBtn(ItemStack item, ResourceLocation tex, int texSize, String iconName, Building building, int key, List<Component> tip,
+                          boolean selected, boolean enabled, float grey, boolean poor, Runnable left, Runnable right) {}
+    private final List<Object[]> ronRects = new ArrayList<>();                            // {x, y, RonBtn} drawn this frame
+
+    private static RonBtn texBtn(ResourceLocation tex, int texSize, int key, List<Component> tip, boolean selected, Runnable left, Runnable right) {
+        return new RonBtn(null, tex, texSize, null, null, key, tip, selected, true, 0F, false, left, right);
+    }
+
+    private static RonBtn itemBtn(ItemStack item, int key, List<Component> tip, boolean selected, Runnable left) {
+        return new RonBtn(item, null, 0, null, null, key, tip, selected, true, 0F, false, left, null);
+    }
+
+    private static List<Component> ronTips(String key) {
+        return List.of(Component.translatable("gui.aoe2.ron." + key).withStyle(net.minecraft.ChatFormatting.GOLD),
+                Component.translatable("gui.aoe2.ron." + key + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
+    private static List<Component> panelTips(String key) {
+        return List.of(Component.translatable("gui.aoe2.panel." + key).withStyle(net.minecraft.ChatFormatting.GOLD),
+                Component.translatable("gui.aoe2.panel." + key + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
+    private static void setLeftAction(String a) { leftAction = a; AbilityBar.cancel(); }
+
+    /** RoN hudSelectedEntity: the unit whose portrait is shown (the clicked type in the group frame, else the first of the sorted selection). */
+    private LivingEntity primaryEntity() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return null;
+        List<LivingEntity> sel = new ArrayList<>();
+        for (int id : SELECTED) {
+            if (!(mc.level.getEntity(id) instanceof LivingEntity e) || !e.isAlive()) continue;
+            if (id == primaryId) return e;
+            sel.add(e);
+        }
+        sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
+        return sel.isEmpty() ? null : sel.get(0);
+    }
+
+    /** RoN HudClientEvents action row: Attack, Build/Repair + Gather (workers), Garrison / Ungarrison, Hold (not workers), Stop, Call to Arms (villagers). */
+    private List<RonBtn> actionButtons() {
+        List<RonBtn> out = new ArrayList<>();
+        LivingEntity p = primaryEntity();
+        if (p == null || builtForBuilding || !mine(p)) return out;
+        boolean worker = p instanceof VillagerUnit;
+        if (p instanceof AoeUnitEntity)
+            out.add(texBtn(ronIcon("sword"), 32, GLFW.GLFW_KEY_A, ronTips("attack"), "attack".equals(leftAction), () -> setLeftAction("attack"), null));
+        if (worker) {
+            out.add(texBtn(ronIcon("shovel"), 32, GLFW.GLFW_KEY_B, List.of(Component.translatable("gui.aoe2.ron.build").withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.translatable("gui.aoe2.ron.build.tip").withStyle(net.minecraft.ChatFormatting.GRAY),
+                    Component.translatable("gui.aoe2.ron.build.auto").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)),
+                    "build".equals(leftAction), () -> setLeftAction("build"), () -> send(ModNetwork.GroupOrder.AUTOREPAIR, BlockPos.ZERO, -1)));
+            var res = ((VillagerUnit) p).getProfession().resource;
+            String ic = res == com.aoe2mod.economy.ResourceType.WOOD ? "axe" : res == com.aoe2mod.economy.ResourceType.GOLD ? "pickaxe" : "no_gather";
+            Component rn = Component.translatable(res == com.aoe2mod.economy.ResourceType.WOOD ? "gui.aoe2.ron.res.wood"
+                    : res == com.aoe2mod.economy.ResourceType.GOLD ? "gui.aoe2.ron.res.gold" : "gui.aoe2.ron.res.none");
+            out.add(texBtn(ronIcon(ic), 32, GLFW.GLFW_KEY_G, List.of(Component.translatable("gui.aoe2.ron.gather", rn).withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.translatable("gui.aoe2.ron.gather.tip").withStyle(net.minecraft.ChatFormatting.GRAY)), res != null, this::cycleGather, null));
+        }
+        boolean canGarrison = !(p instanceof AoeUnitEntity u) || !(u.getUnit().isSiege() || u.isShip() || u.isAirUnit());
+        if (selectedHasLoadedRam())
+            out.add(texBtn(TRAPDOOR, 16, GLFW.GLFW_KEY_N, ronTips("ungarrison"), false, () -> send(ModNetwork.GroupOrder.UNGARRISON, BlockPos.ZERO, -1), null));
+        else if (canGarrison)
+            out.add(texBtn(LADDER, 16, GLFW.GLFW_KEY_N, ronTips("garrison"), "garrison".equals(leftAction), () -> setLeftAction("garrison"), null));
+        if (!worker)
+            out.add(texBtn(ronIcon("chestplate"), 32, GLFW.GLFW_KEY_H, ronTips("hold"), p instanceof AoeUnitEntity u && u.getCommand() == UnitCommand.HOLD,
+                    () -> { leftAction = null; send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1); }, null));
+        out.add(texBtn(ronIcon("barrier"), 32, GLFW.GLFW_KEY_S, ronTips("stop"), false, () -> { leftAction = null; send(UnitCommand.IDLE.ordinal(), BlockPos.ZERO, -1); }, null));
+        if (worker) out.add(itemBtn(new ItemStack(Items.BELL), GLFW.GLFW_KEY_V, ronTips("call_to_arms"), false, () -> send(ModNetwork.GroupOrder.CALL_TO_ARMS, BlockPos.ZERO, -1)));
+        return out;
+    }
+
+    /** RoN TOGGLE_GATHER_TARGET: the selected villagers switch between wood and gold. */
+    private void cycleGather() {
+        LivingEntity p = primaryEntity();
+        var cur = p instanceof VillagerUnit v ? v.getProfession().resource : null;
+        var next = cur == com.aoe2mod.economy.ResourceType.WOOD ? com.aoe2mod.economy.Profession.GOLD_MINER : com.aoe2mod.economy.Profession.LUMBERJACK;
+        for (int id : villagerIds()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.VillagerOrder(id, next.ordinal()));
+    }
+
+    /** RoN ability rows: workers = their faction's building buttons (6 per row, hotkeys like Factions.registerBuildings); others = unit abilities. */
+    private List<RonBtn> abilityButtons() {
+        List<RonBtn> out = new ArrayList<>();
+        Minecraft mc = Minecraft.getInstance();
+        LivingEntity p = primaryEntity();
+        if (p == null || builtForBuilding || mc.level == null || !mine(p)) return out;
+        if (p instanceof VillagerUnit) {
+            Building[] all = tabList();
+            for (int i = 0; i < all.length; i++) {
+                Building bd = all[i];
+                List<Component> lock = lockLines(bd);
+                boolean poor = !canAfford(bd);
+                List<Component> tip = new ArrayList<>();
+                tip.add(com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).withStyle(net.minecraft.ChatFormatting.GOLD));
+                tip.add(Component.translatable("gui.aoe2.build.cost", BuildingItem.costText(bd)).withStyle(poor ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GRAY));
+                tip.add(Component.translatable("gui.aoe2.build.size", bd.width, bd.depth).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                tip.addAll(UnitStats.buildingInfo(bd.id));
+                tip.addAll(lock);
+                out.add(new RonBtn(null, null, 0, null, bd, i < BUILD_KEYS.length ? BUILD_KEYS[i] : 0, tip, RtsPlacement.building == bd,
+                        lock.isEmpty(), 0F, poor, () -> startBuilding(bd), null));
+            }
+            if (com.aoe2mod.economy.FarmPlots.ENABLED)
+                out.add(new RonBtn(null, null, 0, "farm", null, 0, List.of(Component.translatable("gui.aoe2.panel.farm").withStyle(net.minecraft.ChatFormatting.GOLD),
+                        Component.translatable("gui.aoe2.command.farm_tip").withStyle(net.minecraft.ChatFormatting.GRAY)), RtsPlacement.farm, true, 0F, false, this::buildFarm, null));
+            out.add(itemBtn(new ItemStack(com.aoe2mod.registry.ModItems.MILITIA_MACE.get()), 0, panelTips("militia"), false, () -> send(ModNetwork.GroupOrder.MILITIA, BlockPos.ZERO, -1)));
+            out.add(itemBtn(new ItemStack(Items.IRON_PICKAXE), 0, panelTips("backtowork"), false, () -> send(ModNetwork.GroupOrder.BACK_TO_WORK, BlockPos.ZERO, -1)));
+            return out;
+        }
+        int[] ids = SELECTED.stream().mapToInt(Integer::intValue).toArray();
+        long now = mc.level.getGameTime();
+        int k = 0;
+        for (AbilityBar.Slot s : AbilityBar.slots(SELECTED)) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.translatable("ability.aoe2." + s.ab().id()).withStyle(net.minecraft.ChatFormatting.GOLD));
+            tip.add(Component.translatable("ability.aoe2." + s.ab().id() + ".desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+            if (s.ab().cd() > 0) tip.add(Component.translatable("gui.aoe2.ability.cooldown", s.ab().cd() / 20).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            if (s.ab().canAuto()) tip.add(Component.translatable(s.auto() ? "gui.aoe2.ability.auto_on" : "gui.aoe2.ability.auto_off").withStyle(net.minecraft.ChatFormatting.GREEN));
+            long left = s.cdUntil() - now;
+            float grey = left > 0 && s.ab().cd() > 0 ? (float) Math.min(1.0D, (double) left / s.ab().cd()) : 0F;
+            boolean sel = s.ab().id().equals(AbilityBar.armed) || s.active() || s.auto();
+            out.add(new RonBtn(new ItemStack(s.ab().icon()), null, 0, null, null, k < AB_KEYS.length ? AB_KEYS[k] : 0, tip, sel, true, grey, false,
+                    () -> { leftAction = null; AbilityBar.click(s, ids, 0); }, () -> AbilityBar.click(s, ids, 1)));
+            k++;
+        }
+        if (selectedHasCreeper())
+            out.add(new RonBtn(null, null, 0, "detonate", null, k < AB_KEYS.length ? AB_KEYS[k++] : 0, panelTips("detonate"), false, true, 0F, false,
+                    () -> send(ModNetwork.GroupOrder.DETONATE, BlockPos.ZERO, -1), null));
+        if (selectedHasMounted())
+            out.add(itemBtn(new ItemStack(Items.SADDLE), k < AB_KEYS.length ? AB_KEYS[k++] : 0, panelTips("eject"), false, () -> send(ModNetwork.GroupOrder.EJECT, BlockPos.ZERO, -1)));
+        if (selectedHasPlantableWagon())
+            out.add(new RonBtn(null, null, 0, "plant", null, k < AB_KEYS.length ? AB_KEYS[k++] : 0, panelTips("plant"), false, true, 0F, false, this::plantClick, null));
+        return out;
+    }
+
+    private void plantClick() {
+        long now = System.currentTimeMillis();
+        if (now > plantConfirmUntil) {
+            plantConfirmUntil = now + 4000L;
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.panel.plant.confirm"), true);
+        } else {
+            plantConfirmUntil = 0L;
+            send(ModNetwork.GroupOrder.PLANT, BlockPos.ZERO, -1);
+        }
+    }
+
+    /** RoN layout: action row at (0, screenHeight - 22); ability rows above it at screenHeight - 48, 6 per row, extra rows going up. */
+    private void drawRonButtons(GuiGraphics g, int mx, int my) {
+        ronRects.clear();
+        if (!rts() || builtForBuilding || SELECTED.isEmpty()) return;
+        List<RonBtn> acts = actionButtons(), abs = abilityButtons();
+        int x = 0, y = height - RF;
+        for (RonBtn b : acts) { drawRon(g, b, x, y, mx, my); x += RF; }
+        int rowsUp = Math.max(0, (abs.size() - 1) / 6);
+        int ay = height - RF * 2 - 4 - RF * rowsUp, i = 0;
+        x = 0;
+        for (RonBtn b : abs) {
+            drawRon(g, b, x, ay, mx, my);
+            x += RF;
+            if (++i % 6 == 0) { x = 0; ay += RF; }
+        }
+    }
+
+    /** RoN Button.render: icon frame + background, 14 px icon at +4, selected frame, hotkey letter bottom right, hover light, grey part. */
+    private void drawRon(GuiGraphics g, RonBtn b, int x, int y, int mx, int my) {
+        boolean hov = mx >= x && mx < x + RF && my >= y && my < y + RF;
+        RonHud.iconFrame(g, x, y, RF, b.selected() && b.enabled());
+        if (b.building() != null) drawBuildingIcon(g, b.building(), x + 3, y + 3, 16);
+        else if (b.tex() != null) g.blit(b.tex(), x + 4, y + 4, 14, 14, 0, 0, b.texSize(), b.texSize(), b.texSize(), b.texSize());
+        else if (b.item() != null) g.renderItem(b.item(), x + 3, y + 3);
+        else if (b.iconName() != null) IconButton.draw(g, b.iconName(), x + 4, y + 4, 14);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        if (b.key() > 0) {
+            String s = String.valueOf((char) b.key());
+            g.drawCenteredString(font, s, x + 14 + 8 - s.length() * 4, y + 14 - 1, 0xFFFFFFFF);
+        }
+        if (hov && b.enabled()) g.fill(x, y, x + RF, y + RF, 0x32FFFFFF);
+        if (!b.enabled()) g.fill(x, y, x + RF, y + RF, 0x99000000);
+        else if (b.grey() > 0F) g.fill(x, y + Math.round(b.grey() * RF), x + RF, y + RF, 0x99000000);
+        else if (b.poor()) g.fill(x + 1, y + 1, x + RF - 1, y + RF - 1, 0x66400000);
+        g.pose().popPose();
+        ronRects.add(new Object[]{x, y, b});
+        if (hov) hoverTip = new ArrayList<>(b.tip());
+    }
+
+    private boolean overRon(double mx, double my) {
+        for (Object[] r : ronRects) if (mx >= (int) r[0] && mx < (int) r[0] + RF && my >= (int) r[1] && my < (int) r[1] + RF) return true;
+        return false;
+    }
+
+    private boolean clickRon(double mx, double my, int button) {
+        for (Object[] r : ronRects) {
+            int x = (int) r[0], y = (int) r[1];
+            if (mx < x || mx >= x + RF || my < y || my >= y + RF) continue;
+            RonBtn b = (RonBtn) r[2];
+            if (button == 0 && b.left() != null) b.left().run();
+            else if (button == 1 && b.right() != null) b.right().run();
+            return true;
+        }
+        return false;
+    }
+
+    /** RoN Keybindings: action / ability letters, J = idle workers, K = all military, D = return resources. */
+    private boolean ronHotkey(int key) {
+        if (key == GLFW.GLFW_KEY_J) { selectIdle(); return true; }
+        if (key == GLFW.GLFW_KEY_K) { selectArmy(); return true; }
+        if (SELECTED.isEmpty() || builtForBuilding) return false;
+        if (key == GLFW.GLFW_KEY_D && selectedHasVillager()) { send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1); return true; }
+        for (RonBtn b : abilityButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
+        for (RonBtn b : actionButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
+        return false;
+    }
+
+    /** RoN armyButton: select every own military unit. */
+    private void selectArmy() {
+        SELECTED.clear();
+        for (Mob u : myUnits()) if (u instanceof AoeUnitEntity) SELECTED.add(u.getId());
+        rebuildWidgets();
+    }
+
+    /** RoN left-click actions: Attack (enemy, enemy building, or ground = attack-move), Build/Repair (own site / damaged building), Garrison. */
+    private void doLeftAction(double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        String a = leftAction;
+        if (!hasShiftDown()) leftAction = null;
+        if (a == null || mc.level == null || mc.player == null || SELECTED.isEmpty()) return;
+        Vec3 o = CommandView.origin(mx, my);
+        Vec3 dir = CommandView.ray(mx, my);
+        Vec3 end = o.add(dir.scale(200.0D));
+        BlockHitResult hit = clipThroughLeaves(mc, o, end);
+        double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
+        long now = System.currentTimeMillis();
+        if (a.equals("attack")) {
+            LivingEntity target = null;
+            double best = Double.MAX_VALUE;
+            for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
+                if (mine(e) || SELECTED.contains(e.getId())) continue;
+                var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
+                if (c.isEmpty() || c.get().distanceTo(o) >= blockDist + 1.0D) continue;
+                Vec3 cen = center(e);
+                double along = cen.subtract(o).dot(dir);
+                double off = cen.subtract(o.add(dir.scale(along))).length();
+                if (off < best) { best = off; target = e; }
+            }
+            if (target != null) {
+                send(ModNetwork.GroupOrder.ATTACK, BlockPos.ZERO, target.getId());
+                marker = target.position(); markerAttack = true; markerEntity = target.getId(); markerTime = now;
+                return;
+            }
+            com.aoe2mod.network.HitboxSync.Box bx = enemyBuildingAt(o, end, blockDist);
+            if (bx != null) {
+                send(ModNetwork.GroupOrder.ATTACK_BUILDING, bx.core(), -1);
+                marker = bx.box().getCenter(); markerAttack = true; markerEntity = -1; markerTime = now;
+                return;
+            }
+            if (hit.getType() != HitResult.Type.MISS) {                              // RoN: attack-move to the ground point
+                BlockPos pos = hit.getBlockPos().above();
+                send(ModNetwork.GroupOrder.ATTACK_MOVE, pos, -1);
+                marker = Vec3.atBottomCenterOf(pos); markerAttack = true; markerEntity = -1; markerTime = now;
+            }
+            return;
+        }
+        if (a.equals("build")) {
+            BlockPos core = damagedOwnAt(o, end);
+            if (core == null) core = ownSiteAt(o, end, blockDist);
+            if (core == null) { mc.player.displayClientMessage(Component.translatable("gui.aoe2.ron.build.none"), true); return; }
+            send(ModNetwork.GroupOrder.GATHER, core, -1);
+            marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = now;
+            return;
+        }
+        BlockPos core = garrisonCoreAt(o, end);                                       // garrison
+        if (core != null) {
+            send(ModNetwork.GroupOrder.GARRISON, core, -1);
+            marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = now;
+            return;
+        }
+        for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
+                x -> x.isAlive() && mine(x) && com.aoe2mod.building.Garrison.ramCapacity(x.getUnit().id) > 0 && !SELECTED.contains(x.getId()))) {
+            var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
+            if (wc.isPresent() && wc.get().distanceTo(o) < blockDist + 1.0D) {
+                send(ModNetwork.GroupOrder.GARRISON, BlockPos.ZERO, w.getId());
+                marker = w.position(); markerAttack = false; markerTime = now;
+                return;
+            }
+        }
+        mc.player.displayClientMessage(Component.translatable("gui.aoe2.ron.garrison.none"), true);
+    }
+
     private int[] carryBox;                       // {x, y, w, h} của nút rương "mang về kho" (hoặc null)
 
     /** v859: khung chân dung 60x60 + khung chỉ số (+ ô đồ mang của dân làng) của một đơn vị; trả về mép phải để đặt khung nhóm (RoN: chọn nhiều vẫn hiện chân dung của đơn vị đầu). */
@@ -1989,6 +2266,10 @@ public class CommandScreen extends Screen {
             g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
             g.pose().popPose();
             carryBox = new int[]{cx + 10, top + 38, 18, 18};
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.drawCenteredString(font, "D", cx + 10 + 14, top + 38 + 10, 0xFFFFFFFF);          // v863: RoN hotkey5 = D
+            g.pose().popPose();
             if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
@@ -2207,6 +2488,15 @@ public class CommandScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (!rts() || !RtsCamera.active || SELECTED.isEmpty() || mc.level == null || mc.player == null || overUi(mx, my)
                 || RtsPlacement.active() || dragging || camDrag != 0) return;
+        if (leftAction != null) {                                                    // v863: RoN cursor for the armed action
+            boolean lad = "garrison".equals(leftAction);
+            int ts = lad ? 16 : 32;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400);
+            g.blit(lad ? LADDER : ronIcon("attack".equals(leftAction) ? "sword" : "shovel"), mx + 8, my + 8, 12, 12, 0, 0, ts, ts, ts, ts);
+            g.pose().popPose();
+            return;
+        }
         boolean villagers = selectedHasVillager();
         Vec3 o = CommandView.origin(mx, my);
         Vec3 dir = CommandView.ray(mx, my);
@@ -2476,13 +2766,9 @@ public class CommandScreen extends Screen {
             g.drawString(font, n, idleButton.getX() + 2, idleButton.getY() + 13, 0xFFFFFFFF, true);     // v841: RoN draws the idle count at (x + 2, y + iconSize - 1)
             g.pose().popPose();
         }
-        if (rts() && RtsCamera.active) {                                             // v815: RoN ability bar
-            java.util.List<AbilityBar.Slot> abs = abSlots();
-            if (abs.isEmpty()) AbilityBar.armed = null;
-            else {
-                java.util.List<Component> at = AbilityBar.draw(g, font, abs, abX(), abY(), mx, my);
-                if (at != null) hoverTip = new ArrayList<>(at);
-            }
+        if (rts() && RtsCamera.active) {                                             // v863: RoN action row + ability rows (HudClientEvents)
+            if (abSlots().isEmpty()) AbilityBar.armed = null;
+            drawRonButtons(g, mx, my);
         }
         if (rts() && RtsCamera.active && Minimap.shown() && LocalNight.realTime() >= 0) {           // v815: RoN clock above the minimap
             int cx = Minimap.clockX(width, height), cy = Minimap.clockY(height);

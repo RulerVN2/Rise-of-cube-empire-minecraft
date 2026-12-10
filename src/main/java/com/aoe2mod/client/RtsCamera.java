@@ -332,10 +332,10 @@ public final class RtsCamera {
             var o = mc.options;
             boolean alt = InputConstants.isKeyDown(win, GLFW.GLFW_KEY_LEFT_ALT) || InputConstants.isKeyDown(win, GLFW.GLFW_KEY_RIGHT_ALT);
             double fwd = 0, right = 0;
-            if (down(win, o.keyUp) || InputConstants.isKeyDown(win, GLFW.GLFW_KEY_UP)) fwd += 1;
-            if (down(win, o.keyDown) || InputConstants.isKeyDown(win, GLFW.GLFW_KEY_DOWN)) fwd -= 1;
-            if (down(win, o.keyRight) || (!alt && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_RIGHT))) right += 1;
-            if (down(win, o.keyLeft) || (!alt && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_LEFT))) right -= 1;
+            if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_UP)) fwd += 1;                     // v863: RoN pans with the arrow keys only (WASD are command keys)
+            if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_DOWN)) fwd -= 1;
+            if (!alt && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_RIGHT)) right += 1;
+            if (!alt && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_LEFT)) right -= 1;
             // chạm mép màn hình (chỉ khi con trỏ nằm trong cửa sổ, không đang kéo chọn / kéo camera)
             double mxp = mc.mouseHandler.xpos(), myp = mc.mouseHandler.ypos();
             int sw = mc.getWindow().getScreenWidth(), sh = mc.getWindow().getScreenHeight();
@@ -346,8 +346,6 @@ public final class RtsCamera {
                 if (myp < edge) fwd += 0.5D + 0.5D * (1.0D - myp / edge);
                 if (myp > sh - edge) fwd -= 0.5D + 0.5D * (1.0D - (sh - myp) / edge);     // mép dưới: trước đây chỉ 3px nên cửa sổ có viền/thanh tác vụ không bao giờ chạm tới
             }
-            if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_Q)) targetYaw -= 110.0F * (float) dt;
-            if (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_E)) targetYaw += 110.0F * (float) dt;
             double speed = (SCROLL_BASE + view * SCROLL_PER_VIEW) * (InputConstants.isKeyDown(win, GLFW.GLFW_KEY_LEFT_SHIFT) ? 2.0D : 1.0D);   // v138: vừa phải hơn (trước 10 + 0,37 * dist)
             double ry = Math.toRadians(yaw);
             fwd = Mth.clamp(fwd, -1.0D, 1.0D);

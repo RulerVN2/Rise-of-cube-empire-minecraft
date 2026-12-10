@@ -1834,6 +1834,31 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v863: RoN Attack on the ground = attack-move (fights on the way, a plain move does not); another order clears it; group order ids are unique (MILITIA used to equal MOUNT). */
+    @GameTest(template = EMPTY)
+    public static void attackMoveAndOrderIdsLikeRon(GameTestHelper h) {
+        floor(h);
+        var a = soldier(h, 1, 2, 2);
+        var b = soldier(h, 2, 4, 2);
+        a.orderMove(h.absolutePos(new BlockPos(12, 1, 12)));
+        a.setTarget(b);
+        h.assertTrue(a.getTarget() == null, "a plain move ignores enemies on the way");
+        a.attackMove = true;
+        a.setTarget(b);
+        h.assertTrue(a.getTarget() == b, "attack-move fights enemies on the way");
+        a.setCommand(com.aoe2mod.unit.UnitCommand.IDLE);
+        h.assertTrue(!a.attackMove, "Stop clears attack-move");
+        int[] ids = {com.aoe2mod.network.ModNetwork.GroupOrder.ATTACK, com.aoe2mod.network.ModNetwork.GroupOrder.GATHER, com.aoe2mod.network.ModNetwork.GroupOrder.ATTACK_BUILDING,
+                com.aoe2mod.network.ModNetwork.GroupOrder.RETURN, com.aoe2mod.network.ModNetwork.GroupOrder.BOARD, com.aoe2mod.network.ModNetwork.GroupOrder.PLANT,
+                com.aoe2mod.network.ModNetwork.GroupOrder.GARRISON, com.aoe2mod.network.ModNetwork.GroupOrder.UNGARRISON, com.aoe2mod.network.ModNetwork.GroupOrder.DETONATE,
+                com.aoe2mod.network.ModNetwork.GroupOrder.CALL_TO_ARMS, com.aoe2mod.network.ModNetwork.GroupOrder.BACK_TO_WORK, com.aoe2mod.network.ModNetwork.GroupOrder.AUTOREPAIR,
+                com.aoe2mod.network.ModNetwork.GroupOrder.GATHER_QUEUE, com.aoe2mod.network.ModNetwork.GroupOrder.MILITIA, com.aoe2mod.network.ModNetwork.GroupOrder.MOUNT,
+                com.aoe2mod.network.ModNetwork.GroupOrder.EJECT, com.aoe2mod.network.ModNetwork.GroupOrder.CONSUME, com.aoe2mod.network.ModNetwork.GroupOrder.ATTACK_MOVE};
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (int id : ids) h.assertTrue(seen.add(id) && id >= 30, "group order id " + id + " is unique and above the unit command / stance range");
+        h.succeed();
+    }
+
     /** v850: Plague Cloud (The Horde): Horde-only research at the siege workshop; the cloud poisons only enemies (not own units, not undead). */
     @GameTest(template = EMPTY)
     public static void plagueCloudPoisonsOnlyEnemies(GameTestHelper h) {

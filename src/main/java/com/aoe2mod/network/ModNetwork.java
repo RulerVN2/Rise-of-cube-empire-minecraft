@@ -254,7 +254,7 @@ public final class ModNetwork {
         /** Chuột phải của camera RTS: dân làng tới làm việc ở pos (hoặc săn targetId), lính chỉ đi tới pos. */
         public static final int GATHER = 31;
         /** v685: Call to Arms (dân vào Town Center gần nhất), Back to Work (thả dân ra), bật/tắt tự sửa, Shift + chuột phải công trường = xếp hàng xây. */
-        public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42, MILITIA = 43;
+        public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42, MILITIA = 47;   // v863: MILITIA was 43 = MOUNT, so mounting ran the militia call
         /** Lệnh cho vũ khí công thành đánh công trình kẻ thù có lõi ở pos (lính khác chỉ đi tới gần). */
         public static final int ATTACK_BUILDING = 32;
         /** Dân làng đang chọn đem tài nguyên đang mang về kho gần nhất (RoN: D). */
@@ -273,6 +273,8 @@ public final class ModNetwork {
         public static final int MOUNT = 43, EJECT = 44;
         /** v733: RoN ConsumeSlime: targetId = Slime cùng chủ bị ăn. */
         public static final int CONSUME = 45;
+        /** v863: RoN Attack on the ground = attack-move: walk to pos but fight every enemy met on the way. */
+        public static final int ATTACK_MOVE = 46;
         private static final int MAX_UNITS = 150;
 
         static void encode(GroupOrder m, FriendlyByteBuf buf) {
@@ -524,6 +526,16 @@ public final class ModNetwork {
                         t.setSiegeTarget(null);
                         t.setTarget(target);
                     }
+                } else if (m.action == ATTACK_MOVE) {
+                    int n = units.size() + villagers.size(), idx = 0;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) { moveTo(t, m.pos, idx++, n); t.attackMove = true; }
+                    for (com.aoe2mod.entity.VillagerUnit v : villagers) {
+                        v.setWorkSite(null);
+                        v.setBuildSite(null);
+                        v.setProfession(com.aoe2mod.economy.Profession.IDLE);
+                        v.manualMove = true;
+                        v.getNavigation().moveTo(m.pos.getX() + 0.5, m.pos.getY(), m.pos.getZ() + 0.5, 1.0D);
+                    }
                 } else if (m.action == GATHER && !villagers.isEmpty() && m.targetId < 0 && assignRepair(p, villagers, m.pos)) {
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) moveTo(t, m.pos.above(), units.indexOf(t), units.size());
                 } else if (m.action == GATHER && !villagers.isEmpty() && m.targetId < 0 && assignBuild(p, villagers, m.pos)) {
@@ -550,7 +562,22 @@ public final class ModNetwork {
                 } else if (m.action >= UnitOrder.STANCE_BASE) {
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) t.setStance(com.aoe2mod.unit.UnitStance.byOrdinal(m.action - UnitOrder.STANCE_BASE));
                 } else {
-                    for (com.aoe2mod.entity.AoeUnitEntity t : units) t.setCommand(com.aoe2mod.unit.UnitCommand.byOrdinal(m.action));
+                    com.aoe2mod.unit.UnitCommand uc = com.aoe2mod.unit.UnitCommand.byOrdinal(m.action);
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) {
+                        if (uc == com.aoe2mod.unit.UnitCommand.IDLE || uc == com.aoe2mod.unit.UnitCommand.HOLD) {   // v863 (RoN Stop / Hold): drop the current order
+                            t.setTarget(null);
+                            t.setRally(null);
+                            t.setSiegeTarget(null);
+                            t.getNavigation().stop();
+                        }
+                        t.setCommand(uc);
+                    }
+                    if (uc == com.aoe2mod.unit.UnitCommand.IDLE) for (com.aoe2mod.entity.VillagerUnit v : villagers) {   // RoN Stop on workers: stop working
+                        v.setWorkSite(null);
+                        v.setBuildSite(null);
+                        v.setProfession(com.aoe2mod.economy.Profession.IDLE);
+                        v.getNavigation().stop();
+                    }
                 }
                 p.displayClientMessage(Component.translatable("message.aoe2.unit.ordered", units.size() + villagers.size()), true);
             });
@@ -563,6 +590,7 @@ public final class ModNetwork {
             int rows = (n + cols - 1) / cols;
             double ox = 0.0D, oz = 0.0D;                                   // v456: bỏ đội hình lưới, mọi người đi thẳng tới điểm bấm
             t.setTarget(null);
+            t.attackMove = false;
             t.setRally(net.minecraft.core.BlockPos.containing(pos.getX() + 0.5 + ox, pos.getY(), pos.getZ() + 0.5 + oz));
             t.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         }
