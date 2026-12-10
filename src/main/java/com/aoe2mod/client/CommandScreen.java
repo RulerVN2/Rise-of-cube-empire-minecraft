@@ -2018,36 +2018,43 @@ public class CommandScreen extends Screen {
         float hp = 0, max = 0;
         for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
         sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
-        final int C = 18;
+        // v859 (RoN HudClientEvents): khung nền + 2 hàng ô icon 22px, mỗi hàng cách 28px, thanh máu nhỏ phía trên icon, ô cuối thành "+N"; không có chữ "Selected"
+        final int F = 22;
         int n = sel.size();
-        int maxCols = Math.max(3, (panelRight() - ix - 6) / C);
-        int cols = Math.max(1, Math.min(maxCols, Math.max(Math.min(n, 6), (n + 2) / 3)));      // v471: n = 0 (đã chọn nhưng thực thể không còn / chưa nạp) trước đây ra 0 cột và chia cho 0
-        int rows = Math.min(3, (n + cols - 1) / cols), cap = cols * rows;
-        Component head = Component.translatable("gui.aoe2.command.selected", SELECTED.size());
-        int w = Math.max(cols * C, font.width(head));
-        top = height - 4 - (10 + rows * C);
-        hudBg(g, ix - 3, top - 3, ix + w + 3);
-        g.drawString(font, head, ix, top, GREEN, true);
-        String tot = Math.round(hp) + "/" + Math.round(max);
-        if (max > 0 && font.width(head) + 8 + font.width(tot) <= w) g.drawString(font, tot, ix + w - font.width(tot), top, 0xFFC9B79C, true);
+        int bpr = Math.max(4, Math.min(8, (int) Math.ceil((width - 340) / (float) F)));
+        int cap = bpr * 2;
+        int fx0 = ix - 5, fy0 = height - 64, fw = F * bpr + 10;
+        HudSkin.panel(g, fx0, fy0, Math.min(panelRight(), fx0 + fw), height);
+        hudTop = fy0; hudRight = Math.min(panelRight(), fx0 + fw);
         selCells.clear();
         boolean over = n > cap;
         int shownCells = over ? cap - 1 : n;
+        int baseY = height - 54;
         for (int k = 0; k < shownCells; k++) {
             LivingEntity e = sel.get(k);
-            int cx = ix + (k % cols) * C, cy = top + 10 + (k / cols) * C;
-            boolean hov = mx >= cx && mx < cx + C && my >= cy && my < cy + C;
-            HudSkin.slot(g, cx, cy, C, hov);                                                // v706: ô đơn vị trong nhóm chọn là ô hotbar
+            int cx = ix + (k % bpr) * F, cy = baseY + (k / bpr) * (F + 6);
+            boolean hov = mx >= cx && mx < cx + F && my >= cy && my < cy + F;
+            RonHud.iconFrame(g, cx, cy, F, hov);
             String iid = UnitStats.infoId(e);
-            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 2, cy + 1, 14);
+            if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 3, cy + 3, 16);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            g.fill(cx + 1, cy + C - 3, cx + C - 1, cy + C - 1, 0xFF000000);
-            g.fill(cx + 1, cy + C - 3, cx + 1 + Math.round((C - 2) * f), cy + C - 1, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
-            selCells.add(new int[]{cx, cy, C, C, e.getId()});
+            g.fill(cx + 1, cy - 5, cx + F - 1, cy - 2, 0xFF000000);                                  // thanh máu phía trên ô
+            g.fill(cx + 2, cy - 4, cx + 2 + Math.round((F - 4) * f), cy - 3, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
+            selCells.add(new int[]{cx, cy, F, F, e.getId()});
             if (hov) hoverTip = List.of(e.getName().copy().withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.literal(Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth())).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
-        if (over) drawFit(g, "+" + (n - shownCells), ix + (shownCells % cols) * C + C / 2, top + 10 + (shownCells / cols) * C + 5, C - 2);
+        if (over) {
+            int cx = ix + (shownCells % bpr) * F, cy = baseY + (shownCells / bpr) * (F + 6);
+            RonHud.iconFrame(g, cx, cy, F, false);
+            g.drawCenteredString(font, "+" + (n - shownCells), cx + F / 2, cy + 7, 0xFFFFFFFF);
+            if (mx >= cx && mx < cx + F && my >= cy && my < cy + F) {                                  // tooltip: các loại bị ẩn, "xN tên" như RoN
+                Map<String, Integer> extra = new LinkedHashMap<>();
+                for (int k = shownCells; k < n; k++) extra.merge(sel.get(k).getName().getString(), 1, Integer::sum);
+                hoverTip = new ArrayList<>();
+                extra.forEach((nm2, c2) -> hoverTip.add(Component.literal("x" + c2 + " " + nm2).withStyle(net.minecraft.ChatFormatting.GRAY)));
+            }
+        }
     }
 
     /** Một dòng chỉ số hẹp: icon 8px + số; rê chuột hiện tên chỉ số. */
@@ -2160,10 +2167,11 @@ public class CommandScreen extends Screen {
             VillagerUnit vil = mineU && u instanceof VillagerUnit v ? v : null;
             boolean busy = vil != null && (vil.getActivity() == VillagerUnit.ACT_WORKING || vil.getActivity() == VillagerUnit.ACT_BUILDING);
             int cx = b[0], top = b[1], bot = b[2], hw = b[3];
-            if (sel) outline(g, cx - hw, top, cx + hw, bot, GREEN);
+            boolean crowd = SELECTED.size() > 12;                                   // v859: đám đông: không vẽ khung + thanh máu cho từng con (RoN chỉ vẽ vòng chân)
+            if (sel && !crowd) outline(g, cx - hw, top, cx + hw, bot, GREEN);
             else if (hov) outline(g, cx - hw, top, cx + hw, bot, mineU ? 0xFF9AE59A : hostile ? 0xFFFF6A6A : 0xFFFFE070);
             int bw = Math.max(16, Math.min(26, hw * 2 + 6)), bx = cx - bw / 2, by = top - 6;
-            if (sel || hov || damaged) {
+            if ((sel && !crowd) || hov || damaged) {
                 float hp = u.getHealth() / Math.max(1.0F, u.getMaxHealth());
                 int col = mineU ? (hp > 0.5F ? 0xFF3CCB3C : hp > 0.25F ? 0xFFE0C030 : 0xFFD83030) : hostile ? 0xFFD83030 : 0xFFE0A030;
                 hpBar(g, bx, by, bw, hp, col);                                      // số máu chỉ xem ở bảng thông tin / chú thích khi rê chuột

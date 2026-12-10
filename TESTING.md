@@ -3746,3 +3746,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Selecting a building now shows two frames sitting on the bottom edge, like the unit panel: a 60x60 portrait frame (name above it, building icon, HP bar inside) and a separate production-queue frame (progress row, waiting row, garrison line). Armor / HP details moved to the portrait hover tooltip.
 - Enemy buildings, walls and foundations use the same 60x60 portrait frame (foundations show the build % in the bar).
 - To check: select a Town Center / Barracks / enemy house / a foundation: frames line up with the unit panel; queue slots, cancel-by-click, gate button and the garrison line (U / click) still work.
+
+## v859 - Multi-selection like RoN
+
+- Selecting several units: a frame with 2 rows of 22px icon frames (up to 8 per row, from the screen width like RoN), a small HP bar above each icon, the last cell turns into "+N" (hover: "xN name" for the hidden units). The "Selected: N" and total HP text are gone.
+- With more than 12 units selected the per-unit green box and HP bar are no longer drawn in the world (still shown on hover or when damaged), so a big army is not a green blob.
+- To check: Ctrl+A with a big army; click an icon = select only that unit, Shift+click = remove it.
