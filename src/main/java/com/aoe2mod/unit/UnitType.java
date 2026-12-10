@@ -59,6 +59,7 @@ public enum UnitType {
     BOOMHAND_GUNNER("boomhand_gunner", "", null, "", Style.CANNON, 48D, 0.27D, 90, 10.0D, 3.4F, 5F, 0x6B4A2A, 0xD08A2A, false, "", 1.0F, 2.6F, 0, 0, 0F, 0F, 0F, "cannoneer"),     // v820: Villager Castle (max 3); model by @yair (CC BY)
     BONECRACK_CRAWLER("bonecrack_crawler", "", null, "", Style.NONE, 34D, 0.35D, 0, 0D, 0F, 0F, 0xB8B0A0, 0xE8E4D4, false, "", 1.2F, 1.4F, 0, 0, 0F, 0F, 0F, "infantry"),     // v818: model by @yair (CC BY)
     FLITTERMASS_SWARM("flittermass_swarm", "", null, "", Style.NONE, 45D, 0.24D, 0, 0D, 0F, 0F, 0x3A3446, 0xE8E4D4, false, "", 1.3F, 2.0F, 0, 0, 0F, 0F, 0F, "infantry"),   // v818: model by @yair (CC BY)
+    ZOMBIE_BRUTE("zombie_brute", "brute_warhammer", null, "zombie_brute", Style.NONE, 55D, 0.22D, 0, 0D, 0F, 0F, 0x4F6B3A, 0xE8E4D4, false, "", 0.9F, 2.5F, 0, 0, 0F, 0F, 0F, "infantry"),
     WITCH("witch", "witch_flask", null, "witch", Style.JAVELIN, 40D, 0.25D, 32, 1.8D, 1.2F, 3F, 0x6A3D8C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "witch"),
     SLIME("slime", "", null, "slime", Style.NONE, 50D, 0.25D, 0, 0D, 0F, 0F, 0x6DBE5A, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "monster"),
     SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 15D, 0.25D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),

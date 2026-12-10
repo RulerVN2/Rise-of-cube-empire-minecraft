@@ -221,7 +221,7 @@ public final class VanillaIcons {
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
         NOMAD_HEAD.put("summoner", "summoner");
         HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (ảnh đầu GPT)
-        HORDE_HEAD.put("skeleton_archer", "skeleton_archer");
+        HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
         HORDE_HEAD.put("spider_jockey", "spider");
         HORDE_HEAD.put("slime_small", "slime");
@@ -300,6 +300,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("zombie", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));
         FACE_HORDE.put("husk", vanilla("zombie/husk", Kind.HUMANOID, 64, 64, null));
         FACE_HORDE.put("skeleton_archer", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, Items.BOW));
+        FACE_HORDE.put("zombie_brute", new Face(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/entity/unit/zombie_brute.png"), Kind.HUMANOID, 64, 64, Items.IRON_AXE));
         FACE_HORDE.put("stray", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));
         FACE_HORDE.put("bonecrack_crawler", vanilla("skeleton/skeleton", Kind.HUMANOID, 64, 32, null));   FACE_HORDE.put("flittermass_swarm", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));   // v818 (the real faces come from HEAD3D)
         FACE_HORDE.put("stray_goat", vanilla("skeleton/stray", Kind.HUMANOID, 64, 32, Items.BOW));   // v792
@@ -411,7 +412,7 @@ public final class VanillaIcons {
     private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
             "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "summoner", "swordman", "villager",
-            "witch");
+            "witch", "zombie_brute");
     private static final boolean USE_PORTRAITS = false;
     private static final Map<String, ResourceLocation> PORTRAIT_TEX = new HashMap<>();
 
@@ -441,8 +442,8 @@ public final class VanillaIcons {
         g.blit(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/civ/" + (civ == null ? "human" : civ.id) + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 
-    /** v801: units drawn with a 3D model of their own (Stray Goat, Wizard): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
-    public static final java.util.Set<String> HEAD3D = java.util.Set.of("stray_goat", "wizard", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder");
+    /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder");
     private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {

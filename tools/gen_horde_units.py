@@ -14,6 +14,8 @@ UNITS = [
      ["minecraft:bone", "minecraft:string", "minecraft:bone"]),
     ("husk", "Husk", "Xác Khô", "husk_blade", 0xB89B5E, "Husk Blade", "Lưỡi Xác Khô",
      ["minecraft:bone", "minecraft:iron_ingot", "minecraft:rotten_flesh"]),
+    ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", 0x4F6B3A, "Brute Club", "Chùy Hộ Pháp",
+     ["minecraft:bone_block", "minecraft:iron_ingot", "minecraft:rotten_flesh"]),
     ("witch", "Witch", "Phù Thủy", "witch_flask", 0x6A3D8C, "Witch Flask", "Bình Phù Thủy",
      ["minecraft:glass_bottle", "minecraft:gunpowder", "minecraft:spider_eye"]),
     ("slime", "Slime", "Slime", None, 0x6DBE5A, "", "", ["minecraft:slime_ball"]),

@@ -144,7 +144,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
         float walk = Math.min(1.0F, limbSwingAmount);
         String uid = unit.getUnit().id;
-        if (uid.equals("husk") || uid.equals("zombie") || uid.equals("drowned")) {      // v676: Zombie / Husk đi như zombie vanilla: hai tay giơ trước, chân và tay đung đưa theo bước
+        if (uid.equals("husk") || uid.equals("zombie") || uid.equals("zombie_brute") || uid.equals("drowned")) {      // v676: Zombie / Husk đi như zombie vanilla: hai tay giơ trước, chân và tay đung đưa theo bước
             net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, this.attackTime, age);
             if (!this.riding) {
                 this.rightLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;

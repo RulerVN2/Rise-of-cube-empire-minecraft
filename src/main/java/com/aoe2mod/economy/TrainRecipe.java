@@ -33,7 +33,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> FORTRESS = List.of(b("gilded_tusker"), b("lava_tank"));
     /** v815: RoN Witherborn (hero) at the Wither Shrine. */
     public static final List<TrainRecipe> WITHER_SHRINE = List.of(b("witherborn"));
-    public static final List<TrainRecipe> CRYPT = List.of(b("phantom"));
+    public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"));      // v770: Creeper chuyển sang Siege Workshop (Dungeon) của Horde, cùng Corpse Wagon
     public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"), b("llama"), b("camel_rider"));

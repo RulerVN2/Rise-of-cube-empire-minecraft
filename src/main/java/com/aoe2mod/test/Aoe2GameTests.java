@@ -1077,7 +1077,7 @@ public class Aoe2GameTests {
     /** v575: giáp Immersive Armors có đủ texture cho bốn bộ giáp Human. */
     @GameTest(template = EMPTY)
     public static void immersiveArmorTexturesPresent(GameTestHelper h) {
-        for (String u : new String[]{"man_at_arms", "knight"})
+        for (String u : new String[]{"man_at_arms", "knight", "zombie_brute"})
             for (int n = 1; n <= 2; n++)
                 h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/models/armor/" + u + "_layer_" + n + "_overlay.png") != null, "missing armor texture " + u + " " + n);
         h.succeed();
@@ -1223,7 +1223,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY)
     public static void hordeSimpleUnitsWork(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
-        String[][] rows = {{"skeleton_archer", "minecraft:bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}};
+        String[][] rows = {{"skeleton_archer", "minecraft:bow", "BARRACKS"}, {"husk", "minecraft:stone_sword", "BARRACKS"}, {"zombie_brute", "brute_warhammer", "CRYPT"}};
         int i = 0;
         for (String[] r : rows) {
             h.assertTrue(horde.has(r[0]) && !hu.has(r[0]) && !no.has(r[0]), "wrong faction assignment: " + r[0]);
@@ -2007,7 +2007,7 @@ public class Aoe2GameTests {
     /** v801: units with their own 3D model get an icon rendered from that model's face. */
     @GameTest(template = EMPTY)
     public static void head3dIcons(GameTestHelper h) {
-        for (String id : new String[]{"stray_goat", "wizard"})
+        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard"})
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/head3d/" + id + ".png") != null, "missing 3D face icon for " + id);
         h.succeed();
     }
@@ -2128,9 +2128,9 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v792: Stray Goat opens with the Strays research (Graveyard, Horde only, arrows slow) and its Blockbench model + texture ship with the mod. */
+    /** v792: Stray Goat opens with the Strays research (Graveyard, Horde only, arrows slow) and the Brute's Blockbench models + textures ship with the mod. */
     @GameTest(template = EMPTY)
-    public static void strayGoatOpensWithStrays(GameTestHelper h) {
+    public static void strayGoatAndChainhookBrute(GameTestHelper h) {
         var ho = com.aoe2mod.civ.Civ.byId("horde");
         var B = com.aoe2mod.economy.AreaKind.BARRACKS;
         h.assertTrue(ho.has("stray_goat") && !com.aoe2mod.civ.Civ.byId("human").has("stray_goat") && !com.aoe2mod.civ.Civ.byId("nomad").has("stray_goat") && !com.aoe2mod.civ.Civ.byId("nether").has("stray_goat"), "Stray Goat is Horde only");
@@ -2146,7 +2146,7 @@ public class Aoe2GameTests {
         target.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), com.aoe2mod.civ.Civ.byId("human"), com.aoe2mod.civ.PlayerColor.byOrdinal(1)); target.setNoAi(true);
         var arrow = goat.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(h.getLevel(), goat), goat);
         h.assertTrue(com.aoe2mod.event.StrayEvents.apply(arrow, target), "Stray Goat arrows must slow too");
-        for (String n : new String[]{"stray_goat"}) {
+        for (String n : new String[]{"chainhook_brute", "stray_goat"}) {
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/models/entity/" + n + ".json") != null, "missing model " + n);
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/entity/" + n + ".png") != null, "missing texture " + n);
         }

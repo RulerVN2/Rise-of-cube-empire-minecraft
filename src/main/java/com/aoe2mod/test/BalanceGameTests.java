@@ -495,7 +495,7 @@ public class BalanceGameTests {
     public static void meleeHitMatchesTable(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "hit");
-        String[][] pairs = {{"SWORDMAN", "HUSK"}, {"HUSK", "SWORDMAN"}, {"KNIGHT", "CROSSBOWMAN"}, {"AXEMAN", "ASHIGARU"}};
+        String[][] pairs = {{"SWORDMAN", "HUSK"}, {"HUSK", "SWORDMAN"}, {"KNIGHT", "CROSSBOWMAN"}, {"AXEMAN", "ASHIGARU"}, {"ZOMBIE_BRUTE", "RAIDER"}};
         java.util.List<AoeUnitEntity[]> units = new java.util.ArrayList<>();
         int x = 3;
         for (String[] p : pairs) {

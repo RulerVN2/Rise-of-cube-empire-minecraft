@@ -201,6 +201,7 @@ public class ModItems {
     static {
         registerShield("knight_shield", ModArmorMaterials.KNIGHT, 400, IRON);
         registerArmorSet("knight", ModArmorMaterials.KNIGHT);
+        registerArmorSet("zombie_brute", ModArmorMaterials.ZOMBIE_BRUTE);   // v583: giáp nặng Immersive cho Zombie Brute (Horde)
     }
 
     public static final RegistryObject<Item> CAMEL_RIDER_SCIMITAR = ITEMS.register("camel_rider_scimitar",

@@ -329,6 +329,7 @@ public final class UnitPortrait {
         float r = size / (float) RON_FRAME;
         int[] mod = ronMod(uid, e);
         float k = RtsCamera.active ? 1.2F : 1.0F;                                // renderer của mình phóng 1,2 khi RTS (RoN không): bù lại
+        if ("zombie_brute".equals(uid)) k *= 1.25F;
         float drawX = x + RON_OFF_X * r;
         float drawY = y + (visualEye(uid, e) / RON_EYE * RON_OFF_Y + mod[0]) * r;
         float sz = (RON_SIZE + mod[1]) * r / k;

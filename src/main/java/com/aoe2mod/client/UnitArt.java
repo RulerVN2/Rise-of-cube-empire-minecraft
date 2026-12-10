@@ -132,13 +132,14 @@ public final class UnitArt {
         return KNIGHT_SKIN.computeIfAbsent(c, k -> new Art("vk_" + k, Frame.VILLAGER, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/vk_" + k + ".png")));
     }
 
-    /** Husk: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
+    /** Husk / Zombie Brute: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
     public static ResourceLocation vanillaZombieSkin(AoeUnitEntity e) {
         if (!com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;   // v588: theo id lính, không phụ thuộc civ của chủ
         return switch (e.getUnit().id) {
             case "zombie" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
             case "drowned" -> new ResourceLocation("minecraft", "textures/entity/zombie/drowned.png");
+            case "zombie_brute" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             default -> null;
         };
     }
