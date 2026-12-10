@@ -59,7 +59,6 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 - Source: https://github.com/Spartan-Weaponry (Spartan Weaponry mod, Modrinth / CurseForge page). Apache-2.0 license (full text in the original repository); modified: files renamed, attribution properties removed, moved into the `aoe2` namespace.
 - Used: the `stone_spear` texture (as `raider_spear`) and the `stone_battleaxe` texture (as `axeman_battleaxe`), plus the in-hand display transforms of the `spear` and `battleaxe` models.
 
-- v851: the Zombie Brute armor inventory icons (`zombie_brute_<piece>.png` and `_overlay`) are copies of the Knight armor icons (same source as the Knight set), dyed by the armor colour in game.
 - v583: the `heavy` armor set of Immersive Armors is used for the Zombie Brute (placed at `zombie_brute_layer_N_overlay.png`, pixels unchanged).
 
 ## Illager Invasion (MIT)

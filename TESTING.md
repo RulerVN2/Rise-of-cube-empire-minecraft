@@ -3705,9 +3705,3 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - The cloud is a vanilla lingering cloud for the look, but it carries no effect itself (a vanilla cloud would poison everyone, your own army too). The mod applies Poison I for 3 s once a second only to enemies inside it: enemy players' units at war and hostile mobs. Own units, allies and neutral players are never touched; undead (most of the Horde, Wither Skeletons) are immune as in Minecraft, and poison never kills (stops at 1 health), as in Minecraft.
 - Game test `plagueCloudPoisonsOnlyEnemies`; `ronTechSets` checks it is Horde only.
 - To check: research Plague Cloud, fire a Corpse Wagon at enemy Villagers / Illagers: a green cloud stays; enemies walking through get poisoned; your own units standing in it do not.
-
-## v851 - Zombie Brute armor icons
-
-- Found by reading `run/logs/latest.log` on the player's machine (v841 run): 4 warnings "Missing textures in model aoe2:zombie_brute_helmet / chestplate / leggings / boots" (purple-black inventory icons). The four armor items had worn-armor textures only.
-- Added the 8 item icons (`zombie_brute_<piece>.png` + `_overlay.png`), copied from the Knight armor icons; the base layer is dyed green-grey in game by the armor colour (0x4F6B3A). Synced into the weapons mod.
-- To check: creative inventory (Zombie Brute armor) shows icons, and latest.log no longer has "Missing textures in model aoe2:" lines.
