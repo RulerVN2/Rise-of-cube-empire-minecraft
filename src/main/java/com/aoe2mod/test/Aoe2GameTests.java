@@ -107,6 +107,25 @@ public class Aoe2GameTests {
     }
 
 
+    /** v849: a log holds 5x and an ore block 3x more than before (harvests per block, amount per harvest unchanged). */
+    @GameTest(template = EMPTY)
+    public static void logsAndOresHoldMore(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.economy.GatherRates.LOG_HITS == 4 * 5, "log holds 5x the old 4 harvests");
+        h.assertTrue(com.aoe2mod.economy.GatherRates.ORE_HITS == 3 * 3, "ore block holds 3x the old 3 harvests");
+        floor(h);
+        BlockPos ore = new BlockPos(5, 1, 5);
+        h.setBlock(ore, net.minecraft.world.level.block.Blocks.GOLD_ORE);
+        int total = 0;
+        for (int i = 0; i < com.aoe2mod.economy.GatherRates.ORE_HITS; i++) {
+            var g = com.aoe2mod.economy.GatherRates.harvest(h.getLevel(), h.absolutePos(ore));
+            h.assertTrue(g != null && g.amount() == 18, "each harvest of gold ore still gives 18 gold");
+            total += g.amount();
+        }
+        h.assertTrue(total == 18 * 9, "gold ore gives 162 gold in total: " + total);
+        h.assertBlock(ore, b -> b == net.minecraft.world.level.block.Blocks.AIR, "ore block is gone after its last harvest");
+        h.succeed();
+    }
+
     /** Cây đơn giản: chặt một khối gỗ chỉ mất khối đó, khối gỗ phía trên vẫn còn, nhận 5 gỗ. */
     @GameTest(template = EMPTY)
     public static void chopOnlyRemovesThatLog(GameTestHelper h) {

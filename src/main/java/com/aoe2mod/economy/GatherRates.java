@@ -18,7 +18,8 @@ public final class GatherRates {
     private GatherRates() {}
 
     /** v712: số lượt thu hoạch mỗi khúc gỗ / khối quặng (trước đây 1: hết quá nhanh). Đếm trong bộ nhớ, mất khi tắt game. */
-    public static final int LOG_HITS = 4, ORE_HITS = 3;
+    /** v849: a log holds 5x more (4 -> 20 harvests = 160 wood), an ore block 3x more (3 -> 9 harvests, e.g. 162 gold from gold ore). The amount per harvest and the work time are unchanged. */
+    public static final int LOG_HITS = 20, ORE_HITS = 9;
     private static final java.util.Map<Long, Integer> HITS = new java.util.concurrent.ConcurrentHashMap<>();
 
     public record Gain(ResourceType type, int amount) {}

@@ -3692,3 +3692,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - A target higher than the shooter (more than 1.5 blocks) makes the arc steeper, so the low arc does not fall short on hills.
 - The direct-fire bolts (Gilded Tusker ballista, Scorpion) already fly at 3 blocks per tick and were not changed.
 - To check: fire the catapult, cannon and Corpse Wagon at a building and at a unit: the shot should look flatter and faster and still land on the target, also uphill; if shots hit walls or trees in front of the target, say so and the angle can go back up a little.
+
+## v849 - Logs hold 5x wood, ore blocks hold 3x gold
+
+- A log now takes 20 harvests to chop down (was 4), so one log holds 160 wood instead of 32. An ore block takes 9 harvests (was 3): gold ore holds 162 gold instead of 54, iron / coal / copper ore 135 / 108 / 135, diamond / emerald 198.
+- The amount per harvest and the harvest time are unchanged, so income per villager per second is the same; only how long a log or ore block lasts changed (the mod's gold and stone piles are not affected).
+- To check: send villagers to a single log or ore block: it lasts about 5x / 3x longer before it disappears. Harvest counts live in memory and reset when the game is closed.
