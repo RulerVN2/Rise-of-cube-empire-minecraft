@@ -392,7 +392,11 @@ public class CommandScreen extends Screen {
     private int alertY() { return idleButton.getY() + idleButton.getHeight() + 14; }
     /** v815: RoN ability bar, one row above the command grid. */
     private int abX() { return cardX(); }
-    private int abY() { return cmdY() - AbilityBar.SIZE - 4; }
+    private int abY() {
+        int y = cmdY() - AbilityBar.SIZE - 4;
+        if (!SELECTED.isEmpty() && 4 + AbilityBar.width(abSlots().size()) > infoX() - 6) y = Math.min(y, height - 64 - 12 - AbilityBar.SIZE);   // v859: hàng kỹ năng dài không đè lên khung chân dung / nhóm
+        return y;
+    }
     private java.util.List<AbilityBar.Slot> abSlots() { return rts() && !builtForBuilding && !SELECTED.isEmpty() ? AbilityBar.slots(SELECTED) : java.util.List.of(); }
     private boolean overAbility(double mx, double my) { java.util.List<AbilityBar.Slot> s = abSlots(); return !s.isEmpty() && AbilityBar.slotAt(s, abX(), abY(), mx, my) >= 0; }
 
@@ -1935,6 +1939,56 @@ public class CommandScreen extends Screen {
 
     private int[] carryBox;                       // {x, y, w, h} của nút rương "mang về kho" (hoặc null)
 
+    /** v859: khung chân dung 60x60 + khung chỉ số (+ ô đồ mang của dân làng) của một đơn vị; trả về mép phải để đặt khung nhóm (RoN: chọn nhiều vẫn hiện chân dung của đơn vị đầu). */
+    private int drawUnitPanel(GuiGraphics g, int mx, int my, LivingEntity e, int ix) {
+        int top;
+        String nm = e.getName().getString();
+        boolean vil = e instanceof VillagerUnit;
+        int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
+        top = height - 4 - 60;                                                     // v738: cỡ khung đúng RoN: ô chân dung 60x60, ô chỉ số 44x60, ô đồ mang 44x60 (sát nhau, không khe)
+        int fx = ix, sx = ix + 60 + 6, sr = ix + 60 + 44, fb = top + 60;
+        HudSkin.panel(g, fx, top, fx + 60, fb);
+        HudSkin.panel(g, ix + 60, top, sr, fb);
+        hudTop = top; hudRight = vil ? sr + 44 : sr;
+        g.drawString(font, font.plainSubstrByWidth(nm, 130), ix + 2, top - 10, GREEN, true);
+        int py = top + 7;
+        String iid = UnitStats.infoId(e);
+        g.fill(fx + 2, top + 2, fx + 58, fb - 2, RonHud.ICON_BG);                          // v842: RoN icon background
+        if (!UnitPortrait.draw(g, e, fx + 9, top + 3, 42) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, fx + 9, top + 3, 42);   // v536: chân dung dựng bằng renderer, còn lại icon cũ
+        float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
+        int by = top + 47;                                                           // thanh máu nằm TRONG ô chân dung (RoN: rộng khung-9)
+        g.fill(fx + 5, by, fx + 56, by + 10, 0xFF000000);
+        g.fill(fx + 6, by + 1, fx + 6 + (int) (49 * f), by + 9, f > 0.5F ? 0xFF2E9E2E : f > 0.25F ? 0xFFB89A20 : 0xFFB02828);
+        drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), fx + 30, by + 1, 49);      // số máu ngay trên thanh
+        if (mx >= fx && mx <= fx + 60 && my >= top && my <= fb) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
+        int ry = py;
+        statRow(g, "attack", UnitStats.fmt(UnitStats.attack(e)), "gui.aoe2.stat.attack", sx, ry, mx, my); ry += 10;
+        if (UnitStats.range(e) > 0) { statRow(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx, ry, mx, my); ry += 10; }
+        statRow(g, "armor_melee", UnitStats.fmt(UnitStats.armorValue(e)), "gui.aoe2.stat.melee_armor", sx, ry, mx, my); ry += 10;
+        statRow(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx, ry, mx, my); ry += 10;
+        statRow(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, ry, mx, my);
+        if (e instanceof VillagerUnit v) {                                  // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
+            HudSkin.panel(g, sr, top, sr + 44, fb);                                     // ô đồ mang riêng 44x60 (như RoN renderResourcesHeld)
+            int cx = sr + 6;
+            var ct = v.shownCarriedType();
+            if (ct != null) {
+                ResourceHud.draw(g, ct.ordinal(), cx, py, 10);
+                g.drawString(font, Integer.toString(v.shownCarried()), cx + 13, py + 1, 0xFFFFFFFF, true);
+            }
+            boolean hov = mx >= cx + 10 && mx < cx + 28 && my >= top + 38 && my < top + 56;
+            HudSkin.slot(g, cx + 10, top + 38, 18, hov);
+            g.pose().pushPose();                                                          // v708: vẽ chính khối rương của game thay icon phẳng
+            g.pose().translate(cx + 12, top + 40, 0);
+            g.pose().scale(14 / 16.0F, 14 / 16.0F, 1.0F);
+            g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
+            g.pose().popPose();
+            carryBox = new int[]{cx + 10, top + 38, 18, 18};
+            if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        return hudRight;
+    }
+
     private void drawPanel(GuiGraphics g, int mx, int my) {
         carryBox = null;
         hudTop = Integer.MAX_VALUE;
@@ -1966,64 +2020,19 @@ public class CommandScreen extends Screen {
                 sample.putIfAbsent(e.getType(), e);
             }
         }
-        if (sel.size() == 1) {                                               // v454: một đơn vị, gọn kiểu RoN: tên, chân dung vuông, thanh máu có số, cột chỉ số hẹp
-            LivingEntity e = sel.get(0);
-            String nm = e.getName().getString();
-            boolean vil = e instanceof VillagerUnit;
-            int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
-            top = height - 4 - 60;                                                     // v738: cỡ khung đúng RoN: ô chân dung 60x60, ô chỉ số 44x60, ô đồ mang 44x60 (sát nhau, không khe)
-            int fx = ix, sx = ix + 60 + 6, sr = ix + 60 + 44, fb = top + 60;
-            HudSkin.panel(g, fx, top, fx + 60, fb);
-            HudSkin.panel(g, ix + 60, top, sr, fb);
-            hudTop = top; hudRight = vil ? sr + 44 : sr;
-            g.drawString(font, font.plainSubstrByWidth(nm, 130), ix + 2, top - 10, GREEN, true);
-            int py = top + 7;
-            String iid = UnitStats.infoId(e);
-            g.fill(fx + 2, top + 2, fx + 58, fb - 2, RonHud.ICON_BG);                          // v842: RoN icon background
-            if (!UnitPortrait.draw(g, e, fx + 9, top + 3, 42) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, fx + 9, top + 3, 42);   // v536: chân dung dựng bằng renderer, còn lại icon cũ
-            float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            int by = top + 47;                                                           // thanh máu nằm TRONG ô chân dung (RoN: rộng khung-9)
-            g.fill(fx + 5, by, fx + 56, by + 10, 0xFF000000);
-            g.fill(fx + 6, by + 1, fx + 6 + (int) (49 * f), by + 9, f > 0.5F ? 0xFF2E9E2E : f > 0.25F ? 0xFFB89A20 : 0xFFB02828);
-            drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), fx + 30, by + 1, 49);      // số máu ngay trên thanh
-            if (mx >= fx && mx <= fx + 60 && my >= top && my <= fb) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
-            int ry = py;
-            statRow(g, "attack", UnitStats.fmt(UnitStats.attack(e)), "gui.aoe2.stat.attack", sx, ry, mx, my); ry += 10;
-            if (UnitStats.range(e) > 0) { statRow(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx, ry, mx, my); ry += 10; }
-            statRow(g, "armor_melee", UnitStats.fmt(UnitStats.armorValue(e)), "gui.aoe2.stat.melee_armor", sx, ry, mx, my); ry += 10;
-            statRow(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx, ry, mx, my); ry += 10;
-            statRow(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, ry, mx, my);
-            if (e instanceof VillagerUnit v) {                                  // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
-                HudSkin.panel(g, sr, top, sr + 44, fb);                                     // ô đồ mang riêng 44x60 (như RoN renderResourcesHeld)
-                int cx = sr + 6;
-                var ct = v.shownCarriedType();
-                if (ct != null) {
-                    ResourceHud.draw(g, ct.ordinal(), cx, py, 10);
-                    g.drawString(font, Integer.toString(v.shownCarried()), cx + 13, py + 1, 0xFFFFFFFF, true);
-                }
-                boolean hov = mx >= cx + 10 && mx < cx + 28 && my >= top + 38 && my < top + 56;
-                HudSkin.slot(g, cx + 10, top + 38, 18, hov);
-                g.pose().pushPose();                                                          // v708: vẽ chính khối rương của game thay icon phẳng
-                g.pose().translate(cx + 12, top + 40, 0);
-                g.pose().scale(14 / 16.0F, 14 / 16.0F, 1.0F);
-                g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
-                g.pose().popPose();
-                carryBox = new int[]{cx + 10, top + 38, 18, 18};
-                if (hov) hoverTip = List.of(Component.translatable("gui.aoe2.panel.return").withStyle(net.minecraft.ChatFormatting.GOLD),
-                        Component.translatable("gui.aoe2.panel.return.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
-            }
-            return;
-        }
+        sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
+        if (sel.isEmpty()) return;
+        int gx = drawUnitPanel(g, mx, my, sel.get(0), ix);          // v859 (RoN): chọn nhiều vẫn hiện chân dung + chỉ số của đơn vị đầu tiên
+        if (sel.size() == 1) return;
         // v454: nhiều đơn vị: mỗi người một ô cỡ ô inventory (18px), nền đen trong suốt, thanh máu 2px ở đáy ô; bấm ô = chọn riêng, Shift+bấm = bỏ khỏi nhóm
         float hp = 0, max = 0;
         for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
-        sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
         // v859 (RoN HudClientEvents): khung nền + 2 hàng ô icon 22px, mỗi hàng cách 28px, thanh máu nhỏ phía trên icon, ô cuối thành "+N"; không có chữ "Selected"
         final int F = 22;
         int n = sel.size();
         int bpr = Math.max(4, Math.min(8, (int) Math.ceil((width - 340) / (float) F)));
         int cap = bpr * 2;
-        int fx0 = ix - 5, fy0 = height - 64, fw = F * bpr + 10;
+        int fx0 = gx, fy0 = height - 64, fw = F * bpr + 10;
         HudSkin.panel(g, fx0, fy0, Math.min(panelRight(), fx0 + fw), height);
         hudTop = fy0; hudRight = Math.min(panelRight(), fx0 + fw);
         selCells.clear();
@@ -2032,7 +2041,7 @@ public class CommandScreen extends Screen {
         int baseY = height - 54;
         for (int k = 0; k < shownCells; k++) {
             LivingEntity e = sel.get(k);
-            int cx = ix + (k % bpr) * F, cy = baseY + (k / bpr) * (F + 6);
+            int cx = gx + 5 + (k % bpr) * F, cy = baseY + (k / bpr) * (F + 6);
             boolean hov = mx >= cx && mx < cx + F && my >= cy && my < cy + F;
             RonHud.iconFrame(g, cx, cy, F, hov);
             String iid = UnitStats.infoId(e);
@@ -2045,7 +2054,7 @@ public class CommandScreen extends Screen {
                     Component.literal(Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth())).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
         if (over) {
-            int cx = ix + (shownCells % bpr) * F, cy = baseY + (shownCells / bpr) * (F + 6);
+            int cx = gx + 5 + (shownCells % bpr) * F, cy = baseY + (shownCells / bpr) * (F + 6);
             RonHud.iconFrame(g, cx, cy, F, false);
             g.drawCenteredString(font, "+" + (n - shownCells), cx + F / 2, cy + 7, 0xFFFFFFFF);
             if (mx >= cx && mx < cx + F && my >= cy && my < cy + F) {                                  // tooltip: các loại bị ẩn, "xN tên" như RoN

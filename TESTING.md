@@ -3752,3 +3752,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Selecting several units: a frame with 2 rows of 22px icon frames (up to 8 per row, from the screen width like RoN), a small HP bar above each icon, the last cell turns into "+N" (hover: "xN name" for the hidden units). The "Selected: N" and total HP text are gone.
 - With more than 12 units selected the per-unit green box and HP bar are no longer drawn in the world (still shown on hover or when damaged), so a big army is not a green blob.
 - To check: Ctrl+A with a big army; click an icon = select only that unit, Shift+click = remove it.
+
+## v860 - Multi-selection keeps the 3D portrait; abilities no longer overlap
+
+- With several units selected the portrait + stats frames (and the carry frame for villagers) of the first unit are shown again, and the group frame sits right next to them, like RoN.
+- The ability row moves above the bottom frames when it is longer than the free space on the left, so it does not cover the unit icons.
