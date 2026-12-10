@@ -1803,7 +1803,7 @@ public class Aoe2GameTests {
     public static void ronTechSets(GameTestHelper h) {
         String[][] sets = {
             {"nether", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall"},
-            {"horde", "mass_burial", "slime_conversion"},
+            {"horde", "mass_burial", "slime_conversion", "plague_cloud"},
             {"human", "vigor", "zeal", "breaching", "fortifying", "drill_training", "extended_muster"}};
         for (String[] set : sets) {
             for (int i = 1; i < set.length; i++) {
@@ -1830,6 +1830,32 @@ public class Aoe2GameTests {
                 }
             }
         }
+        h.succeed();
+    }
+
+    /** v850: Plague Cloud (The Horde): Horde-only research at the siege workshop; the cloud poisons only enemies (not own units, not undead). */
+    @GameTest(template = EMPTY)
+    public static void plagueCloudPoisonsOnlyEnemies(GameTestHelper h) {
+        var t = com.aoe2mod.tech.Techs.byId(com.aoe2mod.game.PlagueCloud.TECH);
+        h.assertTrue(t != null && t.building() == com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "Plague Cloud is researched at the siege workshop");
+        floor(h);
+        setStance(h, 61, 62, com.aoe2mod.diplomacy.Stance.ENEMY);
+        var own = soldier(h, 61, 6, 6);
+        var foe = soldier(h, 62, 7, 6);
+        own.setNoAi(true); foe.setNoAi(true);
+        var spider = h.spawn(net.minecraft.world.entity.EntityType.SPIDER, new BlockPos(6, 1, 7));
+        var zombie = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(7, 1, 7));
+        spider.setNoAi(true); zombie.setNoAi(true);
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(61);
+        var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 1, 6)));
+        var cloud = com.aoe2mod.game.PlagueCloud.spawn(h.getLevel(), at, owner);
+        var hit = com.aoe2mod.game.PlagueCloud.victims(h.getLevel(), cloud, owner);
+        cloud.discard();
+        h.assertTrue(hit.contains(foe), "enemy unit is poisoned");
+        h.assertTrue(hit.contains(spider), "hostile mob is poisoned");
+        h.assertTrue(!hit.contains(own), "own unit is never poisoned");
+        h.assertTrue(!hit.contains(zombie), "undead are immune");
+        h.assertTrue(cloud.getRadius() == com.aoe2mod.game.PlagueCloud.RADIUS, "cloud radius");
         h.succeed();
     }
 

@@ -190,6 +190,7 @@ public class SiegeBoulder extends Snowball {
             if (corpse) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0));   // Corpse Wagon: đầu zombie gây độc
             if (isOnFire()) e.setSecondsOnFire(3);                          // đạn bốc lửa (Chemistry / Fire Pots) đốt mục tiêu
         }
+        if (corpse && com.aoe2mod.game.PlagueCloud.unlocked(sl, ownerPlayer)) com.aoe2mod.game.PlagueCloud.spawn(sl, p, ownerPlayer);   // v850: Plague Cloud research
         if (oil) {
             sl.sendParticles(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, p.x, p.y + 0.6D, p.z, 30, radius * 0.4D, 0.4D, radius * 0.4D, 0.0D);
             sl.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y + 0.2D, p.z, 20, radius * 0.4D, 0.1D, radius * 0.4D, 0.02D);

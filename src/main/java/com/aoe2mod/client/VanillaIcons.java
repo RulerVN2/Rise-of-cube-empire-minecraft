@@ -20,6 +20,7 @@ public final class VanillaIcons {
         // Human
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
         TECH.put("spider_jockeys", Items.SPIDER_EYE);
+        TECH.put("plague_cloud", Items.DRAGON_BREATH);     // v850: not used by any other tech
         TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE); TECH.put("spider_webs", Items.COBWEB);
         // v600: Horde dùng vật phẩm vanilla thay icon GPT
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);

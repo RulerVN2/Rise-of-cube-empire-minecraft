@@ -128,6 +128,7 @@ public final class Techs {
         smith("bone_plating", 1, 0, 250, 80, null);
         smith("bone_arrowheads", 1, 0, 250, 80, null);
         mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 375, 250, 90, null);
+        mil(AreaKind.SIEGE_WORKSHOP, "plague_cloud", 1, 0, 300, 250, 90, null);        // v850 (The Horde): Corpse Wagon shots leave a poison cloud that hurts only enemies
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 250, 375, 90, null);
         // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.
         mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 200, 250, 80, null);      // Crossbowman + Mounted Crossbowman bắn nhanh hơn 15%

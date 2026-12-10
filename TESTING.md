@@ -3698,3 +3698,10 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - A log now takes 20 harvests to chop down (was 4), so one log holds 160 wood instead of 32. An ore block takes 9 harvests (was 3): gold ore holds 162 gold instead of 54, iron / coal / copper ore 135 / 108 / 135, diamond / emerald 198.
 - The amount per harvest and the harvest time are unchanged, so income per villager per second is the same; only how long a log or ore block lasts changed (the mod's gold and stone piles are not affected).
 - To check: send villagers to a single log or ore block: it lasts about 5x / 3x longer before it disappears. Harvest counts live in memory and reset when the game is closed.
+
+## v850 - Plague Cloud (The Horde, Corpse Wagon upgrade)
+
+- New Horde-only research at the siege workshop: Plague Cloud (300 wood, 250 gold, 90 s, icon Dragon's Breath). After it, every Corpse Wagon shot also leaves a green poison cloud (radius 3, 8 seconds, shrinks slowly). Without the research the shot works as before (blast + 4 s poison on enemies hit).
+- The cloud is a vanilla lingering cloud for the look, but it carries no effect itself (a vanilla cloud would poison everyone, your own army too). The mod applies Poison I for 3 s once a second only to enemies inside it: enemy players' units at war and hostile mobs. Own units, allies and neutral players are never touched; undead (most of the Horde, Wither Skeletons) are immune as in Minecraft, and poison never kills (stops at 1 health), as in Minecraft.
+- Game test `plagueCloudPoisonsOnlyEnemies`; `ronTechSets` checks it is Horde only.
+- To check: research Plague Cloud, fire a Corpse Wagon at enemy Villagers / Illagers: a green cloud stays; enemies walking through get poisoned; your own units standing in it do not.

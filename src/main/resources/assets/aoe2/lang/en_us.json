@@ -1332,6 +1332,8 @@
   "tech.aoe2.breaching.desc": "Melee hits weaken the target's armor, so it takes 20% more damage for 5 seconds.",
   "tech.aoe2.fortifying": "Fortifying",
   "tech.aoe2.fortifying.desc": "Units slowly gain absorption health, up to 6.",
+  "tech.aoe2.plague_cloud": "Plague Cloud",
+  "tech.aoe2.plague_cloud.desc": "Corpse Wagon shots leave a poison cloud for 8 seconds (radius 3). It poisons only enemies, never your own units or allies. Undead are immune.",
   "tech.aoe2.drill_training": "Drill Training",
   "tech.aoe2.drill_training.desc": "Militia called by Call to Arms get +12 health and +1 armor.",
   "tech.aoe2.extended_muster": "Extended Muster",
