@@ -3711,3 +3711,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Found by reading `run/logs/latest.log` on the player's machine (v841 run): 4 warnings "Missing textures in model aoe2:zombie_brute_helmet / chestplate / leggings / boots" (purple-black inventory icons). The four armor items had worn-armor textures only.
 - Added the 8 item icons (`zombie_brute_<piece>.png` + `_overlay.png`), copied from the Knight armor icons; the base layer is dyed green-grey in game by the armor colour (0x4F6B3A). Synced into the weapons mod.
 - To check: creative inventory (Zombie Brute armor) shows icons, and latest.log no longer has "Missing textures in model aoe2:" lines.
+
+## v853 - Chainhook Brute stays
+
+- v852 removed the Chainhook Brute by mistake: it is the same unit as the old Zombie Brute (id `zombie_brute`, drawn with the Chainhook Brute model since v792), so removing "the Zombie Brute" removed the new unit too. v852 is reverted.
+- The 4 Zombie Brute armor icons found missing in `latest.log` (v851) are back (copied from the Knight armor icons, dyed green-grey in game), so the "Missing textures in model aoe2:zombie_brute_*" warnings are gone.
+- To check: the Crypt trains the Chainhook Brute and the Phantom; the Brute armor pieces show icons in the creative inventory.
