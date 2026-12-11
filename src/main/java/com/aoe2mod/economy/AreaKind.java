@@ -93,9 +93,9 @@ public enum AreaKind {
     /** Số chỗ ở (population) mà công trình này cho thêm khi đã xây xong. */
     public int housing() {
         return switch (this) {
-            case TOWN_CENTER -> 12;           // v539: như Warcraft 3 (Town Hall 12, Farm 6); đơn vị chiếm 1-4 chỗ
-            case HOUSE -> 8;
-            case PORTAL_BASIC -> 4;
+            case TOWN_CENTER -> 10;           // v887: theo RoN (Town Centre / Villager House / Haunted House đều +10); đơn vị chiếm 1-4 chỗ
+            case HOUSE -> 10;
+            case PORTAL_BASIC -> 10;          // nhà của Nether (RoN: Civilian/Pocket Portal +15, Central Portal +10)
             default -> 0;
         };
     }

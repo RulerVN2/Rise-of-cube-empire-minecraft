@@ -3831,3 +3831,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Khung Governor Center (human) thu về 11x13x11 đúng mô hình Polished, kiểm tra vị trí khớp với hình thấy được.
 - Gỡ nhạc nền cũ: xoá `client/MatchMusic`, âm `match_start` (sự kiện, sounds.json, phụ đề, file ogg 4.7 MB). `MusicGuard` vẫn chặn nhạc vanilla trong thế giới RTS.
 - Chỉ client, CI chỉ kiểm biên dịch + test cũ.
+
+## v887 — Chỗ ở dân số theo RoN
+- RoN: trần cứng 150 (mod đã đúng 150); Town Centre, Villager House, Haunted House đều +10; Civilian/Pocket Portal +15, Central Portal +10, Basic Portal 0.
+- Mod: Town Center 12→10, House 8→10, Basic Portal (nhà Nether) 4→10. Trần giữ 150. Số chỗ ở mỗi quân vẫn theo bảng Warcraft/mod (RoN: dân 1, Pillager/Vindicator/Evoker 3, Iron Golem 4, Ravager 7).
