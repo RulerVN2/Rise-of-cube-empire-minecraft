@@ -3779,3 +3779,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Portrait frames start at x 143 like RoN (hudStartingXPos), leaving the left part for the buttons.
 - Fixed: the Militia order shared its id with Mount (43), so right-clicking a Spider / Hoglin with riders selected ran the Militia call instead of mounting.
 - Game test `attackMoveAndOrderIdsLikeRon`.
+
+## v864 - Balance duels (real fights)
+`BalanceDuelTests`: 16 optional duels, equal cost (800 gold+wood per side), abilities run for real. Each test ends with a `BALANCE|...` line (winner, survivors, hp left) in the CI log; they are not required, so they never block the build. Read them with `gh run view <id> --log | grep BALANCE`.
