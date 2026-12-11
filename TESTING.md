@@ -3809,3 +3809,6 @@ Second duel run: Marauder, Piglin Brute and Hoglin Rider lost to the Knight, Boo
 
 ## v875 - Building blocks like RoN
 `building/RonBuildingBlocks`: for Villager, The Horde and Nether, each building shows RoN's own `portraitBlock` as its big 3D portrait (HUD frame) and RoN's `icon` texture on its button (e.g. Villager Barracks = fletching table, Mausoleum = deepslate tiles, Central Portal = obsidian). Not changed: Illager, and buildings RoN does not have (Governor Center, Stable of the Villagers, War Workshop, Guard Tower, Bone Pit, Crypt, Nether House, Dark Tower, Nether Storehouse, walls and gates). Test `ronBuildingBlocks`.
+
+## v877 - Illager building blocks (our picks)
+RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent red wool, Tent brown wool, Storage Pit barrel, Loot Market gold block, Market copper block, War Camp target block, Beast Pen hay block, Shaman Hut enchanting table, Siege Camp TNT, Forge Tent blast furnace, Outpost spruce planks, Fortified Outpost stripped spruce log, Great Outpost dark oak planks, Bridge spruce fence. Table now has 54 entries.

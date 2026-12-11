@@ -67,6 +67,22 @@ public final class RonBuildingBlocks {
         put("nether", "fortress", Blocks.CHISELED_NETHER_BRICKS, mc("chiseled_nether_bricks")); // Fortress
         put("nether", "market", Blocks.RAW_GOLD_BLOCK, mc("raw_gold_block"));                   // PiglinMarket
         put("nether", "bridge", Blocks.NETHER_BRICK_FENCE, RB + "netherbrick_fence.png");       // BlackstoneBridge
+        // ---- Illager (nomad): RoN has no Illager buildings, so these blocks are our own picks in RoN's style (woodland-mansion woods, tents, banners)
+        put("nomad", "town_center", Blocks.RED_WOOL, mc("red_wool"));                           // Great Tent
+        put("nomad", "house", Blocks.BROWN_WOOL, mc("brown_wool"));                             // Tent
+        put("nomad", "lumber_camp", Blocks.BARREL, mc("barrel_side"));                          // Storage Pit
+        put("nomad", "mining_camp", Blocks.BARREL, mc("barrel_side"));
+        put("nomad", "mill", Blocks.GOLD_BLOCK, mc("gold_block"));                              // Loot Market
+        put("nomad", "market", Blocks.COPPER_BLOCK, mc("copper_block"));
+        put("nomad", "barracks", Blocks.TARGET, mc("target_side"));                             // War Camp
+        put("nomad", "stable", Blocks.HAY_BLOCK, mc("hay_block_side"));                         // Beast Pen
+        put("nomad", "university", Blocks.ENCHANTING_TABLE, mc("enchanting_table_top"));        // Shaman Hut
+        put("nomad", "siege_workshop", Blocks.TNT, RB + "tnt.png");                             // Siege Camp
+        put("nomad", "blacksmith", Blocks.BLAST_FURNACE, mc("blast_furnace_front"));            // Forge Tent
+        put("nomad", "watch_tower", Blocks.SPRUCE_PLANKS, mc("spruce_planks"));                 // Outpost
+        put("nomad", "guard_tower", Blocks.STRIPPED_SPRUCE_LOG, mc("stripped_spruce_log"));     // Fortified Outpost
+        put("nomad", "keep", Blocks.DARK_OAK_PLANKS, mc("dark_oak_planks"));                    // Great Outpost
+        put("nomad", "bridge", Blocks.SPRUCE_FENCE, RB + "spruce_fence.png");
     }
 
     /** RoN block + icon for this building in this faction, or null (Illager, or a building RoN does not have). */

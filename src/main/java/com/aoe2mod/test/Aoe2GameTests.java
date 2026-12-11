@@ -2053,10 +2053,10 @@ public class Aoe2GameTests {
     /** v875: every building block from RoN points at a real mod building, a real block and (for RoN's own icons) a shipped texture; Illager has none. */
     @GameTest(template = EMPTY)
     public static void ronBuildingBlocks(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() == 39, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
+        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() == 54, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
         for (var e : com.aoe2mod.building.RonBuildingBlocks.all().entrySet()) {
             String[] k = e.getKey().split(":");
-            h.assertTrue(k[0].equals("human") || k[0].equals("horde") || k[0].equals("nether"), "faction " + e.getKey());
+            h.assertTrue(k[0].equals("human") || k[0].equals("horde") || k[0].equals("nether") || k[0].equals("nomad"), "faction " + e.getKey());
             h.assertTrue(com.aoe2mod.building.Building.byId(k[1]) != null, "unknown building " + e.getKey());
             h.assertTrue(e.getValue().block() != net.minecraft.world.level.block.Blocks.AIR, "air block " + e.getKey());
             String ic = e.getValue().icon();
@@ -2065,7 +2065,7 @@ public class Aoe2GameTests {
         var b = com.aoe2mod.building.RonBuildingBlocks.of("human", "barracks");
         h.assertTrue(b != null && b.block() == net.minecraft.world.level.block.Blocks.FLETCHING_TABLE, "Villager Barracks = fletching table (RoN)");
         h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.of("nether", "central_portal").block() == net.minecraft.world.level.block.Blocks.OBSIDIAN, "Central Portal = obsidian");
-        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.of("nomad", "barracks") == null, "Illager keeps its own icons");
+        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.of("nomad", "barracks").block() == net.minecraft.world.level.block.Blocks.TARGET && com.aoe2mod.building.RonBuildingBlocks.of("nomad", "crypt") == null, "Illager War Camp = target block; Crypt (Horde only) has none");
         h.succeed();
     }
 
