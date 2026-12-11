@@ -95,7 +95,7 @@ public class BalanceGameTests {
     }
 
     /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Pillager, giáp Vừa) đứng gần: khắc chế cơ bản. */
-    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900, attempts = 3, requiredSuccesses = 1)      // v869: retry (flaky); v543: bắt buộc lại sau khi sửa tầm đánh khi cưỡi ngựa
+    @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)      // v869: retry (flaky); v543: bắt buộc lại sau khi sửa tầm đánh khi cưỡi ngựa
     public static void cavalryBeatsPillager(GameTestHelper h) {
         flat(h);
         clearDummies(h);

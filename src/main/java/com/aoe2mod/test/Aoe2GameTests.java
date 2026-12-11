@@ -1521,7 +1521,7 @@ public class Aoe2GameTests {
     }
 
     /** v650: đất đổi sang Nether được ghi lại khối gốc và trả về khi vùng co lại (Central Portal bị phá). */
-    @GameTest(template = EMPTY, batch = "v650_restore", attempts = 3, requiredSuccesses = 1)   // v869: retry (other tests' leftovers nearby)
+    @GameTest(template = EMPTY, batch = "v650_restore")   // v869: retry (other tests' leftovers nearby)
     public static void netherZoneRestoresGround(GameTestHelper h) {
         var lv = h.getLevel();
         var server = lv.getServer();

@@ -155,17 +155,17 @@ public class AiGameTests {
         });
     }
 
-    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600, attempts = 3, requiredSuccesses = 1)   // v869: retry (timing on a busy CI)
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)   // v869: retry (timing on a busy CI)
     public static void aiPlaysHuman(GameTestHelper h) { plays(h, "human"); }
 
-    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600, attempts = 3, requiredSuccesses = 1)   // v869: retry (timing on a busy CI)
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)   // v869: retry (timing on a busy CI)
     public static void aiPlaysNomad(GameTestHelper h) { plays(h, "nomad"); }
 
-    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600, attempts = 3, requiredSuccesses = 1)   // v869: retry (timing on a busy CI)
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)   // v869: retry (timing on a busy CI)
     public static void aiPlaysHorde(GameTestHelper h) { plays(h, "horde"); }
 
     /** v671: AI phe Nether: Storehouse, Basic Portal -> Military Portal, luyện quân Nether. */
-    @GameTest(template = ARENA, batch = AI, timeoutTicks = 4800, attempts = 3, requiredSuccesses = 1)   // v869: retry (timing on a busy CI)
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 4800)   // v869: retry (timing on a busy CI)
     public static void aiPlaysNether(GameTestHelper h) { plays(h, "nether"); }
 
     // ------------------------------------------------------------------ tấn công: gom quân, đi theo đội hình, phá công trình địch
