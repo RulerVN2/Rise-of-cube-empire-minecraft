@@ -327,7 +327,17 @@ public class CommandScreen extends Screen {
         return THUMB_OK.computeIfAbsent(rl.toString(), k -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(rl).isPresent());
     }
 
+    /** v875 (RoN): the big portrait of a building is its portraitBlock (3D block item); buildings RoN does not have keep the icon. */
+    private static void drawBuildingPortraitBlock(GuiGraphics g, Building bd, int x, int top) {
+        if (bd == null) return;
+        var ron = com.aoe2mod.building.RonBuildingBlocks.of(ClientTech.civ, bd.id);
+        if (ron != null) VanillaIcons.item(g, new net.minecraft.world.item.ItemStack(ron.block()), x + 8, top + 4, 44, 0.0F);
+        else drawBuildingIcon(g, bd, x + 9, top + 3, 42);
+    }
+
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
+        var ron = com.aoe2mod.building.RonBuildingBlocks.of(ClientTech.civ, bd.id);              // v875: RoN's own icon texture for this faction's building
+        if (ron != null) { g.blit(new ResourceLocation(ron.icon()), x, y, size, size, 0, 0, 16, 16, 16, 16); return; }
         String tp = null;                                                                  // v655: HUD dùng icon block vanilla, không dùng ảnh thu nhỏ (khó nhìn)
         if (tp != null) {                                                                  // v570: ảnh thu nhỏ công trình của phe (Human / Nomad / Horde)
             ResourceLocation rl = new ResourceLocation("aoe2", tp);
@@ -778,7 +788,7 @@ public class CommandScreen extends Screen {
                 : com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString();
         g.drawString(font, font.plainSubstrByWidth(name, 170), x + 2, top - 10, 0xFFE9C46A, true);
         g.fill(x + 2, top + 2, x + 58, top + 58, RonHud.ICON_BG);
-        if (bd != null) drawBuildingIcon(g, bd, x + 9, top + 3, 42);
+        drawBuildingPortraitBlock(g, bd, x, top);
         drawBuildingHp(g, pos, x + 5, top + 47, 51);
         if (mx >= x && mx <= x + 60 && my >= top && my <= top + 60 && ClientBuilding.kind != null && ClientBuilding.active()) {
             int[] arm = com.aoe2mod.building.BuildingHealth.armor(ClientBuilding.kind, ClientTech.techs);
@@ -2567,7 +2577,7 @@ public class CommandScreen extends Screen {
             hudTop = bt; hudRight = ix + 60;
             g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix + 2, bt - 10, 0xFFE9C46A, true);
             g.fill(ix + 2, bt + 2, ix + 58, bt + 58, RonHud.ICON_BG);
-            if (bd != null) drawBuildingIcon(g, bd, ix + 9, bt + 3, 42);
+            drawBuildingPortraitBlock(g, bd, ix, bt);
             if (b.site()) {                                                               // v840 (RoN): nền móng đang xây: thanh tiến độ trong khung chân dung
                 float f = Math.max(0F, Math.min(1F, b.frac()));
                 g.fill(ix + 5, bt + 47, ix + 56, bt + 57, 0xFF000000);

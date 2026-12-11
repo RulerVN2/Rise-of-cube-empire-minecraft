@@ -3806,3 +3806,6 @@ Second duel run: Marauder, Piglin Brute and Hoglin Rider lost to the Knight, Boo
 
 ## v874 - Flaky tests with real messages
 `cavalryBeatsPillager` log showed a 1v1 Knight vs Pillager is a coin flip (arrows kill the horse, rider dies with it; Knight lands 2 of the 3 hits it needs). Test is now 2 Knights vs 2 Pillagers. `lavaTankRules` failed once with no damage on the foe: the message now prints health, fire, armour, invulnerability, positions to find out why.
+
+## v875 - Building blocks like RoN
+`building/RonBuildingBlocks`: for Villager, The Horde and Nether, each building shows RoN's own `portraitBlock` as its big 3D portrait (HUD frame) and RoN's `icon` texture on its button (e.g. Villager Barracks = fletching table, Mausoleum = deepslate tiles, Central Portal = obsidian). Not changed: Illager, and buildings RoN does not have (Governor Center, Stable of the Villagers, War Workshop, Guard Tower, Bone Pit, Crypt, Nether House, Dark Tower, Nether Storehouse, walls and gates). Test `ronBuildingBlocks`.
