@@ -147,7 +147,6 @@ public class CommandScreen extends Screen {
         return switch (b) {
             case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");      // v595: tháp gộp 1 ô, chỉ hiện bản của bậc đã nghiên cứu
             case GUARD_TOWER -> !ClientTech.techs.contains("guard_tower") || ClientTech.techs.contains("keep");
-            case KEEP -> !"horde".equals(ClientTech.civ) && !ClientTech.techs.contains("keep");     // v843: The Horde Stronghold is a normal building (needs a Laboratory), not a tower upgrade
             case STONE_WALL -> ClientTech.techs.contains("fortified_wall");
             default -> false;
         };
@@ -380,6 +379,9 @@ public class CommandScreen extends Screen {
         com.aoe2mod.economy.AreaKind needB = Techs.requiredBuilding(bd.core);
         if (needB != null && ClientTech.buildings.getOrDefault(needB.id, 0) <= 0) {
             out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        if (bd == Building.KEEP && !"horde".equals(ClientTech.civ) && !ClientTech.techs.contains("keep")) {     // v889: Castle luôn hiện trong menu (như RoN), mờ cho tới khi nghiên cứu xong; Stronghold của The Horde là công trình thường
+            out.add(Component.translatable("gui.aoe2.build.need_tech", Component.translatable("tech.aoe2.keep")).withStyle(net.minecraft.ChatFormatting.RED));
         }
         String req = Techs.requiredTech(bd.core);
         if (req != null && !ClientTech.techs.contains(req)) {

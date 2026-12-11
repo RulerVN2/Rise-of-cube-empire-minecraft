@@ -3838,3 +3838,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v888 — Công tắc cheat cho bản beta
 - `Aoe2Mod.DEV_CHEATS` (hiện `true`). Đặt `false` khi ra beta / release: `/aoe2 cheat ...` không còn dùng được, kể cả với op. Các lệnh `unstick`, `surrender`, `pop` thường vẫn giữ.
+
+## v889 — Castle luôn hiện trong menu xây (Villager / Illager)
+- Trước đây Castle (KEEP) bị ẩn cho tới khi nghiên cứu xong tech "Castle / Stronghold" ở University. Nay luôn hiện như RoN, mờ có dấu x và dòng đỏ "cần tech" cho tới khi nghiên cứu. Vẫn cần University đã xây xong. The Horde (Stronghold) không đổi.
