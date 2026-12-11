@@ -18,7 +18,9 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class Aoe2Mod {
     public static final String MODID = "aoe2";
     /** Số bản dựng (hiện ở góc màn hình chỉ huy và trong latest.log) để biết đang chạy đúng jar mới. */
-    public static final String BUILD = "v887";
+    public static final String BUILD = "v888";
+    /** v888: công tắc lệnh cheat (/aoe2 cheat ...). BẢN BETA / RELEASE: đổi thành false, lệnh sẽ không còn dùng được (op cũng không). */
+    public static final boolean DEV_CHEATS = true;
 
     public Aoe2Mod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();

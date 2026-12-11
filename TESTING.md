@@ -3835,3 +3835,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v887 — Chỗ ở dân số theo RoN
 - RoN: trần cứng 150 (mod đã đúng 150); Town Centre, Villager House, Haunted House đều +10; Civilian/Pocket Portal +15, Central Portal +10, Basic Portal 0.
 - Mod: Town Center 12→10, House 8→10, Basic Portal (nhà Nether) 4→10. Trần giữ 150. Số chỗ ở mỗi quân vẫn theo bảng Warcraft/mod (RoN: dân 1, Pillager/Vindicator/Evoker 3, Iron Golem 4, Ravager 7).
+
+## v888 — Công tắc cheat cho bản beta
+- `Aoe2Mod.DEV_CHEATS` (hiện `true`). Đặt `false` khi ra beta / release: `/aoe2 cheat ...` không còn dùng được, kể cả với op. Các lệnh `unstick`, `surrender`, `pop` thường vẫn giữ.
