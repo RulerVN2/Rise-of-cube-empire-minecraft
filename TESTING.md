@@ -3797,3 +3797,6 @@ Unit id `evoker` (entity, spawn egg, summon card, textures, lang, tests). Old sa
 
 ## v869 - Flaky tests: retries
 `aiPlays*`, `netherZoneRestoresGround` and `cavalryBeatsPillager` get `attempts = 3, requiredSuccesses = 1`: they pass if any of 3 tries passes. This hides timing / leftover-world noise but a real bug still fails all 3 tries. Root cause (other tests' leftovers in the shared world) is not removed.
+
+## v870 - Balance pass 1
+Duel results (800 res per side, v864) showed Boomhand Gunner and Rocket Soldier too strong for their price. Boomhand: 320 gold + 110 wood, 42 HP (was 280+90, 48). Rocket Soldier: 180 gold + 80 wood, 7.5 damage (was 160+70, 9.0). 12 more duels added to the manual workflow.

@@ -1937,7 +1937,7 @@ public class Aoe2GameTests {
         h.assertTrue(com.aoe2mod.ability.UnitAbilities.of(id).size() == 1, "one ability");
         h.assertTrue(BbModelCheck.exists(id), "model packaged");
         var g = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BOOMHAND_GUNNER).get(), new BlockPos(4, 1, 4));
-        h.assertTrue(g.getMaxHealth() >= 45.0F && com.aoe2mod.unit.Balance.damage(com.aoe2mod.unit.UnitType.BOOMHAND_GUNNER) == 2.7D, "stats");
+        h.assertTrue(g.getMaxHealth() >= 40.0F && com.aoe2mod.unit.Balance.damage(com.aoe2mod.unit.UnitType.BOOMHAND_GUNNER) == 2.7D, "stats");
         h.succeed();
     }
 

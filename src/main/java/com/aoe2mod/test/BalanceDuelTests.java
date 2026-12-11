@@ -108,4 +108,17 @@ public class BalanceDuelTests {
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelAshigaruVsPillager(GameTestHelper h) { duel(h, "ashigaru", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelWitchVsSwordman(GameTestHelper h) { duel(h, "witch", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelMilitiaVsHusk(GameTestHelper h) { duel(h, "militia", "husk"); }
+    // v870: more matchups after the first nerfs
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsKnight(GameTestHelper h) { duel(h, "boomhand_gunner", "knight"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsPillager(GameTestHelper h) { duel(h, "boomhand_gunner", "pillager"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelRocketSoldierVsKnight(GameTestHelper h) { duel(h, "rocket_soldier", "knight"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelRocketSoldierVsPillager(GameTestHelper h) { duel(h, "rocket_soldier", "pillager"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelRocketSoldierVsHusk(GameTestHelper h) { duel(h, "rocket_soldier", "husk"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsHusk(GameTestHelper h) { duel(h, "evoker", "husk"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsZombieBrute(GameTestHelper h) { duel(h, "evoker", "zombie_brute"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelWitchVsHusk(GameTestHelper h) { duel(h, "witch", "husk"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelMarauderVsKnight(GameTestHelper h) { duel(h, "marauder", "knight"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelMarauderVsIronGolem(GameTestHelper h) { duel(h, "marauder", "iron_golem"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelPillagerVsHusk(GameTestHelper h) { duel(h, "pillager", "husk"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelMilitiaVsAxeman(GameTestHelper h) { duel(h, "militia", "axeman"); }
 }

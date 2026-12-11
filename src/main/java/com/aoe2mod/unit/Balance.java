@@ -54,7 +54,7 @@ public final class Balance {
         s("militia",          50, 0, 1, 15, 0, 30, 0.28, Atk.NORMAL, 3.0, 27, 0,  Arm.MEDIUM, 0);   // v786: như RoN (30 HP, 3 sát thương, 0.28 tốc độ); chỉ có khi dân làng được gọi
         s("ashigaru",       215, 45, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
         s("knight",         240, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
-        s("rocket_soldier", 160, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)
+        s("rocket_soldier", 180, 80, 3, 30, 2, 22, 0.26, Atk.SIEGE,  7.5, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)
         s("field_medic", 135, 10, 2, 28, 2, 22, 0.25, Atk.MAGIC,  1.6, 40, 0,  Arm.UNARMORED, 0);
         s("iron_golem", 250, 50, 4, 45, 2, 120, 0.22, Atk.NORMAL, 10.0, 50, 0,  Arm.HEAVY, 0);   // v817: như RoN (120 HP, 10 sát thương, 0.4 đòn/giây, tốc độ 0.22, không giáp)
         // ---- Nomad (Du mục): nhanh, bắn xa, giáp mỏng; rẻ hơn, nhiều gỗ hơn
@@ -75,7 +75,7 @@ public final class Balance {
         s("stray",           50, 45, 1, 18, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
         s("stray_goat",      90, 45, 2, 28, 1, 20, 0.33, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v792: Stray on a goat: faster, sturdier Stray (same slowing arrows); opens after the Strays research
         s("zombie_brute",   160, 40, 3, 35, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
-        s("boomhand_gunner", 280, 90, 4, 45, 1, 48, 0.27, Atk.SIEGE, 2.7, 90, 10, Arm.HEAVY, 1);   // v820 Villager Castle (max 3): 5 fire-charge pellets per blast (dmg is per pellet, x1.9 point-blank to x0.3 at 9 blocks), x2.2 shot damage vs buildings from ~13 blocks
+        s("boomhand_gunner", 320, 110, 4, 45, 1, 42, 0.27, Atk.SIEGE, 2.7, 90, 10, Arm.HEAVY, 1);   // v820 Villager Castle (max 3): 5 fire-charge pellets per blast (dmg is per pellet, x1.9 point-blank to x0.3 at 9 blocks), x2.2 shot damage vs buildings from ~13 blocks
         s("bonecrack_crawler", 190, 50, 3, 32, 1, 34, 0.35, Atk.NORMAL, 4.2, 22, 0,  Arm.LIGHT, 0);    // v818 Stronghold (max 4): fast flanker, Scream slows enemies around it
         s("flittermass_swarm", 180, 60, 4, 40, 1, 45, 0.24, Atk.NORMAL, 2.4, 16, 0,  Arm.MEDIUM, 0);   // v818 Stronghold (max 2): fast bites that heal it (Siphon), Bat Swarm withers an area
         s("witch",           150, 70, 3, 35, 0, 40, 0.25, Atk.MAGIC,  1.8, 32, 8, Arm.UNARMORED, 0);   // v804 như RoN: 90 thức ăn+90 gỗ+90 quặng, 35 s, dân số 3, 40 máu, tầm ném 8, kháng phép 60%
