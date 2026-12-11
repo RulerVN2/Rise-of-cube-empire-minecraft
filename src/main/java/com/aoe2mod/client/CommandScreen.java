@@ -2153,7 +2153,7 @@ public class CommandScreen extends Screen {
             if (mx < x || mx >= x + RF || my < y || my >= y + RF) continue;
             RonBtn b = (RonBtn) r[2];
             if (b.enabled() && ((button == 0 && b.left() != null) || (button == 1 && b.right() != null)))
-                Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.2F));   // v885 RoN: Button click (volume 0.2)
+                Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.get(), 1.0F, 0.2F));   // v885 RoN: Button click (volume 0.2)
             if (button == 0 && b.left() != null) b.left().run();
             else if (button == 1 && b.right() != null) b.right().run();
             return true;
