@@ -3816,3 +3816,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v878 - Duplicate check + Mounted Catapult face
 - Checked every faction for two buildings sharing one block. Old icons clashed with new RoN blocks in four places, now fixed with our own picks: Villager Guard Tower (chiseled stone bricks), Palisade Wall (birch fence), Stone Gate (iron bars); Nether Storehouse (chest, like every RoN stockpile), Dark Tower (blackstone). Test `ronBuildingBlocksUnique` guards it (lumber / mining camp and Central Portal / Nether Town Center are the same building, so they may share). Table: 59 entries.
 - Mounted Catapult (`mangonel`) has a face icon rendered from its own model (`tools/gen_mangonel_face.py` + `tools/render_bbicon.py`, `textures/gui/head3d/mangonel.png`): the machine seen from the front between its two horses. `head3dIcons` checks the file.
+
+## v879 — Menu xây của dân theo RoN
+- `CommandScreen.RON_ORDER`: thứ tự nút xây theo `Factions.registerBuildings` của RoN cho từng phe (human/horde/nether), phím Q..P rồi L F C X H; phe khác dùng thứ tự cũ. Chỉ phía client, CI chỉ kiểm biên dịch.

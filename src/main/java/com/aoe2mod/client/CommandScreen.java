@@ -112,7 +112,20 @@ public class CommandScreen extends Screen {
             Building.FORTRESS,                                                                // công trình cuối (RoN: Castle / Stronghold / Fortress)
             Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market ở cuối
 
+    /** v879: RoN Factions.registerBuildings order per faction (slots 1..10 = Q..P, then L F C X H). Buildings not listed fall back to BUILD_ORDER. */
+    private static final java.util.Map<String, List<Building>> RON_ORDER = java.util.Map.of(
+            "human", List.of(Building.TOWN_CENTER, Building.LUMBER_CAMP, Building.HOUSE, Building.MILL, Building.WATCH_TOWER, Building.GUARD_TOWER,
+                    Building.BARRACKS, Building.BLACKSMITH, Building.WITCH_HUT, Building.UNIVERSITY, Building.KEEP, Building.IRON_GOLEM_BUILDING,
+                    Building.BRIDGE, Building.MARKET),
+            "horde", List.of(Building.TOWN_CENTER, Building.LUMBER_CAMP, Building.HOUSE, Building.MILL, Building.WATCH_TOWER, Building.GUARD_TOWER,
+                    Building.BARRACKS, Building.CRYPT, Building.SWAMP_NEST, Building.BLACKSMITH, Building.KEEP, Building.BRIDGE, Building.MARKET),
+            "nether", List.of(Building.CENTRAL_PORTAL, Building.PORTAL, Building.PORTAL_BASIC, Building.NETHER_HOUSE, Building.MILL, Building.DARK_TOWER,
+                    Building.BASTION, Building.HOGLIN_STABLE, Building.FLAME_SPIRE, Building.WITHER_SHRINE, Building.BASALT_SPRINGS,
+                    Building.FORTRESS, Building.BRIDGE, Building.MARKET));
+
     private static int orderOf(Building b) {
+        List<Building> ron = RON_ORDER.get(ClientTech.civ);
+        if (ron != null) { int k = ron.indexOf(b); if (k >= 0) return k; return ron.size() + BUILD_ORDER.indexOf(b) + 1 + (BUILD_ORDER.indexOf(b) < 0 ? b.ordinal() + 100 : 0); }
         int i = BUILD_ORDER.indexOf(b);
         return i < 0 ? BUILD_ORDER.size() + b.ordinal() : i;
     }
