@@ -413,6 +413,9 @@ public final class AiBrain {
             if (Techs.buildingAge(b.core) > age) continue;
             AreaKind req = Techs.requiredBuilding(b.core);
             if (req != null && have.getOrDefault(req.id, 0) <= 0) continue;
+            boolean missing = false;
+            for (AreaKind x : Techs.extraBuildings(b.core, civ == null ? "" : civ.id)) if (have.getOrDefault(x.id, 0) <= 0) missing = true;
+            if (missing) continue;
             int count = have.getOrDefault(b.core.id, 0);
             for (ConstructionSiteBlockEntity cs : sites) if (cs.building() == b) count++;
             if (b == Building.PORTAL_MILITARY) {                                // Nether: Military Portal = Basic Portal biến đổi; Basic Portal đang chờ cũng tính

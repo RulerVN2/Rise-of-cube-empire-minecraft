@@ -207,6 +207,12 @@ public final class Techs {
         };
     }
 
+    /** v890: công trình phụ cũng phải có (ngoài requiredBuilding), theo civ. Castle của Villager như RoN: Witch Hut + Blacksmith + (Arcane Tower = University). */
+    public static java.util.List<AreaKind> extraBuildings(AreaKind k, String civ) {
+        if (k == AreaKind.KEEP && "human".equals(civ)) return java.util.List.of(AreaKind.WITCH_HUT, AreaKind.BLACKSMITH);
+        return java.util.List.of();
+    }
+
     /** Công nghệ University phải có trước khi xây công trình này (tháp nâng cấp); null nếu không cần. Trùng id Building: "guard_tower", "keep", "bombard_tower". */
     public static String requiredTech(AreaKind k) {
         return switch (k) {

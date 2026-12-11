@@ -3841,3 +3841,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v889 — Castle luôn hiện trong menu xây (Villager / Illager)
 - Trước đây Castle (KEEP) bị ẩn cho tới khi nghiên cứu xong tech "Castle / Stronghold" ở University. Nay luôn hiện như RoN, mờ có dấu x và dòng đỏ "cần tech" cho tới khi nghiên cứu. Vẫn cần University đã xây xong. The Horde (Stronghold) không đổi.
+
+## v890 — Castle của Villager theo điều kiện RoN
+- Castle (human) cần đã xây xong Witch Hut + Blacksmith + University (University thay Arcane Tower của RoN) và không còn cần tech "Castle / Stronghold". Menu hiện mờ + dòng đỏ cho từng công trình còn thiếu; server (BuildingItem) và AI cũng kiểm tra cùng luật (`Techs.extraBuildings`). Illager và The Horde không đổi.

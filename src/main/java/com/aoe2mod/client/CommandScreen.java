@@ -380,7 +380,11 @@ public class CommandScreen extends Screen {
         if (needB != null && ClientTech.buildings.getOrDefault(needB.id, 0) <= 0) {
             out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
         }
-        if (bd == Building.KEEP && !"horde".equals(ClientTech.civ) && !ClientTech.techs.contains("keep")) {     // v889: Castle luôn hiện trong menu (như RoN), mờ cho tới khi nghiên cứu xong; Stronghold của The Horde là công trình thường
+        for (com.aoe2mod.economy.AreaKind x : Techs.extraBuildings(bd.core, ClientTech.civ)) {
+            if (ClientTech.buildings.getOrDefault(x.id, 0) <= 0)
+                out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(x.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        if (bd == Building.KEEP && !"horde".equals(ClientTech.civ) && !"human".equals(ClientTech.civ) && !ClientTech.techs.contains("keep")) {     // v889: Castle luôn hiện trong menu (như RoN), mờ cho tới khi nghiên cứu xong; Stronghold của The Horde là công trình thường
             out.add(Component.translatable("gui.aoe2.build.need_tech", Component.translatable("tech.aoe2.keep")).withStyle(net.minecraft.ChatFormatting.RED));
         }
         String req = Techs.requiredTech(bd.core);
