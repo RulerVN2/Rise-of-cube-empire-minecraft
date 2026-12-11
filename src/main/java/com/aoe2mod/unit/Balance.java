@@ -75,7 +75,7 @@ public final class Balance {
         s("stray",           50, 45, 1, 18, 1, 13, 0.28, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v632: Skeleton lạnh, đạn làm chậm (StrayEvents), mở từ Age 1
         s("stray_goat",      90, 45, 2, 28, 1, 20, 0.33, Atk.PIERCE, 1.8, 28, 20, Arm.MEDIUM, 0);   // v792: Stray on a goat: faster, sturdier Stray (same slowing arrows); opens after the Strays research
         s("zombie_brute",   160, 40, 3, 35, 1, 40, 0.22, Atk.NORMAL, 3.6, 36, 0,  Arm.HEAVY, 2);
-        s("boomhand_gunner", 320, 110, 4, 45, 1, 42, 0.27, Atk.SIEGE, 2.7, 90, 10, Arm.HEAVY, 1);   // v820 Villager Castle (max 3): 5 fire-charge pellets per blast (dmg is per pellet, x1.9 point-blank to x0.3 at 9 blocks), x2.2 shot damage vs buildings from ~13 blocks
+        s("boomhand_gunner", 320, 110, 4, 45, 1, 42, 0.27, Atk.SIEGE, 2.3, 90, 10, Arm.HEAVY, 1);   // v820 Villager Castle (max 3): 5 fire-charge pellets per blast (dmg is per pellet, x1.9 point-blank to x0.3 at 9 blocks), x2.2 shot damage vs buildings from ~13 blocks
         s("bonecrack_crawler", 190, 50, 3, 32, 1, 34, 0.35, Atk.NORMAL, 4.2, 22, 0,  Arm.LIGHT, 0);    // v818 Stronghold (max 4): fast flanker, Scream slows enemies around it
         s("flittermass_swarm", 180, 60, 4, 40, 1, 45, 0.24, Atk.NORMAL, 2.4, 16, 0,  Arm.MEDIUM, 0);   // v818 Stronghold (max 2): fast bites that heal it (Siphon), Bat Swarm withers an area
         s("witch",           150, 70, 3, 35, 0, 40, 0.25, Atk.MAGIC,  1.8, 32, 8, Arm.UNARMORED, 0);   // v804 như RoN: 90 thức ăn+90 gỗ+90 quặng, 35 s, dân số 3, 40 máu, tầm ném 8, kháng phép 60%
@@ -93,17 +93,17 @@ public final class Balance {
         s("piglin_grunt", 75, 15, 1, 15, 0, 22, 0.27, Atk.NORMAL, 2.2, 24, 0, Arm.MEDIUM, 0);
         s("piglin_headhunter", 90, 60, 2, 25, 0, 16, 0.28, Atk.PIERCE, 2.6, 26, 14, Arm.LIGHT, 0);
         s("piglin_marksman", 110, 60, 1, 22, 1, 15, 0.27, Atk.PIERCE, 3.2, 30, 22, Arm.LIGHT, 0);
-        s("piglin_brute", 150, 30, 2, 25, 1, 40, 0.26, Atk.NORMAL, 3.8, 34, 0, Arm.HEAVY, 2);
+        s("piglin_brute", 150, 30, 2, 25, 1, 46, 0.26, Atk.NORMAL, 4.3, 34, 0, Arm.HEAVY, 2);
         s("llama",          150, 40, 2, 28, 2, 28, 0.30, Atk.PIERCE, 3.0, 34, 14, Arm.LIGHT, 0);   // v679: Villager Stable, khạc nhổ tầm trung
         s("camel_rider",    190, 50, 3, 30, 2, 42, 0.31, Atk.NORMAL, 4.2, 28, 0,  Arm.HEAVY, 2);   // v679: Illager Stable, Vindicator cưỡi Camel
         s("baby_hoglin",     50, 0, 1, 15, 0, 9, 0.33, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);     // v815 RoN Baby Hoglin: scout from the Central Portal
         s("witherborn",       0, 0, 5, 30, 0, 51, 0.28, Atk.NORMAL, 10.0, 24, 0, Arm.MEDIUM, 0);   // v815 RoN Witherborn (hero, free, max 1), hits wither the target
         s("hoglin", 150, 25, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
-        s("hoglin_rider", 170, 40, 3, 30, 2, 38, 0.34, Atk.NORMAL, 3.6, 28, 0, Arm.HEAVY, 2);
+        s("hoglin_rider", 150, 30, 3, 30, 2, 42, 0.34, Atk.NORMAL, 3.9, 28, 0, Arm.HEAVY, 2);
         s("wither_skeleton", 190, 30, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
         s("blaze", 140, 40, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
         s("ghast", 260, 75, 4, 60, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
-        s("marauder", 300, 100, 4, 40, 2, 140, 0.28, Atk.NORMAL, 7.0, 50, 0, Arm.HEAVY, 0);   // v823 RoN Marauder: 140 HP, 7 damage every 2.5 s, every third hit +3, knockback and 2 s stun (Cleaving Flails spreads it)       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
+        s("marauder", 240, 70, 4, 40, 2, 140, 0.28, Atk.NORMAL, 7.0, 50, 0, Arm.HEAVY, 0);   // v823 RoN Marauder: 140 HP, 7 damage every 2.5 s, every third hit +3, knockback and 2 s stun (Cleaving Flails spreads it)       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units
         s("strider", 50, 0, 1, 15, 0, 30, 0.32, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);          // RoN Strider: cheap fast scout, walks on lava
         s("magma_cube", 130, 60, 2, 25, 2, 50, 0.25, Atk.NORMAL, 4.0, 40, 0, Arm.HEAVY, 0);   // v823 RoN MagmaCubeUnit (a SlimeUnit): same sizes / HP / damage as the Slime; sets targets on fire, burns melee attackers, immune to fire
         s("phantom",         85, 15, 1, 16, 1, 14, 0.38, Atk.NORMAL, 2.0, 20, 0,  Arm.LIGHT, 0);   // Horde không quân (Crypt): lao xuống đánh cận chiến, chỉ lính tầm xa đánh được

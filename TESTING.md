@@ -3800,3 +3800,6 @@ Unit id `evoker` (entity, spawn egg, summon card, textures, lang, tests). Old sa
 
 ## v870 - Balance pass 1
 Duel results (800 res per side, v864) showed Boomhand Gunner and Rocket Soldier too strong for their price. Boomhand: 320 gold + 110 wood, 42 HP (was 280+90, 48). Rocket Soldier: 180 gold + 80 wood, 7.5 damage (was 160+70, 9.0). 12 more duels added to the manual workflow.
+
+## v871 - Balance pass 2
+Second duel run: Marauder, Piglin Brute and Hoglin Rider lost to the Knight, Boomhand still beat Swordman. Marauder 240+70 (was 300+100), Piglin Brute 46 HP / 4.3 dmg (was 40 / 3.8), Hoglin Rider 150+30, 42 HP, 3.9 dmg (was 170+40, 38, 3.6), Boomhand pellet damage 2.3 (was 2.7).
