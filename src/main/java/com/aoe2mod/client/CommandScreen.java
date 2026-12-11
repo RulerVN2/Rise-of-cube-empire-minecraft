@@ -2003,10 +2003,6 @@ public class CommandScreen extends Screen {
         if (p instanceof AoeUnitEntity)
             out.add(texBtn(ronIcon("sword"), 32, GLFW.GLFW_KEY_A, ronTips("attack"), "attack".equals(leftAction), () -> setLeftAction("attack"), null));
         if (worker) {
-            out.add(texBtn(ronIcon("shovel"), 32, GLFW.GLFW_KEY_B, List.of(Component.translatable("gui.aoe2.ron.build").withStyle(net.minecraft.ChatFormatting.GOLD),
-                    Component.translatable("gui.aoe2.ron.build.tip").withStyle(net.minecraft.ChatFormatting.GRAY),
-                    Component.translatable("gui.aoe2.ron.build.auto").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)),
-                    "build".equals(leftAction), () -> setLeftAction("build"), () -> send(ModNetwork.GroupOrder.AUTOREPAIR, BlockPos.ZERO, -1)));
             var res = ((VillagerUnit) p).getProfession().resource;
             String ic = res == com.aoe2mod.economy.ResourceType.WOOD ? "axe" : res == com.aoe2mod.economy.ResourceType.GOLD ? "pickaxe" : "no_gather";
             Component rn = Component.translatable(res == com.aoe2mod.economy.ResourceType.WOOD ? "gui.aoe2.ron.res.wood"
@@ -2162,6 +2158,7 @@ public class CommandScreen extends Screen {
         if (key == GLFW.GLFW_KEY_J) { selectIdle(); return true; }
         if (key == GLFW.GLFW_KEY_K) { selectArmy(); return true; }
         if (SELECTED.isEmpty() || builtForBuilding) return false;
+        if (key == GLFW.GLFW_KEY_B && selectedHasVillager()) { setLeftAction("build"); return true; }   // v879: no shovel button; B still starts Build/Repair (right-click on a site works too)
         if (key == GLFW.GLFW_KEY_D && selectedHasVillager()) { send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1); return true; }
         for (RonBtn b : abilityButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
         for (RonBtn b : actionButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
