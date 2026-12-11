@@ -3812,3 +3812,7 @@ Second duel run: Marauder, Piglin Brute and Hoglin Rider lost to the Knight, Boo
 
 ## v877 - Illager building blocks (our picks)
 RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent red wool, Tent brown wool, Storage Pit barrel, Loot Market gold block, Market copper block, War Camp target block, Beast Pen hay block, Shaman Hut enchanting table, Siege Camp TNT, Forge Tent blast furnace, Outpost spruce planks, Fortified Outpost stripped spruce log, Great Outpost dark oak planks, Bridge spruce fence. Table now has 54 entries.
+
+## v878 - Duplicate check + Mounted Catapult face
+- Checked every faction for two buildings sharing one block. Old icons clashed with new RoN blocks in four places, now fixed with our own picks: Villager Guard Tower (chiseled stone bricks), Palisade Wall (birch fence), Stone Gate (iron bars); Nether Storehouse (chest, like every RoN stockpile), Dark Tower (blackstone). Test `ronBuildingBlocksUnique` guards it (lumber / mining camp and Central Portal / Nether Town Center are the same building, so they may share). Table: 59 entries.
+- Mounted Catapult (`mangonel`) has a face icon rendered from its own model (`tools/gen_mangonel_face.py` + `tools/render_bbicon.py`, `textures/gui/head3d/mangonel.png`): the machine seen from the front between its two horses. `head3dIcons` checks the file.

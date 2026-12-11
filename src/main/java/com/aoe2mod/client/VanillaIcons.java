@@ -443,7 +443,7 @@ public final class VanillaIcons {
     }
 
     /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard, Gilded Tusker, Cannon): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
-    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder");
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder", "mangonel");
     private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {

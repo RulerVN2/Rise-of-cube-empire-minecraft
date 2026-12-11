@@ -2032,7 +2032,7 @@ public class Aoe2GameTests {
     /** v801: units with their own 3D model get an icon rendered from that model's face. */
     @GameTest(template = EMPTY)
     public static void head3dIcons(GameTestHelper h) {
-        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon"})
+        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "mangonel"})
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/head3d/" + id + ".png") != null, "missing 3D face icon for " + id);
         h.succeed();
     }
@@ -2053,7 +2053,7 @@ public class Aoe2GameTests {
     /** v875: every building block from RoN points at a real mod building, a real block and (for RoN's own icons) a shipped texture; Illager has none. */
     @GameTest(template = EMPTY)
     public static void ronBuildingBlocks(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() == 54, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
+        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() == 59, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
         for (var e : com.aoe2mod.building.RonBuildingBlocks.all().entrySet()) {
             String[] k = e.getKey().split(":");
             h.assertTrue(k[0].equals("human") || k[0].equals("horde") || k[0].equals("nether") || k[0].equals("nomad"), "faction " + e.getKey());
@@ -2066,6 +2066,20 @@ public class Aoe2GameTests {
         h.assertTrue(b != null && b.block() == net.minecraft.world.level.block.Blocks.FLETCHING_TABLE, "Villager Barracks = fletching table (RoN)");
         h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.of("nether", "central_portal").block() == net.minecraft.world.level.block.Blocks.OBSIDIAN, "Central Portal = obsidian");
         h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.of("nomad", "barracks").block() == net.minecraft.world.level.block.Blocks.TARGET && com.aoe2mod.building.RonBuildingBlocks.of("nomad", "crypt") == null, "Illager War Camp = target block; Crypt (Horde only) has none");
+        h.succeed();
+    }
+
+    /** v878: no two different buildings of one faction share a block (lumber / mining camp are the same RoN stockpile; the Central Portal is the Nether Town Center). */
+    @GameTest(template = EMPTY)
+    public static void ronBuildingBlocksUnique(GameTestHelper h) {
+        java.util.Map<String, String> seen = new java.util.HashMap<>();
+        for (var e : com.aoe2mod.building.RonBuildingBlocks.all().entrySet()) {
+            String[] k = e.getKey().split(":");
+            if (k[1].equals("mining_camp") || k[1].equals("central_portal")) continue;
+            String key = k[0] + ":" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getValue().block());
+            String prev = seen.put(key, k[1]);
+            h.assertTrue(prev == null, "same block for " + prev + " and " + k[1] + " in " + k[0]);
+        }
         h.succeed();
     }
 

@@ -67,6 +67,12 @@ public final class RonBuildingBlocks {
         put("nether", "fortress", Blocks.CHISELED_NETHER_BRICKS, mc("chiseled_nether_bricks")); // Fortress
         put("nether", "market", Blocks.RAW_GOLD_BLOCK, mc("raw_gold_block"));                   // PiglinMarket
         put("nether", "bridge", Blocks.NETHER_BRICK_FENCE, RB + "netherbrick_fence.png");       // BlackstoneBridge
+        // ---- our own picks (no RoN building) only so that two buildings of one faction never share an icon
+        put("human", "guard_tower", Blocks.CHISELED_STONE_BRICKS, mc("chiseled_stone_bricks"));
+        put("human", "palisade_wall", Blocks.BIRCH_FENCE, mc("birch_planks"));
+        put("human", "stone_gate", Blocks.IRON_BARS, mc("iron_bars"));
+        put("nether", "portal", Blocks.CHEST, RB + "chest.png");                                 // Nether Storehouse: every RoN stockpile uses the chest
+        put("nether", "dark_tower", Blocks.BLACKSTONE, mc("blackstone"));
         // ---- Illager (nomad): RoN has no Illager buildings, so these blocks are our own picks in RoN's style (woodland-mansion woods, tents, banners)
         put("nomad", "town_center", Blocks.RED_WOOL, mc("red_wool"));                           // Great Tent
         put("nomad", "house", Blocks.BROWN_WOOL, mc("brown_wool"));                             // Tent
