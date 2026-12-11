@@ -425,6 +425,7 @@ public final class ModNetwork {
                         sent++;
                     }
                     p.displayClientMessage(Component.translatable(sent == 0 ? "message.aoe2.garrison.none" : "message.aoe2.calltoarms", sent), true);
+                    if (sent > 0) sl.playSound(null, villagers.get(0).blockPosition(), net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.NEUTRAL, 0.5F, 1.0F);   // v885 RoN: BELL
                     return;
                 }
                 if (m.action == UNGARRISON) {
@@ -785,6 +786,7 @@ public final class ModNetwork {
                 } else if (m.unitId.startsWith("mkt:")) {          // mua / bán / tribute ở chợ: xử lý ngay, không xếp hàng
                     String err = be.getKind() == com.aoe2mod.economy.AreaKind.MARKET ? com.aoe2mod.market.MarketData.handle(p, m.unitId) : "message.aoe2.market.bad";
                     if (err != null) p.displayClientMessage(Component.translatable(err), true);
+                    else p.playNotifySound(com.aoe2mod.registry.ModSounds.SELL_ITEM.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);      // v885 RoN: sell_item
                 } else {
                     String err = be.enqueue(p, m.unitId);
                     if (err != null) p.displayClientMessage(Component.translatable(err), true);
@@ -1206,6 +1208,9 @@ public final class ModNetwork {
                         com.aoe2mod.diplomacy.DiplomacyData d = com.aoe2mod.diplomacy.DiplomacyData.get(p.server);
                         if (d.stance(p.getUUID(), tp.getUUID()) != s) {
                             d.set(p.getUUID(), tp.getUUID(), s);
+                            var snd = s == com.aoe2mod.diplomacy.Stance.ALLY ? com.aoe2mod.registry.ModSounds.ALLY : s == com.aoe2mod.diplomacy.Stance.ENEMY ? com.aoe2mod.registry.ModSounds.ENEMY : com.aoe2mod.registry.ModSounds.CHAT;
+                            p.playNotifySound(snd.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);          // v885 RoN: ally / enemy / chat, chỉ hai người trong cuộc nghe
+                            tp.playNotifySound(snd.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);
                             tp.displayClientMessage(Component.translatable("message.aoe2.diplomacy.changed", p.getName(),
                                     Component.translatable("gui.aoe2.diplomacy.stance." + s.key)), false);
                             sendDiplomacy(tp, false);
@@ -1216,6 +1221,7 @@ public final class ModNetwork {
                         com.aoe2mod.economy.ResourceType[] rt = com.aoe2mod.economy.ResourceType.values();
                         String err = com.aoe2mod.market.MarketData.tribute(p, tp, rt[Math.max(0, Math.min(rt.length - 1, m.value))]);
                         if (err != null) p.displayClientMessage(Component.translatable(err), true);
+                        else { p.playNotifySound(com.aoe2mod.registry.ModSounds.SELL_ITEM.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F); tp.playNotifySound(com.aoe2mod.registry.ModSounds.SELL_ITEM.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F); }
                         sendDiplomacy(p, false);
                     }
                     default -> { }

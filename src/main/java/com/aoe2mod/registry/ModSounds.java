@@ -37,6 +37,16 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> BLUNDERBUSS_FIRE = SOUNDS.register("blunderbuss_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "blunderbuss_fire")));
 
+    /** v885: âm RoN: kết minh / tuyên chiến / tin nhắn / giao dịch (ally, enemy, chat, sell_item của Reign of Nether, GPL-3.0; xem CREDITS). */
+    public static final RegistryObject<SoundEvent> ALLY = SOUNDS.register("ally",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "ally")));
+    public static final RegistryObject<SoundEvent> ENEMY = SOUNDS.register("enemy",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "enemy")));
+    public static final RegistryObject<SoundEvent> CHAT = SOUNDS.register("chat",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "chat")));
+    public static final RegistryObject<SoundEvent> SELL_ITEM = SOUNDS.register("sell_item",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "sell_item")));
+
     /** Tiếng nổ súng theo đơn vị: Rocket Soldier = súng nòng loe, còn lại = súng hoả mai. */
     public static SoundEvent gunFire(String unitId) {
         return (unitId.equals("rocket_soldier") ? BLUNDERBUSS_FIRE : MUSKET_FIRE).get();

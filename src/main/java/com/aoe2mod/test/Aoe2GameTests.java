@@ -2037,6 +2037,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v885: sounds taken from RoN (ally, enemy, chat, sell_item): registered, in sounds.json, file ships with the mod. */
+    @GameTest(template = EMPTY)
+    public static void ronSounds(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.registry.ModSounds.ALLY.get() != null && com.aoe2mod.registry.ModSounds.ENEMY.get() != null
+                && com.aoe2mod.registry.ModSounds.CHAT.get() != null && com.aoe2mod.registry.ModSounds.SELL_ITEM.get() != null, "RoN sound event not registered");
+        for (String id : new String[]{"ally", "enemy", "chat", "sell_item"})
+            h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/sounds/" + id + ".ogg") != null, "missing sound file " + id);
+        try (var in = Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/sounds.json")) {
+            String js = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            for (String id : new String[]{"ally", "enemy", "chat", "sell_item"}) h.assertTrue(js.contains("\"aoe2:" + id + "\""), "sounds.json lacks " + id);
+        } catch (java.io.IOException e) { h.fail("sounds.json unreadable"); }
+        h.succeed();
+    }
+
     /** v797: Gilded Tusker (Nether ballista, Military Portal): Nether only, siege, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void gildedTuskerRules(GameTestHelper h) {

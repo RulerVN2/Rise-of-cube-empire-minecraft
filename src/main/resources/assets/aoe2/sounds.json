@@ -1,11 +1,21 @@
 {
   "dawn_rooster": {
     "subtitle": "subtitles.aoe2.dawn",
-    "sounds": [{"name": "aoe2:dawn_rooster", "stream": false}]
+    "sounds": [
+      {
+        "name": "aoe2:dawn_rooster",
+        "stream": false
+      }
+    ]
   },
   "dusk_wolf": {
     "subtitle": "subtitles.aoe2.dusk",
-    "sounds": [{"name": "aoe2:dusk_wolf", "stream": false}]
+    "sounds": [
+      {
+        "name": "aoe2:dusk_wolf",
+        "stream": false
+      }
+    ]
   },
   "alert": {
     "subtitle": "subtitles.aoe2.alert",
@@ -57,6 +67,42 @@
     "sounds": [
       {
         "name": "aoe2:blunderbuss_fire",
+        "stream": false
+      }
+    ]
+  },
+  "ally": {
+    "subtitle": "subtitles.aoe2.ally",
+    "sounds": [
+      {
+        "name": "aoe2:ally",
+        "stream": false
+      }
+    ]
+  },
+  "enemy": {
+    "subtitle": "subtitles.aoe2.enemy",
+    "sounds": [
+      {
+        "name": "aoe2:enemy",
+        "stream": false
+      }
+    ]
+  },
+  "chat": {
+    "subtitle": "subtitles.aoe2.chat",
+    "sounds": [
+      {
+        "name": "aoe2:chat",
+        "stream": false
+      }
+    ]
+  },
+  "sell_item": {
+    "subtitle": "subtitles.aoe2.trade",
+    "sounds": [
+      {
+        "name": "aoe2:sell_item",
         "stream": false
       }
     ]
