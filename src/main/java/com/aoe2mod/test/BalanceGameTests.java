@@ -110,6 +110,7 @@ public class BalanceGameTests {
                     v == null ? "-" : v.getType().toShortString(), v instanceof net.minecraft.world.entity.LivingEntity lv ? lv.getHealth() : -1.0F, cav.getHealth(),
                     cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth(), cav.meleeHits));
         });
+        h.runAfterDelay(880, () -> { if (xb.isAlive() || !cav.isAlive()) com.mojang.logging.LogUtils.getLogger().error("CAVDEBUG|xb alive=" + xb.isAlive() + " hp=" + xb.getHealth() + " cav alive=" + cav.isAlive() + " hp=" + cav.getHealth() + log); });   // v872: why does this flake?
         h.succeedWhen(() -> {
             h.assertTrue(!xb.isAlive(), "Pillager is still alive (" + xb.getHealth() + "), Cavalry has " + cav.getHealth() + log);
             h.assertTrue(cav.isAlive(), "Cavalry died first");
