@@ -2065,7 +2065,7 @@ public class Aoe2GameTests {
         front.setNoAi(true); behind.setNoAi(true);
         float f0 = front.getHealth(), b0 = behind.getHealth();
         com.aoe2mod.event.RonTechEvents.flame(tank, front);
-        h.assertTrue(front.getHealth() < f0 && front.getRemainingFireTicks() > 0, "the fire cone hurts and ignites the foe in front: " + front.getHealth() + "/" + f0);
+        h.assertTrue(front.getHealth() < f0 && front.getRemainingFireTicks() > 0, "the fire cone hurts and ignites the foe in front: " + front.getHealth() + "/" + f0 + " fire=" + front.getRemainingFireTicks() + " armor=" + front.getArmorValue() + " invul=" + front.isInvulnerable() + "/" + front.invulnerableTime + " baby=" + front.isBaby() + " vehicle=" + front.getVehicle() + " alive=" + front.isAlive() + " owner=" + tank.getOwnerUUID().orElse(null) + " tank=" + tank.position() + " front=" + front.position());
         h.assertTrue(behind.getHealth() == b0 && behind.getRemainingFireTicks() <= 0, "a foe behind the tank is untouched");
         h.succeed();
     }

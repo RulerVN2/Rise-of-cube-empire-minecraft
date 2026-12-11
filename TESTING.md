@@ -3803,3 +3803,6 @@ Duel results (800 res per side, v864) showed Boomhand Gunner and Rocket Soldier 
 
 ## v871 - Balance pass 2
 Second duel run: Marauder, Piglin Brute and Hoglin Rider lost to the Knight, Boomhand still beat Swordman. Marauder 240+70 (was 300+100), Piglin Brute 46 HP / 4.3 dmg (was 40 / 3.8), Hoglin Rider 150+30, 42 HP, 3.9 dmg (was 170+40, 38, 3.6), Boomhand pellet damage 2.3 (was 2.7).
+
+## v874 - Flaky tests with real messages
+`cavalryBeatsPillager` log showed a 1v1 Knight vs Pillager is a coin flip (arrows kill the horse, rider dies with it; Knight lands 2 of the 3 hits it needs). Test is now 2 Knights vs 2 Pillagers. `lavaTankRules` failed once with no damage on the foe: the message now prints health, fire, armour, invulnerability, positions to find out why.
