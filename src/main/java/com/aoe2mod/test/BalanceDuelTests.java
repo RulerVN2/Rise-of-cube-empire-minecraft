@@ -23,11 +23,12 @@ import java.util.UUID;
 
 /**
  * v864: đo cân bằng bằng trận thật. Mỗi trận cho hai đội cùng giá (gold + wood) đánh nhau, kỹ năng chạy thật.
- * Test KHÔNG bắt buộc: luôn "fail" kèm dòng "BALANCE|..." để CI in ra kết quả (xem TESTING.md, mục v864).
+ * Test KHÔNG bắt buộc: ghi dòng "BALANCE|..." (mức ERROR) vào log rồi báo thành công (xem TESTING.md, mục v864).
  */
 @GameTestHolder(Aoe2Mod.MODID)
 @PrefixGameTestTemplate(false)
 public class BalanceDuelTests {
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
     private static final int BUDGET = 800;
 
     private static void flat(GameTestHelper h) {
@@ -69,10 +70,11 @@ public class BalanceDuelTests {
             boolean da = ta.stream().noneMatch(AoeUnitEntity::isAlive), db = tb.stream().noneMatch(AoeUnitEntity::isAlive);
             if (!da && !db && h.getTick() < 1400) return;
             String win = da && db ? "draw" : db ? a : da ? b : "timeout";
-            h.fail(String.format("BALANCE|%s x%d (%d) vs %s x%d (%d)|winner=%s|%s left %d/%d hp %.0f%%|%s left %d/%d hp %.0f%%|tick %d",
+            LOG.error(String.format("BALANCE|%s x%d (%d) vs %s x%d (%d)|winner=%s|%s left %d/%d hp %.0f%%|%s left %d/%d hp %.0f%%|tick %d",
                     a, na, na * cost(a), b, nb, nb * cost(b), win,
                     a, ta.stream().filter(AoeUnitEntity::isAlive).count(), na, hpPct(ta),
                     b, tb.stream().filter(AoeUnitEntity::isAlive).count(), nb, hpPct(tb), h.getTick()));
+            h.succeed();
         });
     }
 

@@ -3781,4 +3781,4 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Game test `attackMoveAndOrderIdsLikeRon`.
 
 ## v864 - Balance duels (real fights)
-`BalanceDuelTests`: 16 optional duels, equal cost (800 gold+wood per side), abilities run for real. Each test ends with a `BALANCE|...` line (winner, survivors, hp left) in the CI log; they are not required, so they never block the build. Read them with `gh run view <id> --log | grep BALANCE`.
+`BalanceDuelTests`: 16 optional duels, equal cost (800 gold+wood per side), abilities run for real. Each test logs one `BALANCE|...` line (winner, survivors, hp left) in the CI log; they are not required, so they never block the build. Read them with `gh run view <id> --log | grep BALANCE`.
