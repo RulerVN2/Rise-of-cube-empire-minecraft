@@ -59,7 +59,7 @@ public enum Building {
             java.util.Map.entry("house", new int[]{7, 9, 5}),
             java.util.Map.entry("lumber_camp", new int[]{6, 7, 6}),
             java.util.Map.entry("mining_camp", new int[]{6, 7, 6}),
-            java.util.Map.entry("mill", new int[]{13, 15, 13}),
+            java.util.Map.entry("mill", new int[]{11, 13, 11}),   // v886: = the Polished model (11x12x11 + 1), so the placement check matches what you see
             java.util.Map.entry("barracks", new int[]{10, 9, 8}),
             java.util.Map.entry("stable", new int[]{9, 8, 10}),
             java.util.Map.entry("university", new int[]{7, 7, 7}),

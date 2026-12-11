@@ -53,13 +53,26 @@ public final class BuildingTemplate {
 
     public static BuildingTemplate get(MinecraftServer server, Building building) { return get(server, building, ""); }
 
-    public static synchronized BuildingTemplate get(MinecraftServer server, Building building, String variant) {
+    /** v886: server == null (client, e.g. the placement ghost): read the same JSON straight from the mod jar's data/ folder. */
+    private static Optional<java.io.InputStream> open(@javax.annotation.Nullable MinecraftServer server, ResourceLocation loc) throws IOException {
+        if (server != null) {
+            Optional<Resource> r = server.getResourceManager().getResource(loc);
+            return r.isPresent() ? Optional.of(r.get().open()) : Optional.empty();
+        }
+        return Optional.ofNullable(BuildingTemplate.class.getResourceAsStream("/data/" + loc.getNamespace() + "/" + loc.getPath()));
+    }
+
+    /** v886: client-side template (placement ghost, like RoN's blocksToDraw). */
+    public static BuildingTemplate getClient(Building building, String variant) { return get(null, building, variant); }
+
+    public static synchronized BuildingTemplate get(@javax.annotation.Nullable MinecraftServer server, Building building, String variant) {
         String key = building.id + "|" + variant;
         BuildingTemplate cached = CACHE.get(key);
         if (cached != null) return cached;
         BuildingTemplate t = new BuildingTemplate();
         ResourceLocation loc = new ResourceLocation(Aoe2Mod.MODID, "buildings/" + building.id + (variant.isEmpty() ? "" : "_" + variant) + ".json");
-        Optional<Resource> res = server.getResourceManager().getResource(loc);
+        Optional<java.io.InputStream> res;
+        try { res = open(server, loc); } catch (IOException e) { res = Optional.empty(); }
         if (res.isEmpty() && !variant.isEmpty()) {                       // không có bản riêng cho bộ kiến trúc này: dùng mẫu chung
             BuildingTemplate base = get(server, building, variant.equals("chinese") ? "asia" : "");
             CACHE.put(key, base);
@@ -69,7 +82,7 @@ public final class BuildingTemplate {
             LOGGER.error("[aoe2] Missing building template {}", loc);
             return t;                       // rỗng: công trình chỉ có lõi
         }
-        try (Reader reader = new InputStreamReader(res.get().open())) {
+        try (Reader reader = new InputStreamReader(res.get())) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
             int ox = 0, oz = 0;                        // v750: mẫu nhỏ hơn khung (khung được nới cho bộ công trình mới) thì canh để ô lõi trùng ô lõi của khung
             if (root.has("size")) {

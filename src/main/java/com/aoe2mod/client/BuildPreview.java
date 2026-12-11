@@ -93,22 +93,45 @@ public class BuildPreview {
         Vec3 cam = event.getCamera().getPosition();
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buffers.getBuffer(RenderType.lines());
-        float r = ok ? 0.2F : 1.0F;
-        float g = ok ? 1.0F : 0.2F;
         final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ));
-        AABB box = BuildingPlacement.footprint(origin, b, fv, rot);
-        ghostBox = box; ghostBuilding = b; ghostStamp = System.currentTimeMillis();      // v815: range circle of the building being placed
-        LevelRenderer.renderLineBox(ps, vc, box.move(-cam.x, -cam.y, -cam.z), r, g, 0.2F, 1.0F);
-        for (int lx = 0; lx < b.w(fv); lx++) {                    // lưới ô nền
-            for (int lz = 0; lz < b.d(fv); lz++) {
-                BlockPos p = BuildingPlacement.worldPos(origin, b, fv, lx, 0, lz, rot);
-                AABB cell = new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 0.02, p.getZ() + 1);
-                boolean front = lz == 0 && lx == b.w(fv) / 2;
-                LevelRenderer.renderLineBox(ps, vc, cell.move(-cam.x, -cam.y, -cam.z),
-                        front ? 1.0F : r, front ? 0.9F : g, front ? 0.1F : 0.2F, 0.8F);
-            }
+        AABB frame = BuildingPlacement.footprint(origin, b, fv, rot);
+        ghostBox = frame; ghostBuilding = b; ghostStamp = System.currentTimeMillis();      // v815: range circle of the building being placed
+        float r = ok ? 0.2F : 1.0F, g = ok ? 1.0F : 0.2F;
+
+        // v886 (RoN drawBuilding): the real blocks as a ghost, tinted green / red by validity, then a flat outline + translucent plate under it
+        com.aoe2mod.building.BuildingTemplate t = com.aoe2mod.building.BuildingTemplate.getClient(b, fv);
+        float tr = ok ? 0.55F : 1.0F, tg = ok ? 1.0F : 0.35F, tb = ok ? 0.55F : 0.35F;
+        VertexConsumer bv = buffers.getBuffer(RenderType.entityTranslucentCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
+        var dispatcher = mc.getBlockRenderer();
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (com.aoe2mod.building.BuildingTemplate.Entry e : t.entries) {
+            if (e.x() == b.w(fv) / 2 && e.y() == 0 && e.z() == b.d(fv) / 2) continue;                  // core cell
+            BlockPos bp = BuildingPlacement.worldPos(origin, b, fv, e.x(), e.y(), e.z(), rot);
+            minX = Math.min(minX, bp.getX()); maxX = Math.max(maxX, bp.getX());
+            minZ = Math.min(minZ, bp.getZ()); maxZ = Math.max(maxZ, bp.getZ());
+            minY = Math.min(minY, bp.getY());
+            net.minecraft.world.level.block.state.BlockState st = e.state().rotate(rot);
+            if (st.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) continue;      // signs, banners etc. are block entities
+            ps.pushPose();
+            ps.translate(bp.getX() - cam.x, bp.getY() - cam.y, bp.getZ() - cam.z);
+            dispatcher.getModelRenderer().renderModel(ps.last(), bv, st, dispatcher.getBlockModel(st), tr, tg, tb,
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+            ps.popPose();
         }
+        buffers.endBatch(RenderType.entityTranslucentCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
+        VertexConsumer vc = buffers.getBuffer(RenderType.lines());
+        double fx0, fx1, fz0, fz1, fy;
+        if (minX == Integer.MAX_VALUE) { fx0 = frame.minX; fx1 = frame.maxX; fz0 = frame.minZ; fz1 = frame.maxZ; fy = frame.minY + 0.05D; }          // no template: frame footprint
+        else { fx0 = minX; fx1 = maxX + 1; fz0 = minZ; fz1 = maxZ + 1; fy = minY + 0.05D; }
+        AABB plate = new AABB(fx0, fy, fz0, fx1, fy, fz1).move(-cam.x, -cam.y, -cam.z);
+        LevelRenderer.renderLineBox(ps, vc, plate, r, g, 0.2F, 0.9F);
+        buffers.endBatch(RenderType.lines());
+        VertexConsumer fill = buffers.getBuffer(RenderType.debugFilledBox());
+        LevelRenderer.addChainedFilledBoxVertices(ps, fill, plate.minX, plate.minY, plate.minZ, plate.maxX, plate.maxY + 0.01D, plate.maxZ, r, g, 0.2F, 0.35F);
+        buffers.endBatch(RenderType.debugFilledBox());
+        vc = buffers.getBuffer(RenderType.lines());
+        BlockPos fp = BuildingPlacement.worldPos(origin, b, fv, b.w(fv) / 2, 0, 0, rot);               // yellow = front cell (R rotates)
+        LevelRenderer.renderLineBox(ps, vc, new AABB(fp.getX(), fy, fp.getZ(), fp.getX() + 1, fy + 0.02D, fp.getZ() + 1).move(-cam.x, -cam.y, -cam.z), 1.0F, 0.9F, 0.1F, 1.0F);
         buffers.endBatch(RenderType.lines());
     }
 

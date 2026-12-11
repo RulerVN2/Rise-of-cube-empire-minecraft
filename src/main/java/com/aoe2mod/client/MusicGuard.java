@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Trong thế giới RTS không để nhạc nền Minecraft chạy song song với nhạc của game (nhạc mở đầu match_start):
+ * Trong thế giới RTS không để nhạc nền Minecraft chạy (v886: nhạc match_start cũ đã gỡ, nên trận chỉ còn hiệu ứng âm thanh):
  * mọi âm thanh nguồn MUSIC không thuộc mod này bị chặn, và bản nhạc vanilla đang phát dở bị dừng ngay.
  * Đĩa nhạc (nguồn RECORDS) và âm thanh môi trường không bị ảnh hưởng.
  */

@@ -3825,3 +3825,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - v883: chú thích của nút / thẻ HUD dưới nằm phía trên khung HUD đơn vị (ScrollTip.render có bottomLimit); dòng thông báo dài (Population limit reached) nâng cao hơn để không đè tên đơn vị. Chỉ client.
 - v884: minimap RTS theo cơ chế RoN: cửa sổ bản đồ cỡ cố định (nhỏ 256 block, lớn 512 bằng phím [ ]), tâm chỉ dịch khi camera ra khỏi cửa sổ, Shift+chuột trái đặt lại tâm, phím khoá tâm (chưa gán, key.aoe2.minimap_lock). Trước đây luôn hiện cả bản đồ. Chỉ client.
 - v885: âm thanh RoN: ally / enemy / chat khi đổi quan hệ ngoại giao (chỉ hai người trong cuộc nghe), sell_item khi giao dịch Market và tribute, chuông BELL khi Call to Arms, UI_BUTTON_CLICK (0.2) khi bấm nút RoN. Test ronSounds. Âm riêng của hero / đơn vị RoN không có trong mod nên không thêm.
+
+## v886 — Ghost đặt công trình theo RoN, gỡ nhạc nền match_start
+- `BuildPreview`: khi tìm chỗ đặt, vẽ chính các khối của công trình (mẫu đọc từ jar qua `BuildingTemplate.getClient`) nhuộm xanh / đỏ theo đặt được hay không, rồi khung phẳng + tấm mờ dưới chân (RoN `drawBuilding`); bỏ khối khung cao 15 ô, đường dọc xuống đáy và lưới ô. Ô vàng = mặt trước vẫn còn.
+- Khung Governor Center (human) thu về 11x13x11 đúng mô hình Polished, kiểm tra vị trí khớp với hình thấy được.
+- Gỡ nhạc nền cũ: xoá `client/MatchMusic`, âm `match_start` (sự kiện, sounds.json, phụ đề, file ogg 4.7 MB). `MusicGuard` vẫn chặn nhạc vanilla trong thế giới RTS.
+- Chỉ client, CI chỉ kiểm biên dịch + test cũ.

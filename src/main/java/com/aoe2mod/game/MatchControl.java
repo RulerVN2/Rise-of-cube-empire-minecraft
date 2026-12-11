@@ -497,7 +497,6 @@ public final class MatchControl {
             server.getCommands().sendCommands(p);
             p.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));
             p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.aoe2.lobby.go")));
-            // v301: nhạc nền do client tự phát lặp (client/MatchMusic), không gửi gói âm thanh một lần nữa
             if (!inGame.contains(p)) p.displayClientMessage(Component.translatable("message.aoe2.lobby.spectating"), false);
         }
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.started"), false);

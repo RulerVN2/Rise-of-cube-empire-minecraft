@@ -21,10 +21,6 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DUSK_WOLF = SOUNDS.register("dusk_wolf",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "dusk_wolf")));
 
-    /** Nhạc mở đầu khi ván bắt đầu (file do người dùng cung cấp, stream từ đĩa). */
-    public static final RegistryObject<SoundEvent> MATCH_START = SOUNDS.register("match_start",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "match_start")));
-
     /** Âm thanh thắng / thua (từ Reign of Nether, GPL-3.0; xem CREDITS). */
     public static final RegistryObject<SoundEvent> VICTORY = SOUNDS.register("victory",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "victory")));

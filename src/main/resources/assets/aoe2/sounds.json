@@ -26,15 +26,6 @@
       }
     ]
   },
-  "match_start": {
-    "subtitle": "subtitles.aoe2.match_start",
-    "sounds": [
-      {
-        "name": "aoe2:match_start",
-        "stream": true
-      }
-    ]
-  },
   "victory": {
     "subtitle": "subtitles.aoe2.victory",
     "sounds": [
