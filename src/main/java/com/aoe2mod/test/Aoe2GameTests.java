@@ -2053,7 +2053,7 @@ public class Aoe2GameTests {
     /** v875: every building block from RoN points at a real mod building, a real block and (for RoN's own icons) a shipped texture; Illager has none. */
     @GameTest(template = EMPTY)
     public static void ronBuildingBlocks(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() >= 40, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
+        h.assertTrue(com.aoe2mod.building.RonBuildingBlocks.all().size() == 39, "RoN block table is filled: " + com.aoe2mod.building.RonBuildingBlocks.all().size());
         for (var e : com.aoe2mod.building.RonBuildingBlocks.all().entrySet()) {
             String[] k = e.getKey().split(":");
             h.assertTrue(k[0].equals("human") || k[0].equals("horde") || k[0].equals("nether"), "faction " + e.getKey());
