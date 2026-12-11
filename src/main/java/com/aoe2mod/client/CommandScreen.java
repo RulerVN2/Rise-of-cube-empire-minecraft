@@ -213,6 +213,7 @@ public class CommandScreen extends Screen {
     /** v454: đỉnh lưới lệnh 3x3 của lính: sát đáy; có hai nút xây (đang chọn dân) thì nhích lên một hàng. */
     private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && (selectedHasPlantableWagon() || selectedHasCreeper() || selectedHasMounted())); }      // v862: Detonate / Eject cũng cần hàng nút phụ, không đè lên lưới lệnh      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
     private int cmdY() { return rts() ? height - 4 - 2 * GC - (extraRow() ? BTN + 2 : 0) : cardY(); }
+    private int ronGridTop = Integer.MAX_VALUE;                                                                  // v883: đỉnh lưới nút RoN, chú thích nằm phía trên mốc này
     private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
     private void hudBg(GuiGraphics g, int x0, int y0, int x1) { HudSkin.panel(g, x0, y0, x1, height - 1); hudTop = y0; hudRight = x1; }
     private final Map<net.minecraft.client.gui.components.AbstractWidget, Integer> cmdRow = new java.util.HashMap<>();
@@ -2099,12 +2100,14 @@ public class CommandScreen extends Screen {
     /** RoN layout: action row at (0, screenHeight - 22); ability rows above it at screenHeight - 48, 6 per row, extra rows going up. */
     private void drawRonButtons(GuiGraphics g, int mx, int my) {
         ronRects.clear();
+        ronGridTop = Integer.MAX_VALUE;
         if (!rts() || builtForBuilding || SELECTED.isEmpty()) return;
         List<RonBtn> acts = actionButtons(), abs = abilityButtons();
         int x = 0, y = height - RF;
         for (RonBtn b : acts) { drawRon(g, b, x, y, mx, my); x += RF; }
         int rowsUp = Math.max(0, (abs.size() - 1) / 6);
         int ay = height - RF * 2 - 4 - RF * rowsUp, i = 0;
+        ronGridTop = abs.isEmpty() ? height - RF : ay;
         x = 0;
         for (RonBtn b : abs) {
             drawRon(g, b, x, ay, mx, my);
@@ -2742,7 +2745,7 @@ public class CommandScreen extends Screen {
             else {
                 int l = hudTop != Integer.MAX_VALUE ? hudRight + 6 : 4 + BW + 6, r = panelRight() - 6, w = font.width(HudNotice.text);
                 int ny = height - 16, nx = (l + r - w) / 2;
-                if (w > r - l) { nx = Math.max(4, Math.min((width - w) / 2, r - w)); ny = Math.min(hudTop, height - 4 - CARD_H) - 16; }
+                if (w > r - l) { nx = Math.max(4, Math.min((width - w) / 2, r - w)); ny = Math.min(hudTop, height - 4 - CARD_H) - 28; }   // v883: -28 chừa dòng tên đơn vị (top-10) khỏi bị đè
                 int a = (int) (255 * Math.min(1.0D, left / 800.0D));
                 if (a > 8) {
                     g.fill(nx - 4, ny - 3, nx + w + 4, ny + 11, ((a * 0x90 / 255) << 24));
@@ -2816,7 +2819,14 @@ public class CommandScreen extends Screen {
             if (gt != null) hoverTip = new ArrayList<>(gt);
         }
         if (rts() && buildOpen) drawPopup(g, mx, my);
-        else if (hoverTip != null && !hoverTip.isEmpty()) ScrollTip.render(g, font, hoverTip, mx, my, width, height);
+        else if (hoverTip != null && !hoverTip.isEmpty()) {
+            int lim = height;                                                         // v883: chú thích của nút / thẻ ở HUD dưới luôn nằm TRÊN khung HUD đơn vị (như RoN), không đè lên chân dung, chỉ số, ô mang
+            if (rts()) {
+                int top = Math.min(hudTop, ronGridTop);
+                if (top < height && (overRon(mx, my) || my >= hudTop)) lim = top - 2;
+            }
+            ScrollTip.render(g, font, hoverTip, mx, my, width, height, lim);
+        }
         if (rts() && RtsRally.armed) {
             g.drawCenteredString(font, Component.translatable("gui.aoe2.rally.armed"), width / 2, cardY() - 24, 0xFFFFE070);
         }

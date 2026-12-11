@@ -37,7 +37,10 @@ public final class ScrollTip {
      * v628: khung chú thích kiểu Reign of Nether: nền tối mờ viền gradient (vẽ bằng fill, không dùng ảnh), dòng đầu là tên,
      * đường kẻ ngang sau tên và giữa các khối (ScrollTip.DIV). Vẫn cuộn được bằng con lăn khi cao hơn màn hình.
      */
-    public static void render(GuiGraphics g, Font font, List<Component> tip, int mx, int my, int sw, int sh) {
+    public static void render(GuiGraphics g, Font font, List<Component> tip, int mx, int my, int sw, int sh) { render(g, font, tip, mx, my, sw, sh, sh); }
+
+    /** v883: bottomLimit = hàng pixel thấp nhất khung được phép chạm (khung HUD đơn vị bên dưới không bị che). */
+    public static void render(GuiGraphics g, Font font, List<Component> tip, int mx, int my, int sw, int sh, int bottomLimit) {
         if (tip == null || tip.isEmpty()) return;
         int sg = 1;
         for (Component c : tip) sg = sg * 31 + c.getString().hashCode();
@@ -73,6 +76,7 @@ public final class ScrollTip {
         int x = mx + 12, y = my - 12;
         if (x + w + 6 > sw) x = Math.max(4, mx - w - 16);
         if (y + h + 6 > sh) y = Math.max(4, sh - h - 6);
+        if (y + h + 6 > bottomLimit) y = bottomLimit - h - 6;
         if (y < 4) y = 4;
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);

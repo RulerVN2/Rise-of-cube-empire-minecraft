@@ -3822,3 +3822,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - v880: bỏ nút xẻng (Build/Repair) khỏi hàng hành động; chọn dân là hiện luôn lưới xây (đã là ô khả năng). Phím B vẫn bắt đầu lệnh Build/Repair.
 - v881: theo ảnh RoN: hàng hành động có lại xẻng (B) như RoN; lưới khả năng của dân chỉ còn nút công trình (bỏ Farm / Militia / Back to Work).
 - v882: Governor Center (mill_human.json) thay bằng mẫu Polished (388 khối, 11x12x11), nhập nguyên bản qua import_ron36.convert, không sửa công trình. Nguồn: tools/art_packs/ron36_extra/.
+- v883: chú thích của nút / thẻ HUD dưới nằm phía trên khung HUD đơn vị (ScrollTip.render có bottomLimit); dòng thông báo dài (Population limit reached) nâng cao hơn để không đè tên đơn vị. Chỉ client.
