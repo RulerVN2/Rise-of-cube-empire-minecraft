@@ -3788,3 +3788,6 @@ Unit id, entity, items (pillager_crossbow, armor, summon card, spawn egg), textu
 
 ## v866 - Hand Cannoneer id renamed to Rocket Soldier
 Unit id `rocket_soldier` (entity, items, armor, summon card, textures, recipes, lang). Old saves with `aoe2:hand_cannoneer` will not load that unit.
+
+## v867 - scenarioCondsEntities isolated
+The test used slot 7, which other tests (Lava Tank, Balance) also fill with units; leftover pop made `population >= 7` true. It now uses private slot 71.

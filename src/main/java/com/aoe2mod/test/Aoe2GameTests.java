@@ -455,8 +455,8 @@ public class Aoe2GameTests {
     public static void scenarioCondsEntities(GameTestHelper h) {
         flat(h);
         var st = new com.aoe2mod.game.ScenarioState();
-        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(7);
-        var a = soldier(h, 7, 4, 4); var b = soldier(h, 7, 5, 4); var c = soldier(h, 7, 6, 4);
+        var o = com.aoe2mod.game.ScenarioData.syntheticOwner(71);
+        var a = soldier(h, 71, 4, 4); var b = soldier(h, 71, 5, 4); var c = soldier(h, 71, 6, 4);
         st.teams.put("a", new java.util.ArrayList<>(java.util.List.of(a.getUUID(), b.getUUID(), c.getUUID())));
         BlockPos rax = h.absolutePos(new BlockPos(14, 1, 14));
         com.aoe2mod.building.BuildingPlacement.buildInstantly(h.getLevel(), rax, com.aoe2mod.building.Building.BARRACKS, net.minecraft.world.level.block.Rotation.NONE, o, 0);
@@ -469,15 +469,15 @@ public class Aoe2GameTests {
                 com.aoe2mod.game.ScenarioRuntime.run(srv(h), s2, st, 0);
                 h.assertTrue((st.flags.getOrDefault("hit", 0) == 1) == want, "condition must be " + (want ? "TRUE" : "SAI") + ": " + cond);
             };
-            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":3}", true);
-            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"swordman\",\"op\":\">=\",\"n\":4}", false);
-            ex.accept("{\"type\":\"unitCount\",\"slot\":7,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
-            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 chỗ
-            ex.accept("{\"type\":\"population\",\"slot\":7,\"op\":\">=\",\"n\":7}", false);
-            ex.accept("{\"type\":\"inZone\",\"slot\":7,\"zone\":\"z\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"swordman\",\"op\":\">=\",\"n\":3}", true);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"swordman\",\"op\":\">=\",\"n\":4}", false);
+            ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
+            ex.accept("{\"type\":\"population\",\"slot\":71,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 chỗ
+            ex.accept("{\"type\":\"population\",\"slot\":71,\"op\":\">=\",\"n\":7}", false);
+            ex.accept("{\"type\":\"inZone\",\"slot\":71,\"zone\":\"z\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"inZone\",\"slot\":8,\"zone\":\"z\",\"op\":\">=\",\"n\":1}", false);
-            ex.accept("{\"type\":\"buildingCount\",\"slot\":7,\"building\":\"barracks\",\"op\":\">=\",\"n\":1}", true);
-            ex.accept("{\"type\":\"buildingCount\",\"slot\":7,\"building\":\"stable\",\"op\":\">=\",\"n\":1}", false);
+            ex.accept("{\"type\":\"buildingCount\",\"slot\":71,\"building\":\"barracks\",\"op\":\">=\",\"n\":1}", true);
+            ex.accept("{\"type\":\"buildingCount\",\"slot\":71,\"building\":\"stable\",\"op\":\">=\",\"n\":1}", false);
             ex.accept("{\"type\":\"teamCount\",\"team\":\"a\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"teamDead\",\"team\":\"a\"}", false);
             a.kill();
