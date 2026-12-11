@@ -263,7 +263,7 @@ PROFILES = {
     "elite_huskarl": P(skin="light", hair="brown", hair_style="short", beard="full", tunic=C(30, 66, 140), pants=C(214, 214, 222), belt=C(190, 150, 60), trim=C(226, 190, 80)),
     "huo_hu_gunner": P(skin="light", hair="black", hair_style="short", beard="none", tunic=C(98, 100, 106), pants=C(88, 90, 96), belt=C(176, 60, 44), trim=C(176, 60, 44)),
     "ashigaru": P(skin="tan", hair="black", hair_style="short", beard="none", tunic=C(40, 40, 46), pants=C(34, 36, 42), belt=C(110, 56, 48), trim=C(138, 34, 52)),
-    "hand_cannoneer": P(skin="olive", hair="black", hair_style="short", beard="full", tunic=C(138, 40, 36), pants=C(54, 44, 40), belt=C(40, 30, 24), trim=C(226, 190, 90)),
+    "rocket_soldier": P(skin="olive", hair="black", hair_style="short", beard="full", tunic=C(138, 40, 36), pants=C(54, 44, 40), belt=C(40, 30, 24), trim=C(226, 190, 90)),
     "paladin": P(skin="fair", hair="grey", hair_style="short", beard="full", tunic=C(56, 66, 124), pants=C(64, 62, 62), trim=C(240, 214, 120), eyes="blue"),
     "hussar": P(skin="light", hair="dark_brown", hair_style="short", beard="stache", tunic=C(54, 92, 80), pants=C(110, 90, 66), trim=C(224, 186, 90)),
     "heavy_camel_rider": P(skin="brown", hair="black", hair_style="short", beard="full", tunic=C(180, 120, 56), pants=C(160, 130, 84), trim=C(60, 130, 100)),

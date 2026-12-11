@@ -102,7 +102,7 @@ public class BalanceDuelTests {
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsKnight(GameTestHelper h) { duel(h, "iron_golem", "knight"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsZombieBrute(GameTestHelper h) { duel(h, "iron_golem", "zombie_brute"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelKnightVsPillager(GameTestHelper h) { duel(h, "knight", "pillager"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelHandCannoneerVsSwordman(GameTestHelper h) { duel(h, "hand_cannoneer", "swordman"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelRocketSoldierVsSwordman(GameTestHelper h) { duel(h, "rocket_soldier", "swordman"); }
     // cân bằng 3 phe cơ bản
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSwordmanVsAxeman(GameTestHelper h) { duel(h, "swordman", "axeman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelAshigaruVsPillager(GameTestHelper h) { duel(h, "ashigaru", "pillager"); }

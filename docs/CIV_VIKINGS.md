@@ -22,7 +22,7 @@
 | Công trình | CÓ | THIẾU |
 |---|---|---|
 | Barracks | Champion, Elite Varangian Guard, Pikeman, Squires, Arson, Gambesons | Halberdier (Pikeman của Vikings có thêm 20% máu; Chieftains bù) |
-| Archery Range | Arbalester, Elite Skirmisher, Mounted Crossbowman | Thumb Ring, Hand Cannoneer, Parthian Tactics, Cranequins |
+| Archery Range | Arbalester, Elite Skirmisher, Mounted Crossbowman | Thumb Ring, Rocket Soldier, Parthian Tactics, Cranequins |
 | Stable | Light Cavalry, Cavalier | Bloodlines, Husbandry, Hussar, Paladin, Lạc đà, Voi |
 | Siege Workshop | Siege Ram, Onager, Heavy Scorpion, Siege Tower | Siege Onager, Bombard Cannon |
 | Blacksmith | Đủ 100% công/giáp Bộ binh và Cung thủ (Blast Furnace, Plate Mail Armor, Bracer, Ring Archer Armor) | Plate Barding Armor |
@@ -36,7 +36,7 @@ Lưu ý nguồn: dòng Archery Range ghi Cranequins là "nâng cấp Đời IV c
 
 ## Điểm yếu (rút ra)
 - Kỵ binh rất hạn chế: không Hussar, Paladin, Lạc đà, Voi; không Bloodlines, Husbandry.
-- Không Halberdier, không Parthian Tactics, Thumb Ring, Hand Cannoneer, Bombard Cannon.
+- Không Halberdier, không Parthian Tactics, Thumb Ring, Rocket Soldier, Bombard Cannon.
 - Phòng thủ yếu: không Keep, Bombard Tower, Arrowslits; không Guilds.
 - Monk thiếu Redemption, Atonement, Heresy, Theocracy.
 - Hải quân không có Cannon Galleon, Demolition Ship và Shipwright.

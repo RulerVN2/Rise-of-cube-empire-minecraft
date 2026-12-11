@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert a Blockbench free-format .bbmodel (plain cubes, no rotations) into a Minecraft item model + textures.
 
-Used for the Rocket Soldier (hand_cannoneer) weapon: 'Rocket Luncher' by @wildgamer (CC BY), see CREDITS.md.
+Used for the Rocket Soldier (rocket_soldier) weapon: 'Rocket Luncher' by @wildgamer (CC BY), see CREDITS.md.
 usage: import_bbmodel_item.py <in.bbmodel> <model_name> [scale] [cx cy cz target centre]
 """
 import base64, json, sys, os

@@ -3,7 +3,8 @@
   "category": "equipment",
   "pattern": [
     "PPP",
-    "P S"
+    "P S",
+    "P P"
   ],
   "key": {
     "P": {
@@ -14,6 +15,6 @@
     }
   },
   "result": {
-    "item": "aoe2:hand_cannoneer_helmet"
+    "item": "aoe2weapons:rocket_soldier_leggings"
   }
 }

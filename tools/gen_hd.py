@@ -274,7 +274,7 @@ def _doll(sid, color, k, root=None):
 def preview(path, ids=None, color=0x2F5FD0, old_root=None):
     """Hàng trên: bản 1x (nếu có old_root), hàng dưới: bản HD hiện tại."""
     ids = ids or ["militia", "long_swordsman", "elite_longbowman", "elite_throwing_axeman", "elite_cataphract",
-                  "elite_mangudai", "champion", "hand_cannoneer"]
+                  "elite_mangudai", "champion", "rocket_soldier"]
     rows = 2 if old_root else 1
     sheet = Image.new("RGBA", (len(ids) * 176, rows * 340 + 10), (46, 52, 60, 255))
     for n, i in enumerate(ids):

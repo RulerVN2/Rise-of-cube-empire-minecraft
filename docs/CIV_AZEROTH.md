@@ -18,7 +18,7 @@ Civ bộ binh giáp nặng và kỵ binh, mạnh nhờ rèn. Cơ chế riêng: *
 | Archery Range, Siege Workshop, Castle, Monastery, University | giữ chuẩn | xem từng mục |
 
 ## 3. Đơn vị theo công trình (4 đời)
-Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40, Archer 16, Hand Cannoneer 20 / sát thương 9). Mỗi dòng tăng đều ~+15%/nấc. Giá: F thực phẩm, W gỗ, G vàng.
+Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40, Archer 16, Rocket Soldier 20 / sát thương 9). Mỗi dòng tăng đều ~+15%/nấc. Giá: F thực phẩm, W gỗ, G vàng.
 
 **Lionhold Barracks**
 | Dòng | Đời | Tên | Máu | Ghi chú | Giá |
@@ -35,7 +35,7 @@ Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40,
 | | Imperial | Elite Ironclad | 44 | +1 giáp, +1 tấn công | nâng ở Great Forge |
 
 **Archery Range** — [CHỐT hướng, số liệu chờ duyệt]
-- Archer (Feudal) → Pillager (Castle), chuẩn. **Thiếu Arbalester, Cavalry Archer, Hand Cannoneer.**
+- Archer (Feudal) → Pillager (Castle), chuẩn. **Thiếu Arbalester, Cavalry Archer, Rocket Soldier.**
 - **Hammerthrower → Elite Hammerthrower** (lùn ném búa, thay Skirmisher → Elite Skirmisher; chống cung thủ, giữ bonus vs cung thủ): Hammerthrower 20 máu, khoảng bắn 34, dmg 2,4, vận tốc đạn 1,5 (tầm ngắn hơn Skirmisher); Elite 25 máu, 28, dmg 3,0, vận tốc 1,6. Giá 25F 35W; Elite nâng ở Great Forge.
 
 **Lionhold Stable**
@@ -44,7 +44,7 @@ Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40,
 - **Lionheart Knight** (Imperial, thay Cavalier): 42 máu (Cavalier 40), tấn công +1, **giảm 15% bonus damage nhận vào** (bảng `BonusArmor`; Cataphract 75%) [CHỐT]. 65F 80G. **Không có Paladin.** Không có Camel / Elephant / Steppe Lancer.
 
 **Castle** (công trình chuẩn): huấn luyện **Deep Gunner** (UU) và **Thunder Crash Mortar** (thay Trebuchet).
-- **Deep Gunner** (lùn bắn súng, UU chính) [CHỐT]: Castle, 20 máu, dmg 6, interval 80, spread 2 (~58% DPS Hand Cannoneer), 45F 55G. **Elite Deep Gunner** (Imperial, nâng ở Great Forge): 22 máu, dmg 8, interval 75, spread 1 (~85% DPS Hand Cannoneer). **Không có súng ở Feudal** (đã bỏ Gun Apprentice vì DPS ~1,7× Archer).
+- **Deep Gunner** (lùn bắn súng, UU chính) [CHỐT]: Castle, 20 máu, dmg 6, interval 80, spread 2 (~58% DPS Rocket Soldier), 45F 55G. **Elite Deep Gunner** (Imperial, nâng ở Great Forge): 22 máu, dmg 8, interval 75, spread 1 (~85% DPS Rocket Soldier). **Không có súng ở Feudal** (đã bỏ Gun Apprentice vì DPS ~1,7× Archer).
 
 **Siege Workshop** (giữ công trình; dòng công thành lùn thay hết, không còn đơn vị chuẩn) [CHỐT hướng dòng hơi nước, 08:30 12/11; số liệu ĐỀ XUẤT]:
 - **Dòng hơi nước** thay hẳn dòng Mangonel (người lùn chế tạo xe tăng hơi nước, lấy cảm hứng phim): **Steam Engine → Steam Artillery → Steam Tank**. Theo REPLACES, ghi đè đúng 3 ô Mangonel / Onager / Siege Onager ("replaces ...").

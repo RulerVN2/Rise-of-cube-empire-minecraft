@@ -21,7 +21,7 @@ HORDE_HAS = HORDE_ONLY + HORDE_SHARED
 
 CIVS = [
     # Phe Human (Villager). Tạm dùng id đơn vị cũ làm chỗ giữ: militia/man_at_arms/long_swordsman = Swordman, ashigaru = Musketeer,
-    # hand_cannoneer = Rocket Soldier, knight/cavalier/paladin = Cavalry, monk = Field Medic. Iron Golem chưa có đơn vị. Đổi tên/id ở bước cuối.
+    # rocket_soldier = Rocket Soldier, knight/cavalier/paladin = Cavalry, monk = Field Medic. Iron Golem chưa có đơn vị. Đổi tên/id ở bước cuối.
     dict(id="human", en="Human", vi="Con Người", color=0x2F56A6, unique_en="Iron Golem", unique_vi="Người Sắt (Iron Golem)",
          player=[],
          units=[],
@@ -40,7 +40,7 @@ CIVS = [
     dict(id="nomad", en="Nomad", vi="Du Mục", color=0xA4503F, unique_en="Rhino Ram", unique_vi="Tê Giác Công Thành",
          player=[],
          units=[],
-         lacks=['spearman', 'long_swordsman', 'pikeman', 'archer', 'longbowman', 'elite_longbowman', 'throwing_axeman', 'elite_throwing_axeman', 'chu_ko_nu', 'elite_chu_ko_nu', 'highlander', 'axe_raider', 'bearded_axeman', 'great_axeman', 'hirdman', 'norse_bowman', 'hird_bowman', 'marksman_of_the_hird', 'berserk', 'elite_berserk', 'watchman', 'elite_watchman', 'varangian_guard', 'elite_varangian_guard', 'war_engineer', 'woad_raider', 'elite_woad_raider', 'cataphract', 'elite_cataphract', 'mangudai', 'elite_mangudai', 'light_cavalry', 'cavalier', 'smoke_bomber', 'carnyx_player', 'oriflamme_bearer', 'taiko_drummer', 'royal_saiones', 'scara', 'skirmisher', 'scout_cavalry', 'elite_skirmisher', 'cavalry_archer', 'knight', 'camel_rider', 'steppe_lancer', 'two_handed_swordsman', 'champion', 'halberdier', 'huskarl', 'elite_huskarl', 'ninja', 'elite_ninja', 'samurai', 'elite_samurai', 'fire_lancer', 'elite_fire_lancer', 'arbalester', 'heavy_cavalry_archer', 'hand_cannoneer', 'huo_hu_gunner', 'ashigaru', 'paladin', 'hussar', 'heavy_camel_rider', 'elite_steppe_lancer', 'heavy_mounted_crossbowman', 'siege_ram', 'fork_cart', 'heavy_fork_cart', 'siege_onager', 'scorpion', 'heavy_scorpion', 'bombard_cannon', 'trebuchet', 'rocket_cart', 'heavy_rocket_cart', 'wagon_laager', 'oil_smithy', 'fishing_ship', 'galley', 'war_galley', 'galleon', 'fire_galley', 'fire_ship', 'fast_fire_ship', 'hulk', 'war_hulk', 'carrack', 'transport_ship', 'catapult_galleon', 'cannon_galleon', 'longship', 'elite_longship', 'elite_cannon_galleon', 'dromon', 'lou_chuan', 'camara', 'dragon_ship', 'thumb_ring', 'parthian_tactics', 'cranequins', 'anarchy', 'perfusion', 'yasama', 'kataparuto', 'chieftains', 'bogsveigar', 'yeomen', 'warwolf', 'yam_network', 'drill', 'ordonnance_companies', 'chivalry', 'greek_fire', 'logistica', 'great_wall', 'rocketry', 'stronghold', 'furor_celtica', 'fishing_lines', 'gillnets', 'medium_warships', 'heavy_warships', 'careening', 'dry_dock', 'shipwright', 'village_age', 'kingdom_age', 'blades', 'plating', 'gunpowder', 'heavy_satchels', 'civil_guard', 'rapid_training', 'reinforced_frame', 'siege_ordnance'],
+         lacks=['spearman', 'long_swordsman', 'pikeman', 'archer', 'longbowman', 'elite_longbowman', 'throwing_axeman', 'elite_throwing_axeman', 'chu_ko_nu', 'elite_chu_ko_nu', 'highlander', 'axe_raider', 'bearded_axeman', 'great_axeman', 'hirdman', 'norse_bowman', 'hird_bowman', 'marksman_of_the_hird', 'berserk', 'elite_berserk', 'watchman', 'elite_watchman', 'varangian_guard', 'elite_varangian_guard', 'war_engineer', 'woad_raider', 'elite_woad_raider', 'cataphract', 'elite_cataphract', 'mangudai', 'elite_mangudai', 'light_cavalry', 'cavalier', 'smoke_bomber', 'carnyx_player', 'oriflamme_bearer', 'taiko_drummer', 'royal_saiones', 'scara', 'skirmisher', 'scout_cavalry', 'elite_skirmisher', 'cavalry_archer', 'knight', 'camel_rider', 'steppe_lancer', 'two_handed_swordsman', 'champion', 'halberdier', 'huskarl', 'elite_huskarl', 'ninja', 'elite_ninja', 'samurai', 'elite_samurai', 'fire_lancer', 'elite_fire_lancer', 'arbalester', 'heavy_cavalry_archer', 'rocket_soldier', 'huo_hu_gunner', 'ashigaru', 'paladin', 'hussar', 'heavy_camel_rider', 'elite_steppe_lancer', 'heavy_mounted_crossbowman', 'siege_ram', 'fork_cart', 'heavy_fork_cart', 'siege_onager', 'scorpion', 'heavy_scorpion', 'bombard_cannon', 'trebuchet', 'rocket_cart', 'heavy_rocket_cart', 'wagon_laager', 'oil_smithy', 'fishing_ship', 'galley', 'war_galley', 'galleon', 'fire_galley', 'fire_ship', 'fast_fire_ship', 'hulk', 'war_hulk', 'carrack', 'transport_ship', 'catapult_galleon', 'cannon_galleon', 'longship', 'elite_longship', 'elite_cannon_galleon', 'dromon', 'lou_chuan', 'camara', 'dragon_ship', 'thumb_ring', 'parthian_tactics', 'cranequins', 'anarchy', 'perfusion', 'yasama', 'kataparuto', 'chieftains', 'bogsveigar', 'yeomen', 'warwolf', 'yam_network', 'drill', 'ordonnance_companies', 'chivalry', 'greek_fire', 'logistica', 'great_wall', 'rocketry', 'stronghold', 'furor_celtica', 'fishing_lines', 'gillnets', 'medium_warships', 'heavy_warships', 'careening', 'dry_dock', 'shipwright', 'village_age', 'kingdom_age', 'blades', 'plating', 'gunpowder', 'heavy_satchels', 'civil_guard', 'rapid_training', 'reinforced_frame', 'siege_ordnance'],
          kit=[],
          lines_en=["Nomad raiders led by Pillagers and Illagers",
                    "Slaves work fast and carry light",
@@ -103,7 +103,7 @@ EXTRA_LACKS = {
     "goths": [],
     "vikings": [],
     # Japanese: thiếu Hussar, Paladin, Lạc Đà; Siege Ram, Siege Onager, Bombard Cannon; Plate Barding; Architecture, Heated Shot, Bombard Tower; Heresy, Herbal Medicine; Sappers; Crop Rotation, Stone Shaft Mining, Guilds
-    "japanese": ["hand_cannoneer", "hussar", "paladin", "camel_rider", "heavy_camel_rider", "siege_ram", "siege_onager", "bombard_cannon", "plate_barding_armor", "architecture",
+    "japanese": ["rocket_soldier", "hussar", "paladin", "camel_rider", "heavy_camel_rider", "siege_ram", "siege_onager", "bombard_cannon", "plate_barding_armor", "architecture",
                  "bombard_tower", "heresy", "herbal_medicine", "sappers", "crop_rotation", "stone_shaft_mining", "guilds"],
 }
 # v115: Oil Smithy (Siege Workshop) chỉ Britons có
@@ -112,7 +112,7 @@ SIEGE_UNIQUE = {"britons": ["oil_smithy"], "goths": ["wagon_laager"]}
 # v425 QUY LUẬT HIỂN THỊ: dòng/đơn vị của civ THAY cho dòng chính phổ thông thì GHI ĐÈ ĐÚNG Ô của nó (không để ô gốc bị gạch X kèm một ô mới ở chỗ khác).
 # Cặp (đơn vị bị thay, đơn vị thay thế); các ảnh tổng hợp (tt/units.py, tt/civ.py) và bảng hiển thị trong game đều theo bảng này.
 REPLACES = [("champion", "highlander"), ("cavalier", "royal_saiones"), ("cavalry_archer", "mounted_crossbowman"), ("heavy_cavalry_archer", "heavy_mounted_crossbowman"),
-            ("hand_cannoneer", "ashigaru"), ("hand_cannoneer", "huo_hu_gunner"), ("battering_ram", "fork_cart"), ("capped_ram", "heavy_fork_cart"),
+            ("rocket_soldier", "ashigaru"), ("rocket_soldier", "huo_hu_gunner"), ("battering_ram", "fork_cart"), ("capped_ram", "heavy_fork_cart"),
             ("mangonel", "rocket_cart"), ("onager", "heavy_rocket_cart"),
             # Vikings
             ("militia", "raider"), ("man_at_arms", "axe_raider"), ("long_swordsman", "bearded_axeman"), ("two_handed_swordsman", "great_axeman"), ("champion", "hirdman"),

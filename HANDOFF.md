@@ -38,7 +38,7 @@ làm lần lượt theo công trình (Barracks -> Archery Range -> Stable...) v�
 | Barracks | Imperial Age | `halberdier` | Halberd (không khiên) | #137A68 |
 | Archery Range | Imperial Age | `arbalester` | Arbalest (nâng từ Pillager) | #5E8A2B |
 | Archery Range | Imperial Age | `heavy_cavalry_archer` | Heavy Composite Bow (nâng từ Cavalry Archer) | #7E2A1C |
-| Archery Range | Imperial Age | `hand_cannoneer` | Hand Cannon (cần thuốc súng, `HandCannonItem`) | #4A5568 |
+| Archery Range | Imperial Age | `rocket_soldier` | Hand Cannon (cần thuốc súng, `HandCannonItem`) | #4A5568 |
 | Stable | Imperial Age | `paladin` | Paladin Lance + Paladin Sword + Paladin Shield | #1F3A8A |
 | Stable | Imperial Age | `hussar` | Hussar Sword (kiếm thẳng) | #2F9E8F |
 | Stable | Imperial Age | `heavy_camel_rider` | Heavy Camel Scimitar + Heavy Camel Rider Targe | #B5651D |
@@ -49,7 +49,7 @@ Tổng cộng 136 item (vũ khí, khiên, 4 món giáp mỗi bộ). Có cơ ch�
 
 ## 4. Việc tiếp theo
 Barracks và Archery Range đã xong đủ 4 đời (ảnh `previews/preview_imperial.png`, `preview_archery.png`).
-- Đơn vị Imperial hai tay (Two-Handed, Champion, Halberdier) cố ý **không có khiên** (đúng AoE2); Hand Cannoneer không khiên.
+- Đơn vị Imperial hai tay (Two-Handed, Champion, Halberdier) cố ý **không có khiên** (đúng AoE2); Rocket Soldier không khiên.
 - Militia dùng **chuỳ gai (spiked club)** chứ không phải kiếm (item `militia_mace`, vẫn là `SwordItem` trong Java); từ Man-at-Arms trở lên mới là kiếm.
 - Tên đúng là **Heavy Cavalry Archer** (không có "Elite Cavalry Archer" như bản HANDOFF cũ ghi nhầm).
 - Hand Cannon: bắn bằng chuột phải, mỗi phát tiêu 1 thuốc súng, cooldown 50 tick, đạn là mũi tên không nhặt lại. Chưa test trong game.

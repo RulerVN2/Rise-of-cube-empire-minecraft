@@ -10,7 +10,7 @@ import java.util.Set;
 /**
  * Công nghệ của Blacksmith: cộng chỉ số cho mọi lính thuộc nhóm (theo tag của UnitType) của người chơi đã nghiên cứu.
  * Phạm vi theo AoE2: nhóm tấn công cận chiến (Forging) cho Barracks + Stable; nhóm tầm xa (Fletching) cho mọi lính Archery Range
- * TRỪ Hand Cannoneer; nhóm giáp cung thủ cho cả Hand Cannoneer. Giá trị theo cấp là cân bằng riêng cho Minecraft (chỉnh ở bảng dưới).
+ * TRỪ Rocket Soldier; nhóm giáp cung thủ cho cả Rocket Soldier. Giá trị theo cấp là cân bằng riêng cho Minecraft (chỉnh ở bảng dưới).
  * Giáp AoE2 chia cận chiến/xuyên; Minecraft chỉ có một chỉ số giáp nên gộp lại (cấp thứ ba +2 vì AoE2 cho +2 giáp xuyên).
  */
 public final class SmithBonuses {
@@ -45,7 +45,7 @@ public final class SmithBonuses {
         add("bone_arrowheads", Group.RANGED, 1, 0, 0.5D, 2.0D, 0, Items.ARROW);
         add("siege_ordnance", Group.SIEGE, 1, 0, 3.0D, 0, 0, Items.TNT);       // Human: đạn công thành +3 sát thương
         addBallistic("gunpowder", 1, 0.5D, 0, Items.GUNPOWDER);
-        // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Hand Cannoneer)
+        // University: Ballistics (đạn chụm hơn, trúng mục tiêu đang chạy), Chemistry (+sát thương, cả Rocket Soldier)
     }
 
     public static boolean isSmith(String techId) { return EFFECTS.containsKey(techId); }

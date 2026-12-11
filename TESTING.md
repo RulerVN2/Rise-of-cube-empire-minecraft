@@ -46,7 +46,7 @@ Spawn eggs and summon cards are in the creative tab. A unit belongs to the neare
 /summon aoe2:knight ~2 ~ ~           # spawns with a horse
 /execute as @p at @s run summon aoe2:mangudai ~3 ~ ~
 ```
-All unit ids: militia, man_at_arms, spearman, long_swordsman, pikeman, archer, longbowman, elite_longbowman, throwing_axeman, elite_throwing_axeman, cataphract, elite_cataphract, mangudai, elite_mangudai, skirmisher, scout_cavalry, pillager, elite_skirmisher, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, two_handed_swordsman, champion, halberdier, arbalester, heavy_cavalry_archer, hand_cannoneer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
+All unit ids: militia, man_at_arms, spearman, long_swordsman, pikeman, archer, longbowman, elite_longbowman, throwing_axeman, elite_throwing_axeman, cataphract, elite_cataphract, mangudai, elite_mangudai, skirmisher, scout_cavalry, pillager, elite_skirmisher, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, two_handed_swordsman, champion, halberdier, arbalester, heavy_cavalry_archer, rocket_soldier, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
 Mounted (spawn with a horse): cataphract, elite_cataphract, mangudai, elite_mangudai, scout_cavalry, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, heavy_cavalry_archer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
 
 Spawn many at once:
@@ -86,7 +86,7 @@ Remove everything near you (units, horses, items): `/kill @e[type=!minecraft:pla
 /give @s aoe2:throwing_axeman_axe 16
 /give @s aoe2:camel_rider_scimitar
 /give @s aoe2:cataphract_sword
-/give @s aoe2:hand_cannoneer_cannon
+/give @s aoe2:rocket_soldier_cannon
 /give @s minecraft:gunpowder 32
 /give @s minecraft:arrow 64
 ```
@@ -194,7 +194,7 @@ Ba "bản vẽ" công trình mới (item `barracks`, `archery_range`, `stable`; 
 **Age** (HUD góc trái "Age: ..."; bảng Town Center có nút "Advance: ..."):
 1. Feudal: 500 food, 130s; cần 2 LOẠI công trình Dark Age khác nhau (Lumber Camp, Mining Camp, Mill, Barracks). Castle: 800 food + 200 gold, 160s; cần Archery Range + Stable. Imperial: 1000 food + 800 gold, 190s; tạm dùng cùng điều kiện Castle (chưa có công trình Castle Age). Creative bỏ qua điều kiện công trình (không bỏ qua giá).
 2. Nút bị xám khi chưa đủ điều kiện; rê chuột để xem lý do ("Requires Feudal Age", ...). Xong → thông báo "You reached the ...!", HUD đổi.
-3. Chỉ RTS: Dark Age chỉ huấn luyện Villager, Militia; Archery Range và Stable chỉ xây được từ Feudal (thông báo nếu chưa đủ Age; creative bỏ qua). Spearman/Archer/Skirmisher/Scout: Feudal. Knight/Camel Rider/Cavalry Archer: Castle. Hand Cannoneer: Imperial.
+3. Chỉ RTS: Dark Age chỉ huấn luyện Villager, Militia; Archery Range và Stable chỉ xây được từ Feudal (thông báo nếu chưa đủ Age; creative bỏ qua). Spearman/Archer/Skirmisher/Scout: Feudal. Knight/Camel Rider/Cavalry Archer: Castle. Rocket Soldier: Imperial.
 
 **Nâng cấp lính** (nút "Upgrade: ..." trong bảng Barracks/Archery Range/Stable, xếp chung hàng đợi với lính):
 - Barracks: Militia→Man-at-Arms (Feudal)→Long Swordsman (Castle)→Two-Handed→Champion (Imperial); Spearman→Pikeman (Castle)→Halberdier (Imperial).
@@ -203,7 +203,7 @@ Ba "bản vẽ" công trình mới (item `barracks`, `archery_range`, `stable`; 
 1. Nghiên cứu xong: mọi lính cũ của bạn đang nạp trong world ĐỔI thành đời mới ngay (giữ vị trí, lệnh, thế đứng, % máu, tên; kỵ binh đổi ngựa). Lính mới huấn luyện ra là đời mới; nút huấn luyện hiện tên đời mới.
 2. Lính ở chunk chưa nạp lúc nghiên cứu: được đổi khi chunk nạp lại (và thẻ/trứng triệu hồi của người đã có nâng cấp cũng ra đời mới).
 3. Hủy mục trong hàng đợi (x) hoàn đủ tiền, kể cả nghiên cứu. Thanh tiến độ trong bảng tự cập nhật mỗi giây.
-**Giá**: lên Age và Two-Handed đã tra; các giá nâng cấp khác nhớ theo AoE2 DE, CHƯA kiểm chứng — chỉnh ở `tech/Techs.java` (nâng cấp) và `economy/TrainRecipe.java` (lính). Hand Cannoneer đặt ở Archery Range (chưa kiểm chứng).
+**Giá**: lên Age và Two-Handed đã tra; các giá nâng cấp khác nhớ theo AoE2 DE, CHƯA kiểm chứng — chỉnh ở `tech/Techs.java` (nâng cấp) và `economy/TrainRecipe.java` (lính). Rocket Soldier đặt ở Archery Range (chưa kiểm chứng).
 Chưa có: Elite unique units, nâng cấp Blacksmith (giáp/vũ khí), điều kiện công trình Castle Age, giới hạn dân số.
 
 ## Camera RTS kiểu Reign of Nether (v59) — CHƯA TEST TRONG GAME
@@ -307,9 +307,9 @@ Kiểm: icon trong ô huấn luyện / hàng đợi / chân dung, huy hiệu cò
 - **Blacksmith**: 150 gỗ, cần Feudal Age, 9x10x11, kiểu Tây Âu (đáy đá, sảnh nửa gỗ, mái ngói, ống khói có lửa). Lõi (bục rèn) ở giữa sân: chuột phải / chọn trong camera RTS để mở bảng nghiên cứu. Tính là công trình Feudal cho điều kiện lên Castle (Archery Range / Stable / Blacksmith).
 - **Công nghệ** (cần công nghệ cấp trước; giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng; chỉnh ở `tech/Techs.java`, hiệu ứng ở `tech/SmithBonuses.java`):
   - Forging (Feudal) → Iron Casting (Castle) → Blast Furnace (Imperial): bộ binh + kỵ binh +1/+1/+2 sát thương cận chiến (lính ném rìu +0,5/+0,5/+1 đạn).
-  - Fletching → Bodkin Arrow → Bracer: cung thủ, kỵ cung, lính phóng lao +0,5 sát thương đạn và +2 block tầm bắn mỗi cấp (KHÔNG áp dụng cho Hand Cannoneer).
+  - Fletching → Bodkin Arrow → Bracer: cung thủ, kỵ cung, lính phóng lao +0,5 sát thương đạn và +2 block tầm bắn mỗi cấp (KHÔNG áp dụng cho Rocket Soldier).
   - Scale/Chain/Plate Mail Armor: bộ binh +1/+1/+2 giáp. Scale/Chain/Plate Barding: kỵ binh (không gồm kỵ cung) +1/+1/+2.
-  - Padded/Leather/Ring Archer Armor: cung thủ, kỵ cung, lính phóng lao và Hand Cannoneer +1/+1/+2 giáp.
+  - Padded/Leather/Ring Archer Armor: cung thủ, kỵ cung, lính phóng lao và Rocket Soldier +1/+1/+2 giáp.
 - Hiệu ứng áp cho lính đang có ngay khi nghiên cứu xong, và cho lính huấn luyện/nâng cấp sau đó (đồng bộ lại mỗi 2 giây). Chỉ số hiện trong ô thông tin/tooltip lính của mình (sát thương đạn, tầm bắn đã cộng; giáp lấy từ attribute).
 - `/aoe2 cheat research_all` cũng nghiên cứu hết công nghệ rèn.
 - Cần test: xây Blacksmith (có thấy hitbox, cửa ra vào), mở bảng, nghiên cứu từng cấp (khóa theo Age/tech trước), xem giáp/sát thương lính tăng, huấn luyện lính mới sau khi đã nghiên cứu, thoát/vào lại world.
@@ -323,9 +323,9 @@ Kiểm: icon trong ô huấn luyện / hàng đợi / chân dung, huy hiệu cò
 - **University**: 200 gỗ, cần Castle Age, 15x11x13 (gồm vành vườn 1 ô: cỏ, dương xỉ, hoa, bụi cây, dây leo tường), theo ảnh AoE2 Tây Âu: sảnh dài mái nâu, hiên cửa nhô ra có bậc gỗ và mái chữ thập, tháp mái chóp bên phải, dải xanh màu đội quanh tường, kệ sách/bục đọc bên trong; lõi (bục đọc) ở (6,0,5) trong sảnh chính, chuột phải / chọn trong camera RTS để nghiên cứu.
 - **Điều kiện lên Imperial đổi**: cần công trình Castle Age (hiện chỉ có University) thay cho 2 công trình Feudal như trước (quy tắc chung: cần 2 loại khác nhau của Age liền trước, hoặc tất cả nếu Age đó có ít hơn 2 loại).
 - **Công nghệ** (giá/thời gian nhớ theo AoE2 DE, CHƯA kiểm chứng; chỉnh ở `tech/Techs.java`):
-  - Ballistics (Castle, 300 food 175 gold): đạn chụm hơn 50% cho cung thủ, kỵ cung, lính phóng lao, Hand Cannoneer.
+  - Ballistics (Castle, 300 food 175 gold): đạn chụm hơn 50% cho cung thủ, kỵ cung, lính phóng lao, Rocket Soldier.
   - Treadmill Crane (Castle, 300 food 200 wood): dân làng xây nhanh hơn 20%.
-  - Chemistry (Imperial, cần Ballistics, 300 food 200 gold): +0,5 sát thương đạn, cả Hand Cannoneer.
+  - Chemistry (Imperial, cần Ballistics, 300 food 200 gold): +0,5 sát thương đạn, cả Rocket Soldier.
 - Chưa làm (mod chưa có tường/tháp/máy bắn đá/máu công trình): Masonry, Architecture, Fortified Wall, Guard Tower, Keep, Heated Shot, Arrowslits, Murder Holes, Siege Engineers, Bombard Tower.
 - Icon pixel cho 3 công nghệ mới (bia bắn, bánh xe cẩu, bình hóa chất): tổng 36 icon trong `textures/gui/tech`.
 
@@ -370,8 +370,8 @@ Nguồn số liệu: aoe2techtree `data.json` (giá, thời gian, civ nào có g
   - Có hiệu ứng: Fervor +15% tốc độ Monk; Sanctity +8 máu; Block Printing +3 block tầm; Illumination nghỉ nhanh hơn 40%; Theocracy (Monk khác cùng nhắm một mục tiêu không phải nghỉ); Atonement; Heresy (đơn vị bị cải đạo khỏi bạn chết); Devotion −10% và Faith −30% xác suất bị cải đạo (số tự đặt).
   - **KHÔNG có tác dụng**: Redemption (mod chưa có máy công thành / cải đạo công trình) và Herbal Medicine (chưa có đồn trú) — vẫn nghiên cứu được, mô tả ghi rõ.
 - **Cây công nghệ theo civ** (`tools/aoe2_civs.py` mục `lacks`, sinh `Civ.lacks`): server từ chối (`message.aoe2.civ.unavailable`) và UI khóa kèm tooltip các mục civ KHÔNG có, theo data.json:
-  - Britons: không có Cavalry Archer, Hand Cannoneer, Camel Rider, Heavy Cavalry Archer, Hussar, Heavy Camel, Paladin, Redemption, Atonement, Heresy.
-  - Mongols: không có Hand Cannoneer, Paladin, Halberdier, Plate Barding, Ring Archer Armor, Guilds, Block Printing, Sanctity, Illumination, Theocracy, Redemption.
+  - Britons: không có Cavalry Archer, Rocket Soldier, Camel Rider, Heavy Cavalry Archer, Hussar, Heavy Camel, Paladin, Redemption, Atonement, Heresy.
+  - Mongols: không có Rocket Soldier, Paladin, Halberdier, Plate Barding, Ring Archer Armor, Guilds, Block Printing, Sanctity, Illumination, Theocracy, Redemption.
   - Franks: không có Cavalry Archer, Camel Rider, Arbalester, Heavy Cavalry Archer, Hussar, Heavy Camel, Bracer, Ring Archer Armor, Guilds, Redemption, Atonement.
   - Byzantines: không có Blast Furnace, Herbal Medicine.
   - Chưa chọn civ = không bị hạn chế. Client biết civ qua gói `SyncTech` (có thêm trường civ); giao thức mạng lên "15".
@@ -717,7 +717,7 @@ Thuần hình ảnh, chỉ phía client, chỉ khi camera RTS bật (`client/Fog
 
 ## v132 — smaller minimap, visible thrown weapons (UNTESTED)
 - Minimap 96 -> 74 (diamond ~105 px wide).
-- Throwing Axeman / Elite: the projectile is now the axe item, tumbling in flight. Skirmishers: javelin item pointing along flight. Hand Cannoneer / Janissary: a dark ball with smoke trail, muzzle flame + smoke; ball disappears on hitting the ground. Bows/crossbows still use vanilla arrows (already visible).
+- Throwing Axeman / Elite: the projectile is now the axe item, tumbling in flight. Skirmishers: javelin item pointing along flight. Rocket Soldier / Janissary: a dark ball with smoke trail, muzzle flame + smoke; ball disappears on hitting the ground. Bows/crossbows still use vanilla arrows (already visible).
 - Check: damage values unchanged (cannon still gets the gun multiplier); projectiles can still be picked up? (axes/javelins: unchanged behaviour, pickup disallowed).
 
 ## v133 — compile fix (UNTESTED)
@@ -749,7 +749,7 @@ Thuần hình ảnh, chỉ phía client, chỉ khi camera RTS bật (`client/Fog
 - Pitch unchanged: fixed 45 degrees (set earlier to match RoN).
 
 ## v139 — Celts civilization (UNTESTED, never compiled by me)
-- New civ **Celts** (pick it in the civ screen). Tech tree = aoe2techtree data.json + patch 22.09.2026 (Celts gain Mounted Crossbowman, lose Cavalry Archer / Treadmill Crane). The Tree wiki page could not be fetched, so the lacks list comes from data.json only: no Hand Cannoneer, Bombard Cannon, Camel line, Steppe Lancer line, Arbalester, Cavalry Archer line, Thumb Ring, Parthian Tactics, Cranequins, Bracer, Squires, Bloodlines, Plate Barding, Crop Rotation, Two-Man Saw, Architecture, Treadmill Crane, Bombard Tower, Block Printing, Illumination, Redemption, Atonement, Theocracy. Other civs lack Woad Raider / Stronghold / Furor Celtica.
+- New civ **Celts** (pick it in the civ screen). Tech tree = aoe2techtree data.json + patch 22.09.2026 (Celts gain Mounted Crossbowman, lose Cavalry Archer / Treadmill Crane). The Tree wiki page could not be fetched, so the lacks list comes from data.json only: no Rocket Soldier, Bombard Cannon, Camel line, Steppe Lancer line, Arbalester, Cavalry Archer line, Thumb Ring, Parthian Tactics, Cranequins, Bracer, Squires, Bloodlines, Plate Barding, Crop Rotation, Two-Man Saw, Architecture, Treadmill Crane, Bombard Tower, Block Printing, Illumination, Redemption, Atonement, Theocracy. Other civs lack Woad Raider / Stronghold / Furor Celtica.
 - Bonuses implemented: infantry (incl. Woad Raider) +15% speed; Siege Workshop weapons fire 25% faster (existing civ rate hook, applies to Mangonel/Scorpion/Trebuchet...). Player +1 heart is a placeholder. NOT implemented (no economy yet): lumberjacks 15% faster, herdable conversion, team bonus (Siege Workshops 20% faster).
 - Woad Raider (Castle, 70F 25G, 10 s) and Elite Woad Raider (Imperial, 1000F 800G, 45 s): fast infantry swordsmen (HP 34/42, speed 0.32, no shield, claymore). New items: woad_raider_sword + armor set (+elite), summon cards, spawn eggs, skins, icons.
 - Stronghold (Castle Age, 250F 200G, 30 s): Castles and towers fire 25% faster (BuildingDefense cooldown / 1.25). Furor Celtica (Imperial, 750F 450G, 50 s): Siege Workshop units +40% max HP (MilTech.total, base HP x 0.4). Silver / gold crown icons.
@@ -787,7 +787,7 @@ Cần kiểm tra:
 4. Chu Ko Nu (Castle, 40W 35G) bắn 3 mũi tên mỗi loạt; Elite Chu Ko Nu (1300F 1300G) lên từ Chu Ko Nu.
 5. Great Wall (Castle, 400W 200S): tường, cổng, Watch/Guard Tower, Keep, Bombard Tower +30% máu.
 6. Rocketry (Imperial, 1100F 900G): Scorpion / Heavy Scorpion +25% sát thương.
-7. Kiểm tra danh sách thiếu của Chinese (không có Hand Cannoneer, Camel, Hussar, Paladin, Redemption, Heresy, Guilds, Crop Rotation, Gambesons, Hoardings, Siege Engineers, Mangonel line, Bombard Cannon, Heavy Cav Archer…).
+7. Kiểm tra danh sách thiếu của Chinese (không có Rocket Soldier, Camel, Hussar, Paladin, Redemption, Heresy, Guilds, Crop Rotation, Gambesons, Hoardings, Siege Engineers, Mangonel line, Bombard Cannon, Heavy Cav Archer…).
 8. Craft: Chu Ko Nu helmet = leather + brick; Elite = iron_ingot + redstone.
 Chưa làm: TC +7 tầm nhìn, Fire Lancer/Rocket Cart/Lou Chuan/Dragon Ship, Fire Ship/Fire Lancer speed, team bonus (farm +10%).
 
@@ -818,14 +818,14 @@ Chưa làm: hoạt họa giá tên lửa (ống biến mất khi bắn), Lou Chu
 ## v149 — Huo Hu Gunner (súng Hỏa Hổ) cho Chinese (UNTESTED, never compiled by me)
 Đơn vị do người dùng thiết kế (Chinese, sau này Vietnamese). Mọi chỉ số/giá đều do mình tự đặt, CHƯA cân bằng.
 1. Archery Range của Chinese train Huo Hu Gunner (Imperial, 45F 55G, 30 s); civ khác không thấy.
-2. Bắn chùm 5 viên đạn chì toả hình nón (kiểu shotgun), nạp 100 tick (chậm hơn Hand Cannoneer 70 tick).
+2. Bắn chùm 5 viên đạn chì toả hình nón (kiểu shotgun), nạp 100 tick (chậm hơn Rocket Soldier 70 tick).
 3. Sát thương mỗi viên theo khoảng cách lúc bắn: ≤2 block ×1.7, giảm dần tới ×0.35 ở 10 block (tầm tối đa 10 block). Đạn toả nên xa thì còn trượt nhiều.
 4. AI: áp sát tới ~5 block rồi mới bắn, KHÔNG lùi giữ khoảng cách như các xạ thủ khác.
-5. Hình: mũ tròn nhuộm màu đội, áo dài xám, đai đỏ, súng báng đỏ miệng loe. Craft: huo_hu_gun = hand_cannoneer_cannon + red_dye + iron_ingot.
+5. Hình: mũ tròn nhuộm màu đội, áo dài xám, đai đỏ, súng báng đỏ miệng loe. Craft: huo_hu_gun = rocket_soldier_cannon + red_dye + iron_ingot.
 6. Tag "cannoneer": ăn nâng cấp Blacksmith của súng.
 
 ## v150 — Ẩn đơn vị civ không có + tooltip gọn hơn (UNTESTED, never compiled by me)
-1. Mở bảng huấn luyện (Barracks, Archery Range, Stable, Siege Workshop, Castle...): đơn vị mà civ của bạn không có KHÔNG còn hiện (trước đây chỉ Castle ẩn, các toà khác hiện mờ). Ví dụ Chinese không thấy Camel Rider, Hand Cannoneer, Cavalry Archer...
+1. Mở bảng huấn luyện (Barracks, Archery Range, Stable, Siege Workshop, Castle...): đơn vị mà civ của bạn không có KHÔNG còn hiện (trước đây chỉ Castle ẩn, các toà khác hiện mờ). Ví dụ Chinese không thấy Camel Rider, Rocket Soldier, Cavalry Archer...
 2. Tooltip đơn vị: mô tả giờ chỉ 1 câu ngắn; dòng "Upgrades: Does not upgrade." bị bỏ. Vẫn còn dòng Strong vs / Weak vs / chuỗi nâng cấp (nếu có).
 3. Bảng cũ TrainScreen cũng lọc theo civ.
 
@@ -931,9 +931,9 @@ Menu xây dựng (nút Build khi chọn dân làng, và lưới xây khi chỉ c
 
 ## v170 — UNTESTED (chưa biên dịch, chưa chạy) — Royal Saiones thay Cavalier cho Goths (MOD-ONLY, không khớp AoE2 DE)
 - **Royal Saiones**: kỵ binh Imperial Age ở Stable, nâng cấp từ Knight (240F 220G, 70s — tự đặt, rẻ hơn Cavalier ~20%). Máu 34 (Cavalier 40), tốc độ 0.32 (Cavalier 0.30), giáp da [2,4,3,1] (Cavalier sắt [3,7,5,2]), thương nhẹ (sát thương 2.0, Steppe Lancer 3.0), khiên tròn tái dùng kiểu kite, màu đỏ-trắng-vàng theo ảnh tham khảo.
-- **Goths**: không còn Cavalier, Hand Cannoneer, Bombard Cannon. Huskarl, Anarchy, Perfusion không đổi. Civ khác vẫn có Cavalier; civ khác không thấy Royal Saiones.
+- **Goths**: không còn Cavalier, Rocket Soldier, Bombard Cannon. Huskarl, Anarchy, Perfusion không đổi. Civ khác vẫn có Cavalier; civ khác không thấy Royal Saiones.
 - File chính đã sửa: tools/aoe2_sets.py (SETS, _U, MOUNTS, _TAGS, SHIELD), tools/aoe2_civs.py (lacks Goths + CIV_ONLY_UPGRADES), tools/skins.py, tools/unit_info.py, tools/gen_unit_icons.py, ModArmorMaterials, ModItems (thương + khiên + giáp), Techs (up STABLE).
-- Kiểm tra: Goths có Stable Imperial -> nâng Knight thành Royal Saiones; Goths không đặt được Cavalier / Hand Cannoneer / Bombard; civ khác không có Royal Saiones; hình người (đỏ-trắng-vàng, thương dài, khiên tròn) và icon; công thức chế tạo giáp (ingredient redstone) không trùng.
+- Kiểm tra: Goths có Stable Imperial -> nâng Knight thành Royal Saiones; Goths không đặt được Cavalier / Rocket Soldier / Bombard; civ khác không có Royal Saiones; hình người (đỏ-trắng-vàng, thương dài, khiên tròn) và icon; công thức chế tạo giáp (ingredient redstone) không trùng.
 
 ## v171 — UNTESTED (chưa biên dịch, chưa chạy) — Royal Saiones chỉnh lại
 - **Sát thương**: thương 3.5 + tier 1.0 = 4.5, hơn Steppe Lancer (4.0), kém Cavalier (6.0). Vẫn là kỵ binh hạng nặng.
@@ -1068,7 +1068,7 @@ Numbers read from the RoN 1.5.1 jar (OrthoviewClientEvents) and checked against 
 
 ## v195 — Cobblestone ammo + Chemistry fire effects (UNTESTED, uncompiled)
 - Mangonel, Onager, Siege Onager and Trebuchet (everything that threw the custom boulder item) now throw a cobblestone block item (spinning, scaled as before). Cannons (Bombard Cannon, Bombard Tower) still use the cannonball.
-- After Chemistry (University) is researched: (a) arrows, crossbow bolts, javelins, throwing axes and Scorpion bolts of that player get sparks at the tip in flight (`entity/ChemistryFx`, server sends SMALL_FLAME + FIREWORK particles; gun units - Hand Cannoneer, Huo Hu Gunner - and Rocket Carts are excluded); (b) Mangonel line + Trebuchet stones burn: vanilla fire block drawn around the cobblestone (BoulderRenderer) + flame/lava particles + a bigger flame burst on impact. Visual only: no extra damage, targets are not set on fire. The old always-on flame trail of plain boulders was removed (now only when burning).
+- After Chemistry (University) is researched: (a) arrows, crossbow bolts, javelins, throwing axes and Scorpion bolts of that player get sparks at the tip in flight (`entity/ChemistryFx`, server sends SMALL_FLAME + FIREWORK particles; gun units - Rocket Soldier, Huo Hu Gunner - and Rocket Carts are excluded); (b) Mangonel line + Trebuchet stones burn: vanilla fire block drawn around the cobblestone (BoulderRenderer) + flame/lava particles + a bigger flame burst on impact. Visual only: no extra damage, targets are not set on fire. The old always-on flame trail of plain boulders was removed (now only when burning).
 - Check: before Chemistry the stone is a plain cobblestone with a smoke trail; after it, fire around it. Sparks on arrows should be visible from the RTS camera (v194 raised the entity render distance, the particles are separate). If the fire block looks too large/small, change `s * 0.6F` in ClientModEvents.BoulderRenderer. If the fire block shows as a flat/dark quad, tell me and I will switch to particles only.
 
 ## v196 — Camera diagnostics + FOV hardening, and no vanilla music in RTS (UNTESTED, uncompiled)
@@ -1423,8 +1423,8 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - New `portrait_elite_skirmisher.png` (transparent PNG from the user), `CROP_FRAC["elite_skirmisher"] = (0.08, 0, 0.86, 0.56)`: legs and base cut off (helmet, beard, spear head, shoulder).
 - NOT compiled or run in the sandbox.
 
-## v261 - Hand Cannoneer unit icon (UNTESTED)
-- New `portrait_hand_cannoneer.png`, mirrored so the soldier faces left like the other icons (the gun and muzzle flash point to the left); `CROP_FRAC["hand_cannoneer"] = (0.04, 0.15, 0.96, 0.62)`; added to the light-background list in `gen_unit_icons.py` (grey helmet).
+## v261 - Rocket Soldier unit icon (UNTESTED)
+- New `portrait_rocket_soldier.png`, mirrored so the soldier faces left like the other icons (the gun and muzzle flash point to the left); `CROP_FRAC["rocket_soldier"] = (0.04, 0.15, 0.96, 0.62)`; added to the light-background list in `gen_unit_icons.py` (grey helmet).
 - NOT compiled or run in the sandbox.
 
 ## v262 - Camel Rider unit icon (UNTESTED)
@@ -1454,7 +1454,7 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - NOT compiled or run in the sandbox.
 
 ## v268 - Archery Range batch 2 from Gemini (UNTESTED)
-- Installed 128-px weapons/bows (cavalry_archer and heavy_cavalry_archer bows with 3 pulling frames, hand_cannoneer_cannon, huo_hu_gun, smoke_pot), plus 4 armor icons and worn layers for cavalry_archer, heavy_cavalry_archer, mounted_crossbowman, hand_cannoneer, huo_hu_gunner, smoke_bomber. Mounted Crossbowman crossbow frames were NOT replaced (user keeps the old ones). No portraits in this batch.
+- Installed 128-px weapons/bows (cavalry_archer and heavy_cavalry_archer bows with 3 pulling frames, rocket_soldier_cannon, huo_hu_gun, smoke_pot), plus 4 armor icons and worn layers for cavalry_archer, heavy_cavalry_archer, mounted_crossbowman, rocket_soldier, huo_hu_gunner, smoke_bomber. Mounted Crossbowman crossbow frames were NOT replaced (user keeps the old ones). No portraits in this batch.
 - Archery Range is now fully covered for items and armor.
 - Check: bows switch frames while drawing; cannon / gun / pot appear correctly in hand.
 - NOT compiled or run in the sandbox.
@@ -1734,8 +1734,8 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - Tools only: tech-tree images now mark Ninja / Elite Ninja as Japanese-unique (aoe2_civs.CIV_ONLY_UPGRADES); no gameplay change.
 
 ## v336 (UNTESTED)
-- NEW UNIT: Ashigaru (Japanese, Archery Range, Imperial Age, 40F 40G, 54s) REPLACES the Hand Cannoneer for Japanese (Hand Cannoneer now in Japanese lacks; other civs lack Ashigaru).
-  vs Hand Cannoneer: 7.2 dmg (HC 9.0), reload 60 ticks (HC 70), spread 3 (HC 1), 22 HP (HC 20), ~15% cheaper. Same "cannoneer" tag (Ballistics/Chemistry/smithy upgrades apply), NOT infantry (no Japanese infantry attack bonus). No Elite, no volley bonus.
+- NEW UNIT: Ashigaru (Japanese, Archery Range, Imperial Age, 40F 40G, 54s) REPLACES the Rocket Soldier for Japanese (Rocket Soldier now in Japanese lacks; other civs lack Ashigaru).
+  vs Rocket Soldier: 7.2 dmg (HC 9.0), reload 60 ticks (HC 70), spread 3 (HC 1), 22 HP (HC 20), ~15% cheaper. Same "cannoneer" tag (Ballistics/Chemistry/smithy upgrades apply), NOT infantry (no Japanese infantry attack bonus). No Elite, no volley bonus.
   Art: user's icon, matchlock musket sprite, armour built from the reference sheet (tools/art_staging/ashigaru/gen_ashigaru_armor.py).
   Check: Archery Range menu (Japanese only; HC hidden), musket in hand, jingasa/cuirass/greaves on the unit, shot smoke/damage, tech tree image.
 
@@ -2276,7 +2276,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Test CI: `meleeClipsLoadAndSample`. Cần xem trong game: khiên/điểm cầm tay trái, cưỡi ngựa/lạc đà, khớp khung trúng với lúc mất máu.
 
 ## v498 — Súng dùng tư thế Pillager (CHƯA XEM TRONG GAME)
-- `AoeUnitModel`: Style.CANNON (Hand Cannoneer, Ashigaru, Huo Hu Gunner) vào nhánh launcher như nỏ: hai tay giữ súng ngang vai (CROSSBOW_HOLD, như Pillager). Cung / cung dài giữ BOW_AND_ARROW (như Skeleton), nỏ giữ như cũ.
+- `AoeUnitModel`: Style.CANNON (Rocket Soldier, Ashigaru, Huo Hu Gunner) vào nhánh launcher như nỏ: hai tay giữ súng ngang vai (CROSSBOW_HOLD, như Pillager). Cung / cung dài giữ BOW_AND_ARROW (như Skeleton), nỏ giữ như cũ.
 
 ## v499 — Cung cầm tay bị xoay 90° (CHƯA XEM TRONG GAME)
 - Nguyên nhân tìm được: 10 texture cung "nghỉ" (archer, cavalry_archer, longbowman, elite_longbowman, mangudai, elite_mangudai, heavy_cavalry_archer, hird_bowman, norse_bowman, marksman_of_the_hird) vẽ hướng bắn lên-TRÁI, còn các khung kéo `_pulling_*` và cung vanilla hướng lên-PHẢI. Display giống hệt vanilla nên cung nghỉ xoay 90° trong tay (chĩa lên trời) vì lính giao chiến hay ở trạng thái "giương nhưng chưa kéo" = dùng texture nghỉ.
@@ -2321,13 +2321,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v508 — Model 3D Musket + Rocket Launcher (CHƯA XEM TRONG GAME)
 - `tools/gen_human_weapons.py <thư mục references của gói Human_V2>` sinh atlas `textures/item/human_atlas.png` (64x64, 8 vật liệu + ô đỏ) và hai model khối hộp `human_musket`, `human_rocket_launcher` theo bản chiếu vuông góc.
-- Gắn tạm để thử: `ashigaru_musket` dùng Musket, `hand_cannoneer_cannon` dùng Rocket Launcher (cả hai đều tư thế nỏ/súng).
+- Gắn tạm để thử: `ashigaru_musket` dùng Musket, `rocket_soldier_cannon` dùng Rocket Launcher (cả hai đều tư thế nỏ/súng).
 - Hướng cầm tính bằng tay (nòng +x → display xoay [0,90,0] cho nòng chỉ về trước khi tay giơ ngang). Nếu nòng chỉ sai hướng, ngược mặt trên/dưới, hoặc cầm lệch chỗ: sửa `display` (xoay / translation / scale) trong `gen_human_weapons.py`, chạy lại.
 - Bombard Cannon chưa làm (model thực thể sinh từ `tools/siege_models.py`).
 
 ## v509 — Chỉ còn 1 civ: Human (CHƯA CHẠY TRONG GAME)
 - 9 civ cũ bị gỡ; `Civ.java` chỉ có `HUMAN` (icon villager 32x32 `textures/gui/civ/human.png`). Mặc định scenario là Human.
-- Cây công nghệ giữ format cũ; Human tạm dùng id đơn vị cũ làm chỗ giữ (Swordman = militia→long_swordsman, Musketeer = ashigaru, Rocket Soldier = hand_cannoneer, Cavalry = knight→paladin, Field Medic = monk, Bombard Cannon). Không có cung thủ, hải quân, đơn vị unique của civ cũ.
+- Cây công nghệ giữ format cũ; Human tạm dùng id đơn vị cũ làm chỗ giữ (Swordman = militia→long_swordsman, Musketeer = ashigaru, Rocket Soldier = rocket_soldier, Cavalry = knight→paladin, Field Medic = monk, Bombard Cannon). Không có cung thủ, hải quân, đơn vị unique của civ cũ.
 - Kiểm: mở bảng chọn civ (chỉ 1 mục, icon dân làng); mở Barracks / Stable / Castle / Dock xem danh sách huấn luyện đã rút gọn.
 
 ## v510 — Icon công nghệ Human (CHƯA XEM TRONG GAME)
@@ -2346,8 +2346,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v513 — Thêm civ Nomad + sửa nơi huấn luyện (CHƯA CHẠY TRONG GAME)
 - Bảng chọn civ giờ có 2 civ: Human và Nomad (icon Pillager). Nomad dùng bộ block `_nomad` (lều, trại, tháp) khi chủ chọn civ này.
-- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (hand_cannoneer) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Pillager và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
-- Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (hand_cannoneer), Field Medic (monk).
+- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (rocket_soldier) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Pillager và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
+- Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (rocket_soldier), Field Medic (monk).
 - Mẫu Nomad thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn và việc công trình hoàn thành.
 
 ## v514 — Icon vanilla cho vũ khí + công nghệ Human/Nomad (CHƯA CHẠY TRONG GAME)
@@ -2363,7 +2363,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mẫu thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn, hoàn thành. Chưa kiểm hành lang 2 block, cầu thang tháp, block có trạng thái (chuông, vạc, lồng đèn) sau khi đặt.
 
 ## v517 — Lớp 1: đổi tên / mô tả đơn vị đang dùng cho Human và Nomad (CHƯA CHẠY TRONG GAME)
-- Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Summoner" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
+- Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Summoner" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
 - Kiểm: vào danh sách huấn luyện Barracks/Stable/Siege Workshop xem tên + mô tả.
 
 ## v518 — Vòng A: gỡ Archery Range, Monastery, Xenon Hospital, Bombard Tower (CHƯA CHẠY TRONG GAME)
@@ -2379,7 +2379,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Kiểm: menu xây không còn Castle; University có thêm Sappers / Conscription / Spies; tháp vẫn bắn.
 
 ## v521 — Vòng D: gỡ đơn vị và công thành cũ (CHƯA CHẠY TRONG GAME)
-- Xóa 72 đơn vị / công thành của civ AoE2 cũ khỏi `UnitType` (còn 17: militia, man_at_arms, long_swordsman, raider, pillager, mounted_crossbowman, knight, cavalier, paladin, monk, ashigaru, hand_cannoneer, battering_ram, capped_ram, mangonel, onager, bombard_cannon), công thức huấn luyện, nâng cấp, thẻ triệu hồi, trứng, icon, skin, lang. Vật phẩm vũ khí / giáp của chúng (ModItems) và mod vũ khí GIỮ NGUYÊN, sẽ xử lý sau.
+- Xóa 72 đơn vị / công thành của civ AoE2 cũ khỏi `UnitType` (còn 17: militia, man_at_arms, long_swordsman, raider, pillager, mounted_crossbowman, knight, cavalier, paladin, monk, ashigaru, rocket_soldier, battering_ram, capped_ram, mangonel, onager, bombard_cannon), công thức huấn luyện, nâng cấp, thẻ triệu hồi, trứng, icon, skin, lang. Vật phẩm vũ khí / giáp của chúng (ModItems) và mod vũ khí GIỮ NGUYÊN, sẽ xử lý sau.
 - Mỗi người chơi bắt đầu với 1 Knight (Human) hoặc Mounted Crossbowman (Nomad) thay cho Scout Cavalry.
 - Test: bỏ test archer / skirmisher / fire lancer; test dùng Hirdman / Archer nay dùng Militia / Pillager.
 - Kiểm: bắt đầu ván, xem lính khởi đầu; Barracks / Stable / Siege Workshop huấn luyện bình thường; mở cây công nghệ civ.
@@ -2428,7 +2428,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v530 — Icon đầu đơn vị Human và Nomad do GPT vẽ (CHƯA CHẠY TRONG GAME)
 - Nhận bộ Human_Units và Nomad_Units của GPT (15 icon đầu 32×32, skin, giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider). Mọi tệp gốc lưu ở `tools/art_human/units/` và `tools/art_nomad/units/`.
-- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Pillager, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
+- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Pillager, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
 - CHƯA dùng: skin, lớp giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider, vũ khí cầm tay. Lý do: renderer hiện vẽ lính bằng model Zombie, skin Villager / Illager của GPT dùng UV khác, cần model riêng cho từng mob gốc; và texture giáp / skin đang đặt theo id đơn vị cũ, dùng chung giữa hai civ.
 - Kiểm: icon đầu rõ ở 16×16 trong bảng huấn luyện, bảng cây công nghệ và bảng chọn civ; civ nào hiện đúng đầu civ đó.
 
@@ -2690,7 +2690,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v574 — Vũ khí cận chiến vanilla và texture vanilla cho thêm lính (CHƯA CHẠY TRONG GAME)
 - Vũ khí: Militia stone_sword + shield, Man-at-Arms / Long Swordsman iron_sword + shield, Monk stick, Field Medic golden_carrot, Summoner blaze_rod (trước đó trỏ tới `monk_staff` đã bị xoá, nên tay không), Husk stone_sword, Zombie Brute iron_axe. Cung / nỏ / súng / bình độc giữ item riêng vì mang cơ chế bắn.
-- Texture vanilla (cấu hình `vanillaUnitTrial`, mặc định bật): Human thêm Militia, Man-at-Arms, Long Swordsman, Knight/Cavalier/Paladin, Monk, Ashigaru, Hand Cannoneer (khung Villager + áo nghề). Nomad thêm Militia, Man-at-Arms, Raider (Vindicator), Mounted Crossbowman (Pillager), Summoner và Monk (Evoker).
+- Texture vanilla (cấu hình `vanillaUnitTrial`, mặc định bật): Human thêm Militia, Man-at-Arms, Long Swordsman, Knight/Cavalier/Paladin, Monk, Ashigaru, Rocket Soldier (khung Villager + áo nghề). Nomad thêm Militia, Man-at-Arms, Raider (Vindicator), Mounted Crossbowman (Pillager), Summoner và Monk (Evoker).
 - Chưa đổi: quái Horde (Husk, Zombie Brute, Skeleton, Witch, nhện, Creeper, Slime, Iron Golem), dân làng, máy công thành. Ảnh chụp chân dung rộng hơn không bị cắt (`/aoe2chandung`). Map Builder không thay đổi.
 
 ## v575 — Giáp Immersive Armors trên khung Villager / Illager kiểu Reign of Nether (CHƯA CHẠY TRONG GAME)
@@ -2707,11 +2707,11 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa kiểm: Ravager phóng 1,0 (nhỏ hơn 1,95x2,2 của mob gốc) có lọt khỏi hộp va chạm, hoạt cảnh húc (chỉ há miệng), băng màu đội chưa có trên Ravager. Map Builder không thay đổi.
 
 ## v577 — Súng và tiếng súng của MusketMod (CHƯA CHẠY TRONG GAME)
-- Ashigaru cầm model `musket`, Hand Cannoneer cầm `blunderbuss` của MusketMod (MIT). Thay model súng tự làm trước đó (`human_musket`, `human_rocket_launcher` vẫn còn trong thư mục, không dùng nữa). Tiếng nổ chung `GENERIC_EXPLODE` đổi thành `musket_fire` / `blunderbuss_fire` ở bắn lính và bắn công trình.
+- Ashigaru cầm model `musket`, Rocket Soldier cầm `blunderbuss` của MusketMod (MIT). Thay model súng tự làm trước đó (`human_musket`, `human_rocket_launcher` vẫn còn trong thư mục, không dùng nữa). Tiếng nổ chung `GENERIC_EXPLODE` đổi thành `musket_fire` / `blunderbuss_fire` ở bắn lính và bắn công trình.
 - Chưa kiểm: hướng nòng súng trong tay (model dùng bảng display của MusketMod, bản ngắm), kích thước, âm lượng 0,9. Chưa dùng Spartan Weaponry (Apache-2.0). Test `gunAssetsArePresent`. Map Builder không thay đổi.
 
-## v578 — Xoá hẳn đơn vị cũ và Hand Cannoneer (CHƯA CHẠY TRONG GAME)
-- Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Hand Cannoneer. Gỡ công thức huấn luyện Militia / Monk / Hand Cannoneer, chỉ số cân bằng của Hand Cannoneer, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Summoner / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
+## v578 — Xoá hẳn đơn vị cũ và Rocket Soldier (CHƯA CHẠY TRONG GAME)
+- Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Rocket Soldier. Gỡ công thức huấn luyện Militia / Monk / Rocket Soldier, chỉ số cân bằng của Rocket Soldier, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Summoner / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
 - Test dùng Swordman thay cho Militia. Giữ lại: item vũ khí / giáp / khiên của các đơn vị này (bộ giáp `man_at_arms`, `knight` vẫn dùng cho Swordman / Knight), chuỗi lang, và vài chuỗi id nằm trong bảng (UnitPop, BaseArmor, icon). Không ảnh hưởng chơi. `/aoe2 cheat spawnall` và `/aoe2chandung` chỉ còn đơn vị đang dùng. Map Builder không thay đổi.
 
 ## v579 — Raider cầm giáo, Axeman cầm battle axe (Spartan Weaponry) (CHƯA CHẠY TRONG GAME)
@@ -2780,7 +2780,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa chạy game: kiểm tra Zombie Worker (nhất là mũ/tóc, tay), cung vanilla kéo dây, menu xây.
 
 ## v596
-- Khôi phục Rocket Soldier (`hand_cannoneer`) ở Barracks Human, tier 2 (180 vàng + 70 gỗ, 3 chỗ ở): cầm Blunderbuss của MusketMod (MIT, đã ghi CREDITS), tiếng bắn blunderbuss_fire. Skin Villager "toolsmith" (bản vanilla) + giáp Rocket Soldier cũ.
+- Khôi phục Rocket Soldier (`rocket_soldier`) ở Barracks Human, tier 2 (180 vàng + 70 gỗ, 3 chỗ ở): cầm Blunderbuss của MusketMod (MIT, đã ghi CREDITS), tiếng bắn blunderbuss_fire. Skin Villager "toolsmith" (bản vanilla) + giáp Rocket Soldier cũ.
 - Chưa làm: đạn pháo hoa vanilla (hiện vẫn là đạn súng như Musketeer, sát thương Siege 9).
 
 ## v597
@@ -2961,7 +2961,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa chạy game: cần xem mắt thật Witch (mũi) và Slime (lớp vỏ) có cắt đúng không.
 
 ## v641
-- Hand Cannoneer đổi huy hiệu sang Fire Charge, Musketeer (Ashigaru) sang Crossbow để dễ phân biệt. Chưa chạy game.
+- Rocket Soldier đổi huy hiệu sang Fire Charge, Musketeer (Ashigaru) sang Crossbow để dễ phân biệt. Chưa chạy game.
 
 ## v642
 - Tech Siege Ordnance đổi icon từ TNT sang Piston (TNT chỉ còn dành cho Bombard Cannon). Chưa chạy game.
@@ -3291,7 +3291,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - To check in game: the Horde AI still produces Creepers (it needs a Siege Workshop, built from step 20 and only when the AI level allows siege); the train menu of the Dungeon shows Corpse Wagon + Creeper.
 
 ## v771 — Rocket Soldier holds the "Rocket Luncher" model (NOT RUN IN GAME)
-- Hand Cannoneer / Rocket Soldier weapon model: `hand_cannoneer_cannon.json` now parents `aoe2:item/rocket_launcher` (6 cubes, 6 textures from the CC BY model by @wildgamer, see CREDITS.md) instead of the MusketMod blunderbuss. Converter: `tools/import_bbmodel_item.py`.
+- Rocket Soldier / Rocket Soldier weapon model: `rocket_soldier_cannon.json` now parents `aoe2:item/rocket_launcher` (6 cubes, 6 textures from the CC BY model by @wildgamer, see CREDITS.md) instead of the MusketMod blunderbuss. Converter: `tools/import_bbmodel_item.py`.
 - Not checked in game: barrel direction in the hand (display values copied from the old `human_rocket_launcher`: rotation y 90, scale 0.55; muzzle assumed at +x), size, whether the red/white tip faces forward. Shot sound is still `blunderbuss_fire`. The Workshop page link was not given, so CREDITS names the page only. Map Builder unchanged.
 - v771 CI note: the first run failed only at the "weapons mod in sync" step; fixed by running `tools/sync_weapons_mod.py` (the weapons-mod copy now ships the Rocket Luncher files and its README carries the credit).
 
@@ -3510,13 +3510,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v820 - Boomhand Gunner at the Villager Castle, Stronghold as a night source - NOT RUN IN GAME
 - The Villager **Castle** (Keep) trains the **Boomhand Gunner** (model by @yair, CC BY): 300 gold + 100 wood, 4 pop, 45 s, 48 HP, speed 0.27 (was 0.22), Heavy armour 1; **max 3 alive** (alive + queued). Horde and Illager do not get it.
 - Close combat: a burst of 5 **fire charge** pellets (2.7 damage each, Siege attack; was 5): x1.9 point-blank falling to x0.3 at 9 blocks, so about 25 total at point-blank, 16 at 5 blocks; targets burn 4 s; shot every 4.5 s. It walks up to about 5 blocks before firing.
-- Against buildings: shells from about 13 blocks, 10 x 0.8 x 2.2 = 17.6 damage per shot every 4.5 s (about 2x a Hand Cannoneer).
+- Against buildings: shells from about 13 blocks, 10 x 0.8 x 2.2 = 17.6 damage per shot every 4.5 s (about 2x a Rocket Soldier).
 - Ability **Powder Burst** (button + autocast, 22 s): ring blast, 8 damage, knockback and burning to every enemy within 4 blocks; autocast when 2 enemies are close (or 1 below half health).
 - The **Stronghold** is now a night source like RoN (radius 60, fixed; only for the Horde). To check in game: the night zone around a Stronghold, the range circle while placing it, the muzzle flash in the fire clip, whether 47 point-blank damage is too much, the unit cap message when the 4th is queued.
 
 ## v822 - Unit price rebalance (gold + wood only) - NOT RUN IN GAME
 - Prices were re-derived from a rough power score, sqrt(effective HP x damage per second) x (1 + range/60), at about 19-22 resources per point (Villager 22, Illager 20, Horde 19, Nether 20), then adjusted by hand for roles and abilities. Only gold and wood are used; no RoN resource is converted. Stats, pop and training times are unchanged. Elf Warden / Elf Ranger, Militia, Iron Golem, Field Medic, Witherborn, Silverfish and the other cheap utility units were left as they were.
-- Cheaper: Ashigaru stays near, Hand Cannoneer 160g+70w, Bombard 220g+70w, Gyrodyne 180g+70w, Zombie Brute 160g+40w, Flittermass Swarm 180g+60w, Witch 150g+70w, Spider Jockey 150g+40w, Corpse Wagon 150g+70w, Wither Skeleton 190g+30w, Ghast 260g+75w, Hoglin 150g+25w, Battering Ram 260g+120w (was 550g+50w), Gilded Tusker 230g+100w, Boomhand 280g+90w.
+- Cheaper: Ashigaru stays near, Rocket Soldier 160g+70w, Bombard 220g+70w, Gyrodyne 180g+70w, Zombie Brute 160g+40w, Flittermass Swarm 180g+60w, Witch 150g+70w, Spider Jockey 150g+40w, Corpse Wagon 150g+70w, Wither Skeleton 190g+30w, Ghast 260g+75w, Hoglin 150g+25w, Battering Ram 260g+120w (was 550g+50w), Gilded Tusker 230g+100w, Boomhand 280g+90w.
 - Dearer: Piglin Grunt 75g+15w (was 50g), Piglin Brute 150g+30w (was 120g), Swordman 150g+20w, Magma Cube 130g+60w, Summoner now 200g+60w (was 260g, no wood).
 - To check in game: the opening build of each faction (can a player afford a first army with only gold + wood?), the Horde swarm cost per pop, Battering Ram value, Nether Grunt spam.
 
@@ -3785,3 +3785,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v865 - Crossbowman renamed to Pillager (RoN name)
 Unit id, entity, items (pillager_crossbow, armor, summon card, spawn egg), textures, recipes and lang all use `pillager` now. Mounted Crossbowman (Provoker) keeps its id. Old saves with `aoe2:crossbowman` will not load that unit.
+
+## v866 - Hand Cannoneer id renamed to Rocket Soldier
+Unit id `rocket_soldier` (entity, items, armor, summon card, textures, recipes, lang). Old saves with `aoe2:hand_cannoneer` will not load that unit.

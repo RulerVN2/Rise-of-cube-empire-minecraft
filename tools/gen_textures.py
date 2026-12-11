@@ -592,7 +592,7 @@ def helmet_icon(style):
         c.tint(rect(2, 7, 13, 8))
         c.over(rect(7, 9, 8, 12), STEEL)
         c.mod([(x, 7) for x in range(3, 13, 2)], 0.82)
-    elif style == "slouch":                # Hand Cannoneer: mũ rộng vành bằng vải, dải da, lông vũ
+    elif style == "slouch":                # Rocket Soldier: mũ rộng vành bằng vải, dải da, lông vũ
         c.tint(ellipse(7.5, 9.0, 7.5, 2.4))
         c.tint(dome(2, 8, 8.5, 6.2, 4.8))
         c.mod([(x, 10) for x in range(1, 15)], 0.78)
@@ -2298,7 +2298,7 @@ def build_preview_archery(path):
         return im.width + 6
 
     y = 8
-    for sid in ("arbalester", "heavy_cavalry_archer", "hand_cannoneer", "pillager", "cavalry_archer"):
+    for sid in ("arbalester", "heavy_cavalry_archer", "rocket_soldier", "pillager", "cavalry_archer"):
         s, m = sets[sid]
         d.text((10, y), f"{s['building']} - {s['age']}: {s['id']}", fill=(240, 240, 245))
         x = 10
@@ -2312,8 +2312,8 @@ def build_preview_archery(path):
         y += 196
     for sid, piece, label in (("arbalester", "helmet", "Nhuom mu Barbute Arbalester (dai vai + chom vai)"),
                               ("heavy_cavalry_archer", "chestplate", "Nhuom ao Heavy Cavalry Archer (ao + vai)"),
-                              ("hand_cannoneer", "helmet", "Nhuom mu rong vanh Hand Cannoneer"),
-                              ("hand_cannoneer", "chestplate", "Nhuom ao khoac Hand Cannoneer")):
+                              ("rocket_soldier", "helmet", "Nhuom mu rong vanh Rocket Soldier"),
+                              ("rocket_soldier", "chestplate", "Nhuom ao khoac Rocket Soldier")):
         T, O = sets[sid][1]["icons"][piece]
         d.text((10, y), label, fill=(240, 240, 245))
         for j, col in enumerate(DYES):

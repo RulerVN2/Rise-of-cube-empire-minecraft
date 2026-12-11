@@ -22,7 +22,7 @@ Dùng nhánh **Eagle Scout → Eagle Warrior → Elite Eagle Warrior** (Barracks
 | Công trình | CÓ | THIẾU |
 |---|---|---|
 | Barracks | Champion, Elite Eagle Warrior, Pikeman, Squires, Arson, Gambesons | **Halberdier** |
-| Archery Range | Arbalester, Elite Skirmisher | Thumb Ring, Parthian Tactics, Cavalry Archer, Hand Cannoneer |
+| Archery Range | Arbalester, Elite Skirmisher | Thumb Ring, Parthian Tactics, Cavalry Archer, Rocket Soldier |
 | Stable | **Không có Stable** (chỉ có Xolotl Warrior nếu thu phục Stable địch bằng Redemption) | Toàn bộ Kỵ binh, Lạc đà, Voi chiến |
 | Siege Workshop | Siege Ram, Siege Onager, Heavy Scorpion, Siege Tower | Bombard Cannon |
 | Blacksmith | Đủ nâng cấp công/giáp bộ binh (Blast Furnace, Plate Mail Armor), Bracer | Ring Archer Armor, toàn bộ giáp kỵ binh |
@@ -34,7 +34,7 @@ Dùng nhánh **Eagle Scout → Eagle Warrior → Elite Eagle Warrior** (Barracks
 
 ## Điểm yếu (rút ra)
 - Không kỵ binh nên cơ động kém; phụ thuộc Eagle Warrior và bộ binh.
-- Cung thủ không có Thumb Ring / Parthian; không Hand Cannoneer, không Bombard Cannon.
+- Cung thủ không có Thumb Ring / Parthian; không Rocket Soldier, không Bombard Cannon.
 - Không Halberdier, chống kỵ binh chỉ có Pikeman (và Monk).
 - Thiếu Keep, Hoardings, Ring Archer Armor: phòng thủ và giáp cung thủ yếu cuối game.
 - Hải quân dừng ở War Galley.

@@ -37,9 +37,9 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> BLUNDERBUSS_FIRE = SOUNDS.register("blunderbuss_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "blunderbuss_fire")));
 
-    /** Tiếng nổ súng theo đơn vị: Hand Cannoneer = súng nòng loe, còn lại = súng hoả mai. */
+    /** Tiếng nổ súng theo đơn vị: Rocket Soldier = súng nòng loe, còn lại = súng hoả mai. */
     public static SoundEvent gunFire(String unitId) {
-        return (unitId.equals("hand_cannoneer") ? BLUNDERBUSS_FIRE : MUSKET_FIRE).get();
+        return (unitId.equals("rocket_soldier") ? BLUNDERBUSS_FIRE : MUSKET_FIRE).get();
     }
 
     private ModSounds() {}

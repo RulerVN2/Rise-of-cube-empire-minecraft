@@ -54,7 +54,7 @@ public final class Balance {
         s("militia",          50, 0, 1, 15, 0, 30, 0.28, Atk.NORMAL, 3.0, 27, 0,  Arm.MEDIUM, 0);   // v786: như RoN (30 HP, 3 sát thương, 0.28 tốc độ); chỉ có khi dân làng được gọi
         s("ashigaru",       215, 45, 3, 26, 1, 32, 0.27, Atk.PIERCE, 4.0, 30, 20, Arm.MEDIUM, 0);    // Musketeer
         s("knight",         240, 60, 4, 30, 2, 46, 0.32, Atk.NORMAL, 4.6, 28, 0,  Arm.HEAVY, 4);     // Cavalry
-        s("hand_cannoneer", 160, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)
+        s("rocket_soldier", 160, 70, 3, 30, 2, 22, 0.26, Atk.SIEGE,  9.0, 70, 26, Arm.MEDIUM, 0);    // Rocket Soldier (Blunderbuss MusketMod)
         s("field_medic", 135, 10, 2, 28, 2, 22, 0.25, Atk.MAGIC,  1.6, 40, 0,  Arm.UNARMORED, 0);
         s("iron_golem", 250, 50, 4, 45, 2, 120, 0.22, Atk.NORMAL, 10.0, 50, 0,  Arm.HEAVY, 0);   // v817: như RoN (120 HP, 10 sát thương, 0.4 đòn/giây, tốc độ 0.22, không giáp)
         // ---- Nomad (Du mục): nhanh, bắn xa, giáp mỏng; rẻ hơn, nhiều gỗ hơn

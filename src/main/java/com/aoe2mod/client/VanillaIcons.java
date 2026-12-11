@@ -216,7 +216,7 @@ public final class VanillaIcons {
         HUMAN_HEAD.put("field_medic", "field_medic");
         for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN_HEAD.put(u, "cavalry");
         HUMAN_HEAD.put("villager", "worker");  HUMAN_HEAD.put("ashigaru", "musketeer");
-        HUMAN_HEAD.put("hand_cannoneer", "rocket_soldier");  HUMAN_HEAD.put("monk", "field_medic");
+        HUMAN_HEAD.put("rocket_soldier", "rocket_soldier");  HUMAN_HEAD.put("monk", "field_medic");
         HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
         NOMAD_HEAD.put("summoner", "summoner");
@@ -279,7 +279,7 @@ public final class VanillaIcons {
         for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_SWORD));
         FACE_HUMAN.put("ashigaru", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_HUMAN.put("boomhand_gunner", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
-        FACE_HUMAN.put("hand_cannoneer", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
+        FACE_HUMAN.put("rocket_soldier", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.FIRE_CHARGE));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
         FACE_HUMAN.put("wizard", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.BLAZE_ROD));   // v795
         for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
@@ -429,7 +429,7 @@ public final class VanillaIcons {
             case "monk" -> nomad ? "summoner" : "field_medic";
             case "capped_ram" -> "battering_ram";
             case "onager" -> "mangonel";
-            case "hand_cannoneer" -> "ashigaru";
+            case "rocket_soldier" -> "ashigaru";
             default -> unitId;
         };
         return PORTRAITS.contains(n) ? n : null;
@@ -482,7 +482,7 @@ public final class VanillaIcons {
                 return true;
             }
         }
-        ItemStack st = unitId.equals("ashigaru") ? mod("ashigaru_musket") : unitId.equals("hand_cannoneer") ? mod("hand_cannoneer_cannon") : ItemStack.EMPTY;
+        ItemStack st = unitId.equals("ashigaru") ? mod("ashigaru_musket") : unitId.equals("rocket_soldier") ? mod("rocket_soldier_cannon") : ItemStack.EMPTY;
         if (st.isEmpty()) { Item it = HUMAN_UNIT.get(unitId); if (it != null) st = new ItemStack(it); }
         if (st.isEmpty()) return false;
         item(g, st, x, y, size, 0.0F);

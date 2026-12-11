@@ -97,9 +97,9 @@ public class ModItems {
     public static final RegistryObject<Item> HEAVY_CAVALRY_ARCHER_BOW = ITEMS.register("heavy_cavalry_archer_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(560), 1.35D));
     static { registerArmorSet("heavy_cavalry_archer", ModArmorMaterials.HEAVY_CAVALRY_ARCHER); }
-    public static final RegistryObject<Item> HAND_CANNONEER_CANNON = ITEMS.register("hand_cannoneer_cannon",
+    public static final RegistryObject<Item> ROCKET_SOLDIER_CANNON = ITEMS.register("rocket_soldier_cannon",
             () -> new HandCannonItem(new Item.Properties().durability(420), 9.0D, 50));
-    static { registerArmorSet("hand_cannoneer", ModArmorMaterials.HAND_CANNONEER); }
+    static { registerArmorSet("rocket_soldier", ModArmorMaterials.ROCKET_SOLDIER); }
     public static final RegistryObject<Item> ASHIGARU_MUSKET = ITEMS.register("ashigaru_musket",
             () -> new HandCannonItem(new Item.Properties().durability(420), 7.2D, 40));
     static { registerArmorSet("ashigaru", ModArmorMaterials.ASHIGARU); }

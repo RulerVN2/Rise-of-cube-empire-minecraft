@@ -41,7 +41,7 @@ Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh 
 |---|---|---|---|---|---|---|---|---|---|
 | Human | swordman | 135 | 0 | 2 | 30 | Thường | 2,4 / 27 | – | Nặng 2 |
 | Human | ashigaru | 205 | 30 | 3 | 32 | Xuyên | 4,0 / 30 | 20 | Vừa 0 |
-| Human | hand_cannoneer | 180 | 70 | 3 | 22 | Công thành | 9,0 / 70 | 26 | Vừa 0 |
+| Human | rocket_soldier | 180 | 70 | 3 | 22 | Công thành | 9,0 / 70 | 26 | Vừa 0 |
 | Human | knight | 245 | 60 | 4 | 46 | Thường | 4,6 / 28 | – | Nặng 4 |
 | Human | field_medic | 135 | 10 | 2 | 22 | Phép | 1,6 / 40 | – | Không giáp 0 |
 | Human | iron_golem | 300 | 80 | 4 | 56 | Thường | 5,2 / 40 | – | Nặng 4 |

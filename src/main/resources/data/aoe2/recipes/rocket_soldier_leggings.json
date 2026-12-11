@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "PSP",
-    "PPP"
+    "PPP",
+    "P S",
+    "P P"
   ],
   "key": {
     "P": {
@@ -15,6 +15,6 @@
     }
   },
   "result": {
-    "item": "aoe2weapons:hand_cannoneer_chestplate"
+    "item": "aoe2:rocket_soldier_leggings"
   }
 }

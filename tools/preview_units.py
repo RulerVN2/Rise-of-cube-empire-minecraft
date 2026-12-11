@@ -16,7 +16,7 @@ def worn(skin, layers, color, enh):
 
 def main(path, color=0x2F5FD0, ids=None):
     ids = ids or ["militia", "long_swordsman", "elite_longbowman", "elite_throwing_axeman", "elite_cataphract",
-                  "elite_mangudai", "champion", "hand_cannoneer"]
+                  "elite_mangudai", "champion", "rocket_soldier"]
     sets = {s["id"]: s for s in G.SETS}
     sheet = Image.new("RGBA", (len(ids) * 112, 2 * 232 + 8), (46, 52, 60, 255))
     for n, i in enumerate(ids):

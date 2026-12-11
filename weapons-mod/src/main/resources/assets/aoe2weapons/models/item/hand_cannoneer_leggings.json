@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2weapons:item/hand_cannoneer_leggings",
-    "layer1": "aoe2weapons:item/hand_cannoneer_leggings_overlay"
-  }
-}

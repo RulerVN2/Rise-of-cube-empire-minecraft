@@ -68,7 +68,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
             () -> Ingredient.of(Items.LEATHER)),
     ASHIGARU("ashigaru", 10, new int[]{2, 4, 3, 1}, 11, SoundEvents.ARMOR_EQUIP_LEATHER, 0x3A3F4B,
             () -> Ingredient.of(Items.LEATHER)),
-    HAND_CANNONEER("hand_cannoneer", 10, new int[]{2, 4, 3, 1}, 11, SoundEvents.ARMOR_EQUIP_LEATHER, 0x4A5568,
+    ROCKET_SOLDIER("rocket_soldier", 10, new int[]{2, 4, 3, 1}, 11, SoundEvents.ARMOR_EQUIP_LEATHER, 0x4A5568,
             () -> Ingredient.of(Items.LEATHER)),
     // Castle (unique units)
     LONGBOWMAN("longbowman", 8, new int[]{1, 3, 2, 1}, 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0x2F56A6,

@@ -2,19 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "PPP",
-    "P S",
-    "P P"
+    "III",
+    "SG "
   ],
   "key": {
-    "P": {
-      "item": "minecraft:leather"
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
     "S": {
+      "item": "minecraft:stick"
+    },
+    "G": {
       "item": "minecraft:gunpowder"
     }
   },
   "result": {
-    "item": "aoe2weapons:hand_cannoneer_leggings"
+    "item": "aoe2:rocket_soldier_cannon"
   }
 }

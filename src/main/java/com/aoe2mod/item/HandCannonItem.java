@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * Súng cầm tay của Hand Cannoneer: mỗi phát bắn tiêu 1 thuốc súng, đạn bay nhanh và rất đau,
+ * Súng cầm tay của Rocket Soldier: mỗi phát bắn tiêu 1 thuốc súng, đạn bay nhanh và rất đau,
  * nhưng nạp chậm (cooldown). Đạn là mũi tên không nhặt lại được (đạn chì không thu hồi).
  */
 public class HandCannonItem extends Item {

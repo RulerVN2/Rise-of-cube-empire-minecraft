@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "S P"
+    "PPP",
+    "P S"
   ],
   "key": {
     "P": {
@@ -14,6 +14,6 @@
     }
   },
   "result": {
-    "item": "aoe2:hand_cannoneer_boots"
+    "item": "aoe2:rocket_soldier_helmet"
   }
 }

@@ -600,7 +600,7 @@ def make_javelin_elite():
     return s.done()
 
 
-# ================================================================ SÚNG CẦM TAY (Hand Cannoneer)
+# ================================================================ SÚNG CẦM TAY (Rocket Soldier)
 def make_huohu_gun():
     """Huo Hu Gunner: súng hoả hổ nòng ngắn miệng loe rộng, báng sơn đỏ, hai đai đồng (kiểu 'tiger gun' bắn mảnh)."""
     s = Sprite()

@@ -173,12 +173,12 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(560), 1.35D));
     static { registerArmorSet("heavy_cavalry_archer", ModArmorMaterials.HEAVY_CAVALRY_ARCHER); }
 
-    // ---- Imperial Age: Hand Cannoneer (cần thuốc súng, bắn chậm nhưng rất đau)
-    public static final RegistryObject<Item> HAND_CANNONEER_CANNON = ITEMS.register("hand_cannoneer_cannon",
+    // ---- Imperial Age: Rocket Soldier (cần thuốc súng, bắn chậm nhưng rất đau)
+    public static final RegistryObject<Item> ROCKET_SOLDIER_CANNON = ITEMS.register("rocket_soldier_cannon",
             () -> new HandCannonItem(new Item.Properties().durability(420), 9.0D, 50));
-    static { registerArmorSet("hand_cannoneer", ModArmorMaterials.HAND_CANNONEER); }
+    static { registerArmorSet("rocket_soldier", ModArmorMaterials.ROCKET_SOLDIER); }
 
-    // Imperial Age (Japanese): Ashigaru, súng hoả mai (thay Hand Cannoneer): sát thương thấp hơn, nạp nhanh hơn
+    // Imperial Age (Japanese): Ashigaru, súng hoả mai (thay Rocket Soldier): sát thương thấp hơn, nạp nhanh hơn
     public static final RegistryObject<Item> ASHIGARU_MUSKET = ITEMS.register("ashigaru_musket",
             () -> new HandCannonItem(new Item.Properties().durability(420), 7.2D, 40));
     static { registerArmorSet("ashigaru", ModArmorMaterials.ASHIGARU); }

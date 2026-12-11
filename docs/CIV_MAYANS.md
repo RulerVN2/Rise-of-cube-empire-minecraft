@@ -20,7 +20,7 @@ Civ châu Mỹ duy nhất có đủ đường lên Halberdier (chống kỵ binh
 
 | Công trình | CÓ | THIẾU |
 |---|---|---|
-| Archery Range | Arbalester, Elite Skirmisher, Thumb Ring | Cavalry Archer, Hand Cannoneer, Parthian Tactics |
+| Archery Range | Arbalester, Elite Skirmisher, Thumb Ring | Cavalry Archer, Rocket Soldier, Parthian Tactics |
 | Barracks | Halberdier, Elite Eagle Warrior, Two-Handed Swordsman, Squires, Arson | Champion, Gambesons, Supplies |
 | Stable | **Không có Stable** (và không thu phục được, vì thiếu Redemption) | Toàn bộ Kỵ binh, Lạc đà, Voi chiến |
 | Siege Workshop | Siege Ram, Heavy Scorpion, Siege Tower | Siege Onager, Bombard Cannon |
@@ -36,7 +36,7 @@ Lưu ý nguồn: ở dòng Siege Workshop ghi "Onager" ở cột CÓ và "Siege 
 ## Điểm yếu (rút ra)
 - Không kỵ binh nên cơ động kém; không Cavalry Archer.
 - Không Champion, không Gambesons; bộ binh cận chiến dừng ở Two-Handed Swordsman.
-- Không Siege Onager, Bombard Cannon, Hand Cannoneer: công thành yếu.
+- Không Siege Onager, Bombard Cannon, Rocket Soldier: công thành yếu.
 - Thiếu Arrowslits, Murder Holes, Bombard Tower, Redemption, Illumination, Gold Shaft Mining.
 - Hải quân không có Cannon Galleon, Siphons, Incendiaries.
 

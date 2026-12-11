@@ -280,12 +280,12 @@ def gen_recipes():
     R["heavy_cavalry_archer_bow"] = shapeless(["aoe2:cavalry_archer_bow", "minecraft:iron_ingot",
                                                "minecraft:leather", "minecraft:bone"],
                                               "aoe2:heavy_cavalry_archer_bow")
-    R["huo_hu_gun"] = shapeless(["aoe2:hand_cannoneer_cannon", "minecraft:red_dye", "minecraft:iron_ingot"], "aoe2:huo_hu_gun")
+    R["huo_hu_gun"] = shapeless(["aoe2:rocket_soldier_cannon", "minecraft:red_dye", "minecraft:iron_ingot"], "aoe2:huo_hu_gun")
     R["ashigaru_musket"] = shaped(["II ", "SG "], {"I": "minecraft:iron_ingot", "S": "minecraft:stick",
                                                    "G": "minecraft:gunpowder"}, "aoe2:ashigaru_musket")
-    R["hand_cannoneer_cannon"] = shaped(["III", "SG "], {"I": "minecraft:iron_ingot", "S": "minecraft:stick",
+    R["rocket_soldier_cannon"] = shaped(["III", "SG "], {"I": "minecraft:iron_ingot", "S": "minecraft:stick",
                                                          "G": "minecraft:gunpowder"},
-                                        "aoe2:hand_cannoneer_cannon")
+                                        "aoe2:rocket_soldier_cannon")
     # Imperial Age - Stable (nâng cấp từ đơn vị Castle Age)
     R["paladin_lance"] = shapeless(["aoe2:knight_lance", "minecraft:iron_ingot", "minecraft:iron_ingot",
                                     "minecraft:gold_nugget"], "aoe2:paladin_lance")

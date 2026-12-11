@@ -62,7 +62,7 @@ Chung: rẻ hơn dòng truyền thống, cơ động, sát thương cơ bản th
 4. **Lính phóng lao chống cung thủ** (Harpooner → Elite Harpooner, 2 cấp): sát thương cao hơn Skirmisher thường nhưng giáp và giáp xuyên thấp hơn.
 5. **Lính súng**:
    - Đời 3 (Castle Age): **Pistoleer**, một tay súng ngắn với gậy hỗ trợ ngắm: bắn chậm, sát thương thấp, độ chuẩn xác rất cao.
-   - Đời 4 (Imperial Age): **Musketeer**, súng musket, chạy nhanh, sát thương như Hand Cannoneer nhưng giáp thấp hơn, thêm chút sát thương lên kỵ binh.
+   - Đời 4 (Imperial Age): **Musketeer**, súng musket, chạy nhanh, sát thương như Rocket Soldier nhưng giáp thấp hơn, thêm chút sát thương lên kỵ binh.
 
 Lưu ý cân bằng: sát thương theo công thức AoE2 (max(1, tấn công - giáp)) nên đơn vị "sát thương thấp" bị giáp cao hút gần hết; Horde bonus nên cộng vào sát thương gốc, không phải sau giáp.
 

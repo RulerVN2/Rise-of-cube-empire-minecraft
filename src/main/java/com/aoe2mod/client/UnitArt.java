@@ -55,7 +55,7 @@ public final class UnitArt {
         HUMAN.put("field_medic", art("field_medic", Frame.VILLAGER));
         for (String u : new String[]{"knight", "cavalier", "paladin"}) HUMAN.put(u, cav);
         HUMAN.put("ashigaru", art("musketeer", Frame.VILLAGER));
-        HUMAN.put("hand_cannoneer", art("rocket_soldier", Frame.VILLAGER));
+        HUMAN.put("rocket_soldier", art("rocket_soldier", Frame.VILLAGER));
         HUMAN.put("monk", art("field_medic", Frame.VILLAGER));
         HUMAN.put("iron_golem", art("iron_golem", Frame.GOLEM));
         HORDE.put("witch", art("witch", Frame.VILLAGER));                 // Witch: atlas thân Villager 64x64
@@ -79,7 +79,7 @@ public final class UnitArt {
         for (String u : new String[]{"knight", "cavalier", "paladin"}) VAN_HUMAN.put(u, villager("armorer"));
         VAN_HUMAN.put("monk", villager("cleric"));
         VAN_HUMAN.put("ashigaru", villager("fletcher"));
-        VAN_HUMAN.put("hand_cannoneer", villager("toolsmith"));
+        VAN_HUMAN.put("rocket_soldier", villager("toolsmith"));
         for (String u : new String[]{"militia", "man_at_arms"}) VAN_NOMAD.put(u, illager("vindicator"));
         VAN_NOMAD.put("raider", invasion("savager"));
         VAN_NOMAD.put("mounted_crossbowman", invasion("provoker"));

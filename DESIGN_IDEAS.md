@@ -51,7 +51,7 @@ Unique Unit: **Shilashva** (Elite: **Shilashva Mahavira**), name invented from S
 Suggested identity: strong economy and mobility, weak heavy infantry and siege. Visual: red-orange fired-brick Cham towers, blue/white for harbor and ships (to stay apart from Khmer grey stone).
 
 ### Champa tech tree (draft, user: "cũng ok"; names are AoE2 standard, check against the mod's tech ids)
-Strong: Archery Range (all, incl. Thumb Ring / Parthian Tactics / Bracer; no Hand Cannoneer), Stable light cavalry (Scout, Light Cavalry, Hussar, Shilashva, Battle Elephant; Bloodlines + Husbandry; NO Knight line, NO Chivalry), economy (Gold Shaft Mining, Wheelbarrow, Hand Cart, Caravan, Guilds; no Stone Shaft Mining / Crop Rotation), Market and trade.
+Strong: Archery Range (all, incl. Thumb Ring / Parthian Tactics / Bracer; no Rocket Soldier), Stable light cavalry (Scout, Light Cavalry, Hussar, Shilashva, Battle Elephant; Bloodlines + Husbandry; NO Knight line, NO Chivalry), economy (Gold Shaft Mining, Wheelbarrow, Hand Cart, Caravan, Guilds; no Stone Shaft Mining / Crop Rotation), Market and trade.
 Weak: Barracks stops at Man-at-Arms / Long Swordsman / Pikeman (no Two-Handed / Champion / Halberdier), Siege Workshop only Scorpion + Mangonel, Blacksmith without Plate Mail, defence only Watch Tower / Guard Tower + Palisade / Stone Wall (no Keep, no Fortified Wall), Monastery without Block Printing / Theocracy.
 Identity: strong economy + mobility + raiding; weak heavy infantry, heavy cavalry, siege, static defence.
 
@@ -189,7 +189,7 @@ Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không 
 - Nether House (SussyFalcon, 13x13x9, crimson + blackstone + basalt, soul lantern) = công trình nghiên cứu công nghệ của Nether (02/12), vai như University / Blacksmith của phe khác. Kỹ thuật: công nghệ của mod gắn theo `AreaKind` (xem `Techs.mil(AreaKind.X, ...)`), nên chỉ cần một AreaKind mới cho Nether và khai báo các công nghệ vào đó. Lõi bản nháp đang bị khối chiếm: phải mở lối / dọn ô (6,0,4) trước khi đặt blue_wool. Tên công nghệ cần quyết sau (bản sắc: lãnh thổ / phòng thủ / hỏa).
 
 ## Ghi chú: đơn vị KHÔNG có trong game (chỉ còn id cũ trong code)
-- Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Pillager, Raider, Ashigaru, Hand Cannoneer...
+- Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Pillager, Raider, Ashigaru, Rocket Soldier...
 - Khi làm skin / icon / cân bằng, chỉ xét đơn vị thật trong `UnitType`. Các id cũ trong `UnitArt` / `Civ` chỉ là tàn dư, đừng thêm nội dung mới cho chúng.
 
 ## Nether - đề xuất đơn vị, công trình, công nghệ (gộp mọi ý đã lưu; 03/12/2026, chưa làm)

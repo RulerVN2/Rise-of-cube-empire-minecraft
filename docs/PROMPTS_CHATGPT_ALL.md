@@ -64,7 +64,7 @@ Cell 6: Heavy Composite Bow: a heavy recurved composite bow: a larger, thicker r
 
 
 ### Vũ khí 5/13
-*hand_cannoneer_cannon, ashigaru_musket, huo_hu_gun, paladin_lance, hussar_sword, heavy_camel_rider_scimitar* — đã có art
+*rocket_soldier_cannon, ashigaru_musket, huo_hu_gun, paladin_lance, hussar_sword, heavy_camel_rider_scimitar* — đã có art
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -453,22 +453,22 @@ Figure 3 — Heavy Cavalry Archer: wears helmet a tall fur-trimmed felt kalpak c
 
 
 ### Giáp 9/24: icon
-*hand_cannoneer, ashigaru, huo_hu_gunner* — thiếu art: ashigaru
+*rocket_soldier, ashigaru, huo_hu_gunner* — thiếu art: ashigaru
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
-Row 1 — Hand Cannoneer (Imperial Age, team color dark grey): helmet = a wide slouch hat with a floppy brim and a short feather; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; leggings = trousers with a belt line, with a hem band, cloth leg wraps; boots = team-tinted boots about 6 px tall.
+Row 1 — Rocket Soldier (Imperial Age, team color dark grey): helmet = a wide slouch hat with a floppy brim and a short feather; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; leggings = trousers with a belt line, with a hem band, cloth leg wraps; boots = team-tinted boots about 6 px tall.
 Row 2 — Ashigaru (Imperial Age, team color dark grey): helmet = a wide slouch hat with a floppy brim and a short feather; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; leggings = trousers with a belt line, with a hem band, cloth leg wraps; boots = team-tinted boots about 6 px tall.
 Row 3 — Huo Hu Gunner (Imperial Age, team color red): helmet = a Chinese conical steel helmet with a red tassel; chestplate = a grey cloth tunic, long sleeves, a crossing leather strap, a leather belt; leggings = trousers with a belt line, a long robe skirt; boots = boots about 1 px tall.
 ```
 
 
 ### Giáp 9/24: art mặc trên người (tham chiếu)
-*hand_cannoneer, ashigaru, huo_hu_gunner* — tham chiếu để vẽ texture
+*rocket_soldier, ashigaru, huo_hu_gunner* — tham chiếu để vẽ texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
-Figure 1 — Hand Cannoneer: wears helmet a wide slouch hat with a floppy brim and a short feather; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; trousers with a belt line, with a hem band, cloth leg wraps; team-tinted boots about 6 px tall. Team color dark grey.
+Figure 1 — Rocket Soldier: wears helmet a wide slouch hat with a floppy brim and a short feather; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; trousers with a belt line, with a hem band, cloth leg wraps; team-tinted boots about 6 px tall. Team color dark grey.
 Figure 2 — Ashigaru: wears helmet a wide slouch hat with a floppy brim and a short feather; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, leather bracers, quilted padding lines; trousers with a belt line, with a hem band, cloth leg wraps; team-tinted boots about 6 px tall. Team color dark grey.
 Figure 3 — Huo Hu Gunner: wears helmet a Chinese conical steel helmet with a red tassel; body a grey cloth tunic, long sleeves, a crossing leather strap, a leather belt; trousers with a belt line, a long robe skirt; boots about 1 px tall. Team color red.
 ```

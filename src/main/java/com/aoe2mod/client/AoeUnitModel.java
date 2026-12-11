@@ -107,7 +107,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         boolean ranged = unit.getUnit().isRanged();
         boolean launcher = style == com.aoe2mod.unit.UnitType.Style.BOW || style == com.aoe2mod.unit.UnitType.Style.LONGBOW
                 || style == com.aoe2mod.unit.UnitType.Style.CROSSBOW || style == com.aoe2mod.unit.UnitType.Style.CANNON;
-        // v498: súng (CANNON: hand cannoneer, ashigaru, huo hu...) dùng tư thế nỏ của Pillager; cung dùng tư thế Skeleton.
+        // v498: súng (CANNON: rocket soldier, ashigaru, huo hu...) dùng tư thế nỏ của Pillager; cung dùng tư thế Skeleton.
         // v496: cung / nỏ GIỮ ĐÚNG như vanilla (bỏ các chỉnh v404 làm tư thế lệch / ngược lên).
         //  - Nỏ = Pillager: lên dây (đang dùng, chưa nạp) = CROSSBOW_CHARGE, còn lại luôn CROSSBOW_HOLD (hai tay giơ nỏ ngang vai).
         //  - Cung = Skeleton: giao chiến (hoặc đang kéo) = BOW_AND_ARROW (tay phải chĩa cung, tay trái kéo dây, cả hai theo hướng đầu); nghỉ = ITEM.
