@@ -1,0 +1,22 @@
+name: Balance duels
+on: workflow_dispatch
+jobs:
+  duels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew runGameTestServer --no-daemon
+        env:
+          AOE2_BALANCE: "1"
+        continue-on-error: true
+      - name: Kết quả trận
+        if: always()
+        run: |
+          f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
+          grep -a "BALANCE|" "$f" | sed 's/^.*BALANCE|/BALANCE|/' | sort -u
