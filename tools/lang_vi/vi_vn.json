@@ -829,6 +829,7 @@
   "key.aoe2.civ_menu": "Bảng nền văn minh",
   "key.aoe2.minimap_toggle": "Bật/tắt minimap",
   "key.aoe2.minimap_zoom_in": "Phóng to minimap",
+  "key.aoe2.minimap_lock": "Khoá tâm minimap",
   "key.aoe2.minimap_zoom_out": "Thu nhỏ minimap",
   "gui.aoe2.civ.title": "Chọn nền văn minh",
   "gui.aoe2.civ.choose": "Chọn",

@@ -3823,3 +3823,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - v881: theo ảnh RoN: hàng hành động có lại xẻng (B) như RoN; lưới khả năng của dân chỉ còn nút công trình (bỏ Farm / Militia / Back to Work).
 - v882: Governor Center (mill_human.json) thay bằng mẫu Polished (388 khối, 11x12x11), nhập nguyên bản qua import_ron36.convert, không sửa công trình. Nguồn: tools/art_packs/ron36_extra/.
 - v883: chú thích của nút / thẻ HUD dưới nằm phía trên khung HUD đơn vị (ScrollTip.render có bottomLimit); dòng thông báo dài (Population limit reached) nâng cao hơn để không đè tên đơn vị. Chỉ client.
+- v884: minimap RTS theo cơ chế RoN: cửa sổ bản đồ cỡ cố định (nhỏ 256 block, lớn 512 bằng phím [ ]), tâm chỉ dịch khi camera ra khỏi cửa sổ, Shift+chuột trái đặt lại tâm, phím khoá tâm (chưa gán, key.aoe2.minimap_lock). Trước đây luôn hiện cả bản đồ. Chỉ client.

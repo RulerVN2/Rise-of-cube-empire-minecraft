@@ -1230,7 +1230,10 @@ public class CommandScreen extends Screen {
             double[] w = Minimap.screenToWorld(mx, my, width, height);
             Minecraft mc = Minecraft.getInstance();
             if (w != null && mc.level != null) {
-                if (button == 0) { RtsCamera.focusOn(w[0], w[1]); minimapDrag = true; }
+                if (button == 0) {
+                    if (Screen.hasShiftDown()) Minimap.recentre(w[0], w[1]);      // v884 RoN: Shift + chuột trái = đặt tâm minimap tại đó
+                    RtsCamera.focusOn(w[0], w[1]); minimapDrag = true;
+                }
                 else if (button == 1 && !SELECTED.isEmpty()) {
                     int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(w[0]), (int) Math.floor(w[1]));
                     send(UnitCommand.MOVE.ordinal(), new BlockPos((int) Math.floor(w[0]), y, (int) Math.floor(w[1])), -1);

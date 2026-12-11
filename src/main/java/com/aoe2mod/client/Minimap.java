@@ -54,6 +54,27 @@ public final class Minimap {
     public static final KeyMapping ZOOM_OUT = new KeyMapping("key.aoe2.minimap_zoom_out", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_LEFT_BRACKET, "key.categories.aoe2");
 
+    public static final KeyMapping LOCK = new KeyMapping("key.aoe2.minimap_lock", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_UNKNOWN, "key.categories.aoe2");
+
+    // v884: RoN minimap (camera RTS): cửa sổ bản đồ có kích cỡ cố định (nhỏ ≈ 240 block, lớn ≈ 480), tâm chỉ dịch khi camera ra khỏi cửa sổ (kéo theo mép), khoá tâm, Shift + chuột trái = đặt tâm tại điểm bấm.
+    private static boolean rtsLarge = false, rtsLocked = false, rtsCentred = false;
+    private static double rtsCx, rtsCz;
+
+    /** Đặt lại tâm cửa sổ tại (x, z) và mở khoá (RoN forceMapCentre). */
+    public static void recentre(double x, double z) { rtsLocked = false; rtsCx = x; rtsCz = z; rtsCentred = true; lastBuildTick = -1000; }
+
+    private static void panToCamera() {
+        double half = TEX * (rtsLarge ? 2.0D : 1.0D) / 2.0D;
+        double fx = RtsCamera.focusX(), fz = RtsCamera.focusZ();
+        if (!rtsCentred) { rtsCx = fx; rtsCz = fz; rtsCentred = true; return; }
+        if (rtsLocked) return;
+        double ox = rtsCx, oz = rtsCz;
+        if (fx > rtsCx + half) rtsCx = fx - half; else if (fx < rtsCx - half) rtsCx = fx + half;       // camera ra khỏi cửa sổ: tâm bám theo mép (RoN updateMapTexture)
+        if (fz > rtsCz + half) rtsCz = fz - half; else if (fz < rtsCz - half) rtsCz = fz + half;
+        if (ox != rtsCx || oz != rtsCz) lastBuildTick = -1000;
+    }
+
     private static final ResourceLocation TEXTURE_ID = new ResourceLocation(Aoe2Mod.MODID, "minimap");
     private static DynamicTexture texture;
     private static boolean visible = true;
@@ -87,6 +108,7 @@ public final class Minimap {
             event.register(TOGGLE);
             event.register(ZOOM_IN);
             event.register(ZOOM_OUT);
+            event.register(LOCK);
         }
 
         @SubscribeEvent
@@ -105,8 +127,9 @@ public final class Minimap {
         public static void onTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             while (TOGGLE.consumeClick()) visible = !visible;
-            while (ZOOM_IN.consumeClick()) { zoom = Math.max(0, zoom - 1); lastBuildTick = -1000; }
-            while (ZOOM_OUT.consumeClick()) { zoom = Math.min(BLOCKS_PER_PIXEL.length - 1, zoom + 1); lastBuildTick = -1000; }
+            while (ZOOM_IN.consumeClick()) { if (RtsCamera.active) rtsLarge = false; else zoom = Math.max(0, zoom - 1); lastBuildTick = -1000; }
+            while (ZOOM_OUT.consumeClick()) { if (RtsCamera.active) rtsLarge = true; else zoom = Math.min(BLOCKS_PER_PIXEL.length - 1, zoom + 1); lastBuildTick = -1000; }
+            while (LOCK.consumeClick()) { rtsLocked = !rtsLocked; }
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && dirty && mc.player.tickCount - lastSaveTick > 1200) save(mc);
         }
@@ -322,11 +345,11 @@ public final class Minimap {
         Player player = mc.player;
         updateCenter(mc);
         double mapCx = centerX, mapCz = centerZ;
-        if (RtsCamera.active) {                                           // camera RTS: luôn hiện CẢ bản đồ, cố định (không chạy theo camera)
-            var wb = mc.level.getWorldBorder();
-            mapCx = wb.getCenterX();
-            mapCz = wb.getCenterZ();
-            texStep = Math.max(1.0D, Math.min(16.0D, wb.getSize() / TEX));
+        if (RtsCamera.active) {                                           // v884 (RoN): cửa sổ bản đồ cỡ cố định, tâm chỉ dịch khi camera ra khỏi cửa sổ
+            panToCamera();
+            mapCx = rtsCx;
+            mapCz = rtsCz;
+            texStep = rtsLarge ? 2.0D : 1.0D;
         } else {
             texStep = BLOCKS_PER_PIXEL[zoom];
         }
@@ -531,7 +554,7 @@ public final class Minimap {
             rebuild(mc);
             lastBuildTick = mc.player.tickCount;
         }
-        if (RtsCamera.active) { renderSquare(g, mc, width, height); return; }
+        if (RtsCamera.active) { panToCamera(); renderSquare(g, mc, width, height); return; }
         int halfW = Math.round(SIZE * 0.70710678F);
         int cx = width - halfW - 10, cy = height - Math.round(halfW * 0.5F) - 12;
         updateCenter(mc);

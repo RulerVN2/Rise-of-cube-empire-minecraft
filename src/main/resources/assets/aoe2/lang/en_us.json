@@ -981,6 +981,7 @@
   "key.aoe2.civ_menu": "Civilization menu",
   "key.aoe2.minimap_toggle": "Toggle minimap",
   "key.aoe2.minimap_zoom_in": "Minimap zoom in",
+  "key.aoe2.minimap_lock": "Minimap lock centre",
   "key.aoe2.minimap_zoom_out": "Minimap zoom out",
   "gui.aoe2.civ.title": "Choose your civilization",
   "gui.aoe2.civ.choose": "Choose",
