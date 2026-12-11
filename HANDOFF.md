@@ -26,7 +26,7 @@ làm lần lượt theo công trình (Barracks -> Archery Range -> Stable...) v�
 | Archery Range | Feudal Age | `archer` | Archer Bow | #D6B83A |
 | Archery Range | Feudal Age | `skirmisher` | Skirmisher Javelin + Skirmisher Buckler | #3AB8C4 |
 | Stable | Feudal Age | `scout_cavalry` | Scout Cavalry Lance | #8B4DB8 |
-| Archery Range | Castle Age | `crossbowman` | Crossbow | #8FA82E |
+| Archery Range | Castle Age | `pillager` | Crossbow | #8FA82E |
 | Archery Range | Castle Age | `elite_skirmisher` | Elite Javelin + Elite Skirmisher Shield | #C24E9A |
 | Archery Range | Castle Age | `cavalry_archer` | Composite Bow | #A8472E |
 | Archery Range | Castle Age (Viking Sagas) | `mounted_crossbowman` | Cranequin Crossbow | #2F72C8 |
@@ -36,7 +36,7 @@ làm lần lượt theo công trình (Barracks -> Archery Range -> Stable...) v�
 | Barracks | Imperial Age | `two_handed_swordsman` | Two-Handed Sword (không khiên) | #C8531F |
 | Barracks | Imperial Age | `champion` | Champion Greatsword (không khiên) | #8E2A6B |
 | Barracks | Imperial Age | `halberdier` | Halberd (không khiên) | #137A68 |
-| Archery Range | Imperial Age | `arbalester` | Arbalest (nâng từ Crossbowman) | #5E8A2B |
+| Archery Range | Imperial Age | `arbalester` | Arbalest (nâng từ Pillager) | #5E8A2B |
 | Archery Range | Imperial Age | `heavy_cavalry_archer` | Heavy Composite Bow (nâng từ Cavalry Archer) | #7E2A1C |
 | Archery Range | Imperial Age | `hand_cannoneer` | Hand Cannon (cần thuốc súng, `HandCannonItem`) | #4A5568 |
 | Stable | Imperial Age | `paladin` | Paladin Lance + Paladin Sword + Paladin Shield | #1F3A8A |

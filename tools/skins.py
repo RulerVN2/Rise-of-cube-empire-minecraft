@@ -234,7 +234,7 @@ PROFILES = {
     "cavalier": P(skin="light", hair="brown", hair_style="short", beard="none", tunic=C(120, 44, 52), pants=C(70, 58, 54), trim=C(214, 190, 120)),
     "skirmisher": P(skin="light", hair="brown", hair_style="mop", beard="none", tunic=C(120, 100, 70), pants=C(90, 74, 52)),
     "scout_cavalry": P(skin="light", hair="brown", hair_style="short", beard="none", tunic=C(138, 112, 70), pants=C(94, 74, 54)),
-    "crossbowman": P(skin="fair", hair="dark_brown", hair_style="short", beard="goatee", tunic=C(126, 84, 56), pants=C(80, 66, 54)),
+    "pillager": P(skin="fair", hair="dark_brown", hair_style="short", beard="goatee", tunic=C(126, 84, 56), pants=C(80, 66, 54)),
     "elite_skirmisher": P(skin="tan", hair="black", hair_style="mop", beard="stache", tunic=C(100, 90, 54), pants=C(80, 66, 46), trim=C(190, 160, 80)),
     "cavalry_archer": P(skin="tan", hair="black", hair_style="short", beard="stache", tunic=C(112, 56, 46), pants=C(90, 70, 48)),
     "mounted_crossbowman": P(skin="light", hair="brown", hair_style="short", beard="goatee", tunic=C(110, 74, 50), pants=C(80, 62, 48)),

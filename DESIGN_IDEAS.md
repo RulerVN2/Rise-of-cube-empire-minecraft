@@ -189,7 +189,7 @@ Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không 
 - Nether House (SussyFalcon, 13x13x9, crimson + blackstone + basalt, soul lantern) = công trình nghiên cứu công nghệ của Nether (02/12), vai như University / Blacksmith của phe khác. Kỹ thuật: công nghệ của mod gắn theo `AreaKind` (xem `Techs.mil(AreaKind.X, ...)`), nên chỉ cần một AreaKind mới cho Nether và khai báo các công nghệ vào đó. Lõi bản nháp đang bị khối chiếm: phải mở lối / dọn ô (6,0,4) trước khi đặt blue_wool. Tên công nghệ cần quyết sau (bản sắc: lãnh thổ / phòng thủ / hỏa).
 
 ## Ghi chú: đơn vị KHÔNG có trong game (chỉ còn id cũ trong code)
-- Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Crossbowman, Raider, Ashigaru, Hand Cannoneer...
+- Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Pillager, Raider, Ashigaru, Hand Cannoneer...
 - Khi làm skin / icon / cân bằng, chỉ xét đơn vị thật trong `UnitType`. Các id cũ trong `UnitArt` / `Civ` chỉ là tàn dư, đừng thêm nội dung mới cho chúng.
 
 ## Nether - đề xuất đơn vị, công trình, công nghệ (gộp mọi ý đã lưu; 03/12/2026, chưa làm)

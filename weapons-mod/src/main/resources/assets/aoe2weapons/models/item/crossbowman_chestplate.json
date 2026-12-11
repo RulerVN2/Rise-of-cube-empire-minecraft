@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2weapons:item/crossbowman_chestplate",
-    "layer1": "aoe2weapons:item/crossbowman_chestplate_overlay"
-  }
-}

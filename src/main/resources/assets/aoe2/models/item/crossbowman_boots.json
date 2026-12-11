@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "aoe2:item/crossbowman_boots",
-    "layer1": "aoe2:item/crossbowman_boots_overlay"
-  }
-}

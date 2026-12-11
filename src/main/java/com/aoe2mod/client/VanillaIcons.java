@@ -157,7 +157,7 @@ public final class VanillaIcons {
         NOMAD_UNIT.put("axeman", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE)); NOMAD_UNIT.put("summoner", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING)); NOMAD_UNIT.put("windcaller", new Badge(Items.EVOKER_SPAWN_EGG, Items.FEATHER));
         NOMAD_UNIT.put("militia", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.STONE_AXE));
         NOMAD_UNIT.put("man_at_arms", new Badge(Items.VINDICATOR_SPAWN_EGG, Items.IRON_AXE));
-        NOMAD_UNIT.put("crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
+        NOMAD_UNIT.put("pillager", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
         NOMAD_UNIT.put("mounted_crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.SADDLE));
         NOMAD_UNIT.put("raider", new Badge(Items.PILLAGER_SPAWN_EGG, Items.TORCH));
         NOMAD_UNIT.put("monk", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
@@ -226,7 +226,7 @@ public final class VanillaIcons {
         HORDE_HEAD.put("spider_jockey", "spider");
         HORDE_HEAD.put("slime_small", "slime");
         HORDE_HEAD.put("corpse_wagon", "corpse_wagon");
-        NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("crossbowman", "crossbowman");
+        NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("pillager", "pillager");
         NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
         NOMAD_HEAD.put("monk", "summoner");
         for (String u : new String[]{"battering_ram", "capped_ram"}) NOMAD_HEAD.put(u, "rhino_ram");
@@ -290,7 +290,7 @@ public final class VanillaIcons {
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
         FACE_NOMAD.put("camel_rider", vanilla("camel/camel", Kind.CAMEL, 128, 128, Items.IRON_AXE));   // v679: mặt Camel
         FACE_NOMAD.put("raider", vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.TORCH));
-        FACE_NOMAD.put("crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
+        FACE_NOMAD.put("pillager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));
         for (String u : new String[]{"summoner", "monk"}) FACE_NOMAD.put(u, vanilla("illager/evoker", Kind.VILLAGER, 64, 64, Items.TOTEM_OF_UNDYING));
         FACE_NOMAD.put("windcaller", vanilla("illager/illusioner", Kind.VILLAGER, 64, 64, Items.FEATHER));   // v793
@@ -410,7 +410,7 @@ public final class VanillaIcons {
 
     // v594: icon đơn vị = chân dung render từ chính renderer (textures/gui/portrait/<id>.png, 64x64, đã bỏ ô chọn xanh).
     private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
-            "cave_spider", "corpse_wagon", "creeper", "crossbowman", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
+            "cave_spider", "corpse_wagon", "creeper", "pillager", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "summoner", "swordman", "villager",
             "witch", "zombie_brute");
     private static final boolean USE_PORTRAITS = false;

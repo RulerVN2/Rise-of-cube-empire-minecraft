@@ -22,7 +22,7 @@ Cell 6: Archer Bow: a simple wooden bow: a single curved stave with a taut strin
 
 
 ### Vũ khí 2/13
-*skirmisher_javelin, monk_staff, scout_cavalry_lance, crossbowman_crossbow, elite_skirmisher_javelin, cavalry_archer_bow* — thiếu art: monk_staff
+*skirmisher_javelin, monk_staff, scout_cavalry_lance, pillager_crossbow, elite_skirmisher_javelin, cavalry_archer_bow* — thiếu art: monk_staff
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -343,22 +343,22 @@ Figure 3 — Scout Cavalry: wears helmet a wide-brimmed leather scout's hat; bod
 
 
 ### Giáp 4/24: icon
-*crossbowman, elite_skirmisher, cavalry_archer* — đã có art
+*pillager, elite_skirmisher, cavalry_archer* — đã có art
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
-Row 1 — Crossbowman (Castle Age, team color olive): helmet = a mail coif covering the head and neck; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, quilted padding lines, a mail collar; leggings = trousers with a belt line, with a hem band; boots = steel-plated team-tinted boots about 6 px tall.
+Row 1 — Pillager (Castle Age, team color olive): helmet = a mail coif covering the head and neck; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, quilted padding lines, a mail collar; leggings = trousers with a belt line, with a hem band; boots = steel-plated team-tinted boots about 6 px tall.
 Row 2 — Elite Skirmisher (Castle Age, team color pink): helmet = a wound cloth turban with a small metal brooch; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), short sleeves, a leather belt, shoulder pauldrons, leather bracers, quilted padding lines; leggings = trousers with a belt line, with a hem band, cloth leg wraps; boots = team-tinted boots about 4 px tall.
 Row 3 — Cavalry Archer (Castle Age, team color red): helmet = a conical steel helmet with a short tassel; chestplate = a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a leather belt, leather bracers, kaftan-style edging; leggings = trousers with a belt line, with a hem band, patched cloth; boots = team-tinted boots about 6 px tall.
 ```
 
 
 ### Giáp 4/24: art mặc trên người (tham chiếu)
-*crossbowman, elite_skirmisher, cavalry_archer* — tham chiếu để vẽ texture
+*pillager, elite_skirmisher, cavalry_archer* — tham chiếu để vẽ texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
-Figure 1 — Crossbowman: wears helmet a mail coif covering the head and neck; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, quilted padding lines, a mail collar; trousers with a belt line, with a hem band; steel-plated team-tinted boots about 6 px tall. Team color olive.
+Figure 1 — Pillager: wears helmet a mail coif covering the head and neck; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a crossing leather strap, a leather belt, quilted padding lines, a mail collar; trousers with a belt line, with a hem band; steel-plated team-tinted boots about 6 px tall. Team color olive.
 Figure 2 — Elite Skirmisher: wears helmet a wound cloth turban with a small metal brooch; body a tunic in a neutral light-grey base (to be tinted with the team color in game), short sleeves, a leather belt, shoulder pauldrons, leather bracers, quilted padding lines; trousers with a belt line, with a hem band, cloth leg wraps; team-tinted boots about 4 px tall. Team color pink.
 Figure 3 — Cavalry Archer: wears helmet a conical steel helmet with a short tassel; body a tunic in a neutral light-grey base (to be tinted with the team color in game), long sleeves, a leather belt, leather bracers, kaftan-style edging; trousers with a belt line, with a hem band, patched cloth; team-tinted boots about 6 px tall. Team color red.
 ```

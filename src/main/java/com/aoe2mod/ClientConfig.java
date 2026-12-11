@@ -46,7 +46,7 @@ public class ClientConfig {
                 .comment("Draw weapon swing trails on melee attacks (Better Combat style).")
                 .define("meleeTrails", true);
         VANILLA_UNIT_TRIAL = b
-                .comment("Trial: Swordman, Field Medic (Human), Axeman and Crossbowman (Nomad) use vanilla Villager / Vindicator / Pillager textures (profession outfit) instead of the custom skins. Set false to compare with the custom skins.")
+                .comment("Trial: Swordman, Field Medic (Human), Axeman and Pillager (Nomad) use vanilla Villager / Vindicator / Pillager textures (profession outfit) instead of the custom skins. Set false to compare with the custom skins.")
                 .define("vanillaUnitTrial", true);
         SPEC = b.build();
     }

@@ -129,10 +129,10 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(480), 1.25D));
     static { registerArmorSet("archer", ModArmorMaterials.ARCHER); }
 
-    // ---- Castle Age: Crossbowman (nâng cấp từ Archer)
-    public static final RegistryObject<Item> CROSSBOWMAN_CROSSBOW = ITEMS.register("crossbowman_crossbow",
+    // ---- Castle Age: Pillager (nâng cấp từ Archer)
+    public static final RegistryObject<Item> PILLAGER_CROSSBOW = ITEMS.register("pillager_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(520), 1.2D, 0));
-    static { registerArmorSet("crossbowman", ModArmorMaterials.CROSSBOWMAN); }
+    static { registerArmorSet("pillager", ModArmorMaterials.PILLAGER); }
 
     // ---- Feudal Age: Skirmisher
     public static final RegistryObject<Item> SKIRMISHER_JAVELIN = ITEMS.register("skirmisher_javelin",
@@ -163,7 +163,7 @@ public class ModItems {
     public static final RegistryObject<Item> HEAVY_MOUNTED_CROSSBOWMAN_CROSSBOW = ITEMS.register("heavy_mounted_crossbowman_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(680), 1.5D, 24));
 
-    // ---- Imperial Age: Arbalester (nâng cấp từ Crossbowman)
+    // ---- Imperial Age: Arbalester (nâng cấp từ Pillager)
     public static final RegistryObject<Item> ARBALESTER_CROSSBOW = ITEMS.register("arbalester_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(680), 1.45D, 0));
     static { registerArmorSet("arbalester", ModArmorMaterials.ARBALESTER); }

@@ -47,7 +47,7 @@ Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh 
 | Human | iron_golem | 300 | 80 | 4 | 56 | Thường | 5,2 / 40 | – | Nặng 4 |
 | Nomad | axeman | 120 | 0 | 2 | 29 | Thường | 2,6 / 26 | – | Vừa 1 |
 | Nomad | raider | 125 | 15 | 2 | 24 | Thường | 2,3 / 24 | – | Nhẹ 1 |
-| Nomad | crossbowman | 125 | 15 | 2 | 19 | Xuyên | 3,4 / 30 | 22 | Vừa 0 |
+| Nomad | pillager | 125 | 15 | 2 | 19 | Xuyên | 3,4 / 30 | 22 | Vừa 0 |
 | Nomad | mounted_crossbowman | 160 | 40 | 3 | 26 | Xuyên | 2,9 / 30 | 20 | Vừa 0 |
 | Nomad | summoner | 140 | 20 | 2 | 22 | Phép | 2,4 / 30 | – | Không giáp 0 |
 | Horde | husk | 75 | 0 | 1 | 16 | Thường | 1,5 / 22 | – | Nặng 0 |
@@ -68,14 +68,14 @@ Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số 
 
 ## 4. Kiểm tra
 
-- `BalanceGameTests`: công thức, số trên lính thật, Cavalry thắng Crossbowman, 2 Husk vs 1 Swordman là trận sát nút.
+- `BalanceGameTests`: công thức, số trên lính thật, Cavalry thắng Pillager, 2 Husk vs 1 Swordman là trận sát nút.
 - Mô phỏng thô (ngoài repo) dùng để chọn số ban đầu: quân hỗn hợp cùng số vàng của 3 phe thắng thua trong khoảng ±0,5 phần quân còn lại.
 
 ## 5. Thay đổi v543
 
 - Sửa: lính cưỡi ngựa nay chém tới mục tiêu (tầm đánh tính theo thân ngựa + chênh độ cao).
 - Sửa: lính đánh lính không còn khung miễn sát thương 0,5 giây của Minecraft (bầy đông mới đủ sức).
-- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Crossbowman / Mounted Crossbowman / Summoner / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
+- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Pillager / Mounted Crossbowman / Summoner / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
 - Raider phá công trình x2,5, Zombie Brute x1,5. Cave Spider rẻ hơn, độc cấp II. Creeper rẻ hơn, nổ mạnh hơn. Slime đắt hơn chút.
 
 ## 6. Chưa làm

@@ -26,7 +26,7 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
 
     /**
      * v543: tầm đánh tính theo thân thật: lính cưỡi ngựa ngồi giữa lưng ngựa (rộng 1,4) và cao hơn mục tiêu ~1 block, nên công thức vanilla
-     * (2 x bề rộng người cưỡi) gần như không bao giờ chạm tới: kỵ binh cứ chạy vòng mà không chém (lỗi "Cavalry thua Crossbowman").
+     * (2 x bề rộng người cưỡi) gần như không bao giờ chạm tới: kỵ binh cứ chạy vòng mà không chém (lỗi "Cavalry thua Pillager").
      * Nay: nửa bề rộng thân (ngựa nếu đang cưỡi) + nửa bề rộng mục tiêu + 1,2 block, cộng phần chênh độ cao khi đang cưỡi.
      */
     @Override

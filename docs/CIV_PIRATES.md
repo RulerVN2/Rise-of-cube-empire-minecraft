@@ -57,7 +57,7 @@ Không có hải quân trong bản beta đầu; Pirates hoàn chỉnh sau khi l�
 Chung: rẻ hơn dòng truyền thống, cơ động, sát thương cơ bản thấp nhưng mass thì mạnh (Horde), HP / giáp nhìn chung thấp.
 
 1. **Bộ binh cơ bản** (đề xuất tên: Deckhand → Buccaneer → Cutthroat → Reaver): 4 dạng, nâng cấp như bình thường (Blacksmith / công nghệ hiện hành). Sát thương cơ bản thấp, rẻ hơn Militia line, gây thêm một chút sát thương lên đơn vị kinh tế (dân làng, xe buôn).
-2. **Cung thủ** (Pirate Bowman → Pirate Crossbowman): chỉ một lần nâng cấp, dừng ở Crossbowman; sát thương cao, máu và giáp thấp.
+2. **Cung thủ** (Pirate Bowman → Pirate Pillager): chỉ một lần nâng cấp, dừng ở Pillager; sát thương cao, máu và giáp thấp.
 3. **Lính hàng giáo** (Boarding Pikeman → Sea Pikeman → Corsair Halberdier): 3 cấp. Sát thương thấp nhưng tầm đâm dài như Steppe Lancer, mạnh khi mass, thuộc nhóm trash unit (rẻ, không tốn vàng), vẫn khắc kỵ binh như thường.
 4. **Lính phóng lao chống cung thủ** (Harpooner → Elite Harpooner, 2 cấp): sát thương cao hơn Skirmisher thường nhưng giáp và giáp xuyên thấp hơn.
 5. **Lính súng**:

@@ -90,7 +90,7 @@ public class BalanceDuelTests {
 
     // Evoker (Summoner) và Boomhand: kỹ năng thật
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSummonerVsSwordman(GameTestHelper h) { duel(h, "summoner", "swordman"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSummonerVsCrossbowman(GameTestHelper h) { duel(h, "summoner", "crossbowman"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSummonerVsPillager(GameTestHelper h) { duel(h, "summoner", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsSwordman(GameTestHelper h) { duel(h, "boomhand_gunner", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsHusk(GameTestHelper h) { duel(h, "boomhand_gunner", "husk"); }
     // Nether đứng top trong mô phỏng thô
@@ -101,11 +101,11 @@ public class BalanceDuelTests {
     // Iron Golem, Human đắt
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsKnight(GameTestHelper h) { duel(h, "iron_golem", "knight"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsZombieBrute(GameTestHelper h) { duel(h, "iron_golem", "zombie_brute"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelKnightVsCrossbowman(GameTestHelper h) { duel(h, "knight", "crossbowman"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelKnightVsPillager(GameTestHelper h) { duel(h, "knight", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelHandCannoneerVsSwordman(GameTestHelper h) { duel(h, "hand_cannoneer", "swordman"); }
     // cân bằng 3 phe cơ bản
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSwordmanVsAxeman(GameTestHelper h) { duel(h, "swordman", "axeman"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelAshigaruVsCrossbowman(GameTestHelper h) { duel(h, "ashigaru", "crossbowman"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelAshigaruVsPillager(GameTestHelper h) { duel(h, "ashigaru", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelWitchVsSwordman(GameTestHelper h) { duel(h, "witch", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelMilitiaVsHusk(GameTestHelper h) { duel(h, "militia", "husk"); }
 }

@@ -50,7 +50,7 @@ Sau Naval Overhaul và DLC The Viking Sagas, Vikings chuyển hẳn từ Cannon 
 - Dock chuẩn của Vikings hiện tại: Có sẵn Galleon, Fast Fire Ship, Carrack (Hulk cấp cuối), Heavy Warships, Elite Longship, Catapult Galleon, Fishing Lines, Gillnets, Careening, Dry Dock; Thiếu Cannon Galleon / Elite Cannon Galleon, Demolition Ship, Shipwright.
 
 ## Thay đổi riêng của mod (đã chốt)
-- **Dòng cung thủ riêng** thay Archer / Crossbowman / Arbalester: Norse Bowman → Hird Bowman → Marksman of the Hird (xem `docs/CIV_VIKINGS_ARCHERS.md`). Dùng chung với Danes, Varangians; Saxons không. Bogsveigar (+1 sát thương dòng cung thủ) áp dụng cho dòng mới.
+- **Dòng cung thủ riêng** thay Archer / Pillager / Arbalester: Norse Bowman → Hird Bowman → Marksman of the Hird (xem `docs/CIV_VIKINGS_ARCHERS.md`). Dùng chung với Danes, Varangians; Saxons không. Bogsveigar (+1 sát thương dòng cung thủ) áp dụng cho dòng mới.
 - **Dòng bộ binh rìu riêng** thay Militia-line: Raider → Axe Raider → Bearded Axeman → Great Axeman → Hirdman (xem `docs/CIV_VIKINGS_INFANTRY.md`). Dùng chung với Danes, Varangians; Saxons không. Bonus "Bộ binh +% máu" và Chieftains áp dụng cho dòng mới. Dòng này vốn thấp máu hơn Militia-line, bonus máu của Vikings bù lại phần nào.
 - **Hải quân** (Longship, Dock, tàu rẻ hơn, Fire Ship...) thuộc phần làm sau, xem `docs/NAVAL_NOTES.md`.
 - Cần kiểm tra chồng chéo: Berserk (unique) và Varangian Guard (khu vực) là đơn vị riêng, không thuộc hai dòng thay thế.

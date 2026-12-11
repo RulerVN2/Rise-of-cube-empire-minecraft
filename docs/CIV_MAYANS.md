@@ -5,7 +5,7 @@
 ## Thưởng văn minh
 - **Khởi đầu:** +1 dân làng (4 thay vì 3) nhưng -50 Thực. (Mẹo: nghiên cứu Loom ngay để chờ đủ Thực đẻ dân tiếp theo.)
 - **Resource Last Longer:** mọi nguồn tài nguyên (mỏ vàng, mỏ đá, cây, bụi quả, thú săn, cừu, cá, ruộng) nhiều hơn 15% trữ lượng.
-- **Cung thủ rẻ:** Archer → Crossbowman → Arbalester rẻ hơn 10% (Feudal), 20% (Castle), 30% (Imperial). Không áp dụng cho Skirmisher và Plumed Archer.
+- **Cung thủ rẻ:** Archer → Pillager → Arbalester rẻ hơn 10% (Feudal), 20% (Castle), 30% (Imperial). Không áp dụng cho Skirmisher và Plumed Archer.
 - **Team bonus:** Palisade Wall và Stone / Fortified Wall rẻ hơn 50%.
 
 ## Unique Unit — Plumed Archer (Elite Plumed Archer)

@@ -8,7 +8,7 @@ import java.util.Set;
  */
 public enum UnitType {
     RAIDER("raider", "raider_spear", "minecraft:torch", "raider", Style.NONE, 19D, 0.28D, 0, 0D, 0F, 0F, 0x8B6B4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
-    CROSSBOWMAN("crossbowman", "crossbowman_crossbow", null, "crossbowman", Style.CROSSBOW, 18D, 0.27D, 50, 2.0D, 2.1F, 3F, 0x8FA82E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
+    PILLAGER("pillager", "pillager_crossbow", null, "pillager", Style.CROSSBOW, 18D, 0.27D, 50, 2.0D, 2.1F, 3F, 0x8FA82E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     // v679: Llama (Villager Stable, khạc nhổ tầm trung) và Camel Rider (Illager Stable, Vindicator cưỡi Camel)
     LLAMA("llama", "", null, "", Style.SPIT, 28D, 0.30D, 34, 3.0D, 1.1F, 5F, 0xC09E7D, 0x995F40, false, "", 0.9F, 1.87F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
     CAMEL_RIDER("camel_rider", "minecraft:iron_axe", null, "", Style.NONE, 42D, 0.31D, 0, 0D, 0F, 0F, 0xE0B060, 0x6A4A2A, false, "", 1.3F, 2.6F, 0, 0, 0F, 0F, 0F, "cavalry"),

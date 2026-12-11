@@ -3,7 +3,7 @@
   "category": "equipment",
   "ingredients": [
     {
-      "item": "aoe2weapons:crossbowman_crossbow"
+      "item": "aoe2weapons:pillager_crossbow"
     },
     {
       "item": "minecraft:iron_ingot"

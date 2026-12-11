@@ -3,7 +3,7 @@
 
 L_SWORD = "Militia -> Man-at-Arms -> Long Swordsman -> Two-Handed Swordsman -> Champion"
 L_SPEAR = "Spearman -> Pikeman -> Halberdier"
-L_ARCH = "Archer -> Crossbowman -> Arbalester"
+L_ARCH = "Archer -> Pillager -> Arbalester"
 L_SKIRM = "Skirmisher -> Elite Skirmisher"
 L_SCOUT = "Scout Cavalry -> Light Cavalry -> Hussar"
 L_KNIGHT = "Knight -> Cavalier -> Paladin"
@@ -62,7 +62,7 @@ INFO = {
                           "Cavalry, camels, elephants", "Swordsmen, archers, monks", "Fire Lancer -> Elite Fire Lancer"),
     "halberdier": ("The best anti-cavalry infantry. Very high bonus damage against mounted units and solid armor.", SP_S, SP_W, L_SPEAR),
     "archer": ("Basic ranged infantry. Fires arrows from a distance, but is fragile up close.", AR_S, AR_W, L_ARCH),
-    "crossbowman": ("Upgraded Archer. Faster, harder-hitting bolts and more health.", AR_S, AR_W, L_ARCH),
+    "pillager": ("Upgraded Archer. Faster, harder-hitting bolts and more health.", AR_S, AR_W, L_ARCH),
     "arbalester": ("The top foot archer: the most damage, range and health of its line.", AR_S, AR_W, L_ARCH),
     "skirmisher": ("Anti-archer infantry. Throws javelins with a big bonus against archers and spearmen. High pierce armor, but weak up close.",
                    "Archers, spearmen", "Cavalry, swordsmen, siege", L_SKIRM),
@@ -80,7 +80,7 @@ INFO = {
                         "Infantry", "Archers, cavalry", "Throwing Axeman -> Elite Throwing Axeman"),
     "elite_throwing_axeman": ("Upgraded Throwing Axeman with more health, damage and reach.",
                               "Infantry", "Archers, cavalry", "Throwing Axeman -> Elite Throwing Axeman"),
-    "chu_ko_nu": ("Chinese unique archer. A repeating crossbowman that looses three bolts per volley: great against massed infantry, weak at long range.",
+    "chu_ko_nu": ("Chinese unique archer. A repeating pillager that looses three bolts per volley: great against massed infantry, weak at long range.",
                   "Infantry, massed units", "Cavalry, skirmishers, siege", "Chu Ko Nu -> Elite Chu Ko Nu"),
     "elite_chu_ko_nu": ("Upgraded Chu Ko Nu with more health, damage and a faster volley.",
                         "Infantry, massed units", "Cavalry, skirmishers, siege", "Chu Ko Nu -> Elite Chu Ko Nu"),
@@ -198,7 +198,7 @@ SHORT = {
     "elite_fire_lancer": "Fire Lancer with more health and punch.",
     "halberdier": "Best anti-cavalry infantry.",
     "archer": "Basic ranged infantry, fragile up close.",
-    "crossbowman": "Archer with faster, harder bolts.",
+    "pillager": "Archer with faster, harder bolts.",
     "arbalester": "Top foot archer: most damage and range.",
     "skirmisher": "Anti-archer javelin thrower, high pierce armor.",
     "elite_skirmisher": "Skirmisher with more range, health, armor.",

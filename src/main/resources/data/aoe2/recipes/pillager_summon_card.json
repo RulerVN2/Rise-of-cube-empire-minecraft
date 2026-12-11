@@ -6,14 +6,14 @@
       "item": "minecraft:paper"
     },
     {
-      "item": "aoe2:crossbowman_crossbow"
+      "item": "aoe2:pillager_crossbow"
     },
     {
       "item": "minecraft:gold_nugget"
     }
   ],
   "result": {
-    "item": "aoe2:crossbowman_summon_card",
+    "item": "aoe2:pillager_summon_card",
     "count": 2
   }
 }

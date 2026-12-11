@@ -251,7 +251,7 @@ public class AiGameTests {
         sword.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "wrong mount pair");
         h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
-        h.assertTrue(AoeUnitEntity.mountPair("crossbowman", "battering_ram") && AoeUnitEntity.mountPair("summoner", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
+        h.assertTrue(AoeUnitEntity.mountPair("pillager", "battering_ram") && AoeUnitEntity.mountPair("summoner", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
                 && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker ride Ravager (RoN), no research needed");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "merged Spider Jockey is no longer trainable");
         sword.startRiding(spider, false);

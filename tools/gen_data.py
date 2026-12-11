@@ -206,17 +206,17 @@ def gen_recipes():
     R["halberdier_halberd"] = shapeless(["aoe2:pikeman_pike"] + ["minecraft:iron_ingot"] * 3,
                                         "aoe2:halberdier_halberd")
     # Castle Age - Archery Range
-    R["crossbowman_crossbow"] = shapeless(["minecraft:crossbow", "minecraft:iron_ingot", "minecraft:leather"],
-                                          "aoe2:crossbowman_crossbow")
+    R["pillager_crossbow"] = shapeless(["minecraft:crossbow", "minecraft:iron_ingot", "minecraft:leather"],
+                                          "aoe2:pillager_crossbow")
     R["elite_skirmisher_javelin"] = shapeless(["aoe2:skirmisher_javelin", "aoe2:skirmisher_javelin",
                                                "minecraft:iron_nugget"], "aoe2:elite_skirmisher_javelin", 2)
     R["cavalry_archer_bow"] = shapeless(["minecraft:bow", "minecraft:leather", "minecraft:feather"],
                                         "aoe2:cavalry_archer_bow")
-    R["mounted_crossbowman_crossbow"] = shapeless(["aoe2:crossbowman_crossbow", "minecraft:iron_ingot",
+    R["mounted_crossbowman_crossbow"] = shapeless(["aoe2:pillager_crossbow", "minecraft:iron_ingot",
                                                    "minecraft:iron_ingot", "minecraft:leather"],
                                                   "aoe2:mounted_crossbowman_crossbow")
     # Imperial Age - Archery Range
-    R["arbalester_crossbow"] = shapeless(["aoe2:crossbowman_crossbow", "minecraft:iron_ingot",
+    R["arbalester_crossbow"] = shapeless(["aoe2:pillager_crossbow", "minecraft:iron_ingot",
                                           "minecraft:iron_ingot", "minecraft:tripwire_hook"],
                                          "aoe2:arbalester_crossbow")
     R["longbowman_bow"] = shapeless(["aoe2:archer_bow", "minecraft:stick", "minecraft:string"], "aoe2:longbowman_bow")

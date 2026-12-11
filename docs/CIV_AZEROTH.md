@@ -6,7 +6,7 @@
 > Trạng thái từng mục: [CHỐT] người thiết kế đã đồng ý; [ĐỀ XUẤT] Claude đề xuất, chờ duyệt; số liệu đều chưa cân bằng trong game.
 
 ## 1. Tóm tắt
-Civ bộ binh giáp nặng và kỵ binh, mạnh nhờ rèn. Cơ chế riêng: **Great Forge + Rune Slots**. Yếu ở cung thủ (dừng ở Crossbowman) và kỵ binh nhẹ / kỵ binh cuối game (không Hussar, không Paladin).
+Civ bộ binh giáp nặng và kỵ binh, mạnh nhờ rèn. Cơ chế riêng: **Great Forge + Rune Slots**. Yếu ở cung thủ (dừng ở Pillager) và kỵ binh nhẹ / kỵ binh cuối game (không Hussar, không Paladin).
 
 ## 2. Công trình
 | Công trình | Lionforge | Ghi chú |
@@ -35,7 +35,7 @@ Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40,
 | | Imperial | Elite Ironclad | 44 | +1 giáp, +1 tấn công | nâng ở Great Forge |
 
 **Archery Range** — [CHỐT hướng, số liệu chờ duyệt]
-- Archer (Feudal) → Crossbowman (Castle), chuẩn. **Thiếu Arbalester, Cavalry Archer, Hand Cannoneer.**
+- Archer (Feudal) → Pillager (Castle), chuẩn. **Thiếu Arbalester, Cavalry Archer, Hand Cannoneer.**
 - **Hammerthrower → Elite Hammerthrower** (lùn ném búa, thay Skirmisher → Elite Skirmisher; chống cung thủ, giữ bonus vs cung thủ): Hammerthrower 20 máu, khoảng bắn 34, dmg 2,4, vận tốc đạn 1,5 (tầm ngắn hơn Skirmisher); Elite 25 máu, 28, dmg 3,0, vận tốc 1,6. Giá 25F 35W; Elite nâng ở Great Forge.
 
 **Lionhold Stable**
@@ -82,7 +82,7 @@ Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40,
 2. **Imperial — Lion Doctrine:** bộ binh và kỵ binh **+1 giáp tên** (giáp thường đã có từ thưởng civ). 700F 450G.
 
 ## 7. Điểm yếu (tóm tắt)
-Cung thủ dừng ở Crossbowman; không Scorpion / Heavy Scorpion; không Hussar / Paladin / Halberdier / Arbalester; Heated Shot, Bracer, Block Printing, Theocracy, Heresy thiếu; Ironclad chậm; quân đắt hơn chút.
+Cung thủ dừng ở Pillager; không Scorpion / Heavy Scorpion; không Hussar / Paladin / Halberdier / Arbalester; Heated Shot, Bracer, Block Printing, Theocracy, Heresy thiếu; Ironclad chậm; quân đắt hơn chút.
 
 ## 8. Còn phải quyết định / việc code sau
 - Duyệt tên civ "Lionforge" và tên đơn vị mới; duyệt số liệu từng đơn vị.

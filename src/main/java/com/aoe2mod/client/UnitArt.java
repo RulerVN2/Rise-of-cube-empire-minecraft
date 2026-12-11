@@ -63,7 +63,7 @@ public final class UnitArt {
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
         NOMAD.put("summoner", art("summoner", Frame.ILLAGER));
         NOMAD.put("windcaller", illager("illusioner"));          // v793: vanilla Illusioner
-        NOMAD.put("crossbowman", art("crossbowman", Frame.ILLAGER));
+        NOMAD.put("pillager", art("pillager", Frame.ILLAGER));
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
         NOMAD.put("monk", art("summoner", Frame.ILLAGER));
@@ -71,7 +71,7 @@ public final class UnitArt {
         VAN_HUMAN.put("swordman", villager("weaponsmith"));
         VAN_HUMAN.put("field_medic", villager("cleric"));
         VAN_NOMAD.put("axeman", illager("vindicator"));
-        VAN_NOMAD.put("crossbowman", illager("pillager"));
+        VAN_NOMAD.put("pillager", illager("pillager"));
         // v574: mọi lính Human / Nomad có khung vanilla tương ứng đều dùng texture vanilla
         VAN_HUMAN.put("militia", villager("mason"));
         VAN_HUMAN.put("man_at_arms", villager("weaponsmith"));

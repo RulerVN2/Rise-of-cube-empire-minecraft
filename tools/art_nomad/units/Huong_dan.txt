@@ -13,7 +13,7 @@ HORN UV (0,40), hộp 2×6×2, hai bên đầu.
 CAPE UV (0,52), hộp 10×16×1, gắn sau thân.
 TASSET UV (0,72), hộp 10×5×6, dùng làm túi/váy hông.
 Tọa độ UV trên tính theo atlas 64×96; nhân 2 khi đọc PNG128×192. Slot đã dùng được ghi trong CSV, slot khác trong suốt.
-PAULDRON của Crossbowman là lông xương màu ngà; Summoner có hai sừng xương. CREST của Musketeer chỉ là mào hộp trên đầu với họa tiết mũ; kiểu ba góc thật cần nhiều hộp, không có mặt tam giác trong bộ này. Vải rách biểu diễn bằng nét màu trên skin, không có mesh tưa dạng cong.
+PAULDRON của Pillager là lông xương màu ngà; Summoner có hai sừng xương. CREST của Musketeer chỉ là mào hộp trên đầu với họa tiết mũ; kiểu ba góc thật cần nhiều hộp, không có mặt tam giác trong bộ này. Vải rách biểu diễn bằng nét màu trên skin, không có mesh tưa dạng cong.
 CAPE có dải xám ngà rất hẹp ở mép để dùng màu đội; các texel đỏ/xanh trên phần còn lại là màu cố định. Cần mask hoặc tách mặt khi nhuộm extra, không tô toàn bộ part CAPE.
 
 Đơn vị cưỡi có skin ngựa vanilla64×64 và horse_armor64×64 riêng. Da/yên/thảm là màu phe cố định.

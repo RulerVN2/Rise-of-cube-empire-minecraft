@@ -37,7 +37,7 @@ public class BalanceGameTests {
         h.assertTrue(Balance.of("husk").pop() == 1 && Balance.of("skeleton_archer").pop() == 1, "regular Horde soldier takes 1 housing slot");
         h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "infantry cost: Horde < Nomad < Human");
         h.assertTrue(Balance.of("swordman").armor() > Balance.of("axeman").armor() && Balance.of("axeman").armor() >= Balance.of("husk").armor(), "infantry armor: Human > Nomad >= Horde");
-        h.assertTrue(Balance.of("raider").speed() > Balance.of("swordman").speed() && Balance.of("mounted_crossbowman").speed() > Balance.of("crossbowman").speed(), "Nomad is faster");
+        h.assertTrue(Balance.of("raider").speed() > Balance.of("swordman").speed() && Balance.of("mounted_crossbowman").speed() > Balance.of("pillager").speed(), "Nomad is faster");
         h.assertTrue(Balance.villagerGold("human") == 50 && Balance.villagerGold("nomad") == 50 && Balance.villagerGold("horde") == 50 && Balance.villagerGold("nether") == 50, "villager cost by faction");
         h.assertTrue(com.aoe2mod.tech.MilTech.cost("villager", java.util.Set.of(), "horde", 0)[2] == 50, "Zombie Worker must cost 50 gold when queued");
         h.succeed();
@@ -94,14 +94,14 @@ public class BalanceGameTests {
         });
     }
 
-    /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Crossbowman, giáp Vừa) đứng gần: khắc chế cơ bản. */
+    /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Pillager, giáp Vừa) đứng gần: khắc chế cơ bản. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)      // v543: bắt buộc lại sau khi sửa tầm đánh khi cưỡi ngựa
     public static void cavalryBeatsCrossbow(GameTestHelper h) {
         flat(h);
         clearDummies(h);
         UUID[] e = enemies(h, "cav");
         AoeUnitEntity cav = unit(h, UnitType.KNIGHT, e[0], 0, new BlockPos(4, 1, 12));
-        AoeUnitEntity xb = unit(h, UnitType.CROSSBOWMAN, e[1], 1, new BlockPos(16, 1, 12));
+        AoeUnitEntity xb = unit(h, UnitType.PILLAGER, e[1], 1, new BlockPos(16, 1, 12));
         StringBuilder log = new StringBuilder();
         h.onEachTick(() -> {
             if (h.getTick() % 40 != 0 || log.length() > 1400) return;
@@ -111,7 +111,7 @@ public class BalanceGameTests {
                     cav.getTarget() == null ? "-" : cav.getTarget() == xb ? "xb" : cav.getTarget().getType().toShortString(), cav.getNavigation().isDone() ? "done" : "go", xb.getHealth(), cav.meleeHits));
         });
         h.succeedWhen(() -> {
-            h.assertTrue(!xb.isAlive(), "Crossbowman is still alive (" + xb.getHealth() + "), Cavalry has " + cav.getHealth() + log);
+            h.assertTrue(!xb.isAlive(), "Pillager is still alive (" + xb.getHealth() + "), Cavalry has " + cav.getHealth() + log);
             h.assertTrue(cav.isAlive(), "Cavalry died first");
         });
     }
@@ -495,7 +495,7 @@ public class BalanceGameTests {
     public static void meleeHitMatchesTable(GameTestHelper h) {
         flat(h);
         UUID[] e = enemies(h, "hit");
-        String[][] pairs = {{"SWORDMAN", "HUSK"}, {"HUSK", "SWORDMAN"}, {"KNIGHT", "CROSSBOWMAN"}, {"AXEMAN", "ASHIGARU"}, {"ZOMBIE_BRUTE", "RAIDER"}};
+        String[][] pairs = {{"SWORDMAN", "HUSK"}, {"HUSK", "SWORDMAN"}, {"KNIGHT", "PILLAGER"}, {"AXEMAN", "ASHIGARU"}, {"ZOMBIE_BRUTE", "RAIDER"}};
         java.util.List<AoeUnitEntity[]> units = new java.util.ArrayList<>();
         int x = 3;
         for (String[] p : pairs) {

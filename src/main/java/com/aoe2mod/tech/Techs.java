@@ -131,9 +131,9 @@ public final class Techs {
         mil(AreaKind.SIEGE_WORKSHOP, "plague_cloud", 1, 0, 300, 250, 90, null);        // v850 (The Horde): Corpse Wagon shots leave a poison cloud that hurts only enemies
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 250, 375, 90, null);
         // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.
-        mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 200, 250, 80, null);      // Crossbowman + Mounted Crossbowman bắn nhanh hơn 15%
+        mil(AreaKind.BARRACKS, "quick_charge", 1, 0, 200, 250, 80, null);      // Pillager + Mounted Crossbowman bắn nhanh hơn 15%
         mil(AreaKind.BARRACKS, "maiming", 2, 0, 250, 375, 90, null);          // Axeman + Raider: đòn đánh làm chậm
-        mil(AreaKind.BARRACKS, "multishot", 2, 0, 375, 375, 100, "quick_charge");   // Crossbowman: bắn 3 mũi tên
+        mil(AreaKind.BARRACKS, "multishot", 2, 0, 375, 375, 100, "quick_charge");   // Pillager: bắn 3 mũi tên
         eco(AreaKind.TOWN_CENTER, "light_packs", 1, 0, 250, 250, 80, null);
         // Barracks (giá/thời gian đối chiếu aoe2techtree data.json)
         // Archery Range

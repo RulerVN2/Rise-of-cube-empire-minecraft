@@ -28,7 +28,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
             () -> Ingredient.of(Items.LEATHER)),
     PIKEMAN("pikeman", 12, new int[]{2, 4, 3, 2}, 10, SoundEvents.ARMOR_EQUIP_CHAIN, 0x1F8F7A,
             () -> Ingredient.of(Items.LEATHER)),
-    CROSSBOWMAN("crossbowman", 9, new int[]{1, 3, 3, 1}, 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0x8FA82E,
+    PILLAGER("pillager", 9, new int[]{1, 3, 3, 1}, 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0x8FA82E,
             () -> Ingredient.of(Items.LEATHER)),
     ARCHER("archer", 7, new int[]{1, 2, 2, 1}, 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0xD6B83A,
             () -> Ingredient.of(Items.LEATHER)),

@@ -72,9 +72,9 @@ public class ModItems {
     public static final RegistryObject<Item> ARCHER_BOW = ITEMS.register("archer_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(480), 1.25D));
     static { registerArmorSet("archer", ModArmorMaterials.ARCHER); }
-    public static final RegistryObject<Item> CROSSBOWMAN_CROSSBOW = ITEMS.register("crossbowman_crossbow",
+    public static final RegistryObject<Item> PILLAGER_CROSSBOW = ITEMS.register("pillager_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(520), 1.2D, 0));
-    static { registerArmorSet("crossbowman", ModArmorMaterials.CROSSBOWMAN); }
+    static { registerArmorSet("pillager", ModArmorMaterials.PILLAGER); }
     public static final RegistryObject<Item> SKIRMISHER_JAVELIN = ITEMS.register("skirmisher_javelin",
             () -> new JavelinItem(new Item.Properties().stacksTo(16), 2.2D, 2.2F, 12));
     static { registerShield("skirmisher_shield", ModArmorMaterials.SKIRMISHER, 220, WOOD); }

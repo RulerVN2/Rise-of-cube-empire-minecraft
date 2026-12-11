@@ -720,7 +720,7 @@ public class Aoe2GameTests {
     private static void arrowLine(GameTestHelper h, int shooterSlot, int blockerSlot) {
         floor(h);
         if (blockerSlot != shooterSlot) setStance(h, shooterSlot, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
-        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(3, 1, 12));
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.PILLAGER).get(), new BlockPos(3, 1, 12));
         archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(shooterSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         archer.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
         var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(7, 1, 12));
@@ -788,7 +788,7 @@ public class Aoe2GameTests {
     public static void latencyCavalry(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.KNIGHT, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
     @GameTest(template = EMPTY, timeoutTicks = 300)
-    public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.CROSSBOWMAN, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
+    public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.PILLAGER, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
 
     /** Lính đang giao chiến (có mục tiêu) nhận lệnh đi phải bỏ trận và rời đi ngay, không đứng đánh tới khi mục tiêu chết. */
@@ -901,7 +901,7 @@ public class Aoe2GameTests {
 
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
-    public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "crossbowman", 900); }
+    public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "pillager", 900); }
 
     /** Tháp / lâu đài bắn đơn vị địch trong tầm (AoE2: tên tháp chỉ trúng đơn vị, không đánh công trình). */
     private static com.aoe2mod.entity.AoeUnitEntity towerFoe(GameTestHelper h, int slot, BlockPos foe) {
@@ -922,7 +922,7 @@ public class Aoe2GameTests {
     /** v634: tháp CHỈ bắn khi có lính tầm xa bên trong (kiểu Reign of Nether). Mỗi test dùng cặp chủ riêng (slot, slot+1) để tháp của test khác không bắn nhầm. */
     private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, int slot) {
         var be = placeTower(h, b, at, slot);
-        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.CROSSBOWMAN).get(), new BlockPos(2, 1, 2));
+        var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.PILLAGER).get(), new BlockPos(2, 1, 2));
         archer.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), be, archer), "ranged soldier must be able to enter " + b);
         h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(be, 6.0D, false) == 1, "one ranged soldier = one arrow");
@@ -1049,7 +1049,7 @@ public class Aoe2GameTests {
         for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "shared tech must exist for both civs: " + t);
         for (String t : new String[]{"market", "caravan", "coinage", "banking", "guilds"}) h.assertTrue(!hu.has(t) && !no.has(t) && com.aoe2mod.tech.Techs.byId(t) == null, "Market was removed but still has " + t);
         java.util.Set<String> qc = java.util.Set.of("quick_charge");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "crossbowman", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge must give +15% crossbow fire rate");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "pillager", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge must give +15% crossbow fire rate");
         h.assertTrue(com.aoe2mod.tech.MilTech.total(qc, "axeman", java.util.Set.of("infantry")).rate() == 0.0D, "Quick Charge must not affect Axeman");
         for (String old : new String[]{"loom", "forging", "feudal_age", "imperial_age", "village_age", "kingdom_age", "raiders_camp_age", "warhorde_age", "rite_of_the_swarm", "rite_of_the_blight", "hellfire_age", "infernal_age"}) h.assertTrue(com.aoe2mod.tech.Techs.byId(old) == null, "old tech remains: " + old);
         java.util.Set<String> have = java.util.Set.of("sharpened_axes", "deep_picks", "heavy_satchels", "swift_legs");
@@ -1268,9 +1268,9 @@ public class Aoe2GameTests {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "bombard_cannon", "villager"})
             h.assertTrue(hu.has(id), "Human is missing " + id);
-        for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "crossbowman"})
+        for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "pillager"})
             h.assertTrue(!hu.has(id), "Human must not have " + id);
-        for (String id : new String[]{"axeman", "summoner", "raider", "crossbowman", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
+        for (String id : new String[]{"axeman", "summoner", "raider", "pillager", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
             h.assertTrue(no.has(id), "Nomad is missing " + id);
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "militia", "man_at_arms", "monk", "knight", "ashigaru"})
             h.assertTrue(!no.has(id), "Nomad must not have " + id);

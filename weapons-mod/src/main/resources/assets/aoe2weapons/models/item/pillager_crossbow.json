@@ -78,34 +78,34 @@
       "predicate": {
         "pulling": 1
       },
-      "model": "aoe2weapons:item/crossbowman_crossbow_pulling_0"
+      "model": "aoe2weapons:item/pillager_crossbow_pulling_0"
     },
     {
       "predicate": {
         "pulling": 1,
         "pull": 0.58
       },
-      "model": "aoe2weapons:item/crossbowman_crossbow_pulling_1"
+      "model": "aoe2weapons:item/pillager_crossbow_pulling_1"
     },
     {
       "predicate": {
         "pulling": 1,
         "pull": 1.0
       },
-      "model": "aoe2weapons:item/crossbowman_crossbow_pulling_2"
+      "model": "aoe2weapons:item/pillager_crossbow_pulling_2"
     },
     {
       "predicate": {
         "charged": 1
       },
-      "model": "aoe2weapons:item/crossbowman_crossbow_arrow"
+      "model": "aoe2weapons:item/pillager_crossbow_arrow"
     },
     {
       "predicate": {
         "charged": 1,
         "firework": 1
       },
-      "model": "aoe2weapons:item/crossbowman_crossbow_firework"
+      "model": "aoe2weapons:item/pillager_crossbow_firework"
     }
   ]
 }

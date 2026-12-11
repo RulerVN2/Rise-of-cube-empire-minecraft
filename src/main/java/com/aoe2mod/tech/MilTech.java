@@ -40,7 +40,7 @@ public final class MilTech {
     public static final double DRILL_HP = 12.0D;
     /** Quick Charge (Nomad): nỏ bắn nhanh hơn 15% (RoN: -0,25s nạp). */
     public static final double QUICK_CHARGE_RATE = 0.15D;
-    /** Multishot (Nomad): Crossbowman bắn 3 mũi, hai mũi phụ gây 60% sát thương. Maiming (Nomad): đòn đánh làm chậm 3 giây. */
+    /** Multishot (Nomad): Pillager bắn 3 mũi, hai mũi phụ gây 60% sát thương. Maiming (Nomad): đòn đánh làm chậm 3 giây. */
     public static final double MULTISHOT_SIDE_DAMAGE = 0.6D;
     public static final int MAIMING_TICKS = 60;
 
@@ -161,7 +161,7 @@ public final class MilTech {
         if (militiaLine(unit) && t.contains("gambesons")) armor += 1.0D;
         if (unit.equals("militia") && t.contains("drill_training")) { hp += DRILL_HP; armor += 1.0D; meleeArmor += 1.0D; }   // Drill Training (Villager, Governor Center)
         if (inf && t.contains("squires")) speed += 0.10D;
-        if ((unit.equals("crossbowman") || mountedCrossbow(unit)) && t.contains("quick_charge")) rate += QUICK_CHARGE_RATE;   // Quick Charge (Nomad)
+        if ((unit.equals("pillager") || mountedCrossbow(unit)) && t.contains("quick_charge")) rate += QUICK_CHARGE_RATE;   // Quick Charge (Nomad)
         if ((foot || ca) && t.contains("thumb_ring")) { rate += 0.18D; acc += 0.5D; }
         if (ca && t.contains("parthian_tactics")) { armor += 2.0D; meleeArmor += 1.0D; }    // AoE2: +1 giáp cận chiến, +2 giáp xuyên
         if (cav && t.contains("beast_plating")) { armor += 1.0D; meleeArmor += 1.0D; }       // Beast Plating (Nomad): ngựa +1 giáp

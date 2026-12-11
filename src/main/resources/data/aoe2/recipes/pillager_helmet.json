@@ -2,9 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "PSP",
-    "PPP"
+    "PPP",
+    "P S"
   ],
   "key": {
     "P": {
@@ -15,6 +14,6 @@
     }
   },
   "result": {
-    "item": "aoe2:crossbowman_chestplate"
+    "item": "aoe2:pillager_helmet"
   }
 }

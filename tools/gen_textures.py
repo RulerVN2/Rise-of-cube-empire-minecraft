@@ -324,7 +324,7 @@ def helmet_icon(style):
         for p in ((7, 6), (8, 6)):
             c.px_o(p, BRONZE)
         c.mod([(x, 10) for x in range(1, 15)], 0.8)
-    elif style == "coif":                  # Crossbowman: mũ trùm xích + mũ vải độn
+    elif style == "coif":                  # Pillager: mũ trùm xích + mũ vải độn
         coif = (dome() | rect(2, 9, 13, 12)) - rect(5, 9, 10, 12)
         c.mail(coif)
         c.tint({p for p in dome() if p[1] <= 5})
@@ -2033,7 +2033,7 @@ def doll_view(layers, color, view):
     return D
 
 
-def build_preview(path, hero=("crossbowman", "elite_skirmisher", "cavalry_archer", "mounted_crossbowman")):
+def build_preview(path, hero=("pillager", "elite_skirmisher", "cavalry_archer", "mounted_crossbowman")):
     BG = (74, 78, 88, 255)
     sets = {s["id"]: (s, make_set(s)) for s in SETS}
     DYES = [0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
@@ -2088,13 +2088,13 @@ def build_preview(path, hero=("crossbowman", "elite_skirmisher", "cavalry_archer
 
     d.text((10, y), "No: nghi / keo 1-2-3 / len ten / phao (Crossbow roi Cranequin)  -  Cung: nghi / keo 1-2-3 (Archer roi Composite)", fill=(240, 240, 245))
     y += 16
-    for sid in ("crossbowman", "mounted_crossbowman"):
+    for sid in ("pillager", "mounted_crossbowman"):
         x = 10
         for name, img in sets[sid][1]["weapon"].items():
             x += paste_scaled(img, (x, y), 5) + 6
         x += 20
         y2 = y
-        if sid == "crossbowman":
+        if sid == "pillager":
             for sid2 in ("archer", "cavalry_archer"):
                 for name, img in sets[sid2][1]["weapon"].items():
                     x += paste_scaled(img, (x, y2), 3) + 4
@@ -2298,7 +2298,7 @@ def build_preview_archery(path):
         return im.width + 6
 
     y = 8
-    for sid in ("arbalester", "heavy_cavalry_archer", "hand_cannoneer", "crossbowman", "cavalry_archer"):
+    for sid in ("arbalester", "heavy_cavalry_archer", "hand_cannoneer", "pillager", "cavalry_archer"):
         s, m = sets[sid]
         d.text((10, y), f"{s['building']} - {s['age']}: {s['id']}", fill=(240, 240, 245))
         x = 10

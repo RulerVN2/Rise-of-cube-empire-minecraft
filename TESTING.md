@@ -46,7 +46,7 @@ Spawn eggs and summon cards are in the creative tab. A unit belongs to the neare
 /summon aoe2:knight ~2 ~ ~           # spawns with a horse
 /execute as @p at @s run summon aoe2:mangudai ~3 ~ ~
 ```
-All unit ids: militia, man_at_arms, spearman, long_swordsman, pikeman, archer, longbowman, elite_longbowman, throwing_axeman, elite_throwing_axeman, cataphract, elite_cataphract, mangudai, elite_mangudai, skirmisher, scout_cavalry, crossbowman, elite_skirmisher, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, two_handed_swordsman, champion, halberdier, arbalester, heavy_cavalry_archer, hand_cannoneer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
+All unit ids: militia, man_at_arms, spearman, long_swordsman, pikeman, archer, longbowman, elite_longbowman, throwing_axeman, elite_throwing_axeman, cataphract, elite_cataphract, mangudai, elite_mangudai, skirmisher, scout_cavalry, pillager, elite_skirmisher, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, two_handed_swordsman, champion, halberdier, arbalester, heavy_cavalry_archer, hand_cannoneer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
 Mounted (spawn with a horse): cataphract, elite_cataphract, mangudai, elite_mangudai, scout_cavalry, cavalry_archer, mounted_crossbowman, knight, camel_rider, steppe_lancer, heavy_cavalry_archer, paladin, hussar, heavy_camel_rider, elite_steppe_lancer
 
 Spawn many at once:
@@ -198,7 +198,7 @@ Ba "bản vẽ" công trình mới (item `barracks`, `archery_range`, `stable`; 
 
 **Nâng cấp lính** (nút "Upgrade: ..." trong bảng Barracks/Archery Range/Stable, xếp chung hàng đợi với lính):
 - Barracks: Militia→Man-at-Arms (Feudal)→Long Swordsman (Castle)→Two-Handed→Champion (Imperial); Spearman→Pikeman (Castle)→Halberdier (Imperial).
-- Archery Range: Archer→Crossbowman (Castle)→Arbalester (Imperial); Skirmisher→Elite Skirmisher (Castle); Cavalry Archer→Heavy Cavalry Archer (Imperial).
+- Archery Range: Archer→Pillager (Castle)→Arbalester (Imperial); Skirmisher→Elite Skirmisher (Castle); Cavalry Archer→Heavy Cavalry Archer (Imperial).
 - Stable: Scout→Light Cavalry (Castle)→Hussar (Imperial); Knight→Cavalier→Paladin (Imperial); Camel Rider→Heavy Camel Rider (Imperial).
 1. Nghiên cứu xong: mọi lính cũ của bạn đang nạp trong world ĐỔI thành đời mới ngay (giữ vị trí, lệnh, thế đứng, % máu, tên; kỵ binh đổi ngựa). Lính mới huấn luyện ra là đời mới; nút huấn luyện hiện tên đời mới.
 2. Lính ở chunk chưa nạp lúc nghiên cứu: được đổi khi chunk nạp lại (và thẻ/trứng triệu hồi của người đã có nâng cấp cũng ra đời mới).
@@ -615,7 +615,7 @@ Thuần hình ảnh, chỉ phía client, chỉ khi camera RTS bật (`client/Fog
 
 ## v116 (UNTESTED) — Oil Smithy thành đơn vị hỗ trợ
 - Thay thiết kế v115: dầu KHÔNG gây sát thương nữa. Bình dầu rơi chỉ "đánh dấu" kẻ địch trong vùng nổ 4,2 block trong 12 giây (hạt nhỏ giọt tối màu trên người để nhận biết).
-- Kẻ địch đang dính dầu bị foot archer (Archer, Crossbowman, Arbalester, Longbowman...) hoặc Trebuchet của phe mình bắn trúng thì chịu +50% sát thương và cháy 4 giây (chỉ kẻ địch bị đốt; mỗi lần đánh dấu kích hoạt một lần). Mangonel, Scorpion, tháp, kỵ cung... KHÔNG được tăng. Cận chiến không tính.
+- Kẻ địch đang dính dầu bị foot archer (Archer, Pillager, Arbalester, Longbowman...) hoặc Trebuchet của phe mình bắn trúng thì chịu +50% sát thương và cháy 4 giây (chỉ kẻ địch bị đốt; mỗi lần đánh dấu kích hoạt một lần). Mangonel, Scorpion, tháp, kỵ cung... KHÔNG được tăng. Cận chiến không tính.
 - Không đánh công trình (không tự tìm công trình để bắn). Tầm 16 block (tối thiểu 3). Giá hạ còn 100W 75G, 35s. Không làm chậm kẻ địch.
 - Code mới: event/OilEvents.java (bảng đánh dấu theo UUID trên server, LivingHurtEvent + hạt). Dấu không lưu khi tắt game.
 - Cần thử: tăng sát thương đúng cho Trebuchet (đá nổ đi qua `thrown(boulder, shooter)`) và cung thủ; không đốt quân bạn; Oil Smithy không tự lao vào công trình; dầu không làm cháy cây / nhà.
@@ -897,7 +897,7 @@ Các thay đổi v159 (WaterGuard) vẫn CHƯA được compile.
 Menu xây dựng (nút Build khi chọn dân làng, và lưới xây khi chỉ chọn dân làng): hai tab Civil / Military được gộp thành MỘT nút "<> Military" / "<> Civil" (nhãn là trang sẽ chuyển tới). Bấm để đổi qua lại; chú thích cho biết trang đang xem. Nút chiếm đúng chỗ hai tab cũ.
 
 ## v164 — UNTESTED (chưa biên dịch, chưa chạy)
-- **Tư thế cung thủ**: bỏ tư thế "tay giơ ngang" lúc nghỉ → dùng tư thế cầm vật của vanilla (tay buông tự nhiên, hơi thở nhẹ). Khi giao chiến: cung = BOW_AND_ARROW (tay trái kéo dây, rung nhẹ), nỏ = CROSSBOW_HOLD (hai tay nâng nỏ). Kiểm tra: Archer, Crossbowman, Chu Ko Nu, Mangudai (trên ngựa) — nghỉ, đi bộ, bắn.
+- **Tư thế cung thủ**: bỏ tư thế "tay giơ ngang" lúc nghỉ → dùng tư thế cầm vật của vanilla (tay buông tự nhiên, hơi thở nhẹ). Khi giao chiến: cung = BOW_AND_ARROW (tay trái kéo dây, rung nhẹ), nỏ = CROSSBOW_HOLD (hai tay nâng nỏ). Kiểm tra: Archer, Pillager, Chu Ko Nu, Mangudai (trên ngựa) — nghỉ, đi bộ, bắn.
 - **Watch Tower / Guard Tower** thiết kế lại: chân 9x9 (trước là 7x7), thân tròn, ban công, mái nón, cờ. Kiểm tra: đặt công trình, kích thước nền, cửa ra vào, không đè lên công trình khác.
 - **Menu xây ẩn công trình cũ**: Watch Tower ẩn sau khi nghiên cứu Guard Tower; Guard Tower ẩn sau Keep; Stone Wall ẩn sau Fortified Wall (công trình đã xây vẫn còn).
 - **Fortified Wall** (mới): tech University "Fortified Wall" (200F 100W, 50s, Castle... Feudal Age) mở công trình Fortified Wall (HP 3000, giáp 12/12 — số tự đặt, chưa đối chiếu DE). Kiểm tra: tech xuất hiện ở University, sau nghiên cứu thì Fortified Wall có trong tab Military, Stone Wall biến mất; đặt tường liền mạch, cổng nối được; icon + lang.
@@ -992,7 +992,7 @@ Menu xây dựng (nút Build khi chọn dân làng, và lưới xây khi chỉ c
 - AoeUnitModel: for BOW / LONGBOW / CROSSBOW units holding a bow/crossbow, the arms now use pure vanilla poses (no custom blending): bow = BOW_AND_ARROW while aggressive/using, else ITEM; crossbow = CROSSBOW_CHARGE while loading, CROSSBOW_HOLD when loaded or aggressive, else ITEM. Javelin/axe/cannon units keep the old custom aim blend.
 - UnitRangedAttackGoal: units now really "use" the item like vanilla mobs: bow draws for ~20 ticks (startUsingItem) then releases and fires; crossbow loads ~20 ticks (charged bolt shown via setCharged), is held loaded ~6 ticks, then fires and unloads. Goal stops/loses target -> string released.
 - ClientModEvents: pull/pulling/charged/firework item predicates now registered for EVERY aoe2 BowItem/CrossbowItem (before: only some; Chu Ko Nu and Mangudai crossbows/bows were missing for crossbows).
-- Check: archers on foot and on horse (cavalry archer, mangudai), crossbowman, arbalester, Chu Ko Nu (3-bolt volley: only first shot's visual), mounted crossbowman; bow texture changes while drawing; no weird head/arm poses; no arrow spam/desync; units still fire with the same interval.
+- Check: archers on foot and on horse (cavalry archer, mangudai), pillager, arbalester, Chu Ko Nu (3-bolt volley: only first shot's visual), mounted crossbowman; bow texture changes while drawing; no weird head/arm poses; no arrow spam/desync; units still fire with the same interval.
 
 ## v182 — Units acquire targets behind buildings (UNTESTED, uncompiled)
 - AoeUnitEntity target goals #4 (Enemy mobs, e.g. Dummy Target) and #5 (diplomatic enemies): `mustSee` true -> false. With mustSee=true vanilla requires line of sight to pick AND keep a target (drops it after 3 s unseen), so targets behind buildings/trees were ignored or abandoned. Range is unchanged (FOLLOW_RANGE 32).
@@ -1289,8 +1289,8 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - Check in game: the Archer icon is readable in the Archery Range menu.
 - NOT compiled or run in the sandbox.
 
-## v236 - Crossbowman icon (UNTESTED)
-- New `tools/art_override/portrait_crossbowman.png`, crop in `CROP_FRAC`, light beige-grey background (the armor is near-black); regenerated `textures/gui/unit/crossbowman.png`.
+## v236 - Pillager icon (UNTESTED)
+- New `tools/art_override/portrait_pillager.png`, crop in `CROP_FRAC`, light beige-grey background (the armor is near-black); regenerated `textures/gui/unit/pillager.png`.
 - Check in game: the icon is readable in the Archery Range menu.
 - NOT compiled or run in the sandbox.
 
@@ -1389,7 +1389,7 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - NOT compiled or run in the sandbox.
 
 ## v253 - Archery Range batch 1 from Gemini, 128 px icons (UNTESTED)
-- New: archer (bow + 3 pulling frames), skirmisher and elite_skirmisher (javelin + shield), plus 4 armor icons and worn layers for archer, skirmisher, elite_skirmisher, crossbowman, arbalester. Item icons are now 128x128 (8-px blocks, all uniform). Crossbow weapon frames were NOT replaced (user: old ones are fine). Portraits not installed.
+- New: archer (bow + 3 pulling frames), skirmisher and elite_skirmisher (javelin + shield), plus 4 armor icons and worn layers for archer, skirmisher, elite_skirmisher, pillager, arbalester. Item icons are now 128x128 (8-px blocks, all uniform). Crossbow weapon frames were NOT replaced (user: old ones are fine). Portraits not installed.
 - Check: 128-px items look right in the inventory and in hand (the 3D model uses the same texture; bow pulling frames switch while drawing); no mip/atlas warnings in the log.
 - NOT compiled or run in the sandbox.
 
@@ -1444,8 +1444,8 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 - New `portrait_highlander.png` (transparent PNG from the user), `CROP_FRAC["highlander"] = (0.12, 0, 0.88, 0.56)`: head, torso, sword hilt and round shield.
 - NOT compiled or run in the sandbox.
 
-## v266 - Crossbowman icon with the crossbow in front (UNTESTED)
-- `portrait_crossbowman.png` edited from the user's image: the crossbow slung behind the back was erased and a new pixel-art crossbow (wood stock, steel prod, string, bolt; drawn on a 128 grid) is held across the chest, with the left glove drawn over it. `CROP_FRAC["crossbowman"] = (0.20, 0.04, 0.85, 0.68)`; removed from the light-background list (dark background shows the helmet and crossbow better).
+## v266 - Pillager icon with the crossbow in front (UNTESTED)
+- `portrait_pillager.png` edited from the user's image: the crossbow slung behind the back was erased and a new pixel-art crossbow (wood stock, steel prod, string, bolt; drawn on a 128 grid) is held across the chest, with the left glove drawn over it. `CROP_FRAC["pillager"] = (0.20, 0.04, 0.85, 0.68)`; removed from the light-background list (dark background shows the helmet and crossbow better).
 - Check: the 32x32 icon shows a helmeted face and a diagonal crossbow across the body.
 - NOT compiled or run in the sandbox.
 
@@ -1584,8 +1584,8 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
 ## v294 - Spearman and Halberdier icons (UNTESTED, not compiled)
 - New art for Spearman and Halberdier. Pikeman still old/unchanged.
 
-## v295 - Crossbowman icon (UNTESTED, not compiled)
-- New art for Crossbowman only (Archer, Arbalester unchanged).
+## v295 - Pillager icon (UNTESTED, not compiled)
+- New art for Pillager only (Archer, Arbalester unchanged).
 
 ## v296 - Smoke Bomber icon (UNTESTED, not compiled)
 - New art for the Mongol Smoke Bomber only.
@@ -1855,9 +1855,9 @@ Cần thử: icon đọc được ở bảng huấn luyện; nhận ra lính áo
   Check: send a Scout far away, select it there: green square + HP bar; hover other units far from the base.
 
 ## v358 - New crossbow art (Gemini) + own weapon for Heavy Mounted Crossbowman (UNTESTED)
-- New 40x40 pixel art (scaled to 80x80) for `crossbowman_crossbow` and `mounted_crossbowman_crossbow`, 5 frames each (idle, 3 draw stages, loaded); the firework frame was derived by script (red rocket along the bolt). Sources in `tools/art_override/`.
+- New 40x40 pixel art (scaled to 80x80) for `pillager_crossbow` and `mounted_crossbowman_crossbow`, 5 frames each (idle, 3 draw stages, loaded); the firework frame was derived by script (red rocket along the bolt). Sources in `tools/art_override/`.
 - Heavy Mounted Crossbowman now has its OWN item `heavy_mounted_crossbowman_crossbow` (before it shared the Mounted one): `ModItems` registration, `tools/gen_heavy_xbow.py` (models, base textures, lang, recipe; added to `build_all.py`), `aoe2_sets.py` weapon id. Recipe: Mounted crossbow + 3 iron ingots. Summon card recipe now uses the new crossbow.
-- Check: Crossbowman / Mounted / Heavy Mounted show the new weapon in hand, the draw/loaded frames change while shooting, the firework frame looks OK, no "missing model" in the log, Heavy Mounted still spawns and shoots.
+- Check: Pillager / Mounted / Heavy Mounted show the new weapon in hand, the draw/loaded frames change while shooting, the firework frame looks OK, no "missing model" in the log, Heavy Mounted still spawns and shoots.
 
 ## v359 - New Arbalester crossbow art (Gemini) (UNTESTED)
 - `arbalester_crossbow` + `_pulling_0/1/2` + `_arrow` + `_firework` from the new sheet (40x40, scaled to 80x80; the sheet was smooth art, so it was box-downscaled and re-quantized to 32 colours, not grid-snapped). Firework frame derived by script. Sources in `tools/art_override/`.
@@ -2009,8 +2009,8 @@ Cần bản đồ có nước sâu (>= 2 block, rộng >= 5 block); Arabia khôn
 - Longship / Elite Longship: mũi tên chính +4,5 / +5,5 sát thương lên tàu, mỗi mũi phụ +1,0 (AoE2 +9 / +11, thang mod x0,5); bắn công trình +3,5 / +4,0 (AoE2 +7 / +8). Kiểm tra: bầy Longship hạ Galleon nhanh rõ so với Galleon cùng số lượng; bắn công trình ven bờ có đáng kể không (cần thử cân bằng).
 
 ## v423 (UNTESTED) — cân bằng lại dàn cung Bắc Âu
-Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuyên +1/+2 quá mạnh (thắng 100%) nên bỏ. Chỉ số mới: Norse Bowman 18hp, dmg 1.8, bắn 40 tick; Hird Bowman 19hp, 1.8, 50 tick; Marksman of the Hird 23hp, 1.9, 36 tick. Giáp xuyên 0 cả ba. Kỳ vọng: ngang Archer/Crossbowman/Arbalester (~50–60%), Bogsveigar (+0,5) tạo lợi thế rõ.
-- Kiểm: đấu 10v10 Norse vs Archer, Hird vs Crossbowman, Marksman vs Arbalester; thử có/không Bogsveigar.
+Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuyên +1/+2 quá mạnh (thắng 100%) nên bỏ. Chỉ số mới: Norse Bowman 18hp, dmg 1.8, bắn 40 tick; Hird Bowman 19hp, 1.8, 50 tick; Marksman of the Hird 23hp, 1.9, 36 tick. Giáp xuyên 0 cả ba. Kỳ vọng: ngang Archer/Pillager/Arbalester (~50–60%), Bogsveigar (+0,5) tạo lợi thế rõ.
+- Kiểm: đấu 10v10 Norse vs Archer, Hird vs Pillager, Marksman vs Arbalester; thử có/không Bogsveigar.
 
 ## v424 (UNTESTED) — khiên cung thủ Bắc Âu + chân dung bộ binh rìu
 - Norse Bowman / Hird Bowman / Marksman of the Hird nay cầm khiên tay trái (item *_shield + overlay, chỉ là trang trí, không đổi chỉ số). Kiểm: khiên hiện đúng trên lính, cung vẫn kéo/bắn bình thường.
@@ -2345,8 +2345,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chỉ kiểm: game chạy bình thường, không đổi gì cho Human.
 
 ## v513 — Thêm civ Nomad + sửa nơi huấn luyện (CHƯA CHẠY TRONG GAME)
-- Bảng chọn civ giờ có 2 civ: Human và Nomad (icon Crossbowman). Nomad dùng bộ block `_nomad` (lều, trại, tháp) khi chủ chọn civ này.
-- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (hand_cannoneer) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Crossbowman và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
+- Bảng chọn civ giờ có 2 civ: Human và Nomad (icon Pillager). Nomad dùng bộ block `_nomad` (lều, trại, tháp) khi chủ chọn civ này.
+- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (hand_cannoneer) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Pillager và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
 - Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (hand_cannoneer), Field Medic (monk).
 - Mẫu Nomad thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn và việc công trình hoàn thành.
 
@@ -2379,9 +2379,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Kiểm: menu xây không còn Castle; University có thêm Sappers / Conscription / Spies; tháp vẫn bắn.
 
 ## v521 — Vòng D: gỡ đơn vị và công thành cũ (CHƯA CHẠY TRONG GAME)
-- Xóa 72 đơn vị / công thành của civ AoE2 cũ khỏi `UnitType` (còn 17: militia, man_at_arms, long_swordsman, raider, crossbowman, mounted_crossbowman, knight, cavalier, paladin, monk, ashigaru, hand_cannoneer, battering_ram, capped_ram, mangonel, onager, bombard_cannon), công thức huấn luyện, nâng cấp, thẻ triệu hồi, trứng, icon, skin, lang. Vật phẩm vũ khí / giáp của chúng (ModItems) và mod vũ khí GIỮ NGUYÊN, sẽ xử lý sau.
+- Xóa 72 đơn vị / công thành của civ AoE2 cũ khỏi `UnitType` (còn 17: militia, man_at_arms, long_swordsman, raider, pillager, mounted_crossbowman, knight, cavalier, paladin, monk, ashigaru, hand_cannoneer, battering_ram, capped_ram, mangonel, onager, bombard_cannon), công thức huấn luyện, nâng cấp, thẻ triệu hồi, trứng, icon, skin, lang. Vật phẩm vũ khí / giáp của chúng (ModItems) và mod vũ khí GIỮ NGUYÊN, sẽ xử lý sau.
 - Mỗi người chơi bắt đầu với 1 Knight (Human) hoặc Mounted Crossbowman (Nomad) thay cho Scout Cavalry.
-- Test: bỏ test archer / skirmisher / fire lancer; test dùng Hirdman / Archer nay dùng Militia / Crossbowman.
+- Test: bỏ test archer / skirmisher / fire lancer; test dùng Hirdman / Archer nay dùng Militia / Pillager.
 - Kiểm: bắt đầu ván, xem lính khởi đầu; Barracks / Stable / Siege Workshop huấn luyện bình thường; mở cây công nghệ civ.
 
 ## v522 — Dọn mã chết hải quân (CHƯA CHẠY TRONG GAME)
@@ -2428,7 +2428,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v530 — Icon đầu đơn vị Human và Nomad do GPT vẽ (CHƯA CHẠY TRONG GAME)
 - Nhận bộ Human_Units và Nomad_Units của GPT (15 icon đầu 32×32, skin, giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider). Mọi tệp gốc lưu ở `tools/art_human/units/` và `tools/art_nomad/units/`.
-- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Crossbowman, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
+- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, hand_cannoneer = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Pillager, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
 - CHƯA dùng: skin, lớp giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider, vũ khí cầm tay. Lý do: renderer hiện vẽ lính bằng model Zombie, skin Villager / Illager của GPT dùng UV khác, cần model riêng cho từng mob gốc; và texture giáp / skin đang đặt theo id đơn vị cũ, dùng chung giữa hai civ.
 - Kiểm: icon đầu rõ ở 16×16 trong bảng huấn luyện, bảng cây công nghệ và bảng chọn civ; civ nào hiện đúng đầu civ đó.
 
@@ -2438,7 +2438,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v532 — Skin mới của Human và Nomad trên mob thật (CHƯA CHẠY TRONG GAME, nhiều rủi ro hiển thị)
 - Phe của lính và dân làng nay được đồng bộ xuống client (trường mới `DATA_CIV`).
-- Nomad: Axeman (militia / man_at_arms), Crossbowman, Mounted Crossbowman, Raider, Summoner (monk) vẽ trên khung Pillager vanilla (ghép từ khung đã nướng, ẩn tay khoanh), skin `textures/entity/unit/art/<tên>_skin.png`. Slave (dân làng Nomad) và Human (Swordsman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Worker) vẽ trên khung Villager vanilla với hai tay thẳng 4×8×4 do mod thêm.
+- Nomad: Axeman (militia / man_at_arms), Pillager, Mounted Crossbowman, Raider, Summoner (monk) vẽ trên khung Pillager vanilla (ghép từ khung đã nướng, ẩn tay khoanh), skin `textures/entity/unit/art/<tên>_skin.png`. Slave (dân làng Nomad) và Human (Swordsman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Worker) vẽ trên khung Villager vanilla với hai tay thẳng 4×8×4 do mod thêm.
 - Đơn vị có skin mới thì TẮT giáp cũ và khối riêng cũ (skin mới đã gồm trang phục). Đơn vị chưa có bản vẽ (kể cả Rhino Ram, Cannon, Iron Golem) giữ nguyên.
 - Nếu ghép khung lỗi thì mod ghi log `[aoe2] không ghép được khung ...` và dùng skin cũ, không sập game.
 - CHƯA làm: lớp giáp 128×64, khối riêng (vai, sừng, áo choàng...), model Cannon, yên Rhino Ram, giáo Raider, vũ khí cầm tay mới, ngựa mới cho đơn vị cưỡi.
@@ -2487,7 +2487,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Test mới `noFoodCosts`.
 
 ## v539 — Giá lính kiểu Warcraft 3 + chỗ ở theo đơn vị (CHƯA CHẠY TRONG GAME)
-- Giá chủ yếu bằng vàng, ít gỗ, theo bảng Warcraft 3 (Human ~ Liên Minh; Nomad tham chiếu Night Elf theo vai trò; The Horde rẻ hơn một chút): dân 75 vàng; Swordman / Axeman 135 vàng; Musketeer 205v 30g; Rocket Soldier 180v 70g; Cavalry 245v 60g; Field Medic 135v 10g; Cannon 195v 60g; Iron Golem 280v 70g; Crossbowman 130v 10g; Raider 145v 20g; Mounted Crossbowman 145v 60g; Summoner 135v 20g; Rhino Ram 255v 80g; Mounted Catapult 200v 70g; Husk 115v; Skeleton Archer 115v 10g; Zombie Brute 230v 50g.
+- Giá chủ yếu bằng vàng, ít gỗ, theo bảng Warcraft 3 (Human ~ Liên Minh; Nomad tham chiếu Night Elf theo vai trò; The Horde rẻ hơn một chút): dân 75 vàng; Swordman / Axeman 135 vàng; Musketeer 205v 30g; Rocket Soldier 180v 70g; Cavalry 245v 60g; Field Medic 135v 10g; Cannon 195v 60g; Iron Golem 280v 70g; Pillager 130v 10g; Raider 145v 20g; Mounted Crossbowman 145v 60g; Summoner 135v 20g; Rhino Ram 255v 80g; Mounted Catapult 200v 70g; Husk 115v; Skeleton Archer 115v 10g; Zombie Brute 230v 50g.
 - Chỗ ở (như Food của Warcraft 3): dân 1, bộ binh / cung / hỗ trợ 2, súng / kỵ xạ / máy bắn 3, kỵ binh / Iron Golem / Rhino Ram / Zombie Brute 4 (`unit/UnitPop`). Town Center cho 12 chỗ, nhà 8 chỗ.
 - Cannon trước đây cần Age 3 (không tồn tại) nên không luyện được: nay Age 2. Mounted Crossbowman Age 1.
 - Máy (AI) chia dân nhiều vàng hơn gỗ (khoảng 60/40).
@@ -2513,13 +2513,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Swamp Nest luyện: Slime (95 vàng, chết tách 3 Slime nhỏ không tính chỗ ở), Spider (110v 10g, nhanh), Cave Spider (120v 20g, Age 2, mỗi đòn gây độc 3 giây), Creeper (140v 30g, Age 2, áp sát lính / công trình địch thì châm ngòi 1,5 giây rồi nổ: đòn Công thành lan 3,5 block, đánh mạnh công trình, không nổ quân mình).
 - Renderer mới `MonsterUnitRenderer`: khung Slime / Nhện / Creeper vanilla + skin GPT + vòng màu đội dưới chân; Creeper phồng lên khi châm ngòi.
 - Witch: giới hạn 5 Witch tính theo cả cụm mỏ; máy đặt Witch ở thế Phòng thủ khi đứng hút vàng.
-- Test mới: Slime tách, Creeper nổ, Cave Spider gây độc, một đòn thật đúng bảng sát thương. Hai trận tay đôi (Cavalry vs Crossbowman, Husk vs Swordman) chuyển sang "không bắt buộc" vì phụ thuộc đường đi; kết quả vẫn ghi trong log CI.
+- Test mới: Slime tách, Creeper nổ, Cave Spider gây độc, một đòn thật đúng bảng sát thương. Hai trận tay đôi (Cavalry vs Pillager, Husk vs Swordman) chuyển sang "không bắt buộc" vì phụ thuộc đường đi; kết quả vẫn ghi trong log CI.
 - Kiểm trong game: luyện từng con ở Swamp Nest, xem hình (Slime 2 lớp, Nhện đúng hướng, Creeper phồng), cho Creeper lao vào nhà địch.
 
 ## v543 — Sửa kỵ binh + cân bằng lại (CHƯA CHẠY TRONG GAME)
 - Sửa lỗi kỵ binh không chém được: tầm đánh cận chiến tính theo thân ngựa và chênh độ cao khi cưỡi.
 - Lính đánh lính không còn khung miễn sát thương 0,5 giây (nhiều lính vây một mục tiêu đều gây đủ sát thương).
-- Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Crossbowman, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
+- Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Pillager, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
 
 ## v547 — Barracks Human mới (CHƯA CHẠY TRONG GAME)
@@ -2541,7 +2541,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Kỵ binh (Cavalry) đã tự chém khi địch vào tầm (sửa ở v544).
 
 ## v544 — The Horde: Corpse Wagon V2 (CHƯA CHẠY TRONG GAME)
-- v543 đã xanh: Cavalry nay thắng Crossbowman trong trận tay đôi thật (lỗi tầm đánh khi cưỡi ngựa đã hết).
+- v543 đã xanh: Cavalry nay thắng Pillager trong trận tay đôi thật (lỗi tầm đánh khi cưỡi ngựa đã hết).
 - Nhập model Corpse Wagon V2 của GPT: `tools/gen_corpse_wagon.py` -> `client/CorpseWagon.java` (103 cube / 23 part, kích thước lẻ giữ nguyên, xoay X/Y/Z đủ, y-up -> ModelPart: pivot -y, cube -(y+h), đổi dấu góc X/Z). Texture riêng `textures/entity/corpse_wagon.png` 128x216.
 - base đứng yên nên các con trực tiếp của base (swing, recoil, cloth_flag, wheel_l/r, rope, spike_0..4, lantern) được đưa lên gốc; cargo_head_0..7 vẫn dưới recoil, rock vẫn dưới swing.
 - Hoạt ảnh nối vào SiegeModel: gàu nghỉ 0,32 rad, quật 1,65 rad lúc ném (theo xung đòn sẵn có), đầu zombie trong gàu ẩn lúc ném, thùng giật lùi 0,7 px; bánh quay theo quãng đường; cờ nhuộm màu đội.
@@ -2588,7 +2588,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v555 — Gỡ đơn vị cũ, vũ khí vanilla, skin mới từ concept (CHƯA CHẠY TRONG GAME)
 - Gỡ: bỏ các công nghệ nâng cấp Man-at-Arms, Long Swordsman, Cavalier, Paladin, Capped Ram, Onager; bỏ trứng và thẻ triệu hồi của Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager. Các id này còn trong mã nội bộ (GameTest dùng Militia, tag "monk" của Field Medic / Summoner) nhưng người chơi không gặp được.
 - Vũ khí vanilla: Swordman, Knight, Cavalier: iron_sword + khiên; Axeman: iron_axe (bỏ khiên); Raider: stone_sword + đuốc (torch) tay trái. Cung / nỏ vẫn dùng vật phẩm riêng của mod vì có hệ số sát thương riêng.
-- Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Crossbowman, Raider, Summoner, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
+- Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Pillager, Raider, Summoner, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
 - Chưa làm: skin quái (Husk, Skeleton Archer, Zombie Brute, Zombie Worker, Creeper, Spider, Cave Spider, Slime), Witch, Iron Golem, ngựa và các máy công thành. Map Builder không thay đổi.
 
 ## v556 — 7 công trình The Horde bản nâng cấp (CHƯA CHẠY TRONG GAME)
@@ -2619,15 +2619,15 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - `hordeFactionIsConsistent` kiểm 15 mẫu Horde với số khối mới. Map Builder không thay đổi.
 
 ## v561 — Thử nghiệm texture vanilla thay skin riêng (CHƯA CHẠY TRONG GAME)
-- Bốn đơn vị dùng texture vanilla: Swordman (Human) = Villager + nghề weaponsmith, Field Medic (Human) = Villager + cleric, Axeman (Nomad) = Vindicator, Crossbowman (Nomad) = Pillager. Lớp nghề là texture vanilla trong suốt vẽ chồng lên `villager.png` (`ProfessionOverlayLayer`).
+- Bốn đơn vị dùng texture vanilla: Swordman (Human) = Villager + nghề weaponsmith, Field Medic (Human) = Villager + cleric, Axeman (Nomad) = Vindicator, Pillager (Nomad) = Pillager. Lớp nghề là texture vanilla trong suốt vẽ chồng lên `villager.png` (`ProfessionOverlayLayer`).
 - Tuỳ chọn client `vanillaUnitTrial` (config/aoe2-client.toml, mặc định true): đặt false để quay về skin riêng, so sánh hai bản trong game. Màu đội vẫn do TeamBandLayer và khiên nhuộm.
 - Chưa kiểm: lớp mũ (hat) của Villager với texture nghề, vị trí tay cầm vũ khí trên khung Villager, khả năng phân biệt từ camera RTS. Map Builder không thay đổi.
 
 ## v562 — Phù phép kiểu Reign of Nether cho Nomad (CHƯA CHẠY TRONG GAME)
 - RoN có hai cơ chế: nghiên cứu một lần cho cả người chơi, và phù phép trả phí cho từng lính ở Library (changelog 1.0.7). Mod này đã có kiểu nghiên cứu một lần ở công trình, nên ba phù phép mới của RoN được làm thành công nghệ Barracks của Nomad (không làm bảng phù phép từng lính).
-- Sharpness (+1 sát thương) đã có sẵn là Honed Axes (+1 cận chiến), nên không thêm. Mới: Quick Charge (nỏ + nỏ cưỡi ngựa bắn nhanh hơn 15%, Feudal, 75 gỗ 100 vàng, 40s), Maiming (Axeman, Raider làm chậm 3 giây khi đánh trúng, Castle, 100 gỗ 150 vàng, 45s), Multishot (cần Quick Charge, Crossbowman bắn 3 mũi, hai mũi phụ 60% sát thương, Castle, 150 gỗ 150 vàng, 50s).
+- Sharpness (+1 sát thương) đã có sẵn là Honed Axes (+1 cận chiến), nên không thêm. Mới: Quick Charge (nỏ + nỏ cưỡi ngựa bắn nhanh hơn 15%, Feudal, 75 gỗ 100 vàng, 40s), Maiming (Axeman, Raider làm chậm 3 giây khi đánh trúng, Castle, 100 gỗ 150 vàng, 45s), Multishot (cần Quick Charge, Pillager bắn 3 mũi, hai mũi phụ 60% sát thương, Castle, 150 gỗ 150 vàng, 50s).
 - Human không có ba công nghệ này (thêm vào NOMAD_ONLY, sinh lại Civ.java bằng `tools/gen_civs.py`). Giá RoN (25 gỗ 40 quặng ...) rẻ hơn nhiều so với thang giá của mod, nên đặt theo giá công nghệ Blacksmith (~100 vàng).
-- Cân bằng chưa thử trong game: Multishot nhân 2,2 lần sát thương tối đa mỗi loạt nếu cả 3 mũi trúng (1 + 0,6 + 0,6), cộng Quick Charge nhanh 15% có thể quá mạnh cho Crossbowman. Cần xem lại sau khi thử. Map Builder không thay đổi.
+- Cân bằng chưa thử trong game: Multishot nhân 2,2 lần sát thương tối đa mỗi loạt nếu cả 3 mũi trúng (1 + 0,6 + 0,6), cộng Quick Charge nhanh 15% có thể quá mạnh cho Pillager. Cần xem lại sau khi thử. Map Builder không thay đổi.
 
 ## v563 — 16 công trình làm lại (CHƯA CHẠY TRONG GAME)
 - Nhập `Rise_of_Cubic_Empire_Rework_16_Full_39` (bộ 39 đầy đủ, 16 mẫu dựng lại theo prompt làm lại): Tent Nomad, Witch Hut và Swamp Nest Horde, Keep Human, và bốn công trình quân sự (Barracks, Stable, Blacksmith, War Workshop / Siege) của cả ba phe. Khung `Building` không đổi so với v560.
@@ -2746,7 +2746,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mọi model nỏ của lính (`*_crossbow*.json`) đổi texture sang `minecraft:item/crossbow_*` (tham chiếu, không sao chép). Musketeer (ashigaru) đã dùng `mm_musket` của MusketMod từ v577 (kiểm tra file, chưa kiểm trong game). Map Builder không thay đổi.
 
 ## v587 — Giọng mob vanilla cho từng quân, Slime nhảy khi di chuyển (CHƯA CHẠY TRONG GAME)
-- `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Crossbowman, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Summoner), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
+- `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Pillager, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Summoner), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
 - Slime / Slime nhỏ: `MonsterUnitRenderer.scale` nhún nhảy theo vận tốc đi (nén lúc chạm đất, giãn khi bật lên); chỉ là hiệu ứng vẽ, hitbox không đổi.
 - Animation đi bộ của các khung vanilla (Villager / Illager / Zombie / Skeleton / Witch / Spider...) đã là animation vanilla từ v574-v582; không có animation nào khác của RoN được sao chép (RoN dùng chính mob vanilla). Map Builder không thay đổi.
 
@@ -2931,8 +2931,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v634
 - Tháp theo kiểu Reign of Nether: tháp KHÔNG tự bắn, chỉ bắn khi có lính tầm xa garrison bên trong (tối đa 5, mỗi lính tầm xa bên trong = 1 mũi tên, tối đa 5 mũi; dân làng KHÔNG tính ở tháp, vẫn tính ở Town Center). Tháp trống hoặc chỉ có dân làng thì vô hại, nên không còn trò đẩy tháp sát nhà đối phương.
 - Mỗi phe chỉ còn một tháp: Villager (human), Illager (nomad), Horde = Watch Tower (Horde được thêm Watch Tower, vốn chưa có); Nether = Dark Tower. Guard Tower và Keep bị bỏ khỏi Human / Nomad, xoá hai tech University guard_tower và keep. Watch Tower tăng máu lên 1500 (giáp 2 / 8) vì là tháp duy nhất, đạn 6 sát thương.
-- Test mới: watchTowerShootsEnemy / darkTowerShootsEnemy (có Crossbowman), emptyTowerHoldsFire, emptyDarkTowerHoldsFire, villagerOnlyTowerHoldsFire, singleTowerPerCiv. Mẫu khối (enum Building, template) của Guard Tower / Keep còn trong mã nhưng không phe nào xây được. Chưa chạy trong game.
-- v634 (sửa): CI đầu fail vì công thức "DPS / sát thương mũi tên" làm 1 Crossbowman (DPS 2,2) ra 0 mũi tên với sát thương 6. Tháp giờ tính MỖI lính tầm xa = 1 mũi (Garrison.extraArrows withVillagers=false); Town Center giữ công thức DPS cũ. Test tháp dùng cặp chủ riêng (slot 30..39) để tháp của test khác không bắn nhầm.
+- Test mới: watchTowerShootsEnemy / darkTowerShootsEnemy (có Pillager), emptyTowerHoldsFire, emptyDarkTowerHoldsFire, villagerOnlyTowerHoldsFire, singleTowerPerCiv. Mẫu khối (enum Building, template) của Guard Tower / Keep còn trong mã nhưng không phe nào xây được. Chưa chạy trong game.
+- v634 (sửa): CI đầu fail vì công thức "DPS / sát thương mũi tên" làm 1 Pillager (DPS 2,2) ra 0 mũi tên với sát thương 6. Tháp giờ tính MỖI lính tầm xa = 1 mũi (Garrison.extraArrows withVillagers=false); Town Center giữ công thức DPS cũ. Test tháp dùng cặp chủ riêng (slot 30..39) để tháp của test khác không bắn nhầm.
 - v634 (sửa 2): archerShootsAirUnit từng dựa vào việc test tháp cũ đặt Stance ENEMY cho slot 1 / 2; test tháp giờ dùng slot riêng nên test này tự đặt stance.
 - v634 (sửa 3): archerShootsAirUnit / cavalryBeatsCrossbow nhạy với bố cục các test chạy song song (cung thủ bỏ mục tiêu để đuổi DummyTarget của test bên cạnh). Test mới của v634 (darkTowerShootsEnemy, 3 test tháp trống, singleTowerPerCiv) chạy ở batch riêng "v634_towers" để không làm xê dịch bố cục batch mặc định.
 - v634 (sửa 4): archerShootsAirUnit dùng stance DEFENSIVE (giữ mục tiêu Gyrodyne được chỉ định) thay vì AGGRESSIVE, vì AGGRESSIVE làm cung thủ chạy đi bắn DummyTarget của test bên cạnh (chẩn đoán CI: target=DummyTarget, khoảng cách 12,3).
@@ -3165,8 +3165,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Spider Jockey: Skeleton nâng lên 0,23 block so với v729; chân dung Phantom cúi mũi 35° để không còn là một vạch. Cả hai chỉ là ước lượng, chưa xem trong game.
 
 ## v741 — Pillager / Evoker cưỡi Ravager (RoN MountGoal)
-- Crossbowman (Pillager) và Evoker cưỡi được Ravager / Armored Ravager / Siege Ram như lính cưỡi Spider / Hoglin: chuột phải vào Ravager, người cưỡi HIỆN trên lưng thú (khác kiểu "ngồi trong xe" ẩn của bộ binh và dân làng, vẫn giữ). Không cần nghiên cứu. Độ cao chỗ ngồi = ridingOffset Ravager 2,1 - 0,6.
-- Chưa chạy trong game. Thử: chọn Crossbowman + chuột phải vào Ravager; chọn Vindicator + chuột phải vào Ravager (vẫn lên xe ẩn như cũ). Hoglin: chưa tìm ra nguyên nhân rider biến mất, cần ảnh / log lúc xảy ra.
+- Pillager (Pillager) và Evoker cưỡi được Ravager / Armored Ravager / Siege Ram như lính cưỡi Spider / Hoglin: chuột phải vào Ravager, người cưỡi HIỆN trên lưng thú (khác kiểu "ngồi trong xe" ẩn của bộ binh và dân làng, vẫn giữ). Không cần nghiên cứu. Độ cao chỗ ngồi = ridingOffset Ravager 2,1 - 0,6.
+- Chưa chạy trong game. Thử: chọn Pillager + chuột phải vào Ravager; chọn Vindicator + chuột phải vào Ravager (vẫn lên xe ẩn như cũ). Hoglin: chưa tìm ra nguyên nhân rider biến mất, cần ảnh / log lúc xảy ra.
 
 ## v742 — Vạch đỏ đánh dấu mép vực trong camera RTS
 - `CliffMarker`: quét cột bề mặt trong 48 block quanh tiêu điểm camera (mỗi 0,5 giây), vẽ vạch đỏ mảnh dọc mép chỗ đất đổ xuống từ 4 block trở lên (nơi lính đi qua sẽ rơi). Bỏ qua công trình và cột nhọn như thân cây.
@@ -3782,3 +3782,6 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v864 - Balance duels (real fights)
 `BalanceDuelTests`: 16 optional duels, equal cost (800 gold+wood per side), abilities run for real. Each test logs one `BALANCE|...` line (winner, survivors, hp left) in the CI log; they are not required, so they never block the build. They only run in the manual workflow "Balance duels" (env AOE2_BALANCE=1): `gh workflow run balance.yml`, then read the "Kết quả trận" step.
+
+## v865 - Crossbowman renamed to Pillager (RoN name)
+Unit id, entity, items (pillager_crossbow, armor, summon card, spawn egg), textures, recipes and lang all use `pillager` now. Mounted Crossbowman (Provoker) keeps its id. Old saves with `aoe2:crossbowman` will not load that unit.

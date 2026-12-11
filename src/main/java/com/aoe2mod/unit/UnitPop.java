@@ -13,7 +13,7 @@ public final class UnitPop {
         return switch (id) {
             case "villager", "trade_cart" -> 1;
             case "summoner" -> 3;
-            case "swordman", "axeman", "raider", "crossbowman", "field_medic", "zombie", "husk", "skeleton_archer", "militia", "man_at_arms", "monk" -> 2;
+            case "swordman", "axeman", "raider", "pillager", "field_medic", "zombie", "husk", "skeleton_archer", "militia", "man_at_arms", "monk" -> 2;
             case "ashigaru", "hand_cannoneer", "bombard_cannon", "mounted_crossbowman", "mangonel" -> 3;
             case "knight", "cavalier", "paladin", "iron_golem", "battering_ram", "capped_ram", "zombie_brute" -> 4;
             default -> 1;

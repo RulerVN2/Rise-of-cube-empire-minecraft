@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Nỏ của Crossbowman / Mounted Crossbowman: mũi tên mạnh hơn nỏ thường,
+ * Nỏ của Pillager / Mounted Crossbowman: mũi tên mạnh hơn nỏ thường,
  * và có thể có thời gian "hồi" sau mỗi phát bắn (Mounted Crossbowman bắn chậm nhưng đau).
  */
 public class UnitCrossbowItem extends CrossbowItem implements RangedBoost {

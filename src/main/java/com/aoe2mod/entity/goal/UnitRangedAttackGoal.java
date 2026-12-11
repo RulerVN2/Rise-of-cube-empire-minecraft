@@ -178,7 +178,7 @@ public class UnitRangedAttackGoal extends Goal {
     private void shoot(LivingEntity target) {
         if (flame()) { com.aoe2mod.event.RonTechEvents.flame(unit, target); return; }          // v827: Lava Tank: fire cone instead of a projectile
         if (shotgun()) { shootShotgun(target); return; }
-        int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : type.id.equals("crossbowman") && unit.ownerHasTech("multishot") ? 3 : 1;                  // Chu Ko Nu: 3 mũi tên mỗi loạt
+        int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : type.id.equals("pillager") && unit.ownerHasTech("multishot") ? 3 : 1;                  // Chu Ko Nu: 3 mũi tên mỗi loạt
         for (int n = 0; n < volley; n++) shootOne(target, n);
     }
 
@@ -237,7 +237,7 @@ public class UnitRangedAttackGoal extends Goal {
         } else {
             proj = new com.aoe2mod.entity.UnitArrow(unit.level(), unit);
             proj.setBaseDamage(n > 0 && type.tags.contains("ship_longship") ? 0.5D
-                    : n > 0 && type.id.equals("crossbowman") ? (type.projDamage + unit.getSmithProj()) * com.aoe2mod.tech.MilTech.MULTISHOT_SIDE_DAMAGE
+                    : n > 0 && type.id.equals("pillager") ? (type.projDamage + unit.getSmithProj()) * com.aoe2mod.tech.MilTech.MULTISHOT_SIDE_DAMAGE
                     : type.projDamage + unit.getSmithProj());             // cung/nỏ còn được nhân hệ số ở CombatEvents; Longship: 3 mũi phụ chỉ gây sát thương tối thiểu
             // v125: bỏ knockback của đạn đại bác (lính không bị hất lùi)
         }
