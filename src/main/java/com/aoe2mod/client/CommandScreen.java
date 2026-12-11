@@ -2003,6 +2003,10 @@ public class CommandScreen extends Screen {
         if (p instanceof AoeUnitEntity)
             out.add(texBtn(ronIcon("sword"), 32, GLFW.GLFW_KEY_A, ronTips("attack"), "attack".equals(leftAction), () -> setLeftAction("attack"), null));
         if (worker) {
+            out.add(texBtn(ronIcon("shovel"), 32, GLFW.GLFW_KEY_B, List.of(Component.translatable("gui.aoe2.ron.build").withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.translatable("gui.aoe2.ron.build.tip").withStyle(net.minecraft.ChatFormatting.GRAY),
+                    Component.translatable("gui.aoe2.ron.build.auto").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)),
+                    "build".equals(leftAction), () -> setLeftAction("build"), () -> send(ModNetwork.GroupOrder.AUTOREPAIR, BlockPos.ZERO, -1)));
             var res = ((VillagerUnit) p).getProfession().resource;
             String ic = res == com.aoe2mod.economy.ResourceType.WOOD ? "axe" : res == com.aoe2mod.economy.ResourceType.GOLD ? "pickaxe" : "no_gather";
             Component rn = Component.translatable(res == com.aoe2mod.economy.ResourceType.WOOD ? "gui.aoe2.ron.res.wood"
@@ -2052,11 +2056,7 @@ public class CommandScreen extends Screen {
                 out.add(new RonBtn(null, null, 0, null, bd, i < BUILD_KEYS.length ? BUILD_KEYS[i] : 0, tip, RtsPlacement.building == bd,
                         lock.isEmpty(), 0F, poor, () -> startBuilding(bd), null));
             }
-            if (com.aoe2mod.economy.FarmPlots.ENABLED)
-                out.add(new RonBtn(null, null, 0, "farm", null, 0, List.of(Component.translatable("gui.aoe2.panel.farm").withStyle(net.minecraft.ChatFormatting.GOLD),
-                        Component.translatable("gui.aoe2.command.farm_tip").withStyle(net.minecraft.ChatFormatting.GRAY)), RtsPlacement.farm, true, 0F, false, this::buildFarm, null));
-            out.add(itemBtn(new ItemStack(com.aoe2mod.registry.ModItems.MILITIA_MACE.get()), 0, panelTips("militia"), false, () -> send(ModNetwork.GroupOrder.MILITIA, BlockPos.ZERO, -1)));
-            out.add(itemBtn(new ItemStack(Items.IRON_PICKAXE), 0, panelTips("backtowork"), false, () -> send(ModNetwork.GroupOrder.BACK_TO_WORK, BlockPos.ZERO, -1)));
+            // v881: RoN has only the faction building buttons here (no Farm / Militia / Back to Work cells); Call to Arms (V) covers militia
             return out;
         }
         int[] ids = SELECTED.stream().mapToInt(Integer::intValue).toArray();
@@ -2158,7 +2158,6 @@ public class CommandScreen extends Screen {
         if (key == GLFW.GLFW_KEY_J) { selectIdle(); return true; }
         if (key == GLFW.GLFW_KEY_K) { selectArmy(); return true; }
         if (SELECTED.isEmpty() || builtForBuilding) return false;
-        if (key == GLFW.GLFW_KEY_B && selectedHasVillager()) { setLeftAction("build"); return true; }   // v879: no shovel button; B still starts Build/Repair (right-click on a site works too)
         if (key == GLFW.GLFW_KEY_D && selectedHasVillager()) { send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1); return true; }
         for (RonBtn b : abilityButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
         for (RonBtn b : actionButtons()) if (b.key() == key && b.left() != null) { b.left().run(); return true; }
