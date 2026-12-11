@@ -14,7 +14,7 @@ Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus t�
 # HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
 HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper', 'corpse_wagon']
 HUMAN_ONLY = ['swordman', 'field_medic', 'iron_golem']      # id riêng của Human (Iron Golem thêm sau)
-NOMAD_ONLY = ['axeman', 'summoner', 'quick_charge', 'multishot', 'maiming']   # v562: phù phép kiểu RoN (công nghệ Barracks của Nomad)
+NOMAD_ONLY = ['axeman', 'evoker', 'quick_charge', 'multishot', 'maiming']   # v562: phù phép kiểu RoN (công nghệ Barracks của Nomad)
 OLD_SHARED = ['militia', 'man_at_arms', 'long_swordsman', 'monk', 'market', 'caravan', 'coinage', 'banking', 'guilds']   # v565: Market bỏ   # id cũ dùng chung: không phe nào còn dùng
 HORDE_SHARED = ['town_center', 'house', 'lumber_camp', 'mill', 'barracks', 'stable', 'blacksmith', 'university', 'siege_workshop', 'villager']
 HORDE_HAS = HORDE_ONLY + HORDE_SHARED
@@ -36,7 +36,7 @@ CIVS = [
                    "Kỵ binh và Quân Y hỗ trợ tuyến đầu",
                    "Đại bác Bombard và Người Sắt công thành (Người Sắt sắp có)"]),
     # Phe Nomad (Pillager). Tạm dùng id đơn vị cũ làm chỗ giữ: militia/man_at_arms = Axeman, pillager = Pillager,
-    # mounted_crossbowman, monk = Summoner, raider = Raider, battering_ram/capped_ram = Rhino Ram, mangonel/onager = Mounted Catapult. Đổi tên/id ở bước cuối.
+    # mounted_crossbowman, monk = Evoker, raider = Raider, battering_ram/capped_ram = Rhino Ram, mangonel/onager = Mounted Catapult. Đổi tên/id ở bước cuối.
     dict(id="nomad", en="Nomad", vi="Du Mục", color=0xA4503F, unique_en="Rhino Ram", unique_vi="Tê Giác Công Thành",
          player=[],
          units=[],

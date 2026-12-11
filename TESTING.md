@@ -2346,13 +2346,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v513 — Thêm civ Nomad + sửa nơi huấn luyện (CHƯA CHẠY TRONG GAME)
 - Bảng chọn civ giờ có 2 civ: Human và Nomad (icon Pillager). Nomad dùng bộ block `_nomad` (lều, trại, tháp) khi chủ chọn civ này.
-- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (rocket_soldier) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Pillager và Summoner (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
+- Sửa lỗi ở v509: Musketeer (ashigaru) và Rocket Soldier (rocket_soldier) trước chỉ huấn luyện ở Archery Range mà Human không có; nay huấn luyện ở Barracks (cùng Field Medic = monk). Nomad: Pillager và Evoker (monk) ở Barracks, kỵ nỏ ở Stable (Beast Pen), Rhino Ram = battering_ram ở Siege Workshop (tạm, thiết kế là Beast Pen).
 - Đơn vị và tên vẫn là id cũ (tạm). Kiểm: chọn Nomad, đặt Town Center / House xem bộ lều, vào Barracks / Stable xem danh sách huấn luyện; chọn Human xem Barracks có Musketeer (ashigaru), Rocket Soldier (rocket_soldier), Field Medic (monk).
 - Mẫu Nomad thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn và việc công trình hoàn thành.
 
 ## v514 — Icon vanilla cho vũ khí + công nghệ Human/Nomad (CHƯA CHẠY TRONG GAME)
 - Công nghệ Human/Nomad trong bảng công nghệ, hàng đợi và cây công nghệ giờ vẽ bằng vật phẩm vanilla (đồng hồ, kiếm/rìu sắt, giáp, khiên, thuốc súng, TNT, xe mỏ...) thay cho PNG tự vẽ; công nghệ không có ánh xạ vẫn dùng PNG cũ. Ánh xạ nằm ở `client/VanillaIcons.java`.
-- Vũ khí Nomad ánh xạ sẵn: rìu sắt, nỏ, đinh ba (giáo Raider), đuốc, cuốc sắt (Slave), Totem bất tử (Summoner), đá cuội (Mounted Catapult). Đã xóa 7 texture `item/nomad_*.png` vì dùng vanilla. Icon đơn vị, kỹ năng, công trình giữ bản vẽ riêng.
+- Vũ khí Nomad ánh xạ sẵn: rìu sắt, nỏ, đinh ba (giáo Raider), đuốc, cuốc sắt (Slave), Totem bất tử (Evoker), đá cuội (Mounted Catapult). Đã xóa 7 texture `item/nomad_*.png` vì dùng vanilla. Icon đơn vị, kỹ năng, công trình giữ bản vẽ riêng.
 - Kiểm: mở bảng công nghệ ở Town Center / Blacksmith xem icon là vật phẩm vanilla, rõ nét ở cả ô 16 và 32 px; xem cây công nghệ civ.
 
 ## v515 — Icon dân số là bánh mì (CHƯA CHẠY TRONG GAME)
@@ -2363,7 +2363,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mẫu thấp hơn chiều cao `Building`: chú ý thanh tiến độ xây, vùng chặn, hoàn thành. Chưa kiểm hành lang 2 block, cầu thang tháp, block có trạng thái (chuông, vạc, lồng đèn) sau khi đặt.
 
 ## v517 — Lớp 1: đổi tên / mô tả đơn vị đang dùng cho Human và Nomad (CHƯA CHẠY TRONG GAME)
-- Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Summoner" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
+- Tên mới (id giữ nguyên): long_swordsman = Swordsman, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, knight = Horseman, cavalier = Cavalry, bombard_cannon = Cannon, battering_ram = Rhino Ram, capped_ram = Armored Rhino Ram, mangonel = Mounted Catapult, onager = Heavy Mounted Catapult, monk = "Field Medic / Evoker" (id dùng chung hai civ, tên tách theo civ sẽ làm khi đổi id). Bỏ chuỗi nâng cấp và mô tả nhắc civ AoE2 cũ (Japanese, Vikings).
 - Kiểm: vào danh sách huấn luyện Barracks/Stable/Siege Workshop xem tên + mô tả.
 
 ## v518 — Vòng A: gỡ Archery Range, Monastery, Xenon Hospital, Bombard Tower (CHƯA CHẠY TRONG GAME)
@@ -2428,7 +2428,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v530 — Icon đầu đơn vị Human và Nomad do GPT vẽ (CHƯA CHẠY TRONG GAME)
 - Nhận bộ Human_Units và Nomad_Units của GPT (15 icon đầu 32×32, skin, giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider). Mọi tệp gốc lưu ở `tools/art_human/units/` và `tools/art_nomad/units/`.
-- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Summoner, battering_ram / capped_ram = Rhino Ram, cộng Pillager, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
+- Mới dùng: icon đầu `textures/gui/unit_head/<tên>_head.png`. Ánh xạ tạm theo civ: Human militia / man_at_arms / long_swordsman = Swordsman, knight / cavalier / paladin = Cavalry, villager = Worker, ashigaru = Musketeer, rocket_soldier = Rocket Soldier, monk = Field Medic, bombard_cannon = Cannon. Nomad militia / man_at_arms = Axeman, villager = Slave, monk = Evoker, battering_ram / capped_ram = Rhino Ram, cộng Pillager, Mounted Crossbowman, Raider. Mangonel / Onager vẫn dùng mặt ngựa + huy hiệu cũ.
 - CHƯA dùng: skin, lớp giáp, khối riêng, model Cannon / yên Rhino Ram / giáo Raider, vũ khí cầm tay. Lý do: renderer hiện vẽ lính bằng model Zombie, skin Villager / Illager của GPT dùng UV khác, cần model riêng cho từng mob gốc; và texture giáp / skin đang đặt theo id đơn vị cũ, dùng chung giữa hai civ.
 - Kiểm: icon đầu rõ ở 16×16 trong bảng huấn luyện, bảng cây công nghệ và bảng chọn civ; civ nào hiện đúng đầu civ đó.
 
@@ -2438,7 +2438,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v532 — Skin mới của Human và Nomad trên mob thật (CHƯA CHẠY TRONG GAME, nhiều rủi ro hiển thị)
 - Phe của lính và dân làng nay được đồng bộ xuống client (trường mới `DATA_CIV`).
-- Nomad: Axeman (militia / man_at_arms), Pillager, Mounted Crossbowman, Raider, Summoner (monk) vẽ trên khung Pillager vanilla (ghép từ khung đã nướng, ẩn tay khoanh), skin `textures/entity/unit/art/<tên>_skin.png`. Slave (dân làng Nomad) và Human (Swordsman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Worker) vẽ trên khung Villager vanilla với hai tay thẳng 4×8×4 do mod thêm.
+- Nomad: Axeman (militia / man_at_arms), Pillager, Mounted Crossbowman, Raider, Evoker (monk) vẽ trên khung Pillager vanilla (ghép từ khung đã nướng, ẩn tay khoanh), skin `textures/entity/unit/art/<tên>_skin.png`. Slave (dân làng Nomad) và Human (Swordsman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Worker) vẽ trên khung Villager vanilla với hai tay thẳng 4×8×4 do mod thêm.
 - Đơn vị có skin mới thì TẮT giáp cũ và khối riêng cũ (skin mới đã gồm trang phục). Đơn vị chưa có bản vẽ (kể cả Rhino Ram, Cannon, Iron Golem) giữ nguyên.
 - Nếu ghép khung lỗi thì mod ghi log `[aoe2] không ghép được khung ...` và dùng skin cũ, không sập game.
 - CHƯA làm: lớp giáp 128×64, khối riêng (vai, sừng, áo choàng...), model Cannon, yên Rhino Ram, giáo Raider, vũ khí cầm tay mới, ngựa mới cho đơn vị cưỡi.
@@ -2460,9 +2460,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Kiểm trong game: chọn civ The Horde, xây Bone Pit / Crypt, huấn luyện 3 lính, xem skin không bị méo, cung thủ bắn được, vũ khí cầm đúng tay.
 
 ## v535 — Human / Nomad: đội hình riêng theo phe + Iron Golem (CHƯA CHẠY TRONG GAME)
-- Id riêng theo phe: Human có `swordman` (chỉ 1 loại kiếm sĩ, bỏ Militia / Man-at-Arms / Long Swordsman), `field_medic`, Cavalry (= `knight`, bỏ Cavalier / Paladin); Nomad có `axeman`, `summoner`. Id cũ `militia`, `man_at_arms`, `long_swordsman`, `monk` không phe nào còn dùng (giữ cho test và mod vũ khí).
+- Id riêng theo phe: Human có `swordman` (chỉ 1 loại kiếm sĩ, bỏ Militia / Man-at-Arms / Long Swordsman), `field_medic`, Cavalry (= `knight`, bỏ Cavalier / Paladin); Nomad có `axeman`, `evoker`. Id cũ `militia`, `man_at_arms`, `long_swordsman`, `monk` không phe nào còn dùng (giữ cho test và mod vũ khí).
 - Iron Golem (Human, War Workshop, 180 gỗ 120 vàng, Age 2): 120 máu, to 1,4 x 2,7, đòn 9 sát thương, vẽ bằng khung Iron Golem vanilla với skin 128x128 của gói GPT. Chưa có kỹ năng đặc biệt.
-- Test mới `humanNomadRosters`. Kiểm trong game: Iron Golem hiện đúng hình / không méo tay chân, Swordman và Axeman có skin riêng, Field Medic chữa được, Summoner gọi nanh.
+- Test mới `humanNomadRosters`. Kiểm trong game: Iron Golem hiện đúng hình / không méo tay chân, Swordman và Axeman có skin riêng, Field Medic chữa được, Evoker gọi nanh.
 
 ## v536 — Chân dung đơn vị dựng bằng renderer (thử với Husk) (CHƯA CHẠY TRONG GAME)
 - `client/UnitPortrait.java`: entity mẫu phía client (không vào thế giới), chép dữ liệu đồng bộ + trang bị + UUID của lính thật, vẽ vào RenderTarget 128x128 nền trong, thu về ô 32x32 chân dung (bảng 1 đơn vị trong chế độ chỉ huy). Cache theo loại / phe / màu đội / trang bị / RTS, giải phóng khi F3+T hoặc thoát thế giới. Lỗi thì tự tắt và quay về icon cũ.
@@ -2487,7 +2487,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Test mới `noFoodCosts`.
 
 ## v539 — Giá lính kiểu Warcraft 3 + chỗ ở theo đơn vị (CHƯA CHẠY TRONG GAME)
-- Giá chủ yếu bằng vàng, ít gỗ, theo bảng Warcraft 3 (Human ~ Liên Minh; Nomad tham chiếu Night Elf theo vai trò; The Horde rẻ hơn một chút): dân 75 vàng; Swordman / Axeman 135 vàng; Musketeer 205v 30g; Rocket Soldier 180v 70g; Cavalry 245v 60g; Field Medic 135v 10g; Cannon 195v 60g; Iron Golem 280v 70g; Pillager 130v 10g; Raider 145v 20g; Mounted Crossbowman 145v 60g; Summoner 135v 20g; Rhino Ram 255v 80g; Mounted Catapult 200v 70g; Husk 115v; Skeleton Archer 115v 10g; Zombie Brute 230v 50g.
+- Giá chủ yếu bằng vàng, ít gỗ, theo bảng Warcraft 3 (Human ~ Liên Minh; Nomad tham chiếu Night Elf theo vai trò; The Horde rẻ hơn một chút): dân 75 vàng; Swordman / Axeman 135 vàng; Musketeer 205v 30g; Rocket Soldier 180v 70g; Cavalry 245v 60g; Field Medic 135v 10g; Cannon 195v 60g; Iron Golem 280v 70g; Pillager 130v 10g; Raider 145v 20g; Mounted Crossbowman 145v 60g; Evoker 135v 20g; Rhino Ram 255v 80g; Mounted Catapult 200v 70g; Husk 115v; Skeleton Archer 115v 10g; Zombie Brute 230v 50g.
 - Chỗ ở (như Food của Warcraft 3): dân 1, bộ binh / cung / hỗ trợ 2, súng / kỵ xạ / máy bắn 3, kỵ binh / Iron Golem / Rhino Ram / Zombie Brute 4 (`unit/UnitPop`). Town Center cho 12 chỗ, nhà 8 chỗ.
 - Cannon trước đây cần Age 3 (không tồn tại) nên không luyện được: nay Age 2. Mounted Crossbowman Age 1.
 - Máy (AI) chia dân nhiều vàng hơn gỗ (khoảng 60/40).
@@ -2519,7 +2519,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v543 — Sửa kỵ binh + cân bằng lại (CHƯA CHẠY TRONG GAME)
 - Sửa lỗi kỵ binh không chém được: tầm đánh cận chiến tính theo thân ngựa và chênh độ cao khi cưỡi.
 - Lính đánh lính không còn khung miễn sát thương 0,5 giây (nhiều lính vây một mục tiêu đều gây đủ sát thương).
-- Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Pillager, Mounted Crossbowman (giáp Vừa), Summoner, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
+- Cân bằng lại (chi tiết `docs/CAN_BANG.md` mục 5): giảm Iron Golem; tăng Pillager, Mounted Crossbowman (giáp Vừa), Evoker, Field Medic; Raider x2,5 lên công trình; Cave Spider rẻ hơn + độc cấp II; Creeper rẻ hơn + nổ mạnh hơn; Slime đắt hơn.
 - Test: `cavalryBeatsCrossbow` bắt buộc lại; mới `swarmHitsStack`.
 
 ## v547 — Barracks Human mới (CHƯA CHẠY TRONG GAME)
@@ -2586,9 +2586,9 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Tháp Horde (Watch Tower, Guard Tower, Keep) vẫn dùng mẫu chung. Map Builder không thay đổi.
 
 ## v555 — Gỡ đơn vị cũ, vũ khí vanilla, skin mới từ concept (CHƯA CHẠY TRONG GAME)
-- Gỡ: bỏ các công nghệ nâng cấp Man-at-Arms, Long Swordsman, Cavalier, Paladin, Capped Ram, Onager; bỏ trứng và thẻ triệu hồi của Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager. Các id này còn trong mã nội bộ (GameTest dùng Militia, tag "monk" của Field Medic / Summoner) nhưng người chơi không gặp được.
+- Gỡ: bỏ các công nghệ nâng cấp Man-at-Arms, Long Swordsman, Cavalier, Paladin, Capped Ram, Onager; bỏ trứng và thẻ triệu hồi của Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager. Các id này còn trong mã nội bộ (GameTest dùng Militia, tag "monk" của Field Medic / Evoker) nhưng người chơi không gặp được.
 - Vũ khí vanilla: Swordman, Knight, Cavalier: iron_sword + khiên; Axeman: iron_axe (bỏ khiên); Raider: stone_sword + đuốc (torch) tay trái. Cung / nỏ vẫn dùng vật phẩm riêng của mod vì có hệ số sát thương riêng.
-- Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Pillager, Raider, Summoner, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
+- Skin: 12 skin (Swordman, Cavalry, Musketeer, Rocket Soldier, Field Medic, Peasant, Slave, Axeman, Pillager, Raider, Evoker, Mounted Crossbowman) được dựng tự động từ bộ concept bằng `tools/concept_skin/batch.py`. Khung dân làng dùng UV tay (44,22), khung Pillager (40,46). Mũ / vành mũ / áo choàng ngoài không có lớp riêng nên bị gộp vào đầu và thân.
 - Chưa làm: skin quái (Husk, Skeleton Archer, Zombie Brute, Zombie Worker, Creeper, Spider, Cave Spider, Slime), Witch, Iron Golem, ngựa và các máy công thành. Map Builder không thay đổi.
 
 ## v556 — 7 công trình The Horde bản nâng cấp (CHƯA CHẠY TRONG GAME)
@@ -2689,8 +2689,8 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa kiểm: khung hình từng loại (kỵ binh, Ravager, Cave Spider), lính cầm cung có kéo dây không, pixel đọc lại bị lật hay mờ. Map Builder không thay đổi.
 
 ## v574 — Vũ khí cận chiến vanilla và texture vanilla cho thêm lính (CHƯA CHẠY TRONG GAME)
-- Vũ khí: Militia stone_sword + shield, Man-at-Arms / Long Swordsman iron_sword + shield, Monk stick, Field Medic golden_carrot, Summoner blaze_rod (trước đó trỏ tới `monk_staff` đã bị xoá, nên tay không), Husk stone_sword, Zombie Brute iron_axe. Cung / nỏ / súng / bình độc giữ item riêng vì mang cơ chế bắn.
-- Texture vanilla (cấu hình `vanillaUnitTrial`, mặc định bật): Human thêm Militia, Man-at-Arms, Long Swordsman, Knight/Cavalier/Paladin, Monk, Ashigaru, Rocket Soldier (khung Villager + áo nghề). Nomad thêm Militia, Man-at-Arms, Raider (Vindicator), Mounted Crossbowman (Pillager), Summoner và Monk (Evoker).
+- Vũ khí: Militia stone_sword + shield, Man-at-Arms / Long Swordsman iron_sword + shield, Monk stick, Field Medic golden_carrot, Evoker blaze_rod (trước đó trỏ tới `monk_staff` đã bị xoá, nên tay không), Husk stone_sword, Zombie Brute iron_axe. Cung / nỏ / súng / bình độc giữ item riêng vì mang cơ chế bắn.
+- Texture vanilla (cấu hình `vanillaUnitTrial`, mặc định bật): Human thêm Militia, Man-at-Arms, Long Swordsman, Knight/Cavalier/Paladin, Monk, Ashigaru, Rocket Soldier (khung Villager + áo nghề). Nomad thêm Militia, Man-at-Arms, Raider (Vindicator), Mounted Crossbowman (Pillager), Evoker và Monk (Evoker).
 - Chưa đổi: quái Horde (Husk, Zombie Brute, Skeleton, Witch, nhện, Creeper, Slime, Iron Golem), dân làng, máy công thành. Ảnh chụp chân dung rộng hơn không bị cắt (`/aoe2chandung`). Map Builder không thay đổi.
 
 ## v575 — Giáp Immersive Armors trên khung Villager / Illager kiểu Reign of Nether (CHƯA CHẠY TRONG GAME)
@@ -2711,7 +2711,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa kiểm: hướng nòng súng trong tay (model dùng bảng display của MusketMod, bản ngắm), kích thước, âm lượng 0,9. Chưa dùng Spartan Weaponry (Apache-2.0). Test `gunAssetsArePresent`. Map Builder không thay đổi.
 
 ## v578 — Xoá hẳn đơn vị cũ và Rocket Soldier (CHƯA CHẠY TRONG GAME)
-- Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Rocket Soldier. Gỡ công thức huấn luyện Militia / Monk / Rocket Soldier, chỉ số cân bằng của Rocket Soldier, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Summoner / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
+- Gỡ khỏi `UnitType`: Militia, Man-at-Arms, Long Swordsman, Cavalier, Paladin, Monk, Capped Ram, Onager, Rocket Soldier. Gỡ công thức huấn luyện Militia / Monk / Rocket Soldier, chỉ số cân bằng của Rocket Soldier, và 8 công thức thẻ triệu hồi tương ứng. Công thức thẻ Evoker / Field Medic dùng `minecraft:stick` thay `monk_staff` đã bị xoá (trước đó lỗi nạp công thức).
 - Test dùng Swordman thay cho Militia. Giữ lại: item vũ khí / giáp / khiên của các đơn vị này (bộ giáp `man_at_arms`, `knight` vẫn dùng cho Swordman / Knight), chuỗi lang, và vài chuỗi id nằm trong bảng (UnitPop, BaseArmor, icon). Không ảnh hưởng chơi. `/aoe2 cheat spawnall` và `/aoe2chandung` chỉ còn đơn vị đang dùng. Map Builder không thay đổi.
 
 ## v579 — Raider cầm giáo, Axeman cầm battle axe (Spartan Weaponry) (CHƯA CHẠY TRONG GAME)
@@ -2719,7 +2719,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa kiểm: kích thước / góc cầm giáo trên khung Illager, đuốc tay trái của Raider có vướng giáo không, animation đâm. Map Builder không thay đổi.
 
 ## v580 — Skin Illager Invasion, đổi tên hiển thị (CHƯA CHẠY TRONG GAME)
-- Raider hiển thị là "Savager" (skin Savager của Illager Invasion); Mounted Crossbowman dùng skin Provoker; Summoner hiển thị là "Evoker" (skin Evoker vanilla như trước). Chỉ đổi tên hiển thị trong en_us.json, id nội bộ (`raider`, `summoner`) giữ nguyên.
+- Raider hiển thị là "Savager" (skin Savager của Illager Invasion); Mounted Crossbowman dùng skin Provoker; Evoker hiển thị là "Evoker" (skin Evoker vanilla như trước). Chỉ đổi tên hiển thị trong en_us.json, id nội bộ (`raider`, `evoker`) giữ nguyên.
 - Chưa kiểm: skin có khớp khung Illager (UV 64x64 chuẩn), mũ / mũi có vướng giáp không. Map Builder không thay đổi.
 
 ## v581 — Mounted Crossbowman hiển thị là "Provoker" (CHƯA CHẠY TRONG GAME)
@@ -2746,7 +2746,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Mọi model nỏ của lính (`*_crossbow*.json`) đổi texture sang `minecraft:item/crossbow_*` (tham chiếu, không sao chép). Musketeer (ashigaru) đã dùng `mm_musket` của MusketMod từ v577 (kiểm tra file, chưa kiểm trong game). Map Builder không thay đổi.
 
 ## v587 — Giọng mob vanilla cho từng quân, Slime nhảy khi di chuyển (CHƯA CHẠY TRONG GAME)
-- `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Pillager, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Summoner), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
+- `UnitVoices`: giọng (ambient / hurt / death) theo loại lính: Villager (Human, mặc định), Iron Golem, Pillager (Pillager, Mounted Crossbowman), Vindicator (Raider, Axeman), Evoker (Evoker), Ravager (Ram), Skeleton, Husk, Zombie (Brute), Witch, Slime (nhỏ có tiếng riêng), Spider / Cave Spider, Creeper. Máy công thành vẫn tiếng gỗ. Dùng event âm thanh vanilla, không sao chép file.
 - Slime / Slime nhỏ: `MonsterUnitRenderer.scale` nhún nhảy theo vận tốc đi (nén lúc chạm đất, giãn khi bật lên); chỉ là hiệu ứng vẽ, hitbox không đổi.
 - Animation đi bộ của các khung vanilla (Villager / Illager / Zombie / Skeleton / Witch / Spider...) đã là animation vanilla từ v574-v582; không có animation nào khác của RoN được sao chép (RoN dùng chính mob vanilla). Map Builder không thay đổi.
 
@@ -2807,7 +2807,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - Chưa chạy trong game: Wolf chạy / đầu xoay / đuôi đúng chưa, kích thước hitbox 0.6 x 0.85, chân dung chưa có (dùng icon mặc định). Cơ chế "dò" hiện chỉ nhờ tốc độ, chưa có tầm nhìn riêng.
 
 ## v604: giọng nói theo phe
-- Human: toàn bộ tiếng Villager (trừ Wolf = tiếng Wolf; Iron Golem cũng dùng tiếng Villager theo yêu cầu). Nomad: họ Illager (cung / nỏ / Slave = Pillager, cận chiến = Vindicator, Summoner / Field Medic = Evoker, Ram = Ravager). Horde: tiếng mob gốc từng con, Zombie Worker = Zombie Villager. Lính chưa rõ phe giữ bảng cũ theo id.
+- Human: toàn bộ tiếng Villager (trừ Wolf = tiếng Wolf; Iron Golem cũng dùng tiếng Villager theo yêu cầu). Nomad: họ Illager (cung / nỏ / Slave = Pillager, cận chiến = Vindicator, Evoker / Field Medic = Evoker, Ram = Ravager). Horde: tiếng mob gốc từng con, Zombie Worker = Zombie Villager. Lính chưa rõ phe giữ bảng cũ theo id.
 - Chưa nghe trong game: cần thử từng phe có đúng giọng không (ambient mỗi ~16 giây khi không có mục tiêu).
 
 ## v605: Bombard Cannon dùng model Wagon Cannon (Mr.Chilly)
@@ -2953,7 +2953,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v639
 - Sửa test `templatesParseAndWorkerNames` (bỏ qua JSON không có palette).
 - RtsUse không còn từ chối khi người chơi cách điểm bấm > 160 block (camera sát biên bản đồ không kéo được người chơi lại gần); danh sách hitbox gửi cho client tăng 400 → 1500.
-- Wolf có icon riêng (xương) thay vì thẻ summoner.
+- Wolf có icon riêng (xương) thay vì thẻ evoker.
 - Chưa chạy trong game; nguyên nhân gốc của lỗi "không select được gần border" chưa xác nhận bằng log.
 
 ## v640
@@ -3354,12 +3354,12 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v788 — Villager Iron Golem is trained at the Blacksmith (NOT RUN IN GAME)
 - `TrainRecipe.BLACKSMITH = [iron_golem]`; removed from the Siege Workshop list. Only the Villager civ has the Iron Golem, so the Nomad and Horde Blacksmith menus (Forge Tent, Bone Pit) stay research-only. The Villager panel title is now "Blacksmith - Train / Research" and the Iron Golem info text says "Trained at the Blacksmith." The GameTest roster check now expects the recipe at the Blacksmith and not at the Siege Workshop. Not checked in game: the Blacksmith menu with both train and research items, the golem spawn exit, and the rally point. Map Builder unchanged.
 
-## v789 — Shaman Hut trains the Summoner; Fortified Wall removed (NOT RUN IN GAME)
-- The Illager Shaman Hut (the University slot) now trains the Summoner (moved from the War Camp; `TrainRecipe.UNIVERSITY`), title "Shaman Hut - Train". The RoN Evoker does not exist in this mod (the Summoner is the Evoker-style caster), so only the Summoner moved. The Fortified Wall tech was the only tech of the University slot: it is deleted and "fortified_wall" is blacklisted for Human and Nomad (the Horde and Nether whitelists never had it), so no civ can build the Fortified Wall. Side effect, not decided with the project owner: the Villager Academy and the Horde Ritual Circle now have nothing to train or research. Not checked in game: the Summoner needs Age 2 (the Shaman Hut's Age) instead of the earlier War Camp availability, the AI's Summoner use, and the empty Academy / Ritual Circle menus. Map Builder unchanged.
+## v789 — Shaman Hut trains the Evoker; Fortified Wall removed (NOT RUN IN GAME)
+- The Illager Shaman Hut (the University slot) now trains the Evoker (moved from the War Camp; `TrainRecipe.UNIVERSITY`), title "Shaman Hut - Train". The RoN Evoker does not exist in this mod (the Evoker is the Evoker-style caster), so only the Evoker moved. The Fortified Wall tech was the only tech of the University slot: it is deleted and "fortified_wall" is blacklisted for Human and Nomad (the Horde and Nether whitelists never had it), so no civ can build the Fortified Wall. Side effect, not decided with the project owner: the Villager Academy and the Horde Ritual Circle now have nothing to train or research. Not checked in game: the Evoker needs Age 2 (the Shaman Hut's Age) instead of the earlier War Camp availability, the AI's Evoker use, and the empty Academy / Ritual Circle menus. Map Builder unchanged.
 
 ## v790 — The Horde: Husk and Stray only after their research (like RoN's Laboratory) (NOT RUN IN GAME)
 - New Horde techs at the Ritual Circle (University slot): `husks` and `strays`; `spider_jockeys` moved there from the Swamp Nest (it was the only existing Horde unit gate of this kind). `TrainRecipe.needsTech`: the Graveyard (Barracks slot) cannot train Husk until "Husk Zombies" is done, nor Stray until "Strays" is done (hidden/refused like Spider Jockeys). Costs are placeholders scaled from RoN (Husks 500F+500G, Strays 500F+500W, 200 s in RoN) to the mod's wood/gold economy (150W 250G / 250W 150G, 120 s) and are NOT balanced. Not done: RoN also converts existing Zombies into Husks when the research ends; here the Husk stays a separate unit. RoN's other Laboratory research (Drowned, Bogged, Poison Spiders, Possession, Mass Burials, Silverfish, Slime Conversion, Spider Webs, Sculk Amplifiers) has no unit or mechanic in the mod yet. Not checked in game: the Ritual Circle menu, locked Husk / Stray buttons, and the Horde AI (it does not train Husk or Stray by name). Map Builder unchanged.
-- Also needed for this to be reachable: "university" added to the Horde whitelist (the Ritual Circle was not buildable by the Horde before) and the University building age lowered from 2 to 1 (Husk / Stray research is minAge 1; the Villager Academy and Illager Shaman Hut have nothing age-sensitive left there, the Summoner itself still needs Age 2). Not checked in game: how early the Horde can now build the Ritual Circle.
+- Also needed for this to be reachable: "university" added to the Horde whitelist (the Ritual Circle was not buildable by the Horde before) and the University building age lowered from 2 to 1 (Husk / Stray research is minAge 1; the Villager Academy and Illager Shaman Hut have nothing age-sensitive left there, the Evoker itself still needs Age 2). Not checked in game: how early the Horde can now build the Ritual Circle.
 
 ## v791 — Age system removed (NOT RUN IN GAME)
 - Per the project owner: no more Ages (RoN has none; things unlock through buildings and research). Removed the 8 age techs (village / kingdom, raiders camp / warhorde, rite of the swarm / blight, hellfire / infernal), so the Town Center no longer shows an age-up button and the research menu no longer draws the age tag. `Tech` and `TrainRecipe` force `minAge = 0` (every unit / tech is available as soon as its building and research requirements are met), `Techs.buildingAge()` always returns 0 (every building can be built from the start, e.g. Guard Tower still needs its own tech, Siege Workshop still needs the Blacksmith), and the AI no longer saves up for an age-up (it used to stop training Villagers and keep a minimal army while "saving"). The Age class, `setAge` cheat / scenario action, and the `age` field in saves stay, unused (still 0). The old AoE2 age-linked civ bonuses (Japanese, Goths, Byzantines, Mongols) are inert as before. Left over: unused Age lang strings, tech icons, and the age ids in the generated `Civ` lists. Not checked in game: the Town Center menu without the age row, the whole early game now having Siege Workshop / Stable / Crypt etc. buildable at the start (they are only gated by their prerequisite buildings), the AI's build order pace, and balance (the Ages used to pace the match). Map Builder unchanged.
@@ -3380,7 +3380,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 - To check in game: a villager's income feels slow but steady (about 1-2 per second), a Barracks cannot be kept busy by 2-3 villagers, the first minutes are about villagers + a house + camps, not instant armies. AI games (Hard AI) still get past their first buildings. If it feels too slow or too fast change `GatherRates.workTicks` / amounts in one place.
 
 ## v794 — Windcaller for the Illager (Shaman Hut) (NOT RUN IN GAME)
-- Note: the Evoker already exists in the mod as the `summoner` (named "Evoker" in game, heals + magic, trained at the Shaman Hut since v789); only the Windcaller was missing.
+- Note: the Evoker already exists in the mod as the `evoker` (named "Evoker" in game, heals + magic, trained at the Shaman Hut since v789); only the Windcaller was missing.
 - New Illager unit `windcaller` (RoN Windcaller): 32 HP, speed 0.28, 3 pop, 200 gold + 60 wood, 35 s, magic attack 3.6 every 3 s, range 22, unarmored. Trained at the Shaman Hut. Style `MAGIC`: fires a crit-trail bolt through the normal arrow pipeline (so the damage table and armour apply); each hit pushes the target back (`StrayEvents.apply`). Vanilla Illusioner skin, illusioner voice, spawn egg and summon card.
 - Not done from RoN: flying toggle, Evoker fang lines / Vex research.
 - To check in game: Shaman Hut shows Windcaller next to Evoker, bolt trail visible, knockback strength feels fine, Illusioner texture displays on the Illager frame, button icon.
@@ -3470,13 +3470,13 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 
 ## v812 — Villager Academy = Reign of Nether's Library (NOT RUN IN GAME)
 - `university_human.json` replaced by RoN's `library` (7x5x7 plus a team-colour marker: frame 7x7x7, 99 blocks). The previous Nova version (9x10x10) is replaced; bigger options considered and not used: Nova original 15x14x16, RoN `library_grand` 7x6x7.
-- Check in game: the Academy places and finishes, units trained there (Wizard, Windcaller, Summoner) come out at a sensible spot, the team marker on top shows the player colour, and the core cell (centre of the floor) looks like the floor.
+- Check in game: the Academy places and finishes, units trained there (Wizard, Windcaller, Evoker) come out at a sensible spot, the team marker on top shows the player colour, and the core cell (centre of the floor) looks like the floor.
 
 ## v813 — Nova Academy archived as a custom building (no game change)
 - Added `tools/art_future/custom_buildings/villager_nova/` with the Nova Academy (original import 15x14x13, 651 blocks; and the slim 9x10x10 version used in v785-v811) next to a README, like `horde_nova/`. Not loaded by the mod; the in-game Academy stays RoN's Library.
 
-## v814 — Summoner becomes the pure RoN Evoker (NOT RUN IN GAME)
-- Illager `summoner` (still trained at the Shaman Hut) is a ranged MAGIC caster with the "mage" tag (Vigor/Zeal apply): 40 HP, 260 gold, 3 pop, 35 s; the Monk heal/convert behaviour is gone.
+## v814 — Evoker becomes the pure RoN Evoker (NOT RUN IN GAME)
+- Illager `evoker` (still trained at the Shaman Hut) is a ranged MAGIC caster with the "mage" tag (Vigor/Zeal apply): 40 HP, 260 gold, 3 pop, 35 s; the Monk heal/convert behaviour is gone.
 - Attack copies RoN's EvokerUnit: line fangs (10 fangs, 1.25 apart, range 10) or, when the target is within 3 blocks, circle fangs (5 at r1.5 + 8 at r2.5); 8 s cycle; vanilla fangs skip allies.
 - Shaman Hut tech Evoker Vexes (800 gold, 120 s): Evokers auto-summon 3 vexes for 30 s, 60 s cooldown (RoN's autocast). The channel times and manual toggle/ability buttons are not copied.
 - Not verified in game: fang damage vs. balance, vex behaviour, AI use of the unit.
@@ -3517,7 +3517,7 @@ Sau mô phỏng 1v1/10v10/30v30 (tools: scratchpad tt/archer_sim.py): giáp xuy�
 ## v822 - Unit price rebalance (gold + wood only) - NOT RUN IN GAME
 - Prices were re-derived from a rough power score, sqrt(effective HP x damage per second) x (1 + range/60), at about 19-22 resources per point (Villager 22, Illager 20, Horde 19, Nether 20), then adjusted by hand for roles and abilities. Only gold and wood are used; no RoN resource is converted. Stats, pop and training times are unchanged. Elf Warden / Elf Ranger, Militia, Iron Golem, Field Medic, Witherborn, Silverfish and the other cheap utility units were left as they were.
 - Cheaper: Ashigaru stays near, Rocket Soldier 160g+70w, Bombard 220g+70w, Gyrodyne 180g+70w, Zombie Brute 160g+40w, Flittermass Swarm 180g+60w, Witch 150g+70w, Spider Jockey 150g+40w, Corpse Wagon 150g+70w, Wither Skeleton 190g+30w, Ghast 260g+75w, Hoglin 150g+25w, Battering Ram 260g+120w (was 550g+50w), Gilded Tusker 230g+100w, Boomhand 280g+90w.
-- Dearer: Piglin Grunt 75g+15w (was 50g), Piglin Brute 150g+30w (was 120g), Swordman 150g+20w, Magma Cube 130g+60w, Summoner now 200g+60w (was 260g, no wood).
+- Dearer: Piglin Grunt 75g+15w (was 50g), Piglin Brute 150g+30w (was 120g), Swordman 150g+20w, Magma Cube 130g+60w, Evoker now 200g+60w (was 260g, no wood).
 - To check in game: the opening build of each faction (can a player afford a first army with only gold + wood?), the Horde swarm cost per pop, Battering Ram value, Nether Grunt spam.
 
 ## v823 - Marauder, Magma Cube and Slime back to the RoN code and model - NOT RUN IN GAME
@@ -3791,3 +3791,6 @@ Unit id `rocket_soldier` (entity, items, armor, summon card, textures, recipes, 
 
 ## v867 - scenarioCondsEntities isolated
 The test used slot 7, which other tests (Lava Tank, Balance) also fill with units; leftover pop made `population >= 7` true. It now uses private slot 71.
+
+## v868 - Summoner renamed to Evoker (RoN name)
+Unit id `evoker` (entity, spawn egg, summon card, textures, lang, tests). Old saves with `aoe2:summoner` will not load that unit.

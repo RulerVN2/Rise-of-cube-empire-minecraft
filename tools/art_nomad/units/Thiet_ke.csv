@@ -3,6 +3,6 @@ slave,Slave,Villager,
 axeman,Axeman,Vindicator,PAULDRON; hide + iron
 pillager,Pillager,Pillager,"PAULDRON, CAPE; hide + bone"
 mounted_crossbowman,Mounted Crossbowman,Pillager,"PAULDRON, CAPE; red + hide"
-summoner,Summoner,Evoker,"HORN, CAPE; dark + red"
+evoker,Evoker,Evoker,"HORN, CAPE; dark + red"
 raider,Raider,Pillager,TASSET; hide + red
 rhino_ram,Rhino Ram,Ravager,

@@ -1241,7 +1241,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Human / Nomad: đội hình riêng theo phe (1 kiếm sĩ duy nhất, id riêng Swordman / Axeman / Field Medic / Summoner, Iron Golem của Human). */
+    /** Human / Nomad: đội hình riêng theo phe (1 kiếm sĩ duy nhất, id riêng Swordman / Axeman / Field Medic / Evoker, Iron Golem của Human). */
     /** v786: Militia là đơn vị của Villager (dân được gọi lên), không luyện ở công trình nào; không có Governor Center thì lệnh bị từ chối. */
     @GameTest(template = EMPTY)
     public static void militiaNeedsGovernorCenter(GameTestHelper h) {
@@ -1268,21 +1268,21 @@ public class Aoe2GameTests {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "knight", "ashigaru", "bombard_cannon", "villager"})
             h.assertTrue(hu.has(id), "Human is missing " + id);
-        for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "summoner", "raider", "pillager"})
+        for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "evoker", "raider", "pillager"})
             h.assertTrue(!hu.has(id), "Human must not have " + id);
-        for (String id : new String[]{"axeman", "summoner", "raider", "pillager", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
+        for (String id : new String[]{"axeman", "evoker", "raider", "pillager", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
             h.assertTrue(no.has(id), "Nomad is missing " + id);
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "militia", "man_at_arms", "monk", "knight", "ashigaru"})
             h.assertTrue(!no.has(id), "Nomad must not have " + id);
-        for (String id : new String[]{"swordman", "axeman", "field_medic", "summoner", "iron_golem"})
+        for (String id : new String[]{"swordman", "axeman", "field_medic", "evoker", "iron_golem"})
             h.assertTrue(!ho.has(id), "Horde must not have " + id);
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BLACKSMITH, "iron_golem") == null, "Iron Golem is no longer trained at the Blacksmith (v817, RoN: built as a structure)");
         h.assertTrue(hu.has("iron_golem_building") && !no.has("iron_golem_building") && !ho.has("iron_golem_building"), "Iron Golem structure is Villager only");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "iron_golem") == null, "Iron Golem must no longer be trained at the Siege Workshop");
         for (String id : new String[]{"swordman", "axeman", "field_medic"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, id) != null, "missing recipe " + id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.UNIVERSITY, "summoner") != null, "Summoner is trained at the Shaman Hut (University)");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "summoner") == null, "Summoner is no longer trained at the Barracks");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.UNIVERSITY, "evoker") != null, "Evoker is trained at the Shaman Hut (University)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "evoker") == null, "Evoker is no longer trained at the Barracks");
         h.assertTrue(com.aoe2mod.tech.Techs.byId("fortified_wall") == null, "Fortified Wall is gone");
         h.assertTrue(!com.aoe2mod.civ.Civ.byId("human").has("fortified_wall") && !com.aoe2mod.civ.Civ.byId("nomad").has("fortified_wall"), "no civ builds the Fortified Wall");
         var golem = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(4, 1, 4));
@@ -1290,7 +1290,7 @@ public class Aoe2GameTests {
         h.assertTrue(golem.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= 9.0D, "Iron Golem must hit hard");
         var med = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.FIELD_MEDIC).get(), new BlockPos(6, 1, 4));
         h.assertTrue(med.getUnit().tags.contains("monk"), "Field Medic must use the monk mechanic");
-        var evk = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SUMMONER).get(), new BlockPos(8, 1, 4));
+        var evk = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.EVOKER).get(), new BlockPos(8, 1, 4));
         h.assertTrue(!evk.getUnit().tags.contains("monk") && evk.getUnit().tags.contains("mage") && evk.getMaxHealth() >= 40.0F, "Evoker is a pure RoN caster: no monk healing, 40 HP");
         h.assertTrue(com.aoe2mod.tech.Techs.byId("evoker_vexes") != null && com.aoe2mod.civ.Civ.byId("nomad").has("evoker_vexes") && !com.aoe2mod.civ.Civ.byId("human").has("evoker_vexes"), "Evoker Vexes is an Illager tech");
         h.succeed();
@@ -1688,10 +1688,10 @@ public class Aoe2GameTests {
     /** v815: RoN ability buttons: research gating, cooldown, toggle shield, fangs mode, autocast toggle, bloodlust health cost. */
     @GameTest(template = EMPTY)
     public static void ronAbilities(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("summoner").size() == 3 && com.aoe2mod.ability.UnitAbilities.of("witch").size() == 4, "Evoker 3 abilities, Witch 4 potions");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("evoker").size() == 3 && com.aoe2mod.ability.UnitAbilities.of("witch").size() == 4, "Evoker 3 abilities, Witch 4 potions");
         h.assertTrue(!com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of())
                 && com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of("evoker_vexes")), "research gates the button");
-        var evk = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SUMMONER).get(), new BlockPos(4, 2, 4));
+        var evk = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.EVOKER).get(), new BlockPos(4, 2, 4));
         h.assertTrue(com.aoe2mod.ability.UnitAbilities.mode(evk, "fangs", "fangs_line").equals("fangs_line"), "line fangs by default");
         com.aoe2mod.ability.UnitAbilities.use(evk, "fangs_circle", null, false);
         h.assertTrue(com.aoe2mod.ability.UnitAbilities.mode(evk, "fangs", "fangs_line").equals("fangs_line") , "no owner -> no research -> unchanged (button hidden)");
@@ -2135,12 +2135,12 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v794: Windcaller (Illager, Shaman Hut): magic bolts that push the target back; Evoker already exists as the Summoner. */
+    /** v794: Windcaller (Illager, Shaman Hut): magic bolts that push the target back; Evoker already exists as the Evoker. */
     @GameTest(template = EMPTY)
     public static void windcallerRules(GameTestHelper h) {
         var U = com.aoe2mod.economy.AreaKind.UNIVERSITY;
         h.assertTrue(com.aoe2mod.civ.Civ.byId("nomad").has("windcaller") && !com.aoe2mod.civ.Civ.byId("human").has("windcaller") && !com.aoe2mod.civ.Civ.byId("horde").has("windcaller") && !com.aoe2mod.civ.Civ.byId("nether").has("windcaller"), "Windcaller is Illager only");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(U, "windcaller") != null && com.aoe2mod.economy.TrainRecipe.byId(U, "summoner") != null, "Shaman Hut trains Evoker (summoner) and Windcaller");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(U, "windcaller") != null && com.aoe2mod.economy.TrainRecipe.byId(U, "evoker") != null, "Shaman Hut trains Evoker (evoker) and Windcaller");
         var st = com.aoe2mod.unit.Balance.of("windcaller");
         h.assertTrue(st != null && st.range() > 0 && st.atk() == com.aoe2mod.unit.Balance.Atk.MAGIC && st.pop() == 3, "Balance Windcaller");
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);

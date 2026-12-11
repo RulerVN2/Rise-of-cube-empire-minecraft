@@ -74,11 +74,11 @@ public final class UnitVoices {
         if ("villager".equals(id)) return PILLAGER;                                  // Slave mặc skin Pillager
         UnitType u = UnitType.byId(id);
         if (u != null) {
-            if (u.tags.contains("monk")) return EVOKER;                               // Summoner / hỗ trợ
+            if (u.tags.contains("monk")) return EVOKER;                               // Evoker / hỗ trợ
             if (u.tags.contains("foot_archer") || u.tags.contains("cavalry_archer") || u.tags.contains("cannoneer")) return PILLAGER;
         }
         return switch (id) {
-            case "summoner", "field_medic", "monk" -> EVOKER;
+            case "evoker", "field_medic", "monk" -> EVOKER;
             case "lava_tank" -> new Voice(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
             case "gilded_tusker" -> new Voice(SoundEvents.PIGLIN_BRUTE_AMBIENT, SoundEvents.PIGLIN_BRUTE_HURT, SoundEvents.PIGLIN_BRUTE_DEATH);
             case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
@@ -98,7 +98,7 @@ public final class UnitVoices {
             case "iron_golem" -> new Voice(null, SoundEvents.IRON_GOLEM_HURT, SoundEvents.IRON_GOLEM_DEATH);
             case "pillager", "mounted_crossbowman" -> new Voice(SoundEvents.PILLAGER_AMBIENT, SoundEvents.PILLAGER_HURT, SoundEvents.PILLAGER_DEATH);
             case "raider", "axeman", "militia", "man_at_arms" -> new Voice(SoundEvents.VINDICATOR_AMBIENT, SoundEvents.VINDICATOR_HURT, SoundEvents.VINDICATOR_DEATH);
-            case "summoner" -> new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
+            case "evoker" -> new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
             case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
             case "stray", "stray_goat" -> new Voice(SoundEvents.STRAY_AMBIENT, SoundEvents.STRAY_HURT, SoundEvents.STRAY_DEATH);
             case "skeleton_archer" -> new Voice(SoundEvents.SKELETON_AMBIENT, SoundEvents.SKELETON_HURT, SoundEvents.SKELETON_DEATH);

@@ -42,9 +42,9 @@ public final class UnitAbilities {
     private static final Set<String> BLOODLUST_UNITS = Set.of("piglin_brute", "piglin_headhunter", "hoglin", "marauder");
 
     public static final List<Ab> ALL = List.of(
-            new Ab("fangs_line", Set.of("summoner"), null, 0, Target.NONE, 0, false, false, Items.STICK, "fangs", false),
-            new Ab("fangs_circle", Set.of("summoner"), null, 0, Target.NONE, 0, false, false, Items.HEART_OF_THE_SEA, "fangs", false),
-            new Ab("summon_vexes", Set.of("summoner"), "evoker_vexes", 60 * 20, Target.NONE, 0, true, false, Items.TOTEM_OF_UNDYING, "", false),
+            new Ab("fangs_line", Set.of("evoker"), null, 0, Target.NONE, 0, false, false, Items.STICK, "fangs", false),
+            new Ab("fangs_circle", Set.of("evoker"), null, 0, Target.NONE, 0, false, false, Items.HEART_OF_THE_SEA, "fangs", false),
+            new Ab("summon_vexes", Set.of("evoker"), "evoker_vexes", 60 * 20, Target.NONE, 0, true, false, Items.TOTEM_OF_UNDYING, "", false),
             new Ab("bloodlust", BLOODLUST_UNITS, "bloodlust", 100, Target.NONE, 0, false, false, Items.REDSTONE, "", false),
             new Ab("shield", Set.of("piglin_brute"), "brute_shields", 0, Target.NONE, 0, false, false, Items.SHIELD, "", true),
             new Ab("wither_cloud", Set.of("wither_skeleton"), "wither_clouds", 50 * 20, Target.NONE, 0, false, false, Items.WITHER_ROSE, "", false),
@@ -311,7 +311,7 @@ public final class UnitAbilities {
             u.getPersistentData().putInt("aoe2_wither_cloud", cloud - 1);
         }
         if (u.tickCount % 4 != 0 || u.getOwnerUUID().isEmpty()) return;
-        if (u.getUnit().id.equals("summoner") && auto(u, "summon_vexes") && ready(u, "summon_vexes") && u.ownerHasTech("evoker_vexes")) {
+        if (u.getUnit().id.equals("evoker") && auto(u, "summon_vexes") && ready(u, "summon_vexes") && u.ownerHasTech("evoker_vexes")) {
             boolean enemy = !sl.getEntitiesOfClass(LivingEntity.class, new AABB(u.blockPosition()).inflate(VEX_RANGE), e -> e.isAlive() && e != u
                     && com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), u.getOwnerUUID().orElse(null), e)).isEmpty();
             if (enemy) { summonVexes(u, sl); startCd(u, byId("summon_vexes")); }

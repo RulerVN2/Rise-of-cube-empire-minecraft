@@ -61,12 +61,12 @@ public final class UnitArt {
         HORDE.put("witch", art("witch", Frame.VILLAGER));                 // Witch: atlas thân Villager 64x64
         Art axe = art("axeman", Frame.ILLAGER);
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
-        NOMAD.put("summoner", art("summoner", Frame.ILLAGER));
+        NOMAD.put("evoker", art("evoker", Frame.ILLAGER));
         NOMAD.put("windcaller", illager("illusioner"));          // v793: vanilla Illusioner
         NOMAD.put("pillager", art("pillager", Frame.ILLAGER));
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
-        NOMAD.put("monk", art("summoner", Frame.ILLAGER));
+        NOMAD.put("monk", art("evoker", Frame.ILLAGER));
         // Thử nghiệm: texture vanilla (ClientConfig.VANILLA_UNIT_TRIAL)
         VAN_HUMAN.put("swordman", villager("weaponsmith"));
         VAN_HUMAN.put("field_medic", villager("cleric"));
@@ -83,7 +83,7 @@ public final class UnitArt {
         for (String u : new String[]{"militia", "man_at_arms"}) VAN_NOMAD.put(u, illager("vindicator"));
         VAN_NOMAD.put("raider", invasion("savager"));
         VAN_NOMAD.put("mounted_crossbowman", invasion("provoker"));
-        VAN_NOMAD.put("summoner", illager("evoker"));
+        VAN_NOMAD.put("evoker", illager("evoker"));
         VAN_NOMAD.put("windcaller", illager("illusioner"));
         VAN_NOMAD.put("monk", illager("evoker"));
         VAN_HORDE.put("skeleton_archer", new Art("vanilla_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/skeleton.png")));

@@ -82,7 +82,7 @@ public class UnitRangedAttackGoal extends Goal {
         if (target == null) return;
         boolean shotgun = shotgun();
         float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
-        if (type.id.equals("summoner") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        if (type.id.equals("evoker") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
         double dist = unit.distanceToSqr(target);
         boolean sees = unit.getSensing().hasLineOfSight(target);
         seeTime = sees ? seeTime + 1 : 0;
@@ -220,7 +220,7 @@ public class UnitRangedAttackGoal extends Goal {
     }
 
     private void shootOne(LivingEntity target, int n) {
-        if (type.id.equals("summoner")) { castFangs(target); return; }
+        if (type.id.equals("evoker")) { castFangs(target); return; }
         if (type.style == UnitType.Style.SPIT) { shootSpit(target); return; }      // v679: Llama khạc nhổ
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {

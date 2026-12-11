@@ -30,7 +30,7 @@ Giảm theo giáp: `1 − 6%·giáp / (1 + 6%·giáp)` (5 giáp giảm ~23%).
 Hệ quả khắc chế:
 - Cung / nỏ / súng mạnh lên lính **Nhẹ** (Raider, Mounted Crossbowman) và lính không giáp.
 - Lính cận chiến mạnh lên lính giáp **Vừa** (cung thủ, Axeman, Musketeer).
-- Phép (Field Medic, Summoner) mạnh lên giáp **Nặng** (Swordman, Cavalry, Iron Golem, Husk, Zombie Brute).
+- Phép (Field Medic, Evoker) mạnh lên giáp **Nặng** (Swordman, Cavalry, Iron Golem, Husk, Zombie Brute).
 - Công thành mạnh lên công trình, yếu lên lính giáp Vừa.
 
 ## 3. Bảng đơn vị
@@ -49,7 +49,7 @@ Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh 
 | Nomad | raider | 125 | 15 | 2 | 24 | Thường | 2,3 / 24 | – | Nhẹ 1 |
 | Nomad | pillager | 125 | 15 | 2 | 19 | Xuyên | 3,4 / 30 | 22 | Vừa 0 |
 | Nomad | mounted_crossbowman | 160 | 40 | 3 | 26 | Xuyên | 2,9 / 30 | 20 | Vừa 0 |
-| Nomad | summoner | 140 | 20 | 2 | 22 | Phép | 2,4 / 30 | – | Không giáp 0 |
+| Nomad | evoker | 140 | 20 | 2 | 22 | Phép | 2,4 / 30 | – | Không giáp 0 |
 | Horde | husk | 75 | 0 | 1 | 16 | Thường | 1,5 / 22 | – | Nặng 0 |
 | Horde | skeleton_archer | 70 | 10 | 1 | 11 | Xuyên | 2,0 / 28 | 20 | Vừa 0 |
 | Horde | zombie_brute | 200 | 40 | 3 | 40 | Thường | 3,6 / 36 | – | Nặng 2 |
@@ -75,11 +75,11 @@ Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số 
 
 - Sửa: lính cưỡi ngựa nay chém tới mục tiêu (tầm đánh tính theo thân ngựa + chênh độ cao).
 - Sửa: lính đánh lính không còn khung miễn sát thương 0,5 giây của Minecraft (bầy đông mới đủ sức).
-- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Pillager / Mounted Crossbowman / Summoner / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
+- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Pillager / Mounted Crossbowman / Evoker / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
 - Raider phá công trình x2,5, Zombie Brute x1,5. Cave Spider rẻ hơn, độc cấp II. Creeper rẻ hơn, nổ mạnh hơn. Slime đắt hơn chút.
 
 ## 6. Chưa làm
 
-- Cơ chế riêng Horde (Husk làm chậm, Slime tách, Creeper nổ...), kỹ năng Summoner / Field Medic theo bảng mới.
+- Cơ chế riêng Horde (Husk làm chậm, Slime tách, Creeper nổ...), kỹ năng Evoker / Field Medic theo bảng mới.
 - Kỹ năng bắn rồi lùi (kite), sát thương lan của Rocket Soldier / Catapult theo loại giáp.
 - Công trình chưa có loại giáp riêng trong bảng (vẫn dùng hệ máu / giáp công trình cũ).

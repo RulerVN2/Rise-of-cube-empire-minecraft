@@ -872,7 +872,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public static boolean mountPair(String rider, String mount) {
         return (("skeleton_archer".equals(rider) || "stray".equals(rider)) && ("spider".equals(mount) || "cave_spider".equals(mount)))
                 || ("piglin_headhunter".equals(rider) && "hoglin".equals(mount))
-                || (("pillager".equals(rider) || "summoner".equals(rider)) && isRavager(mount));          // v740 (RoN MountGoal): Pillager / Evoker cưỡi Ravager
+                || (("pillager".equals(rider) || "evoker".equals(rider)) && isRavager(mount));          // v740 (RoN MountGoal): Pillager / Evoker cưỡi Ravager
     }
 
     public static boolean isRavager(String id) { return "battering_ram".equals(id) || "capped_ram".equals(id) || "siege_ram".equals(id); }

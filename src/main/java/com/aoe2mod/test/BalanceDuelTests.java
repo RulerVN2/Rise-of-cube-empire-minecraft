@@ -88,9 +88,9 @@ public class BalanceDuelTests {
     private static final String B = "balance";
     private static final int T = 1600;
 
-    // Evoker (Summoner) và Boomhand: kỹ năng thật
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSummonerVsSwordman(GameTestHelper h) { duel(h, "summoner", "swordman"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSummonerVsPillager(GameTestHelper h) { duel(h, "summoner", "pillager"); }
+    // Evoker (Evoker) và Boomhand: kỹ năng thật
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsSwordman(GameTestHelper h) { duel(h, "evoker", "swordman"); }
+    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsPillager(GameTestHelper h) { duel(h, "evoker", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsSwordman(GameTestHelper h) { duel(h, "boomhand_gunner", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsHusk(GameTestHelper h) { duel(h, "boomhand_gunner", "husk"); }
     // Nether đứng top trong mô phỏng thô
