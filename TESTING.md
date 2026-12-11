@@ -3821,3 +3821,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `CommandScreen.RON_ORDER`: thứ tự nút xây theo `Factions.registerBuildings` của RoN cho từng phe (human/horde/nether), phím Q..P rồi L F C X H; phe khác dùng thứ tự cũ. Chỉ phía client, CI chỉ kiểm biên dịch.
 - v880: bỏ nút xẻng (Build/Repair) khỏi hàng hành động; chọn dân là hiện luôn lưới xây (đã là ô khả năng). Phím B vẫn bắt đầu lệnh Build/Repair.
 - v881: theo ảnh RoN: hàng hành động có lại xẻng (B) như RoN; lưới khả năng của dân chỉ còn nút công trình (bỏ Farm / Militia / Back to Work).
+- v882: Governor Center (mill_human.json) thay bằng mẫu Polished (388 khối, 11x12x11), nhập nguyên bản qua import_ron36.convert, không sửa công trình. Nguồn: tools/art_packs/ron36_extra/.
