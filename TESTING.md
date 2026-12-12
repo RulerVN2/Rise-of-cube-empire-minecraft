@@ -3918,3 +3918,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Governor Center (Villager) thay bằng `Governor_Center_RTS_11x12x11.schem` (nhập nguyên bản, mặt tiền +X, khung vẫn 11x13x11, vẫn lún lớp đáy xuống đất như RoN). Mẫu Polished cũ giữ trong `tools/art_packs/ron36_extra/`.
 - Outpost (tháp canh Illager, `watch_tower_nomad`) thay bằng `Pillager_Outpost_Open_5x12x5.schem` (cửa +Z, khung 7x13x7 -> 5x13x5).
 - Ảnh nhỏ trên thanh xây dựng cắt lại từ hình xem trước. Chưa kiểm trong game: đặt cả hai, xem bóng đặt, xây xong, lính đứng trên sàn canh.
+
+## v906 — Khối màu đội cho ba công trình mới
+- Governor Center (Villager): một bụi hoa ở góc ban công mặt trước (10,4,3) thành len xanh. Woodland Mansion (Illager): ô giữa đỉnh mái (4,12,4) thành len xanh. Outpost (Illager): lá cờ trắng thành cờ xanh cùng hướng. Game tự đổi mọi khối `blue_*` sang màu người chơi (`PlayerColor.recolor`). Test mới `newBuildingsHaveTeamBlock`.
+- Chưa kiểm trong game: đặt công trình bằng người chơi màu đỏ / vàng, xem khối đổi màu, bóng đặt vẫn xanh.

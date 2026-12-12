@@ -2114,6 +2114,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v906: Governor Center, Woodland Mansion and Outpost each carry exactly one blue_* team-colour block (PlayerColor.recolor turns it into the owner's colour). */
+    @GameTest(template = EMPTY)
+    public static void newBuildingsHaveTeamBlock(GameTestHelper h) {
+        for (String n : new String[]{"mill_human", "keep_nomad", "watch_tower_nomad"}) {
+            try (var in = Aoe2GameTests.class.getResourceAsStream("/data/aoe2/buildings/" + n + ".json")) {
+                var o = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                var pal = o.getAsJsonArray("palette"); int blue = 0;
+                for (var b : o.getAsJsonArray("blocks")) if (pal.get(b.getAsJsonArray().get(3).getAsInt()).getAsString().startsWith("minecraft:blue_")) blue++;
+                h.assertTrue(blue == 1, n + " must have exactly one blue_ team block, has " + blue);
+            } catch (java.io.IOException e) { h.fail("cannot read " + n); }
+        }
+        h.succeed();
+    }
+
     /** v903: MixinGradle loads aoe2.mixins.json in every run, so the server mixins are really merged into their targets. */
     @GameTest(template = EMPTY)
     public static void serverMixinsApplied(GameTestHelper h) {
