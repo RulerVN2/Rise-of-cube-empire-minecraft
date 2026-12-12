@@ -119,6 +119,9 @@ public class CommandScreen extends Screen {
                     Building.BRIDGE, Building.MARKET),
             "horde", List.of(Building.TOWN_CENTER, Building.LUMBER_CAMP, Building.HOUSE, Building.MILL, Building.WATCH_TOWER, Building.GUARD_TOWER,
                     Building.BARRACKS, Building.CRYPT, Building.SWAMP_NEST, Building.BLACKSMITH, Building.KEEP, Building.BRIDGE, Building.MARKET),
+            "nomad", List.of(Building.TOWN_CENTER, Building.LUMBER_CAMP, Building.HOUSE, Building.MILL, Building.WATCH_TOWER, Building.GUARD_TOWER,
+                    Building.BARRACKS, Building.BLACKSMITH, Building.WITCH_HUT, Building.UNIVERSITY, Building.KEEP, Building.IRON_GOLEM_BUILDING,
+                    Building.BRIDGE, Building.MARKET),
             "nether", List.of(Building.CENTRAL_PORTAL, Building.PORTAL, Building.PORTAL_BASIC, Building.NETHER_HOUSE, Building.MILL, Building.DARK_TOWER,
                     Building.BASTION, Building.HOGLIN_STABLE, Building.FLAME_SPIRE, Building.WITHER_SHRINE, Building.BASALT_SPRINGS,
                     Building.FORTRESS, Building.BRIDGE, Building.MARKET));
@@ -383,9 +386,6 @@ public class CommandScreen extends Screen {
         for (com.aoe2mod.economy.AreaKind x : Techs.extraBuildings(bd.core, ClientTech.civ)) {
             if (ClientTech.buildings.getOrDefault(x.id, 0) <= 0)
                 out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(x.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
-        }
-        if (bd == Building.KEEP && !"horde".equals(ClientTech.civ) && !"human".equals(ClientTech.civ) && !ClientTech.techs.contains("keep")) {     // v889: Castle luôn hiện trong menu (như RoN), mờ cho tới khi nghiên cứu xong; Stronghold của The Horde là công trình thường
-            out.add(Component.translatable("gui.aoe2.build.need_tech", Component.translatable("tech.aoe2.keep")).withStyle(net.minecraft.ChatFormatting.RED));
         }
         String req = Techs.requiredTech(bd.core);
         if (req != null && !ClientTech.techs.contains(req)) {

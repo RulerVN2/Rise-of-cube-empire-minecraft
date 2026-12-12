@@ -207,9 +207,9 @@ public final class Techs {
         };
     }
 
-    /** v890: công trình phụ cũng phải có (ngoài requiredBuilding), theo civ. Castle của Villager như RoN: Witch Hut + Blacksmith + (Arcane Tower = University). */
+    /** v890: công trình phụ cũng phải có (ngoài requiredBuilding), theo civ. Castle của Villager và Great Outpost của Illager (RoN: Witch Hut + Blacksmith + Arcane Tower; mod: Witch Hut chỉ có ở Horde nên dùng Barracks + Blacksmith + University). */
     public static java.util.List<AreaKind> extraBuildings(AreaKind k, String civ) {
-        if (k == AreaKind.KEEP && "human".equals(civ)) return java.util.List.of(AreaKind.WITCH_HUT, AreaKind.BLACKSMITH);
+        if (k == AreaKind.KEEP && ("human".equals(civ) || "nomad".equals(civ))) return java.util.List.of(AreaKind.BARRACKS, AreaKind.BLACKSMITH);
         return java.util.List.of();
     }
 

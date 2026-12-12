@@ -462,7 +462,7 @@ public final class AiBrain {
     }
 
     private static boolean trainsAnything(@Nullable Civ civ, AreaKind k) {
-        for (TrainRecipe r : TrainRecipe.forKind(k)) if (civ == null || civ.has(r.id())) return true;
+        for (TrainRecipe r : TrainRecipe.forKind(k)) if ((civ == null || civ.has(r.id())) && !TrainRecipe.civBlocked(k, r.id(), civ == null ? "" : civ.id)) return true;
         return false;
     }
 
@@ -605,6 +605,7 @@ public final class AiBrain {
                 for (TrainRecipe r : TrainRecipe.forKind(be.getKind())) {
                     if (r.id().equals("villager") || r.id().equals("trade_cart")) continue;
                     if (civ != null && !civ.has(r.id()) || r.minAge() > age) continue;
+                    if (TrainRecipe.civBlocked(be.getKind(), r.id(), civ == null ? "" : civ.id)) continue;
                     if (TrainRecipe.needsTech(be.getKind(), r.id(), PlayerTechData.get(server).techs(id))) continue;   // v671: đơn vị chưa mở khoá (Ghast, Wither Skeleton, Hoglin Rider, Spider Jockey)
                     boolean isSiege = isSiegeId(r.id());
                     if (isSiege && siege >= level.maxSiege()) continue;

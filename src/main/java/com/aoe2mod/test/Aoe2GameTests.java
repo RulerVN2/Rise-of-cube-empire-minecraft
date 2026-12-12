@@ -1774,7 +1774,7 @@ public class Aoe2GameTests {
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
             var c = com.aoe2mod.civ.Civ.byId(id);
-            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && c.has("keep") == id.equals("horde") && !c.has("dark_tower"), id + " has only Watch Tower (v838: The Horde also has the Stronghold, a training building like RoN)");
+            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && c.has("keep") && !c.has("dark_tower"), id + " has only Watch Tower + its Keep-type building (v838 Stronghold; v891 Villager Castle and Illager Great Outpost)");
         }
         var n = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether has only Dark Tower");
