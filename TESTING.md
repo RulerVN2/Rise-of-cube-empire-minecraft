@@ -3862,3 +3862,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v894 — Minimap RTS to bằng RoN
 - Camera RTS: cạnh minimap 120 px GUI (nhỏ) / 240 px (lớn, phím `]`/`[` hoặc Shift+click... xem v884), giống `mapGuiRadius` 60 / 120 của RoN; giới hạn 45% chiều cao màn hình. Trước đây tối đa 92 px. Minimap ngoài chế độ RTS giữ 92 px.
+
+## v895 — Công nghệ lẫn giữa các phe
+- Kiểm tra bằng cách biên dịch `Civ.java` rồi hỏi `civ.has(id)` cho 65 công nghệ. Lỗi thật duy nhất: Serrated Bones, Bone Plating, Bone Arrowheads (Bone Pit của The Horde) lọt sang Human và Nomad (nên ở Blacksmith Villager có hai bộ nâng cấp công / giáp). Đã thêm vào danh sách thiếu của Human, Nomad (và `HORDE_ONLY` trong `aoe2_civs.py`); test `hordeFactionIsConsistent` kiểm tra thêm ba id này.
+- Gunpowder của Villager vẫn có (`has` = true) nhưng bị ẩn cho tới khi nghiên cứu Blades (chuỗi tiên quyết). Nay Gunpowder (và Multishot của Illager) hiện mờ kèm dòng đỏ "cần Blades" / "cần Quick Charge" như Bombard Tower, thay vì biến mất.

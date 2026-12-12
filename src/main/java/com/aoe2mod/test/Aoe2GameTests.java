@@ -1184,7 +1184,7 @@ public class Aoe2GameTests {
             h.assertTrue(horde.has(id), "Horde is missing " + id);
         for (String id : new String[]{"stable", "mining_camp", "mill", "market", "guard_tower", "palisade_wall", "stone_gate", "swordman", "village_age", "sharpened_axes", "deep_picks"})
             h.assertTrue(!horde.has(id), "Horde must not have " + id);
-        for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rotwood_axes", "bone_housing"}) {
+        for (String id : new String[]{"witch_hut", "crypt", "swamp_nest", "rotwood_axes", "bone_housing", "serrated_bones", "bone_plating", "bone_arrowheads"}) {     // v895: the Bone Pit upgrades had leaked to Human / Nomad
             h.assertTrue(!hu.has(id) && !no.has(id), "Horde items leaked to Human / Nomad: " + id);
             if (!id.equals("witch_hut") && !id.equals("crypt") && !id.equals("swamp_nest")) h.assertTrue(com.aoe2mod.tech.Techs.byId(id) != null, "missing tech " + id);
         }

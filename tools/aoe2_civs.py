@@ -12,7 +12,7 @@ Nguồn bonus gốc AoE2:DE: ageofnotes.com / wiki; phần "player" là bonus t�
 
 # ---- The Horde (phe thứ ba, Witch thu phục quái vật). HORDE_ONLY = mọi id CHỈ phe này có; Human / Nomad thêm vào `lacks`.
 # HORDE_HAS = mọi id Horde có (danh sách trắng: id không nằm đây là Horde KHÔNG có). Thêm id ở mỗi lát khi cơ chế đã làm xong.
-HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper', 'corpse_wagon']
+HORDE_ONLY = ['witch_hut', 'crypt', 'swamp_nest', 'rite_of_the_swarm', 'rite_of_the_blight', 'rotwood_axes', 'bone_housing', 'skeleton_archer', 'husk', 'zombie_brute', 'witch', 'slime', 'slime_small', 'spider', 'cave_spider', 'creeper', 'corpse_wagon', 'serrated_bones', 'bone_plating', 'bone_arrowheads']
 HUMAN_ONLY = ['swordman', 'field_medic', 'iron_golem']      # id riêng của Human (Iron Golem thêm sau)
 NOMAD_ONLY = ['axeman', 'evoker', 'quick_charge', 'multishot', 'maiming']   # v562: phù phép kiểu RoN (công nghệ Barracks của Nomad)
 OLD_SHARED = ['militia', 'man_at_arms', 'long_swordsman', 'monk', 'market', 'caravan', 'coinage', 'banking', 'guilds']   # v565: Market bỏ   # id cũ dùng chung: không phe nào còn dùng
