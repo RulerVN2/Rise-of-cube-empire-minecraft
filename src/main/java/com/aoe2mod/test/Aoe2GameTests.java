@@ -2080,6 +2080,21 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v901: the Default world type generates like RoN: minecraft:normal uses aoe2:custom_overworld noise and a land-only biome list (no deep ocean). */
+    @GameTest(template = EMPTY)
+    public static void ronDefaultWorldgen(GameTestHelper h) {
+        var reg = h.getLevel().registryAccess();
+        var preset = reg.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).get(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL);
+        h.assertTrue(preset != null, "minecraft:normal preset missing");
+        var stem = preset.overworld().orElse(null);
+        h.assertTrue(stem != null && stem.generator() instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator, "Default overworld is not a noise generator");
+        var gen = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) stem.generator();
+        h.assertTrue(gen.generatorSettings().unwrapKey().map(k -> k.location().toString().equals("aoe2:custom_overworld")).orElse(false), "Default world must use aoe2:custom_overworld");
+        h.assertTrue(gen.getBiomeSource().possibleBiomes().stream().noneMatch(b -> b.is(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN) || b.is(net.minecraft.world.level.biome.Biomes.JUNGLE)), "RoN biome list has no deep ocean / jungle");
+        h.assertTrue(reg.registryOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS).get(new net.minecraft.resources.ResourceLocation("aoe2", "custom_overworld")).noiseSettings().height() == 160, "RoN noise height 160");
+        h.succeed();
+    }
+
     /** v797: Gilded Tusker (Nether ballista, Military Portal): Nether only, siege, model + texture ship with the mod. */
     @GameTest(template = EMPTY)
     public static void gildedTuskerRules(GameTestHelper h) {

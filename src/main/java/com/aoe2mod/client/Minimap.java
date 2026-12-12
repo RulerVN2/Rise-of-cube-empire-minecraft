@@ -430,7 +430,7 @@ public final class Minimap {
     }
 
     /** Màu địa hình của cột block (wx,wz); -1 nếu chunk chưa tải. */
-    private static int sampleColor(net.minecraft.world.level.Level level, int wx, int wz, int step) {
+    static int sampleColor(net.minecraft.world.level.Level level, int wx, int wz, int step) {
         ChunkAccess chunk = level.getChunk(wx >> 4, wz >> 4, ChunkStatus.FULL, false);
         if (chunk == null) return -1;
         int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, wx & 15, wz & 15);

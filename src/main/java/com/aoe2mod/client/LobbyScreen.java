@@ -37,6 +37,13 @@ public class LobbyScreen extends Screen {
     private ResourceLocation textureLoc;
     private long texSeed = Long.MIN_VALUE;
     private int texSize, texPlayers;
+    // v901 (RoN MatchStartScreen.renderMap): Custom map / thế giới Default: xem trước là địa hình thật quanh các điểm xuất phát
+    private static final int LIVE = 240, LIVE_SPAN = 480;          // RoN bản đồ lớn: 480 block, 2 block / pixel
+    private DynamicTexture live;
+    private ResourceLocation liveLoc;
+    private long liveAt;
+    private boolean liveAny;
+    private int liveX0 = Integer.MIN_VALUE, liveZ0;
 
     private boolean settingsOpen, showMap;
     private int mapX, mapY, mapS, rosterX, rosterY, rosterW, rosterH, scroll, rowH = 26;
@@ -316,8 +323,29 @@ public class LobbyScreen extends Screen {
                 addHit(cx - 7, cy - 7, 15, 15, free && canAct(), () -> send(A_SIT, slot, 0), Component.translatable("gui.aoe2.lobby.sit"));
             }
         } else {
-            g.fill(ox, oy, ox + inner, oy + inner, 0xFF1B1713);
-            g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.map_custom"), mapX + mapS / 2, mapY + mapS / 2 - 4, 0xFFB8B8C8);
+            updateLive();
+            if (liveLoc != null && liveAny) {
+                g.blit(liveLoc, ox, oy, inner, inner, 0.0F, 0.0F, LIVE, LIVE, LIVE, LIVE);
+                int[] st = ClientMatch.starts;
+                for (int k = 0; k + 2 < st.length; k += 3) {
+                    int i = st[k];
+                    if (i < 0 || i >= slots()) continue;
+                    int cx = ox + (int) ((st[k + 1] - liveX0) / (double) LIVE_SPAN * inner), cy = oy + (int) ((st[k + 2] - liveZ0) / (double) LIVE_SPAN * inner);
+                    if (cx < ox || cx >= ox + inner || cy < oy || cy >= oy + inner) continue;
+                    boolean free = !ClientMatch.taken[i];
+                    int c = ClientMatch.taken[i] ? rgbOf(ClientMatch.color[i]) : 0xF4F4F4;
+                    boolean hov = mx >= cx - 7 && mx < cx + 8 && my >= cy - 7 && my < cy + 8;
+                    g.fill(cx - 7, cy - 7, cx + 8, cy + 8, hov && free ? 0xFFFFD42A : 0xFF202020);
+                    g.fill(cx - 6, cy - 6, cx + 7, cy + 7, 0xFF000000 | c);
+                    String s = String.valueOf(i + 1);
+                    g.drawString(font, s, cx - font.width(s) / 2 + 1, cy - 3, 0xFF000000, false);
+                    final int slot = i;
+                    addHit(cx - 7, cy - 7, 15, 15, free && canAct(), () -> send(A_SIT, slot, 0), Component.translatable("gui.aoe2.lobby.sit"));
+                }
+            } else {
+                g.fill(ox, oy, ox + inner, oy + inner, 0xFF0A0E12);
+                g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.map_loading"), mapX + mapS / 2, mapY + mapS / 2 - 4, 0xFFB0B8C0);
+            }
         }
         // thanh gợi ý: chọn vị trí -> chọn civ -> sẵn sàng -> chờ
         int hy = mapY + mapS + 4;
@@ -476,6 +504,43 @@ public class LobbyScreen extends Screen {
         texPlayers = ClientMatch.players;
     }
 
+    /** v901: dựng lại ảnh địa hình mỗi giây từ các chunk client đã tải (như minimap RoN), tâm = giữa các điểm xuất phát hoặc người chơi. */
+    private void updateLive() {
+        if (minecraft == null || minecraft.level == null) return;
+        long now = System.currentTimeMillis();
+        if (live != null && now - liveAt < 1000L) return;
+        liveAt = now;
+        if (live == null) {
+            live = new DynamicTexture(new NativeImage(LIVE, LIVE, false));
+            liveLoc = minecraft.getTextureManager().register("aoe2_lobby_live", live);
+        }
+        int[] st = ClientMatch.starts;
+        int cx, cz;
+        if (st.length >= 3) {
+            int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+            for (int k = 0; k + 2 < st.length; k += 3) { x0 = Math.min(x0, st[k + 1]); x1 = Math.max(x1, st[k + 1]); z0 = Math.min(z0, st[k + 2]); z1 = Math.max(z1, st[k + 2]); }
+            cx = (x0 + x1) / 2; cz = (z0 + z1) / 2;
+        } else if (liveX0 != Integer.MIN_VALUE) {
+            cx = liveX0 + LIVE_SPAN / 2; cz = liveZ0 + LIVE_SPAN / 2;          // giữ tâm cũ, không chạy theo người chơi
+        } else if (minecraft.player != null) {
+            cx = minecraft.player.getBlockX(); cz = minecraft.player.getBlockZ();
+        } else return;
+        liveX0 = cx - LIVE_SPAN / 2;
+        liveZ0 = cz - LIVE_SPAN / 2;
+        int step = LIVE_SPAN / LIVE;
+        boolean any = false;
+        NativeImage img = live.getPixels();
+        for (int pz = 0; pz < LIVE; pz++)
+            for (int px = 0; px < LIVE; px++) {
+                int c = Minimap.sampleColor(minecraft.level, liveX0 + px * step, liveZ0 + pz * step, step);
+                if (c >= 0) any = true;
+                int rgb = c >= 0 ? c : 0x0A0E12;
+                img.setPixelRGBA(px, pz, 0xFF000000 | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
+            }
+        live.upload();
+        liveAny = any;
+    }
+
     private void releaseTexture() {
         if (textureLoc != null) minecraft.getTextureManager().release(textureLoc);
         texture = null;
@@ -483,7 +548,12 @@ public class LobbyScreen extends Screen {
     }
 
     @Override
-    public void removed() { releaseTexture(); }
+    public void removed() {
+        releaseTexture();
+        if (liveLoc != null && minecraft != null) minecraft.getTextureManager().release(liveLoc);
+        live = null;
+        liveLoc = null;
+    }
 
     /** Chat từ phòng chờ: đóng chat thì quay lại đúng bảng phòng chờ. Bỏ ký tự của chính phím mở chat lọt vào ô nhập. */
     private static class LobbyChatScreen extends net.minecraft.client.gui.screens.ChatScreen {

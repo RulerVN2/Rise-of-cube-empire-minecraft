@@ -1995,6 +1995,7 @@
   "gui.aoe2.lobby.settings_btn": "Game settings",
   "gui.aoe2.lobby.map_arabia": "Arabia",
   "gui.aoe2.lobby.map_custom": "Custom map",
+  "gui.aoe2.lobby.map_loading": "Loading map...",
   "gui.aoe2.lobby.starting_in": "Starting in %s",
   "gui.aoe2.lobby.ready_count": "Ready %s/%s",
   "gui.aoe2.lobby.hint.pick": "Pick a start position (click it on the map or a row)",

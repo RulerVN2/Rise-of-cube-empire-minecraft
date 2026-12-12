@@ -3890,3 +3890,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v900 — Musketeer dùng súng của Musket Mod, Gunpowder thành nâng cấp riêng
 - Chân dung Musketeer (`ashigaru`, Villager) vẫn là mặt Villager nhưng huy hiệu nhỏ góc dưới nay là súng `ashigaru_musket` (mô hình Musket Mod của ewewukek) thay cho cái nỏ cũ (`VanillaIcons.drawFace`, so sánh với `FACE_HUMAN.get("ashigaru")`).
 - Gunpowder không còn đòi Blades (`requires = null`), nên luôn hiện ở Blacksmith; mô tả chỉ nói đúng quân hưởng (Musketeer, Rocket Soldier, Boomhand Gunner: tag `cannoneer`). Bỏ khỏi `SEPARATE_SLOT`. Chưa kiểm trong game.
+
+## v901 — Tạo thế giới và xem trước map trong phòng chờ theo RoN
+- Thế giới loại **Default** (Create New World, không phải Custom map) sinh như RoN: preset `minecraft:normal` dùng noise `aoe2:custom_overworld` (chép từ RoN: chiều cao sinh 160, độ sâu và `sloped_cheese` riêng, không hang), danh sách quần xã chỉ có đất liền (sa mạc, rừng, đồng bằng, savanna, taiga, núi thấp...; gần như không biển, không rừng rậm/đầm lầy/tuyết). Mỏ vàng / đá / bụi quả của mod vẫn sinh như cũ. Bỏ qua phần RoN thêm quặng than / sắt / đồng... trên mặt đất (mod chỉ dùng vàng + gỗ).
+- Thế giới Default mới này có phòng chờ như Custom map (`MatchControl.ronDefaultWorld`). Thế giới cũ tạo trước v901 không đổi.
+- Phòng chờ Custom map / Default: ô bản đồ hiện địa hình thật như RoN (`MatchStartScreen.renderMap` → minimap 480 block), dựng lại mỗi giây từ chunk đã tải; tâm = giữa các điểm xuất phát (map RoN) hoặc vị trí người chơi lúc mở. Điểm xuất phát vẽ ô số, bấm để ngồi. Chưa có chunk thì hiện "Loading map...".
+- Test mới `ronDefaultWorldgen`. Chưa kiểm trong game: tạo thế giới Default mới, xem địa hình, mở phòng chờ xem ảnh bản đồ.

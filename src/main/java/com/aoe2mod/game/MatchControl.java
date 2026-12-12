@@ -68,6 +68,12 @@ public final class MatchControl {
     public static final String CUSTOM_MARKER = "aoe2_custom.json";
 
     /** Thế giới này là Custom map (save do chủ phòng đưa vào, có file đánh dấu aoe2_custom.json): phòng chờ + đặt Town Center tự do. */
+    /** v901 (như RoN): thế giới loại Default sinh bằng noise aoe2:custom_overworld (preset minecraft:normal của mod) có phòng chờ như Custom map. */
+    public static boolean ronDefaultWorld(MinecraftServer server) {
+        return server.overworld().getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator n
+                && n.generatorSettings().unwrapKey().map(k -> k.location().equals(new net.minecraft.resources.ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "custom_overworld"))).orElse(false);
+    }
+
     public static boolean custom(MinecraftServer server) {
         if (server == null) return false;
         synchronized (CUSTOM) {
@@ -75,7 +81,8 @@ public final class MatchControl {
             if (c == null) {
                 c = java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(CUSTOM_MARKER))
                         || java.nio.file.Files.exists(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(ScenarioData.FILE))
-                        || RtsMapData.exists(server);                                     // v688: map Reign of Nether (rtsmap.json)
+                        || RtsMapData.exists(server)                                      // v688: map Reign of Nether (rtsmap.json)
+                        || ronDefaultWorld(server);                                       // v901: thế giới Default tạo theo kiểu RoN
                 CUSTOM.put(server, c);
             }
             return c;
