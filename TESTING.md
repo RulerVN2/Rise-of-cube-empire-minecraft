@@ -3877,7 +3877,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v898 — Nâng cấp bù cho Illager và Wizard (Villager)
 - Kiểm tra khả thi (đọc code): mỗi hiệu ứng đều dùng cơ chế có sẵn, nên không thêm hệ thống mới. Siege +sát thương: `SmithBonuses` nhóm SIEGE (như Siege Ordnance); +máu: `MilTech` (như Reinforced Frame); giáp cung thủ: nhóm ARCHER_ARMOR đã có; tốc độ: `MilTech.speed` (như Yam Network); hồi chiêu / sát thương Wizard: cùng chỗ Vigor / Zeal kiểm tra.
-- Illager (Nomad): Heavy Stones (Siege Workshop, 400 gỗ + 400 vàng, 110 s, Mangonel +2 sát thương), Iron Bindings (375 + 250, 90 s, Ram / Mangonel +25% máu), Raider's Hide (Blacksmith, 250 vàng, 80 s, Pillager / Mounted Crossbowman +1 giáp), Fleet Hooves (Stable, 300 + 250, 80 s, Camel Rider / Mounted Crossbowman +8% tốc độ).
+- Illager (Nomad): Heavy Stones (Siege Workshop, 400 gỗ + 400 vàng, 110 s, Mangonel +2 sát thương), Iron Bindings (375 + 250, 90 s, Ram / Mangonel +25% máu). (Raider's Hide và Fleet Hooves bỏ ở v899.)
 - Villager: Arcane Focus (University, 250 + 300, 90 s, Wizard hồi chiêu -25%), Arcane Surge (250 + 300, 90 s, Wizard +25% sát thương), bản Villager của Vigor / Zeal.
-- Cân bằng: giá đối chiếu tech Human cùng loại (Siege Ordnance 500/500, Reinforced Frame 375/250, Plating 250, Vigor / Zeal 250/300); Heavy Stones +2 (+21% trên Mangonel 9,7) thay vì +3 vì chỉ một quân hưởng. Số công nghệ (đếm bằng cách biên dịch Civ.java): Villager 18, Illager 21, Horde 17, Nether 17. Chưa chơi thử để kiểm chứng.
+- Cân bằng: giá đối chiếu tech Human cùng loại (Siege Ordnance 500/500, Reinforced Frame 375/250, Plating 250, Vigor / Zeal 250/300); Heavy Stones +2 (+21% trên Mangonel 9,7) thay vì +3 vì chỉ một quân hưởng. Số công nghệ (đếm bằng cách biên dịch Civ.java), sau v899: Villager 18, Illager 19, Horde 17, Nether 17. Chưa chơi thử để kiểm chứng.
 - Test mới `illagerAndWizardTechs` (đúng phe, hiệu ứng thật); `techsBelongToOneFaction` vẫn bảo đảm không dùng chung.
+
+## v899 — Bỏ Fleet Hooves và Raider's Hide, icon công nghệ không trùng trong cùng phe
+- Gỡ hai tech (kèm hiệu ứng, icon, chuỗi lang, test).
+- Icon các tech mới: Heavy Stones = Flint, Iron Bindings = Chain, Arcane Focus = Glowstone Dust, Arcane Surge = Amethyst Shard, Tribal Axes = Wooden Axe. Đã quét toàn bộ 69 tech: không còn icon trùng trong cùng một phe. Đổi icon cho các tech từng trùng: Vigor Sugar -> Honey Bottle (trùng Swift Legs), Breaching Iron Sword -> Diamond Sword (trùng Blades), Bone Housing Bone Block -> Bone Meal (trùng Bone Plating).
+- Còn trùng khác phe (không đổi): Iron Axe (Sharpened Axes / Cleaving Flails / Maiming), Chest (Resource Capacity / Portal Capacity), Shield (Reinforced Frame / Brute Shields), Fire Charge (Soul Fireballs / Fire Pots), Bone (Fire Resistance / Serrated Bones), Arrow (Multishot / Bone Arrowheads), Netherite Sword (Breaching đã đổi, Drill Training giữ).

@@ -23,10 +23,10 @@ public final class VanillaIcons {
         TECH.put("plague_cloud", Items.DRAGON_BREATH);     // v850: not used by any other tech
         TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE); TECH.put("spider_webs", Items.COBWEB);
         // v600: Horde dùng vật phẩm vanilla thay icon GPT
-        TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
+        TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_MEAL);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
         TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
-        TECH.put("tribal_axes", Items.STONE_AXE);
+        TECH.put("tribal_axes", Items.WOODEN_AXE);
         TECH.put("tribal_picks", Items.STONE_PICKAXE);
         TECH.put("plating", Items.IRON_CHESTPLATE);
         TECH.put("reinforced_frame", Items.SHIELD);
@@ -46,17 +46,15 @@ public final class VanillaIcons {
         TECH.put("blaze_firewall", Items.BLAZE_POWDER);
         TECH.put("mass_burial", Items.SKELETON_SKULL);
         TECH.put("slime_conversion", Items.SLIME_BALL);
-        TECH.put("vigor", Items.SUGAR);
+        TECH.put("vigor", Items.HONEY_BOTTLE);
         TECH.put("arcane_focus", Items.GLOWSTONE_DUST);
-        TECH.put("arcane_surge", Items.BLAZE_POWDER);
+        TECH.put("arcane_surge", Items.AMETHYST_SHARD);
         TECH.put("heavy_stones", Items.FLINT);
         TECH.put("iron_bindings", Items.CHAIN);
-        TECH.put("raiders_hide", Items.LEATHER_HELMET);
-        TECH.put("fleet_hooves", Items.LEATHER_BOOTS);
         TECH.put("drill_training", Items.NETHERITE_SWORD);  TECH.put("extended_muster", Items.GOAT_HORN);
         TECH.put("zeal", Items.ENCHANTED_BOOK);
         TECH.put("evoker_vexes", Items.TOTEM_OF_UNDYING);
-        TECH.put("breaching", Items.IRON_SWORD);
+        TECH.put("breaching", Items.DIAMOND_SWORD);
         TECH.put("fortifying", Items.GOLDEN_APPLE);
 
         TECH.put("resource_capacity", Items.CHEST);

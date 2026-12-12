@@ -167,7 +167,6 @@ public final class MilTech {
         if (cav && t.contains("beast_plating")) { armor += 1.0D; meleeArmor += 1.0D; }       // Beast Plating (Nomad): ngựa +1 giáp
         if ((unit.equals("hoglin") || unit.equals("hoglin_rider")) && t.contains("fungus_feed")) hp += 15.0D;    // Fungus Feed (Nether): +15 máu
         if (tags.contains("siege") && (t.contains("reinforced_frame") || t.contains("iron_bindings"))) hp += com.aoe2mod.unit.UnitType.byId(unit).health * 0.25D;   // Reinforced Frame (Human): +25% máu vũ khí công thành
-        if ((cav || ca) && t.contains("fleet_hooves")) speed += 0.08D;      // Fleet Hooves (Nomad)
         if ((cav || ca) && t.contains("yam_network")) speed += 0.05D;    // Yam Network (Mongols)
         if ((foot || tags.contains("skirmisher")) && t.contains("yeomen")) range += 2.0D;   // v325: cả Skirmisher
         if (unit.equals("elite_throwing_axeman")) range += 3.0D;
