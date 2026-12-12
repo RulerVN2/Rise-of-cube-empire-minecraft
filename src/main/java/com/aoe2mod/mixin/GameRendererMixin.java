@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
-    @Inject(method = {"getProjectionMatrix", "m_253088_"}, at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "getProjectionMatrix", at = @At("HEAD"), cancellable = true)
     private void aoe2$ortho(double fov, CallbackInfoReturnable<Matrix4f> cir) {
         if (RtsCamera.orthoWanted()) {
             cir.setReturnValue(RtsCamera.orthoMatrix());

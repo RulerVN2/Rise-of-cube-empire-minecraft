@@ -3903,3 +3903,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
   - Chủ LAN luôn là chủ phòng (`isSingleplayerOwner`, như RoN `isOpOrHost`).
   - Tin nhắn: chủ phòng / op thấy danh sách lệnh của mình khi vào phòng chờ; người trong ván vào lại thấy "Welcome back".
 - Lưu ý: các Mixin của mod (cả cái mới) dùng tên Mojang (`remap = false`), chạy trong `runClient`; bản jar phát hành cần thêm MixinGradle để có refmap. Chưa kiểm trong game: mở LAN, cho máy thứ hai vào, bay nhanh bằng creative, thoát rồi vào lại giữa ván.
+
+## v903 — MixinGradle (refmap cho bản jar phát hành)
+- `build.gradle`: plugin `org.spongepowered.mixin` 0.7.+, annotation processor `mixin:0.8.5:processor`, khối `mixin { add sourceSets.main, 'aoe2.refmap.json'; config 'aoe2.mixins.json' }` (thay cho tham số `-mixin.config` tự thêm ở runClient). `aoe2.mixins.json` có `"refmap"`. Các Mixin bỏ `remap = false` và tên SRG viết tay; tên được dịch tự động sang SRG trong jar.
+- Nay Mixin cũng nạp trong `runServer` / `runGameTestServer` (trước chỉ runClient). Test mới `serverMixinsApplied`; CI kiểm `aoe2.refmap.json` trong jar có đủ 8 Mixin.
+- Chưa kiểm bằng jar trong Minecraft thật: bỏ jar ở nhánh `jars` vào mods/ của bản Forge 1.20.1 thường, xem camera RTS, ẩn lá, hạt ở xa, LAN không bị kéo ngược.

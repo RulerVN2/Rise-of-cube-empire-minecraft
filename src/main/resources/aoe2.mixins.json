@@ -17,5 +17,6 @@
   ],
   "injectors": {
     "defaultRequire": 0
-  }
+  },
+  "refmap": "aoe2.refmap.json"
 }

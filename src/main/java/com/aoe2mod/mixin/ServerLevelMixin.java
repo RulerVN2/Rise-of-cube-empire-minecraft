@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(ServerLevel.class)
 public class ServerLevelMixin {
     @ModifyVariable(method = "sendParticles(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/particles/ParticleOptions;ZDDDIDDDD)Z",
-            at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private boolean aoe2$rtsLongParticles(boolean longDistance) {
         return longDistance || PlayStyleData.current((ServerLevel) (Object) this) == PlayStyle.RTS;
     }

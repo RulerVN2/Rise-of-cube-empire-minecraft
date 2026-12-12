@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
-    @Inject(method = {"shouldRender", "m_114397_"}, at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void aoe2$noFrustumCull(Entity e, Frustum frustum, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
         if (!RtsCamera.orthoWorking()) return;
         double dx = e.getX() - RtsCamera.focusX(), dz = e.getZ() - RtsCamera.focusZ(), r = RtsCamera.orthoHalfH() * 3.0D + 40.0D;

@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** v696: ghi trạng thái gốc của khối trước khi đổi, để "Chơi lại" khôi phục địa hình (xem MapRestore). */
 @Mixin(Level.class)
 public class LevelSetBlockMixin {
-    @Inject(method = {"setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", "m_7731_"},
-            at = @At("HEAD"), remap = false)
+    @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
+            at = @At("HEAD"))
     private void aoe2$recordBlock(BlockPos pos, BlockState state, int flags, int depth, CallbackInfoReturnable<Boolean> cir) {
         if (!MapRestore.recording()) return;
         Level self = (Level) (Object) this;

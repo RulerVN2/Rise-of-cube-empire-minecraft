@@ -2080,6 +2080,18 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v903: MixinGradle loads aoe2.mixins.json in every run, so the server mixins are really merged into their targets. */
+    @GameTest(template = EMPTY)
+    public static void serverMixinsApplied(GameTestHelper h) {
+        Object[][] want = {{net.minecraft.server.network.ServerGamePacketListenerImpl.class, "aoe2$playerOwner"}, {net.minecraft.server.network.ServerGamePacketListenerImpl.class, "aoe2$vehicleOwner"},
+                {net.minecraft.world.level.Level.class, "aoe2$recordBlock"}, {net.minecraft.server.level.ServerLevel.class, "aoe2$rtsLongParticles"}};
+        for (Object[] w : want) {
+            boolean found = java.util.Arrays.stream(((Class<?>) w[0]).getDeclaredMethods()).anyMatch(m -> m.getName().contains((String) w[1]));
+            h.assertTrue(found, "mixin handler " + w[1] + " not merged into " + ((Class<?>) w[0]).getSimpleName());
+        }
+        h.succeed();
+    }
+
     /** v901: the Default world type generates like RoN: minecraft:normal uses aoe2:custom_overworld noise and a land-only biome list (no deep ocean). */
     @GameTest(template = EMPTY)
     public static void ronDefaultWorldgen(GameTestHelper h) {

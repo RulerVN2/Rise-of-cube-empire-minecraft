@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'      // v903: sinh refmap để Mixin chạy cả trong bản jar phát hành (tên SRG)
 }
 
 version = mod_version
@@ -32,7 +33,6 @@ minecraft {
 
         client {
             property 'forge.enabledGameTestNamespaces', mod_id
-            args '-mixin.config=aoe2.mixins.json'      // v199: trong môi trường dev (runClient) Mixin không tự nạp cấu hình từ mods.toml => camera trực giao không chạy (log: ortho=false)
         }
 
         server {
@@ -54,8 +54,14 @@ minecraft {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+mixin {                                                // v903: MixinGradle: refmap aoe2.refmap.json + nạp aoe2.mixins.json cho mọi run (client, server, gameTestServer)
+    add sourceSets.main, 'aoe2.refmap.json'
+    config 'aoe2.mixins.json'
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 tasks.named('processResources', ProcessResources).configure {

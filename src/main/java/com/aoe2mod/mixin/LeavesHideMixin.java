@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Ẩn lá cây khi bật tuỳ chọn ẩn lá của camera RTS (như RoN): lá không còn được dựng vào mảnh chunk. Chỉ ảnh hưởng hiển thị, không đổi va chạm. */
 @Mixin(BlockBehaviour.class)
 public class LeavesHideMixin {
-    @Inject(method = {"getRenderShape", "m_7514_"}, at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "getRenderShape", at = @At("HEAD"), cancellable = true)
     private void aoe2$hideLeaves(BlockState state, CallbackInfoReturnable<RenderShape> cir) {
         if (RtsCamera.leavesHidden() && state.getBlock() instanceof LeavesBlock) cir.setReturnValue(RenderShape.INVISIBLE);
     }
