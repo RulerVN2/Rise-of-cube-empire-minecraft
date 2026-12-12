@@ -37,6 +37,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 
 /**
  * Minimap hình thoi kiểu AoE2 (góc dưới phải): địa hình từ các chunk đã tải, chấm màu theo người chơi cho lính,
@@ -56,6 +57,11 @@ public final class Minimap {
 
     public static final KeyMapping LOCK = new KeyMapping("key.aoe2.minimap_lock", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_UNKNOWN, "key.categories.aoe2");
+
+    /** v893: RoN Night Circles Mode (ALL / NO_OVERLAPS / OFF): vòng đen quanh vùng đêm của The Horde (Town Center, Stronghold). Mặc định như RoN: NO_OVERLAPS. */
+    public static final KeyMapping NIGHT = new KeyMapping("key.aoe2.minimap_night", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_BACKSLASH, "key.categories.aoe2");
+    private static int nightMode = 1;                         // 0 ALL, 1 NO_OVERLAPS, 2 OFF
 
     // v884: RoN minimap (camera RTS): cửa sổ bản đồ có kích cỡ cố định (nhỏ ≈ 240 block, lớn ≈ 480), tâm chỉ dịch khi camera ra khỏi cửa sổ (kéo theo mép), khoá tâm, Shift + chuột trái = đặt tâm tại điểm bấm.
     private static boolean rtsLarge = false, rtsLocked = false, rtsCentred = false;
@@ -109,6 +115,7 @@ public final class Minimap {
             event.register(ZOOM_IN);
             event.register(ZOOM_OUT);
             event.register(LOCK);
+            event.register(NIGHT);
         }
 
         @SubscribeEvent
@@ -130,6 +137,12 @@ public final class Minimap {
             while (ZOOM_IN.consumeClick()) { if (RtsCamera.active) rtsLarge = false; else zoom = Math.max(0, zoom - 1); lastBuildTick = -1000; }
             while (ZOOM_OUT.consumeClick()) { if (RtsCamera.active) rtsLarge = true; else zoom = Math.min(BLOCKS_PER_PIXEL.length - 1, zoom + 1); lastBuildTick = -1000; }
             while (LOCK.consumeClick()) { rtsLocked = !rtsLocked; }
+            while (NIGHT.consumeClick()) {
+                nightMode = (nightMode + 1) % 3;
+                lastBuildTick = -1000;
+                var pl = Minecraft.getInstance().player;
+                if (pl != null) pl.displayClientMessage(Component.translatable("gui.aoe2.minimap.night." + nightMode), true);
+            }
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && dirty && mc.player.tickCount - lastSaveTick > 1200) save(mc);
         }
@@ -380,7 +393,40 @@ public final class Minimap {
                 img.setPixelRGBA(px, pz, 0xFF000000 | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
             }
         }
+        drawNightCircles(img, texStep, originX, originZ);
         texture.upload();
+    }
+
+    /**
+     * v893 (RoN updateNightCircles): vẽ đường tròn đen dày 2 pixel quanh mỗi nguồn đêm (LocalNight.zones: x, z, bán kính block).
+     * NO_OVERLAPS bỏ phần cung nằm trong vòng của nguồn khác (RoN getCircleWithCulledOverlaps); OFF không vẽ.
+     */
+    private static void drawNightCircles(NativeImage img, double step, int ox, int oz) {
+        if (nightMode == 2) return;
+        List<int[]> zs = LocalNight.zones();
+        for (int[] z : zs) {
+            double rPx = z[2] / step;
+            if (rPx < 2) continue;
+            int n = (int) Math.ceil(2 * Math.PI * rPx * 2);
+            for (int i = 0; i < n; i++) {
+                double ang = i * 2 * Math.PI / n;
+                double wx = z[0] + Math.cos(ang) * z[2], wz = z[1] + Math.sin(ang) * z[2];
+                if (nightMode == 1) {
+                    boolean covered = false;
+                    for (int[] o : zs) {
+                        if (o == z) continue;
+                        double dx = wx - o[0], dz = wz - o[1];
+                        if (dx * dx + dz * dz < (double) o[2] * o[2]) { covered = true; break; }
+                    }
+                    if (covered) continue;
+                }
+                int px = (int) Math.floor((wx - ox) / step), pz = (int) Math.floor((wz - oz) / step);
+                for (int k = 0; k < 3; k++) {                                       // dày như RoN: (x,z), (x-1,z), (x,z-1)
+                    int qx = k == 1 ? px - 1 : px, qz = k == 2 ? pz - 1 : pz;
+                    if (qx >= 0 && qx < TEX && qz >= 0 && qz < TEX) img.setPixelRGBA(qx, qz, 0xFF000000);
+                }
+            }
+        }
     }
 
     /** Màu địa hình của cột block (wx,wz); -1 nếu chunk chưa tải. */

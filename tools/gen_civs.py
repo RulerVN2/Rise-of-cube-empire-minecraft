@@ -104,7 +104,7 @@ ROLES = {   # nhãn phong cách chơi của từng civ (en, vi)
 
 def gen_lang():
     ui = {
-        "en_us": {"key.categories.aoe2": "Rise of Cubic Empire", "key.aoe2.civ_menu": "Civilization menu", "key.aoe2.minimap_toggle": "Toggle minimap", "key.aoe2.minimap_zoom_in": "Minimap zoom in", "key.aoe2.minimap_zoom_out": "Minimap zoom out", "key.aoe2.minimap_lock": "Minimap lock centre",
+        "en_us": {"key.categories.aoe2": "Rise of Cubic Empire", "key.aoe2.civ_menu": "Civilization menu", "key.aoe2.minimap_toggle": "Toggle minimap", "key.aoe2.minimap_zoom_in": "Minimap zoom in", "key.aoe2.minimap_zoom_out": "Minimap zoom out", "key.aoe2.minimap_lock": "Minimap lock centre", "key.aoe2.minimap_night": "Minimap night circles mode", "gui.aoe2.minimap.night.0": "Night circles: all", "gui.aoe2.minimap.night.1": "Night circles: no overlaps", "gui.aoe2.minimap.night.2": "Night circles: off",
                   "gui.aoe2.civ.title": "Choose your civilization", "gui.aoe2.civ.choose": "Choose",
                   "gui.aoe2.civ.current": "Current", "gui.aoe2.civ.bonuses": "Bonuses",
                   "gui.aoe2.civ.unique": "Unique unit: %s", "gui.aoe2.civ.close": "Close", "gui.aoe2.color": "Color:",
@@ -114,7 +114,7 @@ def gen_lang():
                   "message.aoe2.civ.none": "You have not chosen a civilization yet.",
                   "message.aoe2.civ.unavailable": "Your civilization cannot get this (not in its tech tree).",
                   "gui.aoe2.civ.unavailable": "Not in your civilization's tech tree"},
-        "vi_vn": {"key.categories.aoe2": "Rise of Cubic Empire", "key.aoe2.civ_menu": "Bảng nền văn minh", "key.aoe2.minimap_toggle": "Bật/tắt minimap", "key.aoe2.minimap_zoom_in": "Phóng to minimap", "key.aoe2.minimap_zoom_out": "Thu nhỏ minimap", "key.aoe2.minimap_lock": "Khoá tâm minimap",
+        "vi_vn": {"key.categories.aoe2": "Rise of Cubic Empire", "key.aoe2.civ_menu": "Bảng nền văn minh", "key.aoe2.minimap_toggle": "Bật/tắt minimap", "key.aoe2.minimap_zoom_in": "Phóng to minimap", "key.aoe2.minimap_zoom_out": "Thu nhỏ minimap", "key.aoe2.minimap_lock": "Khoá tâm minimap", "key.aoe2.minimap_night": "Chế độ vòng đêm trên minimap", "gui.aoe2.minimap.night.0": "Vòng đêm: tất cả", "gui.aoe2.minimap.night.1": "Vòng đêm: bỏ phần chồng nhau", "gui.aoe2.minimap.night.2": "Vòng đêm: tắt",
                   "gui.aoe2.civ.title": "Chọn nền văn minh", "gui.aoe2.civ.choose": "Chọn",
                   "gui.aoe2.civ.current": "Đang dùng", "gui.aoe2.civ.bonuses": "Bonus",
                   "gui.aoe2.civ.unique": "Đơn vị đặc biệt: %s", "gui.aoe2.civ.close": "Đóng", "gui.aoe2.color": "Màu:",

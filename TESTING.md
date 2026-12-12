@@ -3854,3 +3854,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v892 — Gỡ Great Outpost của Illager
 - Theo yêu cầu: Illager không có công trình Keep nữa (`keep` quay lại danh sách thiếu của nomad); gỡ luôn việc Great Outpost huấn luyện Ravager Ram và điều kiện xây riêng cho nó. Villager Castle (+ điều kiện University + Barracks + Blacksmith) và The Horde Stronghold giữ nguyên. Mẫu `keep_nomad.json` và chuỗi tên vẫn nằm trong repo nhưng không dùng tới.
+
+## v893 — Vòng vùng tối (night circles) của The Horde trên minimap, như RoN
+- RoN: `MinimapClientEvents.updateNightCircles` vẽ đường tròn đen dày 2 pixel quanh mỗi nguồn đêm (Mausoleum / Stronghold), 3 chế độ ALL / NO_OVERLAPS (mặc định) / OFF đổi bằng nút trên bản đồ lớn.
+- Mod: `Minimap.drawNightCircles` vẽ thẳng vào texture bản đồ từ `LocalNight.zones()` (Town Center và Stronghold của The Horde, của mọi phe vì server gửi cho cả làng). Đổi chế độ bằng phím `\` (Controls: "Minimap night circles mode"), có thông báo trên thanh hành động. Chưa có nút bấm trên màn hình.
+- Chưa kiểm tra trong game (CI chỉ kiểm biên dịch).
