@@ -2105,6 +2105,7 @@ public class Aoe2GameTests {
         com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(6, 1, 4));
         com.aoe2mod.entity.AoeUnitEntity side = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(7, 1, 6));
         for (var u : new com.aoe2mod.entity.AoeUnitEntity[]{t, side}) u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
         float before = side.getHealth();
         bear.doHurtTarget(t);
         h.assertTrue(t.isStunned(), "target not stunned");
