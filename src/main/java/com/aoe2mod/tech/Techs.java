@@ -56,9 +56,11 @@ public final class Techs {
 
     static {
         // Lên cấp (3 cấp: Hamlet/Village/Kingdom cho Human, Wanderers/Raiders' Camp/Warhorde cho Nomad). Chỉ dùng gỗ và vàng.
-        // Công nghệ chung của Human và Nomad (giá gỗ / vàng; hiệu ứng ở EconBonuses / SmithBonuses)
+        // v896: mỗi phe có bộ công nghệ riêng, không dùng chung (Human: Sharpened Axes / Deep Picks; Nomad: Tribal Axes / Tribal Picks, cùng hiệu ứng ở EconBonuses)
         eco(AreaKind.LUMBER_CAMP, "sharpened_axes", 0, 0, 250, 125, 60, null);
         eco(AreaKind.LUMBER_CAMP, "deep_picks", 0, 0, 250, 200, 60, null);       // v664: Mining Camp đã gộp vào Storage Pit (v548) nên trước đây không nghiên cứu được
+        eco(AreaKind.LUMBER_CAMP, "tribal_axes", 0, 0, 250, 125, 60, null);      // Nomad (Illager)
+        eco(AreaKind.LUMBER_CAMP, "tribal_picks", 0, 0, 250, 200, 60, null);
         // Human
         eco(AreaKind.TOWN_CENTER, "heavy_satchels", 0, 0, 250, 125, 60, null);
         // v806 (Villager, RoN): Golem Smithing mở Iron Golem ở Blacksmith; Resource Capacity như RoN (200 vàng + 200 gỗ, 90s)

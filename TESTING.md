@@ -3866,3 +3866,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v895 — Công nghệ lẫn giữa các phe
 - Kiểm tra bằng cách biên dịch `Civ.java` rồi hỏi `civ.has(id)` cho 65 công nghệ. Lỗi thật duy nhất: Serrated Bones, Bone Plating, Bone Arrowheads (Bone Pit của The Horde) lọt sang Human và Nomad (nên ở Blacksmith Villager có hai bộ nâng cấp công / giáp). Đã thêm vào danh sách thiếu của Human, Nomad (và `HORDE_ONLY` trong `aoe2_civs.py`); test `hordeFactionIsConsistent` kiểm tra thêm ba id này.
 - Gunpowder của Villager vẫn có (`has` = true) nhưng bị ẩn cho tới khi nghiên cứu Blades (chuỗi tiên quyết). Nay Gunpowder (và Multishot của Illager) hiện mờ kèm dòng đỏ "cần Blades" / "cần Quick Charge" như Bombard Tower, thay vì biến mất.
+
+## v896 — Mỗi phe một bộ công nghệ riêng, không dùng chung
+- Trước: Sharpened Axes / Deep Picks dùng chung Human + Nomad. Nay Human giữ hai tech đó, Nomad có Tribal Axes / Tribal Picks (+25% gỗ / vàng cho Slave, cùng hiệu ứng trong `EconBonuses`, 250 gỗ + 125 vàng và 250 gỗ + 200 vàng như bản Human). Mô tả Sharpened Axes, Vigor, Zeal chỉ nói đúng quân của phe sở hữu (Vigor / Zeal chỉ nhắc Wizard của Villager).
+- Test mới `techsBelongToOneFaction`: mỗi tech trong `Techs.ALL` chỉ có ở tối đa một civ.
+- Nomad vẫn không có nâng cấp cho Windcaller / Ram / Mangonel (Illager chỉ có Fire Pots, Quick Charge, Maiming, Multishot...). Muốn thêm thì cần thiết kế riêng.

@@ -26,6 +26,8 @@ public final class VanillaIcons {
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_BLOCK);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
         TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
+        TECH.put("tribal_axes", Items.STONE_AXE);
+        TECH.put("tribal_picks", Items.STONE_PICKAXE);
         TECH.put("plating", Items.IRON_CHESTPLATE);
         TECH.put("reinforced_frame", Items.SHIELD);
         TECH.put("gunpowder", Items.GUNPOWDER);

@@ -1175,6 +1175,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v896: mỗi công nghệ chỉ thuộc đúng một phe (không dùng chung), và công nghệ của Wizards / Windcallers không lẫn sang phe kia. */
+    @GameTest(template = EMPTY)
+    public static void techsBelongToOneFaction(GameTestHelper h) {
+        for (com.aoe2mod.tech.Tech t : com.aoe2mod.tech.Techs.ALL) {
+            int n = 0;
+            StringBuilder who = new StringBuilder();
+            for (com.aoe2mod.civ.Civ c : com.aoe2mod.civ.Civ.values()) if (c.has(t.id())) { n++; who.append(c.id).append(' '); }
+            h.assertTrue(n <= 1, "tech " + t.id() + " is shared by: " + who);
+        }
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("nomad").has("tribal_axes") && !com.aoe2mod.civ.Civ.byId("human").has("tribal_axes") && com.aoe2mod.civ.Civ.byId("human").has("sharpened_axes") && !com.aoe2mod.civ.Civ.byId("nomad").has("sharpened_axes"), "Human / Nomad lumber techs must be separate");
+        h.succeed();
+    }
+
     /** The Horde (lát 1): civ danh sách trắng, 12 mẫu công trình đọc đủ khối, ô lõi trống, Human / Nomad không thấy đồ của Horde. */
     @GameTest(template = EMPTY)
     public static void hordeFactionIsConsistent(GameTestHelper h) {
