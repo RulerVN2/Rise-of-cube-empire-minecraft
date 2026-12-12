@@ -131,7 +131,7 @@ public class UnitRangedAttackGoal extends Goal {
             if (launcher()) releaseLauncher();
             shoot(target);
             cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())
-                    * (unit.getUnit().tags.contains("mage") && unit.ownerHasTech("vigor") ? 0.75D : 1.0D)
+                    * (unit.getUnit().tags.contains("mage") && (unit.ownerHasTech("vigor") || unit.ownerHasTech("arcane_focus")) ? 0.75D : 1.0D)
                     / (com.aoe2mod.ability.UnitAbilities.bloodlusting(unit) ? com.aoe2mod.ability.UnitAbilities.BLOODLUST_ATTACK_SPEED : 1.0D)));      // v810 Vigor, v815 Bloodlust
         }
     }

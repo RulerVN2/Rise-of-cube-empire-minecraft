@@ -47,6 +47,12 @@ public final class VanillaIcons {
         TECH.put("mass_burial", Items.SKELETON_SKULL);
         TECH.put("slime_conversion", Items.SLIME_BALL);
         TECH.put("vigor", Items.SUGAR);
+        TECH.put("arcane_focus", Items.GLOWSTONE_DUST);
+        TECH.put("arcane_surge", Items.BLAZE_POWDER);
+        TECH.put("heavy_stones", Items.FLINT);
+        TECH.put("iron_bindings", Items.CHAIN);
+        TECH.put("raiders_hide", Items.LEATHER_HELMET);
+        TECH.put("fleet_hooves", Items.LEATHER_BOOTS);
         TECH.put("drill_training", Items.NETHERITE_SWORD);  TECH.put("extended_muster", Items.GOAT_HORN);
         TECH.put("zeal", Items.ENCHANTED_BOOK);
         TECH.put("evoker_vexes", Items.TOTEM_OF_UNDYING);

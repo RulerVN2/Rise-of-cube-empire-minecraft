@@ -89,7 +89,7 @@ public final class UnitAbilities {
 
     public static void startCd(AoeUnitEntity u, Ab a) {
         int cd = a.cd;
-        if (u.getUnit().tags.contains("mage") && u.ownerHasTech("vigor")) cd = (int) (cd * 0.75D);        // RoN Vigor shortens spell cooldowns
+        if (u.getUnit().tags.contains("mage") && (u.ownerHasTech("vigor") || u.ownerHasTech("arcane_focus"))) cd = (int) (cd * 0.75D);        // RoN Vigor shortens spell cooldowns
         tag(u).putLong("cd_" + a.id, u.level().getGameTime() + cd);
         sync(u);
     }

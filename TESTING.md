@@ -3874,3 +3874,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v897 — Vigor và Zeal trả về cho Illager
 - Trong RoN, Vigor / Zeal là enchant của Evoker; mod: tag `mage` có cả Evoker và Windcaller (Illager). v896 gán nhầm sang Villager (Wizard) nên nay chuyển lại: chỉ Nomad có, mô tả "Evokers and Windcallers". Villager mất hai tech này (Wizard chưa có nâng cấp riêng). Test `ronTechSets` cập nhật.
+
+## v898 — Nâng cấp bù cho Illager và Wizard (Villager)
+- Kiểm tra khả thi (đọc code): mỗi hiệu ứng đều dùng cơ chế có sẵn, nên không thêm hệ thống mới. Siege +sát thương: `SmithBonuses` nhóm SIEGE (như Siege Ordnance); +máu: `MilTech` (như Reinforced Frame); giáp cung thủ: nhóm ARCHER_ARMOR đã có; tốc độ: `MilTech.speed` (như Yam Network); hồi chiêu / sát thương Wizard: cùng chỗ Vigor / Zeal kiểm tra.
+- Illager (Nomad): Heavy Stones (Siege Workshop, 400 gỗ + 400 vàng, 110 s, Mangonel +2 sát thương), Iron Bindings (375 + 250, 90 s, Ram / Mangonel +25% máu), Raider's Hide (Blacksmith, 250 vàng, 80 s, Pillager / Mounted Crossbowman +1 giáp), Fleet Hooves (Stable, 300 + 250, 80 s, Camel Rider / Mounted Crossbowman +8% tốc độ).
+- Villager: Arcane Focus (University, 250 + 300, 90 s, Wizard hồi chiêu -25%), Arcane Surge (250 + 300, 90 s, Wizard +25% sát thương), bản Villager của Vigor / Zeal.
+- Cân bằng: giá đối chiếu tech Human cùng loại (Siege Ordnance 500/500, Reinforced Frame 375/250, Plating 250, Vigor / Zeal 250/300); Heavy Stones +2 (+21% trên Mangonel 9,7) thay vì +3 vì chỉ một quân hưởng. Số công nghệ: Villager 20, Illager 21, Horde 17, Nether 17. Chưa chơi thử để kiểm chứng.
+- Test mới `illagerAndWizardTechs` (đúng phe, hiệu ứng thật); `techsBelongToOneFaction` vẫn bảo đảm không dùng chung.

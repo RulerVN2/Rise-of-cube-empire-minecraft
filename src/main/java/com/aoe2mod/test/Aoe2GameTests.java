@@ -1176,6 +1176,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v898: công nghệ bù cho Illager và Wizard của Villager: tồn tại, đúng phe, và hiệu ứng thật. */
+    @GameTest(template = EMPTY)
+    public static void illagerAndWizardTechs(GameTestHelper h) {
+        var no = com.aoe2mod.civ.Civ.byId("nomad"); var hu = com.aoe2mod.civ.Civ.byId("human");
+        for (String t : new String[]{"heavy_stones", "iron_bindings", "raiders_hide", "fleet_hooves"})
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null && no.has(t) && !hu.has(t), t + " must be an Illager-only tech");
+        for (String t : new String[]{"arcane_focus", "arcane_surge"})
+            h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null && hu.has(t) && !no.has(t), t + " must be a Villager-only tech");
+        var mg = com.aoe2mod.unit.UnitType.byId("mangonel"); var ram = com.aoe2mod.unit.UnitType.byId("battering_ram");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("heavy_stones"), mg.tags).proj() - 2.0D) < 1e-6, "Heavy Stones: +2 Mangonel damage");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(java.util.Set.of("iron_bindings"), "battering_ram", ram.tags).hp() - ram.health * 0.25D) < 1e-6, "Iron Bindings: +25% Ram health");
+        var pl = com.aoe2mod.unit.UnitType.byId("pillager"); var cr = com.aoe2mod.unit.UnitType.byId("camel_rider");
+        h.assertTrue(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("raiders_hide"), pl.tags).armor() >= 1.0D, "Raider's Hide: +1 Pillager armor");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(java.util.Set.of("fleet_hooves"), "camel_rider", cr.tags).speed() - 0.08D) < 1e-6, "Fleet Hooves: +8% Camel Rider speed");
+        h.succeed();
+    }
+
     /** v896: mỗi công nghệ chỉ thuộc đúng một phe (không dùng chung), và công nghệ của Wizards / Windcallers không lẫn sang phe kia. */
     @GameTest(template = EMPTY)
     public static void techsBelongToOneFaction(GameTestHelper h) {

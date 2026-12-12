@@ -112,7 +112,9 @@ public final class Techs {
         // v810 (Villager): phù phép kiểu RoN ở Library (University)
         mil(AreaKind.UNIVERSITY, "vigor", 1, 0, 250, 300, 90, null);                       // Vigor: pháp sư hồi chiêu nhanh hơn 25%
         mil(AreaKind.UNIVERSITY, "evoker_vexes", 1, 0, 0, 800, 120, null);                 // v814: RoN Evoker Vexes (500 food + 300 ore -> 800 gold, 120 s): Evokers auto-summon 3 vexes
-        mil(AreaKind.UNIVERSITY, "zeal", 1, 0, 250, 300, 90, null);                        // Zeal: pháp sư gây thêm 25% sát thương
+        mil(AreaKind.UNIVERSITY, "zeal", 1, 0, 250, 300, 90, null);
+        mil(AreaKind.UNIVERSITY, "arcane_focus", 1, 0, 250, 300, 90, null);                // v898: Wizard của Villager hồi chiêu nhanh hơn 25% (bản Villager của Vigor)
+        mil(AreaKind.UNIVERSITY, "arcane_surge", 1, 0, 250, 300, 90, null);                // Wizard gây thêm 25% sát thương (bản Villager của Zeal)                        // Zeal: pháp sư gây thêm 25% sát thương
         mil(AreaKind.UNIVERSITY, "breaching", 1, 0, 250, 300, 90, null);                   // Breaching: đòn cận chiến làm giáp địch yếu đi
         mil(AreaKind.UNIVERSITY, "fortifying", 1, 0, 250, 300, 90, null);                  // Fortifying: lính tích dần máu hấp thụ
         // v845 (Villager): Governor Center (Mill) now has its own research for the Call to Arms Militia
@@ -130,6 +132,11 @@ public final class Techs {
         smith("bone_plating", 1, 0, 250, 80, null);
         smith("bone_arrowheads", 1, 0, 250, 80, null);
         mil(AreaKind.SIEGE_WORKSHOP, "fire_pots", 1, 0, 375, 250, 90, null);
+        // v898: bù cho Illager (cân bằng theo tech Human cùng loại: Siege Ordnance 500/500 +3 cho 2 loại, Reinforced Frame 375/250, Plating 250)
+        mil(AreaKind.SIEGE_WORKSHOP, "heavy_stones", 2, 0, 400, 400, 110, null);       // Mangonel +2 sát thương (+21% trên 9,7): rẻ hơn Siege Ordnance vì Illager chỉ có Mangonel nhận được
+        mil(AreaKind.SIEGE_WORKSHOP, "iron_bindings", 1, 0, 375, 250, 90, null);       // Ram / Mangonel +25% máu, như Reinforced Frame
+        smith("raiders_hide", 1, 0, 250, 80, null);                                    // Pillager / Mounted Crossbowman +1 giáp, như Plating
+        mil(AreaKind.STABLE, "fleet_hooves", 1, 0, 300, 250, 80, null);                // Camel Rider / Mounted Crossbowman +8% tốc độ (Yam Network của AoE2 là +5%)
         mil(AreaKind.SIEGE_WORKSHOP, "plague_cloud", 1, 0, 300, 250, 90, null);        // v850 (The Horde): Corpse Wagon shots leave a poison cloud that hurts only enemies
         mil(AreaKind.BARRACKS, "plunder", 1, 0, 250, 375, 90, null);
         // v562: phù phép kiểu RoN (Library: Quick Charge / Maiming / Multishot), làm thành công nghệ Barracks của Nomad. Sharpness đã có sẵn là Honed Axes.

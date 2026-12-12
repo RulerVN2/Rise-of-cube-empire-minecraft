@@ -103,7 +103,7 @@ public final class RonTechEvents {
         UUID owner = a.getOwnerUUID().orElse(null);
         if (owner == null) return;
         String u = a.getUnit().id;
-        if (a.getUnit().tags.contains("mage") && a.ownerHasTech("zeal")) event.setAmount(event.getAmount() * 1.25F);      // Zeal: pháp sư +25% sát thương
+        if (a.getUnit().tags.contains("mage") && (a.ownerHasTech("zeal") || a.ownerHasTech("arcane_surge"))) event.setAmount(event.getAmount() * 1.25F);      // Zeal: pháp sư +25% sát thương
         if (src.getDirectEntity() == a && a.getUnit().tags.contains("infantry") && a.ownerHasTech("breaching") && foe(a, owner, victim))
             victim.getPersistentData().putLong("aoe2_breached", sl.getGameTime() + 100L);                                 // đòn cận chiến đánh dấu 5 giây
         if (u.equals("ghast") && a.ownerHasTech("soul_fireballs"))                                                      // Soul Fireballs: lửa hồn làm chậm quanh điểm trúng
