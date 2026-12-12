@@ -119,7 +119,7 @@ public final class MatchControl {
 
     public static boolean isHost(ServerPlayer p) {
         MatchData d = MatchData.get(p.server);
-        return p.hasPermissions(2) || p.getUUID().equals(d.host);
+        return p.hasPermissions(2) || p.getUUID().equals(d.host) || p.server.isSingleplayerOwner(p.getGameProfile());      // v902 (RoN isOpOrHost): chủ LAN luôn là chủ phòng
     }
 
     /** Lệnh /aoe2 cheat: ngoài map Arabia luôn được (theo quyền); trong ván theo cài đặt "Allow cheats" của phòng chờ. */
@@ -153,11 +153,13 @@ public final class MatchControl {
             toCenter(sp);
             if (campaignAutoStart(sp, d)) return;
             sp.displayClientMessage(Component.translatable("message.aoe2.lobby.welcome"), false);
+            if (isHost(sp)) sp.displayClientMessage(Component.translatable("message.aoe2.lobby.host_help"), false);   // v902 (RoN): chủ phòng / op thấy các lệnh của mình
             syncAll(server, sp.getUUID());
             return;
         }
         ArabiaMapData amd = ArabiaMapData.get(server);
         if (amd.slotOf(sp.getUUID()) >= 0) {                                 // người trong ván vào lại: tiếp tục
+            sp.displayClientMessage(Component.translatable("message.aoe2.lobby.welcome_back"), false);       // v902 (RoN welcome_back)
             sync(sp, false);
             if (d.pendingTc.contains(sp.getUUID())) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new ModNetwork.CustomStart(true));
             return;

@@ -3896,3 +3896,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Thế giới Default mới này có phòng chờ như Custom map (`MatchControl.ronDefaultWorld`). Thế giới cũ tạo trước v901 không đổi.
 - Phòng chờ Custom map / Default: ô bản đồ hiện địa hình thật như RoN (`MatchStartScreen.renderMap` → minimap 480 block), dựng lại mỗi giây từ chunk đã tải; tâm = giữa các điểm xuất phát (map RoN) hoặc vị trí người chơi lúc mở. Điểm xuất phát vẽ ô số, bấm để ngồi. Chưa có chunk thì hiện "Loading map...".
 - Test mới `ronDefaultWorldgen`. Chưa kiểm trong game: tạo thế giới Default mới, xem địa hình, mở phòng chờ xem ảnh bản đồ.
+
+## v902 — Chơi nhiều người theo RoN
+- RoN chơi nhiều người bằng server Minecraft thường (LAN hoặc server riêng), mọi thứ do server quyết định; mod mình đã có sẵn phần đó (phòng chờ, nút LAN, khán giả vào muộn, vào lại tiếp tục ván, thoát lâu thì đầu hàng). Bổ sung những chỗ RoN có mà mình thiếu:
+  - Mixin `ServerGamePacketListenerImplMixin` (y RoN): bỏ kiểm tra "moved too quickly" cho người chơi khách, khỏi bị kéo ngược khi bay nhanh / bị dời theo camera RTS. Gamerule `disableElytraMovementCheck` bật khi server mở.
+  - Chủ LAN luôn là chủ phòng (`isSingleplayerOwner`, như RoN `isOpOrHost`).
+  - Tin nhắn: chủ phòng / op thấy danh sách lệnh của mình khi vào phòng chờ; người trong ván vào lại thấy "Welcome back".
+- Lưu ý: các Mixin của mod (cả cái mới) dùng tên Mojang (`remap = false`), chạy trong `runClient`; bản jar phát hành cần thêm MixinGradle để có refmap. Chưa kiểm trong game: mở LAN, cho máy thứ hai vào, bay nhanh bằng creative, thoát rồi vào lại giữa ván.

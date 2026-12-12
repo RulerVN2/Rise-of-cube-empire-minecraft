@@ -611,6 +611,8 @@
   "gui.aoe2.lobby.in_match": "Match in progress. Press T to chat.",
   "gui.aoe2.lobby.starting": "Starting...",
   "message.aoe2.lobby.welcome": "Game lobby: take a seat, pick civ, color and team, then press Ready. Reopen it with /aoe2 lobby.",
+  "message.aoe2.lobby.host_help": "You are the host: Start in the lobby, /aoe2 slot <player> <spot> seats a late player, /aoe2 newgame starts over. Open to LAN from the lobby bar so friends can join.",
+  "message.aoe2.lobby.welcome_back": "Welcome back! Your game continues.",
   "message.aoe2.lobby.late": "A game is in progress: you are spectating. The host can seat you in a free spot with /aoe2 slot <player> <spot>.",
   "message.aoe2.lobby.cancelled": "Start cancelled.",
   "message.aoe2.lobby.need_one": "Take a seat first.",

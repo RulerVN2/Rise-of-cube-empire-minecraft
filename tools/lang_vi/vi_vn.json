@@ -564,6 +564,8 @@
   "gui.aoe2.lobby.in_match": "Đang trong trận. Nhấn T để chat.",
   "gui.aoe2.lobby.starting": "Sắp bắt đầu...",
   "message.aoe2.lobby.welcome": "Phòng chờ: ngồi vào một chỗ, chọn civ, màu, đội rồi bấm Sẵn sàng. Mở lại bằng /aoe2 lobby.",
+  "message.aoe2.lobby.host_help": "Bạn là chủ phòng: bấm Start trong phòng chờ, /aoe2 slot <người chơi> <chỗ> để xếp người vào muộn, /aoe2 newgame để chơi lại. Bấm LAN ở thanh dưới phòng chờ để bạn bè vào.",
+  "message.aoe2.lobby.welcome_back": "Chào mừng trở lại! Ván của bạn vẫn tiếp tục.",
   "message.aoe2.lobby.late": "Ván đang chơi: bạn là khán giả. Chủ phòng có thể xếp bạn vào chỗ trống bằng /aoe2 slot <người chơi> <chỗ>.",
   "message.aoe2.lobby.cancelled": "Đã hủy bắt đầu.",
   "message.aoe2.lobby.need_one": "Hãy ngồi vào một chỗ trước.",

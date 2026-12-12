@@ -31,6 +31,12 @@ public class MatchEvents {
         if (server != null) MatchControl.tick(server);
     }
 
+    /** v902 (RoN PlayerServerEvents.onServerStarted): tắt kiểm tra di chuyển khi bay bằng elytra, như RoN, để chơi nhiều người không bị kéo ngược. */
+    @SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        event.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK).set(true, event.getServer());
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) MatchControl.onLogout(sp);
