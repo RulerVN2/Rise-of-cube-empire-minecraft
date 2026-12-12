@@ -1369,7 +1369,7 @@
   "tech.aoe2.hide_armor": "Hide Armor",
   "tech.aoe2.hide_armor.desc": "Infantry: +1 armor.",
   "tech.aoe2.gunpowder": "Gunpowder",
-  "tech.aoe2.gunpowder.desc": "Archers and gunners: +0.5 projectile damage and better accuracy.",
+  "tech.aoe2.gunpowder.desc": "Musketeers, Rocket Soldiers and Boomhand Gunners: +0.5 projectile damage and better accuracy.",
   "tech.aoe2.bolt_tips": "Bolt Tips",
   "tech.aoe2.bolt_tips.desc": "Crossbowmen and archers: +0.5 projectile damage and +2 blocks range.",
   "tech.aoe2.civil_guard": "Civil Guard",

@@ -68,7 +68,7 @@ public final class Techs {
         eco(AreaKind.TOWN_CENTER, "resource_capacity", 0, 0, 200, 200, 90, null);
         smith("blades", 1, 0, 250, 80, null);
         smith("plating", 1, 0, 250, 80, null);
-        smith("gunpowder", 2, 0, 500, 120, "blades");
+        smith("gunpowder", 2, 0, 500, 120, null);        // v900: nâng cấp riêng, không còn đòi Blades (trước đó bị ẩn tới khi xong Blades)
         mil(AreaKind.SIEGE_WORKSHOP, "siege_ordnance", 2, 0, 500, 500, 120, null);
         eco(AreaKind.TOWN_CENTER, "civil_guard", 1, 0, 250, 250, 80, null);
         mil(AreaKind.BARRACKS, "rapid_training", 1, 0, 250, 250, 80, null);

@@ -400,7 +400,8 @@ public final class VanillaIcons {
         pose.popPose();
         if (f.badge() != null) {
             float bs = size * 0.5F;
-            item(g, new ItemStack(f.badge()), x + size - bs, y + size - bs, bs, 100.0F);
+            ItemStack badge = f == FACE_HUMAN.get("ashigaru") ? mod("ashigaru_musket") : ItemStack.EMPTY;     // v900: Musketeer mang súng của Musket Mod (trước đây là nỏ)
+            item(g, badge.isEmpty() ? new ItemStack(f.badge()) : badge, x + size - bs, y + size - bs, bs, 100.0F);
         }
     }
 

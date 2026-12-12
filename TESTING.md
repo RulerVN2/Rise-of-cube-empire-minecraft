@@ -3886,3 +3886,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Gỡ hai tech (kèm hiệu ứng, icon, chuỗi lang, test).
 - Icon các tech mới: Heavy Stones = Flint, Iron Bindings = Chain, Arcane Focus = Glowstone Dust, Arcane Surge = Amethyst Shard, Tribal Axes = Wooden Axe. Đã quét toàn bộ 69 tech: không còn icon trùng trong cùng một phe. Đổi icon cho các tech từng trùng: Vigor Sugar -> Honey Bottle (trùng Swift Legs), Breaching Iron Sword -> Diamond Sword (trùng Blades), Bone Housing Bone Block -> Bone Meal (trùng Bone Plating).
 - Còn trùng khác phe (không đổi): Iron Axe (Sharpened Axes / Cleaving Flails / Maiming), Chest (Resource Capacity / Portal Capacity), Shield (Reinforced Frame / Brute Shields), Fire Charge (Soul Fireballs / Fire Pots), Bone (Fire Resistance / Serrated Bones), Arrow (Multishot / Bone Arrowheads), Netherite Sword (Breaching đã đổi, Drill Training giữ).
+
+## v900 — Musketeer dùng súng của Musket Mod, Gunpowder thành nâng cấp riêng
+- Chân dung Musketeer (`ashigaru`, Villager) vẫn là mặt Villager nhưng huy hiệu nhỏ góc dưới nay là súng `ashigaru_musket` (mô hình Musket Mod của ewewukek) thay cho cái nỏ cũ (`VanillaIcons.drawFace`, so sánh với `FACE_HUMAN.get("ashigaru")`).
+- Gunpowder không còn đòi Blades (`requires = null`), nên luôn hiện ở Blacksmith; mô tả chỉ nói đúng quân hưởng (Musketeer, Rocket Soldier, Boomhand Gunner: tag `cannoneer`). Bỏ khỏi `SEPARATE_SLOT`. Chưa kiểm trong game.
