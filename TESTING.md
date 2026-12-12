@@ -3871,3 +3871,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Trước: Sharpened Axes / Deep Picks dùng chung Human + Nomad. Nay Human giữ hai tech đó, Nomad có Tribal Axes / Tribal Picks (+25% gỗ / vàng cho Slave, cùng hiệu ứng trong `EconBonuses`, 250 gỗ + 125 vàng và 250 gỗ + 200 vàng như bản Human). Mô tả Sharpened Axes, Vigor, Zeal chỉ nói đúng quân của phe sở hữu (Vigor / Zeal chỉ nhắc Wizard của Villager).
 - Test mới `techsBelongToOneFaction`: mỗi tech trong `Techs.ALL` chỉ có ở tối đa một civ.
 - Nomad vẫn không có nâng cấp cho Windcaller / Ram / Mangonel (Illager chỉ có Fire Pots, Quick Charge, Maiming, Multishot...). Muốn thêm thì cần thiết kế riêng.
+
+## v897 — Vigor và Zeal trả về cho Illager
+- Trong RoN, Vigor / Zeal là enchant của Evoker; mod: tag `mage` có cả Evoker và Windcaller (Illager). v896 gán nhầm sang Villager (Wizard) nên nay chuyển lại: chỉ Nomad có, mô tả "Evokers and Windcallers". Villager mất hai tech này (Wizard chưa có nâng cấp riêng). Test `ronTechSets` cập nhật.

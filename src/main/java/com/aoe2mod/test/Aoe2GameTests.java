@@ -1819,7 +1819,8 @@ public class Aoe2GameTests {
         String[][] sets = {
             {"nether", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall"},
             {"horde", "mass_burial", "slime_conversion", "plague_cloud"},
-            {"human", "vigor", "zeal", "breaching", "fortifying", "drill_training", "extended_muster"}};
+            {"human", "breaching", "fortifying", "drill_training", "extended_muster"},
+            {"nomad", "vigor", "zeal"}};      // v897: Vigor / Zeal là enchant của Evoker (RoN): Illager
         for (String[] set : sets) {
             for (int i = 1; i < set.length; i++) {
                 h.assertTrue(com.aoe2mod.tech.Techs.byId(set[i]) != null, set[i] + " exists");
