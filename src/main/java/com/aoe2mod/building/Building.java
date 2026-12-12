@@ -78,7 +78,7 @@ public enum Building {
             java.util.Map.entry("university", new int[]{9, 9, 9}),
             java.util.Map.entry("siege_workshop", new int[]{9, 8, 9}),
             java.util.Map.entry("blacksmith", new int[]{9, 9, 9}),
-            java.util.Map.entry("watch_tower", new int[]{7, 13, 7}),
+            java.util.Map.entry("watch_tower", new int[]{5, 13, 5}),   // v905: Pillager Outpost Open (5x12x5 + 1)
             java.util.Map.entry("guard_tower", new int[]{9, 16, 9}),
             java.util.Map.entry("keep", new int[]{11, 14, 11}))),   // v904: Woodland Mansion Mini (11x13x11 + 1)
         java.util.Map.entry("horde", java.util.Map.ofEntries(

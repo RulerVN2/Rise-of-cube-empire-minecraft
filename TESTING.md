@@ -3913,3 +3913,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Illager có lại công trình loại Keep: **Woodland Mansion**, mẫu `Woodland_Mansion_Mini_11x13x11.schem` nhập nguyên bản (khung 11x14x11, mặt tiền +Z, ô lõi (5,0,5)). Điều kiện như Castle của Villager: University + Barracks + Blacksmith. Ảnh thu nhỏ cắt từ hình xem trước.
 - Lính đầu tiên: **War Bear** (mô hình "Bramblehide Bear" của @yair, CC BY), tối đa 5 con, 300 vàng + 120 gỗ, 5 dân, 50 s, 220 máu, giáp nặng 2, tốc độ 0.30. Cú vả: 14 sát thương lên mục tiêu, kẻ địch trong 2.5 block quanh mục tiêu (tối đa 6) ăn 75%, tất cả bị hất lùi và **choáng 1.5 s** (không đi, không đánh, không bắn được). Hoạt ảnh: paw_swipe khi đánh, gallop khi chạy nhanh, walk, hit, death, stand_roar khi có mục tiêu, idle.
 - Test mới `warBearRules`, `warBearSwipeStuns`. Chưa kiểm trong game: xây Woodland Mansion bằng Illager, huấn luyện 5 gấu (con thứ 6 bị chặn), đánh vào đám lính địch xem choáng và hoạt ảnh.
+
+## v905 — Governor Center và Outpost mới
+- Governor Center (Villager) thay bằng `Governor_Center_RTS_11x12x11.schem` (nhập nguyên bản, mặt tiền +X, khung vẫn 11x13x11, vẫn lún lớp đáy xuống đất như RoN). Mẫu Polished cũ giữ trong `tools/art_packs/ron36_extra/`.
+- Outpost (tháp canh Illager, `watch_tower_nomad`) thay bằng `Pillager_Outpost_Open_5x12x5.schem` (cửa +Z, khung 7x13x7 -> 5x13x5).
+- Ảnh nhỏ trên thanh xây dựng cắt lại từ hình xem trước. Chưa kiểm trong game: đặt cả hai, xem bóng đặt, xây xong, lính đứng trên sàn canh.

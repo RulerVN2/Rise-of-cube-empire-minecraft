@@ -1,0 +1,13 @@
+GOVERNOR CENTER  |  VILLAGER
+Minecraft Java 1.20.1 • WorldEdit / Sponge Schematic v2
+Kích thước X × Y × Z: 11 × 12 × 11. Mặt tiền hướng Đông (+X).
+388 block, 18 loại, chỉ dùng vật liệu Overworld. Cột, chân hiên và viền mái dùng sa thạch nhẵn. Bản tập trung vào ngoại thất cho góc nhìn RTS.
+Sảnh thông tầng, không có sàn tầng hai đầy đủ hoặc lớp nền đất.
+Ô lõi (5, 0, 5) trống. Cửa chính rộng 3, cao 2 block.
+
+Chép file .schem vào thư mục schematics của WorldEdit.
+Chọn vùng trống bằng phẳng. Đứng trên mặt đất ở góc nhỏ nhất theo X và Z.
+//schem load Governor_Center_RTS_11x12x11
+//paste
+
+Ảnh minh họa dựng từ dữ liệu file. Màu và ánh sáng có thể khác trong Minecraft.

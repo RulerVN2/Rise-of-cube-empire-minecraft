@@ -1,0 +1,6 @@
+PILLAGER OUTPOST MINI • SÀN CANH LỘ THIÊN
+Kích thước 5 × 12 × 5 (X × Y × Z), 188 block không tính không khí.
+Định dạng Sponge Schematic v2, Minecraft Java 1.20.1.
+Chép file .schem vào thư mục schematics của WorldEdit. Dùng //schem load Pillager_Outpost_Open_5x12x5 và //paste trên nền bằng, có đất đá đỡ bên dưới.
+Cửa hướng +Z. Ô (2,0,2) để trống cho lõi RTS, thang từ Y=1 tới Y=9. Sàn trên cùng 5×5 tính cả lan can; bên trong 3×3 có ô lên thang ở giữa. Không mái, không bệ đất, không mob.
+Preview dựng từ dữ liệu block, màu và họa tiết minh họa. Chưa chạy trong game.

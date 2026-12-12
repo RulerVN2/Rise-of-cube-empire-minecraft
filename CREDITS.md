@@ -161,3 +161,6 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 
 ## Woodland Mansion Mini (Illager castle)
 - `data/aoe2/buildings/keep_nomad.json`: imported unchanged from `Woodland_Mansion_Mini_11x13x11.schem` supplied by the project owner (`tools/art_packs/illager_castle/`), via `tools/import_schem_one.py`. HUD thumbnail `nomad_woodland_mansion.png` cut from its preview image.
+
+## Governor Center RTS and Pillager Outpost Open (v905)
+- `data/aoe2/buildings/mill_human.json` (Villager Governor Center) and `data/aoe2/buildings/watch_tower_nomad.json` (Illager Outpost): imported unchanged from `Governor_Center_RTS_11x12x11.schem` and `Pillager_Outpost_Open_5x12x5.schem` supplied by the project owner (`tools/art_packs/governor_center_rts/`, `tools/art_packs/pillager_outpost_open/`), via `tools/import_schem_one.py`. HUD thumbnails cut from their preview images.
