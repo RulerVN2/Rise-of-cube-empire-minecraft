@@ -3927,4 +3927,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lính mới của Woodland Mansion: **Nordic Troops** (skin từ model "Nordic Pillager" của chủ dự án, khung Illager). 200 vàng + 60 gỗ, 3 dân, 36 s, 40 máu, giáp vừa 2, tốc độ 0.28, **không giới hạn số lượng**. Cầm **khiên vanilla** + **Battleaxe** (Spartan Weaponry `iron_battleaxe`).
 - Cơ chế: cứ 20 giây cầm **Javelin** (Spartan Weaponry `iron_javelin`) ném một cây (6 sát thương, thấy được địch cách 2.5-16 block), ném xong rút Battleaxe đánh tiếp tới khi lao sẵn sàng lại. Lúc mới ra lính, lao sẵn sàng ngay. Cooldown là 400 tick, `NordicJavelinGoal`.
 - Test mới `nordicTroopsRules`, `nordicTroopsJavelinThenAxe`. Chưa kiểm trong game: huấn luyện ở Mansion, thấy lính cầm lao khi chưa có địch, ném lao khi địch vào tầm, đổi sang rìu, khiên vẽ đúng ở tay trái, icon trên bảng huấn luyện.
-
+- Cảm hứng: **Hearth Troop** của Saxon (AoE2 DE The Viking Sagas): ném lao rồi đánh cận chiến, giáp xuyên cao. Nordic Troops chỉ nhận 65% sát thương từ đạn bắn (cùng hàm với Huskarl, `onHuskarlShot`). Chưa kiểm trong game: bắn cung vào Nordic Troops so với Swordman, thấy máu mất ít hơn.

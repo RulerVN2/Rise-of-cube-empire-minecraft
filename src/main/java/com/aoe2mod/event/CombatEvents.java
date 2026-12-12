@@ -160,9 +160,9 @@ public class CombatEvents {
     /** Huskarl gần như miễn nhiễm đạn bắn: sát thương từ đạn (mũi tên, lao, đạn chì...) chỉ còn 55% (Elite 40%). */
     @SubscribeEvent
     public static void onHuskarlShot(LivingHurtEvent event) {
-        if (event.getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity u && u.getUnit().id.endsWith("huskarl")
+        if (event.getEntity() instanceof com.aoe2mod.entity.AoeUnitEntity u && (u.getUnit().id.endsWith("huskarl") || u.getUnit().id.equals("nordic_troops"))
                 && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
-            event.setAmount(event.getAmount() * (u.getUnit().id.startsWith("elite_") ? 0.40F : 0.55F));
+            event.setAmount(event.getAmount() * (u.getUnit().id.startsWith("elite_") ? 0.40F : u.getUnit().id.equals("nordic_troops") ? 0.65F : 0.55F));      // v907: Nordic Troops (Hearth Troop style): high pierce armor, 65%
         }
     }
 

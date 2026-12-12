@@ -1047,10 +1047,10 @@
   "item.aoe2.nordic_troops_summon_card": "Thẻ triệu hồi Lính Bắc Âu",
   "item.aoe2.nordic_javelin": "Lao Bắc Âu",
   "item.aoe2.nordic_battleaxe": "Rìu Chiến Bắc Âu",
-  "unit.aoe2.info.nordic_troops.desc": "Bộ binh Illager cầm khiên vùng Bắc. Cứ 20 giây ném một cây lao nặng (6 sát thương), rồi rút rìu chiến ra đánh tiếp. Không giới hạn số lượng.",
+  "unit.aoe2.info.nordic_troops.desc": "Bộ binh Illager cầm khiên vùng Bắc, lấy cảm hứng từ Hearth Troop của người Saxon trong Age of Empires II. Cứ 20 giây ném một cây lao nặng (6 sát thương), rồi rút rìu chiến ra đánh tiếp. Chỉ nhận 65% sát thương từ đạn bắn. Không giới hạn số lượng.",
   "unit.aoe2.info.nordic_troops.strong": "Kẻ địch đang áp sát (lao mở màn), cung thủ và bộ binh nhẹ",
   "unit.aoe2.info.nordic_troops.weak": "Kỵ binh xung phong, hỏa lực tầm xa đông, máy công thành",
   "unit.aoe2.info.nordic_troops.up": "Huấn luyện ở Woodland Mansion (lâu đài của Illager).",
-  "unit.aoe2.info.nordic_troops.credit": "Lao và rìu chiến: Spartan Weaponry (Apache-2.0). Model và skin: Nordic Pillager (Blockbench).",
+  "unit.aoe2.info.nordic_troops.credit": "Lao và rìu chiến: Spartan Weaponry (Apache-2.0). Model và skin: Nordic Pillager (Blockbench). Ý tưởng theo Hearth Troop của Saxon (Age of Empires II: The Viking Sagas).",
   "unit.aoe2.info.war_bear.credit": "Mô hình và texture: \"Bramblehide Bear\" của @yair (CC BY 4.0, Blockbench, có dùng AI; xem CREDITS.md)."
 }

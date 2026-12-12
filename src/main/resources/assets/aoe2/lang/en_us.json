@@ -2056,10 +2056,10 @@
   "item.aoe2.nordic_troops_summon_card": "Nordic Troops Summon Card",
   "item.aoe2.nordic_javelin": "Nordic Javelin",
   "item.aoe2.nordic_battleaxe": "Nordic Battleaxe",
-  "unit.aoe2.info.nordic_troops.desc": "Shield-bearing Illager infantry of the north. Every 20 seconds it throws a heavy javelin (6 damage), then draws its battleaxe and fights on. Not limited in number.",
+  "unit.aoe2.info.nordic_troops.desc": "Shield-bearing Illager infantry of the north, inspired by the Saxon Hearth Troop of Age of Empires II. Every 20 seconds it throws a heavy javelin (6 damage), then draws its battleaxe and fights on. Takes only 65% damage from projectiles. Not limited in number.",
   "unit.aoe2.info.nordic_troops.strong": "Enemies closing in (opening javelin), archers and light infantry",
   "unit.aoe2.info.nordic_troops.weak": "Cavalry charges, massed ranged fire, siege",
   "unit.aoe2.info.nordic_troops.up": "Trained at the Woodland Mansion (Illager castle).",
-  "unit.aoe2.info.nordic_troops.credit": "Javelin and battleaxe: Spartan Weaponry (Apache-2.0). Model and skin: Nordic Pillager (Blockbench).",
+  "unit.aoe2.info.nordic_troops.credit": "Javelin and battleaxe: Spartan Weaponry (Apache-2.0). Model and skin: Nordic Pillager (Blockbench). Design inspired by the Saxon Hearth Troop (Age of Empires II: The Viking Sagas).",
   "unit.aoe2.info.war_bear.credit": "Model and texture: \"Bramblehide Bear\" by @yair (CC BY 4.0, Blockbench, AI-used; see CREDITS.md)."
 }
