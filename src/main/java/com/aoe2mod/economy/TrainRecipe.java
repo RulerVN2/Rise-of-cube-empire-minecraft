@@ -28,7 +28,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
             b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
     /** v818/v820: Keep-type building: the Horde Stronghold trains Bonecrack Crawler + Flittermass Swarm, the Villager Castle trains the Boomhand Gunner (Civ lists filter per faction); Illager Great Outpost trains nothing. */
-    public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"), b("battering_ram"));   // v891: + Illager Great Outpost trains the Ravager Ram (RoN Castle trains the Ravager)
+    public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"));
     /** v826: Fortress huấn luyện Gilded Tusker (Ballista của Nether); Military Portal giữ đúng bộ quân của RoN (+ Marksman của mod). */
     public static final List<TrainRecipe> FORTRESS = List.of(b("gilded_tusker"), b("lava_tank"));
     /** v815: RoN Witherborn (hero) at the Wither Shrine. */
@@ -86,7 +86,6 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
 
     /** Món chỉ dành cho một civ ở loại công trình này (Byzantines: Monastery huấn luyện Spearman). */
     public static boolean civBlocked(AreaKind kind, String id, String civId) {
-        if (kind == AreaKind.KEEP && id.equals("battering_ram")) return !"nomad".equals(civId);       // v891: Keep-type buildings share one list; the Ram is the Illager Great Outpost's unit only
         return false;
     }
 

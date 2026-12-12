@@ -3845,9 +3845,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v890 — Castle của Villager theo điều kiện RoN
 - Castle (human) cần đã xây xong Witch Hut + Blacksmith + University (University thay Arcane Tower của RoN) và không còn cần tech "Castle / Stronghold". Menu hiện mờ + dòng đỏ cho từng công trình còn thiếu; server (BuildingItem) và AI cũng kiểm tra cùng luật (`Techs.extraBuildings`). Illager và The Horde không đổi.
 
-## v891 — Villager Castle và Illager Great Outpost thật sự xây được
+## v891 — Villager Castle thật sự xây được (Great Outpost của Illager đã gỡ ở v892)
 - Nguyên nhân thật: danh sách thiếu (`lacks`) của human và nomad trong `Civ.java` có `keep`, nên `civ.has("keep")` sai, menu ẩn nút và server từ chối đặt (v889 / v890 chỉ sửa điều kiện tech không còn tồn tại). Đã bỏ `keep` khỏi hai danh sách. Test `singleTowerPerCiv` cập nhật: human / nomad / horde đều có `keep`, Nether không.
 - Điều kiện xây Castle / Great Outpost: University + Barracks + Blacksmith đã xây xong (RoN: Witch Hut + Blacksmith + Arcane Tower, nhưng Witch Hut chỉ có ở Horde). Menu mờ + dòng đỏ cho mỗi công trình còn thiếu; server (`BuildingItem`) và AI kiểm tra cùng luật (`Techs.extraBuildings`).
 - Great Outpost huấn luyện Ravager Ram (`battering_ram`, như Castle của RoN huấn luyện Ravager); `TrainRecipe.civBlocked` chỉ cho nomad dùng ở Keep. AI tôn trọng luật này.
 - Thêm thứ tự menu kiểu RoN cho Illager (nomad).
 - Lưu ý: `Civ.java` bị sửa tay (bản sinh từ `gen_civs.py` đã lệch với file hiện tại; không chạy lại `gen_civs.py`).
+
+## v892 — Gỡ Great Outpost của Illager
+- Theo yêu cầu: Illager không có công trình Keep nữa (`keep` quay lại danh sách thiếu của nomad); gỡ luôn việc Great Outpost huấn luyện Ravager Ram và điều kiện xây riêng cho nó. Villager Castle (+ điều kiện University + Barracks + Blacksmith) và The Horde Stronghold giữ nguyên. Mẫu `keep_nomad.json` và chuỗi tên vẫn nằm trong repo nhưng không dùng tới.
