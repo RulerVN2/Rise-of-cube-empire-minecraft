@@ -264,6 +264,9 @@ def build(out):
     bg = read(os.path.join(ROOT, 'build.gradle'))
     bg = re.sub(r"\s*args '-mixin\.config=aoe2\.mixins\.json'[^\n]*", '', bg)
     bg = re.sub(r"\s*'MixinConfigs'[^\n]*", '', bg)
+    bg = re.sub(r"\n    id 'org\.spongepowered\.mixin'[^\n]*", '', bg)              # v903: mod vũ khí không có Mixin
+    bg = re.sub(r"\nmixin \{[^}]*\}\n", '\n', bg)
+    bg = re.sub(r"\n    annotationProcessor 'org\.spongepowered[^\n]*", '', bg)
     w(os.path.join(out, 'build.gradle'), bg)
     w(os.path.join(out, 'settings.gradle'), read(os.path.join(ROOT, 'settings.gradle')).replace("'aoe2-mod'", "'aoe2-weapons-only'"))
     gp = read(os.path.join(ROOT, 'gradle.properties'))
