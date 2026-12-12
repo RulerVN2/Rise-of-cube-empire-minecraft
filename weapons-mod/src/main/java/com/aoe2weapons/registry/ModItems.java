@@ -26,6 +26,8 @@ public class ModItems {
 
     public static final RegistryObject<Item> RAIDER_SPEAR = ITEMS.register("raider_spear",
             () -> new SwordItem(net.minecraft.world.item.Tiers.STONE, 3, -2.4F, new Item.Properties()));
+    public static final RegistryObject<Item> NORDIC_JAVELIN = ITEMS.register("nordic_javelin",
+            () -> new JavelinItem(new Item.Properties().stacksTo(16), 3.0D, 1.6F, 16));
     public static final RegistryObject<Item> MILITIA_MACE = ITEMS.register("militia_mace",
             () -> new SwordItem(ModTiers.MILITIA, 3, -2.4F, new Item.Properties()));
     static { registerShield("militia_shield", ModArmorMaterials.MILITIA, 240, WOOD); }

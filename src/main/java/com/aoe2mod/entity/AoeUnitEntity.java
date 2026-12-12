@@ -1260,6 +1260,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             this.goalSelector.addGoal(1, new UnitRangedAttackGoal(this));
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // lính tầm xa cũng bắn công trình khi được lệnh
         } else {
+            if (getUnit().id.equals("nordic_troops")) this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.NordicJavelinGoal(this));      // v907: javelin every 20 s, then the battleaxe
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.AoeMeleeGoal(this, 1.15D, true));
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // đánh công trình khi được lệnh (v127)
         }
@@ -1632,6 +1633,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     /** v540: sát thương cận chiến mỗi đòn = bảng cân bằng (trừ phần vũ khí cầm tay đã cộng sẵn); công nghệ / civ vẫn cộng thêm bằng modifier riêng. */
+    /** v907: called after the held weapon changes (Nordic Troops swap javelin / battleaxe). */
+    public void refreshMeleeDamage() { applyBalanceMelee(); }
+
     private void applyBalanceMelee() {
         var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
         var attr = getAttribute(Attributes.ATTACK_DAMAGE);

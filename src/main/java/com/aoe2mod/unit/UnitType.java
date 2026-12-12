@@ -69,6 +69,7 @@ public enum UnitType {
     CREEPER("creeper", "", null, "creeper", Style.NONE, 20D, 0.27D, 0, 0D, 0F, 0F, 0x4CA03A, 0xE8E4D4, false, "", 0.6F, 1.7F, 0, 0, 0F, 0F, 0F, "monster"),
     GILDED_TUSKER("gilded_tusker", "", null, "", Style.BOLT, 40D, 0.2D, 90, 14D, 3.0F, 0.4F, 0xD9A21B, 0xE8E4D4, false, "", 2.2F, 2.0F, 30, 90, 26F, 0F, 0F, "siege"),   // v797: Piglin ballista
     LAVA_TANK("lava_tank", "", null, "", Style.CANNON, 80D, 0.2D, 12, 1.2D, 1.0F, 0F, 0xD0501A, 0xE8E4D4, false, "", 2.4F, 2.2F, 0, 0, 0F, 0F, 0F, "flame_tank"),   // v827: Nether flame tank (Piglin Lava Tank, owner-supplied AI-made model)
+    NORDIC_TROOPS("nordic_troops", "nordic_battleaxe", "minecraft:shield", "", Style.NONE, 36D, 0.28D, 0, 0D, 0F, 0F, 0x5E6B73, 0xB8603D, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),   // v907: Illager Woodland Mansion: throws a javelin every 20 s, then fights with the battleaxe, vanilla shield
     WAR_BEAR("war_bear", "", null, "", Style.NONE, 220D, 0.3D, 0, 0D, 0F, 0F, 0x5A3A22, 0x8A6A3A, false, "", 1.7F, 1.9F, 0, 0, 0F, 0F, 0F, "cavalry"),   // v904: model "Bramblehide Bear" by @yair (CC BY)
     BATTERING_RAM("battering_ram", "", null, "", Style.NONE, 90D, 0.25D, 0, 0D, 0F, 0F, 0x8C5A2B, 0xE8E4D4, false, "", 1.5F, 1.6F, 150, 100, 0F, 0F, 0F, "siege", "siege_ram"),
     MANGONEL("mangonel", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),

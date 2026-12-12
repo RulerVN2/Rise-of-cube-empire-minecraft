@@ -66,6 +66,7 @@ public final class UnitArt {
         NOMAD.put("pillager", art("pillager", Frame.ILLAGER));
         NOMAD.put("mounted_crossbowman", art("mounted_crossbowman", Frame.ILLAGER));
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
+        NOMAD.put("nordic_troops", art("nordic_troops", Frame.ILLAGER));      // v907: skin from the Nordic Pillager Blockbench model (Pillager UV)
         NOMAD.put("monk", art("evoker", Frame.ILLAGER));
         // Thử nghiệm: texture vanilla (ClientConfig.VANILLA_UNIT_TRIAL)
         VAN_HUMAN.put("swordman", villager("weaponsmith"));

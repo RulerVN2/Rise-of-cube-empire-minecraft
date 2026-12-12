@@ -3922,3 +3922,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v906 — Khối màu đội cho ba công trình mới
 - Governor Center (Villager): một bụi hoa ở góc ban công mặt trước (10,4,3) thành len xanh. Woodland Mansion (Illager): ô giữa đỉnh mái (4,12,4) thành len xanh. Outpost (Illager): lá cờ trắng thành cờ xanh cùng hướng. Game tự đổi mọi khối `blue_*` sang màu người chơi (`PlayerColor.recolor`). Test mới `newBuildingsHaveTeamBlock`.
 - Chưa kiểm trong game: đặt công trình bằng người chơi màu đỏ / vàng, xem khối đổi màu, bóng đặt vẫn xanh.
+
+## v907 — Nordic Troops (Illager, Woodland Mansion)
+- Lính mới của Woodland Mansion: **Nordic Troops** (skin từ model "Nordic Pillager" của chủ dự án, khung Illager). 200 vàng + 60 gỗ, 3 dân, 36 s, 40 máu, giáp vừa 2, tốc độ 0.28, **không giới hạn số lượng**. Cầm **khiên vanilla** + **Battleaxe** (Spartan Weaponry `iron_battleaxe`).
+- Cơ chế: cứ 20 giây cầm **Javelin** (Spartan Weaponry `iron_javelin`) ném một cây (6 sát thương, thấy được địch cách 2.5-16 block), ném xong rút Battleaxe đánh tiếp tới khi lao sẵn sàng lại. Lúc mới ra lính, lao sẵn sàng ngay. Cooldown là 400 tick, `NordicJavelinGoal`.
+- Test mới `nordicTroopsRules`, `nordicTroopsJavelinThenAxe`. Chưa kiểm trong game: huấn luyện ở Mansion, thấy lính cầm lao khi chưa có địch, ném lao khi địch vào tầm, đổi sang rìu, khiên vẽ đúng ở tay trái, icon trên bảng huấn luyện.
+

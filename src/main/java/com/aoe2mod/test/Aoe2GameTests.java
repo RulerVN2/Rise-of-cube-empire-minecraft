@@ -2114,6 +2114,46 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v907: Nordic Troops: Illager only, trained at the Woodland Mansion without a cap, shield + battleaxe, art / items present. */
+    @GameTest(template = EMPTY)
+    public static void nordicTroopsRules(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.civ.Civ.byId("nomad").has("nordic_troops"), "Illager has the Nordic Troops");
+        for (String c : new String[]{"human", "horde", "nether"}) h.assertTrue(!com.aoe2mod.civ.Civ.byId(c).has("nordic_troops"), "Nordic Troops are Illager only: " + c);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.KEEP, "nordic_troops") != null && com.aoe2mod.economy.TrainRecipe.maxAlive("nordic_troops") == 0, "Keep trains the Nordic Troops, no limit");
+        var u = com.aoe2mod.unit.UnitType.NORDIC_TROOPS;
+        h.assertTrue(u.weapon.equals("nordic_battleaxe") && "minecraft:shield".equals(u.offhand), "battleaxe + vanilla shield");
+        var st = com.aoe2mod.unit.Balance.of("nordic_troops");
+        h.assertTrue(st != null && st.range() == 0, "Balance: melee");
+        h.assertTrue(com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get() instanceof com.aoe2mod.item.JavelinItem && com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get() != null, "items registered");
+        for (String r : new String[]{"/assets/aoe2/textures/entity/unit/art/nordic_troops_skin.png", "/assets/aoe2/textures/item/nordic_javelin.png", "/assets/aoe2/textures/item/nordic_battleaxe.png",
+                "/assets/aoe2/models/item/nordic_javelin.json", "/assets/aoe2/models/item/nordic_battleaxe.json"})
+            h.assertTrue(Aoe2GameTests.class.getResource(r) != null, "missing " + r);
+        h.succeed();
+    }
+
+    /** v907: the javelin goal throws one javelin at a foe straight away, puts the battleaxe in hand, and only throws again after 20 seconds (400 ticks). */
+    @GameTest(template = EMPTY)
+    public static void nordicTroopsJavelinThenAxe(GameTestHelper h) {
+        floor(h);
+        com.aoe2mod.entity.AoeUnitEntity n = mover(h, com.aoe2mod.unit.UnitType.NORDIC_TROOPS, new BlockPos(2, 1, 4));
+        com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(10, 1, 4));
+        t.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        n.setTarget(t);
+        var box = new net.minecraft.world.phys.AABB(n.blockPosition()).inflate(40.0D);
+        int before = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size();
+        var goal = new com.aoe2mod.entity.goal.NordicJavelinGoal(n);
+        goal.tick();
+        h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 1, "no javelin thrown");
+        h.assertTrue(n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get()), "battleaxe not in hand after the throw");
+        for (int i = 0; i < com.aoe2mod.entity.goal.NordicJavelinGoal.COOLDOWN; i++) goal.tick();
+        h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 1, "threw again before 20 s");
+        h.assertTrue(n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get()), "axe expected during the cooldown");
+        goal.tick();
+        h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 2, "no second javelin after 20 s");
+        h.succeed();
+    }
+
     /** v906: Governor Center, Woodland Mansion and Outpost each carry exactly one blue_* team-colour block (PlayerColor.recolor turns it into the owner's colour). */
     @GameTest(template = EMPTY)
     public static void newBuildingsHaveTeamBlock(GameTestHelper h) {

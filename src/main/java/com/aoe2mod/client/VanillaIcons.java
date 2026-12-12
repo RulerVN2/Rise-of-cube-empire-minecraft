@@ -166,6 +166,7 @@ public final class VanillaIcons {
         NOMAD_UNIT.put("pillager", new Badge(Items.PILLAGER_SPAWN_EGG, Items.CROSSBOW));
         NOMAD_UNIT.put("mounted_crossbowman", new Badge(Items.PILLAGER_SPAWN_EGG, Items.SADDLE));
         NOMAD_UNIT.put("raider", new Badge(Items.PILLAGER_SPAWN_EGG, Items.TORCH));
+        NOMAD_UNIT.put("nordic_troops", new Badge(Items.PILLAGER_SPAWN_EGG, Items.SHIELD));
         NOMAD_UNIT.put("monk", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
         NOMAD_UNIT.put("battering_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.OAK_PLANKS));
         NOMAD_UNIT.put("capped_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.IRON_CHESTPLATE));
@@ -295,6 +296,7 @@ public final class VanillaIcons {
         FACE_NOMAD.put("villager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.IRON_SHOVEL));
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
         FACE_NOMAD.put("camel_rider", vanilla("camel/camel", Kind.CAMEL, 128, 128, Items.IRON_AXE));   // v679: mặt Camel
+        FACE_NOMAD.put("nordic_troops", art("nordic_troops", Kind.VILLAGER, Items.SHIELD));   // v907
         FACE_NOMAD.put("raider", vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.TORCH));
         FACE_NOMAD.put("pillager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
         FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));

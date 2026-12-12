@@ -47,6 +47,12 @@ public class ModItems {
     public static final RegistryObject<Item> AXEMAN_BATTLEAXE = ITEMS.register("axeman_battleaxe",
             () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
 
+    /** v907: Nordic Troops (Illager Woodland Mansion): Spartan Weaponry iron javelin (thrown every 20 s) + iron battleaxe (melee). */
+    public static final RegistryObject<Item> NORDIC_JAVELIN = ITEMS.register("nordic_javelin",
+            () -> new JavelinItem(new Item.Properties().stacksTo(16), 3.0D, 1.6F, 16));
+    public static final RegistryObject<Item> NORDIC_BATTLEAXE = ITEMS.register("nordic_battleaxe",
+            () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
+
     public static final RegistryObject<Item> BRUTE_WARHAMMER = ITEMS.register("brute_warhammer",
             () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));   // v584: như iron_axe cũ
 
