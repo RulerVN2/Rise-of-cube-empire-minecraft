@@ -1046,7 +1046,8 @@ public class Aoe2GameTests {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null, "missing Nomad tech " + t);
             h.assertTrue(no.has(t) && !hu.has(t), "Nomad tech leaked to Human: " + t);
         }
-        for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && no.has(t), "shared tech must exist for both civs: " + t);
+        for (String t : new String[]{"sharpened_axes", "deep_picks"}) h.assertTrue(hu.has(t) && !no.has(t), "v896: Human lumber / mining tech must not be shared: " + t);
+        for (String t : new String[]{"tribal_axes", "tribal_picks"}) h.assertTrue(no.has(t) && !hu.has(t) && com.aoe2mod.tech.Techs.byId(t) != null, "v896: Nomad lumber / mining tech: " + t);
         for (String t : new String[]{"market", "caravan", "coinage", "banking", "guilds"}) h.assertTrue(!hu.has(t) && !no.has(t) && com.aoe2mod.tech.Techs.byId(t) == null, "Market was removed but still has " + t);
         java.util.Set<String> qc = java.util.Set.of("quick_charge");
         h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(qc, "pillager", java.util.Set.of("foot_archer")).rate() - 0.15D) < 1e-6, "Quick Charge must give +15% crossbow fire rate");
