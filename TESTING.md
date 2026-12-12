@@ -3859,3 +3859,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - RoN: `MinimapClientEvents.updateNightCircles` vẽ đường tròn đen dày 2 pixel quanh mỗi nguồn đêm (Mausoleum / Stronghold), 3 chế độ ALL / NO_OVERLAPS (mặc định) / OFF đổi bằng nút trên bản đồ lớn.
 - Mod: `Minimap.drawNightCircles` vẽ thẳng vào texture bản đồ từ `LocalNight.zones()` (Town Center và Stronghold của The Horde, của mọi phe vì server gửi cho cả làng). Đổi chế độ bằng phím `\` (Controls: "Minimap night circles mode"), có thông báo trên thanh hành động. Chưa có nút bấm trên màn hình.
 - Chưa kiểm tra trong game (CI chỉ kiểm biên dịch).
+
+## v894 — Minimap RTS to bằng RoN
+- Camera RTS: cạnh minimap 120 px GUI (nhỏ) / 240 px (lớn, phím `]`/`[` hoặc Shift+click... xem v884), giống `mapGuiRadius` 60 / 120 của RoN; giới hạn 45% chiều cao màn hình. Trước đây tối đa 92 px. Minimap ngoài chế độ RTS giữ 92 px.

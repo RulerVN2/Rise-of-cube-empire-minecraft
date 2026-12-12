@@ -714,7 +714,10 @@ public final class Minimap {
 
     // ------------------------------------------------------------------ minimap vuông kiểu RoN (camera RTS)
     /** Cạnh (pixel GUI) của minimap vuông: to như RoN nhưng không quá nửa chiều cao màn hình. */
-    public static int squareSize(int height) { return Math.max(64, Math.min(92, height * 11 / 50)); }
+    public static int squareSize(int height) {
+        if (RtsCamera.active) return Math.max(64, Math.min(rtsLarge ? 240 : 120, height * 45 / 100));     // v894 (RoN mapGuiRadius 60 / 120): nhỏ 120, lớn 240 pixel GUI, không quá nửa màn hình
+        return Math.max(64, Math.min(92, height * 11 / 50));
+    }
     /** v815: RoN clock position: on the top-left corner of the square minimap, nudged up-left. */
     public static int clockX(int width, int height) { return sqX(width, height) - 12; }
     public static int clockY(int height) { return sqY(height) - 12; }
