@@ -3908,3 +3908,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `build.gradle`: plugin `org.spongepowered.mixin` 0.7.+, annotation processor `mixin:0.8.5:processor`, khối `mixin { add sourceSets.main, 'aoe2.refmap.json'; config 'aoe2.mixins.json' }` (thay cho tham số `-mixin.config` tự thêm ở runClient). `aoe2.mixins.json` có `"refmap"`. Các Mixin bỏ `remap = false` và tên SRG viết tay; tên được dịch tự động sang SRG trong jar.
 - Nay Mixin cũng nạp trong `runServer` / `runGameTestServer` (trước chỉ runClient). Test mới `serverMixinsApplied`; CI kiểm `aoe2.refmap.json` trong jar có đủ 8 Mixin.
 - Chưa kiểm bằng jar trong Minecraft thật: bỏ jar ở nhánh `jars` vào mods/ của bản Forge 1.20.1 thường, xem camera RTS, ẩn lá, hạt ở xa, LAN không bị kéo ngược.
+
+## v904 — Woodland Mansion (lâu đài Illager) và War Bear
+- Illager có lại công trình loại Keep: **Woodland Mansion**, mẫu `Woodland_Mansion_Mini_11x13x11.schem` nhập nguyên bản (khung 11x14x11, mặt tiền +Z, ô lõi (5,0,5)). Điều kiện như Castle của Villager: University + Barracks + Blacksmith. Ảnh thu nhỏ cắt từ hình xem trước.
+- Lính đầu tiên: **War Bear** (mô hình "Bramblehide Bear" của @yair, CC BY), tối đa 5 con, 300 vàng + 120 gỗ, 5 dân, 50 s, 220 máu, giáp nặng 2, tốc độ 0.30. Cú vả: 14 sát thương lên mục tiêu, kẻ địch trong 2.5 block quanh mục tiêu (tối đa 6) ăn 75%, tất cả bị hất lùi và **choáng 1.5 s** (không đi, không đánh, không bắn được). Hoạt ảnh: paw_swipe khi đánh, gallop khi chạy nhanh, walk, hit, death, stand_roar khi có mục tiêu, idle.
+- Test mới `warBearRules`, `warBearSwipeStuns`. Chưa kiểm trong game: xây Woodland Mansion bằng Illager, huấn luyện 5 gấu (con thứ 6 bị chặn), đánh vào đám lính địch xem choáng và hoạt ảnh.

@@ -87,7 +87,7 @@ public final class RonBuildingBlocks {
         put("nomad", "blacksmith", Blocks.BLAST_FURNACE, mc("blast_furnace_front"));            // Forge Tent
         put("nomad", "watch_tower", Blocks.SPRUCE_PLANKS, mc("spruce_planks"));                 // Outpost
         put("nomad", "guard_tower", Blocks.STRIPPED_SPRUCE_LOG, mc("stripped_spruce_log"));     // Fortified Outpost
-        put("nomad", "keep", Blocks.DARK_OAK_PLANKS, mc("dark_oak_planks"));                    // Great Outpost
+        put("nomad", "keep", Blocks.DARK_OAK_PLANKS, mc("dark_oak_planks"));                    // Woodland Mansion (v904)
         put("nomad", "bridge", Blocks.SPRUCE_FENCE, RB + "spruce_fence.png");
     }
 

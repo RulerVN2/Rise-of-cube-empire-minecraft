@@ -80,6 +80,7 @@ public class UnitRangedAttackGoal extends Goal {
     public void tick() {
         LivingEntity target = unit.getTarget();
         if (target == null) return;
+        if (unit.isStunned()) return;                                     // v904: bị War Bear làm choáng
         boolean shotgun = shotgun();
         float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
         if (type.id.equals("evoker") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn

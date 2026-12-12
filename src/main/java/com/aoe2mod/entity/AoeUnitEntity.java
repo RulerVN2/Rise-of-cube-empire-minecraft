@@ -1089,9 +1089,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     /** Logistica (Byzantines): Cataphract gây 25% sát thương lan cho kẻ địch sát cạnh mục tiêu. */
+    /** v904: choáng (War Bear): tới tick này không đánh / bắn được (kèm làm chậm cực mạnh để đứng yên). */
+    public long stunUntil;
+
+    public boolean isStunned() { return level().getGameTime() < stunUntil; }
+
+    public void stun(int ticks) {
+        stunUntil = Math.max(stunUntil, level().getGameTime() + ticks);
+        addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, true));
+    }
+
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        if (isStunned()) return false;
         boolean hit = super.doHurtTarget(target);
+        if (hit && getUnit().id.equals("war_bear") && target instanceof LivingEntity mauled) com.aoe2mod.event.RonTechEvents.bearSwipe(this, mauled);   // v904
         if (hit) meleeHits++;
         if (hit && getUnit().id.equals("marauder") && target instanceof LivingEntity stunned && meleeHits % 3 == 0) {     // v823 RoN Marauder big hit (every third attack): +3 damage, knockback 1.5 (x0.5 as vanilla), stun 2 s
             stunned.hurt(damageSources().mobAttack(this), 3.0F);

@@ -81,6 +81,7 @@ public final class UnitVoices {
             case "evoker", "field_medic", "monk" -> EVOKER;
             case "lava_tank" -> new Voice(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
             case "gilded_tusker" -> new Voice(SoundEvents.PIGLIN_BRUTE_AMBIENT, SoundEvents.PIGLIN_BRUTE_HURT, SoundEvents.PIGLIN_BRUTE_DEATH);
+            case "war_bear" -> new Voice(SoundEvents.POLAR_BEAR_WARNING, SoundEvents.POLAR_BEAR_HURT, SoundEvents.POLAR_BEAR_DEATH);
             case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
             case "pillager", "mounted_crossbowman", "airship" -> PILLAGER;
             case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);

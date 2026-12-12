@@ -1802,7 +1802,7 @@ public class Aoe2GameTests {
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
             var c = com.aoe2mod.civ.Civ.byId(id);
-            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && c.has("keep") == !id.equals("nomad") && !c.has("dark_tower"), id + " has only Watch Tower (+ Keep-type building: Villager Castle v891, Horde Stronghold v838; Illager has none)");
+            h.assertTrue(c.has("watch_tower") && !c.has("guard_tower") && c.has("keep") && !c.has("dark_tower"), id + " has only Watch Tower (+ Keep-type building: Villager Castle v891, Horde Stronghold v838, Illager Woodland Mansion v904)");
         }
         var n = com.aoe2mod.civ.Civ.byId("nether");
         h.assertTrue(n.has("dark_tower") && !n.has("watch_tower") && !n.has("guard_tower") && !n.has("keep"), "Nether has only Dark Tower");
@@ -2077,6 +2077,39 @@ public class Aoe2GameTests {
             String js = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             for (String id : new String[]{"ally", "enemy", "chat", "sell_item"}) h.assertTrue(js.contains("\"aoe2:" + id + "\""), "sounds.json lacks " + id);
         } catch (java.io.IOException e) { h.fail("sounds.json unreadable"); }
+        h.succeed();
+    }
+
+    /** v904: Illager Woodland Mansion (Keep) and its War Bear: Illager only, max 5, needs University + Barracks + Blacksmith, model ships. */
+    @GameTest(template = EMPTY)
+    public static void warBearRules(GameTestHelper h) {
+        var nomad = com.aoe2mod.civ.Civ.byId("nomad");
+        h.assertTrue(nomad.has("keep") && nomad.has("war_bear"), "Illager has the Woodland Mansion and the War Bear");
+        for (String c : new String[]{"human", "horde", "nether"}) h.assertTrue(!com.aoe2mod.civ.Civ.byId(c).has("war_bear"), "War Bear is Illager only: " + c);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.KEEP, "war_bear") != null && com.aoe2mod.economy.TrainRecipe.maxAlive("war_bear") == 5, "Keep trains the War Bear, max 5");
+        h.assertTrue(com.aoe2mod.tech.Techs.extraBuildings(com.aoe2mod.economy.AreaKind.KEEP, "nomad").containsAll(java.util.List.of(com.aoe2mod.economy.AreaKind.BARRACKS, com.aoe2mod.economy.AreaKind.BLACKSMITH)), "Mansion needs Barracks + Blacksmith");
+        int[] f = com.aoe2mod.building.Building.KEEP.frame("nomad");
+        h.assertTrue(f[0] == 11 && f[1] == 14 && f[2] == 11, "Mansion frame 11x14x11");
+        for (String r : new String[]{"/data/aoe2/buildings/keep_nomad.json", "/assets/aoe2/models/entity/war_bear.json", "/assets/aoe2/textures/entity/war_bear.png", "/assets/aoe2/textures/gui/head3d/war_bear.png", "/assets/aoe2/textures/gui/hud/buildings/nomad_woodland_mansion.png"})
+            h.assertTrue(Aoe2GameTests.class.getResource(r) != null, "missing " + r);
+        var st = com.aoe2mod.unit.Balance.of("war_bear");
+        h.assertTrue(st != null && st.range() == 0 && st.dmg() >= 12.0D && st.pop() == 5, "Balance War Bear: melee, huge damage, 5 pop");
+        h.succeed();
+    }
+
+    /** v904: the War Bear's swipe hurts and stuns foes around the target (stunned units cannot attack); the target is stunned too. */
+    @GameTest(template = EMPTY)
+    public static void warBearSwipeStuns(GameTestHelper h) {
+        floor(h);
+        com.aoe2mod.entity.AoeUnitEntity bear = mover(h, com.aoe2mod.unit.UnitType.WAR_BEAR, new BlockPos(4, 1, 4));
+        com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(6, 1, 4));
+        com.aoe2mod.entity.AoeUnitEntity side = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(7, 1, 6));
+        for (var u : new com.aoe2mod.entity.AoeUnitEntity[]{t, side}) u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        float before = side.getHealth();
+        bear.doHurtTarget(t);
+        h.assertTrue(t.isStunned(), "target not stunned");
+        h.assertTrue(side.getHealth() < before && side.isStunned(), "nearby foe not hit/stunned (hp " + before + " -> " + side.getHealth() + ")");
+        h.assertTrue(!t.doHurtTarget(bear), "a stunned unit must not attack");
         h.succeed();
     }
 

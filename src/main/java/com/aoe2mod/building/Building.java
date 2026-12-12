@@ -80,7 +80,7 @@ public enum Building {
             java.util.Map.entry("blacksmith", new int[]{9, 9, 9}),
             java.util.Map.entry("watch_tower", new int[]{7, 13, 7}),
             java.util.Map.entry("guard_tower", new int[]{9, 16, 9}),
-            java.util.Map.entry("keep", new int[]{11, 18, 9}))),
+            java.util.Map.entry("keep", new int[]{11, 14, 11}))),   // v904: Woodland Mansion Mini (11x13x11 + 1)
         java.util.Map.entry("horde", java.util.Map.ofEntries(
             java.util.Map.entry("town_center", new int[]{10, 15, 10}),          // v838: RoN Mausoleum (Hollow Hall kept in tools/art_packs/custom/)
             java.util.Map.entry("house", new int[]{7, 9, 5}),          // v847: RoN Haunted House (Bone House kept in tools/art_packs/custom/)

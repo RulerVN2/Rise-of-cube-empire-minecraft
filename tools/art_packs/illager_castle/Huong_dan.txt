@@ -1,0 +1,7 @@
+WOODLAND MANSION MINI
+Kích thước X × Y × Z: 11 × 13 × 11. 732 block, không tính không khí.
+Minecraft Java 1.20.1, Sponge Schematic v2. Bản thiết kế thu nhỏ lấy cảm hứng từ Woodland Mansion, không kèm nền đất, mob hay rương loot.
+Giải nén, chép file .schem vào thư mục schematics của WorldEdit.
+Đứng ở góc đặt công trình, dùng //schem load Woodland_Mansion_Mini_11x13x11 rồi //paste.
+Mặt tiền hướng +Z. Nên đặt trên nền phẳng, có lớp đất đá bên dưới; ô (5,0,5) để trống cho lõi RTS.
+Thang trong nhà đi lên sát kệ sách tại X=4, Z=3. Hình xem trước được dựng từ dữ liệu block, không phải ảnh chụp game.

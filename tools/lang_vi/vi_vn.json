@@ -1034,5 +1034,13 @@
   "gui.aoe2.ron.stop": "Dừng",
   "gui.aoe2.ron.stop.tip": "Bỏ lệnh đang làm.",
   "gui.aoe2.ron.call_to_arms": "Báo động",
-  "gui.aoe2.ron.call_to_arms.tip": "Dân làng đang chọn chạy vào Town Center gần nhất."
+  "gui.aoe2.ron.call_to_arms.tip": "Dân làng đang chọn chạy vào Town Center gần nhất.",
+  "entity.aoe2.war_bear": "Gấu Chiến",
+  "item.aoe2.war_bear_spawn_egg": "Trứng triệu hồi Gấu Chiến",
+  "item.aoe2.war_bear_summon_card": "Thẻ triệu hồi Gấu Chiến",
+  "unit.aoe2.info.war_bear.desc": "Gấu rừng khổng lồ mặc giáp của Illager: cú vả quét trúng mọi kẻ địch quanh mục tiêu, sát thương cực lớn và làm choáng 1,5 giây. Tối đa 5 con cùng lúc.",
+  "unit.aoe2.info.war_bear.strong": "Bộ binh và cung thủ đứng dồn cục, kẻ địch đánh cận chiến",
+  "unit.aoe2.info.war_bear.weak": "Lính giáo / thương, hỏa lực tầm xa đông, tháp",
+  "unit.aoe2.info.war_bear.up": "Huấn luyện ở Woodland Mansion (lâu đài của Illager).",
+  "unit.aoe2.info.war_bear.credit": "Mô hình và texture: \"Bramblehide Bear\" của @yair (CC BY 4.0, Blockbench, có dùng AI; xem CREDITS.md)."
 }

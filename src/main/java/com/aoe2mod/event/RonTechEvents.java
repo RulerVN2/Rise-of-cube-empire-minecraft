@@ -51,6 +51,41 @@ public final class RonTechEvents {
         }
     }
 
+    /** v904 War Bear: cú vả quét mọi kẻ địch trong 2.5 block quanh mục tiêu (tối đa 6, mỗi con 75% sát thương), hất lùi; mục tiêu và các con bị trúng đều choáng 1.5 s. */
+    public static final int BEAR_STUN_TICKS = 30;
+    public static final double BEAR_RADIUS = 2.5D;
+
+    public static void bearSwipe(AoeUnitEntity a, LivingEntity target) {
+        UUID owner = a.getOwnerUUID().orElse(null);
+        if (!(a.level() instanceof ServerLevel sl)) return;
+        stunAny(target, BEAR_STUN_TICKS);
+        knock(a, target, 0.9D);
+        if (owner != null) {
+            float dmg = (float) a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.75F;
+            var near = new java.util.ArrayList<>(sl.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BEAR_RADIUS), e -> e != target && e != a && foe(a, owner, e)));
+            near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(target)));
+            for (int i = 0; i < Math.min(6, near.size()); i++) {
+                LivingEntity e = near.get(i);
+                e.invulnerableTime = 0;
+                if (e.hurt(a.damageSources().mobAttack(a), dmg)) { stunAny(e, BEAR_STUN_TICKS); knock(a, e, 0.6D); }
+            }
+        }
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 3, 1.0D, 0.2D, 1.0D, 0.0D);
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, target.getX(), target.getY() + 0.3D, target.getZ(), 14, 1.2D, 0.2D, 1.2D, 0.2D);
+        a.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 1.2F, 0.8F);
+        a.playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.7F);
+    }
+
+    private static void stunAny(LivingEntity e, int ticks) {
+        if (e instanceof AoeUnitEntity u) u.stun(ticks);
+        else e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, true));
+    }
+
+    private static void knock(AoeUnitEntity a, LivingEntity e, double k) {
+        double dx = e.getX() - a.getX(), dz = e.getZ() - a.getZ();
+        e.knockback(k, -dx, -dz);
+    }
+
     /** v827 Lava Tank: a fire cone in front of the tank (about 40 degrees either side of the target, out to its range): every foe inside takes the table damage and burns for 3 s. */
     public static void flame(AoeUnitEntity a, LivingEntity target) {
         UUID owner = a.getOwnerUUID().orElse(null);
