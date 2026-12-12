@@ -2139,7 +2139,9 @@ public class Aoe2GameTests {
         com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(10, 1, 4));
         t.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
         setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+        n.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);      // mover() makes units passive, which refuses targets
         n.setTarget(t);
+        h.assertTrue(n.getTarget() == t, "target refused");
         var box = new net.minecraft.world.phys.AABB(n.blockPosition()).inflate(40.0D);
         int before = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size();
         var goal = new com.aoe2mod.entity.goal.NordicJavelinGoal(n);
