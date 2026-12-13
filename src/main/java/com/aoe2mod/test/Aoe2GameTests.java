@@ -2156,6 +2156,27 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v907: a freshly spawned Nordic Troops (real game ticks, no direct goal calls) holds the javelin, throws it at a foe in range, then holds the battleaxe. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void nordicTroopsRealTicks(GameTestHelper h) {
+        floor(h);
+        com.aoe2mod.entity.AoeUnitEntity n = mover(h, com.aoe2mod.unit.UnitType.NORDIC_TROOPS, new BlockPos(2, 1, 4));
+        n.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        var jav = com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get();
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(n.getMainHandItem().is(jav), "a fresh Nordic Troops must hold the javelin, holds " + n.getMainHandItem());
+            com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(11, 1, 4));
+            t.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+            setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+            n.setTarget(t);
+            h.succeedWhen(() -> {
+                var box = new net.minecraft.world.phys.AABB(n.blockPosition()).inflate(40.0D);
+                h.assertTrue(!h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).isEmpty() && n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get()),
+                        "no javelin thrown yet / axe not in hand (hand " + n.getMainHandItem() + ")");
+            });
+        });
+    }
+
     /** v906: Governor Center, Woodland Mansion and Outpost each carry exactly one blue_* team-colour block (PlayerColor.recolor turns it into the owner's colour). */
     @GameTest(template = EMPTY)
     public static void newBuildingsHaveTeamBlock(GameTestHelper h) {
