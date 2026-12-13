@@ -2585,9 +2585,9 @@ public class Aoe2GameTests {
             net.minecraft.world.level.pathfinder.Path p = com.aoe2mod.entity.RtsPath.find(u, goal, 6000);
             h.assertTrue(p != null && p.canReach(), "grid A* found no path around the wall");
             h.assertTrue(p.getNodeCount() >= 12, "the path must go round the wall through the gap, nodes=" + p.getNodeCount());
-            h.assertTrue(u.getNavigation().moveTo(p, 1.0D), "navigation refused the grid path");
+            u.orderMove(goal);                                       // the normal Move order must also get round the wall
         });
-        h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5) < 6.0D, "unit has not arrived: " + u.position()));
+        h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5) < 6.0D, "unit has not arrived: " + u.position() + " goal " + goal + " cmd " + u.getCommand() + " navDone " + u.getNavigation().isDone()));
     }
 
     /** v918: a soldier standing inside a building's footprint is set down outside it. */
