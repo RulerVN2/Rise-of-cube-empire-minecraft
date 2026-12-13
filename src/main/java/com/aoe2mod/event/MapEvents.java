@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class MapEvents {
-    private static final int START_VILLAGERS = 3;
+    private static final int START_VILLAGERS = 5;
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
