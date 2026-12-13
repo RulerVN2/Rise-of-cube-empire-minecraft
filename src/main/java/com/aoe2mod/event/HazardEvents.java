@@ -28,7 +28,7 @@ public final class HazardEvents {
         DamageSource src = event.getSource();
         if (!(src.is(DamageTypes.IN_WALL) || src.is(DamageTypes.SWEET_BERRY_BUSH) || src.is(DamageTypes.CRAMMING))) return;
         LivingEntity e = event.getEntity();
-        if (e instanceof AoeUnitEntity || e instanceof VillagerUnit || touchesDeposit(e)) event.setCanceled(true);
+        if (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof net.minecraft.world.entity.player.Player || touchesDeposit(e)) event.setCanceled(true);      // v921: người chơi cũng không chết ngạt (RoN EntityMixin.isInvulnerableTo(inWall)): công trình mọc lên đè lên camera / người chơi
     }
 
     private static boolean touchesDeposit(Entity e) {
