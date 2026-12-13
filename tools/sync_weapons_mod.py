@@ -84,6 +84,8 @@ def find_items():
 
 
 def rewrite_java(s):
+    s = re.sub(r'[ \t]*// AOE2-ONLY-BEGIN.*?// AOE2-ONLY-END\n', '', s, flags=re.S)      # v907: code that needs the main mod (buildings, projectile events) is not copied
+    s = s.replace(' implements com.aoe2mod.event.ProjectileEvents.StuckAccess', '')
     return s.replace(OLD_PKG, NEW_PKG).replace('import com.aoe2weapons.Aoe2Mod;', 'import com.aoe2weapons.WeaponsMod;').replace('Aoe2Mod.MODID', 'WeaponsMod.MODID')
 
 
