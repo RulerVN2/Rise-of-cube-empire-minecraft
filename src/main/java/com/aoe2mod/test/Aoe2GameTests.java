@@ -2594,6 +2594,7 @@ public class Aoe2GameTests {
     /** v915 RoN BatUnit: harmless (passive) and slowed in daylight outside night sources. */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void batRules(GameTestHelper h) {
+        final long oldTime = h.getLevel().getDayTime();
         h.getLevel().setDayTime(6000L);
         java.util.UUID o = java.util.UUID.nameUUIDFromBytes("aoe2-bat".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         com.aoe2mod.entity.AoeUnitEntity b = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BAT).get(), new BlockPos(2, 2, 2));
@@ -2601,7 +2602,9 @@ public class Aoe2GameTests {
         b.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.runAfterDelay(30, () -> {
             h.assertTrue(b.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE, "Bat is passive");
-            h.assertTrue(b.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Bat is slowed in daylight");
+            boolean slowed = b.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+            h.getLevel().setDayTime(oldTime);                        // v916: daylight burned the skeletons of the tests that run after this one
+            h.assertTrue(slowed, "Bat is slowed in daylight");
             h.succeed();
         });
     }
