@@ -46,6 +46,7 @@ public enum UnitType {
     MARAUDER("marauder", "", null, "", Style.NONE, 140D, 0.28D, 0, 0D, 0F, 0F, 0xA03C1E, 0xE8E4D4, false, "", 1.4F, 2.7F, 0, 0, 0F, 0F, 0F, "infantry"),
     STRIDER("strider", "", null, "", Style.NONE, 30D, 0.32D, 0, 0.5D, 0F, 0F, 0xA83A2A, 0xE8E4D4, false, "", 0.9F, 1.7F, 0, 0, 0F, 0F, 0F, "scout", "lava_walker"),
     MAGMA_CUBE("magma_cube", "", null, "", Style.NONE, 50D, 0.25D, 0, 0D, 0F, 0F, 0x3A1A10, 0xE8E4D4, false, "", 1.04F, 1.04F, 0, 0, 0F, 0F, 0F, "infantry"),
+    BAT("bat", "", null, "", Style.NONE, 10D, 0.28D, 0, 0.0D, 0F, 0F, 0x3B2F4A, 0xE8E4D4, false, "", 0.5F, 0.9F, 0, 0, 0F, 0F, 0F, "scout", "air", "flyer"),   // v914 RoN Bat (Mausoleum): flying spy, does not fight
     PHANTOM("phantom", "", null, "", Style.NONE, 14D, 0.38D, 0, 2.0D, 0F, 0F, 0x43518A, 0x88FF00, false, "", 1.0F, 0.6F, 0, 0, 0F, 0F, 0F, "air", "flyer"),
     ZOMBIE("zombie", "", null, "zombie", Style.NONE, 22D, 0.25D, 0, 0D, 0F, 0F, 0x4F8A4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     HUSK("husk", "minecraft:stone_sword", null, "husk", Style.NONE, 28D, 0.26D, 0, 0D, 0F, 0F, 0xB89B5E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),

@@ -1443,7 +1443,10 @@ public class Aoe2GameTests {
         }
         for (String id : new String[]{"piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "marauder", "wither_skeleton", "blaze", "ghast", "magma_cube"})
             h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals(id)), "Military Portal must train " + id);
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Central Portal trains Grunt");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY).stream().anyMatch(r -> r.id().equals("piglin_grunt")), "Military Portal trains the Grunt (v914)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().noneMatch(r -> r.id().equals("piglin_grunt")), "Central Portal no longer trains the Grunt (v914, as RoN)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "wolf") != null && com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.BARRACKS, "wolf") == null, "Wolf is trained at the Town Center, not the Barracks (v914)");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.byId(com.aoe2mod.economy.AreaKind.TOWN_CENTER, "bat") != null && com.aoe2mod.civ.Civ.byId("horde").has("bat") && !com.aoe2mod.civ.Civ.byId("human").has("bat") && !com.aoe2mod.civ.Civ.byId("nomad").has("bat") && !com.aoe2mod.civ.Civ.byId("nether").has("bat"), "Bat is Horde only, trained at its Town Center (v914)");
         h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.TOWN_CENTER).stream().anyMatch(r -> r.id().equals("strider")), "Central Portal trains Strider");
         com.aoe2mod.civ.Civ nn = com.aoe2mod.civ.Civ.byId("nether"), hh = com.aoe2mod.civ.Civ.byId("human"), oo = com.aoe2mod.civ.Civ.byId("nomad");
         h.assertTrue(nn.has("portal_military") && nn.has("fortress") && nn.has("piglin_grunt") && !hh.has("piglin_grunt") && !oo.has("fortress") && !hh.has("portal_military"), "Nether-only buildings/units");

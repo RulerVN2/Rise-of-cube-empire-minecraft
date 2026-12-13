@@ -19,13 +19,13 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     }
 
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
-            new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("piglin_grunt"), b("strider"), b("baby_hoglin"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
+            new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("wolf"), b("strider"), b("baby_hoglin"), b("bat"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
-            b("wolf"), b("swordman"), b("ashigaru"), b("field_medic"),  // Human (v913: Rocket Soldier moved to the War Workshop)
+            b("swordman"), b("ashigaru"), b("field_medic"),  // Human (v913: Rocket Soldier moved to the War Workshop)
             b("axeman"), b("raider"), b("pillager"),            // Nomad (v789: Evoker ở Shaman Hut)
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("stray_goat"), b("zoglin"));                                      // The Horde
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
-    public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
+    public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_grunt"), b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
             b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
     /** v818/v820: Keep-type building: the Horde Stronghold trains Bonecrack Crawler + Flittermass Swarm, the Villager Castle trains the Boomhand Gunner (Civ lists filter per faction); Illager Great Outpost trains nothing. */
     public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"), b("war_bear"), b("nordic_troops"), b("ravager"));      // v907 Nordic Troops; v904: Illager Woodland Mansion trains the War Bear

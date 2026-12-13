@@ -3970,3 +3970,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v913 — Rocket Soldier moves to the War Workshop (NOT RUN IN GAME)
 - The Rocket Soldier is now trained at the Human War Workshop (Siege Workshop list) instead of the Barracks, like the Warcraft 3 Mortar Team (suggested by a player). Cost, stats and age are unchanged; the faction filters are by unit id, so nobody else gains or loses the unit. The Barracks keeps Wolf, Swordsman, Musketeer and Field Medic for the Human.
 - New test `rocketSoldierAtWorkshop` (in the Siege Workshop list, not in the Barracks list).
+
+## v914 — Wolf to the Town Center, Grunt to the Military Portal, Horde Bat (NOT RUN IN GAME)
+- Wolf: trained at the Town Center (Human Villager) instead of the Barracks. The Barracks keeps Swordsman, Musketeer, Field Medic.
+- Nether: the Piglin Grunt (fighting unit) moves to the Military Portal; the Central Portal goes back to RoN's list: Laborer, Strider, Baby Hoglin (RoN's own Central Portal trains Grunt, Baby Hoglin and Strider; here the Laborer is the worker). The old "Grunt at the Central Portal" setup is left for a custom building later.
+- Horde Bat (RoN BatUnit, trained at the Mausoleum = Horde Town Center): 10 HP, speed 0.28, 50 gold, 15 s, 1 pop, flying spy that does not fight. Vanilla Bat model (rebuilt in `client/BatUnitModel`, wing flap as vanilla), vanilla bat sounds, Horde only. Not ported: RoN's "slower in sunlight", and the RoN anchor/eating behaviour. The portrait, icon and badge fall back to the defaults (like the Phantom); unit damage is 0, so it should not hurt anything, but whether it still chases enemies on its own is not checked.
+- Test `nethersoldiers` (Nether unit lists) updated; it now also checks the Wolf and Bat rules.

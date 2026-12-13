@@ -97,6 +97,7 @@ public final class Balance {
         s("piglin_brute", 150, 30, 2, 25, 1, 46, 0.26, Atk.NORMAL, 4.3, 34, 0, Arm.HEAVY, 2);
         s("llama",          150, 40, 2, 28, 2, 28, 0.30, Atk.PIERCE, 3.0, 34, 14, Arm.LIGHT, 0);   // v679: Villager Stable, khạc nhổ tầm trung
         s("camel_rider",    190, 50, 3, 30, 2, 42, 0.31, Atk.NORMAL, 4.2, 28, 0,  Arm.HEAVY, 2);   // v679: Illager Stable, Vindicator cưỡi Camel
+        s("bat",             50, 0, 1, 15, 0, 10, 0.28, Atk.NORMAL, 0.0, 40, 0, Arm.UNARMORED, 0);   // v914 RoN Bat: 10 HP, 50 food, 15 s, 1 pop, flying scout that does not fight
         s("baby_hoglin",     50, 0, 1, 15, 0, 9, 0.33, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);     // v815 RoN Baby Hoglin: scout from the Central Portal
         s("witherborn",       0, 0, 5, 30, 0, 51, 0.28, Atk.NORMAL, 10.0, 24, 0, Arm.MEDIUM, 0);   // v815 RoN Witherborn (hero, free, max 1), hits wither the target
         s("hoglin", 150, 25, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
