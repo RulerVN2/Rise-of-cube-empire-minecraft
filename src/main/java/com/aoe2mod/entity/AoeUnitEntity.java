@@ -1514,7 +1514,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         for (int i = Math.min(p.getNextNodeIndex() + 1, p.getNodeCount() - 1); i >= p.getNextNodeIndex(); i--) {
             net.minecraft.world.level.pathfinder.Node n = p.getNode(i);
             double tx = n.x + 0.5D, ty = n.y, tz = n.z + 0.5D;
+            if (Math.abs(ty - getY()) > 3.0D || (tx - getX()) * (tx - getX()) + (tz - getZ()) * (tz - getZ()) > 36.0D) continue;       // only a short hop
             if (!level().noCollision(this, getBoundingBox().move(tx - getX(), ty - getY(), tz - getZ()))) continue;
+            net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(tx, ty - 0.5D, tz);
+            if (!level().getBlockState(under).isFaceSturdy(level(), under, net.minecraft.core.Direction.UP)) continue;               // never set a unit down over a hole / void
             teleportTo(tx, ty, tz);
             return;
         }
