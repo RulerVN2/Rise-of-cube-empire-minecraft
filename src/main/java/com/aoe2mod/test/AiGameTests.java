@@ -291,7 +291,7 @@ public class AiGameTests {
         h.assertTrue(sk.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false), "Skeleton must find the Spider within 30 blocks");
         h.assertTrue(hunter.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false), "Headhunter must find the Hoglin within 30 blocks");
         h.succeedWhen(() -> {
-            h.assertTrue(sk.getVehicle() == near, "Skeleton must ride the NEAREST own Spider (not the far one, not the enemy's): " + sk.getVehicle());
+            h.assertTrue(sk.getVehicle() == near, "Skeleton must ride the NEAREST own Spider (not the far one, not the enemy's): " + sk.getVehicle() + " dist=" + sk.distanceTo(near) + " mounting=" + sk.isMounting() + " navDone=" + sk.getNavigation().isDone() + " alive=" + sk.isAlive() + " pos=" + sk.blockPosition());
             h.assertTrue(hunter.getVehicle() == hog, "Headhunter must ride the Hoglin");
             h.assertTrue(far.getPassengers().isEmpty() && foreign.getPassengers().isEmpty(), "the other Spiders must stay empty");
         });
