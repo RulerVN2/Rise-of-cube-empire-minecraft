@@ -3980,3 +3980,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v915 — Bat finished like RoN (NOT RUN IN GAME)
 - The Bat is passive from its second tick and gets Slowness I (15 ticks, refreshed every 10) in daylight outside every night source, as RoN's `Unit.tick` does for `SunlightEffect.SLOWNESS_I` (day = RoN's (500, 12500], no open-sky check, `GloomZone.sunSlows`). RoN's anchor / eating fields on the Bat are sandbox-only features and are not ported.
 - New test `batRules` (passive, slowed at noon).
+
+## v916 — Cheaper units and unstick on terrain (NOT RUN IN GAME)
+- Gold cost of every unit in `Balance` is now 65% of what it was, rounded to 5, minimum 25 (61 units; free units stay free; wood cost, housing, build time and stats unchanged). Examples: Swordsman 150 to 100, Pillager 100 to 65, Rocket Soldier 180 to 115, Ravager 350 to 230, Bat / Strider / Baby Hoglin 50 to 30. The Laborer / villager stays at 50. The factor is a guess for the RoN pace with only gold and wood; if units still feel dear or cheap, change one number.
+- Terrain unstick (`AoeUnitEntity.tickStuck`): every 10 ticks, a unit that has an active path but moved less than 0.2 block jumps after 1.5 s and 3 s, recomputes the path after 4 s, and after 8 s is set down on the path node after the next one (only if the box fits there). Works for every command (move, attack-move, chase, gather), not just the Move order. Flyers, ships, passengers and burrowed Ravagers are skipped. This does not fix a path that does not exist, and a unit stuck behind a crowd may hop through it.
+- New test `stuckUnitHops` (a frozen unit with a path is set down more than 1 block along it). Not seen in game: whether the hop looks ugly; the 8 s delay may need tuning.

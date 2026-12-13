@@ -2571,6 +2571,25 @@ public class Aoe2GameTests {
                 + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
+    /** v916: a unit that stands still on its path gets set down further along it. */
+    @GameTest(template = EMPTY, timeoutTicks = 120)
+    public static void stuckUnitHops(GameTestHelper h) {
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(1, 2, 1));
+        u.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        u.adoptScenario(java.util.UUID.nameUUIDFromBytes("aoe2-stuck".getBytes(java.nio.charset.StandardCharsets.UTF_8)), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        BlockPos goal = h.absolutePos(new BlockPos(1, 2, 12));
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(u.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0D), "no path on flat ground");
+            u.setNoAi(true);                                         // frozen: the path stays, the unit does not walk
+            double z0 = u.getZ();
+            u.debugForceStuck();
+            h.runAfterDelay(30, () -> {
+                h.assertTrue(u.getZ() - z0 > 1.0D, "stuck unit was not moved along its path (z " + z0 + " -> " + u.getZ() + ")");
+                h.succeed();
+            });
+        });
+    }
+
     /** v915 RoN BatUnit: harmless (passive) and slowed in daylight outside night sources. */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void batRules(GameTestHelper h) {

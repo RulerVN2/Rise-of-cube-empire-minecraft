@@ -1487,6 +1487,39 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
+    private double stkX, stkZ;
+    private int stkTicks;
+
+    /** For tests: pretend the unit has been standing still on its path for 15 seconds. */
+    public void debugForceStuck() { stkTicks = 150; stkX = getX(); stkZ = getZ(); }
+
+    /**
+     * v916: a unit that has a path but hardly moves (caught on a ledge, a fence, a corner or a crowd) is helped along, whatever order it follows:
+     * after 1.5 s and 3 s it jumps, after 4 s it plans the path again, after 8 s it is set down on the path node after the next one.
+     * Checked every 10 ticks, only while a path is active; flyers, ships, passengers and burrowed Ravagers are left alone.
+     */
+    private void tickStuck() {
+        var nav = getNavigation();
+        if (!isAlive() || isPassenger() || isAirUnit() || isShip() || isSiegeLocked() || isNoGravity() || nav.isDone()) { stkTicks = 0; stkX = getX(); stkZ = getZ(); return; }
+        double dx = getX() - stkX, dz = getZ() - stkZ;
+        stkX = getX(); stkZ = getZ();
+        if (dx * dx + dz * dz > 0.04D) { stkTicks = 0; return; }
+        stkTicks += 10;
+        if (stkTicks == 30 || stkTicks == 60) getJumpControl().jump();
+        if (stkTicks == 80) nav.recomputePath();
+        if (stkTicks < 160) return;
+        stkTicks = 0;
+        net.minecraft.world.level.pathfinder.Path p = nav.getPath();
+        if (p == null) return;
+        for (int i = Math.min(p.getNextNodeIndex() + 1, p.getNodeCount() - 1); i >= p.getNextNodeIndex(); i--) {
+            net.minecraft.world.level.pathfinder.Node n = p.getNode(i);
+            double tx = n.x + 0.5D, ty = n.y, tz = n.z + 0.5D;
+            if (!level().noCollision(this, getBoundingBox().move(tx - getX(), ty - getY(), tz - getZ()))) continue;
+            teleportTo(tx, ty, tz);
+            return;
+        }
+    }
+
     /** Kỵ binh: thân người quay cùng hướng con ngựa (nếu không sẽ ngồi lệch ngang). */
     @Override
     public void tick() {
@@ -1507,6 +1540,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();
         if (siegeState() != SIEGE_NONE) tickSiege();
+        if (!level().isClientSide && this.tickCount % 10 == 3) tickStuck();                                         // v916: stuck on terrain while following a path -> jump, repath, hop
         if (!level().isClientSide && this.tickCount % 20 == 11) tickUnstick();                                       // v835: unit left inside a block (building finished on top of it) -> pop out
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)
