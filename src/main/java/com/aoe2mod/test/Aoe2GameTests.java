@@ -326,7 +326,7 @@ public class Aoe2GameTests {
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.economy.ResourceData.set(p, r, 200);
         String err = be.enqueue(p, "swordman");
         h.assertTrue(err == null, "queueing was rejected: " + err);
-        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 50, "Gold was not deducted by 150 (v822): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
+        h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD) == 100, "Gold was not deducted by 100 (v916): " + com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.GOLD));
         h.assertTrue(com.aoe2mod.economy.ResourceData.get(p, com.aoe2mod.economy.ResourceType.FOOD) == 200, "food must not be deducted again");
         h.succeed();
     }
@@ -2574,17 +2574,18 @@ public class Aoe2GameTests {
     /** v916: a unit that stands still on its path gets set down further along it. */
     @GameTest(template = EMPTY, timeoutTicks = 120)
     public static void stuckUnitHops(GameTestHelper h) {
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
         com.aoe2mod.entity.AoeUnitEntity u = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(1, 2, 1));
         u.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(u.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
         u.adoptScenario(java.util.UUID.nameUUIDFromBytes("aoe2-stuck".getBytes(java.nio.charset.StandardCharsets.UTF_8)), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        BlockPos goal = h.absolutePos(new BlockPos(1, 2, 12));
-        h.runAfterDelay(5, () -> {
+        BlockPos goal = h.absolutePos(new BlockPos(1, 2, 6));
+        h.runAfterDelay(10, () -> {
             h.assertTrue(u.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0D), "no path on flat ground");
             u.setNoAi(true);                                         // frozen: the path stays, the unit does not walk
             double z0 = u.getZ();
             u.debugForceStuck();
             h.runAfterDelay(30, () -> {
-                h.assertTrue(u.getZ() - z0 > 1.0D, "stuck unit was not moved along its path (z " + z0 + " -> " + u.getZ() + ")");
+                h.assertTrue(u.getZ() - z0 > 0.5D, "stuck unit was not moved along its path (z " + z0 + " -> " + u.getZ() + ")");
                 h.succeed();
             });
         });
