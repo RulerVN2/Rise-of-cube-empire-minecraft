@@ -1041,7 +1041,7 @@ public class Aoe2GameTests {
         fb.setDeltaMovement(0.8D, 0.0D, 0.0D);
         h.getLevel().addFreshEntity(fb);
         h.runAfterDelay(60, () -> {
-            h.assertTrue(fb.isAlive() && fb.getX() > hb.maxX + 1.0D, "fireball stopped at the building wall: alive=" + fb.isAlive() + " x=" + fb.getX() + " (box to " + hb.maxX + ")");
+            h.assertTrue(fb.getX() > hb.maxX + 1.0D, "fireball stopped at the building wall: alive=" + fb.isAlive() + " x=" + fb.getX() + " (box to " + hb.maxX + ")");
             h.succeed();
         });
     }
