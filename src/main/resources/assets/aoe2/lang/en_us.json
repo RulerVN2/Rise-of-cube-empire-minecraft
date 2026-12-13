@@ -2065,5 +2065,8 @@
   "tech.aoe2.ravager_cavalry.desc": "Lets Pillagers and Evokers ride your Ravagers (Mount Ravager button, or select them and right-click a Ravager). A mounted Pillager deals +2 damage, shoots exploding bolts and can attack buildings.",
   "ability.aoe2.roar": "Roar",
   "ability.aoe2.roar.desc": "Damages, slows (Slowness II, 10 s) and throws back enemies within 5 blocks, and damages enemy buildings in range. 20 s cooldown.",
+  "ability.aoe2.siege_mode": "Siege Mode",
+  "ability.aoe2.siege_mode.desc": "Needs a Pillager rider. Burrows in (2 s): the Ravager cannot move and only fights what is in front of it, while its Pillager gets double range (6 block minimum), lobs exploding bolts in a high arc and hits harder. Press again to dig out.",
+  "message.aoe2.siege.needpillager": "Siege Mode needs a Pillager riding the Ravager.",
   "unit.aoe2.info.war_bear.credit": "Model and texture: \"Bramblehide Bear\" by @yair (CC BY 4.0, Blockbench, AI-used; see CREDITS.md)."
 }

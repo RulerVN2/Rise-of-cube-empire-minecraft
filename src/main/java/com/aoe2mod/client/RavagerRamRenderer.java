@@ -29,6 +29,7 @@ public class RavagerRamRenderer extends MobRenderer<AoeUnitEntity, RavagerRamRen
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
         float s = RtsCamera.active ? 1.2F : 1.0F;   // trong chế độ RTS phóng nhẹ như lính khác
         pose.scale(s, s, s);
+        if (e.isSiegeLocked()) pose.translate(0.0F, -e.siegeSink(partialTick) / s, 0.0F);      // v910: Siege Mode: chìm xuống đất
     }
 
     public static class RamModel extends EntityModel<AoeUnitEntity> {
@@ -54,7 +55,7 @@ public class RavagerRamRenderer extends MobRenderer<AoeUnitEntity, RavagerRamRen
             leftHind.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * f;
             rightFront.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * f;
             leftFront.xRot = Mth.cos(limbSwing * 0.6662F) * f;
-            mouth.xRot = e.swinging ? 0.6F : 0.0F;   // há miệng khi đang húc
+            mouth.xRot = e.swinging || e.siegeTransitioning() ? 0.6F : 0.0F;   // há miệng khi đang húc
         }
 
         @Override

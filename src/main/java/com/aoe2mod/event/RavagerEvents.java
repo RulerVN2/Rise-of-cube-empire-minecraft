@@ -26,16 +26,18 @@ import java.util.UUID;
 public final class RavagerEvents {
     public static final String EXPLOSIVE_TAG = "aoe2_explosive_arrow";
     public static final String EXPLODED_TAG = "aoe2_exploded_arrow";
+    public static final String SIEGE_TAG = "aoe2_siege_arrow";
     public static final String OWNER_TAG = "aoe2_explosive_owner";
-    public static final double RADIUS = 2.0D;
+    public static final double RADIUS = 2.0D, SIEGE_RADIUS = 3.5D;      // RoN: tên Siege Mode nổ bán kính 2 thay vì 1
     public static final float DAMAGE = 3.0F, BUILDING_DAMAGE = 4.0F;
 
     private RavagerEvents() {}
 
     /** Gắn dấu "nổ" cho tên vừa bắn (gọi từ CombatEvents.onArrowJoin). */
-    public static void markExplosive(AbstractArrow arrow, UUID owner) {
+    public static void markExplosive(AbstractArrow arrow, UUID owner, boolean siege) {
         CompoundTag t = arrow.getPersistentData();
         t.putBoolean(EXPLOSIVE_TAG, true);
+        if (siege) t.putBoolean(SIEGE_TAG, true);
         if (owner != null) t.putUUID(OWNER_TAG, owner);
     }
 
@@ -46,7 +48,7 @@ public final class RavagerEvents {
         CompoundTag t = arrow.getPersistentData();
         if (!t.getBoolean(EXPLOSIVE_TAG) || t.getBoolean(EXPLODED_TAG)) return;
         t.putBoolean(EXPLODED_TAG, true);
-        explode(sl, event.getRayTraceResult().getLocation(), t.hasUUID(OWNER_TAG) ? t.getUUID(OWNER_TAG) : null, DAMAGE, RADIUS);
+        explode(sl, event.getRayTraceResult().getLocation(), t.hasUUID(OWNER_TAG) ? t.getUUID(OWNER_TAG) : null, DAMAGE, t.getBoolean(SIEGE_TAG) ? SIEGE_RADIUS : RADIUS);
     }
 
     /** Nổ nhỏ: sát thương cho kẻ thù trong bán kính, công trình kẻ thù quanh điểm nổ. */

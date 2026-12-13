@@ -364,6 +364,63 @@ public class AiGameTests {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ v910: Ravager Siege Mode kiểu RoN
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 400)
+    public static void ravagerSiegeMode(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-siege".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AoeUnitEntity rv = h.spawn(ModEntities.UNITS.get(UnitType.RAVAGER).get(), new BlockPos(20, 1, 20));
+        AoeUnitEntity bare = h.spawn(ModEntities.UNITS.get(UnitType.RAVAGER).get(), new BlockPos(30, 1, 30));
+        AoeUnitEntity pl = h.spawn(ModEntities.UNITS.get(UnitType.PILLAGER).get(), new BlockPos(20, 1, 24));
+        rv.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        bare.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        pl.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.byId("siege_mode").forUnit("ravager") && com.aoe2mod.ability.UnitAbilities.byId("siege_mode").toggle(), "Siege Mode is a toggle on the Ravager");
+        h.assertTrue(!com.aoe2mod.ability.UnitAbilities.use(bare, "siege_mode", null, false) && bare.siegeState() == AoeUnitEntity.SIEGE_NONE, "Siege Mode needs a Pillager rider");
+        pl.startRiding(rv, true);
+        h.assertTrue(pl.getVehicle() == rv && rv.hasPillagerRider() && !pl.isSieging(), "Pillager rides the Ravager");
+        net.minecraft.world.phys.Vec3 at = rv.position();
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.use(rv, "siege_mode", null, false) && rv.siegeState() == AoeUnitEntity.SIEGE_BURROWING, "pressing the button starts burrowing");
+        float seat0 = (float) (rv.seatHeight());
+        boolean[] ordered = {false};
+        h.succeedWhen(() -> {
+            if (!ordered[0]) {
+                h.assertTrue(rv.siegeState() == AoeUnitEntity.SIEGE_SIEGED, "still burrowing: " + rv.siegeState());
+                h.assertTrue(rv.position().distanceTo(at) < 0.3D, "a sieged Ravager must not move: " + rv.position().distanceTo(at));
+                h.assertTrue(pl.isSieging(), "the rider is sieging");
+                h.assertTrue(pl.getY() < rv.getY() + seat0 - 0.5D, "the rider sinks with the Ravager: " + (pl.getY() - rv.getY()));
+                h.assertTrue(com.aoe2mod.ability.UnitAbilities.on(rv, "siege_mode"), "button state mirrored");
+                ordered[0] = true;
+                rv.orderMove(h.absolutePos(new BlockPos(40, 1, 40)));                          // lệnh đi: trồi lên trước
+                h.assertTrue(false, "move order given");
+            }
+            h.assertTrue(rv.siegeState() == AoeUnitEntity.SIEGE_NONE, "a move order must dig the Ravager out: " + rv.siegeState());
+            h.assertTrue(!pl.isSieging() && !com.aoe2mod.ability.UnitAbilities.on(rv, "siege_mode"), "siege over");
+        });
+    }
+
+    /** v910: tên bắn vòng cung rơi đúng chỗ (mô phỏng vật lý tên vanilla). */
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 400)
+    public static void siegeArrowLob(GameTestHelper h) {
+        arena(h, false);
+        AoeUnitEntity pl = h.spawn(ModEntities.UNITS.get(UnitType.PILLAGER).get(), new BlockPos(10, 1, 10));
+        var tgt = h.absolutePos(new BlockPos(40, 1, 10));
+        var arrow = new com.aoe2mod.entity.UnitArrow(h.getLevel(), pl);
+        net.minecraft.world.phys.Vec3 v = com.aoe2mod.entity.ArrowLob.velocity(tgt.getX() + 0.5D - arrow.getX(), tgt.getY() - arrow.getY(), tgt.getZ() + 0.5D - arrow.getZ());
+        h.assertTrue(v.y > v.horizontalDistance(), "a lob goes up steeply: " + v);
+        arrow.shoot(v.x, v.y, v.z, (float) v.length(), 0.0F);
+        arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        h.getLevel().addFreshEntity(arrow);
+        double[] peak = {0};
+        h.succeedWhen(() -> {
+            peak[0] = Math.max(peak[0], arrow.getY());
+            h.assertTrue(arrow.aoe2$inGround() || !arrow.isAlive(), "arrow still flying");
+            double miss = Math.hypot(arrow.getX() - (tgt.getX() + 0.5D), arrow.getZ() - (tgt.getZ() + 0.5D));
+            h.assertTrue(miss < 3.0D, "the lobbed arrow landed " + miss + " blocks from the target");
+            h.assertTrue(peak[0] > arrow.getY() + 10.0D, "it must fly in a high arc: peak " + peak[0]);
+        });
+    }
+
     // ------------------------------------------------------------------ đội hình: 12 lính tới một điểm không dồn đống, không kẹt
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 900)
     public static void formationNoPileUp(GameTestHelper h) {

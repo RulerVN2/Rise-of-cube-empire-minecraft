@@ -3947,3 +3947,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Roar (20 s cooldown): enemy units within 5 blocks take 4 damage, Slowness II for 10 s and a hard knockback (reduced by knockback resistance); enemy buildings in range take 8.
 - New GameTests: `ravagerRiderPerks` (data, Keep recipe, research, Pillager climbs on and sits at seat height, mounted vs foot arrow damage and explosive tag) and `ravagerRoarAndBlast` (Roar hits only enemies in range, cooldown, blast spares friends).
 - Not in this version (planned for v910): Siege Mode (burrow, doubled range, minimum range, lobbed arcs, front-only arc) and Attack Ground. Not seen in game: the Ravager's size, the Roar particles and the Roar button icon (goat horn).
+
+## v910 — Ravager Siege Mode (NOT RUN IN GAME)
+- New `siege_mode` toggle button on the Ravager (RoN ToggleSiegeMode). It only works while a Pillager rides the Ravager (otherwise the action bar says so). 2 s burrow animation: the Ravager sinks 0.75 blocks (rider sinks with it), can no longer move, be pushed or knocked back, keeps the facing it had, and only fights targets in the 120 degree arc in front of it.
+- The Pillager on a sieged Ravager: attack range x2 (RoN +100%), minimum range 6 blocks, shoots exploding arrows in a high lobbed arc (`ArrowLob`: launch angle 62 degrees, speed solved against the vanilla arrow physics) with a larger blast (3.5 blocks instead of 2), plus the mounted +2 damage.
+- Pressing the button again, giving a move order, or losing the Pillager (dead / ejected) digs the Ravager out again (2 s). State survives saving.
+- Tests: `ravagerSiegeMode` (needs a rider, burrow completes, no movement, the rider is sunk and counted as sieging, button mirrored, a move order digs out) and `siegeArrowLob` (a lobbed arrow lands within 3 blocks of a target 30 blocks away and peaks 10+ blocks above it).
+- Not done: Attack Ground, lobbing at buildings (shots at buildings stay direct), the dig animation beyond the sink and the open mouth. Look and feel of the burrow and the sink depth were not seen in game.

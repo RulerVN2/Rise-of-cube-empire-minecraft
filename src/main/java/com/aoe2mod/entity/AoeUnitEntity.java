@@ -203,6 +203,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.define(DATA_FUSE, 0);
         this.entityData.define(DATA_SLIME, 0);
         this.entityData.define(DATA_HOPPING, false);
+        this.entityData.define(DATA_SIEGE, 0);
     }
 
     // ------------------------------------------------------------ v824: RoN SlimeUnit movement / squish / roll state
@@ -299,6 +300,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     // ------------------------------------------------------------ v733: Slime kiểu RoN (SlimeUnit): cỡ 1..6, máu / sát thương / hitbox theo cỡ
+    private static final EntityDataAccessor<Integer> DATA_SIEGE = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);   // v910: Ravager Siege Mode (0 none, 1 burrowing, 2 sieged, 3 unburrowing)
     private static final EntityDataAccessor<Integer> DATA_SLIME = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
     public static final int SLIME_START = 2, SLIME_MAX = 6;
     /** Máu theo cỡ của RoN (getMaxHealthForSize); mod quy theo tỉ lệ so với máu gốc của loại lính trong bảng cân bằng. */
@@ -341,6 +343,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (DATA_SLIME.equals(key)) refreshDimensions();
+        if (DATA_SIEGE.equals(key) && level().isClientSide()) siegeTicks = siegeState() == SIEGE_SIEGED ? SIEGE_TRANSITION_TICKS : 0;      // client: như RoN, bản server tự quản siegeTicks
     }
 
     @Override
@@ -410,6 +413,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         tag.putBoolean("MountDone", mountDone);
         riders.save(tag);
         if (this.entityData.get(DATA_SLIME) > 0) tag.putInt("SlimeSize", this.entityData.get(DATA_SLIME));
+        if (siegeState() != SIEGE_NONE) { tag.putInt("SiegeState", siegeState()); tag.putFloat("SiegeYaw", siegeYaw); }
     }
 
     @Override
@@ -419,6 +423,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.entityData.set(DATA_COMMAND, UnitCommand.byOrdinal(tag.getInt("Command")).ordinal());
         this.entityData.set(DATA_PLANTED, tag.getBoolean("Planted"));
         this.entityData.set(DATA_STANCE, tag.getInt("Stance"));
+        this.entityData.set(DATA_SIEGE, tag.getInt("SiegeState"));
+        this.siegeYaw = tag.getFloat("SiegeYaw");
+        this.siegeTicks = SIEGE_TRANSITION_TICKS;
         this.rally = tag.contains("Rally") ? net.minecraft.core.BlockPos.of(tag.getLong("Rally")) : null;
         this.buildSite = tag.contains("BuildSite") ? net.minecraft.core.BlockPos.of(tag.getLong("BuildSite")) : null;
         this.scenarioSlot = tag.getInt("ScenarioSlot");
@@ -867,6 +874,108 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
+    // ------------------------------------------------------------ v910: Ravager Siege Mode (RoN ToggleSiegeMode)
+    public static final int SIEGE_NONE = 0, SIEGE_BURROWING = 1, SIEGE_SIEGED = 2, SIEGE_UNBURROWING = 3;
+    public static final int SIEGE_TRANSITION_TICKS = 40;
+    public static final float SIEGE_SINK_DEPTH = 0.75F;
+    public static final double SIEGE_FRONT_HALF_ANGLE = 60.0D;
+    private int siegeTicks;
+    private float siegeYaw;
+
+    public int siegeState() { return this.entityData.get(DATA_SIEGE); }
+    public boolean isSiegeLocked() { return siegeState() != SIEGE_NONE; }
+    public boolean isSieged() { return siegeState() == SIEGE_SIEGED; }
+    public boolean hasPillagerRider() { return getFirstPassenger() instanceof AoeUnitEntity a && a.getUnit().id.equals("pillager"); }
+    /** Người cưỡi Pillager của một Ravager đang ở Siege Mode: tầm bắn gấp đôi, tầm tối thiểu, bắn vòng cung, tên nổ lớn hơn. */
+    public boolean isSieging() { return getVehicle() instanceof AoeUnitEntity v && AoeUnitEntity.isRavager(v.getUnit().id) && v.isSieged(); }
+
+    private void setSiegeState(int s) {
+        this.entityData.set(DATA_SIEGE, s);
+        this.siegeTicks = 0;
+        com.aoe2mod.ability.UnitAbilities.setOn(this, "siege_mode", s == SIEGE_BURROWING || s == SIEGE_SIEGED);
+    }
+
+    public boolean startSiege() {
+        if (!isRavager(getUnit().id) || siegeState() != SIEGE_NONE || !hasPillagerRider() || level().isClientSide()) return false;
+        siegeYaw = getYRot();
+        getNavigation().stop();
+        setTarget(null);
+        setSiegeState(SIEGE_BURROWING);
+        siegeFx();
+        return true;
+    }
+
+    public boolean stopSiege() {
+        int s = siegeState();
+        if (s != SIEGE_BURROWING && s != SIEGE_SIEGED) return false;
+        int start = s == SIEGE_BURROWING ? SIEGE_TRANSITION_TICKS - siegeTicks : 0;      // huỷ giữa chừng: trồi lên từ độ sâu hiện tại
+        setSiegeState(SIEGE_UNBURROWING);
+        siegeTicks = Math.max(0, Math.min(SIEGE_TRANSITION_TICKS, start));
+        siegeFx();
+        return true;
+    }
+
+    public boolean toggleSiege() { return siegeState() == SIEGE_NONE ? startSiege() : stopSiege(); }
+
+    /** 0 = trồi hẳn, 1 = chìm hẳn (làm mượt). Dùng cho renderer và độ cao người cưỡi. */
+    public float siegeProgress(float partialTick) {
+        float t = Math.min(1.0F, (siegeTicks + partialTick) / SIEGE_TRANSITION_TICKS);
+        float p = switch (siegeState()) { case SIEGE_BURROWING -> t; case SIEGE_SIEGED -> 1.0F; case SIEGE_UNBURROWING -> 1.0F - t; default -> 0.0F; };
+        return p * p * (3.0F - 2.0F * p);
+    }
+
+    public float siegeSink(float partialTick) { return siegeState() == SIEGE_NONE ? 0.0F : siegeProgress(partialTick) * SIEGE_SINK_DEPTH; }
+
+    public boolean siegeTransitioning() { return siegeState() == SIEGE_BURROWING || siegeState() == SIEGE_UNBURROWING; }
+
+    /** Mục tiêu nằm trong cung phía trước (±60° quanh hướng lúc đào xuống) mới đánh được. */
+    public boolean isInFront(LivingEntity t) {
+        if (!isSiegeLocked()) return true;
+        double dx = t.getX() - getX(), dz = t.getZ() - getZ(), len = Math.sqrt(dx * dx + dz * dz);
+        if (len < 1.0E-4D) return true;
+        float yaw = siegeYaw * ((float) Math.PI / 180.0F);
+        return (dx * -net.minecraft.util.Mth.sin(yaw) + dz * net.minecraft.util.Mth.cos(yaw)) / len >= Math.cos(Math.toRadians(SIEGE_FRONT_HALF_ANGLE));
+    }
+
+    private void siegeFx() {
+        var below = level().getBlockState(blockPosition().below());
+        if (below.isAir()) return;
+        playSound(below.getSoundType().getBreakSound(), 1.5F, 0.4F + (random.nextFloat() - 0.5F) * 0.2F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, below), getX(), getY(), getZ(), 50, 1.0D, 0.1D, 1.0D, 0.15D);
+    }
+
+    private void tickSiege() {
+        int state = siegeState();
+        siegeTicks++;
+        if (!level().isClientSide()) {                                       // khoá hướng nhìn (chỉ server; client nhận qua đồng bộ xoay của vanilla)
+            setYRot(siegeYaw); yRotO = siegeYaw; yBodyRot = siegeYaw; yBodyRotO = siegeYaw; yHeadRot = siegeYaw; yHeadRotO = siegeYaw;
+        }
+        getNavigation().stop();
+        var dm = getDeltaMovement();
+        setDeltaMovement(0.0D, Math.min(dm.y, 0.0D), 0.0D);
+        if (state != SIEGE_SIEGED && siegeTicks % 4 == 0) siegeFx();
+        if (level().isClientSide()) return;
+        if (state != SIEGE_UNBURROWING && !hasPillagerRider()) { stopSiege(); return; }      // Pillager xuống / chết: trồi lên
+        LivingEntity t = getTarget();
+        if (t != null && !isInFront(t)) setTarget(null);                    // chỉ đánh phía trước
+        if (siegeTicks >= SIEGE_TRANSITION_TICKS) {
+            if (state == SIEGE_BURROWING) setSiegeState(SIEGE_SIEGED);
+            else if (state == SIEGE_UNBURROWING) setSiegeState(SIEGE_NONE);
+        }
+    }
+
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, net.minecraft.world.phys.Vec3 v) {
+        super.move(type, isSiegeLocked() ? new net.minecraft.world.phys.Vec3(0.0D, v.y, 0.0D) : v);
+    }
+
+    @Override
+    public void push(double x, double y, double z) { if (!isSiegeLocked()) super.push(x, y, z); }
+
+    @Override
+    public void knockback(double strength, double x, double z) { if (!isSiegeLocked()) super.knockback(strength, x, z); }
+
     // ------------------------------------------------------------ v732: cưỡi kiểu RoN (MountGoal / Eject)
     /** Cặp cưỡi như RoN: Skeleton / Stray cưỡi Spider (cả Cave Spider ~ Poison Spider), Headhunter cưỡi Hoglin. */
     public static boolean mountPair(String rider, String mount) {
@@ -962,7 +1071,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     protected void positionRider(Entity p, Entity.MoveFunction f) {
-        if (!isWagon() && p instanceof AoeUnitEntity a && isMountFor(a)) { f.accept(p, getX(), getY() + seatHeight(), getZ()); return; }      // v732
+        if (!isWagon() && p instanceof AoeUnitEntity a && isMountFor(a)) { f.accept(p, getX(), getY() + seatHeight() - siegeSink(1.0F), getZ()); return; }      // v732
         if (!isWagon()) { super.positionRider(p, f); return; }
         int i = Math.max(0, getPassengers().indexOf(p));
         double dx = (i % 2 == 0) ? -0.45D : 0.45D, dz = (i < 2) ? -0.55D : 0.55D;
@@ -972,7 +1081,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override public boolean shouldRiderSit() { return !isWagon(); }                       // cung thủ đứng trên sàn xe, không ngồi
     @Override public boolean canBeCollidedWith() { return isPlanted() && isAlive(); }     // xe cắm chân chặn đường như tường
-    @Override public boolean isPushable() { return !isPlanted() && super.isPushable(); }
+    @Override public boolean isPushable() { return !isPlanted() && !isSiegeLocked() && super.isPushable(); }
 
     @Override
     public void travel(net.minecraft.world.phys.Vec3 v) {
@@ -1118,6 +1227,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        if (isSiegeLocked() && target instanceof LivingEntity sle && !isInFront(sle)) return false;      // v910: Siege Mode: chỉ đánh phía trước
         if (isStunned()) return false;
         boolean hit = super.doHurtTarget(target);
         if (hit && getUnit().id.equals("war_bear") && target instanceof LivingEntity mauled) com.aoe2mod.event.RonTechEvents.bearSwipe(this, mauled);   // v904
@@ -1226,7 +1336,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     public void setCommand(UnitCommand command) {
-        if (isPlanted()) return;                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
+        if (isPlanted()) return;
+        if (command == UnitCommand.MOVE && (siegeState() == SIEGE_SIEGED || siegeState() == SIEGE_BURROWING)) stopSiege();      // v910: lệnh đi: trồi lên trước                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
         this.entityData.set(DATA_COMMAND, command.ordinal());
         if (command != UnitCommand.MOVE) attackMove = false;
         if (command != UnitCommand.WANDER) this.siegeTarget = null;       // lệnh khác (đi, giữ, theo) huỷ lệnh đánh công trình
@@ -1390,6 +1501,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
         if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();
+        if (siegeState() != SIEGE_NONE) tickSiege();
         if (!level().isClientSide && this.tickCount % 20 == 11) tickUnstick();                                       // v835: unit left inside a block (building finished on top of it) -> pop out
         if (!level().isClientSide) tickHighlander();
         if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)

@@ -59,6 +59,7 @@ public final class UnitAbilities {
             new Ab("spin_webs", Set.of("spider", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false),
             // RoN MountSpider / MountHoglin / MountRavager: bấm một lần, lính tự tìm thú cưỡi cùng chủ còn trống gần nhất trong 30 block, đi tới và leo lên
             new Ab("roar", Set.of("ravager"), null, 20 * 20, Target.NONE, 0, false, false, Items.GOAT_HORN, "", false),      // v909 RoN Roar
+            new Ab("siege_mode", Set.of("ravager"), null, 0, Target.NONE, 0, false, false, Items.CROSSBOW, "", true),      // v910 RoN Siege Mode (needs a Pillager rider)
             new Ab("mount_spider", Set.of("skeleton_archer", "stray"), "spider_jockeys", 0, Target.NONE, 0, false, false, Items.SPIDER_EYE, "", false),
             new Ab("mount_hoglin", Set.of("piglin_headhunter"), "hoglin_cavalry", 0, Target.NONE, 0, false, false, Items.SADDLE, "", false),
             new Ab("mount_ravager", Set.of("pillager", "evoker"), "ravager_cavalry", 0, Target.NONE, 0, false, false, Items.RAVAGER_SPAWN_EGG, "", false));
@@ -137,6 +138,11 @@ public final class UnitAbilities {
             return true;
         }
         if (!a.mode.isEmpty()) { tag(u).putString("mode_" + a.mode, id); sync(u); return true; }
+        if (id.equals("siege_mode")) {                                                  // v910: Ravager Siege Mode: chỉ khi có Pillager cưỡi
+            boolean ok = u.toggleSiege();
+            if (!ok) u.getOwnerUUID().map(o -> sl.getServer().getPlayerList().getPlayer(o)).ifPresent(pl -> pl.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.aoe2.siege.needpillager"), true));
+            return ok;
+        }
         if (a.toggle) { setShield(u, !on(u, id)); return true; }
         if (!ready(u, id)) return false;
         Vec3 at = pos == null ? null : Vec3.atBottomCenterOf(pos);
@@ -196,6 +202,8 @@ public final class UnitAbilities {
     private static final java.util.UUID SHIELD_SLOW = java.util.UUID.fromString("5c7a2e00-aaaa-4c10-9e11-000000000815");
 
     /** RoN ToggleShield: shield raised = half speed, projectiles deal 66% less. */
+    public static void setOn(AoeUnitEntity u, String id, boolean on) { tag(u).putBoolean("on_" + id, on); sync(u); }
+
     public static void setShield(AoeUnitEntity u, boolean up) {
         tag(u).putBoolean("on_shield", up);
         var spd = u.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);

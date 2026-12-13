@@ -84,6 +84,8 @@ public class UnitRangedAttackGoal extends Goal {
         boolean shotgun = shotgun();
         float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
         if (type.id.equals("evoker") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        boolean siege = unit.isSieging();
+        if (siege) range *= 2.0F;                                                              // v910 RoN Siege Mode: tầm bắn gấp đôi
         double dist = unit.distanceToSqr(target);
         boolean sees = unit.getSensing().hasLineOfSight(target);
         seeTime = sees ? seeTime + 1 : 0;
@@ -113,7 +115,7 @@ public class UnitRangedAttackGoal extends Goal {
             }
         }
 
-        boolean ready = sees && dist <= range * range;
+        boolean ready = sees && dist <= range * range && !(siege && dist < SIEGE_MIN_RANGE * SIEGE_MIN_RANGE);      // v910: tầm tối thiểu 6 block khi Siege Mode
         if (launcher()) {
             net.minecraft.world.item.ItemStack st = unit.getMainHandItem();
             boolean xb = crossbow();
@@ -138,6 +140,7 @@ public class UnitRangedAttackGoal extends Goal {
     }
 
     private static final float SHOTGUN_RANGE = 10.0F;
+    private static final float SIEGE_MIN_RANGE = 6.0F;
 
     private boolean shotgun() { return type.id.equals("huo_hu_gunner") || boom(); }
 
@@ -257,6 +260,10 @@ public class UnitRangedAttackGoal extends Goal {
         }
         double flat = Math.sqrt(dx * dx + dz * dz);
         proj.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
+        if (unit.isSieging() && proj instanceof com.aoe2mod.entity.UnitArrow) {                  // v910 RoN Siege Mode: bắn vòng cung lên cao rồi rơi xuống mục tiêu
+            Vec3 lob = com.aoe2mod.entity.ArrowLob.velocity(target.getX() - unit.getX(), target.getY(0.5D) - proj.getY(), target.getZ() - unit.getZ());
+            proj.shoot(lob.x, lob.y, lob.z, (float) lob.length(), 0.0F);
+        }
         if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // chớp nòng / tia gió lúc bắn
         if (n > 0) {
             level0(unit).addFreshEntity(proj);                              // mũi tên phụ của Chu Ko Nu: không thêm tiếng bắn
