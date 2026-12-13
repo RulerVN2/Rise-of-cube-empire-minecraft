@@ -1498,6 +1498,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!level().isClientSide) com.aoe2mod.ability.UnitAbilities.tick(this);                                     // v815 RoN abilities (cooldowns, autocast, wither cloud)
         if (!level().isClientSide && tickCount % 10 == 0 && isAlive() && com.aoe2mod.game.LocalNightRules.BURNS.contains(getUnit().id)
                 && com.aoe2mod.game.GloomZone.sunBurns(this)) setSecondsOnFire(8);          // v815: RoN undead burn in daylight outside night sources
+        if (!level().isClientSide && getUnit().id.equals("bat") && isAlive()) {                                   // v915 RoN BatUnit: harmless spy, Slowness I in daylight outside night sources
+            if (tickCount == 2) setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+            if (tickCount % 10 == 0 && com.aoe2mod.game.GloomZone.sunSlows(this))
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 15, 0));
+        }
         if (!level().isClientSide && tickCount % 40 == 5 && getUnit().id.equals("wizard") && isAlive()) wizardDispel();
         if (!level().isClientSide && tickCount % 100 == 17 && isAlive() && ownerHasTech("fortifying") && getAbsorptionAmount() < 6.0F) setAbsorptionAmount(Math.min(6.0F, getAbsorptionAmount() + 2.0F));      // v810 Fortifying
         if (isLavaWalker()) tickLavaWalk();

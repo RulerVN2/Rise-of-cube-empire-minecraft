@@ -142,6 +142,12 @@ public class GloomZone extends SavedData {
         return false;
     }
 
+    /** RoN Unit.tick sunlight slowness (Bat): daytime and outside every night source (no open-sky check, as RoN). */
+    public static boolean sunSlows(net.minecraft.world.entity.Mob mob) {
+        if (mob.level().isClientSide || !LocalNightRules.isDay(mob.level().getDayTime())) return false;
+        return mob.getServer() != null && !inNight(mob.getServer(), mob.getX(), mob.getZ());
+    }
+
     /** RoN NightUtils.isSunBurnTick for one unit (called every 10 ticks). */
     public static boolean sunBurns(net.minecraft.world.entity.Mob mob) {
         if (mob.level().isClientSide || !LocalNightRules.isDay(mob.level().getDayTime())) return false;

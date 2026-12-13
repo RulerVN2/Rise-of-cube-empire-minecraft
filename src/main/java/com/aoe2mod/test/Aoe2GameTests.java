@@ -2571,6 +2571,21 @@ public class Aoe2GameTests {
                 + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
+    /** v915 RoN BatUnit: harmless (passive) and slowed in daylight outside night sources. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void batRules(GameTestHelper h) {
+        h.getLevel().setDayTime(6000L);
+        java.util.UUID o = java.util.UUID.nameUUIDFromBytes("aoe2-bat".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        com.aoe2mod.entity.AoeUnitEntity b = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.BAT).get(), new BlockPos(2, 2, 2));
+        b.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(b.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        b.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(b.getStance() == com.aoe2mod.unit.UnitStance.PASSIVE, "Bat is passive");
+            h.assertTrue(b.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Bat is slowed in daylight");
+            h.succeed();
+        });
+    }
+
     /** v607 Phantom (không quân Horde): chỉ Horde, luyện ở Crypt; cận chiến không nhắm được, lính tầm xa thì có; Phantom (cận chiến) nhắm được lính mặt đất. */
     @GameTest(template = EMPTY)
     public static void phantomAirRules(GameTestHelper h) {
