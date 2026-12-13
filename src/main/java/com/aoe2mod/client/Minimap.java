@@ -730,8 +730,21 @@ public final class Minimap {
     private static float[] sq(double wx, double wz, int width, int height) {
         double span = TEX * texStep;
         int s = squareSize(height);
-        return new float[]{(float) (sqX(width, height) + (wx - originX) / span * s), (float) (sqY(height) + (wz - originZ) / span * s)};
+        double u = (wx - originX) / span - 0.5D, v = (wz - originZ) / span - 0.5D;
+        double phi = camPhi(), c = Math.cos(phi), sn = Math.sin(phi), k = camK(phi);
+        double ru = (u * c - v * sn) * k, rv = (u * sn + v * c) * k;
+        return new float[]{(float) (sqX(width, height) + (0.5D + ru) * s), (float) (sqY(height) + (0.5D + rv) * s)};
     }
+
+    /**
+     * v920 (như RoN: nội dung minimap xoay -45 độ cho khớp camera): bản đồ vuông xoay theo hướng nhìn của camera RTS để "lên" trên minimap = "lên" trên màn hình.
+     * Trước đây minimap luôn bắc ở trên nên khi camera xoay thì kéo / bấm trên minimap chạy ngược hướng so với cảnh nhìn thấy.
+     * Góc (radian) quay thuận chiều kim đồng hồ của bản đồ: hướng nhìn của camera (-sin yaw, cos yaw) phải lên đỉnh minimap.
+     */
+    private static double camPhi() { return Math.toRadians(180.0D - RtsCamera.yaw()); }
+
+    /** Hệ số phóng để ảnh xoay phủ kín khung vuông (như RoN: không để góc trống). */
+    private static double camK(double phi) { return Math.abs(Math.cos(phi)) + Math.abs(Math.sin(phi)); }
 
     /** Khung vuông đỏ viền trắng nhỏ dần (t: 0 -> 1 = 16px -> 3px bán kính). */
     private static void ring(GuiGraphics g, int x, int y, double t) {
@@ -762,14 +775,24 @@ public final class Minimap {
         int s = squareSize(height), x0 = sqX(width, height), y0 = sqY(height);
         if (AlertClient.flashing()) g.fill(x0 - 2, y0 - 2, x0 + s + 2, y0 + s + 2, 0xFFFF2020);      // v454: bỏ khung vàng nhiều lớp, chỉ còn viền đen 1px (đỏ khi báo động)
         g.fill(x0 - 1, y0 - 1, x0 + s + 1, y0 + s + 1, 0xFF000000);
-        g.blit(TEXTURE_ID, x0, y0, s, s, 0, 0, TEX, TEX, TEX, TEX);
+        g.fill(x0, y0, x0 + s, y0 + s, 0xFF0A0A0A);
         g.enableScissor(x0, y0, x0 + s, y0 + s);
+        {                                                                          // địa hình xoay theo camera (v920)
+            double phi = camPhi();
+            g.pose().pushPose();
+            g.pose().translate(x0 + s / 2.0F, y0 + s / 2.0F, 0.0F);
+            g.pose().mulPose(Axis.ZP.rotation((float) phi));
+            float kk = (float) camK(phi);
+            g.pose().scale(kk, kk, 1.0F);
+            g.blit(TEXTURE_ID, -s / 2, -s / 2, s, s, 0, 0, TEX, TEX, TEX, TEX);
+            g.pose().popPose();
+        }
         double span = TEX * texStep;
         // công trình: ô vuông màu người chơi, luôn to ít nhất 5px để dễ thấy
         for (Marker m : BUILDINGS) {
             if (!(mc.player.getUUID().equals(m.owner) || visible(m.x + 0.5, m.z + 0.5))) continue;
             float[] p = sq(m.x + 0.5, m.z + 0.5, width, height);
-            int r = Math.max(m.color == 0xB0B0B0 ? 0 : 1, Math.round((float) (m.half * 0.6D / span * s)));   // v351: công trình trung lập (không rõ chủ) nhỏ hơn
+            int r = Math.max(m.color == 0xB0B0B0 ? 0 : 1, Math.round((float) (m.half * 0.6D / span * s * camK(camPhi()))));   // v351: công trình trung lập (không rõ chủ) nhỏ hơn
             int rgb = m.color;
             g.fill(Math.round(p[0]) - r - 1, Math.round(p[1]) - r - 1, Math.round(p[0]) + r + 2, Math.round(p[1]) + r + 2, 0xFF000000);
             g.fill(Math.round(p[0]) - r, Math.round(p[1]) - r, Math.round(p[0]) + r + 1, Math.round(p[1]) + r + 1, (m.built ? 0xFF000000 : 0xC0000000) | rgb);
@@ -861,8 +884,11 @@ public final class Minimap {
         if (RtsCamera.active) {
             int s = squareSize(height);
             double span = TEX * texStep;
-            double fx = Mth.clamp((mx - sqX(width, height)) / s, 0.0D, 1.0D), fz = Mth.clamp((my - sqY(height)) / s, 0.0D, 1.0D);
-            return new double[]{originX + fx * span, originZ + fz * span};
+            double fx = Mth.clamp((mx - sqX(width, height)) / s, 0.0D, 1.0D) - 0.5D, fz = Mth.clamp((my - sqY(height)) / s, 0.0D, 1.0D) - 0.5D;
+            double phi = camPhi(), c = Math.cos(phi), sn = Math.sin(phi), k = camK(phi);
+            double a = fx / k, b = fz / k;                                       // quay ngược lại góc của bản đồ
+            double u = a * c + b * sn, v = -a * sn + b * c;
+            return new double[]{originX + (u + 0.5D) * span, originZ + (v + 0.5D) * span};
         }
         double xr = mx - centerX(width), yr = my - centerY(height);
         double a = xr / 0.70710678D, b = yr / (0.70710678D * 0.5D);

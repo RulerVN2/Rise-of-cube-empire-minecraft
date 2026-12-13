@@ -304,14 +304,37 @@ public class LobbyScreen extends Screen {
         g.drawString(font, Component.translatable("gui.aoe2.lobby.settings"), M + 6, bodyTop + 8, GOLD, false);
     }
 
+    /**
+     * v920 (như RoN: bản xem trước dùng cùng cách vẽ với minimap, xoay cho khớp camera): ảnh xem trước xoay 45 độ để khớp hướng nhìn mặc định của camera RTS
+     * (yaw 135: "lên" màn hình là hướng tây bắc), thu nhỏ vừa khung để thấy trọn bản đồ. Trước đây ảnh luôn bắc ở trên nên vị trí xuất phát trông bị ngược so với trong game.
+     */
+    private static final double PV_PHI = Math.toRadians(180.0D - 135.0D);
+    private static final double PV_K = 1.0D / (Math.abs(Math.cos(PV_PHI)) + Math.abs(Math.sin(PV_PHI)));
+
+    private static int[] rotPx(int ox, int oy, int inner, double fu, double fv) {
+        double u = fu - 0.5D, v = fv - 0.5D, c = Math.cos(PV_PHI), sn = Math.sin(PV_PHI);
+        return new int[]{(int) Math.round(ox + (0.5D + (u * c - v * sn) * PV_K) * inner), (int) Math.round(oy + (0.5D + (u * sn + v * c) * PV_K) * inner)};
+    }
+
+    private void blitRotated(GuiGraphics g, ResourceLocation tex, int ox, int oy, int inner, int ts) {
+        g.fill(ox, oy, ox + inner, oy + inner, 0xFF0A0E12);
+        g.pose().pushPose();
+        g.pose().translate(ox + inner / 2.0F, oy + inner / 2.0F, 0.0F);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotation((float) PV_PHI));
+        g.pose().scale((float) PV_K, (float) PV_K, 1.0F);
+        g.blit(tex, -inner / 2, -inner / 2, inner, inner, 0.0F, 0.0F, ts, ts, ts, ts);
+        g.pose().popPose();
+    }
+
     private void renderMap(GuiGraphics g, int mx, int my) {
         HudSkin.panel(g, mapX, mapY, mapX + mapS, mapY + mapS, 0xDC000000);
         int inner = mapS - 8, ox = mapX + 4, oy = mapY + 4;
         if (textureLoc != null) {
-            g.blit(textureLoc, ox, oy, inner, inner, 0.0F, 0.0F, PREVIEW, PREVIEW, PREVIEW, PREVIEW);
+            blitRotated(g, textureLoc, ox, oy, inner, PREVIEW);
             ArabiaLayout l = new ArabiaLayout(ClientMatch.size, ClientMatch.players);
             for (int i = 0; i < Math.min(slots(), l.players); i++) {
-                int cx = ox + ArabiaMapPreview.markerX(l, i, inner), cy = oy + ArabiaMapPreview.markerY(l, i, inner);
+                int[] pm = rotPx(ox, oy, inner, ArabiaMapPreview.markerX(l, i, inner) / (double) inner, ArabiaMapPreview.markerY(l, i, inner) / (double) inner);
+                int cx = pm[0], cy = pm[1];
                 boolean free = !ClientMatch.taken[i];
                 int c = ClientMatch.taken[i] ? rgbOf(ClientMatch.color[i]) : 0xF4F4F4;
                 boolean hov = mx >= cx - 7 && mx < cx + 8 && my >= cy - 7 && my < cy + 8;
@@ -325,13 +348,15 @@ public class LobbyScreen extends Screen {
         } else {
             updateLive();
             if (liveLoc != null && liveAny) {
-                g.blit(liveLoc, ox, oy, inner, inner, 0.0F, 0.0F, LIVE, LIVE, LIVE, LIVE);
+                blitRotated(g, liveLoc, ox, oy, inner, LIVE);
                 int[] st = ClientMatch.starts;
                 for (int k = 0; k + 2 < st.length; k += 3) {
                     int i = st[k];
                     if (i < 0 || i >= slots()) continue;
-                    int cx = ox + (int) ((st[k + 1] - liveX0) / (double) LIVE_SPAN * inner), cy = oy + (int) ((st[k + 2] - liveZ0) / (double) LIVE_SPAN * inner);
-                    if (cx < ox || cx >= ox + inner || cy < oy || cy >= oy + inner) continue;
+                    double fu = (st[k + 1] - liveX0) / (double) LIVE_SPAN, fv = (st[k + 2] - liveZ0) / (double) LIVE_SPAN;
+                    if (fu < 0 || fu >= 1 || fv < 0 || fv >= 1) continue;
+                    int[] pm = rotPx(ox, oy, inner, fu, fv);
+                    int cx = pm[0], cy = pm[1];
                     boolean free = !ClientMatch.taken[i];
                     int c = ClientMatch.taken[i] ? rgbOf(ClientMatch.color[i]) : 0xF4F4F4;
                     boolean hov = mx >= cx - 7 && mx < cx + 8 && my >= cy - 7 && my < cy + 8;
