@@ -31,6 +31,14 @@ public class BalanceGameTests {
         return a.dmg() * (a.atk() == Balance.Atk.MAGIC ? 1.0D : Balance.armorFactor(Balance.armorPoints(b), 0.0D));
     }
 
+    /** v913: like the Warcraft 3 Mortar Team, the Rocket Soldier is built at the War Workshop (Siege Workshop), no longer at the Barracks. */
+    @GameTest(template = "empty")
+    public static void rocketSoldierAtWorkshop(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SIEGE_WORKSHOP.stream().anyMatch(r -> r.unitId().equals("rocket_soldier")), "Rocket Soldier must be trained at the Siege Workshop");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.BARRACKS.stream().noneMatch(r -> r.unitId().equals("rocket_soldier")), "Rocket Soldier must not be trained at the Barracks any more");
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void balanceFormula(GameTestHelper h) {
         h.assertTrue(Math.abs(Balance.armorFactor(10, 0) - 0.62D) < 1e-3, "10 armor must reduce 38% like Minecraft: " + Balance.armorFactor(10, 0));
