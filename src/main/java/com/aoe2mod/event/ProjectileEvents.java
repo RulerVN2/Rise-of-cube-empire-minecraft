@@ -47,15 +47,20 @@ public class ProjectileEvents {
 
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
-        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453: tên/đạn của lính bay xuyên qua quân mình và đồng minh (không bị chặn giữa đường)
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453 / v907 (như RoN UnitServerEvents.onProjectileHit): đạn của lính bay xuyên qua quân mình và đồng minh, trừ khi chính nó là mục tiêu
             Projectile pr = event.getProjectile();
             if (pr.level().isClientSide || pr instanceof SiegeBoulder) return;
-            if (!(pr instanceof AbstractArrow || pr instanceof ThrownJavelin || pr instanceof SiegeBolt)) return;
             net.minecraft.world.entity.Entity own = pr.getOwner(), tg = eh.getEntity();
             if (own == null || own == tg) return;
+            boolean unitShot = pr instanceof AbstractArrow || pr instanceof ThrownJavelin || pr instanceof SiegeBolt || own instanceof AoeUnitEntity;      // v907: mọi loại đạn của lính (cầu lửa, bình ném, bom...) chứ không riêng tên / lao
+            if (!unitShot) return;
             java.util.UUID a1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(own), b1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(tg);
             if (a1 == null || b1 == null) return;
-            if (a1.equals(b1) || com.aoe2mod.diplomacy.DiplomacyData.alliedTo(own, a1, tg)) event.setCanceled(true);
+            if (own instanceof net.minecraft.world.entity.Mob m && m.getTarget() == tg) return;            // RoN: chỉ bắn trúng đồng đội khi nhắm thẳng vào họ
+            if (a1.equals(b1) || com.aoe2mod.diplomacy.DiplomacyData.alliedTo(own, a1, tg)) {
+                event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+                event.setCanceled(true);
+            }
             return;
         }
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
@@ -65,6 +70,11 @@ public class ProjectileEvents {
             return;
         }
         if (p instanceof com.aoe2mod.entity.UnitArrow ua && ua.originBox != null && ua.originBox.contains(hit.getLocation())) {   // v735: lính đồn trú / đứng trên công trình bắn xuyên công trình của mình
+            event.setCanceled(true);
+            return;
+        }
+        if (p instanceof ThrownJavelin tj && tj.originBox != null && tj.originBox.contains(hit.getLocation())) {      // v907: lao ném từ trong / trên công trình của mình cũng xuyên qua công trình đó
+            event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
             event.setCanceled(true);
             return;
         }

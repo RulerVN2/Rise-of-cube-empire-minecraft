@@ -1009,6 +1009,23 @@ public class Aoe2GameTests {
         });
     }
 
+    /** v907: lao ném từ trong công trình của mình bay xuyên qua tường công trình (như tên, v735). */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void javelinPassesOwnBuilding(GameTestHelper h) {
+        flat(h);
+        var tc = tcFor(h, 8, 14, 12);
+        var hb = tc.hitbox();
+        var a = new com.aoe2mod.entity.ThrownJavelin(com.aoe2mod.registry.ModEntities.JAVELIN.get(), h.getLevel());
+        a.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        a.setPos(hb.minX - 0.5D, hb.minY + 4.0D, hb.getCenter().z);
+        a.shoot(1.0D, 0.0D, 0.0D, 2.0F, 0.0F);
+        h.getLevel().addFreshEntity(a);
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(a.getX() > hb.maxX + 1.0D, "javelin was stopped at x=" + a.getX() + " (box extends to " + hb.maxX + ")");
+            h.succeed();
+        });
+    }
+
     /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {
@@ -2145,15 +2162,70 @@ public class Aoe2GameTests {
         var box = new net.minecraft.world.phys.AABB(n.blockPosition()).inflate(40.0D);
         int before = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size();
         var goal = new com.aoe2mod.entity.goal.NordicJavelinGoal(n);
+        for (int i = 0; i < com.aoe2mod.entity.goal.NordicJavelinGoal.WINDUP; i++) {
+            goal.tick();
+            h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before && n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get()), "javelin must stay in hand during the wind-up");
+        }
         goal.tick();
         h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 1, "no javelin thrown");
         h.assertTrue(n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get()), "battleaxe not in hand after the throw");
         for (int i = 0; i < com.aoe2mod.entity.goal.NordicJavelinGoal.COOLDOWN; i++) goal.tick();
         h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 1, "threw again before 20 s");
         h.assertTrue(n.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_BATTLEAXE.get()), "axe expected during the cooldown");
-        goal.tick();
+        for (int i = 0; i <= com.aoe2mod.entity.goal.NordicJavelinGoal.WINDUP; i++) goal.tick();
         h.assertTrue(h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).size() == before + 2, "no second javelin after 20 s");
         h.succeed();
+    }
+
+    /** v907: lao ném (Nordic Troops, Skirmisher...) bay xuyên qua lính cùng chủ / đồng minh đứng chắn đường rồi trúng Dummy phía sau. */
+    private static void javelinLine(GameTestHelper h, int blockerSlot) {
+        floor(h);
+        if (blockerSlot != 1) setStance(h, 1, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
+        var thrower = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.NORDIC_TROOPS).get(), new BlockPos(2, 1, 12));
+        thrower.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        thrower.setNoAi(true);
+        var blocker = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(6, 1, 12));
+        blocker.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(blockerSlot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        blocker.setNoAi(true);
+        var dummy = h.spawn(ModEntities.DUMMY_TARGET.get(), new BlockPos(13, 1, 12));
+        var jav = new com.aoe2mod.entity.ThrownJavelin(h.getLevel(), thrower, new net.minecraft.world.item.ItemStack(com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get()), 6.0D)
+                .withKind(0, com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get());
+        jav.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        jav.setPos(thrower.getX() + 0.6D, thrower.getY() + 1.4D, thrower.getZ());
+        jav.shoot(1.0D, 0.03D, 0.0D, 1.9F, 0.0F);
+        h.getLevel().addFreshEntity(jav);
+        h.succeedWhen(() -> {
+            if (blocker.getHealth() < blocker.getMaxHealth() - 0.01F) throw new IllegalStateException("javelin hit the blocking unit (" + (blockerSlot == 1 ? "same owner" : "ally") + ")");
+            h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "javelin did not reach the Dummy behind the blocker (javelin alive=" + jav.isAlive() + " at " + jav.blockPosition() + ")");
+        });
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void javelinsPassThroughOwnUnit(GameTestHelper h) { javelinLine(h, 1); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void javelinsPassThroughAlliedUnit(GameTestHelper h) { javelinLine(h, 5); }
+
+    /** v907: Nordic Troops keeps obeying orders: walks to a MOVE target with the javelin in hand, and again after it has thrown the javelin at a foe. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void nordicTroopsObeysMove(GameTestHelper h) {
+        floor(h);
+        com.aoe2mod.entity.AoeUnitEntity n = mover(h, com.aoe2mod.unit.UnitType.NORDIC_TROOPS, new BlockPos(2, 1, 2));
+        n.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+        BlockPos far = h.absolutePos(new BlockPos(2, 1, 20));
+        var box = new net.minecraft.world.phys.AABB(n.blockPosition()).inflate(40.0D);
+        h.runAfterDelay(4, () -> {
+            com.aoe2mod.entity.AoeUnitEntity t = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.IRON_GOLEM).get(), new BlockPos(12, 1, 2));
+            t.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(2), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+            t.setNoAi(true);
+            setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);
+            n.setTarget(t);
+            h.succeedWhen(() -> {
+                if (!h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).isEmpty() && n.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE) { t.discard(); n.orderMove(far); }
+                h.assertTrue(n.getCommand() == com.aoe2mod.unit.UnitCommand.MOVE && n.distanceToSqr(far.getX() + 0.5, far.getY(), far.getZ() + 0.5) <= 16.0D,
+                        "did not obey the move order after throwing (at " + n.blockPosition() + ", cmd " + n.getCommand() + ", hand " + n.getMainHandItem() + ")");
+            });
+        });
     }
 
     /** v907: a freshly spawned Nordic Troops (real game ticks, no direct goal calls) holds the javelin, throws it at a foe in range, then holds the battleaxe. */

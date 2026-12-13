@@ -136,8 +136,8 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
             this.rightArmPose = restRight;
             return;
         }
-        // v907: Nordic Troops with the javelin ready and a fight on: Drowned-with-a-trident pose (vanilla THROW_SPEAR: arm straight up, javelin overhead)
-        if (unit.isAggressive() && unit.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get())) {
+        // v907: Nordic Troops with the javelin in hand (always, not only while fighting): Drowned-with-a-trident pose (vanilla THROW_SPEAR: arm straight up, javelin overhead)
+        if (unit.getMainHandItem().is(com.aoe2mod.registry.ModItems.NORDIC_JAVELIN.get())) {
             this.rightArmPose = ArmPose.THROW_SPEAR;
             super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
             this.rightArmPose = restRight;

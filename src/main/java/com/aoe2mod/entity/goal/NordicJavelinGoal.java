@@ -27,6 +27,8 @@ public class NordicJavelinGoal extends Goal {
     private static final double MIN = 2.5D, MAX = 16.0D;
 
     private final AoeUnitEntity unit;
+    public static final int WINDUP = 10;                    // ticks with the arm raised before the javelin leaves the hand
+    private int windup = 0;
     private int cooldown = 0;                               // ticks until the javelin is ready (0 = ready)
 
     public NordicJavelinGoal(AoeUnitEntity unit) {
@@ -57,9 +59,11 @@ public class NordicJavelinGoal extends Goal {
         }
         hold(true);
         LivingEntity t = unit.getTarget();
-        if (t == null || !t.isAlive() || unit.isStunned()) return;
+        if (t == null || !t.isAlive() || unit.isStunned()) { windup = 0; return; }
         double d = unit.distanceTo(t);
-        if (d < MIN || d > MAX || !unit.getSensing().hasLineOfSight(t)) return;
+        if (d < MIN || d > MAX || !unit.getSensing().hasLineOfSight(t)) { windup = 0; return; }
+        if (windup < WINDUP) { windup++; return; }          // arm up (Drowned-style pose on the client), then throw
+        windup = 0;
         throwAt(t);
     }
 
