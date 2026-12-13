@@ -1435,7 +1435,7 @@ public class Aoe2GameTests {
     /** v616 Nether (làm dở): phe chỉ có Portal (khung Town Center), Villager, Bridge...; mẫu Portal tải được và ô lõi để trống. */
     @GameTest(template = EMPTY)
     public static void netherUnitFrames(GameTestHelper h) {
-        String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "hoglin_rider", "wither_skeleton", "blaze", "ghast", "magma_cube", "marauder", "strider"};
+        String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "magma_cube", "marauder", "strider"};
         for (String id : ids) {
             com.aoe2mod.unit.UnitType u = null;
             for (com.aoe2mod.unit.UnitType x : com.aoe2mod.unit.UnitType.values()) if (x.id.equals(id)) u = x;

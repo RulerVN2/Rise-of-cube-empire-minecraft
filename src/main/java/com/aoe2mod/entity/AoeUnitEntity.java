@@ -907,18 +907,35 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean isMounting() { return mountTarget != null; }
 
+    /** RoN MountGoal.SEARCH_RANGE: khoảng tìm thú cưỡi của nút Mount (30 block). */
+    public static final double MOUNT_SEARCH_RANGE = 30.0D;
+
+    /**
+     * RoN MountGoal.autofind: tìm thú cưỡi cùng chủ, còn trống, đúng cặp, gần nhất trong {@code range} block rồi ra lệnh cưỡi.
+     * {@code needTech}: đòi chủ đã nghiên cứu món mở khoá (AI); nút Mount của người chơi đã bị khoá bởi nghiên cứu nên không cần.
+     */
+    public boolean autoMount(double range, boolean needTech) {
+        if (isPassenger() || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return false;
+        UUID owner = getOwnerUUID().orElse(null);
+        if (owner == null) return false;
+        AoeUnitEntity best = null;
+        for (AoeUnitEntity m : sl.getEntitiesOfClass(AoeUnitEntity.class, getBoundingBox().inflate(range),
+                x -> x.isAlive() && !x.isVehicle() && x.isMountFor(this) && x.getOwnerUUID().filter(owner::equals).isPresent() && x.distanceTo(this) <= range))
+            if (best == null || m.distanceToSqr(this) < best.distanceToSqr(this)) best = m;
+        if (best == null) return false;
+        String tech = mountTech(best.getUnit().id);
+        if (needTech && !tech.isEmpty() && !com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner).contains(tech)) return false;
+        orderMount(best.getUUID());
+        return true;
+    }
+
     /** v732: máy (AI) tự cưỡi như RoN MountGoal.autofind: thú cùng chủ, còn trống, trong 16 block, đã có nghiên cứu. */
     private void aiAutoMount(net.minecraft.server.level.ServerLevel sl) {
         UUID owner = getOwnerUUID().orElse(null);
         if (owner == null || !com.aoe2mod.game.ai.AiPlayers.isAi(sl.getServer(), owner)) return;
         String uid = getUnit().id;
         if (!uid.equals("skeleton_archer") && !uid.equals("stray") && !uid.equals("piglin_headhunter")) return;
-        AoeUnitEntity best = null;
-        for (AoeUnitEntity m : sl.getEntitiesOfClass(AoeUnitEntity.class, getBoundingBox().inflate(16.0D),
-                x -> x.isAlive() && !x.isVehicle() && x.isMountFor(this) && x.getOwnerUUID().filter(owner::equals).isPresent()))
-            if (best == null || m.distanceToSqr(this) < best.distanceToSqr(this)) best = m;
-        if (best == null || (!mountTech(best.getUnit().id).isEmpty() && !com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner).contains(mountTech(best.getUnit().id)))) return;
-        orderMount(best.getUUID());
+        autoMount(16.0D, true);
     }
 
     private void tickMount() {

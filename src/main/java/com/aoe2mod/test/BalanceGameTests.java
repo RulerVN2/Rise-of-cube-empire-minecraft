@@ -235,7 +235,7 @@ public class BalanceGameTests {
         var arrow = new com.aoe2mod.entity.UnitArrow(ModEntities.UNIT_ARROW.get(), h.getLevel());
         h.assertTrue(arrow instanceof net.minecraft.world.entity.projectile.Arrow, "UnitArrow must be an Arrow");
         var base = com.aoe2mod.tech.MilTech.total(java.util.Set.of(), "hoglin", java.util.Set.of("cavalry"));
-        var up = com.aoe2mod.tech.MilTech.total(java.util.Set.of("fungus_feed"), "hoglin_rider", java.util.Set.of("cavalry"));
+        var up = com.aoe2mod.tech.MilTech.total(java.util.Set.of("fungus_feed"), "hoglin", java.util.Set.of("cavalry"));
         h.assertTrue(base.hp() == 0.0D && up.hp() == 15.0D, "Fungus Feed must give +15 health: " + up.hp());
         h.succeed();
     }

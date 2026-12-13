@@ -96,7 +96,6 @@ public class BalanceDuelTests {
     // Nether đứng top trong mô phỏng thô
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGruntVsSwordman(GameTestHelper h) { duel(h, "piglin_grunt", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBruteVsKnight(GameTestHelper h) { duel(h, "piglin_brute", "knight"); }
-    @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelHoglinRiderVsKnight(GameTestHelper h) { duel(h, "hoglin_rider", "knight"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGruntVsHusk(GameTestHelper h) { duel(h, "piglin_grunt", "husk"); }
     // Iron Golem, Human đắt
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsKnight(GameTestHelper h) { duel(h, "iron_golem", "knight"); }

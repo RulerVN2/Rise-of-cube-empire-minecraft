@@ -201,7 +201,7 @@ Kinh tế: chỉ Gỗ + Vàng, nộp tại Portal. Khung: vanilla (Piglin, Hogli
 | Portal (cơ bản) | Dark Nether Portal (Legogdo) | Điểm nộp gỗ + vàng, mở vùng Nether; công trình đầu tiên |
 | Portal Xanh (warped) | cùng khung portal | Tăng chỗ ở (thay House) |
 | Portal Đỏ (crimson) | cùng khung portal | Trại lính: Grunt, Headhunter, Marksman, Brute |
-| Hoglin Stable | Compact Hoglin Stable | Hoglin, Hoglin Rider |
+| Hoglin Stable | Compact Hoglin Stable | Hoglin (Headhunter cưỡi bằng nút Mount) |
 | Flame Spire | Nether Torch Decoration (jjeroen) | Blaze, Ghast (không quân) |
 | Nether House ("Bastion" trong RoN) | Nether Fantasy House (SussyFalcon) | Nghiên cứu công nghệ (thay Blacksmith / University) |
 | Fortress (Citadel) | ứng viên: Citadel của Bygone Nether (MIT) hoặc city_tower BetterNether (MIT) | Tháp phòng thủ lớn + Wither Skeleton, Magma Cube (cần xem trước nbt) |

@@ -90,7 +90,7 @@ public final class Techs {
         // Nether (v622): như RoN, mỗi công trình nghiên cứu mở một đơn vị; Portal tăng thu hoạch
         eco(AreaKind.PORTAL, "charred_axes", 0, 0, 250, 125, 60, null);          // Zombified Piglin chặt gỗ +25%
         eco(AreaKind.PORTAL, "gilded_picks", 0, 0, 250, 200, 60, null);          // Zombified Piglin đào vàng +25%
-        mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 375, 250, 90, null);        // mở Hoglin Rider
+        mil(AreaKind.HOGLIN_STABLE, "hoglin_cavalry", 1, 0, 375, 250, 90, null);        // mở nút Mount Hoglin: Headhunter cưỡi Hoglin (RoN)
         mil(AreaKind.HOGLIN_STABLE, "fungus_feed", 1, 0, 300, 250, 80, null);           // v676: nấm đỏ: Hoglin và Hoglin Rider +15 máu
         mil(AreaKind.FLAME_SPIRE, "ghast_summoning", 2, 0, 500, 375, 120, null);          // mở Ghast
         mil(AreaKind.FORTRESS, "wither_rites", 2, 0, 500, 500, 120, null);                // mở Wither Skeleton

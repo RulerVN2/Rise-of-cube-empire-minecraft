@@ -35,7 +35,6 @@ public enum UnitType {
     PIGLIN_MARKSMAN("piglin_marksman", "minecraft:crossbow", null, "", Style.CROSSBOW, 16D, 0.27D, 46, 2.0D, 2.1F, 3F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     PIGLIN_BRUTE("piglin_brute", "minecraft:golden_axe", null, "", Style.NONE, 40D, 0.26D, 0, 0D, 0F, 0F, 0x8A4B2A, 0xE8E4D4, false, "", 0.7F, 2.0F, 0, 0, 0F, 0F, 0F, "infantry"),
     HOGLIN("hoglin", "", null, "", Style.NONE, 32D, 0.34D, 0, 0D, 0F, 0F, 0x8A5A3A, 0xE8E4D4, false, "", 1.3F, 1.4F, 0, 0, 0F, 0F, 0F, "cavalry"),
-    HOGLIN_RIDER("hoglin_rider", "minecraft:golden_sword", null, "", Style.NONE, 38D, 0.34D, 0, 0D, 0F, 0F, 0x8A5A3A, 0xE8E4D4, false, "", 1.3F, 1.9F, 0, 0, 0F, 0F, 0F, "cavalry"),
     STRAY("stray", "minecraft:bow", null, "", Style.BOW, 14D, 0.28D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     STRAY_GOAT("stray_goat", "minecraft:bow", null, "", Style.BOW, 20D, 0.33D, 44, 2.0D, 1.7F, 6F, 0xA9C7D0, 0xE8E4D4, false, "", 0.9F, 2.1F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     WINDCALLER("windcaller", "minecraft:feather", null, "", Style.MAGIC, 32D, 0.28D, 60, 3.6D, 1.6F, 2F, 0x7FB3C8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "mage"),
@@ -65,7 +64,6 @@ public enum UnitType {
     SLIME_SMALL("slime_small", "", null, "slime_small", Style.NONE, 15D, 0.25D, 0, 0D, 0F, 0F, 0x8FD47A, 0xE8E4D4, false, "", 0.52F, 0.52F, 0, 0, 0F, 0F, 0F, "monster"),
     SPIDER("spider", "", null, "spider", Style.NONE, 22D, 0.33D, 0, 0D, 0F, 0F, 0x3A2E2A, 0xE8E4D4, false, "", 1.4F, 0.9F, 0, 0, 0F, 0F, 0F, "monster"),
     CAVE_SPIDER("cave_spider", "", null, "cave_spider", Style.NONE, 16D, 0.33D, 0, 0D, 0F, 0F, 0x1F5A5C, 0xE8E4D4, false, "", 0.7F, 0.5F, 0, 0, 0F, 0F, 0F, "monster"),
-    SPIDER_JOCKEY("spider_jockey", "minecraft:bow", null, "", Style.BOW, 26D, 0.3D, 40, 2.2D, 1.7F, 5F, 0x3A2E2A, 0xC9C5B0, false, "", 1.2F, 1.8F, 0, 0, 0F, 0F, 0F, "foot_archer"),
     CREEPER("creeper", "", null, "creeper", Style.NONE, 20D, 0.27D, 0, 0D, 0F, 0F, 0x4CA03A, 0xE8E4D4, false, "", 0.6F, 1.7F, 0, 0, 0F, 0F, 0F, "monster"),
     GILDED_TUSKER("gilded_tusker", "", null, "", Style.BOLT, 40D, 0.2D, 90, 14D, 3.0F, 0.4F, 0xD9A21B, 0xE8E4D4, false, "", 2.2F, 2.0F, 30, 90, 26F, 0F, 0F, "siege"),   // v797: Piglin ballista
     LAVA_TANK("lava_tank", "", null, "", Style.CANNON, 80D, 0.2D, 12, 1.2D, 1.0F, 0F, 0xD0501A, 0xE8E4D4, false, "", 2.4F, 2.2F, 0, 0, 0F, 0F, 0F, "flame_tank"),   // v827: Nether flame tank (Piglin Lava Tank, owner-supplied AI-made model)

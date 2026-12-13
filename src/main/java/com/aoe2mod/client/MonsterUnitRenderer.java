@@ -26,7 +26,7 @@ import java.util.Set;
  * cộng vòng màu đội dưới chân (quái không có áo để nhuộm). Slime nhỏ dùng skin Slime, thu nhỏ. Creeper phồng lên khi châm ngòi.
  */
 public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "spider_jockey", "cave_spider", "creeper", "wolf", "phantom", "blaze", "ghast", "hoglin", "hoglin_rider", "magma_cube", "llama", "camel_rider", "strider", "zoglin", "baby_hoglin", "silverfish");
+    private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "cave_spider", "creeper", "wolf", "phantom", "blaze", "ghast", "hoglin", "magma_cube", "llama", "camel_rider", "strider", "zoglin", "baby_hoglin", "silverfish");
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     public static boolean handles(String unitId) { return IDS.contains(unitId); }
@@ -37,23 +37,21 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     public MonsterUnitRenderer(EntityRendererProvider.Context ctx, String id) {
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
-        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("zoglin") || id.equals("baby_hoglin") || id.equals("silverfish") || id.equals("strider") || id.equals("hoglin_rider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
+        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("zoglin") || id.equals("baby_hoglin") || id.equals("silverfish") || id.equals("strider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
                 : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
-        if (id.equals("spider_jockey")) this.addLayer(new SkeletonRider(this, ctx));
-        if (id.equals("hoglin_rider")) this.addLayer(new PiglinRider(this, ctx));
         if (id.equals("camel_rider")) this.addLayer(new VindicatorRider(this, ctx));
     }
 
     private static ResourceLocation vanilla(String id) {
         return new ResourceLocation("minecraft", switch (id) {
             case "slime", "slime_small" -> "textures/entity/slime/slime.png";
-            case "spider", "spider_jockey" -> "textures/entity/spider/spider.png";
+            case "spider" -> "textures/entity/spider/spider.png";
             case "cave_spider" -> "textures/entity/spider/cave_spider.png";
             case "wolf" -> "textures/entity/wolf/wolf.png";
             case "phantom" -> "textures/entity/phantom.png";
             case "blaze" -> "textures/entity/blaze.png";
-            case "hoglin", "hoglin_rider", "baby_hoglin" -> "textures/entity/hoglin/hoglin.png";
+            case "hoglin", "baby_hoglin" -> "textures/entity/hoglin/hoglin.png";
             case "zoglin" -> "textures/entity/hoglin/zoglin.png";
             case "silverfish" -> "textures/entity/silverfish.png";
             case "magma_cube" -> "textures/entity/slime/magmacube.png";
@@ -70,7 +68,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "slime", "slime_small" -> new SlimeModel<>(ctx.bakeLayer(ModelLayers.SLIME));
             case "wolf" -> new WolfUnitModel(ctx.bakeLayer(ModelLayers.WOLF));
             case "phantom" -> new PhantomUnitModel(ctx.bakeLayer(ModelLayers.PHANTOM));
-            case "hoglin", "hoglin_rider" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
+            case "hoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN));
             case "baby_hoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.HOGLIN), true);      // v838: RoN BabyHoglinUnitRenderer
             case "zoglin" -> new HoglinUnitModel(ctx.bakeLayer(ModelLayers.ZOGLIN));
             case "silverfish" -> new net.minecraft.client.model.SilverfishModel<>(ctx.bakeLayer(ModelLayers.SILVERFISH));
@@ -80,13 +78,13 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             case "blaze" -> new net.minecraft.client.model.BlazeModel<>(ctx.bakeLayer(ModelLayers.BLAZE));
             case "ghast" -> new net.minecraft.client.model.GhastModel<>(ctx.bakeLayer(ModelLayers.GHAST));
             case "strider" -> new StriderUnitModel(ctx.bakeLayer(ModelLayers.STRIDER));
-            case "spider", "spider_jockey", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
+            case "spider", "cave_spider" -> new SpiderModel<>(ctx.bakeLayer(ModelLayers.SPIDER));
             default -> new CreeperModel<>(ctx.bakeLayer(ModelLayers.CREEPER));
         };
     }
 
     private static float shadow(String id) {
-        return switch (id) { case "baby_hoglin" -> 0.7F; case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider", "spider_jockey" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
+        return switch (id) { case "baby_hoglin" -> 0.7F; case "slime" -> 0.5F; case "slime_small" -> 0.25F; case "spider" -> 0.8F; case "cave_spider" -> 0.5F; default -> 0.5F; };
     }
 
     @Override
@@ -117,7 +115,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     /** Hệ số phóng riêng của từng thú (chưa tính 1,2 của RTS). */
     public static float baseScale(String id) {
-        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "hoglin_rider", "zoglin" -> 1.15F; case "baby_hoglin" -> 1.0F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
+        return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "zoglin" -> 1.15F; case "baby_hoglin" -> 1.0F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
     }
 
     @Override
@@ -180,76 +178,6 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             outer.setupAnim(e, limb, limbAmt, age, yaw, pitch);
             VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(e)));
             outer.renderToBuffer(pose, vc, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
-        }
-    }
-
-    /** Spider Jockey: Skeleton vanilla ngồi trên lưng Spider (như jockey vanilla), cầm cung vanilla. */
-    private static final class SkeletonRider extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-        private static final ResourceLocation SKELETON = new ResourceLocation("minecraft", "textures/entity/skeleton/skeleton.png");
-        private final AoeUnitModel rider;
-
-        SkeletonRider(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, EntityModel<AoeUnitEntity>> parent, EntityRendererProvider.Context ctx) {
-            super(parent);
-            this.rider = new AoeUnitModel(ctx.bakeLayer(ModelLayers.SKELETON));
-            this.rider.riding = true;
-        }
-
-        @Override
-        public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
-            if (e.isInvisible()) return;
-            pose.pushPose();
-            pose.translate(0.0F, -0.25F, 0.0F);                                      // v740: v729 theo đúng công thức vanilla nhưng Skeleton vẫn lút trong thân Spider của mình: nâng lên (số ước lượng, cần xem trong game)
-            rider.prepareMobModel(e, limb, limbAmt, pt);
-            rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
-            rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKELETON)), light,
-                    net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
-            net.minecraft.world.item.ItemStack bow = e.getMainHandItem();
-            if (!bow.isEmpty()) {
-                pose.pushPose();
-                rider.translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90.0F));
-                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
-                pose.translate(1.0F / 16.0F, 0.125F, -0.625F);
-                net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(e, bow,
-                        net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, pose, buffer, light);
-                pose.popPose();
-            }
-            pose.popPose();
-        }
-    }
-
-    /** v623: Hoglin Rider: Piglin Brute vanilla ngồi trên lưng Hoglin, cầm vũ khí (chưa kiểm trong game: độ cao chỗ ngồi). */
-    private static final class PiglinRider extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
-        private static final ResourceLocation BRUTE = new ResourceLocation("minecraft", "textures/entity/piglin/piglin_brute.png");
-        private final AoeUnitModel rider;
-
-        PiglinRider(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, EntityModel<AoeUnitEntity>> parent, EntityRendererProvider.Context ctx) {
-            super(parent);
-            this.rider = new AoeUnitModel(ctx.bakeLayer(ModelLayers.PIGLIN_BRUTE));
-            this.rider.riding = true;
-        }
-
-        @Override
-        public void render(PoseStack pose, MultiBufferSource buffer, int light, AoeUnitEntity e, float limb, float limbAmt, float pt, float age, float yaw, float pitch) {
-            if (e.isInvisible()) return;
-            pose.pushPose();
-            pose.translate(0.0F, -0.80F, 0.0F);                                   // v729: vanilla: Hoglin ridingOffset 1,25 + Piglin -0,45
-            rider.prepareMobModel(e, limb, limbAmt, pt);
-            rider.setupAnim(e, 0.0F, 0.0F, age, yaw, pitch);
-            rider.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(BRUTE)), light,
-                    net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
-            net.minecraft.world.item.ItemStack weapon = e.getMainHandItem();
-            if (!weapon.isEmpty()) {
-                pose.pushPose();
-                rider.translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90.0F));
-                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
-                pose.translate(1.0F / 16.0F, 0.125F, -0.625F);
-                net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(e, weapon,
-                        net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, pose, buffer, light);
-                pose.popPose();
-            }
-            pose.popPose();
         }
     }
 

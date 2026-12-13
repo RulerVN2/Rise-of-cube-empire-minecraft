@@ -155,7 +155,6 @@ public final class VanillaIcons {
         NETHER_UNIT.put("hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.CRIMSON_FUNGUS));
         NETHER_UNIT.put("baby_hoglin", new Badge(Items.HOGLIN_SPAWN_EGG, Items.LEATHER));
         NETHER_UNIT.put("witherborn", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.WITHER_ROSE));
-        NETHER_UNIT.put("hoglin_rider", new Badge(Items.HOGLIN_SPAWN_EGG, Items.SADDLE));
         NETHER_UNIT.put("wither_skeleton", new Badge(Items.WITHER_SKELETON_SPAWN_EGG, Items.STONE_SWORD));
         NETHER_UNIT.put("blaze", new Badge(Items.BLAZE_SPAWN_EGG, Items.BLAZE_ROD));
         NETHER_UNIT.put("ghast", new Badge(Items.GHAST_SPAWN_EGG, Items.FIRE_CHARGE)); NETHER_UNIT.put("gilded_tusker", new Badge(Items.PIGLIN_SPAWN_EGG, Items.CROSSBOW));
@@ -230,7 +229,6 @@ public final class VanillaIcons {
         HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (ảnh đầu GPT)
         HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
-        HORDE_HEAD.put("spider_jockey", "spider");
         HORDE_HEAD.put("slime_small", "slime");
         HORDE_HEAD.put("corpse_wagon", "corpse_wagon");
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("pillager", "pillager");
@@ -275,7 +273,6 @@ public final class VanillaIcons {
         FACE_NETHER.put("hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.CRIMSON_FUNGUS));
         FACE_NETHER.put("baby_hoglin", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.LEATHER));
         FACE_NETHER.put("witherborn", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.WITHER_ROSE));
-        FACE_NETHER.put("hoglin_rider", vanilla("hoglin/hoglin", Kind.HOGLIN, 128, 64, Items.SADDLE));
         FACE_NETHER.put("wither_skeleton", vanilla("skeleton/wither_skeleton", Kind.HUMANOID, 64, 32, Items.STONE_SWORD));
         FACE_NETHER.put("blaze", vanilla("blaze", Kind.CUBE, 64, 32, Items.BLAZE_ROD));
         FACE_NETHER.put("magma_cube", vanilla("slime/magmacube", Kind.MAGMA, 64, 32, Items.MAGMA_BLOCK));   // v635
@@ -315,7 +312,6 @@ public final class VanillaIcons {
         FACE_HORDE.put("witch", vanilla("witch", Kind.VILLAGER, 64, 128, null));
         FACE_HORDE.put("creeper", vanilla("creeper/creeper", Kind.CUBE, 64, 32, null));
         FACE_HORDE.put("spider", vanilla("spider/spider", Kind.SPIDER, 64, 32, null));
-        FACE_HORDE.put("spider_jockey", vanilla("spider/spider", Kind.SPIDER, 64, 32, Items.BOW));
         FACE_HORDE.put("cave_spider", vanilla("spider/cave_spider", Kind.SPIDER, 64, 32, null));
         FACE_HORDE.put("drowned", vanilla("zombie/drowned", Kind.HUMANOID, 64, 64, Items.TRIDENT));
         FACE_HORDE.put("zoglin", vanilla("hoglin/zoglin", Kind.HOGLIN, 128, 64, null));

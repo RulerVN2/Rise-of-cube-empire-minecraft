@@ -83,7 +83,6 @@ public final class Balance {
         s("slime", 110, 50, 2, 25, 0, 50, 0.25, Atk.NORMAL, 4.0, 40, 0,  Arm.MEDIUM, 0);   // v823 RoN SlimeUnit: size 2 = 50 HP, 2 damage per size every 2 s (sizes 1..6: 15 / 50 / 90 / 135 / 180 / 225 HP)     // chết thì tách 3 Slime nhỏ
         s("slime_small",      0,  0, 0, 1,  0, 15, 0.25, Atk.NORMAL, 2.0, 40, 0,  Arm.LIGHT, 0);      // v823 RoN size 1 Slime: 15 HP, 2 damage; no housing      // không luyện được, không tính chỗ ở
         s("spider",         110, 20, 2, 25, 0, 22, 0.33, Atk.NORMAL, 2.2, 22, 0,  Arm.LIGHT, 1);      // nhanh, quấy rối
-        s("spider_jockey", 150, 40, 2, 28, 1, 30, 0.30, Atk.PIERCE, 2.3, 32, 20, Arm.LIGHT, 0);   // RoN: Spider Jockey = Skeleton cưỡi Spider; mở bằng nghiên cứu Spider Jockeys ở Swamp Nest
         s("elf_warden",     120, 20, 2, 20, 1, 26, 0.28, Atk.NORMAL, 2.3, 26, 0,  Arm.MEDIUM, 1);   // Elves: bộ binh rừng (bản xem trước, chưa có phe)
         s("elf_ranger",     110, 30, 2, 22, 1, 17, 0.28, Atk.PIERCE, 2.2, 28, 22, Arm.LIGHT, 0);    // Elves: cung thủ rừng (bản xem trước)
         s("wolf",            60, 0, 1, 15, 0, 12, 0.40, Atk.NORMAL, 1.2, 20, 0,  Arm.UNARMORED, 0);   // Human tier 1 (Barracks): dò đường, rất nhanh, sát thương nhỏ
@@ -99,7 +98,6 @@ public final class Balance {
         s("baby_hoglin",     50, 0, 1, 15, 0, 9, 0.33, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);     // v815 RoN Baby Hoglin: scout from the Central Portal
         s("witherborn",       0, 0, 5, 30, 0, 51, 0.28, Atk.NORMAL, 10.0, 24, 0, Arm.MEDIUM, 0);   // v815 RoN Witherborn (hero, free, max 1), hits wither the target
         s("hoglin", 150, 25, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
-        s("hoglin_rider", 150, 30, 3, 30, 2, 42, 0.34, Atk.NORMAL, 3.9, 28, 0, Arm.HEAVY, 2);
         s("wither_skeleton", 190, 30, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
         s("blaze", 140, 40, 2, 30, 2, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
         s("ghast", 260, 75, 4, 60, 3, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);

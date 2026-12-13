@@ -253,13 +253,46 @@ public class AiGameTests {
         h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
         h.assertTrue(AoeUnitEntity.mountPair("pillager", "battering_ram") && AoeUnitEntity.mountPair("evoker", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
                 && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker ride Ravager (RoN), no research needed");
-        h.assertTrue(com.aoe2mod.economy.TrainRecipe.SWAMP_NEST.stream().noneMatch(r -> r.id().equals("spider_jockey")), "merged Spider Jockey is no longer trainable");
         sword.startRiding(spider, false);
         h.assertTrue(sword.getVehicle() == null, "a soldier that is not a mount pair could climb onto a Spider");
         sk.orderMount(spider.getUUID());
         h.succeedWhen(() -> {
             h.assertTrue(sk.getVehicle() == spider, "Skeleton is not riding the Spider yet");
             h.assertTrue(Math.abs(sk.getY() - (spider.getY() + spider.seatHeight())) < 0.05D, "seated at the wrong height: " + (sk.getY() - spider.getY()));
+        });
+    }
+
+    // ------------------------------------------------------------------ v908: nút Mount như RoN (MountGoal.autofind): tự tìm thú cưỡi gần nhất trong 30 block
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 700)
+    public static void mountButtonAutofind(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-mountbtn".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        UUID other = UUID.nameUUIDFromBytes("aoe2-ai-test-mountbtn-other".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AoeUnitEntity near = h.spawn(ModEntities.UNITS.get(UnitType.SPIDER).get(), new BlockPos(22, 1, 10));
+        AoeUnitEntity far = h.spawn(ModEntities.UNITS.get(UnitType.SPIDER).get(), new BlockPos(4, 1, 40));
+        AoeUnitEntity foreign = h.spawn(ModEntities.UNITS.get(UnitType.SPIDER).get(), new BlockPos(11, 1, 12));
+        AoeUnitEntity sk = h.spawn(ModEntities.UNITS.get(UnitType.SKELETON_ARCHER).get(), new BlockPos(6, 1, 10));
+        AoeUnitEntity hog = h.spawn(ModEntities.UNITS.get(UnitType.HOGLIN).get(), new BlockPos(8, 1, 44));
+        AoeUnitEntity hunter = h.spawn(ModEntities.UNITS.get(UnitType.PIGLIN_HEADHUNTER).get(), new BlockPos(60, 1, 10));
+        near.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        far.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        foreign.adoptScenario(other, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        sk.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        hog.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        hunter.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.byId("mount_spider").forUnit("stray") && com.aoe2mod.ability.UnitAbilities.byId("mount_hoglin").forUnit("piglin_headhunter")
+                && com.aoe2mod.ability.UnitAbilities.byId("mount_ravager").forUnit("evoker"), "Mount buttons are missing");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("spider_jockey").isEmpty() && com.aoe2mod.ability.UnitAbilities.of("hoglin_rider").isEmpty(), "standalone Jockey / Rider units are gone");
+        h.assertTrue(java.util.Arrays.stream(UnitType.values()).noneMatch(u -> u.id.equals("spider_jockey") || u.id.equals("hoglin_rider")), "Spider Jockey / Hoglin Rider units must be removed");
+        h.assertTrue(!hunter.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false), "a Hoglin 60 blocks away must be out of the 30-block search");
+        var at = h.absolutePos(new BlockPos(18, 1, 44));
+        hunter.teleportTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
+        h.assertTrue(sk.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false), "Skeleton must find the Spider within 30 blocks");
+        h.assertTrue(hunter.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false), "Headhunter must find the Hoglin within 30 blocks");
+        h.succeedWhen(() -> {
+            h.assertTrue(sk.getVehicle() == near, "Skeleton must ride the NEAREST own Spider (not the far one, not the enemy's): " + sk.getVehicle());
+            h.assertTrue(hunter.getVehicle() == hog, "Headhunter must ride the Hoglin");
+            h.assertTrue(far.getPassengers().isEmpty() && foreign.getPassengers().isEmpty(), "the other Spiders must stay empty");
         });
     }
 

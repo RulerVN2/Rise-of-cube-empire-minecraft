@@ -55,7 +55,7 @@ public final class UnitVoices {
     private static Voice nether(String id) {          // v623
         return switch (id) {
             case "piglin_brute", "marauder" -> new Voice(SoundEvents.PIGLIN_BRUTE_AMBIENT, SoundEvents.PIGLIN_BRUTE_HURT, SoundEvents.PIGLIN_BRUTE_DEATH);
-            case "hoglin", "hoglin_rider" -> new Voice(SoundEvents.HOGLIN_AMBIENT, SoundEvents.HOGLIN_HURT, SoundEvents.HOGLIN_DEATH);
+            case "hoglin" -> new Voice(SoundEvents.HOGLIN_AMBIENT, SoundEvents.HOGLIN_HURT, SoundEvents.HOGLIN_DEATH);
             case "wither_skeleton" -> new Voice(SoundEvents.WITHER_SKELETON_AMBIENT, SoundEvents.WITHER_SKELETON_HURT, SoundEvents.WITHER_SKELETON_DEATH);
             case "blaze" -> new Voice(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
             case "ghast" -> new Voice(SoundEvents.GHAST_AMBIENT, SoundEvents.GHAST_HURT, SoundEvents.GHAST_DEATH);
@@ -111,7 +111,7 @@ public final class UnitVoices {
             case "witch" -> new Voice(SoundEvents.WITCH_AMBIENT, SoundEvents.WITCH_HURT, SoundEvents.WITCH_DEATH);
             case "slime" -> new Voice(null, SoundEvents.SLIME_HURT, SoundEvents.SLIME_DEATH);
             case "slime_small" -> new Voice(null, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL);
-            case "spider", "cave_spider", "spider_jockey" -> new Voice(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
+            case "spider", "cave_spider" -> new Voice(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
             case "creeper" -> new Voice(null, SoundEvents.CREEPER_HURT, SoundEvents.CREEPER_DEATH);
             case "phantom" -> new Voice(SoundEvents.PHANTOM_AMBIENT, SoundEvents.PHANTOM_HURT, SoundEvents.PHANTOM_DEATH);
             case "wolf" -> new Voice(SoundEvents.WOLF_AMBIENT, SoundEvents.WOLF_HURT, SoundEvents.WOLF_DEATH);

@@ -56,7 +56,11 @@ public final class UnitAbilities {
             new Ab("powder_burst", Set.of("boomhand_gunner"), null, 22 * 20, Target.NONE, 0, true, true, Items.GUNPOWDER, "", false),
             new Ab("scream", Set.of("bonecrack_crawler"), null, 25 * 20, Target.NONE, 0, true, true, Items.SCULK_SHRIEKER, "", false),
             new Ab("bat_swarm", Set.of("flittermass_swarm"), null, 30 * 20, Target.POINT, 12, true, true, Items.BAT_SPAWN_EGG, "", false),
-            new Ab("spin_webs", Set.of("spider", "spider_jockey", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false));
+            new Ab("spin_webs", Set.of("spider", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false),
+            // RoN MountSpider / MountHoglin / MountRavager: bấm một lần, lính tự tìm thú cưỡi cùng chủ còn trống gần nhất trong 30 block, đi tới và leo lên
+            new Ab("mount_spider", Set.of("skeleton_archer", "stray"), "spider_jockeys", 0, Target.NONE, 0, false, false, Items.SPIDER_EYE, "", false),
+            new Ab("mount_hoglin", Set.of("piglin_headhunter"), "hoglin_cavalry", 0, Target.NONE, 0, false, false, Items.SADDLE, "", false),
+            new Ab("mount_ravager", Set.of("pillager", "evoker"), null, 0, Target.NONE, 0, false, false, Items.RAVAGER_SPAWN_EGG, "", false));
 
     public static final int SCREAM_RANGE = 7, POWDER_BURST_RADIUS = 4, BAT_SWARM_RADIUS = 4, BAT_SWARM_SECONDS = 8;
     public static final int VEXES = 3, VEX_SECONDS = 30, VEX_RANGE = 20, WITHER_CLOUD_SECONDS = 15, WEB_SECONDS = 6, BLOODLUST_SECONDS = 10;
@@ -165,6 +169,12 @@ public final class UnitAbilities {
             case "potion_regen" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.REGEN, at); return true; }
             case "potion_harm" -> { com.aoe2mod.game.WitchPotions.throwManual(u, com.aoe2mod.game.WitchPotions.Kind.HARM, at); return true; }
             case "spin_webs" -> { webs(u, sl, BlockPos.containing(at)); return true; }
+            case "mount_spider", "mount_hoglin", "mount_ravager" -> {
+                if (u.autoMount(AoeUnitEntity.MOUNT_SEARCH_RANGE, false)) return true;
+                u.getOwnerUUID().map(o -> sl.getServer().getPlayerList().getPlayer(o)).ifPresent(pl ->
+                        pl.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.aoe2.mount.nofound"), true));
+                return false;
+            }
             case "powder_burst" -> { powderBurst(u, sl); return true; }
             case "scream" -> { scream(u, sl); return true; }
             case "bat_swarm" -> { batSwarm(u, sl, at); return true; }

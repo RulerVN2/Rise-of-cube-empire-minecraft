@@ -284,13 +284,13 @@ public final class UnitPortrait {
         return switch (uid) {
             case "ghast" -> 2.6F;                       // Ghast 4x4, eye 2,6 (renderer cùng phóng 4,5 như vanilla)
             case "slime", "slime_small", "magma_cube" -> e instanceof AoeUnitEntity a ? 0.325F * a.slimeSize() : 0.65F;   // v733: eye 0,625 x (0,52 x cỡ)
-            case "spider", "spider_jockey" -> 0.65F;    // Spider
+            case "spider" -> 0.65F;    // Spider
             case "cave_spider" -> 0.45F;
             case "creeper" -> 1.445F;                   // cao 1,7
             case "wolf" -> 0.68F;
             case "phantom" -> 0.175F;                   // Phantom cao 0,5, eye 0,35 x cao
             case "blaze" -> 1.53F;
-            case "hoglin", "hoglin_rider" -> 1.19F * 1.15F;   // Hoglin cao 1,4; renderer mình phóng 1,15
+            case "hoglin" -> 1.19F * 1.15F;   // Hoglin cao 1,4; renderer mình phóng 1,15
             case "llama" -> 1.7765F * 1.1F;             // Llama cao 1,87, eye 0,95 x cao; renderer phóng 1,1
             case "camel_rider" -> 2.275F;               // Camel cao 2,375
             case "iron_golem" -> 2.295F;                // cao 2,7
@@ -305,7 +305,7 @@ public final class UnitPortrait {
     static int[] ronMod(String uid, LivingEntity e) {
         return switch (uid) {
             case "iron_golem" -> new int[]{-54, -17};                          // IronGolem
-            case "spider", "spider_jockey" -> new int[]{0, -18};               // Spider
+            case "spider" -> new int[]{0, -18};               // Spider
             case "cave_spider" -> new int[]{9, -11};                           // CaveSpider
             case "slime", "slime_small", "magma_cube" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: theo cỡ
             case "wolf" -> new int[]{12, 0};                                   // Wolf
@@ -313,7 +313,7 @@ public final class UnitPortrait {
             case "phantom" -> new int[]{20, 0};                                // Phantom
             case "blaze" -> new int[]{-10, -5};                                // Blaze
             case "ghast" -> new int[]{-118, -37};                              // Ghast
-            case "hoglin", "hoglin_rider" -> new int[]{-18, -18};              // Hoglin
+            case "hoglin" -> new int[]{-18, -18};              // Hoglin
             case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman", "marauder" -> new int[]{-6, 0};
             case "strider" -> new int[]{-6, -8};   // GruntUnit / BruteUnit / HeadhunterUnit
             case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
