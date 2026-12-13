@@ -2571,6 +2571,25 @@ public class Aoe2GameTests {
                 + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
+    /** v919: the RoN-style grid A* leads a unit around a wall (vanilla path replaced by RtsPath here) and over a one-block ledge. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void rtsPathAroundWall(GameTestHelper h) {
+        var stone = net.minecraft.world.level.block.Blocks.STONE;
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 1, z), stone);
+        for (int x = 0; x <= 5; x++) for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, 4), stone);       // wall with a gap at x = 6, 7
+        h.setBlock(new BlockPos(7, 2, 6), stone);                                                                  // a one-block ledge on the way
+        com.aoe2mod.entity.AoeUnitEntity u = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(1, 2, 1));
+        u.adoptScenario(java.util.UUID.nameUUIDFromBytes("aoe2-rtspath".getBytes(java.nio.charset.StandardCharsets.UTF_8)), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        BlockPos goal = h.absolutePos(new BlockPos(1, 2, 6));
+        h.runAfterDelay(10, () -> {
+            net.minecraft.world.level.pathfinder.Path p = com.aoe2mod.entity.RtsPath.find(u, goal, 6000);
+            h.assertTrue(p != null && p.canReach(), "grid A* found no path around the wall");
+            h.assertTrue(p.getNodeCount() >= 12, "the path must go round the wall through the gap, nodes=" + p.getNodeCount());
+            h.assertTrue(u.getNavigation().moveTo(p, 1.0D), "navigation refused the grid path");
+        });
+        h.succeedWhen(() -> h.assertTrue(u.distanceToSqr(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5) < 6.0D, "unit has not arrived: " + u.position()));
+    }
+
     /** v918: a soldier standing inside a building's footprint is set down outside it. */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void soldierEvictedFromFoundation(GameTestHelper h) {

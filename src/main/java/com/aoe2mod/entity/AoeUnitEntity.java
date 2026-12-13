@@ -1539,7 +1539,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (dx * dx + dz * dz > 0.04D) { stkTicks = 0; return; }
         stkTicks += 10;
         if (stkTicks == 30 || stkTicks == 60) getJumpControl().jump();
-        if (stkTicks == 80) nav.recomputePath();
+        if (stkTicks == 80) {                                                       // v919: plan again with the RoN-style grid A* (vanilla recomputePath is disabled in UnitNavigation)
+            net.minecraft.core.BlockPos tp = nav.getTargetPos();
+            if (tp != null) { net.minecraft.world.level.pathfinder.Path fp = RtsPath.find(this, tp, 6000); if (fp != null) nav.moveTo(fp, 1.1D); }
+        }
         if (stkTicks < 160) return;
         stkTicks = 0;
         net.minecraft.world.level.pathfinder.Path p = nav.getPath();

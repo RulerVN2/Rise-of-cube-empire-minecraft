@@ -304,7 +304,12 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && !nav.isDone() && tickCount - lastMoveTick < 80) return;
         lastMoveGoal = target.immutable();
         lastMoveTick = tickCount;
-        nav.moveTo(nav.createPath(target, closeEnough), speed);
+        net.minecraft.world.level.pathfinder.Path vp = nav.createPath(target, closeEnough);
+        if (vp == null || !vp.canReach()) {                                          // v919: the vanilla search found no way: try the grid A* (RoN style)
+            net.minecraft.world.level.pathfinder.Path fp = RtsPath.find(this, target, 6000);
+            if (fp != null && fp.canReach()) { nav.moveTo(fp, speed); return; }
+        }
+        nav.moveTo(vp, speed);
     }
 
     @Nullable public BlockPos getWorkSite() { return workSite; }

@@ -80,7 +80,7 @@ public class UnitMoveGoal extends Goal {
         sinceRepath = 0;
         noProgress = 0;
         legD = d;
-        boolean ok = nav.moveTo(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, unit.pace != null && !unit.isAirUnit() && !unit.isShip() ? speed * unit.pace.multiplier(unit) : speed);
+        boolean ok = unit.isAirUnit() || unit.isShip() ? nav.moveTo(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, speed) : com.aoe2mod.entity.RtsPath.moveTo(unit, r.getX() + 0.5, r.getY(), r.getZ() + 0.5, unit.pace != null && !unit.isAirUnit() && !unit.isShip() ? speed * unit.pace.multiplier(unit) : speed);
         fails = ok ? 0 : fails + 1;
         if (fails > 6) unit.setCommand(UnitCommand.IDLE);
     }

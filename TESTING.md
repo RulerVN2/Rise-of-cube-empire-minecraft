@@ -3999,3 +3999,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Soldiers stuck inside a building footprint (`AoeUnitEntity.evictFromBuilding`): if a non-villager unit stays inside a building's hitbox for 4 s it is set down on free ground just outside. Gates are skipped.
 - AI no longer places a building over an ore block or a resource pile (`AiBrain.oreIn`, reason "ore" in the placement log).
 - New test `soldierEvictedFromFoundation`. Not seen in game: whether an ordered group still piles onto one stand cell (each unit picks its own nearest cell, so they should spread).
+
+## v919 — RoN-style grid pathfinder as a fallback (NOT RUN IN GAME)
+- RoN review (what the mod already has / still lacks). Already here: GroupPace, chunk tickets for far units, `PathNavigationMixin` equivalents (`UnitNavigation`: no recompute on block change, wide-unit drop reach), MountGoal autofind, stand-cell gathering (v917), attack-building stand cells (v918), stuck recovery (v916). Still not here: RoN's full async chunk-cached RTS pathfinder (this release adds a smaller one, below), Attack Ground, formation drag-move and checkpoint markers, Call to Arms / Back to Work.
+- New `entity/RtsPath` (derived from RoN GridAStar / GridNeighbors, GPL-3.0): synchronous A* over standing cells, 8 directions, +1 step up, drops up to 3, no corner cutting, wide bodies need a free 2x2, fire / cactus / magma / cobweb avoided, max radius 64 and a node budget; returns a normal vanilla Path (a partial path to the closest cell when the goal is unreachable).
+- It is only the FALLBACK: used when the vanilla search gives no reaching path (Move order, villager moves, attack-building approach) and as the repath after 4 s of standing still (v916 stuck recovery). Normal paths are unchanged.
+- New test `rtsPathAroundWall`. Not seen in game: cost on big maps (budget 6000 nodes per search, only on failures), and whether units now cross places the vanilla search refused.

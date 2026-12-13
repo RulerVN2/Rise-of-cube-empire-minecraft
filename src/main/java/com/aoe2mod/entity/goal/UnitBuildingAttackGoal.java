@@ -121,7 +121,7 @@ public class UnitBuildingAttackGoal extends Goal {
                     away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
                     stand = cp.add(away.scale(ranged ? reach * 0.85D : 1.0D));
                 }
-                boolean ok = unit.getNavigation().moveTo(stand.x, stand.y, stand.z, 1.15D);
+                boolean ok = com.aoe2mod.entity.RtsPath.moveTo(unit, stand.x, stand.y, stand.z, 1.15D);
                 fail = ok ? 0 : fail + 1;
                 if (fail > 6) {                                           // không tới được: bỏ lệnh
                     unit.setSiegeTarget(null);
