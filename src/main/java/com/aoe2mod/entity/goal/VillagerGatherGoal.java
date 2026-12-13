@@ -179,7 +179,7 @@ public class VillagerGatherGoal extends Goal {
             }
         }
         double distSq = villager.distanceToSqr(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-        double reach = job == Profession.GOLD_MINER || job == Profession.STONE_MINER ? 16.0D : 25.0D;   // v680: thợ mỏ làm trong 4 block (RoN 5) để không chen sát một khối
+        double reach = 25.0D;   // v917: như RoN, mọi nghề làm trong tầm 5 block (mỗi dân có ô đứng riêng nên không còn chen một khối)
            // v321: thợ mỏ đứng sát bãi vàng / đá (2,5 block)   // như RoN: làm việc trong vòng 5 block quanh khối (đứng ngoài vành lá của rừng)
         if (distSq > reach) {
             moveNear(target);
@@ -392,7 +392,7 @@ public class VillagerGatherGoal extends Goal {
                     if (!ignoreClaims && claimsOn(p) >= (villager.level().getBlockState(p).getBlock() instanceof DepositBlock ? 2 : 1)) continue;   // v680: một thợ một khối (bãi vàng tối đa 2)
                     double d = p.distSqr(villager.blockPosition());
                     if (d < bestD) {
-                        if (job.resource == ResourceType.WOOD && !hasStandSpot(p)) continue;
+                        if ((job.resource == ResourceType.WOOD || (job.resource == ResourceType.GOLD || job.resource == ResourceType.STONE) && !(villager.level().getBlockState(p).getBlock() instanceof DepositBlock)) && !hasStandSpot(p)) continue;
                         bestD = d;
                         best = p.immutable();
                     }
@@ -672,6 +672,44 @@ public class VillagerGatherGoal extends Goal {
 
     private void moveNear(BlockPos pos) {
         if (pos == null) return;
-        villager.moveToSmart(pos, 1.0D, 1);
+        BlockPos st = standFor(pos);
+        if (st != null) villager.moveToSmart(st, 1.0D, 0);
+        else villager.moveToSmart(pos, 1.0D, 1);
+    }
+
+    private BlockPos standTarget, standPos;
+    private long standUntil;
+
+    /**
+     * v917 (như RoN hasReachableStandSpot): đi tới một Ô ĐỨNG cụ thể trong tầm với của khối (sàn đặc, 2 ô trống, không có ai đứng), không chỉ "sát khối".
+     * Mỗi dân chọn một ô khác nhau nên nhiều dân cùng đào một đống quặng / một thân cây không chen nhau, và khối nằm trên bệ cao vẫn có chỗ để đứng.
+     */
+    private BlockPos standFor(BlockPos target) {
+        long now = villager.level().getGameTime();
+        if (target.equals(standTarget) && standPos != null && now < standUntil) return standPos;
+        var lv = villager.level();
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos f = new BlockPos.MutableBlockPos();
+        for (int dy = -3; dy <= 1; dy++)
+            for (int dx = -4; dx <= 4; dx++)
+                for (int dz = -4; dz <= 4; dz++) {
+                    f.set(target.getX() + dx, target.getY() + dy, target.getZ() + dz);
+                    double hx = dx, hz = dz, hy = (dy + 1.6D) - 0.5D;                                              // from the eyes to the block centre
+                    if (hx * hx + hz * hz + hy * hy > 16.0D) continue;
+                    if (!lv.getBlockState(f).getCollisionShape(lv, f).isEmpty()) continue;
+                    BlockPos below = f.below(), head = f.above();
+                    if (lv.getBlockState(below).getCollisionShape(lv, below).isEmpty() || lv.getBlockState(below).is(net.minecraft.tags.BlockTags.LEAVES)) continue;
+                    if (!lv.getBlockState(head).getCollisionShape(lv, head).isEmpty()) continue;
+                    if (lv.getBlockState(f).liquid() || lv.getBlockState(below).liquid()) continue;
+                    BlockPos c = f.immutable();
+                    boolean taken = false;
+                    for (net.minecraft.world.entity.Mob m : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(c).inflate(0.4D, 0.0D, 0.4D), x -> x != villager))
+                        if (m instanceof com.aoe2mod.entity.AoeUnitEntity || m instanceof VillagerUnit) { taken = true; break; }
+                    double d = c.distSqr(villager.blockPosition()) + (taken ? 400.0D : 0.0D) + (hx * hx + hz * hz + hy * hy) * 0.5D;
+                    if (d < bd) { bd = d; best = c; }
+                }
+        standTarget = target; standPos = best; standUntil = now + 100L;
+        return best;
     }
 }

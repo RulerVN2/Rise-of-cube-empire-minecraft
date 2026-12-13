@@ -3987,3 +3987,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - New test `stuckUnitHops` (a frozen unit with a path is set down more than 1 block along it). Not seen in game: whether the hop looks ugly; the 8 s delay may need tuning.
 - RoN comparison: RoN avoids terrain stalls with its own grid A* (step 1 up, drops up to 3), a path snapped to the nearest node, repath with backoff when the path ends short of the target, and step height 1.15. This mod already has the drop limit (UnitNavigation), step 1.15 and the repath (UnitMoveGoal); v916 adds the missing "no progress" recovery for every order.
 - Start: 5 villagers instead of 3 (MapEvents.START_VILLAGERS).
+
+## v917 — Workers get their own standing cell (NOT RUN IN GAME)
+- Report: with an ore pile on top of some block only one villager mined, the others stood idle. Cause (guess, not reproduced): every worker walked to "next to the block" and the same single cell was crowded or unreachable, so the others timed out and skipped the block.
+- RoN comparison: RoN picks a reachable STAND cell (solid floor, 2 free cells above, within 5 blocks of the block, `hasReachableStandSpot`), several workers may share one block, a block that cannot be reached is dropped after a timeout and an adjacent one is searched next.
+- Now (`VillagerGatherGoal.standFor`): each worker walks to its own free standing cell within 4 blocks of the block (cells with a unit on them are avoided), refreshed every 5 s; gather reach is 5 blocks for every job (miners were 4); ore blocks (not deposit piles) must also have a stand cell, like logs.
+- To check in game: 3-5 villagers on one ore block / small pile all work at once and spread around it; ore on a raised block still gets mined; nobody walks into the pile.
