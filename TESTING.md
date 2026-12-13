@@ -3954,3 +3954,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Pressing the button again, giving a move order, or losing the Pillager (dead / ejected) digs the Ravager out again (2 s). State survives saving.
 - Tests: `ravagerSiegeMode` (needs a rider, burrow completes, no movement, the rider is sunk and counted as sieging, button mirrored, a move order digs out) and `siegeArrowLob` (a lobbed arrow lands within 3 blocks of a target 30 blocks away and peaks 10+ blocks above it).
 - Not done: Attack Ground, lobbing at buildings (shots at buildings stay direct), the dig animation beyond the sink and the open mouth. Look and feel of the burrow and the sink depth were not seen in game.
+
+## v911 — Damage calculation like RoN (NOT RUN IN GAME)
+- Damage now follows RoN's `LivingEntityMixin.actuallyHurt`: `damage x (1 - armour%)`, where armour% is Minecraft's own armour formula (`CombatRules.getDamageAfterAbsorb(1, armour, toughness)`), and projectiles are also multiplied by `1 - ranged resist`. Magic hits (Atk.MAGIC) ignore armour. The Warcraft-3 table (damage type x armour class) and the 6% armour formula are gone.
+- Armour classes are converted once into Minecraft armour points when a unit spawns (`Balance.armorPoints`: Light/Unarmored 0, Medium 2, Heavy 6, Fortified 10, plus 2 per old armour point). Heavy and Fortified units also get 15% / 30% ranged resist (`Balance.rangedResist`). HP, damage, cost and speed are unchanged. These conversion numbers are guesses and have not been balanced by play.
+- Removed all counter bonuses (spear/pike/halberd/camel/lancer vs cavalry, charge bonuses, Chieftains, Japanese cavalry archer vs archers) and the bonus share logic. Kept: Cave Spider poison, Nordic Troops taking 65% from projectiles, the Witch's 60% magic resist, exact projectile damage.
+- Not ported: RoN's crit chance (x3), worker damage multipliers and multishot damage splitting; no unit uses them here yet.
+- Tests changed: `balanceFormula`, `balanceStatsOnUnits`, and the two damage-table duels now expect the new formula.

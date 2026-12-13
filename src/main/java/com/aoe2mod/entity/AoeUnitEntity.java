@@ -717,7 +717,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         int[] t = com.aoe2mod.unit.BaseArmor.of(getUnit().id);
         double m = t != null ? t[0] : (isWagon() ? WAGON_ARMOR : eq), p = t != null ? t[1] : (isWagon() ? WAGON_ARMOR : eq);
         var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
-        if (bal != null) { m = bal.armor(); p = bal.armor(); }                  // v540: một điểm giáp như Warcraft 3 (loại giáp tính ở ArmorEvents)
+        if (bal != null) { m = com.aoe2mod.unit.Balance.armorPoints(bal); p = m; }   // v911: điểm giáp Minecraft như RoN (loại giáp cũ đổi sang điểm)
         double cm = m - eq;
         if (cm == baseArmorM && p == baseArmorP && getAttribute(Attributes.ARMOR) != null && getAttribute(Attributes.ARMOR).getModifier(BASE_ARMOR_M) != null) return;
         baseArmorM = cm;

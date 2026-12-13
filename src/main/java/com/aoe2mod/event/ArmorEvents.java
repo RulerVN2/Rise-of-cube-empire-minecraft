@@ -53,9 +53,7 @@ public final class ArmorEvents {
             double armor = proj && pierce != null ? pierce.getValue() : e.getArmorValue();
             armor = Math.max(0.0D, armor);
             float min = Math.min(dmg, ModConfig.MIN_DAMAGE.get().floatValue());
-            float share = CombatEvents.takeBonusShare(e);          // phần bonus khắc chế không bị giáp thường trừ (AoE2)
-            float bonus = dmg * share, baseDmg = dmg - bonus;
-            float want = Math.max(min, Math.max(0.0F, baseDmg - (float) armor) + bonus);
+            float want = Math.max(min, Math.max(0.0F, dmg - (float) armor));
             PENDING.put(e, new float[]{want, viaMelee, e.level().getGameTime()});
             return;
         }
@@ -68,8 +66,8 @@ public final class ArmorEvents {
     public static final String EXACT_TAG = "aoe2_exact_dmg";
 
     /**
-     * Sát thương theo bảng Warcraft 3 nếu bên đánh hoặc bên bị đánh thuộc bảng cân bằng (hoặc là dân làng); -1 nếu không áp dụng.
-     * = sát thương gốc x hệ số [loại đòn][loại giáp] x (giảm theo điểm giáp).
+     * Sát thương kiểu RoN (v911) nếu bên đánh hoặc bên bị đánh thuộc bảng cân bằng (hoặc là dân làng); -1 nếu không áp dụng.
+     * = sát thương gốc x (1 - giáp%) x (1 - kháng tầm xa).
      */
     private static float balanced(LivingHurtEvent event, LivingEntity e, boolean proj, float dmg) {
         net.minecraft.world.entity.Entity src = event.getSource().getEntity();
@@ -81,9 +79,11 @@ public final class ArmorEvents {
         if (proj && event.getSource().getDirectEntity() != null && event.getSource().getDirectEntity().getPersistentData().contains(EXACT_TAG))
             raw = event.getSource().getDirectEntity().getPersistentData().getFloat(EXACT_TAG);
         com.aoe2mod.unit.Balance.Atk at = atk != null ? com.aoe2mod.unit.Balance.atkOf(atk.getUnit(), proj) : proj ? com.aoe2mod.unit.Balance.Atk.PIERCE : com.aoe2mod.unit.Balance.Atk.NORMAL;
-        com.aoe2mod.unit.Balance.Arm ar = tb != null ? tb.arm() : com.aoe2mod.unit.Balance.Arm.MEDIUM;
-        double armor = (tb != null || e instanceof VillagerUnit ? e.getArmorValue() : (proj && e.getAttribute(ModAttributes.PIERCE_ARMOR.get()) != null ? e.getAttributeValue(ModAttributes.PIERCE_ARMOR.get()) : e.getArmorValue()));
-        return (float) Math.max(0.1D, raw * com.aoe2mod.unit.Balance.mult(at, ar) * com.aoe2mod.unit.Balance.armorFactor(armor));
+        // v911 (như RoN): sát thương x (1 - giáp% Minecraft) x (1 - kháng tầm xa nếu là đạn); đòn phép bỏ qua giáp
+        double armorMul = at == com.aoe2mod.unit.Balance.Atk.MAGIC ? 1.0D
+                : com.aoe2mod.unit.Balance.armorFactor(e.getArmorValue(), e.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+        double rangedMul = proj && tb != null ? 1.0D - com.aoe2mod.unit.Balance.rangedResist(tb) : 1.0D;
+        return (float) Math.max(0.1D, raw * armorMul * rangedMul);
     }
 
     /** Sát thương gai của Corpse Wagon trả lại mỗi đòn cận chiến. */

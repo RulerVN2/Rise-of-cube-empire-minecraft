@@ -5,8 +5,7 @@ import java.util.Map;
 
 /**
  * Bảng cân bằng 3 phe (v540), nguồn số duy nhất cho giá, chỗ ở, máu, tốc độ, sát thương, nhịp đánh, tầm, giáp.
- * Mô hình sát thương kiểu Warcraft 3: loại đòn (Thường / Xuyên / Công thành / Phép) x loại giáp (Nhẹ / Vừa / Nặng / Công trình / Không giáp),
- * rồi giảm theo điểm giáp: giảm = 6% x giáp / (1 + 6% x giáp). Xem docs/CAN_BANG.md.
+ * v911: sát thương tính như RoN (xem armorPoints / armorFactor bên dưới), không còn bảng Warcraft 3.
  * Thang Minecraft: máu ~ Warcraft 3 / 16, sát thương ~ / 6, nhịp đánh = giây x 20 tick. Số đặt tay + mô phỏng thô, CHƯA cân bằng qua chơi thật.
  * Đơn vị không có trong bảng (dòng AoE2 cũ) giữ cơ chế cũ.
  */
@@ -17,21 +16,24 @@ public final class Balance {
 
     public enum Arm { LIGHT, MEDIUM, HEAVY, FORTIFIED, UNARMORED }
 
-    /** Hệ số [loại đòn][loại giáp] theo Warcraft 3 (bản 1.30). */
-    private static final double[][] TABLE = {
-            //  LIGHT MEDIUM HEAVY FORT UNARM
-            {1.00, 1.50, 1.00, 0.70, 1.00},   // NORMAL
-            {2.00, 0.75, 1.00, 0.35, 1.50},   // PIERCE
-            {1.00, 0.50, 1.00, 1.50, 1.50},   // SIEGE
-            {1.25, 0.75, 2.00, 0.35, 1.00},   // MAGIC
-    };
+    /**
+     * v911: tính sát thương như Reign of Nether. Không còn bảng loại đòn x loại giáp, không còn bonus khắc chế.
+     * Sát thương = sát thương gốc x (1 - giáp% kiểu Minecraft) x (1 - kháng tầm xa nếu là đạn); đòn phép bỏ qua giáp.
+     * "Loại giáp" cũ chỉ còn dùng để đổi sang điểm giáp Minecraft khi tạo lính.
+     */
+    public static double armorPoints(Stat s) {
+        double base = switch (s.arm()) { case LIGHT, UNARMORED -> 0.0D; case MEDIUM -> 2.0D; case HEAVY -> 6.0D; case FORTIFIED -> 10.0D; };
+        return base + 2.0D * s.armor();
+    }
 
-    public static double mult(Atk a, Arm b) { return TABLE[a.ordinal()][b.ordinal()]; }
+    /** Kháng sát thương tầm xa (RANGED_DAMAGE_RESIST của RoN): lính giáp nặng chịu tên tốt hơn. */
+    public static double rangedResist(Stat s) {
+        return switch (s.arm()) { case HEAVY -> 0.15D; case FORTIFIED -> 0.30D; default -> 0.0D; };
+    }
 
-    /** Phần sát thương còn lại sau giáp điểm (giáp âm tăng sát thương như Warcraft 3). */
-    public static double armorFactor(double armor) {
-        if (armor >= 0.0D) return 1.0D - 0.06D * armor / (1.0D + 0.06D * armor);
-        return 2.0D - Math.pow(0.94D, -armor);
+    /** Phần sát thương còn lại sau giáp, đúng công thức vanilla mà RoN dùng (CombatRules.getDamageAfterAbsorb(1, giáp, độ cứng)). */
+    public static double armorFactor(double armor, double toughness) {
+        return net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(1.0F, (float) Math.max(0.0D, armor), (float) toughness);
     }
 
     /**

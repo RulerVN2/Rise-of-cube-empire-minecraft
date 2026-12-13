@@ -26,13 +26,16 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public class BalanceGameTests {
 
+    /** Sát thương mong đợi theo công thức RoN: gốc x (1 - giáp%), đòn phép bỏ qua giáp. */
+    private static double wantHit(Balance.Stat a, Balance.Stat b) {
+        return a.dmg() * (a.atk() == Balance.Atk.MAGIC ? 1.0D : Balance.armorFactor(Balance.armorPoints(b), 0.0D));
+    }
+
     @GameTest(template = "empty")
     public static void balanceFormula(GameTestHelper h) {
-        h.assertTrue(Balance.mult(Balance.Atk.PIERCE, Balance.Arm.LIGHT) == 2.0D, "Pierce vs Light must be x2");
-        h.assertTrue(Balance.mult(Balance.Atk.MAGIC, Balance.Arm.HEAVY) == 2.0D, "Magic vs Heavy must be x2");
-        h.assertTrue(Balance.mult(Balance.Atk.SIEGE, Balance.Arm.FORTIFIED) == 1.5D, "Siege vs Building must be x1.5");
-        h.assertTrue(Math.abs(Balance.armorFactor(5) - 0.76923D) < 1e-4, "5 armor must reduce ~23%: " + Balance.armorFactor(5));
-        h.assertTrue(Balance.armorFactor(0) == 1.0D, "0 armor must not reduce");
+        h.assertTrue(Math.abs(Balance.armorFactor(10, 0) - 0.62D) < 1e-3, "10 armor must reduce 38% like Minecraft: " + Balance.armorFactor(10, 0));
+        h.assertTrue(Balance.armorFactor(0, 0) == 1.0D, "0 armor must not reduce");
+        h.assertTrue(Balance.armorPoints(Balance.of("swordman")) == 10.0D && Balance.armorPoints(Balance.of("pillager")) == 2.0D, "Heavy 2 armor = 10 points, Medium 0 = 2 points");
         // phong cách phe: Horde rẻ / 1 chỗ, Human đắt / bền, Nomad nhanh
         h.assertTrue(Balance.of("husk").pop() == 1 && Balance.of("skeleton_archer").pop() == 1, "regular Horde soldier takes 1 housing slot");
         h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "infantry cost: Horde < Nomad < Human");
@@ -89,7 +92,7 @@ public class BalanceGameTests {
                 h.assertTrue(Math.abs(u.getMaxHealth() - s.hp()) < 0.01D, u.getUnit().id + " health " + u.getMaxHealth() + " needs " + s.hp());
                 h.assertTrue(Math.abs(u.getAttributeValue(Attributes.ATTACK_DAMAGE) - s.dmg()) < 0.01D,
                         u.getUnit().id + " damage " + u.getAttributeValue(Attributes.ATTACK_DAMAGE) + " needs " + s.dmg());
-                h.assertTrue(Math.abs(u.getArmorValue() - s.armor()) < 0.6D, u.getUnit().id + " armor " + u.getArmorValue() + " needs " + s.armor());
+                h.assertTrue(Math.abs(u.getArmorValue() - Balance.armorPoints(s)) < 0.6D, u.getUnit().id + " armor " + u.getArmorValue() + " needs " + Balance.armorPoints(s));
             }
         });
     }
@@ -508,7 +511,7 @@ public class BalanceGameTests {
                 a.doHurtTarget(b);
                 float got = hp0 - b.getHealth();
                 Balance.Stat sa = Balance.of(a.getUnit().id), sb = Balance.of(b.getUnit().id);
-                double want = sa.dmg() * Balance.mult(sa.atk(), sb.arm()) * Balance.armorFactor(sb.armor());
+                double want = wantHit(sa, sb);
                 if (Math.abs(got - want) > 0.15D) bad.append(a.getUnit().id).append("->").append(b.getUnit().id).append(" got ").append(String.format("%.2f", got)).append(" needs ").append(String.format("%.2f", want)).append("; ");
             }
             h.assertTrue(bad.length() == 0, "damage differs from the table: " + bad);
@@ -531,7 +534,7 @@ public class BalanceGameTests {
             b.doHurtTarget(t);
             float got = hp0 - t.getHealth();
             Balance.Stat sa = Balance.of("husk"), sb = Balance.of("swordman");
-            double one = sa.dmg() * Balance.mult(sa.atk(), sb.arm()) * Balance.armorFactor(sb.armor());
+            double one = wantHit(sa, sb);
             h.assertTrue(Math.abs(got - 2 * one) < 0.2D, "2 consecutive hits only dealt " + String.format("%.2f", got) + ", needs " + String.format("%.2f", 2 * one));
             h.succeed();
         });
