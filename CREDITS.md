@@ -40,12 +40,12 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 
 ## MusketMod (MIT)
 - Author: ewewukek. Source: https://github.com/ewewukek/mc-musketmod . Copyright (c) 2021 ewewukek; MIT license (full text in the original repository, copyright notice kept).
-- Used: the model and texture of the musket (`musket`) and blunderbuss (`blunderbuss`) as the weapon of the Ashigaru (the Rocket Soldier / Rocket Soldier now uses the Rocket Luncher below, but still keeps the blunderbuss shot sound) (`models/item/mm_*.json`, `textures/item/mm_*.png`); the firing sounds `musket_fire.ogg` and `blunderbuss_fire.ogg`. According to their `credits.txt`, these sounds are based on CC0 sources (freesound: straget 410552, unfa 609588, ...).
+- Used: the model and texture of the musket (`musket`) and blunderbuss (`blunderbuss`) as the weapon of the Ashigaru (the Rocket Soldier / Rocket Soldier now uses the Aureon II model below, but still keeps the blunderbuss shot sound) (`models/item/mm_*.json`, `textures/item/mm_*.png`); the firing sounds `musket_fire.ogg` and `blunderbuss_fire.ogg`. According to their `credits.txt`, these sounds are based on CC0 sources (freesound: straget 410552, unfa 609588, ...).
 
-## Rocket Luncher model (CC BY)
-- Author: @wildgamer, published on the Blockbench Workshop (model page "Rocket Luncher", 19 Nov 2026), licence CC BY (https://creativecommons.org/licenses/by/4.0/), marked "Human-created" / "Original work" by the author.
-- Used: the model and its six small textures as the weapon of the Rocket Soldier (Rocket Soldier): `models/item/rocket_launcher.json`, `textures/item/rocket_launcher_0..5.png`; original kept in `tools/art_packs/bbmodel/`.
-- Modified: converted from Blockbench to a Minecraft item model (UV rescaled), scaled 1.2x and re-centred, display transforms added (`tools/import_bbmodel_item.py`). No other change to the cubes or textures.
+## Aureon II model (supplied by the project owner)
+- "Aureon II" (steam cannon, Villager / Artificer): a Blockbench model and texture supplied for this mod by the project owner (no third-party licence involved). The old CC BY model "Rocket Luncher" by @wildgamer is no longer used and was removed.
+- Used as the weapon of the Rocket Soldier (Rocket Soldier): `models/item/aureon_ii.json`, `textures/item/aureon_ii_0.png`; source file, texture and the author's note kept in `tools/art_villager/aureon_ii/`.
+- Modified: converted from Blockbench to a Minecraft item model (UV rescaled, rotations of 90 degrees baked into the cubes, 45 degree rotations kept as element rotations) and re-centred, display transforms added (`tools/import_bbmodel_item.py`). No other change to the cubes or the texture.
 
 ## Breakwall Catapult / Grave Hauler (CC BY)
 - Original author: @yair, "Breakwall Catapult" on the Blockbench Workshop (published 9 Nov 2026, updated 20 Nov 2026), licence CC BY (https://creativecommons.org/licenses/by/4.0/). The Workshop page marks the model "AI-used" and "Original work".

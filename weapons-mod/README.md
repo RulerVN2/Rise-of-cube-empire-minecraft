@@ -5,4 +5,4 @@ Mod chỉ có **vũ khí, khiên và giáp nhuộm được của AoE2** từ Ri
 Chạy thử: `cd weapons-mod && ../gradlew runClient`.
 
 ## Credits
-All third-party assets are listed in the main repository `CREDITS.md`. Notably: the Rocket Soldier weapon model "Rocket Luncher" by @wildgamer (Blockbench Workshop, CC BY; modified: converted, scaled), and MusketMod models / sounds (MIT, ewewukek).
+All third-party assets are listed in the main repository `CREDITS.md`. Notably: the Rocket Soldier weapon model "Aureon II" (supplied by the project owner; modified: converted, scaled), and MusketMod models / sounds (MIT, ewewukek).

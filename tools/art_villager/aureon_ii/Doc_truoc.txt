@@ -1,0 +1,9 @@
+AUREON   |   Cỗ máy hơi nước
+Mở Aureon_II.bbmodel bằng Blockbench 5 (Free Model). Texture 256 × 256 đã nhúng trong file. Aureon_II.png là bản rời để chỉnh màu. Dùng lọc Nearest khi xem pixel.
+01 Verdigris: thân men xanh và da nâu
+02 Copperwork: đai đồng và đinh tán
+03 Obsidian trim: viền tối và chỉ đồng
+04 Furnace: ống đồng và cửa lò hổ phách
+05 Astrarium: đồng hồ và mặt trời
+06 Steam crown: ống khói và bánh van
+Đây là model tĩnh. Phần sáng màu cam được vẽ trên texture, không cần shader.

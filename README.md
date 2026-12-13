@@ -1,4 +1,4 @@
-# Rise of Cubic Empire
+# RoN - ROCE (Rise of Cubic Empire)
 
 *An unofficial, fan-made expansion for Reign of Nether.*
 
