@@ -1753,7 +1753,7 @@ public class Aoe2GameTests {
     /** v815: RoN ability buttons: research gating, cooldown, toggle shield, fangs mode, autocast toggle, bloodlust health cost. */
     @GameTest(template = EMPTY)
     public static void ronAbilities(GameTestHelper h) {
-        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("evoker").size() == 3 && com.aoe2mod.ability.UnitAbilities.of("witch").size() == 4, "Evoker 3 abilities, Witch 4 potions");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.of("evoker").size() == 4 && com.aoe2mod.ability.UnitAbilities.of("witch").size() == 4, "Evoker 3 spells + Mount Ravager, Witch 4 potions");
         h.assertTrue(!com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of())
                 && com.aoe2mod.ability.UnitAbilities.available(com.aoe2mod.ability.UnitAbilities.byId("summon_vexes"), java.util.Set.of("evoker_vexes")), "research gates the button");
         var evk = h.spawn(com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.EVOKER).get(), new BlockPos(4, 2, 4));
