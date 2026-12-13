@@ -10,7 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** Lao đang bay. Hoạt động như mũi tên: cắm xuống đất, nhặt lại được. */
-public class ThrownJavelin extends AbstractArrow {
+public class ThrownJavelin extends AbstractArrow implements com.aoe2weapons.event.ProjectileEvents.StuckAccess {
+    @Override public boolean aoe2$inGround() { return this.inGround; }
+    @Override public void aoe2$setInGround(boolean v) { this.inGround = v; }
+
+    /** v907 (như RoN): lính đứng trong / trên công trình của mình ném lao thì lao bay xuyên công trình đó, giống UnitArrow (server lẫn client). */
+    @javax.annotation.Nullable public net.minecraft.world.phys.AABB originBox;
+    private boolean originChecked;
+
     private ItemStack javelinStack = new ItemStack(ModItems.SKIRMISHER_JAVELIN.get());
     /** Vật phẩm hiển thị khi bay (đồng bộ xuống client) và kiểu bay: 0 = lao, 1 = rìu xoay, 2 = đạn đại bác. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_ITEM =
@@ -44,7 +51,9 @@ public class ThrownJavelin extends AbstractArrow {
 
     @Override
     public void tick() {
+        if (!originChecked) { originChecked = true; if (getKind() != 2) originBox = com.aoe2weapons.economy.AreaRegistry.boxAround(level(), position(), 1.0D); }
         super.tick();
+        if (originBox != null) com.aoe2weapons.event.ProjectileEvents.freeIfStuckInPassable(this, originBox);
         if (getKind() == 2) {                                              // đạn đại bác: vệt khói, chạm đất thì biến mất
             if (level().isClientSide) {
                 level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getX(), getY(), getZ(), 0.0D, 0.01D, 0.0D);
