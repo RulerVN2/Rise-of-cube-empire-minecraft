@@ -1502,7 +1502,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     /** v918: a soldier that has been standing inside a building's footprint (a Town Center was finished over it, a foundation was dug around it) for 4 s is set down on free ground next to the building. */
     private void evictFromBuilding() {
-        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || tickCount < 100 || this instanceof com.aoe2mod.entity.VillagerUnit) { inBuildingTicks = 0; return; }
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || tickCount < 100) { inBuildingTicks = 0; return; }
         net.minecraft.world.phys.AABB found = null;
         net.minecraft.world.phys.Vec3 pos = position().add(0.0D, 0.5D, 0.0D);
         for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(sl)) {
