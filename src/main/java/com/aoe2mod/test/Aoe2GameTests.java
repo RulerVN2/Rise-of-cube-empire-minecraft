@@ -1026,6 +1026,26 @@ public class Aoe2GameTests {
         });
     }
 
+    /** v907: cầu lửa của lính đứng trong công trình của mình bay xuyên tường công trình (không nổ / biến mất tại tường). */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void fireballPassesOwnBuilding(GameTestHelper h) {
+        flat(h);
+        var tc = tcFor(h, 8, 14, 12);
+        var hb = tc.hitbox();
+        var shooter = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get(), new BlockPos(8, 1, 12));
+        shooter.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        shooter.setNoAi(true);
+        shooter.setPos(hb.minX + 1.5D, hb.minY + 3.0D, hb.getCenter().z);
+        var fb = new net.minecraft.world.entity.projectile.SmallFireball(h.getLevel(), shooter, 1.0D, 0.0D, 0.0D);
+        fb.setPos(hb.minX + 2.0D, hb.minY + 4.0D, hb.getCenter().z);
+        fb.setDeltaMovement(0.8D, 0.0D, 0.0D);
+        h.getLevel().addFreshEntity(fb);
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(fb.isAlive() && fb.getX() > hb.maxX + 1.0D, "fireball stopped at the building wall: alive=" + fb.isAlive() + " x=" + fb.getX() + " (box to " + hb.maxX + ")");
+            h.succeed();
+        });
+    }
+
     /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {

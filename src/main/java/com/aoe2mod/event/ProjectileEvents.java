@@ -78,6 +78,14 @@ public class ProjectileEvents {
             event.setCanceled(true);
             return;
         }
+        if (!p.level().isClientSide && p.getOwner() instanceof AoeUnitEntity shooter && !(p instanceof SiegeBoulder)) {      // v907 (như RoN: bắn từ trong công trình thì đạn không dính công trình đó): mọi loại đạn của lính (cầu lửa, bình ném, bom...) xuyên công trình mà người bắn đang đứng trong / trên
+            var box = com.aoe2mod.economy.AreaRegistry.boxAround(p.level(), shooter.position(), 1.0D);
+            if (box != null && box.contains(hit.getLocation())) {
+                event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+                event.setCanceled(true);
+                return;
+            }
+        }
         boolean ours = p instanceof SiegeBoulder || p instanceof SiegeBolt || p instanceof ThrownJavelin || p instanceof TowerArrow
                 || p instanceof com.aoe2mod.entity.UnitArrow || (p instanceof AbstractArrow && p.getOwner() instanceof AoeUnitEntity);      // v735: UnitArrow luôn là tên của mod (chủ có thể đã chết giữa đường)
         if (!ours) return;
