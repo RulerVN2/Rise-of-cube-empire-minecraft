@@ -495,6 +495,7 @@ public final class AiBrain {
                     if (com.aoe2mod.game.NetherZone.rule(server, civ, id, b, origin) != null) { why.merge("nether", 1, Integer::sum); continue; }   // v670: Nether chỉ xây trên nền Nether
                     if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
                     if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
+                    if (oreIn(lv, BuildingPlacement.footprint(origin, b, fv, rot))) { why.merge("ore", 1, Integer::sum); continue; }     // v918: không xây đè lên đống quặng / bãi vàng
                     if (treeNear(lv, BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)
                     if (!Economy.spend(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
                     BuildingPlacement.fillBase(lv, origin, b, fv, rot);
@@ -514,6 +515,18 @@ public final class AiBrain {
     }
 
     /** Có thân cây / lá trong vùng nền (nới 1 ô, từ 4 block dưới nền tới đỉnh) -> không đặt ở đây. */
+    /** v918: quặng (than, sắt, vàng...) hoặc bãi tài nguyên nằm trong (hoặc ngay dưới / trên) vùng đặt công trình: AI chọn chỗ khác. */
+    private static boolean oreIn(ServerLevel lv, AABB fp) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = (int) Math.floor(fp.minX); x < fp.maxX; x++)
+            for (int z = (int) Math.floor(fp.minZ); z < fp.maxZ; z++)
+                for (int y = (int) fp.minY - 3; y < fp.maxY + 1; y++) {
+                    net.minecraft.world.level.block.state.BlockState s = lv.getBlockState(p.set(x, y, z));
+                    if (com.aoe2mod.economy.GatherRates.isOre(s) || s.getBlock() instanceof com.aoe2mod.block.DepositBlock) return true;
+                }
+        return false;
+    }
+
     private static boolean treeNear(ServerLevel lv, AABB fp) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = (int) Math.floor(fp.minX); x < fp.maxX; x++)

@@ -2571,6 +2571,22 @@ public class Aoe2GameTests {
                 + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
     }
 
+    /** v918: a soldier standing inside a building's footprint is set down outside it. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void soldierEvictedFromFoundation(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
+        var be = barracksFor(h, p);
+        net.minecraft.world.phys.AABB box = be.hitbox();
+        h.assertTrue(box != null, "barracks has no hitbox");
+        com.aoe2mod.entity.AoeUnitEntity u = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, box.inflate(30)).stream().findFirst().orElse(null);
+        com.aoe2mod.entity.AoeUnitEntity s = com.aoe2mod.registry.ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SWORDMAN).get().create(h.getLevel());
+        s.moveTo(box.getCenter().x, box.minY + 0.1D, box.getCenter().z);
+        s.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(s.blockPosition()), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
+        s.adoptScenario(p.getUUID(), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.getLevel().addFreshEntity(s);
+        h.succeedWhen(() -> h.assertTrue(!box.deflate(0.3D, 0.0D, 0.3D).contains(s.position().add(0.0D, 0.5D, 0.0D)), "soldier is still inside the building footprint at " + s.position()));
+    }
+
     /** v916: a unit that stands still on its path gets set down further along it. */
     @GameTest(template = EMPTY, timeoutTicks = 120)
     public static void stuckUnitHops(GameTestHelper h) {

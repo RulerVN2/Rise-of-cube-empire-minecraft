@@ -42,6 +42,44 @@ public class UnitBuildingAttackGoal extends Goal {
         return null;
     }
 
+    /**
+     * v918 (như RoN getClosestGroundPos + isPosInsideBuilding(pos, 2)): đi tới một Ô ĐỨNG thật (sàn đặc, 2 ô trống, không phải nước) quanh móng công trình,
+     * nằm trong tầm đánh của hitbox, gần lính nhất và còn đường tới; trước đây lính nhắm một điểm trên hitbox + 1 block, điểm đó hay nằm trong móng / bậc thang nên không có đường và lệnh bị bỏ sau ~1 giây.
+     */
+    private Vec3 standCell(OwnedBlockEntity be, double reach, boolean ranged) {
+        net.minecraft.world.phys.AABB b = be.hitbox();
+        if (b == null) return null;
+        var lv = unit.level();
+        double want = Math.max(1.0D, (ranged ? reach * 0.9D : reach) - 0.25D);
+        int x0 = (int) Math.floor(b.minX - want - 1), x1 = (int) Math.ceil(b.maxX + want + 1), z0 = (int) Math.floor(b.minZ - want - 1), z1 = (int) Math.ceil(b.maxZ + want + 1);
+        if ((x1 - x0) * (z1 - z0) > 6000) return null;
+        java.util.List<net.minecraft.core.BlockPos> cells = new java.util.ArrayList<>();
+        net.minecraft.core.BlockPos.MutableBlockPos f = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int baseY = (int) Math.floor(b.minY);
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            if (!lv.hasChunkAt(f.set(x, baseY, z))) continue;
+            for (int y = baseY - 3; y <= baseY + 3; y++) {
+                f.set(x, y, z);
+                if (!lv.getBlockState(f).getCollisionShape(lv, f).isEmpty()) continue;
+                net.minecraft.core.BlockPos below = f.below(), head = f.above();
+                var bs = lv.getBlockState(below);
+                if (bs.getCollisionShape(lv, below).isEmpty() || !bs.getFluidState().isEmpty() || !lv.getFluidState(f).isEmpty()) continue;
+                if (!lv.getBlockState(head).getCollisionShape(lv, head).isEmpty()) continue;
+                Vec3 c = new Vec3(x + 0.5D, y, z + 0.5D);
+                if (BuildingHealth.distanceTo(be, c.add(0.0D, 0.5D, 0.0D)) > want) continue;
+                cells.add(f.immutable());
+            }
+        }
+        cells.sort(java.util.Comparator.comparingDouble(c -> c.distSqr(unit.blockPosition())));
+        int tried = 0;
+        for (net.minecraft.core.BlockPos c : cells) {
+            if (++tried > 5) break;
+            var path = unit.getNavigation().createPath(c, 0);
+            if (path != null && path.canReach()) return Vec3.atBottomCenterOf(c);
+        }
+        return null;
+    }
+
     @Override
     public boolean canUse() {
         LivingEntity t = unit.getTarget();
@@ -77,9 +115,12 @@ public class UnitBuildingAttackGoal extends Goal {
             if (unit.getCommand() == com.aoe2mod.unit.UnitCommand.HOLD) return;
             if (--repath <= 0) {
                 repath = 10;
-                Vec3 away = unit.position().subtract(cp);
-                away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
-                Vec3 stand = cp.add(away.scale(ranged ? reach * 0.85D : 1.0D));
+                Vec3 stand = standCell(be, reach, ranged);
+                if (stand == null) {                                      // no cell found: the old straight-line guess
+                    Vec3 away = unit.position().subtract(cp);
+                    away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
+                    stand = cp.add(away.scale(ranged ? reach * 0.85D : 1.0D));
+                }
                 boolean ok = unit.getNavigation().moveTo(stand.x, stand.y, stand.z, 1.15D);
                 fail = ok ? 0 : fail + 1;
                 if (fail > 6) {                                           // không tới được: bỏ lệnh

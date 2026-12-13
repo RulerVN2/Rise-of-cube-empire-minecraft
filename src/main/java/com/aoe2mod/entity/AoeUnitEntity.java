@@ -1498,7 +1498,40 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
      * after 1.5 s and 3 s it jumps, after 4 s it plans the path again, after 8 s it is set down on the path node after the next one.
      * Checked every 10 ticks, only while a path is active; flyers, ships, passengers and burrowed Ravagers are left alone.
      */
+    private int inBuildingTicks;
+
+    /** v918: a soldier that has been standing inside a building's footprint (a Town Center was finished over it, a foundation was dug around it) for 4 s is set down on free ground next to the building. */
+    private void evictFromBuilding() {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || tickCount < 100 || this instanceof com.aoe2mod.entity.VillagerUnit) { inBuildingTicks = 0; return; }
+        net.minecraft.world.phys.AABB found = null;
+        net.minecraft.world.phys.Vec3 pos = position().add(0.0D, 0.5D, 0.0D);
+        for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(sl)) {
+            if (!com.aoe2mod.building.BuildingHealth.isBuilding(be) || be.getKind().isGate()) continue;
+            net.minecraft.world.phys.AABB b = be.hitbox();
+            if (b != null && b.deflate(0.3D, 0.0D, 0.3D).contains(pos)) { found = b; break; }
+        }
+        if (found == null) { inBuildingTicks = 0; return; }
+        if ((inBuildingTicks += 10) < 40) return;
+        inBuildingTicks = 0;
+        int cx = (int) Math.floor(getX()), cz = (int) Math.floor(getZ());
+        net.minecraft.core.BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (int x = (int) Math.floor(found.minX) - 3; x <= (int) Math.ceil(found.maxX) + 3; x++)
+            for (int z = (int) Math.floor(found.minZ) - 3; z <= (int) Math.ceil(found.maxZ) + 3; z++) {
+                if (x >= found.minX - 0.2D && x + 1 <= found.maxX + 0.2D && z >= found.minZ - 0.2D && z + 1 <= found.maxZ + 0.2D) continue;
+                for (int y = (int) Math.floor(found.minY) - 3; y <= (int) Math.floor(found.minY) + 3; y++) {
+                    net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(x, y, z), below = c.below();
+                    if (!level().getBlockState(c).getCollisionShape(level(), c).isEmpty() || !level().getBlockState(c.above()).getCollisionShape(level(), c.above()).isEmpty()) continue;
+                    if (level().getBlockState(below).getCollisionShape(level(), below).isEmpty() || !level().getFluidState(c).isEmpty() || !level().getFluidState(below).isEmpty()) continue;
+                    double d = (x - cx) * (double) (x - cx) + (z - cz) * (double) (z - cz);
+                    if (d < bd) { bd = d; best = c; }
+                }
+            }
+        if (best != null) { getNavigation().stop(); teleportTo(best.getX() + 0.5D, best.getY(), best.getZ() + 0.5D); }
+    }
+
     private void tickStuck() {
+        evictFromBuilding();
         var nav = getNavigation();
         if (!isAlive() || isPassenger() || isAirUnit() || isShip() || isSiegeLocked() || isNoGravity() || nav.isDone()) { stkTicks = 0; stkX = getX(); stkZ = getZ(); return; }
         double dx = getX() - stkX, dz = getZ() - stkZ;
