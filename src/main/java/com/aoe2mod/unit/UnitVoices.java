@@ -84,7 +84,7 @@ public final class UnitVoices {
             case "war_bear" -> new Voice(SoundEvents.POLAR_BEAR_WARNING, SoundEvents.POLAR_BEAR_HURT, SoundEvents.POLAR_BEAR_DEATH);
             case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
             case "pillager", "mounted_crossbowman", "airship" -> PILLAGER;
-            case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
+            case "battering_ram", "capped_ram", "ravager" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
             default -> VINDICATOR;                                                    // Raider, Axeman, kỵ binh, bộ binh còn lại
         };
     }
@@ -100,7 +100,7 @@ public final class UnitVoices {
             case "pillager", "mounted_crossbowman" -> new Voice(SoundEvents.PILLAGER_AMBIENT, SoundEvents.PILLAGER_HURT, SoundEvents.PILLAGER_DEATH);
             case "raider", "axeman", "militia", "man_at_arms" -> new Voice(SoundEvents.VINDICATOR_AMBIENT, SoundEvents.VINDICATOR_HURT, SoundEvents.VINDICATOR_DEATH);
             case "evoker" -> new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
-            case "battering_ram", "capped_ram" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
+            case "battering_ram", "capped_ram", "ravager" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
             case "stray", "stray_goat" -> new Voice(SoundEvents.STRAY_AMBIENT, SoundEvents.STRAY_HURT, SoundEvents.STRAY_DEATH);
             case "skeleton_archer" -> new Voice(SoundEvents.SKELETON_AMBIENT, SoundEvents.SKELETON_HURT, SoundEvents.SKELETON_DEATH);
             case "zombie" -> new Voice(SoundEvents.ZOMBIE_AMBIENT, SoundEvents.ZOMBIE_HURT, SoundEvents.ZOMBIE_DEATH);

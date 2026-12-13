@@ -875,10 +875,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
                 || (("pillager".equals(rider) || "evoker".equals(rider)) && isRavager(mount));          // v740 (RoN MountGoal): Pillager / Evoker cưỡi Ravager
     }
 
-    public static boolean isRavager(String id) { return "battering_ram".equals(id) || "capped_ram".equals(id) || "siege_ram".equals(id); }
+    public static boolean isRavager(String id) { return "ravager".equals(id); }       // v909: RoN Ravager (đơn vị riêng); Battering Ram không còn là thú cưỡi
 
     /** Nghiên cứu phải có để cưỡi loại thú này. */
-    public static String mountTech(String mount) { return isRavager(mount) ? "" : mount.contains("spider") ? "spider_jockeys" : "hoglin_cavalry"; }       // Ravager: RoN không đòi nghiên cứu để leo lên
+    public static String mountTech(String mount) { return isRavager(mount) ? "ravager_cavalry" : mount.contains("spider") ? "spider_jockeys" : "hoglin_cavalry"; }       // v909: RoN: Ravager Cavalry (Keep) mở nút Mount Ravager
 
     public boolean isMountFor(AoeUnitEntity rider) { return rider != null && rider != this && mountPair(rider.getUnit().id, getUnit().id); }
 
@@ -888,7 +888,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             case "spider" -> 0.45D - 0.6D + 0.40D;          // Spider cao 0,9 x 0,5; Skeleton -0,6 (RoN dùng đúng công thức vanilla này, nhưng ở mod này Skeleton vẫn lút vào lưng Spider nên v800 nâng thêm 0,40)
             case "cave_spider" -> 0.25D - 0.6D + 0.28D;
             case "hoglin" -> 1.25D - 0.45D;         // Hoglin cao 1,4 - 0,15; Piglin -0,45
-            case "battering_ram", "capped_ram", "siege_ram" -> 2.1D - 0.6D;   // Ravager vanilla: ridingOffset 2,1; Illager -0,6
+            case "ravager" -> 2.1D - 0.6D;   // Ravager vanilla: ridingOffset 2,1; Illager -0,6
             default -> getBbHeight() * 0.75D;
         };
     }

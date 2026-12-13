@@ -76,6 +76,7 @@ public final class Techs {
         // The Horde
         eco(AreaKind.LUMBER_CAMP, "rotwood_axes", 0, 0, 250, 125, 60, null);          // Rot Depot: Zombie Worker chặt gỗ nhanh hơn
         // v790 (như RoN, Laboratory = Ritual Circle): đơn vị chỉ huấn luyện được sau khi nghiên cứu xong; giá RoN (thức ăn / gỗ / vàng) đổi sang kinh tế của mod (CHƯA cân bằng)
+        mil(AreaKind.KEEP, "ravager_cavalry", 1, 0, 200, 400, 140, null);              // v909 RoN Ravager Cavalry (400 food + 350 ore, 140 s): lets Pillagers and Evokers ride Ravagers (Illager Keep)
         mil(AreaKind.UNIVERSITY, "spider_jockeys", 1, 0, 250, 300, 100, null);          // RoN Spider Jockeys: mở Skeleton cưỡi Spider (cơ chế cưỡi)
         mil(AreaKind.UNIVERSITY, "husks", 1, 0, 0, 1000, 200, null);                   // RoN Husks: mở Husk ở Graveyard
         up(AreaKind.UNIVERSITY, "drowned", 1, 0, 1000, 200, null, "zombie");          // v815 RoN Drowned (500 food + 500 ore): every Zombie becomes a Drowned

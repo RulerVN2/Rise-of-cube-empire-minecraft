@@ -19,7 +19,7 @@ public final class VanillaIcons {
     static {
         // Human
         TECH.put("tier_2", Items.CLOCK);  TECH.put("tier_3", Items.CLOCK);
-        TECH.put("spider_jockeys", Items.SPIDER_EYE);
+        TECH.put("spider_jockeys", Items.SPIDER_EYE);  TECH.put("ravager_cavalry", Items.SADDLE);
         TECH.put("plague_cloud", Items.DRAGON_BREATH);     // v850: not used by any other tech
         TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE); TECH.put("spider_webs", Items.COBWEB);
         // v600: Horde dùng vật phẩm vanilla thay icon GPT
@@ -167,6 +167,7 @@ public final class VanillaIcons {
         NOMAD_UNIT.put("raider", new Badge(Items.PILLAGER_SPAWN_EGG, Items.TORCH));
         NOMAD_UNIT.put("nordic_troops", new Badge(Items.PILLAGER_SPAWN_EGG, Items.SHIELD));
         NOMAD_UNIT.put("monk", new Badge(Items.EVOKER_SPAWN_EGG, Items.TOTEM_OF_UNDYING));
+        NOMAD_UNIT.put("ravager", new Badge(Items.RAVAGER_SPAWN_EGG, Items.SADDLE));
         NOMAD_UNIT.put("battering_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.OAK_PLANKS));
         NOMAD_UNIT.put("capped_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.IRON_CHESTPLATE));
         NOMAD_UNIT.put("mangonel", new Badge(Items.HORSE_SPAWN_EGG, Items.COBBLESTONE));
@@ -234,7 +235,7 @@ public final class VanillaIcons {
         NOMAD_HEAD.put("villager", "slave");  NOMAD_HEAD.put("pillager", "pillager");
         NOMAD_HEAD.put("mounted_crossbowman", "mounted_crossbowman");  NOMAD_HEAD.put("raider", "raider");
         NOMAD_HEAD.put("monk", "evoker");
-        for (String u : new String[]{"battering_ram", "capped_ram"}) NOMAD_HEAD.put(u, "rhino_ram");
+        for (String u : new String[]{"battering_ram", "capped_ram", "ravager"}) NOMAD_HEAD.put(u, "rhino_ram");
     }
 
     private static boolean drawHeadPng(GuiGraphics g, String art, int x, int y, int size) {
@@ -299,7 +300,7 @@ public final class VanillaIcons {
         FACE_NOMAD.put("mounted_crossbowman", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.SADDLE));
         for (String u : new String[]{"evoker", "monk"}) FACE_NOMAD.put(u, vanilla("illager/evoker", Kind.VILLAGER, 64, 64, Items.TOTEM_OF_UNDYING));
         FACE_NOMAD.put("windcaller", vanilla("illager/illusioner", Kind.VILLAGER, 64, 64, Items.FEATHER));   // v793
-        for (String u : new String[]{"battering_ram", "capped_ram"})
+        for (String u : new String[]{"battering_ram", "capped_ram", "ravager"})
             FACE_NOMAD.put(u, new Face(new ResourceLocation("minecraft", "textures/entity/illager/ravager.png"), Kind.RAVAGER, 128, 128, null));
         FACE_HORDE.put("villager", vanilla("zombie_villager/zombie_villager", Kind.VILLAGER, 64, 64, Items.IRON_HOE));
         FACE_HORDE.put("zombie", vanilla("zombie/zombie", Kind.HUMANOID, 64, 64, null));

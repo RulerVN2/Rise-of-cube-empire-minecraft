@@ -3938,3 +3938,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Fungus Feed now boosts `hoglin` only (a Headhunter on a Hoglin rides the boosted Hoglin).
 - New GameTest `mountButtonAutofind`: nearest own Spider is chosen over a farther own Spider and a closer enemy Spider; a Hoglin 60 blocks away is ignored; Headhunter then mounts after being moved within range; the two removed ids no longer exist as units.
 - Not testable here: how the buttons look (icons Spider Eye / Saddle / Ravager egg), and the Ravager still is the Battering Ram (no separate RoN Ravager unit).
+
+## v909 — Ravager like RoN (NOT RUN IN GAME)
+- New unit `ravager` (RoN RavagerUnit: 250 HP, 7 damage, 0.6 attacks/s, 400 food + 50 wood + 150 ore, 60 s, 7 pop; scaled here to 110 HP, 4 damage, 350 gold + 60 wood, 5 pop, 60 s). Trained at the Illager Keep (Woodland Mansion), drawn with the vanilla Ravager model (same renderer as the rams). Human lacks it.
+- Research `ravager_cavalry` (RoN RESEARCH_RAVAGER_CAVALRY, Castle) at the Keep: 200 wood + 400 gold, 140 s. It gates the Mount Ravager button and right-click mounting.
+- The Battering Ram / Capped Ram are no longer mounts: Pillager and Evoker ride only the new Ravager (mountPair, seat height, tech).
+- A Pillager riding a Ravager: +2 damage on a base of 6 (x1.333 on the table damage) and its arrows explode on impact (RoN EXPLOSIVE_ARROW_TAG): 3 damage in 2 blocks to enemy units and 4 to enemy buildings, once per arrow, never to friends (`RavagerEvents`). Pillagers on foot are unchanged (this mod lets every ranged unit shoot buildings, RoN only lets the mounted Pillager).
+- Roar (20 s cooldown): enemy units within 5 blocks take 4 damage, Slowness II for 10 s and a hard knockback (reduced by knockback resistance); enemy buildings in range take 8.
+- New GameTests: `ravagerRiderPerks` (data, Keep recipe, research, Pillager climbs on and sits at seat height, mounted vs foot arrow damage and explosive tag) and `ravagerRoarAndBlast` (Roar hits only enemies in range, cooldown, blast spares friends).
+- Not in this version (planned for v910): Siege Mode (burrow, doubled range, minimum range, lobbed arcs, front-only arc) and Attack Ground. Not seen in game: the Ravager's size, the Roar particles and the Roar button icon (goat horn).

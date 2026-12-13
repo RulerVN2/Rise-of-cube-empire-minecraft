@@ -58,9 +58,10 @@ public final class UnitAbilities {
             new Ab("bat_swarm", Set.of("flittermass_swarm"), null, 30 * 20, Target.POINT, 12, true, true, Items.BAT_SPAWN_EGG, "", false),
             new Ab("spin_webs", Set.of("spider", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false),
             // RoN MountSpider / MountHoglin / MountRavager: bấm một lần, lính tự tìm thú cưỡi cùng chủ còn trống gần nhất trong 30 block, đi tới và leo lên
+            new Ab("roar", Set.of("ravager"), null, 20 * 20, Target.NONE, 0, false, false, Items.GOAT_HORN, "", false),      // v909 RoN Roar
             new Ab("mount_spider", Set.of("skeleton_archer", "stray"), "spider_jockeys", 0, Target.NONE, 0, false, false, Items.SPIDER_EYE, "", false),
             new Ab("mount_hoglin", Set.of("piglin_headhunter"), "hoglin_cavalry", 0, Target.NONE, 0, false, false, Items.SADDLE, "", false),
-            new Ab("mount_ravager", Set.of("pillager", "evoker"), null, 0, Target.NONE, 0, false, false, Items.RAVAGER_SPAWN_EGG, "", false));
+            new Ab("mount_ravager", Set.of("pillager", "evoker"), "ravager_cavalry", 0, Target.NONE, 0, false, false, Items.RAVAGER_SPAWN_EGG, "", false));
 
     public static final int SCREAM_RANGE = 7, POWDER_BURST_RADIUS = 4, BAT_SWARM_RADIUS = 4, BAT_SWARM_SECONDS = 8;
     public static final int VEXES = 3, VEX_SECONDS = 30, VEX_RANGE = 20, WITHER_CLOUD_SECONDS = 15, WEB_SECONDS = 6, BLOODLUST_SECONDS = 10;
@@ -177,6 +178,7 @@ public final class UnitAbilities {
             }
             case "powder_burst" -> { powderBurst(u, sl); return true; }
             case "scream" -> { scream(u, sl); return true; }
+            case "roar" -> { roar(u, sl); return true; }
             case "bat_swarm" -> { batSwarm(u, sl, at); return true; }
             default -> { return false; }
         }
@@ -251,6 +253,25 @@ public final class UnitAbilities {
         sl.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, u.getX(), u.getY() + 0.8D, u.getZ(), 2, 0.6D, 0.2D, 0.6D, 0.0D);
         sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, u.getX(), u.getY() + 0.5D, u.getZ(), 30, 1.6D, 0.3D, 1.6D, 0.05D);
         u.playSound(SoundEvents.GENERIC_EXPLODE, 1.0F, 1.3F);
+    }
+
+    public static final int ROAR_RANGE = 5, ROAR_SLOW_SECONDS = 10;
+    public static final float ROAR_DAMAGE = 4.0F, ROAR_BUILDING_DAMAGE = 8.0F;
+    public static final double ROAR_KNOCKBACK = 1.6D;
+
+    /** v909 RoN Roar: every enemy within 5 blocks takes damage, is thrown back hard and slowed (Slowness II, 10 s); enemy buildings in range are damaged too. */
+    private static void roar(AoeUnitEntity u, ServerLevel sl) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, u.getBoundingBox().inflate(ROAR_RANGE), x -> foe(u, sl, x) && x.distanceTo(u) <= ROAR_RANGE + 1.0F)) {
+            e.hurt(sl.damageSources().mobAttack(u), ROAR_DAMAGE);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ROAR_SLOW_SECONDS * 20, 1));
+            Vec3 away = e.position().subtract(u.position()).multiply(1.0D, 0.0D, 1.0D);
+            double resist = e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            if (away.lengthSqr() > 1.0E-4D) { Vec3 k = away.normalize().scale(ROAR_KNOCKBACK * Math.max(0.0D, 1.0D - resist)); e.push(k.x, 0.2D, k.z); e.hurtMarked = true; }
+        }
+        com.aoe2mod.building.BuildingHealth.damageAt(sl, u.position(), ROAR_RANGE, ROAR_BUILDING_DAMAGE, u.getOwnerUUID().orElse(null));
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, u.getX(), u.getY() + 1.0D, u.getZ(), 40, 1.5D, 0.5D, 1.5D, 0.1D);
+        u.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 1.0F);
+        u.playSound(SoundEvents.GENERIC_EXPLODE, 0.8F, 1.0F);
     }
 
     /** v818 Bonecrack Crawler: a scream that slows (Slowness II) and weakens every enemy within 7 blocks for 5 seconds. */

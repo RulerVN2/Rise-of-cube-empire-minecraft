@@ -2054,5 +2054,16 @@
   "unit.aoe2.info.nordic_troops.weak": "Cavalry charges, massed ranged fire, siege",
   "unit.aoe2.info.nordic_troops.up": "Trained at the Woodland Mansion (Illager castle).",
   "unit.aoe2.info.nordic_troops.credit": "Javelin and battleaxe: Spartan Weaponry (Apache-2.0). Model and skin: Nordic Pillager (Blockbench). Design inspired by the Saxon Hearth Troop (Age of Empires II: The Viking Sagas).",
+  "entity.aoe2.ravager": "Ravager",
+  "item.aoe2.ravager_spawn_egg": "Ravager Spawn Egg",
+  "item.aoe2.ravager_summon_card": "Ravager Summon Card",
+  "unit.aoe2.info.ravager.desc": "A huge, tough beast. Alone it rams and roars; carrying a Pillager or Evoker (Ravager Cavalry) it becomes a siege platform: the Pillager shoots exploding bolts and can attack buildings.",
+  "unit.aoe2.info.ravager.strong": "Infantry, archers, buildings (Roar), a mounted Pillager or Evoker",
+  "unit.aoe2.info.ravager.weak": "Spearmen and Pikemen, massed fire",
+  "unit.aoe2.info.ravager.up": "Trained at the Woodland Mansion (Illager castle). Riding needs the Ravager Cavalry research.",
+  "tech.aoe2.ravager_cavalry": "Ravager Cavalry",
+  "tech.aoe2.ravager_cavalry.desc": "Lets Pillagers and Evokers ride your Ravagers (Mount Ravager button, or select them and right-click a Ravager). A mounted Pillager deals +2 damage, shoots exploding bolts and can attack buildings.",
+  "ability.aoe2.roar": "Roar",
+  "ability.aoe2.roar.desc": "Damages, slows (Slowness II, 10 s) and throws back enemies within 5 blocks, and damages enemy buildings in range. 20 s cooldown.",
   "unit.aoe2.info.war_bear.credit": "Model and texture: \"Bramblehide Bear\" by @yair (CC BY 4.0, Blockbench, AI-used; see CREDITS.md)."
 }

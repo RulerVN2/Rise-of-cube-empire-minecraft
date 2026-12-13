@@ -83,7 +83,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.VILLAGER.get(), VillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
         ModEntities.UNITS.forEach((unit, type) -> {
-            if (unit.id.equals("battering_ram") || unit.id.equals("capped_ram")) event.registerEntityRenderer(type.get(), RavagerRamRenderer::new);   // v576: Ram = Ravager vanilla
+            if (unit.id.equals("battering_ram") || unit.id.equals("capped_ram") || unit.id.equals("ravager")) event.registerEntityRenderer(type.get(), RavagerRamRenderer::new);   // v576: Ram = Ravager vanilla
             else if (unit.id.equals("airship")) event.registerEntityRenderer(type.get(), AirshipRenderer::new);          // v613: không quân Illager
             else if (unit.id.equals("gyrodyne")) event.registerEntityRenderer(type.get(), GyrodyneRenderer::new);         // v605: không quân Human
             else if (unit.id.equals("corpse_wagon")) event.registerEntityRenderer(type.get(), GraveHaulerRenderer::new);   // v773: Grave Hauler (CC BY, @yair), thay model cũ

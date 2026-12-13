@@ -251,8 +251,9 @@ public class AiGameTests {
         sword.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
         h.assertTrue(spider.isMountFor(sk) && !spider.isMountFor(sword) && !sk.isMountFor(spider), "wrong mount pair");
         h.assertTrue(AoeUnitEntity.mountPair("piglin_headhunter", "hoglin") && !AoeUnitEntity.mountPair("piglin_headhunter", "spider"), "Headhunter / Hoglin");
-        h.assertTrue(AoeUnitEntity.mountPair("pillager", "battering_ram") && AoeUnitEntity.mountPair("evoker", "capped_ram") && !AoeUnitEntity.mountPair("axeman", "battering_ram")
-                && AoeUnitEntity.mountTech("battering_ram").isEmpty(), "Pillager / Evoker ride Ravager (RoN), no research needed");
+        h.assertTrue(AoeUnitEntity.mountPair("pillager", "ravager") && AoeUnitEntity.mountPair("evoker", "ravager") && !AoeUnitEntity.mountPair("axeman", "ravager")
+                && !AoeUnitEntity.mountPair("pillager", "battering_ram") && !AoeUnitEntity.mountPair("evoker", "capped_ram")
+                && AoeUnitEntity.mountTech("ravager").equals("ravager_cavalry"), "Pillager / Evoker ride the Ravager (RoN, needs Ravager Cavalry), no longer the rams");
         sword.startRiding(spider, false);
         h.assertTrue(sword.getVehicle() == null, "a soldier that is not a mount pair could climb onto a Spider");
         sk.orderMount(spider.getUUID());
@@ -294,6 +295,73 @@ public class AiGameTests {
             h.assertTrue(hunter.getVehicle() == hog, "Headhunter must ride the Hoglin");
             h.assertTrue(far.getPassengers().isEmpty() && foreign.getPassengers().isEmpty(), "the other Spiders must stay empty");
         });
+    }
+
+    // ------------------------------------------------------------------ v909: Ravager kiểu RoN: dữ liệu, cưỡi, Pillager cưỡi +2 sát thương và tên nổ
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
+    public static void ravagerRiderPerks(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-ravager".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var human = com.aoe2mod.civ.Civ.byId("human"); var nomad = com.aoe2mod.civ.Civ.byId("nomad");
+        h.assertTrue(nomad.has("ravager") && nomad.has("ravager_cavalry") && !human.has("ravager") && !human.has("ravager_cavalry"), "Ravager and its research are Illager-only");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.forKind(com.aoe2mod.economy.AreaKind.KEEP).stream().anyMatch(r -> r.id().equals("ravager")), "the Keep trains the Ravager");
+        h.assertTrue(com.aoe2mod.tech.Techs.ALL.stream().anyMatch(t -> t.id().equals("ravager_cavalry") && t.building() == com.aoe2mod.economy.AreaKind.KEEP), "Ravager Cavalry is researched at the Keep");
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.byId("mount_ravager").tech().equals("ravager_cavalry") && com.aoe2mod.ability.UnitAbilities.byId("roar").forUnit("ravager"), "Mount button gated by the research; Roar on the Ravager");
+        AoeUnitEntity rv = h.spawn(ModEntities.UNITS.get(UnitType.RAVAGER).get(), new BlockPos(10, 1, 10));
+        AoeUnitEntity pl = h.spawn(ModEntities.UNITS.get(UnitType.PILLAGER).get(), new BlockPos(14, 1, 10));
+        AoeUnitEntity ev = h.spawn(ModEntities.UNITS.get(UnitType.EVOKER).get(), new BlockPos(14, 1, 14));
+        rv.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        pl.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        ev.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(rv.isMountFor(pl) && rv.isMountFor(ev), "Pillager and Evoker can ride a Ravager");
+        pl.orderMount(rv.getUUID());
+        h.succeedWhen(() -> {
+            h.assertTrue(pl.getVehicle() == rv, "Pillager is not on the Ravager yet");
+            h.assertTrue(Math.abs(pl.getY() - (rv.getY() + rv.seatHeight())) < 0.05D, "seated at the wrong height");
+            var plain = new com.aoe2mod.entity.UnitArrow(h.getLevel(), pl);                         // v909: tên của Pillager đang cưỡi: +2 sát thương (trên 6) và nổ khi trúng
+            h.getLevel().addFreshEntity(plain);
+            float exact = plain.getPersistentData().getFloat(com.aoe2mod.event.ArmorEvents.EXACT_TAG);
+            double base = com.aoe2mod.unit.Balance.damage(UnitType.PILLAGER) + pl.getSmithProj();
+            h.assertTrue(plain.getPersistentData().getBoolean(com.aoe2mod.event.RavagerEvents.EXPLOSIVE_TAG), "a mounted Pillager's arrow must be explosive");
+            h.assertTrue(Math.abs(exact - base * (1.0D + 2.0D / 6.0D)) < 0.01D, "mounted Pillager damage must be x(1 + 2/6): " + exact + " vs " + base);
+            plain.discard();
+            pl.stopRiding();
+            var foot = new com.aoe2mod.entity.UnitArrow(h.getLevel(), pl);
+            h.getLevel().addFreshEntity(foot);
+            h.assertTrue(!foot.getPersistentData().getBoolean(com.aoe2mod.event.RavagerEvents.EXPLOSIVE_TAG) && Math.abs(foot.getPersistentData().getFloat(com.aoe2mod.event.ArmorEvents.EXACT_TAG) - base) < 0.01D, "on foot: normal arrow");
+            foot.discard();
+        });
+    }
+
+    /** v909: vụ nổ của tên chỉ làm hại kẻ thù; Roar: sát thương + làm chậm + đẩy lùi trong 5 block, không đụng đồng đội, hồi chiêu 20 giây. */
+    @GameTest(template = ARENA, batch = AI, timeoutTicks = 200)
+    public static void ravagerRoarAndBlast(GameTestHelper h) {
+        arena(h, false);
+        UUID o = UUID.nameUUIDFromBytes("aoe2-ai-test-roar".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        UUID e = UUID.nameUUIDFromBytes("aoe2-ai-test-roar-enemy".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AoeUnitEntity rv = h.spawn(ModEntities.UNITS.get(UnitType.RAVAGER).get(), new BlockPos(20, 1, 20));
+        AoeUnitEntity near = h.spawn(ModEntities.UNITS.get(UnitType.SWORDMAN).get(), new BlockPos(23, 1, 20));
+        AoeUnitEntity far = h.spawn(ModEntities.UNITS.get(UnitType.SWORDMAN).get(), new BlockPos(30, 1, 20));
+        AoeUnitEntity friend = h.spawn(ModEntities.UNITS.get(UnitType.SWORDMAN).get(), new BlockPos(20, 1, 23));
+        rv.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        friend.adoptScenario(o, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        near.adoptScenario(e, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        far.adoptScenario(e, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
+        com.aoe2mod.diplomacy.DiplomacyData.get(h.getLevel().getServer()).set(o, e, com.aoe2mod.diplomacy.Stance.ENEMY);
+        com.aoe2mod.diplomacy.DiplomacyData.get(h.getLevel().getServer()).set(e, o, com.aoe2mod.diplomacy.Stance.ENEMY);
+        near.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        far.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        float n0 = near.getHealth(), f0 = far.getHealth(), fr0 = friend.getHealth();
+        h.assertTrue(com.aoe2mod.ability.UnitAbilities.use(rv, "roar", null, false), "Roar must be usable");
+        h.assertTrue(near.getHealth() < n0 && near.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "enemy in range: damaged and slowed");
+        h.assertTrue(far.getHealth() == f0 && friend.getHealth() == fr0, "out of range / friendly units are untouched");
+        h.assertTrue(!com.aoe2mod.ability.UnitAbilities.use(rv, "roar", null, false), "Roar is on cooldown (20 s)");
+        float n1 = near.getHealth(), fr1 = friend.getHealth();
+        com.aoe2mod.event.RavagerEvents.explode(h.getLevel(), near.position(), o, 3.0F, 2.0D);
+        h.assertTrue(near.getHealth() < n1, "arrow blast hurts the enemy");
+        com.aoe2mod.event.RavagerEvents.explode(h.getLevel(), friend.position(), o, 3.0F, 2.0D);
+        h.assertTrue(friend.getHealth() == fr1, "arrow blast never hurts friendly units");
+        h.succeed();
     }
 
     // ------------------------------------------------------------------ đội hình: 12 lính tới một điểm không dồn đống, không kẹt

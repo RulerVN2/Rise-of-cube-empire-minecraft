@@ -175,6 +175,10 @@ public class CombatEvents {
         if (arrow.getPersistentData().getBoolean(BOOSTED_TAG)) return;
         if (shooter instanceof com.aoe2mod.entity.AoeUnitEntity bu && com.aoe2mod.unit.Balance.damage(bu.getUnit()) >= 0.0D) {     // v540: sát thương đúng bảng
             float exact = (float) (com.aoe2mod.unit.Balance.damage(bu.getUnit()) + bu.getSmithProj());
+            if (bu.getUnit().id.equals("pillager") && bu.getVehicle() instanceof com.aoe2mod.entity.AoeUnitEntity rv && com.aoe2mod.entity.AoeUnitEntity.isRavager(rv.getUnit().id)) {
+                exact *= 1.0F + 2.0F / 6.0F;                                                        // v909 RoN: Pillager đang cưỡi Ravager +2 sát thương (trên 6 gốc), tên nổ khi trúng
+                RavagerEvents.markExplosive(arrow, bu.getOwnerUUID().orElse(null));
+            }
             arrow.getPersistentData().putFloat(ArmorEvents.EXACT_TAG, exact);
             arrow.getPersistentData().putBoolean(BOOSTED_TAG, true);
             return;
