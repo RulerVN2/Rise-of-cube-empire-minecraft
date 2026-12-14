@@ -4039,5 +4039,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Tác giả pack nói chưa chạy thử AI trong mod: cần xem AI Illager ra / vào cửa Town Center được không.
 
 ## v926 — Woodland Mansion Mini V2 (Illager Keep) (NOT SEEN IN GAME)
-- Thay `keep_nomad` bằng Woodland Mansion Mini V2 (11x13x11, 819 khối, mặt chính +Z, 4 cửa rộng 3 block, thảm đỏ → màu đội xanh (12 thảm), ô lõi (5,0,5) trống, nắp vân sam đóng ở (5,1,5), thang ở X=3 Z=3). Chuyển bằng `import_ron36.convert(path, False)` (không có nền đất); khung `VARIANT_FRAMES` keep nomad vẫn 11x14x11. Mẫu V1 giữ ở `tools/art_packs/illager_castle/`, V2 cạnh đó.
+- Thay `keep_nomad` bằng Woodland Mansion Mini V2 (11x13x11, 819 khối, mặt chính +Z, 4 cửa rộng 3 block, thảm đỏ giữ nguyên, 1 khối blue_wool làm màu đội đặt trên sống mái (5,13,5) vì test cần đúng một khối màu đội, ô lõi (5,0,5) trống, nắp vân sam đóng ở (5,1,5), thang ở X=3 Z=3). Chuyển bằng `import_ron36.convert(path, False)` (không có nền đất); khung `VARIANT_FRAMES` keep nomad vẫn 11x14x11. Mẫu V1 giữ ở `tools/art_packs/illager_castle/`, V2 cạnh đó.
 - Tác giả pack nói chưa chạy thử AI tìm đường / quy trình xây: cần xem dân xây được tầng trên và AI ra vào cửa.
