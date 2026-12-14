@@ -48,6 +48,7 @@ public class SiegeAttackGoal extends Goal {
     private Vec3 salvoLead = Vec3.ZERO;   // độ dời đón đầu đã tính cho loạt tên lửa hiện tại
     private OwnedBlockEntity salvoBuilding;
     private OwnedBlockEntity building;
+    private boolean ordered;              // v923: công trình đang nhắm đến từ lệnh người chơi (siegeTarget); lệnh đó bị huỷ (Move / Stop / lệnh khác) thì bỏ luôn
     private int cooldown;
     private int forkHits;                 // Fork Cart: số đòn đã húc vào công trình hiện tại
     private OwnedBlockEntity forkTarget;
@@ -97,10 +98,15 @@ public class SiegeAttackGoal extends Goal {
         if (o == null) return null;
         if (unit.getSiegeTarget() != null) {
             OwnedBlockEntity be = BuildingHealth.at(sl, unit.getSiegeTarget());
-            if (be != null && BuildingHealth.isEnemy(sl, o, be)) return building = be;
+            if (be != null && BuildingHealth.isEnemy(sl, o, be)) { ordered = true; return building = be; }
             unit.setSiegeTarget(null);
             building = null;
+        } else if (ordered) {                                  // RoN: lệnh mới (đi / dừng) thay lệnh đánh công trình ngay, không bắn nốt mục tiêu cũ
+            ordered = false;
+            building = null;
+            salvo = 0;
         }
+        if (unit.getCommand() == UnitCommand.MOVE) { building = null; return null; }      // đang có lệnh đi: không quay lại bắn công trình tự tìm
         if (building != null && (building.isRemoved() || !BuildingHealth.isBuilding(building) || !BuildingHealth.isEnemy(sl, o, building))) building = null;
         if (building != null) return building;
         if (pause > 0) { pause--; return null; }

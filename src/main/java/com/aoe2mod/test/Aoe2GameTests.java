@@ -895,6 +895,32 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " did not damage the Town Center: " + tc.getHp() + "/" + full + " (distance " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", order=" + u.getCommand() + ", target=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", position=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
     }
 
+    /** v923: đại bác đang bắn công trình nhận lệnh Move thì phải dừng bắn và đi (không đứng bắn tiếp). */
+    @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void siegeObeysMoveOrder(GameTestHelper h) {
+        flat(h);
+        setStance(h, 8, 9, com.aoe2mod.diplomacy.Stance.ENEMY);
+        var tc = tcFor(h, 9, 17, 12);
+        var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("bombard_cannon")).get(), new BlockPos(6, 1, 12));
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), null, com.aoe2mod.civ.PlayerColor.byOrdinal(7));
+        u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        u.setSiegeTarget(tc.getBlockPos());
+        float[] hp = new float[1];
+        double[] x0 = new double[1];
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(tc.getHp() < tc.getMaxHp() - 0.01F, "cannon never fired before the Move order");
+            u.orderMove(h.absolutePos(new BlockPos(3, 1, 4)));
+            x0[0] = u.getX();
+        });
+        h.runAfterDelay(360, () -> hp[0] = tc.getHp());      // đạn đã bay thì cho rơi hết
+        h.runAfterDelay(500, () -> {
+            h.assertTrue(Math.abs(tc.getHp() - hp[0]) < 0.01F, "cannon kept firing after Move: " + hp[0] + " -> " + tc.getHp());
+            h.assertTrue(u.distanceToSqr(h.absolutePos(new BlockPos(3, 1, 4)).getX() + 0.5, u.getY(), h.absolutePos(new BlockPos(3, 1, 4)).getZ() + 0.5) < 100.0D
+                    || Math.abs(u.getX() - x0[0]) > 1.0D, "cannon did not move after the Move order");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "swordman", 900); }
 
