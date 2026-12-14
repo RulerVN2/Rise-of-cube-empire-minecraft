@@ -43,7 +43,7 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> UNIVERSITY = List.of(b("wizard"), b("windcaller"), b("evoker"));      // v928: by cost
     /** v817 (như RoN): Iron Golem không luyện ở Blacksmith nữa mà xây như công trình nhỏ (Building.IRON_GOLEM_BUILDING); Blacksmith chỉ nghiên cứu. */
     public static final List<TrainRecipe> BLACKSMITH = List.of();
-    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("gyrodyne"), b("rocket_soldier"), b("bombard_cannon"), b("mangonel"), b("airship"), b("battering_ram"), b("creeper"), b("corpse_wagon"));      // v928: by tier inside each faction (Villager, Illager, Horde)
+    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("rocket_soldier"), b("gyrodyne"), b("bombard_cannon"), b("mangonel"), b("airship"), b("battering_ram"), b("creeper"), b("corpse_wagon"));      // v928/v929: by Warcraft 3 style tier inside each faction (Villager, Illager, Horde)
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {
