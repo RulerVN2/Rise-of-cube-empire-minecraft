@@ -73,6 +73,7 @@ public enum Building {
             java.util.Map.entry("lumber_camp", new int[]{7, 7, 7}),
             java.util.Map.entry("mining_camp", new int[]{7, 7, 7}),
             java.util.Map.entry("market", new int[]{9, 9, 9}),
+            java.util.Map.entry("mill", new int[]{9, 9, 9}),   // v927: Loot Market (the Illager Mill) uses the Loot Market V1 model
             java.util.Map.entry("barracks", new int[]{11, 10, 9}),
             java.util.Map.entry("stable", new int[]{9, 7, 9}),
             java.util.Map.entry("university", new int[]{9, 11, 9}),
