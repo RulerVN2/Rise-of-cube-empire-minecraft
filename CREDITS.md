@@ -168,3 +168,6 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 
 ## Governor Center RTS and Pillager Outpost Open (v905)
 - `data/aoe2/buildings/mill_human.json` (Villager Governor Center) and `data/aoe2/buildings/watch_tower_nomad.json` (Illager Outpost): imported unchanged from `Governor_Center_RTS_11x12x11.schem` and `Pillager_Outpost_Open_5x12x5.schem` supplied by the project owner (`tools/art_packs/governor_center_rts/`, `tools/art_packs/pillager_outpost_open/`), via `tools/import_schem_one.py`. HUD thumbnails cut from their preview images.
+
+## Wild Pillager (Illager Slave model)
+- "Wild Pillager" by @octopuslab, https://blockbenchworkshop.com/model/octopuslab/wild-pillager, licensed CC BY. Used for the Illager (Nomad) Slave from v924: the cube layout is rebuilt in `client/ArtModels.slaveRoot()` and the texture is `slave_wild_pillager.png` (source file kept in `tools/art_packs/wild_pillager.bbmodel`). Marked by the author as AI-assisted ("Artificial creation").

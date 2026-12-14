@@ -4026,3 +4026,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lỗi: `SiegeAttackGoal` giữ công trình đã nhắm (`building`) trong bộ nhớ; lệnh Move / Stop xoá `siegeTarget` nhưng công trình đã nhớ vẫn còn nên đại bác đứng bắn tiếp, không đi. RoN thì lệnh mới thay lệnh cũ ngay.
 - Sửa: nhớ công trình đến từ lệnh người chơi (`ordered`); lệnh bị huỷ thì bỏ công trình + loạt tên lửa. Đang có lệnh MOVE thì không tự tìm công trình để bắn.
 - Test mới `siegeObeysMoveOrder` (bombard_cannon bắn Town Center, ra lệnh Move, phải ngừng bắn và đi).
+
+## v924 — Slave = Wild Pillager, dân bớt khựng / đi đường lạ khi khai thác (NOT RUN IN GAME)
+- Model: Slave (Illager) dùng file Blockbench `Wild Pillager` (@octopuslab, CC BY). Dựng lại bằng `ArtModels.slaveRoot()` (đầu 8x10x8 + vành nón + mũi, thân + áo choàng, tay chân thẳng, texOffs lấy từ file; x đảo dấu, y = 24 - y), texture `slave_wild_pillager.png`. Vẫn là khung Humanoid nên cầm dụng cụ + tư thế chặt / đào / cuốc của `VillagerModel` dùng được như cũ. Không dùng clip animation của file (idle / walk / crossbow). Vành nón ở file có UV vượt 64 px (mặt nam / đáy) nên có thể lem nhẹ.
+- Dân khai thác (đối chiếu `GatherResourcesGoal` của RoN):
+  - RoN tìm khối gần NGƯỜI nhất (mắt dân, tầm tăng dần), còn mod tìm quanh Work Area rồi mới tới gần người, nên dân đứng xa khu làm việc đi vòng qua cây gần để tới cây giữa khu. Nay dân đứng xa khu (> 6 block) tìm trong 8 block quanh mình trước.
+  - `moveToSmart` dựng lại đường MỖI tick khi đường đã hết mà dân chưa tới tầm (tới khi bỏ khối sau 2 giây): nay chờ 6 tick giữa hai lần dựng (tương tự `getMinDistToRecalculateSqr` của RoN).
+- Chưa chắc nguyên nhân gốc của "khựng" ngoài hai điểm trên: cần log trong game nếu còn.

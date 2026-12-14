@@ -159,7 +159,10 @@ public class VillagerGatherGoal extends Goal {
                 if (villager.getCarried() > 0) phase = Phase.DELIVER;
                 return;
             }
-            target = findFree(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
+            target = null;
+            if (plot == null && job != Profession.FARMER && job != Profession.FISHER && villager.blockPosition().distSqr(area) > 36.0D)
+                target = findFree(villager.blockPosition(), job, 8);              // v924 (như RoN: tìm khối gần NGƯỜI nhất, không phải quanh khu làm việc): đang đứng xa khu thì chặt cây ngay cạnh, không đi vòng qua cây gần để tới cây ở giữa khu
+            if (target == null) target = findFree(area, job, plot != null ? FarmPlots.HALF + 1 : WORK_RADIUS);
             if (target == null && plot == null && job != Profession.FARMER) {      // v614 (như RoN): hết tài nguyên quanh khu làm việc thì tự đi tìm khối cùng loại gần nhất, rộng dần
                 target = findFree(villager.blockPosition(), job, 20);
                 if (target == null) target = findFree(area, job, 32);

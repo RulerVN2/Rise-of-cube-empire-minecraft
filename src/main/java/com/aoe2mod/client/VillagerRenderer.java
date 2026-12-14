@@ -16,6 +16,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     private final VillagerModel zombieModel;
     private final VillagerModel villagerModel;
     private final VillagerModel piglinModel;            // v624: Zombified Piglin (dân kinh tế Nether)
+    private final VillagerModel slaveModel;             // v924: Slave (Illager) = Wild Pillager
     private final VillagerModel zombieVillagerModel;     // v595: Zombie Worker = Zombie Villager vanilla
 
     public VillagerRenderer(EntityRendererProvider.Context ctx) {
@@ -24,6 +25,9 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
         ModelPart vr = ArtModels.villagerRoot(ctx.bakeLayer(ModelLayers.VILLAGER));
         this.villagerModel = vr == null ? null : new VillagerModel(vr);
         UnitArt.villagerOk = vr != null;
+        VillagerModel sm;
+        try { sm = new VillagerModel(ArtModels.slaveRoot()); } catch (RuntimeException ex) { System.err.println("[aoe2] could not build the Slave frame: " + ex); sm = null; }
+        this.slaveModel = sm;
         this.piglinModel = new VillagerModel(ctx.bakeLayer(ModelLayers.PIGLIN));
         this.zombieVillagerModel = new VillagerModel(ctx.bakeLayer(ModelLayers.ZOMBIE_VILLAGER));
         this.addLayer(new TeamBandLayer<>(this, true));
@@ -33,7 +37,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
     @Override
     public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
-        this.model = "nether".equals(entity.civId()) ? piglinModel : UnitArt.zombieVillagerSkin(entity.civId()) != null ? zombieVillagerModel
+        this.model = "nether".equals(entity.civId()) ? piglinModel : "nomad".equals(entity.civId()) && slaveModel != null ? slaveModel : UnitArt.zombieVillagerSkin(entity.civId()) != null ? zombieVillagerModel
                 : villagerModel != null && UnitArt.villagerSkin(entity.civId()) != null ? villagerModel : zombieModel;
         try {
             super.render(entity, yaw, partialTick, pose, buffer, light);

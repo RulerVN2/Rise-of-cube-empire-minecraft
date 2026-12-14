@@ -2,7 +2,9 @@ package com.aoe2mod.client;
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 
@@ -62,6 +64,29 @@ public final class ArtModels {
                 "head", head, "hat", hat, "body", baked.getChild("body"),
                 "right_arm", arms.getChild("right_arm"), "left_arm", arms.getChild("left_arm"),
                 "right_leg", baked.getChild("right_leg"), "left_leg", baked.getChild("left_leg")));
+    }
+
+    /**
+     * v924: khung Slave (Illager) dựng từ Wild Pillager (Blockbench, @octopuslab, CC BY): đầu 8x10x8 + vành nón + mũi, thân + áo choàng,
+     * hai tay / hai chân thẳng. Tọa độ Blockbench (y lên, x đảo dấu) đổi sang ModelPart: y_java = 24 - y, x_java = -x; texOffs giữ nguyên theo file.
+     * Vẫn là HumanoidModel đủ bộ phận nên cầm dụng cụ và các tư thế làm việc của VillagerModel dùng được như cũ.
+     */
+    public static ModelPart slaveRoot() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F)
+                .texOffs(21, 7).addBox(-6.0F, -7.0F, -6.0F, 12.0F, 1.0F, 12.0F)
+                .texOffs(24, 0).addBox(-1.0F, -3.0F, -6.0F, 2.0F, 4.0F, 2.0F), PartPose.ZERO);
+        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F)
+                .texOffs(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 18.0F, 6.0F, new CubeDeformation(0.5F)), PartPose.ZERO);
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 46).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(-5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 46).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 22).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(-2.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 22).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(2.0F, 12.0F, 0.0F));
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot();
     }
 
     /** Gốc kiểu Iron Golem từ root đã nướng của ModelLayers.IRON_GOLEM (không có "hat": thêm bộ phận rỗng cho HumanoidModel). */

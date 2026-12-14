@@ -302,6 +302,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     public void moveToSmart(BlockPos target, double speed, int closeEnough) {
         var nav = getNavigation();
         if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && !nav.isDone() && tickCount - lastMoveTick < 80) return;
+        if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && nav.isDone() && tickCount - lastMoveTick < 6) return;      // v924 (RoN getMinDistToRecalculate): đường vừa hết mà chưa tới tầm thì chờ một chút, không dựng lại đường MỖI tick (làm dân giật / khựng tại chỗ)
         lastMoveGoal = target.immutable();
         lastMoveTick = tickCount;
         net.minecraft.world.level.pathfinder.Path vp = nav.createPath(target, closeEnough);
