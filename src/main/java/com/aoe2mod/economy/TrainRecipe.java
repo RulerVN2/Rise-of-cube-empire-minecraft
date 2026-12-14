@@ -21,29 +21,29 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     public static final List<TrainRecipe> TOWN_CENTER = List.of(
             new TrainRecipe("villager", 0, 0, 50, 0, 400, 0), b("wolf"), b("strider"), b("baby_hoglin"), b("bat"));   // v621: Nether: Central Portal huấn luyện Laborer + Grunt (như RoN)                      // giá theo phe ở MilTech (Peasant 75 / Slave 60 / Zombie Worker 50)
     public static final List<TrainRecipe> BARRACKS = List.of(
-            b("swordman"), b("ashigaru"), b("field_medic"),  // Human (v913: Rocket Soldier moved to the War Workshop)
-            b("axeman"), b("raider"), b("pillager"),            // Nomad (v789: Evoker ở Shaman Hut)
-            b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("stray_goat"), b("zoglin"));                                      // The Horde
+            b("swordman"), b("ashigaru"), b("field_medic"),  // Human (v913: Rocket Soldier moved to the War Workshop); v928: tier 1 -> 2, support last
+            b("raider"), b("axeman"), b("pillager"),            // Nomad (v789: Evoker ở Shaman Hut); v928: ordered by cost
+            b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("zoglin"), b("stray_goat"));                                      // The Horde (v928: ordered by cost)
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
     public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_grunt"), b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
             b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
     /** v818/v820: Keep-type building: the Horde Stronghold trains Bonecrack Crawler + Flittermass Swarm, the Villager Castle trains the Boomhand Gunner (Civ lists filter per faction); Illager Great Outpost trains nothing. */
-    public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"), b("war_bear"), b("nordic_troops"), b("ravager"));      // v907 Nordic Troops; v904: Illager Woodland Mansion trains the War Bear
+    public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"), b("nordic_troops"), b("ravager"), b("war_bear"));      // v928: by tier (Illager: Nordic Troops, Ravager, War Bear)      // v907 Nordic Troops; v904: Illager Woodland Mansion trains the War Bear
     /** v826: Fortress huấn luyện Gilded Tusker (Ballista của Nether); Military Portal giữ đúng bộ quân của RoN (+ Marksman của mod). */
     public static final List<TrainRecipe> FORTRESS = List.of(b("gilded_tusker"), b("lava_tank"));
     /** v815: RoN Witherborn (hero) at the Wither Shrine. */
     public static final List<TrainRecipe> WITHER_SHRINE = List.of(b("witherborn"));
-    public static final List<TrainRecipe> CRYPT = List.of(b("zombie_brute"), b("phantom"));
+    public static final List<TrainRecipe> CRYPT = List.of(b("phantom"), b("zombie_brute"));
     public static final List<TrainRecipe> WITCH_HUT = List.of(b("witch"));
     public static final List<TrainRecipe> SWAMP_NEST = List.of(b("slime"), b("spider"), b("cave_spider"));      // v770: Creeper chuyển sang Siege Workshop (Dungeon) của Horde, cùng Corpse Wagon
-    public static final List<TrainRecipe> STABLE = List.of(b("knight"), b("mounted_crossbowman"), b("llama"), b("camel_rider"));
+    public static final List<TrainRecipe> STABLE = List.of(b("llama"), b("knight"), b("mounted_crossbowman"), b("camel_rider"));      // v928: Villager Llama -> Cavalry, Illager Provoker -> Camel Rider
     public static final List<TrainRecipe> MARKET = List.of(
             new TrainRecipe("trade_cart", 0, 100, 50, 0, 500, 1));
     /** v789: Illager: Shaman Hut (University) huấn luyện Evoker (trước ở War Camp). RoN Evoker chưa có trong mod, Evoker là bản thay thế. */
-    public static final List<TrainRecipe> UNIVERSITY = List.of(b("evoker"), b("windcaller"), b("wizard"));
+    public static final List<TrainRecipe> UNIVERSITY = List.of(b("wizard"), b("windcaller"), b("evoker"));      // v928: by cost
     /** v817 (như RoN): Iron Golem không luyện ở Blacksmith nữa mà xây như công trình nhỏ (Building.IRON_GOLEM_BUILDING); Blacksmith chỉ nghiên cứu. */
     public static final List<TrainRecipe> BLACKSMITH = List.of();
-    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("battering_ram"), b("mangonel"), b("bombard_cannon"), b("rocket_soldier"), b("corpse_wagon"), b("creeper"), b("gyrodyne"), b("airship"));
+    public static final List<TrainRecipe> SIEGE_WORKSHOP = List.of(b("gyrodyne"), b("rocket_soldier"), b("bombard_cannon"), b("mangonel"), b("airship"), b("battering_ram"), b("creeper"), b("corpse_wagon"));      // v928: by tier inside each faction (Villager, Illager, Horde)
 
     /** Danh sách món của loại công trình (rỗng nếu không huấn luyện được). */
     public static List<TrainRecipe> forKind(AreaKind kind) {
