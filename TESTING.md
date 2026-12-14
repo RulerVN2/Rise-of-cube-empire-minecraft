@@ -4033,3 +4033,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
   - RoN tìm khối gần NGƯỜI nhất (mắt dân, tầm tăng dần), còn mod tìm quanh Work Area rồi mới tới gần người, nên dân đứng xa khu làm việc đi vòng qua cây gần để tới cây giữa khu. Nay dân đứng xa khu (> 6 block) tìm trong 8 block quanh mình trước.
   - `moveToSmart` dựng lại đường MỖI tick khi đường đã hết mà dân chưa tới tầm (tới khi bỏ khối sau 2 giây): nay chờ 6 tick giữa hai lần dựng (tương tự `getMinDistToRecalculateSqr` của RoN).
 - Chưa chắc nguyên nhân gốc của "khựng" ngoài hai điểm trên: cần log trong game nếu còn.
+
+## v925 — Illager Great Tent V2 (NOT SEEN IN GAME)
+- Thay `town_center_nomad` bằng Great Tent V2 (11x11x11, 397 khối, 4 cửa rộng 3 block, cờ quay Nam; khung vẫn 11x12x11 như v922 nên `VARIANT_FRAMES` không đổi). Chuyển bằng `import_ron36.convert(path, False)` (không có lớp đất đệm), thêm 1 khối blue_wool làm màu đội, ô lõi (5,0,5) để trống. File gốc: `tools/art_packs/ron36/Nomad/01_Great_Tent.schem`.
+- Tác giả pack nói chưa chạy thử AI trong mod: cần xem AI Illager ra / vào cửa Town Center được không.
