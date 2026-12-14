@@ -1,0 +1,32 @@
+﻿RISE OF CUBIC EMPIRE   /   12 CÔNG TRÌNH
+Minecraft Java 1.20.1 • WorldEdit Sponge Schematic v2 • DataVersion 3465
+
+Nếu đã dùng bộ 10 công trình trước, chỉ cần lấy hai tệp trong Horde/.
+Horde/07_Crypt.schem         9 × 8 × 9   312 block   Cửa Đông (+X)
+Horde/10_Blight_Forge.schem  8 × 8 × 7   203 block   Cửa Đông (+X)
+
+Nomad/     9 công trình Illager, gồm War Camp V2; cửa Nam (+Z). Không kèm Outpost.
+Villager/  War Workshop V5, cửa Đông (+X).
+Horde/     Crypt và Blight Forge. Giữ diện tích và hướng của hai mẫu trong bộ 36.
+           Đặt trực tiếp trên địa hình bằng phẳng, không chôn chân tường xuống đất.
+           Không cần lớp nền đất cũ. Mái và ống khói Blight Forge cao tối đa 8 block.
+
+ĐỐI CHIẾU TỶ LỆ (X × Y × Z)
+Mốc từ bảng đo 32 công trình Reign of Nether, mã nguồn 25c5082e.
+Crypt: Mausoleum 10 × 13 × 10, 364 block. Bản này thấp hơn, ít hơn 14,3% số block.
+Blight Forge: Blacksmith 10 × 8 × 8, 240 block. Bản này ít hơn 15,4% số block.
+Tất cả kích thước tính cả chi tiết ngoài cùng. Số block không tính không khí.
+
+CÁCH ĐẶT BẰNG WORLDEDIT
+Sao lưu file cũ trước khi thay. Chép file .schem cần dùng vào thư mục schematics.
+Đứng trên nền phẳng ở góc Tây Bắc của khu vực đặt nhà. Offset (0,0,0).
+Ví dụ:
+  //schem load 07_Crypt
+  //paste
+Thay tên ở lệnh đầu bằng 10_Blight_Forge để đặt lò rèn ở khu vực khác.
+Dùng //undo để hoàn tác. Với War Camp V2, giữ nắp gỗ trên ô lõi đóng.
+
+Preview/: ảnh minh họa dựng theo dữ liệu schematic, có góc RTS, mặt sau và ảnh so sánh.
+Kich_thuoc.csv: kích thước, số block, tọa độ lõi đếm từ 0, hướng cửa.
+Vat_lieu.csv: số lượng theo ID, gộp các trạng thái và hướng đặt.
+Các tệp đã được đọc và kiểm tra dữ liệu. Chưa chạy thử trong game.
