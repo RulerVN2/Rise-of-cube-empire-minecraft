@@ -4199,3 +4199,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v961
 - Bài đi ba lệnh: lính còn ở lệnh MOVE chỉ cần nhích >= 0.2 block (đông đúc / chậm), lính đã về IDLE phải tiến >= 1 block.
+
+## v962
+- Client: chọn đơn vị địch khi chuột phải / lệnh tấn công theo RoN (CursorClientEvents): tia chỉ cần cắt hộp chọn đơn vị, không bị khối công trình che, đơn vị ưu tiên hơn công trình.

@@ -1626,7 +1626,7 @@ public class CommandScreen extends Screen {
         }
         LivingEntity target = null;
         double best = Double.MAX_VALUE;
-        final boolean seeThrough = enemyBuildingAt(o, end, blockDist) != null;       // v958 (RoN: đơn vị ưu tiên hơn công trình): lính đứng sát / sau tường công trình địch vẫn nhắm được, không bị lệnh tấn công trượt sang công trình
+        final boolean seeThrough = true;       // v962 (RoN CursorClientEvents): tia chuột chỉ cần cắt hộp chọn của đơn vị, khối công trình KHÔNG che; đơn vị luôn ưu tiên hơn công trình
         for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
             boolean game = e instanceof Animal || e instanceof WildGameEntity;
             if (!(e instanceof Enemy) && !(e instanceof AoeUnitEntity) && !game || mine(e) || SELECTED.contains(e.getId())) continue;
@@ -2266,7 +2266,7 @@ public class CommandScreen extends Screen {
         if (a.equals("attack")) {
             LivingEntity target = null;
             double best = Double.MAX_VALUE;
-            final boolean seeThrough = enemyBuildingAt(o, end, blockDist) != null;       // v958: như trên
+            final boolean seeThrough = true;       // v962: như trên (RoN)
             for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
                 if (mine(e) || SELECTED.contains(e.getId())) continue;
                 var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
