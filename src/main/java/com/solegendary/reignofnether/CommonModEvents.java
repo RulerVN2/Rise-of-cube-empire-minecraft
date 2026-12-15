@@ -61,7 +61,6 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), RocketSoldierUnit.createAttributes().build());
         evt.put(EntityRegistrar.ASHIGARU_UNIT.get(), AshigaruUnit.createAttributes().build());
         evt.put(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnit.createAttributes().build());
-        evt.put(EntityRegistrar.AXEMAN_UNIT.get(), AxemanUnit.createAttributes().build());
         evt.put(EntityRegistrar.SWORDMAN_UNIT.get(), SwordmanUnit.createAttributes().build());
         evt.put(EntityRegistrar.RAIDER_UNIT.get(), RaiderUnit.createAttributes().build());
         evt.put(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerUnit.createAttributes().build());

@@ -24,7 +24,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class AshigaruProd extends ProductionItem implements IUnitProductionItem {
 
-    public final static String itemName = "Ashigaru";
+    public final static String itemName = "Musketeer";
     public final static ResourceCost cost = ResourceCosts.ASHIGARU;
 
     public AshigaruProd() {

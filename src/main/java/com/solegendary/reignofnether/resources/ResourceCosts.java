@@ -39,7 +39,6 @@ public class ResourceCosts {
     public static final ResourceCost ASHIGARU = new ResourceCost(ID, "ASHIGARU");
     public static final ResourceCost WINDCALLER = new ResourceCost(ID, "WINDCALLER");
     public static final ResourceCost VINDICATOR = new ResourceCost(ID, "VINDICATOR");
-    public static final ResourceCost AXEMAN = new ResourceCost(ID, "AXEMAN");
     public static final ResourceCost SWORDMAN = new ResourceCost(ID, "SWORDMAN");
     public static final ResourceCost RAIDER = new ResourceCost(ID, "RAIDER");
     public static final ResourceCost WITCH = new ResourceCost(ID, "WITCH");
@@ -261,7 +260,6 @@ public class ResourceCosts {
         ASHIGARU.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ASHIGARU);
         WINDCALLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WINDCALLER);
         VINDICATOR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.VINDICATOR);
-        AXEMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.AXEMAN);
         SWORDMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SWORDMAN);
         RAIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.RAIDER);
         WITCH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WITCH);

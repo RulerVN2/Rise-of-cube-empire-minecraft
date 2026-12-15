@@ -163,12 +163,6 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "vindicator_unit").toString()));
 
-    public static final RegistryObject<EntityType<AxemanUnit>> AXEMAN_UNIT = ENTITIES.register("axeman_unit",
-            () -> EntityType.Builder.of(AxemanUnit::new, MobCategory.CREATURE)
-                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
-                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
-                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "axeman_unit").toString()));
-
     public static final RegistryObject<EntityType<SwordmanUnit>> SWORDMAN_UNIT = ENTITIES.register("swordman_unit",
             () -> EntityType.Builder.of(SwordmanUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
@@ -527,7 +521,6 @@ public class EntityRegistrar {
             case ZombieVillagerProd.itemName -> EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get();
             case BatProd.itemName -> EntityRegistrar.BAT_UNIT.get();
             case VindicatorProd.itemName -> EntityRegistrar.VINDICATOR_UNIT.get();
-            case AxemanProd.itemName -> EntityRegistrar.AXEMAN_UNIT.get();
             case SwordmanProd.itemName -> EntityRegistrar.SWORDMAN_UNIT.get();
             case RaiderProd.itemName -> EntityRegistrar.RAIDER_UNIT.get();
             case PillagerProd.itemName -> EntityRegistrar.PILLAGER_UNIT.get();

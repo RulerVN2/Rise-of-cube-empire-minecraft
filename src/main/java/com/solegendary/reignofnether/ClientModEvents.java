@@ -129,7 +129,6 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), RocketSoldierUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), AshigaruUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.AXEMAN_UNIT.get(), AxemanUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), SwordmanUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.RAIDER_UNIT.get(), RaiderUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerRenderer::new);
