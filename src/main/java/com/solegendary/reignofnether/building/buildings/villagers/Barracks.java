@@ -40,6 +40,7 @@ public class Barracks extends ProductionBuilding {
         this.maxHealth = 150d;
 
         this.productions.add(ProductionItems.VINDICATOR, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RAIDER, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.PILLAGER, Keybindings.abilitySlot2);
     }
 
