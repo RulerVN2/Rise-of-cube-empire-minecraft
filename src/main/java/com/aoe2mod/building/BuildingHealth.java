@@ -357,17 +357,23 @@ public final class BuildingHealth {
     }
 
     /** Đòn nổ tại `pos` bán kính `radius`: làm giảm máu mọi công trình kẻ thù có hitbox chạm vùng đó. */
-    public static void damageAt(ServerLevel level, Vec3 pos, double radius, float amount, @Nullable UUID attackerOwner) {
-        damageAt(level, pos, radius, amount, attackerOwner, Hit.SIEGE);
+    public static boolean damageAt(ServerLevel level, Vec3 pos, double radius, float amount, @Nullable UUID attackerOwner) {
+        return damageAt(level, pos, radius, amount, attackerOwner, Hit.SIEGE);
     }
 
-    public static void damageAt(ServerLevel level, Vec3 pos, double radius, float amount, @Nullable UUID attackerOwner, Hit kind) {
+    /** Trả về true nếu đòn trúng ít nhất một công trình địch. v956: mảnh vỡ / vụ nổ bung ra đúng mặt công trình bị đạn trúng (trước đây luôn ở giữa công trình). */
+    public static boolean damageAt(ServerLevel level, Vec3 pos, double radius, float amount, @Nullable UUID attackerOwner, Hit kind) {
+        boolean any = false;
         for (OwnedBlockEntity be : AreaRegistry.all(level)) {
             if (!isBuilding(be) || !isEnemy(level, attackerOwner, be)) continue;
             AABB b = be.hitbox();
-            if (b != null && b.inflate(radius).contains(pos)) damage(level, be, amount, attackerOwner, null, kind);
+            if (b != null && b.inflate(radius).contains(pos)) { damage(level, be, amount, attackerOwner, pos, kind); any = true; }
         }
+        return any;
     }
+
+    /** v956: vụ nổ chắc chắn (không ngẫu nhiên) tại điểm đạn công thành trúng công trình. */
+    public static void siegeBlast(ServerLevel level, Vec3 p, float radius) { blast(level, p.x, p.y, p.z, radius, true); }
 
     /** Công trình sập: dọn mọi khối trong vùng chiếm (không rơi vật phẩm), hiệu ứng nổ, rồi xóa lõi (bỏ chỗ ở, gỡ hitbox). */
     public static void collapse(ServerLevel level, OwnedBlockEntity be) {

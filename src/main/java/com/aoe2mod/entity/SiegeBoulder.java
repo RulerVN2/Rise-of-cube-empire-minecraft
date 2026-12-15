@@ -204,7 +204,7 @@ public class SiegeBoulder extends Snowball {
             this.discard();
             return;
         }
-        BuildingHealth.damageAt(sl, p, cannon ? 1.2D : 1.0D, buildingDamage, ownerPlayer);
+        if (BuildingHealth.damageAt(sl, p, cannon ? 1.2D : 1.0D, buildingDamage, ownerPlayer)) BuildingHealth.siegeBlast(sl, p, cannon ? 2.0F : 2.4F);      // v956: trúng công trình thì luôn có nổ lớn tại điểm trúng (RoN)
         if (isRocket()) {                                                  // nổ nhỏ của tên lửa: chớp lửa, khói, tia lửa văng
             sl.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.2D, p.z, 1, 0.1D, 0.1D, 0.1D, 0.0D);
             sl.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.2D, p.z, 8, 0.25D, 0.2D, 0.25D, 0.05D);
