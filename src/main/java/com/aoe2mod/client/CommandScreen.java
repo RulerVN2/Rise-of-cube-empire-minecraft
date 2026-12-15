@@ -1737,6 +1737,7 @@ public class CommandScreen extends Screen {
     // ------------------------------------------------------------------ phím & di chuyển
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (rts() && CivKeys.OPEN_SANDBOX.matches(key, scan) && ClientMatch.sandbox()) { Minecraft.getInstance().setScreen(new SandboxScreen()); return true; }      // v950
         if (rts() && CivKeys.OPEN_LOBBY.matches(key, scan) && ClientMatch.known && !ClientMatch.inLobby()) { ClientMatch.openLobbyPeek(this); return true; }      // v748: F9 mở phòng chờ giữa trận
         if (rts() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // v863 (RoN): chat = Enter (T is an ability key), / = command
             Minecraft mc = Minecraft.getInstance();

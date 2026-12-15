@@ -364,6 +364,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     public void orderConsume(UUID t) {
+        resetBehaviours();                                        // v950 (RoN): lệnh mới huỷ việc cũ
         consumeTarget = t;
         consumeUntil = this.tickCount + 600;
         setTarget(null);
@@ -789,6 +790,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     public void orderGarrison(@Nullable BlockPos core, int ramId, int untilTick) {
+        if (core != null || ramId >= 0) resetBehaviours();      // v950 (RoN): lệnh vào đồn trú huỷ việc cũ (đi, lên xe, cưỡi...)
         this.garrisonCore = core;
         this.garrisonRam = ramId;
         this.garrisonUntil = untilTick;
@@ -856,6 +858,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     /** Lệnh lên xe: đi tới xe rồi lên khi đủ gần (tối đa 30 giây). */
     public void orderBoard(java.util.UUID wagon) {
+        resetBehaviours();
         boardTarget = wagon;
         boardUntil = this.tickCount + 600;
     }
@@ -1009,6 +1012,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     /** Lệnh cưỡi: đi tới con thú rồi leo lên khi trong 2 block (RoN MountGoal.RANGE), tối đa 30 giây. */
     public void orderMount(java.util.UUID mount) {
+        resetBehaviours();
         mountTarget = mount;
         mountUntil = this.tickCount + 600;
         setTarget(null);

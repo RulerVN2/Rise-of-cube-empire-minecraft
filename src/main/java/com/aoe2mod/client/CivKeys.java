@@ -30,6 +30,10 @@ public final class CivKeys {
     public static final KeyMapping OPEN_LOBBY = new KeyMapping("key.aoe2.lobby",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, "key.categories.aoe2");
 
+    /** v950: F10 mở bảng Sandbox (chỉ khi phòng chờ bật chế độ Sandbox). */
+    public static final KeyMapping OPEN_SANDBOX = new KeyMapping("key.aoe2.sandbox",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F10, "key.categories.aoe2");
+
     private CivKeys() {}
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -41,6 +45,7 @@ public final class CivKeys {
             event.register(OPEN_COMMAND_MODE);
             event.register(OPEN_DIPLOMACY);
             event.register(OPEN_LOBBY);
+            event.register(OPEN_SANDBOX);
         }
     }
 
@@ -63,6 +68,10 @@ public final class CivKeys {
                 if (mc.player == null || mc.screen != null || !ClientMatch.known) continue;
                 if (ClientMatch.inLobby()) mc.setScreen(new LobbyScreen());
                 else ClientMatch.openLobbyPeek(null);
+            }
+            while (OPEN_SANDBOX.consumeClick()) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null && mc.screen == null && ClientMatch.sandbox()) mc.setScreen(new SandboxScreen());
             }
             while (OPEN_COMMAND_MODE.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();

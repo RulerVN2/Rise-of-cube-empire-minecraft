@@ -38,7 +38,7 @@ public class MonkHealGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (monk.getTarget() != null || monk.getOwnerUUID().isEmpty()) return false;
+        if (monk.getTarget() != null || monk.getOwnerUUID().isEmpty() || monk.getCommand() == com.aoe2mod.unit.UnitCommand.MOVE) return false;      // v950: lệnh đi thắng việc tự chữa
         if (++scan < 10) return false;
         scan = 0;
         List<LivingEntity> near = monk.level().getEntitiesOfClass(LivingEntity.class, monk.getBoundingBox().inflate(16.0D),
@@ -49,7 +49,7 @@ public class MonkHealGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return patient != null && wounded(patient) && monk.getTarget() == null && monk.distanceToSqr(patient) < 24 * 24;
+        return patient != null && wounded(patient) && monk.getTarget() == null && monk.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE && monk.distanceToSqr(patient) < 24 * 24;
     }
 
     @Override public void stop() { patient = null; monk.getNavigation().stop(); }

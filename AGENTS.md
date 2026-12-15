@@ -19,7 +19,7 @@ Dự án: Forge 1.20.1 mod "Rise of Cubic Empire" (mod id `aoe2`, hiển thị "
 
 ## Kiểm thử
 - Không chạy được game hay Gradle cục bộ trong môi trường AI: CI là nơi kiểm tra duy nhất.
-- Thành công = CI báo "All 220 required tests passed" (mod chính) và "All 6 required tests passed" (mod vũ khí).
+- Thành công = CI báo "All 221 required tests passed" (mod chính) và "All 6 required tests passed" (mod vũ khí).
 - Test hay chập chờn (chạy lại là qua, không phải lỗi): `cavalryBeatsPillager`, `aiPlaysHorde`, `aiPlaysNether`, `detourCavalryGap2`, `pathcavalrygap4`, `lavaTankRules`, `netherZoneRestoresGround`, `nordictroopsrealticks`, `nordictroopsobeysmove`, `mountbuttonautofind`, `latencyMoveWhileFighting`. Chỉ coi là chập chờn nếu nằm trong danh sách và qua khi chạy lại.
 - Mỗi thay đổi thêm một mục vào `TESTING.md`, tăng số BUILD (hiện v939).
 - `python3 tools/sync_weapons_mod.py --check` phải xanh. Nếu lỗi thời: chạy `python3 tools/sync_weapons_mod.py`, kiểm tra lại, commit các file `weapons-mod/`. Sau khi chạy công cụ: `git checkout -- tools/__pycache__`.

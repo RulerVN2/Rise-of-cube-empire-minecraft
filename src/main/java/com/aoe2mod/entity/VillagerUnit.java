@@ -327,7 +327,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         this.garrisonCore = core;
         this.garrisonRam = ramId;
         this.garrisonUntil = untilTick;
-        if (core != null || ramId >= 0) { setWorkSite(null); setBuildSite(null); getNavigation().stop(); }
+        if (core != null || ramId >= 0) { setWorkSite(null); setBuildSite(null); setRepairTarget(null); buildQueue.clear(); manualMove = false; getNavigation().stop(); }      // v950 (RoN WorkerUnit.resetBehaviours)
         else getNavigation().stop();
     }
 

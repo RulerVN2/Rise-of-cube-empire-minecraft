@@ -4159,3 +4159,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Nguyên nhân: lệnh đi chỉ xoá mục tiêu và đích; lệnh vào đồn trú (60 giây, mục tiêu ưu tiên 0), lên xe, cưỡi, ăn Slime, đặt thuốc nổ vẫn còn sống ngầm và chiếm quyền điều khiển.
 - Sửa như RoN `Unit.resetBehaviours`: `AoeUnitEntity.resetBehaviours()` huỷ hết; mọi lệnh từ bảng lệnh (trừ đổi thế trận) gọi nó trước, `moveTo` cũng gọi.
 - Test mới `moveCancelsGarrisonOrder` (220 test).
+
+## v950 — Lệnh di chuyển đối chiếu RoN + bảng Sandbox
+- Mọi lệnh có chủ đích (đồn trú, lên xe, cưỡi, ăn Slime, đi) đều gọi `resetBehaviours()` trước khi nhận việc mới (RoN `Unit.resetBehaviours`); lính dân làng huỷ thêm sửa chữa, hàng đợi xây, đi thủ công. Monk không tự chữa khi đang có lệnh đi.
+- Test mới `newOrderCancelsOldOnes` (221 test).
+- Sandbox: phím F10 (hoặc trong bảng lệnh) mở bảng chọn lính / công trình, chọn ô người chơi (S), số lượng (C), Tab đổi tab; bấm một dòng để gọi.
+  Cần thử trong game: bật Sandbox ở phòng chờ, vào trận, F10.

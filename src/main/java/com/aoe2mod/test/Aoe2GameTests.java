@@ -2642,6 +2642,22 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
+    @GameTest(template = EMPTY)
+    public static void newOrderCancelsOldOnes(GameTestHelper h) {
+        var u = soldier(h, 1, 2, 2);
+        u.orderMove(h.absolutePos(new BlockPos(12, 1, 3)));
+        u.orderGarrison(h.absolutePos(new BlockPos(10, 1, 10)), -1, u.tickCount + 1200);
+        h.assertTrue(u.getRally() == null, "a garrison order must cancel the move destination");
+        u.orderMove(h.absolutePos(new BlockPos(12, 1, 3)));
+        u.attackMove = true;
+        u.orderMount(java.util.UUID.randomUUID());
+        h.assertTrue(!u.attackMove && u.getRally() == null && u.getCommand() == com.aoe2mod.unit.UnitCommand.HOLD, "a mount order must cancel attack-move and the move");
+        u.orderMove(h.absolutePos(new BlockPos(5, 1, 5)));
+        h.assertTrue(!u.isMounting(), "a move order must cancel the pending mount order");
+        h.succeed();
+    }
+
     /** v949 (RoN resetBehaviours): lệnh đi huỷ lệnh đồn trú còn treo, nếu không lính bị mục tiêu ưu tiên 0 giữ lại và không nghe lệnh. */
     @GameTest(template = EMPTY)
     public static void moveCancelsGarrisonOrder(GameTestHelper h) {
