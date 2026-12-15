@@ -855,6 +855,8 @@
     "buildings.reignofnether.arcane_tower.tooltip2": "Requires a Barracks.",
     "buildings.reignofnether.barracks": "Barracks",
     "buildings.reignofnether.barracks.tooltip1": "A training ground for Pillagers and Vindicators",
+    "buildings.reignofnether.stable": "Stable",
+    "buildings.reignofnether.stable.tooltip1": "A stable that trains Ravagers. Requires a Town Centre.",
     "buildings.reignofnether.blacksmith": "Blacksmith",
     "buildings.reignofnether.blacksmith.superior": "Superior Blacksmith",
     "buildings.reignofnether.blacksmith.tooltip1": "A smithy to forge military upgrades and iron golems.",

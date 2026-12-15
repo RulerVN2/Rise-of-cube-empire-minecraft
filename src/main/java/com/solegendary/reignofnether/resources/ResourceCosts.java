@@ -103,6 +103,7 @@ public class ResourceCosts {
     public static final ResourceCost VILLAGER_HOUSE = new ResourceCost(ID, "VILLAGER_HOUSE");
     public static final ResourceCost WHEAT_FARM = new ResourceCost(ID, "WHEAT_FARM");
     public static final ResourceCost BARRACKS = new ResourceCost(ID, "BARRACKS");
+    public static final ResourceCost STABLE = new ResourceCost(ID, "STABLE");
     public static final ResourceCost BLACKSMITH = new ResourceCost(ID, "BLACKSMITH");
     public static final ResourceCost WITCH_HUT = new ResourceCost(ID, "WITCH_HUT");
     public static final ResourceCost ARCANE_TOWER = new ResourceCost(ID, "ARCANE_TOWER");
@@ -323,6 +324,7 @@ public class ResourceCosts {
         VILLAGER_HOUSE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.VILLAGER_HOUSE);
         WHEAT_FARM.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WHEAT_FARM);
         BARRACKS.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BARRACKS);
+        STABLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.STABLE);
         BLACKSMITH.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BLACKSMITH);
         WITCH_HUT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WITCH_HUT);
         ARCANE_TOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.ARCANE_TOWER);
