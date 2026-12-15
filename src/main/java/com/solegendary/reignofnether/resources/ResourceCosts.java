@@ -35,8 +35,12 @@ public class ResourceCosts {
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
     public static final ResourceCost IRON_GOLEM = new ResourceCost(ID, "IRON_GOLEM");
     public static final ResourceCost PILLAGER = new ResourceCost(ID, "PILLAGER");
+    public static final ResourceCost ROCKET_SOLDIER = new ResourceCost(ID, "ROCKET_SOLDIER");
+    public static final ResourceCost ASHIGARU = new ResourceCost(ID, "ASHIGARU");
     public static final ResourceCost WINDCALLER = new ResourceCost(ID, "WINDCALLER");
     public static final ResourceCost VINDICATOR = new ResourceCost(ID, "VINDICATOR");
+    public static final ResourceCost AXEMAN = new ResourceCost(ID, "AXEMAN");
+    public static final ResourceCost SWORDMAN = new ResourceCost(ID, "SWORDMAN");
     public static final ResourceCost RAIDER = new ResourceCost(ID, "RAIDER");
     public static final ResourceCost WITCH = new ResourceCost(ID, "WITCH");
     public static final ResourceCost EVOKER = new ResourceCost(ID, "EVOKER");
@@ -252,8 +256,12 @@ public class ResourceCosts {
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
         IRON_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.IRON_GOLEM);
         PILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PILLAGER);
+        ROCKET_SOLDIER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ROCKET_SOLDIER);
+        ASHIGARU.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ASHIGARU);
         WINDCALLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WINDCALLER);
         VINDICATOR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.VINDICATOR);
+        AXEMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.AXEMAN);
+        SWORDMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SWORDMAN);
         RAIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.RAIDER);
         WITCH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WITCH);
         EVOKER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.EVOKER);

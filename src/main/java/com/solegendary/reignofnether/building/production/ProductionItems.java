@@ -35,8 +35,12 @@ public class ProductionItems {
     public static final ZombieVillagerProd ZOMBIE_VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_villager"), new ZombieVillagerProd());
     public static final BatProd BAT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bat"), new BatProd());
     public static final VindicatorProd VINDICATOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "vindicator"), new VindicatorProd());
+    public static final AxemanProd AXEMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "axeman"), new AxemanProd());
+    public static final SwordmanProd SWORDMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "swordman"), new SwordmanProd());
     public static final RaiderProd RAIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "raider"), new RaiderProd());
     public static final PillagerProd PILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "pillager"), new PillagerProd());
+    public static final RocketSoldierProd ROCKET_SOLDIER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "rocket_soldier"), new RocketSoldierProd());
+    public static final AshigaruProd ASHIGARU = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ashigaru"), new AshigaruProd());
     public static final IronGolemProd IRON_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "iron_golem"), new IronGolemProd());
     public static final WitchProd WITCH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch"), new WitchProd());
     public static final EvokerProd EVOKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker"), new EvokerProd());
@@ -158,8 +162,12 @@ public class ProductionItems {
         ZOMBIE_VILLAGER,
         BAT,
         VINDICATOR,
+        AXEMAN,
+        SWORDMAN,
         RAIDER,
         PILLAGER,
+        ROCKET_SOLDIER,
+        ASHIGARU,
         IRON_GOLEM,
         WITCH,
         EVOKER,

@@ -94,8 +94,12 @@ public class Factions {
 		registerScoutEntity(VILLAGERS, EntityRegistrar.SCOUT_DOG_UNIT.get(), ProductionItems.SCOUT_DOG);
 		registerEntity(VILLAGERS, EntityRegistrar.SCOUT_CAT_UNIT.get(), ProductionItems.SCOUT_CAT);
 		registerEntity(VILLAGERS, EntityRegistrar.VINDICATOR_UNIT.get(), ProductionItems.VINDICATOR);
+		registerEntity(VILLAGERS, EntityRegistrar.AXEMAN_UNIT.get(), ProductionItems.AXEMAN);
+		registerEntity(VILLAGERS, EntityRegistrar.SWORDMAN_UNIT.get(), ProductionItems.SWORDMAN);
 		registerEntity(VILLAGERS, EntityRegistrar.RAIDER_UNIT.get(), ProductionItems.RAIDER);
 		registerEntity(VILLAGERS, EntityRegistrar.PILLAGER_UNIT.get(), ProductionItems.PILLAGER);
+		registerEntity(VILLAGERS, EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), ProductionItems.ROCKET_SOLDIER);
+		registerEntity(VILLAGERS, EntityRegistrar.ASHIGARU_UNIT.get(), ProductionItems.ASHIGARU);
 		registerEntity(VILLAGERS, EntityRegistrar.IRON_GOLEM_UNIT.get(), ProductionItems.IRON_GOLEM);
 		registerEntity(VILLAGERS, EntityRegistrar.WITCH_UNIT.get(), ProductionItems.WITCH);
 		registerEntity(VILLAGERS, EntityRegistrar.EVOKER_UNIT.get(), ProductionItems.EVOKER);

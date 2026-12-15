@@ -44,8 +44,12 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.MILITIA.define(BUILDER);
         UnitCosts.IRON_GOLEM.define(BUILDER);
         UnitCosts.PILLAGER.define(BUILDER);
+        UnitCosts.ROCKET_SOLDIER.define(BUILDER);
+        UnitCosts.ASHIGARU.define(BUILDER);
         UnitCosts.WINDCALLER.define(BUILDER);
         UnitCosts.VINDICATOR.define(BUILDER);
+        UnitCosts.AXEMAN.define(BUILDER);
+        UnitCosts.SWORDMAN.define(BUILDER);
         UnitCosts.RAIDER.define(BUILDER);
         UnitCosts.WITCH.define(BUILDER);
         UnitCosts.EVOKER.define(BUILDER);
@@ -231,8 +235,12 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
+        public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(115,80,0,30,3, ResourceCosts.ROCKET_SOLDIER, "RocketSoldier Config");
+        public static final ResourceCostConfigEntry ASHIGARU = ResourceCostConfigEntry.Unit(140,45,0,26,3, ResourceCosts.ASHIGARU, "Ashigaru Config");
         public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
         public static final ResourceCostConfigEntry VINDICATOR = ResourceCostConfigEntry.Unit(160,0,0,32,3, ResourceCosts.VINDICATOR, "Vindicator Config");
+        public static final ResourceCostConfigEntry AXEMAN = ResourceCostConfigEntry.Unit(85,20,0,24,2, ResourceCosts.AXEMAN, "Axeman Config");
+        public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(100,20,0,20,2, ResourceCosts.SWORDMAN, "Swordman Config");
         public static final ResourceCostConfigEntry RAIDER = ResourceCostConfigEntry.Unit(120,0,0,30,2, ResourceCosts.RAIDER, "Raider Config");
         public static final ResourceCostConfigEntry WITCH = ResourceCostConfigEntry.Unit(90,90,90,35,3, ResourceCosts.WITCH, "Witch Config");
         public static final ResourceCostConfigEntry EVOKER = ResourceCostConfigEntry.Unit(140,0,120,35,3, ResourceCosts.EVOKER, "Evoker Config");

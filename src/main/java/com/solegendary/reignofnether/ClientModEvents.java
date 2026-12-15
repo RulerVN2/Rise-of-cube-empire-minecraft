@@ -126,7 +126,11 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ZombieVillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.BAT_UNIT.get(), BatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.PILLAGER_UNIT.get(), PillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), RocketSoldierUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), AshigaruUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.AXEMAN_UNIT.get(), AxemanUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), SwordmanUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.RAIDER_UNIT.get(), RaiderUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.IRON_GOLEM_UNIT.get(), IronGolemRenderer::new);
