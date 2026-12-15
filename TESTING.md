@@ -4123,3 +4123,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Military Portal: Grunt, Headhunter, Brute luyện ngay (T1). Marksman và Marauder cần Bastion; Hoglin cần Hoglin Stable; Blaze cần Flame Spire; Magma Cube cần Basalt Springs; Ghast cần Fortress (+ tech Ghast Summoning); Wither Skeleton cần Wither Shrine (+ tech Wither Rites).
 - Danh sách xếp theo tier; Wither Skeleton chuyển T2 -> T3. AI Nether xây thêm Bastion (mọi mức) và Basalt Springs (chỉ AI khó).
 - Test mới: `netherNeedsBuildings` (tổng 217 test mod chính).
+
+## v942 — Nether: công trình cần công trình (cơ chế `Techs.requiredBuilding` / `extraBuildings` có từ trước)
+- Military Portal -> Bastion, Hoglin Stable; Bastion -> Wither Shrine, Basalt Springs; Hoglin Stable -> Flame Spire; Fortress cần Flame Spire và Bastion.
+- Test mới: `netherBuildingChain` (tổng 218 test mod chính).

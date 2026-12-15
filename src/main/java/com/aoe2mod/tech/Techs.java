@@ -210,6 +210,10 @@ public final class Techs {
             case STABLE, CRYPT, SWAMP_NEST -> AreaKind.BARRACKS;
             case MARKET -> AreaKind.MILL;
             case SIEGE_WORKSHOP, IRON_GOLEM -> AreaKind.BLACKSMITH;
+            case BASTION, HOGLIN_STABLE -> AreaKind.PORTAL_MILITARY;    // v941: chuỗi Nether theo RoN (Military Portal thay Portal Basic): Bastion và Hoglin Stable cần Military Portal
+            case WITHER_SHRINE, BASALT_SPRINGS -> AreaKind.BASTION;    // Wither Shrine và Basalt Springs cần Bastion
+            case FLAME_SPIRE -> AreaKind.HOGLIN_STABLE;                // Flame Spire cần Hoglin Stable
+            case FORTRESS -> AreaKind.FLAME_SPIRE;                     // Fortress cần Flame Spire (+ Bastion, xem extraBuildings)
             case KEEP -> AreaKind.UNIVERSITY;                       // v838: The Horde Stronghold needs a finished Laboratory (RoN asks for 3 of Laboratory / Spider Lair / Dungeon / Slime Pit)
             default -> null;
         };
@@ -218,6 +222,7 @@ public final class Techs {
     /** v890: công trình phụ cũng phải có (ngoài requiredBuilding), theo civ. Castle của Villager (RoN: Witch Hut + Blacksmith + Arcane Tower; mod: Witch Hut chỉ có ở Horde nên dùng Barracks + Blacksmith + University). */
     public static java.util.List<AreaKind> extraBuildings(AreaKind k, String civ) {
         if (k == AreaKind.KEEP && ("human".equals(civ) || "nomad".equals(civ))) return java.util.List.of(AreaKind.BARRACKS, AreaKind.BLACKSMITH);
+        if (k == AreaKind.FORTRESS) return java.util.List.of(AreaKind.BASTION);                 // v941: RoN cần Basalt Springs hoặc Wither Shrine, cả hai đều cần Bastion
         return java.util.List.of();
     }
 

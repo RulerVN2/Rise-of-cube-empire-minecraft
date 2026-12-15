@@ -2616,6 +2616,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v941: chuỗi công trình Nether (theo RoN): Military Portal -> Bastion / Hoglin Stable; Bastion -> Wither Shrine / Basalt Springs; Hoglin Stable -> Flame Spire; Fortress cần Flame Spire và Bastion. */
+    @GameTest(template = EMPTY)
+    public static void netherBuildingChain(GameTestHelper h) {
+        h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.BASTION) == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY
+                && com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.HOGLIN_STABLE) == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY, "Bastion and Hoglin Stable need a Military Portal");
+        h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.WITHER_SHRINE) == com.aoe2mod.economy.AreaKind.BASTION
+                && com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.BASALT_SPRINGS) == com.aoe2mod.economy.AreaKind.BASTION, "Wither Shrine and Basalt Springs need a Bastion");
+        h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.FLAME_SPIRE) == com.aoe2mod.economy.AreaKind.HOGLIN_STABLE, "Flame Spire needs a Hoglin Stable");
+        h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.FORTRESS) == com.aoe2mod.economy.AreaKind.FLAME_SPIRE
+                && com.aoe2mod.tech.Techs.extraBuildings(com.aoe2mod.economy.AreaKind.FORTRESS, "nether").contains(com.aoe2mod.economy.AreaKind.BASTION), "Fortress needs Flame Spire and Bastion");
+        h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.PORTAL_MILITARY) == null, "Military Portal needs nothing");
+        h.succeed();
+    }
+
     /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
     @GameTest(template = EMPTY)
     public static void rangedNeedsBlacksmith(GameTestHelper h) {
