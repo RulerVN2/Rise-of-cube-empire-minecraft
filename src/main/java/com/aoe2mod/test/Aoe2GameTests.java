@@ -2748,6 +2748,75 @@ public class Aoe2GameTests {
                     us.add(u);
                 }
             });
+            final double[] from = new double[per];
+            for (int leg = 0; leg < 3; leg++) {
+                final int lg = leg;
+                final int x = leg % 2 == 0 ? 20 : 2;
+                h.runAfterDelay((long) g * win + 10 + leg * 170L, () -> { for (int i = 0; i < us.size(); i++) { from[i] = Math.abs(us.get(i).getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5)); us.get(i).orderMove(h.absolutePos(new BlockPos(x, 1, 2 + i * 2))); } });
+                final long chk = (long) g * win + 10 + leg * 170L + 50;
+                h.runAfterDelay(chk, () -> {                                       // 50 tick sau lệnh: phải đã tiến gần đích >= 2.5 block (không đợi tới nơi: lính AGGRESSIVE tới nơi sẽ đi đuổi địch)
+                    for (int i = 0; i < us.size(); i++) {
+                        var u = us.get(i);
+                        double now = Math.abs(u.getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5));
+                        if (from[i] - now < 2.5D) bad.append(u.getUnit().id).append("@leg").append(lg).append("[moved=").append(String.format("%.1f", from[i] - now)).append(" cmd=").append(u.getCommand()).append(" rally=").append(u.getRally()).append(" tgt=").append(u.getTarget() == null ? "-" : u.getTarget().getType().toShortString()).append(" navDone=").append(u.getNavigation().isDone()).append(" stun=").append(u.isStunned()).append("] ");
+                    }
+                });
+            }
+            h.runAfterDelay((long) (g + 1) * win - 2, () -> {
+                for (var pr : pairs) {
+                    if (pr[1].getHealth() >= 1999.0F) bad.append(pr[0].getUnit().id).append(' ');
+                    pr[0].discard();
+                    pr[1].discard();
+                }
+            });
+        }
+        h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("siege weapons that never damaged their target: " + bad); else h.succeed(); });
+    }
+
+    /** v955: "Attack on the ground" cho vũ khí công thành: bắn xuống điểm đã bấm, không đi tới điểm đó. */
+    @GameTest(template = EMPTY, timeoutTicks = 500)
+    public static void siegeAttackGround(GameTestHelper h) {
+        floor(h);
+        var cat = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("mounted_catapult")).get(), new BlockPos(3, 1, 3));
+        cat.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        cat.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        var foe = soldier(h, 2, 3, 3 + 14);
+        foe.setNoAi(true);
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000.0D);
+        foe.setHealth(2000.0F);
+        cat.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
+        cat.groundTarget = h.absolutePos(new BlockPos(3, 0, 3 + 14));
+        double[] y0 = {cat.getZ()};
+        h.succeedWhen(() -> {
+            h.assertTrue(foe.getHealth() < 1999.0F, "the siege weapon never fired at the ground point");
+            h.assertTrue(cat.getZ() - y0[0] < 8.0D, "the siege weapon walked to the point instead of firing from range");
+        });
+    }
+
+    /** v957: MỌI đơn vị đi bộ nhận được ba lệnh đi liên tiếp (qua lại sàn thử) mà không đứng yên giữa chừng. */
+    @GameTest(template = EMPTY, timeoutTicks = 6200, batch = "everymove")
+    public static void everyUnitObeysThreeMoves(GameTestHelper h) {
+        floor(h);
+        java.util.List<com.aoe2mod.unit.UnitType> list = new java.util.ArrayList<>();
+        for (var t : com.aoe2mod.unit.UnitType.values()) {
+            if (t.id.isEmpty() || t.tags.contains("ship") || t.tags.contains("ship_transport") || t.tags.contains("siege_wagon") || t.id.startsWith("slime_")
+                    || t.id.equals("airship") || t.id.equals("gyrodyne") || t.tags.contains("air") || t.tags.contains("flying")) continue;
+            list.add(t);
+        }
+        final int per = 10, win = 560;
+        int groups = (list.size() + per - 1) / per;
+        StringBuilder bad = new StringBuilder();
+        for (int g = 0; g < groups; g++) {
+            final int gi = g;
+            java.util.List<com.aoe2mod.entity.AoeUnitEntity> us = new java.util.ArrayList<>();
+            h.runAfterDelay((long) g * win + 1, () -> {
+                for (int k = 0; k < per && gi * per + k < list.size(); k++) {
+                    var u = h.spawn(ModEntities.UNITS.get(list.get(gi * per + k)).get(), new BlockPos(2, 1, 2 + k * 2));
+                    u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+                    u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+                    us.add(u);
+                }
+            });
             for (int leg = 0; leg < 3; leg++) {
                 final int lg = leg;
                 final int x = leg % 2 == 0 ? 20 : 2;

@@ -4190,3 +4190,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v958 — chuột phải đơn vị sát công trình + chẩn đoán lệnh đi thứ hai
 - Client: đơn vị địch đứng sát / sau công trình địch vẫn được nhắm bằng chuột phải và lệnh "tấn công" (trước đây tia bị khối công trình chặn nên lệnh trượt sang công trình).
 - Test `everyUnitObeysThreeMoves` in thêm trạng thái (lệnh, đích, mục tiêu, nav) của từng đơn vị đứng yên: CI v957 cho thấy đơn vị tầm xa (cả Boomhand Gunner) không nghe lệnh đi thứ hai.
+
+## v959
+- `everyUnitObeysThreeMoves` đo tiến độ 50 tick sau mỗi lệnh (>= 2.5 block) thay vì chờ tới đích: lính AGGRESSIVE tới nơi sẽ đuổi địch lạc (CI v958 cho thấy đuổi một gyrodyne), không phải lỗi lệnh.
