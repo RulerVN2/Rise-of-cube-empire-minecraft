@@ -2642,6 +2642,23 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v951: Mounted Catapult phải thật sự bắn: có đạn đá bay ra khi có địch trong tầm. */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void mountedCatapultFires(GameTestHelper h) {
+        floor(h);
+        var cat = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("mounted_catapult")).get(), new BlockPos(3, 1, 3));
+        cat.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        var foe = soldier(h, 2, 3, 3 + 14);
+        foe.setNoAi(true);
+        boolean[] seen = {false};
+        h.onEachTick(() -> {
+            if (cat.getTarget() != foe) cat.setTarget(foe);
+            if (!h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.SiegeBoulder.class, cat.getBoundingBox().inflate(40.0D)).isEmpty()) seen[0] = true;
+            if (seen[0]) h.succeed();
+        });
+        h.runAfterDelay(380, () -> { if (!seen[0]) h.fail("Mounted Catapult never fired a boulder (target " + cat.getTarget() + ", cmd " + cat.getCommand() + ", hp foe " + foe.getHealth() + ")"); });
+    }
+
     /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
     @GameTest(template = EMPTY)
     public static void newOrderCancelsOldOnes(GameTestHelper h) {
