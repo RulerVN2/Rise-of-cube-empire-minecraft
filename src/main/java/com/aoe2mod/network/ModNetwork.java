@@ -275,6 +275,8 @@ public final class ModNetwork {
         public static final int CONSUME = 45;
         /** v863: RoN Attack on the ground = attack-move: walk to pos but fight every enemy met on the way. */
         public static final int ATTACK_MOVE = 46;
+        /** v932: RoN Attack Ground: lính bắn xa bắn xuống điểm đất (pos). */
+        public static final int ATTACK_GROUND = 48;
         private static final int MAX_UNITS = 150;
 
         static void encode(GroupOrder m, FriendlyByteBuf buf) {
@@ -526,6 +528,18 @@ public final class ModNetwork {
                         t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);   // không bị kéo về chủ / đứng yên: đuổi theo mục tiêu
                         t.setSiegeTarget(null);
                         t.setTarget(target);
+                    }
+                } else if (m.action == ATTACK_GROUND) {
+                    int n = units.size(), idx = 0;
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) {
+                        if (t.getUnit().isRanged() && !t.getUnit().isSiege()) {
+                            t.setRally(null);
+                            t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
+                            t.setSiegeTarget(null);
+                            t.setTarget(null);
+                            t.groundTarget = m.pos;
+                        } else moveTo(t, m.pos, idx, n);
+                        idx++;
                     }
                 } else if (m.action == ATTACK_MOVE) {
                     int n = units.size() + villagers.size(), idx = 0;

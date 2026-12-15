@@ -59,7 +59,7 @@ public class UnitRangedAttackGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity t = unit.getTarget();
-        return t != null && t.isAlive();
+        return (t != null && t.isAlive()) || (unit.groundTarget != null && groundOk());
     }
 
     @Override public boolean canContinueToUse() { return canUse(); }
@@ -78,7 +78,7 @@ public class UnitRangedAttackGoal extends Goal {
     @Override
     public void tick() {
         LivingEntity target = unit.getTarget();
-        if (target == null) return;
+        if (target == null) { groundTick(); return; }
         if (unit.isStunned()) return;                                     // v904: bị War Bear làm choáng
         boolean shotgun = shotgun();
         float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
@@ -133,6 +133,37 @@ public class UnitRangedAttackGoal extends Goal {
             cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())
                     * (unit.getUnit().tags.contains("mage") && (unit.ownerHasTech("vigor") || unit.ownerHasTech("arcane_focus")) ? 0.75D : 1.0D)
                     / (com.aoe2mod.ability.UnitAbilities.bloodlusting(unit) ? com.aoe2mod.ability.UnitAbilities.BLOODLUST_ATTACK_SPEED : 1.0D)));      // v810 Vigor, v815 Bloodlust
+        }
+    }
+
+    /** Kiểu đạn thường mới bắn xuống đất được (không phải phép / khạc / súng phun lửa / chùm đạn). */
+    private boolean groundOk() {
+        return !type.id.equals("evoker") && type.style != UnitType.Style.SPIT && type.style != UnitType.Style.MAGIC && !flame() && !shotgun();
+    }
+
+    /**
+     * v932 (RoN RangedAttackGroundGoal): có điểm đất được chỉ định và không có mục tiêu sống thì tiến tới tầm bắn rồi bắn xuống điểm đó theo nhịp đánh;
+     * gặp địch thì đánh địch trước (mục tiêu sống ưu tiên), xong quay lại bắn đất. Lệnh khác (đi, đánh, dừng) huỷ điểm đất ở setCommand.
+     */
+    private void groundTick() {
+        net.minecraft.core.BlockPos g = unit.groundTarget;
+        if (g == null || unit.isStunned() || !groundOk()) return;
+        Vec3 aim = Vec3.atCenterOf(g);
+        unit.getLookControl().setLookAt(aim.x, aim.y, aim.z, 30.0F, 30.0F);
+        float range = com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
+        double dist = Math.sqrt(unit.distanceToSqr(aim.x, aim.y, aim.z));
+        if (dist > range - 1.0D) {
+            if (unit.getCommand() != UnitCommand.HOLD && (--chaseRecalc <= 0 || unit.getNavigation().isDone())) {
+                chaseRecalc = 5;
+                unit.getNavigation().moveTo(aim.x, aim.y, aim.z, 1.0D);
+            }
+        } else {
+            chaseRecalc = 0;
+            unit.getNavigation().stop();
+        }
+        if (--cooldown <= 0 && dist <= range) {
+            shootOne(null, aim, 0);
+            cooldown = Math.max(5, (int) Math.round(com.aoe2mod.unit.Balance.interval(type) / (1.0D + unit.getCivRate())));
         }
     }
 
@@ -220,9 +251,13 @@ public class UnitRangedAttackGoal extends Goal {
         if (ok) unit.level().addFreshEntity(new net.minecraft.world.entity.projectile.EvokerFangs(unit.level(), x, bp.getY() + off, z, yaw, delay, unit));
     }
 
-    private void shootOne(LivingEntity target, int n) {
-        if (type.id.equals("evoker")) { castFangs(target); return; }
-        if (type.style == UnitType.Style.SPIT) { shootSpit(target); return; }      // v679: Llama khạc nhổ
+    private void shootOne(LivingEntity target, int n) { shootOne(target, null, n); }
+
+    /** aim != null: bắn xuống một điểm trên mặt đất (RoN Attack Ground), chỉ cho kiểu đạn thường (cung, nỏ, lao, súng). */
+    private void shootOne(LivingEntity target, Vec3 aim, int n) {
+        if (aim == null && type.id.equals("evoker")) { castFangs(target); return; }
+        if (aim == null && type.style == UnitType.Style.SPIT) { shootSpit(target); return; }
+        double tx = aim != null ? aim.x : target.getX(), ty = aim != null ? aim.y : target.getEyeY(), tz = aim != null ? aim.z : target.getZ();      // v679: Llama khạc nhổ
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {
             Item javelin = ForgeRegistries.ITEMS.getValue(type.weapon.contains(":") ? new ResourceLocation(type.weapon) : new ResourceLocation(Aoe2Mod.MODID, type.weapon));      // v743: vũ khí có thể là vật phẩm vanilla (Headhunter: đinh ba)
@@ -245,9 +280,9 @@ public class UnitRangedAttackGoal extends Goal {
         proj.pickup = AbstractArrow.Pickup.DISALLOWED;
         if (type.id.equals("wizard")) proj.setSecondsOnFire(5);                         // v796: Wizard bắn quả cầu lửa: mục tiêu trúng đòn bị đốt
         else if (type.style == UnitType.Style.MAGIC) proj.setCritArrow(true);                 // v793: Windcaller: luồng gió sáng (vệt crit) thay mũi tên
-        double dx = target.getX() - unit.getX();
-        double dy = target.getEyeY() - 1.1D - proj.getY();
-        double dz = target.getZ() - unit.getZ();
+        double dx = tx - unit.getX();
+        double dy = ty - 1.1D - proj.getY();
+        double dz = tz - unit.getZ();
         if (n > 0 || type.id.endsWith("chu_ko_nu")) {      // (Longship cũng xoè quạt)                       // Chu Ko Nu: xoè quạt 3 mũi tên (-8°, 0, +8°) để thấy rõ nhiều mũi
             double ang = Math.toRadians(n == 0 ? 0.0D : (n % 2 == 1 ? 8.0D : -8.0D) * ((n + 1) / 2));
             double c = Math.cos(ang), sn = Math.sin(ang);
@@ -258,7 +293,7 @@ public class UnitRangedAttackGoal extends Goal {
         double flat = Math.sqrt(dx * dx + dz * dz);
         proj.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
         if (unit.isSieging() && proj instanceof com.aoe2mod.entity.UnitArrow) {                  // v910 RoN Siege Mode: bắn vòng cung lên cao rồi rơi xuống mục tiêu
-            Vec3 lob = com.aoe2mod.entity.ArrowLob.velocity(target.getX() - unit.getX(), target.getY(0.5D) - proj.getY(), target.getZ() - unit.getZ());
+            Vec3 lob = com.aoe2mod.entity.ArrowLob.velocity(tx - unit.getX(), (aim != null ? aim.y : target.getY(0.5D)) - proj.getY(), tz - unit.getZ());
             proj.shoot(lob.x, lob.y, lob.z, (float) lob.length(), 0.0F);
         }
         if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // chớp nòng / tia gió lúc bắn

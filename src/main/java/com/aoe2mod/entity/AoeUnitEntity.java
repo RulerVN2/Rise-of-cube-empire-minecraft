@@ -128,6 +128,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private boolean smithInit;
     /** Công trình kẻ thù (toạ độ lõi) mà vũ khí công thành đang nhắm; chỉ ở server, không lưu. */
     @Nullable private BlockPos siegeTarget;
+    /** v932 (RoN Attack Ground): điểm đất bắn tới; mọi lệnh khác xoá nó (setCommand). */
+    @Nullable public BlockPos groundTarget;
     private double smithMelee = Double.NaN;
     private double smithArmor = Double.NaN;
 
@@ -1340,6 +1342,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (command == UnitCommand.MOVE && (siegeState() == SIEGE_SIEGED || siegeState() == SIEGE_BURROWING)) stopSiege();      // v910: lệnh đi: trồi lên trước                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
         this.entityData.set(DATA_COMMAND, command.ordinal());
         if (command != UnitCommand.MOVE) attackMove = false;
+        this.groundTarget = null;
         if (command != UnitCommand.WANDER) this.siegeTarget = null;       // lệnh khác (đi, giữ, theo) huỷ lệnh đánh công trình
     }
 

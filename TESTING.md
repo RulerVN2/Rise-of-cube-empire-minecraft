@@ -4068,3 +4068,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Đánh công trình (RoN MeleeAttackBuildingGoal): dựng lại đường mà không gần thêm thì giãn nhịp gấp đôi (10 -> tối đa 100 tick), gần thêm thì về 10.
 - Đã giống RoN từ trước, không đổi: nhịp đuổi cận chiến, mục tiêu chỉ định (lệnh đánh gỡ lệnh cũ, không tự bỏ), tầm đánh công trình.
 - Chưa port: animation windup riêng của RoN (mod dùng nhịp đánh + hiệu ứng riêng).
+
+## v932 — Attack Ground của RoN cho lính bắn xa (NOT SEEN IN GAME)
+- Đối chiếu hiệu ứng công trình bị đánh / bị phá với RoN: mod đã có (rụng khối ngẫu nhiên v683, nổ khi mất khối + lửa dưới 75% máu v757, nổ rải khi sập v756, khói lửa khi hỏng, cảnh báo tấn công v815, hoàn tiền hàng đợi, lính đồn trú ra). Không đổi.
+- Mới: RoN `RangedAttackGroundGoal` = nút Attack Ground (phím G, chỉ hiện khi chọn lính bắn xa không phải công thành): bấm rồi click mặt đất, lính tiến tới (tầm - 1) và bắn xuống điểm đó theo nhịp đánh cho tới khi có lệnh khác. Có địch thì đánh địch trước rồi quay lại bắn đất. Cung, nỏ, lao, rìu ném, súng; không áp dụng cho phép thuật, Evoker, Llama khạc, súng chùm, súng phun lửa.
+- Kiểm trong game: chọn cung thủ, bấm G, click đất: đi tới tầm rồi bắn liên tục xuống đó; ra lệnh đi / đánh thì dừng.

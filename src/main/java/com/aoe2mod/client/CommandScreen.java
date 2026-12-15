@@ -2012,6 +2012,8 @@ public class CommandScreen extends Screen {
         boolean worker = p instanceof VillagerUnit;
         if (p instanceof AoeUnitEntity)
             out.add(texBtn(ronIcon("sword"), 32, GLFW.GLFW_KEY_A, ronTips("attack"), "attack".equals(leftAction), () -> setLeftAction("attack"), null));
+        if (p instanceof AoeUnitEntity ra && ra.getUnit().isRanged() && !ra.getUnit().isSiege())
+            out.add(texBtn(ronIcon("sword"), 32, GLFW.GLFW_KEY_G, ronTips("attack_ground"), "attack_ground".equals(leftAction), () -> setLeftAction("attack_ground"), null));
         if (worker) {
             out.add(texBtn(ronIcon("shovel"), 32, GLFW.GLFW_KEY_B, List.of(Component.translatable("gui.aoe2.ron.build").withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.translatable("gui.aoe2.ron.build.tip").withStyle(net.minecraft.ChatFormatting.GRAY),
@@ -2197,6 +2199,14 @@ public class CommandScreen extends Screen {
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
         long now = System.currentTimeMillis();
+        if (a.equals("attack_ground")) {
+            if (hit.getType() != HitResult.Type.MISS) {
+                BlockPos pos = hit.getBlockPos();
+                send(ModNetwork.GroupOrder.ATTACK_GROUND, pos, -1);
+                marker = Vec3.atBottomCenterOf(pos.above()); markerAttack = true; markerEntity = -1; markerTime = now;
+            }
+            return;
+        }
         if (a.equals("attack")) {
             LivingEntity target = null;
             double best = Double.MAX_VALUE;
@@ -2526,7 +2536,7 @@ public class CommandScreen extends Screen {
             int ts = lad ? 16 : 32;
             g.pose().pushPose();
             g.pose().translate(0, 0, 400);
-            g.blit(lad ? LADDER : ronIcon("attack".equals(leftAction) ? "sword" : "shovel"), mx + 8, my + 8, 12, 12, 0, 0, ts, ts, ts, ts);
+            g.blit(lad ? LADDER : ronIcon("attack".equals(leftAction) || "attack_ground".equals(leftAction) ? "sword" : "shovel"), mx + 8, my + 8, 12, 12, 0, 0, ts, ts, ts, ts);
             g.pose().popPose();
             return;
         }

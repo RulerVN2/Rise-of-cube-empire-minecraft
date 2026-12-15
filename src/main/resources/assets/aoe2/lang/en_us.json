@@ -2036,6 +2036,8 @@
   "building.aoe2.desc.blacksmith.horde": "Bone Pit: research Serrated Bones, Bone Plating and Bone Arrowheads (attack and armor for The Horde).",
   "building.aoe2.desc.barracks.horde": "Graveyard: trains The Horde's undead soldiers.",
   "gui.aoe2.ron.attack": "Attack",
+  "gui.aoe2.ron.attack_ground": "Attack Ground",
+  "gui.aoe2.ron.attack_ground.tip": "Ranged units walk into range and keep firing at the clicked ground point until given another order.",
   "gui.aoe2.ron.attack.tip": "Click an enemy, an enemy building, or the ground (attack-move).",
   "gui.aoe2.ron.build": "Build/Repair",
   "gui.aoe2.ron.build.tip": "Click a foundation to build it, or a damaged building to repair it.",
