@@ -745,9 +745,22 @@ public class CommandScreen extends Screen {
         return mx >= qx && mx < qx + GATE_BTN_W && my >= qy + 2 && my < qy + 20;
     }
 
+    /** v939: sức chứa và khả năng cho lính vào của công trình đang chọn (tính cả Bone Pit của The Horde, dùng chung loại Blacksmith). */
+    private static int selCapacity() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && ClientBuilding.pos != null && mc.level.getBlockEntity(ClientBuilding.pos) instanceof com.aoe2mod.block.OwnedBlockEntity be
+                ? com.aoe2mod.building.Garrison.capacityOf(be) : com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind);
+    }
+
+    private static boolean selEnterable() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && ClientBuilding.pos != null && mc.level.getBlockEntity(ClientBuilding.pos) instanceof com.aoe2mod.block.OwnedBlockEntity be
+                ? com.aoe2mod.building.Garrison.enterable(be) : com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind);
+    }
+
     /** Dòng đồn trú dưới thông tin công trình (số lính / sức chứa; bấm để thả hết). */
     private boolean overGarrisonLine(double mx, double my) {
-        if (com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind) <= 0 || !com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) return false;
+        if (selCapacity() <= 0 || !selEnterable()) return false;
         int qx = queueX(), qy = queueY();
         return mx >= qx && mx < qx + 170 && my >= qy + 42 && my < qy + 53;
     }
@@ -822,9 +835,9 @@ public class CommandScreen extends Screen {
     private void drawBuildingPanel(GuiGraphics g, int mx, int my) {
         int ix = infoX(), cy = cardY();
         int qx = queueX(), qy = queueY();
-        if (com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) {
+        if (selEnterable()) {
             boolean hovG = overGarrisonLine(mx, my);
-            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind)).getString(), Math.max(40, Math.min(panelRight(), infoX() + 60 + queueFrameW()) - 8 - qx));   // v705: không tràn ra ngoài khung
+            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), selCapacity()).getString(), Math.max(40, Math.min(panelRight(), infoX() + 60 + queueFrameW()) - 8 - qx));   // v705: không tràn ra ngoài khung
             g.drawString(font, gl, qx, qy + 43, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
             if (hovG) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.garrison.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
         }
@@ -1304,7 +1317,7 @@ public class CommandScreen extends Screen {
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         if (hit.getType() == HitResult.Type.MISS) return;
         BlockPos at = hit.getBlockPos();
-        if (RtsRally.selected.equals(ownBuildingAt(o, end)) && com.aoe2mod.building.Garrison.capacity(ClientBuilding.kind) > 0) {     // v344: điểm tập hợp đặt lên chính công trình = lính mới vào đồn trú
+        if (RtsRally.selected.equals(ownBuildingAt(o, end)) && selCapacity() > 0) {     // v344: điểm tập hợp đặt lên chính công trình = lính mới vào đồn trú
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(RtsRally.selected, false, RtsRally.selected));
             RtsRally.rally = RtsRally.selected;
             marker = Vec3.atBottomCenterOf(RtsRally.selected.above()); markerAttack = false; markerTime = System.currentTimeMillis();
@@ -1662,7 +1675,7 @@ public class CommandScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         BlockPos core = ownBuildingAt(o, end);
         if (core == null || mc.level == null) return null;
-        return mc.level.getBlockEntity(core) instanceof com.aoe2mod.block.OwnedBlockEntity be && com.aoe2mod.building.Garrison.playerEnterable(be.getKind()) ? core : null;
+        return mc.level.getBlockEntity(core) instanceof com.aoe2mod.block.OwnedBlockEntity be && com.aoe2mod.building.Garrison.enterable(be) ? core : null;
     }
 
     /** Có ai trong nhóm chọn lên được xe ram (dân làng, bộ binh, cung thủ bộ). */
@@ -1778,7 +1791,7 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (rts() && key == GLFW.GLFW_KEY_U) {                          // v344: U = thả hết lính đồn trú (công trình đang chọn, hoặc xe ram đang chọn)
-            if (SELECTED.isEmpty() && ClientBuilding.active() && com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind)) ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
+            if (SELECTED.isEmpty() && ClientBuilding.active() && selEnterable()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
             else if (selectedHasLoadedRam()) send(ModNetwork.GroupOrder.UNGARRISON, BlockPos.ZERO, -1);
             return true;
         }

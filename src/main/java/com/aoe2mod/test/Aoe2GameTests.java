@@ -984,6 +984,85 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 36); }
 
+    // ---- v939: Bone Pit (Blacksmith của The Horde) làm lô cốt cho đúng 1 Skeleton Archer ----
+    private static com.aoe2mod.block.OwnedBlockEntity placeBonePit(GameTestHelper h, int slot, String variant) {
+        var be = placeTower(h, com.aoe2mod.building.Building.BLACKSMITH, new BlockPos(12, 1, 16), slot);
+        be.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, variant);     // chủ ảo không có civ: ép bộ kiến trúc
+        return be;
+    }
+
+    private static com.aoe2mod.entity.AoeUnitEntity bonePitUnit(GameTestHelper h, com.aoe2mod.unit.UnitType t, int slot) {
+        var u = h.spawn(ModEntities.UNITS.get(t).get(), new BlockPos(2, 1, 2));
+        u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        u.setNoAi(true);
+        return u;
+    }
+
+    /** Chỉ Bone Pit của The Horde nhận lính: đúng 1 Skeleton Archer; Pillager, dân làng và Blacksmith của phe khác thì không. */
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "v634_towers")
+    public static void bonePitRules(GameTestHelper h) {
+        var pit = placeBonePit(h, 62, "horde");
+        h.assertTrue(com.aoe2mod.building.Garrison.bonePit(pit), "the Horde Blacksmith is a Bone Pit");
+        h.assertTrue(com.aoe2mod.building.Garrison.capacityOf(pit) == 1 && com.aoe2mod.building.Garrison.enterable(pit), "Bone Pit holds exactly 1");
+        pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "human");          // cùng lõi, đổi sang bộ Villager: không phải lô cốt
+        h.assertTrue(!com.aoe2mod.building.Garrison.bonePit(pit) && com.aoe2mod.building.Garrison.capacityOf(pit) == 0 && !com.aoe2mod.building.Garrison.enterable(pit), "a Villager Blacksmith is not a bunker");
+        pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "nomad");
+        h.assertTrue(!com.aoe2mod.building.Garrison.bonePit(pit), "an Illager Forge Tent is not a bunker");
+        pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "horde");
+        var pillager = bonePitUnit(h, com.aoe2mod.unit.UnitType.PILLAGER, 62);
+        var villager = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 2));
+        villager.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(62), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        h.assertTrue(!com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, pillager), "a Pillager must not enter the Bone Pit");
+        h.assertTrue(!com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, villager), "a villager must not enter the Bone Pit");
+        var a1 = bonePitUnit(h, com.aoe2mod.unit.UnitType.SKELETON_ARCHER, 62);
+        var a2 = bonePitUnit(h, com.aoe2mod.unit.UnitType.SKELETON_ARCHER, 62);
+        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, a1), "a Skeleton Archer must enter the Bone Pit");
+        h.assertTrue(!com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, a2), "a second Skeleton Archer must be refused (capacity 1)");
+        h.assertTrue(com.aoe2mod.building.Garrison.extraArrows(pit, 6.0D, false) == 1, "one Skeleton Archer inside = 1 arrow");
+        h.succeed();
+    }
+
+    /** Bone Pit có Skeleton Archer bên trong bắn kẻ địch trong tầm; lính bên trong không hồi máu. */
+    @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
+    public static void bonePitShootsAndDoesNotHeal(GameTestHelper h) {
+        var pit = placeBonePit(h, 65, "horde");
+        var archer = bonePitUnit(h, com.aoe2mod.unit.UnitType.SKELETON_ARCHER, 65);
+        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, archer), "a Skeleton Archer must enter the Bone Pit");
+        pit.garrison.list().get(0).putFloat("Health", 3.0F);
+        for (int i = 0; i < 30; i++) com.aoe2mod.building.Garrison.tick(h.getLevel(), pit);
+        h.assertTrue(pit.garrison.list().get(0).getFloat("Health") == 3.0F, "the Bone Pit must not heal its Skeleton Archer");
+        var enemy = towerFoe(h, 66, new BlockPos(12, 1, 6));
+        h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, "the Bone Pit did not hit the enemy: health " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
+    }
+
+    /** Bone Pit trống không bắn. */
+    @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
+    public static void emptyBonePitHoldsFire(GameTestHelper h) {
+        placeBonePit(h, 67, "horde");
+        var enemy = towerFoe(h, 68, new BlockPos(12, 1, 6));
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(enemy.getHealth() >= enemy.getMaxHealth() - 0.01F, "an empty Bone Pit fired: health " + enemy.getHealth());
+            h.succeed();
+        });
+    }
+
+    /** Bone Pit sập: Skeleton Archer bên trong ra ngoài còn sống, nguyên máu. */
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "v634_towers")
+    public static void bonePitCollapseKeepsArcher(GameTestHelper h) {
+        var pit = placeBonePit(h, 69, "horde");
+        var archer = bonePitUnit(h, com.aoe2mod.unit.UnitType.SKELETON_ARCHER, 69);
+        float hp = archer.getHealth();
+        h.assertTrue(com.aoe2mod.building.Garrison.enter(h.getLevel(), pit, archer), "a Skeleton Archer must enter the Bone Pit");
+        com.aoe2mod.building.BuildingHealth.collapse(h.getLevel(), pit);
+        h.runAfterDelay(5, () -> {
+            var out = h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(0, 0, 0))).inflate(40.0D),
+                    u -> u.isAlive() && u.getUnit() == com.aoe2mod.unit.UnitType.SKELETON_ARCHER);
+            h.assertTrue(out.size() == 1, "the Skeleton Archer must come out of the fallen Bone Pit, found " + out.size());
+            h.assertTrue(out.get(0).getHealth() >= hp - 0.01F, "the Skeleton Archer must come out unharmed: " + out.get(0).getHealth() + "/" + hp);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true, 38); }
 

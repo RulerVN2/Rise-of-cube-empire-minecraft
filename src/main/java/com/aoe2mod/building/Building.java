@@ -95,7 +95,7 @@ public enum Building {
             java.util.Map.entry("stable", new int[]{9, 5, 9}),
             java.util.Map.entry("siege_workshop", new int[]{8, 9, 7}),
             java.util.Map.entry("university", new int[]{10, 10, 8}),
-            java.util.Map.entry("blacksmith", new int[]{8, 5, 8}),
+            java.util.Map.entry("blacksmith", new int[]{6, 5, 7}),          // v939: Bone Pit V2 (lô cốt cho 1 Skeleton Archer)
             java.util.Map.entry("watch_tower", new int[]{5, 14, 5}),
             java.util.Map.entry("guard_tower", new int[]{5, 14, 5}),
             java.util.Map.entry("keep", new int[]{11, 22, 11})))

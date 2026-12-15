@@ -49,6 +49,12 @@ public final class BuildingDefense {
         };
     }
 
+    /** v939: Bone Pit (Blacksmith của The Horde): lô cốt cho 1 Skeleton Archer, tầm 22, 6 sát thương mỗi mũi, chỉ bắn khi có lính bên trong. */
+    public static final double BONE_PIT_RANGE = 22.0D;
+    private static double[] stats(OwnedBlockEntity be) {
+        return Garrison.bonePit(be) ? new double[]{BONE_PIT_RANGE, 6, 0, 40, 0} : stats(be.getKind());
+    }
+
     /** v815: attack range of a defensive building (0 = does not shoot), for the client range circle. */
     public static double range(AreaKind k) {
         double[] st = stats(k);
@@ -69,7 +75,7 @@ public final class BuildingDefense {
         if (be.defCool > 0 || be.getOwner() == null || !BuildingHealth.isBuilding(be)) return;
         if ((level.getGameTime() + be.getBlockPos().getX() * 7L + be.getBlockPos().getZ()) % 5 != 0) return;
         AreaKind k = be.getKind();
-        double[] st = stats(k);
+        double[] st = stats(be);
         AABB box = be.hitbox();
         if (st == null || box == null) return;
         if (st[2] <= 0 && Garrison.extraArrows(be, st[1], k == AreaKind.TOWN_CENTER) <= 0) return;          // v450: không ai garrison (hoặc toàn dân làng): Town Center không bắn
@@ -101,7 +107,8 @@ public final class BuildingDefense {
         be.defCool = (int) Math.max(1, Math.round(st[3] / (techs.contains("stronghold") ? 1.25D : 1.0D)));   // Stronghold (Celts): bắn nhanh hơn 25%
         Vec3 aim = best.position().add(0.0D, best.getBbHeight() * 0.65D, 0.0D);
         double atk = st[1]
-                + (techs.contains("yeomen") ? 2.0D : 0.0D);          // Yeomen (Britons): tháp +2 sát thương
+                + (techs.contains("yeomen") ? 2.0D : 0.0D)          // Yeomen (Britons): tháp +2 sát thương
+                + (Garrison.bonePit(be) && techs.contains("bone_arrowheads") ? 1.0D : 0.0D);          // v939: Bone Arrowheads: Bone Pit +1 sát thương
         int n = (int) st[2] + (techs.contains("yasama") ? 2 : 0);               // Yasama (Japanese): tháp bắn thêm 2 mũi tên
         n = Math.min(Garrison.arrowCap(k, n), n + Garrison.extraArrows(be, atk, k == AreaKind.TOWN_CENTER));            // Garrison: floor(tổng DPS tầm xa bên trong / sát thương một mũi); TC tối đa 10, Castle 20, tháp +4
         double baseDamage = atk * 0.75D / ARROW_SPEED;

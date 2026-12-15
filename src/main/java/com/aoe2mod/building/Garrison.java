@@ -56,6 +56,23 @@ public final class Garrison {
         };
     }
 
+    /** v939: Bone Pit (Blacksmith của The Horde) là lô cốt: chứa đúng 1 Skeleton Archer, bắn 1 mũi tên mỗi lượt, không hồi máu. Khi công trình sập, lính ra ngoài nguyên vẹn (releaseAll chạy trước khi sập). */
+    public static boolean bonePit(@Nullable net.minecraft.world.level.block.entity.BlockEntity e) {
+        return e instanceof OwnedBlockEntity be && be.getKind() == AreaKind.BLACKSMITH && "horde".equals(be.getBuildingVariant());
+    }
+
+    /** Sức chứa của công trình cụ thể (tính cả Bone Pit). */
+    public static int capacityOf(OwnedBlockEntity be) { return bonePit(be) ? 1 : capacity(be.getKind()); }
+
+    /** Người chơi ra lệnh cho lính vào công trình cụ thể được không (tính cả Bone Pit). */
+    public static boolean enterable(OwnedBlockEntity be) { return bonePit(be) || playerEnterable(be.getKind()); }
+
+    /** `e` vào được công trình cụ thể `be` không (Bone Pit chỉ nhận Skeleton Archer; chưa xét sức chứa). */
+    public static boolean canEnterBe(OwnedBlockEntity be, Entity e) {
+        if (bonePit(be)) return e instanceof AoeUnitEntity u && u.getUnit().id.equals("skeleton_archer");
+        return canEnter(be.getKind(), e);
+    }
+
     /** Công trình mà người chơi ra lệnh cho lính vào được (nhà quân sự chỉ nhận lính mới huấn luyện). */
     public static boolean playerEnterable(AreaKind k) {
         return k == AreaKind.TOWN_CENTER || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER || k == AreaKind.KEEP || k == AreaKind.DARK_TOWER;
@@ -180,7 +197,8 @@ public final class Garrison {
     public static boolean enter(ServerLevel level, OwnedBlockEntity be, Mob m) {
         AreaKind k = be.getKind();
         UUID owner = be.getOwner();
-        if (owner == null || !m.isAlive() || !BuildingHealth.isBuilding(be) || be.garrison.size() >= capacity(k)) return false;
+        if (owner == null || !m.isAlive() || !BuildingHealth.isBuilding(be) || be.garrison.size() >= capacityOf(be)) return false;
+        if (bonePit(be) && !canEnterBe(be, m)) return false;
         if (!owner.equals(DiplomacyData.ownerOf(m))) return false;
         be.garrison.list().add(pack(m));
         removeFromWorld(level, m, owner);

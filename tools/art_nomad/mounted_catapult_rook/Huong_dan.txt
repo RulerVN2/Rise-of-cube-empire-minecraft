@@ -1,0 +1,37 @@
+ROOK  •  ILLAGER / MOUNTED CATAPULT
+Minecraft Java 1.20.1 | Mojmap | namespace mặc định: roce
+
+XEM VÀ CHỈNH SỬA
+Mở Blockbench/Rook.bbmodel trực tiếp trong Blockbench (Free Model, texture xanh lam nhúng sẵn).
+Chuyển sang Animate và chọn idle, move hoặc attack. Mở Rook.mp4 để xem cả chu kỳ, cuối video có góc RTS quay chậm 0,5×.
+HORSE_PREVIEW_ONLY là ngựa minh họa tự vẽ để căn dáng trong editor. Không xuất nhóm này và các nhóm con vào game.
+Các nhóm flight, dust*, wake*, fleck* là hiệu ứng. Ở Edit chúng nằm bên trong viên đá; khi chỉnh phần đá, tạm ẩn các nhóm này. Khi xem Animate hãy bật lại.
+Dùng texture khác bằng cách thay blue.png trong Blockbench bằng một trong chín bản màu cùng UV.
+
+TÍCH HỢP VÀO MOD
+Đây là tài nguyên và mã ghép hình phía client, không phải mod .jar. Không thêm entity mới vào world.
+1. Chép assets/roce vào src/main/resources/assets/roce. Đổi namespace đồng bộ nếu cần.
+   Geometry: geo/mounted_catapult.geo.json (167 cube; 27 bone; không có ngựa mẫu).
+   Animation: animations/mounted_catapult.animation.json.
+   Texture: textures/entity/mounted_catapult/{blue,red,green,cyan,orange,yellow,gray,pink,brown}.png, 256×256.
+2. Dùng GeoModel/GeoEntityRenderer của đơn vị để hiển thị xe và dây kéo. Chỉ đăng ký phần Java đi kèm ở client.
+   Đặt client/RookHorseRenderer.java vào src/main/java/roce/client hoặc chỉnh package. Trong renderer của đơn vị:
+     private final RookHorseRenderer horseView;
+   Sau super(...) trong constructor có EntityRendererProvider.Context context:
+     horseView = new RookHorseRenderer(context);
+   Đầu hàm render, khi PoseStack còn ở chân đơn vị, chưa xoay hoặc scale:
+     horseView.render(entity, bodyYaw, partialTick, 1.0F, poseStack, bufferSource, packedLight);
+   Dùng cùng góc thân đã nội suy (độ) và scale mẫu xe. Sau đó render xe như bình thường. Khi thoát thế giới gọi horseView.clear().
+   Helper sử dụng HorseRenderer và Horse Vanilla màu nâu; không spawn mob, không thêm AI hay hitbox. Nếu đơn vị đã có ngựa thật, không gọi thêm helper.
+   Gốc xe (0,0,0); phía trước trong Blockbench là −Z. Điểm đặt ngựa cách gốc 31/16 block về phía trước. Tinh chỉnh LEAD và HORSE_SCALE khi xem trong game.
+3. Phát một clip thân xe mỗi lúc, không cộng chồng ba clip:
+     animation.mounted_catapult.idle    2,40 s  lặp
+     animation.mounted_catapult.move    1,20 s  lặp
+     animation.mounted_catapult.attack  1,80 s  một lần, trở về idle hoặc move
+   0,45 s (tick 9) là lúc hiệu ứng đá tách ra. flight và wake* là vệt bay minh họa cục bộ. Nếu mod đã hiển thị viên đá riêng, ẩn flight và wake* trong renderer để tránh trùng. Đây chỉ là hoạt ảnh, không sửa logic game.
+4. Kiểm tra trên client: ngựa quay cùng xe, dây kéo khớp hai bên, hiệu ứng tắt lúc chờ. Đã kiểm tra cấu trúc file, UV, 9 texture, chuyển động lặp và điểm nối hiệu ứng bằng dữ liệu model. Chưa biên dịch với dự án mod hoặc chạy trong Minecraft.
+
+Đối chiếu API Minecraft Java 1.20.1:
+https://mappings.dev/1.20.1/net/minecraft/client/renderer/entity/HorseRenderer.html
+https://mappings.dev/1.20.1/net/minecraft/world/entity/animal/horse/Horse.html
+https://mappings.dev/1.20.1/net/minecraft/world/entity/WalkAnimationState.html

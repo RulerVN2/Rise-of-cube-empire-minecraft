@@ -43,6 +43,7 @@ public final class RangeCircles {
     public static int rangeOf(AreaKind k, String civ) {
         int r = (int) Math.round(com.aoe2mod.building.BuildingDefense.range(k));
         if (k == AreaKind.TOWN_CENTER && "human".equals(civ)) r = Math.max(r, com.aoe2mod.game.MilitiaConversion.RANGE);
+        if (k == AreaKind.BLACKSMITH && "horde".equals(civ)) r = (int) com.aoe2mod.building.BuildingDefense.BONE_PIT_RANGE;          // v939: Bone Pit
         return r;
     }
 

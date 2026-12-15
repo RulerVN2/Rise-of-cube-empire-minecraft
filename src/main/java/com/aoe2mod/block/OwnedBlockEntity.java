@@ -114,6 +114,8 @@ public class OwnedBlockEntity extends BlockEntity {
     }
 
     @Nullable
+    /** v939: bộ kiến trúc lúc dựng ("human", "nomad", "horde"...); client cũng có (lưu trong thẻ cập nhật). */
+    public String getBuildingVariant() { return buildingVariant; }
     public com.aoe2mod.building.Building getBuilding() { return buildingId.isEmpty() ? null : com.aoe2mod.building.Building.byId(buildingId); }
 
     public net.minecraft.world.level.block.Rotation getBuildingRot() { return net.minecraft.world.level.block.Rotation.values()[Math.floorMod(buildingRot, 4)]; }

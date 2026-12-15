@@ -2036,7 +2036,7 @@
   "building.aoe2.desc.siege_workshop.horde": "Blight Forge: trains The Horde's siege units.",
   "building.aoe2.desc.keep.horde": "Stronghold: needs a finished Laboratory. Trains the Bonecrack Crawler and the Flittermass Swarm; units can garrison inside.",
   "building.aoe2.desc.university.horde": "Laboratory: The Horde's research building.",
-  "building.aoe2.desc.blacksmith.horde": "Bone Pit: research Serrated Bones, Bone Plating and Bone Arrowheads (attack and armor for The Horde).",
+  "building.aoe2.desc.blacksmith.horde": "Bone Pit: research Serrated Bones, Bone Plating and Bone Arrowheads (attack and armor for The Horde). One Skeleton Archer can man it as a bunker: it fires 1 arrow per volley, does not heal, and walks out unharmed if the pit falls.",
   "building.aoe2.desc.barracks.horde": "Graveyard: trains The Horde's undead soldiers.",
   "gui.aoe2.ron.attack": "Attack",
   "gui.aoe2.ron.attack_ground": "Attack Ground",

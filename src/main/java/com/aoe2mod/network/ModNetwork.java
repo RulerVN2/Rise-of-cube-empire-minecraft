@@ -370,16 +370,16 @@ public final class ModNetwork {
                         return;
                     }
                     com.aoe2mod.block.OwnedBlockEntity be = com.aoe2mod.building.BuildingHealth.at(sl, m.pos);
-                    if (be == null || be.getOwner() == null || !be.getOwner().equals(p.getUUID()) || !com.aoe2mod.building.Garrison.playerEnterable(be.getKind())
+                    if (be == null || be.getOwner() == null || !be.getOwner().equals(p.getUUID()) || !com.aoe2mod.building.Garrison.enterable(be)
                             || !com.aoe2mod.building.BuildingHealth.isBuilding(be)) {
                         p.displayClientMessage(Component.translatable("message.aoe2.garrison.cant"), true);
                         return;
                     }
-                    int free = com.aoe2mod.building.Garrison.capacity(be.getKind()) - be.garrison.size();
+                    int free = com.aoe2mod.building.Garrison.capacityOf(be) - be.garrison.size();
                     if (free <= 0) { p.displayClientMessage(Component.translatable("message.aoe2.garrison.full"), true); return; }
                     java.util.List<net.minecraft.world.entity.Mob> walkers = new java.util.ArrayList<>();
-                    for (com.aoe2mod.entity.AoeUnitEntity t : units) if (com.aoe2mod.building.Garrison.canEnter(be.getKind(), t)) walkers.add(t);
-                    for (com.aoe2mod.entity.VillagerUnit v : villagers) walkers.add(v);
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) if (com.aoe2mod.building.Garrison.canEnterBe(be, t)) walkers.add(t);
+                    for (com.aoe2mod.entity.VillagerUnit v : villagers) if (com.aoe2mod.building.Garrison.canEnterBe(be, v)) walkers.add(v);
                     for (net.minecraft.world.entity.Mob r : walkers) {
                         if (sent >= free) break;
                         ((com.aoe2mod.entity.GarrisonAgent) r).orderGarrison(be.getBlockPos(), -1, r.tickCount + 1200);
