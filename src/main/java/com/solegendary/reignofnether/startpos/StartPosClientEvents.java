@@ -1,0 +1,176 @@
+package com.solegendary.reignofnether.startpos;
+
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.building.*;
+import com.solegendary.reignofnether.faction.Faction;
+import com.solegendary.reignofnether.faction.Factions;
+import com.solegendary.reignofnether.gamemode.ClientGameModeHelper;
+import com.solegendary.reignofnether.gamemode.GameMode;
+import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static com.solegendary.reignofnether.util.MiscUtil.fcs;
+
+public class StartPosClientEvents {
+
+    // client player is considered to have reserved a spot if selectedFaction != NONE && startPosIndex >= 0
+    public static ArrayList<StartPos> startPoses = new ArrayList<>();
+    public static Faction selectedFaction = Factions.NONE;
+    public static boolean isStarting = false; // game is counting down to start
+    // players on other teams whose seats the server hides (hideEnemyPicks): name -> ready
+    public static final Map<String, Boolean> hiddenPlayers = new LinkedHashMap<>();
+
+    public static boolean isEnabled() {
+        return ClientGameModeHelper.gameMode == GameMode.CLASSIC && !startPoses.isEmpty();
+    }
+
+    public static void setPlayerReady(String playerName, boolean ready) {
+        boolean changed = false;
+        for (StartPos startPos : startPoses) {
+            if (startPos.playerName.equals(playerName) && startPos.ready != ready) {
+                startPos.ready = ready;
+                changed = true;
+            }
+        }
+        Boolean hiddenReady = hiddenPlayers.get(playerName);
+        if (hiddenReady != null && hiddenReady != ready) {
+            hiddenPlayers.put(playerName, ready);
+            changed = true;
+        }
+        if (changed && MC.player != null) {
+            if (ready) {
+                MC.player.sendSystemMessage(Component.translatable("startpos.reignofnether.player_ready",
+                        playerName, getNumPlayersReady(), getNumEnabledPoses()));
+            } else {
+                MC.player.sendSystemMessage(Component.translatable("startpos.reignofnether.player_not_ready", playerName));
+            }
+        }
+    }
+
+    public static void setPosEnabled(BlockPos pos, boolean enable) {
+        for (StartPos startPos : startPoses) {
+            if (startPos.pos.equals(pos)) {
+                startPos.enabled = enable;
+                if (!startPos.enabled) {
+                    startPos.playerName = "";
+                    startPos.ready = false;
+                    startPos.faction = Factions.NONE;
+                }
+            }
+        }
+    }
+
+    public static boolean hasReservedPos() {
+        return getPos() != null;
+    }
+
+    private static int getNumPlayersReady() {
+        int readyPlayers = 0;
+        for (StartPos startPose : startPoses)
+            if (startPose.faction != Factions.NONE && startPose.ready && !startPose.playerName.isBlank())
+                readyPlayers++;
+        for (boolean ready : hiddenPlayers.values())
+            if (ready)
+                readyPlayers++;
+        return readyPlayers;
+    }
+    private static int getNumEnabledPoses() {
+        // hidden seats are sent without their player, who is counted in hiddenPlayers instead
+        int enabledPoses = hiddenPlayers.size();
+        for (StartPos startPose : startPoses) {
+            if (startPose.enabled)
+                enabledPoses++;
+            if (startPose.hidden)
+                enabledPoses--;
+        }
+        return enabledPoses;
+    }
+
+
+    public static StartPos getPos() {
+        for (StartPos startPos : startPoses)
+            if (MC.player != null && MC.player.getName().getString().equals(startPos.playerName))
+                return startPos;
+        return null;
+    }
+
+    private static ResourceLocation getIcon() {
+        if (getPos() == null)
+            return ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/block/rts_start_block_white.png");
+        else
+            return getPos().getIcon();
+    }
+
+    @SubscribeEvent
+    public static void onChangeGamemode(PlayerEvent.PlayerChangeGameModeEvent evt) {
+        StartPos startPos = getPos();
+        if (evt.getEntity() == MC.player && startPos != null && MC.player != null) {
+            selectedFaction = Factions.NONE;
+            StartPosServerboundPacket.unreservePos(startPos.pos);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent evt) {
+        if (evt.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)
+            return;
+        if (!OrthoviewClientEvents.isEnabled() || MC.player == null)
+            return;
+
+        for (StartPos startPos : startPoses) {
+            if (startPos.faction != Factions.NONE) {
+                Building capitolBuilding = startPos.faction.getBuilding(startPos.faction.capitolBuilding);
+                int forceColour = 2;
+                if (startPos.playerName.equals(MC.player.getName().getString()))
+                    forceColour = 1;
+                if (capitolBuilding != null) {
+                    ArrayList<BuildingBlock> blocksToDraw = capitolBuilding.getRelativeBlockData(MC.level);
+                    Vec3i dimensions = BuildingUtils.getBuildingSize(blocksToDraw);
+                    BlockPos bp = BuildingUtils.getBuildingOriginPos(startPos.pos, false, Rotation.NONE, dimensions);
+                    BuildingClientEvents.drawBuilding(capitolBuilding.getRelativeBlockData(MC.level), evt.getPoseStack(), bp, forceColour);
+                }
+            }
+        }
+    }
+
+    private static final Minecraft MC = Minecraft.getInstance();
+
+    public static void resetAll() {
+        selectedFaction = Factions.NONE;
+        isStarting = false;
+        hiddenPlayers.clear();
+        for (StartPos startPos : startPoses)
+            startPos.reset();
+    }
+
+    @SubscribeEvent
+    public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut evt) {
+        // LOG OUT FROM SERVER WORLD ONLY
+        if (MC.player != null && evt.getPlayer() != null && evt.getPlayer().getId() == MC.player.getId()) {
+            resetAll();
+            startPoses.clear();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogoutEvent(PlayerEvent.PlayerLoggedOutEvent evt) {
+        // LOG OUT FROM SINGLEPLAYER WORLD ONLY
+        if (MC.player != null && evt.getEntity().getId() == MC.player.getId()) {
+            resetAll();
+            startPoses.clear();
+        }
+    }
+}

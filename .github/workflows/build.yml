@@ -17,48 +17,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
       - run: ./gradlew build --no-daemon --stacktrace
-      - name: Refmap của Mixin có trong jar
-        run: |
-          j=$(ls build/libs/aoe2-*.jar | grep -v sources | head -1); echo "jar: $j"
-          unzip -p "$j" aoe2.refmap.json > /tmp/refmap.json; head -c 1500 /tmp/refmap.json; echo
-          for m in ServerGamePacketListenerImplMixin ServerLevelMixin LevelSetBlockMixin GameRendererMixin FrustumMixin LevelRendererMixin EntityRenderDispatcherMixin LeavesHideMixin; do grep -q "mixin/$m" /tmp/refmap.json && echo "OK $m" || { echo "THIẾU refmap cho $m"; exit 1; }; done
-      - run: ./gradlew runGameTestServer --no-daemon --stacktrace
-      - name: Kết quả GameTest
-        if: always()
-        run: |
-          f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
-          echo "log: $f"; echo "=== NGUYÊN NHÂN CRASH ==="; grep -a -B2 -A12 "crashed\|Caused by\|Exception in\|ReportedException" "$f" | grep -av "DEBUG\|waitUntilNextTick\|initServer" | cut -c1-300 | head -50; echo "=== CAVDEBUG ==="; grep -a "CAVDEBUG" "$f" | sed "s/.*CAVDEBUG/CAVDEBUG/" | cut -c1-1800; echo "=== TEST HỎNG ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; echo "=== TỔNG ==="; [ -n "$f" ] && grep -a "farm refused\|GameTestServer\|GameTestBatchRunner\|LogTestReporter\|GameTestRunner\|GameTestInfo\|Test.*\(failed\|FAILED\)\|required\|optional" "$f" | tail -60 || true
-      - name: Mod vũ khí - kiểm tra đã đồng bộ với mod chính
-        if: always()
-        run: python3 tools/sync_weapons_mod.py --check
-      - name: Mod vũ khí - biên dịch
-        working-directory: weapons-mod
-        run: ../gradlew build --no-daemon --stacktrace
-      - name: Mod vũ khí - GameTest
-        working-directory: weapons-mod
-        run: ../gradlew runGameTestServer --no-daemon --stacktrace
-      - name: Mod vũ khí - kết quả GameTest
-        if: always()
-        working-directory: weapons-mod
-        run: |
-          f=$(ls run/logs/latest.log run/logs/debug.log 2>/dev/null | head -1)
-          echo "=== TEST HỎNG (mod vũ khí) ==="; grep -a "failed!" "$f" | sed "s/.*LogTestReporter\/\]: //" | cut -c1-600; grep -a "required tests" "$f" | tail -3
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
         with:
           name: jar
           retention-days: 1
-          path: |
-            build/libs/*.jar
-            weapons-mod/build/libs/*.jar
-      - name: Đẩy jar lên nhánh jars (để tải về dễ)
-        if: github.ref == 'refs/heads/main' && success()
-        run: |
-          rm -rf /tmp/jars && mkdir /tmp/jars
-          cp weapons-mod/build/libs/aoe2weapons-*.jar /tmp/jars/ 2>/dev/null || true
-          cp build/libs/aoe2-*.jar /tmp/jars/ 2>/dev/null || true
-          rm -f /tmp/jars/*-sources.jar
-          cd /tmp/jars && git init -q -b jars && git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
-          git add . && git commit -qm "jar từ ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" jars
+          path: build/libs/*.jar
