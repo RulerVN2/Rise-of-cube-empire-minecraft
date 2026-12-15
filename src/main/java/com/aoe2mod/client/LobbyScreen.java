@@ -559,11 +559,33 @@ public class LobbyScreen extends Screen {
             for (int px = 0; px < LIVE; px++) {
                 int c = Minimap.sampleColor(minecraft.level, liveX0 + px * step, liveZ0 + pz * step, step);
                 if (c >= 0) any = true;
-                int rgb = c >= 0 ? c : 0x0A0E12;
+                int rgb = c >= 0 ? c : unloadedColor(liveX0 + px * step, liveZ0 + pz * step);
                 img.setPixelRGBA(px, pz, 0xFF000000 | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
             }
         live.upload();
         liveAny = any;
+    }
+
+    private int[] genFill;
+    private long genFillKey = Long.MIN_VALUE;
+
+    /**
+     * v930: chunk ngoài tầm tải của client (480 block là rộng hơn tầm nhìn) trước đây để trống nên vị trí xuất phát nằm trong vùng xám không thấy gì.
+     * Bản đồ Arabia tính ra từ bố cục + seed (chính ảnh xem trước dựng sẵn) nên chỗ chưa tải lấy màu từ đó, tối đi một chút để biết là chưa tải.
+     */
+    private int unloadedColor(int wx, int wz) {
+        int size = ClientMatch.size;
+        if (size <= 0 || ClientMatch.players <= 0) return 0x0A0E12;
+        long key = ((long) size * 31 + ClientMatch.players) * 1000003L + ClientMatch.seed;
+        if (genFill == null || genFillKey != key) {
+            genFillKey = key;
+            genFill = ArabiaMapPreview.render(new ArabiaLayout(size, ClientMatch.players), ClientMatch.seed, PREVIEW);
+        }
+        int half = size / 2;
+        if (wx < -half || wx >= half || wz < -half || wz >= half) return 0x0A0E12;
+        int fx = Math.min(PREVIEW - 1, (wx + half) * PREVIEW / size), fz = Math.min(PREVIEW - 1, (wz + half) * PREVIEW / size);
+        int rgb = genFill[fz * PREVIEW + fx] & 0xFFFFFF;
+        return ((rgb >> 16 & 0xFF) * 80 / 100) << 16 | ((rgb >> 8 & 0xFF) * 80 / 100) << 8 | (rgb & 0xFF) * 80 / 100;
     }
 
     private void releaseTexture() {

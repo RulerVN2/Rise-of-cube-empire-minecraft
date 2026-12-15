@@ -29,8 +29,7 @@ public class UnitRangedAttackGoal extends Goal {
     private final UnitType type;
     private int cooldown;
     private int seeTime;
-    private boolean strafeRight;
-    private int strafeTime;
+    private int chaseRecalc;
 
     private boolean launcher() {
         return (type.style == UnitType.Style.BOW || type.style == UnitType.Style.LONGBOW || type.style == UnitType.Style.CROSSBOW)
@@ -99,19 +98,17 @@ public class UnitRangedAttackGoal extends Goal {
 
         boolean hold = unit.getCommand() == UnitCommand.HOLD;
         if (!hold) {
-            if (dist > (shotgun ? 25.0D : range * range * 0.64D) || !sees) {      // shotgun: áp sát tới ~5 block mới bắn
-                unit.getNavigation().moveTo(target, 1.0D);          // tiến tới tầm bắn
-            } else if (dist < 36.0D && !shotgun && range > 6.0F) {          // v815: circle fangs (range 3) must not back away
-                Vec3 away = unit.position().subtract(target.position()).normalize().scale(4.0D);
-                unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);
-            } else {
-                unit.getNavigation().stop();
-                if (flame()) return;                                                       // a tank does not strafe
-                if (--strafeTime <= 0) {
-                    strafeTime = 20 + unit.getRandom().nextInt(30);
-                    strafeRight = unit.getRandom().nextBoolean();
+            // v930 (như RoN UnitRangedAttackGoal): tiến tới khi xa hơn (tầm - 1) hoặc không thấy mục tiêu, vào tầm thì đứng bắn; không lùi, không đi ngang.
+            // Dựng lại đường đi mỗi 5 tick (RoN tickPathRecalcMax) thay vì mỗi tick để cả nhóm không giật.
+            double stand = shotgun ? 5.0D : Math.max(2.0D, range - 1.0D);
+            if (dist > stand * stand || !sees) {
+                if (--chaseRecalc <= 0 || unit.getNavigation().isDone()) {
+                    chaseRecalc = 5;
+                    unit.getNavigation().moveTo(target, 1.0D);
                 }
-                if (!unit.isPassenger()) unit.getMoveControl().strafe(0.0F, strafeRight ? 0.3F : -0.3F);
+            } else {
+                chaseRecalc = 0;
+                unit.getNavigation().stop();
             }
         }
 

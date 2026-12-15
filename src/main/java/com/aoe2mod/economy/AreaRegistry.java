@@ -162,10 +162,13 @@ public final class AreaRegistry {
             OwnedBlockEntity be = e.getValue();
             if (be.isRemoved() || be.getKind() != kind) continue;
             if (owner != null && be.getOwner() != null && !owner.equals(be.getOwner())) continue;
-            double d = e.getKey().distSqr(from);
+            BlockPos k = e.getKey();
+            int half = com.aoe2mod.building.BuildingExits.half(be.getKind());       // v930 (như RoN returnToClosestBuilding): đo tới MÉP công trình (getClosestGroundPos), không tới tâm
+            double ex = Math.max(0, Math.abs(from.getX() - k.getX()) - half), ez = Math.max(0, Math.abs(from.getZ() - k.getZ()) - half), ey = from.getY() - k.getY();
+            double d = ex * ex + ez * ez + ey * ey;
             if (d < bestD) {
                 bestD = d;
-                best = e.getKey();
+                best = k;
             }
         }
         return best;
