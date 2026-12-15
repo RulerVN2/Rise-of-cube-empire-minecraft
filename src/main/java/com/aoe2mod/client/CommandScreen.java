@@ -1626,13 +1626,14 @@ public class CommandScreen extends Screen {
         }
         LivingEntity target = null;
         double best = Double.MAX_VALUE;
+        final boolean seeThrough = enemyBuildingAt(o, end, blockDist) != null;       // v958 (RoN: đơn vị ưu tiên hơn công trình): lính đứng sát / sau tường công trình địch vẫn nhắm được, không bị lệnh tấn công trượt sang công trình
         for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
             boolean game = e instanceof Animal || e instanceof WildGameEntity;
             if (!(e instanceof Enemy) && !(e instanceof AoeUnitEntity) && !game || mine(e) || SELECTED.contains(e.getId())) continue;
             var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
-                if (d >= blockDist + 1.0D) continue;
+                if (d >= blockDist + 1.0D && !seeThrough) continue;
                 Vec3 cen = center(e);                                        // chọn con gần tia chuột nhất (không phải con gần camera nhất)
                 double along = cen.subtract(o).dot(dir);
                 double off = cen.subtract(o.add(dir.scale(along))).length();
@@ -2265,10 +2266,11 @@ public class CommandScreen extends Screen {
         if (a.equals("attack")) {
             LivingEntity target = null;
             double best = Double.MAX_VALUE;
+            final boolean seeThrough = enemyBuildingAt(o, end, blockDist) != null;       // v958: như trên
             for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
                 if (mine(e) || SELECTED.contains(e.getId())) continue;
                 var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
-                if (c.isEmpty() || c.get().distanceTo(o) >= blockDist + 1.0D) continue;
+                if (c.isEmpty() || (c.get().distanceTo(o) >= blockDist + 1.0D && !seeThrough)) continue;
                 Vec3 cen = center(e);
                 double along = cen.subtract(o).dot(dir);
                 double off = cen.subtract(o.add(dir.scale(along))).length();

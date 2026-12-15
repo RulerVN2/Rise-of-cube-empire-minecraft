@@ -4186,3 +4186,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v957 — mọi đơn vị đi bộ nghe ba lệnh đi liên tiếp
 - Test `everyUnitObeysThreeMoves` (lô riêng): từng loại đơn vị nhận ba lệnh đi qua lại sàn thử và phải tới gần đích mỗi lần; liệt kê các loại đứng yên giữa chừng (báo lỗi Boomhand Gunner chỉ nhận một lệnh).
+
+## v958 — chuột phải đơn vị sát công trình + chẩn đoán lệnh đi thứ hai
+- Client: đơn vị địch đứng sát / sau công trình địch vẫn được nhắm bằng chuột phải và lệnh "tấn công" (trước đây tia bị khối công trình chặn nên lệnh trượt sang công trình).
+- Test `everyUnitObeysThreeMoves` in thêm trạng thái (lệnh, đích, mục tiêu, nav) của từng đơn vị đứng yên: CI v957 cho thấy đơn vị tầm xa (cả Boomhand Gunner) không nghe lệnh đi thứ hai.

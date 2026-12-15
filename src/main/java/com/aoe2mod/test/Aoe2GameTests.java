@@ -2757,7 +2757,7 @@ public class Aoe2GameTests {
                     for (int i = 0; i < us.size(); i++) {
                         var u = us.get(i);
                         double dx = u.getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5);
-                        if (Math.abs(dx) > 6.0D) bad.append(u.getUnit().id).append("@leg").append(lg).append(" ");
+                        if (Math.abs(dx) > 6.0D) bad.append(u.getUnit().id).append("@leg").append(lg).append("[x=").append((int) u.getX()).append(" cmd=").append(u.getCommand()).append(" rally=").append(u.getRally()).append(" tgt=").append(u.getTarget() == null ? "-" : u.getTarget().getType().toShortString()).append(" navDone=").append(u.getNavigation().isDone()).append(" stun=").append(u.isStunned()).append("] ");
                     }
                 });
             }
