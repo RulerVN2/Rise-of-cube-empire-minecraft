@@ -4196,3 +4196,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v960
 - `everyUnitObeysThreeMoves`: Boomhand Gunner và mọi lính tầm xa PASS ba lệnh đi liên tiếp; bỏ silverfish/creeper/spider/cave_spider/nordic_troops khỏi bài (nổ, leo tường, đã có test riêng).
+
+## v961
+- Bài đi ba lệnh: lính còn ở lệnh MOVE chỉ cần nhích >= 0.2 block (đông đúc / chậm), lính đã về IDLE phải tiến >= 1 block.
