@@ -2724,6 +2724,48 @@ public class Aoe2GameTests {
         });
     }
 
+    /** v957: MỌI đơn vị đi bộ nhận được ba lệnh đi liên tiếp (qua lại sàn thử) mà không đứng yên giữa chừng. */
+    @GameTest(template = EMPTY, timeoutTicks = 6200, batch = "everymove")
+    public static void everyUnitObeysThreeMoves(GameTestHelper h) {
+        floor(h);
+        java.util.List<com.aoe2mod.unit.UnitType> list = new java.util.ArrayList<>();
+        for (var t : com.aoe2mod.unit.UnitType.values()) {
+            if (t.id.isEmpty() || t.tags.contains("ship") || t.tags.contains("ship_transport") || t.tags.contains("siege_wagon") || t.id.startsWith("slime_")
+                    || t.id.equals("airship") || t.id.equals("gyrodyne") || t.tags.contains("air") || t.tags.contains("flying")) continue;
+            list.add(t);
+        }
+        final int per = 10, win = 560;
+        int groups = (list.size() + per - 1) / per;
+        StringBuilder bad = new StringBuilder();
+        for (int g = 0; g < groups; g++) {
+            final int gi = g;
+            java.util.List<com.aoe2mod.entity.AoeUnitEntity> us = new java.util.ArrayList<>();
+            h.runAfterDelay((long) g * win + 1, () -> {
+                for (int k = 0; k < per && gi * per + k < list.size(); k++) {
+                    var u = h.spawn(ModEntities.UNITS.get(list.get(gi * per + k)).get(), new BlockPos(2, 1, 2 + k * 2));
+                    u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+                    u.setStance(com.aoe2mod.unit.UnitStance.AGGRESSIVE);
+                    us.add(u);
+                }
+            });
+            for (int leg = 0; leg < 3; leg++) {
+                final int lg = leg;
+                final int x = leg % 2 == 0 ? 20 : 2;
+                h.runAfterDelay((long) g * win + 10 + leg * 170L, () -> { for (int i = 0; i < us.size(); i++) us.get(i).orderMove(h.absolutePos(new BlockPos(x, 1, 2 + i * 2))); });
+                final long chk = (long) g * win + 10 + leg * 170L + 165;
+                h.runAfterDelay(chk, () -> {
+                    for (int i = 0; i < us.size(); i++) {
+                        var u = us.get(i);
+                        double dx = u.getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5);
+                        if (Math.abs(dx) > 6.0D) bad.append(u.getUnit().id).append("@leg").append(lg).append(" ");
+                    }
+                });
+            }
+            h.runAfterDelay((long) (g + 1) * win - 2, () -> { for (var u : us) u.discard(); });
+        }
+        h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("units that stopped obeying move orders: " + bad); else h.succeed(); });
+    }
+
     /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
     @GameTest(template = EMPTY)
     public static void newOrderCancelsOldOnes(GameTestHelper h) {

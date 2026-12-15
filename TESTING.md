@@ -4183,3 +4183,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v956 — Nổ công trình khi bị công thành bắn trúng
 - Đạn công thành trúng công trình địch thì luôn có vụ nổ lớn tại điểm trúng, mảnh vỡ bung ra đúng mặt bị trúng (trước đây mảnh vỡ ở giữa công trình, nổ chỉ 30%).
 - Cần thử trong game: bắn Mounted Catapult / Corpse Wagon / đại bác vào công trình địch.
+
+## v957 — mọi đơn vị đi bộ nghe ba lệnh đi liên tiếp
+- Test `everyUnitObeysThreeMoves` (lô riêng): từng loại đơn vị nhận ba lệnh đi qua lại sàn thử và phải tới gần đích mỗi lần; liệt kê các loại đứng yên giữa chừng (báo lỗi Boomhand Gunner chỉ nhận một lệnh).
