@@ -461,7 +461,7 @@ public class OwnedBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
         if (!be.garrison.isEmpty() && level instanceof net.minecraft.server.level.ServerLevel gh && level.getGameTime() % 20L == 7L) com.aoe2mod.building.Garrison.tick(gh, be);
-        if (be.getKind().defends() && level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.BuildingDefense.tick(dl, be);
+        if ((be.getKind().defends() || com.aoe2mod.building.Garrison.bonePit(be)) && level instanceof net.minecraft.server.level.ServerLevel dl) com.aoe2mod.building.BuildingDefense.tick(dl, be);
         if (level instanceof net.minecraft.server.level.ServerLevel el && level.getGameTime() % 10 == (be.getBlockPos().getX() & 7)) com.aoe2mod.building.BuildingHealth.damageEffects(el, be);
         if (be.getKind().isGate() && level instanceof net.minecraft.server.level.ServerLevel gl) com.aoe2mod.building.GateLogic.tick(gl, be);
         if (!be.stored.isEmpty() && be.owner != null && level instanceof net.minecraft.server.level.ServerLevel stl && level.getGameTime() % 20L == 11L) be.releaseStored(stl, pos);
