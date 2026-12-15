@@ -379,16 +379,16 @@ public class CommandScreen extends Screen {
             out.add(Component.translatable("gui.aoe2.tech.need_age", Component.translatable("age.aoe2." + Age.byOrdinal(need).key)).withStyle(net.minecraft.ChatFormatting.RED));
         }
         if (!ClientTech.civHas(bd.id)) out.add(Component.translatable("gui.aoe2.civ.unavailable").withStyle(net.minecraft.ChatFormatting.RED));
-        com.aoe2mod.economy.AreaKind needB = Techs.requiredBuilding(bd.core);
+        com.aoe2mod.economy.AreaKind needB = ClientMatch.sandbox() ? null : Techs.requiredBuilding(bd.core);
         if (needB != null && ClientTech.buildings.getOrDefault(needB.id, 0) <= 0) {
             out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
         }
-        for (com.aoe2mod.economy.AreaKind x : Techs.extraBuildings(bd.core, ClientTech.civ)) {
+        for (com.aoe2mod.economy.AreaKind x : ClientMatch.sandbox() ? java.util.List.<com.aoe2mod.economy.AreaKind>of() : Techs.extraBuildings(bd.core, ClientTech.civ)) {
             if (ClientTech.buildings.getOrDefault(x.id, 0) <= 0)
                 out.add(Component.translatable("gui.aoe2.build.need_building", com.aoe2mod.building.BuildingNames.of(x.id.replace("_core", ""), ClientTech.civ)).withStyle(net.minecraft.ChatFormatting.RED));
         }
         String req = Techs.requiredTech(bd.core);
-        if (req != null && !ClientTech.techs.contains(req)) {
+        if (req != null && !ClientMatch.sandbox() && !ClientTech.techs.contains(req)) {
             out.add(Component.translatable("gui.aoe2.build.need_tech", Component.translatable("tech.aoe2." + req)).withStyle(net.minecraft.ChatFormatting.RED));
         }
         return out;
@@ -637,7 +637,7 @@ public class CommandScreen extends Screen {
         for (TrainRecipe r : TrainRecipe.forKind(kind)) {
             String unit = r.id().equals("villager") ? r.id() : Techs.resolve(ClientTech.techs, r.id());
             boolean noCiv = !ClientTech.civHas(r.id());
-            if (noCiv || TrainRecipe.needsTech(kind, r.id(), ClientTech.techs) || TrainRecipe.civBlocked(kind, r.id(), ClientTech.civ) || TrainRecipe.needsBuilding(kind, r.id(), ClientTech.buildings)) continue;     // đơn vị civ này không có (hoặc chưa mở khoá, vd Huskarl ở Barracks cần Anarchy): ẩn hẳn
+            if (noCiv || !ClientMatch.sandbox() && (TrainRecipe.needsTech(kind, r.id(), ClientTech.techs) || TrainRecipe.needsBuilding(kind, r.id(), ClientTech.buildings)) || TrainRecipe.civBlocked(kind, r.id(), ClientTech.civ)) continue;     // đơn vị civ này không có (hoặc chưa mở khoá, vd Huskarl ở Barracks cần Anarchy): ẩn hẳn
             boolean locked = ClientTech.age < r.minAge() || noCiv;
             int[] rc = com.aoe2mod.tech.MilTech.shown(r.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);      // giá thật sau mọi giảm giá (civ, công nghệ), đúng như server trừ
             if (rc == null) rc = new int[]{r.food(), r.wood(), r.gold(), r.stone(), r.ticks()};

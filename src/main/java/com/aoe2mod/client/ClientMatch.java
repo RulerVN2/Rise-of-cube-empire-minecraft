@@ -48,6 +48,9 @@ public final class ClientMatch {
         Minecraft.getInstance().setScreen(new LobbyScreen(back));
     }
 
+    /** v943: phòng đang ở chế độ Sandbox (mở khoá mọi thứ). */
+    public static boolean sandbox() { return known && setting(com.aoe2mod.game.MatchData.S_SANDBOX) != 0; }
+
     public static int setting(int id) { return id < settings.length ? settings[id] : 0; }
 
     /** Sương mù chiến tranh: tắt được trong phòng chờ (ngoài map Arabia luôn bật). */

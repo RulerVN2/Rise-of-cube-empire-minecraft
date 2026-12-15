@@ -588,6 +588,7 @@
   "gui.aoe2.lobby.setting.2": "Pop limit: %s",
   "gui.aoe2.lobby.setting.3": "Allow cheats: %s",
   "gui.aoe2.lobby.setting.4": "Fog of war: %s",
+  "gui.aoe2.lobby.setting.9": "Sandbox (test mode): %s",
   "gui.aoe2.lobby.setting.5": "Lock teams: %s",
   "gui.aoe2.lobby.setting.6": "Reveal Town Centers: %s",
   "gui.aoe2.lobby.setting.7": "Play style: %s",

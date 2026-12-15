@@ -45,7 +45,8 @@ public class CheatEvents {
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> cheat = Commands.literal("cheat")
-                .requires(s -> Aoe2Mod.DEV_CHEATS && s.hasPermission(2) && com.aoe2mod.game.MatchControl.cheatsAllowed(s.getServer()));   // phòng chờ có thể tắt cheat
+                .requires(s -> Aoe2Mod.DEV_CHEATS && s.hasPermission(2) && com.aoe2mod.game.MatchControl.cheatsAllowed(s.getServer())
+                        || com.aoe2mod.game.MatchControl.sandbox(s.getServer()));       // v943: Sandbox mở lệnh cheat cho mọi người trong phòng   // phòng chờ có thể tắt cheat
 
         cheat.then(Commands.literal("resources").executes(c -> resources(c.getSource(), 1000))
                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))

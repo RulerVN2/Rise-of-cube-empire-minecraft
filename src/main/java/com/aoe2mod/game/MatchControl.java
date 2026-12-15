@@ -123,6 +123,13 @@ public final class MatchControl {
     }
 
     /** Lệnh /aoe2 cheat: ngoài map Arabia luôn được (theo quyền); trong ván theo cài đặt "Allow cheats" của phòng chờ. */
+    /** v943: chế độ Sandbox (chủ phòng bật ở phòng chờ): tài nguyên luôn đầy, mở khoá mọi lính và công trình, lệnh /aoe2 cheat dùng được không cần quyền. */
+    public static final int SANDBOX_FILL = 5000;
+
+    public static boolean sandbox(MinecraftServer server) {
+        return active(server) && MatchData.get(server).flag(MatchData.S_SANDBOX);
+    }
+
     public static boolean cheatsAllowed(MinecraftServer server) {
         if (!active(server)) return true;
         return MatchData.get(server).flag(MatchData.S_CHEATS);
@@ -400,6 +407,11 @@ public final class MatchControl {
             if (--d.countdown == 0) begin(server);
         }
         if (d.state == MatchData.PLAYING && server.getTickCount() % 20 == 13) offlineCheck(server);
+        if (d.state == MatchData.PLAYING && d.flag(MatchData.S_SANDBOX) && server.getTickCount() % 20 == 7) {      // v943: Sandbox giữ mỗi loại tài nguyên ở mức đầy
+            for (net.minecraft.server.level.ServerPlayer sp : server.getPlayerList().getPlayers())
+                for (com.aoe2mod.economy.ResourceType t : com.aoe2mod.economy.ResourceType.values())
+                    if (com.aoe2mod.economy.ResourceData.get(sp, t) < SANDBOX_FILL) com.aoe2mod.economy.ResourceData.set(sp, t, SANDBOX_FILL);
+        }
         if (d.state == MatchData.PLAYING) ScenarioRuntime.tick(server);
         if (d.state == MatchData.PLAYING) com.aoe2mod.game.ai.AiBrain.tickAll(server);       // người chơi máy
     }

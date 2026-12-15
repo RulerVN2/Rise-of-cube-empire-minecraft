@@ -92,20 +92,21 @@ public class BuildingItem extends Item {
                 player.displayClientMessage(Component.translatable("message.aoe2.civ.unavailable"), true);
                 return false;
             }
-            com.aoe2mod.economy.AreaKind needB = com.aoe2mod.tech.Techs.requiredBuilding(b.core);
+            boolean sandbox = com.aoe2mod.game.MatchControl.sandbox(sp.server);                 // v943: Sandbox bỏ mọi điều kiện công trình / công nghệ
+            com.aoe2mod.economy.AreaKind needB = sandbox ? null : com.aoe2mod.tech.Techs.requiredBuilding(b.core);
             if (needB != null && com.aoe2mod.economy.AreaRegistry.countByOwner(level, sp.getUUID()).getOrDefault(needB.id, 0) <= 0) {
                 player.displayClientMessage(Component.translatable("message.aoe2.building.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), com.aoe2mod.civ.CivData.getCiv(sp) == null ? "" : com.aoe2mod.civ.CivData.getCiv(sp).id)), true);
                 return false;
             }
             com.aoe2mod.civ.Civ myCiv = com.aoe2mod.civ.CivData.getCiv(sp);
-            for (com.aoe2mod.economy.AreaKind x : com.aoe2mod.tech.Techs.extraBuildings(b.core, myCiv == null ? "" : myCiv.id)) {
+            for (com.aoe2mod.economy.AreaKind x : sandbox ? java.util.List.<com.aoe2mod.economy.AreaKind>of() : com.aoe2mod.tech.Techs.extraBuildings(b.core, myCiv == null ? "" : myCiv.id)) {
                 if (com.aoe2mod.economy.AreaRegistry.countByOwner(level, sp.getUUID()).getOrDefault(x.id, 0) <= 0) {
                     player.displayClientMessage(Component.translatable("message.aoe2.building.need_building", com.aoe2mod.building.BuildingNames.of(x.id.replace("_core", ""), myCiv == null ? "" : myCiv.id)), true);
                     return false;
                 }
             }
             String req = com.aoe2mod.tech.Techs.requiredTech(b.core);
-            if (req != null && !com.aoe2mod.tech.PlayerTechData.get(sp.server).has(sp.getUUID(), req)) {
+            if (req != null && !sandbox && !com.aoe2mod.tech.PlayerTechData.get(sp.server).has(sp.getUUID(), req)) {
                 player.displayClientMessage(Component.translatable("message.aoe2.building.tech", Component.translatable("tech.aoe2." + req)), true);
                 return false;
             }

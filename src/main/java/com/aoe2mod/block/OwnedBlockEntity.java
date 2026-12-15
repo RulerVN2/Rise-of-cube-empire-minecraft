@@ -413,9 +413,10 @@ public class OwnedBlockEntity extends BlockEntity {
             com.aoe2mod.economy.TrainRecipe r = com.aoe2mod.economy.TrainRecipe.byId(getKind(), item);
             if (r == null) return "message.aoe2.train.invalid";
             if (civ != null && !civ.has(r.id())) return "message.aoe2.civ.unavailable";
-            if (com.aoe2mod.economy.TrainRecipe.needsTech(getKind(), r.id(), td.techs(id))) return "message.aoe2.civ.unavailable";   // Huskarl ở Barracks cần Anarchy
+            boolean sandbox = com.aoe2mod.game.MatchControl.sandbox(server);                    // v943: Sandbox mở khoá mọi lính
+            if (!sandbox && com.aoe2mod.economy.TrainRecipe.needsTech(getKind(), r.id(), td.techs(id))) return "message.aoe2.civ.unavailable";   // Huskarl ở Barracks cần Anarchy
             if (com.aoe2mod.economy.TrainRecipe.civBlocked(getKind(), r.id(), civId)) return "message.aoe2.civ.unavailable";
-            if (!creative && com.aoe2mod.economy.TrainRecipe.needsBuilding(getKind(), r.id(), com.aoe2mod.economy.AreaRegistry.countByOwner(lvl, id)))
+            if (!creative && !sandbox && com.aoe2mod.economy.TrainRecipe.needsBuilding(getKind(), r.id(), com.aoe2mod.economy.AreaRegistry.countByOwner(lvl, id)))
                 return "message.aoe2.train.needs_" + com.aoe2mod.economy.TrainRecipe.requiredBuilding(getKind(), r.id()).name().toLowerCase();
             if (age < r.minAge() && !creative) return "message.aoe2.train.age";
             int capMax = com.aoe2mod.economy.TrainRecipe.maxAlive(r.id());

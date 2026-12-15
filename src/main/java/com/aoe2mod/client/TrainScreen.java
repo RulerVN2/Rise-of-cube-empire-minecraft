@@ -38,7 +38,7 @@ public class TrainScreen extends Screen {
         AreaKind found = AreaKind.TOWN_CENTER;
         for (AreaKind k : AreaKind.values()) if (k.id.equals(kindId)) found = k;
         this.kind = found;
-        this.recipes = TrainRecipe.forKind(found).stream().filter(r -> ClientTech.civHas(r.id()) && !TrainRecipe.needsTech(this.kind, r.id(), ClientTech.techs) && !TrainRecipe.civBlocked(this.kind, r.id(), ClientTech.civ) && !TrainRecipe.needsBuilding(this.kind, r.id(), ClientTech.buildings)).toList();   // ẩn đơn vị civ không có
+        this.recipes = TrainRecipe.forKind(found).stream().filter(r -> ClientTech.civHas(r.id()) && (ClientMatch.sandbox() || !TrainRecipe.needsTech(this.kind, r.id(), ClientTech.techs) && !TrainRecipe.needsBuilding(this.kind, r.id(), ClientTech.buildings)) && !TrainRecipe.civBlocked(this.kind, r.id(), ClientTech.civ)).toList();   // ẩn đơn vị civ không có
         refreshTechs();
         this.pos = pos;
         this.progress = progress;

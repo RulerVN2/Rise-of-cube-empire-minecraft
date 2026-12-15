@@ -4132,3 +4132,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lobby: mỗi hàng người chơi/AI có MỘT nút chọn phe (icon + tên + mũi tên); bấm mở danh sách cuộn được (Random, 4 phe, Spectator cho người thật); bấm mục để chọn, Esc / bấm ra ngoài để đóng, lăn chuột để cuộn.
 - Phím RoN mới: 0 = nhóm điều khiển thứ 10; Shift+số = thêm vào nhóm; Alt+số = chuyển hẳn sang nhóm; Tab / Shift+Tab = đổi loại đơn vị đang hiện chân dung; ~ = bỏ chọn; Shift+F4..F7 = lưu vị trí camera, F4..F7 = nhảy tới.
 - Cần thử trong game: danh sách phe mở đúng vị trí (lật lên khi hết chỗ), tooltip không đè, bấm nút khi đã sẵn sàng bị khoá.
+
+## v944 — Sandbox (chế độ thử)
+- Lobby (chủ phòng): cài đặt "Sandbox (test mode)", mặc định TẮT. Khi bật trong ván: mỗi loại tài nguyên luôn được đẩy lên 5000 (mỗi giây), mở khoá mọi lính (bỏ điều kiện công trình và tech) và mọi công trình (bỏ điều kiện công trình trước, công nghệ tháp), lệnh `/aoe2 cheat ...` dùng được không cần quyền (resources, research all, spawn <đơn vị> [số], build, finish, pop, ...).
+- Test mới: `sandboxSettingDefaultsOff` (tổng 219). Cần thử trong game: bật Sandbox ở lobby, vào ván, xem tài nguyên, nút lính khoá có hiện không, `/aoe2 cheat spawn piglin_brute 5`.

@@ -2630,6 +2630,18 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v944: Sandbox là cài đặt phòng chờ riêng, mặc định TẮT (không lẫn vào ván thường). */
+    @GameTest(template = EMPTY)
+    public static void sandboxSettingDefaultsOff(GameTestHelper h) {
+        var d = new com.aoe2mod.game.MatchData();
+        h.assertTrue(com.aoe2mod.game.MatchData.S_SANDBOX < com.aoe2mod.game.MatchData.S_COUNT && d.settings.length == com.aoe2mod.game.MatchData.S_COUNT, "settings array must hold the Sandbox flag");
+        h.assertTrue(!d.flag(com.aoe2mod.game.MatchData.S_SANDBOX), "Sandbox must default to off");
+        d.settings[com.aoe2mod.game.MatchData.S_SANDBOX] = 1;
+        h.assertTrue(d.flag(com.aoe2mod.game.MatchData.S_SANDBOX), "Sandbox flag must read back");
+        h.assertTrue(!com.aoe2mod.game.MatchControl.sandbox(h.getLevel().getServer()), "no lobby: Sandbox is never active");
+        h.succeed();
+    }
+
     /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
     @GameTest(template = EMPTY)
     public static void rangedNeedsBlacksmith(GameTestHelper h) {
