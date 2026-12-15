@@ -36,7 +36,7 @@ public class Stronghold extends ProductionBuilding implements GarrisonableBuildi
     public final static int MAX_OCCUPANTS = 7;
 
     public final static String buildingName = "Stronghold";
-    public final static String structureName = "stronghold";
+    public final static String structureName = "roce_keep_horde";
     public final static ResourceCost cost = ResourceCosts.STRONGHOLD;
     public final static int nightRange = 60;
     private final Set<BlockPos> nightBorderBps = new HashSet<>();

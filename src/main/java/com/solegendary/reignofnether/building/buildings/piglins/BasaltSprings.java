@@ -23,7 +23,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class BasaltSprings extends ProductionBuilding {
 
     public final static String buildingName = "Basalt Springs";
-    public final static String structureName = "basalt_springs";
+    public final static String structureName = "roce_basalt_springs";
     public final static ResourceCost cost = ResourceCosts.BASALT_SPRINGS;
 
     public BasaltSprings() {

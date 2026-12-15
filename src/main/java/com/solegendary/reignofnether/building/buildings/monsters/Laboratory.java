@@ -32,8 +32,8 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class Laboratory extends ProductionBuilding implements RangeIndicatorAddon {
 
     public final static String buildingName = "Laboratory";
-    public final static String structureName = "laboratory";
-    public final static String upgradedStructureName = "laboratory_lightning";
+    public final static String structureName = "roce_university_horde";
+    public final static String upgradedStructureName = "roce_university_horde";
     public final static ResourceCost cost = ResourceCosts.LABORATORY;
 
     public Laboratory() {

@@ -30,7 +30,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class FlameSanctuary extends ProductionBuilding {
 
     public final static String buildingName = "Flame Sanctuary";
-    public final static String structureName = "flame_sanctuary";
+    public final static String structureName = "roce_flame_spire";
     public final static ResourceCost cost = ResourceCosts.FLAME_SANCTUARY;
 
     public FlameSanctuary() {

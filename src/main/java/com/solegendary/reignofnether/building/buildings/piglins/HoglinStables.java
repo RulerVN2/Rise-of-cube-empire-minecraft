@@ -24,7 +24,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class HoglinStables extends ProductionBuilding {
 
     public final static String buildingName = "Hoglin Stables";
-    public final static String structureName = "hoglin_stables";
+    public final static String structureName = "roce_hoglin_stable";
     public final static ResourceCost cost = ResourceCosts.HOGLIN_STABLES;
 
     public HoglinStables() {

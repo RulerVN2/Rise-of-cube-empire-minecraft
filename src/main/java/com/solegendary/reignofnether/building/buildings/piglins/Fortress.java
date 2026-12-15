@@ -29,7 +29,7 @@ public class Fortress extends ProductionBuilding implements GarrisonableBuilding
     public final static int MAX_OCCUPANTS = 7;
 
     public final static String buildingName = "Fortress";
-    public final static String structureName = "fortress";
+    public final static String structureName = "roce_fortress";
     public final static ResourceCost cost = ResourceCosts.FORTRESS;
 
     public Fortress() {

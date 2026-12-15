@@ -28,7 +28,7 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
     public final static int MAX_OCCUPANTS = 4;
 
     public final static String buildingName = "Bastion";
-    public final static String structureName = "bastion";
+    public final static String structureName = "roce_bastion";
     public final static ResourceCost cost = ResourceCosts.BASTION;
 
     public Bastion() {

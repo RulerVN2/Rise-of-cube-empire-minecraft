@@ -29,7 +29,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class PortalBasic extends AbstractPortal {
 
     public final static String buildingName = "Basic Portal";
-    public final static String structureName = "portal_basic";
+    public final static String structureName = "roce_portal_basic";
 
     public final static ResourceCost cost = ResourceCosts.BASIC_PORTAL;
 

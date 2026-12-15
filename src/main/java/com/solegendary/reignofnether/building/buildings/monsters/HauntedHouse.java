@@ -22,7 +22,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class HauntedHouse extends Building {
 
     public final static String buildingName = "Haunted House";
-    public final static String structureName = "haunted_house";
+    public final static String structureName = "roce_house_horde";
     public final static ResourceCost cost = ResourceCosts.HAUNTED_HOUSE;
 
     public HauntedHouse() {

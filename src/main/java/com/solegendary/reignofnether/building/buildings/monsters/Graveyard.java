@@ -33,8 +33,8 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class Graveyard extends ProductionBuilding {
 
     public final static String buildingName = "Graveyard";
-    public final static String structureName = "graveyard";
-    public final static String upgradedStructureName = "overflowing_graveyard";
+    public final static String structureName = "roce_barracks_horde";
+    public final static String upgradedStructureName = "roce_barracks_horde";
     public final static ResourceCost cost = ResourceCosts.GRAVEYARD;
 
     public final static int OVERFLOW_AMOUNT = 10;

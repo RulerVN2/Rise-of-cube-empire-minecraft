@@ -26,7 +26,7 @@ public class DarkWatchtower extends Building implements GarrisonableBuildingAddo
     public final static int MAX_OCCUPANTS = 3;
 
     public final static String buildingName = "Dark Watchtower";
-    public final static String structureName = "dark_watchtower";
+    public final static String structureName = "roce_watch_tower_horde";
     public final static ResourceCost cost = ResourceCosts.DARK_WATCHTOWER;
 
     public DarkWatchtower() {

@@ -23,7 +23,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class WitherShrine extends ProductionBuilding {
 
     public final static String buildingName = "Wither Shrine";
-    public final static String structureName = "wither_shrine";
+    public final static String structureName = "roce_wither_shrine";
     public final static ResourceCost cost = ResourceCosts.WITHER_SHRINE;
 
     public WitherShrine() {

@@ -23,7 +23,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class SpiderLair extends ProductionBuilding {
 
     public final static String buildingName = "Spider Lair";
-    public final static String structureName = "spider_lair";
+    public final static String structureName = "roce_stable_horde";
     public final static ResourceCost cost = ResourceCosts.SPIDER_LAIR;
 
     public SpiderLair() {

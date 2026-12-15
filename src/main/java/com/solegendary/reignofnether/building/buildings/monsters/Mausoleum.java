@@ -29,7 +29,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class Mausoleum extends ProductionBuilding implements NightSourceAddon, RangeIndicatorAddon {
 
     public final static String buildingName = "Mausoleum";
-    public final static String structureName = "mausoleum";
+    public final static String structureName = "roce_town_center_horde";
     public final static ResourceCost cost = ResourceCosts.MAUSOLEUM;
     public final static int nightRange = 60;
     public final static int nightRangeReduced = 40;
