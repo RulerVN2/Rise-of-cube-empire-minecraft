@@ -4145,3 +4145,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v946 — Stable V5 của Villager
 - Thay `stable_human.json` bằng bản V5 (9x8x10, 279 block, cửa phía Đông, ô lõi (4,0,5) trống) và `tools/art_packs/ron36/Human/06_Stable.schem`.
 - Cần thử trong game: hướng cửa, vị trí lõi, ngựa (Knight, Camel Rider) ra khỏi Stable không bị kẹt, không chồng lên công trình bên cạnh.
+
+## v947 — Sandbox bước 2: thả quân và xây cho phe khác
+- `/aoe2 cheat spawn <đơn vị> [số] [ô]`: thêm tham số ô (1..8) để thả quân cho phe của ô đó (người chơi hoặc AI), tại chỗ bạn đứng. Không có ô = thả cho chính bạn như cũ.
+- `/aoe2 cheat build <công trình> [ô]`: xây tức thì cho ô khác tại chỗ bạn ngắm, đúng mẫu công trình và màu của phe đó.
+- Cần thử trong game: bật Sandbox, thêm AI ở ô 2, `/aoe2 cheat spawn zombie 10 2` rồi xem quân ra đúng phe và màu, bị AI/bạn đánh nhau.

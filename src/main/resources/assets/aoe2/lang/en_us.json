@@ -893,6 +893,7 @@
   "message.aoe2.cheat.aegis_off": "Aegis OFF.",
   "message.aoe2.cheat.unknown": "Unknown id: %s",
   "message.aoe2.cheat.spawned": "Spawned %s x %s.",
+  "message.aoe2.cheat.slot_empty": "Seat #%s has no player or AI.",
   "message.aoe2.cheat.dummy": "Dummy Target spawned: it follows your cursor. Left-click to place it, right-click / Esc to cancel.",
   "gui.aoe2.dummy.hint": "Dummy Target: left-click to place   Right-click / Esc: cancel",
   "message.aoe2.cheat.aim": "Aim at the ground (within 60 blocks).",

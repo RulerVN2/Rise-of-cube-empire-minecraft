@@ -69,9 +69,11 @@ public class CheatEvents {
         for (UnitType u : UnitType.values()) unitIds.add(u.id);
         cheat.then(Commands.literal("spawn").then(Commands.argument("unit", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(unitIds, b))
-                .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), 1))
+                .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), 1, 0))
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 50))
-                        .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"))))));
+                        .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"), 0))
+                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))        // v947: thả cho ô (phe) khác, kể cả AI, tại chỗ bạn đang đứng
+                                .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"), IntegerArgumentType.getInteger(c, "slot")))))));
 
         cheat.then(Commands.literal("spawnall").executes(c -> spawnAll(c.getSource())));   // v573: mỗi loại lính một con, để chụp chân dung (/aoe2chandung)
 
@@ -79,7 +81,9 @@ public class CheatEvents {
         for (Building b : Building.values()) buildingIds.add(b.id);
         cheat.then(Commands.literal("build").then(Commands.argument("building", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(buildingIds, b))
-                .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building")))));
+                .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building"), 0))
+                .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))               // v947: xây cho ô khác (kể cả AI)
+                        .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building"), IntegerArgumentType.getInteger(c, "slot"))))));
 
         cheat.then(Commands.literal("dummy").executes(c -> dummy(c.getSource())));
 
@@ -148,7 +152,15 @@ public class CheatEvents {
         return 1;
     }
 
-    private static int spawn(CommandSourceStack src, String id, int count) throws CommandSyntaxException {
+    /** v947: chủ của ô `slot` (1..8): người chơi hoặc chủ ảo của AI; null nếu ô trống. */
+    @javax.annotation.Nullable
+    private static java.util.UUID slotOwner(CommandSourceStack src, int slot) {
+        var d = com.aoe2mod.game.MatchData.get(src.getServer());
+        if (slot < 1 || slot > d.slots.length) return null;
+        return d.slots[slot - 1].player;
+    }
+
+    private static int spawn(CommandSourceStack src, String id, int count, int slot) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         boolean ok = id.equals("villager");
         for (UnitType u : UnitType.values()) if (u.id.equals(id)) ok = true;
@@ -157,9 +169,15 @@ public class CheatEvents {
             return 0;
         }
         ServerLevel level = p.serverLevel();
+        java.util.UUID other = slot > 0 ? slotOwner(src, slot) : null;
+        if (slot > 0 && other == null) {
+            src.sendFailure(Component.translatable("message.aoe2.cheat.slot_empty", slot));
+            return 0;
+        }
         for (int i = 0; i < count; i++) {
             BlockPos at = p.blockPosition().offset(level.random.nextInt(7) - 3, 0, level.random.nextInt(7) - 3);
-            com.aoe2mod.block.OwnedBlockEntity.spawnAt(level, at, p, id);
+            if (other != null) com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(level, at, other, id, null);
+            else com.aoe2mod.block.OwnedBlockEntity.spawnAt(level, at, p, id);
         }
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.spawned", count, Component.translatable("entity.aoe2." + id)), true);
         return count;
@@ -202,7 +220,7 @@ public class CheatEvents {
         return 1;
     }
 
-    private static int build(CommandSourceStack src, String id) throws CommandSyntaxException {
+    private static int build(CommandSourceStack src, String id, int slot) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         Building b = null;
         for (Building x : Building.values()) if (x.id.equals(id)) b = x;
@@ -216,14 +234,20 @@ public class CheatEvents {
             return 0;
         }
         ServerLevel level = p.serverLevel();
-        BlockPos origin = BuildingItem.originFor(level, ((BlockHitResult) hit).getBlockPos(), b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), p.getUUID()));
+        java.util.UUID owner = slot > 0 ? slotOwner(src, slot) : p.getUUID();
+        if (owner == null) {
+            src.sendFailure(Component.translatable("message.aoe2.cheat.slot_empty", slot));
+            return 0;
+        }
+        BlockPos origin = BuildingItem.originFor(level, ((BlockHitResult) hit).getBlockPos(), b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), owner));
         Rotation rot = BuildingPlacement.rotationFor(p.getDirection());
-        String err = BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), p.getUUID()), rot);
+        String err = BuildingPlacement.check(level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOf(level.getServer(), owner), rot);
         if (err != null) {
             src.sendFailure(Component.translatable("message.aoe2.building." + err));
             return 0;
         }
-        BuildingPlacement.buildInstantly(level, origin, b, rot, p.getUUID(), CivData.getColor(p).ordinal());
+        int colorIdx = slot > 0 ? com.aoe2mod.civ.Owners.color(level.getServer(), owner).ordinal() : CivData.getColor(p).ordinal();
+        BuildingPlacement.buildInstantly(level, origin, b, rot, owner, colorIdx);
         PlayerTechData.sync(p);
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.built", Component.translatable("item.aoe2." + id)), true);
         return 1;
