@@ -4093,3 +4093,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Thêm từ RoN: (1) AbstractArrowMixin: mũi tên của lính cắm đất quá 10 giây thì xoá (vanilla 60 giây) để trận lớn không giật vì hàng trăm mũi tên; (2) sét chỉ gây nửa sát thương lên lính / dân của mod.
 - Không áp dụng: PanicGoal cap (lính không hoảng loạn), fog of war, fire mixin, các mixin của đơn vị riêng RoN (Vex, Witch, Wolf, Hoglin...), đồng bộ unit ticket theo từng lính (mod dùng cách riêng).
 - Kiểm trong game: trận lớn nhiều cung thủ: mũi tên cắm đất biến mất sau ~10 giây; sét đánh gần lính không giết cả cụm.
+
+## v937 — lính tầm xa ở Barracks cần Blacksmith (kiểu Warcraft 3) (NOT SEEN IN GAME)
+- Musketeer (Villager), Pillager (Illager), Skeleton Archer (Horde) chỉ luyện được khi đã có Blacksmith / Forge Tent / Bone Pit; chưa có thì ẩn khỏi bảng Barracks và server từ chối ("Ranged units need a Blacksmith first"). Lính cận chiến, Stray (đã cần nghiên cứu) và các công trình khác không đổi. Người chơi sáng tạo không bị chặn. AI bỏ qua các lính này cho tới khi có Blacksmith (AI vốn xây Blacksmith sớm).
+- Kiểm trong game: mở Barracks mới xây: chỉ thấy lính cận chiến; xây Blacksmith xong thì lính tầm xa hiện ra; phá Blacksmith thì lính tầm xa ẩn lại (hàng đợi đã xếp vẫn chạy).
+- Cân bằng cần xem: Horde mất Skeleton Archer rẻ đầu trận; nếu quá yếu có thể đổi Horde sang chỉ cần Bone Pit rẻ hơn hoặc bỏ khoá riêng Horde.

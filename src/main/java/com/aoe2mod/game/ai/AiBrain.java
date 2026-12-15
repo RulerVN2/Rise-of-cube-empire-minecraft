@@ -620,6 +620,7 @@ public final class AiBrain {
                     if (civ != null && !civ.has(r.id()) || r.minAge() > age) continue;
                     if (TrainRecipe.civBlocked(be.getKind(), r.id(), civ == null ? "" : civ.id)) continue;
                     if (TrainRecipe.needsTech(be.getKind(), r.id(), PlayerTechData.get(server).techs(id))) continue;   // v671: đơn vị chưa mở khoá (Ghast, Wither Skeleton, Hoglin Rider, Spider Jockey)
+                    if (TrainRecipe.needsBuilding(be.getKind(), r.id(), AreaRegistry.countByOwner(lv, id))) continue;      // v937: lính tầm xa cần Blacksmith
                     boolean isSiege = isSiegeId(r.id());
                     if (isSiege && siege >= level.maxSiege()) continue;
                     opts.add(r);

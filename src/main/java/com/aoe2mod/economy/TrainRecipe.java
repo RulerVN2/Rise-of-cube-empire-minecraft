@@ -79,6 +79,16 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         return kind == AreaKind.BARRACKS && id.equals("huskarl") && !techs.contains("anarchy");
     }
 
+    /**
+     * v937 (kiểu Warcraft 3: lính tầm xa không có ngay từ Barracks): Musketeer, Pillager, Skeleton Archer chỉ luyện được khi chủ đã có Blacksmith
+     * (Blacksmith / Forge Tent / Bone Pit). true = đang bị khoá vì thiếu công trình phụ.
+     */
+    public static boolean needsBuilding(AreaKind kind, String id, java.util.Map<String, Integer> owned) {
+        if (kind != AreaKind.BARRACKS) return false;
+        if (!(id.equals("ashigaru") || id.equals("pillager") || id.equals("skeleton_archer"))) return false;
+        return owned.getOrDefault(AreaKind.BLACKSMITH.id, 0) <= 0;
+    }
+
     /** v433: số đơn vị tối đa cùng lúc (sống + đang xếp hàng ở toà này) của một món; 0 = không giới hạn. Scara (Franks): 6. */
     public static int maxAlive(String id) { return id.equals("scara") ? 6 : id.equals("witherborn") ? 1 : id.equals("bonecrack_crawler") ? 4 : id.equals("flittermass_swarm") ? 2 : id.equals("boomhand_gunner") ? 3 : id.equals("war_bear") ? 5 : 0; }
 

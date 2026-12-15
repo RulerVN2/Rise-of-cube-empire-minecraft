@@ -2513,6 +2513,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
+    @GameTest(template = EMPTY)
+    public static void rangedNeedsBlacksmith(GameTestHelper h) {
+        var B = com.aoe2mod.economy.AreaKind.BARRACKS;
+        java.util.Map<String, Integer> none = java.util.Map.of(), smith = java.util.Map.of(com.aoe2mod.economy.AreaKind.BLACKSMITH.id, 1);
+        for (String id : new String[]{"ashigaru", "pillager", "skeleton_archer"})
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(B, id, none) && !com.aoe2mod.economy.TrainRecipe.needsBuilding(B, id, smith), id + " needs a Blacksmith");
+        for (String id : new String[]{"swordman", "raider", "axeman", "zombie", "zoglin"})
+            h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(B, id, none), id + " needs no Blacksmith");
+        h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.STABLE, "ashigaru", none), "only the Barracks is gated");
+        h.succeed();
+    }
+
     /** v632 Stray (Horde): đơn vị riêng song song với Skeleton Archer, đạn làm chậm, chỉ Horde có, giọng và tên đúng. */
     @GameTest(template = EMPTY)
     public static void strayRules(GameTestHelper h) {
