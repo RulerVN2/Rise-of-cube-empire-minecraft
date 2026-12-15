@@ -204,6 +204,11 @@ public final class BuildingHealth {
             if (level.random.nextInt(3) == 0) level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.2D, 0.2D, 0.2D, 0.3D);
         }
         level.playSound(null, be.getBlockPos(), hitState.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.8F, 0.7F + level.random.nextFloat() * 0.3F);
+        if (hp > 0F && box != null && !be.getKind().isWall() && !be.getKind().isGate() && level.random.nextFloat() < 0.3F) {          // v933 (RoN onBlockBreak explodeChance 0.3): đòn trúng thì có thể nổ tại điểm trúng, có lửa khi dưới 75% máu
+            Vec3 c0 = box.getCenter();
+            Vec3 hp0 = from != null ? closestPoint(be, from) : new Vec3(c0.x, box.minY + 1.5D, c0.z);
+            blast(level, hp0.x, Math.max(box.minY + 1.0D, Math.min(hp0.y + 0.8D, box.maxY - 0.5D)), hp0.z, 2.0F, hp / Math.max(1F, be.getMaxHp()) < 0.75F);
+        }
         if (hp <= 0F) {
             collapse(level, be);
             return true;
@@ -270,6 +275,11 @@ public final class BuildingHealth {
         } finally {
             inBuildingBlast = false;
         }
+        // v933: người chơi báo không thấy nổ khi công trình bị đánh / sập: gói nổ của game có thể không tới (hoặc quá nhỏ), nên tự gửi hạt + tiếng nổ rõ ràng
+        level.sendParticles(radius >= 2.0F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.3D, z, 8, 0.4D * radius, 0.3D, 0.4D * radius, 0.02D);
+        if (fire) level.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.4D * radius, 0.3D, 0.4D * radius, 0.04D);
+        level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.9F + 0.3F * radius, 0.85F + level.random.nextFloat() * 0.3F);
     }
 
     /** Vụ nổ của công trình: bỏ mọi thực thể (lính, vật phẩm...) khỏi danh sách bị ảnh hưởng, như RoN BuildingServerEvents.onExplosion. */
@@ -377,7 +387,7 @@ public final class BuildingHealth {
                         p.set(x, y, z);
                         BlockState st = level.getBlockState(p);
                         if (st.isAir() || st.is(Blocks.BEDROCK) || p.equals(core)) continue;
-                        if (blasts < 14 && (x & 1) == 0 && (z & 1) == 1 && level.random.nextInt(18) == 0) {      // v756 như RoN: nổ rải theo khung (x chẵn, z lẻ)
+                        if (blasts < 6 && (x & 1) == 0 && (z & 1) == 1 && level.random.nextInt(18) == 0) {      // v756 như RoN: nổ rải theo khung (x chẵn, z lẻ)
                             blast(level, x + 0.5D, y + 0.5D, z + 0.5D, 1.0F, false);
                             blasts++;
                         }
@@ -389,6 +399,9 @@ public final class BuildingHealth {
                 }
             }
             Vec3 c = box.getCenter();
+            for (int k = 0; k < 10; k++)                                                   // v933: nổ rải đều khắp công trình (vòng quét ở trên dồn về phía x nhỏ)
+                blast(level, box.minX + level.random.nextDouble() * box.getXsize(), box.minY + 1.0D + level.random.nextDouble() * Math.max(1.0D, box.getYsize() - 2.0D),
+                        box.minZ + level.random.nextDouble() * box.getZsize(), 1.0F + level.random.nextInt(2), false);
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, box.minY + 2.0D, c.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             level.sendParticles(ParticleTypes.POOF, c.x, box.minY + 1.0D, c.z, 40, box.getXsize() * 0.3D, 1.0D, box.getZsize() * 0.3D, 0.05D);
             level.playSound(null, core, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 2.0F, 0.6F);

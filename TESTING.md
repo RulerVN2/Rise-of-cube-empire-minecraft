@@ -4073,3 +4073,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Đối chiếu hiệu ứng công trình bị đánh / bị phá với RoN: mod đã có (rụng khối ngẫu nhiên v683, nổ khi mất khối + lửa dưới 75% máu v757, nổ rải khi sập v756, khói lửa khi hỏng, cảnh báo tấn công v815, hoàn tiền hàng đợi, lính đồn trú ra). Không đổi.
 - Mới: RoN `RangedAttackGroundGoal` = nút Attack Ground (phím G, chỉ hiện khi chọn lính bắn xa không phải công thành): bấm rồi click mặt đất, lính tiến tới (tầm - 1) và bắn xuống điểm đó theo nhịp đánh cho tới khi có lệnh khác. Có địch thì đánh địch trước rồi quay lại bắn đất. Cung, nỏ, lao, rìu ném, súng; không áp dụng cho phép thuật, Evoker, Llama khạc, súng chùm, súng phun lửa.
 - Kiểm trong game: chọn cung thủ, bấm G, click đất: đi tới tầm rồi bắn liên tục xuống đó; ra lệnh đi / đánh thì dừng.
+
+## v933 — hiệu ứng nổ công trình bị đánh / sập hiện rõ hơn (NOT SEEN IN GAME)
+- Báo lỗi: test hôm qua không thấy nổ khi công trình bị đánh hoặc phá. Không xác định được nguyên nhân chắc chắn (không chạy được game), nên không dựa vào gói nổ của game nữa: mỗi vụ nổ nay tự gửi hạt nổ + khói (+ lửa khi dưới 75% máu) và tiếng nổ.
+- Mỗi đòn trúng có 30% nổ tại điểm trúng (RoN explodeChance 0.3, bán kính 2). Khi sập: thêm 10 vụ nổ rải ngẫu nhiên khắp công trình (trước đây các vụ nổ dồn về phía x nhỏ).
+- Kiểm trong game: đánh một công trình bằng vài lính: thấy nổ tại chỗ trúng, nổ + lửa khi máu thấp, và sập có nhiều vụ nổ khắp công trình.
