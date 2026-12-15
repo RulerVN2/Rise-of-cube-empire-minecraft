@@ -26,7 +26,11 @@ public class UnitArrow extends Arrow implements com.aoe2mod.event.ProjectileEven
         if (!originChecked) { originChecked = true; originBox = com.aoe2mod.economy.AreaRegistry.boxAround(level(), position(), 1.0D); }
         super.tick();
         com.aoe2mod.event.ProjectileEvents.freeIfStuckInPassable(this, originBox);
+        // v936 (RoN AbstractArrowMixin.tickDespawn): mũi tên của lính cắm đất quá 10 giây thì xoá (vanilla giữ 60 giây), để trận lớn không chất hàng trăm mũi tên gây giật
+        if (!level().isClientSide() && this.inGround && ++groundTicks >= 200) discard();
     }
+
+    private int groundTicks;
 
     public UnitArrow(Level level, LivingEntity shooter) {
         super(ModEntities.UNIT_ARROW.get(), level);

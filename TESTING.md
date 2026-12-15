@@ -4087,3 +4087,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - ID nội bộ `mangonel` đổi thành `mounted_catapult` ở mọi nơi (UnitType, Balance, TrainRecipe, Civ, lang, spawn egg, summon card, công thức, icon / chân dung, test, tools). Tên hiển thị vẫn "Mounted Catapult". Lệnh `/summon aoe2:mangonel` và vật phẩm `aoe2:mangonel_*` cũ không còn.
 - Battering Ram ("Ravager" giả) bỏ khỏi Siege Workshop Illager: Ravager đúng RoN (Roar, Siege Mode cần Pillager cưỡi) chỉ luyện ở Keep / Woodland Mansion. Loại đơn vị `battering_ram` vẫn còn trong code (test, spawn egg) nhưng không luyện được.
 - Kiểm trong game: Siege Workshop Illager chỉ còn Mounted Catapult, Airship; Mounted Catapult có đủ model, icon, chân dung, mô tả.
+
+## v936 — rà code RoN chống lỗi (NOT SEEN IN GAME)
+- Rà các mixin và sự kiện của RoN liên quan độ ổn định. Mod ĐÃ có: không dựng lại đường khi khối đổi (UnitNavigation), huỷ sát thương kẹt tường, giữ chunk quanh lính xa (UnitTrackEvents), lính không bị xoá khi xa, bỏ giới hạn "moved too quickly", tên bắn trúng đồng minh bị bỏ qua, fangs không đánh đồng minh.
+- Thêm từ RoN: (1) AbstractArrowMixin: mũi tên của lính cắm đất quá 10 giây thì xoá (vanilla 60 giây) để trận lớn không giật vì hàng trăm mũi tên; (2) sét chỉ gây nửa sát thương lên lính / dân của mod.
+- Không áp dụng: PanicGoal cap (lính không hoảng loạn), fog of war, fire mixin, các mixin của đơn vị riêng RoN (Vex, Witch, Wolf, Hoglin...), đồng bộ unit ticket theo từng lính (mod dùng cách riêng).
+- Kiểm trong game: trận lớn nhiều cung thủ: mũi tên cắm đất biến mất sau ~10 giây; sét đánh gần lính không giết cả cụm.

@@ -31,6 +31,14 @@ public final class HazardEvents {
         if (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof net.minecraft.world.entity.player.Player || touchesDeposit(e)) event.setCanceled(true);      // v921: người chơi cũng không chết ngạt (RoN EntityMixin.isInvulnerableTo(inWall)): công trình mọc lên đè lên camera / người chơi
     }
 
+    /** v936 (RoN UnitServerEvents): sét trong cơn dông chỉ gây nửa sát thương lên lính / dân của mod (trước đây một cú sét giết cả cụm lính mỏng máu). */
+    @SubscribeEvent
+    public static void onLightning(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (!event.getSource().is(DamageTypes.LIGHTNING_BOLT)) return;
+        LivingEntity e = event.getEntity();
+        if (e instanceof AoeUnitEntity || e instanceof VillagerUnit) event.setAmount(event.getAmount() / 2.0F);
+    }
+
     private static boolean touchesDeposit(Entity e) {
         AABB box = e.getBoundingBox().inflate(0.1);
         for (BlockPos p : BlockPos.betweenClosed(
