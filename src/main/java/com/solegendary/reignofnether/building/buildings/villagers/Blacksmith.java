@@ -65,8 +65,8 @@ public class Blacksmith extends ProductionBuilding implements RangeIndicatorAddo
 
 
     public final static String buildingName = "Blacksmith";
-    public final static String structureName = "blacksmith";
-    public final static String upgradedStructureName = "blacksmith_superior";
+    public final static String structureName = "roce_blacksmith_human";
+    public final static String upgradedStructureName = "roce_blacksmith_human";
     public final static ResourceCost cost = ResourceCosts.BLACKSMITH;
 
     public Blacksmith() {

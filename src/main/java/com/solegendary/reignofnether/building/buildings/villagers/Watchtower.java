@@ -27,7 +27,7 @@ public class Watchtower extends Building implements GarrisonableBuildingAddon {
     public final static int MAX_OCCUPANTS = 3;
 
     public final static String buildingName = "Watchtower";
-    public final static String structureName = "watchtower";
+    public final static String structureName = "roce_watch_tower_human";
     public final static ResourceCost cost = ResourceCosts.WATCHTOWER;
 
     public Watchtower() {

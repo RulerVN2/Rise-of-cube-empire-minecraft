@@ -23,7 +23,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class VillagerHouse extends Building {
 
     public final static String buildingName = "Villager House";
-    public final static String structureName = "villager_house";
+    public final static String structureName = "roce_house_human";
     public final static ResourceCost cost = ResourceCosts.VILLAGER_HOUSE;
 
     public VillagerHouse() {

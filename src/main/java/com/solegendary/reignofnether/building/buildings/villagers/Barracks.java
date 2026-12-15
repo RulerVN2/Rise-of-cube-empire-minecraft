@@ -25,7 +25,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class Barracks extends ProductionBuilding {
 
     public final static String buildingName = "Barracks";
-    public final static String structureName = "barracks";
+    public final static String structureName = "roce_barracks_human";
     public final static ResourceCost cost = ResourceCosts.BARRACKS;
 
     public Barracks() {

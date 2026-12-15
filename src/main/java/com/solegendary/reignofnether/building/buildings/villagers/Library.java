@@ -86,8 +86,8 @@ public class Library extends ProductionBuilding implements RangeIndicatorAddon {
     }
 
     public final static String buildingName = "Library";
-    public final static String structureName = "library";
-    public final static String upgradedStructureName = "library_grand";
+    public final static String structureName = "roce_university_human";
+    public final static String upgradedStructureName = "roce_university_human";
     public final static ResourceCost cost = ResourceCosts.LIBRARY;
 
     public Library() {

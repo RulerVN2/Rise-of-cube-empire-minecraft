@@ -36,7 +36,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class TownCentre extends ProductionBuilding implements RangeIndicatorAddon {
 
     public final static String buildingName = "Town Centre";
-    public final static String structureName = "town_centre";
+    public final static String structureName = "roce_town_center_human";
     public final static ResourceCost cost = ResourceCosts.TOWN_CENTRE;
 
     // distance you can move away from a town centre before being turned back into a villager

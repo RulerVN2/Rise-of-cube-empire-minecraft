@@ -39,8 +39,8 @@ public class Castle extends ProductionBuilding implements GarrisonableBuildingAd
     public final static int MAX_OCCUPANTS = 7;
 
     public final static String buildingName = "Castle";
-    public final static String structureName = "castle";
-    public final static String upgradedStructureName = "castle_with_flag";
+    public final static String structureName = "roce_keep_human";
+    public final static String upgradedStructureName = "roce_keep_human";
     public final static ResourceCost cost = ResourceCosts.CASTLE;
 
     public final static DataType<LivingEntity> PROMOTED_ILLAGER = DataType.createRegistered(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "promoted_illager"), (tag, server) -> {
