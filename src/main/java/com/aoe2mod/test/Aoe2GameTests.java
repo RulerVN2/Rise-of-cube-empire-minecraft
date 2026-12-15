@@ -922,6 +922,9 @@ public class Aoe2GameTests {
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 900)
+    public static void mountedCatapultDamagesBuilding(GameTestHelper h) { buildingHit(h, "mounted_catapult", 900); }
+
+    @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void meleeDamagesBuilding(GameTestHelper h) { buildingHit(h, "swordman", 900); }
 
 

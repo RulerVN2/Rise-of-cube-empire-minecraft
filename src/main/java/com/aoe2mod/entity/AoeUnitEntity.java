@@ -1228,6 +1228,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public void stun(int ticks) {
         stunUntil = Math.max(stunUntil, level().getGameTime() + ticks);
+        resetBehaviours();                                                // v952 (RoN: STUN / FREEZE -> fullResetBehaviours): choáng thì mất hết lệnh đang làm
+        setRally(null);
         addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, true));
     }
 
@@ -1311,6 +1313,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && getStance() == com.aoe2mod.unit.UnitStance.PASSIVE) target = null;
         if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) target = null;      // v605: cận chiến / công thành không nhắm được không quân
+        // v952 (RoN AttackerUnit.tick): lệnh đánh công trình do người chơi ra là "forced": bị đánh trả cũng không bỏ công trình quay ra đánh lính (lệnh đánh lính mới thì xoá siegeTarget trước)
+        if (target != null && siegeTarget != null && !getUnit().isSiege() && getCommand() == UnitCommand.WANDER) return;
         // như AoE2: đang thi hành lệnh đi (MOVE) thì không tự quay ra đánh (trước đây lính khựng lại giữa đường vì tự nhận mục tiêu)
         if (target != null && getCommand() == UnitCommand.MOVE && getRally() != null && !attackMove) return;      // v863: attack-move (RoN Attack on the ground) still fights
         super.setTarget(target);

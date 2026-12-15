@@ -4165,3 +4165,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test mới `newOrderCancelsOldOnes` (221 test).
 - Sandbox: phím F10 (hoặc trong bảng lệnh) mở bảng chọn lính / công trình, chọn ô người chơi (S), số lượng (C), Tab đổi tab; bấm một dòng để gọi.
   Cần thử trong game: bật Sandbox ở phòng chờ, vào trận, F10.
+
+## v951–v952 — Mounted Catapult + giao tranh theo RoN
+- v951: test `mountedCatapultFires` (đạn đá thật sự bay ra khi có địch trong tầm): CI xanh, tức phía server bắn bình thường.
+- v952: lệnh đánh công trình (forced) không bị đánh trả kéo đi (RoN AttackerUnit.tick); choáng thì mất hết lệnh (RoN STUN -> fullResetBehaviours); test `mountedCatapultDamagesBuilding`.
