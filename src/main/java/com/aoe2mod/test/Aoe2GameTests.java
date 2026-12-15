@@ -2731,7 +2731,8 @@ public class Aoe2GameTests {
         java.util.List<com.aoe2mod.unit.UnitType> list = new java.util.ArrayList<>();
         for (var t : com.aoe2mod.unit.UnitType.values()) {
             if (t.id.isEmpty() || t.tags.contains("ship") || t.tags.contains("ship_transport") || t.tags.contains("siege_wagon") || t.id.startsWith("slime_")
-                    || t.id.equals("airship") || t.id.equals("gyrodyne") || t.tags.contains("air") || t.tags.contains("flying")) continue;
+                    || t.id.equals("airship") || t.id.equals("gyrodyne") || t.tags.contains("air") || t.tags.contains("flying")
+                    || t.id.equals("silverfish") || t.id.equals("creeper") || t.id.equals("spider") || t.id.equals("cave_spider") || t.id.equals("nordic_troops")) continue;      // nổ / leo tường / có test riêng (nordicTroopsObeysMove)
             list.add(t);
         }
         final int per = 10, win = 560;

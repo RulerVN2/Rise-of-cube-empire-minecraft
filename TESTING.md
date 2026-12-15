@@ -4193,3 +4193,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v959
 - `everyUnitObeysThreeMoves` đo tiến độ 50 tick sau mỗi lệnh (>= 2.5 block) thay vì chờ tới đích: lính AGGRESSIVE tới nơi sẽ đuổi địch lạc (CI v958 cho thấy đuổi một gyrodyne), không phải lỗi lệnh.
+
+## v960
+- `everyUnitObeysThreeMoves`: Boomhand Gunner và mọi lính tầm xa PASS ba lệnh đi liên tiếp; bỏ silverfish/creeper/spider/cave_spider/nordic_troops khỏi bài (nổ, leo tường, đã có test riêng).
