@@ -1247,8 +1247,8 @@ public class Aoe2GameTests {
             h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null && no.has(t) && !hu.has(t), t + " must be an Illager-only tech");
         for (String t : new String[]{"arcane_focus", "arcane_surge"})
             h.assertTrue(com.aoe2mod.tech.Techs.byId(t) != null && hu.has(t) && !no.has(t), t + " must be a Villager-only tech");
-        var mg = com.aoe2mod.unit.UnitType.byId("mangonel"); var ram = com.aoe2mod.unit.UnitType.byId("battering_ram");
-        h.assertTrue(Math.abs(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("heavy_stones"), mg.tags).proj() - 2.0D) < 1e-6, "Heavy Stones: +2 Mangonel damage");
+        var mg = com.aoe2mod.unit.UnitType.byId("mounted_catapult"); var ram = com.aoe2mod.unit.UnitType.byId("battering_ram");
+        h.assertTrue(Math.abs(com.aoe2mod.tech.SmithBonuses.total(java.util.Set.of("heavy_stones"), mg.tags).proj() - 2.0D) < 1e-6, "Heavy Stones: +2 Mounted Catapult damage");
         h.assertTrue(Math.abs(com.aoe2mod.tech.MilTech.total(java.util.Set.of("iron_bindings"), "battering_ram", ram.tags).hp() - ram.health * 0.25D) < 1e-6, "Iron Bindings: +25% Ram health");
         h.succeed();
     }
@@ -1361,7 +1361,7 @@ public class Aoe2GameTests {
             h.assertTrue(hu.has(id), "Human is missing " + id);
         for (String id : new String[]{"man_at_arms", "long_swordsman", "monk", "cavalier", "paladin", "axeman", "evoker", "raider", "pillager"})
             h.assertTrue(!hu.has(id), "Human must not have " + id);
-        for (String id : new String[]{"axeman", "evoker", "raider", "pillager", "mounted_crossbowman", "battering_ram", "mangonel", "villager"})
+        for (String id : new String[]{"axeman", "evoker", "raider", "pillager", "mounted_crossbowman", "battering_ram", "mounted_catapult", "villager"})
             h.assertTrue(no.has(id), "Nomad is missing " + id);
         for (String id : new String[]{"swordman", "field_medic", "iron_golem", "militia", "man_at_arms", "monk", "knight", "ashigaru"})
             h.assertTrue(!no.has(id), "Nomad must not have " + id);
@@ -2127,7 +2127,7 @@ public class Aoe2GameTests {
     /** v801: units with their own 3D model get an icon rendered from that model's face. */
     @GameTest(template = EMPTY)
     public static void head3dIcons(GameTestHelper h) {
-        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "mangonel"})
+        for (String id : new String[]{"zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "mounted_catapult"})
             h.assertTrue(Aoe2GameTests.class.getResource("/assets/aoe2/textures/gui/head3d/" + id + ".png") != null, "missing 3D face icon for " + id);
         h.succeed();
     }

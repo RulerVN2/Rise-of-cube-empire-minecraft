@@ -101,9 +101,9 @@ def ram(tier):
     return m
 
 
-# =============================================================================== ONAGER (tier 0..2): Mangonel, Onager, Siege Onager
+# =============================================================================== ONAGER (tier 0..2): Mounted Catapult, Onager, Siege Onager
 def onager(tier):
-    m = Model(["mangonel", "onager", "siege_onager"][tier])
+    m = Model(["mounted_catapult", "onager", "siege_onager"][tier])
     m.part("base")
     c = lambda *a: m.cube("base", *a)
     zl = 17 + tier

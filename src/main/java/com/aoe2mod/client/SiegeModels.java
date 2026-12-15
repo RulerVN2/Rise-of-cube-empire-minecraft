@@ -13,7 +13,6 @@ public final class SiegeModels {
     public static LayerDefinition create(String id) {
         return switch (id) {
             case "battering_ram" -> battering_ram();
-            case "mangonel" -> mangonel();
             case "bombard_cannon" -> WagonCannon.layer();
             case "mounted_catapult" -> MountedCatapult.layer();
             case "corpse_wagon" -> CorpseWagon.layer();
@@ -25,7 +24,6 @@ public final class SiegeModels {
     public static String[] wheels(String id) {
         return switch (id) {
             case "battering_ram" -> new String[]{"wheel_lf", "wheel_rf", "wheel_lb", "wheel_rb"};
-            case "mangonel" -> new String[]{"wheel_lf", "wheel_rf", "wheel_lb", "wheel_rb"};
             case "bombard_cannon" -> new String[]{"wheel_l", "wheel_r"};
             case "corpse_wagon" -> CorpseWagon.WHEELS;
             default -> new String[0];
@@ -35,7 +33,6 @@ public final class SiegeModels {
     public static String[] cloth(String id) {
         return switch (id) {
             case "battering_ram" -> new String[]{"cloth_0"};
-            case "mangonel" -> new String[]{"cloth_0"};
             case "bombard_cannon" -> new String[0];
             case "mounted_catapult" -> MountedCatapult.CLOTH;
             case "corpse_wagon" -> CorpseWagon.CLOTH;
@@ -43,7 +40,7 @@ public final class SiegeModels {
         };
     }
 
-    public static final String[] IDS = {"battering_ram", "mangonel", "bombard_cannon", "mounted_catapult", "corpse_wagon"};
+    public static final String[] IDS = {"battering_ram", "bombard_cannon", "mounted_catapult", "corpse_wagon"};
 
     private static LayerDefinition battering_ram() {
         MeshDefinition mesh = new MeshDefinition();
@@ -114,7 +111,7 @@ public final class SiegeModels {
         return LayerDefinition.create(mesh, 128, 216);
     }
 
-    private static LayerDefinition mangonel() {
+    private static LayerDefinition mounted_catapult() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition p0 = root.addOrReplaceChild("base", CubeListBuilder.create().texOffs(0, 0).addBox(-11F, -9F, -17F, 3F, 4F, 34F).texOffs(0, 0).addBox(8F, -9F, -17F, 3F, 4F, 34F).texOffs(0, 0).addBox(-11F, -9F, -17F, 22F, 3F, 3F).texOffs(0, 0).addBox(-11F, -9F, -1.5F, 22F, 3F, 3F).texOffs(0, 0).addBox(-11F, -9F, 14F, 22F, 3F, 3F).texOffs(0, 0).addBox(-8F, -9.2F, -17F, 16F, 1.2F, 34F).texOffs(0, 0).addBox(-13.5F, -7F, -11F, 27F, 2F, 2F).texOffs(0, 0).addBox(-13.5F, -7F, 9F, 27F, 2F, 2F).texOffs(0, 0).addBox(-6.5F, -14.5F, -4.5F, 13F, 2F, 2.5F).texOffs(0, 0).addBox(-6.5F, -14.5F, 5.6F, 13F, 2F, 2.5F).texOffs(0, 0).addBox(-10F, -22.6F, 0F, 20F, 3.4F, 4.4F).texOffs(0, 96).addBox(-9.2F, -25.5F, -0.8F, 4.6F, 9F, 5.6F).texOffs(0, 0).addBox(-9.6F, -17F, -1.2F, 5.4F, 1.2F, 6.4F).texOffs(0, 0).addBox(-9.6F, -26.4F, -1.2F, 5.4F, 1.2F, 6.4F).texOffs(0, 96).addBox(4.6F, -25.5F, -0.8F, 4.6F, 9F, 5.6F).texOffs(0, 0).addBox(4.2F, -17F, -1.2F, 5.4F, 1.2F, 6.4F).texOffs(0, 0).addBox(4.2F, -26.4F, -1.2F, 5.4F, 1.2F, 6.4F).texOffs(0, 0).addBox(-5.5F, -18F, 9.5F, 1.6F, 9F, 6F).texOffs(0, 0).addBox(4F, -18F, 9.5F, 1.6F, 9F, 6F).texOffs(0, 96).addBox(-4F, -16F, 10.6F, 8F, 5F, 5F).texOffs(0, 64).addBox(5.6F, -14F, 12.4F, 3.4F, 1.6F, 1.6F).texOffs(0, 64).addBox(8.4F, -14.4F, 12.4F, 1.6F, 5.2F, 1.6F).texOffs(0, 64).addBox(-6.6F, -17.1F, 10.1F, 1F, 6.5F, 6.5F).texOffs(0, 0).addBox(-9.5F, -15F, -10F, 1.8F, 6F, 2.5F).texOffs(0, 0).addBox(8.5F, -15F, -10F, 1.8F, 6F, 2.5F).texOffs(0, 96).addBox(-9.5F, -15.7F, -10.6F, 19F, 2.2F, 3.6F).texOffs(0, 0).addBox(-9.7F, -31F, -15.5F, 1F, 22F, 1F), PartPose.offset(0F, 24F, 0F));

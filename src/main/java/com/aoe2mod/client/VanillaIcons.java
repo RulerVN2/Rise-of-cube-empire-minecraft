@@ -170,7 +170,7 @@ public final class VanillaIcons {
         NOMAD_UNIT.put("ravager", new Badge(Items.RAVAGER_SPAWN_EGG, Items.SADDLE));
         NOMAD_UNIT.put("battering_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.OAK_PLANKS));
         NOMAD_UNIT.put("capped_ram", new Badge(Items.RAVAGER_SPAWN_EGG, Items.IRON_CHESTPLATE));
-        NOMAD_UNIT.put("mangonel", new Badge(Items.HORSE_SPAWN_EGG, Items.COBBLESTONE));
+        NOMAD_UNIT.put("mounted_catapult", new Badge(Items.HORSE_SPAWN_EGG, Items.COBBLESTONE));
         NOMAD_UNIT.put("onager", new Badge(Items.HORSE_SPAWN_EGG, Items.FIRE_CHARGE));
     }
 
@@ -323,7 +323,7 @@ public final class VanillaIcons {
 
     /** Máy công thành không có mặt: vật phẩm vanilla. */
     private static final Map<String, Item> SIEGE_ITEM = Map.of("bombard_cannon", Items.TNT, "corpse_wagon", Items.ZOMBIE_HEAD,
-            "mangonel", Items.DISPENSER, "lava_tank", Items.LAVA_BUCKET, "wolf", Items.BONE);
+            "mounted_catapult", Items.DISPENSER, "lava_tank", Items.LAVA_BUCKET, "wolf", Items.BONE);
 
     private static void part(GuiGraphics g, ResourceLocation t, int dx, int dy, int dw, int dh, int u, int v, int uw, int vh, int tw, int th) {
         g.blit(t, dx, dy, dw, dh, (float) u, (float) v, uw, vh, tw, th);
@@ -416,7 +416,7 @@ public final class VanillaIcons {
 
     // v594: icon đơn vị = chân dung render từ chính renderer (textures/gui/portrait/<id>.png, 64x64, đã bỏ ô chọn xanh).
     private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
-            "cave_spider", "corpse_wagon", "creeper", "pillager", "field_medic", "husk", "zombie", "iron_golem", "knight", "mangonel",
+            "cave_spider", "corpse_wagon", "creeper", "pillager", "field_medic", "husk", "zombie", "iron_golem", "knight", "mounted_catapult",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "evoker", "swordman", "villager",
             "witch", "zombie_brute");
     private static final boolean USE_PORTRAITS = false;
@@ -434,7 +434,7 @@ public final class VanillaIcons {
             case "cavalier", "paladin" -> "knight";
             case "monk" -> nomad ? "evoker" : "field_medic";
             case "capped_ram" -> "battering_ram";
-            case "onager" -> "mangonel";
+            case "onager" -> "mounted_catapult";
             case "rocket_soldier" -> "ashigaru";
             default -> unitId;
         };
@@ -449,7 +449,7 @@ public final class VanillaIcons {
     }
 
     /** v801: units drawn with a 3D model of their own (Chainhook Brute, Stray Goat, Wizard, Gilded Tusker, Cannon): icon = the real face of that model (tools/render_bbicon.py), for every civ view. */
-    public static final java.util.Set<String> HEAD3D = java.util.Set.of("war_bear", "zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder", "mangonel");
+    public static final java.util.Set<String> HEAD3D = java.util.Set.of("war_bear", "zombie_brute", "stray_goat", "wizard", "gilded_tusker", "bombard_cannon", "bonecrack_crawler", "flittermass_swarm", "boomhand_gunner", "marauder", "mounted_catapult");
     private static final Map<String, ResourceLocation> HEAD3D_TEX = new HashMap<>();
 
     public static boolean drawUnit(GuiGraphics g, String unitId, int x, int y, int size) {

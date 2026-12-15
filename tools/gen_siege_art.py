@@ -26,7 +26,7 @@ def icon(m, tex, color):
     nền gradient có điểm sáng, mặt đất cỏ, chấm bậc nâng cấp."""
     import siege_render
     from PIL import ImageEnhance, ImageFilter
-    big = siege_render.render(m, tex, size=(640, 640), yaw=-38, pitch=22, pose=REST_POSE if m.id in ("mangonel", "onager", "siege_onager") else None)
+    big = siege_render.render(m, tex, size=(640, 640), yaw=-38, pitch=22, pose=REST_POSE if m.id in ("mounted_catapult", "onager", "siege_onager") else None)
     big = big.crop(big.getbbox())
     W, H = 29, 25                                             # khung chứa model (trong icon 32x32, chừa viền)
     s = min(W / big.width, H / big.height)

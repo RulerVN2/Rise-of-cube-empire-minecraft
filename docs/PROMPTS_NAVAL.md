@@ -27,7 +27,7 @@ Cell 2 "War Hulk": the same cog reinforced with iron plates along the hull, spik
 Cell 3 "Carrack": a large three-masted carrack with a tall stern and bow castles, iron-banded hull, many grappling lines and boarding platforms, a heavy figurehead and a big banner, the most imposing of the three.
 
 5) Tàu công thành (2 ô, tổng 512x192): two siege ships built on a wide, stable galleon hull with a flat main deck.
-Cell 1 "Catapult Galleon": a wide galleon with a large wooden catapult (mangonel-style, throwing arm raised) mounted on the open deck, stacks of round stones, reinforced rails, two masts.
+Cell 1 "Catapult Galleon": a wide galleon with a large wooden catapult (mounted_catapult-style, throwing arm raised) mounted on the open deck, stacks of round stones, reinforced rails, two masts.
 Cell 2 "Cannon Galleon": a wide galleon with three black bronze cannons on the side and one on the bow, gunports open in the hull, barrels of gunpowder and cannonballs stacked on deck, two masts.
 
 6) Longship (2 ô, tổng 512x192): Viking longships: long, low, clinker-built hulls with a high curved prow.

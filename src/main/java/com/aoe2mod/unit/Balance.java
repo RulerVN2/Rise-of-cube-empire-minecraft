@@ -119,7 +119,7 @@ public final class Balance {
         s("nordic_troops",  130, 60, 3, 36, 1, 40, 0.28, Atk.NORMAL, 3.4, 26, 0, Arm.MEDIUM, 2);   // v907 Illager Woodland Mansion (unlimited): javelin 6 dmg every 20 s, then axe
         s("war_bear",       195, 120, 5, 50, 2, 220, 0.3, Atk.NORMAL, 14.0, 60, 0, Arm.HEAVY, 2);   // v904 Illager Woodland Mansion (max 5): paw swipe hits every foe in a 2.5-block arc for huge damage and stuns 1.5 s
         s("lava_tank",      170, 110, 4, 55, 2, 80, 0.2, Atk.MAGIC, 1.2, 12, 6, Arm.HEAVY, 2);   // v827: Nether flame tank: short-range fire cone (hits every foe in it, sets them on fire)
-        s("mangonel",       125, 70, 3, 43, 1, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
+        s("mounted_catapult",       125, 70, 3, 43, 1, 19, 0.36, Atk.SIEGE,  9.7, 66, 28, Arm.MEDIUM, 0);     // Nomad Mounted Catapult
     }
 
     public static Stat of(String id) { return T.get(id); }

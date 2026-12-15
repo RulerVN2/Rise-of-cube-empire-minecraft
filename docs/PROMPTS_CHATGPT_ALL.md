@@ -869,7 +869,7 @@ Cell 3 "Elite Longship": a larger Viking longship with a gilded dragon head and 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
 Cell 1 "Elite Cannon Galleon": the elite cannon galleon: bigger and richer than the cannon galleon, four heavy bronze cannons with gold bands on the side, reinforced iron-banded hull, gilded stern castle and figurehead, three masts, a large banner.
-Cell 2 "Dromon": a Byzantine war galley, long and low, one or two banks of oars, a big stone-throwing mangonel/onager mounted on a platform amidships with a flying boulder, piles of round stones, a gilded cross on the prow, a small lateen sail.
+Cell 2 "Dromon": a Byzantine war galley, long and low, one or two banks of oars, a big stone-throwing mounted_catapult/onager mounted on a platform amidships with a flying boulder, piles of round stones, a gilded cross on the prow, a small lateen sail.
 Cell 3 "Lou Chuan": a huge Chinese tower ship (Lou Chuan): a wide flat-bottomed hull with a stacked wooden tower of two or three decks, archers' windows with shields, a trebuchet-style catapult on the top deck, battened junk sails and red lacquered rails, imposing and heavy.
 ```
 
@@ -1033,7 +1033,7 @@ Ship: Elite Cannon Galleon — the elite cannon galleon: bigger and richer than 
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
-Ship: Dromon — a Byzantine war galley, long and low, one or two banks of oars, a big stone-throwing mangonel/onager mounted on a platform amidships with a flying boulder, piles of round stones, a gilded cross on the prow, a small lateen sail.
+Ship: Dromon — a Byzantine war galley, long and low, one or two banks of oars, a big stone-throwing mounted_catapult/onager mounted on a platform amidships with a flying boulder, piles of round stones, a gilded cross on the prow, a small lateen sail.
 ```
 
 

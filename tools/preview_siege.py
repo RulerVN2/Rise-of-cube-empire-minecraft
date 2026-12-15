@@ -7,7 +7,7 @@ ids = sys.argv[2].split(",") if len(sys.argv) > 2 else None
 yaw = float(sys.argv[3]) if len(sys.argv) > 3 else -35
 tex = siege_tex.texture()
 R = {'swing': (-1.3, 0, 0)}
-POSE = {k: R for k in ('mangonel', 'onager', 'siege_onager', 'trebuchet')}
+POSE = {k: R for k in ('mounted_catapult', 'onager', 'siege_onager', 'trebuchet')}
 ms = [m for m in siege_models.ALL if ids is None or m.id in ids]
 ims = []
 for m in ms:

@@ -1175,7 +1175,7 @@ for _u in UNITS:
 # ---------------------------------------------------------------------------------------------- SIEGE (Siege Workshop, đời 1)
 # Vũ khí công thành tự hành (không người lái): không phải người nên KHÔNG có skin/giáp/vũ khí cầm tay; model riêng vẽ ở client (SiegeModel).
 # Chỉ số theo data.json (AoE2 DE): giá, máu, tầm (ô -> block ≈ x4), tốc độ chạy so với bộ binh .27 ~ 0.9 ô/s.
-# style: NONE (Ram, cận chiến công trình) | BOULDER (Mangonel, bắn vòng cung nổ lan) | BOLT (Scorpion, tên lớn xuyên). width/height = hitbox.
+# style: NONE (Ram, cận chiến công trình) | BOULDER (Mounted Catapult, bắn vòng cung nổ lan) | BOLT (Scorpion, tên lớn xuyên). width/height = hitbox.
 SIEGE = [
     # --- Battering Ram -> Capped Ram -> Siege Ram (chỉ đánh công trình; hp/sát thương theo data.json: 175/200/270, 180/190/195)
     dict(id="battering_ram", en="Battering Ram", vi="Xe Công Thành", hp=90, speed=0.15, style="NONE", interval=0, dmg=0, vel=0, spread=0,
@@ -1190,8 +1190,8 @@ SIEGE = [
          egg=(0xB5473A, 0xE8E4D4), tags=["siege", "siege_ram", "siege_fork"], width=1.5, height=1.6, building=95, reload=90),
     dict(id="heavy_fork_cart", en="Heavy Fork Cart", vi="Xe Chĩa Hạng Nặng", hp=80, speed=0.175, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0x8E2A20, 0xE8E4D4), tags=["siege", "siege_ram", "siege_fork"], width=1.6, height=1.7, building=115, reload=90),
-    # --- Mangonel -> Onager -> Siege Onager (ném đá vòng cung; tầm 7/8/8 ô, nổ 1/1.25/1.5 ô; mod: x3.4 block)
-    dict(id="mangonel", en="Mangonel", vi="Máy Bắn Đá", hp=28, speed=0.18, style="BOULDER", interval=120, dmg=14, vel=1.5, spread=0,
+    # --- Mounted Catapult -> Onager -> Siege Onager (ném đá vòng cung; tầm 7/8/8 ô, nổ 1/1.25/1.5 ô; mod: x3.4 block)
+    dict(id="mounted_catapult", en="Mounted Catapult", vi="Máy Bắn Đá", hp=28, speed=0.18, style="BOULDER", interval=120, dmg=14, vel=1.5, spread=0,
          egg=(0x3A6FB5, 0xE8E4D4), tags=["siege", "siege_artillery"], width=1.5, height=1.5, building=35, reload=120, reach=24, minreach=8, blast=2.6),
     dict(id="onager", en="Onager", vi="Máy Bắn Đá Hạng Nặng", hp=34, speed=0.18, style="BOULDER", interval=120, dmg=19, vel=1.5, spread=0,
          egg=(0x2F5FA0, 0xE8E4D4), tags=["siege", "siege_artillery"], width=1.6, height=1.6, building=48, reload=120, reach=27, minreach=8, blast=3.2),

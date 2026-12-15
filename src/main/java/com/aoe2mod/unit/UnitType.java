@@ -72,7 +72,7 @@ public enum UnitType {
     WAR_BEAR("war_bear", "", null, "", Style.NONE, 220D, 0.3D, 0, 0D, 0F, 0F, 0x5A3A22, 0x8A6A3A, false, "", 1.7F, 1.9F, 0, 0, 0F, 0F, 0F, "cavalry"),   // v904: model "Bramblehide Bear" by @yair (CC BY)
     RAVAGER("ravager", "", null, "", Style.NONE, 110D, 0.25D, 0, 4.0D, 0F, 0F, 0x5B5149, 0xE8E4D4, false, "", 1.6F, 2.2F, 0, 0, 0F, 0F, 0F, "cavalry"),   // v909: RoN Ravager: Illager Keep, carries a Pillager / Evoker (Ravager Cavalry research)
     BATTERING_RAM("battering_ram", "", null, "", Style.NONE, 90D, 0.25D, 0, 0D, 0F, 0F, 0x8C5A2B, 0xE8E4D4, false, "", 1.5F, 1.6F, 150, 100, 0F, 0F, 0F, "siege", "siege_ram"),
-    MANGONEL("mangonel", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),
+    MOUNTED_CATAPULT("mounted_catapult", "", null, "", Style.BOULDER, 28D, 0.18D, 120, 14D, 1.5F, 0F, 0x3A6FB5, 0xE8E4D4, false, "", 1.5F, 1.5F, 35, 120, 24F, 8F, 2.6F, "siege", "siege_artillery"),
     BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon"),
     CORPSE_WAGON("corpse_wagon", "", null, "", Style.BOULDER, 30D, 0.17D, 110, 8D, 1.4F, 0F, 0x4E5B2E, 0xE8E4D4, false, "", 1.5F, 1.6F, 40, 110, 22F, 5F, 2.4F, "siege", "siege_artillery", "siege_corpse");
 
@@ -109,8 +109,8 @@ public enum UnitType {
     public final int buildingDamage;   // sát thương mỗi đòn lên công trình (vũ khí công thành; 0 = không đánh công trình)
     public final int reloadTicks;      // hồi chiêu đòn công thành (tick)
     public final float reach;          // tầm bắn riêng (block) của vũ khí công thành; 0 = theo Style
-    public final float minReach;       // tầm tối thiểu (block): gần hơn thì không bắn được (Mangonel, Bombard Cannon)
-    public final float blast;          // bán kính nổ (block) của đạn Mangonel / Onager / Bombard Cannon
+    public final float minReach;       // tầm tối thiểu (block): gần hơn thì không bắn được (Mounted Catapult, Bombard Cannon)
+    public final float blast;          // bán kính nổ (block) của đạn Mounted Catapult / Onager / Bombard Cannon
     public final Set<String> tags;     // nhóm đơn vị, dùng cho bonus nền văn minh
 
     UnitType(String id, String weapon, String offhand, String armor, Style style, double health, double speed,

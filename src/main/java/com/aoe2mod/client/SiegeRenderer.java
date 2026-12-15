@@ -18,7 +18,7 @@ public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
     private final boolean corpse;
 
     /** Mangonel / Onager (đơn vị Nomad) tạm vẽ bằng model Mounted Catapult; id thực thể giữ nguyên. */
-    private static String modelFor(String kind) { return kind.equals("mangonel") || kind.equals("onager") ? "mounted_catapult" : kind; }
+    private static String modelFor(String kind) { return kind.equals("mounted_catapult") || kind.equals("onager") ? "mounted_catapult" : kind; }
 
     public SiegeRenderer(EntityRendererProvider.Context ctx, String kind) {
         super(ctx, new SiegeModel(ctx.bakeLayer(SiegeModel.layer(modelFor(kind))), modelFor(kind)), shadowFor(modelFor(kind)));

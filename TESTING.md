@@ -4082,3 +4082,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v934 — Nordic javelin: mũi lao không còn chĩa ra sau khi giương (NOT SEEN IN GAME)
 - Nguyên nhân (suy ra từ cách game đặt vật phẩm cầm tay, chưa nhìn thấy trong game): display của lao dùng tư thế kiếm (mũi chĩa về phía trước khi tay buông); tư thế THROW_SPEAR giơ tay thẳng lên nên "phía trước" thành "phía sau". Nay lao nằm dọc theo cánh tay: rotation thirdperson [0, ±90, ∓45], translation [0, 0, -8] để mũi hướng lên khi giơ tay.
 - Kiểm trong game: Nordic Troops cầm lao giơ cao, mũi chĩa lên; nếu mũi chúc xuống hoặc tay nắm sai chỗ, chỉnh translation z trong `models/item/nordic_javelin.json`.
+
+## v935 — Mounted Catapult đổi ID, bỏ Battering Ram (NOT SEEN IN GAME)
+- ID nội bộ `mangonel` đổi thành `mounted_catapult` ở mọi nơi (UnitType, Balance, TrainRecipe, Civ, lang, spawn egg, summon card, công thức, icon / chân dung, test, tools). Tên hiển thị vẫn "Mounted Catapult". Lệnh `/summon aoe2:mangonel` và vật phẩm `aoe2:mangonel_*` cũ không còn.
+- Battering Ram ("Ravager" giả) bỏ khỏi Siege Workshop Illager: Ravager đúng RoN (Roar, Siege Mode cần Pillager cưỡi) chỉ luyện ở Keep / Woodland Mansion. Loại đơn vị `battering_ram` vẫn còn trong code (test, spawn egg) nhưng không luyện được.
+- Kiểm trong game: Siege Workshop Illager chỉ còn Mounted Catapult, Airship; Mounted Catapult có đủ model, icon, chân dung, mô tả.

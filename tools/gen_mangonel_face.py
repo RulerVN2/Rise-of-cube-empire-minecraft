@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Mounted Catapult (mangonel) face icon: bakes tools/art_nomad/mounted_catapult/mounted_catapult.json into a temporary models/entity/mounted_catapult.json (one bone, rest pose),
-then render it with: python3 tools/render_bbicon.py mounted_catapult src/main/resources/assets/aoe2/textures/gui/head3d/mangonel.png root 0.08 ; and delete the temporary json. Usage: gen_mangonel_face.py <repo root>"""
+"""Mounted Catapult (mounted_catapult) face icon: bakes tools/art_nomad/mounted_catapult/mounted_catapult.json into a temporary models/entity/mounted_catapult.json (one bone, rest pose),
+then render it with: python3 tools/render_bbicon.py mounted_catapult src/main/resources/assets/aoe2/textures/gui/head3d/mounted_catapult.png root 0.08 ; and delete the temporary json. Usage: gen_mounted_catapult_face.py <repo root>"""
 import json, math, numpy as np, sys
 ROOT=sys.argv[1]
 d=json.load(open(ROOT+'/tools/art_nomad/mounted_catapult/mounted_catapult.json'))
