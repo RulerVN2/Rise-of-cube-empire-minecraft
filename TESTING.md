@@ -4078,3 +4078,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Báo lỗi: test hôm qua không thấy nổ khi công trình bị đánh hoặc phá. Không xác định được nguyên nhân chắc chắn (không chạy được game), nên không dựa vào gói nổ của game nữa: mỗi vụ nổ nay tự gửi hạt nổ + khói (+ lửa khi dưới 75% máu) và tiếng nổ.
 - Mỗi đòn trúng có 30% nổ tại điểm trúng (RoN explodeChance 0.3, bán kính 2). Khi sập: thêm 10 vụ nổ rải ngẫu nhiên khắp công trình (trước đây các vụ nổ dồn về phía x nhỏ).
 - Kiểm trong game: đánh một công trình bằng vài lính: thấy nổ tại chỗ trúng, nổ + lửa khi máu thấp, và sập có nhiều vụ nổ khắp công trình.
+
+## v934 — Nordic javelin: mũi lao không còn chĩa ra sau khi giương (NOT SEEN IN GAME)
+- Nguyên nhân (suy ra từ cách game đặt vật phẩm cầm tay, chưa nhìn thấy trong game): display của lao dùng tư thế kiếm (mũi chĩa về phía trước khi tay buông); tư thế THROW_SPEAR giơ tay thẳng lên nên "phía trước" thành "phía sau". Nay lao nằm dọc theo cánh tay: rotation thirdperson [0, ±90, ∓45], translation [0, 0, -8] để mũi hướng lên khi giơ tay.
+- Kiểm trong game: Nordic Troops cầm lao giơ cao, mũi chĩa lên; nếu mũi chúc xuống hoặc tay nắm sai chỗ, chỉnh translation z trong `models/item/nordic_javelin.json`.
