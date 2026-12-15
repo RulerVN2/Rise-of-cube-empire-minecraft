@@ -2592,6 +2592,30 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v940: Nether (theo RoN): Military Portal chỉ luyện Grunt, Headhunter, Brute ngay; các đơn vị lớn cần công trình riêng; Ghast và Wither Skeleton còn cần tech. */
+    @GameTest(template = EMPTY)
+    public static void netherNeedsBuildings(GameTestHelper h) {
+        var P = com.aoe2mod.economy.AreaKind.PORTAL_MILITARY;
+        java.util.Map<String, Integer> none = java.util.Map.of();
+        String[][] gates = {{"piglin_marksman", "bastion_core"}, {"marauder", "bastion_core"}, {"hoglin", "hoglin_stable_core"}, {"blaze", "flame_spire_core"},
+                {"magma_cube", "basalt_springs_core"}, {"ghast", "fortress_core"}, {"wither_skeleton", "wither_shrine_core"}};
+        for (String[] g : gates) {
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(P, g[0], none), g[0] + " must need a building");
+            h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(P, g[0], java.util.Map.of(g[1], 1)), g[0] + " must unlock with " + g[1]);
+            h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(P, g[0], java.util.Map.of("bastion_core".equals(g[1]) ? "fortress_core" : "bastion_core", 1)), g[0] + " must not unlock with an unrelated building");
+        }
+        for (String id : new String[]{"piglin_grunt", "piglin_headhunter", "piglin_brute"})
+            h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(P, id, none), id + " needs no extra building");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsTech(P, "ghast", java.util.Set.of()) && com.aoe2mod.economy.TrainRecipe.needsTech(P, "wither_skeleton", java.util.Set.of()), "Ghast and Wither Skeleton still need their techs");
+        h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.FORTRESS, "gilded_tusker", none), "Fortress items are not gated");
+        int last = -1;
+        for (var r : com.aoe2mod.economy.TrainRecipe.forKind(P)) {
+            h.assertTrue(r.minAge() >= last, "Military Portal list must be ordered by tier: " + r.id());
+            last = r.minAge();
+        }
+        h.succeed();
+    }
+
     /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
     @GameTest(template = EMPTY)
     public static void rangedNeedsBlacksmith(GameTestHelper h) {

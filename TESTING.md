@@ -4118,3 +4118,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - python tools/check_cart_render.py: hình học, hướng kéo, asset và animation. Khi xuất lại Rook dùng python tools/gen_rook.py.
 - Illager: thử Mounted Catapult ở 4 hướng, đi chéo, quay qua ±180°, bật/tắt RTS khi di chuyển. Một ngựa nâu phía trước, hai càng ôm ngang hông, không xoay theo đầu khi đổi mục tiêu. Kiểm tra bánh, bụi, màu đội và chân dung.
 - The Horde: Corpse Wagon cạnh lính và cửa nhà, dài gần 3 block ở tư thế nghỉ. Kiểm tra lúc xoay, bắn và khi bị loại. Không thay hitbox.
+
+## v941 — Nether: tier và mở khoá theo công trình (theo RoN)
+- Military Portal: Grunt, Headhunter, Brute luyện ngay (T1). Marksman và Marauder cần Bastion; Hoglin cần Hoglin Stable; Blaze cần Flame Spire; Magma Cube cần Basalt Springs; Ghast cần Fortress (+ tech Ghast Summoning); Wither Skeleton cần Wither Shrine (+ tech Wither Rites).
+- Danh sách xếp theo tier; Wither Skeleton chuyển T2 -> T3. AI Nether xây thêm Bastion (mọi mức) và Basalt Springs (chỉ AI khó).
+- Test mới: `netherNeedsBuildings` (tổng 217 test mod chính).

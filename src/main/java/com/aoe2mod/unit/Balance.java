@@ -101,7 +101,7 @@ public final class Balance {
         s("baby_hoglin",     30, 0, 1, 15, 0, 9, 0.33, Atk.NORMAL, 0.5, 40, 0, Arm.LIGHT, 0);     // v815 RoN Baby Hoglin: scout from the Central Portal
         s("witherborn",       0, 0, 5, 30, 0, 51, 0.28, Atk.NORMAL, 10.0, 24, 0, Arm.MEDIUM, 0);   // v815 RoN Witherborn (hero, free, max 1), hits wither the target
         s("hoglin", 100, 25, 3, 35, 1, 32, 0.34, Atk.NORMAL, 3.0, 26, 0, Arm.MEDIUM, 1);
-        s("wither_skeleton", 125, 30, 3, 40, 1, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
+        s("wither_skeleton", 125, 30, 3, 40, 2, 34, 0.28, Atk.NORMAL, 3.8, 28, 0, Arm.MEDIUM, 1);
         s("blaze", 90, 40, 2, 30, 1, 24, 0.28, Atk.MAGIC, 3.0, 26, 16, Arm.UNARMORED, 0);
         s("ghast", 170, 75, 4, 60, 2, 50, 0.16, Atk.MAGIC, 7.0, 60, 24, Arm.LIGHT, 0);
         s("marauder", 155, 70, 4, 40, 2, 140, 0.28, Atk.NORMAL, 7.0, 50, 0, Arm.HEAVY, 0);   // v823 RoN Marauder: 140 HP, 7 damage every 2.5 s, every third hit +3, knockback and 2 s stun (Cleaving Flails spreads it)       // RoN Marauder (140 hp, 7 dmg, 0.4 attacks/s), scaled like the other Nether units

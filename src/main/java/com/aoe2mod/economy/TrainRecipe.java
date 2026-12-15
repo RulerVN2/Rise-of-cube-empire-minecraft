@@ -25,8 +25,9 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
             b("raider"), b("axeman"), b("pillager"),            // Nomad (v789: Evoker ở Shaman Hut); v928: ordered by cost
             b("zombie"), b("husk"), b("skeleton_archer"), b("stray"), b("zoglin"), b("stray_goat"));                                      // The Horde (v928: ordered by cost)
     /** v621: như RoN, Military Portal huấn luyện hầu hết quân Nether. */
-    public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_grunt"), b("piglin_headhunter"), b("piglin_marksman"), b("piglin_brute"), b("hoglin"),
-            b("marauder"), b("wither_skeleton"), b("blaze"), b("ghast"), b("magma_cube"));
+    public static final List<TrainRecipe> PORTAL_MILITARY = List.of(b("piglin_grunt"), b("piglin_headhunter"),                                   // tier 1: chỉ cần Military Portal
+            b("piglin_brute"), b("piglin_marksman"), b("hoglin"), b("blaze"), b("magma_cube"),                                                     // tier 2 (v940: xếp theo tier, rồi theo giá)
+            b("marauder"), b("wither_skeleton"), b("ghast"));                                                                                      // tier 3
     /** v818/v820: Keep-type building: the Horde Stronghold trains Bonecrack Crawler + Flittermass Swarm, the Villager Castle trains the Boomhand Gunner (Civ lists filter per faction); Illager Great Outpost trains nothing. */
     public static final List<TrainRecipe> STRONGHOLD = List.of(b("bonecrack_crawler"), b("flittermass_swarm"), b("boomhand_gunner"), b("nordic_troops"), b("ravager"), b("war_bear"));      // v928: by tier (Illager: Nordic Troops, Ravager, War Bear)      // v907 Nordic Troops; v904: Illager Woodland Mansion trains the War Bear
     /** v826: Fortress huấn luyện Gilded Tusker (Ballista của Nether); Military Portal giữ đúng bộ quân của RoN (+ Marksman của mod). */
@@ -93,6 +94,17 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
         if (kind == AreaKind.STABLE && (id.equals("knight") || id.equals("camel_rider"))) return AreaKind.KEEP;
         if (kind == AreaKind.SIEGE_WORKSHOP && (id.equals("bombard_cannon") || id.equals("gyrodyne"))) return AreaKind.KEEP;
         if (kind == AreaKind.CRYPT && id.equals("zombie_brute")) return AreaKind.KEEP;
+        if (kind == AreaKind.PORTAL_MILITARY) {                                           // v940: Nether theo RoN: mỗi đơn vị lớn cần công trình riêng (Marksman cần Bastion như luật tầm xa của các phe khác)
+            switch (id) {
+                case "piglin_marksman", "marauder" -> { return AreaKind.BASTION; }
+                case "hoglin" -> { return AreaKind.HOGLIN_STABLE; }
+                case "blaze" -> { return AreaKind.FLAME_SPIRE; }
+                case "magma_cube" -> { return AreaKind.BASALT_SPRINGS; }
+                case "ghast" -> { return AreaKind.FORTRESS; }              // cộng với tech Ghast Summoning ở Flame Spire
+                case "wither_skeleton" -> { return AreaKind.WITHER_SHRINE; }   // cộng với tech Wither Rites ở Fortress
+                default -> { return null; }
+            }
+        }
         return null;
     }
 

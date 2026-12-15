@@ -403,9 +403,11 @@ public final class AiBrain {
         order.add(new Step(Building.PORTAL_MILITARY, 1, 9));
         order.add(new Step(Building.HOGLIN_STABLE, 1, 14));
         order.add(new Step(Building.FLAME_SPIRE, 1, 16));
+        order.add(new Step(Building.BASTION, 1, 17));                                  // v940: Bastion mở Marksman và Marauder
         order.add(new Step(Building.NETHER_HOUSE, level == AiLevel.EASY ? 0 : 1, 16));
         order.add(new Step(Building.PORTAL_MILITARY, level.barracks(), 18));
         order.add(new Step(Building.DARK_TOWER, level == AiLevel.HARD ? 2 : level == AiLevel.NORMAL ? 1 : 0, 20));
+        order.add(new Step(Building.BASALT_SPRINGS, level == AiLevel.HARD ? 1 : 0, 21));       // v940: mở Magma Cube (chỉ AI khó)
         order.add(new Step(Building.FORTRESS, level == AiLevel.EASY ? 0 : 1, 22));
         for (Step s : order) {
             if (s.count() <= 0 || vils.size() < s.minVillagers()) continue;
