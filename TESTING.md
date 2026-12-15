@@ -4169,3 +4169,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v951–v952 — Mounted Catapult + giao tranh theo RoN
 - v951: test `mountedCatapultFires` (đạn đá thật sự bay ra khi có địch trong tầm): CI xanh, tức phía server bắn bình thường.
 - v952: lệnh đánh công trình (forced) không bị đánh trả kéo đi (RoN AttackerUnit.tick); choáng thì mất hết lệnh (RoN STUN -> fullResetBehaviours); test `mountedCatapultDamagesBuilding`.
+
+## v953 — kiểm tra mọi vũ khí công thành bắn được
+- Test `everySiegeWeaponFires`: từng loại vũ khí công thành (trừ xe ram / xe vây / tàu / kỹ sư) phải làm mục tiêu mất máu trong 560 tick.
+- Thêm chẩn đoán vào `nordicTroopsObeysMove` (hay rớt: lính không đi tiếp sau khi ném lao).

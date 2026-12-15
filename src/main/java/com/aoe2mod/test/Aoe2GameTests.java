@@ -2354,7 +2354,7 @@ public class Aoe2GameTests {
             h.succeedWhen(() -> {
                 if (!h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.ThrownJavelin.class, box).isEmpty() && n.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE) { t.discard(); n.orderMove(far); }
                 h.assertTrue(n.getCommand() == com.aoe2mod.unit.UnitCommand.MOVE && n.distanceToSqr(far.getX() + 0.5, far.getY(), far.getZ() + 0.5) <= 16.0D,
-                        "did not obey the move order after throwing (at " + n.blockPosition() + ", cmd " + n.getCommand() + ", hand " + n.getMainHandItem() + ")");
+                        "did not obey the move order after throwing (at " + n.blockPosition() + ", cmd " + n.getCommand() + ", hand " + n.getMainHandItem() + ", rally " + n.getRally() + ", far " + far + ", target " + n.getTarget() + ", navDone " + n.getNavigation().isDone() + ", path " + n.getNavigation().getPath() + ", stunned " + n.isStunned() + ")");
             });
         });
     }
@@ -2660,6 +2660,48 @@ public class Aoe2GameTests {
             if (seen[0]) h.succeed();
         });
         h.runAfterDelay(380, () -> { if (!seen[0]) h.fail("Mounted Catapult never fired a boulder (target " + cat.getTarget() + ", cmd " + cat.getCommand() + ", hp foe " + foe.getHealth() + ")"); });
+    }
+
+    /** v953: MỌI vũ khí công thành bắn được (trừ xe ram / xe vây / tàu / kỹ sư) phải làm mục tiêu mất máu trong 560 tick. Ba xe một lượt, mỗi xe một làn. */
+    @GameTest(template = EMPTY, timeoutTicks = 4400)
+    public static void everySiegeWeaponFires(GameTestHelper h) {
+        floor(h);
+        java.util.List<com.aoe2mod.unit.UnitType> list = new java.util.ArrayList<>();
+        for (var t : com.aoe2mod.unit.UnitType.values())
+            if (t.isSiege() && !t.tags.contains("siege_ram") && !t.tags.contains("siege_wagon") && !t.tags.contains("ship") && !t.tags.contains("ship_transport") && !t.tags.contains("engineer")) list.add(t);
+        final int per = 3, win = 600;
+        int groups = (list.size() + per - 1) / per;
+        StringBuilder bad = new StringBuilder();
+        for (int g = 0; g < groups; g++) {
+            final int gi = g;
+            java.util.List<com.aoe2mod.entity.AoeUnitEntity[]> pairs = new java.util.ArrayList<>();
+            h.runAfterDelay((long) g * win + 1, () -> {
+                for (int k = 0; k < per && gi * per + k < list.size(); k++) {
+                    var type = list.get(gi * per + k);
+                    int z = 2 + k * 7;
+                    var cat = h.spawn(ModEntities.UNITS.get(type).get(), new BlockPos(2, 1, z));
+                    cat.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+                    var foe = soldier(h, 2, 18, z);
+                    foe.setNoAi(true);
+                    foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000.0D);
+                    foe.setHealth(2000.0F);
+                    pairs.add(new com.aoe2mod.entity.AoeUnitEntity[]{cat, foe});
+                }
+            });
+            h.onEachTick(() -> {
+                long t = h.getTick();
+                if (t > (long) gi * win && t < (long) (gi + 1) * win)
+                    for (var pr : pairs) if (pr[0].isAlive() && pr[1].isAlive() && pr[0].getTarget() != pr[1]) pr[0].setTarget(pr[1]);
+            });
+            h.runAfterDelay((long) (g + 1) * win - 2, () -> {
+                for (var pr : pairs) {
+                    if (pr[1].getHealth() >= 1999.0F) bad.append(pr[0].getUnit().id).append(' ');
+                    pr[0].discard();
+                    pr[1].discard();
+                }
+            });
+        }
+        h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("siege weapons that never damaged their target: " + bad); else h.succeed(); });
     }
 
     /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
