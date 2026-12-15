@@ -27,6 +27,22 @@ def prune(nodes):
 def main():
     d = json.load(open(SRC, encoding="utf-8"))
     d["outliner"] = prune(d["outliner"])
+    # Rook uses Blockbench animator channels, not raw object-space XYZ.
+    # Convert only these keys. Cube rest rotations are already right-handed.
+    def ids(nodes):
+        for node in nodes:
+            if isinstance(node, dict):
+                yield node["uuid"]
+                yield from ids(node["children"])
+    kept = set(ids(d["outliner"]))
+    for clip in d["animations"]:
+        clip["animators"] = {k: v for k, v in clip["animators"].items() if k in kept}
+        for track in clip["animators"].values():
+            for key in track["keyframes"]:
+                axes = {"rotation": "xy", "position": "x"}.get(key["channel"], "")
+                for point in key["data_points"]:
+                    for axis in axes:
+                        point[axis] = str(-float(point[axis]))
     with tempfile.TemporaryDirectory() as t:
         tmp = os.path.join(t, "Rook_clean.bbmodel")
         json.dump(d, open(tmp, "w"))

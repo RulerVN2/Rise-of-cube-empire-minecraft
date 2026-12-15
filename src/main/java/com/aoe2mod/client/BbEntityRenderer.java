@@ -28,8 +28,13 @@ public class BbEntityRenderer extends MobRenderer<AoeUnitEntity, BbEntityModel> 
         this.tipOnDeath = tipOnDeath;
     }
 
+    protected final float modelScale() { return RtsCamera.active ? scale * 1.2F : scale; }
+
     @Override
-    protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) { float k = RtsCamera.active ? scale * 1.2F : scale; pose.scale(k, k, k); }
+    protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) {
+        float k = modelScale();
+        pose.scale(k, k, k);
+    }
 
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) { return texture; }

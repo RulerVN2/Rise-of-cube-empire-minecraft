@@ -19,11 +19,11 @@ public class GraveHaulerRenderer extends MobRenderer<AoeUnitEntity, GraveHaulerM
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     public GraveHaulerRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new GraveHaulerModel(), 1.1F);
+        super(ctx, new GraveHaulerModel(), 0.86F);
     }
 
-    /** Hệ số phóng (người chơi muốn xe to hơn: 0,30 px/px của model x 1,4 = khoảng 3,2 block dài, 2,1 rộng, 3 cao). Đổi một chỗ này để chỉnh cỡ. */
-    private static final float SCALE = 1.4F;
+    /** Ossuary V2: ~1.67 wide x 2.43 high x 2.97 long including tusks. */
+    private static final float SCALE = 1.10F;
 
     @Override
     protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) { pose.scale(SCALE, SCALE, SCALE); }

@@ -173,6 +173,8 @@ public abstract class BbEntityModel extends EntityModel<AoeUnitEntity> {
             for (int k = 0; k + 22 < q.length; k += 23) {
                 nv.set(q[k + 20], q[k + 21], q[k + 22]);
                 m.transformDirection(nv);
+                // Hidden FX and loads can have zero scale, including from a parent.
+                if (nv.lengthSquared() == 0.0F) continue;
                 nv.normalize();
                 for (int c = 0; c < 4; c++) {
                     int p = k + c * 5;

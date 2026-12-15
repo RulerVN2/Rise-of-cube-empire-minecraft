@@ -44,6 +44,7 @@ public class MountedCatapultRenderer extends BbEntityRenderer {
             horse = new Horse(EntityType.HORSE, level);
             horse.setVariant(Variant.BROWN);
             horse.setSilent(true);
+            horse.setOnGround(true);
         }
     }
 
@@ -76,7 +77,9 @@ public class MountedCatapultRenderer extends BbEntityRenderer {
     private void renderHorse(AoeUnitEntity cart, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
         View view = views.computeIfAbsent(cart, c -> new View(c.level()));
         Horse horse = view.horse;
-        float scale = SCALE * (RtsCamera.active ? 1.2F : 1.0F);
+        float scale = modelScale();
+        // The cart faces local -Z. Vanilla applies Y(180 - bodyYaw) to it.
+        // This pose is still in world axes: use that same yaw, never head yaw.
         double rad = Math.toRadians(yaw);
         double dx = -Math.sin(rad) * LEAD * scale, dz = Math.cos(rad) * LEAD * scale;
         horse.setPos(cart.getX() + dx, cart.getY(), cart.getZ() + dz);
