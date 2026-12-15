@@ -2704,6 +2704,26 @@ public class Aoe2GameTests {
         h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("siege weapons that never damaged their target: " + bad); else h.succeed(); });
     }
 
+    /** v955: "Attack on the ground" cho vũ khí công thành: bắn xuống điểm đã bấm, không đi tới điểm đó. */
+    @GameTest(template = EMPTY, timeoutTicks = 500)
+    public static void siegeAttackGround(GameTestHelper h) {
+        floor(h);
+        var cat = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("mounted_catapult")).get(), new BlockPos(3, 1, 3));
+        cat.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
+        cat.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);
+        var foe = soldier(h, 2, 3, 3 + 14);
+        foe.setNoAi(true);
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000.0D);
+        foe.setHealth(2000.0F);
+        cat.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
+        cat.groundTarget = h.absolutePos(new BlockPos(3, 0, 3 + 14));
+        double[] y0 = {cat.getZ()};
+        h.succeedWhen(() -> {
+            h.assertTrue(foe.getHealth() < 1999.0F, "the siege weapon never fired at the ground point");
+            h.assertTrue(cat.getZ() - y0[0] < 8.0D, "the siege weapon walked to the point instead of firing from range");
+        });
+    }
+
     /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
     @GameTest(template = EMPTY)
     public static void newOrderCancelsOldOnes(GameTestHelper h) {

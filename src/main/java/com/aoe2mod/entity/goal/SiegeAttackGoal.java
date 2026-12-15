@@ -91,6 +91,10 @@ public class SiegeAttackGoal extends Goal {
 
     private UUID owner() { return unit.getOwnerUUID().orElse(null); }
 
+    /** v955 (RoN RangedAttackGroundGoal): lệnh "Attack on the ground" cho vũ khí công thành: bắn xuống điểm đã bấm, đứng yên bắn tới khi có lệnh khác. */
+    private boolean groundOrder() { return !ram && !fork && unit.groundTarget != null; }
+    private int tooClose;
+
     /** Công trình đang nhắm: lệnh của người chơi trước, rồi cái đã nhắm, rồi tự tìm (thế AGGRESSIVE, không đang MOVE). */
     private OwnedBlockEntity resolveBuilding() {
         if (!(unit.level() instanceof ServerLevel sl)) return null;
@@ -118,7 +122,7 @@ public class SiegeAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return living() != null || resolveBuilding() != null;
+        return groundOrder() || living() != null || resolveBuilding() != null;
     }
 
     @Override
@@ -170,6 +174,14 @@ public class SiegeAttackGoal extends Goal {
             if (forkLift > 0 && --forkLift == 0) unit.playSound(SoundEvents.CHAIN_PLACE, 0.8F, 0.7F);                // xích kéo lưỡi lên
         }
         if (rocket && salvo > 0 && --salvoGap <= 0) { salvoGap = 2; salvo--; launchRocket(); }   // loạt tên lửa: một quả mỗi 2 tick
+        if (groundOrder()) {
+            net.minecraft.core.BlockPos g = unit.groundTarget;
+            Vec3 aim = new Vec3(g.getX() + 0.5D, g.getY() + 1.0D, g.getZ() + 0.5D);
+            aimVel = Vec3.ZERO;
+            unit.getLookControl().setLookAt(aim.x, unit.getEyeY(), aim.z, 30.0F, 30.0F);
+            engage(aim, Math.sqrt(unit.distanceToSqr(aim.x, unit.getY(), aim.z)), aim, true, null);
+            return;
+        }
         LivingEntity t = living();
         if (t != null) {
             Vec3 aim = t.position().add(0.0D, t.getBbHeight() * 0.5D, 0.0D);
@@ -195,7 +207,8 @@ public class SiegeAttackGoal extends Goal {
         double reach = ram ? RAM_REACH : range() * 0.92D;
         boolean inRange = dist <= reach && (ram || sees || artillery);
         if (!artillery && !ram && !sees) inRange = false;
-        if (artillery && !unit.isShip() && dist < type.minReach && !hold) {                        // quá gần: lùi ra khỏi tầm tối thiểu
+        if (dist >= type.minReach) tooClose = 0;
+        if (artillery && !unit.isShip() && dist < type.minReach && !hold && ++tooClose <= 80) {      // v955: lùi tối đa ~4 giây; không lùi được (bị chặn) thì bắn luôn thay vì đứng im                        // quá gần: lùi ra khỏi tầm tối thiểu
             Vec3 away = unit.position().subtract(goal);
             away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
             if (--repath <= 0) { repath = 10; unit.getNavigation().moveTo(unit.getX() + away.x * 6.0D, unit.getY(), unit.getZ() + away.z * 6.0D, 1.0D); }

@@ -4175,3 +4175,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Thêm chẩn đoán vào `nordicTroopsObeysMove` (hay rớt: lính không đi tiếp sau khi ném lao).
 
 ## v954 — `everySiegeWeaponFires` chạy riêng một lô (batch) để không làm nhiễu các test công thành khác.
+
+## v955 — Siege: Attack on the ground + công trình quá gần
+- Vũ khí công thành (trừ ram, fork cart, xe vây, kỹ sư) nhận lệnh "Attack on the ground" thì bắn xuống điểm đã bấm từ xa và đứng bắn tới khi có lệnh khác (trước đây chúng đi tới điểm đó). Test `siegeAttackGround`.
+- Đang ở trong tầm tối thiểu mà không lùi ra được (bị chặn) thì bắn luôn sau ~4 giây thay vì đứng im.

@@ -537,7 +537,8 @@ public final class ModNetwork {
                 } else if (m.action == ATTACK_GROUND) {
                     int n = units.size(), idx = 0;
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) {
-                        if (t.getUnit().isRanged() && !t.getUnit().isSiege()) {
+                        if ((t.getUnit().isRanged() && !t.getUnit().isSiege()) || (t.getUnit().isSiege() && !t.getUnit().tags.contains("siege_ram") && !t.getUnit().tags.contains("siege_fork")
+                                && !t.getUnit().tags.contains("siege_wagon") && !t.getUnit().tags.contains("engineer"))) {      // v955: vũ khí công thành cũng bắn xuống đất (RoN)
                             t.setRally(null);
                             t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
                             t.setSiegeTarget(null);
