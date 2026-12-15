@@ -80,13 +80,26 @@ public record TrainRecipe(String id, int food, int wood, int gold, int stone, in
     }
 
     /**
-     * v937 (kiểu Warcraft 3: lính tầm xa không có ngay từ Barracks): Musketeer, Pillager, Skeleton Archer chỉ luyện được khi chủ đã có Blacksmith
-     * (Blacksmith / Forge Tent / Bone Pit). true = đang bị khoá vì thiếu công trình phụ.
+     * v937 / v938 (kiểu Warcraft 3): công trình phụ cần có thì mới luyện được món này; null = không đòi.
+     * Lính tầm xa cơ bản ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith (Blacksmith / Forge Tent / Bone Pit); Field Medic cần University;
+     * đơn vị tier 3 (Cavalry, Camel Rider, Cannon, Gyrodyne, Zombie Brute) cần Keep (Castle / Woodland Mansion / Stronghold).
      */
+    @javax.annotation.Nullable
+    public static AreaKind requiredBuilding(AreaKind kind, String id) {
+        if (kind == AreaKind.BARRACKS) {
+            if (id.equals("ashigaru") || id.equals("pillager") || id.equals("skeleton_archer")) return AreaKind.BLACKSMITH;
+            if (id.equals("field_medic")) return AreaKind.UNIVERSITY;
+        }
+        if (kind == AreaKind.STABLE && (id.equals("knight") || id.equals("camel_rider"))) return AreaKind.KEEP;
+        if (kind == AreaKind.SIEGE_WORKSHOP && (id.equals("bombard_cannon") || id.equals("gyrodyne"))) return AreaKind.KEEP;
+        if (kind == AreaKind.CRYPT && id.equals("zombie_brute")) return AreaKind.KEEP;
+        return null;
+    }
+
+    /** true = đang bị khoá vì chủ chưa có công trình phụ cần thiết (xem requiredBuilding). */
     public static boolean needsBuilding(AreaKind kind, String id, java.util.Map<String, Integer> owned) {
-        if (kind != AreaKind.BARRACKS) return false;
-        if (!(id.equals("ashigaru") || id.equals("pillager") || id.equals("skeleton_archer"))) return false;
-        return owned.getOrDefault(AreaKind.BLACKSMITH.id, 0) <= 0;
+        AreaKind need = requiredBuilding(kind, id);
+        return need != null && owned.getOrDefault(need.id, 0) <= 0;
     }
 
     /** v433: số đơn vị tối đa cùng lúc (sống + đang xếp hàng ở toà này) của một món; 0 = không giới hạn. Scara (Franks): 6. */

@@ -2523,6 +2523,11 @@ public class Aoe2GameTests {
         for (String id : new String[]{"swordman", "raider", "axeman", "zombie", "zoglin"})
             h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(B, id, none), id + " needs no Blacksmith");
         h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.STABLE, "ashigaru", none), "only the Barracks is gated");
+        java.util.Map<String, Integer> keep = java.util.Map.of(com.aoe2mod.economy.AreaKind.KEEP.id, 1), uni = java.util.Map.of(com.aoe2mod.economy.AreaKind.UNIVERSITY.id, 1);
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(B, "field_medic", none) && !com.aoe2mod.economy.TrainRecipe.needsBuilding(B, "field_medic", uni), "Field Medic needs a University");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.STABLE, "knight", none) && !com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.STABLE, "knight", keep), "Cavalry needs a Keep");
+        h.assertTrue(com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "bombard_cannon", none) && !com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.SIEGE_WORKSHOP, "bombard_cannon", keep), "Cannon needs a Keep");
+        h.assertTrue(!com.aoe2mod.economy.TrainRecipe.needsBuilding(com.aoe2mod.economy.AreaKind.STABLE, "llama", none), "Llama needs nothing");
         h.succeed();
     }
 

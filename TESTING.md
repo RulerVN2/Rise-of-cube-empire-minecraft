@@ -4098,3 +4098,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Musketeer (Villager), Pillager (Illager), Skeleton Archer (Horde) chỉ luyện được khi đã có Blacksmith / Forge Tent / Bone Pit; chưa có thì ẩn khỏi bảng Barracks và server từ chối ("Ranged units need a Blacksmith first"). Lính cận chiến, Stray (đã cần nghiên cứu) và các công trình khác không đổi. Người chơi sáng tạo không bị chặn. AI bỏ qua các lính này cho tới khi có Blacksmith (AI vốn xây Blacksmith sớm).
 - Kiểm trong game: mở Barracks mới xây: chỉ thấy lính cận chiến; xây Blacksmith xong thì lính tầm xa hiện ra; phá Blacksmith thì lính tầm xa ẩn lại (hàng đợi đã xếp vẫn chạy).
 - Cân bằng cần xem: Horde mất Skeleton Archer rẻ đầu trận; nếu quá yếu có thể đổi Horde sang chỉ cần Bone Pit rẻ hơn hoặc bỏ khoá riêng Horde.
+
+## v938 — thêm khoá theo công trình phụ (kiểu Warcraft 3) (NOT SEEN IN GAME)
+- Thêm vào khoá Blacksmith của v937: Field Medic (Barracks Villager) cần University; Cavalry (Stable Villager), Camel Rider (Stable Illager), Bombard Cannon và Gyrodyne (Siege Workshop Villager), Zombie Brute (Crypt Horde) cần Keep (Castle / Woodland Mansion / Stronghold). Chưa có công trình thì món bị ẩn khỏi bảng và server từ chối kèm thông báo. Người chơi sáng tạo không bị chặn.
+- AI: thêm bước xây Keep (Normal và Hard) để vẫn luyện được lính tier 3.
+- Không khoá: Llama, Mounted Crossbowman, Rocket Soldier, Mounted Catapult, Airship, Creeper, Corpse Wagon, Phantom, đơn vị Nether (đã có hệ nghiên cứu riêng), và lính vốn luyện tại Keep.
+- Kiểm trong game: Stable chưa có Keep chỉ thấy Llama, Mounted Crossbowman; Siege Workshop chưa có Keep thiếu Cannon và Gyrodyne; xây Keep thì hiện ra. Nếu Villager thấy khoá Cannon quá nặng (Keep tốn 400 vàng + 300 gỗ), nới sang University.

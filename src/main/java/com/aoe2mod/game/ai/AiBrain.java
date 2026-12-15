@@ -395,6 +395,7 @@ public final class AiBrain {
         order.add(new Step(Building.SIEGE_WORKSHOP, level.maxSiege() > 0 ? 1 : 0, 20));
         order.add(new Step(Building.UNIVERSITY, level == AiLevel.EASY ? 0 : 1, 22));
         order.add(new Step(Building.STABLE, level == AiLevel.HARD ? 2 : 1, 26));
+        order.add(new Step(Building.KEEP, level == AiLevel.EASY ? 0 : 1, 28));      // v938: Keep mở lính tier 3 (Cavalry, Cannon, Zombie Brute...)
         // v671: phe Nether (lọc theo civ.has nên phe khác bỏ qua): Storehouse cạnh gỗ rồi cạnh vàng, Military Portal (xây Basic Portal rồi biến đổi),
         // công trình mở khoá đơn vị (Hoglin Stable, Flame Spire, Fortress), Nether House (nghiên cứu dân), Dark Tower phòng thủ.
         order.add(new Step(Building.PORTAL, 1, 4));

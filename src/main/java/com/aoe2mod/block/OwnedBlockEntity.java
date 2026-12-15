@@ -413,7 +413,8 @@ public class OwnedBlockEntity extends BlockEntity {
             if (civ != null && !civ.has(r.id())) return "message.aoe2.civ.unavailable";
             if (com.aoe2mod.economy.TrainRecipe.needsTech(getKind(), r.id(), td.techs(id))) return "message.aoe2.civ.unavailable";   // Huskarl ở Barracks cần Anarchy
             if (com.aoe2mod.economy.TrainRecipe.civBlocked(getKind(), r.id(), civId)) return "message.aoe2.civ.unavailable";
-            if (!creative && com.aoe2mod.economy.TrainRecipe.needsBuilding(getKind(), r.id(), com.aoe2mod.economy.AreaRegistry.countByOwner(lvl, id))) return "message.aoe2.train.needs_blacksmith";
+            if (!creative && com.aoe2mod.economy.TrainRecipe.needsBuilding(getKind(), r.id(), com.aoe2mod.economy.AreaRegistry.countByOwner(lvl, id)))
+                return "message.aoe2.train.needs_" + com.aoe2mod.economy.TrainRecipe.requiredBuilding(getKind(), r.id()).name().toLowerCase();
             if (age < r.minAge() && !creative) return "message.aoe2.train.age";
             int capMax = com.aoe2mod.economy.TrainRecipe.maxAlive(r.id());
             if (capMax > 0) {                                                  // v433: giới hạn số lượng (Scara tối đa 6, tính cả hàng đợi)
