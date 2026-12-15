@@ -4173,3 +4173,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v953 — kiểm tra mọi vũ khí công thành bắn được
 - Test `everySiegeWeaponFires`: từng loại vũ khí công thành (trừ xe ram / xe vây / tàu / kỹ sư) phải làm mục tiêu mất máu trong 560 tick.
 - Thêm chẩn đoán vào `nordicTroopsObeysMove` (hay rớt: lính không đi tiếp sau khi ném lao).
+
+## v954 — `everySiegeWeaponFires` chạy riêng một lô (batch) để không làm nhiễu các test công thành khác.

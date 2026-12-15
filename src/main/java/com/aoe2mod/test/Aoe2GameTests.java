@@ -2663,7 +2663,7 @@ public class Aoe2GameTests {
     }
 
     /** v953: MỌI vũ khí công thành bắn được (trừ xe ram / xe vây / tàu / kỹ sư) phải làm mục tiêu mất máu trong 560 tick. Ba xe một lượt, mỗi xe một làn. */
-    @GameTest(template = EMPTY, timeoutTicks = 4400)
+    @GameTest(template = EMPTY, timeoutTicks = 4400, batch = "siegefire")
     public static void everySiegeWeaponFires(GameTestHelper h) {
         floor(h);
         java.util.List<com.aoe2mod.unit.UnitType> list = new java.util.ArrayList<>();
