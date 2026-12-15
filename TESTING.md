@@ -4141,3 +4141,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lỗi: bản đồ xem trước chỉ vẽ chunk client đã tải (quanh chỗ người chơi), các điểm xuất phát xa bị đen.
 - Sửa: server đọc file region của save ở luồng nền (`CustomMapPreview.renderWindow`), dựng ảnh 640x640 block (2 block/điểm ảnh) quanh các điểm xuất phát, gửi một lần cho mỗi người (`LobbyFill`); client vẽ ảnh đó (tối đi 20%) ở chỗ chưa tải chunk.
 - Cần thử: mở lobby Custom map, ô 2 và 3 phải hiện địa hình thay vì đen; sau khi bay camera tới đó thì chuyển sang ảnh thật. Chunk chưa từng được lưu vào file region vẫn có thể đen.
+
+## v946 — Stable V5 của Villager
+- Thay `stable_human.json` bằng bản V5 (9x8x10, 279 block, cửa phía Đông, ô lõi (4,0,5) trống) và `tools/art_packs/ron36/Human/06_Stable.schem`.
+- Cần thử trong game: hướng cửa, vị trí lõi, ngựa (Knight, Camel Rider) ra khỏi Stable không bị kẹt, không chồng lên công trình bên cạnh.
