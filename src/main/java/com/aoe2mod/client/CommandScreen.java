@@ -1777,7 +1777,17 @@ public class CommandScreen extends Screen {
             RtsCamera.snapRotate(key == GLFW.GLFW_KEY_RIGHT ? 1 : -1);
             return true;
         }
-        if (rts() && key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_9) {                          // nhóm điều khiển: Ctrl+số lưu, số gọi lại (nhấn đúp = tới đó)
+        if (rts() && key == GLFW.GLFW_KEY_GRAVE_ACCENT) { SELECTED.clear(); RtsRally.clear(); rebuildWidgets(); return true; }     // v943 (RoN): ~ = bỏ chọn tất cả
+        if (rts() && key == GLFW.GLFW_KEY_TAB && !SELECTED.isEmpty()) { cycleSubgroup(hasShiftDown() ? -1 : 1); return true; }       // v943 (RoN): Tab / Shift+Tab đổi loại đơn vị đang hiện chân dung
+        if (rts() && RtsCamera.active && key >= GLFW.GLFW_KEY_F4 && key <= GLFW.GLFW_KEY_F7) {                                   // v943 (RoN): Shift+F4..F7 lưu vị trí camera, F4..F7 nhảy tới
+            int slot = key - GLFW.GLFW_KEY_F4;
+            if (hasShiftDown()) {
+                CAM_SLOTS[slot] = new double[]{RtsCamera.focusX(), RtsCamera.focusZ()};
+                Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.camera.saved", slot + 4), true);
+            } else if (CAM_SLOTS[slot] != null) RtsCamera.focusOn(CAM_SLOTS[slot][0], CAM_SLOTS[slot][1]);
+            return true;
+        }
+        if (rts() && key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {                          // nhóm điều khiển: Ctrl+số lưu, Shift+số thêm, Alt+số chuyển, số gọi lại (nhấn đúp = tới đó)
             controlGroup(key - GLFW.GLFW_KEY_0);
             return true;
         }
@@ -1830,9 +1840,40 @@ public class CommandScreen extends Screen {
         return super.keyPressed(key, scan, mods);
     }
 
+    private static final double[][] CAM_SLOTS = new double[4][];
+
+    /** RoN cycleUnitSubgroups: chuyển chân dung sang loại đơn vị kế tiếp (hoặc trước đó) trong số đang chọn. */
+    private void cycleSubgroup(int dir) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        java.util.LinkedHashMap<Object, Integer> firstOfType = new java.util.LinkedHashMap<>();
+        List<LivingEntity> sel = new ArrayList<>();
+        for (int id : SELECTED) if (mc.level.getEntity(id) instanceof LivingEntity e && e.isAlive()) sel.add(e);
+        sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
+        for (LivingEntity e : sel) firstOfType.putIfAbsent(e.getType(), e.getId());
+        if (firstOfType.size() <= 1) return;
+        List<Integer> firsts = new ArrayList<>(firstOfType.values());
+        LivingEntity cur = primaryEntity();
+        int at = 0;
+        if (cur != null) for (int k = 0; k < firsts.size(); k++) if (mc.level.getEntity(firsts.get(k)) instanceof LivingEntity f && f.getType() == cur.getType()) at = k;
+        primaryId = firsts.get(Math.floorMod(at + dir, firsts.size()));
+        rebuildWidgets();
+    }
+
     private void controlGroup(int n) {
         Minecraft mc = Minecraft.getInstance();
         while (GROUPS.size() <= n) GROUPS.add(new LinkedHashSet<>());
+        if (hasShiftDown()) {                                                                        // v943 (RoN): Shift+số = thêm vào nhóm
+            GROUPS.get(n).addAll(SELECTED);
+            mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, GROUPS.get(n).size()), true);
+            return;
+        }
+        if (hasAltDown()) {                                                                          // v943 (RoN): Alt+số = chuyển hẳn sang nhóm này (gỡ khỏi các nhóm khác)
+            for (Set<Integer> other : GROUPS) other.removeAll(SELECTED);
+            GROUPS.set(n, new LinkedHashSet<>(SELECTED));
+            mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, SELECTED.size()), true);
+            return;
+        }
         if (hasControlDown()) {
             GROUPS.set(n, new LinkedHashSet<>(SELECTED));
             mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, SELECTED.size()), true);

@@ -1001,6 +1001,7 @@
   "message.aoe2.civ.none": "You have not chosen a civilization yet.",
   "message.aoe2.train.needs_blacksmith": "Needs a Blacksmith first (Blacksmith / Forge Tent / Bone Pit).",
   "message.aoe2.train.needs_university": "Needs a University first.",
+  "gui.aoe2.camera.saved": "Camera position saved to F%s.",
   "message.aoe2.train.needs_keep": "Needs a Keep first (Castle / Woodland Mansion / Stronghold).",
   "message.aoe2.train.needs_bastion": "Needs a Bastion first.",
   "message.aoe2.train.needs_hoglin_stable": "Needs a Hoglin Stable first.",

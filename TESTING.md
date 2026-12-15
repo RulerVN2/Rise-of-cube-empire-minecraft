@@ -4127,3 +4127,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v942 — Nether: công trình cần công trình (cơ chế `Techs.requiredBuilding` / `extraBuildings` có từ trước)
 - Military Portal -> Bastion, Hoglin Stable; Bastion -> Wither Shrine, Basalt Springs; Hoglin Stable -> Flame Spire; Fortress cần Flame Spire và Bastion.
 - Test mới: `netherBuildingChain` (tổng 218 test mod chính).
+
+## v943 — Lobby: nút chọn phe + QoL phím RoN (client, CI chỉ kiểm biên dịch)
+- Lobby: mỗi hàng người chơi/AI có MỘT nút chọn phe (icon + tên + mũi tên); bấm mở danh sách cuộn được (Random, 4 phe, Spectator cho người thật); bấm mục để chọn, Esc / bấm ra ngoài để đóng, lăn chuột để cuộn.
+- Phím RoN mới: 0 = nhóm điều khiển thứ 10; Shift+số = thêm vào nhóm; Alt+số = chuyển hẳn sang nhóm; Tab / Shift+Tab = đổi loại đơn vị đang hiện chân dung; ~ = bỏ chọn; Shift+F4..F7 = lưu vị trí camera, F4..F7 = nhảy tới.
+- Cần thử trong game: danh sách phe mở đúng vị trí (lật lên khi hết chỗ), tooltip không đè, bấm nút khi đã sẵn sàng bị khoá.

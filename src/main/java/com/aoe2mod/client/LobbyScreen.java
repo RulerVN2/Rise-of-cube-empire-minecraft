@@ -56,6 +56,11 @@ public class LobbyScreen extends Screen {
         boolean in(double mx, double my) { return mx >= x && mx < x + w && my >= y && my < y + h; }
     }
     private final java.util.List<Hit> hits = new java.util.ArrayList<>();
+    // v943: chọn phe bằng một nút bấm mở danh sách cuộn được (như phòng chờ cũ), thay cho 6 ô nhỏ
+    private static final int CIV_BTN_W = 88, POP_ROW = 18, POP_MAX_ROWS = 6;
+    private int popSlot = -1, popX, popY, popW, popScroll;       // hàng đang mở danh sách (-1 = đóng) và khung nút gốc
+    private boolean popAi;
+    private int[] popEntries = new int[0];
 
     public LobbyScreen() { this(null); }
 
@@ -186,6 +191,7 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (popSlot >= 0 && key == 256) { popSlot = -1; return true; }                                                           // Esc: đóng danh sách trước
         if (CivKeys.OPEN_LOBBY.matches(key, scan) && !(chatBox != null && chatBox.isFocused())) { onClose(); return true; }      // F9 bật / tắt
         if (chatBox != null && chatBox.isFocused()) {
             if (key == 257 || key == 335) { sendChatLine(); return true; }
@@ -201,6 +207,16 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (popSlot >= 0) {                                           // danh sách đang mở: chỉ xử lý nó
+            int idx = popIndexAt(mx, my);
+            if (idx >= 0 && idx < popEntries.length && button == 0 && !locked()) {
+                int val = popEntries[idx];
+                send(popAi ? A_AI_CIV : A_CIV, popAi ? popSlot : 0, val);
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            }
+            popSlot = -1;
+            return true;
+        }
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
         for (int k = hits.size() - 1; k >= 0; k--) {
@@ -221,6 +237,10 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
+        if (popSlot >= 0) {
+            popScroll = Math.max(0, Math.min(popEntries.length - popVisible(), popScroll - (int) Math.signum(delta)));
+            return true;
+        }
         if (chatBox != null && my >= chatY) { chatScroll = Math.max(0, chatScroll + (int) delta); return true; }
         int total = slots() * rowH, view = listH - 8;
         if (total > view) scroll = Math.max(0, Math.min(total - view, scroll - (int) (delta * 14)));
@@ -243,6 +263,60 @@ public class LobbyScreen extends Screen {
             default -> Component.translatable(v != 0 ? "gui.aoe2.lobby.on" : "gui.aoe2.lobby.off");
         };
         return Component.translatable("gui.aoe2.lobby.setting." + id, value);
+    }
+
+    private void openCivPopup(int slot, boolean ai, int bx, int by) {
+        if (popSlot == slot) { popSlot = -1; return; }
+        popSlot = slot; popAi = ai; popX = bx; popY = by; popW = CIV_BTN_W + 24; popScroll = 0;
+        int n = Civ.values().length;
+        popEntries = new int[n + 1 + (ai ? 0 : 1)];
+        popEntries[0] = -1;
+        for (int k = 0; k < n; k++) popEntries[k + 1] = k;
+        if (!ai) popEntries[n + 1] = SPEC;
+    }
+
+    private int popVisible() { return Math.min(popEntries.length, POP_MAX_ROWS); }
+
+    /** Góc trên trái của danh sách: dưới nút, hoặc phía trên nếu hết chỗ. */
+    private int[] popPos() {
+        int h = popVisible() * POP_ROW + 4, x = Math.min(popX, width - M - popW), y = popY + TILE + 1;
+        if (y + h > height - 4) y = Math.max(4, popY - h - 1);
+        return new int[]{x, y};
+    }
+
+    /** Chỉ số mục (trong popEntries) dưới con trỏ, hoặc -1. */
+    private int popIndexAt(double mx, double my) {
+        if (popSlot < 0) return -1;
+        int[] p = popPos();
+        int vis = popVisible();
+        if (mx < p[0] || mx >= p[0] + popW || my < p[1] + 2 || my >= p[1] + 2 + vis * POP_ROW) return -1;
+        return popScroll + (int) ((my - p[1] - 2) / POP_ROW);
+    }
+
+    private void renderCivPopup(GuiGraphics g, int mx, int my) {
+        if (popSlot < 0) return;
+        int[] p = popPos();
+        int vis = popVisible(), h = vis * POP_ROW + 4, hov = popIndexAt(mx, my), cur = ClientMatch.civ[popSlot];
+        g.pose().pushPose();
+        g.pose().translate(0.0F, 0.0F, 400.0F);                       // phủ lên mọi nút
+        HudSkin.panel(g, p[0], p[1], p[0] + popW, p[1] + h, 0xF0000000);
+        g.renderOutline(p[0], p[1], popW, h, 0xFFB8A070);
+        for (int r = 0; r < vis; r++) {
+            int idx = popScroll + r, val = popEntries[idx], ry = p[1] + 2 + r * POP_ROW;
+            if (idx == hov) g.fill(p[0] + 1, ry, p[0] + popW - 1, ry + POP_ROW, 0xFF3A3A60);
+            else if (val == cur) g.fill(p[0] + 1, ry, p[0] + popW - 1, ry + POP_ROW, 0xFF24402A);
+            if (val >= 0) VanillaIcons.drawCivIcon(g, Civ.values()[val], p[0] + 4, ry + 2, 14);
+            else g.drawString(font, val == -1 ? "?" : "S", p[0] + 8, ry + 5, 0xFFFFFFFF, false);
+            Component nm = val == SPEC ? Component.translatable("gui.aoe2.lobby.spectator") : civName(val);
+            g.drawString(font, nm, p[0] + 22, ry + 5, val == cur ? 0xFF7CFC00 : 0xFFFFFFFF, false);
+        }
+        if (popEntries.length > vis) {                                // thanh cuộn
+            int trackH = vis * POP_ROW, thumbH = Math.max(10, trackH * vis / popEntries.length);
+            int thumbY = p[1] + 2 + (trackH - thumbH) * popScroll / (popEntries.length - vis);
+            g.fill(p[0] + popW - 4, p[1] + 2, p[0] + popW - 1, p[1] + 2 + trackH, 0xFF202020);
+            g.fill(p[0] + popW - 4, thumbY, p[0] + popW - 1, thumbY + thumbH, 0xFFB8A070);
+        }
+        g.pose().popPose();
     }
 
     private void tile(GuiGraphics g, int x, int y, int w, int h, boolean sel, boolean hover) {
@@ -292,10 +366,12 @@ public class LobbyScreen extends Screen {
         HudSkin.panel(g, M, height - M - BAR, width - M, height - M, 0xDC000000);
         if (settingsOpen) renderSettingsBack(g);
         super.render(g, mx, my, pt);
-        for (int k = hits.size() - 1; k >= 0; k--) {
+        if (popSlot >= 0 && popSlot >= slots()) popSlot = -1;
+        for (int k = hits.size() - 1; k >= 0 && popSlot < 0; k--) {
             Hit h = hits.get(k);
             if (h.tip != null && h.in(mx, my)) { g.renderTooltip(font, h.tip, mx, my); break; }
         }
+        renderCivPopup(g, mx, my);
     }
 
     private void renderSettingsBack(GuiGraphics g) {
@@ -449,7 +525,7 @@ public class LobbyScreen extends Screen {
         }
 
         boolean editable = canAct() && (mine || (ai && ClientMatch.host));
-        // từ phải sang trái: [x] [sẵn sàng / mức AI] [đội] [màu] [civ x6]
+        // từ phải sang trái: [x] [sẵn sàng / mức AI] [đội] [màu] [nút chọn phe]
         int rx = right - 2;
         final int slot = i;
         if (mine || (ai && ClientMatch.host)) {
@@ -488,19 +564,19 @@ public class LobbyScreen extends Screen {
             g.fill(rx + 4, ty + 4, rx + TILE - 4, ty + TILE - 4, 0xFF000000 | rgbOf(ClientMatch.color[i]));
             addHit(rx, ty, TILE, TILE, editable, () -> send(ai ? A_AI_COLOR : A_COLOR, ai ? slot : 0, nextColor(slot)), Component.translatable("gui.aoe2.lobby.color_tip"));
         }
-        // 4 ô civ + Random (+ Spectator cho người chơi thật)
-        int n = Civ.values().length, tiles = n + 1 + (ai ? 0 : 1);
-        rx -= 4 + tiles * (TILE + 1) - 1;
+        // nút chọn phe: bấm mở danh sách cuộn (Random, từng phe, và Spectator cho người chơi thật)
+        rx -= 4 + CIV_BTN_W;
         int cur = ClientMatch.civ[i];
-        for (int k = 0; k < tiles; k++) {
-            int tx = rx + k * (TILE + 1);
-            int val = k < n ? k : k == n ? -1 : SPEC;
-            boolean sel = cur == val, hov = mx >= tx && mx < tx + TILE && my >= ty && my < ty + TILE;
-            tile(g, tx, ty, TILE, TILE, sel, hov);
-            if (k < n) VanillaIcons.drawCivIcon(g, Civ.values()[k], tx + 3, ty + 3, 14);
-            else g.drawCenteredString(font, val == -1 ? "?" : "S", tx + TILE / 2, ty + 6, 0xFFFFFFFF);
-            addHit(tx, ty, TILE, TILE, editable, () -> send(ai ? A_AI_CIV : A_CIV, ai ? slot : 0, val), civName(val));
-        }
+        boolean open = popSlot == slot, bhov = mx >= rx && mx < rx + CIV_BTN_W && my >= ty && my < ty + TILE;
+        tile(g, rx, ty, CIV_BTN_W, TILE, open, bhov);
+        int textX = rx + 5;
+        if (cur >= 0 && cur < Civ.values().length) { VanillaIcons.drawCivIcon(g, Civ.values()[cur], rx + 3, ty + 3, 14); textX = rx + 20; }
+        Component cn = cur == SPEC ? Component.translatable("gui.aoe2.lobby.spectator") : civName(cur);
+        String cs = font.plainSubstrByWidth(cn.getString(), CIV_BTN_W - (textX - rx) - 12);
+        g.drawString(font, cs, textX, ty + 6, 0xFFFFFFFF, false);
+        g.drawString(font, "\u25BE", rx + CIV_BTN_W - 10, ty + 6, 0xFFB8B8C8, false);
+        final int bx = rx, by2 = ty;
+        addHit(rx, ty, CIV_BTN_W, TILE, editable, () -> openCivPopup(slot, ai, bx, by2), civName(cur));
         // tên
         String nm = ClientMatch.names[i];
         int maxW = rx - nameX - 4;
