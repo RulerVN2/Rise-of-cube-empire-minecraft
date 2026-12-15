@@ -4062,3 +4062,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lính tầm xa (RoN `UnitRangedAttackGoal`): tiến tới khi xa hơn (tầm - 1) hoặc không thấy mục tiêu, vào tầm thì đứng bắn; bỏ đi lùi khi bị áp sát và bỏ đi ngang. Dựng lại đường đi mỗi 5 tick thay vì mỗi tick. Lính ngắn (shotgun) vẫn áp sát ~5 block. Lính cận chiến đã dùng vòng đuổi theo như RoN.
 - Preview lobby: chunk ngoài tầm tải của client trước đây để xám nên 2 vị trí xuất phát nằm trong vùng không thấy gì; nay chỗ chưa tải lấy màu từ bản đồ dựng sẵn (tối hơn 20%).
 - Kiểm trong game: preview lobby thấy đủ bản đồ và mọi vị trí; cung thủ đứng bắn ở mép tầm, không chạy lùi; dân thả đồ ở công trình gần nhất theo mép.
+
+## v931 — đối chiếu nốt goal RoN: GroupPace, đánh công trình (NOT SEEN IN GAME)
+- GroupPace (RoN): "vị trí đội hình" nay là khoảng cách TB của lính cận chiến (không có cận chiến thì tính tất cả); lính bắn xa đi sau đó 4 block.
+- Đánh công trình (RoN MeleeAttackBuildingGoal): dựng lại đường mà không gần thêm thì giãn nhịp gấp đôi (10 -> tối đa 100 tick), gần thêm thì về 10.
+- Đã giống RoN từ trước, không đổi: nhịp đuổi cận chiến, mục tiêu chỉ định (lệnh đánh gỡ lệnh cũ, không tự bỏ), tầm đánh công trình.
+- Chưa port: animation windup riêng của RoN (mod dùng nhịp đánh + hiệu ứng riêng).

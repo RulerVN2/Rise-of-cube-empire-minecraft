@@ -17,6 +17,8 @@ public final class GroupPace {
     private final double dx, dz, slowest;
     private long refTick = -1;
     private double ref;
+    private boolean hasMelee;
+    private static final double RANGED_BEHIND = 4.0D;      // v931 (RoN GroupPace): lính bắn xa đi sau lính cận chiến vài block
 
     public GroupPace(List<AoeUnitEntity> units, BlockPos dest) {
         double s = Double.MAX_VALUE;
@@ -36,16 +38,24 @@ public final class GroupPace {
         long now = u.level().getGameTime();
         if (now != refTick) {
             refTick = now;
-            double sum = 0.0D; int n = 0;
-            for (WeakReference<AoeUnitEntity> r : members) { AoeUnitEntity m = r.get(); if (m != null && m.isAlive()) { sum += left(m); n++; } }
-            ref = n == 0 ? 0.0D : sum / n;
+            double sum = 0.0D, all = 0.0D; int n = 0, na = 0;
+            for (WeakReference<AoeUnitEntity> r : members) {
+                AoeUnitEntity m = r.get();
+                if (m == null || !m.isAlive()) continue;
+                double l = left(m);
+                all += l; na++;
+                if (!m.getUnit().isRanged()) { sum += l; n++; }
+            }
+            hasMelee = n > 0;                                      // "đội hình ở đâu" = khoảng cách TB của lính cận chiến (nếu có), như RoN
+            ref = n > 0 ? sum / n : na > 0 ? all / na : 0.0D;
         }
         double own = u.getAttributeValue(Attributes.MOVEMENT_SPEED);
         if (own <= 0.0D) return 1.0D;
         double cap = Math.min(1.0D, slowest / own);
         double l = left(u);
-        if (l - ref > SLACK) return 1.0D;
-        if (ref - l > SLACK) return cap * AHEAD;
+        double want = ref + (hasMelee && u.getUnit().isRanged() ? RANGED_BEHIND : 0.0D);
+        if (l - want > SLACK) return 1.0D;
+        if (want - l > SLACK) return cap * AHEAD;
         return cap;
     }
 }

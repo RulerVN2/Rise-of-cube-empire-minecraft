@@ -21,7 +21,8 @@ import java.util.UUID;
  */
 public class UnitBuildingAttackGoal extends Goal {
     private final AoeUnitEntity unit;
-    private int cooldown, repath, fail;
+    private int cooldown, repath, fail, repathGap = 10;
+    private double lastGap = Double.MAX_VALUE;
 
     public UnitBuildingAttackGoal(AoeUnitEntity unit) {
         this.unit = unit;
@@ -90,7 +91,7 @@ public class UnitBuildingAttackGoal extends Goal {
     public boolean canContinueToUse() { return canUse(); }
 
     @Override
-    public void start() { cooldown = 10; repath = 0; fail = 0; }
+    public void start() { cooldown = 10; repath = 0; fail = 0; repathGap = 10; lastGap = Double.MAX_VALUE; }
 
     @Override
     public void stop() {
@@ -114,7 +115,10 @@ public class UnitBuildingAttackGoal extends Goal {
             unit.setAggressive(false);
             if (unit.getCommand() == com.aoe2mod.unit.UnitCommand.HOLD) return;
             if (--repath <= 0) {
-                repath = 10;
+                // v931 (RoN MeleeAttackBuildingGoal A1+A5): đường dựng lại mà không gần thêm thì giãn nhịp dựng lại gấp đôi (tối đa 100 tick) thay vì cứ 10 tick
+                repathGap = d < lastGap - 0.3D ? 10 : Math.min(repathGap * 2, 100);
+                lastGap = d;
+                repath = repathGap;
                 Vec3 stand = standCell(be, reach, ranged);
                 if (stand == null) {                                      // no cell found: the old straight-line guess
                     Vec3 away = unit.position().subtract(cp);
