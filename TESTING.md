@@ -4154,3 +4154,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v948 — Lobby Custom map: sửa ảnh nền quá tối
 - Nguyên nhân (đọc thẳng save Battlebase của người dùng): toàn bộ chunk quanh các ô đều đã tạo đầy đủ trong file region, nhưng bản v945 đổ bóng theo độ cao tuyệt đối (mốc 64) nên map ở y = -60 bị nhân 0,6 và tối thêm 20%, gần như đen.
 - Sửa: độ sáng theo độ cao tương đối trong cửa sổ ảnh (0,85–1,15), client chỉ tối 12%.
+
+## v949 — Lính nghe một lệnh rồi đứng yên (RoN resetBehaviours)
+- Nguyên nhân: lệnh đi chỉ xoá mục tiêu và đích; lệnh vào đồn trú (60 giây, mục tiêu ưu tiên 0), lên xe, cưỡi, ăn Slime, đặt thuốc nổ vẫn còn sống ngầm và chiếm quyền điều khiển.
+- Sửa như RoN `Unit.resetBehaviours`: `AoeUnitEntity.resetBehaviours()` huỷ hết; mọi lệnh từ bảng lệnh (trừ đổi thế trận) gọi nó trước, `moveTo` cũng gọi.
+- Test mới `moveCancelsGarrisonOrder` (220 test).

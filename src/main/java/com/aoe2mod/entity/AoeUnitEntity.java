@@ -1330,7 +1330,27 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     /** v863: RoN attack-move: the MOVE order keeps engaging enemies met on the way (cleared by any other order). */
     public boolean attackMove;
 
+    /**
+     * v949 (RoN Unit.resetBehaviours): mọi lệnh mới huỷ hết việc đang làm trước khi nhận việc mới. Trước đây lệnh đi chỉ xoá mục tiêu và đích, còn lệnh
+     * vào đồn trú (kéo dài 60 giây, mục tiêu ưu tiên 0), lên xe, cưỡi, ăn Slime, đặt thuốc nổ, đánh công trình, bắn đất vẫn còn sống ngầm
+     * và chiếm quyền điều khiển nên lính nghe một lệnh rồi đứng yên không nghe lệnh tiếp.
+     */
+    public void resetBehaviours() {
+        setTarget(null);
+        attackMove = false;
+        groundTarget = null;
+        siegeTarget = null;
+        garrisonCore = null; garrisonRam = -1; garrisonUntil = 0;
+        boardTarget = null;
+        mountTarget = null;
+        consumeTarget = null;
+        chargeTarget = null;
+        if (isEngineer()) { buildSite = null; buildingNow = false; }
+        getNavigation().stop();
+    }
+
     public void orderMove(net.minecraft.core.BlockPos to) {
+        resetBehaviours();
         attackMove = false;
         setTarget(null);
         setRally(to);

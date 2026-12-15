@@ -487,6 +487,10 @@ public final class ModNetwork {
                         if (t.getVehicle() instanceof com.aoe2mod.entity.AoeUnitEntity mt && mt.isMountFor(t) && !units.contains(mt) && !mounts.contains(mt)) mounts.add(mt);
                     units.addAll(mounts);
                 }
+                if (m.action < UnitOrder.STANCE_BASE) {                         // v949 (RoN resetBehaviours): lệnh mới huỷ việc cũ (đồn trú, lên xe, cưỡi, ăn Slime...) trước khi nhận việc mới
+                    for (com.aoe2mod.entity.AoeUnitEntity t : units) t.resetBehaviours();
+                    for (com.aoe2mod.entity.VillagerUnit v : villagers) v.orderGarrison(null, -1, 0);
+                }
                 {                                                              // tiếng "Hrmm!" xác nhận lệnh (tạm dùng giọng dân làng Minecraft)
                     net.minecraft.world.entity.Entity voice = !units.isEmpty() ? units.get(0) : villagers.get(0);
                     voice.playSound(com.aoe2mod.unit.UnitVoices.ack(voice), 0.9F, (m.action == ATTACK || m.action == ATTACK_BUILDING) ? 0.8F : 1.0F);
@@ -605,6 +609,7 @@ public final class ModNetwork {
             int cols = (int) Math.ceil(Math.sqrt(n));
             int rows = (n + cols - 1) / cols;
             double ox = 0.0D, oz = 0.0D;                                   // v456: bỏ đội hình lưới, mọi người đi thẳng tới điểm bấm
+            t.resetBehaviours();
             t.setTarget(null);
             t.attackMove = false;
             t.setRally(net.minecraft.core.BlockPos.containing(pos.getX() + 0.5 + ox, pos.getY(), pos.getZ() + 0.5 + oz));

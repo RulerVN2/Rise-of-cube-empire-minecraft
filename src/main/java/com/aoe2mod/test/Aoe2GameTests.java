@@ -2642,6 +2642,20 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
+    /** v949 (RoN resetBehaviours): lệnh đi huỷ lệnh đồn trú còn treo, nếu không lính bị mục tiêu ưu tiên 0 giữ lại và không nghe lệnh. */
+    @GameTest(template = EMPTY)
+    public static void moveCancelsGarrisonOrder(GameTestHelper h) {
+        var u = soldier(h, 1, 2, 2);
+        u.orderGarrison(h.absolutePos(new BlockPos(10, 1, 10)), -1, u.tickCount + 1200);
+        h.assertTrue(u.garrisonCore() != null, "garrison order must be set");
+        u.orderMove(h.absolutePos(new BlockPos(12, 1, 3)));
+        h.assertTrue(u.garrisonCore() == null && u.garrisonRam() < 0, "a move order must cancel the pending garrison order");
+        u.orderGarrison(h.absolutePos(new BlockPos(10, 1, 10)), -1, u.tickCount + 1200);
+        u.resetBehaviours();
+        h.assertTrue(u.garrisonCore() == null, "resetBehaviours must clear the garrison order");
+        h.succeed();
+    }
+
     /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
     @GameTest(template = EMPTY)
     public static void rangedNeedsBlacksmith(GameTestHelper h) {
