@@ -4209,3 +4209,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v964
 - Bài đi ba lệnh: lính còn ở lệnh MOVE chỉ bị coi là hỏng khi LÙI hơn 3 block (đông đúc không phải lỗi).
+
+## v965
+- Bài đi ba lệnh: lính đang đuổi địch (có mục tiêu) sau khi tới nơi không bị tính là hỏng.

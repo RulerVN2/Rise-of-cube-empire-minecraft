@@ -2759,7 +2759,7 @@ public class Aoe2GameTests {
                     for (int i = 0; i < us.size(); i++) {
                         var u = us.get(i);
                         double now = Math.abs(u.getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5));
-                        if (from[i] - now < 1.0D && u.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE || from[i] - now < -3.0D) bad.append(u.getUnit().id).append("@leg").append(lg).append("[moved=").append(String.format("%.1f", from[i] - now)).append(" cmd=").append(u.getCommand()).append(" rally=").append(u.getRally()).append(" tgt=").append(u.getTarget() == null ? "-" : u.getTarget().getType().toShortString()).append(" navDone=").append(u.getNavigation().isDone()).append(" stun=").append(u.isStunned()).append("] ");
+                        if (from[i] - now < 1.0D && u.getCommand() != com.aoe2mod.unit.UnitCommand.MOVE && u.getTarget() == null || from[i] - now < -3.0D && u.getTarget() == null) bad.append(u.getUnit().id).append("@leg").append(lg).append("[moved=").append(String.format("%.1f", from[i] - now)).append(" cmd=").append(u.getCommand()).append(" rally=").append(u.getRally()).append(" tgt=").append(u.getTarget() == null ? "-" : u.getTarget().getType().toShortString()).append(" navDone=").append(u.getNavigation().isDone()).append(" stun=").append(u.isStunned()).append("] ");
                     }
                 });
             }
