@@ -391,6 +391,7 @@ public final class MatchControl {
         if (!active(server)) return;
         MatchData d = MatchData.get(server);
         if (d.state == MatchData.LOBBY && server.getTickCount() % 10 == 0) startMarkers(server, d);
+        if (d.state == MatchData.LOBBY && custom(server) && server.getTickCount() % 40 == 5) com.aoe2mod.network.LobbyFill.tick(server);      // v945: ảnh nền cho bản đồ xem trước
         if (d.state == MatchData.LOBBY && d.countdown == 0 && server.getTickCount() % 10 == 3 && everyoneReady(server, d)) {      // v744: như RoN — mọi người sẵn sàng thì tự đếm ngược 5 giây, không cần chủ phòng bấm Start
             d.countdown = COUNTDOWN;
             server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.lobby.starting"), false);

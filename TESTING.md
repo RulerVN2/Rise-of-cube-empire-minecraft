@@ -4136,3 +4136,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v944 — Sandbox (chế độ thử)
 - Lobby (chủ phòng): cài đặt "Sandbox (test mode)", mặc định TẮT. Khi bật trong ván: mỗi loại tài nguyên luôn được đẩy lên 5000 (mỗi giây), mở khoá mọi lính (bỏ điều kiện công trình và tech) và mọi công trình (bỏ điều kiện công trình trước, công nghệ tháp), lệnh `/aoe2 cheat ...` dùng được không cần quyền (resources, research all, spawn <đơn vị> [số], build, finish, pop, ...).
 - Test mới: `sandboxSettingDefaultsOff` (tổng 219). Cần thử trong game: bật Sandbox ở lobby, vào ván, xem tài nguyên, nút lính khoá có hiện không, `/aoe2 cheat spawn piglin_brute 5`.
+
+## v945 — Lobby Custom map: ảnh nền cho bản đồ xem trước (client, CI chỉ kiểm biên dịch)
+- Lỗi: bản đồ xem trước chỉ vẽ chunk client đã tải (quanh chỗ người chơi), các điểm xuất phát xa bị đen.
+- Sửa: server đọc file region của save ở luồng nền (`CustomMapPreview.renderWindow`), dựng ảnh 640x640 block (2 block/điểm ảnh) quanh các điểm xuất phát, gửi một lần cho mỗi người (`LobbyFill`); client vẽ ảnh đó (tối đi 20%) ở chỗ chưa tải chunk.
+- Cần thử: mở lobby Custom map, ô 2 và 3 phải hiện địa hình thay vì đen; sau khi bay camera tới đó thì chuyển sang ảnh thật. Chunk chưa từng được lưu vào file region vẫn có thể đen.

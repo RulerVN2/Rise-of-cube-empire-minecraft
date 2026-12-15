@@ -48,6 +48,25 @@ public final class ClientMatch {
         Minecraft.getInstance().setScreen(new LobbyScreen(back));
     }
 
+    // v945: ảnh nền xem trước Custom map do server gửi (2 block / điểm ảnh), vẽ dưới các chunk thật
+    private static int fillX0, fillZ0, fillSpan, fillPx;
+    private static byte[] fill;
+
+    public static void setFill(int x0, int z0, int span, int px, byte[] rgb) {
+        if (px <= 0 || rgb.length < px * px * 3) { fill = null; return; }
+        fillX0 = x0; fillZ0 = z0; fillSpan = span; fillPx = px; fill = rgb;
+    }
+
+    /** RGB của ảnh nền tại toạ độ thế giới, hoặc -1 nếu không có / nằm ngoài. */
+    public static int fillColor(int wx, int wz) {
+        byte[] f = fill;
+        if (f == null) return -1;
+        int ix = (int) ((long) (wx - fillX0) * fillPx / fillSpan), iz = (int) ((long) (wz - fillZ0) * fillPx / fillSpan);
+        if (wx < fillX0 || wz < fillZ0 || ix >= fillPx || iz >= fillPx) return -1;
+        int o = (iz * fillPx + ix) * 3;
+        return ((f[o] & 255) << 16) | ((f[o + 1] & 255) << 8) | (f[o + 2] & 255);
+    }
+
     /** v943: phòng đang ở chế độ Sandbox (mở khoá mọi thứ). */
     public static boolean sandbox() { return known && setting(com.aoe2mod.game.MatchData.S_SANDBOX) != 0; }
 

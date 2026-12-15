@@ -94,6 +94,40 @@ public final class CustomMapPreview {
         }
     }
 
+    /** v945: ảnh nhìn từ trên xuống của một cửa sổ vuông (x0, z0, span block) trong save, px*px điểm ảnh ARGB; chỗ chưa có chunk = VOID. Chạy ở luồng nền. */
+    public static int[] renderWindow(Path world, int x0, int z0, int span, int px) {
+        Map<Long, RandomAccessFile> files = new HashMap<>();
+        try {
+            Path regionDir = world.resolve("region");
+            if (!Files.isDirectory(regionDir)) return null;
+            for (int rx = Math.floorDiv(x0 >> 4, 32); rx <= Math.floorDiv((x0 + span - 1) >> 4, 32); rx++)
+                for (int rz = Math.floorDiv(z0 >> 4, 32); rz <= Math.floorDiv((z0 + span - 1) >> 4, 32); rz++) {
+                    Path f = regionDir.resolve("r." + rx + "." + rz + ".mca");
+                    if (Files.exists(f) && Files.size(f) >= 8192) files.put(key(rx, rz), new RandomAccessFile(f.toFile(), "r"));
+                }
+            if (files.isEmpty()) return null;
+            int[] out = new int[px * px];
+            Map<Long, ChunkCols> cache = new LinkedHashMap<>(16, 0.75F, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<Long, ChunkCols> e) { return size() > 96; }
+            };
+            for (int j = 0; j < px; j++) {
+                for (int i = 0; i < px; i++) {
+                    int wx = x0 + (int) ((long) i * span / px), wz = z0 + (int) ((long) j * span / px);
+                    int cx = wx >> 4, cz = wz >> 4;
+                    long ck = key(cx, cz);
+                    ChunkCols cc = cache.get(ck);
+                    if (cc == null && !cache.containsKey(ck)) { cc = readChunk(files, cx, cz); cache.put(ck, cc); }
+                    out[j * px + i] = cc == null ? VOID : colorAt(cc, wx & 15, wz & 15);
+                }
+            }
+            return out;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            for (RandomAccessFile r : files.values()) { try { r.close(); } catch (Exception ignored) { } }
+        }
+    }
+
     private static long key(int a, int b) { return ((long) a << 32) ^ (b & 0xFFFFFFFFL); }
 
     private static ChunkCols readChunk(Map<Long, RandomAccessFile> files, int cx, int cz) {

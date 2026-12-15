@@ -651,7 +651,12 @@ public class LobbyScreen extends Screen {
      */
     private int unloadedColor(int wx, int wz) {
         int size = ClientMatch.size;
-        if (size <= 0 || ClientMatch.players <= 0) return 0x0A0E12;
+        if (size <= 0) {                                                // Custom map: ảnh nền do server dựng từ save (LobbyFill), tối đi một chút như Arabia
+            int rgb = ClientMatch.fillColor(wx, wz);
+            if (rgb < 0 || (rgb & 0xFFFFFF) == 0x14110D) return 0x0A0E12;
+            return ((rgb >> 16 & 0xFF) * 80 / 100) << 16 | ((rgb >> 8 & 0xFF) * 80 / 100) << 8 | (rgb & 0xFF) * 80 / 100;
+        }
+        if (ClientMatch.players <= 0) return 0x0A0E12;
         long key = ((long) size * 31 + ClientMatch.players) * 1000003L + ClientMatch.seed;
         if (genFill == null || genFillKey != key) {
             genFillKey = key;
