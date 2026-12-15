@@ -4202,3 +4202,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v962
 - Client: chọn đơn vị địch khi chuột phải / lệnh tấn công theo RoN (CursorClientEvents): tia chỉ cần cắt hộp chọn đơn vị, không bị khối công trình che, đơn vị ưu tiên hơn công trình.
+
+## v963 — lệnh bị server bỏ qua khi lính ở xa người chơi
+- Nguyên nhân gốc của "chỉ nghe một lệnh": ở chế độ RTS thân người chơi đứng xa bãi chiến (log: distPlayer 229-242 block) mà server bỏ qua mọi lệnh nhóm tới lính cách người chơi >= 200 block (lệnh đi, tấn công, khả năng...). Lính đi ra khỏi vòng 200 block là hết nghe lệnh, siege không nhận lệnh bắn nên không có đá bay.
+- Sửa: giới hạn khoảng cách các gói lệnh nâng lên 1024 block (chủ sở hữu mới là điều kiện chính).

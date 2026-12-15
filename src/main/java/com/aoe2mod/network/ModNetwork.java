@@ -149,7 +149,7 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
                 if (!(p.level().getEntity(m.entityId) instanceof com.aoe2mod.entity.VillagerUnit v)) return;
-                if (!v.getOwnerUUID().filter(p.getUUID()::equals).isPresent() || v.distanceToSqr(p) > 160.0D * 160.0D) return;
+                if (!v.getOwnerUUID().filter(p.getUUID()::equals).isPresent() || v.distanceToSqr(p) > 1024.0D * 1024.0D) return;
                 if (m.action == BUILD_FARM) {
                     v.orderFarm(p);
                 } else {
@@ -198,7 +198,7 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
                 if (p.level().getEntity(m.entityId) instanceof com.aoe2mod.entity.AoeUnitEntity u
-                        && u.getOwnerUUID().filter(p.getUUID()::equals).isPresent() && u.distanceToSqr(p) < 40.0D * 40.0D) {
+                        && u.getOwnerUUID().filter(p.getUUID()::equals).isPresent() && u.distanceToSqr(p) < 1024.0D * 1024.0D) {
                     openUnitMenu(p, u);
                 }
             });
@@ -221,7 +221,7 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
                 if (!(p.level().getEntity(m.entityId) instanceof com.aoe2mod.entity.AoeUnitEntity u)) return;
-                if (!u.getOwnerUUID().filter(p.getUUID()::equals).isPresent() || u.distanceToSqr(p) > 64.0D * 64.0D) return;
+                if (!u.getOwnerUUID().filter(p.getUUID()::equals).isPresent() || u.distanceToSqr(p) > 1024.0D * 1024.0D) return;
                 java.util.List<com.aoe2mod.entity.AoeUnitEntity> targets = m.group ? u.sameTypeNearby(GROUP_RADIUS) : java.util.List.of(u);
                 for (com.aoe2mod.entity.AoeUnitEntity t : targets) {
                     if (m.action == DISBAND) {
@@ -296,7 +296,7 @@ public final class ModNetwork {
                 java.util.List<com.aoe2mod.entity.TradeCartEntity> carts = new java.util.ArrayList<>();
                 for (int id : m.ids) {
                     net.minecraft.world.entity.Entity e = p.level().getEntity(id);
-                    if (e == null || !e.isAlive() || e.distanceToSqr(p) >= 200.0D * 200.0D) continue;
+                    if (e == null || !e.isAlive() || e.distanceToSqr(p) >= 1024.0D * 1024.0D) continue;
                     if (e instanceof com.aoe2mod.entity.AoeUnitEntity u && u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) units.add(u);
                     else if (e instanceof com.aoe2mod.entity.VillagerUnit v && v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) villagers.add(v);
                     else if (e instanceof com.aoe2mod.entity.TradeCartEntity c && c.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) carts.add(c);
@@ -1093,7 +1093,7 @@ public final class ModNetwork {
         static void handle(SetRally m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
-                if (p == null || p.distanceToSqr(m.core.getX() + 0.5, m.core.getY() + 0.5, m.core.getZ() + 0.5) > 200.0D * 200.0D) return;
+                if (p == null || p.distanceToSqr(m.core.getX() + 0.5, m.core.getY() + 0.5, m.core.getZ() + 0.5) > 1024.0D * 1024.0D) return;
                 if (!(p.level().getBlockEntity(m.core) instanceof com.aoe2mod.block.OwnedBlockEntity be)
                         || !com.aoe2mod.economy.TrainRecipe.trains(be.getKind())
                         || be.getOwner() == null || !be.getOwner().equals(p.getUUID())) return;
@@ -1134,7 +1134,7 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null || !(p.level() instanceof net.minecraft.server.level.ServerLevel sl)
-                        || p.distanceToSqr(m.core.getX() + 0.5, m.core.getY() + 0.5, m.core.getZ() + 0.5) > 200.0D * 200.0D) return;
+                        || p.distanceToSqr(m.core.getX() + 0.5, m.core.getY() + 0.5, m.core.getZ() + 0.5) > 1024.0D * 1024.0D) return;
                 if (!(sl.getBlockEntity(m.core) instanceof com.aoe2mod.block.OwnedBlockEntity be) || be.getOwner() == null || !be.getOwner().equals(p.getUUID())) return;
                 int n = com.aoe2mod.building.Garrison.releaseAll(sl, be);
                 p.displayClientMessage(Component.translatable("message.aoe2.garrison.out", n), true);
@@ -1389,7 +1389,7 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
-                if (p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) > 200.0D * 200.0D) return;
+                if (p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) > 1024.0D * 1024.0D) return;
                 var level = p.level();
                 if (!level.hasChunkAt(m.pos)) return;
                 if (level.getBlockEntity(m.pos) instanceof com.aoe2mod.block.DepositBlockEntity be
