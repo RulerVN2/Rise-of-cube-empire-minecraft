@@ -106,10 +106,12 @@ public final class CustomMapPreview {
                     if (Files.exists(f) && Files.size(f) >= 8192) files.put(key(rx, rz), new RandomAccessFile(f.toFile(), "r"));
                 }
             if (files.isEmpty()) return null;
-            int[] out = new int[px * px];
+            int[] out = new int[px * px], hy = new int[px * px];
             Map<Long, ChunkCols> cache = new LinkedHashMap<>(16, 0.75F, true) {
                 @Override protected boolean removeEldestEntry(Map.Entry<Long, ChunkCols> e) { return size() > 96; }
             };
+            int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
+            int[] one = new int[1];
             for (int j = 0; j < px; j++) {
                 for (int i = 0; i < px; i++) {
                     int wx = x0 + (int) ((long) i * span / px), wz = z0 + (int) ((long) j * span / px);
@@ -117,8 +119,20 @@ public final class CustomMapPreview {
                     long ck = key(cx, cz);
                     ChunkCols cc = cache.get(ck);
                     if (cc == null && !cache.containsKey(ck)) { cc = readChunk(files, cx, cz); cache.put(ck, cc); }
-                    out[j * px + i] = cc == null ? VOID : colorAt(cc, wx & 15, wz & 15);
+                    int c = cc == null ? -1 : topAt(cc, wx & 15, wz & 15, one);
+                    out[j * px + i] = c;
+                    hy[j * px + i] = one[0];
+                    if (c >= 0) { minY = Math.min(minY, one[0]); maxY = Math.max(maxY, one[0]); }
                 }
+            }
+            // độ sáng theo độ cao TƯƠNG ĐỐI trong cửa sổ (map ở độ cao nào cũng đọc được, không bị tối vì y thấp)
+            double range = Math.max(1, maxY - minY);
+            for (int k = 0; k < out.length; k++) {
+                int c = out[k];
+                if (c < 0) { out[k] = VOID; continue; }
+                double shade = 0.85D + 0.3D * (hy[k] - minY) / range;
+                int r = (int) Math.min(255, ((c >> 16) & 255) * shade), g = (int) Math.min(255, ((c >> 8) & 255) * shade), b = (int) Math.min(255, (c & 255) * shade);
+                out[k] = 0xFF000000 | (r << 16) | (g << 8) | b;
             }
             return out;
         } catch (Exception e) {
@@ -170,6 +184,21 @@ public final class CustomMapPreview {
         } catch (Exception ex) {
             return null;
         }
+    }
+
+    /** Màu gốc (chưa đổ bóng) của khối trên cùng và độ cao của nó (outY[0]); -1 nếu cột trống. */
+    private static int topAt(ChunkCols cc, int lx, int lz, int[] outY) {
+        for (int sy = 23; sy >= 0; sy--) {
+            Section s = cc.byY[sy];
+            if (s == null) continue;
+            for (int ly = 15; ly >= 0; ly--) {
+                String name = blockAt(s, lx, ly, lz);
+                if (skip(name)) continue;
+                outY[0] = (sy - 4) * 16 + ly;
+                return baseColor(name);
+            }
+        }
+        return -1;
     }
 
     private static int colorAt(ChunkCols cc, int lx, int lz) {

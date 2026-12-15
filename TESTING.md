@@ -4150,3 +4150,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `/aoe2 cheat spawn <đơn vị> [số] [ô]`: thêm tham số ô (1..8) để thả quân cho phe của ô đó (người chơi hoặc AI), tại chỗ bạn đứng. Không có ô = thả cho chính bạn như cũ.
 - `/aoe2 cheat build <công trình> [ô]`: xây tức thì cho ô khác tại chỗ bạn ngắm, đúng mẫu công trình và màu của phe đó.
 - Cần thử trong game: bật Sandbox, thêm AI ở ô 2, `/aoe2 cheat spawn zombie 10 2` rồi xem quân ra đúng phe và màu, bị AI/bạn đánh nhau.
+
+## v948 — Lobby Custom map: sửa ảnh nền quá tối
+- Nguyên nhân (đọc thẳng save Battlebase của người dùng): toàn bộ chunk quanh các ô đều đã tạo đầy đủ trong file region, nhưng bản v945 đổ bóng theo độ cao tuyệt đối (mốc 64) nên map ở y = -60 bị nhân 0,6 và tối thêm 20%, gần như đen.
+- Sửa: độ sáng theo độ cao tương đối trong cửa sổ ảnh (0,85–1,15), client chỉ tối 12%.
