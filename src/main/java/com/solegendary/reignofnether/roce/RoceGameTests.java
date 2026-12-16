@@ -299,27 +299,35 @@ public class RoceGameTests {
         h.succeed();
     }
 
-    /** Every Villager building can be placed on flat ground in the sandbox (Stable included). */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    /** Every Villager building can be placed on flat ground in the sandbox, in every rotation and on several ground types
+     *  (cursor on the ground block, exactly like the client: origin from getBuildingOriginPos, blocks are lifted by 1). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 200)
     public static void villagerBuildingsPlaceOnFlatGround(GameTestHelper h) {
         var lv = h.getLevel();
-        for (int x = -4; x < 64; x++) for (int z = -4; z < 64; z++) {
-            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
-            for (int y = a.getY() + 1; y <= a.getY() + 20; y++)
-                lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
-            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-        }
-        var B = com.solegendary.reignofnether.building.Buildings.class;
+        var grounds = new net.minecraft.world.level.block.Block[]{Blocks.GRASS_BLOCK, Blocks.DIRT_PATH, Blocks.STONE_BRICKS, Blocks.SAND};
         var all = new com.solegendary.reignofnether.building.Building[]{
                 com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER, com.solegendary.reignofnether.building.Buildings.STABLE,
                 com.solegendary.reignofnether.building.Buildings.WAR_WORKSHOP, com.solegendary.reignofnether.building.Buildings.BARRACKS,
                 com.solegendary.reignofnether.building.Buildings.BLACKSMITH, com.solegendary.reignofnether.building.Buildings.LIBRARY};
-        for (var b : all) {
-            String err = com.solegendary.reignofnether.building.BuildingValidators.getPlacementValidityError(
-                    lv, b, h.absolutePos(new BlockPos(30, 1, 30)), "place_test",
-                    net.minecraft.world.level.block.Rotation.NONE, false, true, true);
-            h.assertTrue(err == null, b.name + " cannot be placed on flat ground: " + err);
+        StringBuilder bad = new StringBuilder();
+        for (var g : grounds) {
+            for (int x = -4; x < 64; x++) for (int z = -4; z < 64; z++) {
+                BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+                for (int y = a.getY() + 1; y <= a.getY() + 20; y++)
+                    lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
+                lv.setBlock(a, g.defaultBlockState(), 2);
+            }
+            for (var b : all) for (var rot : net.minecraft.world.level.block.Rotation.values()) {
+                var rel = b.getRelativeBlockData(lv);
+                var dims = com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(rel);
+                BlockPos cursor = h.absolutePos(new BlockPos(30, 0, 30));
+                BlockPos origin = com.solegendary.reignofnether.building.BuildingUtils.getBuildingOriginPos(cursor, false, rot, dims);
+                String err = com.solegendary.reignofnether.building.BuildingValidators.getPlacementValidityError(
+                        lv, b, origin, "place_test", rot, false, true, true);
+                if (err != null) bad.append(b.name).append('/').append(rot).append('/').append(g.getName().getString()).append(": ").append(err).append("; ");
+            }
         }
+        h.assertTrue(bad.length() == 0, "cannot place: " + bad);
         h.succeed();
     }
 
