@@ -4295,3 +4295,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Báo cáo từ sandbox: Mounted Catapult (Illager) bắn thiếu chính xác. Nguyên nhân giống Corpse Wagon trước đó: góc ném cố định (0,32) nên chỉ trúng ở một cự ly. Nay Mounted Catapult, Cannon, Boomhand Gunner, Rocket Soldier (Villager) và Gilded Tusker (Nether) tính góc ném theo cự ly và chênh cao để đạn rơi đúng mục tiêu (cùng công thức với Corpse Wagon; vượt tầm với thì bắn 45°). Lava Tank là súng phun lửa nên giữ nguyên.
 - Chưa chơi thử: cần bắn Mounted Catapult ở cự ly gần / xa (8, 15, 28 block) và lên / xuống dốc, kiểm tra đạn rơi đúng chỗ; Gilded Tusker vì đạn nhanh (2,8) nên có thể còn lệch nhẹ do va chạm giữa đường.
 - Cách quay lại menu đặt lính trong sandbox: menu chỉ hiện khi không chọn gì; bỏ chọn bằng phím `~` (phím dấu huyền, trên Tab) hoặc bấm vào chỗ trống.
+
+## ron-core — Gyrodyne và Airship nhận lệnh tấn công công trình
+- Lỗi báo từ chơi thử: Gyrodyne (Villager) và Airship (Illager) không nhận lệnh tấn công công trình (do `canAttackBuildings` trả về false và không có goal đánh công trình).
+- Sửa: cả hai dùng `RangedAttackBuildingGoal` (bay tới tầm rồi bắn). Airship thả bom TNT nổ khi chạm (sẵn có, nay đánh được công trình). Gyrodyne vẫn bắn đạn pháo xoay vào đơn vị, nhưng khi bắn vào công trình / mặt đất sẽ phóng loạt tên lửa nổ (bán kính 1,6, góc ném tính theo cự ly) vì tên thường không phá được khối. Phantom (bay lượn) giữ nguyên, không đánh công trình.
+- GameTest mới `airUnitsCanAttackBuildings`. Chưa chơi thử: cần ra lệnh chuột phải lên công trình địch bằng Gyrodyne / Airship, xem chúng bay tới, thả / bắn, và máu công trình giảm với tốc độ hợp lý (có thể phải chỉnh sát thương).

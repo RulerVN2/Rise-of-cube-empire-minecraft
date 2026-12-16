@@ -173,7 +173,7 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
-    public boolean canAttackBuildings() {return false;}
+    public boolean canAttackBuildings() {return attackBuildingGoal != null;}
     public Goal getAttackGoal() { return attackGoal; }
     public Goal getAttackBuildingGoal() { return attackBuildingGoal; }
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
@@ -354,7 +354,7 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
         this.targetGoal = new SelectedTargetGoal<>(this, true, true);
         this.attackGoal = new UnitBowAttackGoal<>(this);
         this.attackGroundGoal = new RangedAttackGroundGoal<>(this, false, this.attackGoal);
-        this.attackBuildingGoal = null; // ROCE: rotary-cannon bullets do not hurt buildings (RoN: only explosive shots do)
+        this.attackBuildingGoal = new RangedAttackBuildingGoal<>(this, this.attackGoal); // ROCE: bombs hurt buildings
     }
 
     @Override
@@ -362,6 +362,7 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
         initialiseGoals();
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(2, attackGroundGoal);
+        this.goalSelector.addGoal(2, attackBuildingGoal);
         this.goalSelector.addGoal(2, attackGoal);
         this.targetSelector.addGoal(2, targetGoal);
         this.goalSelector.addGoal(3, moveGoal);

@@ -167,7 +167,9 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
     public boolean getWillRetaliate() {return willRetaliate;}
     public boolean getAggressiveWhenIdle() {return aggressiveWhenIdle && !isVehicle();}
     public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
-    public boolean canAttackBuildings() {return false;}
+    public boolean canAttackBuildings() {return attackBuildingGoal != null;}
+    /** Gyrodyne shells buildings with rocket bursts; units that only strafe (Phantom) turn this off. */
+    protected boolean attacksBuildings() { return true; }
     public Goal getAttackGoal() { return attackGoal; }
     public Goal getAttackBuildingGoal() { return attackBuildingGoal; }
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
@@ -353,7 +355,7 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         this.targetGoal = new SelectedTargetGoal<>(this, true, true);
         this.attackGoal = new UnitBowAttackGoal<>(this);
         this.attackGroundGoal = new RangedAttackGroundGoal<>(this, false, this.attackGoal);
-        this.attackBuildingGoal = null; // ROCE: rotary-cannon bullets do not hurt buildings (RoN: only explosive shots do)
+        this.attackBuildingGoal = attacksBuildings() ? new RangedAttackBuildingGoal<>(this, this.attackGoal) : null; // ROCE: building orders fire rocket bursts (cannon arrows do not hurt blocks)
     }
 
     @Override
@@ -361,6 +363,7 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         initialiseGoals();
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(2, attackGroundGoal);
+        if (attackBuildingGoal != null) this.goalSelector.addGoal(2, attackBuildingGoal);
         this.goalSelector.addGoal(2, attackGoal);
         this.targetSelector.addGoal(2, targetGoal);
         this.goalSelector.addGoal(3, moveGoal);
@@ -376,14 +379,28 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         double x = pTarget.getX();
         double y = pTarget.getY();
         double z = pTarget.getZ();
-        performUnitRangedAttack(x, y, z, velocity);
+        fireCannon(x, y, z);
 
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 
+    /** Ground / building orders (no entity target): a rocket burst that explodes on impact, so blocks and building health take damage. */
     @Override
     public void performUnitRangedAttack(double x, double y, double z, float velocity) {
+        if (this.hasEffect(MobEffectRegistrar.DISARM.get()) || level().isClientSide())
+            return;
+        if (!attacksBuildings()) { fireCannon(x, y, z); return; }
+        com.solegendary.reignofnether.entities.RoceShell rocket = new com.solegendary.reignofnether.entities.RoceShell(level(), this, new ItemStack(Items.FIREWORK_ROCKET), 1.6F);
+        rocket.setPos(this.getX(), this.getY(0.3), this.getZ());
+        double dx = x - rocket.getX(), dy = y - rocket.getY(), dz = z - rocket.getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        rocket.shoot(dx, flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 1.6, 0.04), dz, 1.6F, 1.0F);
+        this.playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.2F, 1.2F);
+        level().addFreshEntity(rocket);
+    }
+
+    private void fireCannon(double x, double y, double z) {
         if (this.hasEffect(MobEffectRegistrar.DISARM.get()))
             return;
         // ROCE (old mod): rotary cannon, a fast pierce shot (arrow; damage is the unit's attack damage in RoN's damage hook)

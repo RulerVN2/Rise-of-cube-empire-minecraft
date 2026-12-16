@@ -223,6 +223,23 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Gyrodyne (Villager) and Airship (Illager) accept attack orders on buildings (Phantom, a strafer, still does not). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void airUnitsCanAttackBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var g = (com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.GYRODYNE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "air_a");
+        var a = (com.solegendary.reignofnether.unit.units.illagers.AirshipUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.AIRSHIP_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 0, 6)), "air_b");
+        var p = (com.solegendary.reignofnether.unit.units.monsters.PhantomUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.PHANTOM_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 6)), "air_c");
+        h.assertTrue(g.canAttackBuildings() && g.getAttackBuildingGoal() != null, "Gyrodyne cannot attack buildings");
+        h.assertTrue(a.canAttackBuildings() && a.getAttackBuildingGoal() != null, "Airship cannot attack buildings");
+        h.assertTrue(!p.canAttackBuildings(), "Phantom should not attack buildings");
+        h.succeed();
+    }
+
     /** Every Villager building loads its own structure (none falls back to the Governor Center's) and its placement keeps its own building. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void villagerBuildingsKeepTheirOwnStructure(GameTestHelper h) {

@@ -47,6 +47,7 @@ public class PhantomUnit extends GyrodyneUnit {
     @Override public ResourceCost getCost() { return ResourceCosts.PHANTOM; }
     @Override protected int getHoverHeight() { return hoverHeight; }
     @Override protected boolean disarmsNearGround() { return false; }
+    @Override protected boolean attacksBuildings() { return false; }
 
     @Override protected SoundEvent getHurtSound(DamageSource src) { return SoundEvents.PHANTOM_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.PHANTOM_DEATH; }
