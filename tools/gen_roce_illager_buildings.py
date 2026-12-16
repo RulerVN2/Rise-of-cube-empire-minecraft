@@ -247,7 +247,7 @@ def set_line(path, pattern, line, anchor):
     s = open(path, encoding='utf-8').read()
     m = re.search(pattern, s)
     if m:
-        s = s[:m.start()] + line.rstrip('\n') + s[m.end():]
+        s = s[:m.start()] + line + s[m.end():]
         open(path, 'w', encoding='utf-8').write(s)
     else:
         patch(path, anchor, line)
