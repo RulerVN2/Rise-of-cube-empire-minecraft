@@ -4271,3 +4271,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Nether (Gilded Tusker, Lava Tank), Knight, Swordman, Musketeer, Camel Rider, Nordic Troops, Mounted Catapult, Airship, Zombie Brute, Bonecrack Crawler, Flittermass Swarm, Corpse Wagon: giữ nguyên (nằm trong khoảng hợp lý so với giá).
 - Công trình: giá, máu, điều kiện mở khóa đã rà, không đổi (Brew Station / Loot Market / Governor Center vừa nâng tier ở mục trước).
 - Chưa chơi thử: đây là cân bằng theo bảng số, không phải theo trận thật; cần chơi vài trận để chỉnh tiếp.
+
+## ron-core — Cân bằng lại giá đơn vị / công trình ROCE theo logic RoN
+- Logic RoN áp dụng: giá tổng tỉ lệ với giá trị chiến đấu = sát thương/giây × máu hiệu dụng (tính cả giáp) × hệ số tầm đánh (+3% mỗi block tầm trên 2), chia hệ số 0,95; giữ nguyên tỉ lệ lương thực/gỗ/vàng cũ của từng đơn vị (bộ binh nặng lương thực, bắn xa nặng gỗ, công thành nặng vàng); thời gian huấn luyện ≈ 10 + 0,17 × giá tổng (trần 60 giây như Ravager). Mỗi thay đổi bị chặn ở ±25% so với giá cũ để tránh đảo lộn; dân số giữ nguyên.
+- Villager: Swordman 120→90, Musketeer 185→150, Knight 215→270, Rocket Soldier 195→145, Cannon 215→270, Boomhand Gunner 320→260, Gyrodyne 185→155.
+- Illager: Mounted Crossbowman 140→105, Camel Rider 175→215, Mounted Catapult 195→145, Airship 250→230, Nordic Troops 190→140, War Bear 315→395.
+- The Horde: Zombie Brute 145→135, Cave Spider 70→50, Stray Goat 105→80, Bonecrack Crawler 175→135, Flittermass Swarm 175→155, Corpse Wagon 170→135, Phantom 70→50.
+- Nether: Gilded Tusker 250→240, Lava Tank 280→350.
+- Công trình: Governor Center, Loot Market, Brew Station 75 gỗ + 75 vàng → 150 gỗ + 75 vàng (khớp với tier 2 như Graveyard, Dungeon). Các công trình còn lại đã khớp thang giá RoN nên giữ nguyên.
+- Bảng giá JUnit `villagerUnitCostsMatchTheBalanceTable` đã cập nhật theo giá mới. Chưa chơi thử: giá chỉ theo bảng số, chưa qua trận thật; War Bear / Lava Tank / Knight đắt hơn rõ rệt, cần xem có còn đáng dùng không.
