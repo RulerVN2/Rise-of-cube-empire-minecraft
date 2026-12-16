@@ -2,7 +2,7 @@ package com.solegendary.reignofnether.unit.modelling.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.solegendary.reignofnether.unit.units.monsters.PhantomUnit;
-import net.minecraft.client.model.PhantomModel;
+import com.solegendary.reignofnether.unit.modelling.models.PhantomUnitModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -13,11 +13,11 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE: the Horde Phantom, drawn with Minecraft's phantom model and hovering about a block above its ground-level body. */
 @OnlyIn(Dist.CLIENT)
-public class PhantomUnitRenderer extends MobRenderer<PhantomUnit, PhantomModel<PhantomUnit>> {
+public class PhantomUnitRenderer extends MobRenderer<PhantomUnit, PhantomUnitModel> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/phantom.png");
 
     public PhantomUnitRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new PhantomModel<>(ctx.bakeLayer(ModelLayers.PHANTOM)), 0.3F);
+        super(ctx, new PhantomUnitModel(ctx.bakeLayer(ModelLayers.PHANTOM)), 0.3F);
     }
 
     @Override
