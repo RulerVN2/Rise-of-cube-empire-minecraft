@@ -299,6 +299,30 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Every Villager building can be placed on flat ground in the sandbox (Stable included). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void villagerBuildingsPlaceOnFlatGround(GameTestHelper h) {
+        var lv = h.getLevel();
+        for (int x = -4; x < 64; x++) for (int z = -4; z < 64; z++) {
+            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+            for (int y = a.getY() + 1; y <= a.getY() + 20; y++)
+                lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
+            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        var B = com.solegendary.reignofnether.building.Buildings.class;
+        var all = new com.solegendary.reignofnether.building.Building[]{
+                com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER, com.solegendary.reignofnether.building.Buildings.STABLE,
+                com.solegendary.reignofnether.building.Buildings.WAR_WORKSHOP, com.solegendary.reignofnether.building.Buildings.BARRACKS,
+                com.solegendary.reignofnether.building.Buildings.BLACKSMITH, com.solegendary.reignofnether.building.Buildings.LIBRARY};
+        for (var b : all) {
+            String err = com.solegendary.reignofnether.building.BuildingValidators.getPlacementValidityError(
+                    lv, b, h.absolutePos(new BlockPos(30, 1, 30)), "place_test",
+                    net.minecraft.world.level.block.Rotation.NONE, false, true, true);
+            h.assertTrue(err == null, b.name + " cannot be placed on flat ground: " + err);
+        }
+        h.succeed();
+    }
+
     /** Bone Pit research changes the Horde units: Serrated Bones +1 melee damage, Bone Plating +2 armour. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void bonePitTechsChangeZombies(GameTestHelper h) {

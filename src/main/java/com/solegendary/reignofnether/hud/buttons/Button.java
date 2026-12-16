@@ -328,6 +328,12 @@ public class Button {
         if (!OrthoviewClientEvents.isEnabled() || !isEnabled.get())
             return;
 
+        // while a building is being placed the camera-rotate keys must only rotate, not trigger a build button with the same key
+        if (this instanceof com.solegendary.reignofnether.building.BuildingPlaceButton
+                && com.solegendary.reignofnether.building.BuildingClientEvents.getBuildingToPlace() != null
+                && (com.solegendary.reignofnether.keybinds.Keybindings.rotCW.getKey() == key || com.solegendary.reignofnether.keybinds.Keybindings.rotCCW.getKey() == key))
+            return;
+
         if (hotkey != null && hotkey.getKey() == key) {
             if (MC.player != null)
                 MC.player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.2f, 1.0f);
