@@ -4313,3 +4313,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Không đổi: Mounted Catapult và Cannon (theo yêu cầu), Gyrodyne và Airship (icon bộ A do người dùng gửi), Camel Rider (skin Vindicator vanilla của RoN), Cave Spider và Phantom (mặt vanilla đúng với hình dáng), Mounted Crossbowman (skin dùng bố cục riêng, giữ icon cũ).
 - `ZombieBruteProd`, `StrayGoatProd`, `BonecrackCrawlerProd`, `FlittermassSwarmProd`, `CorpseWagonProd`, `GildedTuskerProd`, `LavaTankProd` và `tools/gen_roce_horde_units.py` trỏ tới icon mới (trước đó mượn icon của mob khác: zombie, stray, spider, bat, hoglin, magma cube, xe ném đá). Cave Spider dùng `CaveSpiderUnitRenderer` (class riêng thay cho đoạn lambda trong `ClientModEvents`).
 - Chưa chơi thử: xem các icon trên thanh lệnh và hàng đợi huấn luyện có rõ và vừa khung không.
+
+## ron-core — Cập nhật `docs/HANDOFF_RON_CORE.md` (mục 9)
+- Thêm mục 9 mô tả icon kiểu RoN và `tools/gen_roce_faces.py`, skin và vũ khí / giáp theo mod cũ, model Blockbench, trạng thái roadmap. Gói icon `ROCE_unit_icons.zip` người dùng gửi là bộ icon cũ (trùng icon trước đợt làm lại mặt), nên không ghi đè icon mới.

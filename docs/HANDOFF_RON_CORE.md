@@ -1,6 +1,6 @@
 # Bàn giao nhánh `ron-core` (đọc file này TRƯỚC khi làm gì)
 
-Dành cho Claude Code (hoặc AI/người khác) làm tiếp trên máy của người dùng. Cập nhật: 2026-12-16.
+Dành cho Claude Code (hoặc AI/người khác) làm tiếp trên máy của người dùng. Cập nhật: 2026-12-16 (cuối ngày: Horde / Nether, cân bằng giá, ngoại hình theo mod cũ, icon mặt).
 Người dùng nói tiếng Việt: luôn trả lời bằng tiếng Việt. `AGENTS.md` nói chủ yếu về nhánh `main` (mod cũ); với `ron-core` thì file này được ưu tiên khi hai bên mâu thuẫn.
 
 ## 1. Dự án là gì
@@ -70,3 +70,16 @@ Xấp xỉ so với mod cũ: Light Packs trả đủ giá rồi hoàn 10% (chưa
 2. Đọc file này và `docs/RON_CORE_PLAN.md`.
 3. Chạy `./gradlew build` và `./gradlew runGameTestServer` để biết nền đang xanh trước khi sửa.
 4. Làm mục 3.1 (khoá Horde và Nether) theo đúng mẫu đã làm cho Illager: viết/mở rộng máy sinh code, thêm test nội dung và GameTest, rồi báo người dùng mục cần chơi thử.
+
+## 9. Icon, skin và model của các đơn vị (cập nhật sau đợt ngoại hình theo mod cũ)
+Icon (mob head trong menu) nằm ở `src/main/resources/assets/reignofnether/textures/mobheads/`; skin ở `textures/entities/roce/`; model JSON ở `models/entity/roce/`. Icon do máy sinh code tham chiếu (`icon=` trong `tools/gen_roce_*_units.py`), nên không đổi tên file mà không sửa script.
+
+**Icon kiểu RoN = mặt phía trước của đầu, phóng nguyên-điểm-ảnh lấp kín khung 64x64.** Sinh bằng `python3 tools/gen_roce_faces.py` (chạy từ gốc repo, chạy lại an toàn; dựng model bằng `tools/roce_bbicon.py`, khá chậm). Không dùng cho Mounted Catapult, Cannon (xe, theo yêu cầu), Gyrodyne và Airship (icon do người dùng vẽ, bộ "A / Huy hiệu"), Camel Rider (icon Vindicator gốc RoN), Cave Spider và Phantom (mặt vanilla), Mounted Crossbowman (skin dùng bố cục riêng, giữ icon cũ).
+
+**Skin của mod cũ (khung Villager, giáp vẽ sẵn trên skin)**: `RoceKnightSkins.skinFor` chọn skin cho Swordman (`swordsman.png`), Knight (`cavalry.png`), Field Medic, Musketeer, Rocket Soldier; riêng Swordman và Knight mặc giáp Villager Knight theo màu đội (`vk_*`). Khi có skin thì lớp nghề dân làng bị tắt.
+
+**Vũ khí / giáp theo mod cũ**: Swordman và Knight = kiếm sắt + khiên; Musketeer = Guild Musket; Rocket Soldier = Rocket Launcher; Field Medic = cà rốt vàng; Camel Rider = rìu sắt; Nordic Troops = Nordic Battleaxe; Zombie Brute = Brute Warhammer + bộ giáp nặng 4 món (`roce/RoceArmor`, nhuộm được; mũ chỉ để làm đẹp, vẫn cháy nắng). Mounted Crossbowman giữ nỏ vanilla.
+
+**Model Blockbench (`RoceBbModel` + `RoceBbRenderer`)**: Wizard, Boomhand Gunner, War Bear, Bonecrack Crawler, Stray Goat, Flittermass Swarm, Corpse Wagon, Gilded Tusker, Lava Tank. Mounted Catapult, Airship, Cannon có renderer riêng. Cave Spider: `CaveSpiderUnitRenderer` (texture vanilla, tỉ lệ 0,7). Kích cỡ vẽ đã thu nhỏ cho Mounted Catapult, Airship, Boomhand Gunner, War Bear, Lava Tank; chân dung HUD của chúng chỉnh ở `PortraitRendererModifiers`.
+
+**Trạng thái roadmap**: mục 3.1 (khoá Horde và Nether) đã xong; Gyrodyne và Airship đã có icon và đã đánh được công trình (Airship thả bom, Gyrodyne bắn loạt tên lửa nổ vào công trình / mặt đất); giá và chỉ số ROCE đã cân bằng lại theo logic RoN (xem `TESTING.md`). Còn lại: tường và cổng, AI, lobby và bản đồ, rồi gộp vào `main`. Chưa chơi thử trong game: toàn bộ các mục trong `TESTING.md` ghi "Chưa chơi thử".
