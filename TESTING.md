@@ -4344,3 +4344,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Fortified Outpost (Illager) bị gỡ khỏi menu xây dựng của phe (bỏ dòng đăng ký trong `Factions.java`). Class, ID và chi phí giữ lại để save cũ vẫn đọc được. JUnit `illagerBuildMenuHasTheOldModBuildings` cập nhật danh sách menu (không còn FORTIFIED_OUTPOST).
 - Outpost (Illager): khối thang ở tâm sàn trên cùng (`roce_watch_tower_nomad`, ô 2,9,2) đổi thành ván spruce, hết lỗ; thang bên trong thân tháp (tầng 1–8) giữ nguyên. Đã sửa cả hai bản `assets` và `data`. Điểm vào/ra garrison không đổi. Chưa chơi thử.
 - Skin villager trong `minecraft-villager.zip`: mesh là villager vanilla và skin gần như trùng `villager_unit.png` hiện tại (mặt giống hệt), nên chưa áp vì không thay đổi gì đáng kể.
+
+## ron-core — Tên "Militia Archer" và Lava Tank
+- HUD: tên "Militia Archer" chỉ còn dành cho Militia dùng cung; Swordman, Musketeer, Rocket Soldier, Field Medic và Knight (Villager) không còn bị đổi thành "Militia Archer" khi đang ở chế độ tầm xa. Chưa chơi thử.
+- Lava Tank (Nether): kích thước 3D 0.6 → 0.42. Chưa chơi thử.

@@ -209,7 +209,7 @@ public class HudClientEvents {
         if (!(entity instanceof Unit))
             return name.toLowerCase();
 
-        if (entity instanceof MilitiaUnit militiaUnit && militiaUnit.isUsingBow()) {
+        if (entity instanceof MilitiaUnit militiaUnit && !(entity instanceof com.solegendary.reignofnether.unit.units.villagers.RoceVillagerSoldier) && militiaUnit.isUsingBow()) {
             name = I18n.get("entity.reignofnether.militia_archer_unit");
         }
         ItemStack itemStack = entity.getItemBySlot(EquipmentSlot.HEAD);
