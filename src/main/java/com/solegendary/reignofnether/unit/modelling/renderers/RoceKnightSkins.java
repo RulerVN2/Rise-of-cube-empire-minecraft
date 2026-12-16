@@ -4,7 +4,6 @@ import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.player.PlayerColors;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.KnightUnit;
-import com.solegendary.reignofnether.unit.units.villagers.SwordmanUnit;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
@@ -22,7 +21,7 @@ public final class RoceKnightSkins {
 
     @Nullable
     public static ResourceLocation skinFor(Entity e) {
-        if (!(e instanceof SwordmanUnit || e instanceof KnightUnit) || !(e instanceof Unit u)) return null;
+        if (!(e instanceof KnightUnit) || !(e instanceof Unit u)) return null;
         int id = PlayerColors.getPlayerColorId(u.getOwnerName());
         if (id == PlayerColors.COLOR_BLUE.id || id == PlayerColors.COLOR_LIGHT_BLUE.id || id == PlayerColors.COLOR_CYAN.id) return BLUE;
         if (id == PlayerColors.COLOR_RED.id) return RED;

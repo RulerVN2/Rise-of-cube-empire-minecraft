@@ -50,7 +50,7 @@ public class RocketSoldierUnit extends RoceVillagerSoldier implements RoceSiegeU
         return roceAttributes(maxHealth, movementSpeed, attackDamage, attacksPerSecond, attackRange, armorValue, rangedDamageResist);
     }
 
-    @Override protected VillagerProfession profession() { return VillagerProfession.TOOLSMITH; }
+    @Override protected VillagerProfession profession() { return VillagerProfession.BUTCHER; }
     @Override protected boolean ranged() { return true; }
     @Override protected ItemStack mainHandItem() { return new ItemStack(ItemRegistrar.ROCKET_LAUNCHER.get()); }
     @Override protected ItemStack offHandItem() { return ItemStack.EMPTY; }

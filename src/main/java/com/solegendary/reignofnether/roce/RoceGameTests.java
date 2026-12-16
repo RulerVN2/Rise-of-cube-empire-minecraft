@@ -264,6 +264,14 @@ public class RoceGameTests {
         var musk = UnitServerEvents.spawnMob(EntityRegistrar.ASHIGARU_UNIT.get(), lv, h.absolutePos(new BlockPos(19, 0, 4)), "gear_a");
         for (var e : new net.minecraft.world.entity.Entity[]{med, rocket, musk})
             h.assertTrue(com.solegendary.reignofnether.unit.modelling.renderers.RoceKnightSkins.skinFor(e) == null, e.getType() + " should wear the plain villager body + profession");
+        var sword = UnitServerEvents.spawnMob(EntityRegistrar.SWORDMAN_UNIT.get(), lv, h.absolutePos(new BlockPos(22, 0, 4)), "gear_a");
+        var knight = UnitServerEvents.spawnMob(EntityRegistrar.KNIGHT_UNIT.get(), lv, h.absolutePos(new BlockPos(25, 0, 4)), "gear_a");
+        java.util.Set<String> seen = new java.util.HashSet<>(java.util.List.of("farmer", "fletcher", "toolsmith", "mason", "weaponsmith")); // worker outfits
+        for (var e : new net.minecraft.world.entity.Entity[]{sword, musk, med, rocket, knight}) {
+            var prof = ((net.minecraft.world.entity.npc.VillagerDataHolder) e).getVillagerData().getProfession();
+            String id = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(prof).getPath();
+            h.assertTrue(seen.add(id), e.getType() + " wears the outfit '" + id + "' that another unit (or a worker villager) already has");
+        }
         h.succeed();
     }
 

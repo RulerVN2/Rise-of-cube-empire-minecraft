@@ -50,7 +50,7 @@ public class AshigaruUnit extends RoceVillagerSoldier {
         return roceAttributes(maxHealth, movementSpeed, attackDamage, attacksPerSecond, attackRange, armorValue, rangedDamageResist);
     }
 
-    @Override protected VillagerProfession profession() { return VillagerProfession.FLETCHER; }
+    @Override protected VillagerProfession profession() { return VillagerProfession.LEATHERWORKER; }
     @Override protected boolean ranged() { return true; }
     @Override protected ItemStack mainHandItem() { return new ItemStack(ItemRegistrar.MUSKET.get()); }
     @Override protected ItemStack offHandItem() { return ItemStack.EMPTY; }
