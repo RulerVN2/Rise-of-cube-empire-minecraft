@@ -48,7 +48,7 @@ public class BrewStation extends ProductionBuilding {
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.BREW_STATION,
                 () -> false,
-                () -> BuildingClientEvents.hasFinishedBuilding(Buildings.MAUSOLEUM) ||
+                () -> BuildingClientEvents.hasFinishedBuilding(Buildings.GRAVEYARD) ||
                         ResearchClient.hasCheat("modifythephasevariance"),
                 List.of(
                         Component.translatable("buildings.reignofnether.brew_station").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),

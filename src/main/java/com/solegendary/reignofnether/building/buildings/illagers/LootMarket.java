@@ -48,7 +48,7 @@ public class LootMarket extends ProductionBuilding {
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.LOOT_MARKET,
                 () -> false,
-                () -> BuildingClientEvents.hasFinishedBuilding(Buildings.GREAT_TENT) ||
+                () -> BuildingClientEvents.hasFinishedBuilding(Buildings.WAR_CAMP) ||
                         ResearchClient.hasCheat("modifythephasevariance"),
                 List.of(
                         Component.translatable("buildings.reignofnether.loot_market").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
