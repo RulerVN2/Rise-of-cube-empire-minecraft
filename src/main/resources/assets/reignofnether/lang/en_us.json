@@ -2069,7 +2069,7 @@
     "entity.reignofnether.villager_unit.tooltip1": "A worker that can construct and repair buildings and ",
     "entity.reignofnether.villager_unit.tooltip2": "gather resources. Villagers naturally learn and improve",
     "entity.reignofnether.villager_unit.tooltip3": "their skills over time.",
-    "entity.reignofnether.scout_dog_unit": "Wolf",
+    "entity.reignofnether.scout_dog_unit": "Scout Dog",
     "entity.reignofnether.scout_dog_unit.tooltip1": "Tier 1 Villager scout: very fast, weak bite.",
     "entity.reignofnether.scout_dog_unit.tooltip2": "Cheap, 1 population. Good for scouting and harassing workers.",
     "entity.reignofnether.scout_dog_unit.tooltip3": "",
@@ -2713,6 +2713,6 @@
     "entity.reignofnether.gyrodyne_unit": "Gyrodyne",
     "entity.reignofnether.gyrodyne_unit.tooltip1": "Villager air unit: hovers above the ground, so melee soldiers cannot hit it. Rotary cannon fire.",
     "entity.reignofnether.gyrodyne_unit.tooltip2": "Requires a Castle.",
-    "entity.reignofnether.villager_llama_unit": "Llama",
+    "entity.reignofnether.villager_llama_unit": "Villager Llama",
     "entity.reignofnether.villager_llama_unit.tooltip1": "Villager Stable unit: spits at enemies from a medium range."
 }

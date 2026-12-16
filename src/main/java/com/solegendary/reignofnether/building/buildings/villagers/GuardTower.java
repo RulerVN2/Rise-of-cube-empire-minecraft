@@ -34,7 +34,7 @@ public class GuardTower extends Building implements GarrisonableBuildingAddon {
         super(structureName, cost, false);
         this.name = buildingName;
         this.portraitBlock = Blocks.STONE_BRICKS;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/stone_bricks.png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/bricks.png");
 
         this.buildTimeModifier = 1.0f;
         this.maxHealth = 360d;
@@ -51,7 +51,7 @@ public class GuardTower extends Building implements GarrisonableBuildingAddon {
         String name = key != null ? Component.translatable("buildings." + getFaction().getName() + "." + key.getNamespace() + "." + key.getPath()).getString() : buildingName;
         return new BuildingPlaceButton(
             name,
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/stone_bricks.png"),
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/bricks.png"),
             hotkey,
             () -> BuildingClientEvents.getBuildingToPlace() == Buildings.GUARD_TOWER,
             TutorialClientEvents::isEnabled,

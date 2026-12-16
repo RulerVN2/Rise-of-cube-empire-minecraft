@@ -4334,3 +4334,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Thu nhỏ Lava Tank (Nether)
 - Kích thước hiển thị Lava Tank 0.85 → 0.6, ảnh chân dung trong HUD (scale -8 → -5) để không tràn khung. Chỉ đổi hiển thị, không đổi hitbox hay chỉ số. Chưa chơi thử; nếu vẫn to/nhỏ thì cho mình biết.
+
+## ron-core — Icon công trình trùng và tên đơn vị
+- Icon trùng trong cùng một phe, đã tách: Villager Stable (yên ngựa, thay cho khối rơm trùng Wheat Farm), War Workshop (dispenser, trùng Blacksmith), Guard Tower (gạch đỏ, trùng Watchtower); Illager Woodland Mansion (gỗ sồi đen đã bóc vỏ, trùng War Camp); The Horde Brew Station (chai thuỷ tinh, gần giống Laboratory). Icon trùng giữa các phe khác nhau (vd Blacksmith / Forge Tent) giữ nguyên vì không xuất hiện cùng menu.
+- Tên: Scout Dog (ID `scout_dog_unit`) hiển thị "Wolf" → "Scout Dog"; Villager Llama (ID `villager_llama_unit`) hiển thị "Llama" → "Villager Llama". Đã đối chiếu mọi entity mới với file lang: không thiếu khoá nào của đơn vị.
+- Chưa chơi thử; nếu còn công trình/đơn vị nào sai thì cho mình tên cụ thể.

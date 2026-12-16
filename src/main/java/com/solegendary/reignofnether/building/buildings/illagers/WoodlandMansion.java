@@ -33,7 +33,7 @@ public class WoodlandMansion extends ProductionBuilding {
         super(structureName, cost, false);
         this.name = buildingName;
         this.portraitBlock = Blocks.DARK_OAK_PLANKS;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/dark_oak_planks.png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/stripped_dark_oak_log.png");
         this.maxHealth = 800.0d;
         this.startingBlockTypes.add(Blocks.BIRCH_PLANKS);
         this.startingBlockTypes.add(Blocks.STONE_BRICKS);
@@ -47,7 +47,7 @@ public class WoodlandMansion extends ProductionBuilding {
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {
         return new BuildingPlaceButton(
                 Component.translatable("buildings.reignofnether.woodland_mansion").getString(),
-                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/dark_oak_planks.png"),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/stripped_dark_oak_log.png"),
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.WOODLAND_MANSION,
                 () -> false,

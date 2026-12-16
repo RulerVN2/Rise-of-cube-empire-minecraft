@@ -33,7 +33,7 @@ public class BrewStation extends ProductionBuilding {
         super(structureName, cost, false);
         this.name = buildingName;
         this.portraitBlock = Blocks.BREWING_STAND;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/brewing_stand.png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/glass_bottle.png");
         this.maxHealth = 200.0d;
         this.canAcceptResources = true; // old mod Mill: workers drop off food here
         this.startingBlockTypes.add(Blocks.MOSSY_STONE_BRICKS);
@@ -44,7 +44,7 @@ public class BrewStation extends ProductionBuilding {
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {
         return new BuildingPlaceButton(
                 Component.translatable("buildings.reignofnether.brew_station").getString(),
-                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/brewing_stand.png"),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/glass_bottle.png"),
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.BREW_STATION,
                 () -> false,

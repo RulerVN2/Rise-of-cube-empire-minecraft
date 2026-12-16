@@ -32,7 +32,7 @@ public class WarWorkshop extends ProductionBuilding {
         super(structureName, cost, false);
         this.name = buildingName;
         this.portraitBlock = Blocks.SMITHING_TABLE;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/smithing_table_front.png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/dispenser_front.png");
 
         this.startingBlockTypes.add(Blocks.POLISHED_ANDESITE);
 
@@ -52,7 +52,7 @@ public class WarWorkshop extends ProductionBuilding {
         String name = key != null ? Component.translatable("buildings." + getFaction().getName() + "." + key.getNamespace() + "." + key.getPath()).getString() : buildingName;
         return new BuildingPlaceButton(
                 name,
-                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/smithing_table_front.png"),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/dispenser_front.png"),
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.WAR_WORKSHOP,
                 () -> !TutorialClientEvents.isAtOrPastStage(TutorialStage.EXPLAIN_BUILDINGS),

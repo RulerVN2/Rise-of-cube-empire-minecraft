@@ -32,7 +32,7 @@ public class Stable extends ProductionBuilding {
         super(structureName, cost, false);
         this.name = buildingName;
         this.portraitBlock = Blocks.HAY_BLOCK;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/hay_block_side.png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
 
         this.startingBlockTypes.add(Blocks.SPRUCE_PLANKS);
 
@@ -49,7 +49,7 @@ public class Stable extends ProductionBuilding {
         String name = key != null ? Component.translatable("buildings." + getFaction().getName() + "." + key.getNamespace() + "." + key.getPath()).getString() : buildingName;
         return new BuildingPlaceButton(
                 name,
-                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/hay_block_side.png"),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/saddle.png"),
                 hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == Buildings.STABLE,
                 () -> !TutorialClientEvents.isAtOrPastStage(TutorialStage.EXPLAIN_BUILDINGS),
