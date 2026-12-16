@@ -4361,3 +4361,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lỗi ô tím-đen khi chọn nhiều đơn vị: danh sách chọn nhóm tìm `mobheads/<tên>.png` nhưng icon mới tên `roce_<tên>.png`. Nay `HudClientEvents.unitHeadPath` thử `<tên>`, `roce_<tên>` rồi bảng alias (Musketeer, Cannon, Camel Rider, Cave Spider, Raider, Villager Llama), không còn ô thiếu texture. Chưa chơi thử.
 - Stable "ground not flat": GameTest vẫn qua; khi lỗi, game nay in thêm dòng `[GroundDebug]` vào khung chat (và log) kèm khối đáy và khối nền. Cần dòng đó để sửa đúng chỗ.
 - JUnit `villagerArmourV3TexturesAndIconsExist`.
+
+## ron-core — Provoker (Mounted Crossbowman, Illager) và Rocket Soldier: skin và mặt
+- Mounted Crossbowman (tên gốc Provoker): skin cũ (atlas thiết kế riêng) có nhiều mảng trong suốt nên thân dễ biến mất/mặt dị. Đổi sang skin Provoker gốc của mod cũ (`ii_provoker.png`, UV Illager) trên model Pillager của RoN; icon vẽ lại từ đầu skin này. Vẫn có ngựa kèm theo. Chưa chơi thử: cần xem lúc spawn trong sandbox có hiện cả kỵ sĩ lẫn ngựa không; nếu vẫn chỉ thấy ngựa thì báo mình để xem tiếp phía cưỡi (`RoceMounts`).
+- Rocket Soldier (Villager): icon vẽ lại bằng công cụ từ đầu skin Rocket Soldier của mod cũ (`rocket_soldier_skin.png`, `tools/gen_roce_faces.py`), thay icon trong gói của người dùng. Thân vẫn là thân dân làng RoN.

@@ -3,7 +3,7 @@
  - Villager / Illager frame skins: head front (8x10 at 8,8) + hat layer (40,8), nearest-neighbour to 48x64 like RoN's villager.png.
  - Blockbench units: roce_bbicon.py renders the chosen bones from the front.
  - Zombie Brute: Zombie face (RoN zombie.png) under the heavy helmet (tinted base layer + overlay).
-Rocket Soldier keeps the icon from the user's pack (butcher outfit texture is not in the repo). Run from the repo root: python3 tools/gen_roce_faces.py   (idempotent; never run from inside tools/)"""
+Run from the repo root: python3 tools/gen_roce_faces.py   (idempotent; never run from inside tools/)"""
 import os, subprocess, sys
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,7 +43,8 @@ if __name__ == "__main__":
     # Illager heads from their skins (the Slave's hat layer hides the whole face, so it is left out) and Blockbench models for Wizard, Boomhand Gunner, War Bear.
     head_icon("slave", "roce_slave", hat_layer=False)
     head_icon("nordic_troops", "roce_nordic_troops", hat_layer=False)
-    head_icon("mounted_crossbowman", "roce_mounted_crossbowman", hat_layer=False)
+    head_icon("mounted_crossbowman", "roce_mounted_crossbowman", hat_layer=False)   # Provoker skin (Illager UV)
+    head_icon("rocket_soldier_face", "roce_rocket_soldier", hat_layer=True)          # old mod rocket_soldier_skin head
     bb_icon("wizard", "roce_wizard", "h_head,beard,beard_tip,hat,hat_mid,hat_top,hat_tip")
     bb_icon("boomhand_gunner", "roce_boomhand_gunner", "head")
     bb_icon("war_bear", "roce_war_bear", "head,jaw,earR,earL")
