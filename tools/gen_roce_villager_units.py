@@ -518,8 +518,10 @@ for u in U:
     ins_after('config/ReignOfNetherCommonConfigs.java', 'UnitCosts.MILITIA.define(BUILDER);', f'        UnitCosts.{UP}.define(BUILDER);\n', f'UnitCosts.{UP}.define')
     s = rd('config/ReignOfNetherCommonConfigs.java')
     line = f'        public static final ResourceCostConfigEntry {UP} = ResourceCostConfigEntry.Unit(0,{u["wood"]},{u["gold"]},{u["sec"]},{u["pop"]}, ResourceCosts.{UP}, "{u["name"]} Config");\n'
-    s2 = re.sub(r'        public static final ResourceCostConfigEntry %s = .*\n' % UP, line, s)
-    if s2 == s:
+    pat = r'        public static final ResourceCostConfigEntry %s = .*\n' % UP
+    if re.search(pat, s):
+        s2 = re.sub(pat, line, s, count=1)
+    else:
         a = s.index('        public static final ResourceCostConfigEntry MILITIA = ')
         s2 = s[:a] + line + s[a:]
     wr('config/ReignOfNetherCommonConfigs.java', s2)

@@ -74,7 +74,7 @@ public abstract class RoceVillagerSoldier extends MilitiaUnit {
 
     @Override public boolean isUsingBow() { return ranged(); }
     @Override public float getMovementSpeed() { return roceSpeed(); }
-    @Override public float getAttackRange() { return ranged() ? AttackerUnit.super.getAttackRange() : 2; }
+    @Override public float getAttackRange() { return ranged() ? (float) getAttributeValue(AttributeRegistrar.ATTACK_RANGE.get()) : 2; }
     @Override public boolean canAttackBuildings() {
         return ranged() ? (canShellBuildings() && roceBuildingGoal != null) : getAttackBuildingGoal() != null;
     }
