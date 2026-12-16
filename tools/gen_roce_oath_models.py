@@ -6,7 +6,7 @@ import json, sys, os, re, base64, io
 from PIL import Image
 
 PARTS = ['head', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg']
-MODELS = [('Swordman', 'swordman'), ('Musketeer', 'musketeer'), ('Knight', 'knight'), ('Field_Medic', 'field_medic')]
+MODELS = [('Swordman', 'swordman'), ('Musketeer', 'musketeer'), ('Knight', 'knight'), ('Field_Medic', 'field_medic'), ('Rocket_Soldier', 'rocket_soldier')]
 JAVA = 'src/main/java/com/solegendary/reignofnether/unit/modelling/renderers/RoceOath.java'
 TEX = 'src/main/resources/assets/reignofnether/textures/entities/roce/'
 

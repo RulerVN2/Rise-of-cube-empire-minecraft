@@ -4396,3 +4396,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Portrait 3D của Corpse Wagon (The Horde) trồi ra ngoài khung
 - Thêm nhánh `CorpseWagonUnit` trong `PortraitRendererModifiers` (`yOffset = -10`, `scale = -10`) để thu nhỏ và nâng vào trong khung. Giá trị đoán theo ảnh chụp, chưa nhìn trong game: nếu còn tràn hoặc lệch, báo hướng để chỉnh tiếp.
+
+## ron-core — Rocket Soldier (Villager) bản mới v946
+- Rocket Soldier giờ dùng cùng hệ giáp với Swordman/Musketeer/Knight/Field Medic: vai trò 5 trong `RoceOath` (mô hình 83 khối từ `Rocket_Soldier.bbmodel` qua `tools/gen_roce_oath_models.py`), 4 texture `oath_rocket_soldier[_red|_green|_purple].png` lấy nguyên từ gói. Đầu/mặt/mũi vẫn là của Villager, kính bảo hộ và mũ do giáp vẽ; lớp nghề (profession) và gear cũ tắt cho đơn vị này. Vật phẩm cầm tay vẫn do lớp tay quản lý, không đổi.
+- Icon: `gen_roce_oath_icons.py` có thêm Rocket Soldier, vẽ chính xác mặt Villager + mũ + kính từ chính mô hình (thay icon cũ lấy từ skin mod cũ).
+- Chưa chơi thử: xem mặt trước và đầu/mũi, kính nằm trên mắt, tư thế cầm vật phẩm, màu đội, xoay vai, góc camera 45 độ.

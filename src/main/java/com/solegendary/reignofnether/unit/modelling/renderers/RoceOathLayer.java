@@ -11,7 +11,7 @@ import net.minecraft.world.entity.monster.AbstractIllager;
 
 /** Draws the Villager armour body (Swordman / Musketeer / Knight / Field Medic) with the pose of the base model; the base model only draws the head. */
 public class RoceOathLayer<T extends AbstractIllager> extends RenderLayer<T, VillagerUnitModel<T>> {
-    private final ModelPart[] roots = {null, RoceOath.swordman(), RoceOath.musketeer(), RoceOath.knight(), RoceOath.field_medic()};
+    private final ModelPart[] roots = {null, RoceOath.swordman(), RoceOath.musketeer(), RoceOath.knight(), RoceOath.field_medic(), RoceOath.rocket_soldier()};
 
     public RoceOathLayer(RenderLayerParent<T, VillagerUnitModel<T>> parent) { super(parent); }
 

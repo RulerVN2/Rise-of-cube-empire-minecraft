@@ -50,6 +50,7 @@ def make(unit, method):
 
 if __name__ == "__main__":
     for unit, method, out in [("swordman", "swordman", "roce_swordman"), ("musketeer", "musketeer", "roce_musketeer"),
-                              ("knight", "knight", "roce_knight"), ("field_medic", "field_medic", "roce_field_medic")]:
+                              ("knight", "knight", "roce_knight"), ("field_medic", "field_medic", "roce_field_medic"),
+                              ("rocket_soldier", "rocket_soldier", "roce_rocket_soldier")]:
         make(unit, method).save(os.path.join(RES, "mobheads", out + ".png"))
         print("wrote", out)
