@@ -244,7 +244,7 @@ public class RoceGameTests {
         return ((net.minecraft.world.entity.LivingEntity) e).getMainHandItem();
     }
 
-    /** Gear and look of the new units follow the old mod: Camel Rider iron axe, Nordic Battleaxe, Brute Warhammer + heavy armour (still burns in sunlight), art skins on the Villager soldiers. */
+    /** Gear and look of the new units follow the old mod: Camel Rider iron axe, Nordic Battleaxe, Brute Warhammer + heavy armour (still burns in sunlight), Field Medic / Musketeer / Rocket Soldier keep the RoN villager body with their profession. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void oldModGearAndLook(GameTestHelper h) {
         flat(h);
@@ -263,7 +263,7 @@ public class RoceGameTests {
         var rocket = UnitServerEvents.spawnMob(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), lv, h.absolutePos(new BlockPos(16, 0, 4)), "gear_a");
         var musk = UnitServerEvents.spawnMob(EntityRegistrar.ASHIGARU_UNIT.get(), lv, h.absolutePos(new BlockPos(19, 0, 4)), "gear_a");
         for (var e : new net.minecraft.world.entity.Entity[]{med, rocket, musk})
-            h.assertTrue(com.solegendary.reignofnether.unit.modelling.renderers.RoceKnightSkins.skinFor(e) != null, e.getType() + " has no old-mod art skin");
+            h.assertTrue(com.solegendary.reignofnether.unit.modelling.renderers.RoceKnightSkins.skinFor(e) == null, e.getType() + " should wear the plain villager body + profession");
         h.succeed();
     }
 
