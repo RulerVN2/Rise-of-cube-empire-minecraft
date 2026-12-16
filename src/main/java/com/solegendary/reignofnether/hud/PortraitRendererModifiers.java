@@ -41,7 +41,8 @@ public class PortraitRendererModifiers {
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.BoomhandGunnerUnit) {
             scale = -10;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.WarBearUnit) {
-            scale = -8;
+            yOffset = -12;
+            scale = -9;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) {
             yOffset = -10;
             scale = -10;
