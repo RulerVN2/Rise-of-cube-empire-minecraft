@@ -18,7 +18,7 @@ public class RoceCannonRenderer extends MobRenderer<BombardCannonUnit, RoceCanno
 
     @Override
     protected void scale(BombardCannonUnit entity, PoseStack pose, float partialTick) {
-        pose.scale(1.6F, 1.6F, 1.6F);
+        pose.scale(1.0F, 1.0F, 1.0F);
     }
 
     @Override

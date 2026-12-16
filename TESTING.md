@@ -4348,3 +4348,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Tên "Militia Archer" và Lava Tank
 - HUD: tên "Militia Archer" chỉ còn dành cho Militia dùng cung; Swordman, Musketeer, Rocket Soldier, Field Medic và Knight (Villager) không còn bị đổi thành "Militia Archer" khi đang ở chế độ tầm xa. Chưa chơi thử.
 - Lava Tank (Nether): kích thước 3D 0.6 → 0.42. Chưa chơi thử.
+
+## ron-core — Thu nhỏ Cannon (Villager)
+- Cannon: kích thước 3D 1.6 → 1.0 (`RoceCannonRenderer`), ảnh chân dung HUD thu nhỏ (scale -14). Tên "Militia Archer" của Cannon và các lính Villager mới đã được sửa ở commit trước (Cannon kế thừa `RoceVillagerSoldier`); cần `git pull` bản mới. Chưa chơi thử.
