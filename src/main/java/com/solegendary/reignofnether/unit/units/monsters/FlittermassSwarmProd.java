@@ -38,7 +38,7 @@ public class FlittermassSwarmProd extends ProductionItem implements IUnitProduct
 
     public final static String itemName = "Flittermass Swarm";
     public final static ResourceCost cost = ResourceCosts.FLITTERMASS_SWARM;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/bat.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_flittermass_swarm.png");
 
     public FlittermassSwarmProd() {
         super(cost);

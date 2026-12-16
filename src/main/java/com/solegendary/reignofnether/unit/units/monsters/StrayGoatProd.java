@@ -38,7 +38,7 @@ public class StrayGoatProd extends ProductionItem implements IUnitProductionItem
 
     public final static String itemName = "Stray Goat";
     public final static ResourceCost cost = ResourceCosts.STRAY_GOAT;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/stray.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_stray_goat.png");
 
     public StrayGoatProd() {
         super(cost);

@@ -38,7 +38,7 @@ public class ZombieBruteProd extends ProductionItem implements IUnitProductionIt
 
     public final static String itemName = "Zombie Brute";
     public final static ResourceCost cost = ResourceCosts.ZOMBIE_BRUTE;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/zombie.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_zombie_brute.png");
 
     public ZombieBruteProd() {
         super(cost);

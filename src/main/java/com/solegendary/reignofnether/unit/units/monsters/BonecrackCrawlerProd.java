@@ -38,7 +38,7 @@ public class BonecrackCrawlerProd extends ProductionItem implements IUnitProduct
 
     public final static String itemName = "Bonecrack Crawler";
     public final static ResourceCost cost = ResourceCosts.BONECRACK_CRAWLER;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/spider.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_bonecrack_crawler.png");
 
     public BonecrackCrawlerProd() {
         super(cost);

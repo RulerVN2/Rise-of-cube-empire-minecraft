@@ -38,7 +38,7 @@ public class GildedTuskerProd extends ProductionItem implements IUnitProductionI
 
     public final static String itemName = "Gilded Tusker";
     public final static ResourceCost cost = ResourceCosts.GILDED_TUSKER;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/hoglin.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_gilded_tusker.png");
 
     public GildedTuskerProd() {
         super(cost);

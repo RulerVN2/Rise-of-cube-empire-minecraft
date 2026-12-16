@@ -38,7 +38,7 @@ public class LavaTankProd extends ProductionItem implements IUnitProductionItem 
 
     public final static String itemName = "Lava Tank";
     public final static ResourceCost cost = ResourceCosts.LAVA_TANK;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/magma_cube.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_lava_tank.png");
 
     public LavaTankProd() {
         super(cost);

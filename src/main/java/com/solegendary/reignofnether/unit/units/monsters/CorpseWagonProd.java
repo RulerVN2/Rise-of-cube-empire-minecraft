@@ -38,7 +38,7 @@ public class CorpseWagonProd extends ProductionItem implements IUnitProductionIt
 
     public final static String itemName = "Corpse Wagon";
     public final static ResourceCost cost = ResourceCosts.CORPSE_WAGON;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_mounted_catapult.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_corpse_wagon.png");
 
     public CorpseWagonProd() {
         super(cost);
