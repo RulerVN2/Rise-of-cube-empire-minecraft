@@ -143,8 +143,8 @@ public class RoceGameTests {
         BlockPos goal = h.absolutePos(new BlockPos(20, 0, 12));
         double[] maxY = {0};
         h.runAfterDelay(10, () -> ph.getMoveGoal().setMoveTarget(goal));
-        h.onEachTick(() -> maxY[0] = Math.max(maxY[0], ph.getY()));
         h.succeedWhen(() -> {
+            maxY[0] = Math.max(maxY[0], ph.getY());
             h.assertTrue(ph.isAlive(), "Phantom died");
             h.assertTrue(ph.getX() > h.absolutePos(new BlockPos(17, 0, 12)).getX(),
                     "Phantom still at " + ph.blockPosition() + " (goal " + goal + ", max y " + maxY[0] + ", wall top y " + (h.absolutePos(new BlockPos(0, 8, 0)).getY() + 1) + ")");

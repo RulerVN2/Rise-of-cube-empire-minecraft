@@ -6,6 +6,7 @@ import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.pathfinding.FlyingPathfinder;
 import com.solegendary.reignofnether.util.MiscUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.level.pathfinder.Path;
@@ -87,10 +88,47 @@ public class FlyingMoveToTargetGoal extends MoveToTargetBlockGoal {
     public void start() {
         if (moveTarget != null) {
             this.mob.getLookControl().setLookAt(moveTarget.getX(), moveTarget.getY(), moveTarget.getZ());
-            this.mob.getMoveControl().setWantedPosition(moveTarget.getX() + 0.5f, moveTarget.getY() + 0.5f, moveTarget.getZ() + 0.5f, 1.0f);
+            double tx = moveTarget.getX() + 0.5, ty = moveTarget.getY() + 0.5, tz = moveTarget.getZ() + 0.5;
+            if (hoverHeight < 10 && !this.mob.level().isClientSide() && !useRtsPathfinding()) {
+                // ROCE: low flyers (Phantom) have no RTS path to lift them over obstacles, so they climb on their own
+                double clearY = clearanceAhead(tx, tz);
+                if (clearY > this.mob.getY() + 0.3) { // rise on the spot first, then carry on over the top
+                    tx = this.mob.getX();
+                    tz = this.mob.getZ();
+                }
+                ty = Math.max(ty, clearY);
+            }
+            this.mob.getMoveControl().setWantedPosition(tx, ty, tz, 1.0f);
         }
         else
             this.mob.getMoveControl().operation = MoveControl.Operation.WAIT;
+    }
+
+    private static final int LOOKAHEAD = 6;
+    private static final int CLIMB_SCAN = 14;
+
+    // ROCE: the lowest altitude (feet) that clears every solid block in the next few columns towards (tx, tz): 2 above
+    // the highest one. Returns -infinity-ish (the unit's own altitude is never raised) when the way ahead is open.
+    private double clearanceAhead(double tx, double tz) {
+        double dx = tx - this.mob.getX(), dz = tz - this.mob.getZ();
+        double hd = Math.sqrt(dx * dx + dz * dz);
+        if (hd < 0.5)
+            return Double.NEGATIVE_INFINITY;
+        int feet = Mth.floor(this.mob.getY());
+        double best = Double.NEGATIVE_INFINITY;
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+        for (int d = 0; d <= LOOKAHEAD; d++) {
+            double f = Math.min(d, hd) / hd;
+            int x = Mth.floor(this.mob.getX() + dx * f), z = Mth.floor(this.mob.getZ() + dz * f);
+            for (int y = feet + CLIMB_SCAN; y >= feet - 1; y--) {
+                mp.set(x, y, z);
+                if (!this.mob.level().getBlockState(mp).getCollisionShape(this.mob.level(), mp).isEmpty()) {
+                    best = Math.max(best, y + 2.0);
+                    break;
+                }
+            }
+        }
+        return best;
     }
 
     @Override
