@@ -240,17 +240,21 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    private static net.minecraft.world.item.ItemStack hand(net.minecraft.world.entity.Entity e) {
+        return ((net.minecraft.world.entity.LivingEntity) e).getMainHandItem();
+    }
+
     /** Gear and look of the new units follow the old mod: Camel Rider iron axe, Nordic Battleaxe, Brute Warhammer + heavy armour (still burns in sunlight), art skins on the Villager soldiers. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void oldModGearAndLook(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
         var camel = UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "gear_a");
-        h.assertTrue(camel.getMainHandItem().is(net.minecraft.world.item.Items.IRON_AXE), "Camel Rider holds " + camel.getMainHandItem());
+        h.assertTrue(hand(camel).is(net.minecraft.world.item.Items.IRON_AXE), "Camel Rider holds " + hand(camel));
         var nordic = UnitServerEvents.spawnMob(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), lv, h.absolutePos(new BlockPos(7, 0, 4)), "gear_a");
-        h.assertTrue(nordic.getMainHandItem().is(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()), "Nordic Troops holds " + nordic.getMainHandItem());
+        h.assertTrue(hand(nordic).is(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()), "Nordic Troops holds " + hand(nordic));
         var brute = (com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 4)), "gear_b");
-        h.assertTrue(brute.getMainHandItem().is(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get()), "Zombie Brute holds " + brute.getMainHandItem());
+        h.assertTrue(hand(brute).is(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get()), "Zombie Brute holds " + hand(brute));
         for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
                 net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET})
             h.assertTrue(brute.getItemBySlot(slot).getItem() instanceof com.solegendary.reignofnether.roce.RoceArmor.Tinted, "Zombie Brute has no heavy armour in " + slot);
