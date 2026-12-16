@@ -269,7 +269,7 @@ public class RoceContentTest {
         String items = read(JAVA.resolve("building/production/ProductionItems.java"));
         String lang = read(RES.resolve("assets/reignofnether/lang/en_us.json"));
         StringBuilder buildings = new StringBuilder();
-        for (String dir : new String[]{"villagers", "illagers"})
+        for (String dir : new String[]{"villagers", "illagers", "monsters"})
             try (Stream<Path> files = Files.list(JAVA.resolve("building/buildings/" + dir))) {
                 for (Path f : (Iterable<Path>) files::iterator) buildings.append(read(f));
             }
