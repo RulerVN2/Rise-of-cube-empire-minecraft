@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.unit.units.piglins.*;
 import com.solegendary.reignofnether.unit.units.villagers.*;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import com.solegendary.reignofnether.resources.ResourceCosts;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 
