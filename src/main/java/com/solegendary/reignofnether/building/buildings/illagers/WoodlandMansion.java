@@ -38,8 +38,10 @@ public class WoodlandMansion extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.BIRCH_PLANKS);
         this.startingBlockTypes.add(Blocks.STONE_BRICKS);
         this.startingBlockTypes.add(Blocks.DEEPSLATE_BRICKS);
-        this.productions.add(ProductionItems.RAVAGER, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.RESEARCH_RAVAGER_CAVALRY, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.NORDIC_TROOPS, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RAVAGER, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.WAR_BEAR, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_RAVAGER_CAVALRY, Keybindings.abilitySlot4);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

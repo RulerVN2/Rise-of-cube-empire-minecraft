@@ -38,6 +38,8 @@ public class SiegeCamp extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.OAK_LOG);
         this.startingBlockTypes.add(Blocks.SPRUCE_PLANKS);
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
+        this.productions.add(ProductionItems.MOUNTED_CATAPULT, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.AIRSHIP, Keybindings.abilitySlot2);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

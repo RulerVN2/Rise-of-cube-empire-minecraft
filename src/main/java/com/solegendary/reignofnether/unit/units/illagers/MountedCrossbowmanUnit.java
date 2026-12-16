@@ -1,0 +1,53 @@
+package com.solegendary.reignofnether.unit.units.illagers;
+
+import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.resources.ResourceCost;
+import com.solegendary.reignofnether.resources.ResourceCosts;
+import com.solegendary.reignofnether.unit.RoceMounts;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
+
+/** ROCE (Illager, Beast Pen): Mounted Crossbowman, a Pillager on a horse in leather barding (old mod). RoN Pillager logic
+ *  (crossbow); stats from the old mod's Balance table (26 HP, 2.9 pierce damage every 1.5 s, range 20). */
+public class MountedCrossbowmanUnit extends PillagerUnit {
+    final static public float maxHealth = 26f, movementSpeed = 0.32f, attackDamage = 2.9f, attacksPerSecond = 0.667f, attackRange = 20f, armorValue = 2f;
+    private boolean mountSpawned = false;
+
+    public MountedCrossbowmanUnit(EntityType<? extends Pillager> entityType, Level level) { super(entityType, level); }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Unit.createDefaultAttributes()
+                .add(Attributes.MOVEMENT_SPEED, movementSpeed).add(Attributes.MAX_HEALTH, maxHealth).add(Attributes.FOLLOW_RANGE, Unit.getFollowRange())
+                .add(Attributes.ARMOR, armorValue)
+                .add(AttributeRegistrar.ATTACK_DAMAGE.get(), attackDamage).add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), attacksPerSecond)
+                .add(AttributeRegistrar.ATTACK_RANGE.get(), attackRange).add(AttributeRegistrar.AGGRO_RANGE.get(), attackRange)
+                .add(AttributeRegistrar.SIGHT_RANGE.get(), 20)
+                .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), 0).add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0);
+    }
+
+    @Override public ResourceCost getCost() { return ResourceCosts.MOUNTED_CROSSBOWMAN; }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide() && isAlive() && !mountSpawned && tickCount > 1) {
+            mountSpawned = true;
+            if (getVehicle() == null) RoceMounts.horse(this, movementSpeed, Items.LEATHER_HORSE_ARMOR);
+        }
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason reason) { RoceMounts.dismiss(this); super.remove(reason); }
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag t) { super.addAdditionalSaveData(t); t.putBoolean("roceMountSpawned", mountSpawned); }
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag t) { super.readAdditionalSaveData(t); mountSpawned = t.getBoolean("roceMountSpawned"); }
+}

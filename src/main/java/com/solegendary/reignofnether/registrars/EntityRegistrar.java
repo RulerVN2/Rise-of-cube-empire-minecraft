@@ -181,6 +181,42 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit>> MOUNTED_CROSSBOWMAN_UNIT = ENTITIES.register("mounted_crossbowman_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.PILLAGER.getWidth(), EntityType.PILLAGER.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_crossbowman_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit>> CAMEL_RIDER_UNIT = ENTITIES.register("camel_rider_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "camel_rider_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit>> MOUNTED_CATAPULT_UNIT = ENTITIES.register("mounted_catapult_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit::new, MobCategory.CREATURE)
+                    .sized(1.5F, 1.5F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_catapult_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.AirshipUnit>> AIRSHIP_UNIT = ENTITIES.register("airship_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.AirshipUnit::new, MobCategory.CREATURE)
+                    .sized(2.2F, 2.0F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "airship_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.NordicTroopsUnit>> NORDIC_TROOPS_UNIT = ENTITIES.register("nordic_troops_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.NordicTroopsUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nordic_troops_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.WarBearUnit>> WAR_BEAR_UNIT = ENTITIES.register("war_bear_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.WarBearUnit::new, MobCategory.CREATURE)
+                    .sized(1.7F, 1.9F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear_unit").toString()));
+
     public static final RegistryObject<EntityType<MilitiaUnit>> MILITIA_UNIT = ENTITIES.register("militia_unit",
             () -> EntityType.Builder.of(MilitiaUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
@@ -619,6 +655,12 @@ public class EntityRegistrar {
             case BeeProd.itemName -> EntityRegistrar.BEE_UNIT.get();
             case "Killer Rabbit" -> EntityRegistrar.KILLER_RABBIT_UNIT.get();
             case "Militia" -> EntityRegistrar.MILITIA_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.WarBearProd.itemName -> EntityRegistrar.WAR_BEAR_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd.itemName -> EntityRegistrar.NORDIC_TROOPS_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.AirshipProd.itemName -> EntityRegistrar.AIRSHIP_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd.itemName -> EntityRegistrar.MOUNTED_CATAPULT_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd.itemName -> EntityRegistrar.CAMEL_RIDER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd.itemName -> EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get();
             case BoomhandGunnerProd.itemName -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get();
             case BombardCannonProd.itemName -> EntityRegistrar.BOMBARD_CANNON_UNIT.get();
             case WizardProd.itemName -> EntityRegistrar.WIZARD_UNIT.get();

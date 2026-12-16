@@ -38,6 +38,8 @@ public class BeastPen extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.SPRUCE_FENCE);
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
         this.startingBlockTypes.add(Blocks.HAY_BLOCK);
+        this.productions.add(ProductionItems.MOUNTED_CROSSBOWMAN, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.CAMEL_RIDER, Keybindings.abilitySlot2);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

@@ -24,8 +24,9 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT }
     private final Kind kind;
+    private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
     private static final Gson GSON = new Gson();
 
@@ -138,6 +139,21 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (limbSwingAmount > 0.05F && clips.containsKey("walk")) play("walk", limbSwing / 9.4F * len("walk"));
             else if (e.isAggressive() && clips.containsKey("cast")) play("cast", (ageInTicks / 20.0F) % len("cast"));
             else if (clips.containsKey("idle")) play("idle", ageInTicks / 20.0F);
+        } else if (kind == Kind.WAR_BEAR) {      // old mod WarBearModel (v904)
+            if (e.deathTime > 0) play("death", Math.min(len("death"), e.deathTime / 20.0F * len("death")));
+            else if (this.attackTime > 0.0F) play("paw_swipe", this.attackTime * len("paw_swipe"));
+            else if (e.hurtTime > 0 && e.hurtDuration > 0) play("hit", (1.0F - e.hurtTime / (float) e.hurtDuration) * len("hit"));
+            else if (limbSwingAmount > 0.45F) play("gallop", limbSwing / 10.0F * len("gallop"));
+            else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 14.0F * len("walk"));
+            else if (e.isAggressive()) play("stand_roar", (ageInTicks / 20.0F) % len("stand_roar"));
+            else play("idle", (ageInTicks / 20.0F) % len("idle"));
+        } else if (kind == Kind.CATAPULT) {      // old mod MountedCatapultModel (v939): attack clip runs once from the throw
+            float atkLen = len("attack");
+            Float st = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= atkLen * 20.0F || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            if (st != null && ageInTicks >= st && ageInTicks - st < atkLen * 20.0F) play("attack", (ageInTicks - st) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
+            else play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else {
             if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("march")) play("march", limbSwing / 12.0F * len("march"));

@@ -34,6 +34,12 @@ public class ResourceCosts {
     public static final ResourceCost SCOUT_DOG = new ResourceCost(ID, "SCOUT_DOG");
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
+    public static final ResourceCost WAR_BEAR = new ResourceCost(ID, "WAR_BEAR");
+    public static final ResourceCost NORDIC_TROOPS = new ResourceCost(ID, "NORDIC_TROOPS");
+    public static final ResourceCost AIRSHIP = new ResourceCost(ID, "AIRSHIP");
+    public static final ResourceCost MOUNTED_CATAPULT = new ResourceCost(ID, "MOUNTED_CATAPULT");
+    public static final ResourceCost CAMEL_RIDER = new ResourceCost(ID, "CAMEL_RIDER");
+    public static final ResourceCost MOUNTED_CROSSBOWMAN = new ResourceCost(ID, "MOUNTED_CROSSBOWMAN");
     public static final ResourceCost BOOMHAND_GUNNER = new ResourceCost(ID, "BOOMHAND_GUNNER");
     public static final ResourceCost BOMBARD_CANNON = new ResourceCost(ID, "BOMBARD_CANNON");
     public static final ResourceCost WIZARD = new ResourceCost(ID, "WIZARD");
@@ -277,6 +283,12 @@ public class ResourceCosts {
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
+        WAR_BEAR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WAR_BEAR);
+        NORDIC_TROOPS.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NORDIC_TROOPS);
+        AIRSHIP.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.AIRSHIP);
+        MOUNTED_CATAPULT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MOUNTED_CATAPULT);
+        CAMEL_RIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CAMEL_RIDER);
+        MOUNTED_CROSSBOWMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MOUNTED_CROSSBOWMAN);
         BOOMHAND_GUNNER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOOMHAND_GUNNER);
         BOMBARD_CANNON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOMBARD_CANNON);
         WIZARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WIZARD);

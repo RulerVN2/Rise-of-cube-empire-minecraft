@@ -31,6 +31,12 @@ public class ProductionItems {
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.WarBearProd WAR_BEAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear"), new com.solegendary.reignofnether.unit.units.illagers.WarBearProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd NORDIC_TROOPS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nordic_troops"), new com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.AirshipProd AIRSHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "airship"), new com.solegendary.reignofnether.unit.units.illagers.AirshipProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd MOUNTED_CATAPULT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_catapult"), new com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd CAMEL_RIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "camel_rider"), new com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd MOUNTED_CROSSBOWMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_crossbowman"), new com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd());
     public static final BoomhandGunnerProd BOOMHAND_GUNNER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner"), new BoomhandGunnerProd());
     public static final BombardCannonProd BOMBARD_CANNON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bombard_cannon"), new BombardCannonProd());
     public static final WizardProd WIZARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wizard"), new WizardProd());
@@ -165,6 +171,12 @@ public class ProductionItems {
         VILLAGER,
         SLAVE,
         MILITIA,
+        WAR_BEAR,
+        NORDIC_TROOPS,
+        AIRSHIP,
+        MOUNTED_CATAPULT,
+        CAMEL_RIDER,
+        MOUNTED_CROSSBOWMAN,
         BOOMHAND_GUNNER,
         BOMBARD_CANNON,
         WIZARD,

@@ -126,6 +126,12 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_DOG_UNIT.get(), DogUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_CAT_UNIT.get(), CatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MILITIA_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.WAR_BEAR_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("war_bear", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAR_BEAR), "war_bear", 1.25F, 1.3F, true));
+        evt.registerEntityRenderer(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.NordicTroops::new);
+        evt.registerEntityRenderer(EntityRegistrar.AIRSHIP_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceAirshipRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceCatapultRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.CAMEL_RIDER_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.VindicatorUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.MountedCrossbowman::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.KNIGHT_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.FIELD_MEDIC_UNIT.get(), VillagerUnitRenderer::new);

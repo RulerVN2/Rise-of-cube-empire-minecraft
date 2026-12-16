@@ -39,7 +39,7 @@ b(cls='WarCamp', id='war_camp', bname='War Camp', display='War Camp', struct='ro
   tip1='Trains Raiders, Vindicators and Pillagers.', tip2='Requires a Great Tent.')
 b(cls='BeastPen', id='beast_pen', bname='Beast Pen', display='Beast Pen', struct='roce_stable_nomad', kind='prod',
   cost=(0, 150, 50, 0), hp=150, portrait='HAY_BLOCK', icon='minecraft:textures/block/hay_block_side.png',
-  prods=[], req=['GREAT_TENT'], tip1='Pens for the Illager mounts (Mounted Crossbowman and Camel Rider come in a later update).',
+  prods=['MOUNTED_CROSSBOWMAN', 'CAMEL_RIDER'], req=['GREAT_TENT'], tip1='Trains Mounted Crossbowmen and Camel Riders.',
   tip2='Requires a Great Tent.')
 b(cls='ShamanHut', id='shaman_hut', bname='Shaman Hut', display='Shaman Hut', struct='roce_university_nomad', kind='prod',
   cost=(0, 275, 125, 0), hp=200, portrait='BOOKSHELF', icon='minecraft:textures/block/bookshelf.png',
@@ -47,7 +47,7 @@ b(cls='ShamanHut', id='shaman_hut', bname='Shaman Hut', display='Shaman Hut', st
   tip1='Trains Evokers and Windcallers and researches their magic.', tip2='Requires a War Camp.')
 b(cls='SiegeCamp', id='siege_camp', bname='Siege Camp', display='Siege Camp', struct='roce_siege_workshop_nomad', kind='prod',
   cost=(0, 150, 100, 0), hp=200, portrait='OAK_LOG', icon='minecraft:textures/block/oak_log.png',
-  prods=[], req=['WAR_CAMP'], tip1='Builds Illager siege (Mounted Catapult and Airship come in a later update).', tip2='Requires a War Camp.')
+  prods=['MOUNTED_CATAPULT', 'AIRSHIP'], req=['WAR_CAMP'], tip1='Builds Mounted Catapults and Airships.', tip2='Requires a War Camp.')
 b(cls='ForgeTent', id='forge_tent', bname='Forge Tent', display='Forge Tent', struct='roce_blacksmith_nomad', kind='prod',
   cost=(0, 100, 150, 0), hp=300, portrait='SMITHING_TABLE', icon='minecraft:textures/block/smithing_table_front.png',
   prods=[], req=['WAR_CAMP'], tip1='The Illager forge, needed for the Woodland Mansion.', tip2='Requires a War Camp.')
@@ -56,8 +56,8 @@ b(cls='LootMarket', id='loot_market', bname='Loot Market', display='Loot Market'
   prods=[], req=['GREAT_TENT'], tip1='Where the Illagers trade their loot.', tip2='Requires a Great Tent.')
 b(cls='WoodlandMansion', id='woodland_mansion', bname='Woodland Mansion', display='Woodland Mansion', struct='roce_keep_nomad', kind='prod',
   cost=(0, 400, 300, 0), hp=800, portrait='DARK_OAK_PLANKS', icon='minecraft:textures/block/dark_oak_planks.png',
-  prods=['RAVAGER', 'RESEARCH_RAVAGER_CAVALRY'], req=['SHAMAN_HUT', 'WAR_CAMP', 'FORGE_TENT'],
-  tip1='The Illager stronghold: trains Ravagers.', tip2='Requires a Shaman Hut, a War Camp and a Forge Tent.')
+  prods=['NORDIC_TROOPS', 'RAVAGER', 'WAR_BEAR', 'RESEARCH_RAVAGER_CAVALRY'], req=['SHAMAN_HUT', 'WAR_CAMP', 'FORGE_TENT'],
+  tip1='The Illager stronghold: trains Nordic Troops, Ravagers and War Bears.', tip2='Requires a Shaman Hut, a War Camp and a Forge Tent.')
 b(cls='Outpost', id='outpost', bname='Outpost', display='Outpost', struct='roce_watch_tower_nomad', kind='garrison',
   cost=(0, 100, 75, 0), hp=240, portrait='DARK_OAK_LOG', icon='minecraft:textures/block/cobblestone.png',
   prods=[], req=['GREAT_TENT'], tip1='A wooden lookout. Units inside get longer range.', tip2='Requires a Great Tent.')
