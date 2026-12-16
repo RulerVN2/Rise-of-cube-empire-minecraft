@@ -4331,3 +4331,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Phím xoay trùng phím Governor Center + kiểm tra đặt Stable
 - `Button.checkPressed`: khi đang cầm công trình để đặt, các nút xây dựng bỏ qua phím trùng với phím xoay camera (`rotCW`/`rotCCW`), nên bấm xoay không còn bật Governor Center (phím R) trong sandbox. Chưa chơi thử; nếu phím xoay của bạn là phím khác thì cho mình biết tên phím.
 - GameTest mới `villagerBuildingsPlaceOnFlatGround`: Governor Center, Stable, War Workshop, Barracks, Blacksmith, Library đều đặt được trên đất phẳng theo `getPlacementValidityError`. Nếu Stable fail ở đây thì lỗi nằm ở khối kiến trúc; nếu pass mà trong game vẫn không đặt được thì nguyên nhân nằm ở phía client (chuột/HUD).
+
+## ron-core — Thu nhỏ Lava Tank (Nether)
+- Kích thước hiển thị Lava Tank 0.85 → 0.6, ảnh chân dung trong HUD (scale -8 → -5) để không tràn khung. Chỉ đổi hiển thị, không đổi hitbox hay chỉ số. Chưa chơi thử; nếu vẫn to/nhỏ thì cho mình biết.
