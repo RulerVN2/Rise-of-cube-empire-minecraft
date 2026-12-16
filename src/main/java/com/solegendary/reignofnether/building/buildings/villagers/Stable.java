@@ -39,7 +39,8 @@ public class Stable extends ProductionBuilding {
         this.explodeChance = 0.2f;
         this.maxHealth = 150d;
 
-        this.productions.add(ProductionItems.RAVAGER, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.VILLAGER_LLAMA, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.KNIGHT, Keybindings.abilitySlot2);
     }
 
 

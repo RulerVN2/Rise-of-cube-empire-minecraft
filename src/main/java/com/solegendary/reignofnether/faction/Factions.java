@@ -91,6 +91,8 @@ public class Factions {
 		// Villagers
 		registerWorkerEntity(VILLAGERS, EntityRegistrar.VILLAGER_UNIT.get(), ProductionItems.VILLAGER);
 		registerEntity(VILLAGERS, EntityRegistrar.MILITIA_UNIT.get(), ProductionItems.VILLAGER);
+		registerEntity(VILLAGERS, EntityRegistrar.GYRODYNE_UNIT.get(), ProductionItems.GYRODYNE);
+		registerEntity(VILLAGERS, EntityRegistrar.VILLAGER_LLAMA_UNIT.get(), ProductionItems.VILLAGER_LLAMA);
 		registerEntity(VILLAGERS, EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ProductionItems.BOOMHAND_GUNNER);
 		registerEntity(VILLAGERS, EntityRegistrar.BOMBARD_CANNON_UNIT.get(), ProductionItems.BOMBARD_CANNON);
 		registerEntity(VILLAGERS, EntityRegistrar.WIZARD_UNIT.get(), ProductionItems.WIZARD);
@@ -202,25 +204,27 @@ public class Factions {
 		registerBuilding(PIGLINS, Buildings.PORTAL_TRANSPORT);
 		
 		//VillagersFaction
+		// ROCE: the Villager build menu has only the old mod's Villager buildings (docs/BUILDING_NAMES.md).
 		registerStartBuilding(VILLAGERS, Buildings.TOWN_CENTRE, Keybindings.abilitySlot1);
 		registerBuildings(VILLAGERS, Buildings.OAK_STOCKPILE, Keybindings.abilitySlot2);
 		registerBuildings(VILLAGERS, Buildings.VILLAGER_HOUSE, Keybindings.abilitySlot3);
-		registerBuildings(VILLAGERS, Buildings.WHEAT_FARM, Keybindings.abilitySlot4);
+		registerBuildings(VILLAGERS, Buildings.GOVERNOR_CENTER, Keybindings.abilitySlot4);
 		registerBuildings(VILLAGERS, Buildings.WATCHTOWER, Keybindings.abilitySlot5);
 		registerBuildings(VILLAGERS, Buildings.BARRACKS, Keybindings.abilitySlot6);
 		registerBuildings(VILLAGERS, Buildings.BLACKSMITH, Keybindings.abilitySlot7);
-		registerBuildings(VILLAGERS, Buildings.STABLE, Keybindings.hotkey5);
-		registerBuildings(VILLAGERS, Buildings.GOVERNOR_CENTER, Keybindings.hotkey7);
-		registerBuildings(VILLAGERS, Buildings.WAR_WORKSHOP, Keybindings.hotkey8);
-		registerBuildings(VILLAGERS, Buildings.GUARD_TOWER, Keybindings.hotkey6);
-		registerBuildings(VILLAGERS, Buildings.WITCH_HUT, Keybindings.abilitySlot8);
-		registerBuildings(VILLAGERS, Buildings.ARCANE_TOWER, Keybindings.abilitySlot9);
+		registerBuildings(VILLAGERS, Buildings.STABLE, Keybindings.abilitySlot8);
+		registerBuildings(VILLAGERS, Buildings.WAR_WORKSHOP, Keybindings.abilitySlot9);
 		registerBuildings(VILLAGERS, Buildings.LIBRARY, Keybindings.abilitySlot10);
 		registerBuildings(VILLAGERS, Buildings.CASTLE, Keybindings.hotkey2);
-		registerBuildings(VILLAGERS, Buildings.SHRINE_OF_PROSPERITY, Keybindings.hotkey3);
-		registerBuildings(VILLAGERS, Buildings.IRON_GOLEM_BUILDING, Keybindings.hotkey9);
 		registerBuildings(VILLAGERS, Buildings.OAK_BRIDGE, Keybindings.hotkey4);
-		registerBuildings(VILLAGERS, Buildings.VILLAGER_MARKET, Keybindings.hotkey10);
+		registerBuildings(VILLAGERS, Buildings.IRON_GOLEM_BUILDING, Keybindings.hotkey9);
+		// ROCE: RoN Villager buildings that the old mod's Villager faction does not have: kept (old saves, other code) but out of the menu for now
+		registerBuilding(VILLAGERS, Buildings.WHEAT_FARM);
+		registerBuilding(VILLAGERS, Buildings.WITCH_HUT);
+		registerBuilding(VILLAGERS, Buildings.ARCANE_TOWER);
+		registerBuilding(VILLAGERS, Buildings.SHRINE_OF_PROSPERITY);
+		registerBuilding(VILLAGERS, Buildings.VILLAGER_MARKET);
+		registerBuilding(VILLAGERS, Buildings.GUARD_TOWER);
 		registerBuildings(VILLAGERS, Buildings.BEACON);
 		
 		//Neutral

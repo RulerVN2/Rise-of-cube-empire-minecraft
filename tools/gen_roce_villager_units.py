@@ -477,7 +477,7 @@ for u in U:
              aps=fmt(round(20.0 / u['cd'], 3)), range=fmt(u['range'] or 2), armor=fmt(arm(u['ak'], u['ap'])), rres=fmt(rres(u['ak'])),
              prof='VillagerProfession.' + u['prof'] if u['prof'] else 'null', ranged='true' if u['ranged'] else 'false',
              main=u['main'], off='new ItemStack(%s)' % u['off'] if u['off'] else 'ItemStack.EMPTY',
-             siegeb='true' if siege is not None else 'false', impl=', RoceSiegeUnit' if siege is not None else '', body=body,
+             siegeb='true' if siege is not None else 'false', impl=' implements RoceSiegeUnit' if siege is not None else '', body=body,
              icon=u['icon'])
     wr(f'unit/units/villagers/{cls}Unit.java', UNIT_TPL % d)
     d['enabled'] = ('BuildingClientEvents.hasFinishedBuilding(Buildings.%s) || ResearchClient.hasCheat("modifythephasevariance")' % u['req']) if u['req'] else 'true'

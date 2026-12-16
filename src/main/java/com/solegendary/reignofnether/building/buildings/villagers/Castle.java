@@ -78,8 +78,7 @@ public class Castle extends ProductionBuilding implements GarrisonableBuildingAd
         Ability promoteIllager = new PromoteIllager();
         this.abilities.add(promoteIllager, Keybindings.abilitySlot3);
 
-        this.productions.add(ProductionItems.RAVAGER, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.RESEARCH_RAVAGER_CAVALRY, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.BOOMHAND_GUNNER, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.RESEARCH_CASTLE_FLAG, Keybindings.abilitySlot3);
 
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
@@ -96,9 +95,9 @@ public class Castle extends ProductionBuilding implements GarrisonableBuildingAd
             () -> BuildingClientEvents.getBuildingToPlace() == Buildings.CASTLE,
             TutorialClientEvents::isEnabled,
             () -> (
-                BuildingClientEvents.hasFinishedBuilding(Buildings.WITCH_HUT)
+                BuildingClientEvents.hasFinishedBuilding(Buildings.LIBRARY)
+                    && BuildingClientEvents.hasFinishedBuilding(Buildings.BARRACKS)
                     && BuildingClientEvents.hasFinishedBuilding(Buildings.BLACKSMITH)
-                    && BuildingClientEvents.hasFinishedBuilding(Buildings.ARCANE_TOWER)
             ) || ResearchClient.hasCheat("modifythephasevariance"),
             List.of(Component.translatable("buildings.reignofnether.castle").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                 ResourceCosts.getFormattedCost(cost),

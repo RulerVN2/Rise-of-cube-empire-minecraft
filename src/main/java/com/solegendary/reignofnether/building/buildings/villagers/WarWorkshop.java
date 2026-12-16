@@ -40,6 +40,8 @@ public class WarWorkshop extends ProductionBuilding {
         this.maxHealth = 200d;
 
         this.productions.add(ProductionItems.ROCKET_SOLDIER, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.GYRODYNE, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.BOMBARD_CANNON, Keybindings.abilitySlot3);
     }
 
 

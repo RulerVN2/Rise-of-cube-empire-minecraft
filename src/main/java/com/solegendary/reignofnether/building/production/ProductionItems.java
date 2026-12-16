@@ -65,6 +65,7 @@ public class ProductionItems {
     public static final WitherbornProd WITHERBORN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witherborn"), new WitherbornProd());
     public static final MagmaCubeProd MAGMA_CUBE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "magma_cube"), new MagmaCubeProd());
     public static final GhastProd GHAST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ghast"), new GhastProd());
+    public static final GyrodyneProd GYRODYNE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gyrodyne"), new GyrodyneProd());
     public static final RoyalGuardProd ROYAL_GUARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard"), new RoyalGuardProd());
     public static final RoyalGuardReviveProd ROYAL_GUARD_REVIVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "royal_guard_revive"), new RoyalGuardReviveProd());
     public static final EnchanterProd ENCHANTER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "enchanter"), new EnchanterProd());
@@ -85,6 +86,7 @@ public class ProductionItems {
     public static final PandaProd PANDA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "panda"), new PandaProd());
     public static final WolfProd WOLF = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wolf"), new WolfProd());
     public static final LlamaProd LLAMA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "llama"), new LlamaProd());
+    public static final VillagerLlamaProd VILLAGER_LLAMA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_llama"), new VillagerLlamaProd());
     public static final BeeProd BEE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bee"), new BeeProd());
 
     public static final ResearchVindicatorAxes RESEARCH_VINDICATOR_AXES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "vindicator_axes"), new ResearchVindicatorAxes());
@@ -195,6 +197,7 @@ public class ProductionItems {
         WITHERBORN,
         MAGMA_CUBE,
         GHAST,
+        GYRODYNE,
         ROYAL_GUARD,
         ROYAL_GUARD_REVIVE,
         ENCHANTER,
@@ -215,6 +218,7 @@ public class ProductionItems {
         PANDA,
         WOLF,
         LLAMA,
+        VILLAGER_LLAMA,
         BEE
     );
 

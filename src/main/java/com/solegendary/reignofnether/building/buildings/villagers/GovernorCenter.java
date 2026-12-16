@@ -39,7 +39,6 @@ public class GovernorCenter extends ProductionBuilding {
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;
 
-        this.productions.add(ProductionItems.VILLAGER, Keybindings.abilitySlot1);
     }
 
 

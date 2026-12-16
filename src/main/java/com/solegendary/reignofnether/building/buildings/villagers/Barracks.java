@@ -39,11 +39,9 @@ public class Barracks extends ProductionBuilding {
         this.explodeChance = 0.2f;
         this.maxHealth = 150d;
 
-        this.productions.add(ProductionItems.VINDICATOR, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.ASHIGARU, Keybindings.abilitySlot6);
-        this.productions.add(ProductionItems.SWORDMAN, Keybindings.abilitySlot4);
-        this.productions.add(ProductionItems.RAIDER, Keybindings.abilitySlot3);
-        this.productions.add(ProductionItems.PILLAGER, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.SWORDMAN, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.ASHIGARU, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.FIELD_MEDIC, Keybindings.abilitySlot3);
     }
 
 

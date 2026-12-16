@@ -334,6 +334,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ghast_unit").toString()));
 
+    public static final RegistryObject<EntityType<GyrodyneUnit>> GYRODYNE_UNIT = ENTITIES.register("gyrodyne_unit",
+            () -> EntityType.Builder.of(GyrodyneUnit::new, MobCategory.CREATURE)
+                    .sized(1.6F, 1.3F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gyrodyne_unit").toString()));
+
     public static final RegistryObject<EntityType<MagmaCubeUnit>> MAGMA_CUBE_UNIT = ENTITIES.register("magma_cube_unit",
             () -> EntityType.Builder.of(MagmaCubeUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.MAGMA_CUBE.getWidth(), EntityType.MAGMA_CUBE.getHeight())
@@ -418,6 +424,12 @@ public class EntityRegistrar {
                     .sized(EntityType.LLAMA.getWidth(), EntityType.LLAMA.getHeight())
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "llama_unit").toString()));
+
+    public static final RegistryObject<EntityType<VillagerLlamaUnit>> VILLAGER_LLAMA_UNIT = ENTITIES.register("villager_llama_unit",
+            () -> EntityType.Builder.of(VillagerLlamaUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.LLAMA.getWidth(), EntityType.LLAMA.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_llama_unit").toString()));
 
     public static final RegistryObject<EntityType<BeeUnit>> BEE_UNIT = ENTITIES.register("bee_unit",
             () -> EntityType.Builder.of(BeeUnit::new, MobCategory.CREATURE)
@@ -581,6 +593,7 @@ public class EntityRegistrar {
             case WitherbornProd.itemName -> EntityRegistrar.WITHERBORN_UNIT.get();
             case MagmaCubeProd.itemName -> EntityRegistrar.MAGMA_CUBE_UNIT.get();
             case GhastProd.itemName -> EntityRegistrar.GHAST_UNIT.get();
+            case GyrodyneProd.itemName -> EntityRegistrar.GYRODYNE_UNIT.get();
             case NecromancerProd.itemName -> EntityRegistrar.NECROMANCER_UNIT.get();
             case PiglinMerchantProd.itemName -> EntityRegistrar.PIGLIN_MERCHANT_UNIT.get();
             case WildfireProd.itemName -> EntityRegistrar.WILDFIRE_UNIT.get();
@@ -595,6 +608,7 @@ public class EntityRegistrar {
             case PandaProd.itemName -> EntityRegistrar.PANDA_UNIT.get();
             case WolfProd.itemName -> EntityRegistrar.WOLF_UNIT.get();
             case LlamaProd.itemName -> EntityRegistrar.LLAMA_UNIT.get();
+            case VillagerLlamaProd.itemName -> EntityRegistrar.VILLAGER_LLAMA_UNIT.get();
             case BeeProd.itemName -> EntityRegistrar.BEE_UNIT.get();
             case "Killer Rabbit" -> EntityRegistrar.KILLER_RABBIT_UNIT.get();
             case "Militia" -> EntityRegistrar.MILITIA_UNIT.get();

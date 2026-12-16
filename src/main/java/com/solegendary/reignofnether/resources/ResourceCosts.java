@@ -60,6 +60,7 @@ public class ResourceCosts {
     public static final ResourceCost WITHER_SKELETON = new ResourceCost(ID, "WITHER_SKELETON");
     public static final ResourceCost WITHERBORN = new ResourceCost(ID, "WITHERBORN");
     public static final ResourceCost GHAST = new ResourceCost(ID, "GHAST");
+    public static final ResourceCost GYRODYNE = new ResourceCost(ID, "GYRODYNE");
     public static final ResourceCost MAGMA_CUBE = new ResourceCost(ID, "MAGMA_CUBE");
 
     public static final ResourceCost NECROMANCER = new ResourceCost(ID, "NECROMANCER");
@@ -77,6 +78,7 @@ public class ResourceCosts {
     public static final ResourceCost PANDA = new ResourceCost(ID, "PANDA");
     public static final ResourceCost WOLF = new ResourceCost(ID, "WOLF");
     public static final ResourceCost LLAMA = new ResourceCost(ID, "LLAMA");
+    public static final ResourceCost VILLAGER_LLAMA = new ResourceCost(ID, "VILLAGER_LLAMA");
     public static final ResourceCost BEE = new ResourceCost(ID, "BEE");
     public static final ResourceCost KILLER_RABBIT = new ResourceCost(ID, "KILLER_RABBIT");
     public static final ResourceCost SILVERFISH = new ResourceCost(ID, "SILVERFISH");
@@ -292,6 +294,7 @@ public class ResourceCosts {
         WITHER_SKELETON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WITHER_SKELETON);
         WITHERBORN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WITHERBORN);
         GHAST.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GHAST);
+        GYRODYNE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GYRODYNE);
         MAGMA_CUBE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MAGMA_CUBE);
         PIGLIN_MERCHANT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_MERCHANT);
         WILDFIRE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WILDFIRE);
@@ -302,6 +305,7 @@ public class ResourceCosts {
         PANDA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PANDA);
         WOLF.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WOLF);
         LLAMA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.LLAMA);
+        VILLAGER_LLAMA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.VILLAGER_LLAMA);
         BEE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BEE);
         KILLER_RABBIT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.KILLER_RABBIT);
         SILVERFISH.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SILVERFISH);

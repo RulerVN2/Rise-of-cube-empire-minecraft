@@ -59,7 +59,7 @@ ins_after('config/ReignOfNetherCommonConfigs.java', f'ResourceCostConfigEntry {T
 ins_after('building/production/ProductionItems.java', f'public static final {T}Prod {TUP} = ', f'    public static final {N}Prod {UP} = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "{LOW}"), new {N}Prod());\n', f'{N}Prod {UP} =')
 ins_after('building/production/ProductionItems.java', f'        {TUP},\n', f'        {UP},\n', f'        {UP},\n')
 # 6. phe + công trình
-ins_after('faction/Factions.java', f'registerEntity({a.faction}, EntityRegistrar.{TUP}_UNIT.get()', f'\t\tregisterEntity({a.faction}, EntityRegistrar.{UP}_UNIT.get(), ProductionItems.{UP});\n', f'EntityRegistrar.{UP}_UNIT.get()')
+ins_after('faction/Factions.java', f'registerEntity({a.faction}, EntityRegistrar.{TUP}_UNIT.get()' if f'registerEntity({a.faction}, EntityRegistrar.{TUP}_UNIT.get()' in rd('faction/Factions.java') else f'registerEntity({a.faction}, ', f'\t\tregisterEntity({a.faction}, EntityRegistrar.{UP}_UNIT.get(), ProductionItems.{UP});\n', f'EntityRegistrar.{UP}_UNIT.get()')
 if a.building:
     ins_after(f'building/buildings/{a.bpkg}/{a.building}.java', 'this.productions.add(', f'        this.productions.add(ProductionItems.{UP}, Keybindings.{a.slot});\n', f'ProductionItems.{UP},')
 print('ok', N)
