@@ -3,7 +3,7 @@
  - Villager / Illager frame skins: head front (8x10 at 8,8) + hat layer (40,8), nearest-neighbour to 48x64 like RoN's villager.png.
  - Blockbench units: roce_bbicon.py renders the chosen bones from the front.
  - Zombie Brute: Zombie face (RoN zombie.png) under the heavy helmet (tinted base layer + overlay).
-Run from the repo root: python3 tools/gen_roce_faces.py   (idempotent; never run from inside tools/)"""
+Villager / Illager icons are hand-picked from the user's pack and left untouched. Run from the repo root: python3 tools/gen_roce_faces.py   (idempotent; never run from inside tools/)"""
 import os, subprocess, sys
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,15 +39,8 @@ def brute():
     zombie.save(os.path.join(OUT, "roce_zombie_brute.png"))
 
 if __name__ == "__main__":
-    for skin, out in [("swordsman", "roce_swordman"), ("cavalry", "roce_knight"), ("field_medic", "roce_field_medic"),
-                      ("musketeer", "roce_musketeer"), ("rocket_soldier", "roce_rocket_soldier"),
-                      ("nordic_troops", "roce_nordic_troops")]:
-        head_icon(skin, out)
-    head_icon("slave", "roce_slave", hat_layer=False)   # the Slave's hood would hide the whole face
-    # Mounted Crossbowman keeps its existing icon: its skin is a custom atlas, not the standard head layout
-    bb_icon("war_bear", "roce_war_bear", "head,jaw,earR,earL")
-    bb_icon("wizard", "roce_wizard", "h_head,beard,beard_tip,hat,hat_mid,hat_top,hat_tip")
-    bb_icon("boomhand_gunner", "roce_boomhand_gunner", "head")
+    # Villager and Illager unit icons (Swordman ... Wizard, Slave, Nordic Troops, War Bear, ...) come from the user's pack ROCE_unit_icons.zip
+    # and are NOT regenerated here; this script only builds the icons for The Horde and Nether units.
     bb_icon("bonecrack_crawler", "roce_bonecrack_crawler", "head,jaw")
     bb_icon("stray_goat", "roce_stray_goat", "head3")
     bb_icon("flittermass_swarm", "roce_flittermass_swarm", "core,jaw,puff0,puff1,puff2,puff3")

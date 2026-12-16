@@ -4316,3 +4316,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Cập nhật `docs/HANDOFF_RON_CORE.md` (mục 9)
 - Thêm mục 9 mô tả icon kiểu RoN và `tools/gen_roce_faces.py`, skin và vũ khí / giáp theo mod cũ, model Blockbench, trạng thái roadmap. Gói icon `ROCE_unit_icons.zip` người dùng gửi là bộ icon cũ (trùng icon trước đợt làm lại mặt), nên không ghi đè icon mới.
+
+## ron-core — Dùng bộ icon `ROCE_unit_icons.zip` cho Villager và Illager
+- Theo yêu cầu: icon Swordman, Musketeer, Field Medic, Knight, Wizard, Rocket Soldier, Cannon, Boomhand Gunner (Villager) và Slave, Mounted Crossbowman, Nordic Troops, War Bear (Illager) lấy nguyên từ gói của người dùng, thay các icon mặt mình dựng trước đó. Icon The Horde và Nether (Zombie Brute, Stray Goat, Bonecrack Crawler, Flittermass Swarm, Corpse Wagon, Gilded Tusker, Lava Tank) giữ bản dựng mới vì gói không có. Gyrodyne và Airship giữ bộ A, Mounted Catapult giữ như cũ.
+- `tools/gen_roce_faces.py` không còn sinh icon Villager / Illager nữa để không ghi đè gói này.
