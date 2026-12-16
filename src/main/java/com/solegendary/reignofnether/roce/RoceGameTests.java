@@ -223,6 +223,30 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Every Villager building loads its own structure (none falls back to the Governor Center's) and its placement keeps its own building. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void villagerBuildingsKeepTheirOwnStructure(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var all = new com.solegendary.reignofnether.building.Building[]{
+                com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER, com.solegendary.reignofnether.building.Buildings.STABLE,
+                com.solegendary.reignofnether.building.Buildings.WAR_WORKSHOP, com.solegendary.reignofnether.building.Buildings.GUARD_TOWER,
+                com.solegendary.reignofnether.building.Buildings.BARRACKS, com.solegendary.reignofnether.building.Buildings.BLACKSMITH,
+                com.solegendary.reignofnether.building.Buildings.LIBRARY, com.solegendary.reignofnether.building.Buildings.WATCHTOWER,
+                com.solegendary.reignofnether.building.Buildings.VILLAGER_HOUSE, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE};
+        java.util.Map<String, String> seen = new java.util.HashMap<>();
+        for (var b : all) {
+            var blocks = b.getRelativeBlockData(lv);
+            h.assertTrue(!blocks.isEmpty(), b.name + " structure " + b.structureName + " did not load");
+            String sig = blocks.size() + ":" + blocks.stream().map(x -> x.getBlockState().getBlock().toString() + x.getBlockPos()).sorted().collect(java.util.stream.Collectors.joining()).hashCode();
+            String other = seen.put(sig, b.name);
+            h.assertTrue(other == null, b.name + " has the same blocks as " + other);
+            var placement = b.createBuildingPlacement(lv, h.absolutePos(new BlockPos(12, 0, 12)), net.minecraft.world.level.block.Rotation.NONE, "struct_test");
+            h.assertTrue(placement.getBuilding() == b, b.name + " placement belongs to " + placement.getBuilding().name);
+        }
+        h.succeed();
+    }
+
     /** Bone Pit research changes the Horde units: Serrated Bones +1 melee damage, Bone Plating +2 armour. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void bonePitTechsChangeZombies(GameTestHelper h) {

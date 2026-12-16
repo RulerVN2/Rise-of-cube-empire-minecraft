@@ -4287,3 +4287,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Thu nhỏ đơn vị lớn và khung chân dung
 - Chân dung HUD của Mounted Catapult (Illager) tràn ra khỏi khung: thêm hệ số riêng trong `PortraitRendererModifiers` cho Mounted Catapult, Airship (Illager), Boomhand Gunner (Villager), War Bear (Illager), Lava Tank (Nether).
 - Kích cỡ trong thế giới: Mounted Catapult 1,5 → 1,1; Airship 2,0 → 1,5; Boomhand Gunner 1,7 → 1,3; War Bear 1,25 → 1,0; Lava Tank 1,0 → 0,85. Chỉ đổi hình vẽ, hitbox và chỉ số giữ nguyên. Chưa xem trong game: cần kiểm tra chân dung vừa khung và đơn vị không bị lún / lơ lửng so với mặt đất.
+
+## ron-core — GameTest `villagerBuildingsKeepTheirOwnStructure` (nghi vấn công trình Villager ra kiến trúc Governor Center trong sandbox)
+- Báo cáo từ chơi thử: công trình Villager mới khi spawn trong sandbox đều ra khối nhà của Governor Center. Đọc code chưa thấy chỗ gán nhầm (mỗi công trình có `structureName`, mẫu `.nbt` và đăng ký riêng, mẫu khác nhau về khối). GameTest mới kiểm tra 10 công trình Villager: mẫu tải được, bộ khối không trùng nhau, và `createBuildingPlacement` giữ đúng công trình. Nếu GameTest xanh mà trong game vẫn sai thì nguyên nhân nằm ở phía client / sandbox, cần thêm mô tả hoặc ảnh chụp.
