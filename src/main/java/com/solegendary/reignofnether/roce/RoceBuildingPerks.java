@@ -95,14 +95,12 @@ public final class RoceBuildingPerks {
         if (victim instanceof Unit vu && vu.getOwnerName().equals(source.getOwnerName())) return;
         float mult = brewMultiplier(source.getOwnerName());
         if (mult <= 1f) return;
-        boost(victim, added, mult);
+        boost(added, mult); // the event fires before the effect is applied, so changing the incoming instance is enough
     }
 
-    /** lengthen the active instance of the effect by mult (MobEffectInstance.update keeps the longer duration) */
-    public static void boost(LivingEntity victim, MobEffectInstance added, float mult) {
-        MobEffectInstance active = victim.getEffect(added.getEffect());
-        if (active == null) return;
-        active.update(new MobEffectInstance(active.getEffect(), Math.round(active.getDuration() * mult), active.getAmplifier(),
-                active.isAmbient(), active.isVisible(), active.showIcon()));
+    /** lengthen an effect instance by mult (MobEffectInstance.update keeps the longer duration at equal amplifier) */
+    public static void boost(MobEffectInstance effect, float mult) {
+        effect.update(new MobEffectInstance(effect.getEffect(), Math.round(effect.getDuration() * mult), effect.getAmplifier(),
+                effect.isAmbient(), effect.isVisible(), effect.showIcon()));
     }
 }

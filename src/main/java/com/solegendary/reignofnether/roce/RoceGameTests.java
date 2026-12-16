@@ -153,7 +153,7 @@ public class RoceGameTests {
     }
 
     /** Horde Phantom shoots a Militia of another owner from range and hurts it without being hit by it (the Militia cannot reach it). */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "roce_phantom", timeoutTicks = 900)
     public static void phantomShootsFromTheAir(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -244,7 +244,7 @@ public class RoceGameTests {
     }
 
     /** A Lava Tank (Nether) burns and hurts a Militia of another owner in front of it with its flame cone. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 600)
+    @GameTest(template = "empty", batch = "roce_lava", timeoutTicks = 600)
     public static void lavaTankBurnsFoe(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -258,7 +258,7 @@ public class RoceGameTests {
     }
 
     /** A Corpse Wagon (Horde) shells a Militia of another owner from range and hurts it. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "roce_wagon", timeoutTicks = 900)
     public static void corpseWagonShellsFoe(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
