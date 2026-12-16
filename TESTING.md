@@ -4339,3 +4339,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Icon trùng trong cùng một phe, đã tách: Villager Stable (yên ngựa, thay cho khối rơm trùng Wheat Farm), War Workshop (dispenser, trùng Blacksmith), Guard Tower (gạch đỏ, trùng Watchtower); Illager Woodland Mansion (gỗ sồi đen đã bóc vỏ, trùng War Camp); The Horde Brew Station (chai thuỷ tinh, gần giống Laboratory). Icon trùng giữa các phe khác nhau (vd Blacksmith / Forge Tent) giữ nguyên vì không xuất hiện cùng menu.
 - Tên: Scout Dog (ID `scout_dog_unit`) hiển thị "Wolf" → "Scout Dog"; Villager Llama (ID `villager_llama_unit`) hiển thị "Llama" → "Villager Llama". Đã đối chiếu mọi entity mới với file lang: không thiếu khoá nào của đơn vị.
 - Chưa chơi thử; nếu còn công trình/đơn vị nào sai thì cho mình tên cụ thể.
+
+## ron-core — Bỏ Fortified Outpost, lấp lỗ thang Outpost (Illager)
+- Fortified Outpost (Illager) bị gỡ khỏi menu xây dựng của phe (bỏ dòng đăng ký trong `Factions.java`). Class, ID và chi phí giữ lại để save cũ vẫn đọc được. JUnit `illagerBuildMenuHasTheOldModBuildings` cập nhật danh sách menu (không còn FORTIFIED_OUTPOST).
+- Outpost (Illager): khối thang ở tâm sàn trên cùng (`roce_watch_tower_nomad`, ô 2,9,2) đổi thành ván spruce, hết lỗ; thang bên trong thân tháp (tầng 1–8) giữ nguyên. Đã sửa cả hai bản `assets` và `data`. Điểm vào/ra garrison không đổi. Chưa chơi thử.
+- Skin villager trong `minecraft-villager.zip`: mesh là villager vanilla và skin gần như trùng `villager_unit.png` hiện tại (mặt giống hệt), nên chưa áp vì không thay đổi gì đáng kể.
