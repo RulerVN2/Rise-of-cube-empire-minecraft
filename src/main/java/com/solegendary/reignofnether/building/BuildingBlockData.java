@@ -40,9 +40,32 @@ public class BuildingBlockData {
         // ROCE structures from the old mod carry an underground foundation row at y=-1 (a patch of cobblestone / coarse dirt meant to
         // replace the ground). Placed with RoN's +1 offset that row lands IN the ground, so the placement check saw it clipping into the
         // grass ("ground not flat" on perfectly flat ground). Drop it: the building then rests on the ground like every RoN building.
-        if (structureName.startsWith("roce_"))
+        if (structureName.startsWith("roce_")) {
             blocks.removeIf(b -> b.getBlockPos().getY() < 0);
+            fillCentreHole(structureName, nbt, blocks);
+        }
         return blocks;
+    }
+
+    /** The old mod kept a "core" marker block in the middle of the floor; the import turned it into air, leaving a one-block hole
+     *  surrounded by floor. Fill it with the floor block around it (centre of the ground layer only; portals keep their own centre). */
+    private static void fillCentreHole(String structureName, CompoundTag nbt, ArrayList<BuildingBlock> blocks) {
+        if (structureName.contains("portal") || nbt == null || !nbt.contains("size")) return;
+        ListTag size = nbt.getList("size", 3);
+        BlockPos centre = new BlockPos(size.getInt(0) / 2, 0, size.getInt(2) / 2);
+        Map<BlockPos, BlockState> at = new java.util.HashMap<>();
+        for (BuildingBlock b : blocks) if (b.getBlockPos().getY() == 0) at.put(b.getBlockPos(), b.getBlockState());
+        BlockState here = at.get(centre);
+        if (here != null && !here.isAir()) return;
+        Map<BlockState, Integer> votes = new java.util.HashMap<>();
+        for (BlockPos n : new BlockPos[]{centre.east(), centre.west(), centre.north(), centre.south()}) {
+            BlockState st = at.get(n);
+            if (st == null || st.isAir() || !st.isSolid()) return;     // not an enclosed hole in a solid floor
+            votes.merge(st, 1, Integer::sum);
+        }
+        BlockState fill = java.util.Collections.max(votes.entrySet(), Map.Entry.comparingByValue()).getKey();
+        blocks.removeIf(b -> b.getBlockPos().equals(centre));
+        blocks.add(new BuildingBlock(centre, fill, null));
     }
 
     public static ArrayList<BuildingBlock> getBuildingBlocksFromNbt(CompoundTag nbt) {

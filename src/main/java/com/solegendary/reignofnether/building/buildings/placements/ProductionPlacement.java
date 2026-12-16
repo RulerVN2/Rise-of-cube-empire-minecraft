@@ -138,6 +138,17 @@ public class ProductionPlacement extends BuildingPlacement {
         return building.getDefaultOutdoorSpawnPoint(getMinCorner(blocks), this);
     }
 
+    private static final java.util.Set<String> ROCE_OUTDOOR_UNITS = java.util.Set.of(
+            "swordman_unit", "ashigaru_unit", "knight_unit", "field_medic_unit", "rocket_soldier_unit", "wizard_unit", "boomhand_gunner_unit",
+            "bombard_cannon_unit", "gyrodyne_unit", "slave_unit", "mounted_crossbowman_unit", "camel_rider_unit", "nordic_troops_unit",
+            "war_bear_unit", "mounted_catapult_unit", "airship_unit", "zombie_brute_unit", "cave_spider_unit", "stray_goat_unit",
+            "bonecrack_crawler_unit", "flittermass_swarm_unit", "corpse_wagon_unit", "phantom_unit", "gilded_tusker_unit", "lava_tank_unit");
+
+    private static boolean isRoceOutdoorUnit(EntityType<?> type) {
+        net.minecraft.resources.ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(type);
+        return key != null && ROCE_OUTDOOR_UNITS.contains(key.getPath());
+    }
+
     public Entity produceUnit(ServerLevel level, EntityType<? extends Unit> entityType, String ownerName, boolean spawnIndoors) {
         return produceUnit(level, entityType, ownerName, spawnIndoors, new Vec3i(0,0,0));
     }
@@ -145,6 +156,7 @@ public class ProductionPlacement extends BuildingPlacement {
     public Entity produceUnit(ServerLevel level, EntityType<? extends Unit> entityType, String ownerName, boolean spawnIndoors, Vec3i spawnOffset) {
         ProductionBuilding building = (ProductionBuilding) getBuilding();
         BlockPos spawnPoint;
+        if (spawnIndoors && isRoceOutdoorUnit(entityType)) spawnIndoors = false;   // new ROCE units spawn beside the building, never stuck inside it
         if (spawnIndoors) {
             spawnPoint = getIndoorSpawnPoint(level);
         }
