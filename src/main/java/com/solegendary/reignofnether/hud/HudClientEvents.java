@@ -196,6 +196,34 @@ public class HudClientEvents {
                         break;
     }
 
+    private static final java.util.Map<String, String> HEAD_ALIAS = java.util.Map.of(
+            "ashigaru", "roce_musketeer", "bombard_cannon", "roce_cannon", "camel_rider", "vindicator",
+            "cave_spider", "poison_spider", "raider", "vindicator", "villager_llama", "llama", "gyrodyne", "roce_gyrodyne");
+    private static final java.util.Map<String, String> headPathCache = new java.util.HashMap<>();
+
+    /** Icon of a unit in the multi-select list: the vanilla-style "mobheads/<name>.png" if it exists, else the ROCE icon
+     *  ("roce_<name>.png" or an alias), so the new units never show the purple missing-texture square. */
+    public static String unitHeadPath(String unitName, boolean half) {
+        String key = unitName + (half ? "#h" : "");
+        String cached = headPathCache.get(key);
+        if (cached != null) return cached;
+        java.util.List<String> candidates = new java.util.ArrayList<>();
+        if (half) candidates.add(unitName + "_half");
+        candidates.add(unitName);
+        candidates.add("roce_" + unitName);
+        if (HEAD_ALIAS.containsKey(unitName)) candidates.add(HEAD_ALIAS.get(unitName));
+        String found = "textures/mobheads/" + unitName + ".png";
+        for (String c : candidates) {
+            String path = "textures/mobheads/" + c + ".png";
+            if (MC.getResourceManager().getResource(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, path)).isPresent()) {
+                found = path;
+                break;
+            }
+        }
+        headPathCache.put(key, found);
+        return found;
+    }
+
     // not to be used for resource paths
     public static String getModifiedEntityName(LivingEntity entity) {
         if (entity == null)
@@ -783,9 +811,9 @@ public class HudClientEvents {
                 String buttonImagePath;
 
                 if (unit.isVehicle()) {
-                    buttonImagePath = "textures/mobheads/" + unitName + "_half.png";
+                    buttonImagePath = unitHeadPath(unitName, true);
                 } else {
-                    buttonImagePath = "textures/mobheads/" + unitName + ".png";
+                    buttonImagePath = unitHeadPath(unitName, false);
                 }
 
                 Button button = new ButtonBuilder(unitName)
@@ -811,7 +839,7 @@ public class HudClientEvents {
                 if (unit.isVehicle() && unit instanceof Unit) {
                     String passengerName = MiscUtil.getEntityIconName(unit.getFirstPassenger());
                     button.bgIconResource = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID,
-                        "textures/mobheads/" + passengerName + ".png"
+                        unitHeadPath(passengerName, false)
                     );
                 }
                 unitButtons.add(button);

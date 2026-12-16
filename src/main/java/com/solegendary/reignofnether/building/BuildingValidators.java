@@ -100,6 +100,9 @@ public class BuildingValidators {
         }
         com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[GroundDebug] {} {} rot={} origin={} minY={} client={} -> {}:{}",
                 building.name, why, rotation, originPos.toShortString(), minPos.getY(), level.isClientSide(), why, sb);
+        if (level.isClientSide() && net.minecraft.client.Minecraft.getInstance().player != null)
+            net.minecraft.client.Minecraft.getInstance().player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "[GroundDebug] " + building.name + " " + why + " minY=" + minPos.getY() + sb));
     }
 
     // disallow any building block from clipping into any other existing blocks

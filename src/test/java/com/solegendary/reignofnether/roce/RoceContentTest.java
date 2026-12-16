@@ -206,6 +206,18 @@ public class RoceContentTest {
     // ---------------- Illager (ROCE) ----------------
 
     @Test
+    void villagerArmourV3TexturesAndIconsExist() {
+        Path tex = Path.of("src/main/resources/assets/reignofnether/textures");
+        for (String u : new String[]{"swordman", "musketeer", "knight", "field_medic"})
+            for (String c : new String[]{"", "_red", "_green", "_purple"}) {
+                assertTrue(java.nio.file.Files.exists(tex.resolve("entities/roce/oath_" + u + c + ".png")), "missing oath_" + u + c);
+            }
+        for (String n : new String[]{"swordman", "musketeer", "knight", "field_medic", "wizard", "boomhand_gunner", "rocket_soldier", "slave",
+                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne"})
+            assertTrue(java.nio.file.Files.exists(tex.resolve("mobheads/roce_" + n + ".png")), "missing icon roce_" + n);
+    }
+
+    @Test
     void illagerBuildMenuHasTheOldModBuildings() throws IOException {
         String f = read(JAVA.resolve("faction/Factions.java"));
         Matcher m = Pattern.compile("register(?:Start)?Buildings?\\(ILLAGERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);

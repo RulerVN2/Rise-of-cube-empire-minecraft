@@ -31,6 +31,8 @@ public class VillagerUnitModel<T extends AbstractIllager> extends HumanoidModel<
 
     public ModelPart jacket = this.body.getChild("jacket");
     public ModelPart crossedArms;
+    /** ROCE armour V3: non-zero = only the (villager) head is drawn by this model; the armour body is drawn by RoceOathLayer. */
+    public int oathRole = 0;
 
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_unit_layer"), "main");
 
@@ -135,7 +137,18 @@ public class VillagerUnitModel<T extends AbstractIllager> extends HumanoidModel<
     }
 
     @Override
+    public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer vc, int light, int overlay,
+                               float r, float g, float b, float a) {
+        if (oathRole != 0) {
+            this.head.render(pose, vc, light, overlay, r, g, b, a);
+            return;
+        }
+        super.renderToBuffer(pose, vc, light, overlay, r, g, b, a);
+    }
+
+    @Override
     public void setupAnim(T entity, float p_102929_, float p_102930_, float p_102931_, float p_102932_, float p_102933_) {
+        this.oathRole = com.solegendary.reignofnether.unit.modelling.renderers.RoceOath.role(entity);
 
         if (this.riding) {
             if (rightArm.visible) {

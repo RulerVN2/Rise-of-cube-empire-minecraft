@@ -34,9 +34,11 @@ public class VillagerUnitRenderer extends AbstractVillagerUnitRenderer<AbstractI
             }
         });
         this.addLayer(new VillagerUnitProfessionLayer(this, context.getResourceManager(), "villager"));
+        this.addLayer(new RoceOathLayer<>(this));
     }
 
     public ResourceLocation getTextureLocation(AbstractIllager p_116324_) {
+        if (RoceOath.role(p_116324_) != 0) return VILLAGER_UNIT;   // armour V3: the head keeps the villager face
         ResourceLocation knight = RoceKnightSkins.skinFor(p_116324_);
         if (knight != null) return knight;
         return VILLAGER_UNIT;
