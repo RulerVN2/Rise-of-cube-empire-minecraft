@@ -26,3 +26,6 @@ RoN đã có sẵn lớp cho: piglin (grunt, headhunter, marksman, brute, hoglin
 Cần viết mới theo khung `Unit` / goal của RoN (đơn vị riêng của người dùng, không có trong RoN): raider, llama, camel_rider, mounted_crossbowman, knight, ashigaru, rocket_soldier, swordman, axeman, field_medic, elf_warden, elf_ranger, wolf, gyrodyne, airship, stray_goat, wizard, marauder, phantom, zoglin, silverfish, baby_hoglin, witherborn, boomhand_gunner, bonecrack_crawler, flittermass_swarm, zombie_brute, gilded_tusker, lava_tank, nordic_troops, war_bear, battering_ram, mounted_catapult, bombard_cannon, corpse_wagon.
 Phe Illager = phe thứ 4 đăng ký qua `Factions.register` (xem `faction/New Faction.md`), cần đơn vị thợ riêng (Slave) và công trình riêng.
 Thứ tự: (a) khung phe Illager + thợ, (b) nhóm đơn vị bộ binh, (c) kỵ binh/thú, (d) công thành, (e) hiệu ứng, âm thanh, model.
+
+## Cập nhật 2026-12-16
+Giai đoạn 4 xong cho Villager và Illager (đơn vị, công trình, 32 công nghệ). Giữ lương thực (3 tài nguyên) theo quyết định của người dùng, thay cho "chỉ vàng + gỗ". Còn Horde, Nether, tường/cổng, lobby/bản đồ/AI. Chi tiết và quy tắc: `docs/HANDOFF_RON_CORE.md`.

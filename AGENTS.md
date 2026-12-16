@@ -1,5 +1,7 @@
 # AGENTS.md — quy tắc làm việc cho AI / người đóng góp
 
+> **Đang làm trên nhánh `ron-core`?** Đọc `docs/HANDOFF_RON_CORE.md` trước. Với `ron-core` file đó được ưu tiên khi mâu thuẫn (giữ lương thực + gỗ + vàng, mod id `reignofnether`, có phe Illager, có thể chạy Gradle cục bộ). Phần dưới chủ yếu nói về nhánh `main`.
+
 Dự án: Forge 1.20.1 mod "Rise of Cubic Empire" (mod id `aoe2`, hiển thị "RoN - ROCE"). Bản mở rộng không chính thức lấy cảm hứng từ Reign of Nether (RoN, GPL-3.0). Repo theo GPL-3.0.
 
 ## Ngôn ngữ và cách viết
