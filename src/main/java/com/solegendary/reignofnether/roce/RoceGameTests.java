@@ -252,7 +252,9 @@ public class RoceGameTests {
         MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 12)), "lava_test_b");
         h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) tank).getTargetGoal().setTarget(foe));
         h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
-                "Militia unhurt (" + foe.getHealth() + "), tank at " + tank.blockPosition() + " dist " + tank.distanceTo(foe)));
+                "Militia unhurt (" + foe.getHealth() + "), tank at " + tank.blockPosition() + " dist " + tank.distanceTo(foe) + " tank hp "
+                        + ((net.minecraft.world.entity.LivingEntity) tank).getHealth() + " target " + ((com.solegendary.reignofnether.unit.interfaces.Unit) tank).getTargetGoal().getTarget()
+                        + " foe at " + foe.blockPosition()));
     }
 
     /** A Corpse Wagon (Horde) shells a Militia of another owner from range and hurts it. */
@@ -264,7 +266,9 @@ public class RoceGameTests {
         MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(18, 0, 12)), "wagon_test_b");
         h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) wagon).getTargetGoal().setTarget(foe));
         h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
-                "Militia unhurt (" + foe.getHealth() + "), wagon at " + wagon.blockPosition() + " dist " + wagon.distanceTo(foe)));
+                "Militia unhurt (" + foe.getHealth() + "), wagon at " + wagon.blockPosition() + " dist " + wagon.distanceTo(foe) + " wagon hp "
+                        + ((net.minecraft.world.entity.LivingEntity) wagon).getHealth() + " target " + ((com.solegendary.reignofnether.unit.interfaces.Unit) wagon).getTargetGoal().getTarget()
+                        + " foe at " + foe.blockPosition()));
     }
 
     /** Plague Cloud: once researched, a cloud poisons enemy living units standing in it (and none without the research). */
@@ -352,7 +356,9 @@ public class RoceGameTests {
         var brew = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.BREW_STATION, h.absolutePos(new BlockPos(60, 0, 6)), "brew_a");
         try {
             victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
-            h.assertTrue(victim.getEffect(poison).getDuration() == 110, "poison " + victim.getEffect(poison).getDuration() + " with a Brew Station, expected 110");
+            h.assertTrue(victim.getEffect(poison).getDuration() == 110, "poison " + victim.getEffect(poison).getDuration() + " with a Brew Station, expected 110 (zombie faction "
+                    + com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) zombie).getName() + ", owner '"
+                    + ((com.solegendary.reignofnether.unit.interfaces.Unit) zombie).getOwnerName() + "', brew " + RoceBuildingPerks.brewMultiplier("brew_a") + ")");
             victim.removeEffect(poison);
             victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 0), zombie);
             h.assertTrue(victim.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED).getDuration() == 100, "a helpful effect was lengthened");
