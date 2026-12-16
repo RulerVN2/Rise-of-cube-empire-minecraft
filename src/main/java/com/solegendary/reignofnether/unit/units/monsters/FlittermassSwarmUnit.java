@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Stronghold, max 2): Flittermass Swarm (old mod, Blockbench model). RoN Spider logic: fast bites, each hit heals the swarm (Siphon). */
 public class FlittermassSwarmUnit extends SpiderUnit {
+    private int lastSwarm = -1000;
     final static public float attackDamage = 2.4f, attacksPerSecond = 1.25f, maxHealth = 45f, armorValue = 2f, movementSpeed = 0.24f;
 
     public FlittermassSwarmUnit(EntityType<? extends Spider> entityType, Level level) { super(entityType, level); }
@@ -44,6 +45,13 @@ public class FlittermassSwarmUnit extends SpiderUnit {
     public boolean doHurtTarget(@NotNull Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit) heal(attackDamage * 0.5f);
+        // Bat Swarm (old mod): every 30 seconds the biting swarm withers all enemies within 4 blocks for 4 seconds
+        if (hit && !level().isClientSide() && tickCount - lastSwarm >= 600) {
+            lastSwarm = tickCount;
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.0),
+                    x -> x != this && x.isAlive() && !isAlliedTo(x) && x instanceof Unit u && !u.getOwnerName().equals(getOwnerName())))
+                e.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0), this);
+        }
         return hit;
     }
 }

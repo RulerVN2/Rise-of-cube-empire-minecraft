@@ -37,7 +37,7 @@ public class BlightForge extends ProductionBuilding {
         this.maxHealth = 200.0d;
         this.startingBlockTypes.add(Blocks.DEEPSLATE_BRICKS);
         this.startingBlockTypes.add(Blocks.MOSSY_STONE_BRICKS);
-        this.startingBlockTypes.add(Blocks.STONE_BRICK_STAIRS);
+        this.startingBlockTypes.add(Blocks.DEEPSLATE_BRICK_STAIRS);
         this.productions.add(ProductionItems.CORPSE_WAGON, Keybindings.abilitySlot1);
     }
 

@@ -34,10 +34,10 @@ U = [
          tip1='A Stray on a goat: faster and sturdier, shoots slowing arrows from range 20.', tip2='Light armour; keep it behind the line.'),
     dict(cls='BonecrackCrawler', id='bonecrack_crawler', name='Bonecrack Crawler', pkg=HM, fac='MONSTERS', fname='The Horde', food=40, wood=50, gold=85, sec=32, pop=3, limit=4,
          size='1.4F, 1.0F', icon='textures/mobheads/spider.png', rend=bb('bonecrack_crawler', 'CREATURE', 1.0),
-         tip1='Fast bone-armoured flanker with a heavy bite.', tip2='Limited to 4 at a time.'),
+         tip1='Fast flanker with a heavy bite; its Scream slows nearby enemies.', tip2='Limited to 4 at a time.'),
     dict(cls='FlittermassSwarm', id='flittermass_swarm', name='Flittermass Swarm', pkg=HM, fac='MONSTERS', fname='The Horde', food=35, wood=60, gold=80, sec=40, pop=4, limit=2,
          size='1.2F, 1.4F', icon='textures/mobheads/bat.png', rend=bb('flittermass_swarm', 'CREATURE', 0.9),
-         tip1='A swarm of bats: fast bites that heal the swarm.', tip2='Limited to 2 at a time.'),
+         tip1='A swarm of bats: fast bites that heal it; Bat Swarm withers nearby enemies.', tip2='Limited to 2 at a time.'),
     dict(cls='CorpseWagon', id='corpse_wagon', name='Corpse Wagon', pkg=HM, fac='MONSTERS', fname='The Horde', food=0, wood=70, gold=100, sec=40, pop=3,
          size='1.5F, 1.5F', icon='textures/mobheads/roce_mounted_catapult.png', rend=bb('mounted_catapult', 'CATAPULT', 1.3, '1.5F'),
          tip1='Siege cart that flings rotting corpses from range 22 at units and buildings.', tip2='Slow and fragile; protect it.'),
@@ -46,7 +46,7 @@ U = [
          tip1='Ballista on a tusker: fast direct bolts from range 26 at units and buildings.', tip2='Slow and fragile; protect it.'),
     dict(cls='LavaTank', id='lava_tank', name='Lava Tank', pkg=NP, fac='PIGLINS', fname='Nether', food=0, wood=110, gold=170, sec=55, pop=4,
          size='1.8F, 1.8F', icon='textures/mobheads/magma_cube.png', rend=bb('lava_tank', 'STATIC', 1.5),
-         tip1='Flame tank: a short-range stream of fire (range 6) that sets targets and buildings alight.', tip2='Strong armour; weak against ranged units.'),
+         tip1='Flame tank: a cone of fire (range 6) that burns every enemy unit in front of it, and sets buildings alight.', tip2='Strong armour; weak against ranged units.'),
 ]
 
 def up(cls):

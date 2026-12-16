@@ -344,6 +344,12 @@ public class RoceContentTest {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }
+        for (Object[] sz : new Object[][]{{"roce_mill_horde", 5, 7, 9}, {"roce_siege_workshop_horde", 8, 9, 7}})
+            for (String root : new String[]{"assets", "data"})
+                try (InputStream in = Files.newInputStream(RES.resolve(root + "/reignofnether/structures/" + sz[0] + ".nbt"))) {
+                    var size = NbtIo.readCompressed(in).getList("size", 3);
+                    if (size.getInt(0) != (int) sz[1] || size.getInt(1) != (int) sz[2] || size.getInt(2) != (int) sz[3]) problems.add(root + " " + sz[0] + " is not the new Horde design " + size);
+                }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
 }

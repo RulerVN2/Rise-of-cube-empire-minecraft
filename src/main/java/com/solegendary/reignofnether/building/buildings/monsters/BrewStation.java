@@ -35,9 +35,9 @@ public class BrewStation extends ProductionBuilding {
         this.portraitBlock = Blocks.BREWING_STAND;
         this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/brewing_stand.png");
         this.maxHealth = 200.0d;
-        this.startingBlockTypes.add(Blocks.ROOTED_DIRT);
-        this.startingBlockTypes.add(Blocks.SPRUCE_STAIRS);
-        this.startingBlockTypes.add(Blocks.JUNGLE_SLAB);
+        this.startingBlockTypes.add(Blocks.MOSSY_STONE_BRICKS);
+        this.startingBlockTypes.add(Blocks.STONE_BRICK_STAIRS);
+        this.startingBlockTypes.add(Blocks.SPRUCE_PLANKS);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

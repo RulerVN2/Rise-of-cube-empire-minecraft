@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Stronghold, max 4): Bonecrack Crawler (old mod, Blockbench model). RoN Spider logic: a fast, hard-hitting flanker. */
 public class BonecrackCrawlerUnit extends SpiderUnit {
+    private int lastScream = -1000;
     final static public float attackDamage = 4.2f, attacksPerSecond = 0.909f, maxHealth = 34f, armorValue = 0f, movementSpeed = 0.35f;
 
     public BonecrackCrawlerUnit(EntityType<? extends Spider> entityType, Level level) { super(entityType, level); }
@@ -36,6 +37,20 @@ public class BonecrackCrawlerUnit extends SpiderUnit {
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), 0)
                 .add(AttributeRegistrar.MAGIC_DAMAGE_RESIST.get(), 0)
                 .add(AttributeRegistrar.WORKER_DAMAGE_BONUS.get(), 0.5);
+    }
+
+    /** Scream (old mod): when it bites, enemies within 6 blocks are slowed for 3 seconds (every 20 seconds). */
+    @Override
+    public boolean doHurtTarget(@NotNull Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && !level().isClientSide() && tickCount - lastScream >= 400) {
+            lastScream = tickCount;
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0),
+                    x -> x != this && x.isAlive() && !isAlliedTo(x) && x instanceof Unit u && !u.getOwnerName().equals(getOwnerName())))
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), this);
+            this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.0F, 1.2F);
+        }
+        return hit;
     }
 
     @Override public ResourceCost getCost() { return ResourceCosts.BONECRACK_CRAWLER; }

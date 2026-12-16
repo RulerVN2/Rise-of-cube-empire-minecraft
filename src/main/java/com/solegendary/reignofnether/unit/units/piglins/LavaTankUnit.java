@@ -41,10 +41,30 @@ public class LavaTankUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
     @Override public ResourceCost getCost() { return ResourceCosts.LAVA_TANK; }
     @Override public float getBuildingDamage() { return attackDamage; }
 
+    private boolean isFoe(LivingEntity e) {
+        if (e == this || !e.isAlive() || isAlliedTo(e)) return false;
+        return e instanceof Unit u && !u.getOwnerName().equals(getOwnerName());
+    }
+
+    /** the old mod's flame cone: every enemy unit within 6 blocks in front (a ~45 degree half-angle) is hurt and set alight */
     @Override
     public void performUnitRangedAttack(LivingEntity target, float velocity) {
-        shoot(target.getX(), target.getY(0.4), target.getZ());
-        if (!level().isClientSide() && target instanceof Unit unit)
+        if (level().isClientSide()) return;
+        net.minecraft.world.phys.Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1);
+        dir = dir.lengthSqr() < 1.0E-6 ? new net.minecraft.world.phys.Vec3(0, 0, 1) : dir.normalize();
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(attackRange + 1, 2, attackRange + 1), this::isFoe)) {
+            net.minecraft.world.phys.Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
+            double d = to.length();
+            if (d > attackRange + e.getBbWidth() * 0.5 || (d > 1.5 && to.normalize().dot(dir) < 0.7)) continue;
+            e.invulnerableTime = 0;
+            if (e.hurt(damageSources().mobAttack(this), attackDamage)) e.setSecondsOnFire(3);
+        }
+        this.playSound(SoundEvents.BLAZE_SHOOT, 0.8F, 0.8F);
+        this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        if (level() instanceof ServerLevel sl)
+            for (int i = 1; i <= 5; i++)
+                sl.sendParticles(ParticleTypes.FLAME, getX() + dir.x * i, getY() + 1.0, getZ() + dir.z * i, 3, 0.25, 0.2, 0.25, 0.02);
+        if (target instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 

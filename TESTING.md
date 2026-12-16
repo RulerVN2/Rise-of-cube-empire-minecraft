@@ -4224,3 +4224,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Chưa làm: Phantom (đơn vị bay đánh cận chiến, cần thân bay mới), kỹ năng Scream của Bonecrack Crawler, Bat Swarm của Flittermass Swarm, tầm nón lửa đúng nghĩa của Lava Tank (hiện bắn đạn lửa tầm 6).
 - Horde, 3 công trình mới (schematic của mod cũ): Brew Station (cần Mausoleum; chưa có nghiên cứu), Bone Pit (cần Graveyard; Serrated Bones, Bone Plating, Bone Arrowheads), Blight Forge (cần Graveyard; Corpse Wagon). Hiệu ứng ba công nghệ ở `RoceTech`.
 - Test `hordeAndNetherNewUnitsAndBuildingsFromTheOldMod`. Chưa chơi thử trong game.
+
+## ron-core — The Horde (bước 3)
+- Thay mẫu hai công trình của The Horde bằng bản mới của người dùng (Horde_Forge_Brew.zip): Brew Station (5×7×9) và Blight Forge (8×9×7), `.nbt` cả `assets/` lẫn `data/`; ảnh xem trước `docs/Horde_Views.jpg`. Test kiểm kích thước.
+- Lava Tank: bắn nón lửa tầm 6 (trúng mọi đơn vị địch phía trước, đốt 3 giây); công trình vẫn bị đạn lửa.
+- Bonecrack Crawler: Scream (cắn trúng thì làm chậm địch trong 6 block, 20 giây một lần). Flittermass Swarm: Bat Swarm (cắn trúng thì làm héo địch trong 4 block, 30 giây một lần).
+- Chưa làm: Phantom, Crypt, Witch Hut của Horde (cần thân bay riêng); Swamp Nest của mod cũ chính là Slime Pit / Spider Lair đã có của RoN.
