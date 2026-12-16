@@ -35,6 +35,22 @@ public class RoceShell extends ThrowableItemProjectile {
         this.radius = radius;
     }
 
+    /** slope (rise per flat block) of the lower arc that makes a shell fired at {@code speed} land dy higher and flat blocks away
+     *  (same drag 0.99 and gravity 0.04 as this projectile); falls back to 45 degrees when the target is out of reach. */
+    public static double launchSlope(double flat, double dy, double speed, double gravity) {
+        for (double slope = 0.0; slope <= 1.0; slope += 0.01) {
+            double len = Math.sqrt(1 + slope * slope);
+            double vx = speed / len, vy = speed * slope / len, x = 0, y = 0;
+            for (int t = 0; t < 200; t++) {
+                x += vx; y += vy;
+                vx *= 0.99; vy = vy * 0.99 - gravity;
+                if (x >= flat) break;
+            }
+            if (x >= flat && y >= dy) return slope;
+        }
+        return 1.0;
+    }
+
     @Override
     protected Item getDefaultItem() { return ItemRegistrar.CANNONBALL.get(); }
 

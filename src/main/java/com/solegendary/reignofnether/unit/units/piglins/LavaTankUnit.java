@@ -42,8 +42,9 @@ public class LavaTankUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
     @Override public float getBuildingDamage() { return attackDamage; }
 
     private boolean isFoe(LivingEntity e) {
-        if (e == this || !e.isAlive() || isAlliedTo(e)) return false;
-        return e instanceof Unit u && !u.getOwnerName().equals(getOwnerName());
+        // not isAlliedTo(): this body is an illager, and AbstractIllager.isAlliedTo treats every teamless illager (the Militia too) as an ally
+        if (e == this || !e.isAlive() || !(e instanceof Unit)) return false;
+        return com.solegendary.reignofnether.unit.UnitServerEvents.getUnitToEntityRelationship(this, e) == com.solegendary.reignofnether.unit.Relationship.HOSTILE;
     }
 
     /** the old mod's flame cone: every enemy unit within 6 blocks in front (a ~45 degree half-angle) is hurt and set alight */
