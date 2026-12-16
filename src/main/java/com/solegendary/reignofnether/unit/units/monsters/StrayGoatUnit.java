@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Graveyard): Stray Goat (old mod, Blockbench model). RoN Stray logic (slowing arrows): a faster, sturdier, longer-range Stray. */
 public class StrayGoatUnit extends StrayUnit {
-    final static public float attackDamage = 1.8f, attacksPerSecond = 0.714f, maxHealth = 20f, armorValue = 2f, movementSpeed = 0.33f, attackRange = 20f, aggroRange = 20f;
+    final static public float attackDamage = 2.4f, attacksPerSecond = 0.714f, maxHealth = 20f, armorValue = 2f, movementSpeed = 0.33f, attackRange = 20f, aggroRange = 20f;
 
     public StrayGoatUnit(EntityType<? extends Stray> entityType, Level level) { super(entityType, level); }
 

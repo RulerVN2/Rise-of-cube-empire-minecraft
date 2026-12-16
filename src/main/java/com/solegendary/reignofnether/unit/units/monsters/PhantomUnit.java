@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  *  flying move control, flying pathfinder that climbs over walls and roofs, melee units get extra reach against it).
  *  It cruises about 4 blocks above the ground, shoots from range 14, has no artificial immunity and does not burn in daylight. */
 public class PhantomUnit extends GyrodyneUnit {
-    final static public float attackDamage = 2.0f;
+    final static public float attackDamage = 2.6f;
     final static public float attacksPerSecond = 0.5f;
     final static public float maxHealth = 14.0f;
     final static public float armorValue = 0.0f;

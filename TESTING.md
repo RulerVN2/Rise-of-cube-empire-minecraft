@@ -4262,3 +4262,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Nâng tier Governor Center, Loot Market, Brew Station
 - Vì ba công trình giờ có hiệu ứng mạnh (tốc độ +15%, tiền phá công trình +15%, hiệu ứng xấu +10%) mà giá chỉ 75 gỗ + 75 vàng và mở ngay từ đầu, mở khóa chuyển sang tier 2: Governor Center (Villager) cần Barracks (trước là Town Center), Loot Market (Illager) cần War Camp (trước là Great Tent), Brew Station (The Horde) cần Graveyard (trước là Mausoleum). Giá, máu và hiệu ứng giữ nguyên; chỉ đổi điều kiện xây và tooltip. Chưa chơi thử: nhịp mở công trình có còn mượt không (Governor Center giữ nghiên cứu Drill Training cho Militia nên đi cùng Barracks là hợp lý).
+
+## ron-core — Cân bằng đợt 1 cho đơn vị ROCE (chỉ số nhỏ, có giới hạn)
+- So sức mạnh (sát thương/giây × máu ÷ tổng giá) của mọi đơn vị mới với mốc RoN (Zombie 0,96, Vindicator 1,86, Pillager 1,18, Ravager 3,6). Chỉ chỉnh các điểm lệch rõ, giữ nguyên giá, máu, tốc độ của phần còn lại.
+- Illager — War Bear: máu 220 → 200, giáp 10 → 6 (trước đó mạnh hơn Ravager khoảng 1,5 lần dù giá tương đương; vẫn là đơn vị tanker số 1 của phe).
+- The Horde — Cave Spider: sát thương 1,5 → 2,0. Stray Goat: 1,8 → 2,4. Phantom: 2,0 → 2,6 (cùng giá; trước đó cả ba yếu nhất bảng).
+- Villager — Rocket Soldier: sát thương 7,5 → 9. Boomhand Gunner: sát thương mỗi viên 2,3 → 3,0 (5 viên mỗi loạt, tổng 15 mỗi loạt; giá 320 mà trước đó chỉ gây ~11).
+- Nether (Gilded Tusker, Lava Tank), Knight, Swordman, Musketeer, Camel Rider, Nordic Troops, Mounted Catapult, Airship, Zombie Brute, Bonecrack Crawler, Flittermass Swarm, Corpse Wagon: giữ nguyên (nằm trong khoảng hợp lý so với giá).
+- Công trình: giá, máu, điều kiện mở khóa đã rà, không đổi (Brew Station / Loot Market / Governor Center vừa nâng tier ở mục trước).
+- Chưa chơi thử: đây là cân bằng theo bảng số, không phải theo trận thật; cần chơi vài trận để chỉnh tiếp.

@@ -36,7 +36,7 @@ public class BoomhandGunnerUnit extends RoceVillagerSoldier implements RoceSiege
 
     final static public float maxHealth = 42f;
     final static public float movementSpeed = 0.27f;
-    final static public float attackDamage = 2.3f;
+    final static public float attackDamage = 3.0f;
     final static public float attacksPerSecond = 0.222f;
     final static public float attackRange = 10f;
     final static public float armorValue = 8f;

@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Spider Lair): Cave Spider (old mod). RoN Spider logic, small and quick; every hit poisons for 3 seconds. */
 public class CaveSpiderUnit extends SpiderUnit {
-    final static public float attackDamage = 1.5f, attacksPerSecond = 0.909f, maxHealth = 17f, armorValue = 0f, movementSpeed = 0.33f;
+    final static public float attackDamage = 2.0f, attacksPerSecond = 0.909f, maxHealth = 17f, armorValue = 0f, movementSpeed = 0.33f;
 
     public CaveSpiderUnit(EntityType<? extends Spider> entityType, Level level) { super(entityType, level); }
 
