@@ -243,6 +243,13 @@ public class ItemRegistrar {
     public static final RegistryObject<Item> ROCKET_LAUNCHER = ITEMS.register("rocket_launcher", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WIZARD_STAFF = ITEMS.register("wizard_staff", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> HAND_BOMBARD = ITEMS.register("hand_bombard", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
+    // ROCE (old mod): melee weapons of the Nordic Troops and the Zombie Brute (iron axe stats, own models)
+    public static final RegistryObject<Item> NORDIC_BATTLEAXE = ITEMS.register("nordic_battleaxe", () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
+    public static final RegistryObject<Item> BRUTE_WARHAMMER = ITEMS.register("brute_warhammer", () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
+    public static final RegistryObject<Item> ZOMBIE_BRUTE_HELMET = ITEMS.register("zombie_brute_helmet", () -> new com.solegendary.reignofnether.roce.RoceArmor.Tinted(com.solegendary.reignofnether.roce.RoceArmor.Material.ZOMBIE_BRUTE, net.minecraft.world.item.ArmorItem.Type.HELMET));
+    public static final RegistryObject<Item> ZOMBIE_BRUTE_CHESTPLATE = ITEMS.register("zombie_brute_chestplate", () -> new com.solegendary.reignofnether.roce.RoceArmor.Tinted(com.solegendary.reignofnether.roce.RoceArmor.Material.ZOMBIE_BRUTE, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<Item> ZOMBIE_BRUTE_LEGGINGS = ITEMS.register("zombie_brute_leggings", () -> new com.solegendary.reignofnether.roce.RoceArmor.Tinted(com.solegendary.reignofnether.roce.RoceArmor.Material.ZOMBIE_BRUTE, net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<Item> ZOMBIE_BRUTE_BOOTS = ITEMS.register("zombie_brute_boots", () -> new com.solegendary.reignofnether.roce.RoceArmor.Tinted(com.solegendary.reignofnether.roce.RoceArmor.Material.ZOMBIE_BRUTE, net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final RegistryObject<Item> CANNONBALL = ITEMS.register("cannonball", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> HEART_MEDALLION = ITEMS.register("heart_medallion", () -> new FoilableItem(new Item.Properties()));

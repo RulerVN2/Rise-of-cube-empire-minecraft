@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reignofnether:item/zombie_brute_helmet",
+    "layer1": "reignofnether:item/zombie_brute_helmet_overlay"
+  }
+}

@@ -52,7 +52,7 @@ public class CamelRiderUnit extends VindicatorUnit {
     @Override
     public void setupEquipmentAndUpgradesServer() {
         if (hasAnyEnchant()) return;
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
     }
 
     @Override

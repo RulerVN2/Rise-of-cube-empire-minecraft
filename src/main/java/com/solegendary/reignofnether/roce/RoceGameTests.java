@@ -240,6 +240,29 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Gear and look of the new units follow the old mod: Camel Rider iron axe, Nordic Battleaxe, Brute Warhammer + heavy armour (still burns in sunlight), art skins on the Villager soldiers. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void oldModGearAndLook(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var camel = UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "gear_a");
+        h.assertTrue(camel.getMainHandItem().is(net.minecraft.world.item.Items.IRON_AXE), "Camel Rider holds " + camel.getMainHandItem());
+        var nordic = UnitServerEvents.spawnMob(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), lv, h.absolutePos(new BlockPos(7, 0, 4)), "gear_a");
+        h.assertTrue(nordic.getMainHandItem().is(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()), "Nordic Troops holds " + nordic.getMainHandItem());
+        var brute = (com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 4)), "gear_b");
+        h.assertTrue(brute.getMainHandItem().is(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get()), "Zombie Brute holds " + brute.getMainHandItem());
+        for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET})
+            h.assertTrue(brute.getItemBySlot(slot).getItem() instanceof com.solegendary.reignofnether.roce.RoceArmor.Tinted, "Zombie Brute has no heavy armour in " + slot);
+        h.assertTrue(brute.getSunlightEffect() == com.solegendary.reignofnether.unit.interfaces.Unit.SunlightEffect.FIRE, "helmeted Zombie Brute does not burn in the sun");
+        var med = UnitServerEvents.spawnMob(EntityRegistrar.FIELD_MEDIC_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 0, 4)), "gear_a");
+        var rocket = UnitServerEvents.spawnMob(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), lv, h.absolutePos(new BlockPos(16, 0, 4)), "gear_a");
+        var musk = UnitServerEvents.spawnMob(EntityRegistrar.ASHIGARU_UNIT.get(), lv, h.absolutePos(new BlockPos(19, 0, 4)), "gear_a");
+        for (var e : new net.minecraft.world.entity.Entity[]{med, rocket, musk})
+            h.assertTrue(com.solegendary.reignofnether.unit.modelling.renderers.RoceKnightSkins.skinFor(e) != null, e.getType() + " has no old-mod art skin");
+        h.succeed();
+    }
+
     /** Every Villager building loads its own structure (none falls back to the Governor Center's) and its placement keeps its own building. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void villagerBuildingsKeepTheirOwnStructure(GameTestHelper h) {

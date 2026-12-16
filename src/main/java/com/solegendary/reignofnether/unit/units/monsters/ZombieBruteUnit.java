@@ -46,4 +46,17 @@ public class ZombieBruteUnit extends ZombieUnit {
     }
 
     @Override public ResourceCost getCost() { return ResourceCosts.ZOMBIE_BRUTE; }
+
+    /** old mod: Brute Warhammer in hand and the Immersive "heavy" armour set; the helmet is only for looks, the sun still burns it like a plain Zombie. */
+    @Override
+    public void setupEquipmentAndUpgradesServer() {
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get()));
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_HELMET.get()));
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_CHESTPLATE.get()));
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_LEGGINGS.get()));
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_BOOTS.get()));
+    }
+
+    @Override
+    public SunlightEffect getSunlightEffect() { return SunlightEffect.FIRE; }
 }

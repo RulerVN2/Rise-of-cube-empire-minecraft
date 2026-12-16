@@ -44,7 +44,7 @@ public class NordicTroopsUnit extends VindicatorUnit {
     @Override
     public void setupEquipmentAndUpgradesServer() {
         if (hasAnyEnchant()) return;
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()));
         this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
     }
 
