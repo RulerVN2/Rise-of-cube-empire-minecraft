@@ -35,6 +35,7 @@ public class LootMarket extends ProductionBuilding {
         this.portraitBlock = Blocks.BARREL;
         this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/barrel_side.png");
         this.maxHealth = 200.0d;
+        this.canAcceptResources = true; // old mod Mill: workers drop off food here
         this.startingBlockTypes.add(Blocks.BARREL);
         this.startingBlockTypes.add(Blocks.SPRUCE_PLANKS);
         this.startingBlockTypes.add(Blocks.COBBLESTONE);

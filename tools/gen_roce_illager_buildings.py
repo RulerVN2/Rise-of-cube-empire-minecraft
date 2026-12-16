@@ -51,9 +51,9 @@ b(cls='SiegeCamp', id='siege_camp', bname='Siege Camp', display='Siege Camp', st
 b(cls='ForgeTent', id='forge_tent', bname='Forge Tent', display='Forge Tent', struct='roce_blacksmith_nomad', kind='prod',
   cost=(0, 100, 150, 0), hp=300, portrait='SMITHING_TABLE', icon='minecraft:textures/block/smithing_table_front.png',
   prods=['RESEARCH_ROCE_HONED_AXES', 'RESEARCH_ROCE_HIDE_ARMOR', 'RESEARCH_ROCE_BOLT_TIPS', 'RESEARCH_ROCE_BEAST_PLATING'], req=['WAR_CAMP'], tip1='The Illager forge, needed for the Woodland Mansion.', tip2='Requires a War Camp.')
-b(cls='LootMarket', id='loot_market', bname='Loot Market', display='Loot Market', struct='roce_mill_nomad', kind='prod',
+b(cls='LootMarket', id='loot_market', bname='Loot Market', display='Loot Market', struct='roce_mill_nomad', kind='prod', dropoff=True,
   cost=(0, 75, 75, 0), hp=200, portrait='BARREL', icon='minecraft:textures/block/barrel_side.png',
-  prods=[], req=['GREAT_TENT'], tip1='Where the Illagers trade their loot.', tip2='Requires a Great Tent.')
+  prods=[], req=['GREAT_TENT'], tip1='Where the Illagers trade their loot. Slaves drop off food and other resources here.', tip2='Requires a Great Tent.')
 b(cls='WoodlandMansion', id='woodland_mansion', bname='Woodland Mansion', display='Woodland Mansion', struct='roce_keep_nomad', kind='prod',
   cost=(0, 400, 300, 0), hp=800, portrait='DARK_OAK_PLANKS', icon='minecraft:textures/block/dark_oak_planks.png',
   prods=['NORDIC_TROOPS', 'RAVAGER', 'WAR_BEAR', 'RESEARCH_RAVAGER_CAVALRY'], req=['SHAMAN_HUT', 'WAR_CAMP', 'FORGE_TENT'],
@@ -124,6 +124,8 @@ def java(u):
     body.append('this.portraitBlock = Blocks.%s;' % u['portrait'])
     body.append('this.icon = %s;' % icon_rl(u['icon']))
     body.append('this.maxHealth = %.1fd;' % u['hp'])
+    if u.get('dropoff'):
+        body.append('this.canAcceptResources = true; // old mod Mill: workers drop off food here')
     if kind == 'capitol':
         body.append('this.buildTimeModifier = 0.328f; // like the Town Center: 60 s with 3 workers')
         body.append('this.canAcceptResources = true;')

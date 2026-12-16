@@ -350,7 +350,7 @@ public class RoceContentTest {
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }

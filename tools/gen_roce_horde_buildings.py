@@ -19,9 +19,9 @@ def b(**k):
 
 
 # kind: prod (the only kind used by The Horde here)
-b(cls='BrewStation', id='brew_station', bname='Brew Station', display='Brew Station', struct='roce_mill_horde', kind='prod',
+b(cls='BrewStation', id='brew_station', bname='Brew Station', display='Brew Station', struct='roce_mill_horde', kind='prod', dropoff=True,
   cost=(0, 75, 75, 0), hp=200, portrait='BREWING_STAND', icon='minecraft:textures/item/brewing_stand.png',
-  prods=[], req=['MAUSOLEUM'], tip1="The Horde's brewery (Governor Center / Loot Market of the other factions).", tip2='Requires a Mausoleum.')
+  prods=[], req=['MAUSOLEUM'], tip1="The Horde's brewery: workers drop off food and other resources here.", tip2='Requires a Mausoleum.')
 b(cls='BonePit', id='bone_pit', bname='Bone Pit', display='Bone Pit', struct='roce_blacksmith_horde', kind='prod',
   cost=(0, 100, 150, 0), hp=300, portrait='BONE_BLOCK', icon='minecraft:textures/block/bone_block_side.png',
   prods=['RESEARCH_ROCE_SERRATED_BONES', 'RESEARCH_ROCE_BONE_PLATING', 'RESEARCH_ROCE_BONE_ARROWHEADS'], req=['GRAVEYARD'], tip1="The Horde's forge: researches bone weapons and armour.", tip2='Requires a Graveyard.')
@@ -99,6 +99,8 @@ def java(u):
     body.append('this.portraitBlock = Blocks.%s;' % u['portrait'])
     body.append('this.icon = %s;' % icon_rl(u['icon']))
     body.append('this.maxHealth = %.1fd;' % u['hp'])
+    if u.get('dropoff'):
+        body.append('this.canAcceptResources = true; // old mod Mill: workers drop off food here')
     if kind == 'capitol':
         body.append('this.buildTimeModifier = 0.328f; // like the Town Center: 60 s with 3 workers')
         body.append('this.canAcceptResources = true;')

@@ -38,6 +38,7 @@ public class GovernorCenter extends ProductionBuilding {
 
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;
+        this.canAcceptResources = true; // old mod Mill: workers drop off food here
         this.productions.add(ProductionItems.RESEARCH_ROCE_DRILL_TRAINING, Keybindings.abilitySlot1); // ROCE tech (tools/gen_roce_techs.py)
 
     }

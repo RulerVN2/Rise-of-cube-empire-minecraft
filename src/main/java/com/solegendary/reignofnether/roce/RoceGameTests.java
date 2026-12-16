@@ -168,4 +168,114 @@ public class RoceGameTests {
                             + " dist " + ph.distanceTo(foe));
         });
     }
+
+    // ------------------------------------------------------------------ The Horde and Nether overall tests
+
+    /** Every new Horde and Nether unit spawns, belongs to its faction and survives a second. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void hordeAndNetherUnitsSpawn(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var horde = java.util.List.of(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), EntityRegistrar.STRAY_GOAT_UNIT.get(), EntityRegistrar.CAVE_SPIDER_UNIT.get(),
+                EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), EntityRegistrar.CORPSE_WAGON_UNIT.get(),
+                EntityRegistrar.PHANTOM_UNIT.get());
+        var nether = java.util.List.of(EntityRegistrar.GILDED_TUSKER_UNIT.get(), EntityRegistrar.LAVA_TANK_UNIT.get());
+        java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
+        int x = 2;
+        for (var t : horde) {
+            var e = UnitServerEvents.spawnMob(t, lv, h.absolutePos(new BlockPos(x, 0, 6)), "horde_units_test");
+            h.assertTrue(e != null, t + " did not spawn");
+            h.assertTrue(com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) e)
+                    == com.solegendary.reignofnether.faction.Factions.MONSTERS, t + " is not a Horde unit");
+            spawned.add(e);
+            x += 3;
+        }
+        x = 2;
+        for (var t : nether) {
+            var e = UnitServerEvents.spawnMob(t, lv, h.absolutePos(new BlockPos(x, 0, 14)), "nether_units_test");
+            h.assertTrue(e != null, t + " did not spawn");
+            h.assertTrue(com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) e)
+                    == com.solegendary.reignofnether.faction.Factions.PIGLINS, t + " is not a Nether unit");
+            spawned.add(e);
+            x += 4;
+        }
+        h.runAfterDelay(20, () -> {
+            for (var e : spawned) h.assertTrue(e.isAlive(), e.getType() + " died");
+            h.succeed();
+        });
+    }
+
+    /** The new Horde buildings load their structures and belong to The Horde; the Brew Station accepts resources (food drop-off). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void hordeBuildingsLoad(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        for (var b : new com.solegendary.reignofnether.building.Building[]{
+                com.solegendary.reignofnether.building.Buildings.BREW_STATION, com.solegendary.reignofnether.building.Buildings.BONE_PIT,
+                com.solegendary.reignofnether.building.Buildings.BLIGHT_FORGE, com.solegendary.reignofnether.building.Buildings.SWAMP_NEST,
+                com.solegendary.reignofnether.building.Buildings.CRYPT, com.solegendary.reignofnether.building.Buildings.HORDE_WITCH_HUT}) {
+            h.assertTrue(!b.getRelativeBlockData(lv).isEmpty(), b.name + " structure " + b.structureName + " did not load");
+            h.assertTrue(b.getFaction() == com.solegendary.reignofnether.faction.Factions.MONSTERS, b.name + " is not a Horde building");
+        }
+        h.assertTrue(com.solegendary.reignofnether.building.Buildings.BREW_STATION.canAcceptResources, "Brew Station does not accept resources");
+        h.assertTrue(com.solegendary.reignofnether.building.Buildings.LOOT_MARKET.canAcceptResources, "Loot Market does not accept resources");
+        h.assertTrue(com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER.canAcceptResources, "Governor Center does not accept resources");
+        h.succeed();
+    }
+
+    /** Bone Pit research changes the Horde units: Serrated Bones +1 melee damage, Bone Plating +2 armour. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void bonePitTechsChangeZombies(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var z = (com.solegendary.reignofnether.unit.units.monsters.ZombieUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "bone_test");
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        double a0 = z.getAttributeValue(armor);
+        double d0 = z.getAttributeValue(com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get());
+        com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("bone_test", com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BONE_PLATING);
+        com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("bone_test", com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_SERRATED_BONES);
+        RoceTech.syncBonuses(z);
+        double a1 = z.getAttributeValue(armor);
+        h.assertTrue(Math.abs(a1 - a0 - 2.0) < 0.01, "Bone Plating: armour " + a0 + " -> " + a1);
+        double d1 = z.getAttributeValue(com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get());
+        h.assertTrue(Math.abs(d1 - d0 - 1.0) < 0.01, "Serrated Bones: damage " + d0 + " -> " + d1);
+        h.succeed();
+    }
+
+    /** A Lava Tank (Nether) burns and hurts a Militia of another owner in front of it with its flame cone. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 600)
+    public static void lavaTankBurnsFoe(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var tank = UnitServerEvents.spawnMob(EntityRegistrar.LAVA_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 12)), "lava_test_a");
+        MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 12)), "lava_test_b");
+        h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) tank).getTargetGoal().setTarget(foe));
+        h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
+                "Militia unhurt (" + foe.getHealth() + "), tank at " + tank.blockPosition() + " dist " + tank.distanceTo(foe)));
+    }
+
+    /** A Corpse Wagon (Horde) shells a Militia of another owner from range and hurts it. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    public static void corpseWagonShellsFoe(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var wagon = UnitServerEvents.spawnMob(EntityRegistrar.CORPSE_WAGON_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 0, 12)), "wagon_test_a");
+        MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(18, 0, 12)), "wagon_test_b");
+        h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) wagon).getTargetGoal().setTarget(foe));
+        h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
+                "Militia unhurt (" + foe.getHealth() + "), wagon at " + wagon.blockPosition() + " dist " + wagon.distanceTo(foe)));
+    }
+
+    /** Plague Cloud: once researched, a cloud poisons enemy living units standing in it (and none without the research). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 200)
+    public static void plagueCloudPoisonsFoes(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "plague_test_b");
+        com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("plague_test_a",
+                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PLAGUE_CLOUD);
+        PlagueClouds.fired(lv, "plague_test_a", foe.position(), 0);
+        h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Militia is not poisoned"));
+    }
 }

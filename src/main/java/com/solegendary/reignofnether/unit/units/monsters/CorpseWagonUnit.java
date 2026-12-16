@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
-/** ROCE (The Horde, Blight Forge): Corpse Wagon (old mod). Slow siege cart that flings rotting corpses (explosive shots, range 22) at units and buildings. Model: placeholder cart (the old Java model was not ported yet). */
+/** ROCE (The Horde, Blight Forge): Corpse Wagon (old mod). Slow siege cart that flings rotting corpses (explosive shots, range 22) at units and buildings. Model: the old mod's Grave Hauler (variant of Breakwall Catapult by @yair, CC BY), clips fire / roll / idle. */
 public class CorpseWagonUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
     final static public float maxHealth = 30f, movementSpeed = 0.17f, attackDamage = 8.0f, attacksPerSecond = 0.1818f, attackRange = 22f, armorValue = 12f, rangedDamageResist = 0f;
 

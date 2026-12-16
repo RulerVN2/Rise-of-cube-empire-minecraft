@@ -39,7 +39,7 @@ U = [
          size='1.2F, 1.4F', icon='textures/mobheads/bat.png', rend=bb('flittermass_swarm', 'CREATURE', 0.9),
          tip1='A swarm of bats: fast bites that heal it; Bat Swarm withers nearby enemies.', tip2='Limited to 2 at a time.'),
     dict(cls='CorpseWagon', id='corpse_wagon', name='Corpse Wagon', pkg=HM, fac='MONSTERS', fname='The Horde', food=0, wood=70, gold=100, sec=40, pop=3,
-         size='1.5F, 1.5F', icon='textures/mobheads/roce_mounted_catapult.png', rend=bb('mounted_catapult', 'CATAPULT', 1.3, '1.5F'),
+         size='1.5F, 1.5F', icon='textures/mobheads/roce_mounted_catapult.png', rend=bb('corpse_wagon', 'WAGON', 0.9, '0.33F'),
          tip1='Siege cart that flings rotting corpses from range 22 at units and buildings.', tip2='Slow and fragile; protect it.'),
     dict(cls='Phantom', id='phantom', name='Phantom', pkg=HM, fac='MONSTERS', fname='The Horde', food=15, wood=15, gold=40, sec=16, pop=1,
          size='0.9F, 0.7F', icon='textures/mobheads/phantom.png', rend=RB + 'PhantomUnitRenderer::new',

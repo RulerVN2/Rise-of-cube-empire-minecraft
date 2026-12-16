@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
@@ -164,6 +164,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (limbSwingAmount > 0.05F) play("roll_out", limbSwing / 6.0F * len("roll_out"));
             else if (e.isAggressive()) play("aim", (ageInTicks / 20.0F) % len("aim"));
             else play("loaded_idle", (ageInTicks / 20.0F) % len("loaded_idle"));
+        } else if (kind == Kind.WAGON) {         // old mod Grave Hauler (Corpse Wagon): fire / roll / idle clips of the bbmodel
+            if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey("roll")) play("roll", limbSwing / 12.0F * len("roll"));
+            else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.STATIC) {        // Lava Tank: no clips in the file
             return;
         } else {
