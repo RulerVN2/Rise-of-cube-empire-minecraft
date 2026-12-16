@@ -62,7 +62,7 @@ public final class RoceVolleyFx {
         for (Iterator<Map.Entry<AbstractArrow, Boolean>> it = TRACKED.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<AbstractArrow, Boolean> e = it.next();
             AbstractArrow a = e.getKey();
-            if (a.isRemoved() || !a.isAlive() || a.onGround() || !(a.level() instanceof ServerLevel sl)) {
+            if (a.isRemoved() || !a.isAlive() || a.onGround() || a.tickCount > 100 || a.getDeltaMovement().lengthSqr() < 0.01 || !(a.level() instanceof ServerLevel sl)) {   // stuck or old arrows stop emitting
                 done.add(a);
                 continue;
             }
