@@ -19,7 +19,7 @@ def rres(kind):
     return {'H': 0.15, 'F': 0.30}.get(kind, 0.0)
 
 
-# name, entity id, display, profession, ranged, main, off, hp, speed, dmg, cd, range, armKind, armPts, gold, wood, pop, sec,
+# name, entity id, display, profession, ranged, main, off, hp, speed, dmg, cd, range, armKind, armPts, food, gold, wood, pop, sec,
 # building icon, extra body, requirement (Buildings.X or None), siege building damage (None = cannot shell), size (w,h) or None
 U = []
 
@@ -29,42 +29,42 @@ def unit(**k):
 
 
 unit(cls='Swordman', id='swordman', name='Swordman', prof='WEAPONSMITH', ranged=False, main='Items.IRON_SWORD', off='Items.SHIELD',
-     hp=30, speed=0.27, dmg=2.4, cd=27, range=0, ak='H', ap=2, gold=100, wood=20, pop=2, sec=20,
+     hp=30, speed=0.27, dmg=2.4, cd=27, range=0, ak='H', ap=2, food=80, gold=20, wood=20, pop=2, sec=20,
      icon='textures/mobheads/roce_swordman.png', req=None,
      tip1='Villager heavy infantry with sword and plate.', tip2='Holds the line and cuts down lightly protected troops.')
 unit(cls='Ashigaru', id='ashigaru', name='Musketeer', prof='FLETCHER', ranged=True, main='ItemRegistrar.MUSKET.get()', off=None,
-     hp=32, speed=0.27, dmg=4.0, cd=30, range=20, ak='M', ap=0, gold=140, wood=45, pop=3, sec=26,
+     hp=32, speed=0.27, dmg=4.0, cd=30, range=20, ak='M', ap=0, food=60, gold=80, wood=45, pop=3, sec=26,
      icon='textures/mobheads/roce_musketeer.png', req='BLACKSMITH',
      tip1='Musket infantry: slow, hard-hitting pierce shot.', tip2='Requires a Blacksmith.',
      shot='musket')
 unit(cls='FieldMedic', id='field_medic', name='Field Medic', prof='CLERIC', ranged=False, main='Items.GOLDEN_CARROT', off=None,
-     hp=22, speed=0.25, dmg=1.6, cd=40, range=0, ak='U', ap=0, gold=90, wood=10, pop=2, sec=28,
+     hp=22, speed=0.25, dmg=1.6, cd=40, range=0, ak='U', ap=0, food=40, gold=50, wood=10, pop=2, sec=28,
      icon='textures/mobheads/roce_field_medic.png', req='LIBRARY',
      tip1='Support unit: heals wounded allies nearby. Weak attack that still hurts heavy armor.', tip2='Requires an Academy.',
      extra='medic')
 unit(cls='Knight', id='knight', name='Cavalry', prof='ARMORER', ranged=False, main='Items.IRON_SWORD', off='Items.SHIELD',
-     hp=46, speed=0.32, dmg=4.6, cd=28, range=0, ak='H', ap=4, gold=155, wood=60, pop=4, sec=30,
+     hp=46, speed=0.32, dmg=4.6, cd=28, range=0, ak='H', ap=4, food=75, gold=80, wood=60, pop=4, sec=30,
      icon='textures/mobheads/roce_cavalry.png', req='CASTLE',
      tip1='Villager Cavalry: fast, heavily armored rider. Best Villager unit for breaking ranged lines.', tip2='Requires a Castle.',
      extra='horse')
 unit(cls='Wizard', id='wizard', name='Wizard', prof=None, ranged=True, main='ItemRegistrar.WIZARD_STAFF.get()', off=None,
-     hp=28, speed=0.26, dmg=3.2, cd=50, range=20, ak='U', ap=0, gold=105, wood=40, pop=3, sec=32,
+     hp=28, speed=0.26, dmg=3.2, cd=50, range=20, ak='U', ap=0, food=35, gold=70, wood=40, pop=3, sec=32,
      icon='textures/mobheads/roce_wizard.png', req=None,
      tip1='Villager spellcaster: throws fire bolts from range that set targets ablaze.',
      tip2='Every 2 seconds cleanses harmful effects from itself and allies within 7 blocks. Frail.',
      shot='firebolt', extra='dispel', size=(0.65, 2.2))
 unit(cls='RocketSoldier', id='rocket_soldier', name='Rocket Soldier', prof='TOOLSMITH', ranged=True, main='ItemRegistrar.ROCKET_LAUNCHER.get()', off=None,
-     hp=22, speed=0.26, dmg=7.5, cd=70, range=26, ak='M', ap=0, gold=115, wood=80, pop=3, sec=30,
+     hp=22, speed=0.26, dmg=7.5, cd=70, range=26, ak='M', ap=0, food=45, gold=70, wood=80, pop=3, sec=30,
      icon='textures/mobheads/roce_rocket_soldier.png', req=None,
      tip1='Rocket Soldier: slow siege rockets with very high damage, good against buildings.', tip2='',
      shot='rocket', siege=7.5)
 unit(cls='BombardCannon', id='bombard_cannon', name='Cannon', prof=None, ranged=True, main='ItemRegistrar.HAND_BOMBARD.get()', off=None,
-     hp=44, speed=0.20, dmg=12.0, cd=90, range=28, ak='F', ap=2, gold=145, wood=70, pop=3, sec=45,
+     hp=44, speed=0.20, dmg=12.0, cd=90, range=28, ak='F', ap=2, food=0, gold=145, wood=70, pop=3, sec=45,
      icon='textures/mobheads/roce_cannon.png', req='CASTLE',
      tip1='Villager Cannon: long-range shot that crushes buildings and siege.', tip2='Requires a Castle.',
      shot='cannonball', siege=12.0, size=(1.5, 1.4))
 unit(cls='BoomhandGunner', id='boomhand_gunner', name='Boomhand Gunner', prof=None, ranged=True, main='ItemRegistrar.HAND_BOMBARD.get()', off=None,
-     hp=42, speed=0.27, dmg=2.3, cd=90, range=10, ak='H', ap=1, gold=210, wood=110, pop=4, sec=45,
+     hp=42, speed=0.27, dmg=2.3, cd=90, range=10, ak='H', ap=1, food=60, gold=150, wood=110, pop=4, sec=45,
      icon='textures/mobheads/roce_boomhand_gunner.png', req=None, limit=3,
      tip1='A guild blacksmith with a hand-held bombard: close up it fires five fire charges that set the target alight.',
      tip2='Shells buildings from mid range. Limited to 3 at a time.',
@@ -512,12 +512,12 @@ for u in U:
                 'BombardCannon': 'RoceCannonRenderer::new'}.get(cls, 'VillagerUnitRenderer::new')
         s = s.replace(a, a + f'        evt.registerEntityRenderer(EntityRegistrar.{UP}_UNIT.get(), {rend});\n', 1)
     wr('ClientModEvents.java', s)
-    # cost (0 food, wood, gold -> ore, seconds, pop)
+    # cost (food, wood, gold -> ore, seconds, pop)
     ins_after('resources/ResourceCosts.java', 'public static final ResourceCost MILITIA = ', f'    public static final ResourceCost {UP} = new ResourceCost(ID, "{UP}");\n', f'ResourceCost {UP} =')
     ins_after('resources/ResourceCosts.java', 'MILITIA.bakeValues(', f'        {UP}.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.{UP});\n', f'{UP}.bakeValues')
     ins_after('config/ReignOfNetherCommonConfigs.java', 'UnitCosts.MILITIA.define(BUILDER);', f'        UnitCosts.{UP}.define(BUILDER);\n', f'UnitCosts.{UP}.define')
     s = rd('config/ReignOfNetherCommonConfigs.java')
-    line = f'        public static final ResourceCostConfigEntry {UP} = ResourceCostConfigEntry.Unit(0,{u["wood"]},{u["gold"]},{u["sec"]},{u["pop"]}, ResourceCosts.{UP}, "{u["name"]} Config");\n'
+    line = f'        public static final ResourceCostConfigEntry {UP} = ResourceCostConfigEntry.Unit({u["food"]},{u["wood"]},{u["gold"]},{u["sec"]},{u["pop"]}, ResourceCosts.{UP}, "{u["name"]} Config");\n'
     pat = r'        public static final ResourceCostConfigEntry %s = .*\n' % UP
     if re.search(pat, s):
         s2 = re.sub(pat, line, s, count=1)

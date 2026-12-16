@@ -217,9 +217,9 @@ public class Factions {
 		registerBuildings(VILLAGERS, Buildings.LIBRARY, Keybindings.abilitySlot10);
 		registerBuildings(VILLAGERS, Buildings.CASTLE, Keybindings.hotkey2);
 		registerBuildings(VILLAGERS, Buildings.OAK_BRIDGE, Keybindings.hotkey4);
+		registerBuildings(VILLAGERS, Buildings.WHEAT_FARM, Keybindings.hotkey3);
 		registerBuildings(VILLAGERS, Buildings.IRON_GOLEM_BUILDING, Keybindings.hotkey9);
 		// ROCE: RoN Villager buildings that the old mod's Villager faction does not have: kept (old saves, other code) but out of the menu for now
-		registerBuilding(VILLAGERS, Buildings.WHEAT_FARM);
 		registerBuilding(VILLAGERS, Buildings.WITCH_HUT);
 		registerBuilding(VILLAGERS, Buildings.ARCANE_TOWER);
 		registerBuilding(VILLAGERS, Buildings.SHRINE_OF_PROSPERITY);

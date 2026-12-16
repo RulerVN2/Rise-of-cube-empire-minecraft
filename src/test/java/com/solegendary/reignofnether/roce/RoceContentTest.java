@@ -112,7 +112,7 @@ public class RoceContentTest {
         List<String> menu = new ArrayList<>();
         while (m.find()) menu.add(m.group(1));
         List<String> expected = List.of("TOWN_CENTRE", "OAK_STOCKPILE", "VILLAGER_HOUSE", "GOVERNOR_CENTER", "WATCHTOWER", "BARRACKS",
-                "BLACKSMITH", "STABLE", "WAR_WORKSHOP", "LIBRARY", "CASTLE", "OAK_BRIDGE", "IRON_GOLEM_BUILDING");
+                "BLACKSMITH", "STABLE", "WAR_WORKSHOP", "LIBRARY", "CASTLE", "OAK_BRIDGE", "WHEAT_FARM", "IRON_GOLEM_BUILDING");
         assertTrue(menu.equals(expected), "Villager menu: " + menu);
     }
 
@@ -142,16 +142,39 @@ public class RoceContentTest {
     }
 
     @Test
-    void villagerUnitCostsUseGoldAndWoodOnly() throws IOException {
+    void villagerUnitCostsMatchTheBalanceTable() throws IOException {
+        // food, wood, gold (RoN "ore" slot); total of the three equals the old gold + wood price, workers cost food only
+        java.util.Map<String, int[]> want = new java.util.LinkedHashMap<>();
+        want.put("VILLAGER", new int[]{50, 0, 0});
+        want.put("SCOUT_DOG", new int[]{40, 0, 0});
+        want.put("MILITIA", new int[]{30, 0, 0});
+        want.put("SWORDMAN", new int[]{80, 20, 20});
+        want.put("ASHIGARU", new int[]{60, 45, 80});
+        want.put("FIELD_MEDIC", new int[]{40, 10, 50});
+        want.put("KNIGHT", new int[]{75, 60, 80});
+        want.put("VILLAGER_LLAMA", new int[]{40, 40, 60});
+        want.put("WIZARD", new int[]{35, 40, 70});
+        want.put("ROCKET_SOLDIER", new int[]{45, 80, 70});
+        want.put("GYRODYNE", new int[]{0, 70, 115});
+        want.put("BOMBARD_CANNON", new int[]{0, 70, 145});
+        want.put("BOOMHAND_GUNNER", new int[]{60, 110, 150});
         String cfg = read(JAVA.resolve("config/ReignOfNetherCommonConfigs.java"));
         List<String> problems = new ArrayList<>();
-        for (String id : new String[]{"VILLAGER", "SCOUT_DOG", "MILITIA", "SWORDMAN", "ASHIGARU", "FIELD_MEDIC", "KNIGHT", "VILLAGER_LLAMA",
-                "WIZARD", "ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON", "BOOMHAND_GUNNER"}) {
-            Matcher m = Pattern.compile("ResourceCostConfigEntry " + id + " = ResourceCostConfigEntry\\.Unit\\((\\d+),").matcher(cfg);
-            if (!m.find()) problems.add(id + " has no cost entry");
-            else if (!m.group(1).equals("0")) problems.add(id + " costs food");
+        for (var e : want.entrySet()) {
+            Matcher m = Pattern.compile("ResourceCostConfigEntry " + e.getKey() + " = ResourceCostConfigEntry\\.Unit\\((\\d+),(\\d+),(\\d+),").matcher(cfg);
+            if (!m.find()) { problems.add(e.getKey() + " has no cost entry"); continue; }
+            int[] got = {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))};
+            if (!java.util.Arrays.equals(got, e.getValue()))
+                problems.add(e.getKey() + " costs " + java.util.Arrays.toString(got) + " but should cost " + java.util.Arrays.toString(e.getValue()));
         }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void villagersHaveAFoodSource() throws IOException {
+        // a unit costs food, so the faction needs a building that produces it (and a worker able to farm)
+        String f = read(JAVA.resolve("faction/Factions.java"));
+        assertTrue(f.contains("registerBuildings(VILLAGERS, Buildings.WHEAT_FARM,"), "Wheat Farm is not in the Villager menu");
     }
 
     @Test

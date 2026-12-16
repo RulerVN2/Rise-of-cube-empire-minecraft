@@ -239,18 +239,18 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ZOGLIN = ResourceCostConfigEntry.Unit(100,0,40,25,2, ResourceCosts.ZOGLIN, "Zoglin Config");
         
         // VillagersFaction
-        public static final ResourceCostConfigEntry VILLAGER = ResourceCostConfigEntry.Unit(0,0,50,15,1, ResourceCosts.VILLAGER, "Villager Config");
-        public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(0,0,40,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
+        public static final ResourceCostConfigEntry VILLAGER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.VILLAGER, "Villager Config");
+        public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(40,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
-        public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(0,10,90,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
-        public static final ResourceCostConfigEntry KNIGHT = ResourceCostConfigEntry.Unit(0,60,155,30,4, ResourceCosts.KNIGHT, "Cavalry Config");
-        public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(0,40,105,32,3, ResourceCosts.WIZARD, "Wizard Config");
+        public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(40,10,50,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
+        public static final ResourceCostConfigEntry KNIGHT = ResourceCostConfigEntry.Unit(75,60,80,30,4, ResourceCosts.KNIGHT, "Cavalry Config");
+        public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(35,40,70,32,3, ResourceCosts.WIZARD, "Wizard Config");
         public static final ResourceCostConfigEntry BOMBARD_CANNON = ResourceCostConfigEntry.Unit(0,70,145,45,3, ResourceCosts.BOMBARD_CANNON, "Cannon Config");
-        public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(0,110,210,45,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");
-        public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(0,20,100,20,2, ResourceCosts.SWORDMAN, "Swordman Config");
-        public static final ResourceCostConfigEntry ASHIGARU = ResourceCostConfigEntry.Unit(0,45,140,26,3, ResourceCosts.ASHIGARU, "Musketeer Config");
-        public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(0,80,115,30,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
-        public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(0,0,30,15,1, ResourceCosts.MILITIA, "Militia Config");
+        public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(60,110,150,45,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");
+        public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(80,20,20,20,2, ResourceCosts.SWORDMAN, "Swordman Config");
+        public static final ResourceCostConfigEntry ASHIGARU = ResourceCostConfigEntry.Unit(60,45,80,26,3, ResourceCosts.ASHIGARU, "Musketeer Config");
+        public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(45,80,70,30,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
+        public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(30,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
         public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
@@ -285,7 +285,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry PANDA = ResourceCostConfigEntry.Unit(300,0,0,45,5, ResourceCosts.PANDA, "Panda Config");
         public static final ResourceCostConfigEntry WOLF = ResourceCostConfigEntry.Unit(120,0,0,25,2, ResourceCosts.WOLF, "Wolf Config");
         public static final ResourceCostConfigEntry LLAMA = ResourceCostConfigEntry.Unit(180,0,0,25,2, ResourceCosts.LLAMA, "Llama Config");
-        public static final ResourceCostConfigEntry VILLAGER_LLAMA = ResourceCostConfigEntry.Unit(0,40,100,28,2, ResourceCosts.VILLAGER_LLAMA, "VillagerLlama Config");
+        public static final ResourceCostConfigEntry VILLAGER_LLAMA = ResourceCostConfigEntry.Unit(40,40,60,28,2, ResourceCosts.VILLAGER_LLAMA, "VillagerLlama Config");
         public static final ResourceCostConfigEntry BEE = ResourceCostConfigEntry.Unit(25,0,0,7,0, ResourceCosts.BEE, "Bee Config");
 
         public static final ResourceCostConfigEntry KILLER_RABBIT = ResourceCostConfigEntry.Unit(150,0,0,30,2, ResourceCosts.KILLER_RABBIT, "Killer Rabbit Config");
