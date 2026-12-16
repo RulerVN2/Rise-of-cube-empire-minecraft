@@ -4282,4 +4282,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Bảng giá JUnit `villagerUnitCostsMatchTheBalanceTable` đã cập nhật theo giá mới. Chưa chơi thử: giá chỉ theo bảng số, chưa qua trận thật; War Bear / Lava Tank / Knight đắt hơn rõ rệt, cần xem có còn đáng dùng không.
 
 ## ron-core — Icon mới cho Gyrodyne (Villager) và Airship (Illager)
-- Thay `roce_gyrodyne.png` và `roce_airship.png` (32×32) bằng bộ "B / Nguyên mẫu" của người dùng (vẽ theo model Immersive Aircraft, đã có trong CREDITS.md). Bộ "A / Huy hiệu" có điểm màu theo phe nếu muốn đổi: chỉ cần chép đè hai file này. Chưa xem trong game: kích thước hiển thị trên HUD.
+- Thay `roce_gyrodyne.png` và `roce_airship.png` (32×32) bằng bộ "A / Huy hiệu" của người dùng (điểm màu nhận diện phe) (vẽ theo model Immersive Aircraft, đã có trong CREDITS.md). Bộ "B / Nguyên mẫu" (giống model hơn) là bản thay thế nếu cần. Chưa xem trong game: kích thước hiển thị trên HUD.
