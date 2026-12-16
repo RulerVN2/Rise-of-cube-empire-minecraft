@@ -70,3 +70,17 @@ Xấp xỉ so với mod cũ: Light Packs trả đủ giá rồi hoàn 10% (chưa
 2. Đọc file này và `docs/RON_CORE_PLAN.md`.
 3. Chạy `./gradlew build` và `./gradlew runGameTestServer` để biết nền đang xanh trước khi sửa.
 4. Làm mục 3.1 (khoá Horde và Nether) theo đúng mẫu đã làm cho Illager: viết/mở rộng máy sinh code, thêm test nội dung và GameTest, rồi báo người dùng mục cần chơi thử.
+
+## 9. Icon và model của các đơn vị (Villager và Illager)
+Icon (ảnh đầu mob head trong menu) nằm ở `src/main/resources/assets/reignofnether/textures/mobheads/`; skin ở `textures/entities/roce/`; model JSON ở `models/entity/roce/`. Icon do máy sinh code tham chiếu (`icon=` trong `tools/gen_roce_villager_units.py` và `gen_roce_illager_units.py`), nên khi chạy lại máy sinh code thì tên file icon phải còn đúng. Đừng đổi tên mà không sửa hai script.
+
+**Villager**
+- Icon riêng: `roce_swordman`, `roce_musketeer`, `roce_field_medic`, `roce_knight`, `roce_wizard`, `roce_rocket_soldier`, `roce_cannon`, `roce_boomhand_gunner`. Llama dùng icon gốc RoN `llama.png`.
+- Swordman, Musketeer, Field Medic, Rocket Soldier: dùng chung `VillagerUnitRenderer` (thân dân làng của RoN, như Militia), chỉ khác nghề và đồ cầm tay (`RoceVillagerSoldier`): Swordman = Weaponsmith + Iron Sword + Shield; Musketeer = Fletcher + Guild Musket (model `models/item/musket.json`, texture `guild_musket.png`); Field Medic = Cleric + Golden Carrot; Rocket Soldier = Toolsmith + Rocket Launcher. CHƯA có skin riêng cho bốn đơn vị này: chỗ nên cải thiện nếu muốn khác biệt hẳn.
+- Wizard, Boomhand Gunner: model riêng qua `RoceBbModel` + `RoceBbRenderer` (skin `wizard.png`, `boomhand_gunner.png`, JSON cùng tên). Cannon: `RoceCannonRenderer`.
+
+**Illager**
+- Icon riêng: `roce_slave`, `roce_mounted_crossbowman`, `roce_nordic_troops`, `roce_war_bear` (Mounted Catapult cũng có `roce_mounted_catapult`). Các đơn vị còn lại dùng icon gốc RoN: `vindicator.png` (Raider và Camel Rider dùng chung), `pillager.png` (Airship cũng dùng), `evoker.png`, `windcaller.png`, `ravager.png`.
+- Raider, Vindicator, Pillager, Evoker, Windcaller, Ravager: renderer gốc RoN.
+- Slave: `RoceSlaveModel` + skin `slave.png`. Mounted Crossbowman và Nordic Troops: renderer RoN + skin riêng (`RoceIllagerSkinRenderers`); ngựa/lạc đà do `RoceMounts` tạo. War Bear: `RoceBbModel` Kind.WAR_BEAR + `war_bear.json`.
+- Mounted Catapult, Gyrodyne, Airship: renderer và model riêng (`RoceCatapultRenderer`, `RoceAirshipRenderer`, `RoceAirshipModel`); Gyrodyne và Airship chưa có icon riêng.
