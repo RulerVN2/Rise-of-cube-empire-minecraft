@@ -108,7 +108,7 @@ public class RoceContentTest {
     @Test
     void villagerBuildMenuHasOnlyOldModBuildings() throws IOException {
         String f = read(JAVA.resolve("faction/Factions.java"));
-        Matcher m = Pattern.compile("registerBuildings\\(VILLAGERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
+        Matcher m = Pattern.compile("register(?:Start)?Buildings?\\(VILLAGERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
         List<String> menu = new ArrayList<>();
         while (m.find()) menu.add(m.group(1));
         List<String> expected = List.of("TOWN_CENTRE", "OAK_STOCKPILE", "VILLAGER_HOUSE", "GOVERNOR_CENTER", "WATCHTOWER", "BARRACKS",
