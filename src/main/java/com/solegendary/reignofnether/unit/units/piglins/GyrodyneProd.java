@@ -46,7 +46,7 @@ public class GyrodyneProd extends ProductionItem implements IUnitProductionItem 
     public UnitSpawnButton getPlaceButton() {
         return new UnitSpawnButton(
                 itemName,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/villager.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_gyrodyne.png"),
                 List.of(
                         Component.translatable("entity.reignofnether.gyrodyne_unit").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                         FormattedCharSequence.EMPTY,
@@ -68,7 +68,7 @@ public class GyrodyneProd extends ProductionItem implements IUnitProductionItem 
 
         return new StartProductionButton(
                 GyrodyneProd.itemName,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/villager.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_gyrodyne.png"),
                 hotkey,
                 () -> false,
                 () -> BuildingClientEvents.hasFinishedBuilding(Buildings.CASTLE) || prodBuilding instanceof CustomBuildingPlacement,
@@ -80,7 +80,7 @@ public class GyrodyneProd extends ProductionItem implements IUnitProductionItem 
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(
                 GyrodyneProd.itemName,
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/villager.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_gyrodyne.png"),
                 prodBuilding,
                 this,
                 first

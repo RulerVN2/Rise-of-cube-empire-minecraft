@@ -140,6 +140,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WAR_WORKSHOP.define(BUILDER);
         BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
+        BuildingCosts.FORTIFIED_OUTPOST.define(BUILDER);
         BuildingCosts.HORDE_WITCH_HUT.define(BUILDER);
         BuildingCosts.CRYPT.define(BUILDER);
         BuildingCosts.SWAMP_NEST.define(BUILDER);
@@ -417,6 +418,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
         public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
         public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry FORTIFIED_OUTPOST = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.FORTIFIED_OUTPOST, "Fortified Outpost Config");
         public static final ResourceCostConfigEntry HORDE_WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.HORDE_WITCH_HUT, "Witch Hut Config");
         public static final ResourceCostConfigEntry CRYPT = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.CRYPT, "Crypt Config");
         public static final ResourceCostConfigEntry SWAMP_NEST = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.SWAMP_NEST, "Swamp Nest Config");

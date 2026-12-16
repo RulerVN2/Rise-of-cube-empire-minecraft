@@ -38,7 +38,7 @@ public class AirshipProd extends ProductionItem implements IUnitProductionItem {
 
     public final static String itemName = "Airship";
     public final static ResourceCost cost = ResourceCosts.AIRSHIP;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/pillager.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_airship.png");
 
     public AirshipProd() {
         super(cost);

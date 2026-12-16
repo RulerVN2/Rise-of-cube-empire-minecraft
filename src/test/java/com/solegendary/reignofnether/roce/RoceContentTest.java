@@ -212,7 +212,7 @@ public class RoceContentTest {
         List<String> menu = new ArrayList<>();
         while (m.find()) menu.add(m.group(1));
         List<String> expected = List.of("GREAT_TENT", "ILLAGER_STOCKPILE", "ILLAGER_TENT", "LOOT_MARKET", "OUTPOST", "WAR_CAMP",
-                "FORGE_TENT", "BEAST_PEN", "SIEGE_CAMP", "SHAMAN_HUT", "WOODLAND_MANSION", "POTATO_FARM");
+                "FORGE_TENT", "BEAST_PEN", "SIEGE_CAMP", "SHAMAN_HUT", "WOODLAND_MANSION", "POTATO_FARM", "FORTIFIED_OUTPOST");
         assertTrue(menu.equals(expected), "Illager menu: " + menu);
         assertTrue(f.contains("registerWorkerEntity(ILLAGERS, EntityRegistrar.SLAVE_UNIT.get()"), "Slave is not the Illager worker");
         for (String u : new String[]{"VINDICATOR", "RAIDER", "PILLAGER", "EVOKER", "WINDCALLER", "RAVAGER"})

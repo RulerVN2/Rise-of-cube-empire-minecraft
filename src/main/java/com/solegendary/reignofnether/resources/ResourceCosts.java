@@ -129,6 +129,7 @@ public class ResourceCosts {
     public static final ResourceCost WAR_WORKSHOP = new ResourceCost(ID, "WAR_WORKSHOP");
     public static final ResourceCost GUARD_TOWER = new ResourceCost(ID, "GUARD_TOWER");
     public static final ResourceCost STABLE = new ResourceCost(ID, "STABLE");
+    public static final ResourceCost FORTIFIED_OUTPOST = new ResourceCost(ID, "FORTIFIED_OUTPOST");
     public static final ResourceCost HORDE_WITCH_HUT = new ResourceCost(ID, "HORDE_WITCH_HUT");
     public static final ResourceCost CRYPT = new ResourceCost(ID, "CRYPT");
     public static final ResourceCost SWAMP_NEST = new ResourceCost(ID, "SWAMP_NEST");
@@ -434,6 +435,7 @@ public class ResourceCosts {
         WAR_WORKSHOP.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WAR_WORKSHOP);
         GUARD_TOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.GUARD_TOWER);
         STABLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.STABLE);
+        FORTIFIED_OUTPOST.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.FORTIFIED_OUTPOST);
         HORDE_WITCH_HUT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.HORDE_WITCH_HUT);
         CRYPT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.CRYPT);
         SWAMP_NEST.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SWAMP_NEST);

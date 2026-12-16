@@ -33,7 +33,7 @@ U = [
          size='1.5F, 1.5F', icon='textures/mobheads/roce_mounted_catapult.png', rend=RB + 'RoceCatapultRenderer::new',
          tip1='Horse-drawn catapult: lobs boulders from range 28 that smash units and buildings.', tip2='Fragile: protect it.'),
     dict(cls='Airship', id='airship', name='Airship', food=0, wood=120, gold=130, sec=50, pop=4,
-         size='2.2F, 2.0F', icon='textures/mobheads/pillager.png', rend=RB + 'RoceAirshipRenderer::new',
+         size='2.2F, 2.0F', icon='textures/mobheads/roce_airship.png', rend=RB + 'RoceAirshipRenderer::new',
          tip1='Slow Illager airship that drops TNT on targets below it.', tip2='Hurts units and buildings; only ranged units can hit it.'),
     dict(cls='NordicTroops', id='nordic_troops', name='Nordic Troops', food=60, wood=60, gold=70, sec=36, pop=3,
          size='EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight()', icon='textures/mobheads/roce_nordic_troops.png',

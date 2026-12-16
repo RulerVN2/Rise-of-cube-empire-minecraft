@@ -1,4 +1,7 @@
 {
+    "buildings.reignofnether.fortified_outpost": "Fortified Outpost",
+    "buildings.reignofnether.fortified_outpost.tooltip1": "A taller, tougher stone tower that garrisons 5 units.",
+    "buildings.reignofnether.fortified_outpost.tooltip2": "Requires a War Camp.",
     "buildings.reignofnether.horde_witch_hut": "Witch Hut",
     "buildings.reignofnether.horde_witch_hut.tooltip1": "Trains Witches and researches their potions.",
     "buildings.reignofnether.horde_witch_hut.tooltip2": "Requires a Graveyard.",

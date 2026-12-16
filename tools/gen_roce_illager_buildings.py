@@ -61,6 +61,9 @@ b(cls='WoodlandMansion', id='woodland_mansion', bname='Woodland Mansion', displa
 b(cls='Outpost', id='outpost', bname='Outpost', display='Outpost', struct='roce_watch_tower_nomad', kind='garrison',
   cost=(0, 100, 75, 0), hp=240, portrait='DARK_OAK_LOG', icon='minecraft:textures/block/cobblestone.png',
   prods=[], req=['GREAT_TENT'], tip1='A wooden lookout. Units inside get longer range.', tip2='Requires a Great Tent.')
+b(cls='FortifiedOutpost', id='fortified_outpost', bname='Fortified Outpost', display='Fortified Outpost', struct='roce_guard_tower_nomad', kind='garrison',
+  cost=(0, 150, 100, 0), hp=360, portrait='STONE_BRICKS', icon='minecraft:textures/block/stone_bricks.png',
+  prods=[], req=['WAR_CAMP'], tip1='A taller, tougher stone tower that garrisons 5 units.', tip2='Requires a War Camp.')
 
 SLOTS = ['abilitySlot%d' % i for i in range(1, 11)]
 
@@ -170,12 +173,12 @@ def java(u):
     }
 
     @Override
-    public int getCapacity() { return 3; }
+    public int getCapacity() { return %d; }
 
     public boolean canDestroyBlock(BlockPos relativeBp, BuildingPlacement placement) {
         return relativeBp.getY() < %d;
     }
-''' % (entry + exitp + (entry[1] - 1,))
+''' % (entry + exitp + (5 if u['id'] == 'fortified_outpost' else 3, entry[1] - 1))
 
     return '''package %(pkg)s;
 

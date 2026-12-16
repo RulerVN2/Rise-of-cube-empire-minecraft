@@ -274,6 +274,7 @@ public class Factions {
 		registerBuildings(ILLAGERS, Buildings.SHAMAN_HUT, Keybindings.abilitySlot10);
 		registerBuildings(ILLAGERS, Buildings.WOODLAND_MANSION, Keybindings.hotkey2);
 		registerBuildings(ILLAGERS, Buildings.POTATO_FARM, Keybindings.hotkey3);
+		registerBuildings(ILLAGERS, Buildings.FORTIFIED_OUTPOST, Keybindings.hotkey4);
 
 		//Neutral
 		registerBuildings(NEUTRAL, Buildings.CAPTURABLE_BEACON, Keybindings.abilitySlot1);

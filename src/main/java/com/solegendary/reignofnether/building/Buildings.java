@@ -64,6 +64,7 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.monsters.SwampNest SWAMP_NEST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "swamp_nest"), new com.solegendary.reignofnether.building.buildings.monsters.SwampNest());
     public static final com.solegendary.reignofnether.building.buildings.monsters.Crypt CRYPT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "crypt"), new com.solegendary.reignofnether.building.buildings.monsters.Crypt());
     public static final com.solegendary.reignofnether.building.buildings.monsters.HordeWitchHut HORDE_WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "horde_witch_hut"), new com.solegendary.reignofnether.building.buildings.monsters.HordeWitchHut());
+    public static final com.solegendary.reignofnether.building.buildings.illagers.FortifiedOutpost FORTIFIED_OUTPOST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "fortified_outpost"), new com.solegendary.reignofnether.building.buildings.illagers.FortifiedOutpost());
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());
