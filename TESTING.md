@@ -4233,6 +4233,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Swamp Nest và công nghệ cũ của Horde / Nether (bước 4)
 - The Horde: Swamp Nest (mẫu `roce_swamp_nest_horde`, cần Graveyard) thay Spider Lair và Slime Pit trong menu xây. Huấn luyện Slime, Spider, Cave Spider; nghiên cứu Spider Webs và Slimy Conversion (chuyển từ Laboratory). Spider Jockeys và điều kiện Stronghold (3 trong Laboratory / Swamp Nest / Spider Lair / Dungeon / Slime Pit) tính cả Swamp Nest. Spider Lair và Slime Pit vẫn đăng ký nhưng ẩn.
-- Công nghệ cũ mới: Horde: Rotwood Axes (Dark Stockpile; Zombie Worker chặt gỗ +20%), Haunted Housing (Haunted House; +10 dân số). Nether: Charred Axes, Gilded Picks (Grunt chặt gỗ / đào vàng +25%), Nether Housing (+10 dân số), tất cả ở Central Portal; Fungus Feed (Hoglin Stables; Hoglin +15 máu).
+- Công nghệ cũ mới: Horde: Rotwood Axes (Dark Stockpile; Zombie Worker chặt gỗ +20%), Haunted Housing (Mausoleum; +10 dân số). Nether: Charred Axes, Gilded Picks (Grunt chặt gỗ / đào vàng +25%), Nether Housing (+10 dân số), tất cả ở Central Portal; Fungus Feed (Hoglin Stables; Hoglin +15 máu).
 - Chưa làm: Plague Cloud (Corpse Wagon, mây độc chỉ hại địch), ba công nghệ thuốc của Witch Hut (cần Witch Hut), Hoglin Cavalry / Ghast Summoning / Wither Rites vì RoN đã có bản nghiên cứu riêng của hai thứ đó.
 - Test `hordeAndNetherNewUnitsAndBuildingsFromTheOldMod` mở rộng. Chưa chơi thử trong game.

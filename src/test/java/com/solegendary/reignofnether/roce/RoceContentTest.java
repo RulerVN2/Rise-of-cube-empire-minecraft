@@ -332,7 +332,7 @@ public class RoceContentTest {
         if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT"))) problems.add("Graveyard misses Zombie Brute / Stray Goat");
         if (!prods("monsters", "SwampNest").containsAll(List.of("SLIME", "SPIDER", "CAVE_SPIDER", "RESEARCH_SPIDER_WEBS", "RESEARCH_SLIME_CONVERSION"))) problems.add("Swamp Nest misses its units / techs");
         if (!menu.contains("SWAMP_NEST") || menu.contains("SPIDER_LAIR") || menu.contains("SLIME_PIT")) problems.add("Horde menu should have Swamp Nest instead of Spider Lair / Slime Pit");
-        for (String[] t : new String[][]{{"monsters/SpruceStockpile", "ROTWOOD_AXES"}, {"monsters/HauntedHouse", "BONE_HOUSING"}, {"piglins/CentralPortal", "CHARRED_AXES"},
+        for (String[] t : new String[][]{{"monsters/SpruceStockpile", "ROTWOOD_AXES"}, {"monsters/Mausoleum", "BONE_HOUSING"}, {"piglins/CentralPortal", "CHARRED_AXES"},
                 {"piglins/CentralPortal", "GILDED_PICKS"}, {"piglins/CentralPortal", "NETHER_HOUSING"}, {"piglins/HoglinStables", "FUNGUS_FEED"}})
             if (!read(JAVA.resolve("building/buildings/" + t[0] + ".java")).contains("RESEARCH_ROCE_" + t[1] + ",")) problems.add(t[0] + " misses " + t[1]);
         if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM"))) problems.add("Stronghold misses Bonecrack / Flittermass");
