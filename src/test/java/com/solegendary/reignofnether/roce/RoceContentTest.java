@@ -85,7 +85,7 @@ public class RoceContentTest {
     void everyVillagerBuildingWeAddedHasNameAndTooltips() throws IOException {
         JsonObject lang = lang();
         List<String> missing = new ArrayList<>();
-        for (String id : new String[]{"stable", "governor_center", "war_workshop", "guard_tower", "barracks", "blacksmith", "library", "castle", "watchtower"}) {
+        for (String id : new String[]{"stable", "governor_center", "war_workshop", "barracks", "blacksmith", "library", "castle", "watchtower"}) {
             if (!lang.has("buildings.reignofnether." + id)) missing.add(id);
             if (!lang.has("buildings.reignofnether." + id + ".tooltip1")) missing.add(id + ".tooltip1");
         }
@@ -103,5 +103,80 @@ public class RoceContentTest {
             if (!cfg.contains("BuildingCosts." + id + ".define(")) problems.add(id + " config not defined");
         }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void villagerBuildMenuHasOnlyOldModBuildings() throws IOException {
+        String f = read(JAVA.resolve("faction/Factions.java"));
+        Matcher m = Pattern.compile("registerBuildings\\(VILLAGERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
+        List<String> menu = new ArrayList<>();
+        while (m.find()) menu.add(m.group(1));
+        List<String> expected = List.of("TOWN_CENTRE", "OAK_STOCKPILE", "VILLAGER_HOUSE", "GOVERNOR_CENTER", "WATCHTOWER", "BARRACKS",
+                "BLACKSMITH", "STABLE", "WAR_WORKSHOP", "LIBRARY", "CASTLE", "OAK_BRIDGE", "IRON_GOLEM_BUILDING");
+        assertTrue(menu.equals(expected), "Villager menu: " + menu);
+    }
+
+    private static List<String> productions(String building) throws IOException {
+        Matcher m = Pattern.compile("productions\\.add\\(ProductionItems\\.([A-Z_]+),").matcher(read(JAVA.resolve("building/buildings/villagers/" + building + ".java")));
+        List<String> l = new ArrayList<>();
+        while (m.find()) l.add(m.group(1));
+        return l;
+    }
+
+    @Test
+    void villagerUnitsAreTrainedInTheirOldBuildings() throws IOException {
+        List<String> problems = new ArrayList<>();
+        java.util.Map<String, List<String>> want = java.util.Map.of(
+                "Barracks", List.of("SWORDMAN", "ASHIGARU", "FIELD_MEDIC"),
+                "Stable", List.of("VILLAGER_LLAMA", "KNIGHT"),
+                "WarWorkshop", List.of("ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON"),
+                "Castle", List.of("BOOMHAND_GUNNER"));
+        for (var e : want.entrySet()) {
+            List<String> got = productions(e.getKey());
+            for (String u : e.getValue()) if (!got.contains(u)) problems.add(e.getKey() + " misses " + u);
+            for (String g : got) if (g.equals("RAVAGER") || g.equals("VINDICATOR") || g.equals("PILLAGER") || g.equals("RAIDER")) problems.add(e.getKey() + " still trains Illager unit " + g);
+        }
+        if (!productions("Library").contains("WIZARD")) problems.add("Academy misses WIZARD");
+        if (productions("TownCentre").contains("SCOUT_CAT")) problems.add("Town Center still trains the Scout Cat");
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void villagerUnitCostsUseGoldAndWoodOnly() throws IOException {
+        String cfg = read(JAVA.resolve("config/ReignOfNetherCommonConfigs.java"));
+        List<String> problems = new ArrayList<>();
+        for (String id : new String[]{"VILLAGER", "SCOUT_DOG", "MILITIA", "SWORDMAN", "ASHIGARU", "FIELD_MEDIC", "KNIGHT", "VILLAGER_LLAMA",
+                "WIZARD", "ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON", "BOOMHAND_GUNNER"}) {
+            Matcher m = Pattern.compile("ResourceCostConfigEntry " + id + " = ResourceCostConfigEntry\\.Unit\\((\\d+),").matcher(cfg);
+            if (!m.find()) problems.add(id + " has no cost entry");
+            else if (!m.group(1).equals("0")) problems.add(id + " costs food");
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void portedAssetsExist() throws IOException {
+        List<String> missing = new ArrayList<>();
+        Pattern icon = Pattern.compile("\"(textures/mobheads/[a-z_]+\\.png)\"");
+        try (Stream<Path> files = Files.walk(JAVA.resolve("unit/units"))) {
+            for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith("Prod.java"))::iterator) {
+                Matcher m = icon.matcher(read(f));
+                while (m.find()) if (!Files.exists(RES.resolve("assets/reignofnether/" + m.group(1)))) missing.add(f.getFileName() + ": " + m.group(1));
+            }
+        }
+        for (String p : new String[]{"textures/entities/roce/wizard.png", "textures/entities/roce/boomhand_gunner.png", "textures/entities/roce/wagon_cannon.png",
+                "textures/entities/roce/gyrodyne.png", "textures/entities/roce/vk_blue.png", "textures/entities/roce/vk_red.png",
+                "textures/entities/roce/vk_green.png", "textures/entities/roce/vk_purple.png", "models/entity/roce/wizard.json",
+                "models/entity/roce/boomhand_gunner.json", "models/item/musket.json", "models/item/rocket_launcher.json",
+                "models/item/wizard_staff.json", "models/item/hand_bombard.json", "models/item/cannonball.json",
+                "textures/item/musket.png", "textures/item/rocket_launcher.png", "textures/item/cannonball.png"})
+            if (!Files.exists(RES.resolve("assets/reignofnether/" + p))) missing.add(p);
+        // Blockbench models must parse and carry bones + the clips the animator plays
+        for (String n : new String[]{"wizard", "boomhand_gunner"}) {
+            JsonObject j = JsonParser.parseString(read(RES.resolve("assets/reignofnether/models/entity/roce/" + n + ".json"))).getAsJsonObject();
+            if (j.getAsJsonArray("bones").isEmpty()) missing.add(n + " has no bones");
+            if (!j.getAsJsonObject("anims").has("idle")) missing.add(n + " has no idle clip");
+        }
+        assertTrue(missing.isEmpty(), String.join("\n", missing));
     }
 }

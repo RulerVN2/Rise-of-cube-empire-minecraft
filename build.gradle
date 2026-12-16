@@ -140,6 +140,7 @@ repositories {
 
 test {
     useJUnitPlatform()
+    testLogging { events "passed", "failed", "skipped"; exceptionFormat "full" }
 }
 
 dependencies {
