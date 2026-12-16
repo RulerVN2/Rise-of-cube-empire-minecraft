@@ -64,8 +64,6 @@ public class AshigaruUnit extends RoceVillagerSoldier {
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
         super.performUnitRangedAttack(pTarget, velocity);
-        this.playSound(SoundEvents.GENERIC_EXPLODE, 0.6F, 1.6F);
-        if (level() instanceof ServerLevel sl)
-            sl.sendParticles(ParticleTypes.SMOKE, getX(), getEyeY() - 0.2, getZ(), 6, 0.15, 0.1, 0.15, 0.01);
+        this.playSound(SoundEvents.GENERIC_EXPLODE, 0.6F, 1.6F);   // muzzle flash / trail / impact: roce/RoceVolleyFx
     }
 }
