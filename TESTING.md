@@ -4393,3 +4393,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Portrait 3D của Lava Tank (The Nether) bị tụt xuống đáy khung HUD
 - Sau khi thu nhỏ (scale -5) mô hình nằm sát đáy khung; thêm `yOffset = -14` trong `PortraitRendererModifiers` để nâng lên giữa khung. Giá trị đoán theo Cannon (-4 ở scale -14), chưa nhìn trong game: nếu còn lệch, báo hướng lệch để chỉnh tiếp.
+
+## ron-core — Portrait 3D của Corpse Wagon (The Horde) trồi ra ngoài khung
+- Thêm nhánh `CorpseWagonUnit` trong `PortraitRendererModifiers` (`yOffset = -10`, `scale = -10`) để thu nhỏ và nâng vào trong khung. Giá trị đoán theo ảnh chụp, chưa nhìn trong game: nếu còn tràn hoặc lệch, báo hướng để chỉnh tiếp.
