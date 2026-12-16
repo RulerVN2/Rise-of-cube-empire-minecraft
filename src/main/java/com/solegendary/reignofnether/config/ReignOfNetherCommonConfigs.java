@@ -243,7 +243,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(40,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
         public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(40,10,50,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
-        public static final ResourceCostConfigEntry KNIGHT = ResourceCostConfigEntry.Unit(75,60,80,30,4, ResourceCosts.KNIGHT, "Cavalry Config");
+        public static final ResourceCostConfigEntry KNIGHT = ResourceCostConfigEntry.Unit(75,60,80,30,4, ResourceCosts.KNIGHT, "Knight Config");
         public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(35,40,70,32,3, ResourceCosts.WIZARD, "Wizard Config");
         public static final ResourceCostConfigEntry BOMBARD_CANNON = ResourceCostConfigEntry.Unit(0,70,145,45,3, ResourceCosts.BOMBARD_CANNON, "Cannon Config");
         public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(60,110,150,45,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");

@@ -42,10 +42,10 @@ unit(cls='FieldMedic', id='field_medic', name='Field Medic', prof='CLERIC', rang
      icon='textures/mobheads/roce_field_medic.png', req='LIBRARY',
      tip1='Support unit: heals wounded allies nearby. Weak attack that still hurts heavy armor.', tip2='Requires an Academy.',
      extra='medic')
-unit(cls='Knight', id='knight', name='Cavalry', prof='ARMORER', ranged=False, main='Items.IRON_SWORD', off='Items.SHIELD',
+unit(cls='Knight', id='knight', name='Knight', prof='ARMORER', ranged=False, main='Items.IRON_SWORD', off='Items.SHIELD',
      hp=46, speed=0.32, dmg=4.6, cd=28, range=0, ak='H', ap=4, food=75, gold=80, wood=60, pop=4, sec=30,
-     icon='textures/mobheads/roce_cavalry.png', req='CASTLE',
-     tip1='Villager Cavalry: fast, heavily armored rider. Best Villager unit for breaking ranged lines.', tip2='Requires a Castle.',
+     icon='textures/mobheads/roce_knight.png', req='CASTLE',
+     tip1='Villager Knight: fast, heavily armored rider. Best Villager unit for breaking ranged lines.', tip2='Requires a Castle.',
      extra='horse')
 unit(cls='Wizard', id='wizard', name='Wizard', prof=None, ranged=True, main='ItemRegistrar.WIZARD_STAFF.get()', off=None,
      hp=28, speed=0.26, dmg=3.2, cd=50, range=20, ak='U', ap=0, food=35, gold=70, wood=40, pop=3, sec=32,
