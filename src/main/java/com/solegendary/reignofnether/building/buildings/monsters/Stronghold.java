@@ -71,6 +71,7 @@ public class Stronghold extends ProductionBuilding implements GarrisonableBuildi
         if (BuildingClientEvents.hasFinishedBuilding(Buildings.SPIDER_LAIR)) count++;
         if (BuildingClientEvents.hasFinishedBuilding(Buildings.DUNGEON)) count++;
         if (BuildingClientEvents.hasFinishedBuilding(Buildings.SLIME_PIT)) count++;
+        if (BuildingClientEvents.hasFinishedBuilding(Buildings.SWAMP_NEST)) count++;
         return count >= 3;
     }
 

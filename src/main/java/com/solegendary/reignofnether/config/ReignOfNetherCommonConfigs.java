@@ -139,6 +139,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WAR_WORKSHOP.define(BUILDER);
         BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
+        BuildingCosts.SWAMP_NEST.define(BUILDER);
         BuildingCosts.BLIGHT_FORGE.define(BUILDER);
         BuildingCosts.BONE_PIT.define(BUILDER);
         BuildingCosts.BREW_STATION.define(BUILDER);
@@ -201,6 +202,12 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_HEALING_POTIONS.define(BUILDER);
         ResearchCosts.RESEARCH_WATER_POTIONS.define(BUILDER);
         ResearchCosts.RESEARCH_EVOKER_VEXES.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_FUNGUS_FEED.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_NETHER_HOUSING.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_GILDED_PICKS.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_CHARRED_AXES.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_BONE_HOUSING.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_ROTWOOD_AXES.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_BONE_ARROWHEADS.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_BONE_PLATING.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_SERRATED_BONES.define(BUILDER);
@@ -405,6 +412,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
         public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
         public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry SWAMP_NEST = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.SWAMP_NEST, "Swamp Nest Config");
         public static final ResourceCostConfigEntry BLIGHT_FORGE = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.BLIGHT_FORGE, "Blight Forge Config");
         public static final ResourceCostConfigEntry BONE_PIT = ResourceCostConfigEntry.Building(0,100,150, 0, ResourceCosts.BONE_PIT, "Bone Pit Config");
         public static final ResourceCostConfigEntry BREW_STATION = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.BREW_STATION, "Brew Station Config");
@@ -500,6 +508,12 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_ROCE_SERRATED_BONES = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_SERRATED_BONES, "Serrated Bones Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_BONE_PLATING = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_BONE_PLATING, "Bone Plating Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_BONE_ARROWHEADS = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_BONE_ARROWHEADS, "Bone Arrowheads Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_ROTWOOD_AXES = ResourceCostConfigEntry.Research(0,250,125, 60, ResourceCosts.RESEARCH_ROCE_ROTWOOD_AXES, "Rotwood Axes Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_BONE_HOUSING = ResourceCostConfigEntry.Research(0,375,125, 80, ResourceCosts.RESEARCH_ROCE_BONE_HOUSING, "Haunted Housing Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_CHARRED_AXES = ResourceCostConfigEntry.Research(0,250,125, 60, ResourceCosts.RESEARCH_ROCE_CHARRED_AXES, "Charred Axes Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_GILDED_PICKS = ResourceCostConfigEntry.Research(0,250,200, 60, ResourceCosts.RESEARCH_ROCE_GILDED_PICKS, "Gilded Picks Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_NETHER_HOUSING = ResourceCostConfigEntry.Research(0,375,125, 80, ResourceCosts.RESEARCH_ROCE_NETHER_HOUSING, "Nether Housing Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_FUNGUS_FEED = ResourceCostConfigEntry.Research(0,300,250, 80, ResourceCosts.RESEARCH_ROCE_FUNGUS_FEED, "Fungus Feed Research Config");
         public static final ResourceCostConfigEntry RESEARCH_EVOKER_VEXES = ResourceCostConfigEntry.Research(500,0,300, 120, ResourceCosts.RESEARCH_EVOKER_VEXES, "Evoker Vex Research Config");
         public static final ResourceCostConfigEntry RESEARCH_UPGRADED_WINDCALLERS = ResourceCostConfigEntry.Research(300,150,150, 140, ResourceCosts.RESEARCH_UPGRADED_WINDCALLERS, "Upgraded Windcallers Research Config");
         public static final ResourceCostConfigEntry RESEARCH_CASTLE_FLAG = ResourceCostConfigEntry.Research(200,150,150, 90, ResourceCosts.RESEARCH_CASTLE_FLAG, "Captain Banner Research Config");

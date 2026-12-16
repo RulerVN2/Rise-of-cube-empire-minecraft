@@ -1,5 +1,7 @@
 package com.solegendary.reignofnether.building.buildings.monsters;
 
+import com.solegendary.reignofnether.keybinds.Keybindings;
+import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.api.ReignOfNetherRegistries;
 import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
@@ -34,6 +36,7 @@ public class HauntedHouse extends Building {
         this.buildTimeModifier = 0.8f;
 
         this.maxHealth = 175d;
+        this.productions.add(ProductionItems.RESEARCH_ROCE_BONE_HOUSING, Keybindings.abilitySlot1);
 
         this.startingBlockTypes.add(Blocks.SPRUCE_PLANKS);
         this.startingBlockTypes.add(Blocks.DARK_OAK_LOG);

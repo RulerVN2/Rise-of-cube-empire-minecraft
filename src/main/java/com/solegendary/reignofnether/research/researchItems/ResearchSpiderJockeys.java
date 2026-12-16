@@ -46,7 +46,7 @@ public class ResearchSpiderJockeys extends ProductionItem {
             hotkey,
             () -> ProductionItems.RESEARCH_SPIDER_JOCKEYS.itemIsBeingProduced(prodBuilding.ownerName)
                 || ResearchClient.hasResearch(ProductionItems.RESEARCH_SPIDER_JOCKEYS),
-            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.SPIDER_LAIR),
+            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.SWAMP_NEST),
             List.of(fcs(I18n.get("research.reignofnether.spider_jockeys"), true),
                 ResourceCosts.getFormattedCost(cost),
                 ResourceCosts.getFormattedTime(cost),

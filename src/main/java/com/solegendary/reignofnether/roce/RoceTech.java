@@ -145,6 +145,7 @@ public final class RoceTech {
         if ((e instanceof EvokerUnit || e instanceof WindcallerUnit) && has(u, ProductionItems.RESEARCH_ROCE_VIGOR)) b.add(new Bonus("vigor", aps, 0.25, MUL));
         if ((e instanceof EvokerUnit || e instanceof WindcallerUnit) && has(u, ProductionItems.RESEARCH_ROCE_ZEAL)) b.add(new Bonus("zeal", dmg, 0.25, MUL));
         if (e instanceof MountedCatapultUnit && has(u, ProductionItems.RESEARCH_ROCE_IRON_BINDINGS)) b.add(new Bonus("iron_bindings", Attributes.MAX_HEALTH, 0.25, MUL));
+        if (e instanceof com.solegendary.reignofnether.unit.units.piglins.HoglinUnit && has(u, ProductionItems.RESEARCH_ROCE_FUNGUS_FEED)) b.add(new Bonus("fungus_feed", Attributes.MAX_HEALTH, 15, ADD));
         if (isSlave(e) && has(u, ProductionItems.RESEARCH_ROCE_SWIFT_LEGS)) b.add(new Bonus("swift_legs", Attributes.MOVEMENT_SPEED, 0.10, MUL));
         return b;
     }
@@ -152,7 +153,7 @@ public final class RoceTech {
     private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
             "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
             "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs",
-            "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
+            "fungus_feed", "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
 
     /** adds the modifiers the unit should have and removes the ones it should not (research lost, e.g. a reset) */
     public static void syncBonuses(LivingEntity e) {
@@ -200,12 +201,19 @@ public final class RoceTech {
         boolean slave = isSlave(worker);
         if (res == ResourceName.WOOD && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_AXES : ProductionItems.RESEARCH_ROCE_SHARPENED_AXES)) return 1.25f;
         if (res == ResourceName.ORE && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_PICKS : ProductionItems.RESEARCH_ROCE_DEEP_PICKS)) return 1.25f;
+        boolean zombieWorker = worker instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieVillagerUnit;
+        if (zombieWorker && res == ResourceName.WOOD && has(u, ProductionItems.RESEARCH_ROCE_ROTWOOD_AXES)) return 1.2f;
+        boolean grunt = worker instanceof com.solegendary.reignofnether.unit.units.piglins.GruntUnit;
+        if (grunt && res == ResourceName.WOOD && has(u, ProductionItems.RESEARCH_ROCE_CHARRED_AXES)) return 1.25f;
+        if (grunt && res == ResourceName.ORE && has(u, ProductionItems.RESEARCH_ROCE_GILDED_PICKS)) return 1.25f;
         return 1f;
     }
 
     /** extra population supply (BuildingServerEvents / BuildingClientEvents): Tent Expansion */
     public static int popBonus(String owner, boolean client) {
-        return has(owner, ProductionItems.RESEARCH_ROCE_TENT_EXPANSION, client) ? 10 : 0;
+        return (has(owner, ProductionItems.RESEARCH_ROCE_TENT_EXPANSION, client) ? 10 : 0)
+                + (has(owner, ProductionItems.RESEARCH_ROCE_BONE_HOUSING, client) ? 10 : 0)
+                + (has(owner, ProductionItems.RESEARCH_ROCE_NETHER_HOUSING, client) ? 10 : 0);
     }
 
     /** extra building damage of a shell (BuildingServerEvents.onExplosion): Siege Ordnance, Heavy Stones */

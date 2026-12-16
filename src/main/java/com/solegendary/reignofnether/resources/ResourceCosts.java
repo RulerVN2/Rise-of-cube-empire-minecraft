@@ -128,6 +128,7 @@ public class ResourceCosts {
     public static final ResourceCost WAR_WORKSHOP = new ResourceCost(ID, "WAR_WORKSHOP");
     public static final ResourceCost GUARD_TOWER = new ResourceCost(ID, "GUARD_TOWER");
     public static final ResourceCost STABLE = new ResourceCost(ID, "STABLE");
+    public static final ResourceCost SWAMP_NEST = new ResourceCost(ID, "SWAMP_NEST");
     public static final ResourceCost BLIGHT_FORGE = new ResourceCost(ID, "BLIGHT_FORGE");
     public static final ResourceCost BONE_PIT = new ResourceCost(ID, "BONE_PIT");
     public static final ResourceCost BREW_STATION = new ResourceCost(ID, "BREW_STATION");
@@ -189,6 +190,12 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_HEALING_POTIONS = new ResourceCost(ID, "RESEARCH_HEALING_POTIONS");
     public static final ResourceCost RESEARCH_WATER_POTIONS = new ResourceCost(ID, "RESEARCH_WATER_POTIONS");
     public static final ResourceCost RESEARCH_EVOKER_VEXES = new ResourceCost(ID, "RESEARCH_EVOKER_VEXES");
+    public static final ResourceCost RESEARCH_ROCE_FUNGUS_FEED = new ResourceCost(ID, "RESEARCH_ROCE_FUNGUS_FEED");
+    public static final ResourceCost RESEARCH_ROCE_NETHER_HOUSING = new ResourceCost(ID, "RESEARCH_ROCE_NETHER_HOUSING");
+    public static final ResourceCost RESEARCH_ROCE_GILDED_PICKS = new ResourceCost(ID, "RESEARCH_ROCE_GILDED_PICKS");
+    public static final ResourceCost RESEARCH_ROCE_CHARRED_AXES = new ResourceCost(ID, "RESEARCH_ROCE_CHARRED_AXES");
+    public static final ResourceCost RESEARCH_ROCE_BONE_HOUSING = new ResourceCost(ID, "RESEARCH_ROCE_BONE_HOUSING");
+    public static final ResourceCost RESEARCH_ROCE_ROTWOOD_AXES = new ResourceCost(ID, "RESEARCH_ROCE_ROTWOOD_AXES");
     public static final ResourceCost RESEARCH_ROCE_BONE_ARROWHEADS = new ResourceCost(ID, "RESEARCH_ROCE_BONE_ARROWHEADS");
     public static final ResourceCost RESEARCH_ROCE_BONE_PLATING = new ResourceCost(ID, "RESEARCH_ROCE_BONE_PLATING");
     public static final ResourceCost RESEARCH_ROCE_SERRATED_BONES = new ResourceCost(ID, "RESEARCH_ROCE_SERRATED_BONES");
@@ -422,6 +429,7 @@ public class ResourceCosts {
         WAR_WORKSHOP.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WAR_WORKSHOP);
         GUARD_TOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.GUARD_TOWER);
         STABLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.STABLE);
+        SWAMP_NEST.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SWAMP_NEST);
         BLIGHT_FORGE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BLIGHT_FORGE);
         BONE_PIT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BONE_PIT);
         BREW_STATION.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BREW_STATION);
@@ -481,6 +489,12 @@ public class ResourceCosts {
         RESEARCH_WATER_POTIONS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_WATER_POTIONS);
         RESEARCH_HEALING_POTIONS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_HEALING_POTIONS);
         RESEARCH_EVOKER_VEXES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_EVOKER_VEXES);
+        RESEARCH_ROCE_FUNGUS_FEED.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_FUNGUS_FEED);
+        RESEARCH_ROCE_NETHER_HOUSING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_NETHER_HOUSING);
+        RESEARCH_ROCE_GILDED_PICKS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_GILDED_PICKS);
+        RESEARCH_ROCE_CHARRED_AXES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_CHARRED_AXES);
+        RESEARCH_ROCE_BONE_HOUSING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BONE_HOUSING);
+        RESEARCH_ROCE_ROTWOOD_AXES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_ROTWOOD_AXES);
         RESEARCH_ROCE_BONE_ARROWHEADS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BONE_ARROWHEADS);
         RESEARCH_ROCE_BONE_PLATING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BONE_PLATING);
         RESEARCH_ROCE_SERRATED_BONES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_SERRATED_BONES);

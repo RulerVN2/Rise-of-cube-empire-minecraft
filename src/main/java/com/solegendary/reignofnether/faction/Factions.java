@@ -200,8 +200,9 @@ public class Factions {
 		registerBuildings(MONSTERS, Buildings.DARK_WATCHTOWER, Keybindings.abilitySlot5);
 		registerBuildings(MONSTERS, Buildings.GRAVEYARD, Keybindings.abilitySlot6);
 		registerBuildings(MONSTERS, Buildings.DUNGEON, Keybindings.abilitySlot7);
-		registerBuildings(MONSTERS, Buildings.SPIDER_LAIR, Keybindings.abilitySlot8);
-		registerBuildings(MONSTERS, Buildings.SLIME_PIT, Keybindings.abilitySlot9);
+		registerBuildings(MONSTERS, Buildings.SWAMP_NEST, Keybindings.abilitySlot8);
+		registerBuilding(MONSTERS, Buildings.SPIDER_LAIR);
+		registerBuilding(MONSTERS, Buildings.SLIME_PIT);
 		registerBuildings(MONSTERS, Buildings.LABORATORY, Keybindings.abilitySlot10);
 		registerBuildings(MONSTERS, Buildings.STRONGHOLD, Keybindings.hotkey2);
 		registerBuilding(MONSTERS, Buildings.ALTAR_OF_DARKNESS);

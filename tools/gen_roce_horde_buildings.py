@@ -28,6 +28,10 @@ b(cls='BonePit', id='bone_pit', bname='Bone Pit', display='Bone Pit', struct='ro
 b(cls='BlightForge', id='blight_forge', bname='Blight Forge', display='Blight Forge', struct='roce_siege_workshop_horde', kind='prod',
   cost=(0, 150, 100, 0), hp=200, portrait='CAULDRON', icon='minecraft:textures/block/cauldron_side.png',
   prods=['CORPSE_WAGON'], req=['GRAVEYARD'], tip1='Builds Corpse Wagons.', tip2='Requires a Graveyard.')
+b(cls='SwampNest', id='swamp_nest', bname='Swamp Nest', display='Swamp Nest', struct='roce_swamp_nest_horde', kind='prod',
+  cost=(0, 150, 75, 0), hp=200, portrait='SLIME_BLOCK', icon='minecraft:textures/block/slime_block.png',
+  prods=['SLIME', 'SPIDER', 'CAVE_SPIDER', 'RESEARCH_SPIDER_WEBS', 'RESEARCH_SLIME_CONVERSION'], req=['GRAVEYARD'],
+  tip1='Trains Slimes, Spiders and Cave Spiders; researches Spider Webs and Slimy Conversion.', tip2='Requires a Graveyard.')
 
 SLOTS = ['abilitySlot%d' % i for i in range(1, 11)]
 

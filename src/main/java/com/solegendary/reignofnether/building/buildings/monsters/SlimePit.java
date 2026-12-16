@@ -43,7 +43,6 @@ public class SlimePit extends ProductionBuilding {
         this.explodeChance = 0.2f;
         this.maxHealth = 150d;
 
-        this.productions.add(ProductionItems.SLIME, Keybindings.abilitySlot1);
     }
 
 

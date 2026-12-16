@@ -51,6 +51,9 @@ public class CentralPortal extends ProductionBuilding implements NetherConvertin
         this.productions.add(ProductionItems.GRUNT, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.BABY_HOGLIN, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.STRIDER, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_CHARRED_AXES, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_GILDED_PICKS, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_NETHER_HOUSING, Keybindings.abilitySlot5);
 
         setActiveAddon(NetherConvertingAddon.class, this, true);
     }

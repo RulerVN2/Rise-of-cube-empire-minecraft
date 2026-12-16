@@ -48,6 +48,14 @@ T = [
     ('serrated_bones', 'Serrated Bones', 'Infantry and cavalry: +1 melee attack.', (0, 0, 250, 80), 'minecraft:textures/item/bone.png', 'H:BonePit', None),
     ('bone_plating', 'Bone Plating', 'Infantry: +1 armor.', (0, 0, 250, 80), 'minecraft:textures/item/bone_meal.png', 'H:BonePit', None),
     ('bone_arrowheads', 'Bone Arrowheads', 'Skeletons, Strays and other ranged units: +0.5 projectile damage and +2 blocks range.', (0, 0, 250, 80), 'minecraft:textures/item/arrow.png', 'H:BonePit', None),
+    # The Horde, more (old mod): placed by hand in SpruceStockpile / HauntedHouse
+    ('rotwood_axes', 'Rotwood Axes', 'Zombie Workers chop wood 20% faster.', (0, 250, 125, 60), 'minecraft:textures/item/stone_axe.png', 'X:SpruceStockpile', None),
+    ('bone_housing', 'Haunted Housing', '+10 population capacity.', (0, 375, 125, 80), 'minecraft:textures/item/bone_meal.png', 'X:HauntedHouse', None),
+    # Nether (old mod): placed by hand in CentralPortal / HoglinStables
+    ('charred_axes', 'Charred Axes', 'Grunts chop wood 25% faster.', (0, 250, 125, 60), 'minecraft:textures/item/golden_axe.png', 'X:CentralPortal', None),
+    ('gilded_picks', 'Gilded Picks', 'Grunts mine gold 25% faster.', (0, 250, 200, 60), 'minecraft:textures/item/golden_pickaxe.png', 'X:CentralPortal', None),
+    ('nether_housing', 'Nether Housing', '+10 population capacity.', (0, 375, 125, 80), 'minecraft:textures/block/nether_bricks.png', 'X:CentralPortal', None),
+    ('fungus_feed', 'Fungus Feed', 'Hoglins: +15 health.', (0, 300, 250, 80), 'minecraft:textures/block/red_mushroom.png', 'X:HoglinStables', None),
     ('maiming', 'Maiming', 'Vindicators and Raiders slow the enemy they hit for 3 seconds.', (0, 250, 375, 90), 'minecraft:textures/block/cobweb.png', 'I:WarCamp', None),
 ]
 # old mod "Multishot" = RoN's own Multishot Crossbows (Pillagers fire 3 bolts): put in the War Camp after Quick Charge, at the old price
@@ -125,6 +133,8 @@ for (id, name, desc, (f, w, g, sec), icon, b, req) in T:
     side, cls = b.split(':')
     if side == 'V':
         villager_building(cls, const)
+    elif side == 'X':
+        pass
     elif side == 'H':
         horde.setdefault(cls, []).append(const)
     else:

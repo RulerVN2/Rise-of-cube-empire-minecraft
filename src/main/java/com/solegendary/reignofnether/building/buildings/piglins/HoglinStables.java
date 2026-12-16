@@ -41,6 +41,7 @@ public class HoglinStables extends ProductionBuilding {
         this.maxHealth = 150d;
 
         this.productions.add(ProductionItems.RESEARCH_HOGLIN_CAVALRY, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_FUNGUS_FEED, Keybindings.abilitySlot2);
     }
 
 
