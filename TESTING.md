@@ -4378,3 +4378,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Hiệu ứng bắn Musketeer (Villager) và Gyrodyne (Nether) (v941, port từ mod cũ)
 - `roce/RoceVolleyFx.java`: chớp nòng, vệt hạt theo mũi tên và tia nổ khi trúng; Musketeer màu hổ phách (lửa + khói), Gyrodyne màu xanh lam (tia điện). Chỉ là hạt do server gửi, không đổi sát thương, nhịp bắn hay mũi tên. Khói thừa cũ của Musketeer đã bỏ để khỏi bị đôi.
 - Khác bản gốc: mod cũ vẽ sprite (musket_spark, gyro_spark) bằng renderer riêng cho đạn; ron-core dùng mũi tên vanilla nên mình dùng hạt thay vì sprite, 4 PNG fx trong gói chưa dùng. Rocket của Gyrodyne bắn vào công trình (`RoceShell`) chưa có hiệu ứng này. Chưa chơi thử: cần xem ở nhiều góc camera RTS, và kiểm tra không giật khi có nhiều lính bắn cùng lúc.
+
+## ron-core — Stable V6 và 4 model giáp Villager mới (v945)
+- Stable (Villager): thay `roce_stable_human.nbt` (cả `assets` và `data`) bằng bản V6 (9x8x10, 263 khối, không còn hàng móng y=-1, không có khối màu đội, cửa +X, lối giữa 2x3). Chuyển từ JSON của gói bằng `tools/json_to_nbt.py`. Công trình khác không đổi.
+- Model giáp Swordman, Musketeer, Knight, Field Medic: dựng lại từ 4 file `.bbmodel` mới bằng `tools/gen_roce_oath_models.py` (UV từng mặt, kiểm tra đúng dạng box-UV; mặt Villager tham chiếu trong file bị bỏ qua). Bộ chuyển đổi khớp 100% khối cũ của Swordman và Field Medic; khác ở Musketeer (2 khối) và Knight (12 khối + texture mới). Texture Knight mới kèm 3 màu đội (đỏ, xanh lá, tím) suy ra từ bảng đổi màu của bản cũ; texture 3 đơn vị còn lại không đổi.
+- Icon: chạy lại `gen_roce_oath_icons.py` và `gen_roce_faces.py`; icon Knight và Musketeer đổi, các icon còn lại ra giống hệt nên không đổi.
+- Chưa chơi thử: cần xem Stable đặt được và cửa/ngựa, giáp mới (nhất là Knight và Musketeer) ở mặt trước, khi quay, khi đi, và tư thế tay.
