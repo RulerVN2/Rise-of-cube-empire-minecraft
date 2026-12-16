@@ -127,7 +127,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_CAT_UNIT.get(), CatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MILITIA_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.PHANTOM_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.PhantomUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.LAVA_TANK_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("lava_tank", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.STATIC), "lava_tank", 1.0F, 1.5F, true));
+        evt.registerEntityRenderer(EntityRegistrar.LAVA_TANK_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("lava_tank", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.STATIC), "lava_tank", 0.85F, 1.5F, true));
         evt.registerEntityRenderer(EntityRegistrar.GILDED_TUSKER_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("gilded_tusker", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.TUSKER), "gilded_tusker", 1.0F, 1.2F, true));
         evt.registerEntityRenderer(EntityRegistrar.CORPSE_WAGON_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("corpse_wagon", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAGON), "corpse_wagon", 0.33F, 0.9F, true));
         evt.registerEntityRenderer(EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("flittermass_swarm", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.CREATURE), "flittermass_swarm", 1.0F, 0.9F, true));
@@ -135,7 +135,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.STRAY_GOAT_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("stray_goat", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.CREATURE), "stray_goat", 1.0F, 0.6F, true));
         evt.registerEntityRenderer(EntityRegistrar.CAVE_SPIDER_UNIT.get(), net.minecraft.client.renderer.entity.SpiderRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.WAR_BEAR_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("war_bear", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAR_BEAR), "war_bear", 1.25F, 1.3F, true));
+        evt.registerEntityRenderer(EntityRegistrar.WAR_BEAR_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("war_bear", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAR_BEAR), "war_bear", 1.0F, 1.3F, true));
         evt.registerEntityRenderer(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.NordicTroops::new);
         evt.registerEntityRenderer(EntityRegistrar.AIRSHIP_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceAirshipRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceCatapultRenderer::new);
@@ -146,7 +146,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.FIELD_MEDIC_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), VillagerUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 1.7F, 0.9F, true));
+        evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 1.3F, 0.9F, true));
         evt.registerEntityRenderer(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), RoceCannonRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WIZARD_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("wizard", RoceBbModel.Kind.WIZARD), "wizard", 0.82F, 0.6F, false));
         evt.registerEntityRenderer(EntityRegistrar.TEMPORARY_MILITIA_UNIT.get(), VillagerUnitRenderer::new);

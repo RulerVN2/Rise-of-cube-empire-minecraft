@@ -20,7 +20,7 @@ import java.util.WeakHashMap;
  *  it (render only: never added to the world, no AI). */
 @OnlyIn(Dist.CLIENT)
 public class RoceCatapultRenderer extends RoceBbRenderer<MountedCatapultUnit> {
-    private static final float SCALE = 1.5F, HORSE_SCALE = 0.90F;
+    private static final float SCALE = 1.1F, HORSE_SCALE = 0.90F;
     private static final double LEAD = 31.0D / 16.0D;
     private final HorseRenderer horseRenderer;
     private final Map<MountedCatapultUnit, View> views = new WeakHashMap<>();

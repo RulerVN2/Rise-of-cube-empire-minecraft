@@ -53,7 +53,7 @@ public class RoceAirshipRenderer extends MobRenderer<AirshipUnit, RoceAirshipMod
     }
 
     @Override
-    protected void scale(AirshipUnit entity, PoseStack pose, float partialTick) { pose.scale(2.0F, 2.0F, 2.0F); }
+    protected void scale(AirshipUnit entity, PoseStack pose, float partialTick) { pose.scale(1.5F, 1.5F, 1.5F); }
 
     @Override
     public ResourceLocation getTextureLocation(AirshipUnit entity) { return TEXTURE; }

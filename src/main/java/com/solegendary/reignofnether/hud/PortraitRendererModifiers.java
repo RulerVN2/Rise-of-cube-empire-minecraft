@@ -29,7 +29,19 @@ public class PortraitRendererModifiers {
         int yOffset = 0;
         int scale = 0;
 
-        if (entity instanceof Warden) {
+        if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit) {
+            yOffset = -6;
+            scale = -18;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.AirshipUnit) {
+            yOffset = -4;
+            scale = -14;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.BoomhandGunnerUnit) {
+            scale = -10;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.WarBearUnit) {
+            scale = -8;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit) {
+            scale = -8;
+        } else if (entity instanceof Warden) {
             yOffset = -60;
             scale = -21;
         } else if (entity instanceof Horse || entity instanceof SkeletonHorse || entity instanceof ZombieHorse) {

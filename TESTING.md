@@ -4283,3 +4283,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Icon mới cho Gyrodyne (Villager) và Airship (Illager)
 - Thay `roce_gyrodyne.png` và `roce_airship.png` (32×32) bằng bộ "A / Huy hiệu" của người dùng (điểm màu nhận diện phe) (vẽ theo model Immersive Aircraft, đã có trong CREDITS.md). Bộ "B / Nguyên mẫu" (giống model hơn) là bản thay thế nếu cần. Chưa xem trong game: kích thước hiển thị trên HUD.
+
+## ron-core — Thu nhỏ đơn vị lớn và khung chân dung
+- Chân dung HUD của Mounted Catapult (Illager) tràn ra khỏi khung: thêm hệ số riêng trong `PortraitRendererModifiers` cho Mounted Catapult, Airship (Illager), Boomhand Gunner (Villager), War Bear (Illager), Lava Tank (Nether).
+- Kích cỡ trong thế giới: Mounted Catapult 1,5 → 1,1; Airship 2,0 → 1,5; Boomhand Gunner 1,7 → 1,3; War Bear 1,25 → 1,0; Lava Tank 1,0 → 0,85. Chỉ đổi hình vẽ, hitbox và chỉ số giữ nguyên. Chưa xem trong game: cần kiểm tra chân dung vừa khung và đơn vị không bị lún / lơ lửng so với mặt đất.
