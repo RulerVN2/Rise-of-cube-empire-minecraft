@@ -752,6 +752,8 @@ public class BuildingPlacement {
 
         if (ownerName.isEmpty()) {
             awardBounty();
+        } else {
+            com.solegendary.reignofnether.roce.RoceBuildingPerks.onBuildingDestroyed(this);
         }
         placedBlockPosSet.clear();
 
@@ -1028,6 +1030,7 @@ public class BuildingPlacement {
                 } else {
                     msPerBuild *= building.repairTimeModifier;
                 }
+                msPerBuild /= com.solegendary.reignofnether.roce.RoceBuildingPerks.governorBuildSpeed(this); // Governor Center: Villager builders 15% faster
 
                 if (getBuilding() instanceof PortalBasic && !BuildingValidators.isOnNetherBlocks(serverLevel, blocks, originPos, true)
                     && !ResearchServerEvents.playerHasResearch(ownerName, ProductionItems.RESEARCH_ADVANCED_PORTALS)) {

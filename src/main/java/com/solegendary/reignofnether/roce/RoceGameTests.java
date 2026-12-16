@@ -278,4 +278,85 @@ public class RoceGameTests {
         PlagueClouds.fired(lv, "plague_test_a", foe.position(), 0);
         h.succeedWhen(() -> h.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Militia is not poisoned"));
     }
+
+    // ------------------------------------------------------------------ Mill perks (Loot Market, Governor Center, Brew Station)
+
+    private static com.solegendary.reignofnether.building.BuildingPlacement fakeBuilt(net.minecraft.server.level.ServerLevel lv, com.solegendary.reignofnether.building.Building b, BlockPos pos, String owner) {
+        var bp = b.createBuildingPlacement(lv, pos, net.minecraft.world.level.block.Rotation.NONE, owner);
+        bp.isBuilt = true;
+        com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().add(bp);
+        return bp;
+    }
+
+    private static void forget(com.solegendary.reignofnether.building.BuildingPlacement... bps) {
+        for (var bp : bps) com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(bp);
+    }
+
+    /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with a finished Loot Market and only Illagers. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var raider = (com.solegendary.reignofnether.unit.interfaces.Unit) UnitServerEvents.spawnMob(EntityRegistrar.VINDICATOR_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "loot_a");
+        var enemy = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(40, 0, 4)), "loot_b");
+        enemy.lastAttacker = (net.minecraft.world.entity.Mob) raider;
+        try {
+            h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "loot without a Loot Market");
+            var market = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.LOOT_MARKET, h.absolutePos(new BlockPos(60, 0, 4)), "loot_a");
+            try {
+                var loot = RoceBuildingPerks.lootFor(enemy);
+                var cost = com.solegendary.reignofnether.building.Buildings.OUTPOST.cost;
+                h.assertTrue(loot != null, "no loot with a finished Loot Market");
+                h.assertTrue(loot.wood == (int) (cost.wood * 0.15f) && loot.ore == (int) (cost.ore * 0.15f) && loot.food == (int) (cost.food * 0.15f),
+                        "loot " + loot.food + "/" + loot.wood + "/" + loot.ore + " vs cost " + cost.food + "/" + cost.wood + "/" + cost.ore);
+                var villager = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 0, 4)), "loot_a");
+                enemy.lastAttacker = villager;
+                h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "a Villager unit got Illager loot");
+            } finally { forget(market); }
+        } finally { forget(enemy); }
+        h.succeed();
+    }
+
+    /** Governor Center: Villagers within 30 blocks of a finished one work 15% faster; far ones, other owners and other buildings do not. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void governorCenterSpeedsUpNearbyVillagers(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var near = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "gov_a");
+        var other = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(7, 0, 6)), "gov_b");
+        h.assertTrue(RoceBuildingPerks.governorSpeed(near) == 1f, "speed bonus without a Governor Center");
+        var gov = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER, h.absolutePos(new BlockPos(12, 0, 12)), "gov_a");
+        var farGov = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER, h.absolutePos(new BlockPos(200, 0, 12)), "gov_b");
+        try {
+            h.assertTrue(Math.abs(RoceBuildingPerks.governorSpeed(near) - 1.15f) < 0.001f, "nearby Villager speed " + RoceBuildingPerks.governorSpeed(near));
+            h.assertTrue(RoceBuildingPerks.governorSpeed(other) == 1f, "another owner's Villager got the bonus (its Governor Center is far away)");
+            var site = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.VILLAGER_HOUSE, h.absolutePos(new BlockPos(16, 0, 16)), "gov_a");
+            try {
+                h.assertTrue(Math.abs(RoceBuildingPerks.governorBuildSpeed(site) - 1.15f) < 0.001f, "build speed " + RoceBuildingPerks.governorBuildSpeed(site));
+            } finally { forget(site); }
+        } finally { forget(gov, farGov); }
+        h.succeed();
+    }
+
+    /** Brew Station: harmful effects from a Horde unit last 10% longer once its owner has a finished one (100 ticks of poison -> 110). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void brewStationLengthensHordeEffects(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var zombie = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "brew_a");
+        var victim = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 0, 6)), "brew_b");
+        var poison = net.minecraft.world.effect.MobEffects.POISON;
+        victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
+        h.assertTrue(victim.getEffect(poison).getDuration() == 100, "poison " + victim.getEffect(poison).getDuration() + " without a Brew Station");
+        victim.removeEffect(poison);
+        var brew = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.BREW_STATION, h.absolutePos(new BlockPos(60, 0, 6)), "brew_a");
+        try {
+            victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
+            h.assertTrue(victim.getEffect(poison).getDuration() == 110, "poison " + victim.getEffect(poison).getDuration() + " with a Brew Station, expected 110");
+            victim.removeEffect(poison);
+            victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 0), zombie);
+            h.assertTrue(victim.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED).getDuration() == 100, "a helpful effect was lengthened");
+        } finally { forget(brew); }
+        h.succeed();
+    }
 }

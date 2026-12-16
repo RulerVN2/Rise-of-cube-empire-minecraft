@@ -48,7 +48,7 @@ public class PlagueClouds {
                         x -> x.isAlive() && x instanceof Unit u && !u.getOwnerName().equals(c.owner()) && x.getMobType() != MobType.UNDEAD)
                         ) {
                     if (e.position().distanceTo(c.pos()) <= RADIUS + e.getBbWidth() * 0.5)
-                        e.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
+                        e.addEffect(new MobEffectInstance(MobEffects.POISON, Math.round(60 * RoceBuildingPerks.brewMultiplier(c.owner())), 0));
                 }
             }
         }

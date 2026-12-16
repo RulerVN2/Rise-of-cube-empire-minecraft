@@ -200,6 +200,11 @@ public final class RoceTech {
     /** gather speed multiplier (GatherResourcesGoal): Sharpened Axes / Deep Picks (Villager), Tribal Axes / Tribal Picks (Slave) */
     public static float gatherMultiplier(LivingEntity worker, ResourceName res) {
         if (!(worker instanceof Unit u) || worker.level().isClientSide()) return 1f;
+        float governor = RoceBuildingPerks.governorSpeed(worker); // Governor Center: Villagers nearby work 15% faster
+        return governor * techGatherMultiplier(worker, u, res);
+    }
+
+    private static float techGatherMultiplier(LivingEntity worker, Unit u, ResourceName res) {
         boolean slave = isSlave(worker);
         if (res == ResourceName.WOOD && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_AXES : ProductionItems.RESEARCH_ROCE_SHARPENED_AXES)) return 1.25f;
         if (res == ResourceName.ORE && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_PICKS : ProductionItems.RESEARCH_ROCE_DEEP_PICKS)) return 1.25f;
