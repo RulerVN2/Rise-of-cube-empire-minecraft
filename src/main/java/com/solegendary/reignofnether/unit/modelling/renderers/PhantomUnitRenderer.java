@@ -11,7 +11,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
-/** ROCE: the Horde Phantom, drawn with Minecraft's phantom model and hovering about a block above its ground-level body. */
+/** ROCE: the Horde Phantom, drawn with Minecraft's phantom model and flying for real (the body is the model). */
 @OnlyIn(Dist.CLIENT)
 public class PhantomUnitRenderer extends MobRenderer<PhantomUnit, PhantomUnitModel> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/phantom.png");
@@ -26,6 +26,5 @@ public class PhantomUnitRenderer extends MobRenderer<PhantomUnit, PhantomUnitMod
     @Override
     protected void scale(@NotNull PhantomUnit entity, PoseStack pose, float partialTick) {
         pose.scale(0.9F, 0.9F, 0.9F);
-        pose.translate(0.0F, -1.2F, 0.0F);   // the model is drawn upside down at this point, so negative lifts it
     }
 }

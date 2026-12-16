@@ -36,8 +36,16 @@ public class FlyingMoveToTargetGoal extends MoveToTargetBlockGoal {
     @Nullable private Path ownedPath = null;
     @Nullable private Vec3 wedgeCheckPos = null;
 
+    // blocks above the ground at the order point that the unit flies at (ROCE: low flyers like the Phantom use less)
+    private final int hoverHeight;
+
     public FlyingMoveToTargetGoal(Mob mob, int reachRange) {
+        this(mob, reachRange, 10);
+    }
+
+    public FlyingMoveToTargetGoal(Mob mob, int reachRange, int hoverHeight) {
         super(mob, false, reachRange);
+        this.hoverHeight = hoverHeight;
     }
 
     @Override
@@ -101,7 +109,7 @@ public class FlyingMoveToTargetGoal extends MoveToTargetBlockGoal {
                 if (y > 30)
                     break;
             }
-            BlockPos targetBp = bpGround.offset(0,10,0);
+            BlockPos targetBp = bpGround.offset(0,hoverHeight,0);
             double maxHeight = this.mob.level().getGameRules().getRule(GameRuleRegistrar.FLYING_MAX_Y_LEVEL).get();
             if (targetBp.getY() > maxHeight)
                 targetBp = new BlockPos(targetBp.getX(), (int) maxHeight, targetBp.getZ());

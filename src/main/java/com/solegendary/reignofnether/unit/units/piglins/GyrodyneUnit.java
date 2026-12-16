@@ -228,6 +228,11 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         return pDamage;
     }
 
+    /** ROCE: blocks above the ground the unit cruises at (subclasses such as the Horde Phantom fly lower) */
+    protected int getHoverHeight() { return 10; }
+    /** ROCE: the rotary cannon cannot fire when the unit is too close to the ground; a subclass can switch that off */
+    protected boolean disarmsNearGround() { return true; }
+
     @Override
     public boolean removeWhenFarAway(double d) { return false; }
 
@@ -278,7 +283,7 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
     }
 
     public void tick() {
-        if (tickCount % 10 == 0) {
+        if (disarmsNearGround() && tickCount % 10 == 0) {
             BlockPos bp = MiscUtil.getHighestNonAirBlock(level(), blockPosition(), false, true);
             BlockState lowestBs = level().getBlockState(bp.above());
             if (lowestBs.isAir()) {
@@ -344,7 +349,7 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
 
     public void initialiseGoals() {
         this.usePortalGoal = new FlyingUsePortalGoal(this);
-        this.moveGoal = new FlyingMoveToTargetGoal(this, 0);
+        this.moveGoal = new FlyingMoveToTargetGoal(this, 0, getHoverHeight());
         this.targetGoal = new SelectedTargetGoal<>(this, true, true);
         this.attackGoal = new UnitBowAttackGoal<>(this);
         this.attackGroundGoal = new RangedAttackGroundGoal<>(this, false, this.attackGoal);

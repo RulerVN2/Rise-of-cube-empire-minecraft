@@ -68,7 +68,8 @@ public final class RoceTech {
 
     static boolean isSiege(Object e) {
         return e instanceof BombardCannonUnit || e instanceof MountedCatapultUnit || e instanceof AirshipUnit
-                || e instanceof com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit;
+                || (e instanceof com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit
+                    && !(e instanceof com.solegendary.reignofnether.unit.units.monsters.PhantomUnit));
     }
 
     /** foot soldiers (infantry): not a worker, not cavalry, not siege */
@@ -84,7 +85,8 @@ public final class RoceTech {
     }
     static boolean hordeRanged(Object e) {
         return e instanceof com.solegendary.reignofnether.unit.units.monsters.SkeletonUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.StrayUnit
-                || e instanceof com.solegendary.reignofnether.unit.units.monsters.BoggedUnit;
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.BoggedUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.PhantomUnit;
     }
     static boolean hordeInfantry(Object e) {
         return e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.HuskUnit

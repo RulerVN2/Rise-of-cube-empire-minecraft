@@ -128,4 +128,44 @@ public class RoceGameTests {
         h.assertTrue(RoceTech.popBonus("tech_test", false) == 0, "Tent Expansion bonus without the research");
         h.succeed();
     }
+
+    /** Horde Phantom really flies: it rises over an 8-block wall that spans the whole test area and lands its order on the other side. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    public static void phantomFliesOverWall(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        for (int z = 0; z < 24; z++) for (int y = 1; y <= 8; y++)
+            lv.setBlock(h.absolutePos(new BlockPos(12, y, z)), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+        var ph = (com.solegendary.reignofnether.unit.units.monsters.PhantomUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.PHANTOM_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 12)), "phantom_test_a");
+        h.assertTrue(ph != null, "Phantom did not spawn");
+        h.assertTrue(ph.isFlyingUnit(), "Phantom is not a flying unit");
+        BlockPos goal = h.absolutePos(new BlockPos(20, 0, 12));
+        double[] maxY = {0};
+        h.runAfterDelay(10, () -> ph.getMoveGoal().setMoveTarget(goal));
+        h.onEachTick(() -> maxY[0] = Math.max(maxY[0], ph.getY()));
+        h.succeedWhen(() -> {
+            h.assertTrue(ph.isAlive(), "Phantom died");
+            h.assertTrue(ph.getX() > h.absolutePos(new BlockPos(17, 0, 12)).getX(),
+                    "Phantom still at " + ph.blockPosition() + " (goal " + goal + ", max y " + maxY[0] + ", wall top y " + (h.absolutePos(new BlockPos(0, 8, 0)).getY() + 1) + ")");
+            h.assertTrue(maxY[0] > h.absolutePos(new BlockPos(0, 8, 0)).getY() + 0.5, "Phantom never rose over the wall (max y " + maxY[0] + ")");
+        });
+    }
+
+    /** Horde Phantom shoots a Militia of another owner from range and hurts it without being hit by it (the Militia cannot reach it). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    public static void phantomShootsFromTheAir(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var ph = (com.solegendary.reignofnether.unit.units.monsters.PhantomUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.PHANTOM_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 12)), "phantom_test_b");
+        MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(14, 0, 12)), "phantom_test_c");
+        h.runAfterDelay(20, () -> ph.getTargetGoal().setTarget(foe));
+        h.succeedWhen(() -> {
+            h.assertTrue(ph.isAlive(), "Phantom died");
+            h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
+                    "Militia unhurt (" + foe.getHealth() + "); Phantom at " + ph.blockPosition() + " target " + ph.getTargetGoal().getTarget()
+                            + " dist " + ph.distanceTo(foe));
+        });
+    }
 }
