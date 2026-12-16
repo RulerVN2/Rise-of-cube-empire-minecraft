@@ -4351,3 +4351,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Thu nhỏ Cannon (Villager)
 - Cannon: kích thước 3D 1.6 → 1.0 (`RoceCannonRenderer`), ảnh chân dung HUD thu nhỏ (scale -14). Tên "Militia Archer" của Cannon và các lính Villager mới đã được sửa ở commit trước (Cannon kế thừa `RoceVillagerSoldier`); cần `git pull` bản mới. Chưa chơi thử.
+
+## ron-core — Chẩn đoán "ground not flat" (Stable)
+- Mọi GameTest đặt công trình Villager (cả Stable, 4 hướng, 4 loại nền) đều qua, nhưng người dùng vẫn gặp lỗi khi đặt Stable trên cỏ phẳng. Thêm log chẩn đoán `[GroundDebug]` trong `BuildingValidators`: khi báo "ground not flat" sẽ ghi vào `latest.log` kiểm tra nào hỏng (support hay clipping), khối đáy và khối nền bên dưới, hoặc khối thế giới đang cắt vào công trình. Không đổi hành vi đặt công trình.
