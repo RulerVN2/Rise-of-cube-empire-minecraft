@@ -4390,3 +4390,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa: `UnitClientEvents.rocePickRider` đổi mount (không phải Unit, đang chở một Unit) thành người cưỡi; `isRoceRider` cho phép kỵ sĩ trên mount không phải Unit được chọn/preselect/viền chọn. `CursorClientEvents`: hộp bấm trúng mount là hộp ngựa gộp hộp người cưỡi. Chọn khung cũng đưa kỵ sĩ vào, không còn lấy ngựa. Ravager + Pillager của RoN không đổi vì Ravager là Unit.
 - `latest.log` mới của người dùng: các dòng `[GroundDebug]` đều là đặt thật sự sai chỗ (không khí/barrier bên dưới hoặc cắt vào đá, công trình khác), không phải lỗi Stable mới.
 - Chưa chơi thử: bấm vào ngựa, bấm vào người cưỡi, chọn khung, ra lệnh đi/đánh cho cả đội kỵ binh.
+
+## ron-core — Portrait 3D của Lava Tank (The Nether) bị tụt xuống đáy khung HUD
+- Sau khi thu nhỏ (scale -5) mô hình nằm sát đáy khung; thêm `yOffset = -14` trong `PortraitRendererModifiers` để nâng lên giữa khung. Giá trị đoán theo Cannon (-4 ở scale -14), chưa nhìn trong game: nếu còn lệch, báo hướng lệch để chỉnh tiếp.
