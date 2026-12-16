@@ -4365,3 +4365,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Provoker (Mounted Crossbowman, Illager) và Rocket Soldier: skin và mặt
 - Mounted Crossbowman (tên gốc Provoker): skin cũ (atlas thiết kế riêng) có nhiều mảng trong suốt nên thân dễ biến mất/mặt dị. Đổi sang skin Provoker gốc của mod cũ (`ii_provoker.png`, UV Illager) trên model Pillager của RoN; icon vẽ lại từ đầu skin này. Vẫn có ngựa kèm theo. Chưa chơi thử: cần xem lúc spawn trong sandbox có hiện cả kỵ sĩ lẫn ngựa không; nếu vẫn chỉ thấy ngựa thì báo mình để xem tiếp phía cưỡi (`RoceMounts`).
 - Rocket Soldier (Villager): icon vẽ lại bằng công cụ từ đầu skin Rocket Soldier của mod cũ (`rocket_soldier_skin.png`, `tools/gen_roce_faces.py`), thay icon trong gói của người dùng. Thân vẫn là thân dân làng RoN.
+
+## ron-core — Sửa lỗi "ground not flat" của Stable (Villager) và Spider Lair (The Horde)
+- Nguyên nhân (đọc từ `latest.log` của người dùng, dòng `[GroundDebug]`): cấu trúc từ mod cũ có thêm một hàng móng ở y=-1 (16 khối cobblestone / coarse dirt cho Stable, 45 khối cho Spider Lair). Cộng độ lệch +1 của RoN, hàng này nằm đúng trong khối cỏ nên bị tính là "cắt vào đất" (`clipping`), dù đất phẳng. GameTest trước không bắt được vì ... (chưa rõ; thêm kiểm tra y<0 trực tiếp).
+- Sửa: `BuildingBlockData` bỏ các khối y<0 của cấu trúc `roce_*` khi nạp (không sửa file schematic). Công trình giờ đứng trên mặt đất như mọi công trình RoN; chỉ mất mảng móng trang trí dưới chân. GameTest `villagerBuildingsPlaceOnFlatGround` kiểm tra thêm Stable và Spider Lair không còn khối dưới gốc.
+- Các dòng log khác trong file là đặt thật sự sai chỗ (nền là khối barrier hoặc không khí của map), không phải lỗi.

@@ -36,7 +36,13 @@ public class BuildingBlockData {
 
         CompoundTag nbt = getBuildingNbt(structureName, resourceManager);
 
-        return getBuildingBlocksFromNbt(nbt);
+        ArrayList<BuildingBlock> blocks = getBuildingBlocksFromNbt(nbt);
+        // ROCE structures from the old mod carry an underground foundation row at y=-1 (a patch of cobblestone / coarse dirt meant to
+        // replace the ground). Placed with RoN's +1 offset that row lands IN the ground, so the placement check saw it clipping into the
+        // grass ("ground not flat" on perfectly flat ground). Drop it: the building then rests on the ground like every RoN building.
+        if (structureName.startsWith("roce_"))
+            blocks.removeIf(b -> b.getBlockPos().getY() < 0);
+        return blocks;
     }
 
     public static ArrayList<BuildingBlock> getBuildingBlocksFromNbt(CompoundTag nbt) {

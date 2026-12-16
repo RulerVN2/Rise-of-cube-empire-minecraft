@@ -317,6 +317,10 @@ public class RoceGameTests {
                     lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
                 lv.setBlock(a, g.defaultBlockState(), 2);
             }
+            for (var b : new com.solegendary.reignofnether.building.Building[]{com.solegendary.reignofnether.building.Buildings.STABLE, com.solegendary.reignofnether.building.Buildings.SPIDER_LAIR}) {
+                int minY = b.getRelativeBlockData(lv).stream().mapToInt(x -> x.getBlockPos().getY()).min().orElse(0);
+                if (minY < 0) bad.append(b.name).append(" has blocks below its origin (y=").append(minY).append("); ");
+            }
             for (var b : all) for (var rot : net.minecraft.world.level.block.Rotation.values()) {
                 var rel = b.getRelativeBlockData(lv);
                 var dims = com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(rel);
