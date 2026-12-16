@@ -295,6 +295,9 @@ public class CursorClientEvents {
             AABB entityaabb = entity.getBoundingBox().inflate(0.1);
             if (entity instanceof Unit unit) {
                 entityaabb = unit.getInflatedSelectionBox();
+            } else if (UnitClientEvents.rocePickRider(entity) != entity) {
+                LivingEntity rider = UnitClientEvents.rocePickRider(entity);
+                entityaabb = entityaabb.minmax(((Unit) rider).getInflatedSelectionBox());
             } else if (entity instanceof Chicken) {
                 entityaabb = entityaabb.inflate(0.2f, 0, 0.2f);
                 entityaabb.setMaxY(entityaabb.maxY + 0.6f);

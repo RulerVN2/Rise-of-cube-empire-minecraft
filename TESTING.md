@@ -4384,3 +4384,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Model giáp Swordman, Musketeer, Knight, Field Medic: dựng lại từ 4 file `.bbmodel` mới bằng `tools/gen_roce_oath_models.py` (UV từng mặt, kiểm tra đúng dạng box-UV; mặt Villager tham chiếu trong file bị bỏ qua). Bộ chuyển đổi khớp 100% khối cũ của Swordman và Field Medic; khác ở Musketeer (2 khối) và Knight (12 khối + texture mới). Texture Knight mới kèm 3 màu đội (đỏ, xanh lá, tím) suy ra từ bảng đổi màu của bản cũ; texture 3 đơn vị còn lại không đổi.
 - Icon: chạy lại `gen_roce_oath_icons.py` và `gen_roce_faces.py`; icon Knight và Musketeer đổi, các icon còn lại ra giống hệt nên không đổi.
 - Chưa chơi thử: cần xem Stable đặt được và cửa/ngựa, giáp mới (nhất là Knight và Musketeer) ở mặt trước, khi quay, khi đi, và tư thế tay.
+
+## ron-core — Bấm vào kỵ binh chọn ra con ngựa (Knight, Mounted Crossbowman / Provoker, Camel Rider)
+- Nguyên nhân: kỵ sĩ là hành khách của ngựa/lạc đà (không phải Unit), mà `addPreselectedUnit` / `addSelectedUnit` bỏ mọi hành khách, nên bấm trúng thân ngựa chọn ra "Horse" thay vì lính.
+- Sửa: `UnitClientEvents.rocePickRider` đổi mount (không phải Unit, đang chở một Unit) thành người cưỡi; `isRoceRider` cho phép kỵ sĩ trên mount không phải Unit được chọn/preselect/viền chọn. `CursorClientEvents`: hộp bấm trúng mount là hộp ngựa gộp hộp người cưỡi. Chọn khung cũng đưa kỵ sĩ vào, không còn lấy ngựa. Ravager + Pillager của RoN không đổi vì Ravager là Unit.
+- `latest.log` mới của người dùng: các dòng `[GroundDebug]` đều là đặt thật sự sai chỗ (không khí/barrier bên dưới hoặc cắt vào đá, công trình khác), không phải lỗi Stable mới.
+- Chưa chơi thử: bấm vào ngựa, bấm vào người cưỡi, chọn khung, ra lệnh đi/đánh cho cả đội kỵ binh.

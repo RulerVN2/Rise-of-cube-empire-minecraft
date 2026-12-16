@@ -181,12 +181,24 @@ public class UnitClientEvents {
     private static boolean rightClickMoveDeferred = false;
     private static boolean rightClickActionTaken = false;
 
+    /** ROCE: Knight, Mounted Crossbowman and Camel Rider ride a vanilla horse / camel (not a Unit). Clicking the mount must select the rider. */
+    public static LivingEntity rocePickRider(LivingEntity e) {
+        if (!(e instanceof Unit) && !e.getPassengers().isEmpty() && e.getPassengers().get(0) instanceof LivingEntity r && r instanceof Unit)
+            return r;
+        return e;
+    }
+    /** True for a Unit that rides a non-Unit mount (the ROCE cavalry); such riders stay selectable. */
+    public static boolean isRoceRider(LivingEntity e) {
+        return e instanceof Unit && e.getVehicle() != null && !(e.getVehicle() instanceof Unit);
+    }
+
     public static void addPreselectedUnit(LivingEntity unit) {
+        unit = rocePickRider(unit);
         if (unit instanceof Player player && (player.isSpectator() || player.isCreative()))
             return;
         if (!FogOfWarClientEvents.isInBrightChunk(unit))
             return;
-        if (unit.isPassenger())
+        if (unit.isPassenger() && !isRoceRider(unit))
             return;
         preselectedUnits.add(unit);
         markSelectedUnitsChanged();
@@ -196,10 +208,11 @@ public class UnitClientEvents {
         selectedUnits.sort(Comparator.comparing(Entity::getId));
     }
     public static void addSelectedUnitNoSort(LivingEntity unit) {
+        unit = rocePickRider(unit);
         CursorClientEvents.setLeftClickAction(null);
         if (!FogOfWarClientEvents.isInBrightChunk(unit))
             return;
-        if (unit.isPassenger())
+        if (unit.isPassenger() && !isRoceRider(unit))
             return;
         selectedUnits.add(unit);
         BuildingClientEvents.clearSelectedBuildings();
@@ -207,10 +220,11 @@ public class UnitClientEvents {
         markSelectedUnitsChanged();
     }
     public static void addSelectedUnit(LivingEntity unit) {
+        unit = rocePickRider(unit);
         CursorClientEvents.setLeftClickAction(null);
         if (!FogOfWarClientEvents.isInBrightChunk(unit))
             return;
-        if (unit.isPassenger())
+        if (unit.isPassenger() && !isRoceRider(unit))
             return;
         selectedUnits.add(unit);
         selectedUnits.sort(Comparator.comparing(MiscUtil::getSimpleEntityName));
@@ -1109,7 +1123,7 @@ public class UnitClientEvents {
 
                     for (LivingEntity entity : allUnits) {
                         if (!FogOfWarClientEvents.isInBrightChunk(entity) ||
-                                entity.isPassenger() || entity.isRemoved())
+                                (entity.isPassenger() && !isRoceRider(entity)) || entity.isRemoved())
                             continue;
 
                         float alpha = 0.5f;
