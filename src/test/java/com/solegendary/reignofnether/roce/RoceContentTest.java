@@ -202,4 +202,65 @@ public class RoceContentTest {
         }
         assertTrue(missing.isEmpty(), String.join("\n", missing));
     }
+
+    // ---------------- Illager (ROCE) ----------------
+
+    @Test
+    void illagerBuildMenuHasTheOldModBuildings() throws IOException {
+        String f = read(JAVA.resolve("faction/Factions.java"));
+        Matcher m = Pattern.compile("register(?:Start)?Buildings?\\(ILLAGERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
+        List<String> menu = new ArrayList<>();
+        while (m.find()) menu.add(m.group(1));
+        List<String> expected = List.of("GREAT_TENT", "ILLAGER_STOCKPILE", "ILLAGER_TENT", "LOOT_MARKET", "OUTPOST", "WAR_CAMP",
+                "FORGE_TENT", "BEAST_PEN", "SIEGE_CAMP", "SHAMAN_HUT", "WOODLAND_MANSION", "POTATO_FARM");
+        assertTrue(menu.equals(expected), "Illager menu: " + menu);
+        assertTrue(f.contains("registerWorkerEntity(ILLAGERS, EntityRegistrar.SLAVE_UNIT.get()"), "Slave is not the Illager worker");
+        for (String u : new String[]{"VINDICATOR", "RAIDER", "PILLAGER", "EVOKER", "WINDCALLER", "RAVAGER"})
+            assertTrue(f.contains("registerEntity(ILLAGERS, EntityRegistrar." + u + "_UNIT.get()"), u + " is not an Illager unit");
+    }
+
+    private static List<String> illagerProductions(String building) throws IOException {
+        Matcher m = Pattern.compile("productions\\.add\\(ProductionItems\\.([A-Z_]+),").matcher(read(JAVA.resolve("building/buildings/illagers/" + building + ".java")));
+        List<String> l = new ArrayList<>();
+        while (m.find()) l.add(m.group(1));
+        return l;
+    }
+
+    @Test
+    void illagerUnitsAreTrainedInTheirOldBuildings() throws IOException {
+        assertTrue(illagerProductions("GreatTent").equals(List.of("SLAVE")));
+        assertTrue(illagerProductions("WarCamp").equals(List.of("RAIDER", "VINDICATOR", "PILLAGER")));
+        assertTrue(illagerProductions("ShamanHut").containsAll(List.of("EVOKER", "WINDCALLER")));
+        assertTrue(illagerProductions("WoodlandMansion").contains("RAVAGER"));
+    }
+
+    @Test
+    void illagerBuildingsHaveStructuresNamesAndCosts() throws IOException {
+        String lang = read(RES.resolve("assets/reignofnether/lang/en_us.json"));
+        String costs = read(JAVA.resolve("resources/ResourceCosts.java"));
+        List<String> problems = new ArrayList<>();
+        Pattern sp = Pattern.compile("structureName = \"([a-z_]+)\"");
+        try (Stream<Path> files = Files.list(JAVA.resolve("building/buildings/illagers"))) {
+            for (Path f : (Iterable<Path>) files::iterator) {
+                Matcher m = sp.matcher(read(f));
+                if (!m.find()) { problems.add(f.getFileName() + " has no structure"); continue; }
+                for (String d : new String[]{"assets", "data"})
+                    if (!Files.exists(RES.resolve(d + "/reignofnether/structures/" + m.group(1) + ".nbt"))) problems.add(d + " misses " + m.group(1));
+            }
+        }
+        for (String id : new String[]{"great_tent", "illager_tent", "illager_stockpile", "potato_farm", "war_camp", "beast_pen", "shaman_hut",
+                "siege_camp", "forge_tent", "loot_market", "woodland_mansion", "outpost"})
+            if (!lang.contains("\"buildings.reignofnether." + id + "\"")) problems.add(id + " has no name");
+        for (String id : new String[]{"GREAT_TENT", "POTATO_FARM", "WAR_CAMP", "WOODLAND_MANSION", "SLAVE"})
+            if (!costs.contains(id + ".bakeValues(")) problems.add(id + " cost not baked");
+        if (!lang.contains("\"entity.reignofnether.slave_unit\": \"Slave\"")) problems.add("Slave has no name");
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void musketUsesTheGuildMusketModel() throws IOException {
+        String m = read(RES.resolve("assets/reignofnether/models/item/musket.json"));
+        assertTrue(m.contains("reignofnether:item/guild_musket"), "musket model does not use the Guild Musket texture");
+        assertTrue(Files.exists(RES.resolve("assets/reignofnether/textures/item/guild_musket.png")));
+    }
 }

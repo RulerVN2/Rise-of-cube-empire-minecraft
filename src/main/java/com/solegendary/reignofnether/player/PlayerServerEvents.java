@@ -434,7 +434,7 @@ public class PlayerServerEvents {
     // - no start messages are sent other than the one from the countdown
     public static void startRTS(int playerId, Vec3 pos, Faction faction, int startPosColorId) {
         if (faction == Factions.RANDOM) 
-            faction = MiscUtil.getRandomItem(List.of(Factions.VILLAGERS, Factions.MONSTERS, Factions.PIGLINS));
+            faction = MiscUtil.getRandomItem(List.of(Factions.VILLAGERS, Factions.ILLAGERS, Factions.MONSTERS, Factions.PIGLINS));
         ReignOfNether.LOGGER.info("[Player] startRTS: playerId={}, pos=[{},{},{}], faction={}, startPosColorId={}", playerId, pos.x, pos.y, pos.z, faction, startPosColorId);
         synchronized (rtsPlayers) {
             boolean readiedStart = startPosColorId != 0;

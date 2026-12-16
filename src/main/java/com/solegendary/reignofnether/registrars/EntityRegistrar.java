@@ -127,6 +127,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.SlaveUnit>> SLAVE_UNIT = ENTITIES.register("slave_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.SlaveUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave_unit").toString()));
+
     public static final RegistryObject<EntityType<ScoutDogUnit>> SCOUT_DOG_UNIT = ENTITIES.register("scout_dog_unit",
             () -> EntityType.Builder.of(ScoutDogUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.WOLF.getWidth(), EntityType.WOLF.getHeight())
@@ -564,6 +570,7 @@ public class EntityRegistrar {
             case PoisonSpiderProd.itemName -> EntityRegistrar.POISON_SPIDER_UNIT.get();
             case WraithProd.itemName -> EntityRegistrar.WRAITH_UNIT.get();
             case VillagerProd.itemName -> EntityRegistrar.VILLAGER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.SlaveProd.itemName -> EntityRegistrar.SLAVE_UNIT.get();
             case ScoutDogProd.itemName -> EntityRegistrar.SCOUT_DOG_UNIT.get();
             case ScoutCatProd.itemName -> EntityRegistrar.SCOUT_CAT_UNIT.get();
             case ZombieVillagerProd.itemName -> EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get();

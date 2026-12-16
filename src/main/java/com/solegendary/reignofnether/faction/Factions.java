@@ -36,6 +36,7 @@ public class Factions {
 	public static Faction VILLAGERS;
 	public static Faction MONSTERS;
 	public static Faction PIGLINS;
+	public static Faction ILLAGERS;
 	public static Faction NEUTRAL;
 	public static Faction RANDOM;
 	public static Faction NONE;
@@ -64,6 +65,14 @@ public class Factions {
 			.setSound(SoundRegistrar.PIGLIN_CALM_THEME_SONG.get())
 			.setCustomBuildingCondition((cb) -> cb.buildableByPiglins)
 			.setSpawnWave(PiglinWaveSpawner::spawnPiglinWave)
+		);
+		
+		// ROCE: the Illager faction of the old mod (Slave worker, Great Tent capital, Potato Farm). No title panorama, no survival waves.
+		ILLAGERS = register("illagers", new Faction()
+			.setWorkerIcon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_slave.png"))
+			.setIcon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/pillager.png"))
+			.setSound(SoundRegistrar.VILLAGER_CALM_THEME_SONG.get())
+			.noCubeMap()
 		);
 		
 		NEUTRAL = register("neutral", new Faction()
@@ -100,20 +109,23 @@ public class Factions {
 		registerEntity(VILLAGERS, EntityRegistrar.FIELD_MEDIC_UNIT.get(), ProductionItems.FIELD_MEDIC);
 		registerScoutEntity(VILLAGERS, EntityRegistrar.SCOUT_DOG_UNIT.get(), ProductionItems.SCOUT_DOG);
 		registerEntity(VILLAGERS, EntityRegistrar.SCOUT_CAT_UNIT.get(), ProductionItems.SCOUT_CAT);
-		registerEntity(VILLAGERS, EntityRegistrar.VINDICATOR_UNIT.get(), ProductionItems.VINDICATOR);
+		registerEntity(ILLAGERS, EntityRegistrar.VINDICATOR_UNIT.get(), ProductionItems.VINDICATOR);
 		registerEntity(VILLAGERS, EntityRegistrar.SWORDMAN_UNIT.get(), ProductionItems.SWORDMAN);
-		registerEntity(VILLAGERS, EntityRegistrar.RAIDER_UNIT.get(), ProductionItems.RAIDER);
-		registerEntity(VILLAGERS, EntityRegistrar.PILLAGER_UNIT.get(), ProductionItems.PILLAGER);
+		registerEntity(ILLAGERS, EntityRegistrar.RAIDER_UNIT.get(), ProductionItems.RAIDER);
+		registerEntity(ILLAGERS, EntityRegistrar.PILLAGER_UNIT.get(), ProductionItems.PILLAGER);
 		registerEntity(VILLAGERS, EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), ProductionItems.ROCKET_SOLDIER);
 		registerEntity(VILLAGERS, EntityRegistrar.ASHIGARU_UNIT.get(), ProductionItems.ASHIGARU);
 		registerEntity(VILLAGERS, EntityRegistrar.IRON_GOLEM_UNIT.get(), ProductionItems.IRON_GOLEM);
 		registerEntity(VILLAGERS, EntityRegistrar.WITCH_UNIT.get(), ProductionItems.WITCH);
-		registerEntity(VILLAGERS, EntityRegistrar.EVOKER_UNIT.get(), ProductionItems.EVOKER);
-		registerEntity(VILLAGERS, EntityRegistrar.WINDCALLER_UNIT.get(), ProductionItems.WINDCALLER);
-		registerEntity(VILLAGERS, EntityRegistrar.RAVAGER_UNIT.get(), ProductionItems.RAVAGER);
+		registerEntity(ILLAGERS, EntityRegistrar.EVOKER_UNIT.get(), ProductionItems.EVOKER);
+		registerEntity(ILLAGERS, EntityRegistrar.WINDCALLER_UNIT.get(), ProductionItems.WINDCALLER);
+		registerEntity(ILLAGERS, EntityRegistrar.RAVAGER_UNIT.get(), ProductionItems.RAVAGER);
 		registerEntity(VILLAGERS, EntityRegistrar.ROYAL_GUARD_UNIT.get(), ProductionItems.ROYAL_GUARD);
 		registerEntity(VILLAGERS, EntityRegistrar.ENCHANTER_UNIT.get(), ProductionItems.ENCHANTER);
 		
+		// Illagers (ROCE)
+		registerWorkerEntity(ILLAGERS, EntityRegistrar.SLAVE_UNIT.get(), ProductionItems.SLAVE);
+
 		// Monsters
 		registerWorkerEntity(MONSTERS, EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ProductionItems.ZOMBIE_VILLAGER);
 		registerScoutEntity(MONSTERS, EntityRegistrar.BAT_UNIT.get(), ProductionItems.BAT);
@@ -227,6 +239,20 @@ public class Factions {
 		registerBuilding(VILLAGERS, Buildings.GUARD_TOWER);
 		registerBuildings(VILLAGERS, Buildings.BEACON);
 		
+		// Illagers (ROCE): names in docs/BUILDING_NAMES.md
+		registerStartBuilding(ILLAGERS, Buildings.GREAT_TENT, Keybindings.abilitySlot1);
+		registerBuildings(ILLAGERS, Buildings.ILLAGER_STOCKPILE, Keybindings.abilitySlot2);
+		registerBuildings(ILLAGERS, Buildings.ILLAGER_TENT, Keybindings.abilitySlot3);
+		registerBuildings(ILLAGERS, Buildings.LOOT_MARKET, Keybindings.abilitySlot4);
+		registerBuildings(ILLAGERS, Buildings.OUTPOST, Keybindings.abilitySlot5);
+		registerBuildings(ILLAGERS, Buildings.WAR_CAMP, Keybindings.abilitySlot6);
+		registerBuildings(ILLAGERS, Buildings.FORGE_TENT, Keybindings.abilitySlot7);
+		registerBuildings(ILLAGERS, Buildings.BEAST_PEN, Keybindings.abilitySlot8);
+		registerBuildings(ILLAGERS, Buildings.SIEGE_CAMP, Keybindings.abilitySlot9);
+		registerBuildings(ILLAGERS, Buildings.SHAMAN_HUT, Keybindings.abilitySlot10);
+		registerBuildings(ILLAGERS, Buildings.WOODLAND_MANSION, Keybindings.hotkey2);
+		registerBuildings(ILLAGERS, Buildings.POTATO_FARM, Keybindings.hotkey3);
+
 		//Neutral
 		registerBuildings(NEUTRAL, Buildings.CAPTURABLE_BEACON, Keybindings.abilitySlot1);
 		registerBuildings(NEUTRAL, Buildings.HEALING_FOUNTAIN, Keybindings.abilitySlot2);

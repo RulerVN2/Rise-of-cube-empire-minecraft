@@ -159,6 +159,7 @@ public enum UnitAction {
     STARTRTS_VILLAGERS,
     STARTRTS_MONSTERS,
     STARTRTS_PIGLINS,
+    STARTRTS_ILLAGERS,
 
     SET_ATTACK_COUNT, // for marauders
 

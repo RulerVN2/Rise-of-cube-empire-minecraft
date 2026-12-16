@@ -1703,6 +1703,15 @@ public class HudClientEvents {
                             );
                             renderedButtons.add(StartButtons.monsterStartButton);
                         }
+                        if (!StartButtons.illagerStartButton.isHidden.get()) {
+                            StartButtons.illagerStartButton.render(evt.getGuiGraphics(),
+                                    screenWidth - (StartButtons.ICON_SIZE * 10),
+                                    StartButtons.ICON_SIZE / 2,
+                                    mouseX,
+                                    mouseY
+                            );
+                            renderedButtons.add(StartButtons.illagerStartButton);
+                        }
                         if (!StartButtons.piglinStartButton.isHidden.get()) {
                             StartButtons.piglinStartButton.render(evt.getGuiGraphics(),
                                     screenWidth - (StartButtons.ICON_SIZE * 4),

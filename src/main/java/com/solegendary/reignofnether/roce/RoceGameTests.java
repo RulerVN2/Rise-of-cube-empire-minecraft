@@ -58,4 +58,32 @@ public class RoceGameTests {
         h.succeedWhen(() -> h.assertTrue(knight.blockPosition().distSqr(goal) < 16,
                 "Knight stuck at " + knight.blockPosition() + " (goal " + goal + ", vehicle " + knight.getVehicle() + ")"));
     }
+
+    /** The Illager faction exists, the Slave belongs to it, replants potatoes, and every Illager building structure loads. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void illagerFactionSlaveAndBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var slave = (com.solegendary.reignofnether.unit.units.illagers.SlaveUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.SLAVE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "illager_test");
+        h.assertTrue(slave != null, "Slave did not spawn");
+        h.assertTrue(com.solegendary.reignofnether.faction.Factions.getFaction(slave) == com.solegendary.reignofnether.faction.Factions.ILLAGERS,
+                "Slave faction is " + com.solegendary.reignofnether.faction.Factions.getFaction(slave).getName());
+        h.assertTrue(slave.getReplantBlockState().is(Blocks.POTATOES), "Slave does not replant potatoes");
+        h.assertTrue(com.solegendary.reignofnether.faction.Factions.ILLAGERS.workerEntityType != null, "Illagers have no worker");
+        for (var b : new com.solegendary.reignofnether.building.Building[]{
+                com.solegendary.reignofnether.building.Buildings.GREAT_TENT, com.solegendary.reignofnether.building.Buildings.ILLAGER_TENT,
+                com.solegendary.reignofnether.building.Buildings.ILLAGER_STOCKPILE, com.solegendary.reignofnether.building.Buildings.POTATO_FARM,
+                com.solegendary.reignofnether.building.Buildings.WAR_CAMP, com.solegendary.reignofnether.building.Buildings.BEAST_PEN,
+                com.solegendary.reignofnether.building.Buildings.SHAMAN_HUT, com.solegendary.reignofnether.building.Buildings.SIEGE_CAMP,
+                com.solegendary.reignofnether.building.Buildings.FORGE_TENT, com.solegendary.reignofnether.building.Buildings.LOOT_MARKET,
+                com.solegendary.reignofnether.building.Buildings.WOODLAND_MANSION, com.solegendary.reignofnether.building.Buildings.OUTPOST}) {
+            h.assertTrue(!b.getRelativeBlockData(lv).isEmpty(), b.name + " structure " + b.structureName + " did not load");
+            h.assertTrue(b.getFaction() == com.solegendary.reignofnether.faction.Factions.ILLAGERS, b.name + " is not an Illager building");
+        }
+        long farmland = com.solegendary.reignofnether.building.Buildings.POTATO_FARM.getRelativeBlockData(lv).stream()
+                .filter(bb -> bb.getBlockState().is(Blocks.FARMLAND)).count();
+        h.assertTrue(farmland == 20, "Potato Farm has " + farmland + " farmland blocks, expected 20");
+        h.succeed();
+    }
 }

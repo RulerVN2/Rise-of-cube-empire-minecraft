@@ -368,6 +368,8 @@ public class UnitClientEvents {
                 PlayerServerboundPacket.startRTS(Factions.MONSTERS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
             } else if (action == UnitAction.STARTRTS_PIGLINS) {
                 PlayerServerboundPacket.startRTS(Factions.PIGLINS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
+            } else if (action == UnitAction.STARTRTS_ILLAGERS) {
+                PlayerServerboundPacket.startRTS(Factions.ILLAGERS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
             }
             return;
         }
@@ -378,6 +380,8 @@ public class UnitClientEvents {
                 PlayerServerboundPacket.startRTS(Factions.MONSTERS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
             } else if (action == UnitAction.STARTRTS_PIGLINS) {
                 PlayerServerboundPacket.startRTS(Factions.PIGLINS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
+            } else if (action == UnitAction.STARTRTS_ILLAGERS) {
+                PlayerServerboundPacket.startRTS(Factions.ILLAGERS, (double) bp.getX(), (double) bp.getY(), (double) bp.getZ());
             }
             return;
         }

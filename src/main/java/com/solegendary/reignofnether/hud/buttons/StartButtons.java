@@ -69,6 +69,23 @@ public class StartButtons {
         )
     );
 
+    // ROCE: Illager faction
+    public static Button illagerStartButton = new Button(
+            "Illagers",
+            ICON_SIZE,
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/pillager.png"),
+            (Keybinding) null,
+            () -> CursorClientEvents.getLeftClickAction() == UnitAction.STARTRTS_ILLAGERS,
+            () -> TutorialClientEvents.isEnabled() || !PlayerClientEvents.canStartRTS,
+            () -> !TutorialClientEvents.isEnabled(),
+            () -> CursorClientEvents.setLeftClickAction(UnitAction.STARTRTS_ILLAGERS),
+            null,
+            List.of(
+                    fcs(LanguageUtil.getTranslation("hud.startbuttons.illagers.reignofnether.first"), true),
+                    fcs(LanguageUtil.getTranslation("hud.startbuttons.illagers.reignofnether.second", STARTING_WORKERS))
+            )
+    );
+
     public static Button piglinStartButton = new Button(
             "Piglins",
             ICON_SIZE,

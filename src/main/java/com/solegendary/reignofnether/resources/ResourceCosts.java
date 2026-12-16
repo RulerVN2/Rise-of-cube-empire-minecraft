@@ -30,6 +30,7 @@ public class ResourceCosts {
     public static final ResourceCost ZOMBIE_PIGLIN = new ResourceCost(ID, "ZOMBIE_PIGLIN");
     public static final ResourceCost ZOGLIN = new ResourceCost(ID, "ZOGLIN");
     public static final ResourceCost VILLAGER = new ResourceCost(ID, "VILLAGER");
+    public static final ResourceCost SLAVE = new ResourceCost(ID, "SLAVE");
     public static final ResourceCost SCOUT_DOG = new ResourceCost(ID, "SCOUT_DOG");
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
@@ -113,6 +114,17 @@ public class ResourceCosts {
     public static final ResourceCost WAR_WORKSHOP = new ResourceCost(ID, "WAR_WORKSHOP");
     public static final ResourceCost GUARD_TOWER = new ResourceCost(ID, "GUARD_TOWER");
     public static final ResourceCost STABLE = new ResourceCost(ID, "STABLE");
+    public static final ResourceCost OUTPOST = new ResourceCost(ID, "OUTPOST");
+    public static final ResourceCost WOODLAND_MANSION = new ResourceCost(ID, "WOODLAND_MANSION");
+    public static final ResourceCost LOOT_MARKET = new ResourceCost(ID, "LOOT_MARKET");
+    public static final ResourceCost FORGE_TENT = new ResourceCost(ID, "FORGE_TENT");
+    public static final ResourceCost SIEGE_CAMP = new ResourceCost(ID, "SIEGE_CAMP");
+    public static final ResourceCost SHAMAN_HUT = new ResourceCost(ID, "SHAMAN_HUT");
+    public static final ResourceCost BEAST_PEN = new ResourceCost(ID, "BEAST_PEN");
+    public static final ResourceCost WAR_CAMP = new ResourceCost(ID, "WAR_CAMP");
+    public static final ResourceCost POTATO_FARM = new ResourceCost(ID, "POTATO_FARM");
+    public static final ResourceCost ILLAGER_TENT = new ResourceCost(ID, "ILLAGER_TENT");
+    public static final ResourceCost GREAT_TENT = new ResourceCost(ID, "GREAT_TENT");
     public static final ResourceCost BLACKSMITH = new ResourceCost(ID, "BLACKSMITH");
     public static final ResourceCost WITCH_HUT = new ResourceCost(ID, "WITCH_HUT");
     public static final ResourceCost ARCANE_TOWER = new ResourceCost(ID, "ARCANE_TOWER");
@@ -261,6 +273,7 @@ public class ResourceCosts {
         ZOGLIN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ZOGLIN);
         // VillagersFaction
         VILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.VILLAGER);
+        SLAVE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SLAVE);
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
@@ -343,6 +356,17 @@ public class ResourceCosts {
         WAR_WORKSHOP.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WAR_WORKSHOP);
         GUARD_TOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.GUARD_TOWER);
         STABLE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.STABLE);
+        OUTPOST.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.OUTPOST);
+        WOODLAND_MANSION.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WOODLAND_MANSION);
+        LOOT_MARKET.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.LOOT_MARKET);
+        FORGE_TENT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.FORGE_TENT);
+        SIEGE_CAMP.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SIEGE_CAMP);
+        SHAMAN_HUT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SHAMAN_HUT);
+        BEAST_PEN.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BEAST_PEN);
+        WAR_CAMP.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WAR_CAMP);
+        POTATO_FARM.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.POTATO_FARM);
+        ILLAGER_TENT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.ILLAGER_TENT);
+        GREAT_TENT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.GREAT_TENT);
         BLACKSMITH.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BLACKSMITH);
         WITCH_HUT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WITCH_HUT);
         ARCANE_TOWER.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.ARCANE_TOWER);

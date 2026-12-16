@@ -89,7 +89,9 @@ public class FarmPlacement extends BuildingPlacement {
     // each farm type can only call for workers of its own faction
     private boolean isWorkerOfFarmFaction(WorkerUnit worker) {
         if (getBuilding() instanceof WheatFarm)
-            return worker instanceof VillagerUnit;
+            return worker instanceof VillagerUnit && !(worker instanceof com.solegendary.reignofnether.unit.units.illagers.SlaveUnit);
+        if (getBuilding() instanceof com.solegendary.reignofnether.building.buildings.illagers.PotatoFarm)
+            return worker instanceof com.solegendary.reignofnether.unit.units.illagers.SlaveUnit;
         if (getBuilding() instanceof PumpkinFarm)
             return worker instanceof ZombieVillagerUnit;
         if (getBuilding() instanceof NetherwartFarm)

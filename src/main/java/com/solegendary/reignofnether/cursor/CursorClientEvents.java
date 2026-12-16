@@ -123,7 +123,8 @@ public class CursorClientEvents {
         if (actionName != null &&
                 List.of(UnitAction.STARTRTS_VILLAGERS,
                         UnitAction.STARTRTS_MONSTERS,
-                        UnitAction.STARTRTS_PIGLINS).contains(actionName))
+                        UnitAction.STARTRTS_PIGLINS,
+                        UnitAction.STARTRTS_ILLAGERS).contains(actionName))
             leftClickAction = actionName;
         else if (UnitClientEvents.getSelectedUnits().size() > 0 ||
                 BuildingClientEvents.getSelectedBuildings().size() > 0)
@@ -508,7 +509,8 @@ public class CursorClientEvents {
             boolean isLeftClickActionStartRTS = leftClickAction != null &&
                     List.of(UnitAction.STARTRTS_VILLAGERS,
                             UnitAction.STARTRTS_MONSTERS,
-                            UnitAction.STARTRTS_PIGLINS).contains(leftClickAction);
+                            UnitAction.STARTRTS_PIGLINS,
+                        UnitAction.STARTRTS_ILLAGERS).contains(leftClickAction);
 
             if ((!OrthoviewClientEvents.isCameraMovingByMouse() &&
                     !leftClickDown && ownAnySelected &&

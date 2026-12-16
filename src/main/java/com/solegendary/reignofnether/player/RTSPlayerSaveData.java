@@ -61,6 +61,7 @@ public class RTSPlayerSaveData extends SavedData {
                         case "VILLAGERS" -> Factions.VILLAGERS;
                         case "MONSTERS" -> Factions.MONSTERS;
                         case "PIGLINS" -> Factions.PIGLINS;
+                        case "ILLAGERS" -> Factions.ILLAGERS;
 	                    default -> Factions.NEUTRAL;
                     };
                 }

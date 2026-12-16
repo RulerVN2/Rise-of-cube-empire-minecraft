@@ -39,6 +39,7 @@ public class ReignOfNetherCommonConfigs {
         //VillagersFaction
         BUILDER.comment("VillagersFaction");
         UnitCosts.VILLAGER.define(BUILDER);
+        UnitCosts.SLAVE.define(BUILDER);
         UnitCosts.SCOUT_DOG.define(BUILDER);
         UnitCosts.SCOUT_CAT.define(BUILDER);
         UnitCosts.MILITIA.define(BUILDER);
@@ -124,6 +125,17 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WAR_WORKSHOP.define(BUILDER);
         BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
+        BuildingCosts.OUTPOST.define(BUILDER);
+        BuildingCosts.WOODLAND_MANSION.define(BUILDER);
+        BuildingCosts.LOOT_MARKET.define(BUILDER);
+        BuildingCosts.FORGE_TENT.define(BUILDER);
+        BuildingCosts.SIEGE_CAMP.define(BUILDER);
+        BuildingCosts.SHAMAN_HUT.define(BUILDER);
+        BuildingCosts.BEAST_PEN.define(BUILDER);
+        BuildingCosts.WAR_CAMP.define(BUILDER);
+        BuildingCosts.POTATO_FARM.define(BUILDER);
+        BuildingCosts.ILLAGER_TENT.define(BUILDER);
+        BuildingCosts.GREAT_TENT.define(BUILDER);
         BuildingCosts.BLACKSMITH.define(BUILDER);
         BuildingCosts.ARCANE_TOWER.define(BUILDER);
         BuildingCosts.WITCH_HUT.define(BUILDER);
@@ -240,6 +252,7 @@ public class ReignOfNetherCommonConfigs {
         
         // VillagersFaction
         public static final ResourceCostConfigEntry VILLAGER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.VILLAGER, "Villager Config");
+        public static final ResourceCostConfigEntry SLAVE = ResourceCostConfigEntry.Unit(60,0,0,15,1, ResourceCosts.SLAVE, "Slave Config");
         public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(40,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
         public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(40,10,50,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
@@ -252,13 +265,13 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(45,80,70,30,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(30,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
-        public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(110,80,0,32,3, ResourceCosts.PILLAGER, "Pillager Config");
-        public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(140,60,60,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
-        public static final ResourceCostConfigEntry VINDICATOR = ResourceCostConfigEntry.Unit(160,0,0,32,3, ResourceCosts.VINDICATOR, "Vindicator Config");
-        public static final ResourceCostConfigEntry RAIDER = ResourceCostConfigEntry.Unit(120,0,0,30,2, ResourceCosts.RAIDER, "Raider Config");
+        public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(40,80,25,32,3, ResourceCosts.PILLAGER, "Pillager Config");
+        public static final ResourceCostConfigEntry WINDCALLER = ResourceCostConfigEntry.Unit(40,50,70,35,3, ResourceCosts.WINDCALLER, "Windcaller Config");
+        public static final ResourceCostConfigEntry VINDICATOR = ResourceCostConfigEntry.Unit(65,20,20,32,3, ResourceCosts.VINDICATOR, "Vindicator Config");
+        public static final ResourceCostConfigEntry RAIDER = ResourceCostConfigEntry.Unit(55,15,25,30,2, ResourceCosts.RAIDER, "Raider Config");
         public static final ResourceCostConfigEntry WITCH = ResourceCostConfigEntry.Unit(90,90,90,35,3, ResourceCosts.WITCH, "Witch Config");
-        public static final ResourceCostConfigEntry EVOKER = ResourceCostConfigEntry.Unit(140,0,120,35,3, ResourceCosts.EVOKER, "Evoker Config");
-        public static final ResourceCostConfigEntry RAVAGER = ResourceCostConfigEntry.Unit(400,50,150,60,7, ResourceCosts.RAVAGER, "Ravager Config");
+        public static final ResourceCostConfigEntry EVOKER = ResourceCostConfigEntry.Unit(45,60,85,35,3, ResourceCosts.EVOKER, "Evoker Config");
+        public static final ResourceCostConfigEntry RAVAGER = ResourceCostConfigEntry.Unit(120,60,110,60,7, ResourceCosts.RAVAGER, "Ravager Config");
         public static final ResourceCostConfigEntry ROYAL_GUARD = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ROYAL_GUARD, "Royal Guard Config");
         public static final ResourceCostConfigEntry ENCHANTER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ENCHANTER, "Enchanter Config");
 
@@ -326,6 +339,17 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
         public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
         public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry OUTPOST = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.OUTPOST, "Outpost Config");
+        public static final ResourceCostConfigEntry WOODLAND_MANSION = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.WOODLAND_MANSION, "Woodland Mansion Config");
+        public static final ResourceCostConfigEntry LOOT_MARKET = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.LOOT_MARKET, "Loot Market Config");
+        public static final ResourceCostConfigEntry FORGE_TENT = ResourceCostConfigEntry.Building(0,100,150, 0, ResourceCosts.FORGE_TENT, "Forge Tent Config");
+        public static final ResourceCostConfigEntry SIEGE_CAMP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.SIEGE_CAMP, "Siege Camp Config");
+        public static final ResourceCostConfigEntry SHAMAN_HUT = ResourceCostConfigEntry.Building(0,275,125, 0, ResourceCosts.SHAMAN_HUT, "Shaman Hut Config");
+        public static final ResourceCostConfigEntry BEAST_PEN = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.BEAST_PEN, "Beast Pen Config");
+        public static final ResourceCostConfigEntry WAR_CAMP = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.WAR_CAMP, "War Camp Config");
+        public static final ResourceCostConfigEntry POTATO_FARM = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.POTATO_FARM, "Potato Farm Config");
+        public static final ResourceCostConfigEntry ILLAGER_TENT = ResourceCostConfigEntry.Building(0,90,0, 10, ResourceCosts.ILLAGER_TENT, "Tent Config");
+        public static final ResourceCostConfigEntry GREAT_TENT = ResourceCostConfigEntry.Building(0,350,250, 10, ResourceCosts.GREAT_TENT, "Great Tent Config");
         public static final ResourceCostConfigEntry BLACKSMITH = ResourceCostConfigEntry.Building(0,100,300, 0, ResourceCosts.BLACKSMITH, "Blacksmith Config");
         public static final ResourceCostConfigEntry WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.WITCH_HUT, "Witch Hut Config");
         public static final ResourceCostConfigEntry ARCANE_TOWER = ResourceCostConfigEntry.Building(0,100,200, 0, ResourceCosts.ARCANE_TOWER, "Arcane Tower Config");

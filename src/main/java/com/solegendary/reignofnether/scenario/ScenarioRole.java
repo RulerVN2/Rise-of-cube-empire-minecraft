@@ -51,6 +51,7 @@ public class ScenarioRole {
                 case "VILLAGERS" -> this.faction = Factions.VILLAGERS;
                 case "MONSTERS" -> this.faction = Factions.MONSTERS;
                 case "PIGLINS" -> this.faction = Factions.PIGLINS;
+                case "ILLAGERS" -> this.faction = Factions.ILLAGERS;
                 case "NEUTRAL" -> this.faction = Factions.NEUTRAL;
             }
         }

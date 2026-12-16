@@ -29,6 +29,7 @@ public class ProductionItems {
     public static final SpiderProd SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "spider"), new SpiderProd());
     public static final PoisonSpiderProd POISON_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "poison_spider"), new PoisonSpiderProd());
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
     public static final BoomhandGunnerProd BOOMHAND_GUNNER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner"), new BoomhandGunnerProd());
     public static final BombardCannonProd BOMBARD_CANNON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bombard_cannon"), new BombardCannonProd());
@@ -162,6 +163,7 @@ public class ProductionItems {
         SPIDER,
         POISON_SPIDER,
         VILLAGER,
+        SLAVE,
         MILITIA,
         BOOMHAND_GUNNER,
         BOMBARD_CANNON,

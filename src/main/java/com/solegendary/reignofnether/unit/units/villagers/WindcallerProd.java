@@ -83,7 +83,7 @@ public class WindcallerProd extends ProductionItem implements IUnitProductionIte
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/windcaller.png"),
             hotkey,
             () -> false,
-            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.LIBRARY) || prodBuilding instanceof CustomBuildingPlacement,
+            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.LIBRARY) || BuildingClientEvents.hasFinishedBuilding(Buildings.SHAMAN_HUT) || prodBuilding instanceof CustomBuildingPlacement,
             tooltipLines,
             this
         );
