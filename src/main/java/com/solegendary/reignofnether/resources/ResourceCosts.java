@@ -33,6 +33,11 @@ public class ResourceCosts {
     public static final ResourceCost SCOUT_DOG = new ResourceCost(ID, "SCOUT_DOG");
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
+    public static final ResourceCost BOOMHAND_GUNNER = new ResourceCost(ID, "BOOMHAND_GUNNER");
+    public static final ResourceCost BOMBARD_CANNON = new ResourceCost(ID, "BOMBARD_CANNON");
+    public static final ResourceCost WIZARD = new ResourceCost(ID, "WIZARD");
+    public static final ResourceCost KNIGHT = new ResourceCost(ID, "KNIGHT");
+    public static final ResourceCost FIELD_MEDIC = new ResourceCost(ID, "FIELD_MEDIC");
     public static final ResourceCost IRON_GOLEM = new ResourceCost(ID, "IRON_GOLEM");
     public static final ResourceCost PILLAGER = new ResourceCost(ID, "PILLAGER");
     public static final ResourceCost ROCKET_SOLDIER = new ResourceCost(ID, "ROCKET_SOLDIER");
@@ -257,6 +262,11 @@ public class ResourceCosts {
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
+        BOOMHAND_GUNNER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOOMHAND_GUNNER);
+        BOMBARD_CANNON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOMBARD_CANNON);
+        WIZARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WIZARD);
+        KNIGHT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.KNIGHT);
+        FIELD_MEDIC.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.FIELD_MEDIC);
         IRON_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.IRON_GOLEM);
         PILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PILLAGER);
         ROCKET_SOLDIER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ROCKET_SOLDIER);

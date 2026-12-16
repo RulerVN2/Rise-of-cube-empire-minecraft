@@ -145,6 +145,36 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "baby_hoglin_unit").toString()));
 
+    public static final RegistryObject<EntityType<FieldMedicUnit>> FIELD_MEDIC_UNIT = ENTITIES.register("field_medic_unit",
+            () -> EntityType.Builder.of(FieldMedicUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "field_medic_unit").toString()));
+
+    public static final RegistryObject<EntityType<KnightUnit>> KNIGHT_UNIT = ENTITIES.register("knight_unit",
+            () -> EntityType.Builder.of(KnightUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "knight_unit").toString()));
+
+    public static final RegistryObject<EntityType<WizardUnit>> WIZARD_UNIT = ENTITIES.register("wizard_unit",
+            () -> EntityType.Builder.of(WizardUnit::new, MobCategory.CREATURE)
+                    .sized(0.65F, 2.2F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wizard_unit").toString()));
+
+    public static final RegistryObject<EntityType<BombardCannonUnit>> BOMBARD_CANNON_UNIT = ENTITIES.register("bombard_cannon_unit",
+            () -> EntityType.Builder.of(BombardCannonUnit::new, MobCategory.CREATURE)
+                    .sized(1.5F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bombard_cannon_unit").toString()));
+
+    public static final RegistryObject<EntityType<BoomhandGunnerUnit>> BOOMHAND_GUNNER_UNIT = ENTITIES.register("boomhand_gunner_unit",
+            () -> EntityType.Builder.of(BoomhandGunnerUnit::new, MobCategory.CREATURE)
+                    .sized(1.0F, 2.6F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner_unit").toString()));
+
     public static final RegistryObject<EntityType<MilitiaUnit>> MILITIA_UNIT = ENTITIES.register("militia_unit",
             () -> EntityType.Builder.of(MilitiaUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
@@ -183,13 +213,13 @@ public class EntityRegistrar {
 
     public static final RegistryObject<EntityType<RocketSoldierUnit>> ROCKET_SOLDIER_UNIT = ENTITIES.register("rocket_soldier_unit",
             () -> EntityType.Builder.of(RocketSoldierUnit::new, MobCategory.CREATURE)
-                    .sized(EntityType.PILLAGER.getWidth(), EntityType.PILLAGER.getHeight())
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "rocket_soldier_unit").toString()));
 
     public static final RegistryObject<EntityType<AshigaruUnit>> ASHIGARU_UNIT = ENTITIES.register("ashigaru_unit",
             () -> EntityType.Builder.of(AshigaruUnit::new, MobCategory.CREATURE)
-                    .sized(EntityType.PILLAGER.getWidth(), EntityType.PILLAGER.getHeight())
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ashigaru_unit").toString()));
 
@@ -413,6 +443,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "killer_rabbit_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.entities.RoceShell>> ROCE_SHELL = ENTITIES.register("roce_shell",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.entities.RoceShell>of(com.solegendary.reignofnether.entities.RoceShell::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "roce_shell").toString()));
+
     public static final RegistryObject<EntityType<ThrowableTntProjectile>> THROWABLE_TNT_PROJECTILE = ENTITIES.register("tnt_throwable_projectile",
             () -> EntityType.Builder.<ThrowableTntProjectile>of(ThrowableTntProjectile::new, MobCategory.MISC)
                     .sized(0.98F, 0.98F)
@@ -562,6 +598,11 @@ public class EntityRegistrar {
             case BeeProd.itemName -> EntityRegistrar.BEE_UNIT.get();
             case "Killer Rabbit" -> EntityRegistrar.KILLER_RABBIT_UNIT.get();
             case "Militia" -> EntityRegistrar.MILITIA_UNIT.get();
+            case BoomhandGunnerProd.itemName -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get();
+            case BombardCannonProd.itemName -> EntityRegistrar.BOMBARD_CANNON_UNIT.get();
+            case WizardProd.itemName -> EntityRegistrar.WIZARD_UNIT.get();
+            case KnightProd.itemName -> EntityRegistrar.KNIGHT_UNIT.get();
+            case FieldMedicProd.itemName -> EntityRegistrar.FIELD_MEDIC_UNIT.get();
             default -> null;
         };
     }

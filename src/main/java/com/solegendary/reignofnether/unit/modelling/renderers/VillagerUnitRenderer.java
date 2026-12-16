@@ -37,6 +37,8 @@ public class VillagerUnitRenderer extends AbstractVillagerUnitRenderer<AbstractI
     }
 
     public ResourceLocation getTextureLocation(AbstractIllager p_116324_) {
+        ResourceLocation knight = RoceKnightSkins.skinFor(p_116324_);
+        if (knight != null) return knight;
         return VILLAGER_UNIT;
     }
 }

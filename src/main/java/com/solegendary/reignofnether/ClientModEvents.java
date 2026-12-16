@@ -1,5 +1,8 @@
 package com.solegendary.reignofnether;
 
+import com.solegendary.reignofnether.unit.modelling.renderers.RoceCannonRenderer;
+import com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer;
+import com.solegendary.reignofnether.unit.modelling.models.RoceBbModel;
 import com.solegendary.reignofnether.blocks.InvisibleBlockRenderer;
 import com.solegendary.reignofnether.blocks.SkullTypes;
 import com.solegendary.reignofnether.building.BuildingPlacement;
@@ -122,14 +125,19 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_DOG_UNIT.get(), DogUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_CAT_UNIT.get(), CatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MILITIA_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 1.7F, 0.9F, true));
+        evt.registerEntityRenderer(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), RoceCannonRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.WIZARD_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("wizard", RoceBbModel.Kind.WIZARD), "wizard", 0.82F, 0.6F, false));
+        evt.registerEntityRenderer(EntityRegistrar.KNIGHT_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.FIELD_MEDIC_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), VillagerUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.TEMPORARY_MILITIA_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ZombieVillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.BAT_UNIT.get(), BatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.PILLAGER_UNIT.get(), PillagerUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), RocketSoldierUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), AshigaruUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.VINDICATOR_UNIT.get(), VindicatorUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), SwordmanUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.RAIDER_UNIT.get(), RaiderUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_UNIT.get(), WindcallerRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.IRON_GOLEM_UNIT.get(), IronGolemRenderer::new);
@@ -173,6 +181,7 @@ public class ClientModEvents {
 
         evt.registerEntityRenderer(EntityRegistrar.ADJUSTABLE_PRIMED_TNT.get(), TntRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWABLE_TNT_PROJECTILE.get(), ThrowableTntRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.ROCE_SHELL.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.5F, true));
         evt.registerEntityRenderer(EntityRegistrar.THROWN_HERO_EXPERIENCE_BOTTLE.get(), ThrownItemRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.NECROMANCER_PROJECTILE.get(), NecromancerProjectileRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WINDCALLER_PROJECTILE.get(), WindcallerProjectileRenderer::new);
@@ -259,6 +268,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(VillagerUnitModel.LAYER_LOCATION, VillagerUnitModel::createBodyLayer);
+        event.registerLayerDefinition(com.solegendary.reignofnether.unit.modelling.models.RoceCannonModel.LAYER_LOCATION, com.solegendary.reignofnether.unit.modelling.models.RoceCannonModel::createBodyLayer);
         event.registerLayerDefinition(RoyalGuardModel.LAYER_LOCATION, RoyalGuardModel::createBodyLayer);
         event.registerLayerDefinition(NecromancerModel.LAYER_LOCATION, NecromancerModel::createBodyLayer);
         event.registerLayerDefinition(PiglinMerchantModel.LAYER_LOCATION, PiglinMerchantModel::createBodyLayer);

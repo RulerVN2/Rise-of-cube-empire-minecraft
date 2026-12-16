@@ -54,6 +54,11 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.SCOUT_DOG_UNIT.get(), ScoutDogUnit.createAttributes().build());
         evt.put(EntityRegistrar.SCOUT_CAT_UNIT.get(), ScoutCatUnit.createAttributes().build());
         evt.put(EntityRegistrar.MILITIA_UNIT.get(), MilitiaUnit.createAttributes().build());
+        evt.put(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), BoomhandGunnerUnit.createAttributes().build());
+        evt.put(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), BombardCannonUnit.createAttributes().build());
+        evt.put(EntityRegistrar.WIZARD_UNIT.get(), WizardUnit.createAttributes().build());
+        evt.put(EntityRegistrar.KNIGHT_UNIT.get(), KnightUnit.createAttributes().build());
+        evt.put(EntityRegistrar.FIELD_MEDIC_UNIT.get(), FieldMedicUnit.createAttributes().build());
         evt.put(EntityRegistrar.TEMPORARY_MILITIA_UNIT.get(), MilitiaUnit.createAttributes().build());
         evt.put(EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ZombieVillagerUnit.createAttributes().build());
         evt.put(EntityRegistrar.BAT_UNIT.get(), BatUnit.createAttributes().build());

@@ -113,12 +113,12 @@ public class MilitiaUnit extends Vindicator implements Unit, AttackerUnit, Range
     public ReturnResourcesGoal getReturnResourcesGoal() {return returnResourcesGoal;}
     public int getMaxResources() {return maxResources;}
 
-    private MoveToTargetBlockGoal moveGoal;
-    private SelectedTargetGoal<? extends LivingEntity> targetGoal;
-    private ReturnResourcesGoal returnResourcesGoal;
-    private AbstractMeleeAttackUnitGoal attackGoal;
-    private UnitBowAttackGoal<? extends LivingEntity> rangedAttackGoal;
-    private MeleeAttackBuildingGoal attackBuildingGoal;
+    MoveToTargetBlockGoal moveGoal;
+    SelectedTargetGoal<? extends LivingEntity> targetGoal;
+    ReturnResourcesGoal returnResourcesGoal;
+    AbstractMeleeAttackUnitGoal attackGoal;
+    UnitBowAttackGoal<? extends LivingEntity> rangedAttackGoal;
+    MeleeAttackBuildingGoal attackBuildingGoal;
 
     public LivingEntity getFollowTarget() { return followTarget; }
     public boolean getHoldPosition() { return holdPosition; }
@@ -225,7 +225,7 @@ public class MilitiaUnit extends Vindicator implements Unit, AttackerUnit, Range
 
     public boolean isCaptain = false;
 
-    private Abilities abilities = ABILITIES.clone();
+    Abilities abilities = ABILITIES.clone();
     private final List<ItemStack> items = new ArrayList<>();
 
     public MilitiaUnit(EntityType<? extends Vindicator> entityType, Level level) {

@@ -30,6 +30,11 @@ public class ProductionItems {
     public static final PoisonSpiderProd POISON_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "poison_spider"), new PoisonSpiderProd());
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
+    public static final BoomhandGunnerProd BOOMHAND_GUNNER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner"), new BoomhandGunnerProd());
+    public static final BombardCannonProd BOMBARD_CANNON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bombard_cannon"), new BombardCannonProd());
+    public static final WizardProd WIZARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wizard"), new WizardProd());
+    public static final KnightProd KNIGHT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "knight"), new KnightProd());
+    public static final FieldMedicProd FIELD_MEDIC = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "field_medic"), new FieldMedicProd());
     public static final ScoutDogProd SCOUT_DOG = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "scout_dog"), new ScoutDogProd());
     public static final ScoutCatProd SCOUT_CAT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "scout_cat"), new ScoutCatProd());
     public static final ZombieVillagerProd ZOMBIE_VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_villager"), new ZombieVillagerProd());
@@ -156,6 +161,11 @@ public class ProductionItems {
         POISON_SPIDER,
         VILLAGER,
         MILITIA,
+        BOOMHAND_GUNNER,
+        BOMBARD_CANNON,
+        WIZARD,
+        KNIGHT,
+        FIELD_MEDIC,
         SCOUT_DOG,
         SCOUT_CAT,
         ZOMBIE_VILLAGER,

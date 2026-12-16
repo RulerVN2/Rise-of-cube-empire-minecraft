@@ -883,7 +883,11 @@ public class BuildingServerEvents {
         CreeperUnit creeperUnit = null;
         PillagerUnit pillagerUnit = null;
 
-        if (evt.getExplosion().getExploder() instanceof CreeperUnit cUnit) {
+        com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit roceUnit = null;
+        if (evt.getExplosion().getExploder() instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit rUnit) {
+            roceUnit = rUnit;
+        }
+        else if (evt.getExplosion().getExploder() instanceof CreeperUnit cUnit) {
             creeperUnit = cUnit;
         }
         else if (evt.getExplosion().getExploder() instanceof PillagerUnit pUnit) {
@@ -898,7 +902,7 @@ public class BuildingServerEvents {
 
         // apply creeper, ghast and mounted pillager attack damage as bonus damage to buildings
         // this is dealt in addition to the actual blocks destroyed by the explosion itself
-        if (creeperUnit != null || ghastUnit != null || pillagerUnit != null || exp.getExploder() instanceof PrimedTnt) {
+        if (roceUnit != null || creeperUnit != null || ghastUnit != null || pillagerUnit != null || exp.getExploder() instanceof PrimedTnt) {
             Set<BuildingPlacement> affectedBuildings = new HashSet<>();
 
             if (pillagerUnit != null) {
@@ -919,7 +923,11 @@ public class BuildingServerEvents {
             }
             for (BuildingPlacement building : affectedBuildings) {
                 float atkDmg = 0;
-                if (ghastUnit != null) {
+                if (roceUnit != null) {
+                    atkDmg = roceUnit.getBuildingDamage();
+                    if (roceUnit instanceof net.minecraft.world.entity.Mob roceMob)
+                        building.lastAttacker = roceMob;
+                } else if (ghastUnit != null) {
                     atkDmg = ghastUnit.getUnitAttackDamage();
                     building.lastAttacker = ghastUnit;
                 } else if (creeperUnit != null) {

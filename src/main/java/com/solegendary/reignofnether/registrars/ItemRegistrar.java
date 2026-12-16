@@ -238,6 +238,13 @@ public class ItemRegistrar {
     public static final RegistryObject<Item> THROWN_HERO_EXPERIENCE_BOTTLE =
             ITEMS.register("thrown_hero_experience_bottle", () -> new HeroExperienceBottleItem(new Item.Properties()));
 
+    // ROCE (Villager): weapons held by the ported units. BowItem so RoN's UnitBowAttackGoal drives their ranged attacks.
+    public static final RegistryObject<Item> MUSKET = ITEMS.register("musket", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ROCKET_LAUNCHER = ITEMS.register("rocket_launcher", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WIZARD_STAFF = ITEMS.register("wizard_staff", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HAND_BOMBARD = ITEMS.register("hand_bombard", () -> new net.minecraft.world.item.BowItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CANNONBALL = ITEMS.register("cannonball", () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> HEART_MEDALLION = ITEMS.register("heart_medallion", () -> new FoilableItem(new Item.Properties()));
     public static final RegistryObject<Item> AZURE_MEDALLION = ITEMS.register("azure_medallion", () -> new FoilableItem(new Item.Properties()));
     public static final RegistryObject<Item> IRON_HIDE_AMULET = ITEMS.register("iron_hide_amulet", () -> new FoilableItem(new Item.Properties()));
