@@ -250,9 +250,16 @@ public class RoceGameTests {
         var lv = h.getLevel();
         var tank = UnitServerEvents.spawnMob(EntityRegistrar.LAVA_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 12)), "lava_test_a");
         MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 12)), "lava_test_b");
+        String[] diag = {""};
         h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) tank).getTargetGoal().setTarget(foe));
+        h.runAfterDelay(300, () -> { // diagnostics only: is it the goal or the attack itself that fails?
+            if (foe.getHealth() >= foe.getMaxHealth() && tank instanceof com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit t) {
+                t.performUnitRangedAttack(foe, 1.0F);
+                diag[0] = " [direct attack: foe hp " + foe.getHealth() + "]";
+            }
+        });
         h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
-                "Militia unhurt (" + foe.getHealth() + "), tank at " + tank.blockPosition() + " dist " + tank.distanceTo(foe) + " tank hp "
+                "Militia unhurt (" + foe.getHealth() + ")" + diag[0] + ", tank at " + tank.blockPosition() + " dist " + tank.distanceTo(foe) + " tank hp "
                         + ((net.minecraft.world.entity.LivingEntity) tank).getHealth() + " target " + ((com.solegendary.reignofnether.unit.interfaces.Unit) tank).getTargetGoal().getTarget()
                         + " foe at " + foe.blockPosition()));
     }
@@ -264,9 +271,14 @@ public class RoceGameTests {
         var lv = h.getLevel();
         var wagon = UnitServerEvents.spawnMob(EntityRegistrar.CORPSE_WAGON_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 0, 12)), "wagon_test_a");
         MilitiaUnit foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(18, 0, 12)), "wagon_test_b");
+        String[] diag = {""};
         h.runAfterDelay(20, () -> ((com.solegendary.reignofnether.unit.interfaces.Unit) wagon).getTargetGoal().setTarget(foe));
+        h.runAfterDelay(300, () -> { // diagnostics only: how many shells flew, where do they land?
+            long shells = lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.RoceShell.class, new net.minecraft.world.phys.AABB(wagon.blockPosition()).inflate(60)).size();
+            diag[0] = " [shells in flight " + shells + ", main hand " + ((net.minecraft.world.entity.LivingEntity) wagon).getMainHandItem() + "]";
+        });
         h.succeedWhen(() -> h.assertTrue(!foe.isAlive() || foe.getHealth() < foe.getMaxHealth(),
-                "Militia unhurt (" + foe.getHealth() + "), wagon at " + wagon.blockPosition() + " dist " + wagon.distanceTo(foe) + " wagon hp "
+                "Militia unhurt (" + foe.getHealth() + ")" + diag[0] + ", wagon at " + wagon.blockPosition() + " dist " + wagon.distanceTo(foe) + " wagon hp "
                         + ((net.minecraft.world.entity.LivingEntity) wagon).getHealth() + " target " + ((com.solegendary.reignofnether.unit.interfaces.Unit) wagon).getTargetGoal().getTarget()
                         + " foe at " + foe.blockPosition()));
     }
