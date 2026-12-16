@@ -43,6 +43,9 @@ public class Buildings {
     public static final WheatFarm WHEAT_FARM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wheat_farm"), new WheatFarm());
     public static final Watchtower WATCHTOWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "watchtower"), new Watchtower());
     public static final Barracks BARRACKS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "barracks"), new Barracks());
+    public static final GovernorCenter GOVERNOR_CENTER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "governor_center"), new GovernorCenter());
+    public static final WarWorkshop WAR_WORKSHOP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_workshop"), new WarWorkshop());
+    public static final GuardTower GUARD_TOWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "guard_tower"), new GuardTower());
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());

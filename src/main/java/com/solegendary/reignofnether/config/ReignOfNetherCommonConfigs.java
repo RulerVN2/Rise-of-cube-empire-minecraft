@@ -113,6 +113,9 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.VILLAGER_HOUSE.define(BUILDER);
         BuildingCosts.WHEAT_FARM.define(BUILDER);
         BuildingCosts.BARRACKS.define(BUILDER);
+        BuildingCosts.GOVERNOR_CENTER.define(BUILDER);
+        BuildingCosts.WAR_WORKSHOP.define(BUILDER);
+        BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
         BuildingCosts.BLACKSMITH.define(BUILDER);
         BuildingCosts.ARCANE_TOWER.define(BUILDER);
@@ -305,11 +308,14 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry VILLAGER_HOUSE = ResourceCostConfigEntry.Building(0,90,0, 10, ResourceCosts.VILLAGER_HOUSE, "Villager House Config");
         public static final ResourceCostConfigEntry WHEAT_FARM = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.WHEAT_FARM, "Wheat Farm Config");
         public static final ResourceCostConfigEntry BARRACKS = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.BARRACKS, "Barracks Config");
-        public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry GOVERNOR_CENTER = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.GOVERNOR_CENTER, "Governor Center Config");
+        public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
+        public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
+        public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
         public static final ResourceCostConfigEntry BLACKSMITH = ResourceCostConfigEntry.Building(0,100,300, 0, ResourceCosts.BLACKSMITH, "Blacksmith Config");
         public static final ResourceCostConfigEntry WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.WITCH_HUT, "Witch Hut Config");
         public static final ResourceCostConfigEntry ARCANE_TOWER = ResourceCostConfigEntry.Building(0,100,200, 0, ResourceCosts.ARCANE_TOWER, "Arcane Tower Config");
-        public static final ResourceCostConfigEntry LIBRARY = ResourceCostConfigEntry.Building(0,300,100, 0, ResourceCosts.LIBRARY, "Library Config");
+        public static final ResourceCostConfigEntry LIBRARY = ResourceCostConfigEntry.Building(0,275,125, 0, ResourceCosts.LIBRARY, "Library Config");
         public static final ResourceCostConfigEntry WATCHTOWER = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.WATCHTOWER, "Watchtower Config");
         public static final ResourceCostConfigEntry CASTLE = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.CASTLE, "Castle Config");
         public static final ResourceCostConfigEntry IRON_GOLEM_BUILDING = ResourceCostConfigEntry.Building(0,50,250, 0, ResourceCosts.IRON_GOLEM_BUILDING, "Iron Golem Building Config");

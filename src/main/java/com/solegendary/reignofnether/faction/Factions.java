@@ -205,6 +205,9 @@ public class Factions {
 		registerBuildings(VILLAGERS, Buildings.BARRACKS, Keybindings.abilitySlot6);
 		registerBuildings(VILLAGERS, Buildings.BLACKSMITH, Keybindings.abilitySlot7);
 		registerBuildings(VILLAGERS, Buildings.STABLE, Keybindings.hotkey5);
+		registerBuildings(VILLAGERS, Buildings.GOVERNOR_CENTER, Keybindings.hotkey7);
+		registerBuildings(VILLAGERS, Buildings.WAR_WORKSHOP, Keybindings.hotkey8);
+		registerBuildings(VILLAGERS, Buildings.GUARD_TOWER, Keybindings.hotkey6);
 		registerBuildings(VILLAGERS, Buildings.WITCH_HUT, Keybindings.abilitySlot8);
 		registerBuildings(VILLAGERS, Buildings.ARCANE_TOWER, Keybindings.abilitySlot9);
 		registerBuildings(VILLAGERS, Buildings.LIBRARY, Keybindings.abilitySlot10);

@@ -166,6 +166,9 @@ public class BuildingSaveData extends SavedData {
             case Barracks.buildingName -> building = Buildings.BARRACKS;
             case PumpkinFarm.buildingName -> building = Buildings.PUMPKIN_FARM;
             case HauntedHouse.buildingName -> building = Buildings.HAUNTED_HOUSE;
+            case GovernorCenter.buildingName -> building = Buildings.GOVERNOR_CENTER;
+            case WarWorkshop.buildingName -> building = Buildings.WAR_WORKSHOP;
+            case GuardTower.buildingName -> building = Buildings.GUARD_TOWER;
             case Stable.buildingName -> building = Buildings.STABLE;
             case Blacksmith.buildingName -> building = Buildings.BLACKSMITH;
             case WitchHut.buildingName -> building = Buildings.WITCH_HUT;
