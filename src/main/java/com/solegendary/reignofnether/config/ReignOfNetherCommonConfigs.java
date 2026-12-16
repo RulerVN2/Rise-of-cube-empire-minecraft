@@ -43,6 +43,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.SCOUT_DOG.define(BUILDER);
         UnitCosts.SCOUT_CAT.define(BUILDER);
         UnitCosts.MILITIA.define(BUILDER);
+        UnitCosts.PHANTOM.define(BUILDER);
         UnitCosts.LAVA_TANK.define(BUILDER);
         UnitCosts.GILDED_TUSKER.define(BUILDER);
         UnitCosts.CORPSE_WAGON.define(BUILDER);
@@ -139,6 +140,8 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WAR_WORKSHOP.define(BUILDER);
         BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
+        BuildingCosts.HORDE_WITCH_HUT.define(BUILDER);
+        BuildingCosts.CRYPT.define(BUILDER);
         BuildingCosts.SWAMP_NEST.define(BUILDER);
         BuildingCosts.BLIGHT_FORGE.define(BUILDER);
         BuildingCosts.BONE_PIT.define(BUILDER);
@@ -202,6 +205,7 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_HEALING_POTIONS.define(BUILDER);
         ResearchCosts.RESEARCH_WATER_POTIONS.define(BUILDER);
         ResearchCosts.RESEARCH_EVOKER_VEXES.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_PLAGUE_CLOUD.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_FUNGUS_FEED.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_NETHER_HOUSING.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_GILDED_PICKS.define(BUILDER);
@@ -336,6 +340,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry CORPSE_WAGON = ResourceCostConfigEntry.Unit(0,70,100,40,3, ResourceCosts.CORPSE_WAGON, "Corpse Wagon Config");
         public static final ResourceCostConfigEntry GILDED_TUSKER = ResourceCostConfigEntry.Unit(0,100,150,45,3, ResourceCosts.GILDED_TUSKER, "Gilded Tusker Config");
         public static final ResourceCostConfigEntry LAVA_TANK = ResourceCostConfigEntry.Unit(0,110,170,55,4, ResourceCosts.LAVA_TANK, "Lava Tank Config");
+        public static final ResourceCostConfigEntry PHANTOM = ResourceCostConfigEntry.Unit(15,15,40,16,1, ResourceCosts.PHANTOM, "Phantom Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(30,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");
         public static final ResourceCostConfigEntry PILLAGER = ResourceCostConfigEntry.Unit(40,80,25,32,3, ResourceCosts.PILLAGER, "Pillager Config");
@@ -412,6 +417,8 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
         public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
         public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry HORDE_WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.HORDE_WITCH_HUT, "Witch Hut Config");
+        public static final ResourceCostConfigEntry CRYPT = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.CRYPT, "Crypt Config");
         public static final ResourceCostConfigEntry SWAMP_NEST = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.SWAMP_NEST, "Swamp Nest Config");
         public static final ResourceCostConfigEntry BLIGHT_FORGE = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.BLIGHT_FORGE, "Blight Forge Config");
         public static final ResourceCostConfigEntry BONE_PIT = ResourceCostConfigEntry.Building(0,100,150, 0, ResourceCosts.BONE_PIT, "Bone Pit Config");
@@ -514,6 +521,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_ROCE_GILDED_PICKS = ResourceCostConfigEntry.Research(0,250,200, 60, ResourceCosts.RESEARCH_ROCE_GILDED_PICKS, "Gilded Picks Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_NETHER_HOUSING = ResourceCostConfigEntry.Research(0,375,125, 80, ResourceCosts.RESEARCH_ROCE_NETHER_HOUSING, "Nether Housing Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_FUNGUS_FEED = ResourceCostConfigEntry.Research(0,300,250, 80, ResourceCosts.RESEARCH_ROCE_FUNGUS_FEED, "Fungus Feed Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_PLAGUE_CLOUD = ResourceCostConfigEntry.Research(0,300,250, 90, ResourceCosts.RESEARCH_ROCE_PLAGUE_CLOUD, "Plague Cloud Research Config");
         public static final ResourceCostConfigEntry RESEARCH_EVOKER_VEXES = ResourceCostConfigEntry.Research(500,0,300, 120, ResourceCosts.RESEARCH_EVOKER_VEXES, "Evoker Vex Research Config");
         public static final ResourceCostConfigEntry RESEARCH_UPGRADED_WINDCALLERS = ResourceCostConfigEntry.Research(300,150,150, 140, ResourceCosts.RESEARCH_UPGRADED_WINDCALLERS, "Upgraded Windcallers Research Config");
         public static final ResourceCostConfigEntry RESEARCH_CASTLE_FLAG = ResourceCostConfigEntry.Research(200,150,150, 90, ResourceCosts.RESEARCH_CASTLE_FLAG, "Captain Banner Research Config");

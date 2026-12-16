@@ -56,6 +56,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.SCOUT_DOG_UNIT.get(), ScoutDogUnit.createAttributes().build());
         evt.put(EntityRegistrar.SCOUT_CAT_UNIT.get(), ScoutCatUnit.createAttributes().build());
         evt.put(EntityRegistrar.MILITIA_UNIT.get(), MilitiaUnit.createAttributes().build());
+        evt.put(EntityRegistrar.PHANTOM_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.PhantomUnit.createAttributes().build());
         evt.put(EntityRegistrar.LAVA_TANK_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit.createAttributes().build());
         evt.put(EntityRegistrar.GILDED_TUSKER_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit.createAttributes().build());
         evt.put(EntityRegistrar.CORPSE_WAGON_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit.createAttributes().build());

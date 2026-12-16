@@ -338,6 +338,11 @@ public class RoceContentTest {
         if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM"))) problems.add("Stronghold misses Bonecrack / Flittermass");
         if (!prods("monsters", "BlightForge").contains("CORPSE_WAGON")) problems.add("Blight Forge misses Corpse Wagon");
         if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
+        if (!f.contains("registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM)")) problems.add("Horde misses Phantom");
+        if (!prods("monsters", "Crypt").contains("PHANTOM")) problems.add("Crypt misses Phantom");
+        if (!prods("monsters", "HordeWitchHut").containsAll(List.of("WITCH", "RESEARCH_LINGERING_POTIONS", "RESEARCH_HEALING_POTIONS", "RESEARCH_WATER_POTIONS"))) problems.add("Witch Hut misses Witch / potions");
+        if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
+        if (!prods("monsters", "BlightForge").contains("RESEARCH_ROCE_PLAGUE_CLOUD")) problems.add("Blight Forge misses Plague Cloud");
         if (!prods("piglins", "PortalMilitary").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Portal Military misses Gilded Tusker / Lava Tank");
         JsonObject lang = lang();
         for (String id : new String[]{"zombie_brute", "cave_spider", "stray_goat", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "lava_tank"})

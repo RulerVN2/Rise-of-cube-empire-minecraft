@@ -153,6 +153,7 @@ public class Factions {
 		registerEntity(MONSTERS, EntityRegistrar.NECROMANCER_UNIT.get(), ProductionItems.NECROMANCER);
 		registerEntity(MONSTERS, EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), ProductionItems.WRETCHED_WRAITH);
 		registerEntity(MONSTERS, EntityRegistrar.SILVERFISH_UNIT.get());
+		registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM);
 		registerEntity(MONSTERS, EntityRegistrar.CORPSE_WAGON_UNIT.get(), ProductionItems.CORPSE_WAGON);
 		registerEntity(MONSTERS, EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), ProductionItems.FLITTERMASS_SWARM);
 		registerEntity(MONSTERS, EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), ProductionItems.BONECRACK_CRAWLER);
@@ -210,6 +211,8 @@ public class Factions {
 		registerBuildings(MONSTERS, Buildings.BREW_STATION, Keybindings.hotkey3);
 		registerBuildings(MONSTERS, Buildings.BONE_PIT, Keybindings.hotkey5);
 		registerBuildings(MONSTERS, Buildings.BLIGHT_FORGE, Keybindings.hotkey6);
+		registerBuildings(MONSTERS, Buildings.CRYPT, Keybindings.hotkey7);
+		registerBuildings(MONSTERS, Buildings.HORDE_WITCH_HUT, Keybindings.hotkey8);
 		registerBuildings(MONSTERS, Buildings.HAUNTED_HOUSE);
 		
 		registerBuilding(MONSTERS, Buildings.MONSTER_MARKET);

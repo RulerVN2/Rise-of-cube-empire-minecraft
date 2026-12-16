@@ -39,6 +39,7 @@ public class BlightForge extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.MOSSY_STONE_BRICKS);
         this.startingBlockTypes.add(Blocks.DEEPSLATE_BRICK_STAIRS);
         this.productions.add(ProductionItems.CORPSE_WAGON, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_PLAGUE_CLOUD, Keybindings.abilitySlot2);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

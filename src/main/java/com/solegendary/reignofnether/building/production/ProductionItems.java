@@ -32,6 +32,7 @@ public class ProductionItems {
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.PhantomProd PHANTOM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "phantom"), new com.solegendary.reignofnether.unit.units.monsters.PhantomProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd CORPSE_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon"), new com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd());
@@ -124,6 +125,7 @@ public class ProductionItems {
     public static final ResearchWaterPotions RESEARCH_WATER_POTIONS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "water_potions"), new ResearchWaterPotions());
     public static final ResearchHealingPotions RESEARCH_HEALING_POTIONS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "healing_potions"), new ResearchHealingPotions());
     public static final ResearchEvokerVexes RESEARCH_EVOKER_VEXES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker_vexes"), new ResearchEvokerVexes());
+    public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_PLAGUE_CLOUD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plague_cloud"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("plague_cloud", "Plague Cloud", ResourceCosts.RESEARCH_ROCE_PLAGUE_CLOUD, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/spider_eye.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_FUNGUS_FEED = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "fungus_feed"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("fungus_feed", "Fungus Feed", ResourceCosts.RESEARCH_ROCE_FUNGUS_FEED, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/red_mushroom.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_NETHER_HOUSING = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_housing"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("nether_housing", "Nether Housing", ResourceCosts.RESEARCH_ROCE_NETHER_HOUSING, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/nether_bricks.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_GILDED_PICKS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_picks"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("gilded_picks", "Gilded Picks", ResourceCosts.RESEARCH_ROCE_GILDED_PICKS, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/golden_pickaxe.png"), null));
@@ -221,6 +223,7 @@ public class ProductionItems {
         VILLAGER,
         SLAVE,
         MILITIA,
+        PHANTOM,
         LAVA_TANK,
         GILDED_TUSKER,
         CORPSE_WAGON,

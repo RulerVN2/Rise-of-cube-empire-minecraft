@@ -4236,3 +4236,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Công nghệ cũ mới: Horde: Rotwood Axes (Dark Stockpile; Zombie Worker chặt gỗ +20%), Haunted Housing (Mausoleum; +10 dân số). Nether: Charred Axes, Gilded Picks (Grunt chặt gỗ / đào vàng +25%), Nether Housing (+10 dân số), tất cả ở Central Portal; Fungus Feed (Hoglin Stables; Hoglin +15 máu).
 - Chưa làm: Plague Cloud (Corpse Wagon, mây độc chỉ hại địch), ba công nghệ thuốc của Witch Hut (cần Witch Hut), Hoglin Cavalry / Ghast Summoning / Wither Rites vì RoN đã có bản nghiên cứu riêng của hai thứ đó.
 - Test `hordeAndNetherNewUnitsAndBuildingsFromTheOldMod` mở rộng. Chưa chơi thử trong game.
+
+## ron-core — Phantom, Crypt, Witch Hut, Plague Cloud (bước 5)
+- The Horde: Phantom (Crypt; 14 máu, nhanh, đánh cận chiến) vẽ bằng model phantom của Minecraft bay lơ lửng. LƯU Ý: bên dưới là thân Zombie của RoN nên chưa bay thật; để giữ luật cũ ("chỉ lính tầm xa đánh được") mọi đòn cận chiến đều bị bỏ qua, chỉ tầm xa, phép và công thành mới gây sát thương; không cháy dưới nắng. Cần chơi thử: lính tầm xa có nhắm trúng không (thân ở mặt đất, hình ở trên một block).
+- The Horde: Crypt (mẫu `roce_crypt_horde`, cần Graveyard, huấn luyện Phantom). Witch Hut (mẫu `roce_witch_hut_horde`, cần Graveyard): huấn luyện Witch, nghiên cứu Lingering / Healing / Water Potions của RoN (đã có sẵn, mở khóa cách ném của Witch).
+- Plague Cloud (Blight Forge): sau khi nghiên cứu, mỗi phát của Corpse Wagon để lại mây độc bán kính 3 trong 8 giây, chỉ đầu độc đơn vị địch không phải undead (`roce/PlagueClouds`). Mây bắt đầu sau một độ trễ tính theo khoảng cách bắn, không bám theo điểm đạn thực sự rơi.

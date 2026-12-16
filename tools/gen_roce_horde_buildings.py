@@ -27,11 +27,18 @@ b(cls='BonePit', id='bone_pit', bname='Bone Pit', display='Bone Pit', struct='ro
   prods=['RESEARCH_ROCE_SERRATED_BONES', 'RESEARCH_ROCE_BONE_PLATING', 'RESEARCH_ROCE_BONE_ARROWHEADS'], req=['GRAVEYARD'], tip1="The Horde's forge: researches bone weapons and armour.", tip2='Requires a Graveyard.')
 b(cls='BlightForge', id='blight_forge', bname='Blight Forge', display='Blight Forge', struct='roce_siege_workshop_horde', kind='prod',
   cost=(0, 150, 100, 0), hp=200, portrait='CAULDRON', icon='minecraft:textures/block/cauldron_side.png',
-  prods=['CORPSE_WAGON'], req=['GRAVEYARD'], tip1='Builds Corpse Wagons.', tip2='Requires a Graveyard.')
+  prods=['CORPSE_WAGON', 'RESEARCH_ROCE_PLAGUE_CLOUD'], req=['GRAVEYARD'], tip1='Builds Corpse Wagons.', tip2='Requires a Graveyard.')
 b(cls='SwampNest', id='swamp_nest', bname='Swamp Nest', display='Swamp Nest', struct='roce_swamp_nest_horde', kind='prod',
   cost=(0, 150, 75, 0), hp=200, portrait='SLIME_BLOCK', icon='minecraft:textures/block/slime_block.png',
   prods=['SLIME', 'SPIDER', 'CAVE_SPIDER', 'RESEARCH_SPIDER_WEBS', 'RESEARCH_SLIME_CONVERSION'], req=['GRAVEYARD'],
   tip1='Trains Slimes, Spiders and Cave Spiders; researches Spider Webs and Slimy Conversion.', tip2='Requires a Graveyard.')
+b(cls='Crypt', id='crypt', bname='Crypt', display='Crypt', struct='roce_crypt_horde', kind='prod',
+  cost=(0, 150, 75, 0), hp=200, portrait='SOUL_SAND', icon='minecraft:textures/block/soul_sand.png',
+  prods=['PHANTOM'], req=['GRAVEYARD'], tip1='Raises Phantoms.', tip2='Requires a Graveyard.')
+b(cls='HordeWitchHut', id='horde_witch_hut', bname='Horde Witch Hut', display='Witch Hut', struct='roce_witch_hut_horde', kind='prod',
+  cost=(0, 200, 50, 0), hp=200, portrait='MOSSY_COBBLESTONE', icon='minecraft:textures/block/mossy_cobblestone.png',
+  prods=['WITCH', 'RESEARCH_LINGERING_POTIONS', 'RESEARCH_HEALING_POTIONS', 'RESEARCH_WATER_POTIONS'], req=['GRAVEYARD'],
+  tip1='Trains Witches and researches their potions.', tip2='Requires a Graveyard.')
 
 SLOTS = ['abilitySlot%d' % i for i in range(1, 11)]
 

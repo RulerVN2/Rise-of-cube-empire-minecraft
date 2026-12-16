@@ -48,6 +48,7 @@ T = [
     ('serrated_bones', 'Serrated Bones', 'Infantry and cavalry: +1 melee attack.', (0, 0, 250, 80), 'minecraft:textures/item/bone.png', 'H:BonePit', None),
     ('bone_plating', 'Bone Plating', 'Infantry: +1 armor.', (0, 0, 250, 80), 'minecraft:textures/item/bone_meal.png', 'H:BonePit', None),
     ('bone_arrowheads', 'Bone Arrowheads', 'Skeletons, Strays and other ranged units: +0.5 projectile damage and +2 blocks range.', (0, 0, 250, 80), 'minecraft:textures/item/arrow.png', 'H:BonePit', None),
+    ('plague_cloud', 'Plague Cloud', 'Corpse Wagon shots leave a poison cloud for 8 seconds (radius 3). It poisons only enemies. Undead are immune.', (0, 300, 250, 90), 'minecraft:textures/item/spider_eye.png', 'H:BlightForge', None),
     # The Horde, more (old mod): placed by hand in SpruceStockpile / HauntedHouse
     ('rotwood_axes', 'Rotwood Axes', 'Zombie Workers chop wood 20% faster.', (0, 250, 125, 60), 'minecraft:textures/item/stone_axe.png', 'X:SpruceStockpile', None),
     ('bone_housing', 'Haunted Housing', '+10 population capacity.', (0, 375, 125, 80), 'minecraft:textures/item/bone_meal.png', 'X:HauntedHouse', None),
