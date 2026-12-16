@@ -57,7 +57,7 @@ public abstract class ProductionItem {
 
     // allows for dynamic costs in subclasses
     public ResourceCost getCost(boolean isClientSide, String ownerName) {
-        return defaultCost;
+        return com.solegendary.reignofnether.roce.RoceTech.adjustCost(this, defaultCost, isClientSide, ownerName); // ROCE: Light Packs, Rapid Training
     }
 
     public abstract String getItemName();

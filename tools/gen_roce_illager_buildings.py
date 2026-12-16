@@ -22,20 +22,20 @@ def b(**k):
 # cost = (food, wood, gold, pop); req = list of Buildings constants needed (all must be finished)
 b(cls='GreatTent', id='great_tent', bname='Great Tent', display='Great Tent', struct='roce_town_center_nomad', kind='capitol',
   cost=(0, 350, 250, 10), hp=380, portrait='DARK_OAK_LOG', icon='minecraft:textures/block/dark_oak_log.png',
-  prods=['SLAVE'], req=[],
+  prods=['SLAVE', 'RESEARCH_ROCE_SWIFT_LEGS', 'RESEARCH_ROCE_TENT_EXPANSION', 'RESEARCH_ROCE_LIGHT_PACKS'], req=[],
   tip1='The Illager capital: trains Slaves and takes in resources.', tip2='')
 b(cls='IllagerTent', id='illager_tent', bname='Illager Tent', display='Tent', struct='roce_house_nomad', kind='house',
   cost=(0, 90, 0, 10), hp=125, portrait='GRAY_WOOL', icon='minecraft:textures/block/gray_wool.png',
   prods=[], req=['GREAT_TENT'], tip1='A tent that raises the population limit.', tip2='Requires a Great Tent.')
 b(cls='IllagerStockpile', id='illager_stockpile', bname='Illager Stockpile', display='Storage Pit', struct='roce_lumber_camp_nomad', kind='stockpile',
   cost=None, hp=95, portrait='BARREL', icon='reignofnether:textures/icons/blocks/chest.png',
-  prods=[], req=['GREAT_TENT'], tip1='Slaves drop off wood, gold and food here.', tip2='Requires a Great Tent.')
+  prods=['RESEARCH_ROCE_TRIBAL_AXES', 'RESEARCH_ROCE_TRIBAL_PICKS'], req=['GREAT_TENT'], tip1='Slaves drop off wood, gold and food here.', tip2='Requires a Great Tent.')
 b(cls='PotatoFarm', id='potato_farm', bname='Potato Farm', display='Potato Farm', struct='roce_potato_farm_illager', kind='farm',
   cost=(0, 150, 0, 0), hp=65, portrait='COMPOSTER', icon='minecraft:textures/item/potato.png',
   prods=[], req=['GREAT_TENT'], tip1='A potato field that Slaves harvest to collect food.', tip2='Requires a Great Tent.')
 b(cls='WarCamp', id='war_camp', bname='War Camp', display='War Camp', struct='roce_barracks_nomad', kind='prod',
   cost=(0, 150, 0, 0), hp=150, portrait='SPRUCE_PLANKS', icon='minecraft:textures/block/dark_oak_planks.png',
-  prods=['RAIDER', 'VINDICATOR', 'PILLAGER'], req=['GREAT_TENT'],
+  prods=['RAIDER', 'VINDICATOR', 'PILLAGER', 'RESEARCH_ROCE_PLUNDER', 'RESEARCH_ROCE_QUICK_CHARGE', 'RESEARCH_ROCE_MAIMING', 'RESEARCH_PILLAGER_CROSSBOWS'], req=['GREAT_TENT'],
   tip1='Trains Raiders, Vindicators and Pillagers.', tip2='Requires a Great Tent.')
 b(cls='BeastPen', id='beast_pen', bname='Beast Pen', display='Beast Pen', struct='roce_stable_nomad', kind='prod',
   cost=(0, 150, 50, 0), hp=150, portrait='HAY_BLOCK', icon='minecraft:textures/block/hay_block_side.png',
@@ -43,14 +43,14 @@ b(cls='BeastPen', id='beast_pen', bname='Beast Pen', display='Beast Pen', struct
   tip2='Requires a Great Tent.')
 b(cls='ShamanHut', id='shaman_hut', bname='Shaman Hut', display='Shaman Hut', struct='roce_university_nomad', kind='prod',
   cost=(0, 275, 125, 0), hp=200, portrait='BOOKSHELF', icon='minecraft:textures/block/bookshelf.png',
-  prods=['EVOKER', 'WINDCALLER', 'RESEARCH_EVOKER_VEXES', 'RESEARCH_UPGRADED_WINDCALLERS'], req=['WAR_CAMP'],
+  prods=['EVOKER', 'WINDCALLER', 'RESEARCH_EVOKER_VEXES', 'RESEARCH_UPGRADED_WINDCALLERS', 'RESEARCH_ROCE_VIGOR', 'RESEARCH_ROCE_ZEAL'], req=['WAR_CAMP'],
   tip1='Trains Evokers and Windcallers and researches their magic.', tip2='Requires a War Camp.')
 b(cls='SiegeCamp', id='siege_camp', bname='Siege Camp', display='Siege Camp', struct='roce_siege_workshop_nomad', kind='prod',
   cost=(0, 150, 100, 0), hp=200, portrait='OAK_LOG', icon='minecraft:textures/block/oak_log.png',
-  prods=['MOUNTED_CATAPULT', 'AIRSHIP'], req=['WAR_CAMP'], tip1='Builds Mounted Catapults and Airships.', tip2='Requires a War Camp.')
+  prods=['MOUNTED_CATAPULT', 'AIRSHIP', 'RESEARCH_ROCE_FIRE_POTS', 'RESEARCH_ROCE_HEAVY_STONES', 'RESEARCH_ROCE_IRON_BINDINGS'], req=['WAR_CAMP'], tip1='Builds Mounted Catapults and Airships.', tip2='Requires a War Camp.')
 b(cls='ForgeTent', id='forge_tent', bname='Forge Tent', display='Forge Tent', struct='roce_blacksmith_nomad', kind='prod',
   cost=(0, 100, 150, 0), hp=300, portrait='SMITHING_TABLE', icon='minecraft:textures/block/smithing_table_front.png',
-  prods=[], req=['WAR_CAMP'], tip1='The Illager forge, needed for the Woodland Mansion.', tip2='Requires a War Camp.')
+  prods=['RESEARCH_ROCE_HONED_AXES', 'RESEARCH_ROCE_HIDE_ARMOR', 'RESEARCH_ROCE_BOLT_TIPS', 'RESEARCH_ROCE_BEAST_PLATING'], req=['WAR_CAMP'], tip1='The Illager forge, needed for the Woodland Mansion.', tip2='Requires a War Camp.')
 b(cls='LootMarket', id='loot_market', bname='Loot Market', display='Loot Market', struct='roce_mill_nomad', kind='prod',
   cost=(0, 75, 75, 0), hp=200, portrait='BARREL', icon='minecraft:textures/block/barrel_side.png',
   prods=[], req=['GREAT_TENT'], tip1='Where the Illagers trade their loot.', tip2='Requires a Great Tent.')
@@ -130,7 +130,7 @@ def java(u):
         body.append('this.explodeChance = 0;')
     for s in start:
         body.append('this.startingBlockTypes.add(Blocks.%s);' % s)
-    i = 0
+    i = 2 if kind == 'stockpile' else 0   # AbstractStockpile already uses slots 1 and 2
     for p in u['prods']:
         body.append('this.productions.add(ProductionItems.%s, Keybindings.%s);' % (p, SLOTS[i]))
         i += 1

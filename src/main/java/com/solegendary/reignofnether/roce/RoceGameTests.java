@@ -86,4 +86,46 @@ public class RoceGameTests {
         h.assertTrue(farmland == 20, "Potato Farm has " + farmland + " farmland blocks, expected 20");
         h.succeed();
     }
+
+    /** Every new Illager unit spawns, belongs to the Illagers, and the cavalry gets its mount. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void illagerUnitsSpawnWithMounts(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var types = java.util.List.of(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), EntityRegistrar.CAMEL_RIDER_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(),
+                EntityRegistrar.AIRSHIP_UNIT.get(), EntityRegistrar.NORDIC_TROOPS_UNIT.get(), EntityRegistrar.WAR_BEAR_UNIT.get());
+        java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
+        int x = 2;
+        for (var t : types) {
+            var e = UnitServerEvents.spawnMob(t, lv, h.absolutePos(new BlockPos(x, 0, 8)), "illager_units_test");
+            h.assertTrue(e != null, t + " did not spawn");
+            h.assertTrue(com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) e)
+                    == com.solegendary.reignofnether.faction.Factions.ILLAGERS, t + " is not an Illager unit");
+            spawned.add(e);
+            x += 3;
+        }
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(spawned.get(0).getVehicle() instanceof Horse, "Mounted Crossbowman has no horse");
+            h.assertTrue(spawned.get(1).getVehicle() instanceof net.minecraft.world.entity.animal.camel.Camel, "Camel Rider has no camel");
+            for (var e : spawned) h.assertTrue(e.isAlive(), e.getType() + " died");
+            h.succeed();
+        });
+    }
+
+    /** A researched old-mod technology changes the unit (Hide Armor: +2 armour on a Vindicator; Plunder etc. use the same check). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void techHideArmorAddsArmor(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var v = (com.solegendary.reignofnether.unit.units.villagers.VindicatorUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.VINDICATOR_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "tech_test");
+        double before = v.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("tech_test",
+                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_HIDE_ARMOR);
+        RoceTech.syncBonuses(v);
+        double after = v.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        h.assertTrue(Math.abs(after - before - 2.0) < 0.01, "armour " + before + " -> " + after);
+        h.assertTrue(RoceTech.popBonus("tech_test", false) == 0, "Tent Expansion bonus without the research");
+        h.succeed();
+    }
 }

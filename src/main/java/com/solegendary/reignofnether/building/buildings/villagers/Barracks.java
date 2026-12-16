@@ -42,6 +42,7 @@ public class Barracks extends ProductionBuilding {
         this.productions.add(ProductionItems.SWORDMAN, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.ASHIGARU, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.FIELD_MEDIC, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
     }
 
 

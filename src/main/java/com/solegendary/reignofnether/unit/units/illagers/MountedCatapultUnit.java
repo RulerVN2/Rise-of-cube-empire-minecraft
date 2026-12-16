@@ -80,6 +80,7 @@ public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSieg
         if (level().isClientSide()) return;
         RoceShell shell = new RoceShell(level(), this, look, radius);
         shell.setPos(getX(), getEyeY() - 0.1, getZ());
+        if (com.solegendary.reignofnether.roce.RoceTech.firePots(this)) shell.setFireSeconds(4);
         double dx = tx - shell.getX(), dy = ty - shell.getY(), dz = tz - shell.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         shell.shoot(dx, dy + flat * 0.32, dz, 1.4F, 1.0F);

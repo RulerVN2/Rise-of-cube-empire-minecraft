@@ -676,6 +676,7 @@ public class BuildingServerEvents {
             if (building.ownerName.equals(ownerName) && building.isBuilt) {
                 totalPopulationSupply += building.getBuilding().cost.population;
             }
+        totalPopulationSupply += com.solegendary.reignofnether.roce.RoceTech.popBonus(ownerName, false); // ROCE: Tent Expansion
         return Math.min(UnitServerEvents.maxPopulation, totalPopulationSupply);
     }
 
@@ -924,7 +925,7 @@ public class BuildingServerEvents {
             for (BuildingPlacement building : affectedBuildings) {
                 float atkDmg = 0;
                 if (roceUnit != null) {
-                    atkDmg = roceUnit.getBuildingDamage();
+                    atkDmg = roceUnit.getBuildingDamage() + (roceUnit instanceof net.minecraft.world.entity.Entity roceEnt ? com.solegendary.reignofnether.roce.RoceTech.siegeBonus(roceEnt) : 0f);
                     if (roceUnit instanceof net.minecraft.world.entity.Mob roceMob)
                         building.lastAttacker = roceMob;
                 } else if (ghastUnit != null) {

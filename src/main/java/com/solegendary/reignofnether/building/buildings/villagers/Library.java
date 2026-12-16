@@ -116,6 +116,10 @@ public class Library extends ProductionBuilding implements RangeIndicatorAddon {
 
         this.productions.add(ProductionItems.WIZARD, Keybindings.abilitySlot7);
         this.productions.add(ProductionItems.RESEARCH_GRAND_LIBRARY, Keybindings.abilitySlot9);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_ARCANE_FOCUS, Keybindings.abilitySlot8); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_ARCANE_SURGE, Keybindings.abilitySlot10); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_BREACHING, Keybindings.hotkey1); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_FORTIFYING, Keybindings.hotkey2); // ROCE tech (tools/gen_roce_techs.py)
 
         setActiveAddon(RangeIndicatorAddon.class, this, true);
     }

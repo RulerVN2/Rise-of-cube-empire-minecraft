@@ -1,5 +1,7 @@
 package com.solegendary.reignofnether.building.buildings.villagers;
 
+import com.solegendary.reignofnether.keybinds.Keybindings;
+import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.api.ReignOfNetherRegistries;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
@@ -34,6 +36,8 @@ public class OakStockpile extends AbstractStockpile {
         this.name = buildingName;
         this.startingBlockTypes.add(Blocks.OAK_LOG);
         this.maxHealth = 95d;
+        this.productions.add(ProductionItems.RESEARCH_ROCE_SHARPENED_AXES, Keybindings.abilitySlot3); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_DEEP_PICKS, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
     }
 
 

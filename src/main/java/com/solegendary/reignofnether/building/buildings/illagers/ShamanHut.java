@@ -42,6 +42,8 @@ public class ShamanHut extends ProductionBuilding {
         this.productions.add(ProductionItems.WINDCALLER, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_EVOKER_VEXES, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.RESEARCH_UPGRADED_WINDCALLERS, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_VIGOR, Keybindings.abilitySlot5);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_ZEAL, Keybindings.abilitySlot6);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

@@ -263,4 +263,33 @@ public class RoceContentTest {
         assertTrue(m.contains("reignofnether:item/guild_musket"), "musket model does not use the Guild Musket texture");
         assertTrue(Files.exists(RES.resolve("assets/reignofnether/textures/item/guild_musket.png")));
     }
+
+    @Test
+    void everyOldModTechIsAResearchWithTextAndABuilding() throws IOException {
+        String items = read(JAVA.resolve("building/production/ProductionItems.java"));
+        String lang = read(RES.resolve("assets/reignofnether/lang/en_us.json"));
+        StringBuilder buildings = new StringBuilder();
+        for (String dir : new String[]{"villagers", "illagers"})
+            try (Stream<Path> files = Files.list(JAVA.resolve("building/buildings/" + dir))) {
+                for (Path f : (Iterable<Path>) files::iterator) buildings.append(read(f));
+            }
+        Matcher m = Pattern.compile("RoceResearch (RESEARCH_ROCE_[A-Z_]+) = register\\(ResourceLocation\\.fromNamespaceAndPath\\(ReignOfNether\\.MOD_ID, \"([a-z_]+)\"\\)").matcher(items);
+        List<String> problems = new ArrayList<>();
+        int n = 0;
+        while (m.find()) {
+            n++;
+            if (!lang.contains("\"research.reignofnether." + m.group(2) + "\"")) problems.add(m.group(2) + " has no name");
+            if (!lang.contains("\"research.reignofnether." + m.group(2) + ".tooltip1\"")) problems.add(m.group(2) + " has no description");
+            if (!buildings.toString().contains("ProductionItems." + m.group(1) + ",")) problems.add(m.group(2) + " is not researched in any building");
+        }
+        if (n < 32) problems.add("only " + n + " techs registered");
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void illagerSpecialUnitsAreTrainedInTheirOldBuildings() throws IOException {
+        assertTrue(illagerProductions("BeastPen").containsAll(List.of("MOUNTED_CROSSBOWMAN", "CAMEL_RIDER")));
+        assertTrue(illagerProductions("SiegeCamp").containsAll(List.of("MOUNTED_CATAPULT", "AIRSHIP")));
+        assertTrue(illagerProductions("WoodlandMansion").containsAll(List.of("NORDIC_TROOPS", "RAVAGER", "WAR_BEAR")));
+    }
 }

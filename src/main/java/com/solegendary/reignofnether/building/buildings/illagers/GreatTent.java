@@ -41,6 +41,9 @@ public class GreatTent extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
         this.startingBlockTypes.add(Blocks.COBBLESTONE_STAIRS);
         this.productions.add(ProductionItems.SLAVE, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_SWIFT_LEGS, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_TENT_EXPANSION, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, Keybindings.abilitySlot4);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

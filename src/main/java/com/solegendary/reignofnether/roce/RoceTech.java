@@ -1,0 +1,248 @@
+package com.solegendary.reignofnether.roce;
+
+import com.solegendary.reignofnether.building.production.IUnitProductionItem;
+import com.solegendary.reignofnether.building.production.ProductionItem;
+import com.solegendary.reignofnether.building.production.ProductionItems;
+import com.solegendary.reignofnether.registrars.AttributeRegistrar;
+import com.solegendary.reignofnether.research.ResearchClient;
+import com.solegendary.reignofnether.research.ResearchServerEvents;
+import com.solegendary.reignofnether.resources.ResourceCost;
+import com.solegendary.reignofnether.resources.ResourceName;
+import com.solegendary.reignofnether.resources.Resources;
+import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
+import com.solegendary.reignofnether.unit.units.illagers.*;
+import com.solegendary.reignofnether.unit.units.villagers.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import javax.annotation.Nullable;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.UUID;
+
+/**
+ * ROCE: effects of the old mod's technologies (legacy tech/Techs.java, lang tech.aoe2.*), researched with RoN's research
+ * system ({@link com.solegendary.reignofnether.research.researchItems.RoceResearch}). Stat bonuses are attribute modifiers
+ * kept in sync once a second; the rest hook into RoN where it already decides the value (gather speed, carry size,
+ * population, production cost and time, building damage of shells) or into damage / death events.
+ * Armour: 1 armour point of the old mod = 2 vanilla armour (legacy Balance.armorPoints).
+ */
+@Mod.EventBusSubscriber(modid = "reignofnether")
+public final class RoceTech {
+    private RoceTech() {}
+
+    public static boolean has(String owner, @Nullable ProductionItem research, boolean client) {
+        if (research == null || owner == null || owner.isEmpty()) return false;
+        return client ? ResearchClient.hasResearch(research) : ResearchServerEvents.playerHasResearch(owner, research);
+    }
+
+    private static boolean has(Unit u, ProductionItem research) {
+        return has(u.getOwnerName(), research, ((Entity) u).level().isClientSide());
+    }
+
+    // ------------------------------------------------------------------ unit groups (old mod Balance tags)
+
+    static boolean isSlave(Object e) { return e instanceof SlaveUnit; }
+    static boolean isVillagerWorker(Object e) { return e instanceof VillagerUnit && !(e instanceof SlaveUnit); }
+    static boolean isPlainMilitia(Object e) { return e instanceof MilitiaUnit && !(e instanceof RoceVillagerSoldier); }
+
+    static boolean isCavalry(Object e) {
+        return e instanceof KnightUnit || e instanceof CamelRiderUnit || e instanceof MountedCrossbowmanUnit || e instanceof RavagerUnit
+                || e instanceof WarBearUnit || e instanceof com.solegendary.reignofnether.unit.units.neutral.VillagerLlamaUnit;
+    }
+
+    static boolean isSiege(Object e) {
+        return e instanceof BombardCannonUnit || e instanceof MountedCatapultUnit || e instanceof AirshipUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit;
+    }
+
+    /** foot soldiers (infantry): not a worker, not cavalry, not siege */
+    static boolean isInfantry(Object e) {
+        return e instanceof Unit && !(e instanceof VillagerUnit) && !isCavalry(e) && !isSiege(e)
+                && (e instanceof MilitiaUnit || e instanceof VindicatorUnit || e instanceof PillagerUnit || e instanceof RaiderUnit
+                || e instanceof EvokerUnit || e instanceof WindcallerUnit);
+    }
+
+    static boolean isMelee(Object e) {
+        return e instanceof SwordmanUnit || isPlainMilitia(e) || e instanceof KnightUnit || e instanceof VindicatorUnit
+                || e instanceof RaiderUnit || e instanceof RavagerUnit || e instanceof WarBearUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.neutral.VillagerLlamaUnit;
+    }
+
+    // ------------------------------------------------------------------ stat bonuses (attribute modifiers)
+
+    private record Bonus(String name, Attribute attr, double amount, AttributeModifier.Operation op) {
+        UUID uuid() { return UUID.nameUUIDFromBytes(("roce_tech_" + name).getBytes(StandardCharsets.UTF_8)); }
+    }
+
+    private static final AttributeModifier.Operation ADD = AttributeModifier.Operation.ADDITION;
+    private static final AttributeModifier.Operation MUL = AttributeModifier.Operation.MULTIPLY_TOTAL;
+
+    /** which bonuses this unit should have right now, given its owner's researches */
+    private static ArrayList<Bonus> wanted(LivingEntity e, Unit u) {
+        ArrayList<Bonus> b = new ArrayList<>();
+        Attribute dmg = AttributeRegistrar.ATTACK_DAMAGE.get(), aps = AttributeRegistrar.ATTACKS_PER_SECOND.get(), range = AttributeRegistrar.ATTACK_RANGE.get();
+        // Villager
+        if (isMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_BLADES)) b.add(new Bonus("blades", dmg, 1, ADD));
+        if (isInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_PLATING)) b.add(new Bonus("plating", Attributes.ARMOR, 2, ADD));
+        if ((e instanceof AshigaruUnit || e instanceof RocketSoldierUnit || e instanceof BoomhandGunnerUnit) && has(u, ProductionItems.RESEARCH_ROCE_GUNPOWDER))
+            b.add(new Bonus("gunpowder", dmg, 0.5, ADD));
+        if (e instanceof BombardCannonUnit && has(u, ProductionItems.RESEARCH_ROCE_REINFORCED_FRAME)) b.add(new Bonus("reinforced_frame", Attributes.MAX_HEALTH, 0.25, MUL));
+        if (isVillagerWorker(e) && has(u, ProductionItems.RESEARCH_ROCE_CIVIL_GUARD)) {
+            b.add(new Bonus("civil_guard_hp", Attributes.MAX_HEALTH, 12, ADD));
+            b.add(new Bonus("civil_guard_armor", Attributes.ARMOR, 2, ADD));
+        }
+        if (isPlainMilitia(e) && has(u, ProductionItems.RESEARCH_ROCE_DRILL_TRAINING)) {
+            b.add(new Bonus("drill_training_hp", Attributes.MAX_HEALTH, 12, ADD));
+            b.add(new Bonus("drill_training_armor", Attributes.ARMOR, 2, ADD));
+        }
+        if (e instanceof WizardUnit && has(u, ProductionItems.RESEARCH_ROCE_ARCANE_FOCUS)) b.add(new Bonus("arcane_focus", aps, 0.25, MUL));
+        if (e instanceof WizardUnit && has(u, ProductionItems.RESEARCH_ROCE_ARCANE_SURGE)) b.add(new Bonus("arcane_surge", dmg, 0.25, MUL));
+        // Illager
+        if (isMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_HONED_AXES)) b.add(new Bonus("honed_axes", dmg, 1, ADD));
+        if (isInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_HIDE_ARMOR)) b.add(new Bonus("hide_armor", Attributes.ARMOR, 2, ADD));
+        if (isCavalry(e) && has(u, ProductionItems.RESEARCH_ROCE_BEAST_PLATING)) b.add(new Bonus("beast_plating", Attributes.ARMOR, 2, ADD));
+        if (e instanceof PillagerUnit && has(u, ProductionItems.RESEARCH_ROCE_BOLT_TIPS)) {
+            b.add(new Bonus("bolt_tips_dmg", dmg, 0.5, ADD));
+            b.add(new Bonus("bolt_tips_range", range, 2, ADD));
+        }
+        if (e instanceof PillagerUnit && has(u, ProductionItems.RESEARCH_ROCE_QUICK_CHARGE)) b.add(new Bonus("quick_charge", aps, 0.15, MUL));
+        if ((e instanceof EvokerUnit || e instanceof WindcallerUnit) && has(u, ProductionItems.RESEARCH_ROCE_VIGOR)) b.add(new Bonus("vigor", aps, 0.25, MUL));
+        if ((e instanceof EvokerUnit || e instanceof WindcallerUnit) && has(u, ProductionItems.RESEARCH_ROCE_ZEAL)) b.add(new Bonus("zeal", dmg, 0.25, MUL));
+        if (e instanceof MountedCatapultUnit && has(u, ProductionItems.RESEARCH_ROCE_IRON_BINDINGS)) b.add(new Bonus("iron_bindings", Attributes.MAX_HEALTH, 0.25, MUL));
+        if (isSlave(e) && has(u, ProductionItems.RESEARCH_ROCE_SWIFT_LEGS)) b.add(new Bonus("swift_legs", Attributes.MOVEMENT_SPEED, 0.10, MUL));
+        return b;
+    }
+
+    private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
+            "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
+            "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs"};
+
+    /** adds the modifiers the unit should have and removes the ones it should not (research lost, e.g. a reset) */
+    public static void syncBonuses(LivingEntity e) {
+        if (!(e instanceof Unit u) || e.level().isClientSide() || !e.isAlive()) return;
+        ArrayList<Bonus> want = wanted(e, u);
+        for (Bonus b : want) {
+            AttributeInstance ai = e.getAttribute(b.attr());
+            if (ai == null || ai.getModifier(b.uuid()) != null) continue;
+            float before = e.getMaxHealth();
+            ai.addPermanentModifier(new AttributeModifier(b.uuid(), "roce_tech_" + b.name(), b.amount(), b.op()));
+            if (b.attr() == Attributes.MAX_HEALTH) e.heal(e.getMaxHealth() - before);
+        }
+        outer:
+        for (String name : ALL_BONUSES) {
+            for (Bonus b : want) if (b.name().equals(name)) continue outer;
+            UUID id = UUID.nameUUIDFromBytes(("roce_tech_" + name).getBytes(StandardCharsets.UTF_8));
+            for (Attribute a : new Attribute[]{Attributes.ARMOR, Attributes.MAX_HEALTH, Attributes.MOVEMENT_SPEED, AttributeRegistrar.ATTACK_DAMAGE.get(),
+                    AttributeRegistrar.ATTACKS_PER_SECOND.get(), AttributeRegistrar.ATTACK_RANGE.get()}) {
+                AttributeInstance ai = e.getAttribute(a);
+                if (ai != null && ai.getModifier(id) != null) ai.removeModifier(id);
+            }
+        }
+        if (e.getHealth() > e.getMaxHealth()) e.setHealth(e.getMaxHealth());
+        // Heavy Satchels (Villager workers carry 50% more), on top of RoN's Resource Capacity
+        if (isVillagerWorker(e) && e instanceof VillagerUnit v) {
+            int base = ResearchServerEvents.playerHasResearch(u.getOwnerName(), ProductionItems.RESEARCH_RESOURCE_CAPACITY) ? 200 : 100;
+            v.maxResources = has(u, ProductionItems.RESEARCH_ROCE_HEAVY_SATCHELS) ? base * 3 / 2 : base;
+        }
+        // Fortifying (Villager): soldiers slowly gain absorption, up to 6
+        if (!(e instanceof VillagerUnit) && e.tickCount % 100 < 20 && has(u, ProductionItems.RESEARCH_ROCE_FORTIFYING) && e.getAbsorptionAmount() < 6)
+            e.setAbsorptionAmount(Math.min(6f, e.getAbsorptionAmount() + 1f));
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent evt) {
+        if (evt.phase != TickEvent.Phase.END || evt.getServer().getTickCount() % 20 != 0) return;
+        for (LivingEntity e : new ArrayList<>(UnitServerEvents.getAllUnits())) syncBonuses(e);
+    }
+
+    // ------------------------------------------------------------------ hooks called from RoN code
+
+    /** gather speed multiplier (GatherResourcesGoal): Sharpened Axes / Deep Picks (Villager), Tribal Axes / Tribal Picks (Slave) */
+    public static float gatherMultiplier(LivingEntity worker, ResourceName res) {
+        if (!(worker instanceof Unit u) || worker.level().isClientSide()) return 1f;
+        boolean slave = isSlave(worker);
+        if (res == ResourceName.WOOD && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_AXES : ProductionItems.RESEARCH_ROCE_SHARPENED_AXES)) return 1.25f;
+        if (res == ResourceName.ORE && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_PICKS : ProductionItems.RESEARCH_ROCE_DEEP_PICKS)) return 1.25f;
+        return 1f;
+    }
+
+    /** extra population supply (BuildingServerEvents / BuildingClientEvents): Tent Expansion */
+    public static int popBonus(String owner, boolean client) {
+        return has(owner, ProductionItems.RESEARCH_ROCE_TENT_EXPANSION, client) ? 10 : 0;
+    }
+
+    /** extra building damage of a shell (BuildingServerEvents.onExplosion): Siege Ordnance, Heavy Stones */
+    public static float siegeBonus(Entity shooter) {
+        if (!(shooter instanceof Unit u)) return 0f;
+        float b = 0f;
+        if (shooter instanceof BombardCannonUnit && has(u, ProductionItems.RESEARCH_ROCE_SIEGE_ORDNANCE)) b += 3f;
+        if (shooter instanceof MountedCatapultUnit && has(u, ProductionItems.RESEARCH_ROCE_HEAVY_STONES)) b += 2f;
+        return b;
+    }
+
+    /** Fire Pots: Mounted Catapult boulders set what they hit on fire */
+    public static boolean firePots(Entity shooter) {
+        return shooter instanceof MountedCatapultUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_POTS);
+    }
+
+    /** ProductionItem.getCost: Light Packs (Illager units cost 10% less), Rapid Training (Villager units train 20% faster) */
+    public static ResourceCost adjustCost(ProductionItem item, ResourceCost cost, boolean client, String owner) {
+        if (!(item instanceof IUnitProductionItem) || cost == null || owner == null) return cost;
+        boolean light = has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, client);
+        boolean rapid = has(owner, ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, client);
+        if (!light && !rapid) return cost;
+        ResourceCost c = ResourceCost.Unit(cost.food, cost.wood, cost.ore, 0, cost.population);
+        c.ticks = cost.ticks;
+        c.id = cost.id;
+        if (light) { c.food = Math.round(c.food * 0.9f); c.wood = Math.round(c.wood * 0.9f); c.ore = Math.round(c.ore * 0.9f); }
+        if (rapid) c.ticks = Math.round(c.ticks * 0.8f);
+        return c;
+    }
+
+    // ------------------------------------------------------------------ combat events
+
+    private static final String BREACHED = "roce_breached_until";
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onHurt(LivingHurtEvent evt) {
+        LivingEntity target = evt.getEntity();
+        if (target.level().isClientSide()) return;
+        long now = target.level().getGameTime();
+        if (target.getPersistentData().getLong(BREACHED) > now) evt.setAmount(evt.getAmount() * 1.2f);
+        Entity src = evt.getSource().getEntity();
+        boolean melee = src != null && src == evt.getSource().getDirectEntity();
+        if (!(src instanceof Unit u) || !melee) return;
+        // Breaching (Villager): melee hits weaken the target's armour: it takes 20% more damage for 5 s
+        if (has(u, ProductionItems.RESEARCH_ROCE_BREACHING)) target.getPersistentData().putLong(BREACHED, now + 100);
+        // Maiming (Illager): Vindicators and Raiders slow what they hit for 3 s
+        if ((src instanceof VindicatorUnit || src instanceof RaiderUnit) && has(u, ProductionItems.RESEARCH_ROCE_MAIMING))
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+    }
+
+    /** Plunder (Illager): killing an enemy unit earns 3 gold */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent evt) {
+        LivingEntity dead = evt.getEntity();
+        if (dead.level().isClientSide() || !(dead instanceof Unit victim)) return;
+        if (evt.getSource().getEntity() instanceof Unit killer && !killer.getOwnerName().isEmpty()
+                && !killer.getOwnerName().equals(victim.getOwnerName()) && has(killer, ProductionItems.RESEARCH_ROCE_PLUNDER))
+            ResourcesServerEvents.addSubtractResources(new Resources(killer.getOwnerName(), 0, 0, 3));
+        if (dead.level() instanceof ServerLevel) dead.getPersistentData().remove(BREACHED);
+    }
+}

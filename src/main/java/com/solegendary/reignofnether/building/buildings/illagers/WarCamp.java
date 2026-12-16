@@ -41,6 +41,10 @@ public class WarCamp extends ProductionBuilding {
         this.productions.add(ProductionItems.RAIDER, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.VINDICATOR, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.PILLAGER, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_PLUNDER, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_QUICK_CHARGE, Keybindings.abilitySlot5);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_MAIMING, Keybindings.abilitySlot6);
+        this.productions.add(ProductionItems.RESEARCH_PILLAGER_CROSSBOWS, Keybindings.abilitySlot7);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

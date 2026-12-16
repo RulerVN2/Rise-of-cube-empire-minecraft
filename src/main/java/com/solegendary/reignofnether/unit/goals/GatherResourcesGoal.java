@@ -334,6 +334,8 @@ public class GatherResourcesGoal extends MoveToTargetBlockGoal {
                                 ticksToProgress *= VillagerUnit.MINER_SPEED_MULT;
                         }
                         ticksToProgress *= CivilEnchantment.getEfficiencyMultiplier(vUnit);
+                        // ROCE techs: Sharpened Axes / Deep Picks (Villager), Tribal Axes / Tribal Picks (Slave)
+                        ticksToProgress *= com.solegendary.reignofnether.roce.RoceTech.gatherMultiplier(vUnit, ResourceSources.getBlockResourceName(getGatherTarget(), mob.level()));
                     }
 
                     this.gatherTicksLeft -= ticksToProgress;

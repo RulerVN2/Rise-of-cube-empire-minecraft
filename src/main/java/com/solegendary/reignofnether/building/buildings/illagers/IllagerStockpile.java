@@ -38,6 +38,8 @@ public class IllagerStockpile extends AbstractStockpile {
         this.startingBlockTypes.add(Blocks.OAK_LOG);
         this.startingBlockTypes.add(Blocks.BARREL);
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_TRIBAL_AXES, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_TRIBAL_PICKS, Keybindings.abilitySlot4);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

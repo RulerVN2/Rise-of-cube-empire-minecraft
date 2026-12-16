@@ -64,6 +64,8 @@ public class TownCentre extends ProductionBuilding implements RangeIndicatorAddo
         this.productions.add(ProductionItems.VILLAGER, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.SCOUT_DOG, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_MILITIA_BOWS, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_HEAVY_SATCHELS, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_CIVIL_GUARD, Keybindings.abilitySlot5); // ROCE tech (tools/gen_roce_techs.py)
 
         setActiveAddon(RangeIndicatorAddon.class, this, true);
     }

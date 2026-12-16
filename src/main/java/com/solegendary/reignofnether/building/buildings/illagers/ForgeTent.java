@@ -38,6 +38,10 @@ public class ForgeTent extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.COBBLESTONE);
         this.startingBlockTypes.add(Blocks.STONE_BRICKS);
         this.startingBlockTypes.add(Blocks.POLISHED_ANDESITE);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_HONED_AXES, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_HIDE_ARMOR, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_BOLT_TIPS, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_BEAST_PLATING, Keybindings.abilitySlot4);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

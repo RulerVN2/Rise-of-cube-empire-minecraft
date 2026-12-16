@@ -86,6 +86,7 @@ public class BuildingClientEvents {
                 totalPopulationSupply += building.getBuilding().cost.population;
             }
 
+        totalPopulationSupply += com.solegendary.reignofnether.roce.RoceTech.popBonus(playerName, true); // ROCE: Tent Expansion
         return Math.min(GameruleClient.maxPopulation, totalPopulationSupply);
     }
 

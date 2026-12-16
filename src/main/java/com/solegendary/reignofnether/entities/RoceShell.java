@@ -20,6 +20,10 @@ import net.minecraft.world.phys.HitResult;
 public class RoceShell extends ThrowableItemProjectile {
     private float radius = 1.0f;
     private int maxTicks = 100;
+    private int fireSeconds = 0;
+
+    /** ROCE tech Fire Pots: what the explosion hits burns for this many seconds (allies of the shooter excluded). */
+    public void setFireSeconds(int s) { this.fireSeconds = s; }
 
     public RoceShell(EntityType<? extends ThrowableItemProjectile> type, Level level) {
         super(type, level);
@@ -52,6 +56,10 @@ public class RoceShell extends ThrowableItemProjectile {
         if (!level().isClientSide()) {
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
             level().explode(owner, getX(), getY(), getZ(), radius, false, Level.ExplosionInteraction.BLOCK);
+            if (fireSeconds > 0)
+                for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius + 1.0)))
+                    if (le != owner && !(owner instanceof com.solegendary.reignofnether.unit.interfaces.Unit ou && le instanceof com.solegendary.reignofnether.unit.interfaces.Unit lu && ou.getOwnerName().equals(lu.getOwnerName())))
+                        le.setSecondsOnFire(fireSeconds);
             discard();
         }
     }
