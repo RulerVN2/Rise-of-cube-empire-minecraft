@@ -43,7 +43,7 @@ U = [
          tip1='Siege cart that flings rotting corpses from range 22 at units and buildings.', tip2='Slow and fragile; protect it.'),
     dict(cls='Phantom', id='phantom', name='Phantom', pkg=HM, fac='MONSTERS', fname='The Horde', food=15, wood=15, gold=40, sec=16, pop=1,
          size='0.9F, 0.7F', icon='textures/mobheads/phantom.png', rend=RB + 'PhantomUnitRenderer::new',
-         tip1='Fast, fragile air skirmisher: melee attacks cannot hit it.', tip2='Only ranged units, spells and siege can hurt it.'),
+         tip1='Fast, fragile air skirmisher: shoots from range 14.', tip2='Does not burn in daylight; weak up close.'),
     dict(cls='GildedTusker', id='gilded_tusker', name='Gilded Tusker', pkg=NP, fac='PIGLINS', fname='Nether', food=0, wood=100, gold=150, sec=45, pop=3,
          size='1.6F, 1.6F', icon='textures/mobheads/hoglin.png', rend=bb('gilded_tusker', 'TUSKER', 1.2),
          tip1='Ballista on a tusker: fast direct bolts from range 26 at units and buildings.', tip2='Slow and fragile; protect it.'),

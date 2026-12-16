@@ -4238,6 +4238,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test `hordeAndNetherNewUnitsAndBuildingsFromTheOldMod` mở rộng. Chưa chơi thử trong game.
 
 ## ron-core — Phantom, Crypt, Witch Hut, Plague Cloud (bước 5)
-- The Horde: Phantom (Crypt; 14 máu, nhanh, đánh cận chiến) vẽ bằng model phantom của Minecraft bay lơ lửng. LƯU Ý: bên dưới là thân Zombie của RoN nên chưa bay thật; để giữ luật cũ ("chỉ lính tầm xa đánh được") mọi đòn cận chiến đều bị bỏ qua, chỉ tầm xa, phép và công thành mới gây sát thương; không cháy dưới nắng. Cần chơi thử: lính tầm xa có nhắm trúng không (thân ở mặt đất, hình ở trên một block).
+- The Horde: Phantom (Crypt; 14 máu, nhanh, bắn tầm xa 14) vẽ bằng model phantom của Minecraft bay lơ lửng. LƯU Ý: bên dưới là thân Skeleton của RoN nên chưa bay thật và nhận sát thương như lính thường (không còn miễn nhiễm cận chiến); không cháy dưới nắng. Cần chơi thử: lính địch nhắm trúng hình hay thân (thân ở mặt đất, hình ở trên một block).
 - The Horde: Crypt (mẫu `roce_crypt_horde`, cần Graveyard, huấn luyện Phantom). Witch Hut (mẫu `roce_witch_hut_horde`, cần Graveyard): huấn luyện Witch, nghiên cứu Lingering / Healing / Water Potions của RoN (đã có sẵn, mở khóa cách ném của Witch).
 - Plague Cloud (Blight Forge): sau khi nghiên cứu, mỗi phát của Corpse Wagon để lại mây độc bán kính 3 trong 8 giây, chỉ đầu độc đơn vị địch không phải undead (`roce/PlagueClouds`). Mây bắt đầu sau một độ trễ tính theo khoảng cách bắn, không bám theo điểm đạn thực sự rơi.
