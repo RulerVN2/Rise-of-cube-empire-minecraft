@@ -292,4 +292,20 @@ public class RoceContentTest {
         assertTrue(illagerProductions("SiegeCamp").containsAll(List.of("MOUNTED_CATAPULT", "AIRSHIP")));
         assertTrue(illagerProductions("WoodlandMansion").containsAll(List.of("NORDIC_TROOPS", "RAVAGER", "WAR_BEAR")));
     }
+
+    // ---------------- The Horde and Nether: only the old mod's lists ----------------
+
+    @Test
+    void hordeAndNetherMenusAndUnitsFollowTheOldMod() throws IOException {
+        String f = read(JAVA.resolve("faction/Factions.java"));
+        for (String hidden : new String[]{"MONSTERS, Buildings.ALTAR_OF_DARKNESS", "MONSTERS, Buildings.MONSTER_MARKET",
+                "PIGLINS, Buildings.INFERNAL_PORTAL", "PIGLINS, Buildings.PIGLIN_MARKET"})
+            assertTrue(f.contains("registerBuilding(" + hidden + ")"), hidden + " should be out of the menu");
+        List<String> problems = new ArrayList<>();
+        String[][] gone = {{"monsters/Graveyard", "BOGGED"}, {"monsters/SpiderLair", "POISON_SPIDER"}, {"monsters/Dungeon", "WRAITH"},
+                {"monsters/Stronghold", "WARDEN"}, {"monsters/Laboratory", "RESEARCH_BOGGED"}, {"monsters/Laboratory", "RESEARCH_POISON_SPIDERS"}};
+        for (String[] g : gone)
+            if (read(JAVA.resolve("building/buildings/" + g[0] + ".java")).contains("ProductionItems." + g[1] + ",")) problems.add(g[0] + " still has " + g[1]);
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
 }

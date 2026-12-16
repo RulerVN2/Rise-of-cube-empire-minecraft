@@ -184,6 +184,7 @@ public class Factions {
 	
 	public static void registerBuildings() {
 		// Monsters
+		// ROCE: The Horde menu follows the old mod (docs/BUILDING_NAMES.md); Altar of Darkness, Monster Market (and the Nether Infernal Portal, Piglin Market) stay registered but out of the menu.
 		registerStartBuilding(MONSTERS, Buildings.MAUSOLEUM, Keybindings.abilitySlot1);
 		registerBuildings(MONSTERS, Buildings.SPRUCE_STOCKPILE, Keybindings.abilitySlot2);
 		registerBuildings(MONSTERS, Buildings.SCULK_CATALYST, Keybindings.abilitySlot3);
@@ -195,11 +196,11 @@ public class Factions {
 		registerBuildings(MONSTERS, Buildings.SLIME_PIT, Keybindings.abilitySlot9);
 		registerBuildings(MONSTERS, Buildings.LABORATORY, Keybindings.abilitySlot10);
 		registerBuildings(MONSTERS, Buildings.STRONGHOLD, Keybindings.hotkey2);
-		registerBuildings(MONSTERS, Buildings.ALTAR_OF_DARKNESS, Keybindings.hotkey3);
+		registerBuilding(MONSTERS, Buildings.ALTAR_OF_DARKNESS);
 		registerBuildings(MONSTERS, Buildings.SPRUCE_BRIDGE, Keybindings.hotkey4);
 		registerBuildings(MONSTERS, Buildings.HAUNTED_HOUSE);
 		
-		registerBuildings(MONSTERS, Buildings.MONSTER_MARKET, Keybindings.hotkey10);
+		registerBuilding(MONSTERS, Buildings.MONSTER_MARKET);
 		registerBuildings(MONSTERS, Buildings.BEACON);
 		
 		//Piglins
@@ -212,9 +213,9 @@ public class Factions {
 		registerBuildings(PIGLINS, Buildings.WITHER_SHRINE, Keybindings.abilitySlot7);
 		registerBuildings(PIGLINS, Buildings.BASALT_SPRINGS, Keybindings.abilitySlot8);
 		registerBuildings(PIGLINS, Buildings.FORTRESS, Keybindings.abilitySlot9);
-		registerBuildings(PIGLINS, Buildings.INFERNAL_PORTAL, Keybindings.hotkey3);
+		registerBuilding(PIGLINS, Buildings.INFERNAL_PORTAL);
 		registerBuildings(PIGLINS, Buildings.BLACKSTONE_BRIDGE, Keybindings.hotkey4);
-		registerBuildings(PIGLINS, Buildings.PIGLIN_MARKET, Keybindings.hotkey10);
+		registerBuilding(PIGLINS, Buildings.PIGLIN_MARKET);
 		registerBuildings(PIGLINS, Buildings.BEACON);
 		registerBuilding(PIGLINS, Buildings.PORTAL_CIVILIAN);
 		registerBuilding(PIGLINS, Buildings.PORTAL_POCKET);

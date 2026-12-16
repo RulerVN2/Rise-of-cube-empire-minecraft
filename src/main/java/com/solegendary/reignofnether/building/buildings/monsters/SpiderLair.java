@@ -39,7 +39,6 @@ public class SpiderLair extends ProductionBuilding {
         this.maxHealth = 150d;
 
         this.productions.add(ProductionItems.SPIDER, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.POISON_SPIDER, Keybindings.abilitySlot2);
     }
 
 

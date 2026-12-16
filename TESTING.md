@@ -4212,3 +4212,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## v965
 - Bài đi ba lệnh: lính đang đuổi địch (có mục tiêu) sau khi tới nơi không bị tính là hỏng.
+
+## ron-core — The Horde và Nether (bước 1)
+- The Horde: Altar of Darkness và Monster Market ra khỏi menu xây; bỏ Bogged, Poison Spider, Wraith, Warden khỏi công trình huấn luyện (kèm nghiên cứu Bogged, Poison Spiders ở Laboratory), theo danh sách của mod cũ.
+- Nether: Infernal Portal (Piglin Merchant, Wildfire) và Piglin Market ra khỏi menu xây.
+- Test mới `hordeAndNetherMenusAndUnitsFollowTheOldMod`. Chưa có đơn vị mới của Horde/Nether (Zombie Brute, Phantom, Gilded Tusker, Lava Tank...): bước sau. Chưa chơi thử trong game.
