@@ -50,7 +50,7 @@ public class SwordmanUnit extends RoceVillagerSoldier {
         return roceAttributes(maxHealth, movementSpeed, attackDamage, attacksPerSecond, attackRange, armorValue, rangedDamageResist);
     }
 
-    @Override protected VillagerProfession profession() { return VillagerProfession.ARMORER; }
+    @Override protected VillagerProfession profession() { return VillagerProfession.SHEPHERD; }
     @Override protected boolean ranged() { return false; }
     @Override protected ItemStack mainHandItem() { return new ItemStack(Items.IRON_SWORD); }
     @Override protected ItemStack offHandItem() { return new ItemStack(Items.SHIELD); }
