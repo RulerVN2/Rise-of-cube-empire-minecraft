@@ -153,6 +153,12 @@ public class Factions {
 		registerEntity(MONSTERS, EntityRegistrar.NECROMANCER_UNIT.get(), ProductionItems.NECROMANCER);
 		registerEntity(MONSTERS, EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), ProductionItems.WRETCHED_WRAITH);
 		registerEntity(MONSTERS, EntityRegistrar.SILVERFISH_UNIT.get());
+		registerEntity(MONSTERS, EntityRegistrar.CORPSE_WAGON_UNIT.get(), ProductionItems.CORPSE_WAGON);
+		registerEntity(MONSTERS, EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), ProductionItems.FLITTERMASS_SWARM);
+		registerEntity(MONSTERS, EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), ProductionItems.BONECRACK_CRAWLER);
+		registerEntity(MONSTERS, EntityRegistrar.STRAY_GOAT_UNIT.get(), ProductionItems.STRAY_GOAT);
+		registerEntity(MONSTERS, EntityRegistrar.CAVE_SPIDER_UNIT.get(), ProductionItems.CAVE_SPIDER);
+		registerEntity(MONSTERS, EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), ProductionItems.ZOMBIE_BRUTE);
 		
 		// Piglins
 		registerWorkerEntity(PIGLINS, EntityRegistrar.GRUNT_UNIT.get(), ProductionItems.GRUNT);
@@ -170,6 +176,8 @@ public class Factions {
 		registerEntity(PIGLINS, EntityRegistrar.WILDFIRE_UNIT.get(), ProductionItems.WILDFIRE);
 		//registerEntity(PIGLINS, EntityRegistrar.WITHERBORN_UNIT.get(), ProductionItems.WITHERBORN);
 		registerEntity(PIGLINS, EntityRegistrar.ARMOURED_HOGLIN_UNIT.get());
+		registerEntity(PIGLINS, EntityRegistrar.LAVA_TANK_UNIT.get(), ProductionItems.LAVA_TANK);
+		registerEntity(PIGLINS, EntityRegistrar.GILDED_TUSKER_UNIT.get(), ProductionItems.GILDED_TUSKER);
 		
 		// Neutral
 		registerEntity(NEUTRAL, EntityRegistrar.ENDERMAN_UNIT.get(), ProductionItems.ENDERMAN);
@@ -198,6 +206,9 @@ public class Factions {
 		registerBuildings(MONSTERS, Buildings.STRONGHOLD, Keybindings.hotkey2);
 		registerBuilding(MONSTERS, Buildings.ALTAR_OF_DARKNESS);
 		registerBuildings(MONSTERS, Buildings.SPRUCE_BRIDGE, Keybindings.hotkey4);
+		registerBuildings(MONSTERS, Buildings.BREW_STATION, Keybindings.hotkey3);
+		registerBuildings(MONSTERS, Buildings.BONE_PIT, Keybindings.hotkey5);
+		registerBuildings(MONSTERS, Buildings.BLIGHT_FORGE, Keybindings.hotkey6);
 		registerBuildings(MONSTERS, Buildings.HAUNTED_HOUSE);
 		
 		registerBuilding(MONSTERS, Buildings.MONSTER_MARKET);

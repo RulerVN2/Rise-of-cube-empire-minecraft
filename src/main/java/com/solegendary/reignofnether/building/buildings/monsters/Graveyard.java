@@ -59,6 +59,8 @@ public class Graveyard extends ProductionBuilding {
         this.productions.add(ProductionItems.DROWNED, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.SKELETON, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.STRAY, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.ZOMBIE_BRUTE, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.STRAY_GOAT, Keybindings.abilitySlot6);
         this.productions.add(ProductionItems.RESEARCH_OVERFLOWING_GRAVEYARD, Keybindings.abilitySlot5);
     }
 

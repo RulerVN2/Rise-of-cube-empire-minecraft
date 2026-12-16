@@ -4217,3 +4217,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - The Horde: Altar of Darkness và Monster Market ra khỏi menu xây; bỏ Bogged, Poison Spider, Wraith, Warden khỏi công trình huấn luyện (kèm nghiên cứu Bogged, Poison Spiders ở Laboratory), theo danh sách của mod cũ.
 - Nether: Infernal Portal (Piglin Merchant, Wildfire) và Piglin Market ra khỏi menu xây.
 - Test mới `hordeAndNetherMenusAndUnitsFollowTheOldMod`. Chưa có đơn vị mới của Horde/Nether (Zombie Brute, Phantom, Gilded Tusker, Lava Tank...): bước sau. Chưa chơi thử trong game.
+
+## ron-core — The Horde và Nether (bước 2: đơn vị mới và công trình)
+- Horde, 6 đơn vị mới: Zombie Brute (Graveyard), Stray Goat (Graveyard), Cave Spider (Spider Lair), Bonecrack Crawler (Stronghold, tối đa 4), Flittermass Swarm (Stronghold, tối đa 2), Corpse Wagon (Blight Forge). Nether, 2 đơn vị: Gilded Tusker và Lava Tank (Portal Military). Chỉ số lấy từ bảng cân bằng mod cũ, giá chia lương thực / gỗ / vàng (`tools/gen_roce_horde_units.py`).
+- Model Blockbench của mod cũ đã chuyển cho Stray Goat, Bonecrack Crawler, Flittermass Swarm, Gilded Tusker, Lava Tank. Corpse Wagon dùng tạm model xe của Mounted Catapult (không có ngựa). Zombie Brute và Cave Spider dùng model Zombie / Spider của Minecraft.
+- Chưa làm: Phantom (đơn vị bay đánh cận chiến, cần thân bay mới), kỹ năng Scream của Bonecrack Crawler, Bat Swarm của Flittermass Swarm, tầm nón lửa đúng nghĩa của Lava Tank (hiện bắn đạn lửa tầm 6).
+- Horde, 3 công trình mới (schematic của mod cũ): Brew Station (cần Mausoleum; chưa có nghiên cứu), Bone Pit (cần Graveyard; Serrated Bones, Bone Plating, Bone Arrowheads), Blight Forge (cần Graveyard; Corpse Wagon). Hiệu ứng ba công nghệ ở `RoceTech`.
+- Test `hordeAndNetherNewUnitsAndBuildingsFromTheOldMod`. Chưa chơi thử trong game.

@@ -44,6 +44,10 @@ T = [
     ('iron_bindings', 'Iron Bindings', 'Mounted Catapults: +25% health.', (0, 375, 250, 90), 'minecraft:textures/item/chain.png', 'I:SiegeCamp', None),
     ('plunder', 'Plunder', 'Defeating an enemy unit earns 3 gold.', (0, 250, 375, 90), 'minecraft:textures/item/gold_nugget.png', 'I:WarCamp', None),
     ('quick_charge', 'Quick Charge', 'Pillagers and Mounted Crossbowmen reload 15% faster.', (0, 200, 250, 80), 'minecraft:textures/item/crossbow_standby.png', 'I:WarCamp', None),
+    # The Horde (Bone Pit)
+    ('serrated_bones', 'Serrated Bones', 'Infantry and cavalry: +1 melee attack.', (0, 0, 250, 80), 'minecraft:textures/item/bone.png', 'H:BonePit', None),
+    ('bone_plating', 'Bone Plating', 'Infantry: +1 armor.', (0, 0, 250, 80), 'minecraft:textures/item/bone_meal.png', 'H:BonePit', None),
+    ('bone_arrowheads', 'Bone Arrowheads', 'Skeletons, Strays and other ranged units: +0.5 projectile damage and +2 blocks range.', (0, 0, 250, 80), 'minecraft:textures/item/arrow.png', 'H:BonePit', None),
     ('maiming', 'Maiming', 'Vindicators and Raiders slow the enemy they hit for 3 seconds.', (0, 250, 375, 90), 'minecraft:textures/block/cobweb.png', 'I:WarCamp', None),
 ]
 # old mod "Multishot" = RoN's own Multishot Crossbows (Pillagers fire 3 bolts): put in the War Camp after Quick Charge, at the old price
@@ -105,6 +109,7 @@ def villager_building(cls, const):
 
 lang = {}
 illager = {}
+horde = {}
 for (id, name, desc, (f, w, g, sec), icon, b, req) in T:
     const = C(id)
     ns, path = icon.split(':')
@@ -120,6 +125,8 @@ for (id, name, desc, (f, w, g, sec), icon, b, req) in T:
     side, cls = b.split(':')
     if side == 'V':
         villager_building(cls, const)
+    elif side == 'H':
+        horde.setdefault(cls, []).append(const)
     else:
         illager.setdefault(cls, []).append(const)
 
@@ -130,6 +137,15 @@ illager.setdefault('WarCamp', []).append(MULTISHOT[0])
 p = 'tools/gen_roce_illager_buildings.py'
 s = open(p, encoding='utf-8').read()
 for cls, consts in illager.items():
+    m = re.search(r"b\(cls='%s'.*?prods=\[([^\]]*)\]" % cls, s, re.S)
+    cur = [x.strip().strip("'") for x in m.group(1).split(',') if x.strip()]
+    new = cur + [c for c in consts if c not in cur]
+    s = s[:m.start(1)] + ', '.join("'%s'" % x for x in new) + s[m.end(1):]
+open(p, 'w', encoding='utf-8').write(s)
+
+p = 'tools/gen_roce_horde_buildings.py'
+s = open(p, encoding='utf-8').read()
+for cls, consts in horde.items():
     m = re.search(r"b\(cls='%s'.*?prods=\[([^\]]*)\]" % cls, s, re.S)
     cur = [x.strip().strip("'") for x in m.group(1).split(',') if x.strip()]
     new = cur + [c for c in consts if c not in cur]

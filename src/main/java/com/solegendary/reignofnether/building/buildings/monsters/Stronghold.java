@@ -55,6 +55,9 @@ public class Stronghold extends ProductionBuilding implements GarrisonableBuildi
         this.startingBlockTypes.add(Blocks.DEEPSLATE);
 
 
+        this.productions.add(ProductionItems.BONECRACK_CRAWLER, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.FLITTERMASS_SWARM, Keybindings.abilitySlot2);
+
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
         setActiveAddon(RangeIndicatorAddon.class, this, true);
         setActiveAddon(NightSourceAddon.class, this, true);

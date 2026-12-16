@@ -32,6 +32,14 @@ public class ProductionItems {
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd CORPSE_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon"), new com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd FLITTERMASS_SWARM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flittermass_swarm"), new com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd BONECRACK_CRAWLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bonecrack_crawler"), new com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd STRAY_GOAT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stray_goat"), new com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd CAVE_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cave_spider"), new com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd ZOMBIE_BRUTE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_brute"), new com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.WarBearProd WAR_BEAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear"), new com.solegendary.reignofnether.unit.units.illagers.WarBearProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd NORDIC_TROOPS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nordic_troops"), new com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.AirshipProd AIRSHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "airship"), new com.solegendary.reignofnether.unit.units.illagers.AirshipProd());
@@ -116,6 +124,9 @@ public class ProductionItems {
     public static final ResearchWaterPotions RESEARCH_WATER_POTIONS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "water_potions"), new ResearchWaterPotions());
     public static final ResearchHealingPotions RESEARCH_HEALING_POTIONS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "healing_potions"), new ResearchHealingPotions());
     public static final ResearchEvokerVexes RESEARCH_EVOKER_VEXES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "evoker_vexes"), new ResearchEvokerVexes());
+    public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_BONE_ARROWHEADS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bone_arrowheads"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("bone_arrowheads", "Bone Arrowheads", ResourceCosts.RESEARCH_ROCE_BONE_ARROWHEADS, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/arrow.png"), null));
+    public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_BONE_PLATING = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bone_plating"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("bone_plating", "Bone Plating", ResourceCosts.RESEARCH_ROCE_BONE_PLATING, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/bone_meal.png"), null));
+    public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_SERRATED_BONES = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "serrated_bones"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("serrated_bones", "Serrated Bones", ResourceCosts.RESEARCH_ROCE_SERRATED_BONES, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/bone.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_MAIMING = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "maiming"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("maiming", "Maiming", ResourceCosts.RESEARCH_ROCE_MAIMING, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobweb.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_QUICK_CHARGE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "quick_charge"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("quick_charge", "Quick Charge", ResourceCosts.RESEARCH_ROCE_QUICK_CHARGE, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/crossbow_standby.png"), null));
     public static final com.solegendary.reignofnether.research.researchItems.RoceResearch RESEARCH_ROCE_PLUNDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plunder"), new com.solegendary.reignofnether.research.researchItems.RoceResearch("plunder", "Plunder", ResourceCosts.RESEARCH_ROCE_PLUNDER, ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/gold_nugget.png"), null));
@@ -204,6 +215,14 @@ public class ProductionItems {
         VILLAGER,
         SLAVE,
         MILITIA,
+        LAVA_TANK,
+        GILDED_TUSKER,
+        CORPSE_WAGON,
+        FLITTERMASS_SWARM,
+        BONECRACK_CRAWLER,
+        STRAY_GOAT,
+        CAVE_SPIDER,
+        ZOMBIE_BRUTE,
         WAR_BEAR,
         NORDIC_TROOPS,
         AIRSHIP,

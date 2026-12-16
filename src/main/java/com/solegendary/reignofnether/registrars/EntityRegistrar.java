@@ -217,6 +217,54 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit>> ZOMBIE_BRUTE_UNIT = ENTITIES.register("zombie_brute_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit::new, MobCategory.CREATURE)
+                    .sized(0.7F, 2.2F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_brute_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.CaveSpiderUnit>> CAVE_SPIDER_UNIT = ENTITIES.register("cave_spider_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.CaveSpiderUnit::new, MobCategory.CREATURE)
+                    .sized(0.7F, 0.5F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cave_spider_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.StrayGoatUnit>> STRAY_GOAT_UNIT = ENTITIES.register("stray_goat_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.StrayGoatUnit::new, MobCategory.CREATURE)
+                    .sized(0.8F, 1.6F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stray_goat_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerUnit>> BONECRACK_CRAWLER_UNIT = ENTITIES.register("bonecrack_crawler_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerUnit::new, MobCategory.CREATURE)
+                    .sized(1.4F, 1.0F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bonecrack_crawler_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmUnit>> FLITTERMASS_SWARM_UNIT = ENTITIES.register("flittermass_swarm_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmUnit::new, MobCategory.CREATURE)
+                    .sized(1.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flittermass_swarm_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit>> CORPSE_WAGON_UNIT = ENTITIES.register("corpse_wagon_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit::new, MobCategory.CREATURE)
+                    .sized(1.5F, 1.5F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit>> GILDED_TUSKER_UNIT = ENTITIES.register("gilded_tusker_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit::new, MobCategory.CREATURE)
+                    .sized(1.6F, 1.6F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit>> LAVA_TANK_UNIT = ENTITIES.register("lava_tank_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit::new, MobCategory.CREATURE)
+                    .sized(1.8F, 1.8F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank_unit").toString()));
+
     public static final RegistryObject<EntityType<MilitiaUnit>> MILITIA_UNIT = ENTITIES.register("militia_unit",
             () -> EntityType.Builder.of(MilitiaUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
@@ -655,6 +703,14 @@ public class EntityRegistrar {
             case BeeProd.itemName -> EntityRegistrar.BEE_UNIT.get();
             case "Killer Rabbit" -> EntityRegistrar.KILLER_RABBIT_UNIT.get();
             case "Militia" -> EntityRegistrar.MILITIA_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.LavaTankProd.itemName -> EntityRegistrar.LAVA_TANK_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd.itemName -> EntityRegistrar.GILDED_TUSKER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd.itemName -> EntityRegistrar.CORPSE_WAGON_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd.itemName -> EntityRegistrar.FLITTERMASS_SWARM_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd.itemName -> EntityRegistrar.BONECRACK_CRAWLER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd.itemName -> EntityRegistrar.STRAY_GOAT_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd.itemName -> EntityRegistrar.CAVE_SPIDER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd.itemName -> EntityRegistrar.ZOMBIE_BRUTE_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.WarBearProd.itemName -> EntityRegistrar.WAR_BEAR_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd.itemName -> EntityRegistrar.NORDIC_TROOPS_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.AirshipProd.itemName -> EntityRegistrar.AIRSHIP_UNIT.get();

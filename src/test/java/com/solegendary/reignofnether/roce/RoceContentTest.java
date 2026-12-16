@@ -308,4 +308,42 @@ public class RoceContentTest {
             if (read(JAVA.resolve("building/buildings/" + g[0] + ".java")).contains("ProductionItems." + g[1] + ",")) problems.add(g[0] + " still has " + g[1]);
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
+
+    private static List<String> prods(String dir, String building) throws IOException {
+        Matcher m = Pattern.compile("productions\\.add\\(ProductionItems\\.([A-Z_]+),").matcher(read(JAVA.resolve("building/buildings/" + dir + "/" + building + ".java")));
+        List<String> l = new ArrayList<>();
+        while (m.find()) l.add(m.group(1));
+        return l;
+    }
+
+    @Test
+    void hordeAndNetherNewUnitsAndBuildingsFromTheOldMod() throws IOException {
+        String f = read(JAVA.resolve("faction/Factions.java"));
+        List<String> problems = new ArrayList<>();
+        for (String u : new String[]{"ZOMBIE_BRUTE", "CAVE_SPIDER", "STRAY_GOAT", "BONECRACK_CRAWLER", "FLITTERMASS_SWARM", "CORPSE_WAGON"})
+            if (!f.contains("registerEntity(MONSTERS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Horde misses unit " + u);
+        for (String u : new String[]{"GILDED_TUSKER", "LAVA_TANK"})
+            if (!f.contains("registerEntity(PIGLINS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Nether misses unit " + u);
+        Matcher m = Pattern.compile("registerBuildings\\(MONSTERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
+        List<String> menu = new ArrayList<>();
+        while (m.find()) menu.add(m.group(1));
+        for (String b : new String[]{"BREW_STATION", "BONE_PIT", "BLIGHT_FORGE"})
+            if (!menu.contains(b)) problems.add("Horde menu misses " + b);
+        if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT"))) problems.add("Graveyard misses Zombie Brute / Stray Goat");
+        if (!prods("monsters", "SpiderLair").contains("CAVE_SPIDER")) problems.add("Spider Lair misses Cave Spider");
+        if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM"))) problems.add("Stronghold misses Bonecrack / Flittermass");
+        if (!prods("monsters", "BlightForge").contains("CORPSE_WAGON")) problems.add("Blight Forge misses Corpse Wagon");
+        if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
+        if (!prods("piglins", "PortalMilitary").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Portal Military misses Gilded Tusker / Lava Tank");
+        JsonObject lang = lang();
+        for (String id : new String[]{"zombie_brute", "cave_spider", "stray_goat", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "lava_tank"})
+            if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
+        for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
+            if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat"}) {
+            if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
+            if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
 }

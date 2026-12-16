@@ -170,6 +170,9 @@ public class BuildingSaveData extends SavedData {
             case WarWorkshop.buildingName -> building = Buildings.WAR_WORKSHOP;
             case GuardTower.buildingName -> building = Buildings.GUARD_TOWER;
             case Stable.buildingName -> building = Buildings.STABLE;
+            case com.solegendary.reignofnether.building.buildings.monsters.BlightForge.buildingName -> building = Buildings.BLIGHT_FORGE;
+            case com.solegendary.reignofnether.building.buildings.monsters.BonePit.buildingName -> building = Buildings.BONE_PIT;
+            case com.solegendary.reignofnether.building.buildings.monsters.BrewStation.buildingName -> building = Buildings.BREW_STATION;
             case com.solegendary.reignofnether.building.buildings.illagers.Outpost.buildingName -> building = Buildings.OUTPOST;
             case com.solegendary.reignofnether.building.buildings.illagers.WoodlandMansion.buildingName -> building = Buildings.WOODLAND_MANSION;
             case com.solegendary.reignofnether.building.buildings.illagers.LootMarket.buildingName -> building = Buildings.LOOT_MARKET;

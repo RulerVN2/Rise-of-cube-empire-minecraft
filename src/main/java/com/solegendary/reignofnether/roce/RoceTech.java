@@ -78,6 +78,19 @@ public final class RoceTech {
                 || e instanceof EvokerUnit || e instanceof WindcallerUnit);
     }
 
+    static boolean hordeMelee(Object e) {
+        return e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.HuskUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.SpiderUnit;
+    }
+    static boolean hordeRanged(Object e) {
+        return e instanceof com.solegendary.reignofnether.unit.units.monsters.SkeletonUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.StrayUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.BoggedUnit;
+    }
+    static boolean hordeInfantry(Object e) {
+        return e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.HuskUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || hordeRanged(e);
+    }
+
     static boolean isMelee(Object e) {
         return e instanceof SwordmanUnit || isPlainMilitia(e) || e instanceof KnightUnit || e instanceof VindicatorUnit
                 || e instanceof RaiderUnit || e instanceof RavagerUnit || e instanceof WarBearUnit
@@ -113,6 +126,13 @@ public final class RoceTech {
         }
         if (e instanceof WizardUnit && has(u, ProductionItems.RESEARCH_ROCE_ARCANE_FOCUS)) b.add(new Bonus("arcane_focus", aps, 0.25, MUL));
         if (e instanceof WizardUnit && has(u, ProductionItems.RESEARCH_ROCE_ARCANE_SURGE)) b.add(new Bonus("arcane_surge", dmg, 0.25, MUL));
+        // The Horde (Bone Pit)
+        if (hordeMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_SERRATED_BONES)) b.add(new Bonus("serrated_bones", dmg, 1, ADD));
+        if (hordeInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_BONE_PLATING)) b.add(new Bonus("bone_plating", Attributes.ARMOR, 2, ADD));
+        if (hordeRanged(e) && has(u, ProductionItems.RESEARCH_ROCE_BONE_ARROWHEADS)) {
+            b.add(new Bonus("bone_arrowheads_dmg", dmg, 0.5, ADD));
+            b.add(new Bonus("bone_arrowheads_range", range, 2, ADD));
+        }
         // Illager
         if (isMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_HONED_AXES)) b.add(new Bonus("honed_axes", dmg, 1, ADD));
         if (isInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_HIDE_ARMOR)) b.add(new Bonus("hide_armor", Attributes.ARMOR, 2, ADD));
@@ -131,7 +151,8 @@ public final class RoceTech {
 
     private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
             "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
-            "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs"};
+            "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs",
+            "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
 
     /** adds the modifiers the unit should have and removes the ones it should not (research lost, e.g. a reset) */
     public static void syncBonuses(LivingEntity e) {
