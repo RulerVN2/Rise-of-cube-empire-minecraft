@@ -4290,3 +4290,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — GameTest `villagerBuildingsKeepTheirOwnStructure` (nghi vấn công trình Villager ra kiến trúc Governor Center trong sandbox)
 - Báo cáo từ chơi thử: công trình Villager mới khi spawn trong sandbox đều ra khối nhà của Governor Center. Đọc code chưa thấy chỗ gán nhầm (mỗi công trình có `structureName`, mẫu `.nbt` và đăng ký riêng, mẫu khác nhau về khối). GameTest mới kiểm tra 10 công trình Villager: mẫu tải được, bộ khối không trùng nhau, và `createBuildingPlacement` giữ đúng công trình. Nếu GameTest xanh mà trong game vẫn sai thì nguyên nhân nằm ở phía client / sandbox, cần thêm mô tả hoặc ảnh chụp.
+
+## ron-core — Đạn pháo ngắm chính xác cho mọi đơn vị bắn đạn cầu (`RoceShell.launchSlope`)
+- Báo cáo từ sandbox: Mounted Catapult (Illager) bắn thiếu chính xác. Nguyên nhân giống Corpse Wagon trước đó: góc ném cố định (0,32) nên chỉ trúng ở một cự ly. Nay Mounted Catapult, Cannon, Boomhand Gunner, Rocket Soldier (Villager) và Gilded Tusker (Nether) tính góc ném theo cự ly và chênh cao để đạn rơi đúng mục tiêu (cùng công thức với Corpse Wagon; vượt tầm với thì bắn 45°). Lava Tank là súng phun lửa nên giữ nguyên.
+- Chưa chơi thử: cần bắn Mounted Catapult ở cự ly gần / xa (8, 15, 28 block) và lên / xuống dốc, kiểm tra đạn rơi đúng chỗ; Gilded Tusker vì đạn nhanh (2,8) nên có thể còn lệch nhẹ do va chạm giữa đường.
+- Cách quay lại menu đặt lính trong sandbox: menu chỉ hiện khi không chọn gì; bỏ chọn bằng phím `~` (phím dấu huyền, trên Tab) hoặc bấm vào chỗ trống.

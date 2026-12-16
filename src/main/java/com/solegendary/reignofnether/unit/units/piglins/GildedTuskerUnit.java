@@ -57,7 +57,7 @@ public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUn
         shell.setPos(getX(), getEyeY() - 0.1, getZ());
         double dx = tx - shell.getX(), dy = ty - shell.getY(), dz = tz - shell.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        shell.shoot(dx, dy + flat * 0.07, dz, 2.8F, 1.0F);
+        shell.shoot(dx, flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 2.8, 0.04), dz, 2.8F, 1.0F); // aimed to land on the target
         this.playSound(SoundEvents.WOODEN_TRAPDOOR_CLOSE, 1.2F, 0.6F);
         this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         if (level() instanceof ServerLevel sl)

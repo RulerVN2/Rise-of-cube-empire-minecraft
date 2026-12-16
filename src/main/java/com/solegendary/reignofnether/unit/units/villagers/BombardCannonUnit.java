@@ -79,7 +79,7 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
         shell.setPos(getX(), getEyeY() - 0.1, getZ());
         double dx = tx - shell.getX(), dy = ty - shell.getY(), dz = tz - shell.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        shell.shoot(dx, dy + flat * 0.16, dz, 1.6F, 1.0F);
+        shell.shoot(dx, flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 1.6, 0.04), dz, 1.6F, 1.0F); // aimed to land on the target
         this.playSound(SoundEvents.GENERIC_EXPLODE, 0.8F, 1.5F);
         this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         if (level() instanceof ServerLevel sl)
