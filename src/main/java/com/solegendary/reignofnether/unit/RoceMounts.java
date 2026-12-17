@@ -77,7 +77,20 @@ public final class RoceMounts {
     // --- spin diagnostics: a mount that turns a lot without going anywhere is logged (once per episode) and stopped, so the log shows why
     private static final java.util.Map<Mob, float[]> SPIN = new java.util.WeakHashMap<>();   // {turned, lastYaw, startX, startZ, ticks}
 
+    private static final java.util.Map<Mob, Integer> TRACE = new java.util.WeakHashMap<>();   // ticks of per-tick tracing left after a spin was detected
+
+    private static void trace(Mob rider, AbstractHorse m) {
+        Integer left = TRACE.get(rider);
+        if (left == null) return;
+        com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountSpin-trace {}] mount yRot={} body={} head={} zza={} xxa={} jump={} | rider yRot={} body={} head={} zza={} xxa={} | delta={} controller={} controlledLocal={}",
+                left, String.format("%.0f", m.getYRot()), String.format("%.0f", m.yBodyRot), String.format("%.0f", m.yHeadRot), m.zza, m.xxa, m.jumping,
+                String.format("%.0f", rider.getYRot()), String.format("%.0f", rider.yBodyRot), String.format("%.0f", rider.yHeadRot), rider.zza, rider.xxa,
+                m.getDeltaMovement(), m.getControllingPassenger(), m.isControlledByLocalInstance());
+        if (left <= 1) TRACE.remove(rider); else TRACE.put(rider, left - 1);
+    }
+
     private static void watchSpin(Mob rider, AbstractHorse m) {
+        trace(rider, m);
         float[] w = SPIN.computeIfAbsent(rider, r -> new float[]{0, m.getYRot(), (float) m.getX(), (float) m.getZ(), 0});
         w[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(m.getYRot() - w[1]));
         w[1] = m.getYRot();
@@ -88,6 +101,9 @@ public final class RoceMounts {
                     rider.getType(), m.getType(), (int) w[0], String.format("%.1f", moved), m.blockPosition(), rider.getTarget(), m.getNavigation().isDone(),
                     m.getNavigation().getTargetPos(), m.getMoveControl().hasWanted(), m.onGround(), m.horizontalCollision, m.getSpeed(), m.getDeltaMovement(), m.getPose());
             m.getNavigation().stop();
+            TRACE.put(rider, 30);                          // log the next 30 ticks one by one
+            rider.stopRiding();                            // and reset the pair: a fresh ride clears whatever state the two were fighting over
+            rider.startRiding(m, true);
         }
         w[0] = 0; w[2] = (float) m.getX(); w[3] = (float) m.getZ(); w[4] = 0;
     }

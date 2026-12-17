@@ -4535,3 +4535,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `GunArrowRenderer` thay renderer mũi tên vanilla (chỉ đổi khi chủ là Musketeer/Gyrodyne, còn lại gọi lại bản vanilla), `RocketShellRenderer` cho đạn Rocket Soldier. Chủ đạn lấy từ `getOwner()` phía client, không thêm trường đồng bộ.
 - `RoceVolleyFx`: thêm kiểu Rocket Soldier (chớp nòng, vệt, nổ bằng hạt đỏ than); theo dõi mọi `Projectile`. Sát thương, nhịp bắn và quỹ đạo không đổi.
 - Chưa làm: súng cầm tay của người chơi (mod này chưa có). Chưa xem trong game: kích thước, độ sáng, vệt khi bắn ở 4 hướng, đạn người khác bắn không bị đổi hình.
+
+## ron-core — Kỵ binh quay vòng: log `[MountSpin]` đầu tiên và bản chẩn đoán 2
+- Log `13416c3c`: Camel Rider đứng yên không có mục tiêu (`target=null`, `wanted=false`, `nav.done`) mà con lạc đà quay hàng nghìn độ trong 5 s (~1100°/s) và dịch chuyển chỉ 0-2.4 block, có lúc nhún lên (`delta.y=+0.16`). Không phải hoảng chạy (không di chuyển xa): hướng của con mount bị đổi liên tục.
+- Bản chẩn đoán 2: khi phát hiện, ghi 30 dòng `[MountSpin-trace]` mỗi tick (yRot của mount và người cưỡi, zza/xxa, ai đang điều khiển) rồi cho người cưỡi xuống và lên lại để xóa trạng thái. Cần log tiếp để biết bên nào đặt hướng.
