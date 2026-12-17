@@ -84,8 +84,8 @@ public final class RoceBuildingPerks {
 
     /** Nether infantry and the adult Hoglin: new training costs 15% less with a finished War Depot (Marksman-type ranged units, Baby Hoglin and everything else are excluded) */
     public static boolean depotApplies(com.solegendary.reignofnether.building.production.ProductionItem item) {
-        return item == ProductionItems.GRUNT || item == ProductionItems.HEADHUNTER || item == ProductionItems.BRUTE || item == ProductionItems.MARAUDER
-                || item == ProductionItems.WITHER_SKELETON || item == ProductionItems.MAGMA_CUBE || item == ProductionItems.HOGLIN;
+        return item == com.solegendary.reignofnether.building.production.ProductionItems.GRUNT || item == com.solegendary.reignofnether.building.production.ProductionItems.HEADHUNTER || item == com.solegendary.reignofnether.building.production.ProductionItems.BRUTE || item == com.solegendary.reignofnether.building.production.ProductionItems.MARAUDER
+                || item == com.solegendary.reignofnether.building.production.ProductionItems.WITHER_SKELETON || item == com.solegendary.reignofnether.building.production.ProductionItems.MAGMA_CUBE || item == com.solegendary.reignofnether.building.production.ProductionItems.HOGLIN;
     }
 
     /** client and server: does the owner have a finished War Depot? One is enough, several do not stack. */
