@@ -73,6 +73,30 @@ public class RoceGameTests {
                         + (rider.getVehicle() != null ? " yaw " + rider.getVehicle().getYRot() : "") + ")"));
     }
 
+    /** An idle Camel Rider stands calm for 20 s: its camel neither wanders nor spins (total turning and drift stay small). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
+    public static void camelRiderStaysCalmWhenIdle(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var rider = (com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 10)), "camel_calm");
+        float[] turned = {0}; float[] last = {Float.NaN}; net.minecraft.world.phys.Vec3[] start = {null};
+        h.onEachTick(() -> {
+            var v = rider.getVehicle();
+            if (v == null) return;
+            if (start[0] == null) { start[0] = v.position(); last[0] = v.getYRot(); return; }
+            turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - last[0]));
+            last[0] = v.getYRot();
+        });
+        h.runAfterDelay(450, () -> {
+            var v = rider.getVehicle();
+            h.assertTrue(v != null && start[0] != null, "Camel Rider has no mount");
+            h.assertTrue(turned[0] < 120, "camel turned " + turned[0] + " degrees while idle");
+            h.assertTrue(v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
+            h.succeed();
+        });
+    }
+
     /** The Illager faction exists, the Slave belongs to it, replants potatoes, and every Illager building structure loads. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void illagerFactionSlaveAndBuildings(GameTestHelper h) {
