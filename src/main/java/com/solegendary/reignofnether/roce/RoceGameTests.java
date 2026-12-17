@@ -97,6 +97,42 @@ public class RoceGameTests {
         });
     }
 
+    /** Mounted units around a wall with a gap and with orders changed mid-way: they reach the last goal and the mount never spins on the spot. */
+    private static void mountedDetour(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, String owner) {
+        flat(h);
+        var lv = h.getLevel();
+        for (int z = 0; z < 17; z++) for (int y = 1; y <= 3; y++)
+            lv.setBlock(h.absolutePos(new BlockPos(12, y, z)), Blocks.STONE.defaultBlockState(), 2);
+        var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(type, lv, h.absolutePos(new BlockPos(3, 0, 3)), owner);
+        var unit = (com.solegendary.reignofnether.unit.interfaces.Unit) rider;
+        BlockPos g1 = h.absolutePos(new BlockPos(20, 1, 3)), g2 = h.absolutePos(new BlockPos(4, 1, 20)), g3 = h.absolutePos(new BlockPos(20, 1, 20));
+        float[] turned = {0, Float.NaN}; int[] still = {0}; net.minecraft.world.phys.Vec3[] lastPos = {null}; float[] worstSpin = {0};
+        h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
+        h.runAfterDelay(130, () -> unit.getMoveGoal().setMoveTarget(g2));
+        h.runAfterDelay(160, () -> unit.getMoveGoal().setMoveTarget(g3));
+        h.onEachTick(() -> {
+            var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
+            if (Float.isNaN(turned[1])) { turned[1] = v.getYRot(); lastPos[0] = v.position(); return; }
+            turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - turned[1]));
+            turned[1] = v.getYRot();
+            if (v.position().distanceToSqr(lastPos[0]) < 0.0004) still[0]++; else { still[0] = 0; lastPos[0] = v.position(); }
+            worstSpin[0] = Math.max(worstSpin[0], turned[0]);
+        });
+        h.runAfterDelay(900, () -> {
+            var v = rider.getVehicle();
+            h.assertTrue(rider.blockPosition().distSqr(g3) < 25,
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg)");
+            h.assertTrue(turned[0] < 2500, type + " turned " + turned[0] + " degrees in 45 s (spinning)");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
+    public static void camelRiderDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_detour"); }
+
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
+    public static void knightDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.KNIGHT_UNIT.get(), "knight_detour"); }
+
     /** The Illager faction exists, the Slave belongs to it, replants potatoes, and every Illager building structure loads. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void illagerFactionSlaveAndBuildings(GameTestHelper h) {
