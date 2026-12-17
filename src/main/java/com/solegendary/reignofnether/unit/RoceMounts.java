@@ -56,6 +56,7 @@ public final class RoceMounts {
         if (rider.getVehicle() instanceof AbstractHorse m && m.getPersistentData().getBoolean(TAG)) {
             watchSpin(rider, m);
             keepHeading(rider, m);
+            breakOrbit(rider, m);
             if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
             if (m.isOnFire()) m.clearFire();
             if (m.getTicksFrozen() > 0) m.setTicksFrozen(0);
@@ -92,6 +93,27 @@ public final class RoceMounts {
         rider.setYBodyRot(y);
         rider.xxa = 0; rider.zza = 0;
         m.xxa = 0; m.zza = 0;
+    }
+
+    private static final java.util.Map<Mob, float[]> ORBIT = new java.util.WeakHashMap<>();   // {lastYaw, consecutive fast-turn ticks}
+
+    /** Log 471ca7c0: with the rider idle, the mount's MoveControl turns the full 90 deg every tick while pushing forward (zza 0.32) - it circles a
+     *  waypoint that sits within ~0.2 blocks of itself and never reaches it. A real turn toward a destination ends in 2-3 ticks, so 6 ticks in
+     *  a row of 45+ deg turns is that orbit: drop the path and the rider's move order, and stop the push. */
+    private static void breakOrbit(Mob rider, AbstractHorse m) {
+        float[] o = ORBIT.computeIfAbsent(rider, r -> new float[]{m.getYRot(), 0});
+        float d = Math.abs(net.minecraft.util.Mth.wrapDegrees(m.getYRot() - o[0]));
+        o[0] = m.getYRot();
+        o[1] = d >= 45 ? o[1] + 1 : 0;
+        if (o[1] < 6) return;
+        o[1] = 0;
+        com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountOrbit] {} on {}: circling at {}, path and move order dropped", rider.getType(), m.getType(), m.blockPosition());
+        m.getNavigation().stop();
+        m.setZza(0);
+        m.setXxa(0);
+        if (rider instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && u.getMoveGoal() != null)
+            u.getMoveGoal().setMoveTarget(null);
+        m.getNavigation().stop();
     }
 
     // --- spin diagnostics: a mount that turns a lot without going anywhere is logged (once per episode) and stopped, so the log shows why

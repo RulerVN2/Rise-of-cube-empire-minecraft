@@ -4556,3 +4556,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `ThrownTorchRenderer` vẽ model `raider_torch` xoay trên đường bay. Chưa có tư thế ném riêng (dùng động tác vung tay).
 - GameTest mới `raiderThrowsTorchesAtBuilding`: Raider đứng xa một Outpost của đội khác, đuốc xuất hiện, máu công trình giảm, Raider không đi vào trong công trình.
 - Chưa kiểm trong game: tầm 7 block, quỹ đạo, độ chính xác, hiệu ứng.
+
+## ron-core — Kỵ binh quay vòng: nguyên nhân từ log 471ca7c0 và bộ chặn vòng tròn
+- Log mới (Camel Rider đứng yên, không mục tiêu): người cưỡi giữ nguyên hướng, còn hướng của con lạc đà tăng đúng 90° mỗi tick (cao nhất `MoveControl` cho phép) trong khi `zza` = 0,32 (đang đẩy tới). Tức là `MoveControl` của con vật đang đi vòng quanh một điểm đến cách nó chưa tới 0,2 block và không bao giờ tới được (bán kính vòng = bước đi 0,3 / quay 90° mỗi tick). Giả thuyết "hai bên chép hướng của nhau" bị loại; `keepHeading` vẫn giữ vì vô hại.
+- `RoceMounts.breakOrbit`: 6 tick liên tiếp quay ≥ 45° thì dừng đường đi của con vật, `zza` / `xxa` = 0 và xóa lệnh đi của người cưỡi (`setMoveTarget(null)`), ghi `[MountOrbit]` vào log. Chưa biết điểm đến gần sát đó từ đâu ra (nghi đường RTS hoặc đích tính theo kích thước con vật 1,7 block); nếu `[MountOrbit]` còn hiện nhiều, cần log để lần tiếp.
+- Chưa kiểm trong game, chưa tái hiện được trong GameTest.
