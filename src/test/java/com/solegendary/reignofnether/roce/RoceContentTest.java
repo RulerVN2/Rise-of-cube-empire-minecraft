@@ -175,6 +175,7 @@ public class RoceContentTest {
         want.put("BONECRACK_CRAWLER", new int[]{95, 0, 40});
         want.put("FLITTERMASS_SWARM", new int[]{55, 100, 0});
         want.put("PHANTOM", new int[]{20, 0, 30});
+        want.put("PIGLIN_DOCTOR", new int[]{50, 0, 60});
         String cfg = read(JAVA.resolve("config/ReignOfNetherCommonConfigs.java"));
         List<String> problems = new ArrayList<>();
         for (var e : want.entrySet()) {
@@ -230,7 +231,7 @@ public class RoceContentTest {
                 assertTrue(java.nio.file.Files.exists(tex.resolve("entities/roce/oath_" + u + c + ".png")), "missing oath_" + u + c);
             }
         for (String n : new String[]{"swordman", "musketeer", "knight", "field_medic", "wizard", "boomhand_gunner", "rocket_soldier", "slave",
-                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne", "war_wagon", "acid_thrower"})
+                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne", "war_wagon", "acid_thrower", "piglin_doctor"})
             assertTrue(java.nio.file.Files.exists(tex.resolve("mobheads/roce_" + n + ".png")), "missing icon roce_" + n);
     }
 
@@ -407,6 +408,7 @@ public class RoceContentTest {
         if (!prods("monsters", "Crypt").contains("PHANTOM")) problems.add("Crypt misses Phantom");
         if (!prods("monsters", "HordeWitchHut").containsAll(List.of("WITCH", "RESEARCH_LINGERING_POTIONS", "RESEARCH_HEALING_POTIONS", "RESEARCH_WATER_POTIONS"))) problems.add("Witch Hut misses Witch / potions");
         if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
+        if (!prods("piglins", "BasaltSprings").contains("PIGLIN_DOCTOR")) problems.add("Basalt Springs misses Piglin Doctor");
         if (!prods("monsters", "BlightForge").contains("RESEARCH_ROCE_PLAGUE_CLOUD")) problems.add("Blight Forge misses Plague Cloud");
         if (!prods("piglins", "PortalMilitary").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Portal Military misses Gilded Tusker / Lava Tank");
         JsonObject lang = lang();
@@ -414,7 +416,7 @@ public class RoceContentTest {
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower", "piglin_doctor", "healing_ward", "scout_eye"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }

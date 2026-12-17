@@ -4483,3 +4483,11 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Công trình sống sót sau reset (custom building tắt `shouldDestroyOnReset`) tự đếm lại khối (`initPlacedBlocks`).
 - GameTest `terrainRestoresOnReset`: khối đổi sau khi bắt đầu quay về; đổi 2 lần vẫn về trạng thái đầu; khối đổi trước ván và sau reset không bị đụng.
 - Chưa chơi thử trong game: reset sau một ván thật (công trình, đốn cây, công thành), ván lớn có lag hay không.
+
+## ron-core — Piglin Doctor (Nether), Healing Ward, Scout Eye (từ `Piglin_Doctor.zip`)
+- **Piglin Doctor**: huấn luyện ở **Basalt Springs** (cần Bastion, phím ô 2), 50 thực / 0 gỗ / 60 vàng, 30 s, 2 dân. Cầm **rìu đá** (đã thêm vào model, tay trái, vung khi đánh): HP 36, sát thương 2 (thấp), 0.7 đòn/giây. Model, texture, icon đầu (`roce_piglin_doctor.png`) từ zip; `Kind.DOCTOR` chạy clip `walk` khi đi và `place_ward` khi cắm.
+- **Cọc hồi máu** (nút 1): chọn điểm trên mặt đất, Doctor đi tới (tầm 4 block) rồi cắm sau 10 tick của clip. Hồi **2 HP / giây** cho lính phe mình trong 5 block, sống **20 s**. Tối đa **3 cọc**, cọc thứ 4 làm cọc cũ nhất biến mất. **Không cộng dồn**: một lính chỉ được hồi 1 lần mỗi giây dù nằm trong nhiều cọc. Hồi chiêu 8 s, giá 15 gỗ + 10 vàng.
+- **Mắt do thám** (nút 2): tầm nhìn **12 block** cho chủ, sống **2 phút**, tối đa **3 mắt** (mắt cũ nhất biến mất), **phá được** (8 HP). Địch **chỉ thấy** mắt khi một lính địch đi trong 4 block quanh nó; chủ và đồng minh luôn thấy (mờ). Hồi chiêu 10 s, giá 10 gỗ + 5 vàng.
+- Số liệu (hồi máu, thời gian, tầm) theo yêu cầu của bạn, **không** theo gợi ý README của zip (15 s / 40 s). Icon nút từ zip (16×16 phóng 64×64).
+- Test: JUnit (model / texture / icon, giá 50/0/60, Basalt Springs có Doctor); GameTest `piglinDoctorPlantsWardsAndEyes` (trả giá, hồi chiêu, tối đa 3 và thay cọc cũ, hồi máu không cộng dồn, mắt ẩn / lộ / ẩn lại).
+- Chưa chơi thử: cỡ model (scale 1.0), khung chân dung HUD (chưa chỉnh offset), vị trí rìu trên tay, hiệu ứng mờ của mắt với chủ, mắt có thật sự mở sương mù, chọn điểm cắm bằng chuột, âm thanh.

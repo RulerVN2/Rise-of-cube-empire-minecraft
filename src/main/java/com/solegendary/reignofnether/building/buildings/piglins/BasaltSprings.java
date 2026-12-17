@@ -41,6 +41,7 @@ public class BasaltSprings extends ProductionBuilding {
         this.maxHealth = 150d;
 
         this.productions.add(ProductionItems.RESEARCH_CUBE_MAGMA, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.PIGLIN_DOCTOR, Keybindings.abilitySlot2);
     }
 
 

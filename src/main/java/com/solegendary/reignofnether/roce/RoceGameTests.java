@@ -746,4 +746,86 @@ public class RoceGameTests {
         com.solegendary.reignofnether.roce.MapRestore.clear();
         h.succeed();
     }
+
+    /** Piglin Doctor (Nether): plants a Healing Ward and a Scout Eye (costs, cooldown, max 3 with the oldest replaced), wards heal without stacking,
+     *  the eye gives sight 12 and only shows itself when an enemy unit comes within 4 blocks. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 700)
+    public static void piglinDoctorPlantsWardsAndEyes(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        String owner = "doctor_a", enemy = "doctor_b";
+        var res = new com.solegendary.reignofnether.resources.Resources(owner, 0, 500, 500);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        com.solegendary.reignofnether.entities.HealingWard.clearHealLog();
+        BlockPos spot = h.absolutePos(new BlockPos(6, 0, 6));
+        var doc = (com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit) UnitServerEvents.spawnMob(EntityRegistrar.PIGLIN_DOCTOR_UNIT.get(), lv, spot, owner);
+        h.assertTrue(doc != null, "Piglin Doctor did not spawn");
+        var wardAb = com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit.WARD_ABILITY;
+        var eyeAb = com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit.EYE_ABILITY;
+        h.assertTrue(doc.getAbilities().get().size() == 2, "expected 2 abilities");
+        h.assertTrue(doc.getMainHandItem().is(net.minecraft.world.item.Items.STONE_AXE), "no stone axe in hand");
+        h.assertTrue(doc.getAttributeValue(com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get()) <= 3, "axe hits too hard");
+        BlockPos p1 = spot.offset(2, 0, 0);
+        doc.requestPlace(wardAb, p1);
+        h.assertTrue(doc.isPlacing(), "not planting when in reach");
+        h.runAfterDelay(25, () -> {
+            var wards = lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.HealingWard.class, new net.minecraft.world.phys.AABB(spot).inflate(10));
+            h.assertTrue(wards.size() == 1, "expected 1 ward, found " + wards.size());
+            h.assertTrue(res.wood == 500 - com.solegendary.reignofnether.ability.abilities.PlaceHealingWard.COST_WOOD && res.ore == 500 - com.solegendary.reignofnether.ability.abilities.PlaceHealingWard.COST_ORE, "ward cost not paid: " + res.wood + "/" + res.ore);
+            h.assertTrue(!wardAb.isOffCooldown(doc), "no cooldown after planting");
+            // a second ward right away is refused by the cooldown (nothing planted, nothing paid)
+            doc.requestPlace(wardAb, spot.offset(-2, 0, 0));
+            h.runAfterDelay(25, () -> {
+                h.assertTrue(lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.HealingWard.class, new net.minecraft.world.phys.AABB(spot).inflate(10)).size() == 1, "second ward ignored the cooldown");
+                // three more wards, one at a time (cooldown cleared by hand): 3 is the cap, the fourth overall replaces the oldest
+                doc.setCooldown(wardAb, 0f);
+                doc.requestPlace(wardAb, spot.offset(-3, 0, 3));
+                h.runAfterDelay(25, () -> {
+                    doc.setCooldown(wardAb, 0f);
+                    doc.requestPlace(wardAb, spot.offset(-2, 0, 3));
+                    h.runAfterDelay(25, () -> {
+                        doc.setCooldown(wardAb, 0f);
+                        doc.requestPlace(wardAb, spot.offset(-1, 0, 3));
+                h.runAfterDelay(30, () -> {
+                    var all = lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.HealingWard.class, new net.minecraft.world.phys.AABB(spot).inflate(12));
+                    long alive = all.stream().filter(net.minecraft.world.entity.Entity::isAlive).count();
+                    h.assertTrue(alive == com.solegendary.reignofnether.entities.HealingWard.MAX_PER_PLAYER, "expected exactly 3 wards alive, found " + alive);
+                    // healing: a hurt ally inside two overlapping wards heals once per second, not twice
+                    var ally = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, spot.offset(1, 0, 1), owner);
+                    ally.setHealth(ally.getMaxHealth() - 10f);
+                    float before = ally.getHealth();
+                    h.runAfterDelay(45, () -> {
+                        float gained = ally.getHealth() - before;
+                        h.assertTrue(gained > 0, "ally was not healed");
+                        h.assertTrue(gained <= 2f * 3, "ward healing stacked: +" + gained + " in 45 ticks");
+                        // scout eye
+                        doc.setCooldown(eyeAb, 0f);
+                        BlockPos ep = spot.offset(8, 0, 8);
+                        doc.requestPlace(eyeAb, ep);
+                        h.runAfterDelay(26, () -> {
+                            var eyes = lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.ScoutEye.class, new net.minecraft.world.phys.AABB(ep).inflate(6));
+                            h.assertTrue(eyes.size() == 1, "expected 1 eye, found " + eyes.size());
+                            var eye = eyes.get(0);
+                            h.assertTrue(eye.getSightRange() == com.solegendary.reignofnether.entities.ScoutEye.SIGHT_BLOCKS, "eye sight " + eye.getSightRange());
+                            h.assertTrue(eye.isHiddenFromEnemies() && eye.isInvisible(), "eye should start hidden");
+                            h.assertTrue(eye.getMaxHealth() <= 10f, "eye should be fragile");
+                            var foe = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, ep.offset(2, 0, 0), enemy);
+                            h.runAfterDelay(15, () -> {
+                                h.assertTrue(!eye.isHiddenFromEnemies() && !eye.isInvisible(), "eye stayed hidden with an enemy next to it");
+                                foe.discard();
+                                h.runAfterDelay(15, () -> {
+                                    h.assertTrue(eye.isHiddenFromEnemies(), "eye did not hide again");
+                                    com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+                                    com.solegendary.reignofnether.entities.HealingWard.clearHealLog();
+                                    h.succeed();
+                                });
+                            });
+                        });
+                    });
+                });
+                    });
+                });
+            });
+        });
+    }
 }

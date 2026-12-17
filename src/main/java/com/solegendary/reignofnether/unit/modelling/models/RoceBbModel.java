@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
@@ -179,6 +179,19 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             turn("propeller", 0.0F, ageInTicks * 40.0F, 0.0F);
         } else if (kind == Kind.AIRSHIP) {       // Nomad Airship: the propeller spins about the fore-aft axis
             turn("propeller", 0.0F, 0.0F, ageInTicks * 40.0F);
+        } else if (kind == Kind.PROP) {          // Healing Ward / Scout Eye: their single clip loops
+            for (String k : clips.keySet()) { play(k, (ageInTicks / 20.0F) % len(k)); break; }
+        } else if (kind == Kind.DOCTOR) {        // Piglin Doctor: "place_ward" runs once while planting, "walk" while moving; the stone axe (left arm) swings when attacking
+            boolean placing = e instanceof com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit d && d.isPlacing();
+            Float st = ATTACK_START.get(e);
+            if (placing) {
+                if (st == null || ageInTicks < st) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+                play("place_ward", Math.min(len("place_ward"), (ageInTicks - st) / 20.0F));
+            } else {
+                if (st != null) ATTACK_START.remove(e);
+                if (limbSwingAmount > 0.05F) play("walk", limbSwing / 12.0F * len("walk"));
+            }
+            if (this.attackTime > 0.0F && !placing) turn("left_arm", 110.0F * (float) Math.sin(this.attackTime * Math.PI), 0.0F, 0.0F);
         } else if (kind == Kind.STATIC) {        // Lava Tank: no clips in the file
             return;
         } else {

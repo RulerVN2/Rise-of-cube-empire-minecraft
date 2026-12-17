@@ -259,6 +259,28 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit>> PIGLIN_DOCTOR_UNIT = ENTITIES.register("piglin_doctor_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_doctor_unit").toString()));
+
+    public static final RegistryObject<EntityType<HealingWard>> HEALING_WARD = ENTITIES.register("healing_ward",
+            () -> EntityType.Builder.of(HealingWard::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.75f, 1.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "healing_ward").toString()));
+
+    public static final RegistryObject<EntityType<ScoutEye>> SCOUT_EYE = ENTITIES.register("scout_eye",
+            () -> EntityType.Builder.of(ScoutEye::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.7f, 1.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "scout_eye").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit>> ACID_THROWER_UNIT = ENTITIES.register("acid_thrower_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit::new, MobCategory.CREATURE)
                     .sized(1.6F, 1.8F)
@@ -730,6 +752,7 @@ public class EntityRegistrar {
             case com.solegendary.reignofnether.unit.units.monsters.PhantomProd.itemName -> EntityRegistrar.PHANTOM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.LavaTankProd.itemName -> EntityRegistrar.LAVA_TANK_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd.itemName -> EntityRegistrar.GILDED_TUSKER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorProd.itemName -> EntityRegistrar.PIGLIN_DOCTOR_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd.itemName -> EntityRegistrar.ACID_THROWER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd.itemName -> EntityRegistrar.CORPSE_WAGON_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd.itemName -> EntityRegistrar.FLITTERMASS_SWARM_UNIT.get();
