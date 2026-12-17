@@ -56,6 +56,7 @@ public final class RoceMounts {
         if (rider.getVehicle() instanceof AbstractHorse m && m.getPersistentData().getBoolean(TAG)) {
             watchSpin(rider, m);
             keepHeading(rider, m);
+            reachNodes(m);
             breakOrbit(rider, m);
             if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
             if (m.isOnFire()) m.clearFire();
@@ -93,6 +94,17 @@ public final class RoceMounts {
         rider.setYBodyRot(y);
         rider.xxa = 0; rider.zza = 0;
         m.xxa = 0; m.zza = 0;
+    }
+
+    /** Vanilla counts a waypoint as reached only when the mob is within |dy| < 1 of the node. A tall mount that stands one block off the node's
+     *  height (steps, slabs, a path node one level up or down) circles the waypoint forever, hopping at it (the player's observation: the spin starts
+     *  when going up or down a block). A mount is wide: reaching a node horizontally is enough while the height gap is under 2.5 blocks. */
+    private static void reachNodes(AbstractHorse m) {
+        var path = m.getNavigation().getPath();
+        if (path == null || path.isDone()) return;
+        var n = path.getNextNode();
+        double dx = m.getX() - (n.x + 0.5), dz = m.getZ() - (n.z + 0.5), dy = Math.abs(m.getY() - n.y);
+        if (dx * dx + dz * dz < 0.85 * 0.85 && dy >= 1.0 && dy < 2.5) path.advance();
     }
 
     private static final java.util.Map<Mob, float[]> ORBIT = new java.util.WeakHashMap<>();   // {lastYaw, consecutive fast-turn ticks}
