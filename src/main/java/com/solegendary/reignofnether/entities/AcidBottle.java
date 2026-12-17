@@ -40,6 +40,13 @@ public class AcidBottle extends ThrowableItemProjectile {
         return s;
     }
 
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity target) {   // flies over its own side
+        if (!super.canHitEntity(target)) return false;
+        if (getOwner() instanceof Unit ou && target instanceof Unit tu) return !ou.getOwnerName().equals(tu.getOwnerName());
+        return true;
+    }
+
     @Override protected Item getDefaultItem() { return Items.POTION; }
     @Override protected float getGravity() { return 0.04f; }
 

@@ -38,7 +38,8 @@ public class RoceShell extends ThrowableItemProjectile {
     /** slope (rise per flat block) of the lower arc that makes a shell fired at {@code speed} land dy higher and flat blocks away
      *  (same drag 0.99 and gravity 0.04 as this projectile); falls back to 45 degrees when the target is out of reach. */
     public static double launchSlope(double flat, double dy, double speed, double gravity) {
-        for (double slope = 0.0; slope <= 1.0; slope += 0.01) {
+        // lob it: a flat shot (slope ~0) skims over the army and scenery in front of the siege weapon and bursts on the first thing it touches
+        for (double slope = flat >= 10 ? 0.22 : 0.0; slope <= 1.0; slope += 0.01) {
             double len = Math.sqrt(1 + slope * slope);
             double vx = speed / len, vy = speed * slope / len, x = 0, y = 0;
             for (int t = 0; t < 200; t++) {
@@ -49,6 +50,15 @@ public class RoceShell extends ThrowableItemProjectile {
             if (x >= flat && y >= dy) return slope;
         }
         return 1.0;
+    }
+
+    /** Shells fly over the shooter's own side: friendly units (and other shells) in the line of fire no longer make it burst mid-air. */
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity target) {
+        if (!super.canHitEntity(target)) return false;
+        if (getOwner() instanceof com.solegendary.reignofnether.unit.interfaces.Unit ou && target instanceof com.solegendary.reignofnether.unit.interfaces.Unit tu)
+            return !ou.getOwnerName().equals(tu.getOwnerName());
+        return true;
     }
 
     @Override
