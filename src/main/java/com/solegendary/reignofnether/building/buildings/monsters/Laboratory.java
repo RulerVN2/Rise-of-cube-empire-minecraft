@@ -55,6 +55,7 @@ public class Laboratory extends ProductionBuilding implements RangeIndicatorAddo
         this.productions.add(ProductionItems.RESEARCH_HUSKS, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.RESEARCH_DROWNED, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_STRAYS, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.RESEARCH_BOGGED, Keybindings.abilitySlot4);
         this.productions.add(ProductionItems.RESEARCH_SPIDER_JOCKEYS, Keybindings.abilitySlot5);
         this.productions.add(ProductionItems.RESEARCH_LAB_LIGHTNING_ROD, Keybindings.abilitySlot9);
         this.productions.add(ProductionItems.RESEARCH_POSSESSION, Keybindings.abilitySlot10);

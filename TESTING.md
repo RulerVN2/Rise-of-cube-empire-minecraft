@@ -4405,3 +4405,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — War Bear (Illager) to hơn và portrait HUD bị tụt
 - Model 3D: `RoceBbRenderer` scale 1.0 → 1.3 (bóng 1.3 → 1.5).
 - Portrait: `PortraitRendererModifiers` War Bear `yOffset = -12`, `scale = -9` (trước đó chỉ có scale -8 nên bị kéo xuống đáy khung). Giá trị đoán theo cách chỉnh Lava Tank/Cannon, chưa nhìn trong game: báo hướng lệch nếu còn sai.
+
+## ron-core — Thêm lại Bogged và dùng Chainhook Brute thay cho Zombie Brute (The Horde)
+- Bogged: thêm lại vào Graveyard (cùng phím với Skeleton/Stray) và thêm lại nghiên cứu Bogged ở Laboratory (như RoN gốc; Bogged vẫn phải nghiên cứu mới huấn luyện được). Nghiên cứu Poison Spiders và Poison Spider ở Spider Lair vẫn bị loại như trước.
+- Chainhook Brute: đơn vị của Graveyard (ID `zombie_brute_unit` giữ nguyên để không hỏng save) đổi tên thành "Chainhook Brute" (kể cả 4 món giáp: Helm / Plate / Greaves / Boots) và dùng đúng model 3D của @yair từ mod cũ (`models/entity/roce/chainhook_brute.json`, texture `entities/roce/chainhook_brute.png`, scale 0.8, clip idle / walk / attack / death; clip hurt chưa dùng vì kiểu CREATURE chưa có). Icon vẽ lại từ mặt model thật.
+- JUnit `RoceContentTest` cập nhật: Graveyard phải có Bogged, Laboratory phải có nghiên cứu Bogged, model Chainhook Brute phải tồn tại.
+- Chưa chơi thử: model có đứng/đi/đánh đúng, kích cỡ so với lính khác, vũ khí và giáp trang bị (không còn hiện vì model tự có), tooltip.

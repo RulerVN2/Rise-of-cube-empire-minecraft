@@ -54,4 +54,4 @@ if __name__ == "__main__":
     bb_icon("lava_tank", "roce_lava_tank", "body,h_head,canon,wheel_L_1,wheel_R_1,wheel_L_2,wheel_R_2")
     bb_icon("gilded_tusker", "roce_gilded_tusker", "carriage,wheelR,wheelL,cradle,armR,armL,stringR,stringL,nock,bolt,winch")
     bb_icon("corpse_wagon", "roce_corpse_wagon", "frame,whlR0,whlR1,whlL0,whlL1,winch,arm,bucket")
-    brute()
+    bb_icon("chainhook_brute", "roce_zombie_brute", "head,neck,sackTip")   # Chainhook Brute (the Horde)

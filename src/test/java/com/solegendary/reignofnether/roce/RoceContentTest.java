@@ -314,8 +314,8 @@ public class RoceContentTest {
                 "PIGLINS, Buildings.INFERNAL_PORTAL", "PIGLINS, Buildings.PIGLIN_MARKET"})
             assertTrue(f.contains("registerBuilding(" + hidden + ")"), hidden + " should be out of the menu");
         List<String> problems = new ArrayList<>();
-        String[][] gone = {{"monsters/Graveyard", "BOGGED"}, {"monsters/SpiderLair", "POISON_SPIDER"}, {"monsters/Dungeon", "WRAITH"},
-                {"monsters/Stronghold", "WARDEN"}, {"monsters/Laboratory", "RESEARCH_BOGGED"}, {"monsters/Laboratory", "RESEARCH_POISON_SPIDERS"}};
+        String[][] gone = {{"monsters/SpiderLair", "POISON_SPIDER"}, {"monsters/Dungeon", "WRAITH"},
+                {"monsters/Stronghold", "WARDEN"}, {"monsters/Laboratory", "RESEARCH_POISON_SPIDERS"}};
         for (String[] g : gone)
             if (read(JAVA.resolve("building/buildings/" + g[0] + ".java")).contains("ProductionItems." + g[1] + ",")) problems.add(g[0] + " still has " + g[1]);
         assertTrue(problems.isEmpty(), String.join("\n", problems));
@@ -341,7 +341,8 @@ public class RoceContentTest {
         while (m.find()) menu.add(m.group(1));
         for (String b : new String[]{"BREW_STATION", "BONE_PIT", "BLIGHT_FORGE"})
             if (!menu.contains(b)) problems.add("Horde menu misses " + b);
-        if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT"))) problems.add("Graveyard misses Zombie Brute / Stray Goat");
+        if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT", "BOGGED"))) problems.add("Graveyard misses Chainhook Brute / Stray Goat / Bogged");
+        if (!prods("monsters", "Laboratory").contains("RESEARCH_BOGGED")) problems.add("Laboratory misses the Bogged research");
         if (!prods("monsters", "SwampNest").containsAll(List.of("SLIME", "SPIDER", "CAVE_SPIDER", "RESEARCH_SPIDER_WEBS", "RESEARCH_SLIME_CONVERSION"))) problems.add("Swamp Nest misses its units / techs");
         if (!menu.contains("SWAMP_NEST") || menu.contains("SPIDER_LAIR") || menu.contains("SLIME_PIT")) problems.add("Horde menu should have Swamp Nest instead of Spider Lair / Slime Pit");
         for (String[] t : new String[][]{{"monsters/SpruceStockpile", "ROTWOOD_AXES"}, {"monsters/Mausoleum", "BONE_HOUSING"}, {"piglins/CentralPortal", "CHARRED_AXES"},
@@ -362,7 +363,7 @@ public class RoceContentTest {
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }
