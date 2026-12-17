@@ -75,8 +75,15 @@ public class RoceGameTests {
 
     /** An idle Camel Rider stands calm for 20 s: its camel neither wanders nor spins (total turning and drift stay small). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
-    public static void camelRiderStaysCalmWhenIdle(GameTestHelper h) {
+    public static void camelRiderStaysCalmWhenIdle(GameTestHelper h) { calmIdle(h, false); }
+
+    /** the same at night (the first real [MountSpin] log came 6 s after "Night falls") */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
+    public static void camelRiderStaysCalmAtNight(GameTestHelper h) { calmIdle(h, true); }
+
+    private static void calmIdle(GameTestHelper h, boolean night) {
         flat(h);
+        if (night) h.getLevel().setDayTime(18000);
         var lv = h.getLevel();
         var rider = (com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 10)), "camel_calm");
