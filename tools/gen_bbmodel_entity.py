@@ -2,7 +2,7 @@
 """Blockbench model (.bbmodel, cubes + groups + optional animations) -> assets/aoe2/models/entity/<name>.json + textures/entity/<name>.png.
 Used by client/BbEntityModel (CPU skinning: every frame the bone matrices are rebuilt in Blockbench space, y-up, and the quads are drawn as y-down model space).
 Conventions (same as gen_grave_hauler.py): right-handed rotations, R = Rz*Ry*Rx about the bone pivot, front is -z, model space y_model = 24 - y.
-Usage: gen_bbmodel_entity.py <name> <path/to/model.bbmodel>"""
+Usage: gen_bbmodel_entity.py <name> <path/to/model.bbmodel> [model json dir] [texture dir]   (ron-core: .../assets/reignofnether/models/entity/roce and .../textures/entities/roce)"""
 import base64, json, math, os, sys
 import numpy as np
 
@@ -113,10 +113,10 @@ def main():
     tex = d["textures"][0]
     w, h = d["resolution"]["width"], d["resolution"]["height"]
     outj = {"tex": [w, h], "bones": bones, "anims": anims}
-    mdir = os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "models", "entity")
+    mdir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "models", "entity")
     os.makedirs(mdir, exist_ok=True)
     json.dump(outj, open(os.path.join(mdir, name + ".json"), "w"), separators=(",", ":"))
-    tdir = os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "textures", "entity")
+    tdir = sys.argv[4] if len(sys.argv) > 4 else os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "textures", "entity")
     open(os.path.join(tdir, name + ".png"), "wb").write(base64.b64decode(tex["source"].split(",", 1)[1]))
     pts = []
     for b in bones:

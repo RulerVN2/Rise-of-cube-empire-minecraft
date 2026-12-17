@@ -4417,3 +4417,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Icon: `gen_roce_oath_icons.py` vẽ mặt Raider (icon mới `roce_raider.png`, dùng cả ở nút huấn luyện và danh sách chọn nhiều) và Provoker (`roce_mounted_crossbowman.png`) từ chính model, không thêm mặt Villager; `gen_roce_faces.py` không còn vẽ Provoker bằng skin cũ.
 - Poison Spider quay lại ở hai chỗ: đơn vị Poison Spider trong Swamp Nest (The Horde; Spider Lair đã ra khỏi menu) và nghiên cứu Poison Spiders ở Laboratory. Nút huấn luyện vẫn đòi nghiên cứu như RoN gốc. JUnit cập nhật theo.
 - Chưa chơi thử: tư thế cưỡi và tay cầm nỏ của Provoker, quay đầu, góc camera 45 độ, màu đội, vật phẩm cầm tay của Raider, và Poison Spider có hiện trong Swamp Nest sau khi nghiên cứu.
+
+## ron-core — Model mới cho Gyrodyne (Steam Gyro, Nether) và Airship (Nomad Airship, Illager)
+- Hai model `.bbmodel` mới (111 và 92 khối, đã có sẵn người lái Villager / Pillager trong model) được đổi sang JSON bằng `tools/gen_bbmodel_entity.py` (thêm tham số thư mục xuất) và vẽ bằng `RoceBbRenderer`. Kind mới `GYRO` (cánh quạt trên "propeller" quay quanh trục dọc) và `AIRSHIP` (cánh quạt trước quay quanh trục trước-sau). Scale: Gyrodyne 1.0 (cùng kích thước thực với bản cũ: 80 đơn vị x 0.8), Airship 1.4 (bản cũ 28 đơn vị x 1.5).
+- Xóa code cũ: `RoceGyrodyneModel/Quads`, `RoceAirshipModel/Quads`, `RoceAirshipRenderer`, `GyrodyneUnitRenderer`, texture `airship_color.png`. Lớp nhuộm màu đội của khí cầu cũ không còn: model mới vẽ khí cầu bằng texture riêng. Icon của hai đơn vị giữ nguyên (do người dùng vẽ).
+- JUnit kiểm tra có đủ JSON và texture của hai model.
+- Chưa chơi thử: kích cỡ so với đơn vị khác, hướng đầu (mũi quay -Z), cánh quạt quay đúng trục và tốc độ, người lái nhìn thấy, vị trí bay so với mặt đất và bóng, portrait HUD (offset cũ -6 / scale -18 của Airship có thể cần chỉnh), bắn rocket / thả bom từ đúng chỗ.

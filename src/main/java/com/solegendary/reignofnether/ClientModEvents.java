@@ -137,7 +137,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("chainhook_brute", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.CREATURE), "chainhook_brute", 0.8F, 1.0F, false));   // Chainhook Brute (@yair, CC BY 4.0)
         evt.registerEntityRenderer(EntityRegistrar.WAR_BEAR_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("war_bear", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAR_BEAR), "war_bear", 1.3F, 1.5F, true));
         evt.registerEntityRenderer(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.NordicTroops::new);
-        evt.registerEntityRenderer(EntityRegistrar.AIRSHIP_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceAirshipRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.AIRSHIP_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("airship", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.AIRSHIP), "airship", 1.4F, 1.2F, false));
         evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceCatapultRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.CAMEL_RIDER_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.VindicatorUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.MountedCrossbowman::new);
@@ -175,7 +175,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.WITHER_SKELETON_UNIT.get(), WitherSkeletonRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.WITHERBORN_UNIT.get(), WitherbornRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.GHAST_UNIT.get(), GhastUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.GYRODYNE_UNIT.get(), GyrodyneUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.GYRODYNE_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("gyrodyne", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.GYRO), "gyrodyne", 1.0F, 0.9F, false));
         evt.registerEntityRenderer(EntityRegistrar.MAGMA_CUBE_UNIT.get(), MagmaCubeUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SLIME_UNIT.get(), SlimeUnitRenderer::new);
 
