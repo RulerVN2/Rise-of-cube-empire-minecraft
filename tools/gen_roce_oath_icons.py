@@ -29,14 +29,15 @@ def paint(canvas, tex, u, v, x, y, z, w, h, d, g):
     big = face.resize((int(round((w + 2 * g) * S)), int(round((h + 2 * g) * S))), Image.NEAREST)
     canvas.alpha_composite(big, (px, py))
 
-def make(unit, method):
+def make(unit, method, own_head=False):
     src = open(JAVA).read()
     base = Image.open(os.path.join(RES, "entities/villager_unit.png")).convert("RGBA")
     arm = Image.open(os.path.join(RES, "entities/roce/oath_%s.png" % unit)).convert("RGBA")
     canvas = Image.new("RGBA", (20 * S, 32 * S), (0, 0, 0, 0))
     layers = []
-    layers.append((-4.0, base, (0, 0, -4, -10, -4, 8, 10, 8, 0)))          # villager head front face (box texOffs 0,0)
-    layers.append((-6.0, base, (24, 0, -1, -3, -6, 2, 4, 2, 0)))            # nose (head part offset y -2: box y -1..3 -> -3..1)
+    if not own_head:   # Raider / Provoker carry their own Illager head (face and nose are cubes of the model itself)
+        layers.append((-4.0, base, (0, 0, -4, -10, -4, 8, 10, 8, 0)))          # villager head front face (box texOffs 0,0)
+        layers.append((-6.0, base, (24, 0, -1, -3, -6, 2, 4, 2, 0)))            # nose (head part offset y -2: box y -1..3 -> -3..1)
     for c in head_cubes(src, method):
         layers.append((c[4] - c[8], arm, c))
     for z, tex, c in sorted(layers, key=lambda t: -t[0]):
@@ -51,6 +52,7 @@ def make(unit, method):
 if __name__ == "__main__":
     for unit, method, out in [("swordman", "swordman", "roce_swordman"), ("musketeer", "musketeer", "roce_musketeer"),
                               ("knight", "knight", "roce_knight"), ("field_medic", "field_medic", "roce_field_medic"),
-                              ("rocket_soldier", "rocket_soldier", "roce_rocket_soldier")]:
-        make(unit, method).save(os.path.join(RES, "mobheads", out + ".png"))
+                              ("rocket_soldier", "rocket_soldier", "roce_rocket_soldier"),
+                              ("raider", "raider", "roce_raider"), ("provoker", "provoker", "roce_mounted_crossbowman")]:
+        make(unit, method, own_head=unit in ("raider", "provoker")).save(os.path.join(RES, "mobheads", out + ".png"))
         print("wrote", out)

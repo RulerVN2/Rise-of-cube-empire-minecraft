@@ -314,8 +314,7 @@ public class RoceContentTest {
                 "PIGLINS, Buildings.INFERNAL_PORTAL", "PIGLINS, Buildings.PIGLIN_MARKET"})
             assertTrue(f.contains("registerBuilding(" + hidden + ")"), hidden + " should be out of the menu");
         List<String> problems = new ArrayList<>();
-        String[][] gone = {{"monsters/SpiderLair", "POISON_SPIDER"}, {"monsters/Dungeon", "WRAITH"},
-                {"monsters/Stronghold", "WARDEN"}, {"monsters/Laboratory", "RESEARCH_POISON_SPIDERS"}};
+        String[][] gone = {{"monsters/Dungeon", "WRAITH"}, {"monsters/Stronghold", "WARDEN"}};
         for (String[] g : gone)
             if (read(JAVA.resolve("building/buildings/" + g[0] + ".java")).contains("ProductionItems." + g[1] + ",")) problems.add(g[0] + " still has " + g[1]);
         assertTrue(problems.isEmpty(), String.join("\n", problems));
@@ -342,8 +341,8 @@ public class RoceContentTest {
         for (String b : new String[]{"BREW_STATION", "BONE_PIT", "BLIGHT_FORGE"})
             if (!menu.contains(b)) problems.add("Horde menu misses " + b);
         if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT", "BOGGED"))) problems.add("Graveyard misses Chainhook Brute / Stray Goat / Bogged");
-        if (!prods("monsters", "Laboratory").contains("RESEARCH_BOGGED")) problems.add("Laboratory misses the Bogged research");
-        if (!prods("monsters", "SwampNest").containsAll(List.of("SLIME", "SPIDER", "CAVE_SPIDER", "RESEARCH_SPIDER_WEBS", "RESEARCH_SLIME_CONVERSION"))) problems.add("Swamp Nest misses its units / techs");
+        if (!prods("monsters", "Laboratory").containsAll(List.of("RESEARCH_BOGGED", "RESEARCH_POISON_SPIDERS"))) problems.add("Laboratory misses the Bogged research");
+        if (!prods("monsters", "SwampNest").containsAll(List.of("SLIME", "SPIDER", "CAVE_SPIDER", "POISON_SPIDER", "RESEARCH_SPIDER_WEBS", "RESEARCH_SLIME_CONVERSION"))) problems.add("Swamp Nest misses its units / techs");
         if (!menu.contains("SWAMP_NEST") || menu.contains("SPIDER_LAIR") || menu.contains("SLIME_PIT")) problems.add("Horde menu should have Swamp Nest instead of Spider Lair / Slime Pit");
         for (String[] t : new String[][]{{"monsters/SpruceStockpile", "ROTWOOD_AXES"}, {"monsters/Mausoleum", "BONE_HOUSING"}, {"piglins/CentralPortal", "CHARRED_AXES"},
                 {"piglins/CentralPortal", "GILDED_PICKS"}, {"piglins/CentralPortal", "NETHER_HOUSING"}, {"piglins/HoglinStables", "FUNGUS_FEED"}})

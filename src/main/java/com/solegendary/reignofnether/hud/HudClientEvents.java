@@ -198,7 +198,7 @@ public class HudClientEvents {
 
     private static final java.util.Map<String, String> HEAD_ALIAS = java.util.Map.of(
             "ashigaru", "roce_musketeer", "bombard_cannon", "roce_cannon", "camel_rider", "vindicator",
-            "cave_spider", "poison_spider", "raider", "vindicator", "villager_llama", "llama", "gyrodyne", "roce_gyrodyne");
+            "cave_spider", "poison_spider", "villager_llama", "llama", "gyrodyne", "roce_gyrodyne");
     private static final java.util.Map<String, String> headPathCache = new java.util.HashMap<>();
 
     /** Icon of a unit in the multi-select list: the vanilla-style "mobheads/<name>.png" if it exists, else the ROCE icon

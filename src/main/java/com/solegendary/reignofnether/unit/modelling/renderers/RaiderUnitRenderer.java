@@ -25,6 +25,7 @@ public class RaiderUnitRenderer extends AbstractVillagerUnitRenderer<RaiderUnit>
                 }
             }
         });
+        this.addLayer(new RoceOathLayer<>(this));
     }
 
     public ResourceLocation getTextureLocation(RaiderUnit p_116324_) {

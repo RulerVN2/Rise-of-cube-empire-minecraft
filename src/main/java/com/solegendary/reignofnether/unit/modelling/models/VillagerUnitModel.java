@@ -139,6 +139,7 @@ public class VillagerUnitModel<T extends AbstractIllager> extends HumanoidModel<
     @Override
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer vc, int light, int overlay,
                                float r, float g, float b, float a) {
+        if (oathRole >= 6) return;   // full-body Oath model (Raider, Provoker) is drawn entirely by RoceOathLayer
         if (oathRole != 0) {
             this.head.render(pose, vc, light, overlay, r, g, b, a);
             return;

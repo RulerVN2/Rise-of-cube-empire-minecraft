@@ -16,6 +16,7 @@ public class PillagerUnitRenderer extends AbstractVillagerUnitRenderer<PillagerU
     public PillagerUnitRenderer(EntityRendererProvider.Context p_174354_) {
         super(p_174354_, new VillagerUnitModel<>(p_174354_.bakeLayer(VillagerUnitModel.LAYER_LOCATION)), 0.5F);
         this.addLayer(new ItemInHandLayer<>(this, p_174354_.getItemInHandRenderer()));
+        this.addLayer(new RoceOathLayer<>(this));
     }
 
     public ResourceLocation getTextureLocation(PillagerUnit pEntity) {

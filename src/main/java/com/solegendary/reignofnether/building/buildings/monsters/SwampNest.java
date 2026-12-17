@@ -41,6 +41,7 @@ public class SwampNest extends ProductionBuilding {
         this.productions.add(ProductionItems.SLIME, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.SPIDER, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.CAVE_SPIDER, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.POISON_SPIDER, Keybindings.abilitySlot6);
         this.productions.add(ProductionItems.RESEARCH_SPIDER_WEBS, Keybindings.abilitySlot4);
         this.productions.add(ProductionItems.RESEARCH_SLIME_CONVERSION, Keybindings.abilitySlot5);
     }

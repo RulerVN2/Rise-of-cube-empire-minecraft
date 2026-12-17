@@ -43,7 +43,7 @@ if __name__ == "__main__":
     # Illager heads from their skins (the Slave's hat layer hides the whole face, so it is left out) and Blockbench models for Wizard, Boomhand Gunner, War Bear.
     head_icon("slave", "roce_slave", hat_layer=False)
     head_icon("nordic_troops", "roce_nordic_troops", hat_layer=False)
-    head_icon("mounted_crossbowman", "roce_mounted_crossbowman", hat_layer=False)   # Provoker skin (Illager UV)
+    # Mounted Crossbowman (Provoker) icon: tools/gen_roce_oath_icons.py
     head_icon("rocket_soldier_face", "roce_rocket_soldier", hat_layer=True)          # old mod rocket_soldier_skin head
     bb_icon("wizard", "roce_wizard", "h_head,beard,beard_tip,hat,hat_mid,hat_top,hat_tip")
     bb_icon("boomhand_gunner", "roce_boomhand_gunner", "head")
