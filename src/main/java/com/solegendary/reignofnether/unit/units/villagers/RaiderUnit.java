@@ -270,7 +270,7 @@ public class RaiderUnit extends Vindicator implements Unit, AttackerUnit {
         this.garrisonGoal = new GarrisonGoal(this);
         this.itemGoal = new UnitItemGoal(this);
         this.attackGoal = new MeleeAttackUnitGoal(this, false);
-        this.attackBuildingGoal = new MeleeAttackBuildingGoal(this);
+        this.attackBuildingGoal = new TorchBuildingGoal(this);   // ROCE: throws torches at buildings from range
         this.returnResourcesGoal = new ReturnResourcesGoal(this);
     }
 

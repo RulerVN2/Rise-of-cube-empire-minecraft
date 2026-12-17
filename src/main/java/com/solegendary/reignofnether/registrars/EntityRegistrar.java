@@ -265,6 +265,11 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_doctor_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.entities.ThrownTorch>> THROWN_TORCH = ENTITIES.register("thrown_torch",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.entities.ThrownTorch>of(com.solegendary.reignofnether.entities.ThrownTorch::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "thrown_torch").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.entities.GunRound>> GUN_ROUND = ENTITIES.register("gun_round",
             () -> EntityType.Builder.<com.solegendary.reignofnether.entities.GunRound>of(com.solegendary.reignofnether.entities.GunRound::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)

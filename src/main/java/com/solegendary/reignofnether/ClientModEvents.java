@@ -212,6 +212,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ADJUSTABLE_PRIMED_TNT.get(), TntRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWABLE_TNT_PROJECTILE.get(), ThrowableTntRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCE_SHELL.get(), com.solegendary.reignofnether.unit.modelling.renderers.RocketShellRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.THROWN_TORCH.get(), com.solegendary.reignofnether.unit.modelling.renderers.ThrownTorchRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.GUN_ROUND.get(), com.solegendary.reignofnether.unit.modelling.renderers.GunRoundRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWN_HERO_EXPERIENCE_BOTTLE.get(), ThrownItemRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.NECROMANCER_PROJECTILE.get(), NecromancerProjectileRenderer::new);

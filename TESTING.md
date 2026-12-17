@@ -4550,3 +4550,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - GameTest mới `camelRiderStaysCalmNextToAUnit` (Camel Rider đứng yên cạnh một Villager của đội khác, hướng quay tổng < 120° trong 450 tick).
 - Máu mới của đơn vị ROCE (trước → sau), kéo lên gần đơn vị gốc RoN (Pillager 45, Vindicator 65, Skeleton 30, Zombie 40, Ghast 50): Villager: Musketeer 32→50, Rocket Soldier 22→40, Boomhand Gunner 42→55, Field Medic 22→35, Wizard 28→40, Swordman 30→55, Knight 46→95, Bombard Cannon 44→55, Villager Llama 28→50, Raider 19→50. Illager: Nordic Troops 40→70, Camel Rider 42→85, Mounted Crossbowman 26→55, Mounted Catapult 19→45, War Bear 200→260, War Wagon 40→70. Nether: Gyrodyne 34→50, Piglin Doctor 36→40, Gilded Tusker 40→60, Lava Tank 80→110. Acid Thrower 28→40, Corpse Wagon 30→55. Sát thương, tốc độ, giáp, giá giữ nguyên.
 - Cần chạy lại GameTest (một số bài cân bằng như `cavalryBeatsPillager` có thể đổi kết quả vì máu đổi).
+
+## ron-core — Raider (Illager) ném đuốc vào công trình từ xa
+- `TorchBuildingGoal` (kế thừa `MeleeAttackBuildingGoal`) thay goal đánh công trình của Raider: đi tới cách công trình ≤ 7 block thì đứng lại và ném `ThrownTorch` theo chu kỳ đánh cũ. Sát thương mỗi cú = sát thương đánh công trình cũ (cân bằng không đổi). Đánh đơn vị vẫn cận chiến như cũ. Đuốc không làm gì với đơn vị, chạm công trình đúng đích (hoặc rơi cách ≤ 6 block) thì trừ máu một lần, có lửa, khói, âm thanh.
+- `ThrownTorchRenderer` vẽ model `raider_torch` xoay trên đường bay. Chưa có tư thế ném riêng (dùng động tác vung tay).
+- GameTest mới `raiderThrowsTorchesAtBuilding`: Raider đứng xa một Outpost của đội khác, đuốc xuất hiện, máu công trình giảm, Raider không đi vào trong công trình.
+- Chưa kiểm trong game: tầm 7 block, quỹ đạo, độ chính xác, hiệu ứng.

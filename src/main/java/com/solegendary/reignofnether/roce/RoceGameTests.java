@@ -512,6 +512,30 @@ public class RoceGameTests {
         for (var bp : bps) com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(bp);
     }
 
+    /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var raider = (com.solegendary.reignofnether.unit.units.villagers.RaiderUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.RAIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 6)), "torch_a");
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(30, 0, 4)), "torch_b");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        int hp0 = bp.getHealth();
+        h.assertTrue(hp0 > 0, "test building has no health");
+        ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) raider.getAttackBuildingGoal()).setBuildingTarget(bp.centrePos);
+        boolean[] torch = {false};
+        h.onEachTick(() -> { if (!lv.getEntities(EntityRegistrar.THROWN_TORCH.get(), e -> true).isEmpty()) torch[0] = true; });
+        h.runAfterDelay(800, () -> {
+            forget(bp);
+            h.assertTrue(torch[0], "no torch was thrown");
+            h.assertTrue(bp.getHealth() < hp0, "building health " + hp0 + " -> " + bp.getHealth());
+            h.assertTrue(!bp.isPosInsideBuilding(raider.getOnPos(), 1), "the Raider walked into the building");
+            h.succeed();
+        });
+    }
+
     /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with a finished Loot Market and only Illagers. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {
