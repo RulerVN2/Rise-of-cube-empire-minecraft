@@ -4495,3 +4495,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — GameTest `slaveWorksPotatoFarm` (Slave làm việc ở Potato Farm, Illager)
 - Báo lỗi từ log sandbox: Slave chưa làm việc ở Potato Farm. Log không có lỗi nào liên quan, nên thêm GameTest chạy trọn luồng: dựng Potato Farm (đủ khối), Slave được gán (`assignNearestIdleWorker`), tự trồng khoai trên ruộng trống (tốn gỗ), rồi thu hoạch một củ chín.
 - Kết quả test sẽ cho biết lỗi ở logic (gán / trồng / thu hoạch) hay ở thao tác giao diện (nút Assign Worker, chuột phải vào ruộng).
+
+## ron-core — Slave (Illager): tên riêng và không có Call to Arms
+- HUD: Slave không còn bị gọi là "Villager" / "Farmer"... (tên nghề của Villager) mà giữ tên **Slave**.
+- Slave không còn nút / lệnh **Call to Arms** (chỉ Villager, ở Town Centre). Call to Arms của Town Centre cũng bỏ qua Slave. GameTest `illagerFactionSlaveAndBuildings` kiểm Slave không có ability nào.
+- Về Potato Farm trong sandbox (log 618ddd2a): gỗ giảm đều (999600 → 999584) tức là có thợ đang trồng lại khoai (1 gỗ mỗi lần). Khoai cần ~91 s mỗi giai đoạn × 7 giai đoạn (~10 phút) mới chín nên chưa thấy thu hoạch.
+- Chưa chơi thử.

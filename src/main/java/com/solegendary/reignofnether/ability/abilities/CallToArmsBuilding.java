@@ -71,7 +71,7 @@ public class CallToArmsBuilding extends Ability {
                         new Vector3d(buildingUsing.centrePos.getX(), buildingUsing.centrePos.getY(), buildingUsing.centrePos.getZ()),
                         range, VillagerUnit.class, buildingUsing.getLevel());
         for (VillagerUnit unit : units) {
-            if (unit.getOwnerName().equals(buildingUsing.ownerName)) {
+            if (unit.getOwnerName().equals(buildingUsing.ownerName) && !(unit instanceof com.solegendary.reignofnether.unit.units.illagers.SlaveUnit)) {
                 Unit.resetBehaviours(unit);
                 WorkerUnit.resetBehaviours(unit);
                 unit.callToArmsGoal.setNearestTownCentreAsTarget();

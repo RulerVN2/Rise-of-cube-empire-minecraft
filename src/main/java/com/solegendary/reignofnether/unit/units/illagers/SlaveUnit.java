@@ -17,6 +17,11 @@ public class SlaveUnit extends VillagerUnit {
         super(entityType, level);
     }
 
+    /** Call to Arms is a Villager (Town Centre) mechanic: the Slave has no such ability or button. */
+    private static final com.solegendary.reignofnether.ability.Abilities SLAVE_ABILITIES = new com.solegendary.reignofnether.ability.Abilities();
+    @Override public com.solegendary.reignofnether.ability.Abilities getAbilities() { return SLAVE_ABILITIES; }
+    @Override public void updateAbilityButtons() { }
+
     @Override
     public ResourceCost getCost() { return ResourceCosts.SLAVE; }
 

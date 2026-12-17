@@ -70,6 +70,7 @@ public class RoceGameTests {
         h.assertTrue(com.solegendary.reignofnether.faction.Factions.getFaction(slave) == com.solegendary.reignofnether.faction.Factions.ILLAGERS,
                 "Slave faction is " + com.solegendary.reignofnether.faction.Factions.getFaction(slave).getName());
         h.assertTrue(slave.getReplantBlockState().is(Blocks.POTATOES), "Slave does not replant potatoes");
+        h.assertTrue(slave.getAbilities().get().isEmpty(), "Slave still has Villager abilities (Call to Arms)");
         h.assertTrue(com.solegendary.reignofnether.faction.Factions.ILLAGERS.workerEntityType != null, "Illagers have no worker");
         for (var b : new com.solegendary.reignofnether.building.Building[]{
                 com.solegendary.reignofnether.building.Buildings.GREAT_TENT, com.solegendary.reignofnether.building.Buildings.ILLAGER_TENT,
