@@ -282,7 +282,13 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_VINDICATOR_AXES = new ResourceCost(ID, "RESEARCH_VINDICATOR_AXES");
     public static final ResourceCost RESEARCH_PILLAGER_CROSSBOWS = new ResourceCost(ID, "RESEARCH_PILLAGER_CROSSBOWS");
 
+    /** tooltips run on the client only; on a server this returns the cost unchanged */
+    private static ResourceCost displayed(ResourceCost resCost) {
+        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() ? com.solegendary.reignofnether.roce.RoceClientCost.forDisplay(resCost) : resCost;
+    }
+
     public static FormattedCharSequence getFormattedCost(ResourceCost resCost) {
+        resCost = displayed(resCost);
         String str = "";
         if (resCost.food > 0)
             str += "\uE000  " + resCost.food + "     ";
@@ -299,6 +305,7 @@ public class ResourceCosts {
         return fcsIcons(str);
     }
     public static FormattedCharSequence getFormattedPopAndTime(ResourceCost resCost) {
+        resCost = displayed(resCost);
         return fcsIcons("\uE003  " + resCost.population + "     \uE004  " + resCost.ticks/ResourceCost.TICKS_PER_SECOND + "s");
     }
     public static FormattedCharSequence getFormattedPop(ResourceCost resCost) {

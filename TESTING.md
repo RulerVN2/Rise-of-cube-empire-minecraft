@@ -4461,3 +4461,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa kèm: hoàn tiền khi huỷ hàng chờ giờ trả đúng số đã trả lúc xếp hàng (`ActiveProduction.paid`), nên xây rồi phá kho giữa chừng không tạo lời / lỗ. Hàng chờ đã lưu từ trước thì quay về công thức cũ (giá hiện tại).
 - JUnit `warDepotIsWiredUp`; GameTest `warDepotDiscountsNetherInfantry` (đủ 7 đơn vị, chưa xây xong = 0, chủ khác = 0, hai kho không cộng dồn, các đơn vị khác không giảm, huỷ hàng chờ hoàn đúng số đã trả dù kho đã mất).
 - Chưa chơi thử: model / cửa vào công trình, tooltip nút huấn luyện vẫn ghi giá gốc (tiền trừ thật đã đúng; Light Packs cũng vậy), cần mở lại menu sau khi xây / phá kho, hai người chơi cùng lúc.
+
+## ron-core — Tooltip giá theo giá thật (War Depot, Light Packs, Rapid Training)
+- Kiểm tra: tooltip nút huấn luyện dùng `ResourceCosts.getFormattedCost(<giá tĩnh>)` nên **không đổi** khi xây War Depot (đúng như mình đã ghi). Sửa tập trung, không đụng 82 file Prod: `ResourceCosts.getFormattedCost` / `getFormattedPopAndTime` (chỉ chạy phía client) đổi giá tĩnh thành giá thật của người chơi cục bộ qua `RoceClientCost.forDisplay` → `RoceTech.adjustCost` (tìm item bằng `ProductionItems.byDefaultCost`). Nhờ vậy Light Packs và Rapid Training (thời gian) cũng hiện đúng.
+- Chưa chơi thử: tooltip các nút Nether sau khi xây / phá War Depot (cập nhật ngay khi di chuột, vì tooltip dựng lại mỗi khung hình); các tooltip công trình, nghiên cứu không bị ảnh hưởng.

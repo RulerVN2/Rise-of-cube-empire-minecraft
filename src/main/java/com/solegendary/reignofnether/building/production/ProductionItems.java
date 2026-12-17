@@ -302,6 +302,13 @@ public class ProductionItems {
     );
 
     @Nullable
+    /** the item whose default cost object this is (tooltips only know the static cost), or null */
+    public static ProductionItem byDefaultCost(com.solegendary.reignofnether.resources.ResourceCost cost) {
+        for (ProductionItem p : ALL)
+            if (p.defaultCost == cost) return p;
+        return null;
+    }
+
     public static ProductionItem getProductionItem(EntityType<? extends Mob> entityType) {
         for (ProductionItem prodItem : ALL) {
             String itemName = prodItem.getItemName();
