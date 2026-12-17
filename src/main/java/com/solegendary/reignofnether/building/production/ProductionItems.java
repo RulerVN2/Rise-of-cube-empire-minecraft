@@ -36,6 +36,7 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd CORPSE_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon"), new com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd());
+    public static final com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd ACID_THROWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "acid_thrower"), new com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd FLITTERMASS_SWARM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flittermass_swarm"), new com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd BONECRACK_CRAWLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bonecrack_crawler"), new com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd STRAY_GOAT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stray_goat"), new com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd());
@@ -228,6 +229,7 @@ public class ProductionItems {
         LAVA_TANK,
         GILDED_TUSKER,
         CORPSE_WAGON,
+        ACID_THROWER,
         FLITTERMASS_SWARM,
         BONECRACK_CRAWLER,
         STRAY_GOAT,

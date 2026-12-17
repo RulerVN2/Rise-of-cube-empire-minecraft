@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
@@ -154,6 +154,12 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (st != null && ageInTicks >= st && ageInTicks - st < atkLen * 20.0F) play("attack", (ageInTicks - st) / 20.0F);
             else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
             else play("idle", (ageInTicks / 20.0F) % len("idle"));
+        } else if (kind == Kind.ACID) {          // Acid Thrower: "fire" runs once from the throw (30 ticks), "travel" while driving
+            float atkLen = len("fire");
+            Float st = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= atkLen * 20.0F || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            if (st != null && ageInTicks >= st && ageInTicks - st < atkLen * 20.0F) play("fire", (ageInTicks - st) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("travel", limbSwing / 12.0F * len("travel"));
         } else if (kind == Kind.CREATURE) {      // old mod creature models (Bonecrack Crawler, Flittermass Swarm, Stray Goat): death / attack / walk / idle when the file has them
             if (e.deathTime > 0 && clips.containsKey("death")) play("death", e.deathTime / 20.0F * len("death"));
             else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));

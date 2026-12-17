@@ -47,6 +47,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.LAVA_TANK.define(BUILDER);
         UnitCosts.GILDED_TUSKER.define(BUILDER);
         UnitCosts.CORPSE_WAGON.define(BUILDER);
+        UnitCosts.ACID_THROWER.define(BUILDER);
         UnitCosts.FLITTERMASS_SWARM.define(BUILDER);
         UnitCosts.BONECRACK_CRAWLER.define(BUILDER);
         UnitCosts.STRAY_GOAT.define(BUILDER);
@@ -340,6 +341,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry STRAY_GOAT = ResourceCostConfigEntry.Unit(20,20,40,24,2, ResourceCosts.STRAY_GOAT, "Stray Goat Config");
         public static final ResourceCostConfigEntry BONECRACK_CRAWLER = ResourceCostConfigEntry.Unit(30,40,65,33,3, ResourceCosts.BONECRACK_CRAWLER, "Bonecrack Crawler Config");
         public static final ResourceCostConfigEntry FLITTERMASS_SWARM = ResourceCostConfigEntry.Unit(30,55,70,36,4, ResourceCosts.FLITTERMASS_SWARM, "Flittermass Swarm Config");
+        public static final ResourceCostConfigEntry ACID_THROWER = ResourceCostConfigEntry.Unit(0,45,55,28,2, ResourceCosts.ACID_THROWER, "Acid Thrower Config");
         public static final ResourceCostConfigEntry CORPSE_WAGON = ResourceCostConfigEntry.Unit(0,55,80,33,3, ResourceCosts.CORPSE_WAGON, "Corpse Wagon Config");
         public static final ResourceCostConfigEntry GILDED_TUSKER = ResourceCostConfigEntry.Unit(0,95,145,51,3, ResourceCosts.GILDED_TUSKER, "Gilded Tusker Config");
         public static final ResourceCostConfigEntry LAVA_TANK = ResourceCostConfigEntry.Unit(0,140,210,60,4, ResourceCosts.LAVA_TANK, "Lava Tank Config");

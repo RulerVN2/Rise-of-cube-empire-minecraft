@@ -156,6 +156,7 @@ public class Factions {
 		registerEntity(MONSTERS, EntityRegistrar.SILVERFISH_UNIT.get());
 		registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM);
 		registerEntity(MONSTERS, EntityRegistrar.CORPSE_WAGON_UNIT.get(), ProductionItems.CORPSE_WAGON);
+		registerEntity(MONSTERS, EntityRegistrar.ACID_THROWER_UNIT.get(), ProductionItems.ACID_THROWER);
 		registerEntity(MONSTERS, EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), ProductionItems.FLITTERMASS_SWARM);
 		registerEntity(MONSTERS, EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), ProductionItems.BONECRACK_CRAWLER);
 		registerEntity(MONSTERS, EntityRegistrar.STRAY_GOAT_UNIT.get(), ProductionItems.STRAY_GOAT);

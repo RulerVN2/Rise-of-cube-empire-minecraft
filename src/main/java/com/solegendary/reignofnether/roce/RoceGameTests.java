@@ -529,4 +529,32 @@ public class RoceGameTests {
             });
         });
     }
+
+    /** Acid Thrower (Horde): its bottle corrodes an enemy unit (-3 armour, never below 0, refreshed not stacked) and spares the thrower's own side. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 120)
+    public static void acidBottleCorrodesArmour(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var thrower = (com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit) UnitServerEvents.spawnMob(EntityRegistrar.ACID_THROWER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "acid_a");
+        var foe = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.KNIGHT_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "acid_b");
+        var friend = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.KNIGHT_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 14)), "acid_a");
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        double base = foe.getAttributeValue(armor);
+        h.assertTrue(base >= 3.0, "test needs a foe with at least 3 armour, has " + base);
+        for (int n = 0; n < 2; n++) {                       // the second bottle must refresh, not stack
+            for (var target : new net.minecraft.world.entity.LivingEntity[]{foe, friend}) {
+                var b = new com.solegendary.reignofnether.entities.AcidBottle(lv, thrower, 3f);
+                b.setPos(target.getX(), target.getY() + 3.0, target.getZ());
+                b.shoot(0, -1, 0, 1.0F, 0F);
+                lv.addFreshEntity(b);
+            }
+        }
+        h.runAfterDelay(40, () -> {
+            var fx = com.solegendary.reignofnether.registrars.MobEffectRegistrar.ACID_CORRODED.get();
+            h.assertTrue(foe.hasEffect(fx), "enemy not corroded");
+            h.assertTrue(Math.abs(foe.getAttributeValue(armor) - (base - 3.0)) < 0.01, "armour " + base + " -> " + foe.getAttributeValue(armor) + ", expected " + (base - 3.0));
+            h.assertTrue(!friend.hasEffect(fx), "own unit was corroded");
+            h.succeed();
+        });
+    }
 }

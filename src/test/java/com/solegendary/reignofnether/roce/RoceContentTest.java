@@ -213,7 +213,7 @@ public class RoceContentTest {
                 assertTrue(java.nio.file.Files.exists(tex.resolve("entities/roce/oath_" + u + c + ".png")), "missing oath_" + u + c);
             }
         for (String n : new String[]{"swordman", "musketeer", "knight", "field_medic", "wizard", "boomhand_gunner", "rocket_soldier", "slave",
-                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne", "war_wagon"})
+                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne", "war_wagon", "acid_thrower"})
             assertTrue(java.nio.file.Files.exists(tex.resolve("mobheads/roce_" + n + ".png")), "missing icon roce_" + n);
     }
 
@@ -363,6 +363,7 @@ public class RoceContentTest {
             if (!read(JAVA.resolve("building/buildings/" + t[0] + ".java")).contains("RESEARCH_ROCE_" + t[1] + ",")) problems.add(t[0] + " misses " + t[1]);
         if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM"))) problems.add("Stronghold misses Bonecrack / Flittermass");
         if (!prods("monsters", "BlightForge").contains("CORPSE_WAGON")) problems.add("Blight Forge misses Corpse Wagon");
+        if (!prods("monsters", "BlightForge").contains("ACID_THROWER")) problems.add("Blight Forge misses Acid Thrower");
         if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
         if (!f.contains("registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM)")) problems.add("Horde misses Phantom");
         if (!read(JAVA.resolve("unit/units/monsters/PhantomUnit.java")).contains("extends GyrodyneUnit")) problems.add("Phantom does not use the flying (Gyrodyne) body");
@@ -376,7 +377,7 @@ public class RoceContentTest {
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }

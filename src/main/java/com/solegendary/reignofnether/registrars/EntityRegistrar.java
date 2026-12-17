@@ -259,6 +259,18 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit>> ACID_THROWER_UNIT = ENTITIES.register("acid_thrower_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit::new, MobCategory.CREATURE)
+                    .sized(1.6F, 1.8F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "acid_thrower_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.entities.AcidBottle>> ACID_BOTTLE = ENTITIES.register("acid_bottle",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.entities.AcidBottle>of(com.solegendary.reignofnether.entities.AcidBottle::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "acid_bottle").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit>> GILDED_TUSKER_UNIT = ENTITIES.register("gilded_tusker_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit::new, MobCategory.CREATURE)
                     .sized(1.6F, 1.6F)
@@ -718,6 +730,7 @@ public class EntityRegistrar {
             case com.solegendary.reignofnether.unit.units.monsters.PhantomProd.itemName -> EntityRegistrar.PHANTOM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.LavaTankProd.itemName -> EntityRegistrar.LAVA_TANK_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd.itemName -> EntityRegistrar.GILDED_TUSKER_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd.itemName -> EntityRegistrar.ACID_THROWER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd.itemName -> EntityRegistrar.CORPSE_WAGON_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd.itemName -> EntityRegistrar.FLITTERMASS_SWARM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd.itemName -> EntityRegistrar.BONECRACK_CRAWLER_UNIT.get();

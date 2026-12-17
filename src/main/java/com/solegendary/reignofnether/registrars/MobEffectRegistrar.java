@@ -46,6 +46,10 @@ public class MobEffectRegistrar {
     // Causes a mob to turn into a zombie villager, drowned, zombie piglin or zoglin upon death depending on the unit type
     public static final RegistryObject<MobEffect> ZOMBIE_INFECTED = MOB_EFFECTS.register("zombie_infected", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x000000));
 
+    // ROCE (The Horde, Acid Thrower): -3 armour while it lasts; re-applying refreshes the duration, the modifier never stacks and armour stays >= 0
+    public static final RegistryObject<MobEffect> ACID_CORRODED = MOB_EFFECTS.register("acid_corroded", () -> new MyMobEffect(MobEffectCategory.HARMFUL, 0x76E51A)
+            .addAttributeModifier(Attributes.ARMOR, "5b0d3a52-7c1e-4f0b-9a64-2e8c1d4b7f31", -3.0, AttributeModifier.Operation.ADDITION));
+
     public static final RegistryObject<MobEffect> SLIME_INFECTED = MOB_EFFECTS.register("slime_infected", () -> new InstantenousMobEffect(MobEffectCategory.HARMFUL, 0x000000));
 
     public static final RegistryObject<MobEffect> MINOR_MOVEMENT_SPEED = MOB_EFFECTS.register("minor_speed", () -> new InstantenousMobEffect(MobEffectCategory.BENEFICIAL, 3402751)

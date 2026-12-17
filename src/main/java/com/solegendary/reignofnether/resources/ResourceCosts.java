@@ -38,6 +38,7 @@ public class ResourceCosts {
     public static final ResourceCost LAVA_TANK = new ResourceCost(ID, "LAVA_TANK");
     public static final ResourceCost GILDED_TUSKER = new ResourceCost(ID, "GILDED_TUSKER");
     public static final ResourceCost CORPSE_WAGON = new ResourceCost(ID, "CORPSE_WAGON");
+    public static final ResourceCost ACID_THROWER = new ResourceCost(ID, "ACID_THROWER");
     public static final ResourceCost FLITTERMASS_SWARM = new ResourceCost(ID, "FLITTERMASS_SWARM");
     public static final ResourceCost BONECRACK_CRAWLER = new ResourceCost(ID, "BONECRACK_CRAWLER");
     public static final ResourceCost STRAY_GOAT = new ResourceCost(ID, "STRAY_GOAT");
@@ -346,6 +347,7 @@ public class ResourceCosts {
         LAVA_TANK.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.LAVA_TANK);
         GILDED_TUSKER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GILDED_TUSKER);
         CORPSE_WAGON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CORPSE_WAGON);
+        ACID_THROWER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ACID_THROWER);
         FLITTERMASS_SWARM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.FLITTERMASS_SWARM);
         BONECRACK_CRAWLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BONECRACK_CRAWLER);
         STRAY_GOAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STRAY_GOAT);
