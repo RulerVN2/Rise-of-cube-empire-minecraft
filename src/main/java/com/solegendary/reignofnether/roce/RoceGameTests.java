@@ -557,4 +557,105 @@ public class RoceGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ Mill perks: edge cases and the real flow
+
+
+    /** Loot Market, real flow: destroying an enemy building really credits the Illager owner (15% of the cost); nothing for own buildings,
+     *  a Horde attacker, an unfinished market, or a market that belongs to somebody else. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void lootMarketRealFlowAndEdgeCases(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var res = new com.solegendary.reignofnether.resources.Resources("loot_e", 0, 0, 0);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var raider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.VINDICATOR_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "loot_e");
+        var zombie = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 4)), "loot_h");
+        var enemy = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(40, 0, 4)), "loot_f");
+        var own = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(40, 0, 30)), "loot_e");
+        var unfinished = com.solegendary.reignofnether.building.Buildings.LOOT_MARKET.createBuildingPlacement(lv, h.absolutePos(new BlockPos(60, 0, 4)), net.minecraft.world.level.block.Rotation.NONE, "loot_e");
+        unfinished.isBuilt = false;
+        com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().add(unfinished);
+        var foreign = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.LOOT_MARKET, h.absolutePos(new BlockPos(60, 0, 30)), "loot_f");
+        try {
+            enemy.lastAttacker = raider;
+            h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "loot from an unfinished / somebody else's Loot Market");
+            forget(unfinished, foreign);
+            var market = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.LOOT_MARKET, h.absolutePos(new BlockPos(60, 0, 4)), "loot_e");
+            try {
+                var cost = com.solegendary.reignofnether.building.Buildings.OUTPOST.cost;
+                RoceBuildingPerks.onBuildingDestroyed(enemy);
+                h.assertTrue(res.wood == (int) (cost.wood * 0.15f) && res.ore == (int) (cost.ore * 0.15f) && res.food == (int) (cost.food * 0.15f),
+                        "credited " + res.food + "/" + res.wood + "/" + res.ore + " for cost " + cost.food + "/" + cost.wood + "/" + cost.ore);
+                int w = res.wood;
+                own.lastAttacker = raider;
+                RoceBuildingPerks.onBuildingDestroyed(own);
+                h.assertTrue(res.wood == w, "loot for destroying the owner's own building");
+                enemy.lastAttacker = zombie;
+                h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "a Horde unit got Illager loot");
+            } finally { forget(market); }
+        } finally {
+            forget(enemy, own, unfinished, foreign);
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+        }
+        h.succeed();
+    }
+
+    /** Governor Center edge cases: an unfinished one gives nothing, 30 blocks is the limit, and an Illager Slave never gets the Villager bonus. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void governorCenterEdgeCases(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var villager = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 10)), "gov_e");
+        var slave = UnitServerEvents.spawnMob(EntityRegistrar.SLAVE_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 0, 10)), "gov_e");
+        var gov = com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER.createBuildingPlacement(lv, villager.blockPosition(), net.minecraft.world.level.block.Rotation.NONE, "gov_e");
+        gov.isBuilt = false;
+        com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().add(gov);
+        try {
+            h.assertTrue(RoceBuildingPerks.governorSpeed(villager) == 1f, "bonus from an unfinished Governor Center");
+            gov.isBuilt = true;
+            h.assertTrue(Math.abs(RoceBuildingPerks.governorSpeed(villager) - 1.15f) < 0.001f, "no bonus from a finished one next to it");
+            h.assertTrue(RoceBuildingPerks.governorSpeed(slave) == 1f, "an Illager Slave got the Villager bonus");
+            double r = RoceBuildingPerks.GOVERNOR_RADIUS;
+            villager.setPos(gov.centrePos.getX() + r - 1, villager.getY(), gov.centrePos.getZ());
+            h.assertTrue(RoceBuildingPerks.governorSpeed(villager) > 1f, "no bonus just inside " + r + " blocks");
+            villager.setPos(gov.centrePos.getX() + r + 2, villager.getY(), gov.centrePos.getZ());
+            h.assertTrue(RoceBuildingPerks.governorSpeed(villager) == 1f, "bonus just outside " + r + " blocks");
+        } finally { forget(gov); }
+        h.succeed();
+    }
+
+    /** Brew Station edge cases: unfinished = nothing; only Horde sources; own units are not lengthened; the Acid Thrower's Corroded is a harmful effect too (100 -> 110). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void brewStationEdgeCases(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var poison = net.minecraft.world.effect.MobEffects.POISON;
+        var zombie = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "brew_e");
+        var thrower = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.ACID_THROWER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 9)), "brew_e");
+        var militiaSource = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 12)), "brew_e");
+        var foe = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 0, 6)), "brew_f");
+        var ally = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 0, 9)), "brew_e");
+        var corroded = com.solegendary.reignofnether.registrars.MobEffectRegistrar.ACID_CORRODED.get();
+        var unfinished = com.solegendary.reignofnether.building.Buildings.BREW_STATION.createBuildingPlacement(lv, h.absolutePos(new BlockPos(60, 0, 6)), net.minecraft.world.level.block.Rotation.NONE, "brew_e");
+        unfinished.isBuilt = false;
+        com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().add(unfinished);
+        try {
+            foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
+            h.assertTrue(foe.getEffect(poison).getDuration() == 100, "lengthened by an unfinished Brew Station: " + foe.getEffect(poison).getDuration());
+            foe.removeEffect(poison);
+            unfinished.isBuilt = true;
+            foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
+            h.assertTrue(foe.getEffect(poison).getDuration() == 110, "finished Brew Station: poison " + foe.getEffect(poison).getDuration());
+            foe.removeEffect(poison);
+            ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), zombie);
+            h.assertTrue(ally.getEffect(poison).getDuration() == 100, "an effect on the owner's own unit was lengthened");
+            foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(poison, 100, 0), militiaSource);
+            h.assertTrue(foe.getEffect(poison).getDuration() == 100, "a Villager source got the Horde perk");
+            foe.removeEffect(poison);
+            foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(corroded, 100, 0), thrower);
+            h.assertTrue(foe.getEffect(corroded).getDuration() == 110, "Corroded from an Acid Thrower with a Brew Station: " + foe.getEffect(corroded).getDuration());
+        } finally { forget(unfinished); }
+        h.succeed();
+    }
 }
