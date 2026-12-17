@@ -50,6 +50,16 @@ public class AshigaruUnit extends RoceVillagerSoldier {
         return roceAttributes(maxHealth, movementSpeed, attackDamage, attacksPerSecond, attackRange, armorValue, rangedDamageResist);
     }
 
+    @Override
+    protected net.minecraft.world.entity.projectile.AbstractArrow getArrow(ItemStack stack, float velocity) {
+        com.solegendary.reignofnether.entities.GunRound r = new com.solegendary.reignofnether.entities.GunRound(
+                com.solegendary.reignofnether.registrars.EntityRegistrar.GUN_ROUND.get(), level()).style(1);
+        r.setOwner(this);
+        r.setPos(getX(), getEyeY() - 0.1, getZ());
+        r.setEnchantmentEffectsFromEntity(this, velocity);
+        return r;
+    }
+
     @Override protected VillagerProfession profession() { return VillagerProfession.LEATHERWORKER; }
     @Override protected boolean ranged() { return true; }
     @Override protected ItemStack mainHandItem() { return new ItemStack(ItemRegistrar.MUSKET.get()); }

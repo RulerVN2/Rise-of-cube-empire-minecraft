@@ -33,7 +33,10 @@ public final class RoceGunSprite {
 
     /** draws the projectile sprite if its shooter has a gun style; the pose is already at the entity position. Returns true when drawn. */
     public static boolean draw(Entity e, Entity shooter, float pt, PoseStack pose, MultiBufferSource buf) {
-        int style = RoceVolleyFx.styleOf(shooter);
+        return drawStyle(e, RoceVolleyFx.styleOf(shooter), pt, pose, buf);
+    }
+
+    public static boolean drawStyle(Entity e, int style, float pt, PoseStack pose, MultiBufferSource buf) {
         if (style == 0) return false;
         int i = style - 1;
         Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();

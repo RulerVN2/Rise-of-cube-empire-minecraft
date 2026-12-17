@@ -404,7 +404,10 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         if (this.hasEffect(MobEffectRegistrar.DISARM.get()))
             return;
         // ROCE (old mod): rotary cannon, a fast pierce shot (arrow; damage is the unit's attack damage in RoN's damage hook)
-        net.minecraft.world.entity.projectile.AbstractArrow arrow = net.minecraft.world.entity.projectile.ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), 1.0F);
+        com.solegendary.reignofnether.entities.GunRound arrow = new com.solegendary.reignofnether.entities.GunRound(
+                com.solegendary.reignofnether.registrars.EntityRegistrar.GUN_ROUND.get(), level()).style(2);
+        arrow.setOwner(this);
+        arrow.setEnchantmentEffectsFromEntity(this, 1.0F);
         arrow.setPos(this.getX(), this.getY(0.3), this.getZ());
         double dx = x - arrow.getX(), dy = y + 0.5 - arrow.getY(), dz = z - arrow.getZ();
         arrow.shoot(dx, dy, dz, 2.4F, 1.0F);

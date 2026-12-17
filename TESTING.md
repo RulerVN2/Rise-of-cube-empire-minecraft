@@ -4539,3 +4539,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Kỵ binh quay vòng: log `[MountSpin]` đầu tiên và bản chẩn đoán 2
 - Log `13416c3c`: Camel Rider đứng yên không có mục tiêu (`target=null`, `wanted=false`, `nav.done`) mà con lạc đà quay hàng nghìn độ trong 5 s (~1100°/s) và dịch chuyển chỉ 0-2.4 block, có lúc nhún lên (`delta.y=+0.16`). Không phải hoảng chạy (không di chuyển xa): hướng của con mount bị đổi liên tục.
 - Bản chẩn đoán 2: khi phát hiện, ghi 30 dòng `[MountSpin-trace]` mỗi tick (yRot của mount và người cưỡi, zza/xxa, ai đang điều khiển) rồi cho người cưỡi xuống và lên lại để xóa trạng thái. Cần log tiếp để biết bên nào đặt hướng.
+
+## ron-core — Musketeer / Gyrodyne vẫn hiện mũi tên: đạn có entity riêng
+- Báo cáo: Musketeer (Villager) vẫn bắn ra mũi tên. Ghi đè renderer của `EntityType.ARROW` không ăn chắc, nên bỏ `GunArrowRenderer`.
+- Mới: entity `GunRound` (kế thừa `AbstractArrow`, luật sát thương như mũi tên, chủ vẫn là đơn vị bắn; trường đồng bộ `STYLE`: 1 Musketeer, 2 Gyrodyne) và `GunRoundRenderer` luôn vẽ sprite đạn súng. `AshigaruUnit.getArrow` và `GyrodyneUnit.fireCannon` tạo `GunRound`. Rocket Soldier vẫn dùng `RoceShell`.
+- Chưa kiểm trong game: chỉ CI. Cần xem trong game đạn có là sprite sáng, và sát thương Musketeer / Gyrodyne vẫn đúng.
