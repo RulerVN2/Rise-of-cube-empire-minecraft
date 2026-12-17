@@ -59,6 +59,20 @@ public class RoceGameTests {
                 "Knight stuck at " + knight.blockPosition() + " (goal " + goal + ", vehicle " + knight.getVehicle() + ")"));
     }
 
+    /** A Camel Rider obeys a plain move order and does not spin on the spot (the camel must carry it). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 600)
+    public static void camelRiderFollowsMoveOrder(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var rider = (com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 0, 12)), "camel_move");
+        BlockPos goal = h.absolutePos(new BlockPos(24, 1, 12));
+        h.runAfterDelay(30, () -> rider.getMoveGoal().setMoveTarget(goal));
+        h.succeedWhen(() -> h.assertTrue(rider.blockPosition().distSqr(goal) < 16,
+                "Camel Rider stuck at " + rider.blockPosition() + " (goal " + goal + ", vehicle " + rider.getVehicle()
+                        + (rider.getVehicle() != null ? " yaw " + rider.getVehicle().getYRot() : "") + ")"));
+    }
+
     /** The Illager faction exists, the Slave belongs to it, replants potatoes, and every Illager building structure loads. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void illagerFactionSlaveAndBuildings(GameTestHelper h) {
