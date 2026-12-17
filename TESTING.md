@@ -4501,3 +4501,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Slave không còn nút / lệnh **Call to Arms** (chỉ Villager, ở Town Centre). Call to Arms của Town Centre cũng bỏ qua Slave. GameTest `illagerFactionSlaveAndBuildings` kiểm Slave không có ability nào.
 - Về Potato Farm trong sandbox (log 618ddd2a): gỗ giảm đều (999600 → 999584) tức là có thợ đang trồng lại khoai (1 gỗ mỗi lần). Khoai cần ~91 s mỗi giai đoạn × 7 giai đoạn (~10 phút) mới chín nên chưa thấy thu hoạch.
 - Chưa chơi thử.
+
+## ron-core — GameTest `slaveReturnsFoodToStockpile` (Slave trả lương thực về Illager Stockpile)
+- Slave cầm 10 củ khoai, gọi `returnToClosestBuilding()`, đi tới Illager Stockpile đã xây và thả: `food > 0`.
+- Mục đích: kiểm tra khâu "trả tài nguyên" của Slave sau báo cáo Slave không trả đồ ở sandbox.

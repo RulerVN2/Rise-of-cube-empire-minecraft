@@ -872,4 +872,27 @@ public class RoceGameTests {
             });
         });
     }
+
+    /** Illager Slave carrying potatoes walks to a finished Illager Stockpile and the food reaches the player. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 400)
+    public static void slaveReturnsFoodToStockpile(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        String owner = "potato_return";
+        var res = new com.solegendary.reignofnether.resources.Resources(owner, 0, 0, 0);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var stock = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ILLAGER_STOCKPILE, h.absolutePos(new BlockPos(4, 0, 4)), owner);
+        var slave = (com.solegendary.reignofnether.unit.units.illagers.SlaveUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.SLAVE_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 0, 20)), owner);
+        h.assertTrue(slave != null, "Slave did not spawn");
+        for (int i = 0; i < 10; i++) slave.getItems().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTATO));
+        slave.getReturnResourcesGoal().returnToClosestBuilding();
+        h.assertTrue(slave.getReturnResourcesGoal().getBuildingTarget() != null, "no return target (stockpile built=" + stock.isBuilt + ")");
+        h.runAfterDelay(350, () -> {
+            h.assertTrue(res.food > 0, "food never delivered (food " + res.food + ", items " + slave.getItems() + ", at " + slave.blockPosition() + ", stockpile " + stock.centrePos + ")");
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+            forget(stock);
+            h.succeed();
+        });
+    }
 }
