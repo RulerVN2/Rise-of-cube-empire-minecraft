@@ -389,6 +389,8 @@ public class BuildingServerEvents {
                 break;
             }
         }
+        if (newBuilding != null && com.solegendary.reignofnether.roce.RoceHeroes.isHeroBuilding(newBuilding.getBuilding()))   // ROCE: Heroes are switched off
+            return null;
         if (newBuilding != null && !buildingExists && serverLevel != null) {
 
             // Handle special building (Iron Golem)

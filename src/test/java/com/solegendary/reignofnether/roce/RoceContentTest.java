@@ -319,6 +319,15 @@ public class RoceContentTest {
             assertTrue(lang.contains("\"" + k + "\""), "lang missing " + k);
     }
 
+    /** Heroes are switched off: flag false and the three gates in place. */
+    @Test
+    void heroesAreSwitchedOff() throws IOException {
+        assertTrue(read(JAVA.resolve("roce/RoceHeroes.java")).contains("ENABLED = false"), "heroes must stay disabled");
+        assertTrue(read(JAVA.resolve("building/buildings/placements/ProductionPlacement.java")).contains("RoceHeroes.isHeroProduction"), "production gate missing");
+        assertTrue(read(JAVA.resolve("building/BuildingServerEvents.java")).contains("RoceHeroes.isHeroBuilding"), "building gate missing");
+        assertTrue(read(JAVA.resolve("sandbox/SandboxServer.java")).contains("RoceHeroes.isHeroUnitType"), "sandbox gate missing");
+    }
+
     // ---------------- The Horde and Nether: only the old mod's lists ----------------
 
     @Test

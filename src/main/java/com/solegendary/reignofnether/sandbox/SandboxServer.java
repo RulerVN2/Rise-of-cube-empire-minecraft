@@ -70,7 +70,7 @@ public class SandboxServer {
 
         EntityType<? extends Mob> entityType = EntityRegistrar.getEntityType(unitName);
 
-        if (entityType != null) {
+        if (entityType != null && !com.solegendary.reignofnether.roce.RoceHeroes.isHeroUnitType(entityType)) {   // ROCE: Heroes are switched off
             Entity entity = UnitServerEvents.spawnMob(entityType, serverLevel, blockPos, playerName);
             if (entity instanceof Unit unit && (playerName.isEmpty() || playerName.equals("Enemy"))) {
                 unit.setAnchor(blockPos);

@@ -254,6 +254,8 @@ public class ProductionPlacement extends BuildingPlacement {
         if (getBuilding() instanceof ProductionBuilding pb && !pb.productions.get().contains(prodItem)) {
             return false;
         }
+        if (com.solegendary.reignofnether.roce.RoceHeroes.isHeroProduction(prodItem))   // ROCE: Heroes are switched off
+            return false;
 
         if (prodItem != null) {
             // only worry about checking affordability on serverside

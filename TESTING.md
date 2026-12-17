@@ -4439,3 +4439,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Bình rời xe ở tick 7 của clip `fire` (arm thả bình); clip `fire` chạy một lần đủ 1,5 giây (`Kind.ACID`), `travel` khi chạy. Model `acid_thrower` + icon `roce_acid_thrower.png` vẽ từ model. Portrait War Wagon / Acid Thrower: offset đoán (-10 / -10).
 - JUnit: model + icon + Blight Forge có Acid Thrower. GameTest `acidBottleCorrodesArmour`: địch giảm đúng 3 giáp sau hai bình (không cộng dồn), lính cùng phe không bị.
 - Chưa chơi thử: cỡ model (scale 0,8), vị trí bình rời tay, quỹ đạo tới đích, hạt xoáy trên đường bay, cân bằng (giá, sát thương), portrait HUD, hướng bình 3D (dùng item thuốc 2D thay bình 3D trong `Acid_Bottle.bbmodel`).
+
+## ron-core — Tắt Heroes tạm thời
+- `roce/RoceHeroes.ENABLED = false` (đổi thành `true` để bật lại). Heroes vốn đã không có trong menu xây của phe nào; cờ này chặn nốt các đường còn lại: (1) không xếp hàng huấn luyện được Royal Guard, Enchanter, Necromancer, Wretched Wraith, Piglin Merchant, Wildfire, Witherborn và các nút Revive (`ProductionPlacement.startProductionItem`, AI cũng đi qua đây); (2) không đặt được Shrine of Prosperity, Altar of Darkness, Infernal Portal (`BuildingServerEvents.placeBuilding`, kể cả lệnh); (3) không gọi được các hero từ menu Sandbox (`SandboxServer.spawnUnit`).
+- Không đụng tới save cũ: công trình hero đã có sẵn trong save vẫn tải, chỉ là không huấn luyện được thêm. Trứng spawn trong creative và lệnh `/summon` thô của Minecraft không bị chặn.
+- JUnit `heroesAreSwitchedOff`. Chưa chơi thử.
