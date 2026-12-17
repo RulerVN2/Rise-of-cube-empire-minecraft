@@ -712,4 +712,38 @@ public class RoceGameTests {
         } finally { forget(unfinished); }
         h.succeed();
     }
+
+    /** /rts-reset restores terrain: blocks changed after the match start go back, even if changed twice; blocks changed before start stay. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 300)
+    public static void terrainRestoresOnReset(GameTestHelper h) {
+        flat(h);
+        var lvl = h.getLevel();
+        var before = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+        var dug = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 2));
+        var built = h.absolutePos(new net.minecraft.core.BlockPos(4, 3, 2));
+        var twice = h.absolutePos(new net.minecraft.core.BlockPos(5, 2, 2));
+        com.solegendary.reignofnether.roce.MapRestore.clear();
+        lvl.setBlock(before, net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState(), 3);   // before the match: not recorded
+        var dugOrig = lvl.getBlockState(dug);
+        var twiceOrig = lvl.getBlockState(twice);
+        var builtOrig = lvl.getBlockState(built);
+        com.solegendary.reignofnether.roce.MapRestore.start();
+        lvl.setBlock(dug, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        lvl.setBlock(built, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+        lvl.setBlock(twice, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        lvl.setBlock(twice, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
+        h.assertTrue(com.solegendary.reignofnether.roce.MapRestore.recorded() == 3, "recorded " + com.solegendary.reignofnether.roce.MapRestore.recorded());
+        int n = com.solegendary.reignofnether.roce.MapRestore.beginRestore(lvl);
+        h.assertTrue(n == 3, "queued " + n);
+        lvl.setBlock(h.absolutePos(new net.minecraft.core.BlockPos(6, 2, 2)), net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState(), 3);   // after reset: not recorded
+        h.assertTrue(com.solegendary.reignofnether.roce.MapRestore.recorded() == 0 && !com.solegendary.reignofnether.roce.MapRestore.recording(), "kept recording after reset");
+        com.solegendary.reignofnether.roce.MapRestore.finishNow();
+        h.assertTrue(lvl.getBlockState(dug) == dugOrig, "dug block not restored");
+        h.assertTrue(lvl.getBlockState(built) == builtOrig, "built block not removed");
+        h.assertTrue(lvl.getBlockState(twice) == twiceOrig, "twice-changed block not back to the first state");
+        h.assertTrue(lvl.getBlockState(before).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK), "pre-match change was undone");
+        h.assertTrue(!com.solegendary.reignofnether.roce.MapRestore.restoring(), "still restoring");
+        com.solegendary.reignofnether.roce.MapRestore.clear();
+        h.succeed();
+    }
 }

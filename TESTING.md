@@ -4476,3 +4476,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Đơn vị mới đặt lại kiểu RoN (1–2 loại tài nguyên: cận chiến = thực, xạ thủ = thực + gỗ, phép / cưỡi = thực + vàng; công thành giữ thực = 0): Field Medic 50/0/50; Knight 150/0/120; Wizard 45/0/100; Boomhand Gunner 100/80/80; Swordman 70/20/0; Musketeer 70/80/0; Rocket Soldier 55/90/0; Villager Llama 100/40/0; Mounted Crossbowman 45/60/0; Camel Rider 140/0/75; Acid Thrower 45/0/55; Nordic Troops 90/50/0; War Bear 250/50/95; Raider 75/20/0; Chainhook Brute 100/35/0; Cave Spider 40/10/0; Stray Goat 60/20/0; Bonecrack Crawler 95/0/40; Flittermass Swarm 55/100/0; Phantom 20/0/30. Tổng giá mỗi đơn vị giữ gần như cũ.
 - Không đổi: Bombard Cannon, War Wagon, Mounted Catapult, Airship, Corpse Wagon, Lava Tank, Gilded Tusker, Gyrodyne (công thành / cơ giới, thực = 0), thợ, thú trung lập, các đơn vị Horde / Nether gốc RoN.
 - JUnit `villagerUnitCostsMatchTheBalanceTable` cập nhật theo bảng mới. Chưa chơi thử trong game.
+
+## ron-core — /rts-reset khôi phục địa hình (port `MapRestore` của mod cũ)
+- Từ lúc đếm ngược kết thúc (ván bắt đầu) mixin `LevelSetBlockMixin` ghi trạng thái GỐC của mọi khối bị đổi ở Overworld (lần đổi đầu tiên thắng). `/rts-reset` và `/rts-hard-reset` (trừ Sandbox / Scenario) dọn công trình xong thì trả các khối về, 20.000 khối mỗi tick; chat báo "Restoring terrain (N blocks)...". Ghi xuống đĩa (`roce_maprestore`) nên khởi động lại giữa ván vẫn khôi phục được. Tối đa 4 triệu khối.
+- Khôi phục: công trình (cả nền bị san), cây / quặng bị khai thác, hố do công thành, nước / dung nham chảy. Không khôi phục: nội dung rương (block entity), vật phẩm rơi, thực thể (đã có phần dọn của `resetRTS`).
+- Công trình sống sót sau reset (custom building tắt `shouldDestroyOnReset`) tự đếm lại khối (`initPlacedBlocks`).
+- GameTest `terrainRestoresOnReset`: khối đổi sau khi bắt đầu quay về; đổi 2 lần vẫn về trạng thái đầu; khối đổi trước ván và sau reset không bị đụng.
+- Chưa chơi thử trong game: reset sau một ván thật (công trình, đốn cây, công thành), ván lớn có lag hay không.

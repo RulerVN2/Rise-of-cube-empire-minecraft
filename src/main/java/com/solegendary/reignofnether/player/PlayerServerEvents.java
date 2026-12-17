@@ -1283,6 +1283,11 @@ public class PlayerServerEvents {
                 for (BuildingPlacement building : BuildingServerEvents.getBuildings())
                     building.ownerName = "";
 
+            if (!isSandboxOrScenario) {
+                int restored = com.solegendary.reignofnether.roce.MapRestore.beginRestore(serverLevel);
+                if (restored > 0)
+                    sendMessageToAllPlayers("server.reignofnether.terrain_restoring", true, restored);
+            }
             ResearchServerEvents.removeAllResearch();
             ResearchServerEvents.removeAllCheats();
             PlayerClientboundPacket.resetRTS(hardReset);

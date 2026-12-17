@@ -234,6 +234,7 @@ public class StartPosServerEvents {
                     PlayerServerEvents.sendMessageToAllPlayersNoNewlines("startpos.reignofnether.starting_game", false, secondsLeft);
                     SoundClientboundPacket.playSoundForAllPlayers(SoundAction.CHAT);
                 } else {
+                    com.solegendary.reignofnether.roce.MapRestore.start();   // record terrain edits so /rts-reset can restore them
                     PlayerServerEvents.sendMessageToAllPlayers("startpos.reignofnether.started_game", true);
                     SoundClientboundPacket.playSoundForAllPlayers(SoundAction.ALLY);
                     FogOfWarServerEvents.setStartingPlayers(startPoses.stream()

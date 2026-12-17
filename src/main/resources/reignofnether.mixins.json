@@ -21,6 +21,7 @@
         "ItemEntityMixin",
         "LeavesBlockMixin",
         "LevelChunkMixin",
+        "LevelSetBlockMixin",
         "LivingEntityMixin",
         "MixinNetworkFilters",
         "MixinNetworkManager",

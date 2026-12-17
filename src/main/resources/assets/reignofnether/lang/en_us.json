@@ -1530,6 +1530,7 @@
     "server.reignofnether.victory_alliance": "%s and their allies are victorious!",
     "server.reignofnether.match_reset": "Match has been reset!",
     "server.reignofnether.match_reset_hard": "Map has been hard reset!",
+    "server.reignofnether.terrain_restoring": "Restoring terrain (%s blocks)...",
     "server.reignofnether.sandbox_exited": "Sandbox mode disabled",
     "server.reignofnether.scenario_published": "Scenario map published!",
     "server.reignofnether.scenario_published_tooltip1": "You can now share this map with other people",
