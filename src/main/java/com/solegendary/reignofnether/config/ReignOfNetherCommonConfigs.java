@@ -296,26 +296,26 @@ public class ReignOfNetherCommonConfigs {
 
     public static class UnitCosts implements Costs {
         //Monsters
-        public static final ResourceCostConfigEntry CREEPER = ResourceCostConfigEntry.Unit(40,30,90, 35, 2, ResourceCosts.CREEPER, "Creeper Config");
+        public static final ResourceCostConfigEntry CREEPER = ResourceCostConfigEntry.Unit(40, 0, 120, 35, 2, ResourceCosts.CREEPER, "Creeper Config");
         public static final ResourceCostConfigEntry BAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.BAT, "Bat Config");
-        public static final ResourceCostConfigEntry ZOMBIE = ResourceCostConfigEntry.Unit(55,10,10, 18, 1, ResourceCosts.ZOMBIE, "Zombie Config");
+        public static final ResourceCostConfigEntry ZOMBIE = ResourceCostConfigEntry.Unit(75, 0, 0, 18, 1, ResourceCosts.ZOMBIE, "Zombie Config");
         public static final ResourceCostConfigEntry ZOMBIE_VILLAGER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.ZOMBIE_VILLAGER, "Zombie Villager Config");
-        public static final ResourceCostConfigEntry SKELETON = ResourceCostConfigEntry.Unit(45,35,15,18,1, ResourceCosts.SKELETON, "Skeleton Config");
-        public static final ResourceCostConfigEntry STRAY = ResourceCostConfigEntry.Unit(45,35,15,18,1, ResourceCosts.STRAY, "Stray Config");
-        public static final ResourceCostConfigEntry BOGGED = ResourceCostConfigEntry.Unit(45,35,15,18,1, ResourceCosts.BOGGED, "Bogged Config");
-        public static final ResourceCostConfigEntry SKELETON_VANGUARD = ResourceCostConfigEntry.Unit(80,55,40,35,3, ResourceCosts.SKELETON_VANGUARD, "Skeleton Vanguard Config");
-        public static final ResourceCostConfigEntry HUSK = ResourceCostConfigEntry.Unit(55,10,10,18,1, ResourceCosts.HUSK, "Husk Config");
-        public static final ResourceCostConfigEntry DROWNED = ResourceCostConfigEntry.Unit(55,10,10,18,1, ResourceCosts.DROWNED, "Drowned Config");
+        public static final ResourceCostConfigEntry SKELETON = ResourceCostConfigEntry.Unit(50,45,0,18,1, ResourceCosts.SKELETON, "Skeleton Config");
+        public static final ResourceCostConfigEntry STRAY = ResourceCostConfigEntry.Unit(50,45,0,18,1, ResourceCosts.STRAY, "Stray Config");
+        public static final ResourceCostConfigEntry BOGGED = ResourceCostConfigEntry.Unit(50,45,0,18,1, ResourceCosts.BOGGED, "Bogged Config");
+        public static final ResourceCostConfigEntry SKELETON_VANGUARD = ResourceCostConfigEntry.Unit(100,75,0,35,3, ResourceCosts.SKELETON_VANGUARD, "Skeleton Vanguard Config");
+        public static final ResourceCostConfigEntry HUSK = ResourceCostConfigEntry.Unit(75,0,0,18,1, ResourceCosts.HUSK, "Husk Config");
+        public static final ResourceCostConfigEntry DROWNED = ResourceCostConfigEntry.Unit(75,0,0,18,1, ResourceCosts.DROWNED, "Drowned Config");
         public static final ResourceCostConfigEntry SPIDER = ResourceCostConfigEntry.Unit(80,20,20,25,2, ResourceCosts.SPIDER, "Spider Config");
         public static final ResourceCostConfigEntry POISON_SPIDER = ResourceCostConfigEntry.Unit(80,20,20,25,2, ResourceCosts.POISON_SPIDER, "Poison Spider Config");
-        public static final ResourceCostConfigEntry WRAITH = ResourceCostConfigEntry.Unit(60,25,60,30,2, ResourceCosts.WRAITH, "Wraith Config");
+        public static final ResourceCostConfigEntry WRAITH = ResourceCostConfigEntry.Unit(70,0,70,30,2, ResourceCosts.WRAITH, "Wraith Config");
         public static final ResourceCostConfigEntry SLIME = ResourceCostConfigEntry.Unit(40,40,40,25,2, ResourceCosts.SLIME, "Slime Config");
         public static final ResourceCostConfigEntry WARDEN = ResourceCostConfigEntry.Unit(275,0,125,50,5, ResourceCosts.WARDEN, "Warden Config");
         public static final ResourceCostConfigEntry NECROMANCER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.NECROMANCER, "Necromancer Config");
         public static final ResourceCostConfigEntry WRETCHED_WRAITH = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.WRETCHED_WRAITH, "Wretched Wraith Config");
 
         public static final ResourceCostConfigEntry ZOMBIE_PIGLIN = ResourceCostConfigEntry.Unit(75,0,0,18,1, ResourceCosts.ZOMBIE_PIGLIN, "Zombie Piglin Config");
-        public static final ResourceCostConfigEntry ZOGLIN = ResourceCostConfigEntry.Unit(80,20,40,25,2, ResourceCosts.ZOGLIN, "Zoglin Config");
+        public static final ResourceCostConfigEntry ZOGLIN = ResourceCostConfigEntry.Unit(100,0,40,25,2, ResourceCosts.ZOGLIN, "Zoglin Config");
         
         // VillagersFaction
         public static final ResourceCostConfigEntry VILLAGER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.VILLAGER, "Villager Config");
@@ -360,15 +360,15 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ENCHANTER = ResourceCostConfigEntry.Unit(0,0,0,30, 5, ResourceCosts.ENCHANTER, "Enchanter Config");
 
         // Piglins
-        public static final ResourceCostConfigEntry GRUNT = ResourceCostConfigEntry.Unit(40,5,5,15,1, ResourceCosts.GRUNT, "Grunt Config");
+        public static final ResourceCostConfigEntry GRUNT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.GRUNT, "Grunt Config");
         public static final ResourceCostConfigEntry STRIDER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.STRIDER, "Strider Config");
         public static final ResourceCostConfigEntry BABY_HOGLIN = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.BABY_HOGLIN, "Baby Hoglin Config");
-        public static final ResourceCostConfigEntry BRUTE = ResourceCostConfigEntry.Unit(80,25,15,25,2, ResourceCosts.BRUTE, "Brute Config");
-        public static final ResourceCostConfigEntry HEADHUNTER = ResourceCostConfigEntry.Unit(70,50,30,25,2, ResourceCosts.HEADHUNTER, "Headhunter Config");
+        public static final ResourceCostConfigEntry BRUTE = ResourceCostConfigEntry.Unit(120,0,0,25,2, ResourceCosts.BRUTE, "Brute Config");
+        public static final ResourceCostConfigEntry HEADHUNTER = ResourceCostConfigEntry.Unit(90,60,0,25,2, ResourceCosts.HEADHUNTER, "Headhunter Config");
         public static final ResourceCostConfigEntry MARAUDER = ResourceCostConfigEntry.Unit(175,75,75,40,4, ResourceCosts.MARAUDER, "Marauder Config");
-        public static final ResourceCostConfigEntry HOGLIN = ResourceCostConfigEntry.Unit(100,40,70,35,3, ResourceCosts.HOGLIN, "Hoglin Config");
+        public static final ResourceCostConfigEntry HOGLIN = ResourceCostConfigEntry.Unit(140,0,70,35,3, ResourceCosts.HOGLIN, "Hoglin Config");
         public static final ResourceCostConfigEntry BLAZE = ResourceCostConfigEntry.Unit(40,40,100,30,2, ResourceCosts.BLAZE, "Blaze Config");
-        public static final ResourceCostConfigEntry WITHER_SKELETON = ResourceCostConfigEntry.Unit(140,60,125,40,4, ResourceCosts.WITHER_SKELETON, "Wither Skeleton Config");
+        public static final ResourceCostConfigEntry WITHER_SKELETON = ResourceCostConfigEntry.Unit(200,0,125,40,4, ResourceCosts.WITHER_SKELETON, "Wither Skeleton Config");
         public static final ResourceCostConfigEntry GHAST = ResourceCostConfigEntry.Unit(100,100,250,60,6, ResourceCosts.GHAST, "Ghast Config");
         public static final ResourceCostConfigEntry GYRODYNE = ResourceCostConfigEntry.Unit(0,60,95,36,3, ResourceCosts.GYRODYNE, "Gyrodyne Config");
         public static final ResourceCostConfigEntry MAGMA_CUBE = ResourceCostConfigEntry.Unit(40,40,40,25,2, ResourceCosts.MAGMA_CUBE, "Magma Cube Config");

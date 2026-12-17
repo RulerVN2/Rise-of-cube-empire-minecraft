@@ -4466,8 +4466,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Kiểm tra: tooltip nút huấn luyện dùng `ResourceCosts.getFormattedCost(<giá tĩnh>)` nên **không đổi** khi xây War Depot (đúng như mình đã ghi). Sửa tập trung, không đụng 82 file Prod: `ResourceCosts.getFormattedCost` / `getFormattedPopAndTime` (chỉ chạy phía client) đổi giá tĩnh thành giá thật của người chơi cục bộ qua `RoceClientCost.forDisplay` → `RoceTech.adjustCost` (tìm item bằng `ProductionItems.byDefaultCost`). Nhờ vậy Light Packs và Rapid Training (thời gian) cũng hiện đúng.
 - Chưa chơi thử: tooltip các nút Nether sau khi xây / phá War Depot (tooltip chỉ dựng một lần lúc tạo công trình / nạp lại tài nguyên, nên thêm `ProductionPlacement.tick` so `RoceTech.costSignature` mỗi 10 tick và dựng lại nút khi giảm giá đổi: cập nhật trong ≤ 0,5 giây); các tooltip công trình, nghiên cứu không bị ảnh hưởng.
 
-## ron-core — Cân bằng giá 3 tài nguyên + sửa Potato Farm (Illager)
-- Potato Farm (Illager): 4 ô ở góc trong ruộng là slab acacia (nhầm sang gỗ) → đổi thành **nước**, thêm **lá sen** (`lily_pad`) phía trên. Sửa cả 2 bản `.nbt` (assets + data). Chỉ đổi 4 khối này.
-- Giá (thực/gỗ/quặng, tổng giữ gần như cũ, không còn đơn vị chiến đấu thường chỉ 1–2 loại): The Horde: Zombie / Husk / Drowned 75→55/10/10; Skeleton / Stray / Bogged 50/45/0→45/35/15; Skeleton Vanguard 100/75/0→80/55/40; Creeper 40/0/120→40/30/90; Wraith 70/0/70→60/25/60; Zoglin 100/0/40→80/20/40. Nether: Grunt 50→40/5/5; Brute 120→80/25/15; Headhunter 90/60/0→70/50/30; Hoglin 140/0/70→100/40/70; Wither Skeleton 200/0/125→140/60/125.
-- Giữ nguyên: máy bắn đá / xe công thành (thực = 0, đúng mẫu thiết kế), thú trung lập, thợ, Militia, Warden, Heroes (đang tắt).
-- Chưa chơi thử trong game; cần CI xanh (Build + GameTest, War Depot vẫn dùng giá mặc định nên tự khớp).
+## ron-core — Kiểm tra cân bằng 3 tài nguyên + sửa Potato Farm (Illager)
+- Potato Farm (Illager): 4 ô góc trong ruộng là slab acacia (nhầm sang gỗ) → đổi thành **nước**, thêm **lá sen** phía trên. Sửa cả 2 bản `.nbt` (assets + data).
+- Cân bằng giá: "cân bằng" nghĩa là cả phe dùng đủ 3 tài nguyên (không bắt từng lính có đủ 3 giá, theo RoN). Tỉ lệ thực/gỗ/quặng theo phe: Villager 26/29/45, Illager 26/35/39, The Horde 43/25/32, Nether 48/17/35 → cả 4 phe đều dùng đủ 3 loại nên **không đổi giá nào** (đã hoàn lại bản chỉnh sai trước đó).
+- Chưa chơi thử trong game.
