@@ -52,6 +52,17 @@ public final class RoceMounts {
     /** Called every tick of the rider: keeps a camel from sitting down (it would stop moving). */
     public static void keepUp(Mob rider) {
         if (rider.getVehicle() instanceof Camel c && c.isCamelSitting()) c.standUpInstantly();
+        // the mount never panics (vanilla PanicGoal / camel brain: hurt-by, fire, freezing) - it only carries its rider
+        if (rider.getVehicle() instanceof AbstractHorse m && m.getPersistentData().getBoolean(TAG)) {
+            if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
+            if (m.isOnFire()) m.clearFire();
+            if (m.getTicksFrozen() > 0) m.setTicksFrozen(0);
+            if (m instanceof Camel c) {
+                c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY);
+                c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
+                c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET);
+            }
+        }
     }
 
     public static void dismiss(Mob rider) {

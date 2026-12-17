@@ -4505,3 +4505,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — GameTest `slaveReturnsFoodToStockpile` (Slave trả lương thực về Illager Stockpile)
 - Slave cầm 10 củ khoai, gọi `returnToClosestBuilding()`, đi tới Illager Stockpile đã xây và thả: `food > 0`.
 - Mục đích: kiểm tra khâu "trả tài nguyên" của Slave sau báo cáo Slave không trả đồ ở sandbox.
+
+## ron-core — Camel Rider (Illager) không còn "hoảng"
+- `RoceMounts.keepUp` mỗi tick xóa `lastHurtByMob`, lửa, đóng băng và ký ức HURT_BY/AVOID_TARGET của con lạc đà/ngựa mount, để PanicGoal / brain của vanilla không kích hoạt.
+- Chưa kiểm tra trong game (log không có dòng nào về nguyên nhân); cần chơi thử.
