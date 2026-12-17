@@ -213,7 +213,7 @@ public class RoceContentTest {
                 assertTrue(java.nio.file.Files.exists(tex.resolve("entities/roce/oath_" + u + c + ".png")), "missing oath_" + u + c);
             }
         for (String n : new String[]{"swordman", "musketeer", "knight", "field_medic", "wizard", "boomhand_gunner", "rocket_soldier", "slave",
-                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne"})
+                "nordic_troops", "mounted_crossbowman", "war_bear", "cannon", "mounted_catapult", "airship", "gyrodyne", "war_wagon"})
             assertTrue(java.nio.file.Files.exists(tex.resolve("mobheads/roce_" + n + ".png")), "missing icon roce_" + n);
     }
 
@@ -301,8 +301,22 @@ public class RoceContentTest {
     @Test
     void illagerSpecialUnitsAreTrainedInTheirOldBuildings() throws IOException {
         assertTrue(illagerProductions("BeastPen").containsAll(List.of("MOUNTED_CROSSBOWMAN", "CAMEL_RIDER")));
-        assertTrue(illagerProductions("SiegeCamp").containsAll(List.of("MOUNTED_CATAPULT", "AIRSHIP")));
+        assertTrue(illagerProductions("SiegeCamp").containsAll(List.of("MOUNTED_CATAPULT", "AIRSHIP", "WAR_WAGON")));
         assertTrue(illagerProductions("WoodlandMansion").containsAll(List.of("NORDIC_TROOPS", "RAVAGER", "WAR_BEAR")));
+    }
+
+    /** War Wagon (Illager, Siege Camp) deploys into the Mini War Camp: the camp is not in the build menu, trains the War Camp infantry and has the structure + abilities. */
+    @Test
+    void warWagonAndMiniWarCampAreWiredUp() throws IOException {
+        assertTrue(!read(JAVA.resolve("faction/Factions.java")).contains("MINI_WAR_CAMP"), "Mini War Camp must not be in the build menu");
+        assertTrue(illagerProductions("MiniWarCamp").equals(List.of("RAIDER", "VINDICATOR", "PILLAGER")), "Mini War Camp trains " + illagerProductions("MiniWarCamp"));
+        for (String r : new String[]{"assets", "data"})
+            assertTrue(Files.exists(RES.resolve(r + "/reignofnether/structures/roce_mini_war_camp_nomad.nbt")), "no Mini War Camp structure in " + r);
+        assertTrue(read(JAVA.resolve("building/BuildingSaveData.java")).contains("MiniWarCamp.buildingName"), "Mini War Camp is not in BuildingSaveData");
+        String lang = read(RES.resolve("assets/reignofnether/lang/en_us.json"));
+        for (String k : new String[]{"entity.reignofnether.war_wagon_unit", "buildings.reignofnether.mini_war_camp", "abilities.reignofnether.deploy_war_wagon",
+                "abilities.reignofnether.pack_up_war_camp", "abilities.reignofnether.war_wagon.queue_busy"})
+            assertTrue(lang.contains("\"" + k + "\""), "lang missing " + k);
     }
 
     // ---------------- The Horde and Nether: only the old mod's lists ----------------
@@ -362,7 +376,7 @@ public class RoceContentTest {
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }

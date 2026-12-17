@@ -687,6 +687,21 @@ public class BuildingPlacement {
         }
     }
 
+    /** ROCE (War Wagon pack-up): take the building down without explosions, drops, defeat checks or bounty. The caller removes it from the building list. */
+    public void removeSilently(ServerLevel serverLevel) {
+        this.forceChunk(false);
+        blockPlaceQueue.clear();
+        for (BuildingBlock block : blocks)
+            if (!serverLevel.getBlockState(block.getBlockPos()).isAir() && block.isPlaced(serverLevel))
+                serverLevel.setBlock(block.getBlockPos(), Blocks.AIR.defaultBlockState(), 18);   // 2 = send to clients, 16 = no neighbour reactions
+        for (BuildingBlock block : scaffoldBlocks)
+            if (serverLevel.getBlockState(block.getBlockPos()).getBlock() == Blocks.SCAFFOLDING)
+                serverLevel.setBlock(block.getBlockPos(), Blocks.AIR.defaultBlockState(), 18);
+        if (targetStand != null)
+            targetStand.discard();
+        placedBlockPosSet.clear();
+    }
+
     // destroy all remaining blocks in a final big explosion
     // only explode a fraction of the blocks to avoid lag and sound spikes
     public void destroy(ServerLevel serverLevel) {

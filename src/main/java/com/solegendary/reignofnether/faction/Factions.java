@@ -129,6 +129,7 @@ public class Factions {
 		registerEntity(ILLAGERS, EntityRegistrar.NORDIC_TROOPS_UNIT.get(), ProductionItems.NORDIC_TROOPS);
 		registerEntity(ILLAGERS, EntityRegistrar.AIRSHIP_UNIT.get(), ProductionItems.AIRSHIP);
 		registerEntity(ILLAGERS, EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), ProductionItems.MOUNTED_CATAPULT);
+		registerEntity(ILLAGERS, EntityRegistrar.WAR_WAGON_UNIT.get(), ProductionItems.WAR_WAGON);
 		registerEntity(ILLAGERS, EntityRegistrar.CAMEL_RIDER_UNIT.get(), ProductionItems.CAMEL_RIDER);
 		registerEntity(ILLAGERS, EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), ProductionItems.MOUNTED_CROSSBOWMAN);
 

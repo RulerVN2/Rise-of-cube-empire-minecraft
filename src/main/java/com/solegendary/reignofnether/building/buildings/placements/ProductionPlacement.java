@@ -141,7 +141,7 @@ public class ProductionPlacement extends BuildingPlacement {
     private static final java.util.Set<String> ROCE_OUTDOOR_UNITS = java.util.Set.of(
             "swordman_unit", "ashigaru_unit", "knight_unit", "field_medic_unit", "rocket_soldier_unit", "wizard_unit", "boomhand_gunner_unit",
             "bombard_cannon_unit", "gyrodyne_unit", "slave_unit", "mounted_crossbowman_unit", "camel_rider_unit", "nordic_troops_unit",
-            "war_bear_unit", "mounted_catapult_unit", "airship_unit", "zombie_brute_unit", "cave_spider_unit", "stray_goat_unit",
+            "war_bear_unit", "mounted_catapult_unit", "war_wagon_unit", "airship_unit", "zombie_brute_unit", "cave_spider_unit", "stray_goat_unit",
             "bonecrack_crawler_unit", "flittermass_swarm_unit", "corpse_wagon_unit", "phantom_unit", "gilded_tusker_unit", "lava_tank_unit");
 
     private static boolean isRoceOutdoorUnit(EntityType<?> type) {

@@ -300,6 +300,8 @@ public class UnitServerEvents {
                 } else if (building.getBuilding() instanceof IronGolemBuilding) {
                     currentPopulation += ResourceCosts.IRON_GOLEM.population;
                 }
+                if (building.getBuilding() instanceof com.solegendary.reignofnether.building.buildings.illagers.MiniWarCamp)
+                    currentPopulation += ResourceCosts.WAR_WAGON.population;   // a deployed War Wagon keeps its population
             }
         return currentPopulation;
     }

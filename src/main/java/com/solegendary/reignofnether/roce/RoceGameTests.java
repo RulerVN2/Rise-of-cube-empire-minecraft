@@ -494,4 +494,39 @@ public class RoceGameTests {
         } finally { forget(brew); }
         h.succeed();
     }
+
+    /** War Wagon (Illager) -> Mini War Camp -> pack up -> War Wagon -> deploy again: the camp builds itself in about 4 s, keeps the wagon's population,
+     *  is removed without leftovers, and pack-up is refused while something is in production. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
+    public static void warWagonDeploysAndPacksUp(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        String owner = "wagon_test";
+        BlockPos spot = h.absolutePos(new BlockPos(12, 0, 12));
+        var wagon = (com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit) UnitServerEvents.spawnMob(EntityRegistrar.WAR_WAGON_UNIT.get(), lv, spot, owner);
+        h.assertTrue(wagon != null, "War Wagon did not spawn");
+        var camp = WarWagon.deploy(wagon);
+        h.assertTrue(camp != null, "deploy refused on flat ground");
+        h.assertTrue(!wagon.isAlive(), "wagon still alive after deploy");
+        h.assertTrue(camp.getBuilding() instanceof com.solegendary.reignofnether.building.buildings.illagers.MiniWarCamp, "wrong building " + camp.getBuilding().name);
+        h.runAfterDelay(140, () -> {
+            h.assertTrue(camp.isBuilt, "camp not built after 7 s (placed " + camp.getBlocksPlaced() + "/" + camp.getBlocks().size() + ")");
+            int pop = UnitServerEvents.getCurrentPopulation(owner);
+            h.assertTrue(pop == com.solegendary.reignofnether.resources.ResourceCosts.WAR_WAGON.population, "population while deployed " + pop);
+            WarWagon.requestPack(camp);
+            h.assertTrue(WarWagon.isPacking(camp), "pack-up did not start");
+            h.runAfterDelay(WarWagon.PACK_TICKS + 20, () -> {
+                h.assertTrue(!com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().contains(camp), "camp still registered after pack-up");
+                var wagons = lv.getEntitiesOfClass(com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit.class, new net.minecraft.world.phys.AABB(spot).inflate(6));
+                h.assertTrue(wagons.size() == 1, "expected one wagon after pack-up, found " + wagons.size());
+                int left = 0;
+                for (var b : camp.getBlocks()) if (!lv.getBlockState(b.getBlockPos()).isAir()) left++;
+                h.assertTrue(left == 0, left + " camp blocks left after pack-up");
+                h.assertTrue(UnitServerEvents.getCurrentPopulation(owner) == com.solegendary.reignofnether.resources.ResourceCosts.WAR_WAGON.population, "population after pack-up");
+                var again = WarWagon.deploy(wagons.get(0));
+                h.assertTrue(again != null, "second deploy refused");
+                h.succeed();
+            });
+        });
+    }
 }

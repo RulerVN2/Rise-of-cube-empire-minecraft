@@ -49,6 +49,8 @@ public abstract class RoceVillagerSoldier extends MilitiaUnit {
     public abstract ResourceCost getCost();
     /** true: also attacks buildings from range (explosive shots), like RoN's Ghast and mounted Pillager. */
     protected boolean canShellBuildings() { return false; }
+    /** false: a non-combat unit (War Wagon) gets no attack or target goals. */
+    protected boolean armed() { return true; }
 
     /** Attributes shared by every ROCE soldier; each unit passes its own numbers. */
     public static AttributeSupplier.Builder roceAttributes(float hp, float speed, float damage, float aps, float range,
@@ -104,14 +106,16 @@ public abstract class RoceVillagerSoldier extends MilitiaUnit {
             this.roceBuildingGoal = new RangedAttackBuildingGoal<>(this, this.rangedAttackGoal);
         this.goalSelector.addGoal(2, usePortalGoal);
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, ranged() ? rangedAttackGoal : attackGoal);
-        if (ranged()) {
-            if (roceBuildingGoal != null) this.goalSelector.addGoal(2, roceBuildingGoal);
-        } else {
-            this.goalSelector.addGoal(2, attackBuildingGoal);
+        if (armed()) {
+            this.goalSelector.addGoal(2, ranged() ? rangedAttackGoal : attackGoal);
+            if (ranged()) {
+                if (roceBuildingGoal != null) this.goalSelector.addGoal(2, roceBuildingGoal);
+            } else {
+                this.goalSelector.addGoal(2, attackBuildingGoal);
+            }
         }
         this.goalSelector.addGoal(2, garrisonGoal);
-        this.targetSelector.addGoal(2, targetGoal);
+        if (armed()) this.targetSelector.addGoal(2, targetGoal);
         this.goalSelector.addGoal(3, moveGoal);
         this.goalSelector.addGoal(4, new RandomLookAroundUnitGoal(this));
     }

@@ -47,6 +47,7 @@ public class ResourceCosts {
     public static final ResourceCost NORDIC_TROOPS = new ResourceCost(ID, "NORDIC_TROOPS");
     public static final ResourceCost AIRSHIP = new ResourceCost(ID, "AIRSHIP");
     public static final ResourceCost MOUNTED_CATAPULT = new ResourceCost(ID, "MOUNTED_CATAPULT");
+    public static final ResourceCost WAR_WAGON = new ResourceCost(ID, "WAR_WAGON");
     public static final ResourceCost CAMEL_RIDER = new ResourceCost(ID, "CAMEL_RIDER");
     public static final ResourceCost MOUNTED_CROSSBOWMAN = new ResourceCost(ID, "MOUNTED_CROSSBOWMAN");
     public static final ResourceCost BOOMHAND_GUNNER = new ResourceCost(ID, "BOOMHAND_GUNNER");
@@ -354,6 +355,7 @@ public class ResourceCosts {
         NORDIC_TROOPS.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NORDIC_TROOPS);
         AIRSHIP.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.AIRSHIP);
         MOUNTED_CATAPULT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MOUNTED_CATAPULT);
+        WAR_WAGON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WAR_WAGON);
         CAMEL_RIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CAMEL_RIDER);
         MOUNTED_CROSSBOWMAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MOUNTED_CROSSBOWMAN);
         BOOMHAND_GUNNER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOOMHAND_GUNNER);

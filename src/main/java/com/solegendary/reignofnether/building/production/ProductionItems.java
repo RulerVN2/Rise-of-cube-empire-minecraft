@@ -44,6 +44,7 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.illagers.WarBearProd WAR_BEAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear"), new com.solegendary.reignofnether.unit.units.illagers.WarBearProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd NORDIC_TROOPS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nordic_troops"), new com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.AirshipProd AIRSHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "airship"), new com.solegendary.reignofnether.unit.units.illagers.AirshipProd());
+    public static final com.solegendary.reignofnether.unit.units.illagers.WarWagonProd WAR_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_wagon"), new com.solegendary.reignofnether.unit.units.illagers.WarWagonProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd MOUNTED_CATAPULT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_catapult"), new com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd CAMEL_RIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "camel_rider"), new com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd MOUNTED_CROSSBOWMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_crossbowman"), new com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd());
@@ -236,6 +237,7 @@ public class ProductionItems {
         NORDIC_TROOPS,
         AIRSHIP,
         MOUNTED_CATAPULT,
+        WAR_WAGON,
         CAMEL_RIDER,
         MOUNTED_CROSSBOWMAN,
         BOOMHAND_GUNNER,

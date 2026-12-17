@@ -68,6 +68,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.WAR_BEAR_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.WarBearUnit.createAttributes().build());
         evt.put(EntityRegistrar.NORDIC_TROOPS_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.NordicTroopsUnit.createAttributes().build());
         evt.put(EntityRegistrar.AIRSHIP_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.AirshipUnit.createAttributes().build());
+        evt.put(EntityRegistrar.WAR_WAGON_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit.createAttributes().build());
         evt.put(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit.createAttributes().build());
         evt.put(EntityRegistrar.CAMEL_RIDER_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit.createAttributes().build());
         evt.put(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit.createAttributes().build());

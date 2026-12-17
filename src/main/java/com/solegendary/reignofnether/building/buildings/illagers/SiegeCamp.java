@@ -43,6 +43,7 @@ public class SiegeCamp extends ProductionBuilding {
         this.productions.add(ProductionItems.RESEARCH_ROCE_FIRE_POTS, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.RESEARCH_ROCE_HEAVY_STONES, Keybindings.abilitySlot4);
         this.productions.add(ProductionItems.RESEARCH_ROCE_IRON_BINDINGS, Keybindings.abilitySlot5);
+        this.productions.add(ProductionItems.WAR_WAGON, Keybindings.abilitySlot6);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

@@ -56,6 +56,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.NORDIC_TROOPS.define(BUILDER);
         UnitCosts.AIRSHIP.define(BUILDER);
         UnitCosts.MOUNTED_CATAPULT.define(BUILDER);
+        UnitCosts.WAR_WAGON.define(BUILDER);
         UnitCosts.CAMEL_RIDER.define(BUILDER);
         UnitCosts.MOUNTED_CROSSBOWMAN.define(BUILDER);
         UnitCosts.BOOMHAND_GUNNER.define(BUILDER);
@@ -329,6 +330,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(35,60,50,35,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
         public static final ResourceCostConfigEntry MOUNTED_CROSSBOWMAN = ResourceCostConfigEntry.Unit(30,30,45,28,3, ResourceCosts.MOUNTED_CROSSBOWMAN, "Mounted Crossbowman Config");
         public static final ResourceCostConfigEntry CAMEL_RIDER = ResourceCostConfigEntry.Unit(75,60,80,47,3, ResourceCosts.CAMEL_RIDER, "Camel Rider Config");
+        public static final ResourceCostConfigEntry WAR_WAGON = ResourceCostConfigEntry.Unit(0,160,90,45,4, ResourceCosts.WAR_WAGON, "War Wagon Config");
         public static final ResourceCostConfigEntry MOUNTED_CATAPULT = ResourceCostConfigEntry.Unit(0,50,95,35,3, ResourceCosts.MOUNTED_CATAPULT, "Mounted Catapult Config");
         public static final ResourceCostConfigEntry AIRSHIP = ResourceCostConfigEntry.Unit(0,110,120,49,4, ResourceCosts.AIRSHIP, "Airship Config");
         public static final ResourceCostConfigEntry NORDIC_TROOPS = ResourceCostConfigEntry.Unit(45,45,50,34,3, ResourceCosts.NORDIC_TROOPS, "Nordic Troops Config");

@@ -88,6 +88,8 @@ public enum UnitAction {
     MILITIA_USE_SWORD,
     MILITIA_USE_BOW,
     ASSIGN_WORKER,
+    DEPLOY_WAR_WAGON,   // ROCE (Illager): War Wagon -> Mini War Camp
+    PACK_UP_WAR_CAMP,   // ROCE (Illager): Mini War Camp -> War Wagon
 
     // hero abilities
     BLOOD_MOON,

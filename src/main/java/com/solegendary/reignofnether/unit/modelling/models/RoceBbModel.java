@@ -165,7 +165,8 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (e.isAggressive()) play("aim", (ageInTicks / 20.0F) % len("aim"));
             else play("loaded_idle", (ageInTicks / 20.0F) % len("loaded_idle"));
         } else if (kind == Kind.WAGON) {         // old mod Grave Hauler (Corpse Wagon): fire / roll / idle clips of the bbmodel
-            if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
+            if (limbSwingAmount > 0.05F && clips.containsKey("travel")) play("travel", limbSwing / 12.0F * len("travel"));   // War Wagon
+            else if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("roll")) play("roll", limbSwing / 12.0F * len("roll"));
             else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.GYRO) {          // Steam Gyro: the rotor ("propeller", pivot above the cabin) spins about the vertical axis

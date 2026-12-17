@@ -199,6 +199,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_catapult_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit>> WAR_WAGON_UNIT = ENTITIES.register("war_wagon_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit::new, MobCategory.CREATURE)
+                    .sized(2.0F, 2.2F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_wagon_unit").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.AirshipUnit>> AIRSHIP_UNIT = ENTITIES.register("airship_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.AirshipUnit::new, MobCategory.CREATURE)
                     .sized(2.2F, 2.0F)
@@ -722,6 +728,7 @@ public class EntityRegistrar {
             case com.solegendary.reignofnether.unit.units.illagers.NordicTroopsProd.itemName -> EntityRegistrar.NORDIC_TROOPS_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.AirshipProd.itemName -> EntityRegistrar.AIRSHIP_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.MountedCatapultProd.itemName -> EntityRegistrar.MOUNTED_CATAPULT_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.illagers.WarWagonProd.itemName -> EntityRegistrar.WAR_WAGON_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.CamelRiderProd.itemName -> EntityRegistrar.CAMEL_RIDER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd.itemName -> EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get();
             case BoomhandGunnerProd.itemName -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get();
