@@ -842,6 +842,12 @@ public class RoceGameTests {
                 com.solegendary.reignofnether.building.Buildings.POTATO_FARM, h.absolutePos(new BlockPos(4, 0, 4)), owner);
         for (var bb : farm.getBlocks()) lv.setBlock(bb.getBlockPos(), bb.getBlockState(), 2);
         farm.initPlacedBlocks();
+        // the block list must contain the crop level (workers search it for ripe crops): this was missing in the Potato Farm schematic
+        for (var b : farm.getBlocks()) {
+            if (lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND))
+                h.assertTrue(farm.getBlocks().stream().anyMatch(o -> o.getBlockPos().equals(b.getBlockPos().above())),
+                        "Potato Farm block list has no crop-level block above " + b.getBlockPos());
+        }
         var slave = (com.solegendary.reignofnether.unit.units.illagers.SlaveUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.SLAVE_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), owner);
         h.assertTrue(slave != null, "Slave did not spawn");

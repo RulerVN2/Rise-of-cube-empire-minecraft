@@ -4520,3 +4520,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Nordic Troops (Illager): mỗi 20 s lao sẵn sàng (cờ đồng bộ `JAVELIN_READY`): giơ tay phải thẳng lên (tư thế Drowned cầm đinh ba), cầm lao thay kiếm, giơ 10 tick rồi ném mục tiêu cách 2.5 đến 16 block thấy được; sau khi ném cất lao, cầm kiếm lại. Lao là thực thể `ThrownJavelin` (cùng luật mũi tên, sát thương 6 qua tag `roce_javelin`) vẽ bằng model `fjord_nordic_javelin`.
 - Mounts (Camel Rider, kỵ binh khác): gỡ hết goal của vanilla (PanicGoal, đi lang thang) và hành vi não lạc đà mỗi tick, vì người cưỡi tự điều khiển. Chưa thử trong game.
 - Raider: chưa có cơ chế riêng nào trong mod cũ ngoài giáo và đuốc (chỉ hình ảnh, đã port).
+
+## ron-core — NGUYÊN NHÂN Slave không thu hoạch Potato Farm (đã sửa)
+- Thợ tìm cây chín bằng cách duyệt danh sách khối của farm. Schematic Potato Farm (từ mod cũ) không có khối air ở tầng cây (y+1) nên danh sách chỉ có farmland: Slave chỉ trồng lại (trừ gỗ) mà không bao giờ thấy củ chín. Wheat Farm có 44 khối air nên không bị.
+- Sửa ở `FarmPlacement` (mọi farm): thêm khối air ở tầng cây nếu danh sách chưa có. Không sửa schematic. Áp dụng cả công trình đã lưu khi nạp lại.
+- GameTest `slaveWorksPotatoFarm` kiểm tra thêm danh sách khối có tầng cây.

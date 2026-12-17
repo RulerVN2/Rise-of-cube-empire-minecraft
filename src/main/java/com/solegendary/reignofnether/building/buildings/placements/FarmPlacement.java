@@ -62,10 +62,15 @@ public class FarmPlacement extends BuildingPlacement {
     public FarmPlacement(Building building, Level level, BlockPos originPos, Rotation rotation, String ownerName, ArrayList<BuildingBlock> blocks, boolean isCapitol) {
         super(building, level, originPos, rotation, ownerName, blocks, isCapitol);
 
-        for (BuildingBlock bb : blocks) {
+        for (BuildingBlock bb : new ArrayList<>(blocks)) {
             if (List.of(Blocks.FARMLAND, Blocks.SOUL_SAND)
                     .contains(bb.getBlockState().getBlock())) {
-                farmBlocks.add(new FarmCropBlock(bb.getBlockPos().above()));
+                BlockPos cropPos = bb.getBlockPos().above();
+                farmBlocks.add(new FarmCropBlock(cropPos));
+                // workers find ripe crops by walking the farm's block list, so the crop level must be in it. The RoN farms ship explicit
+                // air blocks above the farmland; the ROCE Potato Farm schematic did not, so its Slave replanted but never found a ripe potato.
+                if (blocks.stream().noneMatch(b -> b.getBlockPos().equals(cropPos)))
+                    blocks.add(new BuildingBlock(cropPos, Blocks.AIR.defaultBlockState()));
             }
         }
     }
