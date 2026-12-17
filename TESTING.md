@@ -4470,3 +4470,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Potato Farm (Illager): 4 ô góc trong ruộng là slab acacia (nhầm sang gỗ) → đổi thành **nước**, thêm **lá sen** phía trên. Sửa cả 2 bản `.nbt` (assets + data).
 - Cân bằng giá: "cân bằng" nghĩa là cả phe dùng đủ 3 tài nguyên (không bắt từng lính có đủ 3 giá, theo RoN). Tỉ lệ thực/gỗ/quặng theo phe: Villager 26/29/45, Illager 26/35/39, The Horde 43/25/32, Nether 48/17/35 → cả 4 phe đều dùng đủ 3 loại nên **không đổi giá nào** (đã hoàn lại bản chỉnh sai trước đó).
 - Chưa chơi thử trong game.
+
+## ron-core — Đưa giá về bảng RoN; đơn vị mới cân giá kiểu RoN
+- Về đúng giá RoN gốc: Vindicator 160/0/0, Pillager 110/80/0, Evoker 140/0/120, Windcaller 140/60/60, Ravager 400/50/150, Militia 50, Scout Dog 50.
+- Đơn vị mới đặt lại kiểu RoN (1–2 loại tài nguyên: cận chiến = thực, xạ thủ = thực + gỗ, phép / cưỡi = thực + vàng; công thành giữ thực = 0): Field Medic 50/0/50; Knight 150/0/120; Wizard 45/0/100; Boomhand Gunner 100/80/80; Swordman 70/20/0; Musketeer 70/80/0; Rocket Soldier 55/90/0; Villager Llama 100/40/0; Mounted Crossbowman 45/60/0; Camel Rider 140/0/75; Acid Thrower 45/0/55; Nordic Troops 90/50/0; War Bear 250/50/95; Raider 75/20/0; Chainhook Brute 100/35/0; Cave Spider 40/10/0; Stray Goat 60/20/0; Bonecrack Crawler 95/0/40; Flittermass Swarm 55/100/0; Phantom 20/0/30. Tổng giá mỗi đơn vị giữ gần như cũ.
+- Không đổi: Bombard Cannon, War Wagon, Mounted Catapult, Airship, Corpse Wagon, Lava Tank, Gilded Tusker, Gyrodyne (công thành / cơ giới, thực = 0), thợ, thú trung lập, các đơn vị Horde / Nether gốc RoN.
+- JUnit `villagerUnitCostsMatchTheBalanceTable` cập nhật theo bảng mới. Chưa chơi thử trong game.

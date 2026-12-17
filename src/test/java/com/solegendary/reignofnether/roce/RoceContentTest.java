@@ -143,21 +143,38 @@ public class RoceContentTest {
 
     @Test
     void villagerUnitCostsMatchTheBalanceTable() throws IOException {
-        // food, wood, gold (RoN "ore" slot); total of the three equals the old gold + wood price, workers cost food only
+        // food, wood, gold (RoN "ore" slot): RoN originals keep the RoN price; new units follow RoN style (1-2 resources, food for melee, wood for ranged, gold for casters/siege)
         java.util.Map<String, int[]> want = new java.util.LinkedHashMap<>();
         want.put("VILLAGER", new int[]{50, 0, 0});
-        want.put("SCOUT_DOG", new int[]{40, 0, 0});
-        want.put("MILITIA", new int[]{30, 0, 0});
-        want.put("SWORDMAN", new int[]{60, 15, 15});
-        want.put("ASHIGARU", new int[]{50, 35, 65});
-        want.put("FIELD_MEDIC", new int[]{40, 10, 50});
-        want.put("KNIGHT", new int[]{95, 75, 100});
-        want.put("VILLAGER_LLAMA", new int[]{40, 40, 60});
-        want.put("WIZARD", new int[]{35, 40, 70});
-        want.put("ROCKET_SOLDIER", new int[]{35, 60, 50});
+        want.put("SCOUT_DOG", new int[]{50, 0, 0});
+        want.put("MILITIA", new int[]{50, 0, 0});
+        want.put("PILLAGER", new int[]{110, 80, 0});
+        want.put("WINDCALLER", new int[]{140, 60, 60});
+        want.put("VINDICATOR", new int[]{160, 0, 0});
+        want.put("EVOKER", new int[]{140, 0, 120});
+        want.put("RAVAGER", new int[]{400, 50, 150});
         want.put("GYRODYNE", new int[]{0, 60, 95});
         want.put("BOMBARD_CANNON", new int[]{0, 90, 180});
-        want.put("BOOMHAND_GUNNER", new int[]{50, 90, 120});
+        want.put("FIELD_MEDIC", new int[]{50, 0, 50});
+        want.put("KNIGHT", new int[]{150, 0, 120});
+        want.put("WIZARD", new int[]{45, 0, 100});
+        want.put("BOOMHAND_GUNNER", new int[]{100, 80, 80});
+        want.put("SWORDMAN", new int[]{70, 20, 0});
+        want.put("ASHIGARU", new int[]{70, 80, 0});
+        want.put("ROCKET_SOLDIER", new int[]{55, 90, 0});
+        want.put("VILLAGER_LLAMA", new int[]{100, 40, 0});
+        want.put("MOUNTED_CROSSBOWMAN", new int[]{45, 60, 0});
+        want.put("CAMEL_RIDER", new int[]{140, 0, 75});
+        want.put("ACID_THROWER", new int[]{45, 0, 55});
+        want.put("NORDIC_TROOPS", new int[]{90, 50, 0});
+        want.put("WAR_BEAR", new int[]{250, 50, 95});
+        want.put("RAIDER", new int[]{75, 20, 0});
+        want.put("ZOMBIE_BRUTE", new int[]{100, 35, 0});
+        want.put("CAVE_SPIDER", new int[]{40, 10, 0});
+        want.put("STRAY_GOAT", new int[]{60, 20, 0});
+        want.put("BONECRACK_CRAWLER", new int[]{95, 0, 40});
+        want.put("FLITTERMASS_SWARM", new int[]{55, 100, 0});
+        want.put("PHANTOM", new int[]{20, 0, 30});
         String cfg = read(JAVA.resolve("config/ReignOfNetherCommonConfigs.java"));
         List<String> problems = new ArrayList<>();
         for (var e : want.entrySet()) {
