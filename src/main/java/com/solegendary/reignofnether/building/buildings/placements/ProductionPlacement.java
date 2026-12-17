@@ -379,8 +379,19 @@ public class ProductionPlacement extends BuildingPlacement {
         }
     }
 
+    private int roceCostSignature = -1;
+
     public void tick(Level tickLevel) {
         super.tick(tickLevel);
+
+        // ROCE client: tooltips are built once, so rebuild the buttons when the owner's training discounts change (War Depot built / lost, Light Packs, Rapid Training)
+        if (tickLevel.isClientSide() && tickLevel.getGameTime() % 10 == 0 && productionButtons != null) {
+            int sig = com.solegendary.reignofnether.roce.RoceTech.costSignature(ownerName);
+            if (roceCostSignature != sig) {
+                if (roceCostSignature != -1) updateButtons();
+                roceCostSignature = sig;
+            }
+        }
 
         if (!productionQueue.isEmpty()) {
             ActiveProduction nextItem = productionQueue.get(0);

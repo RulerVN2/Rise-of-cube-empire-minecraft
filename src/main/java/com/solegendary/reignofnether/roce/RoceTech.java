@@ -237,6 +237,13 @@ public final class RoceTech {
         return shooter instanceof MountedCatapultUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_POTS);
     }
 
+    /** client: which training discounts the owner has right now (changes make the production tooltips stale) */
+    public static int costSignature(String owner) {
+        return (has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, true) ? 1 : 0)
+                | (has(owner, ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, true) ? 2 : 0)
+                | (RoceBuildingPerks.hasDepot(owner, true) ? 4 : 0);
+    }
+
     /** ProductionItem.getCost: Light Packs (Illager units cost 10% less), Rapid Training (Villager units train 20% faster) */
     public static ResourceCost adjustCost(ProductionItem item, ResourceCost cost, boolean client, String owner) {
         if (!(item instanceof IUnitProductionItem) || cost == null || owner == null) return cost;
