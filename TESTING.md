@@ -4529,3 +4529,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Kỵ binh quay vòng: chẩn đoán (chưa tìm ra nguyên nhân)
 - GameTest `camelRiderFollowsMoveOrder`, `camelRiderStaysCalmWhenIdle`, `camelRiderDetoursWithChangingOrders`, `knightDetoursWithChangingOrders` (đi vòng tường, đổi lệnh liên tục) đều xanh trên CI: chưa tái hiện được lỗi quay vòng của Camel Rider / Knight.
 - `RoceMounts.watchSpin`: nếu con mount quay hơn 540° trong 5 s mà dịch chuyển dưới 3 block thì ghi một dòng `[MountSpin] ...` vào latest.log (mục tiêu, trạng thái navigation, va chạm, tốc độ...) và dừng navigation.
+
+## ron-core — Đạn súng Villager (v954 mod cũ): Musketeer, Gyrodyne, Rocket Soldier
+- Đạn của Musketeer (hổ phách), Gyrodyne (xanh lơ) và Rocket Soldier (đỏ than) vẽ thành "viên đạn sáng + vệt" thay mô hình mũi tên/tên lửa (sprite luôn quay về camera). Texture `textures/fx/{musket,gyro,rocket}_{round,streak}.png`.
+- `GunArrowRenderer` thay renderer mũi tên vanilla (chỉ đổi khi chủ là Musketeer/Gyrodyne, còn lại gọi lại bản vanilla), `RocketShellRenderer` cho đạn Rocket Soldier. Chủ đạn lấy từ `getOwner()` phía client, không thêm trường đồng bộ.
+- `RoceVolleyFx`: thêm kiểu Rocket Soldier (chớp nòng, vệt, nổ bằng hạt đỏ than); theo dõi mọi `Projectile`. Sát thương, nhịp bắn và quỹ đạo không đổi.
+- Chưa làm: súng cầm tay của người chơi (mod này chưa có). Chưa xem trong game: kích thước, độ sáng, vệt khi bắn ở 4 hướng, đạn người khác bắn không bị đổi hình.
