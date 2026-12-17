@@ -265,6 +265,11 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_doctor_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.entities.ThrownJavelin>> THROWN_JAVELIN = ENTITIES.register("thrown_javelin",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.entities.ThrownJavelin>of(com.solegendary.reignofnether.entities.ThrownJavelin::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "thrown_javelin").toString()));
+
     public static final RegistryObject<EntityType<HealingWard>> HEALING_WARD = ENTITIES.register("healing_ward",
             () -> EntityType.Builder.of(HealingWard::new, MobCategory.MISC)
                     .fireImmune()

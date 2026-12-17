@@ -233,6 +233,16 @@ public class VillagerUnitModel<T extends AbstractIllager> extends HumanoidModel<
         this.leftArm.visible = !armsCrossed;
         this.rightArm.visible = !armsCrossed;
 
+        if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.NordicTroopsUnit nordic && nordic.isJavelinReady()) {
+            // javelin ready: Drowned-with-a-trident throwing pose, arm straight up
+            this.crossedArms.visible = false;
+            this.rightArm.visible = true;
+            this.leftArm.visible = true;
+            this.rightArm.xRot = this.rightArm.xRot * 0.5F - (float) Math.PI;
+            this.rightArm.yRot = 0.0F;
+            this.rightArm.zRot = 0.0F;
+        }
+
         if (entity instanceof ArmSwingingUnit armSwinger &&
                 (armSwinger.isSwingingArmRepeatedly() ||
                         armSwinger.isSwingingArmOnce())) {

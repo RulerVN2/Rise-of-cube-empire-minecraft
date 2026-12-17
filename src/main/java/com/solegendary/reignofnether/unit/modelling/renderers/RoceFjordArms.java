@@ -36,7 +36,7 @@ public class RoceFjordArms<T extends AbstractIllager> extends RenderLayer<T, Vil
 
     public static boolean applies(Object e) { return e instanceof RaiderUnit || e instanceof NordicTroopsUnit; }
 
-    private static void draw(int index, PoseStack ps, MultiBufferSource buf, int light) {
+    public static void draw(int index, PoseStack ps, MultiBufferSource buf, int light) {
         Minecraft mc = Minecraft.getInstance();
         var model = mc.getModelManager().getModel(IDS[index]);
         mc.getItemRenderer().render(CARRIER, ItemDisplayContext.NONE, false, ps, buf, light, OverlayTexture.NO_OVERLAY, model);
@@ -51,9 +51,22 @@ public class RoceFjordArms<T extends AbstractIllager> extends RenderLayer<T, Vil
             hand(HumanoidArm.RIGHT, 0, true, ps, buf, light);   // spear
             torchAndShield(true, ps, buf, light);               // torch + round shield on the left arm
         } else if (e instanceof NordicTroopsUnit) {
-            if (!e.getMainHandItem().isEmpty()) hand(HumanoidArm.RIGHT, 4, true, ps, buf, light);   // sword
+            if (((NordicTroopsUnit) e).isJavelinReady()) javelinInHand(ps, buf, light);               // javelin overhead
+            else if (!e.getMainHandItem().isEmpty()) hand(HumanoidArm.RIGHT, 4, true, ps, buf, light);   // sword
             if (!e.getOffhandItem().isEmpty()) torchAndShield(false, ps, buf, light);               // Hearth shield
         }
+    }
+
+    /** Javelin in the raised right hand: keeps the hand position, removes the arm rotation so the mesh points along the body's -Z. */
+    private void javelinInHand(PoseStack ps, MultiBufferSource buf, int light) {
+        ps.pushPose();
+        getParentModel().translateToHand(HumanoidArm.RIGHT, ps);
+        ps.translate(-1 / 16.0, 8 / 16.0, 0);
+        var part = getParentModel().rightArm;
+        ps.mulPose(new org.joml.Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).conjugate());
+        ps.mulPose(Axis.ZP.rotationDegrees(180));
+        draw(3, ps, buf, light);
+        ps.popPose();
     }
 
     private void hand(HumanoidArm arm, int index, boolean spear, PoseStack ps, MultiBufferSource buf, int light) {

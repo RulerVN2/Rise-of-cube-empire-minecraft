@@ -48,24 +48,41 @@ public class NordicTroopsUnit extends VindicatorUnit {
         this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
     }
 
+    // synched: the javelin is in hand (ready) - the client raises the arm and draws the javelin instead of the sword
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> JAVELIN_READY =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(NordicTroopsUnit.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    @Override protected void defineSynchedData() { super.defineSynchedData(); this.entityData.define(JAVELIN_READY, false); }
+    public boolean isJavelinReady() { return this.entityData.get(JAVELIN_READY); }
+    private void setJavelinReady(boolean b) { if (isJavelinReady() != b) this.entityData.set(JAVELIN_READY, b); }
+
+    public static final int JAVELIN_WINDUP = 10;     // ticks with the arm raised before the javelin leaves the hand
+    private int javelinWindup = 0, javelinLost = 0;
+
     @Override
     public void tick() {
         super.tick();
         if (level().isClientSide() || !isAlive()) return;
-        if (javelinCooldown > 0) { javelinCooldown--; return; }
+        if (javelinCooldown > 0) { javelinCooldown--; setJavelinReady(false); return; }
+        setJavelinReady(true);
         LivingEntity t = getTargetGoal() != null ? getTargetGoal().getTarget() : null;
-        if (t == null || !t.isAlive() || !hasLineOfSight(t)) return;
-        double d = distanceTo(t);
-        if (d < 4 || d > 12) return;
-        AbstractArrow jav = ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), 1.0F);
+        boolean ok = t != null && t.isAlive();
+        if (ok) { double d = distanceTo(t); ok = d >= 2.5 && d <= 16 && hasLineOfSight(t); }
+        if (!ok) { if (++javelinLost > 20) javelinWindup = 0; return; }   // the target flickers while units re-aim: keep the wind-up for a second
+        javelinLost = 0;
+        if (javelinWindup < JAVELIN_WINDUP) { javelinWindup++; return; }
+        javelinWindup = 0;
+        com.solegendary.reignofnether.entities.ThrownJavelin jav = new com.solegendary.reignofnether.entities.ThrownJavelin(
+                com.solegendary.reignofnether.registrars.EntityRegistrar.THROWN_JAVELIN.get(), level());
+        jav.setOwner(this);
         jav.setPos(getX(), getEyeY() - 0.1, getZ());
         double dx = t.getX() - jav.getX(), dy = t.getY(0.5) - jav.getY(), dz = t.getZ() - jav.getZ();
-        jav.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.12, dz, 1.7F, 2.0F);
+        jav.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.06, dz, 1.9F, 1.0F);
         jav.pickup = AbstractArrow.Pickup.DISALLOWED;
         jav.getPersistentData().putBoolean(JAVELIN_TAG, true);
         level().addFreshEntity(jav);
-        playSound(SoundEvents.TRIDENT_THROW, 1.0F, 1.0F);
+        playSound(SoundEvents.TRIDENT_THROW, 1.0F, 0.9F);
         swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         javelinCooldown = JAVELIN_COOLDOWN;
+        setJavelinReady(false);
     }
 }

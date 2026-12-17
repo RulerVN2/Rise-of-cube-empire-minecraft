@@ -57,6 +57,13 @@ public final class RoceMounts {
             if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
             if (m.isOnFire()) m.clearFire();
             if (m.getTicksFrozen() > 0) m.setTicksFrozen(0);
+            // the rider drives the mount: no vanilla goals (PanicGoal, wandering) and no camel brain behaviours (panic, stroll) at all
+            if (!m.goalSelector.getAvailableGoals().isEmpty()) m.goalSelector.removeAllGoals(g -> true);
+            if (!m.targetSelector.getAvailableGoals().isEmpty()) m.targetSelector.removeAllGoals(g -> true);
+            if (m instanceof Camel c && rider.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                c.getBrain().stopAll(sl, c);
+                c.getBrain().removeAllBehaviors();
+            }
             if (m instanceof Camel c) {
                 c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY);
                 c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
