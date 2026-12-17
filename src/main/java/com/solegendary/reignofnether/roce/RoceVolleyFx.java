@@ -87,7 +87,8 @@ public final class RoceVolleyFx {
 
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent evt) {
-        if (!(evt.getProjectile() instanceof Projectile a) || !(a.level() instanceof ServerLevel sl)) return;
+        Projectile a = evt.getProjectile();
+        if (!(a.level() instanceof ServerLevel sl)) return;
         Integer style = TRACKED.get(a);
         if (style == null) return;
         Vec3 p = evt.getRayTraceResult().getLocation();
