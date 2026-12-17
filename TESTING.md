@@ -4525,3 +4525,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Thợ tìm cây chín bằng cách duyệt danh sách khối của farm. Schematic Potato Farm (từ mod cũ) không có khối air ở tầng cây (y+1) nên danh sách chỉ có farmland: Slave chỉ trồng lại (trừ gỗ) mà không bao giờ thấy củ chín. Wheat Farm có 44 khối air nên không bị.
 - Sửa ở `FarmPlacement` (mọi farm): thêm khối air ở tầng cây nếu danh sách chưa có. Không sửa schematic. Áp dụng cả công trình đã lưu khi nạp lại.
 - GameTest `slaveWorksPotatoFarm` kiểm tra thêm danh sách khối có tầng cây.
+
+## ron-core — Kỵ binh quay vòng: chẩn đoán (chưa tìm ra nguyên nhân)
+- GameTest `camelRiderFollowsMoveOrder`, `camelRiderStaysCalmWhenIdle`, `camelRiderDetoursWithChangingOrders`, `knightDetoursWithChangingOrders` (đi vòng tường, đổi lệnh liên tục) đều xanh trên CI: chưa tái hiện được lỗi quay vòng của Camel Rider / Knight.
+- `RoceMounts.watchSpin`: nếu con mount quay hơn 540° trong 5 s mà dịch chuyển dưới 3 block thì ghi một dòng `[MountSpin] ...` vào latest.log (mục tiêu, trạng thái navigation, va chạm, tốc độ...) và dừng navigation.

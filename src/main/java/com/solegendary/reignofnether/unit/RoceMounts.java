@@ -54,6 +54,7 @@ public final class RoceMounts {
         if (rider.getVehicle() instanceof Camel c && c.isCamelSitting()) c.standUpInstantly();
         // the mount never panics (vanilla PanicGoal / camel brain: hurt-by, fire, freezing) - it only carries its rider
         if (rider.getVehicle() instanceof AbstractHorse m && m.getPersistentData().getBoolean(TAG)) {
+            watchSpin(rider, m);
             if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
             if (m.isOnFire()) m.clearFire();
             if (m.getTicksFrozen() > 0) m.setTicksFrozen(0);
@@ -71,6 +72,24 @@ public final class RoceMounts {
                 c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET);
             }
         }
+    }
+
+    // --- spin diagnostics: a mount that turns a lot without going anywhere is logged (once per episode) and stopped, so the log shows why
+    private static final java.util.Map<Mob, float[]> SPIN = new java.util.WeakHashMap<>();   // {turned, lastYaw, startX, startZ, ticks}
+
+    private static void watchSpin(Mob rider, AbstractHorse m) {
+        float[] w = SPIN.computeIfAbsent(rider, r -> new float[]{0, m.getYRot(), (float) m.getX(), (float) m.getZ(), 0});
+        w[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(m.getYRot() - w[1]));
+        w[1] = m.getYRot();
+        if (++w[4] < 100) return;
+        double moved = Math.hypot(m.getX() - w[2], m.getZ() - w[3]);
+        if (w[0] > 540 && moved < 3.0) {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountSpin] {} on {} turned {} deg in 5 s and moved {} blocks at {}; rider target={} nav.done={} navTarget={} wanted={} onGround={} hCollision={} speed={} delta={} pose={}",
+                    rider.getType(), m.getType(), (int) w[0], String.format("%.1f", moved), m.blockPosition(), rider.getTarget(), m.getNavigation().isDone(),
+                    m.getNavigation().getTargetPos(), m.getMoveControl().hasWanted(), m.onGround(), m.horizontalCollision, m.getSpeed(), m.getDeltaMovement(), m.getPose());
+            m.getNavigation().stop();
+        }
+        w[0] = 0; w[2] = (float) m.getX(); w[3] = (float) m.getZ(); w[4] = 0;
     }
 
     public static void dismiss(Mob rider) {
