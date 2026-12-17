@@ -230,6 +230,7 @@ public class Factions {
 		registerBuildings(PIGLINS, Buildings.WITHER_SHRINE, Keybindings.abilitySlot7);
 		registerBuildings(PIGLINS, Buildings.BASALT_SPRINGS, Keybindings.abilitySlot8);
 		registerBuildings(PIGLINS, Buildings.FORTRESS, Keybindings.abilitySlot9);
+		registerBuildings(PIGLINS, Buildings.WAR_DEPOT, Keybindings.hotkey3);
 		registerBuilding(PIGLINS, Buildings.INFERNAL_PORTAL);
 		registerBuildings(PIGLINS, Buildings.BLACKSTONE_BRIDGE, Keybindings.hotkey4);
 		registerBuilding(PIGLINS, Buildings.PIGLIN_MARKET);

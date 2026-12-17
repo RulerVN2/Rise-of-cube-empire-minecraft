@@ -281,6 +281,7 @@ public class ProductionPlacement extends BuildingPlacement {
                 }
                 else if (allow && prodItem.canAfford(this)) {
                     ActiveProduction activeProduction = new ActiveProduction(prodItem, false, ownerName);
+                    activeProduction.paid = prodItem.getCost(false, ownerName);
                     productionQueue.add(activeProduction);
                     ResourcesServerEvents.addSubtractResources(new Resources(
                             ownerName,
@@ -325,6 +326,10 @@ public class ProductionPlacement extends BuildingPlacement {
         return success;
     }
 
+    private com.solegendary.reignofnether.resources.ResourceCost refundCost(ActiveProduction p) {
+        return p.paid != null ? p.paid : p.item.getCost(level.isClientSide(), ownerName);
+    }
+
     public boolean cancelProductionItem(ProductionItem item, boolean frontItem) {
         boolean success = false;
 
@@ -335,9 +340,9 @@ public class ProductionPlacement extends BuildingPlacement {
                 if (!getLevel().isClientSide()) {
                     ResourcesServerEvents.addSubtractResources(new Resources(
                             ownerName,
-                            prodItem.item.getCost(level.isClientSide(), ownerName).food,
-                            prodItem.item.getCost(level.isClientSide(), ownerName).wood,
-                            prodItem.item.getCost(level.isClientSide(), ownerName).ore
+                            refundCost(prodItem).food,
+                            refundCost(prodItem).wood,
+                            refundCost(prodItem).ore
                     ));
                 }
                 success = true;
@@ -352,9 +357,9 @@ public class ProductionPlacement extends BuildingPlacement {
                         if (!getLevel().isClientSide()) {
                             ResourcesServerEvents.addSubtractResources(new Resources(
                                     ownerName,
-                                    prodItem.item.getCost(level.isClientSide(), ownerName).food,
-                                    prodItem.item.getCost(level.isClientSide(), ownerName).wood,
-                                    prodItem.item.getCost(level.isClientSide(), ownerName).ore
+                                    refundCost(prodItem).food,
+                                    refundCost(prodItem).wood,
+                                    refundCost(prodItem).ore
                             ));
                         }
                         success = true;

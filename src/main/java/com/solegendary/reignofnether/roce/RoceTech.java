@@ -242,11 +242,13 @@ public final class RoceTech {
         if (!(item instanceof IUnitProductionItem) || cost == null || owner == null) return cost;
         boolean light = has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, client);
         boolean rapid = has(owner, ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, client);
-        if (!light && !rapid) return cost;
+        boolean depot = RoceBuildingPerks.depotApplies(item) && RoceBuildingPerks.hasDepot(owner, client);   // Nether War Depot: infantry 15% cheaper
+        if (!light && !rapid && !depot) return cost;
         ResourceCost c = ResourceCost.Unit(cost.food, cost.wood, cost.ore, 0, cost.population);
         c.ticks = cost.ticks;
         c.id = cost.id;
         if (light) { c.food = Math.round(c.food * 0.9f); c.wood = Math.round(c.wood * 0.9f); c.ore = Math.round(c.ore * 0.9f); }
+        if (depot) { c.food = Math.round(c.food * RoceBuildingPerks.DEPOT_DISCOUNT); c.wood = Math.round(c.wood * RoceBuildingPerks.DEPOT_DISCOUNT); c.ore = Math.round(c.ore * RoceBuildingPerks.DEPOT_DISCOUNT); }
         if (rapid) c.ticks = Math.round(c.ticks * 0.8f);
         return c;
     }

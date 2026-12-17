@@ -149,6 +149,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.BLIGHT_FORGE.define(BUILDER);
         BuildingCosts.BONE_PIT.define(BUILDER);
         BuildingCosts.BREW_STATION.define(BUILDER);
+        BuildingCosts.WAR_DEPOT.define(BUILDER);
         BuildingCosts.OUTPOST.define(BUILDER);
         BuildingCosts.WOODLAND_MANSION.define(BUILDER);
         BuildingCosts.LOOT_MARKET.define(BUILDER);
@@ -428,6 +429,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SWAMP_NEST = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.SWAMP_NEST, "Swamp Nest Config");
         public static final ResourceCostConfigEntry BLIGHT_FORGE = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.BLIGHT_FORGE, "Blight Forge Config");
         public static final ResourceCostConfigEntry BONE_PIT = ResourceCostConfigEntry.Building(0,100,150, 0, ResourceCosts.BONE_PIT, "Bone Pit Config");
+        public static final ResourceCostConfigEntry WAR_DEPOT = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_DEPOT, "War Depot Config");
         public static final ResourceCostConfigEntry BREW_STATION = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.BREW_STATION, "Brew Station Config");
         public static final ResourceCostConfigEntry OUTPOST = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.OUTPOST, "Outpost Config");
         public static final ResourceCostConfigEntry WOODLAND_MANSION = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.WOODLAND_MANSION, "Woodland Mansion Config");

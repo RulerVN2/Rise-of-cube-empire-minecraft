@@ -6,6 +6,8 @@ public class ActiveProduction {
     public boolean completed;
     public float ticksLeft;
     public ProductionItem item;
+    /** server side: what was actually charged, so cancelling refunds exactly that even if a discount (War Depot...) has come or gone since */
+    public com.solegendary.reignofnether.resources.ResourceCost paid;
     public ActiveProduction(ProductionItem item, boolean isClientside, String ownerName) {
         this.item = item;
         this.ticksLeft = item.getCost(isClientside, ownerName).ticks;

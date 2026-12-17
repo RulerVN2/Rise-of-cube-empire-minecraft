@@ -138,6 +138,7 @@ public class ResourceCosts {
     public static final ResourceCost BLIGHT_FORGE = new ResourceCost(ID, "BLIGHT_FORGE");
     public static final ResourceCost BONE_PIT = new ResourceCost(ID, "BONE_PIT");
     public static final ResourceCost BREW_STATION = new ResourceCost(ID, "BREW_STATION");
+    public static final ResourceCost WAR_DEPOT = new ResourceCost(ID, "WAR_DEPOT");
     public static final ResourceCost OUTPOST = new ResourceCost(ID, "OUTPOST");
     public static final ResourceCost WOODLAND_MANSION = new ResourceCost(ID, "WOODLAND_MANSION");
     public static final ResourceCost LOOT_MARKET = new ResourceCost(ID, "LOOT_MARKET");
@@ -446,6 +447,7 @@ public class ResourceCosts {
         BLIGHT_FORGE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BLIGHT_FORGE);
         BONE_PIT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BONE_PIT);
         BREW_STATION.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.BREW_STATION);
+        WAR_DEPOT.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WAR_DEPOT);
         OUTPOST.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.OUTPOST);
         WOODLAND_MANSION.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.WOODLAND_MANSION);
         LOOT_MARKET.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.LOOT_MARKET);

@@ -319,6 +319,17 @@ public class RoceContentTest {
             assertTrue(lang.contains("\"" + k + "\""), "lang missing " + k);
     }
 
+    /** Nether War Depot: registered, in the Nether menu, structure in both resource trees, lang, save data. */
+    @Test
+    void warDepotIsWiredUp() throws IOException {
+        assertTrue(read(JAVA.resolve("faction/Factions.java")).contains("registerBuildings(PIGLINS, Buildings.WAR_DEPOT"), "War Depot is not in the Nether menu");
+        for (String r : new String[]{"assets", "data"})
+            assertTrue(Files.exists(RES.resolve(r + "/reignofnether/structures/roce_war_depot_nether.nbt")), "no War Depot structure in " + r);
+        assertTrue(read(JAVA.resolve("building/BuildingSaveData.java")).contains("WarDepot.buildingName"), "War Depot is not in BuildingSaveData");
+        String lang = read(RES.resolve("assets/reignofnether/lang/en_us.json"));
+        assertTrue(lang.contains("\"buildings.reignofnether.war_depot\""), "lang missing War Depot");
+    }
+
     /** Heroes are switched off: flag false and the three gates in place. */
     @Test
     void heroesAreSwitchedOff() throws IOException {

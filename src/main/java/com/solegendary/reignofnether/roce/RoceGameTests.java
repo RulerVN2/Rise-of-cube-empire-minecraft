@@ -658,4 +658,58 @@ public class RoceGameTests {
         } finally { forget(unfinished); }
         h.succeed();
     }
+
+    /** Nether War Depot: finished one = Grunt / Headhunter / Brute / Marauder / Wither Skeleton / Magma Cube / Hoglin cost x0.85 (rounded per resource); other items, other owners,
+     *  an unfinished depot and a second depot change nothing; cancelling refunds exactly what was paid even if the depot is gone by then. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
+    public static void warDepotDiscountsNetherInfantry(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var items = new com.solegendary.reignofnether.building.production.ProductionItem[]{
+                com.solegendary.reignofnether.building.production.ProductionItems.GRUNT, com.solegendary.reignofnether.building.production.ProductionItems.HEADHUNTER,
+                com.solegendary.reignofnether.building.production.ProductionItems.BRUTE, com.solegendary.reignofnether.building.production.ProductionItems.MARAUDER,
+                com.solegendary.reignofnether.building.production.ProductionItems.WITHER_SKELETON, com.solegendary.reignofnether.building.production.ProductionItems.MAGMA_CUBE,
+                com.solegendary.reignofnether.building.production.ProductionItems.HOGLIN};
+        var depotBuilding = com.solegendary.reignofnether.building.Buildings.WAR_DEPOT;
+        var unfinished = depotBuilding.createBuildingPlacement(lv, h.absolutePos(new BlockPos(60, 0, 6)), net.minecraft.world.level.block.Rotation.NONE, "depot_a");
+        unfinished.isBuilt = false;
+        com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().add(unfinished);
+        try {
+            for (var it : items) h.assertTrue(it.getCost(false, "depot_a").wood == it.defaultCost.wood, it.getItemName() + " discounted by an unfinished depot");
+            unfinished.isBuilt = true;
+            for (var it : items) {
+                var c = it.getCost(false, "depot_a"); var d = it.defaultCost;
+                h.assertTrue(c.food == Math.round(d.food * 0.85f) && c.wood == Math.round(d.wood * 0.85f) && c.ore == Math.round(d.ore * 0.85f),
+                        it.getItemName() + " cost " + c.food + "/" + c.wood + "/" + c.ore + " vs default " + d.food + "/" + d.wood + "/" + d.ore);
+                h.assertTrue(c.population == d.population && c.ticks == d.ticks, it.getItemName() + " population or time changed");
+                h.assertTrue(it.getCost(false, "depot_b").wood == d.wood, it.getItemName() + " discounted for another owner");
+            }
+            var second = fakeBuilt(lv, depotBuilding, h.absolutePos(new BlockPos(60, 0, 30)), "depot_a");
+            var brute = com.solegendary.reignofnether.building.production.ProductionItems.BRUTE;
+            h.assertTrue(brute.getCost(false, "depot_a").ore == Math.round(brute.defaultCost.ore * 0.85f), "two depots stacked");
+            forget(second);
+            for (var other : new com.solegendary.reignofnether.building.production.ProductionItem[]{
+                    com.solegendary.reignofnether.building.production.ProductionItems.BABY_HOGLIN, com.solegendary.reignofnether.building.production.ProductionItems.GHAST,
+                    com.solegendary.reignofnether.building.production.ProductionItems.BLAZE, com.solegendary.reignofnether.building.production.ProductionItems.VILLAGER})
+                h.assertTrue(other.getCost(false, "depot_a").wood == other.defaultCost.wood && other.getCost(false, "depot_a").ore == other.defaultCost.ore, other.getItemName() + " was discounted");
+
+            // refund = what was paid
+            var res = new com.solegendary.reignofnether.resources.Resources("depot_a", 1000, 1000, 1000);
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+            var portal = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.PORTAL_BASIC, h.absolutePos(new BlockPos(30, 0, 30)), "depot_a");
+            try {
+                var pp = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) portal;
+                int before = res.ore + res.wood + res.food;
+                var grunt = com.solegendary.reignofnether.building.production.ProductionItems.GRUNT;
+                boolean started = pp.startProductionItem(grunt);
+                if (started) {
+                    int paid = before - (res.ore + res.wood + res.food);
+                    unfinished.isBuilt = false;                       // the depot is lost while the grunt is queued
+                    pp.cancelProductionItem(grunt, true);
+                    h.assertTrue(res.ore + res.wood + res.food == before, "refund " + (res.ore + res.wood + res.food - (before - paid)) + " but paid " + paid);
+                }
+            } finally { forget(portal); com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res); }
+        } finally { forget(unfinished); }
+        h.succeed();
+    }
 }

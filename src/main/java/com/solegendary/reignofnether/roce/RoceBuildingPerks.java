@@ -78,6 +78,24 @@ public final class RoceBuildingPerks {
         return hasFinished(building.ownerName, Buildings.GOVERNOR_CENTER, building.centrePos, GOVERNOR_RADIUS) ? GOVERNOR_SPEED : 1f;
     }
 
+    // ------------------------------------------------------------------ War Depot (Nether)
+
+    public static final float DEPOT_DISCOUNT = 0.85f;
+
+    /** Nether infantry and the adult Hoglin: new training costs 15% less with a finished War Depot (Marksman-type ranged units, Baby Hoglin and everything else are excluded) */
+    public static boolean depotApplies(com.solegendary.reignofnether.building.production.ProductionItem item) {
+        return item == ProductionItems.GRUNT || item == ProductionItems.HEADHUNTER || item == ProductionItems.BRUTE || item == ProductionItems.MARAUDER
+                || item == ProductionItems.WITHER_SKELETON || item == ProductionItems.MAGMA_CUBE || item == ProductionItems.HOGLIN;
+    }
+
+    /** client and server: does the owner have a finished War Depot? One is enough, several do not stack. */
+    public static boolean hasDepot(String owner, boolean client) {
+        if (owner == null || owner.isEmpty()) return false;
+        for (BuildingPlacement p : com.solegendary.reignofnether.building.BuildingUtils.getBuildingsList(client))
+            if (p.isBuilt && p.getBuilding() == Buildings.WAR_DEPOT && p.ownerName.equals(owner)) return true;
+        return false;
+    }
+
     // ------------------------------------------------------------------ Brew Station
 
     /** 1.1 if the Horde owner has a finished Brew Station, else 1 */
