@@ -61,7 +61,8 @@ public final class RoceMounts {
             if (!m.goalSelector.getAvailableGoals().isEmpty()) m.goalSelector.removeAllGoals(g -> true);
             if (!m.targetSelector.getAvailableGoals().isEmpty()) m.targetSelector.removeAllGoals(g -> true);
             if (m instanceof Camel c && rider.level() instanceof net.minecraft.server.level.ServerLevel sl) {
-                c.getBrain().stopAll(sl, c);
+                @SuppressWarnings("unchecked") net.minecraft.world.entity.ai.Brain<Camel> brain = (net.minecraft.world.entity.ai.Brain<Camel>) (net.minecraft.world.entity.ai.Brain<?>) c.getBrain();
+                brain.stopAll(sl, c);
                 c.getBrain().removeAllBehaviors();
             }
             if (m instanceof Camel c) {
