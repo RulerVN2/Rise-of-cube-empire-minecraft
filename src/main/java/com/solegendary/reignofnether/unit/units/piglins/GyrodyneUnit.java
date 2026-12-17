@@ -189,7 +189,7 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
 
-    final static public float maxHealth = 34.0f;
+    final static public float maxHealth = 50f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.3f;
     public int maxResources = 100;

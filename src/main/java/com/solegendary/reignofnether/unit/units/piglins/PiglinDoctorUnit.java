@@ -38,7 +38,7 @@ import java.util.List;
 /** ROCE (Nether, Basalt Springs): Piglin Doctor. A support unit that plants Healing Wards and Scout Eyes (max 3 of each, they cost a little wood and gold)
  *  and defends itself with a stone axe (low damage). The "place_ward" clip of its model plays while it plants; the object appears halfway (tick 10 of 20). */
 public class PiglinDoctorUnit extends RoceVillagerSoldier {
-    final static public float maxHealth = 36f, movementSpeed = 0.25f, attackDamage = 2f, attacksPerSecond = 0.7f, armorValue = 0f, rangedDamageResist = 0f;
+    final static public float maxHealth = 40f, movementSpeed = 0.25f, attackDamage = 2f, attacksPerSecond = 0.7f, armorValue = 0f, rangedDamageResist = 0f;
     public static final float REACH = 4f;
     public static final int PLACE_TICKS = 20, PLACE_AT = 10;
 

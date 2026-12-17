@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 /** ROCE (Illager, Beast Pen): Mounted Crossbowman, a Pillager on a horse in leather barding (old mod). RoN Pillager logic
  *  (crossbow); stats from the old mod's Balance table (26 HP, 2.9 pierce damage every 1.5 s, range 20). */
 public class MountedCrossbowmanUnit extends PillagerUnit {
-    final static public float maxHealth = 26f, movementSpeed = 0.32f, attackDamage = 2.9f, attacksPerSecond = 0.667f, attackRange = 20f, armorValue = 2f;
+    final static public float maxHealth = 55f, movementSpeed = 0.32f, attackDamage = 2.9f, attacksPerSecond = 0.667f, attackRange = 20f, armorValue = 2f;
     private boolean mountSpawned = false;
 
     public MountedCrossbowmanUnit(EntityType<? extends Pillager> entityType, Level level) { super(entityType, level); }

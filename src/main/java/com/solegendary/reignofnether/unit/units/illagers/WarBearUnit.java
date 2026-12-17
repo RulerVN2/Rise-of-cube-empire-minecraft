@@ -24,7 +24,7 @@ import java.util.List;
 /** ROCE (Illager, Woodland Mansion, max 5): War Bear (old mod v904, model "Bramblehide Bear" by @yair, CC BY). RoN Polar
  *  Bear logic; a hit also swipes up to 6 enemies within 2.5 blocks of the target for 75% damage, slowing them briefly. */
 public class WarBearUnit extends PolarBearUnit {
-    final static public float maxHealth = 200f, movementSpeed = 0.3f, attackDamage = 14f, attacksPerSecond = 0.333f, armorValue = 6f, rangedDamageResist = 0.15f;
+    final static public float maxHealth = 260f, movementSpeed = 0.3f, attackDamage = 14f, attacksPerSecond = 0.333f, armorValue = 6f, rangedDamageResist = 0.15f;
     public static final double SWIPE_RADIUS = 2.5;
 
     public WarBearUnit(EntityType<? extends PolarBear> entityType, Level level) { super(entityType, level); }

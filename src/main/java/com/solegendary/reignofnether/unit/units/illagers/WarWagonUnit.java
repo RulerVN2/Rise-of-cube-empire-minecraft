@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 /** ROCE (Illager, Siege Camp): War Wagon. A mobile war camp: it does not fight, but "Deploy" unpacks it into a Mini War Camp
  *  (Raider / Vindicator / Pillager) and the camp can be packed back into a wagon (see roce/WarWagon). Model: Blockbench "War Wagon". */
 public class WarWagonUnit extends RoceVillagerSoldier {
-    final static public float maxHealth = 40f, movementSpeed = 0.30f, armorValue = 4f;
+    final static public float maxHealth = 70f, movementSpeed = 0.30f, armorValue = 4f;
 
     private static final Abilities WAGON_ABILITIES = new Abilities();
     static { WAGON_ABILITIES.add(new DeployWarWagon()); }

@@ -55,6 +55,7 @@ public final class RoceMounts {
         // the mount never panics (vanilla PanicGoal / camel brain: hurt-by, fire, freezing) - it only carries its rider
         if (rider.getVehicle() instanceof AbstractHorse m && m.getPersistentData().getBoolean(TAG)) {
             watchSpin(rider, m);
+            keepHeading(rider, m);
             if (m.getLastHurtByMob() != null) m.setLastHurtByMob(null);
             if (m.isOnFire()) m.clearFire();
             if (m.getTicksFrozen() > 0) m.setTicksFrozen(0);
@@ -72,6 +73,25 @@ public final class RoceMounts {
                 c.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.AVOID_TARGET);
             }
         }
+    }
+
+    /** The mount alone owns the heading (vanilla copies the rider's yaw into the mount and clamps the rider to it, so two writers fought and the
+     *  pair spun). The rider never turns on its own: its look goals are removed, and while the pair is idle the rider's yaw / head / body are
+     *  pinned to the mount's. While moving or fighting, the rider is left alone so the unit still turns toward its path and target. */
+    private static void keepHeading(Mob rider, AbstractHorse m) {
+        if (rider.tickCount % 20 == 1)
+            rider.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
+                    || g instanceof net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
+                    || g instanceof net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal);
+        boolean idle = rider.getTarget() == null && !m.getMoveControl().hasWanted() && m.getNavigation().isDone();
+        if (!idle) return;
+        float y = m.getYRot();
+        rider.setYRot(y);
+        rider.yRotO = y;
+        rider.setYHeadRot(y);
+        rider.setYBodyRot(y);
+        rider.xxa = 0; rider.zza = 0;
+        m.xxa = 0; m.zza = 0;
     }
 
     // --- spin diagnostics: a mount that turns a lot without going anywhere is logged (once per episode) and stopped, so the log shows why

@@ -37,7 +37,7 @@ import java.util.ArrayList;
  *  horse; it lobs a boulder (28 range, 9.7 damage, also to buildings) every 3.3 s. Stats from the old mod's Balance table. */
 public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
 
-    final static public float maxHealth = 19f;
+    final static public float maxHealth = 45f;
     final static public float movementSpeed = 0.36f;
     final static public float attackDamage = 9.7f;
     final static public float attacksPerSecond = 0.303f;

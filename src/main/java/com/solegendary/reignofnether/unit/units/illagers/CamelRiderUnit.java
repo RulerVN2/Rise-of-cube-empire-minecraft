@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 /** ROCE (Illager, Beast Pen): Camel Rider, a Vindicator on a camel (old mod v679 / v731). RoN Vindicator logic; stats from
  *  the old mod's Balance table (42 HP, 4.2 damage every 1.4 s, heavy armour). */
 public class CamelRiderUnit extends VindicatorUnit {
-    final static public float maxHealth = 42f, movementSpeed = 0.31f, attackDamage = 4.2f, attacksPerSecond = 0.714f, armorValue = 10f, rangedDamageResist = 0.15f;
+    final static public float maxHealth = 85f, movementSpeed = 0.31f, attackDamage = 4.2f, attacksPerSecond = 0.714f, armorValue = 10f, rangedDamageResist = 0.15f;
     private boolean mountSpawned = false;
 
     public CamelRiderUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }

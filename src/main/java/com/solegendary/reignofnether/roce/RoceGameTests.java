@@ -75,18 +75,23 @@ public class RoceGameTests {
 
     /** An idle Camel Rider stands calm for 20 s: its camel neither wanders nor spins (total turning and drift stay small). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
-    public static void camelRiderStaysCalmWhenIdle(GameTestHelper h) { calmIdle(h, false); }
+    public static void camelRiderStaysCalmWhenIdle(GameTestHelper h) { calmIdle(h, false, false); }
+
+    /** idle Camel Rider with another unit standing right next to it (look-at goals used to turn the rider, and the mount with it) */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
+    public static void camelRiderStaysCalmNextToAUnit(GameTestHelper h) { calmIdle(h, false, true); }
 
     /** the same at night (the first real [MountSpin] log came 6 s after "Night falls") */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
-    public static void camelRiderStaysCalmAtNight(GameTestHelper h) { calmIdle(h, true); }
+    public static void camelRiderStaysCalmAtNight(GameTestHelper h) { calmIdle(h, true, false); }
 
-    private static void calmIdle(GameTestHelper h, boolean night) {
+    private static void calmIdle(GameTestHelper h, boolean night, boolean neighbour) {
         flat(h);
         if (night) h.getLevel().setDayTime(18000);
         var lv = h.getLevel();
         var rider = (com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 10)), "camel_calm");
+        if (neighbour) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 10)), "camel_neighbour");
         float[] turned = {0}; float[] last = {Float.NaN}; net.minecraft.world.phys.Vec3[] start = {null};
         h.onEachTick(() -> {
             var v = rider.getVehicle();

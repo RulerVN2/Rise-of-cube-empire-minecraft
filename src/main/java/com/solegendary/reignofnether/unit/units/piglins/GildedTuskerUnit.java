@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 
 /** ROCE (Nether, Portal Military): Gilded Tusker (old mod, Blockbench model "Stormbolt Ballista"). Direct-fire ballista: fast flat bolts, range 26, hurt units and buildings. */
 public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
-    final static public float maxHealth = 40f, movementSpeed = 0.2f, attackDamage = 14.0f, attacksPerSecond = 0.2222f, attackRange = 26f, armorValue = 2f, rangedDamageResist = 0f;
+    final static public float maxHealth = 60f, movementSpeed = 0.2f, attackDamage = 14.0f, attacksPerSecond = 0.2222f, attackRange = 26f, armorValue = 2f, rangedDamageResist = 0f;
 
     public GildedTuskerUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
 
