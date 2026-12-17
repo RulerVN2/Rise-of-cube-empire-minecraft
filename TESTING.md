@@ -4464,4 +4464,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Tooltip giá theo giá thật (War Depot, Light Packs, Rapid Training)
 - Kiểm tra: tooltip nút huấn luyện dùng `ResourceCosts.getFormattedCost(<giá tĩnh>)` nên **không đổi** khi xây War Depot (đúng như mình đã ghi). Sửa tập trung, không đụng 82 file Prod: `ResourceCosts.getFormattedCost` / `getFormattedPopAndTime` (chỉ chạy phía client) đổi giá tĩnh thành giá thật của người chơi cục bộ qua `RoceClientCost.forDisplay` → `RoceTech.adjustCost` (tìm item bằng `ProductionItems.byDefaultCost`). Nhờ vậy Light Packs và Rapid Training (thời gian) cũng hiện đúng.
-- Chưa chơi thử: tooltip các nút Nether sau khi xây / phá War Depot (cập nhật ngay khi di chuột, vì tooltip dựng lại mỗi khung hình); các tooltip công trình, nghiên cứu không bị ảnh hưởng.
+- Chưa chơi thử: tooltip các nút Nether sau khi xây / phá War Depot (tooltip chỉ dựng một lần lúc tạo công trình / nạp lại tài nguyên, nên thêm `ProductionPlacement.tick` so `RoceTech.costSignature` mỗi 10 tick và dựng lại nút khi giảm giá đổi: cập nhật trong ≤ 0,5 giây); các tooltip công trình, nghiên cứu không bị ảnh hưởng.
