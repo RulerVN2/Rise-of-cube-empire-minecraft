@@ -4434,7 +4434,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Acid Thrower (The Horde, Blight Forge)
 - **Acid Thrower**: xe bánh xích ném bình axit, huấn luyện ở **Blight Forge** (ô 2; Plague Cloud dời sang ô 3). 0 thức ăn / 45 gỗ / 55 vàng, 28 giây, 2 dân. Máu 28, giáp 4, tầm 20, 1 phát mỗi 4 giây, sát thương 3 (không đánh công trình, không nổ).
-- **Bình axit** (`AcidBottle`): vẽ bằng item thuốc vanilla màu xanh `0x76E51A`; lúc trúng phát hiệu ứng vỡ bình vanilla (`levelEvent 2002`: tiếng kính vỡ + khói / xoáy thuốc cùng màu), trên đường bay có hạt xoáy thuốc. Vỡ tại điểm trúng, bán kính 1,6 block, chỉ ảnh hưởng **đơn vị địch** (không phe mình).
+- **Bình axit** (`AcidBottle`): vẽ bằng item thuốc vanilla màu xanh `0x76E51A`; lúc trúng phát hiệu ứng vỡ bình vanilla (`levelEvent 2002`: tiếng kính vỡ + khói / xoáy thuốc cùng màu), trên đường bay có hạt xoáy thuốc. Vỡ tại điểm trúng, bán kính 2,5 block (nới từ 1,6 để dính cả cụm), chỉ ảnh hưởng **đơn vị địch** (không phe mình).
 - **Corroded** (`MobEffectRegistrar.ACID_CORRODED`): −3 giáp trong 100 tick (5 giây); trúng lần nữa chỉ làm mới thời hạn, cùng một modifier nên không cộng dồn; giáp không xuống dưới 0 (clamp của thuộc tính). Hiệu ứng vanilla tự hiện hạt xoáy xanh trên nạn nhân.
 - Bình rời xe ở tick 7 của clip `fire` (arm thả bình); clip `fire` chạy một lần đủ 1,5 giây (`Kind.ACID`), `travel` khi chạy. Model `acid_thrower` + icon `roce_acid_thrower.png` vẽ từ model. Portrait War Wagon / Acid Thrower: offset đoán (-10 / -10).
 - JUnit: model + icon + Blight Forge có Acid Thrower. GameTest `acidBottleCorrodesArmour`: địch giảm đúng 3 giáp sau hai bình (không cộng dồn), lính cùng phe không bị.

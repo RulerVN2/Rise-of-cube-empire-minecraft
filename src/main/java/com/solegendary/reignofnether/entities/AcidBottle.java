@@ -23,7 +23,7 @@ import net.minecraft.world.phys.HitResult;
 public class AcidBottle extends ThrowableItemProjectile {
     public static final int COLOR = 0x76E51A;
     public static final int CORRODE_TICKS = 100;
-    public static final double SPLASH_RADIUS = 1.6;
+    public static final double SPLASH_RADIUS = 2.5;
     private float damage = 3.0f;
 
     public AcidBottle(EntityType<? extends ThrowableItemProjectile> type, Level level) { super(type, level); }
