@@ -26,4 +26,10 @@ public final class RoceIllagerSkinRenderers {
         public NordicTroops(EntityRendererProvider.Context ctx) { super(ctx); }
         @Override public ResourceLocation getTextureLocation(VindicatorUnit e) { return SKIN; }
     }
+
+    public static class CamelRider extends VindicatorUnitRenderer {
+        private static final ResourceLocation SKIN = skin("camel_rider");
+        public CamelRider(EntityRendererProvider.Context ctx) { super(ctx); }
+        @Override public ResourceLocation getTextureLocation(VindicatorUnit e) { return SKIN; }
+    }
 }

@@ -54,6 +54,11 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID, bus = Bus.MOD, value = Dist.CLIENT)
 public class ClientModEvents {
 
+    @SubscribeEvent
+    public static void registerFjordArms(ModelEvent.RegisterAdditional evt) {
+        com.solegendary.reignofnether.unit.modelling.renderers.RoceFjordArms.register(evt);
+    }
+
     // wrap every baked model so the fog tint applies to untinted quads
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)
@@ -145,7 +150,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.AIRSHIP_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("airship", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.AIRSHIP), "airship", 1.4F, 1.2F, false));
         evt.registerEntityRenderer(EntityRegistrar.WAR_WAGON_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("war_wagon", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.WAGON), "war_wagon", 0.9F, 1.4F, false));
         evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceCatapultRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.CAMEL_RIDER_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.VindicatorUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.CAMEL_RIDER_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.CamelRider::new);
         evt.registerEntityRenderer(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.RoceIllagerSkinRenderers.MountedCrossbowman::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.KNIGHT_UNIT.get(), VillagerUnitRenderer::new);

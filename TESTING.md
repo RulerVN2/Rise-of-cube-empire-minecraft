@@ -4509,3 +4509,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Camel Rider (Illager) không còn "hoảng"
 - `RoceMounts.keepUp` mỗi tick xóa `lastHurtByMob`, lửa, đóng băng và ký ức HURT_BY/AVOID_TARGET của con lạc đà/ngựa mount, để PanicGoal / brain của vanilla không kích hoạt.
 - Chưa kiểm tra trong game (log không có dòng nào về nguyên nhân); cần chơi thử.
+
+## ron-core — Fjord Arms (Raider, Nordic Troops) + skin Camel Rider (Illager)
+- `RoceFjordArms` (lớp render, chỉ hình ảnh): Raider cầm giáo tay phải, đuốc + khiên tròn ngoài cẳng tay trái; Nordic Troops hiện kiếm thay Nordic Battleaxe và khiên Hearth thay khiên vanilla. Không đổi item, chỉ số, AI. 6 model `models/item/fjord_*.json` + `textures/item/fjord_arms.png`, đăng ký bằng `ModelEvent.RegisterAdditional`.
+- Raider bỏ lớp cầm đồ mặc định (tránh vẽ kép); Vindicator-renderer bỏ lớp cầm đồ cho Nordic Troops.
+- Camel Rider dùng skin `textures/entities/roce/camel_rider.png` (renderer `RoceIllagerSkinRenderers.CamelRider`).
+- Chưa làm: hình ngọn lao Nordic khi bay (lao là mũi tên có tag, client không thấy tag). Chưa xem trong game: vị trí cầm, 4 hướng, vẽ kép.
