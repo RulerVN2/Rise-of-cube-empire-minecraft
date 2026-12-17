@@ -4491,3 +4491,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Số liệu (hồi máu, thời gian, tầm) theo yêu cầu của bạn, **không** theo gợi ý README của zip (15 s / 40 s). Icon nút từ zip (16×16 phóng 64×64).
 - Test: JUnit (model / texture / icon, giá 50/0/60, Basalt Springs có Doctor); GameTest `piglinDoctorPlantsWardsAndEyes` (trả giá, hồi chiêu, tối đa 3 và thay cọc cũ, hồi máu không cộng dồn, mắt ẩn / lộ / ẩn lại).
 - Chưa chơi thử: cỡ model (scale 1.0), khung chân dung HUD (chưa chỉnh offset), vị trí rìu trên tay, hiệu ứng mờ của mắt với chủ, mắt có thật sự mở sương mù, chọn điểm cắm bằng chuột, âm thanh.
+
+## ron-core — GameTest `slaveWorksPotatoFarm` (Slave làm việc ở Potato Farm, Illager)
+- Báo lỗi từ log sandbox: Slave chưa làm việc ở Potato Farm. Log không có lỗi nào liên quan, nên thêm GameTest chạy trọn luồng: dựng Potato Farm (đủ khối), Slave được gán (`assignNearestIdleWorker`), tự trồng khoai trên ruộng trống (tốn gỗ), rồi thu hoạch một củ chín.
+- Kết quả test sẽ cho biết lỗi ở logic (gán / trồng / thu hoạch) hay ở thao tác giao diện (nút Assign Worker, chuột phải vào ruộng).
