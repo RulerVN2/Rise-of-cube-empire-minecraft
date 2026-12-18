@@ -16,7 +16,10 @@ jobs:
       - run: chmod +x gradlew
       - run: mkdir -p run && echo "eula=true" > run/eula.txt
       - name: Run GameTests
-        run: ./gradlew runGameTestServer --no-daemon --stacktrace 2>&1 | tee gametest.log
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --no-daemon --stacktrace 2>&1 | tee gametest.log
         timeout-minutes: 25
       - name: Results
         if: always()
