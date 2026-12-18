@@ -913,6 +913,14 @@ public class BuildingServerEvents {
                 evt.getAffectedBlocks().add(new BlockPos((int) pos.x, (int) pos.y - 1, (int) pos.z));
             }
 
+            if (roceUnit != null) {   // ROCE: a siege shot bursting against a wall hurts the building even when the blast was too weak to break its blocks (test: Gyrodyne rockets)
+                Vec3 c = evt.getExplosion().getPosition();
+                BlockPos cb = BlockPos.containing(c.x, c.y, c.z);
+                for (BlockPos near : BlockPos.betweenClosed(cb.offset(-2, -2, -2), cb.offset(2, 2, 2))) {
+                    BuildingPlacement nb = BuildingUtils.findBuilding(false, near);
+                    if (nb != null && !evt.getAffectedBlocks().contains(near.immutable()) && !nb.getBlocks().isEmpty()) { evt.getAffectedBlocks().add(near.immutable()); break; }
+                }
+            }
             for (BlockPos bp : evt.getAffectedBlocks()) {
                 BuildingPlacement building = BuildingUtils.findBuilding(false, bp);
 
