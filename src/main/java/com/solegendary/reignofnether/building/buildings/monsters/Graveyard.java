@@ -91,7 +91,12 @@ public class Graveyard extends ProductionBuilding {
                 Component.translatable("buildings.reignofnether.graveyard").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                 ResourceCosts.getFormattedCost(cost),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.graveyard.tooltip1").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.graveyard.tooltip1").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.graveyard.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.graveyard.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.graveyard.tooltip4").getVisualOrderText(),
+                fcs(""),
+                Component.translatable("buildings.reignofnether.graveyard.tooltip5").getVisualOrderText()
             ),
             this
         );

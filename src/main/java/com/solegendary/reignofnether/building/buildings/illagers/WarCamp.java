@@ -61,7 +61,10 @@ public class WarCamp extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.war_camp.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.war_camp.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.war_camp.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.war_camp.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.war_camp.tooltip4").getVisualOrderText()
                 ),
                 this
         );

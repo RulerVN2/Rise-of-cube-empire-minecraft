@@ -103,9 +103,11 @@ public class Castle extends ProductionBuilding implements GarrisonableBuildingAd
                 ResourceCosts.getFormattedCost(cost),
                 fcs(""),
                 Component.translatable("buildings.reignofnether.castle.tooltip1").getVisualOrderText(),
-                Component.translatable("buildings.reignofnether.castle.tooltip2", MAX_OCCUPANTS).getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.castle.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.castle.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.castle.tooltip4", MAX_OCCUPANTS).getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.castle.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.castle.tooltip5").getVisualOrderText()
             ),
             this
         );

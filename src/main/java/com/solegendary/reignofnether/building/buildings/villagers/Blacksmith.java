@@ -111,8 +111,11 @@ public class Blacksmith extends ProductionBuilding implements RangeIndicatorAddo
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.blacksmith.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.blacksmith.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.blacksmith.tooltip3").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.blacksmith.tooltip4").getVisualOrderText(),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.blacksmith.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.blacksmith.tooltip5").getVisualOrderText()
                 ),
                 this
         );

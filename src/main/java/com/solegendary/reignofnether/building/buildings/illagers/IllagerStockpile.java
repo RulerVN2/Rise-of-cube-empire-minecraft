@@ -56,7 +56,9 @@ public class IllagerStockpile extends AbstractStockpile {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.illager_stockpile.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.illager_stockpile.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.illager_stockpile.tooltip2").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.illager_stockpile.tooltip3").getVisualOrderText()
                 ),
                 this
         );

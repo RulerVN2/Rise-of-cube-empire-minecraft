@@ -141,8 +141,10 @@ public class Library extends ProductionBuilding implements RangeIndicatorAddon {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.library.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.library.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.library.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.library.tooltip4").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.library.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.library.tooltip5").getVisualOrderText()
             ),
             this
         );

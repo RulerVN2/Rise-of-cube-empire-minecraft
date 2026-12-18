@@ -60,7 +60,10 @@ public class ShamanHut extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.shaman_hut.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.shaman_hut.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.shaman_hut.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.shaman_hut.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.shaman_hut.tooltip4").getVisualOrderText()
                 ),
                 this
         );

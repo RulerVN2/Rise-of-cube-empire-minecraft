@@ -57,7 +57,10 @@ public class BeastPen extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.beast_pen.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.beast_pen.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.beast_pen.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.beast_pen.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.beast_pen.tooltip4").getVisualOrderText()
                 ),
                 this
         );

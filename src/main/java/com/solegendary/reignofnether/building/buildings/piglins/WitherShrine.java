@@ -61,8 +61,9 @@ public class WitherShrine extends ProductionBuilding {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.wither_shrine.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.wither_shrine.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.wither_shrine.tooltip3").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.wither_shrine.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.wither_shrine.tooltip4").getVisualOrderText()
             ),
             this
         );

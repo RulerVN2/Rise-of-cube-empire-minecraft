@@ -107,8 +107,10 @@ public class Laboratory extends ProductionBuilding implements RangeIndicatorAddo
                 fcs(""),
                 Component.translatable("buildings.reignofnether.laboratory.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.laboratory.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.laboratory.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.laboratory.tooltip4").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.laboratory.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.laboratory.tooltip5").getVisualOrderText()
             ),
                 this
         );

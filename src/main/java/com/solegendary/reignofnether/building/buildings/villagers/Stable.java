@@ -60,8 +60,9 @@ public class Stable extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.stable.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.stable.tooltip2").getVisualOrderText(),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.stable.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.stable.tooltip3").getVisualOrderText()
                 ),
                 this
         );

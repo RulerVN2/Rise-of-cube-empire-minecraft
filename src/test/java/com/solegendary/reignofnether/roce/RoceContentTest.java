@@ -92,6 +92,49 @@ public class RoceContentTest {
         assertTrue(missing.isEmpty(), "buildings without a name or tooltip: " + missing);
     }
 
+    /** Every tooltip line a building button points at must exist in the lang file, and the menu buildings must say what they train. */
+    @Test
+    void buildingDescriptionsExistAndNameWhatTheyTrain() throws IOException {
+        JsonObject lang = lang();
+        List<String> problems = new ArrayList<>();
+        Pattern ref = Pattern.compile("\"(buildings\\.reignofnether\\.[a-z_0-9]+\\.tooltip\\d+)\"");
+        int refs = 0;
+        try (var files = Files.walk(JAVA.resolve("building/buildings"))) {
+            for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".java"))::iterator) {
+                Matcher m = ref.matcher(read(f));
+                while (m.find()) {
+                    refs++;
+                    if (!lang.has(m.group(1))) problems.add(f.getFileName() + " -> " + m.group(1));
+                }
+            }
+        }
+        assertTrue(refs > 150, "expected many tooltip references, found " + refs);
+        String[][] mustMention = {
+            {"bastion", "Gilded Tusker", "Lava Tank", "Brute Shields"},
+            {"hoglin_stables", "Piglin Tarkan", "Hoglin Cavalry"},
+            {"basalt_springs", "Piglin Doctor"},
+            {"central_portal", "Grunt", "Baby Hoglin", "Strider"},
+            {"beast_pen", "Mounted Crossbowman", "Camel Rider", "Fire Arrows"},
+            {"siege_camp", "Mounted Catapult", "Airship", "War Wagon"},
+            {"war_camp", "Raider", "Vindicator", "Pillager"},
+            {"stronghold", "Bonecrack Crawler", "Flittermass Swarm"},
+            {"graveyard", "Zombie", "Skeleton", "Chainhook Brute", "Stray Goat"},
+            {"barracks", "Swordman", "Musketeer", "Field Medic"},
+            {"war_workshop", "Rocket Soldier", "Gyrodyne", "Cannon"},
+            {"castle", "Boomhand Gunner"},
+            {"stable", "Villager Llama", "Knight"},
+            {"woodland_mansion", "Nordic Troops", "Ravager", "War Bear"},
+        };
+        for (String[] row : mustMention) {
+            StringBuilder all = new StringBuilder();
+            for (int i = 1; lang.has("buildings.reignofnether." + row[0] + ".tooltip" + i); i++)
+                all.append(lang.get("buildings.reignofnether." + row[0] + ".tooltip" + i).getAsString()).append('\n');
+            for (int i = 1; i < row.length; i++)
+                if (!all.toString().contains(row[i])) problems.add(row[0] + " does not mention " + row[i]);
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
     @Test
     void everyBuildingCostIsDeclaredOnceAndBaked() throws IOException {
         String costs = read(JAVA.resolve("resources/ResourceCosts.java"));

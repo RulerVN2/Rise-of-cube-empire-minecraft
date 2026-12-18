@@ -60,7 +60,10 @@ public class SwampNest extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.swamp_nest.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.swamp_nest.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.swamp_nest.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.swamp_nest.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.swamp_nest.tooltip4").getVisualOrderText()
                 ),
                 this
         );

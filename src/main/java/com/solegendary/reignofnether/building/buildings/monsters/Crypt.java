@@ -55,7 +55,9 @@ public class Crypt extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.crypt.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.crypt.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.crypt.tooltip2").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.crypt.tooltip3").getVisualOrderText()
                 ),
                 this
         );

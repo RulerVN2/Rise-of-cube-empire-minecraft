@@ -66,8 +66,9 @@ public class Dungeon extends ProductionBuilding {
                 ResourceCosts.getFormattedCost(cost),
                 fcs(""),
                 Component.translatable("buildings.reignofnether.dungeon.tooltip1").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.dungeon.tooltip2").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.dungeon.tooltip2").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.dungeon.tooltip3").getVisualOrderText()
             ),
             this
         );

@@ -58,7 +58,11 @@ public class HordeWitchHut extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip3").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip4").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.horde_witch_hut.tooltip5").getVisualOrderText()
                 ),
                 this
         );

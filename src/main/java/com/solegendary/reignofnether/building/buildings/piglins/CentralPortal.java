@@ -79,7 +79,9 @@ public class CentralPortal extends ProductionBuilding implements NetherConvertin
                         ResourceCosts.getFormattedCost(cost),
                         ResourceCosts.getFormattedPop(cost),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.central_portal.tooltip1").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.central_portal.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.central_portal.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.central_portal.tooltip3").getVisualOrderText()
                 ),
                 this
         );

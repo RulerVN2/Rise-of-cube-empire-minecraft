@@ -57,7 +57,8 @@ public class OakStockpile extends AbstractStockpile {
                         Component.translatable("buildings.reignofnether.oak_stockpile").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.oak_stockpile.tooltip1").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.oak_stockpile.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.oak_stockpile.tooltip2").getVisualOrderText()
                 ),
                 this
         );

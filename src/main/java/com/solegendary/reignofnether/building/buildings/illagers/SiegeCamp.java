@@ -60,7 +60,10 @@ public class SiegeCamp extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.siege_camp.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.siege_camp.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.siege_camp.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.siege_camp.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.siege_camp.tooltip4").getVisualOrderText()
                 ),
                 this
         );

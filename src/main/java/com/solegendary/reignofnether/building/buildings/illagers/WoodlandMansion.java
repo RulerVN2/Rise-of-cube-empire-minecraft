@@ -58,7 +58,10 @@ public class WoodlandMansion extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.woodland_mansion.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.woodland_mansion.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.woodland_mansion.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.woodland_mansion.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.woodland_mansion.tooltip4").getVisualOrderText()
                 ),
                 this
         );

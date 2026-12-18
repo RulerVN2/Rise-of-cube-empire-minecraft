@@ -88,11 +88,11 @@ public class Stronghold extends ProductionBuilding implements GarrisonableBuildi
                 ResourceCosts.getFormattedCost(cost),
                 fcs(""),
                 Component.translatable("buildings.reignofnether.stronghold.tooltip1").getVisualOrderText(),
-                Component.translatable("buildings.reignofnether.stronghold.tooltip2", Stronghold.MAX_OCCUPANTS).getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.stronghold.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.stronghold.tooltip3", Stronghold.MAX_OCCUPANTS).getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.stronghold.tooltip4", nightRange).getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.stronghold.tooltip3", nightRange).getVisualOrderText(),
-                fcs(""),
-                Component.translatable("buildings.reignofnether.stronghold.tooltip4").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.stronghold.tooltip5").getVisualOrderText()
             ),
             this
         );

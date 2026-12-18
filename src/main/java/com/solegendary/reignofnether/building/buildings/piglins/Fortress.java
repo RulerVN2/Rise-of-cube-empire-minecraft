@@ -78,9 +78,11 @@ public class Fortress extends ProductionBuilding implements GarrisonableBuilding
                     ResourceCosts.getFormattedCost(cost),
                     fcs(""),
                     Component.translatable("buildings.reignofnether.fortress.tooltip1").getVisualOrderText(),
-                    Component.translatable("buildings.reignofnether.fortress.tooltip2", MAX_OCCUPANTS).getVisualOrderText(),
+                    Component.translatable("buildings.reignofnether.fortress.tooltip2").getVisualOrderText(),
+                    Component.translatable("buildings.reignofnether.fortress.tooltip3").getVisualOrderText(),
+                    Component.translatable("buildings.reignofnether.fortress.tooltip4", MAX_OCCUPANTS).getVisualOrderText(),
                     fcs(""),
-                    Component.translatable("buildings.reignofnether.fortress.tooltip3").getVisualOrderText()
+                    Component.translatable("buildings.reignofnether.fortress.tooltip5").getVisualOrderText()
             ),
             this
         );

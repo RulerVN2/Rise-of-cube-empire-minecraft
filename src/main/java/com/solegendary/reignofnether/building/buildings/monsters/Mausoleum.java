@@ -74,9 +74,10 @@ public class Mausoleum extends ProductionBuilding implements NightSourceAddon, R
                 ResourceCosts.getFormattedPop(cost),
                 fcs(""),
                 Component.translatable("buildings.reignofnether.mausoleum.tooltip1").getVisualOrderText(),
-                fcs(""),
-                Component.translatable("buildings.reignofnether.mausoleum.tooltip2", nightRange).getVisualOrderText(),
-                Component.translatable("buildings.reignofnether.mausoleum.tooltip4", nightRangeReduced).getVisualOrderText()
+                Component.translatable("buildings.reignofnether.mausoleum.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.mausoleum.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.mausoleum.tooltip4", nightRange).getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.mausoleum.tooltip5", nightRangeReduced).getVisualOrderText()
             ),
             this
         );

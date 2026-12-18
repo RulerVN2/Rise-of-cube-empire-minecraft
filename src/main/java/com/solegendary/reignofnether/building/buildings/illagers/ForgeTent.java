@@ -58,7 +58,9 @@ public class ForgeTent extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.forge_tent.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.forge_tent.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.forge_tent.tooltip2").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.forge_tent.tooltip3").getVisualOrderText()
                 ),
                 this
         );

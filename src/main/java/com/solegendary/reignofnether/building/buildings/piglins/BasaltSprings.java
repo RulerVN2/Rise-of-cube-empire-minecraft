@@ -62,8 +62,10 @@ public class BasaltSprings extends ProductionBuilding {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.basalt_springs.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.basalt_springs.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.basalt_springs.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.basalt_springs.tooltip4").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.basalt_springs.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.basalt_springs.tooltip5").getVisualOrderText()
             ),
             this
         );

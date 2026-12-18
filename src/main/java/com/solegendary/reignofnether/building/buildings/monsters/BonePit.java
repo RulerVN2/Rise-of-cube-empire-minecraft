@@ -57,7 +57,9 @@ public class BonePit extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.bone_pit.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.bone_pit.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.bone_pit.tooltip2").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.bone_pit.tooltip3").getVisualOrderText()
                 ),
                 this
         );

@@ -60,8 +60,10 @@ public class GovernorCenter extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.governor_center.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.governor_center.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.governor_center.tooltip3").getVisualOrderText(),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.governor_center.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.governor_center.tooltip4").getVisualOrderText()
                 ),
                 this
         );

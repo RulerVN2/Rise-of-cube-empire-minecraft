@@ -59,7 +59,9 @@ public class GreatTent extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         ResourceCosts.getFormattedPop(cost),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.great_tent.tooltip1").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.great_tent.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.great_tent.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.great_tent.tooltip3").getVisualOrderText()
                 ),
                 this
         );

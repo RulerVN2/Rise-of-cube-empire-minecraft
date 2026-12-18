@@ -61,7 +61,11 @@ public class Barracks extends ProductionBuilding {
                         Component.translatable("buildings.reignofnether.barracks").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.barracks.tooltip1").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.barracks.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.barracks.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.barracks.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.barracks.tooltip4").getVisualOrderText()
                 ),
                 this
         );

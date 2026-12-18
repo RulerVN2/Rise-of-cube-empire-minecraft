@@ -75,10 +75,11 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
                         fcs(""),
                         Component.translatable("buildings.reignofnether.bastion.tooltip1").getVisualOrderText(),
                         Component.translatable("buildings.reignofnether.bastion.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.bastion.tooltip3").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.bastion.tooltip4").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.bastion.tooltip5", MAX_OCCUPANTS).getVisualOrderText(),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.bastion.tooltip3", MAX_OCCUPANTS).getVisualOrderText(),
-                        fcs(""),
-                        Component.translatable("buildings.reignofnether.bastion.tooltip4").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.bastion.tooltip6").getVisualOrderText()
                 ),
                 this
         );

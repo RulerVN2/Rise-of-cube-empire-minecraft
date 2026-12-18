@@ -91,7 +91,9 @@ public class TownCentre extends ProductionBuilding implements RangeIndicatorAddo
                         ResourceCosts.getFormattedCost(cost),
                         ResourceCosts.getFormattedPop(cost),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.town_centre.tooltip1").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.town_centre.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.town_centre.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.town_centre.tooltip3").getVisualOrderText()
                 ),
                 this
         );

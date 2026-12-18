@@ -63,8 +63,10 @@ public class WarWorkshop extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.war_workshop.tooltip1").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.war_workshop.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.war_workshop.tooltip3").getVisualOrderText(),
                         fcs(""),
-                        Component.translatable("buildings.reignofnether.war_workshop.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.war_workshop.tooltip4").getVisualOrderText()
                 ),
                 this
         );

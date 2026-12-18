@@ -66,8 +66,13 @@ public class PortalBasic extends AbstractPortal {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.portal_basic.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.portal_basic.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip4").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip5").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip6").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip7").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.portal_basic.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.portal_basic.tooltip8").getVisualOrderText()
             ),
             this
         );

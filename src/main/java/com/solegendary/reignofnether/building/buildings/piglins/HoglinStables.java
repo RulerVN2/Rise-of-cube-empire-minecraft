@@ -63,8 +63,10 @@ public class HoglinStables extends ProductionBuilding {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.hoglin_stables.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.hoglin_stables.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.hoglin_stables.tooltip3").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.hoglin_stables.tooltip4").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.hoglin_stables.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.hoglin_stables.tooltip5").getVisualOrderText()
             ),
             this
         );

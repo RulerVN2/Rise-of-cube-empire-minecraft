@@ -67,8 +67,9 @@ public class FlameSanctuary extends ProductionBuilding {
                 fcs(""),
                 Component.translatable("buildings.reignofnether.flame_sanctuary.tooltip1").getVisualOrderText(),
                 Component.translatable("buildings.reignofnether.flame_sanctuary.tooltip2").getVisualOrderText(),
+                Component.translatable("buildings.reignofnether.flame_sanctuary.tooltip3").getVisualOrderText(),
                 fcs(""),
-                Component.translatable("buildings.reignofnether.flame_sanctuary.tooltip3").getVisualOrderText()
+                Component.translatable("buildings.reignofnether.flame_sanctuary.tooltip4").getVisualOrderText()
             ),
             this
         );

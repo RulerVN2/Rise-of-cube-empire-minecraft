@@ -57,7 +57,10 @@ public class BlightForge extends ProductionBuilding {
                         ResourceCosts.getFormattedCost(cost),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.blight_forge.tooltip1").getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.blight_forge.tooltip2").getVisualOrderText()
+                        Component.translatable("buildings.reignofnether.blight_forge.tooltip2").getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.blight_forge.tooltip3").getVisualOrderText(),
+                        fcs(""),
+                        Component.translatable("buildings.reignofnether.blight_forge.tooltip4").getVisualOrderText()
                 ),
                 this
         );
