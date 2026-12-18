@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /** ROCE (The Horde, Blight Forge): Acid Thrower. A tracked cart that lobs bottles of acid: little damage, but every enemy unit hit is Corroded
  *  (-3 armour for 5 s, refreshed not stacked). The bottle leaves 7 ticks into the "fire" clip of the model, when the arm releases it. */
 public class AcidThrowerUnit extends RoceVillagerSoldier {
-    final static public float maxHealth = 40f, movementSpeed = 0.2f, attackDamage = 3.0f, attacksPerSecond = 0.25f, attackRange = 20f, armorValue = 4f, rangedDamageResist = 0f;
+    final static public float maxHealth = 45f, movementSpeed = 0.2f, attackDamage = 3.0f, attacksPerSecond = 0.25f, attackRange = 20f, armorValue = 1f, rangedDamageResist = 0f;
     private static final int RELEASE_TICKS = 7;
 
     private Vec3 pendingTarget;
