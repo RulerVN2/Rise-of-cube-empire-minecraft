@@ -82,7 +82,7 @@ public class RoceGameTests {
     public static void camelRiderStaysCalmNextToAUnit(GameTestHelper h) { calmIdle(h, false, true); }
 
     /** the same at night (the first real [MountSpin] log came 6 s after "Night falls") */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 500)
+    @GameTest(template = "empty", batch = "roce_night_camel", timeoutTicks = 500)
     public static void camelRiderStaysCalmAtNight(GameTestHelper h) { calmIdle(h, true, false); }
 
     private static void calmIdle(GameTestHelper h, boolean night, boolean neighbour) {
@@ -642,6 +642,15 @@ public class RoceGameTests {
         var rg = (com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?>) gyro.getAttackBuildingGoal();
         rg.setBuildingTarget(bp.centrePos);
         int[] rockets = {0};
+        int[] directHp = {-1, -1};   // health before / after one explosion of the Gyrodyne placed straight on a building block
+        h.runAfterDelay(5, () -> {
+            net.minecraft.core.BlockPos hit = null;
+            for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) { hit = b.getBlockPos(); break; }
+            if (hit == null) return;
+            directHp[0] = bp.getHealth();
+            lv.explode(gyro, hit.getX() + 0.5, hit.getY() + 0.5, hit.getZ() + 0.5, 1.6F, false, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+            h.runAfterDelay(2, () -> directHp[1] = bp.getHealth());
+        });
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         double[] closest = {1e9}; String[] lastShot = {"none"};
         h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true)) {
@@ -654,7 +663,7 @@ public class RoceGameTests {
             forget(bp);
             h.assertTrue(rockets[0] > 0, "the Gyrodyne fired no rocket (at " + gyro.blockPosition() + ", building at " + bp.centrePos + ", goal target "
                     + rg.getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
-            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth() + " (closest rocket " + String.format("%.1f", closest[0]) + " blocks from the building centre " + bp.centrePos + ", last rocket seen at " + lastShot[0] + ", Gyrodyne at " + gyro.position() + ", siege unit " + (gyro instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit) + ")");
+            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth() + " (closest rocket " + String.format("%.1f", closest[0]) + " blocks from the building centre " + bp.centrePos + ", last rocket seen at " + lastShot[0] + ", Gyrodyne at " + gyro.position() + ", direct explosion on a building block " + directHp[0] + " -> " + directHp[1] + ", siege unit " + (gyro instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit) + ")");
             h.succeed();
         });
     }
