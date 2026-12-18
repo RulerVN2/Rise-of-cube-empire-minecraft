@@ -156,6 +156,11 @@ public abstract class AbstractMeleeAttackUnitGoal extends Goal {
 
     protected double getAttackReachSqr(LivingEntity target) {
         float width = mob.getBbWidth();
+        // ROCE: a mounted attacker's reach counts half of its mount's extra width. The mount (camel 1.7 wide) cannot bring the rider's centre
+        // closer than its own body allows; with the rider's 0.6-wide reach it never "arrived", re-pathed to a target beside it every few ticks and
+        // circled it at full turn rate (GameTest camelRiderStaysCalmNextToAUnit: 780-2000 degrees)
+        if (mob.getVehicle() != null && mob.getVehicle().getBbWidth() > width)
+            width += (mob.getVehicle().getBbWidth() - width) * 0.5F;
         if (mob instanceof AttackerUnit attackerUnit)
             width += attackerUnit.getBonusMeleeRange();
         float targetWidth = target.getBbWidth();
