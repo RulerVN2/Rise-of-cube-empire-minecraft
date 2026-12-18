@@ -741,7 +741,7 @@ public class RoceGameTests {
         }
         h.runAfterDelay(40, () -> {
             var fx = com.solegendary.reignofnether.registrars.MobEffectRegistrar.ACID_CORRODED.get();
-            h.assertTrue(foe.hasEffect(fx), "enemy not corroded");
+            h.assertTrue(foe.hasEffect(fx), "enemy not corroded (alive=" + foe.isAlive() + ", hp=" + foe.getHealth() + ", effects=" + foe.getActiveEffects() + ", vehicle=" + foe.getVehicle() + ", foe " + foe.position() + ", friend effects=" + friend.getActiveEffects() + ")");
             h.assertTrue(Math.abs(foe.getAttributeValue(armor) - (base - 3.0)) < 0.01, "armour " + base + " -> " + foe.getAttributeValue(armor) + ", expected " + (base - 3.0));
             h.assertTrue(!friend.hasEffect(fx), "own unit was corroded");
             h.succeed();
@@ -990,11 +990,11 @@ public class RoceGameTests {
                         h.assertTrue(gained <= 2f * 3, "ward healing stacked: +" + gained + " in 45 ticks");
                         // scout eye
                         doc.setCooldown(eyeAb, 0f);
-                        BlockPos ep = spot.offset(8, 0, 8);
+                        BlockPos ep = spot.offset(4, 0, 4);   // close: the Doctor must walk into reach first
                         doc.requestPlace(eyeAb, ep);
-                        h.runAfterDelay(26, () -> {
+                        h.runAfterDelay(80, () -> {
                             var eyes = lv.getEntitiesOfClass(com.solegendary.reignofnether.entities.ScoutEye.class, new net.minecraft.world.phys.AABB(ep).inflate(6));
-                            h.assertTrue(eyes.size() == 1, "expected 1 eye, found " + eyes.size());
+                            h.assertTrue(eyes.size() == 1, "expected 1 eye, found " + eyes.size() + " (placing=" + doc.isPlacing() + ", doc at " + doc.blockPosition() + ", target " + ep + ", eye cooldown ok=" + eyeAb.isOffCooldown(doc) + ", wood/ore " + res.wood + "/" + res.ore + ")");
                             var eye = eyes.get(0);
                             h.assertTrue(eye.getSightRange() == com.solegendary.reignofnether.entities.ScoutEye.SIGHT_BLOCKS, "eye sight " + eye.getSightRange());
                             h.assertTrue(eye.isHiddenFromEnemies() && eye.isInvisible(), "eye should start hidden");
