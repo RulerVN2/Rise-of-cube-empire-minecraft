@@ -103,7 +103,7 @@ public class PathNavigationMixin {
     // against the node centre. Test run 07:09 (one wide Camel Rider, RTS paths): the body parked on its aim point at the last node, the vanilla
     // check never fired (path stuck at node 23/24, nav never done) and MoveControl flipped the heading 90 deg per tick around the point -
     // the "spin at the destination". Arriving at the aim point (0.35 blocks, flat) counts as reaching the node, whatever the vanilla gate says.
-    @Inject(method = "followThePath", at = @At("HEAD"))
+    @Inject(method = "followThePath", at = @At("RETURN"))   // after vanilla: advancing past the last node here leaves a done path, never a half-run follower
     private void reignofnether$reachAimPoint(CallbackInfo ci) {
         if (!reignofnether$isWideUnit()) return;
         Path p = this.path;
