@@ -639,14 +639,15 @@ public class RoceGameTests {
         bp.initPlacedBlocks();
         int hp0 = bp.getHealth();
         h.assertTrue(hp0 > 0, "test building has no health");
-        gyro.getAttackBuildingGoal().setBuildingTarget(bp.centrePos);
+        var rg = (com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?>) gyro.getAttackBuildingGoal();
+        rg.setBuildingTarget(bp.centrePos);
         int[] rockets = {0};
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true)) if (seen.add(e.getId())) rockets[0]++; });
         h.runAfterDelay(800, () -> {
             forget(bp);
             h.assertTrue(rockets[0] > 0, "the Gyrodyne fired no rocket (at " + gyro.blockPosition() + ", building at " + bp.centrePos + ", goal target "
-                    + gyro.getAttackBuildingGoal().getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
+                    + rg.getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
             h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth());
             h.succeed();
         });
