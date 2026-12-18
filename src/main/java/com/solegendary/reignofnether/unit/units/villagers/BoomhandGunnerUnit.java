@@ -39,7 +39,7 @@ public class BoomhandGunnerUnit extends RoceVillagerSoldier implements RoceSiege
     final static public float attackDamage = 3.0f;
     final static public float attacksPerSecond = 0.222f;
     final static public float attackRange = 10f;
-    final static public float armorValue = 8f;
+    final static public float armorValue = 4f;
     final static public float rangedDamageResist = 0.15f;
 
     public BoomhandGunnerUnit(EntityType<? extends Vindicator> entityType, Level level) {

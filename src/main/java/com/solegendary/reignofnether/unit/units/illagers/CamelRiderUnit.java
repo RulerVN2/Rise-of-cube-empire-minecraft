@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 /** ROCE (Illager, Beast Pen): Camel Rider, a Vindicator on a camel (old mod v679 / v731). ONE entity: a wide (camel-sized) RoN Vindicator unit, so every
  *  RTS rule (paths, move, attack, reach) works on one body. The camel and the rider are only drawn (CamelRiderRenderer); there is no real camel. */
 public class CamelRiderUnit extends VindicatorUnit {
-    final static public float maxHealth = 85f, movementSpeed = 0.31f, attackDamage = 6.0f, attacksPerSecond = 0.5f, armorValue = 10f, rangedDamageResist = 0.15f;
+    final static public float maxHealth = 80f, movementSpeed = 0.31f, attackDamage = 6f, attacksPerSecond = 0.5f, armorValue = 2f, rangedDamageResist = 0.15f;
 
     public CamelRiderUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); setMaxUpStep(1.0F); }
 

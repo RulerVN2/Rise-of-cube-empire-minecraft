@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 
 /** ROCE (Nether, Portal Military): Lava Tank (old mod, Blockbench model). Short-range flamethrower: a stream of fire shots (range 6) that set targets and buildings alight. */
 public class LavaTankUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
-    final static public float maxHealth = 110f, movementSpeed = 0.2f, attackDamage = 3.0f, attacksPerSecond = 1.667f, attackRange = 6f, armorValue = 10f, rangedDamageResist = 0f;
+    final static public float maxHealth = 110f, movementSpeed = 0.2f, attackDamage = 3.0f, attacksPerSecond = 1.667f, attackRange = 6f, armorValue = 6f, rangedDamageResist = 0f;
 
     public LavaTankUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
 

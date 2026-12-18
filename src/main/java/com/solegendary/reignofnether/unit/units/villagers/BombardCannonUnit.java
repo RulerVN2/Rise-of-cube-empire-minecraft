@@ -39,7 +39,7 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
     final static public float attackDamage = 12f;
     final static public float attacksPerSecond = 0.222f;
     final static public float attackRange = 28f;
-    final static public float armorValue = 14f;
+    final static public float armorValue = 6f;
     final static public float rangedDamageResist = 0.3f;
 
     public BombardCannonUnit(EntityType<? extends Vindicator> entityType, Level level) {
