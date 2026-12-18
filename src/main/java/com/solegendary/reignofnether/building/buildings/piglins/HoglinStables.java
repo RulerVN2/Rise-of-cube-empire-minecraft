@@ -23,7 +23,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
 public class HoglinStables extends ProductionBuilding {
 
-    public final static String buildingName = "Hoglin Stables";
+    public final static String buildingName = "Nether Stable";
     public final static String structureName = "roce_hoglin_stable";
     public final static ResourceCost cost = ResourceCosts.HOGLIN_STABLES;
 
@@ -40,8 +40,9 @@ public class HoglinStables extends ProductionBuilding {
         this.explodeChance = 0.2f;
         this.maxHealth = 150d;
 
-        this.productions.add(ProductionItems.RESEARCH_HOGLIN_CAVALRY, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.RESEARCH_ROCE_FUNGUS_FEED, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.PIGLIN_TARKAN, Keybindings.abilitySlot1);
+        this.productions.add(ProductionItems.RESEARCH_HOGLIN_CAVALRY, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_FUNGUS_FEED, Keybindings.abilitySlot3);
     }
 
 

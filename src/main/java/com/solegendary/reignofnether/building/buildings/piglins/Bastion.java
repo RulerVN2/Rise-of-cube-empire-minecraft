@@ -51,6 +51,8 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
         this.productions.add(ProductionItems.RESEARCH_BRUTE_SHIELDS, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.RESEARCH_GREEDY_TRIDENTS, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_CLEAVING_FLAILS, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.GILDED_TUSKER, Keybindings.abilitySlot4);   // ROCE: the Nether siege weapons are built at the Bastion
+        this.productions.add(ProductionItems.LAVA_TANK, Keybindings.abilitySlot5);
 
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
     }

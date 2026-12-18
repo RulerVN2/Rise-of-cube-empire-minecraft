@@ -35,6 +35,7 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.monsters.PhantomProd PHANTOM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "phantom"), new com.solegendary.reignofnether.unit.units.monsters.PhantomProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd PIGLIN_TARKAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_tarkan"), new com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd CORPSE_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon"), new com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorProd PIGLIN_DOCTOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_doctor"), new com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd ACID_THROWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "acid_thrower"), new com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd());
@@ -230,6 +231,7 @@ public class ProductionItems {
         PHANTOM,
         LAVA_TANK,
         GILDED_TUSKER,
+        PIGLIN_TARKAN,
         CORPSE_WAGON,
         ACID_THROWER,
         PIGLIN_DOCTOR,

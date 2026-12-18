@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
@@ -175,6 +175,9 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("roll")) play("roll", limbSwing / 12.0F * len("roll"));
             else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
+        } else if (kind == Kind.TARKAN) {        // Piglin Tarkan (Blockbench model by the user): torch_strike on every swing, gallop while moving, rest pose when standing
+            if (this.attackTime > 0.0F && clips.containsKey("torch_strike")) play("torch_strike", this.attackTime * len("torch_strike"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey("gallop")) play("gallop", limbSwing / 8.0F * len("gallop"));
         } else if (kind == Kind.GYRO) {          // Steam Gyro: the rotor ("propeller", pivot above the cabin) spins about the vertical axis
             turn("propeller", 0.0F, ageInTicks * 40.0F, 0.0F);
         } else if (kind == Kind.AIRSHIP) {       // Nomad Airship: the propeller spins about the fore-aft axis

@@ -30,8 +30,6 @@ public class PortalMilitary extends AbstractPortal {
         productions.add(ProductionItems.WITHER_SKELETON, Keybindings.abilitySlot6);
         productions.add(ProductionItems.MAGMA_CUBE, Keybindings.abilitySlot7);
         productions.add(ProductionItems.GHAST, Keybindings.abilitySlot8);
-        productions.add(ProductionItems.GILDED_TUSKER, Keybindings.abilitySlot9);
-        productions.add(ProductionItems.LAVA_TANK, Keybindings.abilitySlot10);
     }
 
     @Override

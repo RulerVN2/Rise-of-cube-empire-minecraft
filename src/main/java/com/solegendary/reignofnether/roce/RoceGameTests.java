@@ -763,6 +763,33 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "roce_tarkan_steps", timeoutTicks = 1100)
+    public static void piglinTarkanCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), "tarkan_steps"); }
+
+    /** Piglin Tarkan (Nether, Nether Stable): one wide Nether unit; its torch hits hard enough to kill and sets the target on fire. */
+    @GameTest(template = "empty", batch = "roce_tarkan", timeoutTicks = 700)
+    public static void piglinTarkanFightsAndBurns(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var tarkan = (com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 12)), "tarkan_a");
+        var faction = com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) tarkan);
+        h.assertTrue(faction == com.solegendary.reignofnether.faction.Factions.PIGLINS, "Piglin Tarkan faction is " + faction);
+        h.assertTrue(tarkan.getBbWidth() > 1.2F && tarkan.getVehicle() == null, "Piglin Tarkan must be one wide entity (width " + tarkan.getBbWidth() + ", vehicle " + tarkan.getVehicle() + ")");
+        var foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(14, 0, 12)), "tarkan_b");
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(300);
+        foe.setHealth(300);
+        foe.setNoAi(true);
+        boolean[] burned = {false};
+        h.onEachTick(() -> { if (foe.isOnFire()) burned[0] = true; });
+        h.runAfterDelay(20, () -> tarkan.getTargetGoal().setTarget(foe));
+        h.runAfterDelay(500, () -> {
+            h.assertTrue(foe.getHealth() < 300, "the Militia took no damage (Tarkan at " + tarkan.blockPosition() + " target " + tarkan.getTargetGoal().getTarget() + " dist " + tarkan.distanceTo(foe) + ")");
+            h.assertTrue(burned[0], "the torch never set the target on fire (hp " + foe.getHealth() + ")");
+            h.succeed();
+        });
+    }
+
     /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with the owner's own finished Loot Market, for any unit type. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {

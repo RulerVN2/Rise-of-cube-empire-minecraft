@@ -46,6 +46,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.PHANTOM.define(BUILDER);
         UnitCosts.LAVA_TANK.define(BUILDER);
         UnitCosts.GILDED_TUSKER.define(BUILDER);
+        UnitCosts.PIGLIN_TARKAN.define(BUILDER);
         UnitCosts.CORPSE_WAGON.define(BUILDER);
         UnitCosts.ACID_THROWER.define(BUILDER);
         UnitCosts.PIGLIN_DOCTOR.define(BUILDER);
@@ -347,6 +348,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ACID_THROWER = ResourceCostConfigEntry.Unit(55,0,70,28,2, ResourceCosts.ACID_THROWER, "Acid Thrower Config");
         public static final ResourceCostConfigEntry PIGLIN_DOCTOR = ResourceCostConfigEntry.Unit(65,0,75,30,2, ResourceCosts.PIGLIN_DOCTOR, "Piglin Doctor Config");
         public static final ResourceCostConfigEntry CORPSE_WAGON = ResourceCostConfigEntry.Unit(0,55,80,33,3, ResourceCosts.CORPSE_WAGON, "Corpse Wagon Config");
+        public static final ResourceCostConfigEntry PIGLIN_TARKAN = ResourceCostConfigEntry.Unit(150,0,90,40,3, ResourceCosts.PIGLIN_TARKAN, "Piglin Tarkan Config");
         public static final ResourceCostConfigEntry GILDED_TUSKER = ResourceCostConfigEntry.Unit(0,115,175,51,3, ResourceCosts.GILDED_TUSKER, "Gilded Tusker Config");
         public static final ResourceCostConfigEntry LAVA_TANK = ResourceCostConfigEntry.Unit(0,160,240,60,4, ResourceCosts.LAVA_TANK, "Lava Tank Config");
         public static final ResourceCostConfigEntry PHANTOM = ResourceCostConfigEntry.Unit(20,0,30,18,1, ResourceCosts.PHANTOM, "Phantom Config");

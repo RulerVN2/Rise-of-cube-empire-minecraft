@@ -182,6 +182,7 @@ public class Factions {
 		registerEntity(PIGLINS, EntityRegistrar.ARMOURED_HOGLIN_UNIT.get());
 		registerEntity(PIGLINS, EntityRegistrar.LAVA_TANK_UNIT.get(), ProductionItems.LAVA_TANK);
 		registerEntity(PIGLINS, EntityRegistrar.GILDED_TUSKER_UNIT.get(), ProductionItems.GILDED_TUSKER);
+		registerEntity(PIGLINS, EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), ProductionItems.PIGLIN_TARKAN);
 		
 		// Neutral
 		registerEntity(NEUTRAL, EntityRegistrar.ENDERMAN_UNIT.get(), ProductionItems.ENDERMAN);

@@ -37,6 +37,7 @@ public class ResourceCosts {
     public static final ResourceCost PHANTOM = new ResourceCost(ID, "PHANTOM");
     public static final ResourceCost LAVA_TANK = new ResourceCost(ID, "LAVA_TANK");
     public static final ResourceCost GILDED_TUSKER = new ResourceCost(ID, "GILDED_TUSKER");
+    public static final ResourceCost PIGLIN_TARKAN = new ResourceCost(ID, "PIGLIN_TARKAN");
     public static final ResourceCost CORPSE_WAGON = new ResourceCost(ID, "CORPSE_WAGON");
     public static final ResourceCost ACID_THROWER = new ResourceCost(ID, "ACID_THROWER");
     public static final ResourceCost PIGLIN_DOCTOR = new ResourceCost(ID, "PIGLIN_DOCTOR");
@@ -356,6 +357,7 @@ public class ResourceCosts {
         PHANTOM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PHANTOM);
         LAVA_TANK.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.LAVA_TANK);
         GILDED_TUSKER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GILDED_TUSKER);
+        PIGLIN_TARKAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_TARKAN);
         CORPSE_WAGON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CORPSE_WAGON);
         ACID_THROWER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ACID_THROWER);
         PIGLIN_DOCTOR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_DOCTOR);

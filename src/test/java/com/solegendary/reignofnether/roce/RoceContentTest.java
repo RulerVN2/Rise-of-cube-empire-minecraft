@@ -176,6 +176,7 @@ public class RoceContentTest {
         want.put("FLITTERMASS_SWARM", new int[]{55, 100, 0});
         want.put("PHANTOM", new int[]{20, 0, 30});
         want.put("PIGLIN_DOCTOR", new int[]{65, 0, 75});
+        want.put("PIGLIN_TARKAN", new int[]{150, 0, 90});
         String cfg = read(JAVA.resolve("config/ReignOfNetherCommonConfigs.java"));
         List<String> problems = new ArrayList<>();
         for (var e : want.entrySet()) {
@@ -385,7 +386,7 @@ public class RoceContentTest {
         List<String> problems = new ArrayList<>();
         for (String u : new String[]{"ZOMBIE_BRUTE", "CAVE_SPIDER", "STRAY_GOAT", "BONECRACK_CRAWLER", "FLITTERMASS_SWARM", "CORPSE_WAGON"})
             if (!f.contains("registerEntity(MONSTERS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Horde misses unit " + u);
-        for (String u : new String[]{"GILDED_TUSKER", "LAVA_TANK"})
+        for (String u : new String[]{"GILDED_TUSKER", "LAVA_TANK", "PIGLIN_TARKAN"})
             if (!f.contains("registerEntity(PIGLINS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Nether misses unit " + u);
         Matcher m = Pattern.compile("registerBuildings\\(MONSTERS, Buildings\\.([A-Z_]+), Keybindings").matcher(f);
         List<String> menu = new ArrayList<>();
@@ -410,13 +411,15 @@ public class RoceContentTest {
         if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
         if (!prods("piglins", "BasaltSprings").contains("PIGLIN_DOCTOR")) problems.add("Basalt Springs misses Piglin Doctor");
         if (!prods("monsters", "BlightForge").contains("RESEARCH_ROCE_PLAGUE_CLOUD")) problems.add("Blight Forge misses Plague Cloud");
-        if (!prods("piglins", "PortalMilitary").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Portal Military misses Gilded Tusker / Lava Tank");
+        if (!prods("piglins", "Bastion").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Bastion misses Gilded Tusker / Lava Tank");
+        if (prods("piglins", "PortalMilitary").contains("GILDED_TUSKER") || prods("piglins", "PortalMilitary").contains("LAVA_TANK")) problems.add("Portal Military still trains the siege weapons");
+        if (!prods("piglins", "HoglinStables").contains("PIGLIN_TARKAN")) problems.add("Nether Stable misses Piglin Tarkan");
         JsonObject lang = lang();
-        for (String id : new String[]{"zombie_brute", "cave_spider", "stray_goat", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "lava_tank"})
+        for (String id : new String[]{"zombie_brute", "cave_spider", "stray_goat", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "piglin_tarkan", "lava_tank"})
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower", "piglin_doctor", "healing_ward", "scout_eye"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "piglin_tarkan", "lava_tank", "stray_goat", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower", "piglin_doctor", "healing_ward", "scout_eye"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }
