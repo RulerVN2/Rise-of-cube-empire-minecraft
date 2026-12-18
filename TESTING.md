@@ -4684,3 +4684,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Beast Pen (Illager) đổi tên hiển thị thành Rider Pen
 - Chỉ đổi tên hiển thị (lang `buildings.reignofnether.beast_pen` và `BeastPen.buildingName`), ID nội bộ `beast_pen` giữ nguyên nên save cũ không hỏng; mô tả đã viết ở đợt trước (Mounted Crossbowman, Camel Rider, Fire Arrows) không đổi. Chưa chơi thử.
 - Chainhook Brute (Horde) trong code đang huấn luyện ở Graveyard (ô 4), không phải Crypt; Crypt chỉ ra Phantom. Mô tả giữ đúng code; nếu muốn chuyển sang Crypt thì cần đổi riêng.
+
+## ron-core — Chainhook Brute (Horde) chuyển từ Graveyard sang Crypt
+- Chainhook Brute (ID `zombie_brute`) giờ huấn luyện ở Crypt (ô 2, sau Phantom), không còn ở Graveyard. Graveyard còn Zombie, Skeleton, Stray Goat (cộng Husk/Drowned/Stray/Bogged mở ở Laboratory) và nghiên cứu Overflowing Graveyard. Giá, chỉ số, model không đổi.
+- Mô tả Crypt và Graveyard cập nhật. JUnit `RoceContentTest` cập nhật: Crypt phải có Phantom + Chainhook Brute, Graveyard không được có Chainhook Brute, test mô tả công trình đổi theo.
+- Lưu ý: Crypt phải có sẵn Graveyard mới xây được. Chưa chơi thử vị trí lính xuất hiện quanh Crypt (đơn vị đi bộ ra từ công trình dùng cho Phantom bay); AI Horde (`AiBrain`) không đổi, chưa kiểm xem nó có tự ra Chainhook Brute không.

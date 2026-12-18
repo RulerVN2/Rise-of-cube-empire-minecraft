@@ -118,7 +118,8 @@ public class RoceContentTest {
             {"siege_camp", "Mounted Catapult", "Airship", "War Wagon"},
             {"war_camp", "Raider", "Vindicator", "Pillager"},
             {"stronghold", "Bonecrack Crawler", "Flittermass Swarm"},
-            {"graveyard", "Zombie", "Skeleton", "Chainhook Brute", "Stray Goat"},
+            {"graveyard", "Zombie", "Skeleton", "Stray Goat"},
+            {"crypt", "Phantom", "Chainhook Brute"},
             {"barracks", "Swordman", "Musketeer", "Field Medic"},
             {"war_workshop", "Rocket Soldier", "Gyrodyne", "Cannon"},
             {"castle", "Boomhand Gunner"},
@@ -436,7 +437,8 @@ public class RoceContentTest {
         while (m.find()) menu.add(m.group(1));
         for (String b : new String[]{"BREW_STATION", "BONE_PIT", "BLIGHT_FORGE"})
             if (!menu.contains(b)) problems.add("Horde menu misses " + b);
-        if (!prods("monsters", "Graveyard").containsAll(List.of("ZOMBIE_BRUTE", "STRAY_GOAT", "BOGGED"))) problems.add("Graveyard misses Chainhook Brute / Stray Goat / Bogged");
+        if (!prods("monsters", "Graveyard").containsAll(List.of("STRAY_GOAT", "BOGGED"))) problems.add("Graveyard misses Stray Goat / Bogged");
+        if (prods("monsters", "Graveyard").contains("ZOMBIE_BRUTE")) problems.add("Chainhook Brute is trained at the Crypt, not the Graveyard");
         if (!prods("monsters", "Laboratory").containsAll(List.of("RESEARCH_BOGGED", "RESEARCH_POISON_SPIDERS"))) problems.add("Laboratory misses the Bogged research");
         if (!prods("monsters", "SwampNest").containsAll(List.of("SLIME", "SPIDER", "CAVE_SPIDER", "POISON_SPIDER", "RESEARCH_SPIDER_WEBS", "RESEARCH_SLIME_CONVERSION"))) problems.add("Swamp Nest misses its units / techs");
         if (!menu.contains("SWAMP_NEST") || menu.contains("SPIDER_LAIR") || menu.contains("SLIME_PIT")) problems.add("Horde menu should have Swamp Nest instead of Spider Lair / Slime Pit");
@@ -449,7 +451,7 @@ public class RoceContentTest {
         if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
         if (!f.contains("registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM)")) problems.add("Horde misses Phantom");
         if (!read(JAVA.resolve("unit/units/monsters/PhantomUnit.java")).contains("extends GyrodyneUnit")) problems.add("Phantom does not use the flying (Gyrodyne) body");
-        if (!prods("monsters", "Crypt").contains("PHANTOM")) problems.add("Crypt misses Phantom");
+        if (!prods("monsters", "Crypt").containsAll(List.of("PHANTOM", "ZOMBIE_BRUTE"))) problems.add("Crypt misses Phantom / Chainhook Brute");
         if (!prods("monsters", "HordeWitchHut").containsAll(List.of("WITCH", "RESEARCH_LINGERING_POTIONS", "RESEARCH_HEALING_POTIONS", "RESEARCH_WATER_POTIONS"))) problems.add("Witch Hut misses Witch / potions");
         if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
         if (!prods("piglins", "BasaltSprings").contains("PIGLIN_DOCTOR")) problems.add("Basalt Springs misses Piglin Doctor");
