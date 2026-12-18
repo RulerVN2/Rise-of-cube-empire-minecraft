@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 public class PortalMilitary extends AbstractPortal {
 
     public final static String buildingName = "Military Portal";
-    public final static String structureName = "roce_portal_military";
+    public final static String structureName = "portal_military";
 
     public final static ResourceCost cost = ResourceCosts.BASIC_PORTAL;
 

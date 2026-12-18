@@ -33,7 +33,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class CentralPortal extends ProductionBuilding implements NetherConvertingAddon {
 
     public final static String buildingName = "Central Portal";
-    public final static String structureName = "roce_central_portal";
+    public final static String structureName = "central_portal";
     public final static ResourceCost cost = ResourceCosts.CENTRAL_PORTAL;
 
     public CentralPortal() {
