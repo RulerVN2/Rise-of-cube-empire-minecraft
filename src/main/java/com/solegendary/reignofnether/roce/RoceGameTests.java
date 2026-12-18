@@ -1020,7 +1020,7 @@ public class RoceGameTests {
     }
 
     /** Illager Slave works a Potato Farm end to end: the worker is assigned, replants potatoes on the empty farmland (costing wood), and once a potato is ripe it is harvested. */
-    @GameTest(template = "empty", batch = "roce_slave_potato", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "roce_slave_potato", timeoutTicks = 1000)
     public static void slaveWorksPotatoFarm(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -1042,31 +1042,34 @@ public class RoceGameTests {
         h.assertTrue(slave != null, "Slave did not spawn");
         long farmland = farm.getBlocks().stream().filter(b -> lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND)).count();
         h.assertTrue(farmland == 20, "farm has " + farmland + " farmland blocks in the world");
-        farm.assignNearestIdleWorker();
-        var sg = slave.getGatherResourceGoal();
-        h.assertTrue(farm.hasWorker(), "Slave was not assigned to the Potato Farm (built=" + farm.isBuilt + ", idle="
-                + com.solegendary.reignofnether.unit.interfaces.WorkerUnit.isIdle(slave) + ": moving=" + !slave.getNavigation().isDone()
-                + " gathering=" + sg.isGathering() + " gatherIdle=" + sg.isIdle() + " building=" + (slave.getBuildRepairGoal().getBuildingTarget() != null)
-                + " farming=" + sg.isFarming() + " target=" + slave.getTargetGoal().getTarget() + ")");
-        h.runAfterDelay(500, () -> {
-            long planted = farm.getBlocks().stream().filter(b -> lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND) && lv.getBlockState(b.getBlockPos().above()).is(Blocks.POTATOES)).count();
-            var goal = slave.getGatherResourceGoal();
-            h.assertTrue(planted > 0, "Slave planted no potatoes in 25 s (wood " + res.wood + ", target " + goal.getGatherTarget() + ", farm " + goal.getTargetFarm()
-                    + ", at " + slave.blockPosition() + ", farm centre " + farm.centrePos + ")");
-            h.assertTrue(res.wood < 500, "replanting did not cost wood");
-            // ripen one potato by hand: the Slave harvests it
-            for (var b : farm.getBlocks()) {
-                BlockPos above = b.getBlockPos().above();
-                if (lv.getBlockState(above).is(Blocks.POTATOES))
-                    lv.setBlock(above, Blocks.POTATOES.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7, 7), 2);
-            }
-            h.runAfterDelay(300, () -> {
-                boolean harvested = res.food > 0 || slave.getItems().stream().anyMatch(it -> it.is(net.minecraft.world.item.Items.POTATO));
-                h.assertTrue(harvested, "Slave did not harvest the ripe potato (items " + slave.getItems() + ", food " + res.food + ", target "
-                        + slave.getGatherResourceGoal().getGatherTarget() + ")");
-                com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
-                forget(farm);
-                h.succeed();
+        // a fresh worker only counts as idle after a few ticks (GatherResourcesGoal.ticksIdle starts at IDLE_TIMEOUT and must pass it)
+        h.runAfterDelay(40, () -> {
+            farm.assignNearestIdleWorker();
+            var sg = slave.getGatherResourceGoal();
+            h.assertTrue(farm.hasWorker(), "Slave was not assigned to the Potato Farm (built=" + farm.isBuilt + ", idle="
+                    + com.solegendary.reignofnether.unit.interfaces.WorkerUnit.isIdle(slave) + ": moving=" + !slave.getNavigation().isDone()
+                    + " gathering=" + sg.isGathering() + " gatherIdle=" + sg.isIdle() + " building=" + (slave.getBuildRepairGoal().getBuildingTarget() != null)
+                    + " farming=" + sg.isFarming() + " target=" + slave.getTargetGoal().getTarget() + ")");
+            h.runAfterDelay(500, () -> {
+                long planted = farm.getBlocks().stream().filter(b -> lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND) && lv.getBlockState(b.getBlockPos().above()).is(Blocks.POTATOES)).count();
+                var goal = slave.getGatherResourceGoal();
+                h.assertTrue(planted > 0, "Slave planted no potatoes in 25 s (wood " + res.wood + ", target " + goal.getGatherTarget() + ", farm " + goal.getTargetFarm()
+                        + ", at " + slave.blockPosition() + ", farm centre " + farm.centrePos + ")");
+                h.assertTrue(res.wood < 500, "replanting did not cost wood");
+                // ripen one potato by hand: the Slave harvests it
+                for (var b : farm.getBlocks()) {
+                    BlockPos above = b.getBlockPos().above();
+                    if (lv.getBlockState(above).is(Blocks.POTATOES))
+                        lv.setBlock(above, Blocks.POTATOES.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7, 7), 2);
+                }
+                h.runAfterDelay(300, () -> {
+                    boolean harvested = res.food > 0 || slave.getItems().stream().anyMatch(it -> it.is(net.minecraft.world.item.Items.POTATO));
+                    h.assertTrue(harvested, "Slave did not harvest the ripe potato (items " + slave.getItems() + ", food " + res.food + ", target "
+                            + slave.getGatherResourceGoal().getGatherTarget() + ")");
+                    com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+                    forget(farm);
+                    h.succeed();
+                });
             });
         });
     }
@@ -1080,6 +1083,8 @@ public class RoceGameTests {
         var res = new com.solegendary.reignofnether.resources.Resources(owner, 0, 0, 0);
         com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
         var stock = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ILLAGER_STOCKPILE, h.absolutePos(new BlockPos(4, 0, 4)), owner);
+        for (var bb : stock.getBlocks()) if (!bb.getBlockState().isAir()) lv.setBlock(bb.getBlockPos(), bb.getBlockState(), 2);
+        stock.initPlacedBlocks();
         var slave = (com.solegendary.reignofnether.unit.units.illagers.SlaveUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.SLAVE_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 0, 20)), owner);
         h.assertTrue(slave != null, "Slave did not spawn");
