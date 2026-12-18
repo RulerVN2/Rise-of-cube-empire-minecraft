@@ -107,6 +107,9 @@ public final class RoceMounts {
         if (dx * dx + dz * dz < 0.85 * 0.85 && dy >= 1.0 && dy < 2.5) path.advance();
     }
 
+    /** how many times {@link #breakOrbit} had to step in (GameTests assert it stays 0) */
+    public static int orbitBreaks = 0;
+
     private static final java.util.Map<Mob, float[]> ORBIT = new java.util.WeakHashMap<>();   // {lastYaw, consecutive fast-turn ticks}
 
     /** Log 471ca7c0: with the rider idle, the mount's MoveControl turns the full 90 deg every tick while pushing forward (zza 0.32) - it circles a
@@ -119,6 +122,7 @@ public final class RoceMounts {
         o[1] = d >= 45 ? o[1] + 1 : 0;
         if (o[1] < 6) return;
         o[1] = 0;
+        orbitBreaks++;
         com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountOrbit] {} on {}: circling at {}, path and move order dropped", rider.getType(), m.getType(), m.blockPosition());
         var path = m.getNavigation().getPath();
         if (path != null && !path.isDone()) {

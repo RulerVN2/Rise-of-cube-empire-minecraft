@@ -4569,3 +4569,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `Factions`: đơn vị Witch đăng ký cho Horde (trước là Villager), do Witch Hut của Horde sản xuất. Witch Hut của Villager vốn đã ẩn khỏi menu (chỉ giữ cho save cũ), không đổi; ID nội bộ giữ nguyên.
 - Hệ quả: những thứ xét theo phe của đơn vị (khóa phe, Loot Market, ...) giờ coi Witch là của Horde.
 - GameTest mới `witchIsAHordeUnit`. Chưa kiểm trong game.
+
+## ron-core — GameTest ngựa / lạc đà với tìm đường RTS bật và địa hình bậc thang
+- Lý do: các bài ngựa / lạc đà cũ chạy với `rtsPathfinding` tắt trên đất phẳng, không giống game (map có world border ≤ 1024 tự bật RTS; lỗi xoay chỉ xảy ra khi lên xuống chênh 1 block).
+- `camelRiderCrossesStepsWithRtsPaths` và `knightCrossesStepsWithRtsPaths` (batch `roce_rts`): bật `rtsPathfinding`, dựng đất bậc +1, +2, +1 và một slab, đổi lệnh đi ba lần. Kiểm: `RoceMounts.orbitBreaks` không tăng (không phải dùng bộ chặn vòng), tới đích cuối, tổng độ quay < 3000° trong 50 giây. Cờ `rtsPathfinding` được trả về như cũ.
+- Nếu bài này đỏ khi gặp lỗi thì đã tái hiện được lỗi quay trên CI; nếu xanh mà trong game vẫn xoay thì điều kiện (navmesh RTS, nhiều đơn vị cùng lúc) còn khác.

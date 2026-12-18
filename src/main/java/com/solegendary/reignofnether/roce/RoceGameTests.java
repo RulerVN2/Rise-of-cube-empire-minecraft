@@ -139,6 +139,53 @@ public class RoceGameTests {
         });
     }
 
+    /** The game's own conditions for mounted units (log 471ca7c0): the RTS pathfinder on (every map with a world border of 1024 or less turns it on)
+     *  and ground that steps up and down by one block. Orders change mid-way. The mount must reach the last goal, not circle a waypoint and not
+     *  need RoceMounts.breakOrbit. */
+    private static void mountedSteps(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, String owner) {
+        boolean rtsBefore = UnitServerEvents.rtsPathfinding;
+        UnitServerEvents.rtsPathfinding = true;
+        flat(h);
+        var lv = h.getLevel();
+        // x 8-11: +1, x 12-15: +2, x 16-19: +1 again (stair up then down), slab-high bump at x 22; z 0..30 wide so no detour is needed
+        for (int z = 0; z < 31; z++) {
+            for (int x = 8; x <= 19; x++) {
+                int top = x <= 11 ? 1 : x <= 15 ? 2 : 1;
+                for (int y = 0; y < top; y++) lv.setBlock(h.absolutePos(new BlockPos(x, y, z)), Blocks.STONE.defaultBlockState(), 2);
+            }
+            lv.setBlock(h.absolutePos(new BlockPos(22, 0, z)), Blocks.STONE_SLAB.defaultBlockState(), 2);
+        }
+        var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(type, lv, h.absolutePos(new BlockPos(3, 0, 10)), owner);
+        var unit = (com.solegendary.reignofnether.unit.interfaces.Unit) rider;
+        BlockPos g1 = h.absolutePos(new BlockPos(26, 1, 10)), g2 = h.absolutePos(new BlockPos(5, 1, 14)), g3 = h.absolutePos(new BlockPos(26, 1, 20));
+        int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
+        float[] turned = {0, Float.NaN};
+        h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
+        h.runAfterDelay(200, () -> unit.getMoveGoal().setMoveTarget(g2));
+        h.runAfterDelay(330, () -> unit.getMoveGoal().setMoveTarget(g3));
+        h.onEachTick(() -> {
+            var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
+            if (Float.isNaN(turned[1])) { turned[1] = v.getYRot(); return; }
+            turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - turned[1]));
+            turned[1] = v.getYRot();
+        });
+        h.runAfterDelay(1000, () -> {
+            UnitServerEvents.rtsPathfinding = rtsBefore;
+            int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
+            h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
+            h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg)");
+            h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "roce_rts", timeoutTicks = 1100)
+    public static void camelRiderCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_steps"); }
+
+    @GameTest(template = "empty", batch = "roce_rts", timeoutTicks = 1100)
+    public static void knightCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.KNIGHT_UNIT.get(), "knight_steps"); }
+
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
     public static void camelRiderDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_detour"); }
 
