@@ -744,6 +744,24 @@ public class RoceGameTests {
         });
     }
 
+    /** Resource yield: ore and logs give the boosted amount per block (RoN base x 1.3 ore / x 1.2 wood); food, leaves and stone stay as in RoN. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 20)
+    public static void gatheredBlocksGiveBoostedOreAndWood(GameTestHelper h) {
+        Object[][] want = {
+            {net.minecraft.world.level.block.Blocks.GOLD_ORE, 104}, {net.minecraft.world.level.block.Blocks.COAL_ORE, 65},
+            {net.minecraft.world.level.block.Blocks.IRON_ORE, 85}, {net.minecraft.world.level.block.Blocks.DIAMOND_ORE, 130},
+            {net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE, 101}, {net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS, 156},
+            {net.minecraft.world.level.block.Blocks.OAK_LOG, 18}, {net.minecraft.world.level.block.Blocks.CRIMSON_STEM, 20},
+            {net.minecraft.world.level.block.Blocks.OAK_LEAVES, 1},
+        };
+        for (Object[] w : want) {
+            net.minecraft.world.level.block.Block b = (net.minecraft.world.level.block.Block) w[0];
+            com.solegendary.reignofnether.resources.ResourceSource src = com.solegendary.reignofnether.resources.ResourceSources.getFromBlockState(b.defaultBlockState());
+            h.assertTrue(src != null && src.resourceValue == (int) w[1], b + " should give " + w[1] + " but gives " + (src == null ? "nothing" : src.resourceValue));
+        }
+        h.succeed();
+    }
+
     /** Siege aiming: the launch slope really puts the shell at the target's height when it has flown the target's distance (a Gyrodyne high above its target must aim DOWN). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 40)
     public static void siegeAimHitsTargetsAboveAndBelow(GameTestHelper h) {

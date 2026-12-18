@@ -49,6 +49,13 @@ public class ResourceSources {
 
     public static final int TICKS_PER_SECOND = 20;
 
+    // ROCE: yield per gathered block, in percent of the RoN reference value (players found ore and wood ran out too fast).
+    // The base numbers in the lists below stay the RoN values; stone, saplings, leaves and food are unchanged.
+    public static final int ORE_YIELD_PERCENT = 130;
+    public static final int WOOD_YIELD_PERCENT = 120;
+    static int ore(int base) { return Math.round(base * ORE_YIELD_PERCENT / 100f); }
+    static int wood(int base) { return Math.round(base * WOOD_YIELD_PERCENT / 100f); }
+
     public static boolean isHuntableAnimal(LivingEntity entity) {
         if (!(entity instanceof Animal))
             return false;
@@ -351,14 +358,14 @@ public class ResourceSources {
                     List.of(Items.OAK_LOG, Items.BIRCH_LOG, Items.ACACIA_LOG, Items.DARK_OAK_LOG, Items.JUNGLE_LOG, Items.MANGROVE_LOG, Items.SPRUCE_LOG, Items.CHERRY_LOG,
                             Items.OAK_WOOD, Items.BIRCH_WOOD, Items.ACACIA_WOOD, Items.DARK_OAK_WOOD, Items.JUNGLE_WOOD, Items.MANGROVE_WOOD, Items.SPRUCE_WOOD, Items.CHERRY_WOOD),
                     TICKS_PER_SECOND * 12,
-                    15,
+                    wood(15),
                     ResourceName.WOOD
             ),
             new ResourceSource("Roots",
                     List.of(Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS),
                     List.of(Items.MUDDY_MANGROVE_ROOTS, Items.MANGROVE_ROOTS),
                     TICKS_PER_SECOND * 12,
-                    15,
+                    wood(15),
                     ResourceName.WOOD
             ),
             new ResourceSource("Nether Logs",
@@ -368,7 +375,7 @@ public class ResourceSources {
                     ),
                     List.of(Items.CRIMSON_STEM, Items.WARPED_STEM, Items.CRIMSON_HYPHAE, Items.WARPED_HYPHAE),
                     TICKS_PER_SECOND * 12,
-                    17,
+                    wood(17),
                     ResourceName.WOOD
             ),
             new ResourceSource("Leaves",
@@ -416,56 +423,56 @@ public class ResourceSources {
                     List.of(Blocks.NETHER_QUARTZ_ORE),
                     List.of(Items.QUARTZ),
                     TICKS_PER_SECOND * 45,
-                    60,
+                    ore(60),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 2 Nether Ores",
                     List.of(Blocks.NETHER_GOLD_ORE),
                     List.of(Items.NETHER_GOLD_ORE),
                     TICKS_PER_SECOND * 50,
-                    78,
+                    ore(78),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 3 Nether Ores",
                     List.of(Blocks.GILDED_BLACKSTONE),
                     List.of(Items.GILDED_BLACKSTONE),
                     TICKS_PER_SECOND * 55,
-                    96,
+                    ore(96),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 4 Nether Ores",
                     List.of(Blocks.ANCIENT_DEBRIS),
                     List.of(Items.ANCIENT_DEBRIS, Items.NETHERITE_SCRAP),
                     TICKS_PER_SECOND * 60,
-                    120,
+                    ore(120),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 1 Ores",
                     List.of(Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE),
                     List.of(Items.COAL),
                     TICKS_PER_SECOND * 45,
-                    50,
+                    ore(50),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 2 Ores",
                     List.of(Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE, Blocks.IRON_ORE, Blocks.LAPIS_ORE, Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DEEPSLATE_REDSTONE_ORE),
                     List.of(Items.RAW_IRON, Items.RAW_COPPER, Items.LAPIS_LAZULI, Items.REDSTONE, Items.IRON_INGOT),
                     TICKS_PER_SECOND * 50,
-                    65,
+                    ore(65),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 3 Ores",
                     List.of(Blocks.GOLD_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_GOLD_ORE, Blocks.DEEPSLATE_EMERALD_ORE),
                     List.of(Items.RAW_GOLD, Items.EMERALD, Items.GOLD_INGOT),
                     TICKS_PER_SECOND * 55,
-                    80,
+                    ore(80),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 4 Ores",
                     List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE),
                     List.of(Items.DIAMOND),
                     TICKS_PER_SECOND * 60,
-                    100,
+                    ore(100),
                     ResourceName.ORE
             )
     );
