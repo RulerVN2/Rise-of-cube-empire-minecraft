@@ -151,6 +151,18 @@ public class RoceGameTests {
         UnitServerEvents.rtsPathfinding = true;
         flat(h);
         var lv = h.getLevel();
+        // flat() only lays grass for x,z < 24 but the goals sit at x 26: extend the grass so the goals are on the same level as the rest of the course
+        // (off the platform the ground is one block lower, so the goal floated one block above it and the arrived mount crept away from it)
+        for (int x = 24; x < 34; x++) for (int z = 0; z < 34; z++) {
+            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+            for (int y = a.getY() + 1; y <= a.getY() + 6; y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
+            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        for (int x = 0; x < 24; x++) for (int z = 24; z < 34; z++) {
+            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
+            for (int y = a.getY() + 1; y <= a.getY() + 6; y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
+            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
         // x 8-11: +1, x 12-15: +2, x 16-19: +1 again (stair up then down), slab-high bump at x 22; z 0..30 wide so no detour is needed
         for (int z = 0; z < 31; z++) {
             for (int x = 8; x <= 19; x++) {
