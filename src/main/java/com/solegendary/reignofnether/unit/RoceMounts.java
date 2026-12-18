@@ -120,6 +120,17 @@ public final class RoceMounts {
         if (o[1] < 6) return;
         o[1] = 0;
         com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountOrbit] {} on {}: circling at {}, path and move order dropped", rider.getType(), m.getType(), m.blockPosition());
+        var path = m.getNavigation().getPath();
+        if (path != null && !path.isDone()) {
+            var n = path.getNextNode();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountOrbit] mount y={} nextNode=({},{},{}) dy={} horizontal={} nodes={}/{} maxUpStep={} mountSize={}x{} riderMaxUpStep={}",
+                    String.format("%.2f", m.getY()), n.x, n.y, n.z, String.format("%.2f", m.getY() - n.y),
+                    String.format("%.2f", Math.hypot(m.getX() - (n.x + 0.5), m.getZ() - (n.z + 0.5))), path.getNextNodeIndex(), path.getNodeCount(),
+                    m.maxUpStep(), m.getBbWidth(), m.getBbHeight(), rider.maxUpStep());
+        } else {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.warn("[MountOrbit] no path; mount y={} wanted={} jumping={} maxUpStep={}",
+                    String.format("%.2f", m.getY()), m.getMoveControl().hasWanted(), m.jumping, m.maxUpStep());
+        }
         m.getNavigation().stop();
         m.setZza(0);
         m.setXxa(0);
