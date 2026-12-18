@@ -391,12 +391,16 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
         if (this.hasEffect(MobEffectRegistrar.DISARM.get()) || level().isClientSide())
             return;
         if (!attacksBuildings()) { fireCannon(x, y, z); return; }
-        com.solegendary.reignofnether.entities.RoceShell rocket = new com.solegendary.reignofnether.entities.RoceShell(level(), this, new ItemStack(Items.FIREWORK_ROCKET), 1.6F);
+        com.solegendary.reignofnether.entities.RoceShell rocket = new com.solegendary.reignofnether.entities.RoceShell(level(), this, new ItemStack(Items.FIREWORK_ROCKET), 1.6F).rocketFx();
         rocket.setPos(this.getX(), this.getY(0.3), this.getZ());
         double dx = x - rocket.getX(), dy = y - rocket.getY(), dz = z - rocket.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         rocket.shoot(dx, flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 1.6, 0.04), dz, 1.6F, 1.0F);
         this.playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.2F, 1.2F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {   // launch puff at the muzzle
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, rocket.getX(), rocket.getY(), rocket.getZ(), 10, 0.15, 0.15, 0.15, 0.03);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, rocket.getX(), rocket.getY(), rocket.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
+        }
         level().addFreshEntity(rocket);
     }
 

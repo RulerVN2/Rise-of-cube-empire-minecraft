@@ -4601,3 +4601,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## Loot Market pays for every unit
 - Loot Market (Illager building): the 15% loot now goes to the owner of the market for a building destroyed by ANY of their units (e.g. Villager Bombard Cannon), not only Illager units. Still needs the attacker owner's own finished Loot Market. Tests `lootMarketPaysForDestroyedBuildings` and `lootMarketRealFlowAndEdgeCases` updated.
+
+## ron-core — Hiệu ứng tên lửa của Gyrodyne (Villager) khi bắn công trình
+- Tên lửa bắn vào công trình (`RoceShell.rocketFx()`): vệt lửa + khói suốt đường bay, khi nổ có thêm lửa, tia pháo hoa, khói đặc và tiếng nổ pháo hoa; lúc bắn có luồng lửa + mây ở nòng. Chỉ là hiệu ứng hạt/âm thanh, sát thương và quỹ đạo giữ nguyên. Đạn bắn vào lính vẫn là đạn súng như cũ.
+- Chưa xem trong game: mật độ hạt có quá nhiều/ít, tiếng nổ có to quá không. Chỉ CI biên dịch.

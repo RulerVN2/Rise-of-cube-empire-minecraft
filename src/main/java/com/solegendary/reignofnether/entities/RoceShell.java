@@ -21,6 +21,10 @@ public class RoceShell extends ThrowableItemProjectile {
     private float radius = 1.0f;
     private int maxTicks = 100;
     private int fireSeconds = 0;
+    private boolean rocketFx = false;
+
+    /** Gyrodyne building rockets: a flame + smoke trail all the way and a bigger burst of fire and sparks on impact (visual only). */
+    public RoceShell rocketFx() { this.rocketFx = true; return this; }
 
     /** ROCE tech Fire Pots: what the explosion hits burns for this many seconds (allies of the shooter excluded). */
     public void setFireSeconds(int s) { this.fireSeconds = s; }
@@ -70,8 +74,14 @@ public class RoceShell extends ThrowableItemProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel sl && tickCount % 2 == 0)
-            sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        if (level() instanceof ServerLevel sl) {
+            if (rocketFx) {
+                sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 2, 0.04, 0.04, 0.04, 0.01);
+                sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 2, 0.06, 0.06, 0.06, 0.0);
+                if (tickCount % 3 == 0) sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 1, 0.05, 0.05, 0.05, 0.0);
+            } else if (tickCount % 2 == 0)
+                sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        }
         if (tickCount > maxTicks && !level().isClientSide())
             discard();
     }
@@ -82,6 +92,12 @@ public class RoceShell extends ThrowableItemProjectile {
         if (!level().isClientSide()) {
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
             level().explode(owner, getX(), getY(), getZ(), radius, false, Level.ExplosionInteraction.BLOCK);
+            if (rocketFx && level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 30, 0.6, 0.5, 0.6, 0.08);
+                sl.sendParticles(ParticleTypes.FIREWORK, getX(), getY(), getZ(), 25, 0.5, 0.5, 0.5, 0.15);
+                sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 12, 0.6, 0.4, 0.6, 0.03);
+                level().playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.FIREWORK_ROCKET_BLAST, net.minecraft.sounds.SoundSource.NEUTRAL, 1.5F, 0.9F);
+            }
             if (fireSeconds > 0)
                 for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius + 1.0)))
                     if (le != owner && !(owner instanceof com.solegendary.reignofnether.unit.interfaces.Unit ou && le instanceof com.solegendary.reignofnether.unit.interfaces.Unit lu && ou.getOwnerName().equals(lu.getOwnerName())))
