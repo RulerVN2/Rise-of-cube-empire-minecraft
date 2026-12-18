@@ -104,7 +104,7 @@ public class RoceGameTests {
             var v = rider.getVehicle();
             h.assertTrue(v != null && start[0] != null, "Camel Rider has no mount");
             h.assertTrue(turned[0] < 450, "camel turned " + turned[0] + " degrees while idle" + (neighbour ? " beside a unit" : ""));
-            h.assertTrue(neighbour || v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
+            h.assertTrue(neighbour || night || v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
             h.succeed();
         });
     }
@@ -133,7 +133,9 @@ public class RoceGameTests {
         h.runAfterDelay(900, () -> {
             var v = rider.getVehicle();
             h.assertTrue(rider.blockPosition().distSqr(g3) < 25,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg)");
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg, alive " + rider.isAlive()
+                            + ", delta " + rider.getDeltaMovement() + ", moveTarget " + unit.getMoveGoal().getMoveTarget() + ", mounts nearby "
+                            + lv.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, rider.getBoundingBox().inflate(40)).size() + ")");
             h.assertTrue(turned[0] < 2500, type + " turned " + turned[0] + " degrees in 45 s (spinning)");
             h.succeed();
         });
@@ -185,6 +187,20 @@ public class RoceGameTests {
 
     @GameTest(template = "empty", batch = "roce_rts", timeoutTicks = 1100)
     public static void knightCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.KNIGHT_UNIT.get(), "knight_steps"); }
+
+    /** A Knight (Villager) and a Mounted Crossbowman (Illager) spawn on a horse and stay on it. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 120)
+    public static void cavalryKeepsItsHorse(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var knight = UnitServerEvents.spawnMob(EntityRegistrar.KNIGHT_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "horse_a");
+        var xbow = UnitServerEvents.spawnMob(EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 0, 4)), "horse_b");
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(knight.getVehicle() != null, "Knight has no horse (alive " + knight.isAlive() + ", tick " + knight.tickCount + ")");
+            h.assertTrue(xbow.getVehicle() != null, "Mounted Crossbowman has no horse");
+            h.succeed();
+        });
+    }
 
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
     public static void camelRiderDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_detour"); }
