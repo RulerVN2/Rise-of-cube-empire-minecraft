@@ -4680,3 +4680,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Không đụng: cầu, nông trại, nhà dân, Watch Tower, Outpost, Illager Tent, Loot Market, War Depot, Iron Golem building, Beacon và các công trình trung lập (không huấn luyện gì, mô tả vẫn đúng).
 - Test mới (JUnit `RoceContentTest.buildingDescriptionsExistAndNameWhatTheyTrain`): mọi khóa `buildings.reignofnether.*.tooltipN` mà code công trình gọi đều có trong lang, và các công trình chính nhắc đúng tên đơn vị/nghiên cứu chúng huấn luyện (Bastion có Gilded Tusker và Lava Tank, Nether Stable có Piglin Tarkan, Beast Pen có Fire Arrows, Siege Camp có War Wagon, Graveyard có Chainhook Brute, ...).
 - Chưa xem lại trong game: độ dài dòng tooltip có thể tràn khung ở vài công trình có nhiều dòng (Basic Portal 9 dòng, Laboratory).
+
+## ron-core — Beast Pen (Illager) đổi tên hiển thị thành Rider Pen
+- Chỉ đổi tên hiển thị (lang `buildings.reignofnether.beast_pen` và `BeastPen.buildingName`), ID nội bộ `beast_pen` giữ nguyên nên save cũ không hỏng; mô tả đã viết ở đợt trước (Mounted Crossbowman, Camel Rider, Fire Arrows) không đổi. Chưa chơi thử.
+- Chainhook Brute (Horde) trong code đang huấn luyện ở Graveyard (ô 4), không phải Crypt; Crypt chỉ ra Phantom. Mô tả giữ đúng code; nếu muốn chuyển sang Crypt thì cần đổi riêng.

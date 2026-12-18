@@ -237,7 +237,7 @@ public final class RoceTech {
         return shooter instanceof MountedCatapultUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_POTS);
     }
 
-    /** Fire Arrows (Beast Pen): Mounted Crossbowman bolts burn units and hit buildings 50% harder */
+    /** Fire Arrows (Rider Pen): Mounted Crossbowman bolts burn units and hit buildings 50% harder */
     public static boolean fireArrows(Entity shooter) {
         return shooter instanceof MountedCrossbowmanUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_ARROWS);
     }

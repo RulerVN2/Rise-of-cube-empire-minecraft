@@ -705,7 +705,7 @@ public class RoceGameTests {
         });
     }
 
-    /** Fire Arrows (Beast Pen research): the Provoker's bolts set units alight and hit buildings 50% harder, only with the research. */
+    /** Fire Arrows (Rider Pen research): the Provoker's bolts set units alight and hit buildings 50% harder, only with the research. */
     @GameTest(template = "empty", batch = "roce_provoker_fire", timeoutTicks = 700)
     public static void provokerFireArrowsBurnAndHitBuildings(GameTestHelper h) {
         flat(h);
