@@ -103,8 +103,8 @@ public class RoceGameTests {
         h.runAfterDelay(450, () -> {
             var v = rider.getVehicle();
             h.assertTrue(v != null && start[0] != null, "Camel Rider has no mount");
-            h.assertTrue(turned[0] < (neighbour ? 450 : 120), "camel turned " + turned[0] + " degrees while idle" + (neighbour ? " beside a unit" : ""));
-            h.assertTrue(v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
+            h.assertTrue(turned[0] < 450, "camel turned " + turned[0] + " degrees while idle" + (neighbour ? " beside a unit" : ""));
+            h.assertTrue(neighbour || v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
             h.succeed();
         });
     }

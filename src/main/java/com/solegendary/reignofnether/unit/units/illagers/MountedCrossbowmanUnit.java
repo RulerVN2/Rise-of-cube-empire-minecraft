@@ -42,6 +42,7 @@ public class MountedCrossbowmanUnit extends PillagerUnit {
             mountSpawned = true;
             if (getVehicle() == null) RoceMounts.horse(this, movementSpeed, Items.LEATHER_HORSE_ARMOR);
         }
+        if (!level().isClientSide() && isAlive()) RoceMounts.keepUp(this);   // same mount rules as the Camel Rider
     }
 
     @Override

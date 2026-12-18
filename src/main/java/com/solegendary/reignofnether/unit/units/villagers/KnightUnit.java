@@ -73,33 +73,16 @@ public class KnightUnit extends RoceVillagerSoldier {
             horseSpawned = true;
             if (getVehicle() == null) spawnHorse();
         }
+        if (!level().isClientSide() && isAlive()) com.solegendary.reignofnether.unit.RoceMounts.keepUp(this);   // same mount rules as the Camel Rider
     }
 
     private void spawnHorse() {
-        Horse horse = EntityType.HORSE.create(level());
-        if (horse == null) return;
-        horse.moveTo(getX(), getY(), getZ(), getYRot(), 0.0F);
-        horse.setTamed(true);
-        horse.setInvulnerable(true);
-        AttributeInstance spd = horse.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (spd != null) spd.setBaseValue(movementSpeed * 1.05);
-        AttributeInstance fr = horse.getAttribute(Attributes.FOLLOW_RANGE);
-        if (fr != null) fr.setBaseValue(64.0);
-        CompoundTag ht = horse.saveWithoutId(new CompoundTag());
-        ht.putInt("Variant", getRandom().nextInt(7) | (getRandom().nextInt(5) << 8));
-        ht.put("SaddleItem", new ItemStack(Items.SADDLE).save(new CompoundTag()));
-        ht.put("ArmorItem", new ItemStack(Items.IRON_HORSE_ARMOR).save(new CompoundTag()));
-        horse.load(ht);
-        horse.setPersistenceRequired();
-        horse.getPersistentData().putBoolean("roce_mount", true);
-        level().addFreshEntity(horse);
-        this.startRiding(horse, true);
+        com.solegendary.reignofnether.unit.RoceMounts.horse(this, movementSpeed, Items.IRON_HORSE_ARMOR);
     }
 
     @Override
     public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
-        if (!level().isClientSide() && getVehicle() instanceof Horse horse && horse.getPersistentData().getBoolean("roce_mount"))
-            horse.discard();
+        com.solegendary.reignofnether.unit.RoceMounts.dismiss(this);
         super.remove(reason);
     }
 
