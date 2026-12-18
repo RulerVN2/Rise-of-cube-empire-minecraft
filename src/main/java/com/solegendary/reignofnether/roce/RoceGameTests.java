@@ -185,10 +185,10 @@ public class RoceGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "roce_rts", timeoutTicks = 1100)
+    @GameTest(template = "empty", batch = "roce_rts_camel", timeoutTicks = 1100)
     public static void camelRiderCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_steps"); }
 
-    @GameTest(template = "empty", batch = "roce_rts", timeoutTicks = 1100)
+    @GameTest(template = "empty", batch = "roce_rts_knight", timeoutTicks = 1100)
     public static void knightCrossesStepsWithRtsPaths(GameTestHelper h) { mountedSteps(h, EntityRegistrar.KNIGHT_UNIT.get(), "knight_steps"); }
 
     /** A Knight (Villager) and a Mounted Crossbowman (Illager) spawn on a horse and stay on it. */
@@ -205,10 +205,10 @@ public class RoceGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "roce_mount_camel", timeoutTicks = 1000)
     public static void camelRiderDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.CAMEL_RIDER_UNIT.get(), "camel_detour"); }
 
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = "roce_mount_knight", timeoutTicks = 1000)
     public static void knightDetoursWithChangingOrders(GameTestHelper h) { mountedDetour(h, EntityRegistrar.KNIGHT_UNIT.get(), "knight_detour"); }
 
     /** The Illager faction exists, the Slave belongs to it, replants potatoes, and every Illager building structure loads. */
