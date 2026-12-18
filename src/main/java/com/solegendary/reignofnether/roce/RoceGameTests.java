@@ -626,6 +626,32 @@ public class RoceGameTests {
         });
     }
 
+    /** Gyrodyne (Villager) ordered to attack an enemy building fires rockets that really lower the building's health. */
+    @GameTest(template = "empty", batch = "roce_gyro_siege", timeoutTicks = 900)
+    public static void gyrodyneRocketsDamageBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var gyro = (com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.GYRODYNE_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 6)), "gyro_a");
+        gyro.setInvulnerable(true);
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(30, 0, 4)), "gyro_b");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        int hp0 = bp.getHealth();
+        h.assertTrue(hp0 > 0, "test building has no health");
+        gyro.getAttackBuildingGoal().setBuildingTarget(bp.centrePos);
+        int[] rockets = {0};
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true)) if (seen.add(e.getId())) rockets[0]++; });
+        h.runAfterDelay(800, () -> {
+            forget(bp);
+            h.assertTrue(rockets[0] > 0, "the Gyrodyne fired no rocket (at " + gyro.blockPosition() + ", building at " + bp.centrePos + ", goal target "
+                    + gyro.getAttackBuildingGoal().getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
+            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth());
+            h.succeed();
+        });
+    }
+
     /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with the owner's own finished Loot Market, for any unit type. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {
