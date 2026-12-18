@@ -663,7 +663,8 @@ public class RoceGameTests {
             forget(bp);
             h.assertTrue(rockets[0] > 0, "the Gyrodyne fired no rocket (at " + gyro.blockPosition() + ", building at " + bp.centrePos + ", goal target "
                     + rg.getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
-            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth() + " (closest rocket " + String.format("%.1f", closest[0]) + " blocks from the building centre " + bp.centrePos + ", last rocket seen at " + lastShot[0] + ", Gyrodyne at " + gyro.position() + ", direct explosion on a building block " + directHp[0] + " -> " + directHp[1] + ", siege unit " + (gyro instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit) + ")");
+            int hpAfterProbe = directHp[1] >= 0 ? directHp[1] : hp0;   // the direct probe explosion must not count as a rocket hit
+            h.assertTrue(bp.getHealth() < hpAfterProbe, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth() + " (closest rocket " + String.format("%.1f", closest[0]) + " blocks from the building centre " + bp.centrePos + ", last rocket seen at " + lastShot[0] + ", Gyrodyne at " + gyro.position() + ", direct explosion on a building block " + directHp[0] + " -> " + directHp[1] + ", siege unit " + (gyro instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit) + ")");
             h.succeed();
         });
     }
