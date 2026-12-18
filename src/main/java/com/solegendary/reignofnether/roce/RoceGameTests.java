@@ -744,6 +744,25 @@ public class RoceGameTests {
         });
     }
 
+    /** Siege aiming: the launch slope really puts the shell at the target's height when it has flown the target's distance (a Gyrodyne high above its target must aim DOWN). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 40)
+    public static void siegeAimHitsTargetsAboveAndBelow(GameTestHelper h) {
+        double[][] cases = {{20, 0}, {20, -8}, {25, -10}, {12, 0}, {15, 3}, {8, -6}};
+        double[] speeds = {1.6, 1.4, 2.8, 1.1};
+        for (double speed : speeds) for (double[] c : cases) {
+            double flat = c[0], dy = c[1];
+            double slope = com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, speed, 0.04);
+            double len = Math.sqrt(1 + slope * slope), vx = speed / len, vy = speed * slope / len, x = 0, y = 0, at = Double.NaN;
+            for (int t = 0; t < 200; t++) {
+                double px = x, py = y;
+                x += vx; y += vy; vx *= 0.99; vy = vy * 0.99 - 0.04;
+                if (x >= flat) { at = py + (y - py) * ((flat - px) / (x - px)); break; }
+            }
+            h.assertTrue(Math.abs(at - dy) < 0.8, "speed " + speed + ": target " + flat + " blocks away and " + dy + " up: slope " + slope + " puts the shell " + at + " up when it gets there");
+        }
+        h.succeed();
+    }
+
     /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with the owner's own finished Loot Market, for any unit type. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {

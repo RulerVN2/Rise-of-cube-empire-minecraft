@@ -39,19 +39,23 @@ public class RoceShell extends ThrowableItemProjectile {
         this.radius = radius;
     }
 
-    /** slope (rise per flat block) of the lower arc that makes a shell fired at {@code speed} land dy higher and flat blocks away
-     *  (same drag 0.99 and gravity 0.04 as this projectile); falls back to 45 degrees when the target is out of reach. */
+    /** slope (rise per flat block) of the lowest arc that is dy higher (or lower) than the shooter once it has flown {@code flat} blocks sideways
+     *  (same drag 0.99 and gravity 0.04 as this projectile). Negative slopes are allowed: a shooter high in the air (Gyrodyne) must aim DOWN at a target
+     *  well below it, or the shell flies on for ten blocks or more past it. Falls back to 45 degrees when the target is out of reach. */
     public static double launchSlope(double flat, double dy, double speed, double gravity) {
-        // lob it: a flat shot (slope ~0) skims over the army and scenery in front of the siege weapon and bursts on the first thing it touches
-        for (double slope = flat >= 10 ? 0.22 : 0.0; slope <= 1.0; slope += 0.01) {
+        for (double slope = -1.0; slope <= 1.0; slope += 0.005) {
             double len = Math.sqrt(1 + slope * slope);
             double vx = speed / len, vy = speed * slope / len, x = 0, y = 0;
             for (int t = 0; t < 200; t++) {
+                double px = x, py = y;
                 x += vx; y += vy;
                 vx *= 0.99; vy = vy * 0.99 - gravity;
-                if (x >= flat) break;
+                if (x >= flat) {
+                    double f = (flat - px) / (x - px);   // height exactly at the target's distance, not at the end of the tick
+                    if (py + (y - py) * f >= dy) return slope;
+                    break;
+                }
             }
-            if (x >= flat && y >= dy) return slope;
         }
         return 1.0;
     }
