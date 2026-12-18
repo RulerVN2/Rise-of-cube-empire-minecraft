@@ -37,7 +37,14 @@ public class PathNavigationMixin {
         // The wide-unit relaxations below are for ground ledges and drops. A flyer's path is cleared in 3D, so
         // advancing a node early only cuts a corner (eg. turning toward the far side of a wall from 3 blocks below it).
         if (mob instanceof Unit unit && unit.isFlyingUnit()) return false;
-        return mob instanceof Unit && mob.getBbWidth() > 1.0f;
+        return reignofnether$isUnitOrMount() && mob.getBbWidth() > 1.0f;
+    }
+
+    // ROCE: a cavalry unit's mount (horse / camel, tag "roce_mount") is not a Unit but carries one and follows the Unit's RTS path with its own
+    // navigation, so it gets the same wide-body rules (log 471ca7c0: the vanilla |dy| < 1 gate left a camel circling a node one block off in height).
+    @Unique
+    private boolean reignofnether$isUnitOrMount() {
+        return mob instanceof Unit || mob.getPersistentData().getBoolean("roce_mount");
     }
 
     @Unique
@@ -55,7 +62,7 @@ public class PathNavigationMixin {
     // goal's own repath); vanilla mode (gamerule off) keeps stock behaviour.
     @Unique
     private boolean reignofnether$usesRtsPaths() {
-        return mob instanceof Unit && UnitServerEvents.rtsPathfinding;
+        return reignofnether$isUnitOrMount() && UnitServerEvents.rtsPathfinding;
     }
 
     @Inject(method = "shouldRecomputePath", at = @At("HEAD"), cancellable = true)
