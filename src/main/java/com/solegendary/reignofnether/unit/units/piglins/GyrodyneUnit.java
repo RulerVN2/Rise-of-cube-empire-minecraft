@@ -63,7 +63,7 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAttackerUnit {
+public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAttackerUnit, com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit {
     final static public float attackRange = 18; // only used by ranged units or melee building attackers
 
     public static final Abilities ABILITIES = new Abilities();
@@ -170,6 +170,9 @@ public class GyrodyneUnit extends Ghast implements Unit, AttackerUnit, RangedAtt
     public boolean canAttackBuildings() {return attackBuildingGoal != null;}
     /** Gyrodyne shells buildings with rocket bursts; units that only strafe (Phantom) turn this off. */
     protected boolean attacksBuildings() { return true; }
+
+    /** building damage per rocket (x2 in onExplosion): about 4.4 per second at 1.1 rockets per second, like a Rocket Soldier for a similar price */
+    @Override public float getBuildingDamage() { return 2.0f; }
     public Goal getAttackGoal() { return attackGoal; }
     public Goal getAttackBuildingGoal() { return attackBuildingGoal; }
     public void setAttackMoveTarget(@Nullable BlockPos bp) { this.attackMoveTarget = bp; }
