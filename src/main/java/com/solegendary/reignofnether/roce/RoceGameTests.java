@@ -176,12 +176,17 @@ public class RoceGameTests {
             turned[0] += d;
             turned[1] = v.getYRot();
             tickNo[0]++;
-            if (tickNo[0] >= 330 && tickNo[0] % 20 == 0 && trace.length() < 3500) {
+            if (tickNo[0] >= 330 && tickNo[0] % 20 == 0 && trace.length() < 7000) {
                 var nav2 = rider.getNavigation();
                 var path2 = nav2 != null ? nav2.getPath() : null;
                 trace.append(String.format(" [t%d %.1f,%.1f spd=%.2f done=%s wanted=%s node=%s]", tickNo[0], v.getX() - h.absolutePos(BlockPos.ZERO).getX(), v.getZ() - h.absolutePos(BlockPos.ZERO).getZ(),
                         v.getDeltaMovement().horizontalDistance(), nav2 != null && nav2.isDone(), rider.getMoveControl().hasWanted(),
                         path2 != null && !path2.isDone() ? path2.getNextNode().x + "," + path2.getNextNode().z + " " + path2.getNextNodeIndex() + "/" + path2.getNodeCount() : "none"));
+                var mt = unit.getMoveGoal().getMoveTarget();
+                var running = new StringBuilder();
+                rider.goalSelector.getRunningGoals().forEach(g -> running.append(g.getGoal().getClass().getSimpleName()).append('/'));
+                trace.append(" {mt=").append(mt == null ? "null" : (mt.getX() - h.absolutePos(BlockPos.ZERO).getX()) + "," + (mt.getY() - h.absolutePos(BlockPos.ZERO).getY()) + "," + (mt.getZ() - h.absolutePos(BlockPos.ZERO).getZ()))
+                        .append(" goals=").append(running).append(" riderY=").append(String.format("%.2f", rider.getY())).append(" onPos=").append(rider.getOnPos().getY() - h.absolutePos(BlockPos.ZERO).getY()).append('}');
             }
             if (d >= 30 && spinSamples[0] < 12 && (spinSamples[0] < 3 || tickNo[0] % 7 == 0)) {
                 spinSamples[0]++;
