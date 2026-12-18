@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 /** ROCE (Illager, Woodland Mansion): Nordic Troops (old mod v907): axe and shield infantry with high pierce armour (arrows
  *  and bolts deal only 65%) that throws a 6-damage javelin every 20 s at a target 4 to 12 blocks away, then closes in. */
 public class NordicTroopsUnit extends VindicatorUnit {
-    final static public float maxHealth = 70f, movementSpeed = 0.28f, attackDamage = 3.4f, attacksPerSecond = 0.769f, armorValue = 6f, rangedDamageResist = 0.35f;
+    final static public float maxHealth = 70f, movementSpeed = 0.28f, attackDamage = 5.2f, attacksPerSecond = 0.5f, armorValue = 6f, rangedDamageResist = 0.35f;
     public static final float JAVELIN_DAMAGE = 6.0f;
     public static final int JAVELIN_COOLDOWN = 400;
     public static final String JAVELIN_TAG = "roce_javelin";

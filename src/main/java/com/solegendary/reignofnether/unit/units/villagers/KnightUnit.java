@@ -36,8 +36,8 @@ public class KnightUnit extends RoceVillagerSoldier {
 
     final static public float maxHealth = 95f;
     final static public float movementSpeed = 0.32f;
-    final static public float attackDamage = 4.6f;
-    final static public float attacksPerSecond = 0.714f;
+    final static public float attackDamage = 6.6f;
+    final static public float attacksPerSecond = 0.5f;
     final static public float attackRange = 2f;
     final static public float armorValue = 14f;
     final static public float rangedDamageResist = 0.15f;

@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 /** ROCE (The Horde, Stronghold, max 4): Bonecrack Crawler (old mod, Blockbench model). RoN Spider logic: a fast, hard-hitting flanker. */
 public class BonecrackCrawlerUnit extends SpiderUnit {
     private int lastScream = -1000;
-    final static public float attackDamage = 4.2f, attacksPerSecond = 0.909f, maxHealth = 34f, armorValue = 0f, movementSpeed = 0.35f;
+    final static public float attackDamage = 6.4f, attacksPerSecond = 0.6f, maxHealth = 34f, armorValue = 0f, movementSpeed = 0.35f;
 
     public BonecrackCrawlerUnit(EntityType<? extends Spider> entityType, Level level) { super(entityType, level); }
 

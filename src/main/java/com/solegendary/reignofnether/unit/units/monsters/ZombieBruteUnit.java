@@ -17,8 +17,8 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Graveyard): Zombie Brute (old mod). RoN Zombie logic with the old mod's stats: slow, heavily armoured melee. */
 public class ZombieBruteUnit extends ZombieUnit {
-    final static public float attackDamage = 3.6f;
-    final static public float attacksPerSecond = 0.556f;
+    final static public float attackDamage = 4.0f;
+    final static public float attacksPerSecond = 0.5f;
     final static public float maxHealth = 40.0f;
     final static public float armorValue = 10.0f;
     final static public float movementSpeed = 0.22f;
