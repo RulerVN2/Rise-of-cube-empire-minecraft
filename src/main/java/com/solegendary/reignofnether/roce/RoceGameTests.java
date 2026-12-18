@@ -165,7 +165,7 @@ public class RoceGameTests {
         BlockPos g1 = h.absolutePos(new BlockPos(26, 1, 10)), g2 = h.absolutePos(new BlockPos(5, 1, 14)), g3 = h.absolutePos(new BlockPos(26, 1, 20));
         int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
         float[] turned = {0, Float.NaN};
-        StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
+        StringBuilder trace = new StringBuilder(); StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
         h.runAfterDelay(200, () -> unit.getMoveGoal().setMoveTarget(g2));
         h.runAfterDelay(330, () -> unit.getMoveGoal().setMoveTarget(g3));
@@ -176,6 +176,13 @@ public class RoceGameTests {
             turned[0] += d;
             turned[1] = v.getYRot();
             tickNo[0]++;
+            if (tickNo[0] >= 330 && tickNo[0] % 20 == 0 && trace.length() < 3500) {
+                var nav2 = rider.getNavigation();
+                var path2 = nav2 != null ? nav2.getPath() : null;
+                trace.append(String.format(" [t%d %.1f,%.1f spd=%.2f done=%s wanted=%s node=%s]", tickNo[0], v.getX() - h.absolutePos(BlockPos.ZERO).getX(), v.getZ() - h.absolutePos(BlockPos.ZERO).getZ(),
+                        v.getDeltaMovement().horizontalDistance(), nav2 != null && nav2.isDone(), rider.getMoveControl().hasWanted(),
+                        path2 != null && !path2.isDone() ? path2.getNextNode().x + "," + path2.getNextNode().z + " " + path2.getNextNodeIndex() + "/" + path2.getNodeCount() : "none"));
+            }
             if (d >= 30 && spinSamples[0] < 12 && (spinSamples[0] < 3 || tickNo[0] % 7 == 0)) {
                 spinSamples[0]++;
                 var nav = rider.getNavigation();
@@ -191,7 +198,7 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg)");
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) trace(goal3 rel 26,20):" + trace);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });
