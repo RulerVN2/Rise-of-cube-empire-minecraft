@@ -3,10 +3,8 @@ package com.solegendary.reignofnether.unit.units.illagers;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
-import com.solegendary.reignofnether.unit.RoceMounts;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.VindicatorUnit;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -15,15 +13,13 @@ import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
 
-/** ROCE (Illager, Beast Pen): Camel Rider, a Vindicator on a camel (old mod v679 / v731). RoN Vindicator logic; stats from
- *  the old mod's Balance table (42 HP, 4.2 damage every 1.4 s, heavy armour). */
+/** ROCE (Illager, Beast Pen): Camel Rider, a Vindicator on a camel (old mod v679 / v731). ONE entity: a wide (camel-sized) RoN Vindicator unit, so every
+ *  RTS rule (paths, move, attack, reach) works on one body. The camel and the rider are only drawn (CamelRiderRenderer); there is no real camel. */
 public class CamelRiderUnit extends VindicatorUnit {
     final static public float maxHealth = 85f, movementSpeed = 0.31f, attackDamage = 4.2f, attacksPerSecond = 0.714f, armorValue = 10f, rangedDamageResist = 0.15f;
-    private boolean mountSpawned = false;
 
-    public CamelRiderUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
+    public CamelRiderUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); setMaxUpStep(1.0F); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Unit.createDefaultAttributes()
@@ -38,27 +34,8 @@ public class CamelRiderUnit extends VindicatorUnit {
     @Override public ResourceCost getCost() { return ResourceCosts.CAMEL_RIDER; }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (!level().isClientSide() && isAlive()) {
-            if (!mountSpawned && tickCount > 1) {
-                mountSpawned = true;
-                if (getVehicle() == null) RoceMounts.camel(this, movementSpeed);
-            }
-            RoceMounts.keepUp(this);
-        }
-    }
-
-    @Override
     public void setupEquipmentAndUpgradesServer() {
         if (hasAnyEnchant()) return;
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
     }
-
-    @Override
-    public void remove(@NotNull RemovalReason reason) { RoceMounts.dismiss(this); super.remove(reason); }
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag t) { super.addAdditionalSaveData(t); t.putBoolean("roceMountSpawned", mountSpawned); }
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag t) { super.readAdditionalSaveData(t); mountSpawned = t.getBoolean("roceMountSpawned"); }
 }

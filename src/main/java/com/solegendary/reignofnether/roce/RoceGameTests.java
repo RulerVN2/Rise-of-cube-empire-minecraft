@@ -94,16 +94,15 @@ public class RoceGameTests {
         if (neighbour) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 10)), "camel_neighbour");
         float[] turned = {0}; float[] last = {Float.NaN}; net.minecraft.world.phys.Vec3[] start = {null};
         h.onEachTick(() -> {
-            var v = rider.getVehicle();
-            if (v == null) return;
+            var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
             if (start[0] == null) { start[0] = v.position(); last[0] = v.getYRot(); return; }
             turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - last[0]));
             last[0] = v.getYRot();
         });
         h.runAfterDelay(450, () -> {
             if (night) h.getLevel().setDayTime(1000);   // the world clock is shared by every test: leave it as a day
-            var v = rider.getVehicle();
-            h.assertTrue(v != null && start[0] != null, "Camel Rider has no mount");
+            var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
+            h.assertTrue(start[0] != null, "Camel Rider never started");
             h.assertTrue(turned[0] < 450, "camel turned " + turned[0] + " degrees while idle" + (neighbour ? " beside a unit" : ""));
             h.assertTrue(neighbour || night || v.position().distanceTo(start[0]) < 3, "camel drifted " + v.position().distanceTo(start[0]) + " blocks while idle");
             h.succeed();
@@ -259,7 +258,7 @@ public class RoceGameTests {
         }
         h.runAfterDelay(20, () -> {
             h.assertTrue(spawned.get(0).getVehicle() instanceof Horse, "Mounted Crossbowman has no horse");
-            h.assertTrue(spawned.get(1).getVehicle() instanceof net.minecraft.world.entity.animal.camel.Camel, "Camel Rider has no camel");
+            h.assertTrue(spawned.get(1).getVehicle() == null && spawned.get(1).getBbWidth() > 1.2F, "Camel Rider must be one wide entity without a separate camel");
             for (var e : spawned) h.assertTrue(e.isAlive(), e.getType() + " died");
             h.succeed();
         });

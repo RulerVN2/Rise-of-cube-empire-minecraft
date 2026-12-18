@@ -4605,3 +4605,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Hiệu ứng tên lửa của Gyrodyne (Villager) khi bắn công trình
 - Tên lửa bắn vào công trình (`RoceShell.rocketFx()`): vệt lửa + khói suốt đường bay, khi nổ có thêm lửa, tia pháo hoa, khói đặc và tiếng nổ pháo hoa; lúc bắn có luồng lửa + mây ở nòng. Chỉ là hiệu ứng hạt/âm thanh, sát thương và quỹ đạo giữ nguyên. Đạn bắn vào lính vẫn là đạn súng như cũ.
 - Chưa xem trong game: mật độ hạt có quá nhiều/ít, tiếng nổ có to quá không. Chỉ CI biên dịch.
+
+## ron-core — Camel Rider (Illager) thành MỘT thực thể (không còn người cưỡi + lạc đà thật)
+- Lý do: vòng xoay của lạc đà/ngựa sinh ra vì hai thực thể (người cưỡi là đơn vị RTS, con vật không phải) giành quyền điều khiển. Giờ Camel Rider là một đơn vị Vindicator RoN có thân rộng 1,5 x 2,4 (cỡ lạc đà), bước được bậc cao 1 block. Mọi luật RTS (đường đi, chạm đích, tầm đánh) chạy trên một thân duy nhất. Không còn lạc đà thật, không còn `RoceMounts` cho đơn vị này.
+- Hiển thị (client): `RoceIllagerSkinRenderers.CamelRider` vẽ một Camel vanilla "giả" (không thêm vào thế giới, chép hướng và nhịp chân của đơn vị) rồi vẽ Vindicator nâng lên lưng (`RIDER_LIFT` 1,45). Nếu vẽ camel lỗi thì bỏ qua, đơn vị vẫn hiện.
+- Chưa xem trong game: độ cao người ngồi, tư thế chân (đứng thẳng, chưa ngồi), cỡ so với lạc đà, chân dung HUD (offset đoán -12 / -10), save cũ có lạc đà thật mồ côi. Knight và Mounted Crossbowman (Villager / Illager) vẫn dùng ngựa thật như cũ.
+- Test sửa: `illagerUnitsSpawnWithMounts` (Camel Rider không có vehicle, thân rộng), các bài lạc đà đi theo thân đơn vị.
