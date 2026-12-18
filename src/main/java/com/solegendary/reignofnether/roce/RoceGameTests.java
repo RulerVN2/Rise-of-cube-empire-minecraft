@@ -643,12 +643,18 @@ public class RoceGameTests {
         rg.setBuildingTarget(bp.centrePos);
         int[] rockets = {0};
         java.util.Set<Integer> seen = new java.util.HashSet<>();
-        h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true)) if (seen.add(e.getId())) rockets[0]++; });
+        double[] closest = {1e9}; String[] lastShot = {"none"};
+        h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true)) {
+            if (seen.add(e.getId())) rockets[0]++;
+            double d = e.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(bp.centrePos));
+            if (d < closest[0]) closest[0] = d;
+            lastShot[0] = String.format("%.1f,%.1f,%.1f", e.getX(), e.getY(), e.getZ());
+        } });
         h.runAfterDelay(800, () -> {
             forget(bp);
             h.assertTrue(rockets[0] > 0, "the Gyrodyne fired no rocket (at " + gyro.blockPosition() + ", building at " + bp.centrePos + ", goal target "
                     + rg.getBuildingTarget() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced() + ")");
-            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth());
+            h.assertTrue(bp.getHealth() < hp0, "the Gyrodyne fired " + rockets[0] + " rocket(s) but building health stayed " + hp0 + " -> " + bp.getHealth() + " (closest rocket " + String.format("%.1f", closest[0]) + " blocks from the building centre " + bp.centrePos + ", last rocket seen at " + lastShot[0] + ", Gyrodyne at " + gyro.position() + ", siege unit " + (gyro instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit) + ")");
             h.succeed();
         });
     }
