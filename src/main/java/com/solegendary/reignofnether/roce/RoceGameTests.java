@@ -101,6 +101,7 @@ public class RoceGameTests {
             last[0] = v.getYRot();
         });
         h.runAfterDelay(450, () -> {
+            if (night) h.getLevel().setDayTime(1000);   // the world clock is shared by every test: leave it as a day
             var v = rider.getVehicle();
             h.assertTrue(v != null && start[0] != null, "Camel Rider has no mount");
             h.assertTrue(turned[0] < 450, "camel turned " + turned[0] + " degrees while idle" + (neighbour ? " beside a unit" : ""));
@@ -134,7 +135,7 @@ public class RoceGameTests {
             var v = rider.getVehicle();
             h.assertTrue(rider.blockPosition().distSqr(g3) < 25,
                     type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg, alive " + rider.isAlive()
-                            + ", delta " + rider.getDeltaMovement() + ", moveTarget " + unit.getMoveGoal().getMoveTarget() + ", mounts nearby "
+                            + ", last damage " + rider.getLastDamageSource() + ", killed by " + rider.getKillCredit() + ", delta " + rider.getDeltaMovement() + ", moveTarget " + unit.getMoveGoal().getMoveTarget() + ", mounts nearby "
                             + lv.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, rider.getBoundingBox().inflate(40)).size() + ")");
             h.assertTrue(turned[0] < 2500, type + " turned " + turned[0] + " degrees in 45 s (spinning)");
             h.succeed();
