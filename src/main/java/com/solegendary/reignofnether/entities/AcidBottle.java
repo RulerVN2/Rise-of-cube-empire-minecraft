@@ -64,16 +64,16 @@ public class AcidBottle extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (level().isClientSide()) return;
-        com.mojang.logging.LogUtils.getLogger().info("[AcidBottle] onHit at {} result {}", position(), result.getType());
         level().levelEvent(2002, blockPosition(), COLOR);   // vanilla splash potion: glass break + coloured swirls
         LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
-        for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SPLASH_RADIUS, 1.0, SPLASH_RADIUS))) {
+        for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SPLASH_RADIUS, SPLASH_RADIUS, SPLASH_RADIUS))) {
             if (le == owner || !le.isAlive() || !(le instanceof Unit lu)) continue;
             if (owner instanceof Unit ou && ou.getOwnerName().equals(lu.getOwnerName())) continue;
-            if (le.distanceToSqr(this) > (SPLASH_RADIUS + le.getBbWidth() * 0.5) * (SPLASH_RADIUS + le.getBbWidth() * 0.5)) continue;
+            var bb = le.getBoundingBox();   // distance to the nearest point of the body, so tall / mounted units are not missed by a bottle that hits their top
+            double dx = Math.max(Math.max(bb.minX - getX(), 0), getX() - bb.maxX), dy = Math.max(Math.max(bb.minY - getY(), 0), getY() - bb.maxY), dz = Math.max(Math.max(bb.minZ - getZ(), 0), getZ() - bb.maxZ);
+            if (dx * dx + dy * dy + dz * dz > SPLASH_RADIUS * SPLASH_RADIUS) continue;
             le.hurt(damageSources().thrown(this, owner), damage);
-            boolean added = le.addEffect(new MobEffectInstance(MobEffectRegistrar.ACID_CORRODED.get(), CORRODE_TICKS, 0), owner);
-            com.mojang.logging.LogUtils.getLogger().info("[AcidBottle] hit at {} target {} owner {} added={} hp={}", position(), le, lu.getOwnerName(), added, le.getHealth());   // same effect again = duration refreshed
+            le.addEffect(new MobEffectInstance(MobEffectRegistrar.ACID_CORRODED.get(), CORRODE_TICKS, 0), owner);
         }
         discard();
     }

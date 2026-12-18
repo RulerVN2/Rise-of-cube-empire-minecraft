@@ -4597,4 +4597,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `piglinDoctorPlantsWardsAndEyes`: the Scout Eye was ordered 11 blocks away and checked after 26 ticks, before the Piglin Doctor (Nether) had walked into reach. Now 4 blocks away, checked after 80 ticks, with a detailed failure text.
 - `acidBottleCorrodesArmour`: failure text now prints the Knight's state (alive, hp, effects, vehicle) to find why the Corroded effect is missing.
 
-- AcidBottle: temporary [AcidBottle] log lines on impact, to find why the Corroded effect is missing in the GameTest.
+- Acid Thrower (Horde) bottle: the splash measured distance to the target's feet, so a bottle that burst on a mounted Knight's top (>2.8 blocks above its feet) corroded nobody. Now measured to the nearest point of the body. `acidBottleCorrodesArmour` covers it.
