@@ -177,7 +177,7 @@ public class RoceGameTests {
             tickNo[0]++;
             if (d >= 30 && spinSamples[0] < 12 && (spinSamples[0] < 3 || tickNo[0] % 7 == 0)) {
                 spinSamples[0]++;
-                var nav = ((net.minecraft.world.entity.Mob) v instanceof net.minecraft.world.entity.Mob m2) ? m2.getNavigation() : null;
+                var nav = rider.getNavigation();
                 var path = nav != null ? nav.getPath() : null;
                 spinLog.append(" [t").append(tickNo[0]).append(" turn ").append((int) d).append(" at ").append(String.format("%.2f,%.2f,%.2f", v.getX(), v.getY(), v.getZ()))
                         .append(" nav.done=").append(nav != null && nav.isDone())
