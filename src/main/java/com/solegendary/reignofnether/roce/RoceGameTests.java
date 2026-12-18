@@ -589,7 +589,7 @@ public class RoceGameTests {
     }
 
     /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "roce_raider_torch", timeoutTicks = 900)
     public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -605,7 +605,10 @@ public class RoceGameTests {
         h.onEachTick(() -> { if (!lv.getEntities(EntityRegistrar.THROWN_TORCH.get(), e -> true).isEmpty()) torch[0] = true; });
         h.runAfterDelay(800, () -> {
             forget(bp);
-            h.assertTrue(torch[0], "no torch was thrown");
+            var rg = (com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) raider.getAttackBuildingGoal();
+            h.assertTrue(torch[0], "no torch was thrown (raider at " + raider.blockPosition() + ", building at " + bp.centrePos + ", goal target "
+                    + rg.getBuildingTarget() + ", attacking " + rg.isAttacking() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced()
+                    + ", unit target " + raider.getTarget() + ", alive " + raider.isAlive() + ")");
             h.assertTrue(bp.getHealth() < hp0, "building health " + hp0 + " -> " + bp.getHealth());
             h.assertTrue(!bp.isPosInsideBuilding(raider.getOnPos(), 1), "the Raider walked into the building");
             h.succeed();
@@ -718,7 +721,7 @@ public class RoceGameTests {
     }
 
     /** Acid Thrower (Horde): its bottle corrodes an enemy unit (-3 armour, never below 0, refreshed not stacked) and spares the thrower's own side. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "roce_acid", timeoutTicks = 120)
     public static void acidBottleCorrodesArmour(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -936,7 +939,7 @@ public class RoceGameTests {
 
     /** Piglin Doctor (Nether): plants a Healing Ward and a Scout Eye (costs, cooldown, max 3 with the oldest replaced), wards heal without stacking,
      *  the eye gives sight 12 and only shows itself when an enemy unit comes within 4 blocks. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 700)
+    @GameTest(template = "empty", batch = "roce_doctor", timeoutTicks = 700)
     public static void piglinDoctorPlantsWardsAndEyes(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -1017,7 +1020,7 @@ public class RoceGameTests {
     }
 
     /** Illager Slave works a Potato Farm end to end: the worker is assigned, replants potatoes on the empty farmland (costing wood), and once a potato is ripe it is harvested. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
+    @GameTest(template = "empty", batch = "roce_slave_potato", timeoutTicks = 900)
     public static void slaveWorksPotatoFarm(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -1040,8 +1043,11 @@ public class RoceGameTests {
         long farmland = farm.getBlocks().stream().filter(b -> lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND)).count();
         h.assertTrue(farmland == 20, "farm has " + farmland + " farmland blocks in the world");
         farm.assignNearestIdleWorker();
+        var sg = slave.getGatherResourceGoal();
         h.assertTrue(farm.hasWorker(), "Slave was not assigned to the Potato Farm (built=" + farm.isBuilt + ", idle="
-                + com.solegendary.reignofnether.unit.interfaces.WorkerUnit.isIdle(slave) + ")");
+                + com.solegendary.reignofnether.unit.interfaces.WorkerUnit.isIdle(slave) + ": moving=" + !slave.getNavigation().isDone()
+                + " gathering=" + sg.isGathering() + " gatherIdle=" + sg.isIdle() + " building=" + (slave.getBuildRepairGoal().getBuildingTarget() != null)
+                + " farming=" + sg.isFarming() + " target=" + slave.getTargetGoal().getTarget() + ")");
         h.runAfterDelay(500, () -> {
             long planted = farm.getBlocks().stream().filter(b -> lv.getBlockState(b.getBlockPos()).is(Blocks.FARMLAND) && lv.getBlockState(b.getBlockPos().above()).is(Blocks.POTATOES)).count();
             var goal = slave.getGatherResourceGoal();
@@ -1066,7 +1072,7 @@ public class RoceGameTests {
     }
 
     /** Illager Slave carrying potatoes walks to a finished Illager Stockpile and the food reaches the player. */
-    @GameTest(template = "empty", batch = "roce", timeoutTicks = 400)
+    @GameTest(template = "empty", batch = "roce_slave_food", timeoutTicks = 400)
     public static void slaveReturnsFoodToStockpile(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
