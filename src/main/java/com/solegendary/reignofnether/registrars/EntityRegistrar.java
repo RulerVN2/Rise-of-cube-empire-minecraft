@@ -189,7 +189,7 @@ public class EntityRegistrar {
 
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit>> CAMEL_RIDER_UNIT = ENTITIES.register("camel_rider_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.CamelRiderUnit::new, MobCategory.CREATURE)
-                    .sized(1.5F, 2.4F)   // a camel's body: the one entity is the camel with its rider drawn on top
+                    .sized(EntityType.VINDICATOR.getWidth(), EntityType.VINDICATOR.getHeight())
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "camel_rider_unit").toString()));
 

@@ -4645,3 +4645,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test mới (GameTest): `provokerBoltPiercesOneExtraTarget` (hai Militia xếp hàng, người đứng sau phải mất máu nhưng ít hơn người đứng trước), `provokerFireArrowsBurnAndHitBuildings` (không có nghiên cứu thì không kích hoạt; có nghiên cứu thì đòn nổ lên Outpost mạnh hơn và mục tiêu bị cháy). JUnit `RoceContentTest` kiểm tra nghiên cứu mới được nối đủ (ProductionItems, giá, config, lang, Beast Pen).
 - Chưa chơi thử: cảm giác bắn xuyên, hiệu ứng mũi tên lửa, biểu tượng nghiên cứu (đang dùng ảnh Flint and Steel tạm).
 - Sửa bảng giá trong `RoceContentTest.villagerUnitCostsMatchTheBalanceTable` cho khớp các đợt cân bằng giá vừa rồi (bảng cũ còn giá trước đó nên Build báo đỏ từ đợt cân bằng đầu; GameTest không bị ảnh hưởng).
+
+## ron-core — Camel Rider (Illager) trở lại kiểu Knight: người cưỡi + lạc đà thật
+- Hoàn tác đợt "một thực thể rộng": Camel Rider lại là Vindicator ngồi trên một con lạc đà thật (`RoceMounts.camel`), giống Knight (Villager) ngồi trên ngựa. Lý do: người chơi báo Knight không còn xoay vòng nữa (nhờ sửa điều hướng và mount), nên không cần giữ thực thể đơn.
+- Giữ nguyên chỉ số mới (80 máu, 6,0 x 0,5, giáp 2, giá 125 thức ăn + 70 vàng). Bỏ lệch hình (RIDER_LIFT, camel vẽ giả) và offset chân dung đã thêm cho thực thể đơn. Các test ngựa/lạc đà trở về kiểm tra có vật cưỡi thật.
+- Chưa chơi thử Camel Rider có xoay hay không; GameTest `camelRiderStaysCalmAtNight`, `camelRiderDetoursWithChangingOrders`, `camelRiderCrossesStepsWithRtsPaths` là chỗ kiểm tra.
