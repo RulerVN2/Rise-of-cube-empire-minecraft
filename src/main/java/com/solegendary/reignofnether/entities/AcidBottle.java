@@ -64,6 +64,7 @@ public class AcidBottle extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (level().isClientSide()) return;
+        com.mojang.logging.LogUtils.getLogger().info("[AcidBottle] onHit at {} result {}", position(), result.getType());
         level().levelEvent(2002, blockPosition(), COLOR);   // vanilla splash potion: glass break + coloured swirls
         LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
         for (LivingEntity le : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SPLASH_RADIUS, 1.0, SPLASH_RADIUS))) {
@@ -71,7 +72,8 @@ public class AcidBottle extends ThrowableItemProjectile {
             if (owner instanceof Unit ou && ou.getOwnerName().equals(lu.getOwnerName())) continue;
             if (le.distanceToSqr(this) > (SPLASH_RADIUS + le.getBbWidth() * 0.5) * (SPLASH_RADIUS + le.getBbWidth() * 0.5)) continue;
             le.hurt(damageSources().thrown(this, owner), damage);
-            le.addEffect(new MobEffectInstance(MobEffectRegistrar.ACID_CORRODED.get(), CORRODE_TICKS, 0), owner);   // same effect again = duration refreshed
+            boolean added = le.addEffect(new MobEffectInstance(MobEffectRegistrar.ACID_CORRODED.get(), CORRODE_TICKS, 0), owner);
+            com.mojang.logging.LogUtils.getLogger().info("[AcidBottle] hit at {} target {} owner {} added={} hp={}", position(), le, lu.getOwnerName(), added, le.getHealth());   // same effect again = duration refreshed
         }
         discard();
     }
