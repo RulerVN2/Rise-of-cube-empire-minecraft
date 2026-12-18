@@ -39,10 +39,13 @@ public final class RoceOath {
     public static ResourceLocation skin(Entity e, int role) {
         String suffix = "";
         if (e instanceof Unit u) {
-            int id = PlayerColors.getPlayerColorId(u.getOwnerName());
-            if (id == PlayerColors.COLOR_RED.id) suffix = "_red";
-            else if (id == PlayerColors.COLOR_GREEN.id || id == PlayerColors.COLOR_LIME.id) suffix = "_green";
-            else if (id == PlayerColors.COLOR_PURPLE.id || id == PlayerColors.COLOR_MAGENTA.id) suffix = "_purple";
+            // follow the colour the player SEES (alliance or player colours), not the owner's internal colour id
+            switch (com.solegendary.reignofnether.roce.RoceTeamColor.classify(PlayerColors.getPlayerDisplayColorHex(u.getOwnerName()))) {
+                case RED -> suffix = "_red";
+                case GREEN -> suffix = "_green";
+                case PURPLE -> suffix = "_purple";
+                default -> { }
+            }
         }
         String key = (role == 1 ? "swordman" : role == 2 ? "musketeer" : role == 3 ? "knight" : role == 5 ? "rocket_soldier" : role == 6 ? "raider" : role == 7 ? "provoker" : "field_medic") + suffix;
         return CACHE.computeIfAbsent(key, k -> ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/oath_" + k + ".png"));

@@ -22,11 +22,15 @@ public final class RoceKnightSkins {
     @Nullable
     public static ResourceLocation skinFor(Entity e) {
         if (!(e instanceof KnightUnit) || !(e instanceof Unit u)) return null;
-        int id = PlayerColors.getPlayerColorId(u.getOwnerName());
-        if (id == PlayerColors.COLOR_BLUE.id || id == PlayerColors.COLOR_LIGHT_BLUE.id || id == PlayerColors.COLOR_CYAN.id) return BLUE;
-        if (id == PlayerColors.COLOR_RED.id) return RED;
-        if (id == PlayerColors.COLOR_GREEN.id || id == PlayerColors.COLOR_LIME.id) return GREEN;
-        if (id == PlayerColors.COLOR_PURPLE.id || id == PlayerColors.COLOR_MAGENTA.id) return PURPLE;
-        return null;
+        String owner = u.getOwnerName();
+        if (owner == null || owner.isBlank()) return null;
+        int hex = PlayerColors.getPlayerDisplayColorHex(owner);
+        if (!com.solegendary.reignofnether.roce.RoceTeamColor.hasTeamColor(hex)) return null;   // grey / white (unknown owner): plain villager outfit
+        return switch (com.solegendary.reignofnether.roce.RoceTeamColor.classify(hex)) {
+            case RED -> RED;
+            case GREEN -> GREEN;
+            case PURPLE -> PURPLE;
+            default -> BLUE;
+        };
     }
 }
