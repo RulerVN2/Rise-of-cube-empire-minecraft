@@ -4644,3 +4644,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giá nằm trong config: file config cũ giữ giá cũ cho đến khi xóa dòng giá Mounted Crossbowman. Nghiên cứu mới cũng tự thêm dòng config.
 - Test mới (GameTest): `provokerBoltPiercesOneExtraTarget` (hai Militia xếp hàng, người đứng sau phải mất máu nhưng ít hơn người đứng trước), `provokerFireArrowsBurnAndHitBuildings` (không có nghiên cứu thì không kích hoạt; có nghiên cứu thì đòn nổ lên Outpost mạnh hơn và mục tiêu bị cháy). JUnit `RoceContentTest` kiểm tra nghiên cứu mới được nối đủ (ProductionItems, giá, config, lang, Beast Pen).
 - Chưa chơi thử: cảm giác bắn xuyên, hiệu ứng mũi tên lửa, biểu tượng nghiên cứu (đang dùng ảnh Flint and Steel tạm).
+- Sửa bảng giá trong `RoceContentTest.villagerUnitCostsMatchTheBalanceTable` cho khớp các đợt cân bằng giá vừa rồi (bảng cũ còn giá trước đó nên Build báo đỏ từ đợt cân bằng đầu; GameTest không bị ảnh hưởng).
