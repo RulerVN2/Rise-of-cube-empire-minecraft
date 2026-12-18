@@ -164,14 +164,26 @@ public class RoceGameTests {
         BlockPos g1 = h.absolutePos(new BlockPos(26, 1, 10)), g2 = h.absolutePos(new BlockPos(5, 1, 14)), g3 = h.absolutePos(new BlockPos(26, 1, 20));
         int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
         float[] turned = {0, Float.NaN};
+        StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
         h.runAfterDelay(200, () -> unit.getMoveGoal().setMoveTarget(g2));
         h.runAfterDelay(330, () -> unit.getMoveGoal().setMoveTarget(g3));
         h.onEachTick(() -> {
             var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
             if (Float.isNaN(turned[1])) { turned[1] = v.getYRot(); return; }
-            turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - turned[1]));
+            float d = Math.abs(net.minecraft.util.Mth.wrapDegrees(v.getYRot() - turned[1]));
+            turned[0] += d;
             turned[1] = v.getYRot();
+            tickNo[0]++;
+            if (d >= 30 && spinSamples[0] < 12 && (spinSamples[0] < 3 || tickNo[0] % 7 == 0)) {
+                spinSamples[0]++;
+                var nav = ((net.minecraft.world.entity.Mob) v instanceof net.minecraft.world.entity.Mob m2) ? m2.getNavigation() : null;
+                var path = nav != null ? nav.getPath() : null;
+                spinLog.append(" [t").append(tickNo[0]).append(" turn ").append((int) d).append(" at ").append(String.format("%.2f,%.2f,%.2f", v.getX(), v.getY(), v.getZ()))
+                        .append(" nav.done=").append(nav != null && nav.isDone())
+                        .append(" next=").append(path != null && !path.isDone() ? path.getNextNode().x + "," + path.getNextNode().y + "," + path.getNextNode().z + " " + path.getNextNodeIndex() + "/" + path.getNodeCount() : "none")
+                        .append(" wanted=").append(rider.getMoveControl().hasWanted()).append(" target=").append(unit.getMoveGoal().getMoveTarget()).append(" onGround=").append(v.onGround()).append("]");
+            }
         });
         h.runAfterDelay(1000, () -> {
             UnitServerEvents.rtsPathfinding = rtsBefore;
@@ -179,7 +191,7 @@ public class RoceGameTests {
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
                     type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg)");
-            h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)");
+            h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });
     }
