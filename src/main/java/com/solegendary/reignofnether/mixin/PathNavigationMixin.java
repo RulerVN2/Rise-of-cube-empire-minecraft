@@ -99,6 +99,20 @@ public class PathNavigationMixin {
     // below the mob and the mob is roughly over the lip, advance anyway: the follow target jumps to the node
     // BEYOND the drop, giving a forward pull that walks the body off the ledge. One advance per tick (a staircase
     // steps down one node at a time); never past the final target node. Narrow units / climbing spiders excluded.
+    // A wide unit steers to the path's AIM point (node centre + clear-quadrant / drop offsets, PathConverter.CenteredPath) but vanilla judges "reached"
+    // against the node centre. Test run 07:09 (one wide Camel Rider, RTS paths): the body parked on its aim point at the last node, the vanilla
+    // check never fired (path stuck at node 23/24, nav never done) and MoveControl flipped the heading 90 deg per tick around the point -
+    // the "spin at the destination". Arriving at the aim point (0.35 blocks, flat) counts as reaching the node, whatever the vanilla gate says.
+    @Inject(method = "followThePath", at = @At("HEAD"))
+    private void reignofnether$reachAimPoint(CallbackInfo ci) {
+        if (!reignofnether$isWideUnit()) return;
+        Path p = this.path;
+        if (p == null || p.isDone()) return;
+        net.minecraft.world.phys.Vec3 aim = p.getNextEntityPos(mob);
+        double dx = aim.x - mob.getX(), dz = aim.z - mob.getZ();
+        if (dx * dx + dz * dz < 0.35 * 0.35 && Math.abs(aim.y - mob.getY()) < 2.5) p.advance();
+    }
+
     @Inject(method = "followThePath", at = @At("HEAD"))
     private void reignofnether$commitDescent(CallbackInfo ci) {
         if (!reignofnether$isWideUnit()) return;

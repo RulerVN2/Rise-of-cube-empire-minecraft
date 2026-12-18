@@ -4611,3 +4611,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Hiển thị (client): `RoceIllagerSkinRenderers.CamelRider` vẽ một Camel vanilla "giả" (không thêm vào thế giới, chép hướng và nhịp chân của đơn vị) rồi vẽ Vindicator nâng lên lưng (`RIDER_LIFT` 1,45). Nếu vẽ camel lỗi thì bỏ qua, đơn vị vẫn hiện.
 - Chưa xem trong game: độ cao người ngồi, tư thế chân (đứng thẳng, chưa ngồi), cỡ so với lạc đà, chân dung HUD (offset đoán -12 / -10), save cũ có lạc đà thật mồ côi. Knight và Mounted Crossbowman (Villager / Illager) vẫn dùng ngựa thật như cũ.
 - Test sửa: `illagerUnitsSpawnWithMounts` (Camel Rider không có vehicle, thân rộng), các bài lạc đà đi theo thân đơn vị.
+
+## ron-core — Camel Rider (một thực thể rộng) quay vòng tại điểm đến: tìm ra nguyên nhân thật
+- Test `camelRiderCrossesStepsWithRtsPaths` (RTS pathfinder bật, địa hình bậc thang) báo Camel Rider xoay 17 000° / 47 000° trong 50 s dù chỉ còn MỘT thực thể. Log cho thấy đơn vị đậu ngay điểm nhắm của node cuối (nhắm = tâm node + lệch góc trống của đơn vị rộng, `PathConverter.CenteredPath`), đường đi kẹt ở node 23/24, `nav.isDone()` luôn false, MoveControl quay 90° mỗi tick quanh điểm đó. Nghĩa là lỗi "xoay" của ngựa/lạc đà thực ra là lỗi của đơn vị rộng trong đường đi RTS, không phải của việc cưỡi.
+- Sửa: `PathNavigationMixin.reignofnether$reachAimPoint`: đơn vị rộng tới cách điểm nhắm < 0,35 block (phẳng) thì coi như đã tới node. Chưa xem trong game; test bậc thang chạy lại trên CI.
