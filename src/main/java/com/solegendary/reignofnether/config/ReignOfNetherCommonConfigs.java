@@ -328,7 +328,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(45,0,100,32,3, ResourceCosts.WIZARD, "Wizard Config");
         public static final ResourceCostConfigEntry BOMBARD_CANNON = ResourceCostConfigEntry.Unit(0,90,180,56,3, ResourceCosts.BOMBARD_CANNON, "Cannon Config");
         public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(100,80,80,54,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");
-        public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(70,20,0,25,2, ResourceCosts.SWORDMAN, "Swordman Config");
+        public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(100,20,0,25,2, ResourceCosts.SWORDMAN, "Swordman Config");
         public static final ResourceCostConfigEntry ASHIGARU = ResourceCostConfigEntry.Unit(70,80,0,36,3, ResourceCosts.ASHIGARU, "Musketeer Config");
         public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(55,90,0,35,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
         public static final ResourceCostConfigEntry MOUNTED_CROSSBOWMAN = ResourceCostConfigEntry.Unit(45,60,0,28,3, ResourceCosts.MOUNTED_CROSSBOWMAN, "Mounted Crossbowman Config");

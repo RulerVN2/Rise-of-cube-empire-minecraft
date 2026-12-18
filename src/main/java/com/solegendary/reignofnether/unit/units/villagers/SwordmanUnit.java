@@ -36,7 +36,7 @@ public class SwordmanUnit extends RoceVillagerSoldier {
 
     final static public float maxHealth = 55f;
     final static public float movementSpeed = 0.27f;
-    final static public float attackDamage = 3.6f;
+    final static public float attackDamage = 5.0f;
     final static public float attacksPerSecond = 0.5f;
     final static public float attackRange = 2f;
     final static public float armorValue = 10f;
