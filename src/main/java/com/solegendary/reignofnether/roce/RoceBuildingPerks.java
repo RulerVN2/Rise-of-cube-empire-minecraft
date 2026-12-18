@@ -44,12 +44,11 @@ public final class RoceBuildingPerks {
 
     // ------------------------------------------------------------------ Loot Market
 
-    /** the loot an Illager player gets for destroying this building (null if none): 15% of its cost, needs a finished Loot Market */
+    /** the loot a player gets for destroying this building (null if none): 15% of its cost, needs the player's own finished Loot Market; any unit of the owner counts */
     public static Resources lootFor(BuildingPlacement destroyed) {
         if (destroyed.getLevel().isClientSide() || !(destroyed.lastAttacker instanceof Unit attacker)) return null;
         String owner = attacker.getOwnerName();
         if (owner.isEmpty() || owner.equals(destroyed.ownerName)) return null;
-        if (Factions.getFaction(attacker) != Factions.ILLAGERS) return null;
         if (!hasFinished(owner, Buildings.LOOT_MARKET, null, 0)) return null;
         ResourceCost cost = destroyed.getBuilding().cost;
         Resources loot = new Resources(owner, (int) (cost.food * LOOT_PERCENT), (int) (cost.wood * LOOT_PERCENT), (int) (cost.ore * LOOT_PERCENT));

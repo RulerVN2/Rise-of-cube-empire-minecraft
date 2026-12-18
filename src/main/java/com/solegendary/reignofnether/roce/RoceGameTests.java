@@ -615,7 +615,7 @@ public class RoceGameTests {
         });
     }
 
-    /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with a finished Loot Market and only Illagers. */
+    /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with the owner's own finished Loot Market, for any unit type. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {
         flat(h);
@@ -634,7 +634,7 @@ public class RoceGameTests {
                         "loot " + loot.food + "/" + loot.wood + "/" + loot.ore + " vs cost " + cost.food + "/" + cost.wood + "/" + cost.ore);
                 var villager = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 0, 4)), "loot_a");
                 enemy.lastAttacker = villager;
-                h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "a Villager unit got Illager loot");
+                h.assertTrue(RoceBuildingPerks.lootFor(enemy) != null, "a Militia (Villager) of the market owner got no loot");
             } finally { forget(market); }
         } finally { forget(enemy); }
         h.succeed();
@@ -782,7 +782,7 @@ public class RoceGameTests {
                 RoceBuildingPerks.onBuildingDestroyed(own);
                 h.assertTrue(res.wood == w, "loot for destroying the owner's own building");
                 enemy.lastAttacker = zombie;
-                h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "a Horde unit got Illager loot");
+                h.assertTrue(RoceBuildingPerks.lootFor(enemy) == null, "a Zombie of a player without a Loot Market got loot");
             } finally { forget(market); }
         } finally {
             forget(enemy, own, unfinished, foreign);

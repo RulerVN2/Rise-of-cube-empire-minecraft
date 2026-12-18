@@ -4598,3 +4598,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `acidBottleCorrodesArmour`: failure text now prints the Knight's state (alive, hp, effects, vehicle) to find why the Corroded effect is missing.
 
 - Acid Thrower (Horde) bottle: the splash measured distance to the target's feet, so a bottle that burst on a mounted Knight's top (>2.8 blocks above its feet) corroded nobody. Now measured to the nearest point of the body. `acidBottleCorrodesArmour` covers it.
+
+## Loot Market pays for every unit
+- Loot Market (Illager building): the 15% loot now goes to the owner of the market for a building destroyed by ANY of their units (e.g. Villager Bombard Cannon), not only Illager units. Still needs the attacker owner's own finished Loot Market. Tests `lootMarketPaysForDestroyedBuildings` and `lootMarketRealFlowAndEdgeCases` updated.
