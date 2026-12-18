@@ -56,10 +56,8 @@ public class BuildingValidators {
         ArrayList<BuildingBlock> absoluteBlocks = BuildingUtils.getAbsoluteBlockData(relativeBlocks, level, originPos, rotation);
 
         if (isBuildingPlacementInAirOrOnIllegalBlocks(level, building, absoluteBlocks)) {
-            logGroundDebug(level, building, originPos, rotation, absoluteBlocks, "support");
             return "building.reignofnether.ground_not_flat";
         } else if (isBuildingPlacementClipping(level, building, absoluteBlocks)) {
-            logGroundDebug(level, building, originPos, rotation, absoluteBlocks, "clipping");
             return "building.reignofnether.ground_not_flat";
         } else if (isOverlappingAnyOtherBuilding(level, building, absoluteBlocks) && !isSandbox) {
             return "building.reignofnether.too_close";
@@ -75,34 +73,6 @@ public class BuildingValidators {
             return "building.reignofnether.build_centre_here";
         }
         return null;
-    }
-
-    private static long lastGroundDebug = 0;
-
-    /** Diagnostic for "ground not flat": logs which check failed and the first offending block (throttled, client + server). */
-    private static void logGroundDebug(Level level, Building building, BlockPos originPos, Rotation rotation, List<BuildingBlock> blocks, String why) {
-        long now = System.currentTimeMillis();
-        if (now - lastGroundDebug < 2000) return;
-        lastGroundDebug = now;
-        BlockPos minPos = BuildingUtils.getMinCorner(blocks);
-        StringBuilder sb = new StringBuilder();
-        int n = 0;
-        for (BuildingBlock block : blocks) {
-            BlockPos bp = block.getBlockPos();
-            BlockState world = level.getBlockState(bp);
-            if ("clipping".equals(why)) {
-                if ((world.isSolid() || !world.getFluidState().isEmpty()) && (block.getBlockState().isSolid() || !block.getBlockState().getFluidState().isEmpty()) && n++ < 4)
-                    sb.append(" [").append(bp.toShortString()).append(" world=").append(world.getBlock()).append(" building=").append(block.getBlockState().getBlock()).append("]");
-            } else if (bp.getY() == minPos.getY() && block.getBlockState().isSolid() && n++ < 6) {
-                BlockState below = level.getBlockState(bp.below());
-                sb.append(" [").append(bp.toShortString()).append(" ").append(block.getBlockState().getBlock()).append(" on ").append(below.getBlock()).append(below.isSolid() ? "" : " (not solid)").append("]");
-            }
-        }
-        com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[GroundDebug] {} {} rot={} origin={} minY={} client={} -> {}:{}",
-                building.name, why, rotation, originPos.toShortString(), minPos.getY(), level.isClientSide(), why, sb);
-        if (level.isClientSide() && net.minecraft.client.Minecraft.getInstance().player != null)
-            net.minecraft.client.Minecraft.getInstance().player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "[GroundDebug] " + building.name + " " + why + " minY=" + minPos.getY() + sb));
     }
 
     // disallow any building block from clipping into any other existing blocks
