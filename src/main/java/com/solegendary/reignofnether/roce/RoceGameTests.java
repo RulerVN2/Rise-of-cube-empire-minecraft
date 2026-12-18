@@ -517,7 +517,7 @@ public class RoceGameTests {
     public static void witchIsAHordeUnit(GameTestHelper h) {
         flat(h);
         var w = UnitServerEvents.spawnMob(EntityRegistrar.WITCH_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(4, 0, 4)), "witch_test");
-        var f = com.solegendary.reignofnether.faction.Factions.getFaction(w);
+        var f = com.solegendary.reignofnether.faction.Factions.getFaction((com.solegendary.reignofnether.unit.interfaces.Unit) w);
         h.assertTrue(f == com.solegendary.reignofnether.faction.Factions.MONSTERS, "Witch faction is " + f);
         h.succeed();
     }
