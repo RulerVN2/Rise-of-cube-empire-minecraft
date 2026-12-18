@@ -678,6 +678,71 @@ public class RoceGameTests {
         });
     }
 
+    /** Mounted Crossbowman (Illager) "Provoker": a bolt goes through its target and hurts the enemy right behind it for half damage. */
+    @GameTest(template = "empty", batch = "roce_provoker", timeoutTicks = 700)
+    public static void provokerBoltPiercesOneExtraTarget(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var prov = (com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), lv, h.absolutePos(new BlockPos(2, 0, 12)), "prov_a");
+        prov.setInvulnerable(true);
+        var front = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "prov_b");
+        var back = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(17, 0, 12)), "prov_b");
+        for (var m : new MilitiaUnit[]{front, back}) {   // stand still and soak every bolt
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+            m.setHealth(2000);
+            m.setNoAi(true);
+        }
+        float f0 = hpTotal(front), b0 = hpTotal(back);
+        h.runAfterDelay(30, () -> prov.getTargetGoal().setTarget(front));
+        h.runAfterDelay(650, () -> {
+            float fd = f0 - hpTotal(front), bd = b0 - hpTotal(back);
+            h.assertTrue(fd > 0, "the front target took no damage (Provoker at " + prov.blockPosition() + " target " + prov.getTargetGoal().getTarget() + ")");
+            h.assertTrue(bd > 0, "the enemy behind took no damage: front lost " + fd + ", back lost " + bd);
+            h.assertTrue(bd < fd, "the enemy behind must take less (half) than the front one: front lost " + fd + ", back lost " + bd);
+            h.succeed();
+        });
+    }
+
+    /** Fire Arrows (Beast Pen research): the Provoker's bolts set units alight and hit buildings 50% harder, only with the research. */
+    @GameTest(template = "empty", batch = "roce_provoker_fire", timeoutTicks = 700)
+    public static void provokerFireArrowsBurnAndHitBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var prov = (com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), lv, h.absolutePos(new BlockPos(2, 0, 12)), "fire_a");
+        prov.setInvulnerable(true);
+        h.assertTrue(!RoceTech.fireArrows(prov), "Fire Arrows active without the research");
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(40, 0, 4)), "fire_b");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        net.minecraft.core.BlockPos hit = null;
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) { hit = b.getBlockPos(); break; }
+        h.assertTrue(hit != null, "test building has no blocks");
+        int h0 = bp.getHealth();
+        lv.explode(prov, hit.getX() + 0.5, hit.getY() + 0.5, hit.getZ() + 0.5, 1.0F, false, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        int plain = h0 - bp.getHealth();
+        com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("fire_a", com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_FIRE_ARROWS);
+        h.assertTrue(RoceTech.fireArrows(prov), "Fire Arrows not active after the research");
+        int h1 = bp.getHealth();
+        lv.explode(prov, hit.getX() + 0.5, hit.getY() + 0.5, hit.getZ() + 0.5, 1.0F, false, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        int fire = h1 - bp.getHealth();
+        forget(bp);
+        h.assertTrue(plain > 0, "a plain Provoker burst did no building damage (" + plain + ")");
+        h.assertTrue(fire > plain, "Fire Arrows burst must hit the building harder: plain " + plain + ", with research " + fire);
+        var foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(14, 0, 12)), "fire_b");
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+        foe.setHealth(2000);
+        foe.setNoAi(true);
+        boolean[] burned = {false};
+        h.onEachTick(() -> { if (foe.isOnFire()) burned[0] = true; });
+        h.runAfterDelay(30, () -> prov.getTargetGoal().setTarget(foe));
+        h.runAfterDelay(600, () -> {
+            h.assertTrue(burned[0], "the target never caught fire (hp " + foe.getHealth() + ", Provoker target " + prov.getTargetGoal().getTarget() + ")");
+            h.succeed();
+        });
+    }
+
     /** Loot Market: an Illager who destroys an enemy building gets 15% of its cost, only with the owner's own finished Loot Market, for any unit type. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 100)
     public static void lootMarketPaysForDestroyedBuildings(GameTestHelper h) {

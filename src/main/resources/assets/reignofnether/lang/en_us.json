@@ -107,6 +107,8 @@
     "research.reignofnether.beast_plating": "Beast Plating",
     "research.reignofnether.bolt_tips.tooltip1": "Pillagers and Mounted Crossbowmen: +0.5 damage and +2 blocks range.",
     "research.reignofnether.bolt_tips": "Bolt Tips",
+    "research.reignofnether.fire_arrows.tooltip1": "Mounted Crossbowman bolts set units on fire and deal +50% damage to buildings.",
+    "research.reignofnether.fire_arrows": "Fire Arrows",
     "research.reignofnether.hide_armor.tooltip1": "Infantry: +1 armor.",
     "research.reignofnether.hide_armor": "Hide Armor",
     "research.reignofnether.honed_axes.tooltip1": "Infantry and cavalry: +1 melee attack.",

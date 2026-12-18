@@ -218,6 +218,7 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_ROCE_VIGOR = new ResourceCost(ID, "RESEARCH_ROCE_VIGOR");
     public static final ResourceCost RESEARCH_ROCE_BEAST_PLATING = new ResourceCost(ID, "RESEARCH_ROCE_BEAST_PLATING");
     public static final ResourceCost RESEARCH_ROCE_BOLT_TIPS = new ResourceCost(ID, "RESEARCH_ROCE_BOLT_TIPS");
+    public static final ResourceCost RESEARCH_ROCE_FIRE_ARROWS = new ResourceCost(ID, "RESEARCH_ROCE_FIRE_ARROWS");
     public static final ResourceCost RESEARCH_ROCE_HIDE_ARMOR = new ResourceCost(ID, "RESEARCH_ROCE_HIDE_ARMOR");
     public static final ResourceCost RESEARCH_ROCE_HONED_AXES = new ResourceCost(ID, "RESEARCH_ROCE_HONED_AXES");
     public static final ResourceCost RESEARCH_ROCE_LIGHT_PACKS = new ResourceCost(ID, "RESEARCH_ROCE_LIGHT_PACKS");
@@ -533,6 +534,7 @@ public class ResourceCosts {
         RESEARCH_ROCE_VIGOR.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_VIGOR);
         RESEARCH_ROCE_BEAST_PLATING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BEAST_PLATING);
         RESEARCH_ROCE_BOLT_TIPS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BOLT_TIPS);
+        RESEARCH_ROCE_FIRE_ARROWS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_FIRE_ARROWS);
         RESEARCH_ROCE_HIDE_ARMOR.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_HIDE_ARMOR);
         RESEARCH_ROCE_HONED_AXES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_HONED_AXES);
         RESEARCH_ROCE_LIGHT_PACKS.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_LIGHT_PACKS);

@@ -230,6 +230,7 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_ROCE_VIGOR.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_BEAST_PLATING.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_BOLT_TIPS.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_FIRE_ARROWS.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_HIDE_ARMOR.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_HONED_AXES.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_LIGHT_PACKS.define(BUILDER);
@@ -331,7 +332,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(105,20,0,25,2, ResourceCosts.SWORDMAN, "Swordman Config");
         public static final ResourceCostConfigEntry ASHIGARU = ResourceCostConfigEntry.Unit(90,105,0,36,3, ResourceCosts.ASHIGARU, "Musketeer Config");
         public static final ResourceCostConfigEntry ROCKET_SOLDIER = ResourceCostConfigEntry.Unit(55,90,0,35,3, ResourceCosts.ROCKET_SOLDIER, "Rocket Soldier Config");
-        public static final ResourceCostConfigEntry MOUNTED_CROSSBOWMAN = ResourceCostConfigEntry.Unit(45,60,0,28,3, ResourceCosts.MOUNTED_CROSSBOWMAN, "Mounted Crossbowman Config");
+        public static final ResourceCostConfigEntry MOUNTED_CROSSBOWMAN = ResourceCostConfigEntry.Unit(55,80,0,28,3, ResourceCosts.MOUNTED_CROSSBOWMAN, "Mounted Crossbowman Config");
         public static final ResourceCostConfigEntry CAMEL_RIDER = ResourceCostConfigEntry.Unit(125,0,70,47,3, ResourceCosts.CAMEL_RIDER, "Camel Rider Config");
         public static final ResourceCostConfigEntry WAR_WAGON = ResourceCostConfigEntry.Unit(0,160,90,45,4, ResourceCosts.WAR_WAGON, "War Wagon Config");
         public static final ResourceCostConfigEntry MOUNTED_CATAPULT = ResourceCostConfigEntry.Unit(0,80,150,35,3, ResourceCosts.MOUNTED_CATAPULT, "Mounted Catapult Config");
@@ -512,6 +513,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_ROCE_LIGHT_PACKS = ResourceCostConfigEntry.Research(0,250,250, 80, ResourceCosts.RESEARCH_ROCE_LIGHT_PACKS, "Light Packs Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_HONED_AXES = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_HONED_AXES, "Honed Axes Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_HIDE_ARMOR = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_HIDE_ARMOR, "Hide Armor Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_FIRE_ARROWS = ResourceCostConfigEntry.Research(0,0,150, 80, ResourceCosts.RESEARCH_ROCE_FIRE_ARROWS, "Fire Arrows Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_BOLT_TIPS = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_BOLT_TIPS, "Bolt Tips Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_BEAST_PLATING = ResourceCostConfigEntry.Research(0,0,300, 90, ResourceCosts.RESEARCH_ROCE_BEAST_PLATING, "Beast Plating Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_VIGOR = ResourceCostConfigEntry.Research(0,250,300, 90, ResourceCosts.RESEARCH_ROCE_VIGOR, "Vigor Research Config");

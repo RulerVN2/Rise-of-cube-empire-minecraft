@@ -237,6 +237,11 @@ public final class RoceTech {
         return shooter instanceof MountedCatapultUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_POTS);
     }
 
+    /** Fire Arrows (Beast Pen): Mounted Crossbowman bolts burn units and hit buildings 50% harder */
+    public static boolean fireArrows(Entity shooter) {
+        return shooter instanceof MountedCrossbowmanUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_ARROWS);
+    }
+
     /** client: which training discounts the owner has right now (changes make the production tooltips stale) */
     public static int costSignature(String owner) {
         return (has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, true) ? 1 : 0)

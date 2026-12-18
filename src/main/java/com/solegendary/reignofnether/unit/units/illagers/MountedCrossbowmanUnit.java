@@ -7,7 +7,11 @@ import com.solegendary.reignofnether.unit.RoceMounts;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.unit.units.villagers.PillagerUnit;
 import net.minecraft.nbt.CompoundTag;
+import com.solegendary.reignofnether.roce.RoceTech;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Pillager;
@@ -18,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 /** ROCE (Illager, Beast Pen): Mounted Crossbowman, a Pillager on a horse in leather barding (old mod). RoN Pillager logic
  *  (crossbow); stats from the old mod's Balance table (26 HP, 2.9 pierce damage every 1.5 s, range 20). */
 public class MountedCrossbowmanUnit extends PillagerUnit {
-    final static public float maxHealth = 55f, movementSpeed = 0.32f, attackDamage = 2.9f, attacksPerSecond = 0.667f, attackRange = 20f, armorValue = 2f;
+    final static public float maxHealth = 55f, movementSpeed = 0.32f, attackDamage = 3.5f, attacksPerSecond = 0.6f, attackRange = 20f, armorValue = 2f;
     private boolean mountSpawned = false;
 
     public MountedCrossbowmanUnit(EntityType<? extends Pillager> entityType, Level level) { super(entityType, level); }
@@ -43,6 +47,16 @@ public class MountedCrossbowmanUnit extends PillagerUnit {
             if (getVehicle() == null) RoceMounts.horse(this, movementSpeed, Items.LEATHER_HORSE_ARMOR);
         }
         if (!level().isClientSide() && isAlive()) RoceMounts.keepUp(this);   // same mount rules as the Camel Rider
+    }
+
+    /** ROCE: every bolt pierces one extra target (the arrow code halves damage after the first hit); Fire Arrows sets the bolt alight */
+    @Override
+    public void shootCrossbowProjectile(LivingEntity pUser, LivingEntity pTarget, Projectile pProjectile, float pProjectileAngle, float pVelocity) {
+        super.shootCrossbowProjectile(pUser, pTarget, pProjectile, pProjectileAngle, pVelocity);
+        if (pProjectile instanceof AbstractArrow arrow) {
+            arrow.setPierceLevel((byte) 1);
+            if (RoceTech.fireArrows(this)) arrow.setSecondsOnFire(100);
+        }
     }
 
     @Override

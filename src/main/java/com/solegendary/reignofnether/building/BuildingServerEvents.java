@@ -949,6 +949,7 @@ public class BuildingServerEvents {
                     building.lastAttacker = creeperUnit;
                 } else if (pillagerUnit != null) {
                     atkDmg = pillagerUnit.getUnitAttackDamage() / 2;
+                    if (com.solegendary.reignofnether.roce.RoceTech.fireArrows(pillagerUnit)) atkDmg *= 1.5f;   // ROCE: Fire Arrows
                     building.lastAttacker = pillagerUnit;
                 } else if (exp.getExploder() instanceof AdjustablePrimedTnt aTNT) {
                     float mult = 1.0f;
