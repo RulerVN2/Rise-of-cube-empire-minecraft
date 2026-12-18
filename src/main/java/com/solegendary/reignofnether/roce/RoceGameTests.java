@@ -118,6 +118,7 @@ public class RoceGameTests {
             lv.setBlock(h.absolutePos(new BlockPos(12, y, z)), Blocks.STONE.defaultBlockState(), 2);
         var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(type, lv, h.absolutePos(new BlockPos(3, 0, 3)), owner);
         var unit = (com.solegendary.reignofnether.unit.interfaces.Unit) rider;
+        rider.setInvulnerable(true);   // tests share one world: a leftover unit of another test must not kill the rider mid-walk
         BlockPos g1 = h.absolutePos(new BlockPos(20, 1, 3)), g2 = h.absolutePos(new BlockPos(4, 1, 20)), g3 = h.absolutePos(new BlockPos(20, 1, 20));
         float[] turned = {0, Float.NaN}; int[] still = {0}; net.minecraft.world.phys.Vec3[] lastPos = {null}; float[] worstSpin = {0};
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
@@ -160,6 +161,7 @@ public class RoceGameTests {
         }
         var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(type, lv, h.absolutePos(new BlockPos(3, 0, 10)), owner);
         var unit = (com.solegendary.reignofnether.unit.interfaces.Unit) rider;
+        rider.setInvulnerable(true);
         BlockPos g1 = h.absolutePos(new BlockPos(26, 1, 10)), g2 = h.absolutePos(new BlockPos(5, 1, 14)), g3 = h.absolutePos(new BlockPos(26, 1, 20));
         int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
         float[] turned = {0, Float.NaN};
