@@ -634,7 +634,10 @@ public class RoceGameTests {
         var gyro = (com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.GYRODYNE_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 6)), "gyro_a");
         gyro.setInvulnerable(true);
-        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(30, 0, 4)), "gyro_b");
+        // tests share one world and rockets fly 25 blocks: units of other tests (hovering air units!) in the line of fire would burst them in mid-air
+        for (var other : lv.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, gyro.getBoundingBox().inflate(60), le -> le != gyro && !(le instanceof net.minecraft.world.entity.player.Player)))
+            other.discard();
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(24, 0, 4)), "gyro_b");
         for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
         bp.initPlacedBlocks();
         int hp0 = bp.getHealth();
