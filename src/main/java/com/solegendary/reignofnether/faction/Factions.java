@@ -116,7 +116,7 @@ public class Factions {
 		registerEntity(VILLAGERS, EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), ProductionItems.ROCKET_SOLDIER);
 		registerEntity(VILLAGERS, EntityRegistrar.ASHIGARU_UNIT.get(), ProductionItems.ASHIGARU);
 		registerEntity(VILLAGERS, EntityRegistrar.IRON_GOLEM_UNIT.get(), ProductionItems.IRON_GOLEM);
-		registerEntity(VILLAGERS, EntityRegistrar.WITCH_UNIT.get(), ProductionItems.WITCH);
+		registerEntity(MONSTERS, EntityRegistrar.WITCH_UNIT.get(), ProductionItems.WITCH);   // ROCE: the Witch is a Horde unit (Witch Hut)
 		registerEntity(ILLAGERS, EntityRegistrar.EVOKER_UNIT.get(), ProductionItems.EVOKER);
 		registerEntity(ILLAGERS, EntityRegistrar.WINDCALLER_UNIT.get(), ProductionItems.WINDCALLER);
 		registerEntity(ILLAGERS, EntityRegistrar.RAVAGER_UNIT.get(), ProductionItems.RAVAGER);

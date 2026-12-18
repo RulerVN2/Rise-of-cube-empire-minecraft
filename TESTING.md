@@ -4564,3 +4564,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giả thuyết cập nhật (từ nhận xét của người chơi: chỉ xoay khi lên/xuống chênh 1 block): `RoceMounts.reachNodes` coi con vật đã tới một nút đường đi khi cách nút < 0,85 block theo chiều ngang và chênh cao 1–2,5 block (vanilla đòi chênh cao < 1, nên con vật to đứng lệch nút một tầng sẽ quay quanh nút mãi và nảy lên). `breakOrbit` giữ làm lưới an toàn.
 - `[MountOrbit]` ghi thêm: độ cao con vật, nút đường đi đang nhắm (x,y,z), chênh cao, khoảng cách ngang, chỉ số nút, bước lên tối đa của con vật và của người cưỡi, kích thước con vật. Dùng để phân biệt: nút lệch đúng 1 block (điều kiện tới nơi) / bước lên của con vật nhỏ hơn người cưỡi (đường tính theo người cưỡi) / nút sai tầng.
 - Tìm thấy khi đối chiếu `PathNavigationMixin` (đã có từ RoN): các nới lỏng cho thân to (cổng chiều cao dọc `MAX_FALL_DROP + 0,5` thay vì 1, tự tiến nút khi xuống bậc, tắt tính lại đường của vanilla khi dùng đường RTS) chỉ áp dụng cho `Unit`, mà con ngựa / lạc đà (tag `roce_mount`) không phải `Unit`, nên nó dùng luật vanilla `|dy| < 1`. Giờ `reignofnether$isUnitOrMount()` cho mount hưởng cùng luật. Đây khớp giả thuyết "chỉ xoay khi lên/xuống 1 block". `reachNodes` / `breakOrbit` giữ làm lưới an toàn. Chưa kiểm trong game.
+
+## ron-core — Witch chỉ thuộc phe Horde
+- `Factions`: đơn vị Witch đăng ký cho Horde (trước là Villager), do Witch Hut của Horde sản xuất. Witch Hut của Villager vốn đã ẩn khỏi menu (chỉ giữ cho save cũ), không đổi; ID nội bộ giữ nguyên.
+- Hệ quả: những thứ xét theo phe của đơn vị (khóa phe, Loot Market, ...) giờ coi Witch là của Horde.
+- GameTest mới `witchIsAHordeUnit`. Chưa kiểm trong game.

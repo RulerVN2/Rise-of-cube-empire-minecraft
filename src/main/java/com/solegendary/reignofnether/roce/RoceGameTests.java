@@ -512,6 +512,16 @@ public class RoceGameTests {
         for (var bp : bps) com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(bp);
     }
 
+    /** The Witch belongs to the Horde (it is made at the Horde Witch Hut), not to the Villagers. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 60)
+    public static void witchIsAHordeUnit(GameTestHelper h) {
+        flat(h);
+        var w = UnitServerEvents.spawnMob(EntityRegistrar.WITCH_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(4, 0, 4)), "witch_test");
+        var f = com.solegendary.reignofnether.faction.Factions.getFaction(w);
+        h.assertTrue(f == com.solegendary.reignofnether.faction.Factions.MONSTERS, "Witch faction is " + f);
+        h.succeed();
+    }
+
     /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
     public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {
