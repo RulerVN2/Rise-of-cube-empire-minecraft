@@ -4744,3 +4744,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Màn hình chính: `assets/minecraft/textures/gui/title/minecraft.png` (trước là logo Reign of Nether) thay bằng logo "Rise of Cubic Empire", 1980×660 (đúng tỉ lệ 3:1 của khung 330×110 mà `TitleScreenMixin` vẽ), logo thu nhỏ vào phần trên để dòng "RTS IN MINECRAFT" (`edition.png`) vẫn nằm dưới logo như cũ. Không đổi code.
 - Danh sách mod (Forge): thêm `logo.png` (1000 px rộng) ở gốc jar, `mods.toml` đặt `logoFile="logo.png"` (trước trỏ tới `examplemod.png` không tồn tại).
 - Chưa chơi thử: cần nhìn trong game xem logo có đè lên nút hay dòng "RTS IN MINECRAFT" không. CI chỉ kiểm Build.
+
+## ron-core — Số phiên bản riêng: 0.1.0-beta.1
+- `build.gradle` `version` và `ReignOfNether.VERSION_STRING` đổi từ `1.5.1e` (số của Reign of Nether) sang `0.1.0-beta.1`; jar thành `reignofnether-0.1.0-beta.1.jar`. Mod id vẫn `reignofnether`.
+- Dòng phiên bản góc trái dưới màn hình chính đổi từ "Reign of Nether 1.5.1e" sang "Rise of Cubic Empire 0.1.0-beta.1".
+- Tên file config có kèm `VERSION_STRING` (`reignofnether-common-<phiên bản>.toml`, `reignofnether-client-<phiên bản>.toml`) nên bản này tạo file config mới: người đang có file `...-1.5.1e.toml` sẽ mất chỉnh sửa config cũ nhưng nhận giá/khai thác mặc định mới (kể cả giá công trình chốt tier đã giảm). File cũ vẫn nằm đó, xóa được.
+- Chưa chơi thử trong game; CI chỉ kiểm Build.
