@@ -632,10 +632,15 @@ public class RoceGameTests {
             for (var m : units) ((com.solegendary.reignofnether.unit.interfaces.Unit) m).getGarrisonGoal().setBuildingTarget(bp.centrePos);
         });
         StringBuilder trace = new StringBuilder();
+        var gba = bp.getBuilding().getActiveAddon(com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.class);
+        BlockPos entry = gba.getEntryPosition(bp);
+        trace.append(" entry rel ").append(entry.subtract(origin).toShortString()).append(" blocks at rel (2,8..11,2):");
+        for (int y = 8; y <= 11; y++) trace.append(' ').append(lv.getBlockState(origin.offset(2, y, 2)).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+        trace.append(" min/max corner rel ").append(bp.minCorner.subtract(origin).toShortString()).append('/').append(bp.maxCorner.subtract(origin).toShortString()).append(" |");
         int[] t = {0};
         h.onEachTick(() -> {
             t[0]++;
-            if (t[0] % 40 == 0) {
+            if (t[0] % 40 == 0 || (t[0] >= 60 && t[0] <= 120 && t[0] % 6 == 0)) {
                 trace.append(" [t").append(t[0]);
                 for (var m : units) trace.append(String.format(" %.1f,%.1f,%.1f%s", m.getX() - origin.getX(), m.getY() - origin.getY(), m.getZ() - origin.getZ(),
                         ((com.solegendary.reignofnether.unit.interfaces.Unit) m).isGarrisoned() ? "G" : ""));
