@@ -206,7 +206,7 @@ public class RoceGameTests {
                 var near = new StringBuilder();
                 for (var other : h.getLevel().getEntities(v, v.getBoundingBox().inflate(6.0))) near.append(other.getType().getDescriptionId().replace("entity.reignofnether.", "").replace("entity.minecraft.", "m.")).append('@')
                         .append(String.format("%.1f", other.distanceTo(v))).append(other.isPassenger() ? "(p)" : "").append(' ');
-                var mv = v instanceof net.minecraft.world.entity.LivingEntity lv ? lv : null;
+                var mv = v instanceof net.minecraft.world.entity.LivingEntity living ? living : null;
                 drift.append(String.format(" <t%d pos=%.2f,%.2f delta=%.3f,%.3f vzza=%.2f vxxa=%.2f rzza=%.2f rxxa=%.2f speedAttr=%.3f onGround=%s hColl=%s wantedMC=%s ctrl=%s near=[%s]>",
                         tickNo[0], v.getX() - h.absolutePos(BlockPos.ZERO).getX(), v.getZ() - h.absolutePos(BlockPos.ZERO).getZ(), v.getDeltaMovement().x, v.getDeltaMovement().z,
                         mv != null ? mv.zza : 0f, mv != null ? mv.xxa : 0f, rider.zza, rider.xxa, mv instanceof net.minecraft.world.entity.Mob mm ? mm.getSpeed() : 0f,
