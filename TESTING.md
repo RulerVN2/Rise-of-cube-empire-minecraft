@@ -4757,6 +4757,11 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa: điểm vào của Outpost thành (2,11,2) (đứng trên mặt sàn). Điểm ra (2,1,2) giữ nguyên (ô không khí ở chân tháp). Watchtower (Villager) dùng (2,11,2) cho sàn ở cùng độ cao nên đã đúng. Fortified Outpost (không còn trong menu) và các công trình garrison khác chưa kiểm.
 - Test: `outpostGarrisonStaysOnPlatform` giờ yêu cầu những lính đã vào garrison (ít nhất 2 trong 3: 2 Pillager, 1 Vindicator; lính bị kéo đi đánh đơn vị lạc của test khác thì không tính) còn ở độ cao mặt sàn (+11) sau 600 tick; thông báo lỗi kèm vị trí từng lính theo thời gian và các khối trong cột giữa tháp. Chưa chơi thử trong game.
 
-## ron-core — Kiểm tra điểm vào / ra garrison của mọi công trình (đang điều tra)
-- Soi bằng schematic: Outpost (Illager) từng sai (đã sửa). Nghi vấn còn lại: Guard Tower (Villager) điểm vào rơi vào cột tường gạch bùn ở giữa sàn; Bastion (Nether) điểm ra nằm trong khối gạch blackstone; Fortified Outpost (Illager, đã gỡ khỏi menu) điểm vào nằm trong cửa sập.
-- Thêm GameTest `garrisonEntryAndExitCellsAreStandable`: dựng khối thật của 9 công trình có garrison, mỗi điểm vào phải trống chân + đầu và có nền rắn ngay dưới, mỗi điểm ra phải trống chân + đầu và có nền trong 2 ô dưới; báo cáo mọi điểm không đạt kèm tên khối. Kết quả và bản sửa ghi ở mục sau.
+## ron-core — Điểm vào / ra garrison của mọi công trình: sửa 3 chỗ sai
+- GameTest `garrisonEntryAndExitCellsAreStandable` dựng khối thật của 8 công trình có garrison trong menu (Outpost, Watchtower, Guard Tower, Castle, Stronghold, Dark Watchtower, Bastion, Fortress); mỗi điểm vào phải trống chân + đầu và có nền rắn ngay dưới, mỗi điểm ra phải trống chân + đầu và có nền trong 2 ô dưới. Lưu ý quan trọng: `BuildingBlockData.fillCentreHole` lấp lỗ giữa sàn tầng 0 của các schematic `roce_*`, và khối đặt cao hơn gốc một tầng, nên đo bằng schematic thô sẽ sai; phải đo trên khối thật.
+- Ba chỗ sai tìm được và đã sửa:
+  - Outpost (Illager) điểm ra: nằm trong khối cobblestone lấp lỗ giữa sàn. Chuyển ra lối vào phía nam, ngay cạnh thang (2,2,4).
+  - Guard Tower (Villager) điểm vào: nằm trong cột tường gạch bùn giữa sàn. Chuyển sang ô kế bên (3,12,2) trên sàn.
+  - Bastion (Nether) điểm ra: nằm trong khối blackstone của chân tường. Chuyển ra ngoài tường phía trước (4,1,1), đứng trên mặt đất.
+- Không đổi: Watchtower, Castle, Stronghold, Dark Watchtower, Bastion điểm vào, Fortress đều đạt. Fortified Outpost (Illager, đã gỡ khỏi menu) điểm vào nằm trong cửa sập; chưa sửa vì công trình này không còn xây được, có save cũ mới gặp.
+- Chưa chơi thử trong game.

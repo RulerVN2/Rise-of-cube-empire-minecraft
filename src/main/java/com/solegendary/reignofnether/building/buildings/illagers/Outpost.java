@@ -73,7 +73,7 @@ public class Outpost extends Building implements GarrisonableBuildingAddon {
 
     @Override
     public BlockPos getExitPosition(BuildingPlacement placement) {
-        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 1, 2), placement.rotation));
+        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 2, 4), placement.rotation));
     }
 
     @Override

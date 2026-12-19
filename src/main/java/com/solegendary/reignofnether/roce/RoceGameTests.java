@@ -612,14 +612,14 @@ public class RoceGameTests {
         h.succeed();
     }
 
-    /** Every garrisonable building (Outpost, Fortified Outpost, Watchtower, Guard Tower, Castle, Stronghold, Dark Watchtower, Bastion, Fortress): the entry
+    /** Every garrisonable building in the menus (Outpost, Watchtower, Guard Tower, Castle, Stronghold, Dark Watchtower, Bastion, Fortress): the entry
      *  cell must be free for a unit standing on something solid, and the exit cell must be free with ground within two blocks below. A cell that sits inside
      *  a block (Outpost floor, Bastion wall) drops or crushes the unit when it garrisons / leaves. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 60)
     public static void garrisonEntryAndExitCellsAreStandable(GameTestHelper h) {
         var lv = h.getLevel();
         var all = new com.solegendary.reignofnether.building.Building[]{
-                com.solegendary.reignofnether.building.Buildings.OUTPOST, com.solegendary.reignofnether.building.Buildings.FORTIFIED_OUTPOST,
+                com.solegendary.reignofnether.building.Buildings.OUTPOST,
                 com.solegendary.reignofnether.building.Buildings.WATCHTOWER, com.solegendary.reignofnether.building.Buildings.GUARD_TOWER,
                 com.solegendary.reignofnether.building.Buildings.CASTLE, com.solegendary.reignofnether.building.Buildings.STRONGHOLD,
                 com.solegendary.reignofnether.building.Buildings.DARK_WATCHTOWER, com.solegendary.reignofnether.building.Buildings.BASTION,

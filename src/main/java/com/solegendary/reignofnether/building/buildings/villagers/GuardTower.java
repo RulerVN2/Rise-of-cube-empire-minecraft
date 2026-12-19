@@ -77,7 +77,7 @@ public class GuardTower extends Building implements GarrisonableBuildingAddon {
     public int getExternalAttackRangeBonus() { return 10; }
     @Override
     public BlockPos getEntryPosition(BuildingPlacement placement) {
-        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(3,12,3), placement.rotation));
+        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(3,12,2), placement.rotation));
     }
 
     @Override

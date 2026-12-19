@@ -103,7 +103,7 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
 
     @Override
     public BlockPos getExitPosition(BuildingPlacement placement) {
-        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2,1,2), placement.rotation));
+        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(4,1,1), placement.rotation));
     }
 
     @Override
