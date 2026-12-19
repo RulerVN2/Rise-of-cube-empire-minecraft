@@ -192,6 +192,11 @@ public class UnitClientEvents {
         return e instanceof Unit && e.getVehicle() != null && !(e.getVehicle() instanceof Unit);
     }
 
+    private static boolean containsEntity(List<LivingEntity> list, LivingEntity e) {
+        for (LivingEntity x : list) if (x.getId() == e.getId()) return true;
+        return false;
+    }
+
     public static void addPreselectedUnit(LivingEntity unit) {
         unit = rocePickRider(unit);
         if (unit instanceof Player player && (player.isSpectator() || player.isCreative()))
@@ -200,6 +205,7 @@ public class UnitClientEvents {
             return;
         if (unit.isPassenger() && !isRoceRider(unit))
             return;
+        if (containsEntity(preselectedUnits, unit)) return;   // a rider and its mount both resolve to the rider: list it once
         preselectedUnits.add(unit);
         markSelectedUnitsChanged();
     }
@@ -214,6 +220,7 @@ public class UnitClientEvents {
             return;
         if (unit.isPassenger() && !isRoceRider(unit))
             return;
+        if (containsEntity(selectedUnits, unit)) return;
         selectedUnits.add(unit);
         BuildingClientEvents.clearSelectedBuildings();
         NonUnitClientEvents.isMoveCheckpointGreen = true;
@@ -226,6 +233,7 @@ public class UnitClientEvents {
             return;
         if (unit.isPassenger() && !isRoceRider(unit))
             return;
+        if (containsEntity(selectedUnits, unit)) return;
         selectedUnits.add(unit);
         selectedUnits.sort(Comparator.comparing(MiscUtil::getSimpleEntityName));
         selectedUnits.sort(Comparator.comparing(Entity::getId));
