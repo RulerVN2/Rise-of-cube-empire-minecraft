@@ -53,8 +53,10 @@ public class ResourceSources {
     // The base numbers in the lists below stay the RoN values; stone, saplings, leaves and food are unchanged.
     public static final int ORE_YIELD_PERCENT = 130;
     public static final int WOOD_YIELD_PERCENT = 120;
-    static int ore(int base) { return Math.round(base * ORE_YIELD_PERCENT / 100f); }
-    static int wood(int base) { return Math.round(base * WOOD_YIELD_PERCENT / 100f); }
+    // plus a flat bonus on every gathered wood / ore BLOCK (item-only sources such as sticks, saplings, stone and emeralds are left alone)
+    public static final int BLOCK_BONUS = 100;
+    static int ore(int base) { return Math.round(base * ORE_YIELD_PERCENT / 100f) + BLOCK_BONUS; }
+    static int wood(int base) { return Math.round(base * WOOD_YIELD_PERCENT / 100f) + BLOCK_BONUS; }
 
     public static boolean isHuntableAnimal(LivingEntity entity) {
         if (!(entity instanceof Animal))
@@ -385,14 +387,14 @@ public class ResourceSources {
                     List.of(Items.ACACIA_LEAVES, Items.AZALEA_LEAVES, Items.BIRCH_LEAVES, Items.FLOWERING_AZALEA_LEAVES, Items.JUNGLE_LEAVES, Items.DARK_OAK_LEAVES,
                             Items.MANGROVE_LEAVES, Items.OAK_LEAVES, Items.SPRUCE_LEAVES, Items.CHERRY_LEAVES),
                     8,
-                    1,
+                    wood(1),
                     ResourceName.WOOD
             ),
             new ResourceSource("Leaves",
                     List.of(Blocks.VINE),
                     List.of(Items.VINE),
                     8,
-                    1,
+                    wood(1),
                     ResourceName.WOOD
             )
     );
@@ -416,7 +418,7 @@ public class ResourceSources {
                     List.of(Blocks.POINTED_DRIPSTONE),
                     List.of(Items.POINTED_DRIPSTONE),
                     20,
-                    1,
+                    ore(1),
                     ResourceName.ORE
             ),
             new ResourceSource("Tier 1 Nether Ores",

@@ -60,9 +60,9 @@ public class ResourcesServerEvents {
     public static final int STARTING_WOOD_SANDBOX = 999999;
     public static final int STARTING_ORE_SANDBOX = 999999;
     public static final int STARTING_EMERALD_SANDBOX = 999999;
-    public static final int STARTING_FOOD = 150;
-    public static final int STARTING_WOOD = 500;
-    public static final int STARTING_ORE = 300;
+    public static final int STARTING_FOOD = 250;   // RoN 150, +100 (ROCE)
+    public static final int STARTING_WOOD = 600;   // RoN 500, +100 (ROCE)
+    public static final int STARTING_ORE = 400;   // RoN 300, +100 (ROCE)
     public static final int STARTING_FOOD_READIED = 150;
     public static final int STARTING_WOOD_READIED = 150;
     public static final int STARTING_ORE_READIED = 50;

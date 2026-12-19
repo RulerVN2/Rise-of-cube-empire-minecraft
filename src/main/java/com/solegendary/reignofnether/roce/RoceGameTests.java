@@ -768,21 +768,24 @@ public class RoceGameTests {
         });
     }
 
-    /** Resource yield: ore and logs give the boosted amount per block (RoN base x 1.3 ore / x 1.2 wood); food, leaves and stone stay as in RoN. */
+    /** Resource yield: ore and logs give the boosted amount per block (RoN base x 1.3 ore / x 1.2 wood, then +100 flat per block); food stays as in RoN. Also checks the starting resources (+100 each, no emeralds). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 20)
     public static void gatheredBlocksGiveBoostedOreAndWood(GameTestHelper h) {
         Object[][] want = {
-            {net.minecraft.world.level.block.Blocks.GOLD_ORE, 104}, {net.minecraft.world.level.block.Blocks.COAL_ORE, 65},
-            {net.minecraft.world.level.block.Blocks.IRON_ORE, 85}, {net.minecraft.world.level.block.Blocks.DIAMOND_ORE, 130},
-            {net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE, 101}, {net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS, 156},
-            {net.minecraft.world.level.block.Blocks.OAK_LOG, 18}, {net.minecraft.world.level.block.Blocks.CRIMSON_STEM, 20},
-            {net.minecraft.world.level.block.Blocks.OAK_LEAVES, 1},
+            {net.minecraft.world.level.block.Blocks.GOLD_ORE, 204}, {net.minecraft.world.level.block.Blocks.COAL_ORE, 165},
+            {net.minecraft.world.level.block.Blocks.IRON_ORE, 185}, {net.minecraft.world.level.block.Blocks.DIAMOND_ORE, 230},
+            {net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE, 201}, {net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS, 256},
+            {net.minecraft.world.level.block.Blocks.OAK_LOG, 118}, {net.minecraft.world.level.block.Blocks.CRIMSON_STEM, 120},
+            {net.minecraft.world.level.block.Blocks.OAK_LEAVES, 101},
         };
         for (Object[] w : want) {
             net.minecraft.world.level.block.Block b = (net.minecraft.world.level.block.Block) w[0];
             com.solegendary.reignofnether.resources.ResourceSource src = com.solegendary.reignofnether.resources.ResourceSources.getFromBlockState(b.defaultBlockState());
             h.assertTrue(src != null && src.resourceValue == (int) w[1], b + " should give " + w[1] + " but gives " + (src == null ? "nothing" : src.resourceValue));
         }
+        h.assertTrue(com.solegendary.reignofnether.resources.ResourcesServerEvents.STARTING_FOOD == 250
+                && com.solegendary.reignofnether.resources.ResourcesServerEvents.STARTING_WOOD == 600
+                && com.solegendary.reignofnether.resources.ResourcesServerEvents.STARTING_ORE == 400, "starting resources should be 250 food / 600 wood / 400 ore");
         h.succeed();
     }
 

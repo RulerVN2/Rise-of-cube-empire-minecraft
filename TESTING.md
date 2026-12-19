@@ -4709,3 +4709,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Bỏ log chẩn đoán đặt công trình `[GroundDebug]`
 - Xóa hàm `logGroundDebug` (và hai chỗ gọi) trong `BuildingValidators`: không còn dòng `[GroundDebug]` trong `latest.log` hay khung chat khi đặt công trình báo "ground not flat". Hành vi kiểm tra đặt công trình không đổi; thông báo lỗi người chơi vẫn hiện như cũ.
+
+## ron-core — +100 tài nguyên khởi đầu và +100 mỗi khối gỗ / quặng
+- Tài nguyên khởi đầu (người chơi thường): thức ăn 150 → 250, gỗ 500 → 600, ore 300 → 400 (`ResourcesServerEvents.STARTING_*`). Emerald vẫn 0. Không đổi: chế độ tutorial, sandbox (999999) và kịch bản (tự đặt số).
+- Mỗi khối gỗ và ore khai thác được cộng thêm 100 sau hệ số x1,3 (ore) / x1,2 (gỗ) của đợt trước (`ResourceSources.BLOCK_BONUS = 100`), ở mọi nguồn có khối: log, roots, stem Nether, lá, dây leo, thạch nhũ, than/sắt/đồng/lapis/redstone, vàng/emerald ore, kim cương và 4 bậc ore Nether. Ví dụ log 118, stem Nether 120, vàng 204, kim cương 230, ancient debris 256, lá/dây leo 101. Nguồn chỉ là vật phẩm (stick, sapling, đá, emerald) và thức ăn không đổi. Lượng nộp ở Storage Pit / Portal / HUD đều theo cùng giá trị.
+- Lưu ý cân bằng: lá và dây leo mất 8 tick mỗi khối nhưng cho 101 gỗ, nên chặt lá nhanh hơn chặt cây nhiều lần; nếu không muốn vậy thì bỏ bonus ở hai nguồn này. Đây là mức rất cao (gần như quy về chế độ thử nghiệm); chỉnh bằng `BLOCK_BONUS` và `STARTING_*`.
+- Test: `gatheredBlocksGiveBoostedOreAndWood` cập nhật số mới (vàng 204, than 165, sắt 185, kim cương 230, nether gold 201, ancient debris 256, log 118, stem 120, lá 101) và kiểm thêm tài nguyên khởi đầu 250 / 600 / 400. Chưa chơi thử.
