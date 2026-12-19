@@ -645,6 +645,18 @@ public class RoceGameTests {
                         .append(" (feet=").append(lv.getBlockState(c).getBlock().getDescriptionId().replace("block.minecraft.", ""))
                         .append(", head=").append(lv.getBlockState(c.above()).getBlock().getDescriptionId().replace("block.minecraft.", ""))
                         .append(", below=").append(lv.getBlockState(c.below()).getBlock().getDescriptionId().replace("block.minecraft.", "")).append(");");
+                if (!ok) {
+                    bad.append(" map(rows z-3..z+3, cols x-3..x+3, layers y-1..y+2, #=solid .=free):");
+                    for (int dy = -1; dy <= 2; dy++) {
+                        bad.append(" [y").append(dy);
+                        for (int dz = -3; dz <= 3; dz++) {
+                            bad.append(' ');
+                            for (int dx = -3; dx <= 3; dx++) { BlockPos q = c.offset(dx, dy, dz); bad.append(lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() ? '.' : '#'); }
+                        }
+                        bad.append(']');
+                    }
+                    bad.append(';');
+                }
             }
         }
         h.assertTrue(bad.length() == 0, "garrison cells that are not standable:" + bad);
