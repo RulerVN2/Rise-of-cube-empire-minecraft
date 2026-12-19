@@ -4726,3 +4726,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giữ +100 thức ăn / gỗ / ore lúc bắt đầu (250 / 600 / 400).
 - Giảm 20% giá công trình chốt tier (config `BuildingCosts`): Castle, Woodland Mansion, Stronghold, Fortress từ 400 gỗ + 300 ore xuống 320 + 240; Academy (Library) và Shaman Hut từ 275 + 125 xuống 220 + 100. Lưu ý: file config đã tạo trước đó giữ giá cũ cho đến khi xóa dòng giá tương ứng.
 - Test (GameTest): `gatheredBlocksGiveBoostedOreAndWood` cập nhật theo số mới (tên test giữ nguyên) và vẫn kiểm tài nguyên khởi đầu 250 / 600 / 400. Chưa chơi thử nhịp lên tier.
+
+## ron-core — Đính chính về test kỵ binh đi qua bậc thang
+- Sau khi trải cỏ dưới đích, Knight qua nhiều lần liên tiếp, nhưng ở lần chạy GameTest của đợt giảm khai thác thì `camelRiderCrossesStepsWithRtsPaths` hỏng với cùng kiểu: lạc đà đến đích (tick 440), lệnh xong, không còn đường đi và không còn goal, rồi tự trôi đều tốc độ 0,06 theo trục x từ x=26,7 tới 32,0 (mép bãi cỏ) và dừng. Vậy nguyên nhân "đích lơ lửng ngoài sân" mình nêu trước đó chỉ là một phần: có một lực đẩy đều lên vật cưỡi sau khi đã đến nơi, chưa tìm ra nguồn (không phải đường đi, không phải goal của lính; nghi vấn là điều khiển của chính con vật cưỡi hoặc lực đẩy từ thực thể khác). Test này vẫn hay chập chờn; chưa có báo cáo lỗi tương ứng trong game.
+- Cùng lần chạy đó `corpsewagonshellsfoe` hỏng (hay chập chờn đã biết, mục tiêu là một Camel Rider còn sót lại từ test khác); các test còn lại qua, gồm test lượng khai thác mới.
