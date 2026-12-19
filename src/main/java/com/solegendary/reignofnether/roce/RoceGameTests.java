@@ -651,7 +651,18 @@ public class RoceGameTests {
             forget(bp);
             int up = 0;
             for (var m : units) if (m.getY() >= origin.getY() + 11 - 0.01) up++;
-            h.assertTrue(up == 3, "only " + up + " of 3 garrisoned units are still on the platform (floor top at +11)." + trace);
+            if (up != 3) {
+                StringBuilder why = new StringBuilder(" state:");
+                for (var m : units) {
+                    var u = (com.solegendary.reignofnether.unit.interfaces.Unit) m;
+                    var near = new StringBuilder();
+                    for (var e : lv.getEntities(m, m.getBoundingBox().inflate(5))) near.append(e.getType().getDescriptionId().replace("entity.reignofnether.", "")).append(' ');
+                    why.append(" {").append(m.getType().getDescriptionId().replace("entity.reignofnether.", "")).append(" alive=").append(m.isAlive()).append(" target=").append(m.getTarget())
+                            .append(" garrTarget=").append(u.getGarrisonGoal().getBuildingTarget()).append(" moveTarget=").append(u.getMoveGoal().getMoveTarget())
+                            .append(" nav.done=").append(m.getNavigation().isDone()).append(" near=[").append(near).append("]}");
+                }
+                h.assertTrue(false, "only " + up + " of 3 garrisoned units are still on the platform (floor top at +11)." + why + trace);
+            }
             h.succeed();
         });
     }
