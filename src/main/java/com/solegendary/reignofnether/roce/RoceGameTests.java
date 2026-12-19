@@ -622,9 +622,10 @@ public class RoceGameTests {
         for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
         bp.initPlacedBlocks();
         var units = new net.minecraft.world.entity.Mob[3];
-        var types = new net.minecraft.world.entity.EntityType<?>[]{EntityRegistrar.PILLAGER_UNIT.get(), EntityRegistrar.VINDICATOR_UNIT.get(), EntityRegistrar.PILLAGER_UNIT.get()};
+        java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = java.util.List.of(
+                EntityRegistrar.PILLAGER_UNIT.get(), EntityRegistrar.VINDICATOR_UNIT.get(), EntityRegistrar.PILLAGER_UNIT.get());
         for (int i = 0; i < 3; i++) {
-            units[i] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types[i], lv, h.absolutePos(new BlockPos(4 + i * 2, 1, 6)), "garr_a");
+            units[i] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(i), lv, h.absolutePos(new BlockPos(4 + i * 2, 1, 6)), "garr_a");
             ((net.minecraft.world.entity.LivingEntity) units[i]).setInvulnerable(true);
         }
         h.runAfterDelay(10, () -> {
