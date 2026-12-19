@@ -4750,3 +4750,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Dòng phiên bản góc trái dưới màn hình chính đổi từ "Reign of Nether 1.5.1e" sang "Rise of Cubic Empire 0.1.0-beta.1".
 - Tên file config có kèm `VERSION_STRING` (`reignofnether-common-<phiên bản>.toml`, `reignofnether-client-<phiên bản>.toml`) nên bản này tạo file config mới: người đang có file `...-1.5.1e.toml` sẽ mất chỉnh sửa config cũ nhưng nhận giá/khai thác mặc định mới (kể cả giá công trình chốt tier đã giảm). File cũ vẫn nằm đó, xóa được.
 - Chưa chơi thử trong game; CI chỉ kiểm Build.
+
+## ron-core — Outpost (Illager): lính garrison bị tụt xuống chân tháp (đang điều tra)
+- Báo cáo: lính vào garrison Outpost (Illager) rồi lại rơi xuống dưới chân. Đọc code: `GarrisonGoal` dịch chuyển lính tới `getEntryPosition` = (2,10,2) so với gốc công trình; sàn trên cùng của `roce_watch_tower_nomad` là tầng y=9 (ván spruce ở giữa, đã lấp lỗ thang ở v trước), hàng rào cao 1.5 khối ở tầng y=10, nên về lý thuyết đứng được. Chưa thấy nguyên nhân từ code.
+- Thêm GameTest `outpostGarrisonStaysOnPlatform` (batch `roce`): dựng đủ khối Outpost, ra lệnh garrison cho 2 Pillager và 1 Vindicator, 600 tick sau mỗi lính phải còn ở độ cao sàn (+10); thông báo lỗi kèm vị trí từng lính mỗi 40 tick và cờ `G` (đang garrison). Kết quả ghi ở lượt sau.

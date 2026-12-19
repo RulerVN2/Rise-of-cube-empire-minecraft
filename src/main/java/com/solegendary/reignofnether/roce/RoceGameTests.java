@@ -612,6 +612,44 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Illager Outpost: units ordered to garrison climb to the platform and stay there (user report: garrisoned soldiers ended up at the foot of the Outpost). */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 700)
+    public static void outpostGarrisonStaysOnPlatform(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        BlockPos origin = h.absolutePos(new BlockPos(12, 1, 12));
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, origin, "garr_a");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        var units = new net.minecraft.world.entity.Mob[3];
+        var types = new net.minecraft.world.entity.EntityType<?>[]{EntityRegistrar.PILLAGER_UNIT.get(), EntityRegistrar.VINDICATOR_UNIT.get(), EntityRegistrar.PILLAGER_UNIT.get()};
+        for (int i = 0; i < 3; i++) {
+            units[i] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types[i], lv, h.absolutePos(new BlockPos(4 + i * 2, 1, 6)), "garr_a");
+            ((net.minecraft.world.entity.LivingEntity) units[i]).setInvulnerable(true);
+        }
+        h.runAfterDelay(10, () -> {
+            for (var m : units) ((com.solegendary.reignofnether.unit.interfaces.Unit) m).getGarrisonGoal().setBuildingTarget(bp.centrePos);
+        });
+        StringBuilder trace = new StringBuilder();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] % 40 == 0) {
+                trace.append(" [t").append(t[0]);
+                for (var m : units) trace.append(String.format(" %.1f,%.1f,%.1f%s", m.getX() - origin.getX(), m.getY() - origin.getY(), m.getZ() - origin.getZ(),
+                        ((com.solegendary.reignofnether.unit.interfaces.Unit) m).isGarrisoned() ? "G" : ""));
+                trace.append(']');
+            }
+        });
+        h.runAfterDelay(600, () -> {
+            forget(bp);
+            int up = 0;
+            for (var m : units) if (m.getY() >= origin.getY() + 10 - 0.01) up++;
+            h.assertTrue(up == 3, "only " + up + " of 3 garrisoned units are still on the platform (floor top at +10)." + trace);
+            h.succeed();
+        });
+    }
+
     /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
     @GameTest(template = "empty", batch = "roce_raider_torch", timeoutTicks = 900)
     public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {
