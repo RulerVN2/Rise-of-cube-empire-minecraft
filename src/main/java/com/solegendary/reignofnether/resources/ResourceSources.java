@@ -49,12 +49,13 @@ public class ResourceSources {
 
     public static final int TICKS_PER_SECOND = 20;
 
-    // ROCE: yield per gathered block, in percent of the RoN reference value (players found ore and wood ran out too fast).
-    // The base numbers in the lists below stay the RoN values; stone, saplings, leaves and food are unchanged.
-    public static final int ORE_YIELD_PERCENT = 130;
-    public static final int WOOD_YIELD_PERCENT = 120;
-    // plus a flat bonus on every gathered wood / ore BLOCK (item-only sources such as sticks, saplings, stone and emeralds are left alone)
-    public static final int BLOCK_BONUS = 100;
+    // ROCE: yield per gathered block, in percent of the RoN reference value. Workers destroy each block as soon as they gather it (as in RoN),
+    // so a block is a one-off: 80% of the RoN value, with the tier pace made up by the starting resources and cheaper tier buildings.
+    // The base numbers in the lists below stay the RoN values; stone, saplings and food are unchanged (item-only sources).
+    public static final int ORE_YIELD_PERCENT = 80;
+    public static final int WOOD_YIELD_PERCENT = 80;
+    // optional flat bonus on every gathered wood / ore BLOCK (0 = off; item-only sources such as sticks, saplings, stone and emeralds are never touched)
+    public static final int BLOCK_BONUS = 0;
     static int ore(int base) { return Math.round(base * ORE_YIELD_PERCENT / 100f) + BLOCK_BONUS; }
     static int wood(int base) { return Math.round(base * WOOD_YIELD_PERCENT / 100f) + BLOCK_BONUS; }
 

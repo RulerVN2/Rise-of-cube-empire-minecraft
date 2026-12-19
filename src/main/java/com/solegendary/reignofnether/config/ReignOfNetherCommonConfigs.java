@@ -415,7 +415,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry LABORATORY = ResourceCostConfigEntry.Building(0,250,150, 0, ResourceCosts.LABORATORY, "Laboratory Config");
         public static final ResourceCostConfigEntry DARK_WATCHTOWER = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.DARK_WATCHTOWER, "Dark Watchtower Config");
         public static final ResourceCostConfigEntry SLIME_PIT = ResourceCostConfigEntry.Building(0,175, 125, 0, ResourceCosts.SLIME_PIT, "Slime Pit Config");
-        public static final ResourceCostConfigEntry STRONGHOLD = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.STRONGHOLD, "Stronghold Config");
+        public static final ResourceCostConfigEntry STRONGHOLD = ResourceCostConfigEntry.Building(0,320,240, 0, ResourceCosts.STRONGHOLD, "Stronghold Config");
         public static final ResourceCostConfigEntry ALTAR_OF_DARKNESS = ResourceCostConfigEntry.Building(0,125,50, 0, ResourceCosts.ALTAR_OF_DARKNESS, "Altar of Darkness Config");
         public static final ResourceCostConfigEntry MONSTER_MARKET = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.MONSTER_MARKET, "Monster Market Config");
 
@@ -437,11 +437,11 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_DEPOT = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_DEPOT, "War Depot Config");
         public static final ResourceCostConfigEntry BREW_STATION = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.BREW_STATION, "Brew Station Config");
         public static final ResourceCostConfigEntry OUTPOST = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.OUTPOST, "Outpost Config");
-        public static final ResourceCostConfigEntry WOODLAND_MANSION = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.WOODLAND_MANSION, "Woodland Mansion Config");
+        public static final ResourceCostConfigEntry WOODLAND_MANSION = ResourceCostConfigEntry.Building(0,320,240, 0, ResourceCosts.WOODLAND_MANSION, "Woodland Mansion Config");
         public static final ResourceCostConfigEntry LOOT_MARKET = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.LOOT_MARKET, "Loot Market Config");
         public static final ResourceCostConfigEntry FORGE_TENT = ResourceCostConfigEntry.Building(0,100,150, 0, ResourceCosts.FORGE_TENT, "Forge Tent Config");
         public static final ResourceCostConfigEntry SIEGE_CAMP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.SIEGE_CAMP, "Siege Camp Config");
-        public static final ResourceCostConfigEntry SHAMAN_HUT = ResourceCostConfigEntry.Building(0,275,125, 0, ResourceCosts.SHAMAN_HUT, "Shaman Hut Config");
+        public static final ResourceCostConfigEntry SHAMAN_HUT = ResourceCostConfigEntry.Building(0,220,100, 0, ResourceCosts.SHAMAN_HUT, "Shaman Hut Config");
         public static final ResourceCostConfigEntry BEAST_PEN = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.BEAST_PEN, "Beast Pen Config");
         public static final ResourceCostConfigEntry WAR_CAMP = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.WAR_CAMP, "War Camp Config");
         public static final ResourceCostConfigEntry POTATO_FARM = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.POTATO_FARM, "Potato Farm Config");
@@ -450,9 +450,9 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry BLACKSMITH = ResourceCostConfigEntry.Building(0,100,300, 0, ResourceCosts.BLACKSMITH, "Blacksmith Config");
         public static final ResourceCostConfigEntry WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.WITCH_HUT, "Witch Hut Config");
         public static final ResourceCostConfigEntry ARCANE_TOWER = ResourceCostConfigEntry.Building(0,100,200, 0, ResourceCosts.ARCANE_TOWER, "Arcane Tower Config");
-        public static final ResourceCostConfigEntry LIBRARY = ResourceCostConfigEntry.Building(0,275,125, 0, ResourceCosts.LIBRARY, "Library Config");
+        public static final ResourceCostConfigEntry LIBRARY = ResourceCostConfigEntry.Building(0,220,100, 0, ResourceCosts.LIBRARY, "Library Config");
         public static final ResourceCostConfigEntry WATCHTOWER = ResourceCostConfigEntry.Building(0,100,75, 0, ResourceCosts.WATCHTOWER, "Watchtower Config");
-        public static final ResourceCostConfigEntry CASTLE = ResourceCostConfigEntry.Building(0,400,300, 0, ResourceCosts.CASTLE, "Castle Config");
+        public static final ResourceCostConfigEntry CASTLE = ResourceCostConfigEntry.Building(0,320,240, 0, ResourceCosts.CASTLE, "Castle Config");
         public static final ResourceCostConfigEntry IRON_GOLEM_BUILDING = ResourceCostConfigEntry.Building(0,50,250, 0, ResourceCosts.IRON_GOLEM_BUILDING, "Iron Golem Building Config");
         public static final ResourceCostConfigEntry SHRINE_OF_PROSPERITY = ResourceCostConfigEntry.Building(0,125,50, 0, ResourceCosts.SHRINE_OF_PROSPERITY, "Shrine of Prosperity Config");
         public static final ResourceCostConfigEntry VILLAGER_MARKET = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.VILLAGER_MARKET, "Villager Market Config");
@@ -468,7 +468,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry FLAME_SANCTUARY = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.FLAME_SANCTUARY, "Flame Sanctuary Config");
         public static final ResourceCostConfigEntry WITHER_SHRINE = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.WITHER_SHRINE, "Wither Shrine Config");
         public static final ResourceCostConfigEntry BASALT_SPRINGS = ResourceCostConfigEntry.Building(0, 150, 200, 0, ResourceCosts.BASALT_SPRINGS, "Basalt Springs Config");
-        public static final ResourceCostConfigEntry FORTRESS = ResourceCostConfigEntry.Building(0, 400, 300, 0, ResourceCosts.FORTRESS, "Fortress Config");
+        public static final ResourceCostConfigEntry FORTRESS = ResourceCostConfigEntry.Building(0, 320, 240, 0, ResourceCosts.FORTRESS, "Fortress Config");
         public static final ResourceCostConfigEntry INFERNAL_PORTAL = ResourceCostConfigEntry.Building(0,125,50, 0, ResourceCosts.INFERNAL_PORTAL, "Infernal Portal Config");
         public static final ResourceCostConfigEntry PIGLIN_MARKET = ResourceCostConfigEntry.Building(0,75,75, 0, ResourceCosts.PIGLIN_MARKET, "Piglin Market Config");
     }

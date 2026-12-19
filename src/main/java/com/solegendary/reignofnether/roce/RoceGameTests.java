@@ -768,15 +768,15 @@ public class RoceGameTests {
         });
     }
 
-    /** Resource yield: ore and logs give the boosted amount per block (RoN base x 1.3 ore / x 1.2 wood, then +100 flat per block); food stays as in RoN. Also checks the starting resources (+100 each, no emeralds). */
+    /** Resource yield: ore and logs give the boosted amount per block (80% of the RoN base for wood and ore, no flat bonus); food stays as in RoN. Also checks the starting resources (+100 each, no emeralds). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 20)
     public static void gatheredBlocksGiveBoostedOreAndWood(GameTestHelper h) {
         Object[][] want = {
-            {net.minecraft.world.level.block.Blocks.GOLD_ORE, 204}, {net.minecraft.world.level.block.Blocks.COAL_ORE, 165},
-            {net.minecraft.world.level.block.Blocks.IRON_ORE, 185}, {net.minecraft.world.level.block.Blocks.DIAMOND_ORE, 230},
-            {net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE, 201}, {net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS, 256},
-            {net.minecraft.world.level.block.Blocks.OAK_LOG, 118}, {net.minecraft.world.level.block.Blocks.CRIMSON_STEM, 120},
-            {net.minecraft.world.level.block.Blocks.OAK_LEAVES, 101},
+            {net.minecraft.world.level.block.Blocks.GOLD_ORE, 64}, {net.minecraft.world.level.block.Blocks.COAL_ORE, 40},
+            {net.minecraft.world.level.block.Blocks.IRON_ORE, 52}, {net.minecraft.world.level.block.Blocks.DIAMOND_ORE, 80},
+            {net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE, 62}, {net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS, 96},
+            {net.minecraft.world.level.block.Blocks.OAK_LOG, 12}, {net.minecraft.world.level.block.Blocks.CRIMSON_STEM, 14},
+            {net.minecraft.world.level.block.Blocks.OAK_LEAVES, 1},
         };
         for (Object[] w : want) {
             net.minecraft.world.level.block.Block b = (net.minecraft.world.level.block.Block) w[0];
