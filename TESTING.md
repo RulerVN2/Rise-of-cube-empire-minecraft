@@ -4765,3 +4765,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
   - Bastion (Nether) điểm ra: nằm trong khối blackstone của chân tường. Chuyển ra ngoài tường phía trước (4,1,1), đứng trên mặt đất.
 - Không đổi: Watchtower, Castle, Stronghold, Dark Watchtower, Bastion điểm vào, Fortress đều đạt. Fortified Outpost (Illager, đã gỡ khỏi menu) điểm vào nằm trong cửa sập; chưa sửa vì công trình này không còn xây được, có save cũ mới gặp.
 - Chưa chơi thử trong game.
+
+## ron-core — Bảng khối đã dùng theo phe (tài liệu)
+- Thêm `docs/FACTION_BLOCKS.md`: với mỗi phe (Villager, Illager, The Horde, Nether), bảng công trình trong menu với icon, khối chân dung và khối khởi đầu; danh sách trùng lặp (trong cùng phe chỉ còn Nether: Wither Shrine và War Depot cùng icon `gilded_blackstone`; giữa các phe thì chấp nhận) và ghi chú các bước khi thêm phe mới.
+- Bảng lập bằng script đọc code (`Buildings.java`, `Factions.java`, các lớp công trình), không đổi code game; chưa tự kiểm với hình ảnh trong game.
