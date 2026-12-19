@@ -650,8 +650,8 @@ public class RoceGameTests {
         h.runAfterDelay(600, () -> {
             forget(bp);
             int up = 0;
-            for (var m : units) if (m.getY() >= origin.getY() + 10 - 0.01) up++;
-            h.assertTrue(up == 3, "only " + up + " of 3 garrisoned units are still on the platform (floor top at +10)." + trace);
+            for (var m : units) if (m.getY() >= origin.getY() + 11 - 0.01) up++;
+            h.assertTrue(up == 3, "only " + up + " of 3 garrisoned units are still on the platform (floor top at +11)." + trace);
             h.succeed();
         });
     }

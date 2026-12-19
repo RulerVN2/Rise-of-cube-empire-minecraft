@@ -65,9 +65,10 @@ public class Outpost extends Building implements GarrisonableBuildingAddon {
 
     public int getExternalAttackRangeBonus() { return 10; }
 
+    // blocks are placed one layer above originPos (schematic y=0 -> origin+1), so the platform (schematic y=9 planks) has its top surface at origin+11
     @Override
     public BlockPos getEntryPosition(BuildingPlacement placement) {
-        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 10, 2), placement.rotation));
+        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 11, 2), placement.rotation));
     }
 
     @Override
