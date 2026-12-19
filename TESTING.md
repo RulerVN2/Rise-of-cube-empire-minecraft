@@ -4739,3 +4739,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Gỡ phần ghi vết chẩn đoán khỏi test bậc thang cưỡi
 - Xóa hai bộ ghi vết tạm (`trace`, `drift`) trong `mountedSteps` (`RoceGameTests`), vì lực trượt đã được phanh xử lý. Giữ `spinLog` cũ; thông báo lỗi vẫn kèm số lần phanh `idleBrakes` và dòng phanh cuối. Logic test không đổi.
+
+## ron-core — Logo Rise of Cubic Empire ở màn hình chính và danh sách mod
+- Màn hình chính: `assets/minecraft/textures/gui/title/minecraft.png` (trước là logo Reign of Nether) thay bằng logo "Rise of Cubic Empire", 1980×660 (đúng tỉ lệ 3:1 của khung 330×110 mà `TitleScreenMixin` vẽ), logo thu nhỏ vào phần trên để dòng "RTS IN MINECRAFT" (`edition.png`) vẫn nằm dưới logo như cũ. Không đổi code.
+- Danh sách mod (Forge): thêm `logo.png` (1000 px rộng) ở gốc jar, `mods.toml` đặt `logoFile="logo.png"` (trước trỏ tới `examplemod.png` không tồn tại).
+- Chưa chơi thử: cần nhìn trong game xem logo có đè lên nút hay dòng "RTS IN MINECRAFT" không. CI chỉ kiểm Build.
