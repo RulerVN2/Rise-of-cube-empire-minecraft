@@ -94,6 +94,31 @@ public final class RoceMounts {
         rider.setYBodyRot(y);
         rider.xxa = 0; rider.zza = 0;
         m.xxa = 0; m.zza = 0;
+        brakeIdle(rider, m);
+    }
+
+    /** how many ticks an idle mount (no order, no path, no input) still carried horizontal speed and was braked (GameTests read this) */
+    public static int idleBrakes = 0;
+    public static String lastIdleBrake = "";
+    private static final java.util.Map<Mob, int[]> BRAKE_LOG = new java.util.WeakHashMap<>();   // {tick of last log, consecutive brakes}
+
+    /** GameTests: a Knight / Camel Rider that had arrived kept sliding at a steady ~0.056 blocks per tick with no path, no MoveControl target and
+     *  zero input on the mount and the rider (nothing in the mod writes that speed). An idle mount stands still: drop the leftover speed, and log the
+     *  speed seen at the start of the next tick so a source that re-applies it every tick shows up as a repeating value. */
+    private static void brakeIdle(Mob rider, AbstractHorse m) {
+        net.minecraft.world.phys.Vec3 d = m.getDeltaMovement();
+        double h = Math.hypot(d.x, d.z);
+        int[] st = BRAKE_LOG.computeIfAbsent(rider, r -> new int[]{0, 0});
+        if (h < 0.02) { st[1] = 0; return; }
+        if (!m.onGround()) return;
+        idleBrakes++;
+        st[1]++;
+        lastIdleBrake = String.format("delta=%.3f,%.3f consecutive=%d wanted=%s onPos=%s", d.x, d.z, st[1], m.getMoveControl().hasWanted(), m.getOnPos());
+        if (rider.tickCount - st[0] >= 100) {
+            st[0] = rider.tickCount;
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[MountIdlePush] {} on {}: {}", rider.getType(), m.getType(), lastIdleBrake);
+        }
+        m.setDeltaMovement(0, d.y, 0);
     }
 
     /** Vanilla counts a waypoint as reached only when the mob is within |dy| < 1 of the node. A tall mount that stands one block off the node's
