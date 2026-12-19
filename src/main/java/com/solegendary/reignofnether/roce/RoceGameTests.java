@@ -177,7 +177,7 @@ public class RoceGameTests {
         BlockPos g1 = h.absolutePos(new BlockPos(26, 1, 10)), g2 = h.absolutePos(new BlockPos(5, 1, 14)), g3 = h.absolutePos(new BlockPos(26, 1, 20));
         int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
         float[] turned = {0, Float.NaN};
-        StringBuilder trace = new StringBuilder(); StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
+        StringBuilder trace = new StringBuilder(); StringBuilder drift = new StringBuilder(); StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
         h.runAfterDelay(200, () -> unit.getMoveGoal().setMoveTarget(g2));
         h.runAfterDelay(330, () -> unit.getMoveGoal().setMoveTarget(g3));
@@ -200,6 +200,19 @@ public class RoceGameTests {
                 trace.append(" {mt=").append(mt == null ? "null" : (mt.getX() - h.absolutePos(BlockPos.ZERO).getX()) + "," + (mt.getY() - h.absolutePos(BlockPos.ZERO).getY()) + "," + (mt.getZ() - h.absolutePos(BlockPos.ZERO).getZ()))
                         .append(" goals=").append(running).append(" riderY=").append(String.format("%.2f", rider.getY())).append(" onPos=").append(rider.getOnPos().getY() - h.absolutePos(BlockPos.ZERO).getY()).append('}');
             }
+            // drift after arrival: the mount moves although the move order is over and there is no path
+            if (tickNo[0] >= 330 && drift.length() < 5000 && tickNo[0] % 8 == 0 && v.getDeltaMovement().horizontalDistance() > 0.02
+                    && unit.getMoveGoal().getMoveTarget() == null && rider.getNavigation().isDone()) {
+                var near = new StringBuilder();
+                for (var other : h.getLevel().getEntities(v, v.getBoundingBox().inflate(6.0))) near.append(other.getType().getDescriptionId().replace("entity.reignofnether.", "").replace("entity.minecraft.", "m.")).append('@')
+                        .append(String.format("%.1f", other.distanceTo(v))).append(other.isPassenger() ? "(p)" : "").append(' ');
+                var mv = v instanceof net.minecraft.world.entity.LivingEntity lv ? lv : null;
+                drift.append(String.format(" <t%d pos=%.2f,%.2f delta=%.3f,%.3f vzza=%.2f vxxa=%.2f rzza=%.2f rxxa=%.2f speedAttr=%.3f onGround=%s hColl=%s wantedMC=%s ctrl=%s near=[%s]>",
+                        tickNo[0], v.getX() - h.absolutePos(BlockPos.ZERO).getX(), v.getZ() - h.absolutePos(BlockPos.ZERO).getZ(), v.getDeltaMovement().x, v.getDeltaMovement().z,
+                        mv != null ? mv.zza : 0f, mv != null ? mv.xxa : 0f, rider.zza, rider.xxa, mv instanceof net.minecraft.world.entity.Mob mm ? mm.getSpeed() : 0f,
+                        v.onGround(), v.horizontalCollision, v instanceof net.minecraft.world.entity.Mob mm2 && mm2.getMoveControl().hasWanted(),
+                        v instanceof net.minecraft.world.entity.Mob mm3 ? mm3.getControllingPassenger() : null, near));
+            }
             if (d >= 30 && spinSamples[0] < 12 && (spinSamples[0] < 3 || tickNo[0] % 7 == 0)) {
                 spinSamples[0]++;
                 var nav = rider.getNavigation();
@@ -215,7 +228,7 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) trace(goal3 rel 26,20):" + trace);
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) trace(goal3 rel 26,20):" + trace + " DRIFT:" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });
