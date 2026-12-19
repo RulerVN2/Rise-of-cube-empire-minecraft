@@ -612,6 +612,45 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Every garrisonable building (Outpost, Fortified Outpost, Watchtower, Guard Tower, Castle, Stronghold, Dark Watchtower, Bastion, Fortress): the entry
+     *  cell must be free for a unit standing on something solid, and the exit cell must be free with ground within two blocks below. A cell that sits inside
+     *  a block (Outpost floor, Bastion wall) drops or crushes the unit when it garrisons / leaves. */
+    @GameTest(template = "empty", batch = "roce", timeoutTicks = 60)
+    public static void garrisonEntryAndExitCellsAreStandable(GameTestHelper h) {
+        var lv = h.getLevel();
+        var all = new com.solegendary.reignofnether.building.Building[]{
+                com.solegendary.reignofnether.building.Buildings.OUTPOST, com.solegendary.reignofnether.building.Buildings.FORTIFIED_OUTPOST,
+                com.solegendary.reignofnether.building.Buildings.WATCHTOWER, com.solegendary.reignofnether.building.Buildings.GUARD_TOWER,
+                com.solegendary.reignofnether.building.Buildings.CASTLE, com.solegendary.reignofnether.building.Buildings.STRONGHOLD,
+                com.solegendary.reignofnether.building.Buildings.DARK_WATCHTOWER, com.solegendary.reignofnether.building.Buildings.BASTION,
+                com.solegendary.reignofnether.building.Buildings.FORTRESS};
+        StringBuilder bad = new StringBuilder();
+        for (int i = 0; i < all.length; i++) {
+            BlockPos origin = h.absolutePos(new BlockPos(2 + i * 16, 0, 40));
+            for (int x = -2; x < 14; x++) for (int z = -2; z < 14; z++) {
+                for (int y = 1; y <= 24; y++) lv.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                lv.setBlock(origin.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+            var bp = all[i].createBuildingPlacement(lv, origin, net.minecraft.world.level.block.Rotation.NONE, "garr_cells");
+            for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+            var gba = all[i].getActiveAddon(com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.class);
+            for (int k = 0; k < 2; k++) {
+                BlockPos c = k == 0 ? gba.getEntryPosition(bp) : gba.getExitPosition(bp);
+                boolean feet = lv.getBlockState(c).getCollisionShape(lv, c).isEmpty();
+                boolean head = lv.getBlockState(c.above()).getCollisionShape(lv, c.above()).isEmpty();
+                boolean floor1 = !lv.getBlockState(c.below()).getCollisionShape(lv, c.below()).isEmpty();
+                boolean floor2 = !lv.getBlockState(c.below(2)).getCollisionShape(lv, c.below(2)).isEmpty();
+                boolean ok = feet && head && (k == 0 ? floor1 : floor1 || floor2);
+                if (!ok) bad.append(' ').append(all[i].name).append(k == 0 ? " entry" : " exit").append(" rel ").append(c.subtract(origin).toShortString())
+                        .append(" (feet=").append(lv.getBlockState(c).getBlock().getDescriptionId().replace("block.minecraft.", ""))
+                        .append(", head=").append(lv.getBlockState(c.above()).getBlock().getDescriptionId().replace("block.minecraft.", ""))
+                        .append(", below=").append(lv.getBlockState(c.below()).getBlock().getDescriptionId().replace("block.minecraft.", "")).append(");");
+            }
+        }
+        h.assertTrue(bad.length() == 0, "garrison cells that are not standable:" + bad);
+        h.succeed();
+    }
+
     /** Illager Outpost: units ordered to garrison climb to the platform and stay there (user report: garrisoned soldiers ended up at the foot of the Outpost). */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 700)
     public static void outpostGarrisonStaysOnPlatform(GameTestHelper h) {
