@@ -4736,3 +4736,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `RoceMounts.brakeIdle` (gọi trong `keepHeading` khi đơn vị rảnh: không mục tiêu, không đích di chuyển, path xong): nếu ngựa đứng trên đất và tốc độ ngang > 0.02 thì đặt về 0, đếm `idleBrakes`, và cứ 100 tick ghi một dòng `[MountIdlePush]` (delta, số lần phanh liên tiếp, wanted, ô đứng). Số lần phanh liên tiếp lớn nghĩa là có nguồn đẩy mỗi tick; nhỏ nghĩa là chỉ là quán tính cũ.
 - Thông báo lỗi của test bậc thang cưỡi thêm `idleBrakes` và dòng phanh cuối. Chưa chơi thử trong game; kết quả GameTest ghi ở lượt sau.
 - Kết quả CI (commit a4eee84): Build xanh; 4 lần GameTest: 3 lần "All 48 required tests passed", 1 lần chỉ hỏng `raiderthrowstorchesatbuilding` (chập chờn đã biết). Cả Knight, Camel Rider (và các test bậc thang cưỡi khác) đều qua. Dòng `[MountIdlePush]` chỉ xuất hiện với tốc độ 0.05–0.07 ngay lúc vừa tới đích (một lần mỗi đơn vị trong log), nên có vẻ là quán tính/tốc độ còn sót, không phải lực đẩy mỗi tick; nguồn chính xác vẫn chưa xác định, phanh khi rảnh là cách chữa.
+
+## ron-core — Gỡ phần ghi vết chẩn đoán khỏi test bậc thang cưỡi
+- Xóa hai bộ ghi vết tạm (`trace`, `drift`) trong `mountedSteps` (`RoceGameTests`), vì lực trượt đã được phanh xử lý. Giữ `spinLog` cũ; thông báo lỗi vẫn kèm số lần phanh `idleBrakes` và dòng phanh cuối. Logic test không đổi.
