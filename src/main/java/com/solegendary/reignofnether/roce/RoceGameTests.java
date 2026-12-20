@@ -221,6 +221,17 @@ public class RoceGameTests {
         int orbitsBefore = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks;
         float[] turned = {0, Float.NaN};
         StringBuilder spinLog = new StringBuilder(); int[] spinSamples = {0}; int[] tickNo = {0};
+        StringBuilder drift = new StringBuilder();   // diagnostics: every 25 ticks from tick 350: where the mount is, what hurts or targets it, and whether it is still moving on its own
+        int[] driftTick = {0};
+        h.onEachTick(() -> {
+            if (++driftTick[0] >= 350 && driftTick[0] % 25 == 0) {
+                var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
+                var dm = v.getDeltaMovement();
+                drift.append(String.format(" [t%d %.2f,%.2f dm=%.3f,%.3f hurt=%d/%d target=%s nav.done=%s wanted=%s ground=%s]", driftTick[0], v.getX(), v.getZ(), dm.x, dm.z,
+                        rider.hurtTime, v instanceof net.minecraft.world.entity.LivingEntity le ? le.hurtTime : -1, rider.getTarget() == null ? "-" : rider.getTarget().getType().getDescriptionId(),
+                        rider.getNavigation().isDone(), rider.getMoveControl().hasWanted(), v.onGround()));
+            }
+        });
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));
         h.runAfterDelay(200, () -> unit.getMoveGoal().setMoveTarget(g2));
         h.runAfterDelay(330, () -> unit.getMoveGoal().setMoveTarget(g3));
@@ -246,7 +257,8 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ", anchor dropped [notIdle,hurt,airborne] " + java.util.Arrays.toString(com.solegendary.reignofnether.unit.RoceMounts.holdResets) + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake);
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ", anchor dropped [notIdle,hurt,airborne] " + java.util.Arrays.toString(com.solegendary.reignofnether.unit.RoceMounts.holdResets) + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
+                    + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; drift" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });
@@ -635,6 +647,14 @@ public class RoceGameTests {
 
     /** health plus absorption: RoN units soak damage with absorption (armour) before their health drops */
     /** GameTest diagnostics: every other unit near an entity (type, owner, alive, position), to spot leftovers from another test. */
+    /** every entity (not only units) within 6 blocks: a push on an idle mount can come from anything that overlaps it */
+    private static String nearEntities(net.minecraft.server.level.ServerLevel lv, net.minecraft.world.entity.Entity around) {
+        StringBuilder sb = new StringBuilder();
+        for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, around.getBoundingBox().inflate(6), x -> x != around && !around.hasPassenger(x) && x != around.getVehicle()))
+            sb.append("[").append(e.getType().getDescriptionId()).append(String.format(" at %.2f,%.2f,%.2f", e.getX(), e.getY(), e.getZ())).append("]");
+        return sb.length() == 0 ? "none" : sb.toString();
+    }
+
     private static String nearbyUnits(net.minecraft.server.level.ServerLevel lv, net.minecraft.world.entity.Entity around) {
         StringBuilder sb = new StringBuilder();
         for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around.getBoundingBox().inflate(45))) {

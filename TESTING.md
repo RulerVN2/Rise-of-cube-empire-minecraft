@@ -4951,3 +4951,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lần hỏng duy nhất còn lại (commit 5b85fd0): Knight tới đích rồi lệch dần ~0,011 khối/tick suốt khoảng 500 tick, dừng cách đích 6 khối. Lúc hỏng `consecutive=37` (không phải liên tục), nghĩa là có lúc đơn vị không còn "rảnh", nên neo vị trí của `holdPosition` bị bỏ rồi đặt lại tại chỗ đã lệch. Giả thuyết (chưa kiểm chứng): lệnh di chuyển "persistent" của đơn vị đặt lại đường đi khi bị đẩy khỏi đích, làm neo bị gỡ.
 - Từ đó đến commit 4e2db4d: 8 lần chạy cuối đều qua 53/53; cộng các lần chạy trước đó, 29 lần liên tiếp không hỏng, nên chưa bắt được thêm dữ liệu. Thông báo lỗi của test đã in `holds` và bộ đếm neo bị bỏ [không rảnh, bị đánh, không chạm đất] để lần hỏng sau lộ nguyên nhân.
 - Nguồn lực đẩy 0,011 khối/tick vẫn chưa tìm ra. Không đổi hành vi nào ở lần này.
+
+## ron-core — Test Knight (Villager) bậc thang: bắt được 2 lần hỏng trong 12 lần chạy (commit bee812f)
+- Cả hai lần: Knight tới đích (138,136) rồi tiếp tục trượt về +x khoảng 0,013 khối/tick và dừng ở x≈144,8, cách đích 6 khối (đúng mép bãi cỏ mở rộng của test). `holds` ≈ 297 (cơ chế giữ vị trí đã kéo lại ~300 lần), neo bị bỏ vì "không rảnh" ~4050 lần, vì "bị đánh" 13–15 lần, vì "không chạm đất" 34 lần.
+- Thông báo lỗi giờ in thêm: mọi thực thể trong 6 khối quanh con ngựa (kẻ có thể đẩy), đơn vị trong 45 khối, và đường trôi mỗi 25 tick từ tick 350 (vị trí, vận tốc, bị đánh, mục tiêu, trạng thái đường đi). Chỉ là chẩn đoán, không đổi hành vi.
