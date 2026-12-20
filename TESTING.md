@@ -4830,3 +4830,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Code: nhánh `Kind.WAR_BEAR` trong `RoceBbModel` trước đây gọi thẳng `death`, `paw_swipe`, `hit`, `gallop`, `walk`, `stand_roar` (thiếu clip sẽ lỗi). Nay mỗi clip được kiểm tra trước khi dùng: `attack` thay `paw_swipe`, `move` thay `walk`, bỏ qua `death`, `hit`, `gallop`, `stand_roar` nếu không có. Với file cũ hành vi không đổi. Không còn clip chết nên renderer vẫn lật nghiêng (`tipOnDeath` đã bật).
 - Kích thước: model mới dài 40, rộng 19, cao 23 (cũ 29 / 15 / 24); scale 1.3 giảm xuống 1.15 để thân không dài quá hitbox 1.7 x 1.9 (chiều dài hiển thị ~46, chiều cao ~27; cũ 38 và 32). Hitbox giữ nguyên.
 - Credit: `CREDITS.md` thay mục cũ của @yair bằng mục "War Bear V2 (Illager) - @Hieu02 (Nova Studio)", ghi rõ chưa biết model mới có dựa trên model của @yair không (cấu trúc khác hẳn) và cần khôi phục credit @yair nếu có. Chưa chơi thử trong game: cần xem cỡ so với hitbox, bước đi, đòn đánh, icon trong menu.
+
+## ron-core — Xác nhận War Bear V2 không dựa trên model của @yair
+- Chủ dự án xác nhận War Bear V2 (@Hieu02) không dựa trên model "Bramblehide Bear" của @yair. `CREDITS.md` bỏ câu điều kiện về việc khôi phục credit; `docs/QUALITY_BAR.md` cập nhật. Chỉ sửa tài liệu. Model còn dựa trên model "AI-used" của @yair chỉ còn Corpse Wagon và Gilded Tusker (giữ kèm ghi công).
