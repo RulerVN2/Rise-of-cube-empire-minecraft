@@ -46,7 +46,7 @@ Ghi đủ các dòng sau (ảnh và file `latest.log` rất hữu ích):
 - Có lặp lại được không, lặp lại bằng cách nào.
 
 ## 6. Model và tài nguyên của người khác bị đánh dấu "AI-used"
-Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): Corpse Wagon, Gilded Tusker, War Bear (Illager). Đã thay bằng bản Nova Studio: Bonecrack Crawler, Flittermass Swarm, Boomhand Gunner và Wizard (Villager). Chainhook Brute (The Horde) đã thay bằng bản của Thắng Ngô (người trong cộng đồng Minecraft Việt Nam): cần ghi lại thỏa thuận sử dụng bằng văn bản và hỏi có dùng AI sinh nội dung không. Lava Tank (Nether) trước đây là bản do AI làm, đã thay bằng bản của @Hieu02 (Nova Studio).
+Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): Corpse Wagon, Gilded Tusker, War Bear (Illager). Đã thay bằng bản Nova Studio: Bonecrack Crawler, Flittermass Swarm, Boomhand Gunner và Wizard (Villager). Chainhook Brute (The Horde) đã thay bằng bản của Thắng Ngô (người trong cộng đồng Minecraft Việt Nam): thuê làm theo kiểu như Nova Studio; theo lời bạn ấy nói với chủ dự án thì không dùng AI. Nếu có tin nhắn xác nhận thì nên lưu lại. Lava Tank (Nether) trước đây là bản do AI làm, đã thay bằng bản của @Hieu02 (Nova Studio).
 
 Cần quyết định: thay tiếp bằng bản của studio, hay giữ kèm ghi công rõ. Các mẫu công trình cũ của ba phe được thiết kế cùng GPT và Claude (xem `CREDITS.md`) cũng cần được xem xét.
 
