@@ -676,7 +676,9 @@ public class BuildingPlacement {
             return false;
         }
         if (getBlocksPlaced() <= 0) {
-            return true;
+            // ROCE: a plot that never had a block (no builder has arrived and the schematic's first layer matches none of the building's starting blocks)
+            // is not a destroyed building; before this, Spider Lair, War Workshop and Governor Center vanished on the spot in a GameTest. Cancelling still removes it.
+            return highestBlockCountReached > 2 || totalBlocksEverBroken > 0 || isBuilt;   // highestBlockCountReached starts at 2
         }
         if (isBuilt) {
             return getBlocksPlacedPercent() <= this.minBlocksPercent;
