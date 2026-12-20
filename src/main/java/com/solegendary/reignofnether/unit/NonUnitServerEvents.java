@@ -92,7 +92,7 @@ public class NonUnitServerEvents {
                 continue;
             // ROCE: a Knight's horse / Camel Rider's camel is the mount of a unit, not a wild animal to herd out of the water: it carries a rider
             // (GameTest: an idle Knight that had arrived was walked 6 blocks away by this, ending the test outside its goal)
-            if (animal.isVehicle() || animal.getPersistentData().getBoolean("roce_mount"))
+            if (animal.isVehicle() || animal.getPersistentData().getBoolean("roce_mount") || com.solegendary.reignofnether.roce.PastureAnimals.isPastureAnimal(animal))
                 continue;
             if (moveSuppressedNonUnits.contains(animal))
                 continue;

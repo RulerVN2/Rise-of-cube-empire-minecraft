@@ -54,6 +54,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_slave_potato") public static void clearAfterBatch17(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_tarkan") public static void clearAfterBatch18(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_tarkan_steps") public static void clearAfterBatch19(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_pasture") public static void clearAfterBatch21(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1592,6 +1593,36 @@ public class RoceGameTests {
             h.assertTrue(f0 - hpTotal(foe) > 0, "the Greatbolt did no damage (target hp " + hpTotal(foe) + " of " + f0 + ")");
             h.assertTrue(!gb.isOffCooldown(cannon), "cooldown ended far too early");
             h.succeed();
+        });
+    }
+
+    /** Pasture prototype (Khitans): livestock without AI stays where it was put, an enemy unit cannot hurt it, and only the owner's worker kills it and gets the meat. */
+    @GameTest(template = "empty", batch = "roce_pasture", timeoutTicks = 900)
+    public static void pastureAnimalStaysAndOnlyOwnerKills(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var sheep = com.solegendary.reignofnether.roce.PastureAnimals.spawn(lv, net.minecraft.world.entity.EntityType.SHEEP, h.absolutePos(new BlockPos(12, 1, 12)), "pasture_owner");
+        h.assertTrue(sheep != null, "Sheep did not spawn");
+        var start = sheep.position();
+        var foe = (com.solegendary.reignofnether.unit.units.villagers.VillagerUnit) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 1, 12)), "pasture_foe");
+        var mine = (com.solegendary.reignofnether.unit.units.villagers.VillagerUnit) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 1, 16)), "pasture_owner");
+        h.assertTrue(foe != null && mine != null, "Villagers did not spawn");
+        float full = sheep.getMaxHealth();
+        // an animal with AI would have wandered by now; the game also nudges it (a push that a living animal would walk back from)
+        h.runAfterDelay(20, () -> foe.setUnitAttackTargetForced(sheep));
+        h.runAfterDelay(260, () -> {
+            double moved = sheep.position().distanceTo(start);
+            h.assertTrue(sheep.isAlive() && sheep.getHealth() == full, "an enemy worker hurt the pasture animal: health " + sheep.getHealth() + "/" + full + ", alive " + sheep.isAlive()
+                    + ", foe target " + foe.getTargetGoal().getTarget() + ", foe dist " + foe.distanceTo(sheep));
+            h.assertTrue(moved < 0.6, "the pasture animal moved " + moved + " blocks (from " + start + " to " + sheep.position() + ")");
+            foe.setUnitAttackTargetForced(null);
+            foe.discard();
+            mine.setUnitAttackTargetForced(sheep);
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getTick() > 262, "enemy phase not over");
+            h.assertTrue(!sheep.isAlive(), "owner's worker has not killed the pasture animal yet: health " + sheep.getHealth() + ", dist " + mine.distanceTo(sheep) + ", target " + mine.getTargetGoal().getTarget());
+            h.assertTrue(!mine.getItems().isEmpty(), "owner's worker got no meat from the pasture animal");
         });
     }
 }

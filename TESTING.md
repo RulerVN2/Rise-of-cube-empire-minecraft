@@ -4983,3 +4983,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa tiếp: `mountedSteps` kết luận ngay khi con ngựa/lạc đà đã đứng yên ở đích 3 giây (60 tick liên tiếp, cách đích dưới 3 khối), thay vì đợi tới tick 1000 như trước; mốc 1000 vẫn là dự phòng nếu nó chưa tới đích hoặc bị trượt đi trước đó. Các kiểm tra vòng quanh điểm đường và xoay vòng giữ nguyên.
 - Kết quả lần 3 (ba824e2): 19 lần đã xong, 18 lần qua 52/52, 1 lần hỏng `camelridercrossesstepswithrtspaths` theo kiểu KHÁC, không liên quan nước: Camel Rider (Illager) đứng yên ở điểm 138,10 từ tick ~200, `water=false`, nav chưa xong, đường mới được tạo lại mỗi ~100 tick nhưng con lạc đà không bước (đường 0/11 nút). Chưa rõ nguyên nhân (lạc đà không ngồi: `keepUp` đã dựng dậy). Chưa biết có liên quan tới việc gỡ `holdPosition` hay là lỗi hiếm có sẵn; cần thêm chẩn đoán nếu muốn truy tiếp.
 - Kiểm tra: Build xanh; GameTest 18/19 xanh.
+
+## ron-core — Pasture (Khitans) bản thử: thú đứng yên và chỉ chủ giết được
+- Chưa có công trình Pasture, chỉ thử phần con thú theo yêu cầu của chủ dự án (thú không chạy được, chỉ chủ giết được) để biết có khả thi không.
+- Thêm `roce/PastureAnimals`: sinh thú vanilla với `setNoAi(true)`, `setPersistenceRequired()` và thẻ chủ; bắt `LivingHurtEvent` hủy mọi sát thương không đến từ đơn vị của chủ (trừ loại bỏ qua bất tử như /kill, hư không). `NonUnitServerEvents.moveAnimalsOutOfWater` bỏ qua thú Pasture.
+- GameTest mới `pastureAnimalStaysAndOnlyOwnerKills` (batch `roce_pasture`): một con cừu của `pasture_owner`; Villager của người khác tấn công 240 tick, cừu phải còn đủ máu và đứng yên (dưới 0,6 khối); rồi Villager của chủ tấn công, cừu phải chết và người đó nhận thịt vào túi.
+- Kiểm tra: Build + GameTest (kết quả ghi bên dưới sau khi chạy). Chưa chơi thử trong game.
