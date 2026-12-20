@@ -4969,3 +4969,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Vì sao chỉ thỉnh thoảng: khu thử nghiệm đôi khi nằm cạnh nước tự nhiên, nước chảy vào các ô vừa dọn, ngựa đứng trong nước. Nước chảy cũng đẩy ngựa ~0,014 khối/tick, đúng con số "trôi" 0,011–0,014 khối/tick đã thấy từ đầu. Vậy lực đẩy bí ẩn nhiều khả năng là dòng nước, và `holdPosition` chỉ là cách vá triệu chứng.
 - Sửa thật (cả khi chơi): `moveAnimalsOutOfWater` bỏ qua con vật đang chở người hoặc mang thẻ `roce_mount`. Trước đây Knight / Camel Rider đang đứng yên trong nước nông cũng bị tự đi ra chỗ khô.
 - Chẩn đoán thêm cờ `water=` vào đường trôi. Chưa chơi thử trong game; cần ~18 lần GameTest không hỏng Knight/Camel Rider để kết luận.
+- Kết quả sau khi sửa (commit 07285dd): 20 lần GameTest đều qua 53/53, không hỏng Knight hay Camel Rider lần nào (trước đó ~5 lần hỏng trong 36 lần chạy cùng kiểu). `holdPosition` vẫn còn; có thể bỏ sau nếu chủ dự án muốn dọn.
