@@ -4955,3 +4955,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Test Knight (Villager) bậc thang: bắt được 2 lần hỏng trong 12 lần chạy (commit bee812f)
 - Cả hai lần: Knight tới đích (138,136) rồi tiếp tục trượt về +x khoảng 0,013 khối/tick và dừng ở x≈144,8, cách đích 6 khối (đúng mép bãi cỏ mở rộng của test). `holds` ≈ 297 (cơ chế giữ vị trí đã kéo lại ~300 lần), neo bị bỏ vì "không rảnh" ~4050 lần, vì "bị đánh" 13–15 lần, vì "không chạm đất" 34 lần.
 - Thông báo lỗi giờ in thêm: mọi thực thể trong 6 khối quanh con ngựa (kẻ có thể đẩy), đơn vị trong 45 khối, và đường trôi mỗi 25 tick từ tick 350 (vị trí, vận tốc, bị đánh, mục tiêu, trạng thái đường đi). Chỉ là chẩn đoán, không đổi hành vi.
+- Kết quả 14 lần chạy tiếp theo (commit d264c05): 13 lần đã xong đều qua 53/53, 1 lần chưa xong khi ghi; không bắt được lần hỏng nào với chẩn đoán mới. Nguồn lực đẩy Knight/Camel Rider vẫn chưa tìm ra; lần hỏng sau sẽ in danh sách thực thể quanh con ngựa và đường trôi.
+- Cũng trong đợt này: lưu `custom_buildings/Silent_Barracks_V2.schem` (9×11×9, Sponge schem v2) và README, để chủ dự án dựng lại bằng tay sau này; không nằm trong jar.
