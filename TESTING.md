@@ -4931,3 +4931,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Nguyên nhân: `flat()` chỉ san phẳng ô 24×24, nhưng test đặt Outpost ở x=30, ngoài ô đó. Đất quanh Outpost là địa hình tự nhiên (sỏi, gò thấp); đường đi của Raider kết thúc ở đỉnh gò, và lần tính lại đường cho cùng nút cuối thì tăng thời gian chờ, nên đứng yên. Đây là lỗi của môi trường test, không phải của Raider khi chơi trên đất bằng.
 - Sửa: thêm `flatArea(h, sizeX, sizeZ)` (`flat` gọi nó với 24×24) và test này san phẳng 72×48 trước khi đặt công trình. Test chạy trong batch riêng nên không đụng test khác.
 - Chưa chơi thử trong game; cần vài lần chạy GameTest để chắc chắn hết chập chờn.
+- Kết quả sau khi sửa (commit d9cc74c): 8 lần chạy GameTest đều qua 52/52, không còn `raiderthrowstorchesatbuilding` hỏng (trước đó hỏng khoảng 1 trong 3–6 lần).
