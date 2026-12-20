@@ -230,6 +230,14 @@ public class RoceGameTests {
                 drift.append(String.format(" [t%d %.2f,%.2f dm=%.3f,%.3f hurt=%d/%d target=%s nav.done=%s wanted=%s ground=%s]", driftTick[0], v.getX(), v.getZ(), dm.x, dm.z,
                         rider.hurtTime, v instanceof net.minecraft.world.entity.LivingEntity le ? le.hurtTime : -1, rider.getTarget() == null ? "-" : rider.getTarget().getType().getDescriptionId(),
                         rider.getNavigation().isDone(), rider.getMoveControl().hasWanted(), v.onGround()));
+                var pth = rider.getNavigation().getPath();
+                drift.append(" {goal=").append(unit.getMoveGoal().getMoveTarget() == null ? "-" : unit.getMoveGoal().getMoveTarget().toShortString())
+                        .append(" navTarget=").append(rider.getNavigation().getTargetPos() == null ? "-" : rider.getNavigation().getTargetPos().toShortString())
+                        .append(" end=").append(pth == null || pth.getNodeCount() == 0 ? "-" : pth.getEndNode().asBlockPos().toShortString() + " " + pth.getNextNodeIndex() + "/" + pth.getNodeCount())
+                        .append(" goals=");
+                rider.goalSelector.getRunningGoals().forEach(g -> drift.append(g.getGoal().getClass().getSimpleName()).append(','));
+                (v instanceof net.minecraft.world.entity.Mob vm ? vm : rider).goalSelector.getRunningGoals().forEach(g -> drift.append("mount:").append(g.getGoal().getClass().getSimpleName()).append(','));
+                drift.append("}");
             }
         });
         h.runAfterDelay(30, () -> unit.getMoveGoal().setMoveTarget(g1));

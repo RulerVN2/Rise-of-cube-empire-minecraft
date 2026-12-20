@@ -4957,3 +4957,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Thông báo lỗi giờ in thêm: mọi thực thể trong 6 khối quanh con ngựa (kẻ có thể đẩy), đơn vị trong 45 khối, và đường trôi mỗi 25 tick từ tick 350 (vị trí, vận tốc, bị đánh, mục tiêu, trạng thái đường đi). Chỉ là chẩn đoán, không đổi hành vi.
 - Kết quả 14 lần chạy tiếp theo (commit d264c05): 13 lần đã xong đều qua 53/53, 1 lần chưa xong khi ghi; không bắt được lần hỏng nào với chẩn đoán mới. Nguồn lực đẩy Knight/Camel Rider vẫn chưa tìm ra; lần hỏng sau sẽ in danh sách thực thể quanh con ngựa và đường trôi.
 - Cũng trong đợt này: lưu `custom_buildings/Silent_Barracks_V2.schem` (9×11×9, Sponge schem v2) và README, để chủ dự án dựng lại bằng tay sau này; không nằm trong jar.
+
+## ron-core — Test Knight (Villager) bậc thang: nhờ chẩn đoán mới, thấy Knight tự đi tiếp sau khi đã tới đích (commit 960c91a)
+- 3 lần hỏng trong 16 lần chạy. Cả ba giống nhau: không có thực thể nào trong 6 khối, không ai đánh hay nhắm Knight (`hurt=0`, `target=-`). Knight tới đích (138,4; 136,4) lúc tick ~450 và đứng yên hoàn toàn (`dm=0`) 25–175 tick, rồi TỰ BẮT ĐẦU một đường đi mới về phía đông, tới (143,6–144,9; 138,0), loay hoay ở đó rồi dừng cách đích 6 khối.
+- Vậy không phải lực đẩy: là một lần tính đường lại sau khi đã đứng yên. Chưa biết mục tiêu của đường đi đó và goal nào tạo ra nó, nên mẫu chẩn đoán giờ in thêm: đích của lệnh di chuyển, đích và nút cuối của đường đi, và các goal đang chạy của người cưỡi lẫn con ngựa.
