@@ -767,6 +767,41 @@ public class RoceGameTests {
         });
     }
 
+    /** A building put down with no builder yet must still be standing a few seconds later (the Flame Sanctuary of the Nether used to vanish while being built:
+     *  its first layer held no block of its starting-block list, so nothing was placed and the building was judged destroyed). */
+    @GameTest(template = "empty", batch = "roce_found", timeoutTicks = 200)
+    public static void buildingsSurviveBeforeTheFirstBuilder(GameTestHelper h) {
+        flatArea(h, 130, 70);
+        var lv = h.getLevel();
+        com.solegendary.reignofnether.building.Building[] list = {
+                com.solegendary.reignofnether.building.Buildings.FLAME_SANCTUARY, com.solegendary.reignofnether.building.Buildings.HAUNTED_HOUSE,
+                com.solegendary.reignofnether.building.Buildings.SPIDER_LAIR, com.solegendary.reignofnether.building.Buildings.GUARD_TOWER,
+                com.solegendary.reignofnether.building.Buildings.WAR_WORKSHOP, com.solegendary.reignofnether.building.Buildings.GOVERNOR_CENTER,
+                com.solegendary.reignofnether.building.Buildings.BARRACKS, com.solegendary.reignofnether.building.Buildings.MAUSOLEUM};
+        var placed = new java.util.ArrayList<com.solegendary.reignofnether.building.BuildingPlacement>();
+        StringBuilder notPlaced = new StringBuilder();
+        for (int i = 0; i < list.length; i++) {
+            var b = list[i];
+            var dims = com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(b.getRelativeBlockData(lv));
+            BlockPos cursor = h.absolutePos(new BlockPos(12 + (i % 4) * 30, 0, 12 + (i / 4) * 32));
+            BlockPos origin = com.solegendary.reignofnether.building.BuildingUtils.getBuildingOriginPos(cursor, false, net.minecraft.world.level.block.Rotation.NONE, dims);
+            var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(b, origin, net.minecraft.world.level.block.Rotation.NONE,
+                    "found_test", new int[0], false, false, true, true);
+            if (bp == null) notPlaced.append(b.name).append(" was not placed; "); else placed.add(bp);
+        }
+        h.assertTrue(notPlaced.length() == 0, notPlaced.toString());
+        StringBuilder start = new StringBuilder();
+        for (var bp : placed) start.append(bp.getBuilding().name).append(" starts with ").append(bp.getBlocksPlaced()).append(" blocks; ");
+        h.runAfterDelay(100, () -> {
+            StringBuilder gone = new StringBuilder();
+            for (var bp : placed)
+                if (!com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().contains(bp)) gone.append(bp.getBuilding().name).append(", ");
+            forget(placed.toArray(new com.solegendary.reignofnether.building.BuildingPlacement[0]));
+            h.assertTrue(gone.length() == 0, "destroyed before any builder arrived: " + gone + "| " + start);
+            h.succeed();
+        });
+    }
+
     /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
     @GameTest(template = "empty", batch = "roce_raider_torch", timeoutTicks = 900)
     public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {

@@ -42,6 +42,7 @@ public class FlameSanctuary extends ProductionBuilding {
         this.canSetRallyPoint = false;
 
         this.startingBlockTypes.add(Blocks.RED_NETHER_BRICK_STAIRS);
+        this.startingBlockTypes.add(Blocks.NETHER_BRICKS);   // the ROCE spire's first layer is nether bricks; without a match no block is placed at the start and the building is judged destroyed
 
         this.explodeChance = 0.2f;
         this.maxHealth = 150d;

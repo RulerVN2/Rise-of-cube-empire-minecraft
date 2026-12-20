@@ -4932,3 +4932,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa: thêm `flatArea(h, sizeX, sizeZ)` (`flat` gọi nó với 24×24) và test này san phẳng 72×48 trước khi đặt công trình. Test chạy trong batch riêng nên không đụng test khác.
 - Chưa chơi thử trong game; cần vài lần chạy GameTest để chắc chắn hết chập chờn.
 - Kết quả sau khi sửa (commit d9cc74c): 8 lần chạy GameTest đều qua 52/52, không còn `raiderthrowstorchesatbuilding` hỏng (trước đó hỏng khoảng 1 trong 3–6 lần).
+
+## ron-core — Haunted House (The Horde) bị ẩn, Flame Sanctuary (Nether) tự hủy khi đang xây
+- Haunted House (The Horde): nút xây có cờ "ẩn" là `!SandboxClientEvents.isSandboxPlayer()`, tức ẩn với mọi người chơi thường, chỉ hiện ở chế độ sandbox. Sửa: không ẩn nữa (vẫn cần Mausoleum xây xong). Đây là điều đọc từ code, chưa xem trong game.
+- Flame Sanctuary (Nether): khi đặt, game chỉ xếp sẵn các khối tầng đáy nằm trong `startingBlockTypes`. Bản vẽ ROCE (`roce_flame_spire`) có tầng đáy toàn `nether_bricks`, còn danh sách chỉ có `red_nether_brick_stairs` (của bản RoN cũ). Không khối nào được đặt, nên `shouldBeDestroyed` (không có khối nào đã đặt, hàng đợi trống) coi công trình là đã bị phá. Sửa: thêm `nether_bricks` vào danh sách. Suy ra từ code, chưa bắt được lỗi bằng test trước khi sửa.
+- Quét mọi công trình theo cùng quy tắc: còn bốn công trình khác có tầng đáy không khớp danh sách khối đầu (không tính cổng Portal): Spider Lair (The Horde, đáy `coarse_dirt`), Guard Tower, War Workshop và Governor Center (Villager). Chưa sửa vì chưa có bằng chứng; GameTest mới `buildingsSurviveBeforeTheFirstBuilder` đặt 8 công trình không thợ rồi chờ 100 tick, in công trình nào biến mất.
+- Chưa chơi thử trong game.

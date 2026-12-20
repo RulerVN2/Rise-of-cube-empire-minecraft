@@ -49,7 +49,7 @@ public class HauntedHouse extends Building {
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/dark_oak_log.png"),
             hotkey,
             () -> BuildingClientEvents.getBuildingToPlace() == Buildings.HAUNTED_HOUSE,
-            () -> !SandboxClientEvents.isSandboxPlayer(),
+            () -> false,
             () -> BuildingClientEvents.hasFinishedBuilding(Buildings.MAUSOLEUM) ||
                     ResearchClient.hasCheat("modifythephasevariance"),
             List.of(
