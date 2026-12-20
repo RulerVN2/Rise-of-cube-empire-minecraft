@@ -4925,3 +4925,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lần chạy trước (commit 5b85fd0): `knightcrossesstepswithrtspaths` hỏng 1/4 lần, Knight dừng cách đích 6 khối dù có `holdPosition`; 3 lần còn lại qua 52/52. `raiderthrowstorchesatbuilding` qua cả 4 lần nên chưa bắt được đường đi (`trail`) của Raider.
 - Thêm bộ đếm `RoceMounts.holdResets` (neo bị bỏ vì: không đứng yên / bị đánh / không chạm đất); thông báo lỗi của test bậc thang giờ in `holds` và bộ đếm này. Chỉ là chẩn đoán, không đổi hành vi.
 - Chưa chơi thử trong game.
+
+## ron-core — Nguyên nhân `raiderthrowstorchesatbuilding` chập chờn: test đặt Outpost (Villager) ngoài vùng đã san phẳng
+- Lần chạy 50625958469 (commit d324de2) bắt được đường đi (`trail`): Raider (Illager) đi từ (155,-59,127) tới (165.5,-57,139.5), đứng trên SỎI cao hơn mặt đất 2 khối, dừng hẳn từ tick 300 (`nav.done=true`), cách điểm đất gần công trình nhất 14,6 khối (tầm ném là 7) và không bao giờ vào tầm. 5 lần chạy còn lại qua.
+- Nguyên nhân: `flat()` chỉ san phẳng ô 24×24, nhưng test đặt Outpost ở x=30, ngoài ô đó. Đất quanh Outpost là địa hình tự nhiên (sỏi, gò thấp); đường đi của Raider kết thúc ở đỉnh gò, và lần tính lại đường cho cùng nút cuối thì tăng thời gian chờ, nên đứng yên. Đây là lỗi của môi trường test, không phải của Raider khi chơi trên đất bằng.
+- Sửa: thêm `flatArea(h, sizeX, sizeZ)` (`flat` gọi nó với 24×24) và test này san phẳng 72×48 trước khi đặt công trình. Test chạy trong batch riêng nên không đụng test khác.
+- Chưa chơi thử trong game; cần vài lần chạy GameTest để chắc chắn hết chập chờn.

@@ -57,9 +57,13 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_tarkan_steps") public static void clearAfterBatch19(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
-    private static void flat(GameTestHelper h) {
+    private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
+
+    /** Levels the ground (grass, air above) over [0,sizeX) x [0,sizeZ) from the test origin. A test that builds or walks past the 24x24 box needs a bigger area:
+     *  outside it the world is natural terrain (gravel, small hills), which cut the Raider's path short in raiderThrowsTorchesAtBuilding. */
+    private static void flatArea(GameTestHelper h, int sizeX, int sizeZ) {
         var lv = h.getLevel();
-        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) {
+        for (int x = 0; x < sizeX; x++) for (int z = 0; z < sizeZ; z++) {
             BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
             int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());
             for (int y = a.getY() + 1; y <= Math.max(top + 2, a.getY() + 12); y++)
@@ -766,7 +770,7 @@ public class RoceGameTests {
     /** Raider (Illager) attacks an enemy building by throwing torches from range: the building loses health while the Raider stays outside it. */
     @GameTest(template = "empty", batch = "roce_raider_torch", timeoutTicks = 900)
     public static void raiderThrowsTorchesAtBuilding(GameTestHelper h) {
-        flat(h);
+        flatArea(h, 72, 48);   // the Outpost stands at x=30 and is wider than the 24x24 box
         var lv = h.getLevel();
         var raider = (com.solegendary.reignofnether.unit.units.villagers.RaiderUnit) UnitServerEvents.spawnMob(
                 EntityRegistrar.RAIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 6)), "torch_a");
