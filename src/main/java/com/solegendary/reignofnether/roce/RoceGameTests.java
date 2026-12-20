@@ -242,7 +242,7 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake);
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ", anchor dropped [notIdle,hurt,airborne] " + java.util.Arrays.toString(com.solegendary.reignofnether.unit.RoceMounts.holdResets) + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });

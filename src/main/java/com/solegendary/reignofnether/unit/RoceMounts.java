@@ -86,7 +86,7 @@ public final class RoceMounts {
                     || g instanceof net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
                     || g instanceof net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal);
         boolean idle = rider.getTarget() == null && !m.getMoveControl().hasWanted() && m.getNavigation().isDone();
-        if (!idle) { ANCHOR.remove(rider); return; }
+        if (!idle) { ANCHOR.remove(rider); holdResets[0]++; return; }
         String inputs = String.format("in[m xxa=%.3f yya=%.3f zza=%.3f speed=%.3f rider xxa=%.3f zza=%.3f jump=%s ctrl=%s dash=%s ground=%s moveCtl=%s navDone=%s]",
                 m.xxa, m.yya, m.zza, m.getSpeed(), rider.xxa, rider.zza, m.isJumping(), m.getControllingPassenger() == rider,
                 m instanceof Camel cc && cc.isDashing(), m.onGround(), m.getMoveControl().hasWanted(), m.getNavigation().isDone());
@@ -105,13 +105,16 @@ public final class RoceMounts {
     private static final java.util.Map<Mob, double[]> ANCHOR = new java.util.WeakHashMap<>();
     /** how many ticks an idle mount was put back on its spot (GameTests read this) */
     public static int holds = 0;
+    /** diagnostics: how often the anchor was dropped: [not idle, hurt, off the ground] */
+    public static final int[] holdResets = new int[3];
 
     /** GameTests (camelRiderCrossesStepsWithRtsPaths): an idle mount with no order, no path and every input at zero still crept ~0.011 blocks per tick
      *  (up to 6 blocks past its goal); the source was never found (not the mount's or rider's input, dash, MoveControl or navigation). Whatever it is,
      *  an idle mount stays where it stopped: its horizontal position is put back each tick. Not while it is being hurt (knockback still works)
      *  or off the ground. */
     private static void holdPosition(Mob rider, AbstractHorse m) {
-        if (rider.hurtTime > 0 || m.hurtTime > 0 || !m.onGround()) { ANCHOR.remove(rider); return; }
+        if (rider.hurtTime > 0 || m.hurtTime > 0) { ANCHOR.remove(rider); holdResets[1]++; return; }
+        if (!m.onGround()) { ANCHOR.remove(rider); holdResets[2]++; return; }
         double[] a = ANCHOR.get(rider);
         if (a == null) { ANCHOR.put(rider, new double[]{m.getX(), m.getZ()}); return; }
         double dx = m.getX() - a[0], dz = m.getZ() - a[1];

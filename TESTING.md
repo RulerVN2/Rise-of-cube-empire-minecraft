@@ -4920,3 +4920,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Kết quả 4 lần GameTest sau khi dọn đơn vị sót lại (commit 7330d68)
 - 2 lần qua 52/52; 2 lần chỉ hỏng `raiderthrowstorchesatbuilding`. `corpsewagonshellsfoe` (hỏng 4/4 lần trước khi dọn) không hỏng lần nào; bậc thang cưỡi và `idleMountHoldsItsPosition` đều qua cả 4 lần.
 - Raider hỏng KHÔNG phải do đơn vị sót lại: thông báo lỗi mới cho thấy "units within 45 blocks: none", Raider có mục tiêu công trình nhưng đứng ở (161,-58,112) hoặc (159,-57,115), cách công trình (172,-53,122) khoảng 11 khối và cao hơn nền 2 khối, `attacking false`, không ném đuốc trong 800 tick. Nghi ngờ nằm ở việc di chuyển tới công trình (kẹt trên địa hình hoặc không vào được tầm ném), chưa điều tra. Đây là nguyên nhân thứ hai, khác với nguyên nhân đơn vị sót lại.
+
+## ron-core — Chẩn đoán thêm: vì sao `holdPosition` vẫn để Knight (Villager) trượt 6 khối
+- Lần chạy trước (commit 5b85fd0): `knightcrossesstepswithrtspaths` hỏng 1/4 lần, Knight dừng cách đích 6 khối dù có `holdPosition`; 3 lần còn lại qua 52/52. `raiderthrowstorchesatbuilding` qua cả 4 lần nên chưa bắt được đường đi (`trail`) của Raider.
+- Thêm bộ đếm `RoceMounts.holdResets` (neo bị bỏ vì: không đứng yên / bị đánh / không chạm đất); thông báo lỗi của test bậc thang giờ in `holds` và bộ đếm này. Chỉ là chẩn đoán, không đổi hành vi.
+- Chưa chơi thử trong game.
