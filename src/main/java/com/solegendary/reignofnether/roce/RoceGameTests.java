@@ -227,9 +227,9 @@ public class RoceGameTests {
             if (++driftTick[0] >= 350 && driftTick[0] % 25 == 0) {
                 var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
                 var dm = v.getDeltaMovement();
-                drift.append(String.format(" [t%d %.2f,%.2f dm=%.3f,%.3f hurt=%d/%d target=%s nav.done=%s wanted=%s ground=%s]", driftTick[0], v.getX(), v.getZ(), dm.x, dm.z,
+                drift.append(String.format(" [t%d %.2f,%.2f dm=%.3f,%.3f hurt=%d/%d target=%s nav.done=%s wanted=%s ground=%s water=%s]", driftTick[0], v.getX(), v.getZ(), dm.x, dm.z,
                         rider.hurtTime, v instanceof net.minecraft.world.entity.LivingEntity le ? le.hurtTime : -1, rider.getTarget() == null ? "-" : rider.getTarget().getType().getDescriptionId(),
-                        rider.getNavigation().isDone(), rider.getMoveControl().hasWanted(), v.onGround()));
+                        rider.getNavigation().isDone(), rider.getMoveControl().hasWanted(), v.onGround(), v.isInWater()));
                 var pth = rider.getNavigation().getPath();
                 drift.append(" {goal=").append(unit.getMoveGoal().getMoveTarget() == null ? "-" : unit.getMoveGoal().getMoveTarget().toShortString())
                         .append(" navTarget=").append(rider.getNavigation().getTargetPos() == null ? "-" : rider.getNavigation().getTargetPos().toShortString())
