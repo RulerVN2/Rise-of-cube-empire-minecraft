@@ -4780,3 +4780,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Chốt thỏa thuận Nova Studio
 - Người dùng đính chính: mua dịch vụ, Nova Studio làm hộ, người dùng được dùng thoải mái theo điều khoản của họ; Pack1-3 và các việc sau là cùng một thỏa thuận thuê. `CREDITS.md` (dòng Pack1-3) sửa theo, bỏ cách nói "mua gói" và "không có điều khoản bằng văn bản". Vẫn nên giữ tin nhắn xác nhận của Nova Studio.
+
+## ron-core — Lava Tank (Nether) thay bằng bản redesign của @Hieu02 (Nova Studio)
+- Thay model AI cũ bằng `Lava_Tank_V2.bbmodel` ("Lava Tank II - Ashmaw", @Hieu02, Nova Studio): 391 khối, 8 nhóm (body, 4 bánh, h_head, canon, tag_), hai clip `roll` (bánh, lặp) và `fire` (nòng giật, một lần). Tạo lại `models/entity/roce/lava_tank.json` và `textures/entities/roce/lava_tank.png` bằng `tools/gen_bbmodel_entity.py`, vẽ lại icon `mobheads/roce_lava_tank.png` bằng `tools/roce_bbicon.py`. Xóa file nguồn AI cũ trong `tools/art_nether/lava_tank/`, thêm `Lava_Tank_V2.bbmodel`.
+- Code: renderer của Lava Tank đổi `Kind.STATIC` thành `Kind.WAGON` (đã có sẵn nhánh `fire` khi đánh, `roll` khi chạy). Kích thước hiển thị giữ `scale 0.42`: model mới rộng 71, cao 56, dài 90 đơn vị (cũ 71 / 54 / 115), nên gần như cùng cỡ nhưng ngắn hơn.
+- Credit: `CREDITS.md` mục Lava Tank viết lại, ghi rõ thỏa thuận bằng lời, không có tin nhắn (theo lời người dùng).
+- Chưa chơi thử trong game: cần nhìn xem bánh có quay khi chạy, nòng có giật khi bắn, không bị lệch hay chìm đất, icon trong menu và khung chọn.
