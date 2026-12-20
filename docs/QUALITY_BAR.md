@@ -1,0 +1,56 @@
+# Tiêu chuẩn chất lượng trước khi công bố
+
+Mục tiêu: người chơi và cộng đồng thấy đây là một mod có người chịu trách nhiệm, có định hướng riêng, có kiểm tra thật. Gắn nhãn "có nội dung do AI tạo" là cần, nhưng chưa đủ. Chất lượng mới là thứ quyết định.
+
+Tài liệu này dùng chung cho chủ dự án và người test. Cập nhật mỗi khi một mục đổi trạng thái.
+
+## 1. Ai chịu trách nhiệm cái gì
+- **Chủ dự án (RulerVN2):** định hướng, thiết kế, cân bằng, quyết định cái gì vào bản phát hành, trả lời báo lỗi.
+- **Nova Studio:** công trình, model đơn vị và vũ khí, icon (xem `CREDITS.md`).
+- **Code:** viết với sự hỗ trợ của AI (Claude), kiểm bằng test tự động trên CI (JUnit và GameTest) và bằng người chơi thử.
+- **Người test:** chơi thật, báo lỗi theo mẫu ở mục 5.
+
+## 2. Điều kiện trước khi đăng lên Modrinth (hoặc nơi công khai khác)
+1. Mỗi đơn vị và công trình trong menu của từng phe (Villager, Illager, The Horde, Nether) đã có ít nhất một người chơi thử trong game, và ghi vào mục 3.
+2. Không còn lỗi làm hỏng trận: lính kẹt hoặc rơi khỏi công trình, đơn vị không huấn luyện được, game treo hoặc văng.
+3. CI: `Build` xanh; `GameTest` chạy và chỉ còn các lỗi đã ghi ở mục 4.
+4. Phần mặt tiền không dùng ảnh hay model do AI sinh: icon mod, banner, ảnh trong trang mod. Xác nhận tác giả logo.
+5. Có danh sách lỗi đã biết, công khai (mục 4), và nơi nhận báo lỗi (GitHub Issues hoặc kênh khác chủ dự án chọn).
+6. Trang mod gắn nhãn "Contains AI-generated content" và ghi rõ phần nào do AI (code, bài mô tả nếu có).
+7. Danh sách model của người khác ghi "AI-used" đã được thay hoặc đã có quyết định rõ (mục 6).
+8. Hỏi bên kiểm duyệt Modrinth về ngưỡng "chủ yếu do AI" và ảnh gallery. Không tự suy đoán.
+
+## 3. Chưa ai xác nhận trong game (cần người chơi xem)
+Các thay đổi này đã qua CI nhưng chưa có ai nhìn thấy trong game:
+- Logo mới trên màn hình chính và trong danh sách mod; dòng phiên bản `0.1.0-beta.1`.
+- Lính vào và ra khỏi công trình: Outpost (Illager), Guard Tower (Villager), Bastion (Nether).
+- Model Lava Tank (Nether): bánh quay khi chạy, nòng giật khi bắn, không chìm đất, cỡ hiển thị.
+- Model mới của Bonecrack Crawler và Flittermass Swarm (The Horde): chân bước, hàm cắn, đàn dơi, cỡ so với hitbox.
+- Icon Mounted Catapult (Illager) trong menu và khung chọn.
+- Khung mô tả (tooltip) của 36 công trình: có tràn khung hay không.
+- Màu áo giáp theo màu đội.
+- Nhịp độ chơi sau khi giảm giá công trình bậc cao và thêm tài nguyên khởi đầu.
+
+## 4. Lỗi đã biết (nói thẳng, không giấu)
+- Đơn vị cưỡi (Camel Rider, Knight) có thể trượt nhẹ sau khi tới nơi, nhất là trên bậc thang. Đã thêm phanh để giảm, nhưng chưa tìm ra nguồn đẩy. Bài kiểm tra cưỡi Camel qua bậc thang vẫn chập chờn.
+- Fortified Outpost (Illager) có ô vào garrison nằm trong khối cửa sập. Công trình này đã bị bỏ khỏi menu.
+- Wither Shrine và War Depot (Nether) dùng chung một khối làm icon (`gilded_blackstone`).
+- Một số file ngôn ngữ không phải tiếng Anh chưa được cập nhật.
+- File cấu hình cũ giữ giá trị cũ. Đổi phiên bản sẽ tạo file cấu hình mới.
+
+## 5. Mẫu báo lỗi cho người test
+Ghi đủ các dòng sau (ảnh và file `latest.log` rất hữu ích):
+- Phiên bản mod (`0.1.0-beta.1`), phiên bản Forge, các mod khác đang cài.
+- Phe nào, đơn vị hoặc công trình nào (dùng tên trong game).
+- Làm gì thì xảy ra, mong đợi gì, thực tế ra sao.
+- Có lặp lại được không, lặp lại bằng cách nào.
+
+## 6. Model và tài nguyên của người khác bị đánh dấu "AI-used"
+Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): Corpse Wagon, Chainhook Brute, Boomhand Gunner, Wizard, Gilded Tusker, War Bear (Illager). Đã thay bằng bản Nova Studio: Bonecrack Crawler và Flittermass Swarm (cũng của @yair). Lava Tank (Nether) trước đây là bản do AI làm, đã thay bằng bản của @Hieu02 (Nova Studio).
+
+Cần quyết định: thay tiếp bằng bản của studio, hay giữ kèm ghi công rõ. Các mẫu công trình cũ của ba phe được thiết kế cùng GPT và Claude (xem `CREDITS.md`) cũng cần được xem xét.
+
+## 7. Nguyên tắc giữ phạm vi
+- Ít thứ nhưng chắc tay tốt hơn nhiều thứ nửa vời. Chỉ thêm tính năng khi có người kiểm.
+- Mỗi thay đổi đều ghi vào `TESTING.md`. Không giấu bài kiểm tra chập chờn: ghi lại, theo dõi.
+- Không viết điều chưa kiểm chứng vào tài liệu hay trang mod.
