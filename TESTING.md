@@ -4777,3 +4777,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Đính chính ghi công: The Horde và Nova Studio được thuê
 - Theo lời người dùng: công trình The Horde là công trình Reign of Nether kết hợp bản dựng lại của Nova Studio; Nova Studio do người dùng thuê. `CREDITS.md` (mục "Rise of Cubic Empire team", câu cũ "Human / Nomad / The Horde ... không lấy từ tác giả ngoài" đã ghi là lỗi thời, và dòng Pack1-3) và `credits` trong `mods.toml` cập nhật theo.
 - Còn mâu thuẫn trong `CREDITS.md` mà mình chưa tự sửa vì không biết sự thật: phần Pack1-3 ghi "người dùng mua gói, đồng ý dùng miễn phí, không có điều khoản bằng văn bản", còn lời mới là "thuê làm". Cần người dùng chốt hai việc có phải cùng một thỏa thuận hay không, và xin Nova Studio xác nhận bằng văn bản.
+
+## ron-core — Chốt thỏa thuận Nova Studio
+- Người dùng đính chính: mua dịch vụ, Nova Studio làm hộ, người dùng được dùng thoải mái theo điều khoản của họ; Pack1-3 và các việc sau là cùng một thỏa thuận thuê. `CREDITS.md` (dòng Pack1-3) sửa theo, bỏ cách nói "mua gói" và "không có điều khoản bằng văn bản". Vẫn nên giữ tin nhắn xác nhận của Nova Studio.
