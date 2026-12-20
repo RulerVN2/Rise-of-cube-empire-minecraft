@@ -4970,3 +4970,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa thật (cả khi chơi): `moveAnimalsOutOfWater` bỏ qua con vật đang chở người hoặc mang thẻ `roce_mount`. Trước đây Knight / Camel Rider đang đứng yên trong nước nông cũng bị tự đi ra chỗ khô.
 - Chẩn đoán thêm cờ `water=` vào đường trôi. Chưa chơi thử trong game; cần ~18 lần GameTest không hỏng Knight/Camel Rider để kết luận.
 - Kết quả sau khi sửa (commit 07285dd): 20 lần GameTest đều qua 53/53, không hỏng Knight hay Camel Rider lần nào (trước đó ~5 lần hỏng trong 36 lần chạy cùng kiểu). `holdPosition` vẫn còn; có thể bỏ sau nếu chủ dự án muốn dọn.
+
+## ron-core — Gỡ `holdPosition` (neo vị trí con ngựa đứng yên)
+- Theo yêu cầu của chủ dự án: gỡ `RoceMounts.holdPosition`, bộ đếm `holds` / `holdResets` và test `idleMountHoldsItsPosition` (cùng `@AfterBatch` của batch riêng). Lý do: nguyên nhân thật của việc ngựa "đi lạc" là hàm đuổi động vật ra khỏi nước (đã sửa ở 07285dd) và dòng nước; cơ chế neo chỉ vá triệu chứng.
+- Giữ nguyên `brakeIdle` (xóa vận tốc thừa của ngựa đứng yên) và các chẩn đoán còn lại.
+- Kiểm tra: Build + GameTest 20 lần (xem mục kết quả bên dưới).

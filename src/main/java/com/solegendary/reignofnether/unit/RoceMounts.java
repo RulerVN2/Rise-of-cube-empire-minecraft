@@ -86,7 +86,7 @@ public final class RoceMounts {
                     || g instanceof net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
                     || g instanceof net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal);
         boolean idle = rider.getTarget() == null && !m.getMoveControl().hasWanted() && m.getNavigation().isDone();
-        if (!idle) { ANCHOR.remove(rider); holdResets[0]++; return; }
+        if (!idle) return;
         String inputs = String.format("in[m xxa=%.3f yya=%.3f zza=%.3f speed=%.3f rider xxa=%.3f zza=%.3f jump=%s ctrl=%s dash=%s ground=%s moveCtl=%s navDone=%s]",
                 m.xxa, m.yya, m.zza, m.getSpeed(), rider.xxa, rider.zza, m.isJumping(), m.getControllingPassenger() == rider,
                 m instanceof Camel cc && cc.isDashing(), m.onGround(), m.getMoveControl().hasWanted(), m.getNavigation().isDone());
@@ -98,7 +98,6 @@ public final class RoceMounts {
         rider.xxa = 0; rider.zza = 0;
         m.xxa = 0; m.zza = 0;
         brakeIdle(rider, m, inputs);
-        holdPosition(rider, m);
     }
 
     /** diagnostics: the last few times a mount started a path from rest, with the call stack that did it (GameTests print this) */
@@ -111,29 +110,6 @@ public final class RoceMounts {
         for (int i = 1; i < Math.min(st.length, 9); i++) sb.append(st[i].getClassName().substring(st[i].getClassName().lastIndexOf('.') + 1)).append('.').append(st[i].getMethodName()).append(':').append(st[i].getLineNumber()).append(" < ");
         sb.append("}");
         synchronized (moveStarts) { moveStarts.addLast(sb.toString()); while (moveStarts.size() > 12) moveStarts.removeFirst(); }
-    }
-
-    /** where an idle mount stood when it became idle: {x, z} */
-    private static final java.util.Map<Mob, double[]> ANCHOR = new java.util.WeakHashMap<>();
-    /** how many ticks an idle mount was put back on its spot (GameTests read this) */
-    public static int holds = 0;
-    /** diagnostics: how often the anchor was dropped: [not idle, hurt, off the ground] */
-    public static final int[] holdResets = new int[3];
-
-    /** GameTests (camelRiderCrossesStepsWithRtsPaths): an idle mount with no order, no path and every input at zero still crept ~0.011 blocks per tick
-     *  (up to 6 blocks past its goal); the source was never found (not the mount's or rider's input, dash, MoveControl or navigation). Whatever it is,
-     *  an idle mount stays where it stopped: its horizontal position is put back each tick. Not while it is being hurt (knockback still works)
-     *  or off the ground. */
-    private static void holdPosition(Mob rider, AbstractHorse m) {
-        if (rider.hurtTime > 0 || m.hurtTime > 0) { ANCHOR.remove(rider); holdResets[1]++; return; }
-        if (!m.onGround()) { ANCHOR.remove(rider); holdResets[2]++; return; }
-        double[] a = ANCHOR.get(rider);
-        if (a == null) { ANCHOR.put(rider, new double[]{m.getX(), m.getZ()}); return; }
-        double dx = m.getX() - a[0], dz = m.getZ() - a[1];
-        if (dx * dx + dz * dz > 0.03 * 0.03) {
-            holds++;
-            m.setPos(a[0], m.getY(), a[1]);
-        }
     }
 
     /** how many ticks an idle mount (no order, no path, no input) still carried horizontal speed and was braked (GameTests read this) */

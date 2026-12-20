@@ -42,7 +42,6 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_gyro_siege") public static void clearAfterBatch4(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_lava") public static void clearAfterBatch5(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_mount_camel") public static void clearAfterBatch6(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
-    @AfterBatch(batch = "roce_mount_hold") public static void clearAfterBatch7(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_mount_knight") public static void clearAfterBatch8(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_night_camel") public static void clearAfterBatch9(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_phantom") public static void clearAfterBatch10(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
@@ -265,7 +264,7 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ", anchor dropped [notIdle,hurt,airborne] " + java.util.Arrays.toString(com.solegendary.reignofnether.unit.RoceMounts.holdResets) + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
+                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
                     + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; mount path starts from rest (latest last): " + String.join(" ", com.solegendary.reignofnether.unit.RoceMounts.moveStarts) + "; drift" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
@@ -1569,31 +1568,6 @@ public class RoceGameTests {
             h.assertTrue(cannon.blastBuildingMult == 1.0F, "building damage multiplier left at " + cannon.blastBuildingMult);
             h.assertTrue(f0 - hpTotal(foe) > 0, "the Greatbolt did no damage (target hp " + hpTotal(foe) + " of " + f0 + ")");
             h.assertTrue(!gb.isOffCooldown(cannon), "cooldown ended far too early");
-            h.succeed();
-        });
-    }
-
-    /** An arrived (idle) Camel Rider stays where it stopped: something nudges it 0.011 blocks every tick (what the idle creep looked like), yet after
-     *  200 ticks it has moved less than a third of a block. Without RoceMounts.holdPosition it would be about 2 blocks away. */
-    @GameTest(template = "empty", batch = "roce_mount_hold", timeoutTicks = 300)
-    public static void idleMountHoldsItsPosition(GameTestHelper h) {
-        flat(h);
-        var lv = h.getLevel();
-        var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "hold_a");
-        rider.setInvulnerable(true);
-        double[] start = {Double.NaN, 0};
-        h.runAfterDelay(40, () -> { var v = rider.getVehicle(); if (v != null) { start[0] = v.getX(); start[1] = v.getZ(); } });
-        h.onEachTick(() -> {
-            var v = rider.getVehicle();
-            if (v != null && !Double.isNaN(start[0])) v.setPos(v.getX() + 0.011, v.getY(), v.getZ());
-        });
-        h.runAfterDelay(240, () -> {
-            var v = rider.getVehicle();
-            h.assertTrue(v != null, "the Camel Rider lost its camel");
-            h.assertTrue(!Double.isNaN(start[0]), "the camel never appeared");
-            double moved = Math.hypot(v.getX() - start[0], v.getZ() - start[1]);
-            h.assertTrue(moved < 0.35, "the idle camel crept " + String.format("%.2f", moved) + " blocks (holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ")");
-            discardAll(java.util.List.of(rider));
             h.succeed();
         });
     }
