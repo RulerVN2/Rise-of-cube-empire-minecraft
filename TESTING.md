@@ -4821,3 +4821,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Làm rõ credit Corpse Wagon III và Gilded Tusker II
 - Chủ dự án xác nhận @Hieu02 dựng lại từ đầu nhưng dựa trên model của @yair. `CREDITS.md` đổi từ "bản cải tiến" sang "dựng lại dựa trên model của @yair (tác phẩm phái sinh)"; `docs/QUALITY_BAR.md` ghi đây vẫn là phái sinh của model nhãn "AI-used" và nêu quyết định cần làm. Chỉ sửa tài liệu.
+
+## ron-core — Bản nháp AI disclosure trong docs/QUALITY_BAR.md
+- Thêm mục 8 vào `docs/QUALITY_BAR.md`: bản nháp tuyên bố AI cho trang mod (tầm nhìn và thiết kế của chủ dự án, nghệ thuật do artist được thuê, các model dựa trên model CC BY của @yair, mã viết với AI và kiểm bằng test và người chơi), kèm danh sách việc cần kiểm lại trước khi đăng. Chỉ là tài liệu, không đổi code.

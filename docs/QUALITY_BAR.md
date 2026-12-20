@@ -54,3 +54,32 @@ Cần quyết định: thay tiếp bằng bản của studio, hay giữ kèm ghi
 - Ít thứ nhưng chắc tay tốt hơn nhiều thứ nửa vời. Chỉ thêm tính năng khi có người kiểm.
 - Mỗi thay đổi đều ghi vào `TESTING.md`. Không giấu bài kiểm tra chập chờn: ghi lại, theo dõi.
 - Không viết điều chưa kiểm chứng vào tài liệu hay trang mod.
+
+## 8. Bản nháp tuyên bố AI (AI disclosure) cho trang mod
+Dùng làm nền cho trang Modrinth. Chủ dự án tự sửa theo giọng của mình, và phải cập nhật cho đúng thực tế vào ngày đăng (tên model còn "AI-used", ai làm logo, mức độ tham gia của từng người). Không chép lời của mod khác: chỉ ghi những điều đúng với dự án này.
+
+```
+AI disclosure
+
+Vision and design: the direction of the mod is mine: the factions, units,
+buildings, mechanics and balance decisions.
+
+Art: buildings, unit models, weapon models and icons were made by artists I
+commissioned (Nova Studio, @Hieu02, Thắng Ngô). Some models (Corpse Wagon,
+Gilded Tusker, War Bear) are based on CC BY models by @yair on the Blockbench
+Workshop, which the author marks as AI-used. The Corpse Wagon and the Gilded
+Tusker were rebuilt by hand by an artist on top of that base. All credits are
+listed in CREDITS.md.
+
+Code: I'm not a programmer, and my job leaves me no time to learn. What I can
+give this project is detailed design and direction. The code is written with
+AI assistance (Claude Code) on top of the open-source code of Reign of Nether
+(GPL-3.0), and every change goes through automated tests (JUnit and Minecraft
+GameTests in CI) and community playtesting.
+```
+
+Việc cần kiểm lại trước khi đăng:
+- Logo "Rise of Cubic Empire" và mọi ảnh trên trang mod do ai làm (nếu do AI thì không dùng làm icon, banner hay ảnh gallery).
+- Danh sách model còn dựa trên model "AI-used" (mục 6) có đổi không; nếu đã thay hết thì sửa đoạn Art.
+- Câu "I'm not a programmer..." là lựa chọn của chủ dự án; bỏ được mà phần còn lại vẫn đúng.
+- Đã hỏi kiểm duyệt Modrinth về ngưỡng "chủ yếu do AI" và về model phái sinh từ model có nhãn "AI-used" chưa (mục 2.8).
