@@ -4975,3 +4975,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Theo yêu cầu của chủ dự án: gỡ `RoceMounts.holdPosition`, bộ đếm `holds` / `holdResets` và test `idleMountHoldsItsPosition` (cùng `@AfterBatch` của batch riêng). Lý do: nguyên nhân thật của việc ngựa "đi lạc" là hàm đuổi động vật ra khỏi nước (đã sửa ở 07285dd) và dòng nước; cơ chế neo chỉ vá triệu chứng.
 - Giữ nguyên `brakeIdle` (xóa vận tốc thừa của ngựa đứng yên) và các chẩn đoán còn lại.
 - Kiểm tra: Build + GameTest 20 lần (xem mục kết quả bên dưới).
+
+## ron-core — Gỡ `holdPosition`: kết quả lần 1 và cách sửa môi trường test
+- Sau khi gỡ (6eda680): 20 lần GameTest, 15 lần qua 52/52, 5 lần hỏng `camelridercrossesstepswithrtspaths`: Camel Rider (Illager) đứng yên ở đích, tới khoảng tick 550 thì `water=true` xuất hiện và dòng nước đẩy nó khoảng 0,014 khối mỗi tick (khoảng 6 khối). Không có path mới nào bắt đầu. Nghĩa là `holdPosition` đã che lỗi môi trường test: địa hình tự nhiên quanh khu thử có nước chảy vào các ô khí vừa dọn.
+- Sửa: `mountedSteps` (dùng chung cho Knight, Camel Rider và Piglin Tarkan) bao khu thử 34x34 bằng tường đá và xóa mọi chất lỏng còn trong khu trước khi chạy.
+- Kiểm tra: Build + GameTest 20 lần (kết quả ghi bên dưới sau khi chạy).

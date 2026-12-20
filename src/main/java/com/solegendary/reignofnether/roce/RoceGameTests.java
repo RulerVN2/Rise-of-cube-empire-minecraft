@@ -205,6 +205,16 @@ public class RoceGameTests {
             for (int y = a.getY() + 1; y <= a.getY() + 6; y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
             lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         }
+        // keep the course dry: the natural terrain around the test box has water that flows into the cleared air mid-test and its current pushed the idle mount
+        // (about 0.014 blocks/tick); seal the box with a stone wall and drop any fluid left inside
+        for (int x = -1; x <= 34; x++) for (int z = -1; z <= 34; z++) {
+            boolean edge = x == -1 || x == 34 || z == -1 || z == 34;
+            for (int y = -2; y <= 8; y++) {
+                BlockPos p = h.absolutePos(new BlockPos(x, y, z));
+                if (edge) lv.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+                else if (y >= 1 && !lv.getFluidState(p).isEmpty()) lv.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
         // x 8-11: +1, x 12-15: +2, x 16-19: +1 again (stair up then down), slab-high bump at x 22; z 0..30 wide so no detour is needed
         for (int z = 0; z < 31; z++) {
             for (int x = 8; x <= 19; x++) {
