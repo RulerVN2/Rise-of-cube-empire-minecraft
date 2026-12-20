@@ -164,6 +164,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (e.deathTime > 0 && clips.containsKey("death")) play("death", e.deathTime / 20.0F * len("death"));
             else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("walk")) play("walk", limbSwing / 12.0F * len("walk"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey("move")) play("move", limbSwing / 12.0F * len("move"));   // Nova Studio files (Bonecrack Crawler, Flittermass Swarm) name the walk cycle "move"
             else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.TUSKER) {        // old mod GildedTuskerModel (v797)
             if (this.attackTime > 0.0F) play("loose", this.attackTime * len("loose"));
