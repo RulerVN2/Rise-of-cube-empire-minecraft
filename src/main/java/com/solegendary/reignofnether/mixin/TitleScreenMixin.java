@@ -52,6 +52,8 @@ public class TitleScreenMixin extends Screen {
     @Shadow @Final private boolean fading;
     @Shadow private long fadeInStart;
     @Nullable @Shadow(remap = false) private TitleScreenModUpdateIndicator modUpdateNotification;
+    /** ROCE: the button links to Reign of Nether's own Discord, which must not be mistaken for this project's community. Off until the project has its own link. */
+    private static final boolean SHOW_DISCORD_BUTTON = false;
     private AbstractWidget discordButton;
     private AbstractWidget mapsButton;
 
@@ -143,7 +145,8 @@ public class TitleScreenMixin extends Screen {
         };
         this.mapsButton.setTooltip(Tooltip.create(Component.literal("Get RTS maps!")));
 
-        this.addRenderableWidget(this.discordButton);
+        if (SHOW_DISCORD_BUTTON)
+            this.addRenderableWidget(this.discordButton);
         this.addRenderableWidget(this.mapsButton);
     }
 

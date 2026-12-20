@@ -4876,3 +4876,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Mới: lang `abilities.reignofnether.greatbolt*` (en_us), icon `roce_greatbolt.png` 64x64, `textures/fx/greatbolt_flash.png`, `greatbolt_trail.png`.
 - Test mới: `RoceGameTests.cannonFiresGreatbolt` (cần chạy GameTest thủ công: Cannon có đúng 1 kỹ năng, bắn xong có hồi chiêu, bắn lần 2 khi đang bắn bị từ chối, đúng 1 mũi tên cờ greatbolt, đếm tick về -1, hệ số công trình về 1, mục tiêu mất máu); `RoceContentTest` kiểm tra thêm các file model, ảnh, icon, FX.
 - Chưa chơi thử trong game: hướng quay của flash/trail (ảnh đầu mũi nhọn hướng trái, đang giả định đó là hướng bay), vị trí mũi tên khi rời nòng, bắn có vòng nổ 4 có làm hại quân mình hay không (đạn thường vốn đã như vậy), giữ phím tắt.
+
+## ron-core — Tạm tắt nút Discord ở màn hình chính
+- Nút Discord ở `TitleScreenMixin` trỏ tới Discord của Reign of Nether, dễ làm người chơi nhầm là cộng đồng của dự án này. Thêm cờ `SHOW_DISCORD_BUTTON = false`, nút không còn được thêm vào màn hình. Code nút và ảnh `textures/gui/title/discord.png` vẫn giữ để bật lại sau (đổi cờ thành `true` và đổi link khi dự án có Discord riêng).
+- Không đổi: nút "Get RTS maps!" (vẫn trỏ tới gói bản đồ RoN trên CurseForge). Nhắc: cần quyết định giữ hay bỏ trước khi phát hành.
+- Chưa kiểm trong game: màn hình chính không còn biểu tượng Discord ở góc dưới phải và không có lỗi khi mở.
