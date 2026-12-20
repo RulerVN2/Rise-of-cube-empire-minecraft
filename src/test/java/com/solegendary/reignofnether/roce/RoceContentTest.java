@@ -250,7 +250,7 @@ public class RoceContentTest {
                 while (m.find()) if (!Files.exists(RES.resolve("assets/reignofnether/" + m.group(1)))) missing.add(f.getFileName() + ": " + m.group(1));
             }
         }
-        for (String p : new String[]{"textures/entities/roce/wizard.png", "textures/entities/roce/boomhand_gunner.png", "textures/entities/roce/wagon_cannon.png",
+        for (String p : new String[]{"textures/entities/roce/wizard.png", "textures/entities/roce/boomhand_gunner.png", "textures/entities/roce/villager_cannon.png", "models/entity/roce/villager_cannon.json",
                 "textures/entities/roce/gyrodyne.png", "textures/entities/roce/vk_blue.png", "textures/entities/roce/vk_red.png",
                 "textures/entities/roce/vk_green.png", "textures/entities/roce/vk_purple.png", "models/entity/roce/wizard.json",
                 "models/entity/roce/boomhand_gunner.json", "models/item/musket.json", "models/item/rocket_launcher.json",

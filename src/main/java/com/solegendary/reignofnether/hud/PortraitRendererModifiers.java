@@ -36,7 +36,7 @@ public class PortraitRendererModifiers {
             yOffset = -4;
             scale = -14;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit) {
-            yOffset = -4;
+            yOffset = -20;
             scale = -14;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.BoomhandGunnerUnit) {
             yOffset = -35;   // hitbox is 2.6 tall, so the eye-height based position puts the head below the 60px frame
