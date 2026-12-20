@@ -5,6 +5,7 @@ import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.units.villagers.KnightUnit;
 import com.solegendary.reignofnether.unit.units.villagers.MilitiaUnit;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -17,6 +18,44 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("reignofnether")
 @PrefixGameTestTemplate(false)
 public class RoceGameTests {
+
+    /** GameTests: units left alive by a finished test are enemies of every later test (a leftover Camel Rider was what the Corpse Wagon shot at, a leftover
+     *  Mounted Catapult drew the Raider away from its building), so every test that spawns units for a check removes them, with their mounts, when it is done. */
+    private static void discardAll(java.util.Collection<? extends net.minecraft.world.entity.Entity> entities) {
+        for (var e : entities) {
+            if (e == null) continue;
+            if (e.getVehicle() != null) e.getVehicle().discard();
+            e.discard();
+        }
+    }
+
+    /** after every batch: nothing but players may survive into the next one */
+    private static void clearLeftovers(net.minecraft.server.level.ServerLevel level) {
+        java.util.List<net.minecraft.world.entity.Entity> all = new java.util.ArrayList<>();
+        for (var e : level.getAllEntities()) if (!(e instanceof net.minecraft.world.entity.player.Player)) all.add(e);
+        for (var e : all) e.discard();
+    }
+    @AfterBatch(batch = "roce") public static void clearAfterBatch0(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_acid") public static void clearAfterBatch1(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_doctor") public static void clearAfterBatch2(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_greatbolt") public static void clearAfterBatch3(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_gyro_siege") public static void clearAfterBatch4(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_lava") public static void clearAfterBatch5(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_mount_camel") public static void clearAfterBatch6(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_mount_hold") public static void clearAfterBatch7(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_mount_knight") public static void clearAfterBatch8(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_night_camel") public static void clearAfterBatch9(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_phantom") public static void clearAfterBatch10(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_provoker") public static void clearAfterBatch11(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_provoker_fire") public static void clearAfterBatch12(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_raider_torch") public static void clearAfterBatch13(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_rts_camel") public static void clearAfterBatch14(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_rts_knight") public static void clearAfterBatch15(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_slave_food") public static void clearAfterBatch16(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_slave_potato") public static void clearAfterBatch17(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_tarkan") public static void clearAfterBatch18(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_tarkan_steps") public static void clearAfterBatch19(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) {
         var lv = h.getLevel();
@@ -285,6 +324,7 @@ public class RoceGameTests {
             h.assertTrue(spawned.get(0).getVehicle() instanceof Horse, "Mounted Crossbowman has no horse");
             h.assertTrue(spawned.get(1).getVehicle() instanceof net.minecraft.world.entity.animal.camel.Camel, "Camel Rider has no camel");
             for (var e : spawned) h.assertTrue(e.isAlive(), e.getType() + " died");
+            discardAll(spawned);
             h.succeed();
         });
     }
@@ -378,6 +418,7 @@ public class RoceGameTests {
         }
         h.runAfterDelay(20, () -> {
             for (var e : spawned) h.assertTrue(e.isAlive(), e.getType() + " died");
+            discardAll(spawned);
             h.succeed();
         });
     }
@@ -1474,6 +1515,7 @@ public class RoceGameTests {
             h.assertTrue(!Double.isNaN(start[0]), "the camel never appeared");
             double moved = Math.hypot(v.getX() - start[0], v.getZ() - start[1]);
             h.assertTrue(moved < 0.35, "the idle camel crept " + String.format("%.2f", moved) + " blocks (holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ")");
+            discardAll(java.util.List.of(rider));
             h.succeed();
         });
     }

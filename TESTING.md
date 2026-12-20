@@ -4910,3 +4910,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test mới `idleMountHoldsItsPosition` (batch `roce_mount_hold`): Camel Rider đứng yên, mỗi tick bị dịch 0,011 khối; sau 200 tick phải lệch dưới 0,35 khối (không có phanh giữ thì khoảng 2 khối). Chỉ kiểm tra cơ chế giữ, không chứng minh nguồn lực thật.
 - Không sửa: `camelriderfollowsmoveorder` hỏng 1 lần (dừng cách đích hơn 5 khối, kiểu khác).
 - Chưa chơi thử trong game: lạc đà/ngựa đã tới đích đứng yên, vẫn bị hất lùi khi bị đánh, và đi tiếp bình thường khi có lệnh mới.
+
+## ron-core — Nguyên nhân test chập chờn: đơn vị sót lại giữa các test (và cách dọn)
+- Kết quả GameTest của commit 32b1e9b (thêm `holdPosition` và test mới): 4 lần chạy đều hỏng `corpsewagonshellsfoe`, một lần thêm `raiderthrowstorchesatbuilding`. Log: mục tiêu của Corpse Wagon là một **Camel Rider còn sót lại** cách 15 khối (hp Militia vẫn 30/30, không viên đạn nào bay) — đúng kiểu đã gặp ở các ghi chú cũ.
+- Nguyên nhân gốc (đã đối chiếu code): nhiều test sinh đơn vị rồi kết thúc mà không xóa chúng; đơn vị của chủ khác nhau là kẻ thù, nên chúng bị đơn vị của test khác tự nhắm tới. `illagerUnitsSpawnWithMounts` (cùng batch `roce`) sinh một Camel Rider, một Mounted Catapult và 4 đơn vị Illager khác rồi bỏ mặc: Camel Rider thành mục tiêu của Corpse Wagon, Mounted Catapult thành mục tiêu của Raider ở batch sau. Test mới của mình (`idleMountHoldsItsPosition`) cũng thêm một Camel Rider sót lại nên làm lỗi này hiện ra đều đặn hơn.
+- Sửa: (1) `discardAll` (xóa đơn vị và vật cưỡi) ở cuối `illagerUnitsSpawnWithMounts`, `hordeAndNetherUnitsSpawn` và `idleMountHoldsItsPosition`; (2) `@AfterBatch` cho cả 21 batch gọi `clearLeftovers`: sau mỗi batch xóa mọi thực thể trừ người chơi.
+- Còn lại chưa chắc: ba test spawn đơn vị khác trong batch `roce` vẫn chạy song song với nhau; nếu hỏng nữa thì dọn thêm cuối từng test.
