@@ -10,7 +10,7 @@ This mod is released under the **GNU General Public License v3.0** (see `LICENSE
 
 ## Rise of Cubic Empire team
 - Game design, balance and direction: RulerVN2 (project owner).
-- **Nova Studio (Vietnam)**: the newest Illager buildings, and the unit models and weapon models that follow them.
+- **Nova Studio (Vietnam)**, commissioned by the project owner: the newest Illager (Nomad) buildings; The Horde buildings, which combine Reign of Nether's structures with versions rebuilt by Nova Studio; and the unit models and weapon models that follow them.
 - Code: written with AI assistance (Claude, by Anthropic) and checked by an automated test suite (JUnit and Minecraft GameTests, run in CI) and by community beta testing.
 - Scope note: the Nova Studio credit above is given at the level of these groups of assets; it does not list individual units or buildings. Assets listed in the sections below keep their own credit and license.
 
@@ -34,7 +34,7 @@ For this reason the whole mod is GPL-3.0. No other file of Reign of Nether is co
 - Vanilla textures and sounds are property of Mojang Studios; the mod only references them at runtime and does not repackage them.
 
 ## Human / Nomad / The Horde buildings
-The building templates of these three factions (`data/aoe2/buildings/*.json`) were designed by the project owner together with GPT and Claude, and are not taken from outside authors or mods, so there is no external source credit in game. Exception: the newest Illager (Nomad) buildings are the work of Nova Studio (see "Rise of Cubic Empire team").
+The building templates of these three factions (`data/aoe2/buildings/*.json`) were designed by the project owner together with GPT and Claude, and are not taken from outside authors or mods, so there is no external source credit in game. Update: this statement is out of date for the newest Illager (Nomad) buildings, which are the work of Nova Studio, and for The Horde buildings, which combine Reign of Nether structures with versions rebuilt by Nova Studio (see "Rise of Cubic Empire team" and the sections below on The Horde and on Pack1-3).
 
 ## Building thumbnails
 `textures/gui/hud/buildings/*.png`: rendered from this project's own V3 schematics (not taken from outside sources).
@@ -126,7 +126,7 @@ The Piglin / Zombified Piglin frames and skins are vanilla resources of Mojang S
 
 ## Building packs Pack1-3 (Illager, The Horde, Villager) — v750 / v752
 - v752: the RoN-scale version "RoN_36_Cong_Trinh" (36 .schem files built from Pack1-3, sent by the project owner) is in `tools/art_packs/ron36/` and imported by `tools/import_ron36.py`. This set references the size of Reign of Nether's NBT templates but contains no block or file from RoN.
-- `tools/art_packs/Pack1.schem` (Illager), `Pack2.schem` (The Horde), `Pack3.schem` (Villager): WorldEdit (.schem v3) files sent by the project owner; author / seller: **Nova Studio** (the project owner bought the pack). The project owner confirmed free use (per the project owner; no written terms attached).
+- `tools/art_packs/Pack1.schem` (Illager), `Pack2.schem` (The Horde), `Pack3.schem` (Villager): WorldEdit (.schem v3) files sent by the project owner; author / seller: **Nova Studio** (the project owner bought the pack; later work by Nova Studio was commissioned by the project owner, see "Rise of Cubic Empire team"). The project owner confirmed free use (per the project owner; no written terms attached).
 - Imported by `tools/import_packs.py`: only the excess dirt / grass around the base and the display concrete slab were removed; builds may be rotated by 90°, wool / carpet / banners were recolored to blue_* to take the faction color, and purple glass was changed to pink glass. The shapes of the buildings were not redrawn or edited.
 - v761-v762: the Villager (Human) set was replaced by the slimmed "Villager_RoN_V2_12_Cong_Trinh" version (v762: updated to V4, which fixes the outer faces of the academy, war workshop and watch tower and reconnects the two sloped roofs of the war workshop) (supplied by the project owner; same Nova Studio Pack3 buildings, trimmed in size and block count while keeping the main body, roof and doors; files and notes in `tools/art_packs/ron36/Human/` and `Human_V2_docs/`). The Villager Keep is still not imported.
 

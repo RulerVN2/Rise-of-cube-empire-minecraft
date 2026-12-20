@@ -29,7 +29,7 @@ displayName="RoN - ROCE" #mandatory
 # A file name (in the root of the mod JAR) containing a logo for display
 logoFile="logo.png" #optional
 # A text field displayed in the mod UI
-credits="Illager buildings, unit models and weapon models by Nova Studio (Vietnam). Built on Reign of Nether by SoLegendary and Goodbird (GPL-3.0). Code written with AI assistance (Claude) and checked by automated tests. Thanks to Technovision for his YouTube guides" #optional
+credits="Illager buildings, The Horde buildings (rebuilt from Reign of Nether structures), unit models and weapon models by Nova Studio (Vietnam), commissioned by the project owner. Built on Reign of Nether by SoLegendary and Goodbird (GPL-3.0). Code written with AI assistance (Claude) and checked by automated tests. Thanks to Technovision for his YouTube guides" #optional
 # A text field displayed in the mod UI
 authors="SoLegendary, Goodbird (Reign of Nether); RulerVN2 (Rise of Cubic Empire, design and direction); Nova Studio (art)" #optional
 # The description text for the mod (multi line!) (#mandatory)
