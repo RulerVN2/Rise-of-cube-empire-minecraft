@@ -4849,3 +4849,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Xóa ảnh mod cũ đã dùng nhầm
 - Xóa `tools/art_override/camel_rider_layer_1_overlay.png` (ảnh lớp phủ giáp của mod cũ, đã dùng nhầm cho bản đầu của icon Camel Rider; icon hiện nay cắt từ skin thật của đơn vị). Các file khác trong `tools/art_override` giữ nguyên vì một số công cụ trong `tools/` còn tham chiếu thư mục này. Không ảnh hưởng game. Lịch sử git vẫn giữ file nếu cần lấy lại.
+
+## ron-core — Khung chân dung 3D của Boomhand Gunner bị trống
+- Nguyên nhân (từ ảnh chụp và log của người chơi; `latest.log` không có lỗi vẽ): `PortraitRendererUnit` đặt chân nhân vật tại `y + eyeHeight/1.74 * 105`. Hitbox Boomhand Gunner cao 2.6 nên mắt cao 2.21 và chân nằm ở y+133, trong khi khung chân dung chỉ cao 60. Model cao khoảng 2.6 block (khoảng 93 px khi vẽ) nên đỉnh đầu nằm ở y+41 và chỉ còn mũ lộ ra mép dưới khung. Không phải lỗi model hay texture.
+- Sửa: `PortraitRendererModifiers` thêm `yOffset = -35` cho `BoomhandGunnerUnit` (giữ `scale = -10`), để đầu và thân trên nằm trong khung. Mình tính vị trí của các đơn vị có model mới khác (Wizard, War Bear, Chainhook Brute, Bonecrack Crawler, Flittermass Swarm, Corpse Wagon, Gilded Tusker) bằng cùng công thức: đều nằm trong hoặc sát khung như trước, không cần sửa. Chưa nhìn lại trong game: cần xem đầu Boomhand Gunner có nằm gọn trong khung không (nếu cần, chỉnh `yOffset` thêm vài đơn vị).
+- Ghi chú từ log (không do thay đổi này, thuộc phần RoN): `reignofnether:item/scroll_of_recall` không đọc được (file `textures/item/scroll_of_recall.png` chỉ 184 byte), thiếu `sounds/world_of_rot.ogg`, và thư mục chặn `drowned_head.json` báo thiếu model. Chưa xử lý.
