@@ -266,7 +266,7 @@ public class RoceGameTests {
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
                     type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ", anchor dropped [notIdle,hurt,airborne] " + java.util.Arrays.toString(com.solegendary.reignofnether.unit.RoceMounts.holdResets) + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
-                    + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; drift" + drift);
+                    + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; mount path starts from rest (latest last): " + String.join(" ", com.solegendary.reignofnether.unit.RoceMounts.moveStarts) + "; drift" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
         });

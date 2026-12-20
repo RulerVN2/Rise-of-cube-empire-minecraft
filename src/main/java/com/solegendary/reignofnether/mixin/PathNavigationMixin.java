@@ -65,6 +65,14 @@ public class PathNavigationMixin {
         return reignofnether$isUnitOrMount() && UnitServerEvents.rtsPathfinding;
     }
 
+    // ROCE diagnostics (Knight steps GameTest): who starts a mount walking again after it had arrived and stood still? Records the call stack.
+    @Inject(method = "moveTo(Lnet/minecraft/world/level/pathfinder/Path;D)Z", at = @At("HEAD"))
+    private void reignofnether$traceMountMoveStart(Path p, double speed, CallbackInfoReturnable<Boolean> cir) {
+        if (p == null || !mob.getPersistentData().getBoolean("roce_mount")) return;
+        if (!((PathNavigation) (Object) this).isDone()) return;
+        com.solegendary.reignofnether.unit.RoceMounts.recordMoveStart(mob, p, new Throwable());
+    }
+
     @Inject(method = "shouldRecomputePath", at = @At("HEAD"), cancellable = true)
     private void reignofnether$noBlockUpdateRecompute(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         if (reignofnether$usesRtsPaths()) cir.setReturnValue(false);

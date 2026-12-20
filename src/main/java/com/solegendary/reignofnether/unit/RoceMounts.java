@@ -101,6 +101,18 @@ public final class RoceMounts {
         holdPosition(rider, m);
     }
 
+    /** diagnostics: the last few times a mount started a path from rest, with the call stack that did it (GameTests print this) */
+    public static final java.util.ArrayDeque<String> moveStarts = new java.util.ArrayDeque<>();
+    public static void recordMoveStart(Mob mount, net.minecraft.world.level.pathfinder.Path path, Throwable where) {
+        StringBuilder sb = new StringBuilder();
+        var end = path.getNodeCount() > 0 ? path.getEndNode().asBlockPos().toShortString() : "-";
+        sb.append("{mount at ").append(mount.blockPosition().toShortString()).append(" tick ").append(mount.tickCount).append(" end ").append(end).append(" nodes ").append(path.getNodeCount()).append(" via ");
+        var st = where.getStackTrace();
+        for (int i = 1; i < Math.min(st.length, 9); i++) sb.append(st[i].getClassName().substring(st[i].getClassName().lastIndexOf('.') + 1)).append('.').append(st[i].getMethodName()).append(':').append(st[i].getLineNumber()).append(" < ");
+        sb.append("}");
+        synchronized (moveStarts) { moveStarts.addLast(sb.toString()); while (moveStarts.size() > 12) moveStarts.removeFirst(); }
+    }
+
     /** where an idle mount stood when it became idle: {x, z} */
     private static final java.util.Map<Mob, double[]> ANCHOR = new java.util.WeakHashMap<>();
     /** how many ticks an idle mount was put back on its spot (GameTests read this) */
