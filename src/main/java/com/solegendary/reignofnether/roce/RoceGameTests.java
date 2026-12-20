@@ -1453,4 +1453,28 @@ public class RoceGameTests {
             h.succeed();
         });
     }
+
+    /** An arrived (idle) Camel Rider stays where it stopped: something nudges it 0.011 blocks every tick (what the idle creep looked like), yet after
+     *  200 ticks it has moved less than a third of a block. Without RoceMounts.holdPosition it would be about 2 blocks away. */
+    @GameTest(template = "empty", batch = "roce_mount_hold", timeoutTicks = 300)
+    public static void idleMountHoldsItsPosition(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var rider = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 6)), "hold_a");
+        rider.setInvulnerable(true);
+        double[] start = {Double.NaN, 0};
+        h.runAfterDelay(40, () -> { var v = rider.getVehicle(); if (v != null) { start[0] = v.getX(); start[1] = v.getZ(); } });
+        h.onEachTick(() -> {
+            var v = rider.getVehicle();
+            if (v != null && !Double.isNaN(start[0])) v.setPos(v.getX() + 0.011, v.getY(), v.getZ());
+        });
+        h.runAfterDelay(240, () -> {
+            var v = rider.getVehicle();
+            h.assertTrue(v != null, "the Camel Rider lost its camel");
+            h.assertTrue(!Double.isNaN(start[0]), "the camel never appeared");
+            double moved = Math.hypot(v.getX() - start[0], v.getZ() - start[1]);
+            h.assertTrue(moved < 0.35, "the idle camel crept " + String.format("%.2f", moved) + " blocks (holds " + com.solegendary.reignofnether.unit.RoceMounts.holds + ")");
+            h.succeed();
+        });
+    }
 }

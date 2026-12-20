@@ -4904,3 +4904,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Dòng `[MountIdlePush]` mới cho thấy khi lạc đà "trôi" (ví dụ `delta=0.011,0.000 consecutive=101`), MỌI đầu vào đều bằng 0: `xxa=yya=zza=0`, người cưỡi `xxa=zza=0`, `speed=0.000`, không dash, đứng trên đất, MoveControl không có đích, navigation xong, người cưỡi đúng là người điều khiển. Vậy lực 0,02 mỗi tick KHÔNG đến từ lệnh di chuyển của ngựa hay người cưỡi.
 - Loại trừ: lệnh tiến (zza), dash, MoveControl, navigation, nhảy. Còn lại cần kiểm: lực đẩy giữa các thực thể chồng lên nhau (`Entity.push`, nếu có đơn vị khác đứng sát), hoặc lực từ khối bên dưới. Chưa kiểm được vì log không ghi các thực thể xung quanh.
 - Chưa sửa gốc. Phương án dự phòng (chưa làm): khi đơn vị rảnh, ghi nhớ vị trí và kéo lại nếu trôi quá nửa khối (bỏ qua lúc đang bị đánh để không mất knockback).
+
+## ron-core — Ngựa/lạc đà rảnh giữ nguyên vị trí (`RoceMounts.holdPosition`)
+- Chẩn đoán trước đó không tìm ra nguồn lực đẩy ~0,011 khối/tick lên ngựa/lạc đà đã tới đích (mọi đầu vào đều 0). Phương án dự phòng: khi đơn vị rảnh (không mục tiêu, không đích, path xong), nhớ vị trí ngang lúc bắt đầu rảnh và đặt lại mỗi tick nếu lệch quá 0,03 khối. Không áp dụng khi mount hoặc người cưỡi đang bị đánh (`hurtTime > 0`, giữ knockback) hay không đứng trên đất (neo bị xóa). Neo bị xóa ngay khi đơn vị có lệnh mới.
+- Test mới `idleMountHoldsItsPosition` (batch `roce_mount_hold`): Camel Rider đứng yên, mỗi tick bị dịch 0,011 khối; sau 200 tick phải lệch dưới 0,35 khối (không có phanh giữ thì khoảng 2 khối). Chỉ kiểm tra cơ chế giữ, không chứng minh nguồn lực thật.
+- Không sửa: `camelriderfollowsmoveorder` hỏng 1 lần (dừng cách đích hơn 5 khối, kiểu khác).
+- Chưa chơi thử trong game: lạc đà/ngựa đã tới đích đứng yên, vẫn bị hất lùi khi bị đánh, và đi tiếp bình thường khi có lệnh mới.
