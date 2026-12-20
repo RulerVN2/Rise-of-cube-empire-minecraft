@@ -46,7 +46,7 @@ Ghi đủ các dòng sau (ảnh và file `latest.log` rất hữu ích):
 - Có lặp lại được không, lặp lại bằng cách nào.
 
 ## 6. Model và tài nguyên của người khác bị đánh dấu "AI-used"
-Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): War Bear (Illager). Corpse Wagon (The Horde) và Gilded Tusker (Nether) đã được @Hieu02 dựng lại từ đầu nhưng dựa trên model gốc của @yair (nhãn "AI-used"), nên vẫn là tác phẩm phái sinh của model đó và vẫn phải ghi công @yair. Quyết định cần làm: giữ kèm ghi công, hay nhờ làm một thiết kế hoàn toàn mới không dựa trên model cũ. Đã thay bằng bản Nova Studio: Bonecrack Crawler, Flittermass Swarm, Boomhand Gunner và Wizard (Villager). Chainhook Brute (The Horde) đã thay bằng bản của Thắng Ngô (người trong cộng đồng Minecraft Việt Nam): thuê làm theo kiểu như Nova Studio; theo lời bạn ấy nói với chủ dự án thì không dùng AI. Nếu có tin nhắn xác nhận thì nên lưu lại. Lava Tank (Nether) trước đây là bản do AI làm, đã thay bằng bản của @Hieu02 (Nova Studio).
+Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): Corpse Wagon (The Horde) và Gilded Tusker (Nether) đã được @Hieu02 dựng lại từ đầu nhưng dựa trên model gốc của @yair (nhãn "AI-used"), nên vẫn là tác phẩm phái sinh của model đó và vẫn phải ghi công @yair. Quyết định cần làm: giữ kèm ghi công, hay nhờ làm một thiết kế hoàn toàn mới không dựa trên model cũ. War Bear (Illager) đã thay bằng model mới của @Hieu02 (cấu trúc khác hẳn bản cũ; cần xác nhận có dựa trên model của @yair không). Đã thay bằng bản Nova Studio: Bonecrack Crawler, Flittermass Swarm, Boomhand Gunner và Wizard (Villager). Chainhook Brute (The Horde) đã thay bằng bản của Thắng Ngô (người trong cộng đồng Minecraft Việt Nam): thuê làm theo kiểu như Nova Studio; theo lời bạn ấy nói với chủ dự án thì không dùng AI. Nếu có tin nhắn xác nhận thì nên lưu lại. Lava Tank (Nether) trước đây là bản do AI làm, đã thay bằng bản của @Hieu02 (Nova Studio).
 
 Cần quyết định: thay tiếp bằng bản của studio, hay giữ kèm ghi công rõ. Các mẫu công trình cũ của ba phe được thiết kế cùng GPT và Claude (xem `CREDITS.md`) cũng cần được xem xét.
 
@@ -65,11 +65,10 @@ Vision and design: the direction of the mod is mine: the factions, units,
 buildings, mechanics and balance decisions.
 
 Art: buildings, unit models, weapon models and icons were made by artists I
-commissioned (Nova Studio, @Hieu02, Thắng Ngô). Some models (Corpse Wagon,
-Gilded Tusker, War Bear) are based on CC BY models by @yair on the Blockbench
-Workshop, which the author marks as AI-used. The Corpse Wagon and the Gilded
-Tusker were rebuilt by hand by an artist on top of that base. All credits are
-listed in CREDITS.md.
+commissioned (Nova Studio, @Hieu02, Thắng Ngô). Two models (Corpse Wagon and
+Gilded Tusker) are based on CC BY models by @yair on the Blockbench Workshop,
+which the author marks as AI-used; an artist rebuilt them by hand on top of
+that base. All credits are listed in CREDITS.md.
 
 Code: I'm not a programmer, and my job leaves me no time to learn. What I can
 give this project is detailed design and direction. The code is written with

@@ -141,13 +141,16 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (e.isAggressive() && clips.containsKey("cast")) play("cast", (ageInTicks / 20.0F) % len("cast"));
             else if (clips.containsKey("idle")) play("idle", ageInTicks / 20.0F);
         } else if (kind == Kind.WAR_BEAR) {      // old mod WarBearModel (v904)
-            if (e.deathTime > 0) play("death", Math.min(len("death"), e.deathTime / 20.0F * len("death")));
-            else if (this.attackTime > 0.0F) play("paw_swipe", this.attackTime * len("paw_swipe"));
-            else if (e.hurtTime > 0 && e.hurtDuration > 0) play("hit", (1.0F - e.hurtTime / (float) e.hurtDuration) * len("hit"));
-            else if (limbSwingAmount > 0.45F) play("gallop", limbSwing / 10.0F * len("gallop"));
-            else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 14.0F * len("walk"));
-            else if (e.isAggressive()) play("stand_roar", (ageInTicks / 20.0F) % len("stand_roar"));
-            else play("idle", (ageInTicks / 20.0F) % len("idle"));
+            // Nova Studio's War Bear V2 has only idle / move / attack, so every clip is looked up before it is used
+            String swipe = clips.containsKey("paw_swipe") ? "paw_swipe" : "attack";
+            String stride = clips.containsKey("walk") ? "walk" : "move";
+            if (e.deathTime > 0 && clips.containsKey("death")) play("death", Math.min(len("death"), e.deathTime / 20.0F * len("death")));
+            else if (this.attackTime > 0.0F && clips.containsKey(swipe)) play(swipe, this.attackTime * len(swipe));
+            else if (e.hurtTime > 0 && e.hurtDuration > 0 && clips.containsKey("hit")) play("hit", (1.0F - e.hurtTime / (float) e.hurtDuration) * len("hit"));
+            else if (limbSwingAmount > 0.45F && clips.containsKey("gallop")) play("gallop", limbSwing / 10.0F * len("gallop"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey(stride)) play(stride, limbSwing / (stride.equals("walk") ? 14.0F : 12.0F) * len(stride));
+            else if (e.isAggressive() && clips.containsKey("stand_roar")) play("stand_roar", (ageInTicks / 20.0F) % len("stand_roar"));
+            else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.CATAPULT) {      // old mod MountedCatapultModel (v939): attack clip runs once from the throw
             float atkLen = len("attack");
             Float st = ATTACK_START.get(e);

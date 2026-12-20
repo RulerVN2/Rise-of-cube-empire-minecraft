@@ -4824,3 +4824,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Bản nháp AI disclosure trong docs/QUALITY_BAR.md
 - Thêm mục 8 vào `docs/QUALITY_BAR.md`: bản nháp tuyên bố AI cho trang mod (tầm nhìn và thiết kế của chủ dự án, nghệ thuật do artist được thuê, các model dựa trên model CC BY của @yair, mã viết với AI và kiểm bằng test và người chơi), kèm danh sách việc cần kiểm lại trước khi đăng. Chỉ là tài liệu, không đổi code.
+
+## ron-core — War Bear V2 (Illager) của @Hieu02
+- Thay model War Bear (Illager, Woodland Mansion) bằng bản "Armored Grizzly" của @Hieu02 (gói `Illager_War_Bear_V2.zip`). Sinh lại `models/entity/roce/war_bear.json`, `textures/entities/roce/war_bear.png`; vẽ lại icon `mobheads/roce_war_bear.png` (đầu + hàm) bằng `tools/roce_bbicon.py`. Thêm `tools/art_illager/war_bear/War_Bear_V2.bbmodel`, giữ file nguồn cũ để đối chiếu. Model mới có 8 nhóm xương và 3 clip (`idle`, `move`, `attack`), khác hẳn bản cũ (26 nhóm, 10 clip).
+- Code: nhánh `Kind.WAR_BEAR` trong `RoceBbModel` trước đây gọi thẳng `death`, `paw_swipe`, `hit`, `gallop`, `walk`, `stand_roar` (thiếu clip sẽ lỗi). Nay mỗi clip được kiểm tra trước khi dùng: `attack` thay `paw_swipe`, `move` thay `walk`, bỏ qua `death`, `hit`, `gallop`, `stand_roar` nếu không có. Với file cũ hành vi không đổi. Không còn clip chết nên renderer vẫn lật nghiêng (`tipOnDeath` đã bật).
+- Kích thước: model mới dài 40, rộng 19, cao 23 (cũ 29 / 15 / 24); scale 1.3 giảm xuống 1.15 để thân không dài quá hitbox 1.7 x 1.9 (chiều dài hiển thị ~46, chiều cao ~27; cũ 38 và 32). Hitbox giữ nguyên.
+- Credit: `CREDITS.md` thay mục cũ của @yair bằng mục "War Bear V2 (Illager) - @Hieu02 (Nova Studio)", ghi rõ chưa biết model mới có dựa trên model của @yair không (cấu trúc khác hẳn) và cần khôi phục credit @yair nếu có. Chưa chơi thử trong game: cần xem cỡ so với hitbox, bước đi, đòn đánh, icon trong menu.
