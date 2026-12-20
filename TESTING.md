@@ -4946,3 +4946,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Log chạy thử: "Using missing texture, unable to load reignofnether:item/scroll_of_recall ... Image not of any known type, or corrupt". Nguyên nhân: file `textures/item/scroll_of_recall.png` thật ra là ảnh WebP đổi đuôi `.png` (từ RoN). Đã đổi thành PNG thật (16×16, cùng điểm ảnh). Quét toàn bộ `.png` trong `src`: chỉ file này sai.
 - Thêm JUnit `everyPngTextureIsReallyAPng` (mọi `.png` dưới `assets` phải bắt đầu bằng chữ ký PNG) để lỗi này không quay lại.
 - Chưa xem trong game (mong sẽ hết ô tím đen).
+
+## ron-core — Test Knight (Villager) bậc thang: chưa tái hiện lại được
+- Lần hỏng duy nhất còn lại (commit 5b85fd0): Knight tới đích rồi lệch dần ~0,011 khối/tick suốt khoảng 500 tick, dừng cách đích 6 khối. Lúc hỏng `consecutive=37` (không phải liên tục), nghĩa là có lúc đơn vị không còn "rảnh", nên neo vị trí của `holdPosition` bị bỏ rồi đặt lại tại chỗ đã lệch. Giả thuyết (chưa kiểm chứng): lệnh di chuyển "persistent" của đơn vị đặt lại đường đi khi bị đẩy khỏi đích, làm neo bị gỡ.
+- Từ đó đến commit 4e2db4d: 8 lần chạy cuối đều qua 53/53; cộng các lần chạy trước đó, 29 lần liên tiếp không hỏng, nên chưa bắt được thêm dữ liệu. Thông báo lỗi của test đã in `holds` và bộ đếm neo bị bỏ [không rảnh, bị đánh, không chạm đất] để lần hỏng sau lộ nguyên nhân.
+- Nguồn lực đẩy 0,011 khối/tick vẫn chưa tìm ra. Không đổi hành vi nào ở lần này.
