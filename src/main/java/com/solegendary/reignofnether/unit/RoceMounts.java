@@ -87,6 +87,9 @@ public final class RoceMounts {
                     || g instanceof net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal);
         boolean idle = rider.getTarget() == null && !m.getMoveControl().hasWanted() && m.getNavigation().isDone();
         if (!idle) return;
+        String inputs = String.format("in[m xxa=%.3f yya=%.3f zza=%.3f speed=%.3f rider xxa=%.3f zza=%.3f jump=%s ctrl=%s dash=%s ground=%s moveCtl=%s navDone=%s]",
+                m.xxa, m.yya, m.zza, m.getSpeed(), rider.xxa, rider.zza, m.isJumping(), m.getControllingPassenger() == rider,
+                m instanceof Camel cc && cc.isDashing(), m.onGround(), m.getMoveControl().hasWanted(), m.getNavigation().isDone());
         float y = m.getYRot();
         rider.setYRot(y);
         rider.yRotO = y;
@@ -94,7 +97,7 @@ public final class RoceMounts {
         rider.setYBodyRot(y);
         rider.xxa = 0; rider.zza = 0;
         m.xxa = 0; m.zza = 0;
-        brakeIdle(rider, m);
+        brakeIdle(rider, m, inputs);
     }
 
     /** how many ticks an idle mount (no order, no path, no input) still carried horizontal speed and was braked (GameTests read this) */
@@ -109,7 +112,7 @@ public final class RoceMounts {
      *  0.020, 0.000 per tick for hundreds of ticks, 6 blocks past the goal): the brake then fired on some ticks and not on others. */
     private static final double BRAKE_MIN_SPEED = 0.003;
 
-    private static void brakeIdle(Mob rider, AbstractHorse m) {
+    private static void brakeIdle(Mob rider, AbstractHorse m, String inputs) {
         net.minecraft.world.phys.Vec3 d = m.getDeltaMovement();
         double h = Math.hypot(d.x, d.z);
         int[] st = BRAKE_LOG.computeIfAbsent(rider, r -> new int[]{0, 0});
@@ -117,7 +120,7 @@ public final class RoceMounts {
         if (!m.onGround()) return;
         idleBrakes++;
         st[1]++;
-        lastIdleBrake = String.format("delta=%.3f,%.3f consecutive=%d wanted=%s onPos=%s", d.x, d.z, st[1], m.getMoveControl().hasWanted(), m.getOnPos());
+        lastIdleBrake = String.format("delta=%.3f,%.3f consecutive=%d wanted=%s onPos=%s %s", d.x, d.z, st[1], m.getMoveControl().hasWanted(), m.getOnPos(), inputs);
         if (rider.tickCount - st[0] >= 100) {
             st[0] = rider.tickCount;
             com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[MountIdlePush] {} on {}: {}", rider.getType(), m.getType(), lastIdleBrake);
