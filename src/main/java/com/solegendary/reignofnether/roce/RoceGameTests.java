@@ -1405,4 +1405,41 @@ public class RoceGameTests {
             h.succeed();
         });
     }
+
+    /** Cannon (Villager) Greatbolt: the ability is on the cannon, firing starts the 24-tick animation and the cooldown, a second use during it is refused,
+     *  the bolt leaves the muzzle at tick 8 (one RoceShell flagged as Greatbolt), it hurts the target, and the building-damage multiplier is back to 1 afterwards. */
+    @GameTest(template = "empty", batch = "roce_greatbolt", timeoutTicks = 400)
+    public static void cannonFiresGreatbolt(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var cannon = (com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.BOMBARD_CANNON_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 3)), "gb_a");
+        h.assertTrue(cannon != null, "Cannon did not spawn");
+        cannon.setInvulnerable(true);
+        var foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 0, 16)), "gb_b");
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+        foe.setHealth(2000);
+        foe.setNoAi(true);
+        var abs = cannon.getAbilities().get();
+        h.assertTrue(abs.size() == 1 && abs.get(0) instanceof com.solegendary.reignofnether.ability.abilities.Greatbolt, "the Cannon should have exactly the Greatbolt ability, has " + abs.size());
+        var gb = abs.get(0);
+        h.assertTrue(gb.isOffCooldown(cannon), "Greatbolt should start off cooldown");
+        float f0 = hpTotal(foe);
+        gb.use(lv, cannon, foe.getOnPos());
+        h.assertTrue(cannon.getGreatboltAge() >= 0, "firing did not start");
+        h.assertTrue(!gb.isOffCooldown(cannon), "no cooldown after firing");
+        h.assertTrue(!cannon.startGreatbolt(foe.getOnPos()), "a second Greatbolt was accepted while the first was still being fired");
+        int[] bolts = {0};
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        h.onEachTick(() -> { for (var e : lv.getEntities(EntityRegistrar.ROCE_SHELL.get(), e -> true))
+            if (e.isGreatbolt() && seen.add(e.getId())) bolts[0]++; });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(bolts[0] == 1, "expected exactly one Greatbolt shell, saw " + bolts[0]);
+            h.assertTrue(cannon.getGreatboltAge() == -1, "the animation counter did not return to -1: " + cannon.getGreatboltAge());
+            h.assertTrue(cannon.blastBuildingMult == 1.0F, "building damage multiplier left at " + cannon.blastBuildingMult);
+            h.assertTrue(f0 - hpTotal(foe) > 0, "the Greatbolt did no damage (target hp " + hpTotal(foe) + " of " + f0 + ")");
+            h.assertTrue(!gb.isOffCooldown(cannon), "cooldown ended far too early");
+            h.succeed();
+        });
+    }
 }

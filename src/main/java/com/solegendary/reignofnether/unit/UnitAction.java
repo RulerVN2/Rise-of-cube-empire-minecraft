@@ -91,6 +91,7 @@ public enum UnitAction {
     PLACE_HEALING_WARD, PLACE_SCOUT_EYE,   // ROCE (Nether): Piglin Doctor
     DEPLOY_WAR_WAGON,   // ROCE (Illager): War Wagon -> Mini War Camp
     PACK_UP_WAR_CAMP,   // ROCE (Illager): Mini War Camp -> War Wagon
+    SHOOT_GREATBOLT,    // ROCE (Villager): Cannon -> Greatbolt
 
     // hero abilities
     BLOOD_MOON,

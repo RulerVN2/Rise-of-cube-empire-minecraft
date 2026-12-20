@@ -1,5 +1,14 @@
 package com.solegendary.reignofnether.unit.units.villagers;
 
+import com.solegendary.reignofnether.ability.Abilities;
+import com.solegendary.reignofnether.ability.abilities.Greatbolt;
+import com.solegendary.reignofnether.keybinds.Keybindings;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import com.solegendary.reignofnether.entities.BlazeUnitFireball;
 import com.solegendary.reignofnether.entities.RoceShell;
 import com.solegendary.reignofnether.fogofwar.FogOfWarClientboundPacket;
@@ -42,8 +51,82 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
     final static public float armorValue = 6f;
     final static public float rangedDamageResist = 0.3f;
 
+    // ---- Greatbolt (ability): a 1.2 s firing animation, the bolt leaves the muzzle at tick 8 (see tools/art_human/villager_cannon/README_VI.txt)
+    public static final Abilities ABILITIES = new Abilities();
+    static { ABILITIES.add(new Greatbolt(), Keybindings.abilitySlot1); }
+    public static final int GREATBOLT_FIRE_TICK = 8, GREATBOLT_TOTAL_TICKS = 24;
+    private static final EntityDataAccessor<Integer> GREATBOLT_AGE = SynchedEntityData.defineId(BombardCannonUnit.class, EntityDataSerializers.INT);
+    private Vec3 greatboltTarget = null;
+    /** building damage multiplier while a Greatbolt explosion is being resolved (read by BuildingServerEvents.onExplosion through getBuildingDamage) */
+    public float blastBuildingMult = 1.0F;
+
     public BombardCannonUnit(EntityType<? extends Vindicator> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GREATBOLT_AGE, -1);
+    }
+
+    /** ticks since the Greatbolt animation began; -1 when not firing (synced so the client model can play the clip) */
+    public int getGreatboltAge() { return this.entityData.get(GREATBOLT_AGE); }
+
+    @Override public Abilities getAbilities() { return ABILITIES; }
+    @Override public void updateAbilityButtons() { }
+
+    /** Begins a Greatbolt at the block (clamped to the cannon's range). False when one is already being fired. */
+    public boolean startGreatbolt(BlockPos bp) {
+        if (level().isClientSide() || getGreatboltAge() >= 0) return false;
+        double tx = bp.getX() + 0.5, ty = bp.getY() + 1.0, tz = bp.getZ() + 0.5;
+        double dx = tx - getX(), dz = tz - getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (flat > attackRange) { tx = getX() + dx / flat * attackRange; tz = getZ() + dz / flat * attackRange; }
+        greatboltTarget = new Vec3(tx, ty, tz);
+        getNavigation().stop();
+        faceGreatboltTarget();
+        this.entityData.set(GREATBOLT_AGE, 0);
+        return true;
+    }
+
+    private void faceGreatboltTarget() {
+        if (greatboltTarget == null) return;
+        float yaw = (float) (Mth.atan2(greatboltTarget.z - getZ(), greatboltTarget.x - getX()) * (180.0 / Math.PI)) - 90.0F;
+        setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) return;
+        int age = getGreatboltAge();
+        if (age < 0) return;
+        getNavigation().stop();
+        faceGreatboltTarget();
+        if (age % 4 == 0 && age <= 12 && level() instanceof ServerLevel sl)   // steam rises from the boiler at ticks 0, 4, 8, 12
+            sl.sendParticles(ParticleTypes.CLOUD, getX() - Math.sin(Math.toRadians(getYRot())) * -0.75, getY() + 1.1, getZ() + Math.cos(Math.toRadians(getYRot())) * -0.75, 3, 0.1, 0.05, 0.1, 0.02);
+        if (age == GREATBOLT_FIRE_TICK && greatboltTarget != null) fireGreatbolt(greatboltTarget);
+        age++;
+        if (age >= GREATBOLT_TOTAL_TICKS) { age = -1; greatboltTarget = null; }
+        this.entityData.set(GREATBOLT_AGE, age);
+    }
+
+    private void fireGreatbolt(Vec3 t) {
+        double yawRad = Math.toRadians(getYRot());
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);   // the muzzle at (0,14,-22.35) model units is 1.4 blocks ahead and 0.875 up
+        RoceShell bolt = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), Greatbolt.BLAST_RADIUS);
+        bolt.setGreatbolt(true);
+        bolt.setPos(getX() + fx * 1.4, getY() + 0.875, getZ() + fz * 1.4);
+        double dx = t.x - bolt.getX(), dy = t.y - bolt.getY(), dz = t.z - bolt.getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        bolt.shoot(dx, flat * RoceShell.launchSlope(flat, dy, 1.6, 0.04), dz, 1.6F, 0.5F);
+        level().addFreshEntity(bolt);
+        this.playSound(SoundEvents.GENERIC_EXPLODE, 1.6F, 0.7F);
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, bolt.getX(), bolt.getY(), bolt.getZ(), 10, 0.25, 0.2, 0.25, 0.03);
+            sl.sendParticles(ParticleTypes.FLAME, bolt.getX(), bolt.getY(), bolt.getZ(), 6, 0.15, 0.1, 0.15, 0.04);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -63,6 +146,7 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
 
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
+        if (getGreatboltAge() >= 0) return;   // busy firing the Greatbolt
         shootShell(pTarget.getX(), pTarget.getY(0.4), pTarget.getZ(), new ItemStack(ItemRegistrar.CANNONBALL.get()), 2.0F);
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
@@ -70,6 +154,7 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
 
     @Override
     public void performUnitRangedAttack(double x, double y, double z, float velocity) {
+        if (getGreatboltAge() >= 0) return;
         shootShell(x, y, z, new ItemStack(ItemRegistrar.CANNONBALL.get()), 2.0F);
     }
 
@@ -87,5 +172,5 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
         level().addFreshEntity(shell);
     }
 
-    @Override public float getBuildingDamage() { return 12.0f; }
+    @Override public float getBuildingDamage() { return 12.0f * blastBuildingMult; }
 }

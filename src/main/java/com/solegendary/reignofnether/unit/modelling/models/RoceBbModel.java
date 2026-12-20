@@ -152,6 +152,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (e.isAggressive() && clips.containsKey("stand_roar")) play("stand_roar", (ageInTicks / 20.0F) % len("stand_roar"));
             else if (clips.containsKey("idle")) play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.CATAPULT) {      // old mod MountedCatapultModel (v939): attack clip runs once from the throw
+            if (e instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit gb && gb.getGreatboltAge() >= 0 && clips.containsKey("greatbolt")) {
+                play("greatbolt", (gb.getGreatboltAge() + ageInTicks % 1.0F) / 20.0F);   // Cannon (Villager) Greatbolt: 1.2 s, runs from the synced tick counter
+                return;
+            }
             float atkLen = len("attack");
             Float st = ATTACK_START.get(e);
             if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= atkLen * 20.0F || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }

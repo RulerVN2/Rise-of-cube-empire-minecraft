@@ -18,6 +18,18 @@ import net.minecraft.world.phys.HitResult;
  * (see RoceSiegeUnit) the same way it does for Ghast fireballs and mounted Pillager arrows.
  */
 public class RoceShell extends ThrowableItemProjectile {
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> GREATBOLT =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShell.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GREATBOLT, false);
+    }
+
+    /** ROCE (Villager Cannon): the Greatbolt ability. Drawn as the big iron-tipped bolt model; its blast hurts buildings twice as much. */
+    public void setGreatbolt(boolean v) { this.entityData.set(GREATBOLT, v); }
+    public boolean isGreatbolt() { return this.entityData.get(GREATBOLT); }
     private float radius = 1.0f;
     private int maxTicks = 100;
     private int fireSeconds = 0;
@@ -95,7 +107,14 @@ public class RoceShell extends ThrowableItemProjectile {
         super.onHit(result);
         if (!level().isClientSide()) {
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
-            level().explode(owner, getX(), getY(), getZ(), radius, false, Level.ExplosionInteraction.BLOCK);
+            com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
+                    isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;
+            if (cannon != null) cannon.blastBuildingMult = com.solegendary.reignofnether.ability.abilities.Greatbolt.DAMAGE_MULT;
+            try {
+                level().explode(owner, getX(), getY(), getZ(), radius, false, Level.ExplosionInteraction.BLOCK);
+            } finally {
+                if (cannon != null) cannon.blastBuildingMult = 1.0F;
+            }
             if (rocketFx && level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 30, 0.6, 0.5, 0.6, 0.08);
                 sl.sendParticles(ParticleTypes.FIREWORK, getX(), getY(), getZ(), 25, 0.5, 0.5, 0.5, 0.15);
