@@ -4788,5 +4788,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Chưa chơi thử trong game: cần nhìn xem bánh có quay khi chạy, nòng có giật khi bắn, không bị lệch hay chìm đất, icon trong menu và khung chọn.
 
 ## ron-core — Icon Mounted Catapult (Illager) của @Hieu02
-- Thay `textures/mobheads/roce_mounted_catapult.png` (32x32, nền trong, người cưỡi ngựa kéo máy bắn đá) bằng icon @Hieu02 (Nova Studio) gửi qua người dùng. Giữ nguyên kích thước 32x32 vì thư mục `mobheads` đã có nhiều icon không phải 64x64 và game tự co. Bản cũ là hình khối đơn giản vẽ bằng code (không phải model).
+- Thay `textures/mobheads/roce_mounted_catapult.png` (32x32, nền trong, người cưỡi ngựa kéo máy bắn đá) bằng icon @Hieu02 (Nova Studio) gửi qua người dùng. Giữ nguyên kích thước 32x32 vì thư mục `mobheads` đã có nhiều icon không phải 64x64 và game tự co. Bản cũ là hình khối đơn giản (nguồn gốc không rõ trong repo).
 - Ghi công trong `CREDITS.md` (mục mới "Mounted Catapult icon"). Chưa nhìn trong game: cần xem icon trong menu huấn luyện và khung chọn có rõ và không bị méo.
