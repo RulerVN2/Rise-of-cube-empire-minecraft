@@ -4771,5 +4771,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Bảng lập bằng script đọc code (`Buildings.java`, `Factions.java`, các lớp công trình), không đổi code game; chưa tự kiểm với hình ảnh trong game.
 
 ## ron-core — Ghi công Nova Studio và cách làm mod
-- `mods.toml` (`credits`, `authors`) và file mới `CREDITS.md` ghi: công trình Illager, model đơn vị và model vũ khí do Nova Studio (Vietnam) làm; thiết kế và định hướng do RulerVN2; code viết với sự hỗ trợ của AI (Claude) và được kiểm bằng test tự động; mod nền Reign of Nether (SoLegendary, Goodbird, GPL-3.0).
+- `mods.toml` (`credits`, `authors`) và `CREDITS.md` (thêm mục "Rise of Cubic Empire team" ở đầu, giữ nguyên toàn bộ ghi công cũ; lần commit đầu mình lỡ ghi đè cả file, đã khôi phục) ghi: công trình Illager, model đơn vị và model vũ khí do Nova Studio (Vietnam) làm; thiết kế và định hướng do RulerVN2; code viết với sự hỗ trợ của AI (Claude) và được kiểm bằng test tự động; mod nền Reign of Nether (SoLegendary, Goodbird, GPL-3.0).
 - Phạm vi ghi theo đúng lời người dùng ("công trình của Illager mới, và các model đơn vị, vũ khí theo sau"), ở mức nhóm; chưa liệt kê từng đơn vị hay công trình cụ thể. Chưa có xác nhận bằng văn bản từ Nova Studio trong repo (người dùng tự lo).
