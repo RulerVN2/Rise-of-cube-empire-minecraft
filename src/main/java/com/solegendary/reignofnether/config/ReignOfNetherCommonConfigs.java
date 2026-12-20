@@ -52,7 +52,6 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.PIGLIN_DOCTOR.define(BUILDER);
         UnitCosts.FLITTERMASS_SWARM.define(BUILDER);
         UnitCosts.BONECRACK_CRAWLER.define(BUILDER);
-        UnitCosts.STRAY_GOAT.define(BUILDER);
         UnitCosts.CAVE_SPIDER.define(BUILDER);
         UnitCosts.ZOMBIE_BRUTE.define(BUILDER);
         UnitCosts.WAR_BEAR.define(BUILDER);
@@ -342,7 +341,6 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_BEAR = ResourceCostConfigEntry.Unit(320,65,120,60,5, ResourceCosts.WAR_BEAR, "War Bear Config");
         public static final ResourceCostConfigEntry ZOMBIE_BRUTE = ResourceCostConfigEntry.Unit(105,35,0,33,3, ResourceCosts.ZOMBIE_BRUTE, "Zombie Brute Config");
         public static final ResourceCostConfigEntry CAVE_SPIDER = ResourceCostConfigEntry.Unit(40,10,0,18,2, ResourceCosts.CAVE_SPIDER, "Cave Spider Config");
-        public static final ResourceCostConfigEntry STRAY_GOAT = ResourceCostConfigEntry.Unit(80,30,0,24,2, ResourceCosts.STRAY_GOAT, "Stray Goat Config");
         public static final ResourceCostConfigEntry BONECRACK_CRAWLER = ResourceCostConfigEntry.Unit(105,0,45,33,3, ResourceCosts.BONECRACK_CRAWLER, "Bonecrack Crawler Config");
         public static final ResourceCostConfigEntry FLITTERMASS_SWARM = ResourceCostConfigEntry.Unit(55,100,0,36,4, ResourceCosts.FLITTERMASS_SWARM, "Flittermass Swarm Config");
         public static final ResourceCostConfigEntry ACID_THROWER = ResourceCostConfigEntry.Unit(55,0,70,28,2, ResourceCosts.ACID_THROWER, "Acid Thrower Config");

@@ -58,7 +58,8 @@ The building templates of these three factions (`data/aoe2/buildings/*.json`) we
 - Used: a derived variant, the "Grave Hauler" (bone spikes, skull and dark wood / purple palette added on the frame, wheels and boulder; same groups and animations idle / fire / roll), as the model of the Horde Corpse Wagon: `textures/entity/grave_hauler.png`, `client/GraveHaulerQuads.java` + `models/grave_hauler_quads.bin` (generated), `client/GraveHaulerModel.java`. The variant was supplied by the project owner; sources kept in `tools/art_horde/grave_hauler/`.
 - Modified: scaled to 0.30, converted by `tools/gen_grave_hauler.py` into directly drawn quads, animations reduced to wheel spin and one throwing swing (arm, bucket, winch, boulder hidden when thrown). The previous Corpse Wagon model (`CorpseWagon.java`, tools/art_horde/corpse_wagon_v2) is no longer used.
 
-## Stray Goat (CC BY)
+## Stray Goat (CC BY) - removed from the mod
+- Per the project owner the Stray Goat unit was cut from the game: its model, texture and icon are no longer shipped in the mod. The source model stays in `tools/art_horde/stray_goat/` for reference, and the credit below is kept for the record.
 - **Stray Goat**: model by @elma_taburlas, Blockbench Workshop, licence CC BY. Used as the model of the Horde Stray Goat: `textures/entity/stray_goat.png`, `models/entity/stray_goat.json`, `client/StrayGoatModel.java`. Modification: converted to the mod's own model format, drawn at 0.9 scale with a team-colour ring added; walking and head animations are written by the mod (the file has none). Source file kept in `tools/art_horde/stray_goat/`.
 
 ## Spartan Weaponry (Apache-2.0)

@@ -353,7 +353,7 @@ public class RoceGameTests {
     public static void hordeAndNetherUnitsSpawn(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
-        var horde = java.util.List.of(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), EntityRegistrar.STRAY_GOAT_UNIT.get(), EntityRegistrar.CAVE_SPIDER_UNIT.get(),
+        var horde = java.util.List.of(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), EntityRegistrar.CAVE_SPIDER_UNIT.get(),
                 EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), EntityRegistrar.CORPSE_WAGON_UNIT.get(),
                 EntityRegistrar.PHANTOM_UNIT.get());
         var nether = java.util.List.of(EntityRegistrar.GILDED_TUSKER_UNIT.get(), EntityRegistrar.LAVA_TANK_UNIT.get());

@@ -67,7 +67,6 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.CORPSE_WAGON_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit.createAttributes().build());
         evt.put(EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmUnit.createAttributes().build());
         evt.put(EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerUnit.createAttributes().build());
-        evt.put(EntityRegistrar.STRAY_GOAT_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.StrayGoatUnit.createAttributes().build());
         evt.put(EntityRegistrar.CAVE_SPIDER_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.CaveSpiderUnit.createAttributes().build());
         evt.put(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit.createAttributes().build());
         evt.put(EntityRegistrar.WAR_BEAR_UNIT.get(), com.solegendary.reignofnether.unit.units.illagers.WarBearUnit.createAttributes().build());

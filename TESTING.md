@@ -4881,3 +4881,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Nút Discord ở `TitleScreenMixin` trỏ tới Discord của Reign of Nether, dễ làm người chơi nhầm là cộng đồng của dự án này. Thêm cờ `SHOW_DISCORD_BUTTON = false`, nút không còn được thêm vào màn hình. Code nút và ảnh `textures/gui/title/discord.png` vẫn giữ để bật lại sau (đổi cờ thành `true` và đổi link khi dự án có Discord riêng).
 - Không đổi: nút "Get RTS maps!" (vẫn trỏ tới gói bản đồ RoN trên CurseForge). Nhắc: cần quyết định giữ hay bỏ trước khi phát hành.
 - Chưa kiểm trong game: màn hình chính không còn biểu tượng Discord ở góc dưới phải và không có lỗi khi mở.
+
+## ron-core — Bỏ Stray Goat (The Horde)
+- Theo ý chủ dự án (đơn vị không có vai trò rõ), xóa hẳn Stray Goat khỏi mod: `StrayGoatUnit`, `StrayGoatProd`, đăng ký entity `stray_goat_unit`, renderer, thuộc tính, chi phí (`ResourceCosts`, config), mục sản xuất (`ProductionItems`), nút huấn luyện ở Graveyard, dòng trong `Factions`, danh sách id trong `ProductionPlacement`, 4 dòng lang, và 3 file tài nguyên (model `stray_goat.json`, texture, icon `roce_stray_goat.png`).
+- Graveyard vẫn huấn luyện Zombie, Husk, Drowned, Skeleton, Stray (của RoN) và Bogged. Stray thường của RoN không đổi. Tooltip Graveyard đổi thành "Trains: Zombie, Skeleton."
+- `RoceContentTest`: bỏ Stray Goat khỏi các danh sách kiểm tra; thêm kiểm tra ngược (Graveyard không được còn `STRAY_GOAT`). `RoceGameTests.hordeAndNetherUnitsSpawn` bỏ Stray Goat khỏi danh sách.
+- Giữ lại: file nguồn `tools/art_horde/stray_goat/Stray_Goat.bbmodel` và credit của @elma_taburlas trong `CREDITS.md` (ghi chú "removed from the mod"). Các script `tools/gen_roce_*.py` vẫn nhắc Stray Goat, không chạy lại các script đó.
+- Ảnh hưởng: save cũ có Stray Goat sẽ mất những con này khi mở (entity không còn đăng ký). Chưa chơi thử trong game: mở Graveyard xem bảng huấn luyện không còn Stray Goat và không lỗi.

@@ -43,7 +43,6 @@ public class ResourceCosts {
     public static final ResourceCost PIGLIN_DOCTOR = new ResourceCost(ID, "PIGLIN_DOCTOR");
     public static final ResourceCost FLITTERMASS_SWARM = new ResourceCost(ID, "FLITTERMASS_SWARM");
     public static final ResourceCost BONECRACK_CRAWLER = new ResourceCost(ID, "BONECRACK_CRAWLER");
-    public static final ResourceCost STRAY_GOAT = new ResourceCost(ID, "STRAY_GOAT");
     public static final ResourceCost CAVE_SPIDER = new ResourceCost(ID, "CAVE_SPIDER");
     public static final ResourceCost ZOMBIE_BRUTE = new ResourceCost(ID, "ZOMBIE_BRUTE");
     public static final ResourceCost WAR_BEAR = new ResourceCost(ID, "WAR_BEAR");
@@ -363,7 +362,6 @@ public class ResourceCosts {
         PIGLIN_DOCTOR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_DOCTOR);
         FLITTERMASS_SWARM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.FLITTERMASS_SWARM);
         BONECRACK_CRAWLER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BONECRACK_CRAWLER);
-        STRAY_GOAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STRAY_GOAT);
         CAVE_SPIDER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CAVE_SPIDER);
         ZOMBIE_BRUTE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.ZOMBIE_BRUTE);
         WAR_BEAR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WAR_BEAR);

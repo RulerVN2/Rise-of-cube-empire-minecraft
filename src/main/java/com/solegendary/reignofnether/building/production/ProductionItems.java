@@ -41,7 +41,6 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd ACID_THROWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "acid_thrower"), new com.solegendary.reignofnether.unit.units.monsters.AcidThrowerProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd FLITTERMASS_SWARM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flittermass_swarm"), new com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd BONECRACK_CRAWLER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bonecrack_crawler"), new com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd());
-    public static final com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd STRAY_GOAT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stray_goat"), new com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd CAVE_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cave_spider"), new com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd ZOMBIE_BRUTE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "zombie_brute"), new com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.WarBearProd WAR_BEAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "war_bear"), new com.solegendary.reignofnether.unit.units.illagers.WarBearProd());
@@ -237,7 +236,6 @@ public class ProductionItems {
         PIGLIN_DOCTOR,
         FLITTERMASS_SWARM,
         BONECRACK_CRAWLER,
-        STRAY_GOAT,
         CAVE_SPIDER,
         ZOMBIE_BRUTE,
         WAR_BEAR,

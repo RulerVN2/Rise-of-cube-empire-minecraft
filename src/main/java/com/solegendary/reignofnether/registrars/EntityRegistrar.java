@@ -235,12 +235,6 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cave_spider_unit").toString()));
 
-    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.StrayGoatUnit>> STRAY_GOAT_UNIT = ENTITIES.register("stray_goat_unit",
-            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.StrayGoatUnit::new, MobCategory.CREATURE)
-                    .sized(0.8F, 1.6F)
-                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
-                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stray_goat_unit").toString()));
-
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerUnit>> BONECRACK_CRAWLER_UNIT = ENTITIES.register("bonecrack_crawler_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerUnit::new, MobCategory.CREATURE)
                     .sized(1.4F, 1.0F)
@@ -779,7 +773,6 @@ public class EntityRegistrar {
             case com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd.itemName -> EntityRegistrar.CORPSE_WAGON_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.FlittermassSwarmProd.itemName -> EntityRegistrar.FLITTERMASS_SWARM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.BonecrackCrawlerProd.itemName -> EntityRegistrar.BONECRACK_CRAWLER_UNIT.get();
-            case com.solegendary.reignofnether.unit.units.monsters.StrayGoatProd.itemName -> EntityRegistrar.STRAY_GOAT_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.CaveSpiderProd.itemName -> EntityRegistrar.CAVE_SPIDER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.ZombieBruteProd.itemName -> EntityRegistrar.ZOMBIE_BRUTE_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.WarBearProd.itemName -> EntityRegistrar.WAR_BEAR_UNIT.get();
