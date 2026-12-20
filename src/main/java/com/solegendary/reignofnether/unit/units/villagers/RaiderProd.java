@@ -61,7 +61,7 @@ public class RaiderProd extends ProductionItem implements IUnitProductionItem {
         ));
         return new StartProductionButton(
             RaiderProd.itemName,
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/vindicator.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_raider.png"),
             hotkey,
             () -> false,
             () -> true,
@@ -73,7 +73,7 @@ public class RaiderProd extends ProductionItem implements IUnitProductionItem {
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(
             RaiderProd.itemName,
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/vindicator.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_raider.png"),
             prodBuilding,
             this,
             first

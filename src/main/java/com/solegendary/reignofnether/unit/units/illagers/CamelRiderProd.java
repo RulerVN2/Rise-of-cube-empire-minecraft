@@ -38,7 +38,7 @@ public class CamelRiderProd extends ProductionItem implements IUnitProductionIte
 
     public final static String itemName = "Camel Rider";
     public final static ResourceCost cost = ResourceCosts.CAMEL_RIDER;
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/vindicator.png");
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_camel_rider.png");
 
     public CamelRiderProd() {
         super(cost);
