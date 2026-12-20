@@ -4888,3 +4888,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - `RoceContentTest`: bỏ Stray Goat khỏi các danh sách kiểm tra; thêm kiểm tra ngược (Graveyard không được còn `STRAY_GOAT`). `RoceGameTests.hordeAndNetherUnitsSpawn` bỏ Stray Goat khỏi danh sách.
 - Giữ lại: file nguồn `tools/art_horde/stray_goat/Stray_Goat.bbmodel` và credit của @elma_taburlas trong `CREDITS.md` (ghi chú "removed from the mod"). Các script `tools/gen_roce_*.py` vẫn nhắc Stray Goat, không chạy lại các script đó.
 - Ảnh hưởng: save cũ có Stray Goat sẽ mất những con này khi mở (entity không còn đăng ký). Chưa chơi thử trong game: mở Graveyard xem bảng huấn luyện không còn Stray Goat và không lỗi.
+
+## ron-core — Test chập chờn: phanh ngựa/lạc đà và chẩn đoán test Raider
+- Phân tích 3 lần GameTest sau khi bỏ Stray Goat: lần 1 hỏng `camelridercrossesstepswithrtspaths`, lần 2 hỏng `raiderthrowstorchesatbuilding`, lần 3 qua 51/51.
+- Camel: sau khi đến đích, lạc đà trôi ~6 khối (log `[MountIdlePush] delta=0.020,0.000 consecutive=1` lặp lại, mỗi dòng cách nhau 100 tick), dừng cách đích 6,1 khối (ngưỡng test là dưới 6). Tốc độ trôi đúng bằng ngưỡng phanh `h < 0.02` trong `RoceMounts.brakeIdle`, nên phanh lúc chạy lúc bỏ qua. Sửa: ngưỡng thành hằng `BRAKE_MIN_SPEED = 0.003`. Nguồn gây lực đẩy 0.02 vẫn chưa biết; đây chỉ là xử lý triệu chứng cho đơn vị đang rảnh.
+- Raider: log lần hỏng cho thấy mục tiêu đơn vị là một Mounted Catapult đã chết và mục tiêu công trình là null; chỉ `illagerUnitsSpawnWithMounts` sinh Mounted Catapult, nên nhiều khả năng là đơn vị sót lại từ bài kia. Chưa sửa gốc. Thêm vào thông báo lỗi của test danh sách các đơn vị trong 45 khối quanh Raider (`nearbyUnits`: loại, chủ, còn sống, vị trí) để lần hỏng sau có dữ liệu.
+- Kiểm chứng: xem kết quả nhiều lần chạy GameTest ghi ở lượt sau. Chưa chơi thử trong game: ngựa/lạc đà đã đến đích có đứng yên hẳn không.

@@ -105,11 +105,15 @@ public final class RoceMounts {
     /** GameTests: a Knight / Camel Rider that had arrived kept sliding at a steady ~0.056 blocks per tick with no path, no MoveControl target and
      *  zero input on the mount and the rider (nothing in the mod writes that speed). An idle mount stands still: drop the leftover speed, and log the
      *  speed seen at the start of the next tick so a source that re-applies it every tick shows up as a repeating value. */
+    /** Speeds below this are left alone. It was 0.02, exactly the speed an arrived mount crept at in GameTests (camelRiderCrossesStepsWithRtsPaths:
+     *  0.020, 0.000 per tick for hundreds of ticks, 6 blocks past the goal): the brake then fired on some ticks and not on others. */
+    private static final double BRAKE_MIN_SPEED = 0.003;
+
     private static void brakeIdle(Mob rider, AbstractHorse m) {
         net.minecraft.world.phys.Vec3 d = m.getDeltaMovement();
         double h = Math.hypot(d.x, d.z);
         int[] st = BRAKE_LOG.computeIfAbsent(rider, r -> new int[]{0, 0});
-        if (h < 0.02) { st[1] = 0; return; }
+        if (h < BRAKE_MIN_SPEED) { st[1] = 0; return; }
         if (!m.onGround()) return;
         idleBrakes++;
         st[1]++;

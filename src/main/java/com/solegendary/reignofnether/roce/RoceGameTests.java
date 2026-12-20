@@ -589,6 +589,17 @@ public class RoceGameTests {
     // ------------------------------------------------------------------ Mill perks (Loot Market, Governor Center, Brew Station)
 
     /** health plus absorption: RoN units soak damage with absorption (armour) before their health drops */
+    /** GameTest diagnostics: every other unit near an entity (type, owner, alive, position), to spot leftovers from another test. */
+    private static String nearbyUnits(net.minecraft.server.level.ServerLevel lv, net.minecraft.world.entity.Entity around) {
+        StringBuilder sb = new StringBuilder();
+        for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, around.getBoundingBox().inflate(45))) {
+            if (e == around || !(e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u)) continue;
+            sb.append("[").append(e.getType().getDescriptionId().replace("entity.reignofnether.", "")).append(" owner=").append(u.getOwnerName())
+                    .append(" alive=").append(e.isAlive()).append(String.format(" at %.0f,%.0f,%.0f", e.getX(), e.getY(), e.getZ())).append("]");
+        }
+        return sb.length() == 0 ? "none" : sb.toString();
+    }
+
     private static float hpTotal(net.minecraft.world.entity.LivingEntity e) { return e.getHealth() + e.getAbsorptionAmount(); }
 
     private static com.solegendary.reignofnether.building.BuildingPlacement fakeBuilt(net.minecraft.server.level.ServerLevel lv, com.solegendary.reignofnether.building.Building b, BlockPos pos, String owner) {
@@ -731,7 +742,7 @@ public class RoceGameTests {
             var rg = (com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) raider.getAttackBuildingGoal();
             h.assertTrue(torch[0], "no torch was thrown (raider at " + raider.blockPosition() + ", building at " + bp.centrePos + ", goal target "
                     + rg.getBuildingTarget() + ", attacking " + rg.isAttacking() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced()
-                    + ", unit target " + raider.getTarget() + ", alive " + raider.isAlive() + ")");
+                    + ", unit target " + raider.getTarget() + ", alive " + raider.isAlive() + "; units within 45 blocks: " + nearbyUnits(lv, raider) + ")");
             h.assertTrue(bp.getHealth() < hp0, "building health " + hp0 + " -> " + bp.getHealth());
             h.assertTrue(!bp.isPosInsideBuilding(raider.getOnPos(), 1), "the Raider walked into the building");
             h.succeed();
