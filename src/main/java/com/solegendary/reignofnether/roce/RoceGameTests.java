@@ -269,7 +269,11 @@ public class RoceGameTests {
                         .append(" wanted=").append(rider.getMoveControl().hasWanted()).append(" target=").append(unit.getMoveGoal().getMoveTarget()).append(" onGround=").append(v.onGround()).append("]");
             }
         });
-        h.runAfterDelay(1000, () -> {
+        boolean[] finished = {false};
+        int[] calm = {0};
+        Runnable finish = () -> {
+            if (finished[0]) return;
+            finished[0] = true;
             UnitServerEvents.rtsPathfinding = rtsBefore;
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
@@ -278,6 +282,15 @@ public class RoceGameTests {
                     + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; mount path starts from rest (latest last): " + String.join(" ", com.solegendary.reignofnether.unit.RoceMounts.moveStarts) + "; drift" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
+        };
+        h.runAfterDelay(1000, finish);
+        // judge the course as soon as the mount has stood at the goal for 3 s: the other tests of the run (Nether zone restoring ground) can flood this area later
+        // and the current then slides the idle mount away, which says nothing about the pathing under test
+        h.onEachTick(() -> {
+            var v = rider.getVehicle() != null ? rider.getVehicle() : rider;
+            boolean still = tickNo[0] >= 340 && v.blockPosition().distSqr(g3) < 9 && v.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4 && rider.getNavigation().isDone();
+            calm[0] = still ? calm[0] + 1 : 0;
+            if (calm[0] >= 60) finish.run();
         });
     }
 
