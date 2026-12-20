@@ -4988,4 +4988,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Chưa có công trình Pasture, chỉ thử phần con thú theo yêu cầu của chủ dự án (thú không chạy được, chỉ chủ giết được) để biết có khả thi không.
 - Thêm `roce/PastureAnimals`: sinh thú vanilla với `setNoAi(true)`, `setPersistenceRequired()` và thẻ chủ; bắt `LivingHurtEvent` hủy mọi sát thương không đến từ đơn vị của chủ (trừ loại bỏ qua bất tử như /kill, hư không). `NonUnitServerEvents.moveAnimalsOutOfWater` bỏ qua thú Pasture.
 - GameTest mới `pastureAnimalStaysAndOnlyOwnerKills` (batch `roce_pasture`): một con cừu của `pasture_owner`; Villager của người khác tấn công 240 tick, cừu phải còn đủ máu và đứng yên (dưới 0,6 khối); rồi Villager của chủ tấn công, cừu phải chết và người đó nhận thịt vào túi.
-- Kiểm tra: Build + GameTest (kết quả ghi bên dưới sau khi chạy). Chưa chơi thử trong game.
+- Kết quả: Build xanh (dff0ea9); GameTest 4/4 lần qua 53/53 (có `pastureAnimalStaysAndOnlyOwnerKills`). Chưa chơi thử trong game, chưa có công trình Pasture.
