@@ -4861,3 +4861,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Portrait HUD: `PortraitRendererModifiers` cho Cannon `yOffset` từ -4 thành -20 (hitbox cao 1.4 nên mắt thấp; tính ra model nằm gọn trong khung 60 px).
 - Credit: `CREDITS.md` thêm mục "Cannon V2 (Villager) - @Hieu02 (Nova Studio)" và giữ credit Mr.Chilly vì chủ dự án nói đây là bản reform của Cannon cũ.
 - Cất để dùng cho bước sau (chưa nối vào game): clip `greatbolt`, mũi tên `greatbolt.bbmodel`, icon kỹ năng và dải hiệu ứng trong `tools/art_human/villager_cannon/`. Kỹ năng Greatbolt chưa làm. Chưa chơi thử trong game: cần xem model, bánh xe quay khi chạy, giật khi bắn, icon, cỡ hiển thị và khung chân dung.
+
+## ron-core — Dark Stockpile (The Horde) về schematic gốc của RoN
+- `SpruceStockpile` (hiển thị "Dark Stockpile", tên gốc RoN là Spruce Stockpile) dùng lại `structureName = "stockpile_spruce"`, chính là file `structures/stockpile_spruce.nbt` nhập từ RoN (không đổi từ commit nhập `e14d170`). Trước đó nó dùng `roce_lumber_camp_horde` (bản chuyển đổi của ROCE).
+- Giữ nguyên: nghiên cứu Rotwood Axes ở ô kỹ năng 3 và dòng tooltip2 (đây là kỹ năng ROCE của The Horde, `RoceTech` và `RoceContentTest` vẫn kiểm tra). Chỉ đổi hình dáng công trình. Nếu chủ dự án muốn bỏ luôn cả Rotwood Axes khỏi công trình này thì làm riêng.
+- File `roce_lumber_camp_horde.nbt` (cả `assets` và `data`) vẫn nằm trong repo, không còn công trình nào dùng.
+- Chưa chơi thử trong game: cần xem Dark Stockpile của The Horde lên đúng hình RoN và đặt được bình thường.

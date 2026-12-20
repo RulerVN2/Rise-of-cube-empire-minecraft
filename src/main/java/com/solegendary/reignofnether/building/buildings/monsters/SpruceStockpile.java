@@ -24,7 +24,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 public class SpruceStockpile extends AbstractStockpile {
 
     public final static String buildingName = "Dark Stockpile";
-    public final static String structureName = "roce_lumber_camp_horde";
+    public final static String structureName = "stockpile_spruce";
     public final static ResourceCost cost = ResourceCosts.STOCKPILE;
     public SpruceStockpile() {
         super(structureName);
