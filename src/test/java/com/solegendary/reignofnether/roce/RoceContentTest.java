@@ -477,4 +477,17 @@ public class RoceContentTest {
                 }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
+    /** A texture saved as WebP but named .png cannot be loaded ("Image not of any known type") and shows as the purple-black missing texture (scroll_of_recall did). */
+    @Test
+    public void everyPngTextureIsReallyAPng() throws IOException {
+        byte[] sig = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+        List<String> bad = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(RES.resolve("assets"))) {
+            for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".png"))::iterator) {
+                byte[] head = new byte[8];
+                try (InputStream in = Files.newInputStream(f)) { if (in.readNBytes(head, 0, 8) < 8 || !java.util.Arrays.equals(head, sig)) bad.add(f.toString()); }
+            }
+        }
+        assertTrue(bad.isEmpty(), "not real PNG files: " + bad);
+    }
 }

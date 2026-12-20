@@ -4941,3 +4941,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Kết quả GameTest `buildingsSurviveBeforeTheFirstBuilder` (commit c395ea1, 3 lần chạy giống nhau): Flame Sanctuary (Nether) và Haunted House (The Horde) sống sót, nhưng Spider Lair (The Horde), War Workshop và Governor Center (Villager) bị phá ngay khi chưa có thợ (cả tám công trình bắt đầu với 0 khối đã đặt). Guard Tower và Barracks (Villager) và Mausoleum (The Horde) sống sót.
 - Sửa chung: `BuildingPlacement.shouldBeDestroyed` không còn coi công trình "chưa từng có khối nào" là đã bị phá (chỉ phá khi đã từng có khối, từng bị phá khối, hoặc đã xây xong). Hủy công trình bằng nút hủy vẫn hoạt động như cũ. Chưa chơi thử trong game.
 - Sau sửa chung (commit 2281e9c): 4 lần GameTest đều qua 53/53, kể cả `buildingsSurviveBeforeTheFirstBuilder`.
+
+## ron-core — Ô tím đen của vật phẩm `scroll_of_recall`
+- Log chạy thử: "Using missing texture, unable to load reignofnether:item/scroll_of_recall ... Image not of any known type, or corrupt". Nguyên nhân: file `textures/item/scroll_of_recall.png` thật ra là ảnh WebP đổi đuôi `.png` (từ RoN). Đã đổi thành PNG thật (16×16, cùng điểm ảnh). Quét toàn bộ `.png` trong `src`: chỉ file này sai.
+- Thêm JUnit `everyPngTextureIsReallyAPng` (mọi `.png` dưới `assets` phải bắt đầu bằng chữ ký PNG) để lỗi này không quay lại.
+- Chưa xem trong game (mong sẽ hết ô tím đen).
