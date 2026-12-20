@@ -4898,3 +4898,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Chẩn đoán lực đẩy ngựa/lạc đà đã tới đích
 - Kết quả kiểm chứng ngưỡng phanh 0.003 (commit 863118e): GameTest 3 lần, 2 lần qua 51/51, 1 lần vẫn hỏng `camelridercrossesstepswithrtspaths` (trôi 6 khối). Phanh giờ chạy mọi tick (390 lần liên tiếp) nhưng lạc đà vẫn nhận ~0.02 vận tốc mỗi tick (log `delta=0.011,0.000` = 0.02 x ma sát 0.546; 0.02 là hằng số tốc độ trên không của game gốc), vì lực được cộng trong chính tick đó trước khi phanh.
 - Thêm chẩn đoán: `RoceMounts.keepHeading` chụp lại đầu vào của ngựa/lạc đà và người cưỡi (`xxa`, `yya`, `zza`, `speed`, `jump`, có đúng là người điều khiển không, `dash`, `onGround`, MoveControl, navigation) NGAY TRƯỚC khi đặt về 0, rồi nối vào dòng `[MountIdlePush]` và vào thông báo lỗi của test bậc thang cưỡi. Không đổi hành vi.
+
+## ron-core — Kết quả chẩn đoán lực đẩy ngựa/lạc đà (commit 78fa5d0, 4 lần GameTest)
+- 3 lần qua 51/51; 1 lần hỏng `camelriderfollowsmoveorder` ("Camel Rider stuck at (220,-58,104), goal (220,-59,99)", cách đích hơn 5 khối; kiểu hỏng khác với test bậc thang). Test bậc thang cưỡi không hỏng lần nào trong 4 lần này.
+- Dòng `[MountIdlePush]` mới cho thấy khi lạc đà "trôi" (ví dụ `delta=0.011,0.000 consecutive=101`), MỌI đầu vào đều bằng 0: `xxa=yya=zza=0`, người cưỡi `xxa=zza=0`, `speed=0.000`, không dash, đứng trên đất, MoveControl không có đích, navigation xong, người cưỡi đúng là người điều khiển. Vậy lực 0,02 mỗi tick KHÔNG đến từ lệnh di chuyển của ngựa hay người cưỡi.
+- Loại trừ: lệnh tiến (zza), dash, MoveControl, navigation, nhảy. Còn lại cần kiểm: lực đẩy giữa các thực thể chồng lên nhau (`Entity.push`, nếu có đơn vị khác đứng sát), hoặc lực từ khối bên dưới. Chưa kiểm được vì log không ghi các thực thể xung quanh.
+- Chưa sửa gốc. Phương án dự phòng (chưa làm): khi đơn vị rảnh, ghi nhớ vị trí và kéo lại nếu trôi quá nửa khối (bỏ qua lúc đang bị đánh để không mất knockback).
