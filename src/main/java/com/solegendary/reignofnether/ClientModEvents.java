@@ -159,9 +159,9 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.FIELD_MEDIC_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), VillagerUnitRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 1.3F, 0.9F, true));
+        evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 0.95F, 0.9F, true));
         evt.registerEntityRenderer(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), RoceCannonRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.WIZARD_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("wizard", RoceBbModel.Kind.WIZARD), "wizard", 0.82F, 0.6F, false));
+        evt.registerEntityRenderer(EntityRegistrar.WIZARD_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("wizard", RoceBbModel.Kind.WIZARD), "wizard", 0.88F, 0.6F, true));
         evt.registerEntityRenderer(EntityRegistrar.TEMPORARY_MILITIA_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), ZombieVillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.BAT_UNIT.get(), BatUnitRenderer::new);

@@ -137,6 +137,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (e.deathTime > 0 && clips.containsKey("death")) play("death", e.deathTime / 20.0F * len("death"));
             else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("walk")) play("walk", limbSwing / 9.4F * len("walk"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey("move")) play("move", limbSwing / 9.4F * len("move"));   // Nova Studio's Wizard V2 names the walk cycle "move"
             else if (e.isAggressive() && clips.containsKey("cast")) play("cast", (ageInTicks / 20.0F) % len("cast"));
             else if (clips.containsKey("idle")) play("idle", ageInTicks / 20.0F);
         } else if (kind == Kind.WAR_BEAR) {      // old mod WarBearModel (v904)
@@ -200,7 +201,9 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             return;
         } else {
             if (this.attackTime > 0.0F && clips.containsKey("fire")) play("fire", this.attackTime * len("fire"));
+            else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));   // Nova Studio's Boomhand Gunner V3: idle / move / attack
             else if (limbSwingAmount > 0.05F && clips.containsKey("march")) play("march", limbSwing / 12.0F * len("march"));
+            else if (limbSwingAmount > 0.05F && clips.containsKey("move")) play("move", limbSwing / 12.0F * len("move"));
             else if (clips.containsKey("idle")) play("idle", ageInTicks / 20.0F);
         }
     }
