@@ -777,14 +777,25 @@ public class RoceGameTests {
         h.assertTrue(hp0 > 0, "test building has no health");
         ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) raider.getAttackBuildingGoal()).setBuildingTarget(bp.centrePos);
         boolean[] torch = {false};
-        h.onEachTick(() -> { if (!lv.getEntities(EntityRegistrar.THROWN_TORCH.get(), e -> true).isEmpty()) torch[0] = true; });
+        StringBuilder trail = new StringBuilder();   // diagnostics: where the Raider is every 100 ticks, how far from the nearest ground block of the building, what it stands on, its navigation
+        int[] ticks = {0};
+        h.onEachTick(() -> {
+            if (!lv.getEntities(EntityRegistrar.THROWN_TORCH.get(), e -> true).isEmpty()) torch[0] = true;
+            if (++ticks[0] % 100 == 0 && raider.isAlive()) {
+                BlockPos g = bp.getClosestGroundPos(raider.getOnPos(), 1);
+                var nav = raider.getNavigation();
+                trail.append(String.format(" [t%d at %.1f,%.1f,%.1f range=%.1f ground=%s on=%s nav.done=%s navTarget=%s]", ticks[0], raider.getX(), raider.getY(), raider.getZ(),
+                        Math.hypot(raider.getX() - (g.getX() + 0.5), raider.getZ() - (g.getZ() + 0.5)), g.toShortString(), lv.getBlockState(raider.getOnPos()).getBlock().getDescriptionId().replace("block.minecraft.", ""),
+                        nav.isDone(), nav.getTargetPos() == null ? "none" : nav.getTargetPos().toShortString()));
+            }
+        });
         h.runAfterDelay(800, () -> {
             forget(bp);
             var rg = (com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) raider.getAttackBuildingGoal();
             h.assertTrue(torch[0], "no torch was thrown (raider at " + raider.blockPosition() + ", building at " + bp.centrePos + ", goal target "
                     + rg.getBuildingTarget() + ", attacking " + rg.isAttacking() + ", attackable " + bp.isAttackable() + ", blocks placed " + bp.getBlocksPlaced()
-                    + ", unit target " + raider.getTarget() + ", alive " + raider.isAlive() + "; units within 45 blocks: " + nearbyUnits(lv, raider) + ")");
-            h.assertTrue(bp.getHealth() < hp0, "building health " + hp0 + " -> " + bp.getHealth());
+                    + ", unit target " + raider.getTarget() + ", alive " + raider.isAlive() + "; units within 45 blocks: " + nearbyUnits(lv, raider) + ")" + trail);
+            h.assertTrue(bp.getHealth() < hp0, "building health " + hp0 + " -> " + bp.getHealth() + trail);
             h.assertTrue(!bp.isPosInsideBuilding(raider.getOnPos(), 1), "the Raider walked into the building");
             h.succeed();
         });
