@@ -4786,3 +4786,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Code: renderer của Lava Tank đổi `Kind.STATIC` thành `Kind.WAGON` (đã có sẵn nhánh `fire` khi đánh, `roll` khi chạy). Kích thước hiển thị giữ `scale 0.42`: model mới rộng 71, cao 56, dài 90 đơn vị (cũ 71 / 54 / 115), nên gần như cùng cỡ nhưng ngắn hơn.
 - Credit: `CREDITS.md` mục Lava Tank viết lại, ghi rõ thỏa thuận bằng lời, không có tin nhắn (theo lời người dùng).
 - Chưa chơi thử trong game: cần nhìn xem bánh có quay khi chạy, nòng có giật khi bắn, không bị lệch hay chìm đất, icon trong menu và khung chọn.
+
+## ron-core — Icon Mounted Catapult (Illager) của @Hieu02
+- Thay `textures/mobheads/roce_mounted_catapult.png` (32x32, nền trong, người cưỡi ngựa kéo máy bắn đá) bằng icon @Hieu02 (Nova Studio) gửi qua người dùng. Giữ nguyên kích thước 32x32 vì thư mục `mobheads` đã có nhiều icon không phải 64x64 và game tự co. Bản cũ là hình khối đơn giản vẽ bằng code (không phải model).
+- Ghi công trong `CREDITS.md` (mục mới "Mounted Catapult icon"). Chưa nhìn trong game: cần xem icon trong menu huấn luyện và khung chọn có rõ và không bị méo.
