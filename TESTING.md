@@ -4837,3 +4837,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Tên file jar và tên hiển thị riêng
 - `build.gradle`: `archivesBaseName` từ `reignofnether` thành `riseofcubicempire`, nên file jar là `riseofcubicempire-0.1.0-beta.1.jar` (bỏ qua `-sources.jar`), khác tên với file của Reign of Nether. `mods.toml`: `displayName` từ "RoN - ROCE" thành "Rise of Cubic Empire". Mô tả mod đã nói đây là bản mở rộng không chính thức, không liên kết với tác giả RoN.
 - Không đổi: mod id `reignofnether` (vẫn trùng RoN, nên không cài chung được với RoN; quyết định riêng, nên làm trước khi đăng công khai nếu muốn), `rootProject.name`, tên refmap `reignofnether.refmap.json`, số phiên bản. Chưa chơi thử trong game: cần xem tên mod trong danh sách mod.
+
+## ron-core — Boomhand Gunner (Villager) to hơn
+- Người chơi thấy Boomhand Gunner V3 nhỏ hơn bản cũ. Scale hiển thị tăng từ 0.95 lên 1.15 (cũ 1.3 với model thấp hơn; model V3 cao 36 đơn vị, cũ 27). Chiều cao hiển thị còn khoảng 41 đơn vị, lớn hơn bản cũ khoảng 20%. Hitbox giữ nguyên.
+- Lỗi khung chân dung 3D (HUD) của Boomhand Gunner bị trống khi chọn đơn vị: chưa tìm ra nguyên nhân (cần xem trong game); portrait dùng chung renderer nên cỡ mới cũng áp dụng cho nó. Cần chụp lại màn hình và gửi `latest.log` sau bản này.
