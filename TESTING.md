@@ -4833,3 +4833,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Xác nhận War Bear V2 không dựa trên model của @yair
 - Chủ dự án xác nhận War Bear V2 (@Hieu02) không dựa trên model "Bramblehide Bear" của @yair. `CREDITS.md` bỏ câu điều kiện về việc khôi phục credit; `docs/QUALITY_BAR.md` cập nhật. Chỉ sửa tài liệu. Model còn dựa trên model "AI-used" của @yair chỉ còn Corpse Wagon và Gilded Tusker (giữ kèm ghi công).
+
+## ron-core — Tên file jar và tên hiển thị riêng
+- `build.gradle`: `archivesBaseName` từ `reignofnether` thành `riseofcubicempire`, nên file jar là `riseofcubicempire-0.1.0-beta.1.jar` (bỏ qua `-sources.jar`), khác tên với file của Reign of Nether. `mods.toml`: `displayName` từ "RoN - ROCE" thành "Rise of Cubic Empire". Mô tả mod đã nói đây là bản mở rộng không chính thức, không liên kết với tác giả RoN.
+- Không đổi: mod id `reignofnether` (vẫn trùng RoN, nên không cài chung được với RoN; quyết định riêng, nên làm trước khi đăng công khai nếu muốn), `rootProject.name`, tên refmap `reignofnether.refmap.json`, số phiên bản. Chưa chơi thử trong game: cần xem tên mod trong danh sách mod.
