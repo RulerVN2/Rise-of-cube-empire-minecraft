@@ -5035,3 +5035,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Sửa Wizard (Villager): cầu lửa gây sát thương trực tiếp
 - Quét đo cho thấy cầu lửa của Wizard (Villager) chỉ gây cháy (mất 5,0 máu, gần như toàn bộ là cháy). `BlazeUnitFireball.onHit` thêm nhánh cho Wizard: gây thêm sát thương bằng sát thương tấn công của đơn vị (5), cháy vẫn giữ.
 - Thêm GameTest `wizardFireballHurtsDirectly`: một quả cầu lửa vào Villager đứng yên phải làm mất hơn 3 máu trong 25 tick sau khi bắn (cháy chỉ 1 máu mỗi giây và bắt đầu muộn). Chưa chơi thử trong game; chưa chỉnh cân bằng (Wizard giờ gây khoảng 5 trực tiếp cộng cháy khoảng 5).
+- Sau sửa (8fb1332): GameTest 3/3 lần "All 56 required tests passed", gồm `wizardFireballHurtsDirectly`. Quét đo: Wizard mất 10,0 máu (5 trực tiếp + 5 cháy), trước sửa là 5,0.
