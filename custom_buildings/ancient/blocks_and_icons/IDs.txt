@@ -1,0 +1,53 @@
+Ancient Heart
+  Forge: /give @s reignofnether:ancient_heart_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74201}
+  HUD: reignofnether:textures/block/ancient_heart_front.png
+  Java: BlockRegistrar.ANCIENT_HEART_CORE.get()
+
+Ancient Dwelling
+  Forge: /give @s reignofnether:ancient_dwelling_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74202}
+  HUD: reignofnether:textures/block/ancient_dwelling_front.png
+  Java: BlockRegistrar.ANCIENT_DWELLING_CORE.get()
+
+Ancient Vault
+  Forge: /give @s reignofnether:ancient_vault_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74203}
+  HUD: reignofnether:textures/block/ancient_vault_front.png
+  Java: BlockRegistrar.ANCIENT_VAULT_CORE.get()
+
+Ancient Pasture
+  Forge: /give @s reignofnether:ancient_pasture_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74204}
+  HUD: reignofnether:textures/block/ancient_pasture_front.png
+  Java: BlockRegistrar.ANCIENT_PASTURE_CORE.get()
+
+Silent Barracks
+  Forge: /give @s reignofnether:silent_barracks_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74205}
+  HUD: reignofnether:textures/block/silent_barracks_front.png
+  Java: BlockRegistrar.SILENT_BARRACKS_CORE.get()
+
+Ancient Factory
+  Forge: /give @s reignofnether:ancient_factory_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74206}
+  HUD: reignofnether:textures/block/ancient_factory_front.png
+  Java: BlockRegistrar.ANCIENT_FACTORY_CORE.get()
+
+Ancient Monastery
+  Forge: /give @s reignofnether:ancient_monastery_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74207}
+  HUD: reignofnether:textures/block/ancient_monastery_front.png
+  Java: BlockRegistrar.ANCIENT_MONASTERY_CORE.get()
+
+Ancient Watchtower
+  Forge: /give @s reignofnether:ancient_watchtower_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74208}
+  HUD: reignofnether:textures/block/ancient_watchtower_front.png
+  Java: BlockRegistrar.ANCIENT_WATCHTOWER_CORE.get()
+
+Ancient Fort
+  Forge: /give @s reignofnether:ancient_fort_core
+  Vanilla 1.20.1: /give @s minecraft:paper{CustomModelData:74209}
+  HUD: reignofnether:textures/block/ancient_fort_front.png
+  Java: BlockRegistrar.ANCIENT_FORT_CORE.get()

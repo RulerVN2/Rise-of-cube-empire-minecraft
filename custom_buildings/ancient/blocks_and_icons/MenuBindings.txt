@@ -1,0 +1,26 @@
+// Ancient Heart
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_heart_front.png");
+
+// Ancient Dwelling
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_dwelling_front.png");
+
+// Ancient Vault
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_vault_front.png");
+
+// Ancient Pasture
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_pasture_front.png");
+
+// Silent Barracks
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/silent_barracks_front.png");
+
+// Ancient Factory
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_factory_front.png");
+
+// Ancient Monastery
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_monastery_front.png");
+
+// Ancient Watchtower
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_watchtower_front.png");
+
+// Ancient Fort
+this.icon = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/block/ancient_fort_front.png");

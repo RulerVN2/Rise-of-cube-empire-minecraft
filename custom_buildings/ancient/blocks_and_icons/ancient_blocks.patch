@@ -1,0 +1,63 @@
+--- a/src/main/java/com/solegendary/reignofnether/registrars/BlockRegistrar.java
++++ b/src/main/java/com/solegendary/reignofnether/registrars/BlockRegistrar.java
+@@ -307,6 +307,26 @@
+                     .sound(SoundType.GLASS)
+             ), CreativeModeTabs.BUILDING_BLOCKS);
+ 
++    // Ancient faction: decorative building markers and HUD portraits.
++    public static final RegistryObject<Block> ANCIENT_HEART_CORE = registerBlock("ancient_heart_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_DWELLING_CORE = registerBlock("ancient_dwelling_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_VAULT_CORE = registerBlock("ancient_vault_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_PASTURE_CORE = registerBlock("ancient_pasture_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> SILENT_BARRACKS_CORE = registerBlock("silent_barracks_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_FACTORY_CORE = registerBlock("ancient_factory_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_MONASTERY_CORE = registerBlock("ancient_monastery_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_WATCHTOWER_CORE = registerBlock("ancient_watchtower_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++    public static final RegistryObject<Block> ANCIENT_FORT_CORE = registerBlock("ancient_fort_core",
++            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
++
+     private static boolean always(BlockState p_50775_, BlockGetter p_50776_, BlockPos p_50777_) {
+         return true;
+     }
+--- a/src/main/resources/assets/reignofnether/lang/en_us.json
++++ b/src/main/resources/assets/reignofnether/lang/en_us.json
+@@ -1,4 +1,14 @@
+ {
++    "block.reignofnether.ancient_heart_core": "Ancient Heart Core",
++    "block.reignofnether.ancient_dwelling_core": "Ancient Dwelling Core",
++    "block.reignofnether.ancient_vault_core": "Ancient Vault Core",
++    "block.reignofnether.ancient_pasture_core": "Ancient Pasture Core",
++    "block.reignofnether.silent_barracks_core": "Silent Barracks Core",
++    "block.reignofnether.ancient_factory_core": "Ancient Factory Core",
++    "block.reignofnether.ancient_monastery_core": "Ancient Monastery Core",
++    "block.reignofnether.ancient_watchtower_core": "Ancient Watchtower Core",
++    "block.reignofnether.ancient_fort_core": "Ancient Fort Core",
++
+     "buildings.reignofnether.fortified_outpost": "Fortified Outpost",
+     "buildings.reignofnether.fortified_outpost.tooltip1": "A taller, tougher stone tower that garrisons 5 units.",
+     "buildings.reignofnether.fortified_outpost.tooltip2": "Requires a War Camp.",
+--- a/src/main/resources/assets/reignofnether/lang/vi_vn.json
++++ b/src/main/resources/assets/reignofnether/lang/vi_vn.json
+@@ -1,4 +1,14 @@
+ {
++    "block.reignofnether.ancient_heart_core": "Lõi nhà chính Ancient",
++    "block.reignofnether.ancient_dwelling_core": "Lõi nhà ở Ancient",
++    "block.reignofnether.ancient_vault_core": "Lõi kho tài nguyên Ancient",
++    "block.reignofnether.ancient_pasture_core": "Lõi đồng cỏ Ancient",
++    "block.reignofnether.silent_barracks_core": "Lõi trại lính Ancient",
++    "block.reignofnether.ancient_factory_core": "Lõi xưởng công thành Ancient",
++    "block.reignofnether.ancient_monastery_core": "Lõi tu viện Ancient",
++    "block.reignofnether.ancient_watchtower_core": "Lõi tháp canh Ancient",
++    "block.reignofnether.ancient_fort_core": "Lõi pháo đài Ancient",
++
+     "item.reignofnether.zombie_unit_spawn_egg": "Sinh đơn vị thây ma",
+     "item.reignofnether.husk_unit_spawn_egg": "Sinh đơn vị quái khô tàn",
+     "item.reignofnether.drowned_unit_spawn_egg": "Sinh đơn vị kẻ đuối nước",
