@@ -5085,3 +5085,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Zombie Brute (The Horde) bớt giáp
 - Bộ giáp nặng của Zombie Brute giảm từ 3+6+5+2 = 16 xuống 2+3+2+1 = 8 (`RoceArmor.Material.ZOMBIE_BRUTE`). Cộng giáp gốc 5 thành 13, đòn cận chiến giảm khoảng 50% (trước là 80%), đòn đạn giảm khoảng 60% (trước 84%). Tương đương khoảng 90 máu trước cận chiến (trước 225), cao hơn Swordman (70) và thấp hơn Knight (115). Máu, sát thương, giá không đổi.
 - Test mới `zombieBruteArmourIsModerate`: giáp vật lý của Zombie Brute phải trong khoảng 40% đến 60%.
+- Sau sửa (60e2636): GameTest 2/2 lần "All 66 required tests passed"; đo lại Zombie Brute: giáp vật lý 50%, đòn cận chiến nhận 0,5, đòn đạn nhận 0,4. Chưa chơi thử trong game.
