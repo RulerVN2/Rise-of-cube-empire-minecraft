@@ -2137,7 +2137,7 @@ public class RoceGameTests {
 
     /** MEASURING (always passes): real walking speed of every unit. Each unit gets a plain move order along a 50 block runway (no enemies around); its position is read 2 s and 4 s after the order.
      *  Log line "ROCESPEED name declared=.. blocksPerSec=..": declared = the unit's movement speed attribute, blocksPerSec = real distance covered between the two readings / 2 s. */
-    @GameTest(template = "empty", batch = "roce_speed", timeoutTicks = 1500)
+    @GameTest(template = "empty", batch = "roce_speed", timeoutTicks = 2500)
     public static void unitMoveSpeedSweep(GameTestHelper h) {
         flatArea(h, 64, 56);
         var log = com.mojang.logging.LogUtils.getLogger();
@@ -2234,12 +2234,12 @@ public class RoceGameTests {
                 units.add(u);
             }
             net.minecraft.world.phys.Vec3[] p1 = new net.minecraft.world.phys.Vec3[units.size()];
-            double[] speed = new double[units.size()];
+            net.minecraft.world.phys.Vec3[] p2 = new net.minecraft.world.phys.Vec3[units.size()];
             h.runAfterDelay(20, () -> {
                 for (int k = 0; k < units.size(); k++) {
                     var u = units.get(k);
                     if (u instanceof com.solegendary.reignofnether.unit.interfaces.Unit un)
-                        un.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(60, 1 + list.get(k).lift(), 3 + k * 4)));
+                        un.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(60, list.get(k).lift() > 0 ? 0 : 1, 3 + k * 4)));
                 }
             });
             h.runAfterDelay(60, () -> { for (int k = 0; k < units.size(); k++) if (units.get(k) != null) p1[k] = units.get(k).position(); });
@@ -2250,6 +2250,18 @@ public class RoceGameTests {
                     double d = Math.sqrt(u.position().distanceToSqr(p1[k]));
                     float declared = u instanceof com.solegendary.reignofnether.unit.interfaces.Unit un ? un.getMovementSpeed() : -1f;
                     log.info("ROCESPEED {} declared={} blocksPerSec={} traveledX={}", list.get(k).name(), declared, d / 2.0, u.getX() - h.absolutePos(new BlockPos(2, 1, 0)).getX());
+                    p2[k] = u.position();
+                }
+            });
+            // a second, later reading (4 s window, from 6 s to 10 s after the order) for units that stop and go
+            h.runAfterDelay(260, () -> {
+                for (int k = 0; k < units.size(); k++) if (units.get(k) != null) p1[k] = units.get(k).position();
+            });
+            h.runAfterDelay(340, () -> {
+                for (int k = 0; k < units.size(); k++) {
+                    var u = units.get(k);
+                    if (u == null || p1[k] == null) continue;
+                    log.info("ROCESPEEDLATE {} blocksPerSec={} traveledX={}", list.get(k).name(), Math.sqrt(u.position().distanceToSqr(p1[k])) / 4.0, u.getX() - h.absolutePos(new BlockPos(2, 1, 0)).getX());
                     u.discard();
                 }
                 next[0].run();
