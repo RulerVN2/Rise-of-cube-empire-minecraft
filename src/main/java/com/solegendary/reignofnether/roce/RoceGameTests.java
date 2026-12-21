@@ -1882,6 +1882,8 @@ public class RoceGameTests {
         for (var m : new net.minecraft.world.entity.LivingEntity[]{foe1, foe2, ally}) ((net.minecraft.world.entity.Mob) m).setNoAi(true);
         BlockPos goal = h.absolutePos(new BlockPos(22, 1, 12));
         h.runAfterDelay(20, () -> tank.getMoveGoal().setMoveTarget(goal));
+        for (int t : new int[]{30, 60, 100, 200, 400}) h.runAfterDelay(t, () -> com.mojang.logging.LogUtils.getLogger().info("ROCETANKCRUSH t={} pos={} navDone={} target={} moveTarget={} foe1hp={} foe2hp={} allyhp={} vel={}", t, tank.position(), tank.getNavigation().isDone(),
+                tank.getTargetGoal().getTarget(), tank.getMoveGoal().getMoveTarget(), foe1.getHealth(), foe2.getHealth(), ally.getHealth(), tank.getDeltaMovement()));
         h.succeedWhen(() -> {
             h.assertTrue(tank.blockPosition().distSqr(goal) < 16, "Steam Tank stuck at " + tank.blockPosition() + " (goal " + goal + ")");
             float lost1 = 600f - foe1.getHealth(), lost2 = 600f - foe2.getHealth();
@@ -1931,6 +1933,9 @@ public class RoceGameTests {
         h.assertTrue(hpT > 0 && hpS > 0, "test buildings have no health");
         ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) tank.getAttackBuildingGoal()).setBuildingTarget(bpT.centrePos);
         ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) sword.getAttackBuildingGoal()).setBuildingTarget(bpS.centrePos);
+        for (int t : new int[]{100, 300, 600, 1000}) h.runAfterDelay(t, () -> com.mojang.logging.LogUtils.getLogger().info("ROCETANKBLD t={} tank={} navDone={} attacking={} hp={} | sword={} attacking={} hp={}", t, tank.position(), tank.getNavigation().isDone(),
+                ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) tank.getAttackBuildingGoal()).isAttacking(), bpT.getHealth(), sword.position(),
+                ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) sword.getAttackBuildingGoal()).isAttacking(), bpS.getHealth()));
         h.runAfterDelay(1300, () -> {
             int lostT = hpT - bpT.getHealth(), lostS = hpS - bpS.getHealth();
             forget(bpT, bpS);
