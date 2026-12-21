@@ -63,6 +63,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.MOUNTED_CROSSBOWMAN.define(BUILDER);
         UnitCosts.BOOMHAND_GUNNER.define(BUILDER);
         UnitCosts.BOMBARD_CANNON.define(BUILDER);
+        UnitCosts.STEAM_TANK.define(BUILDER);
         UnitCosts.WIZARD.define(BUILDER);
         UnitCosts.KNIGHT.define(BUILDER);
         UnitCosts.FIELD_MEDIC.define(BUILDER);
@@ -327,6 +328,8 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(65,0,65,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
         public static final ResourceCostConfigEntry KNIGHT = ResourceCostConfigEntry.Unit(140,0,115,56,4, ResourceCosts.KNIGHT, "Knight Config");
         public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(60,0,130,32,3, ResourceCosts.WIZARD, "Wizard Config");
+        // Steam Tank (Villager): food, wood, gold(ore), seconds, pop. Dearer than a Lava Tank (400 total) and a Ravager (600) as it wrecks buildings, crushes units and answers air
+        public static final ResourceCostConfigEntry STEAM_TANK = ResourceCostConfigEntry.Unit(100,250,350,80,6, ResourceCosts.STEAM_TANK, "Steam Tank Config");
         public static final ResourceCostConfigEntry BOMBARD_CANNON = ResourceCostConfigEntry.Unit(0,90,180,56,3, ResourceCosts.BOMBARD_CANNON, "Cannon Config");
         public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(100,80,80,54,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");
         public static final ResourceCostConfigEntry SWORDMAN = ResourceCostConfigEntry.Unit(105,20,0,25,2, ResourceCosts.SWORDMAN, "Swordman Config");

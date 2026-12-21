@@ -59,6 +59,9 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_dmgsweep") public static void clearAfterBatch23(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_friendly") public static void clearAfterBatch24(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_realatk") public static void clearAfterBatch25(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_steam") public static void clearAfterBatch26(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_steam_b") public static void clearAfterBatch27(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_steam_c") public static void clearAfterBatch28(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1854,6 +1857,85 @@ public class RoceGameTests {
                 var foe = (net.minecraft.world.entity.LivingEntity) pr[1];
                 log.info("ROCEREAL {} lost={} dist={} shooterHp={}", list.get(k).name(), 400f - foe.getHealth(), pr[0].distanceTo(foe), ((net.minecraft.world.entity.LivingEntity) pr[0]).getHealth());
             }
+            h.succeed();
+        });
+    }
+
+    private static net.minecraft.world.entity.LivingEntity tough(net.minecraft.world.entity.Entity e) {
+        var le = (net.minecraft.world.entity.LivingEntity) e;
+        le.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(600);
+        le.setHealth(600f);
+        return le;
+    }
+
+    /** Steam Tank (Villager): has its stats, and one ordered over a line of enemy units crushes the enemy ones it drives over but leaves its own side unhurt, and still gets through. */
+    @GameTest(template = "empty", batch = "roce_steam", timeoutTicks = 700)
+    public static void steamTankCrushesFoesNotFriends(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var tank = (com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit) UnitServerEvents.spawnMob(EntityRegistrar.STEAM_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 0, 12)), "steam_a");
+        h.assertTrue(tank != null && tank.getMaxHealth() == com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.maxHealth, "Steam Tank did not spawn with its stats");
+        var foe1 = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 0, 12)), "steam_b"));
+        var foe2 = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(15, 0, 12)), "steam_b"));
+        var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "steam_a"));
+        for (var m : new net.minecraft.world.entity.LivingEntity[]{foe1, foe2, ally}) ((net.minecraft.world.entity.Mob) m).setNoAi(true);
+        BlockPos goal = h.absolutePos(new BlockPos(22, 1, 12));
+        h.runAfterDelay(20, () -> tank.getMoveGoal().setMoveTarget(goal));
+        h.succeedWhen(() -> {
+            h.assertTrue(tank.blockPosition().distSqr(goal) < 16, "Steam Tank stuck at " + tank.blockPosition() + " (goal " + goal + ")");
+            float lost1 = 600f - foe1.getHealth(), lost2 = 600f - foe2.getHealth();
+            h.assertTrue(lost1 >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.CRUSH_DAMAGE * 0.5f && lost2 >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.CRUSH_DAMAGE * 0.5f,
+                    "the tank drove through but crushed too little: enemy units lost " + lost1 + " and " + lost2);
+            h.assertTrue(ally.getHealth() >= 600f, "the tank crushed its own side: lost " + (600f - ally.getHealth()));
+        });
+    }
+
+    /** Steam Tank: its flak guns shoot an enemy flying unit in range, and spare a flying unit of its own side. */
+    @GameTest(template = "empty", batch = "roce_steam_b", timeoutTicks = 300)
+    public static void steamTankFlakShootsFlyers(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var tank = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.STEAM_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 12)), "flak_a");
+        var foe = tough(UnitServerEvents.spawnMob(EntityRegistrar.GYRODYNE_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 4, 12)), "flak_b"));
+        var friend = tough(UnitServerEvents.spawnMob(EntityRegistrar.GYRODYNE_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 4, 16)), "flak_a"));
+        tank.setNoAi(true);
+        ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+        ((net.minecraft.world.entity.Mob) friend).setNoAi(true);
+        h.assertTrue(((com.solegendary.reignofnether.unit.interfaces.Unit) foe).isFlyingUnit(), "the Gyrodyne is not a flying unit");
+        h.runAfterDelay(160, () -> {
+            float lost = 600f - foe.getHealth();
+            h.assertTrue(lost >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.AA_DAMAGE * 3, "flak did too little to the enemy flyer: lost " + lost);
+            h.assertTrue(friend.getHealth() >= 600f, "flak hit a flyer of its own side: lost " + (600f - friend.getHealth()));
+            h.succeed();
+        });
+    }
+
+    /** Steam Tank: its melee blows wreck an enemy building far faster than a Swordman's (building damage x5 plus 14 damage). Both walk 18 blocks to their own copy of the building. */
+    @GameTest(template = "empty", batch = "roce_steam_c", timeoutTicks = 1500)
+    public static void steamTankWrecksBuildings(GameTestHelper h) {
+        flatArea(h, 40, 30);
+        var lv = h.getLevel();
+        for (var other : lv.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(0, 0, 0))).inflate(60), le -> !(le instanceof net.minecraft.world.entity.player.Player)))
+            other.discard();
+        var tank = (com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit) UnitServerEvents.spawnMob(EntityRegistrar.STEAM_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 6)), "wreck_a");
+        var sword = (com.solegendary.reignofnether.unit.units.villagers.SwordmanUnit) UnitServerEvents.spawnMob(EntityRegistrar.SWORDMAN_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 22)), "wreck_a");
+        tank.setInvulnerable(true); sword.setInvulnerable(true);
+        var bpT = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(26, 0, 4)), "wreck_b");
+        var bpS = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(26, 0, 20)), "wreck_b");
+        for (var bp : new com.solegendary.reignofnether.building.BuildingPlacement[]{bpT, bpS}) {
+            for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+            bp.initPlacedBlocks();
+        }
+        int hpT = bpT.getHealth(), hpS = bpS.getHealth();
+        h.assertTrue(hpT > 0 && hpS > 0, "test buildings have no health");
+        ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) tank.getAttackBuildingGoal()).setBuildingTarget(bpT.centrePos);
+        ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) sword.getAttackBuildingGoal()).setBuildingTarget(bpS.centrePos);
+        h.runAfterDelay(1300, () -> {
+            int lostT = hpT - bpT.getHealth(), lostS = hpS - bpS.getHealth();
+            forget(bpT, bpS);
+            com.mojang.logging.LogUtils.getLogger().info("ROCETANKBLD tank lost {} of {}, swordman lost {} of {}", lostT, hpT, lostS, hpS);
+            h.assertTrue(lostT > 0, "the Steam Tank did not hurt the building (at " + tank.blockPosition() + ", target " + bpT.centrePos + ")");
+            h.assertTrue(lostT >= Math.max(1, lostS) * 2, "the Steam Tank wrecked only " + lostT + " health against the Swordman's " + lostS + " (buildings had " + hpT + " and " + hpS + ")");
             h.succeed();
         });
     }

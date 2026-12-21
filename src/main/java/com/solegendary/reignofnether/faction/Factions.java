@@ -104,6 +104,7 @@ public class Factions {
 		registerEntity(VILLAGERS, EntityRegistrar.VILLAGER_LLAMA_UNIT.get(), ProductionItems.VILLAGER_LLAMA);
 		registerEntity(VILLAGERS, EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ProductionItems.BOOMHAND_GUNNER);
 		registerEntity(VILLAGERS, EntityRegistrar.BOMBARD_CANNON_UNIT.get(), ProductionItems.BOMBARD_CANNON);
+		registerEntity(VILLAGERS, EntityRegistrar.STEAM_TANK_UNIT.get(), ProductionItems.STEAM_TANK);
 		registerEntity(VILLAGERS, EntityRegistrar.WIZARD_UNIT.get(), ProductionItems.WIZARD);
 		registerEntity(VILLAGERS, EntityRegistrar.KNIGHT_UNIT.get(), ProductionItems.KNIGHT);
 		registerEntity(VILLAGERS, EntityRegistrar.FIELD_MEDIC_UNIT.get(), ProductionItems.FIELD_MEDIC);

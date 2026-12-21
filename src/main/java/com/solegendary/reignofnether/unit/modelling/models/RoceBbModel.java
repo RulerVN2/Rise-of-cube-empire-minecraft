@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
 
@@ -160,6 +160,17 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             Float st = ATTACK_START.get(e);
             if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= atkLen * 20.0F || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
             if (st != null && ageInTicks >= st && ageInTicks - st < atkLen * 20.0F) play("attack", (ageInTicks - st) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
+            else play("idle", (ageInTicks / 20.0F) % len("idle"));
+        } else if (kind == Kind.TANK) {          // Steam Tank (Ironvale V2): attack_air while the flak guns fire, attack once per melee blow, move / idle otherwise
+            if (e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit st && st.getAirAge() >= 0 && clips.containsKey("attack_air")) {
+                play("attack_air", (st.getAirAge() + ageInTicks % 1.0F) / 20.0F);
+                return;
+            }
+            float atkLen = len("attack");
+            Float st2 = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st2 == null || ageInTicks - st2 >= atkLen * 20.0F || ageInTicks < st2)) { ATTACK_START.put(e, ageInTicks); st2 = ageInTicks; }
+            if (st2 != null && ageInTicks >= st2 && ageInTicks - st2 < atkLen * 20.0F) play("attack", (ageInTicks - st2) / 20.0F);
             else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
             else play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.ACID) {          // Acid Thrower: "fire" runs once from the throw (30 ticks), "travel" while driving

@@ -52,6 +52,7 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd MOUNTED_CROSSBOWMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "mounted_crossbowman"), new com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanProd());
     public static final BoomhandGunnerProd BOOMHAND_GUNNER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "boomhand_gunner"), new BoomhandGunnerProd());
     public static final BombardCannonProd BOMBARD_CANNON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bombard_cannon"), new BombardCannonProd());
+    public static final SteamTankProd STEAM_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_tank"), new SteamTankProd());
     public static final WizardProd WIZARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "wizard"), new WizardProd());
     public static final KnightProd KNIGHT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "knight"), new KnightProd());
     public static final FieldMedicProd FIELD_MEDIC = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "field_medic"), new FieldMedicProd());
@@ -247,6 +248,7 @@ public class ProductionItems {
         MOUNTED_CROSSBOWMAN,
         BOOMHAND_GUNNER,
         BOMBARD_CANNON,
+        STEAM_TANK,
         WIZARD,
         KNIGHT,
         FIELD_MEDIC,

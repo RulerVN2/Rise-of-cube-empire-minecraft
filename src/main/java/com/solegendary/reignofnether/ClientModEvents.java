@@ -158,6 +158,7 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.ASHIGARU_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SWORDMAN_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("boomhand_gunner", RoceBbModel.Kind.BOOMHAND), "boomhand_gunner", 1.15F, 0.9F, true));
+        evt.registerEntityRenderer(EntityRegistrar.STEAM_TANK_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("steam_tank", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.TANK), "steam_tank", 1.0F, 1.4F, false));   // Steam Tank (Ironvale V2, by the project owner)
         evt.registerEntityRenderer(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("villager_cannon", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.CATAPULT), "villager_cannon", 1.0F, 0.9F, true));   // Cannon (Nova Studio, @Hieu02)
         evt.registerEntityRenderer(EntityRegistrar.WIZARD_UNIT.get(), ctx -> new RoceBbRenderer<>(ctx, new RoceBbModel<>("wizard", RoceBbModel.Kind.WIZARD), "wizard", 0.88F, 0.6F, true));
         evt.registerEntityRenderer(EntityRegistrar.TEMPORARY_MILITIA_UNIT.get(), VillagerUnitRenderer::new);

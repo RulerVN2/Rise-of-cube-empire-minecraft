@@ -173,7 +173,7 @@ public class RoceContentTest {
         java.util.Map<String, List<String>> want = java.util.Map.of(
                 "Barracks", List.of("SWORDMAN", "ASHIGARU", "FIELD_MEDIC"),
                 "Stable", List.of("VILLAGER_LLAMA", "KNIGHT"),
-                "WarWorkshop", List.of("ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON"),
+                "WarWorkshop", List.of("ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON", "STEAM_TANK"),
                 "Castle", List.of("BOOMHAND_GUNNER"));
         for (var e : want.entrySet()) {
             List<String> got = productions(e.getKey());
@@ -199,6 +199,7 @@ public class RoceContentTest {
         want.put("RAVAGER", new int[]{400, 50, 150});
         want.put("GYRODYNE", new int[]{0, 70, 115});
         want.put("BOMBARD_CANNON", new int[]{0, 90, 180});
+        want.put("STEAM_TANK", new int[]{100, 250, 350});
         want.put("FIELD_MEDIC", new int[]{65, 0, 65});
         want.put("KNIGHT", new int[]{140, 0, 115});
         want.put("WIZARD", new int[]{60, 0, 130});

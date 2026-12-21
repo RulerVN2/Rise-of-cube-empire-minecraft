@@ -42,6 +42,7 @@ public class WarWorkshop extends ProductionBuilding {
         this.productions.add(ProductionItems.ROCKET_SOLDIER, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.GYRODYNE, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.BOMBARD_CANNON, Keybindings.abilitySlot3);
+        this.productions.add(ProductionItems.STEAM_TANK, Keybindings.abilitySlot6);   // needs a Castle
         this.productions.add(ProductionItems.RESEARCH_ROCE_SIEGE_ORDNANCE, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
         this.productions.add(ProductionItems.RESEARCH_ROCE_REINFORCED_FRAME, Keybindings.abilitySlot5); // ROCE tech (tools/gen_roce_techs.py)
     }
