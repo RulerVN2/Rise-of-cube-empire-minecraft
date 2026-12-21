@@ -5052,3 +5052,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Lava Tank đo ra 0: không phải lỗi
 - Đọc mã `LavaTankUnit.performUnitRangedAttack`: đòn đánh đơn vị là nón lửa tầm 6 khối (`attackRange = 6`), không phải đạn bay. Bài quét đo đặt mục tiêu cách 7 khối nên nằm ngoài tầm, vì thế 0 sát thương. Test cũ `lavaTankBurnsFoe` (mục tiêu cách 4 khối) vẫn đo đúng đòn này và qua. Đạn bay của Lava Tank chỉ dùng khi bắn công trình hoặc mặt đất. Không đổi mã.
+
+## ron-core — Đo đường đánh thật của Mounted Crossbowman và Llama
+- Bài quét một-phát gọi `performUnitRangedAttack` trực tiếp cho 0 sát thương ở Mounted Crossbowman (Illager) và Llama (trung lập); nỏ cần nạp đạn nên có thể do cách gọi. Thêm GameTest `crossbowAndLlamaRealAttack` (batch `roce_realatk`): AI của đơn vị bật, giao mục tiêu bằng `getTargetGoal().setTarget`, đối chứng với Pillager (Villager) thường. Log dòng `ROCEREAL` ghi máu mất sau 300 tick. Test chỉ đo, luôn qua.

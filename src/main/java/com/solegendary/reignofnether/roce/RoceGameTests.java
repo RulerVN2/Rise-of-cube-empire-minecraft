@@ -58,6 +58,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_boomhand") public static void clearAfterBatch22(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_dmgsweep") public static void clearAfterBatch23(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_friendly") public static void clearAfterBatch24(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_realatk") public static void clearAfterBatch25(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1818,6 +1819,41 @@ public class RoceGameTests {
             h.assertTrue(400f - foe2.getHealth() > 1f, "Rocket Soldier no longer hurts the enemy (lost " + (400f - foe2.getHealth()) + ")");
             h.assertTrue(ally1.getHealth() >= 400f, "Bombard Cannon hurt its own side: lost " + (400f - ally1.getHealth()));
             h.assertTrue(ally2.getHealth() >= 400f, "Rocket Soldier hurt its own side: lost " + (400f - ally2.getHealth()));
+            h.succeed();
+        });
+    }
+
+    /** MEASURING (always passes): the REAL attack path (the unit's own AI is on and it is given a target) of a Pillager (control), a Mounted Crossbowman and a Llama against a still 400 hp Villager.
+     *  The log line "ROCEREAL" gives the damage after 300 ticks and the distance the shooter chose. */
+    @GameTest(template = "empty", batch = "roce_realatk", timeoutTicks = 500)
+    public static void crossbowAndLlamaRealAttack(GameTestHelper h) {
+        flat(h);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        var lv = h.getLevel();
+        java.util.List<Shooter> list = java.util.List.of(
+            new Shooter("Pillager", () -> EntityRegistrar.PILLAGER_UNIT.get(), 0),
+            new Shooter("Mounted Crossbowman", () -> EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), 0),
+            new Shooter("Llama", () -> EntityRegistrar.LLAMA_UNIT.get(), 0));
+        java.util.List<net.minecraft.world.entity.Entity[]> pairs = new java.util.ArrayList<>();
+        for (int k = 0; k < list.size(); k++) {
+            int z = 4 + k * 8;
+            var att = UnitServerEvents.spawnMob(list.get(k).type().get(), lv, h.absolutePos(new BlockPos(4, 1, z)), "real_a" + k);
+            var foe = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, z)), "real_b" + k);
+            pairs.add(new net.minecraft.world.entity.Entity[]{att, foe});
+            ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+            var lf = (net.minecraft.world.entity.LivingEntity) foe;
+            lf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+            lf.setHealth(400f);
+        }
+        h.runAfterDelay(20, () -> {
+            for (var pr : pairs) ((com.solegendary.reignofnether.unit.interfaces.Unit) pr[0]).getTargetGoal().setTarget((net.minecraft.world.entity.LivingEntity) pr[1]);
+        });
+        h.runAfterDelay(300, () -> {
+            for (int k = 0; k < list.size(); k++) {
+                var pr = pairs.get(k);
+                var foe = (net.minecraft.world.entity.LivingEntity) pr[1];
+                log.info("ROCEREAL {} lost={} dist={} shooterHp={}", list.get(k).name(), 400f - foe.getHealth(), pr[0].distanceTo(foe), ((net.minecraft.world.entity.LivingEntity) pr[0]).getHealth());
+            }
             h.succeed();
         });
     }
