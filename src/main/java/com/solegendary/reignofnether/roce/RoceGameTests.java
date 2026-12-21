@@ -65,6 +65,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_steam_d") public static void clearAfterBatch29(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_melee") public static void clearAfterBatch30(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_armour") public static void clearAfterBatch31(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_armour_b") public static void clearAfterBatch32(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -2117,6 +2118,20 @@ public class RoceGameTests {
             });
         };
         next[0].run();
+    }
+
+    /** Zombie Brute (The Horde): its heavy armour set plus its own armour must give about half melee damage reduction, not the 80% it had (measured by unitHealthAndArmourSweep). */
+    @GameTest(template = "empty", batch = "roce_armour_b", timeoutTicks = 100)
+    public static void zombieBruteArmourIsModerate(GameTestHelper h) {
+        flat(h);
+        var brute = (com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(10, 1, 10)), "brute_arm");
+        h.assertTrue(brute != null, "Zombie Brute did not spawn");
+        brute.setNoAi(true);
+        h.runAfterDelay(10, () -> {
+            double phys = brute.getUnitPhysicalArmorPercentage();
+            h.assertTrue(phys >= 0.40 && phys <= 0.60, "Zombie Brute melee reduction should be about 50%, is " + phys);
+            h.succeed();
+        });
     }
 
     private static net.minecraft.world.entity.LivingEntity tough(net.minecraft.world.entity.Entity e) {

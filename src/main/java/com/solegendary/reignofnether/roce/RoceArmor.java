@@ -13,8 +13,8 @@ public final class RoceArmor {
     private RoceArmor() {}
 
     public enum Material implements ArmorMaterial {
-        /** old mod v583: Immersive Armors "heavy" set for the Zombie Brute (The Horde) */
-        ZOMBIE_BRUTE("zombie_brute", 16, new int[]{3, 6, 5, 2}, 11, SoundEvents.ARMOR_EQUIP_IRON, 0x4F6B3A);
+        /** old mod v583: Immersive Armors "heavy" set for the Zombie Brute (The Horde). Defence 8 in total (was 16, which with the unit's own 5 gave 80% melee reduction): about 50% now. */
+        ZOMBIE_BRUTE("zombie_brute", 16, new int[]{2, 3, 2, 1}, 11, SoundEvents.ARMOR_EQUIP_IRON, 0x4F6B3A);
 
         private static final int[] BASE_DURABILITY = {11, 16, 15, 13};
         private final String name; private final int mult; private final int[] defense; private final int ench; private final SoundEvent sound; private final int color;
