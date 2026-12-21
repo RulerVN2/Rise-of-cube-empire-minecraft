@@ -1881,7 +1881,7 @@ public class RoceGameTests {
         var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "steam_a"));
         for (var m : new net.minecraft.world.entity.LivingEntity[]{foe1, foe2, ally}) ((net.minecraft.world.entity.Mob) m).setNoAi(true);
         BlockPos goal = h.absolutePos(new BlockPos(22, 1, 12));
-        h.runAfterDelay(20, () -> tank.getMoveGoal().setMoveTarget(goal));
+        h.runAfterDelay(20, () -> { tank.resetBehaviours(); tank.getMoveGoal().setMoveTarget(goal); });   // like a real move order: it drops the target it picked on its own
         for (int t : new int[]{30, 60, 100, 200, 400}) h.runAfterDelay(t, () -> com.mojang.logging.LogUtils.getLogger().info("ROCETANKCRUSH t={} pos={} navDone={} target={} moveTarget={} foe1hp={} foe2hp={} allyhp={} vel={}", t, tank.position(), tank.getNavigation().isDone(),
                 tank.getTargetGoal().getTarget(), tank.getMoveGoal().getMoveTarget(), foe1.getHealth(), foe2.getHealth(), ally.getHealth(), tank.getDeltaMovement()));
         h.succeedWhen(() -> {

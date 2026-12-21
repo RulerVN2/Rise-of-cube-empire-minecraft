@@ -135,8 +135,15 @@ public class MeleeAttackBuildingGoal extends MoveToTargetBlockGoal {
     // only count as building if in range of the target - building is actioned in Building.tick()
     public boolean isAttacking() {
         if (buildingTarget != null)
-            return buildingTarget.isPosInsideBuilding(mob.getOnPos(), 2);
+            return buildingTarget.isPosInsideBuilding(mob.getOnPos(), 2 + wideBodyExtraReach());
         return false;
+    }
+
+    /** A body wider than one block cannot stand as close to a wall as its centre block suggests (the path keeps its whole footprint clear),
+     *  so its reach grows with the extra width: 0 up to 1 wide, +1 per further block (Steam Tank, 2.4 wide, +2). */
+    private int wideBodyExtraReach() {
+        float w = mob.getBbWidth();
+        return w > 1.0f ? (int) Math.ceil(w - 1.0f) : 0;
     }
 
     public void setBuildingTarget(BlockPos blockPos) {
