@@ -5002,3 +5002,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Chốt khối đại diện phe thứ 5
 - Chủ dự án chốt `oxidized_cut_copper` làm khối đại diện của concept phe "The Forgotten | Ancient". Cập nhật `custom_buildings/ancient/README.md` và `docs/FACTION_BLOCKS.md`. Chỉ tài liệu, không đổi mã.
+
+## ron-core — Lưu ý tưởng hải quân vào tài liệu
+- Chỉ thêm `docs/IDEA_NAVAL.md` (ý tưởng tương lai, tham khảo mod Nations 2.1.0, giấy phép GPLv3), không đổi mã. Chưa ghi tác giả gốc vào file nào, chờ chủ dự án xác nhận.
+- Kiểm tra: chỉ tài liệu, không cần GameTest.
