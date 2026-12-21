@@ -5018,3 +5018,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Ghi chú: không có mã nguồn công khai của mod Nations
 - Chủ dự án báo không tìm thấy GitHub của bản Nations. Cập nhật `docs/IDEA_NAVAL.md`: nguồn duy nhất là jar đã biên dịch. Chỉ tài liệu, không đổi mã.
+
+## ron-core — Test đo sát thương Boomhand Gunner (Villager)
+- Nghi ngờ khi đọc mã: `BlazeUnitFireball` chỉ gây sát thương trực tiếp khi chủ là Wildfire hoặc Blaze, nên 5 viên đạn của Boomhand Gunner (Villager) có thể chỉ gây cháy. Chưa có test nào đo.
+- Thêm GameTest `boomhandVolleyHurtsDirectly` (batch `roce_boomhand`): bắn một loạt vào Villager đứng yên cách 6 khối, không giáp. Cháy chỉ gây 1 sát thương mỗi giây và chỉ bắt đầu sau khi trúng, nên mất hơn 2 máu trong 25 tick sau loạt đạn chỉ có thể là sát thương trực tiếp.
+- Test viết trước, chưa sửa mã: nếu đúng nghi ngờ thì test HỎNG và in số đo. Chưa gộp vào `main`.

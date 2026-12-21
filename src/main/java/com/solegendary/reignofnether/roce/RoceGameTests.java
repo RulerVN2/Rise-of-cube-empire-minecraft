@@ -55,6 +55,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_tarkan") public static void clearAfterBatch18(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_tarkan_steps") public static void clearAfterBatch19(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_pasture") public static void clearAfterBatch21(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_boomhand") public static void clearAfterBatch22(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1623,6 +1624,30 @@ public class RoceGameTests {
             h.assertTrue(h.getTick() > 262, "enemy phase not over");
             h.assertTrue(!sheep.isAlive(), "owner's worker has not killed the pasture animal yet: health " + sheep.getHealth() + ", dist " + mine.distanceTo(sheep) + ", target " + mine.getTargetGoal().getTarget());
             h.assertTrue(!mine.getItems().isEmpty(), "owner's worker got no meat from the pasture animal");
+        });
+    }
+
+    /** Boomhand Gunner (Villager): one volley (5 fire charges) at an unarmoured, still target 6 blocks away must hurt it directly (3 damage per charge in the unit's own notes).
+     *  Burning alone does 1 damage per second and only starts after a hit, so more than 2 damage within 25 ticks of the volley can only be direct damage. */
+    @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
+    public static void boomhandVolleyHurtsDirectly(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var gunner = (com.solegendary.reignofnether.unit.units.villagers.BoomhandGunnerUnit) UnitServerEvents.spawnMob(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 12)), "boomhand_a");
+        var target = (com.solegendary.reignofnether.unit.units.villagers.VillagerUnit) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 1, 12)), "boomhand_b");
+        h.assertTrue(gunner != null && target != null, "units did not spawn");
+        target.setNoAi(true);
+        gunner.setNoAi(true);
+        float start = target.getHealth();
+        float[] atTick = {-1f, -1f};
+        int[] fireAt = {0};
+        h.runAfterDelay(10, () -> gunner.performUnitRangedAttack(target, 1.0F));
+        h.runAfterDelay(35, () -> { atTick[0] = start - target.getHealth(); fireAt[0] = target.getRemainingFireTicks(); });
+        h.runAfterDelay(120, () -> {
+            atTick[1] = start - target.getHealth();
+            h.assertTrue(atTick[0] > 2.0f, "Boomhand volley did no direct damage: target lost " + atTick[0] + " hp 25 ticks after the volley (" + atTick[1]
+                    + " after 110 ticks), remaining fire ticks " + fireAt[0] + ", target hp " + target.getHealth() + "/" + start + ", distance " + gunner.distanceTo(target));
+            h.succeed();
         });
     }
 }
