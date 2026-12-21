@@ -64,6 +64,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_steam_c") public static void clearAfterBatch28(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_steam_d") public static void clearAfterBatch29(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_melee") public static void clearAfterBatch30(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_armour") public static void clearAfterBatch31(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1968,6 +1969,150 @@ public class RoceGameTests {
                         log.info("ROCEMELEE {} lost={} NOT-AN-ATTACKER", list.get(k).name(), lost);
                 }
                 for (var pr : pairs) { if (pr[0] != null) pr[0].discard(); if (pr[1] != null) pr[1].discard(); }
+                next[0].run();
+            });
+        };
+        next[0].run();
+    }
+
+    /** MEASURING (always passes): health and armour of every unit. Each unit gets one melee hit and one ranged (projectile) hit from a still attacker whose attack damage is 5 and whose side differs,
+     *  so the real armour path is used. Log line "ROCEARM name hp=.. phys=.. ranged=.. magic=.. meleeTook=.. rangedTook=.. meleeRatio=.. rangedRatio=..":
+     *  phys/ranged/magic are the percentages the unit declares; ratio = damage taken / 5 (1.0 = no armour; expected melee = 1 - phys, expected ranged = (1 - phys)(1 - ranged)). */
+    @GameTest(template = "empty", batch = "roce_armour", timeoutTicks = 900)
+    public static void unitHealthAndArmourSweep(GameTestHelper h) {
+        flatArea(h, 24, 56);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        var lv = h.getLevel();
+        java.util.List<Shooter> all = java.util.List.of(
+            new Shooter("Villager (worker)", () -> EntityRegistrar.VILLAGER_UNIT.get(), 0),
+            new Shooter("Militia", () -> EntityRegistrar.MILITIA_UNIT.get(), 0),
+            new Shooter("Swordman", () -> EntityRegistrar.SWORDMAN_UNIT.get(), 0),
+            new Shooter("Knight", () -> EntityRegistrar.KNIGHT_UNIT.get(), 0),
+            new Shooter("Royal Guard", () -> EntityRegistrar.ROYAL_GUARD_UNIT.get(), 0),
+            new Shooter("Iron Golem", () -> EntityRegistrar.IRON_GOLEM_UNIT.get(), 0),
+            new Shooter("Wizard", () -> EntityRegistrar.WIZARD_UNIT.get(), 0),
+            new Shooter("Field Medic", () -> EntityRegistrar.FIELD_MEDIC_UNIT.get(), 0),
+            new Shooter("Boomhand Gunner", () -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), 0),
+            new Shooter("Bombard Cannon", () -> EntityRegistrar.BOMBARD_CANNON_UNIT.get(), 0),
+            new Shooter("Steam Tank", () -> EntityRegistrar.STEAM_TANK_UNIT.get(), 0),
+            new Shooter("Gyrodyne", () -> EntityRegistrar.GYRODYNE_UNIT.get(), 3),
+            new Shooter("Slave (Illager)", () -> EntityRegistrar.SLAVE_UNIT.get(), 0),
+            new Shooter("Vindicator (Illager)", () -> EntityRegistrar.VINDICATOR_UNIT.get(), 0),
+            new Shooter("Raider (Illager)", () -> EntityRegistrar.RAIDER_UNIT.get(), 0),
+            new Shooter("Pillager (Illager)", () -> EntityRegistrar.PILLAGER_UNIT.get(), 0),
+            new Shooter("Rocket Soldier", () -> EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), 0),
+            new Shooter("Musketeer", () -> EntityRegistrar.ASHIGARU_UNIT.get(), 0),
+            new Shooter("Nordic Troops", () -> EntityRegistrar.NORDIC_TROOPS_UNIT.get(), 0),
+            new Shooter("War Bear", () -> EntityRegistrar.WAR_BEAR_UNIT.get(), 0),
+            new Shooter("Ravager", () -> EntityRegistrar.RAVAGER_UNIT.get(), 0),
+            new Shooter("Camel Rider", () -> EntityRegistrar.CAMEL_RIDER_UNIT.get(), 0),
+            new Shooter("Mounted Crossbowman", () -> EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), 0),
+            new Shooter("Mounted Catapult", () -> EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), 0),
+            new Shooter("War Wagon", () -> EntityRegistrar.WAR_WAGON_UNIT.get(), 0),
+            new Shooter("Airship", () -> EntityRegistrar.AIRSHIP_UNIT.get(), 4),
+            new Shooter("Windcaller", () -> EntityRegistrar.WINDCALLER_UNIT.get(), 0),
+            new Shooter("Witch", () -> EntityRegistrar.WITCH_UNIT.get(), 0),
+            new Shooter("Evoker", () -> EntityRegistrar.EVOKER_UNIT.get(), 0),
+            new Shooter("Zombie Villager (Horde)", () -> EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), 0),
+            new Shooter("Zombie (Horde)", () -> EntityRegistrar.ZOMBIE_UNIT.get(), 0),
+            new Shooter("Husk (Horde)", () -> EntityRegistrar.HUSK_UNIT.get(), 0),
+            new Shooter("Drowned (Horde)", () -> EntityRegistrar.DROWNED_UNIT.get(), 0),
+            new Shooter("Zombie Brute (Horde)", () -> EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), 0),
+            new Shooter("Skeleton (Horde)", () -> EntityRegistrar.SKELETON_UNIT.get(), 0),
+            new Shooter("Stray (Horde)", () -> EntityRegistrar.STRAY_UNIT.get(), 0),
+            new Shooter("Bogged (Horde)", () -> EntityRegistrar.BOGGED_UNIT.get(), 0),
+            new Shooter("Skeleton Vanguard (Horde)", () -> EntityRegistrar.SKELETON_VANGUARD_UNIT.get(), 0),
+            new Shooter("Creeper (Horde)", () -> EntityRegistrar.CREEPER_UNIT.get(), 0),
+            new Shooter("Spider (Horde)", () -> EntityRegistrar.SPIDER_UNIT.get(), 0),
+            new Shooter("Poison Spider (Horde)", () -> EntityRegistrar.POISON_SPIDER_UNIT.get(), 0),
+            new Shooter("Cave Spider (Horde)", () -> EntityRegistrar.CAVE_SPIDER_UNIT.get(), 0),
+            new Shooter("Wraith (Horde)", () -> EntityRegistrar.WRAITH_UNIT.get(), 0),
+            new Shooter("Silverfish (Horde)", () -> EntityRegistrar.SILVERFISH_UNIT.get(), 0),
+            new Shooter("Warden (Horde)", () -> EntityRegistrar.WARDEN_UNIT.get(), 0),
+            new Shooter("Bonecrack Crawler (Horde)", () -> EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), 0),
+            new Shooter("Acid Thrower (Horde)", () -> EntityRegistrar.ACID_THROWER_UNIT.get(), 0),
+            new Shooter("Corpse Wagon (Horde)", () -> EntityRegistrar.CORPSE_WAGON_UNIT.get(), 0),
+            new Shooter("Necromancer (Horde)", () -> EntityRegistrar.NECROMANCER_UNIT.get(), 0),
+            new Shooter("Phantom (Horde)", () -> EntityRegistrar.PHANTOM_UNIT.get(), 3),
+            new Shooter("Enderman (Horde)", () -> EntityRegistrar.ENDERMAN_UNIT.get(), 0),
+            new Shooter("Grunt (Nether)", () -> EntityRegistrar.GRUNT_UNIT.get(), 0),
+            new Shooter("Brute (Nether)", () -> EntityRegistrar.BRUTE_UNIT.get(), 0),
+            new Shooter("Headhunter (Nether)", () -> EntityRegistrar.HEADHUNTER_UNIT.get(), 0),
+            new Shooter("Marauder (Nether)", () -> EntityRegistrar.MARAUDER_UNIT.get(), 0),
+            new Shooter("Hoglin (Nether)", () -> EntityRegistrar.HOGLIN_UNIT.get(), 0),
+            new Shooter("Armoured Hoglin (Nether)", () -> EntityRegistrar.ARMOURED_HOGLIN_UNIT.get(), 0),
+            new Shooter("Zoglin (Nether)", () -> EntityRegistrar.ZOGLIN_UNIT.get(), 0),
+            new Shooter("Piglin Tarkan (Nether)", () -> EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), 0),
+            new Shooter("Gilded Tusker (Nether)", () -> EntityRegistrar.GILDED_TUSKER_UNIT.get(), 0),
+            new Shooter("Lava Tank (Nether)", () -> EntityRegistrar.LAVA_TANK_UNIT.get(), 0),
+            new Shooter("Blaze (Nether)", () -> EntityRegistrar.BLAZE_UNIT.get(), 0),
+            new Shooter("Wildfire (Nether)", () -> EntityRegistrar.WILDFIRE_UNIT.get(), 0),
+            new Shooter("Ghast (Nether)", () -> EntityRegistrar.GHAST_UNIT.get(), 3),
+            new Shooter("Wither Skeleton (Nether)", () -> EntityRegistrar.WITHER_SKELETON_UNIT.get(), 0),
+            new Shooter("Witherborn (Nether)", () -> EntityRegistrar.WITHERBORN_UNIT.get(), 0),
+            new Shooter("Magma Cube (Nether)", () -> EntityRegistrar.MAGMA_CUBE_UNIT.get(), 0),
+            new Shooter("Slime (Nether)", () -> EntityRegistrar.SLIME_UNIT.get(), 0),
+            new Shooter("Wretched Wraith (Nether)", () -> EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), 0),
+            new Shooter("Piglin Doctor (Nether)", () -> EntityRegistrar.PIGLIN_DOCTOR_UNIT.get(), 0),
+            new Shooter("Strider (Nether)", () -> EntityRegistrar.STRIDER_UNIT.get(), 0));
+        final int perWave = 12;
+        int[] wave = {0};
+        Runnable[] next = {null};
+        next[0] = () -> {
+            int from = wave[0] * perWave;
+            if (from >= all.size()) { h.succeed(); return; }
+            wave[0]++;
+            java.util.List<Shooter> list = all.subList(from, Math.min(all.size(), from + perWave));
+            java.util.List<net.minecraft.world.entity.Entity[]> trio = new java.util.ArrayList<>();
+            for (int k = 0; k < list.size(); k++) {
+                int z = 3 + k * 4;
+                net.minecraft.world.entity.Entity tgt = null, atk = null;
+                try {
+                    tgt = UnitServerEvents.spawnMob(list.get(k).type().get(), lv, h.absolutePos(new BlockPos(14, 1 + list.get(k).lift(), z)), "arm_b");
+                    atk = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 1, z)), "arm_a");
+                    ((net.minecraft.world.entity.Mob) atk).setNoAi(true);
+                    ((net.minecraft.world.entity.Mob) tgt).setNoAi(true);
+                    var la = (net.minecraft.world.entity.LivingEntity) atk;
+                    la.getAttribute(com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(5);
+                } catch (Throwable t) {
+                    log.info("ROCEARM {} SETUP-EXCEPTION {}", list.get(k).name(), t.toString());
+                }
+                trio.add(new net.minecraft.world.entity.Entity[]{tgt, atk});
+            }
+            float[][] took = new float[trio.size()][2];
+            h.runAfterDelay(10, () -> {
+                for (int k = 0; k < trio.size(); k++) {
+                    var tgt = (net.minecraft.world.entity.LivingEntity) trio.get(k)[0];
+                    var atk = trio.get(k)[1];
+                    if (tgt == null || atk == null) continue;
+                    try {
+                        tgt.setHealth(tgt.getMaxHealth());
+                        tgt.invulnerableTime = 0;
+                        float before = tgt.getHealth();
+                        tgt.hurt(atk.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) atk), 5f);
+                        took[k][0] = before - tgt.getHealth();
+                        tgt.setHealth(tgt.getMaxHealth());
+                        tgt.invulnerableTime = 0;
+                        before = tgt.getHealth();
+                        tgt.hurt(atk.damageSources().mobProjectile(atk, (net.minecraft.world.entity.LivingEntity) atk), 5f);
+                        took[k][1] = before - tgt.getHealth();
+                    } catch (Throwable t) {
+                        log.info("ROCEARM {} HIT-EXCEPTION {}", list.get(k).name(), t.toString());
+                    }
+                }
+            });
+            h.runAfterDelay(14, () -> {
+                for (int k = 0; k < trio.size(); k++) {
+                    var tgt = trio.get(k)[0];
+                    if (tgt == null) continue;
+                    var le = (net.minecraft.world.entity.LivingEntity) tgt;
+                    if (tgt instanceof com.solegendary.reignofnether.unit.interfaces.Unit u)
+                        log.info("ROCEARM {} hp={} phys={} ranged={} magic={} meleeTook={} rangedTook={} meleeRatio={} rangedRatio={}", list.get(k).name(), le.getMaxHealth(),
+                            u.getUnitPhysicalArmorPercentage(), u.getUnitRangedArmorPercentage(), u.getUnitMagicArmorPercentage(), took[k][0], took[k][1], took[k][0] / 5f, took[k][1] / 5f);
+                    else
+                        log.info("ROCEARM {} NOT-A-UNIT hp={}", list.get(k).name(), le.getMaxHealth());
+                }
+                for (var tr : trio) { if (tr[0] != null) tr[0].discard(); if (tr[1] != null) tr[1].discard(); }
                 next[0].run();
             });
         };
