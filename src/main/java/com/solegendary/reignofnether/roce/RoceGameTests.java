@@ -62,6 +62,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_steam") public static void clearAfterBatch26(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_steam_b") public static void clearAfterBatch27(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_steam_c") public static void clearAfterBatch28(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_steam_d") public static void clearAfterBatch29(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1938,5 +1939,29 @@ public class RoceGameTests {
             h.assertTrue(lostT >= Math.max(1, lostS) * 2, "the Steam Tank wrecked only " + lostT + " health against the Swordman's " + lostS + " (buildings had " + hpT + " and " + hpS + ")");
             h.succeed();
         });
+    }
+
+    /** DIAGNOSTIC (always passes): a Steam Tank, a Bombard Cannon (1.5 wide) and a War Wagon (2.0 wide) are each ordered 18 blocks across open ground; "ROCETANKMOVE" lines log where they are. */
+    @GameTest(template = "empty", batch = "roce_steam_d", timeoutTicks = 500)
+    public static void steamTankMoveDiag(GameTestHelper h) {
+        flat(h);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        var lv = h.getLevel();
+        String[] names = {"Steam Tank", "Bombard Cannon", "War Wagon"};
+        var types = new net.minecraft.world.entity.EntityType<?>[]{EntityRegistrar.STEAM_TANK_UNIT.get(), EntityRegistrar.BOMBARD_CANNON_UNIT.get(), EntityRegistrar.WAR_WAGON_UNIT.get()};
+        var units = new net.minecraft.world.entity.Mob[3];
+        for (int k = 0; k < 3; k++) {
+            units[k] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) types[k], lv, h.absolutePos(new BlockPos(3, 0, 4 + k * 8)), "movediag");
+            final var u = (com.solegendary.reignofnether.unit.interfaces.Unit) units[k];
+            final BlockPos goal = h.absolutePos(new BlockPos(21, 1, 4 + k * 8));
+            h.runAfterDelay(20, () -> u.getMoveGoal().setMoveTarget(goal));
+        }
+        for (int t : new int[]{25, 40, 80, 160, 300}) h.runAfterDelay(t, () -> {
+            for (int k = 0; k < 3; k++)
+                log.info("ROCETANKMOVE t={} {} pos={} width={} speedAttr={} navDone={} target={}", t, names[k], units[k].position(), units[k].getBbWidth(),
+                        units[k].getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), units[k].getNavigation().isDone(),
+                        ((com.solegendary.reignofnether.unit.interfaces.Unit) units[k]).getTargetGoal().getTarget());
+        });
+        h.runAfterDelay(320, h::succeed);
     }
 }
