@@ -5045,3 +5045,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Chặn đạn nổ làm bị thương quân cùng đội
 - `UnitServerEvents.onEntityHurt`: sát thương nổ (`EXPLOSION` / `PLAYER_EXPLOSION`) từ một đơn vị lên thực thể cùng đội bị hủy, trừ khi đó đúng là mục tiêu đang nhắm (giống luật chặn bắn nhầm cho đạn thường). Sát thương lên địch và lên công trình không đổi.
 - Thêm GameTest `shellsSpareOwnSide`: Bombard Cannon (Villager) và Rocket Soldier (Villager) bắn vào Villager địch có Villager cùng đội đứng cạnh 1 khối; quân mình phải mất 0 máu, địch vẫn phải mất máu. Chưa chơi thử trong game.
+- Sau sửa (d8c4af4): GameTest 3/3 lần "All 58 required tests passed", gồm `shellsSpareOwnSide`. Quét lại: quân mình mất 0 máu, địch vẫn mất như cũ (Bombard Cannon 17-18, Rocket Soldier 5, Mounted Catapult 12-13).
