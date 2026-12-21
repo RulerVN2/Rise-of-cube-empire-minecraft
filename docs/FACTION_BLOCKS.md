@@ -118,3 +118,6 @@ Khối khởi đầu đã dùng (15): `basalt`, `chiseled_polished_blackstone`, 
 4. **Icon dựng sẵn**: nếu khối không có texture mặt phẳng đẹp (cửa, hàng rào, cây trồng), thêm ảnh vào `assets/reignofnether/textures/icons/blocks/` và dùng ảnh đó.
 5. Ngoài khối: tên công trình (`docs/BUILDING_NAMES.md`, lang `buildings.reignofnether.<id>` và `.tooltipN`), ảnh nền màn hình chính (`textures/gui/title/background/<phe>/panorama`; hiện có thư mục cho villagers, monsters, piglins), icon đầu mob cho quân (`textures/mobheads/`), và đăng ký phe/công trình trong `Factions.java`.
 
+## Concept phe thứ 5 "The Forgotten | Ancient" (chưa có trong code)
+- Bộ 9 công trình đã lưu ở `custom_buildings/ancient/` (xem README trong đó).
+- Khối đại diện đề xuất: `oxidized_cut_copper` (chưa phe nào dùng). Khối phụ: `ochre_froglight`, `verdant_froglight`. Tránh deepslate, `dark_prismarine`, sculk vì The Horde đã dùng.

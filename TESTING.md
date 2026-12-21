@@ -4993,3 +4993,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Ghi chú: Pasture chỉ là ý tưởng tương lai
 - Theo chủ dự án: Pasture (kiểu Khitans trong AoE2) là ý tưởng lưu giữ cho sau, không thuộc phe nào của bản hiện tại. Đã chép vào `docs/IDEA_PASTURE.md`. Mã thử `roce/PastureAnimals` và test của nó vẫn còn trong mã nhưng không có tác dụng trong game.
 - Kiểm tra: chỉ thêm tài liệu, không đổi mã.
+
+## ron-core — Lưu bộ 9 công trình "The Forgotten | Ancient" (concept phe thứ 5)
+- Chỉ thêm tài liệu và bản vẽ: `custom_buildings/ancient/` (8 file `.schem` mới cùng ảnh xem trước; `Silent_Barracks_V2.schem` giữ ở thư mục cha, đã so sánh giống hệt bản trong gói) và `README.md` có bảng khối đại diện đề xuất (`oxidized_cut_copper`, không trùng bốn phe; deepslate, dark prismarine, sculk bị The Horde dùng). Cập nhật `docs/FACTION_BLOCKS.md`.
+- Không đổi mã, không sửa mẫu khối công trình trong mod. Thư mục `Pasture/` (mã thử) trong gói chưa lưu.
+- Đã đọc từng schematic (Sponge v2, DataVersion 3465), kích thước khớp bảng trong gói.
+- Kiểm tra: chỉ tài liệu, không cần GameTest.
