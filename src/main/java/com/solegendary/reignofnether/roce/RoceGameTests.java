@@ -1939,12 +1939,31 @@ public class RoceGameTests {
                 for (var pr : pairs) if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && pr[1] != null)
                     u.getTargetGoal().setTarget((net.minecraft.world.entity.LivingEntity) pr[1]);
             });
+            // every health drop of the foe, in order (a normal hit, a critical, a poison/burn tick each show as their own number)
+            java.util.List<StringBuilder> drops = new java.util.ArrayList<>();
+            float[] prev = new float[pairs.size()];
+            for (int k = 0; k < pairs.size(); k++) { drops.add(new StringBuilder()); prev[k] = 1000f; }
+            Runnable[] watch = {null};
+            watch[0] = () -> {
+                for (int k = 0; k < pairs.size(); k++) {
+                    if (pairs.get(k)[1] == null) continue;
+                    float hp = ((net.minecraft.world.entity.LivingEntity) pairs.get(k)[1]).getHealth();
+                    if (hp < prev[k]) drops.get(k).append(String.format(java.util.Locale.ROOT, "%.1f ", prev[k] - hp));
+                    prev[k] = hp;
+                }
+                h.runAfterDelay(1, watch[0]);
+            };
+            h.runAfterDelay(1, watch[0]);
             h.runAfterDelay(220, () -> {
                 for (int k = 0; k < list.size(); k++) {
                     var pr = pairs.get(k);
                     if (pr[0] == null || pr[1] == null) continue;
                     var foe = (net.minecraft.world.entity.LivingEntity) pr[1];
                     float lost = 1000f - foe.getHealth();
+                    if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au0)
+                        log.info("ROCEHITS {} mainhand={} weaponMod={} crit={} drops=[{}]", list.get(k).name(),
+                            ((net.minecraft.world.entity.LivingEntity) pr[0]).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND).getItem(),
+                            com.solegendary.reignofnether.unit.interfaces.AttackerUnit.getWeaponDamageModifier(au0), au0.getCriticalChance(), drops.get(k).toString().trim());
                     if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au)
                         log.info("ROCEMELEE {} lost={} perSec={} expectedPerSec={} dmg={} aps={} range={} dist={} attackerHp={}", list.get(k).name(), lost, lost / 10f, au.getUnitAttackDamage() * au.getAttacksPerSecond(), au.getUnitAttackDamage(), au.getAttacksPerSecond(), au.getAttackRange(), pr[0].distanceTo(foe), ((net.minecraft.world.entity.LivingEntity) pr[0]).getHealth());
                     else
