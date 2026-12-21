@@ -1913,7 +1913,7 @@ public class RoceGameTests {
         });
     }
 
-    /** Steam Tank: its melee blows wreck an enemy building far faster than a Swordman's (building damage x5 plus 14 damage). Both walk 18 blocks to their own copy of the building. */
+    /** Steam Tank: its melee blows wreck an enemy building far faster than a Swordman's (building damage x5 plus 14 damage; it must bring a whole building down within 700 ticks). Both walk 18 blocks to their own copy of the building. */
     @GameTest(template = "empty", batch = "roce_steam_c", timeoutTicks = 1500)
     public static void steamTankWrecksBuildings(GameTestHelper h) {
         flatArea(h, 40, 30);
@@ -1941,7 +1941,7 @@ public class RoceGameTests {
             forget(bpT, bpS);
             com.mojang.logging.LogUtils.getLogger().info("ROCETANKBLD tank lost {} of {}, swordman lost {} of {}", lostT, hpT, lostS, hpS);
             h.assertTrue(lostT > 0, "the Steam Tank did not hurt the building (at " + tank.blockPosition() + ", target " + bpT.centrePos + ")");
-            h.assertTrue(lostT >= Math.max(1, lostS) * 2, "the Steam Tank wrecked only " + lostT + " health against the Swordman's " + lostS + " (buildings had " + hpT + " and " + hpS + ")");
+            h.assertTrue(lostT >= hpT && lostT > lostS, "the Steam Tank wrecked " + lostT + " health against the Swordman's " + lostS + " (buildings had " + hpT + " and " + hpS + "): it should have brought its building down and out-damaged the Swordman");
             h.succeed();
         });
     }
