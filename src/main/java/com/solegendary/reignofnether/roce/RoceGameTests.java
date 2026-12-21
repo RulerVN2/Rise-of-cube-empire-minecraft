@@ -1943,15 +1943,15 @@ public class RoceGameTests {
             java.util.List<StringBuilder> drops = new java.util.ArrayList<>();
             float[] prev = new float[pairs.size()];
             for (int k = 0; k < pairs.size(); k++) { drops.add(new StringBuilder()); prev[k] = 1000f; }
-            Runnable sample = () -> {
-                for (int k = 0; k < pairs.size(); k++) {
-                    if (pairs.get(k)[1] == null) continue;
-                    float hp = ((net.minecraft.world.entity.LivingEntity) pairs.get(k)[1]).getHealth();
-                    if (hp < prev[k]) drops.get(k).append(String.format(java.util.Locale.ROOT, "t%d:%.1f ", h.getTick() % 1000, prev[k] - hp));
-                    prev[k] = hp;
-                }
+            // every damage event on a foe, in order, with the damage type: a hit, a critical, a poison/burn tick each show as their own number
+            java.util.Map<net.minecraft.world.entity.Entity, StringBuilder> hurtLog = new java.util.IdentityHashMap<>();
+            for (int k = 0; k < pairs.size(); k++) if (pairs.get(k)[1] != null) hurtLog.put(pairs.get(k)[1], drops.get(k));
+            java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingDamageEvent> hurtListener = ev -> {
+                var sb = hurtLog.get(ev.getEntity());
+                if (sb != null) sb.append(String.format(java.util.Locale.ROOT, "%.1f(%s) ", ev.getAmount(), ev.getSource().getMsgId()));
             };
-            for (int t = 1; t <= 219; t++) h.runAfterDelay(t, sample);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(hurtListener);
+            h.runAfterDelay(219, () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hurtListener));
             h.runAfterDelay(220, () -> {
                 for (int k = 0; k < list.size(); k++) {
                     var pr = pairs.get(k);
