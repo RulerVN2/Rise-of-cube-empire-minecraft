@@ -56,6 +56,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_tarkan_steps") public static void clearAfterBatch19(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_pasture") public static void clearAfterBatch21(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_boomhand") public static void clearAfterBatch22(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_dmgsweep") public static void clearAfterBatch23(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1649,5 +1650,74 @@ public class RoceGameTests {
                     + " after 110 ticks), remaining fire ticks " + fireAt[0] + ", target hp " + target.getHealth() + "/" + start + ", distance " + gunner.distanceTo(target));
             h.succeed();
         });
+    }
+
+    private record Shooter(String name, java.util.function.Supplier<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> type, int lift) {}
+
+    /** MEASURING sweep (always passes, reads the numbers from the log): every ranged unit fires once at a still 400 hp target 7 blocks away; the log line "ROCEDMG" gives
+     *  the damage the target lost after 100 ticks, its remaining fire ticks (burn is 1 hp per second, so a number of about 1 to 5 with fire is burn only) and the unit's own attack damage. */
+    @GameTest(template = "empty", batch = "roce_dmgsweep", timeoutTicks = 3200)
+    public static void rangedUnitsDamageSweep(GameTestHelper h) {
+        flat(h);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        java.util.List<Shooter> list = java.util.List.of(
+            new Shooter("Boomhand Gunner", () -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), 0),
+            new Shooter("Wizard", () -> EntityRegistrar.WIZARD_UNIT.get(), 0),
+            new Shooter("Rocket Soldier", () -> EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), 0),
+            new Shooter("Musketeer", () -> EntityRegistrar.ASHIGARU_UNIT.get(), 0),
+            new Shooter("Militia", () -> EntityRegistrar.MILITIA_UNIT.get(), 0),
+            new Shooter("Bombard Cannon", () -> EntityRegistrar.BOMBARD_CANNON_UNIT.get(), 0),
+            new Shooter("Windcaller", () -> EntityRegistrar.WINDCALLER_UNIT.get(), 0),
+            new Shooter("Mounted Catapult", () -> EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), 0),
+            new Shooter("Mounted Crossbowman", () -> EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT.get(), 0),
+            new Shooter("Airship", () -> EntityRegistrar.AIRSHIP_UNIT.get(), 4),
+            new Shooter("Skeleton", () -> EntityRegistrar.SKELETON_UNIT.get(), 0),
+            new Shooter("Stray", () -> EntityRegistrar.STRAY_UNIT.get(), 0),
+            new Shooter("Bogged", () -> EntityRegistrar.BOGGED_UNIT.get(), 0),
+            new Shooter("Acid Thrower", () -> EntityRegistrar.ACID_THROWER_UNIT.get(), 0),
+            new Shooter("Corpse Wagon", () -> EntityRegistrar.CORPSE_WAGON_UNIT.get(), 0),
+            new Shooter("Necromancer", () -> EntityRegistrar.NECROMANCER_UNIT.get(), 0),
+            new Shooter("Headhunter", () -> EntityRegistrar.HEADHUNTER_UNIT.get(), 0),
+            new Shooter("Blaze", () -> EntityRegistrar.BLAZE_UNIT.get(), 0),
+            new Shooter("Wildfire", () -> EntityRegistrar.WILDFIRE_UNIT.get(), 0),
+            new Shooter("Ghast", () -> EntityRegistrar.GHAST_UNIT.get(), 3),
+            new Shooter("Gyrodyne", () -> EntityRegistrar.GYRODYNE_UNIT.get(), 3),
+            new Shooter("Gilded Tusker", () -> EntityRegistrar.GILDED_TUSKER_UNIT.get(), 0),
+            new Shooter("Lava Tank", () -> EntityRegistrar.LAVA_TANK_UNIT.get(), 0),
+            new Shooter("Llama", () -> EntityRegistrar.LLAMA_UNIT.get(), 0));
+        var lv = h.getLevel();
+        int[] i = {0};
+        Runnable[] next = {null};
+        next[0] = () -> {
+            if (i[0] >= list.size()) { h.succeed(); return; }
+            Shooter sh = list.get(i[0]++);
+            net.minecraft.world.entity.Entity[] pair = {null, null};
+            try {
+                pair[0] = UnitServerEvents.spawnMob(sh.type().get(), lv, h.absolutePos(new BlockPos(4, 1 + sh.lift(), 12)), "sweep_a");
+                pair[1] = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 12)), "sweep_b");
+                var att = (net.minecraft.world.entity.LivingEntity) pair[0];
+                var tgt = (net.minecraft.world.entity.LivingEntity) pair[1];
+                ((net.minecraft.world.entity.Mob) att).setNoAi(true);
+                ((net.minecraft.world.entity.Mob) tgt).setNoAi(true);
+                tgt.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+                tgt.setHealth(400f);
+                float expected = att instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au ? au.getUnitAttackDamage() : -1f;
+                h.runAfterDelay(5, () -> {
+                    try { ((com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit) att).performUnitRangedAttack(tgt, 1.0F); }
+                    catch (Throwable t) { log.info("ROCEDMG {} EXCEPTION {}", sh.name(), t.toString()); }
+                });
+                h.runAfterDelay(105, () -> {
+                    log.info("ROCEDMG {} lost={} fireTicksLeft={} ownAttackDamage={} dist={}", sh.name(), 400f - tgt.getHealth(), tgt.getRemainingFireTicks(), expected, att.distanceTo(tgt));
+                    att.discard(); tgt.discard();
+                    next[0].run();
+                });
+            } catch (Throwable t) {
+                log.info("ROCEDMG {} SETUP-EXCEPTION {}", sh.name(), t.toString());
+                if (pair[0] != null) pair[0].discard();
+                if (pair[1] != null) pair[1].discard();
+                next[0].run();
+            }
+        };
+        next[0].run();
     }
 }
