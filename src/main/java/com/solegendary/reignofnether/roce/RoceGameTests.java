@@ -63,6 +63,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_steam_b") public static void clearAfterBatch27(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_steam_c") public static void clearAfterBatch28(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_steam_d") public static void clearAfterBatch29(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_melee") public static void clearAfterBatch30(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1860,6 +1861,100 @@ public class RoceGameTests {
             }
             h.succeed();
         });
+    }
+
+    /** MEASURING (always passes): every melee-looking unit, on its REAL attack path (AI on, given a target), hits a still 2000 hp Villager for 200 ticks.
+     *  Log line "ROCEMELEE name lost=.. expectedPerSec=.. perSec=.. dmg=.. aps=.. range=.. dist=.." : lost = total damage, perSec = lost/10 s, expectedPerSec = attack damage x attacks per second (armour 0 target). */
+    @GameTest(template = "empty", batch = "roce_melee", timeoutTicks = 1200)
+    public static void meleeUnitsRealDamageSweep(GameTestHelper h) {
+        flatArea(h, 24, 56);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        var lv = h.getLevel();
+        java.util.List<Shooter> all = java.util.List.of(
+            new Shooter("Swordman (Villager)", () -> EntityRegistrar.SWORDMAN_UNIT.get(), 0),
+            new Shooter("Knight (Villager)", () -> EntityRegistrar.KNIGHT_UNIT.get(), 0),
+            new Shooter("Royal Guard (Villager)", () -> EntityRegistrar.ROYAL_GUARD_UNIT.get(), 0),
+            new Shooter("Iron Golem (Villager)", () -> EntityRegistrar.IRON_GOLEM_UNIT.get(), 0),
+            new Shooter("Vindicator (Illager)", () -> EntityRegistrar.VINDICATOR_UNIT.get(), 0),
+            new Shooter("Raider (Illager)", () -> EntityRegistrar.RAIDER_UNIT.get(), 0),
+            new Shooter("Nordic Troops (Illager)", () -> EntityRegistrar.NORDIC_TROOPS_UNIT.get(), 0),
+            new Shooter("War Bear (Illager)", () -> EntityRegistrar.WAR_BEAR_UNIT.get(), 0),
+            new Shooter("Ravager (Illager)", () -> EntityRegistrar.RAVAGER_UNIT.get(), 0),
+            new Shooter("Camel Rider (Illager)", () -> EntityRegistrar.CAMEL_RIDER_UNIT.get(), 0),
+            new Shooter("Zombie (Horde)", () -> EntityRegistrar.ZOMBIE_UNIT.get(), 0),
+            new Shooter("Husk (Horde)", () -> EntityRegistrar.HUSK_UNIT.get(), 0),
+            new Shooter("Drowned (Horde)", () -> EntityRegistrar.DROWNED_UNIT.get(), 0),
+            new Shooter("Zombie Brute (Horde)", () -> EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), 0),
+            new Shooter("Spider (Horde)", () -> EntityRegistrar.SPIDER_UNIT.get(), 0),
+            new Shooter("Poison Spider (Horde)", () -> EntityRegistrar.POISON_SPIDER_UNIT.get(), 0),
+            new Shooter("Cave Spider (Horde)", () -> EntityRegistrar.CAVE_SPIDER_UNIT.get(), 0),
+            new Shooter("Wraith (Horde)", () -> EntityRegistrar.WRAITH_UNIT.get(), 0),
+            new Shooter("Silverfish (Horde)", () -> EntityRegistrar.SILVERFISH_UNIT.get(), 0),
+            new Shooter("Warden (Horde)", () -> EntityRegistrar.WARDEN_UNIT.get(), 0),
+            new Shooter("Bonecrack Crawler (Horde)", () -> EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), 0),
+            new Shooter("Skeleton Vanguard (Horde)", () -> EntityRegistrar.SKELETON_VANGUARD_UNIT.get(), 0),
+            new Shooter("Grunt (Nether)", () -> EntityRegistrar.GRUNT_UNIT.get(), 0),
+            new Shooter("Brute (Nether)", () -> EntityRegistrar.BRUTE_UNIT.get(), 0),
+            new Shooter("Marauder (Nether)", () -> EntityRegistrar.MARAUDER_UNIT.get(), 0),
+            new Shooter("Hoglin (Nether)", () -> EntityRegistrar.HOGLIN_UNIT.get(), 0),
+            new Shooter("Armoured Hoglin (Nether)", () -> EntityRegistrar.ARMOURED_HOGLIN_UNIT.get(), 0),
+            new Shooter("Zoglin (Nether)", () -> EntityRegistrar.ZOGLIN_UNIT.get(), 0),
+            new Shooter("Piglin Tarkan (Nether)", () -> EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), 0),
+            new Shooter("Wither Skeleton (Nether)", () -> EntityRegistrar.WITHER_SKELETON_UNIT.get(), 0),
+            new Shooter("Witherborn (Nether)", () -> EntityRegistrar.WITHERBORN_UNIT.get(), 0),
+            new Shooter("Magma Cube (Nether)", () -> EntityRegistrar.MAGMA_CUBE_UNIT.get(), 0),
+            new Shooter("Slime (Nether)", () -> EntityRegistrar.SLIME_UNIT.get(), 0),
+            new Shooter("Wretched Wraith (Nether)", () -> EntityRegistrar.WRETCHED_WRAITH_UNIT.get(), 0),
+            new Shooter("Baby Hoglin (Nether)", () -> EntityRegistrar.BABY_HOGLIN_UNIT.get(), 0),
+            new Shooter("Polar Bear", () -> EntityRegistrar.POLAR_BEAR_UNIT.get(), 0),
+            new Shooter("Grizzly Bear", () -> EntityRegistrar.GRIZZLY_BEAR_UNIT.get(), 0),
+            new Shooter("Panda", () -> EntityRegistrar.PANDA_UNIT.get(), 0),
+            new Shooter("Wolf", () -> EntityRegistrar.WOLF_UNIT.get(), 0),
+            new Shooter("Killer Rabbit", () -> EntityRegistrar.KILLER_RABBIT_UNIT.get(), 0));
+        final int perWave = 10;
+        int[] wave = {0};
+        Runnable[] next = {null};
+        next[0] = () -> {
+            int from = wave[0] * perWave;
+            if (from >= all.size()) { h.succeed(); return; }
+            wave[0]++;
+            java.util.List<Shooter> list = all.subList(from, Math.min(all.size(), from + perWave));
+            java.util.List<net.minecraft.world.entity.Entity[]> pairs = new java.util.ArrayList<>();
+            for (int k = 0; k < list.size(); k++) {
+                int z = 3 + k * 5;
+                net.minecraft.world.entity.Entity att = null, foe = null;
+                try {
+                    att = UnitServerEvents.spawnMob(list.get(k).type().get(), lv, h.absolutePos(new BlockPos(4, 1, z)), "melee_a");
+                    foe = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, z)), "melee_b");
+                    ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+                    var lf = (net.minecraft.world.entity.LivingEntity) foe;
+                    lf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+                    lf.setHealth(2000f);
+                } catch (Throwable t) {
+                    log.info("ROCEMELEE {} SETUP-EXCEPTION {}", list.get(k).name(), t.toString());
+                }
+                pairs.add(new net.minecraft.world.entity.Entity[]{att, foe});
+            }
+            h.runAfterDelay(20, () -> {
+                for (var pr : pairs) if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && pr[1] != null)
+                    u.getTargetGoal().setTarget((net.minecraft.world.entity.LivingEntity) pr[1]);
+            });
+            h.runAfterDelay(220, () -> {
+                for (int k = 0; k < list.size(); k++) {
+                    var pr = pairs.get(k);
+                    if (pr[0] == null || pr[1] == null) continue;
+                    var foe = (net.minecraft.world.entity.LivingEntity) pr[1];
+                    float lost = 2000f - foe.getHealth();
+                    if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au)
+                        log.info("ROCEMELEE {} lost={} perSec={} expectedPerSec={} dmg={} aps={} range={} dist={} attackerHp={}", list.get(k).name(), lost, lost / 10f, au.getUnitAttackDamage() * au.getAttacksPerSecond(), au.getUnitAttackDamage(), au.getAttacksPerSecond(), au.getAttackRange(), pr[0].distanceTo(foe), ((net.minecraft.world.entity.LivingEntity) pr[0]).getHealth());
+                    else
+                        log.info("ROCEMELEE {} lost={} NOT-AN-ATTACKER", list.get(k).name(), lost);
+                }
+                for (var pr : pairs) { if (pr[0] != null) pr[0].discard(); if (pr[1] != null) pr[1].discard(); }
+                next[0].run();
+            });
+        };
+        next[0].run();
     }
 
     private static net.minecraft.world.entity.LivingEntity tough(net.minecraft.world.entity.Entity e) {
