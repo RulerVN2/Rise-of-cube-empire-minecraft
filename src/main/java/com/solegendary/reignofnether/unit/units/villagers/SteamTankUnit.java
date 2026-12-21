@@ -52,6 +52,7 @@ public class SteamTankUnit extends RoceVillagerSoldier {
 
     private static final EntityDataAccessor<Integer> AIR_AGE = SynchedEntityData.defineId(SteamTankUnit.class, EntityDataSerializers.INT);
     private int gun = 0;
+    private double lastCheckX, lastCheckZ;
 
     public SteamTankUnit(EntityType<? extends Vindicator> entityType, Level level) {
         super(entityType, level);
@@ -107,8 +108,12 @@ public class SteamTankUnit extends RoceVillagerSoldier {
             if (age >= AA_CLIP_TICKS) age = -1;
             this.entityData.set(AIR_AGE, age);
         }
-        if (tickCount % CRUSH_INTERVAL == 0 && getDeltaMovement().horizontalDistanceSqr() > 0.0009)
-            crush();
+        if (tickCount % CRUSH_INTERVAL == 0) {
+            // "moving" = it really changed place since the last check (robust whether it walks by navigation or is moved by a script)
+            boolean moving = (getX() - lastCheckX) * (getX() - lastCheckX) + (getZ() - lastCheckZ) * (getZ() - lastCheckZ) > 0.09;
+            lastCheckX = getX(); lastCheckZ = getZ();
+            if (moving) crush();
+        }
         if (tickCount % AA_INTERVAL == 0)
             shootFlak();
     }

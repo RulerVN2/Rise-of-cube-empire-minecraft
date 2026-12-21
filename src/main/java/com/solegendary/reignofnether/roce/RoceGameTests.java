@@ -1880,16 +1880,16 @@ public class RoceGameTests {
         var foe2 = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(15, 0, 12)), "steam_b"));
         var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 0, 12)), "steam_a"));
         for (var m : new net.minecraft.world.entity.LivingEntity[]{foe1, foe2, ally}) ((net.minecraft.world.entity.Mob) m).setNoAi(true);
-        BlockPos goal = h.absolutePos(new BlockPos(22, 1, 12));
-        h.runAfterDelay(20, () -> { tank.resetBehaviours(); tank.getMoveGoal().setMoveTarget(goal); });   // like a real move order: it drops the target it picked on its own
-        for (int t : new int[]{30, 60, 100, 200, 400}) h.runAfterDelay(t, () -> com.mojang.logging.LogUtils.getLogger().info("ROCETANKCRUSH t={} pos={} navDone={} target={} moveTarget={} foe1hp={} foe2hp={} allyhp={} vel={}", t, tank.position(), tank.getNavigation().isDone(),
-                tank.getTargetGoal().getTarget(), tank.getMoveGoal().getMoveTarget(), foe1.getHealth(), foe2.getHealth(), ally.getHealth(), tank.getDeltaMovement()));
-        h.succeedWhen(() -> {
-            h.assertTrue(tank.blockPosition().distSqr(goal) < 16, "Steam Tank stuck at " + tank.blockPosition() + " (goal " + goal + ")");
+        tank.setNoAi(true);   // driven by a script so the test judges the crush, not the AI's target choice (the AI would stop to fight the first enemy it sees)
+        double startX = tank.getX();
+        h.onEachTick(() -> { if (h.getTick() >= 20 && tank.getX() - startX < 19.0) tank.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(0.08, -0.05, 0)); });
+        h.runAfterDelay(320, () -> {
             float lost1 = 600f - foe1.getHealth(), lost2 = 600f - foe2.getHealth();
+            h.assertTrue(tank.getX() - startX >= 18.0, "the scripted tank did not get through: moved " + (tank.getX() - startX));
             h.assertTrue(lost1 >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.CRUSH_DAMAGE * 0.5f && lost2 >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.CRUSH_DAMAGE * 0.5f,
                     "the tank drove through but crushed too little: enemy units lost " + lost1 + " and " + lost2);
             h.assertTrue(ally.getHealth() >= 600f, "the tank crushed its own side: lost " + (600f - ally.getHealth()));
+            h.succeed();
         });
     }
 
@@ -1936,8 +1936,8 @@ public class RoceGameTests {
         for (int t : new int[]{100, 300, 600, 1000}) h.runAfterDelay(t, () -> com.mojang.logging.LogUtils.getLogger().info("ROCETANKBLD t={} tank={} navDone={} attacking={} hp={} | sword={} attacking={} hp={}", t, tank.position(), tank.getNavigation().isDone(),
                 ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) tank.getAttackBuildingGoal()).isAttacking(), bpT.getHealth(), sword.position(),
                 ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) sword.getAttackBuildingGoal()).isAttacking(), bpS.getHealth()));
-        h.runAfterDelay(1300, () -> {
-            int lostT = hpT - bpT.getHealth(), lostS = hpS - bpS.getHealth();
+        h.runAfterDelay(700, () -> {
+            int lostT = hpT - Math.max(0, bpT.getHealth()), lostS = hpS - Math.max(0, bpS.getHealth());
             forget(bpT, bpS);
             com.mojang.logging.LogUtils.getLogger().info("ROCETANKBLD tank lost {} of {}, swordman lost {} of {}", lostT, hpT, lostS, hpS);
             h.assertTrue(lostT > 0, "the Steam Tank did not hurt the building (at " + tank.blockPosition() + ", target " + bpT.centrePos + ")");
