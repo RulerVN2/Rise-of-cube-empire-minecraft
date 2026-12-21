@@ -120,4 +120,4 @@ Khối khởi đầu đã dùng (15): `basalt`, `chiseled_polished_blackstone`, 
 
 ## Concept phe thứ 5 "The Forgotten | Ancient" (chưa có trong code)
 - Bộ 9 công trình đã lưu ở `custom_buildings/ancient/` (xem README trong đó).
-- Khối đại diện đề xuất: `oxidized_cut_copper` (chưa phe nào dùng). Khối phụ: `ochre_froglight`, `verdant_froglight`. Tránh deepslate, `dark_prismarine`, sculk vì The Horde đã dùng.
+- Khối đại diện (chủ dự án đã chốt): `oxidized_cut_copper` (chưa phe nào dùng). Khối phụ: `ochre_froglight`, `verdant_froglight`. Tránh deepslate, `dark_prismarine`, sculk vì The Horde đã dùng.

@@ -24,7 +24,7 @@ Bảng màu thật của bộ này: deepslate (polished, tiles, bricks, chiseled
 
 **Cẩn thận trùng với The Horde:** The Horde đã dùng họ deepslate (icon `deepslate_tiles`, `deepslate_bricks`; khối khởi đầu `deepslate`, `polished_deepslate`...), `dark_prismarine` (Altar of Darkness, Monster Market), sculk catalyst (cơ chế riêng). Vì vậy KHÔNG nên lấy deepslate, dark prismarine hay sculk làm khối đại diện của phe này.
 
-**Khối đại diện đề xuất: `oxidized_cut_copper`** (đồng oxy hóa xanh lục lam). Không phe nào dùng (không có trong icon, chân dung hay khối khởi đầu của bốn phe), xuất hiện trong 8 trên 9 công trình, và ăn màu với cyan banner của bộ. Khối phụ: `ochre_froglight` và `verdant_froglight` (cũng chưa phe nào dùng).
+**Khối đại diện (chủ dự án đã chốt): `oxidized_cut_copper`** (đồng oxy hóa xanh lục lam). Không phe nào dùng (không có trong icon, chân dung hay khối khởi đầu của bốn phe), xuất hiện trong 8 trên 9 công trình, và ăn màu với cyan banner của bộ. Khối phụ: `ochre_froglight` và `verdant_froglight` (cũng chưa phe nào dùng).
 
 Gợi ý icon riêng cho từng công trình (mỗi cái chưa dùng ở bất kỳ phe nào, và không trùng nhau trong cùng phe):
 

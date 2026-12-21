@@ -4999,3 +4999,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Không đổi mã, không sửa mẫu khối công trình trong mod. Thư mục `Pasture/` (mã thử) trong gói chưa lưu.
 - Đã đọc từng schematic (Sponge v2, DataVersion 3465), kích thước khớp bảng trong gói.
 - Kiểm tra: chỉ tài liệu, không cần GameTest.
+
+## ron-core — Chốt khối đại diện phe thứ 5
+- Chủ dự án chốt `oxidized_cut_copper` làm khối đại diện của concept phe "The Forgotten | Ancient". Cập nhật `custom_buildings/ancient/README.md` và `docs/FACTION_BLOCKS.md`. Chỉ tài liệu, không đổi mã.
