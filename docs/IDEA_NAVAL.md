@@ -5,6 +5,7 @@
 ## Nguồn tham khảo
 - Jar "Reign of Nether: Nations" 2.1.0 của SoLegendary (tác giả RoN), giấy phép GNU GPLv3 (ghi trong `mods.toml`), cùng giấy phép với repo này. Chủ dự án xác nhận giấy phép là GPL.
 - Đã dịch ngược các lớp tàu để đọc (chỉ đọc, không chạy). Mod đó cùng mod id `reignofnether` nên không cài chung được với mod này.
+- Mã nguồn công khai của bản Nations: chủ dự án tìm trên GitHub nhưng KHÔNG thấy (chỉ có repo RoN gốc của SoLegendary, không chứa mã tàu). Nên nguồn duy nhất hiện có là jar đã biên dịch (đọc qua dịch ngược, tên bị làm rối). Nếu muốn mã gốc, cách đúng là hỏi tác giả; chưa làm.
 - Ghi tác giả gốc vào đầu các file nếu có chuyển mã từ họ: CHƯA làm, chờ chủ dự án xác nhận.
 
 ## Cách họ làm (tóm tắt)

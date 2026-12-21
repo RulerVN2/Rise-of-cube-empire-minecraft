@@ -5015,3 +5015,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Lưu tổng hợp ý tưởng phe thứ 5 (Ancient)
 - Chỉ thêm `docs/IDEA_ANCIENT_FACTION.md`: tổng hợp trạng thái hiện tại (bản vẽ, khối đại diện đã chốt, bộ icon và khối giả, liên kết sang ý tưởng Pasture và hải quân, các quyết định còn mở). Không đổi mã.
 - Kiểm tra: chỉ tài liệu, không cần GameTest.
+
+## ron-core — Ghi chú: không có mã nguồn công khai của mod Nations
+- Chủ dự án báo không tìm thấy GitHub của bản Nations. Cập nhật `docs/IDEA_NAVAL.md`: nguồn duy nhất là jar đã biên dịch. Chỉ tài liệu, không đổi mã.
