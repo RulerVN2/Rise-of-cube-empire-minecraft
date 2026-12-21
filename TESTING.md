@@ -5025,3 +5025,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test viết trước, chưa sửa mã: nếu đúng nghi ngờ thì test HỎNG và in số đo. Chưa gộp vào `main`.
 - KẾT QUẢ ĐO (3/3 lần chạy): `boomhandVolleyHurtsDirectly` HỎNG đúng như nghi ngờ. Một loạt 5 viên đạn vào Villager (25 máu) đứng yên cách 6 khối chỉ làm mất 1,0 máu sau 25 tick và 4,0 máu sau 110 tick, cháy còn 68 tick: tức chỉ có sát thương từ lửa, KHÔNG có sát thương trực tiếp.
 - Sửa: `BlazeUnitFireball.onHit` thêm nhánh cho Boomhand Gunner (Villager): mỗi viên gây sát thương bằng sát thương tấn công của đơn vị (3,0), như ghi chú trong mã. Chưa chơi thử trong game; chưa chỉnh cân bằng (loạt 5 viên có thể mất vài viên vì tản đạn).
+- Sau sửa (436d7e7): GameTest 3/3 lần "All 54 required tests passed", gồm `boomhandVolleyHurtsDirectly`. Build xanh.
