@@ -5049,3 +5049,6 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Lưu hồ sơ hải quân Nations 2.1.0 vào ý tưởng
 - Chỉ thêm tài liệu: `docs/IDEA_NAVAL.md` có thêm mục bổ sung từ hồ sơ kỹ thuật chủ dự án cung cấp (Flagship, xưởng, đổ quân, đạn, sửa chữa, bài thử). Không đổi mã.
+
+## ron-core — Lava Tank đo ra 0: không phải lỗi
+- Đọc mã `LavaTankUnit.performUnitRangedAttack`: đòn đánh đơn vị là nón lửa tầm 6 khối (`attackRange = 6`), không phải đạn bay. Bài quét đo đặt mục tiêu cách 7 khối nên nằm ngoài tầm, vì thế 0 sát thương. Test cũ `lavaTankBurnsFoe` (mục tiêu cách 4 khối) vẫn đo đúng đòn này và qua. Đạn bay của Lava Tank chỉ dùng khi bắn công trình hoặc mặt đất. Không đổi mã.
