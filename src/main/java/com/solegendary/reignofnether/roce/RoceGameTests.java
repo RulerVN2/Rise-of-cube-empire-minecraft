@@ -1863,7 +1863,7 @@ public class RoceGameTests {
         });
     }
 
-    /** MEASURING (always passes): every melee-looking unit, on its REAL attack path (AI on, given a target), hits a still 2000 hp Villager for 200 ticks.
+    /** MEASURING (always passes): every melee-looking unit, on its REAL attack path (AI on, given a target), hits a still 1000 hp Villager (vanilla caps max health at 1024) for 200 ticks.
      *  Log line "ROCEMELEE name lost=.. expectedPerSec=.. perSec=.. dmg=.. aps=.. range=.. dist=.." : lost = total damage, perSec = lost/10 s, expectedPerSec = attack damage x attacks per second (armour 0 target). */
     @GameTest(template = "empty", batch = "roce_melee", timeoutTicks = 1200)
     public static void meleeUnitsRealDamageSweep(GameTestHelper h) {
@@ -1928,8 +1928,8 @@ public class RoceGameTests {
                     foe = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, z)), "melee_b");
                     ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
                     var lf = (net.minecraft.world.entity.LivingEntity) foe;
-                    lf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
-                    lf.setHealth(2000f);
+                    lf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    lf.setHealth(1000f);
                 } catch (Throwable t) {
                     log.info("ROCEMELEE {} SETUP-EXCEPTION {}", list.get(k).name(), t.toString());
                 }
@@ -1944,7 +1944,7 @@ public class RoceGameTests {
                     var pr = pairs.get(k);
                     if (pr[0] == null || pr[1] == null) continue;
                     var foe = (net.minecraft.world.entity.LivingEntity) pr[1];
-                    float lost = 2000f - foe.getHealth();
+                    float lost = 1000f - foe.getHealth();
                     if (pr[0] instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au)
                         log.info("ROCEMELEE {} lost={} perSec={} expectedPerSec={} dmg={} aps={} range={} dist={} attackerHp={}", list.get(k).name(), lost, lost / 10f, au.getUnitAttackDamage() * au.getAttacksPerSecond(), au.getUnitAttackDamage(), au.getAttacksPerSecond(), au.getAttackRange(), pr[0].distanceTo(foe), ((net.minecraft.world.entity.LivingEntity) pr[0]).getHealth());
                     else
