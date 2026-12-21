@@ -1720,4 +1720,24 @@ public class RoceGameTests {
         };
         next[0].run();
     }
+
+    /** Wizard (Villager): one fireball at an unarmoured, still target must hurt directly (attack damage 5); burn alone is 1 hp per second and starts only after the hit. */
+    @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
+    public static void wizardFireballHurtsDirectly(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var wizard = (com.solegendary.reignofnether.unit.units.villagers.WizardUnit) UnitServerEvents.spawnMob(EntityRegistrar.WIZARD_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 12)), "wizard_a");
+        var target = (com.solegendary.reignofnether.unit.units.villagers.VillagerUnit) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 1, 12)), "wizard_b");
+        h.assertTrue(wizard != null && target != null, "units did not spawn");
+        target.setNoAi(true);
+        wizard.setNoAi(true);
+        float start = target.getHealth();
+        float[] lost = {-1f};
+        h.runAfterDelay(10, () -> wizard.performUnitRangedAttack(target, 1.0F));
+        h.runAfterDelay(35, () -> {
+            lost[0] = start - target.getHealth();
+            h.assertTrue(lost[0] > 3.0f, "Wizard fireball did no direct damage: target lost " + lost[0] + " hp 25 ticks after the shot, fire ticks " + target.getRemainingFireTicks());
+            h.succeed();
+        });
+    }
 }

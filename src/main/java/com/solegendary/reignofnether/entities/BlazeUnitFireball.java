@@ -111,6 +111,9 @@ public class BlazeUnitFireball extends SmallFireball {
             // Boomhand Gunner (Villager): each of its 5 charges hurts for the unit's attack damage (before, they only set the target on fire)
             if (this.getOwner() instanceof com.solegendary.reignofnether.unit.units.villagers.BoomhandGunnerUnit boomhand)
                 entityHitResult.getEntity().hurt(damageSources().mobProjectile(this, boomhand), boomhand.getUnitAttackDamage());
+            // Wizard (Villager): same, its fireball hurts for the unit's attack damage on top of the burn
+            if (this.getOwner() instanceof com.solegendary.reignofnether.unit.units.villagers.WizardUnit wizard)
+                entityHitResult.getEntity().hurt(damageSources().mobProjectile(this, wizard), wizard.getUnitAttackDamage());
 
         } else if (hitresult$type == HitResult.Type.BLOCK && !isNoPhysics()) {
             BlockHitResult blockhitresult = (BlockHitResult)pResult;
