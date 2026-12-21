@@ -1943,17 +1943,15 @@ public class RoceGameTests {
             java.util.List<StringBuilder> drops = new java.util.ArrayList<>();
             float[] prev = new float[pairs.size()];
             for (int k = 0; k < pairs.size(); k++) { drops.add(new StringBuilder()); prev[k] = 1000f; }
-            Runnable[] watch = {null};
-            watch[0] = () -> {
+            Runnable sample = () -> {
                 for (int k = 0; k < pairs.size(); k++) {
                     if (pairs.get(k)[1] == null) continue;
                     float hp = ((net.minecraft.world.entity.LivingEntity) pairs.get(k)[1]).getHealth();
-                    if (hp < prev[k]) drops.get(k).append(String.format(java.util.Locale.ROOT, "%.1f ", prev[k] - hp));
+                    if (hp < prev[k]) drops.get(k).append(String.format(java.util.Locale.ROOT, "t%d:%.1f ", h.getTick() % 1000, prev[k] - hp));
                     prev[k] = hp;
                 }
-                h.runAfterDelay(1, watch[0]);
             };
-            h.runAfterDelay(1, watch[0]);
+            for (int t = 1; t <= 219; t++) h.runAfterDelay(t, sample);
             h.runAfterDelay(220, () -> {
                 for (int k = 0; k < list.size(); k++) {
                     var pr = pairs.get(k);
