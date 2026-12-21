@@ -5011,3 +5011,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Chỉ lưu tài sản vào `custom_buildings/ancient/blocks_and_icons/` (icon phẳng V2, icon 3D V1, 9 khối `*_core` với model, texture, bảng rơi đồ, bản vá đăng ký, ID, ảnh xem trước). Không đổi mã, không áp dụng bản vá.
 - Đã kiểm: mọi PNG là PNG thật; `git apply --check ancient_blocks.patch` áp dụng được trên nhánh hiện tại.
 - Kiểm tra: chỉ tài liệu và tài sản, không cần GameTest.
+
+## ron-core — Lưu tổng hợp ý tưởng phe thứ 5 (Ancient)
+- Chỉ thêm `docs/IDEA_ANCIENT_FACTION.md`: tổng hợp trạng thái hiện tại (bản vẽ, khối đại diện đã chốt, bộ icon và khối giả, liên kết sang ý tưởng Pasture và hải quân, các quyết định còn mở). Không đổi mã.
+- Kiểm tra: chỉ tài liệu, không cần GameTest.
