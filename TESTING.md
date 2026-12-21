@@ -5036,3 +5036,7 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Quét đo cho thấy cầu lửa của Wizard (Villager) chỉ gây cháy (mất 5,0 máu, gần như toàn bộ là cháy). `BlazeUnitFireball.onHit` thêm nhánh cho Wizard: gây thêm sát thương bằng sát thương tấn công của đơn vị (5), cháy vẫn giữ.
 - Thêm GameTest `wizardFireballHurtsDirectly`: một quả cầu lửa vào Villager đứng yên phải làm mất hơn 3 máu trong 25 tick sau khi bắn (cháy chỉ 1 máu mỗi giây và bắt đầu muộn). Chưa chơi thử trong game; chưa chỉnh cân bằng (Wizard giờ gây khoảng 5 trực tiếp cộng cháy khoảng 5).
 - Sau sửa (8fb1332): GameTest 3/3 lần "All 56 required tests passed", gồm `wizardFireballHurtsDirectly`. Quét đo: Wizard mất 10,0 máu (5 trực tiếp + 5 cháy), trước sửa là 5,0.
+
+## ron-core — Đo đạn nổ: có làm bị thương quân mình không
+- Đọc mã: đạn nổ của `RoceShell` gây sát thương nổ kiểu vanilla (theo bán kính và khoảng cách tới tâm), không theo sát thương tấn công của đơn vị. Chặn bắn nhầm quân mình trong `UnitServerEvents` chỉ áp cho sát thương đạn (`IS_PROJECTILE`), còn sát thương nổ thì không thấy bị chặn. Nghi đạn nổ làm bị thương cả quân cùng đội.
+- Thêm GameTest `shellFriendlyFireSweep` (batch `roce_friendly`): mỗi đơn vị bắn đạn nổ vào một Villager địch; một Villager cùng đội với xạ thủ đứng cạnh mục tiêu 1 khối. Log dòng `ROCEFF` ghi máu mất của địch và của quân mình. Test chỉ đo, luôn qua.

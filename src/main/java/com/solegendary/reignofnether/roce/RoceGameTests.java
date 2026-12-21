@@ -57,6 +57,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_pasture") public static void clearAfterBatch21(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_boomhand") public static void clearAfterBatch22(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_dmgsweep") public static void clearAfterBatch23(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_friendly") public static void clearAfterBatch24(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -1739,5 +1740,59 @@ public class RoceGameTests {
             h.assertTrue(lost[0] > 3.0f, "Wizard fireball did no direct damage: target lost " + lost[0] + " hp 25 ticks after the shot, fire ticks " + target.getRemainingFireTicks());
             h.succeed();
         });
+    }
+
+    /** MEASURING sweep (always passes): every exploding-shell unit fires once at an enemy Villager; a Villager of the SHOOTER'S OWN team stands 1 block beside the enemy.
+     *  The log line "ROCEFF" gives the damage each lost, to see whether shells hurt their own side and how much damage depends on the unit's attack stat. */
+    @GameTest(template = "empty", batch = "roce_friendly", timeoutTicks = 1600)
+    public static void shellFriendlyFireSweep(GameTestHelper h) {
+        flat(h);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        java.util.List<Shooter> list = java.util.List.of(
+            new Shooter("Rocket Soldier", () -> EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), 0),
+            new Shooter("Bombard Cannon", () -> EntityRegistrar.BOMBARD_CANNON_UNIT.get(), 0),
+            new Shooter("Mounted Catapult", () -> EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), 0),
+            new Shooter("Gilded Tusker", () -> EntityRegistrar.GILDED_TUSKER_UNIT.get(), 0),
+            new Shooter("Corpse Wagon", () -> EntityRegistrar.CORPSE_WAGON_UNIT.get(), 0),
+            new Shooter("Lava Tank", () -> EntityRegistrar.LAVA_TANK_UNIT.get(), 0),
+            new Shooter("Airship", () -> EntityRegistrar.AIRSHIP_UNIT.get(), 4),
+            new Shooter("Ghast", () -> EntityRegistrar.GHAST_UNIT.get(), 3),
+            new Shooter("Boomhand Gunner", () -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), 0));
+        var lv = h.getLevel();
+        int[] i = {0};
+        Runnable[] next = {null};
+        next[0] = () -> {
+            if (i[0] >= list.size()) { h.succeed(); return; }
+            Shooter sh = list.get(i[0]++);
+            net.minecraft.world.entity.Entity[] e = {null, null, null};
+            try {
+                e[0] = UnitServerEvents.spawnMob(sh.type().get(), lv, h.absolutePos(new BlockPos(4, 1 + sh.lift(), 12)), "ff_a");
+                e[1] = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 12)), "ff_b");
+                e[2] = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 13)), "ff_a");
+                var att = (net.minecraft.world.entity.Mob) e[0];
+                var foe = (net.minecraft.world.entity.LivingEntity) e[1];
+                var ally = (net.minecraft.world.entity.LivingEntity) e[2];
+                att.setNoAi(true); ((net.minecraft.world.entity.Mob) foe).setNoAi(true); ((net.minecraft.world.entity.Mob) ally).setNoAi(true);
+                for (var v : new net.minecraft.world.entity.LivingEntity[]{foe, ally}) {
+                    v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+                    v.setHealth(400f);
+                }
+                h.runAfterDelay(5, () -> {
+                    try { ((com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit) att).performUnitRangedAttack(foe, 1.0F); }
+                    catch (Throwable t) { log.info("ROCEFF {} EXCEPTION {}", sh.name(), t.toString()); }
+                });
+                h.runAfterDelay(105, () -> {
+                    log.info("ROCEFF {} enemyLost={} ownSideLost={} ownAttackDamage={}", sh.name(), 400f - foe.getHealth(), 400f - ally.getHealth(),
+                            att instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au ? au.getUnitAttackDamage() : -1f);
+                    for (var x : e) if (x != null) x.discard();
+                    next[0].run();
+                });
+            } catch (Throwable t) {
+                log.info("ROCEFF {} SETUP-EXCEPTION {}", sh.name(), t.toString());
+                for (var x : e) if (x != null) x.discard();
+                next[0].run();
+            }
+        };
+        next[0].run();
     }
 }
