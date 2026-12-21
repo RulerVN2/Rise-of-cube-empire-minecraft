@@ -5055,3 +5055,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Đo đường đánh thật của Mounted Crossbowman và Llama
 - Bài quét một-phát gọi `performUnitRangedAttack` trực tiếp cho 0 sát thương ở Mounted Crossbowman (Illager) và Llama (trung lập); nỏ cần nạp đạn nên có thể do cách gọi. Thêm GameTest `crossbowAndLlamaRealAttack` (batch `roce_realatk`): AI của đơn vị bật, giao mục tiêu bằng `getTargetGoal().setTarget`, đối chứng với Pillager (Villager) thường. Log dòng `ROCEREAL` ghi máu mất sau 300 tick. Test chỉ đo, luôn qua.
+- Lần đo đầu sai thiết kế: ba xạ thủ mang tên chủ khác nhau nên bắn lẫn nhau (máu xạ thủ tụt, Mounted Crossbowman 0 sát thương). Đã đặt cả ba cùng chủ và cả ba mục tiêu cùng chủ khác, đo lại.

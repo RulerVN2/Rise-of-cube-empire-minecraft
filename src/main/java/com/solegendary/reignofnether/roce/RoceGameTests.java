@@ -1837,8 +1837,8 @@ public class RoceGameTests {
         java.util.List<net.minecraft.world.entity.Entity[]> pairs = new java.util.ArrayList<>();
         for (int k = 0; k < list.size(); k++) {
             int z = 4 + k * 8;
-            var att = UnitServerEvents.spawnMob(list.get(k).type().get(), lv, h.absolutePos(new BlockPos(4, 1, z)), "real_a" + k);
-            var foe = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, z)), "real_b" + k);
+            var att = UnitServerEvents.spawnMob(list.get(k).type().get(), lv, h.absolutePos(new BlockPos(4, 1, z)), "real_a");
+            var foe = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, z)), "real_b");
             pairs.add(new net.minecraft.world.entity.Entity[]{att, foe});
             ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
             var lf = (net.minecraft.world.entity.LivingEntity) foe;
