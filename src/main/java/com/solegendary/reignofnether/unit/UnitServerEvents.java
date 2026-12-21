@@ -1035,6 +1035,14 @@ public class UnitServerEvents {
             }
         }
 
+        // prevent friendly fire from exploding shells, rockets, bombs and ghast fireballs (measured: Bombard Cannon hurt its own side for 15 of 18)
+        if ((evt.getSource().is(DamageTypes.EXPLOSION) || evt.getSource().is(DamageTypes.PLAYER_EXPLOSION)) && evt.getSource().getEntity() instanceof Unit unit) {
+            if (getUnitToEntityRelationship(unit, evt.getEntity()) == Relationship.FRIENDLY
+                && unit.getTargetGoal().getTarget() != evt.getEntity()) {
+                evt.setCanceled(true);
+            }
+        }
+
         MinecraftServer server = evt.getEntity().level().getServer();
         if (evt.getEntity().getAbsorptionAmount() > 0 && server != null)
             UnitSyncClientboundPacket.sendSyncStatsPacket(server.getPlayerList().getPlayers(), evt.getEntity());

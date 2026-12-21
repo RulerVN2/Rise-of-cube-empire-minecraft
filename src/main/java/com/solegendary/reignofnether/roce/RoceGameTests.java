@@ -1795,4 +1795,30 @@ public class RoceGameTests {
         };
         next[0].run();
     }
+
+    /** Exploding shells must not hurt the shooter's own side but still hurt the enemy: a Bombard Cannon and a Rocket Soldier each fire at an enemy Villager with an own Villager 1 block beside it. */
+    @GameTest(template = "empty", batch = "roce_friendly", timeoutTicks = 300)
+    public static void shellsSpareOwnSide(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var cannon = (com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit) UnitServerEvents.spawnMob(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 6)), "spare_a");
+        var rocket = (com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit) UnitServerEvents.spawnMob(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 18)), "spare_a");
+        var foe1 = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 6)), "spare_b");
+        var ally1 = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 7)), "spare_a");
+        var foe2 = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 18)), "spare_b");
+        var ally2 = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 19)), "spare_a");
+        for (var m : new net.minecraft.world.entity.Mob[]{cannon, rocket, (net.minecraft.world.entity.Mob) foe1, (net.minecraft.world.entity.Mob) ally1, (net.minecraft.world.entity.Mob) foe2, (net.minecraft.world.entity.Mob) ally2}) m.setNoAi(true);
+        for (var v : new net.minecraft.world.entity.LivingEntity[]{foe1, ally1, foe2, ally2}) {
+            v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+            v.setHealth(400f);
+        }
+        h.runAfterDelay(5, () -> { cannon.performUnitRangedAttack(foe1, 1.0F); rocket.performUnitRangedAttack(foe2, 1.0F); });
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(400f - foe1.getHealth() > 5f, "Bombard Cannon no longer hurts the enemy (lost " + (400f - foe1.getHealth()) + ")");
+            h.assertTrue(400f - foe2.getHealth() > 1f, "Rocket Soldier no longer hurts the enemy (lost " + (400f - foe2.getHealth()) + ")");
+            h.assertTrue(ally1.getHealth() >= 400f, "Bombard Cannon hurt its own side: lost " + (400f - ally1.getHealth()));
+            h.assertTrue(ally2.getHealth() >= 400f, "Rocket Soldier hurt its own side: lost " + (400f - ally2.getHealth()));
+            h.succeed();
+        });
+    }
 }
