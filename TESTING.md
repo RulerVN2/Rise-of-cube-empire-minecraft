@@ -5235,3 +5235,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Villager vẫn thắng cả ba phe 8/8 ở đầu trận (38–47%).
 - Bộ `set=factions` giờ có cả trận bật công nghệ; workflow chạy 16 phần song song.
 - Chưa chơi thử trong game.
+
+## ron-core — Hai công nghệ mới của Nether ở Bastion: Netherite Forging và Magic Fire
+- Netherite Forging (200 gỗ, 300 vàng, 100 giây, phím Y): Brute, Marauder, Hoglin (cả Armoured Hoglin), Piglin Tarkan, Wither Skeleton +1 sát thương và +2 giáp.
+- Magic Fire (150 gỗ, 350 vàng, 110 giây, phím U): Headhunter, Ghast, Gilded Tusker đốt cháy địch trúng đòn 3 giây, không đốt quân mình. Blaze +1 sát thương thay cho đốt, vì đạn của nó vốn đã đốt 5 giây.
+- Icon do chủ dự án gửi (64x64). Chú thích Bastion ghi thêm hai công nghệ. Giá nằm trong config, file config cũ tự thêm mục mới.
+- Test mới `netherTechsForgeAndBurn` (chỉ số trước và sau, cháy khi có công nghệ, không cháy khi chưa có, không đốt quân mình). GameTest 2/2 "All 82 required tests passed".
+- Giả lập có công nghệ (`set=factions`, 720 trận, 8 trận mỗi cặp; phần máu Nether thua, trước → sau): giữa trận gặp Villager 53% → 36%, The Horde 44% → 23%, Illager 35% → 17%; có xe công thành gặp Villager 35% → 17%, The Horde 48% → 11%, Illager 26% → 7%; cuối trận gặp Villager 47% → 36%, Illager 42% → 36%, còn The Horde thì từ thua 17% thành ngang (6/8 trận, hơn 4%).
+- Blaze vẫn thua Musketeer, Skeleton và Zombie 0/8 cả khi có Magic Fire. Chưa chỉnh.
+- Cần xem trong game: icon, vị trí hai nút ở Bastion, dòng chú thích nghiên cứu của Bastion có tràn khung không.
