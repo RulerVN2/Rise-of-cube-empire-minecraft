@@ -212,20 +212,10 @@ public class RoceGameTests {
     private static void mountedSteps(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, String owner) {
         boolean rtsBefore = UnitServerEvents.rtsPathfinding;
         UnitServerEvents.rtsPathfinding = true;
-        flat(h);
+        // the goals sit at x 26, so the course is 34x34, all of it open to the sky. It used to be cleared only 6 blocks high past x / z 24: about 16000 blocks of
+        // natural terrain hung over the strips, 400-750 of them gravel or sand, and what fell on the goal walled the mount in now and then
+        flatArea(h, 34, 34);
         var lv = h.getLevel();
-        // flat() only lays grass for x,z < 24 but the goals sit at x 26: extend the grass so the goals are on the same level as the rest of the course
-        // (off the platform the ground is one block lower, so the goal floated one block above it and the arrived mount crept away from it)
-        for (int x = 24; x < 34; x++) for (int z = 0; z < 34; z++) {
-            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
-            for (int y = a.getY() + 1; y <= a.getY() + 6; y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
-            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-        }
-        for (int x = 0; x < 24; x++) for (int z = 24; z < 34; z++) {
-            BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
-            for (int y = a.getY() + 1; y <= a.getY() + 6; y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
-            lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-        }
         // keep the course dry: the natural terrain around the test box has water that flows into the cleared air mid-test and its current pushed the idle mount
         // (about 0.014 blocks/tick); seal the box with a stone wall and drop any fluid left inside
         for (int x = -1; x <= 34; x++) for (int z = -1; z <= 34; z++) {
@@ -236,15 +226,8 @@ public class RoceGameTests {
                 else if (y >= 1 && !lv.getFluidState(p).isEmpty()) lv.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        int hung = 0, fluid = 0, falling = 0;   // what still hangs above the cleared 6 blocks of the extended strips
-        for (int x = 0; x < 34; x++) for (int z = 0; z < 34; z++) for (int y = 7; y <= 40; y++) {
-            var st = lv.getBlockState(h.absolutePos(new BlockPos(x, y, z)));
-            if (st.isAir()) continue;
-            hung++;
-            if (!st.getFluidState().isEmpty()) fluid++;
-            if (st.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) falling++;
-        }
-        com.mojang.logging.LogUtils.getLogger().info("ROCEHANG {} course at {}: {} blocks hang above it, {} fluid, {} falling", type, h.absolutePos(BlockPos.ZERO).toShortString(), hung, fluid, falling);
+        for (int x = 0; x < 34; x++) for (int z = 0; z < 34; z++) for (int y = 9; y <= 60; y++)
+            h.assertTrue(lv.getBlockState(h.absolutePos(new BlockPos(x, y, z))).isAir(), "terrain still hangs over the course at " + x + "," + y + "," + z);
         // x 8-11: +1, x 12-15: +2, x 16-19: +1 again (stair up then down), slab-high bump at x 22; z 0..30 wide so no detour is needed
         for (int z = 0; z < 31; z++) {
             for (int x = 8; x <= 19; x++) {
