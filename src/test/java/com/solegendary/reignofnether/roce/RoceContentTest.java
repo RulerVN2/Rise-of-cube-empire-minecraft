@@ -428,6 +428,16 @@ public class RoceContentTest {
         return l;
     }
 
+    /** units left over from one GameTest batch disturb the next one (a Corpse Wagon shot at a Villager of another test): every batch must clean up */
+    @Test
+    void everyGameTestBatchCleansUp() throws IOException {
+        String s = read(JAVA.resolve("roce/RoceGameTests.java"));
+        List<String> missing = new ArrayList<>();
+        Matcher m = Pattern.compile("@GameTest\\([^)]*batch = \"(\\w+)\"").matcher(s);
+        while (m.find()) if (!s.contains("@AfterBatch(batch = \"" + m.group(1) + "\")") && !missing.contains(m.group(1))) missing.add(m.group(1));
+        assertTrue(missing.isEmpty(), "no @AfterBatch for " + missing);
+    }
+
     @Test
     void hordeAndNetherNewUnitsAndBuildingsFromTheOldMod() throws IOException {
         String f = read(JAVA.resolve("faction/Factions.java"));

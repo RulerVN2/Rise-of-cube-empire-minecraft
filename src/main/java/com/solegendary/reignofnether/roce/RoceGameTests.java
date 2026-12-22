@@ -76,6 +76,14 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_glue") public static void clearAfterBatch40(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_drop_rts") public static void clearAfterBatch41(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_bear_swipe") public static void clearAfterBatch42(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_blaze_hit") public static void clearAfterBatch43(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_captain") public static void clearAfterBatch44(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_drowned") public static void clearAfterBatch45(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_found") public static void clearAfterBatch46(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_hud_damage") public static void clearAfterBatch47(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_min_range") public static void clearAfterBatch48(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_nether_tech") public static void clearAfterBatch49(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
 
@@ -86,6 +94,8 @@ public class RoceGameTests {
         // the area can reach past the chunks the test server keeps running; units standing there never move (wideUnitsLeaveObstacles failed now and then, "chunk ticking=false")
         BlockPos c0 = h.absolutePos(new BlockPos(-8, 0, -8)), c1 = h.absolutePos(new BlockPos(sizeX + 8, 0, sizeZ + 8));
         for (int cx = c0.getX() >> 4; cx <= c1.getX() >> 4; cx++) for (int cz = c0.getZ() >> 4; cz <= c1.getZ() >> 4; cz++) lv.setChunkForced(cx, cz, true);
+        // a forced chunk only ticks its entities once the two rings around it exist too: make them now, the test server runs faster than they are generated in the background
+        for (int cx = (c0.getX() >> 4) - 2; cx <= (c1.getX() >> 4) + 2; cx++) for (int cz = (c0.getZ() >> 4) - 2; cz <= (c1.getZ() >> 4) + 2; cz++) lv.getChunk(cx, cz);
         for (int x = 0; x < sizeX; x++) for (int z = 0; z < sizeZ; z++) {
             BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
             int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());
