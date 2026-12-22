@@ -5120,3 +5120,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Một người chơi thử nhận xét Villager hơi yếu và khó chơi (trước khi có Steam Vanguard). Đọc số liệu: Villager là phe duy nhất chỉ có lính cận chiến ở công trình lính đầu tiên, và phải có Castle (cần Barracks, Library, Blacksmith, tổng khoảng 1430 tài nguyên) mới có kỵ binh, trong khi Camel Rider và Mounted Crossbowman (Illager) chỉ cần Beast Pen (200).
 - Chủ dự án chọn: Knight chỉ cần Stable (150 gỗ, 50 vàng), bỏ điều kiện Castle. Giá và chỉ số giữ nguyên (140 lương thực, 115 vàng, 56 giây, 4 dân số). Tooltip ghi "Requires only a Stable."
 - Chỉ đổi điều kiện của nút huấn luyện, nên chỉ kiểm bằng Build; chưa chơi thử trong game. Cần để ý: Knight ra sớm có quá mạnh ở đầu trận không.
+
+## ron-core — Raider (Illager) cần Forge Tent, sát thương 6 → 8
+- Theo yêu cầu chủ dự án: Raider chỉ huấn luyện được khi đã có Forge Tent (100 gỗ, 150 vàng, cần War Camp). Áp dụng cho cả War Camp và Mini War Camp. Lúc mới có War Camp, Illager có Vindicator và Pillager.
+- Sát thương mỗi đòn 6 → 8 (DPS 3 → 4, nhịp đánh 0,5 giữ nguyên); đòn vào công trình cũng tăng theo. Giá (90 lương thực, 25 gỗ), máu 50 và dân số 2 giữ nguyên.
+- So sánh: Swordman (Villager) đo được 10 mỗi đòn (DPS 5); Vindicator (Illager) 6 mỗi đòn (DPS 3).
+- Kiểm: Build và GameTest (dòng ROCEMELEE Raider phải ghi dmg=8.0). Chưa chơi thử trong game.

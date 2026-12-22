@@ -167,7 +167,7 @@ public class RaiderUnit extends Vindicator implements Unit, AttackerUnit {
 
     // endregion
 
-    final static public float attackDamage = 6f;
+    final static public float attackDamage = 8f;
     final static public float attacksPerSecond = 0.5f;
     final static public float maxHealth = 50f;
     final static public float armorValue = 0f;

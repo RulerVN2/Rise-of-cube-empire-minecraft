@@ -1,6 +1,8 @@
 package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.building.BuildingClientEvents;
+import com.solegendary.reignofnether.building.Buildings;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.building.production.StopProductionButton;
@@ -8,6 +10,7 @@ import com.solegendary.reignofnether.building.production.IUnitProductionItem;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
+import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.building.production.StartProductionButton;
@@ -57,14 +60,15 @@ public class RaiderProd extends ProductionItem implements IUnitProductionItem {
                 ResourceCosts.getFormattedCost(cost),
                 ResourceCosts.getFormattedPopAndTime(cost),
                 fcs(""),
-                Component.translatable("entity.reignofnether.raider_unit.tooltip1").getVisualOrderText()
+                Component.translatable("entity.reignofnether.raider_unit.tooltip1").getVisualOrderText(),
+                Component.translatable("entity.reignofnether.raider_unit.tooltip3").getVisualOrderText()
         ));
         return new StartProductionButton(
             RaiderProd.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_raider.png"),
             hotkey,
             () -> false,
-            () -> true,
+            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.FORGE_TENT) || ResearchClient.hasCheat("modifythephasevariance"),
             tooltipLines,
             this
         );
