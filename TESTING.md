@@ -5263,3 +5263,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa lỗi kèm theo: ở Castle, nghiên cứu xong không mở được gì, vì mã đi tìm len trắng, đỏ hoặc xám nhạt mà mẫu Castle của mod chỉ có len xanh. Giờ xét theo công nghệ của người chơi, không sửa mẫu nhà.
 - Test mới `mansionPromotesOneCaptain`. GameTest 2/2 "All 84 required tests passed".
 - Cần xem trong game: nút nghiên cứu và nút Promotion ở Mansion, cờ trên đầu Captain, độ rộng chú thích.
+
+## ron-core — Skeleton Vanguard (The Horde) trở lại ở Crypt; Zombie Piglin và Zoglin lấy ở đâu
+- Skeleton Vanguard: phím E ở Crypt, giá RoN 100 lương thực, 75 gỗ, 35 giây, 3 dân số. 60 máu, 7 sát thương, giảm 40% sát thương tầm xa. Nhận thêm Serrated Bones và Bone Plating của Bone Pit (trước đó không được tính). Test mới `skeletonVanguardGetsBonePitTechs`.
+- Giả lập cùng giá, 8 trận mỗi cặp: thắng Pillager 8/8, Headhunter 8/8, Musketeer 7/8; thua 0/8 trước Swordman, Vindicator, Brute, Zombie, Chainhook Brute. Đội hình giữa trận đổi 4 Chainhook Brute lấy 3 Skeleton Vanguard yếu đi rõ (gặp Illager từ thắng 8/8 còn 1/8, gặp Nether từ 8/8 còn 1/8). Chưa chỉnh số.
+- Zombie Piglin và Zoglin không huấn luyện được, đúng cơ chế RoN: Drowned (mở ở Laboratory) giết Grunt, Brute, Headhunter, Marauder thì thành Zombie Piglin; giết Hoglin, Armoured Hoglin thì thành Zoglin, thuộc chủ của Drowned. Chỉ gặp khi đấu với Nether. Piglin Tarkan và các lính Nether mới khác chưa có trong danh sách. Test mới `drownedRaisesZombiePiglinsAndZoglins`.
+- Khung test: hai test cũ (`corpseWagonShellsFoe`, `knightDetoursWithChangingOrders`) hỏng khi thứ tự chạy đổi, vì lính sót của nhóm test trước và vì đất quanh khu test chưa tạo xong. Giờ mọi nhóm test đều dọn lính (có unit test canh), và đất quanh khu test được tạo trước. GameTest 2/2 "All 86 required tests passed".
