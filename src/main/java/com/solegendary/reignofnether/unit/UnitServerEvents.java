@@ -1000,6 +1000,11 @@ public class UnitServerEvents {
             evt.setAmount(evt.getAmount() * 0.75f * ghastUnit.getEffectiveDamageMultiplier());
         }
 
+        // ROCE: the Corpse Wagon's blast hurts units less than the plain explosion would
+        if (evt.getSource().getEntity() instanceof com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit wagon && evt.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
+            evt.setAmount(evt.getAmount() * wagon.blastUnitMult);
+        }
+
         // checked via tag rather than the pillager's current state, as it may have dismounted or died since firing
         if (evt.getSource().getDirectEntity() instanceof Arrow arrow &&
                 arrow.getTags().contains(RangedAttackerUnit.SIEGE_ARROW_TAG)) {

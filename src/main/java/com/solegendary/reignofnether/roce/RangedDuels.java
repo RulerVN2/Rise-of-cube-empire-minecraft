@@ -53,12 +53,12 @@ public class RangedDuels {
         Kind head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER);
         Kind rocket = k("Rocket Soldier", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER);
         Kind tusk = k("Gilded Tusker", EntityRegistrar.GILDED_TUSKER_UNIT, ResourceCosts.GILDED_TUSKER);
+        Kind wagon = k("Corpse Wagon", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON);
         List<Kind> ranged = List.of(musk, techMusk, pill, skel, head, rocket, tusk,
-            k("Gilded Tusker-dmg10", EntityRegistrar.GILDED_TUSKER_UNIT, ResourceCosts.GILDED_TUSKER, stats(10, 26)),
-            k("Gilded Tusker-dmg18", EntityRegistrar.GILDED_TUSKER_UNIT, ResourceCosts.GILDED_TUSKER, stats(18, 26)),
             k("Cannon", EntityRegistrar.BOMBARD_CANNON_UNIT, ResourceCosts.BOMBARD_CANNON),
             k("Mounted Catapult", EntityRegistrar.MOUNTED_CATAPULT_UNIT, ResourceCosts.MOUNTED_CATAPULT),
-            k("Corpse Wagon", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON),
+            wagon, k("Corpse Wagon-dmg6", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).blastUnitMult = 6 / 13f),
+            k("Corpse Wagon-dmg10", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).blastUnitMult = 10 / 13f),
             k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY),
             k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED),
             k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN),
@@ -77,7 +77,7 @@ public class RangedDuels {
         List<Kind> foes = List.of(sword, vind, raider, zombie, brute, knight, camel, tarkan, nordic, zbrute,
             musk, pill, skel, head);
         List<Army> mixed = List.of(new Army("Swordman+Musketeer", sword, musk), new Army("Swordman+Musketeer-tech", sword, techMusk), new Army("Swordman+Rocket Soldier", sword, rocket), new Army("Vindicator+Pillager", vind, pill),
-            new Army("Raider+Pillager", raider, pill), new Army("Zombie+Skeleton", zombie, skel), new Army("Zombie Brute+Skeleton", zbrute, skel), new Army("Nordic Troops+Pillager", nordic, pill), new Army("Brute+Headhunter", brute, head), new Army("Brute+Gilded Tusker", brute, tusk));
+            new Army("Raider+Pillager", raider, pill), new Army("Zombie+Skeleton", zombie, skel), new Army("Zombie Brute+Skeleton", zbrute, skel), new Army("Nordic Troops+Pillager", nordic, pill), new Army("Brute+Headhunter", brute, head), new Army("Brute+Gilded Tusker", brute, tusk), new Army("Zombie+Corpse Wagon", zombie, wagon));
         List<Duel> all = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Kind r : ranged) for (Kind f : foes)

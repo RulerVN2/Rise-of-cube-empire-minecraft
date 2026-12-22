@@ -68,5 +68,8 @@ public class CorpseWagonUnit extends RoceVillagerSoldier implements RoceSiegeUni
     }
 
     /** HUD: what a direct hit of the shell really does to an unarmoured unit */
-    @Override public double getShownDamage() { return 13; }
+    @Override public double getShownDamage() { return 13 * blastUnitMult; }
+
+    /** share of its blast (13 on a direct hit) that units take; buildings are not affected (UnitServerEvents.onEntityDamaged) */
+    public float blastUnitMult = attackDamage / 13f;
 }
