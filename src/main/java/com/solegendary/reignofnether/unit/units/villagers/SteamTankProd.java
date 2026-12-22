@@ -33,10 +33,10 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** ROCE (Villager): production item for the Steam Tank (hand-written, not generated). */
+/** ROCE (Villager): production item for the Steam Engine (first called Steam Tank; internal id steam_tank_unit) (hand-written, not generated). */
 public class SteamTankProd extends ProductionItem implements IUnitProductionItem {
 
-    public final static String itemName = "Steam Tank";
+    public final static String itemName = "Steam Engine";
     public final static ResourceCost cost = ResourceCosts.STEAM_TANK;
     private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_steam_tank.png");
 

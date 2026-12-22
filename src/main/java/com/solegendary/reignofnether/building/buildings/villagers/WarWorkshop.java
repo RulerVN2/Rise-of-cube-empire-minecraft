@@ -45,7 +45,7 @@ public class WarWorkshop extends ProductionBuilding {
         this.productions.add(ProductionItems.STEAM_TANK, Keybindings.abilitySlot6);   // needs a Castle
         this.productions.add(ProductionItems.RESEARCH_ROCE_SIEGE_ORDNANCE, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
         this.productions.add(ProductionItems.RESEARCH_ROCE_REINFORCED_FRAME, Keybindings.abilitySlot5); // ROCE tech (tools/gen_roce_techs.py)
-        this.productions.add(ProductionItems.RESEARCH_ROCE_STEAM_ENGINE, Keybindings.abilitySlot7);   // Musketeer range
+        this.productions.add(ProductionItems.RESEARCH_ROCE_PRESSURE_GAUGE, Keybindings.abilitySlot7);   // Musketeer range
     }
 
 
