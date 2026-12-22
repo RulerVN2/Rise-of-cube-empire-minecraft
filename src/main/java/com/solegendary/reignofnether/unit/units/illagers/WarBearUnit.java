@@ -26,6 +26,9 @@ import java.util.List;
 public class WarBearUnit extends PolarBearUnit {
     final static public float maxHealth = 260f, movementSpeed = 0.3f, attackDamage = 14f, attacksPerSecond = 0.333f, armorValue = 3f, rangedDamageResist = 0.15f;
     public static final double SWIPE_RADIUS = 2.5;
+    /** share of the bite each enemy around the target takes, and how many of them at most */
+    public float swipeShare = 0.75f;
+    public int swipeTargets = 6;
 
     public WarBearUnit(EntityType<? extends PolarBear> entityType, Level level) { super(entityType, level); }
 
@@ -51,11 +54,11 @@ public class WarBearUnit extends PolarBearUnit {
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity mauled && level() instanceof ServerLevel sl) {
             mauled.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));
-            float dmg = attackDamage * 0.75f;
+            float dmg = attackDamage * swipeShare;
             List<LivingEntity> near = new ArrayList<>(sl.getEntitiesOfClass(LivingEntity.class, mauled.getBoundingBox().inflate(SWIPE_RADIUS),
                     e -> e != mauled && isFoe(e)));
             near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(mauled)));
-            for (int i = 0; i < Math.min(6, near.size()); i++) {
+            for (int i = 0; i < Math.min(swipeTargets, near.size()); i++) {
                 LivingEntity e = near.get(i);
                 e.invulnerableTime = 0;
                 if (e.hurt(damageSources().mobAttack(this), dmg))
