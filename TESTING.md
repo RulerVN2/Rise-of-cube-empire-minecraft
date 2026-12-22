@@ -5094,3 +5094,4 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 
 ## ron-core — Mounted Catapult (Illager) chạy chậm lại
 - Tốc độ khai báo giảm từ 0,36 xuống 0,30, bằng War Wagon (Illager). Trước đó nó nhanh nhất game (5,6 khối/giây) dù bắn xa 28, nên không kỵ binh nào đuổi kịp. Máu, sát thương, tầm bắn, giá không đổi. Kiểm bằng `unitMoveSpeedSweep` (log `ROCESPEED`).
+- Sau sửa (36607a3): Build xanh, GameTest "All 67 required tests passed"; đo lại Mounted Catapult 3,9 khối/giây (trước 5,6), bằng War Wagon 3,9, chậm hơn Knight 4,9. Chưa chơi thử trong game.
