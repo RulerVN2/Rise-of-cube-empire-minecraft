@@ -3,7 +3,14 @@ package com.solegendary.reignofnether.ability.abilities;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.Ability;
 import com.solegendary.reignofnether.building.BuildingPlacement;
-import com.solegendary.reignofnether.building.buildings.villagers.Castle;
+import com.solegendary.reignofnether.building.data.DataType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import java.util.UUID;
+import com.solegendary.reignofnether.building.production.ProductionItems;
+import com.solegendary.reignofnether.research.ResearchClient;
+import com.solegendary.reignofnether.research.ResearchServerEvents;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.HudClientEvents;
@@ -40,6 +47,22 @@ public class PromoteIllager extends Ability {
     private static final int RANGE = 20;
     private static final int BUFF_RANGE = 10;
 
+    public final static DataType<LivingEntity> PROMOTED_ILLAGER = DataType.createRegistered(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "promoted_illager"), (tag, server) -> {
+        UUID uuid = tag.getUUID("entity_uuid");
+        for (ServerLevel level : server.getAllLevels()) {
+            Entity entity = level.getEntity(uuid);
+            if (entity instanceof LivingEntity livingEntity) {
+                return livingEntity;
+            }
+        }
+        return null;
+    }, livingEntity -> {
+        CompoundTag tag = new CompoundTag();
+        if (livingEntity != null)
+            tag.putUUID("entity_uuid", livingEntity.getUUID());
+        return tag;
+    });
+
     public PromoteIllager() {
         super(UnitAction.PROMOTE_ILLAGER, CD_MAX, RANGE, 0, true, true);
         this.defaultHotkey = Keybindings.abilitySlot2;
@@ -72,12 +95,7 @@ public class PromoteIllager extends Ability {
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/items/ominous_banner.png"),
             hotkey,
             () -> false,
-            () -> {
-                if (placement.getBuilding() instanceof Castle) {
-                    return placement.getUpgradeLevel() == 0;
-                }
-                return true;
-            },
+            () -> !ResearchClient.hasResearch(ProductionItems.RESEARCH_CASTLE_FLAG),   // hidden until the Woodland Mansion has researched the banner
             () -> true,
             () -> CursorClientEvents.setLeftClickAction(UnitAction.PROMOTE_ILLAGER),
             null,
@@ -98,7 +116,7 @@ public class PromoteIllager extends Ability {
 
     @Override
     public void use(Level level, BuildingPlacement buildingUsing, LivingEntity targetEntity) {
-        if (!(buildingUsing.getBuilding() instanceof Castle))
+        if (!level.isClientSide() && !ResearchServerEvents.playerHasResearch(buildingUsing.ownerName, ProductionItems.RESEARCH_CASTLE_FLAG))
             return;
 
         Vec3 pos = targetEntity.getEyePosition();
@@ -107,7 +125,7 @@ public class PromoteIllager extends Ability {
                 HudClientEvents.showTemporaryMessage(I18n.get("abilities.reignofnether.promote_illager.error1"));
             }
         } else if (targetEntity instanceof VindicatorUnit || targetEntity instanceof PillagerUnit ||
-                   targetEntity instanceof EvokerUnit || targetEntity instanceof MilitiaUnit) {
+                   targetEntity instanceof EvokerUnit) {
 
             Unit unit = (Unit) targetEntity;
 
@@ -124,12 +142,12 @@ public class PromoteIllager extends Ability {
                 return;
             }
             // only once promotedIllager allowed at a time
-            LivingEntity promotedIllager = buildingUsing.getDataStorage().getData(Castle.PROMOTED_ILLAGER);
+            LivingEntity promotedIllager = buildingUsing.getDataStorage().getData(PROMOTED_ILLAGER);
             if (promotedIllager != null && promotedIllager.isAlive() &&
                 promotedIllager.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BannerItem) {
                 promotedIllager.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.AIR));
             }
-            buildingUsing.getDataStorage().setData(Castle.PROMOTED_ILLAGER, targetEntity);
+            buildingUsing.getDataStorage().setData(PROMOTED_ILLAGER, targetEntity);
             targetEntity.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
 
             // spawn a firework

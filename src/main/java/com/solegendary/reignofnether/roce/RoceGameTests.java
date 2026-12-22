@@ -551,6 +551,48 @@ public class RoceGameTests {
         });
     }
 
+    /** Captain's Banner (Illager, Woodland Mansion): nothing happens before the research; after it a Pillager gets the banner and speeds up friends nearby,
+     *  the next promotion takes the banner over, and Villager Militia cannot carry it. */
+    @GameTest(template = "empty", batch = "roce_captain", timeoutTicks = 200)
+    public static void mansionPromotesOneCaptain(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var b = com.solegendary.reignofnether.building.Buildings.WOODLAND_MANSION;
+        var dims = com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(b.getRelativeBlockData(lv));
+        BlockPos origin = com.solegendary.reignofnether.building.BuildingUtils.getBuildingOriginPos(h.absolutePos(new BlockPos(12, 0, 12)), false, net.minecraft.world.level.block.Rotation.NONE, dims);
+        var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(b, origin, net.minecraft.world.level.block.Rotation.NONE, "captain_a", new int[0], false, false, true, true);
+        h.assertTrue(bp != null, "the Woodland Mansion was not placed");
+        var types = java.util.List.of(EntityRegistrar.PILLAGER_UNIT.get(), EntityRegistrar.VINDICATOR_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get());
+        var u = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int i = 0; i < 3; i++) {
+            var m = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(i), lv, h.absolutePos(new BlockPos(24, 1, 10 + i * 2)), "captain_a");
+            m.setNoAi(true);
+            u.add(m);
+        }
+        java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> flag = e -> e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof net.minecraft.world.item.BannerItem;
+        com.solegendary.reignofnether.ability.Ability promote = null;
+        for (var a : bp.getAbilities()) if (a instanceof com.solegendary.reignofnether.ability.abilities.PromoteIllager) promote = a;
+        h.assertTrue(promote != null, "the Woodland Mansion cannot promote");
+        for (var a : com.solegendary.reignofnether.building.Buildings.CASTLE.getAbilities().get())
+            h.assertTrue(!(a instanceof com.solegendary.reignofnether.ability.abilities.PromoteIllager), "the Villager Castle can still promote");
+        final var p = promote;
+        p.use(lv, bp, u.get(0));
+        h.assertTrue(!flag.test(u.get(0)), "promoted without the research");
+        var research = com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_CASTLE_FLAG;
+        research.onComplete.accept(lv, (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) bp);
+        p.use(lv, bp, u.get(2));
+        h.assertTrue(!flag.test(u.get(2)), "a Villager Militia became captain");
+        p.use(lv, bp, u.get(0));
+        h.assertTrue(flag.test(u.get(0)), "the Pillager got no banner after the research");
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(u.get(1).hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "the captain does not speed up a Vindicator 2 blocks away");
+            p.use(lv, bp, u.get(1));
+            h.assertTrue(flag.test(u.get(1)) && !flag.test(u.get(0)), "the banner did not pass from the Pillager to the Vindicator");
+            forget(bp);
+            h.succeed();
+        });
+    }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {

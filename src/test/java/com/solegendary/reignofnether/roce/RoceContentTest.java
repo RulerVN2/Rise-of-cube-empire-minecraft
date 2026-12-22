@@ -18,6 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -367,7 +368,8 @@ public class RoceContentTest {
     void illagerSpecialUnitsAreTrainedInTheirOldBuildings() throws IOException {
         assertTrue(illagerProductions("BeastPen").containsAll(List.of("MOUNTED_CROSSBOWMAN", "CAMEL_RIDER")));
         assertTrue(illagerProductions("SiegeCamp").containsAll(List.of("MOUNTED_CATAPULT", "AIRSHIP", "WAR_WAGON")));
-        assertTrue(illagerProductions("WoodlandMansion").containsAll(List.of("NORDIC_TROOPS", "RAVAGER", "WAR_BEAR")));
+        assertTrue(illagerProductions("WoodlandMansion").containsAll(List.of("NORDIC_TROOPS", "RAVAGER", "WAR_BEAR", "RESEARCH_CASTLE_FLAG")));
+        assertFalse(prods("villagers", "Castle").contains("RESEARCH_CASTLE_FLAG"), "the Captain's Banner belongs to the Illagers");
     }
 
     /** War Wagon (Illager, Siege Camp) deploys into the Mini War Camp: the camp is not in the build menu, trains the War Camp infantry and has the structure + abilities. */

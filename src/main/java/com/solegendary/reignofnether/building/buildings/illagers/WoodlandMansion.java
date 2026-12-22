@@ -42,6 +42,8 @@ public class WoodlandMansion extends ProductionBuilding {
         this.productions.add(ProductionItems.RAVAGER, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.WAR_BEAR, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.RESEARCH_RAVAGER_CAVALRY, Keybindings.abilitySlot4);
+        this.productions.add(ProductionItems.RESEARCH_CASTLE_FLAG, Keybindings.abilitySlot5);   // Captain's Banner
+        this.abilities.add(new com.solegendary.reignofnether.ability.abilities.PromoteIllager(), Keybindings.abilitySlot5);   // takes the slot of the finished research
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {

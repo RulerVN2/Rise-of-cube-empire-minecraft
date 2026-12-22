@@ -5256,3 +5256,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Test mới `blazeFireballHitsOnce`: một quả cầu lửa gây đúng 2 cho lính thường, lính đang cháy (đạn xuyên qua) và khi bắn Firewall Shot, không trúng nhiều lần. GameTest 2/2 "All 83 required tests passed".
 - Giả lập (768 trận, 8 trận mỗi cặp). Chưa có Magic Fire vẫn thua 0/8 nhưng sát hơn: Zombie 59% → 19%, Skeleton 69% → 32%, Pillager 68% → 35%, Headhunter 69% → 39%, Musketeer 80% → 58%, Swordman 84% → 70%. Có Magic Fire: thắng Zombie 7/8, Skeleton 5/8, ngang Pillager 3/8, thua Headhunter 1/8, Musketeer 0/8, Swordman 0/8.
 - Chưa chơi thử trong game.
+
+## ron-core — Nâng cấp cờ chuyển từ Castle (Villager) sang Woodland Mansion (Illager)
+- Castle Flag đổi tên thành Captain's Banner, nằm ở Woodland Mansion (phím T). Giá giữ nguyên: 200 lương thực, 150 gỗ, 150 vàng, 90 giây. Castle không còn nghiên cứu này và nút Promotion.
+- Nghiên cứu xong thì nút Promotion hiện ở mọi Woodland Mansion: phong một Pillager, Vindicator hoặc Evoker trong tầm 20 ô làm Captain, tăng tốc quân mình trong 10 ô. Mỗi Mansion một Captain, hồi 120 giây. Bỏ Militia khỏi danh sách vì đó là lính Villager.
+- Sửa lỗi kèm theo: ở Castle, nghiên cứu xong không mở được gì, vì mã đi tìm len trắng, đỏ hoặc xám nhạt mà mẫu Castle của mod chỉ có len xanh. Giờ xét theo công nghệ của người chơi, không sửa mẫu nhà.
+- Test mới `mansionPromotesOneCaptain`.
+- Cần xem trong game: nút nghiên cứu và nút Promotion ở Mansion, cờ trên đầu Captain, độ rộng chú thích.
