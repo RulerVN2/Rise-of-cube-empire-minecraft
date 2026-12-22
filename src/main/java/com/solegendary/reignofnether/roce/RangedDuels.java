@@ -133,6 +133,9 @@ public class RangedDuels {
         List<Army> siege = List.of(army("siege V", sword, 8, knight, 2, musk, 4, cannon, 2), army("siege I", raider, 9, camel, 3, pill, 4, catapult, 2), army("siege H", zbrute, 6, zombie, 9, stray, 8, wagon, 4), army("siege N", brute, 7, tarkan, 3, head, 5, tusker, 2));
         List<Army> late = List.of(army("late V", engine, 1, vanguard, 4, sword, 6, musk, 4, cannon, 2), army("late I", ravager, 1, bear, 1, nordic, 8, pill, 4, catapult, 3), army("late H", crawler, 4, zbrute, 9, stray, 8, acid, 5, wagon, 4), army("late N", wither, 4, marauder, 2, head, 4, tusker, 3, ghast, 1));
         Kind blaze = k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE);
+        Kind skv = k("Skeleton Vanguard", EntityRegistrar.SKELETON_VANGUARD_UNIT, ResourceCosts.SKELETON_VANGUARD);
+        cross(all, List.of(solo(skv)), List.of(solo(musk), solo(pill), solo(head), solo(sword), solo(vind), solo(brute), solo(zombie), solo(zbrute)));
+        cross(all, List.of(army("mid H Vanguard", skv, 3, zbrute, 5, zombie, 9, stray, 9)), List.of(mid.get(0), mid.get(1), mid.get(3)));
         cross(all, List.of(solo(blaze), tech(solo(blaze), N)), List.of(solo(musk), solo(skel), solo(zombie), solo(pill), solo(head), solo(sword)));
         for (List<Army> st : List.of(mid, siege, late)) {
             rounds(all, st);

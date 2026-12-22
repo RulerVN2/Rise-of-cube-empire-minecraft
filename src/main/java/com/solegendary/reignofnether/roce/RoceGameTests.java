@@ -593,6 +593,52 @@ public class RoceGameTests {
         });
     }
 
+    /** Where the Zombie Piglin and the Zoglin of The Horde come from: a Drowned that kills a Grunt, Brute, Headhunter or Marauder (Nether) raises a Zombie Piglin,
+     *  a Hoglin or Armoured Hoglin a Zoglin, for the owner of the Drowned. A plain Zombie raises nothing. */
+    @GameTest(template = "empty", batch = "roce_drowned", timeoutTicks = 100)
+    public static void drownedRaisesZombiePiglinsAndZoglins(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var victims = java.util.List.of(EntityRegistrar.GRUNT_UNIT.get(), EntityRegistrar.BRUTE_UNIT.get(), EntityRegistrar.HEADHUNTER_UNIT.get(), EntityRegistrar.MARAUDER_UNIT.get(),
+                EntityRegistrar.HOGLIN_UNIT.get(), EntityRegistrar.ARMOURED_HOGLIN_UNIT.get());
+        StringBuilder bad = new StringBuilder();
+        var players = com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers;
+        var bot = com.solegendary.reignofnether.player.RTSPlayer.getNewBot("raise_horde", com.solegendary.reignofnether.faction.Factions.MONSTERS);
+        players.add(bot);   // the rule only works during a match; everything below happens within this tick
+        try {
+            for (int i = 0; i < victims.size() * 2; i++) {
+                boolean drowned = i % 2 == 0;
+                BlockPos at = h.absolutePos(new BlockPos(3 + (i % 4) * 7, 1, 4 + (i / 4) * 7));
+                var killer = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(drowned ? EntityRegistrar.DROWNED_UNIT.get() : EntityRegistrar.ZOMBIE_UNIT.get(), lv, at.east(), "raise_horde");
+                var v = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(victims.get(i / 2), lv, at, "raise_nether");
+                killer.setNoAi(true); v.setNoAi(true);
+                v.setHealth(0.5f);
+                v.hurt(killer.damageSources().mobAttack(killer), 20f);
+                var want = i / 2 < 4 ? EntityRegistrar.ZOMBIE_PIGLIN_UNIT.get() : EntityRegistrar.ZOGLIN_UNIT.get();
+                var got = lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(at).inflate(2.5), m -> m != killer && m != v && m.isAlive());
+                boolean ok = drowned ? got.size() == 1 && got.get(0).getType() == want && ((com.solegendary.reignofnether.unit.interfaces.Unit) got.get(0)).getOwnerName().equals("raise_horde") : got.isEmpty();
+                if (v.isAlive() || !ok) bad.append(v.getType().toShortString()).append(" killed by ").append(killer.getType().toShortString()).append(v.isAlive() ? " is alive" : "").append(" -> ").append(got).append("; ");
+            }
+        } finally { players.remove(bot); }
+        h.assertTrue(bad.length() == 0, bad.toString());
+        h.succeed();
+    }
+
+    /** Skeleton Vanguard (The Horde, Crypt): Serrated Bones and Bone Plating of the Bone Pit work on it. */
+    @GameTest(template = "empty", batch = "roce_drowned", timeoutTicks = 60)
+    public static void skeletonVanguardGetsBonePitTechs(GameTestHelper h) {
+        flat(h);
+        var m = (com.solegendary.reignofnether.unit.units.monsters.SkeletonVanguardUnit) UnitServerEvents.spawnMob(EntityRegistrar.SKELETON_VANGUARD_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(4, 1, 6)), "vang_tech");
+        m.setNoAi(true);
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        float dmg = m.getUnitAttackDamage(); double arm = m.getAttributeValue(armor);
+        for (var r : java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_SERRATED_BONES, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BONE_PLATING))
+            com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("vang_tech", r);
+        RoceTech.syncBonuses(m);
+        h.assertTrue(Math.abs(m.getUnitAttackDamage() - dmg - 1f) < 0.01f && Math.abs(m.getAttributeValue(armor) - arm - 2) < 0.01, "damage " + dmg + " -> " + m.getUnitAttackDamage() + ", armour " + arm + " -> " + m.getAttributeValue(armor));
+        h.succeed();
+    }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {

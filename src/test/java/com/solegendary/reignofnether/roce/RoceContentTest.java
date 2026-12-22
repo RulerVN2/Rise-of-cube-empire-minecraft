@@ -456,7 +456,7 @@ public class RoceContentTest {
         if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
         if (!f.contains("registerEntity(MONSTERS, EntityRegistrar.PHANTOM_UNIT.get(), ProductionItems.PHANTOM)")) problems.add("Horde misses Phantom");
         if (!read(JAVA.resolve("unit/units/monsters/PhantomUnit.java")).contains("extends GyrodyneUnit")) problems.add("Phantom does not use the flying (Gyrodyne) body");
-        if (!prods("monsters", "Crypt").containsAll(List.of("PHANTOM", "ZOMBIE_BRUTE"))) problems.add("Crypt misses Phantom / Chainhook Brute");
+        if (!prods("monsters", "Crypt").containsAll(List.of("PHANTOM", "ZOMBIE_BRUTE", "SKELETON_VANGUARD"))) problems.add("Crypt misses Phantom / Chainhook Brute / Skeleton Vanguard");
         if (!prods("monsters", "HordeWitchHut").containsAll(List.of("WITCH", "RESEARCH_LINGERING_POTIONS", "RESEARCH_HEALING_POTIONS", "RESEARCH_WATER_POTIONS"))) problems.add("Witch Hut misses Witch / potions");
         if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
         if (!prods("piglins", "BasaltSprings").contains("PIGLIN_DOCTOR")) problems.add("Basalt Springs misses Piglin Doctor");

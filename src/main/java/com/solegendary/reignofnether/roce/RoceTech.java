@@ -81,7 +81,8 @@ public final class RoceTech {
 
     static boolean hordeMelee(Object e) {
         return e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.HuskUnit
-                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.SpiderUnit;
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.SpiderUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.SkeletonVanguardUnit;
     }
     static boolean hordeRanged(Object e) {
         return e instanceof com.solegendary.reignofnether.unit.units.monsters.SkeletonUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.StrayUnit
@@ -90,7 +91,7 @@ public final class RoceTech {
     }
     static boolean hordeInfantry(Object e) {
         return e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.HuskUnit
-                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || hordeRanged(e);
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.DrownedUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.SkeletonVanguardUnit || hordeRanged(e);
     }
 
     static boolean isMelee(Object e) {

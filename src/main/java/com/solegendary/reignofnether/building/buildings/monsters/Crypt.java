@@ -40,6 +40,7 @@ public class Crypt extends ProductionBuilding {
         this.startingBlockTypes.add(Blocks.MOSSY_STONE_BRICKS);
         this.productions.add(ProductionItems.PHANTOM, Keybindings.abilitySlot1);
         this.productions.add(ProductionItems.ZOMBIE_BRUTE, Keybindings.abilitySlot2);
+        this.productions.add(ProductionItems.SKELETON_VANGUARD, Keybindings.abilitySlot3);
     }
 
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {
