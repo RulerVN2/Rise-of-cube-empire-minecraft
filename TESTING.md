@@ -5222,3 +5222,16 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - War Bear (Illager) thắng mọi quân lớn khác 16/16, còn 61–94% máu: mỗi đòn 14 sát thương cộng 10,5 cho tối đa 6 địch xung quanh, lại làm chậm. Ravager (Illager), Hoglin, Marauder (Nether) ở cuối bảng.
 - Xu hướng chung: đơn vị ROCE thêm vào (Swordman, Zombie Brute, Nordic Troops, Camel Rider, War Bear, Steam Vanguard) mạnh hơn đơn vị gốc RoN cùng giá (Brute, Vindicator, Headhunter, Hoglin, Marauder, Ravager). Nether dùng nhiều quân gốc nhất nên yếu nhất.
 - Warden, Wraith và Skeleton Vanguard (The Horde) còn trong mã nhưng không công trình nào huấn luyện, nên không đưa vào đội hình.
+
+## ron-core — Cân bằng đợt 2: War Bear yếu đi, quân Nether và Vindicator mạnh lên
+- Lỗi đã sửa: đòn lan của War Bear (Illager) khai báo 75% nhưng `LivingEntityMixin` luôn thay sát thương cận chiến bằng sát thương gốc, nên cả 6 địch xung quanh đều ăn đủ 14. (Mục đánh giá phía trên ghi 10,5 là sai.) Giờ tỉ lệ khai báo có tác dụng thật.
+- War Bear: máu 260 → 220, đòn lan 40% (5,6) cho tối đa 3 địch.
+- Nether: Brute sát thương 5 → 7, máu 55 → 60; Headhunter sát thương 4,5 → 6; Hoglin sát thương 5 → 8, máu 75 → 100; Marauder sát thương 7 → 11, máu 140 → 200; Piglin Tarkan sát thương 6 → 8; Gilded Tusker bán kính nổ 1,2 → 2,0 (bằng Cannon).
+- Vindicator (Illager): sát thương 7 → 8, máu 65 → 75. Giá mọi đơn vị giữ nguyên. Sát thương lên công trình của các lính này tăng theo sát thương gốc.
+- GameTest 2/2 "All 81 required tests passed"; test mới `warBearSwipeIsWeakerThanItsBite`.
+- Giả lập (`set=factions`, 672 trận, 8 trận mỗi cặp, số là phần máu còn lại hơn địch): khi có xe công thành và chưa có công nghệ, cả bốn phe nằm trong ±16%. Cuối trận Illager và Villager ngang nhau (5/8), trước đó Illager thắng hết. Đầu trận Nether thắng The Horde và Illager 8/8, thua Villager 0/8. Giữa trận không xe, Nether vẫn thua cả ba phe 0/8 (25–34%, trước đó 36–44%).
+- Có công nghệ (nâng cấp chiến đấu của từng phe): Nether tụt lại rõ, thua cả ba phe 0/8 ở giữa trận và khi có xe (26–53%), vì không có công nghệ tăng sát thương hay giáp cho lính.
+- The Horde cuối trận vẫn thua Villager 28% và Illager 38%. Đã thử thêm 2 Warden thay Bonecrack Crawler: vẫn thua (17% và 30%), 5 Warden thua mọi quân lớn cùng giá, nên chưa đưa Warden trở lại (giả lập không bấm Sonic Boom). Bonecrack Crawler tăng máu và sát thương cũng gần như không đổi kết quả, nên giữ nguyên.
+- Villager vẫn thắng cả ba phe 8/8 ở đầu trận (38–47%).
+- Bộ `set=factions` giờ có cả trận bật công nghệ; workflow chạy 16 phần song song.
+- Chưa chơi thử trong game.
