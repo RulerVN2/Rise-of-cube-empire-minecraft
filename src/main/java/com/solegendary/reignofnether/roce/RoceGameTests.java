@@ -459,7 +459,7 @@ public class RoceGameTests {
         });
     }
 
-    /** Nether techs of the Bastion: Netherite Forging gives melee units +1 damage and +2 armour; with Magic Fire a Headhunter's trident, a Ghast's and a Gilded Tusker's shot burn the enemy, not an ally. */
+    /** Nether techs of the Bastion: Netherite Forging gives melee units +1 damage and +2 armour; Magic Fire gives a Blaze +2 damage and with it a Headhunter's trident, a Ghast's and a Gilded Tusker's shot burn the enemy, not an ally. */
     @GameTest(template = "empty", batch = "roce_nether_tech", timeoutTicks = 300)
     public static void netherTechsForgeAndBurn(GameTestHelper h) {
         flat(h);
@@ -495,7 +495,7 @@ public class RoceGameTests {
             var m = units.get(i);
             RoceTech.syncBonuses(m);
             float now = ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) m).getUnitAttackDamage();
-            h.assertTrue(Math.abs(now - dmg.get(i) - 1f) < 0.01f, m.getType().toShortString() + " damage " + dmg.get(i) + " -> " + now);
+            h.assertTrue(Math.abs(now - dmg.get(i) - (i == 5 ? 2f : 1f)) < 0.01f, m.getType().toShortString() + " damage " + dmg.get(i) + " -> " + now);
             double more = m.getAttributeValue(armor) - arm.get(i), want = i == 5 ? 0 : 2;
             h.assertTrue(Math.abs(more - want) < 0.01, m.getType().toShortString() + " armour +" + more);
         }

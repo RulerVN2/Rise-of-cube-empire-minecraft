@@ -143,7 +143,7 @@ public final class RoceTech {
             b.add(new Bonus("netherite_forging_dmg", dmg, 1, ADD));
             b.add(new Bonus("netherite_forging_armor", Attributes.ARMOR, 2, ADD));
         }
-        if (e instanceof com.solegendary.reignofnether.unit.units.piglins.BlazeUnit && has(u, ProductionItems.RESEARCH_ROCE_MAGIC_FIRE)) b.add(new Bonus("magic_fire", dmg, 1, ADD));   // its fireballs burn already
+        if (e instanceof com.solegendary.reignofnether.unit.units.piglins.BlazeUnit && has(u, ProductionItems.RESEARCH_ROCE_MAGIC_FIRE)) b.add(new Bonus("magic_fire", dmg, 2, ADD));   // its fireballs burn already
         // Illager
         if (isMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_HONED_AXES)) b.add(new Bonus("honed_axes", dmg, 1, ADD));
         if (isInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_HIDE_ARMOR)) b.add(new Bonus("hide_armor", Attributes.ARMOR, 2, ADD));
