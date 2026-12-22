@@ -48,7 +48,7 @@ public class RangedDuels {
     private static List<Duel> duels() {
         Kind musk = k("Musketeer", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU);
         Kind oldMusk = k("Musketeer-dmg8", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, stats(8, 16));
-        Kind techMusk = k("Musketeer-tech", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, stats(9, 20));   // Gunpowder, Imbued Gunpowder, Pressure Gauge
+        Kind techMusk = k("Musketeer-tech", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, stats(9, 20));   // Gunpowder, Imbued Gunpowder, Steam Engine
         Kind oldPill = k("Pillager-dmg6", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER, stats(6, 16));
         Kind pill = k("Pillager", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER);
         Kind skel = k("Skeleton", EntityRegistrar.SKELETON_UNIT, ResourceCosts.SKELETON);

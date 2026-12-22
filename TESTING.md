@@ -5163,3 +5163,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giả lập (3 lượt, 1320 trận, phần máu còn lại): Musketeer thắng Pillager 36% (trước 53%), Skeleton 24% (trước 46%), Headhunter 49% (trước 57%); đủ công nghệ thì 54% / 51% / 65%. Pillager thắng Headhunter 6/6 (trước 1/6), vẫn thua Skeleton. Rocket Soldier thắng bốn lính tầm xa đầu trận, vẫn thua mọi lính cận chiến đã thử.
 - Phát hiện: Swordman (Villager) thắng Vindicator, Raider, Zombie, Brute 24/24 trận cùng giá, còn 50–65% máu; đây là lý do chính các đội có Swordman luôn thắng. Chưa chỉnh.
 - Cần xem trong game: hai icon, vị trí nút, đạn Rocket Soldier đón đầu.
+
+## ron-core — Pressure Gauge đổi tên thành Steam Engine, mở khóa súng phòng không của Steam Tank
+- Theo yêu cầu chủ dự án: công nghệ Pressure Gauge (Villager, War Workshop, phím U) tên mới là Steam Engine (id `steam_engine`; icon đồng hồ áp suất giữ nguyên, file `pressure_gauge.png`). Vẫn cho Musketeer +4 tầm bắn, giá 250 gỗ + 250 vàng, 90 giây.
+- Thêm: hai súng phòng không của Steam Tank chỉ bắn khi chủ đã nghiên cứu Steam Engine (`RoceTech.flakGuns`). Steam Tank có sẵn trên sân cũng bắn được ngay khi nghiên cứu xong. Cận chiến, phá công trình và cán lính không đổi.
+- `steamTankFlakShootsFlyers` kiểm cả hai: chưa nghiên cứu thì không bắn, nghiên cứu xong thì bắn quân bay địch và tha quân mình.
+- Chưa chơi thử trong game.

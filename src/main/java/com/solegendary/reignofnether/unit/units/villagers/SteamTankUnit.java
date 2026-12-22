@@ -28,7 +28,7 @@ import javax.annotation.Nullable;
 /** ROCE (Villager): Steam Tank (War Workshop, needs a Castle). Model by the project owner (Ironvale V2). A slow armoured steam engine:
  *  <ul><li>melee blows that wreck buildings (building damage x5),</li>
  *  <li>it crushes enemy ground units it drives over (damage and a shove every {@link #CRUSH_INTERVAL} ticks) and is not pushed back by them,</li>
- *  <li>two flak guns that automatically shoot enemy flying units in {@link #AA_RANGE} blocks (the model's attack_air clip).</li></ul> */
+ *  <li>with the Steam Engine research, two flak guns that automatically shoot enemy flying units in {@link #AA_RANGE} blocks (the model's attack_air clip).</li></ul> */
 public class SteamTankUnit extends RoceVillagerSoldier {
 
     final static public float maxHealth = 300f;
@@ -114,7 +114,7 @@ public class SteamTankUnit extends RoceVillagerSoldier {
             lastCheckX = getX(); lastCheckZ = getZ();
             if (moving) crush();
         }
-        if (tickCount % AA_INTERVAL == 0)
+        if (tickCount % AA_INTERVAL == 0 && com.solegendary.reignofnether.roce.RoceTech.flakGuns(this))
             shootFlak();
     }
 

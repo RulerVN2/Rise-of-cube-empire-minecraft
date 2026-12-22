@@ -118,7 +118,7 @@ public final class RoceTech {
         if ((e instanceof AshigaruUnit || e instanceof RocketSoldierUnit || e instanceof BoomhandGunnerUnit) && has(u, ProductionItems.RESEARCH_ROCE_GUNPOWDER))
             b.add(new Bonus("gunpowder", dmg, 0.5, ADD));
         if (e instanceof AshigaruUnit && has(u, ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER)) b.add(new Bonus("imbued_gunpowder", dmg, 1.5, ADD));
-        if (e instanceof AshigaruUnit && has(u, ProductionItems.RESEARCH_ROCE_PRESSURE_GAUGE)) b.add(new Bonus("pressure_gauge", range, 4, ADD));
+        if (e instanceof AshigaruUnit && has(u, ProductionItems.RESEARCH_ROCE_STEAM_ENGINE)) b.add(new Bonus("steam_engine", range, 4, ADD));
         if (e instanceof BombardCannonUnit && has(u, ProductionItems.RESEARCH_ROCE_REINFORCED_FRAME)) b.add(new Bonus("reinforced_frame", Attributes.MAX_HEALTH, 0.25, MUL));
         if (isVillagerWorker(e) && has(u, ProductionItems.RESEARCH_ROCE_CIVIL_GUARD)) {
             b.add(new Bonus("civil_guard_hp", Attributes.MAX_HEALTH, 12, ADD));
@@ -154,7 +154,7 @@ public final class RoceTech {
         return b;
     }
 
-    private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "imbued_gunpowder", "pressure_gauge", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
+    private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "imbued_gunpowder", "steam_engine", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
             "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
             "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs",
             "fungus_feed", "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
@@ -237,6 +237,11 @@ public final class RoceTech {
     /** Fire Pots: Mounted Catapult boulders set what they hit on fire */
     public static boolean firePots(Entity shooter) {
         return shooter instanceof MountedCatapultUnit && shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_FIRE_POTS);
+    }
+
+    /** Steam Engine (War Workshop): the flak guns of the Steam Tank work */
+    public static boolean flakGuns(Entity shooter) {
+        return shooter instanceof Unit u && has(u, ProductionItems.RESEARCH_ROCE_STEAM_ENGINE);
     }
 
     /** Fire Arrows (Rider Pen): Mounted Crossbowman bolts burn units and hit buildings 50% harder */

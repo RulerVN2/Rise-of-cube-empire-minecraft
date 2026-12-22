@@ -405,7 +405,7 @@ public class RoceGameTests {
         h.succeed();
     }
 
-    /** Musketeer (Villager) techs: Gunpowder and Imbued Gunpowder take a shot from 7 to 9 damage, Pressure Gauge the range from 16 to 20. */
+    /** Musketeer (Villager) techs: Gunpowder and Imbued Gunpowder take a shot from 7 to 9 damage, Steam Engine the range from 16 to 20. */
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void musketeerTechsRaiseDamageAndRange(GameTestHelper h) {
         flat(h);
@@ -415,7 +415,7 @@ public class RoceGameTests {
         m.setNoAi(true); t.setNoAi(true);
         h.assertTrue(m.getUnitAttackDamage() == 7f && m.getAttackRange() == 16f, "base damage " + m.getUnitAttackDamage() + ", range " + m.getAttackRange());
         for (var r : java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_GUNPOWDER,
-                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PRESSURE_GAUGE))
+                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_STEAM_ENGINE))
             com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("musk_tech", r);
         RoceTech.syncBonuses(m);
         h.assertTrue(m.getUnitAttackDamage() == 9f && m.getAttackRange() == 20f, "researched damage " + m.getUnitAttackDamage() + ", range " + m.getAttackRange());
@@ -2636,7 +2636,7 @@ public class RoceGameTests {
         });
     }
 
-    /** Steam Tank: its flak guns shoot an enemy flying unit in range, and spare a flying unit of its own side. */
+    /** Steam Tank: its flak guns stay silent without the Steam Engine research; with it they shoot an enemy flying unit in range, and spare a flying unit of its own side. */
     @GameTest(template = "empty", batch = "roce_steam_b", timeoutTicks = 300)
     public static void steamTankFlakShootsFlyers(GameTestHelper h) {
         flat(h);
@@ -2648,7 +2648,11 @@ public class RoceGameTests {
         ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
         ((net.minecraft.world.entity.Mob) friend).setNoAi(true);
         h.assertTrue(((com.solegendary.reignofnether.unit.interfaces.Unit) foe).isFlyingUnit(), "the Gyrodyne is not a flying unit");
-        h.runAfterDelay(160, () -> {
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(foe.getHealth() >= 600f, "flak fired without the Steam Engine research: lost " + (600f - foe.getHealth()));
+            com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("flak_a", com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_STEAM_ENGINE);
+        });
+        h.runAfterDelay(240, () -> {
             float lost = 600f - foe.getHealth();
             h.assertTrue(lost >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.AA_DAMAGE * 3, "flak did too little to the enemy flyer: lost " + lost);
             h.assertTrue(friend.getHealth() >= 600f, "flak hit a flyer of its own side: lost " + (600f - friend.getHealth()));
