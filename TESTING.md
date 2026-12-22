@@ -5115,3 +5115,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa (chỉ phần test, không đổi hành vi trong game): `GameTestPace` cho máy chủ GameTest nghỉ 10 ms mỗi tick khi có đơn vị đang chờ chunk (tối đa 30 giây mỗi lần chạy); `mountedSteps` dọn sân 34x34 tới tận trên cùng và kiểm tra không còn khối treo.
 - Test mới, đều dùng Camel Rider, một số có Knight (Villager) và Ravager: `camelRidersNeverFreeze(WithRtsPaths)` (12 con, 161 lệnh), `wideUnitsLeaveObstacles(WithRtsPaths)` (7 loại vật cản), `mountsHandleBlocksDroppedOnTheirWay` (khối đá, sỏi rơi trước mặt hoặc lên người). Khi trượt, thông báo in trạng thái lạc đà và các khối xung quanh (`MOUNTSTATE`).
 - Kết quả: trước khi sửa 2/7 lần chạy trượt; sau khi sửa GameTest 12/12 lần "All 75 required tests passed", Build xanh. Chưa chơi thử trong game.
+
+## ron-core — Knight (Villager) mở khóa ngay ở Stable
+- Một người chơi thử nhận xét Villager hơi yếu và khó chơi (trước khi có Steam Vanguard). Đọc số liệu: Villager là phe duy nhất chỉ có lính cận chiến ở công trình lính đầu tiên, và phải có Castle (cần Barracks, Library, Blacksmith, tổng khoảng 1430 tài nguyên) mới có kỵ binh, trong khi Camel Rider và Mounted Crossbowman (Illager) chỉ cần Beast Pen (200).
+- Chủ dự án chọn: Knight chỉ cần Stable (150 gỗ, 50 vàng), bỏ điều kiện Castle. Giá và chỉ số giữ nguyên (140 lương thực, 115 vàng, 56 giây, 4 dân số). Tooltip ghi "Requires only a Stable."
+- Chỉ đổi điều kiện của nút huấn luyện, nên chỉ kiểm bằng Build; chưa chơi thử trong game. Cần để ý: Knight ra sớm có quá mạnh ở đầu trận không.

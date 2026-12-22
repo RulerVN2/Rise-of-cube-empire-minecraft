@@ -2797,7 +2797,7 @@
     "entity.reignofnether.field_medic_unit.tooltip2": "Requires an Academy.",
     "entity.reignofnether.knight_unit": "Knight",
     "entity.reignofnether.knight_unit.tooltip1": "Villager Knight: fast, heavily armored rider. Best Villager unit for breaking ranged lines.",
-    "entity.reignofnether.knight_unit.tooltip2": "Requires a Castle.",
+    "entity.reignofnether.knight_unit.tooltip2": "Requires only a Stable.",
     "entity.reignofnether.wizard_unit": "Wizard",
     "entity.reignofnether.wizard_unit.tooltip1": "Villager spellcaster: throws fire bolts from range that set targets ablaze.",
     "entity.reignofnether.wizard_unit.tooltip2": "Every 2 seconds cleanses harmful effects from itself and allies within 7 blocks. Frail.",
