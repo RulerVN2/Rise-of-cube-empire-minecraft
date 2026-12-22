@@ -74,6 +74,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_camel_many") public static void clearAfterBatch38(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_glue_rts") public static void clearAfterBatch39(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_glue") public static void clearAfterBatch40(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_drop_rts") public static void clearAfterBatch41(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -235,6 +236,15 @@ public class RoceGameTests {
                 else if (y >= 1 && !lv.getFluidState(p).isEmpty()) lv.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             }
         }
+        int hung = 0, fluid = 0, falling = 0;   // what still hangs above the cleared 6 blocks of the extended strips
+        for (int x = 0; x < 34; x++) for (int z = 0; z < 34; z++) for (int y = 7; y <= 40; y++) {
+            var st = lv.getBlockState(h.absolutePos(new BlockPos(x, y, z)));
+            if (st.isAir()) continue;
+            hung++;
+            if (!st.getFluidState().isEmpty()) fluid++;
+            if (st.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) falling++;
+        }
+        com.mojang.logging.LogUtils.getLogger().info("ROCEHANG {} course at {}: {} blocks hang above it, {} fluid, {} falling", type, h.absolutePos(BlockPos.ZERO).toShortString(), hung, fluid, falling);
         // x 8-11: +1, x 12-15: +2, x 16-19: +1 again (stair up then down), slab-high bump at x 22; z 0..30 wide so no detour is needed
         for (int z = 0; z < 31; z++) {
             for (int x = 8; x <= 19; x++) {
@@ -2359,6 +2369,61 @@ public class RoceGameTests {
                 var p = ((net.minecraft.world.entity.Mob) v).getNavigation().getPath();
                 log.info("ROCEGLUE rts={} {} back home: {} blocks left, node {}, age {}", rts, w.name, String.format("%.2f", left), p == null ? "-" : p.getNextNodeIndex() + "/" + p.getNodeCount() + " aim " + (p.isDone() ? "-" : p.getNextEntityPos(v)), v.tickCount);
                 if (left > 4) stuck.add(w.name + " (" + String.format("%.1f", left) + " blocks left)" + blocksAround(v));
+            }
+            h.assertTrue(stuck.isEmpty(), stuck.size() + " did not come back: " + String.join(", ", stuck));
+            h.succeed();
+        });
+    }
+
+    /** A block lands in front of, or on, a Camel Rider / Knight that is walking an RTS path: it still reaches its goal and obeys the next order. */
+    @GameTest(template = "empty", batch = "roce_drop_rts", timeoutTicks = 900)
+    public static void mountsHandleBlocksDroppedOnTheirWay(GameTestHelper h) {
+        boolean before = UnitServerEvents.rtsPathfinding;
+        UnitServerEvents.rtsPathfinding = true;
+        String[] kinds = {"1 block ahead", "2 high ahead", "gravel falling ahead", "gravel falling on it", "1 block beside the goal", "3 wide ahead"};
+        int lane = 9, col = 32;
+        flatArea(h, col * 2, lane * kinds.length);
+        var lv = h.getLevel();
+        record Walker(net.minecraft.world.entity.Mob mob, int kind, int ox, int z, BlockPos goal, BlockPos home, boolean[] dropped) {}
+        var walkers = new java.util.ArrayList<Walker>();
+        for (int t = 0; t < 2; t++) for (int k = 0; k < kinds.length; k++) {
+            int ox = col * t, z = lane * k + 4;
+            var m = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(t == 0 ? EntityRegistrar.CAMEL_RIDER_UNIT.get() : EntityRegistrar.KNIGHT_UNIT.get(), lv, h.absolutePos(new BlockPos(ox + 3, 0, z)), "drop");
+            m.setInvulnerable(true);
+            walkers.add(new Walker(m, k, ox, z, h.absolutePos(new BlockPos(ox + 26, 1, z)), h.absolutePos(new BlockPos(ox + 5, 1, z)), new boolean[]{false}));
+        }
+        h.runAfterDelay(60, () -> walkers.forEach(w -> ((com.solegendary.reignofnether.unit.interfaces.Unit) w.mob).getMoveGoal().setMoveTarget(w.goal)));
+        h.onEachTick(() -> walkers.forEach(w -> {
+            var v = w.mob.getVehicle() != null ? w.mob.getVehicle() : w.mob;
+            if (w.dropped[0] || v.getX() < w.goal.getX() - 4) return;
+            w.dropped[0] = true;
+            java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.Block> put = (p, b) -> lv.setBlock(h.absolutePos(p), b.defaultBlockState(), 3);
+            int x = w.ox + 25, z = w.z;
+            switch (w.kind) {
+                case 0 -> put.accept(new BlockPos(x, 1, z), Blocks.STONE);
+                case 1 -> { put.accept(new BlockPos(x, 1, z), Blocks.STONE); put.accept(new BlockPos(x, 2, z), Blocks.STONE); }
+                case 2 -> { for (int y = 7; y <= 9; y++) put.accept(new BlockPos(x, y, z), Blocks.GRAVEL); }
+                case 3 -> { for (int dx = -2; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) put.accept(new BlockPos(x + dx, 7, z + dz), Blocks.GRAVEL); }
+                case 4 -> put.accept(new BlockPos(x, 1, z + 1), Blocks.STONE);
+                default -> { for (int dz = -1; dz <= 1; dz++) put.accept(new BlockPos(x, 1, z + dz), Blocks.STONE); }
+            }
+        }));
+        var log = com.mojang.logging.LogUtils.getLogger();
+        h.runAfterDelay(300, () -> walkers.forEach(w -> {
+            var v = w.mob.getVehicle() != null ? w.mob.getVehicle() : w.mob;
+            log.info("ROCEDROP {} / {} at the goal: dx={} dz={} dropped={}{}", w.mob.getType().toShortString(), kinds[w.kind], String.format("%.2f", v.getX() - w.goal.getX()), String.format("%.2f", v.getZ() - w.goal.getZ()), w.dropped[0], blocksAround(v));
+            ((com.solegendary.reignofnether.unit.interfaces.Unit) w.mob).getMoveGoal().setMoveTarget(w.home);
+        }));
+        h.runAfterDelay(700, () -> {
+            UnitServerEvents.rtsPathfinding = before;
+            var stuck = new java.util.ArrayList<String>();
+            for (var w : walkers) {
+                var v = (net.minecraft.world.entity.Mob) (w.mob.getVehicle() != null ? w.mob.getVehicle() : w.mob);
+                double left = Math.hypot(v.getX() - w.home.getX(), v.getZ() - w.home.getZ());
+                var p = v.getNavigation().getPath();
+                String state = w.mob.getType().toShortString() + " / " + kinds[w.kind] + " back home: " + String.format("%.2f", left) + " blocks left, node " + (p == null ? "-" : p.getNextNodeIndex() + "/" + p.getNodeCount() + " aim " + (p.isDone() ? "-" : p.getNextEntityPos(v))) + ", age " + v.tickCount + ", at " + v.position();
+                log.info("ROCEDROP {}{}", state, left > 4 ? blocksAround(v) : "");
+                if (left > 4) stuck.add(state);
             }
             h.assertTrue(stuck.isEmpty(), stuck.size() + " did not come back: " + String.join(", ", stuck));
             h.succeed();
