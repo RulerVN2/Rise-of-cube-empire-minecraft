@@ -92,4 +92,7 @@ public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSieg
     }
 
     @Override public float getBuildingDamage() { return 9.7f; }
+
+    /** HUD: what a direct hit of the shell really does to an unarmoured unit */
+    @Override public double getShownDamage() { return 13; }
 }

@@ -424,6 +424,38 @@ public class RoceGameTests {
         h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a shot did " + (hp - t.getHealth())); h.succeed(); });
     }
 
+    /** The damage on the HUD of the units whose shells only hurt by exploding must match what a direct hit does to a still, unarmoured unit 7 blocks away (within 1.1: the shots scatter a little). */
+    @GameTest(template = "empty", batch = "roce_hud_damage", timeoutTicks = 200)
+    public static void hudDamageMatchesRealHits(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = java.util.List.of(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(),
+                EntityRegistrar.AIRSHIP_UNIT.get(), EntityRegistrar.CORPSE_WAGON_UNIT.get(), EntityRegistrar.GILDED_TUSKER_UNIT.get());
+        var shooters = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+        var targets = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int k = 0; k < types.size(); k++) {
+            int z = 2 + k * 5, lift = types.get(k) == EntityRegistrar.AIRSHIP_UNIT.get() ? 5 : 1;
+            var s = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(k), lv, h.absolutePos(new BlockPos(4, lift, z)), "hud_a");
+            var t = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, z)), "hud_b");
+            t.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); t.setHealth(400);
+            s.setNoAi(true); t.setNoAi(true);
+            shooters.add(s); targets.add(t);
+        }
+        for (int k = 0; k < types.size(); k++) {      // one after another, so no blast reaches a neighbour at the same time
+            int n = k;
+            h.runAfterDelay(10 + 25 * k, () -> ((com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit) shooters.get(n)).performUnitRangedAttack(targets.get(n), 20f));
+        }
+        h.runAfterDelay(170, () -> {
+            var bad = new java.util.ArrayList<String>();
+            for (int k = 0; k < types.size(); k++) {
+                double shown = ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) shooters.get(k)).getShownDamage(), lost = 400f - targets.get(k).getHealth();
+                if (Math.abs(shown - lost) > 1.1) bad.add(shooters.get(k).getName().getString() + " shows " + shown + " but did " + lost);
+            }
+            h.assertTrue(bad.isEmpty(), bad.toString());
+            h.succeed();
+        });
+    }
+
     /** A vanilla sword or axe in a soldier's hand must not silently add its own damage to melee hits (RoN sets it to 0). Every melee-capable unit is checked; the exceptions are deliberate. */
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void weaponsAddNoHiddenDamage(GameTestHelper h) {

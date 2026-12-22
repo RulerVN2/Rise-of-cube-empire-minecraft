@@ -99,4 +99,7 @@ public class BoomhandGunnerUnit extends RoceVillagerSoldier implements RoceSiege
     }
 
     @Override public float getBuildingDamage() { return 10.0f; }
+
+    /** HUD: 5 fire charges per volley */
+    @Override public int getShownProjectiles() { return 5; }
 }

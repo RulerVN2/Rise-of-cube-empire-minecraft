@@ -66,4 +66,7 @@ public class CorpseWagonUnit extends RoceVillagerSoldier implements RoceSiegeUni
         if (level() instanceof ServerLevel sl2)
             com.solegendary.reignofnether.roce.PlagueClouds.fired(sl2, getOwnerName(), new net.minecraft.world.phys.Vec3(tx, ty, tz), (int) (flat * 1.6) + 5);
     }
+
+    /** HUD: what a direct hit of the shell really does to an unarmoured unit */
+    @Override public double getShownDamage() { return 13; }
 }

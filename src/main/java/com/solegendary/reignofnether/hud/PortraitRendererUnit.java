@@ -388,7 +388,7 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
         ArrayList<RenderedStat> renderedStats = new ArrayList<>();
 
         if (unit instanceof AttackerUnit attackerUnit) {
-            double atkDmg = attackerUnit.getUnitAttackDamage() + AttackerUnit.getWeaponDamageModifier(attackerUnit);
+            double atkDmg = attackerUnit.getShownDamage();
             if (unit instanceof CreeperUnit cUnit && cUnit.isPowered()) {
                 atkDmg *= CreeperUnit.CHARGED_DAMAGE_MULT;
             }
@@ -403,6 +403,8 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
                 DecimalFormat df1 = new DecimalFormat("###.#");
                 atkStr = String.valueOf(df1.format(atkDmg)); // attacks per second
             }
+            if (attackerUnit.getShownProjectiles() > 1)
+                atkStr += "x" + attackerUnit.getShownProjectiles();
             if (unit instanceof Mob mob && mob.isVehicle() && mob.getFirstPassenger() instanceof AttackerUnit passenger) {
                 atkStr += "+" + (int) passenger.getUnitAttackDamage();
             }

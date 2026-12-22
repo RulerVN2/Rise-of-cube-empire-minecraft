@@ -5182,3 +5182,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Lý do: sau khi bỏ sát thương vũ khí ngầm, Zombie Brute mạnh nhất nhóm cận chiến (giáp 50%). Sát thương lên công trình cũng theo số gốc: 9 → 7 (trước đợt sửa vũ khí là 5). Máu, giáp, giá không đổi. GameTest 2/2 "All 78 required tests passed".
 - Giả lập (3 lượt, 1716 trận, cùng giá, không công nghệ, phần máu còn lại): Zombie Brute gặp Swordman 8% (trước 28%), Knight 35% (trước 52%), Raider 26% (trước 45%), Vindicator 54% (trước 61%), Brute 58% (trước 61%), Zombie 51% (trước 64%), Piglin Tarkan 9% (trước 33%); hòa Nordic Troops (trước thắng 32%); thua Camel Rider 31% (trước gần hòa). Zombie Brute + Skeleton gần hòa Swordman + Musketeer (7%, 5/6), thua Nordic Troops + Pillager 35%, thắng Raider + Pillager 30%, Vindicator + Pillager 54%, Brute + Headhunter 62%.
 - Bản thử 8 sát thương vẫn thắng Swordman 6/6 và Nordic Troops 6/6 nên giữ 7. Còn lệch: Vindicator (Illager) và Brute (Nether) yếu nhất nhóm cận chiến. Chưa chơi thử trong game.
+
+## ron-core — HUD hiện đúng sát thương thật của nhóm đạn nổ và Boomhand Gunner
+- Đạn nổ gây sát thương theo vụ nổ, không theo chỉ số gốc, nên HUD hiện sai. Giờ hiện sát thương khi trúng trực tiếp lính không giáp (số đo): Bombard Cannon (Villager) 12 → 18, Mounted Catapult (Illager) 9,7 → 13, Airship (Illager) 9 → 13, Corpse Wagon (The Horde) 8 → 13, Gilded Tusker (Nether) 14 → 4. Boomhand Gunner (Villager) hiện "3x5" (5 viên mỗi loạt). Chỉ đổi số hiển thị, không đổi sức mạnh.
+- Ghast (Nether) giữ số 8 của RoN: code RoN đã chỉnh để trúng trực diện ra khoảng 8; số đo 4,5–5,6 là do bắn chéo từ trên xuống.
+- `AttackerUnit.getShownDamage()` / `getShownProjectiles()`; test `hudDamageMatchesRealHits` so số trên HUD với sát thương thật (sai lệch tối đa 1,1). Đổi bán kính nổ của các đơn vị này thì phải sửa số theo.
+- Cần xem trong game: chữ "3x5" có vừa khung không.

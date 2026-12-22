@@ -434,7 +434,6 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
         return TooltipColours.GREEN;
     }
 
-
-
-
+    /** HUD: what a direct hit of the shell really does to an unarmoured unit */
+    @Override public double getShownDamage() { return 13; }
 }

@@ -64,4 +64,7 @@ public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUn
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getEyeY(), getZ(), 4, 0.2, 0.1, 0.2, 0.01);
         level().addFreshEntity(shell);
     }
+
+    /** HUD: what a direct hit of the shell really does to an unarmoured unit */
+    @Override public double getShownDamage() { return 4; }
 }

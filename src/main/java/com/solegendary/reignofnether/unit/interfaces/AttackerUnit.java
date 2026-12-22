@@ -442,6 +442,15 @@ public interface AttackerUnit {
         }
     }
 
+    /** damage of one hit as shown on the HUD. Units whose shot only hurts through an explosion override this with what a direct hit really does
+     *  (measured, GameTest hudDamageMatchesRealHits), since the blast ignores their attack damage. */
+    default double getShownDamage() {
+        return getUnitAttackDamage() + getWeaponDamageModifier(this);
+    }
+
+    /** projectiles fired per attack; the HUD shows "damage x count" when it is more than one */
+    default int getShownProjectiles() { return 1; }
+
     static double getWeaponDamageModifier(AttackerUnit attackerUnit) {
         ItemStack itemStack = ((LivingEntity) attackerUnit).getItemBySlot(EquipmentSlot.MAINHAND);
 
