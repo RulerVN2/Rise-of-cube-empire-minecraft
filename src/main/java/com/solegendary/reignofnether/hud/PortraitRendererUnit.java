@@ -459,7 +459,7 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
                 if (garr != null) {
                     rangeStr = String.valueOf(garr.getAttackRange());
                 } else {
-                    rangeStr = String.valueOf((int) (attackerUnit.getAttackRange()));
+                    rangeStr = (attackerUnit.getMinAttackRange() > 0 ? (int) attackerUnit.getMinAttackRange() + "-" : "") + (int) attackerUnit.getAttackRange();
                 }
             }
 

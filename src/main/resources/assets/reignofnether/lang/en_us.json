@@ -85,7 +85,7 @@
     "entity.reignofnether.acid_thrower_unit.tooltip2": "Hits refresh the effect, they do not stack. Fragile; keep it behind the line.",
     "effect.reignofnether.acid_corroded": "Corroded",
     "entity.reignofnether.acid_bottle": "Acid Bottle",
-    "entity.reignofnether.corpse_wagon_unit.tooltip2": "Slow and fragile; protect it.",
+    "entity.reignofnether.corpse_wagon_unit.tooltip2": "Strong against groups of infantry and archers. Cannot shoot enemies within 6 blocks, so guard it against cavalry.",
     "entity.reignofnether.corpse_wagon_unit.tooltip1": "Siege cart that flings rotting corpses from range 22 at units and buildings.",
     "entity.reignofnether.corpse_wagon_unit": "Corpse Wagon",
     "entity.reignofnether.flittermass_swarm_unit.tooltip2": "Limited to 2 at a time.",

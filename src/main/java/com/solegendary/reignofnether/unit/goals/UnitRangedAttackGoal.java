@@ -141,7 +141,17 @@ public class UnitRangedAttackGoal<T extends net.minecraft.world.entity.Mob> exte
                 }
             }
 
-            if (distToTarget <= attackRange && canSeeTarget && this.seeTime >= -60 && attackCooldown <= 0) {
+            // too close to shoot (Corpse Wagon): switch to an enemy farther away if there is one, otherwise wait
+            boolean tooClose = !isGarrisoned && ((AttackerUnit) this.mob).isBelowMinAttackRange(target);
+            if (tooClose && !this.mob.level().isClientSide() && this.mob.tickCount % 10 == 0) {
+                LivingEntity other = MiscUtil.findClosestAttackableEntity(this.mob, attackRange, (net.minecraft.server.level.ServerLevel) this.mob.level());
+                if (other != null && other != target) {
+                    ((Unit) this.mob).getTargetGoal().setTarget(other);
+                    return;
+                }
+            }
+
+            if (!tooClose && distToTarget <= attackRange && canSeeTarget && this.seeTime >= -60 && attackCooldown <= 0) {
 
                 if (attackWindupTicksLeft == attackWindupTicksMax &&
                     mob instanceof KeyframeAnimated && !mob.level().isClientSide())

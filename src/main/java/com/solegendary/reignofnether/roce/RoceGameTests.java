@@ -456,6 +456,26 @@ public class RoceGameTests {
         });
     }
 
+    /** Corpse Wagon (The Horde): it does not shoot an enemy within 6 blocks. Ordered at a close one it turns to an enemy farther away; with only the close one left it holds its fire. */
+    @GameTest(template = "empty", batch = "roce_min_range", timeoutTicks = 700)
+    public static void corpseWagonHasMinimumRange(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var wagon = (com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) UnitServerEvents.spawnMob(EntityRegistrar.CORPSE_WAGON_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 1, 12)), "minr_a");
+        var near = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(7, 1, 12)), "minr_b"));
+        var far = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(19, 1, 16)), "minr_b"));
+        ((net.minecraft.world.entity.Mob) near).setNoAi(true);
+        ((net.minecraft.world.entity.Mob) far).setNoAi(true);
+        h.runAfterDelay(10, () -> wagon.getTargetGoal().setTarget(near));
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(far.getHealth() < 600f, "the wagon did not turn to the enemy farther away");
+            h.assertTrue(near.getHealth() >= 600f, "the wagon hurt the enemy 4 blocks away: lost " + (600f - near.getHealth()));
+            far.discard();
+            wagon.getTargetGoal().setTarget(near);
+        });
+        h.runAfterDelay(620, () -> { h.assertTrue(near.getHealth() >= 600f, "the wagon shot an enemy 4 blocks away: lost " + (600f - near.getHealth())); h.succeed(); });
+    }
+
     /** A vanilla sword or axe in a soldier's hand must not silently add its own damage to melee hits (RoN sets it to 0). Every melee-capable unit is checked; the exceptions are deliberate. */
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void weaponsAddNoHiddenDamage(GameTestHelper h) {
