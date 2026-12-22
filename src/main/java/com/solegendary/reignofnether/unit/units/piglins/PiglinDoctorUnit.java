@@ -66,7 +66,7 @@ public class PiglinDoctorUnit extends RoceVillagerSoldier {
 
     @Override protected VillagerProfession profession() { return null; }
     @Override protected boolean ranged() { return false; }
-    @Override protected ItemStack mainHandItem() { return new ItemStack(Items.STONE_AXE); }
+    @Override protected ItemStack mainHandItem() { return com.solegendary.reignofnether.roce.RoceWeapons.looksOnly(new ItemStack(Items.STONE_AXE)); }
     @Override protected float roceDamage() { return attackDamage; }
     @Override protected float roceAttacksPerSecond() { return attacksPerSecond; }
     @Override protected float roceSpeed() { return movementSpeed; }

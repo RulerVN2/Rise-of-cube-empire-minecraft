@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 /** ROCE (Illager, Rider Pen): Camel Rider, a Vindicator on a camel (old mod v679 / v731). RoN Vindicator logic; stats from
  *  the old mod's Balance table (42 HP, 4.2 damage every 1.4 s, heavy armour). */
 public class CamelRiderUnit extends VindicatorUnit {
-    final static public float maxHealth = 80f, movementSpeed = 0.31f, attackDamage = 6f, attacksPerSecond = 0.5f, armorValue = 2f, rangedDamageResist = 0.15f;
+    final static public float maxHealth = 80f, movementSpeed = 0.31f, attackDamage = 9f, attacksPerSecond = 0.5f, armorValue = 2f, rangedDamageResist = 0.15f;
     private boolean mountSpawned = false;
 
     public CamelRiderUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
@@ -52,7 +52,7 @@ public class CamelRiderUnit extends VindicatorUnit {
     @Override
     public void setupEquipmentAndUpgradesServer() {
         if (hasAnyEnchant()) return;
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+        this.setItemSlot(EquipmentSlot.MAINHAND, com.solegendary.reignofnether.roce.RoceWeapons.looksOnly(new ItemStack(Items.IRON_AXE)));
     }
 
     @Override

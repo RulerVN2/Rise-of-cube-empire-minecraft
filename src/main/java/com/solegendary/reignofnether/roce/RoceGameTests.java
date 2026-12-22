@@ -424,6 +424,32 @@ public class RoceGameTests {
         h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a shot did " + (hp - t.getHealth())); h.succeed(); });
     }
 
+    /** A vanilla sword or axe in a soldier's hand must not silently add its own damage to melee hits (RoN sets it to 0). Every melee-capable unit is checked; the exceptions are deliberate. */
+    @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
+    public static void weaponsAddNoHiddenDamage(GameTestHelper h) {
+        var allowed = java.util.Map.of("nordic_troops_unit", 3.0);   // melee 9, javelin 6
+        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 9.0, "piglin_doctor_unit", 2.0);
+        var bad = new java.util.ArrayList<String>();
+        int checked = 0, exact = 0;
+        for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES) {
+            var id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(type);
+            if (id == null || !id.getNamespace().equals("reignofnether")) continue;
+            var e = type.create(h.getLevel());
+            if (!(e instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit au) || e instanceof com.solegendary.reignofnether.unit.interfaces.WorkerUnit) continue;   // workers get no weapon damage anyway
+            ((com.solegendary.reignofnether.unit.interfaces.Unit) e).setupEquipmentAndUpgradesServer();
+            if (e instanceof com.solegendary.reignofnether.unit.units.villagers.MilitiaUnit m) m.swapWeapons(m.isUsingBow());
+            double bonus = com.solegendary.reignofnether.unit.interfaces.AttackerUnit.getWeaponDamageModifier(au);
+            checked++;
+            if (Math.abs(bonus - allowed.getOrDefault(id.getPath(), 0.0)) > 0.001) bad.add(id.getPath() + " weapon +" + bonus);
+            Double want = expected.get(id.getPath());
+            if (want != null) { exact++; if (Math.abs(au.getUnitAttackDamage() + bonus - want) > 0.001) bad.add(id.getPath() + " deals " + (au.getUnitAttackDamage() + bonus) + ", expected " + want); }
+            e.discard();
+        }
+        h.assertTrue(bad.isEmpty(), "hidden weapon damage: " + bad);
+        h.assertTrue(checked > 40 && exact == expected.size(), "only " + checked + " units checked, " + exact + " of the listed ones found");
+        h.succeed();
+    }
+
     /** Rocket Soldier (Villager): a direct hit deals its attack damage (6), not that of the small blast, and not both. */
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void rocketDirectHitDealsAttackDamage(GameTestHelper h) {

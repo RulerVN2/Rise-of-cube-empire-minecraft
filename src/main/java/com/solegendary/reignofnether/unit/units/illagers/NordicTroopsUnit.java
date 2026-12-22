@@ -44,7 +44,8 @@ public class NordicTroopsUnit extends VindicatorUnit {
     @Override
     public void setupEquipmentAndUpgradesServer() {
         if (hasAnyEnchant()) return;
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()));
+        // 6 + 3 = 9 in melee; the thrown javelin uses the plain attack damage (6)
+        this.setItemSlot(EquipmentSlot.MAINHAND, com.solegendary.reignofnether.roce.RoceWeapons.withBonus(new ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.NORDIC_BATTLEAXE.get()), 3));
         this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
     }
 

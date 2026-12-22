@@ -36,7 +36,7 @@ public class SwordmanUnit extends RoceVillagerSoldier {
 
     final static public float maxHealth = 60f;
     final static public float movementSpeed = 0.27f;
-    final static public float attackDamage = 5f;
+    final static public float attackDamage = 7f;
     final static public float attacksPerSecond = 0.5f;
     final static public float attackRange = 2f;
     final static public float armorValue = 4f;
@@ -52,7 +52,7 @@ public class SwordmanUnit extends RoceVillagerSoldier {
 
     @Override protected VillagerProfession profession() { return VillagerProfession.SHEPHERD; }
     @Override protected boolean ranged() { return false; }
-    @Override protected ItemStack mainHandItem() { return new ItemStack(Items.IRON_SWORD); }
+    @Override protected ItemStack mainHandItem() { return com.solegendary.reignofnether.roce.RoceWeapons.looksOnly(new ItemStack(Items.IRON_SWORD)); }
     @Override protected ItemStack offHandItem() { return new ItemStack(Items.SHIELD); }
     @Override protected float roceDamage() { return attackDamage; }
     @Override protected float roceAttacksPerSecond() { return attacksPerSecond; }

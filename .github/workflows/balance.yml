@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,7 +20,7 @@ jobs:
         run: ./gradlew runGameTestServer -PgameTests=rocebalance --no-daemon --stacktrace 2>&1 | tee duels.log
         env:
           ROCE_SHARD: ${{ matrix.shard }}
-          ROCE_SHARDS: 6
+          ROCE_SHARDS: 8
         continue-on-error: true
         timeout-minutes: 25
       - name: Kết quả trận

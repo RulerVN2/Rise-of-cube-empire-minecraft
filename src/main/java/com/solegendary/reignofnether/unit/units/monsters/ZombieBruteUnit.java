@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** ROCE (The Horde, Graveyard): Zombie Brute (old mod). RoN Zombie logic with the old mod's stats: slow, heavily armoured melee. */
 public class ZombieBruteUnit extends ZombieUnit {
-    final static public float attackDamage = 5f;
+    final static public float attackDamage = 9f;
     final static public float attacksPerSecond = 0.5f;
     final static public float maxHealth = 45f;
     final static public float armorValue = 5f;
@@ -50,7 +50,7 @@ public class ZombieBruteUnit extends ZombieUnit {
     /** old mod: Brute Warhammer in hand and the Immersive "heavy" armour set; the helmet is only for looks, the sun still burns it like a plain Zombie. */
     @Override
     public void setupEquipmentAndUpgradesServer() {
-        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get()));
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, com.solegendary.reignofnether.roce.RoceWeapons.looksOnly(new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.BRUTE_WARHAMMER.get())));
         this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_HELMET.get()));
         this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_CHESTPLATE.get()));
         this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(com.solegendary.reignofnether.registrars.ItemRegistrar.ZOMBIE_BRUTE_LEGGINGS.get()));
