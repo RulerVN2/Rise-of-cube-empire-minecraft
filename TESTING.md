@@ -5169,3 +5169,11 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Hai súng phòng không của Steam Engine chỉ bắn khi chủ đã nghiên cứu Pressure Gauge (`RoceTech.flakGuns`); Steam Engine có sẵn trên sân cũng bắn được ngay khi nghiên cứu xong. Pressure Gauge vẫn cho Musketeer +4 tầm bắn, giá 250 gỗ + 250 vàng, 90 giây. Cận chiến, phá công trình và cán lính không đổi.
 - `steamTankFlakShootsFlyers` kiểm cả hai: chưa nghiên cứu thì không bắn, nghiên cứu xong thì bắn quân bay địch và tha quân mình.
 - Chưa chơi thử trong game.
+
+## ron-core — Vũ khí không còn cộng sát thương ngầm
+- Nguyên nhân: đòn cận chiến = sát thương gốc + sát thương của vật phẩm cầm tay (`AttackerUnit.getWeaponDamageModifier`). RoN đặt phần của vật phẩm về 0 cho lính của họ; 6 đơn vị ROCE thiếu bước đó. (Mục đo cận chiến cũ ghi "phần lớn là thiết kế" là kết luận sai.)
+- Sát thương mỗi đòn, cũ → mới: Swordman (Villager) 10 → 7, Knight (Villager) 12 → 9, Nordic Troops (Illager) 14 → 9 (lao ném vẫn 6), Camel Rider (Illager) 14 → 9, Zombie Brute (The Horde) 13 → 9, Piglin Doctor (Nether) 10 → 2.
+- Sát thương lên công trình chỉ tính theo số gốc, nên khi số gốc bằng số thật thì tăng theo: Swordman 5 → 7, Knight 7 → 9, Camel Rider 6 → 9, Zombie Brute 5 → 9. Nordic Troops giữ 6 (gốc 6, rìu cộng rõ ràng +3).
+- Lính cận chiến mới: dùng `RoceWeapons.looksOnly(...)` cho vũ khí. Test `weaponsAddNoHiddenDamage` quét mọi đơn vị tấn công (trừ lính thợ) và báo tên con nào bị cộng ngầm. GameTest 2/2 "All 78 required tests passed".
+- Giả lập (3 lượt, 1644 trận, cùng giá, không công nghệ, phần máu còn lại): Swordman thắng Vindicator 51% (trước 65%), Raider 21% (trước 50%), Zombie 46% (trước 60%), Brute 51% (trước 63%), hòa Camel Rider, thua Zombie Brute 28%. Swordman 6 sát thương vẫn thắng Raider 6/6. Swordman + Musketeer: thắng Raider + Pillager 31% (trước 45%), Vindicator + Pillager 41% (trước 56%), Zombie + Skeleton 45% (trước 58%), Brute + Headhunter 52% (trước 64%); hòa Nordic Troops + Pillager; thua Zombie Brute + Skeleton 5/6.
+- Còn lệch: Zombie Brute mạnh nhất nhóm cận chiến (thắng mọi đối thủ đã thử trừ Camel Rider, 2/6); Vindicator và Brute yếu nhất. Chưa chỉnh. Giả lập chạy 8 phần song song.
