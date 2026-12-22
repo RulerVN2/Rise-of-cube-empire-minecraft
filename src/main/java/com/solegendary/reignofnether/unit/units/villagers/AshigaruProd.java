@@ -1,10 +1,8 @@
 package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ReignOfNether;
-import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
-import com.solegendary.reignofnether.building.Buildings;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.production.ActiveProduction;
 import com.solegendary.reignofnether.building.production.IUnitProductionItem;
@@ -14,7 +12,6 @@ import com.solegendary.reignofnether.building.production.StopProductionButton;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
-import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
@@ -77,7 +74,7 @@ public class AshigaruProd extends ProductionItem implements IUnitProductionItem 
             ICON,
             hotkey,
             () -> false,
-            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.BLACKSMITH) || ResearchClient.hasCheat("modifythephasevariance"),
+            () -> true,   // the Barracks alone is enough
             tooltip(true),
             this
         );

@@ -5136,3 +5136,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Chủ dự án chọn đây là bản beta chính thức tiếp theo; chủ dự án tự chơi thử trước, chưa phát hành. `build.gradle` và `ReignOfNether.VERSION_STRING` đổi từ `0.1.0-beta.1` sang `0.1.0-beta.2`; jar là `riseofcubicempire-0.1.0-beta.2.jar`.
 - Tên file config có kèm số phiên bản nên game tạo file mới với giá và dân số mới (ví dụ Vindicator 2 dân số); chỉnh sửa trong file beta.1 không được chuyển sang. Máy khách và server phải cùng số phiên bản mới vào được nhau.
 - Cần chơi thử: dòng phiên bản ở màn hình chính, Steam Vanguard, Steam Tank, Knight ra sớm từ Stable, Raider cần Forge Tent, Vindicator 7 sát thương và 2 dân số.
+
+## ron-core — Musketeer (Villager) mở khóa ngay ở Barracks, nerf nhẹ
+- Chủ dự án đồng ý: Villager là phe duy nhất không có lính bắn xa ở công trình lính đầu tiên, nên bỏ điều kiện Blacksmith của Musketeer.
+- Nerf kèm theo để không quá mạnh đầu trận: tầm bắn 20 → 16 và tốc độ 0,27 → 0,24 (bằng Pillager của Illager). Giá 195, 45 máu, 8 sát thương x 0,4, 3 dân số giữ nguyên.
+- Tooltip Musketeer ghi "Requires only a Barracks."; tooltip Barracks thêm Steam Vanguard (trước đây thiếu).
+- Ý định của chủ dự án: sẽ có thêm nâng cấp riêng cho Musketeer về sau (chưa thiết kế, chưa làm).
+- Kiểm: Build và GameTest (dòng ROCESPEED Musketeer phải ghi declared=0.24, ROCEDMG vẫn 8.0). Chưa chơi thử trong game. Nếu vẫn quá mạnh: cân nhắc sát thương 8 → 7.
