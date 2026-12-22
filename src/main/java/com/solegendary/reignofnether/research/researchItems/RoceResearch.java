@@ -47,7 +47,8 @@ public class RoceResearch extends ProductionItem {
         return new StartProductionButton(itemName, icon,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
             hotkey,
-            () -> itemIsBeingProduced(prodBuilding.ownerName) || ResearchClient.hasResearch(this),
+            () -> itemIsBeingProduced(prodBuilding.ownerName) || ResearchClient.hasResearch(this)
+                || (requires != null && !ResearchClient.hasResearch(requires.get())),   // a follow-up shows up once the first one is done
             () -> requires == null || ResearchClient.hasResearch(requires.get()),
             List.of(fcs(I18n.get("research.reignofnether." + id), true),
                 ResourceCosts.getFormattedCost(defaultCost),

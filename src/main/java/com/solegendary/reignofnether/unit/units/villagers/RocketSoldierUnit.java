@@ -42,6 +42,9 @@ public class RocketSoldierUnit extends RoceVillagerSoldier implements RoceSiegeU
     final static public float armorValue = 2f;
     final static public float rangedDamageResist = 0f;
 
+    /** the unit a rocket has just hit head-on: it takes the full attack damage (RoceShell) and is left out of the blast (BuildingServerEvents.onExplosion) */
+    public LivingEntity directHit = null;
+
     public RocketSoldierUnit(EntityType<? extends Vindicator> entityType, Level level) {
         super(entityType, level);
     }
@@ -63,7 +66,9 @@ public class RocketSoldierUnit extends RoceVillagerSoldier implements RoceSiegeU
 
     @Override
     public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
-        shootShell(pTarget.getX(), pTarget.getY(0.4), pTarget.getZ(), new ItemStack(Items.FIREWORK_ROCKET), 1.0F);
+        // lead a walking target: the rocket needs about distance / 1.6 ticks to get there
+        double ticks = Math.min(20, distanceTo(pTarget) / 1.6);
+        shootShell(pTarget.getX() + (pTarget.getX() - pTarget.xo) * ticks, pTarget.getY(0.4), pTarget.getZ() + (pTarget.getZ() - pTarget.zo) * ticks, new ItemStack(Items.FIREWORK_ROCKET), 1.0F);
         if (!level().isClientSide() && pTarget instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }

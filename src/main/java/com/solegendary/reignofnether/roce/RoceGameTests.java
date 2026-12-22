@@ -405,6 +405,38 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Musketeer (Villager) techs: Gunpowder and Imbued Gunpowder take a shot from 7 to 9 damage, Pressure Gauge the range from 16 to 20. */
+    @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
+    public static void musketeerTechsRaiseDamageAndRange(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var m = (com.solegendary.reignofnether.unit.units.villagers.AshigaruUnit) UnitServerEvents.spawnMob(EntityRegistrar.ASHIGARU_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 6)), "musk_tech");
+        var t = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 6)), "musk_foe");
+        m.setNoAi(true); t.setNoAi(true);
+        h.assertTrue(m.getUnitAttackDamage() == 7f && m.getAttackRange() == 16f, "base damage " + m.getUnitAttackDamage() + ", range " + m.getAttackRange());
+        for (var r : java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_GUNPOWDER,
+                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PRESSURE_GAUGE))
+            com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("musk_tech", r);
+        RoceTech.syncBonuses(m);
+        h.assertTrue(m.getUnitAttackDamage() == 9f && m.getAttackRange() == 20f, "researched damage " + m.getUnitAttackDamage() + ", range " + m.getAttackRange());
+        float hp = t.getHealth();
+        h.runAfterDelay(10, () -> m.performUnitRangedAttack(t, 20f));
+        h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a shot did " + (hp - t.getHealth())); h.succeed(); });
+    }
+
+    /** Rocket Soldier (Villager): a direct hit deals its attack damage (9), not the 4 to 5 of the small blast, and not both. */
+    @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
+    public static void rocketDirectHitDealsAttackDamage(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var r = (com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit) UnitServerEvents.spawnMob(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 18)), "rocket_a");
+        var t = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(11, 1, 18)), "rocket_b");
+        r.setNoAi(true); t.setNoAi(true);
+        float hp = t.getHealth();
+        h.runAfterDelay(10, () -> r.performUnitRangedAttack(t, 20f));
+        h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a rocket did " + (hp - t.getHealth())); h.succeed(); });
+    }
+
     /** Horde Phantom really flies: it rises over an 8-block wall that spans the whole test area and lands its order on the other side. */
     @GameTest(template = "empty", batch = "roce", timeoutTicks = 900)
     public static void phantomFliesOverWall(GameTestHelper h) {

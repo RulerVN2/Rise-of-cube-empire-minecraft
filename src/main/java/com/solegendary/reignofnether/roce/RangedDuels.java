@@ -15,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -35,39 +34,45 @@ import java.util.function.Supplier;
 public class RangedDuels {
     private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 64, WIDTH = 24, MAX_TICKS = 1800;
 
-    private record Kind(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, boolean front, boolean oldMusket) {}
+    private record Kind(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, java.util.function.Consumer<Mob> tweak) {}
     private record Army(String name, Kind... kinds) {}
     private record Duel(Army left, Army right) {}
 
-    private static Kind k(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, boolean front) { return new Kind(name, type, cost, front, false); }
+    private static Kind k(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost) { return k(name, type, cost, m -> {}); }
+    private static Kind k(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, java.util.function.Consumer<Mob> tweak) { return new Kind(name, type, cost, tweak); }
+    private static java.util.function.Consumer<Mob> stats(double damage, double range) {
+        return m -> { m.getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(damage); m.getAttribute(AttributeRegistrar.ATTACK_RANGE.get()).setBaseValue(range); };
+    }
     private static Army solo(Kind k) { return new Army(k.name(), k); }
 
     private static List<Duel> duels() {
-        Kind musk = k("Musketeer", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, false);
-        Kind oldMusk = new Kind("Musketeer-old", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, false, true);
-        Kind pill = k("Pillager", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER, false);
-        Kind skel = k("Skeleton", EntityRegistrar.SKELETON_UNIT, ResourceCosts.SKELETON, false);
-        Kind head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER, false);
-        Kind rocket = k("Rocket Soldier", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER, false);
-        List<Kind> ranged = List.of(musk, oldMusk, pill, skel, head, rocket,
-            k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY, false),
-            k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED, false),
-            k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN, false),
-            k("Boomhand Gunner", EntityRegistrar.BOOMHAND_GUNNER_UNIT, ResourceCosts.BOOMHAND_GUNNER, false),
-            k("Wizard", EntityRegistrar.WIZARD_UNIT, ResourceCosts.WIZARD, false),
-            k("Acid Thrower", EntityRegistrar.ACID_THROWER_UNIT, ResourceCosts.ACID_THROWER, false),
-            k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE, false));
-        Kind sword = k("Swordman", EntityRegistrar.SWORDMAN_UNIT, ResourceCosts.SWORDMAN, true);
-        Kind vind = k("Vindicator", EntityRegistrar.VINDICATOR_UNIT, ResourceCosts.VINDICATOR, true);
-        Kind raider = k("Raider", EntityRegistrar.RAIDER_UNIT, ResourceCosts.RAIDER, true);
-        Kind zombie = k("Zombie", EntityRegistrar.ZOMBIE_UNIT, ResourceCosts.ZOMBIE, true);
-        Kind brute = k("Brute", EntityRegistrar.BRUTE_UNIT, ResourceCosts.BRUTE, true);
+        Kind musk = k("Musketeer", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU);
+        Kind oldMusk = k("Musketeer-dmg8", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, stats(8, 16));
+        Kind techMusk = k("Musketeer-tech", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU, stats(9, 20));   // Gunpowder, Imbued Gunpowder, Pressure Gauge
+        Kind oldPill = k("Pillager-dmg6", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER, stats(6, 16));
+        Kind pill = k("Pillager", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER);
+        Kind skel = k("Skeleton", EntityRegistrar.SKELETON_UNIT, ResourceCosts.SKELETON);
+        Kind head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER);
+        Kind rocket = k("Rocket Soldier", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER);
+        List<Kind> ranged = List.of(musk, oldMusk, techMusk, pill, oldPill, skel, head, rocket,
+            k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY),
+            k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED),
+            k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN),
+            k("Boomhand Gunner", EntityRegistrar.BOOMHAND_GUNNER_UNIT, ResourceCosts.BOOMHAND_GUNNER),
+            k("Wizard", EntityRegistrar.WIZARD_UNIT, ResourceCosts.WIZARD),
+            k("Acid Thrower", EntityRegistrar.ACID_THROWER_UNIT, ResourceCosts.ACID_THROWER),
+            k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE));
+        Kind sword = k("Swordman", EntityRegistrar.SWORDMAN_UNIT, ResourceCosts.SWORDMAN);
+        Kind vind = k("Vindicator", EntityRegistrar.VINDICATOR_UNIT, ResourceCosts.VINDICATOR);
+        Kind raider = k("Raider", EntityRegistrar.RAIDER_UNIT, ResourceCosts.RAIDER);
+        Kind zombie = k("Zombie", EntityRegistrar.ZOMBIE_UNIT, ResourceCosts.ZOMBIE);
+        Kind brute = k("Brute", EntityRegistrar.BRUTE_UNIT, ResourceCosts.BRUTE);
         List<Kind> foes = List.of(sword, vind, raider, zombie, brute,
-            k("Knight", EntityRegistrar.KNIGHT_UNIT, ResourceCosts.KNIGHT, true),
-            k("Camel Rider", EntityRegistrar.CAMEL_RIDER_UNIT, ResourceCosts.CAMEL_RIDER, true),
-            k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN, true),
+            k("Knight", EntityRegistrar.KNIGHT_UNIT, ResourceCosts.KNIGHT),
+            k("Camel Rider", EntityRegistrar.CAMEL_RIDER_UNIT, ResourceCosts.CAMEL_RIDER),
+            k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN),
             musk, pill, skel, head);
-        List<Army> mixed = List.of(new Army("Swordman+Musketeer", sword, musk), new Army("Swordman+Musketeer-old", sword, oldMusk), new Army("Vindicator+Pillager", vind, pill),
+        List<Army> mixed = List.of(new Army("Swordman+Musketeer", sword, musk), new Army("Swordman+Musketeer-dmg8", sword, oldMusk), new Army("Swordman+Musketeer-tech", sword, techMusk), new Army("Vindicator+Pillager", vind, pill),
             new Army("Raider+Pillager", raider, pill), new Army("Zombie+Skeleton", zombie, skel), new Army("Brute+Headhunter", brute, head));
         List<Duel> all = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
@@ -110,10 +115,7 @@ public class RangedDuels {
                     int z = WIDTH / 2 - inLine + i % 8 * 2, back = 14 - line * 2;
                     Entity e = UnitServerEvents.spawnMob(kind.type().get(), lv, o.offset(leftSide ? back : LENGTH - 1 - back, 1, z), "duel" + id + (leftSide ? "l" : "r"));
                     if (!(e instanceof Mob m)) continue;
-                    if (kind.oldMusket()) {
-                        m.getAttribute(AttributeRegistrar.ATTACK_RANGE.get()).setBaseValue(20);
-                        m.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.27);
-                    }
+                    kind.tweak().accept(m);
                     out.add(m);
                 }
                 row += (n + 7) / 8;

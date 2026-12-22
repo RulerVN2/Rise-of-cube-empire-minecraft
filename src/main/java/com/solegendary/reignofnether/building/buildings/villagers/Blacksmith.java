@@ -90,6 +90,7 @@ public class Blacksmith extends ProductionBuilding implements RangeIndicatorAddo
         this.productions.add(ProductionItems.RESEARCH_ROCE_BLADES, Keybindings.abilitySlot4); // ROCE tech (tools/gen_roce_techs.py)
         this.productions.add(ProductionItems.RESEARCH_ROCE_PLATING, Keybindings.abilitySlot7); // ROCE tech (tools/gen_roce_techs.py)
         this.productions.add(ProductionItems.RESEARCH_ROCE_GUNPOWDER, Keybindings.abilitySlot8); // ROCE tech (tools/gen_roce_techs.py)
+        this.productions.add(ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER, Keybindings.abilitySlot8); // takes the place of Gunpowder once that is researched
 
         setActiveAddon(RangeIndicatorAddon.class, this, true);
     }

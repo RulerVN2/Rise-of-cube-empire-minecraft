@@ -36,7 +36,7 @@ public class AshigaruUnit extends RoceVillagerSoldier {
 
     final static public float maxHealth = 45f;
     final static public float movementSpeed = 0.24f;
-    final static public float attackDamage = 8f;
+    final static public float attackDamage = 7f;
     final static public float attacksPerSecond = 0.4f;
     final static public float attackRange = 16f;
     final static public float armorValue = 1f;
