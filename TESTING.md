@@ -5188,3 +5188,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Ghast (Nether) giữ số 8 của RoN: code RoN đã chỉnh để trúng trực diện ra khoảng 8; số đo 4,5–5,6 là do bắn chéo từ trên xuống.
 - `AttackerUnit.getShownDamage()` / `getShownProjectiles()`; test `hudDamageMatchesRealHits` so số trên HUD với sát thương thật (sai lệch tối đa 1,1). Đổi bán kính nổ của các đơn vị này thì phải sửa số theo.
 - Cần xem trong game: chữ "3x5" có vừa khung không.
+
+## ron-core — Gilded Tusker (Nether) đánh lính mạnh hơn
+- Trúng trực tiếp gây đủ sát thương gốc 14 (trước khoảng 4, chỉ có vụ nổ nhỏ), và bắn đón đầu lính đang chạy, cùng cách với Rocket Soldier (`DirectHitShooter`). Vụ nổ nhỏ vẫn làm bị thương địch đứng cạnh. HUD hiện 14 trở lại, đúng số thật. Sát thương lên công trình, tầm bắn, tốc độ bắn, giá không đổi. GameTest 2/2 "All 79 required tests passed" (`hudDamageMatchesRealHits` đo Gilded Tusker trúng ra 14 ± 1,1).
+- Giả lập (3 lượt, 2076 trận, cùng giá, không công nghệ, phần máu còn lại): 3 Gilded Tusker đứng một mình thắng Pillager 5/6 (15%), Headhunter 6/6 (36%), thua Musketeer, Skeleton và mọi lính cận chiến. Brute + Gilded Tusker thắng Vindicator + Pillager 22%, Zombie + Skeleton 25%, Brute + Headhunter 36%; ngang Raider + Pillager; thua Swordman + Musketeer 24%, Nordic Troops + Pillager 36%. Bản thử 10 sát thương thua cả Pillager; bản 18 thắng cả bốn lính tầm xa đầu trận.
+- Phát hiện, chưa chỉnh: Corpse Wagon (The Horde, giá 135) một mình thắng MỌI đối thủ đã thử 6/6, còn 58–94% máu; Cannon (Villager) và Mounted Catapult (Illager) cũng thắng gần hết. Lưu ý giả lập: quân đi thành cụm, không né đạn, nên vũ khí nổ lan được lợi hơn so với người chơi thật.
+- Chưa chơi thử trong game.
