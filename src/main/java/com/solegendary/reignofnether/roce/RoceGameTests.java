@@ -513,6 +513,44 @@ public class RoceGameTests {
         });
     }
 
+    /** One Blaze (Nether) fireball hurts each unit once: 2 damage on the hit, whether the target burns already (the ball then flies on through it) or not; the same for the Firewall Shot. The burn (1 a second) is left out by reading the health right after the hit. */
+    @GameTest(template = "empty", batch = "roce_blaze_hit", timeoutTicks = 200)
+    public static void blazeFireballHitsOnce(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        String[] names = {"plain target", "burning target", "firewall shot"};
+        var foes = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        float[] direct = new float[3];
+        for (int i = 0; i < 3; i++) {
+            int z = 4 + i * 7;
+            var b = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.BLAZE_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 1, z)), "blaze_a");
+            var t = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 1, z)), "blaze_b"));
+            b.setNoAi(true); ((net.minecraft.world.entity.Mob) t).setNoAi(true);
+            foes.add(t);
+            final int k = i;
+            h.runAfterDelay(20, () -> {
+                if (k == 1) t.setSecondsOnFire(8);
+                var ball = new com.solegendary.reignofnether.entities.BlazeUnitFireball(lv, b, t.getX() - b.getX(), 0, 0, k == 2);
+                ball.setPos(b.getX() + 1, t.getY(0.5), t.getZ());
+                lv.addFreshEntity(ball);
+            });
+        }
+        // hits are told apart from burning by the damage source
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingDamageEvent> count = e -> {
+            int i = foes.indexOf(e.getEntity());
+            if (i >= 0 && e.getSource().getEntity() instanceof com.solegendary.reignofnether.unit.units.piglins.BlazeUnit && !e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) direct[i] += e.getAmount();
+        };
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, false, net.minecraftforge.event.entity.living.LivingDamageEvent.class, count);
+        h.runAfterDelay(110, () -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(count);
+            String all = "";
+            boolean ok = true;
+            for (int i = 0; i < 3; i++) { all += names[i] + " " + direct[i] + "; "; ok &= Math.abs(direct[i] - 2f) < 0.01f; }
+            h.assertTrue(ok, "direct damage of one shot, expected 2 each: " + all);
+            h.succeed();
+        });
+    }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {
