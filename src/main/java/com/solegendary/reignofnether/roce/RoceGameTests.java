@@ -195,7 +195,7 @@ public class RoceGameTests {
         h.runAfterDelay(900, () -> {
             var v = rider.getVehicle();
             h.assertTrue(rider.blockPosition().distSqr(g3) < 25,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg, alive " + rider.isAlive()
+                    type + " MOUNTSTATE " + mountState(rider) + (rider.getVehicle() != null ? blocksAround(rider.getVehicle()) : "") + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + v + ", turned " + turned[0] + " deg, alive " + rider.isAlive()
                             + ", last damage " + rider.getLastDamageSource() + ", killed by " + rider.getKillCredit() + ", delta " + rider.getDeltaMovement() + ", moveTarget " + unit.getMoveGoal().getMoveTarget() + ", mounts nearby "
                             + lv.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, rider.getBoundingBox().inflate(40)).size() + ")");
             h.assertTrue(turned[0] < 2500, type + " turned " + turned[0] + " degrees in 45 s (spinning)");
@@ -296,7 +296,7 @@ public class RoceGameTests {
             int orbits = com.solegendary.reignofnether.unit.RoceMounts.orbitBreaks - orbitsBefore;
             h.assertTrue(orbits == 0, type + " circled a waypoint " + orbits + " time(s) (orbit breaker had to step in)");
             h.assertTrue(rider.blockPosition().distSqr(g3) < 36,
-                    type + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
+                    type + " MOUNTSTATE " + mountState(rider) + (rider.getVehicle() != null ? blocksAround(rider.getVehicle()) : "") + " stopped at " + rider.blockPosition() + " (goal " + g3 + ", vehicle " + rider.getVehicle() + ", turned " + turned[0] + " deg) idle brakes " + com.solegendary.reignofnether.unit.RoceMounts.idleBrakes + ", last " + com.solegendary.reignofnether.unit.RoceMounts.lastIdleBrake
                     + "; entities within 6 blocks: " + nearEntities(lv, rider.getVehicle() != null ? rider.getVehicle() : rider) + "; units within 45: " + nearbyUnits(lv, rider) + "; mount path starts from rest (latest last): " + String.join(" ", com.solegendary.reignofnether.unit.RoceMounts.moveStarts) + "; drift" + drift);
             h.assertTrue(turned[0] < 3000, type + " turned " + turned[0] + " degrees in 50 s (spinning)" + spinLog);
             h.succeed();
@@ -2282,6 +2282,17 @@ public class RoceGameTests {
     @GameTest(template = "empty", batch = "roce_camel_many", timeoutTicks = 1300)
     public static void camelRidersNeverFreeze(GameTestHelper h) { camelsKeepMoving(h, false); }
 
+    /** what a mount can bump into: every block with a collision shape in the cells around its body, above its feet */
+    private static String blocksAround(net.minecraft.world.entity.Entity v) {
+        var sb = new StringBuilder(" blocks[");
+        var bb = v.getBoundingBox();
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(bb.minX - 1, bb.minY, bb.minZ - 1), BlockPos.containing(bb.maxX + 1, bb.maxY, bb.maxZ + 1))) {
+            var st = v.level().getBlockState(p);
+            if (!st.getCollisionShape(v.level(), p).isEmpty()) sb.append(p.toShortString()).append('=').append(st.getBlock()).append("; ");
+        }
+        return sb.append("] chunk ticking=").append(((net.minecraft.server.level.ServerLevel) v.level()).isPositionEntityTicking(v.blockPosition())).toString();
+    }
+
     private static String mountState(net.minecraft.world.entity.Mob rider) {
         if (!(rider.getVehicle() instanceof net.minecraft.world.entity.animal.camel.Camel c)) return "no camel";
         var p = c.getNavigation().getPath();
@@ -2302,7 +2313,7 @@ public class RoceGameTests {
         int n = 12;
         var riders = new net.minecraft.world.entity.Mob[n];
         var last = new net.minecraft.world.phys.Vec3[n];
-        int[] still = new int[n]; int[] orders = {0}; int[] freezes = {0}; int[] trace = new int[n]; int[] t = {0};
+        int[] still = new int[n]; int[] orders = {0}; int[] freezes = {0}; int[] trace = new int[n]; int[] t = {0}; int[] age = new int[n]; int[] asleep = {0};
         for (int i = 0; i < n; i++) {
             riders[i] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(6 + 12 * (i % 4), 0, 8 + 14 * (i / 4))), "camel_many");
             riders[i].setInvulnerable(true);
@@ -2319,17 +2330,20 @@ public class RoceGameTests {
                     goal.setMoveTarget(h.absolutePos(new BlockPos(3 + rnd.nextInt(42), 1, 3 + rnd.nextInt(42))));
                     orders[0]++; still[i] = 0;
                 }
+                // the test server runs flat out, so a chunk entered by a mount can need hundreds of ticks (under a second) to load; an unticked camel is not a stuck one
+                if (v.tickCount == age[i]) { asleep[0]++; continue; }
+                age[i] = v.tickCount;
                 boolean moved = last[i] == null || v.position().distanceToSqr(last[i]) > 1.0E-4;
                 last[i] = v.position();
                 still[i] = moved || goal.getMoveTarget() == null || goal.getMoveTarget().distSqr(v.blockPosition()) < 16 ? 0 : still[i] + 1;
-                if (still[i] == 12 && trace[i] == 0) trace[i] = 8;   // log a few ticks of every halt
+                if (still[i] == 12 && trace[i] == 0 && t[0] > 120) trace[i] = 3;   // log a few ticks of every halt
                 if (trace[i] > 0) { trace[i]--; log.info("ROCECAMEL rts={} #{} still={} {}", rts, i, still[i], mountState(r)); }
-                if (still[i] == 40) { freezes[0]++; log.info("ROCECAMEL FREEZE rts={} #{} {}", rts, i, mountState(r)); }
+                if (still[i] == 40) { freezes[0]++; log.info("ROCECAMEL FREEZE rts={} #{} {}{}", rts, i, mountState(r), blocksAround(v)); }
             }
         });
         h.runAfterDelay(1200, () -> {
             UnitServerEvents.rtsPathfinding = before;
-            log.info("ROCECAMEL done rts={} orders={} freezes={}", rts, orders[0], freezes[0]);
+            log.info("ROCECAMEL done rts={} orders={} freezes={} unloaded-chunk ticks={}", rts, orders[0], freezes[0], asleep[0]);
             h.assertTrue(freezes[0] == 0, freezes[0] + " time(s) a Camel Rider stood still for 2 s with an order it had not finished (" + orders[0] + " orders)");
             h.succeed();
         });
