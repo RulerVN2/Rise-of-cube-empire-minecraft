@@ -5212,3 +5212,13 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giả lập (3 lượt, 2094 trận, cùng giá; thiếu một phần log do GitHub trả lỗi 502 nên vài cặp chỉ có 4 trận): Corpse Wagon thua Knight 0/6, Piglin Tarkan 1/6, Nordic Troops 1/6, Swordman 0/6; ngang Camel Rider 3/6; vẫn thắng Raider 4/6, Vindicator, Zombie, Brute, Zombie Brute và cả bốn lính tầm xa đầu trận (66–87% máu). Zombie + Corpse Wagon vẫn thắng các đội hình không có xe nổ lan, nhưng sát hơn trước Swordman + Rocket Soldier (8%, 4/6).
 - Test `wideUnitsLeaveObstacles` thỉnh thoảng hỏng (3 lần trong các log còn giữ, hai lần từ trước thay đổi này) vì vùng đất test rộng chưa được nạp ("chunk ticking=false"), lính đứng im. `flatArea` giờ ép nạp các chunk của vùng test. Không liên quan đến game.
 - Chưa chơi thử trong game.
+
+## ron-core — Đánh giá cân bằng quân sự 4 phe (giả lập đội hình trọn phe)
+- Workflow "Balance duels" có thêm lựa chọn `set=factions` (`RangedDuels.factionDuels`): đội hình từng phe cùng tổng giá theo giai đoạn, và các quân lớn đấu nhau. 1328 trận, 16 trận mỗi cặp. Chỉ để đo, không đổi chỉ số nào. Không công nghệ, không anh hùng, không phép bấm tay, không điều khiển, gần như không có quân bay (chỉ một Ghast trong đội Nether cuối trận).
+- Đầu trận: Villager thắng cả ba phe 16/16; The Horde thắng Illager và Nether 16/16; Illager ngang Nether (10/16).
+- Giữa trận, không xe công thành: Villager ngang The Horde (8/16), cả hai thắng Illager (14/16, 16/16); Nether thua cả ba phe 0/16.
+- Có xe công thành: Villager (Cannon, cần Castle), Illager và The Horde sát nhau; Villager chưa có Castle (Rocket Soldier) thua Illager và The Horde 0/16; Nether thua cả ba 0/16.
+- Cuối trận: Illager thắng cả ba phe 16/16; Villager thắng The Horde và Nether 16/16; The Horde thắng Nether 14/16.
+- War Bear (Illager) thắng mọi quân lớn khác 16/16, còn 61–94% máu: mỗi đòn 14 sát thương cộng 10,5 cho tối đa 6 địch xung quanh, lại làm chậm. Ravager (Illager), Hoglin, Marauder (Nether) ở cuối bảng.
+- Xu hướng chung: đơn vị ROCE thêm vào (Swordman, Zombie Brute, Nordic Troops, Camel Rider, War Bear, Steam Vanguard) mạnh hơn đơn vị gốc RoN cùng giá (Brute, Vindicator, Headhunter, Hoglin, Marauder, Ravager). Nether dùng nhiều quân gốc nhất nên yếu nhất.
+- Warden, Wraith và Skeleton Vanguard (The Horde) còn trong mã nhưng không công trình nào huấn luyện, nên không đưa vào đội hình.
