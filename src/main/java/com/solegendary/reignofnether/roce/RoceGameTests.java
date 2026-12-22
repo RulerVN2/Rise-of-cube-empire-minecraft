@@ -72,6 +72,8 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_vanguard_c") public static void clearAfterBatch36(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_camel_many_rts") public static void clearAfterBatch37(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_camel_many") public static void clearAfterBatch38(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_glue_rts") public static void clearAfterBatch39(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_glue") public static void clearAfterBatch40(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -2303,6 +2305,64 @@ public class RoceGameTests {
                 c.isCamelSitting(), c.isInPoseTransition(), c.getPoseTime(), c.refuseToMove(), c.getPose(), c.isEating(), c.isStanding(), c.isNoAi(),
                 mc.getWantedX(), mc.getWantedY(), mc.getWantedZ(), mc.getSpeedModifier(), mc.hasWanted(), c.getSpeed(), c.zza, c.getDeltaMovement(), c.onGround(), c.horizontalCollision, c.isDashing(), c.getJumpCooldown(),
                 c.isLeashed(), c.getControllingPassenger() == rider, ((com.solegendary.reignofnether.unit.interfaces.Unit) rider).getMoveGoal().getMoveTarget(), c.getActiveEffects(), c.level().getGameTime(), c.tickCount);
+    }
+
+    /** Wide mounts and wide units are sent to the cell right beside an obstacle, then ordered back: none may stay glued to it. One lane per obstacle. */
+    @GameTest(template = "empty", batch = "roce_glue_rts", timeoutTicks = 900)
+    public static void wideUnitsLeaveObstaclesWithRtsPaths(GameTestHelper h) { leaveObstacles(h, true); }
+
+    @GameTest(template = "empty", batch = "roce_glue", timeoutTicks = 900)
+    public static void wideUnitsLeaveObstacles(GameTestHelper h) { leaveObstacles(h, false); }
+
+    private static final String[] OBSTACLES = {"wall", "block at head height", "block 3 up", "fence", "corner", "leaves", "wall the path grid has not seen"};
+
+    private static void leaveObstacles(GameTestHelper h, boolean rts) {
+        boolean before = UnitServerEvents.rtsPathfinding;
+        UnitServerEvents.rtsPathfinding = rts;
+        int lane = 9, lanes = OBSTACLES.length, col = 18;
+        var types = java.util.List.<java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>>of(
+                EntityRegistrar.CAMEL_RIDER_UNIT, EntityRegistrar.KNIGHT_UNIT, EntityRegistrar.RAVAGER_UNIT);
+        flatArea(h, col * types.size(), lane * lanes);
+        var lv = h.getLevel();
+        record Walker(net.minecraft.world.entity.Mob mob, String name, BlockPos at, BlockPos home) {}
+        var walkers = new java.util.ArrayList<Walker>();
+        for (int t = 0; t < types.size(); t++) for (int l = 0; l < lanes; l++) {
+            int ox = col * t, z = lane * l + 4;
+            var m = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(t).get(), lv, h.absolutePos(new BlockPos(ox + 3, 0, z)), "glue");
+            m.setInvulnerable(true);
+            walkers.add(new Walker(m, m.getType().toShortString() + " / " + OBSTACLES[l], h.absolutePos(new BlockPos(ox + 12, 1, z)), h.absolutePos(new BlockPos(ox + 3, 1, z))));
+        }
+        h.runAfterDelay(60, () -> {   // the path grid is warm before the obstacles go up, as in a game
+            for (int t = 0; t < types.size(); t++) for (int l = 0; l < lanes; l++) {
+                int ox = col * t, z = lane * l + 4;
+                var st = (l == 3 ? Blocks.OAK_FENCE : l == 5 ? Blocks.OAK_LEAVES : Blocks.STONE).defaultBlockState();
+                int y = l == 1 ? 2 : l == 2 ? 3 : 1;
+                if (l == 6) UnitServerEvents.rtsPathfinding = false;   // the grid is only told about block changes while the rule is on
+                for (int dz = -2; dz <= 2; dz++) lv.setBlock(h.absolutePos(new BlockPos(ox + 13, y, z + dz)), st, 2);
+                if (l == 4) for (int dx = 10; dx <= 13; dx++) lv.setBlock(h.absolutePos(new BlockPos(ox + dx, 1, z + 1)), st, 2);
+                UnitServerEvents.rtsPathfinding = rts;
+            }
+        });
+        h.runAfterDelay(80, () -> walkers.forEach(w -> ((com.solegendary.reignofnether.unit.interfaces.Unit) w.mob).getMoveGoal().setMoveTarget(w.at)));
+        var log = com.mojang.logging.LogUtils.getLogger();
+        h.runAfterDelay(260, () -> walkers.forEach(w -> {
+            var v = w.mob.getVehicle() != null ? w.mob.getVehicle() : w.mob;
+            log.info("ROCEGLUE rts={} {} at the obstacle: dx={} dz={} width={}", rts, w.name, String.format("%.2f", v.getX() - w.at.getX()), String.format("%.2f", v.getZ() - w.at.getZ()), v.getBbWidth());
+            ((com.solegendary.reignofnether.unit.interfaces.Unit) w.mob).getMoveGoal().setMoveTarget(w.home);
+        }));
+        h.runAfterDelay(560, () -> {
+            UnitServerEvents.rtsPathfinding = before;
+            var stuck = new java.util.ArrayList<String>();
+            for (var w : walkers) {
+                var v = w.mob.getVehicle() != null ? w.mob.getVehicle() : w.mob;
+                double left = Math.hypot(v.getX() - w.home.getX(), v.getZ() - w.home.getZ());
+                var p = ((net.minecraft.world.entity.Mob) v).getNavigation().getPath();
+                log.info("ROCEGLUE rts={} {} back home: {} blocks left, node {}, age {}", rts, w.name, String.format("%.2f", left), p == null ? "-" : p.getNextNodeIndex() + "/" + p.getNodeCount() + " aim " + (p.isDone() ? "-" : p.getNextEntityPos(v)), v.tickCount);
+                if (left > 4) stuck.add(w.name + " (" + String.format("%.1f", left) + " blocks left)" + blocksAround(v));
+            }
+            h.assertTrue(stuck.isEmpty(), stuck.size() + " did not come back: " + String.join(", ", stuck));
+            h.succeed();
+        });
     }
 
     private static void camelsKeepMoving(GameTestHelper h, boolean rts) {
