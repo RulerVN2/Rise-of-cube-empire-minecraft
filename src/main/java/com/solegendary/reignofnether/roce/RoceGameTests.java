@@ -83,6 +83,9 @@ public class RoceGameTests {
      *  outside it the world is natural terrain (gravel, small hills), which cut the Raider's path short in raiderThrowsTorchesAtBuilding. */
     private static void flatArea(GameTestHelper h, int sizeX, int sizeZ) {
         var lv = h.getLevel();
+        // the area can reach past the chunks the test server keeps running; units standing there never move (wideUnitsLeaveObstacles failed now and then, "chunk ticking=false")
+        BlockPos c0 = h.absolutePos(new BlockPos(-8, 0, -8)), c1 = h.absolutePos(new BlockPos(sizeX + 8, 0, sizeZ + 8));
+        for (int cx = c0.getX() >> 4; cx <= c1.getX() >> 4; cx++) for (int cz = c0.getZ() >> 4; cz <= c1.getZ() >> 4; cz++) lv.setChunkForced(cx, cz, true);
         for (int x = 0; x < sizeX; x++) for (int z = 0; z < sizeZ; z++) {
             BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
             int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());

@@ -5206,3 +5206,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giả lập (3 lượt, 2436 trận, cùng giá, phần máu còn lại của Corpse Wagon; không tầm tối thiểu → có, đo cùng lượt): Knight 23% (5/6) → 16% (3/6), Camel Rider 36% (6/6) → 24% (5/6), Piglin Tarkan 41% (6/6) → 9% (3/6), Nordic Troops 10% → 5%, Swordman 29% → 19%, Raider 45% → 41%, Musketeer 71% → 73%. Tầm tối thiểu 4 gần như không có tác dụng. Thử thêm giáp 8 → 3: Knight thắng 6/6, Piglin Tarkan thắng 5/6, Camel Rider 3/6, Corpse Wagon vẫn thắng cả bốn lính tầm xa đầu trận còn 68–86%. Chưa áp dụng.
 - Đội hình: Swordman + Cannon và Raider + Mounted Catapult cũng thắng mọi đội hình không có xe nổ lan, và đều thắng Zombie + Corpse Wagon 6/6. Nên đây là đặc điểm chung của xe nổ lan trong giả lập, không riêng The Horde.
 - Cần xem trong game: chữ "6-22" có vừa khung không.
+
+## ron-core — Corpse Wagon (The Horde) giáp 8 → 3
+- Giảm sát thương nhận từ 30% xuống 10% để kỵ binh khắc được xe. Mọi thứ khác không đổi.
+- Giả lập (3 lượt, 2094 trận, cùng giá; thiếu một phần log do GitHub trả lỗi 502 nên vài cặp chỉ có 4 trận): Corpse Wagon thua Knight 0/6, Piglin Tarkan 1/6, Nordic Troops 1/6, Swordman 0/6; ngang Camel Rider 3/6; vẫn thắng Raider 4/6, Vindicator, Zombie, Brute, Zombie Brute và cả bốn lính tầm xa đầu trận (66–87% máu). Zombie + Corpse Wagon vẫn thắng các đội hình không có xe nổ lan, nhưng sát hơn trước Swordman + Rocket Soldier (8%, 4/6).
+- Test `wideUnitsLeaveObstacles` thỉnh thoảng hỏng (3 lần trong các log còn giữ, hai lần từ trước thay đổi này) vì vùng đất test rộng chưa được nạp ("chunk ticking=false"), lính đứng im. `flatArea` giờ ép nạp các chunk của vùng test. Không liên quan đến game.
+- Chưa chơi thử trong game.
