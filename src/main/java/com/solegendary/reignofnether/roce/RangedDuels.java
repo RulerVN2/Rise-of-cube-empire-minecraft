@@ -35,7 +35,7 @@ public class RangedDuels {
     private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 64, WIDTH = 24, MAX_TICKS = 3600;
 
     private record Kind(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, java.util.function.Consumer<Mob> tweak) {}
-    private record Army(String name, Kind... kinds) {}
+    private record Army(String name, int[] counts, Kind... kinds) { Army(String name, Kind... kinds) { this(name, null, kinds); } }
     private record Duel(Army left, Army right) {}
 
     private static Kind k(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost) { return k(name, type, cost, m -> {}); }
@@ -90,6 +90,40 @@ public class RangedDuels {
         return mine;
     }
 
+    private static Army army(String name, Object... kindsAndCounts) {
+        Kind[] kinds = new Kind[kindsAndCounts.length / 2]; int[] counts = new int[kinds.length]; int cost = 0, pop = 0;
+        for (int i = 0; i < kinds.length; i++) {
+            kinds[i] = (Kind) kindsAndCounts[i * 2]; counts[i] = (Integer) kindsAndCounts[i * 2 + 1];
+            cost += price(kinds[i].cost()) * counts[i]; pop += kinds[i].cost().population * counts[i];
+        }
+        com.mojang.logging.LogUtils.getLogger().info("ARMY|{}|{}|{}", name, cost, pop);
+        return new Army(name, counts, kinds);
+    }
+
+    /** ROCE_SET=factions: whole armies of the four factions at equal cost, by stage of the game, and the big units against each other. Every shard plays the full list, so 8 shards = 16 fights a pairing. */
+    private static List<Duel> factionDuels() {
+        Kind musk = k("Musketeer", EntityRegistrar.ASHIGARU_UNIT, ResourceCosts.ASHIGARU), sword = k("Swordman", EntityRegistrar.SWORDMAN_UNIT, ResourceCosts.SWORDMAN), knight = k("Knight", EntityRegistrar.KNIGHT_UNIT, ResourceCosts.KNIGHT),
+            cannon = k("Cannon", EntityRegistrar.BOMBARD_CANNON_UNIT, ResourceCosts.BOMBARD_CANNON), vanguard = k("Steam Vanguard", EntityRegistrar.STEAM_VANGUARD_UNIT, ResourceCosts.STEAM_VANGUARD), engine = k("Steam Engine", EntityRegistrar.STEAM_TANK_UNIT, ResourceCosts.STEAM_TANK),
+            rocket = k("Rocket Soldier", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER), golem = k("Iron Golem", EntityRegistrar.IRON_GOLEM_UNIT, ResourceCosts.IRON_GOLEM);
+        Kind vind = k("Vindicator", EntityRegistrar.VINDICATOR_UNIT, ResourceCosts.VINDICATOR), pill = k("Pillager", EntityRegistrar.PILLAGER_UNIT, ResourceCosts.PILLAGER), raider = k("Raider", EntityRegistrar.RAIDER_UNIT, ResourceCosts.RAIDER),
+            camel = k("Camel Rider", EntityRegistrar.CAMEL_RIDER_UNIT, ResourceCosts.CAMEL_RIDER), catapult = k("Mounted Catapult", EntityRegistrar.MOUNTED_CATAPULT_UNIT, ResourceCosts.MOUNTED_CATAPULT), nordic = k("Nordic Troops", EntityRegistrar.NORDIC_TROOPS_UNIT, ResourceCosts.NORDIC_TROOPS),
+            ravager = k("Ravager", EntityRegistrar.RAVAGER_UNIT, ResourceCosts.RAVAGER), bear = k("War Bear", EntityRegistrar.WAR_BEAR_UNIT, ResourceCosts.WAR_BEAR);
+        Kind zombie = k("Zombie", EntityRegistrar.ZOMBIE_UNIT, ResourceCosts.ZOMBIE), skel = k("Skeleton", EntityRegistrar.SKELETON_UNIT, ResourceCosts.SKELETON), zbrute = k("Zombie Brute", EntityRegistrar.ZOMBIE_BRUTE_UNIT, ResourceCosts.ZOMBIE_BRUTE),
+            wagon = k("Corpse Wagon", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON), stray = k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY), acid = k("Acid Thrower", EntityRegistrar.ACID_THROWER_UNIT, ResourceCosts.ACID_THROWER), crawler = k("Bonecrack Crawler", EntityRegistrar.BONECRACK_CRAWLER_UNIT, ResourceCosts.BONECRACK_CRAWLER)   /* no Warden: no Horde building trains it */;
+        Kind brute = k("Brute", EntityRegistrar.BRUTE_UNIT, ResourceCosts.BRUTE), head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER), tarkan = k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN), tusker = k("Gilded Tusker", EntityRegistrar.GILDED_TUSKER_UNIT, ResourceCosts.GILDED_TUSKER),
+            wither = k("Wither Skeleton", EntityRegistrar.WITHER_SKELETON_UNIT, ResourceCosts.WITHER_SKELETON), marauder = k("Marauder", EntityRegistrar.MARAUDER_UNIT, ResourceCosts.MARAUDER), hoglin = k("Hoglin", EntityRegistrar.HOGLIN_UNIT, ResourceCosts.HOGLIN), ghast = k("Ghast", EntityRegistrar.GHAST_UNIT, ResourceCosts.GHAST);
+        List<List<Army>> stages = List.of(
+            List.of(army("early V", sword, 8, musk, 5), army("early I", vind, 6, pill, 5), army("early H", zombie, 13, skel, 10), army("early N", brute, 8, head, 6)),
+            List.of(army("mid V", sword, 10, knight, 3, musk, 4), army("mid I", raider, 11, camel, 4, pill, 4), army("mid H", zbrute, 9, zombie, 9, stray, 9), army("mid N", brute, 9, tarkan, 4, head, 5)),
+            List.of(army("siege V", sword, 8, knight, 2, musk, 4, cannon, 2), army("siege V no Castle", sword, 8, knight, 2, musk, 4, rocket, 4), army("siege I", raider, 9, camel, 3, pill, 4, catapult, 2), army("siege H", zbrute, 6, zombie, 9, stray, 8, wagon, 4), army("siege N", brute, 7, tarkan, 3, head, 5, tusker, 2)),
+            List.of(army("late V", engine, 1, vanguard, 4, sword, 6, musk, 4, cannon, 2), army("late I", ravager, 1, bear, 1, nordic, 8, pill, 4, catapult, 3), army("late H", crawler, 5, zbrute, 8, stray, 8, acid, 5, wagon, 4), army("late N", wither, 4, marauder, 2, head, 4, tusker, 3, ghast, 1)),
+            List.of(army("Steam Vanguard", vanguard, 10), army("Iron Golem", golem, 10), army("Steam Engine", engine, 4), army("Knight", knight, 11), army("War Bear", bear, 6), army("Ravager", ravager, 5), army("Bonecrack Crawler", crawler, 19), army("Zombie Brute", zbrute, 21),
+                army("Wither Skeleton", wither, 9), army("Marauder", marauder, 9), army("Hoglin", hoglin, 14)));
+        List<Duel> all = new ArrayList<>();
+        for (List<Army> st : stages) for (int i = 0; i < st.size(); i++) for (int j = i + 1; j < st.size(); j++) both(all, st.get(i), st.get(j));
+        return all;
+    }
+
     private static void both(List<Duel> all, Army a, Army b) { all.add(new Duel(a, b)); all.add(new Duel(b, a)); }
 
     private static int price(ResourceCost c) { return c.food + c.wood + c.ore; }
@@ -112,9 +146,9 @@ public class RangedDuels {
 
         private List<Mob> spawn(Army a, boolean leftSide) {
             List<Mob> out = new ArrayList<>();
-            int row = 0;
+            int row = 0, at = 0;
             for (Kind kind : a.kinds()) {      // front line first, shooters behind it
-                int n = Math.max(1, Math.round((float) BUDGET / a.kinds().length / price(kind.cost())));
+                int n = a.counts() != null ? a.counts()[at++] : Math.max(1, Math.round((float) BUDGET / a.kinds().length / price(kind.cost())));
                 for (int i = 0; i < n; i++) {
                     int line = row + i / 8, inLine = Math.min(8, n - i / 8 * 8);
                     int z = WIDTH / 2 - inLine + i % 8 * 2, back = 14 - line * 2;
@@ -166,7 +200,7 @@ public class RangedDuels {
     @GameTest(templateNamespace = "rocebalance", template = "empty", batch = "duels", timeoutTicks = 200000)
     public static void rangedDuels(GameTestHelper h) {
         ServerLevel lv = h.getLevel();
-        ArrayDeque<Duel> queue = new ArrayDeque<>(duels());
+        ArrayDeque<Duel> queue = new ArrayDeque<>("factions".equals(System.getenv("ROCE_SET")) ? factionDuels() : duels());
         BlockPos base = h.absolutePos(BlockPos.ZERO);
         List<Arena> arenas = new ArrayList<>();
         for (int i = 0; i < ARENAS; i++) arenas.add(new Arena(lv, new BlockPos(base.getX(), 200, base.getZ() + i * SPACING), i));

@@ -1,5 +1,10 @@
 name: Balance duels
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: "duels = từng cặp lính, factions = đội hình trọn phe"
+        default: duels
 jobs:
   duels:
     runs-on: ubuntu-latest
@@ -21,8 +26,9 @@ jobs:
         env:
           ROCE_SHARD: ${{ matrix.shard }}
           ROCE_SHARDS: 8
+          ROCE_SET: ${{ inputs.set }}
         continue-on-error: true
         timeout-minutes: 25
       - name: Kết quả trận
         if: always()
-        run: grep -a "BALANCE|" duels.log | sed 's/^.*BALANCE|/BALANCE|/' | sort -u
+        run: grep -a "BALANCE|\|ARMY|" duels.log | sed 's/^.*BALANCE|/BALANCE|/; s/^.*ARMY|/ARMY|/' | sort -u
