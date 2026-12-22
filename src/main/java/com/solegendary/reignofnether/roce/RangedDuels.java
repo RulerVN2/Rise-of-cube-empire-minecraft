@@ -127,10 +127,12 @@ public class RangedDuels {
     /** changed stats for a "what if" copy of a unit: damage and health (0 = as in the game) */
     private static Kind what(Kind k, String tag, double damage, double health) {
         return new Kind(k.name() + tag, k.type(), k.cost(), m -> {
+            k.tweak().accept(m);
             if (damage > 0) m.getAttribute(AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(damage);
             if (health > 0) { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(health); m.setHealth((float) health); }
         });
     }
+    private static Kind blast(Kind k, String tag, float radius) { return new Kind(k.name() + tag, k.type(), k.cost(), m -> ((com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit) m).blastRadius = radius); }
     private static Army tech(Army a, com.solegendary.reignofnether.building.production.ProductionItem... techs) { return new Army(a.name() + " +tech", a.counts(), List.of(techs), a.kinds()); }
     private static void cross(List<Duel> all, List<Army> as, List<Army> bs) { for (Army a : as) for (Army b : bs) both(all, a, b); }
 
@@ -147,13 +149,16 @@ public class RangedDuels {
             crawler = k("Bonecrack Crawler", EntityRegistrar.BONECRACK_CRAWLER_UNIT, ResourceCosts.BONECRACK_CRAWLER);
         Kind brute = k("Brute", EntityRegistrar.BRUTE_UNIT, ResourceCosts.BRUTE), head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER), tarkan = k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN), tusker = k("Gilded Tusker", EntityRegistrar.GILDED_TUSKER_UNIT, ResourceCosts.GILDED_TUSKER),
             wither = k("Wither Skeleton", EntityRegistrar.WITHER_SKELETON_UNIT, ResourceCosts.WITHER_SKELETON), marauder = k("Marauder", EntityRegistrar.MARAUDER_UNIT, ResourceCosts.MARAUDER), hoglin = k("Hoglin", EntityRegistrar.HOGLIN_UNIT, ResourceCosts.HOGLIN), ghast = k("Ghast", EntityRegistrar.GHAST_UNIT, ResourceCosts.GHAST);
-        Kind bruteA = what(brute, " A", 6, 0), bruteB = what(brute, " B", 6, 60), headA = what(head, " A", 6, 0), headB = what(head, " B", 7, 0), hogA = what(hoglin, " A", 7, 90), hogB = what(hoglin, " B", 8, 100), marA = what(marauder, " A", 9, 150), marB = what(marauder, " B", 10, 170);
-        Kind vindA = what(vind, " A", 8, 0), vindB = what(vind, " B", 8, 75), crawlA = what(crawler, " A", 0, 60), crawlB = what(crawler, " B", 8, 70);
+        Kind bruteA = what(brute, " A", 7, 60), bruteB = what(brute, " B", 7, 65), headA = what(head, " A", 7, 0), headB = what(head, " B", 7.5, 0), hogA = what(hoglin, " A", 8, 90), hogB = what(hoglin, " B", 8, 100), marA = what(marauder, " A", 10, 180), marB = what(marauder, " B", 11, 200),
+            tarA = what(tarkan, " A", 7, 0), tarB = what(tarkan, " B", 8, 0), tusA = blast(tusker, " A", 1.8f), tusB = blast(tusker, " B", 2.4f);
+        Kind vindA = what(vind, " A", 9, 70), vindB = what(vind, " B", 9, 80), crawlA = what(crawler, " A", 0, 60), crawlB = what(crawler, " B", 8, 70);
         List<Duel> all = new ArrayList<>();
         cross(all, List.of(solo(bruteA), solo(bruteB), solo(vindA), solo(vindB)), List.of(solo(sword), solo(raider), solo(zombie), solo(zbrute), solo(nordic), solo(knight)));
         cross(all, List.of(solo(headA), solo(headB)), List.of(solo(musk), solo(pill), solo(skel), solo(zombie)));
+        cross(all, List.of(solo(tarA), solo(tarB)), List.of(solo(knight), solo(camel), solo(sword)));
+        cross(all, List.of(solo(tusA), solo(tusB)), List.of(solo(sword), solo(musk), solo(zombie)));
         List<Army> big = List.of(army("Steam Vanguard ", vanguard, 7), army("Knight ", knight, 8), army("Chainhook Brute ", zbrute, 14), army("Wither Skeleton ", wither, 6));   // about 2000 each: War Bear is limited to 5, Bonecrack Crawler to 4
-        cross(all, List.of(army("4 Bear 0.75x6", bear.apply(0.75f, 6), 4), army("4 Bear 0.4x3", bear.apply(0.4f, 3), 4), army("4 Bear 0.5x4", bear.apply(0.5f, 4), 4), army("Hoglin A ", hogA, 10), army("Hoglin B ", hogB, 10), army("Marauder A ", marA, 6), army("Marauder B ", marB, 6)), big);
+        cross(all, List.of(army("4 Bear 0.75x6", bear.apply(0.75f, 6), 4), army("4 Bear 0.4x3", bear.apply(0.4f, 3), 4), army("4 Bear 0.5x3 200hp", what(bear.apply(0.5f, 3), "", 0, 200), 4), army("Hoglin A ", hogA, 10), army("Hoglin B ", hogB, 10), army("Marauder A ", marA, 6), army("Marauder B ", marB, 6)), big);
         var V = new com.solegendary.reignofnether.building.production.ProductionItem[]{com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BLADES, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PLATING, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_GUNPOWDER, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_IMBUED_GUNPOWDER, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PRESSURE_GAUGE, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_REINFORCED_FRAME, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_FORTIFYING};
         var I = new com.solegendary.reignofnether.building.production.ProductionItem[]{com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_HONED_AXES, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_HIDE_ARMOR, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BEAST_PLATING, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BOLT_TIPS, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_QUICK_CHARGE, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_MAIMING, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_FIRE_POTS, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_IRON_BINDINGS};
         var H = new com.solegendary.reignofnether.building.production.ProductionItem[]{com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_SERRATED_BONES, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BONE_PLATING, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_BONE_ARROWHEADS, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_PLAGUE_CLOUD};
@@ -161,12 +166,12 @@ public class RangedDuels {
         // whole armies: A / B are the candidate numbers
         Army eV = army("early V", sword, 8, musk, 5), eH = army("early H", zombie, 13, skel, 10), eI = army("early I", vind, 6, pill, 5), eIA = army("early I A", vindA, 6, pill, 5), eIB = army("early I B", vindB, 6, pill, 5), eNA = army("early N A", bruteA, 8, headA, 6), eNB = army("early N B", bruteB, 8, headB, 6);
         cross(all, List.of(eIA, eIB), List.of(eV, eH, eNA, eNB)); cross(all, List.of(eNA, eNB), List.of(eV, eH));
-        Army mV = army("mid V", sword, 10, knight, 3, musk, 4), mI = army("mid I", raider, 11, camel, 4, pill, 4), mH = army("mid H", zbrute, 9, zombie, 9, stray, 9), mNA = army("mid N A", bruteA, 7, tarkan, 3, headA, 5, hogA, 2), mNB = army("mid N B", bruteB, 7, tarkan, 3, headB, 5, hogB, 2);
+        Army mV = army("mid V", sword, 10, knight, 3, musk, 4), mI = army("mid I", raider, 11, camel, 4, pill, 4), mH = army("mid H", zbrute, 9, zombie, 9, stray, 9), mNA = army("mid N A", bruteA, 7, tarA, 3, headA, 5, hogA, 2), mNB = army("mid N B", bruteB, 7, tarB, 3, headB, 5, hogB, 2);
         cross(all, List.of(mNA, mNB), List.of(mV, mI, mH));
         cross(all, List.of(tech(mNA, N), tech(mNB, N)), List.of(tech(mV, V), tech(mI, I), tech(mH, H)));
         cross(all, List.of(tech(mV, V)), List.of(tech(mI, I), tech(mH, H))); cross(all, List.of(tech(mI, I)), List.of(tech(mH, H)));
         Army lV = army("late V", engine, 1, vanguard, 4, sword, 6, musk, 4, cannon, 2), lH = army("late H", crawler, 4, zbrute, 9, stray, 8, acid, 5, wagon, 4), lHB = army("late H B", crawlB, 4, zbrute, 9, stray, 8, acid, 5, wagon, 4),
-            lIA = army("late I A", ravager, 1, bear.apply(0.4f, 3), 1, nordic, 8, pill, 4, catapult, 3), lI0 = army("late I no bear", ravager, 1, nordic, 11, pill, 4, catapult, 3), lNA = army("late N A", wither, 4, marA, 2, headA, 4, tusker, 3, ghast, 1), lNB = army("late N B", wither, 4, marB, 2, headB, 4, tusker, 3, ghast, 1);
+            lIA = army("late I A", ravager, 1, bear.apply(0.4f, 3), 1, nordic, 8, pill, 4, catapult, 3), lI0 = army("late I no bear", ravager, 1, nordic, 11, pill, 4, catapult, 3), lNA = army("late N A", wither, 4, marA, 2, headA, 4, tusA, 3, ghast, 1), lNB = army("late N B", wither, 4, marB, 2, headB, 4, tusB, 3, ghast, 1);
         cross(all, List.of(lIA, lI0), List.of(lV, lH, lHB, lNA, lNB)); cross(all, List.of(lNA, lNB), List.of(lV, lH, lHB)); cross(all, List.of(lV), List.of(lHB));
         List<Army> t = List.of(tech(lV, V), tech(lIA, I), tech(lHB, H), tech(lNB, N));
         for (int i = 0; i < t.size(); i++) for (int j = i + 1; j < t.size(); j++) both(all, t.get(i), t.get(j));

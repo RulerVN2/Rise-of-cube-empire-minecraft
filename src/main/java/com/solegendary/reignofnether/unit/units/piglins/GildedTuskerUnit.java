@@ -24,6 +24,8 @@ import net.minecraft.world.level.Level;
 public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUnit, com.solegendary.reignofnether.unit.interfaces.DirectHitShooter {
     final static public float maxHealth = 60f, movementSpeed = 0.2f, attackDamage = 14.0f, attacksPerSecond = 0.2222f, attackRange = 26f, armorValue = 2f, rangedDamageResist = 0f;
 
+    public float blastRadius = 1.2F;
+
     public GildedTuskerUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -54,7 +56,7 @@ public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUn
 
     private void shoot(double tx, double ty, double tz) {
         if (level().isClientSide()) return;
-        RoceShell shell = new RoceShell(level(), this, new ItemStack(Items.GOLD_NUGGET), 1.2F);
+        RoceShell shell = new RoceShell(level(), this, new ItemStack(Items.GOLD_NUGGET), blastRadius);
         shell.setPos(getX(), getEyeY() - 0.1, getZ());
         double dx = tx - shell.getX(), dy = ty - shell.getY(), dz = tz - shell.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);

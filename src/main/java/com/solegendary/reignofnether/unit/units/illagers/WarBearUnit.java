@@ -44,6 +44,10 @@ public class WarBearUnit extends PolarBearUnit {
 
     @Override public ResourceCost getCost() { return ResourceCosts.WAR_BEAR; }
 
+    /** LivingEntityMixin replaces the amount of every melee hit by the attacker's own damage, so the smaller swipe has to be asked for here (it used to hit everyone for the full bite) */
+    private boolean swiping = false;
+    @Override public float getUnitAttackDamage() { return super.getUnitAttackDamage() * (swiping ? swipeShare : 1f); }
+
     private boolean isFoe(LivingEntity e) {
         if (e == this || !e.isAlive() || isAlliedTo(e)) return false;
         return e instanceof Unit u && !u.getOwnerName().equals(getOwnerName());
@@ -61,7 +65,10 @@ public class WarBearUnit extends PolarBearUnit {
             for (int i = 0; i < Math.min(swipeTargets, near.size()); i++) {
                 LivingEntity e = near.get(i);
                 e.invulnerableTime = 0;
-                if (e.hurt(damageSources().mobAttack(this), dmg))
+                swiping = true;
+                boolean swiped;
+                try { swiped = e.hurt(damageSources().mobAttack(this), dmg); } finally { swiping = false; }
+                if (swiped)
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));
             }
             sl.sendParticles(ParticleTypes.SWEEP_ATTACK, mauled.getX(), mauled.getY() + mauled.getBbHeight() * 0.5, mauled.getZ(), 3, 1.0, 0.2, 1.0, 0.0);
