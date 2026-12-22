@@ -238,6 +238,8 @@ public class ResourceCosts {
     public static final ResourceCost RESEARCH_ROCE_RAPID_TRAINING = new ResourceCost(ID, "RESEARCH_ROCE_RAPID_TRAINING");
     public static final ResourceCost RESEARCH_ROCE_GUNPOWDER = new ResourceCost(ID, "RESEARCH_ROCE_GUNPOWDER");
     public static final ResourceCost RESEARCH_ROCE_PRESSURE_GAUGE = new ResourceCost(ID, "RESEARCH_ROCE_PRESSURE_GAUGE");
+    public static final ResourceCost RESEARCH_ROCE_NETHERITE_FORGING = new ResourceCost(ID, "RESEARCH_ROCE_NETHERITE_FORGING");
+    public static final ResourceCost RESEARCH_ROCE_MAGIC_FIRE = new ResourceCost(ID, "RESEARCH_ROCE_MAGIC_FIRE");
     public static final ResourceCost RESEARCH_ROCE_IMBUED_GUNPOWDER = new ResourceCost(ID, "RESEARCH_ROCE_IMBUED_GUNPOWDER");
     public static final ResourceCost RESEARCH_ROCE_PLATING = new ResourceCost(ID, "RESEARCH_ROCE_PLATING");
     public static final ResourceCost RESEARCH_ROCE_BLADES = new ResourceCost(ID, "RESEARCH_ROCE_BLADES");
@@ -558,6 +560,8 @@ public class ResourceCosts {
         RESEARCH_ROCE_RAPID_TRAINING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_RAPID_TRAINING);
         RESEARCH_ROCE_GUNPOWDER.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_GUNPOWDER);
         RESEARCH_ROCE_PRESSURE_GAUGE.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_PRESSURE_GAUGE);
+        RESEARCH_ROCE_NETHERITE_FORGING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_NETHERITE_FORGING);
+        RESEARCH_ROCE_MAGIC_FIRE.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_MAGIC_FIRE);
         RESEARCH_ROCE_IMBUED_GUNPOWDER.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_IMBUED_GUNPOWDER);
         RESEARCH_ROCE_PLATING.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_PLATING);
         RESEARCH_ROCE_BLADES.bakeValues(ReignOfNetherCommonConfigs.ResearchCosts.RESEARCH_ROCE_BLADES);

@@ -459,7 +459,7 @@ public class RoceContentTest {
         if (!menu.containsAll(List.of("CRYPT", "HORDE_WITCH_HUT"))) problems.add("Horde menu misses Crypt / Witch Hut");
         if (!prods("piglins", "BasaltSprings").contains("PIGLIN_DOCTOR")) problems.add("Basalt Springs misses Piglin Doctor");
         if (!prods("monsters", "BlightForge").contains("RESEARCH_ROCE_PLAGUE_CLOUD")) problems.add("Blight Forge misses Plague Cloud");
-        if (!prods("piglins", "Bastion").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK"))) problems.add("Bastion misses Gilded Tusker / Lava Tank");
+        if (!prods("piglins", "Bastion").containsAll(List.of("GILDED_TUSKER", "LAVA_TANK", "RESEARCH_ROCE_NETHERITE_FORGING", "RESEARCH_ROCE_MAGIC_FIRE"))) problems.add("Bastion misses Gilded Tusker / Lava Tank / Netherite Forging / Magic Fire");
         if (prods("piglins", "PortalMilitary").contains("GILDED_TUSKER") || prods("piglins", "PortalMilitary").contains("LAVA_TANK")) problems.add("Portal Military still trains the siege weapons");
         if (!prods("piglins", "HoglinStables").contains("PIGLIN_TARKAN")) problems.add("Nether Stable misses Piglin Tarkan");
         JsonObject lang = lang();

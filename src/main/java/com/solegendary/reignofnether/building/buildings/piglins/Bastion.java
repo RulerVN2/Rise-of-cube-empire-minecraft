@@ -53,6 +53,8 @@ public class Bastion extends ProductionBuilding implements GarrisonableBuildingA
         this.productions.add(ProductionItems.RESEARCH_CLEAVING_FLAILS, Keybindings.abilitySlot3);
         this.productions.add(ProductionItems.GILDED_TUSKER, Keybindings.abilitySlot4);   // ROCE: the Nether siege weapons are built at the Bastion
         this.productions.add(ProductionItems.LAVA_TANK, Keybindings.abilitySlot5);
+        this.productions.add(ProductionItems.RESEARCH_ROCE_NETHERITE_FORGING, Keybindings.abilitySlot6);   // melee damage and armour
+        this.productions.add(ProductionItems.RESEARCH_ROCE_MAGIC_FIRE, Keybindings.abilitySlot7);   // ranged units burn what they hit
 
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
     }

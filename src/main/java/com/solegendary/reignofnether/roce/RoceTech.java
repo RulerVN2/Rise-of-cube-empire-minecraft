@@ -137,6 +137,13 @@ public final class RoceTech {
             b.add(new Bonus("bone_arrowheads_dmg", dmg, 0.5, ADD));
             b.add(new Bonus("bone_arrowheads_range", range, 2, ADD));
         }
+        // Nether (Bastion)
+        if ((e instanceof com.solegendary.reignofnether.unit.units.piglins.BruteUnit || e instanceof com.solegendary.reignofnether.unit.units.piglins.MarauderUnit || e instanceof com.solegendary.reignofnether.unit.units.piglins.HoglinUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanUnit || e instanceof com.solegendary.reignofnether.unit.units.piglins.WitherSkeletonUnit) && has(u, ProductionItems.RESEARCH_ROCE_NETHERITE_FORGING)) {
+            b.add(new Bonus("netherite_forging_dmg", dmg, 1, ADD));
+            b.add(new Bonus("netherite_forging_armor", Attributes.ARMOR, 2, ADD));
+        }
+        if (e instanceof com.solegendary.reignofnether.unit.units.piglins.BlazeUnit && has(u, ProductionItems.RESEARCH_ROCE_MAGIC_FIRE)) b.add(new Bonus("magic_fire", dmg, 1, ADD));   // its fireballs burn already
         // Illager
         if (isMelee(e) && has(u, ProductionItems.RESEARCH_ROCE_HONED_AXES)) b.add(new Bonus("honed_axes", dmg, 1, ADD));
         if (isInfantry(e) && has(u, ProductionItems.RESEARCH_ROCE_HIDE_ARMOR)) b.add(new Bonus("hide_armor", Attributes.ARMOR, 2, ADD));
@@ -157,7 +164,7 @@ public final class RoceTech {
     private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "imbued_gunpowder", "pressure_gauge", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
             "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
             "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs",
-            "fungus_feed", "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
+            "fungus_feed", "netherite_forging_dmg", "netherite_forging_armor", "magic_fire", "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
 
     /** adds the modifiers the unit should have and removes the ones it should not (research lost, e.g. a reset) */
     public static void syncBonuses(LivingEntity e) {
@@ -274,6 +281,7 @@ public final class RoceTech {
 
     // ------------------------------------------------------------------ combat events
 
+    public static final int MAGIC_FIRE_SECONDS = 3;
     private static final String BREACHED = "roce_breached_until";
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -283,6 +291,11 @@ public final class RoceTech {
         long now = target.level().getGameTime();
         if (target.getPersistentData().getLong(BREACHED) > now) evt.setAmount(evt.getAmount() * 1.2f);
         Entity src = evt.getSource().getEntity();
+        // Magic Fire (Nether): spears, fireballs and siege shells set enemies on fire
+        if ((src instanceof com.solegendary.reignofnether.unit.units.piglins.HeadhunterUnit || src instanceof com.solegendary.reignofnether.unit.units.piglins.GhastUnit || src instanceof com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit)
+                && has((Unit) src, ProductionItems.RESEARCH_ROCE_MAGIC_FIRE)
+                && UnitServerEvents.getUnitToEntityRelationship((Unit) src, target) != com.solegendary.reignofnether.unit.Relationship.FRIENDLY)
+            target.setSecondsOnFire(MAGIC_FIRE_SECONDS);
         boolean melee = src != null && src == evt.getSource().getDirectEntity();
         if (!(src instanceof Unit u) || !melee) return;
         // Breaching (Villager): melee hits weaken the target's armour: it takes 20% more damage for 5 s

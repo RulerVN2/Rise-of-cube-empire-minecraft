@@ -459,6 +459,60 @@ public class RoceGameTests {
         });
     }
 
+    /** Nether techs of the Bastion: Netherite Forging gives melee units +1 damage and +2 armour; with Magic Fire a Headhunter's trident, a Ghast's and a Gilded Tusker's shot burn the enemy, not an ally. */
+    @GameTest(template = "empty", batch = "roce_nether_tech", timeoutTicks = 300)
+    public static void netherTechsForgeAndBurn(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> melee = java.util.List.of(EntityRegistrar.BRUTE_UNIT.get(), EntityRegistrar.MARAUDER_UNIT.get(),
+                EntityRegistrar.HOGLIN_UNIT.get(), EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), EntityRegistrar.WITHER_SKELETON_UNIT.get(), EntityRegistrar.BLAZE_UNIT.get());
+        var units = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+        for (int i = 0; i < melee.size(); i++) {
+            var m = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(melee.get(i), lv, h.absolutePos(new BlockPos(2 + i * 3, 1, 20)), "forge_a");
+            m.setNoAi(true);
+            units.add(m);
+        }
+        var dmg = units.stream().map(m -> ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) m).getUnitAttackDamage()).toList();
+        var arm = units.stream().map(m -> m.getAttributeValue(armor)).toList();
+        java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = java.util.List.of(EntityRegistrar.HEADHUNTER_UNIT.get(), EntityRegistrar.GHAST_UNIT.get(), EntityRegistrar.GILDED_TUSKER_UNIT.get());
+        var plain = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        var burnt = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 1, 2)), "forge_a"));
+        ((net.minecraft.world.entity.Mob) ally).setNoAi(true);
+        for (int i = 0; i < 6; i++) {
+            var s = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(i % 3), lv, h.absolutePos(new BlockPos(2, 1, 2 + i * 3)), i < 3 ? "forge_plain" : "forge_a");
+            var t = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(9 + i % 3, 1, 2 + i * 3)), "forge_b"));
+            s.setNoAi(true); ((net.minecraft.world.entity.Mob) t).setNoAi(true);
+            (i < 3 ? plain : burnt).add(t);
+            // the hit itself, so that a miss or a Ghast's burning ground does not decide the test
+            h.runAfterDelay(20, () -> t.hurt(s.damageSources().mobProjectile(s, s), 5f));
+            if (i >= 3) h.runAfterDelay(20, () -> ally.hurt(s.damageSources().mobProjectile(s, s), 5f));
+        }
+        for (var r : java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_NETHERITE_FORGING, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ROCE_MAGIC_FIRE))
+            com.solegendary.reignofnether.research.ResearchServerEvents.addResearch("forge_a", r);
+        for (int i = 0; i < units.size(); i++) {
+            var m = units.get(i);
+            RoceTech.syncBonuses(m);
+            float now = ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) m).getUnitAttackDamage();
+            h.assertTrue(Math.abs(now - dmg.get(i) - 1f) < 0.01f, m.getType().toShortString() + " damage " + dmg.get(i) + " -> " + now);
+            double more = m.getAttributeValue(armor) - arm.get(i), want = i == 5 ? 0 : 2;
+            h.assertTrue(Math.abs(more - want) < 0.01, m.getType().toShortString() + " armour +" + more);
+        }
+        h.runAfterDelay(21, () -> {
+            for (int i = 0; i < 3; i++) {
+                h.assertTrue(plain.get(i).getHealth() < 600f && burnt.get(i).getHealth() < 600f, types.get(i).toShortString() + " did not hit");
+                h.assertTrue(!plain.get(i).isOnFire(), types.get(i).toShortString() + " burns without the research");
+                h.assertTrue(burnt.get(i).isOnFire(), types.get(i).toShortString() + " does not burn with Magic Fire");
+            }
+            h.assertTrue(!ally.isOnFire(), "an ally was set on fire");
+        });
+        h.runAfterDelay(120, () -> {
+            for (int i = 0; i < 3; i++) h.assertTrue(plain.get(i).getHealth() - burnt.get(i).getHealth() > 1.5f, types.get(i).toShortString() + " burn did " + (plain.get(i).getHealth() - burnt.get(i).getHealth()));
+            h.succeed();
+        });
+    }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {

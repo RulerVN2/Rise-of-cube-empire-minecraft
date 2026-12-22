@@ -250,6 +250,8 @@ public class ReignOfNetherCommonConfigs {
         ResearchCosts.RESEARCH_ROCE_RAPID_TRAINING.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_GUNPOWDER.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_PRESSURE_GAUGE.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_NETHERITE_FORGING.define(BUILDER);
+        ResearchCosts.RESEARCH_ROCE_MAGIC_FIRE.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_IMBUED_GUNPOWDER.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_PLATING.define(BUILDER);
         ResearchCosts.RESEARCH_ROCE_BLADES.define(BUILDER);
@@ -507,6 +509,8 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry RESEARCH_ROCE_PLATING = ResourceCostConfigEntry.Research(0,0,250, 80, ResourceCosts.RESEARCH_ROCE_PLATING, "Plating Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_GUNPOWDER = ResourceCostConfigEntry.Research(0,0,500, 120, ResourceCosts.RESEARCH_ROCE_GUNPOWDER, "Gunpowder Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_PRESSURE_GAUGE = ResourceCostConfigEntry.Research(0,250,250, 90, ResourceCosts.RESEARCH_ROCE_PRESSURE_GAUGE, "Pressure Gauge Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_NETHERITE_FORGING = ResourceCostConfigEntry.Research(0,200,300, 100, ResourceCosts.RESEARCH_ROCE_NETHERITE_FORGING, "Netherite Forging Research Config");
+        public static final ResourceCostConfigEntry RESEARCH_ROCE_MAGIC_FIRE = ResourceCostConfigEntry.Research(0,150,350, 110, ResourceCosts.RESEARCH_ROCE_MAGIC_FIRE, "Magic Fire Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_IMBUED_GUNPOWDER = ResourceCostConfigEntry.Research(0,200,400, 120, ResourceCosts.RESEARCH_ROCE_IMBUED_GUNPOWDER, "Imbued Gunpowder Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_RAPID_TRAINING = ResourceCostConfigEntry.Research(0,250,250, 80, ResourceCosts.RESEARCH_ROCE_RAPID_TRAINING, "Rapid Training Research Config");
         public static final ResourceCostConfigEntry RESEARCH_ROCE_SIEGE_ORDNANCE = ResourceCostConfigEntry.Research(0,500,500, 120, ResourceCosts.RESEARCH_ROCE_SIEGE_ORDNANCE, "Siege Ordnance Research Config");
