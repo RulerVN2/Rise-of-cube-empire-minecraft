@@ -5126,3 +5126,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sát thương mỗi đòn 6 → 8 (DPS 3 → 4, nhịp đánh 0,5 giữ nguyên); đòn vào công trình cũng tăng theo. Giá (90 lương thực, 25 gỗ), máu 50 và dân số 2 giữ nguyên.
 - So sánh: Swordman (Villager) đo được 10 mỗi đòn (DPS 5); Vindicator (Illager) 6 mỗi đòn (DPS 3).
 - Kiểm: Build và GameTest (dòng ROCEMELEE Raider phải ghi dmg=8.0). Chưa chơi thử trong game.
+
+## ron-core — Vindicator (Illager): sát thương 6 → 7, dân số 3 → 2
+- Theo yêu cầu chủ dự án, vì sau khi Raider lên 8 sát thương thì Vindicator lép vế (đắt hơn, tốn dân số hơn, đánh yếu hơn). DPS 3 → 3,5. Giá 160 lương thực, máu 65, 32 giây giữ nguyên.
+- Dân số nằm trong file config (`reignofnether-common-*.toml`): file đã tạo trước đó giữ giá trị cũ (3) cho tới khi sửa dòng dân số của Vindicator hoặc xóa file để tạo lại.
+- Kiểm: Build và GameTest (dòng ROCEMELEE Vindicator phải ghi dmg=7.0). Chưa chơi thử trong game.
