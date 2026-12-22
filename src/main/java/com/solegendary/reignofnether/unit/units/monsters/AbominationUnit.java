@@ -25,9 +25,9 @@ import java.util.List;
 /** ROCE (The Horde, Stronghold): Abomination, the faction's heavy tank. Model by the project owner. RoN Zombie logic: slow, a very large pool of health.
  *  Every third blow is a Double Chop: the cleaver of the arm on its back also strikes the target and up to two more enemies beside it for {@link #CHOP_SHARE} of the damage. */
 public class AbominationUnit extends ZombieUnit {
-    final static public float attackDamage = 10f;
+    final static public float attackDamage = 8f;
     final static public float attacksPerSecond = 0.5f;
-    final static public float maxHealth = 260f;
+    final static public float maxHealth = 250f;
     final static public float armorValue = 4f;
     final static public float movementSpeed = 0.21f;
     final static public float attackRange = 2;

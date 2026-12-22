@@ -690,16 +690,17 @@ public class RoceGameTests {
     public static void huskResearchKeepsTheHordeHeavies(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
-        var brute = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 1, 5)), "abo_husk");
-        var abo = UnitServerEvents.spawnMob(EntityRegistrar.ABOMINATION_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 1, 5)), "abo_husk");
-        var zombie = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, 5)), "abo_husk");
+        UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 1, 5)), "abo_husk");
+        UnitServerEvents.spawnMob(EntityRegistrar.ABOMINATION_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 1, 5)), "abo_husk");
+        UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, 5)), "abo_husk");
         h.runAfterDelay(5, () -> {
             var pp = new com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement(com.solegendary.reignofnether.building.Buildings.LABORATORY, lv, h.absolutePos(new BlockPos(2, 1, 2)), net.minecraft.world.level.block.Rotation.NONE, "abo_husk", new java.util.ArrayList<>(), false);
             com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_HUSKS.onComplete.accept(lv, pp);
         });
         h.runAfterDelay(20, () -> {
-            h.assertTrue(brute.isAlive() && !brute.isRemoved() && abo.isAlive() && !abo.isRemoved(), "a heavy unit was turned into a Husk");
-            h.assertTrue(zombie.isRemoved(), "the Zombie was not turned into a Husk");
+            // the old unit itself is only removed once the client has answered, so the new Husks are counted
+            long husks = UnitServerEvents.getAllUnits().stream().filter(e -> e.getType() == EntityRegistrar.HUSK_UNIT.get() && ((com.solegendary.reignofnether.unit.interfaces.Unit) e).getOwnerName().equals("abo_husk")).count();
+            h.assertTrue(husks == 1, husks + " Husks after the research, expected 1 (from the Zombie only)");
             h.succeed();
         });
     }
@@ -756,7 +757,7 @@ public class RoceGameTests {
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void weaponsAddNoHiddenDamage(GameTestHelper h) {
         var allowed = java.util.Map.of("nordic_troops_unit", 3.0);   // melee 9, javelin 6
-        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 7.0, "abomination_unit", 10.0, "piglin_doctor_unit", 2.0);
+        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 7.0, "abomination_unit", 8.0, "piglin_doctor_unit", 2.0);
         var bad = new java.util.ArrayList<String>();
         int checked = 0, exact = 0;
         for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES) {
