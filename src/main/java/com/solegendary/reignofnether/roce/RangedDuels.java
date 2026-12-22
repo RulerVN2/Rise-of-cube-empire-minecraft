@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 @GameTestHolder("rocebalance")
 @PrefixGameTestTemplate(false)
 public class RangedDuels {
-    private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 48, WIDTH = 24, MAX_TICKS = 1800;
+    private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 64, WIDTH = 24, MAX_TICKS = 1800;
 
     private record Kind(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, boolean front, boolean oldMusket) {}
     private record Army(String name, Kind... kinds) {}
