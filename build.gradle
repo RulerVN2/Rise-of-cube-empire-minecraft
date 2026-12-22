@@ -75,7 +75,7 @@ minecraft {
 
         gameTestServer {
             workingDirectory project.file('run')
-            property 'forge.enabledGameTestNamespaces', 'reignofnether'
+            property 'forge.enabledGameTestNamespaces', (project.findProperty('gameTests') ?: 'reignofnether').toString()
             args '--nogui'
             mods {
                 reignofnether {
