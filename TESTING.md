@@ -5261,5 +5261,5 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Castle Flag đổi tên thành Captain's Banner, nằm ở Woodland Mansion (phím T). Giá giữ nguyên: 200 lương thực, 150 gỗ, 150 vàng, 90 giây. Castle không còn nghiên cứu này và nút Promotion.
 - Nghiên cứu xong thì nút Promotion hiện ở mọi Woodland Mansion: phong một Pillager, Vindicator hoặc Evoker trong tầm 20 ô làm Captain, tăng tốc quân mình trong 10 ô. Mỗi Mansion một Captain, hồi 120 giây. Bỏ Militia khỏi danh sách vì đó là lính Villager.
 - Sửa lỗi kèm theo: ở Castle, nghiên cứu xong không mở được gì, vì mã đi tìm len trắng, đỏ hoặc xám nhạt mà mẫu Castle của mod chỉ có len xanh. Giờ xét theo công nghệ của người chơi, không sửa mẫu nhà.
-- Test mới `mansionPromotesOneCaptain`.
+- Test mới `mansionPromotesOneCaptain`. GameTest 2/2 "All 84 required tests passed".
 - Cần xem trong game: nút nghiên cứu và nút Promotion ở Mansion, cờ trên đầu Captain, độ rộng chú thích.
