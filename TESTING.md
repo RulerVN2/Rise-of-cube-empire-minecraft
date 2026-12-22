@@ -5152,3 +5152,14 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Pillager (Illager) thua Skeleton 0/6, Headhunter 1/6. Rocket Soldier (Villager) và Blaze (Nether) thua mọi đối thủ đã thử. Acid Thrower (The Horde) và Mounted Crossbowman (Illager) mạnh nhất nhóm tầm xa.
 - Cùng số tài nguyên, gần như mọi lính tầm xa đứng một mình đều thua lính cận chiến khi không ai điều khiển.
 - Chưa đổi chỉ số nào theo kết quả này.
+
+## ron-core — Hai công nghệ Musketeer, chỉnh Musketeer / Pillager, sửa đạn Rocket Soldier
+- Musketeer (Villager): sát thương 8 → 7. Hai công nghệ mới, icon do chủ dự án vẽ (`textures/icons/research/`):
+  - Pressure Gauge, ở War Workshop (phím U): tầm bắn +4 (16 → 20). Giá 250 gỗ, 250 vàng, 90 giây.
+  - Imbued Gunpowder, ở Blacksmith (phím I): sát thương +1,5. Giá 200 gỗ, 400 vàng, 120 giây. Nút ẩn cho tới khi xong Gunpowder, rồi thay đúng chỗ nút Gunpowder (`RoceResearch.requires` giờ ẩn nút thay vì chỉ khóa; chưa công nghệ nào khác dùng). Đủ Gunpowder + Imbued: 7 → 9.
+- Pillager (Illager): sát thương 6 → 7; bắn công trình khi cưỡi cũng tăng theo.
+- Rocket Soldier (Villager), nguyên nhân bắn yếu: (1) đạn chỉ gây sát thương nổ bán kính 1 (4–5), bỏ qua chỉ số sát thương và cả công nghệ Gunpowder; (2) ngắm vào chỗ mục tiêu đang đứng nên trượt lính đang chạy. Sửa: trúng trực tiếp gây đúng sát thương của lính (không cộng thêm nổ vào cùng mục tiêu), và bắn đón đầu. Với 9 sát thương thì thành quá mạnh (thắng Musketeer còn 70% máu) nên hạ xuống 6. Sát thương lên công trình (7,5) không đổi.
+- Test mới: `musketeerTechsRaiseDamageAndRange`, `rocketDirectHitDealsAttackDamage`. GameTest 2/2 "All 77 required tests passed".
+- Giả lập (3 lượt, 1320 trận, phần máu còn lại): Musketeer thắng Pillager 36% (trước 53%), Skeleton 24% (trước 46%), Headhunter 49% (trước 57%); đủ công nghệ thì 54% / 51% / 65%. Pillager thắng Headhunter 6/6 (trước 1/6), vẫn thua Skeleton. Rocket Soldier thắng bốn lính tầm xa đầu trận, vẫn thua mọi lính cận chiến đã thử.
+- Phát hiện: Swordman (Villager) thắng Vindicator, Raider, Zombie, Brute 24/24 trận cùng giá, còn 50–65% máu; đây là lý do chính các đội có Swordman luôn thắng. Chưa chỉnh.
+- Cần xem trong game: hai icon, vị trí nút, đạn Rocket Soldier đón đầu.
