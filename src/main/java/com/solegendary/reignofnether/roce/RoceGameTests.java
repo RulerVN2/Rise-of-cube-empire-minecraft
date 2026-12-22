@@ -83,6 +83,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_found") public static void clearAfterBatch46(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_hud_damage") public static void clearAfterBatch47(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_min_range") public static void clearAfterBatch48(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_abomination") public static void clearAfterBatch50(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_nether_tech") public static void clearAfterBatch49(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -649,6 +650,60 @@ public class RoceGameTests {
         h.succeed();
     }
 
+    /** Abomination (The Horde, Stronghold): blows 1 and 2 hurt only the target; the third is a Double Chop that also hits the target again and two of its neighbours for 60%, never the Horde's own units. */
+    @GameTest(template = "empty", batch = "roce_abomination", timeoutTicks = 500)
+    public static void abominationDoubleChopsEveryThirdBlow(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var abo = (com.solegendary.reignofnether.unit.units.monsters.AbominationUnit) UnitServerEvents.spawnMob(EntityRegistrar.ABOMINATION_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 1, 12)), "abo_a");
+        abo.setNoAi(true);
+        var foes = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int[] at : new int[][]{{10, 12}, {11, 12}, {11, 13}, {11, 11}, {10, 13}}) {   // the first one is the target
+            var f = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(at[0], 1, at[1])), "abo_b"));
+            ((net.minecraft.world.entity.Mob) f).setNoAi(true);
+            foes.add(f);
+        }
+        var friend = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 1, 11)), "abo_a"));
+        ((net.minecraft.world.entity.Mob) friend).setNoAi(true);
+        float[] lost = new float[3];
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            h.runAfterDelay(20 + 30 * i, () -> {
+                float before = foes.get(0).getHealth();
+                abo.doHurtTarget(foes.get(0));
+                lost[n] = before - foes.get(0).getHealth();
+                h.assertTrue(abo.isDoubleChopping() == (n == 2), "blow " + (n + 1) + " double chop = " + abo.isDoubleChopping());
+                long hurt = foes.stream().skip(1).filter(f -> f.getHealth() < 600f).count();
+                h.assertTrue(hurt == (n == 2 ? 2 : 0), hurt + " neighbours hurt by blow " + (n + 1));
+            });
+        }
+        h.runAfterDelay(130, () -> {
+            h.assertTrue(lost[0] > 1f && Math.abs(lost[2] - lost[0] * 1.6f) < 0.1f, "target lost " + java.util.Arrays.toString(lost));
+            h.assertTrue(friend.getHealth() >= 600f, "it hurt its own side");
+            h.assertTrue(!abo.isDoubleChopping(), "the double chop never ends");
+            h.succeed();
+        });
+    }
+
+    /** the Husk and Drowned researches turn the player's Zombies, but not a Chainhook Brute or an Abomination (they share the Zombie's code and were turned too) */
+    @GameTest(template = "empty", batch = "roce_abomination", timeoutTicks = 100)
+    public static void huskResearchKeepsTheHordeHeavies(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var brute = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 1, 5)), "abo_husk");
+        var abo = UnitServerEvents.spawnMob(EntityRegistrar.ABOMINATION_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 1, 5)), "abo_husk");
+        var zombie = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(13, 1, 5)), "abo_husk");
+        h.runAfterDelay(5, () -> {
+            var pp = new com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement(com.solegendary.reignofnether.building.Buildings.LABORATORY, lv, h.absolutePos(new BlockPos(2, 1, 2)), net.minecraft.world.level.block.Rotation.NONE, "abo_husk", new java.util.ArrayList<>(), false);
+            com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_HUSKS.onComplete.accept(lv, pp);
+        });
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(brute.isAlive() && !brute.isRemoved() && abo.isAlive() && !abo.isRemoved(), "a heavy unit was turned into a Husk");
+            h.assertTrue(zombie.isRemoved(), "the Zombie was not turned into a Husk");
+            h.succeed();
+        });
+    }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {
@@ -701,7 +756,7 @@ public class RoceGameTests {
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void weaponsAddNoHiddenDamage(GameTestHelper h) {
         var allowed = java.util.Map.of("nordic_troops_unit", 3.0);   // melee 9, javelin 6
-        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 7.0, "piglin_doctor_unit", 2.0);
+        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 7.0, "abomination_unit", 10.0, "piglin_doctor_unit", 2.0);
         var bad = new java.util.ArrayList<String>();
         int checked = 0, exact = 0;
         for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES) {
@@ -785,7 +840,7 @@ public class RoceGameTests {
         var lv = h.getLevel();
         var horde = java.util.List.of(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), EntityRegistrar.CAVE_SPIDER_UNIT.get(),
                 EntityRegistrar.BONECRACK_CRAWLER_UNIT.get(), EntityRegistrar.FLITTERMASS_SWARM_UNIT.get(), EntityRegistrar.CORPSE_WAGON_UNIT.get(),
-                EntityRegistrar.PHANTOM_UNIT.get());
+                EntityRegistrar.PHANTOM_UNIT.get(), EntityRegistrar.ABOMINATION_UNIT.get());
         var nether = java.util.List.of(EntityRegistrar.GILDED_TUSKER_UNIT.get(), EntityRegistrar.LAVA_TANK_UNIT.get());
         java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
         int x = 2;

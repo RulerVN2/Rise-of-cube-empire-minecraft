@@ -24,7 +24,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -197,6 +197,16 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
                 overlayTime = Math.min(GUARD_UP, (ageInTicks - up) / 20.0F);
                 overlayBones = attacking ? SHIELD_BONES : GUARD_BONES;
             } else SHIELD_START.remove(e);
+        } else if (kind == Kind.HEAVY) {         // Chainhook Brute, Abomination: one full-body clip at a time, attack before walk / idle
+            // the damage falls when the blow starts, so the clip starts with the weapon already raised (its impact is then about 0.35 s away)
+            boolean twice = e instanceof com.solegendary.reignofnether.unit.units.monsters.AbominationUnit a && a.isDoubleChopping();
+            String blow = twice ? "double_chop" : "attack";
+            float from = twice ? 0.45F : clips.containsKey("double_chop") ? 0.4F : 0.3F, ticks = (len(blow) - from) * 20.0F;
+            Float st = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= ticks || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            if (st != null && ageInTicks >= st && ageInTicks - st < ticks) play(blow, from + (ageInTicks - st) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 9.4F * len("walk"));
+            else play("idle", ageInTicks / 20.0F);
         } else if (kind == Kind.ACID) {          // Acid Thrower: "fire" runs once from the throw (30 ticks), "travel" while driving
             float atkLen = len("fire");
             Float st = ATTACK_START.get(e);

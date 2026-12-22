@@ -11,26 +11,34 @@ import net.minecraft.world.entity.Mob;
 /** ROCE: a {@link RoceBbRenderer} with one texture per player colour (textures/entities/roce/&lt;name&gt;/&lt;colour&gt;.png). The art has nine colours; the other player colours use the nearest one. */
 public class RoceTeamBbRenderer<T extends Mob> extends RoceBbRenderer<T> {
     private final String folder;
+    /** the art's own colour: used for units without a player */
+    private final String own;
 
     public RoceTeamBbRenderer(EntityRendererProvider.Context ctx, RoceBbModel<T> model, String name, float scale, float shadow, boolean tipOnDeath) {
-        super(ctx, model, name, scale, shadow, tipOnDeath);
-        this.folder = "textures/entities/roce/" + name + "/";
+        this(ctx, model, name, scale, shadow, tipOnDeath, "blue");
     }
 
-    private static String nearest(String playerColor) {
+    /** art whose own colour is purple also has a purple.png for purple and magenta players */
+    public RoceTeamBbRenderer(EntityRendererProvider.Context ctx, RoceBbModel<T> model, String name, float scale, float shadow, boolean tipOnDeath, String own) {
+        super(ctx, model, name, scale, shadow, tipOnDeath);
+        this.folder = "textures/entities/roce/" + name + "/";
+        this.own = own;
+    }
+
+    private String nearest(String playerColor) {
         return switch (playerColor) {
             case "red", "cyan", "yellow", "orange", "pink", "green", "brown", "gray" -> playerColor;
             case "light_blue" -> "cyan";
             case "lime" -> "green";
-            case "purple", "magenta" -> "pink";
+            case "purple", "magenta" -> own.equals("purple") ? "purple" : "pink";
             case "light_gray", "black" -> "gray";
-            default -> "blue";   // blue, and units without a player
+            default -> "blue";
         };
     }
 
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        String color = "blue";
+        String color = own;
         if (entity instanceof Unit unit) {
             int id = PlayerColors.getPlayerColorId(unit.getOwnerName());
             if (id >= 0 && id < PlayerColors.colors.length) color = nearest(PlayerColors.colors[id].name);

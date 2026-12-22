@@ -52,6 +52,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.PIGLIN_DOCTOR.define(BUILDER);
         UnitCosts.FLITTERMASS_SWARM.define(BUILDER);
         UnitCosts.BONECRACK_CRAWLER.define(BUILDER);
+        UnitCosts.ABOMINATION.define(BUILDER);
         UnitCosts.CAVE_SPIDER.define(BUILDER);
         UnitCosts.ZOMBIE_BRUTE.define(BUILDER);
         UnitCosts.WAR_BEAR.define(BUILDER);
@@ -352,6 +353,8 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry ZOMBIE_BRUTE = ResourceCostConfigEntry.Unit(105,35,0,33,3, ResourceCosts.ZOMBIE_BRUTE, "Zombie Brute Config");
         public static final ResourceCostConfigEntry CAVE_SPIDER = ResourceCostConfigEntry.Unit(40,10,0,18,2, ResourceCosts.CAVE_SPIDER, "Cave Spider Config");
         public static final ResourceCostConfigEntry BONECRACK_CRAWLER = ResourceCostConfigEntry.Unit(105,0,45,33,3, ResourceCosts.BONECRACK_CRAWLER, "Bonecrack Crawler Config");
+        // Abomination (The Horde, Stronghold): the heavy tank, priced like a War Bear without its limit of 5
+        public static final ResourceCostConfigEntry ABOMINATION = ResourceCostConfigEntry.Unit(280,60,120,60,6, ResourceCosts.ABOMINATION, "Abomination Config");
         public static final ResourceCostConfigEntry FLITTERMASS_SWARM = ResourceCostConfigEntry.Unit(55,100,0,36,4, ResourceCosts.FLITTERMASS_SWARM, "Flittermass Swarm Config");
         public static final ResourceCostConfigEntry ACID_THROWER = ResourceCostConfigEntry.Unit(55,0,70,28,2, ResourceCosts.ACID_THROWER, "Acid Thrower Config");
         public static final ResourceCostConfigEntry PIGLIN_DOCTOR = ResourceCostConfigEntry.Unit(65,0,75,30,2, ResourceCosts.PIGLIN_DOCTOR, "Piglin Doctor Config");

@@ -99,13 +99,16 @@ def main():
     assert len(set(names)) == len(names), "duplicate bone names: " + str([n for n in names if names.count(n) > 1])
     anims = {}
     byuuid = {g["uuid"]: g["name"] for g in d["groups"]}
+    # Blockbench 4.x subtracts the x and y rotation and the x position of a keyframe from the bone (bone rotations are added); files of format 5.0 are stored the plain way.
+    old = int(str(d.get("meta", {}).get("format_version", "5.0")).split(".")[0]) < 5
+    SIGN = {"rotation": (-1, -1, 1), "position": (-1, 1, 1)} if old else {}
     for a in d.get("animations", []):
         tracks = {}
         for key, an in a["animators"].items():
             bn = an.get("name") or byuuid.get(key)
             for kf in an.get("keyframes", []):
                 dp = kf["data_points"][0]
-                tracks.setdefault(bn, {}).setdefault(kf["channel"], []).append([r3(kf["time"]), r3(num(dp.get("x"))), r3(num(dp.get("y"))), r3(num(dp.get("z")))])
+                tracks.setdefault(bn, {}).setdefault(kf["channel"], []).append([r3(kf["time"])] + [r3(num(dp.get(ax)) * s) for ax, s in zip("xyz", SIGN.get(kf["channel"], (1, 1, 1)))])
         for t in tracks.values():
             for ch in t.values():
                 ch.sort(key=lambda k: k[0])

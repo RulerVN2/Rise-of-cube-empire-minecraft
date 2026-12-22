@@ -118,7 +118,7 @@ public class RoceContentTest {
             {"beast_pen", "Mounted Crossbowman", "Camel Rider", "Fire Arrows"},
             {"siege_camp", "Mounted Catapult", "Airship", "War Wagon"},
             {"war_camp", "Raider", "Vindicator", "Pillager"},
-            {"stronghold", "Bonecrack Crawler", "Flittermass Swarm"},
+            {"stronghold", "Bonecrack Crawler", "Flittermass Swarm", "Abomination"},
             {"graveyard", "Zombie", "Skeleton"},
             {"crypt", "Phantom", "Chainhook Brute"},
             {"barracks", "Swordman", "Musketeer", "Field Medic"},
@@ -218,6 +218,7 @@ public class RoceContentTest {
         want.put("RAIDER", new int[]{90, 25, 0});
         want.put("ZOMBIE_BRUTE", new int[]{105, 35, 0});
         want.put("CAVE_SPIDER", new int[]{40, 10, 0});
+        want.put("ABOMINATION", new int[]{280, 60, 120});
         want.put("BONECRACK_CRAWLER", new int[]{105, 0, 45});
         want.put("FLITTERMASS_SWARM", new int[]{55, 100, 0});
         want.put("PHANTOM", new int[]{20, 0, 30});
@@ -442,7 +443,7 @@ public class RoceContentTest {
     void hordeAndNetherNewUnitsAndBuildingsFromTheOldMod() throws IOException {
         String f = read(JAVA.resolve("faction/Factions.java"));
         List<String> problems = new ArrayList<>();
-        for (String u : new String[]{"ZOMBIE_BRUTE", "CAVE_SPIDER", "BONECRACK_CRAWLER", "FLITTERMASS_SWARM", "CORPSE_WAGON"})
+        for (String u : new String[]{"ZOMBIE_BRUTE", "CAVE_SPIDER", "BONECRACK_CRAWLER", "FLITTERMASS_SWARM", "ABOMINATION", "CORPSE_WAGON"})
             if (!f.contains("registerEntity(MONSTERS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Horde misses unit " + u);
         for (String u : new String[]{"GILDED_TUSKER", "LAVA_TANK", "PIGLIN_TARKAN"})
             if (!f.contains("registerEntity(PIGLINS, EntityRegistrar." + u + "_UNIT.get(), ProductionItems." + u + ")")) problems.add("Nether misses unit " + u);
@@ -460,7 +461,7 @@ public class RoceContentTest {
         for (String[] t : new String[][]{{"monsters/SpruceStockpile", "ROTWOOD_AXES"}, {"monsters/Mausoleum", "BONE_HOUSING"}, {"piglins/CentralPortal", "CHARRED_AXES"},
                 {"piglins/CentralPortal", "GILDED_PICKS"}, {"piglins/CentralPortal", "NETHER_HOUSING"}, {"piglins/HoglinStables", "FUNGUS_FEED"}})
             if (!read(JAVA.resolve("building/buildings/" + t[0] + ".java")).contains("RESEARCH_ROCE_" + t[1] + ",")) problems.add(t[0] + " misses " + t[1]);
-        if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM"))) problems.add("Stronghold misses Bonecrack / Flittermass");
+        if (!prods("monsters", "Stronghold").containsAll(List.of("BONECRACK_CRAWLER", "FLITTERMASS_SWARM", "ABOMINATION"))) problems.add("Stronghold misses Bonecrack / Flittermass / Abomination");
         if (!prods("monsters", "BlightForge").contains("CORPSE_WAGON")) problems.add("Blight Forge misses Corpse Wagon");
         if (!prods("monsters", "BlightForge").contains("ACID_THROWER")) problems.add("Blight Forge misses Acid Thrower");
         if (!prods("monsters", "BonePit").containsAll(List.of("RESEARCH_ROCE_SERRATED_BONES", "RESEARCH_ROCE_BONE_PLATING", "RESEARCH_ROCE_BONE_ARROWHEADS"))) problems.add("Bone Pit misses techs");
@@ -475,14 +476,22 @@ public class RoceContentTest {
         if (prods("piglins", "PortalMilitary").contains("GILDED_TUSKER") || prods("piglins", "PortalMilitary").contains("LAVA_TANK")) problems.add("Portal Military still trains the siege weapons");
         if (!prods("piglins", "HoglinStables").contains("PIGLIN_TARKAN")) problems.add("Nether Stable misses Piglin Tarkan");
         JsonObject lang = lang();
-        for (String id : new String[]{"zombie_brute", "cave_spider", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "piglin_tarkan", "lava_tank"})
+        for (String id : new String[]{"zombie_brute", "abomination", "cave_spider", "bonecrack_crawler", "flittermass_swarm", "corpse_wagon", "gilded_tusker", "piglin_tarkan", "lava_tank"})
             if (!lang.has("entity.reignofnether." + id + "_unit.tooltip1")) problems.add("no tooltip for " + id);
         for (String id : new String[]{"brew_station", "bone_pit", "blight_forge"})
             if (!lang.has("buildings.reignofnether." + id) || !lang.has("buildings.reignofnether." + id + ".tooltip1")) problems.add("no lang for building " + id);
-        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "piglin_tarkan", "lava_tank", "corpse_wagon", "chainhook_brute", "gyrodyne", "airship", "war_wagon", "acid_thrower", "piglin_doctor", "healing_ward", "scout_eye"}) {
+        for (String id : new String[]{"bonecrack_crawler", "flittermass_swarm", "gilded_tusker", "piglin_tarkan", "lava_tank", "corpse_wagon", "gyrodyne", "airship", "war_wagon", "acid_thrower", "piglin_doctor", "healing_ward", "scout_eye"}) {
             if (!Files.exists(RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json"))) problems.add("no model json " + id);
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/" + id + ".png"))) problems.add("no texture " + id);
         }
+        for (String id : new String[]{"chainhook_brute", "abomination"}) {      // both use the horde_heavies atlas, one texture per player colour
+            Path json = RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json");
+            if (!Files.exists(json)) { problems.add("no model json " + id); continue; }
+            var anims = com.google.gson.JsonParser.parseString(read(json)).getAsJsonObject().getAsJsonObject("anims").keySet();
+            if (!anims.containsAll(List.of("idle", "walk", "attack")) || id.equals("abomination") && !anims.contains("double_chop")) problems.add(id + " misses clips: " + anims);
+        }
+        for (String c : new String[]{"blue", "brown", "cyan", "gray", "green", "orange", "pink", "purple", "red", "yellow"})
+            if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/horde_heavies/" + c + ".png"))) problems.add("no horde_heavies texture " + c);
         for (Object[] sz : new Object[][]{{"roce_mill_horde", 5, 7, 9}, {"roce_siege_workshop_horde", 8, 9, 7}})
             for (String root : new String[]{"assets", "data"})
                 try (InputStream in = Files.newInputStream(RES.resolve(root + "/reignofnether/structures/" + sz[0] + ".nbt"))) {

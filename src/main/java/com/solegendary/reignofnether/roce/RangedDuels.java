@@ -132,7 +132,12 @@ public class RangedDuels {
         List<Army> mid = List.of(army("mid V", sword, 10, knight, 3, musk, 4), army("mid I", raider, 11, camel, 4, pill, 4), army("mid H", zbrute, 9, zombie, 9, stray, 9), army("mid N", brute, 7, tarkan, 3, head, 5, hoglin, 2));
         List<Army> siege = List.of(army("siege V", sword, 8, knight, 2, musk, 4, cannon, 2), army("siege I", raider, 9, camel, 3, pill, 4, catapult, 2), army("siege H", zbrute, 6, zombie, 9, stray, 8, wagon, 4), army("siege N", brute, 7, tarkan, 3, head, 5, tusker, 2));
         List<Army> late = List.of(army("late V", engine, 1, vanguard, 4, sword, 6, musk, 4, cannon, 2), army("late I", ravager, 1, bear, 1, nordic, 8, pill, 4, catapult, 3), army("late H", crawler, 4, zbrute, 9, stray, 8, acid, 5, wagon, 4), army("late N", wither, 4, marauder, 2, head, 4, tusker, 3, ghast, 1));
-        Kind blaze = k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE);
+        Kind blaze = k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE), abo = k("Abomination", EntityRegistrar.ABOMINATION_UNIT, ResourceCosts.ABOMINATION);
+        cross(all, List.of(army("Abomination ", abo, 4)), big);
+        cross(all, List.of(army("Abomination ", abo, 4)), List.of(army("War Bear ", bear, 4), army("Musketeer ", musk, 9), army("Swordman ", sword, 15), army("Vindicator ", vind, 12), army("Headhunter ", head, 12), army("Brute ", brute, 15)));
+        Army lateAbo = army("late H Abomination", abo, 3, zbrute, 3, stray, 8, acid, 5, wagon, 4);   // 3 of them for the 4 crawlers and 6 Chainhook Brutes of late H
+        cross(all, List.of(lateAbo), List.of(late.get(0), late.get(1), late.get(3)));
+        cross(all, List.of(tech(lateAbo, H)), List.of(tech(late.get(0), V), tech(late.get(1), I), tech(late.get(3), N)));
         Kind skv = k("Skeleton Vanguard", EntityRegistrar.SKELETON_VANGUARD_UNIT, ResourceCosts.SKELETON_VANGUARD);
         cross(all, List.of(solo(skv)), List.of(solo(musk), solo(pill), solo(head), solo(sword), solo(vind), solo(brute), solo(zombie), solo(zbrute)));
         cross(all, List.of(army("mid H Vanguard", skv, 3, zbrute, 5, zombie, 9, stray, 9)), List.of(mid.get(0), mid.get(1), mid.get(3)));
@@ -141,7 +146,6 @@ public class RangedDuels {
             rounds(all, st);
             rounds(all, List.of(tech(st.get(0), V), tech(st.get(1), I), tech(st.get(2), H), tech(st.get(3), N)));
         }
-        cross(all, List.of(army("late H Warden", warden, 2, zbrute, 9, stray, 8, acid, 5, wagon, 3)), List.of(late.get(0), late.get(1), late.get(3)));   // the Warden is not trainable: a "what if"
         return part(all);
     }
 

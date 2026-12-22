@@ -41,7 +41,7 @@ public class ResearchDrowned extends ProductionItem {
                 UnitServerEvents.convertAllToUnit(
                         placement.ownerName,
                     (ServerLevel) level,
-                    (LivingEntity entity) -> entity instanceof ZombieUnit zUnit &&
+                    (LivingEntity entity) -> entity instanceof ZombieUnit zUnit && entity.getType() == EntityRegistrar.ZOMBIE_UNIT.get() &&   // not the Chainhook Brute or Abomination
                             zUnit.getOwnerName().equals(placement.ownerName) &&
                             !zUnit.isSummoned(),
                     EntityRegistrar.DROWNED_UNIT.get()
