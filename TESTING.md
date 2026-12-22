@@ -5131,3 +5131,8 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Theo yêu cầu chủ dự án, vì sau khi Raider lên 8 sát thương thì Vindicator lép vế (đắt hơn, tốn dân số hơn, đánh yếu hơn). DPS 3 → 3,5. Giá 160 lương thực, máu 65, 32 giây giữ nguyên.
 - Dân số nằm trong file config (`reignofnether-common-*.toml`): file đã tạo trước đó giữ giá trị cũ (3) cho tới khi sửa dòng dân số của Vindicator hoặc xóa file để tạo lại.
 - Kiểm: Build và GameTest (dòng ROCEMELEE Vindicator phải ghi dmg=7.0). Chưa chơi thử trong game.
+
+## ron-core — Số phiên bản 0.1.0-beta.2
+- Chủ dự án chọn đây là bản beta chính thức tiếp theo; chủ dự án tự chơi thử trước, chưa phát hành. `build.gradle` và `ReignOfNether.VERSION_STRING` đổi từ `0.1.0-beta.1` sang `0.1.0-beta.2`; jar là `riseofcubicempire-0.1.0-beta.2.jar`.
+- Tên file config có kèm số phiên bản nên game tạo file mới với giá và dân số mới (ví dụ Vindicator 2 dân số); chỉnh sửa trong file beta.1 không được chuyển sang. Máy khách và server phải cùng số phiên bản mới vào được nhau.
+- Cần chơi thử: dòng phiên bản ở màn hình chính, Steam Vanguard, Steam Tank, Knight ra sớm từ Stable, Raider cần Forge Tent, Vindicator 7 sát thương và 2 dân số.

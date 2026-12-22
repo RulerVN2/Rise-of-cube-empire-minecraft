@@ -22,7 +22,7 @@ Tài liệu này dùng chung cho chủ dự án và người test. Cập nhật 
 
 ## 3. Chưa ai xác nhận trong game (cần người chơi xem)
 Các thay đổi này đã qua CI nhưng chưa có ai nhìn thấy trong game:
-- Logo mới trên màn hình chính và trong danh sách mod; dòng phiên bản `0.1.0-beta.1`.
+- Logo mới trên màn hình chính và trong danh sách mod; dòng phiên bản `0.1.0-beta.2`.
 - Lính vào và ra khỏi công trình: Outpost (Illager), Guard Tower (Villager), Bastion (Nether).
 - Model Lava Tank (Nether): bánh quay khi chạy, nòng giật khi bắn, không chìm đất, cỡ hiển thị.
 - Model mới của Bonecrack Crawler và Flittermass Swarm (The Horde): chân bước, hàm cắn, đàn dơi, cỡ so với hitbox.
@@ -40,7 +40,7 @@ Các thay đổi này đã qua CI nhưng chưa có ai nhìn thấy trong game:
 
 ## 5. Mẫu báo lỗi cho người test
 Ghi đủ các dòng sau (ảnh và file `latest.log` rất hữu ích):
-- Phiên bản mod (`0.1.0-beta.1`), phiên bản Forge, các mod khác đang cài.
+- Phiên bản mod (`0.1.0-beta.2`), phiên bản Forge, các mod khác đang cài.
 - Phe nào, đơn vị hoặc công trình nào (dùng tên trong game).
 - Làm gì thì xảy ra, mong đợi gì, thực tế ra sao.
 - Có lặp lại được không, lặp lại bằng cách nào.
