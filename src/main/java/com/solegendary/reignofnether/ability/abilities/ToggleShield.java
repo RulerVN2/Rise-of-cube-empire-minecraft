@@ -2,21 +2,17 @@ package com.solegendary.reignofnether.ability.abilities;
 
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.Ability;
-import com.solegendary.reignofnether.building.production.ProductionItems;
 import com.solegendary.reignofnether.hud.buttons.AbilityButton;
 import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.keybinds.Keybinding;
-import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
-import com.solegendary.reignofnether.unit.units.piglins.BruteUnit;
+import com.solegendary.reignofnether.unit.interfaces.ShieldStanceUnit;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -43,21 +39,20 @@ public class ToggleShield extends Ability {
     }
 
     private final static Predicate<LivingEntity> TOGGLE_CHECK = le ->
-            HudClientEvents.hudSelectedEntity instanceof BruteUnit hudUnit &&
-            le instanceof BruteUnit unit &&
+            HudClientEvents.hudSelectedEntity instanceof ShieldStanceUnit hudUnit &&
+            le instanceof ShieldStanceUnit unit &&
             hudUnit.isHoldingUpShield() == unit.isHoldingUpShield();
 
     @Override
     public AbilityButton getButton(Keybinding hotkey, Unit unit) {
-        if (!(unit instanceof BruteUnit bruteUnit))
+        if (!(unit instanceof ShieldStanceUnit shieldUnit))
             return null;
         return new AbilityButton(
                 "Shield Stance",
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/items/shield.png"),
                 hotkey,
-                bruteUnit::isHoldingUpShield,
-                () -> !ResearchClient.hasResearch(ProductionItems.RESEARCH_BRUTE_SHIELDS) ||
-                        bruteUnit.getItemBySlot(EquipmentSlot.OFFHAND).getItem() != Items.SHIELD,
+                shieldUnit::isHoldingUpShield,
+                () -> !shieldUnit.canUseShieldStance(),
                 () -> true,
                 () -> sendUnitCommand(UnitAction.TOGGLE_SHIELD_RAISE, TOGGLE_CHECK),
                 null,
@@ -75,10 +70,10 @@ public class ToggleShield extends Ability {
 
     @Override
     public void use(Level level, Unit unitUsing, BlockPos targetBp) {
-        if (!(unitUsing instanceof BruteUnit bruteUnit))
+        if (!(unitUsing instanceof ShieldStanceUnit shieldUnit))
             return;
-        bruteUnit.toggleShield();
-        bruteUnit.updateAbilityButtons();
+        shieldUnit.toggleShield();
+        unitUsing.updateAbilityButtons();
     }
 
     @Override

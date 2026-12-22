@@ -122,6 +122,8 @@ public class MeleeAttackBuildingGoal extends MoveToTargetBlockGoal {
         if (unit instanceof MarauderUnit marauderUnit) {
             marauderUnit.decrementAttacks();
         }
+        if (unit instanceof com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit vanguard)
+            vanguard.onBlowLanded();
 
         if (mob instanceof Slime slime && slime.onGround())
             slime.jumpFromGround();

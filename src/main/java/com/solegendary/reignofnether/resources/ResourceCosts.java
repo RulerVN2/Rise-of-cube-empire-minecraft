@@ -55,6 +55,7 @@ public class ResourceCosts {
     public static final ResourceCost BOOMHAND_GUNNER = new ResourceCost(ID, "BOOMHAND_GUNNER");
     public static final ResourceCost BOMBARD_CANNON = new ResourceCost(ID, "BOMBARD_CANNON");
     public static final ResourceCost STEAM_TANK = new ResourceCost(ID, "STEAM_TANK");
+    public static final ResourceCost STEAM_VANGUARD = new ResourceCost(ID, "STEAM_VANGUARD");
     public static final ResourceCost WIZARD = new ResourceCost(ID, "WIZARD");
     public static final ResourceCost KNIGHT = new ResourceCost(ID, "KNIGHT");
     public static final ResourceCost FIELD_MEDIC = new ResourceCost(ID, "FIELD_MEDIC");
@@ -375,6 +376,7 @@ public class ResourceCosts {
         BOOMHAND_GUNNER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOOMHAND_GUNNER);
         BOMBARD_CANNON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.BOMBARD_CANNON);
         STEAM_TANK.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STEAM_TANK);
+        STEAM_VANGUARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STEAM_VANGUARD);
         WIZARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WIZARD);
         KNIGHT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.KNIGHT);
         FIELD_MEDIC.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.FIELD_MEDIC);

@@ -5095,3 +5095,10 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## ron-core — Mounted Catapult (Illager) chạy chậm lại
 - Tốc độ khai báo giảm từ 0,36 xuống 0,30, bằng War Wagon (Illager). Trước đó nó nhanh nhất game (5,6 khối/giây) dù bắn xa 28, nên không kỵ binh nào đuổi kịp. Máu, sát thương, tầm bắn, giá không đổi. Kiểm bằng `unitMoveSpeedSweep` (log `ROCESPEED`).
 - Sau sửa (36607a3): Build xanh, GameTest "All 67 required tests passed"; đo lại Mounted Catapult 3,9 khối/giây (trước 5,6), bằng War Wagon 3,9, chậm hơn Knight 4,9. Chưa chơi thử trong game.
+
+## ron-core — Steam Vanguard (Villager), bộ binh tier 3 ở Castle
+- Đơn vị mới, model và ý tưởng của chủ dự án (`Steam_Vanguard.zip`, nguồn chép vào `tools/art_human/steam_vanguard/`). Huấn luyện ở Castle, phím ô 2. Giá 150 lương thực, 140 vàng, 55 giây, 4 dân số. Máu 110, sát thương 7, 0,5 đòn mỗi giây, giáp 6, giảm đạn 20%, tốc độ 0,25.
+- Tích hơi: mỗi đòn đánh trúng (lính hay công trình) cộng +1 sát thương cho các đòn sau, không giới hạn; 10 giây không giao tranh (không đánh trúng ai và không bị địch đánh) thì về 7. Số hiện trên HUD tăng theo (đồng bộ sang client).
+- Giơ khiên: dùng lại nút Shield Stance của Brute (Nether) qua giao diện chung `ShieldStanceUnit`: giảm 66% sát thương đạn, chậm lại, không bị đẩy lùi. Không cần nghiên cứu. Brute giữ nguyên hành vi.
+- Model: 26 khớp, clip idle / move / attack, và tư thế khiên của clip guard chồng lên khi giơ khiên (vừa đi hay vừa đánh vẫn thấy khiên giơ). 9 màu đội theo màu người chơi (`RoceTeamBbRenderer`); màu không có trong bộ ảnh dùng màu gần nhất.
+- Test mới: `steamVanguardDamageGrowsAndResets`, `steamVanguardShieldStance`, `steamVanguardGrowsOnBuildings` (log `ROCEVANGUARD`).

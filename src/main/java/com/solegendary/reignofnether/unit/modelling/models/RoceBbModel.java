@@ -24,9 +24,10 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
 
     private static final Gson GSON = new Gson();
 
@@ -50,6 +51,14 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     private final float[][] extra;
     private Clip clip;
     private float time;
+    /** optional second clip that replaces the first one on some bones (Steam Vanguard: raised shield over walking / attacking) */
+    private Clip overlay;
+    private float overlayTime;
+    private java.util.Set<String> overlayBones = java.util.Set.of();
+    private static final java.util.Set<String> SHIELD_BONES = java.util.Set.of("shield_arm", "guard_hand", "pressure_shield");
+    private static final java.util.Set<String> GUARD_BONES = java.util.Set.of("upper", "head", "steam_lance", "shield_arm", "guard_hand", "pressure_shield");
+    /** the guard clip has the shield fully up from this second on (before its recoil) */
+    private static final float GUARD_UP = 0.33F;
     private final Matrix4f[] world;
 
     public RoceBbModel(String name, Kind kind) {
@@ -173,6 +182,21 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (st2 != null && ageInTicks >= st2 && ageInTicks - st2 < atkLen * 20.0F) play("attack", (ageInTicks - st2) / 20.0F);
             else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
             else play("idle", (ageInTicks / 20.0F) % len("idle"));
+        } else if (kind == Kind.VANGUARD) {      // Steam Vanguard: attack once per blow, move / idle otherwise; Shield Stance lays the raised shield of "guard" over them
+            float atkLen = len("attack");
+            Float st = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= atkLen * 20.0F || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            boolean attacking = st != null && ageInTicks >= st && ageInTicks - st < atkLen * 20.0F;
+            if (attacking) play("attack", (ageInTicks - st) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
+            else play("idle", ageInTicks / 20.0F);
+            if (e instanceof com.solegendary.reignofnether.unit.interfaces.ShieldStanceUnit s && s.isHoldingUpShield()) {
+                Float up = SHIELD_START.get(e);
+                if (up == null || ageInTicks < up) { SHIELD_START.put(e, ageInTicks); up = ageInTicks; }
+                overlay = clips.get("guard");
+                overlayTime = Math.min(GUARD_UP, (ageInTicks - up) / 20.0F);
+                overlayBones = attacking ? SHIELD_BONES : GUARD_BONES;
+            } else SHIELD_START.remove(e);
         } else if (kind == Kind.ACID) {          // Acid Thrower: "fire" runs once from the throw (30 ticks), "travel" while driving
             float atkLen = len("fire");
             Float st = ATTACK_START.get(e);
@@ -230,6 +254,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     public final void setupAnim(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         for (float[] x : extra) { x[0] = 0; x[1] = 0; x[2] = 0; }
         clip = null;
+        overlay = null;
         animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
@@ -254,7 +279,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         Vector4f v = new Vector4f();
         Vector3f nv = new Vector3f();
         for (int i = 0; i < names.length; i++) {
-            Track t = clip == null ? null : clip.tracks[i];
+            boolean over = overlay != null && overlayBones.contains(names[i]);
+            Clip c0 = over ? overlay : clip;
+            float time = over ? overlayTime : this.time;
+            Track t = c0 == null ? null : c0.tracks[i];
             float[] rot = t == null ? new float[]{0, 0, 0} : sample(t.rot, time, 0.0F);
             float[] pos = t == null ? new float[]{0, 0, 0} : sample(t.pos, time, 0.0F);
             float[] scl = t == null || t.scl == null ? new float[]{1, 1, 1} : sample(t.scl, time, 1.0F);

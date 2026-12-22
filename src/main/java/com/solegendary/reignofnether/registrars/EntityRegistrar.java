@@ -181,6 +181,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_tank_unit").toString()));
 
+    public static final RegistryObject<EntityType<SteamVanguardUnit>> STEAM_VANGUARD_UNIT = ENTITIES.register("steam_vanguard_unit",
+            () -> EntityType.Builder.of(SteamVanguardUnit::new, MobCategory.CREATURE)
+                    .sized(0.7F, 2.2F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_vanguard_unit").toString()));
+
     public static final RegistryObject<EntityType<BoomhandGunnerUnit>> BOOMHAND_GUNNER_UNIT = ENTITIES.register("boomhand_gunner_unit",
             () -> EntityType.Builder.of(BoomhandGunnerUnit::new, MobCategory.CREATURE)
                     .sized(1.0F, 2.6F)
@@ -791,6 +797,7 @@ public class EntityRegistrar {
             case BoomhandGunnerProd.itemName -> EntityRegistrar.BOOMHAND_GUNNER_UNIT.get();
             case BombardCannonProd.itemName -> EntityRegistrar.BOMBARD_CANNON_UNIT.get();
             case SteamTankProd.itemName -> EntityRegistrar.STEAM_TANK_UNIT.get();
+            case SteamVanguardProd.itemName -> EntityRegistrar.STEAM_VANGUARD_UNIT.get();
             case WizardProd.itemName -> EntityRegistrar.WIZARD_UNIT.get();
             case KnightProd.itemName -> EntityRegistrar.KNIGHT_UNIT.get();
             case FieldMedicProd.itemName -> EntityRegistrar.FIELD_MEDIC_UNIT.get();

@@ -56,7 +56,7 @@ import java.util.UUID;
 import static com.ibm.icu.impl.ValidIdentifiers.Datatype.unit;
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-public class BruteUnit extends PiglinBrute implements Unit, AttackerUnit {
+public class BruteUnit extends PiglinBrute implements Unit, AttackerUnit, com.solegendary.reignofnether.unit.interfaces.ShieldStanceUnit {
     public static final Abilities ABILITIES = new Abilities();
     static {
         ABILITIES.add(new ToggleShield(), Keybindings.abilitySlot1);
@@ -222,6 +222,14 @@ public class BruteUnit extends PiglinBrute implements Unit, AttackerUnit {
         }
     }
 
+    /** client only: the button needs the research and a shield in hand */
+    @Override
+    public boolean canUseShieldStance() {
+        return com.solegendary.reignofnether.research.ResearchClient.hasResearch(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_BRUTE_SHIELDS) &&
+                this.getItemBySlot(EquipmentSlot.OFFHAND).getItem() == Items.SHIELD;
+    }
+
+    @Override
     public void toggleShield() {
         if (this.getItemBySlot(EquipmentSlot.OFFHAND).getItem() != Items.SHIELD)
             return;

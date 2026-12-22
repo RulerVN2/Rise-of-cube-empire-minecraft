@@ -79,6 +79,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.BOOMHAND_GUNNER_UNIT.get(), BoomhandGunnerUnit.createAttributes().build());
         evt.put(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), BombardCannonUnit.createAttributes().build());
         evt.put(EntityRegistrar.STEAM_TANK_UNIT.get(), com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.createAttributes().build());
+        evt.put(EntityRegistrar.STEAM_VANGUARD_UNIT.get(), com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit.createAttributes().build());
         evt.put(EntityRegistrar.WIZARD_UNIT.get(), WizardUnit.createAttributes().build());
         evt.put(EntityRegistrar.KNIGHT_UNIT.get(), KnightUnit.createAttributes().build());
         evt.put(EntityRegistrar.FIELD_MEDIC_UNIT.get(), FieldMedicUnit.createAttributes().build());

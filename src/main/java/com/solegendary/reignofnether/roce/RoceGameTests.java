@@ -67,6 +67,9 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_armour") public static void clearAfterBatch31(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_armour_b") public static void clearAfterBatch32(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_speed") public static void clearAfterBatch33(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_vanguard") public static void clearAfterBatch34(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_vanguard_b") public static void clearAfterBatch35(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_vanguard_c") public static void clearAfterBatch36(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -2268,6 +2271,119 @@ public class RoceGameTests {
             });
         };
         next[0].run();
+    }
+
+    private static com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit vanguard(GameTestHelper h, int x, int z, String owner) {
+        return (com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit) UnitServerEvents.spawnMob(EntityRegistrar.STEAM_VANGUARD_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(x, 0, z)), owner);
+    }
+
+    /** Steam Vanguard (Villager): fighting with its own AI, blow n deals 7 + (n - 1) damage; the bonus survives 8 s of calm and is gone after 10 s; a hit from an enemy keeps it, its own side's does not count. */
+    @GameTest(template = "empty", batch = "roce_vanguard", timeoutTicks = 900)
+    public static void steamVanguardDamageGrowsAndResets(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var van = vanguard(h, 6, 12, "van_a");
+        var foe = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(9, 0, 12)), "van_b"));
+        ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+        float start = foe.getHealth();
+        float base = com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit.attackDamage;
+        h.assertTrue(van.getUnitAttackDamage() == base, "a fresh Steam Vanguard has attack damage " + van.getUnitAttackDamage() + ", not " + base);
+        h.runAfterDelay(10, () -> van.getTargetGoal().setTarget(foe));
+        h.runAfterDelay(240, () -> {
+            int n = van.getSteamDamage();
+            float lost = start - foe.getHealth();
+            float want = n * base + n * (n - 1) / 2f;
+            com.mojang.logging.LogUtils.getLogger().info("ROCEVANGUARD blows={} lost={} want={} damageNow={}", n, lost, want, van.getUnitAttackDamage());
+            h.assertTrue(n >= 4, "only " + n + " blows in 11 s");
+            h.assertTrue(Math.abs(lost - want) < 0.1f, n + " blows dealt " + lost + " damage, expected " + want);
+            h.assertTrue(van.getUnitAttackDamage() == base + n, "attack damage is " + van.getUnitAttackDamage() + " after " + n + " blows");
+            foe.discard();
+            int[] kept = {n};
+            h.runAfterDelay(160, () -> {
+                h.assertTrue(van.getSteamDamage() == kept[0], "the bonus was lost after only 8 s of calm");
+                // an enemy's hit is fighting too: the 10 s start again
+                var enemy = UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 0, 20)), "van_b");
+                ((net.minecraft.world.entity.Mob) enemy).setNoAi(true);
+                van.invulnerableTime = 0;
+                van.hurt(enemy.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) enemy), 3f);
+                enemy.discard();
+                van.getTargetGoal().setTarget(null);
+            });
+            h.runAfterDelay(320, () -> h.assertTrue(van.getSteamDamage() == kept[0], "the bonus was lost 8 s after an enemy hit"));
+            h.runAfterDelay(400, () -> {
+                h.assertTrue(van.getSteamDamage() == 0 && van.getUnitAttackDamage() == base, "after 12 s of calm the attack damage is still " + van.getUnitAttackDamage());
+                h.succeed();
+            });
+        });
+    }
+
+    /** Steam Vanguard (Villager): the Shield Stance ability cuts projectile damage, not melee damage, slows it down, stops knockback, and can be lowered again. */
+    @GameTest(template = "empty", batch = "roce_vanguard_b", timeoutTicks = 400)
+    public static void steamVanguardShieldStance(GameTestHelper h) {
+        flatArea(h, 40, 24);
+        var lv = h.getLevel();
+        var up = vanguard(h, 3, 6, "shield_a");
+        var down = vanguard(h, 3, 12, "shield_a");
+        var shooter = (net.minecraft.world.entity.LivingEntity) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 0, 20)), "shield_b");
+        ((net.minecraft.world.entity.Mob) shooter).setNoAi(true);
+        shooter.getAttribute(com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get()).setBaseValue(20);
+        var toggle = up.getAbilities().get().stream().filter(a -> a.action == com.solegendary.reignofnether.unit.UnitAction.TOGGLE_SHIELD_RAISE).findFirst().orElse(null);
+        h.assertTrue(toggle != null, "no Shield Stance ability");
+        double[] x0 = new double[2];
+        h.runAfterDelay(5, () -> {
+            toggle.use(lv, up, up.blockPosition());
+            h.assertTrue(up.isHoldingUpShield() && !down.isHoldingUpShield(), "the ability did not raise exactly one shield");
+            float[] took = new float[4];
+            int i = 0;
+            for (var v : new com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit[]{up, down})
+                for (var src : new net.minecraft.world.damagesource.DamageSource[]{shooter.damageSources().mobProjectile(shooter, shooter), shooter.damageSources().mobAttack(shooter)}) {
+                    v.setHealth(v.getMaxHealth());
+                    v.invulnerableTime = 0;
+                    v.hurt(src, 20f);
+                    took[i++] = v.getMaxHealth() - v.getHealth();
+                }
+            com.mojang.logging.LogUtils.getLogger().info("ROCEVANGUARD of 20 damage: shield up arrow={} melee={}, shield down arrow={} melee={}", took[0], took[1], took[2], took[3]);
+            h.assertTrue(took[2] > 0 && Math.abs(took[0] - took[2] * 0.34f) < 0.3f, "arrow damage with the shield up is " + took[0] + ", down " + took[2]);
+            h.assertTrue(took[3] > 0 && Math.abs(took[1] - took[3]) < 0.01f, "melee damage changed with the shield: " + took[1] + " / " + took[3]);
+            shooter.discard();
+            up.setDeltaMovement(0, 0, 0);
+            up.knockback(1.0, 1, 0);
+            h.assertTrue(up.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6, "a raised shield did not stop knockback");
+        });
+        h.runAfterDelay(40, () -> {
+            up.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(36, 1, 6)));
+            down.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(36, 1, 12)));
+        });
+        h.runAfterDelay(60, () -> { x0[0] = up.getX(); x0[1] = down.getX(); });
+        h.runAfterDelay(140, () -> {
+            double sUp = (up.getX() - x0[0]) / 4, sDown = (down.getX() - x0[1]) / 4;
+            com.mojang.logging.LogUtils.getLogger().info("ROCEVANGUARD speed: shield up {} b/s, down {} b/s", sUp, sDown);
+            h.assertTrue(sUp > 0.3 && sUp < sDown * 0.8, "speed with the shield up " + sUp + ", down " + sDown);
+            toggle.use(lv, up, up.blockPosition());
+            h.assertTrue(!up.isHoldingUpShield(), "the shield did not go down again");
+            h.assertTrue(up.getUnitRangedArmorPercentage() == down.getUnitRangedArmorPercentage(), "lowered shield still protects");
+            h.succeed();
+        });
+    }
+
+    /** Steam Vanguard (Villager): blows on a building build up steam too. */
+    @GameTest(template = "empty", batch = "roce_vanguard_c", timeoutTicks = 700)
+    public static void steamVanguardGrowsOnBuildings(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var van = vanguard(h, 4, 10, "vanb_a");
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(10, 0, 8)), "vanb_b");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        int hp = bp.getHealth();
+        ((com.solegendary.reignofnether.unit.goals.MeleeAttackBuildingGoal) van.getAttackBuildingGoal()).setBuildingTarget(bp.centrePos);
+        h.runAfterDelay(300, () -> {
+            int lost = hp - bp.getHealth(), n = van.getSteamDamage();
+            forget(bp);
+            com.mojang.logging.LogUtils.getLogger().info("ROCEVANGUARD building lost {} of {}, bonus {}", lost, hp, n);
+            h.assertTrue(lost > 0 && n >= 2, "building lost " + lost + ", bonus " + n);
+            h.succeed();
+        });
     }
 
     private static net.minecraft.world.entity.LivingEntity tough(net.minecraft.world.entity.Entity e) {
