@@ -32,7 +32,7 @@ import java.util.function.Supplier;
 @GameTestHolder("rocebalance")
 @PrefixGameTestTemplate(false)
 public class RangedDuels {
-    private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 64, WIDTH = 24, MAX_TICKS = 1800;
+    private static final int BUDGET = 960, ARENAS = 8, SPACING = 64, LENGTH = 64, WIDTH = 24, MAX_TICKS = 3600;
 
     private record Kind(String name, Supplier<? extends EntityType<? extends Mob>> type, ResourceCost cost, java.util.function.Consumer<Mob> tweak) {}
     private record Army(String name, Kind... kinds) {}
@@ -57,9 +57,9 @@ public class RangedDuels {
         List<Kind> ranged = List.of(musk, techMusk, pill, skel, head, rocket, tusk,
             k("Cannon", EntityRegistrar.BOMBARD_CANNON_UNIT, ResourceCosts.BOMBARD_CANNON),
             k("Mounted Catapult", EntityRegistrar.MOUNTED_CATAPULT_UNIT, ResourceCosts.MOUNTED_CATAPULT),
-            wagon, k("Corpse Wagon-r4", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).blastUnitMult = 8 / 13f; ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 4; }),
-            k("Corpse Wagon-r8", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).blastUnitMult = 8 / 13f; ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 8; }),
-            k("Corpse Wagon-dmg10", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).blastUnitMult = 10 / 13f; ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 6; }),
+            wagon, k("Corpse Wagon-r0", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 0; }),
+            k("Corpse Wagon-arm3", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(3); }),
+            k("Corpse Wagon-arm0", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0); }),
             k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY),
             k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED),
             k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN),

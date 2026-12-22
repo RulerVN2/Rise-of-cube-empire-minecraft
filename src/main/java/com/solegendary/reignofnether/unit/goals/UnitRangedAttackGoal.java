@@ -31,6 +31,7 @@ public class UnitRangedAttackGoal<T extends net.minecraft.world.entity.Mob> exte
     private int attackCooldown = 0; // time to wait between bow windups
     private int attackTime = -1;
     private int seeTime = 0; // how long we have seen the target for
+    private int retargetCooldown = 0; // throttle for leaving a target that is too close to shoot
     private int losCheckCooldown = 0; // throttle for hasLineOfSight raycast
     private boolean lastLineOfSight = false; // cached raycast result
 
@@ -143,7 +144,8 @@ public class UnitRangedAttackGoal<T extends net.minecraft.world.entity.Mob> exte
 
             // too close to shoot (Corpse Wagon): switch to an enemy farther away if there is one, otherwise wait
             boolean tooClose = !isGarrisoned && ((AttackerUnit) this.mob).isBelowMinAttackRange(target);
-            if (tooClose && !this.mob.level().isClientSide() && this.mob.tickCount % 10 == 0) {
+            if (tooClose && !this.mob.level().isClientSide() && --retargetCooldown <= 0) {
+                retargetCooldown = 5;   // own counter: goals tick every other game tick, so tickCount % 10 would never match for half of the units
                 LivingEntity other = MiscUtil.findClosestAttackableEntity(this.mob, attackRange, (net.minecraft.server.level.ServerLevel) this.mob.level());
                 if (other != null && other != target) {
                     ((Unit) this.mob).getTargetGoal().setTarget(other);
