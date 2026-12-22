@@ -52,7 +52,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     private Clip clip;
     private float time;
     /** optional second clip that replaces the first one on some bones (Steam Vanguard: raised shield over walking / attacking) */
-    private Clip overlay;
+    private Clip overClip;
     private float overlayTime;
     private java.util.Set<String> overlayBones = java.util.Set.of();
     private static final java.util.Set<String> SHIELD_BONES = java.util.Set.of("shield_arm", "guard_hand", "pressure_shield");
@@ -193,7 +193,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (e instanceof com.solegendary.reignofnether.unit.interfaces.ShieldStanceUnit s && s.isHoldingUpShield()) {
                 Float up = SHIELD_START.get(e);
                 if (up == null || ageInTicks < up) { SHIELD_START.put(e, ageInTicks); up = ageInTicks; }
-                overlay = clips.get("guard");
+                overClip = clips.get("guard");
                 overlayTime = Math.min(GUARD_UP, (ageInTicks - up) / 20.0F);
                 overlayBones = attacking ? SHIELD_BONES : GUARD_BONES;
             } else SHIELD_START.remove(e);
@@ -254,7 +254,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     public final void setupAnim(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         for (float[] x : extra) { x[0] = 0; x[1] = 0; x[2] = 0; }
         clip = null;
-        overlay = null;
+        overClip = null;
         animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
@@ -279,8 +279,8 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         Vector4f v = new Vector4f();
         Vector3f nv = new Vector3f();
         for (int i = 0; i < names.length; i++) {
-            boolean over = overlay != null && overlayBones.contains(names[i]);
-            Clip c0 = over ? overlay : clip;
+            boolean over = overClip != null && overlayBones.contains(names[i]);
+            Clip c0 = over ? overClip : clip;
             float time = over ? overlayTime : this.time;
             Track t = c0 == null ? null : c0.tracks[i];
             float[] rot = t == null ? new float[]{0, 0, 0} : sample(t.rot, time, 0.0F);
