@@ -428,7 +428,7 @@ public class RoceGameTests {
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void weaponsAddNoHiddenDamage(GameTestHelper h) {
         var allowed = java.util.Map.of("nordic_troops_unit", 3.0);   // melee 9, javelin 6
-        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 9.0, "piglin_doctor_unit", 2.0);
+        var expected = java.util.Map.of("swordman_unit", 7.0, "knight_unit", 9.0, "nordic_troops_unit", 9.0, "camel_rider_unit", 9.0, "zombie_brute_unit", 7.0, "piglin_doctor_unit", 2.0);
         var bad = new java.util.ArrayList<String>();
         int checked = 0, exact = 0;
         for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES) {

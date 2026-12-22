@@ -64,6 +64,7 @@ public class RangedDuels {
         Kind sword6 = k("Swordman-dmg6", EntityRegistrar.SWORDMAN_UNIT, ResourceCosts.SWORDMAN, stats(6, 2)), sword8 = k("Swordman-dmg8", EntityRegistrar.SWORDMAN_UNIT, ResourceCosts.SWORDMAN, stats(8, 2));
         Kind knight = k("Knight", EntityRegistrar.KNIGHT_UNIT, ResourceCosts.KNIGHT), camel = k("Camel Rider", EntityRegistrar.CAMEL_RIDER_UNIT, ResourceCosts.CAMEL_RIDER);
         Kind nordic = k("Nordic Troops", EntityRegistrar.NORDIC_TROOPS_UNIT, ResourceCosts.NORDIC_TROOPS), zbrute = k("Zombie Brute", EntityRegistrar.ZOMBIE_BRUTE_UNIT, ResourceCosts.ZOMBIE_BRUTE);
+        Kind zbrute8 = k("Zombie Brute-dmg8", EntityRegistrar.ZOMBIE_BRUTE_UNIT, ResourceCosts.ZOMBIE_BRUTE, stats(8, 2));
         Kind tarkan = k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN);
         Kind vind = k("Vindicator", EntityRegistrar.VINDICATOR_UNIT, ResourceCosts.VINDICATOR);
         Kind raider = k("Raider", EntityRegistrar.RAIDER_UNIT, ResourceCosts.RAIDER);
@@ -78,7 +79,7 @@ public class RangedDuels {
         for (Kind r : ranged) for (Kind f : foes)
             if (r != f && seen.add(r.name().compareTo(f.name()) < 0 ? r.name() + f.name() : f.name() + r.name())) both(all, solo(r), solo(f));
         for (int i = 0; i < mixed.size(); i++) for (int j = i + 1; j < mixed.size(); j++) both(all, mixed.get(i), mixed.get(j));
-        List<Kind> melee = List.of(sword, sword6, sword8, vind, raider, zombie, brute, knight, camel, tarkan, nordic, zbrute);
+        List<Kind> melee = List.of(sword, sword6, sword8, vind, raider, zombie, brute, knight, camel, tarkan, nordic, zbrute, zbrute8);
         for (int i = 0; i < melee.size(); i++) for (int j = i + 1; j < melee.size(); j++) both(all, solo(melee.get(i)), solo(melee.get(j)));
         int shard = Integer.parseInt(System.getenv().getOrDefault("ROCE_SHARD", "0")), shards = Integer.parseInt(System.getenv().getOrDefault("ROCE_SHARDS", "1"));
         List<Duel> mine = new ArrayList<>();
