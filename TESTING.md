@@ -5143,3 +5143,12 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Tooltip Musketeer ghi "Requires only a Barracks."; tooltip Barracks thêm Steam Vanguard (trước đây thiếu).
 - Ý định của chủ dự án: sẽ có thêm nâng cấp riêng cho Musketeer về sau (chưa thiết kế, chưa làm).
 - Kiểm: Build và GameTest (dòng ROCESPEED Musketeer phải ghi declared=0.24, ROCEDMG vẫn 8.0). Chưa chơi thử trong game. Nếu vẫn quá mạnh: cân nhắc sát thương 8 → 7.
+
+## ron-core — Giả lập trận lính tầm xa (workflow "Balance duels")
+- `roce/RangedDuels.java` (namespace riêng `rocebalance`, GameTest thường không chạy nó): hai đội cùng khoảng 960 tài nguyên, cách nhau 35 ô, tự tiến đánh trên sân phẳng ban đêm, không nghiên cứu, không ai điều khiển (không thả diều, không dồn hỏa lực). Mỗi cặp đánh từ cả hai phía. Chạy: Actions > Balance duels (6 máy song song, khoảng 3 phút) hoặc `./gradlew runGameTestServer -PgameTests=rocebalance`.
+- Dòng log: `BALANCE|trái|phải|số lính trái|số lính phải|bên thắng|máu còn lại trái|máu còn lại phải|tick`.
+- Kết quả (3 lượt, 966 trận, không trận nào hết giờ; số là phần máu còn lại của Musketeer (Villager)): thắng Pillager 53%, Skeleton 46%, Headhunter 57%, đều 6/6. Musketeer trước nerf (tầm 20, tốc độ 0,27) cho kết quả gần như y hệt, vì không thả diều thì tầm và tốc độ ít ảnh hưởng.
+- Đội trộn Swordman + Musketeer thắng mọi đội trộn đầu trận của ba phe kia, còn 50–65% máu (24/24 trận).
+- Pillager (Illager) thua Skeleton 0/6, Headhunter 1/6. Rocket Soldier (Villager) và Blaze (Nether) thua mọi đối thủ đã thử. Acid Thrower (The Horde) và Mounted Crossbowman (Illager) mạnh nhất nhóm tầm xa.
+- Cùng số tài nguyên, gần như mọi lính tầm xa đứng một mình đều thua lính cận chiến khi không ai điều khiển.
+- Chưa đổi chỉ số nào theo kết quả này.
