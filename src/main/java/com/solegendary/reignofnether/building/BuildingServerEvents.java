@@ -889,7 +889,7 @@ public class BuildingServerEvents {
         com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit roceUnit = null;
         if (evt.getExplosion().getExploder() instanceof com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit rUnit) {
             roceUnit = rUnit;
-            if (rUnit instanceof com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit rs && rs.directHit != null) evt.getAffectedEntities().remove(rs.directHit);
+            if (rUnit instanceof com.solegendary.reignofnether.unit.interfaces.DirectHitShooter ds && ds.getDirectHit() != null) evt.getAffectedEntities().remove(ds.getDirectHit());
         }
         else if (evt.getExplosion().getExploder() instanceof CreeperUnit cUnit) {
             creeperUnit = cUnit;

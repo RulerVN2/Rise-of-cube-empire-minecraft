@@ -109,19 +109,18 @@ public class RoceShell extends ThrowableItemProjectile {
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
             com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
                     isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;
-            // Rocket Soldier: a blast this small only did 4 to 5 damage whatever the soldier's attack damage; a direct hit now deals exactly that
-            com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit rocketeer =
-                    owner instanceof com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit r ? r : null;
-            if (rocketeer != null && result instanceof net.minecraft.world.phys.EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity victim) {
-                victim.hurt(damageSources().mobProjectile(this, rocketeer), rocketeer.getUnitAttackDamage());
-                rocketeer.directHit = victim;
+            // Rocket Soldier, Gilded Tusker: their blast is too small to hurt much, so a direct hit deals the unit's own attack damage
+            com.solegendary.reignofnether.unit.interfaces.DirectHitShooter direct = owner instanceof com.solegendary.reignofnether.unit.interfaces.DirectHitShooter d ? d : null;
+            if (direct != null && result instanceof net.minecraft.world.phys.EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity victim) {
+                victim.hurt(damageSources().mobProjectile(this, owner), direct.getUnitAttackDamage());
+                direct.setDirectHit(victim);
             }
             if (cannon != null) cannon.blastBuildingMult = com.solegendary.reignofnether.ability.abilities.Greatbolt.DAMAGE_MULT;
             try {
                 level().explode(owner, getX(), getY(), getZ(), radius, false, Level.ExplosionInteraction.BLOCK);
             } finally {
                 if (cannon != null) cannon.blastBuildingMult = 1.0F;
-                if (rocketeer != null) rocketeer.directHit = null;
+                if (direct != null) direct.setDirectHit(null);
             }
             if (rocketFx && level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 30, 0.6, 0.5, 0.6, 0.08);

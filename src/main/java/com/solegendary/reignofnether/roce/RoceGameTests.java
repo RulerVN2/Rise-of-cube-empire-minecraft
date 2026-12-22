@@ -424,7 +424,7 @@ public class RoceGameTests {
         h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a shot did " + (hp - t.getHealth())); h.succeed(); });
     }
 
-    /** The damage on the HUD of the units whose shells only hurt by exploding must match what a direct hit does to a still, unarmoured unit 7 blocks away (within 1.1: the shots scatter a little). */
+    /** The damage on the HUD of the siege units must match what a direct hit does to a still, unarmoured unit 7 blocks away (within 1.1: the shots scatter a little). */
     @GameTest(template = "empty", batch = "roce_hud_damage", timeoutTicks = 200)
     public static void hudDamageMatchesRealHits(GameTestHelper h) {
         flat(h);

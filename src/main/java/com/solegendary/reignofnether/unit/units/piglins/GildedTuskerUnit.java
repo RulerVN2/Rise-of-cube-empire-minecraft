@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /** ROCE (Nether, Portal Military): Gilded Tusker (old mod, Blockbench model "Stormbolt Ballista"). Direct-fire ballista: fast flat bolts, range 26, hurt units and buildings. */
-public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
+public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUnit, com.solegendary.reignofnether.unit.interfaces.DirectHitShooter {
     final static public float maxHealth = 60f, movementSpeed = 0.2f, attackDamage = 14.0f, attacksPerSecond = 0.2222f, attackRange = 26f, armorValue = 2f, rangedDamageResist = 0f;
 
     public GildedTuskerUnit(EntityType<? extends Vindicator> entityType, Level level) { super(entityType, level); }
@@ -43,7 +43,8 @@ public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUn
 
     @Override
     public void performUnitRangedAttack(LivingEntity target, float velocity) {
-        shoot(target.getX(), target.getY(0.4), target.getZ());
+        var aim = leadTarget(target, 2.8);
+        shoot(aim.x, aim.y, aim.z);
         if (!level().isClientSide() && target instanceof Unit unit)
             FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
@@ -65,6 +66,7 @@ public class GildedTuskerUnit extends RoceVillagerSoldier implements RoceSiegeUn
         level().addFreshEntity(shell);
     }
 
-    /** HUD: what a direct hit of the shell really does to an unarmoured unit */
-    @Override public double getShownDamage() { return 4; }
+    private LivingEntity directHit = null;
+    @Override public LivingEntity getDirectHit() { return directHit; }
+    @Override public void setDirectHit(LivingEntity victim) { directHit = victim; }
 }
