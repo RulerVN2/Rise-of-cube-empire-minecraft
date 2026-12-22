@@ -5244,3 +5244,9 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Giả lập có công nghệ (`set=factions`, 720 trận, 8 trận mỗi cặp; phần máu Nether thua, trước → sau): giữa trận gặp Villager 53% → 36%, The Horde 44% → 23%, Illager 35% → 17%; có xe công thành gặp Villager 35% → 17%, The Horde 48% → 11%, Illager 26% → 7%; cuối trận gặp Villager 47% → 36%, Illager 42% → 36%, còn The Horde thì từ thua 17% thành ngang (6/8 trận, hơn 4%).
 - Blaze vẫn thua Musketeer, Skeleton và Zombie 0/8 cả khi có Magic Fire. Chưa chỉnh.
 - Cần xem trong game: icon, vị trí hai nút ở Bastion, dòng chú thích nghiên cứu của Bastion có tràn khung không.
+
+## ron-core — Magic Fire (Nether): Blaze +2 sát thương
+- Blaze được +2 thay vì +1 (theo chủ dự án). Các hiệu ứng khác của Magic Fire giữ nguyên. GameTest 2/2 "All 82 required tests passed", `netherTechsForgeAndBurn` kiểm tra số mới.
+- Giả lập (768 trận, 8 trận mỗi cặp), Blaze có Magic Fire thua sát hơn nhưng vẫn 0/8: Zombie 36% → 14%, Skeleton 45% → 33%, Musketeer 70% → 56%; đo thêm Pillager 33%, Headhunter 39%, Swordman 67%.
+- Nguyên nhân Blaze yếu: sát thương gốc trong mã gốc RoN chỉ 0,01 mỗi phát (1 phát/giây), gần như toàn bộ sát thương là lửa cháy. Chưa đổi.
+- Đội hình Nether trong giả lập không có Blaze nên kết quả gần như lượt trước. Có xe và có công nghệ: thua Villager 25% (lượt trước 17%), The Horde 13%, Illager 2%; chênh giữa hai lượt là dao động của giả lập.
