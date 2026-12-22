@@ -36,7 +36,7 @@ public class RocketSoldierUnit extends RoceVillagerSoldier implements RoceSiegeU
 
     final static public float maxHealth = 40f;
     final static public float movementSpeed = 0.26f;
-    final static public float attackDamage = 9f;
+    final static public float attackDamage = 6f;
     final static public float attacksPerSecond = 0.286f;
     final static public float attackRange = 26f;
     final static public float armorValue = 2f;

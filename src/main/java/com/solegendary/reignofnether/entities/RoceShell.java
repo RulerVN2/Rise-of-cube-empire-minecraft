@@ -109,7 +109,7 @@ public class RoceShell extends ThrowableItemProjectile {
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
             com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
                     isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;
-            // Rocket Soldier: a blast this small only did 4 to 5 damage whatever the soldier's attack damage (9, plus Gunpowder); a direct hit now deals exactly that
+            // Rocket Soldier: a blast this small only did 4 to 5 damage whatever the soldier's attack damage; a direct hit now deals exactly that
             com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit rocketeer =
                     owner instanceof com.solegendary.reignofnether.unit.units.villagers.RocketSoldierUnit r ? r : null;
             if (rocketeer != null && result instanceof net.minecraft.world.phys.EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity victim) {

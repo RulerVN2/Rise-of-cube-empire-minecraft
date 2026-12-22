@@ -54,7 +54,8 @@ public class RangedDuels {
         Kind skel = k("Skeleton", EntityRegistrar.SKELETON_UNIT, ResourceCosts.SKELETON);
         Kind head = k("Headhunter", EntityRegistrar.HEADHUNTER_UNIT, ResourceCosts.HEADHUNTER);
         Kind rocket = k("Rocket Soldier", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER);
-        List<Kind> ranged = List.of(musk, oldMusk, techMusk, pill, oldPill, skel, head, rocket,
+        Kind rocket7 = k("Rocket Soldier-dmg7", EntityRegistrar.ROCKET_SOLDIER_UNIT, ResourceCosts.ROCKET_SOLDIER, stats(7, 26));
+        List<Kind> ranged = List.of(musk, oldMusk, techMusk, pill, oldPill, skel, head, rocket, rocket7,
             k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY),
             k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED),
             k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN),
@@ -72,13 +73,15 @@ public class RangedDuels {
             k("Camel Rider", EntityRegistrar.CAMEL_RIDER_UNIT, ResourceCosts.CAMEL_RIDER),
             k("Piglin Tarkan", EntityRegistrar.PIGLIN_TARKAN_UNIT, ResourceCosts.PIGLIN_TARKAN),
             musk, pill, skel, head);
-        List<Army> mixed = List.of(new Army("Swordman+Musketeer", sword, musk), new Army("Swordman+Musketeer-dmg8", sword, oldMusk), new Army("Swordman+Musketeer-tech", sword, techMusk), new Army("Vindicator+Pillager", vind, pill),
+        List<Army> mixed = List.of(new Army("Swordman+Musketeer", sword, musk), new Army("Swordman+Musketeer-dmg8", sword, oldMusk), new Army("Swordman+Musketeer-tech", sword, techMusk), new Army("Swordman+Rocket Soldier", sword, rocket), new Army("Vindicator+Pillager", vind, pill),
             new Army("Raider+Pillager", raider, pill), new Army("Zombie+Skeleton", zombie, skel), new Army("Brute+Headhunter", brute, head));
         List<Duel> all = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Kind r : ranged) for (Kind f : foes)
             if (r != f && seen.add(r.name().compareTo(f.name()) < 0 ? r.name() + f.name() : f.name() + r.name())) both(all, solo(r), solo(f));
         for (int i = 0; i < mixed.size(); i++) for (int j = i + 1; j < mixed.size(); j++) both(all, mixed.get(i), mixed.get(j));
+        List<Kind> melee = List.of(sword, vind, raider, zombie, brute);
+        for (int i = 0; i < melee.size(); i++) for (int j = i + 1; j < melee.size(); j++) both(all, solo(melee.get(i)), solo(melee.get(j)));
         int shard = Integer.parseInt(System.getenv().getOrDefault("ROCE_SHARD", "0")), shards = Integer.parseInt(System.getenv().getOrDefault("ROCE_SHARDS", "1"));
         List<Duel> mine = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) if (i / 2 % shards == shard) mine.add(all.get(i));

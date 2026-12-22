@@ -424,7 +424,7 @@ public class RoceGameTests {
         h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a shot did " + (hp - t.getHealth())); h.succeed(); });
     }
 
-    /** Rocket Soldier (Villager): a direct hit deals its attack damage (9), not the 4 to 5 of the small blast, and not both. */
+    /** Rocket Soldier (Villager): a direct hit deals its attack damage (6), not that of the small blast, and not both. */
     @GameTest(template = "empty", batch = "roce_boomhand", timeoutTicks = 200)
     public static void rocketDirectHitDealsAttackDamage(GameTestHelper h) {
         flat(h);
@@ -434,7 +434,7 @@ public class RoceGameTests {
         r.setNoAi(true); t.setNoAi(true);
         float hp = t.getHealth();
         h.runAfterDelay(10, () -> r.performUnitRangedAttack(t, 20f));
-        h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 9f) < 0.01f, "a rocket did " + (hp - t.getHealth())); h.succeed(); });
+        h.runAfterDelay(50, () -> { h.assertTrue(Math.abs(hp - t.getHealth() - 6f) < 0.01f, "a rocket did " + (hp - t.getHealth())); h.succeed(); });
     }
 
     /** Horde Phantom really flies: it rises over an 8-block wall that spans the whole test area and lands its order on the other side. */
