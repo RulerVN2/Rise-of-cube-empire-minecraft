@@ -2804,6 +2804,7 @@
     "entity.reignofnether.steam_vanguard_unit": "Steam Vanguard",
     "entity.reignofnether.steam_vanguard_unit.tooltip1": "Elite armoured infantry: every blow that lands adds +1 attack damage (up to +10), lost after 10 seconds without fighting.",
     "entity.reignofnether.steam_vanguard_unit.tooltip2": "Can raise its shield: less damage from projectiles, but slower.",
+    "entity.reignofnether.steam_vanguard_unit.tooltip3": "Requires a Castle.",
     "entity.reignofnether.steam_tank_unit": "Steam Tank",
     "entity.reignofnether.steam_tank_unit.tooltip1": "Villager Steam Tank: armoured melee engine that wrecks buildings and crushes enemy ground units it drives over. Two flak guns shoot down enemy flyers.",
     "entity.reignofnether.steam_tank_unit.tooltip2": "Requires a Castle.",

@@ -27,7 +27,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 
-/** ROCE (Villager): Steam Vanguard (Castle, tier 3 infantry). Model and design by the project owner.
+/** ROCE (Villager): Steam Vanguard (Barracks, needs a Castle: tier 3 infantry). Model and design by the project owner.
  *  <ul><li>building up steam: every blow that lands (on a unit or a building) adds {@link #DAMAGE_PER_BLOW} attack damage to the next ones, up to {@link #MAX_STEAM_DAMAGE};
  *  {@link #CALM_TICKS} ticks without fighting (no blow landed, no hit taken from an enemy) reset it,</li>
  *  <li>Shield Stance: the same toggle as the Brute (Nether): less projectile damage, slower, no knockback.</li></ul> */

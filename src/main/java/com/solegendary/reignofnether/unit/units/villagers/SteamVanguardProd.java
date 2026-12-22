@@ -1,7 +1,10 @@
 package com.solegendary.reignofnether.unit.units.villagers;
 
 import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
 import com.solegendary.reignofnether.building.production.ActiveProduction;
@@ -61,6 +64,7 @@ public class SteamVanguardProd extends ProductionItem implements IUnitProduction
         lines.add(fcs(""));
         lines.add(Component.translatable("entity.reignofnether.steam_vanguard_unit.tooltip1").getVisualOrderText());
         lines.add(Component.translatable("entity.reignofnether.steam_vanguard_unit.tooltip2").getVisualOrderText());
+        lines.add(Component.translatable("entity.reignofnether.steam_vanguard_unit.tooltip3").getVisualOrderText());
         return lines;
     }
 
@@ -74,7 +78,7 @@ public class SteamVanguardProd extends ProductionItem implements IUnitProduction
             ICON,
             hotkey,
             () -> false,
-            () -> true,
+            () -> BuildingClientEvents.hasFinishedBuilding(Buildings.CASTLE) || ResearchClient.hasCheat("modifythephasevariance"),
             tooltip(true),
             this
         );

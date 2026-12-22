@@ -171,10 +171,10 @@ public class RoceContentTest {
     void villagerUnitsAreTrainedInTheirOldBuildings() throws IOException {
         List<String> problems = new ArrayList<>();
         java.util.Map<String, List<String>> want = java.util.Map.of(
-                "Barracks", List.of("SWORDMAN", "ASHIGARU", "FIELD_MEDIC"),
+                "Barracks", List.of("SWORDMAN", "ASHIGARU", "FIELD_MEDIC", "STEAM_VANGUARD"),
                 "Stable", List.of("VILLAGER_LLAMA", "KNIGHT"),
                 "WarWorkshop", List.of("ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON", "STEAM_TANK"),
-                "Castle", List.of("BOOMHAND_GUNNER", "STEAM_VANGUARD"));
+                "Castle", List.of("BOOMHAND_GUNNER"));
         for (var e : want.entrySet()) {
             List<String> got = productions(e.getKey());
             for (String u : e.getValue()) if (!got.contains(u)) problems.add(e.getKey() + " misses " + u);

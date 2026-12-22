@@ -331,7 +331,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WIZARD = ResourceCostConfigEntry.Unit(60,0,130,32,3, ResourceCosts.WIZARD, "Wizard Config");
         // Steam Tank (Villager): food, wood, gold(ore), seconds, pop. Dearer than a Lava Tank (400 total) and a Ravager (600) as it wrecks buildings, crushes units and answers air
         public static final ResourceCostConfigEntry STEAM_TANK = ResourceCostConfigEntry.Unit(100,250,350,80,6, ResourceCosts.STEAM_TANK, "Steam Tank Config");
-        // Steam Vanguard (Villager, Castle): a little dearer than the Knight, it is slower but tougher and its damage grows during a fight
+        // Steam Vanguard (Villager, Barracks): a little dearer than the Knight, it is slower but tougher and its damage grows during a fight
         public static final ResourceCostConfigEntry STEAM_VANGUARD = ResourceCostConfigEntry.Unit(150,0,140,55,4, ResourceCosts.STEAM_VANGUARD, "Steam Vanguard Config");
         public static final ResourceCostConfigEntry BOMBARD_CANNON = ResourceCostConfigEntry.Unit(0,90,180,56,3, ResourceCosts.BOMBARD_CANNON, "Cannon Config");
         public static final ResourceCostConfigEntry BOOMHAND_GUNNER = ResourceCostConfigEntry.Unit(100,80,80,54,4, ResourceCosts.BOOMHAND_GUNNER, "Boomhand Gunner Config");

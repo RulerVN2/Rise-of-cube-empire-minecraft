@@ -79,7 +79,6 @@ public class Castle extends ProductionBuilding implements GarrisonableBuildingAd
         this.abilities.add(promoteIllager, Keybindings.abilitySlot3);
 
         this.productions.add(ProductionItems.BOOMHAND_GUNNER, Keybindings.abilitySlot1);
-        this.productions.add(ProductionItems.STEAM_VANGUARD, Keybindings.abilitySlot2);
         this.productions.add(ProductionItems.RESEARCH_CASTLE_FLAG, Keybindings.abilitySlot3);
 
         setActiveAddon(GarrisonableBuildingAddon.class, this, true);
