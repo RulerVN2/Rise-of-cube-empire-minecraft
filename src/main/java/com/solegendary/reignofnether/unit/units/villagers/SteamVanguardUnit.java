@@ -28,7 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 
 /** ROCE (Villager): Steam Vanguard (Castle, tier 3 infantry). Model and design by the project owner.
- *  <ul><li>building up steam: every blow that lands (on a unit or a building) adds {@link #DAMAGE_PER_BLOW} attack damage to the next ones, without a limit;
+ *  <ul><li>building up steam: every blow that lands (on a unit or a building) adds {@link #DAMAGE_PER_BLOW} attack damage to the next ones, up to {@link #MAX_STEAM_DAMAGE};
  *  {@link #CALM_TICKS} ticks without fighting (no blow landed, no hit taken from an enemy) reset it,</li>
  *  <li>Shield Stance: the same toggle as the Brute (Nether): less projectile damage, slower, no knockback.</li></ul> */
 public class SteamVanguardUnit extends RoceVillagerSoldier implements ShieldStanceUnit {
@@ -42,6 +42,8 @@ public class SteamVanguardUnit extends RoceVillagerSoldier implements ShieldStan
     final static public float rangedDamageResist = 0.2f;
 
     public static final int DAMAGE_PER_BLOW = 1;
+    /** the most extra damage a fight can build up (7 + 10 = 17 a blow) */
+    public static final int MAX_STEAM_DAMAGE = 10;
     /** 10 seconds */
     public static final int CALM_TICKS = 200;
 
@@ -91,7 +93,7 @@ public class SteamVanguardUnit extends RoceVillagerSoldier implements ShieldStan
     /** called after a blow has dealt its damage, so the blow itself does not profit from its own bonus (buildings: MeleeAttackBuildingGoal) */
     public void onBlowLanded() {
         if (level().isClientSide()) return;
-        this.entityData.set(STEAM, getSteamDamage() + DAMAGE_PER_BLOW);
+        this.entityData.set(STEAM, Math.min(MAX_STEAM_DAMAGE, getSteamDamage() + DAMAGE_PER_BLOW));
         calmTicks = 0;
     }
 

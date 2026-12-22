@@ -2382,6 +2382,9 @@ public class RoceGameTests {
             forget(bp);
             com.mojang.logging.LogUtils.getLogger().info("ROCEVANGUARD building lost {} of {}, bonus {}", lost, hp, n);
             h.assertTrue(lost > 0 && n >= 2, "building lost " + lost + ", bonus " + n);
+            int max = com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit.MAX_STEAM_DAMAGE;
+            for (int i = 0; i < max + 5; i++) van.onBlowLanded();
+            h.assertTrue(van.getSteamDamage() == max, "the bonus went past its limit: " + van.getSteamDamage());
             h.succeed();
         });
     }
