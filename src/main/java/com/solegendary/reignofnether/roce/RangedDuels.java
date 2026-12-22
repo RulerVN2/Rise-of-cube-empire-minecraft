@@ -59,7 +59,7 @@ public class RangedDuels {
             k("Mounted Catapult", EntityRegistrar.MOUNTED_CATAPULT_UNIT, ResourceCosts.MOUNTED_CATAPULT),
             wagon, k("Corpse Wagon-r0", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 0; }),
             k("Corpse Wagon-arm3", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(3); }),
-            k("Corpse Wagon-arm0", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0); }),
+            k("Corpse Wagon-r4", EntityRegistrar.CORPSE_WAGON_UNIT, ResourceCosts.CORPSE_WAGON, m -> { ((com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) m).minRange = 4; }),
             k("Stray", EntityRegistrar.STRAY_UNIT, ResourceCosts.STRAY),
             k("Bogged", EntityRegistrar.BOGGED_UNIT, ResourceCosts.BOGGED),
             k("Mounted Crossbowman", EntityRegistrar.MOUNTED_CROSSBOWMAN_UNIT, ResourceCosts.MOUNTED_CROSSBOWMAN),

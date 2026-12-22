@@ -36,6 +36,7 @@ public class UnitBowAttackGoal<T extends net.minecraft.world.entity.Mob> extends
     private int attackWindupTime = random.nextInt(0,10); // time to wind up a bow attack
     private int attackCooldown = 0; // time to wait between bow windups
     private int attackTime = -1;
+    private int retargetCooldown = 0; // throttle for leaving a target that is too close to shoot
     private int seeTime; // how long we have seen the target for
 
     private static final int GARRISON_BONUS_RANGE_TO_FLYING = 10;
@@ -157,6 +158,18 @@ public class UnitBowAttackGoal<T extends net.minecraft.world.entity.Mob> extends
                 } else {
                     this.stopMoving();
                 }
+            }
+
+            // too close to shoot (Corpse Wagon): switch to an enemy farther away if there is one, otherwise wait
+            if (!isGarrisoned && ((AttackerUnit) this.mob).isBelowMinAttackRange(target)) {
+                this.mob.stopUsingItem();
+                if (!this.mob.level().isClientSide() && --retargetCooldown <= 0) {
+                    retargetCooldown = 5;
+                    LivingEntity other = MiscUtil.findClosestAttackableEntity(this.mob, attackRange, (net.minecraft.server.level.ServerLevel) this.mob.level());
+                    if (other != null && other != target)
+                        unit.getTargetGoal().setTarget(other);
+                }
+                return;
             }
 
             if (this.mob.isUsingItem()) {
