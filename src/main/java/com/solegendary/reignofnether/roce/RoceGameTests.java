@@ -459,6 +459,34 @@ public class RoceGameTests {
         });
     }
 
+    /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
+    @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
+    public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var bear = (com.solegendary.reignofnether.unit.units.illagers.WarBearUnit) UnitServerEvents.spawnMob(EntityRegistrar.WAR_BEAR_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 1, 12)), "bear_a");
+        var foes = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int[] at : new int[][]{{12, 12}, {12, 11}, {12, 13}, {13, 12}, {13, 11}, {13, 13}}) {   // the first one is bitten
+            var f = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(at[0], 1, at[1])), "bear_b"));
+            ((net.minecraft.world.entity.Mob) f).setNoAi(true);
+            foes.add(f);
+        }
+        h.runAfterDelay(10, () -> bear.getTargetGoal().setTarget(foes.get(0)));
+        h.onEachTick(() -> {
+            float bite = 600f - foes.get(0).getHealth();
+            if (bite <= 0f) return;
+            int swiped = 0;
+            for (int i = 1; i < foes.size(); i++) {
+                float lost = 600f - foes.get(i).getHealth();
+                if (lost <= 0f) continue;
+                swiped++;
+                h.assertTrue(Math.abs(lost - bite * 0.4f) < 0.1f, "a swiped enemy lost " + lost + ", the bitten one " + bite);
+            }
+            h.assertTrue(swiped == 3, swiped + " enemies swiped, expected 3");
+            h.succeed();
+        });
+    }
+
     /** Corpse Wagon (The Horde): it does not shoot an enemy within 6 blocks. Ordered at a close one it turns to an enemy farther away; with only the close one left it holds its fire. */
     @GameTest(template = "empty", batch = "roce_min_range", timeoutTicks = 700)
     public static void corpseWagonHasMinimumRange(GameTestHelper h) {

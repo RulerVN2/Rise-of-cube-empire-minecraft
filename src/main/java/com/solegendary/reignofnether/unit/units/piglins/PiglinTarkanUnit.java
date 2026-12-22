@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
  *  ONE wide entity (the rider and the mount are only drawn), so every RTS rule works on a single body, like the Camel Rider. Fast melee cavalry:
  *  the torch sets what it hits on fire for 3 seconds, the shield takes the edge off arrows. */
 public class PiglinTarkanUnit extends RoceVillagerSoldier {
-    final static public float maxHealth = 80f, movementSpeed = 0.34f, attackDamage = 6.0f, attacksPerSecond = 0.5f, armorValue = 3f, rangedDamageResist = 0.15f;
+    final static public float maxHealth = 80f, movementSpeed = 0.34f, attackDamage = 8.0f, attacksPerSecond = 0.5f, armorValue = 3f, rangedDamageResist = 0.15f;
     public static final int TORCH_BURN_SECONDS = 3;
 
     public PiglinTarkanUnit(EntityType<? extends Vindicator> entityType, Level level) {

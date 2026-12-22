@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: "duels = từng cặp lính, factions = đội hình trọn phe, tune = thử chỉ số"
+        description: "duels = từng cặp lính, factions = đội hình trọn phe"
         default: duels
 jobs:
   duels:

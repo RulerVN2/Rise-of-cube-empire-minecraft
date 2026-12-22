@@ -178,7 +178,7 @@ public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, Key
 
     // endregion
 
-    final static public float attackDamage = 7.0f;
+    final static public float attackDamage = 11.0f;
     final static public float bigHitDamageMod = 3f;
     final static public float cleavingHitDamageMod = -2;
     final static public float attacksPerSecond = 0.4f;
@@ -186,7 +186,7 @@ public class MarauderUnit extends PiglinBrute implements Unit, AttackerUnit, Key
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
-    final static public float maxHealth = 140.0f;
+    final static public float maxHealth = 200.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.28f;
     final static public float rangedDamageResist = 0.0f;

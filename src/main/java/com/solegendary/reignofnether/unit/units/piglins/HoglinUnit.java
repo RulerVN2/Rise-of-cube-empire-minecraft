@@ -181,14 +181,14 @@ public class HoglinUnit extends Hoglin implements Unit, AttackerUnit, Convertabl
 
     // endregion
 
-    final static public float attackDamage = 5.0f;
+    final static public float attackDamage = 8.0f;
     final static public float attacksPerSecond = 0.45f;
     final static public float attackRange = 2; // only used by ranged units or melee building attackers
     final static public float aggroRange = 10;
     final static public boolean willRetaliate = true; // will attack when hurt by an enemy
     final static public boolean aggressiveWhenIdle = true;
 
-    final static public float maxHealth = 75.0f;
+    final static public float maxHealth = 100.0f;
     final static public float armorValue = 0.0f;
     final static public float movementSpeed = 0.31f;
     public int maxResources = 100;
