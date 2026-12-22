@@ -38,7 +38,7 @@ import java.util.ArrayList;
 public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
 
     final static public float maxHealth = 45f;
-    final static public float movementSpeed = 0.36f;
+    final static public float movementSpeed = 0.30f; // was 0.36 (faster than every cavalry unit); now the same as the War Wagon, so cavalry can catch it
     final static public float attackDamage = 9.7f;
     final static public float attacksPerSecond = 0.303f;
     final static public float attackRange = 28f;
