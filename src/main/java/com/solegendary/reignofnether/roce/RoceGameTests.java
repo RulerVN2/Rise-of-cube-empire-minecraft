@@ -70,6 +70,8 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_vanguard") public static void clearAfterBatch34(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_vanguard_b") public static void clearAfterBatch35(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_vanguard_c") public static void clearAfterBatch36(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_camel_many_rts") public static void clearAfterBatch37(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_camel_many") public static void clearAfterBatch38(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_wagon") public static void clearAfterBatch20(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -2271,6 +2273,66 @@ public class RoceGameTests {
             });
         };
         next[0].run();
+    }
+
+    /** Many Camel Riders (Illager) get a new move order every 4 s: none may stand still for 2 s while it still has a path. */
+    @GameTest(template = "empty", batch = "roce_camel_many_rts", timeoutTicks = 1300)
+    public static void camelRidersNeverFreezeWithRtsPaths(GameTestHelper h) { camelsKeepMoving(h, true); }
+
+    @GameTest(template = "empty", batch = "roce_camel_many", timeoutTicks = 1300)
+    public static void camelRidersNeverFreeze(GameTestHelper h) { camelsKeepMoving(h, false); }
+
+    private static String mountState(net.minecraft.world.entity.Mob rider) {
+        if (!(rider.getVehicle() instanceof net.minecraft.world.entity.animal.camel.Camel c)) return "no camel";
+        var p = c.getNavigation().getPath();
+        var mc = c.getMoveControl();
+        var aim = p == null || p.isDone() ? null : p.getNextEntityPos(c);
+        return String.format("pos=%.3f,%.3f,%.3f yaw=%.1f node=%s aim=%s stuck=%s | sit=%s transition=%s poseTime=%d refuse=%s pose=%s eating=%s rearing=%s noAi=%s | wanted=%.3f,%.3f,%.3f mod=%.2f has=%s speed=%.3f zza=%.3f dm=%s ground=%s hcol=%s dash=%s cd=%d | leash=%s ctrl=%s goal=%s effects=%s gt=%d tick=%d",
+                c.getX(), c.getY(), c.getZ(), c.getYRot(), p == null ? "-" : p.getNextNodeIndex() + "/" + p.getNodeCount(), aim, c.getNavigation().isStuck(),
+                c.isCamelSitting(), c.isInPoseTransition(), c.getPoseTime(), c.refuseToMove(), c.getPose(), c.isEating(), c.isStanding(), c.isNoAi(),
+                mc.getWantedX(), mc.getWantedY(), mc.getWantedZ(), mc.getSpeedModifier(), mc.hasWanted(), c.getSpeed(), c.zza, c.getDeltaMovement(), c.onGround(), c.horizontalCollision, c.isDashing(), c.getJumpCooldown(),
+                c.isLeashed(), c.getControllingPassenger() == rider, ((com.solegendary.reignofnether.unit.interfaces.Unit) rider).getMoveGoal().getMoveTarget(), c.getActiveEffects(), c.level().getGameTime(), c.tickCount);
+    }
+
+    private static void camelsKeepMoving(GameTestHelper h, boolean rts) {
+        boolean before = UnitServerEvents.rtsPathfinding;
+        UnitServerEvents.rtsPathfinding = rts;
+        flatArea(h, 48, 48);
+        var lv = h.getLevel();
+        int n = 12;
+        var riders = new net.minecraft.world.entity.Mob[n];
+        var last = new net.minecraft.world.phys.Vec3[n];
+        int[] still = new int[n]; int[] orders = {0}; int[] freezes = {0}; int[] trace = new int[n]; int[] t = {0};
+        for (int i = 0; i < n; i++) {
+            riders[i] = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.CAMEL_RIDER_UNIT.get(), lv, h.absolutePos(new BlockPos(6 + 12 * (i % 4), 0, 8 + 14 * (i / 4))), "camel_many");
+            riders[i].setInvulnerable(true);
+        }
+        var rnd = new java.util.Random(7);
+        var log = com.mojang.logging.LogUtils.getLogger();
+        h.onEachTick(() -> {
+            if (++t[0] < 30) return;
+            for (int i = 0; i < n; i++) {
+                var r = riders[i];
+                var v = r.getVehicle() != null ? r.getVehicle() : r;
+                var goal = ((com.solegendary.reignofnether.unit.interfaces.Unit) r).getMoveGoal();
+                if (t[0] < 1100 && (t[0] + i * 7) % 80 == 0) {
+                    goal.setMoveTarget(h.absolutePos(new BlockPos(3 + rnd.nextInt(42), 1, 3 + rnd.nextInt(42))));
+                    orders[0]++; still[i] = 0;
+                }
+                boolean moved = last[i] == null || v.position().distanceToSqr(last[i]) > 1.0E-4;
+                last[i] = v.position();
+                still[i] = moved || goal.getMoveTarget() == null || goal.getMoveTarget().distSqr(v.blockPosition()) < 16 ? 0 : still[i] + 1;
+                if (still[i] == 12 && trace[i] == 0) trace[i] = 8;   // log a few ticks of every halt
+                if (trace[i] > 0) { trace[i]--; log.info("ROCECAMEL rts={} #{} still={} {}", rts, i, still[i], mountState(r)); }
+                if (still[i] == 40) { freezes[0]++; log.info("ROCECAMEL FREEZE rts={} #{} {}", rts, i, mountState(r)); }
+            }
+        });
+        h.runAfterDelay(1200, () -> {
+            UnitServerEvents.rtsPathfinding = before;
+            log.info("ROCECAMEL done rts={} orders={} freezes={}", rts, orders[0], freezes[0]);
+            h.assertTrue(freezes[0] == 0, freezes[0] + " time(s) a Camel Rider stood still for 2 s with an order it had not finished (" + orders[0] + " orders)");
+            h.succeed();
+        });
     }
 
     private static com.solegendary.reignofnether.unit.units.villagers.SteamVanguardUnit vanguard(GameTestHelper h, int x, int z, String owner) {
