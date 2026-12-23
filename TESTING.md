@@ -5278,3 +5278,11 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 - Sửa lỗi: nghiên cứu Husk và Drowned biến cả Chainhook Brute thành Husk/Drowned. Giờ chỉ biến Zombie.
 - Test mới `abominationDoubleChopsEveryThirdBlow`, `huskResearchKeepsTheHordeHeavies`. GameTest 2/2 "All 88 required tests passed".
 - Cần xem trong game: cỡ hai mẫu, nhịp chém so với lúc mất máu, icon, nút ở Stronghold, và hoạt ảnh các lính vừa sửa.
+
+## ron-core: Hook Pull (Chainhook Brute) and Poison Aura (Abomination), The Horde
+Art: the owner's "Horde FX V2" pack (`tools/art_horde/horde_heavies/FX_VI.txt`): new clips `hook_pull` and `poison_aura`; geometry, texture and the old clips are unchanged. Ability icon drawn from the model's own hook.
+- **Hook Pull** (Chainhook Brute, key Q, right click for auto-cast, 20 s cooldown, reach 7): click an enemy unit. The Brute walks into reach, stops, throws; the hook lands after 0.9 s, the target is stunned for about 0.75 s and dragged to 1.75 blocks from the Brute, who then attacks it. No damage of its own.
+- It must refuse: heroes, flyers, cavalry and riders, engines (Steam Engine, Mounted Catapult, Corpse Wagon...), units as wide as a War Bear or wider, buildings, allies. A wall between them makes the hook miss or stops the pull. A new order does not cancel a thrown hook; Stop, a stun or death does.
+- Look at: the chain reaches exactly to the target near (3 blocks) and far (7), the target slides smoothly, and after a miss the chain comes back.
+- **Poison Aura** (Abomination, always on): green ring; living enemy units inside about 3 blocks get Poison I (about 1 damage a second, never kills), gone 2 s after leaving. Not the undead, engines, allies or neutral animals. Several Abominations do not add up.
+- GameTests: `hookPullDragsAnEnemy`, `hookPullPicksItsTargets`, `abominationAuraPoisonsLivingEnemies` (batch `roce_hook`).

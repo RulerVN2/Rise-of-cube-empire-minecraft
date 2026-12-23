@@ -84,6 +84,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_hud_damage") public static void clearAfterBatch47(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_min_range") public static void clearAfterBatch48(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_abomination") public static void clearAfterBatch50(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_hook") public static void clearAfterBatch51(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_nether_tech") public static void clearAfterBatch49(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void flat(GameTestHelper h) { flatArea(h, 24, 24); }
@@ -681,6 +682,104 @@ public class RoceGameTests {
             h.assertTrue(lost[0] > 1f && Math.abs(lost[2] - lost[0] * 1.6f) < 0.1f, "target lost " + java.util.Arrays.toString(lost));
             h.assertTrue(friend.getHealth() >= 600f, "it hurt its own side");
             h.assertTrue(!abo.isDoubleChopping(), "the double chop never ends");
+            h.succeed();
+        });
+    }
+
+    private static com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit hookBrute(GameTestHelper h, int x, int z) {
+        return (com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) UnitServerEvents.spawnMob(EntityRegistrar.ZOMBIE_BRUTE_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(x, 1, z)), "hook_a");
+    }
+    private static net.minecraft.world.entity.LivingEntity hookFoe(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, int x, int z, String owner) {
+        return tough(UnitServerEvents.spawnMob(type, h.getLevel(), h.absolutePos(new BlockPos(x, 1, z)), owner));
+    }
+
+    /** Hook Pull (Chainhook Brute, The Horde): walks into reach, drags the enemy next to itself, starts the cooldown, then fights it; a wall in between stops it. */
+    @GameTest(template = "empty", batch = "roce_hook", timeoutTicks = 500)
+    public static void hookPullDragsAnEnemy(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var hook = com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit.HOOK_PULL;
+        var brute = hookBrute(h, 3, 6);
+        var foe = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 14, 6, "hook_b");
+        ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+        var walled = hookBrute(h, 6, 18);
+        var behind = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 11, 18, "hook_b");
+        ((net.minecraft.world.entity.Mob) behind).setNoAi(true);
+        double foeX = foe.getX(), behindX = behind.getX();
+        double[] nearest = {99};
+        h.runAfterDelay(20, () -> {
+            hook.use(lv, brute, foe);
+            h.assertTrue(brute.isBusyWithHook() && !brute.isHooking(), "11 blocks away it should walk first");
+            hook.use(lv, walled, behind);
+        });
+        // the wall rises while the hook is in the air: the pull must end at it
+        h.runAfterDelay(30, () -> { for (int z = 15; z <= 21; z++) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(9, y, z), net.minecraft.world.level.block.Blocks.STONE); });
+        h.onEachTick(() -> nearest[0] = Math.min(nearest[0], Math.hypot(foe.getX() - brute.getX(), foe.getZ() - brute.getZ())));
+        h.runAfterDelay(260, () -> {
+            h.assertTrue(foeX - foe.getX() > 3.5, "the enemy was dragged only " + (foeX - foe.getX()) + " blocks");
+            h.assertTrue(nearest[0] < 2.3, "it never came closer than " + nearest[0]);
+            h.assertTrue(!hook.isOffCooldown(brute), "no cooldown");
+            h.assertTrue(foe.getHealth() < 600f, "the Brute does not fight the enemy it has pulled in");
+            h.assertTrue(Math.abs(behind.getX() - behindX) < 0.6, "pulled through a wall, moved " + (behindX - behind.getX()));
+            h.assertTrue(!walled.isBusyWithHook(), "the missed hook never ends");
+            h.succeed();
+        });
+    }
+
+    /** Hook Pull refuses its own side, huge units and engines; with auto-cast on it hooks an enemy by itself, and Stop ends it. */
+    @GameTest(template = "empty", batch = "roce_hook", timeoutTicks = 400)
+    public static void hookPullPicksItsTargets(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var hook = com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit.HOOK_PULL;
+        var brute = hookBrute(h, 4, 4);
+        brute.setNoAi(true);
+        for (var t : java.util.List.of(EntityRegistrar.WAR_BEAR_UNIT.get(), EntityRegistrar.STEAM_TANK_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), EntityRegistrar.ABOMINATION_UNIT.get(), EntityRegistrar.GYRODYNE_UNIT.get())) {
+            var e = UnitServerEvents.spawnMob(t, lv, h.absolutePos(new BlockPos(9, 1, 4)), "hook_b");
+            brute.orderHook((net.minecraft.world.entity.LivingEntity) e);
+            h.assertTrue(!brute.isBusyWithHook(), t + " can be hooked");
+            e.discard();
+        }
+        var friend = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 8, 4, "hook_a");
+        brute.orderHook(friend);
+        h.assertTrue(!brute.isBusyWithHook(), "it hooks its own side");
+        friend.discard();
+        var auto = hookBrute(h, 4, 14);
+        auto.setAutocast(hook);
+        var foe = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 10, 14, "hook_b");
+        ((net.minecraft.world.entity.Mob) foe).setNoAi(true);
+        auto.getTargetGoal().setTarget(foe);
+        boolean[] hooked = {false};
+        h.onEachTick(() -> {
+            if (!hooked[0] && auto.isHooking() && auto.getHookAge() == 5) {
+                hooked[0] = true;
+                com.solegendary.reignofnether.unit.interfaces.Unit.fullResetBehaviours(auto);
+                h.assertTrue(!auto.isHooking(), "Stop does not end the hook");
+                h.succeed();
+            }
+        });
+    }
+
+    /** Poison Aura (Abomination, The Horde): poisons living enemy units within about 3 blocks, nobody else. */
+    @GameTest(template = "empty", batch = "roce_hook", timeoutTicks = 200)
+    public static void abominationAuraPoisonsLivingEnemies(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var abo = UnitServerEvents.spawnMob(EntityRegistrar.ABOMINATION_UNIT.get(), lv, h.absolutePos(new BlockPos(12, 1, 12)), "hook_a");
+        ((net.minecraft.world.entity.Mob) abo).setNoAi(true);
+        var near = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 14, 12, "hook_b");
+        var far = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 17, 12, "hook_b");
+        var friend = hookFoe(h, EntityRegistrar.VILLAGER_UNIT.get(), 12, 14, "hook_a");
+        var undead = hookFoe(h, EntityRegistrar.ZOMBIE_UNIT.get(), 10, 12, "hook_b");
+        var engine = hookFoe(h, EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), 12, 10, "hook_b");
+        for (var e : java.util.List.of(near, far, friend, undead, engine)) ((net.minecraft.world.entity.Mob) e).setNoAi(true);
+        var poison = net.minecraft.world.effect.MobEffects.POISON;
+        h.runAfterDelay(125, () -> {
+            float lost = 600f - near.getHealth();
+            h.assertTrue(near.hasEffect(poison) && lost >= 3f && lost <= 7f, "the enemy beside it lost " + lost + " in 6 seconds, expected about 1 a second");
+            h.assertTrue(!far.hasEffect(poison), "an enemy 5 blocks away is poisoned");
+            h.assertTrue(!friend.hasEffect(poison), "its own side is poisoned");
+            h.assertTrue(!undead.hasEffect(poison) && !engine.hasEffect(poison), "an undead or an engine is poisoned");
             h.succeed();
         });
     }

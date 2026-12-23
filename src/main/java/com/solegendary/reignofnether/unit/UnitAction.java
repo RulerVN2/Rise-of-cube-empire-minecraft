@@ -92,6 +92,7 @@ public enum UnitAction {
     DEPLOY_WAR_WAGON,   // ROCE (Illager): War Wagon -> Mini War Camp
     PACK_UP_WAR_CAMP,   // ROCE (Illager): Mini War Camp -> War Wagon
     SHOOT_GREATBOLT,    // ROCE (Villager): Cannon -> Greatbolt
+    HOOK_PULL, HOOK_PULL_AUTOCAST_ENABLE, HOOK_PULL_AUTOCAST_DISABLE,   // ROCE (The Horde): Chainhook Brute -> Hook Pull
 
     // hero abilities
     BLOOD_MOON,

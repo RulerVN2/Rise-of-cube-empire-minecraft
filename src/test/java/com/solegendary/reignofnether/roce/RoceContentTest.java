@@ -488,7 +488,7 @@ public class RoceContentTest {
             Path json = RES.resolve("assets/reignofnether/models/entity/roce/" + id + ".json");
             if (!Files.exists(json)) { problems.add("no model json " + id); continue; }
             var anims = com.google.gson.JsonParser.parseString(read(json)).getAsJsonObject().getAsJsonObject("anims").keySet();
-            if (!anims.containsAll(List.of("idle", "walk", "attack")) || id.equals("abomination") && !anims.contains("double_chop")) problems.add(id + " misses clips: " + anims);
+            if (!anims.containsAll(List.of("idle", "walk", "attack")) || !anims.containsAll(id.equals("abomination") ? List.of("double_chop", "poison_aura") : List.of("hook_cast", "hook_pull"))) problems.add(id + " misses clips: " + anims);
         }
         for (String c : new String[]{"blue", "brown", "cyan", "gray", "green", "orange", "pink", "purple", "red", "yellow"})
             if (!Files.exists(RES.resolve("assets/reignofnether/textures/entities/roce/horde_heavies/" + c + ".png"))) problems.add("no horde_heavies texture " + c);

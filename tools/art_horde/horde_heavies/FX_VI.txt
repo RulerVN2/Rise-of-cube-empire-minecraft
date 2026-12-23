@@ -1,0 +1,51 @@
+THE HORDE • BẢN FX 02
+Mở Blockbench/*.bbmodel > Animate. Chọn hook_pull cho Brute hoặc poison_aura cho Abomination.
+Video Preview/Horde_FX.mp4: trái là cú kéo trúng, phải là hào quang độc khi đứng và khi bổ dao.
+Lính áo đỏ chỉ là đối tượng minh họa trong video. Model không chứa kẻ địch giả.
+
+TÀI NGUYÊN
+Thay cả geometry và animation cùng lúc; bản cũ thiếu xương hiệu ứng. Đã kèm lại toàn bộ texture,
+icon và các clip cũ. Đường dẫn model, texture và HUD giữ như bản đầu; xem README_VI.txt.
+Không cần texture hạt ngoài. Gói này không phải mod JAR hay datapack cài độc lập.
+
+CHAINHOOK BRUTE
+animation.chainhook_brute.hook_pull • 2 giây, chạy 1 lần, toàn thân.
+00–17: vung tay, phóng móc. 18–20: ghim, căng xích, lóe vàng. 21–32: kéo mục tiêu theo đường
+cong tăng rồi giảm tốc, kèm bụi và chỉ hướng. 33–40: trả cổ tay về tư thế chờ.
+animation.chainhook_brute.hook_cast vẫn là clip phóng hụt ban đầu. Chỉ chọn hook_pull cho cú
+đánh đã xác định mục tiêu. Nếu bị ngắt, dừng controller, bỏ Pull và trở về idle/walk.
+Để tránh lệch, khóa hướng thân về phía mục tiêu khi tung móc. Đồng bộ thời điểm bắt đầu
+với server. Preview chuẩn: địch cùng độ cao, từ 4,50 còn 1,75 block; không scale model.
+Keyframe có tầm cố định, không tự tìm entity. Với khoảng cách khác, nên cập nhật vị trí bone
+meat_hook và scale Z của chain theo mục tiêu thật bằng renderer, hoặc giới hạn cự ly khi dùng clip.
+Không cho phát đồng thời cả hai clip và không vẽ thêm dây nếu đã dùng dây tích hợp.
+
+ABOMINATION
+animation.abomination.poison_aura • chu kỳ 2,4 giây; loop. Các vạch cách tâm 48 px = 3 block.
+Thêm một AnimationController GeckoLib riêng, transition 0, chạy thenLoop cho clip này khi bật độc.
+Controller cũ vẫn chạy idle / walk / attack / double_chop. Clip độc chỉ điều khiển miasma_edge_*
+và venom_*, không ghi đè chuyển động tay chân. Muốn xem cả hai cùng lúc trong Blockbench, bật
+đồng thời idle và poison_aura. Không có cơ chế ăn xác.
+Vành đứt mô tả bán kính ngang, bám theo đơn vị, không tự uốn theo địa hình.
+Nếu đổi scale ngoài model thì cần điều chỉnh bán kính hiển thị tương ứng.
+
+TÍCH HỢP TÙY CHỌN • Java 17 / Forge 1.20.1, tên lớp Mojmap
+Integration/roce/horde/HordeEffects.java là mã nguồn mẫu, không tự đăng ký sự kiện.
+Chép vào src/main/java/roce/horde/ hoặc sửa package. Cần nối với class đơn vị của dự án.
+Ví dụ phía server (20 tick/giây):
+  - BiPredicate<LivingEntity, LivingEntity> enemy phải gọi quan hệ phe và luật chọn mục tiêu
+    của RoN/ROCE. Loại đồng minh, dân trung lập, công trình, mục tiêu miễn kéo/miễn độc.
+    Không thay bằng quy tắc khác UUID, khác owner, hay luôn true.
+  - Mỗi Brute giữ một biến riêng kiểu HordeEffects.Pull. Khi bắt đầu, xóa biến cũ và chốt
+    target; tại tick 18 gọi pull = HordeEffects.latch(this, target, enemy).
+    Nếu null: hủy cú kéo. Các tick sau: if (pull != null && !pull.tick(elapsed)) pull = null;
+    elapsed là tick tính từ đầu clip, không phải tickCount của đơn vị. Ngừng navigation
+    của Brute trong lúc dùng chiêu. Cần đồng bộ hủy chiêu khi đứt xích hoặc mục tiêu chết.
+    Mã di chuyển ngang có kiểm tra va chạm; dừng khi bị chắn, không dịch chuyển xuyên tường.
+  - Khi hào quang hoạt động: gọi HordeEffects.auraTick(this, enemy) mỗi server tick.
+    Mỗi 20 tick xét địch có đường nhìn, chênh cao tối đa 1,5 block trong bán kính 3 block.
+    Áp Poison I 36 tick, không cộng dồn cấp. Theo miễn nhiễm và giới hạn của hiệu ứng vanilla.
+    Nếu muốn độc tác dụng cả lên undead miễn nhiễm, phải đổi sang hiệu ứng riêng trong mod.
+  - Hai hiệu ứng không tự chỉnh sát thương đánh thường, giá hay hồi chiêu.
+Đã kiểm tra clip, bone, đường kéo và render mô phỏng ngoài game. Chưa biên dịch Java với dự án,
+chưa chạy client/server Minecraft; cần thử trong trận, nhất là khác cự ly và khi bị chặn.

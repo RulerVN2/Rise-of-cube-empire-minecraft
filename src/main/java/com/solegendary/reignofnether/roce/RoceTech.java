@@ -61,7 +61,7 @@ public final class RoceTech {
     static boolean isVillagerWorker(Object e) { return e instanceof VillagerUnit && !(e instanceof SlaveUnit); }
     static boolean isPlainMilitia(Object e) { return e instanceof MilitiaUnit && !(e instanceof RoceVillagerSoldier); }
 
-    static boolean isCavalry(Object e) {
+    public static boolean isCavalry(Object e) {
         return e instanceof KnightUnit || e instanceof CamelRiderUnit || e instanceof MountedCrossbowmanUnit || e instanceof RavagerUnit
                 || e instanceof WarBearUnit || e instanceof com.solegendary.reignofnether.unit.units.neutral.VillagerLlamaUnit;
     }
@@ -70,6 +70,14 @@ public final class RoceTech {
         return e instanceof BombardCannonUnit || e instanceof MountedCatapultUnit || e instanceof AirshipUnit
                 || (e instanceof com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit
                     && !(e instanceof com.solegendary.reignofnether.unit.units.monsters.PhantomUnit));
+    }
+
+    /** wooden or iron engines and flying machines of every faction: nothing on them can be poisoned or hooked */
+    public static boolean isMachine(Object e) {
+        return isSiege(e) || e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit || e instanceof com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit;
     }
 
     /** foot soldiers (infantry): not a worker, not cavalry, not siege */

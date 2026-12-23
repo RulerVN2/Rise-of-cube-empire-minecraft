@@ -135,6 +135,11 @@ public class RangedDuels {
         Kind blaze = k("Blaze", EntityRegistrar.BLAZE_UNIT, ResourceCosts.BLAZE), abo = k("Abomination", EntityRegistrar.ABOMINATION_UNIT, ResourceCosts.ABOMINATION);
         cross(all, List.of(army("Abomination ", abo, 4)), big);
         cross(all, List.of(army("Abomination ", abo, 4)), List.of(army("War Bear ", bear, 4), army("Musketeer ", musk, 9), army("Swordman ", sword, 15), army("Vindicator ", vind, 12), army("Headhunter ", head, 12), army("Brute ", brute, 15)));
+        Kind hooker = k("Chainhook Brute hook", EntityRegistrar.ZOMBIE_BRUTE_UNIT, ResourceCosts.ZOMBIE_BRUTE, m -> ((com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) m).setAutocast(com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit.HOOK_PULL));
+        for (Kind z : List.of(zbrute, hooker)) cross(all, List.of(solo(z)), List.of(solo(musk), solo(pill), solo(head), solo(sword), solo(vind), solo(brute)));
+        cross(all, List.of(army("mid H hook", hooker, 9, zombie, 9, stray, 9)), List.of(mid.get(0), mid.get(1), mid.get(3)));
+        Army lateHook = army("late H Abomination hook", abo, 3, hooker, 3, stray, 8, acid, 5, wagon, 4);
+        cross(all, List.of(lateHook), List.of(late.get(0), late.get(1), late.get(3)));
         Army lateAbo = army("late H Abomination", abo, 3, zbrute, 3, stray, 8, acid, 5, wagon, 4);   // 3 of them for the 4 crawlers and 6 Chainhook Brutes of late H
         cross(all, List.of(lateAbo), List.of(late.get(0), late.get(1), late.get(3)));
         cross(all, List.of(tech(lateAbo, H)), List.of(tech(late.get(0), V), tech(late.get(1), I), tech(late.get(3), N)));

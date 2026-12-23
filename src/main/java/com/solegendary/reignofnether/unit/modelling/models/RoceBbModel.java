@@ -60,6 +60,13 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     /** the guard clip has the shield fully up from this second on (before its recoil) */
     private static final float GUARD_UP = 0.33F;
     private final Matrix4f[] world;
+    /** Chainhook Brute: extra length (model units) of the thrown chain over that of its clip, and how far the effects at the hooked unit move with it. Zero = as drawn by the clip. */
+    private float hookReach = 0, hookFx = 0;
+    /** length of the chain at rest, its scale is 1 + reach / this */
+    private static final float CHAIN_LENGTH = 10.9F;
+    /** Abomination: the poison ring is only there when its clip plays */
+    private final java.util.Set<String> auraBones = new java.util.HashSet<>();
+    private boolean hideAura = false;
 
     public RoceBbModel(String name, Kind kind) {
         this.kind = kind;
@@ -85,6 +92,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             JsonObject b = bs.get(i).getAsJsonObject();
             names[i] = b.get("n").getAsString();
             index.put(names[i], i);
+            if (names[i].startsWith("miasma_") || names[i].startsWith("venom_")) auraBones.add(names[i]);
             parent[i] = b.get("p").getAsInt();
             pivot[i] = floats(b.getAsJsonArray("o"));
             rest[i] = floats(b.getAsJsonArray("r"));
@@ -199,6 +207,13 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             } else SHIELD_START.remove(e);
         } else if (kind == Kind.HEAVY) {         // Chainhook Brute, Abomination: one full-body clip at a time, attack before walk / idle
             // the damage falls when the blow starts, so the clip starts with the weapon already raised (its impact is then about 0.35 s away)
+            if (e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit b && b.isHooking() && e.deathTime == 0) { playHook(b, ageInTicks - e.tickCount); return; }
+            if (!auraBones.isEmpty()) {          // the poison ring runs beside whatever the body does
+                hideAura = e.deathTime > 0;
+                overClip = clips.get("poison_aura");
+                overlayTime = (ageInTicks / 20.0F) % overClip.len;
+                overlayBones = auraBones;
+            }
             boolean twice = e instanceof com.solegendary.reignofnether.unit.units.monsters.AbominationUnit a && a.isDoubleChopping();
             String blow = twice ? "double_chop" : "attack";
             float from = twice ? 0.45F : clips.containsKey("double_chop") ? 0.4F : 0.3F, ticks = (len(blow) - from) * 20.0F;
@@ -260,11 +275,33 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         }
     }
 
+    /** The clip throws the hook 4.5 blocks far and reels it in to 1.75; the chain and the effects are stretched to where the hooked unit really is. */
+    private void playHook(com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit b, float partial) {
+        float age = b.getHookAge() + partial;
+        var hooked = b.getHooked();
+        if (hooked != null) {
+            var d = hooked.getPosition(partial).subtract(b.getPosition(partial));
+            b.drawnHookDistance = (float) Math.hypot(d.x, d.z) / com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit.MODEL_SCALE;
+        }
+        boolean missed = b.hasHookMissed();
+        play(missed ? "hook_cast" : "hook_pull", age / 20.0F);
+        float u = Math.max(0.0F, Math.min(1.0F, (age - 20.0F) / 12.0F));
+        float drawn = missed ? 4.5F : 4.5F - 2.75F * u * u * (3.0F - 2.0F * u);
+        Track hook = clip.tracks[index.get("meat_hook")];
+        float out = hook == null ? 0.0F : -sample(hook.pos, time, 0.0F)[2];
+        float share = age < 18.0F || missed ? Math.min(1.0F, out / (missed ? 23.0F : 27.0F)) : Math.max(0.0F, Math.min(1.0F, (36.0F - age) / 4.0F));
+        hookFx = (b.drawnHookDistance - drawn) * 16.0F;
+        hookReach = Math.max(-out, hookFx * share);
+    }
+
     @Override
     public final void setupAnim(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         for (float[] x : extra) { x[0] = 0; x[1] = 0; x[2] = 0; }
         clip = null;
         overClip = null;
+        hookReach = 0;
+        hookFx = 0;
+        hideAura = false;
         animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
@@ -296,6 +333,11 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             float[] rot = t == null ? new float[]{0, 0, 0} : sample(t.rot, time, 0.0F);
             float[] pos = t == null ? new float[]{0, 0, 0} : sample(t.pos, time, 0.0F);
             float[] scl = t == null || t.scl == null ? new float[]{1, 1, 1} : sample(t.scl, time, 1.0F);
+            if (hookFx != 0) {
+                if (names[i].equals("meat_hook")) pos[2] -= hookReach;
+                else if (names[i].equals("chain")) scl[2] += hookReach / CHAIN_LENGTH;
+                else if (names[i].startsWith("strike_") || names[i].startsWith("skid_") || names[i].startsWith("reel_")) pos[2] -= hookFx;
+            }
             float[] o = pivot[i];
             Matrix4f m = world[i].identity();
             if (parent[i] >= 0) m.set(world[parent[i]]);
@@ -305,6 +347,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
                     .rotateX((float) Math.toRadians(rest[i][0] + rot[0] + extra[i][0]))
                     .scale(scl[0], scl[1], scl[2])
                     .translate(-o[0], -o[1], -o[2]);
+            if (hideAura && auraBones.contains(names[i])) continue;
             float[] q = quads[i];
             for (int k = 0; k + 22 < q.length; k += 23) {
                 nv.set(q[k + 20], q[k + 21], q[k + 22]);
