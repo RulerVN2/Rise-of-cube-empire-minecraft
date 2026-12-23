@@ -58,9 +58,20 @@ public class ResourceCostConfigEntry {
         builder.pop();
     }
 
-    public Integer getFood() {return this.FOOD.get();}
-    public Integer getWood() {return this.WOOD.get();}
-    public Integer getOre() {return this.ORE.get();}
-    public Integer getSeconds() {return this.SECONDS.get();}
-    public Integer getPopulation() {return this.POPULATION.get();}
+    /** Forge re-reads a config file it has just written (first launch, new version) on another thread, and ConfigValue.get() returns null
+     *  when that empties its cache in the middle of the call. That used to crash the game while loading, so ask again. */
+    private static Integer read(ForgeConfigSpec.ConfigValue<Integer> value, int fallback) {
+        for (int i = 0; i < 100; i++) {
+            Integer v = value.get();
+            if (v != null) return v;
+            Thread.onSpinWait();
+        }
+        return fallback;
+    }
+
+    public Integer getFood() {return read(this.FOOD, default_food);}
+    public Integer getWood() {return read(this.WOOD, default_wood);}
+    public Integer getOre() {return read(this.ORE, default_ore);}
+    public Integer getSeconds() {return read(this.SECONDS, default_seconds);}
+    public Integer getPopulation() {return read(this.POPULATION, default_population);}
 }
