@@ -660,7 +660,8 @@ public class RoceGameTests {
         abo.setNoAi(true);
         var foes = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
         for (int[] at : new int[][]{{10, 12}, {11, 12}, {11, 13}, {11, 11}, {10, 13}}) {   // the first one is the target
-            var f = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(at[0], 1, at[1])), "abo_b"));
+            var f = tough(UnitServerEvents.spawnMob(EntityRegistrar.HUSK_UNIT.get(), lv, h.absolutePos(new BlockPos(at[0], 1, at[1])), "abo_b"));   // undead: the poison aura must not add to what is measured
+            f.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
             ((net.minecraft.world.entity.Mob) f).setNoAi(true);
             foes.add(f);
         }

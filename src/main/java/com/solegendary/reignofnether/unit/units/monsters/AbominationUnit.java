@@ -33,7 +33,7 @@ import java.util.List;
  *  Poison Aura: Poison I on every living enemy unit within {@link #AURA_RADIUS} blocks, as long as it stays there; undead and engines are immune, several auras do not add up.
  *  Every third blow is a Double Chop: the cleaver of the arm on its back also strikes the target and up to two more enemies beside it for {@link #CHOP_SHARE} of the damage. */
 public class AbominationUnit extends ZombieUnit {
-    final static public float attackDamage = 8f;
+    final static public float attackDamage = 7f;
     final static public float attacksPerSecond = 0.5f;
     final static public float maxHealth = 250f;
     final static public float armorValue = 4f;
