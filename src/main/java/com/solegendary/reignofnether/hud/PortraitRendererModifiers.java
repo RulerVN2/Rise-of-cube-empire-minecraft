@@ -30,14 +30,14 @@ public class PortraitRendererModifiers {
         int scale = 0;
 
         if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit) {
-            yOffset = -6;
-            scale = -18;
+            yOffset = -10;
+            scale = -21;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.AirshipUnit) {
-            yOffset = -4;
-            scale = -14;
+            yOffset = -100;
+            scale = -34;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit) {
-            yOffset = -22;
-            scale = -16;
+            yOffset = -79;   // tall hitbox: the eye-height based position put the hull below the frame; shown whole
+            scale = -28;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit) {
             yOffset = -20;
             scale = -14;
@@ -45,18 +45,29 @@ public class PortraitRendererModifiers {
             yOffset = -35;   // hitbox is 2.6 tall, so the eye-height based position puts the head below the 60px frame
             scale = -10;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.WarBearUnit) {
-            yOffset = -12;
-            scale = -9;
-        } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit
-                || entity instanceof com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit) {
-            yOffset = -10;
-            scale = -10;
+            yOffset = -45;
+            scale = -18;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit) {
+            yOffset = -38;
+            scale = -20;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit) {
+            yOffset = -63;
+            scale = -25;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit) {
+            yOffset = -50;
+            scale = -23;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.AbominationUnit) {
+            yOffset = -57;
+            scale = -31;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit) {
+            yOffset = -32;
+            scale = -16;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit) {
-            yOffset = -10;
-            scale = -10;
+            yOffset = -26;
+            scale = -26;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit) {
-            yOffset = -14;
-            scale = -5;
+            yOffset = -42;
+            scale = -18;
         } else if (entity instanceof Warden) {
             yOffset = -60;
             scale = -21;

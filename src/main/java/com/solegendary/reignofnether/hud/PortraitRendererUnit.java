@@ -721,6 +721,7 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
 
         // for some reason this snippet causes drawLineBox to draw lines in completely wrong locations while in
         // spectator mode
+        com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer.drawingPortrait = true;
         RenderSystem.runAsFancy(() -> {
             try {
                 MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -737,6 +738,7 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
                 //System.out.println("Caught reportedException: " + e);
             }
         });
+        com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer.drawingPortrait = false;
         entityrenderdispatcher.setRenderShadow(true);
 
         if (shouldAnimate()) {

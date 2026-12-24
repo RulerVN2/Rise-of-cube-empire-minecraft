@@ -60,6 +60,11 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     /** the guard clip has the shield fully up from this second on (before its recoil) */
     private static final float GUARD_UP = 0.33F;
     private final Matrix4f[] world;
+    /** Steam Engine: limbSwing grows by 4 per block, and one turn of its 9.5 pixel wheels is 3.73 blocks */
+    private static final float LIMB_PER_WHEEL_TURN = 14.9F;
+    private static final java.util.Set<String> WHEEL_BONES = java.util.Set.of("wheel_front_l", "wheel_front_r", "wheel_back_l", "wheel_back_r", "rod_0", "rod_2");
+    /** Steam Engine: how far a puff of steam trails behind per unit it has risen above the chimney */
+    private float steamDrag = 0;
     /** Chainhook Brute: extra length (model units) of the thrown chain over that of its clip, and how far the effects at the hooked unit move with it. Zero = as drawn by the clip. */
     private float hookReach = 0, hookFx = 0;
     /** length of the chain at rest, its scale is 1 + reach / this */
@@ -180,6 +185,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
             else play("idle", (ageInTicks / 20.0F) % len("idle"));
         } else if (kind == Kind.TANK) {          // Steam Tank (Ironvale V2): attack_air while the flak guns fire, attack once per melee blow, move / idle otherwise
+            // the wheels and rods follow the ground whatever the hull does, and keep their angle when it halts (playing "move" and "idle" in turn made them jump back at every stop)
+            overClip = clips.get("move");
+            overlayTime = (limbSwing / LIMB_PER_WHEEL_TURN * overClip.len) % overClip.len;
+            overlayBones = WHEEL_BONES;
             if (e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit st && st.getAirAge() >= 0 && clips.containsKey("attack_air")) {
                 play("attack_air", (st.getAirAge() + ageInTicks % 1.0F) / 20.0F);
                 return;
@@ -188,8 +197,12 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             Float st2 = ATTACK_START.get(e);
             if (this.attackTime > 0.0F && (st2 == null || ageInTicks - st2 >= atkLen * 20.0F || ageInTicks < st2)) { ATTACK_START.put(e, ageInTicks); st2 = ageInTicks; }
             if (st2 != null && ageInTicks >= st2 && ageInTicks - st2 < atkLen * 20.0F) play("attack", (ageInTicks - st2) / 20.0F);
-            else if (limbSwingAmount > 0.05F) play("move", limbSwing / 9.4F * len("move"));
-            else play("idle", (ageInTicks / 20.0F) % len("idle"));
+            else {                               // idle breathing always; driving fades in a slow rocking of the hull and drags the steam backwards
+                float going = Math.min(1.0F, limbSwingAmount / 0.2F);
+                play("idle", (ageInTicks / 20.0F) % len("idle"));
+                turn("hull", 0.9F * going * (float) Math.sin(limbSwing / LIMB_PER_WHEEL_TURN * 4.0 * Math.PI), 0, 0);
+                steamDrag = 1.1F * going;
+            }
         } else if (kind == Kind.VANGUARD) {      // Steam Vanguard: attack once per blow, move / idle otherwise; Shield Stance lays the raised shield of "guard" over them
             float atkLen = len("attack");
             Float st = ATTACK_START.get(e);
@@ -209,7 +222,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             // the damage falls when the blow starts, so the clip starts with the weapon already raised (its impact is then about 0.35 s away)
             if (e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit b && b.isHooking() && e.deathTime == 0) { playHook(b, ageInTicks - e.tickCount); return; }
             if (!auraBones.isEmpty()) {          // the poison ring runs beside whatever the body does
-                hideAura = e.deathTime > 0;
+                hideAura = e.deathTime > 0 || com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer.drawingPortrait;
                 overClip = clips.get("poison_aura");
                 overlayTime = (ageInTicks / 20.0F) % overClip.len;
                 overlayBones = auraBones;
@@ -302,6 +315,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         hookReach = 0;
         hookFx = 0;
         hideAura = false;
+        steamDrag = 0;
         animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
@@ -338,6 +352,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
                 else if (names[i].equals("chain")) scl[2] += hookReach / CHAIN_LENGTH;
                 else if (names[i].startsWith("strike_") || names[i].startsWith("skid_") || names[i].startsWith("reel_")) pos[2] -= hookFx;
             }
+            if (steamDrag != 0 && names[i].startsWith("steam_")) pos[2] += Math.max(0.0F, pos[1] - 28.2F) * steamDrag;
             float[] o = pivot[i];
             Matrix4f m = world[i].identity();
             if (parent[i] >= 0) m.set(world[parent[i]]);

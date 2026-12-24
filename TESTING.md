@@ -5291,3 +5291,9 @@ Art: the owner's "Horde FX V2" pack (`tools/art_horde/horde_heavies/FX_VI.txt`):
 
 ## ron-core: gold border on every upgrade button
 All upgrade (research) buttons of the four factions, 52 classes, now use `textures/hud/icon_frame_gold.png` (new, shiny gold) in place of the bronze frame; the icons inside are untouched. Unit, building and ability buttons keep the grey frame, so upgrades stand out. Seen in the running game on the Bone Pit (The Horde): three buttons and a tooltip. To check: the same frame while an upgrade is in the queue, and greyed out when it cannot be researched.
+
+## ron-core: Steam Engine drives smoothly, HUD portraits of the big units fit their frame
+- Steam Engine (Villager): the unit itself moved evenly (0.062 blocks per tick, measured); the twitching came from the drawing. The hull turned 4 to 15 degrees per tick at every bend of the block path, and the `move` and `idle` clips replaced each other at each start and halt, so wheels and hull jumped.
+- Now the drawn hull follows its heading softly (at most 8 degrees per tick), the wheels turn exactly with the distance driven and keep their angle when it halts, the rocking fades in and out, and the steam trails behind while driving. Visual only: speed, path, reach and damage are unchanged.
+- HUD portraits that were too low or too big now show the whole unit: Steam Engine (Villager); War Bear, War Wagon, Airship, Mounted Catapult (Illager); Chainhook Brute, Abomination, Corpse Wagon, Acid Thrower (The Horde); Lava Tank, Gilded Tusker (Nether). The Abomination's poison ring is not drawn in the portrait.
+- Check in game: select each of these units and look at the portrait; send a Steam Engine around a building and stop it halfway.
