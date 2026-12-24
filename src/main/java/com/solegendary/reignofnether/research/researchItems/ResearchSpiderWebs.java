@@ -42,7 +42,7 @@ public class ResearchSpiderWebs extends ProductionItem {
         return new StartProductionButton(
                 ResearchSpiderWebs.itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobweb.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_SPIDER_WEBS.itemIsBeingProduced(prodBuilding.ownerName) ||
                         ResearchClient.hasResearch(ProductionItems.RESEARCH_SPIDER_WEBS),
@@ -67,7 +67,7 @@ public class ResearchSpiderWebs extends ProductionItem {
         return new StopProductionButton(
                 ResearchSpiderWebs.itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobweb.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 prodBuilding,
                 this,
                 first

@@ -45,7 +45,7 @@ public class RoceResearch extends ProductionItem {
 
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
         return new StartProductionButton(itemName, icon,
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             hotkey,
             () -> itemIsBeingProduced(prodBuilding.ownerName) || ResearchClient.hasResearch(this)
                 || (requires != null && !ResearchClient.hasResearch(requires.get())),   // a follow-up shows up once the first one is done
@@ -62,7 +62,7 @@ public class RoceResearch extends ProductionItem {
 
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(itemName, icon,
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             prodBuilding, this, first);
     }
 }

@@ -40,7 +40,7 @@ public class ResearchMassBurials extends ProductionItem {
         return new StartProductionButton(
             ResearchMassBurials.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/mass_burials.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             hotkey,
             () -> ProductionItems.RESEARCH_MASS_BURIAL.itemIsBeingProduced(prodBuilding.ownerName) ||
                     ResearchClient.hasResearch(ProductionItems.RESEARCH_MASS_BURIAL),
@@ -62,7 +62,7 @@ public class ResearchMassBurials extends ProductionItem {
         return new StopProductionButton(
             ResearchMassBurials.itemName,
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/research/mass_burials.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             prodBuilding,
             this,
             first

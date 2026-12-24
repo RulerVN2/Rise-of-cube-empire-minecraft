@@ -43,7 +43,7 @@ public class ResearchSuperiorBlacksmith extends ProductionItem {
         return new StartProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/blast_furnace_front.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_SUPERIOR_BLACKSMITH.itemIsBeingProducedAt(prodBuilding) ||
                         (prodBuilding.getBuilding() instanceof Blacksmith && prodBuilding.getUpgradeLevel() > 0),
@@ -64,7 +64,7 @@ public class ResearchSuperiorBlacksmith extends ProductionItem {
         return new StopProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/blast_furnace_front.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 prodBuilding,
                 this,
                 first

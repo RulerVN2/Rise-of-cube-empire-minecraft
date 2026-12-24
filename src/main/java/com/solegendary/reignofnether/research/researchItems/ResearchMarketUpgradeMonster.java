@@ -55,7 +55,7 @@ public class ResearchMarketUpgradeMonster extends ProductionItem {
         return new StartProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/polished_deepslate.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 hotkey,
                 () -> ProductionItems.RESEARCH_MARKET_UPGRADE_MONSTERS.itemIsBeingProducedAt(prodBuilding) ||
                         (prodBuilding.getBuilding() instanceof MonsterMarket && prodBuilding.getUpgradeLevel() > 0),
@@ -78,7 +78,7 @@ public class ResearchMarketUpgradeMonster extends ProductionItem {
         return new StopProductionButton(
                 itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/polished_deepslate.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 prodBuilding,
                 this,
                 first

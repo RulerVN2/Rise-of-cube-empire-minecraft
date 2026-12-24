@@ -47,7 +47,7 @@ public class ResearchSculkAmplifiers extends ProductionItem {
         return new StartProductionButton(
             ResearchSculkAmplifiers.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/sculk_shrieker_side.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             hotkey,
             () -> ProductionItems.RESEARCH_SCULK_AMPLIFIERS.itemIsBeingProduced(prodBuilding.ownerName) ||
                     ResearchClient.hasResearch(ProductionItems.RESEARCH_SCULK_AMPLIFIERS),
@@ -70,7 +70,7 @@ public class ResearchSculkAmplifiers extends ProductionItem {
         return new StopProductionButton(
                 ResearchSculkAmplifiers.itemName,
                 ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/sculk_shrieker_side.png"),
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
                 prodBuilding,
                 this,
                 first

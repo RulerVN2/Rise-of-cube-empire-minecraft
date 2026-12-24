@@ -40,7 +40,7 @@ public class ResearchPortalForMilitary extends ProductionItem {
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
         return new StartPortalTransformButton(ResearchPortalForMilitary.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/red_glazed_terracotta.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             hotkey,
             () -> !prodBuilding.productionQueue.isEmpty() || (
                 prodBuilding instanceof PortalPlacement portal && portal.getUpgradeLevel() > 0
@@ -61,7 +61,7 @@ public class ResearchPortalForMilitary extends ProductionItem {
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
         return new StopProductionButton(ResearchPortalForMilitary.itemName,
             ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/red_glazed_terracotta.png"),
-            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_bronze.png"),
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/hud/icon_frame_gold.png"),
             prodBuilding,
             this,
             first
