@@ -1,6 +1,7 @@
 package com.solegendary.reignofnether.unit.modelling.models;
 
 import net.minecraft.world.entity.Mob;
+import com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -153,6 +154,55 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         extra[i][0] += rx; extra[i][1] += ry; extra[i][2] += rz;
     }
 
+    /** Steam Engine: where its flak aims, and how far the roof gun has turned towards it (degrees) */
+    private static final class Aim { net.minecraft.world.phys.Vec3 at; float yaw, pitch, age, until; }
+    private static final java.util.Map<Object, Aim> AIMS = new java.util.WeakHashMap<>();
+    /** the flyer in model space, relative to the pivot of the sky_ bones; null = draw the rockets as the clip has them */
+    private float[] skyTarget = null;
+
+    /** The clip lets the rockets burst at a fixed spot in front of the hull. Here they get the real flyer as their goal (its last place if it is gone), and the roof gun turns and lifts towards it,
+     *  9 degrees a tick, and back when the flak has been silent for 1.5 seconds (there is a short gap between two runs of the clip). */
+    private void aimFlak(T e, boolean flak, float ageInTicks) {
+        Aim a = AIMS.computeIfAbsent(e, k -> { Aim n = new Aim(); n.age = ageInTicks; return n; });
+        float wantYaw = 0, wantPitch = 0;
+        if (flak) a.until = ageInTicks + 30;
+        if (ageInTicks < a.until && ageInTicks > a.until - 31 && e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit st) {
+            float partial = ageInTicks - e.tickCount;
+            net.minecraft.world.entity.Entity foe = e.level().getEntity(st.getAirTargetId());
+            if (foe != null) a.at = foe.getPosition(partial).add(0, foe.getEyeHeight(), 0);
+            if (a.at != null) {
+                net.minecraft.world.phys.Vec3 d = a.at.subtract(e.getPosition(partial)).yRot((float) Math.toRadians(RoceBbRenderer.drawnYaw - 180.0F)).scale(16);
+                if (flak) skyTarget = new float[]{(float) -d.x, (float) d.y - 12.0F, (float) d.z};
+                double tx = -d.x, tz = d.z + 4.0;        // from the turret's pivot
+                wantYaw = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(tx, tz)) - 180.0F);
+                wantPitch = net.minecraft.util.Mth.clamp((float) Math.toDegrees(Math.atan2(d.y - 29.0, Math.sqrt(tx * tx + tz * tz))), 0.0F, 55.0F);
+            }
+        }
+        float step = 9.0F * net.minecraft.util.Mth.clamp(ageInTicks - a.age, 0.0F, 20.0F);
+        a.age = ageInTicks;
+        a.yaw = net.minecraft.util.Mth.wrapDegrees(a.yaw + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(wantYaw - a.yaw), -step, step));
+        a.pitch += net.minecraft.util.Mth.clamp(wantPitch - a.pitch, -step, step);
+        turn("turret", 0, a.yaw, 0);
+        turn("salute", a.pitch, 0, 0);
+    }
+
+    /** Moves a point of rocket `g` (0 to 2) of the clip: its launch tube stays, its burst lands on skyTarget; the sparks of the burst keep their size. Returns the turn of the shot in radians. */
+    private float aimSky(String bone, float[] pos) {
+        Clip air = clips.get("attack_air");
+        String g = bone.substring(0, 6);
+        float[] from = air.tracks[index.get(g + "comet")].pos[1], to = air.tracks[index.get(g + "bloom")].pos[1];      // rows: time, x, y, z; the first row is the hidden start at 0
+        float ex = to[1] - from[1], ey = to[2] - from[2], ez = to[3] - from[3], tx = skyTarget[0] - from[1], ty = skyTarget[1] - from[2], tz = skyTarget[2] - from[3];
+        float turn = (float) (Math.atan2(tx, tz) - Math.atan2(ex, ez)), c = (float) Math.cos(turn), s = (float) Math.sin(turn);
+        boolean burst = bone.startsWith("star", 6) || bone.startsWith("bloom", 6);
+        float[] a = burst ? to : from;
+        float x = pos[0] - a[1], y = pos[1] - a[2], z = pos[2] - a[3];
+        float flat = burst ? 1.0F : (float) Math.sqrt((tx * tx + tz * tz) / (ex * ex + ez * ez)), up = burst ? 1.0F : ty / ey;
+        pos[0] = (burst ? skyTarget[0] : a[1]) + (x * c + z * s) * flat;
+        pos[1] = (burst ? skyTarget[1] : a[2]) + y * up;
+        pos[2] = (burst ? skyTarget[2] : a[3]) + (z * c - x * s) * flat;
+        return turn;
+    }
+
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         if (kind == Kind.WIZARD) {
@@ -189,7 +239,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             overClip = clips.get("move");
             overlayTime = (limbSwing / LIMB_PER_WHEEL_TURN * overClip.len) % overClip.len;
             overlayBones = WHEEL_BONES;
-            if (e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit st && st.getAirAge() >= 0 && clips.containsKey("attack_air")) {
+            if (RoceBbRenderer.drawingPortrait) { play("idle", (ageInTicks / 20.0F) % len("idle")); return; }
+            boolean flak = e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit t0 && t0.getAirAge() >= 0;
+            aimFlak(e, flak, ageInTicks);
+            if (e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit st && flak && clips.containsKey("attack_air")) {
                 play("attack_air", (st.getAirAge() + ageInTicks % 1.0F) / 20.0F);
                 return;
             }
@@ -222,7 +275,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             // the damage falls when the blow starts, so the clip starts with the weapon already raised (its impact is then about 0.35 s away)
             if (e instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieBruteUnit b && b.isHooking() && e.deathTime == 0) { playHook(b, ageInTicks - e.tickCount); return; }
             if (!auraBones.isEmpty()) {          // the poison ring runs beside whatever the body does
-                hideAura = e.deathTime > 0 || com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer.drawingPortrait;
+                hideAura = e.deathTime > 0 || RoceBbRenderer.drawingPortrait;
                 overClip = clips.get("poison_aura");
                 overlayTime = (ageInTicks / 20.0F) % overClip.len;
                 overlayBones = auraBones;
@@ -316,6 +369,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         hookFx = 0;
         hideAura = false;
         steamDrag = 0;
+        skyTarget = null;
         animate(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
@@ -353,10 +407,11 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
                 else if (names[i].startsWith("strike_") || names[i].startsWith("skid_") || names[i].startsWith("reel_")) pos[2] -= hookFx;
             }
             if (steamDrag != 0 && names[i].startsWith("steam_")) pos[2] += Math.max(0.0F, pos[1] - 28.2F) * steamDrag;
+            float skyTurn = skyTarget != null && names[i].startsWith("sky_") && scl[0] > 0.0F ? aimSky(names[i], pos) : 0.0F;
             float[] o = pivot[i];
             Matrix4f m = world[i].identity();
             if (parent[i] >= 0) m.set(world[parent[i]]);
-            m.translate(o[0] + pos[0], o[1] + pos[1], o[2] + pos[2])
+            m.translate(o[0] + pos[0], o[1] + pos[1], o[2] + pos[2]).rotateY(skyTurn)
                     .rotateZ((float) Math.toRadians(rest[i][2] + rot[2] + extra[i][2]))
                     .rotateY((float) Math.toRadians(rest[i][1] + rot[1] + extra[i][1]))
                     .rotateX((float) Math.toRadians(rest[i][0] + rot[0] + extra[i][0]))

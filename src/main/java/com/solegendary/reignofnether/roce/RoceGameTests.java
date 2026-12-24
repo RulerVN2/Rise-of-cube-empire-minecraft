@@ -3111,6 +3111,7 @@ public class RoceGameTests {
             float lost = 600f - foe.getHealth();
             h.assertTrue(lost >= com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit.AA_DAMAGE * 3, "flak did too little to the enemy flyer: lost " + lost);
             h.assertTrue(friend.getHealth() >= 600f, "flak hit a flyer of its own side: lost " + (600f - friend.getHealth()));
+            h.assertTrue(((com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit) tank).getAirTargetId() == foe.getId(), "the client is not told which flyer the flak aims at");
             h.succeed();
         });
     }

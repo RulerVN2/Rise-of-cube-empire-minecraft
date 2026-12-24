@@ -25,6 +25,8 @@ public class RoceBbRenderer<T extends Mob> extends MobRenderer<T, RoceBbModel<T>
 
     /** set while a portrait is drawn: the HUD turns the unit itself */
     public static boolean drawingPortrait = false;
+    /** heading of the unit being drawn right now: its model needs it to aim at something in the world */
+    public static float drawnYaw = 0;
 
     /** The Steam Engine turns on the spot in one tick when its path bends (small zigzags of the block grid included), which looks like twitching on something that wide.
      *  What is drawn follows the real heading softly instead; the unit itself is not changed. Not for machines that shoot forwards: their shots must leave the barrel. */
@@ -45,7 +47,8 @@ public class RoceBbRenderer<T extends Mob> extends MobRenderer<T, RoceBbModel<T>
 
     @Override
     protected void setupRotations(T entity, PoseStack pose, float ageInTicks, float yaw, float partialTick) {
-        super.setupRotations(entity, pose, ageInTicks, !drawingPortrait && entity instanceof SteamTankUnit ? softHeading(entity, partialTick) : yaw, partialTick);
+        drawnYaw = !drawingPortrait && entity instanceof SteamTankUnit ? softHeading(entity, partialTick) : yaw;
+        super.setupRotations(entity, pose, ageInTicks, drawnYaw, partialTick);
     }
 
     @Override

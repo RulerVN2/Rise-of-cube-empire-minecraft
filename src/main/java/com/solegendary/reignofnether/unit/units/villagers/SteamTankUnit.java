@@ -51,6 +51,7 @@ public class SteamTankUnit extends RoceVillagerSoldier {
     public static final float BUILDING_DAMAGE_BONUS = 4.0f;
 
     private static final EntityDataAccessor<Integer> AIR_AGE = SynchedEntityData.defineId(SteamTankUnit.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> AIR_TARGET = SynchedEntityData.defineId(SteamTankUnit.class, EntityDataSerializers.INT);
     private int gun = 0;
     private double lastCheckX, lastCheckZ;
 
@@ -68,10 +69,14 @@ public class SteamTankUnit extends RoceVillagerSoldier {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(AIR_AGE, -1);
+        this.entityData.define(AIR_TARGET, -1);
     }
 
     /** ticks since the flak clip began; -1 when the guns are idle (synced so the client model can play attack_air) */
     public int getAirAge() { return this.entityData.get(AIR_AGE); }
+
+    /** entity id of the flying unit the flak last fired at, -1 before the first shot (synced: the client aims the turret and the rockets at it) */
+    public int getAirTargetId() { return this.entityData.get(AIR_TARGET); }
 
     @Override @Nullable protected VillagerProfession profession() { return null; }
     @Override protected boolean ranged() { return false; }
@@ -139,10 +144,12 @@ public class SteamTankUnit extends RoceVillagerSoldier {
         }
         if (best == null) return;
         if (getAirAge() < 0) this.entityData.set(AIR_AGE, 0);
+        this.entityData.set(AIR_TARGET, best.getId());
         gun ^= 1;
-        double yaw = Math.toRadians(getYRot());
-        double side = gun == 0 ? -0.7 : 0.7;
-        Vec3 muzzle = new Vec3(getX() + Math.cos(yaw) * side, getY() + 2.3, getZ() + Math.sin(yaw) * side);
+        double yaw = Math.toRadians(yBodyRot);
+        double side = gun == 0 ? -0.72 : 0.72;
+        // the two launch tubes stand at the back of the hull
+        Vec3 muzzle = new Vec3(getX() + Math.cos(yaw) * side + Math.sin(yaw) * 0.9, getY() + 2.5, getZ() + Math.sin(yaw) * side - Math.cos(yaw) * 0.9);
         Vec3 to = best.getEyePosition().subtract(muzzle);
         if (level() instanceof ServerLevel sl) {
             int steps = Math.max(2, (int) (to.length() * 1.5));

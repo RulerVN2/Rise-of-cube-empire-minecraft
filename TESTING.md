@@ -5297,3 +5297,9 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Now the drawn hull follows its heading softly (at most 8 degrees per tick), the wheels turn exactly with the distance driven and keep their angle when it halts, the rocking fades in and out, and the steam trails behind while driving. Visual only: speed, path, reach and damage are unchanged.
 - HUD portraits that were too low or too big now show the whole unit: Steam Engine (Villager); War Bear, War Wagon, Airship, Mounted Catapult (Illager); Chainhook Brute, Abomination, Corpse Wagon, Acid Thrower (The Horde); Lava Tank, Gilded Tusker (Nether). The Abomination's poison ring is not drawn in the portrait.
 - Check in game: select each of these units and look at the portrait; send a Steam Engine around a building and stop it halfway.
+
+## ron-core: Steam Engine flak aims at the flyer it shoots
+- Steam Engine (Villager, with Pressure Gauge): the rockets of the flak used to burst at a fixed spot in front of the hull, even when the enemy flyer was behind it. They now leave the two launch tubes and burst on the flyer, and the gun on the roof turns and lifts towards it (it holds its aim for 1.5 s, then returns). If the flyer dies the rockets finish at its last place. The spark trail starts at the launch tubes too.
+- Damage (4), rate (every 10 ticks) and range (18) are unchanged. The HUD portrait no longer plays the rockets.
+- `steamTankFlakShootsFlyers` also checks that the client is told which flyer is the target.
+- Check in game: research Pressure Gauge, let an Airship or a Gyrodyne of an enemy circle a Steam Engine.
