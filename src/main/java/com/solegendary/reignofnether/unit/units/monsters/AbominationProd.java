@@ -26,7 +26,7 @@ import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 /** ROCE (The Horde): production item for the Abomination. */
 public class AbominationProd extends ProductionItem implements IUnitProductionItem {
 
-    public final static String itemName = "Abomination";
+    public final static String itemName = "Stitched Hulk";
     public final static ResourceCost cost = ResourceCosts.ABOMINATION;
     private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_abomination.png");
 

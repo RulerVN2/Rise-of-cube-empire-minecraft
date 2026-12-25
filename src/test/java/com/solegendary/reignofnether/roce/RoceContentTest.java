@@ -118,7 +118,7 @@ public class RoceContentTest {
             {"beast_pen", "Mounted Crossbowman", "Camel Rider", "Fire Arrows"},
             {"siege_camp", "Mounted Catapult", "Airship", "War Wagon"},
             {"war_camp", "Raider", "Vindicator", "Pillager"},
-            {"stronghold", "Bonecrack Crawler", "Flittermass Swarm", "Abomination"},
+            {"stronghold", "Bonecrack Crawler", "Flittermass Swarm", "Stitched Hulk"},
             {"graveyard", "Zombie", "Skeleton"},
             {"crypt", "Phantom", "Chainhook Brute"},
             {"barracks", "Swordman", "Musketeer", "Field Medic"},

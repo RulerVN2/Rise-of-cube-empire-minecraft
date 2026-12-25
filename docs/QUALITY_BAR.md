@@ -57,7 +57,7 @@ Do tác giả gốc ghi trên Blockbench Workshop (CC BY, đã ghi công): Corps
 
 Cần quyết định: thay tiếp bằng bản của studio, hay giữ kèm ghi công rõ. Các mẫu công trình cũ của ba phe được thiết kế cùng GPT và Claude (xem `CREDITS.md`) cũng cần được xem xét.
 
-Cập nhật 2026-12-25 (theo lời chủ dự án): Mounted Catapult (Illager) là model gốc của chủ dự án, chỉnh sửa có AI hỗ trợ. Abomination (The Horde) lấy ý tưởng từ Warcraft III. Acid Thrower (The Horde) do một người bạn phục chế, chưa có tên. Các món khác: xem bảng trong `CREDITS.md`. Còn thiếu: ai làm Chainhook Brute mới, và file "Mutant Zombie" dùng làm tỷ lệ/UV lấy từ đâu.
+Cập nhật 2026-12-25 (theo lời chủ dự án): Mounted Catapult (Illager) là model gốc của chủ dự án, chỉnh sửa có AI hỗ trợ. Stitched Hulk (The Horde, trước là Abomination) lấy ý tưởng từ Warcraft III, đã đổi tên. Acid Thrower (The Horde) do Long, bạn của chủ dự án, phục chế. Chainhook Brute mới do bạn của chủ dự án dựng lại theo Mutant Zombie (CC BY). Các món khác: xem bảng trong `CREDITS.md`. BẮT BUỘC trước khi đăng: tên tác giả và link của Mutant Zombie (CC BY đòi ghi tác giả). Còn thiếu: ai dựng Stitched Hulk, và Acid Thrower phục chế từ model nào.
 
 ## 7. Nguyên tắc giữ phạm vi
 - Ít thứ nhưng chắc tay tốt hơn nhiều thứ nửa vời. Chỉ thêm tính năng khi có người kiểm.

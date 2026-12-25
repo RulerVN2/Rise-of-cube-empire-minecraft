@@ -15,7 +15,7 @@ The current version is `0.1.0-beta.2`. Expect bugs and unfinished balance. See `
 
 ## What it adds to Reign of Nether
 - **Four playable factions:** Villager, Illager, The Horde and Nether. Illager is a new faction with its own workers, buildings and units; the other three have reworked rosters.
-- **New units**, for example the Steam Engine and Steam Vanguard (Villager), War Wagon and Airship (Illager), Chainhook Brute and Abomination (The Horde), Lava Tank and Piglin Tarkan (Nether).
+- **New units**, for example the Steam Engine and Steam Vanguard (Villager), War Wagon and Airship (Illager), Chainhook Brute and Stitched Hulk (The Horde), Lava Tank and Piglin Tarkan (Nether).
 - **New buildings and upgrades**, unlocked through buildings and research.
 - **Its own balance**, checked with simulated battles between units and whole armies.
 - Three resources, as in Reign of Nether: food, wood and ore (gold).

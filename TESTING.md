@@ -5323,3 +5323,8 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 ## ron-core: credits of the current version
 - `CREDITS.md`: table of who made the newer unit models, weapons, logo and icons (from the owner), and a correction: the current version is built on Reign of Nether's source code, the file still said that no code was copied. The jar now carries `CREDITS.md` too. Still open: maker of the new Chainhook Brute, origin of its Mutant Zombie reference, name for the Acid Thrower.
+
+## ron-core: Abomination (The Horde) is now called Stitched Hulk
+- New name in the unit tooltip, the Stronghold's list and the production button. Internal id (`abomination_unit`), config line and older notes keep the old name, so saves and configs are not affected.
+- Credits: Acid Thrower by Long; Chainhook Brute after a CC BY "Mutant Zombie". Author and link of that model must be added before publishing.
+- Check in game: Stronghold menu and the unit's name on the HUD.
