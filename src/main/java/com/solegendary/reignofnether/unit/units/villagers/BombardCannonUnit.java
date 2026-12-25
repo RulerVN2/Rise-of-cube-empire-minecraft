@@ -175,5 +175,7 @@ public class BombardCannonUnit extends RoceVillagerSoldier implements RoceSiegeU
     @Override public float getBuildingDamage() { return 12.0f * blastBuildingMult; }
 
     /** HUD: what a direct hit of the shell really does to an unarmoured unit */
-    @Override public double getShownDamage() { return 18; }
+    @Override public double getShownDamage() { return 14; }
+    /** the Greatbolt keeps its full blast */
+    @Override public float getBlastUnitMult() { return blastBuildingMult != 1.0F ? 1f : 14f / FULL_BLAST; }
 }

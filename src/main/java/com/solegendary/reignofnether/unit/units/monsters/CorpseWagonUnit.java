@@ -68,12 +68,11 @@ public class CorpseWagonUnit extends RoceVillagerSoldier implements RoceSiegeUni
     }
 
     /** HUD: what a direct hit of the shell really does to an unarmoured unit */
-    @Override public double getShownDamage() { return 13 * blastUnitMult; }
+    @Override public double getShownDamage() { return attackDamage; }
 
     /** it cannot shoot enemies closer than this, so units that reach it (cavalry above all) beat it unless it is guarded, like a Meat Wagon */
     public float minRange = 6f;
     @Override public float getMinAttackRange() { return minRange; }
 
-    /** share of its blast (13 on a direct hit) that units take; buildings are not affected (UnitServerEvents.onEntityDamaged) */
-    public float blastUnitMult = attackDamage / 13f;
+    @Override public float getBlastUnitMult() { return attackDamage / FULL_BLAST; }
 }
