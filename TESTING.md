@@ -5326,5 +5326,5 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 ## ron-core: Abomination (The Horde) is now called Stitched Hulk
 - New name in the unit tooltip, the Stronghold's list and the production button. Internal id (`abomination_unit`), config line and older notes keep the old name, so saves and configs are not affected.
-- Credits: Acid Thrower is Long's own model; Chainhook Brute after a CC BY "Mutant Zombie". Author and link of that model must be added before publishing.
+- Credits: Acid Thrower is Long's own model; Chainhook Brute after a CC BY "Mutant Zombie". The author of that model is not known yet; add name and link when found.
 - Check in game: Stronghold menu and the unit's name on the HUD.
