@@ -2,7 +2,7 @@
 
 *Rise of Cubic Empire: an unofficial, fan-made expansion for Reign of Nether.*
 
-Rise of Cubic Empire is an **unofficial, fan-made expansion** of [Reign of Nether](https://github.com/SoLegendary/reignofnether) (RoN, by SoLegendary; 1.20.1 port by Goodbird), and is not affiliated with or endorsed by its author. The camera, HUD, lobby and build-menu layout, and the RTS feel follow RoN's design. The factions, buildings, units, tech tree, scenarios and campaign are this mod's own work.
+Rise of Cubic Empire is an **unofficial, fan-made expansion** of [Reign of Nether](https://github.com/SoLegendary/reignofnether) (RoN, by SoLegendary; 1.20.1 port by Goodbird), and is not affiliated with or endorsed by its author. **The current version is built directly on RoN's source code and assets** (GPL-3.0): the RTS engine, HUD, camera, and many units, buildings, textures, sounds and texts are RoN's, some of them changed. The Illager faction, the units listed below, further buildings and upgrades, and the balance are added by this project.
 
 On 2026-12-08, the project owner asked SoLegendary (the author of Reign of Nether) on the RoN Discord whether this expansion could be posted as an addon in the RoN server; the author agreed ("yeah of course") and pointed to the server's addons channel. This is a direct message on Discord, not a written license: it covers sharing this mod as a RoN addon, and does not change the licenses of any file listed below.
 
@@ -13,6 +13,23 @@ This mod is released under the **GNU General Public License v3.0** (see `LICENSE
 - **Nova Studio (Vietnam)**, commissioned by the project owner: the newest Illager (Nomad) buildings; The Horde buildings, which combine Reign of Nether's structures with versions rebuilt by Nova Studio; and the unit models and weapon models that follow them.
 - Code: written with AI assistance (Claude, by Anthropic) and checked by an automated test suite (JUnit and Minecraft GameTests, run in CI) and by community beta testing.
 - Scope note: the Nova Studio credit above is given at the level of these groups of assets; it does not list individual units or buildings. Assets listed in the sections below keep their own credit and license.
+
+## Unit models, weapons and icons of the current version
+Information given by the project owner on 2026-12-25.
+
+| Part | Made by |
+|---|---|
+| Villager: Steam Engine, Steam Vanguard, soldier armour, Guild Musket | Nova Studio and @Hieu02 |
+| Illager: War Wagon, weapons of the Raider and the Nordic Troops | Nova Studio |
+| Illager: Mounted Catapult | based on the project owner's own model, reworked with AI assistance |
+| The Horde: Abomination | design inspired by the Abomination of Warcraft III (Blizzard Entertainment); not affiliated with or endorsed by Blizzard |
+| The Horde: Acid Thrower | remade by a friend of the project owner |
+| Nether: Piglin Doctor (with Healing Ward and Scout Eye), Piglin Tarkan | @Hieu02 (Nova Studio) |
+| Logo and upgrade icons | Nova Studio, with support from the Minecraft Việt Nam community |
+
+Units with a section of their own further down keep the credit given there. The Chainhook Brute by Thắng Ngô described below was replaced by a newer model in 0.1.0-beta.2; its credit is kept for the record.
+
+*The sections below were partly written for the older version of this mod (`legacy/`, paths with `aoe2`). They are kept because many of the assets were carried over.*
 
 ## Assets taken from Reign of Nether (GPL-3.0)
 Source: Reign of Nether (SoLegendary; 1.20.1 port by Goodbird), licensed under GNU GPLv3.
@@ -27,7 +44,7 @@ Source: Reign of Nether (SoLegendary; 1.20.1 port by Goodbird), licensed under G
 - `src/main/resources/assets/aoe2/textures/gui/hud/ron_icons/*.png` (sword, shovel, barrier, chestplate, axe, pickaxe, no_gather: the RoN action button icons from `textures/icons/items/`), verbatim, same branch (v863).
 - World generation of the Default world type (v901), from RoN's `data/` (1.20.1-dev), namespace changed to `aoe2`: `data/minecraft/worldgen/world_preset/normal.json` (land-only biome list), `data/aoe2/worldgen/noise_settings/custom_overworld.json`, `data/aoe2/worldgen/density_function/overworld/{depth,sloped_cheese}.json`; and the cave / canyon carvers with probability 0 (`data/minecraft/worldgen/configured_carver/*.json`).
 
-For this reason the whole mod is GPL-3.0. No other file of Reign of Nether is copied; the HUD layout, camera, portraits, build-menu order and building/unit effects are re-implemented code that follows RoN's behaviour.
+For this reason the whole mod is GPL-3.0. (This list describes the older version. The current version contains RoN's source code and assets as a whole, see the top of this file.)
 
 ## Other
 - The "RoN Arabia" map is based on the fan-made "[Tribute] RoN Arabia" (the author allows free use).

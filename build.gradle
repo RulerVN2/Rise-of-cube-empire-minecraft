@@ -186,7 +186,7 @@ jar {
 // Example configuration to allow publishing using the maven-publish task
 // This is the preferred method to reobfuscate your jar file
 // ROCE: the GPL-3.0 text travels with the mod; two unused structures of unconfirmed origin stay out of the jar (see CREDITS.md)
-jar { from(rootProject.file('LICENSE')) { into 'META-INF' } }
+jar { from(rootProject.files('LICENSE', 'CREDITS.md')) { into 'META-INF' } }
 processResources { exclude '**/structures/roce_dark_tower.nbt', '**/structures/roce_portal_blue.nbt' }
 
 jar.finalizedBy('reobfJar') 

@@ -5320,3 +5320,6 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 ## ron-core: Essential Mod buttons stay and are declared
 - Owner's decision: the Essential Mod buttons inherited from Reign of Nether stay in the release. `BETA_NOTES.md` says what they do; the Modrinth page needs the "Contains advertising" disclosure. No code change. Not clicked through in game.
+
+## ron-core: credits of the current version
+- `CREDITS.md`: table of who made the newer unit models, weapons, logo and icons (from the owner), and a correction: the current version is built on Reign of Nether's source code, the file still said that no code was copied. The jar now carries `CREDITS.md` too. Still open: maker of the new Chainhook Brute, origin of its Mutant Zombie reference, name for the Acid Thrower.
