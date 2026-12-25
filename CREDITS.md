@@ -24,7 +24,7 @@ Information given by the project owner on 2026-12-25.
 | Illager: Mounted Catapult | based on the project owner's own model, reworked with AI assistance |
 | The Horde: Chainhook Brute | rebuilt by a friend of the project owner, after the proportions and UV layout of a "Mutant Zombie" model (CC BY, https://creativecommons.org/licenses/by/4.0/, per the project owner; author and link to be added) |
 | The Horde: Stitched Hulk (Abomination before the release) | design inspired by the Abomination of Warcraft III (Blizzard Entertainment); not affiliated with or endorsed by Blizzard |
-| The Horde: Acid Thrower | remade by Long, a friend of the project owner |
+| The Horde: Acid Thrower | original model by Long, a friend of the project owner |
 | Nether: Piglin Doctor (with Healing Ward and Scout Eye), Piglin Tarkan | @Hieu02 (Nova Studio) |
 | Logo and upgrade icons | Nova Studio, with support from the Minecraft Việt Nam community |
 
