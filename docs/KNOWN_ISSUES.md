@@ -1,3 +1,5 @@
+> This page describes the OLD mod (`legacy/`). For the current version see `BETA_NOTES.md`.
+
 # Rise of Cubic Empire - Known issues (first beta)
 
 Build: see the `[aoe2 vNNN]` line in the log when you enter the RTS camera. Please include it in every report.

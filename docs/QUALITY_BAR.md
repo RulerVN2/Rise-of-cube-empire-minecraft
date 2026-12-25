@@ -20,6 +20,13 @@ Tài liệu này dùng chung cho chủ dự án và người test. Cập nhật 
 7. Danh sách model của người khác ghi "AI-used" đã được thay hoặc đã có quyết định rõ (mục 6).
 8. Hỏi bên kiểm duyệt Modrinth về ngưỡng "chủ yếu do AI" và ảnh gallery. Không tự suy đoán.
 
+### Luật Modrinth về AI (đọc trực tiếp ngày 2026-12-25, https://modrinth.com/legal/rules, mục 4 và 6)
+- Mục 6.2: dự án không được đăng công khai nếu nội dung "primarily or entirely" do AI tạo. Không ảnh nào trên trang (icon, gallery, mô tả) được tạo từ AI.
+- Mục 6.1: phải bật nhãn "Contains AI-generated content" khi phần lớn code, bất kỳ tài nguyên nào, hoặc phần mô tả trang dựa vào AI.
+- Mục 4: bản fork phải khác bản gốc "substantially"; phải ghi nguồn đầy đủ. Còn có nhãn "Contains derivative content" (ghi Reign of Nether) và "Contains advertising".
+- Gần như toàn bộ code thêm vào sau Reign of Nether viết bằng AI. Vì vậy cần hỏi kiểm duyệt Modrinth trước khi đăng (mục 2.8), không tự kết luận là được phép.
+- File jar đang mang theo phần quảng cáo "Essential Mod" của Reign of Nether (nút ở màn hình chính, bấm vào sẽ cài thêm mod khác). Giữ thì phải bật nhãn "Contains advertising"; bỏ hay giữ là quyết định của chủ dự án.
+
 ## 3. Chưa ai xác nhận trong game (cần người chơi xem)
 Các thay đổi này đã qua CI nhưng chưa có ai nhìn thấy trong game:
 - Logo mới trên màn hình chính và trong danh sách mod; dòng phiên bản `0.1.0-beta.2`.

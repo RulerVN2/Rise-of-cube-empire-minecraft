@@ -5303,3 +5303,11 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Damage (4), rate (every 10 ticks) and range (18) are unchanged. The HUD portrait no longer plays the rockets.
 - `steamTankFlakShootsFlyers` also checks that the client is told which flyer is the target.
 - Check in game: research Pressure Gauge, let an Airship or a Gyrodyne of an enemy circle a Steam Engine.
+
+## ron-core: release check for the beta (names, jar, notes)
+- The welcome message, the key binding category and the config screen said "Reign of Nether"; they now say "Rise of Cubic Empire" (all languages). The hint about server hosting still points to Reign of Nether's own page.
+- Jar: carries the GPL-3.0 text (`META-INF/LICENSE`), real vendor name, link to GitHub Issues. Two unused structures of unconfirmed origin (`roce_dark_tower`, `roce_portal_blue`) are left out of the jar; the source files stay.
+- Persian (`fa_ir`): three missing commas made the whole language file unreadable; fixed.
+- `README.md` and `BETA_NOTES.md` rewritten: they still described the old mod (id `aoe2`, two resources).
+- Checked: the release jar on a real Forge 47.4.0 dedicated server; one client joined, RTS camera, minimap and a small battle worked. A client with another mod version is refused with a clear message.
+- Not checked: several players at once, a full match, sounds.

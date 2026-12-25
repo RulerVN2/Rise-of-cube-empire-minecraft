@@ -1868,14 +1868,14 @@
     "time.reignofnether.time_until_next_wave": "%s until next wave",
 
     "tutorial.reignofnether.tutorial_help": "Tutorial Help",
-    "tutorial.reignofnether.welcome": "Welcome to Reign of Nether",
-    "tutorial.reignofnether.welcome2": "Welcome to the Reign of Nether Tutorial!",
+    "tutorial.reignofnether.welcome": "Welcome to Rise of Cubic Empire",
+    "tutorial.reignofnether.welcome2": "Welcome to the Rise of Cubic Empire Tutorial!",
     "tutorial.reignofnether.get_started": "Press F12 or use /rts-camera to get started.",
     "tutorial.reignofnether.join": "Press F12 to toggle RTS camera and join the game",
     "tutorial.reignofnether.help": "Use '/rts-help' to see the list of all commands",
     "tutorial.reignofnether.controls": "Use '/rts-controls' to see the list of controls",
     "tutorial.reignofnether.locked": "This RTS match has been locked. Please wait for a new game before joining.",
-    "tutorial.reignofnether.welcome_back": "Welcome back to Reign of Nether",
+    "tutorial.reignofnether.welcome_back": "Welcome back to Rise of Cubic Empire",
     "tutorial.reignofnether.op_commands": "As a server op you may use:",
     "tutorial.reignofnether.fog": "/rts-fog enable | disable",
     "tutorial.reignofnether.lock": "/rts-lock enable | disable",
@@ -2700,8 +2700,8 @@
 
     "effect.reignofnether.duration": "(%ds)",
 
-    "key.categories.reignofnether.camera": "Reign of Nether: Camera",
-    "key.categories.reignofnether.rts":    "Reign of Nether: RTS Controls",
+    "key.categories.reignofnether.camera": "Rise of Cubic Empire: Camera",
+    "key.categories.reignofnether.rts":    "Rise of Cubic Empire: RTS Controls",
 
     "key.reignofnether.zoom_in":      "Zoom In",
     "key.reignofnether.zoom_out":     "Zoom Out",

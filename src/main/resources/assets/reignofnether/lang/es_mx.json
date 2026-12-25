@@ -1263,14 +1263,14 @@
     "time.reignofnether.time_until_next_wave": "%s hasta la próxima oleada",
 
     "tutorial.reignofnether.tutorial_help": "Ayuda del Tutorial",
-    "tutorial.reignofnether.welcome": "Bienvenido a Reign of Nether",
-    "tutorial.reignofnether.welcome2": "¡Bienvenido al tutorial de Reign of Nether!",
+    "tutorial.reignofnether.welcome": "Bienvenido a Rise of Cubic Empire",
+    "tutorial.reignofnether.welcome2": "¡Bienvenido al tutorial de Rise of Cubic Empire!",
     "tutorial.reignofnether.get_started": "Presiona F12 o usa /rts-camera para comenzar.",
     "tutorial.reignofnether.join": "Presiona F12 para alternar la cámara RTS y unirte al juego",
     "tutorial.reignofnether.help": "Usa '/rts-help' para ver la lista de todos los comandos",
     "tutorial.reignofnether.controls": "Usa '/rts-controls' para ver los controles",
     "tutorial.reignofnether.locked": "Esta partida RTS está bloqueada. Espera a una nueva partida para unirte.",
-    "tutorial.reignofnether.welcome_back": "¡Bienvenido de nuevo a Reign of Nether!",
+    "tutorial.reignofnether.welcome_back": "¡Bienvenido de nuevo a Rise of Cubic Empire!",
     "tutorial.reignofnether.op_commands": "Como operador del servidor puedes usar:",
     "tutorial.reignofnether.fog": "/rts-fog activar | desactivar",
     "tutorial.reignofnether.lock": "/rts-lock activar | desactivar",
@@ -1941,8 +1941,8 @@
     "effect.reignofnether.disarm": "Desarmar",
     "effect.reignofnether.souls_aflame": "Almas en llamas",
 
-    "key.categories.reignofnether.camera": "Reign of Nether: Cámara",
-    "key.categories.reignofnether.rts": "Reign of Nether: RTS Controles",
+    "key.categories.reignofnether.camera": "Rise of Cubic Empire: Cámara",
+    "key.categories.reignofnether.rts": "Rise of Cubic Empire: RTS Controles",
 
     "key.reignofnether.zoom_in": "Acercar Zoom",
     "key.reignofnether.zoom_out": "Alejar Zoom",

@@ -26,7 +26,7 @@ public class ReignOfNetherConfigScreen extends Screen {
     protected Screen parent;
 
     public ReignOfNetherConfigScreen(Screen parent) {
-        super(Component.literal("Reign of Nether"));
+        super(Component.literal("Rise of Cubic Empire"));
         this.parent = parent;
         //this.init();
     }
