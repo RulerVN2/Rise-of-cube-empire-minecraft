@@ -25,7 +25,7 @@ Tài liệu này dùng chung cho chủ dự án và người test. Cập nhật 
 - Mục 6.1: phải bật nhãn "Contains AI-generated content" khi phần lớn code, bất kỳ tài nguyên nào, hoặc phần mô tả trang dựa vào AI.
 - Mục 4: bản fork phải khác bản gốc "substantially"; phải ghi nguồn đầy đủ. Còn có nhãn "Contains derivative content" (ghi Reign of Nether) và "Contains advertising".
 - Gần như toàn bộ code thêm vào sau Reign of Nether viết bằng AI. Theo lời chủ dự án (2026-12-25): đã hỏi kỹ về mục 6, code viết bằng AI nhưng được kiểm soát kỹ thì không sao. Chưa ghi ai trả lời; nên lưu lại tin nhắn. Vẫn phải bật nhãn AI, và ảnh trên trang vẫn không được là ảnh AI.
-- File jar đang mang theo phần quảng cáo "Essential Mod" của Reign of Nether (nút ở màn hình chính, bấm vào sẽ cài thêm mod khác). Giữ thì phải bật nhãn "Contains advertising"; bỏ hay giữ là quyết định của chủ dự án.
+- File jar đang mang theo phần quảng cáo "Essential Mod" của Reign of Nether (nút ở màn hình chính, bấm vào sẽ cài thêm mod khác). Chủ dự án quyết định GIỮ và khai báo (2026-12-25): phải bật nhãn "Contains advertising" khi đăng. Phần này gọi `api.essential.gg` khi mở game để lấy nội dung nút; chỉ cài Essential Mod khi người chơi bấm đồng ý; có nút để gỡ hẳn. Mod đối tác nhận phần chia từ tiền mua hàng, chưa rõ ai đang đứng tên.
 
 ## 3. Chưa ai xác nhận trong game (cần người chơi xem)
 Các thay đổi này đã qua CI nhưng chưa có ai nhìn thấy trong game:

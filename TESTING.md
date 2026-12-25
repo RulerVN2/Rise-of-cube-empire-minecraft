@@ -5317,3 +5317,6 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Now the shell bursts at the point where it touches the unit. The full blast is about 18, so the damage to units is scaled to keep the old average: Cannon 14 (HUD now 14), Mounted Catapult 13, Corpse Wagon (The Horde) 8, at every distance. Damage to buildings and the Greatbolt are not scaled. Shots that land on the ground are unchanged.
 - New GameTest `shellsBurstOnTheTarget`: 8 distances from 5 to 16 blocks; it fails on the old code. GameTest 3/3 "All 92 required tests passed".
 - Balance runs (728 duels, 1104 army fights): Corpse Wagon about as before. Cannon and Mounted Catapult do a little better against cavalry than before (Cannon beat Knight and Camel Rider 2/2, was 1/2 and 0/2; few fights). Late The Horde army with Abomination against Villager 8/8 -> 4/8, against Nether 7/8 -> 2/8. Nether is still the weakest army in the middle and late game.
+
+## ron-core: Essential Mod buttons stay and are declared
+- Owner's decision: the Essential Mod buttons inherited from Reign of Nether stay in the release. `BETA_NOTES.md` says what they do; the Modrinth page needs the "Contains advertising" disclosure. No code change. Not clicked through in game.
