@@ -5311,3 +5311,9 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - `README.md` and `BETA_NOTES.md` rewritten: they still described the old mod (id `aoe2`, two resources).
 - Checked: the release jar on a real Forge 47.4.0 dedicated server; one client joined, RTS camera, minimap and a small battle worked. A client with another mod version is refused with a clear message.
 - Not checked: several players at once, a full match, sounds.
+
+## ron-core: explosive shells burst on the target
+- Bug: a shell burst where it was before its last step, up to 1.6 blocks short of the unit it hit. Its damage therefore depended on the distance: Cannon (Villager) 11 to 16 where the HUD said 18, Mounted Catapult (Illager) 10 to 17 where it said 13. It also made `hudDamageMatchesRealHits` fail once in a while (1 of 5 runs), so that was not a flaky test.
+- Now the shell bursts at the point where it touches the unit. The full blast is about 18, so the damage to units is scaled to keep the old average: Cannon 14 (HUD now 14), Mounted Catapult 13, Corpse Wagon (The Horde) 8, at every distance. Damage to buildings and the Greatbolt are not scaled. Shots that land on the ground are unchanged.
+- New GameTest `shellsBurstOnTheTarget`: 8 distances from 5 to 16 blocks; it fails on the old code. GameTest 3/3 "All 92 required tests passed".
+- Balance runs (728 duels, 1104 army fights): Corpse Wagon about as before. Cannon and Mounted Catapult do a little better against cavalry than before (Cannon beat Knight and Camel Rider 2/2, was 1/2 and 0/2; few fights). Late The Horde army with Abomination against Villager 8/8 -> 4/8, against Nether 7/8 -> 2/8. Nether is still the weakest army in the middle and late game.
