@@ -106,6 +106,10 @@ public class RoceShell extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!level().isClientSide()) {
+            // the hit is found before the shell makes this tick's step: go to the point where it touches the unit, or it bursts up to 1.6 blocks short of it
+            // (0.3 = the margin the hit test itself adds; the location in the hit result is only the unit's feet)
+            if (result instanceof net.minecraft.world.phys.EntityHitResult touched)
+                touched.getEntity().getBoundingBox().inflate(0.3).clip(position(), position().add(getDeltaMovement())).ifPresent(this::setPos);
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
             com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
                     isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;

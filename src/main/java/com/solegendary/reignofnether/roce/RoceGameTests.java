@@ -81,6 +81,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_captain") public static void clearAfterBatch44(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_drowned") public static void clearAfterBatch45(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_found") public static void clearAfterBatch46(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_shell_distance") public static void clearAfterShellDistance(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_hud_damage") public static void clearAfterBatch47(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_min_range") public static void clearAfterBatch48(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_abomination") public static void clearAfterBatch50(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
@@ -469,6 +470,34 @@ public class RoceGameTests {
             h.assertTrue(bad.isEmpty(), bad.toString());
             h.succeed();
         });
+    }
+
+    /** A shell bursts where it touches its target, at every distance: it used to burst where it was before its last step, up to 1.6 blocks short, and did about half the damage at some distances. */
+    @GameTest(template = "empty", batch = "roce_shell_distance", timeoutTicks = 260)
+    public static void shellsBurstOnTheTarget(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        double[] dist = {5, 6, 8, 9, 10, 12, 14, 16};
+        var type = java.util.List.of(EntityRegistrar.BOMBARD_CANNON_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get());
+        var bad = new java.util.ArrayList<String>();
+        for (int k = 0; k < dist.length * 2; k++) {      // one pair at a time, removed afterwards
+            var ty = type.get(k % 2);
+            double d = dist[k / 2];
+            h.runAfterDelay(5 + 14 * k, () -> {
+                var s = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(ty, lv, h.absolutePos(new BlockPos(3, 1, 12)), "shell_a");
+                var t = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 1, 12)), "shell_b"));
+                s.setNoAi(true); ((net.minecraft.world.entity.Mob) t).setNoAi(true);
+                t.setPos(s.getX() + d, s.getY(), s.getZ());
+                float hp = t.getHealth();
+                ((com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit) s).performUnitRangedAttack(t, 20f);
+                h.runAfterDelay(13, () -> {
+                    double shown = ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) s).getShownDamage(), lost = hp - t.getHealth();
+                    if (Math.abs(shown - lost) > 1.6) bad.add(s.getName().getString() + " at " + d + ": " + lost + " of " + shown);
+                    s.discard(); t.discard();
+                });
+            });
+        }
+        h.runAfterDelay(5 + 14 * dist.length * 2 + 5, () -> { h.assertTrue(bad.isEmpty(), bad.toString()); h.succeed(); });
     }
 
     /** Nether techs of the Bastion: Netherite Forging gives melee units +1 damage and +2 armour; Magic Fire gives a Blaze +2 damage and with it a Headhunter's trident, a Ghast's and a Gilded Tusker's shot burn the enemy, not an ally. */
