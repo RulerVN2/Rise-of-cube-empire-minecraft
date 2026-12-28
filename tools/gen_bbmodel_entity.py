@@ -2,7 +2,8 @@
 """Blockbench model (.bbmodel, cubes + groups + optional animations) -> assets/aoe2/models/entity/<name>.json + textures/entity/<name>.png.
 Used by client/BbEntityModel (CPU skinning: every frame the bone matrices are rebuilt in Blockbench space, y-up, and the quads are drawn as y-down model space).
 Conventions (same as gen_grave_hauler.py): right-handed rotations, R = Rz*Ry*Rx about the bone pivot, front is -z, model space y_model = 24 - y.
-Usage: gen_bbmodel_entity.py <name> <path/to/model.bbmodel> [model json dir] [texture dir]   (ron-core: .../assets/reignofnether/models/entity/roce and .../textures/entities/roce)"""
+Usage: gen_bbmodel_entity.py <name> <path/to/model.bbmodel> [model json dir] [texture dir]   (ron-core: .../assets/reignofnether/models/entity/roce and .../textures/entities/roce)
+Afterwards run tools/separate_coplanar.py <name> (ron-core), or faces in the same plane flicker."""
 import base64, json, math, os, sys
 import numpy as np
 

@@ -270,6 +270,48 @@ public class RoceContentTest {
         assertTrue(missing.isEmpty(), String.join("\n", missing));
     }
 
+    /** Two faces of one bone in the same plane flicker in game; tools/separate_coplanar.py moves them apart. */
+    @Test
+    void modelFacesDoNotShareAPlane() throws IOException {
+        List<String> bad = new ArrayList<>();
+        List<Path> files;
+        try (var dir = Files.list(RES.resolve("assets/reignofnether/models/entity/roce"))) { files = dir.filter(f -> f.toString().endsWith(".json")).sorted().toList(); }
+        assertTrue(files.size() > 20, "models found: " + files.size());
+        for (Path f : files) {
+            int hits = 0;
+            for (var el : JsonParser.parseString(read(f)).getAsJsonObject().getAsJsonArray("bones")) {
+                var a = el.getAsJsonObject().getAsJsonArray("q");
+                double[] q = new double[a.size()];
+                for (int i = 0; i < q.length; i++) q[i] = a.get(i).getAsDouble();
+                for (int i = 0; i < q.length; i += 23) for (int k = i + 23; k < q.length; k += 23) if (sharePlane(q, i, k)) hits++;
+            }
+            if (hits > 0) bad.add(f.getFileName() + ": " + hits + " pairs, run tools/separate_coplanar.py");
+        }
+        assertTrue(bad.isEmpty(), String.join("\n", bad));
+    }
+
+    private static boolean sharePlane(double[] q, int i, int k) {
+        double dot = 0, dist = 0;
+        for (int a = 0; a < 3; a++) { dot += q[i + 20 + a] * q[k + 20 + a]; dist += (q[k + a] - q[i + a]) * q[i + 20 + a]; }
+        if (dot < 0.9999 || Math.abs(dist) > 0.01) return false;
+        for (int s : new int[]{i, k}) for (int e = 0; e < 2; e++) {       // separating axis along the edges of both faces
+            double[] ax = new double[3];
+            double len = 0;
+            for (int a = 0; a < 3; a++) { ax[a] = q[s + (e + 1) * 5 + a] - q[s + e * 5 + a]; len += ax[a] * ax[a]; }
+            len = Math.sqrt(len);
+            if (len < 1e-6) return false;
+            double[] lo = {1e9, 1e9}, hi = {-1e9, -1e9};
+            for (int w = 0; w < 2; w++) for (int c = 0; c < 4; c++) {
+                double p = 0;
+                for (int a = 0; a < 3; a++) p += q[(w == 0 ? i : k) + c * 5 + a] * ax[a] / len;
+                lo[w] = Math.min(lo[w], p);
+                hi[w] = Math.max(hi[w], p);
+            }
+            if (Math.min(hi[0], hi[1]) - Math.max(lo[0], lo[1]) < 0.05) return false;
+        }
+        return true;
+    }
+
     // ---------------- Illager (ROCE) ----------------
 
     @Test

@@ -5336,3 +5336,10 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Owner's rule (2026-12-28): credits and documents in the repository are written in English. The rule is in `AGENTS.md` and `docs/HANDOFF_RON_CORE.md`.
 - Translated: `AGENTS.md`, the documents about the current mod in `docs/` (handoff, plan, quality bar, building names, faction blocks, future ideas) and the READMEs in `custom_buildings/`. `docs/QUALITY_BAR.md` also says now that models were refined with AI tools.
 - Not translated yet: older entries of this file, the documents of the old mod (`docs/CIV_*`, `docs/NAVAL_*`, `docs/PROMPTS_*`, `HANDOFF.md`, `DESIGN_IDEAS.md` and others), comments in `tools/`. Text only, no code change.
+
+## ron-core: faces that shared a plane, stray blue pixels on the Cannon
+- All 23 unit and prop models and 3 weapons (Nordic Troops' javelin and sword, Raider's spear; Illager) had faces lying exactly in the same plane, which can flicker when the camera moves. Worst: Acid Thrower (The Horde). They are now 0.002 blocks apart (a few stacked ones up to 0.014); the detail goes on top. Shapes, UVs and animations are unchanged. New tool `tools/separate_coplanar.py`: run it after `tools/gen_bbmodel_entity.py` for every new model (`--check` only reports).
+- Cannon (Villager) and its Greatbolt: 5 bright blue pixels in the brown wood of the textures are brown again. The artists' source files in `tools/art_*` are not changed, so converting them again brings both faults back until the tool is run and the pixels are repainted.
+- New unit test `modelFacesDoNotShareAPlane` (fails on the old models).
+- Check in game: Acid Thrower, Corpse Wagon, War Bear, War Wagon, Lava Tank and Cannon from the RTS camera while rotating; the inside of the Cannon's barrel is dark.
+- Known, not changed: stretched textures on War Wagon, Mounted Catapult, Gyrodyne, Steam Engine and Gilded Tusker; uneven pixel size on Piglin Doctor, Corpse Wagon and Acid Thrower.
