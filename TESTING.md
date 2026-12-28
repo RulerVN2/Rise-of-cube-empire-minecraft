@@ -5342,4 +5342,10 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Cannon (Villager) and its Greatbolt: 5 bright blue pixels in the brown wood of the textures are brown again. The artists' source files in `tools/art_*` are not changed, so converting them again brings both faults back until the tool is run and the pixels are repainted.
 - New unit test `modelFacesDoNotShareAPlane` (fails on the old models).
 - Check in game: Acid Thrower, Corpse Wagon, War Bear, War Wagon, Lava Tank and Cannon from the RTS camera while rotating; the inside of the Cannon's barrel is dark.
-- Known, not changed: stretched textures on War Wagon, Mounted Catapult, Gyrodyne, Steam Engine and Gilded Tusker; uneven pixel size on Piglin Doctor, Corpse Wagon and Acid Thrower.
+- Known, not changed: stretched textures on Mounted Catapult, Gyrodyne, Steam Engine and Gilded Tusker; uneven pixel size on Piglin Doctor, Corpse Wagon and Acid Thrower.
+
+## ron-core: War Wagon (Illager) texture no longer stretched
+- Every face showed one whole 16x16 swatch whatever its size, so long beams were smeared up to 45 times and small bolts were squeezed. Each face now has its own piece of texture at 2 pixels per model unit, painted from the same swatches: same colours, frames, rivets and plank lines. The deck now shows its boards and the grain runs along the beams. Model shape and animation unchanged.
+- New tool `tools/even_texels.py <name> <pixels per unit>`, for models that use a swatch palette. The model by Nova Studio is not kept in the repository as a .bbmodel, so the converted files are the only copy; converting it again needs this tool afterwards.
+- `CREDITS.md`: noted that the texture layout was redone with this tool.
+- Check in game: War Wagon close up and from the RTS camera, also with the awning folded (deployed as a War Camp and packed up again).

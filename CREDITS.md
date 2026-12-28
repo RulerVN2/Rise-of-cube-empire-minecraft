@@ -20,7 +20,7 @@ Information given by the project owner on 2026-12-25.
 | Part | Made by |
 |---|---|
 | Villager: Steam Engine, Steam Vanguard, soldier armour, Guild Musket | Nova Studio and @Hieu02 |
-| Illager: War Wagon, weapons of the Raider and the Nordic Troops | Nova Studio |
+| Illager: War Wagon, weapons of the Raider and the Nordic Troops | Nova Studio (War Wagon: the texture was laid out again by this project's script `tools/even_texels.py`, from the studio's own colours and patterns) |
 | Illager: Mounted Catapult | based on the project owner's own model, reworked with AI assistance |
 | The Horde: Chainhook Brute | new model by a friend of the project owner, who used a "Mutant Zombie" (an enlarged zombie) as a reference and changed many details. The skin and torn shirt on its texture follow that model's texture sheet (CC BY, https://creativecommons.org/licenses/by/4.0/, per the project owner; its author is not known to us yet, please contact us to be named here); the face is the Minecraft zombie's |
 | The Horde: Stitched Hulk (Abomination before the release) | model by Long; design inspired by the Abomination of Warcraft III (Blizzard Entertainment); not affiliated with or endorsed by Blizzard |
