@@ -5370,3 +5370,10 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Checked by script: outside comments and docstrings the Java, Gradle and Python files are unchanged, line counts are the same, and every changed Python file parses. Not checked: `legacy/` is not compiled and the generators were not run.
 - Still Vietnamese: other text in string literals (messages, names for `vi_vn.json`), the artists' `.txt` notes, CSV and JSON data, and one CSV column name quoted in `tools/import_armor_batch.py`.
 - `python3 tools/sync_weapons_mod.py --check` still fails with `FileNotFoundError`, as before: it looks for the old mod's sources under `src/`.
+
+## ron-core: warship prototype (working branch only, not for release)
+- New unit `ship_prototype` (no faction, placeholder box shape made of vanilla planks, not a designed model). Spawn with `/roce-ship` (yours) or `/roce-ship enemy`, on water, cheats enabled. No building trains it.
+- Select it, right-click to move (a click on land sails to the nearest reachable water), attack orders, hold, stop. It turns side-on and fires a broadside of 4 shots; an idle ship opens fire on enemies in sight.
+- GameTests `shipSailsRoundIslandAndFiresBroadsides` and `shipObeysOrders`: voyage round an island, move and attack orders, no damage to an own unit beside the target, move order during a fight.
+- Seen in game (RTS view): selection, HUD, portrait, a move order, two ships firing on each other.
+- Not checked: mouse clicks by hand, rivers and flowing water, several ships together, save and reload, multiplayer.

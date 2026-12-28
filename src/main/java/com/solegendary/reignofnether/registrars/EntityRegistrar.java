@@ -630,6 +630,12 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "roce_shell").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_PROTOTYPE = ENTITIES.register("ship_prototype",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_prototype").toString()));
+
     public static final RegistryObject<EntityType<ThrowableTntProjectile>> THROWABLE_TNT_PROJECTILE = ENTITIES.register("tnt_throwable_projectile",
             () -> EntityType.Builder.<ThrowableTntProjectile>of(ThrowableTntProjectile::new, MobCategory.MISC)
                     .sized(0.98F, 0.98F)

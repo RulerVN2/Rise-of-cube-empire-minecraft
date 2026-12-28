@@ -186,6 +186,7 @@
     "entity.reignofnether.airship_unit.tooltip2": "Hurts units and buildings; only ranged units can hit it.",
     "entity.reignofnether.airship_unit.tooltip1": "Slow Illager airship that drops TNT on targets below it.",
     "entity.reignofnether.airship_unit": "Airship",
+    "entity.reignofnether.ship_prototype": "Warship (prototype)",
     "entity.reignofnether.war_wagon_unit": "War Wagon",
     "entity.reignofnether.war_wagon_unit.tooltip1": "Mobile war camp: does not fight. Deploy it anywhere flat to unpack a Mini War Camp (about 4 s).",
     "entity.reignofnether.war_wagon_unit.tooltip2": "The camp trains Raiders, Vindicators and Pillagers, and can be packed back up.",

@@ -3201,4 +3201,161 @@ public class RoceGameTests {
         });
         h.runAfterDelay(320, h::succeed);
     }
+
+    // PROTOTYPE simulation: a warship on a lake dug for the test
+    @AfterBatch(batch = "roce_ship_orders") public static void clearAfterShipOrders(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_ship") public static void clearAfterShip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    private static void fill(GameTestHelper h, int x0, int x1, int y0, int y1, int z0, int z1, net.minecraft.world.level.block.Block b) {
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++)
+            h.getLevel().setBlock(h.absolutePos(new BlockPos(x, y, z)), b.defaultBlockState(), 2);
+    }
+
+    /** Lake 45 x 29 with an island in the way, plus a separate closed pond: sail round the island without leaving the water,
+     *  stay put on arrival, refuse the pond, then turn side on and hit an enemy standing on the island. */
+    @GameTest(template = "empty", batch = "roce_ship", timeoutTicks = 1200)
+    public static void shipSailsRoundIslandAndFiresBroadsides(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 47, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 46, -3, 0, 2, 30, Blocks.WATER);
+        fill(h, 21, 26, -3, 1, 8, 24, Blocks.STONE);                 // island
+        fill(h, 51, 57, -2, 0, 10, 16, Blocks.WATER);                // closed pond
+        var ship = EntityRegistrar.SHIP_PROTOTYPE.get().create(lv);
+        BlockPos start = h.absolutePos(new BlockPos(8, 0, 16)), goal = h.absolutePos(new BlockPos(40, 0, 16));
+        ship.moveTo(start.getX() + 0.5, start.getY() + 0.5, start.getZ() + 0.5, -90, 0);
+        lv.addFreshEntity(ship);
+        MilitiaUnit[] enemy = {null};                // appears after the voyage: an idle warship opens fire on its own
+        int[] t = {0, 0, 0, 0};                       // ticks, phase, arrival tick, ticks with water not under the whole hull
+        net.minecraft.world.phys.Vec3[] stop = {null};
+        double[] closest = {99};                      // closest the ship's centre came to the island's edge
+        var log = com.solegendary.reignofnether.ReignOfNether.LOGGER;
+        float[] before = {0};                         // the target's health when the ship opens fire (max health is capped at 1024)
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 20) {
+                h.assertTrue(!ship.sailTo(h.absolutePos(new BlockPos(54, 0, 13))), "a route was found into the closed pond");
+                h.assertTrue(ship.sailTo(goal), "no route to the other side of the island");
+                t[1] = 1;
+            }
+            if (t[1] == 1) {
+                var box = ship.getBoundingBox();
+                for (double x : new double[] {box.minX, box.maxX}) for (double z : new double[] {box.minZ, box.maxZ})
+                    if (lv.getFluidState(new BlockPos(net.minecraft.util.Mth.floor(x), start.getY(), net.minecraft.util.Mth.floor(z))).isEmpty()) { t[3]++; }
+                var rel = ship.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(BlockPos.ZERO)));
+                double dx = Math.max(Math.max(21 - rel.x, rel.x - 27), 0), dz = Math.max(Math.max(8 - rel.z, rel.z - 25), 0);
+                closest[0] = Math.min(closest[0], Math.sqrt(dx * dx + dz * dz));
+                if (t[0] % 40 == 0) log.info("[ship-sim] tick {}: at {}, {}, heading {}", t[0], String.format("%.1f", rel.x), String.format("%.1f", rel.z), (int) ship.getYRot());
+                if (!ship.isSailing()) { t[1] = 2; t[2] = t[0]; }
+            }
+            if (t[1] == 2 && t[0] == t[2] + 40) stop[0] = ship.position();
+            if (t[1] == 2 && t[0] == t[2] + 100) {
+                double drift = ship.position().distanceTo(stop[0]), off = Math.sqrt(ship.blockPosition().distSqr(goal));
+                log.info("[ship-sim] arrived at tick {} ({} ticks sailing), {} blocks from the goal, drift {} over 3 s, hull-over-land samples {}, closest to island {}",
+                        t[2], t[2] - 20, off, drift, t[3], closest[0]);
+                h.assertTrue(off <= 3, "stopped " + off + " blocks from the goal");
+                h.assertTrue(drift < 0.3, "drifting after arrival: " + drift);
+                h.assertTrue(t[3] == 0, "part of the hull was over land " + t[3] + " times");
+                var foe = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(24, 2, 16)), "ship_foe");
+                foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                foe.setHealth(1000);
+                foe.setNoAi(true);
+                enemy[0] = foe;
+                before[0] = foe.getHealth();
+                ship.setUnitAttackTargetForced(foe);
+                t[1] = 3;
+                t[2] = t[0];
+            }
+            if (t[1] == 3 && t[0] == t[2] + 300) {
+                var foe = enemy[0];
+                float lost = before[0] - foe.getHealth();
+                log.info("[ship-sim] 15 s of firing: {} shots, target lost {} hp, distance {}, side-on error at last salvo {} degrees",
+                        ship.shotsFired, lost, ship.distanceTo(foe), ship.lastBroadsideError);
+                h.assertTrue(ship.shotsFired >= 8, "only " + ship.shotsFired + " shots");
+                h.assertTrue(lost > 0, "no damage from " + ship.shotsFired + " shots");
+                h.assertTrue(ship.lastBroadsideError < 35, "fired " + ship.lastBroadsideError + " degrees off side on");
+                fill(h, 1, 47, -4, -1, 1, 31, Blocks.DIRT);          // put the ground back for later tests
+                fill(h, 1, 47, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
+                fill(h, 21, 26, 1, 1, 8, 24, Blocks.AIR);
+                fill(h, 51, 57, -2, 0, 10, 16, Blocks.DIRT);
+                h.succeed();
+            }
+        });
+    }
+
+    /** The orders a player gives, through the same UnitActionItem a right click sends: move (clicking the shore), attack a target out of range
+     *  (sail up to it, then fire, without hurting an own unit beside it), and a move order in the middle of a fight. */
+    @GameTest(template = "empty", batch = "roce_ship_orders", timeoutTicks = 1600)
+    public static void shipObeysOrders(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 30, Blocks.WATER);
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PROTOTYPE.get(), lv, h.absolutePos(new BlockPos(6, 1, 16)), "cap_a");
+        h.assertTrue(ship != null, "Ship did not spawn");
+        var log = com.solegendary.reignofnether.ReignOfNether.LOGGER;
+        int[] t = {0, 0, 0, 0};                       // ticks, phase, tick the phase started, shots at that moment
+        MilitiaUnit[] foe = {null}, friend = {null};
+        float[] hp = {0, 0};
+        BlockPos shore = h.absolutePos(new BlockPos(0, 0, 8)), away = h.absolutePos(new BlockPos(6, 0, 16));
+        java.util.function.BiConsumer<com.solegendary.reignofnether.unit.UnitAction, Object> order = (action, where) -> {
+            int[] ids = {ship.getId()};
+            var item = where instanceof BlockPos p
+                    ? new com.solegendary.reignofnether.unit.UnitActionItem("cap_a", action, -1, ids, p, new BlockPos(0, 0, 0))
+                    : new com.solegendary.reignofnether.unit.UnitActionItem("cap_a", action, ((net.minecraft.world.entity.Entity) where).getId(), ids);
+            item.action(lv);
+        };
+        h.onEachTick(() -> {
+            t[0]++;
+            var rel = ship.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(BlockPos.ZERO)));
+            if (t[0] == 20) {
+                order.accept(com.solegendary.reignofnether.unit.UnitAction.MOVE, shore);          // a click on dry land
+                t[1] = 1;
+            }
+            if (t[1] == 1 && t[0] > 30 && !ship.isSailing() && ship.getMoveGoal().getMoveTarget() == null) {
+                log.info("[ship-orders] move order done at tick {}: ship at {}, {}", t[0], String.format("%.1f", rel.x), String.format("%.1f", rel.z));
+                h.assertTrue(rel.x < 7 && Math.abs(rel.z - 8) < 4, "did not reach the water off the clicked shore: " + rel);
+                for (int i = 0; i < 2; i++) {
+                    var u = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(52, 2, 15 + i * 2)), i == 0 ? "cap_b" : "cap_a");
+                    u.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    u.setHealth(1000);
+                    u.setNoAi(true);
+                    if (i == 0) foe[0] = u; else friend[0] = u;
+                }
+                fill(h, 51, 53, -3, 0, 14, 18, Blocks.STONE);                                        // a rock for them to stand on
+                for (var u : new MilitiaUnit[] {foe[0], friend[0]}) u.teleportTo(u.getX(), h.absolutePos(BlockPos.ZERO).getY() + 1, u.getZ());
+                t[1] = 2;
+                t[2] = t[0];
+            }
+            if (t[1] == 2 && t[0] == t[2] + 2) {
+                hp[0] = foe[0].getHealth();
+                hp[1] = friend[0].getHealth();
+                log.info("[ship-orders] attack order from {} blocks away", String.format("%.1f", ship.distanceTo(foe[0])));
+                h.assertTrue(ship.distanceTo(foe[0]) > ShipPrototype.RANGE, "the target should start out of range");
+                order.accept(com.solegendary.reignofnether.unit.UnitAction.ATTACK, foe[0]);
+            }
+            if (t[1] == 2 && t[0] > t[2] + 2 && ship.shotsFired >= 8 && t[0] >= t[3] + 1 && t[3] == 0) t[3] = t[0];
+            if (t[1] == 2 && t[3] > 0 && t[0] == t[3] + 60) {
+                log.info("[ship-orders] {} shots by tick {}, enemy lost {}, own unit beside it lost {}, distance {}", ship.shotsFired, t[0],
+                        hp[0] - foe[0].getHealth(), hp[1] - friend[0].getHealth(), String.format("%.1f", ship.distanceTo(foe[0])));
+                h.assertTrue(hp[0] - foe[0].getHealth() > 0, "the enemy took no damage");
+                h.assertTrue(hp[1] - friend[0].getHealth() == 0, "the ship hurt its own unit");
+                h.assertTrue(ship.distanceTo(foe[0]) <= ShipPrototype.RANGE, "fired from out of range");
+                order.accept(com.solegendary.reignofnether.unit.UnitAction.MOVE, away);
+                t[1] = 3;
+                t[2] = t[0];
+                t[3] = ship.shotsFired;
+            }
+            if (t[1] == 3 && t[0] > t[2] + 10 && ship.getMoveGoal().getMoveTarget() == null) {
+                double left = Math.sqrt(ship.blockPosition().distSqr(away));
+                log.info("[ship-orders] left the fight, arrived at tick {}, {} blocks from the goal, shots fired on the way {}", t[0],
+                        String.format("%.1f", left), ship.shotsFired - t[3]);
+                h.assertTrue(left <= 4, "the move order during the fight was not followed: " + left + " blocks short");
+                h.assertTrue(ship.shotsFired - t[3] <= 3, "kept firing while under a move order: " + (ship.shotsFired - t[3]));
+                fill(h, 1, 57, -4, -1, 1, 31, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+        });
+    }
 }

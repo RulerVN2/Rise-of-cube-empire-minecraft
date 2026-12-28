@@ -213,6 +213,7 @@ public class ClientModEvents {
 
         evt.registerEntityRenderer(EntityRegistrar.ADJUSTABLE_PRIMED_TNT.get(), TntRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWABLE_TNT_PROJECTILE.get(), ThrowableTntRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.SHIP_PROTOTYPE.get(), com.solegendary.reignofnether.roce.ShipPrototypeRenderer::new);   // prototype: placeholder hull
         evt.registerEntityRenderer(EntityRegistrar.ROCE_SHELL.get(), com.solegendary.reignofnether.unit.modelling.renderers.RocketShellRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWN_TORCH.get(), com.solegendary.reignofnether.unit.modelling.renderers.ThrownTorchRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.GUN_ROUND.get(), com.solegendary.reignofnether.unit.modelling.renderers.GunRoundRenderer::new);
