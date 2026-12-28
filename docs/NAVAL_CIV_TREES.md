@@ -1,97 +1,97 @@
-# Cây công nghệ hải quân của 9 civ (nguồn: người dùng cung cấp, lưu 2026-11-11)
-> Đã áp dụng vào `tools/aoe2_civs.py: NAVAL_LACKS` (v427). Demolition Ship chưa có trong mod nên bỏ qua. "Nội tại biển" (bonus civ hải quân) chưa làm — xem mục cuối.
+# Naval technology trees of 9 civs (source: provided by the user, saved 2026-11-11)
+> Applied to `tools/aoe2_civs.py: NAVAL_LACKS` (v427). The Demolition Ship is not in the mod yet, so it is skipped. The "sea traits" (naval civ bonuses) are not done: see the last section. The text below is an English translation of the user's document.
 
 ```
-1. Bảng So Sánh Nhanh Cây Công Nghệ Hải Quân
+1. Quick comparison of naval technology trees
 
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  Nền văn minh   Heavy Warships   3 Nhánh Tàu Chính                                Tàu Công Thành/Đặc Biệt            Công nghệ Bị Thiếu                                                     Lò Rèn (Bracer / Blast Furnace)
+  Civilisation   Heavy Warships   3 main ship lines                                Siege / special ship               Missing technologies                                                   Blacksmith (Bracer / Blast Furnace)
   -------------- ---------------- ------------------------------------------------ ---------------------------------- ---------------------------------------------------------------------- ---------------------------------
-  Britons        CÓ               Đủ cả 3 cấp cuối (Galleon, Fast Fire, Carrack)   Cannon Galleon, Demolition         Elite Cannon Galleon, Incendiaries                                     Có Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Britons        YES              All 3 final tiers (Galleon, Fast Fire, Carrack)  Cannon Galleon, Demolition         Elite Cannon Galleon, Incendiaries                                     Has Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Goths          KHÔNG            Chỉ Đời III (War Galley, Fire Ship, War Hulk)    Dromon, Demolition                 Heavy Warships, Dry Dock, Shipwright, Siphons, Incendiaries, Clinker   Thiếu Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Goths          NO               Age III only (War Galley, Fire Ship, War Hulk)   Dromon, Demolition                 Heavy Warships, Dry Dock, Shipwright, Siphons, Incendiaries, Clinker   No Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Celts          CÓ               Galleon, Carrack (Thiếu Fast Fire)               Cannon Galleon, Demolition         Fast Fire, Elite Cannon, Shipwright, Siphons, Incendiaries, Clinker    Thiếu Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Celts          YES              Galleon, Carrack (no Fast Fire)                  Cannon Galleon, Demolition         Fast Fire, Elite Cannon, Shipwright, Siphons, Incendiaries, Clinker    No Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Japanese       CÓ               Đủ cả 3 cấp cuối                                 Cannon Galleon, Demolition         Elite Cannon Galleon, Shipwright, Incendiaries                         Có Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Japanese       YES              All 3 final tiers                                Cannon Galleon, Demolition         Elite Cannon Galleon, Shipwright, Incendiaries                         Has Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Chinese        CÓ               Galleon, Carrack (Thiếu Fast Fire)               Lou Chuan, Demolition              Fast Fire, Cannon Galleon, Incendiaries                                Có Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Chinese        YES              Galleon, Carrack (no Fast Fire)                  Lou Chuan, Demolition              Fast Fire, Cannon Galleon, Incendiaries                                Has Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Mongols        CÓ               Đủ cả 3 cấp cuối                                 Cannon Galleon, Demolition         Dry Dock, Elite Cannon, Clinker, Incendiaries                          Có Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Mongols        YES              All 3 final tiers                                Cannon Galleon, Demolition         Dry Dock, Elite Cannon, Clinker, Incendiaries                          Has Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Byzantines     CÓ               Đủ cả 3 cấp cuối                                 Dromon, Demolition                 Shipwright                                                             Có Bracer
-                                                                                                                                                                                             Thiếu Blast Furnace
+  Byzantines     YES              All 3 final tiers                                Dromon, Demolition                 Shipwright                                                             Has Bracer
+                                                                                                                                                                                             No Blast Furnace
 
-  Vikings        CÓ               Đủ cả 3 cấp cuối                                 Elite Longship, Catapult Galleon   Demolition, Shipwright, Incendiaries                                   Có Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Vikings        YES              All 3 final tiers                                Elite Longship, Catapult Galleon   Demolition, Shipwright, Incendiaries                                   Has Bracer
+                                                                                                                                                                                             Has Blast Furnace
 
-  Franks         KHÔNG            Chỉ Đời III                                      Cannon Galleon, Demolition         Heavy Warships, Shipwright, Elite Cannon, Clinker                      Thiếu Bracer
-                                                                                                                                                                                             Có Blast Furnace
+  Franks         NO               Age III only                                     Cannon Galleon, Demolition         Heavy Warships, Shipwright, Elite Cannon, Clinker                      No Bracer
+                                                                                                                                                                                             Has Blast Furnace
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-2. Phân Tích Chi Tiết & Nội Tại Biển Từng Nền Văn Minh
+2. Detailed analysis and sea traits of each civ
 
-2.1. Vikings — Bá chủ Đại dương (Tier S)
+2.1. Vikings: rulers of the ocean (Tier S)
 
--   - Nội tại biển: Tàu chiến rẻ hơn 10%/15%/20% qua các đời; Bến tàu rẻ hơn 15% (Team).
+-   - Sea trait: warships 10%/15%/20% cheaper through the ages; Dock 15% cheaper (Team).
 
--   - Đặc điểm nổi bật: Đã mở khóa hoàn toàn nhánh Tàu Lửa và Hulk. Sở hữu Elite Longship (+1 đam từ Bogsveigar) và Catapult Galleon (+1 tầm xa từ Siege Engineers) giúp thống trị mặt nước từ đầu đến cuối.
+-   - Highlights: Fire and Hulk lines fully unlocked. The Elite Longship (+1 damage from Bogsveigar) and the Catapult Galleon (+1 range from Siege Engineers) rule the water from start to end.
 
-2.2. Japanese — Siêu cường Kinh tế Biển (Tier S)
+2.2. Japanese: sea economy superpower (Tier S)
 
--   - Nội tại biển: Tàu đánh cá x2 máu, làm việc nhanh hơn 5%-20%. Tầm nhìn Galley +50% (Team). Giảm 50% gỗ nhà kinh tế (Mill, Lumber).
+-   - Sea trait: fishing ships have x2 health and work 5%-20% faster. Galley line of sight +50% (Team). Economic buildings (Mill, Lumber) cost 50% less wood.
 
--   - Đặc điểm nổi bật: Có đủ Heavy Warships, Bracer và Blast Furnace, cho phép chuyển đổi linh hoạt giữa Galleon bắn xa và Carrack cận chiến.
+-   - Highlights: has Heavy Warships, Bracer and Blast Furnace, so can switch flexibly between long-range Galleons and melee Carracks.
 
-2.3. Byzantines — Ông vua Tàu Lửa (Tier A+)
+2.3. Byzantines: kings of the Fire Ships (Tier A+)
 
--   - Nội tại biển: Tàu Lửa và Dromon tấn công nhanh hơn +25%. Công nghệ Lửa Hy Lạp (Greek Fire) tăng +1 tầm bắn cho Tàu lửa và nổ lan cho Dromon.
+-   - Sea trait: Fire Ships and Dromons attack 25% faster. Greek Fire gives +1 range to Fire Ships and splash to Dromons.
 
--   - Đặc điểm nổi bật: Sở hữu trọn vẹn nâng cấp Tàu Lửa (Siphons, Incendiaries). Fast Fire Ship và Dromon của Byzantines là nỗi khiếp đảm trên các vùng biển hẹp.
+-   - Highlights: all Fire Ship upgrades (Siphons, Incendiaries). Byzantine Fast Fire Ships and Dromons are a terror in narrow waters.
 
-2.4. Britons — Hạm đội toàn diện, chuẩn mực (Tier A)
+2.4. Britons: complete, standard fleet (Tier A)
 
--   - Nội tại biển: Giảm 50% giá Gỗ xây TC đời III giúp tiết kiệm gỗ để dồn sang đóng tàu.
+-   - Sea trait: 50% less Wood for Age III Town Centers, saving wood for ships.
 
--   - Đặc điểm nổi bật: Cây công nghệ biển đầy đủ chuẩn châu Âu (Galleon, Fast Fire, Carrack, Shipwright, Dry Dock, Clinker, đủ công/giáp Lò Rèn).
+-   - Highlights: full European-standard naval tree (Galleon, Fast Fire, Carrack, Shipwright, Dry Dock, Clinker, full Blacksmith attack/armour).
 
-2.5. Chinese — Linh hoạt Công nghệ rẻ & Lâu Thuyền (Tier A)
+2.5. Chinese: flexible cheap technology and tower ships (Tier A)
 
--   - Nội tại biển: Các công nghệ nâng cấp Bến tàu và Học viện giảm giá 5%-15%. Demolition Ship +50% máu.
+-   - Sea trait: Dock and University technologies 5%-15% cheaper. Demolition Ship +50% health.
 
--   - Đặc điểm nổi bật: Sở hữu Lâu Thuyền (Lou Chuan) khổng lồ thay thế Cannon Galleon, cực mạnh trong việc vây hãm và dọn dẹp bờ biển.
+-   - Highlights: the huge Lou Chuan instead of the Cannon Galleon, very strong at sieging and clearing coasts.
 
-2.6. Celts — Khởi đầu mạnh, suy giảm cuối trận (Tier B)
+2.6. Celts: strong start, weak late (Tier B)
 
--   - Nội tại biển: Dân chặt gỗ nhanh hơn +15% giúp khởi đầu ép biển và ra tàu cá cực nhanh.
+-   - Sea trait: villagers chop wood 15% faster, for a very fast early push and fishing ships.
 
--   - Đặc điểm nổi bật: Đời IV thọt vì thiếu Bracer và Shipwright. Bù lại có Blast Furnace (+4 đam cận chiến) nên thường dùng Carrack kết hợp Tàu nổ thay vì đấu Galleon.
+-   - Highlights: weak in Age IV without Bracer and Shipwright. In return has Blast Furnace (+4 melee damage), so usually Carracks with Demolition Ships instead of Galleon duels.
 
-2.7. Mongols — Đánh nhanh thắng nhanh (Tier B)
+2.7. Mongols: quick wins (Tier B)
 
--   - Nội tại biển: Tốc độ ăn thịt thú săn nhanh +40% giúp nhảy đời siêu tốc, đẻ tàu khóa cảng sớm.
+-   - Sea trait: hunted meat eaten 40% faster, fast ageing, early ships to lock down docks.
 
--   - Đặc điểm nổi bật: Có đủ nâng cấp Tàu và Lò Rèn, nhưng thọt về độ cứng cáp và cơ động do thiếu Dry Dock và Clinker Construction.
+-   - Highlights: all ship and Blacksmith upgrades, but less sturdy and mobile without Dry Dock and Clinker Construction.
 
-2.8. Franks — Yếu thế toàn diện mặt nước (Tier C)
+2.8. Franks: weak on water (Tier C)
 
--   - Nội tại biển: Không có lợi thế trực tiếp.
+-   - Sea trait: no direct advantage.
 
--   - Đặc điểm nổi bật: Thiếu Bracer, Shipwright, Clinker và không lên được Heavy Warships. Chỉ nên đánh biển cầm chừng ở Đời II - III rồi lên bờ dùng Kỵ binh giải quyết trận đấu.
+-   - Highlights: no Bracer, Shipwright, Clinker and no Heavy Warships. Fight at sea only as a holding action in Ages II - III, then go ashore and finish with Cavalry.
 
-2.9. Goths — Cây công nghệ Hải quân tệ nhất (Tier D)
+2.9. Goths: worst naval tree (Tier D)
 
--   - Nội tại biển: Không có lợi thế trực tiếp.
+-   - Sea trait: no direct advantage.
 
--   - Đặc điểm nổi bật: Mất toàn bộ nâng cấp Tàu Đời IV (không có Heavy Warships, Bracer, Dry Dock, Shipwright, Clinker). Điểm sáng duy nhất là có Dromon để phá công trình ven biển.
+-   - Highlights: lose all Age IV ship upgrades (no Heavy Warships, Bracer, Dry Dock, Shipwright, Clinker). The only bright spot is the Dromon to break coastal buildings.
 
 ```
 
-## Chưa làm (nội tại biển nêu trong tài liệu)
-Japanese: tàu cá x2 máu, nhanh hơn 5%-20%, tầm nhìn Galley +50% (team). Byzantines: Tàu Lửa + Dromon bắn nhanh +25%, Greek Fire +1 tầm Tàu Lửa / nổ lan Dromon. Chinese: tech Dock + University rẻ 5%-15%. Britons / Celts / Mongols: bonus kinh tế gián tiếp. Vikings đã làm (v419).
+## Not done (sea traits described in the document)
+Japanese: fishing ships x2 health, 5%-20% faster, Galley line of sight +50% (team). Byzantines: Fire Ships + Dromons fire 25% faster, Greek Fire +1 Fire Ship range / Dromon splash. Chinese: Dock + University techs 5%-15% cheaper. Britons / Celts / Mongols: indirect economic bonuses. Vikings done (v419).

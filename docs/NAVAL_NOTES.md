@@ -1,67 +1,67 @@
-# Hải quân (Naval Warfare) AoE2 DE — ghi chú thiết kế cho sau này
+# AoE2 DE naval warfare: design notes for later
 
-> Nguồn: ghi chú do người dùng cung cấp (chưa kiểm chứng với bản vá mới nhất). Mod hiện **chưa có** tàu / Dock / Hải quân (beta đầu không có). Dùng làm tài liệu gốc khi bắt đầu làm hải quân.
+> Source: notes provided by the user (not verified against the latest patch). The mod has **no** ships / Dock / navy yet (not in the first beta). Use as the base document when the navy is started.
 
-Hệ thống hải quân trong AoE2:DE đã được cải tổ toàn diện (Naval Overhaul): cơ chế khắc chế, nhánh nâng cấp tàu chiến, công nghệ Dock / University và kinh tế biển đều đổi so với bản truyền thống.
+The AoE2:DE navy was overhauled completely (Naval Overhaul): counter mechanics, warship upgrade lines, Dock / University technologies and sea economy all differ from the traditional version.
 
-## 1. Tam giác khắc chế mới và các nhánh tàu chiến
+## 1. New counter triangle and warship lines
 
-Bỏ cơ chế "Tàu nổ (Demolition) nằm trong tam giác cơ bản"; thay bằng tam giác khắc chế thực thụ, tách rõ Sát thương tên (Pierce) và Sát thương cận chiến (Melee).
+The "Demolition ship in the basic triangle" mechanic is gone; replaced by a true counter triangle that separates Pierce and Melee damage.
 
-| Nhánh | Chuỗi nâng cấp | Đặc điểm | Vai trò |
+| Line | Upgrade chain | Traits | Role |
 |---|---|---|---|
-| Tàu chiến tầm xa | Galley → War Galley → Galleon | Bắn tên, Pierce, giáp *Long Ranged Ship*. Hưởng Fletching, Bodkin Arrow, Bracer và Chemistry. | Khắc chế Hulk (tầm xa, Hit & Run); bị Fire Ship khắc chế. |
-| Tàu lửa | Fire Galley → Fire Ship → Fast Fire Ship | Sát thương chuyển hẳn sang Melee, cộng thêm lớn lên nhóm Long Ranged Ship. | Khắc chế Galley; thua nặng trước Hulk. |
-| Tàu móc câu cận chiến **[MỚI]** | Hulk → War Hulk → Carrack | Di chuyển nhanh, tấn công tầm cực gần (Melee), giáp cận chiến cao. Hưởng nâng cấp cận chiến của Lò Rèn (Forging, Iron Casting, Blast Furnace). Bản vá gần nhất: HP Hulk/War Hulk 85/110, giáp cận chiến 3/4/5. | Khắc chế Fire Ship (giáp cận chiến dày); sợ bị Galley rỉa máu. |
-| Tàu cảm tử | Demolition Ship (một dòng duy nhất) | Không còn 3 cấp Raft/Ship/Heavy; nâng cấp 25 Gỗ + 75 Vàng. Sát thương nổ giảm, mang tính tình huống. | — |
+| Ranged warships | Galley → War Galley → Galleon | Shoots arrows, Pierce, *Long Ranged Ship* armour. Benefits from Fletching, Bodkin Arrow, Bracer and Chemistry. | Counters Hulks (range, hit and run); countered by Fire Ships. |
+| Fire ships | Fire Galley → Fire Ship → Fast Fire Ship | Damage is fully Melee, big bonus against Long Ranged Ships. | Counters Galleys; loses badly to Hulks. |
+| Melee grappling ships **[NEW]** | Hulk → War Hulk → Carrack | Fast, very short range attack (Melee), high melee armour. Benefits from Blacksmith melee upgrades (Forging, Iron Casting, Blast Furnace). Latest patch: Hulk/War Hulk HP 85/110, melee armour 3/4/5. | Counters Fire Ships (thick melee armour); fears Galleys whittling them down. |
+| Suicide ship | Demolition Ship (single line) | No more Raft/Ship/Heavy tiers; upgrade 25 Wood + 75 Gold. Reduced blast damage, situational. | — |
 
-Lưu ý: civ có Unique Ship (Vikings, Koreans, Portuguese...) không còn mua được Demolition Ship.
+Note: civs with a Unique Ship (Vikings, Koreans, Portuguese...) can no longer buy the Demolition Ship.
 
-## 2. Tàu công thành và tàu đặc biệt
+## 2. Siege and special ships
 
-**Tàu công thành tầm xa**
-- Cannon Galleon / Elite Cannon Galleon: civ có thuốc súng.
-- Dromon: tàu bắn đá tầm xa (từ Đời III) của La Mã, Byzantines, Armenians, Georgians, Huns, Goths.
-- Lou Chuan (Lâu Thuyền): tàu chiến kiêm công thành đa năng của nhóm Đông Á / Tam Quốc.
-- Catapult Galleon **[MỚI]**: dành cho civ không có thuốc súng, trước thiếu tàu bắn phá bờ (Aztecs, Maya, Inca, Cumans).
+**Long-range siege ships**
+- Cannon Galleon / Elite Cannon Galleon: civs with gunpowder.
+- Dromon: long-range stone-throwing ship (from Age III) of Romans, Byzantines, Armenians, Georgians, Huns, Goths.
+- Lou Chuan (tower ship): multi-purpose warship and siege ship of the East Asia / Three Kingdoms group.
+- Catapult Galleon **[NEW]**: for civs without gunpowder that used to lack a shore bombardment ship (Aztecs, Maya, Inca, Cumans).
 
 **Unique Ships**
-- Longship (đổi tên từ Longboat): bắn nhiều mũi tên; mở rộng cho Vikings, Danes, Saxons, Varangians.
-- Turtle Ship (Koreans): tàu bọc thép tầm gần.
-- Caravel (Portuguese): bắn xuyên thấu nhiều mục tiêu trên một đường thẳng.
-- Thirisadai (Dravidians): chiến hạm khổng lồ, trâu bò, bắn nhiều loạt tên.
+- Longship (renamed from Longboat): fires many arrows; extended to Vikings, Danes, Saxons, Varangians.
+- Turtle Ship (Koreans): short-range armoured ship.
+- Caravel (Portuguese): piercing shot through several targets in a line.
+- Thirisadai (Dravidians): huge tough warship firing many volleys.
 
-## 3. Kinh tế biển và đồn trú Dock
+## 3. Sea economy and Dock garrison
 
-- **Giao diện Dock** gộp vào một trang (không còn tab trang 2).
-- **Đồn trú và bắn tên:** tối đa 5 Fishing Ship vào Dock; khi có tàu cá bên trong, Dock bắn tên phòng thủ như Town Center.
-- **Whaling:** có bãi Cá Voi ngoài khơi; Fishing Ship khai thác cá voi tự đổi thành Whaling Ship và thu **Vàng** thay vì Thực.
-- **Trade Cog:** nút chuyển chế độ ngay trên tàu: 100% Vàng, 100% Gỗ, hoặc 50% Vàng + 50% Gỗ.
-- **Smart Fish Trap:** tự xây lại bẫy cá điều khiển ngay trên Fishing Ship; Shift + chuột phải vào Dock để rải bẫy cá quanh Dock (giống rải ruộng ở Town Center).
-- **Transport Ship:** không cần Careening / Dry Dock để tăng chỗ chứa; mặc định sức chứa 20 đơn vị.
+- **Dock interface** merged into one page (no second tab).
+- **Garrison and arrows:** up to 5 Fishing Ships in a Dock; with fishing ships inside, the Dock shoots arrows like a Town Center.
+- **Whaling:** whale grounds offshore; a Fishing Ship harvesting whales turns into a Whaling Ship and earns **Gold** instead of Food.
+- **Trade Cog:** a mode button on the ship: 100% Gold, 100% Wood, or 50% Gold + 50% Wood.
+- **Smart Fish Trap:** automatic rebuilding controlled on the Fishing Ship; Shift + right click on a Dock lays fish traps around it (like laying farms at the Town Center).
+- **Transport Ship:** needs no Careening / Dry Dock to increase capacity; default 20 units.
 
-## 4. Công nghệ hải quân mới (Dock và University)
+## 4. New naval technologies (Dock and University)
 
-Nâng cấp tàu không còn lẻ từng loại; nhiều công nghệ cũ ở Dock chuyển sang University.
+Ship upgrades are no longer per type; many old Dock technologies moved to the University.
 
-| Nơi | Công nghệ | Đời | Giá | Tác dụng |
+| Where | Technology | Age | Price | Effect |
 |---|---|---|---|---|
-| Dock | Medium Warships (mới) | III | 150 Gỗ, 100 Vàng | Nâng cả 3 nhánh: Galley → War Galley, Fire Galley → Fire Ship, Hulk → War Hulk. |
-| Dock | Heavy Warships (mới) | IV | 400 Gỗ, 315 Vàng | Nâng cả 3 nhánh lên cấp cuối: Galleon, Fast Fire Ship, Carrack. |
-| Dock | Fishing Lines (mới) | II | 50 Thực, 100 Gỗ | Tàu cá làm nhanh hơn +10%, chở thêm +5. |
-| Dock | Gillnets (làm lại) | III | 100 Thực, 125 Gỗ | Tàu cá nhanh hơn thêm +10%, chở thêm +5. |
-| University | Careening (đổi chỗ) | III | 100 Thực, 200 Vàng | +1 giáp tên (Pierce) cho tàu. |
-| University | Dry Dock (làm lại) | IV | 200 Thực, 400 Vàng | Thêm +1 giáp tên cho tàu (tăng tốc độ cũ tách sang nhánh mới). |
-| University | Carvel Hull (mới) | III | 150 Thực, 100 Gỗ | Tàu di chuyển nhanh hơn +10%. |
-| University | Clinker Construction (mới) | IV | 350 Thực, 200 Gỗ | Tàu nhanh hơn thêm +10%. |
-| University | Siphons (mới) | III | 100 Thực, 175 Vàng | Fire Ship có đòn phun lửa tích tụ (explosive charge) gây sát thương lớn. |
-| University | Incendiaries (mới) | IV | 200 Thực, 325 Vàng | Fire Ship bị đánh chìm sẽ phát nổ, sát thương lan cho tàu địch xung quanh. |
-| University | Shipwright (đổi chỗ) | IV | 1000 Thực, 300 Vàng | Giảm 20% giá Gỗ đóng tàu, tăng 54% tốc độ đóng tàu. |
+| Dock | Medium Warships (new) | III | 150 Wood, 100 Gold | Upgrades all 3 lines: Galley → War Galley, Fire Galley → Fire Ship, Hulk → War Hulk. |
+| Dock | Heavy Warships (new) | IV | 400 Wood, 315 Gold | All 3 lines to final tier: Galleon, Fast Fire Ship, Carrack. |
+| Dock | Fishing Lines (new) | II | 50 Food, 100 Wood | Fishing ships work 10% faster, carry +5. |
+| Dock | Gillnets (reworked) | III | 100 Food, 125 Wood | Fishing ships another +10% and +5 carry. |
+| University | Careening (moved) | III | 100 Food, 200 Gold | +1 Pierce armour for ships. |
+| University | Dry Dock (reworked) | IV | 200 Food, 400 Gold | Another +1 Pierce armour (the old speed boost moved to the new line). |
+| University | Carvel Hull (new) | III | 150 Food, 100 Wood | Ships 10% faster. |
+| University | Clinker Construction (new) | IV | 350 Food, 200 Wood | Another +10% speed. |
+| University | Siphons (new) | III | 100 Food, 175 Gold | Fire Ships get a charged flame attack with high damage. |
+| University | Incendiaries (new) | IV | 200 Food, 325 Gold | Sunk Fire Ships explode, splashing nearby enemy ships. |
+| University | Shipwright (moved) | IV | 1000 Food, 300 Gold | Ships cost 20% less Wood, build 54% faster. |
 
-## Ghi chú cho mod (khi bắt đầu làm)
-- Ràng buộc hiện tại: tối đa 4 người chơi/trận, bản đồ tối đa 384; beta đầu chưa có tàu / Dock / Champa / bot.
-- Mod đã có cơ chế bãi cá (DepositBlock FISH) và WaterGuard giữ lính khỏi nước, cần xem lại khi thêm tàu.
-- Cần quyết định: mô hình tàu (entity riêng, không dùng ngựa/ván), giao thông qua nước, Dock đồn trú như Town Center.
+## Notes for the mod (when starting)
+- Current constraints: at most 4 players per match, map at most 384; the first beta has no ships / Dock / Champa / bot.
+- The mod already has fish deposits (DepositBlock FISH) and WaterGuard keeping soldiers out of water; revisit when adding ships.
+- To decide: ship models (own entities, not horses/boats), crossing water, Dock garrison like a Town Center.
 
-## Bổ sung: Catapult Galleon của Vikings
-Vikings (cùng Danes, Saxons, Varangians) dùng Catapult Galleon thay Cannon Galleon, mở khóa ngay Đời IV, hưởng giảm giá tàu 20% và Siege Engineers. Chi tiết: `docs/CIV_VIKINGS.md`.
+## Addition: the Vikings' Catapult Galleon
+Vikings (with Danes, Saxons, Varangians) use the Catapult Galleon instead of the Cannon Galleon, unlocked directly in Age IV, with 20% ship discount and Siege Engineers. Details: `docs/CIV_VIKINGS.md`.
