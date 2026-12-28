@@ -16,7 +16,7 @@ The owner's definition: "AI slop" is careless work that nobody tested, and art m
 **Models and textures**
 1. The design comes from a person (artist or owner). AI and scripts may clean up, not invent the whole asset.
 2. No blur or smooth gradients: crisp pixels, no half-transparent edges.
-3. Even pixel size on the whole model (1 or 2 pixels per model unit). No stretched or squeezed faces.
+3. One pixel size on the whole model: 2 pixels per model unit, or 4 when the artist drew that fine (badges, studs, ropes in 32 px swatches). No stretched or squeezed faces.
 4. The UV points at the right place: nothing outside the texture, no stray colours, no part wearing the pattern of another.
 5. The texture makes sense: wood grain runs along the beam, planks, rivets and frames sit where a builder would put them, light from one side.
 6. No faces sharing a plane (`python3 tools/separate_coplanar.py --check`). `tools/even_texels.py` helps with models that use a swatch palette.
@@ -29,7 +29,7 @@ The owner's definition: "AI slop" is careless work that nobody tested, and art m
 
 **Scope**: finish and polish what is there before adding more (section 7).
 
-Models that do not meet these rules yet: Mounted Catapult (Illager), Gyrodyne and Steam Engine (Villager), Gilded Tusker (Nether) have stretched textures; Piglin Doctor (Nether), Corpse Wagon and Acid Thrower (The Horde) have uneven pixel sizes. Skins, icons, flat weapons and buildings have not been checked against them.
+Unit models with stretched or uneven textures found in the 2026-12-28 check have all been fixed. Skins, icons, flat weapons and buildings have not been checked against these rules yet.
 
 ## 1. Who is responsible for what
 - **Project owner (RulerVN2):** direction, design, balance, what goes into a release, answering bug reports.

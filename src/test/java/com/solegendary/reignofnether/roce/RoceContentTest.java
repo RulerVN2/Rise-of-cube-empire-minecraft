@@ -290,6 +290,32 @@ public class RoceContentTest {
         assertTrue(bad.isEmpty(), String.join("\n", bad));
     }
 
+    /** Models that tools/even_texels.py repainted: each face shows as many texture pixels as its size asks for, so nothing is stretched. */
+    @Test
+    void repaintedModelsKeepAnEvenPixelSize() throws IOException {
+        var density = java.util.Map.of("war_wagon", 2, "mounted_catapult", 4, "steam_tank", 4, "gyrodyne", 2, "gilded_tusker", 2,
+                "piglin_doctor", 2, "acid_thrower", 2, "corpse_wagon", 2);
+        List<String> bad = new ArrayList<>();
+        for (var m : density.entrySet()) {
+            int hits = 0;
+            Path f = RES.resolve("assets/reignofnether/models/entity/roce/" + m.getKey() + ".json");
+            for (var el : JsonParser.parseString(read(f)).getAsJsonObject().getAsJsonArray("bones")) {
+                var a = el.getAsJsonObject().getAsJsonArray("q");
+                for (int i = 0; i < a.size(); i += 23) for (int e = 0; e < 2; e++) {
+                    int v = i + e * 5, w = v + 5;
+                    double size = 0, pixels = 0;
+                    for (int c = 0; c < 5; c++) {
+                        double d = a.get(w + c).getAsDouble() - a.get(v + c).getAsDouble();
+                        if (c < 3) size += d * d; else pixels += d * d;
+                    }
+                    if (Math.abs(Math.sqrt(pixels) - Math.max(1, Math.sqrt(size) * m.getValue())) > 0.51) hits++;
+                }
+            }
+            if (hits > 0) bad.add(m.getKey() + ": " + hits + " edges, run tools/even_texels.py on the artist's texture");
+        }
+        assertTrue(bad.isEmpty(), String.join("\n", bad));
+    }
+
     private static boolean sharePlane(double[] q, int i, int k) {
         double dot = 0, dist = 0;
         for (int a = 0; a < 3; a++) { dot += q[i + 20 + a] * q[k + 20 + a]; dist += (q[k + a] - q[i + a]) * q[i + 20 + a]; }

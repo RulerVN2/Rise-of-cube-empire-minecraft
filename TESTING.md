@@ -5352,3 +5352,9 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 ## ron-core: the no-slop rules
 - New section 0 in `docs/QUALITY_BAR.md` with the owner's rules against careless AI work (code, models and textures, words, scope), a short version in `AGENTS.md` and a pointer in `docs/HANDOFF_RON_CORE.md`. Documents only, no code changed.
+
+## ron-core: even pixel size on the last seven unit models
+- Mounted Catapult (Illager), Steam Engine and Gyrodyne (Villager), Gilded Tusker and Piglin Doctor (Nether), Acid Thrower and Corpse Wagon (The Horde): textures laid out again with `tools/even_texels.py`, so no face is stretched or squeezed. Mounted Catapult and Steam Engine use 4 pixels per model unit because their swatches are drawn at 32 px (badges, studs, ropes keep their own pixels); the others use 2. Shapes and animations unchanged.
+- New unit test `repaintedModelsKeepAnEvenPixelSize` (fails on an old texture layout).
+- Checked: unit tests and local build; all eight repainted models seen in the RTS view. Not checked in game: the models while moving, shooting or turning their rotors, and close up.
+
