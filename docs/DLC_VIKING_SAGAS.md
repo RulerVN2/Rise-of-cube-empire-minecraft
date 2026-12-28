@@ -1,22 +1,22 @@
-# The Viking Sagas (ra mắt 22/09/2026) — tóm tắt
+# The Viking Sagas (released 22/09/2026): summary
 
-> Nguồn: ghi chú do người dùng cung cấp (kiến thức của Claude dừng ở 06/2026, nên không tự kiểm chứng được). DLC lấy bối cảnh Bắc Âu thời Viking: 3 civ mới, 3 đơn vị khu vực, chiến dịch 15 màn về Harald Hardrada.
+> Source: notes supplied by the user (Claude's knowledge stops at 06/2026, so they could not be checked). The DLC is set in the Viking-age North: 3 new civs, 3 regional units, a 15-scenario campaign about Harald Hardrada.
 
-## 3 civ mới
-| Civ | Vai trò | Bonus chính | Unique Unit | Unique Techs | Team bonus |
+## 3 new civs
+| Civ | Role | Main bonuses | Unique Unit | Unique Techs | Team bonus |
 |---|---|---|---|---|---|
-| **Danes** | Bộ binh, công thành | Dân và tàu cá +5% Thực; cướp 25% tài nguyên khi phá công trình; tech Barracks / Siege Workshop rẻ hơn 66% Vàng; Varangian Guard và Longship nhanh hơn 10% | **Jomsviking**: bộ binh giáo-khiên cơ động, ném đuốc lửa khi đánh công trình và tàu | **Hamask** (Đời III): bộ binh +1 sát thương mỗi 10% máu mất. **Northmen's Fury** (Đời IV): Mangonel và Catapult Galleon +1 tầm; công thành và tàu công thành +40% sát thương lên công trình | Công thành tăng tầm nhìn |
-| **Saxons** | Bộ binh, phòng thủ | Mill / Lumber Camp / Mining Camp xây xong cho ít Thực và Đá; lính bộ giảm giá theo số Town Center / Castle (tối đa 20%); Tower và Castle bắn thêm tên phụ từ Đời III; Longship và Catapult Galleon nhiều máu hơn | **Hearth Troop**: bộ binh nặng, giáp tên rất cao, phóng lao tầm xa trước khi cận chiến (khắc cung thủ) | **Clerical Recruitment** (Đời III): Monk +1 tầm, huấn luyện nhanh hơn 33%. **Shield Wall** (Đời IV): bộ binh thêm giáp khi đứng đông | Dân sửa chữa nhanh hơn |
-| **Varangians** | Kỵ binh, hải quân | Chăn cừu / câu cá / săn thu thêm 10% Vàng, tàu cá +5% Vàng; Bloodlines +30 máu (thay +20), Caravan +50%; Varangian Guard đánh nhanh hơn 25% và sinh nhiều hơn 50% Vàng; Longship và Catapult Galleon bắn nhanh hơn 15% | **Jarl**: kỵ binh ném rìu tầm xa (giống Mameluke / Throwing Axeman cưỡi ngựa), phá đội hình bộ binh | **Vendel Legacy** (Đời III): Knight-line gây sát thương giẫm đạp lan ra xung quanh. **Gothikon** (Đời IV): Varangian Guard định kỳ ném rìu tầm xa | (không ghi) |
+| **Danes** | Infantry, siege | Villagers and fishing ships +5% Food; steal 25% resources when destroying buildings; Barracks / Siege Workshop techs cost 66% less Gold; Varangian Guard and Longship 10% faster | **Jomsviking**: mobile spear-and-shield infantry that throws torches when attacking buildings and ships | **Hamask** (Age III): infantry +1 damage for every 10% health lost. **Northmen's Fury** (Age IV): Mangonel and Catapult Galleon +1 range; siege and siege ships +40% damage to buildings | Siege units see further |
+| **Saxons** | Infantry, defence | Mill / Lumber Camp / Mining Camp give some Food and Stone when built; foot soldiers cheaper with the number of Town Centers / Castles (up to 20%); Towers and Castles fire extra arrows from Age III; Longship and Catapult Galleon have more health | **Hearth Troop**: heavy infantry, very high arrow armour, throws javelins at range before melee (counters archers) | **Clerical Recruitment** (Age III): Monks +1 range, train 33% faster. **Shield Wall** (Age IV): infantry gain armour when crowded together | Villagers repair faster |
+| **Varangians** | Cavalry, navy | Herding / fishing / hunting give 10% extra Gold, fishing ships +5% Gold; Bloodlines +30 health (instead of +20), Caravan +50%; Varangian Guard attacks 25% faster and earns 50% more Gold; Longship and Catapult Galleon fire 15% faster | **Jarl**: axe-throwing cavalry (like a Mameluke / mounted Throwing Axeman), breaks infantry formations | **Vendel Legacy** (Age III): the Knight line does trample damage around it. **Gothikon** (Age IV): Varangian Guard periodically throws a ranged axe | (not stated) |
 
-## 3 đơn vị / công nghệ khu vực
-- **Varangian Guard** (Barracks): bộ binh xung kích rìu lớn, chạy nhanh, chém mạnh, tự sinh Vàng khi đánh nhau; yếu trước Militia-line. Civ: Byzantines, Vikings, Danes, Saxons, Varangians.
-- **Mounted Crossbowman** (Archery Range): thay Cavalry Archer cho Tây / Trung Âu (Danes, Saxons, Varangians, Vikings và hầu hết civ Tây / Trung Âu). Chậm hơn Kỵ cung, nạp tên chậm, sát thương mỗi phát lớn, khắc bộ binh.
-  - **Cranequins** (Đời IV, công nghệ khu vực): chỉ nâng giáp cho Mounted Crossbowman và Heavy Mounted Crossbowman (theo người dùng chỉnh lại). Việc nâng từ Mounted lên Heavy Mounted vẫn như cũ (đơn vị riêng).
-- **Longship** (Dock, từ Đời III): đổi tên từ Longboat; mở rộng cho Vikings, Danes, Saxons, Varangians.
+## 3 regional units / technologies
+- **Varangian Guard** (Barracks): shock infantry with a great axe, runs fast, hits hard, earns Gold in combat; weak against the Militia line. Civs: Byzantines, Vikings, Danes, Saxons, Varangians.
+- **Mounted Crossbowman** (Archery Range): replaces the Cavalry Archer for Western / Central Europe (Danes, Saxons, Varangians, Vikings and most Western / Central European civs). Slower than cavalry archers, slow reload, high damage per shot, counters infantry.
+  - **Cranequins** (Age IV, regional tech): only upgrades armour of Mounted Crossbowman and Heavy Mounted Crossbowman (as corrected by the user). The upgrade from Mounted to Heavy Mounted is unchanged (a separate unit).
+- **Longship** (Dock, from Age III): renamed from Longboat; extended to Vikings, Danes, Saxons, Varangians.
 
-## Đối chiếu với mod hiện tại (v376)
-- **Cranequins** trong mod (v377): Archery Range, Imperial (Đời IV), Mounted và Heavy Mounted Crossbowman +2 giáp xuyên, +1 giáp cận chiến (như Parthian Tactics của Kỵ cung; số liệu là ước lượng do mod đặt, cần đối chiếu với bản chính thức). Đã bỏ +1 tầm và +2 sát thương lên bộ binh.
-- **Heavy Mounted Crossbowman** giữ nguyên là đơn vị riêng, nâng từ Mounted Crossbowman như cũ (55 HP, 8 tấn công theo "Update 185872").
-- Varangian Guard đã có trong mod; civ Danes / Saxons / Varangians chưa có (làm sau beta).
-- Longship thuộc hải quân, xem `docs/NAVAL_NOTES.md`.
+## Comparison with the mod today (v376)
+- **Cranequins** in the mod (v377): Archery Range, Imperial (Age IV), Mounted and Heavy Mounted Crossbowman +2 pierce armour, +1 melee armour (like the Parthian Tactics of cavalry archers; the numbers are the mod's estimate and must be checked against the official ones). The +1 range and +2 damage against infantry were removed.
+- **Heavy Mounted Crossbowman** stays a separate unit upgraded from Mounted Crossbowman (55 HP, 8 attack per "Update 185872").
+- Varangian Guard is in the mod; the Danes / Saxons / Varangians civs are not (after beta).
+- Longship is part of the navy, see `docs/NAVAL_NOTES.md`.

@@ -1,45 +1,45 @@
-# Aztecs — ghi chú civ (để sau này)
+# Aztecs: civ notes (for later)
 
-> Nguồn: ghi chú do người dùng cung cấp (AoE2:DE). Mod chưa có Aztecs. Civ Trung Mỹ chuyên **Bộ binh và Tu sĩ (Monk)**; **không có Stable (kỵ binh)** và **không có thuốc súng**; kinh tế đầu trận tốt, đẻ quân nhanh, Monk rất trâu.
+> Source: notes supplied by the user (AoE2:DE). The mod has no Aztecs yet. A Mesoamerican civ specialised in **infantry and Monks**; **no Stable (cavalry)** and **no gunpowder**; good early economy, fast unit production, very tough Monks.
 
-## Thưởng văn minh
-- **Carry capacity:** dân làng mang thêm +3 tài nguyên (nhanh hơn khi làm ruộng và chặt gỗ đầu trận).
-- **Sản xuất quân:** mọi đơn vị quân sự (cả tàu chiến, xe công thành) huấn luyện nhanh hơn 15%.
-- **Monk trâu:** +5 máu cho mỗi công nghệ Tu viện đã nghiên cứu (đủ 10 tech = Monk 95 máu).
-- **Vàng khởi đầu:** +50 Vàng (hợp rush Militia / Man-at-Arms).
-- **Team bonus:** Relic đồn trú trong Tu viện cho thêm +33% Vàng (40 vàng/phút thay vì 30).
+## Civ bonuses
+- **Carry capacity:** villagers carry +3 resources (faster early farming and wood cutting).
+- **Unit production:** all military units (including warships and siege) train 15% faster.
+- **Tough Monks:** +5 health for every Monastery technology researched (all 10 techs = a 95 health Monk).
+- **Starting gold:** +50 Gold (suits a Militia / Man-at-Arms rush).
+- **Team bonus:** Relics garrisoned in a Monastery give +33% Gold (40 gold/minute instead of 30).
 
-## Unique Unit — Jaguar Warrior (Elite Jaguar Warrior)
-Bộ binh cận chiến chuyên diệt bộ binh: sát thương cộng thêm rất lớn (+10 / +11) lên mọi đơn vị lớp Infantry (Champion, Halberdier, Samurai...).
+## Unique Unit: Jaguar Warrior (Elite Jaguar Warrior)
+Melee infantry built to kill infantry: very large bonus damage (+10 / +11) against every Infantry class unit (Champion, Halberdier, Samurai...).
 
 ## Unique Techs
-- **Atlatl** (Đời III, 400 Thực + 350 Vàng): lính phóng lao (Skirmisher) +1 sát thương, +1 tầm.
-- **Garland Wars** (Đời IV, 450 Thực + 750 Vàng): toàn bộ Bộ binh +4 sát thương cận chiến (Champion, Pikeman, Elite Eagle Warrior, Jaguar Warrior).
+- **Atlatl** (Age III, 400 Food + 350 Gold): javelin throwers (Skirmisher) +1 damage, +1 range.
+- **Garland Wars** (Age IV, 450 Food + 750 Gold): all infantry +4 melee damage (Champion, Pikeman, Elite Eagle Warrior, Jaguar Warrior).
 
-## Cây công nghệ
-Dùng nhánh **Eagle Scout → Eagle Warrior → Elite Eagle Warrior** (Barracks) thay Kỵ binh để cơ động, săn cung thủ, đột kích kinh tế.
+## Tech tree
+Uses the **Eagle Scout → Eagle Warrior → Elite Eagle Warrior** line (Barracks) instead of cavalry for mobility, hunting archers and raiding the economy.
 
-| Công trình | CÓ | THIẾU |
+| Building | HAS | LACKS |
 |---|---|---|
 | Barracks | Champion, Elite Eagle Warrior, Pikeman, Squires, Arson, Gambesons | **Halberdier** |
 | Archery Range | Arbalester, Elite Skirmisher | Thumb Ring, Parthian Tactics, Cavalry Archer, Rocket Soldier |
-| Stable | **Không có Stable** (chỉ có Xolotl Warrior nếu thu phục Stable địch bằng Redemption) | Toàn bộ Kỵ binh, Lạc đà, Voi chiến |
+| Stable | **No Stable** (only Xolotl Warrior if an enemy Stable is converted with Redemption) | All cavalry, camels, war elephants |
 | Siege Workshop | Siege Ram, Siege Onager, Heavy Scorpion, Siege Tower | Bombard Cannon |
-| Blacksmith | Đủ nâng cấp công/giáp bộ binh (Blast Furnace, Plate Mail Armor), Bracer | Ring Archer Armor, toàn bộ giáp kỵ binh |
+| Blacksmith | All infantry attack/armour upgrades (Blast Furnace, Plate Mail Armor), Bracer | Ring Archer Armor, all cavalry armour |
 | University | Fortified Wall, Ballistics, Chemistry, Siege Engineers, Treadmill Crane, Murder Holes, Heated Shot, Carvel Hull, Clinker Construction | Keep, Architecture, Masonry, Bombard Tower, Arrowslits |
-| Monastery | **Đủ 100% 10 tech** (Redemption, Atonement, Heresy, Sanctity, Fervor, Faith, Illumination, Block Printing, Theocracy, Herbal Medicine) | — |
-| Dock | Fast Fire Ship, Carrack, Catapult Galleon, Demolition Ship, Fishing Lines, Gillnets, Careening | Galleon (dừng ở War Galley), Heavy Warships, Dry Dock, Shipwright, Cannon Galleon |
+| Monastery | **All 10 techs** (Redemption, Atonement, Heresy, Sanctity, Fervor, Faith, Illumination, Block Printing, Theocracy, Herbal Medicine) | — |
+| Dock | Fast Fire Ship, Carrack, Catapult Galleon, Demolition Ship, Fishing Lines, Gillnets, Careening | Galleon (stops at War Galley), Heavy Warships, Dry Dock, Shipwright, Cannon Galleon |
 | Castle | Elite Jaguar Warrior, Trebuchet, Conscription, Spies, Sappers | Hoardings |
-| Kinh tế | Hand Cart, Crop Rotation, Gold Shaft Mining, Stone Shaft Mining, Caravan | Two-Man Saw, Guilds |
+| Economy | Hand Cart, Crop Rotation, Gold Shaft Mining, Stone Shaft Mining, Caravan | Two-Man Saw, Guilds |
 
-## Điểm yếu (rút ra)
-- Không kỵ binh nên cơ động kém; phụ thuộc Eagle Warrior và bộ binh.
-- Cung thủ không có Thumb Ring / Parthian; không Rocket Soldier, không Bombard Cannon.
-- Không Halberdier, chống kỵ binh chỉ có Pikeman (và Monk).
-- Thiếu Keep, Hoardings, Ring Archer Armor: phòng thủ và giáp cung thủ yếu cuối game.
-- Hải quân dừng ở War Galley.
+## Weaknesses (derived)
+- No cavalry, so poor mobility; depends on Eagle Warriors and infantry.
+- Archers lack Thumb Ring / Parthian; no Rocket Soldier, no Bombard Cannon.
+- No Halberdier; only Pikeman (and Monks) against cavalry.
+- Missing Keep, Hoardings, Ring Archer Armor: weak defence and archer armour late game.
+- Navy stops at War Galley.
 
-## Ghi chú cho mod
-- Mod dùng cơ chế "lacks" cho civ bị cắt tech; phần lớn bảng trên là danh sách lacks.
-- Cần tách riêng: Eagle Scout / Warrior / Elite Eagle Warrior (đơn vị Barracks mới), Jaguar Warrior, Xolotl Warrior (chỉ thu phục), Monk +5 máu mỗi tech (liên quan MonkTech).
-- Chưa làm: Stable, hải quân, các tech cần thiết (Atlatl, Garland Wars). Mod hiện chưa có khái niệm "civ không có Stable"; kiểm tra khi thêm.
+## Notes for the mod
+- The mod uses the "lacks" mechanism for civs with cut technologies; most of the table above is the lacks list.
+- Needed separately: Eagle Scout / Warrior / Elite Eagle Warrior (new Barracks unit), Jaguar Warrior, Xolotl Warrior (conversion only), Monk +5 health per tech (related to MonkTech).
+- Not made: Stable, navy, the needed techs (Atlatl, Garland Wars). The mod has no concept of "a civ without a Stable" yet; check when adding.

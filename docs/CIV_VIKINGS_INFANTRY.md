@@ -1,39 +1,39 @@
-# Vikings — dòng bộ binh rìu (thay Militia-line) (để sau này)
+# Vikings: axe infantry line (replaces the Militia line) (for later)
 
-> Ý tưởng, chưa làm (mod chưa có Vikings). Tên tiếng Anh, cần kiểm lại lịch sử trước khi chốt.
+> Idea, not made (the mod has no Vikings yet). English names, history to be checked before finalising.
 
-## Quyết định
-- **Dùng chung:** Vikings, Danes, Varangians. **Saxons không dùng**, giữ Militia-line thường (Saxons là civ bộ binh truyền thống).
-- **Chỉ gồm rìu** (không có nhánh kiếm và khiên).
-- **Không có hiệu ứng đặc biệt** (không "xông trận"); chỉ khác chỉ số.
-- Tên cuối **Hirdman** đã chốt (thống nhất với dòng cung thủ Hird Bowman).
+## Decisions
+- **Shared by:** Vikings, Danes, Varangians. **Saxons do not use it** and keep the normal Militia line (Saxons are a traditional infantry civ).
+- **Axes only** (no sword-and-shield branch).
+- **No special effect** (no "charge"); only the stats differ.
+- The last name **Hirdman** is final (matches the Hird Bowman archer line).
 
-## Dòng 5 cấp (thay Militia → Man-at-Arms → Long Swordsman → Two-Handed Swordsman → Champion)
-| Cấp | Tên | Ghi chú |
+## Five tiers (replace Militia → Man-at-Arms → Long Swordsman → Two-Handed Swordsman → Champion)
+| Tier | Name | Notes |
 |---|---|---|
-| Dark | **Raider** | Rìu nhỏ, khiên gỗ, áo da |
-| Feudal | **Axe Raider** | Rìu một tay tốt hơn, mũ da hoặc sắt đơn giản |
-| Castle | **Bearded Axeman** | Rìu râu (Dane axe), mũ sắt nasal, áo mail ngắn |
-| Imperial | **Great Axeman** | Rìu lớn hai tay hoặc rìu râu, giáp thép |
-| Champion | **Hirdman** | Thân binh tinh nhuệ, rìu khắc, mũ sắt, áo mail nặng hơn |
+| Dark | **Raider** | Small axe, wooden shield, leather |
+| Feudal | **Axe Raider** | Better one-handed axe, leather or simple iron cap |
+| Castle | **Bearded Axeman** | Bearded axe (Dane axe), nasal helmet, short mail |
+| Imperial | **Great Axeman** | Large two-handed or bearded axe, steel armour |
+| Champion | **Hirdman** | Elite household guard, engraved axe, iron helmet, heavier mail |
 
-## Cân bản (so với Militia-line truyền thống hiện có trong mod)
-Chiến binh "đột kích dữ dội, chịu đòn kém":
-- **Tấn công:** cao hơn khoảng +15% mỗi cấp.
-- **Máu:** thấp hơn khoảng -12%.
-- **Giáp cận chiến và giáp tên:** thấp hơn khoảng -1 so với cấp tương ứng.
-- **Tốc độ:** nhanh hơn chút (+5%).
-- **Giá:** giữ giá Militia-line thường.
-- Forging, Iron Casting, Blast Furnace, Gambesons (nếu civ có) vẫn áp dụng như Militia-line.
-- Đây là tỉ lệ đề xuất; chốt số cụ thể khi làm.
+## Balance (compared with the Militia line already in the mod)
+A warrior who "strikes hard, takes hits poorly":
+- **Attack:** about 15% higher per tier.
+- **Health:** about 12% lower.
+- **Melee and arrow armour:** about 1 lower than the matching tier.
+- **Speed:** slightly faster (+5%).
+- **Price:** the normal Militia-line price.
+- Forging, Iron Casting, Blast Furnace and Gambesons (if the civ has them) apply as to the Militia line.
+- These ratios are proposals; fix the numbers when building it.
 
-## Phân biệt với đơn vị khác
-- **Berserk** (unique, tự hồi máu) và **Varangian Guard** (xung kích nhanh, sinh Vàng) là đơn vị riêng; dòng này là bộ binh thường đánh theo hàng, không kỹ năng đặc biệt.
+## Difference from other units
+- **Berserk** (unique, heals itself) and **Varangian Guard** (fast shock troop that earns Gold) are separate units; this line is ordinary infantry that fights in line without special skills.
 
-## Trang bị và hình ảnh
-- Rìu nhỏ → rìu râu → rìu lớn → rìu khắc; khiên tròn gỗ (cấp thấp) đến thép; áo da → mail → mail nặng; mũ da → mũ sắt Viking có nasal; râu tết; palette nâu, xám thép, đỏ sẫm.
-- Cần: vũ khí 5 cấp, giáp 4 món x 5 cấp (hoặc dùng chung vài cấp), khiên, icon 5 cấp, skin.
+## Equipment and looks
+- Small axe → bearded axe → great axe → engraved axe; round wooden shield (low tiers) to steel; leather → mail → heavy mail; leather cap → Viking nasal helmet; braided beard; brown, steel grey and dark red palette.
+- Needed: weapons for 5 tiers, 4 armour pieces × 5 tiers (or shared between some), shield, icons for 5 tiers, skin.
 
-## Kỹ thuật
-- Đổi nhãn/chỉ số 5 UnitType; cây Vikings, Danes, Varangians bỏ militia, man_at_arms, long_swordsman, two_handed_swordsman, champion và thay bằng dòng mới (cơ chế `lacks` / replace như Highlander, Fork Cart).
-- Các hàm `MilTech.militiaLine(...)` (Gambesons) cần nhận cả dòng mới.
+## Technical
+- Change label/stats of 5 UnitTypes; the Vikings, Danes and Varangians trees drop militia, man_at_arms, long_swordsman, two_handed_swordsman, champion and use the new line (`lacks` / replace mechanism as for Highlander, Fork Cart).
+- `MilTech.militiaLine(...)` (Gambesons) must also accept the new line.

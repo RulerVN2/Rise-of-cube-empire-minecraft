@@ -1,45 +1,45 @@
-# Mayans — ghi chú civ (để sau này)
+# Mayans: civ notes (for later)
 
-> Nguồn: ghi chú do người dùng cung cấp (AoE2:DE). Mod chưa có Mayans. Civ Trung Mỹ chuyên **Cung thủ**; **không có Stable (kỵ binh)** và **không có thuốc súng**; cung thủ đi bộ rẻ nhất game, tài nguyên kéo dài lâu hơn, Eagle Warrior rất trâu (tới 100 HP).
+> Source: notes supplied by the user (AoE2:DE). The mod has no Mayans yet. A Mesoamerican civ specialised in **archers**; **no Stable (cavalry)** and **no gunpowder**; the cheapest foot archers in the game, resources last longer, very tough Eagle Warriors (up to 100 HP).
 
-## Thưởng văn minh
-- **Khởi đầu:** +1 dân làng (4 thay vì 3) nhưng -50 Thực. (Mẹo: nghiên cứu Loom ngay để chờ đủ Thực đẻ dân tiếp theo.)
-- **Resource Last Longer:** mọi nguồn tài nguyên (mỏ vàng, mỏ đá, cây, bụi quả, thú săn, cừu, cá, ruộng) nhiều hơn 15% trữ lượng.
-- **Cung thủ rẻ:** Archer → Pillager → Arbalester rẻ hơn 10% (Feudal), 20% (Castle), 30% (Imperial). Không áp dụng cho Skirmisher và Plumed Archer.
-- **Team bonus:** Palisade Wall và Stone / Fortified Wall rẻ hơn 50%.
+## Civ bonuses
+- **Start:** +1 villager (4 instead of 3) but -50 Food. (Tip: research Loom at once while waiting for enough Food for the next villager.)
+- **Resources Last Longer:** every resource (gold mine, stone mine, tree, berry bush, game, sheep, fish, farm) holds 15% more.
+- **Cheap archers:** Archer → Pillager → Arbalester cost 10% (Feudal), 20% (Castle), 30% (Imperial) less. Not for Skirmisher and Plumed Archer.
+- **Team bonus:** Palisade Wall and Stone / Fortified Wall cost 50% less.
 
-## Unique Unit — Plumed Archer (Elite Plumed Archer)
-Cung thủ đội mũ lông chim. Sát thương cơ bản thấp hơn Arbalester (5), nhưng rất trâu (50 → 65 HP), giáp cận chiến và giáp tên sẵn có cao, bắn nhanh, chạy nhanh ngang bộ binh / kỵ binh nhẹ (1,2 ô/giây). Mạnh khi vừa chạy vừa bắn (Hit & Run) hoặc đột kích (Raid).
+## Unique Unit: Plumed Archer (Elite Plumed Archer)
+Archer with a feathered helmet. Lower base damage than the Arbalester (5), but very tough (50 → 65 HP), high built-in melee and arrow armour, fires fast, runs as fast as infantry / light cavalry (1.2 blocks/second). Strong at hit and run or raiding.
 
 ## Unique Techs
-- **Hul'che Javelineers** (Đời III, 300 Thực + 300 Vàng): Skirmisher ném thêm mũi lao thứ 2 mỗi đòn (mũi phụ gây 1 sát thương tên, hiệu quả với mục tiêu giáp tên cao như Huskarl, xe Ram).
-- **El Dorado** (Đời IV, 750 Thực + 450 Vàng): nhánh Eagle Warrior +40 máu (Elite Eagle Warrior đạt 100 máu).
+- **Hul'che Javelineers** (Age III, 300 Food + 300 Gold): Skirmishers throw a second javelin per attack (the extra one does 1 arrow damage, good against targets with high arrow armour such as Huskarls and Rams).
+- **El Dorado** (Age IV, 750 Food + 450 Gold): Eagle Warrior line +40 health (Elite Eagle Warrior reaches 100 health).
 
-## Cây công nghệ
-Civ châu Mỹ duy nhất có đủ đường lên Halberdier (chống kỵ binh cuối Đời IV tốt hơn Aztecs).
+## Tech tree
+The only American civ with the full path to Halberdier (better late-Age IV anti-cavalry than Aztecs).
 
-| Công trình | CÓ | THIẾU |
+| Building | HAS | LACKS |
 |---|---|---|
 | Archery Range | Arbalester, Elite Skirmisher, Thumb Ring | Cavalry Archer, Rocket Soldier, Parthian Tactics |
 | Barracks | Halberdier, Elite Eagle Warrior, Two-Handed Swordsman, Squires, Arson | Champion, Gambesons, Supplies |
-| Stable | **Không có Stable** (và không thu phục được, vì thiếu Redemption) | Toàn bộ Kỵ binh, Lạc đà, Voi chiến |
+| Stable | **No Stable** (and cannot convert one, lacking Redemption) | All cavalry, camels, war elephants |
 | Siege Workshop | Siege Ram, Heavy Scorpion, Siege Tower | Siege Onager, Bombard Cannon |
-| Blacksmith | Đủ 100% công/giáp cho Cung thủ và Bộ binh (Bracer, Ring Archer Armor, Blast Furnace, Plate Mail Armor) | Toàn bộ giáp kỵ binh |
+| Blacksmith | All attack/armour for archers and infantry (Bracer, Ring Archer Armor, Blast Furnace, Plate Mail Armor) | All cavalry armour |
 | University | Architecture, Masonry, Fortified Wall, Keep, Ballistics, Chemistry, Siege Engineers, Treadmill Crane, Heated Shot, Carvel Hull, Clinker Construction | Arrowslits, Murder Holes, Bombard Tower |
 | Monastery | Atonement, Heresy, Sanctity, Fervor, Faith, Block Printing, Theocracy, Herbal Medicine | Redemption, Illumination |
 | Dock | Galleon, Fast Fire Ship, Carrack, Heavy Warships, Catapult Galleon, Demolition Ship, Fishing Lines, Gillnets, Careening, Dry Dock, Shipwright | Cannon Galleon, Siphons, Incendiaries |
-| Castle | Elite Plumed Archer, Trebuchet, Hoardings, Conscription, Spies, Sappers | (không thiếu) |
-| Kinh tế | Hand Cart, Two-Man Saw, Crop Rotation, Stone Shaft Mining, Caravan, Guilds | Gold Shaft Mining |
+| Castle | Elite Plumed Archer, Trebuchet, Hoardings, Conscription, Spies, Sappers | (nothing) |
+| Economy | Hand Cart, Two-Man Saw, Crop Rotation, Stone Shaft Mining, Caravan, Guilds | Gold Shaft Mining |
 
-Lưu ý nguồn: ở dòng Siege Workshop ghi "Onager" ở cột CÓ và "Siege Onager" ở cột THIẾU; mình xếp Siege Onager vào THIẾU. Cần kiểm lại với wiki.
+Source note: the Siege Workshop row listed "Onager" under HAS and "Siege Onager" under LACKS; Siege Onager is filed under LACKS here. Check against the wiki.
 
-## Điểm yếu (rút ra)
-- Không kỵ binh nên cơ động kém; không Cavalry Archer.
-- Không Champion, không Gambesons; bộ binh cận chiến dừng ở Two-Handed Swordsman.
-- Không Siege Onager, Bombard Cannon, Rocket Soldier: công thành yếu.
-- Thiếu Arrowslits, Murder Holes, Bombard Tower, Redemption, Illumination, Gold Shaft Mining.
-- Hải quân không có Cannon Galleon, Siphons, Incendiaries.
+## Weaknesses (derived)
+- No cavalry, so poor mobility; no Cavalry Archer.
+- No Champion, no Gambesons; melee infantry stops at Two-Handed Swordsman.
+- No Siege Onager, Bombard Cannon or Rocket Soldier: weak siege.
+- Missing Arrowslits, Murder Holes, Bombard Tower, Redemption, Illumination, Gold Shaft Mining.
+- Navy has no Cannon Galleon, Siphons or Incendiaries.
 
-## Ghi chú cho mod
-- Danh sách "THIẾU" ở trên chuyển thành `lacks` (cơ chế đã có). Mod chưa có "civ không có Stable", cần kiểm tra khi thêm (cùng vấn đề với Aztecs).
-- Cần: Plumed Archer (và bản Elite), Eagle Warrior line (dùng chung với Aztecs), bonus tài nguyên +15% (liên quan GatherRates / DepositBlock / FarmPlots), giảm giá cung thủ theo đời, El Dorado, Hul'che Javelineers.
+## Notes for the mod
+- The "LACKS" list above becomes `lacks` (the mechanism exists). The mod has no "civ without a Stable" yet; check when adding (same issue as Aztecs).
+- Needed: Plumed Archer (and Elite), the Eagle Warrior line (shared with Aztecs), the +15% resource bonus (related to GatherRates / DepositBlock / FarmPlots), archer discounts by age, El Dorado, Hul'che Javelineers.

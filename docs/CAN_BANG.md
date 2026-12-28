@@ -1,85 +1,85 @@
-# Cân bằng 3 phe (v540)
+# Balance of the three factions (v540)
 
-Nguồn số duy nhất: `src/main/java/com/aoe2mod/unit/Balance.java`. Số đặt tay, có mô phỏng thô, **chưa cân bằng qua chơi thật**.
+Single source of the numbers: `src/main/java/com/aoe2mod/unit/Balance.java`. The numbers were set by hand with rough simulation and are **not balanced through real play**.
 
-## 1. Kinh tế
+## 1. Economy
 
-- Không còn lương thực. Hai tài nguyên chính: **Vàng** (lính, dân) và **Gỗ** (công trình, lính cao cấp). Đá chỉ còn cho vài công trình cũ.
-- **Chỗ ở** như Food của Warcraft 3: dân 1; lính thường 2; lính súng / kỵ xạ / máy bắn 3; kỵ binh nặng / Iron Golem / Rhino Ram 4. Lính thường của Horde chỉ 1.
-  Town Center cho 12 chỗ, nhà 8 chỗ, trần dân số theo cài đặt phòng.
-- Giá dân theo phe: Peasant (Human) 75 vàng, Slave (Nomad) 60, Zombie Worker (Horde) 50.
+- There is no food any more. The two main resources are **Gold** (soldiers, villagers) and **Wood** (buildings, high-tier soldiers). Stone is only used by a few old buildings.
+- **Housing**, like Warcraft 3 Food: a villager takes 1; a normal soldier 2; gunners / mounted archers / siege engines 3; heavy cavalry / Iron Golem / Rhino Ram 4. A normal Horde soldier takes only 1.
+  The Town Center gives 12, a house 8; the population cap follows the room settings.
+- Villager price by faction: Peasant (Human) 75 gold, Slave (Nomad) 60, Zombie Worker (Horde) 50.
 
-| Phe | Phong cách kinh tế |
+| Faction | Economic style |
 |---|---|
-| Human | Dân đắt nhưng lính bền: ít lính, mỗi lính nhiều chỗ ở. Cần nhiều vàng. |
-| Nomad | Rẻ hơn Human, dùng nhiều gỗ hơn một chút, lính nhanh để cướp phá. |
-| The Horde | Rất rẻ, lính thường 1 chỗ ở: đánh bằng số đông, nhưng từng con yếu. |
+| Human | The most expensive villagers, but tough soldiers: few units, each takes more housing. Needs a lot of gold. |
+| Nomad | Cheaper than Human, uses a bit more wood, fast soldiers for raiding. |
+| The Horde | Very cheap, normal soldiers take 1 housing: wins by numbers, but each one is weak. |
 
-## 2. Mô hình sát thương (theo Warcraft 3)
+## 2. Damage model (after Warcraft 3)
 
-Sát thương nhận = sát thương gốc × hệ số [loại đòn][loại giáp] × giảm theo điểm giáp.
-Giảm theo giáp: `1 − 6%·giáp / (1 + 6%·giáp)` (5 giáp giảm ~23%).
+Damage taken = base damage × factor [attack type][armour type] × reduction from armour points.
+Armour reduction: `1 − 6%·armour / (1 + 6%·armour)` (5 armour cuts about 23%).
 
-| Đòn \ Giáp | Nhẹ | Vừa | Nặng | Công trình | Không giáp |
+| Attack \ Armour | Light | Medium | Heavy | Building | Unarmoured |
 |---|---|---|---|---|---|
-| Thường (cận chiến) | 100% | 150% | 100% | 70% | 100% |
-| Xuyên (cung, nỏ, súng) | 200% | 75% | 100% | 35% | 150% |
-| Công thành | 100% | 50% | 100% | 150% | 150% |
-| Phép | 125% | 75% | 200% | 35% | 100% |
+| Normal (melee) | 100% | 150% | 100% | 70% | 100% |
+| Pierce (bows, crossbows, guns) | 200% | 75% | 100% | 35% | 150% |
+| Siege | 100% | 50% | 100% | 150% | 150% |
+| Magic | 125% | 75% | 200% | 35% | 100% |
 
-Hệ quả khắc chế:
-- Cung / nỏ / súng mạnh lên lính **Nhẹ** (Raider, Mounted Crossbowman) và lính không giáp.
-- Lính cận chiến mạnh lên lính giáp **Vừa** (cung thủ, Axeman, Musketeer).
-- Phép (Field Medic, Evoker) mạnh lên giáp **Nặng** (Swordman, Cavalry, Iron Golem, Husk, Zombie Brute).
-- Công thành mạnh lên công trình, yếu lên lính giáp Vừa.
+What counters what:
+- Bows / crossbows / guns are strong against **Light** units (Raider, Mounted Crossbowman) and unarmoured units.
+- Melee units are strong against **Medium** armour (archers, Axeman, Musketeer).
+- Magic (Field Medic, Evoker) is strong against **Heavy** armour (Swordman, Cavalry, Iron Golem, Husk, Zombie Brute).
+- Siege is strong against buildings and weak against Medium armour.
 
-## 3. Bảng đơn vị
+## 3. Unit table
 
-Thang Minecraft: máu ≈ Warcraft 3 / 16, sát thương ≈ / 6, nhịp đánh tính bằng tick (20 tick = 1 giây).
+Minecraft scale: health ≈ Warcraft 3 / 16, damage ≈ / 6, attack rate in ticks (20 ticks = 1 second).
 
-| Phe | Đơn vị (id) | Vàng | Gỗ | Chỗ | Máu | Đòn | Sát thương / nhịp | Tầm | Giáp |
+| Faction | Unit (id) | Gold | Wood | Housing | Health | Attack | Damage / rate | Range | Armour |
 |---|---|---|---|---|---|---|---|---|---|
-| Human | swordman | 135 | 0 | 2 | 30 | Thường | 2,4 / 27 | – | Nặng 2 |
-| Human | ashigaru | 205 | 30 | 3 | 32 | Xuyên | 4,0 / 30 | 20 | Vừa 0 |
-| Human | rocket_soldier | 180 | 80 | 3 | 22 | Công thành | 7,5 / 70 | 26 | Vừa 0 |
-| Human | knight | 245 | 60 | 4 | 46 | Thường | 4,6 / 28 | – | Nặng 4 |
-| Human | field_medic | 135 | 10 | 2 | 22 | Phép | 1,6 / 40 | – | Không giáp 0 |
-| Human | iron_golem | 300 | 80 | 4 | 56 | Thường | 5,2 / 40 | – | Nặng 4 |
-| Nomad | axeman | 120 | 0 | 2 | 29 | Thường | 2,6 / 26 | – | Vừa 1 |
-| Nomad | raider | 125 | 15 | 2 | 24 | Thường | 2,3 / 24 | – | Nhẹ 1 |
-| Nomad | pillager | 125 | 15 | 2 | 19 | Xuyên | 3,4 / 30 | 22 | Vừa 0 |
-| Nomad | mounted_crossbowman | 160 | 40 | 3 | 26 | Xuyên | 2,9 / 30 | 20 | Vừa 0 |
-| Nomad | evoker | 140 | 20 | 2 | 22 | Phép | 2,4 / 30 | – | Không giáp 0 |
-| Horde | husk | 75 | 0 | 1 | 16 | Thường | 1,5 / 22 | – | Nặng 0 |
-| Horde | skeleton_archer | 70 | 10 | 1 | 11 | Xuyên | 2,0 / 28 | 20 | Vừa 0 |
-| Horde | zombie_brute | 200 | 40 | 3 | 40 | Thường | 3,6 / 36 | – | Nặng 2 |
-| Horde | witch | 85 | 15 | 1 | 18 | Phép | 1,8 / 32 | 14 | Không giáp 0 |
-| Horde | slime | 110 | 0 | 2 | 28 | Thường | 1,9 / 26 | – | Vừa 0 |
-| Horde | slime_small | 0 | 0 | 0 | 8 | Thường | 0,9 / 22 | – | Nhẹ 0 |
-| Horde | spider | 110 | 10 | 2 | 22 | Thường | 2,2 / 22 | – | Nhẹ 1 |
-| Horde | cave_spider | 105 | 15 | 2 | 17 | Thường | 1,5 / 22 | – | Nhẹ 0 |
-| Horde | creeper | 110 | 20 | 2 | 20 | Công thành | 0,5 / 30 | – | Nặng 0 |
-| Human | bombard_cannon | 195 | 60 | 3 | 44 | Công thành | 12,0 / 90 | 28 | Công trình 2 |
-| Nomad | battering_ram | 220 | 80 | 4 | 80 | Công thành | – | – | Công trình 3 |
-| Horde | corpse_wagon | 170 | 90 | 3 | 30 | Công thành | 8,0 / 110 | 22 | Công trình 1 |
-| Nomad | mounted_catapult | 190 | 70 | 3 | 19 | Công thành | 9,7 / 66 | 28 | Vừa 0 |
+| Human | swordman | 135 | 0 | 2 | 30 | Normal | 2.4 / 27 | – | Heavy 2 |
+| Human | ashigaru | 205 | 30 | 3 | 32 | Pierce | 4.0 / 30 | 20 | Medium 0 |
+| Human | rocket_soldier | 180 | 80 | 3 | 22 | Siege | 7.5 / 70 | 26 | Medium 0 |
+| Human | knight | 245 | 60 | 4 | 46 | Normal | 4.6 / 28 | – | Heavy 4 |
+| Human | field_medic | 135 | 10 | 2 | 22 | Magic | 1.6 / 40 | – | Unarmoured 0 |
+| Human | iron_golem | 300 | 80 | 4 | 56 | Normal | 5.2 / 40 | – | Heavy 4 |
+| Nomad | axeman | 120 | 0 | 2 | 29 | Normal | 2.6 / 26 | – | Medium 1 |
+| Nomad | raider | 125 | 15 | 2 | 24 | Normal | 2.3 / 24 | – | Light 1 |
+| Nomad | pillager | 125 | 15 | 2 | 19 | Pierce | 3.4 / 30 | 22 | Medium 0 |
+| Nomad | mounted_crossbowman | 160 | 40 | 3 | 26 | Pierce | 2.9 / 30 | 20 | Medium 0 |
+| Nomad | evoker | 140 | 20 | 2 | 22 | Magic | 2.4 / 30 | – | Unarmoured 0 |
+| Horde | husk | 75 | 0 | 1 | 16 | Normal | 1.5 / 22 | – | Heavy 0 |
+| Horde | skeleton_archer | 70 | 10 | 1 | 11 | Pierce | 2.0 / 28 | 20 | Medium 0 |
+| Horde | zombie_brute | 200 | 40 | 3 | 40 | Normal | 3.6 / 36 | – | Heavy 2 |
+| Horde | witch | 85 | 15 | 1 | 18 | Magic | 1.8 / 32 | 14 | Unarmoured 0 |
+| Horde | slime | 110 | 0 | 2 | 28 | Normal | 1.9 / 26 | – | Medium 0 |
+| Horde | slime_small | 0 | 0 | 0 | 8 | Normal | 0.9 / 22 | – | Light 0 |
+| Horde | spider | 110 | 10 | 2 | 22 | Normal | 2.2 / 22 | – | Light 1 |
+| Horde | cave_spider | 105 | 15 | 2 | 17 | Normal | 1.5 / 22 | – | Light 0 |
+| Horde | creeper | 110 | 20 | 2 | 20 | Siege | 0.5 / 30 | – | Heavy 0 |
+| Human | bombard_cannon | 195 | 60 | 3 | 44 | Siege | 12.0 / 90 | 28 | Building 2 |
+| Nomad | battering_ram | 220 | 80 | 4 | 80 | Siege | – | – | Building 3 |
+| Horde | corpse_wagon | 170 | 90 | 3 | 30 | Siege | 8.0 / 110 | 22 | Building 1 |
+| Nomad | mounted_catapult | 190 | 70 | 3 | 19 | Siege | 9.7 / 66 | 28 | Medium 0 |
 
-Công nghệ rèn (Blacksmith) và bonus civ vẫn cộng thêm trên các số này.
+Blacksmith technologies and civ bonuses still add to these numbers.
 
-## 4. Kiểm tra
+## 4. Checks
 
-- `BalanceGameTests`: công thức, số trên lính thật, Cavalry thắng Pillager, 2 Husk vs 1 Swordman là trận sát nút.
-- Mô phỏng thô (ngoài repo) dùng để chọn số ban đầu: quân hỗn hợp cùng số vàng của 3 phe thắng thua trong khoảng ±0,5 phần quân còn lại.
+- `BalanceGameTests`: the formula, the numbers on real units, Cavalry beats Pillager, 2 Husks vs 1 Swordman is a close fight.
+- A rough simulation (outside the repo) was used to pick the first numbers: mixed armies of equal gold from the three factions win or lose within ±0.5 of the remaining share of the army.
 
-## 5. Thay đổi v543
+## 5. Changes in v543
 
-- Sửa: lính cưỡi ngựa nay chém tới mục tiêu (tầm đánh tính theo thân ngựa + chênh độ cao).
-- Sửa: lính đánh lính không còn khung miễn sát thương 0,5 giây của Minecraft (bầy đông mới đủ sức).
-- Iron Golem yếu đi (56 máu, 5,2 sát thương, giáp 4, đắt hơn). Pillager / Mounted Crossbowman / Evoker / Field Medic mạnh lên; Mounted Crossbowman giáp Vừa.
-- Raider phá công trình x2,5, Zombie Brute x1,5. Cave Spider rẻ hơn, độc cấp II. Creeper rẻ hơn, nổ mạnh hơn. Slime đắt hơn chút.
+- Fix: mounted units now reach their targets (attack range counts the horse's body and the height difference).
+- Fix: unit-against-unit fighting no longer has Minecraft's 0.5 second damage immunity (needed for large groups to work).
+- Iron Golem weakened (56 health, 5.2 damage, armour 4, more expensive). Pillager / Mounted Crossbowman / Evoker / Field Medic strengthened; Mounted Crossbowman has Medium armour.
+- Raider deals x2.5 to buildings, Zombie Brute x1.5. Cave Spider is cheaper, poison level II. Creeper is cheaper with a stronger blast. Slime slightly more expensive.
 
-## 6. Chưa làm
+## 6. Not done
 
-- Cơ chế riêng Horde (Husk làm chậm, Slime tách, Creeper nổ...), kỹ năng Evoker / Field Medic theo bảng mới.
-- Kỹ năng bắn rồi lùi (kite), sát thương lan của Rocket Soldier / Catapult theo loại giáp.
-- Công trình chưa có loại giáp riêng trong bảng (vẫn dùng hệ máu / giáp công trình cũ).
+- Horde's own mechanics (Husk slows, Slime splits, Creeper explodes...), Evoker / Field Medic skills according to the new table.
+- Shoot-and-retreat (kiting), splash damage of Rocket Soldier / Catapult by armour type.
+- Buildings do not have their own armour type in the table yet (the old building health / armour system is still used).
