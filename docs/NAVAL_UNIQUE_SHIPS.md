@@ -1,45 +1,45 @@
-# Dromon, Lou Chuan, Dragon Ship (nguồn: người dùng cung cấp, lưu 2026-11-11)
-> Triển khai v427 (bản giản lược, CHƯA cân bằng): Dromon (Byzantines, Goths), Lou Chuan (Chinese), Dragon Ship (Chinese). Chỉ số: `tools/aoe2_sets.py` (SHIPS), giá: `TrainRecipe.DOCK`, Dragon Ship: nâng cấp từ Fire Ship (`Techs`, 340F 260G, cần Heavy Warships).
+# Dromon, Lou Chuan, Dragon Ship (source: supplied by the user, saved 2026-11-11)
+> Implemented in v427 (simplified, NOT balanced): Dromon (Byzantines, Goths), Lou Chuan (Chinese), Dragon Ship (Chinese). Stats: `tools/aoe2_sets.py` (SHIPS), costs: `TrainRecipe.DOCK`, Dragon Ship: upgraded from Fire Ship (`Techs`, 340F 260G, needs Heavy Warships).
 
 ```
-1. Dromon (Tàu Bắn Đá)
+1. Dromon (stone-throwing ship)
 
--   Phân loại: Tàu công thành tầm xa (Siege Warship) xuất hiện từ Đời IV (Imperial Age).
+-   Class: long-range siege warship, appears in Age IV (Imperial Age).
 
--   Cơ chế hoạt động: Dromon hoạt động giống hệt như một chiếc Mangonel/Onager trên mặt nước. Thay vì bắn từng viên đạn đại bác đơn mục tiêu như Cannon Galleon, Dromon cẩu những tảng đá lớn gây sát thương nổ lan diện rộng (Area of Effect - AoE). Khả năng này giúp Dromon không chỉ phá hủy tốt công trình ven biển mà còn cực kỳ nguy hiểm khi đối đầu với các đội hình tàu địch đứng xếp chồng khít lên nhau (như Galley hay Longship).
+-   How it works: the Dromon acts just like a Mangonel/Onager on water. Instead of single-target cannon balls like the Cannon Galleon, it hurls large stones that deal area damage (AoE). So it not only destroys coastal buildings well but is also very dangerous against enemy fleets stacked tightly together (such as Galleys or Longships).
 
--   Nền văn minh sở hữu: Được trao cho các quốc gia lịch sử không có thuốc súng (hoặc để cân bằng game) thay thế cho Cannon Galleon, bao gồm: Byzantines, Romans, Goths, Huns, Armenians và Georgians.
+-   Civs: given to nations without gunpowder (or for balance) in place of the Cannon Galleon: Byzantines, Romans, Goths, Huns, Armenians and Georgians.
 
-Tương tác sức mạnh nổi bật:
+Notable synergies:
 
--   - Byzantines: Dromon tấn công nhanh hơn 25%. Công nghệ đặc biệt Greek Fire tăng thêm +0.2 ô bán kính nổ lan.
+-   - Byzantines: Dromon attacks 25% faster. The unique tech Greek Fire adds +0.2 tiles of blast radius.
 
--   - Armenians: Dromon bắn ra 2 tia đạn đá cùng lúc; công nghệ Cilician Fleet giúp tăng +1 tầm bắn.
+-   - Armenians: Dromon fires 2 stone shots at once; the Cilician Fleet tech adds +1 range.
 
--   - Romans: Dromon được cộng thêm +1 giáp cận chiến và +1 giáp tên.
+-   - Romans: Dromon gets +1 melee armour and +1 arrow armour.
 
-2. Lou Chuan (Lâu Thuyền)
+2. Lou Chuan (tower ship)
 
--   Phân loại: Chiến hạm công thành hạng nặng đa năng.
+-   Class: versatile heavy siege warship.
 
--   Cơ chế hoạt động: Đây là con tàu khổng lồ tích hợp 2 chức năng tấn công cùng lúc. Lâu Thuyền vừa tự động bắn tên vào các đơn vị lính hoặc tàu địch xung quanh, vừa sử dụng vũ khí công thành tầm xa (tương tự đòn ném của Trebuchet) để nã vào công trình ven bờ. Đơn vị này được dùng để thay thế hoàn toàn cho Cannon Galleon.
+-   How it works: this huge ship has 2 attacks at once. It shoots arrows automatically at nearby soldiers or enemy ships, and uses a long-range siege weapon (like a Trebuchet's throw) against buildings on the shore. It fully replaces the Cannon Galleon.
 
--   Nền văn minh sở hữu: Các nền văn minh Đông Á, tiêu biểu là Chinese (Trung Quốc) và các quốc gia mới trong các bản cập nhật mở rộng về khu vực này (như Jurchens).
+-   Civs: East Asian civs, above all Chinese and the new civs of later expansions about that region (such as Jurchens).
 
--   Tương tác sức mạnh nổi bật (Chinese): Khi nâng cấp công nghệ đặc biệt Rocketry, Lâu Thuyền được tăng 25% sát thương. Đặc biệt hơn, đòn bắn tên chống lính của tàu sẽ được chuyển thành bắn hỏa tiễn (Rockets), gây sát thương nổ lan (AoE) cực kỳ uy lực.
+-   Notable synergy (Chinese): with the unique tech Rocketry, the Lou Chuan gets +25% damage. Its anti-troop arrows also turn into rockets with very powerful area damage.
 
-3. Dragon Ship (Thuyền Rồng)
+3. Dragon Ship
 
--   Phân loại: Tàu phun lửa đặc biệt cận chiến.
+-   Class: special close-combat fire ship.
 
--   Cơ chế hoạt động: Thuyền Rồng hoạt động theo cơ chế phun lửa liên tục ở cự ly gần để thiêu rụi mục tiêu, đóng vai trò khắc chế cứng nhánh tàu bắn xa (Galley-line).
+-   How it works: the Dragon Ship sprays fire continuously at short range to burn targets down, a hard counter to the ranged ship line (Galley line).
 
--   Nền văn minh sở hữu: Nằm trong đợt đại làm lại (rework) cây công nghệ của Chinese (để phản ánh sự phát triển thuốc súng đời Tống), Dragon Ship đóng vai trò là cấp nâng cấp độc quyền thay thế cho Fast Fire Ship (trước đây quân Chinese không thể nâng cấp Tàu Lửa lên cấp cuối). Việc sở hữu Dragon Ship giúp hạm đội cận chiến của Chinese trở nên cứng cáp và dồn sát thương mục tiêu đơn lẻ tốt hơn nhiều so với Tàu Lửa thông thường.
+-   Civs: part of the Chinese tech tree rework (reflecting Song-dynasty gunpowder), the Dragon Ship is the exclusive upgrade replacing the Fast Fire Ship (Chinese could not upgrade Fire Ships to the final tier before). It makes the Chinese close-range fleet much sturdier and better at focusing single targets than normal Fire Ships.
 
 ```
 
-## Đã làm / chưa làm trong mod
-- Dromon: tàu công thành Đời IV, nổ lan rộng (blast 3,4), tầm 20, thay Cannon Galleon; KHÔNG cần Chemistry. Chưa làm: Byzantines +25% tốc độ bắn, Greek Fire +0,2 bán kính nổ; Armenians / Romans / Huns / Georgians chưa có civ.
-- Lou Chuan: tàu công thành Đời IV (HP 75, nổ lan, tầm 26, cần Chemistry). Chưa làm: tự bắn tên vào lính/tàu và Rocketry (+25% sát thương, tên thành hỏa tiễn nổ lan); Jurchens chưa có civ.
-- Dragon Ship: tàu lửa cận chiến (HP 48, sát thương 3,6, hệ Tàu Lửa) thay Fast Fire Ship cho Chinese.
-- Icon của ba tàu là hình vẽ tạm bằng code.
+## Done / not done in the mod
+- Dromon: Age IV siege ship, wide blast (3.4), range 20, replaces Cannon Galleon; does NOT need Chemistry. Not done: Byzantines +25% fire rate, Greek Fire +0.2 blast radius; Armenians / Romans / Huns / Georgians have no civ.
+- Lou Chuan: Age IV siege ship (HP 75, blast, range 26, needs Chemistry). Not done: automatic arrows at soldiers/ships and Rocketry (+25% damage, arrows become exploding rockets); Jurchens have no civ.
+- Dragon Ship: close-combat fire ship (HP 48, damage 3.6, fire ship family) replacing Fast Fire Ship for Chinese.
+- The icons of the three ships are temporary drawings made by code.

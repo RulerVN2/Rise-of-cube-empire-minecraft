@@ -1,8 +1,8 @@
-# Prompt Gemini cho dòng bộ binh rìu Vikings (Raider, Axe Raider, Bearded Axeman, Great Axeman, Hirdman) — để dành
+# Gemini prompts for the Viking axe infantry line (Raider, Axe Raider, Bearded Axeman, Great Axeman, Hirdman): for later
 
-Xem thiết kế ở `docs/CIV_VIKINGS_INFANTRY.md`. Nền magenta #FF00FF; sau khi có ảnh: cắt ô, xóa magenta và dấu sao Gemini, cài vào `tools/art_override`. Khiên dùng cơ chế nhuộm: tranh đầy đủ màu vào `*_overlay.png`. Chưa có prompt icon (làm sau, tranh minh họa không pixel).
+See the design in `docs/CIV_VIKINGS_INFANTRY.md`. Magenta background #FF00FF; once the pictures arrive: cut the cells, remove the magenta and the Gemini star, install into `tools/art_override`. Shields use the tint mechanism: the full-colour art goes into `*_overlay.png`. No icon prompt for the portraits beyond section 4.
 
-## 1. Vũ khí (320x64, 5 ô)
+## 1. Weapons (320x64, 5 cells)
 Pixel art sprite sheet, 5 square cells side by side (each 64x64 px, total 320x64), flat solid pure magenta background (#FF00FF) in every cell, no grid lines, no text, no watermark, no shadows. Each cell holds ONE Minecraft-style inventory item: a Viking axe, drawn at a 45-degree diagonal in the classic Minecraft tool orientation: handle/pommel at the BOTTOM-LEFT, axe head at the TOP-RIGHT, cutting edge facing the top-right. All five items have the same orientation and angle, and fill about 85% of the cell (the larger axes may fill a bit more but never touch the cell border). Crisp pixel art, hard 1px near-black outline, about 8-10 colors per item, light top-left lighting, no anti-aliasing. The five cells are the same infantry line growing from a farmer's axe to an elite household warrior's axe:
 Cell 1 "Raider Axe": a small, crude hand axe, a rough dark iron head with a simple curved edge, a short worn wooden handle with a leather strap. Plain and cheap.
 Cell 2 "Axe Raider Axe": a better one-handed axe: a clean iron head with a slightly wider edge, a straight wooden handle with a leather grip wrap.
@@ -10,7 +10,7 @@ Cell 3 "Bearded Axeman Axe": a Dane (bearded) axe: a long downward-hooked "beard
 Cell 4 "Great Axeman Axe": a big two-handed Dane axe: a very large wide crescent steel blade with a pronounced beard, an iron-banded dark haft, a steel pommel, heavy and imposing.
 Cell 5 "Hirdman Axe": the elite household axe: a huge bright polished steel blade with Norse knotwork engraved on the face and a thin gold inlay along the edge, a dark wood haft banded with steel and wrapped with a crimson leather grip, a gold-capped pommel with a small red stone. The richest of the five, the same silhouette family and angle.
 
-## 2. Giáp (256x320, 4 cột x 5 hàng; cột = mũ, áo, quần, giày; hàng = cấp)
+## 2. Armour (256x320, 4 columns x 5 rows; column = helmet, chestplate, leggings, boots; row = tier)
 Pixel art sprite sheet for a Minecraft mod: a grid of 4 columns x 5 rows of square cells, each cell 64x64 px (total 256x320), flat solid pure magenta background (#FF00FF) in every cell, no grid lines, no text, no watermark. Each ROW is a full set of 4 inventory armour items for a Viking axe infantryman, each COLUMN is one piece: column 1 HELMET, column 2 CHESTPLATE, column 3 LEGGINGS, column 4 BOOTS. Front view, centered, each piece filling about 85% of its cell. Crisp pixel art, hard 1px near-black outline, about 10 colors per item, top-left lighting, no anti-aliasing. The 5 rows are the same warrior class growing richer in armour, lightly armoured and mobile (raiders, not heavy knights), no horns, no large fur capes. Palette: earthy brown leather, rust-red cloth, grey steel, with crimson and gold only in the last rows.
 Row 1 "Raider": a farmer-raider. Helmet: a plain rounded leather cap. Chestplate: a rust-red wool tunic with a rough leather belt. Leggings: brown wool trousers. Boots: simple brown leather shoes with wraps.
 Row 2 "Axe Raider": Helmet: a rounded iron cap with a brow band. Chestplate: a leather jerkin with iron studs over a rust-red tunic. Leggings: brown trousers with leather shin wraps. Boots: leather boots with straps.
@@ -18,7 +18,7 @@ Row 3 "Bearded Axeman": Helmet: an iron nasal helmet with rivets. Chestplate: a 
 Row 4 "Great Axeman": Helmet: a steel helmet with nasal bar and cheek guards. Chestplate: a mail hauberk with steel shoulder plates and a leather cross-strap. Leggings: mail chausses with steel knee plates. Boots: tall boots with steel shin guards.
 Row 5 "Hirdman": the elite household warrior. Helmet: a polished steel spangenhelm with nasal bar, cheek guards, a thin crimson band and small gold rivets. Chestplate: a long mail hauberk with crimson trim, a gold-buckled belt and steel pauldrons. Leggings: mail chausses with steel knee plates and crimson trim. Boots: tall dark leather boots with steel greaves, crimson stitching, fur trim at the top.
 
-## 3. Khiên (320x64, 5 ô)
+## 3. Shields (320x64, 5 cells)
 Pixel art sprite sheet, 5 square cells side by side (each 64x64 px, total 320x64), flat solid pure magenta background (#FF00FF) in every cell, no grid lines, no text, no watermark, no shadows. Each cell holds ONE round Viking warrior shield seen from the front, centered, filling about 85% of the cell, crisp pixel art, hard 1px near-black outline, about 10 colors, top-left lighting, no anti-aliasing, no straps, no hand. A full-size infantry round shield (larger and sturdier than an archer's shield):
 Cell 1 "Raider Shield": plain light-wood planks, a small rough iron boss, a thin leather rim, a hand-painted rust-red stripe.
 Cell 2 "Axe Raider Shield": brown planks, a rounder iron boss, an iron rim with a few nails, a painted rust-red cross-band.
@@ -26,8 +26,8 @@ Cell 3 "Bearded Axeman Shield": planks painted rust-red with a cream ring, a ste
 Cell 4 "Great Axeman Shield": dark planks painted deep red with a black Norse axe or knot motif, a larger steel boss, a steel rim with rivets.
 Cell 5 "Hirdman Shield": steel rim with gold rivets, a large polished steel boss with a small red gem, planks painted crimson with a black-and-gold crossed-axes motif; the richest of the five, same shape and size.
 
-## 4. Icon (tranh minh họa, không pixel; 5 ảnh riêng, mỗi ảnh một cấp)
-Chung: Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). From the chest up, slightly turned 3/4 view, facing right. Painterly texture. Background: a simple dark cold-grey vignette (no scenery), no frame, no text, no watermark, no logo.
+## 4. Icons (illustrations, not pixel art; 5 separate pictures, one per tier)
+Common: Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). From the chest up, slightly turned 3/4 view, facing right. Painterly texture. Background: a simple dark cold-grey vignette (no scenery), no frame, no text, no watermark, no logo.
 - Raider: a farmer-turned-raider; a plain rounded leather cap, messy blond-brown hair, a short unkempt beard, weathered young face, a rust-red wool tunic with a rough rope belt, a small crude iron hand axe near his shoulder, a plain light-wood round shield with a rust-red stripe slung behind. Warm dramatic rim lighting from the top-left.
 - Axe Raider: a seasoned raider; a rounded iron cap with a brow band, a braided brown beard, a scarred cheek, a leather jerkin with iron studs over a rust-red tunic, a clean one-handed iron axe at his shoulder, a brown round shield with a rust-red cross slung behind. Warm rim lighting from the top-left.
 - Bearded Axeman: a veteran warrior; an iron nasal helmet with rivets, a thick braided red-brown beard, a short riveted mail coat over a rust-red tunic, a Dane axe (bearded axe with a long downward-hooked blade) across his shoulder, a round rust-red shield with a cream ring slung behind. Cold-blue and warm-orange rim lighting, rich metallic highlights.
