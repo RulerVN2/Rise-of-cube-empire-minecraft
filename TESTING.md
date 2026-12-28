@@ -5358,3 +5358,8 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - New unit test `repaintedModelsKeepAnEvenPixelSize` (fails on an old texture layout).
 - Checked: unit tests and local build; all eight repainted models seen in the RTS view. Not checked in game: the models while moving, shooting or turning their rotors, and close up.
 
+
+## ron-core: more documents translated to English
+
+- Translated: DESIGN_IDEAS.md, HANDOFF.md, DANH_GIA_PACK.md, BUILD.txt, the civ notes (Pirates, Lionforge), the navy notes, the Castle and ChatGPT prompt files, the old weapons mod README (and the script that writes it), two workflow labels and two code comments.
+- Text only; no game behaviour changed. TESTING.md's older entries are still partly Vietnamese.

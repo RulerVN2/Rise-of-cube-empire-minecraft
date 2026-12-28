@@ -11,8 +11,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Prototype for the Pasture (Khitans): livestock that stands still inside the pen and that only the owner's units can kill (Vietnamese design note:
- *  "đứng yên một vùng để dân lấy thịt, không chạy được, chỉ chủ giết được"). No building yet: this is the animal side, checked by a GameTest. */
+/** Prototype for the Pasture (Khitans): livestock that stands still inside the pen and that only the owner's units can kill (design note:
+ *  "stays in one area for villagers to take meat, cannot run away, only the owner can kill it"). No building yet: this is the animal side, checked by a GameTest. */
 @Mod.EventBusSubscriber(modid = "reignofnether")
 public final class PastureAnimals {
     private PastureAnimals() {}

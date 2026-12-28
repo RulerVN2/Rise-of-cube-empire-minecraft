@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import java.util.Set;
 
 /**
- * ROCE: Heroes are switched off for now (design decision: "chưa làm Heroes"). While {@link #ENABLED} is false:
+ * ROCE: Heroes are switched off for now (design decision: "no Heroes yet"). While {@link #ENABLED} is false:
  *  - hero production items (and their revives) cannot be queued (ProductionPlacement.startProductionItem, which the AI uses too),
  *  - the three hero buildings (Shrine of Prosperity, Altar of Darkness, Infernal Portal) cannot be placed (BuildingServerEvents.placeBuilding),
  *  - hero units cannot be spawned from the sandbox menu.

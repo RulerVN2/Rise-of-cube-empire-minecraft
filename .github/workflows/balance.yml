@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: "duels = từng cặp lính, factions = đội hình trọn phe"
+        description: "duels = unit pairs, factions = whole-faction line-ups"
         default: duels
 jobs:
   duels:
@@ -29,6 +29,6 @@ jobs:
           ROCE_SET: ${{ inputs.set }}
         continue-on-error: true
         timeout-minutes: 25
-      - name: Kết quả trận
+      - name: Battle results
         if: always()
         run: grep -a "BALANCE|\|ARMY|" duels.log | sed 's/^.*BALANCE|/BALANCE|/; s/^.*ARMY|/ARMY|/' | sort -u
