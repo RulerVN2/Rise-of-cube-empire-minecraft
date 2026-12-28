@@ -1,91 +1,91 @@
-# Civ: Lionforge (Liên Minh Sư Tử Rèn) — loài người Stormhold + người lùn thợ rèn
+# Civ: Lionforge (Alliance of the Forged Lion): Stormhold humans + dwarf smiths
 
-> **TRẠNG THÁI: THIẾT KẾ ĐANG CHỐT (bản gộp 23:05, 11/11/2026). Chưa làm code.**
-> Cảm hứng: phim Warcraft 2016, nhưng **đặt lại tên theo thế giới mod** (không dùng tên/đơn vị gốc). Khuôn mẫu: như Pirates (CIV_PIRATES.md): công trình riêng, cơ chế gameplay riêng, hệ công nghệ riêng, nhưng lõi RTS giữ nguyên (dân làng, Town Center, Age, 4 tài nguyên, pop cap, thắng bằng diệt đối thủ).
-> Nguyên tắc: **đa dạng** (đủ bộ binh, cung thủ, kỵ binh, công thành), **đủ 4 đời**, điểm yếu chỉ lệch nhẹ. Bản beta đầu: không hải quân, không đơn vị bay (Sky Gryphon để sau).
-> Trạng thái từng mục: [CHỐT] người thiết kế đã đồng ý; [ĐỀ XUẤT] Claude đề xuất, chờ duyệt; số liệu đều chưa cân bằng trong game.
+> **STATUS: DESIGN BEING SETTLED (merged version 23:05, 11/11/2026). No code yet.**
+> Inspiration: the 2016 Warcraft film, but **renamed to the mod's own world** (no original names/units). Modelled like the Pirates (CIV_PIRATES.md): own buildings, own gameplay mechanic, own technology system, but the RTS core is unchanged (villagers, Town Center, Ages, 4 resources, population cap, win by destroying the opponent).
+> Principles: **variety** (infantry, archers, cavalry, siege), **all 4 ages**, weaknesses only mildly skewed. First beta: no navy, no flying units (Sky Gryphon later).
+> Status of each item: [DECIDED] the designer agreed; [PROPOSAL] Claude's proposal, awaiting approval; all numbers unbalanced in game.
 
-## 1. Tóm tắt
-Civ bộ binh giáp nặng và kỵ binh, mạnh nhờ rèn. Cơ chế riêng: **Great Forge + Rune Slots**. Yếu ở cung thủ (dừng ở Pillager) và kỵ binh nhẹ / kỵ binh cuối game (không Hussar, không Paladin).
+## 1. Summary
+A civ of heavily armoured infantry and cavalry, strong through forging. Own mechanic: **Great Forge + Rune Slots**. Weak in archers (stops at Pillager) and light / late cavalry (no Hussar, no Paladin).
 
-## 2. Công trình
-| Công trình | Lionforge | Ghi chú |
+## 2. Buildings
+| Building | Lionforge | Note |
 |---|---|---|
-| Town Center | **giữ nguyên** [CHỐT] | |
-| Blacksmith | **Great Forge** [CHỐT] | Rune Slots; mọi tech rèn rẻ hơn 15%, nhanh hơn 15% |
-| Mining Camp | **Deepmine Hall** [ĐỀ XUẤT] | đào vàng/đá nhanh hơn 15% |
-| Barracks / Stable | **Lionhold Barracks / Lionhold Stable** (đổi tên, chạy như chuẩn) | |
-| Archery Range, Siege Workshop, Castle, Monastery, University | giữ chuẩn | xem từng mục |
+| Town Center | **unchanged** [DECIDED] | |
+| Blacksmith | **Great Forge** [DECIDED] | Rune Slots; all forge techs 15% cheaper and 15% faster |
+| Mining Camp | **Deepmine Hall** [PROPOSAL] | gold/stone mining 15% faster |
+| Barracks / Stable | **Lionhold Barracks / Lionhold Stable** (renamed, run as standard) | |
+| Archery Range, Siege Workshop, Castle, Monastery, University | standard | see each section |
 
-## 3. Đơn vị theo công trình (4 đời)
-Máu theo thang mod (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40, Archer 16, Rocket Soldier 20 / sát thương 9). Mỗi dòng tăng đều ~+15%/nấc. Giá: F thực phẩm, W gỗ, G vàng.
+## 3. Units by building (4 ages)
+Health follows the mod's scale (Militia 22, Man-at-Arms 26, Long Swordsman 30, Champion 40, Archer 16, Rocket Soldier 20 / damage 9). Each line rises about +15% per step. Price: F food, W wood, G gold.
 
 **Lionhold Barracks**
-| Dòng | Đời | Tên | Máu | Ghi chú | Giá |
+| Line | Age | Name | Health | Note | Price |
 |---|---|---|---|---|---|
-| Kiếm (thay Militia→Champion) | Dark | Lion Recruit | 22 | như Militia | 50F 20G |
-| | Feudal | Lion Guard | 27 | +1 giáp thường | 55F 20G |
-| | Castle | Lion Warden | 32 | +1 giáp thường | 55F 25G |
-| | Imperial | Lion Marshal | 38 | thêm sát thương lên công trình nhẹ | 60F 30G |
-| Giáo (chuẩn) | Feudal / Castle | Spearman → Pikeman | chuẩn | **thiếu Halberdier** | chuẩn |
-| **Delver (trash)** | Dark | Delver | 14 | lùn cầm cuốc, đào mỏ ~70% dân làng, đánh được; **tối đa 25 cùng lúc** (`maxAlive`); đứng cạnh Ironclad +1 sát thương | 30F 10W |
-| | Castle | Seasoned Delver | 18 | | nâng ở Great Forge |
-| | Imperial | Delver Sapper | 22 | đánh công trình khá | nâng ở Great Forge |
-| **Ironclad** (lùn giáp nặng) | Castle | Ironclad | 38 | chậm (0,24), giáp rất cao | 70F 40G |
-| | Imperial | Elite Ironclad | 44 | +1 giáp, +1 tấn công | nâng ở Great Forge |
+| Sword (replaces Militia→Champion) | Dark | Lion Recruit | 22 | like Militia | 50F 20G |
+| | Feudal | Lion Guard | 27 | +1 normal armour | 55F 20G |
+| | Castle | Lion Warden | 32 | +1 normal armour | 55F 25G |
+| | Imperial | Lion Marshal | 38 | extra light damage to buildings | 60F 30G |
+| Spear (standard) | Feudal / Castle | Spearman → Pikeman | standard | **no Halberdier** | standard |
+| **Delver (trash)** | Dark | Delver | 14 | a dwarf with a pickaxe, mines at ~70% of a villager, can fight; **at most 25 at once** (`maxAlive`); +1 damage next to an Ironclad | 30F 10W |
+| | Castle | Seasoned Delver | 18 | | upgraded at Great Forge |
+| | Imperial | Delver Sapper | 22 | fair against buildings | upgraded at Great Forge |
+| **Ironclad** (heavily armoured dwarf) | Castle | Ironclad | 38 | slow (0.24), very high armour | 70F 40G |
+| | Imperial | Elite Ironclad | 44 | +1 armour, +1 attack | upgraded at Great Forge |
 
-**Archery Range** — [CHỐT hướng, số liệu chờ duyệt]
-- Archer (Feudal) → Pillager (Castle), chuẩn. **Thiếu Arbalester, Cavalry Archer, Rocket Soldier.**
-- **Hammerthrower → Elite Hammerthrower** (lùn ném búa, thay Skirmisher → Elite Skirmisher; chống cung thủ, giữ bonus vs cung thủ): Hammerthrower 20 máu, khoảng bắn 34, dmg 2,4, vận tốc đạn 1,5 (tầm ngắn hơn Skirmisher); Elite 25 máu, 28, dmg 3,0, vận tốc 1,6. Giá 25F 35W; Elite nâng ở Great Forge.
+**Archery Range** [direction DECIDED, numbers await approval]
+- Archer (Feudal) → Pillager (Castle), standard. **No Arbalester, Cavalry Archer, Rocket Soldier.**
+- **Hammerthrower → Elite Hammerthrower** (dwarf hammer thrower, replaces Skirmisher → Elite Skirmisher; counters archers, keeps the bonus vs archers): Hammerthrower 20 health, firing range 34, dmg 2.4, projectile speed 1.5 (shorter range than the Skirmisher); Elite 25 health, 28, dmg 3.0, speed 1.6. Price 25F 35W; Elite upgraded at the Great Forge.
 
 **Lionhold Stable**
-- Scout Cavalry (Feudal) → Light Cavalry (Castle), chuẩn. **Thiếu Hussar.**
-- **Lion Knight** (Castle, thay Knight): 36 máu, như Knight, 60F 75G.
-- **Lionheart Knight** (Imperial, thay Cavalier): 42 máu (Cavalier 40), tấn công +1, **giảm 15% bonus damage nhận vào** (bảng `BonusArmor`; Cataphract 75%) [CHỐT]. 65F 80G. **Không có Paladin.** Không có Camel / Elephant / Steppe Lancer.
+- Scout Cavalry (Feudal) → Light Cavalry (Castle), standard. **No Hussar.**
+- **Lion Knight** (Castle, replaces Knight): 36 health, like the Knight, 60F 75G.
+- **Lionheart Knight** (Imperial, replaces Cavalier): 42 health (Cavalier 40), attack +1, **takes 15% less bonus damage** (the `BonusArmor` table; Cataphract 75%) [DECIDED]. 65F 80G. **No Paladin.** No Camel / Elephant / Steppe Lancer.
 
-**Castle** (công trình chuẩn): huấn luyện **Deep Gunner** (UU) và **Thunder Crash Mortar** (thay Trebuchet).
-- **Deep Gunner** (lùn bắn súng, UU chính) [CHỐT]: Castle, 20 máu, dmg 6, interval 80, spread 2 (~58% DPS Rocket Soldier), 45F 55G. **Elite Deep Gunner** (Imperial, nâng ở Great Forge): 22 máu, dmg 8, interval 75, spread 1 (~85% DPS Rocket Soldier). **Không có súng ở Feudal** (đã bỏ Gun Apprentice vì DPS ~1,7× Archer).
+**Castle** (standard building): trains the **Deep Gunner** (UU) and the **Thunder Crash Mortar** (replaces the Trebuchet).
+- **Deep Gunner** (dwarf gunner, main UU) [DECIDED]: Castle, 20 health, dmg 6, interval 80, spread 2 (~58% of the Rocket Soldier's DPS), 45F 55G. **Elite Deep Gunner** (Imperial, upgraded at the Great Forge): 22 health, dmg 8, interval 75, spread 1 (~85% of Rocket Soldier DPS). **No gunner in Feudal** (the Gun Apprentice was dropped because its DPS was ~1.7× the Archer's).
 
-**Siege Workshop** (giữ công trình; dòng công thành lùn thay hết, không còn đơn vị chuẩn) [CHỐT hướng dòng hơi nước, 08:30 12/11; số liệu ĐỀ XUẤT]:
-- **Dòng hơi nước** thay hẳn dòng Mangonel (người lùn chế tạo xe tăng hơi nước, lấy cảm hứng phim): **Steam Engine → Steam Artillery → Steam Tank**. Theo REPLACES, ghi đè đúng 3 ô Mangonel / Onager / Siege Onager ("replaces ...").
-  - **Steam Engine** (Castle, thay Mangonel): xe hơi nước bắn đạn nổ vòng cung; 34 máu (Mangonel 28), chậm (0,17), khoảng bắn 110 (Mangonel 120), sát thương 12 (14), vận tốc đạn 1,3 (1,5, **tầm ngắn hơn**). Giá như Mangonel (160W 135G).
-  - **Steam Artillery** (nâng cấp ở Siege Workshop, Imperial, thay Onager): 40 máu (34), khoảng bắn 110, sát thương 17 (19), vận tốc 1,4. Giá nâng như Onager.
-  - **Steam Tank** (nâng cấp cuối, thay Siege Onager): 48 máu (40), khoảng bắn 105, sát thương 23 (26), vận tốc 1,5. Giá nâng như Siege Onager. **Giáp tên cao hơn và tự vệ tốt hơn** (lớp vỏ thép rèn).
-  - Ý đồ cân bằng: **trâu hơn, bắn nhanh hơn một chút, nhưng sát thương và tầm kém Mangonel line** (đánh đổi), hợp Great Forge: nhận nâng cấp giáp / sát thương từ Phù Văn (Rune of Stone, Rune of Iron).
-  - Cần tính khi làm: bonus sát thương lên bộ binh đông (như Mangonel) giữ nguyên hệ số.
-- **Forge Ram → Heavy Forge Ram** thay Battering Ram → Capped Ram (ram bọc thép, giáp ném/tên cao hơn ~25%, chậm hơn). **Deep Mortar đã bỏ** (thay bằng dòng hơi nước).
-- **Bombard Mortar** (lùn pháo cối, Imperial, thay Bombard Cannon, "replaces Bombard Cannon") [CHỐT hướng; số liệu ĐỀ XUẤT]: pháo bắn vòng cung, **tầm xa hơn Bombard** (thêm ~10%) nhưng **nhẹ máu hơn** (38 máu, Bombard 45), nạp đạn chậm (interval 140, Bombard 130), sát thương vừa (như Bombard) và nổ lan; **không bắn được mục tiêu sát gần** (điểm chết tối thiểu) nên cần quân bảo vệ. Giá như Bombard Cannon.
-- **Thunder Crash Mortar** (thần công lùn, thay Trebuchet, "replaces Trebuchet") [CHỐT hướng; chỉ số **na ná Trebuchet**]: bắn tảng đá lớn, **sát thương lớn lên công trình**; cần dựng / thu lại như Trebuchet, tầm xa, yếu khi bị cận chiến. Giá, máu, tầm, sát thương, thời gian dựng lấy theo Trebuchet; chỉ đổi tên, mô hình (xe gỗ bánh tròn, nòng cối lớn, dây thừng, như ảnh) và hiệu ứng nổ / tảng đá. Train ở Castle như Trebuchet.
-- **Không còn dòng chuẩn nào:** bỏ Scorpion / Heavy Scorpion [CHỐT].
+**Siege Workshop** (building kept; the dwarf siege lines replace everything, no standard units left) [steam line direction DECIDED 08:30 12/11; numbers PROPOSAL]:
+- **The steam line** replaces the Mangonel line entirely (the dwarves build steam tanks, film-inspired): **Steam Engine → Steam Artillery → Steam Tank**. By REPLACES it takes exactly the 3 cells Mangonel / Onager / Siege Onager ("replaces ...").
+  - **Steam Engine** (Castle, replaces Mangonel): a steam vehicle lobbing explosive shot; 34 health (Mangonel 28), slow (0.17), firing range 110 (Mangonel 120), damage 12 (14), projectile speed 1.3 (1.5, **shorter range**). Price as Mangonel (160W 135G).
+  - **Steam Artillery** (upgrade at the Siege Workshop, Imperial, replaces Onager): 40 health (34), range 110, damage 17 (19), speed 1.4. Upgrade price as Onager.
+  - **Steam Tank** (final upgrade, replaces Siege Onager): 48 health (40), range 105, damage 23 (26), speed 1.5. Upgrade price as Siege Onager. **Higher arrow armour and better self-defence** (forged steel shell).
+  - Balance intent: **tougher and fires a little faster, but less damage and range than the Mangonel line** (trade-off); suits the Great Forge: receives armour / damage upgrades from Runes (Rune of Stone, Rune of Iron).
+  - To compute when building: the damage bonus against massed infantry (like the Mangonel) keeps the same factor.
+- **Forge Ram → Heavy Forge Ram** replaces Battering Ram → Capped Ram (armoured ram, ~25% more throw/arrow armour, slower). **Deep Mortar dropped** (replaced by the steam line).
+- **Bombard Mortar** (dwarf mortar, Imperial, replaces Bombard Cannon, "replaces Bombard Cannon") [direction DECIDED; numbers PROPOSAL]: lobs in an arc, **longer range than the Bombard** (+~10%) but **less health** (38, Bombard 45), slow reload (interval 140, Bombard 130), moderate damage (as Bombard) with splash; **cannot shoot targets very close** (minimum dead zone) so needs protection. Price as the Bombard Cannon.
+- **Thunder Crash Mortar** (dwarf great gun, replaces the Trebuchet, "replaces Trebuchet") [direction DECIDED; stats **close to the Trebuchet**]: throws a big stone, **heavy damage to buildings**; must be deployed / packed like the Trebuchet, long range, weak in melee. Price, health, range, damage, setup time taken from the Trebuchet; only name, model (wooden cart with round wheels, big mortar barrel, ropes, as in the picture) and the explosion / stone effects change. Trained at the Castle like the Trebuchet.
+- **No standard line left:** Scorpion / Heavy Scorpion dropped [DECIDED].
 
-**Monastery** (giữ): Monk chuẩn + Relic; nâng cấp: Fervor, Sanctity, Redemption, Illumination, Atonement; **thiếu Block Printing, Theocracy, Heresy**. Phù Văn Rune of Mending (Castle): Monk hồi máu +20%, thêm 10% cho đơn vị giáp nặng.
+**Monastery** (kept): standard Monk + Relic; upgrades: Fervor, Sanctity, Redemption, Illumination, Atonement; **no Block Printing, Theocracy, Heresy**. Rune of Mending (Castle): Monk healing +20%, another 10% for heavy armoured units.
 
-**University** (giữ): Masonry / Architecture rẻ hơn 15%; **Chemistry giữ giá chuẩn** (tránh trùng Bohemians) [CHỐT]; **thiếu Heated Shot**; giữ Ballistics, Siege Engineers, Treadmill Crane, Murder Holes, Arrowslits, Guard Tower, Keep. Công nghệ riêng ở University (Imperial): Deep Siege Doctrine (Forge Ram / dòng hơi nước +10% sát thương lên công trình) [ĐỀ XUẤT].
+**University** (kept): Masonry / Architecture 15% cheaper; **Chemistry stays at the standard price** (to avoid duplicating the Bohemians) [DECIDED]; **no Heated Shot**; keeps Ballistics, Siege Engineers, Treadmill Crane, Murder Holes, Arrowslits, Guard Tower, Keep. Own University technology (Imperial): Deep Siege Doctrine (Forge Ram / steam line +10% damage to buildings) [PROPOSAL].
 
-**Great Forge:** đủ dòng nâng cấp tấn công / giáp bộ binh, kỵ binh, giáp tên như Blacksmith; **thiếu Bracer và Leather Archer Armor**; giữ Blast Furnace.
+**Great Forge:** all infantry and cavalry attack / armour upgrades and arrow armour like the Blacksmith; **no Bracer and Leather Archer Armor**; keeps Blast Furnace.
 
-## 4. Cơ chế riêng: Rune Slots (Ô Phù Văn) [CHỐT]
-- Great Forge có ô Phù Văn giới hạn: **2 ô Feudal, 3 ô Castle, 4 ô Imperial** (Dark chưa có). Mỗi ô gắn 1 Phù Văn; muốn đổi phải đục bỏ rồi gắn lại (~50% giá cũ, có hồi chiêu).
-- Phù Văn đề xuất: **Feudal:** Edge (+1 tấn công bộ binh), Plate (+1 giáp bộ binh), Haste (+3% tốc độ). **Castle:** Range (+0,5 tầm Deep Gunner), Stone (+2 giáp ném bom/đá), Mine (Deepmine +10%), Mending (Monk). **Imperial:** Ward (Lionheart giảm thêm 5% bonus nhận vào, tổng 20%), Fury (+10% sát thương Delver), Iron (+2 giáp Ironclad), Spark (Deep Gunner nạp nhanh +10%).
-- Công nghệ Blacksmith truyền thống vẫn nghiên cứu ở Great Forge; Phù Văn là lớp thêm.
+## 4. Own mechanic: Rune Slots [DECIDED]
+- The Great Forge has limited rune slots: **2 in Feudal, 3 in Castle, 4 in Imperial** (none in Dark). Each slot holds 1 rune; to change you must chisel it out and set another (~50% of the old price, with a cooldown).
+- Proposed runes: **Feudal:** Edge (+1 infantry attack), Plate (+1 infantry armour), Haste (+3% speed). **Castle:** Range (+0.5 Deep Gunner range), Stone (+2 armour against bombs/stones), Mine (Deepmine +10%), Mending (Monk). **Imperial:** Ward (Lionheart takes a further 5% less bonus damage, 20% total), Fury (+10% Delver damage), Iron (+2 Ironclad armour), Spark (Deep Gunner reloads +10% faster).
+- Traditional Blacksmith technologies are still researched at the Great Forge; runes are an extra layer.
 
-## 5. Thưởng civ và thưởng đồng đội
-1. Great Forge: tech rẻ hơn 15%, nhanh hơn 15%.
-2. Deepmine Hall: đào vàng/đá nhanh hơn 15%.
-3. Bộ binh Lionforge (dòng Lion, Ironclad, Delver) +1 giáp thường từ Castle Age.
-4. Rune Slots mở dần theo đời (mục 4).
-- **Thưởng đồng đội:** Mining Camp của đồng đội đào vàng/đá nhanh hơn **5%** [CHỐT 5%].
-- Cần người thiết kế kiểm tra thưởng 2 và thưởng đồng đội có trùng civ khác trong mod không.
+## 5. Civ and team bonuses
+1. Great Forge: techs 15% cheaper, 15% faster.
+2. Deepmine Hall: gold/stone mining 15% faster.
+3. Lionforge infantry (Lion line, Ironclad, Delver) +1 normal armour from the Castle Age.
+4. Rune Slots open with each age (section 4).
+- **Team bonus:** allies' Mining Camps mine gold/stone **5%** faster [DECIDED 5%].
+- The designer should check whether bonus 2 and the team bonus duplicate another civ in the mod.
 
-## 6. Công nghệ riêng (UT) [ĐỀ XUẤT]
-1. **Castle — Master Runesmith:** gắn Phù Văn nhanh hơn 50%; lần đục bỏ / gắn lại đầu tiên mỗi đời miễn phí. 300F 200G.
-2. **Imperial — Lion Doctrine:** bộ binh và kỵ binh **+1 giáp tên** (giáp thường đã có từ thưởng civ). 700F 450G.
+## 6. Unique technologies (UT) [PROPOSAL]
+1. **Castle: Master Runesmith:** setting runes 50% faster; the first chisel-out / reset per age is free. 300F 200G.
+2. **Imperial: Lion Doctrine:** infantry and cavalry **+1 arrow armour** (normal armour already from the civ bonus). 700F 450G.
 
-## 7. Điểm yếu (tóm tắt)
-Cung thủ dừng ở Pillager; không Scorpion / Heavy Scorpion; không Hussar / Paladin / Halberdier / Arbalester; Heated Shot, Bracer, Block Printing, Theocracy, Heresy thiếu; Ironclad chậm; quân đắt hơn chút.
+## 7. Weaknesses (summary)
+Archers stop at Pillager; no Scorpion / Heavy Scorpion; no Hussar / Paladin / Halberdier / Arbalester; no Heated Shot, Bracer, Block Printing, Theocracy, Heresy; Ironclad is slow; units a bit more expensive.
 
-## 8. Còn phải quyết định / việc code sau
-- Duyệt tên civ "Lionforge" và tên đơn vị mới; duyệt số liệu từng đơn vị.
-- Danh sách Phù Văn cuối cùng, giá gắn / đục bỏ.
-- Code (khi làm): REPLACES trong `aoe2_civs.py` (dòng kiếm → Lion, Skirmisher → Hammerthrower, Knight / Cavalier → Lion Knight / Lionheart, Ram → Forge Ram, Mangonel / Onager / Siege Onager → Steam Engine / Steam Artillery / Steam Tank, Bombard Cannon → Bombard Mortar, Trebuchet → Thunder Crash Mortar); `BonusArmor` cho Lionheart; `maxAlive` Delver = 25; hệ Rune Slots (UI + dữ liệu Great Forge); hiệp đồng Delver–Ironclad.
-- Sau beta: Sky Gryphon (đơn vị bay), hải quân.
+## 8. Still to decide / later code work
+- Approve the civ name "Lionforge" and the new unit names; approve each unit's numbers.
+- Final rune list, setting / chiselling prices.
+- Code (when done): REPLACES in `aoe2_civs.py` (sword line → Lion, Skirmisher → Hammerthrower, Knight / Cavalier → Lion Knight / Lionheart, Ram → Forge Ram, Mangonel / Onager / Siege Onager → Steam Engine / Steam Artillery / Steam Tank, Bombard Cannon → Bombard Mortar, Trebuchet → Thunder Crash Mortar); `BonusArmor` for Lionheart; `maxAlive` Delver = 25; Rune Slot system (UI + Great Forge data); Delver–Ironclad synergy.
+- After the beta: Sky Gryphon (flying unit), navy.

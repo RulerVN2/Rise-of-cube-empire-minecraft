@@ -1,132 +1,132 @@
-# Civ: The Pirates — Naval and Raid Civ
+# Civ: The Pirates (naval and raiding civ)
 
-> **TRẠNG THÁI: HOÃN (21:37, 10/11/2026).** Lưu lại để làm sau beta. Người thiết kế nhận thấy civ này khó cân bằng.
-> Các điểm dễ lệch cần cân bằng kỹ khi bắt đầu làm: (1) Horde (mass) làm "đông hơn thì thắng"; (2) Plunder làm kinh tế tự nuôi; (3) Prison Cart / Boarding đổi chủ đơn vị; (4) không kỵ binh, tường, tháp, Market nên rất dễ bị civ cơ động đánh sớm; (5) công thức sát thương AoE2 làm đơn vị sát thương thấp vô dụng trước giáp cao; (6) nặng máy khi đông quân.
-> Gợi ý khi làm lại: làm cuối cùng, sau hải quân và bot AI; có chế độ chỉnh số trong config để thử cân bằng nhanh.
+> **STATUS: POSTPONED (21:37, 10/11/2026).** Saved for after the beta. The designer found this civ hard to balance.
+> The points that easily go wrong and need careful balancing when work starts: (1) Horde (mass) makes "more units wins"; (2) Plunder lets the economy feed itself; (3) Prison Cart / Boarding changes a unit's owner; (4) no cavalry, walls, towers or Market, so easy to beat early with a mobile civ; (5) the AoE2 damage formula makes low-damage units useless against high armour; (6) heavy on the machine with large armies.
+> Suggestion for when it is resumed: do it last, after the navy and the bot AI; have a config mode for tuning numbers to test balance quickly.
 
-Ý tưởng của người thiết kế (ghi ngày 10/11/2026). Mục "Đề xuất" là gợi ý của Claude, CHƯA được duyệt. Số liệu chưa cân bằng.
+The designer's idea (written 10/11/2026). Sections marked "Proposal" are Claude's suggestions, NOT yet approved. Numbers are not balanced.
 
-## Tóm tắt
-Tập hợp cướp biển từ khắp nơi trong thời đại AoE2. Mạnh nhất ở đánh nhanh và cướp phá, cơ chế chơi khác các civ truyền thống nhưng vẫn giữ lõi: dân làng, Town Center, Age, 4 tài nguyên, pop cap.
-Không có hải quân trong bản beta đầu; Pirates hoàn chỉnh sau khi làm hải quân (xem NAVAL_DESIGN.md).
+## Summary
+A band of pirates from all over the AoE2 era. Strongest at fast attacks and plunder, plays differently from the traditional civs but keeps the core: villagers, Town Center, Ages, 4 resources, population cap.
+No navy in the first beta; the Pirates are completed after the navy is made (see NAVAL_DESIGN.md).
 
-## Các ý tưởng đã chốt (từ người thiết kế)
-1. **Không có tường phòng thủ và tháp canh.** Thay bằng **Bunker** giá rẻ: lính cung và lính súng nấp vào trong bắn ra ngoài với sát thương cao hơn.
-2. **Pirate War Camp** = Barracks + Archery Range hợp thể: huấn luyện bộ binh và cung thủ, về sau cả lính súng.
-3. **Không có Stable, không có kỵ binh.**
-4. **Siege War Camp** thay Siege Workshop: chỉ huấn luyện đại bác và một vài loại công thành khác (xem đề xuất).
-5. **Hệ thống binh sĩ cơ động giá rẻ, mass càng nhiều càng mạnh**: sức mạnh tối đa chỉ đạt khi đông quân.
-6. **Hệ thống công nghệ khác truyền thống**; thay University bằng **Brethren Court** (Brethren Council Center, cảm hứng phim Cướp biển Caribbean).
-7. **Không có Monastery**; thay bằng **Black Market** (Chợ đen): huấn luyện **Prison Cart** (xe tù binh) dùng bắt mục tiêu thấp máu của địch; khi unload, mục tiêu thành lính của bạn.
-8. **Wooden Fort** thay Castle: rẻ hơn Castle, sát thương yếu hơn, máu thấp hơn.
+## Ideas decided (by the designer)
+1. **No walls and no watch towers.** Replaced by a cheap **Bunker**: archers and gunners hide inside and shoot out with higher damage.
+2. **Pirate War Camp** = Barracks + Archery Range combined: trains infantry and archers, later gunners too.
+3. **No Stable, no cavalry.**
+4. **Siege War Camp** instead of the Siege Workshop: trains only cannons and a few other siege types (see proposals).
+5. **A cheap, mobile army system, stronger the more you mass**: full strength only with large numbers.
+6. **A technology system different from tradition**; University replaced by the **Brethren Court** (Brethren Council Center, inspired by the Pirates of the Caribbean films).
+7. **No Monastery**; replaced by the **Black Market**: trains a **Prison Cart** used to capture low-health enemy targets; on unload the target becomes your soldier.
+8. **Wooden Fort** instead of the Castle: cheaper than a Castle, weaker damage, lower health.
 
-## Đề xuất (chưa duyệt)
-### Công thành (Siege War Camp)
-- **Culverin → Cannon → Bombard Cannon**: dòng đại bác chính (cơ động hơn Bombard Cannon thường).
-- **Powder Keg Cart**: xe thùng thuốc súng lăn vào tự nổ, sát thương công trình rất cao, chết sau khi nổ. Hợp phong cách cướp phá.
-- **Swivel Gun Wagon**: xe bắn đạn chùm tầm ngắn, khắc bộ binh đông, yếu trước cận chiến.
-- (Sau này, khi có hải quân) Fire Ship, Cannon Galleon thuộc Dock, không thuộc Siege War Camp.
+## Proposals (not approved)
+### Siege (Siege War Camp)
+- **Culverin → Cannon → Bombard Cannon**: the main cannon line (more mobile than a normal Bombard Cannon).
+- **Powder Keg Cart**: a gunpowder barrel cart that rolls in and explodes, very high damage to buildings, dies after exploding. Fits the plundering style.
+- **Swivel Gun Wagon**: a wagon firing short-range grapeshot, counters massed infantry, weak against melee.
+- (Later, with a navy) Fire Ship, Cannon Galleon belong to the Dock, not the Siege War Camp.
 
 ### Mass mechanic ("Horde")
-- Mỗi lính Pirate cùng nhóm trong bán kính ~8 block cộng thêm vài % sát thương và tốc độ, tối đa khoảng +25% khi có ~20 lính gần nhau.
-- Lính Pirate rẻ hơn và ít máu hơn lính tương đương; đánh lẻ yếu, đánh bầy mạnh.
-- Cần hiển thị rõ cho người chơi (vòng nhỏ hoặc số hiện ở panel).
+- Each Pirate soldier of the same group within ~8 blocks adds a few % damage and speed, at most about +25% with ~20 soldiers together.
+- Pirate soldiers are cheaper and have less health than equivalents; weak alone, strong in a swarm.
+- Must be shown clearly to the player (a small ring or a number in the panel).
 
-### Công nghệ (Brethren Court)
-- Không xếp theo dòng truyền thống "nâng cấp tuyến tính ở Blacksmith / University".
-- Gợi ý: mỗi Age mở ra 1 cặp "Điều khoản" chọn 1 trong 2 (không lấy cả hai), tạo nhánh chiến thuật (raid nhanh / pháo / kinh tế cướp).
-- Một phần tiền công nghệ trả bằng chiến lợi phẩm cướp được (Plunder), không chỉ 4 tài nguyên thường.
+### Technology (Brethren Court)
+- Not arranged in the traditional "linear upgrade at Blacksmith / University" way.
+- Suggestion: each Age opens a pair of "Articles", pick 1 of 2 (not both), creating strategy branches (fast raid / cannon / plunder economy).
+- Part of a technology's price is paid in plunder, not only the 4 normal resources.
 
 ### Raid economy
-- Cướp từ công trình, dân làng, xe buôn của địch (và Market / Dock) trả tài nguyên thật cho Pirate.
+- Raiding enemy buildings, villagers, trade carts (and Market / Dock) gives real resources to the Pirates.
 
 ### Prison Cart / Black Market
-- Chỉ bắt được mục tiêu dưới khoảng 25% máu; sức chứa nhỏ (khoảng 5).
-- Unload tại Black Market (hoặc chỗ bất kỳ): dân làng thành dân làng, lính thành lính cùng loại, tính vào pop của Pirate.
-- Không bắt được đơn vị anh hùng / đơn vị riêng cấp cao (cần quyết định).
+- Captures only targets below about 25% health; small capacity (about 5).
+- Unload at the Black Market (or anywhere): villagers become villagers, soldiers become soldiers of the same kind, counting in the Pirates' population.
+- Heroes / high-rank unique units cannot be captured (to be decided).
 
 ### Bunker
-- Giá rẻ (gỗ + đá ít), máu thấp, chứa khoảng 5 lính cung / súng, +40% sát thương từ trong bunker.
-- Không có tường và tháp nên Bunker là phòng thủ duy nhất ngoài Wooden Fort.
+- Cheap (little wood + stone), low health, holds about 5 archers / gunners, +40% damage from inside.
+- With no walls and towers, the Bunker is the only defence besides the Wooden Fort.
 
-## Đã chốt thêm (21:02, 10/11/2026)
-- **Command Center** thay Town Center về mặt tên / kiểu dáng, vẫn hoạt động đúng như Town Center (dân, pop +5, nhận tài nguyên, huấn luyện dân làng, Age).
-- **Cách thắng như bình thường** (diệt đối thủ).
+## Further decisions (21:02, 10/11/2026)
+- **Command Center** replaces the Town Center in name / look, works exactly like a Town Center (villagers, +5 population, takes resources, trains villagers, Ages).
+- **Victory as normal** (destroy the opponent).
 
-## Đơn vị Pirate War Camp (người thiết kế mô tả; tên và số liệu là đề xuất)
-Chung: rẻ hơn dòng truyền thống, cơ động, sát thương cơ bản thấp nhưng mass thì mạnh (Horde), HP / giáp nhìn chung thấp.
+## Pirate War Camp units (designer's description; names and numbers are proposals)
+General: cheaper than the traditional lines, mobile, low base damage but strong in mass (Horde), generally low HP / armour.
 
-1. **Bộ binh cơ bản** (đề xuất tên: Deckhand → Buccaneer → Cutthroat → Reaver): 4 dạng, nâng cấp như bình thường (Blacksmith / công nghệ hiện hành). Sát thương cơ bản thấp, rẻ hơn Militia line, gây thêm một chút sát thương lên đơn vị kinh tế (dân làng, xe buôn).
-2. **Cung thủ** (Pirate Bowman → Pirate Pillager): chỉ một lần nâng cấp, dừng ở Pillager; sát thương cao, máu và giáp thấp.
-3. **Lính hàng giáo** (Boarding Pikeman → Sea Pikeman → Corsair Halberdier): 3 cấp. Sát thương thấp nhưng tầm đâm dài như Steppe Lancer, mạnh khi mass, thuộc nhóm trash unit (rẻ, không tốn vàng), vẫn khắc kỵ binh như thường.
-4. **Lính phóng lao chống cung thủ** (Harpooner → Elite Harpooner, 2 cấp): sát thương cao hơn Skirmisher thường nhưng giáp và giáp xuyên thấp hơn.
-5. **Lính súng**:
-   - Đời 3 (Castle Age): **Pistoleer**, một tay súng ngắn với gậy hỗ trợ ngắm: bắn chậm, sát thương thấp, độ chuẩn xác rất cao.
-   - Đời 4 (Imperial Age): **Musketeer**, súng musket, chạy nhanh, sát thương như Rocket Soldier nhưng giáp thấp hơn, thêm chút sát thương lên kỵ binh.
+1. **Basic infantry** (proposed names: Deckhand → Buccaneer → Cutthroat → Reaver): 4 forms, upgraded as normal (Blacksmith / existing technologies). Low base damage, cheaper than the Militia line, a little extra damage to economic units (villagers, trade carts).
+2. **Archers** (Pirate Bowman → Pirate Pillager): only one upgrade, stops at Pillager; high damage, low health and armour.
+3. **Spearmen** (Boarding Pikeman → Sea Pikeman → Corsair Halberdier): 3 tiers. Low damage but long thrusting reach like the Steppe Lancer, strong in mass, a trash unit (cheap, no gold), still counters cavalry as usual.
+4. **Anti-archer javelineers** (Harpooner → Elite Harpooner, 2 tiers): more damage than a normal Skirmisher but less armour and pierce armour.
+5. **Gunners**:
+   - Age 3 (Castle): **Pistoleer**, a pistol gunner with an aiming rest: slow fire, low damage, very high accuracy.
+   - Age 4 (Imperial): **Musketeer**, musket, runs fast, damage like a Rocket Soldier but less armour, a little extra damage to cavalry.
 
-Lưu ý cân bằng: sát thương theo công thức AoE2 (max(1, tấn công - giáp)) nên đơn vị "sát thương thấp" bị giáp cao hút gần hết; Horde bonus nên cộng vào sát thương gốc, không phải sau giáp.
+Balance note: damage follows the AoE2 formula (max(1, attack - armour)), so "low damage" units lose almost everything to high armour; the Horde bonus should add to base damage, not after armour.
 
-## Đã xác nhận (21:04)
-- Bộ binh cơ bản: 4 cấp nâng cấp (Dark → Imperial).
-- Phóng lao: 2 cấp.
-- Pirates chơi được trên map đất liền (beta đầu không cần hải quân).
+## Confirmed (21:04)
+- Basic infantry: 4 upgrade tiers (Dark → Imperial).
+- Javelineers: 2 tiers.
+- The Pirates can be played on land maps (the first beta needs no navy).
 
-## Đã chốt thêm (21:09)
-- **Bán tù binh ở Black Market:** tù binh có thể bị bán, nhận 10% giá trị đơn vị (thay vì unload để thành lính).
-- **Không có kỵ binh:** Pirates dựa vào lính phóng lao (Harpooner) để chống cung thủ và truy đuổi.
-- **Công nghệ hải quân của DLC** vẫn giữ cho Pirates (áp dụng khi có hải quân).
-- **Công nghệ University truyền thống:** Pirates chỉ giữ **Masonry, Chemistry và Ballistics** (thay University bằng Brethren Court có hệ công nghệ riêng; ba tech này nằm CÙNG HỆ với công nghệ riêng của Brethren Court, nghiên cứu tại Brethren Court).
+## Further decisions (21:09)
+- **Selling prisoners at the Black Market:** prisoners can be sold for 10% of the unit's value (instead of unloading as soldiers).
+- **No cavalry:** the Pirates rely on Harpooners against archers and for chasing.
+- **The DLC naval technologies** are kept for the Pirates (applied once there is a navy).
+- **Traditional University technologies:** the Pirates keep only **Masonry, Chemistry and Ballistics** (University replaced by the Brethren Court with its own technology system; these three sit in the SAME SYSTEM as the Brethren Court's own technologies and are researched there).
 
-## Công nghệ "Quan điểm chiến lược" (21:18)
-Ngoài Masonry / Chemistry / Ballistics, các công nghệ còn lại của Brethren Court là dạng **Quan điểm chiến lược**: mỗi cặp là hai lựa chọn "A / B" (hiểu là chọn một trong hai, không lấy cả hai; cần xác nhận).
+## "Strategic stance" technologies (21:18)
+Besides Masonry / Chemistry / Ballistics, the other Brethren Court technologies are **strategic stances**: each pair is two choices "A / B" (understood as pick one, not both; to be confirmed).
 - **Castle Age:**
-  - Tăng tốc thu nhập gỗ / Tăng tốc thu nhập thức ăn.
-  - Thuyền đi nhanh hơn / Thuyền tấn công mạnh hơn (có hiệu lực khi có hải quân).
+  - Faster wood gathering / Faster food gathering.
+  - Faster ships / Stronger ship attack (effective once there is a navy).
 - **Imperial Age:**
-  - Giảm nhẹ giá các đơn vị / Tăng tốc huấn luyện các đơn vị trong War Camp.
-  - Battle Bunker rẻ hơn và hoàn trả chút tài nguyên sau khi bị phá / Battle Bunker trâu hơn và thêm slot garrison.
-- Con số (đề xuất, chưa cân bằng): thu nhập +15%, giảm giá đơn vị -10%, huấn luyện nhanh +25%, Bunker rẻ -25% và hoàn 30% khi bị phá, Bunker +40% máu và +2 slot, thuyền +15% tốc độ / +20% sát thương.
-- Tên công trình phòng thủ chính thức: **Battle Bunker**.
+  - Slightly cheaper units / Faster unit training in the War Camp.
+  - Cheaper Battle Bunker that refunds some resources when destroyed / Tougher Battle Bunker with more garrison slots.
+- Numbers (proposals, unbalanced): gathering +15%, unit cost -10%, training +25% faster, Bunker -25% cost and 30% refund when destroyed, Bunker +40% health and +2 slots, ships +15% speed / +20% damage.
+- Official name of the defensive building: **Battle Bunker**.
 
-## Xác nhận (21:19)
-- Mỗi cặp "A / B" của Quan điểm chiến lược là chọn một trong hai.
-- Dark Age và Feudal Age không có Quan điểm chiến lược.
+## Confirmed (21:19)
+- Each "A / B" stance pair is pick one of two.
+- Dark Age and Feudal Age have no strategic stances.
 
-## Bonus civ (ĐÃ CHỌN 21:25; số liệu chưa cân bằng)
-1. **Plunder (Cướp phá):** giết dân làng / xe buôn địch trả 20% giá đơn vị; phá công trình địch trả 10% giá công trình; giết lính địch trả 5% giá. Trần tối đa mỗi phút để tránh vòng lặp "nuôi quân bằng chiến lợi phẩm".
-2. **Horde (Bầy đàn):** lính Pirate cùng chủ trong bán kính 8 block được +1% sát thương gốc và +0,5% tốc độ mỗi lính (tối đa +25% sát thương, +10% tốc độ ở 25 lính). Trừ dân làng, anh hùng và công thành.
-3. **Sea Legs (Chân thủy thủ):** bộ binh, lính giáo, lính phóng lao Pirate di chuyển nhanh hơn 5%; Pirate War Camp huấn luyện nhanh hơn 10%.
-- **Team bonus:** tàu của đồng minh rẻ hơn 10% (có hiệu lực khi có hải quân).
-- Bỏ bonus "Smuggler's Cut" (Pirates không có Market). Bán tù binh 10% giá vẫn giữ, ở Black Market.
-- **Điểm yếu (cố ý):** không kỵ binh, không tường / tháp, không Market, lính ít máu / giáp thấp, đánh lẻ yếu; Dark Age và Feudal Age chủ yếu dựa vào raid và mass sớm.
+## Civ bonuses (CHOSEN 21:25; numbers unbalanced)
+1. **Plunder:** killing an enemy villager / trade cart returns 20% of the unit's price; destroying an enemy building returns 10% of its price; killing an enemy soldier returns 5%. A per-minute cap to prevent a "feed the army with plunder" loop.
+2. **Horde:** Pirate soldiers of the same owner within 8 blocks get +1% base damage and +0.5% speed per soldier (at most +25% damage, +10% speed at 25). Excluding villagers, heroes and siege.
+3. **Sea Legs:** Pirate infantry, spearmen and javelineers move 5% faster; the Pirate War Camp trains 10% faster.
+- **Team bonus:** allies' ships 10% cheaper (effective once there is a navy).
+- The "Smuggler's Cut" bonus is removed (the Pirates have no Market). Selling prisoners at 10% stays, at the Black Market.
+- **Weaknesses (deliberate):** no cavalry, no walls / towers, no Market, low health / armour soldiers, weak alone; Dark and Feudal Age rely mainly on raiding and early mass.
 
-## Hệ quả của việc không có Market
-- Không đổi tài nguyên được, không có xe buôn / thương mại, không cống nạp tài nguyên (mod hiện đòi có Market để mở Diplomacy tribute).
-- Nguồn tài nguyên thiếu hụt phải bù bằng raid (Plunder), bán tù binh (Black Market) và đào mỏ.
-- **Cống nạp tài nguyên được gán cho Black Market** (đã chốt 21:26): có Black Market thì mở Diplomacy tribute cho Pirates, thay cho Market (kỹ thuật: điều kiện hasMarket của Diplomacy phải nhận Black Market khi civ là Pirates).
+## Consequences of having no Market
+- No resource exchange, no trade carts / trading, no tribute (the mod currently requires a Market to open the Diplomacy tribute).
+- Missing resources must be made up by raiding (Plunder), selling prisoners (Black Market) and mining.
+- **Tribute is given to the Black Market** (decided 21:26): with a Black Market the Diplomacy tribute opens for the Pirates, instead of the Market (technical: Diplomacy's hasMarket condition must accept the Black Market when the civ is the Pirates).
 
-## Hải quân Pirates (ĐỀ XUẤT của Claude, 21:28; người thiết kế đã chốt chắc chắn có Cannon Galleon)
-Dùng tam giác khắc chế mới trong NAVAL_DESIGN.md (Galley > Hulk, Fire > Galley, Hulk > Fire). Pirates chuyên tàu nhỏ nhanh đánh rồi rút, ít tàu chiến hạng nặng.
-- **Dock** tên là **Smuggler's Cove** (Vịnh buôn lậu): cũng là nơi đổi tù binh bán được 10% (hoặc chỉ ở Black Market, tùy chốt).
-- **Sloop → Brigantine → Frigate** (thay dòng Galley): nhanh hơn, rẻ hơn, giáp thấp, bắn chùm gần; mass mới mạnh (Horde áp dụng cho tàu).
-- **Fire Sloop → Fire Ship → Fast Fire Ship:** như dòng Fire chuẩn.
-- **Boarding (đánh cướp tàu, đã duyệt 21:33, cần điểm yếu để tránh OP):**
-  - Bắt tàu địch khi máu dưới ~20%; chỉ tàu cận chiến Pirates thực hiện, mỗi lần một tàu, không áp dụng cho Cannon Galleon / tàu lớn nhất / tàu vận tải đang chở quân.
-  - Điểm yếu (đề xuất): (1) tàu đang "áp mạn" đứng yên ~4 giây, không di chuyển, không bắn, dễ bị tàu khác đánh; (2) hồi chiêu dài (~60 giây) cho mỗi tàu; (3) tàu cướp được có máu rất thấp, mất 50% Horde bonus và không nâng cấp được; (4) giới hạn tối đa 5 tàu cướp được cùng lúc; (5) tàu bị bắt trong vòng 10 giây sau khi bắt vẫn thuộc về chủ cũ nếu tàu Pirates bắt nó bị chìm.
-- **Cannon Galleon (đã chốt):** tàu công thành chủ lực, tầm xa, sát thương cao lên công trình, yếu khi bị áp sát; mở ở Imperial Age cùng Chemistry. Pirates không có Catapult Galleon.
-- **Tàu vận tải:** Transport Ship thường (để đưa Pirate Marauder đổ bộ); cướp biển ưu tiên đổ bộ nhanh.
-- **Unique ship:** KHÔNG làm (đã chốt 21:33).
-- **Wonder:** **Pirate Haven / Tortuga** (đề xuất tên) thay Wonder chuẩn.
-- Công nghệ hải quân của DLC vẫn giữ cho Pirates (đã chốt); Quan điểm chiến lược Castle Age có lựa chọn tàu nhanh / tàu mạnh.
+## Pirate navy (Claude's PROPOSAL, 21:28; the designer has firmly decided there is a Cannon Galleon)
+Uses the new counter triangle in NAVAL_DESIGN.md (Galley > Hulk, Fire > Galley, Hulk > Fire). The Pirates specialise in small fast hit-and-run ships, few heavy warships.
+- The **Dock** is called **Smuggler's Cove**: also the place to sell prisoners for 10% (or only at the Black Market, to be decided).
+- **Sloop → Brigantine → Frigate** (instead of the Galley line): faster, cheaper, low armour, short-range volley; strong only in mass (Horde applies to ships).
+- **Fire Sloop → Fire Ship → Fast Fire Ship:** like the standard Fire line.
+- **Boarding (capturing ships, approved 21:33, needs weaknesses to avoid being overpowered):**
+  - Capture an enemy ship below ~20% health; only Pirate melee ships do it, one ship at a time, not on Cannon Galleons / the largest ship / transports carrying troops.
+  - Weaknesses (proposal): (1) a ship "boarding" stays still ~4 seconds, does not move or shoot, easy to hit by other ships; (2) long cooldown (~60 seconds) per ship; (3) a captured ship has very low health, loses 50% of the Horde bonus and cannot be upgraded; (4) at most 5 captured ships at once; (5) a ship captured stays with its old owner if the capturing Pirate ship is sunk within 10 seconds.
+- **Cannon Galleon (decided):** the main siege ship, long range, high damage to buildings, weak when closed on; unlocked in the Imperial Age with Chemistry. The Pirates have no Catapult Galleon.
+- **Transport:** normal Transport Ship (to land Pirate Marauders); pirates favour fast landings.
+- **Unique ship:** NOT made (decided 21:33).
+- **Wonder:** **Pirate Haven / Tortuga** (proposed name) instead of the standard Wonder.
+- DLC naval technologies are kept for the Pirates (decided); the Castle Age stance offers faster / stronger ships.
 
-## Điều cần quyết định
-- Duyệt / sửa điểm yếu của Boarding và danh sách tàu ở trên.
-- Tên Wonder / Dock và đơn vị riêng khi có hải quân.
+## To be decided
+- Approve / change the Boarding weaknesses and the ship list above.
+- Wonder / Dock names and unique units once there is a navy.
 
-## Việc kỹ thuật mod cần làm (khi triển khai)
-- Civ không có Stable (đã nhận ra trước đó cho Aztecs / Mayans, chưa được hỗ trợ) và không có tường / tháp.
-- Công trình thay thế theo civ (War Camp thay Barracks + Archery Range, Siege War Camp, Brethren Court, Black Market, Wooden Fort, Bunker) và biểu tượng công trình theo civ (hiện chưa hỗ trợ).
-- Cơ chế nấp: tận dụng hệ thống Garrison hiện có, thêm bonus sát thương khi lính bắn từ trong công trình.
-- Mass bonus: tính theo lính cùng chủ trong bán kính (thêm attribute modifier theo thời gian, chú ý hiệu năng khi đông).
-- Prison Cart + chuyển chủ đơn vị: đổi chủ thực thể, ngoại giao và pop tương ứng.
-- Raid economy: sự kiện sát thương công trình / giết dân trả tài nguyên.
+## Technical work in the mod (when implementing)
+- A civ without a Stable (noticed before for Aztecs / Mayans, not yet supported) and without walls / towers.
+- Per-civ replacement buildings (War Camp for Barracks + Archery Range, Siege War Camp, Brethren Court, Black Market, Wooden Fort, Bunker) and per-civ building icons (not supported yet).
+- Hiding mechanic: reuse the existing Garrison system, add a damage bonus for soldiers shooting from a building.
+- Mass bonus: count soldiers of the same owner within a radius (add a timed attribute modifier, watch performance with many).
+- Prison Cart + ownership change: change the entity's owner, diplomacy and population accordingly.
+- Raid economy: events for building damage / villager kills that pay resources.
