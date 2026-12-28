@@ -4,6 +4,33 @@ Goal: players and the community can see that someone is responsible for this mod
 
 This document is shared by the project owner and the testers. Update it whenever an item changes.
 
+## 0. The no-slop rules (owner, 2026-12-28)
+The owner's definition: "AI slop" is careless work that nobody tested, and art made entirely by AI that is blurry, has a messy UV or a texture that makes no sense. Using AI is not the problem; shipping without care is. These rules apply to every change, whoever or whatever makes it.
+
+**Code**
+1. Do no harm: change only what the task needs, and never break saves, other factions or features that work.
+2. Find the cause before fixing. No guesses shipped as fixes; a bug fix gets a test that fails without it whenever that is possible.
+3. Tested before it is called done: `Build` green, `GameTest` when gameplay changes, and a look in the real game when something visible changes. Say plainly what was not checked.
+4. Balance numbers come from measurements or player reports, not from a feeling.
+
+**Models and textures**
+1. The design comes from a person (artist or owner). AI and scripts may clean up, not invent the whole asset.
+2. No blur or smooth gradients: crisp pixels, no half-transparent edges.
+3. Even pixel size on the whole model (1 or 2 pixels per model unit). No stretched or squeezed faces.
+4. The UV points at the right place: nothing outside the texture, no stray colours, no part wearing the pattern of another.
+5. The texture makes sense: wood grain runs along the beam, planks, rivets and frames sit where a builder would put them, light from one side.
+6. No faces sharing a plane (`python3 tools/separate_coplanar.py --check`). `tools/even_texels.py` helps with models that use a swatch palette.
+7. Look at it before and after, close up and from the RTS camera while it rotates. Moving parts are checked while moving.
+
+**Words and credits**
+1. Say honestly where AI was used and who made what. Never claim that something is free of AI, or tested, without proof.
+2. No AI images on the mod page: real screenshots and the hand-drawn logo only.
+3. Short, concrete texts written for players. No filler, no features that do not exist.
+
+**Scope**: finish and polish what is there before adding more (section 7).
+
+Models that do not meet these rules yet: Mounted Catapult (Illager), Gyrodyne and Steam Engine (Villager), Gilded Tusker (Nether) have stretched textures; Piglin Doctor (Nether), Corpse Wagon and Acid Thrower (The Horde) have uneven pixel sizes. Skins, icons, flat weapons and buildings have not been checked against them.
+
 ## 1. Who is responsible for what
 - **Project owner (RulerVN2):** direction, design, balance, what goes into a release, answering bug reports.
 - **Nova Studio:** buildings, unit and weapon models, icons (see `CREDITS.md`). According to the artists, their models were refined with AI tools (2026-12-28).

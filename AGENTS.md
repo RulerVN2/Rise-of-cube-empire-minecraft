@@ -13,6 +13,13 @@ Project: Forge 1.20.1 mod "Rise of Cubic Empire" (mod id `aoe2`, shown as "RoN -
   - Units: Pillager, Vindicator (id `axeman`), Rocket Soldier, Musketeer (id `ashigaru`), War Bear, Nordic Troops, Mounted Catapult, Ravager.
 - If an id has to be mentioned: write "real name (ID `x`)", real name first. Say which faction it is; do not merge names of several factions.
 
+## No AI slop (owner's rule, 2026-12-28)
+Applies to every change; full list in `docs/QUALITY_BAR.md`, section 0.
+- Code: do no harm, find the cause before fixing, test before saying "done", say what was not checked.
+- Models and textures: a person's design; crisp pixels of one even size, no stretching, a UV and a texture that make sense, no faces sharing a plane; look at it before and after in the real game.
+- Words: honest credits and AI disclosure, no AI images on the mod page, no filler, nothing claimed without proof.
+- Finish and polish what exists before adding more.
+
 ## Design decisions in force
 - No Ages (minAge forced to 0), only gold + wood, no Heroes yet, ores are not converted by the Nether spread, the AI is still experimental.
 - `Balance.Stat.age` is only a tier label (Warcraft 3 style) and locks nothing. Units are locked by buildings: `TrainRecipe.requiredBuilding` / `needsBuilding`.

@@ -31,6 +31,7 @@ Alignment of the War Bear model, the Mounted Catapult cart + horse, the Airship 
 Approximations compared with the old mod: Light Packs charges the full price and then refunds 10% (not certain, see `adjustCost` / `getCost`); Vigor / Arcane Focus raise attack speed instead of shortening cooldowns; Gunpowder has no "more accurate" part yet; Extended Muster was dropped (RoN's Call to Arms already reaches 60 blocks); Multishot uses RoN's research.
 
 ## 5. Mandatory rules
+- No AI slop: follow `docs/QUALITY_BAR.md`, section 0, for every change (code, models, textures, texts).
 - Use only REAL IN-GAME NAMES in conversation, no internal ids; if an id is needed: "real name (ID `x`)". Always say which faction. Name table: `docs/BUILDING_NAMES.md`. Main names: Blacksmith / Forge Tent / Bone Pit (Villager / Illager / The Horde); Governor Center / Loot Market / Brew Station; War Workshop / Siege Camp / Blight Forge; Castle / Woodland Mansion / Stronghold. Vindicator (old id `axeman`; the Axeman was removed), Musketeer (id `ashigaru`), Knight (Villager, formerly Cavalry).
 - Do not change internal ids in a way that breaks old saves without the owner's consent.
 - Do not edit building schematics unless the owner clearly asks for it.

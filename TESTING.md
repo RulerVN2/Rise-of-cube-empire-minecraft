@@ -5349,3 +5349,6 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - New tool `tools/even_texels.py <name> <pixels per unit>`, for models that use a swatch palette. The model by Nova Studio is not kept in the repository as a .bbmodel, so the converted files are the only copy; converting it again needs this tool afterwards.
 - `CREDITS.md`: noted that the texture layout was redone with this tool.
 - Check in game: War Wagon close up and from the RTS camera, also with the awning folded (deployed as a War Camp and packed up again).
+
+## ron-core: the no-slop rules
+- New section 0 in `docs/QUALITY_BAR.md` with the owner's rules against careless AI work (code, models and textures, words, scope), a short version in `AGENTS.md` and a pointer in `docs/HANDOFF_RON_CORE.md`. Documents only, no code changed.
