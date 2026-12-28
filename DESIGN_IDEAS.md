@@ -62,190 +62,190 @@ Names (invented from Sanskrit roots, not verified): Tech 1 = **Gajaprahara** (ga
 
 Status: Champa is postponed to a later version (not in the first shared beta). Naval units / harbor also postponed (the free trade cog bonus needs them).
 
-## Elves (phe thứ 5, lấy cảm hứng Twilight Forest) — ý tưởng đã lưu 02/12/2026
-Trạng thái: chưa có phe. Mới có 2 đơn vị xem trước (Elf Warden, Elf Ranger, v601, chỉ trứng và Summon Card). Phe Nether làm trước Elves; Steampunk đã gạt đi.
+## Elves (fifth faction, inspired by Twilight Forest): idea saved 02/12/2026
+Status: no faction yet. Only 2 preview units exist (Elf Warden, Elf Ranger, v601, spawn egg and Summon Card only). The Nether faction comes before the Elves; Steampunk was dropped.
 
-Nguyên tắc: chỉ lấy cảm hứng chủ đề, không copy asset Twilight Forest (chưa xác minh được giấy phép). Dùng mob vanilla, skin có ghi công, hoặc tự vẽ.
+Principle: take only the theme as inspiration, copy no Twilight Forest assets (its licence has not been verified). Use vanilla mobs, credited skins, or draw our own.
 
-### Đơn vị đề xuất
-| Đơn vị | Khung / nguồn | Vai trò |
+### Proposed units
+| Unit | Frame / source | Role |
 |---|---|---|
-| Elf Gatherer | Villager, skin xanh lá tự vẽ | Dân lao động: chặt gỗ nhanh, đào vàng chậm |
-| Elf Warden | Khung humanoid + skin Wood Elf (đã có) | Bộ binh kiếm sắt |
-| Elf Ranger | Khung humanoid + skin Woodland Elf (đã có), cung vanilla | Cung thủ tầm xa |
-| Wolf Rider | Một thực thể Wolf kèm người cưỡi (giống Spider Jockey) | Kỵ binh nhanh |
-| Elf Cavalry | Horse có sẵn | Kỵ binh nặng |
-| Druid | Witch hoặc Evoker | Hồi máu |
-| Shadow Mage | Illusioner | Pháp sư tầm trung, gây choáng / làm chậm |
-| Treant | **Ưu tiên:** model Treant của Wandering Orc (MIT theo trang dự án, chuyển sang cube Java); dự phòng: Iron Golem phủ rêu hoặc model CC BY bake sang cube | Tank lớn nhất, chống công trình |
-| Spriggan | Model Spriggan của Wandering Orc (MIT theo trang dự án, có animation cast / dig) | Pháp sư / hỗ trợ thần rừng, thay hoặc bổ sung Shadow Mage / Druid |
-| Sprite Scout | Allay hoặc Bee | Trinh sát bay, máu thấp |
+| Elf Gatherer | Villager, own green skin | Worker: chops wood fast, mines gold slowly |
+| Elf Warden | Humanoid frame + Wood Elf skin (done) | Iron sword infantry |
+| Elf Ranger | Humanoid frame + Woodland Elf skin (done), vanilla bow | Ranged archer |
+| Wolf Rider | One Wolf entity with a rider (like a Spider Jockey) | Fast cavalry |
+| Elf Cavalry | Existing horse | Heavy cavalry |
+| Druid | Witch or Evoker | Healing |
+| Shadow Mage | Illusioner | Mid-range caster, stuns / slows |
+| Treant | **Preferred:** the Treant model of Wandering Orc (MIT according to the project page, converted to Java cubes); fallback: moss-covered Iron Golem or a CC BY model baked to cubes | Biggest tank, anti-building |
+| Spriggan | Spriggan model of Wandering Orc (MIT according to the project page, has cast / dig animations) | Forest spirit caster / support, replaces or adds to Shadow Mage / Druid |
+| Sprite Scout | Allay or Bee | Flying scout, low health |
 
-### Công trình đề xuất
-Town Center (nhà trên cây: oak, cherry, azalea), Grove Barracks, Archery Glade (cung thủ + Wolf Rider + Cavalry, không có Stable), Druid Grove (Druid, Shadow Mage, nghiên cứu), Ent Nest (Treant), Lumber Camp, Gold Mine, Living Watchtower (tháp gộp 1 ô). Không tường, không cổng.
+### Proposed buildings
+Town Center (tree house: oak, cherry, azalea), Grove Barracks, Archery Glade (archers + Wolf Rider + Cavalry, no Stable), Druid Grove (Druid, Shadow Mage, research), Ent Nest (Treant), Lumber Camp, Gold Mine, Living Watchtower (one-tile combined tower). No walls, no gates.
 
-### Cơ chế riêng
-- Rừng ban phước: hồi máu chậm khi đứng gần cây / lá (đọc khối trong game).
-- Ẩn mình: Ranger trong lá khó bị phát hiện hơn (chưa chắc khả thi với AI hiện tại, cần xem code).
-- Kinh tế vẫn Gỗ + Vàng.
+### Own mechanics
+- Forest blessing: slow healing near trees / leaves (read the blocks in game).
+- Stealth: Rangers in leaves are harder to spot (not sure it is feasible with the current AI, the code must be checked).
+- The economy is still Wood + Gold.
 
-### Nghiên cứu gợi ý
+### Suggested research
 Elven Longbow, Forest Armor, Wolf Bond, Rite of Thorns (Treant), Sprite Swarm.
 
-### Nguồn và ghi công (đã dùng / ứng viên)
-- Dùng rồi (CREDITS.md): Rich's Races: Wood Elves (richcareylol, GPLv3 theo trang CurseForge; texture chỉnh từ skin của tunatotumble và leawyantha); Woodland Elf của Braintous (Planet Minecraft). Tác giả mod nhờ gửi link khi phát hành.
-- Chưa dùng: skin Woodland Elf thứ hai (link woodland-elf-2137287, tác giả The_Villager theo lời người dùng); 6 texture tai (`*_ears_texture.png`, cần viết lại lớp tai bằng code của mình); texture Elven Bow.
-- Ứng viên model CC BY 4.0 trên Sketchfab (cần ghi công nếu dùng): Treeman (DJMaesen), Ancient Forest Golem (LBruene), Dryad Guardian (Skodvirr), Some Minecraft creatures (VoxelBear), Low Poly Forest Druid (Roflan).
-- Đã loại: Friends & Foes (CC BY-NC-ND), Simple Wooden Armor (ARR), Alfheim (1.7.10), Elder Origins (ARR), Forest Defender / Archer / Elf Minecraft Girl / Blockbench Dryad (không rõ giấy phép hoặc hàng bán).
+### Sources and credits (used / candidates)
+- Already used (CREDITS.md): Rich's Races: Wood Elves (richcareylol, GPLv3 according to the CurseForge page; texture edited from skins by tunatotumble and leawyantha); Woodland Elf by Braintous (Planet Minecraft). The mod author asks to be sent a link on release.
+- Not used yet: the second Woodland Elf skin (link woodland-elf-2137287, author The_Villager according to the user); 6 ear textures (`*_ears_texture.png`, the ear layer would have to be rewritten with our own code); the Elven Bow texture.
+- Candidate CC BY 4.0 models on Sketchfab (credit needed if used): Treeman (DJMaesen), Ancient Forest Golem (LBruene), Dryad Guardian (Skodvirr), Some Minecraft creatures (VoxelBear), Low Poly Forest Druid (Roflan).
+- Rejected: Friends & Foes (CC BY-NC-ND), Simple Wooden Armor (ARR), Alfheim (1.7.10), Elder Origins (ARR), Forest Defender / Archer / Elf Minecraft Girl / Blockbench Dryad (licence unclear or paid).
 
-### Việc còn mở
-- Viết lại lớp tai nhọn cho Elf (cube nhỏ ở đầu).
-- Treant và Spriggan: dùng model Wandering Orc (xem mục riêng bên dưới, chỉ khi lấy đúng dòng bản quyền MIT của tác giả); phương án dự phòng là Iron Golem phủ rêu hoặc bake model CC BY.
-- Quyết định cơ chế Ẩn mình và Rừng ban phước có làm không.
-- Elf Gatherer cần skin tự vẽ trên khung Villager.
-- Chốt tên và bố cục công trình Elves, rồi mới đặt hàng bản vẽ.
+### Open items
+- Rewrite the pointed-ear layer for the Elves (small cubes on the head).
+- Treant and Spriggan: use the Wandering Orc models (see the section below, only with the author's correct MIT copyright line); fallback is a moss-covered Iron Golem or a baked CC BY model.
+- Decide whether to do Stealth and Forest blessing.
+- The Elf Gatherer needs its own skin on the Villager frame.
+- Fix the names and list of Elf buildings before ordering drawings.
 
-## Orc (phe về sau) — ý tưởng đã lưu 02/12/2026
-Trạng thái: chỉ là ý tưởng, chưa làm. Người dùng gửi gói "Orc Pack Models" (công khai trên 9Minecraft). Chưa chép gì từ gói này vào repo.
+## Orc (a later faction): idea saved 02/12/2026
+Status: idea only, not made. The user sent the "Orc Pack Models" package (publicly posted on 9Minecraft). Nothing from it has been copied into the repo.
 
-### Trong gói có gì
-- 7 model Blockbench (.bbmodel, toàn cube nên hợp phong cách Minecraft, có animation): orc_minion (63 cube, 5 anim), orc_warrior (115 cube, 8 anim), orc_archer (130 cube, 4 anim, kèm crossbow), orc_shield (2 cube), orc_giant (117 cube, 9 anim), orc_king (259 cube, 12 anim), orc_boar (80 cube, 3 anim, thú cưỡi cho Orc King).
-- Texture lớn: warrior, giant, king, boar 256x256; minion 128x128; archer 64x64 (dùng chung texture warrior và crossbow).
-- Định dạng dành cho server Spigot: ModelEngine + MythicMobs + MCPets (file .yml và resourcepack `modelengine`). Không phải mod Forge, nên không dùng thẳng được; muốn dùng phải mở .bbmodel trong Blockbench rồi xuất sang model Java của Forge và tự viết animation / renderer (như AoeUnitRenderer hiện có).
-- Tên tác giả trong file MythicMobs: "samus2002". Có thêm dòng "User: Twillight_L1" (nhiều khả năng là dấu của người tải).
+### What is in the package
+- 7 Blockbench models (.bbmodel, all cubes so they fit the Minecraft style, with animations): orc_minion (63 cubes, 5 anims), orc_warrior (115 cubes, 8 anims), orc_archer (130 cubes, 4 anims, with crossbow), orc_shield (2 cubes), orc_giant (117 cubes, 9 anims), orc_king (259 cubes, 12 anims), orc_boar (80 cubes, 3 anims, mount of the Orc King).
+- Large textures: warrior, giant, king, boar 256x256; minion 128x128; archer 64x64 (shares the warrior and crossbow textures).
+- Made for Spigot servers: ModelEngine + MythicMobs + MCPets (.yml files and a `modelengine` resource pack). Not a Forge mod, so it cannot be used directly; using it would mean opening the .bbmodel in Blockbench, exporting to a Forge Java model and writing the animations / renderer ourselves (like the existing AoeUnitRenderer).
+- Author name in the MythicMobs files: "samus2002". There is also a line "User: Twillight_L1" (most likely the downloader's mark).
 
-### Giấy phép: gói này là hàng bán, KHÔNG dùng (cập nhật 02/12/2026)
-- Nguồn gốc tìm được: https://mcmodels.net/model/orc-pack , cửa hàng "SamusDev", giá 34,99 USD, không có bản miễn phí. Nội dung khớp gói người dùng gửi (Minion, Warrior, Archer, Giant, King, Boar, kèm resource pack và âm thanh).
-- Trang bán không nêu điều khoản dùng lại hay phát hành lại. Bản trên 9Minecraft là bản đăng lại (không phải kênh chính thức của tác giả), nên không đủ làm cơ sở xin phép.
-- Kết luận: không đưa model, texture hay âm thanh của gói này vào mod. Muốn dùng phải mua hoặc xin phép bằng văn bản từ SamusDev (mod này GPL-3.0 và có thể công khai nên phải hỏi rõ điều khoản).
-- Hướng thay thế cho phe Orc: tự vẽ trên khung vanilla (Vindicator, Piglin, Iron Golem phủ da xanh, Ravager làm thú cưỡi) hoặc tìm model CC BY.
+### Licence: the package is a paid product, do NOT use (updated 02/12/2026)
+- Source found: https://mcmodels.net/model/orc-pack , the "SamusDev" shop, USD 34.99, no free version. The content matches the package the user sent (Minion, Warrior, Archer, Giant, King, Boar, with resource pack and sounds).
+- The shop page states no terms for reuse or redistribution. The 9Minecraft copy is a repost (not an official channel of the author), so it gives no basis for permission.
+- Conclusion: no model, texture or sound of this package goes into the mod. Using it would require buying it or written permission from SamusDev (this mod is GPL-3.0 and may be public, so the terms must be asked explicitly).
+- Alternative for an Orc faction: draw on vanilla frames (Vindicator, Piglin, Iron Golem with green skin, Ravager as mount) or find CC BY models.
 
-### Gợi ý ánh xạ (chỉ khi có giấy phép hợp lệ)
-Minion = tier 1, Warrior = bộ binh, Archer = cung / nỏ thủ, Shield = vật phẩm khiên, Giant = tank, Boar = kỵ binh, King = đơn vị hero / cuối cùng. Cần cân nhắc: model lớn nên đặt hitbox và tỉ lệ cho đơn vị cho hợp.
+### Suggested mapping (only with a valid licence)
+Minion = tier 1, Warrior = infantry, Archer = bow / crossbow, Shield = shield item, Giant = tank, Boar = cavalry, King = hero / final unit. Note: the models are big, so set the unit's hitbox and scale to match.
 
-### Elves: ứng viên Treant và Spriggan từ mod Wandering Orc — ý tưởng đã lưu 02/12/2026
-Hai mob "cây" của mod Wandering Orc có thể làm đơn vị Elves: **Treant** (tank lớn, hợp thay phương án Iron Golem phủ rêu) và **Spriggan** (pháp sư / hỗ trợ kiểu thần rừng, có đòn cast và đào xuống đất). Chưa chép gì vào repo.
+### Elves: Treant and Spriggan candidates from the Wandering Orc mod: idea saved 02/12/2026
+Two "tree" mobs of the Wandering Orc mod could be Elf units: **Treant** (big tank, a good replacement for the moss Iron Golem plan) and **Spriggan** (forest spirit caster / support, with a cast attack and digging into the ground). Nothing has been copied into the repo.
 
-Dữ liệu đọc từ `wandering_orc-1.2.7-1.20.1.jar` (người dùng gửi):
-- Treant: 25 cube, 10 bone, animation: walk, idle, attack, attack2, planting. Texture `treant.png` 128x128. Có thêm khối `treant_sapling`, `treant_essence_dirt`, vật phẩm `treant_essence`, tiếng `treant_ambience` x3.
-- Spriggan: 23 cube, 16 bone, animation: idle, walk, walk_back, cast, cast_go_transition, cast_end_transition, attack, attack2, dig. Texture `spriggan.png` 128x128, kèm projectile và glowmask.
-- Định dạng GeckoLib (`.geo.json` + `.animation.json`), nên cần chuyển sang model cube Java và viết lại animation, hoặc thêm GeckoLib vào mod.
+Data read from `wandering_orc-1.2.7-1.20.1.jar` (sent by the user):
+- Treant: 25 cubes, 10 bones, animations: walk, idle, attack, attack2, planting. Texture `treant.png` 128x128. Also the blocks `treant_sapling`, `treant_essence_dirt`, the item `treant_essence`, the sound `treant_ambience` x3.
+- Spriggan: 23 cubes, 16 bones, animations: idle, walk, walk_back, cast, cast_go_transition, cast_end_transition, attack, attack2, dig. Texture `spriggan.png` 128x128, with projectile and glowmask.
+- GeckoLib format (`.geo.json` + `.animation.json`), so it must be converted to Java cube models with rewritten animations, or GeckoLib added to the mod.
 
-**Giấy phép: chưa rõ, đang mâu thuẫn, KHÔNG dùng khi chưa xác nhận**
-- Trang CurseForge file 1.2.0 ghi MIT (1.20.1, Forge và Fabric).
-- Nhưng `fabric.mod.json` của chính jar 1.2.7 ghi `"license": "ARR"` (All Rights Reserved), tác giả "Malfu!". Có thể mod đã đổi giấy phép ở bản sau, hoặc trang CurseForge ghi khác với tệp. Jar 1.2.7 này là bản Fabric, phụ thuộc fabric-api, geckolib >= 4.4 và azurelib armor >= 2.0.14.
-- Việc cần làm: hỏi tác giả Malfu! (hoặc đọc trang chính thức của 1.2.7) xem điều khoản hiện tại. Nếu ARR thì không dùng. Nếu MIT cho cả bản 1.2.7 thì ghi công vào CREDITS.md.
-- Cập nhật 02/12/2026: đã kiểm thêm jar 1.2.1 và gửi lại 1.2.7 (cùng mã băm với bản trước): cả hai đều là bản Fabric (chỉ có `fabric.mod.json`, không có `mods.toml`) và đều ghi `"license": "ARR"`. Chưa có bản Forge nào để đối chiếu. Mục `contact` trong jar còn là giá trị mẫu của Fabric (fabricmc.net, fabric-example-mod), nên metadata có thể chưa được tác giả chỉnh kỹ. Kết luận: giữ nguyên, chưa dùng asset cho đến khi tác giả Malfu! xác nhận.
-- Cập nhật 02/12/2026 (ảnh chụp trang dự án CurseForge do người dùng gửi): ô Details của dự án Wandering Orc (Project ID 1204701) ghi **License: MIT License**, Mod Loaders: Fabric và Forge, Game Version 1.20.1; danh sách file (1.2.0 đến 1.2.7) đều gắn nhãn Forge +1. Người dùng chốt lấy trang dự án làm căn cứ. Vì vậy Treant và Spriggan **khả thi** về giấy phép: coi là MIT theo khai báo chính thức trên trang tải, dù `fabric.mod.json` trong jar ghi "ARR" (jar bản 1.2.1 và 1.2.7 chỉ có mã Fabric, không có `mods.toml`; nhiều khả năng là giá trị mẫu chưa chỉnh).
-- Khi dùng thật: ghi Wandering Orc (Malfu!, MIT, https://www.curseforge.com/minecraft/mc-mods/wandering-orc) vào CREDITS.md, kèm toàn văn giấy phép MIT và dòng bản quyền của tác giả (cần lấy từ trang giấy phép của dự án trước khi đưa vào repo). Rủi ro còn lại: mâu thuẫn giữa trang và jar, nên cân nhắc nhắn tác giả một lời xác nhận khi phát hành.
-- Cách làm đề xuất: chỉ lấy texture và `*.geo.json`, chuyển sang model cube Java của Forge và tự viết animation (không thêm GeckoLib / AzurLib vào mod).
+**Licence: unclear and contradictory, do NOT use until confirmed**
+- The CurseForge page of file 1.2.0 says MIT (1.20.1, Forge and Fabric).
+- But `fabric.mod.json` of the 1.2.7 jar itself says `"license": "ARR"` (All Rights Reserved), author "Malfu!". The mod may have changed licence in a later version, or the CurseForge page differs from the file. This 1.2.7 jar is the Fabric version and depends on fabric-api, geckolib >= 4.4 and azurelib armor >= 2.0.14.
+- To do: ask the author Malfu! (or read the official page for 1.2.7) for the current terms. If ARR, do not use. If MIT also for 1.2.7, credit it in CREDITS.md.
+- Update 02/12/2026: the 1.2.1 jar was checked too and 1.2.7 was sent again (same hash as before): both are Fabric builds (only `fabric.mod.json`, no `mods.toml`) and both say `"license": "ARR"`. There is no Forge build to compare. The `contact` entry in the jar still holds Fabric's template values (fabricmc.net, fabric-example-mod), so the metadata may not have been edited carefully by the author. Conclusion: unchanged, no assets used until Malfu! confirms.
+- Update 02/12/2026 (screenshot of the CurseForge project page sent by the user): the Details box of the Wandering Orc project (Project ID 1204701) says **License: MIT License**, Mod Loaders: Fabric and Forge, Game Version 1.20.1; the file list (1.2.0 to 1.2.7) is all tagged Forge +1. The user decided to take the project page as the basis. So Treant and Spriggan are **feasible** licence-wise: treated as MIT per the official declaration on the download page, although `fabric.mod.json` in the jar says "ARR" (the 1.2.1 and 1.2.7 jars contain Fabric code only, without `mods.toml`; most likely an unedited template value).
+- When actually used: add Wandering Orc (Malfu!, MIT, https://www.curseforge.com/minecraft/mc-mods/wandering-orc) to CREDITS.md, with the full MIT licence text and the author's copyright line (to be taken from the project's licence page before it goes into the repo). Remaining risk: the page and the jar disagree, so consider messaging the author for confirmation on release.
+- Suggested way: take only the textures and `*.geo.json`, convert to Forge Java cube models and write the animations ourselves (do not add GeckoLib / AzureLib to the mod).
 
-## Chiến lược nội dung cho phe mới (người dùng chốt 02/12/2026)
-Cách làm về sau: **phối hợp** tài nguyên miễn phí có giấy phép rõ (vanilla, mod mở, Sketchfab CC BY) cho phần có thể, rồi **thuê người giá rẻ** làm phần còn thiếu (thường là model, skin riêng, bản vẽ công trình). Không tự vẽ bằng AI (kết quả không đẹp, đã thử), không dùng gói trả phí lấy lại từ trang đăng lại.
+## Content strategy for new factions (decided by the user 02/12/2026)
+From now on: **combine** free resources with a clear licence (vanilla, open mods, Sketchfab CC BY) where possible, then **hire cheaply** for what is missing (usually models, special skins, building drawings). Do not draw with AI (the results were not good, already tried), do not use paid packs taken from repost sites.
 
-Quy ước kiểm tra trước khi dùng bất kỳ tài nguyên nào: (1) đọc giấy phép ở trang gốc, không tin trang đăng lại; (2) nếu jar và trang ghi khác nhau thì ghi cả hai và hỏi tác giả khi phát hành; (3) ghi công trong CREDITS.md; (4) chỉ lấy texture / model, không lấy mã của mod khác.
+Checks before using any resource: (1) read the licence on the original page, do not trust reposts; (2) if the jar and the page disagree, record both and ask the author on release; (3) credit in CREDITS.md; (4) take only textures / models, never another mod's code.
 
-### Elves: đã có và còn thiếu
-| Hạng mục | Đã có (free) | Còn thiếu (cần thuê hoặc tìm) |
+### Elves: what exists and what is missing
+| Item | Available (free) | Missing (to commission or find) |
 |---|---|---|
-| Người (Warden, Ranger) | 6 skin Wood Elf (mod Rich's Races) + skin Woodland Elf (Braintous) | Tai nhọn (viết lại bằng code), Druid, Shadow Mage, Gatherer (skin trên khung Villager) |
-| Hộ vệ lớn | Treant, Spriggan (Wandering Orc, MIT theo trang dự án) | Chuyển model GeckoLib sang cube Java (việc của mod, không phải thuê) |
-| Kỵ binh, bay | Vanilla (Wolf, Horse, Allay, Bee) | Skin người cưỡi riêng cho Wolf Rider |
-| Công trình | Chưa có | Bản vẽ công trình Elves (nhà cây): Town Center, House, Barracks, Archery Glade, Druid Grove, Ent Nest, trại, tháp |
-| Âm thanh, icon | Vanilla | Icon nghiên cứu riêng nếu cần |
+| People (Warden, Ranger) | 6 Wood Elf skins (Rich's Races) + Woodland Elf skin (Braintous) | Pointed ears (rewrite in code), Druid, Shadow Mage, Gatherer (skin on Villager frame) |
+| Big guard | Treant, Spriggan (Wandering Orc, MIT per the project page) | Convert the GeckoLib model to Java cubes (our work, no commission) |
+| Cavalry, flying | Vanilla (Wolf, Horse, Allay, Bee) | A rider skin for the Wolf Rider |
+| Buildings | None | Elf building drawings (tree houses): Town Center, House, Barracks, Archery Glade, Druid Grove, Ent Nest, camps, tower |
+| Sounds, icons | Vanilla | Own research icons if needed |
 
-### Ghi nhận cho các phe sau
-- Nether: roster đã ghi (Piglin, Hoglin, Blaze, Strider...), phần lớn dùng khung vanilla; chưa tìm tài nguyên ngoài.
-- Orc: gói Orc Pack của SamusDev là hàng bán, không dùng. Cần tìm model/skin free hoặc thuê.
+### Noted for later factions
+- Nether: roster recorded (Piglin, Hoglin, Blaze, Strider...), mostly on vanilla frames; no outside resources searched yet.
+- Orc: SamusDev's Orc Pack is a paid product, not used. Free models/skins must be found or commissioned.
 
-## Pháo cổ cho Human (Cannon / Bombard) — ý tưởng đã lưu 02/12/2026
-Người dùng gửi `Minecraft - Old Cannon.zip` (chưa rõ tác giả; không kèm giấy phép trong gói). Trước đó đã gửi link Sketchfab "Minecraft - Wagon Cannon (Free)" của Mr.Chilly (tải qua Mega, không ghi giấy phép). Chưa chép gì vào repo.
-- Nội dung gói: model Blockbench kiểu Minecraft, 98 cube, 1 animation, texture 128x128, kích thước khoảng 21 x 22 x 44 px (≈ 1,3 x 1,4 x 2,75 khối), có bản OBJ/FBX và ảnh minh hoạ. Ngoại hình: nòng sắt xám, thân gỗ, bánh xe vàng, có ngòi nổ trên cùng. Hợp vai Cannon (`bombard_cannon`) của Human.
-- Cập nhật 02/12/2026: người dùng xác nhận tên file "Old Cannon" chỉ là tên đặt trong gói; đây chính là model "Minecraft - Wagon Cannon (Free)" của **Mr.Chilly** (Sketchfab, tải miễn phí qua Mega). Trang Sketchfab không ghi giấy phép và không có nhãn NoAI. Chưa rõ điều khoản dùng trong mod công khai: nên nhắn Mr.Chilly (Discord ghi trên trang) xin xác nhận một câu, rồi ghi công vào CREDITS.md.
-- Kỹ thuật khi dùng: chuyển model sang model Java của Forge (vẽ bằng renderer riêng như `SiegeRenderer`); animation duy nhất có thể là hiệu ứng bắn, cần xem lại bằng Blockbench.
+## Old cannon for Human (Cannon / Bombard): idea saved 02/12/2026
+The user sent `Minecraft - Old Cannon.zip` (author unknown at first; no licence in the package). Before that a Sketchfab link "Minecraft - Wagon Cannon (Free)" by Mr.Chilly (downloaded through Mega, no licence stated). Nothing has been copied into the repo.
+- Contents: a Minecraft-style Blockbench model, 98 cubes, 1 animation, texture 128x128, about 21 x 22 x 44 px (≈ 1.3 x 1.4 x 2.75 blocks), with OBJ/FBX versions and a preview picture. Looks: grey iron barrel, wooden body, golden wheels, fuse on top. Fits the role of the Human Cannon (`bombard_cannon`).
+- Update 02/12/2026: the user confirmed that "Old Cannon" is only the name inside the package; this is the "Minecraft - Wagon Cannon (Free)" model by **Mr.Chilly** (Sketchfab, free download via Mega). The Sketchfab page states no licence and has no NoAI tag. The terms for use in a public mod are unclear: message Mr.Chilly (Discord on the page) for a one-line confirmation, then credit in CREDITS.md.
+- Technical: convert the model to a Forge Java model (drawn by its own renderer like `SiegeRenderer`); the only animation is probably the firing effect, to be checked in Blockbench.
 
-## Steam Engine (Human, Siege Workshop) - ý tưởng, chưa làm
-- Lấy cảm hứng từ Siege Engine của Human Warcraft 3 (Human của mod một phần lấy từ WC3 nên steam không lạc tông). Tên đơn vị đề xuất `steam_engine`.
-- Vai trò: xe công thành hạng nặng, rất trâu, đánh mạnh vào công trình, yếu vào lính (cần hộ tống). Gợi ý: ~190 vàng, 60 gỗ, dân số 4, Age 3, Siege Workshop, chỉ Human. Số liệu cần cân bằng sau. Mở rộng: bắn trúng đơn vị bay (kiểu Barrage) khi có đơn vị bay.
-- Model: "Steam Tank" trên Sketchfab, https://sketchfab.com/3d-models/steam-tank-14d0c0df2d4e49dabca8d62a5f1831ce . Người dùng nói đã lọc CC BY và không có nhãn NoAI (Claude chưa đọc được trang, chưa xác nhận tác giả/số tam giác). Cần dựng lại bằng cube (không import trực tiếp), đi qua SiegeModels như Wagon Cannon.
-- Việc còn lại: người dùng gửi file model (glTF/OBJ/FBX) + ảnh nhiều góc + tên tác giả; sau đó làm một lượt như Wolf (UnitType, Balance, TrainRecipe, lang, spawn egg, card, giọng nói, model, CREDITS.md).
-- NHẮC người dùng: cần gửi file model Steam Tank và tác giả.
+## Steam Engine (Human, Siege Workshop): idea, not made
+- Inspired by the Siege Engine of the Warcraft 3 Humans (the mod's Human partly comes from WC3, so steam does not clash). Proposed unit name `steam_engine`.
+- Role: heavy siege vehicle, very tough, strong against buildings, weak against troops (needs escort). Suggestion: ~190 gold, 60 wood, population 4, Age 3, Siege Workshop, Human only. Numbers to be balanced later. Extension: can hit flying units (like Barrage) once flyers exist.
+- Model: "Steam Tank" on Sketchfab, https://sketchfab.com/3d-models/steam-tank-14d0c0df2d4e49dabca8d62a5f1831ce . The user says they filtered for CC BY without a NoAI tag (Claude could not read the page; author and triangle count not confirmed). Must be rebuilt from cubes (no direct import), through SiegeModels like the Wagon Cannon.
+- Remaining: the user sends the model file (glTF/OBJ/FBX) + pictures from several angles + author name; then one pass like the Wolf (UnitType, Balance, TrainRecipe, lang, spawn egg, card, voice, model, CREDITS.md).
+- REMIND the user: the Steam Tank model file and author are needed.
 
-## Nether (Piglin) - công trình và cơ chế mở rộng Nether (ý tưởng, chưa làm)
-- Người dùng quyết: với Nether sẽ nới khung `Building` cho vừa công trình (không thu nhỏ công trình, vì thu nhỏ theo tỉ lệ làm mất chi tiết), và muốn áp dụng cơ chế mở rộng Nether trên overworld như phe Piglin của Reign of Nether (RoN).
-- Cơ chế RoN (đọc từ mã nguồn dev trong máy; chỉ lấy ý tưởng, tự viết lại): công trình trung tâm (CentralPortal) tạo một `NetherZone` tâm dưới chân, bán kính khởi đầu 6, tối đa 30; vùng lan dần và đổi khối overworld sang khối Nether (bảng ánh xạ `NetherBlocks`: cỏ -> nylium, đá -> netherrack ...), có chế độ co lại (restoring) khi công trình mất. Công trình Piglin khác chỉ được xây khi phần lớn ô bên dưới đã là khối Nether (`isOnNetherBlocks`, ngưỡng MIN_NETHER_BLOCKS_PERCENT), trừ Portal cơ bản/Pocket và CentralPortal. Có gamerule bật tắt chuyển đổi.
-- Công trình ứng viên (file .litematic người dùng gửi 02/12): Nether Fantasy Hoglin Stable (SussyFalcon, 18x10x19, crimson) -> Stable cho Hoglin Cavalry; Nether Fantasy House (SussyFalcon, 13x13x9, có 143 bedrock nền cần bỏ) -> House / Barracks; Nether Torch Decoration (jjeroen, 11x15x11) và Nether Geode Portal (Miah5, 19x15x9) -> trang trí hoặc công trình đặc biệt; Decorative Nether Portal (nikos) và Warped Village #1 (WitchMorgana00) không hợp (vật liệu overworld).
-- Việc còn lại: cần công cụ đọc .litematic (import_schem.py hiện chỉ đọc .schem Sponge v2); xác nhận nguồn đăng và giấy phép từng bản trước khi dùng, ghi tác giả vào CREDITS.md; nới khung Building cho Nether; Civ Nether; NetherZone và bảng khối; đơn vị Nether (Piglin, Piglin Brute, Hoglin, Wither Skeleton, Blaze, Strider, Magma Cube, Ghast; Hoglin Cavalry); không quân Nether (Blaze / Ghast) dùng cơ chế không quân của v606.
-- Quyết định (02/12): Nether Torch Decoration (jjeroen, 11x15x11, nether brick + lửa) sẽ là công trình huấn luyện Blaze của phe Nether (RoN có công trình tương tự là Flame Sanctuary; tên trong mod đề xuất tự đặt, ví dụ "Flame Spire"). Blaze là lính bay nên dùng cơ chế không quân của v606 (lơ lửng, chỉ lính tầm xa đánh được; Blaze bắn cầu lửa nên tự nhiên là đơn vị tầm xa). Khung Building cần nới (cao 15+). Cần xác nhận giấy phép bản của jjeroen trước khi dùng.
+## Nether (Piglin): buildings and the Nether spread mechanic (idea, not made)
+- The user's decision: for Nether, widen the `Building` frame to fit the buildings (do not shrink buildings, scaling down loses detail), and apply the Nether spread on the overworld like the Piglin faction of Reign of Nether (RoN).
+- RoN's mechanic (read from the dev source on the machine; take the idea only and write it ourselves): the central building (CentralPortal) creates a `NetherZone` centred under it, starting radius 6, maximum 30; the zone spreads gradually and turns overworld blocks into Nether blocks (mapping table `NetherBlocks`: grass -> nylium, stone -> netherrack ...), with a restoring mode when the building is lost. Other Piglin buildings can only be built when most tiles below are already Nether blocks (`isOnNetherBlocks`, threshold MIN_NETHER_BLOCKS_PERCENT), except the basic/Pocket Portal and CentralPortal. A gamerule turns the conversion on and off.
+- Candidate buildings (.litematic files sent by the user on 02/12): Nether Fantasy Hoglin Stable (SussyFalcon, 18x10x19, crimson) -> Stable for Hoglin Cavalry; Nether Fantasy House (SussyFalcon, 13x13x9, 143 bedrock base blocks to remove) -> House / Barracks; Nether Torch Decoration (jjeroen, 11x15x11) and Nether Geode Portal (Miah5, 19x15x9) -> decoration or special building; Decorative Nether Portal (nikos) and Warped Village #1 (WitchMorgana00) do not fit (overworld materials).
+- Remaining: a .litematic reader is needed (import_schem.py only reads .schem Sponge v2); confirm the source and licence of each file before use and credit the author in CREDITS.md; widen the Building frame for Nether; Civ Nether; NetherZone and block table; Nether units (Piglin, Piglin Brute, Hoglin, Wither Skeleton, Blaze, Strider, Magma Cube, Ghast; Hoglin Cavalry); Nether air units (Blaze / Ghast) use the air mechanics of v606.
+- Decision (02/12): Nether Torch Decoration (jjeroen, 11x15x11, nether brick + fire) becomes the Blaze training building of Nether (RoN has a similar Flame Sanctuary; own proposed name in the mod, for example "Flame Spire"). The Blaze flies, so it uses the v606 air mechanics (hovers, only ranged units can hit it; it shoots fireballs, so it is naturally ranged). The Building frame must be widened (15+ tall). The licence of jjeroen's file must be confirmed first.
 
-## Nether - bản sắc và cân bằng (ý tưởng đã chốt hướng, chưa làm)
-- Lối chơi: phòng thủ theo lãnh thổ, đẩy chậm về phía địch (như Piglin trong RoN, tương tự "creep"): công trình chỉ xây được trên khối Nether nên muốn tiến phải mở rộng vùng Nether trước (Portal / công trình mở rộng vùng); vùng co lại khi công trình mở rộng mất.
-- Đề xuất cân bằng (chưa thử, cần mô phỏng / chơi thử): mạnh hơn trong vùng Nether của mình (hồi máu, máu cao hơn, công trình phòng thủ rẻ hơn), yếu hơn khi ra ngoài; công trình to, chắc, xây chậm; tấn công chủ yếu bằng không quân (Blaze, Ghast) và công thành, quân mặt đất giữ đường.
-- Công trình to hơn khi nới khung: giữ tổng thời gian xây gần như không đổi bằng cách giảm layerTicks theo tỉ lệ lớp (như Witch Hut / Crypt / Swamp Nest); giá chỉ tăng khoảng 20-40% (không tăng tuyến tính theo thể tích); máu tăng theo kích thước; vùng huấn luyện / tập kết tính từ khung mới; ít công trình loại to (Stable, Barracks, Town Center).
-- Phân biệt với phe khác: Human cân bằng nhiều đường; Nomad cơ động quấy rối; Horde đông, rẻ, tấn công bầy; Nether ít nhưng chắc, tiến theo lãnh thổ.
-- Rủi ro: người chơi bị động kéo dài trận (cần lý do bắt buộc phải tiến lên, ví dụ tài nguyên chỉ có ngoài vùng); công trình mở rộng vùng sẽ là mục tiêu số một nên phải đủ chắc; Nether thiệt nếu không có bù trừ cho xây chậm.
-- Portal nhỏ làm điểm nộp tài nguyên + mở vùng Nether (02/12): "Dark Nether Portal" của Legogdo (9Minecraft, .litematic, 5x7x8, 88 khối: nether brick + 10 obsidian + 6 nether_portal) sẽ là Portal cơ bản của Nether: công trình đầu tiên, rẻ, xây nhanh, vừa mở rộng vùng Nether vừa là điểm nộp tài nguyên. Kỹ thuật: mod chọn điểm nộp bằng `AreaKind.accepts(ResourceType)` + `AreaRegistry.nearestDrop`, nên chỉ cần thêm một AreaKind mới cho Nether khai báo nhận gỗ và vàng (chưa chốt gộp một loại hay tách hai như Lumber / Mining Camp; phe chỉ có gỗ + vàng nên gộp một loại là đơn giản nhất). Khi nhập phải thay 6 ô `nether_portal` bằng khối trang trí khác (khối portal thật có thể kích hoạt cơ chế vanilla). Portal chỉ nộp được ở khối Nether; muốn khai thác ngoài vùng phải mở vùng trước. Thêm tên công trình vào tools/import_litematic.py, ghi Legogdo vào CREDITS.md khi nhập.
-- Ba loại Portal chung khung / chung cổng (02/12): cổng giữa giữ nguyên, chỉ khác trang trí bên ngoài và chức năng: Portal cơ bản (điểm nộp tài nguyên + mở vùng Nether), Portal trang trí XANH = tăng chỗ ở (thay House), Portal trang trí ĐỎ = trại lính (thay Barracks, huấn luyện bộ binh). Mỗi loại xây riêng từ đầu (không nâng cấp tại chỗ, vì mod chưa có cơ chế đổi mẫu khối của công trình đã xây). Cách làm: ba công trình cùng kích thước khung, mỗi cái có AreaKind riêng và mẫu khối riêng (`<id>_nether.json`). Gợi ý vật liệu cho dễ nhìn trong camera RTS: xanh = warped (warped planks / nylium, soul lantern, đèn xanh), đỏ = crimson (crimson planks / nether wart block, lửa, cờ đỏ). Art: chỉnh từ bản Dark Nether Portal của Legogdo (thêm tường, đèn, mái), hoặc giao thợ nếu muốn đẹp hơn. Kiểm tra ô lõi trống + blue_wool khi nhập. Nether House (SussyFalcon) có thể dành cho công trình khác (không còn là House / Barracks).
-- Nether House (SussyFalcon, 13x13x9, crimson + blackstone + basalt, soul lantern) = công trình nghiên cứu công nghệ của Nether (02/12), vai như University / Blacksmith của phe khác. Kỹ thuật: công nghệ của mod gắn theo `AreaKind` (xem `Techs.mil(AreaKind.X, ...)`), nên chỉ cần một AreaKind mới cho Nether và khai báo các công nghệ vào đó. Lõi bản nháp đang bị khối chiếm: phải mở lối / dọn ô (6,0,4) trước khi đặt blue_wool. Tên công nghệ cần quyết sau (bản sắc: lãnh thổ / phòng thủ / hỏa).
+## Nether: identity and balance (direction agreed, not made)
+- Play style: territorial defence, slow push towards the enemy (like the Piglins in RoN, similar to "creep"): buildings can only be placed on Nether blocks, so advancing means widening the Nether zone first (Portal / zone-spreading building); the zone shrinks when the spreading building is lost.
+- Balance proposals (untested, need simulation / playtesting): stronger inside its own zone (healing, more health, cheaper defences), weaker outside; big, sturdy, slow-built buildings; attacks mainly with air (Blaze, Ghast) and siege, ground troops hold the line.
+- Bigger buildings with the widened frame: keep the total build time about the same by lowering layerTicks in proportion to the layers (as for Witch Hut / Crypt / Swamp Nest); price rises only about 20–40% (not linearly with volume); health grows with size; training / rally areas computed from the new frame; few buildings of the big kind (Stable, Barracks, Town Center).
+- Difference from other factions: Human balanced on many fronts; Nomad mobile harassment; Horde numerous, cheap, swarm attacks; Nether few but solid, advances by territory.
+- Risks: a passive player drags the match out (there must be a reason to push, for example resources only outside the zone); the zone buildings become the number one target so they must be sturdy enough; Nether loses out if slow building is not compensated.
+- Small portal as resource drop-off + Nether zone opener (02/12): "Dark Nether Portal" by Legogdo (9Minecraft, .litematic, 5x7x8, 88 blocks: nether brick + 10 obsidian + 6 nether_portal) becomes Nether's basic Portal: the first building, cheap, quick to build, both opens the zone and takes resources. Technical: the mod picks drop-offs with `AreaKind.accepts(ResourceType)` + `AreaRegistry.nearestDrop`, so only a new Nether AreaKind accepting wood and gold is needed (one type or two like Lumber / Mining Camp not decided; the faction only has gold + wood, so one is simplest). On import replace the 6 `nether_portal` tiles with another decorative block (real portal blocks can trigger vanilla mechanics). The Portal only takes resources on Nether blocks; to gather outside, open the zone first. Add the building name to tools/import_litematic.py and credit Legogdo in CREDITS.md when importing.
+- Three Portals on the same frame / same gate (02/12): the middle gate stays, only the outer decoration and function differ: basic Portal (drop-off + zone), BLUE-decorated Portal = housing (replaces House), RED-decorated Portal = barracks (replaces Barracks, trains infantry). Each is built from scratch (no upgrade in place, because the mod cannot swap a built building's block template). How: three buildings with the same frame size, each with its own AreaKind and block template (`<id>_nether.json`). Material suggestions readable from the RTS camera: blue = warped (warped planks / nylium, soul lantern, blue lights), red = crimson (crimson planks / nether wart block, fire, red banners). Art: adapt Legogdo's Dark Nether Portal (add walls, lights, roof) or hire a builder for something nicer. Check the empty core tile + blue_wool on import. Nether House (SussyFalcon) can go to another building (no longer House / Barracks).
+- Nether House (SussyFalcon, 13x13x9, crimson + blackstone + basalt, soul lantern) = Nether's technology research building (02/12), in the role of University / Blacksmith of the other factions. Technical: technologies are attached to an `AreaKind` (see `Techs.mil(AreaKind.X, ...)`), so only one new Nether AreaKind with the technologies declared in it is needed. In the draft the core tile is occupied by a block: a way must be opened / tile (6,0,4) cleared before placing blue_wool. Technology names to be decided later (identity: territory / defence / fire).
 
-## Ghi chú: đơn vị KHÔNG có trong game (chỉ còn id cũ trong code)
-- Không có: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (và các đời nâng cấp kiểu AoE2 tương tự). Mod chỉ có một đơn vị mỗi dòng: Swordman, Knight, Axeman, Pillager, Raider, Ashigaru, Rocket Soldier...
-- Khi làm skin / icon / cân bằng, chỉ xét đơn vị thật trong `UnitType`. Các id cũ trong `UnitArt` / `Civ` chỉ là tàn dư, đừng thêm nội dung mới cho chúng.
+## Note: units that are NOT in the game (only old ids left in the code)
+- Not there: Man-at-Arms, Long Swordsman, Militia, Cavalier, Paladin (and similar AoE2-style upgrade tiers). The mod has one unit per line: Swordman, Knight, Axeman, Pillager, Raider, Ashigaru, Rocket Soldier...
+- When doing skins / icons / balance, only consider real units in `UnitType`. The old ids in `UnitArt` / `Civ` are leftovers; do not add new content for them.
 
-## Nether - đề xuất đơn vị, công trình, công nghệ (gộp mọi ý đã lưu; 03/12/2026, chưa làm)
-Kinh tế: chỉ Gỗ + Vàng, nộp tại Portal. Khung: vanilla (Piglin, Hoglin, Wither Skeleton, Blaze, Ghast, Magma Cube); không quân dùng cơ chế v606. Mọi công trình (trừ Portal cơ bản) chỉ xây trên khối Nether (vùng Nether bán kính 6 -> 30 như RoN).
+## Nether: proposed units, buildings and technologies (all saved ideas merged; 03/12/2026, not made)
+Economy: Wood + Gold only, delivered at the Portal. Frames: vanilla (Piglin, Hoglin, Wither Skeleton, Blaze, Ghast, Magma Cube); air units use the v606 mechanics. Every building (except the basic Portal) can only be built on Nether blocks (zone radius 6 -> 30 as in RoN).
 
-### Công trình (gắn với những gì đã chọn)
-| Công trình | Nguồn mẫu | Vai trò |
+### Buildings (matched to what was chosen)
+| Building | Template source | Role |
 |---|---|---|
-| Portal (cơ bản) | Dark Nether Portal (Legogdo) | Điểm nộp gỗ + vàng, mở vùng Nether; công trình đầu tiên |
-| Portal Xanh (warped) | cùng khung portal | Tăng chỗ ở (thay House) |
-| Portal Đỏ (crimson) | cùng khung portal | Trại lính: Grunt, Headhunter, Marksman, Brute |
-| Hoglin Stable | Compact Hoglin Stable | Hoglin (Headhunter cưỡi bằng nút Mount) |
-| Flame Spire | Nether Torch Decoration (jjeroen) | Blaze, Ghast (không quân) |
-| Nether House ("Bastion" trong RoN) | Nether Fantasy House (SussyFalcon) | Nghiên cứu công nghệ (thay Blacksmith / University) |
-| Fortress (Citadel) | ứng viên: Citadel của Bygone Nether (MIT) hoặc city_tower BetterNether (MIT) | Tháp phòng thủ lớn + Wither Skeleton, Magma Cube (cần xem trước nbt) |
+| Portal (basic) | Dark Nether Portal (Legogdo) | Wood + gold drop-off, opens the Nether zone; first building |
+| Blue Portal (warped) | same portal frame | Housing (replaces House) |
+| Red Portal (crimson) | same portal frame | Barracks: Grunt, Headhunter, Marksman, Brute |
+| Hoglin Stable | Compact Hoglin Stable | Hoglin (Headhunter rides with the Mount button) |
+| Flame Spire | Nether Torch Decoration (jjeroen) | Blaze, Ghast (air) |
+| Nether House ("Bastion" in RoN) | Nether Fantasy House (SussyFalcon) | Technology research (replaces Blacksmith / University) |
+| Fortress (Citadel) | candidates: the Citadel of Bygone Nether (MIT) or BetterNether's city_tower (MIT) | Big defence tower + Wither Skeleton, Magma Cube (preview the nbt first) |
 
-### Đơn vị (11)
-| Đơn vị | Khung | Nơi luyện | Vai trò |
+### Units (11)
+| Unit | Frame | Trained at | Role |
 |---|---|---|---|
-| Piglin Laborer | Piglin (không vũ khí) | Portal | Dân: chặt gỗ, đào vàng (đào vàng nhanh hơn dân thường) |
-| Piglin Grunt | Piglin + kiếm vàng | Portal Đỏ | Bộ binh nền tảng, rẻ |
-| Piglin Headhunter | Piglin + lao | Portal Đỏ | Skirmisher, khắc kỵ binh / Hoglin |
-| Piglin Marksman | Piglin Brute-skin + nỏ | Portal Đỏ | Tầm xa nền tảng, đánh được không quân |
-| Piglin Brute | Piglin Brute + rìu | Portal Đỏ (Age 2) | Tank cận chiến, trâu, chậm |
-| Hoglin | Hoglin | Hoglin Stable | Kỵ binh húc, mạnh vào bộ binh |
-| Hoglin Rider | Hoglin + Piglin ngồi | Hoglin Stable (Age 3) | Kỵ binh nặng (cơ chế người cưỡi như Spider Jockey) |
-| Wither Skeleton | Wither Skeleton | Fortress (Age 3) | Bộ binh nặng, đòn gây héo (sát thương theo thời gian) |
-| Blaze | Blaze | Flame Spire | Không quân tầm xa, bắn lửa, mong manh |
-| Ghast | Ghast | Flame Spire (Age 3) | Không quân công thành: cầu lửa nổ diện rộng, chậm, đắt |
-| Magma Cube | Magma Cube | Fortress (Age 3) | Phá công trình, tách thành 2 con nhỏ khi chết |
+| Piglin Laborer | Piglin (unarmed) | Portal | Worker: chops wood, mines gold (faster than a normal villager) |
+| Piglin Grunt | Piglin + gold sword | Red Portal | Basic cheap infantry |
+| Piglin Headhunter | Piglin + javelin | Red Portal | Skirmisher, counters cavalry / Hoglin |
+| Piglin Marksman | Piglin Brute skin + crossbow | Red Portal | Basic ranged, can hit flyers |
+| Piglin Brute | Piglin Brute + axe | Red Portal (Age 2) | Tough slow melee tank |
+| Hoglin | Hoglin | Hoglin Stable | Charging cavalry, strong against infantry |
+| Hoglin Rider | Hoglin + seated Piglin | Hoglin Stable (Age 3) | Heavy cavalry (rider mechanic like Spider Jockey) |
+| Wither Skeleton | Wither Skeleton | Fortress (Age 3) | Heavy infantry, withering attack (damage over time) |
+| Blaze | Blaze | Flame Spire | Ranged air, shoots fire, fragile |
+| Ghast | Ghast | Flame Spire (Age 3) | Air siege: exploding fireball, slow, expensive |
+| Magma Cube | Magma Cube | Fortress (Age 3) | Building breaker, splits into 2 small ones on death |
 
-Tùy chọn từ Bygone Nether (MIT, cần chuyển model sang cube Java): Wither Skeleton Horse (làm "Wither Rider"), Wraither (pháp sư hồn), Piglin Hunter (thay Headhunter bằng model riêng). BetterNether: Flying Pig làm trinh sát bay rẻ, Naga làm hero cuối; chưa cần.
+Options from Bygone Nether (MIT, models need conversion to Java cubes): Wither Skeleton Horse (as a "Wither Rider"), Wraither (soul caster), Piglin Hunter (replaces the Headhunter with its own model). BetterNether: Flying Pig as a cheap flying scout, Naga as a final hero; not needed yet.
 
-### Công nghệ (nghiên cứu tại Nether House, tên theo bản sắc lãnh thổ + lửa)
-Lãnh thổ (đặc trưng):
-- Crimson Spread (Age 1): +4 bán kính vùng Nether tối đa, vùng lan nhanh hơn.
-- Warped Roots (Age 2): công trình xây nhanh hơn 15% khi nằm trong vùng.
-- Hellfire Ward (Age 2): lính trong vùng hồi máu chậm.
-- Soul Foundry (Age 3): +4 bán kính nữa, công trình trong vùng +15% máu.
-Kinh tế:
-- Gold Sense (Age 1): +25% vàng đào. Ember Axes (Age 1): +25% gỗ. Piglin Barter (Age 2): mỗi lần nộp vàng thêm 10% (kiểu Piglin mê vàng).
-Quân sự (thay cho Blacksmith):
-- Gilded Blades (+1/+2 sát thương cận chiến, Age 1/2), Blackstone Plating (+1/+2 giáp cận chiến), Netherite Fletching (+1/+2 sát thương tầm xa), Basalt Shields (+giáp xuyên).
-- Piglin Fury: Brute / Grunt nổi giận dưới 50% máu (+sát thương). Hoglin Charge: Hoglin / Rider lao nhanh hơn. Blaze Rods (+tầm Blaze), Ghast Tears (+bán kính nổ Ghast), Wither Touch (+sát thương héo), Fireproof (miễn sát thương lửa / dung nham, Magma Cube hồi máu khi đứng dung nham).
-Kinh nghiệm cân bằng: mọi công nghệ lãnh thổ phải tốn gỗ + vàng và thời gian; xây ngoài vùng là không thể nên Crimson Spread là mục tiêu số một.
+### Technologies (researched at the Nether House, names follow the territory + fire identity)
+Territory (signature):
+- Crimson Spread (Age 1): +4 maximum Nether zone radius, the zone spreads faster.
+- Warped Roots (Age 2): buildings inside the zone build 15% faster.
+- Hellfire Ward (Age 2): troops inside the zone slowly heal.
+- Soul Foundry (Age 3): +4 more radius, buildings inside the zone +15% health.
+Economy:
+- Gold Sense (Age 1): +25% gold mined. Ember Axes (Age 1): +25% wood. Piglin Barter (Age 2): every gold delivery gives 10% more (Piglins love gold).
+Military (instead of the Blacksmith):
+- Gilded Blades (+1/+2 melee damage, Age 1/2), Blackstone Plating (+1/+2 melee armour), Netherite Fletching (+1/+2 ranged damage), Basalt Shields (+pierce armour).
+- Piglin Fury: Brute / Grunt rage below 50% health (+damage). Hoglin Charge: Hoglin / Rider charge faster. Blaze Rods (+Blaze range), Ghast Tears (+Ghast blast radius), Wither Touch (+wither damage), Fireproof (immune to fire / lava, Magma Cube heals standing in lava).
+Balance experience: every territory technology must cost wood + gold and time; building outside the zone is impossible, so Crimson Spread is the number one target.
 
-### Việc còn mở
-- Importer .nbt (BetterNether / Bygone Nether) để xem trước city / Citadel, rồi chọn cho Fortress, Piglin Marksman house...
-- Quyết định lõi Portal (ô lõi bị chiếm), loại điểm nộp (gỗ + vàng một loại), công nghệ nào có thật sự cần, cân bằng số.
-- Làm theo thứ tự: Civ Nether + Piglin Laborer + Portal -> NetherZone -> Portal Đỏ / Xanh + Grunt, Marksman -> Hoglin Stable -> Flame Spire + Blaze -> Nether House + công nghệ -> Fortress + Wither / Magma / Ghast.
+### Open items
+- A .nbt importer (BetterNether / Bygone Nether) to preview the city / Citadel, then choose for Fortress, Piglin Marksman house...
+- Decide the Portal core (core tile occupied), the drop-off type (gold + wood as one type), which technologies are really needed, number balance.
+- Order of work: Civ Nether + Piglin Laborer + Portal -> NetherZone -> Red / Blue Portal + Grunt, Marksman -> Hoglin Stable -> Flame Spire + Blaze -> Nether House + technologies -> Fortress + Wither / Magma / Ghast.
 
-### Xem trước công trình .nbt (03/12/2026, tools/preview_nbt.py, ảnh trong tools/art_nether/nbt_preview/)
-Đã dựng bộ xem trước .nbt (chưa nhập vào game). Màu trong ảnh chỉ gần đúng. Kích thước thật (rộng x cao x sâu), tất cả đều to hơn mọi công trình hiện có, nên khung Building Nether cần nới (đã chốt hướng):
-- BetterNether city (MIT, trừ danh sách trong LICENSE.ASSETS): building_15 13x16x13, building_03 / 14 15x16x15, building_07 / 08 17x16x17 (nhà nhiều tầng, mái đỏ hoặc sân thượng xanh, trụ nâng); enchanter_01 / 02 9x18x12 và 9x15x12 (tháp hẹp, ứng viên Nether House hoặc Flame Spire thay thế); library_01 23x13x23; tower_01..04 17-19 x 30-32 x 17-19 (tháp cao, ứng viên Fortress / tháp phòng thủ); park 19-21 x 10-12 x 19-31 (trang trí); center 29x20x29 (quá lớn, ứng viên Town Center / Capitol nếu muốn). Phong cách: Nether "thành phố" nhiều màu, hợp hơn phong cách Piglin thô nên cân nhắc.
-- Bygone Nether (MIT): citadel_base 15x11x15 (xanh warped, dáng pháo đài vuông, ứng viên Fortress), piglin_manor_1 / 2 28x20x23 (nhà đỏ lớn kiểu crimson, ứng viên Portal Đỏ / Barracks hoặc Town Center), large_skull 24x24x24 và catacomb là trang trí / hầm mộ.
-- Nhận xét: BetterNether city_building_15 (13x13) và enchanter hợp làm House / Nether House; tower_01 hợp Fortress; Piglin Manor hợp Portal Đỏ nhưng quá to, có thể cắt bớt phần chân. Việc nhập thật cần: bộ đọc palette 1.20.1 (một số khối BetterNether là khối của mod BetterNether, không có trong vanilla, phải đổi sang khối vanilla gần nhất).
+### Previewing .nbt buildings (03/12/2026, tools/preview_nbt.py, pictures in tools/art_nether/nbt_preview/)
+A .nbt previewer was built (nothing imported into the game). The colours in the pictures are only approximate. Real sizes (width x height x depth), all bigger than any current building, so the Nether Building frame must be widened (direction agreed):
+- BetterNether city (MIT, except the list in LICENSE.ASSETS): building_15 13x16x13, building_03 / 14 15x16x15, building_07 / 08 17x16x17 (multi-storey houses, red roofs or blue terraces, pillars); enchanter_01 / 02 9x18x12 and 9x15x12 (narrow towers, candidates for Nether House or an alternative Flame Spire); library_01 23x13x23; tower_01..04 17-19 x 30-32 x 17-19 (tall towers, candidates for Fortress / defence tower); park 19-21 x 10-12 x 19-31 (decoration); center 29x20x29 (too big, a candidate for Town Center / Capitol if wanted). Style: a colourful Nether "city", which fits rough Piglin style only partly, so weigh it.
+- Bygone Nether (MIT): citadel_base 15x11x15 (warped blue, square fort shape, Fortress candidate), piglin_manor_1 / 2 28x20x23 (large red crimson house, candidate for Red Portal / Barracks or Town Center), large_skull 24x24x24 and catacomb are decoration / crypt.
+- Comment: BetterNether city_building_15 (13x13) and enchanter suit House / Nether House; tower_01 suits Fortress; Piglin Manor suits Red Portal but is too big and could be cut at the base. A real import needs: a 1.20.1 palette reader (some BetterNether blocks belong to the BetterNether mod and do not exist in vanilla; they must be swapped for the nearest vanilla block).
 
 ## Note: the opponent AI is experimental (v825)
 
