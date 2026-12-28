@@ -28,6 +28,8 @@ Information given by the project owner on 2026-12-25.
 | Nether: Piglin Doctor (with Healing Ward and Scout Eye), Piglin Tarkan | @Hieu02 (Nova Studio) |
 | Logo and upgrade icons | Nova Studio, with support from the Minecraft Việt Nam community |
 
+**Use of AI tools:** according to the artists (passed on by the project owner on 2026-12-28), models by Nova Studio, @Hieu02 and Long were made by the artists and then refined with AI tools. This also applies to their models in the sections further down. We do not have a list per model yet.
+
 Units with a section of their own further down keep the credit given there. The Chainhook Brute by Thắng Ngô described below was replaced by a newer model in 0.1.0-beta.2; its credit is kept for the record.
 
 *The sections below were partly written for the older version of this mod (`legacy/`, paths with `aoe2`). They are kept because many of the assets were carried over.*

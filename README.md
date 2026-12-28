@@ -28,7 +28,7 @@ Needs JDK 17.
 ```
 
 ## How it is made
-Design, balance and direction are by RulerVN2. The code of this expansion is written with AI assistance (Claude) and checked by automated tests and by playing. Art and third-party assets are listed in `CREDITS.md`.
+Design, balance and direction are by RulerVN2. The code of this expansion is written with AI assistance (Claude) and checked by automated tests and by playing. Many of the new unit models were made by artists and then refined with AI tools. Art and third-party assets are listed in `CREDITS.md`.
 
 ## Licence
 GNU General Public License v3.0 (see `LICENSE`). Third-party assets and their licences are listed in `CREDITS.md`.

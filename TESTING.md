@@ -5328,3 +5328,6 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - New name in the unit tooltip, the Stronghold's list and the production button. Internal id (`abomination_unit`), config line and older notes keep the old name, so saves and configs are not affected.
 - Credits: Acid Thrower is Long's own model; Chainhook Brute after a CC BY "Mutant Zombie". The author of that model is not known yet; add name and link when found.
 - Check in game: Stronghold menu and the unit's name on the HUD.
+
+## ron-core: credits say that AI tools were used on the models
+- `CREDITS.md` and `README.md`: models by Nova Studio, @Hieu02 and Long were made by the artists and then refined with AI tools (told to the owner by the artists). Text only. Still open: which models exactly.
