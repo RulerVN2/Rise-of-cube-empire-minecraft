@@ -7,7 +7,7 @@ IntelliJ: open this folder as a Gradle project, wait for sync, run "runClient".
 If compile errors appear, send me the log and I will fix them.
 To regenerate resources after editing tools/: python3 tools/build_all.py
 
-Lệnh chạy của chủ dự án (Windows, MSYS2 UCRT64, repo ở ~/Documents/Rise-of-cube-empire-minecraft):
+The project owner's run commands (Windows, MSYS2 UCRT64, repo in ~/Documents/Rise-of-cube-empire-minecraft):
   cd ~/Documents/Rise-of-cube-empire-minecraft
   git pull && ./gradlew runClient
-  Ghi chú cho Claude: sau MỖI bản cập nhật, luôn đưa lại 2 lệnh trên cho chủ dự án, mỗi lệnh một khối code riêng để dễ copy.
+  Note for Claude: after EVERY update, always give the owner the 2 commands above, each in its own code block for easy copying.

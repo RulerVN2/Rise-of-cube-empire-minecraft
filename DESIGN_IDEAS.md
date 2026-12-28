@@ -50,7 +50,7 @@ Unique Unit: **Shilashva** (Elite: **Shilashva Mahavira**), name invented from S
 - Mode switch is MANUAL (a button, a few seconds to switch) to differ from the Persian Immortal (automatic switch by target type, see the Persian section above).
 Suggested identity: strong economy and mobility, weak heavy infantry and siege. Visual: red-orange fired-brick Cham towers, blue/white for harbor and ships (to stay apart from Khmer grey stone).
 
-### Champa tech tree (draft, user: "cũng ok"; names are AoE2 standard, check against the mod's tech ids)
+### Champa tech tree (draft, user: "also fine"; names are AoE2 standard, check against the mod's tech ids)
 Strong: Archery Range (all, incl. Thumb Ring / Parthian Tactics / Bracer; no Rocket Soldier), Stable light cavalry (Scout, Light Cavalry, Hussar, Shilashva, Battle Elephant; Bloodlines + Husbandry; NO Knight line, NO Chivalry), economy (Gold Shaft Mining, Wheelbarrow, Hand Cart, Caravan, Guilds; no Stone Shaft Mining / Crop Rotation), Market and trade.
 Weak: Barracks stops at Man-at-Arms / Long Swordsman / Pikeman (no Two-Handed / Champion / Halberdier), Siege Workshop only Scorpion + Mangonel, Blacksmith without Plate Mail, defence only Watch Tower / Guard Tower + Palisade / Stone Wall (no Keep, no Fortified Wall), Monastery without Block Printing / Theocracy.
 Identity: strong economy + mobility + raiding; weak heavy infantry, heavy cavalry, siege, static defence.

@@ -282,8 +282,8 @@ def build(out):
     w(os.path.join(rdir, 'META-INF/mods.toml'), mt)
     w(os.path.join(rdir, 'pack.mcmeta'), '{\n  "pack": {\n    "description": "AoE2 Weapons Only resources",\n    "pack_format": 15\n  }\n}\n')
     w(os.path.join(out, 'README.md'),
-      '# AoE2 Weapons & Armor (mod id `aoe2weapons`)\n\nMod chỉ có **vũ khí, khiên và giáp nhuộm được của AoE2** từ Rise of Cubic Empire (%d món), không có lính / công trình. **Thư mục này được tự sinh** từ mod chính bằng '
-      '`python3 tools/sync_weapons_mod.py`; đừng sửa tay (trừ `tools/weapons_template/`).\n\nChạy thử: `cd weapons-mod && ../gradlew runClient`.\n\n## Credits\nAll third-party assets are listed in the main repository `CREDITS.md`. Notably: the Rocket Soldier weapon model "Aureon II" (supplied by the project owner; modified: converted, scaled), and MusketMod models / sounds (MIT, ewewukek).\n' % len(ids))
+      '# AoE2 Weapons & Armor (mod id `aoe2weapons`)\n\nA mod with only the **dyeable AoE2 weapons, shields and armour** of Rise of Cubic Empire (%d items), no soldiers / buildings. **This folder is generated** from the main mod by '
+      '`python3 tools/sync_weapons_mod.py`; do not edit by hand (except `tools/weapons_template/`).\n\nTo try: `cd weapons-mod && ../gradlew runClient`.\n\n## Credits\nAll third-party assets are listed in the main repository `CREDITS.md`. Notably: the Rocket Soldier weapon model "Aureon II" (supplied by the project owner; modified: converted, scaled), and MusketMod models / sounds (MIT, ewewukek).\n' % len(ids))
     return ids, missing, n_recipes, mounted, riding, (len(wids), n_shield, n_armor, n_layers)
 
 

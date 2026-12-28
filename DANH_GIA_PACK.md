@@ -1,25 +1,25 @@
-# Đánh giá bộ công trình Pack1-3 (v750)
+# Review of the Pack1-3 building set (v750)
 
-Nguồn: Nova Studio (xem CREDITS.md). Đánh giá dựa trên ảnh render script và số liệu; **chưa kiểm tra trong game**.
+Source: Nova Studio (see CREDITS.md). The review is based on script renders and numbers; **not checked in game**.
 
-## Điểm tốt
-- Chi tiết dày hơn mẫu cũ (Horde: Town Center 470 khối, Witch Hut 268, Crypt 261). Phong cách từng phe rõ hơn.
-- Tỉ lệ khung gần RoN hơn; đất / cỏ thừa đã cắt, trang trí sát nhà gần như còn nguyên.
-- Tách đúng 12 công trình mỗi pack.
+## Good points
+- Denser detail than the old templates (Horde: Town Center 470 blocks, Witch Hut 268, Crypt 261). Each faction's style is clearer.
+- Frame proportions closer to RoN; spare dirt / grass cut, decoration next to the buildings almost intact.
+- Exactly 12 buildings per pack.
 
-## Điểm yếu / rủi ro
-- Ba phe không đồng đều: Horde 12 mẫu mới, Illager 8, Villager 7. Villager còn nhiều mẫu cũ nhất (TC, Keep, Nhà, Stable, War Workshop, Governor Center).
-- Illager vẫn dùng mẫu cũ cho Town Center và Outpost I/II.
-- Khung dùng chung mọi phe: mẫu nhỏ (Bone Pit, Graveyard của Horde) sẽ lọt thỏm; Nether tăng khung nhưng chưa có mẫu mới.
-- Một số cặp pack↔công trình được đoán từ khối đặc trưng: Pack3 Town Center / Barracks, Pack1 Shaman Hut / Siege Camp.
-- 4 mẫu xoay 90° (Witch Hut, Spider Den, Beast Pen, Outpost III) có thể quay cửa ra vào sai hướng.
+## Weaknesses / risks
+- The three factions are uneven: Horde 12 new templates, Illager 8, Villager 7. Villager keeps the most old ones (TC, Keep, House, Stable, War Workshop, Governor Center).
+- Illager still uses the old templates for Town Center and Outpost I/II.
+- Frames are shared by all factions: small templates (Bone Pit, the Horde's Graveyard) will look lost; Nether frames grew but have no new templates yet.
+- Some pack↔building pairs are guessed from signature blocks: Pack3 Town Center / Barracks, Pack1 Shaman Hut / Siege Camp.
+- 4 templates rotated 90° (Witch Hut, Spider Den, Beast Pen, Outpost III) may face their doors the wrong way.
 
-## Chưa kiểm chứng
-- Căn cứ có chật hơn không, AI xếp nhà có ổn không, khoảng cách vị trí bắt đầu ở Arabia có đủ không.
-- Màu phe trên len / thảm / cờ.
-- Các khối đổi từ 1.21 sang 1.20.1 còn đẹp không.
+## Not verified
+- Whether bases get more cramped, whether the AI places buildings fine, whether the start spacing on Arabia is enough.
+- Faction colours on wool / carpet / banners.
+- Whether the blocks converted from 1.21 to 1.20.1 still look good.
 
-## Việc nên làm
-1. Đặt thử ~5 công trình mỗi phe trong game, chụp màn hình để chỉnh khung / hướng xoay.
-2. Xác nhận các cặp "?".
-3. Quyết định nới khung để nhập nốt 9 mẫu còn giữ bản cũ.
+## To do
+1. Place ~5 buildings per faction in game, take screenshots to adjust frames / rotation.
+2. Confirm the "?" pairs.
+3. Decide on widening frames to import the remaining 9 templates that keep the old version.

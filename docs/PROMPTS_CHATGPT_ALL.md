@@ -1,14 +1,14 @@
-# Prompt ChatGPT: vũ khí, khiên, giáp và tàu Dock
+# ChatGPT prompts: weapons, shields, armour and Dock ships
 
-Tổng cộng 94 prompt. Dán từng prompt vào ChatGPT (tạo ảnh), mỗi prompt một ảnh. Nếu ChatGPT vẽ lệch lưới, yêu cầu "redo with exact grid, one item per cell".
-
-
-## A. Vũ khí — icon (6 món / ảnh)
-Mỗi ảnh = 6 icon vũ khí xếp lưới 3x2 trên nền magenta. Sau khi có ảnh: cắt từng ô, xóa magenta, lưu thành tools/art_override/<id>.png (ví dụ militia_mace.png).
+94 prompts in total. Paste each prompt into ChatGPT (image generation), one image per prompt. If ChatGPT draws off the grid, ask it to "redo with exact grid, one item per cell".
 
 
-### Vũ khí 1/13
-*militia_mace, man_at_arms_sword, spearman_spear, long_swordsman_sword, pikeman_pike, archer_bow* — đã có art
+## A. Weapons: icons (6 items per image)
+Each image = 6 weapon icons in a 3x2 grid on a magenta background. When you have the image: cut out each cell, remove the magenta, save as tools/art_override/<id>.png (for example militia_mace.png).
+
+
+### Weapons 1/13
+*militia_mace, man_at_arms_sword, spearman_spear, long_swordsman_sword, pikeman_pike, archer_bow*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -21,8 +21,8 @@ Cell 6: Archer Bow: a simple wooden bow: a single curved stave with a taut strin
 ```
 
 
-### Vũ khí 2/13
-*skirmisher_javelin, monk_staff, scout_cavalry_lance, pillager_crossbow, elite_skirmisher_javelin, cavalry_archer_bow* — thiếu art: monk_staff
+### Weapons 2/13
+*skirmisher_javelin, monk_staff, scout_cavalry_lance, pillager_crossbow, elite_skirmisher_javelin, cavalry_archer_bow*: art missing: monk_staff
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -35,8 +35,8 @@ Cell 6: Composite Bow: a recurved composite bow: a short strongly recurved bow w
 ```
 
 
-### Vũ khí 3/13
-*mounted_crossbowman_crossbow, knight_lance, camel_rider_scimitar, steppe_lancer_lance, smoke_pot, scara_lance* — đã có art
+### Weapons 3/13
+*mounted_crossbowman_crossbow, knight_lance, camel_rider_scimitar, steppe_lancer_lance, smoke_pot, scara_lance*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -49,8 +49,8 @@ Cell 6: Scara Lance: a long cavalry lance with a leaf-shaped steel head and a co
 ```
 
 
-### Vũ khí 4/13
-*royal_saiones_lance, two_handed_swordsman_sword, champion_sword, halberdier_halberd, arbalester_crossbow, heavy_cavalry_archer_bow* — đã có art
+### Weapons 4/13
+*royal_saiones_lance, two_handed_swordsman_sword, champion_sword, halberdier_halberd, arbalester_crossbow, heavy_cavalry_archer_bow*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -63,8 +63,8 @@ Cell 6: Heavy Composite Bow: a heavy recurved composite bow: a larger, thicker r
 ```
 
 
-### Vũ khí 5/13
-*rocket_soldier_cannon, ashigaru_musket, huo_hu_gun, paladin_lance, hussar_sword, heavy_camel_rider_scimitar* — đã có art
+### Weapons 5/13
+*rocket_soldier_cannon, ashigaru_musket, huo_hu_gun, paladin_lance, hussar_sword, heavy_camel_rider_scimitar*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -77,8 +77,8 @@ Cell 6: Heavy Camel Scimitar: a broad heavy scimitar: a wider curved blade, a st
 ```
 
 
-### Vũ khí 6/13
-*elite_steppe_lancer_lance, longbowman_bow, elite_longbowman_bow, throwing_axeman_axe, elite_throwing_axeman_axe, chu_ko_nu_crossbow* — thiếu art: throwing_axeman_axe, elite_throwing_axeman_axe
+### Weapons 6/13
+*elite_steppe_lancer_lance, longbowman_bow, elite_longbowman_bow, throwing_axeman_axe, elite_throwing_axeman_axe, chu_ko_nu_crossbow*: art missing: throwing_axeman_axe, elite_throwing_axeman_axe
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -91,8 +91,8 @@ Cell 6: Chu Ko Nu Repeating Crossbow: a Chinese repeating crossbow (Chu Ko Nu): 
 ```
 
 
-### Vũ khí 7/13
-*elite_chu_ko_nu_crossbow, huskarl_sword, elite_huskarl_sword, samurai_katana, elite_samurai_katana, ninja_sword* — đã có art
+### Weapons 7/13
+*elite_chu_ko_nu_crossbow, huskarl_sword, elite_huskarl_sword, samurai_katana, elite_samurai_katana, ninja_sword*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -105,8 +105,8 @@ Cell 6: Ninjato: a medieval longsword: long straight double-edged steel blade wi
 ```
 
 
-### Vũ khí 8/13
-*elite_ninja_sword, fire_lancer_spear, elite_fire_lancer_spear, oriflamme_banner, taiko_bachi, carnyx* — đã có art
+### Weapons 8/13
+*elite_ninja_sword, fire_lancer_spear, elite_fire_lancer_spear, oriflamme_banner, taiko_bachi, carnyx*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -119,8 +119,8 @@ Cell 6: Carnyx: a carnyx: a tall Celtic war horn of bronze with a boar's head at
 ```
 
 
-### Vũ khí 9/13
-*highlander_sword, watchman_bill, elite_watchman_bill, varangian_guard_axe, elite_varangian_guard_axe, raider_axe* — đã có art
+### Weapons 9/13
+*highlander_sword, watchman_bill, elite_watchman_bill, varangian_guard_axe, elite_varangian_guard_axe, raider_axe*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -133,8 +133,8 @@ Cell 6: Raider Axe: a Dane axe: a long haft with a large bearded steel blade (a 
 ```
 
 
-### Vũ khí 10/13
-*axe_raider_axe, bearded_axeman_axe, great_axeman_axe, hirdman_axe, norse_bowman_bow, hird_bowman_bow* — đã có art
+### Weapons 10/13
+*axe_raider_axe, bearded_axeman_axe, great_axeman_axe, hirdman_axe, norse_bowman_bow, hird_bowman_bow*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -147,8 +147,8 @@ Cell 6: Hird Bowman Bow: a simple wooden bow: a single curved stave with a taut 
 ```
 
 
-### Vũ khí 11/13
-*marksman_of_the_hird_bow, berserk_axe, elite_berserk_axe, war_engineer_mallet, woad_raider_axe, elite_woad_raider_axe* — thiếu art: war_engineer_mallet
+### Weapons 11/13
+*marksman_of_the_hird_bow, berserk_axe, elite_berserk_axe, war_engineer_mallet, woad_raider_axe, elite_woad_raider_axe*: art missing: war_engineer_mallet
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -161,8 +161,8 @@ Cell 6: Elite Woad Raider Axe: an elite Celtic axe: a larger head with bronze tr
 ```
 
 
-### Vũ khí 12/13
-*cataphract_sword, elite_cataphract_sword, mangudai_bow, elite_mangudai_bow, light_cavalry_sword, cavalier_sword* — đã có art
+### Weapons 12/13
+*cataphract_sword, elite_cataphract_sword, mangudai_bow, elite_mangudai_bow, light_cavalry_sword, cavalier_sword*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -175,8 +175,8 @@ Cell 6: Cavalier Sword: a heavy cavalry sword: a long slightly curved blade with
 ```
 
 
-### Vũ khí 13/13
-*knight_sword, paladin_sword, ninja_shuriken, elite_ninja_shuriken* — đã có art
+### Weapons 13/13
+*knight_sword, paladin_sword, ninja_shuriken, elite_ninja_shuriken*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (diagonal, handle at the bottom-left, tip at the top-right). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -187,12 +187,12 @@ Cell 4: Elite Shuriken: an elite throwing axe: a short handle with a steel head 
 ```
 
 
-## B. Khiên — icon (6 khiên / ảnh)
-Khiên nhìn thẳng mặt trước, phần mặt khiên để xám/trắng nếu cần nhuộm theo màu đội. Lưu thành <id>.png; lớp tô màu đội là <id>_overlay.png.
+## B. Shields: icons (6 shields per image)
+Shields seen straight from the front, the face left grey/white where it must be tinted in the team colour. Save as <id>.png; the team colour layer is <id>_overlay.png.
 
 
-### Khiên 1/6
-*militia_shield, man_at_arms_shield, long_swordsman_shield, skirmisher_shield, knight_shield, camel_rider_shield* — đã có art
+### Shields 1/6
+*militia_shield, man_at_arms_shield, long_swordsman_shield, skirmisher_shield, knight_shield, camel_rider_shield*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -205,8 +205,8 @@ Cell 6: Camel Rider Targe: a round wooden targe with a central steel boss and a 
 ```
 
 
-### Khiên 2/6
-*paladin_shield, heavy_camel_rider_shield, cataphract_shield, elite_cataphract_shield, hussar_shield, light_cavalry_shield* — thiếu art: cataphract_shield, elite_cataphract_shield
+### Shields 2/6
+*paladin_shield, heavy_camel_rider_shield, cataphract_shield, elite_cataphract_shield, hussar_shield, light_cavalry_shield*: art missing: cataphract_shield, elite_cataphract_shield
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -219,8 +219,8 @@ Cell 6: Light Cavalry Buckler: a small round steel buckler with a central boss. 
 ```
 
 
-### Khiên 3/6
-*cavalier_shield, royal_saiones_shield, scara_shield, raider_shield, axe_raider_shield, bearded_axeman_shield* — đã có art
+### Shields 3/6
+*cavalier_shield, royal_saiones_shield, scara_shield, raider_shield, axe_raider_shield, bearded_axeman_shield*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -233,8 +233,8 @@ Cell 6: Bearded Axeman Shield: a round wooden targe with a central steel boss an
 ```
 
 
-### Khiên 4/6
-*great_axeman_shield, watchman_shield, elite_watchman_shield, hirdman_shield, norse_bowman_shield, hird_bowman_shield* — đã có art
+### Shields 4/6
+*great_axeman_shield, watchman_shield, elite_watchman_shield, hirdman_shield, norse_bowman_shield, hird_bowman_shield*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -247,8 +247,8 @@ Cell 6: Hird Bowman Shield: a round wooden targe with a central steel boss and a
 ```
 
 
-### Khiên 5/6
-*marksman_of_the_hird_shield, berserk_shield, elite_berserk_shield, highlander_shield, woad_raider_shield, huskarl_shield* — đã có art
+### Shields 5/6
+*marksman_of_the_hird_shield, berserk_shield, elite_berserk_shield, highlander_shield, woad_raider_shield, huskarl_shield*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x2 grid of equal square cells (768x512 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -261,8 +261,8 @@ Cell 6: Huskarl Shield: a Gothic round shield painted in the unit's team color w
 ```
 
 
-### Khiên 6/6
-*elite_huskarl_shield, elite_woad_raider_shield, elite_skirmisher_shield* — đã có art
+### Shields 6/6
+*elite_huskarl_shield, elite_woad_raider_shield, elite_skirmisher_shield*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Shield icons seen straight from the front (face-on), same scale. One image containing a 3x1 grid of equal square cells (768x256 px total); one item per cell, centered, with about 15% margin, items drawn at the same scale and the same angle (face-on). The shield face should use a neutral light grey/white main field where it was meant to be tinted by the team color (keep metal parts, rim and boss in normal colors). flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -272,12 +272,12 @@ Cell 3: Elite Skirmisher Shield: an elite round shield with a steel rim, a brigh
 ```
 
 
-## C. Giáp — icon và art mặc trên người (3 bộ / ảnh)
-Mỗi cụm có 2 prompt: (1) icon 4 món cho từng bộ; (2) bảng tham chiếu giáp mặc trên người mẫu (trước/sau), phần vải nhuộm màu đội vẽ xám trung tính. Icon lưu thành <bộ>_helmet/chestplate/leggings/boots.png.
+## C. Armour: icons and worn art (3 sets per image)
+Each group has 2 prompts: (1) icons of the 4 pieces of each set; (2) a reference sheet of the armour worn on a model (front/back), with the cloth that takes the team colour drawn neutral grey. Save icons as <set>_helmet/chestplate/leggings/boots.png.
 
 
-### Giáp 1/24: icon
-*militia, man_at_arms, spearman* — đã có art
+### Armour 1/24: icon
+*militia, man_at_arms, spearman*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -287,8 +287,8 @@ Row 3 — Spearman (Feudal Age, team color green): helmet = a cloth hood worn wi
 ```
 
 
-### Giáp 1/24: art mặc trên người (tham chiếu)
-*militia, man_at_arms, spearman* — tham chiếu để vẽ texture
+### Armour 1/24: worn art (reference)
+*militia, man_at_arms, spearman*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -298,8 +298,8 @@ Figure 3 — Spearman: wears helmet a cloth hood worn with a small rounded cap; 
 ```
 
 
-### Giáp 2/24: icon
-*long_swordsman, pikeman, archer* — đã có art
+### Armour 2/24: icon
+*long_swordsman, pikeman, archer*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -309,8 +309,8 @@ Row 3 — Archer (Feudal Age, team color yellow-gold): helmet = a plain cloth ho
 ```
 
 
-### Giáp 2/24: art mặc trên người (tham chiếu)
-*long_swordsman, pikeman, archer* — tham chiếu để vẽ texture
+### Armour 2/24: worn art (reference)
+*long_swordsman, pikeman, archer*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -320,8 +320,8 @@ Figure 3 — Archer: wears helmet a plain cloth hood; body a tunic in a neutral 
 ```
 
 
-### Giáp 3/24: icon
-*skirmisher, monk, scout_cavalry* — thiếu art: monk
+### Armour 3/24: icon
+*skirmisher, monk, scout_cavalry*: art missing: monk
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -331,8 +331,8 @@ Row 3 — Scout Cavalry (Feudal Age, team color purple): helmet = a wide-brimmed
 ```
 
 
-### Giáp 3/24: art mặc trên người (tham chiếu)
-*skirmisher, monk, scout_cavalry* — tham chiếu để vẽ texture
+### Armour 3/24: worn art (reference)
+*skirmisher, monk, scout_cavalry*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -342,8 +342,8 @@ Figure 3 — Scout Cavalry: wears helmet a wide-brimmed leather scout's hat; bod
 ```
 
 
-### Giáp 4/24: icon
-*pillager, elite_skirmisher, cavalry_archer* — đã có art
+### Armour 4/24: icon
+*pillager, elite_skirmisher, cavalry_archer*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -353,8 +353,8 @@ Row 3 — Cavalry Archer (Castle Age, team color red): helmet = a conical steel 
 ```
 
 
-### Giáp 4/24: art mặc trên người (tham chiếu)
-*pillager, elite_skirmisher, cavalry_archer* — tham chiếu để vẽ texture
+### Armour 4/24: worn art (reference)
+*pillager, elite_skirmisher, cavalry_archer*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -364,8 +364,8 @@ Figure 3 — Cavalry Archer: wears helmet a conical steel helmet with a short ta
 ```
 
 
-### Giáp 5/24: icon
-*mounted_crossbowman, knight, camel_rider* — đã có art
+### Armour 5/24: icon
+*mounted_crossbowman, knight, camel_rider*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -375,8 +375,8 @@ Row 3 — Camel Rider (Castle Age, team color yellow-gold): helmet = a steel hel
 ```
 
 
-### Giáp 5/24: art mặc trên người (tham chiếu)
-*mounted_crossbowman, knight, camel_rider* — tham chiếu để vẽ texture
+### Armour 5/24: worn art (reference)
+*mounted_crossbowman, knight, camel_rider*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -386,8 +386,8 @@ Figure 3 — Camel Rider: wears helmet a steel helmet wrapped in turban cloth wi
 ```
 
 
-### Giáp 6/24: icon
-*steppe_lancer, smoke_bomber, scara* — thiếu art: scara
+### Armour 6/24: icon
+*steppe_lancer, smoke_bomber, scara*: art missing: scara
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -397,8 +397,8 @@ Row 3 — Scara (Imperial Age, team color blue): helmet = an open-faced steel he
 ```
 
 
-### Giáp 6/24: art mặc trên người (tham chiếu)
-*steppe_lancer, smoke_bomber, scara* — tham chiếu để vẽ texture
+### Armour 6/24: worn art (reference)
+*steppe_lancer, smoke_bomber, scara*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -408,8 +408,8 @@ Figure 3 — Scara: wears helmet an open-faced steel helmet with cheek flaps and
 ```
 
 
-### Giáp 7/24: icon
-*royal_saiones, two_handed_swordsman, champion* — đã có art
+### Armour 7/24: icon
+*royal_saiones, two_handed_swordsman, champion*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -419,8 +419,8 @@ Row 3 — Champion (Imperial Age, team color purple): helmet = an ornate full st
 ```
 
 
-### Giáp 7/24: art mặc trên người (tham chiếu)
-*royal_saiones, two_handed_swordsman, champion* — tham chiếu để vẽ texture
+### Armour 7/24: worn art (reference)
+*royal_saiones, two_handed_swordsman, champion*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -430,8 +430,8 @@ Figure 3 — Champion: wears helmet an ornate full steel helm with a tall crest 
 ```
 
 
-### Giáp 8/24: icon
-*halberdier, arbalester, heavy_cavalry_archer* — đã có art
+### Armour 8/24: icon
+*halberdier, arbalester, heavy_cavalry_archer*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -441,8 +441,8 @@ Row 3 — Heavy Cavalry Archer (Imperial Age, team color dark red): helmet = a t
 ```
 
 
-### Giáp 8/24: art mặc trên người (tham chiếu)
-*halberdier, arbalester, heavy_cavalry_archer* — tham chiếu để vẽ texture
+### Armour 8/24: worn art (reference)
+*halberdier, arbalester, heavy_cavalry_archer*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -452,8 +452,8 @@ Figure 3 — Heavy Cavalry Archer: wears helmet a tall fur-trimmed felt kalpak c
 ```
 
 
-### Giáp 9/24: icon
-*rocket_soldier, ashigaru, huo_hu_gunner* — thiếu art: ashigaru
+### Armour 9/24: icon
+*rocket_soldier, ashigaru, huo_hu_gunner*: art missing: ashigaru
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -463,8 +463,8 @@ Row 3 — Huo Hu Gunner (Imperial Age, team color red): helmet = a Chinese conic
 ```
 
 
-### Giáp 9/24: art mặc trên người (tham chiếu)
-*rocket_soldier, ashigaru, huo_hu_gunner* — tham chiếu để vẽ texture
+### Armour 9/24: worn art (reference)
+*rocket_soldier, ashigaru, huo_hu_gunner*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -474,8 +474,8 @@ Figure 3 — Huo Hu Gunner: wears helmet a Chinese conical steel helmet with a r
 ```
 
 
-### Giáp 10/24: icon
-*paladin, hussar, heavy_camel_rider* — đã có art
+### Armour 10/24: icon
+*paladin, hussar, heavy_camel_rider*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -485,8 +485,8 @@ Row 3 — Heavy Camel Rider (Imperial Age, team color orange): helmet = a pointe
 ```
 
 
-### Giáp 10/24: art mặc trên người (tham chiếu)
-*paladin, hussar, heavy_camel_rider* — tham chiếu để vẽ texture
+### Armour 10/24: worn art (reference)
+*paladin, hussar, heavy_camel_rider*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -496,8 +496,8 @@ Figure 3 — Heavy Camel Rider: wears helmet a pointed Saracen steel helmet with
 ```
 
 
-### Giáp 11/24: icon
-*elite_steppe_lancer, longbowman, elite_longbowman* — thiếu art: longbowman, elite_longbowman
+### Armour 11/24: icon
+*elite_steppe_lancer, longbowman, elite_longbowman*: art missing: longbowman, elite_longbowman
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -507,8 +507,8 @@ Row 3 — Elite Longbowman (Imperial Age, team color blue): helmet = a richer gr
 ```
 
 
-### Giáp 11/24: art mặc trên người (tham chiếu)
-*elite_steppe_lancer, longbowman, elite_longbowman* — tham chiếu để vẽ texture
+### Armour 11/24: worn art (reference)
+*elite_steppe_lancer, longbowman, elite_longbowman*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -518,8 +518,8 @@ Figure 3 — Elite Longbowman: wears helmet a richer green hood with a gold clas
 ```
 
 
-### Giáp 12/24: icon
-*throwing_axeman, elite_throwing_axeman, chu_ko_nu* — thiếu art: throwing_axeman, elite_throwing_axeman
+### Armour 12/24: icon
+*throwing_axeman, elite_throwing_axeman, chu_ko_nu*: art missing: throwing_axeman, elite_throwing_axeman
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -529,8 +529,8 @@ Row 3 — Chu Ko Nu (Castle Age, team color red): helmet = a Chinese dome helmet
 ```
 
 
-### Giáp 12/24: art mặc trên người (tham chiếu)
-*throwing_axeman, elite_throwing_axeman, chu_ko_nu* — tham chiếu để vẽ texture
+### Armour 12/24: worn art (reference)
+*throwing_axeman, elite_throwing_axeman, chu_ko_nu*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -540,8 +540,8 @@ Figure 3 — Chu Ko Nu: wears helmet a Chinese dome helmet with a red plume; bod
 ```
 
 
-### Giáp 13/24: icon
-*elite_chu_ko_nu, huskarl, elite_huskarl* — thiếu art: huskarl, elite_huskarl
+### Armour 13/24: icon
+*elite_chu_ko_nu, huskarl, elite_huskarl*: art missing: huskarl, elite_huskarl
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -551,8 +551,8 @@ Row 3 — Elite Huskarl (Imperial Age, team color navy blue): helmet = an elite 
 ```
 
 
-### Giáp 13/24: art mặc trên người (tham chiếu)
-*elite_chu_ko_nu, huskarl, elite_huskarl* — tham chiếu để vẽ texture
+### Armour 13/24: worn art (reference)
+*elite_chu_ko_nu, huskarl, elite_huskarl*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -562,8 +562,8 @@ Figure 3 — Elite Huskarl: wears helmet an elite Gothic helmet with a nose guar
 ```
 
 
-### Giáp 14/24: icon
-*samurai, elite_samurai, ninja* — thiếu art: samurai, elite_samurai, ninja
+### Armour 14/24: icon
+*samurai, elite_samurai, ninja*: art missing: samurai, elite_samurai, ninja
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -573,8 +573,8 @@ Row 3 — Ninja (Castle Age, team color dark grey): helmet = an open Gothic helm
 ```
 
 
-### Giáp 14/24: art mặc trên người (tham chiếu)
-*samurai, elite_samurai, ninja* — tham chiếu để vẽ texture
+### Armour 14/24: worn art (reference)
+*samurai, elite_samurai, ninja*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -584,8 +584,8 @@ Figure 3 — Ninja: wears helmet an open Gothic helmet with a nose guard and ste
 ```
 
 
-### Giáp 15/24: icon
-*elite_ninja, fire_lancer, elite_fire_lancer* — thiếu art: elite_ninja
+### Armour 15/24: icon
+*elite_ninja, fire_lancer, elite_fire_lancer*: art missing: elite_ninja
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -595,8 +595,8 @@ Row 3 — Elite Fire Lancer (Imperial Age, team color navy blue): helmet = an el
 ```
 
 
-### Giáp 15/24: art mặc trên người (tham chiếu)
-*elite_ninja, fire_lancer, elite_fire_lancer* — tham chiếu để vẽ texture
+### Armour 15/24: worn art (reference)
+*elite_ninja, fire_lancer, elite_fire_lancer*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -606,8 +606,8 @@ Figure 3 — Elite Fire Lancer: wears helmet an elite Chinese helmet with a flam
 ```
 
 
-### Giáp 16/24: icon
-*oriflamme_bearer, taiko_drummer, carnyx_player* — thiếu art: taiko_drummer
+### Armour 16/24: icon
+*oriflamme_bearer, taiko_drummer, carnyx_player*: art missing: taiko_drummer
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -617,8 +617,8 @@ Row 3 — Carnyx Player (Castle Age, team color green): helmet = a steel helmet 
 ```
 
 
-### Giáp 16/24: art mặc trên người (tham chiếu)
-*oriflamme_bearer, taiko_drummer, carnyx_player* — tham chiếu để vẽ texture
+### Armour 16/24: worn art (reference)
+*oriflamme_bearer, taiko_drummer, carnyx_player*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -628,8 +628,8 @@ Figure 3 — Carnyx Player: wears helmet a steel helmet with a horsehair crest; 
 ```
 
 
-### Giáp 17/24: icon
-*highlander, watchman, elite_watchman* — thiếu art: watchman, elite_watchman
+### Armour 17/24: icon
+*highlander, watchman, elite_watchman*: art missing: watchman, elite_watchman
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -639,8 +639,8 @@ Row 3 — Elite Watchman (Imperial Age, team color blue): helmet = a conical iro
 ```
 
 
-### Giáp 17/24: art mặc trên người (tham chiếu)
-*highlander, watchman, elite_watchman* — tham chiếu để vẽ texture
+### Armour 17/24: worn art (reference)
+*highlander, watchman, elite_watchman*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -650,8 +650,8 @@ Figure 3 — Elite Watchman: wears helmet a conical iron helmet with a straight 
 ```
 
 
-### Giáp 18/24: icon
-*varangian_guard, elite_varangian_guard, raider* — đã có art
+### Armour 18/24: icon
+*varangian_guard, elite_varangian_guard, raider*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -661,8 +661,8 @@ Row 3 — Raider (Dark Age, team color olive): helmet = a plain rounded leather-
 ```
 
 
-### Giáp 18/24: art mặc trên người (tham chiếu)
-*varangian_guard, elite_varangian_guard, raider* — tham chiếu để vẽ texture
+### Armour 18/24: worn art (reference)
+*varangian_guard, elite_varangian_guard, raider*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -672,8 +672,8 @@ Figure 3 — Raider: wears helmet a plain rounded leather-and-felt cap; body a b
 ```
 
 
-### Giáp 19/24: icon
-*axe_raider, bearded_axeman, great_axeman* — đã có art
+### Armour 19/24: icon
+*axe_raider, bearded_axeman, great_axeman*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -683,8 +683,8 @@ Row 3 — Great Axeman (Imperial Age, team color teal): helmet = a conical iron 
 ```
 
 
-### Giáp 19/24: art mặc trên người (tham chiếu)
-*axe_raider, bearded_axeman, great_axeman* — tham chiếu để vẽ texture
+### Armour 19/24: worn art (reference)
+*axe_raider, bearded_axeman, great_axeman*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -694,8 +694,8 @@ Figure 3 — Great Axeman: wears helmet a conical iron helmet with a straight na
 ```
 
 
-### Giáp 20/24: icon
-*hirdman, norse_bowman, hird_bowman* — đã có art
+### Armour 20/24: icon
+*hirdman, norse_bowman, hird_bowman*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -705,8 +705,8 @@ Row 3 — Hird Bowman (Castle Age, team color olive): helmet = a mail coif cover
 ```
 
 
-### Giáp 20/24: art mặc trên người (tham chiếu)
-*hirdman, norse_bowman, hird_bowman* — tham chiếu để vẽ texture
+### Armour 20/24: worn art (reference)
+*hirdman, norse_bowman, hird_bowman*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -716,8 +716,8 @@ Figure 3 — Hird Bowman: wears helmet a mail coif covering the head and neck; b
 ```
 
 
-### Giáp 21/24: icon
-*marksman_of_the_hird, berserk, elite_berserk* — đã có art
+### Armour 21/24: icon
+*marksman_of_the_hird, berserk, elite_berserk*: art exists
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -727,8 +727,8 @@ Row 3 — Elite Berserk (Imperial Age, team color dark red): helmet = a conical 
 ```
 
 
-### Giáp 21/24: art mặc trên người (tham chiếu)
-*marksman_of_the_hird, berserk, elite_berserk* — tham chiếu để vẽ texture
+### Armour 21/24: worn art (reference)
+*marksman_of_the_hird, berserk, elite_berserk*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -738,8 +738,8 @@ Figure 3 — Elite Berserk: wears helmet a conical iron helmet with a straight n
 ```
 
 
-### Giáp 22/24: icon
-*war_engineer, woad_raider, elite_woad_raider* — thiếu art: woad_raider, elite_woad_raider
+### Armour 22/24: icon
+*war_engineer, woad_raider, elite_woad_raider*: art missing: woad_raider, elite_woad_raider
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -749,8 +749,8 @@ Row 3 — Elite Woad Raider (Imperial Age, team color dark green): helmet = a Ce
 ```
 
 
-### Giáp 22/24: art mặc trên người (tham chiếu)
-*war_engineer, woad_raider, elite_woad_raider* — tham chiếu để vẽ texture
+### Armour 22/24: worn art (reference)
+*war_engineer, woad_raider, elite_woad_raider*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -760,8 +760,8 @@ Figure 3 — Elite Woad Raider: wears helmet a Celtic bronze helmet with a crest
 ```
 
 
-### Giáp 23/24: icon
-*cataphract, elite_cataphract, mangudai* — thiếu art: mangudai
+### Armour 23/24: icon
+*cataphract, elite_cataphract, mangudai*: art missing: mangudai
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -771,8 +771,8 @@ Row 3 — Mangudai (Castle Age, team color blue): helmet = a Mongol conical iron
 ```
 
 
-### Giáp 23/24: art mặc trên người (tham chiếu)
-*cataphract, elite_cataphract, mangudai* — tham chiếu để vẽ texture
+### Armour 23/24: worn art (reference)
+*cataphract, elite_cataphract, mangudai*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -782,8 +782,8 @@ Figure 3 — Mangudai: wears helmet a Mongol conical iron hat with a fur trim; b
 ```
 
 
-### Giáp 24/24: icon
-*elite_mangudai, light_cavalry, cavalier* — thiếu art: elite_mangudai
+### Armour 24/24: icon
+*elite_mangudai, light_cavalry, cavalier*: art missing: elite_mangudai
 
 ```
 Hand-painted game item icons in the style of Age of Empires II: Definitive Edition inventory icons: clear bold silhouette, dark outline, saturated colors, top-left lighting, slightly painterly, NOT pixel art, NOT 3D render. Armor set icons. One image: 3 rows, 4 columns (1024x768 px); each row is one armor set, with the four pieces left to right: helmet, chestplate (tunic/body armor), leggings, boots; each piece is a separate item icon in its own square cell, same scale and angle across the image, front view. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -793,8 +793,8 @@ Row 3 — Cavalier (Imperial Age, team color blue): helmet = a steel sallet with
 ```
 
 
-### Giáp 24/24: art mặc trên người (tham chiếu)
-*elite_mangudai, light_cavalry, cavalier* — tham chiếu để vẽ texture
+### Armour 24/24: worn art (reference)
+*elite_mangudai, light_cavalry, cavalier*: reference for drawing the texture
 
 ```
 Armor texture reference sheet for a Minecraft mod, painted (not pixel) but flat and orthographic. One image 1536x1024 with 3 figures side by side; each figure is a blocky Minecraft-proportioned humanoid (head cube, rectangular torso, arms and legs as boxes) shown from FRONT in the upper half and from BACK in the lower half, standing in a neutral A-pose, no weapon, no shield, no face (bare skin color or helmet), no hands holding things. Show ONLY the armor pieces and underlying clothes, with clear panel lines so they can be cut into texture faces. The cloth areas that should take the player's team color must be drawn mid-grey (neutral, un-tinted) so the game can tint them; metal parts, mail, leather and trim keep their real colors. flat solid pure magenta background (#FF00FF), no shadows, no text, no watermark, no grid lines, no frame.
@@ -804,12 +804,12 @@ Figure 3 — Cavalier: wears helmet a steel sallet with a long tail guard and a 
 ```
 
 
-## D. Tàu ở Dock — thiết kế (20 tàu)
-Phần 1: bảng tham chiếu nhìn ngang để dựng model (3 tàu / ảnh, nền magenta). Phần 2: icon tranh minh họa cho từng tàu (1 ảnh / tàu, 512x512). Buồm luôn trơn một màu vì game nhuộm theo màu người chơi. Lưu icon thành portrait_<id>.png.
+## D. Dock ships: designs (20 ships)
+Part 1: side-view reference sheets for modelling (3 ships per image, magenta background). Part 2: an illustrated icon per ship (1 image per ship, 512x512). Sails are always plain single colour because the game tints them in the player colour. Save icons as portrait_<id>.png.
 
 
-### Tàu 1: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*fishing_ship, galley, war_galley* — dùng để dựng model tàu
+### Ships 1: side-view reference sheet (3 ships per image)
+*fishing_ship, galley, war_galley*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -819,8 +819,8 @@ Cell 3 "War Galley": a longer galley with two banks of oars, a larger mast and s
 ```
 
 
-### Tàu 2: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*galleon, fire_galley, fire_ship* — dùng để dựng model tàu
+### Ships 2: side-view reference sheet (3 ships per image)
+*galleon, fire_galley, fire_ship*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -830,8 +830,8 @@ Cell 3 "Fire Ship": a larger galley with a long bronze siphon at the bow spoutin
 ```
 
 
-### Tàu 3: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*fast_fire_ship, hulk, war_hulk* — dùng để dựng model tàu
+### Ships 3: side-view reference sheet (3 ships per image)
+*fast_fire_ship, hulk, war_hulk*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -841,8 +841,8 @@ Cell 3 "War Hulk": the hulk reinforced with iron plates along the hull, spiked b
 ```
 
 
-### Tàu 4: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*carrack, transport_ship, catapult_galleon* — dùng để dựng model tàu
+### Ships 4: side-view reference sheet (3 ships per image)
+*carrack, transport_ship, catapult_galleon*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -852,8 +852,8 @@ Cell 3 "Catapult Galleon": a wide galleon with a large wooden catapult (arm rais
 ```
 
 
-### Tàu 5: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*cannon_galleon, longship, elite_longship* — dùng để dựng model tàu
+### Ships 5: side-view reference sheet (3 ships per image)
+*cannon_galleon, longship, elite_longship*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -863,8 +863,8 @@ Cell 3 "Elite Longship": a larger Viking longship with a gilded dragon head and 
 ```
 
 
-### Tàu 6: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*elite_cannon_galleon, dromon, lou_chuan* — dùng để dựng model tàu
+### Ships 6: side-view reference sheet (3 ships per image)
+*elite_cannon_galleon, dromon, lou_chuan*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1536x384 px with 3 cells in a row.
@@ -874,8 +874,8 @@ Cell 3 "Lou Chuan": a huge Chinese tower ship (Lou Chuan): a wide flat-bottomed 
 ```
 
 
-### Tàu 7: bảng tham chiếu nhìn ngang (3 tàu / ảnh)
-*camara, dragon_ship* — dùng để dựng model tàu
+### Ships 7: side-view reference sheet (3 ships per image)
+*camara, dragon_ship*: used to model the ship
 
 ```
 Concept sheet for a Minecraft mod, painted (clean, flat colors, dark outline) NOT 3D render. Each ship is drawn in a clean SIDE VIEW (profile), bow pointing to the RIGHT, centered in its own cell, all ships at the same scale (bigger ships larger). Sails and flags plain cream-white with a small red banner (the game tints them by player color), no crew. No water, no waves, no sea, no shadows, no text, no watermark, no grid lines. Flat solid pure magenta background (#FF00FF). One image 1024x384 px with 2 cells in a row.
@@ -884,8 +884,8 @@ Cell 2 "Dragon Ship": a Chinese fire ship: a sleek red-lacquered war junk with a
 ```
 
 
-### Icon tàu: Fishing Ship
-*fishing_ship* — đã có portrait
+### Ship icon: Fishing Ship
+*fishing_ship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -893,8 +893,8 @@ Ship: Fishing Ship — a small open wooden fishing boat with a short mast and a 
 ```
 
 
-### Icon tàu: Galley
-*galley* — đã có portrait
+### Ship icon: Galley
+*galley*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -902,8 +902,8 @@ Ship: Galley — a slim low wooden galley with one bank of oars on each side, a 
 ```
 
 
-### Icon tàu: War Galley
-*war_galley* — đã có portrait
+### Ship icon: War Galley
+*war_galley*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -911,8 +911,8 @@ Ship: War Galley — a longer galley with two banks of oars, a larger mast and s
 ```
 
 
-### Icon tàu: Galleon
-*galleon* — đã có portrait
+### Ship icon: Galleon
+*galleon*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -920,8 +920,8 @@ Ship: Galleon — a large two-masted ship with a tall stern castle, a second dec
 ```
 
 
-### Icon tàu: Fire Galley
-*fire_galley* — đã có portrait
+### Ship icon: Fire Galley
+*fire_galley*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -929,8 +929,8 @@ Ship: Fire Galley — a small low galley with a bronze brazier and a short flame
 ```
 
 
-### Icon tàu: Fire Ship
-*fire_ship* — đã có portrait
+### Ship icon: Fire Ship
+*fire_ship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -938,8 +938,8 @@ Ship: Fire Ship — a larger galley with a long bronze siphon at the bow spoutin
 ```
 
 
-### Icon tàu: Fast Fire Ship
-*fast_fire_ship* — đã có portrait
+### Ship icon: Fast Fire Ship
+*fast_fire_ship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -947,8 +947,8 @@ Ship: Fast Fire Ship — a sleek narrow fast ship with twin bronze siphons at th
 ```
 
 
-### Icon tàu: Hulk
-*hulk* — đã có portrait
+### Ship icon: Hulk
+*hulk*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -956,8 +956,8 @@ Ship: Hulk — a broad round-hulled cog with one mast and a square sail, grappli
 ```
 
 
-### Icon tàu: War Hulk
-*war_hulk* — đã có portrait
+### Ship icon: War Hulk
+*war_hulk*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -965,8 +965,8 @@ Ship: War Hulk — the hulk reinforced with iron plates along the hull, spiked b
 ```
 
 
-### Icon tàu: Carrack
-*carrack* — đã có portrait
+### Ship icon: Carrack
+*carrack*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -974,8 +974,8 @@ Ship: Carrack — a large three-masted carrack with tall stern and bow castles, 
 ```
 
 
-### Icon tàu: Transport Ship
-*transport_ship* — thiếu portrait
+### Ship icon: Transport Ship
+*transport_ship*: portrait missing
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -983,8 +983,8 @@ Ship: Transport Ship — a broad, deep, round-bellied wooden cargo ship with a s
 ```
 
 
-### Icon tàu: Catapult Galleon
-*catapult_galleon* — đã có portrait
+### Ship icon: Catapult Galleon
+*catapult_galleon*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -992,8 +992,8 @@ Ship: Catapult Galleon — a wide galleon with a large wooden catapult (arm rais
 ```
 
 
-### Icon tàu: Cannon Galleon
-*cannon_galleon* — đã có portrait
+### Ship icon: Cannon Galleon
+*cannon_galleon*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1001,8 +1001,8 @@ Ship: Cannon Galleon — a wide galleon with three black bronze cannons along th
 ```
 
 
-### Icon tàu: Longship
-*longship* — đã có portrait
+### Ship icon: Longship
+*longship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1010,8 +1010,8 @@ Ship: Longship — a slim clinker-built Viking longship with a carved dragon hea
 ```
 
 
-### Icon tàu: Elite Longship
-*elite_longship* — đã có portrait
+### Ship icon: Elite Longship
+*elite_longship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1019,8 +1019,8 @@ Ship: Elite Longship — a larger Viking longship with a gilded dragon head and 
 ```
 
 
-### Icon tàu: Elite Cannon Galleon
-*elite_cannon_galleon* — đã có portrait
+### Ship icon: Elite Cannon Galleon
+*elite_cannon_galleon*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1028,8 +1028,8 @@ Ship: Elite Cannon Galleon — the elite cannon galleon: bigger and richer than 
 ```
 
 
-### Icon tàu: Dromon
-*dromon* — đã có portrait
+### Ship icon: Dromon
+*dromon*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1037,8 +1037,8 @@ Ship: Dromon — a Byzantine war galley, long and low, one or two banks of oars,
 ```
 
 
-### Icon tàu: Lou Chuan
-*lou_chuan* — đã có portrait
+### Ship icon: Lou Chuan
+*lou_chuan*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1046,8 +1046,8 @@ Ship: Lou Chuan — a huge Chinese tower ship (Lou Chuan): a wide flat-bottomed 
 ```
 
 
-### Icon tàu: Camara
-*camara* — đã có portrait
+### Ship icon: Camara
+*camara*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
@@ -1055,8 +1055,8 @@ Ship: Camara — a small, fast, open pirate rowboat with a low single mast and a
 ```
 
 
-### Icon tàu: Dragon Ship
-*dragon_ship* — đã có portrait
+### Ship icon: Dragon Ship
+*dragon_ship*: portrait exists
 
 ```
 Square portrait icon, 512x512 px, in the style of the official Age of Empires II: Definitive Edition unit portraits: a detailed hand-painted digital illustration (NOT pixel art). A medieval wooden ship seen at a 3/4 angle from the front-left, bow pointing to the right, sailing on a dark choppy sea with a little foam, dramatic cold-blue sky with warm-orange rim lighting from the top-left, painterly texture. The sail is a plain single-color red (no stripes, no patterns). No frame, no text, no watermark, no logo.
