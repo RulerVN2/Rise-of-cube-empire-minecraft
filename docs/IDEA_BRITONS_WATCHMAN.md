@@ -1,4 +1,4 @@
-# Britons Barracks unit - Watchman (ĐÃ LÀM v426; xem TESTING.md; số liệu bản nháp CHƯA cân bằng)
+# Britons Barracks unit - Watchman (DONE in v426 of the old mod; see TESTING.md; draft numbers, NOT balanced)
 
 Inspired by the watchmen / sheriff's men of Robin Hood. Trained at the Barracks, Britons only.
 Tiers: Watchman (Castle Age) -> Elite Watchman (Imperial Age). Class: shock infantry.

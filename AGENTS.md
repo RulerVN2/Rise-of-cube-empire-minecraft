@@ -1,56 +1,57 @@
-# AGENTS.md — quy tắc làm việc cho AI / người đóng góp
+# AGENTS.md: working rules for AI tools and contributors
 
-> **Đang làm trên nhánh `ron-core`?** Đọc `docs/HANDOFF_RON_CORE.md` trước. Với `ron-core` file đó được ưu tiên khi mâu thuẫn (giữ lương thực + gỗ + vàng, mod id `reignofnether`, có phe Illager, có thể chạy Gradle cục bộ). Phần dưới chủ yếu nói về nhánh `main`.
+> **Working on the current mod (the old `ron-core` branch, now `main`)?** Read `docs/HANDOFF_RON_CORE.md` first. Where the two files disagree, that one wins (food + wood + gold are kept, mod id `reignofnether`, there is an Illager faction, Gradle can run locally). The text below is mostly about the old mod.
 
-Dự án: Forge 1.20.1 mod "Rise of Cubic Empire" (mod id `aoe2`, hiển thị "RoN - ROCE"). Bản mở rộng không chính thức lấy cảm hứng từ Reign of Nether (RoN, GPL-3.0). Repo theo GPL-3.0.
+Project: Forge 1.20.1 mod "Rise of Cubic Empire" (mod id `aoe2`, shown as "RoN - ROCE"). An unofficial expansion inspired by Reign of Nether (RoN, GPL-3.0). The repository is GPL-3.0.
 
-## Ngôn ngữ và cách viết
-- Người dùng nói tiếng Việt: luôn trả lời bằng tiếng Việt.
-- Dùng TÊN THẬT TRONG GAME, không dùng ID nội bộ khi trao đổi. Bảng tên theo phe: `docs/BUILDING_NAMES.md`.
-  - Phe: Villager (`human`), Illager (`nomad`), The Horde (`horde`), Nether (`nether`).
-  - Ví dụ: Governor Center / Loot Market / Brew Station; Blacksmith / Forge Tent / Bone Pit; War Workshop / Siege Camp / Blight Forge; Castle / Woodland Mansion / Stronghold.
-  - Đơn vị: Pillager, Vindicator (id `axeman`), Rocket Soldier, Musketeer (id `ashigaru`), War Bear, Nordic Troops, Mounted Catapult, Ravager.
-- Khi buộc phải nhắc ID: viết "tên thật (ID `x`)", tên thật đứng trước. Nói rõ phe nào, không gộp chung tên.
+## Language and writing
+- **Everything written in the repository is in English: credits, documents, `TESTING.md` entries, code comments, commit messages** (owner's rule, 2026-12-28). Names of people and studios keep their own spelling. Translations of the game texts (`lang/vi_vn.json` and others) are not affected.
+- The owner speaks Vietnamese: always answer them in Vietnamese in chat.
+- Use the REAL IN-GAME NAMES, not internal ids, when talking about things. Names per faction: `docs/BUILDING_NAMES.md`.
+  - Factions: Villager (`human`), Illager (`nomad`), The Horde (`horde`), Nether (`nether`).
+  - Examples: Governor Center / Loot Market / Brew Station; Blacksmith / Forge Tent / Bone Pit; War Workshop / Siege Camp / Blight Forge; Castle / Woodland Mansion / Stronghold.
+  - Units: Pillager, Vindicator (id `axeman`), Rocket Soldier, Musketeer (id `ashigaru`), War Bear, Nordic Troops, Mounted Catapult, Ravager.
+- If an id has to be mentioned: write "real name (ID `x`)", real name first. Say which faction it is; do not merge names of several factions.
 
-## Quyết định thiết kế đang giữ
-- Không có Ages (minAge ép 0), chỉ vàng + gỗ, chưa làm Heroes, quặng không bị Nether lan chuyển, AI còn thử nghiệm.
-- `Balance.Stat.age` chỉ là nhãn tier (kiểu Warcraft 3), không khóa theo tier. Khóa lính theo công trình: `TrainRecipe.requiredBuilding` / `needsBuilding`.
-- Ưu tiên dùng code và cơ chế RoN khi có thể ("cứ lấy code RoN"), nhưng mod có bản sắc riêng.
-- Fog of war của mod chỉ là lớp phủ phía client (giữ để thử beta). Mixin của RoN không port được.
-- `Aoe2Mod.DEV_CHEATS` phải là `false`.
+## Design decisions in force
+- No Ages (minAge forced to 0), only gold + wood, no Heroes yet, ores are not converted by the Nether spread, the AI is still experimental.
+- `Balance.Stat.age` is only a tier label (Warcraft 3 style) and locks nothing. Units are locked by buildings: `TrainRecipe.requiredBuilding` / `needsBuilding`.
+- Prefer RoN's code and mechanics where possible (the owner: "just take RoN's code"), but the mod has an identity of its own.
+- The mod's fog of war is only a client-side overlay (kept for the beta test). RoN's mixins cannot be ported.
+- `Aoe2Mod.DEV_CHEATS` must be `false`.
 
-## Kiểm thử
-- Không chạy được game hay Gradle cục bộ trong môi trường AI: CI là nơi kiểm tra duy nhất.
-- Thành công = CI báo "All 226 required tests passed" (mod chính) và "All 6 required tests passed" (mod vũ khí).
-- Test hay chập chờn (chạy lại là qua, không phải lỗi): `cavalryBeatsPillager`, `aiPlaysHorde`, `aiPlaysNether`, `detourCavalryGap2`, `pathcavalrygap4`, `lavaTankRules`, `netherZoneRestoresGround`, `nordictroopsrealticks`, `nordictroopsobeysmove`, `mountbuttonautofind`, `latencyMoveWhileFighting`. Chỉ coi là chập chờn nếu nằm trong danh sách và qua khi chạy lại.
-- Mỗi thay đổi thêm một mục vào `TESTING.md`, tăng số BUILD (hiện v939).
-- `python3 tools/sync_weapons_mod.py --check` phải xanh. Nếu lỗi thời: chạy `python3 tools/sync_weapons_mod.py`, kiểm tra lại, commit các file `weapons-mod/`. Sau khi chạy công cụ: `git checkout -- tools/__pycache__`.
-- Trong lớp đồng bộ sang mod vũ khí, `ModItems`, `ModArmorMaterials`, `CombatEvents`, `BonusArmor` phải giữ nguyên. Code cần mod chính nằm giữa `// AOE2-ONLY-BEGIN` và `// AOE2-ONLY-END`.
+## Testing
+- The game and Gradle cannot be run locally in the AI environment: CI is the only place to check.
+- Success = CI reports "All 226 required tests passed" (main mod) and "All 6 required tests passed" (weapons mod).
+- Flaky tests (they pass when run again, not a bug): `cavalryBeatsPillager`, `aiPlaysHorde`, `aiPlaysNether`, `detourCavalryGap2`, `pathcavalrygap4`, `lavaTankRules`, `netherZoneRestoresGround`, `nordictroopsrealticks`, `nordictroopsobeysmove`, `mountbuttonautofind`, `latencyMoveWhileFighting`. Only call a failure flaky if the test is on this list and passes when run again.
+- Every change adds an entry to `TESTING.md` and raises the BUILD number (now v939).
+- `python3 tools/sync_weapons_mod.py --check` must be green. If it is out of date: run `python3 tools/sync_weapons_mod.py`, check again, commit the `weapons-mod/` files. After running the tool: `git checkout -- tools/__pycache__`.
+- In the classes synced to the weapons mod, `ModItems`, `ModArmorMaterials`, `CombatEvents` and `BonusArmor` must stay as they are. Code that needs the main mod goes between `// AOE2-ONLY-BEGIN` and `// AOE2-ONLY-END`.
 
-## Cấm / thận trọng
-- KHÔNG chạy `tools/gen_civs.py` (ghi đè `Civ.java` đã sửa tay).
-- KHÔNG chạy trọn `tools/import_ron36.py` (ghi đè JSON công trình đã sửa tay, như bộ Human V4 và Governor Center). Chỉ chuyển từng file qua `import_ron36.convert(path, has_base)`.
-- Không chạy script mà chưa rõ cách dùng dòng lệnh.
-- Không xóa `tools/__pycache__` (đang được theo dõi bởi git).
-- Không sửa mẫu khối (schematic) công trình, trừ khi người dùng yêu cầu rõ và khối màu đội `blue_*` đã duyệt ở v906.
-- Đổi ID nội bộ công trình (tách theo phe) là thay đổi lớn, làm hỏng save cũ: chỉ làm khi người dùng đồng ý, theo từng đợt.
+## Forbidden / be careful
+- Do NOT run `tools/gen_civs.py` (it overwrites the hand-edited `Civ.java`).
+- Do NOT run the whole of `tools/import_ron36.py` (it overwrites hand-edited building JSON, such as the Human V4 set and the Governor Center). Convert single files with `import_ron36.convert(path, has_base)`.
+- Do not run a script before you know how its command line works.
+- Do not delete `tools/__pycache__` (git tracks it).
+- Do not edit building schematics unless the owner clearly asks for it and the `blue_*` team colour block was approved in v906.
+- Changing internal building ids (splitting them per faction) is a big change that breaks old saves: only with the owner's consent, in batches.
 
-## Quy trình làm việc chung nhiều AI
-- Mỗi AI làm trên nhánh riêng; người dùng gộp vào `main`. Luôn `git pull` trước khi làm.
-- Không để hai bên sửa cùng lúc `Civ.java`, `TrainRecipe.java`, `TESTING.md`.
-- Commit kết thúc bằng dòng đồng tác giả của công cụ đang dùng.
-- Sau mỗi lần cập nhật code, đưa lệnh chạy thành HAI khối riêng (người dùng dùng MSYS2 UCRT64 trên Windows):
+## Working with several AIs
+- Each AI works on its own branch; the owner merges into `main`. Always `git pull` before starting.
+- Two sides must not edit `Civ.java`, `TrainRecipe.java` or `TESTING.md` at the same time.
+- Commits end with the co-author line of the tool that was used.
+- After each code update, give the run commands as TWO separate blocks (the owner uses MSYS2 UCRT64 on Windows):
   ```
   cd ~/Documents/Rise-of-cube-empire-minecraft
   ```
   ```
   git pull && ./gradlew runClient
   ```
-  Build: `git pull && ./gradlew build` (jar `build/libs/aoe2-0.1.0.jar`, bỏ qua `-sources.jar`).
+  Build: `git pull && ./gradlew build` (jar `build/libs/aoe2-0.1.0.jar`, ignore `-sources.jar`).
 
-## Điểm kiến trúc cần biết
-- `Building` (enum slot), `AreaKind` (id lõi như `blacksmith_core`), `BuildingNames` (tên theo phe), `Civ.java` (tập lacks/whitelist quyết định phe có gì), `Building.VARIANT_FRAMES`, JSON `data/aoe2/buildings/<slot>_<civ>.json`, lang `building.aoe2.*`.
-- Huấn luyện: `TrainRecipe` theo từng `AreaKind` (thứ tự = thứ tự UI và phím tắt); khóa tech `needsTech`, khóa công trình `needsBuilding`. Điểm chặn: `OwnedBlockEntity.enqueueCore`, `CommandScreen`, `TrainScreen`, `AiBrain.military`.
-- Điều hướng và lệnh kiểu RoN: `UnitNavigation`, `UnitMoveGoal`, `AoeUnitEntity`, `RtsPath`, `UnitBuildingAttackGoal`, `VillagerGatherGoal`, `SiegeAttackGoal`, `GroupPace`.
-- Hiệu ứng công trình: `BuildingHealth.damage/crumble/blast/collapse`.
-- Chưa port từ RoN: animation windup, pathfinder bất đồng bộ có cache chunk, kéo thả đội hình, Call to Arms / Back to Work, lọc fog phía server.
+## Architecture notes
+- `Building` (slot enum), `AreaKind` (core ids such as `blacksmith_core`), `BuildingNames` (names per faction), `Civ.java` (the lacks / whitelist sets decide what a faction has), `Building.VARIANT_FRAMES`, JSON `data/aoe2/buildings/<slot>_<civ>.json`, lang `building.aoe2.*`.
+- Training: `TrainRecipe` per `AreaKind` (its order = order in the UI and hotkeys); tech lock `needsTech`, building lock `needsBuilding`. Checked in: `OwnedBlockEntity.enqueueCore`, `CommandScreen`, `TrainScreen`, `AiBrain.military`.
+- RoN-style navigation and orders: `UnitNavigation`, `UnitMoveGoal`, `AoeUnitEntity`, `RtsPath`, `UnitBuildingAttackGoal`, `VillagerGatherGoal`, `SiegeAttackGoal`, `GroupPace`.
+- Building effects: `BuildingHealth.damage/crumble/blast/collapse`.
+- Not ported from RoN: animation windup, asynchronous pathfinder with chunk cache, drag formations, Call to Arms / Back to Work, server-side fog filtering.

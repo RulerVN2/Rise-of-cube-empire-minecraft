@@ -1,45 +1,45 @@
-# Bộ 9 công trình "The Forgotten | Ancient" — concept phe thứ 5
+# The 9 buildings of "The Forgotten | Ancient": concept of a fifth faction
 
-Chỉ LƯU bản vẽ cho concept phe thứ 5 (chưa có trong code, chưa thuộc Villager, Illager, The Horde hay Nether). Game không đọc thư mục này (không nằm trong jar). Chủ dự án tự dựng lại trong game khi cần. Do chủ dự án cung cấp.
+Only STORES blueprints for the concept of a fifth faction (not in the code, does not belong to Villager, Illager, The Horde or Nether). The game does not read this folder (it is not in the jar). The project owner rebuilds them in game when needed. Supplied by the project owner.
 
-Định dạng: Sponge schematic v2, DataVersion 3465 (Minecraft 1.20.1). Kích thước: rộng × cao × dài (đã kiểm từ file). Ảnh xem trước nằm trong `previews/`.
+Format: Sponge schematic v2, DataVersion 3465 (Minecraft 1.20.1). Sizes: width × height × length (checked from the files). Previews are in `previews/`.
 
-| Công trình (tên file) | Kích thước | Số khối | Ghi chú |
+| Building (file name) | Size | Blocks | Notes |
 |---|---|---|---|
-| `Ancient_Heart_V2.schem` | 13 × 11 × 13 | 394 | Công trình trung tâm (lớn nhất) |
-| `Ancient_Dwelling.schem` | 9 × 8 × 7 | 199 | Nhà ở |
-| `Ancient_Vault.schem` | 9 × 9 × 8 | 215 | Kho (15 thùng barrel) |
-| `Ancient_Pasture.schem` | 9 × 5 × 9 | 100 | Chuồng thú, cổng đóng; xem `docs/IDEA_PASTURE.md` (ý tưởng tương lai) |
-| `../Silent_Barracks_V2.schem` | 9 × 11 × 9 | 328 | Trại lính; file nằm ở thư mục cha, giống hệt bản trong gói (đã so sánh) |
-| `Ancient_Factory_V3.schem` | 9 × 10 × 9 | 268 | Xưởng (blast furnace, anvil, grindstone) |
-| `Ancient_Monastery.schem` | 11 × 12 × 10 | 328 | Tu viện (bookshelf, lectern) |
-| `Ancient_Watchtower_5x12x5.schem` | 5 × 12 × 5 | 176 | Tháp canh, thang leo, cổng đóng thủ công |
-| `Ancient_Fort.schem` | 11 × 11 × 11 | 398 | Pháo đài |
+| `Ancient_Heart_V2.schem` | 13 × 11 × 13 | 394 | Main building (the largest) |
+| `Ancient_Dwelling.schem` | 9 × 8 × 7 | 199 | House |
+| `Ancient_Vault.schem` | 9 × 9 × 8 | 215 | Storage (15 barrels) |
+| `Ancient_Pasture.schem` | 9 × 5 × 9 | 100 | Animal pen, closed gate; see `docs/IDEA_PASTURE.md` (future idea) |
+| `../Silent_Barracks_V2.schem` | 9 × 11 × 9 | 328 | Barracks; the file is in the parent folder and identical to the one in the pack (compared) |
+| `Ancient_Factory_V3.schem` | 9 × 10 × 9 | 268 | Workshop (blast furnace, anvil, grindstone) |
+| `Ancient_Monastery.schem` | 11 × 12 × 10 | 328 | Monastery (bookshelves, lectern) |
+| `Ancient_Watchtower_5x12x5.schem` | 5 × 12 × 5 | 176 | Watchtower, ladder, gate closed by hand |
+| `Ancient_Fort.schem` | 11 × 11 × 11 | 398 | Fortress |
 
-Chưa kiểm thử AI hay dựng trong game. Gói gốc còn thư mục `Pasture/` (mã thử, NBT, skin cừu): CHƯA lưu vào repo vì không thuộc yêu cầu và là mã nguồn bên ngoài chưa xem xét.
+Not tested with the AI or built in game. The original pack also has a folder `Pasture/` (test code, NBT, sheep skin): NOT stored in the repository, because it was not asked for and is outside source code that has not been reviewed.
 
-## Khối đại diện cho phe (đề xuất, chưa gắn vào code)
+## Signature block of the faction (proposal, not in the code)
 
-Bảng màu thật của bộ này: deepslate (polished, tiles, bricks, chiseled), dark prismarine, gỗ sồi đen và vân sam, sculk và sculk catalyst, soul lantern, đồng oxy hóa (`oxidized_cut_copper`), froglight ochre và verdant, sea lantern, cyan wall banner.
+The real palette of this set: deepslate (polished, tiles, bricks, chiseled), dark prismarine, dark oak and spruce, sculk and sculk catalyst, soul lantern, oxidized copper (`oxidized_cut_copper`), ochre and verdant froglight, sea lantern, cyan wall banner.
 
-**Cẩn thận trùng với The Horde:** The Horde đã dùng họ deepslate (icon `deepslate_tiles`, `deepslate_bricks`; khối khởi đầu `deepslate`, `polished_deepslate`...), `dark_prismarine` (Altar of Darkness, Monster Market), sculk catalyst (cơ chế riêng). Vì vậy KHÔNG nên lấy deepslate, dark prismarine hay sculk làm khối đại diện của phe này.
+**Careful, this overlaps with The Horde:** The Horde already uses the deepslate family (icons `deepslate_tiles`, `deepslate_bricks`; starting blocks `deepslate`, `polished_deepslate`...), `dark_prismarine` (Altar of Darkness, Monster Market) and the sculk catalyst (a mechanic of its own). So deepslate, dark prismarine and sculk should NOT be this faction's signature block.
 
-**Khối đại diện (chủ dự án đã chốt): `oxidized_cut_copper`** (đồng oxy hóa xanh lục lam). Không phe nào dùng (không có trong icon, chân dung hay khối khởi đầu của bốn phe), xuất hiện trong 8 trên 9 công trình, và ăn màu với cyan banner của bộ. Khối phụ: `ochre_froglight` và `verdant_froglight` (cũng chưa phe nào dùng).
+**Signature block (decided by the owner): `oxidized_cut_copper`** (oxidized copper, blue-green). No faction uses it (not among the icons, portraits or starting blocks of the four factions), it appears in 8 of the 9 buildings and matches the set's cyan banner. Secondary blocks: `ochre_froglight` and `verdant_froglight` (also unused).
 
-Gợi ý icon riêng cho từng công trình (mỗi cái chưa dùng ở bất kỳ phe nào, và không trùng nhau trong cùng phe):
+Suggested icon for each building (none is used by any faction, and none repeats within this one):
 
-| Công trình | Icon đề xuất | Ghi chú |
+| Building | Suggested icon | Notes |
 |---|---|---|
-| Ancient Heart | `oxidized_cut_copper` | khối đại diện |
+| Ancient Heart | `oxidized_cut_copper` | signature block |
 | Ancient Dwelling | `ochre_froglight` | |
-| Ancient Vault | `lodestone_side` | không có trong schematic nhưng chưa ai dùng; hợp công trình kho |
-| Ancient Pasture | `dark_oak_fence` | cần ảnh icon dựng sẵn (hàng rào không có mặt phẳng đẹp) |
-| Silent Barracks | `iron_bars` | cần ảnh icon dựng sẵn |
+| Ancient Vault | `lodestone_side` | not in the schematic, but unused; suits a storage building |
+| Ancient Pasture | `dark_oak_fence` | needs a prepared icon (fences have no nice flat side) |
+| Silent Barracks | `iron_bars` | needs a prepared icon |
 | Ancient Factory | `grindstone_side` | |
 | Ancient Monastery | `verdant_froglight` | |
-| Ancient Watchtower | `soul_lantern` | texture trong `textures/item` |
-| Ancient Fort | `stripped_spruce_log` | Illager đang dùng `stripped_dark_oak_log`, khác khối |
+| Ancient Watchtower | `soul_lantern` | texture in `textures/item` |
+| Ancient Fort | `stripped_spruce_log` | the Illager uses `stripped_dark_oak_log`, a different block |
 
-Khối khởi đầu (lớp đáy) thật của từng schematic gần như đều là `polished_deepslate` (Silent Barracks, Dwelling, Factory, Fort, Heart, Monastery, Pasture, Vault), riêng Watchtower là `deepslate_tiles`. Khối này trùng The Horde (`polished_deepslate` ở Slime Pit và Monster Market), nên nếu muốn khác thì dùng khối đồng oxy hóa hoặc `chiseled_deepslate`/`dark_oak_planks` cho lớp đáy, nhưng việc đó đòi sửa mẫu khối, cần chủ dự án yêu cầu rõ.
+The real starting block (bottom layer) of almost every schematic is `polished_deepslate` (Silent Barracks, Dwelling, Factory, Fort, Heart, Monastery, Pasture, Vault); the Watchtower has `deepslate_tiles`. This is the same as The Horde (`polished_deepslate` in the Slime Pit and Monster Market). To be different, the bottom layer could use oxidized copper or `chiseled_deepslate` / `dark_oak_planks`, but that means editing the schematics, which needs a clear request from the owner.
 
-Tài liệu đầy đủ khối đã dùng của bốn phe: `docs/FACTION_BLOCKS.md`.
+Full list of the blocks used by the four factions: `docs/FACTION_BLOCKS.md`.

@@ -5331,3 +5331,8 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 ## ron-core: credits say that AI tools were used on the models
 - `CREDITS.md` and `README.md`: models by Nova Studio, @Hieu02 and Long were made by the artists and then refined with AI tools (told to the owner by the artists). Text only. Still open: which models exactly.
+
+## ron-core: documents in English
+- Owner's rule (2026-12-28): credits and documents in the repository are written in English. The rule is in `AGENTS.md` and `docs/HANDOFF_RON_CORE.md`.
+- Translated: `AGENTS.md`, the documents about the current mod in `docs/` (handoff, plan, quality bar, building names, faction blocks, future ideas) and the READMEs in `custom_buildings/`. `docs/QUALITY_BAR.md` also says now that models were refined with AI tools.
+- Not translated yet: older entries of this file, the documents of the old mod (`docs/CIV_*`, `docs/NAVAL_*`, `docs/PROMPTS_*`, `HANDOFF.md`, `DESIGN_IDEAS.md` and others), comments in `tools/`. Text only, no code change.

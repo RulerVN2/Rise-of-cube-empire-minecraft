@@ -1,17 +1,17 @@
-# Khối đã dùng cho icon và công trình theo phe
+# Blocks used for icons and buildings, per faction
 
-Bảng này lập từ code (bản `0.1.0-beta.1`), dùng để chọn khối cho phe mới mà không bị trùng. Ba loại khối của mỗi công trình:
+This table was made from the code (version `0.1.0-beta.1`). Use it to pick blocks for a new faction without repeating existing ones. Each building has three kinds of blocks:
 
-- **Icon**: texture hiện ở nút trong menu xây. Lấy từ `textures/block/*.png`, `textures/item/*.png` của Minecraft hoặc `textures/icons/blocks/*.png` của mod (ảnh khối dựng sẵn).
-- **Khối chân dung** (`portraitBlock`): khối vẽ trong khung chân dung công trình khi chọn nó.
-- **Khối khởi đầu** (`startingBlockTypes`): khối mà nền móng công trình được dựng bằng khi bắt đầu xây. Công trình không tự khai báo thì cột này ghi "(mặc định)" (lấy từ lớp cha).
+- **Icon**: the texture on the button in the build menu. From Minecraft's `textures/block/*.png` or `textures/item/*.png`, or the mod's `textures/icons/blocks/*.png` (prepared block pictures).
+- **Portrait block** (`portraitBlock`): the block drawn in the portrait frame when the building is selected.
+- **Starting blocks** (`startingBlockTypes`): the blocks that the foundation is made of when construction starts. Buildings that do not declare them show "(default)" (taken from the parent class).
 
-Tên công trình là tên hiển thị trong game; chỉ liệt kê công trình có trong menu của phe (không có Beacon dùng chung, cầu và kho vẫn có).
+Building names are the in-game names; only buildings in the faction's menu are listed (the shared Beacon is left out, bridges and storage buildings are included).
 
 
 ## Villager
 
-| Công trình | Icon | Khối chân dung | Khối khởi đầu |
+| Building | Icon | Portrait block | Starting blocks |
 |---|---|---|---|
 | Town Centre | `polished_granite` | `polished_granite` | `stone_brick_stairs`, `grass_block`, `polished_andesite_stairs` |
 | Stockpile | `chest` | `-` | `oak_log` |
@@ -28,13 +28,13 @@ Tên công trình là tên hiển thị trong game; chỉ liệt kê công trìn
 | Wheat Farm | `hay_block_side` | `hay_block` | `oak_log` |
 | Iron Golem | `iron_block` | `iron_block` | `jungle_fence` |
 
-Icon đã dùng (14): `chest`, `cobblestone`, `dispenser_front`, `enchanting_table_top`, `fletching_table_front`, `hay_block_side`, `iron_block`, `lectern_sides`, `oak_fence`, `oak_log`, `polished_granite`, `saddle`, `smithing_table_front`, `stone_bricks`.
+Icons in use (14): `chest`, `cobblestone`, `dispenser_front`, `enchanting_table_top`, `fletching_table_front`, `hay_block_side`, `iron_block`, `lectern_sides`, `oak_fence`, `oak_log`, `polished_granite`, `saddle`, `smithing_table_front`, `stone_bricks`.
 
-Khối khởi đầu đã dùng (15): `cobblestone`, `dark_oak_planks`, `grass_block`, `jungle_fence`, `oak_log`, `oak_planks`, `polished_andesite`, `polished_andesite_stairs`, `spruce_planks`, `spruce_slab`, `spruce_stairs`, `stone_brick_slab`, `stone_brick_stairs`, `stone_brick_wall`, `stone_bricks`.
+Starting blocks in use (15): `cobblestone`, `dark_oak_planks`, `grass_block`, `jungle_fence`, `oak_log`, `oak_planks`, `polished_andesite`, `polished_andesite_stairs`, `spruce_planks`, `spruce_slab`, `spruce_stairs`, `stone_brick_slab`, `stone_brick_stairs`, `stone_brick_wall`, `stone_bricks`.
 
 ## Illager
 
-| Công trình | Icon | Khối chân dung | Khối khởi đầu |
+| Building | Icon | Portrait block | Starting blocks |
 |---|---|---|---|
 | Great Tent | `dark_oak_log` | `dark_oak_log` | `spruce_planks`, `cobblestone`, `cobblestone_stairs` |
 | Illager Stockpile | `chest` | `barrel` | `oak_log`, `barrel`, `cobblestone` |
@@ -49,13 +49,13 @@ Khối khởi đầu đã dùng (15): `cobblestone`, `dark_oak_planks`, `grass_b
 | Woodland Mansion | `stripped_dark_oak_log` | `dark_oak_planks` | `birch_planks`, `stone_bricks`, `deepslate_bricks` |
 | Potato Farm | `potato` | `composter` | `stripped_acacia_log`, `farmland`, `acacia_log` |
 
-Icon đã dùng (12): `barrel_side`, `bookshelf`, `chest`, `cobblestone`, `dark_oak_log`, `dark_oak_planks`, `gray_wool`, `hay_block_side`, `oak_log`, `potato`, `smithing_table_front`, `stripped_dark_oak_log`.
+Icons in use (12): `barrel_side`, `bookshelf`, `chest`, `cobblestone`, `dark_oak_log`, `dark_oak_planks`, `gray_wool`, `hay_block_side`, `oak_log`, `potato`, `smithing_table_front`, `stripped_dark_oak_log`.
 
-Khối khởi đầu đã dùng (18): `acacia_log`, `barrel`, `birch_planks`, `bookshelf`, `cobblestone`, `cobblestone_stairs`, `dark_oak_planks`, `deepslate_bricks`, `farmland`, `hay_block`, `light_gray_wool`, `mossy_cobblestone`, `oak_log`, `polished_andesite`, `spruce_fence`, `spruce_planks`, `stone_bricks`, `stripped_acacia_log`.
+Starting blocks in use (18): `acacia_log`, `barrel`, `birch_planks`, `bookshelf`, `cobblestone`, `cobblestone_stairs`, `dark_oak_planks`, `deepslate_bricks`, `farmland`, `hay_block`, `light_gray_wool`, `mossy_cobblestone`, `oak_log`, `polished_andesite`, `spruce_fence`, `spruce_planks`, `stone_bricks`, `stripped_acacia_log`.
 
 ## The Horde
 
-| Công trình | Icon | Khối chân dung | Khối khởi đầu |
+| Building | Icon | Portrait block | Starting blocks |
 |---|---|---|---|
 | Mausoleum | `deepslate_tiles` | `deepslate_tiles` | `stone`, `stone_brick_stairs`, `stone_bricks` |
 | Dark Stockpile | `chest` | `-` | `spruce_log` |
@@ -75,16 +75,16 @@ Khối khởi đầu đã dùng (18): `acacia_log`, `barrel`, `birch_planks`, `b
 | Horde Witch Hut | `mossy_cobblestone` | `mossy_cobblestone` | `mossy_cobblestone`, `oak_leaves`, `dark_oak_planks` |
 | Haunted House | `dark_oak_log` | `dark_oak_log` | `spruce_planks`, `dark_oak_log` |
 
-Icon đã dùng (17): `bone_block_side`, `brewing_stand`, `cauldron_side`, `chest`, `dark_oak_log`, `deepslate_bricks`, `deepslate_tiles`, `glass_bottle`, `mossy_cobblestone`, `mossy_stone_bricks`, `pumpkin_side`, `reinforced_deepslate_side`, `sculk_catalyst_side`, `slime_block`, `soul_sand`, `spawner`, `spruce_fence`.
+Icons in use (17): `bone_block_side`, `brewing_stand`, `cauldron_side`, `chest`, `dark_oak_log`, `deepslate_bricks`, `deepslate_tiles`, `glass_bottle`, `mossy_cobblestone`, `mossy_stone_bricks`, `pumpkin_side`, `reinforced_deepslate_side`, `sculk_catalyst_side`, `slime_block`, `soul_sand`, `spawner`, `spruce_fence`.
 
-Khối khởi đầu đã dùng (22): `blackstone`, `cobbled_deepslate`, `cracked_deepslate_bricks`, `dark_oak_log`, `dark_oak_planks`, `deepslate`, `deepslate_brick_slab`, `deepslate_brick_stairs`, `deepslate_bricks`, `deepslate_tile_slab`, `mossy_cobblestone`, `mossy_stone_bricks`, `mud`, `oak_leaves`, `polished_blackstone`, `polished_blackstone_wall`, `smooth_sandstone_stairs`, `spruce_log`, `spruce_planks`, `stone`, `stone_brick_stairs`, `stone_bricks`.
+Starting blocks in use (22): `blackstone`, `cobbled_deepslate`, `cracked_deepslate_bricks`, `dark_oak_log`, `dark_oak_planks`, `deepslate`, `deepslate_brick_slab`, `deepslate_brick_stairs`, `deepslate_bricks`, `deepslate_tile_slab`, `mossy_cobblestone`, `mossy_stone_bricks`, `mud`, `oak_leaves`, `polished_blackstone`, `polished_blackstone_wall`, `smooth_sandstone_stairs`, `spruce_log`, `spruce_planks`, `stone`, `stone_brick_stairs`, `stone_bricks`.
 
 ## Nether
 
-| Công trình | Icon | Khối chân dung | Khối khởi đầu |
+| Building | Icon | Portrait block | Starting blocks |
 |---|---|---|---|
 | Central Portal | `obsidian` | `obsidian` | `nether_bricks` |
-| Basic Portal | `gray_glazed_terracotta` | `gray_glazed_terracotta` | (mặc định) |
+| Basic Portal | `gray_glazed_terracotta` | `gray_glazed_terracotta` | (default) |
 | Netherwart Farm | `nether_wart_stage2` | `nether_wart_block` | `warped_stem` |
 | Bastion | `chiseled_polished_blackstone` | `chiseled_polished_blackstone` | `polished_blackstone`, `polished_blackstone_bricks`, `cracked_polished_blackstone_bricks` |
 | Nether Stable | `crimson_stem` | `crimson_stem` | `nether_brick_fence` |
@@ -95,14 +95,14 @@ Khối khởi đầu đã dùng (22): `blackstone`, `cobbled_deepslate`, `cracke
 | War Depot | `gilded_blackstone` | `gilded_blackstone` | `polished_blackstone_bricks`, `polished_blackstone_brick_stairs`, `crimson_planks` |
 | Blackstone Bridge | `netherbrick_fence` | `nether_brick_fence` | `chiseled_polished_blackstone` |
 
-Icon đã dùng (10): `chiseled_nether_bricks`, `chiseled_polished_blackstone`, `crimson_stem`, `gilded_blackstone`, `gray_glazed_terracotta`, `magma`, `nether_wart_stage2`, `netherbrick_fence`, `obsidian`, `polished_basalt_top`.
+Icons in use (10): `chiseled_nether_bricks`, `chiseled_polished_blackstone`, `crimson_stem`, `gilded_blackstone`, `gray_glazed_terracotta`, `magma`, `nether_wart_stage2`, `netherbrick_fence`, `obsidian`, `polished_basalt_top`.
 
-Khối khởi đầu đã dùng (15): `basalt`, `chiseled_polished_blackstone`, `cracked_polished_blackstone_bricks`, `crimson_planks`, `nether_brick_fence`, `nether_brick_stairs`, `nether_bricks`, `netherrack`, `polished_basalt`, `polished_blackstone`, `polished_blackstone_brick_stairs`, `polished_blackstone_bricks`, `polished_blackstone_stairs`, `red_nether_brick_stairs`, `warped_stem`.
+Starting blocks in use (15): `basalt`, `chiseled_polished_blackstone`, `cracked_polished_blackstone_bricks`, `crimson_planks`, `nether_brick_fence`, `nether_brick_stairs`, `nether_bricks`, `netherrack`, `polished_basalt`, `polished_blackstone`, `polished_blackstone_brick_stairs`, `polished_blackstone_bricks`, `polished_blackstone_stairs`, `red_nether_brick_stairs`, `warped_stem`.
 
-## Trùng lặp cần biết
+## Repeated blocks to know about
 
-- **Trùng trong cùng một phe**: chỉ còn Nether, Wither Shrine và War Depot cùng dùng icon `gilded_blackstone`. Hai công trình này nằm cùng menu nên nên đổi một trong hai khi rảnh (chưa ai báo là gây nhầm). Các phe khác đã tách hết icon (Villager Stable dùng yên ngựa, War Workshop dùng dispenser, Guard Tower dùng gạch đỏ, Woodland Mansion dùng gỗ sồi đen đã bóc vỏ, Brew Station dùng chai thuỷ tinh).
-- **Trùng giữa các phe** (chấp nhận được vì menu hai phe không hiện cùng lúc):
+- **Within one faction**: only Nether is left, where Wither Shrine and War Depot both use the icon `gilded_blackstone`. They are in the same menu, so one of them should be changed when there is time (nobody has reported confusion yet). All other factions have separate icons (the Villager Stable uses a saddle, the War Workshop a dispenser, the Guard Tower red bricks, the Woodland Mansion stripped dark oak, the Brew Station a glass bottle).
+- **Between factions** (acceptable, because the menus of two factions are never shown together):
   - `chest`: Illager, The Horde, Villager
   - `cobblestone`: Illager, Villager
   - `dark_oak_log`: Illager, The Horde
@@ -110,14 +110,14 @@ Khối khởi đầu đã dùng (15): `basalt`, `chiseled_polished_blackstone`, 
   - `oak_log`: Illager, Villager
   - `smithing_table_front`: Illager, Villager
 
-## Khi thêm phe mới
+## Adding a new faction
 
-1. **Chọn chủ đề vật liệu** khác bốn phe hiện có. Gợi ý nhanh từ bảng: Villager thiên về gỗ sồi, đá, andesite; Illager thiên về gỗ sồi đen, cobblestone, rơm; The Horde thiên về deepslate, rêu, xương, slime; Nether thiên về blackstone, nether brick, basalt, magma. Chưa phe nào dùng trong menu: quartz, terracotta thường, băng và tuyết, end stone, purpur, các khối đồng, bamboo, cherry, mangrove, prismarine sáng; sa thạch chỉ xuất hiện một lần (Bone Pit của The Horde).
-2. **Mỗi công trình trong menu một icon riêng** (không trùng với công trình khác cùng phe), một khối chân dung, và 2 đến 4 khối khởi đầu cùng chủ đề.
-3. **Khối khởi đầu** nên khớp vật liệu chính của schematic công trình cho nền móng nhìn liền với thân (chưa có quy tắc cứng; các phe hiện tại chọn theo cảm quan).
-4. **Icon dựng sẵn**: nếu khối không có texture mặt phẳng đẹp (cửa, hàng rào, cây trồng), thêm ảnh vào `assets/reignofnether/textures/icons/blocks/` và dùng ảnh đó.
-5. Ngoài khối: tên công trình (`docs/BUILDING_NAMES.md`, lang `buildings.reignofnether.<id>` và `.tooltipN`), ảnh nền màn hình chính (`textures/gui/title/background/<phe>/panorama`; hiện có thư mục cho villagers, monsters, piglins), icon đầu mob cho quân (`textures/mobheads/`), và đăng ký phe/công trình trong `Factions.java`.
+1. **Choose a material theme** different from the four existing factions. Quick hints from the tables: Villager leans to oak, stone, andesite; Illager to dark oak, cobblestone, hay; The Horde to deepslate, moss, bone, slime; Nether to blackstone, nether brick, basalt, magma. Not used in any menu: quartz, plain terracotta, ice and snow, end stone, purpur, copper blocks, bamboo, cherry, mangrove, light prismarine; sandstone appears only once (The Horde's Bone Pit).
+2. **Give every building in the menu its own icon** (not shared with another building of the same faction), one portrait block, and 2 to 4 starting blocks of the same theme.
+3. **Starting blocks** should match the main material of the building's schematic, so that the foundation fits the body (no hard rule yet; the current factions chose by eye).
+4. **Prepared icons**: if a block has no nice flat texture (doors, fences, crops), add a picture to `assets/reignofnether/textures/icons/blocks/` and use that.
+5. Besides blocks: building names (`docs/BUILDING_NAMES.md`, lang `buildings.reignofnether.<id>` and `.tooltipN`), main menu background (`textures/gui/title/background/<faction>/panorama`; there are folders for villagers, monsters, piglins), mob head icons for the units (`textures/mobheads/`), and registration of the faction and its buildings in `Factions.java`.
 
-## Concept phe thứ 5 "The Forgotten | Ancient" (chưa có trong code)
-- Bộ 9 công trình đã lưu ở `custom_buildings/ancient/` (xem README trong đó).
-- Khối đại diện (chủ dự án đã chốt): `oxidized_cut_copper` (chưa phe nào dùng). Khối phụ: `ochre_froglight`, `verdant_froglight`. Tránh deepslate, `dark_prismarine`, sculk vì The Horde đã dùng.
+## Concept of the fifth faction "The Forgotten | Ancient" (not in the code)
+- A set of 9 buildings is archived in `custom_buildings/ancient/` (see the README there).
+- Signature block (decided by the owner): `oxidized_cut_copper` (no faction uses it). Secondary blocks: `ochre_froglight`, `verdant_froglight`. Avoid deepslate, `dark_prismarine` and sculk, because The Horde uses them.

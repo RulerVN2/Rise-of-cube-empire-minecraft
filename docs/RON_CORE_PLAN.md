@@ -1,31 +1,31 @@
-# Nhánh `ron-core`: RoN làm xương sống
+# The `ron-core` branch: RoN as the backbone
 
-Trạng thái: giai đoạn 1 xong (RoN gốc biên dịch được trên CI). Mod cũ nằm ở `legacy/` để tham khảo khi chuyển; nhánh `main` vẫn là bản chơi được.
+Status when written: phase 1 done (the original RoN compiles in CI). The old mod is in `legacy/` as a reference for porting; `main` was still the playable old version at that time.
 
-## Giữ lại từ mod cũ (người dùng chọn)
-- 4 phe, đơn vị, model, âm thanh
-- Schematic công trình của người dùng -> thành công trình hoàn chỉnh kiểu RoN (không còn lõi công trình)
-- Lobby, Sandbox, bản đồ tuỳ chỉnh
-- Cân bằng riêng: vàng + gỗ, không Ages, giá x0,65
+## Kept from the old mod (the owner's choice)
+- 4 factions, units, models, sounds
+- The owner's building schematics -> complete RoN-style buildings (no more building cores)
+- Lobby, Sandbox, custom maps
+- Its own balance: gold + wood, no Ages, costs x0.65
 
-## Các giai đoạn
-1. RoN gốc chạy được trên nhánh mới (xong).
-2. Đổi nhận diện (xong): tên hiển thị "RoN - ROCE", mô tả và ghi công GPL. Giữ mod id `reignofnether` và package RoN bên trong để mọi asset/code RoN chạy nguyên (đổi id sẽ làm hỏng hàng nghìn đường dẫn asset).
-3. Công trình: chuyển schematic của người dùng sang lớp `Building` / `BuildingPlacement` của RoN.
-4. Đơn vị và phe: đưa từng phe (Villager, Illager, Horde, Nether) vào khung `Unit` / goal của RoN, thay logic cũ.
-5. Kinh tế: bỏ Ages, chỉ vàng + gỗ, giá x0,65.
-6. Lobby, Sandbox, bản đồ tuỳ chỉnh, AI.
-7. Test: GameTest cho lệnh, giao tranh, công trình trên khung mới; gộp vào main khi đạt.
+## Phases
+1. The original RoN runs on the new branch (done).
+2. New identity (done): display name "RoN - ROCE", description and GPL credits. Mod id `reignofnether` and RoN's package stay, so that all RoN assets / code work unchanged (a new id would break thousands of asset paths).
+3. Buildings: move the owner's schematics to RoN's `Building` / `BuildingPlacement` classes.
+4. Units and factions: bring each faction (Villager, Illager, The Horde, Nether) into RoN's `Unit` / goal framework, replacing the old logic.
+5. Economy: drop Ages, gold + wood only, costs x0.65.
+6. Lobby, Sandbox, custom maps, AI.
+7. Tests: GameTests for orders, fights and buildings on the new framework; merge into main when it is good enough.
 
-## Tiến độ (cập nhật)
-- Giai đoạn 1, 2 xong. Giai đoạn 3 (công trình): 91 schematic đã đổi sang `.nbt`; 7 công trình Villager, 8 Horde, 9 Nether đã dùng schematic của người dùng trong logic RoN.
-- Còn chờ giai đoạn đơn vị: Stable, War Workshop, Governor Center, Guard Tower, Market, tường, cổng, Dungeon, Slime Pit, Witch Hut, Bone Pit, toàn bộ phe Illager.
+## Progress
+- Phases 1 and 2 done. Phase 3 (buildings): 91 schematics converted to `.nbt`; 7 Villager, 8 Horde and 9 Nether buildings use the owner's schematics in RoN's logic.
+- Waiting for the unit phase: Stable, War Workshop, Governor Center, Guard Tower, Market, walls, gates, Dungeon, Slime Pit, Witch Hut, Bone Pit, the whole Illager faction.
 
-## Giai đoạn 4: đơn vị (chưa làm)
-RoN đã có sẵn lớp cho: piglin (grunt, headhunter, marksman, brute, hoglin, blaze, ghast, wither skeleton, strider, magma cube), zombie, husk, drowned, skeleton, stray, spider, creeper, slime, bat, witch, evoker, vindicator, pillager, ravager, iron golem... Dùng nguyên các lớp này.
-Cần viết mới theo khung `Unit` / goal của RoN (đơn vị riêng của người dùng, không có trong RoN): raider, llama, camel_rider, mounted_crossbowman, knight, ashigaru, rocket_soldier, swordman, axeman, field_medic, elf_warden, elf_ranger, wolf, gyrodyne, airship, stray_goat, wizard, marauder, phantom, zoglin, silverfish, baby_hoglin, witherborn, boomhand_gunner, bonecrack_crawler, flittermass_swarm, zombie_brute, gilded_tusker, lava_tank, nordic_troops, war_bear, battering_ram, mounted_catapult, bombard_cannon, corpse_wagon.
-Phe Illager = phe thứ 4 đăng ký qua `Factions.register` (xem `faction/New Faction.md`), cần đơn vị thợ riêng (Slave) và công trình riêng.
-Thứ tự: (a) khung phe Illager + thợ, (b) nhóm đơn vị bộ binh, (c) kỵ binh/thú, (d) công thành, (e) hiệu ứng, âm thanh, model.
+## Phase 4: units (not done when written)
+RoN already has classes for: piglin (grunt, headhunter, marksman, brute, hoglin, blaze, ghast, wither skeleton, strider, magma cube), zombie, husk, drowned, skeleton, stray, spider, creeper, slime, bat, witch, evoker, vindicator, pillager, ravager, iron golem... Use these classes as they are.
+To be written on RoN's `Unit` / goal framework (the owner's own units, not in RoN): raider, llama, camel_rider, mounted_crossbowman, knight, ashigaru, rocket_soldier, swordman, axeman, field_medic, elf_warden, elf_ranger, wolf, gyrodyne, airship, stray_goat, wizard, marauder, phantom, zoglin, silverfish, baby_hoglin, witherborn, boomhand_gunner, bonecrack_crawler, flittermass_swarm, zombie_brute, gilded_tusker, lava_tank, nordic_troops, war_bear, battering_ram, mounted_catapult, bombard_cannon, corpse_wagon.
+The Illager = the fourth faction, registered through `Factions.register` (see `faction/New Faction.md`); it needs its own worker (Slave) and buildings.
+Order: (a) Illager framework + worker, (b) infantry, (c) cavalry / beasts, (d) siege, (e) effects, sounds, models.
 
-## Cập nhật 2026-12-16
-Giai đoạn 4 xong cho Villager và Illager (đơn vị, công trình, 32 công nghệ). Giữ lương thực (3 tài nguyên) theo quyết định của người dùng, thay cho "chỉ vàng + gỗ". Còn Horde, Nether, tường/cổng, lobby/bản đồ/AI. Chi tiết và quy tắc: `docs/HANDOFF_RON_CORE.md`.
+## Update 2026-12-16
+Phase 4 is done for Villager and Illager (units, buildings, 32 technologies). Food stays (3 resources) by the owner's decision, instead of "gold + wood only". Left: The Horde, Nether, walls / gates, lobby / maps / AI. Details and rules: `docs/HANDOFF_RON_CORE.md`.

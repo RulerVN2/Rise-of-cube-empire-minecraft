@@ -1,23 +1,23 @@
-# Ý tưởng tương lai: Pasture (kiểu Khitans trong AoE2)
+# Future idea: Pasture (like the Khitans in AoE2)
 
-**Trạng thái: CHỈ LÀ Ý TƯỞNG LƯU GIỮ, chưa làm.** Không thuộc bản `ron-core` hiện tại và chưa gắn cho phe nào (Villager, Illager, The Horde, Nether). Khitans là phe của Age of Empires II, không phải phe của mod này. Đừng coi đây là việc đang làm dở.
+**Status: ONLY AN IDEA KEPT FOR LATER, not made.** Not part of the current `ron-core` version and not assigned to any faction (Villager, Illager, The Horde, Nether). The Khitans are an Age of Empires II civilization, not a faction of this mod. Do not treat this as unfinished work.
 
-## Ý tưởng (theo chủ dự án)
-- Một công trình kiểu farm đặc biệt, **đắt gấp đôi Farm thường**.
-- **Hai dân làm việc trên một Pasture** (Farm thường chỉ một).
-- Pasture **đẻ thú** cho dân lấy thịt (lương thực).
-- Thú **đứng yên trong một vùng, không chạy được**; **chỉ chủ sở hữu giết được** (kẻ khác không gây sát thương được).
+## The idea (by the project owner)
+- A special farm-like building, **twice as expensive as a normal Farm**.
+- **Two workers on one Pasture** (a normal Farm has one).
+- The Pasture **spawns animals** that the workers slaughter for meat (food).
+- The animals **stand still inside an area and cannot run away**; **only the owner can kill them** (nobody else can damage them).
 
-## Tham khảo AoE2 (đã tra, chưa kiểm chứng số liệu)
-- Trang chính thức của Khitans mô tả Pasture là nguồn thức ăn tái tạo riêng, hai dân làm cùng lúc, thay chỗ Farm cho phe này.
-- Chi phí chính xác và cơ chế đẻ thú trong AoE2 chưa xác nhận được; dùng mô tả của chủ dự án làm thông số thiết kế.
+## AoE2 reference (looked up, numbers not verified)
+- The official Khitans page describes the Pasture as their own renewable food source, worked by two villagers at once, replacing the Farm for that civilization.
+- Exact cost and spawn rules in AoE2 were not confirmed; the owner's description is the design specification.
 
-## Đã thử khả thi (giả lập bằng GameTest)
-- Mã thử: `roce/PastureAnimals` (thú vanilla có `setNoAi(true)` + `setPersistenceRequired()` + thẻ chủ; `LivingHurtEvent` hủy sát thương không đến từ đơn vị của chủ) và `NonUnitServerEvents.moveAnimalsOutOfWater` bỏ qua thú Pasture.
-- Test `pastureAnimalStaysAndOnlyOwnerKills`: thú đứng yên; Villager của người khác không làm nó mất máu; Villager của chủ giết được và nhận thịt. Qua 4/4 lượt trên CI (53/53).
-- Mã thử không có tác dụng trong game vì chưa có công trình nào sinh thú.
+## Feasibility test (simulated with a GameTest)
+- Test code: `roce/PastureAnimals` (vanilla animals with `setNoAi(true)` + `setPersistenceRequired()` + an owner tag; `LivingHurtEvent` cancels damage that does not come from the owner's units), and `NonUnitServerEvents.moveAnimalsOutOfWater` skips Pasture animals.
+- Test `pastureAnimalStaysAndOnlyOwnerKills`: the animal stands still; another player's Villager does not hurt it; the owner's Villager kills it and gets the meat. Passed 4/4 runs in CI (53/53).
+- The test code has no effect in the game, because no building spawns such animals.
 
-## Việc còn lại nếu làm thật
-- Công trình (mẫu khối, icon, tên theo phe, giá gấp đôi Farm), gán hai dân, sinh thú theo chu kỳ có giới hạn số con.
-- Dọn thú khi Pasture bị phá; kiểm tra thú tắt AI vẫn bị hất lùi khi bị đánh.
-- Chọn loại thú, lượng lương thực mỗi con, phe nào có Pasture và có thay Farm không.
+## Left to do if it is made for real
+- The building (schematic, icon, names per faction, twice the Farm's price), assigning two workers, spawning animals periodically with a limit.
+- Remove the animals when the Pasture is destroyed; check whether animals without AI are still knocked back when hit.
+- Choose the animal, the food per animal, which factions get a Pasture and whether it replaces the Farm.

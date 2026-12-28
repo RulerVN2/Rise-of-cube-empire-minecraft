@@ -1,8 +1,8 @@
-# Bảng tên công trình theo phe
+# Building names per faction
 
-ID nội bộ (dùng chung cả 3 phe) -> tên hiển thị. Dùng bảng này khi đọc code, TESTING.md, log.
+Internal id (shared by these 3 factions) -> name shown in game. Use this table when reading code, `TESTING.md` or logs.
 
-| ID nội bộ | Villager (human) | Illager (nomad) | The Horde (horde) |
+| Internal id | Villager (human) | Illager (nomad) | The Horde (horde) |
 |---|---|---|---|
 | `town_center` | Town Center | Great Tent | Mausoleum |
 | `house` | Farm House | Tent | Haunted House |
