@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 
 import java.util.EnumSet;
 
-/** Tấn công kẻ vừa đánh chủ (defend=true) hoặc kẻ chủ vừa đánh (defend=false). */
+/** Attack whoever just hit the owner (defend=true) or whom the owner just hit (defend=false). */
 public class DefendOwnerGoal extends TargetGoal {
     private final AoeUnitEntity unit;
     private final boolean attackersOfOwner;

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Sinh một đơn vị mới trên khung RoN bằng cách nhân bản một đơn vị mẫu của RoN (cùng thân hình / goal / model).
-Dùng: python3 tools/gen_ron_unit.py --name Raider --template Vindicator --pkg villagers --hp 19 --speed 0.28 --dmg 6 \
+"""Generate a new unit on the RoN frame by cloning a RoN template unit (same body / goals / model).
+Use: python3 tools/gen_ron_unit.py --name Raider --template Vindicator --pkg villagers --hp 19 --speed 0.28 --dmg 6 \
         --cost 120,0,0,30,2 [--building Barracks --slot abilitySlot3] [--faction VILLAGERS]
-Việc nó làm (mỗi bước chỉ chèn nếu chưa có): lớp Unit, lớp Prod, Renderer, EntityRegistrar, CommonModEvents, ClientModEvents,
+What it does (each step inserts only if missing): Unit class, Prod class, Renderer, EntityRegistrar, CommonModEvents, ClientModEvents,
 ResourceCosts + Config, ProductionItems, Factions, building.productions."""
 import argparse, os, re
 R = 'src/main/java/com/solegendary/reignofnether/'
@@ -25,7 +25,7 @@ def ins_after(p, anchor, text, once_check):
     i = s.index(anchor); j = s.index('\n', i) + 1
     wr(p, s[:j] + text + s[j:])
 
-# 1. lớp Unit / Prod / Renderer
+# 1. Unit / Prod / Renderer classes
 u = rd(f'unit/units/{a.pkg}/{T}Unit.java').replace(T + 'Unit', N + 'Unit').replace(T + 'Prod', N + 'Prod').replace('ResourceCosts.' + TUP, 'ResourceCosts.' + UP)
 for k, v in (('maxHealth', a.hp), ('movementSpeed', a.speed), ('attackDamage', a.dmg)):
     if v is not None: u = re.sub(r'(final static public float %s = )[0-9.]+f' % k, r'\g<1>%sf' % v, u)
@@ -49,7 +49,7 @@ if f'{UP}_UNIT =' not in s:
 # 3. attributes + renderer
 ins_after('CommonModEvents.java', f'evt.put(EntityRegistrar.{TUP}_UNIT.get()', f'        evt.put(EntityRegistrar.{UP}_UNIT.get(), {N}Unit.createAttributes().build());\n', f'EntityRegistrar.{UP}_UNIT.get(), {N}Unit')
 ins_after('ClientModEvents.java', f'evt.registerEntityRenderer(EntityRegistrar.{TUP}_UNIT.get()', f'        evt.registerEntityRenderer(EntityRegistrar.{UP}_UNIT.get(), {N}UnitRenderer::new);\n', f'{N}UnitRenderer::new')
-# 4. giá
+# 4. price
 c = a.cost.split(',')
 ins_after('resources/ResourceCosts.java', f'public static final ResourceCost {TUP} = ', f'    public static final ResourceCost {UP} = new ResourceCost(ID, "{UP}");\n', f'ResourceCost {UP} =')
 ins_after('resources/ResourceCosts.java', f'{TUP}.bakeValues(', f'        {UP}.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.{UP});\n', f'{UP}.bakeValues')
@@ -58,7 +58,7 @@ ins_after('config/ReignOfNetherCommonConfigs.java', f'ResourceCostConfigEntry {T
 # 5. ProductionItems
 ins_after('building/production/ProductionItems.java', f'public static final {T}Prod {TUP} = ', f'    public static final {N}Prod {UP} = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "{LOW}"), new {N}Prod());\n', f'{N}Prod {UP} =')
 ins_after('building/production/ProductionItems.java', f'        {TUP},\n', f'        {UP},\n', f'        {UP},\n')
-# 6. phe + công trình
+# 6. faction + building
 ins_after('faction/Factions.java', f'registerEntity({a.faction}, EntityRegistrar.{TUP}_UNIT.get()' if f'registerEntity({a.faction}, EntityRegistrar.{TUP}_UNIT.get()' in rd('faction/Factions.java') else f'registerEntity({a.faction}, ', f'\t\tregisterEntity({a.faction}, EntityRegistrar.{UP}_UNIT.get(), ProductionItems.{UP});\n', f'EntityRegistrar.{UP}_UNIT.get()')
 if a.building:
     ins_after(f'building/buildings/{a.bpkg}/{a.building}.java', 'this.productions.add(', f'        this.productions.add(ProductionItems.{UP}, Keybindings.{a.slot});\n', f'ProductionItems.{UP},')

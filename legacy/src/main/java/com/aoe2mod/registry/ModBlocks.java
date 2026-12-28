@@ -40,7 +40,7 @@ public class ModBlocks {
             AREAS.put(kind, BLOCKS.register(kind.id, () -> {
                 BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(SoundType.WOOD);
                 if (!kind.placeable) props = props.noLootTable();
-                if (kind.isGate()) props = props.noCollission().noOcclusion();        // lõi cổng nằm trong lối đi: đi xuyên qua được
+                if (kind.isGate()) props = props.noCollission().noOcclusion();        // the gate core sits in the passage: passable
                 return new OwnedBlock(kind, props);
             }));
         }
@@ -60,7 +60,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> FIELD_CROP = BLOCKS.register("field_crop",
             () -> new com.aoe2mod.block.FieldCropBlock(BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.WHEAT).noLootTable()));
 
-    /** v663: cổng sáng trang trí của công trình Nether (xem NetherGateBlock). */
+    /** v663: decorative glowing portal of Nether buildings (see NetherGateBlock). */
     public static final RegistryObject<Block> NETHER_GATE = BLOCKS.register("nether_gate",
             () -> new com.aoe2mod.block.NetherGateBlock(BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.NETHER_PORTAL).noLootTable()));
 }

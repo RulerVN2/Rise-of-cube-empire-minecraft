@@ -10,23 +10,23 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** v474: GameTest chạy trên CI (./gradlew runGameTestServer). Mỗi lỗi từng gặp trong game thành một test ở đây. */
+/** v474: GameTests run on CI (./gradlew runGameTestServer). Every bug once seen in game becomes a test here. */
 @GameTestHolder(Aoe2Mod.MODID)
 @PrefixGameTestTemplate(false)
 public class Aoe2GameTests {
     private static final String EMPTY = "empty";
 
-    /** Giữ chỗ ruộng của dân làng đã biến mất không được chặn chỗ đó (lỗi "Another farm or building is here"). */
+    /** A farm reservation of a vanished villager must not block the spot ("Another farm or building is here" bug). */
     @GameTest(template = EMPTY)
     public static void staleFarmReservationDoesNotBlock(GameTestHelper h) {
         BlockPos c = h.absolutePos(new BlockPos(4, 2, 4));
         FarmPlots.clearAll();
-        FarmPlots.reserve(c, h.getLevel().getGameTime() + 6000L, java.util.UUID.randomUUID());   // dân làng này không tồn tại
+        FarmPlots.reserve(c, h.getLevel().getGameTime() + 6000L, java.util.UUID.randomUUID());   // this villager doesn't exist
         h.assertTrue(!FarmPlots.taken(h.getLevel(), c, h.getLevel().getGameTime()), "orphaned reservation still blocks");
         h.succeed();
     }
 
-    /** Dân làng đang có lệnh dựng đúng chỗ đó thì giữ chỗ còn hiệu lực. */
+    /** A villager with a pending build order on that spot keeps the reservation. */
     @GameTest(template = EMPTY)
     public static void liveFarmReservationBlocks(GameTestHelper h) {
         VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(2, 2, 2));
@@ -38,12 +38,12 @@ public class Aoe2GameTests {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
     }
 
-    /** Lỗi "dân cầm vàng không thả": dân mang vàng gần Town Center của chủ phải nộp và kho chủ tăng. */
+    /** "Villager holds gold and won't drop it" bug: a villager carrying gold near the owner's Town Center must deposit and the owner's storage rise. */
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void villagerDeliversGoldToTownCenter(GameTestHelper h) {
-        flat(h);      // nền phẳng thật: điểm nộp tính theo heightmap
+        flat(h);      // truly flat floor: the drop-off point uses the heightmap
         net.minecraft.server.level.ServerLevel level = h.getLevel();
-        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(3);      // slot riêng (1..8; slot 1 bị nhiều test dùng chung kho)
+        java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(3);      // own slot (1..8; slot 1 is shared by many tests)
         BlockPos tc = h.absolutePos(new BlockPos(12, 1, 12));
         com.aoe2mod.building.BuildingPlacement.buildInstantly(level, tc, com.aoe2mod.building.Building.TOWN_CENTER,
                 net.minecraft.world.level.block.Rotation.NONE, owner, 0);
@@ -57,7 +57,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** Lính cận chiến ở thế AGGRESSIVE phải tự đánh Dummy Target đứng gần (lỗi "lính cận chiến không đánh dummy"). */
+    /** Melee soldiers in AGGRESSIVE stance must attack a nearby Dummy Target on their own ("melee doesn't hit dummy" bug). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void meleeAttacksDummy(GameTestHelper h) {
         floor(h);
@@ -70,7 +70,7 @@ public class Aoe2GameTests {
                 "Dummy not hit yet, health " + d.getHealth() + " / " + d.getMaxHealth()));
     }
 
-    /** Mỗi dân chỉ một ruộng: sau khi dựng xong ruộng, lệnh dựng ruộng thứ hai bị từ chối. */
+    /** One farm per villager: after building one, a second farm order is rejected. */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void villagerBuildsOnlyOneFarm(GameTestHelper h) {
         floor(h);
@@ -80,8 +80,8 @@ public class Aoe2GameTests {
         VillagerUnit v = h.spawn(ModEntities.VILLAGER.get(), new BlockPos(3, 1, 3));
         v.setOwner(p);
         BlockPos site = h.absolutePos(new BlockPos(12, 1, 12));
-        v.debugSetFarmOrder(site);                                 // địa hình thật phía trên đổi theo lần chạy (có khi là biển): không dùng kiểm tra địa hình
-        // Thế giới GameTest nằm sâu dưới địa hình thật nên heightmap trả y mặt đất thật: không để dân đi bộ tới, dựng ruộng thẳng rồi hoàn tất lệnh.
+        v.debugSetFarmOrder(site);                                 // real terrain above varies between runs (sometimes ocean): don't use terrain checks
+        // The GameTest world is far below real terrain so the heightmap returns the real ground: don't make villagers walk there, build the farm directly and finish the order.
         BlockPos plot = v.getFarmOrder();
         h.assertTrue(plot != null, "order accepted but no farmOrder");
         for (int i = 0; i < FarmPlots.CELLS; i++) FarmPlots.build(level, plot, i);
@@ -91,7 +91,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Khai thác mỏ vàng phải làm trữ lượng giảm (bảng thông tin mỏ đọc đúng con số này). */
+    /** Mining a gold mine must lower its reserve (the mine panel reads this number). */
     @GameTest(template = EMPTY)
     public static void goldDepositAmountDrops(GameTestHelper h) {
         floor(h);
@@ -126,7 +126,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Cây đơn giản: chặt một khối gỗ chỉ mất khối đó, khối gỗ phía trên vẫn còn, nhận 5 gỗ. */
+    /** Simple trees: chopping one log removes only that log, logs above stay, gain 5 wood. */
     @GameTest(template = EMPTY)
     public static void chopOnlyRemovesThatLog(GameTestHelper h) {
         floor(h);
@@ -142,7 +142,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Mọi khối gỗ nằm trong công trình đều bị coi là của công trình (dân không chặt nhầm). */
+    /** Any log inside a building counts as the building's (villagers don't chop it by mistake). */
     @GameTest(template = EMPTY)
     public static void buildingLogsAreNotResources(GameTestHelper h) {
         floor(h);
@@ -162,7 +162,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------ tìm đường
+    // ------------------------------------------------------------------ pathfinding
     private static com.aoe2mod.entity.AoeUnitEntity mover(GameTestHelper h, com.aoe2mod.unit.UnitType type, BlockPos from) {
         com.aoe2mod.entity.AoeUnitEntity u = h.spawn(ModEntities.UNITS.get(type).get(), from);
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(1), null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
@@ -170,7 +170,7 @@ public class Aoe2GameTests {
         return u;
     }
 
-    /** Ra lệnh MOVE tới `to`; đạt khi tới cách đích <= 3 block. */
+    /** Order MOVE to `to`; passes within <= 3 blocks of the target. */
     private static void goTo(GameTestHelper h, com.aoe2mod.entity.AoeUnitEntity u, BlockPos to) {
         BlockPos abs = h.absolutePos(to);
         u.setRally(abs);
@@ -187,7 +187,7 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 3)), new BlockPos(20, 1, 20));
     }
 
-    /** Tường cao 3 dài hết map chỉ chừa một khe rộng 1 block: lính bộ binh phải đi qua khe. */
+    /** A 3-high wall across the map with one 1-wide gap: infantry must go through the gap. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathThroughWallGap(GameTestHelper h) {
         floor(h);
@@ -195,7 +195,7 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
     }
 
-    /** Rừng thân gỗ cách nhau 1 block (khe rộng 1): bộ binh phải len qua được. */
+    /** Forest of trunks 1 block apart (1-wide gaps): infantry must weave through. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathThroughForest(GameTestHelper h) {
         floor(h);
@@ -203,7 +203,7 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 7)), new BlockPos(21, 1, 7));
     }
 
-    /** Dốc bậc thang (mỗi bậc cao 1) lên cao nguyên cao 3, rồi tới đích trên đó. */
+    /** Staircase slope (1 per step) up to a 3-high plateau, then to the target on top. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathUpStairs(GameTestHelper h) {
         floor(h);
@@ -214,7 +214,7 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 12)), new BlockPos(20, 4, 12));
     }
 
-    /** Một Town Center chắn giữa đường: phải đi vòng, không đứng kẹt trước nó. */
+    /** A Town Center in the way: must go around, not get stuck in front. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathAroundBuilding(GameTestHelper h) {
         floor(h);
@@ -231,7 +231,7 @@ public class Aoe2GameTests {
         goTo(h, k, new BlockPos(20, 1, 17));
     }
 
-    /** Kỵ binh (thân to) qua khe tường rộng 2 / 3 / 4 block: cho biết khe nhỏ nhất kỵ binh đi qua được. */
+    /** Cavalry (big body) through a 2 / 3 / 4 wide wall gap: shows the smallest gap cavalry can pass. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathCavalryGap2(GameTestHelper h) { cavalryGap(h, 2); }
 
@@ -241,7 +241,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathCavalryGap4(GameTestHelper h) { cavalryGap(h, 4); }
 
-    /** Cùng khe 2 block nhưng bộ binh (đối chứng). */
+    /** The same 2-wide gap but infantry (control). */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathInfantryGap2(GameTestHelper h) {
         floor(h);
@@ -255,16 +255,16 @@ public class Aoe2GameTests {
         goTo(h, mover(h, type, new BlockPos(3, 1, startZ)), new BlockPos(20, 1, startZ));
     }
 
-    /** Đường vòng dài tới khe (đi dọc tường ~11 block): kỵ binh khe 2 / 3 / 4, bộ binh khe 2. */
+    /** Long detour to the gap (~11 blocks along the wall): cavalry gap 2 / 3 / 4, infantry gap 2. */
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 2, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap3(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 3, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourCavalryGap4(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.KNIGHT, 4, 6); }
     @GameTest(template = EMPTY, timeoutTicks = 800) public static void detourInfantryGap2(GameTestHelper h) { detour(h, com.aoe2mod.unit.UnitType.SWORDMAN, 2, 6); }
 
-    // ------------------------------------------------------------------ tìm đường: nước, vách đá, đám đông, tàu
+    // ------------------------------------------------------------------ pathfinding: water, cliffs, crowds, ships
     private static final net.minecraft.world.level.block.Block WATER = net.minecraft.world.level.block.Blocks.WATER;
 
-    /** Ao nước chắn giữa bản đồ (chừa lối đi ở mép): bộ binh phải đi vòng, không lội nước. */
+    /** A pond across the middle (path left at the edge): infantry must go around, not wade. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void pathAroundPond(GameTestHelper h) {
         floor(h);
@@ -272,7 +272,7 @@ public class Aoe2GameTests {
         goTo(h, mover(h, com.aoe2mod.unit.UnitType.SWORDMAN, new BlockPos(3, 1, 6)), new BlockPos(20, 1, 6));
     }
 
-    /** Cao nguyên cao 6 không có lối lên: đích không tới được thì đơn vị phải dừng lại (IDLE), không lặp mãi. */
+    /** A 6-high plateau with no way up: unreachable target, the unit must stop (IDLE), not loop forever. */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void pathUnreachableCliffStops(GameTestHelper h) {
         floor(h);
@@ -288,7 +288,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** 20 bộ binh cùng đi qua khe rộng 2 block: hầu hết phải tới được (không tắc nghẽn mãi). */
+    /** 20 infantry through a 2-wide gap together: most must arrive (no permanent jam). */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void pathCrowdThroughGap(GameTestHelper h) {
         floor(h);
@@ -308,7 +308,7 @@ public class Aoe2GameTests {
     }
 
 
-    // ------------------------------------------------------------------ huấn luyện
+    // ------------------------------------------------------------------ train
     private static com.aoe2mod.block.OwnedBlockEntity barracksFor(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
         floor(h);
         BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
@@ -317,7 +317,7 @@ public class Aoe2GameTests {
         return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
     }
 
-    /** Xếp lính vào hàng đợi trừ đúng giá (Militia 70 gỗ + 20 vàng; v538 food cũ tính vào gỗ) và thêm vào hàng đợi. */
+    /** Queuing a soldier deducts the exact price (Militia 70 wood + 20 gold; v538 old food counted as wood) and adds to the queue. */
     @GameTest(template = EMPTY)
     public static void trainDeductsCost(GameTestHelper h) {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
@@ -331,7 +331,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Hết tiền thì không xếp hàng và không mất gì. */
+    /** Out of money: not queued and nothing lost. */
     @GameTest(template = EMPTY)
     public static void trainRefusesWhenPoor(GameTestHelper h) {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
@@ -343,7 +343,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Lính huấn luyện xong ra đời gần công trình, thuộc về chủ và được tính vào dân số. */
+    /** A trained soldier spawns near the building, belongs to the owner and counts toward population. */
     @GameTest(template = EMPTY)
     public static void trainedUnitSpawnsOwnedAndCounted(GameTestHelper h) {
         net.minecraft.server.level.ServerPlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
@@ -360,8 +360,8 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    // ================================================================== trigger kịch bản + AI (v487)
-    private static final String SC = "scenario";   // chạy riêng một đợt, không lẫn với test khác
+    // ================================================================== scenario triggers + AI (v487)
+    private static final String SC = "scenario";   // runs in its own batch, not mixed with other tests
 
     private static net.minecraft.server.MinecraftServer srv(GameTestHelper h) { return h.getLevel().getServer(); }
 
@@ -378,7 +378,7 @@ public class Aoe2GameTests {
 
     private static final String HIT = "{\"type\":\"setFlag\",\"name\":\"hit\",\"op\":\"set\",\"n\":1}";
 
-    /** Điều kiện `cond` có làm trigger chạy không (xét một nhịp với `secs` giây). */
+    /** Whether condition `cond` fires a trigger (one beat with `secs` seconds). */
     private static boolean fires(GameTestHelper h, com.aoe2mod.game.ScenarioState st, String cond, long secs) {
         st.fired.clear(); st.flags.remove("hit");
         com.aoe2mod.game.ScenarioRuntime.run(srv(h), scen("", "", "", trg("t", true, cond, HIT)), st, secs);
@@ -389,7 +389,7 @@ public class Aoe2GameTests {
         h.assertTrue(fires(h, st, cond, secs) == want, "condition '" + name + "' must be " + (want ? "TRUE" : "SAI") + ": " + cond);
     }
 
-    /** Sàn phẳng cỏ phủ cả ô thử + dọn cây/đất phía trên, để AI (dùng heightmap) đứng đúng trên sàn dù map thật ở đâu. */
+    /** Flat grass floor over the whole test cell + clear trees/soil above, so the AI (heightmap) stands on the floor wherever the real map is. */
     private static int flat(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel lv = h.getLevel();
         int floorY = h.absolutePos(BlockPos.ZERO).getY();
@@ -418,7 +418,7 @@ public class Aoe2GameTests {
         for (var r : com.aoe2mod.economy.ResourceType.values()) com.aoe2mod.game.Economy.add(srv(h), o, r, n);
     }
 
-    /** Điều kiện kinh tế / thời gian / cờ / thời đại / tech / số địch đã hạ. */
+    /** Economy / time / flag / age / tech / enemies killed conditions. */
     @GameTest(template = EMPTY, batch = SC)
     public static void scenarioCondsBasic(GameTestHelper h) {
         var st = new com.aoe2mod.game.ScenarioState();
@@ -441,7 +441,7 @@ public class Aoe2GameTests {
         st.flags.put("kills_6", 5);
         expect(h, st, "kills>=5", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":5}", 0, true);
         expect(h, st, "kills>=6", "{\"type\":\"kills\",\"slot\":6,\"op\":\">=\",\"n\":6}", 0, false);
-        // "tất cả" và "một trong"
+        // "all of" and "one of"
         st.fired.clear(); st.flags.remove("hit");
         String two = "{\"type\":\"timer\",\"seconds\":50},{\"type\":\"timer\",\"seconds\":500}";
         com.aoe2mod.game.ScenarioRuntime.run(srv(h), scen("", "", "", trg("t", true, two, HIT)), st, 100);
@@ -450,7 +450,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Điều kiện về quân / dân số / đội / vùng / công trình (cần thực thể nên đợi vài tick cho dân số cập nhật). */
+    /** Troop / population / force / area / building conditions (need entities so wait a few ticks for population to update). */
     @GameTest(template = EMPTY, batch = SC)
     public static void scenarioCondsEntities(GameTestHelper h) {
         flat(h);
@@ -472,7 +472,7 @@ public class Aoe2GameTests {
             ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"swordman\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"swordman\",\"op\":\">=\",\"n\":4}", false);
             ex.accept("{\"type\":\"unitCount\",\"slot\":71,\"unit\":\"villager\",\"op\":\">=\",\"n\":1}", false);
-            ex.accept("{\"type\":\"population\",\"slot\":71,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 chỗ
+            ex.accept("{\"type\":\"population\",\"slot\":71,\"op\":\">=\",\"n\":6}", true);      // v539: 3 militia x 2 housing
             ex.accept("{\"type\":\"population\",\"slot\":71,\"op\":\">=\",\"n\":7}", false);
             ex.accept("{\"type\":\"inZone\",\"slot\":71,\"zone\":\"z\",\"op\":\">=\",\"n\":3}", true);
             ex.accept("{\"type\":\"inZone\",\"slot\":8,\"zone\":\"z\",\"op\":\">=\",\"n\":1}", false);
@@ -489,7 +489,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** Hành động đơn giản: tài nguyên, thời đại, tech, cờ, mục tiêu đếm số, ngoại giao, thắng/thua, bật/tắt/chạy trigger khác, chỉ chạy một lần / lặp. */
+    /** Simple actions: resources, age, tech, flags, counting objectives, diplomacy, win/lose, enable/disable/run other triggers, once / repeat. */
     @GameTest(template = EMPTY, batch = SC)
     public static void scenarioActionsBasic(GameTestHelper h) {
         var st = new com.aoe2mod.game.ScenarioState();
@@ -501,7 +501,7 @@ public class Aoe2GameTests {
                 + "{\"type\":\"diplomacy\",\"a\":7,\"b\":8,\"stance\":\"ally\"},{\"type\":\"message\",\"text\":\"hello\"},{\"type\":\"sound\",\"sound\":\"bell\"}";
         var sc = scen("", "", "", trg("t1", true, "", acts));
         com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 1);
-        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);   // lần hai: trigger "một lần" không được chạy lại
+        com.aoe2mod.game.ScenarioRuntime.run(srv, sc, st, 2);   // second time: a "once" trigger must not rerun
         h.assertTrue(com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD) == gold0 + 50, "giveRes ran the wrong number of times: " + gold0 + " -> " + com.aoe2mod.game.Economy.get(srv, o, com.aoe2mod.economy.ResourceType.GOLD));
         h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).age(o) == 2, "setAge failed to set Castle Age");
         h.assertTrue(com.aoe2mod.tech.PlayerTechData.get(srv).has(o, "zz_tech"), "research did not record the tech");
@@ -509,12 +509,12 @@ public class Aoe2GameTests {
         var ob = st.objectives.get("m1");
         h.assertTrue(ob != null && ob.goal == 20 && "kills_8".equals(ob.flag) && ob.state == 0, "counter objective was not created correctly");
         h.assertTrue(com.aoe2mod.diplomacy.DiplomacyData.get(srv).allied(com.aoe2mod.game.ScenarioData.syntheticOwner(7), o), "diplomacy ally had no effect");
-        // lặp lại: once=false chạy mỗi nhịp
+        // repeat: once=false runs every beat
         var st2 = new com.aoe2mod.game.ScenarioState();
         var rep = scen("", "", "", trg("r", false, "", "{\"type\":\"setFlag\",\"name\":\"n\",\"op\":\"add\",\"n\":1}"));
         for (int i = 0; i < 3; i++) com.aoe2mod.game.ScenarioRuntime.run(srv, rep, st2, i);
         h.assertTrue(st2.flags.getOrDefault("n", 0) == 3, "repeating trigger must run 3 times, actual " + st2.flags.get("n"));
-        // trigger điều khiển trigger: t2 đang tắt sẵn; t1 bật nó; sau đó t2 chạy
+        // triggers controlling triggers: t2 starts off; t1 enables it; then t2 runs
         var st3 = new com.aoe2mod.game.ScenarioState();
         String t2 = "{\"id\":\"t2\",\"name\":\"t2\",\"enabled\":false,\"once\":true,\"conditions\":[],\"actions\":[{\"type\":\"setFlag\",\"name\":\"t2ran\",\"op\":\"set\",\"n\":1}]}";
         var chain = scen("", "", "", trg("t1", true, "{\"type\":\"flag\",\"name\":\"go\",\"op\":\">=\",\"n\":1}", "{\"type\":\"trigger\",\"id\":\"t2\",\"op\":\"enable\",\"delay\":0}") + "," + t2);
@@ -524,7 +524,7 @@ public class Aoe2GameTests {
         com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 2);
         com.aoe2mod.game.ScenarioRuntime.run(srv, chain, st3, 3);
         h.assertTrue(st3.flags.getOrDefault("t2ran", 0) == 1, "t2 did not run after being enabled");
-        // thắng / thua dừng mọi trigger sau đó
+        // win / lose stops all later triggers
         var st4 = new com.aoe2mod.game.ScenarioState();
         var end = scen("", "", "", trg("a", true, "", "{\"type\":\"result\",\"value\":\"lose\",\"text\":\"thua\"}") + "," + trg("b", true, "", "{\"type\":\"setFlag\",\"name\":\"after\",\"op\":\"set\",\"n\":1}"));
         com.aoe2mod.game.ScenarioRuntime.run(srv, end, st4, 1);
@@ -541,7 +541,7 @@ public class Aoe2GameTests {
         return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
     }
 
-    /** AI làm việc theo trigger #1: lập đội (tốn tài nguyên), đội đi tới vùng khác theo lệnh attack, rồi đổi thế đánh và diệt đội. */
+    /** AI works by trigger #1: raise a force (costs resources), the force goes elsewhere by attack order, then change stance and destroy it. */
     @GameTest(template = EMPTY, batch = SC, timeoutTicks = 1500)
     public static void aiTriggerTeamMarches(GameTestHelper h) {
         flat(h);
@@ -574,7 +574,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** AI làm việc theo trigger #2: đổi thế đánh rồi diệt cả đội bằng hành động. */
+    /** AI works by trigger #2: change stance then destroy the whole force by action. */
     @GameTest(template = EMPTY, batch = SC)
     public static void aiTriggerStanceAndKill(GameTestHelper h) {
         flat(h);
@@ -593,7 +593,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** AI làm việc theo trigger #3: AI không tự làm gì cho tới khi trigger chia việc; sau đó dân đào vàng và kho vàng tăng. */
+    /** AI works by trigger #3: the AI does nothing until a trigger assigns jobs; then villagers mine gold and the gold stock rises. */
     @GameTest(template = EMPTY, batch = SC, timeoutTicks = 1800)
     public static void aiTriggerAssignsJobs(GameTestHelper h) {
         flat(h);
@@ -626,7 +626,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** AI làm việc theo trigger #4: trigger đặt công trình trong vùng, công trường xuất hiện và dân của AI được cử đi xây. */
+    /** AI works by trigger #4: a trigger places a building in an area, the site appears and AI villagers are sent to build. */
     @GameTest(template = EMPTY, batch = SC, timeoutTicks = 900)
     public static void aiTriggerBuildsFoundation(GameTestHelper h) {
         flat(h);
@@ -653,7 +653,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** AI làm việc theo trigger #5: bật cheat tài nguyên bằng trigger thì kho tăng đều, tắt thì dừng. */
+    /** AI works by trigger #5: a trigger enabling the resource cheat makes storage rise steadily, disabling stops it. */
     @GameTest(template = EMPTY, batch = SC)
     public static void aiTriggerCheatOnOff(GameTestHelper h) {
         var srv = srv(h);
@@ -678,7 +678,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Mục tiêu kiểu AoE2: hiện từ đầu / ẩn sẵn, trigger hiện – hoàn thành (gạch) – ẩn, tự hoàn thành khi cờ đạt đích, điều kiện objectiveIs. */
+    /** AoE2 style objectives: shown from start / hidden, triggers show – complete (strike) – hide, auto complete when the flag reaches the target, objectiveIs condition. */
     @GameTest(template = EMPTY, batch = SC)
     public static void scenarioObjectives(GameTestHelper h) {
         StringBuilder pl = new StringBuilder();
@@ -709,14 +709,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    // ================================================================== lỗi tiềm năng (v489)
+    // ================================================================== potential bugs (v489)
     private static void setStance(GameTestHelper h, int a, int b, com.aoe2mod.diplomacy.Stance s) {
         var d = com.aoe2mod.diplomacy.DiplomacyData.get(srv(h));
         var o1 = com.aoe2mod.game.ScenarioData.syntheticOwner(a); var o2 = com.aoe2mod.game.ScenarioData.syntheticOwner(b);
         d.set(o1, o2, s); d.set(o2, o1, s);
     }
 
-    /** Cung thủ bắn Dummy Target phía sau một đơn vị đứng chắn đường: tên không được trúng người chắn (cùng chủ hoặc đồng minh). */
+    /** An archer shooting a Dummy Target behind a unit in the way: the arrow must not hit the blocker (same owner or ally). */
     private static void arrowLine(GameTestHelper h, int shooterSlot, int blockerSlot) {
         floor(h);
         if (blockerSlot != shooterSlot) setStance(h, shooterSlot, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
@@ -740,7 +740,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 700)
     public static void arrowsPassThroughAlliedUnit(GameTestHelper h) { arrowLine(h, 1, 5); }
 
-    // ---- tàu
+    // ---- ships
     private static void pool(GameTestHelper h) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) for (int y = -3; y <= 0; y++) h.setBlock(new BlockPos(x, y, z), WATER);
     }
@@ -759,10 +759,10 @@ public class Aoe2GameTests {
 
 
 
-    // ---- độ trễ lệnh
+    // ---- order latency
     private static final int LATENCY_TICKS = 10;
 
-    /** Từ lúc ra lệnh đi tới lúc đơn vị thực sự di chuyển >= 0.6 block không được quá `limit` tick. */
+    /** From a move order until the unit actually moves >= 0.6 blocks must not exceed `limit` ticks. */
     private static void latencyOf(GameTestHelper h, com.aoe2mod.unit.UnitType type, BlockPos from, BlockPos to, boolean water, int limit) {
         if (water) pool(h); else floor(h);
         var u = mover(h, type, from);
@@ -791,7 +791,7 @@ public class Aoe2GameTests {
     public static void latencyArcher(GameTestHelper h) { latencyOf(h, com.aoe2mod.unit.UnitType.PILLAGER, new BlockPos(3, 1, 3), new BlockPos(20, 1, 20), false, LATENCY_TICKS); }
 
 
-    /** Lính đang giao chiến (có mục tiêu) nhận lệnh đi phải bỏ trận và rời đi ngay, không đứng đánh tới khi mục tiêu chết. */
+    /** A fighting soldier (with a target) given a move order must leave at once, not keep hitting until the target dies. */
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public static void latencyMoveWhileFighting(GameTestHelper h) {
         floor(h);
@@ -805,7 +805,7 @@ public class Aoe2GameTests {
             if (issued[0] < 0) {
                 h.assertTrue(dummy.getHealth() < dummy.getMaxHealth() || dummy.getCustomName().getString().startsWith("-"), "waiting for the soldier to start attacking");
                 issued[0] = (int) h.getTick();
-                u.orderMove(far);                                   // đúng đường lệnh của bảng lệnh / RTS
+                u.orderMove(far);                                   // the real command panel / RTS order path
             }
             int dt = (int) h.getTick() - issued[0];
             double away = Math.hypot(u.getX() - dummy.getX(), u.getZ() - dummy.getZ());
@@ -814,11 +814,11 @@ public class Aoe2GameTests {
         });
     }
 
-    // ---- điểm tập hợp (waypoint)
+    // ---- rally point (waypoint)
     private static void rallyTest(GameTestHelper h, com.aoe2mod.building.Building b, String unitId, BlockPos rallyRel, Runnable setup, int timeout) {
         var level = h.getLevel();
         var p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
-        flat(h);                                                    // dọn cột phía trên: heightmap (dùng cho điểm ra) khớp địa hình phẳng như ngoài đời
+        flat(h);                                                    // clear columns above: the heightmap (used for the exit point) matches flat terrain as in real play
         if (setup != null) setup.run();
         BlockPos core = h.absolutePos(new BlockPos(12, 1, 12));
         com.aoe2mod.building.BuildingPlacement.buildInstantly(level, core, b, net.minecraft.world.level.block.Rotation.NONE, p.getUUID(), 0);
@@ -834,11 +834,11 @@ public class Aoe2GameTests {
                         + (mob instanceof com.aoe2mod.entity.AoeUnitEntity u ? ", order=" + u.getCommand() + ", rally=" + u.getRally() : "")));
     }
 
-    /** Điểm tập hợp ngoài trời phía đông công trình. */
+    /** Outdoor rally point east of the building. */
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void rallyOpenField(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(21, 1, 12), null, 900); }
 
-    /** Điểm tập hợp ở bốn góc / phía sau công trình: lính phải đi vòng qua công trình. */
+    /** Rally points at the four corners / behind the building: soldiers must go around it. */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void rallyBehindBuilding(GameTestHelper h) {
         var level = h.getLevel();
@@ -847,11 +847,11 @@ public class Aoe2GameTests {
         int dx = Integer.signum(exit.getX() - core.getX()), dz = Integer.signum(exit.getZ() - core.getZ());
         BlockPos rel0 = h.relativePos(core);
         int rx = Math.max(1, Math.min(22, rel0.getX() - dx * 9)), rz = Math.max(1, Math.min(22, rel0.getZ() - dz * 9));
-        // lưu ý: exitFor chạy trước khi dựng công trình nên chỉ là ước lượng hướng cửa; đích luôn nằm ngoài vùng chiếm
+        // note: exitFor runs before building so is only a door direction estimate; the target is always outside the footprint
         rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(rx, 1, rz), null, 1200);
     }
 
-    /** Điểm tập hợp nằm sau bức tường chỉ có một khe: lính phải tìm khe để ra. */
+    /** Rally point behind a wall with one gap: soldiers must find the gap. */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void rallyThroughWallGap(GameTestHelper h) {
         rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 4), () -> {
@@ -859,7 +859,7 @@ public class Aoe2GameTests {
         }, 1500);
     }
 
-    /** Công trình nằm trong sân bao tường cao, tường chỉ có một cổng 2 khối: lính mới ra trong sân phải tìm cổng để tới điểm tập hợp bên ngoài. */
+    /** A building inside a high-walled yard with one 2-block gate: new soldiers in the yard must find the gate to reach the outside rally point. */
     @GameTest(template = EMPTY, timeoutTicks = 1500)
     public static void rallyEnclosedByWall(GameTestHelper h) {
         rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 22), () -> {
@@ -872,16 +872,16 @@ public class Aoe2GameTests {
         }, 1500);
     }
 
-    /** Điểm tập hợp ở góc xa nhất của khu thử (đường dài chéo). */
+    /** Rally point at the farthest corner of the test area (long diagonal). */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void rallyDiagonalFar(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.BARRACKS, "swordman", new BlockPos(22, 1, 22), null, 1200); }
 
-    /** Kỵ binh từ Stable ra theo điểm tập hợp (ngựa + người). */
+    /** Cavalry from the Stable follow the rally point (horse + rider). */
     @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void rallyCavalryFromStable(GameTestHelper h) { rallyTest(h, com.aoe2mod.building.Building.STABLE, "knight", new BlockPos(21, 1, 5), null, 1200); }
 
 
-    // ---- sát thương lên công trình (v493)
+    // ---- damage to buildings (v493)
 
     private static void buildingHit(GameTestHelper h, String unitId, int timeout) {
         flat(h);
@@ -890,12 +890,12 @@ public class Aoe2GameTests {
         float full = tc.getHp();
         var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId(unitId)).get(), new BlockPos(4, 1, 12));
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(8), null, com.aoe2mod.civ.PlayerColor.byOrdinal(7));
-        u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);      // không đuổi theo Dummy / đơn vị của test khác chạy song song
+        u.setStance(com.aoe2mod.unit.UnitStance.PASSIVE);      // don't chase dummies / units of other tests running in parallel
         u.setSiegeTarget(tc.getBlockPos());
         h.succeedWhen(() -> h.assertTrue(tc.getHp() < full - 0.01F, unitId + " did not damage the Town Center: " + tc.getHp() + "/" + full + " (distance " + String.format("%.1f", Math.sqrt(u.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tc.getBlockPos())))) + ", order=" + u.getCommand() + ", target=" + u.getTarget() + ", siege=" + u.getSiegeTarget() + ", position=" + u.blockPosition() + ", TC=" + tc.getBlockPos() + ")"));
     }
 
-    /** v923: đại bác đang bắn công trình nhận lệnh Move thì phải dừng bắn và đi (không đứng bắn tiếp). */
+    /** v923: a cannon firing at a building given a Move order must stop firing and go (not keep shooting). */
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void siegeObeysMoveOrder(GameTestHelper h) {
         flat(h);
@@ -912,7 +912,7 @@ public class Aoe2GameTests {
             u.orderMove(h.absolutePos(new BlockPos(3, 1, 4)));
             x0[0] = u.getX();
         });
-        h.runAfterDelay(360, () -> hp[0] = tc.getHp());      // đạn đã bay thì cho rơi hết
+        h.runAfterDelay(360, () -> hp[0] = tc.getHp());      // shots already in flight land
         h.runAfterDelay(500, () -> {
             h.assertTrue(Math.abs(tc.getHp() - hp[0]) < 0.01F, "cannon kept firing after Move: " + hp[0] + " -> " + tc.getHp());
             h.assertTrue(u.distanceToSqr(h.absolutePos(new BlockPos(3, 1, 4)).getX() + 0.5, u.getY(), h.absolutePos(new BlockPos(3, 1, 4)).getZ() + 0.5) < 100.0D
@@ -932,7 +932,7 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void crossbowDamagesBuilding(GameTestHelper h) { buildingHit(h, "pillager", 900); }
 
-    /** Tháp / lâu đài bắn đơn vị địch trong tầm (AoE2: tên tháp chỉ trúng đơn vị, không đánh công trình). */
+    /** Towers / castles shoot enemy units in range (AoE2: tower arrows only hit units, not buildings). */
     private static com.aoe2mod.entity.AoeUnitEntity towerFoe(GameTestHelper h, int slot, BlockPos foe) {
         var u = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.byId("swordman")).get(), foe);
         u.adoptScenario(com.aoe2mod.game.ScenarioData.syntheticOwner(slot), null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
@@ -948,7 +948,7 @@ public class Aoe2GameTests {
         return (com.aoe2mod.block.OwnedBlockEntity) h.getLevel().getBlockEntity(core);
     }
 
-    /** v634: tháp CHỈ bắn khi có lính tầm xa bên trong (kiểu Reign of Nether). Mỗi test dùng cặp chủ riêng (slot, slot+1) để tháp của test khác không bắn nhầm. */
+    /** v634: towers ONLY fire with ranged soldiers inside (Reign of Nether style). Each test uses its own owner pair (slot, slot+1) so other tests' towers don't misfire. */
     private static void defenseShoots(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, int slot) {
         var be = placeTower(h, b, at, slot);
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.PILLAGER).get(), new BlockPos(2, 1, 2));
@@ -959,7 +959,7 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, b + " did not hit the enemy unit: health " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
     }
 
-    /** Tháp trống, hoặc chỉ có dân làng bên trong: KHÔNG bắn (chống đẩy tháp sát nhà đối phương). */
+    /** An empty tower, or with only villagers inside: does NOT fire (against tower-rushing the enemy's base). */
     private static void defenseHoldsFire(GameTestHelper h, com.aoe2mod.building.Building b, BlockPos at, BlockPos foe, boolean villagerInside, int slot) {
         var be = placeTower(h, b, at, slot);
         if (villagerInside) {
@@ -987,10 +987,10 @@ public class Aoe2GameTests {
     @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void emptyDarkTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.DARK_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), false, 36); }
 
-    // ---- v939: Bone Pit (Blacksmith của The Horde) làm lô cốt cho đúng 1 Skeleton Archer ----
+    // ---- v939: Bone Pit (The Horde's Blacksmith) is a bunker for exactly 1 Skeleton Archer ----
     private static com.aoe2mod.block.OwnedBlockEntity placeBonePit(GameTestHelper h, int slot, String variant) {
         var be = placeTower(h, com.aoe2mod.building.Building.BLACKSMITH, new BlockPos(12, 1, 16), slot);
-        be.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, variant);     // chủ ảo không có civ: ép bộ kiến trúc
+        be.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, variant);     // virtual owner has no civ: force the architecture set
         return be;
     }
 
@@ -1001,13 +1001,13 @@ public class Aoe2GameTests {
         return u;
     }
 
-    /** Chỉ Bone Pit của The Horde nhận lính: đúng 1 Skeleton Archer; Pillager, dân làng và Blacksmith của phe khác thì không. */
+    /** Only The Horde's Bone Pit accepts soldiers: exactly 1 Skeleton Archer; Pillagers, villagers and other factions' Blacksmiths don't. */
     @GameTest(template = EMPTY, timeoutTicks = 100, batch = "v634_towers")
     public static void bonePitRules(GameTestHelper h) {
         var pit = placeBonePit(h, 62, "horde");
         h.assertTrue(com.aoe2mod.building.Garrison.bonePit(pit), "the Horde Blacksmith is a Bone Pit");
         h.assertTrue(com.aoe2mod.building.Garrison.capacityOf(pit) == 1 && com.aoe2mod.building.Garrison.enterable(pit), "Bone Pit holds exactly 1");
-        pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "human");          // cùng lõi, đổi sang bộ Villager: không phải lô cốt
+        pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "human");          // same core, switched to the Villager set: not a bunker
         h.assertTrue(!com.aoe2mod.building.Garrison.bonePit(pit) && com.aoe2mod.building.Garrison.capacityOf(pit) == 0 && !com.aoe2mod.building.Garrison.enterable(pit), "a Villager Blacksmith is not a bunker");
         pit.setBuilding(com.aoe2mod.building.Building.BLACKSMITH, net.minecraft.world.level.block.Rotation.NONE, "nomad");
         h.assertTrue(!com.aoe2mod.building.Garrison.bonePit(pit), "an Illager Forge Tent is not a bunker");
@@ -1025,7 +1025,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Bone Pit có Skeleton Archer bên trong bắn kẻ địch trong tầm; lính bên trong không hồi máu. */
+    /** A Bone Pit with a Skeleton Archer inside shoots enemies in range; the soldier inside doesn't heal. */
     @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void bonePitShootsAndDoesNotHeal(GameTestHelper h) {
         var pit = placeBonePit(h, 65, "horde");
@@ -1038,7 +1038,7 @@ public class Aoe2GameTests {
         h.succeedWhen(() -> h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() - 0.01F, "the Bone Pit did not hit the enemy: health " + enemy.getHealth() + "/" + enemy.getMaxHealth()));
     }
 
-    /** Bone Pit trống không bắn. */
+    /** An empty Bone Pit doesn't fire. */
     @GameTest(template = EMPTY, timeoutTicks = 400, batch = "v634_towers")
     public static void emptyBonePitHoldsFire(GameTestHelper h) {
         placeBonePit(h, 67, "horde");
@@ -1049,7 +1049,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** Bone Pit sập: Skeleton Archer bên trong ra ngoài còn sống, nguyên máu. */
+    /** Bone Pit destroyed: the Skeleton Archer inside comes out alive at full health. */
     @GameTest(template = EMPTY, timeoutTicks = 100, batch = "v634_towers")
     public static void bonePitCollapseKeepsArcher(GameTestHelper h) {
         var pit = placeBonePit(h, 69, "horde");
@@ -1070,7 +1070,7 @@ public class Aoe2GameTests {
     public static void villagerOnlyTowerHoldsFire(GameTestHelper h) { defenseHoldsFire(h, com.aoe2mod.building.Building.WATCH_TOWER, new BlockPos(12, 1, 16), new BlockPos(12, 1, 6), true, 38); }
 
 
-    /** Luật AoE2: mũi tên tháp cắm vào công trình địch gây sát thương nhỏ (mất máu nhưng rất ít). */
+    /** AoE2 rule: tower arrows into enemy buildings deal small damage (health drops, but very little). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void towerArrowsChipEnemyBuilding(GameTestHelper h) {
         flat(h);
@@ -1091,7 +1091,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v735 (như RoN): tên bắn từ cạnh / trong công trình của mình bay xuyên qua công trình, không cắm vào tường hay đứng hình giữa không trung. */
+    /** v735 (like RoN): arrows from beside / inside own building fly through it, not sticking in walls or freezing midair. */
     @GameTest(template = EMPTY, timeoutTicks = 300)
     public static void arrowPassesOwnBuildingAndLeaves(GameTestHelper h) {
         flat(h);
@@ -1103,7 +1103,7 @@ public class Aoe2GameTests {
         a.setPos(hb.minX - 0.5D, hb.minY + 4.0D, hb.getCenter().z);
         a.shoot(1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
         h.getLevel().addFreshEntity(a);
-        // hàng lá chắn đường một mũi tên khác, đứng sau công trình
+        // a shield row stopping another arrow, standing behind the building
         var leaf = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
         for (int dx = 0; dx < 4; dx++) for (int dy = 0; dy < 4; dy++) for (int dz = -1; dz <= 2; dz++) h.getLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(hb.maxX + 6 + dx, hb.minY + 2 + dy, hb.getCenter().z + dz), leaf);
         var b = new com.aoe2mod.entity.UnitArrow(com.aoe2mod.registry.ModEntities.UNIT_ARROW.get(), h.getLevel());
@@ -1117,7 +1117,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v907: lao ném từ trong công trình của mình bay xuyên qua tường công trình (như tên, v735). */
+    /** v907: javelins thrown from inside own building fly through its walls (like arrows, v735). */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void javelinPassesOwnBuilding(GameTestHelper h) {
         flat(h);
@@ -1134,7 +1134,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v907: cầu lửa của lính đứng trong công trình của mình bay xuyên tường công trình (không nổ / biến mất tại tường). */
+    /** v907: fireballs of soldiers inside their building fly through the walls (no explosion / vanishing at the wall). */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void fireballPassesOwnBuilding(GameTestHelper h) {
         flat(h);
@@ -1154,7 +1154,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** Bảng keyframe đòn cận chiến nạp được, mọi đơn vị cận chiến tra ra nhóm, lấy mẫu khớp mốc đầu/cuối và có trong khoảng. */
+    /** The melee attack keyframe table loads, every melee unit maps to a group, sampling matches the start/end marks and stays in range. */
     @GameTest(template = EMPTY)
     public static void meleeClipsLoadAndSample(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.combat.MeleeClips.groups().size() == 12, "group count != 12: " + com.aoe2mod.combat.MeleeClips.groups().size());
@@ -1177,7 +1177,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Công nghệ mới của Human / Nomad: mỗi tech có thật, tên lang đủ, Human và Nomad không thấy tech của nhau, hiệu ứng cộng đúng. */
+    /** New Human / Nomad techs: each exists, has a lang name, Human and Nomad don't see each other's, effects add correctly. */
     @GameTest(template = EMPTY)
     public static void newTechTreeIsConsistent(GameTestHelper h) {
         String[] human = {"blades", "plating", "gunpowder", "heavy_satchels", "civil_guard", "rapid_training", "reinforced_frame", "siege_ordnance"};
@@ -1212,7 +1212,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v577: súng dùng model và tiếng của MusketMod. */
+    /** v577: guns use MusketMod models and sounds. */
     @GameTest(template = EMPTY)
     public static void gunAssetsArePresent(GameTestHelper h) {
         for (String f : new String[]{"sounds/musket_fire.ogg", "sounds/blunderbuss_fire.ogg", "textures/item/mm_musket.png", "textures/item/mm_blunderbuss.png", "models/item/mm_musket.json", "models/item/mm_blunderbuss.json", "models/item/aureon_ii.json", "textures/item/aureon_ii_0.png", "textures/entity/grave_hauler.png", "models/grave_hauler_quads.bin", "textures/item/aureon_ii_0.png"})
@@ -1220,7 +1220,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v575: giáp Immersive Armors có đủ texture cho bốn bộ giáp Human. */
+    /** v575: Immersive Armors has all textures for the four Human sets. */
     @GameTest(template = EMPTY)
     public static void immersiveArmorTexturesPresent(GameTestHelper h) {
         for (String u : new String[]{"man_at_arms", "knight", "zombie_brute"})
@@ -1229,7 +1229,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v572: công nghệ AoE2 cũ đã bị xoá khỏi danh sách. */
+    /** v572: old AoE2 techs removed from the list. */
     @GameTest(template = EMPTY)
     public static void oldAoe2TechsAreGone(GameTestHelper h) {
         for (String k : new String[]{"sappers", "conscription", "spies", "ballistics", "treadmill_crane", "chemistry", "masonry", "architecture", "arrowslits", "murder_holes", "siege_engineers"})
@@ -1237,7 +1237,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v571: bộ icon lệnh và trạng thái mới có đủ file 32x32. */
+    /** v571: the new order and stance icons all have 32x32 files. */
     @GameTest(template = EMPTY)
     public static void commandIconsArePresent(GameTestHelper h) {
         for (String k : new String[]{"move", "attack", "stop", "hold", "patrol", "rally", "build", "repair", "gather", "return", "train", "research", "cancel", "melee_up", "armor_up", "ranged_up", "speed_up", "autocast", "idle"})
@@ -1247,7 +1247,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v570: khung RoN và ảnh thu nhỏ công trình có đủ file; ánh xạ chỉ trỏ tới công trình có thật. */
+    /** v570: RoN frames and building thumbnails all exist; mappings only point to real buildings. */
     @GameTest(template = EMPTY)
     public static void hudArtIsPresent(GameTestHelper h) {
         for (String f : new String[]{"icon_frame", "icon_frame_bronze", "icon_frame_diamond", "icon_frame_red", "icon_frame_selected", "unit_frame", "healthbars"})
@@ -1265,7 +1265,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v569: chỉ còn Wood và Gold: thu hoạch Food / Stone được tính thành Wood, Gold giữ nguyên. */
+    /** v569: only Wood and Gold: Food / Stone harvests count as Wood, Gold unchanged. */
     @GameTest(template = EMPTY)
     public static void onlyWoodAndGoldAreCredited(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.economy.ResourceType.FOOD.credited() == com.aoe2mod.economy.ResourceType.WOOD, "FOOD must be counted as WOOD");
@@ -1286,7 +1286,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v568: âm thanh cảnh báo / thắng / thua đã khai báo và có file. */
+    /** v568: warning / victory / defeat sounds declared with files. */
     @GameTest(template = EMPTY)
     public static void matchSoundsArePresent(GameTestHelper h) {
         for (String n : new String[]{"under_attack", "victory", "defeat"})
@@ -1300,7 +1300,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v567: bố trí vàng. Mỗi khu xuất phát có một bãi vàng gần, còn lại là vàng trung lập ở xa mọi khu xuất phát; bản đồ RoN giữ đúng 16 mỏ. */
+    /** v567: gold layout. Each starting area has one nearby deposit, the rest neutral gold far from every start; the RoN map keeps its 16 mines. */
     @GameTest(template = EMPTY)
     public static void goldLayoutIsDesigned(GameTestHelper h) {
         int[][] cfg = {{256, 2}, {384, 4}, {512, 8}, {com.aoe2mod.world.RonMap.SIZE, 4}};
@@ -1321,7 +1321,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v898: công nghệ bù cho Illager và Wizard của Villager: tồn tại, đúng phe, và hiệu ứng thật. */
+    /** v898: Illager and Villager Wizard compensation techs: exist, right faction, real effects. */
     @GameTest(template = EMPTY)
     public static void illagerAndWizardTechs(GameTestHelper h) {
         var no = com.aoe2mod.civ.Civ.byId("nomad"); var hu = com.aoe2mod.civ.Civ.byId("human");
@@ -1335,7 +1335,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v896: mỗi công nghệ chỉ thuộc đúng một phe (không dùng chung), và công nghệ của Wizards / Windcallers không lẫn sang phe kia. */
+    /** v896: each tech belongs to exactly one faction (not shared), and Wizard / Windcaller techs don't cross factions. */
     @GameTest(template = EMPTY)
     public static void techsBelongToOneFaction(GameTestHelper h) {
         for (com.aoe2mod.tech.Tech t : com.aoe2mod.tech.Techs.ALL) {
@@ -1348,7 +1348,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** The Horde (lát 1): civ danh sách trắng, 12 mẫu công trình đọc đủ khối, ô lõi trống, Human / Nomad không thấy đồ của Horde. */
+    /** The Horde (slice 1): whitelist civ, 12 building templates load all blocks, core cell empty, Human / Nomad don't see Horde things. */
     @GameTest(template = EMPTY)
     public static void hordeFactionIsConsistent(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
@@ -1375,9 +1375,9 @@ public class Aoe2GameTests {
                 h.assertTrue(!(en.x() == b.w("horde") / 2 && en.y() == 0 && en.z() == b.d("horde") / 2), "core cell is blocked: " + b.id);
             }
         }
-        for (String v : new String[]{"human", "nomad", "horde"})                 // v752: mọi mẫu của bộ có khung riêng phải nằm trong khung đó, ô lõi trống
+        for (String v : new String[]{"human", "nomad", "horde"})                 // v752: every template of a framed set must fit its frame, core cell empty
             for (com.aoe2mod.building.Building b : com.aoe2mod.building.Building.values()) {
-                if (java.util.Arrays.equals(b.frame(v), b.frame(""))) continue;      // chỉ công trình có khung riêng
+                if (java.util.Arrays.equals(b.frame(v), b.frame(""))) continue;      // only buildings with their own frame
                 var t = com.aoe2mod.building.BuildingTemplate.get(h.getLevel().getServer(), b, v);
                 for (var en : t.entries) {
                     h.assertTrue(en.x() >= 0 && en.x() < b.w(v) && en.z() >= 0 && en.z() < b.d(v) && en.y() >= -1 && en.y() < b.h(v), "block outside the frame " + b.id + "_" + v + " at " + en.x() + "," + en.y() + "," + en.z());
@@ -1392,7 +1392,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** The Horde (lát 2): 3 lính đơn giản có vũ khí đã đăng ký, chỉ Horde huấn luyện được, sinh ra cầm đúng vũ khí. */
+    /** The Horde (slice 2): 3 simple soldiers have registered weapons, only Horde can train them, spawn holding the right weapon. */
     @GameTest(template = EMPTY)
     public static void hordeSimpleUnitsWork(GameTestHelper h) {
         com.aoe2mod.civ.Civ horde = com.aoe2mod.civ.Civ.byId("horde"), hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad");
@@ -1414,8 +1414,8 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** Human / Nomad: đội hình riêng theo phe (1 kiếm sĩ duy nhất, id riêng Swordman / Axeman / Field Medic / Evoker, Iron Golem của Human). */
-    /** v786: Militia là đơn vị của Villager (dân được gọi lên), không luyện ở công trình nào; không có Governor Center thì lệnh bị từ chối. */
+    /** Human / Nomad: own army per faction (1 unique swordsman, own ids Swordman / Axeman / Field Medic / Evoker, Human's Iron Golem). */
+    /** v786: Militia is a Villager unit (villagers called up), trained at no building; without a Governor Center the order is rejected. */
     @GameTest(template = EMPTY)
     public static void militiaNeedsGovernorCenter(GameTestHelper h) {
         floor(h);
@@ -1469,7 +1469,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v538: không còn lương thực: không đơn vị / công nghệ / công trình nào đòi food. */
+    /** v538: no more provisions: no unit / tech / building requires food. */
     @GameTest(template = EMPTY)
     public static void noFoodCosts(GameTestHelper h) {
         for (com.aoe2mod.economy.AreaKind k : com.aoe2mod.economy.AreaKind.values())
@@ -1483,7 +1483,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v605 Gyrodyne (không quân Human): chỉ Human có, luyện ở Siege Workshop; lính cận chiến và vũ khí công thành không nhắm được, lính tầm xa thì có. */
+    /** v605 Gyrodyne (Human air): Human only, trained at Siege Workshop; melee soldiers and siege can't target it, ranged can. */
     @GameTest(template = EMPTY)
     public static void gyrodyneAirRules(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
@@ -1509,7 +1509,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v771: Strider đi qua dải lava rộng 5 block tới đích bên kia mà không chết (miễn nhiễm lửa, đứng trên lava). */
+    /** v771: Strider crosses a 5-block lava strip to the far side without dying (fire immune, stands on lava). */
     @GameTest(template = EMPTY, timeoutTicks = 900)
     public static void striderCrossesLava(GameTestHelper h) {
         floor(h);
@@ -1524,7 +1524,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v771: Marauder: đòn thứ 3 choáng (Slowness mạnh) và đẩy văng mục tiêu; hai đòn đầu thì không. */
+    /** v771: Marauder: 3rd hit stuns (strong Slowness) and throws the target; the first two don't. */
     @GameTest(template = EMPTY)
     public static void marauderThirdHitStuns(GameTestHelper h) {
         floor(h);
@@ -1540,7 +1540,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v616 Nether (làm dở): phe chỉ có Portal (khung Town Center), Villager, Bridge...; mẫu Portal tải được và ô lõi để trống. */
+    /** v616 Nether (unfinished): faction has only Portal (Town Center frame), Villager, Bridge...; the Portal template loads and the core is empty. */
     @GameTest(template = EMPTY)
     public static void netherUnitFrames(GameTestHelper h) {
         String[] ids = {"piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "magma_cube", "marauder", "strider"};
@@ -1592,7 +1592,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v638: mọi mẫu công trình đều có block state hợp lệ (log thật từng báo wither_skeleton_skull[powered=...] không tồn tại ở 1.20.1) và tên dân làng theo phe là tên vanilla. */
+    /** v638: every building template has valid block states (real log once reported wither_skeleton_skull[powered=...] not existing in 1.20.1) and faction villager names are vanilla names. */
     @GameTest(template = EMPTY)
     public static void templatesParseAndWorkerNames(GameTestHelper h) {
         var rm = h.getLevel().getServer().getResourceManager();
@@ -1614,7 +1614,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v643: Central Portal có sẵn (không qua BuildingPlacement) vẫn mở vùng Nether, nên công trình Nether xây được cạnh nó. */
+    /** v643: a preexisting Central Portal (not via BuildingPlacement) still opens a Nether zone, so Nether buildings can be placed beside it. */
     @GameTest(template = EMPTY, batch = "v643_nether")
     public static void netherZoneHealsExistingPortal(GameTestHelper h) {
         var server = h.getLevel().getServer();
@@ -1628,11 +1628,11 @@ public class Aoe2GameTests {
         com.aoe2mod.game.NetherZone.convert(h.getLevel(), abs, -1, 24);
         h.assertTrue(com.aoe2mod.game.NetherZone.rule(server, nn, owner, com.aoe2mod.building.Building.PORTAL_MILITARY, abs.offset(4, 0, 0)) == null, "a pre-placed Central Portal must open a Nether zone");
         com.aoe2mod.game.NetherZone.removeAt(server, abs);
-        h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);       // không để lõi mồ côi cho NetherZone.heal đăng ký lại ở các test khác
+        h.getLevel().setBlock(abs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);       // leave no orphan core for NetherZone.heal to reregister in other tests
         h.succeed();
     }
 
-    /** v644: Town Center có sẵn (không qua onBuilt) vẫn tạo vùng Gloom sau heal. */
+    /** v644: a preexisting Town Center (not via onBuilt) still creates a Gloom zone after heal. */
     @GameTest(template = EMPTY, batch = "v644_gloom")
     public static void gloomHealsExistingTownCenter(GameTestHelper h) {
         var server = h.getLevel().getServer();
@@ -1649,7 +1649,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v646: tự dựng Central Portal như điểm xuất phát (buildInstantly) trên nền cát: phải mở vùng Nether, đổi cát thành cát linh hồn khi vùng lớn dần, và cho xây Military Portal trong vùng nhưng không xây ngoài vùng. */
+    /** v646: build the Central Portal like a start point (buildInstantly) on sand: must open the Nether zone, turn sand to soul sand as it grows, and allow a Military Portal inside but not outside the zone. */
     @GameTest(template = EMPTY, batch = "v646_nether_start", timeoutTicks = 200)
     public static void netherStartBaseOpensZoneAndConverts(GameTestHelper h) {
         var lv = h.getLevel();
@@ -1660,7 +1660,7 @@ public class Aoe2GameTests {
         com.aoe2mod.building.BuildingPlacement.buildInstantly(lv, origin, com.aoe2mod.building.Building.CENTRAL_PORTAL, net.minecraft.world.level.block.Rotation.NONE, owner, 0);
         prepNetherGround(lv, origin, 40);
         boolean opened = com.aoe2mod.game.NetherZone.inZone(server, owner, origin.offset(3, 0, 0));
-        // mặt đất thật của thế giới thử nghiệm nằm cao hơn khu test: đặt một khối cát lên đúng mặt đất tại cột cách lõi 11 block rồi cho vùng quét qua
+        // the test world's real ground is above the test area: put a sand block on the real ground in the column 11 blocks from the core then let the zone sweep it
         int fx = origin.getX() + 11, fz = origin.getZ();
         int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz) - 1;
         var col = new net.minecraft.core.BlockPos(fx, top, fz);
@@ -1683,7 +1683,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v653: mặt đất thật của thế giới thử nghiệm đổi theo vị trí lưới (cây, nước, đá lạ) nên test Nether làm phẳng trước: mọi cột mặt trong bán kính r thành đất. */
+    /** v653: the test world's real ground varies by grid position (trees, water, odd rock) so Nether tests flatten first: every surface column in radius r becomes dirt. */
     private static void prepNetherGround(net.minecraft.server.level.ServerLevel lv, net.minecraft.core.BlockPos c, int r) {
         var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
@@ -1696,7 +1696,7 @@ public class Aoe2GameTests {
         }
     }
 
-    /** v650: đất đổi sang Nether được ghi lại khối gốc và trả về khi vùng co lại (Central Portal bị phá). */
+    /** v650: ground converted to Nether records the original block and returns it when the zone shrinks (Central Portal destroyed). */
     @GameTest(template = EMPTY, batch = "v650_restore")   // v869: retry (other tests' leftovers nearby)
     public static void netherZoneRestoresGround(GameTestHelper h) {
         var lv = h.getLevel();
@@ -1727,7 +1727,7 @@ public class Aoe2GameTests {
         cols.removeIf(c -> Math.abs(c.getY() - oy) > 4 || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(lv, c)
                 || boxes.stream().anyMatch(bx -> bx.inflate(1.0D).contains(c.getX() + 0.5D, c.getY() + 0.5D, c.getZ() + 0.5D)));
         ring[0] = cols.size();
-        if (zone != null) {                                                                           // v825: pha co của RoN: range 6, mỗi nhịp 10% khối ngoài tầm trả về
+        if (zone != null) {                                                                           // v825: RoN shrink phase: range 6, each beat returns 10% of out-of-range blocks
             zone.restoring = true; zone.range = 6;
             for (int i = 0; i < 150; i++) com.aoe2mod.game.NetherZone.restoreTick(lv, zone, java.util.List.of(zone));     // v840: only this zone (zones of other tests running at the same time could "hold" the column: flaky)
             left = 0;
@@ -1742,14 +1742,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v666: như RoN, vùng Nether chỉ THAY khối có sẵn theo địa hình: không cột nào cao lên, không ô trống nào thành khối đặc, cây không bị đổi. */
+    /** v666: like RoN, the Nether zone only REPLACES existing blocks following terrain: no column rises, no empty cell becomes solid, trees unchanged. */
     @GameTest(template = EMPTY, batch = "v666_nether_height", timeoutTicks = 100)
     public static void netherConvertKeepsHeight(GameTestHelper h) {
         var lv = h.getLevel();
         var c = h.absolutePos(new net.minecraft.core.BlockPos(12, 3, 12));
         var T = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         int R = 12;
-        // địa hình bậc thang: vài cột cao thêm 1-2 block đất, một cây nhỏ, cỏ trên mặt
+        // stepped terrain: a few columns 1-2 dirt higher, a small tree, grass on the surface
         int tx = c.getX() + 4, tz = c.getZ() + 4;
         int ty = lv.getHeight(T, tx, tz);
         for (int k = 0; k < 3; k++) lv.setBlock(new net.minecraft.core.BlockPos(tx, ty + k, tz), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
@@ -1770,7 +1770,7 @@ public class Aoe2GameTests {
             for (int y = top - 8; y <= top + 6; y++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) n++;
             solidBefore.put(net.minecraft.core.BlockPos.asLong(x, 0, z), n);
         }
-        var orePos = new net.minecraft.core.BlockPos(c.getX() - 6, lv.getHeight(T, c.getX() - 6, c.getZ() + 6), c.getZ() + 6);   // v668: mỏ vàng trên mặt đất
+        var orePos = new net.minecraft.core.BlockPos(c.getX() - 6, lv.getHeight(T, c.getX() - 6, c.getZ() + 6), c.getZ() + 6);   // v668: gold mine on the surface
         lv.setBlock(orePos, net.minecraft.world.level.block.Blocks.GOLD_ORE.defaultBlockState(), 2);
         before.put(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, orePos.getX(), orePos.getZ()));
         solidBefore.merge(net.minecraft.core.BlockPos.asLong(orePos.getX(), 0, orePos.getZ()), 1, Integer::sum);
@@ -1795,7 +1795,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v670: AI phe Nether không xây House của người (trước đây houses() luôn đặt Building.HOUSE): nhà theo phe. */
+    /** v670: Nether AI builds no human House (houses() used to always place Building.HOUSE): faction houses. */
     @GameTest(template = EMPTY)
     public static void aiHouseMatchesCiv(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.game.ai.AiBrain.houseFor(com.aoe2mod.civ.Civ.byId("nether")) == com.aoe2mod.building.Building.PORTAL_BASIC, "Nether AI must build a Basic Portal");
@@ -1804,7 +1804,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v664: rà công nghệ: mỗi công nghệ phải có ít nhất một phe nghiên cứu được, ở một công trình phe đó xây được (Mining Camp đã ẩn khỏi menu). */
+    /** v664: tech audit: every tech must be researchable by at least one faction, at a building that faction can build (Mining Camp hidden from the menu). */
     @GameTest(template = EMPTY)
     public static void everyTechResearchable(GameTestHelper h) {
         StringBuilder bad = new StringBuilder();
@@ -1822,13 +1822,13 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v664: Portal trơn biến thành Military Portal (như RoN): trừ phần chênh giá, lõi và mẫu đổi, vùng Nether giữ nguyên và đổi loại. */
+    /** v664: a plain Portal converts to a Military Portal (like RoN): pays the price difference, core and template change, the Nether zone stays and changes type. */
     @GameTest(template = EMPTY, batch = "v664_portal", timeoutTicks = 100)
     public static void portalBasicTransforms(GameTestHelper h) {
         var lv = h.getLevel();
         var server = lv.getServer();
         var origin = h.absolutePos(new net.minecraft.core.BlockPos(6, 2, 6));
-        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(8);                 // chủ ảo (ô 1..8) mới có kho tài nguyên
+        var owner = com.aoe2mod.game.ScenarioData.syntheticOwner(8);                 // only virtual owners (slots 1..8) have resource storage
         var B = com.aoe2mod.building.Building.PORTAL_BASIC;
         int[] res = com.aoe2mod.game.ScenarioState.get(server).res(owner);
         java.util.Arrays.fill(res, 0);
@@ -1945,7 +1945,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v634: mỗi phe chỉ còn một loại tháp (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), nâng cấp Guard Tower / Keep bị bỏ. */
+    /** v634: each faction has one tower type (Villager, Illager, Horde: Watch Tower; Nether: Dark Tower), Guard Tower / Keep upgrades removed. */
     @GameTest(template = EMPTY, batch = "v634_towers")
     public static void singleTowerPerCiv(GameTestHelper h) {
         for (String id : new String[]{"human", "nomad", "horde"}) {
@@ -1958,7 +1958,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v633 Dark Tower (Nether): tháp phòng thủ của Nether (như Bastion của RoN), chỉ Nether xây được, tự bắn, garrison 5. */
+    /** v633 Dark Tower (Nether): Nether's defence tower (like RoN's Bastion), Nether only, auto fires, garrison 5. */
     @GameTest(template = EMPTY)
     public static void darkTowerRules(GameTestHelper h) {
         var n = com.aoe2mod.civ.Civ.byId("nether");
@@ -1975,14 +1975,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v810: công nghệ RoN mới: Nether (Piglin), Horde (Mass Burials, Slimy Conversion), Villager (phù phép Library). */
+    /** v810: new RoN techs: Nether (Piglin), Horde (Mass Burials, Slimy Conversion), Villager (Library enchants). */
     @GameTest(template = EMPTY)
     public static void ronTechSets(GameTestHelper h) {
         String[][] sets = {
             {"nether", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall"},
             {"horde", "mass_burial", "slime_conversion", "plague_cloud"},
             {"human", "breaching", "fortifying", "drill_training", "extended_muster"},
-            {"nomad", "vigor", "zeal"}};      // v897: Vigor / Zeal là enchant của Evoker (RoN): Illager
+            {"nomad", "vigor", "zeal"}};      // v897: Vigor / Zeal are the Evoker's enchants (RoN): Illager
         for (String[] set : sets) {
             for (int i = 1; i < set.length; i++) {
                 h.assertTrue(com.aoe2mod.tech.Techs.byId(set[i]) != null, set[i] + " exists");
@@ -2150,7 +2150,7 @@ public class Aoe2GameTests {
         static boolean exists(String id) { return Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/models/entity/" + id + ".json") != null && Aoe2GameTests.class.getResourceAsStream("/assets/aoe2/textures/entity/" + id + ".png") != null; }
     }
 
-    /** v817 (như RoN): Iron Golem là công trình nhỏ; xây xong thì công trình biến mất và lính Iron Golem xuất hiện cho chủ. */
+    /** v817 (like RoN): the Iron Golem is a small building; when finished the building vanishes and an Iron Golem soldier appears for the owner. */
     @GameTest(template = EMPTY, timeoutTicks = 800)
     public static void ironGolemStructureBecomesUnit(GameTestHelper h) {
         java.util.UUID owner = com.aoe2mod.game.ScenarioData.syntheticOwner(5);
@@ -2169,7 +2169,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v806: công nghệ kinh tế Villager: Golem Smithing mở Iron Golem, Resource Capacity tăng sức mang; Illager không có. */
+    /** v806: Villager economy techs: Golem Smithing unlocks Iron Golem, Resource Capacity raises carry; Illager lacks them. */
     @GameTest(template = EMPTY)
     public static void villagerEconTechs(GameTestHelper h) {
         String[] ids = {"golem_smithing", "resource_capacity"};
@@ -2186,14 +2186,14 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v805: hàng đợi kiểu RoN: dài hơn 10 món, hoàn tiền khi công trình sập. */
+    /** v805: RoN style queue: more than 10 items, refunded when the building collapses. */
     @GameTest(template = EMPTY)
     public static void queueRonRules(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.block.OwnedBlockEntity.MAX_QUEUE >= 30, "queue holds at least 30 items");
         h.succeed();
     }
 
-    /** v804: Witch như RoN: 40 máu, tầm 8, 180 vàng + 90 gỗ, ba nghiên cứu ở Witch Hut chỉ Horde có. */
+    /** v804: Witch like RoN: 40 health, range 8, 180 gold + 90 wood, three researches at the Witch Hut that only Horde has. */
     @GameTest(template = EMPTY)
     public static void witchRonRules(GameTestHelper h) {
         var b = com.aoe2mod.unit.Balance.of("witch");
@@ -2308,7 +2308,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v907: lao ném (Nordic Troops, Skirmisher...) bay xuyên qua lính cùng chủ / đồng minh đứng chắn đường rồi trúng Dummy phía sau. */
+    /** v907: thrown javelins (Nordic Troops, Skirmisher...) fly through own / allied soldiers in the way and hit the dummy behind. */
     private static void javelinLine(GameTestHelper h, int blockerSlot) {
         floor(h);
         if (blockerSlot != 1) setStance(h, 1, blockerSlot, com.aoe2mod.diplomacy.Stance.ALLY);
@@ -2595,7 +2595,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v940: Nether (theo RoN): Military Portal chỉ luyện Grunt, Headhunter, Brute ngay; các đơn vị lớn cần công trình riêng; Ghast và Wither Skeleton còn cần tech. */
+    /** v940: Nether (per RoN): the Military Portal trains only Grunt, Headhunter, Brute at once; big units need their own building; Ghast and Wither Skeleton also need tech. */
     @GameTest(template = EMPTY)
     public static void netherNeedsBuildings(GameTestHelper h) {
         var P = com.aoe2mod.economy.AreaKind.PORTAL_MILITARY;
@@ -2619,7 +2619,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v941: chuỗi công trình Nether (theo RoN): Military Portal -> Bastion / Hoglin Stable; Bastion -> Wither Shrine / Basalt Springs; Hoglin Stable -> Flame Spire; Fortress cần Flame Spire và Bastion. */
+    /** v941: Nether building chain (per RoN): Military Portal -> Bastion / Hoglin Stable; Bastion -> Wither Shrine / Basalt Springs; Hoglin Stable -> Flame Spire; Fortress needs Flame Spire and Bastion. */
     @GameTest(template = EMPTY)
     public static void netherBuildingChain(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.tech.Techs.requiredBuilding(com.aoe2mod.economy.AreaKind.BASTION) == com.aoe2mod.economy.AreaKind.PORTAL_MILITARY
@@ -2633,7 +2633,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v944: Sandbox là cài đặt phòng chờ riêng, mặc định TẮT (không lẫn vào ván thường). */
+    /** v944: Sandbox is its own lobby setting, OFF by default (not mixed into normal matches). */
     @GameTest(template = EMPTY)
     public static void sandboxSettingDefaultsOff(GameTestHelper h) {
         var d = new com.aoe2mod.game.MatchData();
@@ -2645,7 +2645,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v951: Mounted Catapult phải thật sự bắn: có đạn đá bay ra khi có địch trong tầm. */
+    /** v951: the Mounted Catapult must really fire: a stone flies when an enemy is in range. */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void mountedCatapultFires(GameTestHelper h) {
         floor(h);
@@ -2662,7 +2662,7 @@ public class Aoe2GameTests {
         h.runAfterDelay(380, () -> { if (!seen[0]) h.fail("Mounted Catapult never fired a boulder (target " + cat.getTarget() + ", cmd " + cat.getCommand() + ", hp foe " + foe.getHealth() + ")"); });
     }
 
-    /** v953: MỌI vũ khí công thành bắn được (trừ xe ram / xe vây / tàu / kỹ sư) phải làm mục tiêu mất máu trong 560 tick. Ba xe một lượt, mỗi xe một làn. */
+    /** v953: EVERY siege weapon that can shoot (not rams / towers / ships / engineers) must damage its target within 560 ticks. Three per run, one lane each. */
     @GameTest(template = EMPTY, timeoutTicks = 4400, batch = "siegefire")
     public static void everySiegeWeaponFires(GameTestHelper h) {
         floor(h);
@@ -2704,7 +2704,7 @@ public class Aoe2GameTests {
         h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("siege weapons that never damaged their target: " + bad); else h.succeed(); });
     }
 
-    /** v955: "Attack on the ground" cho vũ khí công thành: bắn xuống điểm đã bấm, không đi tới điểm đó. */
+    /** v955: "Attack on the ground" for siege: fires at the clicked point, doesn't walk to it. */
     @GameTest(template = EMPTY, timeoutTicks = 500)
     public static void siegeAttackGround(GameTestHelper h) {
         floor(h);
@@ -2724,7 +2724,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v957: MỌI đơn vị đi bộ nhận được ba lệnh đi liên tiếp (qua lại sàn thử) mà không đứng yên giữa chừng. */
+    /** v957: EVERY walking unit takes three move orders in a row (back and forth on the test floor) without standing idle midway. */
     @GameTest(template = EMPTY, timeoutTicks = 6200, batch = "everymove")
     public static void everyUnitObeysThreeMoves(GameTestHelper h) {
         floor(h);
@@ -2732,7 +2732,7 @@ public class Aoe2GameTests {
         for (var t : com.aoe2mod.unit.UnitType.values()) {
             if (t.id.isEmpty() || t.tags.contains("ship") || t.tags.contains("ship_transport") || t.tags.contains("siege_wagon") || t.id.startsWith("slime_")
                     || t.id.equals("airship") || t.id.equals("gyrodyne") || t.tags.contains("air") || t.tags.contains("flying")
-                    || t.id.equals("silverfish") || t.id.equals("creeper") || t.id.equals("spider") || t.id.equals("cave_spider") || t.id.equals("nordic_troops")) continue;      // nổ / leo tường / có test riêng (nordicTroopsObeysMove)
+                    || t.id.equals("silverfish") || t.id.equals("creeper") || t.id.equals("spider") || t.id.equals("cave_spider") || t.id.equals("nordic_troops")) continue;      // explode / climb / has its own test (nordicTroopsObeysMove)
             list.add(t);
         }
         final int per = 10, win = 560;
@@ -2755,7 +2755,7 @@ public class Aoe2GameTests {
                 final int x = leg % 2 == 0 ? 20 : 2;
                 h.runAfterDelay((long) g * win + 10 + leg * 170L, () -> { for (int i = 0; i < us.size(); i++) { from[i] = Math.abs(us.get(i).getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5)); us.get(i).orderMove(h.absolutePos(new BlockPos(x, 1, 2 + i * 2))); } });
                 final long chk = (long) g * win + 10 + leg * 170L + 50;
-                h.runAfterDelay(chk, () -> {                                       // 50 tick sau lệnh: phải đã tiến gần đích >= 2.5 block (không đợi tới nơi: lính AGGRESSIVE tới nơi sẽ đi đuổi địch)
+                h.runAfterDelay(chk, () -> {                                       // 50 ticks after an order: must have closed >= 2.5 blocks to the target (not arrival: AGGRESSIVE soldiers chase enemies on arrival)
                     for (int i = 0; i < us.size(); i++) {
                         var u = us.get(i);
                         double now = Math.abs(u.getX() - (h.absolutePos(new BlockPos(x, 1, 2 + i * 2)).getX() + 0.5));
@@ -2768,7 +2768,7 @@ public class Aoe2GameTests {
         h.runAfterDelay((long) groups * win, () -> { if (bad.length() > 0) h.fail("units that stopped obeying move orders: " + bad); else h.succeed(); });
     }
 
-    /** v950: lệnh vào đồn trú huỷ lệnh đi, lệnh đi huỷ lệnh cưỡi: không lệnh nào sống ngầm. */
+    /** v950: a garrison order cancels move, move cancels riding: no order lingers. */
     @GameTest(template = EMPTY)
     public static void newOrderCancelsOldOnes(GameTestHelper h) {
         var u = soldier(h, 1, 2, 2);
@@ -2784,7 +2784,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v949 (RoN resetBehaviours): lệnh đi huỷ lệnh đồn trú còn treo, nếu không lính bị mục tiêu ưu tiên 0 giữ lại và không nghe lệnh. */
+    /** v949 (RoN resetBehaviours): a move order cancels a pending garrison order, otherwise the priority 0 goal keeps the soldier ignoring orders. */
     @GameTest(template = EMPTY)
     public static void moveCancelsGarrisonOrder(GameTestHelper h) {
         var u = soldier(h, 1, 2, 2);
@@ -2798,7 +2798,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v937: lính tầm xa ở Barracks (Musketeer, Pillager, Skeleton Archer) cần Blacksmith, lính cận chiến thì không. */
+    /** v937: ranged troops at the Barracks (Musketeer, Pillager, Skeleton Archer) need a Blacksmith, melee don't. */
     @GameTest(template = EMPTY)
     public static void rangedNeedsBlacksmith(GameTestHelper h) {
         var B = com.aoe2mod.economy.AreaKind.BARRACKS;
@@ -2816,7 +2816,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v632 Stray (Horde): đơn vị riêng song song với Skeleton Archer, đạn làm chậm, chỉ Horde có, giọng và tên đúng. */
+    /** v632 Stray (Horde): own unit beside the Skeleton Archer, slowing shots, Horde only, right voice and name. */
     @GameTest(template = EMPTY)
     public static void strayRules(GameTestHelper h) {
         var ho = com.aoe2mod.civ.Civ.byId("horde");
@@ -2848,7 +2848,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v631: tiếng xác nhận khi chọn / ra lệnh theo phe (trước đây mọi lính đều Pillager, dân làng đều Villager). */
+    /** v631: select / order acknowledgement voice by faction (before all soldiers used Pillager, villagers Villager). */
     @GameTest(template = EMPTY)
     public static void ackVoiceFollowsCiv(GameTestHelper h) {
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1);
@@ -2864,7 +2864,7 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v613 Airship (không quân Illager, thả TNT): chỉ Illager có; không quân nhưng không đánh được không quân; nhắm được lính mặt đất. */
+    /** v613 Airship (Illager air, drops TNT): Illager only; air but can't attack air; can target ground soldiers. */
     @GameTest(template = EMPTY)
     public static void airshipRules(GameTestHelper h) {
         com.aoe2mod.civ.Civ hu = com.aoe2mod.civ.Civ.byId("human"), no = com.aoe2mod.civ.Civ.byId("nomad"), ho = com.aoe2mod.civ.Civ.byId("horde");
@@ -2882,19 +2882,19 @@ public class Aoe2GameTests {
         h.succeed();
     }
 
-    /** v605: cung thủ thật sự bắn trúng Gyrodyne lơ lửng cao 4 block (đạn tính độ cao, tầm tính 3D). */
+    /** v605: archers really hit a Gyrodyne floating 4 blocks up (arrows account for height, range computed in 3D). */
     @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void archerShootsAirUnit(GameTestHelper h) {
         floor(h);
-        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);          // v634: không còn dựa vào test tháp đặt hộ
+        setStance(h, 1, 2, com.aoe2mod.diplomacy.Stance.ENEMY);          // v634: no longer relies on the tower test placing it
         java.util.UUID a = com.aoe2mod.game.ScenarioData.syntheticOwner(1), b = com.aoe2mod.game.ScenarioData.syntheticOwner(2);
         var gyro = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.GYRODYNE).get(), new BlockPos(9, 5, 4));
         gyro.adoptScenario(b, null, com.aoe2mod.civ.PlayerColor.byOrdinal(1));
-        gyro.setNoAi(true);                                  // đứng yên tại độ cao 4 block (AI bay lên theo địa hình thật phía trên)
+        gyro.setNoAi(true);                                  // hovering at 4 blocks (AI flies up following the real terrain above)
         gyro.setNoGravity(true);
         var archer = h.spawn(ModEntities.UNITS.get(com.aoe2mod.unit.UnitType.SKELETON_ARCHER).get(), new BlockPos(3, 1, 4));
         archer.adoptScenario(a, null, com.aoe2mod.civ.PlayerColor.byOrdinal(0));
-        archer.setStance(com.aoe2mod.unit.UnitStance.DEFENSIVE);       // v634: AGGRESSIVE tự đổi mục tiêu sang DummyTarget của test bên cạnh; DEFENSIVE giữ đúng mục tiêu được chỉ định
+        archer.setStance(com.aoe2mod.unit.UnitStance.DEFENSIVE);       // v634: AGGRESSIVE retargets to the neighbouring test's DummyTarget; DEFENSIVE keeps the assigned target
         archer.setTarget(gyro);
         h.succeedWhen(() -> h.assertTrue(gyro.getHealth() < gyro.getMaxHealth(), "Gyrodyne not hit yet, health " + gyro.getHealth() + " / " + gyro.getMaxHealth()
                 + " | archers alive=" + archer.isAlive() + " target=" + archer.getTarget() + " distance=" + archer.distanceTo(gyro) + " arrows nearby=" + h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, archer.getBoundingBox().inflate(30.0D)).size() + " gyro y=" + gyro.getY() + " canAttack=" + archer.canAttack(gyro)));
@@ -2973,7 +2973,7 @@ public class Aoe2GameTests {
         });
     }
 
-    /** v607 Phantom (không quân Horde): chỉ Horde, luyện ở Crypt; cận chiến không nhắm được, lính tầm xa thì có; Phantom (cận chiến) nhắm được lính mặt đất. */
+    /** v607 Phantom (Horde air): Horde only, trained at the Crypt; melee can't target it, ranged can; the Phantom (melee) targets ground soldiers. */
     @GameTest(template = EMPTY)
     public static void phantomAirRules(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.civ.Civ.byId("horde").has("phantom") && !com.aoe2mod.civ.Civ.byId("human").has("phantom") && !com.aoe2mod.civ.Civ.byId("nomad").has("phantom"), "Phantom is Horde only");

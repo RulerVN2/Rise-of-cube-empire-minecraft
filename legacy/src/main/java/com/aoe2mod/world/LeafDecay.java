@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v322: lá tán cây rụng nhanh sau khi chặt cây (vanilla rụng rất chậm vì chờ random tick, lá che camera và vướng đường).
- * Sau mỗi lần chặt, quét quanh gốc vài lần: lá không persistent có DISTANCE = 7 (không còn thân gỗ nào trong 6 ô) được dỡ dần, mỗi tick vài ô.
+ * v322: canopy leaves decay fast after chopping (vanilla is very slow waiting for random ticks, leaves block the camera and paths).
+ * After each chop, scan around the trunk a few times: non-persistent leaves with DISTANCE = 7 (no log within 6 cells) are removed gradually, a few per tick.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class LeafDecay {
@@ -28,11 +28,11 @@ public final class LeafDecay {
 
     private LeafDecay() {}
 
-    /** Gọi sau khi một khúc gỗ bị chặt tại `pos`. */
+    /** Call after a log is chopped at `pos`. */
     public static void trigger(ServerLevel level, BlockPos pos) {
         long now = level.getGameTime();
         synchronized (SCANS) {
-            for (int d : new int[]{12, 40, 90}) SCANS.add(new Scan(level, pos.immutable(), now + d));      // chờ vanilla cập nhật DISTANCE xong
+            for (int d : new int[]{12, 40, 90}) SCANS.add(new Scan(level, pos.immutable(), now + d));      // wait for vanilla to finish updating DISTANCE
         }
     }
 

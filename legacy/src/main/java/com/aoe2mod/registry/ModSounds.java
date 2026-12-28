@@ -7,11 +7,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Âm thanh riêng của mod (assets/aoe2/sounds.json + sounds/*.ogg). */
+/** The mod's own sounds (assets/aoe2/sounds.json + sounds/*.ogg). */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Aoe2Mod.MODID);
 
-    /** Tiếng tù và báo đang bị tấn công (âm `under_attack` của Reign of Nether, GPL-3.0; xem CREDITS). */
+    /** Under attack horn (Reign of Nether's `under_attack` sound, GPL-3.0; see CREDITS). */
     public static final RegistryObject<SoundEvent> ALERT = SOUNDS.register("alert",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "alert")));
 
@@ -21,19 +21,19 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DUSK_WOLF = SOUNDS.register("dusk_wolf",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "dusk_wolf")));
 
-    /** Âm thanh thắng / thua (từ Reign of Nether, GPL-3.0; xem CREDITS). */
+    /** Victory / defeat sounds (from Reign of Nether, GPL-3.0; see CREDITS). */
     public static final RegistryObject<SoundEvent> VICTORY = SOUNDS.register("victory",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "victory")));
     public static final RegistryObject<SoundEvent> DEFEAT = SOUNDS.register("defeat",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "defeat")));
 
-    /** Tiếng súng (MusketMod của ewewukek, MIT; âm gốc CC0, xem CREDITS.md). */
+    /** Gunfire (ewewukek's MusketMod, MIT; base sound CC0, see CREDITS.md). */
     public static final RegistryObject<SoundEvent> MUSKET_FIRE = SOUNDS.register("musket_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "musket_fire")));
     public static final RegistryObject<SoundEvent> BLUNDERBUSS_FIRE = SOUNDS.register("blunderbuss_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "blunderbuss_fire")));
 
-    /** v885: âm RoN: kết minh / tuyên chiến / tin nhắn / giao dịch (ally, enemy, chat, sell_item của Reign of Nether, GPL-3.0; xem CREDITS). */
+    /** v885: RoN sounds: alliance / war / message / trade (ally, enemy, chat, sell_item from Reign of Nether, GPL-3.0; see CREDITS). */
     public static final RegistryObject<SoundEvent> ALLY = SOUNDS.register("ally",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "ally")));
     public static final RegistryObject<SoundEvent> ENEMY = SOUNDS.register("enemy",
@@ -43,7 +43,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> SELL_ITEM = SOUNDS.register("sell_item",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Aoe2Mod.MODID, "sell_item")));
 
-    /** Tiếng nổ súng theo đơn vị: Rocket Soldier = súng nòng loe, còn lại = súng hoả mai. */
+    /** Gunshot by unit: Rocket Soldier = blunderbuss, others = musket. */
     public static SoundEvent gunFire(String unitId) {
         return (unitId.equals("rocket_soldier") ? BLUNDERBUSS_FIRE : MUSKET_FIRE).get();
     }

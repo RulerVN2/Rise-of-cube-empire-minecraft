@@ -11,9 +11,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Trong thế giới RTS không để nhạc nền Minecraft chạy (v886: nhạc match_start cũ đã gỡ, nên trận chỉ còn hiệu ứng âm thanh):
- * mọi âm thanh nguồn MUSIC không thuộc mod này bị chặn, và bản nhạc vanilla đang phát dở bị dừng ngay.
- * Đĩa nhạc (nguồn RECORDS) và âm thanh môi trường không bị ảnh hưởng.
+ * In the RTS world don't let Minecraft background music play (v886: the old match_start track removed, so a match has only sound effects):
+ * every MUSIC source sound not from this mod is blocked, and a playing vanilla track is stopped at once.
+ * Music discs (RECORDS source) and ambient sounds are unaffected.
  */
 public final class MusicGuard {
     private MusicGuard() {}
@@ -32,7 +32,7 @@ public final class MusicGuard {
             if (event.phase != TickEvent.Phase.END || PlayStyle.client != PlayStyle.RTS) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
-            mc.getMusicManager().stopPlaying();            // dừng bản nhạc vanilla đang phát dở (bản của mod không đi qua MusicManager nên không bị dừng)
+            mc.getMusicManager().stopPlaying();            // stop the playing vanilla track (the mod's track doesn't go through MusicManager so isn't stopped)
         }
     }
 }

@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Cổng (Palisade Gate / Stone Gate, v125): lối đi 4 ô rộng, 4 ô cao ở giữa (local x = 2..5, y = 0..3, mọi z), lõi nằm sẵn trong lối đi nhưng không va chạm.
- * Cánh cổng là các khối của mẫu: ĐÓNG = có khối, MỞ = không khí. Mặc định MỞ; ĐÓNG khi có kẻ địch trong 10 block,
- * trừ khi quân mình / đồng minh đang đứng sát cổng (trong 2,5 block) thì giữ mở cho họ đi qua. Server kiểm tra mỗi 10 tick.
+ * Gates (Palisade Gate / Stone Gate, v125): a passage 4 wide, 4 high in the middle (local x = 2..5, y = 0..3, any z), the core sits in the passage without collision.
+ * The doors are template blocks: CLOSED = blocks present, OPEN = air. Default OPEN; CLOSED when an enemy is within 10 blocks,
+ * unless own / allied troops stand right at the gate (within 2.5 blocks), then it stays open for them. The server checks every 10 ticks.
  */
 public final class GateLogic {
-    public static final int DOOR_X0 = 2, DOOR_X1 = 5, DOOR_H = 4;   // v290: lối đi rộng 4 ô, cao 4 ô (cổng 8 ô rộng)
+    public static final int DOOR_X0 = 2, DOOR_X1 = 5, DOOR_H = 4;   // v290: passage 4 wide, 4 high (gate 8 wide)
     private static final double FOE_RANGE = 10.0D, FRIEND_RANGE = 2.5D;
 
     private GateLogic() {}
@@ -31,7 +31,7 @@ public final class GateLogic {
         apply(level, be);
     }
 
-    /** Tính lại trạng thái cổng ngay (tự động / giữ mở / giữ đóng) rồi mở hoặc đóng nếu cần. */
+    /** Recompute the gate state at once (auto / held open / held closed) then open or close if needed. */
     public static void apply(ServerLevel level, OwnedBlockEntity be) {
         if (!BuildingHealth.isBuilding(be)) return;
         Building b = be.getBuilding();
@@ -51,7 +51,7 @@ public final class GateLogic {
         set(level, be, b, wantOpen);
     }
 
-    /** Mở / đóng cổng nếu trạng thái hiện tại khác. */
+    /** Open / close the gate if the current state differs. */
     private static void set(ServerLevel level, OwnedBlockEntity be, Building b, boolean open) {
         BuildingTemplate t = BuildingTemplate.get(level.getServer(), b);
         Rotation r = be.getBuildingRot();
@@ -64,7 +64,7 @@ public final class GateLogic {
             BlockState cur = level.getBlockState(p);
             if (open) {
                 if (cur.isAir()) continue;
-                if (cur.getBlock() != e.state().getBlock()) continue;                          // đừng phá khối lạ (vd. barrier, công trình khác)
+                if (cur.getBlock() != e.state().getBlock()) continue;                          // don't break foreign blocks (e.g. barrier, another building)
                 level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                 changed = true;
             } else {
@@ -73,7 +73,7 @@ public final class GateLogic {
                 changed = true;
             }
         }
-        if (changed) {                                                                   // v300: bụi + tia khói ở lối đi để thấy cổng đóng / mở
+        if (changed) {                                                                   // v300: dust + smoke wisp in the passage to show the gate closing / opening
             Building bb = b;
             BlockPos mid = BuildingPlacement.worldPos(core, bb, (DOOR_X0 + DOOR_X1) / 2, 1, bb.depth / 2, r);
             level.sendParticles(open ? net.minecraft.core.particles.ParticleTypes.CLOUD : net.minecraft.core.particles.ParticleTypes.POOF,

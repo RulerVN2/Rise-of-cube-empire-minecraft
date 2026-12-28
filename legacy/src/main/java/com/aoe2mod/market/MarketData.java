@@ -15,17 +15,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Cơ chế Market kiểu AoE2: giá cơ sở của food/wood/stone (vàng cố định 100) theo TỪNG người chơi.
- * Mua 100 tài nguyên tốn base*(1+phí) vàng, bán 100 nhận base*(1-phí) vàng (phí gốc 30%, công nghệ Guilds hạ còn 15%).
- * Mỗi lần mua base +3, mỗi lần bán base -3 (giới hạn 20..9999); giá tự trôi về 100 dần (số liệu trôi là tự thiết kế, chưa kiểm chứng).
- * Tribute: gửi 100 tài nguyên cho người chơi khác, người nhận được (100 - phí%); Coinage hạ phí 30→20%, Banking →10% (chưa kiểm chứng).
+ * AoE2-style Market: base prices of food/wood/stone (gold fixed 100) PER player.
+ * Buying 100 costs base*(1+fee) gold, selling 100 gives base*(1-fee) gold (base fee 30%, Guilds lowers to 15%).
+ * Each buy base +3, each sell base -3 (limits 20..9999); price drifts back to 100 (the drift numbers are our own design, unverified).
+ * Tribute: send 100 of a resource to another player, who receives (100 - fee%); Coinage lowers 30→20%, Banking →10% (unverified).
  */
 public class MarketData extends SavedData {
     private static final String NAME = "aoe2_market";
     public static final int LOT = 100;
     public static final int STEP = 3;
     public static final int MIN_PRICE = 20, MAX_PRICE = 9999;
-    public static final int DRIFT_TICKS = 300;                  // cứ 15 giây giá cơ sở trôi 1 đơn vị về 100
+    public static final int DRIFT_TICKS = 300;                  // every 15 s the base price drifts 1 toward 100
 
     private final Map<UUID, int[]> prices = new HashMap<>();   // [food, wood, stone]
 
@@ -39,7 +39,7 @@ public class MarketData extends SavedData {
 
     private int[] entry(UUID id) { return prices.computeIfAbsent(id, k -> new int[]{100, 100, 100}); }
 
-    /** Giá cơ sở (vàng cho 100). Gold luôn 100. */
+    /** Base price (gold per 100). Gold always 100. */
     public int base(UUID id, ResourceType t) {
         int i = idx(t);
         return i < 0 ? 100 : entry(id)[i];
@@ -57,7 +57,7 @@ public class MarketData extends SavedData {
     public static int buyPrice(int base, int fee) { return (int) Math.ceil(base * (100 + fee) / 100.0D); }
     public static int sellPrice(int base, int fee) { return (int) Math.floor(base * (100 - fee) / 100.0D); }
 
-    /** Trôi dần về 100; trả về true nếu có giá thay đổi. */
+    /** Drift toward 100; returns true if any price changed. */
     public boolean drift() {
         boolean changed = false;
         for (int[] p : prices.values()) {
@@ -70,8 +70,8 @@ public class MarketData extends SavedData {
         return changed;
     }
 
-    // ------------------------------------------------------------------ lệnh từ client: "mkt:b:food", "mkt:s:wood", "mkt:t:gold:Tên"
-    /** Xử lý lệnh chợ; trả về khóa lang của lỗi hoặc null nếu thành công. */
+    // ------------------------------------------------------------------ client command: "mkt:b:food", "mkt:s:wood", "mkt:t:gold:Name"
+    /** Handle a market command; returns the error's lang key or null on success. */
     @Nullable
     public static String handle(ServerPlayer p, String order) {
         String[] a = order.split(":", 4);
@@ -103,10 +103,10 @@ public class MarketData extends SavedData {
         return null;
     }
 
-    /** v565: Market đã bỏ, nên tribute không còn đòi có Market (luôn true). */
+    /** v565: Market removed, so tribute no longer requires one (always true). */
     public static boolean hasMarket(ServerPlayer p) { return true; }
 
-    /** Tribute 100 tài nguyên từ `p` cho `to` (không còn cần Market; phí cố định 30%). Trả về khóa lang của lỗi hoặc null. */
+    /** Tribute 100 resources from `p` to `to` (no Market needed; fixed 30% fee). Returns the error's lang key or null. */
     @Nullable
     public static String tribute(ServerPlayer p, ServerPlayer to, ResourceType t) {
         if (to == null || to == p) return "message.aoe2.market.no_target";
@@ -129,7 +129,7 @@ public class MarketData extends SavedData {
         setDirty();
     }
 
-    // ------------------------------------------------------------------ lưu
+    // ------------------------------------------------------------------ save
     @Override
     public CompoundTag save(CompoundTag tag) {
         CompoundTag all = new CompoundTag();

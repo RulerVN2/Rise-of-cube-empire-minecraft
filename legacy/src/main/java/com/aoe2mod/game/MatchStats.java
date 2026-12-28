@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** v721: thống kê cả trận cho bảng tổng kết cuối trận (kiểu RoN MatchEndScreen). Chỉ giữ trong bộ nhớ, xóa khi bắt đầu ván mới. */
+/** v721: whole-match stats for the end summary (RoN MatchEndScreen style). In memory only, cleared on a new match. */
 public final class MatchStats {
     private MatchStats() {}
 

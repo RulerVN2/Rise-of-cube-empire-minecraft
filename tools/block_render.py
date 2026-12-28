@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dựng ảnh isometric các công trình từ danh sách khối (xấp xỉ hình dạng: slab, stairs, fence, wall, lantern...) với
-texture thủ tục. Chỉ dùng để xem trước; không ảnh hưởng mod."""
+"""Render isometric images of buildings from a block list (approximate shapes: slab, stairs, fence, wall, lantern...) with
+procedural textures. Preview only; no effect on the mod."""
 import math, random
 import numpy as np
 from PIL import Image
@@ -22,7 +22,7 @@ def jitter(c, k, amp):
 
 
 def make_tex(name, kind):
-    """16x16 texture cho (block, kind) với kind in top/side/end."""
+    """16x16 texture for (block, kind) with kind in top/side/end."""
     t = np.zeros((16, 16, 3), dtype=np.uint8)
     seed = sum(map(ord, name)) * 7 + {"top": 1, "side": 2, "end": 3}[kind]
     for y in range(16):
@@ -53,7 +53,7 @@ STONE = {"cobblestone": (126, 126, 126), "stone_bricks": (130, 130, 134), "andes
          "quartz_block": (234, 230, 222), "smooth_quartz": (238, 234, 226), "quartz_bricks": (228, 224, 214), "quartz_pillar": (232, 228, 220), "chiseled_quartz_block": (226, 222, 212), "quartz_stairs": (234, 230, 222), "quartz_slab": (234, 230, 222), "smooth_quartz_slab": (238, 234, 226), "red_nether_bricks": (112, 22, 26), "red_nether_brick_stairs": (112, 22, 26), "polished_diorite": (192, 192, 196),
          "mud_bricks": (140, 106, 80), "mud_brick_stairs": (140, 106, 80), "mud_brick_slab": (140, 106, 80), "smooth_stone": (150, 150, 150), "stone_brick_stairs": (130, 130, 134), "stone_brick_slab": (130, 130, 134)}
 
-# --- bộ kiến trúc châu Á (asian_buildings.py)
+# --- Asian architecture set (asian_buildings.py)
 PLANKS.update({"mangrove_slab": (118, 54, 52), "mangrove_fence": (118, 54, 52), "mangrove_trapdoor": (118, 54, 52)})
 LOGS.update({"stripped_mangrove_log": ((124, 56, 54), (136, 66, 62)), "mangrove_log": ((84, 40, 38), (118, 54, 52))})
 for _n, _c in (("deepslate_tiles", (58, 62, 70)), ("deepslate_tile_stairs", (58, 62, 70)), ("deepslate_tile_slab", (58, 62, 70)),
@@ -153,7 +153,7 @@ PLANTS = {"grass": (84, 160, 56), "fern": (60, 130, 60), "poppy": (210, 40, 40),
 
 
 def boxes_for(name, props):
-    """Danh sách hộp (x0,y0,z0,x1,y1,z1) trong ô 1x1x1 (y lên, mặt trước là -z)."""
+    """List of boxes (x0,y0,z0,x1,y1,z1) in a 1x1x1 cell (y up, front is -z)."""
     if name == "air":
         return []
     if name in PLANTS:
@@ -216,7 +216,7 @@ def boxes_for(name, props):
 
 
 def render(blocks, size, scale=44, yaw=142, pitch=30, margin=2, ground=True, bg=((178, 214, 238), (214, 232, 244))):
-    """blocks: {(x,y,z): 'minecraft:name[props]'}; size=(w,h,d). Trả về ảnh RGBA."""
+    """blocks: {(x,y,z): 'minecraft:name[props]'}; size=(w,h,d). Returns an RGBA image."""
     w, hh, d = size
     cells = dict(blocks)
     pts_x, pts_y, pts_d, cols = [], [], [], []
@@ -291,9 +291,9 @@ def render(blocks, size, scale=44, yaw=142, pitch=30, margin=2, ground=True, bg=
     H = int((maxy - miny) * scale) + 24
     sx = ((X - minx) * scale + 12).astype(int)
     sy = ((maxy - Y) * scale + 12).astype(int)
-    order = np.argsort(D, kind="stable")                    # xa trước, gần sau (gần ghi đè)
+    order = np.argsort(D, kind="stable")                    # far first, near last (near overwrites)
     img = np.zeros((H, W, 4), dtype=np.uint8)
-    for yy in range(H):                                     # nền trời
+    for yy in range(H):                                     # sky background
         t = yy / max(1, H - 1)
         img[yy, :, :3] = [int(bg[0][i] * (1 - t) + bg[1][i] * t) for i in range(3)]
         img[yy, :, 3] = 255
@@ -302,7 +302,7 @@ def render(blocks, size, scale=44, yaw=142, pitch=30, margin=2, ground=True, bg=
     img[sy[o], sx[o], :3] = np.clip(C[o], 0, 255).astype(np.uint8)
     return Image.fromarray(img, "RGBA")
 
-# --- bộ kiến trúc Nomad (nomad_buildings.py): màu cho bản xem trước
+# --- Nomad architecture set (nomad_buildings.py): preview colours
 NOMAD_COLORS = {"brown_wool": ((112, 76, 44), 0.12), "gray_wool": ((88, 90, 94), 0.1), "red_terracotta": ((148, 66, 50), 0.12),
                 "bone_block": ((226, 220, 196), 0.1), "skeleton_skull": ((220, 220, 210), 0.1), "blackstone": ((40, 36, 42), 0.15),
                 "polished_blackstone": ((52, 48, 56), 0.12), "bricks": ((150, 84, 66), 0.2), "soul_campfire": ((60, 120, 140), 0.2),

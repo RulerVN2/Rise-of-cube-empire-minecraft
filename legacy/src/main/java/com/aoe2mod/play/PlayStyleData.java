@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.network.PacketDistributor;
 
-/** Cách chơi của thế giới, lưu cùng dữ liệu thế giới (overworld). */
+/** The world's play style, saved with world data (overworld). */
 public class PlayStyleData extends SavedData {
     private static final String NAME = "aoe2_play_style";
     private PlayStyle style = PlayStyle.RTS;
@@ -30,8 +30,8 @@ public class PlayStyleData extends SavedData {
 
     public PlayStyle current() { return style; }
 
-    /** Cách chơi hiện tại, dùng được ở cả server lẫn client. */
-    /** Creative chỉ miễn phí / miễn điều kiện ngoài chế độ RTS; trong RTS vẫn phải trả tài nguyên, có dân làng xây, và bị giới hạn dân số. */
+    /** The current play style, usable on server and client. */
+    /** Creative is only free / requirement-free outside RTS mode; in RTS you still pay, have villagers build and are population capped. */
     public static boolean freeBuild(net.minecraft.world.entity.player.Player p) {
         return p.getAbilities().instabuild && current(p.level()) != PlayStyle.RTS;
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""v616: xem trước công trình dạng .nbt (cấu trúc vanilla, nén gzip) bằng cùng bộ vẽ với import_litematic.py (chưa nối vào game).
-Dùng: python3 tools/preview_nbt.py <thư mục .nbt> <thư mục ra> [tiền tố lọc]
-Ghi <tên>.png (ba góc nhìn) và in kích thước / số khối."""
+"""v616: preview .nbt buildings (vanilla structure, gzip) with the same renderer as import_litematic.py (not wired into the game).
+Use: python3 tools/preview_nbt.py <.nbt folder> <out folder> [name filter prefix]
+Writes <name>.png (three views) and prints size / block count."""
 import glob, gzip, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from import_litematic import nbt, render

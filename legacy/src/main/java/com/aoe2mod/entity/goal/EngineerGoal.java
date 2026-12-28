@@ -22,15 +22,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * War Engineer (Chinese). Ưu tiên: (1) đặt thuốc nổ lên công trình kẻ thù được lệnh, (2) xây tường được lệnh, (3) rảnh thì sửa vũ khí công thành của mình / đồng minh gần đó.
- * Thuốc nổ: mỗi 15 giây mới chuẩn bị được một bọc; công trình đã có bọc thì không đặt thêm. Sửa chữa: 6 máu / giây, nhanh hơn dân làng (dân làng không sửa được).
+ * War Engineer (Chinese). Priority: (1) plant explosives on the ordered enemy building, (2) build ordered walls, (3) idle: repair own / allied siege nearby.
+ * Explosives: a charge every 15 s; no second charge on a building that has one. Repair: 6 health / s, faster than villagers (villagers can't repair siege).
  */
 public class EngineerGoal extends Goal {
     public static final int CHARGE_RELOAD = 300;
     public static final float REPAIR_PER_SECOND = 6.0F;
 
     private final AoeUnitEntity e;
-    private int mode;                 // 1 thuốc nổ, 2 xây, 3 sửa
+    private int mode;                 // 1 explosive, 2 build, 3 repair
     private int scan;
     private int repath;
     private int lost;
@@ -114,7 +114,7 @@ public class EngineerGoal extends Goal {
         }
     }
 
-    // ------------------------------------------------------------ thuốc nổ
+    // ------------------------------------------------------------ explosive
     private void tickCharge(ServerLevel level) {
         BlockPos core = e.getChargeTarget();
         OwnedBlockEntity be = BuildingHealth.at(level, core);
@@ -145,12 +145,12 @@ public class EngineerGoal extends Goal {
         e.getNavigation().moveTo(flee.x, flee.y, flee.z, 1.3D);
     }
 
-    // ------------------------------------------------------------ xây tường
+    // ------------------------------------------------------------ build walls
     private void tickBuild(ServerLevel level) {
         BlockPos site = e.getBuildSite();
         if (!(level.getBlockEntity(site) instanceof ConstructionSiteBlockEntity be) || be.isFinished()) {
             e.setBuildingNow(false);
-            if (++lost > 20) {                                      // xong đoạn này: tự sang đoạn tường chưa xong gần nhất
+            if (++lost > 20) {                                      // segment done: move to the nearest unfinished wall segment
                 e.setBuildSite(nextSite(level));
                 lost = 0;
             }
@@ -192,7 +192,7 @@ public class EngineerGoal extends Goal {
         return best;
     }
 
-    // ------------------------------------------------------------ sửa vũ khí công thành
+    // ------------------------------------------------------------ repair siege weapons
     private void tickRepair(ServerLevel level) {
         e.getLookControl().setLookAt(patient, 30.0F, 30.0F);
         if (e.distanceToSqr(patient) > 3.2D * 3.2D) { goNear(patient.position(), 1.15D); return; }

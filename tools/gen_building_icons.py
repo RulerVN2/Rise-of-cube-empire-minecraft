@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Biểu tượng công trình kiểu phẳng, tự thiết kế (32x32) -> assets/aoe2/textures/gui/bicon/<id>.png, và icon 'chest' cho ô mang đồ.
-Chạy: python3 tools/gen_building_icons.py [--preview out.png]"""
+"""Flat building icons, own design (32x32) -> assets/aoe2/textures/gui/bicon/<id>.png, and the 'chest' icon for the inventory slot.
+Run: python3 tools/gen_building_icons.py [--preview out.png]"""
 import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_cmd_icons import *   # Cv, màu, P ...
+from gen_cmd_icons import *   # Cv, colour, P ...
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2", "textures", "gui")
@@ -289,8 +289,8 @@ def i_palisade_gate():
         for i, xx in enumerate((x, x + 4)):
             top = 6 + (i % 2) * 2
             c.poly([(xx, 28), (xx, top + 3), (xx + 2, top), (xx + 4, top + 3), (xx + 4, 28)], PLANK if i % 2 else WOOD)
-    c.rect(11, 8, 21, 12, PLANK_D, outline=None)                       # xà ngang
-    c.rect(11, 14, 21, 28, PLANK, OUTLINE)                             # cánh cổng
+    c.rect(11, 8, 21, 12, PLANK_D, outline=None)                       # lintel
+    c.rect(11, 14, 21, 28, PLANK, OUTLINE)                             # gate leaves
     c.line((16, 14), (16, 28), PLANK_D, 1)
     c.line((11, 19), (21, 19), PLANK_D, 1)
     return c.done()
@@ -302,9 +302,9 @@ def i_stone_gate():
     c.rect(21, 8, 29, 28, STONE)
     crenels(c, 3, 11, 8, 3)
     crenels(c, 21, 29, 8, 3)
-    c.rect(11, 8, 21, 14, STONE)                                       # vòm
+    c.rect(11, 8, 21, 14, STONE)                                       # arch
     for x in range(12, 21, 3):
-        c.line((x, 14), (x, 28), DARK, 1)                              # chấn song
+        c.line((x, 14), (x, 28), DARK, 1)                              # bars
     c.line((11, 19), (21, 19), DARK, 1)
     for y in (13, 19, 24):
         c.line((3, y), (11, y), STONE_D, 1)

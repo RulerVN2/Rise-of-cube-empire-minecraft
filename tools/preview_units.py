@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Xem trước lính: skin riêng + giáp nhuộm theo màu người chơi (trước/sau). python3 tools/preview_units.py out.png [màu hex] [id...]"""
+"""Soldier preview: own skin + armour dyed by player colour (front/back). python3 tools/preview_units.py out.png [hex colour] [id...]"""
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)

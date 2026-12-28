@@ -3,17 +3,17 @@ package com.aoe2mod.client;
 import com.aoe2mod.building.Building;
 import net.minecraft.core.BlockPos;
 
-/** Trạng thái đang chọn chỗ đặt công trình trong camera RTS (BuildPreview vẽ khung xem trước từ đây). */
+/** State of placing a building in the RTS camera (BuildPreview draws the preview from here). */
 public final class RtsPlacement {
     public static Building building;
     public static BlockPos origin;
     public static int rot;
     public static boolean ok;
-    /** Đang đặt ruộng (5x5, đặt ở đâu cũng được): origin = tâm, farmY = tầng cây trồng. */
+    /** Placing a farm (5x5, anywhere): origin = centre, farmY = crop layer. */
     public static boolean farm;
     public static int farmY;
-    public static String why;                      // lý do không đặt được ruộng (khóa lang gui.aoe2.farm.bad.*)
-    /** Tường: điểm bắt đầu (null = chưa bấm lần đầu) và các đoạn 2x2 trên đường kéo (kèm đặt được hay không). */
+    public static String why;                      // why the farm can't be placed (lang key gui.aoe2.farm.bad.*)
+    /** Walls: start point (null = first click not yet done) and 2x2 segments along the drag (with placeability). */
     public static final int MAX_WALL = 40;
     public static BlockPos wallStart;
     public static final java.util.List<BlockPos> wall = new java.util.ArrayList<>();

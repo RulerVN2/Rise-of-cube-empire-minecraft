@@ -17,21 +17,21 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Smoke Bomber (Mông Cổ): đơn vị hỗ trợ, KHÔNG gây sát thương. Cứ 6 giây ném một bình gốm bom khói vào một địch trong tầm
- * (ưu tiên kẻ chưa bị khói); bình bay theo đường vòng cung, nổ khói khi chạm đích và gắn hiệu ứng Smoked (giảm 30% sát thương gây ra, 5 giây).
+ * Smoke Bomber (Mongol): support unit, NO damage. Every 6 s throws a clay smoke pot at an enemy in range
+ * (preferring unsmoked); the pot arcs, bursts into smoke at the target and applies Smoked (30% less outgoing damage, 5 s).
  */
 public class SmokeThrowGoal extends Goal {
-    private static final int COOLDOWN = 120;          // 6 giây
-    private static final double RANGE = 18.0D;                                  // = tầm Cavalry Archer (Style.BOW)
+    private static final int COOLDOWN = 120;          // 6 seconds
+    private static final double RANGE = 18.0D;                                  // = Cavalry Archer range (Style.BOW)
     private static final double MIN_DIST = 4.0D;
 
     private final AoeUnitEntity unit;
     private int cooldown;
-    private LivingEntity flying;                      // địch đang bị bình bay tới
+    private LivingEntity flying;                      // enemy a pot is flying toward
     private int flightLeft;
     private int flightTotal;
     private Vec3 from = Vec3.ZERO;
-    private final java.util.List<double[]> clouds = new java.util.ArrayList<>();   // đám khói còn lởn vởn tại chỗ nổ: {x, y, z, tick còn lại}
+    private final java.util.List<double[]> clouds = new java.util.ArrayList<>();   // smoke clouds lingering at bursts: {x, y, z, ticks left}
 
     public SmokeThrowGoal(AoeUnitEntity unit) {
         this.unit = unit;
@@ -47,7 +47,7 @@ public class SmokeThrowGoal extends Goal {
     @Override public boolean canContinueToUse() { return canUse(); }
     @Override public void start() { unit.setAggressive(true); cooldown = Math.max(cooldown, 10); }
 
-    /** Đám khói tại chỗ bình vỡ: lởn vởn khoảng 3 giây rồi tan dần. */
+    /** Smoke cloud where the pot broke: lingers about 3 s then fades. */
     private void tickClouds() {
         if (clouds.isEmpty() || !(unit.level() instanceof ServerLevel sl)) { if (!clouds.isEmpty()) clouds.clear(); return; }
         for (java.util.Iterator<double[]> it = clouds.iterator(); it.hasNext(); ) {
@@ -74,7 +74,7 @@ public class SmokeThrowGoal extends Goal {
         return m != null && m.getDuration() > 50;
     }
 
-    /** Địch trong tầm, thấy được, chưa bị khói; gần nhất trước. Không có thì trả null. */
+    /** Visible unsmoked enemy in range; nearest first. null if none. */
     private LivingEntity pickVictim(LivingEntity primary) {
         if (!(unit.level() instanceof ServerLevel sl)) return null;
         java.util.UUID owner = unit.getOwnerUUID().orElse(null);
@@ -83,7 +83,7 @@ public class SmokeThrowGoal extends Goal {
         LivingEntity best = null;
         double bd = Double.MAX_VALUE;
         for (LivingEntity e : list) {
-            double d = unit.distanceToSqr(e) - (e == primary ? 9.0D : 0.0D);     // ưu tiên nhẹ mục tiêu chính
+            double d = unit.distanceToSqr(e) - (e == primary ? 9.0D : 0.0D);     // slightly prefer the main target
             if (d < bd) { bd = d; best = e; }
         }
         return best;
@@ -101,10 +101,10 @@ public class SmokeThrowGoal extends Goal {
         boolean hold = unit.getCommand() == UnitCommand.HOLD;
         if (!hold) {
             if (dist > (RANGE - 2.0D) * (RANGE - 2.0D) || !unit.getSensing().hasLineOfSight(target)) {
-                unit.getNavigation().moveTo(target, 1.0D);                          // tiến tới tầm ném
+                unit.getNavigation().moveTo(target, 1.0D);                          // advance to throwing range
             } else if (dist < MIN_DIST * MIN_DIST) {
                 Vec3 away = unit.position().subtract(target.position()).normalize().scale(4.0D);
-                unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);   // đừng đứng sát địch
+                unit.getNavigation().moveTo(unit.getX() + away.x, unit.getY(), unit.getZ() + away.z, 1.1D);   // don't stand right by enemies
             } else {
                 unit.getNavigation().stop();
             }
@@ -112,7 +112,7 @@ public class SmokeThrowGoal extends Goal {
         if (--cooldown <= 0 && flightLeft <= 0) {
             LivingEntity victim = pickVictim(target);
             if (victim != null) throwAt(victim);
-            else cooldown = 10;                                                     // mọi địch gần đó đã bị khói: chờ
+            else cooldown = 10;                                                     // every nearby enemy already smoked: wait
         }
     }
 
@@ -123,12 +123,12 @@ public class SmokeThrowGoal extends Goal {
         cooldown = COOLDOWN;
         unit.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         unit.playSound(SoundEvents.SNOWBALL_THROW, 0.8F, 0.7F);
-        unit.playSound(SoundEvents.FLINTANDSTEEL_USE, 0.6F, 1.3F);                   // châm ngòi
+        unit.playSound(SoundEvents.FLINTANDSTEEL_USE, 0.6F, 1.3F);                   // light the fuse
         if (unit.level() instanceof ServerLevel sl)
             sl.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y + 0.2D, from.z, 5, 0.08D, 0.08D, 0.08D, 0.02D);
     }
 
-    /** Bình gốm bay theo vòng cung (hạt khói + vụn gốm), tới nơi thì nổ khói và gắn Smoked. */
+    /** The clay pot arcs (smoke + pottery crumbs), bursts on arrival and applies Smoked. */
     private void tickFlight() {
         if (flightLeft <= 0 || flying == null) { flightLeft = 0; return; }
         if (!(unit.level() instanceof ServerLevel sl)) return;
@@ -137,8 +137,8 @@ public class SmokeThrowGoal extends Goal {
         Vec3 to = new Vec3(flying.getX(), flying.getY() + flying.getBbHeight() * 0.7D, flying.getZ());
         Vec3 p = from.lerp(to, t).add(0.0D, Math.sin(Math.PI * t) * 1.6D, 0.0D);
         sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 2, 0.04D, 0.04D, 0.04D, 0.0D);
-        sl.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y + 0.1D, p.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);              // ngòi cháy
-        if (flightLeft % 3 == 0) sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.0D, 0.02D, 0.0D, 1.0D);   // vệt khói dài
+        sl.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y + 0.1D, p.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);              // burning fuse
+        if (flightLeft % 3 == 0) sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 0, 0.0D, 0.02D, 0.0D, 1.0D);   // long smoke trail
         sl.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLAY_BALL)),
                 p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         if (flightLeft > 0) return;
@@ -148,9 +148,9 @@ public class SmokeThrowGoal extends Goal {
             sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, to.x, to.y - 0.3D, to.z, 0, 0.0D, 0.08D, 0.0D, 1.0D);
             sl.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLAY_BALL)),
                     to.x, to.y, to.z, 10, 0.25D, 0.25D, 0.25D, 0.12D);
-            sl.sendParticles(ParticleTypes.POOF, to.x, to.y, to.z, 8, 0.3D, 0.3D, 0.3D, 0.06D);                    // tia chớp bụng bom
+            sl.sendParticles(ParticleTypes.POOF, to.x, to.y, to.z, 8, 0.3D, 0.3D, 0.3D, 0.06D);                    // flash in the bomb's belly
             double gy = flying.getY() + 0.15D;
-            for (int k = 0; k < 16; k++) {                                                                       // vòng khói tỏa ra mặt đất
+            for (int k = 0; k < 16; k++) {                                                                       // smoke ring spreading on the ground
                 double ang = k * Math.PI / 8.0D;
                 sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, to.x, gy, to.z, 0, Math.cos(ang) * 0.5D, 0.02D, Math.sin(ang) * 0.5D, 0.12D);
             }

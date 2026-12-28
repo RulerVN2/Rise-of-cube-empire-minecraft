@@ -20,14 +20,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Thông tin civ của người chơi (nút nhỏ ở góc trên phải màn chỉ huy): tab Bonus (chữ) và tab Tech tree
- * (mỗi công trình một hàng biểu tượng đơn vị + công nghệ; khung xanh = có, đỏ = không có trong cây công nghệ). Chỉ đọc, không gửi gì lên server.
+ * The player's civ info (small button top right of the command screen): Bonus tab (text) and Tech tree tab
+ * (one row of unit + tech icons per building; green frame = available, red = not in the tech tree). Read only, sends nothing to the server.
  */
 public class CivInfoScreen extends Screen {
-    private static final int SIDE = 104;            // v309: thanh chọn civ bên trái như màn hình chọn civ
+    private static final int SIDE = 104;            // v309: civ selection bar on the left like the civ picker screen
     private final List<Button> civButtons = new ArrayList<>();
-    private static final int ICON = 22, GAP = 2, COLS = 3, PAD = 4;      // v747: ô 22px như khung nút RoN (HudSkin.slot)
-    private int W = 380, H = 250;          // v292: cỡ bảng theo màn hình (tối đa 720 x 420), cây công nghệ xếp thành thẻ như ảnh tech tree
+    private static final int ICON = 22, GAP = 2, COLS = 3, PAD = 4;      // v747: 22px cells like RoN's button frame (HudSkin.slot)
+    private int W = 380, H = 250;          // v292: panel size by screen (max 720 x 420), tech tree laid out as cards like the tech tree image
     private static final AreaKind[] KINDS = {AreaKind.TOWN_CENTER, AreaKind.BARRACKS, AreaKind.STABLE, AreaKind.SIEGE_WORKSHOP,
             AreaKind.MARKET, AreaKind.BLACKSMITH, AreaKind.UNIVERSITY};
 
@@ -37,12 +37,12 @@ public class CivInfoScreen extends Screen {
     private final List<Card> cards = new ArrayList<>();
     private int cardsH;
 
-    private static String viewId;                        // v308: civ đang xem (null = civ của mình); giữ khi mở lại bảng
+    private static String viewId;                        // v308: the civ being viewed (null = own); kept when reopening
     private final Screen parent;
     private Civ civ;
-    private boolean treeTab = true;      // v856: bỏ tab Bonus (phần miêu tả), chỉ còn cây công nghệ như RoN
+    private boolean treeTab = true;      // v856: Bonus (description) tab removed, only the tech tree like RoN
     private int scroll;
-    private int bonusScroll, bonusMax;                  // v356: cuộn tab thưởng civ
+    private int bonusScroll, bonusMax;                  // v356: scroll the civ bonus tab
     private final List<Row> rows = new ArrayList<>();
     private Button bonusBtn, treeBtn;
 
@@ -86,7 +86,7 @@ public class CivInfoScreen extends Screen {
         refresh();
     }
 
-    /** v309: xem civ được chọn trên thanh bên trái. */
+    /** v309: view the civ selected on the left bar. */
     private void selectCiv(Civ c) {
         civ = c;
         viewId = civ.id.equals(ClientTech.civ) ? null : civ.id;
@@ -126,7 +126,7 @@ public class CivInfoScreen extends Screen {
                 if (!has(r.id())) continue;
                 items.add(new Cell(r.id(), com.aoe2mod.unit.UnitNames.of(r.id(), cid), true, false));
             }
-            for (Tech t : Techs.forBuilding(k)) {         // v747: chỉ icon phẳng: bản nâng cấp đơn vị và công nghệ cùng một dãy ô, không mũi tên / viền màu
+            for (Tech t : Techs.forBuilding(k)) {         // v747: flat icons only: unit upgrades and techs on one row of cells, no coloured arrows / frames
                 if (t.isAge() || !seen.add(t.id()) || !has(t.id())) continue;
                 if (t.isUpgrade() && UnitStatsHasIcon(t.to())) items.add(new Cell(t.to(), Component.translatable("entity.aoe2." + t.to()), true, false));
                 else items.add(new Cell("tech/" + t.id(), Component.translatable("tech.aoe2." + t.id()), true, false));
@@ -147,7 +147,7 @@ public class CivInfoScreen extends Screen {
         return 16 + ((r.items.size() + cols - 1) / cols) * (ICON + GAP) + PAD;
     }
 
-    /** Xếp các thẻ công trình thành COLS cột (thẻ mới vào cột đang thấp nhất), như bố cục ảnh cây công nghệ. */
+    /** Lay building cards into COLS columns (new card into the lowest column), like the tech tree image layout. */
     private void layoutCards() {
         cards.clear();
         int cw = cardW(), cols = cardCols();
@@ -167,7 +167,7 @@ public class CivInfoScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         int left = (width - W) / 2, top = (height - H) / 2;
-        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: nền kiểu vanilla
+        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: vanilla-style background
                 if (civ == null) {
             g.drawCenteredString(font, Component.translatable("gui.aoe2.civinfo.none"), left + W / 2, top + 12, 0xFFE9C46A);
             super.render(g, mx, my, pt);
@@ -175,8 +175,8 @@ public class CivInfoScreen extends Screen {
         }
         VanillaIcons.drawCivIcon(g, civ, left + 8, top + 6, 16);
         g.drawString(font, Component.translatable("gui.aoe2.civinfo.title", Component.translatable("civ.aoe2." + civ.id)), left + 30, top + 10, 0xFFE9C46A, true);
-        int cl = left + SIDE;                                                       // gốc nội dung (bên phải thanh civ)
-        g.fill(left + 4, top + 28, left + SIDE - 2, top + H - 18, 0x66000000);       // nền thanh civ
+        int cl = left + SIDE;                                                       // content origin (right of the civ bar)
+        g.fill(left + 4, top + 28, left + SIDE - 2, top + H - 18, 0x66000000);       // civ bar background
         g.fill(cl + 2, top + 48, left + W - 4, top + H - 18, 0x66000000);
         Cell hover = null;
         if (!treeTab) {
@@ -225,7 +225,7 @@ public class CivInfoScreen extends Screen {
         if (hover != null) {
             java.util.List<Component> tip = new ArrayList<>();
             tip.add(hover.name.copy().withStyle(net.minecraft.ChatFormatting.GOLD));
-            if (hover.iconId.startsWith("tech/")) {                                     // công nghệ: giá + mô tả
+            if (hover.iconId.startsWith("tech/")) {                                     // technology: price + description
                 com.aoe2mod.tech.Tech t = Techs.byId(hover.iconId.substring(5));
                 if (t != null) {
                     tip.add(Component.literal(TrainScreen.costText(new int[]{t.food(), t.wood(), t.gold(), t.stone()}) + "  -  " + (t.ticks() / 20) + "s").withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -233,13 +233,13 @@ public class CivInfoScreen extends Screen {
                     if (desc != null) tip.add(desc.copy().withStyle(net.minecraft.ChatFormatting.GRAY));
                 }
             } else {
-                tip.addAll(UnitStats.recipeStats(hover.iconId));                       // máu, tấn công, giáp, tốc độ, tầm...
+                tip.addAll(UnitStats.recipeStats(hover.iconId));                       // health, attack, armour, speed, range...
             }
             ScrollTip.render(g, font, tip, mx, my, width, height);
         }
     }
 
-    /** Vẽ một dãy ô kiểu HUD (khung HudSkin.slot, icon lùi 3/22 như nút RoN); trả ô đang được rê chuột (hoặc null). */
+    /** Draw a row of HUD-style cells (HudSkin.slot frame, icon inset 3/22 like RoN buttons); returns the hovered cell (or null). */
     private Cell drawCells(GuiGraphics g, List<Cell> cells, int x, int y, int cols, int mx, int my) {
         Cell hover = null;
         int in = Math.round(ICON * 3F / 22F);
@@ -258,7 +258,7 @@ public class CivInfoScreen extends Screen {
     public boolean mouseScrolled(double mx, double my, double delta) {
         if (ScrollTip.active()) { ScrollTip.scroll(delta); return true; }
         if (treeTab) { scroll -= (int) (delta * 18); return true; }
-        bonusScroll = Math.max(0, Math.min(bonusMax, bonusScroll - (int) (delta * 18)));   // v356: thưởng civ dài: cuộn được
+        bonusScroll = Math.max(0, Math.min(bonusMax, bonusScroll - (int) (delta * 18)));   // v356: long civ bonuses: scrollable
         return true;
     }
 

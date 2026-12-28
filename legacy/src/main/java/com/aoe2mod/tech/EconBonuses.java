@@ -5,8 +5,8 @@ import com.aoe2mod.economy.Profession;
 import java.util.Set;
 
 /**
- * Công nghệ kinh tế của Human / Nomad: Sharpened Axes (+25% gỗ), Deep Picks (+25% vàng), Heavy Satchels (+50% sức mang, Human),
- * Swift Legs (+10% tốc độ chạy, Nomad). Giá trị tự đặt cho Minecraft.
+ * Economy techs of Human / Nomad: Sharpened Axes (+25% wood), Deep Picks (+25% gold), Heavy Satchels (+50% carry, Human),
+ * Swift Legs (+10% speed, Nomad). Values set for Minecraft.
  */
 public final class EconBonuses {
     private EconBonuses() {}
@@ -15,7 +15,7 @@ public final class EconBonuses {
     public static final double LOOM_HP = 12.0D;
     public static final double LOOM_ARMOR = 1.0D;
 
-    /** Hệ số tốc độ thu hoạch (1.0 = gốc) của nghề `job` khi có các công nghệ `t`. */
+    /** Gather speed factor (1.0 = base) of profession `job` with techs `t`. */
     public static double gatherMult(Profession job, Set<String> t) {
         double m = 1.0D;
         switch (job) {
@@ -26,7 +26,7 @@ public final class EconBonuses {
         return m;
     }
 
-    /** Sức mang tối đa: Heavy Satchels (Human) +50%. */
+    /** Max carry: Heavy Satchels (Human) +50%. */
     public static int carryCapacity(Set<String> t) {
         double m = 1.0D;
         if (t.contains("heavy_satchels")) m += 0.50D;
@@ -34,7 +34,7 @@ public final class EconBonuses {
         return (int) Math.round(BASE_CARRY * m);
     }
 
-    /** Cộng thêm tốc độ chạy (phân số): Swift Legs (Nomad) +10%. */
+    /** Extra move speed (fraction): Swift Legs (Nomad) +10%. */
     public static double speedBonus(Set<String> t) {
         return t.contains("swift_legs") ? 0.10D : 0;
     }

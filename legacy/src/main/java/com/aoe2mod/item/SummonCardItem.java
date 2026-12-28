@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-/** Thẻ triệu hồi: dùng một lần lên mặt đất để gọi một lính thuộc về người dùng. */
+/** Summon card: use once on the ground to call a soldier belonging to the user. */
 public class SummonCardItem extends Item {
     private final UnitType unit;
 
@@ -29,7 +29,7 @@ public class SummonCardItem extends Item {
                 && (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild)) {
             if (ctx.getPlayer() != null) ctx.getPlayer().displayClientMessage(
                     net.minecraft.network.chat.Component.translatable("message.aoe2.style.no_cards"), true);
-            return InteractionResult.FAIL;                    // RTS: lính chỉ ra từ công trình
+            return InteractionResult.FAIL;                    // RTS: soldiers only come from buildings
         }
         BlockPos clicked = ctx.getClickedPos();
         Direction face = ctx.getClickedFace();

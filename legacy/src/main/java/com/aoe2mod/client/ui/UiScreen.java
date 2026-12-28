@@ -5,8 +5,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Nền chung cho màn hình vẽ bằng sprite: bố cục viết theo toạ độ "canvas" cố định (đơn vị = 1 px ảnh gốc),
- * tự co giãn theo cỡ cửa sổ (bước 0,25 lần pixel thật) và canh giữa. Con trỏ chuột đổi sang toạ độ canvas bằng {@link #nx}/{@link #ny}.
+ * Shared base for sprite-drawn screens: layout in fixed "canvas" coordinates (unit = 1 source image px),
+ * scaled to the window (steps of 0.25 real pixel) and centred. Mouse converted to canvas coordinates with {@link #nx}/{@link #ny}.
  */
 public abstract class UiScreen extends Screen {
     protected float u = 1.0F;
@@ -39,7 +39,7 @@ public abstract class UiScreen extends Screen {
 
     protected final void endCanvas(GuiGraphics g) { g.pose().popPose(); }
 
-    /** Phủ ảnh nền kín màn hình (cắt phần thừa), canh giữa. */
+    /** Background image covering the screen (excess cut), centred. */
     protected final void cover(GuiGraphics g, Spr bg) {
         float s = Math.max((float) width / bg.w(), (float) height / bg.h());
         int w = (int) Math.ceil(bg.w() * s), h = (int) Math.ceil(bg.h() * s);

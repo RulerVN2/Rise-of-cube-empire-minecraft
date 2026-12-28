@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ROCE: sinh các công trình phe Illager (dùng schematic *_nomad của mod cũ) và đăng ký vào mọi chỗ cần.
-Chạy lại được: lớp Java luôn ghi lại từ bảng B; mỗi chỗ đăng ký chỉ chèn nếu chưa có (dòng giá thì thay).
-Dùng: python3 tools/gen_roce_illager_buildings.py
-Tên hiển thị theo docs/BUILDING_NAMES.md (nhánh main). Giá mặc định bằng công trình cùng loại của phe Villager."""
+"""ROCE: generate the Illager faction's buildings (using the old mod's *_nomad schematics) and register them everywhere needed.
+Rerunnable: the Java class is always rewritten from table B; each registration is inserted only if missing (price lines replaced).
+Use: python3 tools/gen_roce_illager_buildings.py
+Display names per docs/BUILDING_NAMES.md (main branch). Default price equals the Villager faction's same kind building."""
 import os, re
 import nbtlib
 

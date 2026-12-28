@@ -8,14 +8,14 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Vẽ Villager như người mặc áo thường dân (skin riêng), cầm dụng cụ theo nghề. */
+/** Draws a Villager as a commoner (own skin), holding the job's tool. */
 public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, VillagerModel> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Aoe2Mod.MODID, "textures/entity/villager.png");
 
     private final VillagerModel zombieModel;
     private final VillagerModel villagerModel;
-    private final VillagerModel piglinModel;            // v624: Zombified Piglin (dân kinh tế Nether)
+    private final VillagerModel piglinModel;            // v624: Zombified Piglin (Nether economy villager)
     private final VillagerModel slaveModel;             // v924: Slave (Illager) = Wild Pillager
     private final VillagerModel zombieVillagerModel;     // v595: Zombie Worker = Zombie Villager vanilla
 
@@ -33,7 +33,7 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
         this.addLayer(new TeamBandLayer<>(this, true));
     }
 
-    /** Worker (Human) / Slave (Nomad) dùng khung Villager vanilla; phe chưa rõ giữ khung và skin cũ. */
+    /** Worker (Human) / Slave (Nomad) use the vanilla Villager frame; unknown faction keeps the old frame and skin. */
     @Override
     public void render(VillagerUnit entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
@@ -48,14 +48,14 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerUnit, Villager
 
     @Override
     public ResourceLocation getTextureLocation(VillagerUnit entity) {
-        if ("nether".equals(entity.civId())) return new ResourceLocation("minecraft", "textures/entity/piglin/zombified_piglin.png");   // v625: Laborer = Zombified Piglin (phân biệt với lính Piglin)
+        if ("nether".equals(entity.civId())) return new ResourceLocation("minecraft", "textures/entity/piglin/zombified_piglin.png");   // v625: Laborer = Zombified Piglin (distinct from Piglin soldiers)
         ResourceLocation skin = UnitArt.zombieVillagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.villagerSkin(entity.civId());
         if (skin == null) skin = UnitArt.zombieWorkerSkin(entity.civId());
         return skin != null ? skin : TEXTURE;
     }
 
-    /** Trong chế độ RTS đơn vị to hơn một chút để dễ chọn / điều khiển (như RoN). */
+    /** In RTS mode units are a bit larger for easier selection / control (like RoN). */
     @Override
     protected void scale(VillagerUnit entity, com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTick) {
         if (RtsCamera.active) poseStack.scale(1.2F, 1.2F, 1.2F);

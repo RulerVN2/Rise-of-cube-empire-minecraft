@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Ruộng của dân làng: khối đất cày (field_soil) và cây lúa 8 giai đoạn (field_crop) thay cho farmland + wheat của vanilla.
-Texture 16x16 vẽ bằng PIL (luống cày theo trục x, hàng lúa mọc dày), model/blockstate/lang đi kèm.
-Ra: assets/aoe2/textures/block/field_soil_top.png, field_crop_stage0..7.png, blockstates, models. Chạy: python3 tools/gen_field.py [--preview out.png]"""
+"""Villager farm: tilled soil block (field_soil) and 8 stage crop (field_crop) instead of vanilla farmland + wheat.
+16x16 textures drawn with PIL (furrows along x, dense rows), with model/blockstate/lang.
+Out: assets/aoe2/textures/block/field_soil_top.png, field_crop_stage0..7.png, blockstates, models. Run: python3 tools/gen_field.py [--preview out.png]"""
 import json, os, random, sys
 from PIL import Image
 
@@ -15,9 +15,9 @@ def hexc(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-# ---------------------------------------------------------------- đất cày
-SOIL_FURROW = [hexc("3a2412"), hexc("46301a"), hexc("523a20")]        # rãnh (tối)
-SOIL_RIDGE = [hexc("6a4a2a"), hexc("7a5832"), hexc("86633a"), hexc("93703f")]   # luống (sáng hơn, phần đỉnh sáng nhất)
+# ---------------------------------------------------------------- tilled soil
+SOIL_FURROW = [hexc("3a2412"), hexc("46301a"), hexc("523a20")]        # furrow (dark)
+SOIL_RIDGE = [hexc("6a4a2a"), hexc("7a5832"), hexc("86633a"), hexc("93703f")]   # ridge (lighter, top brightest)
 
 
 def soil_top():
@@ -25,25 +25,25 @@ def soil_top():
     im = Image.new("RGBA", (16, 16))
     px = im.load()
     for y in range(16):
-        phase = y % 4                       # chu kỳ 4 hàng: rãnh, rãnh, luống, luống
+        phase = y % 4                       # 4 row cycle: furrow, furrow, ridge, ridge
         for x in range(16):
             if phase == 0:
                 c = SOIL_FURROW[rnd.randrange(2)]
             elif phase == 1:
                 c = SOIL_FURROW[1 + rnd.randrange(2)]
             elif phase == 2:
-                c = SOIL_RIDGE[2 + rnd.randrange(2)]      # đỉnh luống
+                c = SOIL_RIDGE[2 + rnd.randrange(2)]      # ridge top
             else:
-                c = SOIL_RIDGE[rnd.randrange(2)]          # sườn luống
-            if rnd.random() < 0.07:                       # hạt đất / sỏi nhỏ
+                c = SOIL_RIDGE[rnd.randrange(2)]          # ridge side
+            if rnd.random() < 0.07:                       # soil grains / pebbles
                 c = tuple(max(0, min(255, v + rnd.choice((-14, 12)))) for v in c[:3]) + (255,)
             px[x, y] = c
-    for x in range(1, 16, 5):                              # vài mảnh rơm khô nằm trên luống
+    for x in range(1, 16, 5):                              # a few dry straws on the ridges
         px[x + rnd.randrange(2), 2 + 4 * rnd.randrange(4)] = hexc("b99a52")
     return im
 
 
-# ---------------------------------------------------------------- lúa
+# ---------------------------------------------------------------- wheat
 STALK_LIGHT = [hexc("a6dc5a"), hexc("86c443"), hexc("5fa132")]
 STALK_MID = [hexc("93c944"), hexc("7aae35"), hexc("5a8a26")]
 STALK_RIPE = [hexc("d9c04a"), hexc("c0a232"), hexc("9c8222")]
@@ -64,7 +64,7 @@ def crop_stage(stage):
         pal = [tuple((a + b) // 2 for a, b in zip(m, r)) for m, r in zip(STALK_MID, STALK_RIPE)]
     else:
         pal = STALK_RIPE
-    xs = [1, 4, 7, 10, 13]                                # 5 bụi lúa, mỗi bụi 2-3 thân
+    xs = [1, 4, 7, 10, 13]                                # 5 tufts, each 2-3 stems
     for bx in xs:
         for k, dx in enumerate((0, 1, -1) if stage >= 2 else (0, 1)):
             x = bx + dx
@@ -77,14 +77,14 @@ def crop_stage(stage):
                 t = i / max(1, hh - 1)
                 c = pal[0] if t > 0.66 else pal[1] if t > 0.25 else pal[2]
                 px[x, y] = c
-            if stage >= 3 and hh >= 6:                      # lá bẹ chéo ra hai bên
+            if stage >= 3 and hh >= 6:                      # leaves slanting both ways
                 ly = 15 - hh // 2
                 lx = x + (1 if (x + k) % 2 else -1)
                 if 0 <= lx < 16:
                     px[lx, ly] = pal[0]
                     if stage >= 5 and 0 <= lx + (lx - x) < 16:
                         px[lx + (lx - x), ly - 1] = pal[1]
-            if stage >= 6:                                  # bông lúa: dày dần, cúi xuống khi chín
+            if stage >= 6:                                  # ears: thicker as they grow, drooping when ripe
                 top = 15 - hh
                 for j in range(2 if stage == 6 else 4):
                     gy = top + j
@@ -97,7 +97,7 @@ def crop_stage(stage):
                             if 0 <= x + ox < 16 and rnd.random() < 0.85:
                                 px[x + ox, gy] = GRAIN[min(3, j + 1)]
                 if stage == 7 and 0 <= top - 1 and rnd.random() < 0.9:
-                    px[x, top - 1] = GRAIN[0]               # ria nhọn trên đỉnh
+                    px[x, top - 1] = GRAIN[0]               # sharp awns on top
     return im
 
 
@@ -129,7 +129,7 @@ def main():
 
 
 def preview(path):
-    """Ruộng 5x5 (giữa là nước) nhìn từ trên xuống + dải 8 giai đoạn lúa, phóng 6x."""
+    """5x5 farm (water in middle) seen from above + strip of 8 crop stages, 6x."""
     S = 6
     soil = soil_top()
     stages = [crop_stage(s) for s in range(8)]

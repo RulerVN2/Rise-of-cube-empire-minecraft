@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 
 /**
- * v808: khối lõi của công trình không còn là hình hộp màu riêng: nó được vẽ giống khối của bản mẫu ở đúng ô đó
- * (thường là sàn), nên công trình liền mạch. Chưa biết khối mẫu (lõi đặt lẻ) thì vẽ mô hình lõi như cũ.
+ * v808: the building core is no longer a differently coloured box: it is drawn like the template block at that cell
+ * (usually the floor), so buildings look seamless. Without a known template block (core placed alone) draw the core model as before.
  */
 public class CoreBlockRenderer implements BlockEntityRenderer<OwnedBlockEntity> {
     public CoreBlockRenderer(BlockEntityRendererProvider.Context ctx) {}
@@ -38,7 +38,7 @@ public class CoreBlockRenderer implements BlockEntityRenderer<OwnedBlockEntity> 
             dispatcher.renderSingleBlock(mimic, pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             return;
         }
-        BlockState self = be.getBlockState();                     // dự phòng: mô hình lõi gốc (renderSingleBlock bỏ qua khối INVISIBLE nên vẽ thẳng mô hình)
+        BlockState self = be.getBlockState();                     // fallback: the original core model (renderSingleBlock skips INVISIBLE blocks so draw the model directly)
         var model = dispatcher.getBlockModel(self);
         dispatcher.getModelRenderer().renderModel(pose.last(), buffers.getBuffer(net.minecraft.client.renderer.RenderType.cutout()), self, model,
                 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);

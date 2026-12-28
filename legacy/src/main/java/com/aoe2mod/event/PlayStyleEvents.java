@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 
-/** Đồng bộ cách chơi cho người mới vào. v507: chỉ còn RTS, đã bỏ lệnh /aoe2 style. */
+/** Sync the play style to newcomers. v507: only RTS left, the /aoe2 style command removed. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class PlayStyleEvents {
     @SubscribeEvent

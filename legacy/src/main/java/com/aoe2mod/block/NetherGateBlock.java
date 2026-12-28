@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * v663: mặt cổng sáng của công trình phe Nether (thay kính tím). Vẽ như cổng Nether thật nhưng chỉ để trang trí:
- * không dịch chuyển ai, không sinh Zombified Piglin, không bị xoá khi khung không phải khung obsidian.
+ * v663: glowing portal face of Nether buildings (replaces purple glass). Drawn like a real Nether portal but decoration only:
+ * teleports nobody, spawns no Zombified Piglins, not removed when the frame isn't an obsidian frame.
  */
 public class NetherGateBlock extends NetherPortalBlock {
     public NetherGateBlock(Properties props) { super(props); }

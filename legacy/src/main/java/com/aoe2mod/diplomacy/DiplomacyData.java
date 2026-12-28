@@ -15,11 +15,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Quan hệ ngoại giao giữa người chơi, lưu cùng thế giới. Mỗi người chơi A đặt thái độ của MÌNH với B (mặc định NEUTRAL: không tự đánh nhau,
- * giống hành vi trước đây).
+ * Diplomatic relations between players, saved with the world. Each player A sets THEIR stance to B (default NEUTRAL: no auto fighting,
+ * same as before).
  * <ul>
- *   <li>ENEMY: lính của A ở thế Aggressive tự tìm đánh lính / dân / người chơi của B trong tầm 10 block.</li>
- *   <li>ALLY: chỉ có hiệu lực khi CẢ HAI cùng đặt ALLY với nhau (tránh bị lợi dụng): lính không đánh nhau, không làm đau nhau.</li>
+ *   <li>ENEMY: A's Aggressive soldiers seek and attack B's soldiers / villagers / player within 10 blocks.</li>
+ *   <li>ALLY: only takes effect when BOTH set ALLY to each other (avoids abuse): soldiers don't fight or hurt each other.</li>
  * </ul>
  */
 public class DiplomacyData extends SavedData {
@@ -44,7 +44,7 @@ public class DiplomacyData extends SavedData {
         setDirty();
     }
 
-    /** Mọi đồng minh thật sự (hai bên cùng đặt ALLY) của `id`. */
+    /** All true allies (both set ALLY) of `id`. */
     public java.util.List<UUID> allies(UUID id) {
         java.util.List<UUID> out = new java.util.ArrayList<>();
         Map<UUID, Stance> m = stances.get(id);
@@ -53,17 +53,17 @@ public class DiplomacyData extends SavedData {
         return out;
     }
 
-    /** /aoe2 newgame: xóa mọi quan hệ (về Neutral). */
+    /** /aoe2 newgame: clear all relations (back to Neutral). */
     public void clearAll() {
         stances.clear();
         setDirty();
     }
 
-    /** Đồng minh thật sự: cả hai cùng đặt ALLY. */
+    /** True allies: both set ALLY. */
     public boolean allied(UUID a, UUID b) { return stance(a, b) == Stance.ALLY && stance(b, a) == Stance.ALLY; }
 
-    // ------------------------------------------------------------------ tiện ích cho thực thể
-    /** UUID người chơi sở hữu thực thể (người chơi thì chính nó; lính / dân / xe buôn thì chủ); null nếu không có chủ. */
+    // ------------------------------------------------------------------ entity helpers
+    /** UUID of the player owning the entity (a player: itself; soldier / villager / trade cart: the owner); null if unowned. */
     @Nullable
     public static UUID ownerOf(Entity e) {
         if (e instanceof Player p) return p.getUUID();
@@ -73,21 +73,21 @@ public class DiplomacyData extends SavedData {
         return null;
     }
 
-    /** `self` (có chủ) và `other` là đồng minh thật sự (khác chủ). Chỉ chạy phía server. */
+    /** `self` (owned) and `other` are true allies (different owners). Server side only. */
     public static boolean alliedTo(Entity self, @Nullable UUID selfOwner, Entity other) {
         if (selfOwner == null || self.level().isClientSide || self.getServer() == null) return false;
         UUID oo = ownerOf(other);
         return oo != null && !oo.equals(selfOwner) && get(self.getServer()).allied(selfOwner, oo);
     }
 
-    /** `other` thuộc người chơi mà chủ của `self` đã đặt là kẻ thù. Chỉ chạy phía server. */
+    /** `other` belongs to a player that `self`'s owner marked as enemy. Server side only. */
     public static boolean enemyOf(Entity self, @Nullable UUID selfOwner, Entity other) {
         if (selfOwner == null || self.level().isClientSide || self.getServer() == null) return false;
         UUID oo = ownerOf(other);
         return oo != null && !oo.equals(selfOwner) && get(self.getServer()).stance(selfOwner, oo) == Stance.ENEMY;
     }
 
-    // ------------------------------------------------------------------ lưu
+    // ------------------------------------------------------------------ save
     @Override
     public CompoundTag save(CompoundTag tag) {
         CompoundTag all = new CompoundTag();

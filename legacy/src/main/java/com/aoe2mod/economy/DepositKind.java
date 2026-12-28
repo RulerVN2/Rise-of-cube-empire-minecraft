@@ -1,11 +1,11 @@
 package com.aoe2mod.economy;
 
 /**
- * Bãi tài nguyên trên mặt đất. Mỗi khối có trữ lượng (max); mỗi lần khai thác lấy `chunk`;
- * khi còn dưới `chunk` thì chuyển sang trạng thái cạn (rubble) và tự hồi dần mỗi `regenTicks` tick được 1 đơn vị.
+ * Resource deposit on the ground. Each block has a reserve (max); each harvest takes a `chunk`;
+ * below `chunk` it turns depleted (rubble) and slowly regenerates 1 unit every `regenTicks` ticks.
  */
 public enum DepositKind {
-    //             id               loại tài nguyên     trữ lượng  mỗi lần  hồi 1 đơn vị sau (tick)
+    //             id               resource type     reserve  per take  1 unit regenerates after (ticks)
     GOLD("gold_deposit", ResourceType.GOLD, 10000, 15, 20),
     STONE("stone_deposit", ResourceType.STONE, 350, 8, 40),
     BERRIES("berry_bush", ResourceType.FOOD, 200, 5, 100),

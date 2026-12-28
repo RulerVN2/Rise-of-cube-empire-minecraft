@@ -1,6 +1,6 @@
 package com.aoe2mod.client;
 
-/** Bản sao số dư tài nguyên ở phía client (server gửi mỗi khi thay đổi). Thứ tự: food, wood, gold, stone. */
+/** Client copy of resource balances (server sends on change). Order: food, wood, gold, stone. */
 public final class ClientResources {
     private static final int[] VALUES = new int[4];
 

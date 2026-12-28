@@ -1,10 +1,10 @@
 """
-Bộ vẽ vũ khí 16x16 theo phong cách Spartan Weaponry: thon mảnh (cán 1 pixel, lưỡi 2 pixel, đầu giáo nhỏ),
-màu trầm (xám sắt đục, nâu sẫm, dây quấn nâu đỏ, vàng xỉn), viền tối theo màu chất liệu, ít điểm sáng.
-Dùng bởi gen_textures.py.
+16x16 weapon drawing in Spartan Weaponry style: slim (1 pixel shaft, 2 pixel blade, small spearhead),
+muted colours (dull iron grey, dark brown, red brown wrapping, dull gold), dark outlines by material, few highlights.
+Used by gen_textures.py.
 
-Quy ước: vũ khí vẽ dọc đường chéo x + y = 15, đuôi ở dưới-trái (0,15), mũi ở trên-phải (15,0).
-Ánh sáng đến từ trên-trái: pixel có k = x + y nhỏ hơn thì sáng hơn.
+Convention: weapons drawn along the diagonal x + y = 15, butt bottom left (0,15), point top right (15,0).
+Light from top left: pixels with smaller k = x + y are lighter.
 """
 from PIL import Image
 
@@ -18,14 +18,14 @@ def ramp(*hs):
     return [hexc(h) for h in hs]
 
 
-# ---------------------------------------------------------------- bảng màu (0 = sáng nhất)
+# ---------------------------------------------------------------- palette (0 = lightest)
 STEEL = ramp("eeeef0", "cfcfd6", "a7a7b1", "7b7b87", "53535f", "353541")
 IRON = ramp("c9c9d0", "a0a0ab", "787884", "595965", "3e3e49", "292933")
 GOLD = ramp("f2e08a", "d6bc50", "ab923a", "7e6b2a", "55481a")
 BRONZE = ramp("e0b078", "c0804a", "98602f", "70441e", "4a2a10")
 WOOD = ramp("a37d4a", "80592e", "5f4120", "432b13", "2c1a08")
 DARKWOOD = ramp("86643c", "654626", "493117", "33210d", "20140a")
-LEATHER = ramp("b8663c", "94502b", "6e3a1e", "4a2412", "2e150a")      # dây quấn nâu đỏ
+LEATHER = ramp("b8663c", "94502b", "6e3a1e", "4a2412", "2e150a")      # red brown wrapping
 CREAM = ramp("f4eed8", "ddd3b0", "b9ad88", "8c8260", "625a40")
 HORN = ramp("e6d1a0", "c9aa70", "a6824a", "7e5c30", "553c1c")
 RED = ramp("e0605a", "bc3a38", "922628", "651a1e")
@@ -37,7 +37,7 @@ WHITE = hexc("fcfcff")
 OUTLINE_BASE = (20, 16, 26)
 
 
-# ---------------------------------------------------------------- khung vẽ
+# ---------------------------------------------------------------- canvas
 class Sprite:
     def __init__(self):
         self.p = {}
@@ -47,7 +47,7 @@ class Sprite:
             self.p[(x, y)] = c
 
     def d(self, x, k, c):
-        """Pixel trên đường chéo x + y = k (k = 15: trục chính, nhỏ hơn: về phía trên-trái)."""
+        """Pixel on diagonal x + y = k (k = 15: main axis, smaller: toward top left)."""
         self.px(x, k - x, c)
 
     def done(self):
@@ -59,7 +59,7 @@ class Sprite:
 
 
 def outline(img):
-    """Viền chọn lọc: màu viền = màu pixel kề bên pha tối (kim loại -> xanh đen, gỗ -> nâu đen...)."""
+    """Selective outline: outline colour = adjacent pixel darkened (metal -> blue black, wood -> brown black...)."""
     src = img.copy()
     W, H = img.size
     for y in range(H):
@@ -81,9 +81,9 @@ def outline(img):
                                   int(b * 0.26 + OUTLINE_BASE[2] * 0.74), 255))
 
 
-# ---------------------------------------------------------------- bộ phận
+# ---------------------------------------------------------------- parts
 def section_idx(o, lo, hi):
-    """Tông trong ramp cho vị trí o của tiết diện [lo..hi]: mép trên-trái sáng, mép dưới-phải tối."""
+    """Ramp tone for position o of section [lo..hi]: light top left edge, dark bottom right edge."""
     if lo == hi:
         return 1
     if o == lo:
@@ -94,14 +94,14 @@ def section_idx(o, lo, hi):
 
 
 def blade(s, x0, x1, offs=(-1, 0), rp=STEEL, fuller=None, sparkle=(), tip=1, inlay=None):
-    """Lưỡi kiếm mảnh: tiết diện offs = (lo, hi) pixel quanh trục k = 15; mũi thon; rãnh máu; điểm sáng."""
+    """Slim sword blade: section offs = (lo, hi) pixels around axis k = 15; tapered point; fuller; highlight."""
     lo, hi = offs
     for x in range(x0, x1 + 1):
         l2, h2 = lo, hi
         if x == x1:
-            l2 = h2 = 0 if lo <= 0 <= hi else lo          # mũi nhọn 1 pixel
+            l2 = h2 = 0 if lo <= 0 <= hi else lo          # 1 pixel point
         elif x > x1 - tip:
-            h2 = max(lo, hi - 1)                           # thon dần: bỏ mép dưới-phải
+            h2 = max(lo, hi - 1)                           # taper: drop the bottom right edge
         for o in range(l2, h2 + 1):
             idx = 0 if x == x1 else section_idx(o, l2, h2)
             if fuller and fuller[0] <= x <= fuller[1] and x < x1 - 1 and hi - lo >= 1 and o == hi:
@@ -115,7 +115,7 @@ def blade(s, x0, x1, offs=(-1, 0), rp=STEEL, fuller=None, sparkle=(), tip=1, inl
 
 
 def guard(s, cx, n, rp=IRON, curve=0, gem=None, thick=1, tips=None):
-    """Chắn tay mỏng vuông góc với lưỡi; curve = số pixel cong về phía mũi kiếm ở hai đầu; tips = ramp màu đầu mút."""
+    """Thin crossguard perpendicular to the blade; curve = pixels bent toward the point at both ends; tips = end colour ramp."""
     cy = 15 - cx
     for i in range(-n, n + 1):
         side = i / max(1, n)
@@ -153,7 +153,7 @@ GRAIN = [1, 1, 2, 1, 2, 1, 1, 2]
 
 
 def shaft(s, x0, x1, rp=WOOD, w=1, stripes=None, wraps=()):
-    """Cán gỗ mảnh: w = 1 (giáo, pike...) hoặc 2 (thương). wraps = các đoạn (a, b) quấn dây nâu đỏ."""
+    """Slim wooden shaft: w = 1 (spear, pike...) or 2 (lance). wraps = (a, b) segments of red brown cord."""
     for x in range(x0, x1 + 1):
         r = stripes if (stripes and (x // 2) % 2 == 0) else rp
         wrapped = any(a <= x <= b for a, b in wraps)
@@ -169,21 +169,21 @@ def shaft(s, x0, x1, rp=WOOD, w=1, stripes=None, wraps=()):
 
 
 def band(s, x, rp=GOLD, wide=False):
-    """Vòng đai quanh cán (hơi rộng hơn cán)."""
+    """Band around the shaft (slightly wider)."""
     s.d(x, 15, rp[1])
     if wide:
         s.d(x, 14, rp[0]); s.d(x, 16, rp[2])
 
 
 def langets(s, x0, x1, rp=IRON):
-    """Nẹp kim loại mảnh dọc cán giữ đầu giáo."""
+    """Thin metal langets along the shaft holding the spearhead."""
     for x in range(x0, x1 + 1):
         s.d(x, 14, rp[1])
         s.d(x, 15, rp[2])
 
 
 def head(s, x0, cols, rp=STEEL):
-    """Mũi giáo: cols[i] = (lo, hi) bề rộng tại x0 + i (cột cuối là mũi nhọn)."""
+    """Spearhead: cols[i] = (lo, hi) width at x0 + i (last column is the point)."""
     for i, (lo, hi) in enumerate(cols):
         x = x0 + i
         for o in range(lo, hi + 1):
@@ -194,7 +194,7 @@ def head(s, x0, cols, rp=STEEL):
 
 
 def disc(s, cx, r=1, rp=IRON, rivet=None):
-    """Đĩa chắn tay (vamplate) quanh trục, bán kính r pixel."""
+    """Vamplate around the axis, radius r pixels."""
     cy = 15 - cx
     for dx in range(-r, r + 1):
         for dy in range(-r, r + 1):
@@ -212,25 +212,25 @@ def flag(s, pts, rp=RED):
         s.px(x, y, rp[i])
 
 
-# ================================================================ KIẾM
+# ================================================================ SWORDS
 def make_mace_militia():
-    """Militia: chuỳ gai bằng gỗ, đầu to quấn đai sắt, đóng đinh/gai sắt nhọn (spiked club)."""
+    """Militia: spiked wooden club, big head with iron bands, studded/iron spikes."""
     s = Sprite()
     shaft(s, 0, 8, wraps=((2, 4),))
     cols = {9: (-1, 1), 10: (-2, 2), 11: (-2, 2), 12: (-2, 2), 13: (-1, 1)}
-    for x, (lo, hi) in cols.items():                         # đầu chuỳ bằng gỗ: sáng trên-trái, tối dưới-phải
+    for x, (lo, hi) in cols.items():                         # wooden club head: light top left, dark bottom right
         for o in range(lo, hi + 1):
             t = (o - lo) / max(1, hi - lo)
             s.d(x, 15 + o, WOOD[0 if t < 0.25 else (1 if t < 0.55 else (2 if t < 0.85 else 3))])
-    for x in (9, 13):                                        # hai đai sắt
+    for x in (9, 13):                                        # two iron bands
         lo, hi = cols[x]
         for o in range(lo, hi + 1):
             s.d(x, 15 + o, IRON[1 if o <= 0 else 3])
-    for (x, o) in ((11, -1), (12, 1), (10, 1)):              # đinh tán trên đầu chuỳ
+    for (x, o) in ((11, -1), (12, 1), (10, 1)):              # studs on the head
         s.d(x, 15 + o, STEEL[1])
-    for (x, k) in ((11, 12), (12, 12), (10, 18), (11, 18), (12, 18), (10, 12)):   # gai nhọn nhô ra hai bên
+    for (x, k) in ((11, 12), (12, 12), (10, 18), (11, 18), (12, 18), (10, 12)):   # spikes on both sides
         s.d(x, k, STEEL[2] if k < 15 else IRON[2])
-    s.d(14, 15, IRON[1]); s.d(15, 15, STEEL[0])              # gai ở đầu
+    s.d(14, 15, IRON[1]); s.d(15, 15, STEEL[0])              # spikes on the end
     return s.done()
 
 
@@ -273,7 +273,7 @@ def make_sword_two_handed():
 
 
 def make_sword_dirk():
-    """Kiếm ngắn của Highlander: lưỡi rộng ngắn, chắn tay nhỏ, cán da nâu, núm đồng."""
+    """Highlander's short sword: broad short blade, small guard, brown leather grip, bronze pommel."""
     s = Sprite()
     blade(s, 5, 11, offs=(-1, 1), fuller=(6, 9), sparkle=(8,), tip=2)
     grip(s, 1, 3, width=1, cord=GOLD)
@@ -293,7 +293,7 @@ def make_sword_champion():
 
 
 def make_axe_woad(elite=False):
-    """Rìu chiến Celt của Woad Raider: cán quấn da, lưỡi rộng hình trăng có "râu" ở dưới; Elite thêm đai vàng + hai lưỡi lớn hơn."""
+    """Woad Raider's Celtic war axe: leather wrapped haft, broad crescent blade with a "beard"; Elite adds a gold band + two bigger blades."""
     s = Sprite()
     shaft(s, 0, 11, rp=DARKWOOD if elite else WOOD, wraps=((1, 4),))
     band(s, 11, rp=GOLD if elite else IRON)
@@ -312,7 +312,7 @@ def make_axe_woad(elite=False):
 
 
 def make_axe_dane(elite=False):
-    """Rìu Dane hai tay của Varangian Guard: cán dài quấn da, lưỡi trăng khuyết rộng; Elite thêm đai vàng và lưỡi lớn hơn."""
+    """Varangian Guard's two handed Dane axe: long leather wrapped haft, broad crescent blade; Elite adds gold band and bigger blade."""
     s = Sprite()
     shaft(s, 0, 13, rp=DARKWOOD if elite else WOOD, wraps=((1, 4),))
     band(s, 12, rp=GOLD if elite else IRON)
@@ -338,7 +338,7 @@ def make_axe_woad_elite():
     return make_axe_woad(True)
 
 
-# ================================================================ GIÁO / THƯƠNG / RÌU
+# ================================================================ SPEARS / LANCES / AXES
 LEAF = [(-1, 0), (-1, 1), (-1, 0), (0, 0)]
 
 
@@ -362,20 +362,20 @@ def make_halberd():
     s = Sprite()
     shaft(s, 0, 11, rp=DARKWOOD, wraps=((3, 5),))
     langets(s, 8, 11)
-    head(s, 12, [(0, 0), (0, 0), (0, 0), (0, 0)], rp=STEEL)           # mũi nhọn trên đỉnh
-    # lưỡi rìu phía trên-trái: cột x -> các k từ ngoài (sáng) vào trong (tối)
+    head(s, 12, [(0, 0), (0, 0), (0, 0), (0, 0)], rp=STEEL)           # point on top
+    # axe blade top left: column x -> k values from outside (light) to inside (dark)
     cols = {9: (12, 13, 14), 10: (10, 11, 12, 14), 11: (11, 12, 13)}
     for x, ks in cols.items():
         for j, k in enumerate(ks):
             s.d(x, k, STEEL[1] if j == 0 else (STEEL[2] if j < len(ks) - 1 else STEEL[3]))
-    s.d(10, 13, IRON[3])                                               # khe giữa lưỡi và cán
-    for (x, k, i) in ((11, 16, 2), (12, 17, 3)):                       # móc sau
+    s.d(10, 13, IRON[3])                                               # gap between blade and haft
+    for (x, k, i) in ((11, 16, 2), (12, 17, 3)):                       # back hook
         s.d(x, k, IRON[i])
     return s.done()
 
 
 def make_axe_throw(elite):
-    """Rìu ném của Throwing Axeman: cán ngắn quấn da, lưỡi rìu rộng hình trăng; Elite có hai lưỡi + đai vàng."""
+    """Throwing Axeman's throwing axe: short leather wrapped haft, broad crescent blade; Elite has two blades + gold band."""
     s = Sprite()
     shaft(s, 0, 10, rp=DARKWOOD if elite else WOOD, wraps=((2, 4),))
     band(s, 10, rp=GOLD if elite else IRON)
@@ -401,7 +401,7 @@ def make_axe_throw_elite():
 
 
 def make_lance():
-    """Thương nhẹ của Scout Cavalry: cờ đuôi nheo đỏ, đĩa chắn tay nhỏ."""
+    """Scout Cavalry's light lance: red pennant, small vamplate."""
     s = Sprite()
     shaft(s, 0, 12, w=2)
     disc(s, 3, r=1, rp=BRONZE)
@@ -412,7 +412,7 @@ def make_lance():
 
 
 def make_lance_knight():
-    """Thương hiệp sĩ: sọc kem-gỗ, đĩa thép chắn tay."""
+    """Knight's lance: cream-wood stripes, steel vamplate."""
     s = Sprite()
     shaft(s, 0, 11, w=2, stripes=CREAM)
     disc(s, 4, r=2, rp=IRON, rivet=GOLD[1])
@@ -422,7 +422,7 @@ def make_lance_knight():
 
 
 def make_lance_long():
-    """Thương dài thảo nguyên: cán mảnh, mũi dài, đuôi nheo đỏ-trắng."""
+    """Steppe long lance: slim shaft, long point, red-white pennant."""
     s = Sprite()
     shaft(s, 0, 12, wraps=((3, 5),))
     band(s, 12, rp=IRON)
@@ -434,7 +434,7 @@ def make_lance_long():
 
 
 def make_lance_paladin():
-    """Thương Paladin: sọc kem-gỗ, đĩa vàng chắn tay gắn ruby, đai vàng, cờ đuôi nheo đỏ-vàng."""
+    """Paladin lance: cream-wood stripes, gold vamplate with ruby, gold band, red-gold pennant."""
     s = Sprite()
     shaft(s, 0, 11, w=2, stripes=CREAM)
     disc(s, 3, r=1, rp=GOLD, rivet=RUBY[1])
@@ -448,7 +448,7 @@ def make_lance_paladin():
 
 
 def make_sword_cata():
-    """Kiếm Cataphract: lưỡi thẳng vàng đồng, chắn tay vàng thẳng."""
+    """Cataphract sword: straight bronze gold blade, straight gold guard."""
     s = Sprite()
     blade(s, 6, 14, offs=(-1, 0), rp=GOLD, fuller=(7, 12), sparkle=(10,))
     grip(s, 3, 4, cord=BRONZE)
@@ -458,7 +458,7 @@ def make_sword_cata():
 
 
 def make_sword_cata_elite():
-    """Kiếm Elite Cataphract: lưỡi thép dài, chắn tay vàng cong, núm ngọc xanh."""
+    """Elite Cataphract sword: long steel blade, curved gold guard, green gem pommel."""
     s = Sprite()
     blade(s, 6, 15, offs=(-1, 0), fuller=(7, 13), sparkle=(9, 12), inlay=(None, GOLD[1], GOLD[3]))
     grip(s, 3, 4, cord=GOLD)
@@ -468,7 +468,7 @@ def make_sword_cata_elite():
 
 
 def make_sword_light():
-    """Kiếm Light Cavalry: lưỡi thẳng thép, chắn tay vàng ngang."""
+    """Light Cavalry sword: straight steel blade, gold cross guard."""
     s = Sprite()
     blade(s, 6, 14, offs=(-1, 0), fuller=(7, 11), sparkle=(10,))
     grip(s, 3, 4, cord=LEATHER)
@@ -478,7 +478,7 @@ def make_sword_light():
 
 
 def make_sword_cavalier():
-    """Kiếm Cavalier: lưỡi rộng có rãnh, chắn tay vàng cong, núm vàng."""
+    """Cavalier sword: broad fullered blade, curved gold guard, gold pommel."""
     s = Sprite()
     blade(s, 6, 14, offs=(-1, 0), fuller=(7, 12), sparkle=(9, 12))
     grip(s, 3, 4, cord=GOLD)
@@ -488,7 +488,7 @@ def make_sword_cavalier():
 
 
 def make_sword_paladin():
-    """Kiếm Paladin: kiếm hiệp sĩ trang trí, chắn tay vàng cong gắn ruby, núm gắn sapphire."""
+    """Paladin sword: ornate knightly sword, curved gold guard with ruby, sapphire pommel."""
     s = Sprite()
     blade(s, 6, 14, offs=(-1, 0), fuller=(7, 12), sparkle=(9, 12), inlay=(None, GOLD[1], GOLD[3]))
     grip(s, 3, 4, cord=GOLD)
@@ -499,7 +499,7 @@ def make_sword_paladin():
 
 
 def make_sword_hussar():
-    """Kiếm Hussar: kiếm thẳng mảnh của kỵ binh nhẹ, chắn tay đồng, chuôi da."""
+    """Hussar sword: slim straight light cavalry sword, bronze guard, leather grip."""
     s = Sprite()
     blade(s, 6, 14, offs=(-1, 0), fuller=(7, 11), sparkle=(10,))
     grip(s, 3, 4, cord=BRONZE)
@@ -509,24 +509,24 @@ def make_sword_hussar():
 
 
 def scimitar(heavy):
-    """Kiếm cong của Camel Rider: lưỡi cong dần về phía dưới-phải, chắn tay nhỏ, chuôi quấn da."""
+    """Camel Rider's curved sword: blade curving toward bottom right, small guard, leather wrapped grip."""
     s = Sprite()
     x0, x1 = 6, (15 if heavy else 14)
     bend = 3.2 if heavy else 2.6
     for x in range(x0, x1 + 1):
         t = (x - x0) / (x1 - x0)
-        c = 15 + round(bend * t * t)                      # trục lưỡi cong dần
+        c = 15 + round(bend * t * t)                      # blade axis curving
         if x == x1:
             s.d(x, c, STEEL[0])
             continue
-        tail = 1 if x > x1 - 2 else 0                     # mũi vát: bớt cạnh tối
-        s.d(x, c - 1, STEEL[1] if x % 4 else STEEL[0])    # sống/mép sáng phía trên-trái
+        tail = 1 if x > x1 - 2 else 0                     # clipped point: trim the dark edge
+        s.d(x, c - 1, STEEL[1] if x % 4 else STEEL[0])    # light spine/edge top left
         s.d(x, c, STEEL[2])
         if heavy and not tail and 8 <= x <= 12:
-            s.d(x, c + 1, STEEL[3])                        # lưỡi bản rộng ở phần bụng
+            s.d(x, c + 1, STEEL[3])                        # broad belly
         elif not tail and x >= x0 + 1:
             s.d(x, c + 1, STEEL[4] if not heavy else STEEL[3])
-    if heavy:                                              # rãnh khắc vàng trên lưỡi
+    if heavy:                                              # gold engraving on the blade
         for x in (8, 10, 12):
             s.d(x, 15 + round(bend * ((x - x0) / (x1 - x0)) ** 2), GOLD[2])
     grip(s, 3, 4, cord=GOLD if heavy else None)
@@ -544,7 +544,7 @@ def make_scimitar_camel_heavy():
 
 
 def make_lance_steppe_elite():
-    """Thương Elite Steppe Lancer: cán dài mảnh, mũi dài, hai đuôi lông ngựa đỏ-đen, đai nắm tay."""
+    """Elite Steppe Lancer lance: long slim shaft, long point, two red-black horsehair tails, grip bands."""
     s = Sprite()
     shaft(s, 0, 12, wraps=((2, 4), (6, 7)))
     band(s, 12, rp=GOLD)
@@ -557,19 +557,19 @@ def make_lance_steppe_elite():
 
 
 def make_fire_lance(elite):
-    """Fire Lancer: giáo dài gắn ống thuốc súng sơn xanh có đai trắng, mũi đồng; Elite: đai vàng, tua đỏ, mũi thép."""
+    """Fire Lancer: long spear with a green painted powder tube with white bands, bronze tip; Elite: gold bands, red tassel, steel tip."""
     s = Sprite()
     shaft(s, 0, 9, rp=DARKWOOD, wraps=((2, 3), (6, 6)))
-    for x in range(8, 14):                                    # ống phun lửa: dày 3 pixel, xanh dương
+    for x in range(8, 14):                                    # fire tube: 3 pixels thick, blue green
         for o, i in ((-1, 0), (0, 1), (1, 3)):
             s.d(x, 15 + o, SAPPH[i])
-    for x in (9, 12):                                         # đai quanh ống
+    for x in (9, 12):                                         # bands around the tube
         for o in (-1, 0, 1):
             s.d(x, 15 + o, GOLD[1 + (o + 1) // 2] if elite else CREAM[1 + (o + 1) // 2])
-    s.d(14, 15, GOLD[2] if elite else IRON[1])                # miệng ống
+    s.d(14, 15, GOLD[2] if elite else IRON[1])                # tube mouth
     head(s, 14, [(0, 0), (0, 0)] if elite else [(-1, 0), (0, 0)], rp=STEEL if elite else BRONZE)
     for x, k, c in ((7, 17, RED[1] if elite else STRING[1]), (6, 18, RED[2] if elite else STRING[2]), (5, 17, RED[3] if elite else STRING[2])):
-        s.d(x, k, c)                                          # tua dây lủng lẳng
+        s.d(x, k, c)                                          # dangling tassels
     return s.done()
 
 
@@ -600,22 +600,22 @@ def make_javelin_elite():
     return s.done()
 
 
-# ================================================================ SÚNG CẦM TAY (Rocket Soldier)
+# ================================================================ HANDGUNS (Rocket Soldier)
 def make_huohu_gun():
-    """Huo Hu Gunner: súng hoả hổ nòng ngắn miệng loe rộng, báng sơn đỏ, hai đai đồng (kiểu 'tiger gun' bắn mảnh)."""
+    """Huo Hu Gunner: short barrelled fire tiger gun with wide flared mouth, red painted stock, two bronze bands ('tiger gun' firing shrapnel)."""
     s = Sprite()
-    for x in range(0, 6):                                    # báng đỏ thẳng, dài
+    for x in range(0, 6):                                    # straight long red stock
         s.d(x, 15, RED[1 if x % 2 else 0])
         s.d(x, 16, RED[2])
     s.d(0, 14, RED[1]); s.d(1, 14, RED[0]); s.d(1, 17, RED[3]); s.d(2, 17, RED[3])
-    s.d(6, 15, IRON[2]); s.d(6, 16, IRON[4]); s.d(6, 14, IRON[1]); s.d(6, 13, STEEL[2])   # hộp khoá
-    for x in range(7, 12):                                   # nòng sắt ngắn, dày 3 pixel
+    s.d(6, 15, IRON[2]); s.d(6, 16, IRON[4]); s.d(6, 14, IRON[1]); s.d(6, 13, STEEL[2])   # lock box
+    for x in range(7, 12):                                   # short iron barrel, 3 pixels thick
         s.d(x, 14, IRON[1 if x % 3 else 0])
         s.d(x, 15, IRON[2])
         s.d(x, 16, IRON[4])
     for x in (8, 10):
         s.d(x, 14, GOLD[0]); s.d(x, 15, GOLD[1]); s.d(x, 16, GOLD[3])
-    for k, i2 in ((12, 2), (13, 1), (14, 0), (15, 2), (16, 3), (17, 4), (18, 4)):     # miệng loe rộng 7 pixel
+    for k, i2 in ((12, 2), (13, 1), (14, 0), (15, 2), (16, 3), (17, 4), (18, 4)):     # 7 pixel wide flared mouth
         s.d(12, k, IRON[i2])
     for k in (13, 14, 15, 16, 17):
         s.d(13, k, IRON[1] if k in (13, 14) else IRON[4])
@@ -626,17 +626,17 @@ def make_huohu_gun():
 
 def make_hand_cannon():
     s = Sprite()
-    # báng súng gỗ
+    # wooden gun stock
     for x in range(0, 5):
         s.d(x, 15, DARKWOOD[1 if x % 2 else 2])
         s.d(x, 16, DARKWOOD[3])
     s.d(0, 14, DARKWOOD[1]); s.d(1, 14, DARKWOOD[0])
     s.d(1, 17, DARKWOOD[4]); s.d(2, 17, DARKWOOD[3])
-    # hộp khoá + búa
+    # lock + hammer
     s.d(5, 15, IRON[2]); s.d(5, 16, IRON[4]); s.d(6, 16, IRON[3]); s.d(5, 14, IRON[1])
     s.d(5, 13, STEEL[2]); s.d(4, 13, IRON[3])
-    s.d(6, 17, IRON[4])                                      # cò
-    # nòng súng: sắt tối, hai đai đồng, miệng nòng loe
+    s.d(6, 17, IRON[4])                                      # trigger
+    # barrel: dark iron, two bronze bands, flared muzzle
     for x in range(6, 13):
         s.d(x, 14, IRON[1 if x % 3 else 0])
         s.d(x, 15, IRON[2])
@@ -652,7 +652,7 @@ def make_hand_cannon():
 
 # ================================================================ CUNG
 def make_bow(pull, variant="bow"):
-    """pull = 0 (nghỉ), 1..3 = các khung kéo dây. variant: 'bow' | 'composite' | 'heavy'."""
+    """pull = 0 (rest), 1..3 = draw frames. variant: 'bow' | 'composite' | 'heavy'."""
     s = Sprite()
     half, bulge, curl = {"bow": (9, 7.0, 0.0), "composite": (11, 8.5, 3.5), "heavy": (11, 8.8, 3.8),
                          "long": (12, 5.6, 0.0), "long_elite": (12, 5.9, 0.0),
@@ -677,24 +677,24 @@ def make_bow(pull, variant="bow"):
         u, v = 15 + half * t, limb_v(t)
         a = abs(t)
         if a < 0.14:
-            col = IRON[2]                                      # tay cầm quấn kim loại/da xám như Spartan
+            col = IRON[2]                                      # metal / grey leather wrapped grip like Spartan
         elif variant == "bow":
             col = WOOD[1] if (i // 9) % 5 else WOOD[2]
             if t < -0.45:
                 col = WOOD[0] if (i // 9) % 5 else WOOD[1]
-        elif variant == "long":                                # cung dài gỗ thủy tùng, thân thẳng mảnh
+        elif variant == "long":                                # yew longbow, slim straight
             col = WOOD[2] if (i // 8) % 6 else WOOD[1]
             if t < -0.5:
                 col = WOOD[1] if (i // 8) % 6 else WOOD[0]
-        elif variant == "long_elite":                          # cung dài tinh nhuệ: gỗ sẫm quấn vàng
+        elif variant == "long_elite":                          # elite longbow: dark wood wrapped in gold
             col = DARKWOOD[2] if t < 0 else DARKWOOD[3]
             if a > 0.3 and (i // 7) % 4 == 0:
                 col = GOLD[2]
-        elif variant == "mangudai":                            # cung gỗ sáng cong ngược, đầu mút bọc vàng
+        elif variant == "mangudai":                            # light recurve bow, gold capped tips
             col = WOOD[0] if t < 0 else WOOD[1]
             if a > 0.3 and (i // 9) % 4 == 0:
                 col = HORN[1]
-        elif variant == "mangudai_elite":                      # cung gỗ nâu quấn dây xanh
+        elif variant == "mangudai_elite":                      # brown bow with green wrapping
             col = WOOD[1] if t < 0 else WOOD[2]
             if a > 0.3 and (i // 8) % 3 == 0:
                 col = SAPPH[2]
@@ -705,7 +705,7 @@ def make_bow(pull, variant="bow"):
             if a > 0.35 and (i // 10) % 3 == 0:
                 col = RED[1]
         put(u, v, col)
-    for t in (-1, 1):                                          # đầu mút bọc kim loại
+    for t in (-1, 1):                                          # metal capped tips
         put(15 + half * t, limb_v(t), IRON[1] if variant in ("bow", "long") else GOLD[1])
     if pull:
         for i in range(0, 121):
@@ -718,7 +718,7 @@ def make_bow(pull, variant="bow"):
     return s.done()
 
 
-# ================================================================ NỎ
+# ================================================================ CROSSBOWS
 def make_crossbow(state, variant="crossbow"):
     """state: standby | pulling_0..2 | arrow | firework. variant: crossbow | cranequin | arbalest."""
     s = Sprite()
@@ -735,21 +735,21 @@ def make_crossbow(state, variant="crossbow"):
     def prod_v(du):
         return 9.0 - 0.03 * du * du - flex * abs(du)
 
-    for i in range(0, 90):                                     # báng nỏ gỗ
+    for i in range(0, 90):                                     # wooden stock
         v = -9.5 + i * 0.2
         put(15, v, DARKWOOD[1] if int(i / 3) % 2 == 0 else DARKWOOD[2])
         put(16, v, DARKWOOD[3])
-    for i in range(0, 81):                                     # cánh nỏ (prod)
+    for i in range(0, 81):                                     # prod
         du = -half + i * (2 * half) / 80
         put(15 + du, prod_v(du), prod[1] if du < 0 else prod[2])
         put(15 + du, prod_v(du) - 1, prod[3])
-    for (du, v) in ((-1, 9.6), (1, 9.6), (0, 10.8), (-1, 10.4), (1, 10.4)):   # kiềng chân
+    for (du, v) in ((-1, 9.6), (1, 9.6), (0, 10.8), (-1, 10.4), (1, 10.4)):   # stirrup
         put(15 + du, v, IRON[1] if du <= 0 else IRON[3])
-    put(15, 7.6, GOLD[1]); put(15, -8.2, GOLD[2])                # vòng đồng
+    put(15, 7.6, GOLD[1]); put(15, -8.2, GOLD[2])                # bronze rings
     if variant == "arbalest":
-        for du in (-6, 6):                                     # đai đồng trên cánh nỏ
+        for du in (-6, 6):                                     # bronze bands on the prod
             put(15 + du, prod_v(du), GOLD[1]); put(15 + du, prod_v(du) - 1, GOLD[3])
-    put(16, -2.8, STEEL[2]); put(17, -3.2, IRON[3])            # cò nỏ
+    put(16, -2.8, STEEL[2]); put(17, -3.2, IRON[3])            # crossbow trigger
     tip = prod_v(half)
     for seg in ((15 - half, tip, 15, pull), (15, pull, 15 + half, tip)):
         for i in range(0, 41):
@@ -764,18 +764,18 @@ def make_crossbow(state, variant="crossbow"):
                 put(15, v, STEEL[1] if v > 10.6 else DARKWOOD[0])
             else:
                 put(15, v, hexc("e2c040") if v > 11.2 else RED[1])
-    if variant in ("repeater", "repeater_elite"):               # Chu Ko Nu: hộp tên liên châu đặt trên báng + cần gạt
+    if variant in ("repeater", "repeater_elite"):               # Chu Ko Nu: repeating magazine on the stock + lever
         for i in range(0, 9):
             v = -4.0 + i * 0.7
             put(13, v, WOOD[1] if i % 2 == 0 else WOOD[2])
             put(14, v, WOOD[2]); put(12, v, WOOD[3])
         for v in (-4.2, 1.8):
             put(12, v, GOLD[1] if variant == "repeater_elite" else IRON[2]); put(13, v, GOLD[2] if variant == "repeater_elite" else IRON[3])
-        put(17, -5.4, IRON[1]); put(18, -6.2, IRON[2])         # cần gạt kéo / nạp tên
+        put(17, -5.4, IRON[1]); put(18, -6.2, IRON[2])         # lever to draw / load bolts
         if variant == "repeater_elite":
             for du in (-5, 5):
                 put(15 + du, prod_v(du), GOLD[1]); put(15 + du, prod_v(du) - 1, GOLD[3])
-    if variant == "cranequin":                                 # tay quay cranequin ở đuôi báng
+    if variant == "cranequin":                                 # cranequin crank at the stock end
         for (du, v, col) in ((0, -8, GOLD[1]), (-2, -7, IRON[1]), (2, -7, IRON[3]), (0, -6, IRON[2]),
                              (-2, -9, IRON[2]), (2, -9, IRON[4])):
             put(15 + du, v, col)
@@ -784,17 +784,17 @@ def make_crossbow(state, variant="crossbow"):
 
 
 def make_monk_staff():
-    """Gậy tu sĩ: cán gỗ quấn dây, đỉnh vàng có thập tự."""
+    """Monk staff: cord wrapped wooden shaft, gold top with a cross."""
     s = Sprite()
     shaft(s, 0, 11, rp=WOOD, wraps=((4, 6),))
     band(s, 10, rp=GOLD)
-    s.d(12, 15, GOLD[1]); s.d(13, 15, GOLD[2]); s.d(14, 15, GOLD[1])      # trục thập tự
+    s.d(12, 15, GOLD[1]); s.d(13, 15, GOLD[2]); s.d(14, 15, GOLD[1])      # cross axis
     s.d(13, 14, GOLD[0]); s.d(13, 16, GOLD[3])                             # thanh ngang
     return s.done()
 
 
 def make_smoke_pot():
-    """Bình gốm bom khói: thân tròn nâu đỏ có vằn, cổ hẹp bịt nắp gỗ, ngòi cháy tia lửa."""
+    """Clay smoke bomb pot: round red brown striped body, narrow neck with wooden stopper, burning fuse with sparks."""
     s = Sprite()
     clay = BRONZE
     cx, cy, R = 7.5, 9.5, 5.2
@@ -802,59 +802,59 @@ def make_smoke_pot():
         for x in range(16):
             dx, dy = x - cx, (y - cy) * 1.05
             if dx * dx + dy * dy <= R * R:
-                k = (dx + dy) / (2 * R)                                # sáng ở trên-trái, tối ở dưới-phải
+                k = (dx + dy) / (2 * R)                                # light top left, dark bottom right
                 idx = 0 if k < -0.45 else 1 if k < -0.05 else 2 if k < 0.35 else 3
                 s.px(x, y, clay[idx])
-    for x in range(3, 13):                                             # băng sắt quanh bụng bình
+    for x in range(3, 13):                                             # iron band around the belly
         if (x, 9) in s.p: s.px(x, 9, IRON[2])
         if (x, 10) in s.p: s.px(x, 10, IRON[3])
-    for (x, y) in ((5, 6), (6, 7), (9, 12), (10, 13)):                 # vằn / vết nung
+    for (x, y) in ((5, 6), (6, 7), (9, 12), (10, 13)):                 # stripes / firing marks
         if (x, y) in s.p: s.px(x, y, clay[4])
-    for x in (6, 7, 8, 9):                                             # cổ và miệng bình
+    for x in (6, 7, 8, 9):                                             # neck and mouth
         s.px(x, 4, clay[1]); s.px(x, 3, clay[2])
     s.px(5, 3, clay[3]); s.px(10, 3, clay[3])
     for x in (6, 7, 8, 9):
-        s.px(x, 2, WOOD[1] if x < 8 else WOOD[2])                      # nút gỗ bịt miệng
-    s.px(8, 1, STRING[1]); s.px(9, 0, STRING[2])                       # ngòi
-    s.px(10, 0, GOLD[0]); s.px(10, 1, RED[1])                          # tia lửa
+        s.px(x, 2, WOOD[1] if x < 8 else WOOD[2])                      # wooden stopper
+    s.px(8, 1, STRING[1]); s.px(9, 0, STRING[2])                       # fuse
+    s.px(10, 0, GOLD[0]); s.px(10, 1, RED[1])                          # spark
     return s.done()
 
 
 def make_banner():
-    """Oriflamme: cán gỗ dài, đỉnh vàng, cờ đỏ viền vàng buông dọc cán, đuôi xẻ hai (cờ chiến tranh hoàng gia Frank)."""
+    """Oriflamme: long wooden pole, gold finial, red banner with gold trim hanging along the pole, forked tail (Frankish royal war banner)."""
     s = Sprite()
     shaft(s, 0, 12, wraps=((3, 4),))
     band(s, 11, rp=GOLD)
-    s.d(13, 15, GOLD[1]); s.d(14, 15, GOLD[0])                             # đỉnh cán bằng vàng
+    s.d(13, 15, GOLD[1]); s.d(14, 15, GOLD[0])                             # gold pole top
     for x in range(5, 14):
         base = 15 - x
         rows = 4 if x < 11 else 3
         for o in range(1, rows + 1):
-            if x <= 6 and o in (2, 3):                                     # đuôi cờ xẻ hai
+            if x <= 6 and o in (2, 3):                                     # forked banner tail
                 continue
             c = RED[min(3, o - 1)]
             if o == rows or x == 13:
-                c = GOLD[2] if o == rows else GOLD[1]                      # viền vàng
+                c = GOLD[2] if o == rows else GOLD[1]                      # gold trim
             s.px(x, base + o, c)
-    s.px(10, 7, GOLD[0]); s.px(9, 8, GOLD[1])                              # hoa văn vàng trên cờ
+    s.px(10, 7, GOLD[0]); s.px(9, 8, GOLD[1])                              # gold pattern on the banner
     return s.done()
 
 
 def make_carnyx():
-    """Carnyx: kèn chiến Celt bằng đồng, ống dài thẳng đứng, miệng loe hình đầu thú ở đỉnh, mắt và lưỡi đỏ."""
+    """Carnyx: Celtic bronze war horn, long upright tube, animal head mouth on top with red eyes and tongue."""
     s = Sprite()
-    for y in range(4, 16):                                                 # ống kèn dọc
+    for y in range(4, 16):                                                 # upright horn tube
         s.px(7, y, BRONZE[1]); s.px(8, y, BRONZE[2]); s.px(9, y, BRONZE[3])
-    for y in (7, 11):                                                      # đai vàng quanh ống
+    for y in (7, 11):                                                      # gold bands on the tube
         s.px(6, y, GOLD[1]); s.px(7, y, GOLD[0]); s.px(8, y, GOLD[1]); s.px(9, y, GOLD[2]); s.px(10, y, GOLD[3])
-    for (x, y, c) in ((5, 0, 1), (6, 0, 1), (7, 0, 0), (8, 0, 1), (9, 0, 2), (10, 0, 3), (11, 0, 3),      # đầu thú: miệng loe
+    for (x, y, c) in ((5, 0, 1), (6, 0, 1), (7, 0, 0), (8, 0, 1), (9, 0, 2), (10, 0, 3), (11, 0, 3),      # animal head: flared mouth
                       (4, 1, 1), (5, 1, 1), (6, 1, 1), (7, 1, 1), (8, 1, 2), (9, 1, 2), (10, 1, 3), (11, 1, 3), (12, 1, 3),
                       (5, 2, 2), (6, 2, 2), (7, 2, 2), (8, 2, 2), (9, 2, 3), (10, 2, 3), (11, 2, 3),
                       (6, 3, 2), (7, 3, 3), (8, 3, 3), (9, 3, 3), (10, 3, 3)):
         s.px(x, y, BRONZE[c])
-    s.px(6, 1, RED[0]); s.px(10, 1, RED[1])                                # mắt
-    s.px(4, 2, RED[1]); s.px(3, 2, RED[2])                                 # lưỡi thè
-    s.px(7, 15, BRONZE[4]); s.px(8, 15, BRONZE[4])                         # miệng thổi
+    s.px(6, 1, RED[0]); s.px(10, 1, RED[1])                                # eye
+    s.px(4, 2, RED[1]); s.px(3, 2, RED[2])                                 # tongue
+    s.px(7, 15, BRONZE[4]); s.px(8, 15, BRONZE[4])                         # mouthpiece
     return s.done()
 
 

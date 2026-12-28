@@ -8,7 +8,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Carnyx của Celts: lính được hưởng tiếng kèn giảm 30% sát thương đòn đầu và 10% đòn thứ hai của kẻ địch (đòn cận chiến lẫn đạn). */
+/** Celts' Carnyx: affected soldiers reduce the enemy's first hit by 30% and second by 10% (melee and projectiles). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class CarnyxEvents {
     private CarnyxEvents() {}

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Bọc thuốc nổ của War Engineer (Chinese): ngòi cháy 4 giây rồi nổ, gây 15% máu tối đa của công trình. Mỗi công trình chỉ chịu một bọc tại một thời điểm. */
+/** War Engineer (Chinese) explosive charge: a 4-second fuse then explodes for 15% of the building's max health. Each building takes only one charge at a time. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class EngineerCharges {
     public static final int FUSE_TICKS = 80;
@@ -42,7 +42,7 @@ public final class EngineerCharges {
 
     public static boolean has(ServerLevel level, BlockPos core) { return CHARGES.containsKey(key(level, core)); }
 
-    /** Đặt một bọc; false nếu công trình này đang có bọc khác. */
+    /** Place one charge; false if the building already has one. */
     public static boolean place(ServerLevel level, BlockPos core, UUID owner) {
         String k = key(level, core);
         if (CHARGES.containsKey(k)) return false;
@@ -60,7 +60,7 @@ public final class EngineerCharges {
             ServerLevel level = event.getServer().getLevel(c.dim);
             if (level == null) { done.add(en.getKey()); continue; }
             OwnedBlockEntity be = BuildingHealth.at(level, c.core);
-            if (be == null) { done.add(en.getKey()); continue; }                 // công trình đã mất
+            if (be == null) { done.add(en.getKey()); continue; }                 // building gone
             var box = be.hitbox();
             double x = box != null ? box.getCenter().x : c.core.getX() + 0.5D, z = box != null ? box.getCenter().z : c.core.getZ() + 0.5D;
             double y = box != null ? box.minY + 1.2D : c.core.getY() + 1.2D;

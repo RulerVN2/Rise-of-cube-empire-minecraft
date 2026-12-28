@@ -18,8 +18,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * v945: ảnh nền cho bản đồ xem trước ở phòng chờ của Custom map. Client chỉ có chunk quanh chỗ người chơi đứng nên các điểm xuất phát xa bị đen;
- * server đọc file region của save (luồng nền), dựng ảnh 2 block / điểm ảnh quanh các điểm xuất phát và gửi một lần cho mỗi người. Client vẽ nó dưới các chunk thật đã tải.
+ * v945: background image for the preview map in the Custom map lobby. The client only has chunks near the player so far starting points were black;
+ * the server reads the save's region files (background thread), builds a 2-blocks-per-pixel image around the starting points and sends it once per player. The client draws it under real loaded chunks.
  */
 public final class LobbyFill {
     private LobbyFill() {}
@@ -49,12 +49,12 @@ public final class LobbyFill {
         }
     }
 
-    /** Gọi mỗi ~2 giây khi phòng chờ Custom map đang mở. */
+    /** Called every ~2 s while the Custom map lobby is open. */
     public static void tick(MinecraftServer server) {
         RtsMapData rts = RtsMapData.get(server);
         if (rts == null || rts.starts.isEmpty()) return;
         Data d = cache;
-        if (d != null && d.server != server) { reset(); d = null; }                 // đổi thế giới (singleplayer vào save khác)
+        if (d != null && d.server != server) { reset(); d = null; }                 // world change (singleplayer into another save)
         if (d == null) {
             if (computing) return;
             computing = true;
@@ -65,7 +65,7 @@ public final class LobbyFill {
             java.util.concurrent.CompletableFuture.supplyAsync(() -> CustomMapPreview.renderWindow(world, ox, oz, SPAN, PX)).whenComplete((argb, err) -> server.execute(() -> {
                 computing = false;
                 byte[] rgb = new byte[PX * PX * 3];
-                if (argb == null || err != null) { cache = new Data(server, ox, oz, new byte[0]); return; }    // không đọc được: không thử lại liên tục
+                if (argb == null || err != null) { cache = new Data(server, ox, oz, new byte[0]); return; }    // unreadable: don't retry constantly
                 for (int i = 0; i < PX * PX; i++) { rgb[i * 3] = (byte) (argb[i] >> 16); rgb[i * 3 + 1] = (byte) (argb[i] >> 8); rgb[i * 3 + 2] = (byte) argb[i]; }
                 cache = new Data(server, ox, oz, rgb);
                 SENT.clear();
@@ -77,6 +77,6 @@ public final class LobbyFill {
             if (SENT.add(p.getUUID())) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Msg(d.x0, d.z0, SPAN, PX, d.rgb));
     }
 
-    /** Ván mới / đổi map: dựng lại ảnh ở lần sau. */
+    /** New match / map change: rebuild the image next time. */
     public static void reset() { cache = null; SENT.clear(); }
 }

@@ -6,9 +6,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * v902 (như RoN ServerGamePacketListenerImplMixin): khi chơi nhiều người, server coi mọi người chơi như chủ thế giới chơi đơn ở hai chỗ kiểm tra
- * di chuyển ("moved too quickly" / "vehicle moved too quickly"), để người chơi bay nhanh, bị dời bằng camera RTS hay minimap không bị kéo ngược.
- * Nếu tên phương thức không khớp thì Mixin bỏ qua (defaultRequire 0).
+ * v902 (like RoN ServerGamePacketListenerImplMixin): in multiplayer the server treats every player as the single player world owner in two movement checks
+ * ("moved too quickly" / "vehicle moved too quickly"), so players flying fast or moved by the RTS camera or minimap aren't rubber-banded.
+ * If the method name doesn't match, the Mixin is skipped (defaultRequire 0).
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public class ServerGamePacketListenerImplMixin {

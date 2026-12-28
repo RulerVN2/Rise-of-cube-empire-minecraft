@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Trữ lượng còn lại của một bãi tài nguyên; tự hồi chậm theo DepositKind.regenTicks. */
+/** Remaining reserve of a deposit; slowly refills per DepositKind.regenTicks. */
 public class DepositBlockEntity extends BlockEntity {
     private int amount;
     private int regenCounter;
@@ -19,7 +19,7 @@ public class DepositBlockEntity extends BlockEntity {
 
     public int getAmount() { return amount; }
 
-    /** Lấy tối đa `want` đơn vị, trả về lượng thực lấy được. Cập nhật trạng thái cạn. */
+    /** Take at most `want` units, returns the amount actually taken. Updates the empty state. */
     public int take(int want) {
         int taken = Math.min(want, amount);
         amount -= taken;
@@ -33,7 +33,7 @@ public class DepositBlockEntity extends BlockEntity {
         boolean depleted = amount < d.kind.chunk;
         if (getBlockState().getValue(DepositBlock.DEPLETED) != depleted) {
             level.setBlock(worldPosition, getBlockState().setValue(DepositBlock.DEPLETED, depleted), 3);
-            if (level instanceof net.minecraft.server.level.ServerLevel sl) {          // cạn: vỡ vụn; hồi đầy lại: lấp lánh
+            if (level instanceof net.minecraft.server.level.ServerLevel sl) {          // empty: crumbles; refilled: sparkles
                 double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.6, z = worldPosition.getZ() + 0.5;
                 if (depleted) {
                     sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, getBlockState()), x, y, z, 30, 0.4D, 0.4D, 0.4D, 0.1D);

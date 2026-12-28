@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** "Bản vẽ" công trình: dùng lên mặt đất để đặt công trường (tốn tài nguyên, bản vẽ không bị mất). */
+/** A building "blueprint": use on the ground to place a construction site (costs resources, the blueprint is not consumed). */
 public class BuildingItem extends Item {
     public final Building building;
 
@@ -30,7 +30,7 @@ public class BuildingItem extends Item {
         this.building = building;
     }
 
-    /** Ô giữa nền: chính ô bị nhắm nếu thay thế được (cỏ), nếu không thì ô phía trên. */
+    /** Floor centre cell: the targeted cell itself if replaceable (grass), otherwise the one above. */
     public static BlockPos originFor(Level level, BlockPos clicked) {
         return level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.above();
     }
@@ -58,14 +58,14 @@ public class BuildingItem extends Item {
         return placeAt(player, level, building, origin, rot) ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }
 
-    /** Đặt công trình `b` tại origin (server): kiểm tra Age (RTS), chỗ đặt, trả tiền rồi bắt đầu xây. Dùng cho bản vẽ và camera RTS. */
+    /** Place building `b` at origin (server): check Age (RTS), placement, pay and start building. Used by blueprints and the RTS camera. */
     public static boolean placeAt(Player player, Level level, Building b, BlockPos origin, Rotation rot) {
         return placeAt(player, level, b, origin, rot, false);
     }
 
-    /** needBuilders: công trường chỉ dựng khi có dân làng đứng làm (camera RTS). */
+    /** needBuilders: the site rises only with villagers working on it (RTS camera). */
     public static boolean placeAt(Player player, Level level, Building b, BlockPos origin, Rotation rot, boolean needBuilders) {
-        if (!level.isClientSide && com.aoe2mod.game.DefeatData.isDefeated(level.getServer(), player.getUUID())) {      // đã thua / đầu hàng
+        if (!level.isClientSide && com.aoe2mod.game.DefeatData.isDefeated(level.getServer(), player.getUUID())) {      // defeated / surrendered
             player.displayClientMessage(Component.translatable("message.aoe2.surrender.defeated"), true);
             return false;
         }
@@ -75,7 +75,7 @@ public class BuildingItem extends Item {
             player.displayClientMessage(Component.translatable("message.aoe2.building." + err), true);
             return false;
         }
-        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer nsp) {                       // v623: Nether chỉ xây trên nền Nether
+        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer nsp) {                       // v623: Nether builds only on Nether floor
             String zr = com.aoe2mod.game.NetherZone.rule(nsp.server, com.aoe2mod.civ.CivData.getCiv(nsp), nsp.getUUID(), b, origin);
             if (zr != null) { player.displayClientMessage(Component.translatable("message.aoe2.building." + zr), true); return false; }
         }
@@ -92,7 +92,7 @@ public class BuildingItem extends Item {
                 player.displayClientMessage(Component.translatable("message.aoe2.civ.unavailable"), true);
                 return false;
             }
-            boolean sandbox = com.aoe2mod.game.MatchControl.sandbox(sp.server);                 // v943: Sandbox bỏ mọi điều kiện công trình / công nghệ
+            boolean sandbox = com.aoe2mod.game.MatchControl.sandbox(sp.server);                 // v943: Sandbox drops all building / tech requirements
             com.aoe2mod.economy.AreaKind needB = sandbox ? null : com.aoe2mod.tech.Techs.requiredBuilding(b.core);
             if (needB != null && com.aoe2mod.economy.AreaRegistry.countByOwner(level, sp.getUUID()).getOrDefault(needB.id, 0) <= 0) {
                 player.displayClientMessage(Component.translatable("message.aoe2.building.need_building", com.aoe2mod.building.BuildingNames.of(needB.id.replace("_core", ""), com.aoe2mod.civ.CivData.getCiv(sp) == null ? "" : com.aoe2mod.civ.CivData.getCiv(sp).id)), true);
@@ -131,7 +131,7 @@ public class BuildingItem extends Item {
 
     public Component costText() { return costText(building); }
 
-    /** Giá hiển thị theo civ của người chơi phía client (ClientTech.civ). */
+    /** Price shown by the client player's civ (ClientTech.civ). */
     public static Component costText(Building building) {
         return costText(building, com.aoe2mod.economy.BuildCost.client(building));
     }

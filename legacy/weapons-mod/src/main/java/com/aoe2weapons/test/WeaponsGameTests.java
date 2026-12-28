@@ -13,13 +13,13 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** GameTest cho mod vũ khí (chạy trên CI: cd weapons-mod && ../gradlew runGameTestServer). */
+/** GameTest for the weapons mod (runs on CI: cd weapons-mod && ../gradlew runGameTestServer). */
 @GameTestHolder(WeaponsMod.MODID)
 @PrefixGameTestTemplate(false)
 public class WeaponsGameTests {
     private static final String EMPTY = "empty";
 
-    /** Mọi món trong danh sách (vũ khí, khiên, giáp) đã đăng ký, và mod KHÔNG có thứ gì ngoài danh sách (không lính, công trình...). */
+    /** Every listed item (weapons, shields, armour) is registered, and the mod has NOTHING outside the list (no soldiers, buildings...). */
     @GameTest(template = EMPTY)
     public static void onlyWeaponsAreRegistered(GameTestHelper h) {
         java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(WeaponList.IDS));
@@ -32,7 +32,7 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Giáo / lạc đà khắc kỵ binh: sát thương lên ngựa nhân đúng hệ số trong bảng. */
+    /** Spears / camels counter cavalry: damage to horses multiplied by the table factor. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void spearsHurtMountedMore(GameTestHelper h) {
         var player = h.makeMockPlayer();
@@ -51,7 +51,7 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Cung có hệ số: mũi tên bắn ra nhân sát thương. */
+    /** Bows with a factor: fired arrows get the multiplier. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void bowArrowsAreBoosted(GameTestHelper h) {
         var player = h.makeMockPlayer();
@@ -64,7 +64,7 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Lao ném ra được và là thực thể của mod vũ khí. */
+    /** Javelins can be thrown and are the weapons mod's entity. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void javelinCanBeThrown(GameTestHelper h) {
         var player = h.makeMockPlayer();
@@ -76,7 +76,7 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Giáp nhuộm được: chưa nhuộm thì có màu mặc định, nhuộm rồi thì lấy màu nhuộm. Khiên cũng vậy. */
+    /** Dyeable armour: default colour when undyed, dye colour when dyed. Shields too. */
     @GameTest(template = EMPTY)
     public static void armorAndShieldsAreDyeable(GameTestHelper h) {
         var helmet = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(WeaponsMod.MODID, "militia_helmet")));
@@ -90,7 +90,7 @@ public class WeaponsGameTests {
         h.succeed();
     }
 
-    /** Bộ giáp Knight đủ 4 món và cộng dồn chỉ số giáp theo vật liệu (3+6+5+2). */
+    /** The Knight set has all 4 pieces and armour adds up by material (3+6+5+2). */
     @GameTest(template = EMPTY)
     public static void armorSetGivesArmorPoints(GameTestHelper h) {
         int total = 0;

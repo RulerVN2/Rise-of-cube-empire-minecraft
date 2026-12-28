@@ -37,8 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lệnh cheat để thử mod (cần quyền 2, tức bật "Allow Cheats"):
- * /aoe2 cheat resources [số] | age &lt;tên&gt; | research &lt;id|all&gt; | finish | aegis [true|false] | pop [số|reset] | fast &lt;true|false&gt; | spawn &lt;đơn vị&gt; [số] | build &lt;công trình&gt; | reset
+ * Cheat commands for testing the mod (permission 2, i.e. "Allow Cheats"):
+ * /aoe2 cheat resources [amount] | age &lt;name&gt; | research &lt;id|all&gt; | finish | aegis [true|false] | pop [n|reset] | fast &lt;true|false&gt; | spawn &lt;unit&gt; [n] | build &lt;building&gt; | reset
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class CheatEvents {
@@ -46,13 +46,13 @@ public class CheatEvents {
     public static void onCommands(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> cheat = Commands.literal("cheat")
                 .requires(s -> Aoe2Mod.DEV_CHEATS && s.hasPermission(2) && com.aoe2mod.game.MatchControl.cheatsAllowed(s.getServer())
-                        || com.aoe2mod.game.MatchControl.sandbox(s.getServer()));       // v943: Sandbox mở lệnh cheat cho mọi người trong phòng   // phòng chờ có thể tắt cheat
+                        || com.aoe2mod.game.MatchControl.sandbox(s.getServer()));       // v943: Sandbox opens cheats to everyone in the room   // the lobby can turn cheats off
 
         cheat.then(Commands.literal("resources").executes(c -> resources(c.getSource(), 1000))
                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))
                         .executes(c -> resources(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))));
 
-        // v807: đã bỏ lệnh cheat Age (không còn hệ Age)
+        // v807: removed the Age cheat (no Age system)
 
         List<String> techIds = new ArrayList<>();
         for (Tech t : Techs.ALL) techIds.add(t.id());
@@ -72,17 +72,17 @@ public class CheatEvents {
                 .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), 1, 0))
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 50))
                         .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"), 0))
-                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))        // v947: thả cho ô (phe) khác, kể cả AI, tại chỗ bạn đang đứng
+                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))        // v947: spawn for another slot (faction), AI too, where you stand
                                 .executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "unit"), IntegerArgumentType.getInteger(c, "count"), IntegerArgumentType.getInteger(c, "slot")))))));
 
-        cheat.then(Commands.literal("spawnall").executes(c -> spawnAll(c.getSource())));   // v573: mỗi loại lính một con, để chụp chân dung (/aoe2chandung)
+        cheat.then(Commands.literal("spawnall").executes(c -> spawnAll(c.getSource())));   // v573: one of each soldier type, for portraits (/aoe2chandung)
 
         List<String> buildingIds = new ArrayList<>();
         for (Building b : Building.values()) buildingIds.add(b.id);
         cheat.then(Commands.literal("build").then(Commands.argument("building", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(buildingIds, b))
                 .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building"), 0))
-                .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))               // v947: xây cho ô khác (kể cả AI)
+                .then(Commands.argument("slot", IntegerArgumentType.integer(1, 8))               // v947: build for another slot (AI too)
                         .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building"), IntegerArgumentType.getInteger(c, "slot"))))));
 
         cheat.then(Commands.literal("dummy").executes(c -> dummy(c.getSource())));
@@ -152,7 +152,7 @@ public class CheatEvents {
         return 1;
     }
 
-    /** v947: chủ của ô `slot` (1..8): người chơi hoặc chủ ảo của AI; null nếu ô trống. */
+    /** v947: owner of slot `slot` (1..8): player or the AI's virtual owner; null if empty. */
     @javax.annotation.Nullable
     private static java.util.UUID slotOwner(CommandSourceStack src, int slot) {
         var d = com.aoe2mod.game.MatchData.get(src.getServer());
@@ -200,7 +200,7 @@ public class CheatEvents {
         return total;
     }
 
-    /** Bia tập (Dummy Target) đặt tại điểm trên đất mà người chơi đang nhắm (như /aoe2 cheat build). */
+    /** Practice dummy (Dummy Target) placed at the ground point the player aims (like /aoe2 cheat build). */
     private static int dummy(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         HitResult hit = p.pick(60.0D, 1.0F, false);
@@ -214,7 +214,7 @@ public class CheatEvents {
         if (d == null) return 0;
         d.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, p.getYRot() + 180.0F, 0.0F);
         level.addFreshEntity(d);
-        com.aoe2mod.game.DummyCarry.start(p, d);            // v449: bia bám theo con trỏ chuột, bấm lần nữa để đặt
+        com.aoe2mod.game.DummyCarry.start(p, d);            // v449: dummy follows the cursor, click again to place
         com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.aoe2mod.network.ModNetwork.DummyCarry(true));
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.dummy"), true);
         return 1;
@@ -253,7 +253,7 @@ public class CheatEvents {
         return 1;
     }
 
-    /** /aoe2 cheat pop [n|reset]: đặt ngay giới hạn dân số (mặc định 200, bỏ qua nhà và trần config); reset trả về tính theo nhà. */
+    /** /aoe2 cheat pop [n|reset]: set the population limit now (default 200, ignoring houses and config cap); reset returns to house-based. */
     private static int popCap(CommandSourceStack src, int n) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         com.aoe2mod.pop.PopData.setCapOverride(src.getServer(), p.getUUID(), n);
@@ -262,7 +262,7 @@ public class CheatEvents {
         return Math.max(n, 0);
     }
 
-    /** /aoe2 surrender (như /rts-surrender của Reign of Nether): đầu hàng ngay, mất hết lính + công trình, thành Spectator. */
+    /** /aoe2 surrender (like Reign of Nether's /rts-surrender): surrender at once, lose all units + buildings, become Spectator. */
     private static int surrender(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         if (com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) {
@@ -276,14 +276,14 @@ public class CheatEvents {
         return 1;
     }
 
-    /** /aoe2 cheat rematch: mọi người đã thua trở lại, xóa cờ kết thúc ván (không trả lại đồ đã mất). */
+    /** /aoe2 cheat rematch: defeated players return, the match-over flag cleared (lost things not returned). */
     private static int rematch(CommandSourceStack src) {
         int n = com.aoe2mod.game.DefeatData.rematch(src.getServer());
         src.sendSuccess(() -> Component.translatable("message.aoe2.cheat.rematch", n), true);
         return n;
     }
 
-    /** /aoe2 cheat revive: xóa trạng thái đã thua của mình (không trả lại đơn vị / công trình đã mất). */
+    /** /aoe2 cheat revive: clear your own defeated state (lost units / buildings not returned). */
     private static int revive(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         boolean ok = com.aoe2mod.game.DefeatData.revive(src.getServer(), p.getUUID());
@@ -292,7 +292,7 @@ public class CheatEvents {
         return ok ? 1 : 0;
     }
 
-    /** /aoe2 cheat aegis [on|off]: như mã aegis của AoE2, xây / huấn luyện / nghiên cứu xong ngay (không tham số = đảo trạng thái). */
+    /** /aoe2 cheat aegis [on|off]: like AoE2's aegis code, instant build / train / research (no argument = toggle). */
     private static int aegis(CommandSourceStack src, Boolean on) {
         CheatData d = CheatData.get(src.getServer());
         boolean v = on != null ? on : !d.isAegis();
@@ -301,7 +301,7 @@ public class CheatEvents {
         return v ? 1 : 0;
     }
 
-    /** /aoe2 cheat finish: mọi công nghệ đang nghiên cứu của mình xong ngay lập tức. */
+    /** /aoe2 cheat finish: all your researching techs finish at once. */
     private static int finish(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         int n = 0;
@@ -312,7 +312,7 @@ public class CheatEvents {
         return n;
     }
 
-    /** /aoe2 pop: dân số hiện có / giới hạn của mình. */
+    /** /aoe2 pop: your current population / limit. */
     private static int popInfo(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         com.aoe2mod.pop.PopData d = com.aoe2mod.pop.PopData.get(src.getServer());
@@ -321,14 +321,14 @@ public class CheatEvents {
         return d.count(p.getUUID());
     }
 
-    /** /aoe2 pop recount (quyền 2): dựng lại bộ đếm dân số từ các đơn vị đang nạp. */
+    /** /aoe2 pop recount (permission 2): rebuild the population counter from loaded units. */
     private static int popRecount(CommandSourceStack src) {
         int n = com.aoe2mod.pop.PopData.recount(src.getServer());
         src.sendSuccess(() -> Component.translatable("message.aoe2.pop.recount", n), true);
         return n;
     }
 
-    /** Đưa lính/dân làng của mình đang kẹt trong công trình ra ngoài (mọi người chơi dùng được). */
+    /** Move your soldiers/villagers stuck inside buildings out (any player may use). */
     private static int unstick(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
         int n = com.aoe2mod.building.BuildingExits.evict(p.serverLevel(), p.getUUID());

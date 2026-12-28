@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Vẽ vũ khí công thành (ram, onager, scorpion, bombard) bằng SiegeModel, một texture dùng chung. */
+/** Draws siege weapons (ram, onager, scorpion, bombard) with SiegeModel, one shared texture. */
 public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/siege.png");
 
@@ -17,7 +17,7 @@ public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
     private final boolean mounted;
     private final boolean corpse;
 
-    /** Mangonel / Onager (đơn vị Nomad) tạm vẽ bằng model Mounted Catapult; id thực thể giữ nguyên. */
+    /** Mangonel / Onager (Nomad units) temporarily drawn with the Mounted Catapult model; entity ids unchanged. */
     private static String modelFor(String kind) { return kind.equals("mounted_catapult") || kind.equals("onager") ? "mounted_catapult" : kind; }
 
     public SiegeRenderer(EntityRendererProvider.Context ctx, String kind) {
@@ -29,10 +29,10 @@ public class SiegeRenderer extends MobRenderer<AoeUnitEntity, SiegeModel> {
 
     private static float shadowFor(String id) { return id.equals("corpse_wagon") ? 1.0F : id.contains("ram") ? 1.1F : id.equals("bombard_cannon") ? 0.9F : id.equals("mounted_catapult") ? 1.3F : 0.85F; }
 
-    /** v585: Mounted Catapult và Corpse Wagon vẽ to hơn (trước đó nhỏ so với lính và các máy công thành khác). */
+    /** v585: Mounted Catapult and Corpse Wagon drawn bigger (were small next to soldiers and other siege engines). */
     @Override
     protected void scale(AoeUnitEntity entity, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
-        float k = wagonCannon ? 1.6F : mounted || corpse ? 1.4F : 1.0F;      // v686: Cannon của Villager to hơn
+        float k = wagonCannon ? 1.6F : mounted || corpse ? 1.4F : 1.0F;      // v686: the Villager Cannon bigger
         if (k != 1.0F) pose.scale(k, k, k);
     }
 

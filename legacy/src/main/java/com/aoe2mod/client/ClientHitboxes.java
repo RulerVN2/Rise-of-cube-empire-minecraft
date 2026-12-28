@@ -5,7 +5,7 @@ import com.aoe2mod.network.HitboxSync;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bản sao ở client của danh sách khung hitbox công trình (server gửi mỗi khi có thay đổi). */
+/** Client copy of the building hitbox list (the server sends it on every change). */
 public final class ClientHitboxes {
     private static volatile List<HitboxSync.Box> boxes = new ArrayList<>();
 
@@ -17,7 +17,7 @@ public final class ClientHitboxes {
         };
     }
 
-    /** Gọi một lần lúc khởi động client để gắn nguồn khung hitbox. */
+    /** Called once at client start to attach the hitbox source. */
     public static void init() {}
 
     private ClientHitboxes() {}
@@ -28,8 +28,8 @@ public final class ClientHitboxes {
 
     public static void clear() { boxes = new ArrayList<>(); }
 
-    /** v753: khung dùng để BẤM CHỌN công trình (không đổi va chạm hay hình dáng): công trình thấp / nhỏ (nhất là bộ Horde)
-     *  được kéo cao tối thiểu PICK_H block và rộng tối thiểu PICK_W block mỗi chiều, quanh tâm, để dễ bấm trong camera RTS. */
+    /** v753: box used to CLICK-SELECT buildings (collision and shape unchanged): low / small buildings (especially The Horde's)
+     *  are stretched to at least PICK_H blocks tall and PICK_W blocks wide each way around the centre, for easy clicking in the RTS camera. */
     public static final double PICK_H = 6.0D, PICK_W = 8.0D;
 
     public static net.minecraft.world.phys.AABB pickBox(HitboxSync.Box b) {

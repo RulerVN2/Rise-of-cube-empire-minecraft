@@ -7,7 +7,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Aura Oriflamme của Franks: lính được hưởng aura nhận +1 giáp cung, tức sát thương từ đạn (tên, lao, đạn chì...) giảm nhẹ. */
+/** Franks' Oriflamme aura: affected soldiers get +1 pierce armour, i.e. slightly less projectile damage (arrows, javelins, lead shot...). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class OriflammeEvents {
     private OriflammeEvents() {}

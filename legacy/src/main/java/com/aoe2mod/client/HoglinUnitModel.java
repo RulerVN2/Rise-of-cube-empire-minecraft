@@ -7,7 +7,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
-/** v623: khung Hoglin vanilla cho Hoglin / Hoglin Rider của Nether (HoglinModel vanilla đòi thực thể Hoglin nên dựng lại từ ModelPart đã nướng, như WolfUnitModel). */
+/** v623: vanilla Hoglin frame for the Nether's Hoglin / Hoglin Rider (vanilla HoglinModel needs a Hoglin entity so it is rebuilt from the baked ModelPart, like WolfUnitModel). */
 public class HoglinUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root, head, rf, lf, rh, lh;
     /** v838 (RoN BabyHoglinUnitRenderer): baby layout of vanilla HoglinModel (AgeableListModel true, 8, 6, 1.9, 2, 24) and legs at 0.33 speed. */

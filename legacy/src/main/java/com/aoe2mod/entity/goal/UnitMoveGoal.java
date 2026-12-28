@@ -8,8 +8,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import java.util.EnumSet;
 
 /**
- * Lệnh MOVE: đi tới điểm tập kết, tới nơi (hoặc kẹt quá lâu) thì chuyển sang HOLD.
- * Chỉ tính lại đường khi đích đổi, đường đã hết mà chưa tới, hoặc lâu không tiến thêm (tính lại liên tục làm lính khựng).
+ * MOVE order: walk to the rally point, on arrival (or stuck too long) switch to HOLD.
+ * Only repath when the destination changes, the path ended short, or no progress for long (constant repathing made soldiers stutter).
  */
 public class UnitMoveGoal extends Goal {
     private final AoeUnitEntity unit;
@@ -20,7 +20,7 @@ public class UnitMoveGoal extends Goal {
     private int total;
     private double bestD;
     private int noProgress;
-    private double legD = Double.MAX_VALUE;        // tàu: khoảng cách tới đích lúc bắt đầu chặng hiện tại
+    private double legD = Double.MAX_VALUE;        // ship: distance to destination at the start of this leg
 
     public UnitMoveGoal(AoeUnitEntity unit, double speed) {
         this.unit = unit;
@@ -40,29 +40,29 @@ public class UnitMoveGoal extends Goal {
         BlockPos r = unit.getRally();
         if (r == null) return;
         double d = unit.distanceToSqr(r.getX() + 0.5, r.getY(), r.getZ() + 0.5);
-        if (unit.isAirUnit()) {                              // v605: không quân lơ lửng trên cao nên chỉ tính khoảng cách ngang
+        if (unit.isAirUnit()) {                              // v605: air hovers high so only horizontal distance counts
             double ax = unit.getX() - (r.getX() + 0.5), az = unit.getZ() - (r.getZ() + 0.5);
             d = ax * ax + az * az;
         }
-        if (unit.isShip()) {                                 // v414: tàu chỉ tính khoảng cách ngang (điểm bấm là đáy nước / trên bờ)
+        if (unit.isShip()) {                                 // v414: ships only use horizontal distance (the click point is the sea bed / shore)
             double hx = unit.getX() - (r.getX() + 0.5), hz = unit.getZ() - (r.getZ() + 0.5);
             d = hx * hx + hz * hz;
             if (unit.getNavigation().isDone() && r.equals(pathFor) && sinceRepath > 4) {
-                if (Math.sqrt(legD) - Math.sqrt(d) > 3.0D) pathFor = null;                     // chặng vừa rồi có tiến gần đích (đường dài tính từng chặng): tính chặng tiếp
-                else {                                                                         // không tiến thêm được: đã ở ô nước gần đích nhất, dừng
+                if (Math.sqrt(legD) - Math.sqrt(d) > 3.0D) pathFor = null;                     // the last leg got closer (long routes go in legs): next leg
+                else {                                                                         // no more progress: at the water cell nearest the destination, stop
                     unit.setCommand(UnitCommand.IDLE);
                     return;
                 }
             }
         }
-        if (d < 4.0D || ++total > (unit.isShip() ? 3600 : 1200)) {                    // tới nơi (hoặc quá 1 phút): đứng giữ vị trí
+        if (d < 4.0D || ++total > (unit.isShip() ? 3600 : 1200)) {                    // arrived (or over 1 min): hold position
             unit.setCommand(UnitCommand.IDLE);
             unit.getNavigation().stop();
             return;
         }
         if (d < bestD - 0.25D) { bestD = d; noProgress = 0; } else noProgress++;
         var nav = unit.getNavigation();
-        if (noProgress > 160 && !unit.isAirUnit() && !unit.isShip() && unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v686: kẹt lâu (vd Mounted Catapult ở bãi vàng): nhấc sang ô đứng được cách 3 block về phía đích
+        if (noProgress > 160 && !unit.isAirUnit() && !unit.isShip() && unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v686: stuck long (e.g. Mounted Catapult at a gold deposit): hop to a standable cell 3 blocks toward the destination
             double ex = r.getX() + 0.5 - unit.getX(), ez = r.getZ() + 0.5 - unit.getZ(), el = Math.max(0.01D, Math.sqrt(ex * ex + ez * ez));
             BlockPos p = com.aoe2mod.building.BuildingExits.standNear(sl, (int) Math.floor(unit.getX() + ex / el * 3.0D), (int) Math.floor(unit.getZ() + ez / el * 3.0D), unit.getBlockY());
             if (p != null) unit.teleportTo(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D);
@@ -72,7 +72,7 @@ public class UnitMoveGoal extends Goal {
         sinceRepath++;
         boolean need = !r.equals(pathFor) || (nav.isDone() && sinceRepath > 5) || noProgress > 40;
         if (!need) return;
-        if (d < 9.0D && nav.isDone() && pathFor != null && r.equals(pathFor)) {   // sát đích mà đường hết (ô đích bị đồng đội chiếm): dừng luôn
+        if (d < 9.0D && nav.isDone() && pathFor != null && r.equals(pathFor)) {   // next to the destination with no path left (cell taken by an ally): just stop
             unit.setCommand(UnitCommand.IDLE);
             return;
         }

@@ -2,7 +2,7 @@ package com.aoe2weapons.item;
 
 import net.minecraft.world.item.BowItem;
 
-/** Cung của Archer / Cavalry Archer. Hệ số sát thương mũi tên được cộng thêm trong CombatEvents. */
+/** The bow of Archers / Cavalry Archers. Its arrow damage factor is added in CombatEvents. */
 public class ArcherBowItem extends BowItem implements RangedBoost {
     private final double damageMultiplier;
 

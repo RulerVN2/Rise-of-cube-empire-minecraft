@@ -11,13 +11,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Bonus đồng đội (như AoE2): bonus của civ X có hiệu lực cho CHÍNH người chơi civ X và mọi đồng minh thật sự của họ
- * (đội trong phòng chờ = hai bên cùng đặt ALLY, xem DiplomacyData.allied). Chỉ chạy phía server.
+ * Team bonus (like AoE2): civ X's bonus applies to the civ X player THEMSELF and all their true allies
+ * (lobby team = both sides set ALLY, see DiplomacyData.allied). Server side only.
  * <ul>
- *   <li>Britons: Archery Range nhanh hơn 20%. Byzantines: Monastery nhanh hơn 20%. Celts: Siege Workshop nhanh hơn 20%. Goths: Barracks nhanh hơn 20%.</li>
- *   <li>Chinese: ruộng +10% thức ăn (thợ làm ruộng làm nhanh hơn 10%).</li>
+ *   <li>Britons: Archery Range 20% faster. Byzantines: Monastery 20% faster. Celts: Siege Workshop 20% faster. Goths: Barracks 20% faster.</li>
+ *   <li>Chinese: farms +10% food (farmers work 10% faster).</li>
  * </ul>
- * Civ của người đang offline lấy từ bộ nhớ đệm (cập nhật mỗi lần họ chọn civ / đăng nhập / được tra cứu lúc online).
+ * Civs of offline players come from a cache (updated when they choose a civ / log in / are looked up while online).
  */
 public final class TeamBonus {
     private static final Map<UUID, String> LAST = new HashMap<>();
@@ -35,12 +35,12 @@ public final class TeamBonus {
             Civ c = CivData.getCiv(p);
             if (c != null) { LAST.put(id, c.id); return c.id; }
         }
-        com.aoe2mod.game.ai.AiPlayers.Entry ai = com.aoe2mod.game.ai.AiPlayers.entry(server, id);      // người chơi máy
+        com.aoe2mod.game.ai.AiPlayers.Entry ai = com.aoe2mod.game.ai.AiPlayers.entry(server, id);      // AI player
         if (ai != null && !ai.civ.isEmpty()) return ai.civ;
         return LAST.get(id);
     }
 
-    /** `player` đang hưởng bonus đồng đội của civ `civId` (chính mình là civ đó, hoặc có đồng minh là civ đó). */
+    /** `player` currently has civ `civId`'s team bonus (being that civ, or having an ally of that civ). */
     public static boolean has(MinecraftServer server, @Nullable UUID player, String civId) {
         if (player == null) return false;
         if (civId.equals(civOf(server, player))) return true;
@@ -49,7 +49,7 @@ public final class TeamBonus {
         return false;
     }
 
-    /** Civ có bonus đồng đội "toà này huấn luyện nhanh hơn 20%" cho loại công trình `kind`; null nếu không có. */
+    /** Civ with the team bonus "this building trains 20% faster" for building type `kind`; null if none. */
     @Nullable
     public static String fasterBuildingCiv(AreaKind kind) {
         return switch (kind) {

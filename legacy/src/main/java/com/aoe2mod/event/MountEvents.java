@@ -11,12 +11,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Kỵ binh (v125): người và ngựa là MỘT đơn vị. Ngựa chết thì người chết, người chết thì ngựa chết (vanilla chỉ chết một bên).
- * Ngựa của kỵ binh không rớt yên / giáp ngựa.
+ * Cavalry (v125): rider and horse are ONE unit. Horse dies, rider dies; rider dies, horse dies (vanilla only kills one).
+ * Cavalry horses drop no saddle / horse armour.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class MountEvents {
-    private static boolean busy;                    // chặn đệ quy: kill người -> sự kiện -> kill ngựa -> sự kiện -> ...
+    private static boolean busy;                    // block recursion: kill rider -> event -> kill horse -> event -> ...
 
     private MountEvents() {}
 
@@ -41,10 +41,10 @@ public final class MountEvents {
         if (event.getEntity() instanceof AbstractHorse horse && horse.getPersistentData().getBoolean(AoeUnitEntity.MOUNT_TAG)) event.setCanceled(true);
         var e = event.getEntity();
         if ((e instanceof net.minecraft.world.entity.animal.Animal || e instanceof com.aoe2mod.entity.WildGameEntity)
-                && !e.level().isClientSide && com.aoe2mod.play.PlayStyleData.current(e.level()) == com.aoe2mod.play.PlayStyle.RTS) event.setCanceled(true);   // v493: RTS: thú chết không rơi đồ (thịt do dân nhận trực tiếp)
+                && !e.level().isClientSide && com.aoe2mod.play.PlayStyleData.current(e.level()) == com.aoe2mod.play.PlayStyle.RTS) event.setCanceled(true);   // v493: RTS: animals drop no items (villagers get meat directly)
     }
 
-    /** v493: RTS: không có kinh nghiệm rơi từ thú. */
+    /** v493: RTS: no experience from animals. */
     @SubscribeEvent
     public static void onXp(net.minecraftforge.event.entity.living.LivingExperienceDropEvent event) {
         var e = event.getEntity();
@@ -52,7 +52,7 @@ public final class MountEvents {
                 && !e.level().isClientSide && com.aoe2mod.play.PlayStyleData.current(e.level()) == com.aoe2mod.play.PlayStyle.RTS) event.setCanceled(true);
     }
 
-    /** v493: cừu / thú không đứng được lên bí ngô, dưa hấu, lá cây (như lính và dân). */
+    /** v493: sheep / animals can't stand on pumpkins, melons, leaves (like soldiers and villagers). */
     @SubscribeEvent
     public static void onAnimalTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob m && !m.level().isClientSide

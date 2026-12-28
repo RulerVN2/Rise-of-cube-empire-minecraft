@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Giá chợ trôi dần về 100 và đồng bộ giá/phí cho từng người chơi khi đổi. */
+/** Market prices drift back to 100 and prices/fees sync to each player on change. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class MarketEvents {
     private static final Map<UUID, int[]> LAST = new HashMap<>();

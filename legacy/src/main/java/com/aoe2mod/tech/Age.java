@@ -1,6 +1,6 @@
 package com.aoe2mod.tech;
 
-/** Bốn Age của AoE2. Khóa lang: age.aoe2.<key>. */
+/** AoE2's four Ages. Lang key: age.aoe2.<key>. */
 public enum Age {
     DARK("dark"), FEUDAL("feudal"), CASTLE("castle"), IMPERIAL("imperial");
 
@@ -18,7 +18,7 @@ public enum Age {
         return null;
     }
 
-    /** v710: tên Age theo từng phe (khóa age.aoe2.<civ>.<key>); phe chưa có tên riêng dùng tên chung age.aoe2.<key>. */
+    /** v710: per-faction Age names (key age.aoe2.<civ>.<key>); factions without their own use the shared age.aoe2.<key>. */
     public static net.minecraft.network.chat.Component nameFor(String civ, int ordinal) {
         String key = byOrdinal(ordinal).key;
         String specific = "age.aoe2." + civ + "." + key;

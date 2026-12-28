@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * v576: Ram của Nomad vẽ bằng model và texture Ravager vanilla (thay cho xe ram gỗ cũ). Model dùng lại phần đã nướng của
- * ModelLayers.RAVAGER; tư thế chân và đầu chép từ RavagerModel vanilla (RavagerModel chỉ nhận thực thể Ravager nên không dùng thẳng được).
+ * v576: the Nomad Ram drawn with the vanilla Ravager model and texture (replaces the old wooden ram). The model reuses the baked part of
+ * ModelLayers.RAVAGER; leg and head poses copied from vanilla RavagerModel (it only takes Ravager entities so can't be used directly).
  */
 public class RavagerRamRenderer extends MobRenderer<AoeUnitEntity, RavagerRamRenderer.RamModel> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("minecraft", "textures/entity/illager/ravager.png");
@@ -27,9 +27,9 @@ public class RavagerRamRenderer extends MobRenderer<AoeUnitEntity, RavagerRamRen
 
     @Override
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
-        float s = RtsCamera.active ? 1.2F : 1.0F;   // trong chế độ RTS phóng nhẹ như lính khác
+        float s = RtsCamera.active ? 1.2F : 1.0F;   // in RTS mode slightly scaled like other soldiers
         pose.scale(s, s, s);
-        if (e.isSiegeLocked()) pose.translate(0.0F, -e.siegeSink(partialTick) / s, 0.0F);      // v910: Siege Mode: chìm xuống đất
+        if (e.isSiegeLocked()) pose.translate(0.0F, -e.siegeSink(partialTick) / s, 0.0F);      // v910: Siege Mode: sinks into the ground
     }
 
     public static class RamModel extends EntityModel<AoeUnitEntity> {
@@ -55,7 +55,7 @@ public class RavagerRamRenderer extends MobRenderer<AoeUnitEntity, RavagerRamRen
             leftHind.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * f;
             rightFront.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * f;
             leftFront.xRot = Mth.cos(limbSwing * 0.6662F) * f;
-            mouth.xRot = e.swinging || e.siegeTransitioning() ? 0.6F : 0.0F;   // há miệng khi đang húc
+            mouth.xRot = e.swinging || e.siegeTransitioning() ? 0.6F : 0.0F;   // mouth open while ramming
         }
 
         @Override

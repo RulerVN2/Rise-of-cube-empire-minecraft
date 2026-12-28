@@ -8,16 +8,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Bản vẽ mới của Human / Nomad (GPT): id đơn vị hiện tại (tạm) + phe -> tên bản vẽ và khung mob gốc.
+ * New Human / Nomad art (GPT): current (temporary) unit id + faction -> art name and base mob frame.
  * ILLAGER: skin theo UV Pillager / Vindicator / Evoker (Nomad). VILLAGER: skin theo UV Villager (Human, Slave).
- * Skin nằm ở textures/entity/unit/art/<tên>_skin.png. Đơn vị chưa có bản vẽ dùng skin cũ.
+ * Skins at textures/entity/unit/art/<name>_skin.png. Units without new art use the old skin.
  */
 public final class UnitArt {
     private UnitArt() {}
 
     public enum Frame { ILLAGER, VILLAGER, GOLEM, SKELETON, WITCH, PIGLIN }
 
-    /** overlay: lớp nghề vẽ chồng lên skin (texture vanilla của Villager), hoặc null. */
+    /** overlay: profession layer drawn over the skin (the Villager's vanilla texture), or null. */
     public record Art(String name, Frame frame, ResourceLocation skin, ResourceLocation overlay) {
         public Art(String name, Frame frame, ResourceLocation skin) { this(name, frame, skin, null); }
     }
@@ -35,7 +35,7 @@ public final class UnitArt {
         return new Art("vanilla_" + mob, Frame.ILLAGER, new ResourceLocation("minecraft", "textures/entity/illager/" + mob + ".png"));
     }
 
-    /** v580: skin Illager Invasion (MIT) theo UV Illager chuẩn, xem CREDITS.md. */
+    /** v580: Illager Invasion skins (MIT) on the standard Illager UV, see CREDITS.md. */
     private static Art invasion(String name) {
         return new Art("ii_" + name, Frame.ILLAGER, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/ii_" + name + ".png"));
     }
@@ -43,7 +43,7 @@ public final class UnitArt {
     private static final Map<String, Art> HUMAN = new HashMap<>();
     private static final Map<String, Art> NOMAD = new HashMap<>();
     private static final Map<String, Art> HORDE = new HashMap<>();
-    private static final Map<String, Art> VAN_HORDE = new HashMap<>();   // v582: The Horde dùng texture vanilla (như Reign of Nether)
+    private static final Map<String, Art> VAN_HORDE = new HashMap<>();   // v582: The Horde uses vanilla textures (like Reign of Nether)
 
     private static Art art(String name, Frame f) {
         return new Art(name, f, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + name + "_skin.png"));
@@ -58,7 +58,7 @@ public final class UnitArt {
         HUMAN.put("rocket_soldier", art("rocket_soldier", Frame.VILLAGER));
         HUMAN.put("monk", art("field_medic", Frame.VILLAGER));
         HUMAN.put("iron_golem", art("iron_golem", Frame.GOLEM));
-        HORDE.put("witch", art("witch", Frame.VILLAGER));                 // Witch: atlas thân Villager 64x64
+        HORDE.put("witch", art("witch", Frame.VILLAGER));                 // Witch: 64x64 Villager body atlas
         Art axe = art("axeman", Frame.ILLAGER);
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD.put(u, axe);
         NOMAD.put("evoker", art("evoker", Frame.ILLAGER));
@@ -68,12 +68,12 @@ public final class UnitArt {
         NOMAD.put("raider", art("raider", Frame.ILLAGER));
         NOMAD.put("nordic_troops", art("nordic_troops", Frame.ILLAGER));      // v907: skin from the Nordic Pillager Blockbench model (Pillager UV)
         NOMAD.put("monk", art("evoker", Frame.ILLAGER));
-        // Thử nghiệm: texture vanilla (ClientConfig.VANILLA_UNIT_TRIAL)
+        // Trial: vanilla textures (ClientConfig.VANILLA_UNIT_TRIAL)
         VAN_HUMAN.put("swordman", villager("weaponsmith"));
         VAN_HUMAN.put("field_medic", villager("cleric"));
         VAN_NOMAD.put("axeman", illager("vindicator"));
         VAN_NOMAD.put("pillager", illager("pillager"));
-        // v574: mọi lính Human / Nomad có khung vanilla tương ứng đều dùng texture vanilla
+        // v574: every Human / Nomad soldier with a matching vanilla frame uses the vanilla texture
         VAN_HUMAN.put("militia", villager("mason"));
         VAN_HUMAN.put("man_at_arms", villager("weaponsmith"));
         VAN_HUMAN.put("long_swordsman", villager("armorer"));
@@ -91,21 +91,21 @@ public final class UnitArt {
         VAN_HORDE.put("witch", new Art("vanilla_witch", Frame.WITCH, new ResourceLocation("minecraft", "textures/entity/witch.png")));
     }
 
-    /** Khung mob nào dựng thành công (nếu ghép khung lỗi thì tắt bản vẽ mới của khung đó, quay về skin cũ thay vì sập game). */
+    /** Which mob frames were built successfully (if assembly fails turn off that frame's new art and fall back to the old skin instead of crashing). */
     public static volatile boolean illagerOk, villagerOk, golemOk, skeletonOk, witchOk, piglinOk;
 
     public static boolean frameOk(Frame f) { return f == Frame.ILLAGER ? illagerOk : f == Frame.GOLEM ? golemOk : f == Frame.SKELETON ? skeletonOk : f == Frame.WITCH ? witchOk : f == Frame.PIGLIN ? piglinOk : villagerOk; }
 
-    /** Bản vẽ mới của lính này, hoặc null nếu dùng skin cũ (phe chưa rõ / chưa có bản vẽ / khung chưa dựng được). */
+    /** This soldier's new art, or null to use the old skin (faction unknown / no art / frame not built). */
     public static Art of(AoeUnitEntity e) {
         String civ = e.getCivId();
         Art a = null;
         if (com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get())
             a = "human".equals(civ) ? VAN_HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? VAN_NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? VAN_HORDE.get(e.getUnit().id) : null;
         if (a == null) a = "human".equals(civ) ? HUMAN.get(e.getUnit().id) : "nomad".equals(civ) ? NOMAD.get(e.getUnit().id) : "horde".equals(civ) ? HORDE.get(e.getUnit().id) : null;
-        if (a == null) a = fallback(e.getUnit().id);   // v586: quân sinh ra khi civ của chủ khác phe (cheat spawnall, quân thu phục) vẫn dùng bản vẽ của phe đúng
-        if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch luôn mặc áo phù thủy
-        if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch luôn là Witch vanilla như Reign of Nether (texture, khung, tay khoanh)
+        if (a == null) a = fallback(e.getUnit().id);   // v586: troops spawned when the owner's civ differs (cheat spawnall, tamed troops) still use the right faction's art
+        if (a == null && "witch".equals(e.getUnit().id)) a = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VAN_HORDE.get("witch") : art("witch", Frame.VILLAGER);   // Witch always wears the witch robe
+        if ("witch".equals(e.getUnit().id)) a = VAN_HORDE.get("witch");         // v608: Witch is always the vanilla Witch like Reign of Nether (texture, frame, crossed arms)
         if ("wither_skeleton".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v618
         if ("witherborn".equals(e.getUnit().id)) a = new Art("vanilla_wither_skeleton", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/wither_skeleton.png"));   // v815 RoN Witherborn
         if ("stray".equals(e.getUnit().id)) a = new Art("vanilla_stray", Frame.SKELETON, new ResourceLocation("minecraft", "textures/entity/skeleton/stray.png"));   // v632
@@ -119,7 +119,7 @@ public final class UnitArt {
 
     private static final Map<String, Art> KNIGHT_SKIN = new HashMap<>();
 
-    /** v615: Swordman và Knight của Villager mặc giáp Villager Knight (Annoying Villagers, GPL-3.0) theo màu đội: xanh dương / đỏ / xanh lá / tím; màu khác giữ skin cũ. */
+    /** v615: the Villager Swordman and Knight wear Villager Knight armour (Annoying Villagers, GPL-3.0) by team colour: blue / red / green / purple; other colours keep the old skin. */
     private static Art knightSkin(AoeUnitEntity e, String civ, Art cur) {
         if (!"human".equals(civ)) return cur;
         String id = e.getUnit().id;
@@ -133,9 +133,9 @@ public final class UnitArt {
         return KNIGHT_SKIN.computeIfAbsent(c, k -> new Art("vk_" + k, Frame.VILLAGER, new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/vk_" + k + ".png")));
     }
 
-    /** Husk / Zombie Brute: khung Zombie giữ nguyên, chỉ đổi sang texture vanilla; null nếu không áp dụng. */
+    /** Husk / Zombie Brute: keep the Zombie frame, only switch to the vanilla texture; null if not applicable. */
     public static ResourceLocation vanillaZombieSkin(AoeUnitEntity e) {
-        if (!com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;   // v588: theo id lính, không phụ thuộc civ của chủ
+        if (!com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;   // v588: by soldier id, not the owner's civ
         return switch (e.getUnit().id) {
             case "zombie" -> new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
             case "husk" -> new ResourceLocation("minecraft", "textures/entity/zombie/husk.png");
@@ -145,7 +145,7 @@ public final class UnitArt {
         };
     }
 
-    /** Tìm bản vẽ theo id lính khi civ hiện tại không có: thử Nomad, Horde rồi Human (trong mỗi phe ưu tiên bản vanilla). */
+    /** Find art by soldier id when the current civ has none: try Nomad, Horde then Human (within a faction prefer vanilla). */
     private static Art fallback(String id) {
         boolean van = com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get();
         for (Map<String, Art> m : van ? java.util.List.of(VAN_NOMAD, VAN_HORDE, VAN_HUMAN, NOMAD, HORDE, HUMAN) : java.util.List.of(NOMAD, HORDE, HUMAN)) {
@@ -155,22 +155,22 @@ public final class UnitArt {
         return null;
     }
 
-    /** Skin dân làng theo phe: Worker (Human) hoặc Slave (Nomad); null nếu phe chưa rõ. */
+    /** Villager skin by faction: Worker (Human) or Slave (Nomad); null if unknown. */
     public static ResourceLocation villagerSkin(String civ) {
         if (!villagerOk) return null;
-        if ("human".equals(civ)) return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VANILLA_VILLAGER      // v592: Peasant = Villager vanilla như RoN
+        if ("human".equals(civ)) return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? VANILLA_VILLAGER      // v592: Peasant = vanilla Villager like RoN
                 : art("worker", Frame.VILLAGER).skin();
-        if ("nomad".equals(civ)) return new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/slave_wild_pillager.png"); // v924: Wild Pillager (@octopuslab, CC BY) — trước đó v593 Pillager lumberjack (CC BY 4.0)
+        if ("nomad".equals(civ)) return new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/slave_wild_pillager.png"); // v924: Wild Pillager (@octopuslab, CC BY); before that v593 Pillager lumberjack (CC BY 4.0)
         return null;
     }
 
-    /** v595: Zombie Worker (Horde) = khung + skin Zombie Villager vanilla; null nếu không phải Horde hoặc tắt chế độ vanilla. */
+    /** v595: Zombie Worker (Horde) = vanilla Zombie Villager frame + skin; null if not Horde or vanilla mode off. */
     public static ResourceLocation zombieVillagerSkin(String civ) {
         if (!"horde".equals(civ) || !com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get()) return null;
         return new ResourceLocation("minecraft", "textures/entity/zombie_villager/zombie_villager.png");
     }
 
-    /** The Horde: Zombie Worker vẽ bằng khung Zombie với skin riêng; null nếu không phải Horde. */
+    /** The Horde: Zombie Worker drawn with the Zombie frame and own skin; null if not Horde. */
     public static ResourceLocation zombieWorkerSkin(String civ) {
         if (!"horde".equals(civ)) return null;
         return com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png")

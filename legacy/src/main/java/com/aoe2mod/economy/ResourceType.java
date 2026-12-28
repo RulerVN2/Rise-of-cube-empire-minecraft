@@ -2,11 +2,11 @@ package com.aoe2mod.economy;
 
 import java.util.Locale;
 
-/** Bốn tài nguyên của AoE2. */
+/** The four AoE2 resources. */
 public enum ResourceType {
     FOOD, WOOD, GOLD, STONE;
 
-    /** v569: mod chỉ còn Wood và Gold. Thu hoạch Food (ruộng, berry, săn, câu) và Stone được tính thành Wood, như bí ngô / dưa từ v548. */
+    /** v569: the mod only has Wood and Gold. Food (farms, berries, hunting, fishing) and Stone harvests count as Wood, like pumpkins / melons since v548. */
     public ResourceType credited() { return this == FOOD || this == STONE ? WOOD : this; }
 
     public String key() { return name().toLowerCase(Locale.ROOT); }

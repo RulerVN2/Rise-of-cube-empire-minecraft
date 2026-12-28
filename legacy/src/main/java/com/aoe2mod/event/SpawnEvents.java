@@ -10,10 +10,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Tùy chọn bỏ quái vanilla (config disableVanillaMonsters). */
+/** Option to remove vanilla monsters (config disableVanillaMonsters). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class SpawnEvents {
-    /** Không để thú hoang / gia súc vanilla tự sinh quanh khu xuất phát (cừu khởi đầu do MapEvents tự đặt). */
+    /** Don't let wild / vanilla livestock spawn around starting areas (starting sheep are placed by MapEvents). */
     private static boolean nearStart(MobSpawnEvent.FinalizeSpawn event) {
         var level = event.getLevel().getLevel();
         if (!(level.getChunkSource().getGenerator() instanceof com.aoe2mod.world.ArabiaChunkGenerator gen)) return false;

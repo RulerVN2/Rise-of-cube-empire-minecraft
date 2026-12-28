@@ -40,23 +40,23 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Chân dung đầu - vai của đơn vị, vẽ bằng chính renderer entity (đúng skin, khung, lớp trang bị, băng màu đội) vào một
- * RenderTarget 128x128 nền trong, rồi thu về ô 32x32 của bảng thông tin. Cách dựng theo InventoryScreen.renderEntityInInventory.
+ * A unit's head-and-shoulders portrait, drawn with the entity renderer itself (correct skin, frame, equipment layers, team bands) into a
+ * transparent 128x128 RenderTarget, then scaled into the 32x32 cell of the info panel. Built after InventoryScreen.renderEntityInInventory.
  *
- * - Entity mẫu chỉ ở client: EntityType.create(level) nhưng KHÔNG addFreshEntity, không tick, không gửi lên server.
- * - Trang bị / phe / chủ / màu đội: chép SynchedEntityData + ô trang bị + UUID của lính thật (UUID giúp TeamBandLayer tìm đúng team).
- * - Cache theo khóa (loại, phe, màu đội, trang bị, RTS); chỉ vẽ lại khi khóa đổi, xóa khi reload tài nguyên / thoát thế giới.
- * - Bản thử: mới bật cho Husk (The Horde). Zombie Worker CHƯA có trong code (dân Horde vẫn là VillagerUnit dùng chung),
- *   nên Husk là đơn vị Horde gần nhất cùng khung Zombie. Thêm đơn vị khác: thêm một dòng vào PROFILES.
+ * - Client-only sample entity: EntityType.create(level) but NOT addFreshEntity, no ticking, not sent to the server.
+ * - Equipment / faction / owner / team colour: copy SynchedEntityData + equipment slots + UUID from the real soldier (the UUID lets TeamBandLayer find the right team).
+ * - Cached by key (type, faction, team colour, equipment, RTS); redrawn only when the key changes, cleared on resource reload / world exit.
+ * - Trial: only enabled for the Husk (The Horde). Zombie Worker is NOT in the code yet (Horde villagers are still the shared VillagerUnit),
+ *   so the Husk is the nearest Horde unit with the Zombie frame. To add units: add a line to PROFILES.
  */
 public final class UnitPortrait {
     private UnitPortrait() {}
 
-    /** Khung hình của từng loại lính. zoom: pixel / block trên ảnh 128; focusY: độ cao (block, từ chân) đặt vào giữa ảnh;
-     *  yaw: góc nghiêng thân (độ, 0 = nhìn thẳng); pitch: cúi camera (độ, dương = nhìn từ trên xuống). */
+    /** Frame of each soldier type. zoom: pixels / block in the 128 image; focusY: height (blocks, from feet) placed at the image centre;
+     *  yaw: body tilt (degrees, 0 = facing front); pitch: camera tilt (degrees, positive = looking down). */
     public record Profile(float zoom, float focusY, float yaw, float pitch) {}
 
-    /** === CHỈNH Ở ĐÂY: góc camera, zoom và độ cao khung cho từng loại mob. === */
+    /** === ADJUST HERE: camera angle, zoom and frame height per mob type. === */
     public static final Map<String, Profile> PROFILES = new HashMap<>();
     static {
         PROFILES.put("zombie", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
@@ -64,8 +64,8 @@ public final class UnitPortrait {
         PROFILES.put("drowned", new Profile(135.0F, 1.58F, 25.0F, 8.0F));
     }
 
-    private static final int RES = 128;              // độ phân giải ảnh dựng
-    private static final int MAX_CACHE = 24;         // số ảnh giữ lại (LRU), ảnh bị đẩy ra được giải phóng GPU ngay
+    private static final int RES = 128;              // render resolution
+    private static final int MAX_CACHE = 24;         // number of images kept (LRU), evicted ones free GPU memory at once
 
     private static final Map<String, RenderTarget> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
         @Override
@@ -77,17 +77,17 @@ public final class UnitPortrait {
     };
     private static final Map<EntityType<?>, LivingEntity> SAMPLES = new HashMap<>();
     private static Level samplesLevel;
-    private static boolean failed;                   // lỗi dựng một lần thì tắt hẳn, quay về icon cũ (không spam log / không làm hỏng khung hình)
+    private static boolean failed;                   // if rendering fails once it is turned off, back to the old icon (no log spam / no broken frames)
 
-    /** Vẽ chân dung vào ô size x size tại (x, y). false = không vẽ (đơn vị chưa bật / level chưa sẵn / lỗi): dùng icon dự phòng. */
+    /** Draw the portrait into a size x size cell at (x, y). false = not drawn (unit not enabled / level not ready / error): use the fallback icon. */
     public static boolean draw(GuiGraphics g, LivingEntity real, int x, int y, int size) {
         if (failed || !RenderSystem.isOnRenderThread()) return false;
-        String uid;                                                                      // v726: dân làng cũng có chân dung
+        String uid;                                                                      // v726: villagers have portraits too
         if (real instanceof AoeUnitEntity a) uid = a.getUnit().id;
         else if (real instanceof com.aoe2mod.entity.VillagerUnit) uid = "villager";
         else return false;
         Profile prof = PROFILES.get(uid);
-        if (prof == null) prof = autoProfile(real);                                         // v709: mọi đơn vị đều có chân dung, khung tính theo kích thước
+        if (prof == null) prof = autoProfile(real);                                         // v709: every unit has a portrait, frame computed by size
         Minecraft mc = Minecraft.getInstance();
         if (prof == null || mc.level == null || real.level() != mc.level) return false;
         try {
@@ -110,11 +110,11 @@ public final class UnitPortrait {
         }
     }
 
-    // ===== v709: đầu quay ngẫu nhiên (cách RoN: cứ vài giây chọn hướng nhìn mới rồi xoay dần sang đó) =====
+    // ===== v709: head turns randomly (RoN's way: every few seconds pick a new look direction and turn toward it) =====
     private static int DIAG_ID = Integer.MIN_VALUE;
-    /** v724: đang vẽ chân dung: các handler RenderLivingEvent (sương mù, khoảng cách vẽ, thanh máu) bỏ qua thực thể mẫu. */
+    /** v724: drawing a portrait: RenderLivingEvent handlers (fog, draw distance, health bars) skip the sample entity. */
     public static volatile boolean drawing;
-    private static float headYaw, headPitch;                    // góc đầu áp vào lần vẽ hiện tại
+    private static float headYaw, headPitch;                    // head angle applied to the current draw
     private static float lookX, lookY, tgtX, tgtY;
     private static int animId = Integer.MIN_VALUE;
     private static long nextChange, lastNano;
@@ -136,10 +136,10 @@ public final class UnitPortrait {
         lookY += (tgtY - lookY) * Math.min(1F, 3F * dt);
     }
 
-    /** Khung tự tính cho đơn vị chưa có trong PROFILES: đầu - vai theo chiều cao, giới hạn theo bề ngang. */
+    /** Auto frame for units not in PROFILES: head and shoulders by height, limited by width. */
     /**
-     * v726: khung kiểu RoN (PortraitRendererUnit): lấy tâm theo độ cao MẮT của đơn vị, không theo giữa hitbox,
-     * nên thú bốn chân (Llama, Hoglin, Ravager...) cũng thấy mặt. Vùng nhìn theo chiều cao (người ~1,2 block, to hơn thì rộng hơn).
+     * v726: RoN-style frame (PortraitRendererUnit): centre on the unit's EYE height, not the hitbox middle,
+     * so four-legged beasts (Llama, Hoglin, Ravager...) show their face too. View area by height (humans ~1.2 blocks, bigger is wider).
      */
     private static Profile autoProfile(LivingEntity e) {
         float h = Math.max(0.5F, e.getBbHeight());
@@ -148,33 +148,33 @@ public final class UnitPortrait {
         return new Profile(RES / view, eye - view * 0.08F, 25.0F, 8.0F);
     }
 
-    /** Khóa cache: loại lính + phe + màu đội + từng ô trang bị + chế độ RTS (renderer phóng 1,2 lần khi RTS). */
+    /** Cache key: unit type + faction + team colour + each equipment slot + RTS mode (the renderer scales 1.2 in RTS). */
     static String key(AoeUnitEntity u) {
         StringBuilder sb = new StringBuilder(u.getUnit().id).append('|').append(u.getCivId()).append('|').append(TeamBandLayer.teamRgb(u))
                 .append('|').append(RtsCamera.active);
         for (EquipmentSlot s : EquipmentSlot.values()) {
             var st = u.getItemBySlot(s);
             sb.append('|').append(st.isEmpty() ? "-" : ForgeRegistries.ITEMS.getKey(st.getItem()));
-            if (st.hasTag()) sb.append('#').append(st.getTag().hashCode());   // màu nhuộm giáp nằm trong NBT
+            if (st.hasTag()) sb.append('#').append(st.getTag().hashCode());   // armour dye colour is in NBT
         }
         return sb.toString();
     }
 
-    /** Entity mẫu (một cái cho mỗi loại, dùng lại), chép trạng thái hiển thị của lính thật và đặt tư thế đứng yên. */
+    /** Sample entity (one per type, reused), copies the real soldier's visible state and is set to stand still. */
     private static LivingEntity sample(LivingEntity real, Level level) {
         if (samplesLevel != level) { SAMPLES.clear(); samplesLevel = level; }
         LivingEntity s = SAMPLES.get(real.getType());
         if (s == null) {
-            Entity made = real.getType().create(level);   // KHÔNG thêm vào thế giới
+            Entity made = real.getType().create(level);   // NOT added to the world
             if (!(made instanceof LivingEntity le)) return null;
             s = le;
             SAMPLES.put(real.getType(), s);
         }
         var values = real.getEntityData().getNonDefaultValues();
-        if (values != null) s.getEntityData().assignValues(values);     // phe, chủ, cờ... qua đúng logic đồng bộ của mod
-        s.setUUID(real.getUUID());                                       // team (màu đội) tra theo tên scoreboard = UUID
+        if (values != null) s.getEntityData().assignValues(values);     // faction, owner, flags... through the mod's own sync logic
+        s.setUUID(real.getUUID());                                       // team (team colour) looked up by scoreboard name = UUID
         for (EquipmentSlot slot : EquipmentSlot.values()) s.setItemSlot(slot, real.getItemBySlot(slot).copy());
-        // tư thế cố định: không đi, không đánh, không bị thương, không tên nổi
+        // fixed pose: not walking, attacking or hurt, no floating name
         s.setPose(Pose.STANDING);
         s.setSprinting(false);
         s.setShiftKeyDown(false);
@@ -197,9 +197,9 @@ public final class UnitPortrait {
         VertexSorting oldSort = RenderSystem.getVertexSorting();
         PoseStack mv = RenderSystem.getModelViewStack();
         EntityRenderDispatcher d = mc.getEntityRenderDispatcher();
-        float k = RtsCamera.active ? 1.2F : 1.0F;          // AoeUnitRenderer.scale phóng 1,2 khi RTS: bù để khung không đổi
+        float k = RtsCamera.active ? 1.2F : 1.0F;          // AoeUnitRenderer.scale enlarges 1.2 in RTS: compensate so the frame is unchanged
         float s = p.zoom() / k;
-        // thân quay về phía camera (giống InventoryScreen: 180 = nhìn thẳng), đầu theo thân, không cúi
+        // body faces the camera (like InventoryScreen: 180 = straight on), head follows the body, no pitch
         e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
         e.yHeadRot = e.yHeadRotO = e.yBodyRot + headYaw;
         e.setYRot(e.yBodyRot);
@@ -210,7 +210,7 @@ public final class UnitPortrait {
         try {
             target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             target.clear(Minecraft.ON_OSX);
-            target.bindWrite(true);                           // đặt viewport 128x128
+            target.bindWrite(true);                           // set viewport 128x128
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, target.width, target.height, 0.0F, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
             mv.setIdentity();
             mv.translate(0.0F, 0.0F, -11000.0F);
@@ -218,7 +218,7 @@ public final class UnitPortrait {
             RenderSystem.enableDepthTest();
             Lighting.setupForEntityInInventory();
             PoseStack pose = new PoseStack();
-            pose.translate(target.width / 2.0F, target.height / 2.0F + p.focusY() * p.zoom(), 50.0F);   // chân đặt dưới tâm để điểm focusY nằm giữa ảnh
+            pose.translate(target.width / 2.0F, target.height / 2.0F + p.focusY() * p.zoom(), 50.0F);   // feet placed below centre so focusY lands mid image
             pose.mulPoseMatrix(new Matrix4f().scaling(s, s, -s));
             Quaternionf rot = Axis.ZP.rotationDegrees(180.0F);
             Quaternionf cam = Axis.XP.rotationDegrees(p.pitch());
@@ -235,12 +235,12 @@ public final class UnitPortrait {
             mv.popPose();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(oldProj, oldSort);
-            Lighting.setupFor3DItems();                       // ánh sáng mặc định của GUI
-            mc.getMainRenderTarget().bindWrite(true);         // trả framebuffer + viewport cửa sổ
+            Lighting.setupFor3DItems();                       // default GUI lighting
+            mc.getMainRenderTarget().bindWrite(true);         // restore the window framebuffer + viewport
         }
     }
 
-    // ===== v727: chép sát PortraitRendererUnit + PortraitRendererModifiers của RoN =====
+    // ===== v727: closely copies RoN's PortraitRendererUnit + PortraitRendererModifiers =====
     private static final int RON_FRAME = 60, RON_SIZE = 46, RON_OFF_X = 31, RON_OFF_Y = 105;
     private static final float RON_EYE = 1.74F;
     private static int rLookX, rLookY, rLastX, rLastY, rTgtX, rTgtY, rTicks, rId = Integer.MIN_VALUE;
@@ -257,7 +257,7 @@ public final class UnitPortrait {
         while (Math.abs(rTgtY - rLookY) < 20) rTgtY = rr(-40, 40);
     }
 
-    /** RoN tickAnimation, chạy theo tick game (20/giây) dù khung hình nhanh hay chậm. */
+    /** RoN tickAnimation, runs by game tick (20/s) whether frames are fast or slow. */
     private static void ronTick(Minecraft mc, int id) {
         if (id != rId) { rId = id; ronRandomise(true); rLastTick = Long.MIN_VALUE; }
         long now = mc.level == null ? 0L : mc.level.getGameTime();
@@ -277,39 +277,39 @@ public final class UnitPortrait {
     }
 
     /**
-     * v729: độ cao mắt NHÌN THẤY. Hitbox mọi lính của mod đều cỡ người (eye 1,74), còn công thức RoN dựa vào eye của mob vanilla.
-     * Số = eye hitbox vanilla (0,85 x cao, trừ khi mob tự đặt) nhân hệ số phóng riêng của MonsterUnitRenderer so với vanilla.
+     * v729: the VISIBLE eye height. Every mod soldier's hitbox is human sized (eye 1.74), while RoN's formula relies on the vanilla mob's eye.
+     * Number = vanilla hitbox eye (0.85 x height, unless the mob sets its own) times MonsterUnitRenderer's own scale versus vanilla.
      */
     static float visualEye(String uid, LivingEntity e) {
         return switch (uid) {
-            case "ghast" -> 2.6F;                       // Ghast 4x4, eye 2,6 (renderer cùng phóng 4,5 như vanilla)
-            case "slime", "slime_small", "magma_cube" -> e instanceof AoeUnitEntity a ? 0.325F * a.slimeSize() : 0.65F;   // v733: eye 0,625 x (0,52 x cỡ)
+            case "ghast" -> 2.6F;                       // Ghast 4x4, eye 2.6 (renderer scales 4.5 like vanilla)
+            case "slime", "slime_small", "magma_cube" -> e instanceof AoeUnitEntity a ? 0.325F * a.slimeSize() : 0.65F;   // v733: eye 0.625 x (0.52 x size)
             case "spider" -> 0.65F;    // Spider
             case "cave_spider" -> 0.45F;
             case "creeper" -> 1.445F;                   // cao 1,7
             case "wolf" -> 0.68F;
             case "phantom" -> 0.175F;                   // Phantom cao 0,5, eye 0,35 x cao
             case "blaze" -> 1.53F;
-            case "hoglin" -> 1.19F * 1.15F;   // Hoglin cao 1,4; renderer mình phóng 1,15
-            case "llama" -> 1.7765F * 1.1F;             // Llama cao 1,87, eye 0,95 x cao; renderer phóng 1,1
+            case "hoglin" -> 1.19F * 1.15F;   // Hoglin 1.4 tall; our renderer scales 1.15
+            case "llama" -> 1.7765F * 1.1F;             // Llama 1.87 tall, eye 0.95 x height; renderer scales 1.1
             case "camel_rider" -> 2.275F;               // Camel cao 2,375
             case "iron_golem" -> 2.295F;                // cao 2,7
-            case "bonecrack_crawler" -> 0.7F;           // v834: thân thấp (hitbox cao 1,4 nhưng mô hình chỉ ~0,8): mắt thật ở ~0,7 để không bị kéo xuống đáy khung
+            case "bonecrack_crawler" -> 0.7F;           // v834: low body (hitbox 1.4 tall but the model only ~0.8): the real eye is ~0.7 so it isn't pulled to the frame bottom
             case "baby_hoglin" -> 0.4F;                 // v838: RoN baby layout (vanilla baby Hoglin), hitbox 0,7
             case "wither_skeleton" -> 2.1F;             // cao 2,4
             default -> e.getEyeHeight();
         };
     }
 
-    /** RoN PortraitRendererModifiers (yOffset, scale) theo loại mob vanilla tương ứng với khung của lính mình. */
+    /** RoN PortraitRendererModifiers (yOffset, scale) by the vanilla mob type matching our soldier's frame. */
     static int[] ronMod(String uid, LivingEntity e) {
         return switch (uid) {
             case "iron_golem" -> new int[]{-54, -17};                          // IronGolem
             case "spider" -> new int[]{0, -18};               // Spider
             case "cave_spider" -> new int[]{9, -11};                           // CaveSpider
-            case "slime", "slime_small", "magma_cube" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: theo cỡ
+            case "slime", "slime_small", "magma_cube" -> new int[]{33 - 17 * (e instanceof AoeUnitEntity a ? a.slimeSize() : 2), -32};   // RoN: by size
             case "wolf" -> new int[]{12, 0};                                   // Wolf
-            case "baby_hoglin" -> new int[]{0, 14};                            // v834: nhỏ nên phóng thêm cho đầy khung
+            case "baby_hoglin" -> new int[]{0, 14};                            // v834: small so enlarge more to fill the frame
             case "phantom" -> new int[]{20, 0};                                // Phantom
             case "blaze" -> new int[]{-10, -5};                                // Blaze
             case "ghast" -> new int[]{-118, -37};                              // Ghast
@@ -317,18 +317,18 @@ public final class UnitPortrait {
             case "piglin_grunt", "piglin_brute", "piglin_headhunter", "piglin_marksman", "marauder" -> new int[]{-6, 0};
             case "strider" -> new int[]{-6, -8};   // GruntUnit / BruteUnit / HeadhunterUnit
             case "wither_skeleton" -> new int[]{-15, -4};                      // WitherSkeleton
-            case "llama", "camel_rider" -> new int[]{-6, -10};                 // gần nhất: Horse
-            case "battering_ram", "mounted_catapult", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" ->      // v728: không có trong RoN: chân đặt ở 50/60 ô (cả xe vừa khung), cỡ như Ravager
+            case "llama", "camel_rider" -> new int[]{-6, -10};                 // nearest: Horse
+            case "battering_ram", "mounted_catapult", "bombard_cannon", "corpse_wagon", "gyrodyne", "airship" ->      // v728: not in RoN: feet at 50/60 of the cell (whole cart fits), size like Ravager
                     new int[]{Math.round(50.0F - visualEye(uid, e) / RON_EYE * RON_OFF_Y), -25};
             default -> new int[]{0, 0};
         };
     }
 
-    /** RoN drawEntityOnScreen: vẽ CHÍNH đơn vị đang sống (giữ động tác đi / đánh), xoay tạm về camera rồi trả lại. Ô của mình nhỏ hơn ô 60px của RoN nên nhân theo tỉ lệ. */
+    /** RoN drawEntityOnScreen: draws the LIVE unit itself (keeps walk / attack motion), turned briefly to the camera then restored. Our cell is smaller than RoN's 60px so scale by ratio. */
     private static void drawRoN(GuiGraphics gg, Minecraft mc, LivingEntity e, String uid, int x, int y, int size) {
         float r = size / (float) RON_FRAME;
         int[] mod = ronMod(uid, e);
-        float k = RtsCamera.active ? 1.2F : 1.0F;                                // renderer của mình phóng 1,2 khi RTS (RoN không): bù lại
+        float k = RtsCamera.active ? 1.2F : 1.0F;                                // our renderer scales 1.2 in RTS (RoN doesn't): compensate
         if ("zombie_brute".equals(uid)) k *= 1.25F;
         float drawX = x + RON_OFF_X * r;
         float drawY = y + (visualEye(uid, e) / RON_EYE * RON_OFF_Y + mod[0]) * r;
@@ -352,7 +352,7 @@ public final class UnitPortrait {
         e.yBodyRot = e.yBodyRotO = 180.0F + f * 20.0F;
         e.setYRot(180.0F + f * 40.0F);
         e.yRotO = e.getYRot();
-        e.setXRot("phantom".equals(uid) ? 35.0F : -g * 20.0F);             // v740: Phantom bay ngang, nhìn thẳng từ trước chỉ thấy một vạch cánh: cúi mũi 35° để thấy thân và cánh
+        e.setXRot("phantom".equals(uid) ? 35.0F : -g * 20.0F);             // v740: the Phantom flies flat, from straight ahead only a wing line shows: pitch the nose 35° to show body and wings
         e.xRotO = e.getXRot();
         e.yHeadRot = e.getYRot();
         e.yHeadRotO = e.getYRot();
@@ -380,7 +380,7 @@ public final class UnitPortrait {
         }
     }
 
-    /** v723: đúng cách vanilla InventoryScreen.renderEntityInInventory (PoseStack của GuiGraphics, z=50, scale(s,s,-s)). */
+    /** v723: exactly like vanilla InventoryScreen.renderEntityInInventory (GuiGraphics PoseStack, z=50, scale(s,s,-s)). */
     private static void drawVanilla(GuiGraphics g, Minecraft mc, LivingEntity e, Profile p, int x, int y, int size) {
         float k = RtsCamera.active ? 1.2F : 1.0F;
         float sc = p.zoom() * size / (float) RES / k;
@@ -412,7 +412,7 @@ public final class UnitPortrait {
         Lighting.setupFor3DItems();
     }
 
-    /** v722: đọc lại pixel khung hình chính trong ô chân dung (chỉ để chẩn đoán, một lần mỗi loại lính). */
+    /** v722: read back main framebuffer pixels in the portrait cell (diagnostics only, once per unit type). */
     private static java.nio.ByteBuffer grab(Minecraft mc, int x, int y, int size) {
         try {
             double sc = mc.getWindow().getGuiScale();
@@ -428,10 +428,10 @@ public final class UnitPortrait {
         }
     }
 
-    /** v717: vẽ thẳng vào khung hình chính như PortraitRendererUnit.drawEntityOnScreen của RoN (không offscreen, không đổi ma trận chiếu). */
+    /** v717: draw straight into the main framebuffer like RoN's PortraitRendererUnit.drawEntityOnScreen (no offscreen, no projection matrix change). */
     private static void drawDirect(Minecraft mc, LivingEntity e, Profile p, int x, int y, int size) {
         float k = RtsCamera.active ? 1.2F : 1.0F;
-        float sc = p.zoom() * size / (float) RES / k;                           // pixel GUI trên mỗi block
+        float sc = p.zoom() * size / (float) RES / k;                           // GUI pixels per block
         float cx = x + size / 2.0F;
         float feetY = y + size / 2.0F + p.focusY() * p.zoom() * size / (float) RES;
         e.yBodyRot = e.yBodyRotO = 180.0F + p.yaw();
@@ -471,7 +471,7 @@ public final class UnitPortrait {
         }
     }
 
-    /** v716: chẩn đoán một lần cho mỗi loại lính: đếm pixel không trong suốt của ảnh vừa dựng, ghi vào log. */
+    /** v716: one-time diagnostic per unit type: count non-transparent pixels of the new image, write to the log. */
     private static final java.util.Set<String> PROBED = new java.util.HashSet<>();
     private static void probe(RenderTarget t, String id) {
         if (!PROBED.add(id)) return;
@@ -486,9 +486,9 @@ public final class UnitPortrait {
         }
     }
 
-    /** Vẽ texture màu của RenderTarget vào ô GUI. Texture framebuffer gốc ở dưới-trái nên lật v (trên = 1). */
+    /** Draw the RenderTarget colour texture into the GUI cell. The framebuffer texture origin is bottom left so flip v (top = 1). */
     private static void blit(GuiGraphics g, RenderTarget t, int x, int y, int size) {
-        g.flush();                                            // v715: xả khung ô / nền đang chờ trong bộ đệm GUI, nếu không chúng được vẽ SAU ảnh này và đè mất chân dung
+        g.flush();                                            // v715: flush the pending cell frame / background in the GUI buffer, otherwise they draw AFTER this image and cover the portrait
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, t.getColorTextureId());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -505,7 +505,7 @@ public final class UnitPortrait {
         RenderSystem.disableBlend();
     }
 
-    /** Giải phóng mọi RenderTarget và entity mẫu (chỉ gọi trên render thread). */
+    /** Free every RenderTarget and sample entity (render thread only). */
     public static void clear() {
         Runnable r = () -> {
             for (RenderTarget t : CACHE.values()) t.destroyBuffers();
@@ -519,10 +519,10 @@ public final class UnitPortrait {
         else RenderSystem.recordRenderCall(r::run);
     }
 
-    // ===== v573: xuất chân dung PNG cho mọi đơn vị đang có trong thế giới (lệnh client /aoe2chandung) =====
+    // ===== v573: export portrait PNGs for every unit present in the world (client command /aoe2chandung) =====
     private static final int DUMP_RES = 256;
 
-    /** Chụp từng cặp (loại lính, phe) đang đứng trong thế giới client thành PNG nền trong, khung tự tính theo hộp va chạm. Trả về số ảnh. */
+    /** Capture each (unit type, faction) pair standing in the client world to a transparent PNG, frame computed from the collision box. Returns the image count. */
     public static int dumpAll(Minecraft mc, java.nio.file.Path dir) throws java.io.IOException {
         if (mc.level == null) return 0;
         java.nio.file.Files.createDirectories(dir);
@@ -537,7 +537,7 @@ public final class UnitPortrait {
             LivingEntity s = dumpSample((LivingEntity) real, mc.level);
             if (s == null) continue;
             float h = Math.max(1.0F, real.getBbHeight());
-            float fit = Math.max(h, real.getBbWidth() * 1.5F);   // đơn vị rộng (máy công thành, nhện) không bị cắt hai bên
+            float fit = Math.max(h, real.getBbWidth() * 1.5F);   // wide units (siege engines, spiders) aren't cut at the sides
             float zoom = DUMP_RES * 0.80F / fit;
             RenderTarget t = new TextureTarget(DUMP_RES, DUMP_RES, true, Minecraft.ON_OSX);
             try {
@@ -555,7 +555,7 @@ public final class UnitPortrait {
         return n;
     }
 
-    /** Entity mẫu mới (không thêm vào thế giới) chép dữ liệu hiển thị và trang bị của lính thật, đứng yên. */
+    /** New sample entity (not added to the world) copying the real soldier's visible data and equipment, standing still. */
     private static LivingEntity dumpSample(LivingEntity real, Level level) {
         Entity made = real.getType().create(level);
         if (!(made instanceof LivingEntity s)) return null;
@@ -595,7 +595,7 @@ public final class UnitPortrait {
     public static class ModBus {
         @SubscribeEvent
         public static void onReload(RegisterClientReloadListenersEvent event) {
-            event.registerReloadListener((ResourceManagerReloadListener) rm -> clear());   // F3+T: skin / model mới thì vẽ lại
+            event.registerReloadListener((ResourceManagerReloadListener) rm -> clear());   // F3+T: new skin / model means redraw
         }
     }
 

@@ -21,8 +21,8 @@ import net.minecraftforge.common.util.Lazy;
 import java.util.function.Supplier;
 
 /**
- * Khiên nhuộm được (mặt khiên đổi màu, viền kim loại/gỗ giữ nguyên).
- * Vẫn chặn đòn như khiên vanilla; rửa màu bằng cauldron có nước.
+ * Dyeable shield (face changes colour, metal/wood rim unchanged).
+ * Still blocks like a vanilla shield; wash in a water cauldron.
  */
 public class TintedShieldItem extends Item implements DyeableLeatherItem, Equipable {
     private final int defaultColor;
@@ -41,7 +41,7 @@ public class TintedShieldItem extends Item implements DyeableLeatherItem, Equipa
                 ? display.getInt("color") : defaultColor;
     }
 
-    // ShieldItem có getColor tĩnh trùng tên với DyeableLeatherItem nên không kế thừa được: tự cài hành vi chắn đòn.
+    // ShieldItem has a static getColor clashing with DyeableLeatherItem so can't inherit: implement blocking ourselves.
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
     @Override public int getUseDuration(ItemStack stack) { return 72000; }
     @Override public EquipmentSlot getEquipmentSlot() { return EquipmentSlot.OFFHAND; }

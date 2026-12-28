@@ -9,14 +9,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * v654: cỡ HUD khi ở camera RTS. Người chơi 1080p mặc định GUI scale 4 nên HUD và chú thích rất to; ở camera RTS ta giới hạn GUI scale tối đa
- * (mặc định 2, chỉnh trong cài đặt) và trả lại đúng tùy chọn của người chơi khi rời camera RTS, thoát thế giới hoặc đóng game.
+ * v654: HUD size in the RTS camera. 1080p players default to GUI scale 4 so HUD and tooltips are huge; in the RTS camera we cap the GUI scale
+ * (default 2, set in settings) and restore the player's own option when leaving the RTS camera, the world, or closing the game.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class HudScale {
     private HudScale() {}
 
-    /** null = chưa đổi; khác null = giá trị tùy chọn guiScale gốc của người chơi (0 = tự động). */
+    /** null = not changed; otherwise the player's original guiScale option value (0 = auto). */
     private static Integer original;
 
     @SubscribeEvent
@@ -29,11 +29,11 @@ public final class HudScale {
             if (original == null) {
                 int cur = mc.options.guiScale().get();
                 int eff = mc.getWindow().getGuiScale() > 0 ? (int) mc.getWindow().getGuiScale() : cur;
-                if (eff <= cap) return;                                            // đã nhỏ hơn mức giới hạn: không đụng tới
+                if (eff <= cap) return;                                            // already below the cap: leave it
                 original = cur;
                 apply(mc, cap);
             } else if (mc.options.guiScale().get() != cap && (int) mc.getWindow().getGuiScale() > cap) {
-                apply(mc, cap);                                                    // người chơi đổi cấu hình giữa chừng
+                apply(mc, cap);                                                    // player changed the config midway
             }
         } else if (original != null) {
             int back = original;

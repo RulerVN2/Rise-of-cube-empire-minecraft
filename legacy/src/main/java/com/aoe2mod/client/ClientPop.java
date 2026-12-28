@@ -1,6 +1,6 @@
 package com.aoe2mod.client;
 
-/** Dân số của chính người chơi (server gửi mỗi khi đổi): số đang có / giới hạn, và cơ chế có đang áp dụng không. */
+/** The player's own population (server sends on change): current / limit, and whether the mechanic applies. */
 public final class ClientPop {
     public static int count, cap;
     public static boolean enabled;

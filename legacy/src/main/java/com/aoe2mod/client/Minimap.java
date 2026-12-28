@@ -40,13 +40,13 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 
 /**
- * Minimap hình thoi kiểu AoE2 (góc dưới phải): địa hình từ các chunk đã tải, chấm màu theo người chơi cho lính,
- * dân làng và công trình, thú săn màu cam, bãi tài nguyên có màu riêng. Phím: M bật/tắt, ] phóng to, [ thu nhỏ.
+ * AoE2-style diamond minimap (bottom right): terrain from loaded chunks, player-coloured dots for soldiers,
+ * villagers and buildings, orange game, deposits in own colours. Keys: M toggles, ] zoom in, [ zoom out.
  */
 public final class Minimap {
-    private static final int TEX = 256;                       // số pixel mỗi cạnh texture
+    private static final int TEX = 256;                       // pixels per texture side
     private static final int[] BLOCKS_PER_PIXEL = {1, 2, 4, 8};
-    private static final int SIZE = 60;                       // cạnh hình vuông gốc trước khi xoay (chiều rộng thoi ≈ 105); v132 thu nhỏ từ 96
+    private static final int SIZE = 60;                       // side of the square before rotation (diamond width ≈ 105); v132 shrunk from 96
 
     public static final KeyMapping TOGGLE = new KeyMapping("key.aoe2.minimap_toggle", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_M, "key.categories.aoe2");
@@ -58,16 +58,16 @@ public final class Minimap {
     public static final KeyMapping LOCK = new KeyMapping("key.aoe2.minimap_lock", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_UNKNOWN, "key.categories.aoe2");
 
-    /** v893: RoN Night Circles Mode (ALL / NO_OVERLAPS / OFF): vòng đen quanh vùng đêm của The Horde (Town Center, Stronghold). Mặc định như RoN: NO_OVERLAPS. */
+    /** v893: RoN Night Circles Mode (ALL / NO_OVERLAPS / OFF): black rings around The Horde's night zones (Town Center, Stronghold). Default like RoN: NO_OVERLAPS. */
     public static final KeyMapping NIGHT = new KeyMapping("key.aoe2.minimap_night", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_BACKSLASH, "key.categories.aoe2");
     private static int nightMode = 1;                         // 0 ALL, 1 NO_OVERLAPS, 2 OFF
 
-    // v884: RoN minimap (camera RTS): cửa sổ bản đồ có kích cỡ cố định (nhỏ ≈ 240 block, lớn ≈ 480), tâm chỉ dịch khi camera ra khỏi cửa sổ (kéo theo mép), khoá tâm, Shift + chuột trái = đặt tâm tại điểm bấm.
+    // v884: RoN minimap (RTS camera): fixed-size map window (small ≈ 240 blocks, large ≈ 480), centre only moves when the camera leaves the window (dragged along the edge), centre lock, Shift + left click = centre at the click.
     private static boolean rtsLarge = false, rtsLocked = false, rtsCentred = false;
     private static double rtsCx, rtsCz;
 
-    /** Đặt lại tâm cửa sổ tại (x, z) và mở khoá (RoN forceMapCentre). */
+    /** Re-centre the window at (x, z) and unlock (RoN forceMapCentre). */
     public static void recentre(double x, double z) { rtsLocked = false; rtsCx = x; rtsCz = z; rtsCentred = true; lastBuildTick = -1000; }
 
     private static void panToCamera() {
@@ -76,7 +76,7 @@ public final class Minimap {
         if (!rtsCentred) { rtsCx = fx; rtsCz = fz; rtsCentred = true; return; }
         if (rtsLocked) return;
         double ox = rtsCx, oz = rtsCz;
-        if (fx > rtsCx + half) rtsCx = fx - half; else if (fx < rtsCx - half) rtsCx = fx + half;       // camera ra khỏi cửa sổ: tâm bám theo mép (RoN updateMapTexture)
+        if (fx > rtsCx + half) rtsCx = fx - half; else if (fx < rtsCx - half) rtsCx = fx + half;       // camera leaves the window: the centre follows the edge (RoN updateMapTexture)
         if (fz > rtsCz + half) rtsCz = fz - half; else if (fz < rtsCz - half) rtsCz = fz + half;
         if (ox != rtsCx || oz != rtsCz) lastBuildTick = -1000;
     }
@@ -86,17 +86,17 @@ public final class Minimap {
     private static boolean visible = true;
     private static int zoom = 1;
     private static int lastBuildTick = -1000;
-    private static int originX, originZ;                      // góc trái-trên (block) của vùng đang vẽ
-    private static double texStep = 1.0D;                      // block / pixel của texture (camera RTS: cả bản đồ vừa texture)
+    private static int originX, originZ;                      // top-left corner (block) of the drawn area
+    private static double texStep = 1.0D;                      // blocks / pixel of the texture (RTS camera: the whole map fits the texture)
     private static final List<Marker> BUILDINGS = new ArrayList<>();
 
     private record Marker(int x, int z, int color, boolean built, java.util.UUID owner, int half, boolean tc) {}
-    private static double centerX, centerZ;                   // tâm minimap: camera RTS nếu đang bật, không thì người chơi
+    private static double centerX, centerZ;                   // minimap centre: RTS camera if on, otherwise the player
     private record Source(int id, double x, double z, double r) {}
 
-    private static final int CELL = 2;                              // bộ nhớ khám phá: 1 ô = 2x2 block
+    private static final int CELL = 2;                              // exploration memory: 1 cell = 2x2 blocks
     private static final int VIS_PLAYER = 40, VIS_UNIT = 30, VIS_VILLAGER = 24, VIS_BUILDING = 32;
-    /** Vùng đã khám phá: theo chiều (dimension) → chunk → 64 ô (8x8), mỗi ô = 0x1000000 | rgb, 0 = chưa biết. */
+    /** Explored area: per dimension → chunk → 64 cells (8x8), each cell = 0x1000000 | rgb, 0 = unknown. */
     private static final java.util.Map<String, java.util.Map<Long, int[]>> EXPLORED = new java.util.HashMap<>();
     private static final java.util.Map<Integer, double[]> LAST_SCAN = new java.util.HashMap<>();
     private static final List<Source> SOURCES = new ArrayList<>();
@@ -106,7 +106,7 @@ public final class Minimap {
 
     private Minimap() {}
 
-    // ------------------------------------------------------------------ đăng ký
+    // ------------------------------------------------------------------ register
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModBus {
         @SubscribeEvent
@@ -166,13 +166,13 @@ public final class Minimap {
         }
     }
 
-    // ------------------------------------------------------------------ tâm bản đồ
+    // ------------------------------------------------------------------ map centre
     private static void updateCenter(Minecraft mc) {
         if (RtsCamera.active) { centerX = RtsCamera.focusX(); centerZ = RtsCamera.focusZ(); }
         else { centerX = mc.player.getX(); centerZ = mc.player.getZ(); }
     }
 
-    /** Nửa cạnh (block) vùng chiếm của công trình có lõi loại `kind`. */
+    /** Half side (blocks) of the footprint of the building with core type `kind`. */
     private static int halfOf(com.aoe2mod.economy.AreaKind kind) {
         for (com.aoe2mod.building.Building b : com.aoe2mod.building.Building.values()) {
             if (b.core == kind) return Math.max(b.width, b.depth) / 2;
@@ -180,7 +180,7 @@ public final class Minimap {
         return 2;
     }
 
-    // ------------------------------------------------------------------ vẽ địa hình
+    // ------------------------------------------------------------------ draw terrain
     private static java.util.Map<Long, int[]> explored(Minecraft mc) {
         return EXPLORED.computeIfAbsent(mc.level.dimension().location().toString(), k -> new java.util.HashMap<>());
     }
@@ -189,7 +189,7 @@ public final class Minimap {
     private static long chunkKey(int wx, int wz) { return ChunkPos.asLong(wx >> 4, wz >> 4); }
 
     private static boolean visible(double x, double z) {
-        if (!ClientMatch.fogOn()) return true;                                  // phòng chờ tắt sương mù: thấy hết đơn vị
+        if (!ClientMatch.fogOn()) return true;                                  // lobby fog off: see all units
         for (Source s : SOURCES) {
             double dx = x - s.x, dz = z - s.z;
             if (dx * dx + dz * dz <= s.r * s.r) return true;
@@ -197,11 +197,11 @@ public final class Minimap {
         return false;
     }
 
-    // ------------------------------------------------------------------ dùng chung với sương mù chiến tranh trong thế giới (Fog)
-    /** (x, z) đang nằm trong tầm nhìn của người chơi (lính, dân làng, công trình của mình). */
+    // ------------------------------------------------------------------ shared with the in-world fog of war (Fog)
+    /** (x, z) is within the player's vision (own soldiers, villagers, buildings). */
     public static boolean isVisible(double x, double z) { return visible(x, z); }
 
-    /** Như isVisible nhưng nới bán kính nhìn thêm `margin` block (dùng để trễ ở mép sương mù). */
+    /** Like isVisible but widens vision by `margin` blocks (for hysteresis at the fog edge). */
     public static boolean isVisibleNear(double x, double z, double margin) {
         if (!ClientMatch.fogOn()) return true;
         for (Source s : SOURCES) {
@@ -211,13 +211,13 @@ public final class Minimap {
         return false;
     }
 
-    /** Ô (wx, wz) đã từng được khám phá (kể cả đang thấy)? Cần gọi sau updateVision. */
+    /** Has cell (wx, wz) ever been explored (including currently visible)? Call after updateVision. */
     public static boolean isExplored(Minecraft mc, int wx, int wz) {
         int[] cells = explored(mc).get(chunkKey(wx, wz));
         return cells != null && (cells[cellIndex(wx, wz)] & 0x1000000) != 0;
     }
 
-    /** Các nguồn nhìn hiện tại: {x, z, bán kính}. */
+    /** Current vision sources: {x, z, radius}. */
     public static List<double[]> visionSources() {
         List<double[]> out = new ArrayList<>(SOURCES.size());
         for (Source s : SOURCES) out.add(new double[]{s.x, s.z, s.r});
@@ -225,8 +225,8 @@ public final class Minimap {
     }
 
     /**
-     * Cập nhật nguồn nhìn và vùng đã khám phá mà không cần vẽ minimap: quét công trình quanh camera RTS (±160 block),
-     * thu nguồn nhìn rồi ghi nhớ địa hình. Fog gọi mỗi 10 tick khi camera RTS bật.
+     * Update vision sources and explored area without drawing the minimap: scan buildings around the RTS camera (±160 blocks),
+     * collect vision sources then remember the terrain. Fog calls it every 10 ticks while the RTS camera is on.
      */
     public static void updateVision(Minecraft mc) {
         if (mc.player == null || mc.level == null) return;
@@ -235,18 +235,18 @@ public final class Minimap {
         explore(mc);
     }
 
-    // Tầm nhìn chia sẻ của đồng minh (server gửi mỗi giây): x, z, loại (0 người chơi, 1 lính, 2 dân làng, 3 công trình)
+    // Allies' shared vision (server sends every second): x, z, type (0 player, 1 soldier, 2 villager, 3 building)
     private static float[] allyX = new float[0], allyZ = new float[0];
     private static byte[] allyType = new byte[0];
 
     public static void setAllyVision(float[] xs, float[] zs, byte[] types) { allyX = xs; allyZ = zs; allyType = types; }
 
-    // Quân của MÌNH đang ở xa (client không có thực thể): server gửi vị trí, minimap vẽ chấm và coi như nguồn nhìn (Scout đi dò)
+    // OWN troops far away (no client entity): the server sends positions, the minimap draws dots and treats them as vision (Scout scouting)
     private static int[] farId = new int[0];
     private static float[] farX = new float[0], farZ = new float[0];
     private static byte[] farType = new byte[0];
 
-    /** /aoe2 newgame: quên bản đồ đã khám phá. */
+    /** /aoe2 newgame: forget the explored map. */
     public static void resetExplored() {
         EXPLORED.clear();
         LAST_SCAN.clear();
@@ -258,7 +258,7 @@ public final class Minimap {
 
     private static boolean farRemote(Minecraft mc, int i) { return mc.level.getEntity(farId[i]) == null; }
 
-    /** Bonus đồng đội: Franks = Knight / Cavalier / Paladin +2 ô; Mongols = Scout / Light Cavalry / Hussar +2 ô (1 ô = 2 block). */
+    /** Team bonus: Franks = Knight / Cavalier / Paladin +2 tiles; Mongols = Scout / Light Cavalry / Hussar +2 tiles (1 tile = 2 blocks). */
     private static double losBonus(Entity e) {
         if (!(e instanceof AoeUnitEntity u)) return 0;
         String id = u.getUnit().id;
@@ -268,7 +268,7 @@ public final class Minimap {
         return 0;
     }
 
-    /** Tầm nhìn: người chơi, lính/dân làng của mình và công trình của mình (như line-of-sight của AoE2). */
+    /** Vision: the player, own soldiers/villagers and own buildings (like AoE2 line of sight). */
     private static void collectSources(Minecraft mc) {
         SOURCES.clear();
         Player me = mc.player;
@@ -279,23 +279,23 @@ public final class Minimap {
             if (o.isPresent() && o.get().equals(me.getUUID()))
                 SOURCES.add(new Source(e.getId(), e.getX(), e.getZ(), e instanceof VillagerUnit ? VIS_VILLAGER : VIS_UNIT + losBonus(e)));
         }
-        // Town Watch / Town Patrol: mỗi công nghệ cộng 8 block tầm nhìn cho mọi công trình (AoE2: +4 ô)
+        // Town Watch / Town Patrol: each tech adds 8 blocks of vision to every building (AoE2: +4 tiles)
         double bR = VIS_BUILDING + (com.aoe2mod.tech.ClientTech.techs.contains("town_watch") ? 8 : 0)
                 + (com.aoe2mod.tech.ClientTech.techs.contains("town_patrol") ? 8 : 0);
         for (Marker m : BUILDINGS)
             if (m.built && me.getUUID().equals(m.owner))
-                SOURCES.add(new Source(-2 - (m.x * 31 + m.z), m.x + 0.5, m.z + 0.5, bR + (m.tc && "chinese".equals(com.aoe2mod.tech.ClientTech.civ) ? 14 : 0)));   // Chinese: Town Center +7 ô (14 block)
-        int[] tcs = ClientMatch.tcs;                                               // phòng chờ bật "lộ Town Center": như RoN, ai cũng thấy vị trí khởi đầu
+                SOURCES.add(new Source(-2 - (m.x * 31 + m.z), m.x + 0.5, m.z + 0.5, bR + (m.tc && "chinese".equals(com.aoe2mod.tech.ClientTech.civ) ? 14 : 0)));   // Chinese: Town Center +7 tiles (14 blocks)
+        int[] tcs = ClientMatch.tcs;                                               // lobby "reveal Town Centers" on: like RoN, everyone sees starting positions
         for (int i = 0; i + 1 < tcs.length; i += 2) SOURCES.add(new Source(-3000000 - i, tcs[i] + 0.5, tcs[i + 1] + 0.5, 20));
-        for (int i = 0; i < farId.length; i++)                                    // quân của mình ở xa: tầm nhìn như khi ở gần
+        for (int i = 0; i < farId.length; i++)                                    // own troops far away: vision as when near
             if (farRemote(mc, i)) SOURCES.add(new Source(farId[i], farX[i], farZ[i], farType[i] == 2 ? VIS_VILLAGER : VIS_UNIT));
-        for (int i = 0; i < allyX.length; i++) {                                  // đồng minh chia sẻ tầm nhìn: cùng bán kính như của mình
+        for (int i = 0; i < allyX.length; i++) {                                  // allies share vision: same radius as own
             double r = switch (allyType[i]) { case 0 -> VIS_PLAYER; case 2 -> VIS_VILLAGER; case 3 -> VIS_BUILDING; default -> VIS_UNIT; };
             SOURCES.add(new Source(-1000000 - i, allyX[i], allyZ[i], r));
         }
     }
 
-    /** Ghi nhớ địa hình quanh mỗi nguồn nhìn (độ phân giải 2 block), chỉ quét lại khi nguồn đã di chuyển. */
+    /** Remember terrain around each vision source (2-block resolution), rescan only when the source moved. */
     private static void explore(Minecraft mc) {
         var map = explored(mc);
         var level = mc.level;
@@ -323,13 +323,13 @@ public final class Minimap {
         }
     }
 
-    private static int dim(int rgb) {                                // vùng đã khám phá nhưng không còn thấy: xám tối
+    private static int dim(int rgb) {                                // explored but no longer visible: dark grey
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
         int gray = (r * 3 + g * 4 + b * 2) / 9;
         return scale((((r + gray) / 2) << 16) | (((g + gray) / 2) << 8) | ((b + gray) / 2), 0.55F);
     }
 
-    /** Công trình (và công trường) trong các chunk đã tải của hình vuông cạnh `span` block có góc (ox, oz). */
+    /** Buildings (and construction sites) in loaded chunks of the `span`-block square at corner (ox, oz). */
     private static void scanBuildings(Minecraft mc, int ox, int oz, int span) {
         var level = mc.level;
         BUILDINGS.clear();
@@ -340,7 +340,7 @@ public final class Minimap {
                     if (be instanceof OwnedBlockEntity ob && !ob.getKind().placeable) {
                         BUILDINGS.add(new Marker(be.getBlockPos().getX(), be.getBlockPos().getZ(),
                                 ownerColor(mc, ob.getOwner()), true, ob.getOwner(), halfOf(ob.getKind()), ob.getKind() == com.aoe2mod.economy.AreaKind.TOWN_CENTER));
-                    } else if (be instanceof ConstructionSiteBlockEntity cs) {                       // v305: công trường cũng ô vuông màu người chơi (không còn xám)
+                    } else if (be instanceof ConstructionSiteBlockEntity cs) {                       // v305: construction sites also get a player-colour square (no longer grey)
                         var a = cs.area();
                         int half = a == null ? 3 : Math.max(1, (int) (Math.max(a.getXsize(), a.getZsize()) / 2.0D));
                         BUILDINGS.add(new Marker(be.getBlockPos().getX(), be.getBlockPos().getZ(), ownerColor(mc, cs.getOwner()), false, cs.getOwner(), half, false));
@@ -358,7 +358,7 @@ public final class Minimap {
         Player player = mc.player;
         updateCenter(mc);
         double mapCx = centerX, mapCz = centerZ;
-        if (RtsCamera.active) {                                           // v884 (RoN): cửa sổ bản đồ cỡ cố định, tâm chỉ dịch khi camera ra khỏi cửa sổ
+        if (RtsCamera.active) {                                           // v884 (RoN): fixed-size map window, centre moves only when the camera leaves it
             panToCamera();
             mapCx = rtsCx;
             mapCz = rtsCz;
@@ -380,7 +380,7 @@ public final class Minimap {
         for (int pz = 0; pz < TEX; pz++) {
             for (int px = 0; px < TEX; px++) {
                 int wx = originX + (int) (px * texStep), wz = originZ + (int) (pz * texStep);
-                int rgb = 0x000000;                                            // chưa khám phá
+                int rgb = 0x000000;                                            // unexplored
                 boolean live = visible(wx + step / 2.0, wz + step / 2.0);
                 int c = live ? sampleColor(level, wx, wz, step) : -1;
                 if (c >= 0) {
@@ -398,8 +398,8 @@ public final class Minimap {
     }
 
     /**
-     * v893 (RoN updateNightCircles): vẽ đường tròn đen dày 2 pixel quanh mỗi nguồn đêm (LocalNight.zones: x, z, bán kính block).
-     * NO_OVERLAPS bỏ phần cung nằm trong vòng của nguồn khác (RoN getCircleWithCulledOverlaps); OFF không vẽ.
+     * v893 (RoN updateNightCircles): draw a 2-pixel black circle around each night source (LocalNight.zones: x, z, block radius).
+     * NO_OVERLAPS drops arc parts inside another source's circle (RoN getCircleWithCulledOverlaps); OFF draws none.
      */
     private static void drawNightCircles(NativeImage img, double step, int ox, int oz) {
         if (nightMode == 2) return;
@@ -421,7 +421,7 @@ public final class Minimap {
                     if (covered) continue;
                 }
                 int px = (int) Math.floor((wx - ox) / step), pz = (int) Math.floor((wz - oz) / step);
-                for (int k = 0; k < 3; k++) {                                       // dày như RoN: (x,z), (x-1,z), (x,z-1)
+                for (int k = 0; k < 3; k++) {                                       // thickness like RoN: (x,z), (x-1,z), (x,z-1)
                     int qx = k == 1 ? px - 1 : px, qz = k == 2 ? pz - 1 : pz;
                     if (qx >= 0 && qx < TEX && qz >= 0 && qz < TEX) img.setPixelRGBA(qx, qz, 0xFF000000);
                 }
@@ -429,7 +429,7 @@ public final class Minimap {
         }
     }
 
-    /** Màu địa hình của cột block (wx,wz); -1 nếu chunk chưa tải. */
+    /** Terrain colour of block column (wx,wz); -1 if the chunk isn't loaded. */
     static int sampleColor(net.minecraft.world.level.Level level, int wx, int wz, int step) {
         ChunkAccess chunk = level.getChunk(wx >> 4, wz >> 4, ChunkStatus.FULL, false);
         if (chunk == null) return -1;
@@ -440,9 +440,9 @@ public final class Minimap {
 
     private static int colorOf(net.minecraft.world.level.Level level, ChunkAccess chunk, BlockState st, BlockPos pos,
                                int wx, int wz, int top, int step) {
-        if (st.is(net.minecraft.world.level.block.Blocks.PUMPKIN) || st.is(net.minecraft.world.level.block.Blocks.CARVED_PUMPKIN)) return 0xE0861A;   // v323: bãi bí ngô = bãi quả
+        if (st.is(net.minecraft.world.level.block.Blocks.PUMPKIN) || st.is(net.minecraft.world.level.block.Blocks.CARVED_PUMPKIN)) return 0xE0861A;   // v323: pumpkin patch = berry patch
         if (st.is(net.minecraft.world.level.block.Blocks.MELON)) return 0x8FC23A;
-        if (st.getBlock() instanceof DepositBlock d) {                           // bãi tài nguyên nổi bật
+        if (st.getBlock() instanceof DepositBlock d) {                           // highlighted resource deposits
             return switch (d.kind) {
                 case GOLD -> 0xFFD23C;
                 case STONE -> 0xB4B4BE;
@@ -459,7 +459,7 @@ public final class Minimap {
         }
         base = st.getMapColor(level, pos).col;
         if (base == 0) return 0x0B0E12;
-        // đổ bóng kiểu bản đồ nổi: ánh sáng từ tây bắc, so độ cao với ô phía bắc và phía tây
+        // raised-map shading: light from the northwest, compare height with the north and west cells
         int nz = wz - step, wx2 = wx - step;
         ChunkAccess nc = level.getChunk(wx >> 4, nz >> 4, ChunkStatus.FULL, false);
         ChunkAccess wc = level.getChunk(wx2 >> 4, wz >> 4, ChunkStatus.FULL, false);
@@ -477,7 +477,7 @@ public final class Minimap {
         return (r << 16) | (g << 8) | b;
     }
 
-    // ------------------------------------------------------------------ lưu/đọc vùng đã khám phá
+    // ------------------------------------------------------------------ save/load explored area
     private static String keyOf(Minecraft mc) {
         String raw;
         if (mc.getSingleplayerServer() != null) raw = "sp_" + mc.getSingleplayerServer().getWorldData().getLevelName();
@@ -535,18 +535,18 @@ public final class Minimap {
         }
     }
 
-    // ------------------------------------------------------------------ màu người chơi
+    // ------------------------------------------------------------------ player colour
     private static int colorOfTeam(Team team, int fallback) {
         if (team != null && team.getName().startsWith("aoe2_")) {
             for (PlayerColor c : PlayerColor.values()) if (team.getName().equals(c.teamName())) return c.rgb;
         }
-        if (team != null && team.getColor() != null && team.getColor().getColor() != null) return team.getColor().getColor();   // v311: đội thường có màu chat
+        if (team != null && team.getColor() != null && team.getColor().getColor() != null) return team.getColor().getColor();   // v311: teams usually have chat colours
         return fallback;
     }
 
-    private static final java.util.Map<java.util.UUID, Integer> OWNER_COLORS = new java.util.HashMap<>();   // v308: màu chủ công trình học được từ đội của người chơi / lính của họ
+    private static final java.util.Map<java.util.UUID, Integer> OWNER_COLORS = new java.util.HashMap<>();   // v308: building owner colour learned from their player's / soldiers' team
 
-    /** Màu người chơi sở hữu: đội của người chơi, màu ô trong phòng chờ (của mình), hoặc học từ đội của lính cùng chủ; không biết mới xám. */
+    /** Owner colour: player's team, lobby slot colour (own), or learned from a same-owner soldier's team; unknown is grey. */
     private static int ownerColor(Minecraft mc, java.util.UUID owner) {
         if (owner == null) return 0xB0B0B0;
         Player p = mc.level.getPlayerByUUID(owner);
@@ -568,14 +568,14 @@ public final class Minimap {
                 if (c != -1) { OWNER_COLORS.put(owner, c); return c; }
             }
         }
-        PlayerColor[] all = PlayerColor.values();                                          // v311: không biết màu -> màu ổn định theo UUID, không bao giờ xám
+        PlayerColor[] all = PlayerColor.values();                                          // v311: unknown colour -> stable colour from UUID, never grey
         int rgb = all[Math.floorMod(owner.hashCode(), all.length)].rgb;
         if (mc.player != null && owner.equals(mc.player.getUUID())) rgb = all[0].rgb;
         return rgb;
     }
 
-    // ------------------------------------------------------------------ vẽ HUD
-    /** Điểm (block) → toạ độ màn hình tương đối tâm thoi; null nếu nằm ngoài thoi. */
+    // ------------------------------------------------------------------ draw HUD
+    /** Point (block) → screen coordinates relative to the diamond centre; null if outside the diamond. */
     private static float[] project(double dx, double dz) {
         float k = (float) SIZE / TEX;
         float x = (float) (dx / BLOCKS_PER_PIXEL[zoom]) * k, y = (float) (dz / BLOCKS_PER_PIXEL[zoom]) * k;
@@ -606,7 +606,7 @@ public final class Minimap {
         updateCenter(mc);
         double px = centerX, pz = centerZ;
 
-        // khung + địa hình (hình vuông xoay 45° rồi ép dọc 1/2 = thoi 2:1)
+        // frame + terrain (square rotated 45° then squashed vertically 1/2 = 2:1 diamond)
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().scale(1.0F, 0.5F, 1.0F);
@@ -615,27 +615,27 @@ public final class Minimap {
         g.fill(-h - 4, -h - 4, h + 4, h + 4, 0xFF1A1208);
         g.fill(-h - 2, -h - 2, h + 2, h + 2, AlertClient.flashing() ? 0xFFFF2020 : 0xFFB08A3C);
         g.fill(-h - 1, -h - 1, h + 1, h + 1, 0xFF3B2C1A);
-        // vị trí người chơi lệch so với tâm texture (do chỉ dựng lại mỗi 0,5 giây)
+        // player position offset from the texture centre (rebuilt only every 0.5 s)
         float k = (float) SIZE / TEX;
         float offX = (float) ((originX + TEX * BLOCKS_PER_PIXEL[zoom] / 2.0 - px) / BLOCKS_PER_PIXEL[zoom]) * k;
         float offZ = (float) ((originZ + TEX * BLOCKS_PER_PIXEL[zoom] / 2.0 - pz) / BLOCKS_PER_PIXEL[zoom]) * k;
         g.pose().translate(offX, offZ, 0);
         g.blit(TEXTURE_ID, -h, -h, SIZE, SIZE, 0, 0, TEX, TEX, TEX, TEX);
-        // công trình: vùng chiếm có viền màu người chơi (vẽ trong hệ toạ độ bản đồ nên xoay cùng địa hình)
+        // buildings: footprint with a player-colour border (drawn in map coordinates so it rotates with terrain)
         int stepNow = BLOCKS_PER_PIXEL[zoom];
         for (Marker m : BUILDINGS) {
             if (!(mc.player.getUUID().equals(m.owner) || visible(m.x + 0.5, m.z + 0.5))) continue;
-            double hf = m.half * 0.6D;                                       // v305: ô công trình nhỏ lại (60%)
+            double hf = m.half * 0.6D;                                       // v305: building squares smaller (60%)
             int x0 = Math.round((float) (m.x + 0.5D - hf - originX) / (float) stepNow * k) - h, x1 = Math.round((float) (m.x + 0.5D + hf - originX) / (float) stepNow * k) - h;
             int z0 = Math.round((float) (m.z + 0.5D - hf - originZ) / (float) stepNow * k) - h, z1 = Math.round((float) (m.z + 0.5D + hf - originZ) / (float) stepNow * k) - h;
-            int minSz = m.color == 0xB0B0B0 ? 2 : 3;                                  // v351: công trình trung lập (không rõ chủ) nhỏ hơn
+            int minSz = m.color == 0xB0B0B0 ? 2 : 3;                                  // v351: neutral buildings (unknown owner) smaller
             if (x1 - x0 < minSz) { x1 = x0 + minSz; }
             if (z1 - z0 < minSz) { z1 = z0 + minSz; }
             int rgb = m.color;
-            g.fill(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 0xFF000000);                           // v308: ô đặc màu người chơi, viền đen
+            g.fill(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 0xFF000000);                           // v308: solid player-colour square, black border
             g.fill(x0, z0, x1, z1, (m.built ? 0xFF000000 : 0xC0000000) | rgb);
         }
-        // camera RTS: hình thang vùng đang nhìn (bốn góc màn hình chiếu xuống đất), xoay theo hướng camera
+        // RTS camera: trapezoid of the viewed area (screen corners projected to the ground), rotated with the camera
         if (RtsCamera.active) {
             double[] c = RtsCamera.groundCorners();
             float[] mx = new float[4], mz = new float[4];
@@ -647,16 +647,16 @@ public final class Minimap {
         }
         g.pose().popPose();
 
-        // đơn vị
+        // units
         double range = TEX * BLOCKS_PER_PIXEL[zoom] / 2.0;
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e == mc.player || e.distanceToSqr(px, e.getY(), pz) > range * range) continue;
             int color;
-            int r = 0;                                                     // v305: chấm lính nhỏ lại (1px + viền)
+            int r = 0;                                                     // v305: smaller soldier dots (1px + border)
             boolean seen = visible(e.getX(), e.getZ());
             if (e instanceof AoeUnitEntity || e instanceof VillagerUnit) {
                 if (!seen) continue;
-                if (e.getTeam() == null) {                                           // v351: đơn vị trung lập (không đội): chấm nhỏ xám
+                if (e.getTeam() == null) {                                           // v351: neutral units (no team): small grey dot
                     float[] pn = project(e.getX() - px, e.getZ() - pz);
                     if (pn != null) tiny(g, cx + pn[0], cy + pn[1], 0x909090);
                     continue;
@@ -664,7 +664,7 @@ public final class Minimap {
                 color = colorOfTeam(e.getTeam(), 0x909090);
             } else if (e instanceof WildGameEntity) {
                 if (!seen) continue;
-                float[] pt = project(e.getX() - px, e.getZ() - pz);                  // v351: thú săn chỉ là chấm nhỏ 2x2 không viền
+                float[] pt = project(e.getX() - px, e.getZ() - pz);                  // v351: game is just a small 2x2 dot without border
                 if (pt != null) tiny(g, cx + pt[0], cy + pt[1], 0xE8963C);
                 continue;
             } else if (e instanceof Player) {
@@ -675,24 +675,24 @@ public final class Minimap {
             dot(g, cx, cy, e.getX() - px, e.getZ() - pz, color, r, CommandScreen.isSelected(e.getId()) ? 0xFFFFFFFF : 0xFF000000);
         }
 
-        for (double[] pg : AlertClient.active()) {                                  // báo bị tấn công: chấm đỏ nhấp nháy
+        for (double[] pg : AlertClient.active()) {                                  // under-attack alert: flashing red dot
             double dx = pg[0] - px, dz = pg[1] - pz;
             if (dx * dx + dz * dz > range * range) continue;
             dot(g, cx, cy, dx, dz, 0xFF2020, 3, 0xFFFFFFFF);
         }
-        for (double[] pg : AlertClient.rings()) {                                   // hình vuông nhỏ dần tại nơi bị đánh
+        for (double[] pg : AlertClient.rings()) {                                   // shrinking square where attacked
             float[] pp = project(pg[0] - px, pg[1] - pz);
             if (pp == null) continue;
             ring(g, cx + Math.round(pp[0]), cy + Math.round(pp[1]), pg[2]);
         }
-        for (int i = 0; i < farId.length; i++) {                                    // quân của mình ở xa (không có thực thể trên client)
+        for (int i = 0; i < farId.length; i++) {                                    // own troops far away (no client entity)
             if (!farRemote(mc, i)) continue;
             double dx = farX[i] - px, dz = farZ[i] - pz;
             if (dx * dx + dz * dz > range * range) continue;
             dot(g, cx, cy, dx, dz, colorOfTeam(mc.player.getTeam(), 0x909090), 0, CommandScreen.isSelected(farId[i]) ? 0xFFFFFFFF : 0xFF000000);
         }
 
-        // người chơi: chấm trắng viền màu + vạch hướng nhìn (đúng chỗ đứng, có thể lệch tâm khi camera RTS đi xa)
+        // player: white dot with colour border + look direction line (real standing spot, may be off-centre when the RTS camera is far)
         int me = colorOfTeam(mc.player.getTeam(), 0xFFFFFF);
         double yaw = Math.toRadians(mc.player.getYRot());
         double ox = mc.player.getX() - px, oz = mc.player.getZ() - pz;
@@ -708,14 +708,14 @@ public final class Minimap {
             g.fill(x - 2, y - 2, x + 3, y + 3, 0xFF000000 | me);
             g.fill(x - 1, y - 1, x + 2, y + 2, 0xFFFFFFFF);
         }
-        // chỉ hướng bắc
+        // north indicator
         g.drawString(mc.font, "N", cx - 2, cy - Math.round(halfW * 0.5F) - 10, 0xFFE9C46A, true);
     }
 
-    // ------------------------------------------------------------------ minimap vuông kiểu RoN (camera RTS)
-    /** Cạnh (pixel GUI) của minimap vuông: to như RoN nhưng không quá nửa chiều cao màn hình. */
+    // ------------------------------------------------------------------ square RoN-style minimap (RTS camera)
+    /** Side (GUI pixels) of the square minimap: big like RoN but at most half the screen height. */
     public static int squareSize(int height) {
-        if (RtsCamera.active) return Math.max(64, Math.min(rtsLarge ? 240 : 120, height * 45 / 100));     // v894 (RoN mapGuiRadius 60 / 120): nhỏ 120, lớn 240 pixel GUI, không quá nửa màn hình
+        if (RtsCamera.active) return Math.max(64, Math.min(rtsLarge ? 240 : 120, height * 45 / 100));     // v894 (RoN mapGuiRadius 60 / 120): small 120, large 240 GUI pixels, at most half the screen
         return Math.max(64, Math.min(92, height * 11 / 50));
     }
     /** v815: RoN clock position: on the top-left corner of the square minimap, nudged up-left. */
@@ -726,7 +726,7 @@ public final class Minimap {
     private static int sqX(int width, int height) { return width - squareSize(height) - 6; }
     private static int sqY(int height) { return height - squareSize(height) - 6; }
 
-    /** (x, z) thế giới → toạ độ GUI trên minimap vuông (bắc ở trên, đông bên phải). */
+    /** World (x, z) → GUI coordinates on the square minimap (north up, east right). */
     private static float[] sq(double wx, double wz, int width, int height) {
         double span = TEX * texStep;
         int s = squareSize(height);
@@ -737,16 +737,16 @@ public final class Minimap {
     }
 
     /**
-     * v920 (như RoN: nội dung minimap xoay -45 độ cho khớp camera): bản đồ vuông xoay theo hướng nhìn của camera RTS để "lên" trên minimap = "lên" trên màn hình.
-     * Trước đây minimap luôn bắc ở trên nên khi camera xoay thì kéo / bấm trên minimap chạy ngược hướng so với cảnh nhìn thấy.
-     * Góc (radian) quay thuận chiều kim đồng hồ của bản đồ: hướng nhìn của camera (-sin yaw, cos yaw) phải lên đỉnh minimap.
+     * v920 (like RoN: minimap content rotated -45 degrees to match the camera): the square map rotates with the RTS camera view so "up" on the minimap = "up" on screen.
+     * Before, north was always up so with a rotated camera dragging / clicking on the minimap moved opposite to the view.
+     * Clockwise angle (radians) of the map: the camera view (-sin yaw, cos yaw) must point to the top of the minimap.
      */
     private static double camPhi() { return Math.toRadians(180.0D - RtsCamera.yaw()); }
 
-    /** Hệ số phóng để ảnh xoay phủ kín khung vuông (như RoN: không để góc trống). */
+    /** Scale factor so the rotated image covers the square frame (like RoN: no empty corners). */
     private static double camK(double phi) { return Math.abs(Math.cos(phi)) + Math.abs(Math.sin(phi)); }
 
-    /** Khung vuông đỏ viền trắng nhỏ dần (t: 0 -> 1 = 16px -> 3px bán kính). */
+    /** Shrinking red square with white border (t: 0 -> 1 = 16px -> 3px radius). */
     private static void ring(GuiGraphics g, int x, int y, double t) {
         int r = Math.round((float) (16 - 13 * t));
         g.fill(x - r - 1, y - r - 1, x + r + 2, y - r + 1, 0xFFFFFFFF);
@@ -759,7 +759,7 @@ public final class Minimap {
         g.fill(x + r, y - r, x + r + 1, y + r + 1, 0xFFFF2020);
     }
 
-    /** v351: chấm nhỏ cho thú săn / đơn vị trung lập (không đội): 2x2 điểm ảnh, không viền, để không lấn át quân hai bên. */
+    /** v351: small dot for game / neutral units (no team): 2x2 pixels, no border, not to crowd out both armies. */
     private static void tiny(GuiGraphics g, float cx, float cy, int rgb) {
         int x = Math.round(cx), y = Math.round(cy);
         g.fill(x, y, x + 2, y + 2, 0xFF000000 | rgb);
@@ -773,11 +773,11 @@ public final class Minimap {
 
     private static void renderSquare(GuiGraphics g, Minecraft mc, int width, int height) {
         int s = squareSize(height), x0 = sqX(width, height), y0 = sqY(height);
-        if (AlertClient.flashing()) g.fill(x0 - 2, y0 - 2, x0 + s + 2, y0 + s + 2, 0xFFFF2020);      // v454: bỏ khung vàng nhiều lớp, chỉ còn viền đen 1px (đỏ khi báo động)
+        if (AlertClient.flashing()) g.fill(x0 - 2, y0 - 2, x0 + s + 2, y0 + s + 2, 0xFFFF2020);      // v454: removed the multi-layer yellow frame, only a 1px black border (red on alert)
         g.fill(x0 - 1, y0 - 1, x0 + s + 1, y0 + s + 1, 0xFF000000);
         g.fill(x0, y0, x0 + s, y0 + s, 0xFF0A0A0A);
         g.enableScissor(x0, y0, x0 + s, y0 + s);
-        {                                                                          // địa hình xoay theo camera (v920)
+        {                                                                          // terrain rotated with the camera (v920)
             double phi = camPhi();
             g.pose().pushPose();
             g.pose().translate(x0 + s / 2.0F, y0 + s / 2.0F, 0.0F);
@@ -788,22 +788,22 @@ public final class Minimap {
             g.pose().popPose();
         }
         double span = TEX * texStep;
-        // công trình: ô vuông màu người chơi, luôn to ít nhất 5px để dễ thấy
+        // buildings: player-colour square, always at least 5px to be visible
         for (Marker m : BUILDINGS) {
             if (!(mc.player.getUUID().equals(m.owner) || visible(m.x + 0.5, m.z + 0.5))) continue;
             float[] p = sq(m.x + 0.5, m.z + 0.5, width, height);
-            int r = Math.max(m.color == 0xB0B0B0 ? 0 : 1, Math.round((float) (m.half * 0.6D / span * s * camK(camPhi()))));   // v351: công trình trung lập (không rõ chủ) nhỏ hơn
+            int r = Math.max(m.color == 0xB0B0B0 ? 0 : 1, Math.round((float) (m.half * 0.6D / span * s * camK(camPhi()))));   // v351: neutral buildings (unknown owner) smaller
             int rgb = m.color;
             g.fill(Math.round(p[0]) - r - 1, Math.round(p[1]) - r - 1, Math.round(p[0]) + r + 2, Math.round(p[1]) + r + 2, 0xFF000000);
             g.fill(Math.round(p[0]) - r, Math.round(p[1]) - r, Math.round(p[0]) + r + 1, Math.round(p[1]) + r + 1, (m.built ? 0xFF000000 : 0xC0000000) | rgb);
         }
-        // đơn vị: chấm 3x3 viền đen (chọn = viền trắng), thú săn cam nhỏ hơn
+        // units: 3x3 dot with black border (selected = white border), smaller orange game
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e == mc.player) continue;
             int color, r = 0;
             if (e instanceof AoeUnitEntity || e instanceof VillagerUnit) {
                 if (!visible(e.getX(), e.getZ())) continue;
-                if (e.getTeam() == null) {                                           // v351: đơn vị trung lập (không đội): chấm nhỏ xám
+                if (e.getTeam() == null) {                                           // v351: neutral units (no team): small grey dot
                     float[] pn = sq(e.getX(), e.getZ(), width, height);
                     tiny(g, pn[0], pn[1], 0x909090);
                     continue;
@@ -811,14 +811,14 @@ public final class Minimap {
                 color = colorOfTeam(e.getTeam(), 0x909090);
             } else if (e instanceof WildGameEntity) {
                 if (!visible(e.getX(), e.getZ())) continue;
-                float[] pw = sq(e.getX(), e.getZ(), width, height);                  // v351: thú săn chỉ là chấm nhỏ 2x2 không viền
+                float[] pw = sq(e.getX(), e.getZ(), width, height);                  // v351: game is just a small 2x2 dot without border
                 tiny(g, pw[0], pw[1], 0xE8963C);
                 continue;
             } else continue;
             float[] p = sq(e.getX(), e.getZ(), width, height);
             box(g, p[0], p[1], r, color, CommandScreen.isSelected(e.getId()) ? 0xFFFFFFFF : 0xFF000000);
         }
-        for (double[] pg : AlertClient.active()) {                                  // báo bị tấn công: chấm đỏ nhấp nháy
+        for (double[] pg : AlertClient.active()) {                                  // under-attack alert: flashing red dot
             float[] p = sq(pg[0], pg[1], width, height);
             box(g, p[0], p[1], 3, 0xFF2020, 0xFFFFFFFF);
         }
@@ -826,12 +826,12 @@ public final class Minimap {
             float[] p = sq(pg[0], pg[1], width, height);
             ring(g, Math.round(p[0]), Math.round(p[1]), pg[2]);
         }
-        for (int i = 0; i < farId.length; i++) {                                    // quân của mình ở xa (không có thực thể trên client)
+        for (int i = 0; i < farId.length; i++) {                                    // own troops far away (no client entity)
             if (!farRemote(mc, i)) continue;
             float[] p = sq(farX[i], farZ[i], width, height);
             box(g, p[0], p[1], 0, colorOfTeam(mc.player.getTeam(), 0x909090), CommandScreen.isSelected(farId[i]) ? 0xFFFFFFFF : 0xFF000000);
         }
-        // khung camera: bốn góc màn hình chiếu xuống đất
+        // camera frame: screen corners projected to the ground
         double[] c = RtsCamera.groundCorners();
         float[] pts = new float[8];
         for (int i = 0; i < 4; i++) {
@@ -852,7 +852,7 @@ public final class Minimap {
         }
     }
 
-    /** Đoạn thẳng 1 ô vuông trong hệ toạ độ bản đồ (đã xoay), vẽ bằng các ô nhỏ. */
+    /** 1-square line in (rotated) map coordinates, drawn with small squares. */
     private static void mapLine(GuiGraphics g, float x0, float z0, float x1, float z1, int color) {
         float dx = x1 - x0, dz = z1 - z0;
         int n = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dz))));
@@ -863,11 +863,11 @@ public final class Minimap {
         }
     }
 
-    // ------------------------------------------------------------------ tương tác (camera RTS)
+    // ------------------------------------------------------------------ interaction (RTS camera)
     private static int centerX(int width) { return width - Math.round(SIZE * 0.70710678F) - 10; }
     private static int centerY(int height) { return height - Math.round(Math.round(SIZE * 0.70710678F) * 0.5F) - 12; }
 
-    /** Con trỏ (toạ độ GUI) có nằm trên minimap không. */
+    /** Whether the cursor (GUI coordinates) is on the minimap. */
     public static boolean contains(double mx, double my, int width, int height) {
         if (!visible) return false;
         if (RtsCamera.active) {
@@ -878,7 +878,7 @@ public final class Minimap {
         return Math.abs(mx - centerX(width)) / hw + Math.abs(my - centerY(height)) / hh <= 1.0D;
     }
 
-    /** Điểm thế giới {x, z} ứng với con trỏ trên minimap; null nếu không nằm trên bản đồ. */
+    /** World point {x, z} under the cursor on the minimap; null if not on the map. */
     public static double[] screenToWorld(double mx, double my, int width, int height) {
         if (!contains(mx, my, width, height)) return null;
         if (RtsCamera.active) {
@@ -886,7 +886,7 @@ public final class Minimap {
             double span = TEX * texStep;
             double fx = Mth.clamp((mx - sqX(width, height)) / s, 0.0D, 1.0D) - 0.5D, fz = Mth.clamp((my - sqY(height)) / s, 0.0D, 1.0D) - 0.5D;
             double phi = camPhi(), c = Math.cos(phi), sn = Math.sin(phi), k = camK(phi);
-            double a = fx / k, b = fz / k;                                       // quay ngược lại góc của bản đồ
+            double a = fx / k, b = fz / k;                                       // rotate back by the map angle
             double u = a * c + b * sn, v = -a * sn + b * c;
             return new double[]{originX + (u + 0.5D) * span, originZ + (v + 0.5D) * span};
         }

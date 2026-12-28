@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Cắt sprite sheet hiệu ứng cận chiến (ChatGPT, lưới 4x2, nền đen) thành dải dọc 64x512 (8 khung 64x64) trong textures/fx.
-Dùng: python3 tools/cut_vfx.py <thư_mục_chứa_png>   (nền đen được giữ, game vẽ cộng sáng nên đen = trong suốt)"""
+"""Cut a melee effect sprite sheet (ChatGPT, 4x2 grid, black background) into vertical 64x512 strips (8 frames of 64x64) in textures/fx.
+Use: python3 tools/cut_vfx.py <folder_with_png>   (black background kept, the game draws additively so black = transparent)"""
 import os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))

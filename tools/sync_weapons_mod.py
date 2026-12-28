@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tạo lại thư mục weapons-mod/ (mod "AoE2 Weapons Only", mod id aoe2weapons) từ mod chính Rise of Cubic Empire.
+"""Rebuild the weapons-mod/ folder (mod "AoE2 Weapons Only", mod id aoe2weapons) from the main Rise of Cubic Empire mod.
 
-Chạy:  python3 tools/sync_weapons_mod.py          (ghi đè weapons-mod/)
-       python3 tools/sync_weapons_mod.py --check  (không ghi, thoát mã 1 nếu weapons-mod/ đã cũ so với mod chính: dùng trong CI)
+Run:  python3 tools/sync_weapons_mod.py          (overwrites weapons-mod/)
+       python3 tools/sync_weapons_mod.py --check  (no writing, exit code 1 if weapons-mod/ is stale vs the main mod: used in CI)
 
-Quy tắc: món nào trong ModItems được tạo bằng SwordItem / SpearItem / ArcherBowItem / UnitCrossbowItem / HandCannonItem / JavelinItem
-(hoặc nằm trong EXTRA_WEAPONS) thì là vũ khí và được đưa sang. Mọi khiên (registerShield) và bộ giáp (registerArmorSet) cũng được đưa sang. Trứng, thẻ triệu hồi, công trình, đạn công thành... KHÔNG đưa sang.
-Vũ khí mới thêm vào ModItems tự động có mặt ở mod vũ khí sau khi chạy script này.
+Rule: an item in ModItems made as SwordItem / SpearItem / ArcherBowItem / UnitCrossbowItem / HandCannonItem / JavelinItem
+(or in EXTRA_WEAPONS) is a weapon and is copied. Every shield (registerShield) and armour set (registerArmorSet) too. Eggs, summon cards, buildings, siege shots... are NOT copied.
+New weapons added to ModItems appear in the weapons mod automatically after running this script.
 """
 import json, os, re, shutil, sys, filecmp, tempfile
 
@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, 'weapons-mod')
 OLD_NS, NEW_NS = 'aoe2', 'aoe2weapons'
 OLD_PKG, NEW_PKG = 'com.aoe2mod', 'com.aoe2weapons'
 WEAPON_CLASSES = ('SwordItem', 'SpearItem', 'ArcherBowItem', 'UnitCrossbowItem', 'HandCannonItem', 'JavelinItem')
-EXTRA_WEAPONS = ('ninja_shuriken', 'elite_ninja_shuriken')       # vũ khí ném nhưng là Item thường
+EXTRA_WEAPONS = ('ninja_shuriken', 'elite_ninja_shuriken')       # thrown weapons that are plain Items
 COPY_CLASSES = ('item/TintedArmorItem', 'item/TintedShieldItem', 'item/ModArmorMaterials', 'item/SpearItem', 'item/ArcherBowItem', 'item/UnitCrossbowItem', 'item/HandCannonItem', 'item/JavelinItem',
                 'item/RangedBoost', 'item/ModTiers', 'entity/ThrownJavelin')
 
@@ -28,7 +28,7 @@ def read(p):
 
 
 def match_paren(s, i):
-    """i trỏ vào '(' ; trả về chỉ số ')' tương ứng (bỏ qua chuỗi)."""
+    """i points at '('; returns the index of the matching ')' (skipping strings)."""
     depth = 0
     j = i
     in_str = False
@@ -53,7 +53,7 @@ def match_paren(s, i):
 
 
 def find_items():
-    """Trả về danh sách theo đúng thứ tự trong ModItems: ('weapon', const, id, câu lệnh) | ('shield', None, id, câu lệnh) | ('armor', None, prefix, câu lệnh)."""
+    """Returns the list in ModItems order: ('weapon', const, id, statement) | ('shield', None, id, statement) | ('armor', None, prefix, statement)."""
     text = read(os.path.join(SRC, 'java/com/aoe2mod/registry/ModItems.java'))
     found = []
     for m in re.finditer(r'public static final RegistryObject<Item> (\w+) = ITEMS\.register\(', text):
@@ -69,7 +69,7 @@ def find_items():
         if cls in WEAPON_CLASSES or iid in EXTRA_WEAPONS:
             found.append((m.start(), 'weapon', m.group(1), iid, 'public static final RegistryObject<Item> %s = ITEMS.register%s;' % (m.group(1), body)))
     for kind, fn in (('shield', 'registerShield'), ('armor', 'registerArmorSet')):
-        for m in re.finditer(r'(?<!\w)%s\(' % fn, text):           # bỏ phần khai báo hàm (có "void" đứng trước)
+        for m in re.finditer(r'(?<!\w)%s\(' % fn, text):           # skip function declarations (preceded by "void")
             line_start = text.rfind('\n', 0, m.start()) + 1
             if 'void' in text[line_start:m.start()]:
                 continue
@@ -118,13 +118,13 @@ def build(out):
     entries = find_items()
     weapons = [(c, i, s) for k, c, i, s in entries if k == 'weapon']
     wids = [w[1] for w in weapons]
-    ids = []                                  # mọi món (vũ khí, khiên, 4 món giáp mỗi bộ) theo thứ tự đăng ký
+    ids = []                                  # every item (weapons, shields, 4 armour pieces per set) in registration order
     for k, c, i, s in entries:
         ids += [i] if k != 'armor' else ['%s_%s' % (i, p) for p in ('helmet', 'chestplate', 'leggings', 'boots')]
     w_set = set(ids)
     n_shield = sum(1 for e in entries if e[0] == 'shield')
     n_armor = sum(1 for e in entries if e[0] == 'armor')
-    # ---- chỉ giữ vũ khí có model (shuriken hiện chưa có model thì vẫn đăng ký, nhưng cảnh báo)
+    # ---- keep only weapons with a model (the shuriken without a model is still registered, with a warning)
     os.makedirs(out, exist_ok=True)
     jdir = os.path.join(out, 'src/main/java/com/aoe2weapons')
     rdir = os.path.join(out, 'src/main/resources')
@@ -134,24 +134,24 @@ def build(out):
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(content)
 
-    # ---- Java sao chép từ mod chính
+    # ---- Java copied from the main mod
     for c in COPY_CLASSES:
         src = read(os.path.join(SRC, 'java/com/aoe2mod', c + '.java'))
         src = rewrite_java(src)
         src = src.replace('com.aoe2weapons.registry.ModItems', 'com.aoe2weapons.registry.ModItems').replace('com.aoe2weapons.registry.ModEntities', 'com.aoe2weapons.registry.ModEntities')
         w(os.path.join(jdir, c + '.java'), src)
 
-    # ---- ModItems chỉ có vũ khí
+    # ---- ModItems has weapons only
     items = ['package com.aoe2weapons.registry;', '',
              'import com.aoe2weapons.WeaponsMod;', 'import com.aoe2weapons.item.*;',
              'import net.minecraft.tags.ItemTags;', 'import net.minecraft.world.item.ArmorItem;', 'import net.minecraft.world.item.Item;',
              'import net.minecraft.world.item.Items;', 'import net.minecraft.world.item.SwordItem;', 'import net.minecraft.world.item.crafting.Ingredient;',
              'import net.minecraftforge.registries.DeferredRegister;', 'import net.minecraftforge.registries.ForgeRegistries;',
              'import net.minecraftforge.registries.RegistryObject;', '', 'import java.util.ArrayList;', 'import java.util.List;', 'import java.util.function.Supplier;', '',
-             '/** TỰ SINH bởi tools/sync_weapons_mod.py từ ModItems của mod chính. Đừng sửa tay: sửa ở mod chính rồi chạy lại script. */',
+             '/** AUTO-GENERATED by tools/sync_weapons_mod.py from ModItems of the main mod. Do not edit by hand: edit the main mod and rerun the script. */',
              'public class ModItems {',
              '    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, WeaponsMod.MODID);',
-             '    /** Giáp và khiên nhuộm được (màu item phía client, rửa trong cauldron). */',
+             '    /** Dyeable armour and shields (client item colours, cauldron washing). */',
              '    public static final List<RegistryObject<Item>> DYEABLE_ARMOR = new ArrayList<>();',
              '    private static final Supplier<Ingredient> WOOD = () -> Ingredient.of(ItemTags.PLANKS);',
              '    private static final Supplier<Ingredient> IRON = () -> Ingredient.of(Items.IRON_INGOT);', '']
@@ -174,7 +174,7 @@ def build(out):
               '    }', '}', '']
     w(os.path.join(jdir, 'registry/ModItems.java'), '\n'.join(items))
 
-    # ---- danh sách id (dùng cho test) + bảng khắc chế
+    # ---- id list (for tests) + counter table
     combat = read(os.path.join(SRC, 'java/com/aoe2mod/event/CombatEvents.java'))
     pat = re.compile(r'weapon\.is\(ModItems\.(\w+)\.get\(\)\)\s*&&\s*(isMounted\(target\)|attacker\.getVehicle\(\) instanceof AbstractHorse)\)\s*\{\s*bonus\(event,\s*([0-9.]+F)\)')
     const_to_id = {c: i for c, i, _ in weapons}
@@ -185,19 +185,19 @@ def build(out):
             continue
         (mounted if m.group(2).startswith('isMounted') else riding).append((const_to_id[m.group(1)], m.group(3)))
     lst = ['package com.aoe2weapons;', '', 'import java.util.Map;', '',
-           '/** TỰ SINH bởi tools/sync_weapons_mod.py. */', 'public final class WeaponList {',
+           '/** AUTO-GENERATED by tools/sync_weapons_mod.py. */', 'public final class WeaponList {',
            '    private WeaponList() {}', '',
-           '    /** Mọi món của mod (vũ khí, khiên, giáp). */',
+           '    /** Every mod item (weapons, shields, armour). */',
            '    public static final String[] IDS = {%s};' % ', '.join('"%s"' % i for i in ids), '',
-           '    /** Chỉ vũ khí. */',
+           '    /** Weapons only. */',
            '    public static final String[] WEAPONS = {%s};' % ', '.join('"%s"' % i for i in wids), '',
-           '    /** Nhân sát thương khi mục tiêu là ngựa hoặc người đang cưỡi ngựa (giáo, pike, halberd, lạc đà). */',
+           '    /** Damage multiplier when the target is a horse or a mounted rider (spear, pike, halberd, camel). */',
            '    public static final Map<String, Float> VS_MOUNTED = Map.ofEntries(%s);' % ', '.join('Map.entry("%s", %s)' % e for e in mounted), '',
-           '    /** Nhân sát thương khi người cầm đang cưỡi ngựa (thương xung phong, kiếm kỵ binh). */',
+           '    /** Damage multiplier when the wielder is mounted (charging lance, cavalry sword). */',
            '    public static final Map<String, Float> WHEN_RIDING = Map.ofEntries(%s);' % ', '.join('Map.entry("%s", %s)' % e for e in riding), '}', '']
     w(os.path.join(jdir, 'WeaponList.java'), '\n'.join(lst))
 
-    # ---- các lớp viết tay trong tools/weapons_template
+    # ---- hand written classes in tools/weapons_template
     for root, _, files in os.walk(TPL):
         for fn in files:
             rel = os.path.relpath(os.path.join(root, fn), TPL)
@@ -207,7 +207,7 @@ def build(out):
             else:
                 w(os.path.join(out, rel), data)
 
-    # ---- tài nguyên: model, texture, lang, recipes
+    # ---- resources: models, textures, lang, recipes
     models, textures = set(), set()
     missing = []
     for iid in ids:
@@ -253,11 +253,11 @@ def build(out):
             continue
         txt = read(p)
         refs = set(re.findall(r'"aoe2:(\w+)"', txt))
-        if refs - w_set:                      # công thức dùng thứ không phải vũ khí (giáp, công trình...): bỏ
+        if refs - w_set:                      # recipes using non weapons (armour, buildings...): dropped
             continue
         w(os.path.join(rdir, 'data', NEW_NS, 'recipes', iid + '.json'), txt.replace('aoe2:', NEW_NS + ':'))
         n_recipes += 1
-    empty = os.path.join(SRC, 'resources/data/aoe2/structures/empty.nbt')      # khung rỗng cho GameTest
+    empty = os.path.join(SRC, 'resources/data/aoe2/structures/empty.nbt')      # empty frame for GameTest
     if os.path.exists(empty):
         dst = os.path.join(rdir, 'data', NEW_NS, 'structures/empty.nbt')
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -266,7 +266,7 @@ def build(out):
     bg = read(os.path.join(ROOT, 'build.gradle'))
     bg = re.sub(r"\s*args '-mixin\.config=aoe2\.mixins\.json'[^\n]*", '', bg)
     bg = re.sub(r"\s*'MixinConfigs'[^\n]*", '', bg)
-    bg = re.sub(r"\n    id 'org\.spongepowered\.mixin'[^\n]*", '', bg)              # v903: mod vũ khí không có Mixin
+    bg = re.sub(r"\n    id 'org\.spongepowered\.mixin'[^\n]*", '', bg)              # v903: the weapons mod has no Mixin
     bg = re.sub(r"\nmixin \{[^}]*\}\n", '\n', bg)
     bg = re.sub(r"\n    annotationProcessor 'org\.spongepowered[^\n]*", '', bg)
     w(os.path.join(out, 'build.gradle'), bg)

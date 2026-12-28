@@ -7,13 +7,13 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Smoked: nạn nhân của bom khói. Sát thương nó GÂY RA giảm (xem event/SmokeEvents), khói lởn vởn quanh đầu.
- * Chính việc giảm sát thương nằm ở SmokeEvents để áp dụng cho cả cận chiến, tên, đạn và công thành.
+ * Smoked: a smoke bomb victim. The damage it DEALS is reduced (see event/SmokeEvents), smoke lingering around its head.
+ * The damage reduction itself is in SmokeEvents so it applies to melee, arrows, shots and siege.
  */
 public class SmokedEffect extends MobEffect {
-    /** Hệ số sát thương gây ra khi đang bị khói (0.7 = giảm 30%). */
+    /** Outgoing damage factor while smoked (0.7 = 30% less). */
     public static final float DAMAGE_MULT = 0.7F;
-    /** Thời gian hiệu ứng mỗi lần trúng bom (tick): 5 giây. */
+    /** Effect duration per bomb hit (ticks): 5 seconds. */
     public static final int DURATION = 100;
 
     public SmokedEffect() {
@@ -29,7 +29,7 @@ public class SmokedEffect extends MobEffect {
     public void applyEffectTick(LivingEntity e, int amplifier) {
         if (e.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + e.getBbHeight() * 0.95D, e.getZ(), 3, 0.25D, 0.15D, 0.25D, 0.01D);
-            double ang = e.tickCount * 0.35D, r = e.getBbWidth() * 0.8D;                                  // vòng khói xoáy quanh thân
+            double ang = e.tickCount * 0.35D, r = e.getBbWidth() * 0.8D;                                  // smoke swirl around the body
             for (int k = 0; k < 2; k++) {
                 double a = ang + k * Math.PI;
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE, e.getX() + Math.cos(a) * r, e.getY() + e.getBbHeight() * 0.5D, e.getZ() + Math.sin(a) * r, 0, -Math.sin(a) * 0.4D, 0.02D, Math.cos(a) * 0.4D, 0.06D);

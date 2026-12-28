@@ -20,7 +20,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid = WeaponsMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class WeaponsClient {
 
-    /** Cung và nỏ cần các thuộc tính model (pull / pulling / charged / firework) để đổi texture khi kéo dây, giống vanilla. */
+    /** Bows and crossbows need model properties (pull / pulling / charged / firework) to switch textures when drawn, like vanilla. */
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
@@ -51,7 +51,7 @@ public class WeaponsClient {
         });
     }
 
-    /** Tô màu lớp 0 (lớp xám) của icon giáp / khiên theo màu nhuộm; lớp 1 (overlay) giữ nguyên. */
+    /** Tint layer 0 (grey layer) of armour / shield icons by dye colour; layer 1 (overlay) unchanged. */
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == 0 ? ((net.minecraft.world.item.DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
@@ -63,7 +63,7 @@ public class WeaponsClient {
         event.registerEntityRenderer(ModEntities.JAVELIN.get(), JavelinRenderer::new);
     }
 
-    /** Lao / rìu đang bay: vẽ chính vật phẩm (rìu xoay tròn, lao hướng theo đường bay). */
+    /** Flying javelin / axe: render the item itself (axe spins, javelin points along flight). */
     public static class JavelinRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<ThrownJavelin> {
         private final net.minecraft.client.renderer.entity.ItemRenderer items;
 

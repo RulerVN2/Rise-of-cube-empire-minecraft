@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tách giáp ChatGPT (art_override/<bộ>_layer_N.png + _overlay.png đã gộp lại) thành lớp vải nhuộm màu đội (base, xám ~215) và lớp giữ nguyên màu (overlay).
-Vải = pixel xám, nhẵn (ít nhiễu), sáng; lọc median + bỏ vệt nhỏ để thép / giáp xích không bị nhuộm lốm đốm. Bộ có thân không nhuộm thì không tách."""
+"""Split ChatGPT armour (art_override/<set>_layer_N.png + _overlay.png merged back) into a team dyed cloth layer (base, grey ~215) and a fixed colour layer (overlay).
+Cloth = grey, smooth (little noise), light pixels; median filter + drop small specks so steel / mail isn't dyed in spots. Sets whose torso isn't dyed aren't split."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -20,7 +20,7 @@ def box(a, r):
     return out / (n * n)
 
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else ""      # thư mục ảnh gốc 1024x512 của ChatGPT (armor/<bộ>_layer_N.png)
+SRC = sys.argv[1] if len(sys.argv) > 1 else ""      # ChatGPT's 1024x512 source folder (armor/<set>_layer_N.png)
 
 
 def down(path, f):
@@ -39,7 +39,7 @@ ACC = []
 
 
 def accent(base, ov, full):
-    """Dải vai (6 hàng trên cùng của mặt tay) + đai lưng (4 hàng quanh thân) vẽ xám 215 để game nhuộm màu đội; chỉ vẽ lên pixel đang có giáp."""
+    """Shoulder band (top 6 rows of the arm faces) + belt (4 rows round the torso) drawn grey 215 so the game dyes team colour; only painted on pixels with armour."""
     for (x0, x1, y0, y1) in ((80, 112, 40, 46), (32, 80, 51, 55)):
         for y in range(y0, y1):
             shade = 1.0 if y == y0 else 0.94 if y == y1 - 1 else 0.98
@@ -74,12 +74,12 @@ def run():
                 g = full[mask][:, :3].astype(float)
                 k = 215 / max(g.mean(), 1)
                 base[mask, :3] = np.clip(g * k, 0, 255).astype(np.uint8); base[mask, 3] = 255
-                if metal:                      # thép / giáp xích: giữ 30% màu thật, 70% màu đội (đồng nhất theo vùng, không lốm đốm)
+                if metal:                      # steel / mail: keep 30% real colour, 70% team colour (uniform by region, not spotty)
                     ov[mask, 3] = 80
                 else:
                     ov[mask] = 0
             if L == 1 and (base[40:64, 32:112, 3] > 0).sum() < 0.08 * (full[40:64, 32:112, 3] > 0).sum():
-                accent(base, ov, full)       # bộ không có vải nhuộm được: thêm đai lưng + dải vai màu đội
+                accent(base, ov, full)       # sets with no dyeable cloth: add a team colour belt + shoulder band
                 ACC.append(name)
             Image.fromarray(base).save(D + f"{name}_layer_{L}.png"); Image.fromarray(ov).save(D + f"{name}_layer_{L}_overlay.png")
 

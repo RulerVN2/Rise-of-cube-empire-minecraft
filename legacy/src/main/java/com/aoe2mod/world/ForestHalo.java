@@ -8,30 +8,30 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Rừng chặn đường như AoE2: quanh gốc mỗi cây Arabia đặt 2 lớp lá thấp (cao 2 block, lính bước lên tối đa 1 block nên không trèo qua được),
- * nên cả khu rừng thành một mảng đặc: lính/dân/ngựa không đi xuyên qua, chỉ đi vòng hoặc chặt dần từ ngoài vào.
- * Lá không "persistent" nên theo cơ chế vanilla: khi hết gỗ gần đó lá tự rụng; Villager chặt gỗ thì dọn lá thừa ngay (release).
+ * AoE2 style blocking forest: around each Arabia tree trunk place 2 layers of low leaves (2 high, soldiers step up at most 1 so can't climb),
+ * so the forest is a solid mass: soldiers/villagers/horses can't cross, only go around or chop from outside in.
+ * Leaves aren't "persistent" so vanilla rules: they decay when no wood is near; villagers chopping clear leftover leaves at once (release).
  */
 public final class ForestHalo {
-    /** Ô lệch (dx, dz) thuộc vành đai nếu dx² + dz² ≤ 5 (21 ô: hình vuông 5x5 bỏ 4 góc). */
+    /** Offset cell (dx, dz) is in the ring if dx² + dz² ≤ 5 (21 cells: a 5x5 square minus 4 corners). */
     private static final int R2 = 5;
 
     private ForestHalo() {}
 
-    /** Gọi sau khi cây đã mọc: bao quanh gốc `trunk` bằng 2 lớp lá cùng loại với tán cây. */
+    /** Call after the tree grows: ring trunk `trunk` with 2 layers of the canopy's leaves. */
     public static void surround(LevelAccessor level, BlockPos trunk, boolean acacia) {
         surround(level, trunk, acacia ? Blocks.ACACIA_LEAVES : Blocks.OAK_LEAVES);
     }
 
-    /** Như trên nhưng chọn loại lá (RoN Arabia dùng lá vân sam); mặt đất cỏ hoặc cát đều được. */
+    /** As above but choose the leaf type (RoN Arabia uses spruce leaves); grass or sand ground both fine. */
     public static void surround(LevelAccessor level, BlockPos trunk, net.minecraft.world.level.block.Block leafBlock) {
         BlockState leaf = leafBlock.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false);
         BlockPos.MutableBlockPos c = new BlockPos.MutableBlockPos();
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 if ((dx == 0 && dz == 0) || dx * dx + dz * dz > R2) continue;
-                int dist = Math.min(6, Math.abs(dx) + Math.abs(dz));            // khoảng cách lá tới thân (đủ nhỏ để không bị rụng)
-                for (int dy : new int[]{0, -1, 1}) {                              // mặt đất có thể lệch 1 block quanh gốc
+                int dist = Math.min(6, Math.abs(dx) + Math.abs(dz));            // leaf distance to trunk (small enough not to decay)
+                for (int dy : new int[]{0, -1, 1}) {                              // ground may differ by 1 block around the trunk
                     c.set(trunk.getX() + dx, trunk.getY() + dy, trunk.getZ() + dz);
                     if (!level.getBlockState(c).isAir() || !level.getBlockState(c.above()).isAir()) continue;
                     if (!level.getBlockState(c.below()).is(Blocks.GRASS_BLOCK) && !level.getBlockState(c.below()).is(Blocks.SAND)) continue;
@@ -43,7 +43,7 @@ public final class ForestHalo {
         }
     }
 
-    /** Một khúc gỗ vừa bị chặt tại `log`: dọn các ô lá vành đai không còn khúc gỗ nào gần (dân làng đi được qua chỗ đã chặt). */
+    /** A log was just chopped at `log`: clear ring leaf cells with no log nearby (villagers can pass the chopped spot). */
     public static void release(LevelAccessor level, BlockPos log) {
         BlockPos.MutableBlockPos c = new BlockPos.MutableBlockPos();
         for (int dx = -2; dx <= 2; dx++) {
@@ -60,7 +60,7 @@ public final class ForestHalo {
         }
     }
 
-    /** Lá ở 1 hoặc 2 lớp sát mặt đất (không phải tán cây). */
+    /** Leaves in the 1 or 2 layers next to ground (not canopy). */
     private static boolean isGroundLayer(LevelAccessor level, BlockPos pos) {
         BlockPos below = pos.below();
         BlockState b = level.getBlockState(below);

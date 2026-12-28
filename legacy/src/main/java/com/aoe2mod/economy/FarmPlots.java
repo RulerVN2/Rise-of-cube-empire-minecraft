@@ -13,25 +13,25 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ruộng do Villager tự dựng: ô 5x5, giữa là 1 ô nước, 24 ô farmland trồng lúa mì. Toạ độ "tâm" có y = mặt đất
- * (tầng cây trồng); farmland và nước nằm ở y-1. Mỗi ruộng chỉ một Villager làm (như AoE2).
+ * A farm built by a Villager: 5x5, one water cell in the middle, 24 farmland cells of wheat. "Centre" y = ground
+ * (crop layer); farmland and water at y-1. Each farm has only one Villager (like AoE2).
  */
 public final class FarmPlots {
-    /** v664: kinh tế chỉ còn Gỗ + Vàng: tắt Farm ở mọi phe (nút, lệnh, AI). Mã ruộng giữ lại để thế giới cũ vẫn tải được. */
+    /** v664: the economy is only Wood + Gold: Farms disabled for every faction (button, command, AI). Farm code kept so old worlds still load. */
     public static final boolean ENABLED = false;
     public static final int HALF = 2;
-    public static final int CELLS = (2 * HALF + 1) * (2 * HALF + 1);      // 25 (ô giữa là nước)
+    public static final int CELLS = (2 * HALF + 1) * (2 * HALF + 1);      // 25 (middle cell is water)
     public static final int COST_WOOD = 60;
     private static final int MIN_RING = 7, MAX_RING = 18;
-    private static final Map<Long, Long> RESERVED = new ConcurrentHashMap<>();   // tâm → thời điểm hết giữ chỗ
-    private static final Map<Long, java.util.UUID> HOLDER = new ConcurrentHashMap<>();   // tâm → dân làng đang giữ chỗ (v473)
+    private static final Map<Long, Long> RESERVED = new ConcurrentHashMap<>();   // centre → reservation expiry time
+    private static final Map<Long, java.util.UUID> HOLDER = new ConcurrentHashMap<>();   // centre → villager holding the reservation (v473)
 
-    /** v473: xoá mọi giữ chỗ (đổi / vào thế giới mới) — bản đồ này là static nên trước đây giữ chỗ cũ sống sót qua các lần vào thế giới. */
+    /** v473: clear every reservation (switch / enter a new world): this map is static so old reservations used to survive across world joins. */
     public static void clearAll() { RESERVED.clear(); HOLDER.clear(); }
 
     public static void reserve(BlockPos center, long until, java.util.UUID holder) { reserve(center, until); HOLDER.put(center.asLong(), holder); }
 
-    /** Giữ chỗ chỉ có nghĩa khi dân làng giữ nó còn sống và vẫn đang có lệnh dựng đúng chỗ đó. */
+    /** A reservation only means something while the holding villager is alive and still ordered to build exactly there. */
     private static boolean stale(ServerLevel level, long key) {
         java.util.UUID h = HOLDER.get(key);
         if (h == null) return false;
@@ -57,7 +57,7 @@ public final class FarmPlots {
         return false;
     }
 
-    /** Tìm chỗ trống bằng phẳng gần `core` nhất; null nếu không có. */
+    /** Find the nearest flat free spot to `core`; null if none. */
     @Nullable
     public static BlockPos findSite(ServerLevel level, BlockPos core) {
         long now = level.getGameTime();
@@ -83,8 +83,8 @@ public final class FarmPlots {
     }
 
     /**
-     * Ruộng quanh một Mill / Town Center (Shift+bấm): chỗ trống gần nhất cách mép công trình ~1 ô, không đè công trình / ruộng khác / chỗ đã giữ.
-     * `extent` = nửa cạnh lớn nhất của công trình (block).
+     * Farm around a Mill / Town Center (Shift+click): nearest free spot about 1 cell from the building edge, not over buildings / other farms / reserved spots.
+     * `extent` = largest half side of the building (blocks).
      */
     @Nullable
     public static BlockPos findAround(ServerLevel level, BlockPos core, int extent) {
@@ -116,7 +116,7 @@ public final class FarmPlots {
                 boolean edge = Math.abs(dx) == HALF + 1 || Math.abs(dz) == HALF + 1;
                 BlockPos g = new BlockPos(c.getX() + dx, c.getY() - 1, c.getZ() + dz);
                 if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, g)) return true;
-                if (edge) continue;                                                          // viền ngoài chỉ để chừa khoảng cách với công trình
+                if (edge) continue;                                                          // the outer rim only keeps distance from buildings
                 if (level.getBlockState(g).getBlock() instanceof com.aoe2mod.block.FieldSoilBlock
                         || level.getBlockState(g.above()).getBlock() instanceof com.aoe2mod.block.FieldCropBlock) return true;
             }
@@ -124,7 +124,7 @@ public final class FarmPlots {
         return false;
     }
 
-    /** Y của ô trống đầu tiên phía trên mặt đất (bỏ qua lá / thân cây / cỏ). Không dùng heightmap NO_LEAVES vì client không có heightmap đó. */
+    /** Y of the first empty cell above ground (skipping leaves / logs / grass). Doesn't use the NO_LEAVES heightmap since the client lacks it. */
     public static int groundTop(net.minecraft.world.level.LevelReader level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         int min = level.getMinBuildHeight();
@@ -154,9 +154,9 @@ public final class FarmPlots {
     }
 
     /**
-     * Kiểm tra ruộng 5x5 tâm (cx, cz) đặt được ở bất kỳ đâu (không cần Mill / Town Center): địa hình lệch tối đa 2 block,
-     * không đè nước / thân cây, phía trên thoáng. Trả về y tầng cây trồng (= cột cao nhất), hoặc Integer.MIN_VALUE nếu không đặt được.
-     * Dùng chung client (ghost) và server (xác nhận); chỗ thấp hơn sẽ được đắp đất khi dựng.
+     * Check a 5x5 farm at (cx, cz) can be placed anywhere (no Mill / Town Center needed): terrain varies at most 2 blocks,
+     * not on water / logs, clear above. Returns the crop layer y (= highest column), or Integer.MIN_VALUE if not placeable.
+     * Shared by client (ghost) and server (confirm); lower spots are filled with earth when built.
      */
     public record Check(int y, String bad) {
         public boolean ok() { return bad == null; }
@@ -167,10 +167,10 @@ public final class FarmPlots {
         return c.ok() ? c.y() : Integer.MIN_VALUE;
     }
 
-    /** Như checkCenter nhưng trả về lý do (khóa lang gui.aoe2.farm.bad.*) khi không đặt được. */
+    /** Like checkCenter but returns the reason (lang key gui.aoe2.farm.bad.*) when not placeable. */
     public static Check check(net.minecraft.world.level.LevelReader level, int cx, int cz) {
-        // v125 (như RoN): đặt gần như ở đâu cũng được. Ruộng tự san phẳng theo độ cao ở TÂM, dọn cây cỏ / đất nhô lên, đắp đất chỗ trũng.
-        // Chỉ từ chối: chunk chưa nạp, dốc quá (>8 block), nước, hoặc đè công trình / ruộng khác (server kiểm tra thêm).
+        // v125 (like RoN): place nearly anywhere. The farm levels itself to the CENTRE height, clears plants / protruding earth, fills dips.
+        // Only refuses: chunk not loaded, too steep (>8 blocks), water, or over a building / another farm (server checks more).
         if (!level.hasChunksAt(cx - HALF, cz - HALF, cx + HALF, cz + HALF)) return new Check(0, "chunk");
         int cy = groundTop(level, cx, cz);
         if (cy <= level.getMinBuildHeight() + 1) return new Check(cy, "chunk");
@@ -185,30 +185,30 @@ public final class FarmPlots {
         return new Check(cy, null);
     }
 
-    /** Chỗ này đã có ruộng khác đang được giữ chỗ chưa. */
+    /** Whether another farm already has this spot reserved. */
     public static boolean taken(ServerLevel level, BlockPos center, long now) { return reservedNear(level, center, now); }
 
-    /** Ô thứ i (0 = nước ở giữa, 1..24 = farmland) của ruộng có tâm `c`. */
+    /** Cell i (0 = centre water, 1..24 = farmland) of the farm centred at `c`. */
     public static BlockPos cell(BlockPos c, int i) {
         if (i == 0) return c;
         int n = i - 1;
-        int idx = n >= 12 ? n + 1 : n;                       // bỏ qua ô giữa (idx 12 trong lưới 5x5)
+        int idx = n >= 12 ? n + 1 : n;                       // skip the middle cell (idx 12 in the 5x5 grid)
         return c.offset(idx % 5 - HALF, 0, idx / 5 - HALF);
     }
 
-    /** Dựng ô thứ i (san phẳng theo tầng cây trồng y của tâm); trả về false nếu ô nằm trong công trình (bỏ qua). */
+    /** Build cell i (levelled to the centre's crop layer y); returns false if the cell is inside a building (skipped). */
     public static boolean build(ServerLevel level, BlockPos c, int i) {
         BlockPos p = cell(c, i);
         BlockPos ground = p.below();
         if (com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, ground) || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, p)) return false;
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ());
-        for (int y = Math.min(top + 1, p.getY() + 12); y >= p.getY(); y--) {         // dọn mọi thứ nhô lên khỏi mặt ruộng (cây, cỏ, đất cao)
+        for (int y = Math.min(top + 1, p.getY() + 12); y >= p.getY(); y--) {         // clear everything above the field (trees, grass, higher earth)
             BlockPos q = new BlockPos(p.getX(), y, p.getZ());
             BlockState st = level.getBlockState(q);
             if (st.isAir() || level.getBlockEntity(q) != null || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;
             level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         }
-        for (int y = ground.getY(); y > ground.getY() - 10; y--) {                    // chỗ trũng: đắp đất tới khi chạm nền
+        for (int y = ground.getY(); y > ground.getY() - 10; y--) {                    // dip: fill earth until it meets ground
             BlockPos fill = new BlockPos(p.getX(), y, p.getZ());
             BlockState st = level.getBlockState(fill);
             if (!(st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty())) break;
@@ -224,8 +224,8 @@ public final class FarmPlots {
         return true;
     }
 
-    // ---------------------------------------------------------------- v363: nền móng ruộng
-    /** Thảm màu người chơi trải 5x5 ngay khi lệnh dựng ruộng được nhận, để người chơi thấy nông dân sẽ dựng ở đâu. Từng ô tự biến mất khi build() dọn ô đó. */
+    // ---------------------------------------------------------------- v363: farm foundation
+    /** A 5x5 player-colour carpet laid as soon as the build order is accepted, so players see where the farmer will build. Cells vanish as build() clears them. */
     public static void markFoundation(ServerLevel level, BlockPos c, net.minecraft.world.item.DyeColor dye) {
         net.minecraft.world.level.block.Block carpet = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
                 new net.minecraft.resources.ResourceLocation("minecraft", dye.getName() + "_carpet"));
@@ -240,7 +240,7 @@ public final class FarmPlots {
         }
     }
 
-    /** Gỡ phần thảm nền còn sót (lệnh bị hủy / nông dân chết / xong ruộng). Chỉ gỡ thảm ở tầng cây trồng của ruộng. */
+    /** Remove leftover floor carpet (order cancelled / farmer died / farm done). Only removes carpet at the farm's crop layer. */
     public static void clearFoundation(ServerLevel level, BlockPos c) {
         for (int i = 0; i < CELLS; i++) {
             BlockPos p = i == 0 ? c : cell(c, i);

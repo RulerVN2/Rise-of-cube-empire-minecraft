@@ -5,17 +5,17 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Bản sao phía client của Age/công nghệ/công trình của chính người chơi (server gửi khi đổi). */
+/** Client copy of the player's own Age/techs/buildings (server sends on change). */
 public final class ClientTech {
     public static int age;
     public static Set<String> techs = new HashSet<>();
     public static Map<String, Integer> buildings = new HashMap<>();
-    /** Id civ của chính người chơi ("" = chưa chọn). */
+    /** The player's own civ id ("" = not chosen). */
     public static String civ = "";
-    /** Civ có bonus đồng đội đang hưởng (franks, mongols: tầm nhìn; vikings: Dock rẻ hơn). */
+    /** Civs whose team bonus is active (franks, mongols: vision; vikings: cheaper Dock). */
     public static Set<String> team = new HashSet<>();
 
-    /** Mục (đơn vị huấn luyện / công nghệ) có nằm trong cây công nghệ civ của người chơi không. */
+    /** Whether the item (trainable unit / tech) is in the player's civ tech tree. */
     public static boolean civHas(String id) {
         com.aoe2mod.civ.Civ c = com.aoe2mod.civ.Civ.byId(civ);
         return c == null || c.has(id);

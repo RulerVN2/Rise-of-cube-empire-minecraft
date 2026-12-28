@@ -12,17 +12,17 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 /**
- * Hitbox của công trình đã xây xong: mọi ô TRỐNG trong vùng chiếm (sân trong, sảnh, cửa vòm...) được lấp bằng khối barrier vô hình,
- * nên lính / dân / mob không thể chui vào hay đi xuyên qua công trình, và tìm đường (pathfinding) coi cả vùng như một khối đặc.
- * Khi lõi công trình bị phá, các khối barrier này được gỡ.
+ * Hitbox of a finished building: every EMPTY cell in the footprint (courtyard, hall, archway...) is filled with invisible barrier blocks,
+ * so soldiers / villagers / mobs can't get in or walk through the building, and pathfinding treats the whole area as solid.
+ * When the building core is broken, these barrier blocks are removed.
  */
 public final class BuildingHitbox {
     private BuildingHitbox() {}
 
-    /** Cờ setBlock: gửi cho client (2) + không cập nhật hình dạng hàng xóm (16) cho nhẹ. */
+    /** setBlock flags: send to client (2) + no neighbour shape updates (16) to keep it light. */
     private static final int FLAGS = 2 | 16;
 
-    /** Khối hộp hitbox (toạ độ thế giới): vùng chiếm, từ nền tới đỉnh công trình. */
+    /** Hitbox box (world coordinates): the footprint, from floor to roof. */
     public static AABB box(BlockPos core, Building b, Rotation r) { return BuildingPlacement.footprint(core, b, r); }
     public static AABB box(BlockPos core, Building b, String v, Rotation r) { return BuildingPlacement.footprint(core, b, v, r); }
 
@@ -30,7 +30,7 @@ public final class BuildingHitbox {
         return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
     }
 
-    /** Đưa mọi mob (không phải người chơi) đang đứng trong vùng ra ngoài rồi lấp các ô trống. Trả về số khối đã đặt. */
+    /** Move every mob (not players) standing in the area outside, then fill the empty cells. Returns the number of blocks placed. */
     public static int seal(ServerLevel level, BlockPos core, Building b, Rotation r) { return seal(level, core, b, "", r); }
 
     public static int seal(ServerLevel level, BlockPos core, Building b, String v, Rotation r) {
@@ -47,7 +47,7 @@ public final class BuildingHitbox {
         for (int lx = 0; lx < b.w(v); lx++) {
             for (int lz = 0; lz < b.d(v); lz++) {
                 for (int ly = 0; ly < b.h(v); ly++) {
-                    if (lx == b.w(v) / 2 && ly == 0 && lz == b.d(v) / 2) continue;          // ô lõi
+                    if (lx == b.w(v) / 2 && ly == 0 && lz == b.d(v) / 2) continue;          // core cell
                     BlockPos p = BuildingPlacement.worldPos(core, b, v, lx, ly, lz, r);
                     if (!level.hasChunkAt(p)) continue;
                     if (fillable(level.getBlockState(p))) {
@@ -60,7 +60,7 @@ public final class BuildingHitbox {
         return n;
     }
 
-    /** Gỡ các khối barrier trong vùng chiếm (khi công trình bị phá). Trả về số khối đã gỡ. */
+    /** Remove the barrier blocks in the footprint (when the building is broken). Returns the number removed. */
     public static int unseal(ServerLevel level, BlockPos core, Building b, Rotation r) { return unseal(level, core, b, "", r); }
 
     public static int unseal(ServerLevel level, BlockPos core, Building b, String v, Rotation r) {

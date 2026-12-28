@@ -25,8 +25,8 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.UUID;
 
 /**
- * v810 — hiệu ứng của các công nghệ lấy từ Reign of Nether (Piglin, Horde, enchant của Villager).
- * Phần lớn khả năng "bật tay" của RoN được làm thành hiệu ứng tự động cho đơn giản.
+ * v810: effects of techs taken from Reign of Nether (Piglin, Horde, Villager enchants).
+ * Most of RoN's manually activated abilities are automatic effects for simplicity.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class RonTechEvents {
@@ -51,7 +51,7 @@ public final class RonTechEvents {
         }
     }
 
-    /** v904 War Bear: cú vả quét mọi kẻ địch trong 2.5 block quanh mục tiêu (tối đa 6, mỗi con 75% sát thương), hất lùi; mục tiêu và các con bị trúng đều choáng 1.5 s. */
+    /** v904 War Bear: the swipe hits every enemy within 2.5 blocks of the target (at most 6, each 75% damage), knockback; target and those hit are stunned 1.5 s. */
     public static final int BEAR_STUN_TICKS = 30;
     public static final double BEAR_RADIUS = 2.5D;
 
@@ -104,7 +104,7 @@ public final class RonTechEvents {
         }
     }
 
-    /** Gọi từ AoeUnitEntity.doHurtTarget khi đòn cận chiến trúng. */
+    /** Called from AoeUnitEntity.doHurtTarget when a melee hit lands. */
     public static void onMeleeHit(AoeUnitEntity a, LivingEntity target) {
         UUID owner = a.getOwnerUUID().orElse(null);
         if (owner == null || !(a.level() instanceof ServerLevel sl)) return;
@@ -115,7 +115,7 @@ public final class RonTechEvents {
     }
 
     @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event) {                              // Charred Bones: Wither Skeleton miễn nhiễm lửa thường (không miễn dung nham)
+    public static void onAttack(LivingAttackEvent event) {                              // Charred Bones: Wither Skeletons are immune to normal fire (not lava)
         if (event.getEntity() instanceof AoeUnitEntity v && v.getUnit().id.equals("wither_skeleton") && v.ownerHasTech("fire_resistance")
                 && (event.getSource().is(DamageTypes.IN_FIRE) || event.getSource().is(DamageTypes.ON_FIRE))) {
             v.clearFire();
@@ -133,15 +133,15 @@ public final class RonTechEvents {
             if (vid.equals("piglin_brute") && src.is(DamageTypeTags.IS_PROJECTILE) && com.aoe2mod.ability.UnitAbilities.on(v, "shield"))   // v815 RoN Toggle Shield (button)
                 event.setAmount(event.getAmount() * (float) (1.0D - com.aoe2mod.ability.UnitAbilities.SHIELD_RESIST));
         }
-        if (victim.getPersistentData().getLong("aoe2_breached") > sl.getGameTime()) event.setAmount(event.getAmount() * 1.2F);   // Breaching: giáp yếu đi
+        if (victim.getPersistentData().getLong("aoe2_breached") > sl.getGameTime()) event.setAmount(event.getAmount() * 1.2F);   // Breaching: armour weakened
         if (!(src.getEntity() instanceof AoeUnitEntity a)) return;
         UUID owner = a.getOwnerUUID().orElse(null);
         if (owner == null) return;
         String u = a.getUnit().id;
-        if (a.getUnit().tags.contains("mage") && (a.ownerHasTech("zeal") || a.ownerHasTech("arcane_surge"))) event.setAmount(event.getAmount() * 1.25F);      // Zeal: pháp sư +25% sát thương
+        if (a.getUnit().tags.contains("mage") && (a.ownerHasTech("zeal") || a.ownerHasTech("arcane_surge"))) event.setAmount(event.getAmount() * 1.25F);      // Zeal: casters +25% damage
         if (src.getDirectEntity() == a && a.getUnit().tags.contains("infantry") && a.ownerHasTech("breaching") && foe(a, owner, victim))
-            victim.getPersistentData().putLong("aoe2_breached", sl.getGameTime() + 100L);                                 // đòn cận chiến đánh dấu 5 giây
-        if (u.equals("ghast") && a.ownerHasTech("soul_fireballs"))                                                      // Soul Fireballs: lửa hồn làm chậm quanh điểm trúng
+            victim.getPersistentData().putLong("aoe2_breached", sl.getGameTime() + 100L);                                 // melee hits mark for 5 s
+        if (u.equals("ghast") && a.ownerHasTech("soul_fireballs"))                                                      // Soul Fireballs: soul fire slows around the hit
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(3.0D)))
                 if (e == victim || foe(a, owner, e)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
     }
@@ -154,7 +154,7 @@ public final class RonTechEvents {
         UUID owner = k.getOwnerUUID().orElse(null);
         if (owner == null || !foe(k, owner, victim)) return;
         String kid = k.getUnit().id;
-        if (kid.equals("piglin_headhunter") && k.ownerHasTech("greedy_tridents") && victim instanceof AoeUnitEntity vu) {       // Greedy Tridents: tiền thưởng
+        if (kid.equals("piglin_headhunter") && k.ownerHasTech("greedy_tridents") && victim instanceof AoeUnitEntity vu) {       // Greedy Tridents: bounty
             var st = com.aoe2mod.unit.Balance.of(vu.getUnit().id);
             int bounty = Math.max(3, st == null ? 3 : (int) Math.round(st.gold() * 0.15D));
             ServerPlayer p = sl.getServer().getPlayerList().getPlayer(owner);
@@ -167,7 +167,7 @@ public final class RonTechEvents {
             com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(sl, BlockPos.containing(victim.position()), owner,
                     com.aoe2mod.tech.Techs.resolve(com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner), "zombie"), out);
         }
-        if ((kid.equals("slime") || kid.equals("slime_small")) && k.ownerHasTech("slime_conversion")                            // Slimy Conversion: kẻ bị Slime hạ hóa thành Slime
+        if ((kid.equals("slime") || kid.equals("slime_small")) && k.ownerHasTech("slime_conversion")                            // Slimy Conversion: those a Slime kills turn into Slimes
                 && (victim instanceof AoeUnitEntity || victim instanceof com.aoe2mod.entity.VillagerUnit)) {
             Mob[] out = new Mob[1];
             com.aoe2mod.block.OwnedBlockEntity.spawnAtFor(sl, BlockPos.containing(victim.position()), owner, victim.getBbHeight() >= 1.7F ? "slime" : "slime_small", out);

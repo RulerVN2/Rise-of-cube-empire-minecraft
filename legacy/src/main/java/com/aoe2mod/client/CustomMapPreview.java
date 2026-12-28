@@ -20,8 +20,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Ảnh xem trước nhìn từ trên xuống của một save Minecraft (Custom map): đọc trực tiếp các file region (.mca) của Overworld,
- * mỗi điểm ảnh lấy khối trên cùng của một cột. Chỉ hỗ trợ định dạng chunk 1.18+ (sections / block_states). Chạy ở luồng nền.
+ * Top-down preview image of a Minecraft save (Custom map): reads the Overworld region files (.mca) directly,
+ * each pixel takes the top block of one column. Only supports 1.18+ chunk format (sections / block_states). Runs on a background thread.
  */
 public final class CustomMapPreview {
     private static final Pattern REGION = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
@@ -37,7 +37,7 @@ public final class CustomMapPreview {
         final Section[] byY = new Section[24];          // y + 4 (-4..19)
     }
 
-    /** Trả về ARGB px*px, hoặc null nếu save không có vùng nào / không đọc được. */
+    /** Returns ARGB px*px, or null if the save has no region / can't be read. */
     public static int[] render(Path world, int px) {
         try {
             Path regionDir = world.resolve("region");
@@ -94,7 +94,7 @@ public final class CustomMapPreview {
         }
     }
 
-    /** v945: ảnh nhìn từ trên xuống của một cửa sổ vuông (x0, z0, span block) trong save, px*px điểm ảnh ARGB; chỗ chưa có chunk = VOID. Chạy ở luồng nền. */
+    /** v945: top-down image of a square window (x0, z0, span blocks) of the save, px*px ARGB pixels; unloaded chunks = VOID. Runs on a background thread. */
     public static int[] renderWindow(Path world, int x0, int z0, int span, int px) {
         Map<Long, RandomAccessFile> files = new HashMap<>();
         try {
@@ -125,7 +125,7 @@ public final class CustomMapPreview {
                     if (c >= 0) { minY = Math.min(minY, one[0]); maxY = Math.max(maxY, one[0]); }
                 }
             }
-            // độ sáng theo độ cao TƯƠNG ĐỐI trong cửa sổ (map ở độ cao nào cũng đọc được, không bị tối vì y thấp)
+            // brightness by height RELATIVE to the window (readable at any map height, not dark for low y)
             double range = Math.max(1, maxY - minY);
             for (int k = 0; k < out.length; k++) {
                 int c = out[k];
@@ -186,7 +186,7 @@ public final class CustomMapPreview {
         }
     }
 
-    /** Màu gốc (chưa đổ bóng) của khối trên cùng và độ cao của nó (outY[0]); -1 nếu cột trống. */
+    /** Base colour (unshaded) of the top block and its height (outY[0]); -1 if the column is empty. */
     private static int topAt(ChunkCols cc, int lx, int lz, int[] outY) {
         for (int sy = 23; sy >= 0; sy--) {
             Section s = cc.byY[sy];
@@ -259,7 +259,7 @@ public final class CustomMapPreview {
         return 0x707070 | (h & 0x5F5F5F);
     }
 
-    /** Các thư mục trong saves/ có level.dat, mới sửa nhất trước. */
+    /** Folders in saves/ with level.dat, most recently modified first. */
     public static List<Path> listSaves(Path savesDir) {
         List<Path> out = new ArrayList<>();
         if (!Files.isDirectory(savesDir)) return out;

@@ -1,6 +1,6 @@
-"""University (đại học) kiểu Tây Âu theo ảnh AoE2: sảnh dài hai tầng mái nâu (sống mái theo x), hiên cửa nhô ra phía trước có mái chữ thập và bậc gỗ,
-tháp vuông mái chóp ở bên phải, sân có tượng trên bệ đá, dải xanh màu đội quanh tường, cửa sổ kính + cột gỗ sồi đen, bụi cây.
-13x11x11, mặt trước là -z. Lõi (bục đọc) ở (6,0,5) trong sảnh chính."""
+"""Western European style University from the AoE2 image: long two storey hall with brown roof (ridge along x), a porch projecting forward with a cross gable and wooden steps,
+square spired tower on the right, yard with a statue on a plinth, team colour band around the walls, glass windows + dark oak posts, bushes.
+13x11x11, front -z. Core (lectern) at (6,0,5) in the main hall."""
 from bgrid import Grid, stairs
 from military_buildings import stone, hsh, gable_roof, tile_pick, DLOG, PLASTER, bush
 
@@ -9,11 +9,11 @@ BAND = "minecraft:blue_wool"
 
 
 def pick():
-    return tile_pick("spruce", "jungle", 2)           # ngói gỗ nâu xen nâu sẫm
+    return tile_pick("spruce", "jungle", 2)           # brown wooden tiles mixed with dark brown
 
 
 def hip_roof(g, x0, x1, z0, z1, y0, base="spruce"):
-    """Mái chóp: mỗi lớp một vòng bậc thang hướng vào tâm, góc là ván; lớp cuối đặc."""
+    """Spire: each layer a ring of stairs facing the centre, corners planks; last layer solid."""
     i = 0
     while x0 + i <= x1 - i and z0 + i <= z1 - i:
         a, b, c, d = x0 + i, x1 - i, z0 + i, z1 - i
@@ -44,12 +44,12 @@ def hip_roof(g, x0, x1, z0, z1, y0, base="spruce"):
 
 
 def walls(g, x0, x1, z0, z1, top, ridge=None, post_every=3, band=True, win_rows=((2,), (4,))):
-    """Tường hộp chữ nhật: đáy đá (y1), thạch cao, dải xanh (y3), xà gỗ (y=top), cột gỗ; tường hồi nhọn theo mái nếu có ridge ('x'/'z')."""
+    """Rectangular box walls: stone base (y1), plaster, green band (y3), wooden beam (y=top), wooden posts; pointed gables following the roof if there is a ridge ('x'/'z')."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             if not (x in (x0, x1) or z in (z0, z1)):
                 continue
-            along_x = z in (z0, z1)                                   # tường chạy theo x (mặt trước/sau)
+            along_x = z in (z0, z1)                                   # walls along x (front/back)
             gable = (ridge == "x" and not along_x) or (ridge == "z" and along_x)
             extra = 0
             if gable:
@@ -80,7 +80,7 @@ def walls(g, x0, x1, z0, z1, top, ridge=None, post_every=3, band=True, win_rows=
 
 def _core():
     g = Grid(W, H, D)
-    # ---- nền: sân sỏi/đất, lối đá từ hiên tới tượng
+    # ---- floor: gravel/dirt yard, stone path from porch to statue
     for x in range(W):
         for z in range(D):
             k = hsh(x, z) % 9
@@ -91,43 +91,43 @@ def _core():
     for x in range(7, 10):
         for z in range(0, 3):
             g.set(x, -1, z, "minecraft:stone_bricks")
-    # ---- sảnh chính A (x0..8, z4..10): nền đá + sàn ván
+    # ---- main hall A (x0..8, z4..10): stone base + plank floor
     for x in range(0, 9):
         for z in range(4, 11):
             g.set(x, -1, z, "minecraft:stone_bricks")
             edge = x in (0, 8) or z in (4, 10)
             g.set(x, 0, z, stone(x, 0, z) if edge else ("minecraft:cobblestone" if (x + z) % 4 == 0 else "minecraft:spruce_planks"))
     walls(g, 0, 8, 4, 10, 5, ridge="x", post_every=4)
-    # ---- hiên B (x2..6, z1..3): mái chữ thập, cửa chính + bậc gỗ
+    # ---- porch B (x2..6, z1..3): cross gable, main door + wooden steps
     for x in range(2, 7):
         for z in range(1, 4):
             g.set(x, -1, z, "minecraft:stone_bricks")
             g.set(x, 0, z, "minecraft:spruce_planks")
     walls(g, 2, 6, 1, 3, 5, ridge="z", post_every=4, win_rows=((2,), (4,)))
-    for z in (1, 2, 3):                                       # B thông với sảnh A: bỏ tường sau của B (nó là tường trước của A)
+    for z in (1, 2, 3):                                       # B opens into hall A: remove B's back wall (it is A's front wall)
         pass
-    for x in (3, 4, 5):                                       # khoét tường trước sảnh A cho lối vào
+    for x in (3, 4, 5):                                       # cut hall A's front wall for the entrance
         for y in (1, 2, 3):
             g.set(x, y, 4, "minecraft:air")
-    for y in (1, 2, 3):                                       # cửa chính ở giữa mặt trước của hiên
+    for y in (1, 2, 3):                                       # main door mid porch front
         g.set(4, y, 1, "minecraft:air")
     g.set(4, 4, 1, f"{DLOG}[axis=x]")
     g.set(3, 4, 1, "minecraft:blue_wool"); g.set(5, 4, 1, "minecraft:blue_wool")
-    for x in (3, 4, 5):                                       # bậc gỗ trước cửa
+    for x in (3, 4, 5):                                       # wooden steps before the door
         g.set(x, 0, 0, stairs("spruce_stairs", "south"))
         g.set(x, -1, 0, "minecraft:stone_bricks")
-    # ---- tháp C (x9..12, z3..6): hai tầng, mái chóp
+    # ---- tower C (x9..12, z3..6): two storeys, spire
     for x in range(9, 13):
         for z in range(3, 7):
             g.set(x, -1, z, "minecraft:stone_bricks")
             edge = x in (9, 12) or z in (3, 6)
             g.set(x, 0, z, stone(x, 0, z) if edge else "minecraft:spruce_planks")
     walls(g, 9, 12, 3, 6, 6, post_every=4, win_rows=((2,), (4, 5)))
-    # ---- mái
-    gable_roof(g, "x", 6, 4, 10, 0, 8, pick())                # sảnh chính (sống mái theo x)
-    gable_roof(g, "z", 6, 2, 6, 1, 4, pick())                 # hiên: sống mái theo z, đè lên mái sảnh chính
-    hip_roof(g, 9, 12, 3, 6, 7)                               # tháp
-    # ---- trong sảnh: kệ sách, bục đọc, bàn phù phép, đèn (lõi ở (6,0,5))
+    # ---- roof
+    gable_roof(g, "x", 6, 4, 10, 0, 8, pick())                # main hall (ridge along x)
+    gable_roof(g, "z", 6, 2, 6, 1, 4, pick())                 # porch: ridge along z, over the main hall roof
+    hip_roof(g, 9, 12, 3, 6, 7)                               # tower
+    # ---- in the hall: bookshelves, lectern, enchanting table, lamps (core at (6,0,5))
     for x in range(1, 8):
         if x in (3, 5):
             continue
@@ -140,15 +140,15 @@ def _core():
     g.set(7, 1, 8, "minecraft:barrel[facing=up]")
     for x, z in ((1, 9), (7, 9), (1, 5), (7, 7)):
         g.set(x, 4 if (x, z) in ((1, 5), (7, 7)) else 4, z, "minecraft:lantern[hanging=false]")
-    g.set(10, 1, 4, "minecraft:bookshelf"); g.set(11, 1, 5, "minecraft:bookshelf")        # trong tháp
+    g.set(10, 1, 4, "minecraft:bookshelf"); g.set(11, 1, 5, "minecraft:bookshelf")        # in the tower
     g.set(11, 1, 4, "minecraft:lantern[hanging=false]")
-    # ---- sân lát đá bên phải hiên (không có tượng): ghế dài hai bên
+    # ---- paved yard right of the porch (no statue): benches on both sides
     for x in range(7, 10):
         for z in range(0, 3):
             g.set(x, 0, z, "minecraft:stone_brick_slab[type=bottom]" if (x + z) % 2 else "minecraft:cobblestone_slab[type=bottom]")
     g.set(8, 0, 2, "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]")
     g.set(8, 0, 0, "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight]")
-    # ---- bụi cây, thùng, ghế dài
+    # ---- bushes, barrels, benches
     for x, z in ((0, 3), (1, 3), (7, 3), (8, 3), (0, 0), (12, 2), (11, 2), (10, 7), (12, 7), (0, 1), (6, 0)):
         if g.b.get((x, 0, z)) is None:
             bush(g, x, 0, z)
@@ -157,12 +157,12 @@ def _core():
     return g
 
 
-PAD = 1                                                 # vành vườn quanh công trình
+PAD = 1                                                 # garden border around the building
 FLOWERS = ("poppy", "dandelion", "cornflower", "azure_bluet")
 
 
 def university():
-    """Công trình lõi + vành vườn 1 ô quanh: cỏ, dương xỉ, hoa, bụi cây và dây thường xuân leo tường. Lõi vẫn ở giữa (7,0,6)."""
+    """Core building + 1 cell garden border: grass, ferns, flowers, bushes and ivy climbing walls. Core still centred (7,0,6)."""
     inner = _core()
     g = Grid(W + 2 * PAD, H, D + 2 * PAD)
     for (x, y, z), b in inner.b.items():
@@ -176,7 +176,7 @@ def university():
                 g.set(x, -1, z, "minecraft:coarse_dirt" if hsh(x, z, 3) % 5 == 0 else "minecraft:grass_block")
             if g.b.get((x, 0, z)) is not None or g.b.get((x, -1, z)) not in keep | {"minecraft:grass_block"}:
                 continue
-            path = 3 <= x <= 7 and z <= 4            # lối từ hiên ra: để trống
+            path = 3 <= x <= 7 and z <= 4            # path from the porch: left empty
             if path or (x, z) == (GW // 2, GD // 2):
                 continue
             h = hsh(x, z, 11) % 100
@@ -195,20 +195,20 @@ def university():
             if plant:
                 g.set(x, -1, z, "minecraft:grass_block")
                 g.set(x, 0, z, plant)
-    # dây thường xuân bám tường ngoài (cần ô trống sát tường)
+    # ivy on outer walls (needs an empty cell against the wall)
     def vine(x, y, z, face):
         if g.b.get((x, y, z)) is None:
             g.set(x, y, z, f"minecraft:vine[{face}=true]")
     for x in list(range(PAD, PAD + 9)):
         if hsh(x, 1, 9) % 3 == 0 and not (PAD + 2 <= x <= PAD + 6):
             for y in (1, 2, 3):
-                vine(x, y, PAD + 3, "south")                 # mặt trước sảnh chính (z=4 -> vine ở z=3)
+                vine(x, y, PAD + 3, "south")                 # main hall front (z=4 -> vines at z=3)
     for z in range(PAD + 5, PAD + 11):
         if hsh(1, z, 9) % 3 == 0:
             for y in (1, 2):
-                vine(PAD - 1, y, z, "east")                  # tường hồi trái (x=0)
+                vine(PAD - 1, y, z, "east")                  # left gable wall (x=0)
     for z in range(PAD + 4, PAD + 7):
         if hsh(2, z, 9) % 2 == 0:
             for y in (1, 2, 3, 4):
-                vine(PAD + 13, y, z, "west")                 # tường phải tháp (x=12)
+                vine(PAD + 13, y, z, "west")                 # right wall of the tower (x=12)
     return g

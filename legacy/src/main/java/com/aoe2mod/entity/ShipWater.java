@@ -7,29 +7,29 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 
 /**
- * Hải quân (v414): các phép kiểm tra "nước đi tàu được". Tàu luôn nổi ở mặt nước nên mọi thứ tính trên lưới 2D (x, z) tại tầng mặt nước `sea`.
+ * Navy (v414): checks for "ship-navigable water". Ships float on the surface so everything is computed on a 2D (x, z) grid at water level `sea`.
  * <ul>
- *   <li>wet: ô có nước ở tầng mặt, phía trên trống (không cầu tàu / cầu / vách đá chìa ra).</li>
- *   <li>deep: wet và sâu ít nhất 2 block (bãi cạn 1 block không tính).</li>
- *   <li>navigable: tâm là nước sâu và cả vùng 3x3 quanh nó đều wet (v492: trước đây 5x5), tức kênh / sông rộng từ 3 khối trở lên tàu đi được: không mắc cạn, không cạ vào đất.</li>
+ *   <li>wet: water at surface level, clear above (no pier / bridge / overhang).</li>
+ *   <li>deep: wet and at least 2 blocks deep (1-block shallows don't count).</li>
+ *   <li>navigable: centre is deep water and the whole 3x3 around is wet (v492: was 5x5), so ships use channels / rivers 3+ wide: no grounding or scraping.</li>
  * </ul>
- * Chunk chưa tải coi như không đi được (không bao giờ ép tải chunk).
+ * Unloaded chunks count as impassable (never force chunk loads).
  */
 public final class ShipWater {
     public static final int NONE = Integer.MIN_VALUE;
-    /** Bán kính (ô) phải toàn nước quanh tâm tàu. */
+    /** Radius (cells) that must be all water around the ship. */
     public static final int CLEAR = 1;
 
     private ShipWater() {}
 
-    /** Tầng (y) của khối nước trên cùng ở cột (x, z), dò từ yHint + 3 xuống yHint - 10; NONE nếu gặp khối đặc (từ yHint trở xuống) trước hoặc không có nước. */
+    /** Level (y) of the top water block in column (x, z), probing from yHint + 3 down to yHint - 10; NONE if a solid block comes first (from yHint down) or no water. */
     public static int surface(Level level, int x, int z, int yHint) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, yHint, z);
         if (!level.isLoaded(p)) return NONE;
         for (int y = yHint + 3; y >= yHint - 10; y--) {
             p.set(x, y, z);
             if (level.getFluidState(p).is(FluidTags.WATER)) return y;
-            if (y <= yHint && !level.getBlockState(p).getCollisionShape(level, p).isEmpty()) return NONE;      // khối đặc phía trên (cầu, mái che cao) không tính: tàu chui qua gầm cầu không bị coi là mất nước
+            if (y <= yHint && !level.getBlockState(p).getCollisionShape(level, p).isEmpty()) return NONE;      // solid blocks above (bridge, high roof) don't count: ships passing under a bridge aren't treated as losing water
         }
         return NONE;
     }
@@ -56,7 +56,7 @@ public final class ShipWater {
         return true;
     }
 
-    /** Ô đi tàu được gần `around` nhất trong bán kính `radius` (dò theo vòng vuông lớn dần); trả về vị trí khối nước mặt (y = sea), hoặc null. */
+    /** Nearest navigable cell to `around` within `radius` (growing square rings); returns the surface water block (y = sea), or null. */
     @Nullable
     public static BlockPos findNavigable(Level level, BlockPos around, int radius) {
         for (int r = 0; r <= radius; r++) {

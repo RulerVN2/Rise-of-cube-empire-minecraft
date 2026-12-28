@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Vẽ lính như người: skin chung, giáp nhuộm màu (lớp overlay), vũ khí trên tay. */
+/** Draws human-like soldiers: shared skin, dyed armour (overlay layer), weapon in hand. */
 public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitModel> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit.png");
@@ -45,7 +45,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         UnitArt.villagerOk = vr != null;
         this.layers.removeIf(l -> l instanceof net.minecraft.client.renderer.entity.layers.ItemInHandLayer);
         this.addLayer(new UnitHandLayer(this, ctx.getItemInHandRenderer()));
-        // Đơn vị đã có bản vẽ mới thì bỏ khối riêng và giáp cũ (bản vẽ mới đã gồm trang phục)
+        // Units with new art drop the old own blocks and armour (the new art includes clothing)
         this.addLayer(new GatedLayer(this, new ExtraGearLayer(this, ctx.bakeLayer(ExtraGearLayer.LAYER))));
         this.addLayer(new ProfessionOverlayLayer(this));
         this.addLayer(new TeamBandLayer<>(this, false));
@@ -53,17 +53,17 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),
                 ctx.getModelManager())));
-        this.addLayer(new UnitArmorLayer(this,                                   // v575: giáp trên khung Villager / Illager (kiểu Reign of Nether)
+        this.addLayer(new UnitArmorLayer(this,                                   // v575: armour on the Villager / Illager frame (Reign of Nether style)
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                 new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR))));
     }
 
-    /** Chọn khung mob theo bản vẽ của lính (Illager / Villager / khung Zombie cũ) rồi vẽ như thường. */
+    /** Pick the mob frame by the soldier's art (Illager / Villager / old Zombie frame) then draw as usual. */
     @Override
     public void render(AoeUnitEntity entity, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int light) {
         boolean lift = entity.getVehicle() instanceof AoeUnitEntity m && m.isMountFor(entity);
-        if (lift) {                                                              // v732: thú được vẽ to hơn hitbox (RTS x1,2, Hoglin x1,15...) nên nâng người cưỡi lên đúng lưng thú
+        if (lift) {                                                              // v732: mounts are drawn bigger than the hitbox (RTS x1.2, Hoglin x1.15...) so raise the rider onto the mount's back
             AoeUnitEntity m = (AoeUnitEntity) entity.getVehicle();
             float ms = MonsterUnitRenderer.baseScale(m.getUnit().id) * (RtsCamera.active ? 1.2F : 1.0F);
             pose.pushPose();
@@ -87,7 +87,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         }
     }
 
-    /** Lớp nghề vanilla (Villager): vẽ lại cùng khung với texture nghề trong suốt chồng lên skin nền. */
+    /** Vanilla profession layer (Villager): redraw the same frame with a transparent profession texture over the base skin. */
     private static final class ProfessionOverlayLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> {
         ProfessionOverlayLayer(net.minecraft.client.renderer.entity.RenderLayerParent<AoeUnitEntity, AoeUnitModel> parent) { super(parent); }
 
@@ -100,7 +100,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
         }
     }
 
-    /** Bọc một lớp vẽ: chỉ vẽ cho đơn vị CHƯA có bản vẽ mới. */
+    /** Wraps a layer: only draws for units WITHOUT new art. */
     private static final class GatedLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> {
         private final net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, AoeUnitModel> inner;
 
@@ -120,7 +120,7 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
 
     private static final java.util.Map<String, ResourceLocation> SKINS = new java.util.HashMap<>();
 
-    /** Skin riêng cho từng loại lính (textures/entity/unit/<id>.png). */
+    /** Own skin per soldier type (textures/entity/unit/<id>.png). */
     @Override
     public ResourceLocation getTextureLocation(AoeUnitEntity entity) {
         UnitArt.Art art = UnitArt.of(entity);
@@ -131,10 +131,10 @@ public class AoeUnitRenderer extends HumanoidMobRenderer<AoeUnitEntity, AoeUnitM
                 id -> new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/" + id + ".png"));
     }
 
-    /** Trong chế độ RTS đơn vị to hơn một chút để dễ chọn / điều khiển (như RoN). */
+    /** In RTS mode units are a bit larger for easier selection / control (like RoN). */
     @Override
     protected void scale(AoeUnitEntity entity, com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTick) {
-        float k = "zombie_brute".equals(entity.getUnit().id) ? 1.25F : 1.0F;       // v583: Brute to hơn lính thường
+        float k = "zombie_brute".equals(entity.getUnit().id) ? 1.25F : 1.0F;       // v583: Brute bigger than normal soldiers
         if (RtsCamera.active) k *= 1.2F;
         if (k != 1.0F) poseStack.scale(k, k, k);
     }

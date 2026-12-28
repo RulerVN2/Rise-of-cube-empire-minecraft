@@ -8,12 +8,12 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 
 /**
- * v734: điều hướng mặt đất cho lính / dân, chép các bản vá PathNavigationMixin của RoN:
- * 1. không để vanilla tự tính lại đường khi có khối đổi gần đó (vanilla tính lại về một đích CŨ => lính đi giật lùi / lắc qua lại,
- *    mod này xây / phá khối liên tục); việc tính lại là của các goal di chuyển.
- * 2. đơn vị rộng hơn 1 block: nới ngưỡng độ cao khi chuyển sang nút kế (3 + 0,5 như MAX_FALL_DROP của RoN),
- * 3. và khi nút kế ở thấp hơn chân mà thân đã gần mép thì cho đi tiếp luôn (thân rộng chìa ra mép vẫn "đứng trên đất" nên kẹt xoay tại chỗ).
- * Làm bằng lớp con thay cho mixin để tên phương thức được ForgeGradle tự đổi khi build.
+ * v734: ground navigation for soldiers / villagers, copying RoN's PathNavigationMixin patches:
+ * 1. don't let vanilla repath when nearby blocks change (vanilla repaths to an OLD target => soldiers walk backwards / oscillate,
+ *    this mod builds / breaks blocks constantly); repathing is the move goals' job.
+ * 2. units wider than 1 block: widen the height threshold for advancing to the next node (3 + 0.5 like RoN's MAX_FALL_DROP),
+ * 3. and when the next node is below the feet and the body is near the edge, just go on (a wide body over the edge still "stands on ground" and spun in place).
+ * Done with a subclass instead of mixins so ForgeGradle remaps method names at build.
  */
 public class UnitNavigation extends GroundPathNavigation {
     public static final double MAX_FALL_DROP = 3.0D;
@@ -40,14 +40,14 @@ public class UnitNavigation extends GroundPathNavigation {
             double dx = Math.abs(this.mob.getX() - (next.x + 0.5D)), dz = Math.abs(this.mob.getZ() - (next.z + 0.5D));
             double dy = Math.abs(this.mob.getY() - next.y);
             float reach = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
-            if (dx < reach && dz < reach && dy < MAX_FALL_DROP + 0.5D) p.advance();                    // (2) vanilla chỉ cho lệch 1 block chiều cao
-            else if (idx < p.getNodeCount() - 1 && next.y < this.mob.getY() - 0.5D) {                 // (3) RoN commitDescent: nút kế là chỗ thấp hơn
+            if (dx < reach && dz < reach && dy < MAX_FALL_DROP + 0.5D) p.advance();                    // (2) vanilla only allows 1 block of height difference
+            else if (idx < p.getNodeCount() - 1 && next.y < this.mob.getY() - 0.5D) {                 // (3) RoN commitDescent: the next node is a lower spot
                 double ex = (next.x + 0.5D) - this.mob.getX(), ez = (next.z + 0.5D) - this.mob.getZ();
                 double r = this.mob.getBbWidth() / 2.0D + 1.0D;
                 if (ex * ex + ez * ez <= r * r) p.advance();
             }
         }
-        if (this.path == null || this.path.isDone()) return;      // v747: advance() ở trên có thể kết thúc đường đi; vanilla sẽ đọc nút thứ n+1 và crash server (IndexOutOfBounds)
+        if (this.path == null || this.path.isDone()) return;      // v747: advance() above can end the path; vanilla would read node n+1 and crash the server (IndexOutOfBounds)
         super.followThePath();
     }
 }

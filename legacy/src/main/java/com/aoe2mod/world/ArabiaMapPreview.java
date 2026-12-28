@@ -3,9 +3,9 @@ package com.aoe2mod.world;
 import java.util.List;
 
 /**
- * Ảnh xem trước map Arabia nhìn từ trên xuống (thuần Java, không phụ thuộc Minecraft): cây, mỏ vàng/đá, bụi quả và khu xuất phát
- * lấy đúng từ ArabiaLayout theo seed (giống hệt trong game); độ cao đồi trong ảnh là giả (chỉ để tạo bóng cho đẹp).
- * Trả về mảng ARGB p*p; các khu xuất phát đánh dấu bằng ô vuông, tọa độ tâm ô lấy qua markerX/markerY.
+ * Top-down preview image of the Arabia map (pure Java, no Minecraft dependency): trees, gold/stone mines, berries and starting areas
+ * taken exactly from ArabiaLayout by seed (same as in game); hill height in the image is fake (only shading).
+ * Returns a p*p ARGB array; starting areas marked by squares, centres via markerX/markerY.
  */
 public final class ArabiaMapPreview {
     public static final int[] SPOT_COLOR = {0xFF2F6B2A, 0xFFFFD42A, 0xFF8A8A8A, 0xFFD23A5A};   // TREE, GOLD, STONE, BERRY
@@ -18,7 +18,7 @@ public final class ArabiaMapPreview {
     private static final ArabiaLayout.Noise HILLS = (x, z) -> 0.55 * (0.9 * Math.sin(x * 0.045 + 1) * Math.cos(z * 0.04) + 0.5 * Math.sin((x + z) * 0.03));
     private static final ArabiaLayout.Noise DETAIL = (x, z) -> 0.0;
 
-    /** Toạ độ pixel (tâm) của khu xuất phát `slot` trong ảnh p x p. */
+    /** Pixel coordinates (centre) of starting area `slot` in a p x p image. */
     public static int markerX(ArabiaLayout l, int slot, int p) { return toPx(l.startX(slot), l.size, p); }
 
     public static int markerY(ArabiaLayout l, int slot, int p) { return toPx(l.startZ(slot), l.size, p); }
@@ -44,12 +44,12 @@ public final class ArabiaMapPreview {
             }
         }
         List<ArabiaLayout.Spot> spots = l.spots(seed, -half, -half, half, half);
-        for (int pass = 0; pass < 2; pass++) {                       // cây trước, mỏ/quả đè lên sau
+        for (int pass = 0; pass < 2; pass++) {                       // trees first, mines/berries drawn over
             for (ArabiaLayout.Spot s : spots) {
                 boolean tree = s.kind() == ArabiaLayout.TREE;
                 if (tree != (pass == 0)) continue;
                 int cx = toPx(s.x(), size, p), cy = toPx(s.z(), size, p);
-                int r = tree ? 0 : 1;                                // cây 1px, mỏ/quả 2x2
+                int r = tree ? 0 : 1;                                // trees 1px, mines/berries 2x2
                 for (int dx = 0; dx <= r; dx++) for (int dy = 0; dy <= r; dy++) put(px, p, cx + dx, cy + dy, SPOT_COLOR[s.kind()]);
             }
         }
@@ -60,7 +60,7 @@ public final class ArabiaMapPreview {
                 put(px, p, cx + dx, cy + dy, edge ? MARKER_EDGE : MARKER);
             }
         }
-        for (int i = 0; i < p; i++) {                                // viền khung ảnh
+        for (int i = 0; i < p; i++) {                                // image frame border
             put(px, p, i, 0, MARKER_EDGE); put(px, p, i, p - 1, MARKER_EDGE);
             put(px, p, 0, i, MARKER_EDGE); put(px, p, p - 1, i, MARKER_EDGE);
         }

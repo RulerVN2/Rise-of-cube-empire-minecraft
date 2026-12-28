@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Tài nguyên cho lính có id riêng theo phe (swordman, axeman, field_medic, evoker): skin dự phòng, thẻ, trứng, lang, công thức."""
+"""Resources for soldiers with faction specific ids (swordman, axeman, field_medic, evoker): fallback skin, card, egg, lang, recipe."""
 import json, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import gen_units as G
 A, R = G.ASSETS, G.RECIPES
-ROWS = [  # id, EN, VI, màu, skin gốc, vũ khí
+ROWS = [  # id, EN, VI, colour, base skin, weapon
     ("swordman", "Swordman", "Kiếm Sĩ", 0x3D63B8, "man_at_arms", "man_at_arms_sword"),
     ("axeman", "Axeman", "Chiến Binh Rìu", 0xB8603D, "man_at_arms", "axe_raider_axe"),
     ("field_medic", "Field Medic", "Quân Y", 0xE0A030, "monk", "monk_staff"),
@@ -24,6 +24,6 @@ for (i, e, v, col, base, w) in ROWS:
         L[f"entity.aoe2.{i}"] = n
         L[f"item.aoe2.{i}_spawn_egg"] = f"{n} Spawn Egg" if L is en else f"Trứng {n}"
         L[f"item.aoe2.{i}_summon_card"] = f"{n} Summon Card" if L is en else f"Thẻ Triệu Hồi {n}"
-# tên hiển thị theo thiết kế (mỗi id này nay thuộc đúng một phe)
+# display names per design (each id now belongs to exactly one faction)
 en["entity.aoe2.knight"] = "Cavalry"; vi["entity.aoe2.knight"] = "Kỵ Binh"
 G.wj(os.path.join(A, "lang", "en_us.json"), en); G.wj(vp, vi)

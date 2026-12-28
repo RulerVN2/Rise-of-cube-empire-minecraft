@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Danh sách các Work Area / Drop-off đang được nạp ở mỗi thế giới (server). */
+/** List of loaded Work Areas / Drop-offs per world (server). */
 public final class AreaRegistry {
     private static final Map<Level, Map<BlockPos, OwnedBlockEntity>> AREAS = new WeakHashMap<>();
 
@@ -26,13 +26,13 @@ public final class AreaRegistry {
 
     public static void removeSite(Level level, BlockPos pos) { sites(level).remove(pos); }
 
-    /** Khối `pos` nằm trong vùng chiếm (hoặc bệ / giàn giáo ngay dưới) của một công trình hay công trường: không phải tài nguyên để thu hoạch. */
+    /** Block `pos` lies within a building's or construction site's footprint (or plinth / scaffolding just below): not a harvestable resource. */
     public static boolean isInsideBuilding(Level level, BlockPos pos) {
         double cx = pos.getX() + 0.5D, cy = pos.getY() + 0.5D, cz = pos.getZ() + 0.5D;
         for (OwnedBlockEntity be : map(level).values()) {
             if (Math.abs(be.getBlockPos().getX() - pos.getX()) > 24 || Math.abs(be.getBlockPos().getZ() - pos.getZ()) > 24) continue;
             net.minecraft.world.phys.AABB hb = be.hitbox();
-            if (hb != null && hb.inflate(0.8D, 0.0D, 0.8D).expandTowards(0.0D, -(BuildingPlacement_MAX_SCAFFOLD + 1), 0.0D).expandTowards(0.0D, 1.5D, 0.0D).contains(cx, cy, cz)) return true;   // v125: nới lề 0,8 và lên trên 1,5 block (mái / trang trí nhô ra)
+            if (hb != null && hb.inflate(0.8D, 0.0D, 0.8D).expandTowards(0.0D, -(BuildingPlacement_MAX_SCAFFOLD + 1), 0.0D).expandTowards(0.0D, 1.5D, 0.0D).contains(cx, cy, cz)) return true;   // v125: widened by 0.8 margin and 1.5 blocks upward (protruding roofs / decor)
         }
         for (BlockPos sp : sites(level)) {
             if (Math.abs(sp.getX() - pos.getX()) > 24 || Math.abs(sp.getZ() - pos.getZ()) > 24) continue;
@@ -42,7 +42,7 @@ public final class AreaRegistry {
         return false;
     }
 
-    /** v675: quặng sát công trình (không nằm trong thân công trình) vẫn là tài nguyên: chỉ loại khối thật sự nằm trong hitbox, không nới lề / mái / giàn giáo như gỗ. */
+    /** v675: ore right beside a building (not inside its body) is still a resource: only blocks really inside the hitbox are excluded, no margin / roof / scaffolding expansion like wood. */
     public static boolean isInsideBuildingStrict(Level level, BlockPos pos) {
         double cx = pos.getX() + 0.5D, cy = pos.getY() + 0.5D, cz = pos.getZ() + 0.5D;
         for (OwnedBlockEntity be : map(level).values()) {
@@ -57,7 +57,7 @@ public final class AreaRegistry {
         return false;
     }
 
-    /** v735 (như RoN: tên của lính đồn trú bay xuyên công trình của chính nó): hộp công trình (đã nới `inflate`) chứa điểm `p`; chạy cả server lẫn client (client dùng khung hitbox đồng bộ). */
+    /** v735 (like RoN: garrisoned soldiers' arrows fly through their own building): the building box (expanded by `inflate`) contains point `p`; runs on server and client (client uses synced hitbox boxes). */
     @javax.annotation.Nullable
     public static net.minecraft.world.phys.AABB boxAround(Level level, net.minecraft.world.phys.Vec3 p, double inflate) {
         if (level.isClientSide) {
@@ -71,10 +71,10 @@ public final class AreaRegistry {
         return null;
     }
 
-    /** Client gắn nguồn khung hitbox (ClientHitboxes) để ghost đặt công trình cũng biết chỗ nào đã có công trình. */
+    /** The client attaches the hitbox source (ClientHitboxes) so the placement ghost also knows where buildings already are. */
     public static java.util.function.Supplier<java.util.List<net.minecraft.world.phys.AABB>> clientBoxes = java.util.List::of;
 
-    /** Vùng `fp` có đè lên công trình / công trường nào đã có không (chạm mép không tính). */
+    /** Whether area `fp` overlaps an existing building / construction site (touching edges doesn't count). */
     public static boolean overlapsBuilding(Level level, net.minecraft.world.phys.AABB fp) {
         if (level.isClientSide) {
             for (net.minecraft.world.phys.AABB a : clientBoxes.get()) if (a.intersects(fp)) return true;
@@ -92,7 +92,7 @@ public final class AreaRegistry {
 
     private static final int BuildingPlacement_MAX_SCAFFOLD = com.aoe2mod.building.BuildingPlacement.MAX_SCAFFOLD;
 
-    /** Công trường chưa xong của `owner` có vùng nền (nới 1,5 block) chứa điểm `near`; null nếu không có. */
+    /** `owner`'s unfinished site whose floor area (expanded 1.5 blocks) contains a point near `near`; null if none. */
     @Nullable
     public static BlockPos siteNear(Level level, BlockPos near, @Nullable UUID owner) {
         for (BlockPos p : sites(level)) {
@@ -110,12 +110,12 @@ public final class AreaRegistry {
         return AREAS.computeIfAbsent(level, l -> new ConcurrentHashMap<>());
     }
 
-    /** Mọi khối đang nạp ở thế giới này (bản sao). */
+    /** Every block loaded in this world (copy). */
     public static java.util.List<OwnedBlockEntity> all(Level level) {
         return new java.util.ArrayList<>(map(level).values());
     }
 
-    /** Công trường chưa xong đang nạp ở thế giới này (bản sao). */
+    /** Unfinished sites loaded in this world (copy). */
     public static java.util.List<com.aoe2mod.block.ConstructionSiteBlockEntity> activeSites(Level level) {
         java.util.List<com.aoe2mod.block.ConstructionSiteBlockEntity> out = new java.util.ArrayList<>();
         for (BlockPos p : sites(level)) {
@@ -130,11 +130,11 @@ public final class AreaRegistry {
         OwnedBlockEntity gone = map(level).remove(pos);
         if (gone != null && gone.getOwner() != null && level instanceof net.minecraft.server.level.ServerLevel sl && sl.getServer() != null) {
             UUID o = gone.getOwner();
-            sl.getServer().execute(() -> com.aoe2mod.tech.PlayerTechData.sync(sl.getServer(), o));      // v725: công trình mất thì cập nhật điều kiện mở khoá
+            sl.getServer().execute(() -> com.aoe2mod.tech.PlayerTechData.sync(sl.getServer(), o));      // v725: losing a building updates unlock conditions
         }
     }
 
-    /** Các khối của `owner` đang nạp (lõi công trình, Work Area, Drop-off). */
+    /** `owner`'s loaded blocks (building cores, Work Areas, Drop-offs). */
     public static java.util.List<OwnedBlockEntity> coresOf(Level level, UUID owner) {
         java.util.List<OwnedBlockEntity> out = new java.util.ArrayList<>();
         for (OwnedBlockEntity be : map(level).values()) {
@@ -143,7 +143,7 @@ public final class AreaRegistry {
         return out;
     }
 
-    /** Số khối (công trình) từng loại của `owner` đang nạp: id loại -> số lượng. */
+    /** Count of `owner`'s loaded blocks (buildings) per type: type id -> count. */
     public static java.util.Map<String, Integer> countByOwner(Level level, UUID owner) {
         java.util.Map<String, Integer> out = new java.util.HashMap<>();
         for (OwnedBlockEntity be : map(level).values()) {
@@ -153,7 +153,7 @@ public final class AreaRegistry {
         return out;
     }
 
-    /** Khối gần nhất thuộc loại `kind` của `owner` trong bán kính `maxDist`; null nếu không có. */
+    /** `owner`'s nearest block of type `kind` within `maxDist`; null if none. */
     @Nullable
     public static BlockPos nearest(Level level, BlockPos from, AreaKind kind, @Nullable UUID owner, double maxDist) {
         BlockPos best = null;
@@ -163,7 +163,7 @@ public final class AreaRegistry {
             if (be.isRemoved() || be.getKind() != kind) continue;
             if (owner != null && be.getOwner() != null && !owner.equals(be.getOwner())) continue;
             BlockPos k = e.getKey();
-            int half = com.aoe2mod.building.BuildingExits.half(be.getKind());       // v930 (như RoN returnToClosestBuilding): đo tới MÉP công trình (getClosestGroundPos), không tới tâm
+            int half = com.aoe2mod.building.BuildingExits.half(be.getKind());       // v930 (like RoN returnToClosestBuilding): measure to the building EDGE (getClosestGroundPos), not the centre
             double ex = Math.max(0, Math.abs(from.getX() - k.getX()) - half), ez = Math.max(0, Math.abs(from.getZ() - k.getZ()) - half), ey = from.getY() - k.getY();
             double d = ex * ex + ez * ez + ey * ey;
             if (d < bestD) {
@@ -174,7 +174,7 @@ public final class AreaRegistry {
         return best;
     }
 
-    /** Mill hoặc Town Center gần nhất của `owner` (để dựng ruộng). */
+    /** `owner`'s nearest Mill or Town Center (to build farms). */
     @Nullable
     public static BlockPos nearestFarmHost(Level level, BlockPos from, @Nullable UUID owner, double maxDist) {
         BlockPos best = null;
@@ -192,13 +192,13 @@ public final class AreaRegistry {
         return best;
     }
 
-    /** Điểm nộp (Drop-off hoặc camp phù hợp) gần nhất của `owner` nhận được loại tài nguyên `type`. */
+    /** `owner`'s nearest drop-off (Drop-off or matching camp) accepting resource type `type`. */
     @Nullable
     public static BlockPos nearestDrop(Level level, BlockPos from, @Nullable UUID owner, ResourceType type, double maxDist) {
         return nearestDrop(level, from, owner, type, maxDist, java.util.Set.of());
     }
 
-    /** Như trên nhưng bỏ qua các điểm nộp trong `exclude` (điểm nộp đã thử mà không tới được). */
+    /** As above but skipping drop-offs in `exclude` (tried but unreachable). */
     @Nullable
     public static BlockPos nearestDrop(Level level, BlockPos from, @Nullable UUID owner, ResourceType type, double maxDist, java.util.Set<BlockPos> exclude) {
         BlockPos best = null;

@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 
 /**
- * v679: nước bọt của đơn vị Llama (Villager Stable). Là LlamaSpit vanilla (hình và hiệu ứng như Llama thật) nhưng kiểu thực thể riêng
- * với tầm đồng bộ lớn (camera RTS xa) và sát thương theo chỉ số đơn vị thay cho 1 máu cố định.
+ * v679: the Llama unit's spit (Villager Stable). A vanilla LlamaSpit (look and effects like a real Llama) but its own entity type
+ * with a long tracking range (far RTS camera) and damage from unit stats instead of a fixed 1.
  */
 public class UnitSpit extends LlamaSpit {
     private float damage = 3.0F;

@@ -17,8 +17,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * v404: màn hình cài đặt của mod (mở từ nút trong menu Esc): các tuỳ chọn hiệu năng cho máy yếu + bật / tắt hiệu ứng.
- * Mọi giá trị lưu ở config/aoe2-client.toml (ClientConfig) và có hiệu lực ngay.
+ * v404: the mod's settings screen (opened from a button in the Esc menu): performance options for weak machines + effect toggles.
+ * All values are saved in config/aoe2-client.toml (ClientConfig) and apply at once.
  */
 public class Aoe2SettingsScreen extends Screen {
     private static final int[] DRAW = {64, 96, 128, 192, 256, 384};
@@ -109,7 +109,7 @@ public class Aoe2SettingsScreen extends Screen {
     public static final class Hooks {
         private Hooks() {}
 
-        /** Nút mở cài đặt ở góc trên trái menu Esc. */
+        /** Settings button at the top left of the Esc menu. */
         @SubscribeEvent
         public static void onInit(ScreenEvent.Init.Post event) {
             if (!(event.getScreen() instanceof PauseScreen screen)) return;
@@ -117,10 +117,10 @@ public class Aoe2SettingsScreen extends Screen {
                     b -> Minecraft.getInstance().setScreen(new Aoe2SettingsScreen(screen))).bounds(6, 6, 150, 20).build());
         }
 
-        /** Không vẽ đơn vị / dân / thú ở quá xa camera (unitDrawDistance). */
+        /** Don't draw units / villagers / animals too far from the camera (unitDrawDistance). */
         @SubscribeEvent
         public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-            if (UnitPortrait.drawing) return;                        // v724: chân dung 3D không bị cắt theo khoảng cách
+            if (UnitPortrait.drawing) return;                        // v724: 3D portraits aren't distance culled
             var e = event.getEntity();
             if (!(e instanceof com.aoe2mod.entity.AoeUnitEntity || e instanceof com.aoe2mod.entity.VillagerUnit || e instanceof com.aoe2mod.entity.WildGameEntity)) return;
             var cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

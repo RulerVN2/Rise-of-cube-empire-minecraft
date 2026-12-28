@@ -17,12 +17,12 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 /**
- * v613 Airship (Illager, không quân): bay chậm tới ngay trên đầu mục tiêu (lính hoặc công trình được lệnh) rồi thả bom TNT xuống
- * (SiegeBoulder.setBomb: nổ diện rộng, CHỈ gây sát thương, không phá khối). Pillager ngồi trên thuyền tự vệ: bắn tên vào kẻ địch
- * trong ~14 block mà bom chưa với tới. Số liệu tự đặt, CHƯA cân bằng.
+ * v613 Airship (Illager, air): flies slowly right above the target (ordered soldier or building) then drops a TNT bomb
+ * (SiegeBoulder.setBomb: wide blast, damage ONLY, no block breaking). The Pillager aboard defends itself: shoots enemies
+ * within ~14 blocks the bomb can't reach yet. Own numbers, NOT balanced.
  */
 public class AirshipBombGoal extends Goal {
-    private static final double OVER = 2.6D;          // cách mục tiêu theo phương ngang tới mức này thì thả bom
+    private static final double OVER = 2.6D;          // drop the bomb when this close horizontally
     private static final double SHOT_RANGE = 14.0D;
 
     private final AoeUnitEntity unit;
@@ -65,7 +65,7 @@ public class AirshipBombGoal extends Goal {
         double flat = Math.sqrt(dx * dx + dz * dz);
         unit.getLookControl().setLookAt(at.x, at.y, at.z, 20.0F, 20.0F);
         if (flat > OVER && unit.getCommand() != UnitCommand.HOLD) {
-            unit.getMoveControl().setWantedPosition(at.x, unit.getY(), at.z, 1.0D);      // v686: ra lệnh bay mỗi tick (không dựng lại đường 8 tick một lần nên không giật)
+            unit.getMoveControl().setWantedPosition(at.x, unit.getY(), at.z, 1.0D);      // v686: order flight every tick (not repathing every 8 ticks, so no jerks)
         } else if (flat <= OVER) {
             unit.getMoveControl().setWantedPosition(unit.getX(), unit.getY(), unit.getZ(), 0.0D);
         }
@@ -79,7 +79,7 @@ public class AirshipBombGoal extends Goal {
             sl.addFreshEntity(bomb);
             unit.playSound(SoundEvents.TNT_PRIMED, 0.9F, 1.0F);
         }
-        if (foe && --shotCd <= 0 && flat > OVER + 1.5D && flat <= SHOT_RANGE && unit.getSensing().hasLineOfSight(t)) {      // Pillager tự vệ
+        if (foe && --shotCd <= 0 && flat > OVER + 1.5D && flat <= SHOT_RANGE && unit.getSensing().hasLineOfSight(t)) {      // Pillager self defence
             shotCd = 36;
             Arrow a = new com.aoe2mod.entity.UnitArrow(sl, unit);
             a.setBaseDamage(2.4D + unit.getSmithProj());

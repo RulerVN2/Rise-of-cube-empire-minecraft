@@ -4,7 +4,7 @@ import com.aoe2mod.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
-/** v449: phía client của "bia tập bám theo chuột" (/aoe2 cheat dummy). Chỉ ở camera RTS; ngoài RTS thì đặt ngay chỗ đang nhắm như cũ. */
+/** v449: client side of the "cursor-following practice dummy" (/aoe2 cheat dummy). RTS camera only; outside RTS it is placed at once where you aim, as before. */
 public final class DummyCarryClient {
     private DummyCarryClient() {}
 
@@ -13,7 +13,7 @@ public final class DummyCarryClient {
     private static double lx = Double.NaN, ly, lz;
 
     public static void set(boolean on) {
-        if (on && !RtsCamera.active) {                      // không phải camera RTS: đặt luôn tại điểm nhắm (server đã đặt bia ở đó)
+        if (on && !RtsCamera.active) {                      // not the RTS camera: place at the aim point (the server already put the dummy there)
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.DummyMove(1, 0, 0, 0));
             active = false;
             return;
@@ -22,7 +22,7 @@ public final class DummyCarryClient {
         lx = Double.NaN;
     }
 
-    /** Gọi mỗi khung hình từ CommandScreen khi không ở trên thanh giao diện: gửi vị trí mặt đất dưới con trỏ (tối đa ~20 lần / giây, chỉ khi đổi chỗ). */
+    /** Called every frame from CommandScreen when not over the UI: send the ground position under the cursor (at most ~20 times / s, only on change). */
     public static void follow(Vec3 ground) {
         if (!active || ground == null) return;
         long now = System.currentTimeMillis();

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** v721: bảng tổng kết cuối trận kiểu RoN (MatchEndScreen): người thắng / thua, mỗi người một hàng thống kê. Nền chỉ phủ mờ để thấy chiến trường. */
+/** v721: RoN-style end-of-match summary (MatchEndScreen): winners / losers, one stats row each. Background only lightly dimmed to see the battlefield. */
 public class MatchEndScreen extends Screen {
     private static final int WIN = 0xFF6CE26C, LOSE = 0xFFE05A5A, ACCENT = 0xFFE6C76A, DIM = 0xFFB0B8C0, W = 0xFFFFFFFF;
     private final List<ModNetwork.MatchSummary.Entry> rows;

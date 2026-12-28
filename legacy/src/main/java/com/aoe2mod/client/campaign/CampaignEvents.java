@@ -11,12 +11,12 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Nút "Campaign" cạnh nút Singleplayer ở menu chính; xóa phiên chiến dịch khi thoát thế giới. */
+/** "Campaign" button next to Singleplayer on the main menu; clear the campaign session on leaving the world. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CampaignEvents {
     private CampaignEvents() {}
 
-    /** v739: Campaign tạm ẩn khỏi menu chính cho bản beta (giữ nguyên code, đặt true để bật lại). */
+    /** v739: Campaign temporarily hidden from the main menu for the beta (code kept, set true to re-enable). */
     public static final boolean ENABLED = false;
 
     @SubscribeEvent
@@ -31,7 +31,7 @@ public final class CampaignEvents {
         CampaignSession.clear();
     }
 
-    /** Server báo kết thúc kịch bản (hành động "result"): hiện màn Thắng / Thua. */
+    /** Server reports the scenario end (action "result"): show the Victory / Defeat screen. */
     public static void onResult(boolean win, String text) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;

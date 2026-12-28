@@ -15,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 
 /**
- * Dân làng được lệnh xây: đi tới mép công trường, rồi đứng đó "đóng búa" (vung tay, tiếng gỗ, bụi) cho tới khi công trình xong.
- * Công trường chỉ dựng thêm lớp khi có thợ (xem ConstructionSiteBlockEntity). Xong việc thì tự trở lại nghề cũ.
+ * A villager ordered to build: walks to the site edge, then stands "hammering" (arm swing, wood sound, dust) until done.
+ * The site only adds layers while worked (see ConstructionSiteBlockEntity). Afterwards returns to the old job.
  */
 public class BuildSiteGoal extends Goal {
     private final VillagerUnit villager;
@@ -45,7 +45,7 @@ public class BuildSiteGoal extends Goal {
         villager.setActivity(VillagerUnit.ACT_IDLE, 0);
     }
 
-    /** Công trường chưa xong (cần thợ) của cùng chủ gần nhất trong 14 block, ví dụ đoạn tường kế tiếp. */
+    /** Nearest unfinished (needs a worker) site of the same owner within 14 blocks, e.g. the next wall segment. */
     private BlockPos nextSite(ServerLevel level) {
         java.util.UUID owner = villager.getOwnerUUID().orElse(null);
         if (owner == null) return null;
@@ -64,8 +64,8 @@ public class BuildSiteGoal extends Goal {
         BlockPos site = villager.getBuildSite();
         if (site == null || !(villager.level() instanceof ServerLevel level)) return;
         if (!(level.getBlockEntity(site) instanceof ConstructionSiteBlockEntity be) || be.isFinished()) {
-            if (++lost > 20) {                                      // công trình xong (hoặc bị hủy): như AoE2, tự sang công trường chưa xong gần nhất, không thì trở lại việc cũ
-                BlockPos next = villager.buildQueue.poll();             // v685: công trường xếp hàng (Shift) trước, rồi mới tới công trường gần nhất
+            if (++lost > 20) {                                      // building done (or cancelled): like AoE2, go to the nearest unfinished site, otherwise back to the old job
+                BlockPos next = villager.buildQueue.poll();             // v685: queued sites (Shift) first, then the nearest site
                 if (next == null) next = nextSite(level);
                 villager.setBuildSite(next);
                 lost = 0;
@@ -74,15 +74,15 @@ public class BuildSiteGoal extends Goal {
             return;
         }
         lost = 0;
-        if (wasBlocked && !be.isBlocked()) { repath = 0; stuck = 0; }                // vừa hết vướng: dựng lại đường ngay, đừng đợi
+        if (wasBlocked && !be.isBlocked()) { repath = 0; stuck = 0; }                // just unblocked: repath at once, don't wait
         wasBlocked = be.isBlocked();
         net.minecraft.world.phys.AABB fp = be.area();
         Vec3 pos = villager.position();
         villager.getLookControl().setLookAt(fp.getCenter().x, site.getY() + 1.5D, fp.getCenter().z);
         double gx = Math.max(Math.max(fp.minX - pos.x, 0.0D), pos.x - fp.maxX), gz = Math.max(Math.max(fp.minZ - pos.z, 0.0D), pos.z - fp.maxZ);
         double gap2 = gx * gx + gz * gz;
-        boolean near = gap2 <= 2.4D * 2.4D && Math.abs(pos.y - site.getY()) <= 6.0D;     // sát móng công trình
-        if (!near && gap2 <= 5.0D * 5.0D && villager.getNavigation().isDone()) {         // không tới sát được (vướng cây, dốc, vật cản): đứng gần ~5 block cũng được, đừng để công trường tự dừng
+        boolean near = gap2 <= 2.4D * 2.4D && Math.abs(pos.y - site.getY()) <= 6.0D;     // against the building foundation
+        if (!near && gap2 <= 5.0D * 5.0D && villager.getNavigation().isDone()) {         // can't get close (trees, slope, obstacle): standing within ~5 blocks is fine, don't stall the site
             if (++stuck > 30) near = true;
         } else if (near || gap2 > 5.0D * 5.0D) {
             stuck = 0;
@@ -93,7 +93,7 @@ public class BuildSiteGoal extends Goal {
             if (--repath <= 0) {
                 repath = 12;
                 double px = Math.max(fp.minX - 1.0D, Math.min(fp.maxX + 1.0D, pos.x)), pz = Math.max(fp.minZ - 1.0D, Math.min(fp.maxZ + 1.0D, pos.z));
-                if (px > fp.minX && px < fp.maxX && pz > fp.minZ && pz < fp.maxZ) {          // đang ở trong vùng: đẩy ra mép gần nhất
+                if (px > fp.minX && px < fp.maxX && pz > fp.minZ && pz < fp.maxZ) {          // inside the area: push out to the nearest edge
                     double l = px - fp.minX, r = fp.maxX - px, t = pz - fp.minZ, d = fp.maxZ - pz, m = Math.min(Math.min(l, r), Math.min(t, d));
                     if (m == l) px = fp.minX - 1.0D; else if (m == r) px = fp.maxX + 1.0D; else if (m == t) pz = fp.minZ - 1.0D; else pz = fp.maxZ + 1.0D;
                 }
@@ -113,7 +113,7 @@ public class BuildSiteGoal extends Goal {
             level.sendParticles(ParticleTypes.CRIT, hx, villager.getY() + 1.1D, hz, 3, 0.15D, 0.1D, 0.15D, 0.02D);
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState()),
                     hx, villager.getY() + 0.9D, hz, 5, 0.2D, 0.2D, 0.2D, 0.05D);
-            if (swing % 12 != 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hx, villager.getY() + 1.1D, hz, 3, 0.12D, 0.1D, 0.12D, 0.1D);      // búa gõ đinh: tia lửa nhỏ
+            if (swing % 12 != 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hx, villager.getY() + 1.1D, hz, 3, 0.12D, 0.1D, 0.12D, 0.1D);      // hammer hitting nails: small sparks
             if (swing % 18 == 0) level.sendParticles(ParticleTypes.CLOUD, hx, villager.getY() + 0.2D, hz, 3, 0.3D, 0.05D, 0.3D, 0.01D);
         }
     }

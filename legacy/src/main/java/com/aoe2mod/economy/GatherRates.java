@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 
-/** Bảng thu hoạch: người chơi (và sau này Villager) nhận bao nhiêu tài nguyên cho mỗi hành động. */
+/** Harvest table: how much resource players (and later Villagers) get per action. */
 public final class GatherRates {
     private GatherRates() {}
 
-    /** v712: số lượt thu hoạch mỗi khúc gỗ / khối quặng (trước đây 1: hết quá nhanh). Đếm trong bộ nhớ, mất khi tắt game. */
+    /** v712: harvests per log / ore block (was 1: ran out too fast). Counted in memory, lost on game exit. */
     /** v849: a log holds 5x more (4 -> 20 harvests = 160 wood), an ore block 3x more (3 -> 9 harvests, e.g. 162 gold from gold ore). The amount per harvest and the work time are unchanged. */
     public static final int LOG_HITS = 20, ORE_HITS = 9;
     private static final java.util.Map<Long, Integer> HITS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -25,8 +25,8 @@ public final class GatherRates {
     public record Gain(ResourceType type, int amount) {}
 
     /**
-     * v793: thời gian một lượt thu hoạch (tick) theo loại khối, nhịp Reign of Nether (khoảng 1,2-2 tài nguyên mỗi giây mỗi dân; trước đây 10-100 lần nhanh hơn).
-     * RoN: gỗ 15 / 12 giây, lúa 4 / 2 giây, quả 20 / 5 giây, quặng 50-120 / 45-60 giây. Ở đây: gỗ 8 / 6 giây, quặng 12-24 / 10 giây, lúa 8 / 4 giây.
+     * v793: time of one harvest (ticks) by block type, Reign of Nether pace (about 1.2-2 resources per second per villager; previously 10-100x faster).
+     * RoN: wood 15 / 12 s, wheat 4 / 2 s, berries 20 / 5 s, ore 50-120 / 45-60 s. Here: wood 8 / 6 s, ore 12-24 / 10 s, wheat 8 / 4 s.
      */
     public static int workTicks(BlockState state) {
         Block b = state.getBlock();
@@ -36,17 +36,17 @@ public final class GatherRates {
         if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return 160;
         if (b == Blocks.SWEET_BERRY_BUSH) return 60;
         Gain g = forBlock(state);
-        if (g != null && g.type() == ResourceType.GOLD) return 200;        // quặng vanilla
+        if (g != null && g.type() == ResourceType.GOLD) return 200;        // vanilla ores
         return 24;
     }
 
-    /** Khối quặng vanilla (không phải bãi tài nguyên của mod) cho vàng. */
+    /** Vanilla ore blocks (not the mod's deposits) give gold. */
     public static boolean isOre(BlockState state) {
         Gain g = forBlock(state);
         return g != null && g.type() == ResourceType.GOLD && !(state.getBlock() instanceof DepositBlock);
     }
 
-    /** Đào / chặt / thu hoạch một block. */
+    /** Mine / chop / harvest one block. */
     @Nullable
     public static Gain forBlock(BlockState state) {
         Block b = state.getBlock();
@@ -57,33 +57,33 @@ public final class GatherRates {
         if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) return new Gain(ResourceType.GOLD, 18);
         if (b == Blocks.NETHER_GOLD_ORE) return new Gain(ResourceType.GOLD, 15);
         if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE || b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_EMERALD_ORE) {
-            return new Gain(ResourceType.GOLD, 22);                       // v441: kim cương / ngọc lục bảo cũng cho vàng, gấp đôi quặng vàng thường (10)
+            return new Gain(ResourceType.GOLD, 22);                       // v441: diamond / emerald give gold too, double normal gold ore (10)
         }
-        // v672: than, sắt, đá đỏ (cả bản deepslate, redstone sáng/tắt) cũng cho vàng
+        // v672: coal, iron, redstone (deepslate and lit/unlit too) also give gold
         if (state.is(BlockTags.COAL_ORES)) return new Gain(ResourceType.GOLD, 12);
         if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.REDSTONE_ORES)) return new Gain(ResourceType.GOLD, 15);
-        // v675: như RoN, mọi loại quặng đều đào được (đồng, lapis, thạch anh Nether, gilded blackstone, ancient debris) và cho vàng
+        // v675: like RoN, every ore is minable (copper, lapis, Nether quartz, gilded blackstone, ancient debris) and gives gold
         if (state.is(BlockTags.COPPER_ORES) || state.is(BlockTags.LAPIS_ORES) || b == Blocks.NETHER_QUARTZ_ORE) return new Gain(ResourceType.GOLD, 15);
         if (b == Blocks.GILDED_BLACKSTONE) return new Gain(ResourceType.GOLD, 20);
         if (b == Blocks.ANCIENT_DEBRIS) return new Gain(ResourceType.GOLD, 24);
         if (b == Blocks.RAW_GOLD_BLOCK) return new Gain(ResourceType.GOLD, 30);
-        // v548: không còn tài nguyên đá: đá, quặng đồng không thu được nữa
+        // v548: no more stone resource: stone, copper ore can't be collected
         if (b instanceof CropBlock crop && crop.isMaxAge(state)) return new Gain(ResourceType.FOOD, 8);
         if (b instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= 3) return new Gain(ResourceType.FOOD, 8);
-        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.WOOD, 12);   // v548: bí ngô / dưa cho gỗ
+        if (b == Blocks.MELON || b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN) return new Gain(ResourceType.WOOD, 12);   // v548: pumpkins / melons give wood
         if (b == Blocks.SWEET_BERRY_BUSH && state.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2) {
             return new Gain(ResourceType.FOOD, 6);
         }
         return null;
     }
 
-    /** v323: bí ngô và dưa hấu của Minecraft là một bãi quả (như bụi berry): dân làng hái, bấm xem được lượng Food, hiện màu riêng trên minimap. */
+    /** v323: Minecraft pumpkins and melons are a berry patch (like berry bushes): villagers pick, click shows Food, own colour on the minimap. */
     public static boolean isForage(BlockState state) {
         Block b = state.getBlock();
         return b == Blocks.PUMPKIN || b == Blocks.MELON || b == Blocks.CARVED_PUMPKIN;
     }
 
-    /** Giết động vật nuôi / thú săn. */
+    /** Kill livestock / game. */
     @Nullable
     public static Gain forKill(EntityType<?> type) {
         for (com.aoe2mod.entity.GameKind kind : com.aoe2mod.entity.GameKind.values()) {
@@ -98,8 +98,8 @@ public final class GatherRates {
     }
 
     /**
-     * Thu hoạch một block theo cách của Villager: bãi tài nguyên thì lấy dần trữ lượng, cây trồng thì trồng lại,
-     * còn lại thì phá. Trả về lượng thực nhận (null nếu không còn gì).
+     * Harvest one block the Villager way: deposits drain the reserve, crops are replanted,
+     * others broken. Returns the amount received (null if nothing left).
      */
     @Nullable
     public static Gain harvest(Level level, BlockPos pos) {
@@ -114,15 +114,15 @@ public final class GatherRates {
         else {
             boolean log = state.is(BlockTags.LOGS);
             int hits = log ? LOG_HITS : gain.type() == ResourceType.GOLD ? ORE_HITS : 1;
-            if (hits > 1) {                                           // v712: mỗi khúc gỗ / khối quặng chứa nhiều lượt thu hoạch, hết lượt mới biến mất
+            if (hits > 1) {                                           // v712: each log / ore block holds several harvests, vanishing only when used up
                 long key = pos.asLong();
                 int used = HITS.merge(key, 1, Integer::sum);
                 if (used < hits) return gain;
                 HITS.remove(key);
             }
             level.destroyBlock(pos, false);
-            // v479: cây đơn giản như RoN: chặt khối nào thì chỉ khối đó biến mất (không đổ thân trên)
-            if (log && level instanceof net.minecraft.server.level.ServerLevel sl) com.aoe2mod.world.LeafDecay.trigger(sl, pos);   // v481: chỉ dọn lá mồ côi (không còn thân gỗ nào trong 6 ô) cho đỡ vướng
+            // v479: simple trees like RoN: only the chopped block vanishes (no upper trunk falling)
+            if (log && level instanceof net.minecraft.server.level.ServerLevel sl) com.aoe2mod.world.LeafDecay.trigger(sl, pos);   // v481: only clear orphan leaves (no logs within 6 cells) to unblock
         }
         return gain;
     }

@@ -1,11 +1,11 @@
 """
-Định nghĩa các bộ đồ của mod (dùng chung cho gen_textures.py và gen_data.py).
+Definitions of the mod's item sets (shared by gen_textures.py and gen_data.py).
 
-Mỗi bộ = 1 vũ khí + 4 món giáp nhuộm được.
-  color        : màu mặc định (màu người chơi trong AoE2) khi chưa nhuộm
-  helmet       : kiểu mũ (xem gen_textures.helmet_icon)
-  chest/legs/boots : thông số hình dạng (xem gen_textures)
-  ingredients  : (P, S) nguyên liệu chính/phụ cho công thức chế tạo giáp
+Each set = 1 weapon + 4 dyeable armour pieces.
+  color        : default colour (AoE2 player colour) when undyed
+  helmet       : helmet style (see gen_textures.helmet_icon)
+  chest/legs/boots : shape parameters (see gen_textures)
+  ingredients  : (P, S) main/secondary materials for armour recipes
 """
 
 SETS = [
@@ -21,7 +21,7 @@ SETS = [
         chest=dict(body="tint", sleeves="short", belt=True, trim=True),
         legs=dict(belt=True, hem=True),
         boots=dict(h=5, tint_rows=[0]),
-        ingredients=None,  # công thức riêng (đã có từ lần trước)
+        ingredients=None,  # own recipe (from before)
     ),
     dict(  # ---------------- BARRACKS, Feudal Age ----------------
         id="man_at_arms", building="Barracks", age="Feudal Age", color=0xB83D3D,
@@ -177,7 +177,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1]),
         ingredients=("minecraft:leather", "minecraft:bone"),
     ),
-    dict(  # Regional unit của DLC The Viking Sagas
+    dict(  # Regional unit of DLC The Viking Sagas
         id="mounted_crossbowman", building="Archery Range", age="Castle Age (Viking Sagas)", color=0x2F72C8,
         weapon=dict(id="mounted_crossbowman_crossbow", kind="cranequin",
                     en="Cranequin Crossbow", vi="Nỏ Cranequin"),
@@ -231,7 +231,7 @@ SETS = [
         boots=dict(h=7, tint_rows=[0, 1], buckle=True),
         ingredients=("minecraft:leather", "minecraft:rabbit_hide"),
     ),
-    dict(  # Smoke Bomber (Mongols, mod-only): lính hỗ trợ ném bom khói, áo giáp da + vảy, mũ lông như ảnh tham khảo
+    dict(  # Smoke Bomber (Mongols, mod only): support soldier throwing smoke bombs, leather + scale armour, fur hat like the reference image
         id="smoke_bomber", building="Archery Range", age="Imperial Age", color=0x7A2E2E,
         weapon=dict(id="smoke_pot", kind="smoke_pot", en="Smoke Pot", vi="Bình Bom Khói"),
         names=dict(helmet=("Smoke Bomber Goggled Hood", "Mũ Trùm Kính Smoke Bomber"),
@@ -244,7 +244,7 @@ SETS = [
         boots=dict(h=7, tint_rows=[0, 1], buckle=True),
         ingredients=("minecraft:iron_ingot", "minecraft:clay_ball"),
     ),
-    dict(  # v433 Scara (Franks): cận vệ kỵ binh hoàng gia Carolingian, đứng riêng (không nâng cấp từ đâu), Imperial Age, tối đa 6 con cùng lúc
+    dict(  # v433 Scara (Franks): Carolingian royal cavalry guard, standalone (upgrades from nothing), Imperial Age, at most 6 at once
         id="scara", building="Stable", age="Imperial Age", color=0x2A4FA0,
         weapon=dict(id="scara_lance", kind="lance_long", en="Scara Lance", vi="Thương Scara"),
         names=dict(helmet=("Scara Spangenhelm", "Mũ Spangenhelm Scara"),
@@ -257,7 +257,7 @@ SETS = [
         boots=dict(h=7, tint_rows=[0, 1], buckle=True),
         ingredients=("minecraft:copper_ingot", "minecraft:amethyst_shard"),
     ),
-    dict(  # Royal Saiones: kỵ binh Goths thay Cavalier (nâng cấp từ Knight), giáp da, thương nhẹ, khiên tròn
+    dict(  # Royal Saiones: Goth cavalry replacing Cavalier (upgrade from Knight), leather, light lance, round shield
         id="royal_saiones", building="Stable", age="Imperial Age", color=0xAA2A2A,
         weapon=dict(id="royal_saiones_lance", kind="lance_long", en="Royal Saiones Lance", vi="Thương Saiones Hoàng Gia"),
         names=dict(helmet=("Royal Saiones Spangenhelm", "Mũ Spangenhelm Royal Saiones"),
@@ -370,7 +370,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1]),
         ingredients=("minecraft:iron_ingot", "minecraft:black_dye"),
     ),
-    dict(  # ---------------- ARCHERY RANGE, Imperial Age: Chinese (và sau này Vietnamese) súng hoả hổ ----------------
+    dict(  # ---------------- ARCHERY RANGE, Imperial Age: Chinese (later Vietnamese) fire tiger gun ----------------
         id="huo_hu_gunner", building="Archery Range", age="Imperial Age", color=0xC0392B,
         weapon=dict(id="huo_hu_gun", kind="huohu_gun", en="Tiger Gun", vi="Súng Hỏa Hổ"),
         names=dict(helmet=("Tiger Gunner Hat", "Mũ Hỏa Hổ Thủ"),
@@ -518,7 +518,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1], buckle=True),
         ingredients=("minecraft:iron_ingot", "minecraft:redstone"),
     ),
-    dict(  # ---------------- CASTLE (và Barracks sau Anarchy): Goths unique unit ----------------
+    dict(  # ---------------- CASTLE (and Barracks after Anarchy): Goths unique unit ----------------
         id="huskarl", building="Castle", age="Castle Age", color=0x2F5FAE,
         weapon=dict(id="huskarl_sword", kind="sword_long", en="Huskarl Sword", vi="Kiếm Huskarl"),
         names=dict(helmet=("Huskarl Plumed Helm", "Mũ Chùm Lông Huskarl"),
@@ -622,7 +622,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1], steel_rows=[2], buckle=True),
         ingredients=("minecraft:gold_ingot", "minecraft:gunpowder"),
     ),
-    dict(  # Oriflamme Bearer (Franks, mod-only): người cầm cờ Oriflamme, đơn vị hỗ trợ (aura cho Foot Soldier / Light Cavalry của Franks)
+    dict(  # Oriflamme Bearer (Franks, mod only): carries the Oriflamme banner, support unit (aura for Franks' Foot Soldiers / Light Cavalry)
         id="oriflamme_bearer", building="Barracks", age="Castle Age", color=0xB02A2A,
         weapon=dict(id="oriflamme_banner", kind="banner", en="Oriflamme Banner", vi="Cờ Oriflamme"),
         names=dict(helmet=("Oriflamme Bearer Helm", "Mũ Người Cầm Cờ Oriflamme"),
@@ -635,7 +635,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1], steel_rows=[2], buckle=True),
         ingredients=("minecraft:iron_ingot", "minecraft:red_wool"),
     ),
-    dict(  # Taiko Drummer (Japanese, mod-only): tay trống chiến, đơn vị hỗ trợ Imperial Age ở Barracks (art: tools/art_override/taiko_*)
+    dict(  # Taiko Drummer (Japanese, mod only): war drummer, Imperial Age support unit at the Barracks (art: tools/art_override/taiko_*)
         id="taiko_drummer", building="Barracks", age="Imperial Age", color=0x1F2A52,
         weapon=dict(id="taiko_bachi", kind="banner", en="Taiko Drumsticks", vi="Dùi Trống Taiko"),
         names=dict(helmet=("Taiko Drummer Hachimaki", "Khăn Hachimaki Taiko"),
@@ -648,7 +648,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1]),
         ingredients=("minecraft:leather", "minecraft:purple_dye"),
     ),
-    dict(  # Carnyx Player (Celts, mod-only): người thổi kèn chiến carnyx, đơn vị hỗ trợ (giảm sát thương hai đòn đầu cho quân mình quanh đó)
+    dict(  # Carnyx Player (Celts, mod only): war horn blower, support unit (reduces damage of the first two hits on nearby own troops)
         id="carnyx_player", building="Barracks", age="Castle Age", color=0x2E8B57,
         weapon=dict(id="carnyx", kind="carnyx", en="Carnyx", vi="Kèn Carnyx"),
         names=dict(helmet=("Carnyx Player Helm", "Mũ Người Thổi Carnyx"),
@@ -674,7 +674,7 @@ SETS = [
         boots=dict(h=2),
         ingredients=("minecraft:iron_ingot", "minecraft:red_dye"),
     ),
-    dict(  # ---------------- v426 BARRACKS: Britons - Watchman (Castle Age), bộ binh xung kích khắc kỵ binh ----------------
+    dict(  # ---------------- v426 BARRACKS: Britons - Watchman (Castle Age), anti-cavalry shock infantry ----------------
         id="watchman", building="Barracks", age="Castle Age", color=0x3B6FB5,
         weapon=dict(id="watchman_bill", kind="halberd", en="Watchman's Bill", vi="Giáo Móc Lính Gác"),
         names=dict(helmet=("Watchman Kettle Helm", "Mũ Sắt Lính Gác"),
@@ -726,7 +726,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1], steel_rows=[2], buckle=True),
         ingredients=("minecraft:gold_ingot", "minecraft:light_blue_wool"),
     ),
-    dict(  # ---------------- v421 BARRACKS: dòng bộ binh rìu Bắc Âu (thay Militia-line cho Vikings) ----------------
+    dict(  # ---------------- v421 BARRACKS: Norse axe infantry line (replaces Militia line for Vikings) ----------------
         id="raider", building="Barracks", age="Dark Age", color=0x8B6B4A,
         weapon=dict(id="raider_axe", kind="axe_dane", en="Raider Axe", vi="Rìu Chiến Binh Đột Kích"),
         names=dict(helmet=("Raider Helm", "Mũ Chiến Binh Đột Kích"),
@@ -739,7 +739,7 @@ SETS = [
         boots=dict(h=5, tint_rows=[0]),
         ingredients=("minecraft:iron_ingot", "minecraft:brown_wool"),
     ),
-    dict(  # ---------------- v421 BARRACKS: dòng bộ binh rìu Bắc Âu (thay Militia-line cho Vikings) ----------------
+    dict(  # ---------------- v421 BARRACKS: Norse axe infantry line (replaces Militia line for Vikings) ----------------
         id="axe_raider", building="Barracks", age="Feudal Age", color=0x7A5C3C,
         weapon=dict(id="axe_raider_axe", kind="axe_dane", en="Axe Raider Axe", vi="Rìu Chiến Binh Rìu"),
         names=dict(helmet=("Axe Raider Helm", "Mũ Chiến Binh Rìu"),
@@ -752,7 +752,7 @@ SETS = [
         boots=dict(h=5, tint_rows=[0]),
         ingredients=("minecraft:iron_ingot", "minecraft:orange_wool"),
     ),
-    dict(  # ---------------- v421 BARRACKS: dòng bộ binh rìu Bắc Âu (thay Militia-line cho Vikings) ----------------
+    dict(  # ---------------- v421 BARRACKS: Norse axe infantry line (replaces Militia line for Vikings) ----------------
         id="bearded_axeman", building="Barracks", age="Castle Age", color=0x5E7A5A,
         weapon=dict(id="bearded_axeman_axe", kind="axe_dane", en="Bearded Axeman Axe", vi="Rìu Chiến Binh Rìu Râu"),
         names=dict(helmet=("Bearded Axeman Helm", "Mũ Chiến Binh Rìu Râu"),
@@ -765,7 +765,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0], steel_rows=[1]),
         ingredients=("minecraft:iron_ingot", "minecraft:lime_wool"),
     ),
-    dict(  # ---------------- v421 BARRACKS: dòng bộ binh rìu Bắc Âu (thay Militia-line cho Vikings) ----------------
+    dict(  # ---------------- v421 BARRACKS: Norse axe infantry line (replaces Militia line for Vikings) ----------------
         id="great_axeman", building="Barracks", age="Imperial Age", color=0x3E6E64,
         weapon=dict(id="great_axeman_axe", kind="axe_dane", en="Great Axeman Axe", vi="Rìu Chiến Binh Rìu Lớn"),
         names=dict(helmet=("Great Axeman Helm", "Mũ Chiến Binh Rìu Lớn"),
@@ -778,7 +778,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0], steel_rows=[2]),
         ingredients=("minecraft:iron_ingot", "minecraft:cyan_wool"),
     ),
-    dict(  # ---------------- v421 BARRACKS: dòng bộ binh rìu Bắc Âu (thay Militia-line cho Vikings) ----------------
+    dict(  # ---------------- v421 BARRACKS: Norse axe infantry line (replaces Militia line for Vikings) ----------------
         id="hirdman", building="Barracks", age="Imperial Age", color=0x2F7F6F,
         weapon=dict(id="hirdman_axe", kind="axe_dane", en="Hirdman Axe", vi="Rìu Thân Binh Hirdman"),
         names=dict(helmet=("Hirdman Helm", "Mũ Thân Binh Hirdman"),
@@ -791,7 +791,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0, 1], steel_rows=[2], buckle=True),
         ingredients=("minecraft:iron_ingot", "minecraft:green_wool"),
     ),
-    dict(  # ---------------- v421 ARCHERY RANGE: dòng cung thủ Bắc Âu (thay Archer-line cho Vikings) ----------------
+    dict(  # ---------------- v421 ARCHERY RANGE: Norse archer line (replaces Archer line for Vikings) ----------------
         id="norse_bowman", building="Archery Range", age="Feudal Age", color=0x9C7A3C,
         weapon=dict(id="norse_bowman_bow", kind="bow", en="Norse Bowman Bow", vi="Cung Cung Thủ Bắc Âu"),
         names=dict(helmet=("Norse Bowman Helm", "Mũ Cung Thủ Bắc Âu"),
@@ -804,7 +804,7 @@ SETS = [
         boots=dict(h=5, tint_rows=[0, 1]),
         ingredients=("minecraft:leather", "minecraft:oak_planks"),
     ),
-    dict(  # ---------------- v421 ARCHERY RANGE: dòng cung thủ Bắc Âu (thay Archer-line cho Vikings) ----------------
+    dict(  # ---------------- v421 ARCHERY RANGE: Norse archer line (replaces Archer line for Vikings) ----------------
         id="hird_bowman", building="Archery Range", age="Castle Age", color=0x6E8A4A,
         weapon=dict(id="hird_bowman_bow", kind="bow", en="Hird Bowman Bow", vi="Cung Cung Thủ Hird"),
         names=dict(helmet=("Hird Bowman Helm", "Mũ Cung Thủ Hird"),
@@ -817,7 +817,7 @@ SETS = [
         boots=dict(h=6, tint_rows=[0], steel_rows=[1]),
         ingredients=("minecraft:leather", "minecraft:spruce_planks"),
     ),
-    dict(  # ---------------- v421 ARCHERY RANGE: dòng cung thủ Bắc Âu (thay Archer-line cho Vikings) ----------------
+    dict(  # ---------------- v421 ARCHERY RANGE: Norse archer line (replaces Archer line for Vikings) ----------------
         id="marksman_of_the_hird", building="Archery Range", age="Imperial Age", color=0x2F7F6F,
         weapon=dict(id="marksman_of_the_hird_bow", kind="bow", en="Marksman of the Hird Bow", vi="Cung Xạ Thủ Thân Binh Hird"),
         names=dict(helmet=("Marksman of the Hird Helm", "Mũ Xạ Thủ Thân Binh Hird"),
@@ -983,7 +983,7 @@ SETS = [
 PIECES = ["helmet", "chestplate", "leggings", "boots"]
 
 
-# Khiên (nhuộm được như giáp): bộ nào có khiên thì khai báo ở đây
+# Shields (dyeable like armour): sets with a shield declare it here
 SHIELDS = {
     "militia": dict(id="militia_shield", kind="round", en="Militia Shield", vi="Khiên Militia"),
     "man_at_arms": dict(id="man_at_arms_shield", kind="kite", en="Man-at-Arms Shield", vi="Khiên Man-at-Arms"),
@@ -1024,7 +1024,7 @@ SHIELDS = {
 }
 
 
-# Vũ khí thứ hai của đơn vị (ngoài vũ khí chính trong "weapon")
+# The unit's second weapon (besides "weapon")
 SECOND_WEAPONS = {
     "knight": dict(id="knight_sword", kind="sword_knight", en="Knight Sword", vi="Kiếm Knight"),
     "paladin": dict(id="paladin_sword", kind="sword_paladin", en="Paladin Sword", vi="Kiếm Paladin"),
@@ -1033,8 +1033,8 @@ SECOND_WEAPONS = {
 }
 
 
-# Lính có thể triệu hồi: sinh UnitType.java, trứng, thẻ, lang, công thức (tools/gen_units.py).
-# (id, tên EN, tên VI, vũ khí, khiên|None, kiểu bắn, máu, tốc độ, nhịp bắn tick, sát thương đạn, vận tốc đạn, độ tản)
+# Summonable soldiers: generates UnitType.java, eggs, cards, lang, recipes (tools/gen_units.py).
+# (id, EN name, VI name, weapon, shield|None, shot style, health, speed, fire ticks, projectile damage, velocity, spread)
 _U = [
     ("militia", "Militia", "Dân Binh", "militia_mace", "militia_shield", "NONE", 22, .27, 0, 0, 0, 0),
     ("man_at_arms", "Man-at-Arms", "Lính Giáp", "man_at_arms_sword", "man_at_arms_shield", "NONE", 26, .27, 0, 0, 0, 0),
@@ -1103,38 +1103,38 @@ _U = [
     ("heavy_cavalry_archer", "Heavy Cavalry Archer", "Kỵ Cung Hạng Nặng", "heavy_cavalry_archer_bow", None, "BOW", 28, .30, 30, 2.0, 1.8, 5),
     ("rocket_soldier", "Rocket Soldier", "Pháo Thủ Cầm Tay", "rocket_soldier_cannon", None, "CANNON", 20, .27, 70, 9.0, 4.2, 1),
     ("huo_hu_gunner", "Tiger Gunner", "Hỏa Hổ Thủ", "huo_hu_gun", None, "CANNON", 22, .27, 100, 2.2, 3.0, 6),
-    # Ashigaru (Japanese, thay Rocket Soldier): so với HC: -20% sát thương, nạp nhanh hơn ~15%, tán đạn rộng hơn, +10% máu
+    # Ashigaru (Japanese, replaces Rocket Soldier): vs HC: -20% damage, ~15% faster reload, wider spread, +10% health
     ("ashigaru", "Ashigaru", "Ashigaru", "ashigaru_musket", None, "CANNON", 22, .27, 60, 7.2, 4.2, 3),
     ("paladin", "Paladin", "Thánh Kỵ Sĩ", "paladin_sword", "paladin_shield", "NONE", 44, .30, 0, 0, 0, 0),
     ("hussar", "Hussar", "Kỵ Binh Hussar", "hussar_sword", "hussar_shield", "NONE", 28, .33, 0, 0, 0, 0),
     ("heavy_camel_rider", "Heavy Camel Rider", "Kỵ Binh Lạc Đà Hạng Nặng", "heavy_camel_rider_scimitar", "heavy_camel_rider_shield", "NONE", 34, .29, 0, 0, 0, 0),
     ("elite_steppe_lancer", "Elite Steppe Lancer", "Kỵ Thương Thảo Nguyên Tinh Nhuệ", "elite_steppe_lancer_lance", None, "NONE", 28, .31, 0, 0, 0, 0),
-    # Update 185872: Heavy Mounted Crossbowman (AoE2: 55 HP, 8 tấn công so với 45 / 7 của bản thường). Dùng chung giáp của Mounted Crossbowman; nỏ riêng (heavy_mounted_crossbowman_crossbow, v358).
+    # Update 185872: Heavy Mounted Crossbowman (AoE2: 55 HP, 8 attack vs 45 / 7 for the normal). Shares Mounted Crossbowman armour; own crossbow (heavy_mounted_crossbowman_crossbow, v358).
     ("heavy_mounted_crossbowman", "Heavy Mounted Crossbowman", "Kỵ Nỏ Hạng Nặng", "heavy_mounted_crossbowman_crossbow", None, "CROSSBOW", 29, .30, 46, 2.3, 2.1, 4),
-    # Human / Nomad: id riêng theo phe (thay Militia / Man-at-Arms / Monk dùng chung)
+    # Human / Nomad: own ids per faction (replace shared Militia / Man-at-Arms / Monk)
     ("swordman", "Swordman", "Kiếm Sĩ", "man_at_arms_sword", "man_at_arms_shield", "NONE", 26, .27, 0, 0, 0, 0),
     ("axeman", "Axeman", "Chiến Binh Rìu", "axe_raider_axe", "axe_raider_shield", "NONE", 23, .28, 0, 0, 0, 0),
     ("field_medic", "Field Medic", "Quân Y", "monk_staff", None, "NONE", 16, .23, 0, 0, 0, 0),
     ("evoker", "Evoker", "Triệu Hồi Sư", "monk_staff", None, "NONE", 16, .23, 0, 0, 0, 0),
-    ("iron_golem", "Iron Golem", "Người Sắt", "", None, "NONE", 120, .20, 0, 9.0, 0, 0),   # Human unique: cận chiến rất nặng, projDamage = sát thương mỗi đòn (như tàu cận chiến)
-    # The Horde (lát 2)
+    ("iron_golem", "Iron Golem", "Người Sắt", "", None, "NONE", 120, .20, 0, 9.0, 0, 0),   # Human unique: very heavy melee, projDamage = damage per hit (like melee ships)
+    # The Horde (slice 2)
     ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "minecraft:bow", None, "BOW", 14, .28, 44, 2.0, 1.7, 6),
     ("husk", "Husk", "Xác Khô", "husk_blade", None, "NONE", 28, .26, 0, 0, 0, 0),
     ("zombie_brute", "Zombie Brute", "Xác Sống Hộ Pháp", "brute_club", None, "NONE", 55, .22, 0, 0, 0, 0),
     ("witch", "Witch", "Phù Thủy", "witch_flask", None, "JAVELIN", 18, .25, 32, 1.8, 1.2, 3),
-    # The Horde: quái thu phục (không cầm vũ khí, vẽ bằng khung quái vanilla ở MonsterUnitRenderer)
+    # The Horde: tamed beasts (no weapons, drawn with vanilla mob frames in MonsterUnitRenderer)
     ("slime", "Slime", "Slime", "", None, "NONE", 30, .24, 0, 0, 0, 0),
     ("slime_small", "Small Slime", "Slime Nhỏ", "", None, "NONE", 8, .26, 0, 0, 0, 0),
     ("spider", "Spider", "Nhện", "", None, "NONE", 22, .33, 0, 0, 0, 0),
     ("cave_spider", "Cave Spider", "Nhện Hang", "", None, "NONE", 16, .33, 0, 0, 0, 0),
     ("creeper", "Creeper", "Creeper", "", None, "NONE", 20, .27, 0, 0, 0, 0),
 ]
-# lính dùng chung bộ giáp của lính khác (id -> id bộ giáp)
+# soldiers sharing another's armour set (id -> set id)
 ARMOR_OF = {"heavy_mounted_crossbowman": "mounted_crossbowman", "swordman": "man_at_arms", "axeman": "axe_raider", "field_medic": "monk", "evoker": "monk"}
 _COLOR = {s["id"]: s["color"] for s in SETS}
 _COLOR.setdefault("heavy_mounted_crossbowman", 0x1F4E9A)
 _COLOR.update(slime=0x6DBE5A, slime_small=0x8FD47A, spider=0x3A2E2A, cave_spider=0x1F5A5C, creeper=0x4CA03A, witch=0x6A3D8C, iron_golem=0xB9B9B0, swordman=0x3D63B8, axeman=0xB8603D, field_medic=0xE0A030, evoker=0x8A3DB8, skeleton_archer=0xC9C5B0, husk=0xB89B5E, zombie_brute=0x4F6B3A)  # The Horde
-# Lính cưỡi ngựa khi spawn: id -> giáp ngựa ("" = không có)
+# Soldiers spawned mounted: id -> horse armour ("" = none)
 MOUNTS = {
     "scout_cavalry": "", "hussar": "", "light_cavalry": "", "cavalier": "iron", "steppe_lancer": "", "elite_steppe_lancer": "leather",
     "cavalry_archer": "", "mounted_crossbowman": "leather", "heavy_cavalry_archer": "iron", "heavy_mounted_crossbowman": "iron",
@@ -1147,7 +1147,7 @@ UNITS = [dict(id=i, en=en, vi=vi, weapon=w, offhand=sh, style=st, hp=hp, speed=s
               mounted=i in MOUNTS, horse_armor=MOUNTS.get(i, ""), armor=ARMOR_OF.get(i, i))
          for (i, en, vi, w, sh, st, hp, sp, iv, dm, vl, sd) in _U]
 
-SIZE = {"iron_golem": (1.4, 2.7), "slime": (1.04, 1.04), "slime_small": (0.52, 0.52), "spider": (1.4, 0.9), "cave_spider": (0.7, 0.5), "creeper": (0.6, 1.7)}      # hitbox riêng (mặc định 0.6 x 1.95)
+SIZE = {"iron_golem": (1.4, 2.7), "slime": (1.04, 1.04), "slime_small": (0.52, 0.52), "spider": (1.4, 0.9), "cave_spider": (0.7, 0.5), "creeper": (0.6, 1.7)}      # own hitbox (default 0.6 x 1.95)
 _TAGS = {
     "infantry": ["iron_golem", "swordman", "axeman", "husk", "zombie_brute", "watchman", "elite_watchman", "raider", "axe_raider", "bearded_axeman", "great_axeman", "hirdman", "berserk", "elite_berserk", "varangian_guard", "elite_varangian_guard", "huskarl", "elite_huskarl", "samurai", "elite_samurai", "ninja", "elite_ninja", "fire_lancer", "elite_fire_lancer", "highlander", "woad_raider", "elite_woad_raider", "throwing_axeman", "elite_throwing_axeman", "militia", "man_at_arms", "long_swordsman", "two_handed_swordsman", "champion", "spearman"],
     "pike": ["pikeman", "halberdier"],
@@ -1172,69 +1172,69 @@ for _u in UNITS:
     assert _u["tags"], _u["id"]
 
 
-# ---------------------------------------------------------------------------------------------- SIEGE (Siege Workshop, đời 1)
-# Vũ khí công thành tự hành (không người lái): không phải người nên KHÔNG có skin/giáp/vũ khí cầm tay; model riêng vẽ ở client (SiegeModel).
-# Chỉ số theo data.json (AoE2 DE): giá, máu, tầm (ô -> block ≈ x4), tốc độ chạy so với bộ binh .27 ~ 0.9 ô/s.
-# style: NONE (Ram, cận chiến công trình) | BOULDER (Mounted Catapult, bắn vòng cung nổ lan) | BOLT (Scorpion, tên lớn xuyên). width/height = hitbox.
+# ---------------------------------------------------------------------------------------------- SIEGE (Siege Workshop, tier 1)
+# Self-propelled siege weapons (no driver): not people so NO skin/armour/held weapon; own model drawn on the client (SiegeModel).
+# Stats from data.json (AoE2 DE): price, health, range (tiles -> blocks ≈ x4), speed vs infantry .27 ~ 0.9 tiles/s.
+# style: NONE (Ram, melee on buildings) | BOULDER (Mounted Catapult, arcing blast) | BOLT (Scorpion, big piercing bolt). width/height = hitbox.
 SIEGE = [
-    # --- Battering Ram -> Capped Ram -> Siege Ram (chỉ đánh công trình; hp/sát thương theo data.json: 175/200/270, 180/190/195)
+    # --- Battering Ram -> Capped Ram -> Siege Ram (buildings only; hp/damage per data.json: 175/200/270, 180/190/195)
     dict(id="battering_ram", en="Battering Ram", vi="Xe Công Thành", hp=90, speed=0.15, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0x8C5A2B, 0xE8E4D4), tags=["siege", "siege_ram"], width=1.5, height=1.6, building=150, reload=100),
     dict(id="capped_ram", en="Capped Ram", vi="Xe Công Thành Bịt Sắt", hp=102, speed=0.155, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0xA8743A, 0xE8E4D4), tags=["siege", "siege_ram"], width=1.5, height=1.7, building=165, reload=100),
     dict(id="siege_ram", en="Siege Ram", vi="Xe Công Thành Hạng Nặng", hp=138, speed=0.16, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0xC9A24B, 0xE8E4D4), tags=["siege", "siege_ram"], width=1.6, height=1.8, building=185, reload=100),
-    # --- Fork Cart -> Heavy Fork Cart (Chinese, thay Ram line; mượn từ Empires: Dawn of the Modern World, chỉ số mod tự đặt, CHƯA cân bằng):
-    # chỉ đánh công trình; máu thấp hơn Ram line; cứ mỗi đòn thứ 3 lên công trình thì sát thương các đòn sau tăng thêm (tối đa 8 nấc, xem SiegeAttackGoal)
+    # --- Fork Cart -> Heavy Fork Cart (Chinese, replaces the Ram line; borrowed from Empires: Dawn of the Modern World, mod's own stats, NOT balanced):
+    # buildings only; less health than the Ram line; every 3rd hit on a building makes later hits stronger (up to 8 steps, see SiegeAttackGoal)
     dict(id="fork_cart", en="Fork Cart", vi="Xe Chĩa", hp=60, speed=0.17, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0xB5473A, 0xE8E4D4), tags=["siege", "siege_ram", "siege_fork"], width=1.5, height=1.6, building=95, reload=90),
     dict(id="heavy_fork_cart", en="Heavy Fork Cart", vi="Xe Chĩa Hạng Nặng", hp=80, speed=0.175, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0x8E2A20, 0xE8E4D4), tags=["siege", "siege_ram", "siege_fork"], width=1.6, height=1.7, building=115, reload=90),
-    # --- Mounted Catapult -> Onager -> Siege Onager (ném đá vòng cung; tầm 7/8/8 ô, nổ 1/1.25/1.5 ô; mod: x3.4 block)
+    # --- Mounted Catapult -> Onager -> Siege Onager (arcing stones; range 7/8/8 tiles, blast 1/1.25/1.5 tiles; mod: x3.4 blocks)
     dict(id="mounted_catapult", en="Mounted Catapult", vi="Máy Bắn Đá", hp=28, speed=0.18, style="BOULDER", interval=120, dmg=14, vel=1.5, spread=0,
          egg=(0x3A6FB5, 0xE8E4D4), tags=["siege", "siege_artillery"], width=1.5, height=1.5, building=35, reload=120, reach=24, minreach=8, blast=2.6),
     dict(id="onager", en="Onager", vi="Máy Bắn Đá Hạng Nặng", hp=34, speed=0.18, style="BOULDER", interval=120, dmg=19, vel=1.5, spread=0,
          egg=(0x2F5FA0, 0xE8E4D4), tags=["siege", "siege_artillery"], width=1.6, height=1.6, building=48, reload=120, reach=27, minreach=8, blast=3.2),
     dict(id="siege_onager", en="Siege Onager", vi="Máy Bắn Đá Công Thành", hp=40, speed=0.18, style="BOULDER", interval=120, dmg=26, vel=1.5, spread=0,
          egg=(0x244A85, 0xE8E4D4), tags=["siege", "siege_artillery"], width=1.7, height=1.7, building=66, reload=120, reach=27, minreach=8, blast=3.9),
-    # --- Scorpion -> Heavy Scorpion (nỏ lớn xuyên; hp 40/60, sát thương 11/14)
+    # --- Scorpion -> Heavy Scorpion (big piercing crossbow; hp 40/60, damage 11/14)
     dict(id="scorpion", en="Scorpion", vi="Nỏ Thần Scorpion", hp=22, speed=0.195, style="BOLT", interval=72, dmg=2.4, vel=3.2, spread=1,
          egg=(0x9B3A8C, 0xE8E4D4), tags=["siege", "siege_bolt"], width=1.3, height=1.4, building=4, reload=72, reach=24),
     dict(id="heavy_scorpion", en="Heavy Scorpion", vi="Nỏ Thần Hạng Nặng", hp=33, speed=0.195, style="BOLT", interval=72, dmg=3.1, vel=3.4, spread=1,
          egg=(0x7E2A72, 0xE8E4D4), tags=["siege", "siege_bolt"], width=1.4, height=1.5, building=5, reload=72, reach=24),
-    # --- Bombard Cannon (Imperial): đại bác đồng bắn đạn thẳng, tầm 12 ô, tầm tối thiểu 5, hp 80, rất mạnh vào công trình
+    # --- Bombard Cannon (Imperial): bronze cannon firing straight, range 12 tiles, min 5, hp 80, very strong against buildings
     dict(id="bombard_cannon", en="Bombard Cannon", vi="Đại Bác Bombard", hp=45, speed=0.2, style="BOULDER", interval=130, dmg=22, vel=2.0, spread=0,
          egg=(0x4A4F58, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_cannon"], width=1.5, height=1.4, building=95, reload=130, reach=41, minreach=13, blast=1.5),
-    # --- Trebuchet (Castle, huấn luyện ở Castle): data.json hp 150, tầm 16 ô (min 4), 200 sát thương vào công trình, nạp 10s; mod: x3,4 block, hp x0,56
+    # --- Trebuchet (Castle, trained at the Castle): data.json hp 150, range 16 tiles (min 4), 200 damage to buildings, 10 s reload; mod: x3.4 blocks, hp x0.56
     dict(id="trebuchet", en="Trebuchet", vi="Máy Bắn Đá Trebuchet", hp=84, speed=0.15, style="BOULDER", interval=200, dmg=14, vel=1.5, spread=0,
          egg=(0x7A5A34, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_trebuchet"], width=1.9, height=2.2, building=175, reload=200, reach=54, minreach=14, blast=2.4),
-    # --- Rocket Cart -> Heavy Rocket Cart (Chinese, data.json: hp 45/65, tầm 7 ô, nạp 5.5 s, bắn cả loạt tên lửa; mod: loạt 8 quả, mỗi quả nổ nhỏ)
+    # --- Rocket Cart -> Heavy Rocket Cart (Chinese, data.json: hp 45/65, range 7 tiles, reload 5.5 s, fires rocket volleys; mod: 8 per volley, each a small blast)
     dict(id="rocket_cart", en="Rocket Cart", vi="Xe Tên Lửa", hp=26, speed=0.18, style="BOLT", interval=110, dmg=2.2, vel=1.8, spread=1,
          egg=(0xC0392B, 0xE8E4D4), tags=["siege", "siege_rocket"], width=1.7, height=1.8, building=2, reload=110, reach=24),
     dict(id="heavy_rocket_cart", en="Heavy Rocket Cart", vi="Xe Tên Lửa Hạng Nặng", hp=36, speed=0.18, style="BOLT", interval=105, dmg=2.8, vel=1.8, spread=1,
          egg=(0x8E1F14, 0xE8E4D4), tags=["siege", "siege_rocket"], width=1.8, height=1.9, building=3, reload=105, reach=24),
-    # --- Oil Smithy (Britons, Siege Workshop, Castle): xe đẩy nồi dầu sôi, hắt dầu cháy lên một vùng. Mượn từ Empires: Dawn of the Modern World (mod tự đặt chỉ số):
-    # v115b: đơn vị HỖ TRỢ, dầu không gây sát thương, chỉ đánh dấu kẻ địch trong vùng nổ 4,2 block 12 giây; foot archer + Trebuchet bắn trúng: +50% sát thương + đốt 4 giây (OilEvents)
-    # --- Wagon Laager (Goths, Siege Workshop, Castle Age; mod-only, chỉ số tự đặt, CHƯA cân bằng): xe vây thay tường đá. Không đánh. Ở chế độ Hold (cắm chân) thì đứng yên,
-    # chặn đường như tường, và nhận tối đa 4 foot archer lên sàn bắn (lệnh: chọn cung thủ rồi chuột phải vào xe). v207: nút Plant = cắm xuống VĨNH VIỄN (không gỡ được); giáp 6 (AoE2: Palisade 2/5);
-    # máu = 2 x Palisade Wall (250 -> 520 theo thang máu lính, xấp xỉ).
+    # --- Oil Smithy (Britons, Siege Workshop, Castle): a cart with a boiling oil cauldron, splashes burning oil over an area. Borrowed from Empires: Dawn of the Modern World (own stats):
+    # v115b: SUPPORT unit, oil deals no damage, only marks enemies in the 4.2 block blast for 12 s; foot archer + Trebuchet hits: +50% damage + 4 s burn (OilEvents)
+    # --- Wagon Laager (Goths, Siege Workshop, Castle Age; mod only, own stats, NOT balanced): a wagon fort replacing stone walls. Doesn't attack. In Hold mode it stays still,
+    # blocks the way like a wall and takes up to 4 foot archers on its firing deck (select archers then right click it). v207: Plant button = planted PERMANENTLY (can't undo); armour 6 (AoE2: Palisade 2/5);
+    # health = 2 x Palisade Wall (250 -> 520 on the soldier health scale, approx).
     dict(id="wagon_laager", en="Wagon Laager", vi="Xe Vây Goth", hp=260, speed=0.17, style="NONE", interval=0, dmg=0, vel=0, spread=0,
          egg=(0x6B4A2B, 0xE8E4D4), tags=["siege", "siege_wagon"], width=2.0, height=1.5, building=0, reload=100),
     dict(id="oil_smithy", en="Oil Smithy", vi="Xe Dầu Sôi", hp=30, speed=0.19, style="BOULDER", interval=100, dmg=0, vel=1.5, spread=0,
          egg=(0xD9622B, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_oil"], width=1.5, height=1.6, building=0, reload=100, reach=16, minreach=3, blast=4.2),
-    # The Horde (v544): Corpse Wagon - ném đầu zombie vòng cung, nổ nhỏ + độc (SiegeBoulder.setCorpse); model riêng client/CorpseWagon (GPT V2)
+    # The Horde (v544): Corpse Wagon - lobs zombie heads in an arc, small blast + poison (SiegeBoulder.setCorpse); own model client/CorpseWagon (GPT V2)
     dict(id="corpse_wagon", en="Corpse Wagon", vi="Xe Xác", hp=30, speed=0.17, style="BOULDER", interval=110, dmg=8, vel=1.4, spread=0,
          egg=(0x4E5B2E, 0xE8E4D4), tags=["siege", "siege_artillery", "siege_corpse"], width=1.5, height=1.6, building=40, reload=110, reach=22, minreach=5, blast=2.4),
 ]
 
-# ---- v414 Hải quân: tàu (lớp ShipUnit, tag "ship"). Cùng dạng dòng với SIEGE (không vũ khí / giáp, hitbox riêng). Tàu cận chiến (style NONE) dùng dmg làm sát thương mỗi đòn.
-# reach = tầm bắn riêng của dòng Galley. Thang máu ~1/3 AoE2 (docs/NAVAL_DESIGN.md); bảng thử tam giác khắc chế: scratchpad tt/naval_balance.py. CHƯA cân bằng trong game.
+# ---- v414 Navy: ships (ShipUnit class, tag "ship"). Same line format as SIEGE (no weapon / armour, own hitbox). Melee ships (style NONE) use dmg as damage per hit.
+# reach = Galley line's own range. Health ~1/3 AoE2 (docs/NAVAL_DESIGN.md); counter triangle test: scratchpad tt/naval_balance.py. NOT balanced in game.
 def _ship(i, en, vi, style, hp, speed, interval, dmg, vel, spread, egg, tag, big=False, reach=0, small=False):
     return dict(id=i, en=en, vi=vi, hp=hp, speed=speed, style=style, interval=interval, dmg=dmg, vel=vel, spread=spread, egg=(egg, 0xE8E4D4),
                 tags=["ship", tag], width=1.8 if small else (2.4 if big else 2.2), height=2.0 if small else (2.8 if big else 2.4), building=0, reload=0, reach=reach)
 
 SHIPS = [
-    # v415 tàu cá: không đánh, tự đánh cá khi rảnh (FishingShipGoal); máu 15 theo docs/NAVAL_DESIGN.md
+    # v415 fishing ship: doesn't attack, fishes on its own when idle (FishingShipGoal); health 15 per docs/NAVAL_DESIGN.md
     _ship("fishing_ship", "Fishing Ship", "Thuyền Đánh Cá", "NONE", 15, 0.29, 0, 0, 0, 0, 0x5C8FB0, "ship_fishing", small=True),
     _ship("galley", "Galley", "Thuyền Chiến", "BOW", 40, 0.3, 50, 3.0, 1.9, 4, 0x4A7FB5, "ship_ranged", reach=20),
     _ship("war_galley", "War Galley", "Thuyền Chiến Lớn", "BOW", 45, 0.3, 50, 3.5, 2.0, 3, 0x3A6CA0, "ship_ranged", reach=22),
@@ -1245,31 +1245,31 @@ SHIPS = [
     _ship("hulk", "Hulk", "Thuyền Móc", "NONE", 28, 0.32, 0, 3.0, 0, 0, 0x8C6A3A, "ship_hulk"),
     _ship("war_hulk", "War Hulk", "Thuyền Móc Chiến", "NONE", 34, 0.32, 0, 3.5, 0, 0, 0x75562C, "ship_hulk"),
     _ship("carrack", "Carrack", "Thuyền Carrack", "NONE", 40, 0.32, 0, 4.0, 0, 0, 0x5E4320, "ship_hulk", big=True),
-    # v417 Tàu vận tải (chở 20 người, Garrison.board / releaseRiders dùng lại của xe ram) và hai tàu công thành (SiegeAttackGoal; tag siege_artillery). CHƯA cân bằng.
+    # v417 Transport ship (carries 20, reuses the ram's Garrison.board / releaseRiders) and two siege ships (SiegeAttackGoal; tag siege_artillery). NOT balanced.
     _ship("transport_ship", "Transport Ship", "Thuyền Vận Tải", "NONE", 35, 0.27, 0, 0, 0, 0, 0x6E7F8A, "ship_transport", big=True),
     dict(id="catapult_galleon", en="Catapult Galleon", vi="Thuyền Ném Đá", hp=45, speed=0.26, style="BOULDER", interval=140, dmg=12, vel=1.5, spread=0,
          egg=(0x7A5A34, 0xE8E4D4), tags=["ship", "siege", "siege_artillery", "ship_siege"], width=2.4, height=2.8, building=30, reload=140, reach=20, minreach=5, blast=2.2),
     dict(id="cannon_galleon", en="Cannon Galleon", vi="Thuyền Đại Bác", hp=45, speed=0.26, style="BOULDER", interval=130, dmg=16, vel=1.5, spread=0,
          egg=(0x4A4F58, 0xE8E4D4), tags=["ship", "siege", "siege_artillery", "siege_cannon", "ship_siege"], width=2.4, height=2.8, building=48, reload=130, reach=22, minreach=5, blast=2.4),
-    # v419 Longship (Vikings, Danes, Saxons, Varangians): xả 4 mũi tên mỗi loạt (1 chính + 3 phụ sát thương tối thiểu), nhanh hơn Galleon. Số theo docs/LONGSHIP_INFO.md quy đổi thang mod (máu ~1/3, CHƯA cân bằng)
+    # v419 Longship (Vikings, Danes, Saxons, Varangians): 4 arrows per volley (1 main + 3 extra with minimum damage), faster than Galleon. Per docs/LONGSHIP_INFO.md scaled (health ~1/3, NOT balanced)
     dict(id="longship", en="Longship", vi="Thuyền Rồng", hp=44, speed=0.33, style="BOW", interval=55, dmg=3.5, vel=2.0, spread=3,
          egg=(0x7A4A2A, 0xE8E4D4), tags=["ship", "ship_ranged", "ship_longship"], width=2.0, height=2.4, building=0, reload=0, reach=20),
     dict(id="elite_longship", en="Elite Longship", vi="Thuyền Rồng Tinh Nhuệ", hp=54, speed=0.33, style="BOW", interval=55, dmg=4.0, vel=2.1, spread=2,
          egg=(0x5A3418, 0xD9B45A), tags=["ship", "ship_ranged", "ship_longship"], width=2.0, height=2.4, building=0, reload=0, reach=22),
     dict(id="elite_cannon_galleon", en="Elite Cannon Galleon", vi="Thuyền Đại Bác Tinh Nhuệ", hp=60, speed=0.26, style="BOULDER", interval=120, dmg=20, vel=1.5, spread=0,
          egg=(0x2E3138, 0xD9B45A), tags=["ship", "siege", "siege_artillery", "siege_cannon", "ship_siege"], width=2.6, height=3.0, building=62, reload=120, reach=24, minreach=5, blast=2.8),
-    # v427 theo docs/NAVAL_UNIQUE_SHIPS.md (CHƯA cân bằng): Dromon (Byzantines, Goths; ném đá nổ lan rộng, thay Cannon Galleon), Lou Chuan (Chinese; thay Cannon Galleon),
+    # v427 per docs/NAVAL_UNIQUE_SHIPS.md (NOT balanced): Dromon (Byzantines, Goths; wide blast stones, replaces Cannon Galleon), Lou Chuan (Chinese; replaces Cannon Galleon),
     # Dragon Ship (Chinese; thay Fast Fire Ship)
     dict(id="dromon", en="Dromon", vi="Thuyền Dromon", hp=42, speed=0.26, style="BOULDER", interval=150, dmg=10, vel=1.5, spread=0,
          egg=(0x8A6A44, 0xE8E4D4), tags=["ship", "siege", "siege_artillery", "ship_siege"], width=2.4, height=2.8, building=22, reload=150, reach=20, minreach=4, blast=3.4),
     dict(id="lou_chuan", en="Lou Chuan", vi="Lâu Thuyền", hp=75, speed=0.24, style="BOULDER", interval=120, dmg=14, vel=1.5, spread=0,
          egg=(0xB0442C, 0xD9B45A), tags=["ship", "siege", "siege_artillery", "ship_siege", "ship_lou_chuan"], width=2.6, height=3.0, building=40, reload=120, reach=26, minreach=5, blast=2.4),
-    _ship("camara", "Camara", "Thuyền Camara", "NONE", 22, 0.36, 0, 2.5, 0, 0, 0x6A7A4A, "ship_camara", small=True),   # v433 Goths: tàu cướp biển nhỏ, nhanh, giỏi đánh tàu cá / tàu vận tải
+    _ship("camara", "Camara", "Thuyền Camara", "NONE", 22, 0.36, 0, 2.5, 0, 0, 0x6A7A4A, "ship_camara", small=True),   # v433 Goths: small fast raider ship, good against fishing / transport ships
     _ship("dragon_ship", "Dragon Ship", "Thuyền Hỏa Long", "NONE", 48, 0.33, 0, 3.6, 0, 0, 0x9C2A18, "ship_fire", big=True),
 ]
 
 
-# v521: gỡ đơn vị / tàu của các civ AoE2 cũ (chỉ còn đơn vị của Human / Nomad)
+# v521: removed the old AoE2 civs' units / ships (only Human / Nomad units remain)
 _REMOVED = set(['arbalester', 'archer', 'axe_raider', 'bearded_axeman', 'berserk', 'camara', 'camel_rider', 'cannon_galleon', 'carnyx_player', 'carrack', 'cataphract', 'catapult_galleon', 'cavalry_archer', 'champion', 'chu_ko_nu', 'dragon_ship', 'dromon', 'elite_berserk', 'elite_cannon_galleon', 'elite_cataphract', 'elite_chu_ko_nu', 'elite_fire_lancer', 'elite_huskarl', 'elite_longbowman', 'elite_longship', 'elite_mangudai', 'elite_ninja', 'elite_samurai', 'elite_skirmisher', 'elite_steppe_lancer', 'elite_throwing_axeman', 'elite_varangian_guard', 'elite_watchman', 'elite_woad_raider', 'fast_fire_ship', 'fire_galley', 'fire_lancer', 'fire_ship', 'fishing_ship', 'fork_cart', 'galleon', 'galley', 'great_axeman', 'halberdier', 'heavy_camel_rider', 'heavy_cavalry_archer', 'heavy_fork_cart', 'heavy_mounted_crossbowman', 'heavy_rocket_cart', 'heavy_scorpion', 'highlander', 'hird_bowman', 'hirdman', 'hulk', 'huo_hu_gunner', 'huskarl', 'hussar', 'light_cavalry', 'longbowman', 'longship', 'lou_chuan', 'mangudai', 'marksman_of_the_hird', 'ninja', 'norse_bowman', 'oil_smithy', 'oriflamme_bearer', 'pikeman', 'rocket_cart', 'royal_saiones', 'samurai', 'scara', 'scorpion', 'scout_cavalry', 'siege_onager', 'siege_ram', 'skirmisher', 'smoke_bomber', 'spearman', 'steppe_lancer', 'taiko_drummer', 'throwing_axeman', 'transport_ship', 'trebuchet', 'two_handed_swordsman', 'varangian_guard', 'wagon_laager', 'war_engineer', 'war_galley', 'war_hulk', 'watchman', 'woad_raider'])
 UNITS = [u for u in UNITS if u["id"] not in _REMOVED]
 SIEGE = [u for u in SIEGE if u["id"] not in _REMOVED]

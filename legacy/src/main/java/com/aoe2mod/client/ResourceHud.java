@@ -10,7 +10,7 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Thanh tài nguyên góc trên trái: icon + số, như AoE2 (food, wood, gold, stone). */
+/** Resource bar top left: icon + number, like AoE2 (food, wood, gold, stone). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ResourceHud {
     private static final ResourceLocation[] ICONS = new ResourceLocation[4];
@@ -25,7 +25,7 @@ public final class ResourceHud {
 
     private static net.minecraft.world.item.ItemStack[] STACKS;
 
-    /** v366: icon tài nguyên là item vanilla: thức ăn = thịt bò, gỗ = oak log, vàng = raw gold, đá = cobblestone. */
+    /** v366: resource icons are vanilla items: food = beef, wood = oak log, gold = raw gold, stone = cobblestone. */
     public static void draw(net.minecraft.client.gui.GuiGraphics g, int ordinal, int x, int y, int size) {
         if (STACKS == null) STACKS = new net.minecraft.world.item.ItemStack[] {
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF),
@@ -39,7 +39,7 @@ public final class ResourceHud {
         g.pose().popPose();
     }
 
-    /** Biểu tượng tài nguyên 16x16 theo thứ tự ResourceType (dùng cho thanh mang tài nguyên trên đầu dân làng). */
+    /** 16x16 resource icons in ResourceType order (used by the carry bar over villagers' heads). */
     public static ResourceLocation icon(int ordinal) { return ICONS[Math.max(0, Math.min(ICONS.length - 1, ordinal))]; }
 
     @SubscribeEvent
@@ -54,7 +54,7 @@ public final class ResourceHud {
     private static final int[] GATHER = new int[4];
     private static int idle, gatherStamp = -1000;
 
-    /** Đếm dân làng của mình theo tài nguyên đang thu (mỗi nửa giây) cho ô số nhỏ bên phải mỗi hàng. */
+    /** Count own villagers by the resource they gather (every half second) for the small number cell right of each row. */
     private static void countGatherers(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
         int t = (int) (mc.level.getGameTime());
@@ -72,7 +72,7 @@ public final class ResourceHud {
     }
 
     private static void row(GuiGraphics g, Minecraft mc, int y, Runnable icon, String value, int valueColor, String count, int countColor) {
-        HudSkin.panel(g, 2, y, 21, y + 18);                                                // ô biểu tượng vuông như RoN
+        HudSkin.panel(g, 2, y, 21, y + 18);                                                // square icon cell like RoN
         HudSkin.panel(g, 20, y, 66, y + 18);
         HudSkin.panel(g, 65, y, 87, y + 18);
         icon.run();
@@ -86,12 +86,12 @@ public final class ResourceHud {
         return 3 + rows * 19 + (ClientPop.enabled && ClientPop.full() ? 11 : 0);
     }
 
-    /** Kiểu RoN: cột dọc ở góc trên trái, mỗi hàng = biểu tượng | số lượng | ô nhỏ số dân đang thu; dưới cùng là dân số và Age. */
+    /** RoN style: vertical column top left, each row = icon | amount | small gatherer count cell; population and Age at the bottom. */
     private static void render(GuiGraphics g, Minecraft mc) {
         countGatherers(mc);
         int y = 3;
         for (ResourceType t : ResourceType.values()) {
-            if (t == ResourceType.FOOD || t == ResourceType.STONE) continue;   // v538: không còn lương thực; v548: không còn đá
+            if (t == ResourceType.FOOD || t == ResourceType.STONE) continue;   // v538: no more provisions; v548: no more stone
             final int yy = y;
             int n = GATHER[t.ordinal()];
             row(g, mc, y, () -> draw(g, t.ordinal(), 5, yy + 3, 12),
@@ -101,13 +101,13 @@ public final class ResourceHud {
         if (ClientPop.enabled) {
             final int yy = y;
             boolean full = ClientPop.full(), near = !full && ClientPop.count >= ClientPop.cap - 2;
-            HudSkin.panel(g, 2, y, 21, y + 18);                                            // v856 (RoN): dân số = một ô rộng, không có ô số thứ ba (dân rảnh đã có nút J bên phải)
+            HudSkin.panel(g, 2, y, 21, y + 18);                                            // v856 (RoN): population = one wide cell, no third number cell (idle villagers already have the J button on the right)
             HudSkin.panel(g, 20, y, 87, y + 18);
             VanillaIcons.drawPop(g, 5, yy + 3, 12);
             g.drawCenteredString(mc.font, ClientPop.count + "/" + ClientPop.cap, 54, y + 5, full ? 0xFFFF5555 : near ? 0xFFFFD060 : 0xFFFFFFFF);
             y += 19;
         }
-        // v807: không còn thanh Age (mở đồ bằng công trình và nghiên cứu như RoN / Warcraft 3)
+        // v807: Age bar removed (unlock through buildings and research like RoN / Warcraft 3)
         if (ClientPop.enabled && ClientPop.full())
             g.drawString(mc.font, net.minecraft.network.chat.Component.translatable("gui.aoe2.pop.need_houses"), 4, y + 2, 0xFFFF5555, true);
     }

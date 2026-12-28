@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ROCE: đưa công nghệ của mod cũ (legacy/.../tech/Techs.java, tên và mô tả trong lang tech.aoe2.*) sang hệ nghiên cứu của RoN.
-Mỗi công nghệ = một RoceResearch (research/researchItems/RoceResearch.java), hiệu ứng ở roce/RoceTech.java.
-Chạy lại được. Dùng: python3 tools/gen_roce_techs.py
-Giá (lương thực, gỗ, vàng, giây) theo Techs.java (mod cũ không có lương thực nên lương thực = 0).
-Công nghệ của Illager gắn vào công trình qua bảng của tools/gen_roce_illager_buildings.py (chạy lại script đó sau script này)."""
+"""ROCE: bring the old mod's techs (legacy/.../tech/Techs.java, names and descriptions in lang tech.aoe2.*) into RoN's research system.
+Each tech = one RoceResearch (research/researchItems/RoceResearch.java), effects in roce/RoceTech.java.
+Rerunnable. Use: python3 tools/gen_roce_techs.py
+Price (food, wood, gold, seconds) per Techs.java (the old mod had no food so food = 0).
+Illager techs attach to buildings via the table in tools/gen_roce_illager_buildings.py (rerun that script after this one)."""
 import json, re
 
 R = 'src/main/java/com/solegendary/reignofnether/'

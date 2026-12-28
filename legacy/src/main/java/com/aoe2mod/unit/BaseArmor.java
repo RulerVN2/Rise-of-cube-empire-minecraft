@@ -3,9 +3,9 @@ package com.aoe2mod.unit;
 import java.util.Map;
 
 /**
- * Giáp gốc của từng đơn vị: {giáp cận chiến, giáp xuyên}. Số theo trí nhớ, CHƯA kiểm chứng; đơn vị không có trong bảng
- * giữ giáp trang bị cũ cho cả hai loại. Giáp trang bị (Minecraft) chỉ còn là hình dáng: AoeUnitEntity bù trừ để tổng đúng số này.
- * v828: bỏ 83 dòng của đơn vị AoE2 cũ không còn trong mod (chỉ còn đơn vị có trong UnitType).
+ * Each unit's base armour: {melee, pierce}. Numbers from memory, UNVERIFIED; units not in the table
+ * keep their old equipment armour for both. Equipment armour (Minecraft) is now only visual: AoeUnitEntity offsets so the total matches this.
+ * v828: removed 83 lines of old AoE2 units no longer in the mod (only units in UnitType remain).
  */
 public final class BaseArmor {
     private static final Map<String, int[]> TABLE = Map.ofEntries(
@@ -17,6 +17,6 @@ public final class BaseArmor {
 
     private BaseArmor() {}
 
-    /** {melee, pierce} của đơn vị, hoặc null nếu không có trong bảng. */
+    /** {melee, pierce} of the unit, or null if not in the table. */
     public static int[] of(String unitId) { return TABLE.get(unitId); }
 }

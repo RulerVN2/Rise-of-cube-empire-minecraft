@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** Như ItemInHandLayer, nhưng khiên được đeo áp vào mặt ngoài cẳng tay (thay vì cầm như kiếm). */
+/** Like ItemInHandLayer, but the shield is strapped flat to the outer forearm (not held like a sword). */
 public class UnitHandLayer extends ItemInHandLayer<AoeUnitEntity, AoeUnitModel> {
     public UnitHandLayer(RenderLayerParent<AoeUnitEntity, AoeUnitModel> parent, ItemInHandRenderer renderer) {
         super(parent, renderer);
@@ -30,10 +30,10 @@ public class UnitHandLayer extends ItemInHandLayer<AoeUnitEntity, AoeUnitModel> 
         }
         pose.pushPose();
         getParentModel().translateToHand(arm, pose);
-        pose.mulPose(Axis.ZP.rotationDegrees(180.0F));            // về hệ trục thẳng đứng: trước = -z, lên = +y
-        float side = arm == HumanoidArm.LEFT ? -1.0F : 1.0F;      // mặt ngoài của cánh tay
+        pose.mulPose(Axis.ZP.rotationDegrees(180.0F));            // into the upright axis system: front = -z, up = +y
+        float side = arm == HumanoidArm.LEFT ? -1.0F : 1.0F;      // outer side of the arm
         pose.translate(side * 0.25D, -0.34D, 0.0D);
-        pose.mulPose(Axis.YP.rotationDegrees(side * 90.0F));       // mặt khiên quay ra ngoài
+        pose.mulPose(Axis.YP.rotationDegrees(side * 90.0F));       // shield face turned outward
         pose.scale(0.8F, 0.8F, 0.8F);
         Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.NONE, false, pose,
                 buffer, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());

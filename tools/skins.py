@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Skin 64x64 chi tiết cho lính/dân làng (bố cục HumanoidModel): mặt có mày-mắt-mũi-miệng-râu, tóc, áo vải có
-vân dệt, cổ áo, thắt lưng + khóa, tay áo có cổ tay, quần, ủng có quấn. Mỗi đơn vị một hồ sơ (profile)."""
+"""Detailed 64x64 skins for soldiers/villagers (HumanoidModel layout): face with brows-eyes-nose-mouth-beard, hair, woven
+cloth, collar, belt + buckle, sleeves with cuffs, trousers, wrapped boots. One profile per unit."""
 import os, random, zlib
 from PIL import Image
 
@@ -57,7 +57,7 @@ def make_unit_skin(path, p):
     def skin_px(i, j): return S.noise(skin, 0.025)
     def hair_px(i, j): return mix(hair, hair_d, 0.5) if rnd() < 0.3 else (hair_l if rnd() < 0.12 else hair)
 
-    # ---------------- đầu
+    # ---------------- head
     def front(i, j):
         if hs != "bald" and (j < 2 or (hs in ("long", "braid", "mop") and j < 3 and i in (0, 7))
                              or (j == 2 and (i in (0, 1, 6, 7) or (hs == "mop" and i in (2, 5))))):
@@ -65,13 +65,13 @@ def make_unit_skin(path, p):
         if hs == "bald" and j < 1: return skin_l
         base = skin_px(i, j)
         if i in (0, 7): base = mul(base, 0.94)
-        if j == 3 and i in (1, 2, 5, 6): return mul(hair, 0.9)               # lông mày
+        if j == 3 and i in (1, 2, 5, 6): return mul(hair, 0.9)               # eyebrows
         if j == 4:
-            if i in (1, 6): return C(238, 236, 228)                              # lòng trắng
+            if i in (1, 6): return C(238, 236, 228)                              # eye white
             if i in (2, 5): return C(52, 70, 96) if p.get("eyes", "dark") == "blue" else C(40, 28, 24)
-        if j == 5 and i in (3, 4): base = mul(skin, 0.8 if i == 3 else 0.72)    # mũi
+        if j == 5 and i in (3, 4): base = mul(skin, 0.8 if i == 3 else 0.72)    # nose
         if j == 5 and i in (1, 6): base = mul(skin, 0.95)
-        if j == 6 and i in (3, 4): base = mix(skin, C(150, 70, 66), 0.7)         # miệng
+        if j == 6 and i in (3, 4): base = mix(skin, C(150, 70, 66), 0.7)         # mouth
         if beard != "none":
             if beard in ("full", "long") and (j >= 6 or (j == 5 and i in (0, 1, 6, 7))) and not (j == 6 and i in (3, 4) and beard == "full"):
                 return hair_px(i, j) if rnd() < 0.85 else hair_d
@@ -79,10 +79,10 @@ def make_unit_skin(path, p):
             if beard in ("stache", "full") and j == 5 and i in (2, 3, 4, 5): return mul(hair, 0.85)
             if beard == "goatee" and j >= 6 and i in (3, 4): return hair_px(i, j)
         return base
-    def side(near_front):                                                       # near_front(i) -> i sát mặt
+    def side(near_front):                                                       # near_front(i) -> i near the face
         def f(i, j):
             if hs == "bald": return skin_px(i, j) if j > 0 else skin_l
-            back = i if not near_front(0) else 7 - i                           # 0 = sau gáy
+            back = i if not near_front(0) else 7 - i                           # 0 = back of head
             if j < 3 or back < 3 and (j < 5 or hs in ("long", "braid")) or (hs in ("long", "braid") and back < 2):
                 return hair_px(i, j)
             if j in (4, 5) and back in (5,): return mul(skin, 0.8)              # tai
@@ -96,11 +96,11 @@ def make_unit_skin(path, p):
     def top_head(i, j): return hair_px(i, j) if hs != "bald" else skin_l
     S.box(0, 0, 8, 8, 8, top_head, lambda i, j: mul(skin, 0.8),
           side(lambda i: False), front, side(lambda i: True), back_head)
-    if hs == "braid":                                                           # bím tóc sau gáy (Mông Cổ)
+    if hs == "braid":                                                           # braid at the back (Mongol)
         for j in range(5, 8):
             for i in (3, 4): S.put(24 + i, 8 + j, hair_px(i, j))
 
-    # ---------------- thân 8x12x4: vải dệt, cổ áo, thắt lưng, khóa
+    # ---------------- body 8x12x4: woven cloth, collar, belt, buckle
     def cloth(c, i, j, weave=True):
         v = S.noise(c, 0.035)
         if weave and (i + j) % 2 == 0: v = mul(v, 0.96)
@@ -110,7 +110,7 @@ def make_unit_skin(path, p):
     def stripe_px(i, j):
         if not stripes: return cloth(pants, i, j)
         return cloth(C(232, 228, 214) if i % 2 else stripes, i, j)
-    def bare_front(i, j):                                                   # ngực trần: cơ ngực + cơ bụng
+    def bare_front(i, j):                                                   # bare chest: pecs + abs
         if j in (8, 9):
             if j == 8 and i in (3, 4): return C(212, 178, 84)
             if j == 9 and i in (3, 4): return C(150, 120, 52)
@@ -118,35 +118,35 @@ def make_unit_skin(path, p):
         if j > 9: return stripe_px(i, j)
         b = skin_px(i, j)
         if j == 0: return skin_l
-        if j in (3, 4) and i in (0, 1, 6, 7) or (j == 4 and i in (1, 6)): return mul(b, 0.88)    # đáy cơ ngực
-        if i in (3, 4) and j in (2, 3, 4, 5, 6, 7): return mul(b, 0.9 if (j % 2) else 0.96)   # khe giữa ngực / bụng
-        if j in (6, 7) and i in (2, 5): return mul(b, 0.93)                                      # cơ bụng
+        if j in (3, 4) and i in (0, 1, 6, 7) or (j == 4 and i in (1, 6)): return mul(b, 0.88)    # pec bottom
+        if i in (3, 4) and j in (2, 3, 4, 5, 6, 7): return mul(b, 0.9 if (j % 2) else 0.96)   # chest / abdomen groove
+        if j in (6, 7) and i in (2, 5): return mul(b, 0.93)                                      # abs
         return b
     def bare_back(i, j):
         if j in (8, 9): return mul(belt, 1.0 if j == 8 else 0.88)
         if j > 9: return stripe_px(i, j)
-        if i in (3, 4) and j in (1, 2, 3, 4, 5, 6, 7): return mul(skin_px(i, j), 0.9)           # xương sống
+        if i in (3, 4) and j in (1, 2, 3, 4, 5, 6, 7): return mul(skin_px(i, j), 0.9)           # spine
         return skin_px(i, j)
     def bare_side(i, j):
         if j in (8, 9): return mul(belt, 1.0 if j == 8 else 0.88)
         if j > 9: return mul(stripe_px(i, j), 0.9)
         return mul(skin_px(i, j), 0.92)
     def torso_front(i, j):
-        if j <= 1 and 2 <= i <= 5:                                              # cổ áo chữ V lộ da
+        if j <= 1 and 2 <= i <= 5:                                              # V neck showing skin
             if j == 0 or i in (3, 4): return skin_l if j == 0 else skin_d
             return trim
-        if j == 0 or (j == 1 and i in (0, 1, 6, 7)): return trim                # viền cổ/vai
-        if j in (8, 9):                                                         # thắt lưng
+        if j == 0 or (j == 1 and i in (0, 1, 6, 7)): return trim                # neck/shoulder trim
+        if j in (8, 9):                                                         # belt
             if j == 8 and i in (3, 4): return C(212, 178, 84)
             if j == 9 and i in (3, 4): return C(150, 120, 52)
             return mul(belt, 1.1 if j == 8 else 0.9)
-        if j > 9: return cloth(tun2 if i % 4 else mul(tun2, 0.9), i, j)         # vạt áo dưới thắt lưng
+        if j > 9: return cloth(tun2 if i % 4 else mul(tun2, 0.9), i, j)         # tunic skirt below the belt
         if i in (0, 7): return mul(cloth(tun, i, j), 0.92)
         return cloth(tun, i, j)
     def torso_back(i, j):
         if j in (8, 9): return mul(belt, 1.0 if j == 8 else 0.88)
         if j == 0: return trim
-        if i in (3, 4) and j in (1, 2, 3, 4, 5, 6, 7, 10, 11): return mul(cloth(tun, i, j), 0.9)   # đường may giữa lưng
+        if i in (3, 4) and j in (1, 2, 3, 4, 5, 6, 7, 10, 11): return mul(cloth(tun, i, j), 0.9)   # back centre seam
         return cloth(tun if j < 8 else tun2, i, j)
     def torso_side(i, j):
         if j in (8, 9): return mul(belt, 1.0 if j == 8 else 0.88)
@@ -156,17 +156,17 @@ def make_unit_skin(path, p):
     else:
         S.box(16, 16, 8, 12, 4, lambda i, j: trim, lambda i, j: mul(tun2, 0.8), torso_side, torso_front, torso_side, torso_back)
 
-    # ---------------- tay phải (tay trái phản chiếu): tay áo, cổ tay, găng/da
+    # ---------------- right arm (left mirrored): sleeve, cuff, glove/leather
     sleeve = p.get("sleeve")
     def arm(i, j):
-        if sleeve is not None:                                                  # tay áo ngắn, cẳng tay trần
+        if sleeve is not None:                                                  # short sleeve, bare forearm
             return mul(cloth(tun, i, j), 1.0 - 0.07 * (i == 0 or i == 3)) if j <= sleeve else skin_px(i, j)
         if j <= 1: return trim if j == 0 else cloth(tun, i, j)
         if j <= 7: return mul(cloth(tun, i, j), 1.0 - 0.07 * (i == 0 or i == 3))
-        if j == 8: return trim                                                  # cổ tay áo
-        if j in (9, 10): return mul(belt, 1.15) if j == 9 else mul(belt, 0.95)  # băng/bao tay da
+        if j == 8: return trim                                                  # sleeve cuff
+        if j in (9, 10): return mul(belt, 1.15) if j == 9 else mul(belt, 0.95)  # leather bracer/glove
         return skin_px(i, j)
-    def bare_arm(i, j):                                                         # tay trần: cơ nhị đầu sáng, mặt trong tối
+    def bare_arm(i, j):                                                         # bare arm: light biceps, dark inner side
         b = skin_px(i, j)
         if j in (2, 3, 4) and i in (1, 2): return mul(b, 1.06)
         return mul(b, 0.92) if i in (0, 3) else b
@@ -175,14 +175,14 @@ def make_unit_skin(path, p):
     else:
         S.box(40, 16, 4, 12, 4, lambda i, j: trim, lambda i, j: skin_d, arm, arm, arm, arm)
 
-    # ---------------- chân phải: quần, ủng có quấn
+    # ---------------- right leg: trousers, wrapped boots
     def leg(i, j):
-        if stripes and j <= 7: return mul(stripe_px(i, j), 1.0 - 0.06 * (i == 0))     # quần sọc dọc (Celt)
+        if stripes and j <= 7: return mul(stripe_px(i, j), 1.0 - 0.06 * (i == 0))     # vertically striped trousers (Celt)
         if j <= 6: return mul(cloth(pants, i, j), 1.0 - 0.06 * (i == 0))
         if j == 7: return mul(pants, 0.82)
-        if j == 8: return mul(boots, 1.35)                                       # cổ ủng gập
+        if j == 8: return mul(boots, 1.35)                                       # folded boot top
         if j in (9, 10): return mul(boots, 1.0 if (i + j) % 2 else 0.88)
-        return mul(boots, 0.7)                                                   # đế
+        return mul(boots, 0.7)                                                   # sole
     S.box(0, 16, 4, 12, 4, lambda i, j: mul(pants, 0.9), lambda i, j: mul(boots, 0.6), leg, leg, leg, leg)
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -190,7 +190,7 @@ def make_unit_skin(path, p):
     return S.img
 
 
-# ---------------------------------------------------------------- hồ sơ từng đơn vị
+# ---------------------------------------------------------------- each unit's profile
 def P(**k): return k
 
 PROFILES = {
@@ -272,7 +272,7 @@ PROFILES = {
 
 
 def doll(skin_img, scale=8):
-    """Ảnh người nhìn thẳng từ skin (đầu, thân, 2 tay, 2 chân) để xem trước."""
+    """Front view of a person from the skin (head, body, 2 arms, 2 legs) for preview."""
     def crop(x, y, w, h): return skin_img.crop((x, y, x + w, y + h))
     out = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
     out.paste(crop(8, 8, 8, 8), (4, 0)); out.paste(crop(20, 20, 8, 12), (4, 8))

@@ -3,13 +3,13 @@ package com.aoe2mod.unit;
 import net.minecraft.network.chat.Component;
 
 /**
- * v546: tên đơn vị theo phe. Dân làng mỗi phe một tên: Peasant (Human), Slave (Nomad), Zombie Worker (The Horde).
- * Khóa lang: entity.aoe2.villager_<civ>; mô tả: unit.aoe2.info.villager_<civ>.*. Đơn vị khác dùng entity.aoe2.<id>.
+ * v546: unit names per faction. Each faction's villager has a name: Peasant (Human), Slave (Nomad), Zombie Worker (The Horde).
+ * Lang key: entity.aoe2.villager_<civ>; description: unit.aoe2.info.villager_<civ>.*. Other units use entity.aoe2.<id>.
  */
 public final class UnitNames {
     private UnitNames() {}
 
-    /** Khóa lang (không gồm tiền tố) của đơn vị theo phe: "villager_horde" hoặc chính id. */
+    /** Lang key (without prefix) of a unit per faction: "villager_horde" or the id itself. */
     public static String key(String id, String civ) {
         if ("villager".equals(id) && ("human".equals(civ) || "nomad".equals(civ) || "horde".equals(civ) || "nether".equals(civ))) return id + "_" + civ;
         return id;

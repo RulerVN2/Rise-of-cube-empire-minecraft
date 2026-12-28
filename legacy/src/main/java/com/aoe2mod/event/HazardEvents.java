@@ -15,9 +15,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * v202: ngựa / đơn vị đi vào bụi quả (hoặc bãi cá) không bị mất máu nữa.
- * Huỷ các sát thương môi trường (kẹt trong block, gai bụi quả, chen chúc) khi nạn nhân là đơn vị của mod
- * hoặc đang đứng chạm một DepositBlock.
+ * v202: horses / units walking into berry bushes (or fish deposits) no longer lose health.
+ * Cancel environmental damage (stuck in a block, berry thorns, crowding) when the victim is a mod unit
+ * or is touching a DepositBlock.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class HazardEvents {
@@ -28,10 +28,10 @@ public final class HazardEvents {
         DamageSource src = event.getSource();
         if (!(src.is(DamageTypes.IN_WALL) || src.is(DamageTypes.SWEET_BERRY_BUSH) || src.is(DamageTypes.CRAMMING))) return;
         LivingEntity e = event.getEntity();
-        if (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof net.minecraft.world.entity.player.Player || touchesDeposit(e)) event.setCanceled(true);      // v921: người chơi cũng không chết ngạt (RoN EntityMixin.isInvulnerableTo(inWall)): công trình mọc lên đè lên camera / người chơi
+        if (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof net.minecraft.world.entity.player.Player || touchesDeposit(e)) event.setCanceled(true);      // v921: players don't suffocate either (RoN EntityMixin.isInvulnerableTo(inWall)): buildings rising over the camera / player
     }
 
-    /** v936 (RoN UnitServerEvents): sét trong cơn dông chỉ gây nửa sát thương lên lính / dân của mod (trước đây một cú sét giết cả cụm lính mỏng máu). */
+    /** v936 (RoN UnitServerEvents): storm lightning deals only half damage to mod soldiers / villagers (one bolt used to kill a cluster of fragile troops). */
     @SubscribeEvent
     public static void onLightning(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
         if (!event.getSource().is(DamageTypes.LIGHTNING_BOLT)) return;

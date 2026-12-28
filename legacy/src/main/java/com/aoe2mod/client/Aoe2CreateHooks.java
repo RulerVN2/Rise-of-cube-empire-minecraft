@@ -19,8 +19,8 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Gắn AoE2 vào màn hình "Create New World": nút "Age of Empires II..." ở góc trên trái và tự mở menu khi chọn mục AoE2 ở World Type.
- * Các map thật (aoe2:arabia_*) nằm ở danh sách phụ của World Type nên menu tra ra từ getAltPresetList.
+ * Hooks AoE2 into the "Create New World" screen: an "Age of Empires II..." button top left, and opens the menu when an AoE2 World Type entry is picked.
+ * The real maps (aoe2:arabia_*) are in the World Type's secondary list, so the menu looks them up through getAltPresetList.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class Aoe2CreateHooks {
@@ -34,7 +34,7 @@ public final class Aoe2CreateHooks {
         if (!(event.getScreen() instanceof CreateWorldScreen screen)) return;
         WorldCreationUiState state = screen.getUiState();
         Button[] holder = new Button[1];
-        // Nằm dưới thanh tab Game/World/More (cao 24px, căn giữa) và trong lề trái của cột nội dung (rộng ~210px), thu hẹp khi cửa sổ nhỏ
+        // Sits below the Game/World/More tab bar (24px high, centred) and in the left margin of the content column (~210px wide), narrowing on small windows
         int bw = Math.max(54, Math.min(150, (screen.width - 210) / 2 - 10));
         holder[0] = Button.builder(Aoe2WorldScreen.buttonLabel(state), b ->
                         Minecraft.getInstance().setScreen(new Aoe2WorldScreen(screen, () -> holder[0].setMessage(Aoe2WorldScreen.buttonLabel(state)))))
@@ -60,7 +60,7 @@ public final class Aoe2CreateHooks {
         return is(s.getWorldType(), new ResourceLocation(Aoe2Mod.MODID, MENU_ID));
     }
 
-    /** Map AoE2 đang chọn ở màn hình tạo thế giới (null nếu không phải map AoE2). */
+    /** The AoE2 map selected on the world creation screen (null if not an AoE2 map). */
     public static Aoe2WorldScreen.MapDef currentMap(WorldCreationUiState s) {
         for (Aoe2WorldScreen.MapDef m : Aoe2WorldScreen.MAPS) {
             if (is(s.getWorldType(), new ResourceLocation(Aoe2Mod.MODID, m.id()))) return m;

@@ -6,14 +6,14 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** Nút chỉ có biểu tượng (textures/gui/cmd/<key>.png, 32x32); mô tả hiện khi rê chuột. */
+/** Icon-only button (textures/gui/cmd/<key>.png, 32x32); description on hover. */
 public class IconButton extends Button {
     private final ResourceLocation icon;
     private boolean active2 = true;
-    private net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;     // v443: nút dùng vật phẩm Minecraft + tên thay cho biểu tượng vẽ
+    private net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;     // v443: buttons use a Minecraft item + name instead of drawn icons
     private Component label;
 
-    /** v443: nút rộng w x h: vật phẩm Minecraft bên trái, tên đầy đủ bên phải. */
+    /** v443: wide button w x h: Minecraft item left, full name right. */
     public IconButton(int x, int y, int w, int h, net.minecraft.world.item.ItemStack stack, Component label, Component title, Component desc, OnPress onPress) {
         this(x, y, h, "build_civ", title, desc, onPress);
         setWidth(w);
@@ -30,16 +30,16 @@ public class IconButton extends Button {
 
     public static ResourceLocation tex(String key) { return new ResourceLocation("aoe2", "textures/gui/cmd/" + key + ".png"); }
 
-    /** Vẽ biểu tượng 32x32 thu về size x size. */
+    /** Draw a 32x32 icon scaled to size x size. */
     public static void draw(GuiGraphics g, String key, int x, int y, int size) {
-        if (key.equals("idle") && VanillaIcons.drawUnit(g, "villager", x, y, size)) return;      // v746: nút Idle dùng mặt Villager của civ đang chơi
+        if (key.equals("idle") && VanillaIcons.drawUnit(g, "villager", x, y, size)) return;      // v746: the Idle button uses the current civ's Villager face
         g.blit(tex(key), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 
     private static final ResourceLocation FRAME = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame.png");
     private static final ResourceLocation FRAME_SEL = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame_selected.png");
 
-    /** Khung ô nút RoN: thường 88x88, sáng (96x96, tràn 1 pixel mỗi phía) khi rê chuột hoặc đang chọn. */
+    /** RoN button cell frame: normal 88x88, lit (96x96, 1 pixel overflow each side) when hovered or selected. */
     public static void frame(GuiGraphics g, int x, int y, int size, boolean selected) {
         HudSkin.slot(g, x, y, size, selected);
     }
@@ -49,7 +49,7 @@ public class IconButton extends Button {
     @Override
     public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         boolean hov = isHoveredOrFocused();
-        if (stack.isEmpty()) {                                               // v571: nút chỉ có biểu tượng dùng khung Reign of Nether (GPL-3.0)
+        if (stack.isEmpty()) {                                               // v571: icon-only buttons use the Reign of Nether frame (GPL-3.0)
             int x = getX(), y = getY(), w = Math.min(width, height);
             HudSkin.slot(g, x, y, w, hov);
             int in = Math.round(w * 3F / 22F);

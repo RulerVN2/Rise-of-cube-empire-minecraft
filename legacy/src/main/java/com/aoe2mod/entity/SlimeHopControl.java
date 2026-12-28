@@ -6,12 +6,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 
 /**
- * v589: Slime di chuyển bằng cách nhảy thật như Slime vanilla (SlimeMoveControl): chạm đất thì chờ rồi bật lên, chỉ tiến về phía trước khi đang ở trên không.
- * Điều chỉnh cho RTS: chờ ngắn hơn giữa hai lần nhảy và bay nhanh hơn một chút để tốc độ trung bình xấp xỉ tốc độ đi của đơn vị.
+ * v589: Slime moves by really hopping like vanilla (SlimeMoveControl): waits on the ground then leaps, only advancing while airborne.
+ * RTS adjustment: shorter waits between hops and slightly faster flight so the average speed matches the unit's walk speed.
  */
 public class SlimeHopControl extends MoveControl {
     private static final int GROUND_WAIT = 3;       // vanilla 10-30 tick
-    private static final double AIR_BOOST = 1.9D;   // bù thời gian đứng trên đất
+    private static final double AIR_BOOST = 1.9D;   // compensate time on the ground
     private int jumpDelay;
 
     public SlimeHopControl(Mob mob) {

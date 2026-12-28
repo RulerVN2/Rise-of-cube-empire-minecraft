@@ -10,11 +10,11 @@ import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
 
-/** Hình học và kiểm tra chỗ đặt công trình (dùng chung cho server và khung xem trước ở client). */
+/** Geometry and placement checks for buildings (shared by the server and the client preview). */
 public final class BuildingPlacement {
     private BuildingPlacement() {}
 
-    /** Mặt trước của mẫu là -z (hướng bắc); xoay để mặt trước hướng về phía người chơi. */
+    /** The template's front is -z (north); rotate so the front faces the player. */
     public static Rotation rotationFor(Direction look) {
         return switch (look) {
             case NORTH -> Rotation.CLOCKWISE_180;
@@ -24,10 +24,10 @@ public final class BuildingPlacement {
         };
     }
 
-    /** Vị trí thế giới của ô (lx, ly, lz) trong mẫu; origin là ô giữa nền (nơi đặt lõi). */
+    /** World position of template cell (lx, ly, lz); origin is the floor's middle cell (where the core goes). */
     public static BlockPos worldPos(BlockPos origin, Building b, int lx, int ly, int lz, Rotation r) { return worldPos(origin, b, "", lx, ly, lz, r); }
 
-    /** v751: như trên nhưng theo khung của bộ kiến trúc `v` (The Horde có khung riêng). */
+    /** v751: as above but with the frame of architecture set `v` (The Horde has its own frames). */
     public static BlockPos worldPos(BlockPos origin, Building b, String v, int lx, int ly, int lz, Rotation r) {
         int rx = lx - b.w(v) / 2;
         int rz = lz - b.d(v) / 2;
@@ -51,27 +51,27 @@ public final class BuildingPlacement {
                 Math.max(a.getX(), c.getX()) + 1, origin.getY() + b.h(v), Math.max(a.getZ(), c.getZ()) + 1);
     }
 
-    /** v614 (như RoN: viền công trình không được chồng lên nhau dù khác độ cao): với công trình thường, vùng kiểm tra chồng chéo kéo dài suốt chiều cao thế giới. */
+    /** v614 (like RoN: building borders may not overlap even at different heights): for normal buildings, the overlap check area spans the full world height. */
     public static AABB columnOf(AABB fp, Building b) {
         return b == Building.BRIDGE ? fp : new AABB(fp.minX, -64.0D, fp.minZ, fp.maxX, 320.0D, fp.maxZ);
     }
 
-    /** Chỗ trống dưới nền sâu hơn 3 block thì dựng giàn giáo (tối đa chừng này block). */
+    /** Gaps under the floor deeper than 3 blocks get scaffolding (at most this many blocks). */
     public static final int MAX_SCAFFOLD = 8;
 
     private static boolean open(BlockState s) {
         return s.isAir() || s.canBeReplaced();
     }
 
-    /** Trả về null nếu đặt được, ngược lại là khóa lang sau "message.aoe2.building.". */
+    /** Returns null if placeable, otherwise the lang key suffix after "message.aoe2.building.". */
     @Nullable
     public static String check(Level level, BlockPos origin, Building b, Rotation r) { return check(level, origin, b, "", r); }
 
     @Nullable
     public static String check(Level level, BlockPos origin, Building b, String v, Rotation r) {
         if (origin.getY() + b.h(v) >= level.getMaxBuildHeight() || origin.getY() - 4 <= level.getMinBuildHeight()) return "height";
-        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, v, r).deflate(0.01D), b))) return "overlap";   // không đặt đè lên công trình khác
-        final boolean dock = b == Building.BRIDGE;          // v414: Dock được nhô ra nước (cầu tàu), lõi phải trên bờ
+        if (com.aoe2mod.economy.AreaRegistry.overlapsBuilding(level, columnOf(footprint(origin, b, v, r).deflate(0.01D), b))) return "overlap";   // don't place over another building
+        final boolean dock = b == Building.BRIDGE;          // v414: the Dock may stick out over water (pier), the core must be on land
         int waterCols = 0;
         final boolean sunk = Building.sinks(b, v);                 // v837: bottom layer goes into the ground (RoN): it may replace solid ground
         for (int lx = 0; lx < b.w(v); lx++) {
@@ -85,7 +85,7 @@ public final class BuildingPlacement {
                     if (!qs.getFluidState().isEmpty()) {
                         if (!dock) return "water";
                         overWater = true;
-                        break;                                       // cột trên mặt nước: không cần biết đáy sâu bao nhiêu
+                        break;                                       // column on water: the depth doesn't matter
                     }
                     depth++;
                     if (depth > MAX_SCAFFOLD) return "steep";
@@ -96,18 +96,18 @@ public final class BuildingPlacement {
                 for (int ly = sunk ? 1 : 0; ly < b.h(v); ly++) {
                     BlockState s = level.getBlockState(col.above(ly));
                     if (!s.getFluidState().isEmpty()) return "water";
-                    if (!open(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) return "blocked";   // lá cây không cản móng
+                    if (!open(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) return "blocked";   // leaves don't block the foundation
                 }
             }
         }
         if (dock) {
             BlockState under = level.getBlockState(origin.below());
-            // v612: cầu: không đòi lõi trên bờ; mỗi đoạn nối đuôi nhau, cột nào trên nước thì đóng cọc
+            // v612: bridge: no core-on-land requirement; segments follow each other, columns over water get piles
         }
         return null;
     }
 
-    /** v414: hướng xoay của Dock sao cho nửa trước (cầu tàu) nằm trên nước nhiều nhất. */
+    /** v414: rotate the Dock so the front half (pier) is over water as much as possible. */
     public static Rotation dockRotation(Level level, BlockPos origin, Building b) {
         Rotation best = Rotation.NONE;
         int bestN = -1;
@@ -124,7 +124,7 @@ public final class BuildingPlacement {
         return best;
     }
 
-    /** Lấp đất dưới nền (tối đa 3 block); chỗ trống sâu hơn thì dựng giàn giáo từ mặt đất lên tới nền (như RoN). */
+    /** Fill earth under the floor (at most 3 blocks); deeper gaps get scaffolding from the ground up to the floor (like RoN). */
     public static void fillBase(Level level, BlockPos origin, Building b, Rotation r) { fillBase(level, origin, b, "", r); }
 
     public static void fillBase(Level level, BlockPos origin, Building b, String v, Rotation r) {
@@ -133,12 +133,12 @@ public final class BuildingPlacement {
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false);
         for (int lx = 0; lx < b.w(v); lx++) {
             for (int lz = 0; lz < b.d(v); lz++) {
-                for (int ly = 0; ly < b.h(v); ly++) {                       // dọn lá cây nằm trong khối xây
+                for (int ly = 0; ly < b.h(v); ly++) {                       // clear leaves inside the build volume
                     BlockPos lp = worldPos(origin, b, v, lx, ly, lz, r);
                     if (level.getBlockState(lp).is(net.minecraft.tags.BlockTags.LEAVES)) level.setBlock(lp, Blocks.AIR.defaultBlockState(), 2 | 16);
                 }
                 BlockPos top = worldPos(origin, b, v, lx, 0, lz, r).below();
-                if (b == Building.BRIDGE) {                      // v612 (cũ v414): cột trên mặt nước không lấp đất; đóng cọc gỗ xuống đáy ở một số cột
+                if (b == Building.BRIDGE) {                      // v612 (formerly v414): columns over water aren't filled with earth; drive wooden piles to the bottom in some columns
                     boolean water = false;
                     BlockPos w = top;
                     for (int i = 0; i < 4; i++) {
@@ -179,7 +179,7 @@ public final class BuildingPlacement {
         }
     }
 
-    /** Gỡ giàn giáo dưới nền: xong công trình thì viền ngoài thành tường đá, ruột để trống; hủy xây thì gỡ sạch. */
+    /** Remove scaffolding under the floor: on completion the outer rim becomes a stone wall with a hollow inside; on cancel remove it all. */
     public static void clearScaffold(Level level, BlockPos origin, Building b, Rotation r, boolean finished) { clearScaffold(level, origin, b, "", r, finished); }
 
     public static void clearScaffold(Level level, BlockPos origin, Building b, String v, Rotation r, boolean finished) {
@@ -198,20 +198,20 @@ public final class BuildingPlacement {
         }
     }
 
-    /** Dựng xong ngay cả công trình (dùng cho điểm xuất phát của map): nền, mọi khối, rồi lõi thuộc về chủ. */
+    /** Build the whole building at once (for map starting spots): floor, all blocks, then the core owned by the owner. */
     public static void buildInstantly(net.minecraft.server.level.ServerLevel level, BlockPos origin, Building b, Rotation r,
                                       @Nullable java.util.UUID owner, int color) {
         buildInstantly(level, origin, b, r, owner, color, true);
     }
 
-    /** v667: placeBlocks = false: chỉ đặt lõi, chủ, hitbox, vùng (khối của mẫu do người gọi tự đặt dần, vd. Portal mọc viền gỗ). */
+    /** v667: placeBlocks = false: only place the core, owner, hitbox, area (the caller places template blocks gradually, e.g. a Portal growing wooden trim). */
     public static void buildInstantly(net.minecraft.server.level.ServerLevel level, BlockPos origin, Building b, Rotation r,
                                       @Nullable java.util.UUID owner, int color, boolean placeBlocks) {
         String v = BuildingTemplate.variantOf(level.getServer(), owner);
         if (placeBlocks) fillBase(level, origin, b, v, r);
         BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, v);
         for (BuildingTemplate.Entry e : placeBlocks ? t.entries : java.util.List.<BuildingTemplate.Entry>of()) {
-            if (e.x() == b.w(v) / 2 && e.y() == 0 && e.z() == b.d(v) / 2) continue;       // ô lõi đặt sau
+            if (e.x() == b.w(v) / 2 && e.y() == 0 && e.z() == b.d(v) / 2) continue;       // core cell placed later
             level.setBlock(worldPos(origin, b, v, e.x(), e.y(), e.z(), r),
                     com.aoe2mod.civ.PlayerColor.byOrdinal(color).recolor(e.state()).rotate(r), 3);
         }
@@ -221,7 +221,7 @@ public final class BuildingPlacement {
             owned.setOwner(owner);
         }
         BuildingHitbox.seal(level, origin, b, v, r);
-        if (com.aoe2mod.game.NetherZone.spreads(b)) com.aoe2mod.game.NetherZone.register(level, origin, owner, b);      // v623: mở vùng Nether
-        com.aoe2mod.game.GloomZone.onBuilt(level, origin, b, owner);      // v630: Gloom của Horde
+        if (com.aoe2mod.game.NetherZone.spreads(b)) com.aoe2mod.game.NetherZone.register(level, origin, owner, b);      // v623: open the Nether zone
+        com.aoe2mod.game.GloomZone.onBuilt(level, origin, b, owner);      // v630: The Horde's Gloom
     }
 }

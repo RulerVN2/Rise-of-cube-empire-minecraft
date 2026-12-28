@@ -15,9 +15,9 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 /**
- * Mọi lính trên bộ (bộ binh, kỵ binh, cung thủ, skirmisher, súng; không Monk, không máy công thành) đánh công trình địch khi người chơi ra lệnh
- * (chuột phải lên công trình, cùng đường lệnh với máy công thành: siegeTarget). Gặp lính địch thì dừng đánh công trình để chiến đấu (MeleeAttackGoal).
- * Cận chiến: 80% sát thương thường (+2 cho bộ binh có Arson), mỗi 1 giây một đòn. Lính tầm xa: đứng trong ~80% tầm bắn, bắn theo tốc độ bắn của chính nó, sát thương đạn 80% (tính giáp xuyên của công trình). Số liệu tự đặt, CHƯA cân bằng.
+ * All land soldiers (infantry, cavalry, archers, skirmishers, guns; not Monks or siege) attack enemy buildings when the player orders it
+ * (right click a building, same order path as siege: siegeTarget). On meeting enemy soldiers they stop and fight (MeleeAttackGoal).
+ * Melee: 80% normal damage (+2 for infantry with Arson), one hit per second. Ranged: stand within ~80% range, fire at own rate, 80% arrow damage (building pierce armour applies). Own numbers, NOT balanced.
  */
 public class UnitBuildingAttackGoal extends Goal {
     private final AoeUnitEntity unit;
@@ -39,13 +39,13 @@ public class UnitBuildingAttackGoal extends Goal {
         UUID o = unit.getOwnerUUID().orElse(null);
         OwnedBlockEntity be = BuildingHealth.at(sl, unit.getSiegeTarget());
         if (be != null && o != null && BuildingHealth.isEnemy(sl, o, be)) return be;
-        unit.setSiegeTarget(null);                                       // công trình đã sập / không còn là kẻ thù
+        unit.setSiegeTarget(null);                                       // building collapsed / no longer an enemy
         return null;
     }
 
     /**
-     * v918 (như RoN getClosestGroundPos + isPosInsideBuilding(pos, 2)): đi tới một Ô ĐỨNG thật (sàn đặc, 2 ô trống, không phải nước) quanh móng công trình,
-     * nằm trong tầm đánh của hitbox, gần lính nhất và còn đường tới; trước đây lính nhắm một điểm trên hitbox + 1 block, điểm đó hay nằm trong móng / bậc thang nên không có đường và lệnh bị bỏ sau ~1 giây.
+     * v918 (like RoN getClosestGroundPos + isPosInsideBuilding(pos, 2)): walk to a real STANDABLE CELL (solid floor, 2 clear, not water) around the foundation,
+     * within attack reach of the hitbox, nearest to the soldier and reachable; before, soldiers aimed at a hitbox point + 1 block, often inside the foundation / stairs so no path and the order dropped after ~1 s.
      */
     private Vec3 standCell(OwnedBlockEntity be, double reach, boolean ranged) {
         net.minecraft.world.phys.AABB b = be.hitbox();
@@ -115,7 +115,7 @@ public class UnitBuildingAttackGoal extends Goal {
             unit.setAggressive(false);
             if (unit.getCommand() == com.aoe2mod.unit.UnitCommand.HOLD) return;
             if (--repath <= 0) {
-                // v931 (RoN MeleeAttackBuildingGoal A1+A5): đường dựng lại mà không gần thêm thì giãn nhịp dựng lại gấp đôi (tối đa 100 tick) thay vì cứ 10 tick
+                // v931 (RoN MeleeAttackBuildingGoal A1+A5): a rebuilt path that gets no closer doubles the repath interval (up to 100 ticks) instead of every 10
                 repathGap = d < lastGap - 0.3D ? 10 : Math.min(repathGap * 2, 100);
                 lastGap = d;
                 repath = repathGap;
@@ -127,7 +127,7 @@ public class UnitBuildingAttackGoal extends Goal {
                 }
                 boolean ok = com.aoe2mod.entity.RtsPath.moveTo(unit, stand.x, stand.y, stand.z, 1.15D);
                 fail = ok ? 0 : fail + 1;
-                if (fail > 6) {                                           // không tới được: bỏ lệnh
+                if (fail > 6) {                                           // unreachable: drop the order
                     unit.setSiegeTarget(null);
                     fail = 0;
                 }
@@ -137,12 +137,12 @@ public class UnitBuildingAttackGoal extends Goal {
         unit.getNavigation().stop();
         unit.setAggressive(true);
         if (--cooldown > 0) return;
-        if (ranged) {                                                     // cung / skirmisher / súng: bắn vào công trình, tính giáp xuyên
+        if (ranged) {                                                     // bows / skirmishers / guns: shoot the building, pierce armour applies
             cooldown = Math.max(8, (int) Math.round(unit.getUnit().shootInterval / (1.0D + unit.getCivRate())));
             float pd = (float) (unit.getUnit().projDamage + unit.getSmithProj()) * 0.8F;
             if (flame) pd *= 2.1F;                                              // v827: Lava Tank: about 10 damage per second to buildings
             if (unit.getUnit().id.equals("boomhand_gunner")) pd *= 2.2F;      // v820: Boomhand: decent siege damage from mid range (~13 blocks)
-            if (unit.getUnit().tags.contains("ship_longship")) pd += unit.getUnit().id.startsWith("elite_") ? 4.0F : 3.5F;      // Longship (v421): +7 / +8 lên công trình (thang mod x0,5)
+            if (unit.getUnit().tags.contains("ship_longship")) pd += unit.getUnit().id.startsWith("elite_") ? 4.0F : 3.5F;      // Longship (v421): +7 / +8 to buildings (mod scale x0.5)
             unit.swing(InteractionHand.MAIN_HAND, true);
             boolean gun = unit.getUnit().style == com.aoe2mod.unit.UnitType.Style.CANNON && !flame;
             if (flame) com.aoe2mod.entity.ShotFx.fireJet(unit, cp.add(0.0D, 0.5D, 0.0D));
@@ -155,13 +155,13 @@ public class UnitBuildingAttackGoal extends Goal {
             return;
         }
         cooldown = 20;
-        float bd = (float) unit.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8F * (float) com.aoe2mod.unit.Balance.buildingMult(unit.getUnit().id);   // v543: Raider phá công trình mạnh
-        if (unit.getUnit().tags.contains("infantry") && unit.getOwnerUUID().isPresent()) {            // Goths: bộ binh +1 / +2 / +3 lên công trình (Feudal / Castle / Imperial)
+        float bd = (float) unit.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8F * (float) com.aoe2mod.unit.Balance.buildingMult(unit.getUnit().id);   // v543: Raider wrecks buildings hard
+        if (unit.getUnit().tags.contains("infantry") && unit.getOwnerUUID().isPresent()) {            // Goths: infantry +1 / +2 / +3 to buildings (Feudal / Castle / Imperial)
             java.util.UUID ow = unit.getOwnerUUID().get();
             if ("goths".equals(com.aoe2mod.civ.TeamBonus.civOf(sl.getServer(), ow)))
                 bd += Math.max(0, Math.min(3, com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).age(ow)));
         }
-        if (unit.getUnit().tags.contains("infantry") && unit.ownerHasTech("arson")) bd += 2.0F;      // Arson: bộ binh +2 lên công trình
+        if (unit.getUnit().tags.contains("infantry") && unit.ownerHasTech("arson")) bd += 2.0F;      // Arson: infantry +2 to buildings
         unit.swing(InteractionHand.MAIN_HAND, true);
         unit.playSound(SoundEvents.SHIELD_BLOCK, 0.5F, 0.8F + unit.getRandom().nextFloat() * 0.4F);
         BuildingHealth.damage(sl, be, Math.max(1.0F, bd), unit.getOwnerUUID().orElse(null), unit.position(), BuildingHealth.Hit.MELEE);

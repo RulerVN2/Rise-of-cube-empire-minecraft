@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bảng huấn luyện / nghiên cứu của công trình (cách chơi RTS): nút lính, nút lên Age & nâng cấp, hàng đợi, thanh tiến độ. */
+/** A building's training / research panel (RTS style): soldier buttons, Age up & upgrade buttons, queue, progress bar. */
 public class TrainScreen extends Screen {
     private static final int W = 260;
 
@@ -38,7 +38,7 @@ public class TrainScreen extends Screen {
         AreaKind found = AreaKind.TOWN_CENTER;
         for (AreaKind k : AreaKind.values()) if (k.id.equals(kindId)) found = k;
         this.kind = found;
-        this.recipes = TrainRecipe.forKind(found).stream().filter(r -> ClientTech.civHas(r.id()) && (ClientMatch.sandbox() || !TrainRecipe.needsTech(this.kind, r.id(), ClientTech.techs) && !TrainRecipe.needsBuilding(this.kind, r.id(), ClientTech.buildings)) && !TrainRecipe.civBlocked(this.kind, r.id(), ClientTech.civ)).toList();   // ẩn đơn vị civ không có
+        this.recipes = TrainRecipe.forKind(found).stream().filter(r -> ClientTech.civHas(r.id()) && (ClientMatch.sandbox() || !TrainRecipe.needsTech(this.kind, r.id(), ClientTech.techs) && !TrainRecipe.needsBuilding(this.kind, r.id(), ClientTech.buildings)) && !TrainRecipe.civBlocked(this.kind, r.id(), ClientTech.civ)).toList();   // hide units the civ lacks
         refreshTechs();
         this.pos = pos;
         this.progress = progress;
@@ -52,20 +52,20 @@ public class TrainScreen extends Screen {
         this.h = 30 + ((entries + 1) / 2) * 22 + 4 + 24 + OWNED_MAX * 9 + 34 + 24;
     }
 
-    /** Kiểu AoE2: chỉ hiện công nghệ kế tiếp của mỗi chuỗi (xong cái này mới hiện cái sau), ẩn cái đã xong / civ không có. */
-    /** v308: công nghệ có ô riêng (như AoE2): hiện ngay, mờ cho tới khi xong tech tiên quyết (vd. Chemistry không dùng chung ô với Ballistics). */
-    private static final java.util.Set<String> SEPARATE_SLOT = java.util.Set.of("bombard_tower", "multishot");     // v895: hiện mờ kèm lý do ("cần Quick Charge") thay vì ẩn hẳn tới khi xong bậc trước
+    /** AoE2 style: only show each chain's next tech (the next appears when this is done), hide done / civ-lacking ones. */
+    /** v308: techs with their own slot (like AoE2): shown at once, greyed until the prerequisite is done (e.g. Chemistry doesn't share a slot with Ballistics). */
+    private static final java.util.Set<String> SEPARATE_SLOT = java.util.Set.of("bombard_tower", "multishot");     // v895: greyed with the reason ("needs Quick Charge") instead of fully hidden until the previous tier is done
 
     static List<Tech> visibleTechs(AreaKind kind) {
         List<Tech> out = new ArrayList<>();
         for (Tech t : Techs.forBuilding(kind)) {
             if (!ClientTech.civHas(t.id())) continue;
             if (t.isAge()) {
-                if (t.toAge() != ClientTech.age + 1) continue;           // chỉ hiện Age kế tiếp
+                if (t.toAge() != ClientTech.age + 1) continue;           // only show the next Age
             } else {
-                if (ClientTech.techs.contains(t.id())) continue;         // đã nghiên cứu: ẩn
-                if (t.requires() != null && !ClientTech.techs.contains(t.requires()) && !SEPARATE_SLOT.contains(t.id())) continue;   // chưa xong bậc trước: ẩn (trừ ô riêng: hiện mờ kèm lý do)
-                if (t.minAge() > ClientTech.age + 1) continue;           // còn quá xa
+                if (ClientTech.techs.contains(t.id())) continue;         // researched: hide
+                if (t.requires() != null && !ClientTech.techs.contains(t.requires()) && !SEPARATE_SLOT.contains(t.id())) continue;   // previous tier not done: hide (except own slots: greyed with reason)
+                if (t.minAge() > ClientTech.age + 1) continue;           // still too far
             }
             out.add(t);
         }
@@ -97,7 +97,7 @@ public class TrainScreen extends Screen {
 
     static Component ageName(int age) { return Age.nameFor(ClientTech.civ, age); }
 
-    /** Lý do không thể xếp mục này (null nếu được). Chỉ để làm xám nút; server vẫn kiểm tra lại. */
+    /** Why this item can't be queued (null if it can). Only greys the button; the server still checks. */
     static String lockReason(Tech t) {
         if (!ClientTech.civHas(t.id())) return Component.translatable("gui.aoe2.civ.unavailable").getString();
         if (t.isAge()) {
@@ -156,7 +156,7 @@ public class TrainScreen extends Screen {
             addRenderableWidget(b);
             i++;
         }
-        // hàng đợi: mỗi ô là một nút nhỏ, bấm để hủy (hoàn tiền)
+        // queue: each cell is a small button, click to cancel (refund)
         int qTop = top + 30 + ((entries + 1) / 2) * 22 + 4;
         for (int q = 0; q < queue.size(); q++) {
             final int index = q;
@@ -165,7 +165,7 @@ public class TrainScreen extends Screen {
                     .bounds(left + W - 30, qTop + 24 + q * 9, 18, 9).build());
         }
         if (RtsCamera.active && TrainRecipe.trains(kind)) {
-            // điểm tập hợp (waypoint): lính mới ra tới đó, dân làng mới ra tới tài nguyên đó làm việc
+            // rally point (waypoint): new soldiers go there, new villagers go work on that resource
             Button setRally = Button.builder(Component.translatable("gui.aoe2.rally.set"), b -> {
                 RtsRally.selected = pos;
                 RtsRally.armed = true;
@@ -193,7 +193,7 @@ public class TrainScreen extends Screen {
         int qTop = top + 30 + ((entries + 1) / 2) * 22 + 4;
         g.drawString(font, Component.translatable("gui.aoe2.train.queue", queue.size(), OWNED_MAX),
                 left + 10, qTop, 0xFFC9B79C, false);
-        // thanh tiến độ của mục đầu hàng
+        // progress bar of the head item
         if (!queue.isEmpty()) {
             int[] c = QueueItems.cost(queue.get(0));
             float f = c == null ? 0F : Math.min(1F, progress / (float) c[4]);
@@ -213,7 +213,7 @@ public class TrainScreen extends Screen {
     @Override
     public boolean isPauseScreen() { return false; }
 
-    /** Đóng bảng: nếu đang ở camera RTS thì quay lại màn chỉ huy thay vì thoát ra góc nhìn thường. */
+    /** Closing the panel: if in the RTS camera return to the command screen instead of the normal view. */
     @Override
     public void onClose() {
         net.minecraft.client.Minecraft.getInstance().setScreen(RtsCamera.active ? new CommandScreen() : null);

@@ -5,12 +5,12 @@ import net.minecraft.server.MinecraftServer;
 import java.util.UUID;
 
 /**
- * Công nghệ Monastery ảnh hưởng đến Monk (số liệu AoE2 thu nhỏ cho Minecraft; chưa kiểm thử trong game).
- * Fervor +15% tốc độ, Sanctity +máu, Block Printing +tầm, Illumination hồi "đức tin" nhanh hơn,
- * Theocracy: nhiều Monk cùng cải đạo chỉ một người phải nghỉ, Devotion/Faith kháng cải đạo,
- * Atonement: cải đạo được Monk, Heresy: đơn vị bị cải đạo chết thay vì đổi phe.
- * Redemption (cải đạo công trình/máy bắn đá) và Herbal Medicine (hồi máu trong công trình) CHƯA có hiệu ứng vì mod chưa có
- * máy bắn đá / đồn trú.
+ * Monastery techs affect Monks (AoE2 numbers scaled for Minecraft; not tested in game).
+ * Fervor +15% speed, Sanctity +health, Block Printing +range, Illumination faster faith recharge,
+ * Theocracy: of Monks converting together only one must rest, Devotion/Faith resist conversion,
+ * Atonement: can convert Monks, Heresy: converted units die instead of changing sides.
+ * Redemption (convert buildings / siege) and Herbal Medicine (heal inside buildings) have NO effect yet since the mod lacks
+ * catapult conversion / garrison.
  */
 public final class MonkTech {
     private MonkTech() {}
@@ -28,7 +28,7 @@ public final class MonkTech {
         return owner != null && PlayerTechData.get(server).has(owner, tech);
     }
 
-    /** Xác suất bị cải đạo giảm bao nhiêu nhờ Devotion / Faith của chủ đơn vị bị nhắm. */
+    /** How much the targeted unit's owner's Devotion / Faith reduce conversion chance. */
     public static double resistance(MinecraftServer server, UUID targetOwner) {
         double r = 0;
         if (has(server, targetOwner, "devotion")) r += 0.1D;

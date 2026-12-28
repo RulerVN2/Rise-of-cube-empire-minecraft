@@ -10,16 +10,16 @@ import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Map "RoN Arabia" (dựa theo bản fan-made "[Tribute] RoN Arabia", tác giả cho phép dùng tự do): dữ liệu đã nướng sẵn
- * (tools/ron_import/bake.py -> data/aoe2/maps/ron_arabia.bin): độ cao + mặt đất từng cột, cây vân sam, bãi bí ngô, mỏ vàng / đá, 4 khu xuất phát.
- * Thuần Java (không phụ thuộc Minecraft). Toạ độ đã dời về tâm 0: x, z trong [-151, 151].
+ * "RoN Arabia" map (based on the fan-made "[Tribute] RoN Arabia", free use permitted by its author): baked data
+ * (tools/ron_import/bake.py -> data/aoe2/maps/ron_arabia.bin): per column height + ground, spruce trees, pumpkin fields, gold / stone mines, 4 starting areas.
+ * Pure Java (no Minecraft dependency). Coordinates moved to centre 0: x, z in [-151, 151].
  */
 public final class RonMap {
-    public static final int SIZE = 304;                       // kích thước map (cạnh border) dùng nhận biết biến thể này
+    public static final int SIZE = 304;                       // map size (border side) used to recognise this variant
     public static final int LOG = 0, LEAF = 1, GOLD = 2, STONE = 3, PUMPKIN = 4, GRASS = 5, START = 6;
     public static final int FLAT_Y = 72;
 
-    /** Một vật đặt trong map: block ở (x, y, z). aux: khoảng cách lá (LEAF) hoặc số ô xuất phát (START). */
+    /** An object placed in the map: block at (x, y, z). aux: leaf distance (LEAF) or starting slot number (START). */
     public record Obj(int x, int z, int y, int type, int aux) {}
 
     private static RonMap instance;
@@ -56,7 +56,7 @@ public final class RonMap {
             for (int i = 0; i < n; i++) {
                 Obj o = new Obj(in.readShort(), in.readShort(), in.readShort(), in.readByte(), in.readByte());
                 if (o.type == START) { m.starts[Math.floorMod(o.aux, 4)] = new int[]{o.x, o.z}; continue; }
-                if (o.type == GOLD) continue;                              // vàng của bản gốc bỏ hết, đặt lại theo GOLD_SITES
+                if (o.type == GOLD) continue;                              // the original's gold all removed, replaced by GOLD_SITES
                 objs.add(o);
             }
             for (Obj o : objs) m.add(o);
@@ -72,17 +72,17 @@ public final class RonMap {
         byChunk.computeIfAbsent(chunkKey(o.x >> 4, o.z >> 4), k -> new ArrayList<>()).add(o);
     }
 
-    /** Hình một mỏ vàng (7 khối quanh tâm). */
+    /** Shape of a gold mine (7 blocks around the centre). */
     private static final int[][] GOLD_SHAPE = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 0}, {1, -1}, {1, 1}};
     /**
-     * Mỏ vàng kiểu Warcraft 3: mỗi khu xuất phát có một mỏ chính nằm sau lưng căn cứ, cách ~16 block (đi ngắn, dễ bảo vệ), một mỏ "expansion"
-     * cách 40 block phía trước (cần ra ngoài mới lấy được), rồi tám mỏ trung lập xếp thành bốn cặp đối xứng xoay 180° quanh tâm
-     * (khu xuất phát cũng đối xứng 180°) ở giữa và hai sườn map. Đã kiểm trên dữ liệu: nền phẳng, không đè cây.
+     * Warcraft 3 style gold: each start has a main mine behind the base ~16 blocks (short walk, easy to guard), an "expansion" mine
+     * 40 blocks ahead (must go out to get it), then eight neutral mines in four pairs rotated 180° about the centre
+     * (starts are also 180° symmetric) mid map and on both flanks. Checked on the data: flat ground, no trees overlapped.
      */
     public static final int[][] GOLD_SITES = {
-        {-42, -114}, {42, 114}, {-112, 50}, {112, -50},                    // mỏ chính: khu xuất phát 0, 1, 2, 3
-        {-14, -70}, {14, 70}, {-70, 70}, {70, -70},                        // expansion: mỗi người một
-        {-28, 28}, {28, -28}, {-84, -28}, {84, 28}, {28, -56}, {-28, 56}, {-112, -42}, {112, 42}   // trung lập
+        {-42, -114}, {42, 114}, {-112, 50}, {112, -50},                    // main mines: starting areas 0, 1, 2, 3
+        {-14, -70}, {14, 70}, {-70, 70}, {70, -70},                        // expansion: one per player
+        {-28, 28}, {28, -28}, {-84, -28}, {84, 28}, {28, -56}, {-28, 56}, {-112, -42}, {112, 42}   // neutral
     };
 
     private static long chunkKey(int cx, int cz) { return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL); }
@@ -93,10 +93,10 @@ public final class RonMap {
         return iz * span + ix;
     }
 
-    /** Độ cao block mặt đất (block đặc cao nhất) tại (x, z); ngoài vùng dữ liệu lấy cột biên gần nhất. */
+    /** Ground block height (highest solid block) at (x, z); outside the data take the nearest edge column. */
     public int ground(int x, int z) { return 70 + groundY[idx(x, z)]; }
 
-    /** 0 = cát, 1 = cỏ, 2 = đất. */
+    /** 0 = sand, 1 = grass, 2 = dirt. */
     public int surface(int x, int z) { return surface[idx(x, z)]; }
 
     public List<Obj> inChunk(int cx, int cz) {

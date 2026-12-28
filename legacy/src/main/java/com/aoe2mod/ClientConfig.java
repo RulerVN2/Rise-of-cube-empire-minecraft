@@ -2,7 +2,7 @@ package com.aoe2mod;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
-/** Cấu hình riêng của client (config/aoe2-client.toml). */
+/** Client-only config (config/aoe2-client.toml). */
 public class ClientConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue HIDE_BORDER_EFFECT;

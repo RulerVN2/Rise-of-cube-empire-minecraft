@@ -2,7 +2,7 @@ package com.aoe2mod;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
-/** Cấu hình chung (config/aoe2-common.toml). */
+/** Common config (config/aoe2-common.toml). */
 public class ModConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_MONSTERS;

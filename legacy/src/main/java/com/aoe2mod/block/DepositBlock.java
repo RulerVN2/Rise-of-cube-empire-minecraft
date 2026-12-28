@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * Bãi vàng / đá / bụi quả / bãi cá. Đào không phá khối mà lấy dần trữ lượng; cạn thì đổi mô hình và hồi lại chậm.
- * Bụi quả và bãi cá là khối nhỏ, bãi cá chứa nước (waterlogged).
+ * Gold / stone / berry bush / fish deposits. Mining doesn't break the block but drains the reserve; when empty the model changes and it slowly refills.
+ * Berry bushes and fish deposits are small blocks, the fish deposit holds water (waterlogged).
  */
 public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty DEPLETED = BooleanProperty.create("depleted");
@@ -62,7 +62,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (kind == DepositKind.BERRIES || kind == DepositKind.FISH) return Shapes.empty();
-        return TALL_SHAPE;                                                  // v321: cao 1,5 block như hàng rào: đơn vị / dân làng không nhảy lên hay leo qua được bãi vàng / đá
+        return TALL_SHAPE;                                                  // v321: 1.5 blocks tall like a fence: units / villagers can't jump or climb over gold / stone deposits
     }
 
     @Override
@@ -90,7 +90,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 : createTickerHelper(type, ModBlockEntities.DEPOSIT.get(), DepositBlockEntity::serverTick);
     }
 
-    /** Hiệu ứng nền của bãi tài nguyên (client): vàng lấp lánh, đá bốc bụi / tia lửa nhỏ, bụi quả rụng lá và quả, cá quẫy nước. */
+    /** Ambient effects of deposits (client): gold glitter, stone dust / small sparks, bushes dropping leaves and berries, fish splashing. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource r) {
         boolean dep = state.getValue(DEPLETED);
@@ -99,7 +99,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             case GOLD -> {
                 if (dep) { if (r.nextInt(8) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, x, pos.getY() + 1.0D, z, 0.0D, 0.01D, 0.0D); }
                 else {
-                    if (r.nextInt(3) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.WAX_OFF, x, y, z, 0.0D, 0.0D, 0.0D);        // lấp lánh vàng
+                    if (r.nextInt(3) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.WAX_OFF, x, y, z, 0.0D, 0.0D, 0.0D);        // gold glitter
                     if (r.nextInt(7) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, x, y, z, 0.0D, 0.02D, 0.0D);
                 }
             }
@@ -109,7 +109,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             }
             case BERRIES -> {
                 if (!dep && r.nextInt(6) == 0) level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.FALLING_DUST,
-                        net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH.defaultBlockState()), x, y, z, 0.0D, -0.02D, 0.0D);                       // lá nhỏ rơi
+                        net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH.defaultBlockState()), x, y, z, 0.0D, -0.02D, 0.0D);                       // small falling leaves
                 if (!dep && r.nextInt(12) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, x, y, z, 0.0D, 0.0D, 0.0D);
                 if (!dep && r.nextInt(16) == 0) level.addParticle(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,
                         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SWEET_BERRIES)), x, y, z, 0.0D, 0.03D, 0.0D);
@@ -121,7 +121,7 @@ public class DepositBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         }
     }
 
-    /** Lấy một "chunk" tài nguyên. Trả về 0 nếu đã cạn. */
+    /** Take one "chunk" of resource. Returns 0 if empty. */
     public static int harvest(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DepositBlock d) || state.getValue(DEPLETED)) return 0;

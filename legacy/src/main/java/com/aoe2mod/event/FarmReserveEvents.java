@@ -5,7 +5,7 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** v473: giữ chỗ ruộng là bộ nhớ static, nên xoá khi máy chủ (thế giới) mới khởi động. */
+/** v473: farm reservations are static memory, so cleared when a new server (world) starts. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class FarmReserveEvents {
     private FarmReserveEvents() {}

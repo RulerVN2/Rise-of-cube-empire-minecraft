@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeHooks;
 
-/** Lúa của ruộng Villager (8 giai đoạn, texture riêng). Mọc trên FieldSoilBlock (hoặc farmland vanilla); đất luôn tính là ẩm. */
+/** The Villager farm's wheat (8 stages, own texture). Grows on FieldSoilBlock (or vanilla farmland); the soil always counts as moist. */
 public class FieldCropBlock extends CropBlock {
     public FieldCropBlock(Properties props) {
         super(props);
@@ -32,7 +32,7 @@ public class FieldCropBlock extends CropBlock {
         if (level.getRawBrightness(pos, 0) < 9) return;
         int age = getAge(state);
         if (age >= getMaxAge()) return;
-        float f = 1.0F;                                           // như vanilla: đất ẩm +3, 8 ô quanh +0.75; ruộng liền khối nên chia đôi
+        float f = 1.0F;                                           // like vanilla: moist soil +3, the 8 neighbours +0.75; a solid field so halve it
         BlockPos below = pos.below();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {

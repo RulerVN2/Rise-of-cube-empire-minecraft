@@ -4,8 +4,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 
-/** Vẽ ảnh nhìn từ trên xuống của bố cục Arabia (dùng độ cao giả để thấy đồi/ao; cây, mỏ, khu xuất phát là đúng như game).
- *  Chạy: javac -d /tmp/x src/main/java/com/aoe2mod/world/ArabiaLayout.java tools/ArabiaPreview.java && java -cp /tmp/x ArabiaPreview 256 2 out.png [seed] */
+/** Draw a top-down image of the Arabia layout (fake height to show hills/ponds; trees, mines, starting areas exactly as in game).
+ *  Run: javac -d /tmp/x src/main/java/com/aoe2mod/world/ArabiaLayout.java tools/ArabiaPreview.java && java -cp /tmp/x ArabiaPreview 256 2 out.png [seed] */
 public class ArabiaPreview {
     public static void main(String[] a) throws Exception {
         int size = Integer.parseInt(a[0]), players = Integer.parseInt(a[1]);
@@ -49,7 +49,7 @@ public class ArabiaPreview {
                 img.setRGB(x0 + dx, z0 + dz, edge ? 0x222222 : (i % 2 == 0 ? 0x3D63B8 : 0xB83D3D));
             }
         }
-        int bx0 = pad * k, bx1 = (size + pad) * k;           // biên map (world border)
+        int bx0 = pad * k, bx1 = (size + pad) * k;           // map edge (world border)
         for (int i = bx0; i <= bx1; i++) for (int t = 0; t < 2; t++) {
             img.setRGB(i, bx0 + t, 0xFFFFFF); img.setRGB(i, bx1 - t, 0xFFFFFF);
             img.setRGB(bx0 + t, i, 0xFFFFFF); img.setRGB(bx1 - t, i, 0xFFFFFF);

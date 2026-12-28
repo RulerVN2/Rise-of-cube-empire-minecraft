@@ -15,8 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * v299: chẩn đoán nhấp nháy. Ghi log mỗi lần một đơn vị bị gỡ khỏi / thêm lại vào thế giới phía client lúc camera RTS bật
- * (nếu đơn vị "nhấp nháy" thật ra bị server ngừng theo dõi rồi theo dõi lại thì log sẽ đầy dòng này). Tối đa 80 dòng.
+ * v299: flicker diagnostics. Logs each time a unit is removed from / re-added to the client world while the RTS camera is on
+ * (if a "flickering" unit is really the server untracking and retracking it the log fills with this). At most 80 lines.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class FlickerDiag {
@@ -32,7 +32,7 @@ public final class FlickerDiag {
         Minecraft mc = Minecraft.getInstance();
         if (!RtsCamera.active) { since = 0L; return; }
         if (since == 0L) since = System.currentTimeMillis();
-        if (System.currentTimeMillis() - since < 20000L) return;      // v304: bỏ qua đợt sinh / xoá thực thể lúc bắt đầu trận
+        if (System.currentTimeMillis() - since < 20000L) return;      // v304: skip the burst of entity spawns / removals at match start
         if (budget <= 0 || mc.player == null || !e.level().isClientSide || !unit(e)) return;
         budget--;
         double fx = RtsCamera.focusX(), fz = RtsCamera.focusZ();

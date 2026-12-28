@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
-/** 8 màu người chơi kiểu AoE2. */
+/** 8 AoE2-style player colours. */
 public enum PlayerColor {
     BLUE("blue", 0x2F5FD0, ChatFormatting.BLUE),
     RED("red", 0xD03030, ChatFormatting.RED),
@@ -36,7 +36,7 @@ public enum PlayerColor {
         return v[Math.floorMod(i, v.length)];
     }
 
-    /** Đổi block "blue_*" (len, thảm, kính màu...) trong mẫu công trình sang màu này. */
+    /** Recolour "blue_*" blocks (wool, carpet, stained glass...) in building templates to this colour. */
     public BlockState recolor(BlockState state) {
         if (this == BLUE) return state;
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());

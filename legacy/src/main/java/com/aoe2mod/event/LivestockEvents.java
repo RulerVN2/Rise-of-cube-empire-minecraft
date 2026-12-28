@@ -19,14 +19,14 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Cừu và lợn như trong AoE2: trung lập cho tới khi có đơn vị (lính, dân làng hoặc người chơi) đứng gần.
- * Ai ở gần nhất thì chúng thuộc về người đó; phe khác đến gần hơn thì chúng bị chuyển sang. Gà không bị ảnh hưởng.
+ * Sheep and pigs as in AoE2: neutral until a unit (soldier, villager or player) stands near.
+ * They belong to whoever is nearest; another faction coming closer takes them. Chickens unaffected.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class LivestockEvents {
     public static final String OWNER_TAG = "Aoe2Owner";
     private static final double RANGE = 6.0D;
-    /** Celts: lính (không phải dân làng) trong tầm này chiếm cả gia súc của phe địch, ưu tiên hơn đơn vị gần hơn. */
+    /** Celts: soldiers (not villagers) in this range take even enemy livestock, taking priority over closer units. */
     private static final double CELT_RANGE = 12.0D;
 
     @SubscribeEvent
@@ -44,7 +44,7 @@ public class LivestockEvents {
             UUID owner = ownerOf(e);
             if (owner == null) continue;
             double d = e.distanceToSqr(animal);
-            boolean celt = e instanceof AoeUnitEntity u && "celts".equals(u.getCivId());   // bonus Celts: tầm 12 block, ưu tiên cao nhất
+            boolean celt = e instanceof AoeUnitEntity u && "celts".equals(u.getCivId());   // Celts bonus: 12-block range, top priority
             if (!celt && d > RANGE * RANGE) continue;
             if (celt && d > CELT_RANGE * CELT_RANGE) continue;
             if ((celt && !bestCelt) || (celt == bestCelt && d < bestDist)) {
@@ -55,7 +55,7 @@ public class LivestockEvents {
             }
         }
         if (best == null) return;
-        if (animal instanceof Sheep sheep && animal.level() instanceof ServerLevel sl0) {   // lông cừu theo màu chủ
+        if (animal instanceof Sheep sheep && animal.level() instanceof ServerLevel sl0) {   // wool coloured by owner
             ServerPlayer op = sl0.getServer().getPlayerList().getPlayer(bestOwner);
             if (op != null) {
                 net.minecraft.world.item.DyeColor dye = CivData.getColor(op).dye();
@@ -79,7 +79,7 @@ public class LivestockEvents {
         return null;
     }
 
-    /** Chủ hiện tại của cừu/lợn, hoặc null nếu trung lập. */
+    /** Current owner of the sheep/pig, or null if neutral. */
     @Nullable
     public static UUID getOwner(LivingEntity animal) {
         return animal.getPersistentData().hasUUID(OWNER_TAG) ? animal.getPersistentData().getUUID(OWNER_TAG) : null;

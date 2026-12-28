@@ -1,6 +1,6 @@
-"""Xenon Hospital (Byzantines, bệnh viện công 'xenon'): sảnh thạch anh trắng có cột + cửa sổ vòm, hiên cột phía trước, mái ngói đỏ, mái vòm tròn có thập tự vàng ở giữa,
-thập tự đỏ ở mặt tiền, giường bệnh + thảm đỏ + kệ thuốc bên trong, sân có tường thấp, vườn hoa trước, giếng + vườn thảo dược phía sau.
-13x14x13 (x, y, z), mặt trước là -z. Lõi (bục) ở (6,0,6) giữa sảnh."""
+"""Xenon Hospital (Byzantines, public 'xenon' hospital): white quartz hall with columns + arched windows, front colonnade, red tile roof, central dome with gold cross,
+red cross on the facade, sick beds + red carpet + medicine shelves inside, low walled yard, front flower garden, well + herb garden behind.
+13x14x13 (x, y, z), front -z. Core (stand) at (6,0,6) mid hall."""
 from bgrid import Grid, stairs
 from military_buildings import hsh, bush
 
@@ -15,7 +15,7 @@ def qst(facing, half="bottom"):
 
 def xenon_hospital():
     g = Grid(W, H, D)
-    # ---- nền: cỏ, sỏi, lối lát đá từ cổng tới hiên
+    # ---- floor: grass, gravel, paved path from gate to porch
     for x in range(W):
         for z in range(D):
             k = hsh(x, z) % 9
@@ -24,10 +24,10 @@ def xenon_hospital():
                 g.set(x, -1, z, "minecraft:grass_block")
             else:
                 g.set(x, -1, z, "minecraft:gravel" if k == 0 else ("minecraft:coarse_dirt" if k < 2 else "minecraft:grass_block"))
-    for z in range(0, 3):                                              # lối lát chính
+    for z in range(0, 3):                                              # main path
         for x in (5, 6, 7):
             g.set(x, -1, z, "minecraft:polished_andesite" if (x + z) % 2 else "minecraft:stone_bricks")
-    # ---- tường thấp quanh sân (chừa cổng ở giữa phía trước), cột góc có đèn
+    # ---- low wall around the yard (gate gap mid front), lit corner posts
     for x in range(W):
         for z in range(D):
             if x in (0, W - 1) or z in (0, D - 1):
@@ -36,7 +36,7 @@ def xenon_hospital():
                 g.set(x, 0, z, "minecraft:stone_brick_wall")
     for x, z in ((0, 0), (W - 1, 0), (0, D - 1), (W - 1, D - 1), (4, 0), (8, 0)):
         g.set(x, 0, z, "minecraft:stone_bricks"); g.set(x, 1, z, "minecraft:lantern[hanging=false]")
-    # ---- sàn + tường sảnh
+    # ---- floor + hall walls
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
             g.set(x, -1, z, "minecraft:stone_bricks")
@@ -56,21 +56,21 @@ def xenon_hospital():
                     g.set(x, y, z, "minecraft:chiseled_quartz_block")
                 else:
                     g.set(x, y, z, "minecraft:smooth_quartz" if hsh(x, y, z) % 4 else "minecraft:quartz_bricks")
-            g.set(x, 1, z, "minecraft:chiseled_quartz_block") if pillar else None          # chân cột
-            if not pillar and pos % 4 == 2:                                                 # cửa sổ vòm giữa hai cột
+            g.set(x, 1, z, "minecraft:chiseled_quartz_block") if pillar else None          # column bases
+            if not pillar and pos % 4 == 2:                                                 # arched window between two columns
                 pane = "east=true,west=true" if z in (Z0, Z1) else "north=true,south=true"
                 for y in (2, 3):
                     g.set(x, y, z, f"minecraft:white_stained_glass_pane[{pane}]")
                 face = "north" if z == Z0 else "south" if z == Z1 else "west" if x == X0 else "east"
                 g.set(x, 4, z, qst(face, "top"))
-    # ---- cửa chính (x=6, z=3) + hiên cột + bậc thềm + thập tự đỏ
+    # ---- main door (x=6, z=3) + colonnade + steps + red cross
     for y in (1, 2):
         g.set(6, y, Z0, "minecraft:air")
     g.set(6, 3, Z0, "minecraft:red_concrete")
     for y in (4, 5):
         g.set(6, y, Z0, "minecraft:red_concrete")
     g.set(5, 4, Z0, "minecraft:red_concrete"); g.set(7, 4, Z0, "minecraft:red_concrete")
-    for x in (4, 8):                                                   # hiên: 2 cột cao 4, đầu cột + mái phẳng + tam giác
+    for x in (4, 8):                                                   # porch: 2 columns 4 high, capitals + flat roof + pediment
         for y in range(0, 5):
             g.set(x, y, 1, "minecraft:quartz_pillar[axis=y]")
         g.set(x, 5, 1, "minecraft:chiseled_quartz_block")
@@ -82,11 +82,11 @@ def xenon_hospital():
     for x in range(5, 8):
         g.set(x, 6, 1, qst("south")); g.set(x, 6, 2, "minecraft:quartz_slab[type=bottom]")
     g.set(6, 7, 1, "minecraft:quartz_slab[type=bottom]")
-    for x in range(5, 8):                                              # bậc thềm
+    for x in range(5, 8):                                              # steps
         g.set(x, 0, 0, qst("south"))
     for x in range(4, 9):
         g.set(x, 0, 2, "minecraft:smooth_quartz")
-    # ---- mái chóp ngói đỏ: y6, y7, y8 (đặc)
+    # ---- red tile pyramid roof: y6, y7, y8 (solid)
     for i, y in ((0, 6), (1, 7), (2, 8)):
         a, b, c, d = X0 + i, X1 - i, Z0 + i, Z1 - i
         for x in range(a, b + 1):
@@ -107,12 +107,12 @@ def xenon_hospital():
                     g.set(x, y, z, stairs("red_nether_brick_stairs", "east"))
                 else:
                     g.set(x, y, z, stairs("red_nether_brick_stairs", "west"))
-    # trần trong
+    # inner ceiling
     for x in range(X0 + 1, X1):
         for z in range(Z0 + 1, Z1):
             if g.b.get((x, 6, z)) is None:
                 g.set(x, 6, z, "minecraft:smooth_quartz_slab[type=top]")
-    # ---- mái vòm trung tâm (x5..7, z5..7): trống tròn + vòm + thập tự vàng
+    # ---- central dome (x5..7, z5..7): round drum + dome + gold cross
     for x in range(5, 8):
         for z in range(5, 8):
             for y in (9, 10):
@@ -127,7 +127,7 @@ def xenon_hospital():
     g.set(6, 11, 6, "minecraft:quartz_block")
     g.set(6, 12, 6, "minecraft:gold_block"); g.set(6, 13, 6, "minecraft:gold_block")
     g.set(5, 13, 6, "minecraft:gold_block") if False else None
-    # ---- nội thất
+    # ---- interior
     for z in range(4, 10):
         g.set(6, 1, z, "minecraft:red_carpet") if z != 6 else None
     for z in (4, 6, 8):
@@ -146,7 +146,7 @@ def xenon_hospital():
     for x, z in ((4, 4), (8, 4), (4, 8), (8, 8)):
         g.set(x, 5, z, "minecraft:lantern[hanging=true]")
     g.set(6, 5, 6, "minecraft:lantern[hanging=true]")
-    # ---- vườn: hoa trước sân (có hàng rào), giếng + vườn thảo dược phía sau
+    # ---- garden: front flower bed (fenced), well + herb garden behind
     for x0 in (1, 9):
         for x in range(x0, x0 + 3):
             for z in (1, 2):
@@ -160,7 +160,7 @@ def xenon_hospital():
     g.set(3, 0, 11, "minecraft:water_cauldron[level=3]")
     for x in range(2, 5):
         g.set(x, 2, 11, "minecraft:stone_brick_slab[type=bottom]")
-    for x in range(6, 11):                                              # hàng thảo dược
+    for x in range(6, 11):                                              # herb row
         for z in (11, 12):
             if z == 11 or x % 2 == 0:
                 g.set(x, 0, z, ("minecraft:allium", "minecraft:lily_of_the_valley", "minecraft:blue_orchid", "minecraft:oxeye_daisy")[(x + z) % 4])

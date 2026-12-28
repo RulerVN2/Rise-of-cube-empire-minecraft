@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** v696: ghi trạng thái gốc của khối trước khi đổi, để "Chơi lại" khôi phục địa hình (xem MapRestore). */
+/** v696: record a block's original state before it changes, so "Play again" restores terrain (see MapRestore). */
 @Mixin(Level.class)
 public class LevelSetBlockMixin {
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",

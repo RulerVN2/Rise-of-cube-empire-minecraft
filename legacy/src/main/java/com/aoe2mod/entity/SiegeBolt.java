@@ -11,7 +11,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.UUID;
 
-/** Mũi tên nỏ khổng lồ của Scorpion: là Arrow vanilla (client vẽ như mũi tên), xuyên qua nhiều kẻ địch, găm công trình thì làm mất ít máu. */
+/** The Scorpion's giant bolt: a vanilla Arrow (drawn as an arrow), pierces several enemies, chips buildings it sticks in. */
 public class SiegeBolt extends Arrow {
     private final float buildingDamage;
     @javax.annotation.Nullable private UUID ownerPlayer;
@@ -36,7 +36,7 @@ public class SiegeBolt extends Arrow {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide && !this.inGround) {                     // vệt sáng sau mũi tên để dễ theo dõi
+        if (level().isClientSide && !this.inGround) {                     // a light streak behind the bolt for tracking
             level().addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
             level().addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
         }
@@ -51,7 +51,7 @@ public class SiegeBolt extends Arrow {
 
     @Override
     protected boolean canHitEntity(Entity e) {
-        if (getOwner() instanceof AoeUnitEntity u && u.isAlliedTo(e)) return false;                 // Scorpion KHÔNG friendly fire
+        if (getOwner() instanceof AoeUnitEntity u && u.isAlliedTo(e)) return false;                 // Scorpion has NO friendly fire
         return super.canHitEntity(e);
     }
 
@@ -59,7 +59,7 @@ public class SiegeBolt extends Arrow {
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
         if (level() instanceof ServerLevel sl) {
-            BuildingHealth.damageAt(sl, result.getLocation(), 0.8D, buildingDamage, ownerPlayer, BuildingHealth.Hit.PIERCE);   // Scorpion: đòn xuyên, trừ giáp cung
+            BuildingHealth.damageAt(sl, result.getLocation(), 0.8D, buildingDamage, ownerPlayer, BuildingHealth.Hit.PIERCE);   // Scorpion: piercing hit, minus pierce armour
             var p = result.getLocation();
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y, p.z, 14, 0.25D, 0.25D, 0.25D, 0.25D);
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, p.x, p.y, p.z, 4, 0.15D, 0.15D, 0.15D, 0.02D);

@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * v449: /aoe2 cheat dummy: Dummy Target bay lơ lửng theo con trỏ chuột của người chơi (camera RTS), bấm trái lần nữa để đặt xuống,
- * bấm phải / Esc để hủy. Server giữ ai đang "cầm" con nào; client gửi vị trí mặt đất dưới con trỏ qua ModNetwork.DummyMove.
+ * v449: /aoe2 cheat dummy: the Dummy Target floats following the player's cursor (RTS camera), left click again to place,
+ * right click / Esc to cancel. The server keeps who "holds" which; the client sends the ground position under the cursor via ModNetwork.DummyMove.
  */
 public final class DummyCarry {
     private DummyCarry() {}
@@ -37,12 +37,12 @@ public final class DummyCarry {
     public static void move(ServerPlayer p, double x, double y, double z) {
         DummyTarget d = get(p);
         if (d == null) return;
-        d.moveTo(x, y + 0.6D, z, d.getYRot(), 0.0F);       // lơ lửng sát trên mặt đất dưới con trỏ
+        d.moveTo(x, y + 0.6D, z, d.getYRot(), 0.0F);       // float just above the ground under the cursor
         d.setDeltaMovement(0.0D, 0.0D, 0.0D);
         d.fallDistance = 0.0F;
     }
 
-    /** Đặt xuống: thả rơi tự nhiên xuống đất. */
+    /** Placing: drop naturally to the ground. */
     public static void drop(ServerPlayer p) {
         DummyTarget d = get(p);
         if (d == null) return;

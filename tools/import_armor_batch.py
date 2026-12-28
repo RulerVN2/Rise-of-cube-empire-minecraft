@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Nhập một lượt giáp do ChatGPT vẽ: python3 tools/import_armor_batch.py <thư mục đã giải nén>.
-Thư mục chứa <id>_layer_1.png, <id>_layer_2.png, *_overlay.png, <id>_extra.png và Thiet_ke.csv.
-- Kiểm kích thước (128x64 cho layer, 128x192 cho extra), chép vào textures/models/armor/.
-- Cập nhật assets/aoe2/armor_extras.json (id -> các khối riêng) theo cột 'khối riêng / màu' của CSV."""
+"""Import a batch of armour drawn by ChatGPT: python3 tools/import_armor_batch.py <unpacked folder>.
+The folder holds <id>_layer_1.png, <id>_layer_2.png, *_overlay.png, <id>_extra.png and Thiet_ke.csv.
+- Check sizes (128x64 for layers, 128x192 for extra), copy into textures/models/armor/.
+- Update assets/aoe2/armor_extras.json (id -> own boxes) from the CSV column 'khối riêng / màu'."""
 import csv, json, os, re, shutil, sys
 from PIL import Image
 

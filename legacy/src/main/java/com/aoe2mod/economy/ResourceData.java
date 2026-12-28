@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Số dư tài nguyên của từng người chơi, lưu trong persistent data (sống sót qua chết / đăng nhập lại).
- * Mọi thay đổi đi qua class này để tự đồng bộ lên HUD của client.
+ * Each player's resource balances, stored in persistent data (survives death / relog).
+ * Every change goes through this class to sync the client HUD.
  */
 public final class ResourceData {
     private static final String KEY = "aoe2_resources";
@@ -48,7 +48,7 @@ public final class ResourceData {
                 && get(player, ResourceType.GOLD) >= gold && get(player, ResourceType.STONE) >= stone;
     }
 
-    /** Trừ đúng giá nếu đủ cả 4 loại; trả về false (không trừ gì) nếu thiếu. */
+    /** Deducts the exact price if all 4 are enough; returns false (deducts nothing) if short. */
     public static boolean spend(Player player, int food, int wood, int gold, int stone) {
         if (!has(player, food, wood, gold, stone)) return false;
         CompoundTag r = root(player);

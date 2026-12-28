@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v356: chú thích (tooltip) tự xuống dòng theo chiều rộng và CUỘN ĐƯỢC bằng con lăn chuột khi cao hơn màn hình
- * (trước đây chú thích dài tràn ra ngoài viền / xuống dưới màn hình), cùng thanh cuộn nhỏ dùng chung cho các khung chữ dài.
+ * v356: tooltips wrap by width and SCROLL with the mouse wheel when taller than the screen
+ * (before, long tooltips spilled past the border / off the bottom), plus a small scrollbar shared by long text frames.
  */
 public final class ScrollTip {
     private static int offset, maxOffset, sig;
@@ -20,13 +20,13 @@ public final class ScrollTip {
 
     private ScrollTip() {}
 
-    /** Có chú thích đang hiện và cần cuộn (cao hơn màn hình)? Màn hình dùng để chặn zoom, đổi sang cuộn chú thích. */
+    /** Is a tooltip showing that needs scrolling (taller than the screen)? Screens use it to block zoom and scroll the tooltip instead. */
     public static boolean active() { return maxOffset > 0 && System.nanoTime() - lastNanos < 200_000_000L; }
 
-    /** Con lăn: delta > 0 là lăn lên (về đầu chú thích). */
+    /** Wheel: delta > 0 scrolls up (toward the tooltip start). */
     public static void scroll(double delta) { offset = Mth.clamp(offset - (int) Math.signum(delta) * 3, 0, maxOffset); }
 
-    /** v628: dòng đánh dấu "đường kẻ ngang" trong chú thích (kiểu khung mô tả của Reign of Nether). */
+    /** v628: marker line for a "horizontal rule" in tooltips (Reign of Nether description frame style). */
     public static final Component DIV = Component.literal("\u0000div");
 
     private static boolean isDiv(Component c) { return c == DIV || "\u0000div".equals(c.getString()); }
@@ -34,33 +34,33 @@ public final class ScrollTip {
     private record Row(FormattedCharSequence text, boolean div) { int h() { return div ? 5 : 10; } }
 
     /**
-     * v628: khung chú thích kiểu Reign of Nether: nền tối mờ viền gradient (vẽ bằng fill, không dùng ảnh), dòng đầu là tên,
-     * đường kẻ ngang sau tên và giữa các khối (ScrollTip.DIV). Vẫn cuộn được bằng con lăn khi cao hơn màn hình.
+     * v628: Reign of Nether style tooltip frame: dim dark background with gradient border (fill, no image), first line the name,
+     * horizontal rules after the name and between blocks (ScrollTip.DIV). Still wheel scrollable when taller than the screen.
      */
     public static void render(GuiGraphics g, Font font, List<Component> tip, int mx, int my, int sw, int sh) { render(g, font, tip, mx, my, sw, sh, sh); }
 
-    /** v883: bottomLimit = hàng pixel thấp nhất khung được phép chạm (khung HUD đơn vị bên dưới không bị che). */
+    /** v883: bottomLimit = lowest pixel row the frame may touch (the unit HUD frame below isn't covered). */
     public static void render(GuiGraphics g, Font font, List<Component> tip, int mx, int my, int sw, int sh, int bottomLimit) {
         if (tip == null || tip.isEmpty()) return;
         int sg = 1;
         for (Component c : tip) sg = sg * 31 + c.getString().hashCode();
-        if (sg != sig) { sig = sg; offset = 0; }                                  // chú thích khác: về đầu
-        int maxW = Math.max(110, Math.min(200, sw * 38 / 100));                   // v654: gọn hơn (trước tối đa 240)
+        if (sg != sig) { sig = sg; offset = 0; }                                  // different tooltip: back to the top
+        int maxW = Math.max(110, Math.min(200, sw * 38 / 100));                   // v654: more compact (was up to 240)
         List<Row> rows = new ArrayList<>();
         boolean first = true;
         for (Component c : tip) {
             if (isDiv(c)) { if (!rows.isEmpty() && !rows.get(rows.size() - 1).div()) rows.add(new Row(null, true)); continue; }
             for (FormattedCharSequence l : font.split(c, maxW)) rows.add(new Row(l, false));
-            if (first && tip.size() > 1) rows.add(new Row(null, true));           // đường kẻ sau tên
+            if (first && tip.size() > 1) rows.add(new Row(null, true));           // rule after the name
             first = false;
         }
         while (!rows.isEmpty() && rows.get(rows.size() - 1).div()) rows.remove(rows.size() - 1);
-        int avail = Math.max(40, Math.min(sh - 24, sh * 55 / 100)), total = 0;     // v654: không che quá nửa chiều cao màn hình, dài hơn thì cuộn
+        int avail = Math.max(40, Math.min(sh - 24, sh * 55 / 100)), total = 0;     // v654: don't cover more than half the screen height, scroll if longer
         for (Row r : rows) total += r.h();
         int from = 0, to = rows.size();
         boolean scroll = total > avail;
         if (scroll) {
-            int fitPx = avail - 10, acc = 0, n = 0;                               // chừa một dòng cho chỉ dẫn cuộn
+            int fitPx = avail - 10, acc = 0, n = 0;                               // leave a line for the scroll hint
             for (Row r : rows) { if (acc + r.h() > fitPx) break; acc += r.h(); n++; }
             maxOffset = Math.max(1, rows.size() - Math.max(1, n));
             offset = Mth.clamp(offset, 0, maxOffset);
@@ -72,7 +72,7 @@ public final class ScrollTip {
         if (scroll) shown.add(new Row(Component.literal("↕ " + (from + 1) + "-" + to + " / " + rows.size()).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText(), false));
         int w = 0, h = 0;
         for (Row r : shown) { if (!r.div()) w = Math.max(w, font.width(r.text())); h += r.h(); }
-        h -= 1;                                                                    // khoảng cách cuối dòng không phải mực
+        h -= 1;                                                                    // line end spacing is not ink
         int x = mx + 12, y = my - 12;
         if (x + w + 6 > sw) x = Math.max(4, mx - w - 16);
         if (y + h + 6 > sh) y = Math.max(4, sh - h - 6);
@@ -98,7 +98,7 @@ public final class ScrollTip {
 
     private static final int BG = 0xF0100010, BORDER_TOP = 0x505000FF, BORDER_BOTTOM = 0x5028007F, DIVIDER = 0x66AA88FF;
 
-    /** Thanh cuộn dọc mảnh (3 px) trong khoảng y0..y1 tại cột x; không vẽ nếu không cần cuộn. */
+    /** Thin vertical scrollbar (3 px) over y0..y1 at column x; not drawn if no scrolling needed. */
     public static void bar(GuiGraphics g, int x, int y0, int y1, int scroll, int max, int viewH) {
         if (max <= 0 || y1 <= y0) return;
         int len = y1 - y0;

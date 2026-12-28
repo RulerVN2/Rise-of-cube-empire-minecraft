@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Ẩn lá cây khi bật tuỳ chọn ẩn lá của camera RTS (như RoN): lá không còn được dựng vào mảnh chunk. Chỉ ảnh hưởng hiển thị, không đổi va chạm. */
+/** Hide leaves when the RTS camera's hide leaves option is on (like RoN): leaves aren't built into chunk meshes. Display only, collision unchanged. */
 @Mixin(BlockBehaviour.class)
 public class LeavesHideMixin {
     @Inject(method = "getRenderShape", at = @At("HEAD"), cancellable = true)

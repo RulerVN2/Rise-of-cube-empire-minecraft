@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Nhập gói Nomad (tools/art_nomad): bản vẽ công trình -> data/aoe2/buildings/<id>_nomad.json, icon và trang phục -> assets.
-Dùng: python3 tools/gen_nomad_pack.py [thư mục gói Nomad_Tron_bo để chép icon native]
-Bản vẽ (tools/art_nomad/blueprints/*.txt): dòng SIZE, bảng ký hiệu, các lớp LAYER y=N (z=0 ở dòng đầu, x=0 ở ký tự đầu), dòng CHECK."""
+"""Import the Nomad pack (tools/art_nomad): building blueprints -> data/aoe2/buildings/<id>_nomad.json, icons and outfits -> assets.
+Use: python3 tools/gen_nomad_pack.py [Nomad_Tron_bo pack folder to copy native icons]
+Blueprint (tools/art_nomad/blueprints/*.txt): SIZE line, symbol table, LAYER y=N layers (z=0 in the first row, x=0 in the first char), CHECK line."""
 import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ DATA = os.path.join(RES, "data", "aoe2", "buildings")
 ASSETS = os.path.join(RES, "assets", "aoe2")
 ART = os.path.join(HERE, "art_nomad")
 
-# tên bản vẽ -> id công trình của mod
+# blueprint name -> mod building id
 BUILDING_ID = {"tent": "house", "great_tent": "town_center", "lumber_camp": "lumber_camp", "mining_camp": "mining_camp",
                "loot_market": "mill", "war_camp": "barracks", "beast_pen": "stable", "shaman_hut": "university",
                "siege_camp": "siege_workshop", "forge_tent": "blacksmith", "outpost_1": "watch_tower",
@@ -78,13 +78,13 @@ def write_buildings():
 
 
 def copy_icons(pack):
-    """native/<nhóm>/<id>.png -> textures/gui/nomad/<nhóm>/<id>.png (item: textures/item/nomad_<id>.png). Dùng khi có đơn vị / công nghệ Nomad thật."""
+    """native/<group>/<id>.png -> textures/gui/nomad/<group>/<id>.png (item: textures/item/nomad_<id>.png). Used when real Nomad units / techs exist."""
     for grp in ("units", "skills", "technology", "buildings"):
         out = os.path.join(ASSETS, "textures", "gui", "nomad", grp)
         os.makedirs(out, exist_ok=True)
         for f in sorted(os.listdir(os.path.join(pack, "native", grp))):
             shutil.copy(os.path.join(pack, "native", grp, f), os.path.join(out, f))
-    # v514: icon vật phẩm (vũ khí) dùng vanilla (client/VanillaIcons.java), không chép texture item nữa
+    # v514: item (weapon) icons use vanilla (client/VanillaIcons.java), no more copied item textures
 
 
 def copy_wear():

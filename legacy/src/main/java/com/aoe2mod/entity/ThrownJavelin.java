@@ -9,19 +9,19 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Lao đang bay. Hoạt động như mũi tên: cắm xuống đất, nhặt lại được. */
+/** A javelin in flight. Behaves like an arrow: sticks in the ground, can be picked up. */
 public class ThrownJavelin extends AbstractArrow implements com.aoe2mod.event.ProjectileEvents.StuckAccess {
     // AOE2-ONLY-BEGIN
     @Override public boolean aoe2$inGround() { return this.inGround; }
     @Override public void aoe2$setInGround(boolean v) { this.inGround = v; }
 
-    /** v907 (như RoN): lính đứng trong / trên công trình của mình ném lao thì lao bay xuyên công trình đó, giống UnitArrow (server lẫn client). */
+    /** v907 (like RoN): a soldier standing in / on own building throws through that building, like UnitArrow (server and client). */
     @javax.annotation.Nullable public net.minecraft.world.phys.AABB originBox;
     private boolean originChecked;
     // AOE2-ONLY-END
 
     private ItemStack javelinStack = new ItemStack(ModItems.SKIRMISHER_JAVELIN.get());
-    /** Vật phẩm hiển thị khi bay (đồng bộ xuống client) và kiểu bay: 0 = lao, 1 = rìu xoay, 2 = đạn đại bác. */
+    /** Item shown in flight (synced to client) and flight style: 0 = javelin, 1 = spinning axe, 2 = cannonball. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_ITEM =
             net.minecraft.network.syncher.SynchedEntityData.defineId(ThrownJavelin.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> DATA_KIND =
@@ -36,7 +36,7 @@ public class ThrownJavelin extends AbstractArrow implements com.aoe2mod.event.Pr
 
     public int getKind() { return this.entityData.get(DATA_KIND); }
 
-    /** Vật phẩm vẽ trên client: item theo id đồng bộ, rỗng thì dùng lao mặc định. */
+    /** Item drawn on the client: the synced item id, default javelin if empty. */
     public ItemStack displayStack() {
         String id = this.entityData.get(DATA_ITEM);
         if (id.isEmpty()) return new ItemStack(ModItems.SKIRMISHER_JAVELIN.get());
@@ -58,7 +58,7 @@ public class ThrownJavelin extends AbstractArrow implements com.aoe2mod.event.Pr
         super.tick();
         if (originBox != null) com.aoe2mod.event.ProjectileEvents.freeIfStuckInPassable(this, originBox);
         // AOE2-ONLY-END
-        if (getKind() == 2) {                                              // đạn đại bác: vệt khói, chạm đất thì biến mất
+        if (getKind() == 2) {                                              // cannonball: smoke trail, vanishes on hitting ground
             if (level().isClientSide) {
                 level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getX(), getY(), getZ(), 0.0D, 0.01D, 0.0D);
             } else if (this.inGround) {

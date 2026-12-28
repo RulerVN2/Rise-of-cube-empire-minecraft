@@ -1,5 +1,5 @@
-"""Texture chung 128x216 của vũ khí công thành. Các vùng (hàng v): gỗ 0-63, sắt 64-95, dây 96-111, đá 112-127, đồng 128-183, vải 184-199 (nhuộm màu đội), sắt đen 200-215.
-Mỗi khối hộp lấy cả vùng làm texture nên vùng phải đồng đều theo mọi hướng."""
+"""Shared 128x216 siege texture. Regions (rows v): wood 0-63, iron 64-95, rope 96-111, stone 112-127, bronze 128-183, cloth 184-199 (team dyed), black iron 200-215.
+Each box takes a whole region as texture so regions must be uniform in every direction."""
 import random
 from PIL import Image
 
@@ -19,18 +19,18 @@ def wood(px, rnd):
         for x in range(W):
             seg = ((x + shift) // 48) + row * 3
             base = pal[(seg * 7 + row) % len(pal)]
-            # vân gỗ chạy ngang: nhiễu theo y trong tấm, kéo dài theo x
+            # horizontal grain: noise along y within a plank, stretched along x
             g = ((y * 5 + (x + shift) // 6 * 3 + seg * 11) % 7) - 3
             n = rnd.randint(-5, 5)
             c = tuple(clamp(v + g * 4 + n) for v in base)
             if y % plank_h == plank_h - 1:
-                c = tuple(clamp(v * 0.55) for v in base)               # khe giữa tấm
+                c = tuple(clamp(v * 0.55) for v in base)               # plank gaps
             elif y % plank_h == 0:
-                c = tuple(clamp(v * 1.08) for v in base)               # cạnh sáng
+                c = tuple(clamp(v * 1.08) for v in base)               # light edge
             if (x + shift) % 48 == 0:
-                c = tuple(clamp(v * 0.6) for v in base)                # mối ghép dọc
+                c = tuple(clamp(v * 0.6) for v in base)                # vertical joints
             if (x + shift) % 48 in (3, 44) and y % plank_h == 2:
-                c = (62, 52, 46)                                       # đinh
+                c = (62, 52, 46)                                       # nails
             px[x, y] = c + (255,)
 
 
@@ -43,11 +43,11 @@ def iron(px, rnd):
             v = base + n - ly // 4 * 3
             c = (v, v + 3, v + 12)
             if lx in (0, 15) or ly in (0, 15):
-                c = (62, 66, 76)                                       # đường ghép tấm
+                c = (62, 66, 76)                                       # plate joints
             elif lx in (1,) or ly in (1,):
-                c = (150, 156, 168)                                    # mép sáng
+                c = (150, 156, 168)                                    # light edges
             if (lx, ly) in ((3, 3), (12, 3), (3, 12), (12, 12)):
-                c = (176, 182, 192) if (lx + ly) % 2 else (70, 74, 84)  # đinh tán
+                c = (176, 182, 192) if (lx + ly) % 2 else (70, 74, 84)  # rivets
             px[x, y] = tuple(clamp(t) for t in c) + (255,)
 
 
@@ -76,13 +76,13 @@ def stone(px, rnd):
 def bronze(px, rnd):
     for y in range(128, 184):
         for x in range(W):
-            t = ((y - 128) % 14) / 13.0                                # dải sáng ngang giống mặt trụ
+            t = ((y - 128) % 14) / 13.0                                # horizontal light band like a cylinder
             hl = 1.0 - abs(t - 0.35) * 1.6
             base = (150 + 70 * max(0, hl), 100 + 52 * max(0, hl), 40 + 26 * max(0, hl))
             n = rnd.randint(-6, 6)
             c = tuple(clamp(v + n) for v in base)
             if rnd.random() < 0.018:
-                c = (84, 128, 98)                                      # gỉ đồng
+                c = (84, 128, 98)                                      # verdigris
             px[x, y] = c + (255,)
 
 
@@ -115,7 +115,7 @@ def texture():
 
 
 def item_boulder():
-    """Sprite 16x16 của tảng đá (item hiển thị cho đạn Mangonel/Onager)."""
+    """16x16 stone sprite (item shown as Mangonel/Onager projectile)."""
     rnd = random.Random(5)
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
@@ -147,5 +147,5 @@ def item_cannonball():
                     sh -= 18
                 px[x, y] = (clamp(sh), clamp(sh), clamp(sh + 6), 255)
     for (x, y) in ((4, 4), (5, 3), (4, 5)):
-        px[x, y] = (150, 152, 162, 255)                                 # điểm sáng
+        px[x, y] = (150, 152, 162, 255)                                 # highlight
     return im

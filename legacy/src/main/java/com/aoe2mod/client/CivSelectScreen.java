@@ -12,7 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bảng chọn nền văn minh: danh sách bên trái, bonus bên phải. */
+/** Civilization picker: list on the left, bonuses on the right. */
 public class CivSelectScreen extends Screen {
     private static final int W = 340, H = 240, LIST_W = 104;
 
@@ -75,20 +75,20 @@ public class CivSelectScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         int left = (width - W) / 2, top = (height - H) / 2;
-        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: nền kiểu vanilla
-        g.fill(left + 4, top + 4, left + W - 4, top + 22, 0x66000000);              // thanh tiêu đề
+        HudSkin.panel(g, left - 2, top - 2, left + W + 2, top + H + 2);           // v637: vanilla-style background
+        g.fill(left + 4, top + 4, left + W - 4, top + 22, 0x66000000);              // title bar
         g.drawCenteredString(font, title, left + W / 2, top + 9, 0xFFE9C46A);
 
         int rx = left + LIST_W + 18, ry = top + 30, rw = W - LIST_W - 28;
         g.fill(rx - 4, ry - 4, left + W - 6, top + H - 62, 0x66000000);             // khung bonus
-        g.fill(rx - 4, ry - 4, rx - 1, ry + 14, 0xFF000000 | selected.color);       // dải màu civ
+        g.fill(rx - 4, ry - 4, rx - 1, ry + 14, 0xFF000000 | selected.color);       // civ colour strip
         g.drawString(font, Component.translatable("civ.aoe2." + selected.id), rx + 3, ry, 0xFFFFFFFF, true);
         g.drawString(font, Component.translatable("civ.aoe2." + selected.id + ".role"), rx + 6 + font.width(Component.translatable("civ.aoe2." + selected.id)), ry, 0xFFE9C46A, false);
         g.drawString(font, Component.translatable("gui.aoe2.civ.unique",
                 Component.translatable("civ.aoe2." + selected.id + ".unique")), rx, ry + 14, 0xFFB8B8C8, false);
         g.drawString(font, Component.translatable("gui.aoe2.civ.bonuses"), rx, ry + 30, 0xFFE9C46A, false);
         bonusScroll = Math.max(0, Math.min(bonusScroll, bonusMax));
-        int by0 = ry + 40, by1 = top + H - 64, y = ry + 42 - bonusScroll;                 // v356: danh sách thưởng dài: cắt trong khung + cuộn
+        int by0 = ry + 40, by1 = top + H - 64, y = ry + 42 - bonusScroll;                 // v356: long bonus list: clipped to the frame + scroll
         g.enableScissor(rx - 4, by0, left + W - 6, by1);
         for (String line : Component.translatable("civ.aoe2." + selected.id + ".bonuses").getString().split("\n")) {
             List<FormattedCharSequence> wrapped = font.split(Component.literal("• " + line), rw - 8);

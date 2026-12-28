@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * v450: camera RTS: thân người chơi đứng yên còn camera bay khắp bản đồ, nhưng vanilla chỉ gửi hạt (particle) cho người chơi trong 32 block
- * quanh THÂN và client bỏ hạt cách CAMERA hơn 32 block. Hệ quả: mọi hiệu ứng hạt (đòn cận chiến, khói, tia lửa...) ở chỗ camera đang nhìn đều mất.
- * Ở chế độ RTS ép cờ longDistance (tầm 512 block, client bỏ qua giới hạn 32 block). Nếu tên phương thức không khớp thì Mixin bỏ qua (defaultRequire 0).
+ * v450: RTS camera: the player body stays while the camera flies over the map, but vanilla only sends particles to players within 32 blocks
+ * of the BODY and the client drops particles more than 32 from the CAMERA. So every particle effect (melee, smoke, sparks...) where the camera looks was lost.
+ * In RTS mode force the longDistance flag (512-block range, client skips the 32 limit). If the method name doesn't match, the Mixin is skipped (defaultRequire 0).
  */
 @Mixin(ServerLevel.class)
 public class ServerLevelMixin {

@@ -21,13 +21,13 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 /**
- * AI tự vận hành của vũ khí công thành (không cần người lái):
- *  - Battering Ram: chỉ đánh công trình kẻ thù; đi sát tới tường rồi húc mỗi `reloadTicks`.
- *  - Mangonel: ném đá cong vào lính kẻ địch (nổ diện rộng) hoặc công trình; có tầm bắn tối thiểu, bị áp sát thì lùi.
- *  - Trebuchet: như Mangonel nhưng tầm rất xa, tầm tối thiểu lớn, đánh công trình cực mạnh, bắn lính thì lệch nhiều.
- *  - Oil Smithy (Britons, hỗ trợ): hắt bình dầu lên một vùng, không sát thương; kẻ địch dính dầu bị cung thủ đi bộ / Trebuchet bắn trúng thì chịu thêm sát thương + cháy (OilEvents). Không đánh công trình.
- *  - Scorpion: bắn nỏ thẳng xuyên nhiều địch, và (yếu) vào công trình.
- * Mục tiêu: lính do targetSelector đặt (getTarget), công trình do lệnh người chơi (siegeTarget) hoặc tự tìm gần nhất khi thế AGGRESSIVE.
+ * Self-operating AI of siege weapons (no driver needed):
+ *  - Battering Ram: only attacks enemy buildings; goes up to the wall and rams every `reloadTicks`.
+ *  - Mangonel: lobs stones at enemy soldiers (wide blast) or buildings; has a minimum range, backs off when closed on.
+ *  - Trebuchet: like the Mangonel but very long range, big minimum range, very strong against buildings, inaccurate against soldiers.
+ *  - Oil Smithy (Britons, support): splashes oil over an area, no damage; oiled enemies take extra damage + fire from foot archers / Trebuchet (OilEvents). Doesn't attack buildings.
+ *  - Scorpion: straight piercing bolts through several enemies, and (weakly) buildings.
+ * Targets: soldiers set by targetSelector (getTarget), buildings by player order (siegeTarget) or nearest found when AGGRESSIVE.
  */
 public class SiegeAttackGoal extends Goal {
     private static final double RAM_REACH = 1.9D;
@@ -41,18 +41,18 @@ public class SiegeAttackGoal extends Goal {
     private final boolean trebuchet;
     private final boolean rocket;
     private final boolean fork;
-    private int salvo;                    // Rocket Cart: số quả còn phải bắn trong loạt hiện tại
+    private int salvo;                    // Rocket Cart: rockets left in the current volley
     private int salvoGap;
     private Vec3 salvoAim = Vec3.ZERO;
-    private Vec3 aimVel = Vec3.ZERO;      // vận tốc (block/tick) của mục tiêu sống đang ngắm, để bắn đón đầu
-    private Vec3 salvoLead = Vec3.ZERO;   // độ dời đón đầu đã tính cho loạt tên lửa hiện tại
+    private Vec3 aimVel = Vec3.ZERO;      // velocity (blocks/tick) of the aimed living target, for leading
+    private Vec3 salvoLead = Vec3.ZERO;   // lead offset computed for the current rocket volley
     private OwnedBlockEntity salvoBuilding;
     private OwnedBlockEntity building;
-    private boolean ordered;              // v923: công trình đang nhắm đến từ lệnh người chơi (siegeTarget); lệnh đó bị huỷ (Move / Stop / lệnh khác) thì bỏ luôn
+    private boolean ordered;              // v923: the building target came from a player order (siegeTarget); if that order is cancelled (Move / Stop / other) drop it too
     private int cooldown;
-    private int forkHits;                 // Fork Cart: số đòn đã húc vào công trình hiện tại
+    private int forkHits;                 // Fork Cart: hits landed on the current building
     private OwnedBlockEntity forkTarget;
-    private int forkImpact, forkLift;       // đếm lùi tới lúc lưỡi chạm / lúc bắt đầu kéo lên
+    private int forkImpact, forkLift;       // countdown until the blade hits / starts rising
     private boolean forkHeavy;
     private float forkBd;
     private Vec3 forkAim = Vec3.ZERO;
@@ -74,7 +74,7 @@ public class SiegeAttackGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    /** Siege Engineers (University): máy công thành tầm xa +1 ô (≈3,4 block) và đánh công trình mạnh hơn 20%. */
+    /** Siege Engineers (University): ranged siege +1 tile (≈3.4 blocks) and 20% more building damage. */
     private boolean engineers() {
         UUID o = owner();
         return o != null && unit.level() instanceof ServerLevel sl
@@ -91,11 +91,11 @@ public class SiegeAttackGoal extends Goal {
 
     private UUID owner() { return unit.getOwnerUUID().orElse(null); }
 
-    /** v955 (RoN RangedAttackGroundGoal): lệnh "Attack on the ground" cho vũ khí công thành: bắn xuống điểm đã bấm, đứng yên bắn tới khi có lệnh khác. */
+    /** v955 (RoN RangedAttackGroundGoal): "Attack on the ground" for siege: fires at the clicked point, stays firing until another order. */
     private boolean groundOrder() { return !ram && !fork && unit.groundTarget != null; }
     private int tooClose;
 
-    /** Công trình đang nhắm: lệnh của người chơi trước, rồi cái đã nhắm, rồi tự tìm (thế AGGRESSIVE, không đang MOVE). */
+    /** Building target: the player's order first, then the current one, then find one (AGGRESSIVE, not MOVE). */
     private OwnedBlockEntity resolveBuilding() {
         if (!(unit.level() instanceof ServerLevel sl)) return null;
         UUID o = owner();
@@ -105,12 +105,12 @@ public class SiegeAttackGoal extends Goal {
             if (be != null && BuildingHealth.isEnemy(sl, o, be)) { ordered = true; return building = be; }
             unit.setSiegeTarget(null);
             building = null;
-        } else if (ordered) {                                  // RoN: lệnh mới (đi / dừng) thay lệnh đánh công trình ngay, không bắn nốt mục tiêu cũ
+        } else if (ordered) {                                  // RoN: a new order (move / stop) replaces the building attack at once, no finishing the old target
             ordered = false;
             building = null;
             salvo = 0;
         }
-        if (unit.getCommand() == UnitCommand.MOVE) { building = null; return null; }      // đang có lệnh đi: không quay lại bắn công trình tự tìm
+        if (unit.getCommand() == UnitCommand.MOVE) { building = null; return null; }      // has a move order: don't turn back to shoot self-found buildings
         if (building != null && (building.isRemoved() || !BuildingHealth.isBuilding(building) || !BuildingHealth.isEnemy(sl, o, building))) building = null;
         if (building != null) return building;
         if (pause > 0) { pause--; return null; }
@@ -143,7 +143,7 @@ public class SiegeAttackGoal extends Goal {
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
-    /** Fork Cart: khoảnh khắc lưỡi chạm công trình: sát thương, đá vụn, bụi tỏa vòng, rung; rồi đếm lùi để phát tiếng xích kéo lên. */
+    /** Fork Cart: the moment the blade hits the building: damage, rubble, dust ring, shake; then a countdown for the chain-raise sound. */
     private void forkStrike() {
         if (!(unit.level() instanceof ServerLevel sl)) return;
         OwnedBlockEntity be = forkTarget;
@@ -152,8 +152,8 @@ public class SiegeAttackGoal extends Goal {
         BuildingHealth.damage(sl, be, forkBd, owner(), unit.position());
         net.minecraft.core.particles.BlockParticleOption brick = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
         sl.sendParticles(brick, a.x, a.y, a.z, forkHeavy ? 36 : 14, 0.5D, 0.6D, 0.5D, 0.1D);
-        sl.sendParticles(ParticleTypes.CRIT, a.x, a.y, a.z, forkHeavy ? 12 : 5, 0.3D, 0.3D, 0.3D, 0.25D);           // tia lửa sắt va đá
-        for (int k = 0; k < (forkHeavy ? 14 : 8); k++) {                                                              // vòng bụi tỏa ra từ chỗ giáng
+        sl.sendParticles(ParticleTypes.CRIT, a.x, a.y, a.z, forkHeavy ? 12 : 5, 0.3D, 0.3D, 0.3D, 0.25D);           // sparks of iron on stone
+        for (int k = 0; k < (forkHeavy ? 14 : 8); k++) {                                                              // dust ring spreading from the strike
             double ang = k * 2 * Math.PI / (forkHeavy ? 14 : 8);
             sl.sendParticles(ParticleTypes.CLOUD, a.x, unit.getY() + 0.15D, a.z, 0, Math.cos(ang), 0.04D, Math.sin(ang), forkHeavy ? 0.16D : 0.1D);
         }
@@ -171,9 +171,9 @@ public class SiegeAttackGoal extends Goal {
     public void tick() {
         if (fork) {
             if (forkImpact > 0 && --forkImpact == 0) forkStrike();
-            if (forkLift > 0 && --forkLift == 0) unit.playSound(SoundEvents.CHAIN_PLACE, 0.8F, 0.7F);                // xích kéo lưỡi lên
+            if (forkLift > 0 && --forkLift == 0) unit.playSound(SoundEvents.CHAIN_PLACE, 0.8F, 0.7F);                // chain pulls the blade up
         }
-        if (rocket && salvo > 0 && --salvoGap <= 0) { salvoGap = 2; salvo--; launchRocket(); }   // loạt tên lửa: một quả mỗi 2 tick
+        if (rocket && salvo > 0 && --salvoGap <= 0) { salvoGap = 2; salvo--; launchRocket(); }   // rocket volley: one every 2 ticks
         if (groundOrder()) {
             net.minecraft.core.BlockPos g = unit.groundTarget;
             Vec3 aim = new Vec3(g.getX() + 0.5D, g.getY() + 1.0D, g.getZ() + 0.5D);
@@ -201,14 +201,14 @@ public class SiegeAttackGoal extends Goal {
         engage(aim, d, cp, true, be);
     }
 
-    /** Tiến / lùi tới khoảng cách đánh rồi ra đòn. `dist` = khoảng cách tới mục tiêu (hoặc mép công trình), `goal` = điểm tiếp cận. */
+    /** Advance / back off to attack distance then strike. `dist` = distance to the target (or building edge), `goal` = approach point. */
     private void engage(Vec3 aim, double dist, Vec3 goal, boolean sees, OwnedBlockEntity be) {
         boolean hold = unit.getCommand() == UnitCommand.HOLD;
         double reach = ram ? RAM_REACH : range() * 0.92D;
         boolean inRange = dist <= reach && (ram || sees || artillery);
         if (!artillery && !ram && !sees) inRange = false;
         if (dist >= type.minReach) tooClose = 0;
-        if (artillery && !unit.isShip() && dist < type.minReach && !hold && ++tooClose <= 80) {      // v955: lùi tối đa ~4 giây; không lùi được (bị chặn) thì bắn luôn thay vì đứng im                        // quá gần: lùi ra khỏi tầm tối thiểu
+        if (artillery && !unit.isShip() && dist < type.minReach && !hold && ++tooClose <= 80) {      // v955: back off at most ~4 s; if it can't (blocked) just fire instead of standing still                        // too close: back out of minimum range
             Vec3 away = unit.position().subtract(goal);
             away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
             if (--repath <= 0) { repath = 10; unit.getNavigation().moveTo(unit.getX() + away.x * 6.0D, unit.getY(), unit.getZ() + away.z * 6.0D, 1.0D); }
@@ -223,14 +223,14 @@ public class SiegeAttackGoal extends Goal {
                 Vec3 away = unit.position().subtract(goal);
                 away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
                 Vec3 stand = be == null ? goal : goal.add(away.scale(ram ? 1.0D : Math.max(1.0D, reach * 0.7D)));
-                if (unit.isShip()) {                                       // tàu công thành (v417): đứng trên mặt nước đi được gần mục tiêu nhất, trong tầm bắn
+                if (unit.isShip()) {                                       // siege ship (v417): stands on the navigable water nearest the target, within range
                     BlockPos w = com.aoe2mod.entity.ShipWater.findNavigable(unit.level(), BlockPos.containing(goal), 28);
                     if (w == null) { unit.setSiegeTarget(null); building = null; pause = 100; return; }
                     stand = new Vec3(w.getX() + 0.5D, w.getY(), w.getZ() + 0.5D);
                 }
                 boolean ok = unit.getNavigation().moveTo(stand.x, stand.y, stand.z, 1.0D);
                 fail = ok ? 0 : fail + 1;
-                if (fail > 5 && be != null) {                              // không tới được công trình: bỏ, nghỉ một lúc rồi mới tìm tiếp
+                if (fail > 5 && be != null) {                              // can't reach the building: give up, rest a while then search again
                     unit.setSiegeTarget(null);
                     building = null;
                     pause = 100;
@@ -240,17 +240,17 @@ public class SiegeAttackGoal extends Goal {
             return;
         }
         unit.getNavigation().stop();
-        if (trebuchet) {                                                     // Trebuchet phải dựng lên (packed -> unpacked) rồi mới bắn được
+        if (trebuchet) {                                                     // the Trebuchet must set up (packed -> unpacked) before firing
             unit.requestUnpack();
             if (!unit.isUnpacked()) { unit.setAggressive(false); return; }
         }
         unit.setAggressive(true);
         if (--cooldown > 0) return;
-        cooldown = Math.max(8, (int) Math.round(type.reloadTicks / (1.0D + unit.getCivRate() + (trebuchet && unit.ownerHasTech("kataparuto") ? 0.33D : 0.0D))));   // Kataparuto: Trebuchet bắn nhanh hơn 33%
+        cooldown = Math.max(8, (int) Math.round(type.reloadTicks / (1.0D + unit.getCivRate() + (trebuchet && unit.ownerHasTech("kataparuto") ? 0.33D : 0.0D))));   // Kataparuto: Trebuchet fires 33% faster
         fire(aim, be);
     }
 
-    /** Một quả tên lửa của loạt: xuất phát từ một ống ngẫu nhiên trên giá, bay thẳng tới vùng quanh mục tiêu (tản ra như tổ ong). */
+    /** One rocket of the volley: starts from a random tube on the rack, flies to the area around the target (spreading like a hive). */
     private void launchRocket() {
         if (!(unit.level() instanceof ServerLevel sl)) return;
         double yaw = Math.toRadians(unit.yBodyRot);
@@ -258,8 +258,8 @@ public class SiegeAttackGoal extends Goal {
         Vec3 side = new Vec3(Math.cos(yaw), 0.0D, Math.sin(yaw));
         double lx = (unit.getRandom().nextDouble() - 0.5D) * 1.3D, ly = 0.9D + unit.getRandom().nextDouble() * 0.9D;
         Vec3 muzzle = new Vec3(unit.getX(), unit.getY() + ly, unit.getZ()).add(fwd.scale(0.9D)).add(side.scale(lx));
-        double acc = Math.min(0.9D, unit.getSmithAccuracy());                // Ballistics: chụm hơn
-        double sc = 1.15D * (1.0D - acc * 0.7D);                             // độ tản quanh điểm ngắm (block): vẫn "tổ ong" nhưng chụm lại, trúng nhiều hơn
+        double acc = Math.min(0.9D, unit.getSmithAccuracy());                // Ballistics: tighter
+        double sc = 1.15D * (1.0D - acc * 0.7D);                             // spread around the aim point (blocks): still a "hive" but tighter, hits more
         Vec3 a = salvoAim.add(salvoLead).add((unit.getRandom().nextDouble() - 0.5D) * sc * 2.0D, (unit.getRandom().nextDouble() - 0.5D) * 0.6D, (unit.getRandom().nextDouble() - 0.5D) * sc * 2.0D);
         double bd = type.buildingDamage * (1.0D + unit.getSmithProj() * 0.05D) * (engineers() ? 1.2D : 1.0D);
         double dmg = (type.projDamage + unit.getSmithProj()) * (unit.ownerHasTech("rocketry") ? 1.25D : 1.0D);       // Rocketry (Chinese): +25%
@@ -276,19 +276,19 @@ public class SiegeAttackGoal extends Goal {
     private void fire(Vec3 aim, OwnedBlockEntity be) {
         if (!(unit.level() instanceof ServerLevel sl)) return;
         float bd = type.buildingDamage * (float) (1.0D + unit.getSmithProj() * 0.05D) * (engineers() ? 1.2F : 1.0F);
-        if (ram) bd += unit.ramBonusDamage();                                 // Garrison: +10 mỗi bộ binh / dân làng trong xe
-        if (ram) {                                                           // húc: chỉ vào công trình
+        if (ram) bd += unit.ramBonusDamage();                                 // Garrison: +10 per infantryman / villager inside
+        if (ram) {                                                           // ramming: buildings only
             if (be != null) {
-                if (fork) {                                                  // Fork Cart: cứ 3 đòn lên cùng một công trình thì các đòn sau mạnh thêm 12% (tối đa +96%)
+                if (fork) {                                                  // Fork Cart: after 3 hits on the same building, later hits are 12% stronger each (up to +96%)
                     if (forkTarget != be) { forkTarget = be; forkHits = 0; }
                     bd *= 1.0F + 0.12F * Math.min(8, forkHits / 3);
                     forkHits++;
-                    forkHeavy = forkHits % 3 == 0;                           // đòn thứ 3: giáng mạnh, đá vụn + bụi văng nhiều hơn
-                    forkImpact = 3;                                          // lưỡi rơi mất ~2,5 tick: sát thương + hiệu ứng trễ cho khớp animation
+                    forkHeavy = forkHits % 3 == 0;                           // 3rd hit: heavy slam, more rubble + dust
+                    forkImpact = 3;                                          // the blade takes ~2.5 ticks to fall: delay damage + effects to match the animation
                     forkBd = bd;
                     forkAim = aim;
                     unit.swing(InteractionHand.MAIN_HAND, true);
-                    unit.playSound(SoundEvents.CHAIN_BREAK, 0.9F, 0.6F);     // dây xích nhả: lưỡi rơi
+                    unit.playSound(SoundEvents.CHAIN_BREAK, 0.9F, 0.6F);     // chain released: the blade falls
                     return;
                 }
                 unit.swing(InteractionHand.MAIN_HAND, true);
@@ -307,11 +307,11 @@ public class SiegeAttackGoal extends Goal {
             float blast = type.blast * (type.tags.contains("siege_trebuchet") && unit.ownerHasTech("warwolf") ? 1.5F : 1.0F);   // Warwolf
             SiegeBoulder b = new SiegeBoulder(sl, unit, (float) type.projDamage + (float) unit.getSmithProj(), bd, blast, cannon);
             Vec3 dir = v.normalize();
-            double out = cannon ? 2.2D : 0.0D;                                // đạn đại bác ra từ miệng nòng
+            double out = cannon ? 2.2D : 0.0D;                                // cannonball leaves the muzzle
             b.setPos(muzzle.x + dir.x * out, muzzle.y + (cannon ? 0.1D : 0.0D), muzzle.z + dir.z * out);
             b.shoot(v.x, v.y, v.z, (float) v.length(), 0.0F);
-            if (!cannon && !oil && unit.ownerHasTech("fire_pots")) b.ignite();      // Chemistry: Mangonel line + Trebuchet bắn cobblestone bốc lửa
-            if (type.tags.contains("siege_trebuchet")) b.setScale(3.8F);      // đạn Trebuchet to + vệt khói lửa để dễ nhìn
+            if (!cannon && !oil && unit.ownerHasTech("fire_pots")) b.ignite();      // Chemistry: the Mangonel line + Trebuchet throw flaming cobblestone
+            if (type.tags.contains("siege_trebuchet")) b.setScale(3.8F);      // big Trebuchet shot + fire smoke trail to be visible
             if (oil) b.setOil();
             if (type.tags.contains("siege_corpse")) b.setCorpse();
             sl.addFreshEntity(b);
@@ -324,19 +324,19 @@ public class SiegeAttackGoal extends Goal {
                 unit.playSound(SoundEvents.GENERIC_EXPLODE, 1.2F, 1.1F);
             } else {
                 unit.playSound(SoundEvents.PISTON_EXTEND, 1.0F, 0.6F);
-                boolean treb = type.tags.contains("siege_trebuchet");                 // cần ném bật lên: bụi tung ở chân máy
+                boolean treb = type.tags.contains("siege_trebuchet");                 // arm springs up: dust at the machine's base
                 for (int k = 0; k < (treb ? 16 : 10); k++) {
                     double ang = k * 2 * Math.PI / (treb ? 16 : 10);
                     sl.sendParticles(ParticleTypes.CLOUD, unit.getX() + Math.cos(ang) * 0.8D, unit.getY() + 0.1D, unit.getZ() + Math.sin(ang) * 0.8D, 0, Math.cos(ang), 0.05D, Math.sin(ang), treb ? 0.14D : 0.09D);
                 }
                 sl.sendParticles(ParticleTypes.POOF, muzzle.x, muzzle.y, muzzle.z, treb ? 8 : 4, 0.25D, 0.25D, 0.25D, 0.03D);
             }
-        } else if (rocket) {                                                 // Rocket Cart: bắt đầu một loạt 8 quả ("tổ ong")
+        } else if (rocket) {                                                 // Rocket Cart: start a volley of 8 ("hive")
             salvo = 8;
             salvoGap = 0;
             salvoAim = aim;
-            double flight = Math.sqrt(aim.distanceToSqr(muzzle)) / Math.max(0.3D, type.projSpeed) + 8.0D;     // thời gian bay + nửa loạt bắn (tick)
-            salvoLead = aimVel.scale(flight * (unit.getSmithAccuracy() > 0 ? 1.0D : 0.6D));                    // đón đầu mục tiêu đang chạy: đủ khi có Ballistics, 60% khi chưa
+            double flight = Math.sqrt(aim.distanceToSqr(muzzle)) / Math.max(0.3D, type.projSpeed) + 8.0D;     // flight time + half the volley (ticks)
+            salvoLead = aimVel.scale(flight * (unit.getSmithAccuracy() > 0 ? 1.0D : 0.6D));                    // lead a running target: full with Ballistics, 60% without
             salvoLead = new Vec3(salvoLead.x, 0.0D, salvoLead.z);
             salvoBuilding = be;
             unit.playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4F, 0.7F);
@@ -348,7 +348,7 @@ public class SiegeAttackGoal extends Goal {
             bolt.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
             sl.addFreshEntity(bolt);
             unit.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 0.6F);
-            Vec3 bd0 = new Vec3(dx, dy, dz).normalize();                          // Scorpion: dây nỏ bật, tia sáng + gió theo hướng bắn
+            Vec3 bd0 = new Vec3(dx, dy, dz).normalize();                          // Scorpion: string snap, glint + wind along the shot
             for (int k = 0; k < 6; k++)
                 sl.sendParticles(ParticleTypes.CRIT, muzzle.x, muzzle.y, muzzle.z, 0, bd0.x + (unit.getRandom().nextDouble() - 0.5D) * 0.4D, bd0.y + (unit.getRandom().nextDouble() - 0.5D) * 0.4D, bd0.z + (unit.getRandom().nextDouble() - 0.5D) * 0.4D, 0.4D);
             sl.sendParticles(ParticleTypes.CLOUD, muzzle.x, muzzle.y, muzzle.z, 0, bd0.x, bd0.y, bd0.z, 0.12D);

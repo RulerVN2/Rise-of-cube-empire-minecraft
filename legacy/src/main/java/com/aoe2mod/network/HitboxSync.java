@@ -25,20 +25,20 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Server → client: danh sách khung hitbox của mọi công trình (xong và đang xây) trong thế giới, để client vẽ viền.
- * Gửi lại khi có công trình thêm / bớt (gộp, tối đa mỗi 0,5 giây) và khi người chơi vào / đổi chiều không gian.
+ * Server → client: hitbox boxes of every building (finished and under construction) in the world, for the client to outline.
+ * Resent when buildings are added / removed (batched, at most every 0.5 s) and when a player joins / changes dimension.
  */
 public final class HitboxSync {
     private static final Set<ResourceKey<Level>> DIRTY = new HashSet<>();
 
     private HitboxSync() {}
 
-    /** Đánh dấu thế giới cần gửi lại danh sách hitbox. */
+    /** Mark a world as needing the hitbox list resent. */
     public static synchronized void markDirty(Level level) {
         if (!level.isClientSide) DIRTY.add(level.dimension());
     }
 
-    /** Gọi định kỳ từ server tick: gửi những thế giới đã đánh dấu cho người chơi trong đó. */
+    /** Called periodically from server tick: send marked worlds to their players. */
     public static void flush(MinecraftServer server) {
         List<ResourceKey<Level>> dims;
         synchronized (HitboxSync.class) {
@@ -70,7 +70,7 @@ public final class HitboxSync {
         return new Msg(boxes);
     }
 
-    /** Một khung hitbox: lõi, khối hộp (số nguyên), có phải công trường không, chủ. */
+    /** One hitbox: core, box (integers), whether a site, owner. */
     public record Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner, float frac, float hp, float max, String id) {
         public Box(BlockPos core, AABB box, boolean site, @Nullable UUID owner) { this(core, box, site, owner, 1.0F, 0F, 0F, ""); }
     }
@@ -86,7 +86,7 @@ public final class HitboxSync {
                 buf.writeBoolean(b.owner != null);
                 if (b.owner != null) buf.writeUUID(b.owner);
                 buf.writeFloat(b.frac);
-                buf.writeFloat(b.hp); buf.writeFloat(b.max); buf.writeUtf(b.id, 48);      // v681: máu tuyệt đối + id công trình để bảng thông tin khi bấm
+                buf.writeFloat(b.hp); buf.writeFloat(b.max); buf.writeUtf(b.id, 48);      // v681: absolute health + building id for the info panel on click
             }
         }
 

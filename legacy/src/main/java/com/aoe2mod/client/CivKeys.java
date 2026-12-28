@@ -12,7 +12,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** Phím K mở bảng chọn nền văn minh (đổi được trong Controls). */
+/** The K key opens the civilization picker (changeable in Controls). */
 public final class CivKeys {
     public static final KeyMapping OPEN_CIV_MENU = new KeyMapping("key.aoe2.civ_menu",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.aoe2");
@@ -26,11 +26,11 @@ public final class CivKeys {
     public static final KeyMapping OPEN_DIPLOMACY = new KeyMapping("key.aoe2.diplomacy",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.aoe2");
 
-    /** v748: F9 (như RoN) bật / tắt phòng chờ: trước trận mở lại phòng chờ, giữa trận xem bản đồ + người chơi + chat. */
+    /** v748: F9 (like RoN) toggles the lobby: before the match reopens the lobby, during the match views the map + players + chat. */
     public static final KeyMapping OPEN_LOBBY = new KeyMapping("key.aoe2.lobby",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, "key.categories.aoe2");
 
-    /** v950: F10 mở bảng Sandbox (chỉ khi phòng chờ bật chế độ Sandbox). */
+    /** v950: F10 opens the Sandbox panel (only when the lobby enables Sandbox mode). */
     public static final KeyMapping OPEN_SANDBOX = new KeyMapping("key.aoe2.sandbox",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F10, "key.categories.aoe2");
 
@@ -83,7 +83,7 @@ public final class CivKeys {
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.DiplomacyAction(0, new java.util.UUID(0L, 0L), 1));
         }
 
-        /** Phím V: mở bảng lệnh của lính đang nhìn (tới 30 block). */
+        /** V key: opens the command panel of the soldier looked at (up to 30 blocks). */
         private static void openLookedAtUnit() {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;

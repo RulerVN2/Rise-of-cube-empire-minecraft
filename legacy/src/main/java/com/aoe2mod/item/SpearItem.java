@@ -23,7 +23,7 @@ import net.minecraftforge.common.util.Lazy;
 
 import java.util.UUID;
 
-/** Vũ khí có tầm đánh xa hơn kiếm (giáo của Spearman, thương của Scout Cavalry). */
+/** Weapons with longer reach than a sword (Spearman's spear, Scout Cavalry's lance). */
 public class SpearItem extends TieredItem implements Vanishable {
     private static final UUID REACH_UUID = UUID.fromString("5a3c7e0e-2c41-4a8e-9b1d-6f0d2a9c1e77");
 
@@ -32,7 +32,7 @@ public class SpearItem extends TieredItem implements Vanishable {
     public SpearItem(Tier tier, float attackDamage, float attackSpeed, double reachBonus, Item.Properties props) {
         super(tier, props);
         float damage = attackDamage + tier.getAttackDamageBonus();
-        // Lazy: ForgeMod.ENTITY_REACH có thể chưa đăng ký lúc item được tạo
+        // Lazy: ForgeMod.ENTITY_REACH may not be registered when the item is created
         this.modifiers = Lazy.of(() -> {
             ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
             b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID,
@@ -69,7 +69,7 @@ public class SpearItem extends TieredItem implements Vanishable {
         return !player.isCreative();
     }
 
-    /** Cho phép phù phép sát thương (Sharpness, Smite...) như kiếm. */
+    /** Allow damage enchantments (Sharpness, Smite...) like swords. */
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment.category == EnchantmentCategory.WEAPON

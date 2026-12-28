@@ -7,27 +7,27 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Bản sao phía client của trạng thái phòng chờ / ván (server gửi bằng ModNetwork.SyncMatch). */
+/** Client copy of the lobby / match state (server sends it with ModNetwork.SyncMatch). */
 public final class ClientMatch {
     public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8;
 
     public static boolean known;
     public static int state = 1, countdown, mySlot = -1, size = 512, players = 2, generation = -1;
     public static boolean host;
-    /** Custom map: chưa đặt Town Center khởi đầu (CommandScreen tự vào chế độ đặt Town Center). */
+    /** Custom map: starting Town Center not placed yet (CommandScreen enters Town Center placement by itself). */
     public static boolean pendingTc;
-    /** Vừa mở màn hình Open to LAN từ phòng chờ: đóng xong thì mở lại phòng chờ. */
+    /** Just opened the Open to LAN screen from the lobby: reopen the lobby after closing. */
     public static boolean reopenLobbyAfterLan;
-    /** v440: người chơi đang xem phòng chờ GIỮA TRẬN (nút command block ở góc trên phải); trận vẫn chạy, bảng chỉ xem + chat. */
+    /** v440: the player is viewing the lobby MID-MATCH (command block button top right); the match keeps running, the panel is view + chat only. */
     public static boolean lobbyPeek;
     public static long seed;
     public static int[] settings = new int[0];
     public static String[] names = new String[0];
     public static int[] civ = new int[0], color = new int[0], team = new int[0], tcs = new int[0];
     public static boolean[] taken = new boolean[0], ready = new boolean[0], online = new boolean[0];
-    /** Người chơi máy theo ô: -1 không, 0 Dễ, 1 Trung bình, 2 Khó. */
+    /** AI player per slot: -1 none, 0 Easy, 1 Medium, 2 Hard. */
     public static int[] ai = new int[0];
-    /** v690: điểm xuất phát map RoN (ô, x, z lặp lại) để bấm chọn trong thế giới. */
+    /** v690: RoN map starting points (slot, x, z repeated) for clicking in the world. */
     public static int[] starts = new int[0];
 
     public static boolean isAi(int i) { return i >= 0 && i < ai.length && ai[i] >= 0; }
@@ -41,14 +41,14 @@ public final class ClientMatch {
 
     public static boolean inLobby() { return known && state == 0; }
 
-    /** Mở phòng chờ ở chế độ xem giữa trận; đóng thì quay lại màn {@code back} (màn chỉ huy RTS). */
+    /** Open the lobby in mid-match view mode; closing returns to screen {@code back} (the RTS command screen). */
     public static void openLobbyPeek(net.minecraft.client.gui.screens.Screen back) {
         if (!known || inLobby()) return;
         lobbyPeek = true;
         Minecraft.getInstance().setScreen(new LobbyScreen(back));
     }
 
-    // v945: ảnh nền xem trước Custom map do server gửi (2 block / điểm ảnh), vẽ dưới các chunk thật
+    // v945: preview background image for Custom maps sent by the server (2 blocks / pixel), drawn under the real chunks
     private static int fillX0, fillZ0, fillSpan, fillPx;
     private static byte[] fill;
 
@@ -57,7 +57,7 @@ public final class ClientMatch {
         fillX0 = x0; fillZ0 = z0; fillSpan = span; fillPx = px; fill = rgb;
     }
 
-    /** RGB của ảnh nền tại toạ độ thế giới, hoặc -1 nếu không có / nằm ngoài. */
+    /** RGB of the background image at world coordinates, or -1 if none / outside. */
     public static int fillColor(int wx, int wz) {
         byte[] f = fill;
         if (f == null) return -1;
@@ -67,13 +67,13 @@ public final class ClientMatch {
         return ((f[o] & 255) << 16) | ((f[o + 1] & 255) << 8) | (f[o + 2] & 255);
     }
 
-    /** v943: phòng đang ở chế độ Sandbox (mở khoá mọi thứ). */
+    /** v943: the lobby is in Sandbox mode (everything unlocked). */
     public static boolean sandbox() { return known && setting(com.aoe2mod.game.MatchData.S_SANDBOX) != 0; }
 
     public static int setting(int id) { return id < settings.length ? settings[id] : 0; }
 
-    /** Sương mù chiến tranh: tắt được trong phòng chờ (ngoài map Arabia luôn bật). */
-    /** Hiệu ứng biên giới map có hiện không (cài đặt phòng chờ + tùy chọn client hideBorderEffect). */
+    /** Fog of war: can be turned off in the lobby (always on outside the Arabia map). */
+    /** Whether the map border effect shows (lobby setting + client option hideBorderEffect). */
     public static boolean borderEffectOn() {
         if (com.aoe2mod.ClientConfig.HIDE_BORDER_EFFECT.get()) return false;
         return !known || settings.length <= S_BORDER || settings[S_BORDER] != 0;
@@ -83,9 +83,9 @@ public final class ClientMatch {
 
     public static void apply(ModNetwork.SyncMatch m) {
         boolean wasLobby = inLobby();
-        boolean firstSync = !known;                                                        // v693: gói đồng bộ đầu tiên sau khi vào thế giới
-        if (m.state() == 0) lobbyPeek = false;                                              // ván mới / quay về phòng chờ thật: hết chế độ xem
-        if (generation >= 0 && m.generation() != generation) Minimap.resetExplored();     // /aoe2 newgame: quên bản đồ đã khám phá của ván trước
+        boolean firstSync = !known;                                                        // v693: the first sync packet after entering the world
+        if (m.state() == 0) lobbyPeek = false;                                              // new match / really back to the lobby: leave view mode
+        if (generation >= 0 && m.generation() != generation) Minimap.resetExplored();     // /aoe2 newgame: forget the map explored in the previous match
         known = true;
         state = m.state(); countdown = m.countdown(); host = m.host(); mySlot = m.mySlot();
         size = m.size(); players = m.players(); seed = m.seed(); settings = m.settings();
@@ -101,17 +101,17 @@ public final class ClientMatch {
             }
         } else {
             if (mc.screen instanceof LobbyScreen ls) {
-                if (lobbyPeek) ls.refresh();                                                    // v440: đang xem phòng chờ giữa trận: giữ nguyên, chỉ cập nhật số liệu
+                if (lobbyPeek) ls.refresh();                                                    // v440: viewing the lobby mid-match: keep as is, only update numbers
                 else mc.setScreen(null);
             }
-            if (wasLobby) RtsCamera.resetAuto();                                            // vừa bắt đầu: tự vào camera RTS như mọi khi
-            if (firstSync && state == 1 && mySlot >= 0) {                                   // v693: vào lại thế giới đang chơi (save cũ): tự vào camera RTS, không phải bấm G
+            if (wasLobby) RtsCamera.resetAuto();                                            // just started: enter the RTS camera as usual
+            if (firstSync && state == 1 && mySlot >= 0) {                                   // v693: re-entering a running world (old save): enter the RTS camera by itself, no G press
                 org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] rejoined a running match (slot {}): opening the RTS camera", Aoe2Mod.BUILD, mySlot);
                 com.aoe2mod.play.PlayStyle.client = com.aoe2mod.play.PlayStyle.RTS;
                 RtsCamera.resetAuto();
                 if (mc.player != null && mc.screen == null) mc.setScreen(new CommandScreen());
             }
-            // Đang trong ván: cách chơi lấy thẳng từ cài đặt phòng (không chờ gói SyncPlayStyle riêng, tránh lệch thứ tự gói lúc vào trận)
+            // In a match: take the play style straight from the lobby settings (don't wait for a separate SyncPlayStyle packet, avoiding packet order issues at match start)
             if (state == 1 && settings.length > S_STYLE) {
                 com.aoe2mod.play.PlayStyle want = com.aoe2mod.play.PlayStyle.RTS;
                 if (com.aoe2mod.play.PlayStyle.client != want) {
@@ -120,7 +120,7 @@ public final class ClientMatch {
                     RtsCamera.resetAuto();
                 }
             }
-            if (wasLobby && state == 1 && com.aoe2mod.play.PlayStyle.client == com.aoe2mod.play.PlayStyle.RTS && mc.player != null) {     // v287: vào camera RTS thẳng từ đây, không phụ thuộc vào vòng tick của RtsCamera
+            if (wasLobby && state == 1 && com.aoe2mod.play.PlayStyle.client == com.aoe2mod.play.PlayStyle.RTS && mc.player != null) {     // v287: enter the RTS camera straight from here, not depending on RtsCamera's tick loop
                 org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] match started: opening the RTS command screen directly (screen={})", Aoe2Mod.BUILD, mc.screen);
                 mc.setScreen(new CommandScreen());
             }
@@ -133,7 +133,7 @@ public final class ClientMatch {
         public static void onClientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
             if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
-            if (mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {      // v320: tắt bảng hướng dẫn "Find a tree / Punch it" của Minecraft
+            if (mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {      // v320: turn off Minecraft's "Find a tree / Punch it" tutorial
                 mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
                 mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
                 mc.options.save();
@@ -141,10 +141,10 @@ public final class ClientMatch {
             if (!reopenLobbyAfterLan) return;
             if (mc.screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return;
             reopenLobbyAfterLan = false;
-            if (mc.screen == null && inLobby()) mc.setScreen(new LobbyScreen());          // Open to LAN xong: quay lại phòng chờ
+            if (mc.screen == null && inLobby()) mc.setScreen(new LobbyScreen());          // after Open to LAN: back to the lobby
         }
 
-        /** v690 (như RoN): trong phòng chờ map RoN, bấm chuột vào cột sáng của một điểm xuất phát để ngồi vào ô đó. */
+        /** v690 (like RoN): in the RoN-map lobby, click a starting point's light beam to sit in that slot. */
         @SubscribeEvent
         public static void onClick(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
             Minecraft mc = Minecraft.getInstance();
@@ -156,11 +156,11 @@ public final class ClientMatch {
                 double px = starts[i + 1] + 0.5D - eye.x, pz = starts[i + 2] + 0.5D - eye.z;
                 double hl = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
                 if (hl < 1.0E-4D) continue;
-                double t = (px * dir.x + pz * dir.z) / hl;                      // khoảng cách dọc theo hướng nhìn trên mặt phẳng ngang
+                double t = (px * dir.x + pz * dir.z) / hl;                      // distance along the view direction on the horizontal plane
                 if (t <= 0.0D) continue;
-                double off = Math.abs(px * dir.z - pz * dir.x) / hl;           // lệch ngang khỏi tia
+                double off = Math.abs(px * dir.z - pz * dir.x) / hl;           // sideways offset from the ray
                 double dy = Math.abs(eye.y + dir.y / hl * t - eye.y);
-                double dist = off * (1.0D + t / 200.0D);                       // xa thì cho lệch nhiều hơn
+                double dist = off * (1.0D + t / 200.0D);                       // farther allows more offset
                 if (dist < bd && eye.y + dir.y / hl * t > -64.0D) { bd = dist; best = starts[i]; }
             }
             if (best < 0) return;

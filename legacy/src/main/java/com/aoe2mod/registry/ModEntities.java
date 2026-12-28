@@ -27,7 +27,7 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("javelin"));
 
-    /** v676: mũi tên lính / tháp có tầm đồng bộ lớn (camera RTS xa thân người chơi). */
+    /** v676: soldier / tower arrows have a long sync range (RTS camera far from the player body). */
     public static final RegistryObject<EntityType<com.aoe2mod.entity.UnitArrow>> UNIT_ARROW = ENTITIES.register("unit_arrow",
             () -> EntityType.Builder.<com.aoe2mod.entity.UnitArrow>of(com.aoe2mod.entity.UnitArrow::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(20).build("unit_arrow"));
@@ -50,7 +50,7 @@ public class ModEntities {
             () -> EntityType.Builder.<VillagerUnit>of(VillagerUnit::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(20)
-                    .updateInterval(2)                         // gửi vị trí dày hơn (mặc định 3): chạy mượt hơn khi nhìn từ camera RTS
+                    .updateInterval(2)                         // send position more often (default 3): smoother seen from the RTS camera
                     .build("villager"));
 
     public static final RegistryObject<EntityType<com.aoe2mod.entity.TradeCartEntity>> TRADE_CART = ENTITIES.register("trade_cart",
@@ -59,7 +59,7 @@ public class ModEntities {
                     .clientTrackingRange(20)
                     .build("trade_cart"));
 
-    /** Bia tập (test một mình): đứng im, không đánh trả, tính là Enemy của lính và tháp. */
+    /** Practice dummy (solo testing): stands still, doesn't fight back, counts as Enemy for soldiers and towers. */
     public static final RegistryObject<EntityType<com.aoe2mod.entity.DummyTarget>> DUMMY_TARGET = ENTITIES.register("dummy_target",
             () -> EntityType.Builder.<com.aoe2mod.entity.DummyTarget>of(com.aoe2mod.entity.DummyTarget::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.8F)
@@ -67,7 +67,7 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("dummy_target"));
 
-    /** Thú săn: wild_boar, deer, wild_elephant. */
+    /** Game: wild_boar, deer, wild_elephant. */
     public static final Map<GameKind, RegistryObject<EntityType<WildGameEntity>>> GAME = new EnumMap<>(GameKind.class);
 
     static {
@@ -81,7 +81,7 @@ public class ModEntities {
         }
     }
 
-    /** Mỗi loại lính một EntityType (cùng class AoeUnitEntity), tên đăng ký = UnitType.id. */
+    /** One EntityType per soldier type (same class AoeUnitEntity), registry name = UnitType.id. */
     public static final Map<UnitType, RegistryObject<EntityType<AoeUnitEntity>>> UNITS = new EnumMap<>(UnitType.class);
 
     static {
@@ -95,7 +95,7 @@ public class ModEntities {
         }
     }
 
-    /** v414: đơn vị có tag "ship" dùng lớp ShipUnit (đi trên nước), còn lại là AoeUnitEntity. */
+    /** v414: units tagged "ship" use ShipUnit (moving on water), the rest AoeUnitEntity. */
     private static EntityType.EntityFactory<AoeUnitEntity> factoryFor(UnitType unit) {
         return AoeUnitEntity::new;
     }

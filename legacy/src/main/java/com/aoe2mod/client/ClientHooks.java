@@ -2,7 +2,7 @@ package com.aoe2mod.client;
 
 import net.minecraft.client.Minecraft;
 
-/** Cầu nối từ gói tin sang màn hình client (tách riêng để server không nạp class Minecraft client). */
+/** Bridge from packets to client screens (separate so the server doesn't load Minecraft client classes). */
 public final class ClientHooks {
     private ClientHooks() {}
 
@@ -14,7 +14,7 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new UnitOrderScreen(entityId, unitId, command, stance, groupCount));
     }
 
-    /** Nhận trạng thái ngoại giao: làm mới bảng đang mở, hoặc mở bảng nếu server yêu cầu. */
+    /** Receive diplomacy state: refresh the open panel, or open it if the server asks. */
     public static void diplomacy(boolean open, boolean hasMarket, int tributeFee, java.util.List<com.aoe2mod.network.ModNetwork.DipRow> rows) {
         ClientDiplomacy.set(hasMarket, tributeFee, rows);
         Minecraft mc = Minecraft.getInstance();
@@ -26,14 +26,14 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new CivSelectScreen(current, color));
     }
 
-    /** Mở bảng huấn luyện, hoặc làm mới nếu đang mở đúng Town Center đó. */
+    /** Open the training panel, or refresh it if already open for that Town Center. */
     public static void openTrainMenu(net.minecraft.core.BlockPos pos, String kind, int progress, java.util.List<String> queue, boolean open,
                                      net.minecraft.core.BlockPos rally) {
         Minecraft mc = Minecraft.getInstance();
         if (RtsCamera.active && mc.screen instanceof CommandScreen cs) {
-            // camera RTS: bảng huấn luyện nằm ngay trên thanh dưới (không mở cửa sổ riêng)
+            // RTS camera: the training panel sits right on the bottom bar (no separate window)
             if (open) {
-                CommandScreen.clearSelection();                 // chọn công trình thì bỏ chọn lính (như RTS)
+                CommandScreen.clearSelection();                 // selecting a building deselects soldiers (like an RTS)
                 ClientBuilding.select(pos, kind, progress, queue, rally);
             } else if (pos.equals(ClientBuilding.pos)) {
                 ClientBuilding.update(progress, queue, rally);
@@ -45,7 +45,7 @@ public final class ClientHooks {
         if (mc.screen instanceof TrainScreen ts && ts.pos().equals(pos)) ts.update(progress, queue, rally);
         else if (open) {
             if (RtsCamera.active) {
-                CommandScreen.clearSelection();                 // chọn công trình thì bỏ chọn lính (như RTS)
+                CommandScreen.clearSelection();                 // selecting a building deselects soldiers (like an RTS)
                 RtsRally.select(pos, rally);
             }
             mc.setScreen(new TrainScreen(pos, kind, progress, queue, rally));

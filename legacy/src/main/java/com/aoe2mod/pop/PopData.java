@@ -21,36 +21,36 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Dân số (population) của từng người chơi, lưu cùng thế giới.
+ * Each player's population, saved with the world.
  * <ul>
- *   <li>Số đang có = tập UUID các đơn vị (lính + dân làng) của người đó. Dùng TẬP UUID thay vì quét thực thể để lính ở chunk chưa nạp
- *       vẫn được tính, và thêm/xóa hai lần không làm lệch (idempotent).</li>
- *   <li>Giới hạn = tổng chỗ ở của các công trình đã xây xong (Town Center, House...), ghi theo khóa vị trí nên công trình ở chunk chưa nạp
- *       vẫn được tính. Bị chặn bởi trần cứng trong config.</li>
+ *   <li>Current = the set of UUIDs of that player's units (soldiers + villagers). A UUID SET instead of scanning entities so soldiers in unloaded chunks
+ *       still count, and adding/removing twice doesn't skew (idempotent).</li>
+ *   <li>Limit = total housing of finished buildings (Town Center, House...), keyed by position so buildings in unloaded chunks
+ *       still count. Capped by the hard cap in config.</li>
  * </ul>
  */
 public class PopData extends SavedData {
     private static final String NAME = "aoe2_pop";
 
     private final Map<UUID, Set<UUID>> units = new HashMap<>();
-    /** v539: chỗ ở của từng đơn vị khác 1 (như Food của Warcraft 3), xem UnitPop. */
+    /** v539: unit housing other than 1 (like Warcraft 3 Food), see UnitPop. */
     private final Map<UUID, Integer> weights = new HashMap<>();
     private final Map<UUID, Map<String, Integer>> housing = new HashMap<>();
-    /** Lệnh cheat /aoe2 cheat pop: ép giới hạn dân số của người chơi (bỏ qua chỗ ở và trần config). */
+    /** Cheat /aoe2 cheat pop: force the player's population limit (ignoring housing and config cap). */
     private final Map<UUID, Integer> capOverride = new HashMap<>();
-    /** Giới hạn dân số của ván (phòng chờ đặt), 0 = không giới hạn thêm. */
+    /** The match population limit (set in the lobby), 0 = no extra limit. */
     private int matchCap;
 
     public static PopData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(PopData::load, PopData::new, NAME);
     }
 
-    /** Cơ chế dân số có áp dụng ở thế giới này không (config bật + cách chơi RTS). */
+    /** Whether population applies in this world (config on + RTS style). */
     public static boolean enabled(Level level) {
         return ModConfig.POP_LIMIT.get() && PlayStyleData.current(level) == PlayStyle.RTS;
     }
 
-    // ------------------------------------------------------------------ truy vấn
+    // ------------------------------------------------------------------ queries
     public int count(UUID owner) {
         Set<UUID> s = units.get(owner);
         if (s == null) return 0;
@@ -59,14 +59,14 @@ public class PopData extends SavedData {
         return n;
     }
 
-    /** Ghi số chỗ ở đơn vị `unit` chiếm (1 thì không cần ghi). */
+    /** Record the housing unit `unit` takes (1 needn't be recorded). */
     public static void setWeight(MinecraftServer server, UUID unit, int w) {
         PopData d = get(server);
         Integer old = w == 1 ? d.weights.remove(unit) : d.weights.put(unit, w);
         if (old == null ? w != 1 : old != w) d.setDirty();
     }
 
-    /** Tổng chỗ ở từ công trình (chưa áp trần). */
+    /** Total housing from buildings (uncapped). */
     public int rawCap(UUID owner) {
         Map<String, Integer> m = housing.get(owner);
         if (m == null) return 0;
@@ -75,7 +75,7 @@ public class PopData extends SavedData {
         return sum;
     }
 
-    /** Tent Expansion (Nomad): +10 chỗ ở dân số (tính khi chủ đang online). */
+    /** Tent Expansion (Nomad): +10 population housing (counted while the owner is online). */
     private static final int TENT_POP = 10;
 
     private static int civBonus(UUID owner) {
@@ -85,7 +85,7 @@ public class PopData extends SavedData {
         return td.has(owner, "tent_expansion") || td.has(owner, "bone_housing") || td.has(owner, "nether_housing") ? TENT_POP : 0;   // Nomad: Tent Expansion; The Horde: Bone Housing
     }
 
-    /** Giới hạn dân số thật sự (đã áp trần cứng trong config). */
+    /** The real population limit (with the config hard cap). */
     public int cap(UUID owner) {
         Integer o = capOverride.get(owner);
         if (o != null) return o;
@@ -99,38 +99,38 @@ public class PopData extends SavedData {
         d.setDirty();
     }
 
-    /** Cheat: đặt giới hạn dân số cố định (n <= 0 thì bỏ, trở về tính theo nhà). */
+    /** Cheat: set a fixed population limit (n <= 0 removes it, back to house-based). */
     public static void setCapOverride(MinecraftServer server, UUID owner, int n) {
         PopData d = get(server);
         if (n <= 0) d.capOverride.remove(owner); else d.capOverride.put(owner, n);
         d.setDirty();
     }
 
-    /** Đã chạm giới hạn: không huấn luyện thêm được. Người chơi Creative không bị chặn. */
+    /** At the limit: can't train more. Creative players aren't blocked. */
     public static boolean capped(ServerPlayer owner) {
         if (com.aoe2mod.play.PlayStyleData.freeBuild(owner) || !enabled(owner.level())) return false;
         PopData d = get(owner.server);
         return d.count(owner.getUUID()) >= d.cap(owner.getUUID());
     }
 
-    /** Như capped(ServerPlayer) nhưng theo UUID (người chơi máy). */
+    /** Like capped(ServerPlayer) but by UUID (AI players). */
     public static boolean capped(MinecraftServer server, UUID owner) { return capped(server, owner, 1); }
 
-    /** Thêm một đơn vị chiếm `need` chỗ có vượt trần không (người chơi máy). */
+    /** Would adding a unit taking `need` housing exceed the cap (AI player). */
     public static boolean capped(MinecraftServer server, UUID owner, int need) {
         if (!enabled(server.overworld())) return false;
         PopData d = get(server);
         return d.count(owner) + need > d.cap(owner);
     }
 
-    /** Người chơi: thêm đơn vị chiếm `need` chỗ có vượt trần không. Creative không bị chặn. */
+    /** Player: would adding a unit taking `need` exceed the cap? Creative not blocked. */
     public static boolean capped(ServerPlayer owner, int need) {
         if (com.aoe2mod.play.PlayStyleData.freeBuild(owner) || !enabled(owner.level())) return false;
         PopData d = get(owner.server);
         return d.count(owner.getUUID()) + need > d.cap(owner.getUUID());
     }
 
-    // ------------------------------------------------------------------ đơn vị
+    // ------------------------------------------------------------------ units
     public static void track(MinecraftServer server, UUID owner, UUID unit) {
         PopData d = get(server);
         if (d.units.computeIfAbsent(owner, k -> new HashSet<>()).add(unit)) d.setDirty();
@@ -142,13 +142,13 @@ public class PopData extends SavedData {
         if (s != null && s.remove(unit)) d.setDirty();
     }
 
-    /** Đơn vị đổi chủ (hoặc mất chủ): chuyển khỏi tập cũ sang tập mới. */
+    /** Unit changes owner (or loses it): move from the old set to the new. */
     public static void retarget(MinecraftServer server, UUID oldOwner, UUID newOwner, UUID unit) {
         if (oldOwner != null && !oldOwner.equals(newOwner)) untrack(server, oldOwner, unit);
         if (newOwner != null) track(server, newOwner, unit);
     }
 
-    /** Dựng lại tập đơn vị của mọi người chơi từ các thực thể đang nạp (lệnh /aoe2 pop recount). Trả về số đơn vị tìm thấy. */
+    /** Rebuild every player's unit sets from loaded entities (/aoe2 pop recount). Returns units found. */
     public static int recount(MinecraftServer server) {
         PopData d = get(server);
         d.units.clear();
@@ -171,14 +171,14 @@ public class PopData extends SavedData {
         return n;
     }
 
-    // ------------------------------------------------------------------ chỗ ở của công trình
+    // ------------------------------------------------------------------ building housing
     private static String key(Level level, BlockPos pos) { return level.dimension().location() + "|" + pos.asLong(); }
 
-    /** Ghi (hoặc cập nhật) chỗ ở mà công trình lõi tại `pos` cho `owner`; amount <= 0 thì xóa. */
+    /** Record (or update) the housing the core building at `pos` gives `owner`; amount <= 0 removes. */
     public static void setHousing(ServerLevel level, UUID owner, BlockPos pos, int amount) {
         PopData d = get(level.getServer());
         String k = key(level, pos);
-        // công trình đổi chủ: xóa khỏi mọi chủ khác
+        // building changed owner: remove from all other owners
         for (Map.Entry<UUID, Map<String, Integer>> e : d.housing.entrySet()) {
             if (!e.getKey().equals(owner) && e.getValue().remove(k) != null) d.setDirty();
             if (!e.getKey().equals(owner) && e.getValue().remove("bonus|" + k) != null) d.setDirty();
@@ -191,7 +191,7 @@ public class PopData extends SavedData {
         }
     }
 
-    /** Chỗ ở thêm do bonus nền văn minh (Chinese: Town Center +15) ở khóa riêng; amount <= 0 thì xóa. Chỉ gọi khi chủ online (biết civ). */
+    /** Extra housing from civ bonuses (Chinese: Town Center +15) in its own key; amount <= 0 removes. Only call while the owner is online (civ known). */
     public static void setBonusHousing(ServerLevel level, UUID owner, BlockPos pos, int amount) {
         PopData d = get(level.getServer());
         String k = "bonus|" + key(level, pos);
@@ -203,7 +203,7 @@ public class PopData extends SavedData {
         }
     }
 
-    /** Nomads: chuyển chỗ ở của nhà tại `pos` sang một khóa riêng, không bị xóa khi nhà mất. */
+    /** Nomads: move the housing of the house at `pos` to a separate key, not removed when the house is lost. */
     public static void keepAsNomad(ServerLevel level, UUID owner, BlockPos pos) {
         PopData d = get(level.getServer());
         String k = key(level, pos);
@@ -217,7 +217,7 @@ public class PopData extends SavedData {
         d.setDirty();
     }
 
-    /** Công trình tại `pos` bị phá / hủy: bỏ chỗ ở của nó (lính đang có vẫn còn, chỉ không huấn luyện thêm được). */
+    /** Building at `pos` destroyed / cancelled: drop its housing (existing soldiers remain, you just can't train more). */
     public static void removeHousing(ServerLevel level, BlockPos pos) {
         PopData d = get(level.getServer());
         String k = key(level, pos);
@@ -227,7 +227,7 @@ public class PopData extends SavedData {
         }
     }
 
-    // ------------------------------------------------------------------ lưu trữ
+    // ------------------------------------------------------------------ storage
     private static PopData load(CompoundTag tag) {
         PopData d = new PopData();
         for (Tag t : tag.getList("Units", Tag.TAG_COMPOUND)) {

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""v763: chuyển 4 cấu trúc của Reign of Nether (GPL-3.0, SoLegendary) sang mẫu công trình Nether của mod:
+"""v763: convert 4 Reign of Nether (GPL-3.0, SoLegendary) structures into the mod's Nether building templates:
 fortress, hoglin_stables -> hoglin_stable, portal_basic, portal_military.
 
-Dùng:  python3 tools/import_ron_nether.py <thư mục chứa fortress.nbt, hoglin_stables.nbt, portal_basic.nbt, portal_military.nbt> [--dry]
-(Các file .nbt nằm trong repo RoN, src/main/resources/data/reignofnether/structures/.)
+Use:  python3 tools/import_ron_nether.py <folder with fortress.nbt, hoglin_stables.nbt, portal_basic.nbt, portal_military.nbt> [--dry]
+(The .nbt files are in the RoN repo, src/main/resources/data/reignofnether/structures/.)
 
-- Khối giữ nguyên trạng thái (RoN đã là 1.20.1). Tầng y=0 của RoN là sàn công trình, nên không thêm tầng nền y=-1.
-- Ô lõi (w/2, 0, d/2) bị bỏ để mod đặt khối lõi.
-- Cổng: khung 8x7x7 của mod giữ nguyên (cơ chế biến đổi Portal dùng chung khung), nên cổng 8x6x5 của RoN được đặt giữa khung (lệch +1 theo z);
-  ô trống bên trong khung obsidian được lấp 6 khối kính tím (BuildingTemplate đổi kính tím thành cổng sáng như các cổng cũ).
+- Blocks keep their states (RoN is already 1.20.1). RoN's y=0 layer is the building floor, so no extra y=-1 foundation layer.
+- The core cell (w/2, 0, d/2) is removed so the mod places the core block.
+- Portal: the mod's 8x7x7 frame is kept (Portal conversion shares the frame), so RoN's 8x6x5 portal is centred in it (+1 in z);
+  empty cells inside the obsidian frame are filled with 6 purple glass (BuildingTemplate turns purple glass into glowing portals like the old ones).
 """
 import json, os, sys
 import nbtlib
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "data", "aoe2", "buildings")
-JOBS = [  # (file RoN, tên mod, khung cố định hoặc None)
+JOBS = [  # (RoN file, mod name, fixed frame or None)
     ("fortress", "fortress", None),
     ("hoglin_stables", "hoglin_stable", None),
     ("portal_basic", "portal_basic", (8, 7, 7)),
@@ -45,7 +45,7 @@ def convert(path, fixed):
         ox, oz = (FW - W) // 2, (FL - L) // 2
         blocks = [[x + ox, y, z + oz, s] for x, y, z, s in blocks]
         W, L = FW, FL
-        # lấp ô trống giữa khung obsidian bằng kính tím (cổng sáng)
+        # fill the gap inside the obsidian frame with purple glass (glowing portal)
         occ = {(x, y, z) for x, y, z, _ in blocks}
         zs = {z for x, y, z, s in blocks if "obsidian" in s and y >= 2}
         assert len(zs) == 1, zs

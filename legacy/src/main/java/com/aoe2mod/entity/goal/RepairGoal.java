@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
-/** v684 (như RoN BuildRepairGoal): dân đi tới sát công trình hư của mình rồi dựng lại từng khối đã mất, hồi máu dần. Miễn phí. */
+/** v684 (like RoN BuildRepairGoal): villagers walk up to their damaged building and rebuild lost blocks one by one, restoring health. Free. */
 public class RepairGoal extends Goal {
     private final VillagerUnit villager;
     private int repath, swing, work;
@@ -55,7 +55,7 @@ public class RepairGoal extends Goal {
         }
         villager.getNavigation().stop();
         villager.setBuildingNow(true);
-        if (++work % 12 == 0) {                                          // mỗi ~0,6 giây dựng lại một khối
+        if (++work % 12 == 0) {                                          // rebuild a block every ~0.6 s
             BuildingHealth.repairStep(level, be);
             villager.swing(InteractionHand.MAIN_HAND);
             level.playSound(null, villager.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.4F, 1.1F + villager.getRandom().nextFloat() * 0.3F);

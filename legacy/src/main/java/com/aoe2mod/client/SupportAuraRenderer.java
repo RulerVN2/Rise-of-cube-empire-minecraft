@@ -15,8 +15,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Vòng tầm ảnh hưởng quanh đơn vị hỗ trợ của mình (Taiko Drummer, Oriflamme Bearer, Carnyx Player, Smoke Bomber):
- * vẽ trong camera RTS, mờ khi không chọn, sáng khi đang chọn.
+ * Influence rings around own support units (Taiko Drummer, Oriflamme Bearer, Carnyx Player, Smoke Bomber):
+ * drawn in the RTS camera, faint unselected, bright when selected.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class SupportAuraRenderer {

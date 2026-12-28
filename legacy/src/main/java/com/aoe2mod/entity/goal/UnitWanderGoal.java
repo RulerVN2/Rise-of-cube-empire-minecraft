@@ -4,7 +4,7 @@ import com.aoe2mod.entity.AoeUnitEntity;
 import com.aoe2mod.unit.UnitCommand;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 
-/** Đi dạo ngẫu nhiên, chỉ khi lệnh là WANDER. */
+/** Random wandering, only on WANDER. */
 public class UnitWanderGoal extends WaterAvoidingRandomStrollGoal {
     private final AoeUnitEntity unit;
 

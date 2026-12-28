@@ -21,13 +21,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * v575: lớp giáp cho đơn vị đã có bản vẽ Villager / Illager (khung vanilla). Dựng theo VillagerUnitArmorLayer của
- * Reign of Nether (GPL-3.0, solegendary): model giáp chuẩn (trong 0,5 / ngoài 1,0) lấy tư thế từ model lính bằng copyPropertiesTo.
- * Chỉ vẽ cho bộ giáp trong ARMORS (texture Immersive Armors, xem CREDITS.md); các bộ cũ vẫn bị bỏ vì bản vẽ mới đã gồm trang phục.
+ * v575: armour layer for units with Villager / Illager art (vanilla frame). Built after VillagerUnitArmorLayer of
+ * Reign of Nether (GPL-3.0, solegendary): standard armour model (inner 0.5 / outer 1.0) takes its pose from the soldier model via copyPropertiesTo.
+ * Only drawn for the armour sets in ARMORS (Immersive Armors textures, see CREDITS.md); old sets still dropped as the new art includes clothing.
  */
 public class UnitArmorLayer extends RenderLayer<AoeUnitEntity, AoeUnitModel> {
-    /** Tên vật liệu giáp (aoe2:<tên>) được vẽ trên khung mới. */
-    public static final Set<String> ARMORS = Set.of("man_at_arms", "knight");   // man_at_arms = giáp của Swordman (Human); knight = Knight (Human)
+    /** Armour material names (aoe2:<name>) drawn on the new frame. */
+    public static final Set<String> ARMORS = Set.of("man_at_arms", "knight");   // man_at_arms = Swordman armour (Human); knight = Knight (Human)
 
     private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
     private final HumanoidArmorModel<AoeUnitEntity> inner, outer;

@@ -9,7 +9,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** v447: tên người chơi trong chat (và mọi chỗ dùng tên hiển thị) mang đúng màu người chơi (màu RGB của PlayerColor, không bị gò vào 16 màu chat). */
+/** v447: player names in chat (and wherever display names are used) carry the exact player colour (PlayerColor RGB, not squeezed into 16 chat colours). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class ChatNameEvents {
     private ChatNameEvents() {}

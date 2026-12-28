@@ -8,8 +8,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /**
- * v603: khung Wolf vanilla cho đơn vị Wolf của Human. WolfModel vanilla bắt buộc thực thể là Wolf nên ở đây dựng lại từ chính
- * ModelPart đã nướng của ModelLayers.WOLF và chỉ lo chân chạy, đầu xoay, đuôi cố định. Thiếu bộ phận nào thì bỏ qua, không làm sập game.
+ * v603: vanilla Wolf frame for the Human Wolf unit. Vanilla WolfModel requires a Wolf entity so it is rebuilt from the
+ * baked ModelPart of ModelLayers.WOLF and only handles running legs, head turning, fixed tail. Missing parts are skipped, no crash.
  */
 public class WolfUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root;

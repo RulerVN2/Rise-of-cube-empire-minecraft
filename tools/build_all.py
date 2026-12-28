@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy mọi generator theo đúng thứ tự. Mod chỉ phát hành tiếng Anh: bản tiếng Việt được cất ở tools/lang_vi/ (không đóng vào mod)."""
+"""Run every generator in the right order. The mod ships English only: the Vietnamese version is kept in tools/lang_vi/ (not packed into the mod)."""
 import os, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 for s in ("gen_data.py", "gen_units.py", "gen_civs.py", "gen_economy.py", "gen_unit_icons.py", "gen_siege_art.py", "gen_tech_icons.py", "gen_trade_cart.py", "gen_worldgen.py", "gen_game.py", "gen_maps.py", "gen_buildings.py", "gen_textures.py", "gen_hd.py", "gen_field.py", "gen_cmd_icons.py", "gen_building_icons.py", "gen_effect_icons.py", "gen_heavy_xbow.py", "gen_naval_art.py", "apply_overrides.py"):

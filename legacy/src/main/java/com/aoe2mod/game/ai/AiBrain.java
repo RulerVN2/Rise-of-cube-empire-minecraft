@@ -51,20 +51,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Bộ não một người chơi máy (trận đấu thường, không phải kịch bản). Mỗi {@link AiLevel#thinkTicks()} tick:
- *  1. kinh tế: chia dân rảnh theo loại tài nguyên đang thiếu (săn / bụi quả / ruộng, gỗ, vàng, đá), cử thợ xây công trường;
- *  2. dân số: huấn luyện dân tới mức mục tiêu, xây nhà khi gần chạm trần;
- *  3. xây dựng theo thứ tự (trại gỗ / mỏ / Mill, nhà lính, nhà công nghệ...), đặt cách công trình khác ít nhất 2 ô để chừa lối đi;
- *  4. nghiên cứu: lên đời khi đủ dân + đủ công trình, công nghệ kinh tế / quân sự;
- *  5. quân sự: huấn luyện quân hỗn hợp, phòng thủ khi địch tới gần nhà, tấn công theo đợt (đi theo đội hình, không dồn một điểm).
- * Mọi việc dùng đúng luật của người chơi (giá, đời, công trình yêu cầu, civ) qua OwnedBlockEntity.enqueueFor / BuildingPlacement.check.
+ * The brain of one AI player (normal match, not scenario). Every {@link AiLevel#thinkTicks()} ticks:
+ *  1. economy: split idle villagers by the short resource (hunting / berries / farms, wood, gold, stone), send builders to sites;
+ *  2. population: train villagers to the target, build houses near the cap;
+ *  3. build in order (lumber / mining camp / Mill, military, tech buildings...), at least 2 cells from other buildings to leave paths;
+ *  4. research: age up when enough villagers + buildings, economy / military techs;
+ *  5. military: train a mixed army, defend when the enemy nears home, attack in waves (in formation, not all to one point).
+ * Everything follows the player's rules (price, age, required buildings, civ) via OwnedBlockEntity.enqueueFor / BuildingPlacement.check.
  */
 public final class AiBrain {
     private static final Map<UUID, AiBrain> BRAINS = new HashMap<>();
 
     public static void forget(UUID id) { BRAINS.remove(id); LIMITS.remove(id); }
 
-    /** Vùng được phép hoạt động (GameTest: giữ AI trong sân thử, không lấn sang sân khác). Không đặt = không giới hạn. */
+    /** Allowed operating area (GameTest: keeps the AI in its test yard, not invading others). Unset = no limit. */
     private static final Map<UUID, AABB> LIMITS = new HashMap<>();
 
     public static void limit(UUID id, AABB box) { LIMITS.put(id, box); }
@@ -84,7 +84,7 @@ public final class AiBrain {
     @Nullable
     public static AiBrain get(UUID id) { return BRAINS.get(id); }
 
-    /** Gọi mỗi tick server: AI nào tới lượt thì nghĩ một lần (lệch pha theo ô để không dồn cùng tick). */
+    /** Called every server tick: an AI whose turn it is thinks once (phase-shifted by slot so they don't bunch in one tick). */
     public static void tickAll(MinecraftServer server) {
         AiPlayers ap = AiPlayers.get(server);
         if (ap.all().isEmpty()) return;
@@ -101,7 +101,7 @@ public final class AiBrain {
         }
     }
 
-    // ------------------------------------------------------------------ trạng thái
+    // ------------------------------------------------------------------ state
     public final UUID id;
     private final AiPlayers.Entry entry;
     AiLevel level;
@@ -114,7 +114,7 @@ public final class AiBrain {
     private int wave;
     private long lastResearch = -100000L, lastRebalance;
     private final Map<String, Long> placeFail = new HashMap<>();
-    /** Nhật ký ngắn cho test / gỡ lỗi: việc gần nhất đã làm. */
+    /** Short log for tests / debugging: the latest thing done. */
     public final List<String> log = new ArrayList<>();
     public int thinks;
 
@@ -130,7 +130,7 @@ public final class AiBrain {
         if (log.size() > 60) log.remove(0);
     }
 
-    // ------------------------------------------------------------------ vòng nghĩ
+    // ------------------------------------------------------------------ think loop
     void think(MinecraftServer server) {
         ServerLevel lv = server.overworld();
         if (DefeatData.isDefeated(server, id)) return;
@@ -149,13 +149,13 @@ public final class AiBrain {
         List<VillagerUnit> vils = lv.getEntitiesOfClass(VillagerUnit.class, area, v -> v.isAlive() && id.equals(v.getOwnerUUID().orElse(null)));
         List<AoeUnitEntity> all = lv.getEntitiesOfClass(AoeUnitEntity.class, area, u -> u.isAlive() && id.equals(u.getOwnerUUID().orElse(null)));
         List<AoeUnitEntity> army = new ArrayList<>(), witches = new ArrayList<>();
-        for (AoeUnitEntity u : all) { army.add(u); if (u.getUnit().tags.contains("witch")) witches.add(u); }     // v590: Witch là quân chiến đấu (ném bình), chỉ đếm riêng để luyện
+        for (AoeUnitEntity u : all) { army.add(u); if (u.getUnit().tags.contains("witch")) witches.add(u); }     // v590: Witches are fighting troops (potion throwers), counted separately only for training
         List<ConstructionSiteBlockEntity> sites = new ArrayList<>();
         for (ConstructionSiteBlockEntity s : AreaRegistry.activeSites(lv)) if (id.equals(s.getOwner())) sites.add(s);
         Map<String, Integer> have = AreaRegistry.countByOwner(lv, id);
         int age = PlayerTechData.get(server).age(id);
 
-        if (thinks % 20 == 2) {                                               // gỡ lỗi: tình trạng công trường + dân
+        if (thinks % 20 == 2) {                                               // debug: site and villager status
             StringBuilder sb = new StringBuilder("sites:");
             for (ConstructionSiteBlockEntity cs : sites) sb.append(" [").append(cs.debug()).append("]");
             sb.append(" vils:");
@@ -173,7 +173,7 @@ public final class AiBrain {
         military(server, lv, civ, age, mine, army, secs, vils.size());
     }
 
-    // ------------------------------------------------------------------ dân làng
+    // ------------------------------------------------------------------ villagers
     private void assignBuilders(ServerLevel lv, List<VillagerUnit> vils, List<ConstructionSiteBlockEntity> sites) {
         for (ConstructionSiteBlockEntity s : sites) {
             BlockPos p = s.getBlockPos();
@@ -186,7 +186,7 @@ public final class AiBrain {
                 for (VillagerUnit v : vils) {
                     if (v.getBuildSite() != null || v.getFarmOrder() != null) continue;
                     double d = v.blockPosition().distSqr(p);
-                    if (v.getProfession() == Profession.FARMER && v.hasFarm()) d += 4000.0D;     // ít lấy người đang làm ruộng
+                    if (v.getProfession() == Profession.FARMER && v.hasFarm()) d += 4000.0D;     // rarely take farmers
                     if (d < bd) { bd = d; best = v; }
                 }
                 if (best == null) break;
@@ -201,10 +201,10 @@ public final class AiBrain {
 
     private static final ResourceType[] RES = {ResourceType.FOOD, ResourceType.WOOD, ResourceType.GOLD, ResourceType.STONE};
 
-    /** Tỉ trọng mong muốn theo giai đoạn: đầu ván nặng thức ăn + gỗ, về sau thêm vàng. Không dùng đá (AI không xây tháp / tường). */
+    /** Desired weights by phase: early heavy food + wood, later more gold. No stone (the AI builds no towers / walls). */
     private int[] wantedJobs(MinecraftServer server, int villagers) {
         int age = PlayerTechData.get(server).age(id);
-        if (age == 0 && villagers < 8) return new int[]{0, 40, 60, 0};        // v539: giá kiểu Warcraft 3, vàng là chính (dân 50 vàng)
+        if (age == 0 && villagers < 8) return new int[]{0, 40, 60, 0};        // v539: Warcraft 3 style prices, gold is primary (villager 50 gold)
         if (age == 0) return new int[]{0, 42, 58, 0};
         if (age == 1) return new int[]{0, 38, 62, 0};
         return new int[]{0, 35, 65, 0};
@@ -214,7 +214,7 @@ public final class AiBrain {
         List<VillagerUnit> workers = new ArrayList<>();
         for (VillagerUnit v : vils) if (v.getBuildSite() == null && v.getFarmOrder() == null) workers.add(v);
         if (workers.isEmpty()) return;
-        int[] jobs = "horde".equals(entry.civ) ? new int[]{0, 60, 40, 0} : wantedJobs(server, vils.size());   // v590: Horde: Zombie Worker chặt gỗ và đào vàng
+        int[] jobs = "horde".equals(entry.civ) ? new int[]{0, 60, 40, 0} : wantedJobs(server, vils.size());   // v590: Horde: Zombie Workers chop wood and mine gold
         Map<ResourceType, Integer> have = new EnumMap<>(ResourceType.class);
         List<VillagerUnit> idle = new ArrayList<>();
         for (VillagerUnit v : workers) {
@@ -222,7 +222,7 @@ public final class AiBrain {
             if (p == Profession.IDLE || p.resource == null || (v.getWorkSite() == null && !(p == Profession.FARMER && v.hasFarm()))) idle.add(v);
             else have.merge(p.resource, 1, Integer::sum);
         }
-        // dư thừa lớn một loại (>= 600) trong khi loại khác cạn: chuyển bớt 1 người mỗi 15 giây
+        // big surplus of one (>= 600) while another is empty: move 1 worker every 15 s
         if (now - lastRebalance > 300L && idle.isEmpty()) {
             lastRebalance = now;
             int rich = -1, poor = -1;
@@ -264,7 +264,7 @@ public final class AiBrain {
         }
     }
 
-    /** Giao việc lấy `t` cho dân v; true nếu đã giao. */
+    /** Assign villager v a job gathering `t`; true if assigned. */
     private boolean giveWork(MinecraftServer server, ServerLevel lv, VillagerUnit v, ResourceType t) {
         BlockPos drop = AreaRegistry.nearestDrop(lv, v.blockPosition(), id, t, 160.0D);
         if (drop == null) drop = home;
@@ -304,7 +304,7 @@ public final class AiBrain {
         for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(from).inflate(r, 12.0D, r),
                 x -> x.isAlive() && !(x instanceof Player) && GatherRates.forKill(x.getType()) != null)) {
             UUID owner = e.getPersistentData().hasUUID(com.aoe2mod.event.LivestockEvents.OWNER_TAG) ? e.getPersistentData().getUUID(com.aoe2mod.event.LivestockEvents.OWNER_TAG) : null;
-            if (owner != null && !owner.equals(id)) continue;                         // cừu của người khác
+            if (owner != null && !owner.equals(id)) continue;                         // someone else's sheep
             if (!inside(e.blockPosition())) continue;
             double d = e.distanceToSqr(from.getX() + 0.5D, from.getY(), from.getZ() + 0.5D);
             if (d < bd) { bd = d; best = e; }
@@ -315,7 +315,7 @@ public final class AiBrain {
     private final Map<ResourceType, BlockPos> farCache = new EnumMap<>(ResourceType.class);
     private final Map<ResourceType, Long> farAt = new EnumMap<>(ResourceType.class);
 
-    /** Mỏ / rừng gần nhà trong bán kính ~56 (quét thưa, nhớ 60 giây). */
+    /** Deposits / forests near home within radius ~56 (sparse scan, remembered 60 s). */
     @Nullable
     private BlockPos farDeposit(ServerLevel lv, ResourceType t) {
         long now = lv.getGameTime();
@@ -350,7 +350,7 @@ public final class AiBrain {
         if (tc.enqueueFor(server, id, "villager") == null) note("train villager");
     }
 
-    // ------------------------------------------------------------------ nhà / công trình
+    // ------------------------------------------------------------------ houses / buildings
     private void houses(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, List<VillagerUnit> vils, List<AoeUnitEntity> army,
                         List<ConstructionSiteBlockEntity> sites, List<OwnedBlockEntity> mine) {
         if (!PopData.enabled(lv)) return;
@@ -358,7 +358,7 @@ public final class AiBrain {
         int queued = 0;
         for (OwnedBlockEntity be : mine) for (String q : be.getQueue()) if (!QueueItems.isTech(q)) queued += com.aoe2mod.unit.UnitPop.of(q);
         int cap = pd.cap(id), used = pd.count(id) + queued;
-        Building house = houseFor(civ);                                          // v670: nhà theo phe (Nether trước đây xây House của người -> mẫu nhà cũ nhất của mod)
+        Building house = houseFor(civ);                                          // v670: houses per faction (Nether used to build the human House -> the mod's oldest house model)
         if (house == null) return;
         int building = 0;
         for (ConstructionSiteBlockEntity s : sites) if (s.building() == house) building++;
@@ -367,7 +367,7 @@ public final class AiBrain {
         place(server, lv, civ, house, home, 9, 30);
     }
 
-    /** Công trình tăng dân của phe: House, hoặc Basic Portal với Nether. */
+    /** The faction's population building: House, or Basic Portal for Nether. */
     @Nullable
     public static Building houseFor(@Nullable Civ civ) {
         if (civ == null || civ.has(Building.HOUSE.id)) return Building.HOUSE;
@@ -376,14 +376,14 @@ public final class AiBrain {
         return null;
     }
 
-    /** Thứ tự xây chung; công trình civ không có / chưa đủ đời / thiếu nhà yêu cầu thì bỏ qua lượt này. */
+    /** Shared build order; buildings the civ lacks / not yet available / missing a required building are skipped this turn. */
     private void buildOrder(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, int age, Map<String, Integer> have,
                             List<ConstructionSiteBlockEntity> sites, List<VillagerUnit> vils, List<OwnedBlockEntity> mine, long secs) {
-        if (sites.size() >= (level == AiLevel.HARD ? 3 : 2)) return;           // đang xây đủ rồi
+        if (sites.size() >= (level == AiLevel.HARD ? 3 : 2)) return;           // enough already under construction
         record Step(Building b, int count, int minVillagers) {}
         List<Step> order = new ArrayList<>();
         order.add(new Step(Building.LUMBER_CAMP, 1, 4));
-        order.add(new Step(Building.WITCH_HUT, 1, 4));                         // The Horde: vàng do Witch hút
+        order.add(new Step(Building.WITCH_HUT, 1, 4));                         // The Horde: gold drained by Witches
         order.add(new Step(Building.MINING_CAMP, 1, 9));
         order.add(new Step(Building.BARRACKS, 1, 10));
         order.add(new Step(Building.LUMBER_CAMP, 2, 14));
@@ -395,19 +395,19 @@ public final class AiBrain {
         order.add(new Step(Building.SIEGE_WORKSHOP, level.maxSiege() > 0 ? 1 : 0, 20));
         order.add(new Step(Building.UNIVERSITY, level == AiLevel.EASY ? 0 : 1, 22));
         order.add(new Step(Building.STABLE, level == AiLevel.HARD ? 2 : 1, 26));
-        order.add(new Step(Building.KEEP, level == AiLevel.EASY ? 0 : 1, 28));      // v938: Keep mở lính tier 3 (Cavalry, Cannon, Zombie Brute...)
-        // v671: phe Nether (lọc theo civ.has nên phe khác bỏ qua): Storehouse cạnh gỗ rồi cạnh vàng, Military Portal (xây Basic Portal rồi biến đổi),
-        // công trình mở khoá đơn vị (Hoglin Stable, Flame Spire, Fortress), Nether House (nghiên cứu dân), Dark Tower phòng thủ.
+        order.add(new Step(Building.KEEP, level == AiLevel.EASY ? 0 : 1, 28));      // v938: Keep unlocks tier 3 troops (Cavalry, Cannon, Zombie Brute...)
+        // v671: Nether faction (filtered by civ.has so others skip): Storehouse by wood then by gold, Military Portal (build a Basic Portal then convert),
+        // unit unlock buildings (Hoglin Stable, Flame Spire, Fortress), Nether House (population research), Dark Tower defence.
         order.add(new Step(Building.PORTAL, 1, 4));
         order.add(new Step(Building.PORTAL, 2, 8));
         order.add(new Step(Building.PORTAL_MILITARY, 1, 9));
         order.add(new Step(Building.HOGLIN_STABLE, 1, 14));
         order.add(new Step(Building.FLAME_SPIRE, 1, 16));
-        order.add(new Step(Building.BASTION, 1, 17));                                  // v940: Bastion mở Marksman và Marauder
+        order.add(new Step(Building.BASTION, 1, 17));                                  // v940: Bastion unlocks Marksman and Marauder
         order.add(new Step(Building.NETHER_HOUSE, level == AiLevel.EASY ? 0 : 1, 16));
         order.add(new Step(Building.PORTAL_MILITARY, level.barracks(), 18));
         order.add(new Step(Building.DARK_TOWER, level == AiLevel.HARD ? 2 : level == AiLevel.NORMAL ? 1 : 0, 20));
-        order.add(new Step(Building.BASALT_SPRINGS, level == AiLevel.HARD ? 1 : 0, 21));       // v940: mở Magma Cube (chỉ AI khó)
+        order.add(new Step(Building.BASALT_SPRINGS, level == AiLevel.HARD ? 1 : 0, 21));       // v940: unlocks Magma Cube (hard AI only)
         order.add(new Step(Building.FORTRESS, level == AiLevel.EASY ? 0 : 1, 22));
         for (Step s : order) {
             if (s.count() <= 0 || vils.size() < s.minVillagers()) continue;
@@ -421,7 +421,7 @@ public final class AiBrain {
             if (missing) continue;
             int count = have.getOrDefault(b.core.id, 0);
             for (ConstructionSiteBlockEntity cs : sites) if (cs.building() == b) count++;
-            if (b == Building.PORTAL_MILITARY) {                                // Nether: Military Portal = Basic Portal biến đổi; Basic Portal đang chờ cũng tính
+            if (b == Building.PORTAL_MILITARY) {                                // Nether: Military Portal = a converted Basic Portal; a pending Basic Portal counts too
                 count += have.getOrDefault(Building.PORTAL_BASIC.core.id, 0);
                 for (ConstructionSiteBlockEntity cs : sites) if (cs.building() == Building.PORTAL_BASIC) count++;
                 if (count >= s.count()) continue;
@@ -429,7 +429,7 @@ public final class AiBrain {
                 return;
             }
             if (count >= s.count()) continue;
-            if (b == Building.STABLE && !trainsAnything(civ, AreaKind.STABLE) && have.getOrDefault(AreaKind.BLACKSMITH.id, 0) > 0) continue;  // Horde: Stable không ra lính
+            if (b == Building.STABLE && !trainsAnything(civ, AreaKind.STABLE) && have.getOrDefault(AreaKind.BLACKSMITH.id, 0) > 0) continue;  // Horde: the Stable makes no troops
             BlockPos near = home;
             int minR = 12, maxR = 34;
             if (b == Building.LUMBER_CAMP) { BlockPos w = farDeposit(lv, ResourceType.WOOD); if (w != null) { near = w; minR = 4; maxR = 14; } }
@@ -438,18 +438,18 @@ public final class AiBrain {
                 if (g == null) continue;
                 near = g; minR = 4; maxR = 12;
             }
-            if (b == Building.PORTAL) {                                          // Nether Storehouse: cái đầu cạnh rừng, cái sau cạnh mỏ vàng
+            if (b == Building.PORTAL) {                                          // Nether Storehouse: first by forest, second by gold mine
                 BlockPos d = farDeposit(lv, count == 0 ? ResourceType.WOOD : ResourceType.GOLD);
                 if (d == null) continue;
                 near = d; minR = 4; maxR = 12;
             }
             if (b == Building.MILL) { BlockPos f = AutoWork.nearestDeposit(lv, home, ResourceType.FOOD); if (f != null) { near = f; minR = 4; maxR = 12; } }
-            if (place(server, lv, civ, b, near, minR, maxR)) return;             // mỗi lượt đặt một công trình
-            return;                                                             // chưa đủ tiền / chưa có chỗ: giữ thứ tự, chờ lượt sau
+            if (place(server, lv, civ, b, near, minR, maxR)) return;             // one building per turn
+            return;                                                             // not enough money / no spot: keep the order, wait for next turn
         }
     }
 
-    /** v671 (Nether): Basic Portal xây xong thì biến đổi: đủ Military Portal theo số dân trước (cần thêm gỗ), còn lại thành Civilian Portal (+8 dân thay +4). */
+    /** v671 (Nether): a finished Basic Portal converts: first enough Military Portals for the population (needs extra wood), the rest Civilian Portals (+8 population instead of +4). */
     private void netherPortals(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, List<OwnedBlockEntity> mine, int vils) {
         if (civ == null || !civ.has(Building.PORTAL_BASIC.id)) return;
         int military = 0;
@@ -460,7 +460,7 @@ public final class AiBrain {
             Building to = military < wantMil ? Building.PORTAL_MILITARY : Building.PORTAL_BLUE;
             String err = com.aoe2mod.building.PortalTransform.apply(lv, be.getBlockPos(), id, to);
             if (err == null) { note("portal -> " + to.id); if (to == Building.PORTAL_MILITARY) military++; }
-            return;                                                             // mỗi lượt một cổng (thiếu gỗ thì chờ, không đổi sang Civilian)
+            return;                                                             // one portal per turn (short of wood: wait, don't switch to Civilian)
         }
     }
 
@@ -469,15 +469,15 @@ public final class AiBrain {
         return false;
     }
 
-    /** Tìm chỗ hợp lệ quanh `near` (vòng minR..maxR), chừa 2 ô lối đi quanh mọi công trình, trả tiền và dựng công trường. */
+    /** Find a valid spot around `near` (ring minR..maxR), leaving 2-cell lanes around all buildings, pay and start the site. */
     boolean place(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, Building b, BlockPos near, int minR, int maxR) {
         String key = b.id + "@" + near.asLong();
         long now = lv.getGameTime();
-        if (now - placeFail.getOrDefault(key, -100000L) < 400L) return false;     // vừa tìm không ra: đừng quét lại ngay
-        if (civ != null && !civ.has(b.id)) return false;                          // v670: không bao giờ xây công trình phe khác
+        if (now - placeFail.getOrDefault(key, -100000L) < 400L) return false;     // just failed to find: don't rescan at once
+        if (civ != null && !civ.has(b.id)) return false;                          // v670: never build another faction's buildings
         int[] cost = BuildCost.of(b, civ == null ? "" : civ.id);
         if (!Economy.has(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
-        final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(civ);   // v751: khung riêng của Horde
+        final String fv = com.aoe2mod.building.BuildingTemplate.variantOfCiv(civ);   // v751: Horde's own set
         Map<String, Integer> why = new HashMap<>();
         Rotation[] rots = {Rotation.NONE, Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90};
         double a0 = rnd.nextDouble() * Math.PI * 2.0D;
@@ -487,7 +487,7 @@ public final class AiBrain {
                 double a = a0 + k * Math.PI * 2.0D / steps;
                 int x = near.getX() + (int) Math.round(Math.cos(a) * r), z = near.getZ() + (int) Math.round(Math.sin(a) * r);
                 if (!lv.hasChunkAt(new BlockPos(x, near.getY(), z))) { why.merge("chunk", 1, Integer::sum); continue; }
-                if (home != null && b.core != com.aoe2mod.economy.AreaKind.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // sân trước Town Center để trống
+                if (home != null && b.core != com.aoe2mod.economy.AreaKind.TOWN_CENTER && Math.abs(x - home.getX()) < 9 && Math.abs(z - home.getZ()) < 9) { why.merge("yard", 1, Integer::sum); continue; }   // keep the yard before the Town Center clear
                 int y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 Rotation rot = rots[Math.floorMod((int) Math.round((Math.atan2(home.getZ() - z, home.getX() - x) / (Math.PI / 2.0D))), 4)];
                 for (int dy : com.aoe2mod.building.Building.sinks(b, fv) ? new int[]{-1, 0, 1} : new int[]{0, -1, 1}) {   // v837: a sinking building (RoN) wants its bottom layer in the ground
@@ -495,11 +495,11 @@ public final class AiBrain {
                     if (!inside(BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("limit", 1, Integer::sum); continue; }
                     String err = BuildingPlacement.check(lv, origin, b, fv, rot);
                     if (err != null) { why.merge(err, 1, Integer::sum); continue; }
-                    if (com.aoe2mod.game.NetherZone.rule(server, civ, id, b, origin) != null) { why.merge("nether", 1, Integer::sum); continue; }   // v670: Nether chỉ xây trên nền Nether
-                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // lối đi
+                    if (com.aoe2mod.game.NetherZone.rule(server, civ, id, b, origin) != null) { why.merge("nether", 1, Integer::sum); continue; }   // v670: Nether builds only on Nether floor
+                    if (AreaRegistry.overlapsBuilding(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("lane", 1, Integer::sum); continue; }   // path
                     if (overlapsSite(lv, BuildingPlacement.columnOf(BuildingPlacement.footprint(origin, b, fv, rot).inflate(2.0D, 0.0D, 2.0D), b))) { why.merge("site", 1, Integer::sum); continue; }
-                    if (oreIn(lv, BuildingPlacement.footprint(origin, b, fv, rot))) { why.merge("ore", 1, Integer::sum); continue; }     // v918: không xây đè lên đống quặng / bãi vàng
-                    if (treeNear(lv, BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: AI không đặt công trình lên / sát cây (thân hoặc lá)
+                    if (oreIn(lv, BuildingPlacement.footprint(origin, b, fv, rot))) { why.merge("ore", 1, Integer::sum); continue; }     // v918: don't build over ore piles / gold deposits
+                    if (treeNear(lv, BuildingPlacement.footprint(origin, b, fv, rot).inflate(1.0D, 0.0D, 1.0D))) { why.merge("tree", 1, Integer::sum); continue; }   // v614: the AI doesn't place buildings on / against trees (trunk or leaves)
                     if (!Economy.spend(server, id, cost[0], cost[1], cost[2], cost[3])) return false;
                     BuildingPlacement.fillBase(lv, origin, b, fv, rot);
                     lv.setBlock(origin, com.aoe2mod.registry.ModBlocks.CONSTRUCTION_SITE.get().defaultBlockState(), 3);
@@ -517,8 +517,8 @@ public final class AiBrain {
         return false;
     }
 
-    /** Có thân cây / lá trong vùng nền (nới 1 ô, từ 4 block dưới nền tới đỉnh) -> không đặt ở đây. */
-    /** v918: quặng (than, sắt, vàng...) hoặc bãi tài nguyên nằm trong (hoặc ngay dưới / trên) vùng đặt công trình: AI chọn chỗ khác. */
+    /** Trunk / leaves in the footprint (widened 1 cell, from 4 below the floor to the top) -> don't place here. */
+    /** v918: ore (coal, iron, gold...) or a resource deposit in (or just below / above) the placement area: the AI picks another spot. */
     private static boolean oreIn(ServerLevel lv, AABB fp) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = (int) Math.floor(fp.minX); x < fp.maxX; x++)
@@ -549,16 +549,16 @@ public final class AiBrain {
         return false;
     }
 
-    // ------------------------------------------------------------------ nghiên cứu
+    // ------------------------------------------------------------------ research
     private boolean savingForAge(MinecraftServer server, int villagers) {
-        return false;                                  // v791: đã bỏ hệ Age, không còn gom tiền lên đời
+        return false;                                  // v791: Age system removed, no more saving to age up
     }
 
     private void research(MinecraftServer server, @Nullable Civ civ, int age, Map<String, Integer> have, List<VillagerUnit> vils,
                           List<OwnedBlockEntity> mine, long secs, long now) {
         PlayerTechData td = PlayerTechData.get(server);
         if (now - lastResearch < level.researchGapSec() * 20L) return;
-        // 2) công nghệ thường: kinh tế trước, quân sự sau (Easy: chỉ kinh tế)
+        // 2) normal techs: economy first, military after (Easy: economy only)
         Tech pick = null;
         int pickScore = Integer.MIN_VALUE;
         for (Tech t : Techs.ALL) {
@@ -584,11 +584,11 @@ public final class AiBrain {
     private static boolean isEco(Tech t) {
         AreaKind k = t.building();
         return k == AreaKind.LUMBER_CAMP || k == AreaKind.MINING_CAMP || k == AreaKind.MILL || k == AreaKind.TOWN_CENTER || k == AreaKind.MARKET
-                || k == AreaKind.PORTAL || k == AreaKind.NETHER_HOUSE;                      // v671: kinh tế Nether
+                || k == AreaKind.PORTAL || k == AreaKind.NETHER_HOUSE;                      // v671: Nether economy
     }
 
     // ------------------------------------------------------------------ Witch (The Horde)
-    /** Luyện Witch tới mức theo độ khó (Witch đi cùng quân, không còn hút vàng). */
+    /** Train Witches up to the level for the difficulty (Witches go with the army, no longer drain gold). */
     private void witches(MinecraftServer server, ServerLevel lv, List<OwnedBlockEntity> mine, List<AoeUnitEntity> witches) {
         int want = level == AiLevel.EASY ? 3 : level == AiLevel.NORMAL ? 5 : 8;
         int queued = 0;
@@ -597,19 +597,19 @@ public final class AiBrain {
         if (hut != null && witches.size() + queued < want && hut.getQueue().size() < 2 && hut.enqueueFor(server, id, "witch") == null) note("train witch");
     }
 
-    // ------------------------------------------------------------------ quân sự
+    // ------------------------------------------------------------------ military
     private void military(MinecraftServer server, ServerLevel lv, @Nullable Civ civ, int age, List<OwnedBlockEntity> mine,
                           List<AoeUnitEntity> army, long secs, int vilCount) {
-        // điểm tập hợp: trước Town Center, phía tâm map
+        // rally point: in front of the Town Center, toward the map centre
         BlockPos rally = rallyPoint(lv);
         for (OwnedBlockEntity be : mine) {
             if (be.getKind() == AreaKind.TOWN_CENTER || !TrainRecipe.trains(be.getKind())) continue;
             if (be.getRally() == null || be.getRally().distSqr(rally) > 64.0D) be.setRally(rally);
         }
-        // huấn luyện
+        // train
         int queued = 0;
         for (OwnedBlockEntity be : mine) if (be.getKind() != AreaKind.TOWN_CENTER) for (String q : be.getQueue()) if (!QueueItems.isTech(q)) queued++;
-        boolean saving = savingForAge(server, vilCount) && age < 2;              // đang gom tiền lên đời: chỉ giữ quân tối thiểu
+        boolean saving = savingForAge(server, vilCount) && age < 2;              // saving to age up: keep only a minimum army
         int cap = saving ? Math.min(level.maxArmy(), 4) : level.maxArmy();
         if (army.size() + queued < cap) {
             int siege = 0;
@@ -622,8 +622,8 @@ public final class AiBrain {
                     if (r.id().equals("villager") || r.id().equals("trade_cart")) continue;
                     if (civ != null && !civ.has(r.id()) || r.minAge() > age) continue;
                     if (TrainRecipe.civBlocked(be.getKind(), r.id(), civ == null ? "" : civ.id)) continue;
-                    if (TrainRecipe.needsTech(be.getKind(), r.id(), PlayerTechData.get(server).techs(id))) continue;   // v671: đơn vị chưa mở khoá (Ghast, Wither Skeleton, Hoglin Rider, Spider Jockey)
-                    if (TrainRecipe.needsBuilding(be.getKind(), r.id(), AreaRegistry.countByOwner(lv, id))) continue;      // v937: lính tầm xa cần Blacksmith
+                    if (TrainRecipe.needsTech(be.getKind(), r.id(), PlayerTechData.get(server).techs(id))) continue;   // v671: locked units (Ghast, Wither Skeleton, Hoglin Rider, Spider Jockey)
+                    if (TrainRecipe.needsBuilding(be.getKind(), r.id(), AreaRegistry.countByOwner(lv, id))) continue;      // v937: ranged troops need a Blacksmith
                     boolean isSiege = isSiegeId(r.id());
                     if (isSiege && siege >= level.maxSiege()) continue;
                     opts.add(r);
@@ -631,7 +631,7 @@ public final class AiBrain {
                 if (opts.isEmpty()) continue;
                 TrainRecipe choice = null;
                 double best = Double.MAX_VALUE;
-                for (TrainRecipe r : opts) {                                       // ít nhất theo nhóm: quân hỗn hợp
+                for (TrainRecipe r : opts) {                                       // at least in groups: a mixed army
                     double w = weight(r.id());
                     double score = (byTag.getOrDefault(mainTag(r.id()), 0) + 1) / w + rnd.nextDouble() * 0.3D;
                     if (score < best) { best = score; choice = r; }
@@ -642,7 +642,7 @@ public final class AiBrain {
                 }
             }
         }
-        // phòng thủ: địch gần nhà -> quân nhàn rỗi ra đánh
+        // defence: enemy near home -> idle troops go fight
         LivingEntity threat = threatNear(lv);
         attackers.removeIf(u -> !(lv.getEntity(u) instanceof AoeUnitEntity a) || !a.isAlive());
         if (threat != null) {
@@ -657,7 +657,7 @@ public final class AiBrain {
                 u.setTarget(threat);
             }
         }
-        // tấn công theo đợt
+        // attack in waves
         if (attackTarget != null) {
             OwnedBlockEntity tb = BuildingHealth.at(lv, attackTarget);
             if (tb == null || tb.isRemoved() || !BuildingHealth.isBuilding(tb)) attackTarget = null;
@@ -739,7 +739,7 @@ public final class AiBrain {
         return best;
     }
 
-    /** Công trình địch gần `from` nhất (ưu tiên nhà quân sự / Town Center). */
+    /** The enemy building nearest `from` (military buildings / Town Center preferred). */
     @Nullable
     private BlockPos enemyTarget(ServerLevel lv, BlockPos from) {
         BlockPos best = null;
@@ -766,7 +766,7 @@ public final class AiBrain {
         return out;
     }
 
-    /** Đi tới điểm tập kết cách mục tiêu ~18 ô theo đội hình. */
+    /** March to a staging point ~18 cells from the target in formation. */
     private void sendAttack(ServerLevel lv) {
         List<AoeUnitEntity> us = attackUnits(lv);
         if (us.isEmpty() || attackTarget == null) return;
@@ -779,7 +779,7 @@ public final class AiBrain {
         Formation.move(lv, us, stage);
     }
 
-    /** Đã tới gần: quân đánh được công trình thì đánh mục tiêu; còn lại tự đánh địch quanh đó (Aggressive), rảnh thì áp sát công trình. */
+    /** Arrived: troops able to hit buildings attack the target; the rest fight nearby enemies (Aggressive), idle ones close on buildings. */
     private void pressAttack(ServerLevel lv) {
         List<AoeUnitEntity> us = attackUnits(lv);
         OwnedBlockEntity tb = BuildingHealth.at(lv, attackTarget);
@@ -787,7 +787,7 @@ public final class AiBrain {
         Vec3 core = Vec3.atCenterOf(attackTarget);
         List<AoeUnitEntity> close = new ArrayList<>(), far = new ArrayList<>();
         for (AoeUnitEntity u : us) {
-            if (u.getTarget() != null && u.getTarget().isAlive()) continue;      // đang đánh: để yên
+            if (u.getTarget() != null && u.getTarget().isAlive()) continue;      // fighting: leave alone
             boolean moving = u.getCommand() == UnitCommand.MOVE;
             if (u.position().distanceToSqr(core) < 30.0D * 30.0D) close.add(u);
             else if (!moving) far.add(u);
@@ -805,7 +805,7 @@ public final class AiBrain {
                 Vec3 cp = BuildingHealth.closestPoint(tb, u.position());
                 Vec3 away = u.position().subtract(cp);
                 away = away.lengthSqr() < 1.0E-4D ? new Vec3(0, 0, -1) : away.normalize();
-                double ang = (i++ - close.size() / 2.0D) * 0.35D;                   // rải quanh mặt công trình, không dồn một chỗ
+                double ang = (i++ - close.size() / 2.0D) * 0.35D;                   // spread around the building faces, not bunched
                 Vec3 side = new Vec3(away.x * Math.cos(ang) - away.z * Math.sin(ang), 0, away.x * Math.sin(ang) + away.z * Math.cos(ang));
                 BlockPos at = BlockPos.containing(cp.add(side.scale(3.0D)));
                 u.orderMove(new BlockPos(at.getX(), lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ()));
@@ -827,7 +827,7 @@ public final class AiBrain {
 
     public Set<UUID> attackers() { return new HashSet<>(attackers); }
 
-    /** Nghĩ ngay (GameTest). */
+    /** Think now (GameTest). */
     public static AiBrain thinkNow(MinecraftServer server, UUID id) {
         AiPlayers.Entry e = AiPlayers.entry(server, id);
         if (e == null) return null;
@@ -837,7 +837,7 @@ public final class AiBrain {
         return b;
     }
 
-    /** GameTest: coi như đã qua `secs` giây kể từ khi AI bắt đầu (để thử tấn công / lên đời mà không phải đợi). */
+    /** GameTest: pretend `secs` seconds have passed since the AI started (to test attacks / aging up without waiting). */
     public void ageBy(long secs) { born -= secs * 20L; }
 
     public static Entity entity(ServerLevel lv, UUID u) { return lv.getEntity(u); }

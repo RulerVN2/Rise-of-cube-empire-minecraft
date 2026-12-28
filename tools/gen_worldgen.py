@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Datapack trong mod: tắt hang (carver + noise cave), bỏ quặng vàng dưới đất, rải bãi tài nguyên trên mặt đất.
-Nguồn vanilla 1.20.1 nằm ở tools/vanilla_src (đã tải sẵn, không cần mạng). Chạy: python3 tools/gen_worldgen.py"""
+"""Datapack in the mod: disable caves (carver + noise cave), remove underground gold ore, scatter resource deposits on the surface.
+Vanilla 1.20.1 source in tools/vanilla_src (already downloaded, no network). Run: python3 tools/gen_worldgen.py"""
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,12 +15,12 @@ def wj(path, obj):
 
 
 def no_caves():
-    # 1) carver: xác suất 0
+    # 1) carver: probability 0
     for name in ("cave", "cave_extra_underground", "canyon"):
         d = json.load(open(os.path.join(SRC, "configured_carver", name + ".json")))
         d["config"]["probability"] = 0.0
         wj(os.path.join(DATA, "minecraft", "worldgen", "configured_carver", name + ".json"), d)
-    # 2) noise cave (cheese/spaghetti/noodle/entrances): thay range_choice bằng sloped_cheese đặc
+    # 2) noise caves (cheese/spaghetti/noodle/entrances): replace range_choice with solid sloped_cheese
     d = json.load(open(os.path.join(SRC, "noise_settings", "overworld.json")))
     count = [0]
 
@@ -32,7 +32,7 @@ def no_caves():
             return {k: walk(v) for k, v in n.items()}
         if isinstance(n, list):
             return [walk(v) for v in n]
-        if n == "minecraft:overworld/caves/noodle":      # hang sợi mì: thay bằng hằng số lớn (luôn đặc)
+        if n == "minecraft:overworld/caves/noodle":      # noodle caves: replaced by a big constant (always solid)
             count[0] += 10
             return {"type": "minecraft:constant", "argument": 64.0}
         return n
@@ -73,7 +73,7 @@ def surface_deposits():
                           {"type": "minecraft:heightmap", "heightmap": hm}, {"type": "minecraft:biome"}]})
         wj(os.path.join(DATA, "aoe2", "forge", "biome_modifier", fid + ".json"), {
             "type": "forge:add_features", "biomes": biomes, "features": f"aoe2:{fid}", "step": "vegetal_decoration"})
-    # bỏ quặng vàng dưới đất (vàng giờ nằm trên mặt đất)
+    # remove underground gold ore (gold is now on the surface)
     wj(os.path.join(DATA, "aoe2", "forge", "biome_modifier", "remove_gold_ore.json"), {
         "type": "forge:remove_features", "biomes": "#forge:is_overworld",
         "features": ["minecraft:ore_gold", "minecraft:ore_gold_lower", "minecraft:ore_gold_extra"],

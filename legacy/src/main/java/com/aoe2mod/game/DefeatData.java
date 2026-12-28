@@ -31,29 +31,29 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Luật thắng / thua của ván (RTS) và người chơi đã thua / đầu hàng.
- *  - Thua: đầu hàng (/aoe2 surrender), hoặc mất HẾT công trình quan trọng (Town Center, Castle, Barracks, Archery Range, Stable, Siege Workshop;
- *    công trường của loại đó đang dựng vẫn tính) và không dựng lại được trong {@link #GRACE_TICKS}. Chỉ xét người đã từng có công trình quan trọng
- *    ("đã vào ván") và đang online.
- *  - Thắng: có ít nhất 2 người đã vào ván, ít nhất một người đã thua, và mọi người còn lại đều là đồng minh của nhau.
- * Danh sách công trình quan trọng ghi theo vị trí (như PopData) nên công trình ở chunk chưa nạp vẫn được tính.
+ * Match win / loss rules (RTS) and defeated / surrendered players.
+ *  - Defeat: surrender (/aoe2 surrender), or losing ALL key buildings (Town Center, Castle, Barracks, Archery Range, Stable, Siege Workshop;
+ *    construction sites of those count) without rebuilding within {@link #GRACE_TICKS}. Only players who have had a key building
+ *    ("in the match") and are online.
+ *  - Victory: at least 2 players in the match, at least one defeated, and all the rest allied with each other.
+ * Key buildings recorded by position (like PopData) so those in unloaded chunks still count.
  *
- * Người chơi đã thua / đầu hàng (kiểu Reign of Nether: /rts-surrender "Surrender and leave the game"). Người đầu hàng mất mọi đơn vị và
- * công trình, chuyển sang chế độ Spectator và không được đặt công trình / huấn luyện nữa. Lưu cùng thế giới.
- * Công trình / lính ở chunk chưa nạp lúc đầu hàng được dọn dần (quét lại mỗi 5 giây khi chúng được nạp), xem {@link #sweep}.
+ * Defeated / surrendered players (Reign of Nether style: /rts-surrender "Surrender and leave the game"). A surrendered player loses all units and
+ * buildings, becomes Spectator and can't place / train any more. Saved with the world.
+ * Buildings / soldiers in unloaded chunks at surrender are cleared gradually (rescanned every 5 s as they load), see {@link #sweep}.
  */
 public class DefeatData extends SavedData {
     private static final String NAME = "aoe2_defeat";
-    /** Người thua -> tên hiển thị lúc thua. */
+    /** Loser -> display name at the time. */
     private final Map<UUID, String> defeated = new HashMap<>();
-    /** Người đã vào ván (từng có công trình quan trọng) -> tên. */
+    /** Players in the match (had a key building) -> name. */
     private final Map<UUID, String> active = new HashMap<>();
-    /** Công trình quan trọng của từng người: khóa "chiều|vị trí". */
+    /** Each player's key buildings: key "dimension|position". */
     private final Map<UUID, Set<String>> keys = new HashMap<>();
     private boolean ended;
-    /** Thời điểm (game time) người chơi hết công trình quan trọng; không lưu (đếm lại sau khi mở lại game). */
+    /** Time (game time) the player ran out of key buildings; not saved (recounted after reopening). */
     private final Map<UUID, Long> noKeySince = new HashMap<>();
-    public static final long GRACE_TICKS = 1200L;     // 60 giây dựng lại
+    public static final long GRACE_TICKS = 1200L;     // 60 s to rebuild
 
     public static boolean isKeyKind(com.aoe2mod.economy.AreaKind k) {
         return k == com.aoe2mod.economy.AreaKind.TOWN_CENTER || k == com.aoe2mod.economy.AreaKind.BARRACKS
@@ -63,7 +63,7 @@ public class DefeatData extends SavedData {
 
     private static String keyOf(ServerLevel l, BlockPos p) { return l.dimension().location() + "|" + p.asLong(); }
 
-    /** Công trình quan trọng tại pos thuộc `owner` (hoặc bỏ nếu on = false). Gọi từ OwnedBlockEntity. */
+    /** A key building at pos belongs to `owner` (or remove if on = false). Called from OwnedBlockEntity. */
     public static void setKey(ServerLevel level, UUID owner, BlockPos pos, boolean on) {
         DefeatData d = get(level.getServer());
         String k = keyOf(level, pos);
@@ -95,7 +95,7 @@ public class DefeatData extends SavedData {
         return server.getProfileCache() == null ? "Player" : server.getProfileCache().get(id).map(g -> g.getName()).orElse("Player");
     }
 
-    /** Mỗi giây: người online đã vào ván mà hết công trình quan trọng thì đếm ngược 60 giây rồi thua; sau đó xét thắng. */
+    /** Every second: online in-match players with no key building count down 60 s then lose; then check victory. */
     public static void tick(MinecraftServer server) {
         DefeatData d = get(server);
         if (d.active.isEmpty() || MatchControl.inLobby(server)) return;
@@ -103,7 +103,7 @@ public class DefeatData extends SavedData {
         for (UUID id : new ArrayList<>(d.active.keySet())) {
             if (d.defeated.containsKey(id)) continue;
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p == null && com.aoe2mod.game.ai.AiPlayers.isAi(server, id)) {          // người chơi máy: cùng luật, không cần online
+            if (p == null && com.aoe2mod.game.ai.AiPlayers.isAi(server, id)) {          // AI players: same rule, need not be online
                 if (hasKey(server, d, id)) { d.noKeySince.remove(id); continue; }
                 Long since = d.noKeySince.computeIfAbsent(id, k -> now);
                 if (now - since >= GRACE_TICKS) { d.noKeySince.remove(id); defeatAi(server, id); }
@@ -128,10 +128,10 @@ public class DefeatData extends SavedData {
     }
 
     private static boolean hasKey(MinecraftServer server, DefeatData d, UUID id) {
-        if (ScenarioData.hasPlaceholder(server, id)) return true;            // vật giữ chỗ vô hình của kịch bản: không bị loại vì hết công trình
+        if (ScenarioData.hasPlaceholder(server, id)) return true;            // the scenario's invisible placeholder: not eliminated for lack of buildings
         Set<String> s = d.keys.get(id);
         if (s != null && !s.isEmpty()) return true;
-        for (ServerLevel lv : server.getAllLevels()) {                       // công trường quan trọng đang dựng cũng cho thời gian
+        for (ServerLevel lv : server.getAllLevels()) {                       // key sites under construction also give time
             for (ConstructionSiteBlockEntity site : AreaRegistry.activeSites(lv)) {
                 if (id.equals(site.getOwner()) && site.building() != null && isKeyKind(site.building().core)) return true;
             }
@@ -139,7 +139,7 @@ public class DefeatData extends SavedData {
         return false;
     }
 
-    /** Thắng khi có >= 2 người đã vào ván, có người đã thua và những người còn lại đều là đồng minh của nhau. */
+    /** Victory when >= 2 players in the match, someone defeated and the rest all allied. */
     private static void checkVictory(MinecraftServer server) {
         DefeatData d = get(server);
         if (d.ended || d.active.size() < 2 || d.defeated.isEmpty()) return;
@@ -157,7 +157,7 @@ public class DefeatData extends SavedData {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.victory.broadcast", names.toString()), false);
         server.getPlayerList().broadcastSystemMessage(Component.translatable("message.aoe2.victory.replay").withStyle(st -> st
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/aoe2 newgame"))
-                .withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true)), false);      // v695: nút "Chơi lại" (chủ phòng) dọn ván cũ, về phòng chờ
+                .withColor(net.minecraft.ChatFormatting.GREEN).withUnderlined(true)), false);      // v695: "Play again" button (host) clears the old match, back to the lobby
         sendSummary(server, d, alive);
         for (UUID id : alive) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
@@ -168,7 +168,7 @@ public class DefeatData extends SavedData {
         }
     }
 
-    /** v721: gửi bảng tổng kết (thắng / thua + thống kê từng người) cho mọi người chơi đang online. */
+    /** v721: send the summary (winners / losers + per player stats) to every online player. */
     private static void sendSummary(MinecraftServer server, DefeatData d, List<UUID> alive) {
         List<com.aoe2mod.network.ModNetwork.MatchSummary.Entry> rows = new ArrayList<>();
         for (Map.Entry<UUID, String> en : d.active.entrySet()) {
@@ -190,7 +190,7 @@ public class DefeatData extends SavedData {
 
     public Set<UUID> activePlayers() { return active.keySet(); }
 
-    /** Người trong ván thoát quá lâu: xử thua khi đang offline (đăng nhập lại sẽ là Spectator). */
+    /** An in-match player gone too long: defeated while offline (will log in as Spectator). */
     public static void defeatOffline(MinecraftServer server, UUID id, String name) {
         DefeatData d = get(server);
         if (d.defeated.containsKey(id)) return;
@@ -201,7 +201,7 @@ public class DefeatData extends SavedData {
         checkVictory(server);
     }
 
-    /** /aoe2 newgame: xóa toàn bộ dữ liệu thắng / thua. */
+    /** /aoe2 newgame: clear all win / loss data. */
     public static void resetAll(MinecraftServer server) {
         DefeatData d = get(server);
         MatchStats.reset();
@@ -213,7 +213,7 @@ public class DefeatData extends SavedData {
         d.setDirty();
     }
 
-    /** Đầu hàng / thua: đánh dấu, thông báo cho mọi người, dọn đơn vị + công trình, chuyển Spectator. Trả về false nếu đã thua từ trước. */
+    /** Surrender / defeat: mark, notify everyone, clear units + buildings, move to Spectator. Returns false if already defeated. */
     public static boolean defeat(ServerPlayer p, boolean surrendered) {
         MinecraftServer server = p.server;
         DefeatData d = get(server);
@@ -232,7 +232,7 @@ public class DefeatData extends SavedData {
         return true;
     }
 
-    /** v698 cheat /aoe2 win: mọi người khác (AI, người chơi) thua ngay, người gõ lệnh thắng. Trả số người bị xử thua. */
+    /** v698 cheat /aoe2 win: everyone else (AI, players) loses at once, the caller wins. Returns the number defeated. */
     public static int cheatWin(ServerPlayer me) {
         MinecraftServer server = me.server;
         DefeatData d = get(server);
@@ -248,7 +248,7 @@ public class DefeatData extends SavedData {
         return n;
     }
 
-    /** Người chơi máy thua (hết công trình quan trọng quá thời gian): đánh dấu, thông báo, dọn đơn vị + công trình. */
+    /** AI player defeated (out of key buildings too long): mark, notify, clear units + buildings. */
     public static void defeatAi(MinecraftServer server, UUID id) {
         DefeatData d = get(server);
         if (d.defeated.containsKey(id)) return;
@@ -261,7 +261,7 @@ public class DefeatData extends SavedData {
         checkVictory(server);
     }
 
-    /** Cheat: cho `id` chơi lại (xóa trạng thái thua, trả về Survival). Không hồi sinh đơn vị / công trình đã mất. */
+    /** Cheat: let `id` play again (clear defeat, back to Survival). Lost units / buildings not revived. */
     public static boolean revive(MinecraftServer server, UUID id) {
         DefeatData d = get(server);
         if (d.defeated.remove(id) == null) return false;
@@ -272,7 +272,7 @@ public class DefeatData extends SavedData {
         return true;
     }
 
-    /** Cheat: cả ván chơi lại, mọi người thua được trở lại và cờ "đã kết thúc" bị xóa. */
+    /** Cheat: the whole match replays, every loser returns and the "ended" flag is cleared. */
     public static int rematch(MinecraftServer server) {
         DefeatData d = get(server);
         int n = d.defeated.size();
@@ -283,7 +283,7 @@ public class DefeatData extends SavedData {
         return n;
     }
 
-    /** Dọn mọi lính / dân làng / xe buôn, công trình và công trường của `id` đang nạp. Gọi lúc thua và định kỳ cho phần chunk nạp sau. */
+    /** Clear every soldier / villager / trade cart, building and site of `id` that is loaded. Called on defeat and periodically for chunks loaded later. */
     public static int sweep(MinecraftServer server, UUID id) {
         int n = 0;
         for (ServerLevel lv : server.getAllLevels()) {

@@ -4,7 +4,7 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** v548: tên công trình theo phe (Human / Nomad / The Horde), như UnitNames cho đơn vị. Khóa lang: building.aoe2.<id>.<civ>; công trình không đổi tên theo phe dùng item.aoe2.<id>. */
+/** v548: building names by faction (Human / Nomad / The Horde), like UnitNames for units. Lang key: building.aoe2.<id>.<civ>; buildings not renamed per faction use item.aoe2.<id>. */
 public final class BuildingNames {
     private BuildingNames() {}
 
@@ -17,7 +17,7 @@ public final class BuildingNames {
         return Component.translatable(BY_CIV.contains(id) && (faction(civ) || "nether".equals(civ) && id.equals("town_center")) ? "building.aoe2." + id + "." + civ : "item.aoe2." + id);
     }
 
-    /** Tiêu đề bảng huấn luyện / nghiên cứu của lõi công trình (vd. "mill_core"). */
+    /** Title of a building core's training / research panel (e.g. "mill_core"). */
     public static MutableComponent title(String coreId, String civ) {
         String id = coreId.replace("_core", "");
         return Component.translatable(BY_CIV.contains(id) && (faction(civ) || "nether".equals(civ) && id.equals("town_center")) ? "gui.aoe2.train.title." + coreId + "." + civ : "gui.aoe2.train.title." + coreId);

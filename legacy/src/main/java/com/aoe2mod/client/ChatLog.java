@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 
-/** v745: bản sao các dòng chat nhận được, để khung chat trong phòng chờ (kiểu RoN) vẽ lại mà không đụng danh sách nội bộ của Minecraft. */
+/** v745: copy of received chat lines so the lobby chat box (RoN style) redraws without touching Minecraft's internal list. */
 @Mod.EventBusSubscriber(value = Dist.CLIENT)
 public final class ChatLog {
     private static final List<Component> LINES = new ArrayList<>();

@@ -8,8 +8,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /**
- * v607: khung Phantom vanilla cho đơn vị Phantom của The Horde. PhantomModel vanilla đòi thực thể Phantom nên dựng lại từ ModelPart đã nướng
- * của ModelLayers.PHANTOM: vỗ cánh, vẫy đuôi theo ageInTicks như vanilla. Thiếu bộ phận nào thì bỏ qua, không làm sập game.
+ * v607: vanilla Phantom frame for The Horde's Phantom unit. Vanilla PhantomModel needs a Phantom entity so it is rebuilt from the baked ModelPart
+ * of ModelLayers.PHANTOM: wings flap, tail waves by ageInTicks like vanilla. Missing parts are skipped, no crash.
  */
 public class PhantomUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root;

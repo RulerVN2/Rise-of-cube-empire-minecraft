@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""v765: chuyển 2 cấu trúc phe Monsters của Reign of Nether (GPL-3.0, SoLegendary) sang mẫu công trình The Horde:
-dark_watchtower -> watch_tower_horde and guard_tower_horde (RoN Monsters has no guard tower tier), stronghold -> keep_horde, laboratory -> university_horde, dungeon -> siege_workshop_horde. Dùng lại bộ chuyển của import_ron_nether.py.
+"""v765: convert 2 Reign of Nether (GPL-3.0, SoLegendary) Monsters structures into The Horde building templates:
+dark_watchtower -> watch_tower_horde and guard_tower_horde (RoN Monsters has no guard tower tier), stronghold -> keep_horde, laboratory -> university_horde, dungeon -> siege_workshop_horde. Reuses import_ron_nether.py's converter.
 
-Dùng:  python3 tools/import_ron_horde.py <thư mục chứa dark_watchtower.nbt, stronghold.nbt> [--dry]
+Use:  python3 tools/import_ron_horde.py <folder with dark_watchtower.nbt, stronghold.nbt> [--dry]
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,7 +12,7 @@ JOBS = [("dark_watchtower", "watch_tower_horde"), ("dark_watchtower", "guard_tow
 
 
 def add_team_marker(t):
-    """Mẫu RoN không có khối màu người chơi: thêm một khối len xanh (blue_wool, PlayerColor đổi màu) lên đỉnh, như import_ron36.py."""
+    """RoN templates have no player colour blocks: add one green wool (blue_wool, recoloured by PlayerColor) on top, like import_ron36.py."""
     if any("minecraft:blue_" in p for p in t["palette"]): return
     w, h, d = t["size"]
     top = max(t["blocks"], key=lambda b: (b[1], -abs(b[0] - w // 2) - abs(b[2] - d // 2)))
@@ -22,12 +22,12 @@ def add_team_marker(t):
 
 
 def main(argv):
-    src = next(a for a in argv if not a.startswith("--"))   # --only=mausoleum,spider_lair: chỉ chuyển những mẫu này
+    src = next(a for a in argv if not a.startswith("--"))   # --only=mausoleum,spider_lair: convert only these templates
     only = [a[len("--only="):] for a in argv if a.startswith("--only=")]
     for ron, name in JOBS:
         if only and ron not in only[0].split(","): continue
         t = n.convert(os.path.join(src, ron + ".nbt"), None)
-        t["palette"] = [("minecraft:iron_bars" if x == "minecraft:spawner" else x) for x in t["palette"]]   # spawner trống sẽ sinh heo: thay bằng song sắt
+        t["palette"] = [("minecraft:iron_bars" if x == "minecraft:spawner" else x) for x in t["palette"]]   # an empty spawner would spawn pigs: replace with iron bars
         add_team_marker(t)
         w, h, d = t["size"]
         print(f"{ron:16} -> {name:18} khung {w}x{h}x{d}  {len(t['blocks'])} khối  {len(t['palette'])} loại")

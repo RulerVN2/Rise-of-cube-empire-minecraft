@@ -30,8 +30,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Bộ máy trigger của kịch bản: mỗi giây xét các trigger (điều kiện → hành động) rồi chạy AI của các ô không có người ngồi.
- * Dữ liệu trigger đọc từ aoe2_scenario.json ({@link ScenarioData}), trạng thái chạy lưu ở {@link ScenarioState}.
+ * The scenario trigger engine: every second check triggers (condition → action) then run the AI of unseated slots.
+ * Trigger data read from aoe2_scenario.json ({@link ScenarioData}), run state kept in {@link ScenarioState}.
  */
 public final class ScenarioRuntime {
     private static final java.util.Random RND = new java.util.Random();
@@ -51,10 +51,10 @@ public final class ScenarioRuntime {
         run(server, sc, st, secs);
     }
 
-    /** Một nhịp xét trigger + AI (tách ra để GameTest gọi thẳng với kịch bản dựng sẵn). */
+    /** One trigger + AI beat (separated so GameTest can call it with a prebuilt scenario). */
     public static void run(MinecraftServer server, ScenarioData sc, ScenarioState st, long secs) {
         if (!st.objInit) initObjectives(sc, st);
-        for (Iterator<ScenarioState.Delayed> it = st.delayed.iterator(); it.hasNext(); ) {       // trigger hẹn giờ: chạy hành động, bỏ qua điều kiện
+        for (Iterator<ScenarioState.Delayed> it = st.delayed.iterator(); it.hasNext(); ) {       // timer triggers: run actions, skip conditions
             ScenarioState.Delayed dl = it.next();
             if (secs < dl.due()) continue;
             it.remove(); st.setDirty();
@@ -82,7 +82,7 @@ public final class ScenarioRuntime {
         return null;
     }
 
-    // ------------------------------------------------------------------ điều kiện
+    // ------------------------------------------------------------------ conditions
     private static boolean check(MinecraftServer server, ScenarioData sc, ScenarioState st, ScenarioData.Trigger t, long secs) {
         if (t.conds.isEmpty()) return true;
         for (JsonObject c : t.conds) {
@@ -154,7 +154,7 @@ public final class ScenarioRuntime {
             }
             case "teamDead": {
                 List<UUID> m = st.teams.get(ScenarioData.str(c, "team", ""));
-                if (m == null || m.isEmpty()) return false;                          // đội chưa từng được lập: chưa "bị diệt"
+                if (m == null || m.isEmpty()) return false;                          // a force never raised: not yet "destroyed"
                 int alive = 0;
                 for (UUID u : m) { Entity e = ow.getEntity(u); if (e != null && e.isAlive()) alive++; }
                 return alive == 0;
@@ -181,9 +181,9 @@ public final class ScenarioRuntime {
         return n;
     }
 
-    private static final double SIGHT_UNIT = 30.0D, SIGHT_VILLAGER = 24.0D, SIGHT_BUILDING = 32.0D, SIGHT_PLAYER = 40.0D;   // như tầm nhìn sương mù ở client (Minimap)
+    private static final double SIGHT_UNIT = 30.0D, SIGHT_VILLAGER = 24.0D, SIGHT_BUILDING = 32.0D, SIGHT_PLAYER = 40.0D;   // like the client's fog vision (Minimap)
 
-    /** Phe `viewer` đã nhìn thấy quân / công trình của phe `target` (nằm trong tầm nhìn của lính, dân, công trình hoặc người chơi của viewer). */
+    /** Faction `viewer` has seen troops / buildings of faction `target` (within vision of viewer's soldiers, villagers, buildings or player). */
     private static boolean detect(MinecraftServer server, ServerLevel ow, UUID viewer, UUID target, String what) {
         List<double[]> src = new ArrayList<>();
         for (Entity e : ow.getAllEntities()) {
@@ -208,7 +208,7 @@ public final class ScenarioRuntime {
         return false;
     }
 
-    // ------------------------------------------------------------------ hành động
+    // ------------------------------------------------------------------ actions
     private static void act(MinecraftServer server, ScenarioData sc, ScenarioState st, JsonObject a, long secs) {
         String type = ScenarioData.str(a, "type", "");
         int slot = slotOf(a, "slot");
@@ -293,7 +293,7 @@ public final class ScenarioRuntime {
         }
     }
 
-    /** Nạp mục tiêu khai báo trong editor vào trạng thái ván (đầu ván): mục tiêu không "hiện từ đầu" bắt đầu ở trạng thái ẩn. */
+    /** Load editor-declared objectives into the match state (at start): ones not "shown from start" begin hidden. */
     static void initObjectives(ScenarioData sc, ScenarioState st) {
         st.objInit = true;
         for (ScenarioData.ObjDef d : sc.objectives) {
@@ -303,7 +303,7 @@ public final class ScenarioRuntime {
         st.setDirty();
     }
 
-    /** Mục tiêu đếm số: cờ đạt đích thì tự hoàn thành (bị gạch). */
+    /** Counting objectives: complete (struck through) when the flag reaches the target. */
     private static void autoCompleteObjectives(MinecraftServer server, ScenarioState st) {
         for (var o : st.objectives.values()) {
             if (o.state == 0 && o.goal > 0 && st.flags.getOrDefault(o.flag, 0) >= o.goal) {
@@ -316,7 +316,7 @@ public final class ScenarioRuntime {
     private static void objective(MinecraftServer server, ScenarioState st, String id, String text, String state, int goal, String flag) {
         if (id.isEmpty()) return;
         ScenarioState.Objective o = st.objectives.computeIfAbsent(id, k -> new ScenarioState.Objective());
-        if (!text.isEmpty()) o.text = text;                    // tương thích tệp cũ: mục tiêu khai báo ngay trong hành động
+        if (!text.isEmpty()) o.text = text;                    // old file compatibility: objectives declared inside actions
         if (goal > 0) { o.goal = goal; o.flag = flag; }
         String prefix;
         switch (state) {
@@ -331,11 +331,11 @@ public final class ScenarioRuntime {
 
     private static int lastObjHash = Integer.MIN_VALUE;
 
-    /** Gửi danh sách mục tiêu cho mọi người chơi khi nó thay đổi (HUD Mục tiêu). */
+    /** Send the objective list to all players when it changes (Objectives HUD). */
     static void syncObjectives(MinecraftServer server, ScenarioState st) {
         List<String> texts = new ArrayList<>(); List<int[]> nums = new ArrayList<>();
         for (var e : st.objectives.values()) {
-            if (e.state == 3) continue;                                         // ẩn: không hiện trên HUD
+            if (e.state == 3) continue;                                         // hidden: not on the HUD
             texts.add(e.text);
             nums.add(new int[]{e.state, e.goal > 0 ? Math.min(e.goal, st.flags.getOrDefault(e.flag, 0)) : 0, e.goal});
         }
@@ -345,23 +345,23 @@ public final class ScenarioRuntime {
         com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new com.aoe2mod.network.ModNetwork.ScenarioObjectives(texts, nums));
     }
 
-    /** Ván mới / người mới vào: gửi lại từ đầu. */
+    /** New match / new joiner: send from scratch. */
     public static void resetObjectiveSync() { lastObjHash = Integer.MIN_VALUE; }
 
     private static void result(MinecraftServer server, ScenarioState st, boolean win, String text) {
         st.result = win ? 1 : 2;
         st.setDirty();
-        // màn Thắng / Thua do client vẽ (client/campaign/ResultScreen); lời nhắn đi kèm trong gói
+        // the Victory / Defeat screen is drawn by the client (client/campaign/ResultScreen); the message comes in the packet
         com.aoe2mod.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new com.aoe2mod.network.ModNetwork.ScenarioResult(win, text));
     }
 
-    // ------------------------------------------------------------------ đội quân (TaskForce)
+    // ------------------------------------------------------------------ troops (TaskForce)
     private static UnitType unitById(String id) {
         for (UnitType t : UnitType.values()) if (t.id.equals(id)) return t;
         return null;
     }
 
-    /** Điểm xuất hiện của đội: tâm vùng, hoặc cạnh công trình đầu tiên của chủ. */
+    /** The force's spawn point: area centre, or beside the owner's first building. */
     private static BlockPos spawnCenter(ServerLevel ow, ScenarioData sc, UUID owner, String zone) {
         ScenarioData.Zone z = sc.zones.get(zone);
         if (z != null) return new BlockPos(z.cx(), 0, z.cz());
@@ -389,8 +389,8 @@ public final class ScenarioRuntime {
             TrainRecipe rec = TrainRecipe.byId(uid);
             for (int i = 0; i < tf.counts.get(k); i++) {
                 wanted++;
-                if (pop.count(owner) >= pop.cap(owner)) continue;                              // hết chỗ ở: bỏ qua
-                if (rec != null && !Economy.spend(server, owner, rec.food(), rec.wood(), rec.gold(), rec.stone())) continue;   // thiếu tài nguyên: bỏ qua
+                if (pop.count(owner) >= pop.cap(owner)) continue;                              // out of housing: skip
+                if (rec != null && !Economy.spend(server, owner, rec.food(), rec.wood(), rec.gold(), rec.stone())) continue;   // short of resources: skip
                 double x = c.getX() + 0.5D + (RND.nextDouble() - 0.5D) * 6.0D, zz = c.getZ() + 0.5D + (RND.nextDouble() - 0.5D) * 6.0D;
                 double y = ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(zz));
                 Entity e = villager ? ModEntities.VILLAGER.get().create(ow) : ModEntities.UNITS.get(ut).get().create(ow);
@@ -425,7 +425,7 @@ public final class ScenarioRuntime {
                     if (owner != null) for (var be : AreaRegistry.coresOf(ow, owner)) if (be.getKind() == com.aoe2mod.economy.AreaKind.TOWN_CENTER) { home = be.getBlockPos().offset(0, 0, 8); break; }
                     if (home != null) go(ow, u, home);
                 }
-                default -> {                                                                    // move / attack: đi tới vùng, tới nơi thì đứng canh và tự đánh địch quanh đó
+                default -> {                                                                    // move / attack: go to the area, then stand guard and attack enemies around
                     if (z == null) continue;
                     if (order.equals("attack")) u.setStance(UnitStance.AGGRESSIVE);
                     go(ow, u, new BlockPos(z.cx() + RND.nextInt(5) - 2, 0, z.cz() + RND.nextInt(5) - 2));
@@ -439,7 +439,7 @@ public final class ScenarioRuntime {
         u.orderMove(new BlockPos(xz.getX(), y, xz.getZ()));
     }
 
-    // ------------------------------------------------------------------ đặt foundation cho AI
+    // ------------------------------------------------------------------ place a foundation for the AI
     private static void aiBuild(MinecraftServer server, ScenarioData sc, int slot, String buildingId, String zone) {
         Building b = Building.byId(buildingId);
         ScenarioData.Zone z = sc.zones.get(zone);
@@ -454,7 +454,7 @@ public final class ScenarioRuntime {
         }
         Rotation rot = Rotation.NONE;
         final String sv = com.aoe2mod.building.BuildingTemplate.variantOf(server, owner);
-        // thử các điểm xoắn ốc quanh tâm vùng (bước = bề rộng công trình), lấy chỗ đầu tiên đặt được
+        // try spiral points around the area centre (step = building width), take the first placeable
         int step = Math.max(b.width, b.depth) + 1;
         for (int ring = 0; ring <= 4; ring++) {
             for (int dx = -ring; dx <= ring; dx++) for (int dz = -ring; dz <= ring; dz++) {

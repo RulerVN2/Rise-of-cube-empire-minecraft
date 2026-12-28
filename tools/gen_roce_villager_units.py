@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""ROCE: sinh các lính phe Villager dựa trên RoceVillagerSoldier (thân Militia của RoN) và đăng ký vào mọi chỗ cần.
-Chạy lại được (mỗi bước chỉ chèn nếu chưa có; lớp Unit / Prod luôn ghi lại từ bảng UNITS bên dưới).
-Dùng: python3 tools/gen_roce_villager_units.py
-Số liệu (máu, tốc độ, sát thương, nhịp đánh, tầm, giáp, giá) lấy từ legacy/src/main/java/com/aoe2mod/unit/Balance.java:
-  nhịp đánh = 20 / cd (tick); giáp = armorPoints (LIGHT/UNARMORED 0, MEDIUM 2, HEAVY 6, FORTIFIED 10, +2 mỗi điểm);
-  kháng tầm xa = HEAVY 0.15, FORTIFIED 0.30; giá = (0 lương thực, gỗ, vàng -> ô quặng của RoN, giây, dân số)."""
+"""ROCE: generate Villager faction soldiers based on RoceVillagerSoldier (RoN's Militia body) and register everywhere needed.
+Rerunnable (each step inserts only if missing; Unit / Prod classes always rewritten from the UNITS table below).
+Use: python3 tools/gen_roce_villager_units.py
+Stats (health, speed, damage, attack rate, range, armour, price) from legacy/src/main/java/com/aoe2mod/unit/Balance.java:
+  attack rate = 20 / cd (ticks); armour = armorPoints (LIGHT/UNARMORED 0, MEDIUM 2, HEAVY 6, FORTIFIED 10, +2 per point);
+  ranged resistance = HEAVY 0.15, FORTIFIED 0.30; price = (0 food, wood, gold -> RoN's ore slot, seconds, population)."""
 import os, re
 
 R = 'src/main/java/com/solegendary/reignofnether/'

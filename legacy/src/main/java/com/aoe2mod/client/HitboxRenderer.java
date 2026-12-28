@@ -18,15 +18,15 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.UUID;
 
 /**
- * Viền hitbox của công trình (vùng lính không đi qua được). Camera RTS: viền mỏng trên nền cho mọi công trình
- * (xanh = của mình, đỏ = của người khác, vàng = công trường) và khung 3D đầy đủ cho công trình đang chọn; phím H bật khung 3D cho tất cả.
+ * Building hitbox outlines (areas soldiers can't pass). RTS camera: thin outline on the ground for every building
+ * (green = own, red = others, yellow = construction site) and a full 3D box for the selected one; H turns on 3D boxes for all.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class HitboxRenderer {
-    /** Phím H (ở màn chỉ huy): vẽ khung 3D cho mọi công trình, kể cả khi không dùng camera RTS. */
+    /** H key (on the command screen): draw 3D boxes for all buildings, even without the RTS camera. */
     public static boolean showAll;
 
-    /** Công trình của mình đang nằm dưới con trỏ (CommandScreen cập nhật mỗi khung hình): viền 3D sáng để biết bấm sẽ trúng. */
+    /** Own building under the cursor (CommandScreen updates every frame): bright 3D outline to show the click will hit. */
     public static net.minecraft.core.BlockPos hover;
 
     private static final double RANGE = 150.0D;
@@ -56,7 +56,7 @@ public class HitboxRenderer {
             else { r = 1.0F; g = 0.3F; bl = 0.3F; }
             AABB ground = new AABB(bb.minX, bb.minY + 0.02D, bb.minZ, bb.maxX, bb.minY + 0.05D, bb.maxZ);
             LevelRenderer.renderLineBox(ps, vc, ground.move(-cam.x, -cam.y, -cam.z), r, g, bl, sel ? 1.0F : 0.6F);
-            if (b.site()) {                                          // nền công trường: kẻ ô như móng nhà để dễ thấy và dễ bấm (như RoN)
+            if (b.site()) {                                          // construction floor: grid lines like a house foundation, easy to see and click (like RoN)
                 for (double x = bb.minX + 1.0D; x < bb.maxX - 0.01D; x += 1.0D) {
                     LevelRenderer.renderLineBox(ps, vc, new AABB(x, bb.minY + 0.03D, bb.minZ, x, bb.minY + 0.03D, bb.maxZ).move(-cam.x, -cam.y, -cam.z), r, g, bl, 0.45F);
                 }

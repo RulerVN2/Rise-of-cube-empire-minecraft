@@ -11,7 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 
-/** HUD "Objectives" của kịch bản (góc trên phải): ➤ đang làm (kèm tiến độ x/y), ✔ xong, ✘ thất bại. */
+/** Scenario "Objectives" HUD (top right): ➤ in progress (with x/y), ✔ done, ✘ failed. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ObjectivesHud {
     private static List<String> texts = new ArrayList<>();
@@ -50,7 +50,7 @@ public final class ObjectivesHud {
             int col = n[0] == 1 ? 0xFF8FB89A : n[0] == 2 ? 0xFFE06C6C : 0xFFFFFFFF;
             g.drawString(font, mark, x0 + 8, y, col, true);
             g.drawString(font, lines.get(i), x0 + 20, y, col, true);
-            if (n[0] == 1) g.fill(x0 + 19, y + 4, x0 + 20 + font.width(lines.get(i)) + 1, y + 5, 0xFFC8E6CF);   // hoàn thành: gạch ngang như AoE2
+            if (n[0] == 1) g.fill(x0 + 19, y + 4, x0 + 20 + font.width(lines.get(i)) + 1, y + 5, 0xFFC8E6CF);   // done: struck through like AoE2
         }
     }
 }

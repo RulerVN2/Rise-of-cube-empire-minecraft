@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Nhập bản vẽ công trình The Horde (tools/art_horde/blueprints/*.txt) -> data/aoe2/buildings/<id>_horde.json.
-Công trình dùng lại ô cũ của mod (cùng id Building) nên bản vẽ nhỏ hơn khung được ĐỆM không khí sao cho ô lõi (rộng/2, 0, sâu/2) trùng nhau.
-Công trình mới (witch_hut, crypt, swamp_nest) cũng ghi bản gốc <id>.json vì không phe nào khác xây được.
-Dùng: python3 tools/gen_horde_pack.py"""
+"""Import The Horde building blueprints (tools/art_horde/blueprints/*.txt) -> data/aoe2/buildings/<id>_horde.json.
+Buildings reuse the mod's old slots (same Building id) so blueprints smaller than the frame are PADDED with air so the core (width/2, 0, depth/2) matches.
+New buildings (witch_hut, crypt, swamp_nest) also write the base <id>.json since no other faction can build them.
+Use: python3 tools/gen_horde_pack.py"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -10,7 +10,7 @@ import gen_nomad_pack as gn
 
 DATA = gn.DATA
 ART = os.path.join(HERE, "art_horde", "blueprints")
-# tên bản vẽ -> id Building trong mod (tên phe -> ô công trình)
+# blueprint name -> mod Building id (faction name -> building slot)
 BUILDING_ID = {"hollow_hall": "town_center", "bone_house": "house", "rot_depot": "lumber_camp", "brew_station": "mill",
                "bone_pit": "barracks", "spider_den": "stable", "blight_forge": "siege_workshop", "ritual_circle": "university",
                "graveyard": "blacksmith", "witch_hut": "witch_hut", "crypt": "crypt", "swamp_nest": "swamp_nest"}
@@ -45,10 +45,10 @@ if __name__ == "__main__":
     write_buildings()
 
 
-# ---- tài nguyên của 3 công trình mới (lõi, icon, lang, công thức)
+# ---- resources for the 3 new buildings (core, icon, lang, recipe)
 from PIL import Image
 ASSETS = gn.ASSETS
-NEW_INFO = {  # id: (tên, màu lõi, công thức)
+NEW_INFO = {  # id: (name, core colour, recipe)
     "witch_hut": ("Witch Hut", (120, 70, 150), ["tag:minecraft:planks", "minecraft:cauldron", "minecraft:spider_eye"]),
     "crypt": ("Crypt", (110, 112, 104), ["minecraft:mossy_cobblestone", "minecraft:iron_bars", "minecraft:bone"]),
     "swamp_nest": ("Swamp Nest", (86, 150, 70), ["minecraft:slime_ball", "tag:minecraft:planks", "minecraft:lily_pad"]),
@@ -56,7 +56,7 @@ NEW_INFO = {  # id: (tên, màu lõi, công thức)
 
 
 def iso_icon(name, size=64):
-    """Ảnh isometric (nền trắng) -> icon size x size nền trong suốt, cắt sát."""
+    """Isometric image (white background) -> size x size icon, transparent background, cropped tight."""
     im = Image.open(os.path.join(HERE, "art_horde", "iso", name + "_isometric.png")).convert("RGBA")
     px = im.load()
     for y in range(im.height):
@@ -111,7 +111,7 @@ def write_assets():
         lang[f"block.aoe2.{bid}_core"] = name + " Training Post"
         lang[f"gui.aoe2.train.title.{bid}_core"] = name + " - Train"
     wj(lang_p, lang)
-    # icon công trình theo ảnh GPT cho cả 12 (dùng khi Horde có icon riêng)
+    # building icons from the GPT images for all 12 (used when the Horde has own icons)
     out = os.path.join(tx, "gui", "horde", "building")
     os.makedirs(out, exist_ok=True)
     for name in BUILDING_ID:

@@ -16,13 +16,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Kịch bản do Map Builder xuất (aoe2_scenario.json cạnh level.dat): 8 ô người chơi kiểu AoE2 Scenario Editor.
- * Đơn vị đặt trong editor mang tag ScenarioSlot (1..8); khi ván bắt đầu, mỗi ô có một "chủ": người đang ngồi ở ô đó,
- * hoặc một UUID cố định cho ô không ai ngồi (quân của ô đó vẫn có phe, màu, văn minh và ngoại giao riêng).
+ * A scenario exported by the Map Builder (aoe2_scenario.json beside level.dat): 8 player slots like the AoE2 Scenario Editor.
+ * Units placed in the editor carry the ScenarioSlot tag (1..8); at match start each slot has an "owner": the seated player,
+ * or a fixed UUID for an unseated slot (its troops still have their faction, colour, civ and diplomacy).
  */
 public final class ScenarioData {
     public static final String FILE = "aoe2_scenario.json";
-    /** Dấu do menu Chiến dịch ghi vào thế giới đã chép: server tự ngồi người chơi vào ô của họ và bắt đầu ván. */
+    /** A marker the Campaign menu writes into the copied world: the server seats the player in their slot and starts the match. */
     public static final String CAMPAIGN_MARKER = "aoe2_campaign.json";
     public static final int SLOTS = 8;
 
@@ -32,40 +32,40 @@ public final class ScenarioData {
         public PlayerColor color = PlayerColor.BLUE;
         public int team, age;
         public int food, wood, gold, stone;
-        public boolean hasStart;                       // điểm camera bắt đầu do editor tính (Town Center đầu tiên > công trình > quân > vật giữ chỗ)
+        public boolean hasStart;                       // camera start point computed by the editor (first Town Center > building > troop > placeholder)
         public int startX, startZ;
         public String startKind = "";                  // town_center | building | unit | placeholder
     }
 
-    /** Công trình đặt sẵn trong editor: mod dựng xong ngay khi ván bắt đầu. rot 0..3 theo thứ tự Rotation (NONE, CW90, CW180, CCW90). */
+    /** Buildings preplaced in the editor: the mod finishes them at match start. rot 0..3 in Rotation order (NONE, CW90, CW180, CCW90). */
     public static final class Placed {
         public int slot, x, z, rot;
         public String building = "";
     }
 
     public final java.util.List<Placed> buildings = new java.util.ArrayList<>();
-    /** Ô có vật giữ chỗ vô hình (như "Invisible Object" của AoE2): không bị loại khi hết công trình quan trọng. Chỉ số 1..8. */
+    /** Slots with an invisible placeholder (like AoE2's "Invisible Object"): not eliminated when key buildings run out. Index 1..8. */
     public final boolean[] placeholder = new boolean[SLOTS + 1];
 
     public final String name;
     public final boolean fog;
     public final Player[] players = new Player[SLOTS];
-    public int difficulty = 1;                                                    // 0 Dễ, 1 Thường, 2 Khó
-    public int humanSlot = 1;                                                     // ô (1..8) của người chơi khi chơi đơn / chiến dịch
+    public int difficulty = 1;                                                    // 0 Easy, 1 Normal, 2 Hard
+    public int humanSlot = 1;                                                     // the player's slot (1..8) in single player / campaign
     public final Map<String, Zone> zones = new java.util.LinkedHashMap<>();
     public final Map<String, TaskForce> taskforces = new java.util.LinkedHashMap<>();
     public final AiCfg[] ai = new AiCfg[SLOTS];
     public final java.util.List<Trigger> triggers = new java.util.ArrayList<>();
     public final java.util.List<ObjDef> objectives = new java.util.ArrayList<>();
 
-    /** Mục tiêu khai báo trong editor: hiện từ đầu (shown) hoặc đợi trigger; goal > 0 thì tự hoàn thành khi cờ `flag` đạt goal. */
+    /** Objectives declared in the editor: shown from start (shown) or waiting for a trigger; with goal > 0, complete when flag `flag` reaches goal. */
     public static final class ObjDef {
         public String id = "", text = "", flag = "";
         public boolean shown = true;
         public int goal;
     }
 
-    /** Vùng chữ nhật vẽ trong editor (toạ độ khối, gồm cả hai đầu). */
+    /** A rectangle drawn in the editor (block coordinates, both ends included). */
     public static final class Zone {
         public String id = "", name = "";
         public int x0, z0, x1, z1;
@@ -74,25 +74,25 @@ public final class ScenarioData {
         public int cz() { return (z0 + z1) / 2; }
     }
 
-    /** Thành phần một đội: danh sách (loại quân, số lượng). */
+    /** A force's composition: list of (unit type, count). */
     public static final class TaskForce {
         public String id = "", name = "";
         public final java.util.List<String> units = new java.util.ArrayList<>();
         public final java.util.List<Integer> counts = new java.util.ArrayList<>();
     }
 
-    /** Cài đặt AI của một ô không có người ngồi. jobs = tỉ trọng {food, wood, gold, stone}. */
+    /** AI settings for an unseated slot. jobs = weights {food, wood, gold, stone}. */
     public static final class AiCfg {
         public boolean enabled, cheat;
-        public int cheatRate = 60;                     // mỗi loại tài nguyên mỗi phút khi cheat bật
-        public int builders = 2;                       // số dân tới xây mỗi công trường
+        public int cheatRate = 60;                     // of each resource per minute when cheat is on
+        public int builders = 2;                       // villagers sent per construction site
         public int[] jobs = {25, 40, 20, 15};
     }
 
     public static final class Trigger {
         public String id = "", name = "";
         public boolean enabled = true, once = true, any;
-        public int repeat;                              // giây giữa hai lần chạy khi không "once"
+        public int repeat;                              // seconds between runs when not "once"
         public boolean[] diff = {true, true, true};
         public final java.util.List<JsonObject> conds = new java.util.ArrayList<>();
         public final java.util.List<JsonObject> acts = new java.util.ArrayList<>();
@@ -107,7 +107,7 @@ public final class ScenarioData {
     private static final Map<MinecraftServer, ScenarioData> CACHE = new java.util.WeakHashMap<>();
     private static final ScenarioData NONE = new ScenarioData("", true);
 
-    /** Kịch bản của thế giới này, hoặc null nếu không có tệp (hoặc tệp hỏng). */
+    /** This world's scenario, or null if no file (or broken file). */
     @Nullable
     public static ScenarioData get(@Nullable MinecraftServer server) {
         if (server == null) return null;
@@ -132,7 +132,7 @@ public final class ScenarioData {
         }
     }
 
-    /** Dành cho GameTest: dựng kịch bản từ JSON mà không cần tệp / không đụng kịch bản thật của thế giới. */
+    /** For GameTest: build a scenario from JSON without a file / without touching the world's real scenario. */
     public static ScenarioData parseForTest(String text) { return parse(text); }
 
     static ScenarioData parse(String text) {
@@ -248,18 +248,18 @@ public final class ScenarioData {
     private static final java.util.Set<UUID> SYNTHETIC = new java.util.HashSet<>();
     static { for (int i = 1; i <= SLOTS; i++) SYNTHETIC.add(syntheticOwner(i)); }
 
-    /** Chủ này là "chủ ảo" của một ô kịch bản không có người ngồi (kinh tế do AI/kịch bản quản lý)? */
+    /** Is this owner the "virtual owner" of an unseated scenario slot (economy run by AI/scenario)? */
     public static boolean isSynthetic(@Nullable UUID id) { return id != null && SYNTHETIC.contains(id); }
 
-    /** Số ô (1..8) ứng với chủ ảo, hoặc 0. */
+    /** Slot number (1..8) of a virtual owner, or 0. */
     public static int slotOfSynthetic(UUID id) { for (int i = 1; i <= SLOTS; i++) if (syntheticOwner(i).equals(id)) return i; return 0; }
 
-    /** UUID cố định đại diện cho ô không có người ngồi. */
+    /** The fixed UUID representing an unseated slot. */
     public static UUID syntheticOwner(int slot) {
         return UUID.nameUUIDFromBytes(("aoe2-scenario-slot-" + slot).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    /** Chủ `id` (người ngồi hoặc chủ ảo) thuộc một ô có vật giữ chỗ vô hình? */
+    /** Does owner `id` (player or virtual) belong to a slot with an invisible placeholder? */
     public static boolean hasPlaceholder(MinecraftServer server, UUID id) {
         ScenarioData sc = get(server);
         if (sc == null || id == null) return false;
@@ -268,14 +268,14 @@ public final class ScenarioData {
         return slot >= 1 && slot <= SLOTS && sc.placeholder[slot];
     }
 
-    /** Chủ của ô `slot` (1..8): người đang ngồi, hoặc UUID cố định. */
+    /** Owner of slot `slot` (1..8): the seated player, or the fixed UUID. */
     public static UUID ownerOf(MinecraftServer server, int slot) {
         MatchData d = MatchData.get(server);
         UUID seated = slot >= 1 && slot <= MatchData.MAX_SLOTS ? d.slots[slot - 1].player : null;
         return seated != null ? seated : syntheticOwner(slot);
     }
 
-    /** Đơn vị vừa nạp mang tag ScenarioSlot mà chưa có chủ: gán chủ theo ô, nếu ván kịch bản đang chạy. */
+    /** A just loaded unit with the ScenarioSlot tag and no owner: assign by slot, if the scenario match is running. */
     public static void tryAdopt(net.minecraft.world.entity.Entity e) {
         if (!(e.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         int slot; boolean hasOwner;

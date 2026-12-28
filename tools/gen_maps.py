@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Map cho màn hình tạo thế giới: biome Arabia (khô, không mưa, không quái), preset thế giới (hiện ở nút World Type),
-thú săn xuất hiện ở Arabia, lang. Bộ sinh địa hình viết bằng Java (world/ArabiaChunkGenerator). Chạy trong build_all (sau gen_game)."""
+"""Maps for the world creation screen: Arabia biome (dry, no rain, no mobs), world preset (shown in the World Type button),
+game spawning in Arabia, lang. The terrain generator is Java (world/ArabiaChunkGenerator). Runs in build_all (after gen_game)."""
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "src", "main", "resources", "data")
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2")
 
-PRESETS = {  # id: (tên hiển thị, kích thước, số người)
+PRESETS = {  # id: (display name, size, players)
     "arabia_tiny": ("Rise of Cubic Empire: Arabia (Tiny, 2 players)", 256, 2),
     "arabia_small": ("Rise of Cubic Empire: Arabia (Small, 4 players)", 384, 4),
     "arabia_medium": ("Rise of Cubic Empire: Arabia (Medium, 8 players)", 512, 8),
-    "ron_arabia": ("Rise of Cubic Empire: RoN Arabia (4 players)", 304, 4),   # size 304 = bản đồ nướng sẵn từ "[Tribute] RoN Arabia" (world/RonMap)
-    "age_of_empires": ("Rise of Cubic Empire...", 384, 4),   # mục duy nhất trong nút World Type: chọn nó thì mở menu AoE2 (client/Aoe2WorldScreen)
+    "ron_arabia": ("Rise of Cubic Empire: RoN Arabia (4 players)", 304, 4),   # size 304 = baked map from "[Tribute] RoN Arabia" (world/RonMap)
+    "age_of_empires": ("Rise of Cubic Empire...", 384, 4),   # the only entry in the World Type button: choosing it opens the AoE2 menu (client/Aoe2WorldScreen)
 }
 MENU = "age_of_empires"
 
@@ -48,7 +48,7 @@ def presets():
                 "type": "aoe2:arabia", "size": size, "players": players,
                 "biome_source": {"type": "minecraft:fixed", "biome": "aoe2:arabia"}}},
             "minecraft:the_nether": nether, "minecraft:the_end": end}})
-    # nút World Type chỉ có 1 mục AoE2 (mở menu); các map thật nằm ở danh sách phụ (giữ Alt) để menu tra ra
+    # the World Type button only has 1 AoE2 entry (opens the menu); real maps are in the secondary list (hold Alt) for the menu to find
     wj(os.path.join(DATA, "minecraft", "tags", "worldgen", "world_preset", "normal.json"),
        {"replace": False, "values": ["aoe2:" + MENU]})
     wj(os.path.join(DATA, "minecraft", "tags", "worldgen", "world_preset", "extended.json"),

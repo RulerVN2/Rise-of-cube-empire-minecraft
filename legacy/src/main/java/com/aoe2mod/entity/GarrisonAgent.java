@@ -4,16 +4,16 @@ import net.minecraft.core.BlockPos;
 
 import javax.annotation.Nullable;
 
-/** Đơn vị nhận được lệnh đồn trú: đi vào công trình (lõi core) hoặc lên xe ram (id thực thể). Xem GarrisonGoal. */
+/** A unit ordered to garrison: enter a building (core) or board a ram (entity id). See GarrisonGoal. */
 public interface GarrisonAgent {
     @Nullable BlockPos garrisonCore();
 
-    /** Id thực thể xe ram cần lên, -1 nếu không có. */
+    /** Id of the ram entity to board, -1 if none. */
     int garrisonRam();
 
-    /** Quá tickCount này mà chưa vào được thì bỏ lệnh. */
+    /** Past this tickCount without getting in, drop the order. */
     int garrisonUntil();
 
-    /** Đặt lệnh (core = null và ramId = -1 để hủy). */
+    /** Set the order (core = null and ramId = -1 to cancel). */
     void orderGarrison(@Nullable BlockPos core, int ramId, int untilTick);
 }

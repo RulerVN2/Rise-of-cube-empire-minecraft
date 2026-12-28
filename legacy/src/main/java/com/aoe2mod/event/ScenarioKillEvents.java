@@ -14,12 +14,12 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.UUID;
 
-/** Đếm quân địch bị hạ cho từng ô kịch bản: cờ kills_<ô> (dùng cho điều kiện "Số địch đã hạ" và mục tiêu đếm số). */
+/** Count enemies killed per scenario slot: flag kills_<slot> (for the "enemies killed" condition and counting objectives). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class ScenarioKillEvents {
     private ScenarioKillEvents() {}
 
-    /** Người mới vào giữa ván: gửi lại danh sách mục tiêu ở nhịp kế. */
+    /** A player joining mid-match: resend the objective list next beat. */
     @SubscribeEvent
     public static void onLogin(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) { com.aoe2mod.game.ScenarioRuntime.resetObjectiveSync(); }
 

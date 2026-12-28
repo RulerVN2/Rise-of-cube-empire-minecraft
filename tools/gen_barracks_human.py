@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Barracks Human v547 (concept duyệt ngày 30/11): doanh trại khung gỗ 9 x 11 x 8, không lát nền đá, sân cỏ.
-Sinh tools/art_human/blueprints/barrack.txt rồi data/aoe2/buildings/barracks_human.json (qua gen_nomad_pack.blueprint_json).
-Mặt tiền ở z thấp (sân z0..2), sảnh z3..10. Ô lõi (4,0,5) để trống."""
+"""Human Barracks v547 (concept approved 30/11): timber frame barracks 9 x 11 x 8, no stone floor, grass yard.
+Generates tools/art_human/blueprints/barrack.txt then data/aoe2/buildings/barracks_human.json (via gen_nomad_pack.blueprint_json).
+Front at low z (yard z0..2), hall z3..10. Core cell (4,0,5) left empty."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_nomad_pack as g
@@ -16,7 +16,7 @@ def bars(ns): return "minecraft:iron_bars[east=%s,north=%s,south=%s,west=%s,wate
 def fence(e=False, w=False): return "minecraft:oak_fence[east=%s,north=false,south=false,west=%s,waterlogged=false]" % (str(e).lower(), str(w).lower())
 def stair(f, top=False): return f"minecraft:spruce_stairs[facing={f},half=bottom,shape=straight,waterlogged=false]"
 
-# --- tầng đất / sàn (y=-1): sân cỏ, lối đi đường đất, sàn ván trong sảnh
+# --- ground / floor layer (y=-1): grass yard, dirt path, plank floor in the hall
 for x in range(W):
     for z in range(D):
         put(x, -1, z, PLANKS if z >= 4 and 0 < x < 8 and z < 10 else "minecraft:grass_block[snowy=false]")
@@ -24,7 +24,7 @@ for z in range(0, 4):
     put(4, -1, z, "minecraft:dirt_path")
 put(4, -1, 3, "minecraft:dirt_path")
 
-# --- sảnh z3..10 (khung tường), trục ridge theo x
+# --- hall z3..10 (wall frame), ridge axis along x
 Z0, Z1 = 3, 10
 door = (4, Z0)
 for x in range(W):
@@ -42,15 +42,15 @@ for x in range(W):
             else:
                 put(x, y, z, PLASTER)
         put(x, 3, z, log("x" if z in (Z0, Z1) else "z"))
-# cửa gỗ ở mặt tiền (tầng 0-1), lanh tô ván ở tầng 2
+# wooden door on the front (storeys 0-1), plank lintel on storey 2
 for y, half in ((0, "lower"), (1, "upper")):
     put(4, y, Z0, f"minecraft:spruce_door[facing=south,half={half},hinge=left,open=false,powered=false]")
 put(4, 2, Z0, PLANKS)
-# bảng màu đội hai bên cửa (thay cờ treo)
+# team colour panels beside the door (instead of hanging flags)
 for x in (2, 6):
     for y in (1, 2):
         put(x, y, Z0, "minecraft:blue_wool")
-# mái hai dốc vân sam (mặt tiền z3 -> thấp, đỉnh ở z6/z7)
+# two slope spruce roof (front z3 -> low, peak at z6/z7)
 roof = {3: 4, 4: 5, 5: 6, 6: 7, 7: 7, 8: 6, 9: 5, 10: 4}
 for z, ry in roof.items():
     for x in range(W):
@@ -58,14 +58,14 @@ for z, ry in roof.items():
     for y in range(4, ry):
         for x in (0, 8):
             put(x, y, z, PLASTER)
-# hiên cửa: 2 cột, mái phiến
+# porch: 2 posts, slab roof
 for x in (3, 5):
     for y in range(0, 3):
         put(x, y, 2, fence())
 for x in range(3, 6):
     put(x, 3, 2, "minecraft:spruce_slab[type=top,waterlogged=false]")
-# sân: hàng rào + bia tập bắn trên rơm + thùng + cột cờ màu đội
-for x in (1, 2, 3, 5, 6, 7):                      # x=4: lối vào sân
+# yard: fence + archery target on straw + barrel + team colour flagpole
+for x in (1, 2, 3, 5, 6, 7):                      # x=4: entrance to the yard
     put(x, 0, 0, fence(e=x in (1, 2, 5, 6), w=x in (2, 3, 6, 7)))
 for x in (2, 6):
     put(x, 0, 1, "minecraft:hay_block[axis=y]")
@@ -76,7 +76,7 @@ for y in range(0, 3):
     put(0, y, 2, fence())
 put(1, 2, 2, "minecraft:blue_wool"); put(2, 2, 2, "minecraft:blue_wool")
 
-# --- ghi bản vẽ
+# --- write the blueprint
 chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 legend = {AIR: "."}
 for blk in sorted(set(B.values())):

@@ -8,7 +8,7 @@ import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** v454: camera RTS: tin "nghiên cứu xong" / "lên đời" không vào khung chat mà hiện MỘT dòng giữa khung thông tin và minimap (CommandScreen vẽ). */
+/** v454: RTS camera: "research done" / "age up" messages don't go to chat but show as ONE line between the info frame and minimap (drawn by CommandScreen). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class HudNotice {
     private HudNotice() {}

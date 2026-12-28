@@ -1,6 +1,6 @@
 package com.aoe2mod.diplomacy;
 
-/** Thái độ của một người chơi với người chơi khác (như AoE2): đồng minh / trung lập / kẻ thù. */
+/** A player's stance toward another (like AoE2): ally / neutral / enemy. */
 public enum Stance {
     ALLY("ally"), NEUTRAL("neutral"), ENEMY("enemy");
 

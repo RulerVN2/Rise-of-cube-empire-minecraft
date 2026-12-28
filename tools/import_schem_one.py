@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v619: Sponge Schematic (.schem v2/v3) -> data/aoe2/buildings/<id>.json (size, palette, blocks [x,y,z,idx]).
-Dùng: python3 tools/import_schem_one.py <file.schem> <out.json> [--clear x,y,z] [--swap tên_cũ=tên_mới ...]
-Bỏ khối không khí; --clear xoá ô (ô lõi của công trình); --swap đổi tên khối (vd nether_portal=purple_stained_glass)."""
+Use: python3 tools/import_schem_one.py <file.schem> <out.json> [--clear x,y,z] [--swap old_name=new_name ...]
+Drop air blocks; --clear empties a cell (the building's core cell); --swap renames blocks (e.g. nether_portal=purple_stained_glass)."""
 import gzip, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from import_litematic import nbt, render
@@ -20,7 +20,7 @@ def main():
     s = d.get("Schematic", d)
     W, H, L = s["Width"], s["Height"], s["Length"]
     b = s.get("Blocks", s)
-    pal = b["Palette"] if "Palette" in b else s["Palette"]          # v3: Blocks.Palette; v2: Palette ở gốc
+    pal = b["Palette"] if "Palette" in b else s["Palette"]          # v3: Blocks.Palette; v2: Palette at root
     names = {v: k for k, v in pal.items()}
     raw = b["Data"] if "Data" in b else s["BlockData"]
     data, i, cur = [], 0, bytes(raw)

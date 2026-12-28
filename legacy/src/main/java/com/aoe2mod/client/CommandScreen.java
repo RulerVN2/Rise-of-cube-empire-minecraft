@@ -50,16 +50,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Chế độ chỉ huy (phím G). Ở thế giới RTS đây là giao diện camera RTS: kéo chuột trái chọn lính/dân, chuột phải ra lệnh
- * (đi / tấn công / chặt, đào, săn cho dân làng), nhấp công trình để huấn luyện, thanh dưới đáy có lệnh và menu xây công trình
- * (chọn công trình rồi nhấp ra đất để đặt, R xoay). Ở Phiêu lưu vẫn là chế độ chỉ huy cũ (đi bằng WASD, xoay bằng mũi tên).
+ * Command mode (G key). In an RTS world this is the RTS camera interface: left drag selects soldiers/villagers, right click orders
+ * (move / attack / chop, mine, hunt for villagers), click a building to train, the bottom bar has commands and the build menu
+ * (pick a building then click the ground to place, R rotates). In Adventure it is still the old command mode (WASD to move, arrows to rotate).
  */
 public class CommandScreen extends Screen {
-    /** Lính / dân đang chọn (giữ lại giữa các lần mở). */
+    /** Selected soldiers / villagers (kept between openings). */
     private static final Set<Integer> SELECTED = new LinkedHashSet<>();
     private static final int GREEN = 0xFF55FF55;
     private static final int PANEL_H = 80;
-    private static final int MINIMAP_W = 110;            // chừa chỗ cho minimap ở góc dưới phải
+    private static final int MINIMAP_W = 110;            // leave room for the minimap at bottom right
 
     private boolean dragging;
     private double dragX0, dragY0, mouseX, mouseY;
@@ -67,19 +67,19 @@ public class CommandScreen extends Screen {
     private int lastClickId = -1;
     private Vec3 marker;
     private boolean markerAttack;
-    private int markerEntity = -1;          // v287: mục tiêu tấn công còn sống => mũi đỏ bám theo nó
+    private int markerEntity = -1;          // v287: live attack target => the red arrow follows it
     private long markerTime;
     private boolean confirmDisband;
     private Button disbandButton;
-    private Button farmButton, plantButton, detonateButton, ejectButton;                          // cùng một ô: Plant hiện khi đang chọn Wagon Laager chưa cắm, ngược lại là Farm
+    private Button farmButton, plantButton, detonateButton, ejectButton;                          // same cell: Plant shows when an unplanted Wagon Laager is selected, otherwise Farm
     private long plantConfirmUntil;
-    /** v443: số pixel nâng khung chat vanilla lên khỏi HUD dưới trái (0 khi không ở màn chỉ huy RTS). */
+    /** v443: pixels to raise the vanilla chat box above the bottom-left HUD (0 when not on the RTS command screen). */
     public static int chatLift;
-    private static int primaryId = -1;                              // v859: id đơn vị đang hiện chân dung khi chọn nhiều
+    private static int primaryId = -1;                              // v859: unit id whose portrait shows when several are selected
     private net.minecraft.world.entity.EntityType<?> primaryType;
-    private final List<int[]> selCells = new ArrayList<>();        // v451: ô nhỏ từng lính đang chọn {x, y, w, h, id}
+    private final List<int[]> selCells = new ArrayList<>();        // v451: small cell per selected soldier {x, y, w, h, id}
     private boolean buildOpen;
-    /** Tab menu xây: 0 = dân sự, 1 = quân sự (như AoE2). */
+    /** Build menu tab: 0 = civilian, 1 = military (like AoE2). */
     private static int buildTab;
 
     private void toggleBuild(int tab) {
@@ -98,19 +98,19 @@ public class CommandScreen extends Screen {
         };
     }
 
-    /** v754: thứ tự ô trong menu xây theo logic RTS / RoN (Factions.registerBuildings): nhà chính -> nhà ở -> kho / kinh tế
-     *  -> tháp phòng thủ -> công trình quân sự theo tiến trình -> công nghệ -> công trình cuối -> chợ, cầu. Mỗi civ chỉ thấy phần của mình. */
+    /** v754: cell order in the build menu follows RTS / RoN logic (Factions.registerBuildings): main house -> housing -> storage / economy
+     *  -> defence towers -> military buildings by progression -> technology -> final building -> market, bridge. Each civ only sees its own. */
     private static final List<Building> BUILD_ORDER = List.of(
-            Building.TOWN_CENTER, Building.CENTRAL_PORTAL,                                   // Q: nhà chính (RoN: Town Centre / Mausoleum / Central Portal)
+            Building.TOWN_CENTER, Building.CENTRAL_PORTAL,                                   // Q: main house (RoN: Town Centre / Mausoleum / Central Portal)
             Building.LUMBER_CAMP, Building.MINING_CAMP, Building.PORTAL,                     // W: kho (RoN: Stockpile)
-            Building.HOUSE, Building.PORTAL_BASIC, Building.NETHER_HOUSE,                     // E: nhà ở
-            Building.MILL,                                                                    // R: ruộng / Mill (RoN: Farm)
-            Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // T: tháp
+            Building.HOUSE, Building.PORTAL_BASIC, Building.NETHER_HOUSE,                     // E: housing
+            Building.MILL,                                                                    // R: farm / Mill (RoN: Farm)
+            Building.WATCH_TOWER, Building.GUARD_TOWER, Building.KEEP, Building.DARK_TOWER,  // T: towers
             Building.BARRACKS, Building.STABLE, Building.HOGLIN_STABLE, Building.SWAMP_NEST, Building.WITCH_HUT,
-            Building.FLAME_SPIRE, Building.BASALT_SPRINGS, Building.WITHER_SHRINE, Building.BASTION, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: quân sự (sớm -> muộn)
-            Building.BLACKSMITH, Building.IRON_GOLEM_BUILDING, Building.UNIVERSITY,                                          // công nghệ (RoN: Library)
-            Building.FORTRESS,                                                                // công trình cuối (RoN: Castle / Stronghold / Fortress)
-            Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market ở cuối
+            Building.FLAME_SPIRE, Building.BASALT_SPRINGS, Building.WITHER_SHRINE, Building.BASTION, Building.CRYPT, Building.SIEGE_WORKSHOP,                   // Y..: military (early -> late)
+            Building.BLACKSMITH, Building.IRON_GOLEM_BUILDING, Building.UNIVERSITY,                                          // technology (RoN: Library)
+            Building.FORTRESS,                                                                // final building (RoN: Castle / Stronghold / Fortress)
+            Building.BRIDGE, Building.MARKET);                                                // RoN: Bridge, Market last
 
     /** v879: RoN Factions.registerBuildings order per faction (slots 1..10 = Q..P, then L F C X H). Buildings not listed fall back to BUILD_ORDER. */
     private static final java.util.Map<String, List<Building>> RON_ORDER = java.util.Map.of(
@@ -138,24 +138,24 @@ public class CommandScreen extends Screen {
                 .sorted(java.util.Comparator.comparingInt(CommandScreen::orderOf)).toArray(Building[]::new);
     }
 
-    /** Công trình cũ đã được nâng cấp thì ẩn khỏi menu xây (công trình đã xây vẫn còn): Watch Tower -> Guard Tower -> Keep, Stone Wall -> Fortified Wall. */
-    /** Công trình riêng của civ khác (vd. Xenon Hospital chỉ Byzantines) thì ẩn khỏi menu xây. */
+    /** Upgraded old buildings are hidden from the build menu (built ones remain): Watch Tower -> Guard Tower -> Keep, Stone Wall -> Fortified Wall. */
+    /** Buildings exclusive to another civ (e.g. Xenon Hospital Byzantines only) are hidden from the build menu. */
     private static boolean civLacks(Building b) {
         com.aoe2mod.civ.Civ c = com.aoe2mod.civ.Civ.byId(ClientTech.civ);
-        return b == Building.MINING_CAMP || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE    // v664: hai cổng này chỉ có bằng cách biến đổi Portal trơn (như RoN)
-                || c != null && !c.has(b.id);   // v548: Mining Camp gộp vào Storage Pit (Lumber Camp)
+        return b == Building.MINING_CAMP || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE    // v664: these two portals only come from converting a plain Portal (like RoN)
+                || c != null && !c.has(b.id);   // v548: Mining Camp merged into Storage Pit (Lumber Camp)
     }
 
     private static boolean superseded(Building b) {
         return switch (b) {
-            case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");      // v595: tháp gộp 1 ô, chỉ hiện bản của bậc đã nghiên cứu
+            case WATCH_TOWER -> ClientTech.techs.contains("guard_tower");      // v595: towers share 1 cell, only the researched tier shows
             case GUARD_TOWER -> !ClientTech.techs.contains("guard_tower") || ClientTech.techs.contains("keep");
             case STONE_WALL -> ClientTech.techs.contains("fortified_wall");
             default -> false;
         };
     }
 
-    /** MỘT nút đổi qua lại giữa công trình dân sự và quân sự (như AoE2): nhãn là trang sẽ chuyển tới, chú thích cho biết đang xem trang nào. */
+    /** ONE button toggles between civilian and military buildings (like AoE2): the label is the page it goes to, the tooltip says which page is shown. */
     private void addTabButtons(int x, int y, int w, int h, List<net.minecraft.client.gui.components.AbstractWidget> into, boolean shortLabel) {
         int other = 1 - buildTab;
         String key = other == 0 ? "gui.aoe2.build.tab.civil" : "gui.aoe2.build.tab.military";
@@ -170,20 +170,20 @@ public class CommandScreen extends Screen {
     }
     private boolean minimapDrag;
     private LivingEntity hoverEntity;
-    private int camDrag;                          // 0 không; 1 = Alt+chuột trái kéo bản đồ; 2 = xoay camera
+    private int camDrag;                          // 0 none; 1 = Alt+left drags the map; 2 = rotates the camera
     private static final java.util.List<Set<Integer>> GROUPS = new ArrayList<>();
     private int lastGroupKey;
     private long lastGroupTime;
     private static final int POP_COLS = 6;
     private Button idleButton;
     private int idleCount;
-    private boolean builtForBuilding;            // bảng lệnh đang dựng cho chế độ công trình hay chế độ lính
-    private List<Component> hoverTip;            // chú thích vẽ sau cùng (trên mọi thứ)
-    private final List<net.minecraft.client.gui.components.AbstractWidget> villagerWidgets = new ArrayList<>();   // nút riêng khi chỉ chọn dân làng (Stop, Farm)
+    private boolean builtForBuilding;            // whether the command panel is built for building mode or soldier mode
+    private List<Component> hoverTip;            // tooltips drawn last (above everything)
+    private final List<net.minecraft.client.gui.components.AbstractWidget> villagerWidgets = new ArrayList<>();   // separate button when only villagers are selected (Stop, Farm)
     private Button buildButton, milButton;
-    private int bgCell = 26, bgCols = 7;                                                                      // lưới biểu tượng công trình khi chọn dân làng
-    private final List<net.minecraft.client.gui.components.AbstractWidget> panelWidgets = new ArrayList<>();   // nút của bảng dưới: ẩn khi không chọn gì
-    private final long openedAt = System.currentTimeMillis();                                                  // gợi ý phím chỉ hiện ít giây đầu
+    private int bgCell = 26, bgCols = 7;                                                                      // building icon grid when villagers are selected
+    private final List<net.minecraft.client.gui.components.AbstractWidget> panelWidgets = new ArrayList<>();   // bottom panel buttons: hidden when nothing selected
+    private final long openedAt = System.currentTimeMillis();                                                  // key hints only show the first few seconds
 
     public CommandScreen() {
         super(Component.translatable("gui.aoe2.command.title"));
@@ -191,13 +191,13 @@ public class CommandScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void renderBackground(GuiGraphics g) {}          // không làm tối màn hình
+    @Override public void renderBackground(GuiGraphics g) {}          // don't darken the screen
 
     public static boolean isSelected(int id) { return SELECTED.contains(id); }
 
     public static void clearSelection() { SELECTED.clear(); }
 
-    /** Camera RTS đang bị kéo bằng chuột (Alt+chuột trái/phải, chuột giữa): tắt cuộn mép màn hình. */
+    /** The RTS camera is being dragged by mouse (Alt+left/right, middle): disable screen edge scrolling. */
     public boolean cameraDragging() { return camDrag != 0; }
 
     private static boolean rts() { return com.aoe2mod.play.PlayStyle.client == com.aoe2mod.play.PlayStyle.RTS; }
@@ -205,23 +205,23 @@ public class CommandScreen extends Screen {
     private int panelTop() { return height - PANEL_H; }
     private int panelRight() { return width - MINIMAP_W; }
 
-    // ---- bố cục kiểu RoN: thẻ lưới ô icon 24px ở góc dưới trái, khung thông tin bên phải thẻ, cột nút ở mép phải
-    private static final int BC = 16;                   // v413: ô công trình (menu xây + lưới dân làng) 16px, icon 14px; ô huấn luyện giữ GC vì vẽ vật phẩm 16px
-    private static final int GC = 18;                    // v404: ô lưới cỡ một ô inventory (trước 24)
-    private static final int CARD_H = 72;                // chiều cao khung thẻ giữ nguyên (khung thông tin bên phải cần 72px)
-    private int entryCount;                                  // số ô huấn luyện / nghiên cứu của công trình đang chọn (cache từ buildingEntries)
-    private int cardX() { return 4; }                                                                          // v454: lưới lệnh luôn ở góc dưới trái; hai nút xây nằm ngay dưới
+    // ---- RoN-style layout: 24px icon grid card at bottom left, info frame right of the card, button column at the right edge
+    private static final int BC = 16;                   // v413: building cells (build menu + villager grid) 16px, icon 14px; training cells keep GC since items draw 16px
+    private static final int GC = 18;                    // v404: grid cell the size of an inventory slot (was 24)
+    private static final int CARD_H = 72;                // card frame height unchanged (the info frame on the right needs 72px)
+    private int entryCount;                                  // number of training / research cells of the selected building (cached from buildingEntries)
+    private int cardX() { return 4; }                                                                          // v454: command grid always bottom left; the two build buttons right below
     private boolean bbShown() { return rts() && !builtForBuilding && selectedHasVillager(); }
-    /** v454: đỉnh lưới lệnh 3x3 của lính: sát đáy; có hai nút xây (đang chọn dân) thì nhích lên một hàng. */
-    private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && (selectedHasPlantableWagon() || selectedHasCreeper() || selectedHasMounted())); }      // v862: Detonate / Eject cũng cần hàng nút phụ, không đè lên lưới lệnh      // v456: hàng nút phụ (xẻng / kiếm / Farm, hoặc Plant của Wagon)
+    /** v454: top of the soldiers' 3x3 command grid: at the bottom; with the two build buttons (villagers selected) shift up a row. */
+    private boolean extraRow() { return bbShown() || (rts() && !builtForBuilding && (selectedHasPlantableWagon() || selectedHasCreeper() || selectedHasMounted())); }      // v862: Detonate / Eject also need the extra button row, not covering the command grid      // v456: extra button row (shovel / sword / Farm, or the Wagon's Plant)
     private int cmdY() { return rts() ? height - 4 - 2 * GC - (extraRow() ? BTN + 2 : 0) : cardY(); }
-    private int ronGridTop = Integer.MAX_VALUE;                                                                  // v883: đỉnh lưới nút RoN, chú thích nằm phía trên mốc này
-    private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // khung thông tin vừa vẽ (để chặn chuột + đặt dòng thông báo)
+    private int ronGridTop = Integer.MAX_VALUE;                                                                  // v883: top of the RoN button grid, tooltips sit above this line
+    private int hudTop = Integer.MAX_VALUE, hudRight;                                                           // the just drawn info frame (to block the mouse + place the message line)
     private void hudBg(GuiGraphics g, int x0, int y0, int x1) { HudSkin.panel(g, x0, y0, x1, height - 1); hudTop = y0; hudRight = x1; }
     private final Map<net.minecraft.client.gui.components.AbstractWidget, Integer> cmdRow = new java.util.HashMap<>();
     private int cardY() { return height - 4 - CARD_H; }
     private int cardCols() {
-        if (rts() && builtForBuilding && ClientBuilding.active()) return Math.max(6, Math.min(Math.max(9, (panelRight() - 8 - 180) / GC), (entryCount + 2) / 3));     // v302: University có nhiều tech: rộng tối đa theo màn hình
+        if (rts() && builtForBuilding && ClientBuilding.active()) return Math.max(6, Math.min(Math.max(9, (panelRight() - 8 - 180) / GC), (entryCount + 2) / 3));     // v302: University has many techs: max width by screen
         return villagerMode() ? 6 : 3;
     }
     private int infoX() {
@@ -229,23 +229,23 @@ public class CommandScreen extends Screen {
         return cardX() + cardCols() * GC + 4 + (villagerMode() ? 26 : 0);
     }
     private int uiRight() { return Math.min(panelRight(), infoX() + 176); }
-    /** Hàng nút nhỏ ngang ở góc trên phải (16px, cách 2px): Build, Diplomacy, Idle, Civ info, (Rally). i = 0 là nút ngoài cùng bên phải. */
+    /** Small horizontal button row at top right (16px, 2px apart): Build, Diplomacy, Idle, Civ info, (Rally). i = 0 is the rightmost. */
     private static final int BTN = 16, BTN_GAP = 2, BTN_COUNT = 5;
     private int rowX(int i) { return width - 4 - BTN - i * (BTN + BTN_GAP); }
 
     /**
-     * Kiểu RoN: bảng lệnh phía dưới chỉ hiện khi đang chọn lính / công trình (hoặc đang mở menu xây, đang đặt công trình, đặt điểm tập hợp).
-     * Không chọn gì thì chỉ còn dải nhỏ ba nút (Build, Diplomacy, Idle) cạnh minimap, để khung chat ở góc dưới trái không bị che.
+     * RoN style: the bottom command panel only shows when soldiers / buildings are selected (or the build menu, placement or rally point setting is active).
+     * With nothing selected only a small three-button strip (Build, Diplomacy, Idle) next to the minimap remains, so the bottom-left chat isn't covered.
      */
     private boolean panelShown() {
-        return !rts() || !SELECTED.isEmpty() || ClientBuilding.active() || RtsPlacement.active() || RtsRally.armed || (rts() && BuildingBars.selected != null);           // v412: mở menu xây không còn tự bật cả bảng dưới
+        return !rts() || !SELECTED.isEmpty() || ClientBuilding.active() || RtsPlacement.active() || RtsRally.armed || (rts() && BuildingBars.selected != null);           // v412: opening the build menu no longer opens the whole bottom panel
     }
 
-    /** v412: hai nút xây (xẻng / kiếm) ở góc dưới trái: ngay trên bảng lệnh khi có bảng, sát đáy khi không chọn gì. */
-    /** v443: false = không hiện sẵn lưới công trình dưới thẻ dân làng (menu xây chỉ mở khi bấm nút xây). */
+    /** v412: two build buttons (shovel / sword) bottom left: right above the command panel when there is one, at the bottom when nothing is selected. */
+    /** v443: false = don't pre-show the building grid under the villager card (the build menu only opens via the build button). */
     private static final boolean VILLAGER_GRID = false;
-    private static final int BW = 2 * 16 + 2;                                   // v452: hai nút xây chỉ có icon, xếp ngang
-    /** v443: nút Quân sự sát đáy, nút Dân sự ngay trên; thẻ lệnh dời sang phải hai nút. */
+    private static final int BW = 2 * 16 + 2;                                   // v452: the two build buttons are icon only, side by side
+    /** v443: Military button at the bottom, Civilian button above; the command card shifts right of the two buttons. */
     private boolean selectedHasCreeper() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
@@ -254,12 +254,12 @@ public class CommandScreen extends Screen {
     }
     private int milY() { return height - 4 - BTN; }
     private int civY() { return milY(); }
-    /** Đáy menu xây popup: ngay trên thẻ lệnh khi có thẻ, ngay trên hai nút khi không chọn gì. */
-    private int popBottom() { return rts() && panelShown() && !builtForBuilding ? cmdY() - 2 : civY() - 2; }      // v755: như RoN, lưới công trình nằm TRÊN lưới lệnh (lệnh vẫn hiện)                                  // v454: menu xây nằm gọn ở góc dưới trái, ngay trên hai nút xây (thay chỗ lưới lệnh)
+    /** Bottom of the popup build menu: right above the command card when present, right above the two buttons when nothing is selected. */
+    private int popBottom() { return rts() && panelShown() && !builtForBuilding ? cmdY() - 2 : civY() - 2; }      // v755: like RoN, the building grid sits ABOVE the command grid (commands still show)                                  // v454: build menu fits the bottom-left corner, right above the two build buttons (in place of the command grid)
     private int bbY() { return civY(); }
 
-    /** v754: như RoN, chọn dân làng là menu công trình mở luôn (không phải bấm nút xẻng). Chỉ tự mở khi vùng chọn vừa đổi
-     *  sang toàn dân làng, hoặc vừa đặt xong / hủy đặt một công trình; người chơi đóng bằng X / Esc thì giữ đóng tới lần chọn sau. */
+    /** v754: like RoN, selecting villagers opens the building menu (no shovel button). Only auto-opens when the selection just changed
+     *  to all villagers, or a placement just finished / was cancelled; closed by the player with X / Esc it stays closed until the next selection. */
     private java.util.Set<Integer> lastSel = java.util.Set.of();
     private boolean wasPlacing;
 
@@ -277,15 +277,15 @@ public class CommandScreen extends Screen {
         rebuildWidgets();
     }
 
-    /** Chỉ chọn dân làng (không lẫn lính): bảng dưới hiện lưới biểu tượng công trình (như thanh build của RoN) thay cho nút lệnh lính. */
+    /** Only villagers selected (no soldiers): the bottom panel shows the building icon grid (like RoN's build bar) instead of soldier command buttons. */
     private boolean villagerMode() {
         Minecraft mc = Minecraft.getInstance();
-        if (!VILLAGER_GRID || !rts() || mc.level == null || builtForBuilding || SELECTED.isEmpty()) return false;     // v443: lưới công trình không còn hiện sẵn; chỉ mở bằng hai nút xây (menu popup)
+        if (!VILLAGER_GRID || !rts() || mc.level == null || builtForBuilding || SELECTED.isEmpty()) return false;     // v443: the building grid no longer pre-shows; only opens via the two build buttons (popup menu)
         for (int id : SELECTED) if (!(mc.level.getEntity(id) instanceof VillagerUnit)) return false;
         return true;
     }
 
-    /** Chat mở từ màn chỉ huy: bỏ ký tự của chính phím mở chat (T, /) lọt vào ô nhập ngay sau khi mở. */
+    /** Chat opened from the command screen: drop the chat key's own character (T, /) leaking into the input box right after opening. */
     private static class RtsChatScreen extends net.minecraft.client.gui.screens.ChatScreen {
         private final long openedAt = System.currentTimeMillis();
 
@@ -293,7 +293,7 @@ public class CommandScreen extends Screen {
 
         RtsChatScreen(String initial, net.minecraft.client.gui.screens.Screen parent) { super(initial); this.parent = parent; }
 
-        /** v287: đóng chat (Enter / Esc) thì quay lại NGAY đúng màn chỉ huy cũ, không để một tick không có màn hình (con trỏ bị khoá, bấm chuột không vào được). */
+        /** v287: closing chat (Enter / Esc) returns IMMEDIATELY to the old command screen, with no screenless tick (cursor grabbed, clicks don't register). */
         @Override
         public boolean keyPressed(int key, int scan, int mods) {
             boolean r = super.keyPressed(key, scan, mods);
@@ -322,17 +322,17 @@ public class CommandScreen extends Screen {
 
     private int bgY() { return cardY(); }
 
-    /** Biểu tượng công trình 32x32 (render isometric của chính công trình), thu / phóng về size x size. */
+    /** 32x32 building icon (isometric render of the building itself), scaled to size x size. */
     private static final java.util.Map<String, Boolean> THUMB_OK = new java.util.HashMap<>();
     private static final ResourceLocation FRAME = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame.png");
     private static final ResourceLocation FRAME_SEL = new ResourceLocation("aoe2", "textures/gui/hud/frames/icon_frame_selected.png");
 
-    /** v570: khung ô nút của Reign of Nether (GPL-3.0): icon 16/22 ở giữa; chọn / rê chuột thì dùng khung sáng (96/88, tràn 1 pixel mỗi phía). */
+    /** v570: Reign of Nether's button cell frame (GPL-3.0): 16/22 icon centred; selected / hovered uses the lit frame (96/88, 1 pixel overflow each side). */
     private static void drawFrame(GuiGraphics g, int x, int y, int size, boolean selected) {
         HudSkin.slot(g, x, y, size, selected);
     }
 
-    /** Ô công trình có khung RoN: nền theo trạng thái, khung, rồi icon thu vào giữa. */
+    /** Building cell with the RoN frame: state background, frame, then the inset icon. */
     private static void drawBuildCell(GuiGraphics g, Building bd, int x, int y, int size, boolean hover, boolean cur) {
         int in = Math.round(size * 3F / 22F);
         HudSkin.slot(g, x, y, size, hover || cur);
@@ -354,12 +354,12 @@ public class CommandScreen extends Screen {
     private static void drawBuildingIcon(GuiGraphics g, Building bd, int x, int y, int size) {
         var ron = com.aoe2mod.building.RonBuildingBlocks.of(ClientTech.civ, bd.id);              // v875: RoN's own icon texture for this faction's building
         if (ron != null) { g.blit(new ResourceLocation(ron.icon()), x, y, size, size, 0, 0, 16, 16, 16, 16); return; }
-        String tp = null;                                                                  // v655: HUD dùng icon block vanilla, không dùng ảnh thu nhỏ (khó nhìn)
-        if (tp != null) {                                                                  // v570: ảnh thu nhỏ công trình của phe (Human / Nomad / Horde)
+        String tp = null;                                                                  // v655: the HUD uses vanilla block icons, not thumbnails (hard to see)
+        if (tp != null) {                                                                  // v570: faction building thumbnails (Human / Nomad / Horde)
             ResourceLocation rl = new ResourceLocation("aoe2", tp);
             if (thumbExists(rl)) { g.blit(rl, x, y, size, size, 0, 0, 32, 32, 32, 32); return; }
         }
-        if (VanillaIcons.drawBuilding(g, bd.id, x, y, size)) return;                      // v523: icon công trình bằng vật phẩm vanilla
+        if (VanillaIcons.drawBuilding(g, bd.id, x, y, size)) return;                      // v523: building icons from vanilla items
         g.blit(new ResourceLocation("aoe2", "textures/gui/bicon/" + bd.id + ".png"), x, y, size, size, 0, 0, 64, 64, 64, 64);
     }
 
@@ -371,7 +371,7 @@ public class CommandScreen extends Screen {
         return i < all.length ? all[i] : null;
     }
 
-    /** Lý do chưa xây được công trình (Age, civ không có, chưa nghiên cứu tech University); rỗng nếu xây được. */
+    /** Why the building can't be built yet (Age, civ lacks it, University tech not researched); empty if buildable. */
     private static List<Component> lockLines(Building bd) {
         List<Component> out = new ArrayList<>();
         int need = Techs.buildingAge(bd.core);
@@ -427,7 +427,7 @@ public class CommandScreen extends Screen {
     private int abX() { return cardX(); }
     private int abY() {
         int y = cmdY() - AbilityBar.SIZE - 4;
-        if (!SELECTED.isEmpty() && 4 + AbilityBar.width(abSlots().size()) > infoX() - 6) y = Math.min(y, height - 64 - 12 - AbilityBar.SIZE);   // v859: hàng kỹ năng dài không đè lên khung chân dung / nhóm
+        if (!SELECTED.isEmpty() && 4 + AbilityBar.width(abSlots().size()) > infoX() - 6) y = Math.min(y, height - 64 - 12 - AbilityBar.SIZE);   // v859: a long ability row doesn't cover the portrait / group frame
         return y;
     }
     private java.util.List<AbilityBar.Slot> abSlots() { return rts() && !builtForBuilding && !SELECTED.isEmpty() ? AbilityBar.slots(SELECTED) : java.util.List.of(); }
@@ -452,18 +452,18 @@ public class CommandScreen extends Screen {
         if (rts() && overAbility(mx, my)) return true;
         if (panelShown()) {
             if (!rts() || (builtForBuilding && ClientBuilding.active())) { if (my >= cardY() - 2 && mx <= uiRight()) return true; }
-            else if (!SELECTED.isEmpty()) {                                  // v454: chỉ chặn đúng vùng lưới lệnh + khung thông tin gọn
+            else if (!SELECTED.isEmpty()) {                                  // v454: only block the command grid + compact info frame area
                 if (mx <= hudRight && my >= hudTop) return true;
             }
         }
         if (rts() && mx >= rowX(BTN_COUNT - 1) - 2 && my <= 4 + BTN + 2) return true;
-        if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + BTN + BTN_GAP + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // hai nút xây góc dưới trái                  // hàng nút nhỏ ở góc trên phải
+        if (rts() && !builtForBuilding && selectedHasVillager() && mx <= 4 + BW + BTN + BTN_GAP + 2 && my >= civY() - 2 && my <= milY() + BTN + 2) return true;      // two build buttons bottom left                  // small button row top right
         if (Minimap.contains(mx, my, width, height)) return true;
         if (buildOpen) return mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom();
         return false;
     }
 
-    // ------------------------------------------------------------------ nút lệnh
+    // ------------------------------------------------------------------ command buttons
     @Override
     protected void init() {
         if (rts() && !RtsCamera.active) RtsCamera.enter();
@@ -475,11 +475,11 @@ public class CommandScreen extends Screen {
         cmdRow.clear();
         panelWidgets.clear();
         int widgetsBefore = children().size();
-        // lưới lệnh 3 cột x 3 hàng: [Follow Hold Roam] [Stop Disband Farm] [Aggro Defend Passive]
-        // v456: RTS chỉ còn 4 lệnh cơ bản (2x2): Stop, Disband / Attack, Defend. Không còn Follow, Roam, Passive; Farm / Plant thành nút phụ cạnh xẻng + kiếm.
+        // 3 columns x 3 rows command grid: [Follow Hold Roam] [Stop Disband Farm] [Aggro Defend Passive]
+        // v456: RTS keeps only 4 basic commands (2x2): Stop, Disband / Attack, Defend. No more Follow, Roam, Passive; Farm / Plant become extra buttons beside shovel + sword.
         String[][] cmd = rts() ? new String[][]{{"stop", "disband"}, {"aggressive", "defensive"}}
                 : new String[][]{{"follow", "hold", "wander"}, {"stop", "disband", "farm"}, {"aggressive", "defensive", "passive"}};
-        final int cs = GC - 2;                              // v404: nút lệnh cùng cỡ ô lưới
+        final int cs = GC - 2;                              // v404: command buttons the size of grid cells
         for (int r = 0; r < cmd.length && !builtForBuilding && !rts(); r++) {      // v863: RTS uses the RoN action row (Attack, Hold, Stop...) instead
             for (int c = 0; c < cmd[r].length; c++) {
                 String key = cmd[r][c];
@@ -535,7 +535,7 @@ public class CommandScreen extends Screen {
             {
                 villagerWidgets.add(addRenderableWidget(new IconButton(vx, y0, 22, "stop", Component.translatable("gui.aoe2.panel.stop"),
                         Component.translatable("gui.aoe2.panel.stop.tip"), b -> send(UnitCommand.HOLD.ordinal(), BlockPos.ZERO, -1))));
-                // v685 (như RoN): Call to Arms, Back to Work, bật/tắt tự sửa
+                // v685 (like RoN): Call to Arms, Back to Work, auto-repair toggle
                 Object[][] extra = {
                         {Items.IRON_SWORD, "calltoarms", ModNetwork.GroupOrder.CALL_TO_ARMS},
                         {com.aoe2mod.registry.ModItems.MILITIA_MACE.get(), "militia", ModNetwork.GroupOrder.MILITIA},
@@ -553,8 +553,8 @@ public class CommandScreen extends Screen {
         }
         // v863: Farm, Detonate, Eject, Plant are RoN ability buttons now (abilityButtons)
         if (rts()) {
-            // v411: hai nút - công trình dân sự (xẻng sắt) và quân sự (kiếm sắt); bấm lại nút đang mở thì đóng menu
-            // v440: command block ở góc trên phải ngoài cùng: về phòng chờ (xem bản đồ, chat); trận vẫn chạy, đóng thì quay lại đây
+            // v411: two buttons: civilian (iron shovel) and military (iron sword) buildings; pressing the open one closes the menu
+            // v440: command block at the far top right: back to the lobby (view map, chat); the match keeps running, closing returns here
             addRenderableWidget(new IconButton(rowX(0), 4, BTN, "lobby", Component.translatable("gui.aoe2.lobby.button"),
                     Component.translatable("gui.aoe2.lobby.button_tip"), b -> ClientMatch.openLobbyPeek(this)));
             addRenderableWidget(new IconButton(rowX(1), 4, BTN, "diplomacy", Component.translatable("gui.aoe2.diplomacy.name"),
@@ -566,7 +566,7 @@ public class CommandScreen extends Screen {
             idleButton = addRenderableWidget(new IconButton(width - 28, 130, 22, "idle", Component.translatable("gui.aoe2.command.idle", idleVillagers().size()),
                     Component.translatable("gui.aoe2.command.idle_tip"), b -> selectIdle()));
             idleButton.visible = idleCount > 0;
-            if (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC) {      // v664: Portal trơn -> Military / Civilian Portal (như RoN)
+            if (builtForBuilding && ClientBuilding.kind == com.aoe2mod.economy.AreaKind.PORTAL_BASIC) {      // v664: plain Portal -> Military / Civilian Portal (like RoN)
                 int py = cardY() - BTN - 6, px = infoX();
                 IconButton mil = addRenderableWidget(new IconButton(px, py, BTN, BTN, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRIMSON_PLANKS),
                         Component.translatable("gui.aoe2.portal.to_military"), Component.translatable("gui.aoe2.portal.to_military"), Component.translatable("gui.aoe2.portal.to_military.tip",
@@ -578,7 +578,7 @@ public class CommandScreen extends Screen {
                 panelWidgets.add(civ);
             }
             if (builtForBuilding && TrainRecipe.trains(ClientBuilding.kind) && (ClientBuilding.kind != AreaKind.KEEP || "horde".equals(ClientTech.civ))) {
-                // điểm tập hợp của công trình đang chọn (Shift + bấm = xóa)
+                // rally point of the selected building (Shift + click = clear)
                 IconButton rb = addRenderableWidget(new IconButton(rowX(4), 4, BTN, "rally", Component.translatable("gui.aoe2.rally.button"),
                         Component.translatable("gui.aoe2.rally.button_tip"), b -> {
                     if (hasShiftDown()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(ClientBuilding.pos, true, BlockPos.ZERO));
@@ -589,12 +589,12 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Server gửi lại thông tin công trình đang chọn: dựng lại thanh dưới nếu vừa vào / ra chế độ công trình. */
+    /** Server resent the selected building's info: rebuild the bottom bar if just entering / leaving building mode. */
     public void onBuildingChanged() {
         if (builtForBuilding != ClientBuilding.active()) rebuildWidgets();
     }
 
-    // ------------------------------------------------------------------ bảng huấn luyện của công trình (trên thanh dưới)
+    // ------------------------------------------------------------------ the building's training panel (on the bottom bar)
     private record Entry(String order, String unit, ItemStack icon, List<Component> tip, boolean locked, boolean poor, String badge, int badgeColor) {
         Entry(String order, String unit, ItemStack icon, List<Component> tip, boolean locked, boolean poor) { this(order, unit, icon, tip, locked, poor, null, 0); }
     }
@@ -602,7 +602,7 @@ public class CommandScreen extends Screen {
     private static final String[] MKT_RES = {"food", "wood", "stone"};
     private static final net.minecraft.world.item.Item[] MKT_ITEM = {Items.WHEAT, Items.OAK_LOG, Items.COBBLESTONE};
 
-    /** Ô của chợ: mua, bán 100 tài nguyên (tribute nằm ở bảng ngoại giao, phím O). */
+    /** Market cells: buy, sell 100 resources (tribute is in the diplomacy panel, O key). */
     private void marketEntries(List<Entry> out) {
         final net.minecraft.ChatFormatting g = net.minecraft.ChatFormatting.GRAY;
         for (int i = 0; i < 3; i++) {
@@ -637,9 +637,9 @@ public class CommandScreen extends Screen {
         for (TrainRecipe r : TrainRecipe.forKind(kind)) {
             String unit = r.id().equals("villager") ? r.id() : Techs.resolve(ClientTech.techs, r.id());
             boolean noCiv = !ClientTech.civHas(r.id());
-            if (noCiv || !ClientMatch.sandbox() && (TrainRecipe.needsTech(kind, r.id(), ClientTech.techs) || TrainRecipe.needsBuilding(kind, r.id(), ClientTech.buildings)) || TrainRecipe.civBlocked(kind, r.id(), ClientTech.civ)) continue;     // đơn vị civ này không có (hoặc chưa mở khoá, vd Huskarl ở Barracks cần Anarchy): ẩn hẳn
+            if (noCiv || !ClientMatch.sandbox() && (TrainRecipe.needsTech(kind, r.id(), ClientTech.techs) || TrainRecipe.needsBuilding(kind, r.id(), ClientTech.buildings)) || TrainRecipe.civBlocked(kind, r.id(), ClientTech.civ)) continue;     // unit this civ lacks (or not unlocked, e.g. Huskarl at Barracks needs Anarchy): fully hidden
             boolean locked = ClientTech.age < r.minAge() || noCiv;
-            int[] rc = com.aoe2mod.tech.MilTech.shown(r.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);      // giá thật sau mọi giảm giá (civ, công nghệ), đúng như server trừ
+            int[] rc = com.aoe2mod.tech.MilTech.shown(r.id(), ClientTech.techs, ClientTech.civ, ClientTech.age);      // real price after all discounts (civ, tech), exactly what the server charges
             if (rc == null) rc = new int[]{r.food(), r.wood(), r.gold(), r.stone(), r.ticks()};
             boolean poor = !affordable(rc[0], rc[1], rc[2], rc[3]);
             List<Component> tip = new ArrayList<>();
@@ -672,7 +672,7 @@ public class CommandScreen extends Screen {
 
     private int gridX() { return cardX(); }
     private int gridY() { return cardY(); }
-    /** Quá nhiều ô cho 3 hàng: thu nhỏ ô (tối thiểu 14px) và thêm cột để mọi công nghệ đều hiện và bấm được (v302). */
+    /** Too many cells for 3 rows: shrink cells (min 14px) and add columns so every tech shows and is clickable (v302). */
     private int gridCell(int n) {
         int need = (n + 2) / 3, cols = cardCols();
         return need <= cols ? GC : Math.max(14, cols * GC / need);
@@ -687,10 +687,10 @@ public class CommandScreen extends Screen {
         return i < n ? i : -1;
     }
 
-    /** Ô hàng đợi (biểu tượng nhỏ trong ô thông tin bên trái) dưới con trỏ, hoặc -1. */
+    /** Queue cell (small icon in the left info frame) under the cursor, or -1. */
     private static final int QS = 18;
-    private int bTop() { return height - 60; }                                       // v858 (RoN): khung chân dung công trình 60x60 sát đáy như khung đơn vị
-    private int queueX() { return infoX() + 60 + 5; }                                    // khung hàng chờ nằm sát bên phải khung chân dung
+    private int bTop() { return height - 60; }                                       // v858 (RoN): 60x60 building portrait frame at the bottom like the unit frame
+    private int queueX() { return infoX() + 60 + 5; }                                    // queue frame sits right beside the portrait frame
     private int queueY() { return bTop() + 7; }
     private int queueFrameW() { return 7 * QS + 10; }
     private int queueSlots() { return Math.min(ClientBuilding.queue.size(), 8); }     // v841 (RoN): 1 in progress (top row) + up to 7 waiting (bottom row)
@@ -705,7 +705,7 @@ public class CommandScreen extends Screen {
         return -1;
     }
 
-    /** Id đơn vị của một mục hàng đợi (null nếu là nghiên cứu). */
+    /** Unit id of a queue entry (null if research). */
     static String queueUnit(String item) {
         if (QueueItems.isTech(item)) {
             Tech t = QueueItems.tech(item);
@@ -715,7 +715,7 @@ public class CommandScreen extends Screen {
         return UnitStats.hasIcon(u) ? u : null;
     }
 
-    /** Biểu tượng công nghệ: đồng hồ = lên Age, vật phẩm theo loại với công nghệ Blacksmith, sách = nâng cấp lính. */
+    /** Tech icon: clock = Age up, item by type for Blacksmith techs, book = soldier upgrade. */
     private static ItemStack techIcon(Tech t) {
         if (t.isAge()) return new ItemStack(Items.CLOCK);
         net.minecraft.world.item.Item it = com.aoe2mod.tech.SmithBonuses.icon(t.id());
@@ -745,7 +745,7 @@ public class CommandScreen extends Screen {
         return mx >= qx && mx < qx + GATE_BTN_W && my >= qy + 2 && my < qy + 20;
     }
 
-    /** v939: sức chứa và khả năng cho lính vào của công trình đang chọn (tính cả Bone Pit của The Horde, dùng chung loại Blacksmith). */
+    /** v939: capacity and soldier entry of the selected building (includes The Horde's Bone Pit, sharing the Blacksmith type). */
     private static int selCapacity() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && ClientBuilding.pos != null && mc.level.getBlockEntity(ClientBuilding.pos) instanceof com.aoe2mod.block.OwnedBlockEntity be
@@ -758,7 +758,7 @@ public class CommandScreen extends Screen {
                 ? com.aoe2mod.building.Garrison.enterable(be) : com.aoe2mod.building.Garrison.playerEnterable(ClientBuilding.kind);
     }
 
-    /** Dòng đồn trú dưới thông tin công trình (số lính / sức chứa; bấm để thả hết). */
+    /** Garrison line under the building info (count / capacity; click to release all). */
     private boolean overGarrisonLine(double mx, double my) {
         if (selCapacity() <= 0 || !selEnterable()) return false;
         int qx = queueX(), qy = queueY();
@@ -775,7 +775,7 @@ public class CommandScreen extends Screen {
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
             return true;
         }
-        if (ClientBuilding.kind.isGate() && button == 0 && overGateButton(mx, my)) {            // v300: tự động -> giữ mở -> giữ đóng
+        if (ClientBuilding.kind.isGate() && button == 0 && overGateButton(mx, my)) {            // v300: auto -> held open -> held closed
             int next = (Math.floorMod(ClientBuilding.progress, 3) + 1) % 3;
             ClientBuilding.progress = next;
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.GateMode(ClientBuilding.pos, next));
@@ -790,7 +790,7 @@ public class CommandScreen extends Screen {
         int i = entryAt(mx, my, entries.size());
         if (i < 0) return false;
         Entry e = entries.get(i);
-        if (button == 1) {                                         // chuột phải: hủy mục cuối cùng cùng loại trong hàng đợi
+        if (button == 1) {                                         // right click: cancel the last same-type entry in the queue
             for (int k = ClientBuilding.queue.size() - 1; k >= 0; k--) {
                 if (ClientBuilding.queue.get(k).equals(e.order())) {
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.TrainOrder(ClientBuilding.pos, "", k));
@@ -799,7 +799,7 @@ public class CommandScreen extends Screen {
             }
             return true;
         }
-        if (e.locked()) {                                          // báo lý do thay vì im lặng (dòng đỏ cuối của chú thích)
+        if (e.locked()) {                                          // give the reason instead of silence (red last tooltip line)
             if (!e.tip().isEmpty()) Minecraft.getInstance().player.displayClientMessage(e.tip().get(e.tip().size() - 1), true);
             return true;
         }
@@ -815,7 +815,7 @@ public class CommandScreen extends Screen {
         return null;
     }
 
-    /** v858 (RoN): tên phía trên khung, icon công trình 42px, thanh máu nằm trong khung; chỉ số (máu, giáp) hiện khi rê chuột. */
+    /** v858 (RoN): name above the frame, 42px building icon, health bar inside the frame; stats (health, armour) on hover. */
     private void drawBuildingPortrait(GuiGraphics g, int mx, int my, int x, int top, Building bd, net.minecraft.core.BlockPos pos) {
         String name = bd != null ? com.aoe2mod.building.BuildingNames.of(bd.id, ClientTech.civ).getString()
                 : com.aoe2mod.building.BuildingNames.title(ClientBuilding.kind.id, ClientTech.civ).getString();
@@ -837,11 +837,11 @@ public class CommandScreen extends Screen {
         int qx = queueX(), qy = queueY();
         if (selEnterable()) {
             boolean hovG = overGarrisonLine(mx, my);
-            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), selCapacity()).getString(), Math.max(40, Math.min(panelRight(), infoX() + 60 + queueFrameW()) - 8 - qx));   // v705: không tràn ra ngoài khung
+            String gl = font.plainSubstrByWidth(Component.translatable("gui.aoe2.garrison.line", garrisonCountAt(ClientBuilding.pos), selCapacity()).getString(), Math.max(40, Math.min(panelRight(), infoX() + 60 + queueFrameW()) - 8 - qx));   // v705: don't overflow the frame
             g.drawString(font, gl, qx, qy + 43, hovG ? 0xFFFFE9A0 : 0xFF9FD18B, true);
             if (hovG) { hoverTip = new ArrayList<>(); hoverTip.add(Component.translatable("gui.aoe2.garrison.tip").withStyle(net.minecraft.ChatFormatting.GRAY)); }
         }
-        if (ClientBuilding.kind.isGate() || ClientBuilding.kind.isWall()) {                  // v300: cổng / tường: không có hàng đợi; cổng có nút chế độ
+        if (ClientBuilding.kind.isGate() || ClientBuilding.kind.isWall()) {                  // v300: gates / walls: no queue; gates have a mode button
             if (ClientBuilding.kind.isGate()) {
                 boolean hov = overGateButton(mx, my);
                 g.fill(qx, qy + 2, qx + GATE_BTN_W, qy + 20, hov ? 0xFF7A5A28 : 0xFF4A3820);
@@ -878,7 +878,7 @@ public class CommandScreen extends Screen {
             hoverTip.add(QueueItems.name(ClientBuilding.queue.get(hq)).copy().withStyle(net.minecraft.ChatFormatting.GOLD));
             hoverTip.add(Component.translatable("gui.aoe2.train.q_cancel").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
-        // lưới biểu tượng huấn luyện / nghiên cứu (thẻ 3 hàng)
+        // training / research icon grid (3-row card)
         List<Entry> entries = buildingEntries();
         int n = entries.size(), cell = gridCell(n), cols = gridCols(n), hover = entryAt(mx, my, n);
         for (int i = 0; i < n && i < cols * 3; i++) {
@@ -896,7 +896,7 @@ public class CommandScreen extends Screen {
         }
     }
 
-    // ------------------------------------------------------------------ menu xây bằng biểu tượng
+    // ------------------------------------------------------------------ icon build menu
     private int popRows() { return (tabList().length + POP_COLS - 1) / POP_COLS; }
     private int popW() { return POP_COLS * BC + 6; }
     private static final int TAB_H = 12;
@@ -914,7 +914,7 @@ public class CommandScreen extends Screen {
         return ClientResources.get(0) >= bc[0] && ClientResources.get(1) >= bc[1] && ClientResources.get(2) >= bc[2] && ClientResources.get(3) >= bc[3];
     }
 
-    /** Công trình trong ô popup dưới con trỏ, hoặc null. */
+    /** Building in the popup cell under the cursor, or null. */
     private Building popupAt(double mx, double my) {
         int cx = (int) Math.floor((mx - (popX() + 3)) / BC), cy = (int) Math.floor((my - (popY() + 3 + TAB_H)) / BC);
         if (cx < 0 || cx >= POP_COLS || cy < 0 || cy >= popRows()) return null;
@@ -923,7 +923,7 @@ public class CommandScreen extends Screen {
         return i < all.length ? all[i] : null;
     }
 
-    /** v457: nút X ở góc trên phải menu xây: đóng menu. */
+    /** v457: X button at top right of the build menu: closes it. */
     private boolean overPopClose(double mx, double my) {
         int x1 = popX() + popW() - 3;
         return mx >= x1 - 11 && mx < x1 && my >= popY() + 1 && my < popY() + 12;
@@ -959,7 +959,7 @@ public class CommandScreen extends Screen {
         if (tip != null) ScrollTip.render(g, font, tip, mx, my, width, height);
     }
 
-    /** Chọn công trình trong menu: vào chế độ đặt (cần dân làng đang chọn, trừ Creative). */
+    /** Picking a building in the menu: enter placement mode (needs villagers selected, except Creative). */
     private void startBuilding(Building bd) {
         Minecraft mc = Minecraft.getInstance();
         if (!lockLines(bd).isEmpty() && (rts() || !mc.player.getAbilities().instabuild)) {
@@ -976,7 +976,7 @@ public class CommandScreen extends Screen {
         rebuildWidgets();
     }
 
-    /** Dân làng + War Engineer đang chọn (kỹ sư chỉ xây được tường; server lọc lại). */
+    /** Selected villagers + War Engineers (engineers only build walls; the server filters again). */
     private int[] builderIds() {
         Minecraft mc = Minecraft.getInstance();
         List<Integer> ids = new ArrayList<>();
@@ -1009,8 +1009,8 @@ public class CommandScreen extends Screen {
         ModNetwork.CHANNEL.sendToServer(new ModNetwork.GroupOrder(SELECTED.stream().mapToInt(Integer::intValue).toArray(), action, pos, target));
     }
 
-    /** Dân làng đầu tiên trong nhóm chọn đi dựng ruộng cạnh Mill / Town Center. */
-    /** Khung hitbox công trình (của mình) chứa điểm `p`, hoặc null. Server kiểm tra lại đó có đúng Mill / Town Center không. */
+    /** The first villager in the selection goes to lay a farm next to the Mill / Town Center. */
+    /** Own building hitbox containing point `p`, or null. The server re-checks it is a Mill / Town Center. */
     private static com.aoe2mod.network.HitboxSync.Box hostBoxAt(BlockPos p) {
         java.util.UUID me = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
@@ -1023,7 +1023,7 @@ public class CommandScreen extends Screen {
     private void buildFarm() {
         if (!com.aoe2mod.economy.FarmPlots.ENABLED) return;
         Minecraft mc = Minecraft.getInstance();
-        if (rts() && RtsCamera.active) {                             // RTS: chọn chỗ đặt ruộng bằng con trỏ (đặt ở đâu cũng được)
+        if (rts() && RtsCamera.active) {                             // RTS: pick the farm spot with the cursor (anywhere)
             if (!selectedHasVillager() && (rts() || !mc.player.getAbilities().instabuild)) {
                 mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.no_villager"), true);
                 return;
@@ -1042,11 +1042,11 @@ public class CommandScreen extends Screen {
         mc.player.displayClientMessage(Component.translatable("gui.aoe2.command.no_villager"), true);
     }
 
-    // ------------------------------------------------------------------ lính / dân của mình
+    // ------------------------------------------------------------------ own soldiers / villagers
     private static java.util.Optional<java.util.UUID> ownerOf(net.minecraft.world.entity.Entity e) {
         if (e instanceof AoeUnitEntity u) return u.getOwnerUUID();
         if (e instanceof VillagerUnit v) return v.getOwnerUUID();
-        if (e instanceof com.aoe2mod.entity.TradeCartEntity t) return t.getOwnerUUID();          // v303: xe buôn cũng chọn / điều khiển được
+        if (e instanceof com.aoe2mod.entity.TradeCartEntity t) return t.getOwnerUUID();          // v303: trade carts can be selected / controlled too
         return java.util.Optional.empty();
     }
 
@@ -1066,7 +1066,7 @@ public class CommandScreen extends Screen {
         return out;
     }
 
-    /** Dân làng của mình đang rảnh (nghề Idle). */
+    /** Own idle villagers (Idle job). */
     private List<VillagerUnit> idleVillagers() {
         List<VillagerUnit> out = new ArrayList<>();
         for (Mob m : myUnits()) {
@@ -1075,7 +1075,7 @@ public class CommandScreen extends Screen {
         return out;
     }
 
-    /** Chọn mọi dân làng đang rảnh và đưa camera tới người gần nhất. */
+    /** Select all idle villagers and move the camera to the nearest. */
     private void selectIdle() {
         Minecraft mc = Minecraft.getInstance();
         List<VillagerUnit> idle = idleVillagers();
@@ -1100,7 +1100,7 @@ public class CommandScreen extends Screen {
         return false;
     }
 
-    /** Công trình của người khác (có chủ, không phải công trường) mà tia chuột chạm vào, không bị vật khác che. */
+    /** Another player's building (owned, not a construction site) under the mouse ray, not occluded. */
     private static com.aoe2mod.network.HitboxSync.Box enemyBuildingAt(Vec3 o, Vec3 end, double blockDist) {
         Minecraft mc = Minecraft.getInstance();
         com.aoe2mod.network.HitboxSync.Box best = null;
@@ -1125,10 +1125,10 @@ public class CommandScreen extends Screen {
 
     private static Vec3 center(LivingEntity e) { return e.position().add(0.0D, e.getBbHeight() * 0.5D, 0.0D); }
 
-    // ------------------------------------------------------------------ chuột
+    // ------------------------------------------------------------------ mouse
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (DummyCarryClient.active) {                              // v449: bia tập đang bám theo chuột: trái = đặt xuống, phải = hủy
+        if (DummyCarryClient.active) {                              // v449: the practice dummy follows the mouse: left = place, right = cancel
             if (button == 0 && !overUi(mx, my)) DummyCarryClient.drop();
             else if (button == 1) DummyCarryClient.cancel();
             return true;
@@ -1143,13 +1143,13 @@ public class CommandScreen extends Screen {
                 if (button == 0 && !overUi(mx, my)) { fireAbilityAt(mx, my); return true; }
             }
         }
-        if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: bấm ô nhỏ của một lính trong nhóm đang chọn
+        if (rts() && button == 0 && !selCells.isEmpty()) {          // v451: click the small cell of one soldier in the selection
             for (int[] c : selCells) {
                 if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + c[3]) {
                     if (hasShiftDown()) SELECTED.remove(c[4]);
                     else {
                         var ce = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(c[4]);
-                        if (ce != null && primaryType != null && ce.getType() != primaryType) { primaryId = c[4]; return true; }   // RoN: bấm loại khác = đổi chân dung sang loại đó
+                        if (ce != null && primaryType != null && ce.getType() != primaryType) { primaryId = c[4]; return true; }   // RoN: clicking another type switches the portrait to it
                         SELECTED.clear(); SELECTED.add(c[4]);
                     }
                     rebuildWidgets();
@@ -1157,15 +1157,15 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        if (rts() && RtsCamera.active && (button == 2 || (hasAltDown() && (button == 0 || button == 1)))) {   // RoN: Alt+trái kéo bản đồ, Alt+phải / chuột giữa xoay
+        if (rts() && RtsCamera.active && (button == 2 || (hasAltDown() && (button == 0 || button == 1)))) {   // RoN: Alt+left drags the map, Alt+right / middle rotates
             camDrag = button == 0 ? 1 : 2;
             return true;
         }
         if (rts() && button == 0 && carryBox != null && mx >= carryBox[0] && mx < carryBox[0] + carryBox[2] && my >= carryBox[1] && my < carryBox[1] + carryBox[3]) {
-            send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);                  // rương: dân làng đem tài nguyên về kho
+            send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);                  // chest: villagers take resources to storage
             return true;
         }
-        if (rts() && button == 0 && !buildOpen && my >= cardY() - 2 && mx <= uiRight() && villagerMode()) {   // lưới biểu tượng công trình của dân làng
+        if (rts() && button == 0 && !buildOpen && my >= cardY() - 2 && mx <= uiRight() && villagerMode()) {   // villagers' building icon grid
             Building bd = gridAt(mx, my);
             if (bd != null) { startBuilding(bd); return true; }
         }
@@ -1178,7 +1178,7 @@ public class CommandScreen extends Screen {
             if (bd != null) startBuilding(bd);
             return true;
         }
-        if (rts() && RtsRally.armed) {                              // đang đặt điểm tập hợp cho công trình đã chọn
+        if (rts() && RtsRally.armed) {                              // setting the rally point for the selected building
             if (button == 1) { RtsRally.armed = false; return true; }
             if (button == 0 && !overUi(mx, my)) {
                 setRallyAt(mx, my);
@@ -1186,9 +1186,9 @@ public class CommandScreen extends Screen {
                 return true;
             }
         }
-        if (RtsPlacement.farm) {                                   // đang chọn chỗ đặt ruộng (đặt ở đâu cũng được)
+        if (RtsPlacement.farm) {                                   // picking the farm spot (anywhere)
             if (button == 0 && !overUi(mx, my)) {
-                if (hasShiftDown() && RtsPlacement.origin != null && hostBoxAt(RtsPlacement.origin) != null) {          // Shift + Mill / Town Center: ruộng xung quanh
+                if (hasShiftDown() && RtsPlacement.origin != null && hostBoxAt(RtsPlacement.origin) != null) {          // Shift + Mill / Town Center: farms around it
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsFarmAround(RtsPlacement.origin, villagerIds()));
                 } else if (RtsPlacement.origin != null && RtsPlacement.ok) {
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsFarm(RtsPlacement.origin.getX(), RtsPlacement.origin.getZ(), villagerIds()));
@@ -1201,7 +1201,7 @@ public class CommandScreen extends Screen {
             if (button == 1) RtsPlacement.stop();
             return true;
         }
-        if (RtsPlacement.building != null && RtsPlacement.building.isWall()) {       // tường: bấm lần 1 = điểm đầu, lần 2 = đặt cả dãy
+        if (RtsPlacement.building != null && RtsPlacement.building.isWall()) {       // walls: first click = start point, second = place the row
             if (button == 0 && !overUi(mx, my)) {
                 if (RtsPlacement.wallStart == null) {
                     if (!RtsPlacement.wall.isEmpty()) RtsPlacement.wallStart = RtsPlacement.wall.get(0);
@@ -1211,7 +1211,7 @@ public class CommandScreen extends Screen {
                     long[] arr = new long[ps.size()];
                     for (int i = 0; i < arr.length; i++) arr[i] = ps.get(i);
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsWall(RtsPlacement.building.id, arr, builderIds()));
-                    if (hasShiftDown()) RtsPlacement.wallStart = RtsPlacement.wall.get(RtsPlacement.wall.size() - 1);   // Shift: nối tiếp đoạn sau
+                    if (hasShiftDown()) RtsPlacement.wallStart = RtsPlacement.wall.get(RtsPlacement.wall.size() - 1);   // Shift: chain the next segment
                     else RtsPlacement.stop();
                 } else {
                     Minecraft.getInstance().player.displayClientMessage(Component.translatable("gui.aoe2.command.cannot_place"), true);
@@ -1219,16 +1219,16 @@ public class CommandScreen extends Screen {
                 return true;
             }
             if (button == 1) {
-                if (RtsPlacement.wallStart != null) RtsPlacement.wallStart = null;   // chuột phải: bỏ điểm đầu, bấm lại lần nữa để hủy hẳn
+                if (RtsPlacement.wallStart != null) RtsPlacement.wallStart = null;   // right click: drop the start point, click again to cancel
                 else RtsPlacement.stop();
                 return true;
             }
             return true;
         }
-        if (RtsPlacement.building != null) {                       // đang chọn chỗ đặt công trình
+        if (RtsPlacement.building != null) {                       // picking the building spot
             if (button == 0 && !overUi(mx, my)) {
                 if (RtsPlacement.origin != null && RtsPlacement.ok) {
-                    if (ClientMatch.pendingTc) {                               // Custom map: Town Center khởi đầu, miễn phí, không cần dân làng
+                    if (ClientMatch.pendingTc) {                               // Custom map: starting Town Center, free, no villagers needed
                         ModNetwork.CHANNEL.sendToServer(new ModNetwork.FoundCapital(RtsPlacement.origin, RtsPlacement.rot));
                         return true;
                     }
@@ -1240,17 +1240,17 @@ public class CommandScreen extends Screen {
                 return true;
             }
             if (button == 1) {
-                if (!ClientMatch.pendingTc) RtsPlacement.stop();         // Custom map: chưa đặt Town Center thì không hủy được
+                if (!ClientMatch.pendingTc) RtsPlacement.stop();         // Custom map: can't cancel before the Town Center is placed
                 return true;
             }
             return true;
         }
-        if (rts() && Minimap.contains(mx, my, width, height)) {          // minimap: trái = dời camera, phải = ra lệnh đi tới
+        if (rts() && Minimap.contains(mx, my, width, height)) {          // minimap: left = move camera, right = order move
             double[] w = Minimap.screenToWorld(mx, my, width, height);
             Minecraft mc = Minecraft.getInstance();
             if (w != null && mc.level != null) {
                 if (button == 0) {
-                    if (Screen.hasShiftDown()) Minimap.recentre(w[0], w[1]);      // v884 RoN: Shift + chuột trái = đặt tâm minimap tại đó
+                    if (Screen.hasShiftDown()) Minimap.recentre(w[0], w[1]);      // v884 RoN: Shift + left click = set the minimap centre there
                     RtsCamera.focusOn(w[0], w[1]); minimapDrag = true;
                 }
                 else if (button == 1 && !SELECTED.isEmpty()) {
@@ -1274,15 +1274,15 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (button == 1) {
-            if (SELECTED.isEmpty() && RtsRally.selected != null && ClientBuilding.active() && ClientBuilding.kind.defends() && focusTowerAt(mx, my)) return true;   // v291: tháp / Castle: chuột phải vào kẻ địch = dồn bắn
-            if (SELECTED.isEmpty() && RtsRally.selected != null) { if (!ClientBuilding.active() || com.aoe2mod.economy.TrainRecipe.trains(ClientBuilding.kind)) setRallyAt(mx, my); }       // RoN: chọn công trình rồi chuột phải = điểm tập hợp
+            if (SELECTED.isEmpty() && RtsRally.selected != null && ClientBuilding.active() && ClientBuilding.kind.defends() && focusTowerAt(mx, my)) return true;   // v291: tower / Castle: right click an enemy = focus fire
+            if (SELECTED.isEmpty() && RtsRally.selected != null) { if (!ClientBuilding.active() || com.aoe2mod.economy.TrainRecipe.trains(ClientBuilding.kind)) setRallyAt(mx, my); }       // RoN: select building then right click = rally point
             else issueCommand(mx, my);
             return true;
         }
         return false;
     }
 
-    /** v291: tháp / Castle đang chọn + chuột phải vào kẻ địch dưới con trỏ => TowerFocus. Trả về true nếu đã ra lệnh. */
+    /** v291: selected tower / Castle + right click on an enemy under the cursor => TowerFocus. Returns true if ordered. */
     private boolean focusTowerAt(double mx, double my) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || RtsRally.selected == null) return false;
@@ -1308,7 +1308,7 @@ public class CommandScreen extends Screen {
         return true;
     }
 
-    /** Đặt điểm tập hợp của công trình đang chọn tại điểm đất dưới con trỏ. */
+    /** Set the selected building's rally point at the ground under the cursor. */
     private void setRallyAt(double mx, double my) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || RtsRally.selected == null) return;
@@ -1317,7 +1317,7 @@ public class CommandScreen extends Screen {
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         if (hit.getType() == HitResult.Type.MISS) return;
         BlockPos at = hit.getBlockPos();
-        if (RtsRally.selected.equals(ownBuildingAt(o, end)) && selCapacity() > 0) {     // v344: điểm tập hợp đặt lên chính công trình = lính mới vào đồn trú
+        if (RtsRally.selected.equals(ownBuildingAt(o, end)) && selCapacity() > 0) {     // v344: rally point on the building itself = new soldiers garrison
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.SetRally(RtsRally.selected, false, RtsRally.selected));
             RtsRally.rally = RtsRally.selected;
             marker = Vec3.atBottomCenterOf(RtsRally.selected.above()); markerAttack = false; markerTime = System.currentTimeMillis();
@@ -1346,24 +1346,24 @@ public class CommandScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         mouseX = mx; mouseY = my;
-        if (camDrag == 1) {                                       // Alt + chuột trái: kéo bản đồ
+        if (camDrag == 1) {                                       // Alt + left mouse: drag the map
             double gs = Minecraft.getInstance().getWindow().getGuiScale();
             RtsCamera.dragPan(dx * gs, dy * gs);
             return true;
         }
-        if (minimapDrag && button == 0) {                         // kéo trên minimap: camera chạy theo con trỏ
+        if (minimapDrag && button == 0) {                         // drag on the minimap: camera follows the cursor
             double[] w = Minimap.screenToWorld(mx, my, width, height);
             if (w != null) RtsCamera.focusOn(w[0], w[1]);
             return true;
         }
-        if (camDrag == 2) {                                       // Alt + chuột phải / chuột giữa: xoay
+        if (camDrag == 2) {                                       // Alt + right / middle mouse: rotate
             RtsCamera.rotate((float) (-dx * 0.35D));
             return true;
         }
         return super.mouseDragged(mx, my, button, dx, dy);
     }
 
-    /** Chọn đơn vị: phát tiếng "ừm" của Pillager như câu trả lời của lính khi được chọn (chỉ khi tập chọn thay đổi). */
+    /** Selecting units: play the Pillager "hmm" as the soldier's reply (only when the selection changes). */
     private void finishSelect(double mx, double my) {
         Set<Integer> before = new LinkedHashSet<>(SELECTED);
         doFinishSelect(mx, my);
@@ -1377,7 +1377,7 @@ public class CommandScreen extends Screen {
         for (int id : SELECTED) { var en = mc.level.getEntity(id); if (en != null) { first = en; if (en instanceof com.aoe2mod.entity.VillagerUnit) break; } }
         if (first == null) return;
         boolean vil = first instanceof com.aoe2mod.entity.VillagerUnit;
-        var ev = com.aoe2mod.unit.UnitVoices.ack(first);          // v631: giọng theo phe của đơn vị được chọn
+        var ev = com.aoe2mod.unit.UnitVoices.ack(first);          // v631: voice by the selected unit's faction
         mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 0.9F + mc.level.random.nextFloat() * 0.25F, vil ? 1.0F : 0.8F));
     }
 
@@ -1400,7 +1400,7 @@ public class CommandScreen extends Screen {
             else RtsRally.clear();
             if (best != null) {
                 long now = System.currentTimeMillis();
-                if (hasControlDown() || (best.getId() == lastClickId && now - lastClickTime < 350L)) {      // nhấp đúp: chọn mọi đơn vị cùng loại đang nhìn thấy
+                if (hasControlDown() || (best.getId() == lastClickId && now - lastClickTime < 350L)) {      // double click: select all visible units of the same type
                     for (Mob u : mine) {
                         double[] a = CommandView.project(center(u));
                         if (u.getType() == best.getType() && a != null && a[0] >= 0 && a[0] <= width && a[1] >= 0 && a[1] <= height) SELECTED.add(u.getId());
@@ -1420,7 +1420,7 @@ public class CommandScreen extends Screen {
             double[] a = CommandView.project(center(u));
             if (a != null && a[0] >= x1 && a[0] <= x2 && a[1] >= y1 && a[1] <= y2) SELECTED.add(u.getId());
         }
-        Minecraft mcs = Minecraft.getInstance();                       // như RoN / AoE2: khung chọn lẫn lính và dân làng thì chỉ lấy lính
+        Minecraft mcs = Minecraft.getInstance();                       // like RoN / AoE2: a box mixing soldiers and villagers takes only soldiers
         if (!hasShiftDown() && mcs.level != null) {
             boolean soldier = false;
             for (int id : SELECTED) if (mcs.level.getEntity(id) instanceof AoeUnitEntity) { soldier = true; break; }
@@ -1429,7 +1429,7 @@ public class CommandScreen extends Screen {
     }
 
 
-    /** Tia chọn của camera RTS: đi xuyên qua lá cây / bụi (không che khúc gỗ, mỏ, công trình phía sau). */
+    /** RTS camera selection ray: passes through leaves / bushes (not hiding logs, deposits, buildings behind). */
     static BlockHitResult clipThroughLeaves(Minecraft mc, Vec3 o, Vec3 end) {
         Vec3 from = o;
         Vec3 dir = end.subtract(o).normalize();
@@ -1440,13 +1440,13 @@ public class CommandScreen extends Screen {
                     && !(st.getBlock() instanceof com.aoe2mod.block.DepositBlock))) break;
             from = hit.getLocation().add(dir.scale(0.02D));
             BlockHitResult next = mc.level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-            if (next.getType() == HitResult.Type.MISS) return hit;      // sau lá chỉ còn trời: giữ điểm chạm lá
+            if (next.getType() == HitResult.Type.MISS) return hit;      // only sky behind the leaves: keep the leaf hit point
             hit = next;
         }
         return hit;
     }
 
-    /** Công trường của mình (nền đang xây) mà tia chuột chạm; trả về khối lõi của nó, hoặc null. */
+    /** Own construction site under the mouse ray; returns its core block, or null. */
     private static BlockPos ownSiteAt(Vec3 o, Vec3 end, double blockDist) {
         Minecraft mc = Minecraft.getInstance();
         BlockPos best = null;
@@ -1477,7 +1477,7 @@ public class CommandScreen extends Screen {
         return best;
     }
 
-    /** Công trình của mình đang hư (máu < 100%) mà tia chuột chạm; null nếu không có. */
+    /** Own damaged building (health < 100%) under the mouse ray; null if none. */
     private static BlockPos damagedOwnAt(Vec3 o, Vec3 end) {
         BlockPos own = ownBuildingAt(o, end);
         if (own == null) return null;
@@ -1485,7 +1485,7 @@ public class CommandScreen extends Screen {
         return null;
     }
 
-    /** Công trình bất kỳ chủ (đã xây xong) mà tia chuột chạm, gần nhất; null nếu không có. */
+    /** Nearest finished building of any owner under the mouse ray; null if none. */
     private static BlockPos anyBuildingAt(Vec3 o, Vec3 end) {
         BlockPos best = null;
         double bd = Double.MAX_VALUE;
@@ -1500,7 +1500,7 @@ public class CommandScreen extends Screen {
         return best;
     }
 
-    /** Công trình của mình (có hitbox) mà tia chuột chạm, gần nhất; null nếu không có. */
+    /** Nearest own building (with hitbox) under the mouse ray; null if none. */
     private static BlockPos ownBuildingAt(Vec3 o, Vec3 end) {
         Minecraft mc = Minecraft.getInstance();
         BlockPos best = null;
@@ -1516,7 +1516,7 @@ public class CommandScreen extends Screen {
         return best;
     }
 
-    /** RTS: nhấp vào công trình của mình (tường, mái, sân...) thì xin server mở bảng huấn luyện của công trình đó. */
+    /** RTS: clicking own building (wall, roof, yard...) asks the server to open its training panel. */
     private void openBuildingUnderCursor(double mx, double my) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
@@ -1524,11 +1524,11 @@ public class CommandScreen extends Screen {
         Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         BlockPos own = ownBuildingAt(o, end);
-        BuildingBars.selected = own != null ? own : anyBuildingAt(o, end);   // v681: bấm công trình địch cũng xem được máu
+        BuildingBars.selected = own != null ? own : anyBuildingAt(o, end);   // v681: clicking enemy buildings shows health too
         if (BuildingBars.selected == null) BuildingBars.selected = siteAt(o, end);      // v840 (RoN): click a foundation to see its build progress
-        //                                               // v681: bấm công trình nào cũng chọn (hiện thanh máu + bảng thông tin), kể cả nhà / trại không có menu
+        //                                               // v681: clicking any building selects it (health bar + info panel), even houses / camps without a menu
         if (own != null) { ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(own)); return; }
-        net.minecraft.world.entity.Entity game = null;                              // thú săn dưới con trỏ: hiện lượng Food
+        net.minecraft.world.entity.Entity game = null;                              // game under the cursor: show the Food amount
         double gd = 24.0D * 24.0D;
         for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof com.aoe2mod.entity.WildGameEntity) || !e.isAlive()) continue;
@@ -1538,23 +1538,23 @@ public class CommandScreen extends Screen {
             if (d < gd) { gd = d; game = e; }
         }
         if (game != null && ResourceInfo.showGame(game)) return;
-        BlockPos res = ResourceInfo.pick(mc, o, end);                                  // v202: tia OUTLINE (bụi quả / cá không có collision)
+        BlockPos res = ResourceInfo.pick(mc, o, end);                                  // v202: OUTLINE ray (berry bushes / fish have no collision)
         if (res != null && ResourceInfo.showBlock(mc, res)) return;
-        if (hit.getType() != HitResult.Type.MISS && ResourceInfo.showBlock(mc, hit.getBlockPos())) return;   // cây / mỏ / bụi quả: hiện trữ lượng còn lại
+        if (hit.getType() != HitResult.Type.MISS && ResourceInfo.showBlock(mc, hit.getBlockPos())) return;   // tree / deposit / berry bush: show remaining reserve
         if (hit.getType() != HitResult.Type.MISS) ModNetwork.CHANNEL.sendToServer(new ModNetwork.RtsUse(hit.getBlockPos()));
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        if (ScrollTip.active()) { ScrollTip.scroll(delta); return true; }               // v356: chú thích dài đang hiện: con lăn cuộn chú thích, không zoom camera
+        if (ScrollTip.active()) { ScrollTip.scroll(delta); return true; }               // v356: a long tooltip showing: the wheel scrolls it, no camera zoom
         if (rts() && RtsCamera.active) {
             if (buildOpen && mx >= popX() && mx <= popX() + popW() && my >= popY() && my < popBottom()) return true;
-            if (RtsPlacement.building != null && !RtsPlacement.building.isWall() && !hasControlDown() && delta != 0.0D) {   // v602: như RoN, đang đặt công trình thì con lăn xoay 90° (Ctrl + con lăn vẫn zoom)
+            if (RtsPlacement.building != null && !RtsPlacement.building.isWall() && !hasControlDown() && delta != 0.0D) {   // v602: like RoN, while placing a building the wheel rotates 90° (Ctrl + wheel still zooms)
                 RtsPlacement.rot = Math.floorMod(RtsPlacement.rot + (delta > 0 ? 1 : -1), 4);
                 return true;
             }
             Vec3 zo = CommandView.origin(mx, my), zr = CommandView.ray(mx, my);
-            if (!overUi(mx, my) && zr.y < -0.05D) {                                          // zoom về phía con trỏ (điểm đất dưới con trỏ đứng yên)
+            if (!overUi(mx, my) && zr.y < -0.05D) {                                          // zoom toward the cursor (the ground point under it stays still)
                 double zt = (RtsCamera.focusY() - zo.y) / zr.y;
                 RtsCamera.zoomAt(delta, zo.x + zr.x * zt, zo.z + zr.z * zt);
             } else RtsCamera.zoom(delta);
@@ -1564,8 +1564,8 @@ public class CommandScreen extends Screen {
     }
 
     /**
-     * Chuột phải: kẻ địch dưới con trỏ → tấn công; thú vật với dân làng → săn; không thì tới điểm trên mặt đất
-     * (dân làng: chặt cây / đào mỏ / hái quả / ruộng / cá ở đó).
+     * Right click: enemy under cursor → attack; animal with villagers → hunt; otherwise go to the ground point
+     * (villagers: chop trees / mine / pick berries / farm / fish there).
      */
     private void issueCommand(double mx, double my) {
         Minecraft mc = Minecraft.getInstance();
@@ -1580,7 +1580,7 @@ public class CommandScreen extends Screen {
         Vec3 end = o.add(dir.scale(200.0D));
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         double blockDist = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceTo(o);
-        if (!villagers && selectedHasFootArcher()) {                      // v205: chuột phải vào Wagon Laager của mình = foot archer đang chọn lên xe
+        if (!villagers && selectedHasFootArcher()) {                      // v205: right click own Wagon Laager = selected foot archers board
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && x.getUnit().tags.contains("siege_wagon") && !SELECTED.contains(x.getId()))) {
                 var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
@@ -1591,7 +1591,7 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        if (!villagers && selectedHasSlime()) {                           // v733: chuột phải vào Slime của mình = Slime đang chọn ăn nó (RoN Consume)
+        if (!villagers && selectedHasSlime()) {                           // v733: right click own Slime = the selected Slime eats it (RoN Consume)
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && x.isSizedSlime() && !SELECTED.contains(x.getId()))) {
                 var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
@@ -1602,7 +1602,7 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        if (!villagers) {                                                 // v732: chuột phải vào Spider / Hoglin của mình = lính cưỡi được leo lên (RoN Mount)
+        if (!villagers) {                                                 // v732: right click own Spider / Hoglin = riders climb on (RoN Mount)
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && !x.isVehicle() && !SELECTED.contains(x.getId()) && selectedCanMount(x))) {
                 var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
@@ -1613,7 +1613,7 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        if (selectedHasRider()) {                                         // v344: chuột phải vào xe ram của mình = bộ binh / dân làng / cung thủ bộ đang chọn lên xe
+        if (selectedHasRider()) {                                         // v344: right click own ram = selected infantry / villagers / foot archers board
             for (AoeUnitEntity w : mc.level.getEntitiesOfClass(AoeUnitEntity.class, new AABB(o, end).inflate(2.0D),
                     x -> x.isAlive() && mine(x) && com.aoe2mod.building.Garrison.ramCapacity(x.getUnit().id) > 0 && !SELECTED.contains(x.getId()))) {
                 var wc = w.getBoundingBox().inflate(0.35D).clip(o, end);
@@ -1626,7 +1626,7 @@ public class CommandScreen extends Screen {
         }
         LivingEntity target = null;
         double best = Double.MAX_VALUE;
-        final boolean seeThrough = true;       // v962 (RoN CursorClientEvents): tia chuột chỉ cần cắt hộp chọn của đơn vị, khối công trình KHÔNG che; đơn vị luôn ưu tiên hơn công trình
+        final boolean seeThrough = true;       // v962 (RoN CursorClientEvents): the mouse ray only needs to cut the unit's selection box, building blocks do NOT occlude; units always beat buildings
         for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
             boolean game = e instanceof Animal || e instanceof WildGameEntity;
             if (!(e instanceof Enemy) && !(e instanceof AoeUnitEntity) && !game || mine(e) || SELECTED.contains(e.getId())) continue;
@@ -1634,7 +1634,7 @@ public class CommandScreen extends Screen {
             if (c.isPresent()) {
                 double d = c.get().distanceTo(o);
                 if (d >= blockDist + 1.0D && !seeThrough) continue;
-                Vec3 cen = center(e);                                        // chọn con gần tia chuột nhất (không phải con gần camera nhất)
+                Vec3 cen = center(e);                                        // pick the one closest to the mouse ray (not closest to the camera)
                 double along = cen.subtract(o).dot(dir);
                 double off = cen.subtract(o.add(dir.scale(along))).length();
                 if (off < best) { best = off; target = e; }
@@ -1647,20 +1647,20 @@ public class CommandScreen extends Screen {
             marker = target.position(); markerAttack = !game; markerTime = System.currentTimeMillis();
             markerEntity = markerAttack ? target.getId() : -1;
         } else if ((!villagers || hasControlDown()) && garrisonCoreAt(o, end) != null) {
-            BlockPos core = garrisonCoreAt(o, end);                       // v344: chuột phải vào Town Center / Castle / tháp của mình = vào đồn trú (dân làng: Ctrl + chuột phải)
+            BlockPos core = garrisonCoreAt(o, end);                       // v344: right click own Town Center / Castle / tower = garrison (villagers: Ctrl + right click)
             send(ModNetwork.GroupOrder.GARRISON, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (villagers && damagedOwnAt(o, end) != null) {
-            BlockPos core = damagedOwnAt(o, end);                          // v684: chuột phải vào công trình của mình đang hư: dân làng đi sửa (như RoN)
+            BlockPos core = damagedOwnAt(o, end);                          // v684: right click own damaged building: villagers repair (like RoN)
             send(ModNetwork.GroupOrder.GATHER, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (villagers && ownSiteAt(o, end, blockDist) != null) {
-            BlockPos core = ownSiteAt(o, end, blockDist);                 // bấm vào nền công trường: dân làng tới xây (Shift = xếp hàng làm sau)
+            BlockPos core = ownSiteAt(o, end, blockDist);                 // clicking a construction floor: villagers come to build (Shift = queue for later)
             send(hasShiftDown() ? ModNetwork.GroupOrder.GATHER_QUEUE : ModNetwork.GroupOrder.GATHER, core, -1);
             marker = Vec3.atBottomCenterOf(core); markerAttack = false; markerTime = System.currentTimeMillis();
         } else if (!villagers && (selectedHasSiege() || selectedHasEngineer()) && enemyBuildingAt(o, end, blockDist) != null) {
             com.aoe2mod.network.HitboxSync.Box bx = enemyBuildingAt(o, end, blockDist);
-            send(ModNetwork.GroupOrder.ATTACK_BUILDING, bx.core(), -1);          // vũ khí công thành đánh công trình kẻ thù
+            send(ModNetwork.GroupOrder.ATTACK_BUILDING, bx.core(), -1);          // siege weapons attack enemy buildings
             marker = bx.box().getCenter(); markerAttack = true; markerTime = System.currentTimeMillis();
             markerEntity = -1;
         } else if (hit.getType() != HitResult.Type.MISS) {
@@ -1671,7 +1671,7 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Lõi của công trình đồn trú được (Town Center, Castle, tháp) của mình dưới tia chuột, hoặc null. */
+    /** Core of own garrisonable building (Town Center, Castle, tower) under the mouse ray, or null. */
     private static BlockPos garrisonCoreAt(Vec3 o, Vec3 end) {
         Minecraft mc = Minecraft.getInstance();
         BlockPos core = ownBuildingAt(o, end);
@@ -1679,7 +1679,7 @@ public class CommandScreen extends Screen {
         return mc.level.getBlockEntity(core) instanceof com.aoe2mod.block.OwnedBlockEntity be && com.aoe2mod.building.Garrison.enterable(be) ? core : null;
     }
 
-    /** Có ai trong nhóm chọn lên được xe ram (dân làng, bộ binh, cung thủ bộ). */
+    /** Whether anyone in the selection can board a ram (villagers, infantry, foot archers). */
     private boolean selectedHasRider() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
@@ -1701,7 +1701,7 @@ public class CommandScreen extends Screen {
         return false;
     }
 
-    /** v732: trong nhóm đang chọn có cặp cưỡi kiểu RoN (thú đang chở người, hoặc người đang cưỡi thú). */
+    /** v732: the selection contains a RoN-style riding pair (a mount carrying someone, or a rider). */
     private boolean selectedHasMounted() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
@@ -1720,7 +1720,7 @@ public class CommandScreen extends Screen {
         return false;
     }
 
-    /** v732: trong nhóm đang chọn có lính cưỡi được con thú này. */
+    /** v732: the selection contains a soldier who can ride this mount. */
     private boolean selectedCanMount(AoeUnitEntity mount) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
@@ -1735,11 +1735,11 @@ public class CommandScreen extends Screen {
         return false;
     }
 
-    // ------------------------------------------------------------------ phím & di chuyển
+    // ------------------------------------------------------------------ & movement keys
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (rts() && CivKeys.OPEN_SANDBOX.matches(key, scan) && ClientMatch.sandbox()) { Minecraft.getInstance().setScreen(new SandboxScreen()); return true; }      // v950
-        if (rts() && CivKeys.OPEN_LOBBY.matches(key, scan) && ClientMatch.known && !ClientMatch.inLobby()) { ClientMatch.openLobbyPeek(this); return true; }      // v748: F9 mở phòng chờ giữa trận
+        if (rts() && CivKeys.OPEN_LOBBY.matches(key, scan) && ClientMatch.known && !ClientMatch.inLobby()) { ClientMatch.openLobbyPeek(this); return true; }      // v748: F9 opens the lobby mid-match
         if (rts() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || Minecraft.getInstance().options.keyCommand.matches(key, scan))) {   // v863 (RoN): chat = Enter (T is an ability key), / = command
             Minecraft mc = Minecraft.getInstance();
             RtsCamera.returnAfterChat = true;
@@ -1753,13 +1753,13 @@ public class CommandScreen extends Screen {
             return true;
         }
         if (key == GLFW.GLFW_KEY_ESCAPE && DummyCarryClient.active) { DummyCarryClient.cancel(); return true; }
-        if (key == GLFW.GLFW_KEY_ESCAPE && (RtsPlacement.active() || buildOpen)) {      // Esc: hủy đặt / đóng menu xây, chưa thoát
+        if (key == GLFW.GLFW_KEY_ESCAPE && (RtsPlacement.active() || buildOpen)) {      // Esc: cancel placement / close build menu, don't exit yet
             RtsPlacement.stop();
             buildOpen = false;
             rebuildWidgets();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && (!SELECTED.isEmpty() || ClientBuilding.active())) {       // Esc: bỏ chọn trước, bấm lần nữa mới thoát
+        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && (!SELECTED.isEmpty() || ClientBuilding.active())) {       // Esc: deselect first, press again to exit
             SELECTED.clear();
             RtsRally.clear();
             return true;
@@ -1769,19 +1769,19 @@ public class CommandScreen extends Screen {
             RtsRally.armed = false;
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && RtsCamera.active) {   // v364: đã chốt kiểu RTS thì ở RTS suốt trận; Esc mở menu tạm dừng rồi quay lại
+        if (key == GLFW.GLFW_KEY_ESCAPE && rts() && RtsCamera.active) {   // v364: once set to RTS style you stay in RTS for the match; Esc opens the pause menu then returns
             Minecraft mcp = Minecraft.getInstance();
             RtsCamera.returnAfterChat = true;
             mcp.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
             return true;
         }
-        if (rts() && RtsCamera.active && hasAltDown() && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {   // RoN: Alt + mũi tên = xoay 90 độ
+        if (rts() && RtsCamera.active && hasAltDown() && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {   // RoN: Alt + arrows = rotate 90 degrees
             RtsCamera.snapRotate(key == GLFW.GLFW_KEY_RIGHT ? 1 : -1);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_GRAVE_ACCENT) { SELECTED.clear(); RtsRally.clear(); rebuildWidgets(); return true; }     // v943 (RoN): ~ = bỏ chọn tất cả
-        if (rts() && key == GLFW.GLFW_KEY_TAB && !SELECTED.isEmpty()) { cycleSubgroup(hasShiftDown() ? -1 : 1); return true; }       // v943 (RoN): Tab / Shift+Tab đổi loại đơn vị đang hiện chân dung
-        if (rts() && RtsCamera.active && key >= GLFW.GLFW_KEY_F4 && key <= GLFW.GLFW_KEY_F7) {                                   // v943 (RoN): Shift+F4..F7 lưu vị trí camera, F4..F7 nhảy tới
+        if (rts() && key == GLFW.GLFW_KEY_GRAVE_ACCENT) { SELECTED.clear(); RtsRally.clear(); rebuildWidgets(); return true; }     // v943 (RoN): ~ = deselect all
+        if (rts() && key == GLFW.GLFW_KEY_TAB && !SELECTED.isEmpty()) { cycleSubgroup(hasShiftDown() ? -1 : 1); return true; }       // v943 (RoN): Tab / Shift+Tab cycles the portrait's unit type
+        if (rts() && RtsCamera.active && key >= GLFW.GLFW_KEY_F4 && key <= GLFW.GLFW_KEY_F7) {                                   // v943 (RoN): Shift+F4..F7 saves a camera position, F4..F7 jumps to it
             int slot = key - GLFW.GLFW_KEY_F4;
             if (hasShiftDown()) {
                 CAM_SLOTS[slot] = new double[]{RtsCamera.focusX(), RtsCamera.focusZ()};
@@ -1789,44 +1789,44 @@ public class CommandScreen extends Screen {
             } else if (CAM_SLOTS[slot] != null) RtsCamera.focusOn(CAM_SLOTS[slot][0], CAM_SLOTS[slot][1]);
             return true;
         }
-        if (rts() && key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {                          // nhóm điều khiển: Ctrl+số lưu, Shift+số thêm, Alt+số chuyển, số gọi lại (nhấn đúp = tới đó)
+        if (rts() && key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {                          // control groups: Ctrl+number saves, Shift+number adds, Alt+number moves, number recalls (double press = go there)
             controlGroup(key - GLFW.GLFW_KEY_0);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_SPACE && RtsCamera.active) {                             // Space: camera tới nhóm đang chọn
+        if (rts() && key == GLFW.GLFW_KEY_SPACE && RtsCamera.active) {                             // Space: camera to the selected group
             centerOnSelection();
             return true;
         }
         if (CivKeys.OPEN_COMMAND_MODE.matches(key, scan)) {
-            if (rts() && RtsCamera.active) return true;               // v364: kiểu RTS không thoát ra bằng G
+            if (rts() && RtsCamera.active) return true;               // v364: RTS style can't be exited with G
             onClose();
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_U) {                          // v344: U = thả hết lính đồn trú (công trình đang chọn, hoặc xe ram đang chọn)
+        if (rts() && key == GLFW.GLFW_KEY_U) {                          // v344: U = release all garrisoned soldiers (selected building, or selected ram)
             if (SELECTED.isEmpty() && ClientBuilding.active() && selEnterable()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.GarrisonRelease(ClientBuilding.pos));
             else if (selectedHasLoadedRam()) send(ModNetwork.GroupOrder.UNGARRISON, BlockPos.ZERO, -1);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_H && hasControlDown()) {     // v863: Ctrl+H (H = Hold like RoN)                          // H: bật / tắt khung hitbox 3D của mọi công trình
+        if (rts() && key == GLFW.GLFW_KEY_H && hasControlDown()) {     // v863: Ctrl+H (H = Hold like RoN)                          // H: toggle 3D hitbox boxes of all buildings
             HitboxRenderer.showAll = !HitboxRenderer.showAll;
             Minecraft.getInstance().player.displayClientMessage(Component.translatable(HitboxRenderer.showAll ? "message.aoe2.hitbox.on" : "message.aoe2.hitbox.off"), true);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_L && hasControlDown()) {     // v863: Ctrl+L (L = a building hotkey like RoN)                          // L: ẩn / hiện lá cây (như tuỳ chọn ẩn lá của RoN)
+        if (rts() && key == GLFW.GLFW_KEY_L && hasControlDown()) {     // v863: Ctrl+L (L = a building hotkey like RoN)                          // L: hide / show leaves (like RoN's leaf hiding option)
             RtsCamera.toggleLeaves();
             Minecraft.getInstance().player.displayClientMessage(Component.literal(RtsCamera.hideLeaves ? "Leaves hidden (press L to show again)" : "Leaves shown"), true);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_BACKSPACE) {                 // RoN: Backspace = bỏ chọn tất cả
+        if (rts() && key == GLFW.GLFW_KEY_BACKSPACE) {                 // RoN: Backspace = deselect all
             SELECTED.clear();
             RtsRally.clear();
             return true;
         }
-        if (rts() && RtsCamera.active && (key == GLFW.GLFW_KEY_COMMA || key == GLFW.GLFW_KEY_PERIOD)) {   // RoN: < và > xoay camera 90 độ
+        if (rts() && RtsCamera.active && (key == GLFW.GLFW_KEY_COMMA || key == GLFW.GLFW_KEY_PERIOD)) {   // RoN: < and > rotate the camera 90 degrees
             RtsCamera.snapRotate(key == GLFW.GLFW_KEY_PERIOD ? 1 : -1);
             return true;
         }
-        if (rts() && key == GLFW.GLFW_KEY_D && hasControlDown() && selectedHasVillager()) {   // Ctrl+D: dân làng đem tài nguyên về kho
+        if (rts() && key == GLFW.GLFW_KEY_D && hasControlDown() && selectedHasVillager()) {   // Ctrl+D: villagers return resources to storage
             send(ModNetwork.GroupOrder.RETURN, BlockPos.ZERO, -1);
             return true;
         }
@@ -1834,7 +1834,7 @@ public class CommandScreen extends Screen {
             RtsPlacement.rot = (RtsPlacement.rot + 1) % 4;
             return true;
         }
-        if (key == GLFW.GLFW_KEY_A && hasControlDown()) {            // Ctrl+A: chọn mọi lính / dân của mình
+        if (key == GLFW.GLFW_KEY_A && hasControlDown()) {            // Ctrl+A: select all own soldiers / villagers
             SELECTED.clear();
             for (Mob u : myUnits()) SELECTED.add(u.getId());
             return true;
@@ -1844,7 +1844,7 @@ public class CommandScreen extends Screen {
 
     private static final double[][] CAM_SLOTS = new double[4][];
 
-    /** RoN cycleUnitSubgroups: chuyển chân dung sang loại đơn vị kế tiếp (hoặc trước đó) trong số đang chọn. */
+    /** RoN cycleUnitSubgroups: switch the portrait to the next (or previous) unit type among the selected. */
     private void cycleSubgroup(int dir) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -1865,12 +1865,12 @@ public class CommandScreen extends Screen {
     private void controlGroup(int n) {
         Minecraft mc = Minecraft.getInstance();
         while (GROUPS.size() <= n) GROUPS.add(new LinkedHashSet<>());
-        if (hasShiftDown()) {                                                                        // v943 (RoN): Shift+số = thêm vào nhóm
+        if (hasShiftDown()) {                                                                        // v943 (RoN): Shift+number = add to group
             GROUPS.get(n).addAll(SELECTED);
             mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, GROUPS.get(n).size()), true);
             return;
         }
-        if (hasAltDown()) {                                                                          // v943 (RoN): Alt+số = chuyển hẳn sang nhóm này (gỡ khỏi các nhóm khác)
+        if (hasAltDown()) {                                                                          // v943 (RoN): Alt+number = move wholly to this group (remove from others)
             for (Set<Integer> other : GROUPS) other.removeAll(SELECTED);
             GROUPS.set(n, new LinkedHashSet<>(SELECTED));
             mc.player.displayClientMessage(Component.translatable("gui.aoe2.group.saved", n, SELECTED.size()), true);
@@ -1916,9 +1916,9 @@ public class CommandScreen extends Screen {
             idleButton.visible = idleCount > 0;                                     // v841: RoN hides the idle workers button when nobody is idle
         }
         if (rts() && builtForBuilding != ClientBuilding.active()) rebuildWidgets();
-        if (ClientMatch.pendingTc && RtsPlacement.building != com.aoe2mod.building.Building.TOWN_CENTER)      // Custom map: bắt buộc đặt Town Center khởi đầu trước
+        if (ClientMatch.pendingTc && RtsPlacement.building != com.aoe2mod.building.Building.TOWN_CENTER)      // Custom map: the starting Town Center must be placed first
             RtsPlacement.start(com.aoe2mod.building.Building.TOWN_CENTER, BuildingPlacement.rotationFor(Direction.fromYRot(RtsCamera.yaw())).ordinal());
-        if (RtsCamera.active) return;                 // camera RTS tự lo việc di chuyển; người chơi đứng yên
+        if (RtsCamera.active) return;                 // the RTS camera handles movement; the player stands still
         long win = mc.getWindow().getWindow();
         var o = mc.options;
         for (KeyMapping k : new KeyMapping[]{o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump}) {
@@ -1941,7 +1941,7 @@ public class CommandScreen extends Screen {
         super.onClose();
     }
 
-    // ------------------------------------------------------------------ vẽ
+    // ------------------------------------------------------------------ draw
     private static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
         g.fill(x1, y1, x2 + 1, y1 + 1, color);
         g.fill(x1, y2, x2 + 1, y2 + 1, color);
@@ -1949,7 +1949,7 @@ public class CommandScreen extends Screen {
         g.fill(x2, y1, x2 + 1, y2 + 1, color);
     }
 
-    /** Cập nhật vị trí đặt công trình theo con trỏ (trên mặt đất, không phải trên thanh giao diện). */
+    /** Update the building placement position by the cursor (on the ground, not on the UI bar). */
     private void updatePlacement(int mx, int my) {
         Minecraft mc = Minecraft.getInstance();
         Building b = RtsPlacement.building;
@@ -1959,19 +1959,19 @@ public class CommandScreen extends Screen {
         Vec3 end = o.add(CommandView.ray(mx, my).scale(200.0D));
         BlockHitResult hit = clipThroughLeaves(mc, o, end);
         if (hit.getType() == HitResult.Type.MISS) { RtsPlacement.origin = null; return; }
-        if (RtsPlacement.farm) {                                    // ruộng: tâm = khối dưới con trỏ
+        if (RtsPlacement.farm) {                                    // farm: centre = block under the cursor
             BlockPos hp = hit.getBlockPos();
             com.aoe2mod.economy.FarmPlots.Check chk = com.aoe2mod.economy.FarmPlots.check(mc.level, hp.getX(), hp.getZ());
             RtsPlacement.origin = new BlockPos(hp.getX(), chk.ok() || chk.y() > 0 ? chk.y() : hp.getY() + 1, hp.getZ());
             RtsPlacement.farmY = RtsPlacement.origin.getY();
             RtsPlacement.ok = chk.ok();
             RtsPlacement.why = chk.bad();
-            if (hasShiftDown() && hostBoxAt(hp) != null) { RtsPlacement.ok = true; RtsPlacement.why = null; }      // Shift trên Mill / TC: cho phép bấm
+            if (hasShiftDown() && hostBoxAt(hp) != null) { RtsPlacement.ok = true; RtsPlacement.why = null; }      // Shift on Mill / TC: allow the click
             return;
         }
         boolean faceOk = hit.getDirection() == Direction.UP || mc.level.getBlockState(hit.getBlockPos()).canBeReplaced();
         BlockPos origin = BuildingItem.originFor(mc.level, hit.getBlockPos(), b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)));
-        if (b.isWall()) {                                           // tường: dãy đoạn 2x2 từ điểm bắt đầu tới con trỏ (kéo thả kiểu AoE2)
+        if (b.isWall()) {                                           // walls: 2x2 segments from the start point to the cursor (AoE2 drag)
             RtsPlacement.rot = 0;
             RtsPlacement.wall.clear();
             RtsPlacement.wallOk.clear();
@@ -1997,7 +1997,7 @@ public class CommandScreen extends Screen {
         RtsPlacement.ok = faceOk && BuildingPlacement.check(mc.level, origin, b, com.aoe2mod.building.BuildingTemplate.variantOfCiv(com.aoe2mod.civ.Civ.byId(com.aoe2mod.tech.ClientTech.civ)), Rotation.values()[RtsPlacement.rot]) == null;
     }
 
-    /** Ô chỉ số gọn kiểu RoN: biểu tượng + số trong hộp nhỏ; rê chuột vào hiện tên chỉ số. */
+    /** Compact RoN-style stat cell: icon + number in a small box; hover shows the stat name. */
     private void statBox(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int w, int mx, int my) {
         RonHud.frameWithBg(g, x, y, w, 14);                                       // v842: RoN frame
         IconButton.draw(g, icon, x + 2, y + 2, 10);
@@ -2266,7 +2266,7 @@ public class CommandScreen extends Screen {
         if (a.equals("attack")) {
             LivingEntity target = null;
             double best = Double.MAX_VALUE;
-            final boolean seeThrough = true;       // v962: như trên (RoN)
+            final boolean seeThrough = true;       // v962: as above (RoN)
             for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(o, end).inflate(2.0D), x -> x.isAlive() && x != mc.player)) {
                 if (mine(e) || SELECTED.contains(e.getId())) continue;
                 var c = e.getBoundingBox().inflate(0.35D).clip(o, end);
@@ -2320,15 +2320,15 @@ public class CommandScreen extends Screen {
         mc.player.displayClientMessage(Component.translatable("gui.aoe2.ron.garrison.none"), true);
     }
 
-    private int[] carryBox;                       // {x, y, w, h} của nút rương "mang về kho" (hoặc null)
+    private int[] carryBox;                       // {x, y, w, h} of the chest "return to storage" button (or null)
 
-    /** v859: khung chân dung 60x60 + khung chỉ số (+ ô đồ mang của dân làng) của một đơn vị; trả về mép phải để đặt khung nhóm (RoN: chọn nhiều vẫn hiện chân dung của đơn vị đầu). */
+    /** v859: a unit's 60x60 portrait frame + stat frame (+ villager carried items cell); returns the right edge to place the group frame (RoN: multi-select still shows the first unit's portrait). */
     private int drawUnitPanel(GuiGraphics g, int mx, int my, LivingEntity e, int ix) {
         int top;
         String nm = e.getName().getString();
         boolean vil = e instanceof VillagerUnit;
         int w = Math.min(Math.max(36 + 32 + (vil ? 26 : 0), Math.min(font.width(nm), 130)), Math.max(70, panelRight() - ix - 4));
-        top = height - 60;                                                         // v859: RoN: khung chân dung sát đáy màn hình (blitY = screenHeight - frameHeight); v738: cỡ khung đúng RoN: ô chân dung 60x60, ô chỉ số 44x60, ô đồ mang 44x60 (sát nhau, không khe)
+        top = height - 60;                                                         // v859: RoN: portrait frame at the bottom of the screen (blitY = screenHeight - frameHeight); v738: exact RoN sizes: portrait 60x60, stat 44x60, carried items 44x60 (flush, no gaps)
         int fx = ix, sx = ix + 60 + 6, sr = ix + 60 + 44, fb = top + 60;
         HudSkin.panel(g, fx, top, fx + 60, fb);
         HudSkin.panel(g, ix + 60, top, sr, fb);
@@ -2337,21 +2337,21 @@ public class CommandScreen extends Screen {
         int py = top + 7;
         String iid = UnitStats.infoId(e);
         g.fill(fx + 2, top + 2, fx + 58, fb - 2, RonHud.ICON_BG);                          // v842: RoN icon background
-        if (!UnitPortrait.draw(g, e, fx + 9, top + 3, 42) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, fx + 9, top + 3, 42);   // v536: chân dung dựng bằng renderer, còn lại icon cũ
+        if (!UnitPortrait.draw(g, e, fx + 9, top + 3, 42) && UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, fx + 9, top + 3, 42);   // v536: portrait built with the renderer, otherwise the old icon
         float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-        int by = top + 47;                                                           // thanh máu nằm TRONG ô chân dung (RoN: rộng khung-9)
+        int by = top + 47;                                                           // health bar INSIDE the portrait cell (RoN: width frame-9)
         g.fill(fx + 5, by, fx + 56, by + 10, 0xFF000000);
         g.fill(fx + 6, by + 1, fx + 6 + (int) (49 * f), by + 9, f > 0.5F ? 0xFF2E9E2E : f > 0.25F ? 0xFFB89A20 : 0xFFB02828);
-        drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), fx + 30, by + 1, 49);      // số máu ngay trên thanh
-        if (mx >= fx && mx <= fx + 60 && my >= top && my <= fb) hoverTip = UnitStats.tooltip(e, true);     // chân dung: mô tả đầy đủ như AoE2
+        drawFit(g, Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()), fx + 30, by + 1, 49);      // health number right on the bar
+        if (mx >= fx && mx <= fx + 60 && my >= top && my <= fb) hoverTip = UnitStats.tooltip(e, true);     // portrait: full description like AoE2
         int ry = py;
         statRow(g, "attack", UnitStats.fmt(UnitStats.attack(e)), "gui.aoe2.stat.attack", sx, ry, mx, my); ry += 10;
         if (UnitStats.range(e) > 0) { statRow(g, "range", UnitStats.fmt(UnitStats.range(e)), "gui.aoe2.stat.range", sx, ry, mx, my); ry += 10; }
         statRow(g, "armor_melee", UnitStats.fmt(UnitStats.armorValue(e)), "gui.aoe2.stat.melee_armor", sx, ry, mx, my); ry += 10;
         statRow(g, "armor_pierce", UnitStats.fmt(UnitStats.pierceValue(e)), "gui.aoe2.stat.pierce_armor", sx, ry, mx, my); ry += 10;
         statRow(g, "speed", UnitStats.fmt(UnitStats.speedBps(e)), "gui.aoe2.stat.speed", sx, ry, mx, my);
-        if (e instanceof VillagerUnit v) {                                  // ô mang đồ: tài nguyên + số lượng, rương = đem về kho (Ctrl+D)
-            HudSkin.panel(g, sr, top, sr + 44, fb);                                     // ô đồ mang riêng 44x60 (như RoN renderResourcesHeld)
+        if (e instanceof VillagerUnit v) {                                  // carried cell: resource + amount, chest = return to storage (Ctrl+D)
+            HudSkin.panel(g, sr, top, sr + 44, fb);                                     // separate 44x60 carried cell (like RoN renderResourcesHeld)
             int cx = sr + 6;
             var ct = v.shownCarriedType();
             if (ct != null) {
@@ -2360,7 +2360,7 @@ public class CommandScreen extends Screen {
             }
             boolean hov = mx >= cx + 10 && mx < cx + 28 && my >= top + 38 && my < top + 56;
             HudSkin.slot(g, cx + 10, top + 38, 18, hov);
-            g.pose().pushPose();                                                          // v708: vẽ chính khối rương của game thay icon phẳng
+            g.pose().pushPose();                                                          // v708: draw the game's chest block instead of a flat icon
             g.pose().translate(cx + 12, top + 40, 0);
             g.pose().scale(14 / 16.0F, 14 / 16.0F, 1.0F);
             g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 0, 0);
@@ -2380,11 +2380,11 @@ public class CommandScreen extends Screen {
         carryBox = null;
         hudTop = Integer.MAX_VALUE;
         selCells.clear();
-        if (!panelShown()) return;                                           // không chọn gì: màn hình sạch, chỉ còn cột nút bên phải
+        if (!panelShown()) return;                                           // nothing selected: clean screen, only the right button column
         Minecraft mc = Minecraft.getInstance();
         if (builtForBuilding && ClientBuilding.active()) {
             int bx = infoX(), bt = bTop();
-            HudSkin.panel(g, bx, bt, bx + 60, bt + 60);                                    // v858 (RoN): khung 1 = chân dung, khung 2 = hàng chờ
+            HudSkin.panel(g, bx, bt, bx + 60, bt + 60);                                    // v858 (RoN): frame 1 = portrait, frame 2 = queue
             HudSkin.panel(g, bx + 60, bt, Math.min(panelRight(), bx + 60 + queueFrameW()), bt + 60);
             hudTop = bt; hudRight = Math.min(panelRight(), bx + 60 + queueFrameW());
             drawBuildingPortrait(g, mx, my, bx, bt, buildingOfKind(ClientBuilding.kind), BuildingBars.selected != null ? BuildingBars.selected : ClientBuilding.pos);
@@ -2410,15 +2410,15 @@ public class CommandScreen extends Screen {
         sel.sort(java.util.Comparator.comparing((LivingEntity e) -> e.getType().toString()).thenComparingInt(LivingEntity::getId));
         if (sel.isEmpty()) return;
         LivingEntity primary = sel.get(0);
-        for (LivingEntity e : sel) if (e.getId() == primaryId) { primary = e; break; }          // RoN hudSelectedEntity: loại đơn vị đang hiện chân dung (bấm icon loại khác để đổi)
+        for (LivingEntity e : sel) if (e.getId() == primaryId) { primary = e; break; }          // RoN hudSelectedEntity: unit type whose portrait shows (click another type's icon to switch)
         primaryType = primary.getType();
         int gx = drawUnitPanel(g, mx, my, primary, ix);
-        gx = primary instanceof VillagerUnit ? gx - 1 : gx + 9;                             // RoN: icon bắt đầu sau khung chỉ số +14 (khung nhóm lùi 5), sau khung đồ mang +4          // v859 (RoN): chọn nhiều vẫn hiện chân dung + chỉ số của đơn vị đầu tiên
+        gx = primary instanceof VillagerUnit ? gx - 1 : gx + 9;                             // RoN: icons start after the stat frame +14 (group frame indented 5), after the carried frame +4          // v859 (RoN): multi-select still shows the first unit's portrait + stats
         if (sel.size() == 1) return;
-        // v454: nhiều đơn vị: mỗi người một ô cỡ ô inventory (18px), nền đen trong suốt, thanh máu 2px ở đáy ô; bấm ô = chọn riêng, Shift+bấm = bỏ khỏi nhóm
+        // v454: many units: one inventory-sized cell (18px) each, translucent black background, 2px health bar at the bottom; click = select alone, Shift+click = remove from group
         float hp = 0, max = 0;
         for (LivingEntity e : sel) { hp += e.getHealth(); max += e.getMaxHealth(); }
-        // v859 (RoN HudClientEvents): khung nền + 2 hàng ô icon 22px, mỗi hàng cách 28px, thanh máu nhỏ phía trên icon, ô cuối thành "+N"; không có chữ "Selected"
+        // v859 (RoN HudClientEvents): background frame + 2 rows of 22px icon cells, rows 28px apart, small health bar above the icon, last cell becomes "+N"; no "Selected" text
         final int F = 22;
         int n = sel.size();
         int bpr = Math.max(4, Math.min(8, (int) Math.ceil((width - 340) / (float) F)));
@@ -2434,11 +2434,11 @@ public class CommandScreen extends Screen {
             LivingEntity e = sel.get(k);
             int cx = gx + 5 + (k % bpr) * F, cy = baseY + (k / bpr) * (F + 6);
             boolean hov = mx >= cx && mx < cx + F && my >= cy && my < cy + F;
-            RonHud.iconFrame(g, cx, cy, F, hov || e.getType() == primaryType);       // RoN isSelected: mọi con cùng loại với chân dung có khung chọn
+            RonHud.iconFrame(g, cx, cy, F, hov || e.getType() == primaryType);       // RoN isSelected: every unit of the portrait's type gets a selection box
             String iid = UnitStats.infoId(e);
             if (UnitStats.hasIcon(iid)) UnitStats.drawIcon(g, iid, cx + 3, cy + 3, 16);
             float f = Math.max(0F, Math.min(1F, e.getHealth() / Math.max(1F, e.getMaxHealth())));
-            g.fill(cx, cy - 5, cx + F, cy - 1, 0xFF000000);                                  // thanh máu phía trên ô
+            g.fill(cx, cy - 5, cx + F, cy - 1, 0xFF000000);                                  // health bar above the cell
             g.fill(cx + 1, cy - 4, cx + 1 + Math.round((F - 2) * f), cy - 2, f > 0.5F ? 0xFF3CCB3C : f > 0.25F ? 0xFFE0C030 : 0xFFD83030);
             selCells.add(new int[]{cx, cy, F, F, e.getId()});
             if (hov) hoverTip = List.of(e.getName().copy().withStyle(net.minecraft.ChatFormatting.GOLD),
@@ -2448,7 +2448,7 @@ public class CommandScreen extends Screen {
             int cx = gx + 5 + (shownCells % bpr) * F, cy = baseY + (shownCells / bpr) * (F + 6);
             RonHud.iconFrame(g, cx, cy, F, false);
             g.drawCenteredString(font, "+" + (n - shownCells), cx + F / 2, cy + 8, 0xFFFFFFFF);
-            if (mx >= cx && mx < cx + F && my >= cy && my < cy + F) {                                  // tooltip: các loại bị ẩn, "xN tên" như RoN
+            if (mx >= cx && mx < cx + F && my >= cy && my < cy + F) {                                  // tooltip: hidden types, "xN name" like RoN
                 Map<String, Integer> extra = new LinkedHashMap<>();
                 for (int k = shownCells; k < n; k++) extra.merge(sel.get(k).getName().getString(), 1, Integer::sum);
                 hoverTip = new ArrayList<>();
@@ -2457,7 +2457,7 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Một dòng chỉ số hẹp: icon 8px + số; rê chuột hiện tên chỉ số. */
+    /** A narrow stat row: 8px icon + number; hover shows the stat name. */
     private static net.minecraft.world.item.Item statItem(String icon) {
         return switch (icon) {
             case "attack" -> net.minecraft.world.item.Items.IRON_SWORD;
@@ -2480,14 +2480,14 @@ public class CommandScreen extends Screen {
     }
 
     private void statRow(GuiGraphics g, String icon, String value, String labelKey, int x, int y, int mx, int my) {
-        drawStatItem(g, icon, x, y, 9);                                                    // v699: icon chỉ số là item của game (như RoN), không còn ảnh riêng
+        drawStatItem(g, icon, x, y, 9);                                                    // v699: stat icons are game items (like RoN), no more own images
         g.drawString(font, value, x + 11, y, 0xFFFFFFFF, true);
         if (mx >= x && mx < x + 32 && my >= y && my < y + 9) {
             hoverTip = List.of(Component.translatable(labelKey).withStyle(net.minecraft.ChatFormatting.GOLD), Component.literal(value).withStyle(net.minecraft.ChatFormatting.WHITE));
         }
     }
 
-    /** Chữ căn giữa tại cx, tự thu nhỏ nếu rộng hơn maxW. */
+    /** Text centred at cx, shrinks itself if wider than maxW. */
     private void drawFit(GuiGraphics g, String str, int cx, int y, int maxW) {
         int w = font.width(str);
         if (w <= maxW) { g.drawString(font, str, cx - w / 2, y, 0xFFFFFFFF, true); return; }
@@ -2499,15 +2499,15 @@ public class CommandScreen extends Screen {
         g.pose().popPose();
     }
 
-    // ------------------------------------------------------------------ thanh máu và chú thích trên đầu đơn vị
+    // ------------------------------------------------------------------ health bars and labels above units
     private static boolean tracked(LivingEntity e) {
         return e.isAlive() && (e instanceof AoeUnitEntity || e instanceof VillagerUnit || e instanceof com.aoe2mod.entity.TradeCartEntity || e instanceof WildGameEntity || e instanceof Enemy);
     }
 
-    /** Thanh máu lớn: viền đen, nền đỏ sẫm, vạch chia mỗi 25%, dễ thấy hơn thanh 2px của tài nguyên / tiến độ. */
+    /** Large health bar: black border, dark red background, a tick every 25%, easier to see than the 2px bar of resources / progress. */
     private static void hpBar(GuiGraphics g, int x, int y, int w, float frac, int color) {
         frac = Math.max(0F, Math.min(1F, frac));
-        g.fill(x - 1, y - 1, x + w + 1, y + 4, 0xFF000000);            // thanh nhỏ 3px, không số, không vạch chia
+        g.fill(x - 1, y - 1, x + w + 1, y + 4, 0xFF000000);            // small 3px bar, no number, no ticks
         g.fill(x, y, x + w, y + 3, 0xFF4A1414);
         int fw = frac <= 0F ? 0 : Math.max(1, (int) (w * frac));
         g.fill(x, y, x + fw, y + 3, color);
@@ -2518,7 +2518,7 @@ public class CommandScreen extends Screen {
         g.fill(x, y, x + Math.max(1, (int) (w * Math.max(0F, Math.min(1F, frac)))), y + 1, color);
     }
 
-    /** Một hàng gọn: biểu tượng 8x8 + thanh mảnh 1px (thay cho thanh dài + chữ). */
+    /** One compact row: 8x8 icon + 1px bar (instead of a long bar + text). */
     private static void iconBar(GuiGraphics g, net.minecraft.resources.ResourceLocation icon, int x, int y, int w, float frac, int color) {
         if (icon != null) g.blit(icon, x - 1, y - 4, 0, 0, 8, 8, 8, 8);
         bar(g, x + 8, y, Math.max(6, w - 8), frac, color);
@@ -2533,16 +2533,16 @@ public class CommandScreen extends Screen {
         };
     }
 
-    /** Khung chọn, thanh máu (đang chọn / rê chuột / bị thương), thanh mang tài nguyên và tiến độ làm việc của dân, chú thích chỉ số. */
+    /** Selection boxes, health bars (selected / hovered / hurt), villagers' carry and work progress bars, stat labels. */
     private void drawUnitBars(GuiGraphics g, int mx, int my) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         boolean canHover = !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my);
-        double acx = RtsCamera.active ? RtsCamera.focusX() : mc.player.getX(), acz = RtsCamera.active ? RtsCamera.focusZ() : mc.player.getZ();     // v357: quanh ĐIỂM NHÌN camera (không phải thân người chơi, có thể ở xa)
+        double acx = RtsCamera.active ? RtsCamera.focusX() : mc.player.getX(), acz = RtsCamera.active ? RtsCamera.focusZ() : mc.player.getZ();     // v357: around the camera LOOK point (not the player's body, which may be far)
         AABB area = new AABB(acx - 90.0D, mc.level.getMinBuildHeight(), acz - 90.0D, acx + 90.0D, mc.level.getMaxBuildHeight(), acz + 90.0D);
         List<LivingEntity> list = new ArrayList<>(mc.level.getEntitiesOfClass(LivingEntity.class, area, CommandScreen::tracked));
-        for (int sid : SELECTED) if (mc.level.getEntity(sid) instanceof LivingEntity sle && tracked(sle) && !list.contains(sle)) list.add(sle);     // đơn vị đang chọn luôn có khung xanh, dù ở xa
-        List<int[]> boxes = new ArrayList<>();                                // {cx, top, bottom, halfWidth} theo toạ độ GUI
+        for (int sid : SELECTED) if (mc.level.getEntity(sid) instanceof LivingEntity sle && tracked(sle) && !list.contains(sle)) list.add(sle);     // selected units always have a green box, even far away
+        List<int[]> boxes = new ArrayList<>();                                // {cx, top, bottom, halfWidth} in GUI coordinates
         LivingEntity hover = null;
         double best = Double.MAX_VALUE;
         for (LivingEntity u : list) {
@@ -2567,23 +2567,23 @@ public class CommandScreen extends Screen {
             VillagerUnit vil = mineU && u instanceof VillagerUnit v ? v : null;
             boolean busy = vil != null && (vil.getActivity() == VillagerUnit.ACT_WORKING || vil.getActivity() == VillagerUnit.ACT_BUILDING);
             int cx = b[0], top = b[1], bot = b[2], hw = b[3];
-            boolean crowd = SELECTED.size() > 12;                                   // v859: đám đông: không vẽ khung + thanh máu cho từng con (RoN chỉ vẽ vòng chân)
+            boolean crowd = SELECTED.size() > 12;                                   // v859: crowds: no box + health bar per unit (RoN only draws foot circles)
             if (sel && !crowd) outline(g, cx - hw, top, cx + hw, bot, GREEN);
             else if (hov) outline(g, cx - hw, top, cx + hw, bot, mineU ? 0xFF9AE59A : hostile ? 0xFFFF6A6A : 0xFFFFE070);
             int bw = Math.max(16, Math.min(26, hw * 2 + 6)), bx = cx - bw / 2, by = top - 6;
             if ((sel && !crowd) || hov || damaged) {
                 float hp = u.getHealth() / Math.max(1.0F, u.getMaxHealth());
                 int col = mineU ? (hp > 0.5F ? 0xFF3CCB3C : hp > 0.25F ? 0xFFE0C030 : 0xFFD83030) : hostile ? 0xFFD83030 : 0xFFE0A030;
-                hpBar(g, bx, by, bw, hp, col);                                      // số máu chỉ xem ở bảng thông tin / chú thích khi rê chuột
+                hpBar(g, bx, by, bw, hp, col);                                      // health numbers only in the info panel / hover tooltip
                 by -= 6;
             }
-            // v125: bỏ thanh tài nguyên / tiến độ trên đầu dân làng (lượng mang vẫn xem ở bảng thông tin)
+            // v125: removed resource / progress bars over villagers' heads (carried amount still in the info panel)
         }
         hoverEntity = hover;
         if (hover != null) hoverTip = UnitStats.tooltip(hover, mine(hover));
     }
 
-    /** Biểu tượng nhỏ cạnh con trỏ cho biết chuột phải sẽ làm gì (RoN: kiếm = đánh, xẻng = xây, công cụ = thu hoạch). */
+    /** Small icon beside the cursor showing what right click will do (RoN: sword = attack, shovel = build, tool = gather). */
     private void drawContextCursor(GuiGraphics g, int mx, int my) {
         Minecraft mc = Minecraft.getInstance();
         if (!rts() || !RtsCamera.active || SELECTED.isEmpty() || mc.level == null || mc.player == null || overUi(mx, my)
@@ -2638,7 +2638,7 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** v694: thanh máu công trình nằm trong khung HUD, ngay dưới ô biểu tượng (như thanh máu dưới chân dung đơn vị). */
+    /** v694: building health bar in the HUD frame, right under the icon cell (like the bar under a unit portrait). */
     private void drawBuildingHp(GuiGraphics g, net.minecraft.core.BlockPos sel, int x, int y, int w) {
         if (sel == null) return;
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
@@ -2657,18 +2657,18 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** v694: công trình chọn được nhưng không có menu (nhà địch, tường...): khung HUD có tên, biểu tượng và thanh máu. */
+    /** v694: selectable buildings without a menu (enemy houses, walls...): HUD frame with name, icon and health bar. */
     private void drawBuildingOnlyPanel(GuiGraphics g, net.minecraft.core.BlockPos sel) {
         for (com.aoe2mod.network.HitboxSync.Box b : com.aoe2mod.client.ClientHitboxes.all()) {
             if (!b.core().equals(sel)) continue;
             int ix = infoX(), bt = bTop();
             Building bd = Building.byId(b.id());
-            HudSkin.panel(g, ix, bt, ix + 60, bt + 60);                                    // v858 (RoN): khung chân dung 60x60 như đơn vị
+            HudSkin.panel(g, ix, bt, ix + 60, bt + 60);                                    // v858 (RoN): 60x60 portrait frame like units
             hudTop = bt; hudRight = ix + 60;
             g.drawString(font, font.plainSubstrByWidth(com.aoe2mod.building.BuildingNames.of(b.id(), ClientTech.civ).getString(), 170), ix + 2, bt - 10, 0xFFE9C46A, true);
             g.fill(ix + 2, bt + 2, ix + 58, bt + 58, RonHud.ICON_BG);
             drawBuildingPortraitBlock(g, bd, ix, bt);
-            if (b.site()) {                                                               // v840 (RoN): nền móng đang xây: thanh tiến độ trong khung chân dung
+            if (b.site()) {                                                               // v840 (RoN): foundation under construction: progress bar in the portrait frame
                 float f = Math.max(0F, Math.min(1F, b.frac()));
                 g.fill(ix + 5, bt + 47, ix + 56, bt + 57, 0xFF000000);
                 g.fill(ix + 6, bt + 48, ix + 6 + (int) (49 * f), bt + 56, 0xFF3FA9F5);
@@ -2689,34 +2689,34 @@ public class CommandScreen extends Screen {
         BuildingBars.hovered = null;
         if (rts() && RtsCamera.active && !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my) && mc.level != null && mc.player != null) {
             Vec3 ho2 = CommandView.origin(mx, my);
-            BuildingBars.hovered = anyBuildingAt(ho2, ho2.add(CommandView.ray(mx, my).scale(200.0D)));      // v681: cả công trình địch
+            BuildingBars.hovered = anyBuildingAt(ho2, ho2.add(CommandView.ray(mx, my).scale(200.0D)));      // v681: enemy buildings too
         }
         if (rts() && RtsCamera.active && !dragging && camDrag == 0 && !RtsPlacement.active() && !overUi(mx, my) && mc.level != null && mc.player != null) {
             Vec3 ho = CommandView.origin(mx, my);
-            HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // công trình dưới con trỏ sáng viền
+            HitboxRenderer.hover = ownBuildingAt(ho, ho.add(CommandView.ray(mx, my).scale(200.0D)));      // building under the cursor gets an outline
         }
         hoverTip = null;
         boolean shown = panelShown(), vm = shown && villagerMode();
-        chatLift = rts() ? (buildOpen ? height - popY() + 6 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: khung chat nâng lên trên HUD dưới trái, không bị đè chữ
-        boolean bbShow = rts() && !builtForBuilding && selectedHasVillager();                  // v452: hai nút xây chỉ hiện khi đang chọn dân làng
+        chatLift = rts() ? (buildOpen ? height - popY() + 6 : shown ? CARD_H + 8 : BTN + 10) : 0;                   // v443: chat box raised above the bottom-left HUD, no overlapped text
+        boolean bbShow = rts() && !builtForBuilding && selectedHasVillager();                  // v452: the two build buttons show only when villagers are selected
         if (!bbShow && buildOpen) buildOpen = false;
         if (buildButton != null) { buildButton.setY(bbY()); buildButton.visible = bbShow; }
         if (milButton != null) { milButton.setY(milY()); milButton.visible = bbShow; }
         for (net.minecraft.client.gui.components.AbstractWidget w : panelWidgets) {
-            w.visible = shown && !vm;                                                          // v755: menu xây nằm trên lưới lệnh, lệnh vẫn hiện (như RoN)
+            w.visible = shown && !vm;                                                          // v755: build menu above the command grid, commands still show (like RoN)
             Integer row = cmdRow.get(w);
             if (row != null) w.setY(cmdY() + row * GC);
         }
         for (net.minecraft.client.gui.components.AbstractWidget w : villagerWidgets) w.visible = vm;
-        if (ejectButton != null) {                                          // v732: chỉ hiện khi đang chọn thú có người cưỡi (hoặc người đang cưỡi)
+        if (ejectButton != null) {                                          // v732: only shows when a mounted beast (or a rider) is selected
             ejectButton.visible = rts() && !builtForBuilding && !vm && selectedHasMounted();
             ejectButton.setY(milY());
         }
-        if (detonateButton != null) {                                       // v657: nút Detonate chỉ hiện khi đang chọn Creeper chưa châm
+        if (detonateButton != null) {                                       // v657: Detonate button only when an unprimed Creeper is selected
             detonateButton.visible = rts() && !builtForBuilding && !vm && selectedHasCreeper();
             detonateButton.setY(milY());
         }
-        if (plantButton != null) {                                          // v456: Plant (Wagon Laager chưa cắm) hoặc Farm (có dân làng) ở hàng nút dưới cùng
+        if (plantButton != null) {                                          // v456: Plant (unplanted Wagon Laager) or Farm (with villagers) on the bottom button row
             boolean pl = rts() && !builtForBuilding && !vm && selectedHasPlantableWagon();
             plantButton.visible = pl;
             plantButton.setY(milY());
@@ -2726,25 +2726,25 @@ public class CommandScreen extends Screen {
             }
      }
         drawUnitBars(g, mx, my);
-        if (rts() && RtsCamera.active && RtsCamera.terrainLoading) {                 // v352: nhãn nhỏ ở góc trái, không chắn giữa màn hình
+        if (rts() && RtsCamera.active && RtsCamera.terrainLoading) {                 // v352: small label in the left corner, not blocking the screen middle
             Component lt = Component.translatable("gui.aoe2.terrain.loading");
             int lw = font.width(lt);
             g.fill(4, 30, 4 + lw + 6, 30 + 12, 0xA0000000);
             g.drawString(font, lt, 7, 32, 0xFFCCCCCC, false);
         }
-        ResourceInfo.draw(g, font, width);                         // thông tin tài nguyên vừa nhấp (cây, mỏ, bụi quả, thú săn)
-        // điểm đến / mục tiêu vừa ra lệnh (đơn giản như RoN): ô vuông đặc xanh trên mặt đất + đường xanh mảnh từ lính; tắt khi tới nơi
+        ResourceInfo.draw(g, font, width);                         // info on the resource just clicked (tree, deposit, berry bush, game)
+        // destination / target just ordered (simple like RoN): solid green square on the ground + thin green lines from soldiers; off on arrival
         if (marker != null) {
             long age = System.currentTimeMillis() - markerTime;
             boolean arrived = !markerAttack && mc.level != null && arrivedAtMarker(mc);
             if (age > (markerAttack ? 2200L : 9000L) || (arrived && age > 600L)) marker = null;
         }
         if (marker != null && markerAttack && markerEntity >= 0 && mc.level != null && mc.level.getEntity(markerEntity) instanceof LivingEntity te && te.isAlive()) {
-            marker = te.position();                                          // v287: mũi đỏ bám theo mục tiêu đang di chuyển
+            marker = te.position();                                          // v287: red arrow follows the moving target
         }
-        if (marker != null && markerAttack && mc.level != null) {            // v287: lệnh tấn công = các đường đỏ từ từng lính tới mục tiêu + vòng đỏ phập phồng
+        if (marker != null && markerAttack && mc.level != null) {            // v287: attack orders = red lines from each soldier to the target + pulsing red ring
             long age = System.currentTimeMillis() - markerTime;
-            int a = (int) (0xDD * Math.max(0.0D, Math.min(1.0D, (2200.0D - age) / 700.0D)));      // mờ dần ở 0,7 giây cuối
+            int a = (int) (0xDD * Math.max(0.0D, Math.min(1.0D, (2200.0D - age) / 700.0D)));      // fade out in the last 0.7 s
             int red = (a << 24) | 0xE02020;
             double[] to = CommandView.project(marker.add(0.0D, 0.9D, 0.0D));
             if (to != null) {
@@ -2753,9 +2753,9 @@ public class CommandScreen extends Screen {
                     double[] from = CommandView.project(u.position().add(0.0D, 0.9D, 0.0D));
                     if (from != null) {
                         solidLine(g, from[0], from[1], to[0], to[1], red);
-                        solidLine(g, from[0] + 1, from[1], to[0] + 1, to[1], red);          // dày 2 px
+                        solidLine(g, from[0] + 1, from[1], to[0] + 1, to[1], red);          // 2 px thick
                     }
-                }                if (SELECTED.isEmpty() && RtsRally.selected != null) {                              // v291: tháp / Castle đang chọn: đường đỏ từ đỉnh công trình
+                }                if (SELECTED.isEmpty() && RtsRally.selected != null) {                              // v291: selected tower / Castle: red line from the top of the building
                     double[] from = CommandView.project(Vec3.atCenterOf(RtsRally.selected).add(0.0D, 6.0D, 0.0D));
                     if (from != null) {
                         solidLine(g, from[0], from[1], to[0], to[1], red);
@@ -2795,7 +2795,7 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        // công trình đang chọn: vòng xanh, điểm tập hợp (cờ) và đường nối
+        // selected building: green ring, rally point (flag) and connecting line
         if (rts() && RtsRally.selected != null && mc.level != null) {
             double[] b = CommandView.project(Vec3.atCenterOf(RtsRally.selected).add(0.0D, 2.0D, 0.0D));
             if (b != null) {
@@ -2810,20 +2810,20 @@ public class CommandScreen extends Screen {
                 }
             }
         }
-        // khung kéo chọn
+        // drag selection box
         if (dragging && (Math.abs(mx - dragX0) >= 4 || Math.abs(my - dragY0) >= 4)) {
             int x1 = (int) Math.min(dragX0, mx), x2 = (int) Math.max(dragX0, mx), y1 = (int) Math.min(dragY0, my), y2 = (int) Math.max(dragY0, my);
             g.fill(x1, y1, x2, y2, 0x2255FF55);
             outline(g, x1, y1, x2, y2, GREEN);
         }
         if (rts()) drawPanel(g, mx, my);
-        if (rts() && HudNotice.text != null) {                                 // v454: một dòng thông báo (nghiên cứu xong / lên đời) giữa khung thông tin và minimap
+        if (rts() && HudNotice.text != null) {                                 // v454: one message line (research done / age up) between the info frame and minimap
             long left = HudNotice.until - System.currentTimeMillis();
             if (left <= 0) HudNotice.text = null;
             else {
                 int l = hudTop != Integer.MAX_VALUE ? hudRight + 6 : 4 + BW + 6, r = panelRight() - 6, w = font.width(HudNotice.text);
                 int ny = height - 16, nx = (l + r - w) / 2;
-                if (w > r - l) { nx = Math.max(4, Math.min((width - w) / 2, r - w)); ny = Math.min(hudTop, height - 4 - CARD_H) - 28; }   // v883: -28 chừa dòng tên đơn vị (top-10) khỏi bị đè
+                if (w > r - l) { nx = Math.max(4, Math.min((width - w) / 2, r - w)); ny = Math.min(hudTop, height - 4 - CARD_H) - 28; }   // v883: -28 leaves the unit name line (top-10) uncovered
                 int a = (int) (255 * Math.min(1.0D, left / 800.0D));
                 if (a > 8) {
                     g.fill(nx - 4, ny - 3, nx + w + 4, ny + 11, ((a * 0x90 / 255) << 24));
@@ -2834,20 +2834,20 @@ public class CommandScreen extends Screen {
         if (vm) drawBuildGrid(g, mx, my);
         String hint = RtsPlacement.active() ? "gui.aoe2.command.place" : RtsCamera.active ? "gui.aoe2.command.hint_rts" : "gui.aoe2.command.hint";
         if (rts()) {
-            // gợi ý ở bên phải thanh tài nguyên, tự xuống dòng theo bề rộng màn hình
+            // hint right of the resource bar, wraps by screen width
             if (RtsPlacement.active()) {
                 Component line = RtsPlacement.farm ? Component.translatable("gui.aoe2.command.place_farm")
                         : RtsPlacement.building != null && RtsPlacement.building.isWall()
                         ? (RtsPlacement.wallStart == null ? Component.translatable("gui.aoe2.command.place_wall")
                            : Component.translatable("gui.aoe2.command.wall_end", RtsPlacement.wallOkCount()))
                         : Component.translatable("gui.aoe2.command.place_short");
-                g.drawCenteredString(font, line, width / 2, 4, 0xFFE8E8E8);    // một dòng ngắn thay cho dòng hướng dẫn dài
+                g.drawCenteredString(font, line, width / 2, 4, 0xFFE8E8E8);    // one short line instead of the long help line
             }
         } else {
             g.drawCenteredString(font, Component.translatable(hint), width / 2, 6, 0xFFE8E8E8);
             g.drawCenteredString(font, Component.translatable("gui.aoe2.command.selected", SELECTED.size()), width / 2, 18, GREEN);
         }
-        if (DummyCarryClient.active && !overUi(mx, my)) {            // v449: gửi vị trí mặt đất dưới con trỏ cho bia tập
+        if (DummyCarryClient.active && !overUi(mx, my)) {            // v449: send the ground position under the cursor for the practice dummy
             Minecraft mcd = Minecraft.getInstance();
             if (mcd.level != null) {
                 Vec3 od = CommandView.origin(mx, my);
@@ -2859,7 +2859,7 @@ public class CommandScreen extends Screen {
         super.render(g, mx, my, partial);
         drawContextCursor(g, mx, my);
         if (rts() && RtsPlacement.active() && !overUi(mx, my)) drawPlacementChip(g, mx, my);
-        if (idleButton != null && idleButton.visible && idleCount > 0) {                  // số dân rảnh: huy hiệu ở góc nút Idle
+        if (idleButton != null && idleButton.visible && idleCount > 0) {                  // idle villager count: badge on the Idle button corner
             String n = Integer.toString(idleCount);
             g.pose().pushPose();
             g.pose().translate(0, 0, 300);
@@ -2892,13 +2892,13 @@ public class CommandScreen extends Screen {
             g.drawCenteredString(font, "!", ax + 10, ay + 6, 0xFFFFFFFF);
             if (overAlert(mx, my)) hoverTip = new ArrayList<>(java.util.List.of(Component.translatable("gui.aoe2.alert.go"), Component.translatable("gui.aoe2.alert.ignore")));
         }
-        if (rts() && RtsCamera.active) {                                              // v805: bảng hàng đợi chung (RoN)
+        if (rts() && RtsCamera.active) {                                              // v805: shared queue panel (RoN)
             java.util.List<Component> gt = GlobalQueue.draw(g, font, GQ_X, gqY(), mx, my);
             if (gt != null) hoverTip = new ArrayList<>(gt);
         }
         if (rts() && buildOpen) drawPopup(g, mx, my);
         else if (hoverTip != null && !hoverTip.isEmpty()) {
-            int lim = height;                                                         // v883: chú thích của nút / thẻ ở HUD dưới luôn nằm TRÊN khung HUD đơn vị (như RoN), không đè lên chân dung, chỉ số, ô mang
+            int lim = height;                                                         // v883: tooltips of the bottom HUD buttons / cards always sit ABOVE the unit HUD frame (like RoN), not covering portrait, stats, carry cell
             if (rts()) {
                 int top = Math.min(hudTop, ronGridTop);
                 if (top < height && (overRon(mx, my) || my >= hudTop)) lim = top - 2;
@@ -2910,10 +2910,10 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Chip gọn cạnh con trỏ khi đặt công trình: icon + giá từng loại tài nguyên (đỏ nếu thiếu), viền xanh / đỏ theo chỗ đặt được hay không. */
+    /** Compact chip beside the cursor while placing: icon + price per resource (red if short), green / red border by placeability. */
     private void drawPlacementChip(GuiGraphics g, int mx, int my) {
         Building bd = RtsPlacement.building;
-        if (bd == null) {                                            // ruộng: icon ruộng + 60 gỗ
+        if (bd == null) {                                            // farm: farm icon + 60 wood
             String t = Integer.toString(com.aoe2mod.economy.FarmPlots.COST_WOOD);
             int w = 22 + 13 + font.width(t) + 3;
             int x = Math.min(mx + 16, width - w - 30), y = Math.min(my + 12, height - 24);
@@ -2926,10 +2926,10 @@ public class CommandScreen extends Screen {
                 g.drawString(font, Component.translatable("gui.aoe2.farm.bad." + RtsPlacement.why), x, y + 23, 0xFFFF6060, true);
             return;
         }
-        int mul = bd.isWall() ? Math.max(1, RtsPlacement.wallOkCount()) : 1;       // tường: giá cả dãy
+        int mul = bd.isWall() ? Math.max(1, RtsPlacement.wallOkCount()) : 1;       // walls: price of the whole row
         int[] bcc = com.aoe2mod.economy.BuildCost.client(bd);
         int[] amt = {bcc[0] * mul, bcc[1] * mul, bcc[2] * mul, bcc[3] * mul};
-        final boolean freeTc = ClientMatch.pendingTc && (bd == Building.TOWN_CENTER || bd == Building.CENTRAL_PORTAL);    // Custom map: Town Center khởi đầu miễn phí → không hiện giá đỏ
+        final boolean freeTc = ClientMatch.pendingTc && (bd == Building.TOWN_CENTER || bd == Building.CENTRAL_PORTAL);    // Custom map: starting Town Center free → no red price
         if (freeTc) java.util.Arrays.fill(amt, 0);
         final String freeTxt = Component.translatable("gui.aoe2.command.free").getString();
         int w = 22;
@@ -2950,8 +2950,8 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Đường chấm từ (x0, y0) tới (x1, y1) (toạ độ GUI). */
-    /** Mọi lính đang chọn đã ở gần điểm đến (≤ 2 block, cùng độ cao gần đúng) chưa. */
+    /** Dotted line from (x0, y0) to (x1, y1) (GUI coordinates). */
+    /** Whether all selected soldiers are already near the destination (≤ 2 blocks, about the same height). */
     private boolean arrivedAtMarker(Minecraft mc) {
         if (marker == null || SELECTED.isEmpty()) return true;
         for (int id : SELECTED) {
@@ -2962,7 +2962,7 @@ public class CommandScreen extends Screen {
         return true;
     }
 
-    /** Tô đặc một tứ giác lồi (toạ độ GUI) bằng các dòng ngang. */
+    /** Solid fill of a convex quad (GUI coordinates) with horizontal lines. */
     private static void fillQuad(GuiGraphics g, double[][] q, int color) {
         double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
         for (double[] p : q) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
@@ -2980,7 +2980,7 @@ public class CommandScreen extends Screen {
         }
     }
 
-    /** Đường liền 1 pixel. */
+    /** Solid 1-pixel line. */
     private static void solidLine(GuiGraphics g, double x0, double y0, double x1, double y1, int color) {
         double dx = x1 - x0, dy = y1 - y0;
         int n = (int) Math.min(900, Math.max(1, Math.max(Math.abs(dx), Math.abs(dy))));

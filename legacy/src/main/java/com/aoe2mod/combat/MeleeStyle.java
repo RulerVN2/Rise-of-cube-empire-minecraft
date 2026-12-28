@@ -6,9 +6,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Kiểu đòn cận chiến suy ra từ vật cầm tay chính (dùng chung cho server và client):
- * "sword" (chém ngang, quét nhiều mục tiêu), "heavy" (rìu / chùy / đao: bổ từ trên xuống, quét nhiều mục tiêu),
- * "spear" (thương / đinh ba: đâm thẳng), "other" (còn lại: vung tay vanilla).
+ * Melee attack style deduced from the main hand item (shared by server and client):
+ * "sword" (horizontal slash, hits several), "heavy" (axe / mace / blade: overhead chop, hits several),
+ * "spear" (spear / trident: straight thrust), "other" (rest: vanilla arm swing).
  */
 public final class MeleeStyle {
     private MeleeStyle() {}

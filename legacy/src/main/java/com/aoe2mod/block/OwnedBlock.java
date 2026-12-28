@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
-/** Khối Work Area / Drop-off: nhớ người đặt, Villager của người đó sẽ dùng khối này. */
+/** Work Area / Drop-off block: remembers the placer, that player's Villagers use this block. */
 public class OwnedBlock extends BaseEntityBlock {
     public final AreaKind kind;
 
@@ -32,7 +32,7 @@ public class OwnedBlock extends BaseEntityBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;    // v808: CoreBlockRenderer tự vẽ (giống khối sàn của công trình)
+        return RenderShape.INVISIBLE;    // v808: CoreBlockRenderer draws it (like the building's floor block)
     }
 
     @Nullable
@@ -47,7 +47,7 @@ public class OwnedBlock extends BaseEntityBlock {
         if (placer != null && level.getBlockEntity(pos) instanceof OwnedBlockEntity be) be.setOwner(placer.getUUID());
     }
 
-    /** Lõi bị phá (không phải chỉ bị bỏ nạp): bỏ chỗ ở và gỡ hitbox của công trình. */
+    /** Core broken (not just unloaded): remove housing and the building's hitbox. */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel sl) {
@@ -61,11 +61,11 @@ public class OwnedBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || !(com.aoe2mod.economy.TrainRecipe.usable(kind) || kind.defends() || kind.isGate())) return null;     // v290: cổng cũng cần ticker (trước đây không có => GateLogic không bao giờ chạy, cổng đóng mãi)
+        if (level.isClientSide || !(com.aoe2mod.economy.TrainRecipe.usable(kind) || kind.defends() || kind.isGate())) return null;     // v290: gates need a ticker too (before there was none => GateLogic never ran, gates stayed closed)
         return createTickerHelper(type, ModBlockEntities.OWNED.get(), OwnedBlockEntity::serverTick);
     }
 
-    /** Chuột phải vào lõi công trình huấn luyện (Town Center, Barracks, Archery Range, Stable): mở bảng huấn luyện (chỉ ở cách chơi RTS, chỉ chủ công trình). */
+    /** Right-clicking the core of a training building (Town Center, Barracks, Archery Range, Stable): opens the training panel (RTS play style only, owner only). */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!com.aoe2mod.economy.TrainRecipe.usable(kind)) return InteractionResult.PASS;

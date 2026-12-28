@@ -12,15 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v950: bảng chọn Sandbox (F10). Chọn lính / công trình trong danh sách, bấm để gọi ngay (lệnh /aoe2 cheat spawn|build),
- * chọn ô người chơi (mình hoặc ô 1..8, kể cả AI) và số lượng. Chỉ mở được khi bật chế độ Sandbox trong phòng chờ.
+ * v950: Sandbox picker (F10). Pick a soldier / building in the list, click to summon at once (command /aoe2 cheat spawn|build),
+ * choose the player slot (self or slot 1..8, AI too) and amount. Only opens when Sandbox mode is on in the lobby.
  */
 public class SandboxScreen extends Screen {
     private static final int ROW = 14, W = 300;
     private static final int[] COUNTS = {1, 5, 10, 25};
     private static boolean buildings;
     private static int slot, countIdx, scroll;
-    private final List<String[]> rows = new ArrayList<>();      // {id, tên hiển thị}
+    private final List<String[]> rows = new ArrayList<>();      // {id, display name}
     private int left, top, listTop, listH;
 
     public SandboxScreen() { super(Component.translatable("gui.aoe2.sandbox.title")); }

@@ -10,36 +10,36 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Như RoN: đơn vị bị công trình / địa hình / tán cây che khỏi camera RTS thì hiện viền (outline phát sáng của vanilla, màu đội).
- * Kiểm tra bằng tia từ camera tới thân và đầu đơn vị, mỗi 4 tick một lần cho mỗi đơn vị.
+ * Like RoN: units hidden from the RTS camera by buildings / terrain / canopy get an outline (vanilla glow outline, team colour).
+ * Checked with a ray from the camera to the unit's body and head, once every 4 ticks per unit.
  */
 public final class ClientOcclusion {
     private ClientOcclusion() {}
 
-    private static final Map<Entity, long[]> CACHE = new WeakHashMap<>();   // {tick kiểm tra, 1 = bị che, số lần liên tiếp kết quả khác}
+    private static final Map<Entity, long[]> CACHE = new WeakHashMap<>();   // {check tick, 1 = hidden, consecutive times of a different result}
 
     public static boolean hidden(Entity e) {
         Minecraft mc = Minecraft.getInstance();
         if (!RtsCamera.active || mc.level == null || mc.player == null || e.isInvisible()) return false;
-        if (!com.aoe2mod.ClientConfig.OCCLUSION_GLOW.get()) return false;                  // v291: mặc định TẮT (config aoe2-client.toml: occlusionGlow)
-        if (!RtsCamera.stillFor(120L)) { long[] old = CACHE.get(e); return old != null && old[1] == 1; }   // v304: đang kéo / xoay camera: giữ nguyên kết quả cũ (viền không chớp), chỉ tính lại khi camera đứng yên 0,12 giây
+        if (!com.aoe2mod.ClientConfig.OCCLUSION_GLOW.get()) return false;                  // v291: default OFF (config aoe2-client.toml: occlusionGlow)
+        if (!RtsCamera.stillFor(120L)) { long[] old = CACHE.get(e); return old != null && old[1] == 1; }   // v304: dragging / rotating the camera: keep the old result (outlines don't flicker), recompute only after the camera is still 0.12 s
         long now = mc.level.getGameTime();
         long[] c = CACHE.computeIfAbsent(e, k -> new long[]{-100, 0, 0});
         if (now - c[0] < 4 && now >= c[0]) return c[1] == 1;
-        if (c[0] > -100 && !RtsCamera.stillFor(250L)) return c[1] == 1;          // đang kéo / xoay / zoom camera: giữ kết quả cũ, chỉ tính lại khi camera đứng yên (hết nhấp nháy)
-        c[0] = now + (e.getId() & 3);                                         // rải đều các lần kiểm tra
+        if (c[0] > -100 && !RtsCamera.stillFor(250L)) return c[1] == 1;          // dragging / rotating / zooming: keep the old result, recompute only when the camera is still (no flicker)
+        c[0] = now + (e.getId() & 3);                                         // spread checks evenly
         var bb = e.getBoundingBox();
         Vec3 mid = bb.getCenter(), top = new Vec3(mid.x, bb.maxY - 0.15D, mid.z), feet = new Vec3(mid.x, bb.minY + 0.15D, mid.z);
-        // v202: bị che nếu BẤT KỲ điểm nào (chân / thân / đầu) bị chắn -> viền bật ngay; chỉ tắt sau 2 lần kiểm tra liên tiếp thấy thoáng
+        // v202: hidden if ANY point (feet / body / head) is blocked -> outline on at once; off only after 2 consecutive clear checks
         boolean any = blocked(mc, CommandView.originFor(mid), mid, e) || blocked(mc, CommandView.originFor(top), top, e)
                 || blocked(mc, CommandView.originFor(feet), feet, e);
         long r = any ? 1 : 0;
-        if (r == c[1]) c[2] = 0;                                              // v319: chống chớp khi đơn vị đi dọc mép công trình: bật cần 2 lần liên tiếp, tắt cần 6 lần liên tiếp
+        if (r == c[1]) c[2] = 0;                                              // v319: anti-flicker when a unit walks along a building edge: on needs 2 in a row, off needs 6 in a row
         else if (r == 1 ? ++c[2] >= 2 : ++c[2] >= 6) { c[1] = r; c[2] = 0; }
         return c[1] == 1;
     }
 
-    /** Số đơn vị đang có viền (chẩn đoán). */
+    /** Number of outlined units (diagnostics). */
     public static int glowCount() {
         int n = 0;
         for (long[] v : CACHE.values()) if (v[1] == 1) n++;

@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Cảnh báo "đang bị tấn công" như AoE2: lính / dân / người chơi / công trình của bạn bị kẻ địch đánh -> tù và + chấm đỏ minimap (tối đa 1 lần / 12 giây). */
+/** AoE2-style "under attack" warning: your soldiers / villagers / player / buildings hit by enemies -> horn + red minimap dot (at most once / 12 s). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class AlertEvents {
     private static final long COOLDOWN = 100L;
@@ -26,13 +26,13 @@ public final class AlertEvents {
 
     private AlertEvents() {}
 
-    /** Báo cho `owner` rằng có thứ của họ bị `attackerOwner` (null = quái / không rõ) tấn công tại (x, z). */
+    /** Tell `owner` something of theirs was attacked by `attackerOwner` (null = monster / unknown) at (x, z). */
     public static void notify(MinecraftServer server, UUID owner, UUID attackerOwner, boolean hostileMob, double x, double z) {
         if (owner == null) return;
         if (attackerOwner != null) {
             if (attackerOwner.equals(owner)) return;
             DiplomacyData dip = DiplomacyData.get(server);
-            if (dip.stance(owner, attackerOwner) == Stance.ALLY) return;      // trung lập đánh vẫn là bị tấn công
+            if (dip.stance(owner, attackerOwner) == Stance.ALLY) return;      // being hit by a neutral is still being attacked
         } else if (!hostileMob) return;
         long now = server.overworld().getGameTime();
         Long last = LAST.get(owner);

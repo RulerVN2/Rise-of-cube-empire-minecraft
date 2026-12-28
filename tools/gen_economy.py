@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Icon HUD tài nguyên (16x16) + lang. Chạy: python3 tools/gen_economy.py"""
+"""Resource HUD icons (16x16) + lang. Run: python3 tools/gen_economy.py"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
@@ -26,7 +26,7 @@ def outline(img):
     return out
 
 
-def icon_food():          # đùi thịt nướng
+def icon_food():          # roast drumstick
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     meat, meat_d, meat_l, bone = (196, 98, 52, 255), (140, 62, 32, 255), (230, 140, 82, 255), (236, 226, 200, 255)
     for (cx, cy, r) in ((7, 6, 4.2),):
@@ -41,7 +41,7 @@ def icon_food():          # đùi thịt nướng
     return outline(im)
 
 
-def icon_wood():          # khúc gỗ xếp chồng
+def icon_wood():          # stacked logs
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     bark, bark_d, ring, ring_l = (120, 78, 42, 255), (84, 52, 28, 255), (214, 170, 104, 255), (236, 204, 142, 255)
     for (y0, x0, x1) in ((9, 1, 14), (3, 1, 14)):
@@ -54,7 +54,7 @@ def icon_wood():          # khúc gỗ xếp chồng
     return outline(im)
 
 
-def icon_gold():          # thỏi vàng xếp
+def icon_gold():          # stacked gold ingots
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     hi, mid, lo = (252, 232, 120, 255), (222, 184, 64, 255), (160, 120, 36, 255)
 
@@ -68,7 +68,7 @@ def icon_gold():          # thỏi vàng xếp
     return outline(im)
 
 
-def icon_stone():         # tảng đá
+def icon_stone():         # rock
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     hi, mid, lo = (186, 188, 194, 255), (140, 142, 150, 255), (96, 98, 108, 255)
     for x in range(16):
@@ -81,7 +81,7 @@ def icon_stone():         # tảng đá
     return outline(im)
 
 
-KINDS = [  # id, tên, màu chủ đạo, icon trên mặt trên, công thức (shapeless)
+KINDS = [  # id, name, main colour, top face icon, recipe (shapeless)
     ("lumber_area", "Lumber Area", (86, 140, 62), "wood", ["tag:minecraft:logs", "minecraft:stick", "minecraft:iron_axe"]),
     ("farm_area", "Farm Area", (214, 190, 70), "food", ["minecraft:wheat_seeds", "minecraft:stick", "minecraft:iron_hoe"]),
     ("gold_area", "Gold Mining Area", (222, 184, 64), "gold", ["minecraft:gold_ingot", "minecraft:stick", "minecraft:iron_pickaxe"]),
@@ -122,7 +122,7 @@ def _line(a, b):
     return [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
 
 
-MIL_ICONS = {  # biểu tượng 16x16 trên mặt lõi: kiếm, cung, móng ngựa
+MIL_ICONS = {  # 16x16 icon on the core face: sword, bow, horseshoe
     "tower": [(5, 3), (7, 3), (9, 3), (11, 3), (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4), (11, 4)] + [(x, y) for y in range(5, 13) for x in (6, 11)] + [(x, 12) for x in range(5, 13)] + [(8, 8), (9, 8), (8, 9), (9, 9)],
     "castle": [(3, 4), (5, 4), (7, 4), (9, 4), (11, 4), (13, 4)] + [(x, 5) for x in range(3, 14)] + [(x, y) for y in range(6, 13) for x in (3, 13)] + [(x, 12) for x in range(3, 14)] + [(7, 12 - i) for i in range(5)] + [(8, 12 - i) for i in range(5)] + [(6, 7), (9, 7)],
     "sword": _line((4, 11), (11, 4)) + _line((3, 12), (5, 10)) + _line((5, 12), (3, 10)) + [(11, 3), (12, 3), (12, 4)] + _line((9, 6), (6, 9)),
@@ -148,7 +148,7 @@ def block_textures(color, icon_name):
         if y % 4 == 3:
             for x in range(16):
                 side.putpixel((x, y), (70, 48, 28, 255))
-    for y in range(5, 11):                      # dải màu nghề
+    for y in range(5, 11):                      # profession colour band
         for x in range(16):
             side.putpixel((x, y), tuple(color) + (255,))
     for x in range(16):
@@ -164,7 +164,7 @@ def block_textures(color, icon_name):
     elif icon_name:
         ic = Image.open(os.path.join(OUT, f"resource_{icon_name}.png")).convert("RGBA")
         top.alpha_composite(ic)
-    else:                                      # Drop-off: mũi tên xuống hòm
+    else:                                      # Drop-off: arrow down into a chest
         for (x, y) in ((7, 3), (8, 3), (7, 4), (8, 4), (7, 5), (8, 5), (7, 6), (8, 6), (5, 7), (6, 7), (9, 7), (10, 7),
                        (6, 8), (9, 8), (7, 9), (8, 9)):
             top.putpixel((x, y), (250, 240, 210, 255))
@@ -179,14 +179,14 @@ def make_blocks():
     os.makedirs(btex, exist_ok=True)
     en = {}
     for bid, name, color, icon, recipe in KINDS:
-        if icon == "gate":                       # lõi cổng: tấm mỏng sát đất, không va chạm (lối đi)
+        if icon == "gate":                       # gate core: thin plate at ground, no collision (passage)
             tex = {"palisade_gate_core": "minecraft:block/spruce_planks", "stone_gate_core": "minecraft:block/stone_bricks"}[bid]
             wj(os.path.join(ASSETS, "blockstates", f"{bid}.json"), {"variants": {"": {"model": f"aoe2:block/{bid}"}}})
             wj(os.path.join(ASSETS, "models", "block", f"{bid}.json"), {
                 "parent": "minecraft:block/thin_block", "textures": {"particle": tex, "texture": tex}})
             en[f"block.aoe2.{bid}"] = name
             continue
-        if icon == "wall":                       # lõi tường: dùng thẳng texture vanilla để lẫn vào thân tường
+        if icon == "wall":                       # wall core: use vanilla texture directly to blend into the wall
             tex = {"palisade_wall_core": ("minecraft:block/spruce_log", "minecraft:block/spruce_log_top"),
                    "stone_wall_core": ("minecraft:block/stone_bricks", "minecraft:block/stone_bricks"),
                    "fortified_wall_core": ("minecraft:block/deepslate_bricks", "minecraft:block/deepslate_bricks")}[bid]
@@ -216,7 +216,7 @@ def make_blocks():
     return en
 
 
-# ----------------------------------------------------------------------------- bãi tài nguyên trên mặt đất
+# ----------------------------------------------------------------------------- resource deposit on the ground
 import random
 
 
@@ -255,7 +255,7 @@ def deposit_cube(kind, depleted):
         im = _rock_base(23, (126, 128, 134), 12)
         spots = [(4, 4, 4), (11, 6, 3), (6, 12, 3), (13, 13, 2)]
         ramp = STONE_RAMP
-    if depleted:                                # còn vụn: ít mảnh, đất xỉn
+    if depleted:                                # nearly empty: fewer pieces, dull soil
         for y in range(16):
             for x in range(16):
                 c = im.getpixel((x, y)); im.putpixel((x, y), (c[0] * 3 // 4, c[1] * 3 // 4, c[2] * 3 // 4, 255))
@@ -267,7 +267,7 @@ def deposit_cube(kind, depleted):
 
 
 def bush_tex(berries):
-    """Biểu tượng 16x16 của bụi quả (dùng làm icon vật phẩm + hạt khi phá): bụi tròn có đổ bóng, vệt sáng và quả đỏ."""
+    """16x16 berry bush icon (item icon + break particles): round shaded bush, highlights and red berries."""
     r = random.Random(5)
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     greens = [(46, 96, 40), (62, 118, 48), (82, 144, 60), (104, 168, 72)]
@@ -279,7 +279,7 @@ def bush_tex(berries):
             dx, dy = (x - cx) / 7.2, (y - cy) / 6.4
             d = dx * dx + dy * dy
             if d <= 1.0 and y >= 2:
-                light = 1.6 - (dy * 0.9 + dx * 0.5 + 1.0) * 0.9 + r.uniform(-0.35, 0.35)      # sáng trên-trái, tối dưới-phải
+                light = 1.6 - (dy * 0.9 + dx * 0.5 + 1.0) * 0.9 + r.uniform(-0.35, 0.35)      # light top left, dark bottom right
                 im.putpixel((x, y), pal[max(0, min(3, int(light * 1.6)))] + (255,))
     for x in range(6, 10):
         for y in range(13, 16):
@@ -292,7 +292,7 @@ def bush_tex(berries):
 
 
 def leaf_tex(dry):
-    """Gạch lá 16x16 cho các khối của bụi quả: mảng lá 2x2 sáng/tối + vài lỗ trong suốt (cutout) cho tơi."""
+    """16x16 leaf tile for the bush blocks: light/dark 2x2 patches + a few transparent holes (cutout) for fluffiness."""
     r = random.Random(41 if dry else 40)
     pal = [(92, 92, 42), (118, 108, 50), (144, 126, 60), (168, 146, 76)] if dry else \
           [(40, 98, 38), (58, 124, 46), (80, 152, 58), (108, 182, 76), (140, 206, 98)]
@@ -303,7 +303,7 @@ def leaf_tex(dry):
             if r.random() < (0.10 if dry else 0.04):
                 continue
             k = 0.65 * patch[y // 2][x // 2] + 0.35 * r.random()
-            if y % 2 == 0 and x % 2 == 0: k += 0.12                    # mép trên-trái mỗi mảng sáng hơn
+            if y % 2 == 0 and x % 2 == 0: k += 0.12                    # top left edge of each patch lighter
             im.putpixel((x, y), pal[min(len(pal) - 1, int(k * len(pal)))] + (255,))
     return im
 
@@ -319,7 +319,7 @@ def fruit_tex():
     return im
 
 
-LEAF_BOXES = [   # [from, to] của các cụm lá (px, có phần nhô ra ngoài ô khối)
+LEAF_BOXES = [   # [from, to] of the leaf clusters (px, some sticking out of the block)
     ([1, 0, 1], [15, 11, 15]), ([3, 9, 3], [13, 16, 13]), ([-3, 0, 2], [5, 8, 12]), ([11, 0, 4], [19, 9, 14]),
     ([4, 0, -3], [12, 7, 5]), ([3, 0, 11], [14, 8, 19]), ([9, 8, 0], [16, 13, 6]), ([-1, 6, 9], [5, 11, 15]),
 ]
@@ -330,7 +330,7 @@ BERRIES = [(5, 2, -4), (9, 4, -4), (6, 5, -4), (-4, 2, 4), (-4, 5, 8), (-4, 2, 1
 
 
 def bush_model(dry):
-    """Model khối: nhiều cụm lá chồng lên nhau (to hơn một ô, nhô ra ngoài), có quả 2x2x2 gắn quanh."""
+    """Block model: overlapping leaf clusters (bigger than a block, sticking out), with 2x2x2 berries around."""
     full = {f: {"uv": [0, 0, 16, 16], "texture": "#leaf"} for f in ("north", "south", "east", "west", "up", "down")}
     els = [{"from": a, "to": b, "faces": full} for a, b in (LEAF_BOXES_DRY if dry else LEAF_BOXES)]
     els.append({"from": [7, 0, 7], "to": [9, 5, 9], "faces": {f: {"uv": [0, 0, 2, 5], "texture": "#wood"} for f in ("north", "south", "east", "west")}})
@@ -347,7 +347,7 @@ def bush_model(dry):
 def fish_tex(full):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     r = random.Random(9)
-    for y in range(16):                          # mặt nước hơi sẫm + gợn
+    for y in range(16):                          # slightly dark water surface + ripples
         for x in range(16):
             dx, dy = x - 7.5, y - 7.5
             if dx * dx + dy * dy <= 49:
@@ -361,7 +361,7 @@ def fish_tex(full):
     return im
 
 
-DEPOSITS = [  # id, tên EN
+DEPOSITS = [  # id, EN name
     ("gold_deposit", "Gold Deposit"), ("stone_deposit", "Stone Deposit"),
     ("berry_bush", "Berry Bush"), ("fish_shoal", "Fish Shoal")]
 
@@ -378,7 +378,7 @@ def make_deposits():
             deposit_cube(k, True).save(os.path.join(btex, f"{bid}_depleted.png"))
             for suffix in ("", "_depleted"):
                 tex = f"aoe2:block/{bid}{suffix}"
-                if suffix == "":                                  # v137: mỏ vàng = Gold Ore, mỏ đá = Iron Ore của vanilla (khi cạn vẫn là đống đổ nát riêng)
+                if suffix == "":                                  # v137: gold mine = vanilla Gold Ore, stone mine = Iron Ore (still its own rubble when depleted)
                     tex = "minecraft:block/gold_ore" if k == "gold" else "minecraft:block/iron_ore"
                 wj(os.path.join(ASSETS, "models", "block", f"{bid}{suffix}.json"), {
                     "parent": "minecraft:block/cube_all", "textures": {"all": tex}})
@@ -419,7 +419,7 @@ def make_villager_skin():
     from PIL import Image as I
     p = os.path.join(ASSETS, "textures", "entity", "villager.png")
     im = I.open(p).convert("RGBA")
-    for x in range(8, 16):                      # mũ rơm/vải trên đầu
+    for x in range(8, 16):                      # straw/cloth hat on head
         for y in range(0, 2):
             im.putpixel((x, y), (200, 170, 100, 255))
     for x in range(8, 16):

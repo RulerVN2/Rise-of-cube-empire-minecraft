@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Kho lính đồn trú (công trình hoặc xe ram). Mỗi lính đang ở trong là một CompoundTag (toàn bộ dữ liệu thực thể, kèm "id" và "aoe2_max" = máu tối đa),
- * còn thực thể thật đã bị gỡ khỏi thế giới; thả ra thì dựng lại từ NBT (giữ nguyên UUID, máu, chủ, nâng cấp).
+ * Storage of garrisoned soldiers (building or ram). Each soldier inside is a CompoundTag (all entity data, with "id" and "aoe2_max" = max health),
+ * while the real entity is removed from the world; releasing rebuilds it from NBT (same UUID, health, owner, upgrades).
  */
 public final class GarrisonStore {
     public static final String KEY = "Garrison";

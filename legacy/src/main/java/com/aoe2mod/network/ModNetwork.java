@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Supplier;
 
-/** Gói tin cho bảng chọn nền văn minh. */
+/** Packets for the civilization picker. */
 public final class ModNetwork {
     private static final String VERSION = "19";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -52,7 +52,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, SyncAllyVision.class, SyncAllyVision::encode, SyncAllyVision::decode, SyncAllyVision::handle);
         CHANNEL.registerMessage(id++, HitboxSync.Msg.class, HitboxSync.Msg::encode, HitboxSync.Msg::decode, HitboxSync.Msg::handle);
         CHANNEL.registerMessage(id++, GloomSync.Msg.class, GloomSync.Msg::encode, GloomSync.Msg::decode, GloomSync.Msg::handle);   // v651
-        CHANNEL.registerMessage(id++, LobbyFill.Msg.class, LobbyFill.Msg::encode, LobbyFill.Msg::decode, LobbyFill.Msg::handle);   // v945: ảnh nền xem trước Custom map
+        CHANNEL.registerMessage(id++, LobbyFill.Msg.class, LobbyFill.Msg::encode, LobbyFill.Msg::decode, LobbyFill.Msg::handle);   // v945: Custom map preview background
         CHANNEL.registerMessage(id++, SyncMarket.class, SyncMarket::encode, SyncMarket::decode, SyncMarket::handle);
         CHANNEL.registerMessage(id++, DiplomacyAction.class, DiplomacyAction::encode, DiplomacyAction::decode, DiplomacyAction::handle);
         CHANNEL.registerMessage(id++, DiplomacyState.class, DiplomacyState::encode, DiplomacyState::decode, DiplomacyState::handle);
@@ -80,7 +80,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, QueueSync.class, QueueSync::encode, QueueSync::decode, QueueSync::handle);
     }
 
-    /** Server → người chơi: mở bảng chọn civ (current = civ đang dùng, "" nếu chưa chọn). */
+    /** Server → player: open the civ picker (current = civ in use, "" if none). */
     public static void openCivScreen(ServerPlayer player) {
         Civ civ = CivData.getCiv(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenCivScreen(civ == null ? "" : civ.id, CivData.getColor(player).ordinal()));
@@ -97,7 +97,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: chọn civ. */
+    /** Client → server: pick a civ. */
     public record SelectCiv(String civ, int color) {
         static void encode(SelectCiv m, FriendlyByteBuf buf) { buf.writeUtf(m.civ); buf.writeVarInt(m.color); }
         static SelectCiv decode(FriendlyByteBuf buf) { return new SelectCiv(buf.readUtf(32), buf.readVarInt()); }
@@ -116,7 +116,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: mở bảng ra lệnh cho một Villager (nghề hiện tại, đã có ruộng chưa). */
+    /** Server → player: open a Villager's command panel (current job, whether it has a farm). */
     public static void openVillagerMenu(ServerPlayer player, com.aoe2mod.entity.VillagerUnit v) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new OpenVillagerMenu(v.getId(), v.getProfession().ordinal(), v.hasFarm()));
@@ -137,7 +137,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: lệnh cho Villager. action 0..n = đặt nghề (Profession.ordinal), 100 = dựng ruộng. */
+    /** Client → server: command a Villager. action 0..n = set job (Profession.ordinal), 100 = build farm. */
     public record VillagerOrder(int entityId, int action) {
         public static final int BUILD_FARM = 100;
 
@@ -166,7 +166,7 @@ public final class ModNetwork {
 
     public static final double GROUP_RADIUS = 32.0D;
 
-    /** Server → người chơi: mở bảng lệnh của một đơn vị (kèm số lính cùng loại gần đó). */
+    /** Server → player: open a unit's command panel (with the count of nearby same-type soldiers). */
     public static void openUnitMenu(ServerPlayer player, com.aoe2mod.entity.AoeUnitEntity u) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenUnitMenu(u.getId(), u.getUnit().id,
                 u.getCommand().ordinal(), u.getStance().ordinal(), u.sameTypeNearby(GROUP_RADIUS).size()));
@@ -188,7 +188,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: xin mở bảng lệnh của đơn vị đang nhìn (phím V). */
+    /** Client → server: ask to open the panel of the looked-at unit (V key). */
     public record RequestUnitMenu(int entityId) {
         static void encode(RequestUnitMenu m, FriendlyByteBuf buf) { buf.writeVarInt(m.entityId); }
         static RequestUnitMenu decode(FriendlyByteBuf buf) { return new RequestUnitMenu(buf.readVarInt()); }
@@ -207,8 +207,8 @@ public final class ModNetwork {
     }
 
     /**
-     * Client → server: lệnh cho lính. action 0..3 = UnitCommand (3 = MOVE tới chỗ người chơi đứng),
-     * 10..12 = UnitStance, 20 = tự hủy. group = áp cho mọi lính cùng loại trong GROUP_RADIUS.
+     * Client → server: soldier orders. action 0..3 = UnitCommand (3 = MOVE to where the player stands),
+     * 10..12 = UnitStance, 20 = self destruct. group = apply to all same-type soldiers within GROUP_RADIUS.
      */
     public record UnitOrder(int entityId, int action, boolean group) {
         public static final int STANCE_BASE = 10, DISBAND = 20, DETONATE = 21;
@@ -247,36 +247,36 @@ public final class ModNetwork {
     }
 
     /**
-     * Client → server: lệnh cho một nhóm lính đang chọn (chế độ chỉ huy, phím G).
-     * action: 0..2 = UnitCommand, 3 = đi tới pos (xếp đội hình), 10..12 = UnitStance, 20 = tự hủy, 30 = tấn công targetId.
+     * Client → server: order for a selected group (command mode, G key).
+     * action: 0..2 = UnitCommand, 3 = go to pos (formation), 10..12 = UnitStance, 20 = self destruct, 30 = attack targetId.
      */
     public record GroupOrder(int[] ids, int action, net.minecraft.core.BlockPos pos, int targetId) {
         public static final int ATTACK = 30;
-        /** Chuột phải của camera RTS: dân làng tới làm việc ở pos (hoặc săn targetId), lính chỉ đi tới pos. */
+        /** RTS camera right click: villagers go work at pos (or hunt targetId), soldiers just go to pos. */
         public static final int GATHER = 31;
-        /** v685: Call to Arms (dân vào Town Center gần nhất), Back to Work (thả dân ra), bật/tắt tự sửa, Shift + chuột phải công trường = xếp hàng xây. */
+        /** v685: Call to Arms (villagers into the nearest Town Center), Back to Work (release), toggle auto repair, Shift + right click a site = queue building. */
         public static final int CALL_TO_ARMS = 39, BACK_TO_WORK = 40, AUTOREPAIR = 41, GATHER_QUEUE = 42, MILITIA = 47;   // v863: MILITIA was 43 = MOUNT, so mounting ran the militia call
-        /** Lệnh cho vũ khí công thành đánh công trình kẻ thù có lõi ở pos (lính khác chỉ đi tới gần). */
+        /** Order siege weapons to attack the enemy building whose core is at pos (other soldiers just approach). */
         public static final int ATTACK_BUILDING = 32;
-        /** Dân làng đang chọn đem tài nguyên đang mang về kho gần nhất (RoN: D). */
+        /** Selected villagers take carried resources to the nearest storage (RoN: D). */
         public static final int RETURN = 33;
-        /** Foot archer đang chọn lên Wagon Laager (targetId) đang cắm chân (Hold). */
+        /** Selected foot archers board an anchored (Hold) Wagon Laager (targetId). */
         public static final int BOARD = 34;
-        /** Cắm Wagon Laager đang chọn xuống đất vĩnh viễn (nút Plant). */
+        /** Plant the selected Wagon Laager permanently (Plant button). */
         public static final int PLANT = 35;
-        /** Garrison: lính / dân làng đang chọn vào công trình có lõi ở pos, hoặc (targetId >= 0) lên xe ram đó. */
+        /** Garrison: selected soldiers / villagers into the building with core at pos, or (targetId >= 0) onto that ram. */
         public static final int GARRISON = 36;
-        /** Thả hết người trong xe ram đang chọn (hoặc xe ram targetId). */
+        /** Unload everyone in the selected ram (or ram targetId). */
         public static final int UNGARRISON = 37;
-        /** v657: Creeper đang chọn tự châm ngòi nổ (nút Detonate). */
+        /** v657: selected Creeper lights its own fuse (Detonate button). */
         public static final int DETONATE = 38;
-        /** v732: cưỡi kiểu RoN: targetId = con thú; EJECT: thú đang chọn thả người cưỡi xuống. */
+        /** v732: RoN style riding: targetId = the animal; EJECT: the selected animal drops its rider. */
         public static final int MOUNT = 43, EJECT = 44;
-        /** v733: RoN ConsumeSlime: targetId = Slime cùng chủ bị ăn. */
+        /** v733: RoN ConsumeSlime: targetId = the same-owner Slime to be eaten. */
         public static final int CONSUME = 45;
         /** v863: RoN Attack on the ground = attack-move: walk to pos but fight every enemy met on the way. */
         public static final int ATTACK_MOVE = 46;
-        /** v932: RoN Attack Ground: lính bắn xa bắn xuống điểm đất (pos). */
+        /** v932: RoN Attack Ground: ranged soldiers fire at a ground point (pos). */
         public static final int ATTACK_GROUND = 48;
         private static final int MAX_UNITS = 150;
 
@@ -302,7 +302,7 @@ public final class ModNetwork {
                     else if (e instanceof com.aoe2mod.entity.TradeCartEntity c && c.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) carts.add(c);
                 }
                 if (units.isEmpty() && villagers.isEmpty() && carts.isEmpty()) return;
-                if (units.isEmpty() && villagers.isEmpty()) {                       // v303: chỉ chọn xe buôn: chỉ nhận lệnh đi tới
+                if (units.isEmpty() && villagers.isEmpty()) {                       // v303: only trade carts selected: accept move orders only
                     if (m.action != GATHER && m.action != com.aoe2mod.unit.UnitCommand.MOVE.ordinal()) return;
                     net.minecraft.core.BlockPos cd = m.action == GATHER ? m.pos.above() : m.pos;
                     int ci = 0;
@@ -355,7 +355,7 @@ public final class ModNetwork {
                 if (m.action == GARRISON) {
                     if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
                     int sent = 0;
-                    if (m.targetId >= 0) {                                      // lên xe ram
+                    if (m.targetId >= 0) {                                      // board the ram
                         if (!(sl.getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity ram) || !ram.isAlive()
                                 || ram.getOwnerUUID().filter(p.getUUID()::equals).isEmpty()) return;
                         int free = com.aoe2mod.building.Garrison.ramCapacity(ram.getUnit().id) - ram.riders.size();
@@ -399,7 +399,7 @@ public final class ModNetwork {
                     p.displayClientMessage(Component.translatable(on ? "message.aoe2.autorepair.on" : "message.aoe2.autorepair.off"), true);
                     return;
                 }
-                if (m.action == MILITIA) {                       // v786: dân làng gần Town Center thành Militia (cần Governor Center)
+                if (m.action == MILITIA) {                       // v786: villagers near the Town Center become Militia (needs Governor Center)
                     com.aoe2mod.game.MilitiaConversion.call(p, villagers);
                     return;
                 }
@@ -442,7 +442,7 @@ public final class ModNetwork {
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) v.forceDeliver = v.getCarried() > 0;
                     return;
                 }
-                if (m.action == MOUNT) {                                       // v732: như RoN MountGoal
+                if (m.action == MOUNT) {                                       // v732: like RoN MountGoal
                     if (!(p.level().getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity mt) || !mt.isAlive()
                             || mt.getOwnerUUID().filter(p.getUUID()::equals).isEmpty()) return;
                     if (!com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id).isEmpty() && !com.aoe2mod.tech.PlayerTechData.get(p.server).techs(p.getUUID()).contains(com.aoe2mod.entity.AoeUnitEntity.mountTech(mt.getUnit().id))) {
@@ -459,7 +459,7 @@ public final class ModNetwork {
                     p.displayClientMessage(Component.translatable("message.aoe2.mount.go"), true);
                     return;
                 }
-                if (m.action == CONSUME) {                                     // v733: Slime ăn Slime (RoN ConsumeSlime)
+                if (m.action == CONSUME) {                                     // v733: Slime eats Slime (RoN ConsumeSlime)
                     if (!(p.level().getEntity(m.targetId) instanceof com.aoe2mod.entity.AoeUnitEntity food) || !food.isAlive()
                             || food.getOwnerUUID().filter(p.getUUID()::equals).isEmpty() || !food.isSizedSlime()) return;
                     com.aoe2mod.entity.AoeUnitEntity best = null;
@@ -481,17 +481,17 @@ public final class ModNetwork {
                     p.displayClientMessage(Component.translatable("message.aoe2.mount.ejected", n), true);
                     return;
                 }
-                {                                                              // v732: chọn người cưỡi = điều khiển con thú (như RoN), người cưỡi tự bắn
+                {                                                              // v732: selecting the rider = controlling the animal (like RoN), rider shoots on their own
                     java.util.List<com.aoe2mod.entity.AoeUnitEntity> mounts = new java.util.ArrayList<>();
                     for (com.aoe2mod.entity.AoeUnitEntity t : units)
                         if (t.getVehicle() instanceof com.aoe2mod.entity.AoeUnitEntity mt && mt.isMountFor(t) && !units.contains(mt) && !mounts.contains(mt)) mounts.add(mt);
                     units.addAll(mounts);
                 }
-                if (m.action < UnitOrder.STANCE_BASE) {                         // v949 (RoN resetBehaviours): lệnh mới huỷ việc cũ (đồn trú, lên xe, cưỡi, ăn Slime...) trước khi nhận việc mới
+                if (m.action < UnitOrder.STANCE_BASE) {                         // v949 (RoN resetBehaviours): a new order cancels old tasks (garrison, boarding, riding, eating Slime...) before the new one
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) t.resetBehaviours();
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) v.orderGarrison(null, -1, 0);
                 }
-                {                                                              // tiếng "Hrmm!" xác nhận lệnh (tạm dùng giọng dân làng Minecraft)
+                {                                                              // "Hrmm!" order acknowledgement (using the Minecraft villager voice for now)
                     net.minecraft.world.entity.Entity voice = !units.isEmpty() ? units.get(0) : villagers.get(0);
                     voice.playSound(com.aoe2mod.unit.UnitVoices.ack(voice), 0.9F, (m.action == ATTACK || m.action == ATTACK_BUILDING) ? 0.8F : 1.0F);
                 }
@@ -504,7 +504,7 @@ public final class ModNetwork {
                     }
                     int idx = 0;
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) {
-                        if (t.isEngineer()) {                                    // War Engineer: đi tới công trình kẻ thù và đặt thuốc nổ
+                        if (t.isEngineer()) {                                    // War Engineer: go to the enemy building and plant explosives
                             t.setTarget(null);
                             t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
                             t.setChargeTarget(m.pos);
@@ -530,7 +530,7 @@ public final class ModNetwork {
                     if (target instanceof com.aoe2mod.entity.AoeUnitEntity ta && ta.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) return;
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) {
                         t.setRally(null);
-                        t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);   // không bị kéo về chủ / đứng yên: đuổi theo mục tiêu
+                        t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);   // not pulled back to owner / standing: chase the target
                         t.setSiegeTarget(null);
                         t.setTarget(target);
                     }
@@ -538,7 +538,7 @@ public final class ModNetwork {
                     int n = units.size(), idx = 0;
                     for (com.aoe2mod.entity.AoeUnitEntity t : units) {
                         if ((t.getUnit().isRanged() && !t.getUnit().isSiege()) || (t.getUnit().isSiege() && !t.getUnit().tags.contains("siege_ram") && !t.getUnit().tags.contains("siege_fork")
-                                && !t.getUnit().tags.contains("siege_wagon") && !t.getUnit().tags.contains("engineer"))) {      // v955: vũ khí công thành cũng bắn xuống đất (RoN)
+                                && !t.getUnit().tags.contains("siege_wagon") && !t.getUnit().tags.contains("engineer"))) {      // v955: siege weapons fire at the ground too (RoN)
                             t.setRally(null);
                             t.setCommand(com.aoe2mod.unit.UnitCommand.WANDER);
                             t.setSiegeTarget(null);
@@ -572,7 +572,7 @@ public final class ModNetwork {
                     for (com.aoe2mod.entity.VillagerUnit v : villagers) {
                         int cols = (int) Math.ceil(Math.sqrt(n));
                         int rows = (n + cols - 1) / cols;
-                        double ox = 0.0D, oz = 0.0D;                           // v456: bỏ đội hình lưới
+                        double ox = 0.0D, oz = 0.0D;                           // v456: grid formation removed
                         idx++;
                         v.setWorkSite(null);
                         v.setBuildSite(null);
@@ -605,11 +605,11 @@ public final class ModNetwork {
             ctx.get().setPacketHandled(true);
         }
 
-        /** Lính đi tới điểm trong đội hình lưới (i / n). */
+        /** Soldier goes to point (i / n) in the grid formation. */
         private static void moveTo(com.aoe2mod.entity.AoeUnitEntity t, net.minecraft.core.BlockPos pos, int i, int n) {
             int cols = (int) Math.ceil(Math.sqrt(n));
             int rows = (n + cols - 1) / cols;
-            double ox = 0.0D, oz = 0.0D;                                   // v456: bỏ đội hình lưới, mọi người đi thẳng tới điểm bấm
+            double ox = 0.0D, oz = 0.0D;                                   // v456: grid formation removed, everyone goes straight to the clicked point
             t.resetBehaviours();
             t.setTarget(null);
             t.attackMove = false;
@@ -617,10 +617,10 @@ public final class ModNetwork {
             t.setCommand(com.aoe2mod.unit.UnitCommand.MOVE);
         }
 
-        /** Việc tìm được ở một điểm: nghề + khối/thú cần làm. */
+        /** The job found at a point: profession + block/animal to work. */
         public record Work(com.aoe2mod.economy.Profession prof, net.minecraft.core.BlockPos site) {}
 
-        /** Xác định nghề theo thứ nằm ở pos (cây, mỏ, bụi quả, ruộng, bãi cá) hoặc con thú targetId; null nếu không có gì để làm. */
+        /** Determine the job by what's at pos (tree, mine, berry bush, farm, fishing spot) or animal targetId; null if nothing. */
         @javax.annotation.Nullable
         public static Work workFor(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int targetId) {
             com.aoe2mod.economy.Profession prof = null;
@@ -630,7 +630,7 @@ public final class ModNetwork {
                 prof = com.aoe2mod.economy.Profession.HUNTER;
                 site = prey.blockPosition();
             } else {
-                // chỉ nhận thứ nằm ngay chỗ bấm (±1 khối); đất đá tự nhiên bên dưới mặt đất không tính => bấm đất là đi tới đó
+                // only accept something right at the click (±1 block); natural earth and stone below ground don't count => clicking dirt means walk there
                 double best = Double.MAX_VALUE;
                 net.minecraft.world.level.block.state.BlockState clicked = level.getBlockState(pos);
                 for (int dx = -1; dx <= 1; dx++) {
@@ -640,17 +640,17 @@ public final class ModNetwork {
                             net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
                             com.aoe2mod.economy.GatherRates.Gain g = com.aoe2mod.economy.GatherRates.forBlock(st);
                             if (g == null && (st.getBlock() instanceof com.aoe2mod.block.FieldCropBlock || st.getBlock() instanceof com.aoe2mod.block.FieldSoilBlock))
-                                g = new com.aoe2mod.economy.GatherRates.Gain(com.aoe2mod.economy.ResourceType.FOOD, 8);      // ruộng: bấm lúa non hay đất ruộng đều nhận việc làm ruộng
+                                g = new com.aoe2mod.economy.GatherRates.Gain(com.aoe2mod.economy.ResourceType.FOOD, 8);      // farm: clicking young wheat or farmland both take the farming job
                             if (g == null || (double) (dx * dx + dy * dy + dz * dz) >= best) continue;
                             if (com.aoe2mod.economy.GatherRates.isOre(st) ? com.aoe2mod.economy.AreaRegistry.isInsideBuildingStrict(level, q) : com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;
-                            if (g.type() == com.aoe2mod.economy.ResourceType.STONE && !(q.equals(pos) && exposedBlock(level, q))) continue;   // đá chỉ khi bấm đúng vào khối lộ thiên
+                            if (g.type() == com.aoe2mod.economy.ResourceType.STONE && !(q.equals(pos) && exposedBlock(level, q))) continue;   // stone only when clicking an exposed block exactly
                             best = dx * dx + dy * dy + dz * dz;
                             site = q;
                             prof = professionOf(g, st);
                         }
                     }
                 }
-                if (prof == null && clicked.is(net.minecraft.tags.BlockTags.LEAVES)) {      // bấm vào tán lá: tìm thân cây bên dưới
+                if (prof == null && clicked.is(net.minecraft.tags.BlockTags.LEAVES)) {      // clicked foliage: find the trunk below
                     for (int dy = 0; dy >= -9 && prof == null; dy--) {
                         for (int dx = -3; dx <= 3; dx++) {
                             for (int dz = -3; dz <= 3; dz++) {
@@ -694,15 +694,15 @@ public final class ModNetwork {
                 v.setBuildSite(null);
                 v.setProfession(w.prof());
                 v.setWorkSite(w.site());
-                v.huntTargetId = w.prof() == com.aoe2mod.economy.Profession.HUNTER ? targetId : -1;      // săn đúng con đã bấm
+                v.huntTargetId = w.prof() == com.aoe2mod.economy.Profession.HUNTER ? targetId : -1;      // hunt exactly the clicked animal
             }
             p.displayClientMessage(Component.translatable("message.aoe2.villager.profession",
                     Component.translatable("profession.aoe2." + w.prof().key())), true);
             return true;
         }
 
-        /** Chuột phải vào công trường đang xây: dân làng đi tới xây. */
-        /** v684: dân làng được chọn đi sửa công trình hư của mình (pos = lõi công trình). */
+        /** Right click a site under construction: villagers go build. */
+        /** v684: selected villagers go repair their damaged building (pos = building core). */
         private static boolean assignRepair(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos) {
             if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl) || !(sl.getBlockEntity(pos) instanceof com.aoe2mod.block.OwnedBlockEntity be)) return false;
             if (!p.getUUID().equals(be.getOwner()) || !com.aoe2mod.building.BuildingHealth.needsRepair(be)) return false;
@@ -718,7 +718,7 @@ public final class ModNetwork {
             return assignBuild(p, villagers, pos, false);
         }
 
-        /** queue = true (Shift): dân đang xây thì nhớ công trường này làm tiếp sau, không đang xây thì đi luôn. */
+        /** queue = true (Shift): a building villager remembers this site for later, a non-building one goes at once. */
         private static boolean assignBuild(ServerPlayer p, java.util.List<com.aoe2mod.entity.VillagerUnit> villagers, net.minecraft.core.BlockPos pos, boolean queue) {
             net.minecraft.core.BlockPos site = com.aoe2mod.economy.AreaRegistry.siteNear(p.level(), pos, p.getUUID());
             if (site == null) return false;
@@ -736,7 +736,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: cách chơi của thế giới. */
+    /** Server → client: the world's play style. */
     public record SyncPlayStyle(int style) {
         static void encode(SyncPlayStyle m, FriendlyByteBuf buf) { buf.writeVarInt(m.style); }
         static SyncPlayStyle decode(FriendlyByteBuf buf) { return new SyncPlayStyle(buf.readVarInt()); }
@@ -747,7 +747,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: mở / làm mới bảng huấn luyện của một Town Center. */
+    /** Server → client: open / refresh a Town Center's training panel. */
     public static void openTrainMenu(ServerPlayer player, net.minecraft.core.BlockPos pos, com.aoe2mod.block.OwnedBlockEntity be) {
         openTrainMenu(player, pos, be, true);
     }
@@ -757,7 +757,7 @@ public final class ModNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenTrainMenu(pos, be.getKind().id, be.getKind().isGate() ? be.gateMode : be.getProgress(), new java.util.ArrayList<>(be.getQueue()), open, be.getRally()));
     }
 
-    /** Làm mới bảng đang mở (tiến độ, hàng đợi) mà không tự mở bảng nếu người chơi không mở. */
+    /** Refresh an open panel (progress, queue) without opening it if the player hasn't. */
     public static void refreshTrainMenu(ServerPlayer player, net.minecraft.core.BlockPos pos, com.aoe2mod.block.OwnedBlockEntity be) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenTrainMenu(pos, be.getKind().id, be.getKind().isGate() ? be.gateMode : be.getProgress(), new java.util.ArrayList<>(be.getQueue()), false, be.getRally()));
     }
@@ -787,7 +787,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: xếp món (unitId) hoặc hủy món ở vị trí cancel (>= 0) trong hàng đợi. */
+    /** Client → server: queue an item (unitId) or cancel the item at position cancel (>= 0). */
     public record TrainOrder(net.minecraft.core.BlockPos pos, String unitId, int cancel) {
         static void encode(TrainOrder m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); buf.writeUtf(m.unitId, 32); buf.writeVarInt(m.cancel + 1); }
         static TrainOrder decode(FriendlyByteBuf buf) { return new TrainOrder(buf.readBlockPos(), buf.readUtf(32), buf.readVarInt() - 1); }
@@ -795,7 +795,7 @@ public final class ModNetwork {
         static void handle(TrainOrder m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
-                if (p == null || p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) > 400.0D * 400.0D) return;   // camera RTS có thể xa người chơi; quyền sở hữu mới là điều kiện chính
+                if (p == null || p.distanceToSqr(m.pos.getX() + 0.5, m.pos.getY() + 0.5, m.pos.getZ() + 0.5) > 400.0D * 400.0D) return;   // the RTS camera may be far from the player; ownership is the main condition
                 if (com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) return;
                 if (!p.level().hasChunkAt(m.pos)) { p.displayClientMessage(Component.translatable("message.aoe2.train.invalid"), true); return; }
                 if (!(p.level().getBlockEntity(m.pos) instanceof com.aoe2mod.block.OwnedBlockEntity be)
@@ -803,8 +803,8 @@ public final class ModNetwork {
                         || be.getOwner() == null || !be.getOwner().equals(p.getUUID())) return;
                 if (m.cancel >= 0) {
                     be.cancel(p, m.cancel);
-                } else if (m.unitId.equals("select")) {            // v805: bấm biểu tượng ở bảng hàng đợi chung => chọn công trình đó
-                } else if (m.unitId.startsWith("mkt:")) {          // mua / bán / tribute ở chợ: xử lý ngay, không xếp hàng
+                } else if (m.unitId.equals("select")) {            // v805: clicking an icon in the shared queue panel => select that building
+                } else if (m.unitId.startsWith("mkt:")) {          // market buy / sell / tribute: handled at once, not queued
                     String err = be.getKind() == com.aoe2mod.economy.AreaKind.MARKET ? com.aoe2mod.market.MarketData.handle(p, m.unitId) : "message.aoe2.market.bad";
                     if (err != null) p.displayClientMessage(Component.translatable(err), true);
                     else p.playNotifySound(com.aoe2mod.registry.ModSounds.SELL_ITEM.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);      // v885 RoN: sell_item
@@ -819,7 +819,7 @@ public final class ModNetwork {
     }
 
 
-    /** v805 (RoN GlobalProductionQueue): server → client, hàng đợi của MỌI công trình của người chơi (không chỉ cái đang chọn). */
+    /** v805 (RoN GlobalProductionQueue): server → client, queues of ALL the player's buildings (not just the selected one). */
     public static void sendQueue(ServerPlayer player, net.minecraft.core.BlockPos pos, com.aoe2mod.block.OwnedBlockEntity be) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new QueueSync(pos, be.getKind().id, be.getProgress(), new java.util.ArrayList<>(be.getQueue())));
     }
@@ -844,7 +844,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: Age, công nghệ đã nghiên cứu và số công trình của chính người chơi. */
+    /** Server → client: Age, researched techs and building counts of the player themselves. */
     public record SyncTech(int age, String techs, String buildings, String civ) {
         static void encode(SyncTech m, FriendlyByteBuf buf) { buf.writeVarInt(m.age); buf.writeUtf(m.techs, 4000); buf.writeUtf(m.buildings, 1000); buf.writeUtf(m.civ, 64); }
         static SyncTech decode(FriendlyByteBuf buf) { return new SyncTech(buf.readVarInt(), buf.readUtf(4000), buf.readUtf(1000), buf.readUtf(64)); }
@@ -855,7 +855,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): dời người chơi tới (x, z) để chunk quanh camera được nạp. */
+    /** Client → server (RTS camera): move the player to (x, z) so chunks around the camera load. */
     public record RtsRecenter(int x, int z) {
         static void encode(RtsRecenter m, FriendlyByteBuf buf) { buf.writeInt(m.x); buf.writeInt(m.z); }
         static RtsRecenter decode(FriendlyByteBuf buf) { return new RtsRecenter(buf.readInt(), buf.readInt()); }
@@ -864,21 +864,21 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
-                if (com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) {      // v355: không còn bỏ qua trong im lặng
+                if (com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) {      // v355: no longer silently ignored
                     org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] recenter ignored: play style is not RTS", com.aoe2mod.Aoe2Mod.BUILD);
                     return;
                 }
                 net.minecraft.server.level.ServerLevel level = p.serverLevel();
                 net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(m.x, 0, m.z);
-                if (!level.getWorldBorder().isWithinBounds(at)) {                  // nhảy bằng minimap có thể rất xa: chỉ cần trong biên bản đồ
+                if (!level.getWorldBorder().isWithinBounds(at)) {                  // minimap jumps can be very far: only needs to be inside the map border
                     org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] recenter refused: ({}, {}) is outside the world border", com.aoe2mod.Aoe2Mod.BUILD, m.x, m.z);
                     return;
                 }
-                level.getChunk(m.x >> 4, m.z >> 4);                                  // nạp (hoặc sinh) chunk đích để camera không nhìn vào chỗ trống
+                level.getChunk(m.x >> 4, m.z >> 4);                                  // load (or generate) the destination chunk so the camera doesn't look at nothing
                 int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.x, m.z);
                 org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] recenter: player -> ({}, {}, {}) from ({}, {}, {}) groundY={}", com.aoe2mod.Aoe2Mod.BUILD, m.x, y, m.z,
                         (int) p.getX(), (int) p.getY(), (int) p.getZ(), y);
-                if (y <= level.getMinBuildHeight() + 1) {                            // v349: chỗ trống (không có khối nào): không đưa người chơi rơi xuống hư không
+                if (y <= level.getMinBuildHeight() + 1) {                            // v349: empty spot (no blocks): don't drop the player into the void
                     org.slf4j.LoggerFactory.getLogger("aoe2").warn("[aoe2 {}] recenter target ({}, {}) has no terrain (void); player stays at ({}, {}, {})", com.aoe2mod.Aoe2Mod.BUILD, m.x, m.z, (int) p.getX(), (int) p.getY(), (int) p.getZ());
                     return;
                 }
@@ -888,7 +888,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): nhấp vào khối `pos`; nếu nằm trong công trình huấn luyện của mình thì mở bảng của nó. */
+    /** Client → server (RTS camera): click block `pos`; if inside your training building open its panel. */
     public record RtsUse(net.minecraft.core.BlockPos pos) {
         static void encode(RtsUse m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); }
         static RtsUse decode(FriendlyByteBuf buf) { return new RtsUse(buf.readBlockPos()); }
@@ -897,11 +897,11 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null || com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) return;
-                if (!p.level().hasChunkAt(m.pos)) return;                                  // v639: bỏ giới hạn 160 block theo người chơi (camera sát biên bản đồ không đưa được người chơi lại gần); chủ công trình vẫn được kiểm bên dưới
+                if (!p.level().hasChunkAt(m.pos)) return;                                  // v639: removed the 160-block limit from the player (a camera at the border couldn't bring the player near); building ownership still checked below
                 net.minecraft.core.BlockPos best = null;
                 double bestD = Double.MAX_VALUE;
                 for (com.aoe2mod.economy.AreaKind kind : com.aoe2mod.economy.AreaKind.values()) {
-                    if (!(com.aoe2mod.economy.TrainRecipe.usable(kind) || kind.defends() || kind.isGate() || kind.isWall())) continue;      // v291: tháp; v300: cổng, tường cũng chọn được
+                    if (!(com.aoe2mod.economy.TrainRecipe.usable(kind) || kind.defends() || kind.isGate() || kind.isWall())) continue;      // v291: towers; v300: gates and walls selectable too
                     int radius = 9;
                     for (com.aoe2mod.building.Building b : com.aoe2mod.building.Building.values()) {
                         if (b.core == kind) radius = Math.max(b.width, b.depth) / 2 + 1;
@@ -920,7 +920,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): đặt công trình `building` ở origin, xoay rot (0..3 = Rotation); `builders` = dân làng đang chọn sẽ đi xây. */
+    /** Client → server (RTS camera): place building `building` at origin, rotation rot (0..3 = Rotation); `builders` = selected villagers who will build. */
     public record RtsPlace(String building, net.minecraft.core.BlockPos origin, int rot, int[] builders) {
         static void encode(RtsPlace m, FriendlyByteBuf buf) {
             buf.writeUtf(m.building, 32); buf.writeBlockPos(m.origin); buf.writeVarInt(m.rot); buf.writeVarIntArray(m.builders);
@@ -932,7 +932,7 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null || com.aoe2mod.play.PlayStyleData.current(p.level()) != com.aoe2mod.play.PlayStyle.RTS) return;
                 com.aoe2mod.building.Building b = com.aoe2mod.building.Building.byId(m.building);
-                if (b == null || !p.level().hasChunkAt(m.origin)) return;                 // v646: bỏ giới hạn 160 block theo người chơi (như RtsUse)
+                if (b == null || !p.level().hasChunkAt(m.origin)) return;                 // v646: removed the 160-block limit from the player (like RtsUse)
                 net.minecraft.world.level.block.Rotation rot = net.minecraft.world.level.block.Rotation.values()[Math.floorMod(m.rot, 4)];
                 java.util.List<com.aoe2mod.entity.VillagerUnit> crew = new java.util.ArrayList<>();
                 for (int id : m.builders) {
@@ -940,7 +940,7 @@ public final class ModNetwork {
                             && v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) crew.add(v);
                 }
                 boolean creative = com.aoe2mod.play.PlayStyleData.freeBuild(p);
-                if (crew.isEmpty() && !creative) {          // RTS: phải chọn dân làng trước, họ sẽ đi tới xây
+                if (crew.isEmpty() && !creative) {          // RTS: select villagers first, they walk over to build
                     p.displayClientMessage(Component.translatable("message.aoe2.building.select_villager"), true);
                     return;
                 }
@@ -955,7 +955,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): đặt cả dãy tường (mỗi phần tử là tâm một đoạn 2x2); dân làng đang chọn chia nhau xây, xong đoạn này tự sang đoạn kế. */
+    /** Client → server (RTS camera): place a whole wall line (each element a 2x2 segment centre); selected villagers share the work, moving on to the next segment. */
     public record RtsWall(String building, long[] segments, int[] builders) {
         static void encode(RtsWall m, FriendlyByteBuf buf) { buf.writeUtf(m.building, 32); buf.writeLongArray(m.segments); buf.writeVarIntArray(m.builders); }
         static RtsWall decode(FriendlyByteBuf buf) { return new RtsWall(buf.readUtf(32), buf.readLongArray(new long[0]), buf.readVarIntArray(150)); }
@@ -972,7 +972,7 @@ public final class ModNetwork {
                             && v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) crew.add(v);
                 }
                 java.util.List<com.aoe2mod.entity.AoeUnitEntity> engineers = new java.util.ArrayList<>();
-                if (b.core == com.aoe2mod.economy.AreaKind.PALISADE_WALL || b.core == com.aoe2mod.economy.AreaKind.STONE_WALL) {   // War Engineer chỉ xây tường gỗ và tường đá
+                if (b.core == com.aoe2mod.economy.AreaKind.PALISADE_WALL || b.core == com.aoe2mod.economy.AreaKind.STONE_WALL) {   // War Engineers only build wooden and stone walls
                     for (int id : m.builders) {
                         if (p.level().getEntity(id) instanceof com.aoe2mod.entity.AoeUnitEntity u && u.isAlive() && u.isEngineer()
                                 && u.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) engineers.add(u);
@@ -990,12 +990,12 @@ public final class ModNetwork {
                     int[] bc = com.aoe2mod.economy.BuildCost.of(b, p);
                     if (!free && !com.aoe2mod.economy.ResourceData.has(p, bc[0], bc[1], bc[2], bc[3])) {
                         p.displayClientMessage(Component.translatable("message.aoe2.building.cost", com.aoe2mod.item.BuildingItem.costText(b, bc)), true);
-                        break;                                               // hết tài nguyên: dừng ở đoạn này
+                        break;                                               // out of resources: stop at this segment
                     }
                     if (com.aoe2mod.item.BuildingItem.placeAt(p, p.level(), b, o, net.minecraft.world.level.block.Rotation.NONE, !crew.isEmpty() || !engineers.isEmpty())) placed.add(o);
                 }
                 if (placed.isEmpty()) return;
-                for (int i = 0; i < crew.size(); i++) {                       // chia thợ đều theo dãy
+                for (int i = 0; i < crew.size(); i++) {                       // split workers evenly along the line
                     com.aoe2mod.entity.VillagerUnit v = crew.get(i);
                     v.setWorkSite(null);
                     v.setBuildSite(placed.get(Math.min(placed.size() - 1, i * placed.size() / crew.size())));
@@ -1012,7 +1012,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): dựng ruộng tại (x, z) do người chơi chọn; dân làng gần nhất trong số đang chọn sẽ đi dựng. */
+    /** Client → server (RTS camera): build a farm at (x, z) chosen by the player; the nearest selected villager builds it. */
     public record RtsFarm(int x, int z, int[] builders) {
         static void encode(RtsFarm m, FriendlyByteBuf buf) { buf.writeInt(m.x); buf.writeInt(m.z); buf.writeVarIntArray(m.builders); }
         static RtsFarm decode(FriendlyByteBuf buf) { return new RtsFarm(buf.readInt(), buf.readInt(), buf.readVarIntArray(150)); }
@@ -1040,8 +1040,8 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): đặt điểm tập hợp (waypoint) của công trình `core`; target = null để xóa. */
-    /** v291: người chơi chọn tháp / Castle rồi chuột phải vào kẻ địch: công trình dồn bắn mục tiêu đó (20 giây). */
+    /** Client → server (RTS camera): set the rally point (waypoint) of building `core`; target = null to remove. */
+    /** v291: the player selects a tower / Castle then right clicks an enemy: the building focuses fire on it (20 s). */
     public record TowerFocus(net.minecraft.core.BlockPos core, int entityId) {
         static void encode(TowerFocus m, FriendlyByteBuf buf) { buf.writeBlockPos(m.core); buf.writeVarInt(m.entityId); }
         static TowerFocus decode(FriendlyByteBuf buf) { return new TowerFocus(buf.readBlockPos(), buf.readVarInt()); }
@@ -1066,7 +1066,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): đặt chế độ cổng 0 = tự động, 1 = giữ mở, 2 = giữ đóng. */
+    /** Client → server (RTS camera): gate mode 0 = auto, 1 = held open, 2 = held closed. */
     public record GateMode(net.minecraft.core.BlockPos core, int mode) {
         static void encode(GateMode m, FriendlyByteBuf buf) { buf.writeBlockPos(m.core); buf.writeVarInt(m.mode); }
         static GateMode decode(FriendlyByteBuf buf) { return new GateMode(buf.readBlockPos(), buf.readVarInt()); }
@@ -1105,7 +1105,7 @@ public final class ModNetwork {
         }
     }
 
-    /** v664: client → server: biến Portal trơn ở `core` thành Military Portal (military = true) hoặc Civilian Portal. */
+    /** v664: client → server: convert the plain Portal at `core` into a Military Portal (military = true) or Civilian Portal. */
     public record PortalChange(net.minecraft.core.BlockPos core, boolean military) {
         static void encode(PortalChange m, FriendlyByteBuf buf) { buf.writeBlockPos(m.core); buf.writeBoolean(m.military); }
         static PortalChange decode(FriendlyByteBuf buf) { return new PortalChange(buf.readBlockPos(), buf.readBoolean()); }
@@ -1125,7 +1125,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: thả hết lính đồn trú ra khỏi công trình có lõi ở `core` (nút Ungarrison / phím U). */
+    /** Client → server: unload all garrisoned soldiers from the building with core at `core` (Ungarrison button / U key). */
     public record GarrisonRelease(net.minecraft.core.BlockPos core) {
         static void encode(GarrisonRelease m, FriendlyByteBuf buf) { buf.writeBlockPos(m.core); }
         static GarrisonRelease decode(FriendlyByteBuf buf) { return new GarrisonRelease(buf.readBlockPos()); }
@@ -1143,7 +1143,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server: xin mở bảng (phím tắt). */
+    /** Client → server: ask to open a panel (hotkey). */
     public record RequestCivScreen() {
         static void encode(RequestCivScreen m, FriendlyByteBuf buf) {}
         static RequestCivScreen decode(FriendlyByteBuf buf) { return new RequestCivScreen(); }
@@ -1157,12 +1157,12 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: số dư tài nguyên (food, wood, gold, stone) để vẽ HUD. */
+    /** Server → player: resource balance (food, wood, gold, stone) for the HUD. */
     public static void syncResources(ServerPlayer player, int[] values) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncResources(values));
     }
 
-    /** v846 (như RoN showFloatingText): chủ thấy "+N" kèm icon tại chỗ nộp tài nguyên. */
+    /** v846 (like RoN showFloatingText): the owner sees "+N" with an icon where resources are deposited. */
     public record DropText(net.minecraft.core.BlockPos pos, int resource, int amount) {
         static void encode(DropText m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); buf.writeVarInt(m.resource); buf.writeVarInt(m.amount); }
 
@@ -1191,8 +1191,8 @@ public final class ModNetwork {
         }
     }
 
-    // ------------------------------------------------------------------ ngoại giao
-    /** Gửi bảng ngoại giao: quan hệ với từng người chơi khác đang online, và có Market (được tribute) hay không. */
+    // ------------------------------------------------------------------ diplomacy
+    /** Send the diplomacy panel: relations with each other online player, and whether there is a Market (may tribute). */
     public static void sendDiplomacy(ServerPlayer p, boolean open) {
         com.aoe2mod.diplomacy.DiplomacyData d = com.aoe2mod.diplomacy.DiplomacyData.get(p.server);
         java.util.List<DipRow> rows = new java.util.ArrayList<>();
@@ -1206,7 +1206,7 @@ public final class ModNetwork {
 
     public record DipRow(java.util.UUID id, String name, int mine, int theirs) {}
 
-    /** Client → server: action 0 = mở/làm mới (value 1 = mở), 1 = đặt thái độ với `target` (value = ordinal của Stance), 2 = tribute 100 tài nguyên (value = ordinal của ResourceType). */
+    /** Client → server: action 0 = open/refresh (value 1 = open), 1 = set attitude to `target` (value = Stance ordinal), 2 = tribute 100 of a resource (value = ResourceType ordinal). */
     public record DiplomacyAction(int action, java.util.UUID target, int value) {
         static void encode(DiplomacyAction m, FriendlyByteBuf buf) { buf.writeVarInt(m.action); buf.writeUUID(m.target); buf.writeVarInt(m.value); }
         static DiplomacyAction decode(FriendlyByteBuf buf) { return new DiplomacyAction(buf.readVarInt(), buf.readUUID(), buf.readVarInt()); }
@@ -1220,7 +1220,7 @@ public final class ModNetwork {
                     case 0 -> sendDiplomacy(p, m.value == 1);
                     case 1 -> {
                         if (tp == null || tp == p) return;
-                        if (com.aoe2mod.game.MatchControl.teamsLocked(p.server)) {                 // phòng chờ đã khóa đội
+                        if (com.aoe2mod.game.MatchControl.teamsLocked(p.server)) {                 // lobby has locked teams
                             p.displayClientMessage(Component.translatable("message.aoe2.lobby.teams_locked"), true);
                             sendDiplomacy(p, false);
                             return;
@@ -1230,7 +1230,7 @@ public final class ModNetwork {
                         if (d.stance(p.getUUID(), tp.getUUID()) != s) {
                             d.set(p.getUUID(), tp.getUUID(), s);
                             var snd = s == com.aoe2mod.diplomacy.Stance.ALLY ? com.aoe2mod.registry.ModSounds.ALLY : s == com.aoe2mod.diplomacy.Stance.ENEMY ? com.aoe2mod.registry.ModSounds.ENEMY : com.aoe2mod.registry.ModSounds.CHAT;
-                            p.playNotifySound(snd.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);          // v885 RoN: ally / enemy / chat, chỉ hai người trong cuộc nghe
+                            p.playNotifySound(snd.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);          // v885 RoN: ally / enemy / chat, heard only by the two involved
                             tp.playNotifySound(snd.get(), net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);
                             tp.displayClientMessage(Component.translatable("message.aoe2.diplomacy.changed", p.getName(),
                                     Component.translatable("gui.aoe2.diplomacy.stance." + s.key)), false);
@@ -1252,7 +1252,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: danh sách người chơi khác và quan hệ hai chiều; open = mở bảng ngay. */
+    /** Server → client: other players list and two-way relations; open = open the panel now. */
     public record DiplomacyState(boolean open, boolean hasMarket, int tributeFee, java.util.List<DipRow> rows) {
         static void encode(DiplomacyState m, FriendlyByteBuf buf) {
             buf.writeBoolean(m.open); buf.writeBoolean(m.hasMarket); buf.writeVarInt(m.tributeFee); buf.writeVarInt(m.rows.size());
@@ -1273,7 +1273,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: giá cơ sở chợ (food, wood, stone), phí mua bán và phí tribute (%). */
+    /** Server → player: market base prices (food, wood, stone), trade fee and tribute fee (%). */
     public record SyncMarket(int food, int wood, int stone, int tradeFee, int tributeFee) {
         static void encode(SyncMarket m, FriendlyByteBuf buf) { buf.writeVarInt(m.food); buf.writeVarInt(m.wood); buf.writeVarInt(m.stone); buf.writeVarInt(m.tradeFee); buf.writeVarInt(m.tributeFee); }
         static SyncMarket decode(FriendlyByteBuf buf) { return new SyncMarket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()); }
@@ -1285,7 +1285,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: dân số hiện có / giới hạn (HUD). enabled = false khi cơ chế không áp dụng (không phải RTS hoặc tắt trong config). */
+    /** Server → player: population now / limit (HUD). enabled = false when not applicable (not RTS or off in config). */
     public record SyncPop(int count, int cap, boolean enabled) {
         static void encode(SyncPop m, FriendlyByteBuf buf) { buf.writeVarInt(m.count); buf.writeVarInt(m.cap); buf.writeBoolean(m.enabled); }
         static SyncPop decode(FriendlyByteBuf buf) { return new SyncPop(buf.readVarInt(), buf.readVarInt(), buf.readBoolean()); }
@@ -1297,7 +1297,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: vị trí các nguồn nhìn của đồng minh (type 0 người chơi, 1 lính, 2 dân làng, 3 công trình) để mở sương mù chung. */
+    /** Server → player: ally vision sources (type 0 player, 1 soldier, 2 villager, 3 building) to lift the shared fog. */
     public record SyncAllyVision(float[] xs, float[] zs, byte[] types) {
         static void encode(SyncAllyVision m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.xs.length);
@@ -1318,7 +1318,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi (RTS): vị trí lính / dân làng của MÌNH đang ở xa (client không có thực thể của chúng) để minimap vẽ và mở tầm nhìn. type 1 lính, 2 dân làng. */
+    /** Server → player (RTS): positions of your OWN far-off soldiers / villagers (the client has no entities for them) for the minimap and vision. type 1 soldier, 2 villager. */
     public record SyncOwnFar(int[] ids, float[] xs, float[] zs, byte[] types) {
         static void encode(SyncOwnFar m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.ids.length);
@@ -1340,8 +1340,8 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: bạn đang bị tấn công tại (x, z): tù và + chấm đỏ nhấp nháy trên minimap. */
-    /** Client → server (camera RTS): Shift+bấm Mill / Town Center khi đặt ruộng: mỗi dân làng đang chọn dựng một ruộng ở chỗ trống quanh công trình đó. */
+    /** Server → player: you are under attack at (x, z): horn + blinking red minimap dot. */
+    /** Client → server (RTS camera): Shift+click a Mill / Town Center while placing farms: each selected villager builds one in free space around it. */
     public record RtsFarmAround(net.minecraft.core.BlockPos pos, int[] builders) {
         static void encode(RtsFarmAround m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); buf.writeVarIntArray(m.builders); }
         static RtsFarmAround decode(FriendlyByteBuf buf) { return new RtsFarmAround(buf.readBlockPos(), buf.readVarIntArray(150)); }
@@ -1370,7 +1370,7 @@ public final class ModNetwork {
                             || !v.getOwnerUUID().filter(p.getUUID()::equals).isPresent()) continue;
                     net.minecraft.core.BlockPos site = com.aoe2mod.economy.FarmPlots.findAround(sl, host.getBlockPos(), extent);
                     if (site == null) { p.displayClientMessage(Component.translatable("message.aoe2.farm.around.nospace"), true); break; }
-                    if (!v.orderFarmAt(p, site.getX(), site.getZ())) break;                 // hết gỗ / chỗ bị chiếm: dừng
+                    if (!v.orderFarmAt(p, site.getX(), site.getZ())) break;                 // out of wood / spot taken: stop
                     ordered++;
                 }
                 if (ordered > 0) p.displayClientMessage(Component.translatable("message.aoe2.farm.around.done", ordered), true);
@@ -1380,7 +1380,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Client → server (camera RTS): hỏi trữ lượng còn lại của bãi tài nguyên (vàng, đá, bụi quả, bãi cá) ở `pos`. */
+    /** Client → server (RTS camera): ask the remaining reserve of the deposit (gold, stone, berry bush, fishing spot) at `pos`. */
     public record ResourceQuery(net.minecraft.core.BlockPos pos) {
         static void encode(ResourceQuery m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); }
         static ResourceQuery decode(FriendlyByteBuf buf) { return new ResourceQuery(buf.readBlockPos()); }
@@ -1401,7 +1401,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: trữ lượng còn lại / tối đa của bãi tài nguyên ở `pos`. */
+    /** Server → client: remaining / max reserve of the deposit at `pos`. */
     public record ResourceReply(net.minecraft.core.BlockPos pos, int amount, int max) {
         static void encode(ResourceReply m, FriendlyByteBuf buf) { buf.writeBlockPos(m.pos); buf.writeVarInt(m.amount); buf.writeVarInt(m.max); }
         static ResourceReply decode(FriendlyByteBuf buf) { return new ResourceReply(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt()); }
@@ -1413,7 +1413,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: phát âm thắng (win) hoặc thua. */
+    /** Server → player: play the victory (win) or defeat sound. */
     public record MatchResultSound(boolean win) {
         static void encode(MatchResultSound m, FriendlyByteBuf buf) { buf.writeBoolean(m.win); }
         static MatchResultSound decode(FriendlyByteBuf buf) { return new MatchResultSound(buf.readBoolean()); }
@@ -1425,7 +1425,7 @@ public final class ModNetwork {
         }
     }
 
-    /** v721: Server → mọi người chơi: bảng tổng kết cuối trận. */
+    /** v721: Server → all players: end of match summary. */
     public record MatchSummary(java.util.List<Entry> rows) {
         public record Entry(String name, boolean winner, int buildings, int units, int military, int resources) {}
 
@@ -1516,7 +1516,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi: trạng thái phòng chờ / ván (MatchControl). state 0 phòng chờ, 1 đang chơi; open = mở màn hình phòng chờ. */
+    /** Server → player: lobby / match state (MatchControl). state 0 lobby, 1 playing; open = open the lobby screen. */
     public record SyncMatch(int state, int countdown, boolean host, int mySlot, int size, int players, long seed, int[] settings,
                             String[] names, int[] civ, int[] color, int[] team, boolean[] taken, boolean[] ready, boolean[] online,
                             int[] tcs, int generation, boolean open, int[] ai) {
@@ -1557,7 +1557,7 @@ public final class ModNetwork {
         }
     }
 
-    /** v690: Server → client: điểm xuất phát (ô, x, z) của map RoN trong phòng chờ. */
+    /** v690: Server → client: RoN map starting points (slot, x, z) in the lobby. */
     public record SyncStarts(int[] flat) {
         static void encode(SyncStarts m, FriendlyByteBuf buf) { buf.writeVarIntArray(m.flat); }
         static SyncStarts decode(FriendlyByteBuf buf) { return new SyncStarts(buf.readVarIntArray(64)); }
@@ -1567,7 +1567,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Người chơi → server: thao tác trong phòng chờ (MatchControl.A_*). */
+    /** Player → server: lobby actions (MatchControl.A_*). */
     public record LobbyAction(int action, int a, int b) {
         static void encode(LobbyAction m, FriendlyByteBuf buf) { buf.writeVarInt(m.action); buf.writeVarInt(m.a + 1); buf.writeVarInt(m.b + 1); }
         static LobbyAction decode(FriendlyByteBuf buf) { return new LobbyAction(buf.readVarInt(), buf.readVarInt() - 1, buf.readVarInt() - 1); }
@@ -1581,8 +1581,8 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi (Custom map): true = hãy đặt Town Center khởi đầu ở bất cứ đâu; false = đã đặt xong. */
-    /** Server → client: kịch bản kết thúc (hành động "result" của trigger): hiện màn Thắng / Thua. */
+    /** Server → player (Custom map): true = place your starting Town Center anywhere; false = done. */
+    /** Server → client: scenario over (trigger "result" action): show the Victory / Defeat screen. */
     public record ScenarioResult(boolean win, String text) {
         static void encode(ScenarioResult m, FriendlyByteBuf buf) { buf.writeBoolean(m.win); buf.writeUtf(m.text, 600); }
         static ScenarioResult decode(FriendlyByteBuf buf) { return new ScenarioResult(buf.readBoolean(), buf.readUtf(600)); }
@@ -1593,7 +1593,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → client: danh sách mục tiêu kịch bản (text; {trạng thái, tiến độ, đích}) cho HUD. */
+    /** Server → client: scenario objective list (text; {state, progress, target}) for the HUD. */
     public record ScenarioObjectives(java.util.List<String> texts, java.util.List<int[]> nums) {
         static void encode(ScenarioObjectives m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.texts.size());
@@ -1621,7 +1621,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Người chơi → server (Custom map): đặt Town Center khởi đầu tại origin, xoay rot (0..3). */
+    /** Player → server (Custom map): place the starting Town Center at origin, rotation rot (0..3). */
     public record FoundCapital(net.minecraft.core.BlockPos origin, int rot) {
         static void encode(FoundCapital m, FriendlyByteBuf buf) { buf.writeBlockPos(m.origin); buf.writeVarInt(m.rot); }
         static FoundCapital decode(FriendlyByteBuf buf) { return new FoundCapital(buf.readBlockPos(), buf.readVarInt()); }
@@ -1637,7 +1637,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Server → người chơi (v449): bắt đầu (true) hoặc kết thúc (false) chế độ "bia tập bám theo chuột". */
+    /** Server → player (v449): start (true) or end (false) the "dummy follows cursor" mode. */
     public record DummyCarry(boolean on) {
         static void encode(DummyCarry m, FriendlyByteBuf buf) { buf.writeBoolean(m.on); }
         static DummyCarry decode(FriendlyByteBuf buf) { return new DummyCarry(buf.readBoolean()); }
@@ -1648,7 +1648,7 @@ public final class ModNetwork {
         }
     }
 
-    /** Người chơi → server (v449): mode 0 = dời bia tập tới (x, y, z); 1 = đặt xuống; 2 = hủy (xóa bia). */
+    /** Player → server (v449): mode 0 = move the dummy to (x, y, z); 1 = place; 2 = cancel (remove). */
     public record DummyMove(int mode, double x, double y, double z) {
         static void encode(DummyMove m, FriendlyByteBuf buf) { buf.writeVarInt(m.mode); buf.writeDouble(m.x); buf.writeDouble(m.y); buf.writeDouble(m.z); }
         static DummyMove decode(FriendlyByteBuf buf) { return new DummyMove(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble()); }
@@ -1656,7 +1656,7 @@ public final class ModNetwork {
         static void handle(DummyMove m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
-                if (p == null || !com.aoe2mod.game.DummyCarry.carrying(p)) return;       // chỉ khi đang cầm bia do lệnh cheat tạo
+                if (p == null || !com.aoe2mod.game.DummyCarry.carrying(p)) return;       // only while holding a dummy made by the cheat command
                 if (m.mode == 0) {
                     if (Double.isFinite(m.x) && Double.isFinite(m.y) && Double.isFinite(m.z) && Math.abs(m.x) < 3.0E7 && Math.abs(m.z) < 3.0E7)
                         com.aoe2mod.game.DummyCarry.move(p, m.x, m.y, m.z);

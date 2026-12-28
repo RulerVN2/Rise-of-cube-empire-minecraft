@@ -22,16 +22,16 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Arrays;
 
-/** Thu hoạch tài nguyên của người chơi, đồng bộ HUD, lệnh /resources. */
+/** Player resource gathering, HUD sync, /resources command. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class ResourceEvents {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
-        if (player == null || player.isCreative()) return;   // creative không tính tài nguyên (dùng /resources add để test)
+        if (player == null || player.isCreative()) return;   // creative doesn't count resources (use /resources add to test)
         if (event.getState().getBlock() instanceof com.aoe2mod.block.DepositBlock deposit) {
-            event.setCanceled(true);                  // bãi tài nguyên không bị phá: chỉ lấy dần trữ lượng
+            event.setCanceled(true);                  // resource deposits aren't broken: only drain the reserve
             int got = com.aoe2mod.block.DepositBlock.harvest(player.level(), event.getPos());
             if (got > 0) ResourceData.add(player, deposit.kind.type.credited(), got);
             return;

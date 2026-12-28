@@ -7,7 +7,7 @@ import net.minecraftforge.common.util.Lazy;
 
 import java.util.function.Supplier;
 
-/** Vật liệu vũ khí của từng đơn vị. */
+/** Each unit's weapon material. */
 public enum ModTiers implements Tier {
     //                 mining uses speed damageBonus enchant repair
     MILITIA(1, 200, 5.0F, 1.5F, 10, () -> Ingredient.of(Items.IRON_INGOT)),

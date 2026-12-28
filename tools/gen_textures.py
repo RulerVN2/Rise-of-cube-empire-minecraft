@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Sinh texture cho toàn bộ bộ đồ trong aoe2_sets.py (v2: shading theo chất liệu).   Cần: pip install pillow
+Generate textures for all item sets in aoe2_sets.py (v2: material shading).   Needs: pip install pillow
 
-  python3 tools/gen_textures.py                 # ghi texture vào src/main/resources
-  python3 tools/gen_textures.py --preview x.png # chỉ xuất ảnh xem trước
+  python3 tools/gen_textures.py                 # write textures into src/main/resources
+  python3 tools/gen_textures.py --preview x.png # only output a preview image
 
-CƠ CHẾ NHUỘM (giống giáp da của vanilla):
-  <ten>.png            lớp XÁM, được nhân với màu nhuộm  (vải)
-  <ten>_overlay.png    lớp giữ nguyên màu                  (kim loại, da, đồng, giáp xích)
-Giáp mặc trên người có 4 file: layer_1, layer_1_overlay, layer_2, layer_2_overlay.
+DYE MECHANISM (like vanilla leather armour):
+  <name>.png            GREY layer, multiplied by dye colour  (cloth)
+  <name>_overlay.png    keeps its colour                      (metal, leather, bronze, chainmail)
+Worn armour has 4 files: layer_1, layer_1_overlay, layer_2, layer_2_overlay.
 """
 import os
 import random
@@ -37,7 +37,7 @@ def shade(c, f):
 
 
 OUTLINE_T = (40, 40, 44, 255)
-CLOTH = (228, 228, 228, 255)          # xám để nhân màu nhuộm
+CLOTH = (228, 228, 228, 255)          # grey to be multiplied by dye colour
 STEEL = hexc("a9b0ba")
 STEEL_BLADE = hexc("c3cad2")
 BRONZE = hexc("b0843c")
@@ -54,8 +54,8 @@ OUT_DARK = hexc("1d1d26")
 SLIT = hexc("15151b")
 CREAM = hexc("d8d0ba")
 FUR = hexc("dcd8cc")
-ORANGE = hexc("e27028")        # v202: mào lửa của Fire Lancer
-DARK = hexc("34363c")          # v202: vải đen (Smoke Bomber)
+ORANGE = hexc("e27028")        # v202: Fire Lancer's flame crest
+DARK = hexc("34363c")          # v202: black cloth (Smoke Bomber)
 GLASS = hexc("8ed2e6")
 GOLD = shade(BRONZE, 1.4)
 
@@ -88,8 +88,8 @@ def _run(mask, x, y, dx, dy):
 
 
 def shade_mask(mask, base, kind="flat"):
-    """Tô vùng pixel với ánh sáng từ góc trên-trái: sáng ở mép trên/trái, tối ở mép dưới/phải,
-    thêm vùng tối mềm để có cảm giác khối, và vân chất liệu."""
+    """Shade a pixel region with light from the top left: light on top/left edges, dark bottom/right,
+    plus soft dark patches for volume, and material grain."""
     out = {}
     for (x, y) in mask:
         tl = min(_run(mask, x, y, -1, 0), _run(mask, x, y, 0, -1))
@@ -114,7 +114,7 @@ def shade_mask(mask, base, kind="flat"):
 
 
 class Canvas:
-    """Icon gồm 2 lớp: t = lớp nhuộm (xám), o = lớp giữ màu."""
+    """Icons have 2 layers: t = dye layer (grey), o = fixed layer."""
 
     def __init__(self):
         self.t, self.o = {}, {}
@@ -145,7 +145,7 @@ class Canvas:
         self.o.pop(p, None)
 
     def mod(self, points, f):
-        """Làm sáng/tối các pixel có sẵn (nếp gấp, đường may...)."""
+        """Lighten/darken existing pixels (folds, seams...)."""
         for p in points:
             if p in self.t:
                 self.t[p] = shade(self.t[p], f)
@@ -172,7 +172,7 @@ class Canvas:
         return T, O
 
 
-# ----------------------------------------------------------------- mũ
+# ----------------------------------------------------------------- hat
 def dome(y0=2, y1=8, cy=8.5, ry=6.5, rx=6.0):
     return {(x, y) for y in range(y0, y1 + 1) for x in range(16)
             if ((x - 7.5) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0}
@@ -191,7 +191,7 @@ LION = [(1, 0), (2, 0), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (1, 3), 
 
 def helmet_icon(style):
     c = Canvas()
-    if style == "cap":                     # Militia: mũ sắt tròn + băng vải
+    if style == "cap":                     # Militia: round iron helmet + cloth band
         c.over(dome(), STEEL)
         c.tint(rect(2, 9, 13, 10))
         c.over(rect(2, 11, 4, 13) | rect(11, 11, 13, 13) | rect(7, 11, 8, 13), STEEL)
@@ -199,7 +199,7 @@ def helmet_icon(style):
             c.px_o((x, 9), BRONZE)
         for p in ((7, 3), (6, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "nasal":                 # Man-at-Arms: mũ nón có sống mũi + lưới xích
+    elif style == "nasal":                 # Man-at-Arms: conical helm with nasal + chain aventail
         c.mail(rect(2, 11, 4, 13) | rect(11, 11, 13, 13) | rect(5, 12, 10, 13))
         c.over(cone(1, 8), STEEL)
         c.tint(rect(2, 9, 13, 10))
@@ -208,7 +208,7 @@ def helmet_icon(style):
             c.px_o(p, shade(STEEL, 1.4))
         for x in (3, 7, 8, 12):
             c.px_o((x, 9), BRONZE)
-    elif style == "bascinet":              # Long Swordsman: bascinet có mặt nạ + giáp cổ xích + mào vải
+    elif style == "bascinet":              # Long Swordsman: visored bascinet + mail collar + cloth crest
         c.mail(rect(2, 9, 13, 14))
         c.over(dome(1, 9, 9.0, 8.0, 6.2), STEEL)
         visor = rect(4, 7, 11, 8) | rect(5, 9, 10, 10) | rect(6, 11, 9, 12)
@@ -222,7 +222,7 @@ def helmet_icon(style):
             c.px_o(p, shade(STEEL, 1.4))
         for p in ((4, 7), (11, 7)):
             c.px_o(p, BRONZE)
-    elif style == "kettle":                # Pikeman: mũ kettle vành rộng
+    elif style == "kettle":                # Pikeman: wide brimmed kettle hat
         c.over(ellipse(7.5, 9.0, 7.4, 2.7), STEEL)
         c.over(dome(2, 8, 8.5, 6.2, 4.6), STEEL)
         c.tint(rect(4, 7, 11, 8))
@@ -234,7 +234,7 @@ def helmet_icon(style):
             for y in (12, 13):
                 c.px_o((x, y), LEATHER)
         c.mod([(x, 11) for x in range(2, 14)], 0.78)
-    elif style in ("hood_cap", "hood"):    # Spearman: mũ trùm + chỏm sắt / Archer: mũ trùm nhọn + lông vũ
+    elif style in ("hood_cap", "hood"):    # Spearman: hood + iron cap / Archer: pointed hood + feather
         top = dome() if style == "hood_cap" else cone(1, 8)
         hood = top | rect(2, 9, 13, 11) | rect(2, 12, 4, 13) | rect(11, 12, 13, 13)
         hood -= rect(5, 10, 10, 13)
@@ -247,20 +247,20 @@ def helmet_icon(style):
         else:
             for p, col in (((12, 2), RED), ((13, 1), RED), ((12, 3), WHITE), ((11, 4), WHITE)):
                 c.px_o(p, col)
-    elif style in ("robin", "robin_elite"):   # Longbowman: mũ sắt tròn có vành nhỏ / Elite: mũ có sống mũi + trùm xích
+    elif style in ("robin", "robin_elite"):   # Longbowman: round iron helmet with small brim / Elite: helm with nasal + mail coif
         if style == "robin_elite":
             c.mail((rect(2, 9, 13, 13)) - rect(5, 9, 10, 12))
         c.over(dome(1, 8, 9.0, 7.4, 6.0) if style == "robin" else cone(2, 8), STEEL)
         c.over(rect(1, 8, 14, 9) if style == "robin" else rect(2, 8, 13, 8), shade(STEEL, 0.92))
-        c.tint(rect(3, 7, 12, 7))                                  # dải vải màu quanh mũ
+        c.tint(rect(3, 7, 12, 7))                                  # coloured cloth band around the helmet
         for p in ((6, 3), (5, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
         if style == "robin_elite":
-            c.over(rect(7, 9, 8, 11), STEEL)                        # sống mũi
+            c.over(rect(7, 9, 8, 11), STEEL)                        # nasal
             c.px_o((7, 2), BRONZE)
         else:
             c.mod([(x, 9) for x in range(1, 15)], 0.78)
-    elif style in ("frank", "frank_elite"):   # Throwing Axeman: mũ sắt dải vàng + sống mũi / Elite: mũ vàng, chùm lông xanh, trùm xích
+    elif style in ("frank", "frank_elite"):   # Throwing Axeman: gold banded iron helm + nasal / Elite: gold helm, green plume, mail coif
         gold = (216, 176, 74, 255)
         elite = style == "frank_elite"
         if elite:
@@ -275,7 +275,7 @@ def helmet_icon(style):
         else:
             c.tint(rect(2, 10, 4, 12) | rect(11, 10, 13, 12))
             c.mod([(x, 8) for x in range(2, 14)], 0.8)
-    elif style in ("cata", "cata_elite"):     # Cataphract: mũ thép dải vàng, chùm lông xanh, mạng che mặt xích
+    elif style in ("cata", "cata_elite"):     # Cataphract: gold banded steel helm, green plume, chain veil
         elite = style == "cata_elite"
         c.mail(rect(3, 8, 12, 13) - rect(5, 8, 10, 8))
         c.over(dome(1, 8, 9.0, 7.0, 5.8), STEEL)
@@ -287,7 +287,7 @@ def helmet_icon(style):
                {(8, 0), (9, 0), (10, 0), (7, 1), (8, 1), (9, 1), (6, 2), (7, 2), (6, 3), (5, 4)})
         if elite:
             c.over(rect(2, 8, 3, 9) | rect(12, 8, 13, 9), (216, 176, 74, 255))
-    elif style in ("mangudai", "mangudai_elite"):   # Mangudai: mũ chóp vàng + chùm lông đỏ / Elite: mũ vàng có gờ, nhọn xanh
+    elif style in ("mangudai", "mangudai_elite"):   # Mangudai: gold pointed cap + red plume / Elite: ridged gold helm, green spike
         gold = (216, 176, 74, 255)
         elite = style == "mangudai_elite"
         c.mail(rect(2, 10, 13, 13) - rect(5, 10, 10, 12))
@@ -304,7 +304,7 @@ def helmet_icon(style):
             c.tint({(8, 0), (9, 0), (10, 1), (10, 2), (9, 1), (11, 2)})
         for p in ((6, 3), (5, 5)):
             c.px_o(p, shade(gold, 1.35))
-    elif style == "light_cav":             # Light Cavalry: mũ sắt tròn + khăn che mặt bằng vải
+    elif style == "light_cav":             # Light Cavalry: round iron helmet + cloth face wrap
         c.over(dome(2, 8, 8.5, 6.2, 5.4), STEEL)
         c.over(rect(3, 7, 12, 7), shade(STEEL, 0.9))
         c.tint(rect(4, 9, 11, 12) | rect(3, 8, 4, 10) | rect(11, 8, 12, 10))
@@ -313,36 +313,36 @@ def helmet_icon(style):
         for p in ((6, 3), (5, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
         c.px_o((7, 2), BRONZE)
-    elif style == "headwrap":              # Skirmisher: khăn quấn đầu
+    elif style == "headwrap":              # Skirmisher: head wrap
         c.tint(dome(3, 8, 8.5, 5.5, 5.8) | rect(2, 9, 13, 10))
         c.over(rect(2, 8, 13, 8), LEATHER)
         c.tint(rect(12, 11, 13, 13))
         c.mod([(x, y) for x, y in ((6, 4), (7, 5), (9, 4), (10, 5))], 0.85)
-    elif style == "brim":                  # Scout Cavalry: mũ vải vành da
+    elif style == "brim":                  # Scout Cavalry: cloth cap with leather brim
         c.tint(dome(3, 8, 8.5, 5.5, 5.5))
         c.over(rect(1, 9, 14, 10), LEATHER_LT)
         for p in ((7, 6), (8, 6)):
             c.px_o(p, BRONZE)
         c.mod([(x, 10) for x in range(1, 15)], 0.8)
-    elif style == "coif":                  # Pillager: mũ trùm xích + mũ vải độn
+    elif style == "coif":                  # Pillager: mail coif + padded cloth cap
         coif = (dome() | rect(2, 9, 13, 12)) - rect(5, 9, 10, 12)
         c.mail(coif)
         c.tint({p for p in dome() if p[1] <= 5})
         c.over(rect(3, 6, 12, 6), LEATHER)
         c.mod([(7, y) for y in range(3, 6)], 0.88)
-    elif style == "turban":                # Elite Skirmisher: mũ sắt nhỏ quấn khăn
+    elif style == "turban":                # Elite Skirmisher: small iron cap with a wrap
         c.over(dome(3, 8, 8.5, 5.5, 5.5), STEEL)
         c.tint(dome(1, 6, 6.5, 4.8, 6.4))
         c.mod([(5, 3), (6, 4), (7, 5), (8, 3), (9, 4), (10, 5)], 0.82)
         c.tint(rect(12, 8, 13, 11))
         c.over(rect(7, 9, 8, 12), STEEL)
-    elif style == "conical":               # Cavalry Archer: mũ chóp có viền lông
+    elif style == "conical":               # Cavalry Archer: fur trimmed pointed hat
         c.tint(cone(1, 8))
         c.over(rect(2, 9, 13, 10), FUR)
         c.mod([(x, 9) for x in range(3, 13, 2)] + [(x, 10) for x in range(2, 13, 2)], 0.9)
         c.tint(rect(2, 11, 3, 13)); c.tint(rect(12, 11, 13, 13))
         c.mod([(7, y) for y in range(3, 8)], 0.88)
-    elif style == "cervelliere":           # Mounted Crossbowman: mũ tròn thép, chỏm màu, giáp cổ xích
+    elif style == "cervelliere":           # Mounted Crossbowman: round steel cap, coloured knob, mail collar
         c.mail((rect(2, 9, 13, 13)) - rect(5, 9, 10, 12))
         c.over(dome(), STEEL)
         c.tint({p for p in dome() if p[1] <= 5})
@@ -351,7 +351,7 @@ def helmet_icon(style):
             c.px_o((x, 7), BRONZE)
         for p in ((6, 3), (5, 4)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "greathelm":             # Knight: mũ kín great helm, mào lông màu người chơi
+    elif style == "greathelm":             # Knight: closed great helm, player colour crest
         shape = (rect(3, 3, 12, 12) - {(3, 3), (12, 3)}) | rect(4, 2, 11, 2)
         c.over(shape, STEEL)
         for x in range(4, 12):
@@ -362,7 +362,7 @@ def helmet_icon(style):
             c.px_o(p, BRONZE)
         c.mod([(x, 12) for x in range(3, 13)] + [(x, 11) for x in range(3, 13)], 0.85)
         c.tint({(7, 0), (8, 0), (6, 1), (7, 1), (8, 1), (9, 1), (7, 2), (8, 2)})
-    elif style == "turban_helm":           # Camel Rider: mũ chóp nhọn quấn khăn, giáp cổ xích
+    elif style == "turban_helm":           # Camel Rider: pointed cap with wrap, mail collar
         c.mail(rect(2, 10, 13, 13) - rect(5, 10, 10, 12))
         c.over(cone(0, 8), STEEL)
         c.over({(7, 0), (8, 0)}, shade(STEEL, 1.3))
@@ -371,7 +371,7 @@ def helmet_icon(style):
         c.tint({(12, 10), (13, 10), (13, 11), (13, 12)})
         for p in ((6, 3), (6, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "plume_conical":         # Steppe Lancer: mũ chóp thép, chùm lông ngựa
+    elif style == "plume_conical":         # Steppe Lancer: pointed steel helm, horsehair plume
         c.mail(rect(2, 9, 13, 13) - rect(5, 9, 10, 12))
         c.over(cone(2, 8), STEEL)
         c.over(rect(3, 8, 12, 8), LEATHER)
@@ -380,26 +380,26 @@ def helmet_icon(style):
         c.mod([(8, 1), (9, 2)], 0.82)
         for p in ((6, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "sallet":                # Two-Handed Swordsman: sallet có tấm che cằm + dải vải + lông vũ
+    elif style == "sallet":                # Two-Handed Swordsman: sallet with chin guard + cloth band + feather
         c.mail(rect(3, 10, 12, 13) - rect(6, 10, 9, 12))
         c.over(dome(1, 9, 9.0, 8.2, 6.4), STEEL)
-        c.over(rect(4, 8, 11, 9), shade(STEEL, 1.08))              # tấm che mắt
+        c.over(rect(4, 8, 11, 9), shade(STEEL, 1.08))              # eye guard
         for x in range(5, 11):
             c.px_o((x, 8), SLIT)
-        c.over(rect(6, 10, 9, 12), shade(STEEL, 0.95))             # bevor che cằm
+        c.over(rect(6, 10, 9, 12), shade(STEEL, 0.95))             # bevor covering the chin
         for p in ((7, 11), (8, 11)):
             c.px_o(p, SLIT)
-        c.tint(rect(3, 6, 12, 6))                                  # dải vải quanh mũ
+        c.tint(rect(3, 6, 12, 6))                                  # cloth band around the helmet
         c.mod([(x, 6) for x in range(4, 12, 2)], 0.82)
-        c.tint({(11, 0), (12, 1), (12, 2), (13, 3), (13, 4), (12, 4)})   # lông vũ
+        c.tint({(11, 0), (12, 1), (12, 2), (13, 3), (13, 4), (12, 4)})   # feather
         for p in ((6, 3), (5, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
         for p in ((4, 8), (11, 8)):
             c.px_o(p, BRONZE)
-    elif style == "champion_helm":         # Champion: mũ armet kín viền vàng, chùm lông lớn
+    elif style == "champion_helm":         # Champion: closed gold trimmed armet, big plume
         shape = (rect(3, 4, 12, 13) - {(3, 4), (12, 4), (3, 13), (12, 13)}) | rect(4, 3, 11, 3)
         c.over(shape, STEEL)
-        c.over(rect(7, 3, 8, 12), shade(STEEL, 1.12))              # sống mũ
+        c.over(rect(7, 3, 8, 12), shade(STEEL, 1.12))              # hat ridge
         for x in range(4, 12):
             c.px_o((x, 7), SLIT)
         for p in ((5, 10), (10, 10), (5, 12), (10, 12), (6, 11), (9, 11)):
@@ -413,14 +413,14 @@ def helmet_icon(style):
                 (8, 1), (9, 1), (7, 2), (8, 2), (9, 2), (10, 2)})
         c.mod([(8, 1), (9, 2), (11, 4), (12, 6)], 0.82)
         c.px_o((7, 3), shade(BRONZE, 1.2))
-    elif style == "morion":                # Halberdier: mũ morion có mào thép, vành cong
+    elif style == "morion":                # Halberdier: morion with steel comb, curved brim
         c.mail(rect(3, 11, 4, 13) | rect(11, 11, 12, 13))
         brim = ellipse(7.5, 9.0, 7.4, 2.4)
-        c.over(brim | {(0, 7), (15, 7), (1, 8), (14, 8)}, STEEL)   # vành cong hai đầu
+        c.over(brim | {(0, 7), (15, 7), (1, 8), (14, 8)}, STEEL)   # brim curved at both ends
         c.over(dome(3, 8, 8.5, 6.0, 4.6), STEEL)
-        c.over(rect(7, 0, 8, 6), shade(STEEL, 1.15))               # mào thép
+        c.over(rect(7, 0, 8, 6), shade(STEEL, 1.15))               # steel comb
         c.over({(6, 3), (9, 3), (6, 4), (9, 4)}, shade(STEEL, 0.9))
-        c.tint(rect(4, 7, 11, 7))                                  # dải vải
+        c.tint(rect(4, 7, 11, 7))                                  # cloth band
         for x in (4, 7, 8, 11):
             c.px_o((x, 8), BRONZE)
         for x in (4, 11):
@@ -429,12 +429,12 @@ def helmet_icon(style):
         c.mod([(x, 10) for x in range(2, 14)], 0.78)
         for p in ((5, 4), (5, 5), (4, 6)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "paladin_helm":          # Paladin: mũ armet kín có thập tự vàng, chùm lông cao
+    elif style == "paladin_helm":          # Paladin: closed armet with gold cross, tall plume
         shape = (rect(3, 3, 12, 13) - {(3, 3), (12, 3), (3, 13), (12, 13)}) | rect(4, 2, 11, 2)
         c.over(shape, STEEL)
         for x in range(4, 12):
-            c.px_o((x, 6), SLIT)                                   # khe nhìn
-        c.over(rect(7, 7, 8, 12) | rect(5, 9, 10, 9), BRONZE)      # thập tự vàng trên mặt mũ
+            c.px_o((x, 6), SLIT)                                   # eye slit
+        c.over(rect(7, 7, 8, 12) | rect(5, 9, 10, 9), BRONZE)      # gold cross on the face
         for x in range(4, 12):
             c.px_o((x, 13), shade(BRONZE, 0.8))
         for p in ((4, 3), (11, 3)):
@@ -443,30 +443,30 @@ def helmet_icon(style):
                 (11, 3), (12, 4), (12, 5)})
         c.mod([(8, 0), (9, 1), (11, 3)], 0.84)
         c.mod([(x, 12) for x in range(4, 12)], 0.85)
-    elif style == "shako":                 # Hussar: mũ shako cao có dải tết vàng, lông vũ
+    elif style == "shako":                 # Hussar: tall shako with gold braid, feather
         c.tint(rect(4, 2, 11, 9))
-        c.over(rect(4, 1, 11, 1), LEATHER)                         # nắp mũ
-        c.over(rect(3, 10, 12, 10), LEATHER)                       # lưỡi trai
-        c.over(rect(3, 10, 4, 12) | rect(11, 10, 12, 12), LEATHER) # quai mũ
+        c.over(rect(4, 1, 11, 1), LEATHER)                         # hat top
+        c.over(rect(3, 10, 12, 10), LEATHER)                       # visor
+        c.over(rect(3, 10, 4, 12) | rect(11, 10, 12, 12), LEATHER) # chinstrap
         for x in range(4, 12):
-            c.px_o((x, 5), BRONZE if x % 2 == 0 else shade(BRONZE, 0.8))   # dải tết vàng
+            c.px_o((x, 5), BRONZE if x % 2 == 0 else shade(BRONZE, 0.8))   # gold braid
         for p in ((7, 7), (8, 7)):
-            c.px_o(p, BRONZE)                                      # huy hiệu
+            c.px_o(p, BRONZE)                                      # badge
         c.mod([(5, y) for y in range(3, 9)] + [(10, y) for y in range(3, 9)], 0.9)
         for p, col in (((12, 0), WHITE), ((13, 1), WHITE), ((12, 1), RED), ((13, 2), RED), ((12, 2), WHITE)):
             c.px_o(p, col)
-    elif style == "saracen_helm":          # Heavy Camel Rider: mũ chóp thép có gai, khăn quấn dày, giáp cổ xích
+    elif style == "saracen_helm":          # Heavy Camel Rider: spiked steel pointed helm, thick wrap, mail collar
         c.mail(rect(2, 10, 13, 13) - rect(5, 10, 10, 12))
         c.over(dome(2, 9, 9.0, 7.2, 5.4), STEEL)
-        c.over({(7, 0), (8, 0), (7, 1), (8, 1)}, shade(STEEL, 1.3))   # gai trên đỉnh
-        c.tint(rect(3, 6, 12, 8))                                  # khăn quấn
+        c.over({(7, 0), (8, 0), (7, 1), (8, 1)}, shade(STEEL, 1.3))   # spike on top
+        c.tint(rect(3, 6, 12, 8))                                  # wrap
         c.mod([(x, 7) for x in range(3, 13, 2)] + [(x, 6) for x in range(4, 13, 2)], 0.8)
-        c.over(rect(7, 9, 8, 12), STEEL)                           # sống mũi
+        c.over(rect(7, 9, 8, 12), STEEL)                           # nasal
         for p in ((7, 4), (8, 4)):
             c.px_o(p, BRONZE)
         for p in ((6, 3), (5, 4), (4, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "horsehair_helm":        # Elite Steppe Lancer: mũ chóp thép viền lông thú, lông ngựa dài
+    elif style == "horsehair_helm":        # Elite Steppe Lancer: fur trimmed steel pointed helm, long horsehair
         c.mail(rect(2, 10, 13, 13) - rect(5, 10, 10, 12))
         c.over(cone(1, 9), STEEL)
         c.over(rect(2, 8, 13, 9), FUR)
@@ -477,16 +477,16 @@ def helmet_icon(style):
         c.mod([(9, 2), (11, 4), (13, 6)], 0.82)
         for p in ((6, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "barbute":               # Arbalester: mũ barbute có khe chữ T, dải vải, giáp cổ xích
+    elif style == "barbute":               # Arbalester: barbute with T slot, cloth band, mail collar
         c.mail(rect(3, 11, 12, 13) - rect(6, 11, 9, 12))
         shape = ellipse(7.5, 6.3, 5.7, 5.4) | rect(4, 8, 11, 11) - {(4, 11), (11, 11)}
         c.over(shape, STEEL)
-        c.tint(rect(3, 3, 12, 3))                                  # dải vải quanh trán
+        c.tint(rect(3, 3, 12, 3))                                  # cloth band around the forehead
         c.mod([(x, 3) for x in range(4, 12, 2)], 0.82)
         for x in (4, 5, 6, 9, 10, 11):
-            c.px_o((x, 6), SLIT)                                   # khe nhìn (nhánh ngang của chữ T)
+            c.px_o((x, 6), SLIT)                                   # eye slit (the T's horizontal arm)
         for y in (7, 8, 9, 10):
-            c.px_o((7, y), SLIT)                                   # sống mũi (nhánh dọc, mảnh)
+            c.px_o((7, y), SLIT)                                   # nasal (vertical arm, thin)
         for y in (7, 8, 9, 10):
             c.px_o((8, y), shade(STEEL, 1.15))
         c.tint({(7, 0), (8, 0), (7, 1), (8, 1)})
@@ -494,30 +494,30 @@ def helmet_icon(style):
             c.px_o(p, shade(STEEL, 1.4))
         for p in ((3, 6), (12, 6)):
             c.px_o(p, BRONZE)
-    elif style == "kalpak":                # Heavy Cavalry Archer: mũ chóp thép viền lông, đuôi vải màu
+    elif style == "kalpak":                # Heavy Cavalry Archer: fur trimmed steel pointed helm, coloured cloth tail
         c.mail(rect(2, 10, 13, 13) - rect(5, 10, 10, 12))
         c.over(cone(0, 8), STEEL)
         c.over({(7, 0), (8, 0)}, shade(STEEL, 1.3))
-        c.over(rect(2, 8, 13, 9), FUR)                             # viền lông thú
+        c.over(rect(2, 8, 13, 9), FUR)                             # fur trim
         c.mod([(x, 9) for x in range(3, 13, 2)] + [(x, 8) for x in range(2, 13, 2)], 0.88)
-        c.tint({(12, 10), (13, 10), (13, 11), (13, 12), (12, 11)})   # đuôi vải rủ bên tai
+        c.tint({(12, 10), (13, 10), (13, 11), (13, 12), (12, 11)})   # cloth tails hanging by the ears
         c.mod([(13, 11)], 0.82)
-        c.over(rect(7, 10, 8, 12), STEEL)                          # sống mũi
+        c.over(rect(7, 10, 8, 12), STEEL)                          # nasal
         for p in ((6, 3), (6, 4), (5, 5), (4, 6)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "highland":              # Highlander: mũ sắt tròn, băng kẻ sọc nhuộm màu, lông vũ dựng
+    elif style == "highland":              # Highlander: round iron helmet, striped dyed band, upright feather
         c.over(dome(2, 9, 9.0, 6.6, 5.8), STEEL)
         c.tint(rect(3, 8, 12, 9))
         c.over(rect(7, 9, 8, 10), STEEL)
         for p_ in ((6, 4), (5, 5), (5, 6)):
             c.px_o(p_, shade(STEEL, 1.4))
         c.tint(rect(10, 0, 11, 4) | {(12, 1), (12, 2)})
-    elif style == "bare":                  # Woad Raider: không mũ, chỉ có vòng cổ/băng da trán (icon băng trán)
+    elif style == "bare":                  # Woad Raider: no helmet, only a neck ring/leather headband (forehead band icon)
         c.over(rect(3, 6, 12, 8), LEATHER)
         c.tint(rect(3, 7, 12, 7))
         for x in (4, 7, 11):
             c.px_o((x, 6), BRONZE)
-    elif style == "celtic_helm":           # Elite Woad Raider: mũ vàng chóp tròn, lông xanh dựng, miếng che má
+    elif style == "celtic_helm":           # Elite Woad Raider: rounded gold helm, upright green feathers, cheek guards
         gold = (216, 176, 74, 255)
         c.over(dome(2, 9, 9.0, 6.4, 5.6), gold)
         c.over(rect(3, 8, 12, 8), shade(gold, 0.85))
@@ -526,14 +526,14 @@ def helmet_icon(style):
         for p_ in ((6, 4), (5, 5), (5, 6)):
             c.px_o(p_, shade(gold, 1.35))
         c.tint(rect(7, 0, 8, 3) | {(9, 1), (9, 2), (6, 1), (6, 2), (10, 3), (5, 3)})
-    elif style == "huskarl":               # Huskarl: mũ thép tròn có sống mũi, chùm lông nhuộm màu đội dựng trên đỉnh
+    elif style == "huskarl":               # Huskarl: round steel helm with nasal, team dyed plume on top
         c.over(dome(2, 8, 8.0, 6.2, 5.0), STEEL)
         c.over(rect(2, 9, 13, 10), shade(STEEL, 0.82))
         c.over(rect(7, 9, 8, 12), STEEL)
         c.over(rect(7, 2, 9, 3), BRONZE)
         c.tint(rect(7, 0, 9, 2) | {(9, 1), (10, 2), (6, 2)})
         c.mod([(x, 9) for x in range(3, 13)], 1.12)
-    elif style == "huskarl_elite":         # Elite Huskarl: mũ vảy mạ vàng hình chóp tròn, chùm lông nhuộm màu đội
+    elif style == "huskarl_elite":         # Elite Huskarl: gilded scale helm, rounded cone, team dyed plume
         gold = shade(BRONZE, 1.35)
         c.over(dome(1, 8, 8.2, 6.6, 6.4), gold)
         c.mod([(x, y) for x in range(2, 14) for y in range(2, 9) if (x + y) % 2 == 0], 0.86)
@@ -541,14 +541,14 @@ def helmet_icon(style):
         c.over(rect(7, 9, 8, 12), gold)
         c.over(rect(7, 0, 9, 2), BRONZE)
         c.tint(rect(9, 1, 11, 4) | {(11, 2), (12, 3), (10, 0)})
-    elif style == "huohu":                 # Huo Hu Gunner: mũ tròn vành hẹp nhuộm màu đội, núm nhỏ trên đỉnh
+    elif style == "huohu":                 # Huo Hu Gunner: narrow brimmed round hat dyed team colour, small knob on top
         c.tint(ellipse(7.5, 9.5, 7.0, 1.8))
         c.tint(dome(2, 8, 8.0, 6.4, 5.4))
         c.mod([(x, 10) for x in range(1, 15)], 0.78)
         c.mod([(x, 9) for x in range(4, 12)], 0.9)
         c.over(rect(7, 1, 9, 3), BRONZE)
         c.px_o((8, 1), shade(BRONZE, 1.3))
-    elif style == "chu_dome":              # Chu Ko Nu: mũ sắt tròn có vành đồng, chùm lông + khăn trùm màu đội rủ hai bên (khác hẳn mũ chóp)
+    elif style == "chu_dome":              # Chu Ko Nu: round iron helmet with bronze rim, plume + team colour cloth hanging both sides (very unlike a pointed cap)
         c.tint(rect(3, 9, 12, 12) - rect(5, 9, 10, 11))
         c.over(dome(2, 8, 8.2, 6.0, 5.6), STEEL)
         c.over(rect(2, 8, 13, 8), BRONZE)
@@ -557,7 +557,7 @@ def helmet_icon(style):
         c.mod([(9, 1), (10, 2)], 0.82)
         for p in ((6, 3), (5, 4), (5, 5)):
             c.px_o(p, shade(STEEL, 1.4))
-    elif style == "chu_dome_elite":        # Elite Chu Ko Nu: mũ đồng mạ vàng có sống thép, chùm lông cao, khăn trùm màu đội
+    elif style == "chu_dome_elite":        # Elite Chu Ko Nu: gilded bronze helm with steel ridge, tall plume, team colour cloth
         c.tint(rect(3, 9, 12, 12) - rect(5, 9, 10, 11))
         c.over(dome(1, 8, 8.2, 6.6, 6.0), GOLD)
         c.over(rect(7, 1, 8, 8), STEEL)
@@ -566,25 +566,25 @@ def helmet_icon(style):
         c.mod([(10, 2), (11, 3)], 0.82)
         for p in ((5, 3), (4, 4), (4, 5)):
             c.px_o(p, shade(GOLD, 1.25))
-    elif style == "fire_helm":             # Fire Lancer: mũ thép tròn có vành đồng, mào lửa cam, giáp cổ xích
+    elif style == "fire_helm":             # Fire Lancer: round steel helmet with bronze rim, orange flame crest, mail collar
         c.mail(rect(2, 9, 13, 12) - rect(5, 9, 10, 11))
         c.over(dome(2, 8, 8.2, 6.0, 5.6), STEEL)
         c.over(rect(2, 8, 13, 8), BRONZE)
         c.over({(8, 0), (7, 1), (8, 1), (9, 1), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (7, 3), (8, 3), (9, 3)}, ORANGE)
         c.mod([(8, 0), (8, 1)], 1.25)
-    elif style == "fire_helm_elite":       # Elite Fire Lancer: mũ mạ vàng, mào lửa cao hai tầng, giáp cổ xích
+    elif style == "fire_helm_elite":       # Elite Fire Lancer: gilded helm, tall two tier flame crest, mail collar
         c.mail(rect(2, 9, 13, 12) - rect(5, 9, 10, 11))
         c.over(dome(2, 8, 8.2, 6.2, 5.8), GOLD)
         c.over(rect(2, 8, 13, 8), shade(GOLD, 0.78))
         c.over({(8, 0), (7, 1), (8, 1), (9, 1), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (7, 3), (8, 3), (9, 3), (6, 4), (7, 4), (8, 4), (9, 4)}, ORANGE)
         c.px_o((8, 0), hexc("f2c14a")); c.px_o((8, 1), hexc("f2c14a"))
-    elif style == "bomber_hood":           # Smoke Bomber: mũ trùm vải màu đội + khăn che mặt đen + kính bảo hộ
+    elif style == "bomber_hood":           # Smoke Bomber: team colour cloth hood + black face mask + goggles
         c.tint(dome(2, 9, 8.4, 6.8, 6.2) | rect(2, 9, 13, 12))
         c.over(rect(3, 9, 12, 12), DARK)
         c.over(rect(3, 6, 6, 8) | rect(9, 6, 12, 8), BRONZE)
         c.px_o((4, 7), GLASS); c.px_o((5, 7), GLASS); c.px_o((10, 7), GLASS); c.px_o((11, 7), GLASS)
         c.mod([(4, 10), (7, 10), (10, 10)], 1.25)
-    elif style == "saiones":               # Royal Saiones: mũ spangenhelm thép có dải đồng chéo + dải vải màu, sống mũi, giáp cổ xích
+    elif style == "saiones":               # Royal Saiones: steel spangenhelm with crossed bronze bands + coloured cloth band, nasal, mail collar
         c.mail(rect(2, 9, 13, 13) - rect(5, 9, 10, 12))
         c.over(dome(1, 8, 8.4, 7.0, 6.0), STEEL)
         c.over(rect(7, 1, 8, 9), BRONZE)
@@ -592,20 +592,20 @@ def helmet_icon(style):
         c.tint(rect(2, 7, 13, 8))
         c.over(rect(7, 9, 8, 12), STEEL)
         c.mod([(x, 7) for x in range(3, 13, 2)], 0.82)
-    elif style == "slouch":                # Rocket Soldier: mũ rộng vành bằng vải, dải da, lông vũ
+    elif style == "slouch":                # Rocket Soldier: wide brimmed cloth hat, leather band, feather
         c.tint(ellipse(7.5, 9.0, 7.5, 2.4))
         c.tint(dome(2, 8, 8.5, 6.2, 4.8))
         c.mod([(x, 10) for x in range(1, 15)], 0.78)
-        c.over(rect(4, 8, 11, 8), LEATHER)                         # dải da quanh mũ
+        c.over(rect(4, 8, 11, 8), LEATHER)                         # leather band around the hat
         for x in (5, 8, 10):
             c.px_o((x, 8), BRONZE)
-        c.mod([(7, y) for y in range(3, 7)], 0.88)                 # nếp lõm giữa chóp mũ
+        c.mod([(7, y) for y in range(3, 7)], 0.88)                 # dent in the middle of the crown
         for p, col in (((11, 2), WHITE), ((12, 3), WHITE), ((12, 4), RED), ((11, 5), RED), ((13, 2), WHITE)):
             c.px_o(p, col)
     return c.render()
 
 
-# ----------------------------------------------------------------- áo
+# ----------------------------------------------------------------- torso
 def chest_icon(s):
     c = Canvas()
     body = rect(4, 3, 11, 14) - {(6, 3), (7, 3), (8, 3), (9, 3), (7, 4), (8, 4)}
@@ -615,7 +615,7 @@ def chest_icon(s):
     kind = s["body"]
     if kind == "tint":
         c.tint(body)
-        c.mod([(6, y) for y in range(6, 10)] + [(9, y) for y in range(6, 10)], 0.86)   # nếp vải
+        c.mod([(6, y) for y in range(6, 10)] + [(9, y) for y in range(6, 10)], 0.86)   # cloth folds
     elif kind == "cream":
         c.over(body, CREAM)
     elif kind == "mail":
@@ -627,12 +627,12 @@ def chest_icon(s):
         if s.get("collar_tint"):
             for p in ((6, 3), (9, 3), (7, 4), (8, 4)):
                 c.px_t(p)
-    if s.get("quilt"):                              # đường chần gambeson
+    if s.get("quilt"):                              # gambeson quilting
         c.mod([(x, y) for (x, y) in body if y in (5, 8)], 0.86)
         c.mod([(x, y) for (x, y) in body if x in (6, 9) and 5 <= y <= 9], 0.9)
     if s.get("skirt_mail"):
         c.mail(rect(4, 12, 11, 14))
-    if s.get("tassets"):                            # váy giáp thép (các lá giáp xếp tầng)
+    if s.get("tassets"):                            # steel fauld (tiered plates)
         for i, y in enumerate((12, 13, 14)):
             c.over(rect(4, y, 11, y), shade(STEEL, 1.12 - 0.12 * i))
         c.px_o((7, 13), BRONZE); c.px_o((8, 13), BRONZE)
@@ -646,14 +646,14 @@ def chest_icon(s):
         c.mod([(x, y) for x in (1, 2, 3, 12, 13, 14) for y in (6, 9)], 0.86)
     elif mode == "mail":
         c.mail(long_[0]); c.mail(long_[1])
-    if s.get("sash"):                               # khăn choàng vắt chéo (màu người chơi)
+    if s.get("sash"):                               # sash across the chest (player colour)
         for i in range(1, 11):
             dx = round(i * 0.5)
             c.px_t((5 + dx, 3 + i)); c.px_t((6 + dx, 3 + i))
-    if s.get("ornate"):                             # hoa vàng thêu (Elite Chu Ko Nu)
+    if s.get("ornate"):                             # embroidered gold flowers (Elite Chu Ko Nu)
         for p in ((6, 6), (9, 6), (6, 9), (9, 9), (7, 7), (8, 8)):
             c.px_o(p, GOLD)
-    if s.get("flame"):                              # viền / khăn chéo cam lửa (Fire Lancer)
+    if s.get("flame"):                              # fiery orange trim / sash (Fire Lancer)
         for x in range(4, 12):
             c.px_o((x, 14), ORANGE)
         for i in range(1, 11):
@@ -666,18 +666,18 @@ def chest_icon(s):
                 c.px_o((x, cuff_y), TRIM)
         for x in range(4, 12):
             c.px_o((x, 14), TRIM)
-        c.mod([(x, 14) for x in range(5, 12, 2)], 0.8)   # đường may
+        c.mod([(x, 14) for x in range(5, 12, 2)], 0.8)   # seams
     if s.get("kaftan_edge"):
         for i in range(10):
             c.px_o((6 + round(i * 0.4), 4 + i), TRIM)
-    if s.get("frogging"):                           # dây tết vàng cài ngang ngực (áo Hussar)
+    if s.get("frogging"):                           # gold braided cords across the chest (Hussar tunic)
         for y in (5, 7, 9):
             for x in (5, 6, 9, 10):
                 c.px_o((x, y), BRONZE if (x + y) % 2 else shade(BRONZE, 0.8))
             c.px_o((7, y), shade(BRONZE, 1.2)); c.px_o((8, y), shade(BRONZE, 0.9))
     if s.get("emblem") == "cross":
         c.over(rect(7, 5, 8, 9) | rect(5, 6, 10, 7), TRIM)
-    if s.get("emblem") in ("lion", "lion_gold"):          # sư tử đứng trên áo choàng (Longbowman)
+    if s.get("emblem") in ("lion", "lion_gold"):          # rampant lion on the surcoat (Longbowman)
         col = (232, 190, 70, 255) if s["emblem"] == "lion_gold" else WHITE
         for dx, dy in LION:
             c.px_o((6 + dx, 4 + dy), col)
@@ -710,24 +710,24 @@ def chest_icon(s):
         c.over({(5, 3), (6, 3), (9, 3), (10, 3), (5, 4), (6, 4), (9, 4), (10, 4), (6, 5), (9, 5)}, STEEL)
     if s.get("mail_collar"):
         c.mail({(5, 3), (6, 3), (9, 3), (10, 3), (5, 4), (6, 4), (9, 4), (10, 4), (6, 5), (7, 5), (8, 5), (9, 5)})
-    if s.get("fur_collar"):                         # cổ áo lông thú
+    if s.get("fur_collar"):                         # fur collar
         c.over({(4, 3), (5, 3), (6, 3), (9, 3), (10, 3), (11, 3), (5, 4), (6, 4), (9, 4), (10, 4), (6, 5), (7, 5),
                 (8, 5), (9, 5)}, FUR)
         c.mod([(5, 3), (10, 3), (6, 4), (9, 4), (7, 5)], 0.86)
-    if s.get("cuirass"):                            # giáp ngực thép + dải màu giữa
+    if s.get("cuirass"):                            # steel breastplate + colour stripe in the middle
         c.over(rect(5, 5, 10, 9) - {(5, 5), (10, 5)}, STEEL)
         if s.get("stripe"):
             c.tint(rect(7, 5, 8, 9))
         for p in ((5, 6), (10, 6), (5, 8), (10, 8)):
             c.px_o(p, BRONZE)
-    if s.get("gold_trim"):                          # viền vàng: đáy giáp ngực, gấu áo, mép vai
+    if s.get("gold_trim"):                          # gold trim: breastplate bottom, hem, shoulder edges
         for x in range(5, 11):
             c.px_o((x, 9), shade(BRONZE, 1.1))
         for x in range(4, 12):
             c.px_o((x, 14), shade(BRONZE, 1.15 if x % 2 == 0 else 0.9))
         for p in ((1, 6), (2, 6), (13, 6), (14, 6)):
             c.px_o(p, BRONZE)
-    lam = s.get("lamellar")                         # giáp vảy
+    lam = s.get("lamellar")                         # scale armour
     if lam:
         base = STEEL if lam == "steel" else shade(BRONZE, 1.35) if lam == "gold" else LEATHER_LT
         for y in range(5, 10):
@@ -750,7 +750,7 @@ def chest_icon(s):
     return c.render()
 
 
-# ----------------------------------------------------------------- quần
+# ----------------------------------------------------------------- trousers
 def legs_icon(s):
     c = Canvas()
     shorts = s.get("shorts")
@@ -804,7 +804,7 @@ def legs_icon(s):
     return c.render()
 
 
-# ----------------------------------------------------------------- ủng
+# ----------------------------------------------------------------- boots
 def boots_icon(s):
     c = Canvas()
     top = 10 - (s["h"] + 2)
@@ -823,7 +823,7 @@ def boots_icon(s):
     return c.render()
 
 
-# ----------------------------------------------------------------- vũ khí
+# ----------------------------------------------------------------- weapons
 def outline_img(img):
     src = img.copy()
     for y in range(img.height):
@@ -893,9 +893,9 @@ def erode(mask):
 
 
 def shield_icon(kind):
-    """Khiên: viền (kim loại/gỗ/da) giữ nguyên màu, mặt khiên là lớp nhuộm."""
+    """Shield: rim (metal/wood/leather) keeps its colour, the face is the dye layer."""
     c = Canvas()
-    if kind == "highland_round":               # Highlander: khiên tròn gỗ sẫm, vành da, núm giữa nhuộm màu
+    if kind == "highland_round":               # Highlander: dark wood round shield, leather rim, dyed central boss
         outer = ellipse(7.5, 7.5, 6.9, 6.9)
         inner = erode(outer)
         rim = outer - inner
@@ -908,18 +908,18 @@ def shield_icon(kind):
             if p_ in rim:
                 c.px_o(p_, BRONZE)
         return c.render()
-    if kind == "woad":                         # Woad Raider: khiên gỗ cao bo tròn, thập tự nhuộm màu + núm đồng
+    if kind == "woad":                         # Woad Raider: tall rounded wooden shield, dyed cross + bronze boss
         mask = rect(3, 1, 12, 14) | rect(4, 0, 11, 15)
         inner = erode(mask)
         rim = mask - inner
         c.over(rim, LEATHER)
         c.over(inner, WOOD)
-        c.mod([(x, y) for (x, y) in inner if x in (6, 9)], 0.84)         # đường ghép ván
+        c.mod([(x, y) for (x, y) in inner if x in (6, 9)], 0.84)         # plank joints
         c.tint((rect(7, 2, 8, 13) | rect(4, 6, 11, 7)) & inner)
         c.over(rect(7, 6, 8, 7), BRONZE)
         c.px_o((7, 6), shade(BRONZE, 1.5))
         return c.render()
-    if kind in ("huskarl", "huskarl_elite"):   # Huskarl: khiên tròn trắng chia nan xanh (màu đội) xen kẽ, viền đồng / vàng, núm thép
+    if kind in ("huskarl", "huskarl_elite"):   # Huskarl: white round shield with alternating green (team) spokes, bronze / gold rim, steel boss
         outer = ellipse(7.5, 7.5, 6.9, 6.9)
         inner = erode(outer)
         rim = outer - inner
@@ -931,14 +931,14 @@ def shield_icon(kind):
         c.over(ellipse(7.5, 7.5, 1.8, 1.8) & inner, STEEL)
         c.px_o((7, 7), shade(STEEL, 1.4))
         return c.render()
-    if kind == "woad_elite":                   # Elite: khiên tròn xám đá, tâm nhuộm màu, xoắn ốc vàng
+    if kind == "woad_elite":                   # Elite: stone grey round shield, dyed centre, gold spirals
         outer = ellipse(7.5, 7.5, 6.9, 6.9)
         inner = erode(outer)
         rim = outer - inner
         c.over(rim, STEEL)
         c.over(inner, shade(STEEL, 0.9))
         c.tint(ellipse(7.5, 7.5, 3.6, 3.6) & inner)
-        for (cx, cy) in ((4, 4), (11, 4), (4, 11), (11, 11)):            # bốn xoắn ốc vàng nhỏ
+        for (cx, cy) in ((4, 4), (11, 4), (4, 11), (11, 11)):            # four small gold spirals
             c.over({(cx, cy), (cx + 1, cy), (cx + 1, cy + 1), (cx, cy + 1)} & inner, TRIM)
             c.px_o((cx, cy), shade(BRONZE, 0.7))
         c.over(rect(7, 7, 8, 8), BRONZE)
@@ -953,15 +953,15 @@ def shield_icon(kind):
                     "targe_heavy": STEEL}[kind])
         c.tint(inner)
         if kind == "round":
-            c.mod([(x, y) for (x, y) in inner if x in (5, 10)], 0.86)      # đường ghép ván
-        if kind in ("targe", "targe_heavy"):                                   # vòng đồng tâm
+            c.mod([(x, y) for (x, y) in inner if x in (5, 10)], 0.86)      # plank joints
+        if kind in ("targe", "targe_heavy"):                                   # concentric rings
             c.mod([(x, y) for (x, y) in inner if 9 <= (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 15], 0.84)
         if kind == "elite":
             star = rect(7, 4, 8, 11) | rect(4, 7, 11, 8) | {(5, 5), (10, 5), (5, 10), (10, 10)}
             c.over(star & inner, TRIM)
         c.over(rect(7, 7, 8, 8), BRONZE if kind in ("elite", "targe_heavy") else STEEL)
         c.px_o((7, 7), shade(STEEL, 1.4))
-        if kind == "targe_heavy":                                              # chóp nhọn giữa khiên + đinh tán
+        if kind == "targe_heavy":                                              # pointed central boss + rivets
             c.over(rect(6, 6, 9, 9) - {(6, 6), (9, 9), (6, 9), (9, 6)}, BRONZE)
             c.px_o((7, 7), shade(BRONZE, 1.6))
             for p in ((7, 3), (8, 3), (3, 7), (12, 8), (7, 12), (8, 12), (4, 4), (11, 4), (4, 11), (11, 11)):
@@ -984,7 +984,7 @@ def shield_icon(kind):
         elif kind == "heater_bar":
             c.over(rect(3, 5, 12, 7) & inner, TRIM)
             c.mod([(x, 7) for x in range(3, 13)], 0.8)
-        elif kind == "heater_gold":                                            # Paladin: thập tự vàng + ngọc
+        elif kind == "heater_gold":                                            # Paladin: gold cross + gem
             c.over((rect(7, 2, 8, 12) | rect(4, 5, 11, 6)) & inner, TRIM)
             c.over(rect(7, 5, 8, 6), BRONZE)
             c.px_o((7, 5), shade(RED, 1.1)); c.px_o((8, 6), shade(RED, 0.8))
@@ -999,12 +999,12 @@ def shield_icon(kind):
     return c.render()
 
 
-# ---------------------------------------------------------------- VŨ KHÍ
-# Toàn bộ sprite vũ khí nằm trong weapon_art.py (ramp 5-6 tông, viền chọn lọc, chi tiết chuôi/đầu giáo...)
+# ---------------------------------------------------------------- WEAPONS
+# All weapon sprites are in weapon_art.py (5-6 tone ramps, selective outlines, hilt/spearhead details...)
 from weapon_art import BUILDERS as WEAPONS, make_bow, make_crossbow
 
 
-# =================================================================== GIÁP 64x32
+# =================================================================== ARMOUR 64x32
 HEAD_T = (8, 0, 16, 8)
 HEAD_R, HEAD_F, HEAD_L, HEAD_B = (0, 8, 8, 16), (8, 8, 16, 16), (16, 8, 24, 16), (24, 8, 32, 16)
 HEAD_SIDES = [HEAD_R, HEAD_F, HEAD_L, HEAD_B]
@@ -1026,7 +1026,7 @@ class Armor:
     def __init__(self, seed):
         self.rng = random.Random(seed)
         self.im = {(l, t): Image.new("RGBA", (64, 32), (0, 0, 0, 0)) for l in (1, 2) for t in (True, False)}
-        self.mailpx = {1: set(), 2: set()}      # ô giáp xích: tools/hd.py vẽ lại thành vòng xích ở bản HD
+        self.mailpx = {1: set(), 2: set()}      # chainmail cells: tools/hd.py redraws them as rings in HD
 
     def _px(self, kind, base, x, y, box):
         x0, y0, x1, y1 = box
@@ -1035,9 +1035,9 @@ class Armor:
         v = (y - y0) / max(1, h - 1)
         f = 1.0
         if h > 2:
-            f *= 1.05 - 0.15 * v          # sáng ở trên, tối dần xuống dưới
+            f *= 1.05 - 0.15 * v          # light on top, darkening downward
         if w > 2:
-            f *= 1.03 - 0.07 * u          # sáng bên trái, tối bên phải
+            f *= 1.03 - 0.07 * u          # light on the left, dark on the right
         r = self.rng
         if kind == "cloth":
             f *= 1.0 + (0.025 if (x + y) % 2 == 0 else -0.025) + r.uniform(-0.02, 0.02)
@@ -1075,7 +1075,7 @@ class Armor:
                 self.mailpx[layer].add((x, y))
 
     def mod(self, layer, box, f, step=1):
-        """Nhân độ sáng cho các pixel có sẵn trong box (nếp gấp, đường may, mòn)."""
+        """Multiply brightness of existing pixels in a box (folds, seams, wear)."""
         x0, y0, x1, y1 = box
         for y in range(y0, y1):
             for x in range(x0, x1):
@@ -1114,19 +1114,19 @@ def armor_helmet(A, style):
         A.mail(1, (8, 14, 10, 16)); A.mail(1, (14, 14, 16, 16))
         for x in (9, 14, 1, 6, 17, 22, 25, 30):
             A.rivet(1, x, 13)
-        A.mod(1, (11, 8, 13, 13), 1.15)          # sống nón sáng hơn
+        A.mod(1, (11, 8, 13, 13), 1.15)          # cone ridge lighter
     elif style == "bascinet":
         A.fill(1, HEAD_T, STEEL, False)
-        for x in (11, 12):                       # mào vải ở đỉnh mũ
+        for x in (11, 12):                       # cloth crest on top
             A.fill(1, (x, 0, x + 1, 8), CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 5), STEEL, False)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 5, 8))
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (10, 13, 14, 16), shade(STEEL, 1.06), False)       # mặt nạ
+        A.fill(1, (10, 13, 14, 16), shade(STEEL, 1.06), False)       # visor
         for x in range(10, 14):
-            A.px(1, x, 12, SLIT)                  # khe nhìn
+            A.px(1, x, 12, SLIT)                  # eye slit
         A.px(1, 11, 14, SLIT); A.px(1, 12, 14, SLIT)
         A.px(1, 11, 15, SLIT); A.px(1, 12, 15, SLIT)
         for x in (9, 14, 1, 6, 17, 22):
@@ -1137,12 +1137,12 @@ def armor_helmet(A, style):
         for f in S:
             A.fill(1, fr(f, 0, 3), STEEL, False)
             A.fill(1, fr(f, 3, 4), CLOTH, True)
-            A.fill(1, fr(f, 4, 5), shade(STEEL, 1.12), False)        # vành mũ
-            A.fill(1, fr(f, 5, 6), shade(STEEL, 0.6), False)         # bóng dưới vành
-        A.fill(1, fr(HEAD_B, 6, 8), CLOTH, True)                     # khăn che gáy
+            A.fill(1, fr(f, 4, 5), shade(STEEL, 1.12), False)        # brim
+            A.fill(1, fr(f, 5, 6), shade(STEEL, 0.6), False)         # shadow under the brim
+        A.fill(1, fr(HEAD_B, 6, 8), CLOTH, True)                     # neck curtain
         for f in (HEAD_R, HEAD_L):
             A.fill(1, (f[0] + 6, 14, f[0] + 8, 16), LEATHER, False) if f == HEAD_R else \
-                A.fill(1, (f[0], 14, f[0] + 2, 16), LEATHER, False)  # dây quai cằm
+                A.fill(1, (f[0], 14, f[0] + 2, 16), LEATHER, False)  # chin strap
         for x in (9, 12, 14, 1, 6, 17, 22):
             A.rivet(1, x, 11)
     elif style in ("hood_cap", "hood"):
@@ -1166,12 +1166,12 @@ def armor_helmet(A, style):
             for f in (HEAD_R, HEAD_L, HEAD_B):
                 A.mail(1, fr(f, 4, 8))
             A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-            A.fill(1, (11, 13, 13, 16), STEEL, False)                # sống mũi
+            A.fill(1, (11, 13, 13, 16), STEEL, False)                # nasal
         for f in S:
             A.fill(1, fr(f, 0, 3), STEEL, False)
-            A.fill(1, fr(f, 3, 4), CLOTH, True)                      # dải vải màu
+            A.fill(1, fr(f, 3, 4), CLOTH, True)                      # coloured cloth band
             if style == "robin":
-                A.fill(1, fr(f, 4, 5), shade(STEEL, 0.9), False)     # vành nhỏ
+                A.fill(1, fr(f, 4, 5), shade(STEEL, 0.9), False)     # small brim
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
     elif style in ("frank", "frank_elite"):
         elite = style == "frank_elite"
@@ -1180,15 +1180,15 @@ def armor_helmet(A, style):
         for f in S:
             A.fill(1, fr(f, 0, 3), g if elite else STEEL, False)
             A.fill(1, fr(f, 3, 4), shade(g, 0.85) if elite else g, False)
-        A.fill(1, (11, 13, 13, 16), g if elite else STEEL, False)        # sống mũi
+        A.fill(1, (11, 13, 13, 16), g if elite else STEEL, False)        # nasal
         if elite:
             for f in (HEAD_R, HEAD_L, HEAD_B):
                 A.mail(1, fr(f, 4, 8))
             A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-            A.fill(1, (11, 0, 13, 8), CLOTH, True)                         # chùm lông
+            A.fill(1, (11, 0, 13, 8), CLOTH, True)                         # plume
         else:
             for f in (HEAD_R, HEAD_L, HEAD_B):
-                A.fill(1, fr(f, 5, 8), CLOTH, True)                        # khăn che gáy
+                A.fill(1, fr(f, 5, 8), CLOTH, True)                        # neck curtain
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
     elif style in ("cata", "cata_elite"):
         A.fill(1, HEAD_T, STEEL, False)
@@ -1197,9 +1197,9 @@ def armor_helmet(A, style):
             A.fill(1, fr(f, 3, 4), (216, 176, 74, 255), False)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 4, 8))
-        A.mail(1, fr(HEAD_F, 4, 8))                                    # mạng che mặt
+        A.mail(1, fr(HEAD_F, 4, 8))                                    # face veil
         A.fill(1, (11, 13, 13, 16), STEEL, False)
-        A.fill(1, (11, 0, 13, 8), CLOTH, True)                         # chùm lông
+        A.fill(1, (11, 0, 13, 8), CLOTH, True)                         # plume
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
     elif style in ("mangudai", "mangudai_elite"):
         g = (216, 176, 74, 255)
@@ -1212,14 +1212,14 @@ def armor_helmet(A, style):
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 5, 8))
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (11, 0, 13, 8) if not elite else (11, 3, 13, 5), CLOTH, True)    # chùm lông / nhọn xanh
+        A.fill(1, (11, 0, 13, 8) if not elite else (11, 3, 13, 5), CLOTH, True)    # green plume / spike
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
     elif style == "light_cav":
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 3), STEEL, False)
             A.fill(1, fr(f, 3, 4), shade(STEEL, 0.9), False)
-        A.fill(1, fr(HEAD_F, 5, 8), CLOTH, True)                      # khăn che mặt
+        A.fill(1, fr(HEAD_F, 5, 8), CLOTH, True)                      # face cloth
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.fill(1, fr(f, 5, 8), CLOTH, True)
         A.mod(1, (10, 12, 14, 13), 0.82)
@@ -1254,7 +1254,7 @@ def armor_helmet(A, style):
             A.fill(1, fr(f, 0, 4), CLOTH, True)
             A.fill(1, fr(f, 4, 5), STEEL, False)
         A.fill(1, fr(HEAD_B, 5, 8), CLOTH, True)
-        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # sống mũi
+        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # nasal
         A.mod(1, (8, 8, 32, 12), 0.9, 3)
     elif style == "conical":
         A.fill(1, HEAD_T, CLOTH, True)
@@ -1276,14 +1276,14 @@ def armor_helmet(A, style):
             A.rivet(1, x, 12)
     elif style == "greathelm":
         A.fill(1, HEAD_T, STEEL, False)
-        for x in (11, 12):                                           # mào lông màu người chơi
+        for x in (11, 12):                                           # player colour crest
             A.fill(1, (x, 0, x + 1, 8), CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 8), STEEL, False)
         for x in range(9, 15):
-            A.px(1, x, 11, SLIT)                                     # khe nhìn
+            A.px(1, x, 11, SLIT)                                     # eye slit
         for (x, y) in ((11, 13), (12, 13), (10, 14), (13, 14), (11, 15), (12, 15)):
-            A.px(1, x, y, SLIT)                                      # lỗ thở
+            A.px(1, x, y, SLIT)                                      # breathing holes
         for x in (9, 14, 1, 6, 17, 22, 25, 30):
             A.rivet(1, x, 9)
         A.mod(1, (0, 14, 32, 16), 0.85)
@@ -1305,57 +1305,57 @@ def armor_helmet(A, style):
             A.fill(1, fr(f, 4, 5), LEATHER, False)
         for f in (HEAD_R, HEAD_L):
             A.mail(1, fr(f, 5, 8))
-        A.fill(1, fr(HEAD_B, 5, 8), CLOTH, True)                     # đuôi lông ngựa sau gáy
+        A.fill(1, fr(HEAD_B, 5, 8), CLOTH, True)                     # horsehair tail behind
         A.mod(1, (24, 13, 32, 16), 0.88, 2)
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # sống mũi
+        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # nasal
     elif style == "sallet":
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 5), STEEL, False)
-            A.fill(1, fr(f, 5, 6), CLOTH, True)                      # dải vải quanh mũ
+            A.fill(1, fr(f, 5, 6), CLOTH, True)                      # cloth band around the helmet
             A.mod(1, fr(f, 5, 6), 0.86, 2)
         for f in (HEAD_R, HEAD_L):
             A.mail(1, fr(f, 6, 8))
-        A.fill(1, fr(HEAD_B, 6, 8), shade(STEEL, 0.9), False)         # đuôi sallet loe ra sau gáy
-        A.fill(1, fr(HEAD_F, 6, 8), shade(STEEL, 0.95), False)        # bevor che cằm
+        A.fill(1, fr(HEAD_B, 6, 8), shade(STEEL, 0.9), False)         # sallet tail flaring behind
+        A.fill(1, fr(HEAD_F, 6, 8), shade(STEEL, 0.95), False)        # bevor covering the chin
         A.mail(1, (8, 14, 10, 16)); A.mail(1, (14, 14, 16, 16))
         for x in range(9, 15):
-            A.px(1, x, 11, SLIT)                                     # khe nhìn
+            A.px(1, x, 11, SLIT)                                     # eye slit
         A.px(1, 11, 14, SLIT); A.px(1, 12, 14, SLIT)
-        for x in (12, 13):                                           # lông vũ ở đỉnh
+        for x in (12, 13):                                           # feather on top
             A.fill(1, (x, 0, x + 1, 5), CLOTH, True)
         for x in (9, 14, 1, 6, 17, 22):
             A.rivet(1, x, 9)
         A.mod(1, (8, 8, 16, 9), 1.12)
     elif style == "champion_helm":
         A.fill(1, HEAD_T, STEEL, False)
-        for x in (11, 12):                                           # chùm lông dọc đỉnh
+        for x in (11, 12):                                           # plume along the top
             A.fill(1, (x, 0, x + 1, 8), CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 8), STEEL, False)
-            A.fill(1, fr(f, 7, 8), BRONZE, False)                    # viền vàng cổ mũ
+            A.fill(1, fr(f, 7, 8), BRONZE, False)                    # gold collar trim
             A.mod(1, fr(f, 7, 8), 0.85, 2)
-        for x in (27, 28):                                           # lông rủ sau gáy
+        for x in (27, 28):                                           # hair hanging behind
             A.fill(1, (x, 8, x + 1, 16), CLOTH, True)
         A.mod(1, (27, 10, 29, 11), 0.84); A.mod(1, (27, 13, 29, 14), 0.84)
         for x in range(9, 15):
-            A.px(1, x, 11, SLIT)                                     # khe nhìn
+            A.px(1, x, 11, SLIT)                                     # eye slit
         for (x, y) in ((11, 13), (12, 13), (10, 14), (13, 14), (11, 15), (12, 15)):
             A.px(1, x, y, SLIT)
-        A.fill(1, (11, 8, 13, 15), shade(STEEL, 1.12), False)        # sống mũ
+        A.fill(1, (11, 8, 13, 15), shade(STEEL, 1.12), False)        # hat ridge
         for x in range(9, 15):
-            A.px(1, x, 8, BRONZE)                                    # viền vàng trán
+            A.px(1, x, 8, BRONZE)                                    # gold brow trim
         for x in (9, 14, 1, 6, 17, 22):
             A.rivet(1, x, 9)
     elif style == "morion":
         A.fill(1, HEAD_T, STEEL, False)
-        A.fill(1, (11, 0, 13, 8), shade(STEEL, 1.18), False)         # mào thép dọc đỉnh
+        A.fill(1, (11, 0, 13, 8), shade(STEEL, 1.18), False)         # steel comb along the top
         for f in S:
             A.fill(1, fr(f, 0, 4), STEEL, False)
-            A.fill(1, fr(f, 4, 5), CLOTH, True)                      # dải vải
-            A.fill(1, fr(f, 5, 6), shade(STEEL, 1.12), False)        # vành
-            A.fill(1, fr(f, 6, 7), shade(STEEL, 0.6), False)         # bóng dưới vành
+            A.fill(1, fr(f, 4, 5), CLOTH, True)                      # cloth band
+            A.fill(1, fr(f, 5, 6), shade(STEEL, 1.12), False)        # brim
+            A.fill(1, fr(f, 6, 7), shade(STEEL, 0.6), False)         # shadow under the brim
         for f in (HEAD_F, HEAD_B):
             A.fill(1, (f[0] + 3, f[1], f[0] + 5, f[1] + 4), shade(STEEL, 1.18), False)
         for f in (HEAD_R, HEAD_L):
@@ -1365,18 +1365,18 @@ def armor_helmet(A, style):
             A.rivet(1, x, 12)
     elif style == "paladin_helm":
         A.fill(1, HEAD_T, STEEL, False)
-        for x in (11, 12):                                           # chùm lông dọc đỉnh
+        for x in (11, 12):                                           # plume along the top
             A.fill(1, (x, 0, x + 1, 8), CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 8), STEEL, False)
-            A.fill(1, fr(f, 7, 8), BRONZE, False)                    # viền vàng cổ mũ
+            A.fill(1, fr(f, 7, 8), BRONZE, False)                    # gold collar trim
             A.mod(1, fr(f, 7, 8), 0.85, 2)
         for x in range(9, 15):
-            A.px(1, x, 11, SLIT)                                     # khe nhìn
+            A.px(1, x, 11, SLIT)                                     # eye slit
         for y in range(12, 16):
-            A.px(1, 11, y, BRONZE); A.px(1, 12, y, shade(BRONZE, 0.85))   # thập tự vàng dọc
+            A.px(1, 11, y, BRONZE); A.px(1, 12, y, shade(BRONZE, 0.85))   # vertical gold cross
         for x in range(9, 15):
-            A.px(1, x, 13, BRONZE if x in (11, 12) else shade(BRONZE, 0.9))   # thập tự vàng ngang
+            A.px(1, x, 13, BRONZE if x in (11, 12) else shade(BRONZE, 0.9))   # horizontal gold cross
         for x in (9, 14, 1, 6, 17, 22):
             A.rivet(1, x, 9)
     elif style == "shako":
@@ -1384,38 +1384,38 @@ def armor_helmet(A, style):
         for f in S:
             A.fill(1, fr(f, 0, 6), CLOTH, True)
             A.mod(1, fr(f, 0, 6), 0.92, 2)
-            A.fill(1, fr(f, 3, 4), BRONZE, False)                    # dải tết vàng
+            A.fill(1, fr(f, 3, 4), BRONZE, False)                    # gold braid
             A.mod(1, fr(f, 3, 4), 0.85, 2)
-        A.fill(1, fr(HEAD_F, 6, 7), LEATHER, False)                  # lưỡi trai
-        A.fill(1, (11, 14, 13, 15), LEATHER_DK, False)               # quai mũ dưới cằm
+        A.fill(1, fr(HEAD_F, 6, 7), LEATHER, False)                  # visor
+        A.fill(1, (11, 14, 13, 15), LEATHER_DK, False)               # chin strap
         for x, y, col in ((11, 0, WHITE), (12, 0, RED), (11, 1, RED), (12, 1, WHITE)):
-            A.px(1, x, y, col)                                       # lông vũ trên đỉnh
+            A.px(1, x, y, col)                                       # feathers on top
         A.rivet(1, 11, 11); A.rivet(1, 12, 11)
     elif style == "saracen_helm":
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 3), STEEL, False)
-            A.fill(1, fr(f, 3, 5), CLOTH, True)                      # khăn quấn
+            A.fill(1, fr(f, 3, 5), CLOTH, True)                      # wrap
             A.mod(1, fr(f, 3, 5), 0.84, 2)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 5, 8))
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # sống mũi
+        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # nasal
         for x in (11, 12):
-            A.fill(1, (x, 0, x + 1, 2), shade(STEEL, 1.3), False)    # gai trên đỉnh
+            A.fill(1, (x, 0, x + 1, 2), shade(STEEL, 1.3), False)    # spike on top
         for x in (9, 14, 1, 6, 17, 22):
             A.rivet(1, x, 10)
     elif style == "horsehair_helm":
         A.fill(1, HEAD_T, STEEL, False)
         for x in (11, 12):
-            A.fill(1, (x, 0, x + 1, 8), CLOTH, True)                 # lông ngựa dọc đỉnh
+            A.fill(1, (x, 0, x + 1, 8), CLOTH, True)                 # horsehair along the top
         for f in S:
             A.fill(1, fr(f, 0, 4), STEEL, False)
             A.fill(1, fr(f, 4, 6), FUR, False)
             A.mod(1, fr(f, 4, 6), 0.9, 2)
         for f in (HEAD_R, HEAD_L):
             A.mail(1, fr(f, 6, 8))
-        for x in (27, 28):                                           # lông ngựa rủ dài sau gáy
+        for x in (27, 28):                                           # long horsehair hanging behind
             A.fill(1, (x, 8, x + 1, 16), CLOTH, True)
         A.mod(1, (27, 10, 29, 11), 0.84); A.mod(1, (27, 13, 29, 14), 0.84)
         A.mail(1, (8, 14, 10, 16)); A.mail(1, (14, 14, 16, 16))
@@ -1423,18 +1423,18 @@ def armor_helmet(A, style):
     elif style == "barbute":
         A.fill(1, HEAD_T, STEEL, False)
         for x in (11, 12):
-            A.fill(1, (x, 0, x + 1, 3), CLOTH, True)                 # chỏm vải trên đỉnh
+            A.fill(1, (x, 0, x + 1, 3), CLOTH, True)                 # cloth knob on top
         for f in S:
             A.fill(1, fr(f, 0, 8), STEEL, False)
-            A.fill(1, fr(f, 2, 3), CLOTH, True)                      # dải vải quanh trán
+            A.fill(1, fr(f, 2, 3), CLOTH, True)                      # cloth band around the forehead
             A.mod(1, fr(f, 2, 3), 0.86, 2)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 6, 8))
         for x in (9, 10, 11, 12, 13, 14):
-            A.px(1, x, 11, SLIT)                                     # nhánh ngang chữ T
+            A.px(1, x, 11, SLIT)                                     # T's horizontal arm
         A.px(1, 11, 11, shade(STEEL, 1.1)); A.px(1, 12, 11, shade(STEEL, 1.1))
         for y in (12, 13, 14, 15):
-            A.px(1, 11, y, SLIT)                                     # nhánh dọc chữ T (mảnh)
+            A.px(1, 11, y, SLIT)                                     # T's vertical arm (thin)
         for x in (9, 14, 1, 6, 17, 22):
             A.rivet(1, x, 9)
         A.mod(1, (8, 8, 16, 9), 1.12)
@@ -1442,16 +1442,16 @@ def armor_helmet(A, style):
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 4), STEEL, False)
-            A.fill(1, fr(f, 4, 6), FUR, False)                       # viền lông
+            A.fill(1, fr(f, 4, 6), FUR, False)                       # fur trim
             A.mod(1, fr(f, 4, 6), 0.9, 2)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 6, 8))
         A.mail(1, (8, 14, 10, 16)); A.mail(1, (14, 14, 16, 16))
-        A.fill(1, (11, 14, 13, 16), STEEL, False)                    # sống mũi
+        A.fill(1, (11, 14, 13, 16), STEEL, False)                    # nasal
         for f in (HEAD_R, HEAD_L):
-            A.fill(1, (f[0] + 5, f[1] + 5, f[0] + 7, f[1] + 8), CLOTH, True)   # đuôi vải rủ bên tai
+            A.fill(1, (f[0] + 5, f[1] + 5, f[0] + 7, f[1] + 8), CLOTH, True)   # cloth tails hanging by the ears
         A.mod(1, (11, 8, 13, 12), 1.12)
-    elif style == "highland":                          # Highlander: mũ sắt, băng nhuộm màu quanh mũ, lông vũ dựng
+    elif style == "highland":                          # Highlander: iron helmet, dyed band, upright feather
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 4), STEEL, False)
@@ -1460,9 +1460,9 @@ def armor_helmet(A, style):
         A.fill(1, (11, 0, 13, 4), CLOTH, True)
         A.mod(1, (8, 8, 16, 9), 1.12)
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
-    elif style == "bare":                              # Woad Raider: không mũ (lớp giáp đầu trong suốt)
+    elif style == "bare":                              # Woad Raider: no helmet (head armour layer transparent)
         pass
-    elif style == "celtic_helm":                       # Elite Woad Raider: mũ vàng, lông xanh dọc đỉnh, má che
+    elif style == "celtic_helm":                       # Elite Woad Raider: gold helm, green feathers along the top, cheek guards
         g = (216, 176, 74, 255)
         A.fill(1, HEAD_T, g, False)
         for f in S:
@@ -1470,18 +1470,18 @@ def armor_helmet(A, style):
             A.fill(1, fr(f, 3, 4), shade(g, 0.85), False)
         for f in (HEAD_R, HEAD_L):
             A.fill(1, fr(f, 4, 6), g, False)
-        A.fill(1, (11, 13, 13, 16), g, False)           # sống mũi
-        A.fill(1, (11, 0, 13, 8), CLOTH, True)          # lông xanh trên đỉnh
-        A.fill(1, (28, 8, 30, 13), CLOTH, True)         # lông rủ sau gáy
+        A.fill(1, (11, 13, 13, 16), g, False)           # nasal
+        A.fill(1, (11, 0, 13, 8), CLOTH, True)          # green feathers on top
+        A.fill(1, (28, 8, 30, 13), CLOTH, True)         # hair hanging behind
         A.rivet(1, 11, 10); A.rivet(1, 12, 10)
     elif style == "huskarl":
         A.fill(1, HEAD_T, STEEL, False)
         for f in S:
             A.fill(1, fr(f, 0, 5), STEEL, False)
             A.fill(1, fr(f, 5, 6), shade(STEEL, 0.82), False)
-        A.fill(1, (11, 8, 13, 13), STEEL, False)                      # sống mũi
-        A.fill(1, (11, 0, 13, 8), CLOTH, True)                        # chùm lông trên đỉnh
-        A.fill(1, (28, 8, 30, 13), CLOTH, True)                       # lông rủ sau gáy
+        A.fill(1, (11, 8, 13, 13), STEEL, False)                      # nasal
+        A.fill(1, (11, 0, 13, 8), CLOTH, True)                        # plume on top
+        A.fill(1, (28, 8, 30, 13), CLOTH, True)                       # hair hanging behind
         for x in (9, 14, 17, 22):
             A.rivet(1, x, 12)
     elif style == "huskarl_elite":
@@ -1501,47 +1501,47 @@ def armor_helmet(A, style):
         A.fill(1, HEAD_T, CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 5), CLOTH, True)
-            A.fill(1, fr(f, 5, 7), CLOTH, True)                      # vành mũ hẹp
+            A.fill(1, fr(f, 5, 7), CLOTH, True)                      # narrow brim
             A.mod(1, fr(f, 6, 7), 0.78)
-        A.fill(1, (11, 0, 13, 1), BRONZE, False)                     # núm đồng trên đỉnh
+        A.fill(1, (11, 0, 13, 1), BRONZE, False)                     # bronze knob on top
         for x in (4, 9, 14, 17, 22, 28):
             A.rivet(1, x, 12)
     elif style == "chu_dome":
         A.fill(1, HEAD_T, STEEL, False)
-        A.fill(1, (11, 0, 13, 8), CLOTH, True)                       # chùm lông dọc đỉnh
+        A.fill(1, (11, 0, 13, 8), CLOTH, True)                       # plume along the top
         for f in S:
             A.fill(1, fr(f, 0, 4), STEEL, False)
-            A.fill(1, fr(f, 4, 5), BRONZE, False)                    # vành đồng
+            A.fill(1, fr(f, 4, 5), BRONZE, False)                    # bronze rim
         for f in (HEAD_R, HEAD_L, HEAD_B):
-            A.fill(1, fr(f, 5, 8), CLOTH, True)                      # khăn trùm tai và gáy
+            A.fill(1, fr(f, 5, 8), CLOTH, True)                      # cloth over ears and nape
             A.mod(1, fr(f, 6, 7), 0.86, 2)
-        A.fill(1, (27, 8, 29, 14), CLOTH, True)                      # lông rủ sau gáy
+        A.fill(1, (27, 8, 29, 14), CLOTH, True)                      # hair hanging behind
         for x in (9, 14, 17, 22):
             A.rivet(1, x, 12)
     elif style == "chu_dome_elite":
         A.fill(1, HEAD_T, GOLD, False)
-        A.fill(1, (11, 3, 13, 8), STEEL, False)                      # sống thép giữa đỉnh
-        A.fill(1, (11, 0, 13, 3), CLOTH, True)                       # gốc chùm lông
+        A.fill(1, (11, 3, 13, 8), STEEL, False)                      # steel ridge mid top
+        A.fill(1, (11, 0, 13, 3), CLOTH, True)                       # plume base
         for f in S:
             A.fill(1, fr(f, 0, 5), GOLD, False)
             A.fill(1, fr(f, 5, 6), shade(GOLD, 0.78), False)
         for f in (HEAD_R, HEAD_L):
-            A.fill(1, fr(f, 6, 8), STEEL, False)                     # má che
+            A.fill(1, fr(f, 6, 8), STEEL, False)                     # cheek guards
         A.fill(1, fr(HEAD_B, 6, 8), CLOTH, True)
-        A.fill(1, (27, 8, 29, 15), CLOTH, True)                      # lông rủ sau gáy
+        A.fill(1, (27, 8, 29, 15), CLOTH, True)                      # hair hanging behind
         for x in (9, 14, 17, 22):
             A.rivet(1, x, 12)
     elif style in ("fire_helm", "fire_helm_elite"):
         base = STEEL if style == "fire_helm" else GOLD
         A.fill(1, HEAD_T, base, False)
-        A.fill(1, (11, 0, 13, 8), ORANGE, False)                     # mào lửa dọc đỉnh
+        A.fill(1, (11, 0, 13, 8), ORANGE, False)                     # flame crest along the top
         for f in S:
             A.fill(1, fr(f, 0, 4), base, False)
             A.fill(1, fr(f, 4, 5), BRONZE if style == "fire_helm" else shade(GOLD, 0.78), False)
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 5, 8))
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (27, 8, 29, 14 if style == "fire_helm" else 16), ORANGE, False)    # mào rủ sau gáy
+        A.fill(1, (27, 8, 29, 14 if style == "fire_helm" else 16), ORANGE, False)    # crest hanging behind
         if style == "fire_helm_elite":
             A.fill(1, (11, 0, 13, 2), hexc("f2c14a"), False)
     elif style == "bomber_hood":
@@ -1549,36 +1549,36 @@ def armor_helmet(A, style):
         for f in S:
             A.fill(1, fr(f, 0, 8), CLOTH, True)
         A.mod(1, (0, 12, 32, 13), 0.86, 2)
-        A.fill(1, fr(HEAD_F, 3, 5), BRONZE, False)                   # khung kính bảo hộ
+        A.fill(1, fr(HEAD_F, 3, 5), BRONZE, False)                   # goggle frame
         for x in (9, 10, 13, 14):
             A.px(1, x, 12, GLASS)
-        A.fill(1, fr(HEAD_F, 5, 8), DARK, False)                     # khăn che mặt đen
+        A.fill(1, fr(HEAD_F, 5, 8), DARK, False)                     # black face mask
         A.mod(1, (9, 14, 15, 15), 1.2, 2)
         for f in (HEAD_R, HEAD_L):
-            A.fill(1, fr(f, 4, 6), BRONZE, False)                    # dây kính bên tai
+            A.fill(1, fr(f, 4, 6), BRONZE, False)                    # goggle straps by the ears
     elif style == "saiones":
         A.fill(1, HEAD_T, STEEL, False)
-        A.fill(1, (11, 0, 13, 8), BRONZE, False)                     # dải đồng dọc đỉnh
+        A.fill(1, (11, 0, 13, 8), BRONZE, False)                     # bronze band along the top
         for f in S:
             A.fill(1, fr(f, 0, 5), STEEL, False)
-            A.fill(1, fr(f, 2, 3), BRONZE, False)                    # dải đồng ngang
-            A.fill(1, fr(f, 4, 5), CLOTH, True)                      # dải vải màu đội
+            A.fill(1, fr(f, 2, 3), BRONZE, False)                    # horizontal bronze band
+            A.fill(1, fr(f, 4, 5), CLOTH, True)                      # team colour cloth band
         for f in (HEAD_R, HEAD_L, HEAD_B):
             A.mail(1, fr(f, 5, 8))
         A.mail(1, (8, 13, 10, 16)); A.mail(1, (14, 13, 16, 16))
-        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # sống mũi
+        A.fill(1, (11, 13, 13, 16), STEEL, False)                    # nasal
         for x in (9, 14, 17, 22):
             A.rivet(1, x, 10)
     elif style == "slouch":
         A.fill(1, HEAD_T, CLOTH, True)
         for f in S:
             A.fill(1, fr(f, 0, 4), CLOTH, True)
-            A.fill(1, fr(f, 4, 5), LEATHER, False)                   # dải da
-            A.fill(1, fr(f, 5, 7), CLOTH, True)                      # vành mũ
+            A.fill(1, fr(f, 4, 5), LEATHER, False)                   # leather band
+            A.fill(1, fr(f, 5, 7), CLOTH, True)                      # brim
             A.mod(1, fr(f, 6, 7), 0.78)
         A.mod(1, (10, 8, 11, 12), 0.88)
         for x, y, col in ((5, 10, WHITE), (6, 10, WHITE), (6, 11, RED), (5, 11, RED)):
-            A.px(1, x, y, col)                                       # lông vũ cắm bên mũ
+            A.px(1, x, y, col)                                       # feather tucked into the hat
         for x in (9, 12, 1, 22):
             A.rivet(1, x, 12)
 
@@ -1587,23 +1587,23 @@ def armor_chest(A, s):
     kind = s["body"]
     tint = kind == "tint"
     col = {"tint": CLOTH, "cream": CREAM, "leather": LEATHER_LT, "mail": CREAM, "none": None, "grey": (96, 98, 104, 255), "dark": DARK}[kind]
-    for f in ([] if kind == "none" else BODY_SIDES + [BODY_T]):      # "none": ngực trần (Woad Raider), chỉ giữ thắt lưng / trang sức
+    for f in ([] if kind == "none" else BODY_SIDES + [BODY_T]):      # "none": bare chest (Woad Raider), only belt / jewellery
         if kind == "mail":
             A.mail(1, f)
         else:
             A.fill(1, f, col, tint)
-    if tint:                                      # nếp vải thả xuống
+    if tint:                                      # hanging cloth folds
         for f, xs in ((BODY_F, (22, 25)), (BODY_B, (34, 37))):
             for x in xs:
                 A.mod(1, (x, 22, x + 1, 28), 0.88)
-    if s.get("quilt"):                            # đường chần gambeson
+    if s.get("quilt"):                            # gambeson quilting
         for f in BODY_SIDES:
             for r in (3, 6):
                 A.mod(1, fr(f, r, r + 1), 0.88)
             for dx in (2, 5):
                 if f[0] + dx < f[2]:
                     A.mod(1, (f[0] + dx, f[1], f[0] + dx + 1, f[1] + 9), 0.92)
-    if s.get("sash"):                             # khăn choàng chéo ngực (màu người chơi)
+    if s.get("sash"):                             # sash across the chest (player colour)
         for i in range(12):
             dx = round(i * 7 / 11)
             for x in (20 + dx, 21 + dx):
@@ -1616,7 +1616,7 @@ def armor_chest(A, s):
     if s.get("skirt_mail"):
         for f in BODY_SIDES:
             A.mail(1, fr(f, 9, 12))
-    if s.get("tassets"):                          # váy giáp thép nhiều tầng
+    if s.get("tassets"):                          # tiered steel fauld
         for f in BODY_SIDES:
             for r in range(9, 12):
                 A.fill(1, fr(f, r, r + 1), shade(STEEL, 1.1 if r % 2 else 0.88), False)
@@ -1632,7 +1632,7 @@ def armor_chest(A, s):
     elif mode == "long":
         for f in ARM_SIDES:
             A.fill(1, fr(f, 0, 12), CLOTH, True)
-            A.mod(1, (f[0], 26, f[2], 27), 0.9)   # nếp gấp ở khuỷu tay
+            A.mod(1, (f[0], 26, f[2], 27), 0.9)   # creases at the elbows
         A.fill(1, ARM_T, CLOTH, True)
     elif mode == "long_cream":
         for f in ARM_SIDES:
@@ -1659,11 +1659,11 @@ def armor_chest(A, s):
         for f in ARM_SIDES:
             A.fill(1, fr(f, 7, 10), LEATHER, False)
             A.mod(1, (f[0], 7, f[2], 8), 0.78, 2)
-    if s.get("bracer_gold"):                      # Elite Woad Raider: vòng tay vàng
+    if s.get("bracer_gold"):                      # Elite Woad Raider: gold armbands
         for f in ARM_SIDES:
             A.fill(1, fr(f, 7, 10), (216, 176, 74, 255), False)
             A.mod(1, (f[0], 7, f[2], 8), 0.82, 2)
-    if s.get("torc"):                             # vòng cổ vàng (torc) của người Celt
+    if s.get("torc"):                             # the Celts' gold torc
         for f in (BODY_F, BODY_B, BODY_R, BODY_L):
             A.fill(1, fr(f, 0, 1), (216, 176, 74, 255), False)
         A.fill(1, BODY_T, (216, 176, 74, 255), False)
@@ -1671,12 +1671,12 @@ def armor_chest(A, s):
         for f in (BODY_F, BODY_B):
             A.fill(1, fr(f, 0, 2), STEEL, False)
         A.fill(1, BODY_T, STEEL, False)
-    if s.get("fur_collar"):                       # cổ áo lông thú phủ vai
+    if s.get("fur_collar"):                       # fur collar over the shoulders
         A.fill(1, BODY_T, FUR, False)
         for f in (BODY_F, BODY_B):
             A.fill(1, fr(f, 0, 2), FUR, False)
             A.mod(1, fr(f, 1, 2), 0.88, 2)
-    if s.get("mail_collar"):                      # giáp cổ bằng xích phủ vai
+    if s.get("mail_collar"):                      # chain gorget over the shoulders
         A.mail(1, BODY_T)
         for f in (BODY_F, BODY_B):
             A.mail(1, fr(f, 0, 3))
@@ -1694,15 +1694,15 @@ def armor_chest(A, s):
             for x in ((39 - dx, 38 - dx) if strap == "diag" else (32 + dx, 33 + dx, 39 - dx, 38 - dx)):
                 if 32 <= x < 40:
                     A.px(1, x, 20 + i, LEATHER)
-    if s.get("kaftan_edge"):                      # mép áo kaftan thêu viền
+    if s.get("kaftan_edge"):                      # embroidered kaftan edges
         for i in range(12):
             A.px(1, 22 + round(i * 4 / 11), 20 + i, TRIM)
-    if s.get("frogging"):                         # dây tết vàng cài ngang ngực
+    if s.get("frogging"):                         # gold braided cords across the chest
         for y in (22, 24, 26):
             for x in (21, 22, 25, 26):
                 A.px(1, x, y, BRONZE if (x + y) % 2 else shade(BRONZE, 0.8))
             A.px(1, 23, y, shade(BRONZE, 1.2)); A.px(1, 24, y, shade(BRONZE, 0.9))
-    if s.get("plates"):                           # brigandine: các tấm thép tán đinh
+    if s.get("plates"):                           # brigandine: riveted steel plates
         for (x0, x1) in ((20, 23), (24, 27), (32, 35), (36, 39)):
             for (y0, y1) in ((21, 24), (25, 28)):
                 A.fill(1, (x0, y0, x1, y1), STEEL, False)
@@ -1712,7 +1712,7 @@ def armor_chest(A, s):
         col = (232, 190, 70, 255) if s["emblem"] == "lion_gold" else WHITE
         for dx, dy in LION:
             A.px(1, 22 + dx, 22 + dy, col)
-    if s.get("ornate"):                           # v202: họa tiết hoa vàng thêu khắp áo (Elite Chu Ko Nu)
+    if s.get("ornate"):                           # v202: embroidered gold flower pattern all over (Elite Chu Ko Nu)
         for f in (BODY_F, BODY_B):
             for (cx, cy) in ((f[0] + 2, f[1] + 2), (f[0] + 5, f[1] + 2), (f[0] + 2, f[1] + 6), (f[0] + 5, f[1] + 6)):
                 for (dx, dy) in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -1720,7 +1720,7 @@ def armor_chest(A, s):
         for f in (BODY_R, BODY_L):
             for r in (2, 6):
                 A.px(1, f[0] + 1, f[1] + r, GOLD); A.px(1, f[0] + 2, f[1] + r, GOLD)
-    if s.get("flame"):                            # v202: viền + khăn chéo màu cam lửa (Fire Lancer)
+    if s.get("flame"):                            # v202: fiery orange trim + sash (Fire Lancer)
         for f in BODY_SIDES:
             A.fill(1, fr(f, 11, 12), ORANGE, False)
         for i in range(12):
@@ -1740,7 +1740,7 @@ def armor_chest(A, s):
         for f in BODY_SIDES:
             A.fill(1, fr(f, 11, 12), TRIM, False)
             A.mod(1, fr(f, 11, 12), 0.8, 2)
-    if s.get("cuirass"):                          # giáp ngực thép + dải màu giữa
+    if s.get("cuirass"):                          # steel breastplate + colour stripe in the middle
         for f in (BODY_F, BODY_B):
             A.fill(1, (f[0] + 1, f[1] + 1, f[2] - 1, f[1] + 8), STEEL, False)
             if s.get("stripe"):
@@ -1749,14 +1749,14 @@ def armor_chest(A, s):
                 A.rivet(1, f[0] + dx, f[1] + dy)
         for f in (BODY_R, BODY_L):
             A.fill(1, (f[0], f[1] + 1, f[2], f[1] + 8), shade(STEEL, 0.9), False)
-    if s.get("gold_trim"):                        # viền vàng: gấu áo + mép giáp vai
+    if s.get("gold_trim"):                        # gold trim: hem + pauldron edges
         for f in BODY_SIDES:
             A.fill(1, fr(f, 11, 12), BRONZE, False)
             A.mod(1, fr(f, 11, 12), 0.85, 2)
         for f in ARM_SIDES:
             A.fill(1, fr(f, 4, 5), BRONZE, False)
             A.mod(1, fr(f, 4, 5), 0.85, 2)
-    lam = s.get("lamellar")                       # giáp vảy
+    lam = s.get("lamellar")                       # scale armour
     if lam:
         base = STEEL if lam == "steel" else shade(BRONZE, 1.35) if lam == "gold" else LEATHER_LT
         for f in BODY_SIDES:
@@ -1780,26 +1780,26 @@ def armor_legs(A, s):
     A.fill(2, LEG_T, CLOTH, True)
     for f in LEG_SIDES:
         A.fill(2, fr(f, 0, maxrow), CLOTH, True)
-        A.mod(2, (f[0] + 1, f[1] + 3, f[0] + 2, f[1] + 7), 0.9)      # nếp vải
+        A.mod(2, (f[0] + 1, f[1] + 3, f[0] + 2, f[1] + 7), 0.9)      # cloth folds
     for f in BODY_SIDES:
         A.fill(2, fr(f, 8, 12), CLOTH, True)
-    if s.get("cream"):                                                # v202: quần / áo dài màu kem cố định (Chu Ko Nu)
+    if s.get("cream"):                                                # v202: fixed cream trousers / long tunic (Chu Ko Nu)
         for f in LEG_SIDES:
             A.fill(2, fr(f, 0, maxrow), CREAM, False)
             A.mod(2, (f[0] + 1, f[1] + 3, f[0] + 2, f[1] + 7), 0.9)
         for f in BODY_SIDES:
             A.fill(2, fr(f, 8, 12), CREAM, False)
-    if s.get("hem_tint"):                                             # gấu quần màu đội
+    if s.get("hem_tint"):                                             # team colour trouser hem
         for f in LEG_SIDES:
             A.fill(2, fr(f, maxrow - 3, maxrow), CLOTH, True)
             A.mod(2, fr(f, maxrow - 3, maxrow - 2), 0.86)
-    if s.get("robe"):                                                 # áo dài xám cố định tới gần mắt cá (Huo Hu Gunner)
+    if s.get("robe"):                                                 # fixed grey long tunic nearly to the ankles (Huo Hu Gunner)
         for f in LEG_SIDES:
             for r in range(0, 11):
                 A.fill(2, (f[0], f[1] + r, f[2], f[1] + r + 1), shade((96, 98, 104, 255), 1.0 if r % 3 else 0.88), False)
         for f in BODY_SIDES:
             A.fill(2, fr(f, 8, 12), (96, 98, 104, 255), False)
-    if s.get("kilt") == "tartan":                                     # tartan xanh lục cố định (dòng tối + vạch đỏ), không nhuộm
+    if s.get("kilt") == "tartan":                                     # fixed green tartan (dark stripes + red line), not dyed
         def tartan(x, y):
             if x % 4 == 0 or y % 4 == 0:
                 return (30, 66, 40, 255)
@@ -1814,13 +1814,13 @@ def armor_legs(A, s):
             for x in range(f[0], f[2]):
                 for y in range(f[1] + 8, f[1] + 12):
                     A.fill(2, (x, y, x + 1, y + 1), tartan(x, y), False)
-    if s.get("argyle"):                                               # tất kẻ thoi: màu người chơi / đen
+    if s.get("argyle"):                                               # argyle socks: player colour / black
         for f in LEG_SIDES:
             for x in range(f[0], f[2]):
                 for y in range(f[1] + maxrow, f[1] + 12):
                     on = (x + y) % 4 < 2
                     A.fill(2, (x, y, x + 1, y + 1), CLOTH if on else (34, 26, 26, 255), on)
-    if s.get("kilt") is True:                                                 # váy kẻ ô tartan: ô màu người chơi / trắng + đường kẻ tối
+    if s.get("kilt") is True:                                                 # tartan kilt: player colour / white squares + dark lines
         def plaid(x, y):
             return ((x // 2) + (y // 2)) % 2 == 0
         for f in LEG_SIDES:
@@ -1837,7 +1837,7 @@ def armor_legs(A, s):
                     A.fill(2, (x, y, x + 1, y + 1), CLOTH if on else CREAM, on)
                     if (x + y) % 4 == 0:
                         A.mod(2, (x, y, x + 1, y + 1), 0.8)
-    if s.get("stripes"):                                              # quần sọc dọc màu người chơi / trắng (Celt)
+    if s.get("stripes"):                                              # vertically striped trousers player colour / white (Celt)
         for f in LEG_SIDES:
             for x in range(f[0], f[2]):
                 odd = (x - f[0]) % 2 == 1
@@ -1895,12 +1895,12 @@ def armor_boots(A, s):
     if s.get("buckle"):
         A.rivet(1, 5, 20 + top + 3); A.rivet(1, 6, 20 + top + 3)
     if s.get("steel_rows") and len(s["steel_rows"]) > 2:
-        A.rivet(1, 5, 20 + top + 1)               # đinh tán trên giáp ống chân
+        A.rivet(1, 5, 20 + top + 1)               # rivets on the greaves
 
 
-# =================================================================== GHÉP BỘ
+# =================================================================== ASSEMBLE SETS
 def make_set(s):
-    """Trả về dict ảnh của 1 bộ (chưa ghi file)."""
+    """Return a dict of one set's images (no file written yet)."""
     out = {"icons": {}, "weapon": {}}
     w = s["weapon"]
     if w["kind"] in ("bow", "bow_composite", "bow_heavy", "bow_long", "bow_long_elite", "bow_mangudai", "bow_mangudai_elite"):
@@ -1933,7 +1933,7 @@ def make_set(s):
 
 
 def enhance(img, seed, strength=0.45, grain=0.035):
-    """Tăng chi tiết: unsharp-mask 3x3 (nét viền/ghim sắc hơn) + hạt vải/kim loại, giữ nguyên alpha."""
+    """More detail: 3x3 unsharp mask (sharper edges/studs) + cloth/metal grain, alpha kept."""
     import random, zlib
     rng = random.Random(zlib.crc32(seed.encode()))
     src = img.convert("RGBA")
@@ -1990,7 +1990,7 @@ def write_all():
 
 # =================================================================== PREVIEW
 def dye(T, O, color):
-    """Giống game: lớp T nhân với màu nhuộm, lớp O vẽ chồng lên."""
+    """Like in game: layer T multiplied by dye colour, layer O drawn over."""
     r, g, b = (color >> 16) & 255, (color >> 8) & 255, color & 255
     out = Image.new("RGBA", T.size, (0, 0, 0, 0))
     for y in range(T.height):
@@ -2334,7 +2334,7 @@ def build_preview_archery(path):
 
 
 def build_preview_weapons(path):
-    """Bảng tất cả vũ khí (phóng 8x), mỗi vũ khí một ô."""
+    """Sheet of all weapons (8x), one cell each."""
     BG = (74, 78, 88, 255)
     sets = {x["id"]: x for x in SETS}
     order = []

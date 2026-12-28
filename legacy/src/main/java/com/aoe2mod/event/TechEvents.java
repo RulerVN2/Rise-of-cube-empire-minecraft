@@ -13,7 +13,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Đồng bộ Age/công nghệ khi vào thế giới, và nâng cấp muộn cho lính vừa nạp/hiện ra mà chủ đã có công nghệ. */
+/** Sync Age/tech on world join, and late upgrades for soldiers loaded/appearing whose owner already has the tech. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class TechEvents {
     @SubscribeEvent
@@ -29,7 +29,7 @@ public class TechEvents {
         String now = unit.getUnit().id;
         String target = Techs.resolve(PlayerTechData.get(server).techs(unit.getOwnerUUID().get()), now);
         if (target.equals(now)) return;
-        // không đổi ngay trong lúc đang nạp vào thế giới: để tick sau
+        // don't change while being loaded into the world: leave to the next tick
         server.execute(() -> UnitUpgrades.replace(unit, UnitType.byId(target)));
     }
 }

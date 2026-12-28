@@ -7,7 +7,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
-/** v772: khung Strider vanilla cho Strider của Nether (StriderModel vanilla đòi thực thể Strider nên dựng lại từ ModelPart đã nướng, như HoglinUnitModel). Chép phần chân và thân nhún của StriderModel.setupAnim. */
+/** v772: vanilla Strider frame for the Nether's Strider (vanilla StriderModel needs a Strider entity so rebuilt from the baked ModelPart, like HoglinUnitModel). Copies the leg and body bob part of StriderModel.setupAnim. */
 public class StriderUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root, body, rightLeg, leftLeg;
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """v939: Mounted Catapult "Rook" (Illager, GPT, tools/art_nomad/mounted_catapult_rook/Rook.bbmodel) -> assets/aoe2/models/entity/mounted_catapult_rook.json + textures/entity/mounted_catapult_rook.png.
-Bỏ khỏi bản chạy trong game: HORSE_PREVIEW_ONLY (ngựa mẫu, game vẽ ngựa vanilla riêng trong MountedCatapultRenderer) và flight / wake* (vệt bay của đá, game có đạn riêng).
-Còn lại: coach (thân, cần ném sweep, đá stone, cờ pennant), wheel_west / wheel_east, dust* / fleck* (bụi và mảnh vụn lúc bắn). Màu đội = chín texture cùng UV, chép sẵn
-trong textures/entity/mounted_catapult_rook_<màu>.png. Dùng: python3 tools/gen_rook.py"""
+Removed from the in-game version: HORSE_PREVIEW_ONLY (preview horse, the game draws its own vanilla horse in MountedCatapultRenderer) and flight / wake* (the stone's trail, the game has its own projectile).
+Remaining: coach (body, sweep throwing arm, stone, pennant flag), wheel_west / wheel_east, dust* / fleck* (dust and debris on firing). Team colour = nine same-UV textures, precopied
+in textures/entity/mounted_catapult_rook_<colour>.png. Use: python3 tools/gen_rook.py"""
 import json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,4 +1,4 @@
-"""Xem thử model khối bụi quả (danh sách elements JSON) bằng rasterizer numpy. Dùng: python3 bush_preview.py out.png"""
+"""Preview the berry bush block model (JSON elements list) with a numpy rasterizer. Use: python3 bush_preview.py out.png"""
 import sys, os, math, json
 import numpy as np
 from PIL import Image
@@ -18,7 +18,7 @@ def render(model, texmap, size=(520, 420), yaw=35, pitch=32, scale=15.0, bg=(150
         X, Y, Z = P[:, 0] - 8, P[:, 1], P[:, 2] - 8
         x1 = X * c - Z * s; z1 = X * s + Z * c
         return np.stack([cx + x1 * scale, cy - (Y * cp + z1 * sp) * scale], 1), z1 * cp - Y * sp
-    # nền cỏ
+    # grass floor
     for e in model["elements"]:
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
         V = {"000": (x0, y0, z0), "100": (x1, y0, z0), "010": (x0, y1, z0), "110": (x1, y1, z0),

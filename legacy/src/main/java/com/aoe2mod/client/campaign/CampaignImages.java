@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Ảnh riêng của chiến dịch (banner, bản đồ, ảnh xem trước) nạp từ tệp PNG trong thư mục chiến dịch. */
+/** The campaign's own images (banner, map, preview) loaded from PNG files in the campaign folder. */
 public final class CampaignImages {
     private CampaignImages() {}
 
@@ -20,7 +20,7 @@ public final class CampaignImages {
     private static final Map<Path, Img> CACHE = new HashMap<>();
     private static final Img NONE = new Img(null, 0, 0);
 
-    /** null nếu không có tệp hoặc đọc lỗi. Gọi trên luồng chính (đăng ký texture). */
+    /** null if no file or read error. Call on the main thread (registers a texture). */
     public static Img get(Path file) {
         if (file == null) return null;
         Img c = CACHE.get(file);

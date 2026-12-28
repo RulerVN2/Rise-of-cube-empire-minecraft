@@ -30,7 +30,7 @@ def render(skin,arm_uv,view,S=10):
                 c=skin.getpixel((rx+ti,ry+j))
                 if c[3]==0: continue
                 X,Y=ax(i,j)
-                # nhìn từ phía trước: x mô hình tăng sang phải ảnh
+                # front view: model x increases to the image's right
                 px=int((X+9)*S); py=int((Y+11)*S)
                 for a in range(S):
                     for b in range(S):

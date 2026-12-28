@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Tờ nhiệm vụ trước khi vào màn: chân dung, mô tả, mục tiêu, bản đồ xem trước, nút Bắt đầu / Quay lại. */
+/** Briefing sheet before a level: portrait, description, objectives, preview map, Start / Back buttons. */
 public class BriefingScreen extends UiScreen {
     private static final int CW = 1000, CH = 450;
     private static final int DARK = 0xFF3A2410, SOFT = 0xFF6B4A2A, LIGHT = 0xFFF4E4BC, GOLD = 0xFFE9C46A;
@@ -48,7 +48,7 @@ public class BriefingScreen extends UiScreen {
             UiKit.draw(g, UiSprites.C5_CHECKBOX_EMPTY, sx + 60, y - 4, 24, 24);
             UiKit.text(g, font, UiKit.fit(font, level.objectives.get(i), 470, 1.0F), sx + 96, y + 2, DARK, 1.0F, false);
         }
-        // bản đồ xem trước
+        // preview map
         UiKit.draw(g, UiSprites.B1_MINIMAP, 690, 20, 300, 300);
         CampaignImages.Img pre = CampaignImages.get(CampaignImages.resolve(campaign, level.preview));
         if (pre != null) UiKit.draw(g, pre.rl(), pre.w(), pre.h(), 712, 42, 256, 256);

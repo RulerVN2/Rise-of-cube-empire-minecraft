@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 
-/** Monk chữa lành đồng đội bị thương (lính, dân làng cùng chủ / đồng minh, chính người chơi). Không tốn gì; 1.5 máu mỗi giây. */
+/** Monks heal injured allies (soldiers, villagers of the same owner / allies, the player). Free; 1.5 health per second. */
 public class MonkHealGoal extends Goal {
     private final AoeUnitEntity monk;
     private LivingEntity patient;
@@ -38,7 +38,7 @@ public class MonkHealGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (monk.getTarget() != null || monk.getOwnerUUID().isEmpty() || monk.getCommand() == com.aoe2mod.unit.UnitCommand.MOVE) return false;      // v950: lệnh đi thắng việc tự chữa
+        if (monk.getTarget() != null || monk.getOwnerUUID().isEmpty() || monk.getCommand() == com.aoe2mod.unit.UnitCommand.MOVE) return false;      // v950: a move order beats auto healing
         if (++scan < 10) return false;
         scan = 0;
         List<LivingEntity> near = monk.level().getEntitiesOfClass(LivingEntity.class, monk.getBoundingBox().inflate(16.0D),

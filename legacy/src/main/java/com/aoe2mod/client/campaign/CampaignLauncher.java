@@ -20,8 +20,8 @@ import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Bắt đầu một màn chiến dịch: chép thế giới màn chơi vào thư mục saves (mỗi lần chép mới, nên "Thử lại" luôn bắt đầu từ đầu),
- * ghi mức khó vào aoe2_scenario.json và dấu aoe2_campaign.json (server tự ngồi và bắt đầu ván), rồi mở thế giới.
+ * Start a campaign level: copy the level world into saves (a fresh copy every time, so "Retry" always starts over),
+ * write the difficulty to aoe2_scenario.json and the marker aoe2_campaign.json (the server seats you and starts the match), then open the world.
  */
 public final class CampaignLauncher {
     private CampaignLauncher() {}
@@ -33,7 +33,7 @@ public final class CampaignLauncher {
         return "roce_" + c.id + "_" + l.id;
     }
 
-    /** Chép + mở. `after` chạy trên luồng chính khi lỗi (để màn gọi cập nhật). */
+    /** Copy + open. `after` runs on the main thread on error (so the calling screen updates). */
     public static void launch(Minecraft mc, CampaignData c, CampaignData.Level l, int difficulty, Runnable onError) {
         if (busy) return;
         Path src = c.dir.resolve(l.world).normalize();
@@ -111,7 +111,7 @@ public final class CampaignLauncher {
         }
     }
 
-    /** Mở thế giới vừa chép; không gọi được API thì về danh sách thế giới. */
+    /** Open the copied world; if the API can't be called go to the world list. */
     private static void open(Minecraft mc, String folder) {
         try {
             var flows = mc.createWorldOpenFlows();
@@ -128,7 +128,7 @@ public final class CampaignLauncher {
         mc.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(new TitleScreen()));
     }
 
-    /** Thoát khỏi thế giới đang chơi (như nút Save and Quit) rồi chạy `then` ở màn hình chính. */
+    /** Leave the current world (like Save and Quit) then run `then` on the title screen. */
     public static void leaveWorld(Minecraft mc, Runnable then) {
         if (mc.level != null) {
             boolean local = mc.isLocalServer();

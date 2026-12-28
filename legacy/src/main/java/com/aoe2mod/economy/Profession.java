@@ -1,6 +1,6 @@
 package com.aoe2mod.economy;
 
-/** Nghề của Villager. resource = loại tài nguyên thu thập, area = loại khối Work Area tương ứng. */
+/** Villager jobs. resource = resource gathered, area = matching Work Area block type. */
 public enum Profession {
     IDLE(null, null),
     LUMBERJACK(ResourceType.WOOD, AreaKind.LUMBER),
@@ -20,7 +20,7 @@ public enum Profession {
 
     public String key() { return name().toLowerCase(java.util.Locale.ROOT); }
 
-    public Profession next() { Profession p = values()[(ordinal() + 1) % values().length]; return p == STONE_MINER ? p.next() : p; }   // v548: bỏ nghề thợ đá
+    public Profession next() { Profession p = values()[(ordinal() + 1) % values().length]; return p == STONE_MINER ? p.next() : p; }   // v548: removed the stone miner job
 
     public static Profession byOrdinal(int i) { return values()[Math.floorMod(i, values().length)]; }
 }

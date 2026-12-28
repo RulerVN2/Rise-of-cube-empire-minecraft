@@ -21,11 +21,11 @@ import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Menu AoE2 riêng khi tạo thế giới: danh sách map, ảnh xem trước bố cục (đúng theo seed nếu đã nhập), nút dùng map /
- * quay về Minecraft thường. Mở từ nút "Age of Empires II..." trên màn hình tạo thế giới hoặc tự mở khi chọn mục AoE2 ở World Type.
+ * Own AoE2 menu for world creation: map list, layout preview (matching the seed if entered), use-map /
+ * back-to-vanilla buttons. Opened by the "Age of Empires II..." button on the world creation screen, or automatically when an AoE2 World Type entry is picked.
  */
 public class Aoe2WorldScreen extends Screen {
-    /** id preset (data/aoe2/worldgen/world_preset/<id>.json), kích thước, số người. Giữ khớp với tools/gen_maps.py. */
+    /** preset id (data/aoe2/worldgen/world_preset/<id>.json), size, player count. Keep in sync with tools/gen_maps.py. */
     public record MapDef(String id, int size, int players) {
         public Component name() { return Component.translatable("screen.aoe2.world.map." + id); }
     }
@@ -43,7 +43,7 @@ public class Aoe2WorldScreen extends Screen {
     private boolean seedGiven;
     private long seed;
     private Button mapBar;
-    private int lw = 160;                                  // v445: bề rộng cột trái (thanh chọn map + danh sách) co giãn theo màn hình để hiện đủ tên map / save
+    private int lw = 160;                                  // v445: left column width (map picker bar + list) scales with the screen so full map / save names show
     private boolean listOpen;
     private int scroll;
     private static final int ROW_H = 18, MAX_ROWS = 6;
@@ -91,7 +91,7 @@ public class Aoe2WorldScreen extends Screen {
         if (saves.isEmpty() && minecraft != null) {
             saves.addAll(CustomMapPreview.listSaves(minecraft.gameDirectory.toPath().resolve("saves")));
         }
-        custom = true;                                         // v739: bỏ các map dựng sẵn, chỉ còn Custom map (người chơi tự tải map về rồi chọn save như RoN)
+        custom = true;                                         // v739: built-in maps removed, only Custom map left (players download maps and pick the save, like RoN)
         modeStd.visible = false;
         modeCustom.visible = false;
         refreshMode();
@@ -105,7 +105,7 @@ public class Aoe2WorldScreen extends Screen {
         scroll = 0;
         customUploaded = false;
         refreshMode();
-        if (!c && texture != null) select(selected);          // trả ảnh xem trước của map chuẩn
+        if (!c && texture != null) select(selected);          // return the standard map's preview image
     }
 
     private void refreshMode() {
@@ -151,7 +151,7 @@ public class Aoe2WorldScreen extends Screen {
         });
     }
 
-    /** Sao chép save vào một thế giới mới (đánh dấu Custom map) rồi mở nó. */
+    /** Copy a save into a new world (marked Custom map) then open it. */
     private void createCustom() {
         if (savePick < 0 || customCopying) return;
         Path src = saves.get(savePick);
@@ -217,7 +217,7 @@ public class Aoe2WorldScreen extends Screen {
         }
     }
 
-    /** Mở thế giới vừa tạo; nếu không gọi được thì về danh sách thế giới để người chơi bấm Play. */
+    /** Open the just created world; if it can't be called, go to the world list for the player to press Play. */
     private void openWorld(String folder) {
         try {
             var flows = minecraft.createWorldOpenFlows();
@@ -272,7 +272,7 @@ public class Aoe2WorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (Aoe2CreateHooks.isMenuEntry(parent.getUiState())) Aoe2CreateHooks.setNormal(parent.getUiState());   // đóng menu khi chưa chọn map → bỏ mục AoE2
+        if (Aoe2CreateHooks.isMenuEntry(parent.getUiState())) Aoe2CreateHooks.setNormal(parent.getUiState());   // menu closed without a map chosen → drop the AoE2 entry
         finish();
     }
 
@@ -372,7 +372,7 @@ public class Aoe2WorldScreen extends Screen {
                 Component label = custom ? Component.literal(font.plainSubstrByWidth(saves.get(idx).getFileName().toString(), lw - 14)) : MAPS[idx].name();
                 g.drawString(font, label, lx + 4, ry + 5, 0xFFFFFF, false);
             }
-            if (count() > MAX_ROWS) {                        // thanh cuộn
+            if (count() > MAX_ROWS) {                        // scrollbar
                 int tot = rows * ROW_H, th = Math.max(10, tot * MAX_ROWS / count());
                 int ty = ly + (tot - th) * scroll / (count() - MAX_ROWS);
                 g.fill(lx + lw - 6, ly, lx + lw, ly + tot, 0xFF202020);
@@ -394,7 +394,7 @@ public class Aoe2WorldScreen extends Screen {
                 int idx = scroll + (int) ((my - (BAR_Y + 20)) / ROW_H);
                 if (idx >= 0 && idx < count()) { if (custom) pickSave(idx); else select(idx); }
             }
-            listOpen = false;                                    // bấm ngoài danh sách thì đóng, không kích hoạt nút phía dưới
+            listOpen = false;                                    // clicking outside the list closes it, without triggering buttons underneath
             return true;
         }
         return super.mouseClicked(mx, my, button);
@@ -416,7 +416,7 @@ public class Aoe2WorldScreen extends Screen {
         return y + 11;
     }
 
-    /** Dùng trong CreateWorldScreen để hiện nhãn nút. */
+    /** Used in CreateWorldScreen to show the button label. */
     public static Component buttonLabel(WorldCreationUiState state) {
         MapDef m = Aoe2CreateHooks.currentMap(state);
         return m == null ? Component.translatable("screen.aoe2.world.open")

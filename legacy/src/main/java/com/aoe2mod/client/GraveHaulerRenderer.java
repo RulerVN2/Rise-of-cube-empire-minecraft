@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-/** v773: vẽ Corpse Wagon (Grave Hauler) bằng GraveHaulerModel; model không có vải màu đội nên vẽ vòng vuông màu đội dưới chân như quái của Horde. */
+/** v773: draws the Corpse Wagon (Grave Hauler) with GraveHaulerModel; the model has no team-colour cloth so a square team-colour ring is drawn underfoot like Horde beasts. */
 public class GraveHaulerRenderer extends MobRenderer<AoeUnitEntity, GraveHaulerModel> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/grave_hauler.png");
     private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");

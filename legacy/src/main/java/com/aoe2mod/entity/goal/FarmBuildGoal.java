@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 
-/** Villager đi tới vị trí ruộng (cạnh Mill/Town Center) rồi dựng từng ô: nước giữa, sau đó farmland + hạt giống. */
+/** The Villager walks to the farm spot (beside a Mill/Town Center) then builds cell by cell: water in the middle, then farmland + seeds. */
 public class FarmBuildGoal extends Goal {
     private static final int STEP_TICKS = 8;
     private static final int TIMEOUT = 3600;
@@ -40,7 +40,7 @@ public class FarmBuildGoal extends Goal {
         cell = 0;
         timer = 0;
         elapsed = 0;
-        villager.setProfession(Profession.FARMER);        // cầm cuốc
+        villager.setProfession(Profession.FARMER);        // hold the hoe
     }
 
     @Override

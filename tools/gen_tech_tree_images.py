@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Ảnh cây công nghệ từng civ, bố cục kiểu bảng AoE2: mỗi công trình một thẻ, cột = thời đại, mũi tên = nâng cấp / tiên quyết.
-Ô bị gạch X đỏ + mờ đi = civ đó KHÔNG có (món chung mà civ thiếu); món riêng của civ KHÁC thì không hiện; viền vàng + ngôi sao = đơn vị / công nghệ riêng của civ.
-Dữ liệu: Techs.java (công nghệ + nâng cấp), TrainRecipe.java (đơn vị huấn luyện + thời đại), aoe2_civs.py (lacks, unique), lang en_us.json (tên).
-Icon: textures/gui/unit và textures/gui/tech của mod (art của mod, không dùng art game gốc).
-Chạy: python3 tools/gen_tech_tree_images.py [thư_mục_ra]   (mặc định ../../tech_trees_aoe_style)."""
+"""Each civ's tech tree image, AoE2 table layout: one card per building, columns = ages, arrows = upgrade / prerequisite.
+Red X + faded = the civ does NOT have it (common things the civ lacks); OTHER civs' unique things aren't shown; gold border + star = the civ's unique unit / tech.
+Data: Techs.java (techs + upgrades), TrainRecipe.java (trained units + ages), aoe2_civs.py (lacks, unique), lang en_us.json (names).
+Icons: the mod's textures/gui/unit and textures/gui/tech (mod art, not the original game's).
+Run: python3 tools/gen_tech_tree_images.py [out_folder]   (default ../../tech_trees_aoe_style)."""
 import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 
@@ -19,7 +19,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "tech_trees
 AGES = ["Dark Age", "Feudal Age", "Castle Age", "Imperial Age"]
 AGE_COL = [(150, 140, 124), (112, 184, 96), (100, 150, 228), (226, 172, 70)]
 
-# thẻ: tiêu đề, loại công trình (tên enum trong Techs / TrainRecipe)
+# card: title, building type (enum name in Techs / TrainRecipe)
 CARDS = [
     ("Town Center / Economy", ["TOWN_CENTER", "MILL", "LUMBER_CAMP", "MINING_CAMP", "MARKET"]),
     ("Barracks", ["BARRACKS"]),
@@ -49,13 +49,13 @@ def font(size, bold=False):
         return ImageFont.load_default()
 
 
-# ---------------------------------------------------------------- dữ liệu
+# ---------------------------------------------------------------- data
 def load_lang():
     return json.load(open(os.path.join(RES, "lang", "en_us.json"), encoding="utf-8"))
 
 
 def parse_train():
-    """[(id, building, minAge)] của đơn vị huấn luyện được (bỏ Xenon, trade cart, villager; spearman ở Monastery trùng Barracks)."""
+    """[(id, building, minAge)] of trainable units (excluding Xenon, trade cart, villager; spearman at Monastery duplicates Barracks)."""
     out, cur, seen = [], None, set()
     for line in open(TRAIN, encoding="utf-8"):
         m = re.search(r"List<TrainRecipe>\s+([A-Z_]+)\s*=", line)
@@ -68,7 +68,7 @@ def parse_train():
 
 
 def build_nodes():
-    """{id: dict(id, building, age, parent, kind)}: đơn vị cơ bản (TrainRecipe) + công nghệ / nâng cấp đơn vị (Techs)."""
+    """{id: dict(id, building, age, parent, kind)}: basic units (TrainRecipe) + techs / unit upgrades (Techs)."""
     nodes = {}
     for uid, b, age in parse_train():
         nodes[uid] = dict(id=uid, building=b, age=age, parent=None, kind="unit")
@@ -85,7 +85,7 @@ def civ_unique(civ_id):
     return u
 
 
-# ---------------------------------------------------------------- bố cục
+# ---------------------------------------------------------------- layout
 def _children(items):
     ids = {n["id"] for n in items}
     kids = {n["id"]: [] for n in items}
@@ -97,7 +97,7 @@ def _children(items):
 
 
 def layout_cols(items):
-    """Cột = thời đại. Mỗi dòng nâng cấp (chuỗi) nằm trên một hàng; chuỗi ngắn xếp dồn lên hàng trống. Trả (pos, số hàng)."""
+    """Columns = ages. Each upgrade line (chain) sits on one row; short chains pack into empty rows. Returns (pos, row count)."""
     kids, roots = _children(items)
     pos, used = {}, set()
 
@@ -108,7 +108,7 @@ def layout_cols(items):
         taken.add((col, r)); out[n["id"]] = (col, r)
         for k in sorted(kids[n["id"]], key=lambda k: k["age"]):
             kc = min(k["age"], 3)
-            if kc > col and (kc, r) in used: ok[0] = False                  # hàng này đã có ô khác ở cột con: thử hàng dưới
+            if kc > col and (kc, r) in used: ok[0] = False                  # this row already has a cell in the child column: try the next row
             sim(k, r if kc > col else r + 1, taken, out, ok)
     for root in sorted(roots, key=lambda n: n["age"]):
         row = 0
@@ -122,7 +122,7 @@ def layout_cols(items):
 
 
 def layout_rows(items, max_cols):
-    """Hàng = thời đại (Castle / Imperial) theo từng dải; cột = chuỗi (đơn vị unique và bản Elite cùng cột). Trả (pos, số hàng)."""
+    """Rows = ages (Castle / Imperial) per band; columns = chains (unique unit and Elite same column). Returns (pos, row count)."""
     kids, roots = _children(items)
     pos, used = {}, set()
 
@@ -149,7 +149,7 @@ def layout_rows(items, max_cols):
     return pos, max((r for _, r in pos.values()), default=0) + 1
 
 
-# ---------------------------------------------------------------- vẽ
+# ---------------------------------------------------------------- draw
 _icons = {}
 
 
@@ -181,7 +181,7 @@ def wrap(text, f, width, d):
 
 
 def draw_node(card, d, nid, x, y, have, unique, name, f):
-    """Ô tại (x, y): icon ICON px + nhãn 2 dòng. Không có -> icon xám tối + X đỏ."""
+    """Cell at (x, y): ICON px icon + 2 line label. Missing -> dark grey icon + red X."""
     ix, iy = x + (CELL_W - ICON) // 2, y + 4
     ic = icon_of(nid)
     if not have:
@@ -202,11 +202,11 @@ def draw_node(card, d, nid, x, y, have, unique, name, f):
 
 def draw_arrow(d, p0, p1, col):
     (x0, y0), (x1, y1) = p0, p1
-    if x1 > x0 + 1:                                   # sang cột phải: ngang - dọc - ngang
+    if x1 > x0 + 1:                                   # to the right column: horizontal - vertical - horizontal
         mx = (x0 + x1) // 2
         d.line([(x0, y0), (mx, y0), (mx, y1), (x1 - 3, y1)], fill=col, width=2)
         d.polygon([(x1, y1), (x1 - 7, y1 - 4), (x1 - 7, y1 + 4)], fill=col)
-    else:                                             # cùng cột: đi vòng bên trái icon (không đè nhãn), xuống ô dưới
+    else:                                             # same column: go around the left of the icon (not over the label), down to the cell below
         gx = x0 - (CELL_W - ICON) // 2 - 7
         d.line([(x0, y0), (gx, y0), (gx, y1), (x1 - 3, y1)], fill=col, width=2)
         d.polygon([(x1, y1), (x1 - 7, y1 - 4), (x1 - 7, y1 + 4)], fill=col)
@@ -239,7 +239,7 @@ def draw_card(title, items, lacks, uniq, names, kind, max_cols=4, fixed_w=None):
         return PAD + c * CELL_W, 44 + r * CELL_H
 
     ids = {n["id"] for n in items}
-    for n in items:                                    # mũi tên vẽ trước, ô đè lên
+    for n in items:                                    # arrows drawn first, cells on top
         par = n["parent"]
         if par in ids and par in pos:
             (px, py), (cx, cy) = cell(par), cell(n["id"])
@@ -281,7 +281,7 @@ def render(civ, nodes, names, lang):
     cols, gap = 3, 18
     card_w = 4 * CELL_W + 2 * PAD
     width = cols * card_w + (cols + 1) * gap
-    others = set().union(*[civ_unique(c["id"]) for c in C.CIVS if c["id"] != civ["id"]]) - uniq      # đơn vị / công nghệ riêng của civ KHÁC: không hiện (kể cả X)
+    others = set().union(*[civ_unique(c["id"]) for c in C.CIVS if c["id"] != civ["id"]]) - uniq      # OTHER civs' unique units / techs: not shown (not even X)
     nodes = {k: v for k, v in nodes.items() if k not in others}
     cards = {}
     for title, kinds in CARDS:

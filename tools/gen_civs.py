@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh Civ.java, lang (civ + GUI) và ảnh xem trước bảng chọn civ. Chạy: python3 tools/gen_civs.py"""
+"""Generates Civ.java, lang (civ + GUI) and the civ picker preview image. Run: python3 tools/gen_civs.py"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -29,19 +29,19 @@ def gen_java():
 import java.util.List;
 import java.util.Set;
 
-/** Nền văn minh. FILE SINH TỰ ĐỘNG từ tools/aoe2_civs.py bằng tools/gen_civs.py: đừng sửa tay. */
+/** Civilizations. AUTO-GENERATED from tools/aoe2_civs.py by tools/gen_civs.py: don't edit by hand. */
 public enum Civ {
 """ + ",\n".join(rows) + """;
 
-    /** Bonus lên người chơi: thuộc tính (max_health, armor, movement_speed), lượng, mult=true là cộng theo tỉ lệ. */
+    /** Player bonus: attribute (max_health, armor, movement_speed), amount, mult=true adds by ratio. */
     public record PlayerBonus(String attribute, double amount, boolean multiplier) {}
 
-    /** Bonus lên lính có ít nhất một tag trùng. hp/dmg/speed là phân số; armor, range cộng thẳng; rate = bắn nhanh hơn. */
+    /** Bonus for soldiers sharing at least one tag. hp/dmg/speed are fractions; armor, range added directly; rate = faster firing. */
     public record UnitBonus(Set<String> tags, double hp, double dmg, double speed, double armor, double range, double rate) {
         public boolean matches(Set<String> unitTags) {
             boolean any = false;
             for (String t : tags) {
-                if (t.startsWith("!")) { if (unitTags.contains(t.substring(1))) return false; }      // "!pike": loại đơn vị có tag này
+                if (t.startsWith("!")) { if (unitTags.contains(t.substring(1))) return false; }      // "!pike": excludes units with this tag
                 else if (unitTags.contains(t)) any = true;
             }
             return any;
@@ -55,11 +55,11 @@ public enum Civ {
     public final List<PlayerBonus> player;
     public final List<UnitBonus> units;
     public final List<KitItem> kit;
-    /** Đơn vị / công nghệ không có trong cây công nghệ của civ. */
+    /** Units / techs not in the civ's tech tree. */
     public final Set<String> lacks;
-    /** Danh sách trắng (The Horde): nếu khác null, civ CHỈ có đúng những id này. */
+    /** Whitelist (The Horde): if not null, the civ has ONLY these ids. */
     public final Set<String> only;
-    /** false = phe đang làm dở: chưa được chọn ngẫu nhiên vào trận (vẫn chọn tay được để thử). */
+    /** false = unfinished faction: never picked randomly for a match (can still be chosen by hand for testing). */
     public final boolean playable;
 
     Civ(String id, int color, List<PlayerBonus> player, List<UnitBonus> units, List<KitItem> kit, Set<String> lacks, Set<String> only, boolean playable) {
@@ -73,7 +73,7 @@ public enum Civ {
         this.playable = playable;
     }
 
-    /** Chọn ngẫu nhiên một civ đã chơi được (bỏ civ làm dở). */
+    /** Pick a random playable civ (skipping unfinished ones). */
     public static Civ random(java.util.Random r) {
         int n = 0;
         for (Civ c : values()) if (c.playable) n++;
@@ -82,7 +82,7 @@ public enum Civ {
         return values()[0];
     }
 
-    /** Civ này có đơn vị / công nghệ `id` trong cây công nghệ không. */
+    /** Whether this civ has unit / tech `id` in its tech tree. */
     public boolean has(String id) { return !lacks.contains(id) && (only == null || only.contains(id)); }
 
     public static Civ byId(String id) {
@@ -95,7 +95,7 @@ public enum Civ {
     open(JAVA, "w", encoding="utf-8").write(src)
 
 
-ROLES = {   # nhãn phong cách chơi của từng civ (en, vi)
+ROLES = {   # each civ's play style label (en, vi)
     "human": ("Economy and Gunpowder Civ", "Civ kinh tế và thuốc súng"),
     "nomad": ("Raider and Siege Civ", "Civ cướp bóc và công thành"),
     "horde": ("Swarm and Curse Civ", "Civ bầy đàn và nguyền rủa"),
@@ -127,9 +127,9 @@ def gen_lang():
     }
     for name, lang in (("en_us", "en"), ("vi_vn", "vi")):
         p = os.path.join(RES, f"{name}.json")
-        if name == "vi_vn": p = os.path.join(HERE, "lang_vi", "vi_vn.json")     # bản Việt cất ngoài mod
+        if name == "vi_vn": p = os.path.join(HERE, "lang_vi", "vi_vn.json")     # Vietnamese version stored outside the mod
         d = json.load(open(p, encoding="utf-8")); d.update(ui[name])
-        for k in [k for k in d if k.startswith("civ.aoe2.") and k.split(".")[2] not in {c["id"] for c in CIVS}]: del d[k]   # xóa civ cũ
+        for k in [k for k in d if k.startswith("civ.aoe2.") and k.split(".")[2] not in {c["id"] for c in CIVS}]: del d[k]   # remove old civs
         for c in CIVS:
             d[f"civ.aoe2.{c['id']}"] = c[lang]
             d[f"civ.aoe2.{c['id']}.unique"] = c[f"unique_{lang}"]
@@ -140,7 +140,7 @@ def gen_lang():
 
 
 def _round_icon(i, out, K, N):
-    """Khiên tròn cho Goths (ván xanh dương + chim đỏ + núm thép), Chinese (đỏ chấm + nút thắt vàng), Celts (ván xanh lục + triskele trắng)."""
+    """Round shields for Goths (blue planks + red bird + steel boss), Chinese (red dots + gold knot), Celts (green planks + white triskele)."""
     import math
     from PIL import Image, ImageDraw
     def Q(x, y): return (K * x, K * y)
@@ -152,7 +152,7 @@ def _round_icon(i, out, K, N):
     if i == "chinese":
         rim, base, dot = (212, 170, 70, 255), (168, 28, 26, 255), (206, 70, 40, 255)
         f.rectangle([0, 0, N, N], fill=base)
-        for yy in range(0, 32):                                    # nền chấm nổi (đinh đồng)
+        for yy in range(0, 32):                                    # embossed dotted background (bronze studs)
             for xx in range(0, 32):
                 if (xx + yy) % 2 == 0: f.ellipse([K * (xx + 0.2), K * (yy + 0.2), K * (xx + 0.8), K * (yy + 0.8)], fill=dot)
         gold = (240, 200, 70, 255); sh = (120, 70, 20, 255)
@@ -160,12 +160,12 @@ def _round_icon(i, out, K, N):
             box = [K * (cx - r), K * (cy - r), K * (cx + r), K * (cy + r)]
             if arc is None: f.ellipse(box, outline=col, width=int(K * w))
             else: f.arc(box, arc[0], arc[1], fill=col, width=int(K * w))
-        cs = ((16, 10.2, 270), (21.8, 16, 0), (16, 21.8, 90), (10.2, 16, 180))      # bốn vòng tròn (trên, phải, dưới, trái) đan vào nhau
+        cs = ((16, 10.2, 270), (21.8, 16, 0), (16, 21.8, 90), (10.2, 16, 180))      # four interlocking circles (top, right, bottom, left)
         for cx, cy, _ in cs:
             ring(cx, cy, 4.6, sh, 2.6); ring(cx, cy, 4.6, gold, 1.5)
-        for k, (cx, cy, st) in enumerate(cs):                      # đan trên-dưới: vẽ đè một cung của mỗi vòng lên vòng kế tiếp
+        for k, (cx, cy, st) in enumerate(cs):                      # over-under weave: redraw one arc of each circle over the next
             ring(cx, cy, 4.6, sh, 2.6, (st - 40, st + 40)); ring(cx, cy, 4.6, gold, 1.5, (st - 38, st + 38))
-        dm = [(16, 12.2), (19.8, 16), (16, 19.8), (12.2, 16)]       # thoi nhỏ ở giữa
+        dm = [(16, 12.2), (19.8, 16), (16, 19.8), (12.2, 16)]       # small diamond in the middle
         f.line([Q(*q) for q in dm + [dm[0]]], fill=sh, width=int(K * 2.2), joint="curve")
         f.line([Q(*q) for q in dm + [dm[0]]], fill=gold, width=int(K * 1.2), joint="curve")
     elif i == "goths":
@@ -176,20 +176,20 @@ def _round_icon(i, out, K, N):
         bird = [(16, 8.2), (19.5, 10.4), (26.5, 8.6), (25, 14), (21.5, 17.5), (19.2, 24.6), (16, 27.6), (12.8, 24.6), (10.5, 17.5), (7, 14), (5.5, 8.6), (12.5, 10.4)]
         f.polygon([Q(*q) for q in bird], fill=red)
         f.line([Q(*q) for q in bird + [bird[0]]], fill=white, width=int(K * 0.9), joint="curve")
-        circ(f, 16, 7.2, 2.0, fill=red, outline=white, width=int(K * 0.8))                       # đầu chim
-        f.polygon([Q(14.6, 6.4), Q(11.8, 5.2), Q(14.4, 8.0)], fill=white)                         # mỏ
-        circ(f, 16, 15.6, 3.6, fill=steel, outline=(90, 96, 104, 255), width=int(K * 0.7))       # núm thép
+        circ(f, 16, 7.2, 2.0, fill=red, outline=white, width=int(K * 0.8))                       # bird head
+        f.polygon([Q(14.6, 6.4), Q(11.8, 5.2), Q(14.4, 8.0)], fill=white)                         # beak
+        circ(f, 16, 15.6, 3.6, fill=steel, outline=(90, 96, 104, 255), width=int(K * 0.7))       # steel boss
         circ(f, 15.0, 14.6, 1.2, fill=(235, 238, 244, 255))
-    elif i == "japanese":                                          # khiên trắng ngà, mặt trời đỏ với tia sáng (Hinomaru / Kyokujitsu)
+    elif i == "japanese":                                          # ivory shield, red sun with rays (Hinomaru / Kyokujitsu)
         rim, base = (212, 170, 70, 255), (238, 232, 218, 255)
         f.rectangle([0, 0, N, N], fill=base)
         red = (176, 28, 40, 255)
-        for k in range(16):                                        # 16 tia đỏ tỏa ra từ tâm
+        for k in range(16):                                        # 16 red rays from the centre
             a0 = k * math.pi / 8.0; a1 = a0 + math.pi / 16.0
             f.polygon([Q(16, 16), Q(16 + 20 * math.cos(a0), 16 + 20 * math.sin(a0)), Q(16 + 20 * math.cos(a1), 16 + 20 * math.sin(a1))], fill=red)
         circ(f, 16, 16, 7.4, fill=base)
         circ(f, 16, 16, 6.2, fill=red)
-    elif i == "vikings":                                           # khiên tròn Bắc Âu: bốn phần tư xanh lục / kem, núm thép
+    elif i == "vikings":                                           # Norse round shield: green / cream quarters, steel boss
         rim, base, cream = (176, 182, 190, 255), (47, 127, 111, 255), (232, 224, 198, 255)
         f.rectangle([0, 0, N, N], fill=base)
         f.rectangle([0, 0, K * 16, K * 16], fill=cream); f.rectangle([K * 16, K * 16, N, N], fill=cream)
@@ -201,7 +201,7 @@ def _round_icon(i, out, K, N):
         f.rectangle([0, 0, N, N], fill=base)
         for x in (7.5, 11.5, 15.5, 19.5, 23.5): f.line([Q(x, 0), Q(x, 32)], fill=plank, width=K // 2)
         white = (246, 246, 240, 255)
-        for k in range(3):                                         # triskele: ba xoắn ốc trắng
+        for k in range(3):                                         # triskele: three white spirals
             a0 = k * 2 * math.pi / 3 - math.pi / 2
             pts = []
             for t in range(0, 31):
@@ -210,8 +210,8 @@ def _round_icon(i, out, K, N):
             f.line(pts, fill=white, width=int(K * 2.1), joint="curve")
             ex, ey = pts[-1]; f.ellipse([ex - K * 1.5, ey - K * 1.5, ex + K * 1.5, ey + K * 1.5], fill=white)
         circ(f, 16, 16, 1.7, fill=white)
-    circ(d, 16, 16, 14.4, fill=dark)                               # viền ngoài tối
-    circ(d, 16, 16, 13.6, fill=rim)                                # vành khiên
+    circ(d, 16, 16, 14.4, fill=dark)                               # dark outer edge
+    circ(d, 16, 16, 13.6, fill=rim)                                # shield rim
     im.paste(face, (0, 0), mask)
     circ(d, 16, 16, 12.8, outline=(0, 0, 0, 90), width=int(K * 0.5))
     im.resize((32, 32), Image.LANCZOS).save(os.path.join(out, i + ".png"))
@@ -219,7 +219,7 @@ def _round_icon(i, out, K, N):
 
 
 def gen_icons():
-    """Biểu tượng 32x32 cho mỗi civ: khiên màu civ + họa tiết riêng (vẽ ở 8x rồi thu nhỏ)."""
+    """32x32 icon per civ: shield in civ colour + own motif (drawn at 8x then downscaled)."""
     from PIL import Image, ImageDraw
     out = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2", "textures", "gui", "civ")
     os.makedirs(out, exist_ok=True)
@@ -228,11 +228,11 @@ def gen_icons():
     art_dir = os.path.join(HERE, "art_civ")
     for civ in CIVS:
         native = os.path.join(art_dir, civ["id"] + "_native.png")
-        if os.path.exists(native):                                 # icon 32x32 vẽ sẵn: chép thẳng
+        if os.path.exists(native):                                 # pre-drawn 32x32 icon: copy as is
             Image.open(native).convert("RGBA").save(os.path.join(out, civ["id"] + ".png"))
             continue
         art = os.path.join(art_dir, civ["id"] + ".png")
-        if os.path.exists(art):                                    # ảnh khiên do người dùng cung cấp (cắt tròn, thu về 32x32)
+        if os.path.exists(art):                                    # shield image from the user (cut round, reduced to 32x32)
             src = Image.open(art).convert("RGBA"); w, h = src.size
             src = src.crop((int(w * 0.05), int(h * 0.04), int(w * 0.95), int(h * 0.94))).resize((32 * 4, 32 * 4), Image.LANCZOS)
             mask = Image.new("L", src.size, 0); ImageDraw.Draw(mask).ellipse([0, 0, src.width - 1, src.height - 1], fill=255)
@@ -249,7 +249,7 @@ def gen_icons():
         d.polygon(P([(5.5, 4.5), (16, 4.5), (16, 27.3), (10.7, 23.8), (5.5, 16.5)]), fill=shade(base, 0.82) + (255,))
         gold = (240, 208, 96, 255); white = (245, 240, 225, 255)
         i = civ["id"]
-        if i == "britons":                       # khiên đỏ, ba sư tử vàng (huy hiệu Anh), viền thép
+        if i == "britons":                       # red shield, three gold lions (English arms), steel rim
             d.polygon(P(shield), fill=(150, 156, 164, 255))
             d.polygon(P(inner), fill=(176, 28, 32, 255))
             d.polygon(P([(5.5, 4.5), (16, 4.5), (16, 27.3), (10.7, 23.8), (5.5, 16.5)]), fill=(150, 22, 28, 255))
@@ -257,51 +257,51 @@ def gen_icons():
                 sx = sc * 1.5; sy = sc * 0.8
                 def Q(x, y): return (K * (cx + x * sx), K * (cy + y * sy))
                 def E(x0, y0, x1, y1): a_, b_ = Q(x0, y0), Q(x1, y1); d.ellipse([a_[0], a_[1], b_[0], b_[1]], fill=gold)
-                E(-4, -1.6, 3, 1.4)                                  # thân
-                E(2, -3.6, 5, -0.6); E(1.6, -3.8, 4.4, -1.2)        # đầu + bờm
-                d.polygon([Q(-3.5, 0), Q(-5, 3), Q(-3.8, 3), Q(-2.5, 1)], fill=gold)   # chân sau
-                d.polygon([Q(2, 0.5), Q(3.8, 3), Q(2.6, 3), Q(1.2, 1)], fill=gold)    # chân trước
-                d.polygon([Q(-3.5, -1), Q(-5.2, -3.5), Q(-4.2, -3.8), Q(-2.8, -1.6)], fill=gold)  # đuôi
-                d.polygon([Q(4.2, -2.6), Q(6, -2.4), Q(4.4, -1.6)], fill=gold)          # miệng
+                E(-4, -1.6, 3, 1.4)                                  # body
+                E(2, -3.6, 5, -0.6); E(1.6, -3.8, 4.4, -1.2)        # head + mane
+                d.polygon([Q(-3.5, 0), Q(-5, 3), Q(-3.8, 3), Q(-2.5, 1)], fill=gold)   # hind leg
+                d.polygon([Q(2, 0.5), Q(3.8, 3), Q(2.6, 3), Q(1.2, 1)], fill=gold)    # front leg
+                d.polygon([Q(-3.5, -1), Q(-5.2, -3.5), Q(-4.2, -3.8), Q(-2.8, -1.6)], fill=gold)  # tail
+                d.polygon([Q(4.2, -2.6), Q(6, -2.4), Q(4.4, -1.6)], fill=gold)          # mouth
             lion(15.5, 9.3, 1.0); lion(15.5, 15.6, 1.0); lion(15.5, 21.4, 0.8)
-        elif i == "mongols":                     # khiên tròn xanh, trăng lưỡi liềm + mặt trời + ngọn lửa (Soyombo)
+        elif i == "mongols":                     # blue round shield, crescent + sun + flame (Soyombo)
             d.rectangle([0, 0, N, N], fill=(0, 0, 0, 0))
             d.ellipse([K * 2, K * 2, K * 30, K * 30], fill=(150, 156, 164, 255))
             d.ellipse([K * 3.5, K * 3.5, K * 28.5, K * 28.5], fill=(40, 110, 190, 255))
             d.pieslice([K * 3.5, K * 3.5, K * 28.5, K * 28.5], 90, 270, fill=(34, 96, 170, 255))
-            d.ellipse([K * 7.5, K * 14, K * 24.5, K * 29], fill=gold)                      # trăng lưỡi liềm (mở lên)
+            d.ellipse([K * 7.5, K * 14, K * 24.5, K * 29], fill=gold)                      # crescent (opening upward)
             d.ellipse([K * 8.8, K * 11.8, K * 23.2, K * 24.6], fill=(40, 110, 190, 255))
             d.pieslice([K * 8.8, K * 11.8, K * 23.2, K * 24.6], 90, 270, fill=(34, 96, 170, 255))
-            d.ellipse([K * 13.6, K * 12, K * 18.4, K * 16.8], fill=gold)                    # mặt trời
-            d.polygon(P([(16, 6), (17.4, 8.4), (16.6, 10.2), (16, 11.4), (15.4, 10.2), (14.6, 8.4)]), fill=gold)  # lửa giữa
-            d.polygon(P([(12, 8), (13.6, 9.2), (13.8, 11.2), (12.4, 10.6), (11.4, 9.4)]), fill=gold)             # lửa trái
-            d.polygon(P([(20, 8), (18.4, 9.2), (18.2, 11.2), (19.6, 10.6), (20.6, 9.4)]), fill=gold)             # lửa phải
+            d.ellipse([K * 13.6, K * 12, K * 18.4, K * 16.8], fill=gold)                    # sun
+            d.polygon(P([(16, 6), (17.4, 8.4), (16.6, 10.2), (16, 11.4), (15.4, 10.2), (14.6, 8.4)]), fill=gold)  # middle flame
+            d.polygon(P([(12, 8), (13.6, 9.2), (13.8, 11.2), (12.4, 10.6), (11.4, 9.4)]), fill=gold)             # left flame
+            d.polygon(P([(20, 8), (18.4, 9.2), (18.2, 11.2), (19.6, 10.6), (20.6, 9.4)]), fill=gold)             # right flame
             d.ellipse([K * 2, K * 2, K * 30, K * 30], outline=(30, 22, 12, 255), width=K)
             im.resize((32, 32), Image.LANCZOS).save(os.path.join(out, i + ".png"))
             continue
-        elif i == "franks":                      # khiên xanh, ba hoa bách hợp vàng (2 trên, 1 dưới), viền thép
+        elif i == "franks":                      # blue shield, three gold fleurs-de-lis (2 top, 1 bottom), steel rim
             d.polygon(P(shield), fill=(150, 156, 164, 255))
             d.polygon(P(inner), fill=(36, 82, 168, 255))
             d.polygon(P([(5.5, 4.5), (16, 4.5), (16, 27.3), (10.7, 23.8), (5.5, 16.5)]), fill=(28, 66, 140, 255))
             def fleur(cx, cy, sc):
                 def Q(x, y): return (K * (cx + x * sc), K * (cy + y * sc))
                 def E(x0, y0, x1, y1): a_, b_ = Q(x0, y0), Q(x1, y1); d.ellipse([a_[0], a_[1], b_[0], b_[1]], fill=gold)
-                E(-1.1, -5, 1.1, 1.5)                                    # cánh giữa
+                E(-1.1, -5, 1.1, 1.5)                                    # middle petal
                 d.polygon([Q(0, -6.2), Q(1.2, -4), Q(-1.2, -4)], fill=gold)
-                E(-4.4, -3.2, -1.4, 1.8); E(1.4, -3.2, 4.4, 1.8)       # hai cánh bên
+                E(-4.4, -3.2, -1.4, 1.8); E(1.4, -3.2, 4.4, 1.8)       # side petals
                 d.polygon([Q(-4.3, -1.2), Q(-3, -3.2), Q(-1.6, -0.6)], fill=gold)
                 d.polygon([Q(4.3, -1.2), Q(3, -3.2), Q(1.6, -0.6)], fill=gold)
-                d.rectangle([Q(-3.8, 1.6)[0], Q(-3.8, 1.6)[1], Q(3.8, 2.8)[0], Q(3.8, 2.8)[1]], fill=gold)   # đai
-                d.polygon([Q(-1.1, 2.8), Q(1.1, 2.8), Q(2, 5.5), Q(0, 4.6), Q(-2, 5.5)], fill=gold)         # chân
+                d.rectangle([Q(-3.8, 1.6)[0], Q(-3.8, 1.6)[1], Q(3.8, 2.8)[0], Q(3.8, 2.8)[1]], fill=gold)   # band
+                d.polygon([Q(-1.1, 2.8), Q(1.1, 2.8), Q(2, 5.5), Q(0, 4.6), Q(-2, 5.5)], fill=gold)         # legs
             fleur(10.8, 10.2, 0.85); fleur(21.2, 10.2, 0.85); fleur(16, 19.2, 0.8)
-        elif i == "byzantines":                  # khiên đỏ hình mũi nhọn, thập tự vàng, bốn chữ B
+        elif i == "byzantines":                  # pointed red shield, gold cross, four letters B
             d.rectangle([0, 0, N, N], fill=(0, 0, 0, 0))
             kite = [(6, 3), (26, 3), (27, 11), (24, 20), (16, 29), (8, 20), (5, 11)]
             kin = [(7.5, 4.5), (24.5, 4.5), (25.5, 11), (22.8, 19.3), (16, 27), (9.2, 19.3), (6.5, 11)]
             d.polygon(P(kite), fill=(150, 156, 164, 255))
             d.polygon(P(kin), fill=(178, 34, 34, 255))
             d.polygon(P([(7.5, 4.5), (16, 4.5), (16, 27), (9.2, 19.3), (6.5, 11)]), fill=(146, 24, 28, 255))
-            d.rectangle([K * 14.6, K * 4.5, K * 17.4, K * 27], fill=gold)      # thập tự
+            d.rectangle([K * 14.6, K * 4.5, K * 17.4, K * 27], fill=gold)      # cross
             d.rectangle([K * 6.5, K * 10.4, K * 25.5, K * 13.2], fill=gold)
             d.line([K * 14.6, K * 4.5, K * 14.6, K * 27], fill=(120, 80, 20, 255), width=3)
             def beta(cx, cy, flip):
@@ -315,7 +315,7 @@ def gen_icons():
             d.line(P(kite + [kite[0]]), fill=(30, 22, 12, 255), width=K)
             im.resize((32, 32), Image.LANCZOS).save(os.path.join(out, i + ".png"))
             continue
-        elif i in ("chinese", "goths", "celts", "japanese", "vikings"):           # khiên tròn theo hình tham khảo của người dùng
+        elif i in ("chinese", "goths", "celts", "japanese", "vikings"):           # round shield after the user's reference
             _round_icon(i, out, K, N)
             continue
         d.line(P(shield + [shield[0]]), fill=(30, 22, 12, 255), width=K)

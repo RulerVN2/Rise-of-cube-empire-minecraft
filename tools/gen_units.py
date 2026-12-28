@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh skin lính, texture thẻ triệu hồi, model/lang/công thức cho trứng + thẻ. Chạy: python3 tools/gen_units.py"""
+"""Generate soldier skins, summon card textures, model/lang/recipes for eggs + cards. Run: python3 tools/gen_units.py"""
 import json, os, sys
 from PIL import Image, ImageDraw
 
@@ -24,9 +24,9 @@ def rgb(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255, 255)
 def shade(c, k): return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + (255,)
 
 
-# ---------------------------------------------------------------- skin 64x64 (bố cục HumanoidModel)
+# ---------------------------------------------------------------- 64x64 skin (HumanoidModel layout)
 def box(img, x, y, w, h, d, faces):
-    """Tô một khối w*h*d có UV gốc (x,y): faces = {top,bottom,right,front,left,back: màu hoặc hàm(px,py)->màu}."""
+    """Paint a w*h*d box with UV origin (x,y): faces = {top,bottom,right,front,left,back: colour or function(px,py)->colour}."""
     dr = ImageDraw.Draw(img)
     rects = {"top": (x + d, y, w, d), "bottom": (x + d + w, y, w, d),
              "right": (x, y + d, d, h), "front": (x + d, y + d, w, h),
@@ -39,7 +39,7 @@ def box(img, x, y, w, h, d, faces):
 
 
 def make_skin_rich(path, shirt, pants, hair=None):
-    """Skin chi tiết (tools/skins.py) cho dân làng."""
+    """Detailed skin (tools/skins.py) for villagers."""
     import skins
     skins.make_unit_skin(path, dict(skin="light", hair="dark_brown", hair_style="mop", beard="none",
                                     tunic=tuple(shirt[:3]) + (255,), pants=tuple(pants[:3]) + (255,)))
@@ -51,7 +51,7 @@ def make_skin(path, shirt=(214, 206, 188, 255), shirt_d=(186, 178, 160, 255), pa
     eye, mouth = (40, 40, 56, 255), (170, 96, 84, 255)
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 
-    def face(i, j):                       # mặt trước đầu 8x8
+    def face(i, j):                       # 8x8 head front
         if j < 2: return hair
         if j == 4 and i in (1, 2, 5, 6): return eye
         if j == 6 and i in (3, 4): return mouth
@@ -68,16 +68,16 @@ def make_skin(path, shirt=(214, 206, 188, 255), shirt_d=(186, 178, 160, 255), pa
     img.save(path)
 
 
-# ---------------------------------------------------------------- thẻ triệu hồi 16x16
+# ---------------------------------------------------------------- 16x16 summon card
 def make_card(path, color):
     c = rgb(color)
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
-    dr.rectangle((3, 0, 12, 15), fill=(58, 40, 26, 255))              # viền
-    dr.rectangle((4, 1, 11, 14), fill=(226, 208, 168, 255))           # giấy da
-    dr.rectangle((4, 1, 11, 3), fill=c)                               # dải màu đơn vị
+    dr.rectangle((3, 0, 12, 15), fill=(58, 40, 26, 255))              # border
+    dr.rectangle((4, 1, 11, 14), fill=(226, 208, 168, 255))           # parchment
+    dr.rectangle((4, 1, 11, 3), fill=c)                               # unit colour band
     dr.line((4, 4, 11, 4), fill=shade(c, 0.6))
-    # huy hiệu khiên nhỏ
+    # small shield badge
     for (x, y0, y1) in ((6, 6, 10), (7, 6, 12), (8, 6, 12), (9, 6, 10)):
         dr.line((x, y0, x, y1), fill=shade(c, 0.85))
     dr.point((7, 8), fill=(240, 232, 200, 255)); dr.point((8, 8), fill=(240, 232, 200, 255))
@@ -93,7 +93,7 @@ def gen_java():
         rows.append(f'    {u["id"].upper()}("{u["id"]}", "{u["weapon"]}", {off}, "{u["armor"]}", Style.{u["style"]}, '
                     f'{u["hp"]}D, {u["speed"]}D, {u["interval"]}, {u["dmg"]}D, {u["vel"]}F, {u["spread"]}F, '
                     f'0x{u["egg"][0]:06X}, 0x{u["egg"][1]:06X}, ' + f'{"true" if u["mounted"] else "false"}, "{u["horse_armor"]}", {SIZE.get(u["id"], (0.6, 1.95))[0]}F, {SIZE.get(u["id"], (0.6, 1.95))[1]}F, 0, 0, 0F, 0F, 0F, ' + ", ".join(f'"{x}"' for x in u["tags"]) + ')')
-    for u in SIEGE + SHIPS:       # (v414: tàu cùng dạng dòng) vũ khí công thành: không vũ khí/khiên/giáp, hitbox riêng, sát thương vào công trình (building) + hồi chiêu (reload, tick)
+    for u in SIEGE + SHIPS:       # (v414: ships same line format) siege: no weapon/shield/armour, own hitbox, building damage (building) + cooldown (reload, tick)
         rows.append(f'    {u["id"].upper()}("{u["id"]}", "", null, "", Style.{u["style"]}, '
                     f'{u["hp"]}D, {u["speed"]}D, {u["interval"]}, {u["dmg"]}D, {u["vel"]}F, {u["spread"]}F, '
                     f'0x{u["egg"][0]:06X}, 0x{u["egg"][1]:06X}, false, "", {u["width"]}F, {u["height"]}F, {u["building"]}, {u["reload"]}, {u.get("reach", 0)}F, {u.get("minreach", 0)}F, {u.get("blast", 0)}F, ' + ", ".join(f'"{x}"' for x in u["tags"]) + ')')
@@ -102,13 +102,13 @@ def gen_java():
 import java.util.Set;
 
 /**
- * Danh sách đơn vị lính triệu hồi được. FILE SINH TỰ ĐỘNG từ tools/aoe2_sets.py (UNITS) bằng
- * tools/gen_units.py: đừng sửa tay. Vũ khí/khiên/giáp tra theo tên item của mod (aoe2:<tên>).
+ * List of summonable soldiers. AUTO-GENERATED from tools/aoe2_sets.py (UNITS) by
+ * tools/gen_units.py: don't edit by hand. Weapons/shields/armour looked up by the mod's item name (aoe2:<name>).
  */
 public enum UnitType {
 """ + ",\n".join(rows) + """;
 
-    /** Kiểu bắn xa: tầm bắn (block) và độ nâng đường đạn. NONE = cận chiến. */
+    /** Ranged style: range (blocks) and arc lift. NONE = melee. */
     public enum Style {
         NONE(0.0F, 0.0D), BOW(18.0F, 0.2D), LONGBOW(24.0F, 0.25D), CROSSBOW(18.0F, 0.15D), JAVELIN(12.0F, 0.2D), AXE(15.0F, 0.12D), CANNON(16.0F, 0.1D),
         BOULDER(24.0F, 0.0D), BOLT(24.0F, 0.02D);
@@ -124,26 +124,26 @@ public enum UnitType {
 
     public final String id;
     public final String weapon;
-    public final String offhand;       // null = không có khiên
+    public final String offhand;       // null = no shield
     public final String armor;
     public final Style style;
     public final double health;
     public final double speed;
-    public final int shootInterval;    // tick giữa hai phát bắn
+    public final int shootInterval;    // ticks between two shots
     public final double projDamage;
     public final float projSpeed;
     public final float spread;
     public final int eggBackground;
     public final int eggSpots;
-    public final boolean mounted;      // spawn là có ngựa
+    public final boolean mounted;      // spawns with a horse
     public final String horseArmor;    // "", leather, iron, gold, diamond
-    public final float width, height;  // hitbox (lính người 0.6 x 1.95; siege lớn hơn)
-    public final int buildingDamage;   // sát thương mỗi đòn lên công trình (vũ khí công thành; 0 = không đánh công trình)
-    public final int reloadTicks;      // hồi chiêu đòn công thành (tick)
-    public final float reach;          // tầm bắn riêng (block) của vũ khí công thành; 0 = theo Style
-    public final float minReach;       // tầm tối thiểu (block): gần hơn thì không bắn được (Mangonel, Bombard Cannon)
-    public final float blast;          // bán kính nổ (block) của đạn Mangonel / Onager / Bombard Cannon
-    public final Set<String> tags;     // nhóm đơn vị, dùng cho bonus nền văn minh
+    public final float width, height;  // hitbox (human soldier 0.6 x 1.95; siege larger)
+    public final int buildingDamage;   // damage per hit on buildings (siege; 0 = can't hit buildings)
+    public final int reloadTicks;      // siege attack cooldown (ticks)
+    public final float reach;          // siege's own range (blocks); 0 = by Style
+    public final float minReach;       // minimum range (blocks): closer can't fire (Mangonel, Bombard Cannon)
+    public final float blast;          // blast radius (blocks) of Mangonel / Onager / Bombard Cannon rounds
+    public final Set<String> tags;     // unit group, for civ bonuses
 
     UnitType(String id, String weapon, String offhand, String armor, Style style, double health, double speed,
              int shootInterval, double projDamage, float projSpeed, float spread, int eggBackground, int eggSpots,
@@ -177,7 +177,7 @@ public enum UnitType {
 
     public boolean isSiege() { return tags.contains("siege"); }
 
-    /** Tầm bắn của đơn vị (block): riêng nếu có, không thì theo kiểu bắn. */
+    /** Unit's range (blocks): own if any, else by style. */
     public float range() { return reach > 0F ? reach : style.range; }
 
     public static UnitType byId(String id) {
@@ -195,7 +195,7 @@ def main():
     gen_java()
     import skins
     make_skin(os.path.join(ASSETS, "textures", "entity", "unit.png"))
-    for u in UNITS:       # mỗi loại lính một skin riêng
+    for u in UNITS:       # each soldier type own skin
         prof = skins.PROFILES.get(u["id"]) or dict(tunic=(150, 130, 100, 255), pants=(90, 70, 50, 255))
         skins.make_unit_skin(os.path.join(ASSETS, "textures", "entity", "unit", u["id"] + ".png"), prof)
     en, vi = {}, {}

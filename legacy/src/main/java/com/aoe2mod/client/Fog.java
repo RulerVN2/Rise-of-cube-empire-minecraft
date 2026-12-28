@@ -25,35 +25,35 @@ import org.lwjgl.glfw.GLFW;
 
 
 /**
- * Sương mù chiến tranh trong thế giới (chỉ khi camera RTS bật, chỉ phía client, thuần hình ảnh):
- *  - chưa khám phá: phủ tối mờ ~80% (v353, trước là đen hoàn toàn); đã khám phá nhưng không còn thấy: phủ tối khoảng 50%; đang thấy: bình thường.
- *  - thực thể (lính, dân làng, thú, người chơi khác) nằm ngoài vùng đang thấy không được vẽ.
- * Tầm nhìn và vùng đã khám phá dùng chung với Minimap (lính 30, dân làng 24, công trình 32 block, +8 mỗi Town Watch / Town Patrol).
- * Lớp phủ là các ô 2x2 block đặt sát mặt trên địa hình (theo heightmap), gộp theo hàng để ít hình chữ nhật.
- * Phím J bật / tắt. Giới hạn: người chơi dùng bản mod đã sửa vẫn thấy được địch (chưa chặn phía server).
+ * In-world fog of war (only with the RTS camera, client only, purely visual):
+ *  - unexplored: ~80% dim (v353, before fully black); explored but not visible: ~50% dim; visible: normal.
+ *  - entities (soldiers, villagers, animals, other players) outside vision are not drawn.
+ * Vision and explored areas are shared with the Minimap (soldiers 30, villagers 24, buildings 32 blocks, +8 per Town Watch / Town Patrol).
+ * The overlay is 2x2-block cells laid just above the terrain (by heightmap), merged per row to reduce rectangles.
+ * J toggles. Limitation: players with a modified client can still see enemies (not blocked server side).
  */
 public final class Fog {
     public static boolean enabled = true;
-    /** Độ đậm lớp phủ vùng đã khám phá (0..1). */
+    /** Overlay strength for explored areas (0..1). */
     private static final float DARK_ALPHA = 0.5F;
-    /** v353: vùng chưa khám phá tối mờ (thấy lờ mờ địa hình) thay vì đen hoàn toàn. */
+    /** v353: unexplored areas are dimmed (terrain faintly visible) instead of fully black. */
     private static final float UNEXPLORED_ALPHA = 0.8F;
     private static final int CELL = 2;
-    private static final int MAX_HALF = 110;                  // nửa cạnh tối đa của vùng vẽ quanh điểm nhìn camera
-    private static final double LIFT = 0.04D;                 // nâng lớp phủ khỏi mặt khối để không bị z-fighting
+    private static final int MAX_HALF = 110;                  // maximum half side of the drawn area around the camera look point
+    private static final double LIFT = 0.04D;                 // lift the overlay off block faces to avoid z-fighting
 
     public static final KeyMapping TOGGLE = new KeyMapping("key.aoe2.fog_toggle", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_J, "key.categories.aoe2");
 
-    // lưới vùng đang vẽ: gốc (gx0, gz0) tính theo block, w x h ô
+    // grid of the drawn area: origin (gx0, gz0) in blocks, w x h cells
     private static int gx0, gz0, gw, gh;
-    private static byte[] state = new byte[0];                // 0 chưa khám phá, 1 đã khám phá, 2 đang thấy
-    private static short[] height = new short[0];             // Y mặt trên của ô (-32768 = chunk chưa tải)
+    private static byte[] state = new byte[0];                // 0 unexplored, 1 explored, 2 visible
+    private static short[] height = new short[0];             // Y of the cell top (-32768 = chunk not loaded)
     private static int lastUpdate = -1000;
-    private static boolean pending;                           // còn ô chưa có chunk: cập nhật dồn để phủ đen ngay khi chunk về (không lộ địa hình)
+    private static boolean pending;                           // cells still without a chunk: update in bursts to cover black as soon as it arrives (no terrain leak)
     private static double lastFx = Double.NaN, lastFz = Double.NaN;
 
-    /** Camera nhảy tới điểm mới (minimap): dựng lại lưới ngay ở tick kế tiếp thay vì chờ tới 0,5 giây. */
+    /** Camera jumps to a new point (minimap): rebuild the grid next tick instead of waiting up to 0.5 s. */
     public static void invalidate() { lastUpdate = -1000; }
 
     private static final java.util.Map<net.minecraft.world.entity.Entity, Long> LAST_SEEN = new java.util.WeakHashMap<>();
@@ -62,7 +62,7 @@ public final class Fog {
 
     public static boolean active() { return enabled && RtsCamera.active && ClientMatch.fogOn(); }
 
-    // ------------------------------------------------------------------ cập nhật lưới
+    // ------------------------------------------------------------------ update the grid
     private static void update(Minecraft mc) {
         Minimap.updateVision(mc);
         double[] c = RtsCamera.groundCorners();
@@ -96,7 +96,7 @@ public final class Fog {
         pending = missing;
         lastFx = fx;
         lastFz = fz;
-        for (double[] s : Minimap.visionSources()) {                      // đánh dấu các ô trong bán kính nhìn
+        for (double[] s : Minimap.visionSources()) {                      // mark cells within vision radius
             double r = s[2];
             int i0 = Math.max(0, (int) Math.floor((s[0] - r - gx0) / CELL)), i1 = Math.min(gw - 1, (int) Math.ceil((s[0] + r - gx0) / CELL));
             int j0 = Math.max(0, (int) Math.floor((s[1] - r - gz0) / CELL)), j1 = Math.min(gh - 1, (int) Math.ceil((s[1] + r - gz0) / CELL));
@@ -110,7 +110,7 @@ public final class Fog {
         }
     }
 
-    // ------------------------------------------------------------------ sự kiện
+    // ------------------------------------------------------------------ events
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModBus {
         @SubscribeEvent
@@ -119,7 +119,7 @@ public final class Fog {
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
     public static class ForgeBus {
-        /** v202: số lần Fog huỷ vẽ một thực thể (chẩn đoán nhấp nháy; in ra log mỗi 5 giây). */
+        /** v202: times Fog cancelled drawing an entity (flicker diagnostics; logged every 5 s). */
         public static volatile int fogCulled;
         @SubscribeEvent
         public static void onTick(TickEvent.ClientTickEvent event) {
@@ -133,7 +133,7 @@ public final class Fog {
             if (mc.player == null || mc.level == null || !active()) return;
             boolean moved = Double.isNaN(lastFx) || Math.abs(RtsCamera.focusX() - lastFx) > 1.5D || Math.abs(RtsCamera.focusZ() - lastFz) > 1.5D;
             boolean slow = com.aoe2mod.ClientConfig.FOG_SLOW.get();
-            int every = moved ? (slow ? 3 : 1) : pending ? (slow ? 6 : 3) : (slow ? 20 : 10);                         // kéo camera / chunk mới tới: cập nhật mỗi tick, tránh lộ địa hình chưa khám phá
+            int every = moved ? (slow ? 3 : 1) : pending ? (slow ? 6 : 3) : (slow ? 20 : 10);                         // dragging the camera / new chunks arriving: update every tick to avoid revealing unexplored terrain
             if (mc.player.tickCount - lastUpdate >= every || mc.player.tickCount < lastUpdate) {
                 lastUpdate = mc.player.tickCount;
                 update(mc);
@@ -146,16 +146,16 @@ public final class Fog {
             lastUpdate = -1000;
         }
 
-        /** Không vẽ thực thể nằm ngoài vùng đang thấy. */
+        /** Don't draw entities outside vision. */
         @SubscribeEvent
         public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-            if (!active() || gw == 0 || UnitPortrait.drawing) return;      // v724: thực thể mẫu của chân dung đứng ở (0,0,0), không được cắt theo sương mù
+            if (!active() || gw == 0 || UnitPortrait.drawing) return;      // v724: the portrait's sample entity stands at (0,0,0), must not be culled by fog
             net.minecraft.world.entity.LivingEntity e = event.getEntity();
             long now = System.currentTimeMillis();
             if (Minimap.isVisible(e.getX(), e.getZ())) { LAST_SEEN.put(e, now); return; }
             Long seen = LAST_SEEN.get(e);
-            if (seen != null && Minimap.isVisibleNear(e.getX(), e.getZ(), 5.0D)) { LAST_SEEN.put(e, now); return; }     // v302: trễ ở mép tầm nhìn (thú đi dọc mép không nhấp nháy)
-            if (seen == null || now - seen > 400L) { event.setCanceled(true); fogCulled++; }          // vừa ra khỏi tầm nhìn < 0,4 giây vẫn vẽ: không nhấp nháy ở mép sương mù
+            if (seen != null && Minimap.isVisibleNear(e.getX(), e.getZ(), 5.0D)) { LAST_SEEN.put(e, now); return; }     // v302: delay at the vision edge (animals walking along it don't flicker)
+            if (seen == null || now - seen > 400L) { event.setCanceled(true); fogCulled++; }          // just left vision < 0.4 s ago still drawn: no flicker at the fog edge
         }
 
         @SubscribeEvent
@@ -176,7 +176,7 @@ public final class Fog {
                     byte s = state[idx];
                     short h = height[idx];
                     if (s == 2 || h == Short.MIN_VALUE) { i++; continue; }
-                    int k = i + 1;                                   // gộp các ô liền nhau cùng trạng thái và cùng độ cao
+                    int k = i + 1;                                   // merge adjacent cells with the same state and height
                     while (k < gw && state[j * gw + k] == s && height[j * gw + k] == h) k++;
                     float x0 = (float) (gx0 + i * CELL - cam.x), x1 = (float) (gx0 + k * CELL - cam.x);
                     float z0 = (float) (gz0 + j * CELL - cam.z), z1 = (float) (gz0 + (j + 1) * CELL - cam.z);

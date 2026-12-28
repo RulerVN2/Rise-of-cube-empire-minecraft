@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nhập bản vẽ công trình Human (tools/art_human/blueprints/*.txt) -> data/aoe2/buildings/<id>_human.json. Dùng lại bộ đọc của gen_nomad_pack."""
+"""Import Human building blueprints (tools/art_human/blueprints/*.txt) -> data/aoe2/buildings/<id>_human.json. Reuses gen_nomad_pack's reader."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_nomad_pack as g

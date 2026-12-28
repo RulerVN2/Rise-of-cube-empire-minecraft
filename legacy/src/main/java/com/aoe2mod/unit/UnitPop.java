@@ -1,8 +1,8 @@
 package com.aoe2mod.unit;
 
 /**
- * Chỗ ở (dân số) mỗi đơn vị chiếm, như "Food" của Warcraft 3: dân 1, bộ binh / cung thủ / hỗ trợ 2, súng / kỵ xạ / máy bắn 3,
- * kỵ binh nặng / Iron Golem / Rhino Ram / Zombie Brute 4. Số đặt theo bảng tham khảo Warcraft 3, CHƯA cân bằng qua chơi thật.
+ * Housing each unit takes, like Warcraft 3 "Food": villager 1, infantry / archers / support 2, guns / cavalry archers / siege 3,
+ * heavy cavalry / Iron Golem / Rhino Ram / Zombie Brute 4. Set by a Warcraft 3 reference table, NOT balanced through real play.
  */
 public final class UnitPop {
     private UnitPop() {}

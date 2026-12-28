@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
-/** Đưa người chơi và đơn vị của họ vào team vanilla theo màu (tên hiện đúng màu, không đổi PvP). */
+/** Put the player and their units in the vanilla team of their colour (names show in colour, PvP unchanged). */
 public final class TeamColors {
     private TeamColors() {}
 
@@ -23,7 +23,7 @@ public final class TeamColors {
     public static void apply(ServerPlayer player) {
         Scoreboard sb = player.getServer().getScoreboard();
         PlayerColor c = CivData.getColor(player);
-        player.refreshDisplayName();                       // v447: tên trong chat đổi sang đúng màu người chơi
+        player.refreshDisplayName();                       // v447: chat names take the player's colour
         sb.addPlayerToTeam(player.getScoreboardName(), team(sb, c));
         for (var level : player.getServer().getAllLevels())
             for (Entity e : level.getAllEntities()) {
@@ -33,8 +33,8 @@ public final class TeamColors {
             }
     }
 
-    /** Gọi khi một đơn vị có chủ mới. */
-    /** Đơn vị của ô kịch bản không có người ngồi: vào team màu của ô. */
+    /** Called when a unit gets a new owner. */
+    /** Units of a scenario slot with nobody seated: join that slot's colour team. */
     public static void joinColor(Entity unit, net.minecraft.server.MinecraftServer server, PlayerColor color) {
         Scoreboard sb = server.getScoreboard();
         sb.addPlayerToTeam(unit.getStringUUID(), team(sb, color));

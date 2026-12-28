@@ -12,9 +12,9 @@ import net.minecraftforge.common.util.Lazy;
 import java.util.function.Supplier;
 
 /**
- * Vật liệu giáp của từng đơn vị. Tên "aoe2:<name>" làm Forge tìm texture tại
- * assets/aoe2/textures/models/armor/<name>_layer_1.png (+ _overlay) và _layer_2.png (+ _overlay).
- * defaultColor là màu khi chưa nhuộm (màu người chơi trong AoE2).
+ * Each unit's armour material. The name "aoe2:<name>" makes Forge find the texture at
+ * assets/aoe2/textures/models/armor/<name>_layer_1.png (+ _overlay) and _layer_2.png (+ _overlay).
+ * defaultColor is the undyed colour (the AoE2 player colour).
  */
 public enum ModArmorMaterials implements ArmorMaterial {
     //  name            dura  defense {helmet, chest, legs, boots}  ench  sound                             color     repair
@@ -167,7 +167,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     ELITE_STEPPE_LANCER("elite_steppe_lancer", 12, new int[]{2, 5, 3, 2}, 11, SoundEvents.ARMOR_EQUIP_CHAIN, 0xB0283A,
             () -> Ingredient.of(Items.LEATHER));
 
-    /** Độ bền gốc theo thứ tự {helmet, chestplate, leggings, boots} (giống vanilla). */
+    /** Base durability in order {helmet, chestplate, leggings, boots} (like vanilla). */
     private static final int[] BASE_DURABILITY = {11, 16, 15, 13};
 
     private final String name;

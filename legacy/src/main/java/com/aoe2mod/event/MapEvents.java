@@ -24,9 +24,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Thế giới Arabia: lần đầu có người vào thì bật RTS, đặt biên map. Từ v122 người chơi vào PHÒNG CHỜ (MatchControl) và chỉ nhận
- * khu xuất phát (Town Center dựng sẵn, 3 dân làng, tài nguyên theo cài đặt) khi chủ phòng bấm Start.
- * Thế giới tạo trước v122 giữ cách cũ: đang chơi; người mới vào làm khán giả (chủ phòng xếp chỗ bằng /aoe2 slot).
+ * Arabia world: the first join turns on RTS and sets the map border. Since v122 players enter the LOBBY (MatchControl) and only get
+ * their starting area (prebuilt Town Center, 3 villagers, resources per settings) when the host presses Start.
+ * Worlds created before v122 keep the old way: playing; newcomers spectate (the host seats them with /aoe2 slot).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class MapEvents {
@@ -37,7 +37,7 @@ public class MapEvents {
         if (!(event.getEntity() instanceof ServerPlayer sp)) return;
         ServerLevel ow = sp.server.overworld();
         if (!(ow.getChunkSource().getGenerator() instanceof ArabiaChunkGenerator gen)) {
-            if (com.aoe2mod.game.MatchControl.custom(sp.server)) {             // Custom map: cùng phòng chờ, không có biên / vị trí cố định
+            if (com.aoe2mod.game.MatchControl.custom(sp.server)) {             // Custom map: same lobby, no border / fixed positions
                 ArabiaMapData cd = ArabiaMapData.get(sp.server);
                 if (!cd.initialized) {
                     cd.initialized = true;
@@ -62,7 +62,7 @@ public class MapEvents {
         com.aoe2mod.game.MatchControl.onArabiaLogin(sp, wasInitialized);
     }
 
-    /** Phát khu xuất phát `slot` cho người chơi (Town Center, dân, tài nguyên) rồi đưa họ tới đó. */
+    /** Give starting area `slot` to the player (Town Center, villagers, resources) and take them there. */
     public static void giveStart(ServerLevel ow, ServerPlayer sp, ArabiaLayout layout, int slot, int resources) {
         try {
             setUpStart(ow, sp, layout, slot, resources);
@@ -72,7 +72,7 @@ public class MapEvents {
         placeAt(ow, sp, layout, slot);
     }
 
-    /** Đứng ở phía tâm map của Town Center ô `slot`, nhìn vào nó; đặt điểm hồi sinh ở đó. */
+    /** Stand on the map-centre side of slot `slot`'s Town Center, facing it; set respawn there. */
     public static void placeAt(ServerLevel ow, ServerPlayer sp, ArabiaLayout layout, int slot) {
         int sx = layout.startX(slot), sz = layout.startZ(slot);
         int px = sx, pz = sz + layout.towardCenterZ(slot) * 14;
@@ -88,11 +88,11 @@ public class MapEvents {
         ow.getChunk(sx >> 4, sz >> 4);
         int y = ow.getHeight(Heightmap.Types.WORLD_SURFACE_WG, sx, sz);
         BlockPos origin = new BlockPos(sx, y, sz);
-        Rotation rot = layout.towardCenterZ(slot) > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;   // mặt trước hướng về tâm map
+        Rotation rot = layout.towardCenterZ(slot) > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;   // front faces the map centre
         setUpStartAt(ow, sp, origin, rot, resources);
     }
 
-    /** Custom map: người chơi tự chọn chỗ đặt Town Center. Dựng + phát khu xuất phát tại đó, rồi đưa người chơi tới và đặt điểm hồi sinh. */
+    /** Custom map: the player chooses where to place the Town Center. Build + give the starting area there, then move the player and set respawn. */
     public static void foundAt(ServerLevel ow, ServerPlayer sp, BlockPos origin, Rotation rot, int resources) {
         try {
             setUpStartAt(ow, sp, origin, rot, resources);
@@ -107,21 +107,21 @@ public class MapEvents {
     private static void setUpStartAt(ServerLevel ow, ServerPlayer sp, BlockPos origin, Rotation rot, int resources) {
         BuildingPlacement.buildInstantly(ow, origin, Building.townCenterFor(CivData.getCiv(sp)), rot, sp.getUUID(), CivData.getColor(sp).ordinal());
         com.aoe2mod.civ.Civ startCiv = CivData.getCiv(sp);
-        boolean chinese = startCiv != null && "chinese".equals(startCiv.id);                 // Chinese: +3 dân làng nhưng -200 thức ăn, -50 gỗ
+        boolean chinese = startCiv != null && "chinese".equals(startCiv.id);                 // Chinese: +3 villagers but -200 food, -50 wood
         for (int i = 0; i < START_VILLAGERS + (chinese ? 3 : 0); i++) OwnedBlockEntity.spawnTrained(ow, origin, sp, "villager");
-        // v546: không còn đơn vị ngựa (Scout) lúc đầu trận, chỉ Town Center + dân làng + tài nguyên
+        // v546: no more horse unit (Scout) at start, only Town Center + villagers + resources
         for (ResourceType t : ResourceType.values()) {
             int amount = resources;
             if (chinese && t == ResourceType.FOOD) amount = Math.max(0, resources - 200);
             if (chinese && t == ResourceType.WOOD) amount = Math.max(0, resources - 50);
             ResourceData.set(sp, t, amount);
         }
-        clearWildlife(ow, origin);          // v538: không còn lương thực: không thả cừu / thú săn khởi đầu
+        clearWildlife(ow, origin);          // v538: no more provisions: no starting sheep / game dropped
     }
 
     /**
-     * v350: thú săn quanh khu xuất phát (mọi map, kể cả RoN Arabia): 2 lợn rừng + 3-5 hươu (một hai bầy nhỏ) cách Town Center 20-34 block,
-     * cộng 0-2 con lạc ra xa hơn (38-58 block), loại ngẫu nhiên. Tổng tối đa 9 con mỗi người chơi: đủ thịt để mở đầu, không ngập bản đồ.
+     * v350: game around the starting area (every map, RoN Arabia too): 2 boar + 3-5 deer (one or two small herds) 20-34 blocks from the Town Center,
+     * plus 0-2 strays farther out (38-58 blocks), random types. At most 9 per player: enough meat to open, not flooding the map.
      */
     private static void spawnStartGame(ServerLevel ow, BlockPos origin) {
         var rnd = ow.random;
@@ -142,7 +142,7 @@ public class MapEvents {
         }
     }
 
-    /** Đặt `count` con thú săn thành cụm quanh điểm cách `origin` một khoảng `r` theo góc `ang` (bỏ qua ô nước / không đứng được). */
+    /** Place `count` game animals in a cluster at distance `r` and angle `ang` from `origin` (skip water / unstandable cells). */
     private static void spawnGameAt(ServerLevel ow, BlockPos origin, com.aoe2mod.entity.GameKind kind, double ang, double r, int count) {
         var type = com.aoe2mod.registry.ModEntities.GAME.get(kind).get();
         int cx = origin.getX() + (int) Math.round(Math.cos(ang) * r), cz = origin.getZ() + (int) Math.round(Math.sin(ang) * r);
@@ -161,14 +161,14 @@ public class MapEvents {
         }
     }
 
-    /** Dọn thú hoang đã sinh sẵn quanh Town Center (chunk mới sinh sau đó bị SpawnEvents chặn). */
+    /** Clear naturally spawned wild animals around the Town Center (new chunks spawning later are blocked by SpawnEvents). */
     private static void clearWildlife(ServerLevel ow, BlockPos origin) {
         var box = new net.minecraft.world.phys.AABB(origin).inflate(ArabiaLayout.BLEND_R, 40.0D, ArabiaLayout.BLEND_R);
         for (net.minecraft.world.entity.Mob m : ow.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box,
                 e -> e instanceof net.minecraft.world.entity.animal.Animal || e instanceof com.aoe2mod.entity.WildGameEntity)) m.discard();
     }
 
-    /** Như AoE2: 8 con cừu quanh Town Center ngay từ đầu (hai cụm bốn con), thuộc về người chơi. */
+    /** Like AoE2: 8 sheep around the Town Center from the start (two groups of four), owned by the player. */
     private static void spawnStartSheep(ServerLevel ow, ServerPlayer sp, BlockPos origin) {
         spawnStartSheep(ow, sp.getUUID(), CivData.getColor(sp).dye(), origin);
     }
@@ -190,7 +190,7 @@ public class MapEvents {
         }
     }
 
-    /** Người chơi máy: khu xuất phát như người chơi (Town Center, dân, lính trinh sát, cừu, thú săn), tài nguyên vào kho chủ ảo. */
+    /** AI player: starting area like a player (Town Center, villagers, scout, sheep, game), resources into the virtual owner's storage. */
     public static void giveStartAi(ServerLevel ow, java.util.UUID owner, ArabiaLayout layout, int slot, int resources) {
         try {
             int sx = layout.startX(slot), sz = layout.startZ(slot);
@@ -214,6 +214,6 @@ public class MapEvents {
             int have = com.aoe2mod.game.Economy.get(server, owner, t);
             com.aoe2mod.game.Economy.add(server, owner, t, resources - have);
         }
-        clearWildlife(ow, origin);          // v538: không còn lương thực: không thả cừu / thú săn khởi đầu
+        clearWildlife(ow, origin);          // v538: no more provisions: no starting sheep / game dropped
     }
 }

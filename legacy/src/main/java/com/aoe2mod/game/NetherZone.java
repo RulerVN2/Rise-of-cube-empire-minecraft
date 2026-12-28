@@ -25,18 +25,18 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v825: vùng Nether theo ĐÚNG cơ chế NetherZone của Reign of Nether (phe Piglin): mỗi 5 tick bán kính +0,1 (tầm của mod: Central Portal 24 -> 40, công trình khác 12 -> 32; RoN là 6 -> 30 và 3 -> 20),
- * quét khối 3D (ngang +-range, đứng +-range/2), mỗi khối đổi với xác suất (1 - d^2/max^2)/10, nước sát >= 3 obsidian đổi chắc chắn, bỏ qua khối trong công trình,
- * cây cỏ phía trên đổi theo, giữ mức chảy khi nước <-> dung nham; tới tầm tối đa còn quét thêm 60 lần. Công trình bị phá (hoặc tắt luật aoe2DoNetherConversion)
- * thì vùng co lại 0,05 mỗi nhịp, trả khối về Overworld (10% mỗi khối ngoài tầm + 5, bỏ qua khối thuộc vùng khác còn đang lan), xong sau 60 lần quét thêm.
- * Phần của mod: công trình Nether (trừ Central Portal, Portal nhỏ, Bridge) chỉ xây được khi trên 80% cột nền của nó nằm trên khối Nether.
+ * v825: Nether zones by Reign of Nether's exact NetherZone mechanism (Piglin faction): every 5 ticks radius +0.1 (mod ranges: Central Portal 24 -> 40, others 12 -> 32; RoN is 6 -> 30 and 3 -> 20),
+ * 3D block scan (horizontal +-range, vertical +-range/2), each block converts with probability (1 - d^2/max^2)/10, water next to >= 3 obsidian always converts, blocks inside buildings skipped,
+ * plants above follow, flow level kept for water <-> lava; at max range 60 more scans. When the building is destroyed (or rule aoe2DoNetherConversion off)
+ * the zone shrinks 0.05 per beat, restoring Overworld blocks (10% per block outside range + 5, skipping other still-spreading zones), done after 60 more scans.
+ * Mod's addition: Nether buildings (except Central Portal, small Portal, Bridge) can only be built when over 80% of their floor columns are on Nether blocks.
  */
 public class NetherZone extends SavedData {
     private static final String NAME = "aoe2_nether_zone";
-    public static final int MIN_RADIUS = 24, MAX_RADIUS = 40, STEP_TICKS = 5, MAX_CONVERTS_AFTER_CONSTANT_RANGE = 60;   // tầm của mod giữ nguyên (RoN: 6 -> 30): AI / người chơi cần chỗ xây ngay
+    public static final int MIN_RADIUS = 24, MAX_RADIUS = 40, STEP_TICKS = 5, MAX_CONVERTS_AFTER_CONSTANT_RANGE = 60;   // the mod's ranges kept (RoN: 6 -> 30): AI / players need building room at once
     public static final double GROW_PER_STEP = 0.1D, SHRINK_PER_STEP = 0.05D, MIN_NETHER_PERCENT = 0.8D;
 
-    /** v825: luật tắt / bật lan Nether (như doNetherConversion của RoN): /gamerule aoe2DoNetherConversion false thì mọi vùng co lại. */
+    /** v825: rule to stop / resume Nether spread (like RoN's doNetherConversion): /gamerule aoe2DoNetherConversion false shrinks every zone. */
     public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> DO_NETHER_CONVERSION =
             net.minecraft.world.level.GameRules.register("aoe2DoNetherConversion", net.minecraft.world.level.GameRules.Category.UPDATES, net.minecraft.world.level.GameRules.BooleanValue.create(true));
 
@@ -44,11 +44,11 @@ public class NetherZone extends SavedData {
         public final BlockPos pos;
         @Nullable public final UUID owner;
         public double range;
-        public double max = MAX_RADIUS;                               // mỗi loại công trình có tầm lan riêng (Central Portal 30, các công trình khác 20 như RoN)
+        public double max = MAX_RADIUS;                               // each building type has its own spread range (Central Portal 30, others 20 like RoN)
         public String bid = "central_portal";
         public boolean restoring;
-        public int ticksLeft = STEP_TICKS;                            // v825: đếm lùi tới nhịp quét kế
-        public int extra;                                             // v825: số lần quét thêm sau khi đạt tầm tối đa / về 0 (RoN convertsAfterConstantRange)
+        public int ticksLeft = STEP_TICKS;                            // v825: countdown to the next scan
+        public int extra;                                             // v825: extra scans after reaching max range / zero (RoN convertsAfterConstantRange)
 
         Zone(BlockPos pos, @Nullable UUID owner, double range) { this.pos = pos; this.owner = owner; this.range = range; }
         public int radius() { return (int) range; }
@@ -97,28 +97,28 @@ public class NetherZone extends SavedData {
 
     public List<Zone> zones() { return zones; }
 
-    /** Test / dọn dẹp: bỏ vùng tại `pos`. */
+    /** Test / cleanup: remove the zone at `pos`. */
     public static void removeAt(MinecraftServer server, BlockPos pos) {
         NetherZone d = get(server);
         if (d.zones.removeIf(z -> z.pos.equals(pos))) d.setDirty();
     }
 
-    /** v663: công trình nào của phe Nether tự lan vùng Nether (như RoN: mọi cổng, chợ, trại đều lan, chỉ khác tầm). */
+    /** v663: which Nether buildings spread the zone themselves (like RoN: every portal, market, camp spreads, only ranges differ). */
     public static boolean spreads(Building b) {
         return b == Building.CENTRAL_PORTAL || b == Building.PORTAL_MILITARY || b == Building.PORTAL_BLUE || b == Building.PORTAL_BASIC || b == Building.PORTAL || b == Building.HOGLIN_STABLE
                 || b == Building.BASTION || b == Building.WITHER_SHRINE || b == Building.BASALT_SPRINGS || b == Building.FLAME_SPIRE || b == Building.NETHER_HOUSE || b == Building.DARK_TOWER;
     }
-    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 12; }   // tầm của mod (RoN: 6 / 3)
-    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 32; }   // tầm của mod (RoN: 30 / 20)
+    public static int startRange(Building b) { return b == Building.CENTRAL_PORTAL ? MIN_RADIUS : 12; }   // mod range (RoN: 6 / 3)
+    public static int maxRange(Building b) { return b == Building.CENTRAL_PORTAL ? MAX_RADIUS : 32; }   // mod range (RoN: 30 / 20)
 
-    /** Central Portal vừa dựng xong tại `pos` (ô lõi): mở vùng bán kính MIN_RADIUS. */
+    /** Central Portal just built at `pos` (core cell): open a zone of radius MIN_RADIUS. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner) { register(level, pos, owner, Building.CENTRAL_PORTAL); }
 
-    /** Công trình Nether `b` vừa dựng xong tại `pos` (ô lõi): mở vùng quanh nó. */
+    /** Nether building `b` just built at `pos` (core cell): open a zone around it. */
     public static void register(ServerLevel level, BlockPos pos, @Nullable UUID owner, Building b) {
         if (!spreads(b)) return;
         NetherZone d = get(level.getServer());
-        for (Zone z : d.zones) if (z.pos.equals(pos)) { if (z.restoring) { z.restoring = false; z.extra = 0; d.setDirty(); } return; }   // dựng lại đúng chỗ: vùng lan lại
+        for (Zone z : d.zones) if (z.pos.equals(pos)) { if (z.restoring) { z.restoring = false; z.extra = 0; d.setDirty(); } return; }   // rebuilt in place: the zone spreads again
         Zone z = new Zone(pos.immutable(), owner, startRange(b));
         z.bid = b.id;
         z.max = maxRange(b);
@@ -128,7 +128,7 @@ public class NetherZone extends SavedData {
         d.setDirty();
     }
 
-    /** v664: cổng trơn vừa biến đổi thành `to` tại cùng ô lõi: vùng Nether của nó giữ nguyên, chỉ đổi loại (để không bị coi là đã bị phá). */
+    /** v664: a plain portal just converted into `to` at the same core: its Nether zone stays, only the type changes (not treated as destroyed). */
     public static void retarget(MinecraftServer server, BlockPos pos, Building to) {
         Zone z = zoneAt(server, pos);
         if (z == null) return;
@@ -137,10 +137,10 @@ public class NetherZone extends SavedData {
         get(server).setDirty();
     }
 
-    /** Công trình Nether nào được miễn điều kiện "nền Nether". */
+    /** Which Nether buildings are exempt from the "Nether floor" requirement. */
     public static boolean exempt(Building b) { return b == Building.CENTRAL_PORTAL || b == Building.PORTAL || b == Building.BRIDGE; }
 
-    /** Vị trí `pos` có nằm trong vùng Nether của `owner` không (khoảng cách ngang tới lõi Central Portal <= bán kính hiện tại). */
+    /** Is `pos` inside `owner`'s Nether zone (horizontal distance to the Central Portal core <= current radius)? */
     public static boolean inZone(MinecraftServer server, @Nullable UUID owner, BlockPos pos) {
         for (Zone z : get(server).zones) {
             if (owner != null && z.owner != null && !owner.equals(z.owner)) continue;
@@ -150,14 +150,14 @@ public class NetherZone extends SavedData {
         return false;
     }
 
-    /** Khối Nether mà vùng tạo ra (và khối Nether tự nhiên): nền hợp lệ cho công trình Nether. */
+    /** Nether blocks the zone creates (and natural ones): valid floor for Nether buildings. */
     public static boolean isNetherGround(Block b) {
         return b == Blocks.NETHERRACK || b == Blocks.CRIMSON_NYLIUM || b == Blocks.WARPED_NYLIUM || b == Blocks.SOUL_SAND || b == Blocks.SOUL_SOIL
                 || b == Blocks.BLACKSTONE || b == Blocks.BASALT || b == Blocks.MAGMA_BLOCK || b == Blocks.NETHER_BRICKS || b == Blocks.GILDED_BLACKSTONE
                 || b == Blocks.RED_NETHER_BRICKS || b == Blocks.POLISHED_BLACKSTONE_BRICKS || b == Blocks.CHISELED_NETHER_BRICKS;
     }
 
-    /** Tỉ lệ cột nền (bỏ cột dưới công trình khác và cột nước) nằm trên khối Nether khi đặt công trình `b` với lõi tại `origin`; thử cả hai hướng xoay, lấy hướng tốt hơn. */
+    /** Share of floor columns (excluding under other buildings and water) on Nether blocks when placing `b` with core at `origin`; try both rotations, take the better. */
     public static double netherShare(ServerLevel level, Building b, BlockPos origin) {
         java.util.List<net.minecraft.world.phys.AABB> boxes = boxesNear(level, origin, Math.max(b.width, b.depth));
         double best = 0.0D;
@@ -182,21 +182,21 @@ public class NetherZone extends SavedData {
         return best;
     }
 
-    /** null = đặt được; "nether_zone" nếu nền của công trình phe Nether chưa đủ khối Nether (cần trên 80%). */
+    /** null = placeable; "nether_zone" if a Nether building's floor lacks enough Nether blocks (needs over 80%). */
     @Nullable
     public static String rule(MinecraftServer server, @Nullable com.aoe2mod.civ.Civ civ, @Nullable UUID owner, Building b, BlockPos origin) {
         if (civ == null || !"nether".equals(civ.id) || exempt(b)) return null;
         ServerLevel ow = server.overworld();
         boolean any = false;
         for (Zone z : get(server).zones) if (owner == null || z.owner == null || owner.equals(z.owner)) { any = true; break; }
-        if (!any) heal(ow);                                                                // v643: Central Portal có sẵn chưa đăng ký vùng
+        if (!any) heal(ow);                                                                // v643: preexisting Central Portal with no registered zone
         double share = netherShare(ow, b, origin);
         if (share > MIN_NETHER_PERCENT) return null;
         org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] nether_zone refused {} at {} (owner {}): {}% of the ground is Nether blocks, needs more than {}%", Aoe2Mod.BUILD, b.id, origin, owner, (int) (share * 100), (int) (MIN_NETHER_PERCENT * 100));
         return "nether_zone";
     }
 
-    /** v643: mọi Central Portal đang nạp mà chưa có vùng thì mở vùng cho nó (log thật: Central Portal có từ đầu ván không bao giờ gọi register nên không xây được gì). */
+    /** v643: any loaded Central Portal without a zone gets one (real log: a Central Portal present from match start never called register so nothing could be built). */
     public static void heal(ServerLevel level) {
         for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
             if (be.isRemoved()) continue;
@@ -208,7 +208,7 @@ public class NetherZone extends SavedData {
         }
     }
 
-    /** Vòng lửa linh hồn ở mép vùng để người chơi thấy vùng được xây. */
+    /** A soul fire ring at the zone edge so players see the buildable area. */
     private static void ring(ServerLevel level, Zone z) {
         int n = Math.max(24, z.radius() * 2);
         for (int i = 0; i < n; i++) {
@@ -225,14 +225,14 @@ public class NetherZone extends SavedData {
         return null;
     }
 
-    /** Đổi tức thì (dùng khi mở vùng và trong test): mọi cột có lo < khoảng cách ngang <= hi quanh `c`, theo bảng khối của RoN. */
+    /** Instant conversion (used when opening a zone and in tests): every column with lo < horizontal distance <= hi around `c`, per RoN's block table. */
     public static int convert(ServerLevel level, BlockPos c, int lo, int hi, double chance) { return convertVolume(level, c, lo, hi, chance); }
 
-    /** Test / cưỡng bức: đổi hết mọi cột trong bán kính (không ngẫu nhiên). */
+    /** Test / force: convert every column in the radius (no randomness). */
     public static int convert(ServerLevel level, BlockPos c, int lo, int hi) { return convertVolume(level, c, lo, hi, 1.0D); }
 
-    /** v665: khung công trình gần (x, z) ĐÚNG như hitbox (AreaRegistry.isInsideBuilding nới lề 0,8 và kéo xuống dưới nền tới tầng giàn giáo,
-     *  nên đất quanh / dưới chân Central Portal bị coi là "trong công trình" và không bao giờ đổi). */
+    /** v665: buildings' boxes near (x, z) EXACTLY as hitboxes (AreaRegistry.isInsideBuilding widens by 0.8 and extends below the floor to scaffolding,
+     *  so ground around / under the Central Portal counted as "inside a building" and never converted). */
     public static java.util.List<net.minecraft.world.phys.AABB> boxesNear(ServerLevel level, BlockPos c, int r) {
         java.util.List<net.minecraft.world.phys.AABB> out = new java.util.ArrayList<>();
         for (com.aoe2mod.block.OwnedBlockEntity be : com.aoe2mod.economy.AreaRegistry.all(level)) {
@@ -248,7 +248,7 @@ public class NetherZone extends SavedData {
         return false;
     }
 
-    /** Khối mặt đất thật của cột (x, z): đi xuống qua khối của công trình và khối rỗng (khối hộp chiếm cả khung công trình nên heightmap trả về nó). */
+    /** The column's real ground block (x, z): go down through building blocks and air (the box covers the building frame so the heightmap returns it). */
     public static int groundY(ServerLevel level, int x, int z) { return groundY(level, x, z, boxesNear(level, new BlockPos(x, 0, z), 0)); }
 
     public static int groundY(ServerLevel level, int x, int z, java.util.List<net.minecraft.world.phys.AABB> boxes) {
@@ -257,13 +257,13 @@ public class NetherZone extends SavedData {
         for (int i = 0; i < 48 && y > min; i++) {
             BlockState st = level.getBlockState(new BlockPos(x, y, z));
             if (!st.getFluidState().isEmpty()) break;
-            if (!st.isAir() && !inBox(boxes, x, y, z) && !treePart(st)) break;      // v667: tán cây đã đổi (Nether Wart Block) không phải mặt đất
+            if (!st.isAir() && !inBox(boxes, x, y, z) && !treePart(st)) break;      // v667: a converted canopy (Nether Wart Block) isn't ground
             y--;
         }
         return y;
     }
 
-    /** Đổi tức thì mặt đất, 4 block dưới nó, cây và cây cỏ trên nó của các cột có lo < khoảng cách ngang <= hi quanh `c` (theo bảng khối RoN); mỗi cột đổi với xác suất chance * (1 - d²/max²) (chance >= 1: đổi hết). Mỗi khối thật sự đổi tính 1. */
+    /** Instantly convert the ground, 4 blocks below, trees and plants above, of columns with lo < horizontal distance <= hi around `c` (RoN table); each column converts with probability chance * (1 - d²/max²) (chance >= 1: all). Each block actually converted counts 1. */
     public static int convertVolume(ServerLevel level, BlockPos c, int lo, int hi, double chance) {
         int done = 0;
         RandomSource rnd = level.getRandom();
@@ -284,7 +284,7 @@ public class NetherZone extends SavedData {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState s = level.getBlockState(p);
                     if (s.isAir() || !s.getFluidState().isEmpty()) continue;
-                    if (y > gy && !treePart(s)) continue;                                          // trên mặt đất chỉ đổi cây; cỏ hoa đổi theo khối dưới
+                    if (y > gy && !treePart(s)) continue;                                          // above ground only convert trees; grass and flowers convert by the block below
                     BlockState to = NetherBlocks.toNether(s);
                     if (to == null) continue;
                     BlockPos up = p.above();
@@ -302,14 +302,14 @@ public class NetherZone extends SavedData {
         return s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.NETHER_WART_BLOCK) || s.is(Blocks.WARPED_WART_BLOCK) || s.is(Blocks.SHROOMLIGHT);
     }
 
-    // ---------------------------------------------------------------- v825: cơ chế RoN
+    // ---------------------------------------------------------------- v825: RoN mechanics
 
-    /** Tâm quét: dưới mặt đất thật của cột lõi 1 block (RoN đặt tâm thấp hơn công trình 2-6 block), để khối quét 3D phủ cả mặt đất lẫn lớp đất dưới. */
+    /** Scan centre: 1 block below the core column's real ground (RoN puts the centre 2-6 blocks under the building), so the 3D scan covers surface and the soil below. */
     static BlockPos origin(ServerLevel level, Zone z) {
         return new BlockPos(z.pos.getX(), groundY(level, z.pos.getX(), z.pos.getZ()) - 1, z.pos.getZ());
     }
 
-    /** Một nhịp lan (RoN netherConvertTick): quét khối 3D quanh tâm, đổi khối Overworld ngẫu nhiên (gần tâm dễ đổi hơn) sang khối Nether. */
+    /** One spread beat (RoN netherConvertTick): scan the 3D block around the centre, convert random Overworld blocks (nearer more likely) to Nether. */
     static int netherConvertTick(ServerLevel level, Zone z) {
         BlockPos o = origin(level, z);
         double range = z.range, rangeSqr = range * range, maxSqr = z.max * z.max;
@@ -327,11 +327,11 @@ public class NetherZone extends SavedData {
                     int iy = (int) fy;
                     double distSqr = ix * ix + iy * iy + iz * iz;
                     if (distSqr > rangeSqr) continue;
-                    double chance = (1 - distSqr / maxSqr) / 10;                                   // gần tâm đổi nhanh hơn
+                    double chance = (1 - distSqr / maxSqr) / 10;                                   // nearer the centre converts faster
                     int py = o.getY() + iy;
                     if (py < level.getMinBuildHeight() || py >= level.getMaxBuildHeight()) continue;
                     boolean hit = rnd.nextDouble() <= chance;
-                    if (!hit && rnd.nextInt(4) != 0) continue;                                     // nước kẹp obsidian chỉ cần xét thưa (đỡ tốn): vài nhịp là đổi
+                    if (!hit && rnd.nextInt(4) != 0) continue;                                     // water sandwiched with obsidian only needs sparse checks (cheaper): converts in a few beats
                     mp.set(px, py, pz);
                     BlockState old = level.getBlockState(mp);
                     if (!hit) {
@@ -355,7 +355,7 @@ public class NetherZone extends SavedData {
         return done;
     }
 
-    /** Một nhịp co (RoN overworldRestoreTick): khối Nether ngoài tầm hiện tại (trong range + 5) trả về khối Overworld với xác suất 10%, trừ vùng còn đang lan của công trình khác. */
+    /** One shrink beat (RoN overworldRestoreTick): Nether blocks outside the current range (within range + 5) return to Overworld with 10% chance, except zones still spreading from other buildings. */
     public static int restoreTick(ServerLevel level, Zone z, java.util.List<Zone> all) {
         BlockPos o = origin(level, z);
         double range = z.range, restoreRange = range + 5, rangeSqr = range * range;
@@ -399,7 +399,7 @@ public class NetherZone extends SavedData {
         return done;
     }
 
-    /** Nước <-> dung nham giữ mức chảy (0 = nguồn, 1-7 = chảy, 8+ = rơi) thay vì reset thành khối nguồn. */
+    /** Water <-> lava keep the flow level (0 = source, 1-7 = flowing, 8+ = falling) instead of resetting to a source. */
     private static BlockState retainFluidState(BlockState oldBs, BlockState newBs) {
         if (newBs.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && oldBs.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock
                 && oldBs.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL) && newBs.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL))
@@ -407,10 +407,10 @@ public class NetherZone extends SavedData {
         return newBs;
     }
 
-    /** Vùng xong hẳn: đang co và đã quét thêm đủ số lần. */
+    /** Zone fully done: shrinking and scanned enough extra times. */
     public static boolean isDone(Zone z) { return z.restoring && z.extra >= MAX_CONVERTS_AFTER_CONSTANT_RANGE; }
 
-    /** Cho vùng bắt đầu co (công trình bị phá / tắt luật). */
+    /** Let the zone start shrinking (building destroyed / rule off). */
     public static void startRestoring(Zone z) { z.extra = 0; z.restoring = true; }
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
@@ -428,8 +428,8 @@ public class NetherZone extends SavedData {
             for (Iterator<Zone> it = d.zones.iterator(); it.hasNext(); ) {
                 Zone z = it.next();
                 if (!ow.hasChunkAt(z.pos)) continue;
-                if (!z.restoring && (!doConversion || ow.getBlockState(z.pos).getBlock() != com.aoe2mod.registry.ModBlocks.AREAS.get(z.building().core).get())) { startRestoring(z); dirty = true; }   // công trình bị phá hoặc luật tắt
-                if (!z.restoring && server.getTickCount() % 60 == 0) ring(ow, z);                  // hiện viền vùng Nether
+                if (!z.restoring && (!doConversion || ow.getBlockState(z.pos).getBlock() != com.aoe2mod.registry.ModBlocks.AREAS.get(z.building().core).get())) { startRestoring(z); dirty = true; }   // building destroyed or rule off
+                if (!z.restoring && server.getTickCount() % 60 == 0) ring(ow, z);                  // show the Nether zone border
                 if (--z.ticksLeft > 0 || z.extra >= MAX_CONVERTS_AFTER_CONSTANT_RANGE) { if (isDone(z)) { it.remove(); dirty = true; } continue; }
                 if (!z.restoring) {
                     netherConvertTick(ow, z);

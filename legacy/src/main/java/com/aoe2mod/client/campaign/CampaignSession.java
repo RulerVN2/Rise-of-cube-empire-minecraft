@@ -1,6 +1,6 @@
 package com.aoe2mod.client.campaign;
 
-/** Màn chiến dịch đang chơi (đặt khi bấm Bắt đầu, xóa khi thoát thế giới). Chỉ ở client. */
+/** The campaign level being played (set on Start, cleared on leaving the world). Client only. */
 public final class CampaignSession {
     private CampaignSession() {}
 

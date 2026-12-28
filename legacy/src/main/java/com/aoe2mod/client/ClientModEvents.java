@@ -26,14 +26,14 @@ import java.util.List;
 public class ClientModEvents {
 
     /**
-     * Cung và nỏ của các đơn vị cần các thuộc tính model (pull/pulling/charged/firework)
-     * để đổi texture khi kéo dây, giống cung/nỏ vanilla.
+     * Unit bows and crossbows need the model properties (pull/pulling/charged/firework)
+     * to swap textures when drawing, like vanilla bows / crossbows.
      */
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         com.aoe2mod.client.ClientHitboxes.init();
         event.enqueueWork(() -> {
-            for (Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues()) {          // mọi cung / nỏ của mod (cả Chu Ko Nu, Mangudai, ...)
+            for (Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues()) {          // every bow / crossbow of the mod (including Chu Ko Nu, Mangudai, ...)
                 var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
                 if (key == null || !Aoe2Mod.MODID.equals(key.getNamespace())) continue;
                 if (item instanceof net.minecraft.world.item.BowItem) {
@@ -63,7 +63,7 @@ public class ClientModEvents {
         });
     }
 
-    /** Tô màu lớp 0 (lớp xám) của icon giáp/khiên theo màu nhuộm; lớp 1 (overlay) giữ nguyên. */
+    /** Tint layer 0 (grey) of armour/shield icons by dye colour; layer 1 (overlay) unchanged. */
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == 0
@@ -84,10 +84,10 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.DUMMY_TARGET.get(), DummyTargetRenderer::new);
         ModEntities.UNITS.forEach((unit, type) -> {
             if (unit.id.equals("battering_ram") || unit.id.equals("capped_ram") || unit.id.equals("ravager")) event.registerEntityRenderer(type.get(), RavagerRamRenderer::new);   // v576: Ram = Ravager vanilla
-            else if (unit.id.equals("airship")) event.registerEntityRenderer(type.get(), AirshipRenderer::new);          // v613: không quân Illager
-            else if (unit.id.equals("gyrodyne")) event.registerEntityRenderer(type.get(), GyrodyneRenderer::new);         // v605: không quân Human
-            else if (unit.id.equals("corpse_wagon")) event.registerEntityRenderer(type.get(), GraveHaulerRenderer::new);   // v773: Grave Hauler (CC BY, @yair), thay model cũ
-            else if (unit.id.equals("mounted_catapult")) event.registerEntityRenderer(type.get(), MountedCatapultRenderer::new);   // v939: Rook (Blockbench, ngựa vanilla kéo, màu đội = texture)
+            else if (unit.id.equals("airship")) event.registerEntityRenderer(type.get(), AirshipRenderer::new);          // v613: Illager air units
+            else if (unit.id.equals("gyrodyne")) event.registerEntityRenderer(type.get(), GyrodyneRenderer::new);         // v605: Human air units
+            else if (unit.id.equals("corpse_wagon")) event.registerEntityRenderer(type.get(), GraveHaulerRenderer::new);   // v773: Grave Hauler (CC BY, @yair), replaces the old model
+            else if (unit.id.equals("mounted_catapult")) event.registerEntityRenderer(type.get(), MountedCatapultRenderer::new);   // v939: Rook (Blockbench, pulled by a vanilla horse, team colour = texture)
             else if (unit.id.equals("zombie_brute")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new ChainhookBruteModel(), "chainhook_brute", 0.8F, 1.0F, false));   // v792: Chainhook Brute (CC BY, @yair)
             else if (unit.id.equals("marauder")) event.registerEntityRenderer(type.get(), MarauderRenderer::new);   // v823: RoN Marauder model
             else if (unit.id.equals("boomhand_gunner")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new BoomhandGunnerModel(), "boomhand_gunner", 1.7F, 0.9F, true));   // v820: Boomhand Gunner (CC BY, @yair)
@@ -99,7 +99,7 @@ public class ClientModEvents {
             else if (unit.id.equals("wizard")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new WizardModel(), "wizard", 0.82F, 0.6F, false));   // v795: Wizard NPC (CC BY, @phillay)
             else if (unit.id.equals("stray_goat")) event.registerEntityRenderer(type.get(), ctx -> new BbEntityRenderer(ctx, new StrayGoatModel(), "stray_goat", 0.9F, 0.8F, true));   // v792: Stray Goat (CC BY, @elma_taburlas)
             else if (unit.isSiege()) event.registerEntityRenderer(type.get(), ctx -> new SiegeRenderer(ctx, unit.id));
-            else if (MonsterUnitRenderer.handles(unit.id)) event.registerEntityRenderer(type.get(), ctx -> new MonsterUnitRenderer(ctx, unit.id));   // The Horde: quái thu phục
+            else if (MonsterUnitRenderer.handles(unit.id)) event.registerEntityRenderer(type.get(), ctx -> new MonsterUnitRenderer(ctx, unit.id));   // The Horde: tamed beasts
             else event.registerEntityRenderer(type.get(), AoeUnitRenderer::new);
         });
         ModEntities.GAME.forEach((kind, type) -> event.registerEntityRenderer(type.get(), ctx -> new GameRenderer(ctx, kind)));
@@ -118,7 +118,7 @@ public class ClientModEvents {
         event.registerLayerDefinition(GameRenderer.layer(com.aoe2mod.entity.GameKind.ELEPHANT), GameModels::createElephant);
     }
 
-    /** Lao / rìu / đạn đại bác đang bay: vẽ chính vật phẩm (rìu xoay tròn, lao hướng theo đường bay, đạn là viên tròn đen). */
+    /** Flying javelins / axes / cannonballs: draw the item itself (axes spin, javelins point along the flight, cannonballs are black balls). */
     public static class JavelinRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<ThrownJavelin> {
         private final net.minecraft.client.renderer.entity.ItemRenderer items;
 
@@ -137,16 +137,16 @@ public class ClientModEvents {
             ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(net.minecraft.util.Mth.lerp(pt, e.yRotO, e.getYRot()) - 90.0F));
             float pitch = net.minecraft.util.Mth.lerp(pt, e.xRotO, e.getXRot());
             double mvx = e.getX() - e.xo, mvy = e.getY() - e.yo, mvz = e.getZ() - e.zo;
-            boolean flying = mvx * mvx + mvy * mvy + mvz * mvz > 0.0004D;        // v312: cắm đất thì đứng yên (deltaMovement vẫn còn dư nên không dùng)
+            boolean flying = mvx * mvx + mvy * mvy + mvz * mvz > 0.0004D;        // v312: stuck in the ground it stays still (deltaMovement is still left over so not used)
             if (kind == 1) {
-                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(flying ? -(e.tickCount + pt) * 55.0F : pitch));   // rìu xoay trong mặt phẳng đứng
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(flying ? -(e.tickCount + pt) * 55.0F : pitch));   // axe spins in the vertical plane
                 ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45.0F));
                 ps.scale(1.5F, 1.5F, 1.5F);
             } else if (kind == 2) {
                 ps.scale(0.6F, 0.6F, 0.6F);
             } else {
                 ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(pitch));
-                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45.0F));                                          // mũi lao hướng về phía bay
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45.0F));                                          // javelin tip points where it flies
                 ps.scale(1.9F, 1.9F, 1.9F);
             }
             items.renderStatic(stack, net.minecraft.world.item.ItemDisplayContext.FIXED, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
@@ -161,7 +161,7 @@ public class ClientModEvents {
         }
     }
 
-    /** Đạn máy bắn đá: vẽ viên đá / đạn / bình dầu (fire charge) phóng to, xoay khi bay, luôn sáng nhẹ để dễ nhìn. */
+    /** Catapult shots: draw an enlarged stone / shot / oil pot (fire charge), spinning in flight, always slightly lit to be visible. */
     public static class BoulderRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<com.aoe2mod.entity.SiegeBoulder> {
         private final net.minecraft.client.renderer.entity.ItemRenderer items;
 
@@ -173,12 +173,12 @@ public class ClientModEvents {
         @Override
         public void render(com.aoe2mod.entity.SiegeBoulder e, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps,
                            net.minecraft.client.renderer.MultiBufferSource buf, int light) {
-            if (e.tickCount < 2) return;                                   // tránh nháy ngay tại nòng
+            if (e.tickCount < 2) return;                                   // avoid flicker right at the muzzle
             ps.pushPose();
             float s = e.getScale();
             ps.scale(s, s, s);
             ps.translate(0.0D, 0.25D, 0.0D);
-            if (e.isRocket()) {                                            // tên lửa: không xoay tròn, luôn quay mặt về camera
+            if (e.isRocket()) {                                            // rocket: no spin, always faces the camera
                 ps.mulPose(this.entityRenderDispatcher.cameraOrientation());
                 ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
             } else {
@@ -188,7 +188,7 @@ public class ClientModEvents {
             items.renderStatic(e.getItem(), net.minecraft.world.item.ItemDisplayContext.GROUND, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                     ps, buf, e.level(), e.getId());
             ps.popPose();
-            if (e.isOnFire() && !e.isRocket() && !e.isOil()) {                 // Chemistry: lửa Minecraft quanh viên đá (khối lửa, không xoay theo viên đá)
+            if (e.isOnFire() && !e.isRocket() && !e.isOil()) {                 // Chemistry: Minecraft fire around the stone (fire block, doesn't spin with it)
                 ps.pushPose();
                 ps.scale(s * 0.6F, s * 0.6F, s * 0.6F);
                 ps.translate(-0.5D, 0.0D, -0.5D);
@@ -205,7 +205,7 @@ public class ClientModEvents {
         }
     }
 
-    /** Mũi tên nỏ khổng lồ của Scorpion: mũi tên vanilla phóng to gấp ~2,6 lần. */
+    /** The Scorpion's giant bolt: vanilla arrow scaled about 2.6x. */
     public static class BoltRenderer extends ArrowRenderer<com.aoe2mod.entity.SiegeBolt> {
         private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/projectiles/arrow.png");
 

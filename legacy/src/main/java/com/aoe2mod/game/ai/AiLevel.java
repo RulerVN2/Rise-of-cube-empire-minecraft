@@ -1,8 +1,8 @@
 package com.aoe2mod.game.ai;
 
 /**
- * Thông số theo độ khó của người chơi máy. Không AI nào gian lận tài nguyên / tầm nhìn: khác nhau ở tốc độ ra quyết định,
- * số dân, thời điểm lên đời, số nhà quân sự, quy mô và nhịp tấn công, mức nghiên cứu. Số đặt tay, CHƯA cân bằng qua chơi thật.
+ * AI player parameters by difficulty. No AI cheats resources / vision: they differ in decision speed,
+ * population, age-up timing, military building count, attack size and pace, research level. Hand-set numbers, NOT balanced through real play.
  */
 public record AiLevel(String key, int thinkTicks, int villagers, int maxArmy, int firstAttackSec, int attackSize, int attackGrow,
                       int age1Villagers, int age2Villagers, int age1MinSec, int age2MinSec, int barracks, boolean researchMilitary,

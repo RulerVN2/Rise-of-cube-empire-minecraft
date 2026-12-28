@@ -1,6 +1,6 @@
 package com.aoe2mod.client;
 
-/** Giá chợ của chính người chơi (server gửi khi đổi): base food/wood/stone, phí mua bán %, phí tribute %. */
+/** The player's own market prices (server sends on change): base food/wood/stone, trade fee %, tribute fee %. */
 public final class ClientMarket {
     public static int food = 100, wood = 100, stone = 100, tradeFee = 30, tributeFee = 30;
     private ClientMarket() {}

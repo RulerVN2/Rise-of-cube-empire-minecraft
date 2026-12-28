@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Mô tả đơn vị kiểu Age of Empires II (mô tả, mạnh / yếu trước, chuỗi nâng cấp). Chỉ tiếng Anh vì mod phát hành bằng tiếng Anh."""
+"""Age of Empires II style unit descriptions (description, strong / weak against, upgrade chain). English only since the mod ships in English."""
 
 L_SWORD = "Militia -> Man-at-Arms -> Long Swordsman -> Two-Handed Swordsman -> Champion"
 L_SPEAR = "Spearman -> Pikeman -> Halberdier"
@@ -23,7 +23,7 @@ HC_W = "Spearmen, camels, massed archers"
 CA_S = "Slow infantry (spearmen, swordsmen)"
 CA_W = "Skirmishers, light cavalry, heavy cavalry"
 
-# id: (mô tả, mạnh vs, yếu vs, nâng cấp)
+# id: (description, strong vs, weak vs, upgrade)
 INFO = {
     "villager": ("Gathers food, wood, gold and stone, builds and repairs buildings and hunts. Can fight back, but poorly.",
                  "Hunting wild game", "All military units", "Trained at the Town Center. Gathering upgrades are researched at the Town Center."),
@@ -168,7 +168,7 @@ INFO = {
 }
 
 
-# Bản rút gọn (hiện trong tooltip, tránh chắn màn hình); mô tả đầy đủ ở INFO phía trên giữ để tham khảo
+# Short version (shown in tooltips, not to block the screen); the full description in INFO above is kept for reference
 SHORT = {
     "villager": "Gathers, builds, repairs and hunts. Weak fighter.",
     "militia": "Cheap melee infantry, good vs buildings.",

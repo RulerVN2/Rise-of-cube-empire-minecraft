@@ -3,7 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.spongepowered.mixin' version '0.7.+'      // v903: sinh refmap để Mixin chạy cả trong bản jar phát hành (tên SRG)
+    id 'org.spongepowered.mixin' version '0.7.+'      // v903: generate a refmap so mixins also run in the release jar (SRG names)
 }
 
 version = mod_version
@@ -40,7 +40,7 @@ minecraft {
             args '--nogui'
         }
 
-        gameTestServer {                                   // v474: ./gradlew runGameTestServer — chạy GameTest không cần màn hình (CI)
+        gameTestServer {                                   // v474: ./gradlew runGameTestServer: run GameTests without a screen (CI)
             property 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
         }
@@ -54,7 +54,7 @@ minecraft {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-mixin {                                                // v903: MixinGradle: refmap aoe2.refmap.json + nạp aoe2.mixins.json cho mọi run (client, server, gameTestServer)
+mixin {                                                // v903: MixinGradle: refmap aoe2.refmap.json + load aoe2.mixins.json for every run (client, server, gameTestServer)
     add sourceSets.main, 'aoe2.refmap.json'
     config 'aoe2.mixins.json'
 }

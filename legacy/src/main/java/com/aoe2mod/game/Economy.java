@@ -8,13 +8,13 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
 
 /**
- * Kinh tế theo UUID chủ: người chơi đang online dùng {@link ResourceData}; chủ ảo của ô kịch bản không có người ngồi dùng kho
- * trong {@link ScenarioState} (không có HUD, tiền do dân làng nộp, trigger cho/trừ, hoặc cheat).
+ * Economy by owner UUID: online players use {@link ResourceData}; unseated scenario slots' virtual owners use storage
+ * in {@link ScenarioState} (no HUD, money from villager deposits, trigger give/take, or cheats).
  */
 public final class Economy {
     private Economy() {}
 
-    /** Chủ ảo dùng kho trong ScenarioState: ô kịch bản không người ngồi, hoặc người chơi máy (AiPlayers). */
+    /** Virtual owners use storage in ScenarioState: unseated scenario slots, or AI players (AiPlayers). */
     public static boolean virtual(MinecraftServer server, UUID id) {
         return ScenarioData.isSynthetic(id) || com.aoe2mod.game.ai.AiPlayers.isAi(server, id);
     }
@@ -29,7 +29,7 @@ public final class Economy {
         return p == null ? 0 : ResourceData.get(p, t);
     }
 
-    /** Cộng (hoặc trừ nếu âm) tài nguyên; trả về false nếu không có kho nào cho chủ này (người chơi đang offline). */
+    /** Add (or subtract if negative) resources; returns false if this owner has no storage (offline player). */
     public static boolean add(MinecraftServer server, UUID id, ResourceType t, int amount) {
         if (virtual(server, id)) {
             ScenarioState st = ScenarioState.get(server);
@@ -49,7 +49,7 @@ public final class Economy {
                 && get(server, id, ResourceType.GOLD) >= gold && get(server, id, ResourceType.STONE) >= stone;
     }
 
-    /** Trừ đúng giá nếu đủ cả 4 loại; thiếu thì không trừ gì và trả về false. */
+    /** Deduct the exact price if all 4 are enough; otherwise deduct nothing and return false. */
     public static boolean spend(MinecraftServer server, UUID id, int food, int wood, int gold, int stone) {
         if (!has(server, id, food, wood, gold, stone)) return false;
         add(server, id, ResourceType.FOOD, -food); add(server, id, ResourceType.WOOD, -wood);

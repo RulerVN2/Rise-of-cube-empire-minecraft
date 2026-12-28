@@ -3,16 +3,16 @@ package com.aoe2mod.unit;
 import java.util.Map;
 
 /**
- * Giáp chống sát thương khắc chế (bonus) - v409. Trong AoE2 phần bonus bị giảm bởi giáp riêng (vd. Cataphract chống giáo).
- * Giá trị = tỉ lệ phần bonus bị loại bỏ (0 = không giảm, 1 = miễn nhiễm bonus). Dùng tỉ lệ vì bonus của mod là hệ số nhân, không phải số điểm AoE2.
- * Số theo trí nhớ, CHƯA kiểm chứng. Nguồn: "spear" (Spearman/Pikeman/Halberdier), "camel", "other".
+ * Armour against counter (bonus) damage, v409. In AoE2 the bonus is reduced by its own armour (e.g. Cataphract against spears).
+ * Value = share of the bonus removed (0 = none, 1 = immune to bonus). A share since the mod's bonus is a multiplier, not AoE2 points.
+ * Numbers from memory, UNVERIFIED. Sources: "spear" (Spearman/Pikeman/Halberdier), "camel", "other".
  */
 public final class BonusArmor {
-    private static final Map<String, Map<String, Float>> TABLE = Map.of();   // v828: Cataphract (AoE2) đã bỏ; bảng để trống cho tới khi đơn vị nào của mod cần chống khắc chế
+    private static final Map<String, Map<String, Float>> TABLE = Map.of();   // v828: Cataphract (AoE2) removed; table left empty until a mod unit needs anti counter
 
     private BonusArmor() {}
 
-    /** Tỉ lệ phần bonus bị giảm khi đơn vị {@code unitId} bị đánh bởi nguồn {@code cls}. */
+    /** Share of the bonus reduced when unit {@code unitId} is hit by source {@code cls}. */
     public static float resist(String unitId, String cls) {
         Map<String, Float> m = TABLE.get(unitId);
         return m == null ? 0.0F : m.getOrDefault(cls, 0.0F);

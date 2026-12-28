@@ -1,4 +1,4 @@
-"""Lưới khối dùng chung cho các generator công trình."""
+"""Shared block grid for building generators."""
 
 
 class Grid:
@@ -18,7 +18,7 @@ class Grid:
 
 
 def drop_layer(g, y_drop):
-    """Bỏ nguyên một lớp ngang y_drop của lưới (mọi khối ở các lớp trên tụt xuống 1), làm công trình thấp đi 1 block; trả về Grid mới cao h-1."""
+    """Remove a whole horizontal layer y_drop (blocks above drop 1), making the building 1 block shorter; returns a new Grid of height h-1."""
     out = Grid(g.w, g.h - 1, g.d)
     for (x, y, z), blk in g.b.items():
         if y == y_drop:
@@ -32,8 +32,8 @@ def stairs(block, facing, half="bottom"):
 
 
 def shrink(g, w, h, d, thresh=0.34, keep_floor=True):
-    """Thu nhỏ một công trình bằng cách lấy mẫu theo khối: mỗi ô của lưới mới đại diện cho một hộp ô của lưới cũ,
-    chọn khối phổ biến nhất (bỏ qua không khí); ô đủ đặc mới giữ lại. Tâm (lõi) vẫn ở giữa. Trả về Grid mới cỡ (w, h, d)."""
+    """Shrink a building by block sampling: each new cell covers a box of old cells,
+    pick the most common block (ignoring air); keep only dense enough cells. The centre (core) stays centred. Returns a new Grid (w, h, d)."""
     out = Grid(w, h, d)
     sx, sh, sz = g.w / w, g.h / h, g.d / d
     for x in range(w):
@@ -60,7 +60,7 @@ def shrink(g, w, h, d, thresh=0.34, keep_floor=True):
                 tot = sum(cnt.values())
                 need = 0.0 if y == -1 else thresh
                 if vol and tot / vol >= need:
-                    # khối đặc (không phải cửa/hàng rào mảnh) được ưu tiên khi hòa
+                    # solid blocks (not thin doors/fences) win ties
                     best = max(cnt.items(), key=lambda kv: (kv[1], "stairs" not in kv[0] and "slab" not in kv[0], kv[0]))[0]
                     out.set(x, y, z, best)
     return out

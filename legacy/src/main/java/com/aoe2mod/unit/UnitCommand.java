@@ -1,12 +1,12 @@
 package com.aoe2mod.unit;
 
 /**
- * Lệnh của chủ: đi theo / giữ vị trí / tự do / tiến tới điểm tập kết (xong thì giữ vị trí).
- * Chuột phải bằng tay không chỉ xoay vòng FOLLOW → HOLD → WANDER; MOVE chỉ đặt từ bảng lệnh.
+ * Owner's order: follow / hold / wander / advance to rally point (then hold).
+ * Manual right click only cycles FOLLOW → HOLD → WANDER; MOVE only set from the command panel.
  */
 public enum UnitCommand {
     FOLLOW("follow"), HOLD("hold"), WANDER("wander"), MOVE("move"),
-    /** RTS: đứng chờ nhưng vẫn tự đuổi / đánh kẻ địch theo thế trận (mặc định của lính RTS, và sau khi tới điểm tập kết). HOLD thì đứng yên hẳn. */
+    /** RTS: waiting but still chasing / attacking enemies per stance (default for RTS soldiers, and after reaching the rally point). HOLD stays put. */
     IDLE("idle");
 
     public final String key;

@@ -11,14 +11,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Tiến độ chiến dịch của máy này: aoe2_campaigns/progress.json (màn đã thắng và mức khó cao nhất đã thắng). */
+/** This machine's campaign progress: aoe2_campaigns/progress.json (won levels and the highest difficulty won). */
 public final class CampaignProgress {
     private CampaignProgress() {}
 
     public enum State { LOCKED, AVAILABLE, COMPLETED }
 
     private static final Map<String, Set<String>> DONE = new HashMap<>();
-    private static final Map<String, Integer> BEST = new HashMap<>();   // "camp/level" -> mức khó cao nhất đã thắng (0 dễ, 1 thường, 2 khó)
+    private static final Map<String, Integer> BEST = new HashMap<>();   // "camp/level" -> highest difficulty won (0 easy, 1 normal, 2 hard)
     private static boolean loaded;
     public static int lastDifficulty = 1;
 
@@ -94,7 +94,7 @@ public final class CampaignProgress {
         return i <= 0 || isDone(c.id, c.levels.get(i - 1).id) ? State.AVAILABLE : State.LOCKED;
     }
 
-    /** Màn kế tiếp theo thứ tự trong danh sách, hoặc null nếu hết. */
+    /** Next level in list order, or null if none. */
     public static CampaignData.Level next(CampaignData c, CampaignData.Level l) {
         int i = c.indexOf(l);
         return i >= 0 && i + 1 < c.levels.size() ? c.levels.get(i + 1) : null;

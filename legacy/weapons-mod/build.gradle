@@ -39,7 +39,7 @@ minecraft {
             args '--nogui'
         }
 
-        gameTestServer {                                   // v474: ./gradlew runGameTestServer — chạy GameTest không cần màn hình (CI)
+        gameTestServer {                                   // v474: ./gradlew runGameTestServer: run GameTests without a screen (CI)
             property 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
         }

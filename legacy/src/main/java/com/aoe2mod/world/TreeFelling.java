@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Như RoN: chặt một khúc gỗ thì các khúc nối ở phía trên đổ xuống (rơi thành khối, vẫn chặt tiếp được, không rơi ra vật phẩm). */
+/** Like RoN: chopping a log makes the connected logs above fall (as blocks, still choppable, dropping no items). */
 public final class TreeFelling {
     private TreeFelling() {}
 
@@ -31,7 +31,7 @@ public final class TreeFelling {
                     for (int dz = -1; dz <= 1; dz++) {
                         BlockPos q = p.offset(dx, dy, dz);
                         if (q.getY() <= chopped.getY() || !seen.add(q)) continue;
-                        if (!level.getBlockState(q).is(BlockTags.LOGS) || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;   // không kéo đổ gỗ của công trình
+                        if (!level.getBlockState(q).is(BlockTags.LOGS) || com.aoe2mod.economy.AreaRegistry.isInsideBuilding(level, q)) continue;   // doesn't topple building wood
                         logs.add(q);
                         queue.add(q);
                     }

@@ -17,13 +17,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * v744: bố cục như RoN (MatchStartScreen): tiêu đề trên cùng (số người sẵn sàng / đếm ngược), bản đồ bên trái có nút vị trí, danh sách người chơi bên phải
- * với ô civ + ô sẵn sàng, thanh gợi ý, thanh nút dưới cùng; đủ người sẵn sàng thì server tự đếm ngược 5 giây.
- * Cũ — Phòng chờ kiểu AoE2: mỗi hàng một vị trí xuất phát (ngồi vào, civ, màu, đội, sẵn sàng), bản đồ xem trước có đánh số vị trí,
- * cài đặt của chủ phòng và nút Start. Mọi thay đổi gửi lên server (ModNetwork.LobbyAction); server gửi lại trạng thái cho mọi người.
- * Đóng bằng Esc, mở lại bằng /aoe2 lobby.
- * v440: giữa trận, nút command block ở góc trên phải màn chỉ huy mở lại bảng này ở chế độ XEM (bản đồ xem trước, danh sách người chơi, chat; mọi nút đổi
- * cài đặt bị khóa), nút "Về trận" / Esc quay lại màn chỉ huy. Chat bằng T hoặc / như trong màn chỉ huy, cả lúc chờ lẫn giữa trận.
+ * v744: layout like RoN (MatchStartScreen): title on top (ready count / countdown), map with position buttons left, player list right
+ * with civ and ready cells, hint bar, bottom button bar; when everyone is ready the server counts down 5 seconds.
+ * Old: AoE2-style lobby: one row per starting position (sit, civ, colour, team, ready), numbered preview map,
+ * host settings and a Start button. Every change is sent to the server (ModNetwork.LobbyAction); the server sends state back to everyone.
+ * Close with Esc, reopen with /aoe2 lobby.
+ * v440: mid-match, the command block button at the command screen's top right reopens this panel in VIEW mode (preview map, player list, chat; all setting
+ * buttons locked), "Back to match" / Esc returns to the command screen. Chat with T or / like on the command screen, both while waiting and mid-match.
  */
 public class LobbyScreen extends Screen {
     private static final int A_SIT = 0, A_LEAVE = 1, A_CIV = 2, A_COLOR = 3, A_TEAM = 4, A_READY = 5, A_SETTING = 6,
@@ -32,13 +32,13 @@ public class LobbyScreen extends Screen {
     private static final int M = 12, HEADER = 32, BAR = 28, TILE = 20, HINT = 18, SPEC = -2;
     private static final int PANEL_BG = 0xCC15110D, TILE_BG = 0xFF15110D, TILE_LINE = 0xFF5B4B33, GOLD = 0xFFE9C46A;
 
-    private final Screen back;                       // v440: màn quay lại khi đóng ở chế độ xem giữa trận (null = đóng hẳn)
+    private final Screen back;                       // v440: screen to return to when closing in mid-match view mode (null = really close)
     private DynamicTexture texture;
     private ResourceLocation textureLoc;
     private long texSeed = Long.MIN_VALUE;
     private int texSize, texPlayers;
-    // v901 (RoN MatchStartScreen.renderMap): Custom map / thế giới Default: xem trước là địa hình thật quanh các điểm xuất phát
-    private static final int LIVE = 240, LIVE_SPAN = 480;          // RoN bản đồ lớn: 480 block, 2 block / pixel
+    // v901 (RoN MatchStartScreen.renderMap): Custom map / Default world: the preview is the real terrain around the starting points
+    private static final int LIVE = 240, LIVE_SPAN = 480;          // RoN large map: 480 blocks, 2 blocks / pixel
     private DynamicTexture live;
     private ResourceLocation liveLoc;
     private long liveAt;
@@ -51,14 +51,14 @@ public class LobbyScreen extends Screen {
     private static boolean chatOpen = true;
     private EditBox chatBox;
 
-    /** Vùng bấm được dựng lại mỗi khung hình (hình chữ nhật + việc làm + gợi ý). */
+    /** Clickable areas are rebuilt every frame (rectangle + action + hint). */
     private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {
         boolean in(double mx, double my) { return mx >= x && mx < x + w && my >= y && my < y + h; }
     }
     private final java.util.List<Hit> hits = new java.util.ArrayList<>();
-    // v943: chọn phe bằng một nút bấm mở danh sách cuộn được (như phòng chờ cũ), thay cho 6 ô nhỏ
+    // v943: faction picked with one button that opens a scrolling list (like the old lobby), replacing 6 small cells
     private static final int CIV_BTN_W = 88, POP_ROW = 18, POP_MAX_ROWS = 6;
-    private int popSlot = -1, popX, popY, popW, popScroll;       // hàng đang mở danh sách (-1 = đóng) và khung nút gốc
+    private int popSlot = -1, popX, popY, popW, popScroll;       // row with the open list (-1 = closed) and the source button frame
     private boolean popAi;
     private int[] popEntries = new int[0];
 
@@ -115,7 +115,7 @@ public class LobbyScreen extends Screen {
         }
         ensureTexture();
 
-        // thanh dưới: cài đặt / LAN (chủ phòng), xáo vị trí, Start ngay, hủy, đóng
+        // bottom bar: settings / LAN (host), shuffle positions, Start now, cancel, close
         int by = height - M - BAR + 4, x = M;
         Button set = Button.builder(Component.translatable("gui.aoe2.lobby.settings_btn"), b -> { settingsOpen = !settingsOpen; rebuildWidgets(); }).bounds(x, by, 80, 20).build();
         addRenderableWidget(set);
@@ -145,11 +145,11 @@ public class LobbyScreen extends Screen {
         if (view()) addRenderableWidget(Button.builder(Component.translatable("gui.aoe2.lobby.back_to_game"), b -> onClose()).bounds(width - M - 120, by, 120, 20).build());
         else addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width - M - 60, by, 60, 20).build());
 
-        if (settingsOpen) {                                         // bảng cài đặt phủ lên cột bản đồ (chủ phòng đổi, người khác chỉ xem)
+        if (settingsOpen) {                                         // settings panel over the map column (host changes, others only view)
             int px = M + 6, pw = Math.min(width - 2 * M - 12, 250), py = bodyTop + 22;
             int row = 0;
             for (int s = 0; s < 10; s++) {
-                if (s == 1) continue;                               // v807: bỏ tùy chọn Age khởi đầu
+                if (s == 1) continue;                               // v807: removed the starting Age option
                 final int id = s;
                 Button b = Button.builder(settingLabel(s), xx -> send(A_SETTING, id, nextSetting(id))).bounds(px, py + (row++) * 22, pw, 20).build();
                 b.active = ClientMatch.host && canAct() && id != ClientMatch.S_STYLE && (id != ClientMatch.S_BORDER || ClientMatch.state == 0);
@@ -191,8 +191,8 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (popSlot >= 0 && key == 256) { popSlot = -1; return true; }                                                           // Esc: đóng danh sách trước
-        if (CivKeys.OPEN_LOBBY.matches(key, scan) && !(chatBox != null && chatBox.isFocused())) { onClose(); return true; }      // F9 bật / tắt
+        if (popSlot >= 0 && key == 256) { popSlot = -1; return true; }                                                           // Esc: close the list first
+        if (CivKeys.OPEN_LOBBY.matches(key, scan) && !(chatBox != null && chatBox.isFocused())) { onClose(); return true; }      // F9 toggles
         if (chatBox != null && chatBox.isFocused()) {
             if (key == 257 || key == 335) { sendChatLine(); return true; }
             if (key == 256) { chatBox.setFocused(false); setFocused(null); return true; }
@@ -207,7 +207,7 @@ public class LobbyScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (popSlot >= 0) {                                           // danh sách đang mở: chỉ xử lý nó
+        if (popSlot >= 0) {                                           // list open: only handle it
             int idx = popIndexAt(mx, my);
             if (idx >= 0 && idx < popEntries.length && button == 0 && !locked()) {
                 int val = popEntries[idx];
@@ -259,7 +259,7 @@ public class LobbyScreen extends Screen {
             case 0 -> Component.literal(String.valueOf(RES[Math.min(v, 2)]));
             case 1 -> Component.translatable("age.aoe2." + Age.byOrdinal(v).key);
             case 2 -> Component.literal(String.valueOf(POP[Math.min(v, 4)]));
-            case 7 -> Component.translatable("style.aoe2.rts");      // v507: chỉ còn RTS, không đổi được
+            case 7 -> Component.translatable("style.aoe2.rts");      // v507: only RTS left, can't change
             default -> Component.translatable(v != 0 ? "gui.aoe2.lobby.on" : "gui.aoe2.lobby.off");
         };
         return Component.translatable("gui.aoe2.lobby.setting." + id, value);
@@ -277,14 +277,14 @@ public class LobbyScreen extends Screen {
 
     private int popVisible() { return Math.min(popEntries.length, POP_MAX_ROWS); }
 
-    /** Góc trên trái của danh sách: dưới nút, hoặc phía trên nếu hết chỗ. */
+    /** Top left of the list: below the button, or above if no room. */
     private int[] popPos() {
         int h = popVisible() * POP_ROW + 4, x = Math.min(popX, width - M - popW), y = popY + TILE + 1;
         if (y + h > height - 4) y = Math.max(4, popY - h - 1);
         return new int[]{x, y};
     }
 
-    /** Chỉ số mục (trong popEntries) dưới con trỏ, hoặc -1. */
+    /** Index of the entry (in popEntries) under the cursor, or -1. */
     private int popIndexAt(double mx, double my) {
         if (popSlot < 0) return -1;
         int[] p = popPos();
@@ -298,7 +298,7 @@ public class LobbyScreen extends Screen {
         int[] p = popPos();
         int vis = popVisible(), h = vis * POP_ROW + 4, hov = popIndexAt(mx, my), cur = ClientMatch.civ[popSlot];
         g.pose().pushPose();
-        g.pose().translate(0.0F, 0.0F, 400.0F);                       // phủ lên mọi nút
+        g.pose().translate(0.0F, 0.0F, 400.0F);                       // covers all buttons
         HudSkin.panel(g, p[0], p[1], p[0] + popW, p[1] + h, 0xF0000000);
         g.renderOutline(p[0], p[1], popW, h, 0xFFB8A070);
         for (int r = 0; r < vis; r++) {
@@ -310,7 +310,7 @@ public class LobbyScreen extends Screen {
             Component nm = val == SPEC ? Component.translatable("gui.aoe2.lobby.spectator") : civName(val);
             g.drawString(font, nm, p[0] + 22, ry + 5, val == cur ? 0xFF7CFC00 : 0xFFFFFFFF, false);
         }
-        if (popEntries.length > vis) {                                // thanh cuộn
+        if (popEntries.length > vis) {                                // scrollbar
             int trackH = vis * POP_ROW, thumbH = Math.max(10, trackH * vis / popEntries.length);
             int thumbY = p[1] + 2 + (trackH - thumbH) * popScroll / (popEntries.length - vis);
             g.fill(p[0] + popW - 4, p[1] + 2, p[0] + popW - 1, p[1] + 2 + trackH, 0xFF202020);
@@ -347,7 +347,7 @@ public class LobbyScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         hits.clear();
-        // ---- tiêu đề: trái = tên + vai trò, giữa = bản đồ, phải = đếm ngược hoặc số người sẵn sàng
+        // ---- title: left = name + role, middle = map, right = countdown or ready count
         HudSkin.panel(g, M, M, width - M, M + HEADER, 0xDC000000);
         g.drawString(font, title, M + 8, M + 6, GOLD, false);
         g.drawString(font, Component.translatable(ClientMatch.host ? "gui.aoe2.lobby.you_host" : "gui.aoe2.lobby.you_guest"), M + 8, M + 18, 0xFFB8B8C8, false);
@@ -358,11 +358,11 @@ public class LobbyScreen extends Screen {
                 : Component.translatable("gui.aoe2.lobby.ready_count", readyCount(), seatedCount());
         g.drawString(font, right, width - M - 8 - font.width(right), M + 12, locked() ? 0xFFFFD42A : 0xFFE0E0E0, false);
 
-        // ---- bản đồ (trái)
+        // ---- map (left)
         if (showMap) renderMap(g, mx, my);
-        // ---- danh sách (phải)
+        // ---- list (right)
         renderRoster(g, mx, my);
-        // ---- thanh dưới
+        // ---- bottom bar
         HudSkin.panel(g, M, height - M - BAR, width - M, height - M, 0xDC000000);
         if (settingsOpen) renderSettingsBack(g);
         super.render(g, mx, my, pt);
@@ -381,8 +381,8 @@ public class LobbyScreen extends Screen {
     }
 
     /**
-     * v920 (như RoN: bản xem trước dùng cùng cách vẽ với minimap, xoay cho khớp camera): ảnh xem trước xoay 45 độ để khớp hướng nhìn mặc định của camera RTS
-     * (yaw 135: "lên" màn hình là hướng tây bắc), thu nhỏ vừa khung để thấy trọn bản đồ. Trước đây ảnh luôn bắc ở trên nên vị trí xuất phát trông bị ngược so với trong game.
+     * v920 (like RoN: the preview draws the same way as the minimap, rotated to match the camera): preview rotated 45 degrees to match the RTS camera's default view
+     * (yaw 135: screen "up" is northwest), shrunk to fit so the whole map shows. Before, north was always up so starting positions looked reversed compared with in game.
      */
     private static final double PV_PHI = Math.toRadians(180.0D - 135.0D);
     private static final double PV_K = 1.0D / (Math.abs(Math.cos(PV_PHI)) + Math.abs(Math.sin(PV_PHI)));
@@ -448,7 +448,7 @@ public class LobbyScreen extends Screen {
                 g.drawCenteredString(font, Component.translatable("gui.aoe2.lobby.map_loading"), mapX + mapS / 2, mapY + mapS / 2 - 4, 0xFFB0B8C0);
             }
         }
-        // thanh gợi ý: chọn vị trí -> chọn civ -> sẵn sàng -> chờ
+        // hint bar: pick position -> pick civ -> ready -> wait
         int hy = mapY + mapS + 4;
         HudSkin.panel(g, mapX, hy, mapX + mapS, hy + HINT, 0xDC000000);
         int me = ClientMatch.mySlot;
@@ -469,7 +469,7 @@ public class LobbyScreen extends Screen {
             renderRow(g, i, y, right, mx, my);
         }
         g.disableScissor();
-        // hits ngoài vùng cuộn bị cắt bỏ
+        // hits outside the scroll area are cut
         hits.removeIf(h -> h.y + h.h <= vy0 || h.y >= vy1);
         renderChat(g);
     }
@@ -501,7 +501,7 @@ public class LobbyScreen extends Screen {
         int x0 = rosterX + 6;
         boolean rowHover = mx >= x0 && mx < right && my >= y && my < y + h;
         g.fill(x0, y, right, y + h, mine ? 0x40407028 : rowHover && !taken ? 0x30FFFFFF : 0x20000000);
-        // ô đầu hàng: swatch màu + số vị trí
+        // row head cell: colour swatch + position number
         int c = taken ? rgbOf(ClientMatch.color[i]) : 0x606060;
         g.fill(x0 + 2, y + 2, x0 + 5, y + h - 2, 0xFF000000 | c);
         g.drawString(font, "#" + (i + 1), x0 + 8, y + (h - 8) / 2, GOLD, false);
@@ -525,7 +525,7 @@ public class LobbyScreen extends Screen {
         }
 
         boolean editable = canAct() && (mine || (ai && ClientMatch.host));
-        // từ phải sang trái: [x] [sẵn sàng / mức AI] [đội] [màu] [nút chọn phe]
+        // right to left: [x] [ready / AI level] [team] [colour] [faction button]
         int rx = right - 2;
         final int slot = i;
         if (mine || (ai && ClientMatch.host)) {
@@ -564,7 +564,7 @@ public class LobbyScreen extends Screen {
             g.fill(rx + 4, ty + 4, rx + TILE - 4, ty + TILE - 4, 0xFF000000 | rgbOf(ClientMatch.color[i]));
             addHit(rx, ty, TILE, TILE, editable, () -> send(ai ? A_AI_COLOR : A_COLOR, ai ? slot : 0, nextColor(slot)), Component.translatable("gui.aoe2.lobby.color_tip"));
         }
-        // nút chọn phe: bấm mở danh sách cuộn (Random, từng phe, và Spectator cho người chơi thật)
+        // faction button: opens a scrolling list (Random, each faction, and Spectator for real players)
         rx -= 4 + CIV_BTN_W;
         int cur = ClientMatch.civ[i];
         boolean open = popSlot == slot, bhov = mx >= rx && mx < rx + CIV_BTN_W && my >= ty && my < ty + TILE;
@@ -577,7 +577,7 @@ public class LobbyScreen extends Screen {
         g.drawString(font, "\u25BE", rx + CIV_BTN_W - 10, ty + 6, 0xFFB8B8C8, false);
         final int bx = rx, by2 = ty;
         addHit(rx, ty, CIV_BTN_W, TILE, editable, () -> openCivPopup(slot, ai, bx, by2), civName(cur));
-        // tên
+        // name
         String nm = ClientMatch.names[i];
         int maxW = rx - nameX - 4;
         if (font.width(nm) > maxW) nm = font.plainSubstrByWidth(nm, Math.max(0, maxW - 8)) + "\u2026";
@@ -585,9 +585,9 @@ public class LobbyScreen extends Screen {
         g.drawString(font, nm, nameX, y + (h - 8) / 2, mine ? 0xFF7CFC00 : col, false);
     }
 
-    // ---- bản đồ xem trước
+    // ---- preview map
     private void ensureTexture() {
-        if (ClientMatch.size <= 0) { releaseTexture(); return; }       // Custom map: không có bố cục xem trước
+        if (ClientMatch.size <= 0) { releaseTexture(); return; }       // Custom map: no layout preview
         if (texture != null && texSeed == ClientMatch.seed && texSize == ClientMatch.size && texPlayers == ClientMatch.players) return;
         releaseTexture();
         texture = new DynamicTexture(new NativeImage(PREVIEW, PREVIEW, false));
@@ -605,7 +605,7 @@ public class LobbyScreen extends Screen {
         texPlayers = ClientMatch.players;
     }
 
-    /** v901: dựng lại ảnh địa hình mỗi giây từ các chunk client đã tải (như minimap RoN), tâm = giữa các điểm xuất phát hoặc người chơi. */
+    /** v901: rebuild the terrain image every second from the client's loaded chunks (like the RoN minimap), centre = middle of the starting points or the player. */
     private void updateLive() {
         if (minecraft == null || minecraft.level == null) return;
         long now = System.currentTimeMillis();
@@ -622,7 +622,7 @@ public class LobbyScreen extends Screen {
             for (int k = 0; k + 2 < st.length; k += 3) { x0 = Math.min(x0, st[k + 1]); x1 = Math.max(x1, st[k + 1]); z0 = Math.min(z0, st[k + 2]); z1 = Math.max(z1, st[k + 2]); }
             cx = (x0 + x1) / 2; cz = (z0 + z1) / 2;
         } else if (liveX0 != Integer.MIN_VALUE) {
-            cx = liveX0 + LIVE_SPAN / 2; cz = liveZ0 + LIVE_SPAN / 2;          // giữ tâm cũ, không chạy theo người chơi
+            cx = liveX0 + LIVE_SPAN / 2; cz = liveZ0 + LIVE_SPAN / 2;          // keep the old centre, don't follow the player
         } else if (minecraft.player != null) {
             cx = minecraft.player.getBlockX(); cz = minecraft.player.getBlockZ();
         } else return;
@@ -646,12 +646,12 @@ public class LobbyScreen extends Screen {
     private long genFillKey = Long.MIN_VALUE;
 
     /**
-     * v930: chunk ngoài tầm tải của client (480 block là rộng hơn tầm nhìn) trước đây để trống nên vị trí xuất phát nằm trong vùng xám không thấy gì.
-     * Bản đồ Arabia tính ra từ bố cục + seed (chính ảnh xem trước dựng sẵn) nên chỗ chưa tải lấy màu từ đó, tối đi một chút để biết là chưa tải.
+     * v930: chunks beyond the client's load range (480 blocks is wider than view distance) used to be blank so starting positions sat in a featureless grey area.
+     * The Arabia map is computed from layout + seed (the prebuilt preview itself) so unloaded areas take colour from it, slightly darkened to show they are unloaded.
      */
     private int unloadedColor(int wx, int wz) {
         int size = ClientMatch.size;
-        if (size <= 0) {                                                // Custom map: ảnh nền do server dựng từ save (LobbyFill), tối đi một chút như Arabia
+        if (size <= 0) {                                                // Custom map: background built by the server from the save (LobbyFill), slightly darkened like Arabia
             int rgb = ClientMatch.fillColor(wx, wz);
             if (rgb < 0 || (rgb & 0xFFFFFF) == 0x14110D) return 0x0A0E12;
             return ((rgb >> 16 & 0xFF) * 88 / 100) << 16 | ((rgb >> 8 & 0xFF) * 88 / 100) << 8 | (rgb & 0xFF) * 88 / 100;
@@ -683,7 +683,7 @@ public class LobbyScreen extends Screen {
         liveLoc = null;
     }
 
-    /** Chat từ phòng chờ: đóng chat thì quay lại đúng bảng phòng chờ. Bỏ ký tự của chính phím mở chat lọt vào ô nhập. */
+    /** Chat from the lobby: closing chat returns to the lobby panel. Drops the chat key's own character leaking into the input. */
     private static class LobbyChatScreen extends net.minecraft.client.gui.screens.ChatScreen {
         private final long openedAt = System.currentTimeMillis();
         private final Screen parent;

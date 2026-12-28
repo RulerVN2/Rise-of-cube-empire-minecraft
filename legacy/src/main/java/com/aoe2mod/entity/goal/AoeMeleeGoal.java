@@ -6,8 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
 /**
- * v203: đánh gần như MeleeAttackGoal của vanilla (đuổi theo, vung đòn khi đủ gần) nhưng nhịp đánh 20 tick được chia cho
- * (1 + tốc độ đánh cộng thêm của lính): hiện dùng cho aura Oriflamme của Franks (xem AoeUnitEntity#getCivRate).
+ * v203: fights almost like vanilla MeleeAttackGoal (chase, swing when close) but the 20 tick attack rhythm is divided by
+ * (1 + the soldier's added attack speed): currently used by the Franks' Oriflamme aura (see AoeUnitEntity#getCivRate).
  */
 public class AoeMeleeGoal extends MeleeAttackGoal {
     private final AoeUnitEntity unit;
@@ -25,14 +25,14 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
     }
 
     /**
-     * v543: tầm đánh tính theo thân thật: lính cưỡi ngựa ngồi giữa lưng ngựa (rộng 1,4) và cao hơn mục tiêu ~1 block, nên công thức vanilla
-     * (2 x bề rộng người cưỡi) gần như không bao giờ chạm tới: kỵ binh cứ chạy vòng mà không chém (lỗi "Cavalry thua Pillager").
-     * Nay: nửa bề rộng thân (ngựa nếu đang cưỡi) + nửa bề rộng mục tiêu + 1,2 block, cộng phần chênh độ cao khi đang cưỡi.
+     * v543: reach by the real body: a mounted soldier sits mid-horse (1.4 wide), ~1 block above the target, so vanilla's formula
+     * (2 x rider width) almost never reached: cavalry circled without striking (the "Cavalry loses to Pillager" bug).
+     * Now: half body width (the horse's if mounted) + half target width + 1.2 blocks, plus height difference when mounted.
      */
     @Override
     protected double getAttackReachSqr(LivingEntity target) {
         net.minecraft.world.entity.Entity body = unit.getVehicle() != null ? unit.getVehicle() : unit;
-        double r = body.getBbWidth() * 0.5D + target.getBbWidth() * 0.5D + (unit.getVehicle() != null ? 2.0D : 1.2D);       // v645: kỵ binh có cán giáo dài hơn; log CI cavalryBeatsCrossbow: ngựa lượn ở cách 3,3-4 block mà không chém được lần nào
+        double r = body.getBbWidth() * 0.5D + target.getBbWidth() * 0.5D + (unit.getVehicle() != null ? 2.0D : 1.2D);       // v645: cavalry has a longer spear; CI log cavalryBeatsCrossbow: the horse hovered 3.3-4 blocks away without one strike
         double up = unit.getVehicle() != null ? 1.2D : 0.0D;
         return Math.max(super.getAttackReachSqr(target), r * r + up * up);
     }
@@ -42,7 +42,7 @@ public class AoeMeleeGoal extends MeleeAttackGoal {
         if (cooldown > 0) cooldown--;
         if (cooldown <= 0 && distSqr <= getAttackReachSqr(target)) {
             var bal = com.aoe2mod.unit.Balance.of(unit.getUnit().id);
-            int base = bal != null && bal.range() <= 0 ? bal.cd() : 20;          // v540: nhịp đánh theo bảng cân bằng
+            int base = bal != null && bal.range() <= 0 ? bal.cd() : 20;          // v540: attack rhythm from the balance table
             cooldown = Math.max(8, (int) Math.round(base / (1.0D + unit.getCivRate()) / (com.aoe2mod.ability.UnitAbilities.bloodlusting(unit) ? com.aoe2mod.ability.UnitAbilities.BLOODLUST_ATTACK_SPEED : 1.0D)));
             unit.swing(InteractionHand.MAIN_HAND);
             boolean hit = unit.doHurtTarget(target);

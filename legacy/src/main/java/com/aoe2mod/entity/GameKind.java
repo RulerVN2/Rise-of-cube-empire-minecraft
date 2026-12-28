@@ -1,8 +1,8 @@
 package com.aoe2mod.entity;
 
-/** Thú săn hoang dã: id đăng ký, chỉ số, tính cách. */
+/** Wild game: registry id, stats, temperament. */
 public enum GameKind {
-    //          id               máu   tốc độ  sát thương  phản công  rộng  cao   quy mô model
+    //          id               health   speed  damage   retaliates  width  height   model scale
     BOAR("wild_boar", 22.0D, 0.30D, 5.0D, true, 0.9F, 0.9F, 1.0F, 55),
     DEER("deer", 14.0D, 0.32D, 0.0D, false, 0.8F, 1.9F, 1.0F, 25),
     ELEPHANT("wild_elephant", 70.0D, 0.22D, 12.0D, true, 2.0F, 2.9F, 1.5F, 130);
@@ -15,7 +15,7 @@ public enum GameKind {
     public final float width;
     public final float height;
     public final float modelScale;
-    public final int food;   // lượng Food khi người chơi hạ được (xem GatherRates.forKill)
+    public final int food;   // Food the player gets when killing it (see GatherRates.forKill)
 
     GameKind(String id, double health, double speed, double damage, boolean fightsBack,
              float width, float height, float modelScale, int food) {

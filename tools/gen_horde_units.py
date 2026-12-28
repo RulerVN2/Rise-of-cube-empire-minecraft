@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tài nguyên lính The Horde (lát 2): skin, thẻ triệu hồi, trứng, vũ khí, lang, công thức. Chạy: python3 tools/gen_horde_units.py"""
+"""The Horde soldier resources (slice 2): skins, summon cards, eggs, weapons, lang, recipes. Run: python3 tools/gen_horde_units.py"""
 import json, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -8,7 +8,7 @@ from PIL import Image
 
 SRC = os.path.join(HERE, "art_horde", "Horde_Units")
 A, R = G.ASSETS, G.RECIPES
-# id, EN, VI, vũ khí id, màu trứng, vũ khí EN, vũ khí VI, công thức vũ khí
+# id, EN, VI, weapon id, egg colours, weapon EN, weapon VI, weapon recipe
 UNITS = [
     ("skeleton_archer", "Skeleton Archer", "Xạ Thủ Xương", "skeleton_bow", 0xC9C5B0, "Skeleton Bow", "Cung Xương",
      ["minecraft:bone", "minecraft:string", "minecraft:bone"]),
@@ -32,7 +32,7 @@ def main():
     vi = json.load(open(vp, encoding="utf-8"))
     tpl = json.load(open(os.path.join(A, "models", "item", "militia_mace.json")))
     for (i, e, v, w, col, we, wv, rec) in UNITS:
-        if w is None:                                                     # quái: skin ở art/, không vũ khí
+        if w is None:                                                     # beasts: skins in art/, no weapon
             src = "slime" if i == "slime_small" else i
             shutil.copy(os.path.join(SRC, f"{src}_skin.png"), os.path.join(A, "textures", "entity", "unit", "art", f"{i}_skin.png"))
             shutil.copy(os.path.join(SRC, f"{src}_skin.png"), os.path.join(A, "textures", "entity", "unit", f"{i}.png"))
@@ -69,7 +69,7 @@ def main():
             L[f"item.aoe2.{w}"] = wn
             L[f"item.aoe2.{i}_spawn_egg"] = f"{n} Spawn Egg" if L is en else f"Trứng {n}"
             L[f"item.aoe2.{i}_summon_card"] = f"{n} Summon Card" if L is en else f"Thẻ Triệu Hồi {n}"
-    for art in ("witch", "zombie_worker", "necromancer_witch"):                     # bản vẽ dùng khung Villager (Witch) / Zombie (Worker)
+    for art in ("witch", "zombie_worker", "necromancer_witch"):                     # blueprints use the Villager frame (Witch) / Zombie (Worker)
         shutil.copy(os.path.join(SRC, f"{art}_skin.png"), os.path.join(A, "textures", "entity", "unit", "art", f"{art}_skin.png"))
     G.wj(os.path.join(A, "lang", "en_us.json"), en)
     G.wj(vp, vi)

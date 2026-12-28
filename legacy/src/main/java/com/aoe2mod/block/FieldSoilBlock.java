@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Đất cày của ruộng Villager: cao 15/16 như farmland, luôn "ẩm", không bị giẫm thành đất, texture luống riêng. */
+/** Tilled soil of the Villager farm: 15/16 tall like farmland, always "moist", not trampled into dirt, own furrow texture. */
 public class FieldSoilBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 15, 16);
 

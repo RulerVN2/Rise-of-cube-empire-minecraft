@@ -8,7 +8,7 @@ def load(p):
     return a,diff
 def views(p):
     a,m=load(p); h,w=m.shape
-    m2=m.copy(); m2[int(h*0.86):]=False   # bỏ dải palette
+    m2=m.copy(); m2[int(h*0.86):]=False   # drop the palette strip
     cols=m2.any(axis=0); runs=[];s=None;gap=0
     for x in range(w):
         if cols[x]:

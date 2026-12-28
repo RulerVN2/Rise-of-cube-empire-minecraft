@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Công trình huấn luyện đang chọn trong camera RTS (hiện trên thanh dưới): vị trí, loại, tiến độ, hàng đợi và điểm tập hợp. */
+/** The training building selected in the RTS camera (shown on the bottom bar): position, type, progress, queue and rally point. */
 public final class ClientBuilding {
     public static BlockPos pos;
     public static AreaKind kind = AreaKind.TOWN_CENTER;

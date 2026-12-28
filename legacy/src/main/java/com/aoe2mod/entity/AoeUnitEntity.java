@@ -58,9 +58,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Lính của người chơi (kiểu mod Recruits). Không cần thuê bằng Emerald: khi bị triệu hồi bằng bất kỳ
- * cách nào (trứng, thẻ, /summon, dispenser...) lính tự thuộc về người chơi gần nhất.
- * Khác Recruits: không hồi máu bằng thức ăn (sau này dùng Monk) và đơn vị bắn xa không tốn đạn.
+ * The player's soldiers (like the Recruits mod). No Emerald hiring: however summoned
+ * (egg, card, /summon, dispenser...) a soldier belongs to the nearest player.
+ * Unlike Recruits: no food healing (Monks later) and ranged units use no ammo.
  */
 public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER =
@@ -70,10 +70,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private static final EntityDataAccessor<Integer> DATA_COMMAND =
             SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
 
-    /** Trebuchet: 0 = đã gấp (đi được, không bắn được) ... PACK_TICKS = đã dựng (bắn được, không đi được). */
+    /** Trebuchet: 0 = folded (can move, can't shoot) ... PACK_TICKS = set up (can shoot, can't move). */
     private static final EntityDataAccessor<Integer> DATA_PACK =
             SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
-    /** Creeper (The Horde): số tick ngòi đã cháy (0 = chưa châm), đồng bộ để client vẽ phồng lên. */
+    /** Creeper (The Horde): fuse ticks burned (0 = not lit), synced so the client draws the swelling. */
     private static final EntityDataAccessor<Integer> DATA_FUSE =
             SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
     public static final int PACK_TICKS = 80;
@@ -97,12 +97,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private com.aoe2mod.tech.MilTech.Total mil = com.aoe2mod.tech.MilTech.Total.NONE;
     private boolean milInit;
 
-    /** registerGoals() chạy trong constructor của Mob (trước khi gán field), nên getUnit() tự suy ra từ EntityType. */
+    /** registerGoals() runs in Mob's constructor (before fields are set), so getUnit() derives from EntityType. */
     private UnitType unit;
-    /** Cờ trong NBT riêng của ngựa do kỵ binh cưỡi (không rớt đồ khi chết). */
+    /** A flag in the private NBT of cavalry horses (no drops on death). */
     public static final String MOUNT_TAG = "aoe2_mount";
     private boolean mountDone;
-    /** Người đang ngồi trong xe ram (Garrison): bộ binh / dân làng làm xe nhanh và mạnh hơn. */
+    /** People inside a ram (Garrison): infantry / villagers make it faster and stronger. */
     public final com.aoe2mod.building.GarrisonStore riders = new com.aoe2mod.building.GarrisonStore();
     private int boostCount = -1;
     @Nullable private BlockPos garrisonCore;
@@ -117,23 +117,23 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void setAbilitySync(String s) { if (!level().isClientSide && !s.equals(entityData.get(DATA_ABIL))) entityData.set(DATA_ABIL, s); }
     public String getAbilitySync() { return entityData.get(DATA_ABIL); }
 
-    /** Đặt nền văn minh và đồng bộ xuống client (để vẽ đúng skin theo phe). */
+    /** Set the civilization and sync to the client (to draw the right faction skin). */
     private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
     private double civRange;
     private double civRate;
-    /** Cộng thêm từ công nghệ Blacksmith của chủ (đạn, tầm bắn); đòn cận chiến và giáp đi qua attribute. */
+    /** Extra from the owner's Blacksmith techs (arrows, range); melee and armour go through attributes. */
     private double smithProj;
     private double smithRange;
     private double smithAccuracy;
     private boolean smithInit;
-    /** Công trình kẻ thù (toạ độ lõi) mà vũ khí công thành đang nhắm; chỉ ở server, không lưu. */
+    /** Enemy building (core position) a siege weapon targets; server only, not saved. */
     @Nullable private BlockPos siegeTarget;
-    /** v932 (RoN Attack Ground): điểm đất bắn tới; mọi lệnh khác xoá nó (setCommand). */
+    /** v932 (RoN Attack Ground): ground point to fire at; any other command clears it (setCommand). */
     @Nullable public BlockPos groundTarget;
     private double smithMelee = Double.NaN;
     private double smithArmor = Double.NaN;
 
-    /** v591: hồi chiêu và vũng bình của Witch (chỉ server, không lưu). */
+    /** v591: the Witch's cooldown and potion pool (server only, not saved). */
     private com.aoe2mod.game.WitchPotions.State witchState;
     public com.aoe2mod.game.WitchPotions.State witchState() { if (witchState == null) witchState = new com.aoe2mod.game.WitchPotions.State(); return witchState; }
 
@@ -145,28 +145,28 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             this.rollControl = new SlimeRollControl(this);
             this.moveControl = this.rollControl;
             this.setMaxUpStep(1.15F);
-        }   // v589: Slime nhảy thật như vanilla
+        }   // v589: Slime really hops like vanilla
         else if (this.unit != null && !this.unit.tags.contains("air") && !this.unit.tags.contains("ship") && (this.unit.isSiege() || this.getBbWidth() > 1.0F))
             this.setMaxUpStep(1.0F);   // v839: siege / wide units (2+ blocks) step up 1 block like a vanilla Ravager or horse; vanilla MoveControl never makes a mob wider than ~1.5 blocks jump (it compares the squared distance with the width), so they got stuck at 1-block steps
-        if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: không quân (Gyrodyne) bay lơ lửng
-        this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
+        if (this.unit != null && this.unit.tags.contains("air")) this.moveControl = new AirMoveControl(this);       // v605: air (Gyrodyne) hovers
+        this.noCulling = true;   // not culled by view blocks (the RTS camera made units blink in and out)
         this.setPersistenceRequired();
     }
 
-    /** Không quân (tag "air"): lơ lửng cao hơn tầm với của lính cận chiến, chỉ đơn vị tầm xa không phải vũ khí công thành mới đánh được. */
-    /** v687: không quân (Phantom, Gyrodyne, Airship) không chịu sát thương rơi: có lúc mất lệnh bay / bị kẹt rồi rơi xuống là chết. */
+    /** Air (tag "air"): hovers above melee reach, only ranged non-siege units can hit it. */
+    /** v687: air (Phantom, Gyrodyne, Airship) takes no fall damage: sometimes losing the fly order / getting stuck then falling was death. */
     @Override
     public boolean causeFallDamage(float dist, float mult, DamageSource source) { return !isAirUnit() && super.causeFallDamage(dist, mult, source); }
 
     public boolean isAirUnit() { return getUnit() != null && getUnit().tags.contains("air"); }
 
-    /** Đánh được không quân: lính tầm xa bắn đạn (cung, nỏ, súng); cận chiến và vũ khí công thành thì không. */
+    /** Can hit air: ranged shooters (bow, crossbow, gun); melee and siege can't. */
     public boolean canHitAir() { return getUnit() != null && getUnit().isRanged() && !getUnit().isSiege(); }
 
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
         UnitType u = getUnit();
-        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : u != null && u.tags.contains("lava_walker") ? new LavaNavigation(this, level) : new UnitNavigation(this, level);      // v734: bản vá RoN
+        return u != null && u.tags.contains("air") ? new AirNavigation(this, level) : u != null && u.tags.contains("lava_walker") ? new LavaNavigation(this, level) : new UnitNavigation(this, level);      // v734: RoN patch
     }
 
     public UnitType getUnit() {
@@ -180,18 +180,18 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public static AttributeSupplier.Builder createAttributes(UnitType unit) {
         boolean ship = unit.tags.contains("ship");
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, com.aoe2mod.unit.Balance.has(unit.id) ? com.aoe2mod.unit.Balance.of(unit.id).hp() : unit.health)      // v540: bảng cân bằng
+                .add(Attributes.MAX_HEALTH, com.aoe2mod.unit.Balance.has(unit.id) ? com.aoe2mod.unit.Balance.of(unit.id).hp() : unit.health)      // v540: balance table
                 .add(Attributes.MOVEMENT_SPEED, com.aoe2mod.unit.Balance.has(unit.id) ? com.aoe2mod.unit.Balance.of(unit.id).speed() : unit.speed)
-                .add(Attributes.ATTACK_DAMAGE, (ship || unit.tags.contains("golem")) && !unit.isRanged() ? unit.projDamage : 1.0D)       // lính: cộng thêm sát thương của vũ khí cầm tay; tàu cận chiến (v414): projDamage là sát thương mỗi đòn
+                .add(Attributes.ATTACK_DAMAGE, (ship || unit.tags.contains("golem")) && !unit.isRanged() ? unit.projDamage : 1.0D)       // soldiers: plus held weapon damage; melee ships (v414): projDamage is damage per hit
                 .add(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), 0.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, ship ? 1.0D : 0.1D);
     }
 
-    /** Tàu (v414): đơn vị đi trên nước, xem ShipUnit. */
+    /** Ships (v414): water units, see ShipUnit. */
     public boolean isShip() { return getUnit().tags.contains("ship"); }
 
-    // ------------------------------------------------------------ dữ liệu / lưu trữ
+    // ------------------------------------------------------------ data / storage
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -301,11 +301,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    // ------------------------------------------------------------ v733: Slime kiểu RoN (SlimeUnit): cỡ 1..6, máu / sát thương / hitbox theo cỡ
+    // ------------------------------------------------------------ v733: RoN-style Slime (SlimeUnit): size 1..6, health / damage / hitbox by size
     private static final EntityDataAccessor<Integer> DATA_SIEGE = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);   // v910: Ravager Siege Mode (0 none, 1 burrowing, 2 sieged, 3 unburrowing)
     private static final EntityDataAccessor<Integer> DATA_SLIME = SynchedEntityData.defineId(AoeUnitEntity.class, EntityDataSerializers.INT);
     public static final int SLIME_START = 2, SLIME_MAX = 6;
-    /** Máu theo cỡ của RoN (getMaxHealthForSize); mod quy theo tỉ lệ so với máu gốc của loại lính trong bảng cân bằng. */
+    /** RoN's health by size (getMaxHealthForSize); the mod scales it relative to the unit type's base health in the balance table. */
     private static final int[] RON_SLIME_HP = {15, 15, 50, 90, 135, 180, 225};
     private static final UUID SLIME_HP = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7733");
     private static final UUID SLIME_ATK = UUID.fromString("6d1f2a0e-5b7c-4a1e-9e3d-0c7a5b1f7734");
@@ -323,12 +323,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         removeModifier(Attributes.MAX_HEALTH, SLIME_HP);
         removeModifier(Attributes.ATTACK_DAMAGE, SLIME_ATK);
         addModifier(Attributes.MAX_HEALTH, SLIME_HP, RON_SLIME_HP[n] / (double) RON_SLIME_HP[slimeBase()] - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);
-        addModifier(Attributes.ATTACK_DAMAGE, SLIME_ATK, n / (double) slimeBase() - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);   // RoN: 2 sát thương mỗi cỡ
+        addModifier(Attributes.ATTACK_DAMAGE, SLIME_ATK, n / (double) slimeBase() - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);   // RoN: 2 damage per size
         if (resetHealth) setHealth(getMaxHealth());
         else if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
     }
 
-    /** Máu tối đa của cỡ n theo tỉ lệ máu hiện tại của mod. */
+    /** Max health of size n in the mod's current health ratio. */
     private float slimeHpFor(int n) { return getMaxHealth() / RON_SLIME_HP[slimeSize()] * RON_SLIME_HP[n]; }
 
     /** RoN getSizeForHealth. */
@@ -345,26 +345,26 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (DATA_SLIME.equals(key)) refreshDimensions();
-        if (DATA_SIEGE.equals(key) && level().isClientSide()) siegeTicks = siegeState() == SIEGE_SIEGED ? SIEGE_TRANSITION_TICKS : 0;      // client: như RoN, bản server tự quản siegeTicks
+        if (DATA_SIEGE.equals(key) && level().isClientSide()) siegeTicks = siegeState() == SIEGE_SIEGED ? SIEGE_TRANSITION_TICKS : 0;      // client: like RoN, the server version manages siegeTicks itself
     }
 
     @Override
     public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
-        if (isSizedSlime()) { float w = 0.52F * slimeSize(); return net.minecraft.world.entity.EntityDimensions.scalable(w, w); }    // như Slime vanilla
+        if (isSizedSlime()) { float w = 0.52F * slimeSize(); return net.minecraft.world.entity.EntityDimensions.scalable(w, w); }    // like the vanilla Slime
         return super.getDimensions(pose);
     }
 
     @Nullable private UUID consumeTarget;
     private int consumeUntil;
 
-    /** RoN ConsumeSlime: ăn được Slime cùng chủ không lớn hơn mình, khi mình chưa tối đa cỡ hoặc còn thiếu máu. */
+    /** RoN ConsumeSlime: can eat a same-owner Slime no bigger than itself, when not at max size or missing health. */
     public boolean canConsume(AoeUnitEntity t) {
         return t != this && isSizedSlime() && t.isSizedSlime() && t.isAlive() && t.getOwnerUUID().equals(getOwnerUUID())
                 && slimeSize() >= t.slimeSize() && (slimeSize() < SLIME_MAX || getHealth() < getMaxHealth());
     }
 
     public void orderConsume(UUID t) {
-        resetBehaviours();                                        // v950 (RoN): lệnh mới huỷ việc cũ
+        resetBehaviours();                                        // v950 (RoN): a new order cancels the old work
         consumeTarget = t;
         consumeUntil = this.tickCount + 600;
         setTarget(null);
@@ -380,9 +380,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (getNavigation().isDone() || this.tickCount % 20 == 0) getNavigation().moveTo(t, 1.0D);
     }
 
-    /** RoN doHurtTarget với consumeTarget: lớn thêm nửa cỡ con bị ăn, hồi máu, con bị ăn biến mất (không tách). */
+    /** RoN doHurtTarget with consumeTarget: grow by half the eaten size, heal, the eaten one vanishes (no splitting). */
     public void consume(AoeUnitEntity t) {
-        float per = getMaxHealth() / RON_SLIME_HP[slimeSize()];            // máu mod / máu RoN
+        float per = getMaxHealth() / RON_SLIME_HP[slimeSize()];            // mod health / RoN health
         float heal = t.slimeSize() != 1 ? t.getMaxHealth() / 2.0F + 20.0F * per : t.getMaxHealth();
         setSlimeSize(Math.min(SLIME_MAX, slimeSize() + t.slimeSize() / 2), false);
         heal(heal);
@@ -399,7 +399,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public void die(net.minecraft.world.damagesource.DamageSource source) {
         super.die(source);
-        if (!level().isClientSide) com.aoe2mod.game.HordeMonsters.onDeath(this);      // Slime tách đôi...
+        if (!level().isClientSide) com.aoe2mod.game.HordeMonsters.onDeath(this);      // Slime splits...
     }
 
     @Override
@@ -441,13 +441,13 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public Optional<UUID> getOwnerUUID() { return this.entityData.get(DATA_OWNER); }
 
-    /** Ô người chơi do Map Builder gán (1..8, 0 = Gaia). Mod đọc khi ván kịch bản bắt đầu. */
+    /** Player slot assigned by the Map Builder (1..8, 0 = Gaia). Read when a scenario match starts. */
     public int scenarioSlot;
 
-    /** v478: số loạt lửa mở màn Fire Lancer đã phun (GameTest đọc). */
+    /** v478: number of opening fire volleys the Fire Lancer has sprayed (read by GameTest). */
     public int openingVolleys;
 
-    /** Nhận chủ theo ô kịch bản (chủ có thể là UUID cố định của ô không ai ngồi, nên không có Player). */
+    /** Take an owner by scenario slot (may be a fixed UUID of an unseated slot, so no Player). */
     public void adoptScenario(UUID owner, Civ civ, com.aoe2mod.civ.PlayerColor color) {
         this.entityData.set(DATA_OWNER, Optional.of(owner));
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
@@ -464,11 +464,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             ItemStack stack = getItemBySlot(slot);
             if (stack.getItem() instanceof net.minecraft.world.item.DyeableLeatherItem d) d.setColor(stack, rgb);
             else if (stack.getItem() instanceof net.minecraft.world.item.ShieldItem)
-                stack.getOrCreateTagElement("BlockEntityTag").putInt("Base", nearestDye(rgb).getId());   // khiên vanilla: nền banner theo màu đội
+                stack.getOrCreateTagElement("BlockEntityTag").putInt("Base", nearestDye(rgb).getId());   // vanilla shield: banner base in team colour
         }
     }
 
-    /** Màu nhuộm vanilla gần nhất với màu đội (để khiên vanilla mang màu đội). */
+    /** Vanilla dye colour nearest the team colour (so vanilla shields show the team). */
     private static net.minecraft.world.item.DyeColor nearestDye(int rgb) {
         net.minecraft.world.item.DyeColor best = net.minecraft.world.item.DyeColor.WHITE;
         long bd = Long.MAX_VALUE;
@@ -482,8 +482,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     /**
-     * Áp công nghệ Blacksmith của chủ lên lính này: sát thương cận chiến và giáp qua attribute (đồng bộ về client),
-     * sát thương đạn và tầm bắn qua trường riêng. Chỉ làm việc khi giá trị đổi; an toàn khi gọi nhiều lần.
+     * Apply the owner's Blacksmith techs to this soldier: melee damage and armour via attributes (synced to client),
+     * arrow damage and range via own fields. Only acts when values change; safe to call repeatedly.
      */
     public void refreshSmith() {
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
@@ -526,15 +526,15 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public int getMonkRecharge() { return monkRecharge; }
     public void setMonkRecharge(int ticks) { this.monkRecharge = Math.max(0, ticks); }
 
-    /** Chủ của lính này đã nghiên cứu công nghệ `id` chưa (chỉ phía server). */
+    /** Whether this soldier's owner researched tech `id` (server only). */
     public boolean ownerHasTech(String id) {
         return level() instanceof net.minecraft.server.level.ServerLevel sl
                 && com.aoe2mod.tech.MonkTech.has(sl.getServer(), getOwnerUUID().orElse(null), id);
     }
 
-    /** Công nghệ Barracks / Archery Range / Stable / unique tech (MilTech): máu, tốc độ (cả ngựa đang cưỡi), giáp. */
+    /** Barracks / Archery Range / Stable / unique techs (MilTech): health, speed (mount too), armour. */
     private void refreshMil(com.aoe2mod.tech.MilTech.Total m) {
-        if (getVehicle() instanceof LivingEntity v) {                     // ngựa đang cưỡi chạy theo tốc độ công nghệ
+        if (getVehicle() instanceof LivingEntity v) {                     // the mount runs at the tech speed
             AttributeInstance vs = v.getAttribute(Attributes.MOVEMENT_SPEED);
             AttributeModifier cur = vs == null ? null : vs.getModifier(MIL_SPEED);
             if (vs != null && (cur == null ? 0.0D : cur.getAmount()) != m.speed()) {
@@ -557,7 +557,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (m.hp() > oldHp) heal((float) (m.hp() - oldHp));
     }
 
-    /** Fervor (tốc độ), Sanctity (máu), Block Printing (tầm) của Monk. */
+    /** Monk's Fervor (speed), Sanctity (health), Block Printing (range). */
     private void refreshMonk() {
         if (!getUnit().tags.contains("monk")) return;
         boolean sanct = ownerHasTech("sanctity");
@@ -576,21 +576,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public double getSmithProj() { return smithProj; }
 
-    /** Witch: tổng vàng đã hút (gỡ lỗi / test). */
+    /** Witch: total gold drained (debug / test). */
 
-    /** Số đòn cận chiến đã trúng (gỡ lỗi / test). */
+    /** Number of melee hits landed (debug / test). */
     public int meleeHits;
     private int mountedCd;
 
     /**
-     * v544: kỵ binh cận chiến tự chém khi mục tiêu trong tầm (tính ngang từ thân ngựa), không phụ thuộc MeleeAttackGoal: khi cưỡi ngựa goal đó
-     * nhiều lúc không chạy (ngựa giữ quyền di chuyển) nên kỵ binh đứng sát cung thủ hàng chục giây mà không chém. Tới tầm thì ghìm ngựa lại.
+     * v544: melee cavalry strikes on its own when the target is in reach (horizontal from the horse), not relying on MeleeAttackGoal: mounted, that goal
+     * often doesn't run (the horse holds movement) so cavalry stood beside archers for tens of seconds without striking. In reach, rein the horse in.
      */
-    /** Ngựa đã gỡ AI riêng (yếu: tự hết khi ngựa bị dỡ khỏi bộ nhớ, lúc nạp lại goals dựng lại thì gỡ lại). */
+    /** The horse with AI removed (weak: expires when unloaded; goals rebuilt on reload are removed again). */
     private static final java.util.Set<Mob> TAMED_MOUNTS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     private void mountedStrike() {
-        // v546: ngựa của kỵ binh bỏ hết AI riêng (PanicGoal làm ngựa bị bắn thì chạy loạn, kỵ binh không áp sát được cung thủ); chỉ đi theo người cưỡi.
+        // v546: cavalry horses lose all their own AI (PanicGoal made a shot horse bolt so cavalry couldn't close on archers); they only follow the rider.
         if (getVehicle() instanceof Mob hm && hm.getPersistentData().getBoolean(MOUNT_TAG) && TAMED_MOUNTS.add(hm)) {
             hm.goalSelector.removeAllGoals(g -> true);
             hm.targetSelector.removeAllGoals(g -> true);
@@ -612,24 +612,24 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
     public double getSmithRange() { return smithRange; }
 
-    /** Phần trăm giảm độ lệch đạn (Ballistics). */
+    /** Percent of projectile spread reduced (Ballistics). */
     public double getSmithAccuracy() { return smithAccuracy; }
 
-    /** Ghi đơn vị này vào dân số của chủ (idempotent). */
+    /** Counts this unit in the owner's population (idempotent). */
     private void trackPop() {
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
-            com.aoe2mod.pop.PopData.setWeight(sl.getServer(), getUUID(), com.aoe2mod.unit.UnitPop.of(getUnit().id));     // v539: chỗ ở theo loại
+            com.aoe2mod.pop.PopData.setWeight(sl.getServer(), getUUID(), com.aoe2mod.unit.UnitPop.of(getUnit().id));     // v539: housing per type
             getOwnerUUID().ifPresent(o -> com.aoe2mod.pop.PopData.track(sl.getServer(), o, getUUID()));
         }
     }
 
-    /** Chết / bị xóa thật sự thì trả lại chỗ ở; chỉ bị bỏ nạp (unload) thì vẫn tính. */
+    /** Real death / removal frees housing; only unloading still counts. */
     @Override
     public void remove(RemovalReason reason) {
-        if (reason.shouldDestroy() && !riders.isEmpty() && level() instanceof net.minecraft.server.level.ServerLevel sl) { if (isShip()) com.aoe2mod.building.Garrison.sinkRiders(sl, this); else com.aoe2mod.building.Garrison.releaseRiders(sl, this); }   // tàu chìm: người chết theo; xe ram bị phá: người trong xe nhảy ra
+        if (reason.shouldDestroy() && !riders.isEmpty() && level() instanceof net.minecraft.server.level.ServerLevel sl) { if (isShip()) com.aoe2mod.building.Garrison.sinkRiders(sl, this); else com.aoe2mod.building.Garrison.releaseRiders(sl, this); }   // ship sunk: people die with it; ram destroyed: riders jump out
         if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl) {
             getOwnerUUID().ifPresent(o -> com.aoe2mod.pop.PopData.untrack(sl.getServer(), o, getUUID()));
-            net.minecraft.world.damagesource.DamageSource ds = getLastDamageSource();      // v354: chẩn đoán "đơn vị biến mất": ghi lý do gỡ, vị trí, nguồn sát thương cuối
+            net.minecraft.world.damagesource.DamageSource ds = getLastDamageSource();      // v354: diagnostic "vanishing unit": log removal reason, position, last damage source
             org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] unit removed: {} id={} reason={} pos=({}, {}, {}) hp={} lastDamage={}", com.aoe2mod.Aoe2Mod.BUILD,
                     getUnit().id, getId(), reason, net.minecraft.util.Mth.floor(getX()), net.minecraft.util.Mth.floor(getY()), net.minecraft.util.Mth.floor(getZ()), String.format("%.1f", getHealth()), ds == null ? "none" : ds.getMsgId());
         }
@@ -651,7 +651,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.civ.TeamColors.join(this, sp);
     }
 
-    /** Nâng cấp: nhận lại chủ, lệnh, thế đứng, điểm tập kết, civ, tên và tỉ lệ máu của lính cũ. */
+    /** Upgrade: take over owner, order, stance, rally point, civ, name and health ratio from the old soldier. */
     public void inheritFrom(AoeUnitEntity old) {
         this.entityData.set(DATA_OWNER, old.entityData.get(DATA_OWNER));
         trackPop();
@@ -667,7 +667,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         setPersistenceRequired();
     }
 
-    /** Bonus nền văn minh của chủ: máu/sát thương/tốc độ/giáp qua attribute, tầm bắn và tốc độ bắn qua trường riêng. */
+    /** The owner's civ bonuses: health/damage/speed/armour via attributes, range and fire rate via own fields. */
     private void applyCivBonuses(boolean healToFull) {
         removeModifier(Attributes.MAX_HEALTH, CIV_HP);
         removeModifier(Attributes.ATTACK_DAMAGE, CIV_DMG);
@@ -689,7 +689,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         addModifier(Attributes.ATTACK_DAMAGE, CIV_DMG, dmg, AttributeModifier.Operation.MULTIPLY_BASE);
         addModifier(Attributes.MOVEMENT_SPEED, CIV_SPEED, speed, AttributeModifier.Operation.MULTIPLY_BASE);
         addModifier(Attributes.ARMOR, CIV_ARMOR, armor, AttributeModifier.Operation.ADDITION);
-        addModifier(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), CIV_ARMOR, armor, AttributeModifier.Operation.ADDITION);   // bonus civ "+giáp" cộng cho cả hai loại
+        addModifier(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), CIV_ARMOR, armor, AttributeModifier.Operation.ADDITION);   // civ "+armour" bonus applies to both kinds
         if (healToFull) setHealth(getMaxHealth());
     }
 
@@ -704,7 +704,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (inst != null && amount != 0.0D) inst.addPermanentModifier(new AttributeModifier(id, "aoe2 civ", amount, op));
     }
 
-    /** Tổng giáp do trang bị đang mặc (bốn món giáp) cho thuộc tính ARMOR. */
+    /** Total armour from worn equipment (four pieces) for the ARMOR attribute. */
     private double equipmentArmor() {
         double sum = 0.0D;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -713,14 +713,14 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return sum;
     }
 
-    /** Giáp gốc theo bảng AoE2 (unit/BaseArmor): giáp cận chiến = bảng (bù trừ giáp trang bị), giáp xuyên = bảng. Không có trong bảng: giữ giáp trang bị cho cả hai. */
+    /** Base armour per the AoE2 table (unit/BaseArmor): melee = table (compensating gear armour), pierce = table. Not in the table: keep gear armour for both. */
     private void refreshBaseArmor() {
-        if (getUnit().isSiege() && !isWagon() && !isShip()) return;      // tàu công thành (v417) vẫn có giáp theo BaseArmor
+        if (getUnit().isSiege() && !isWagon() && !isShip()) return;      // siege ships (v417) still have BaseArmor armour
         double eq = equipmentArmor();
         int[] t = com.aoe2mod.unit.BaseArmor.of(getUnit().id);
         double m = t != null ? t[0] : (isWagon() ? WAGON_ARMOR : eq), p = t != null ? t[1] : (isWagon() ? WAGON_ARMOR : eq);
         var bal = com.aoe2mod.unit.Balance.of(getUnit().id);
-        if (bal != null) { m = com.aoe2mod.unit.Balance.armorPoints(bal); p = m; }   // v911: điểm giáp Minecraft như RoN (loại giáp cũ đổi sang điểm)
+        if (bal != null) { m = com.aoe2mod.unit.Balance.armorPoints(bal); p = m; }   // v911: Minecraft armour points like RoN (old armour types converted to points)
         double cm = m - eq;
         if (cm == baseArmorM && p == baseArmorP && getAttribute(Attributes.ARMOR) != null && getAttribute(Attributes.ARMOR).getModifier(BASE_ARMOR_M) != null) return;
         baseArmorM = cm;
@@ -731,11 +731,11 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         addModifier(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get(), BASE_ARMOR_P, p, AttributeModifier.Operation.ADDITION);
     }
 
-    /** Tầm bắn cộng thêm (block) và hệ số bắn nhanh hơn từ nền văn minh của chủ. */
+    /** Added range (blocks) and faster-firing factor from the owner's civilization. */
     public double getCivRange() { return civRange + smithRange + monkRange + mil.range(); }
     public double getCivRate() { return civRate + mil.rate() + japaneseInfantryRate() + (oriflammeTicks > 0 ? ORIFLAMME_RATE : 0.0D) + (taikoTicks > 0 ? TAIKO_RATE : 0.0D); }
 
-    /** Japanese: bộ binh đánh nhanh hơn 33% từ Feudal Age (tính theo đời hiện tại của chủ, chỉ trên server). */
+    /** Japanese: infantry attacks 33% faster from Feudal Age (by the owner's current age, server only). */
     private double japaneseInfantryRate() {
         if (!"japanese".equals(civId) || level().isClientSide || !getUnit().tags.contains("infantry") || getOwnerUUID().isEmpty()) return 0.0D;
         net.minecraft.server.MinecraftServer srv = level().getServer();
@@ -743,15 +743,15 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     // ------------------------------------------------------------ Carnyx (Celts, v205)
-    private static final int CARNYX_COOLDOWN = 300;          // 15 giây hồi
-    private static final int CARNYX_BUFF_TICKS = 200;        // hiệu lực tối đa 10 giây (hết sớm nếu đã nhận đủ hai đòn)
-    private static final double CARNYX_RADIUS = 10.0D;       // quân quanh người thổi nhận hiệu ứng
-    private static final double CARNYX_TRIGGER = 16.0D;      // có địch trong tầm này thì thổi
+    private static final int CARNYX_COOLDOWN = 300;          // 15 s cooldown
+    private static final int CARNYX_BUFF_TICKS = 200;        // lasts at most 10 s (ends early if both hits were received)
+    private static final double CARNYX_RADIUS = 10.0D;       // troops around the blower get the effect
+    private static final double CARNYX_TRIGGER = 16.0D;      // blow when an enemy is within this range
     private int carnyxCooldown, carnyxTicks, carnyxHits;
 
     public boolean hasCarnyx() { return carnyxHits > 0 && carnyxTicks > 0; }
 
-    /** Hệ số sát thương cho đòn của kẻ địch kế tiếp (đòn đầu x0,70; đòn hai x0,90) và dùng một lượt. */
+    /** Damage factor for the enemy's next hit (first x0.70; second x0.90), used once. */
     public float takeCarnyxCut() {
         if (!hasCarnyx()) return 1.0F;
         float k = carnyxHits >= 2 ? 0.70F : 0.90F;
@@ -760,7 +760,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return k;
     }
 
-    /** Người thổi kèn: có địch gần thì thổi; mọi lính cùng chủ trong bán kính 10 block nhận hiệu ứng; rồi hồi 15 giây. */
+    /** Horn blower: blows when an enemy is near; all same-owner soldiers within 10 blocks get the effect; then 15 s cooldown. */
     private void tickCarnyx() {
         if (carnyxCooldown > 0) { carnyxCooldown--; return; }
         if (this.tickCount % 10 != 3 || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
@@ -790,7 +790,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     public void orderGarrison(@Nullable BlockPos core, int ramId, int untilTick) {
-        if (core != null || ramId >= 0) resetBehaviours();      // v950 (RoN): lệnh vào đồn trú huỷ việc cũ (đi, lên xe, cưỡi...)
+        if (core != null || ramId >= 0) resetBehaviours();      // v950 (RoN): a garrison order cancels old work (walking, boarding, riding...)
         this.garrisonCore = core;
         this.garrisonRam = ramId;
         this.garrisonUntil = untilTick;
@@ -798,21 +798,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         else getNavigation().stop();
     }
 
-    /** Kỵ binh ra khỏi công trình thì được cấp ngựa mới. */
+    /** Cavalry leaving a building gets a new horse. */
     public void resetMount() { this.mountDone = false; }
 
-    /** Số bộ binh / dân làng trong xe ram. */
+    /** Number of infantry / villagers in the ram. */
     public int ramBoosters() {
-        if (isShip()) return 0;                                           // tàu vận tải: người trên tàu không làm tàu nhanh / mạnh hơn
+        if (isShip()) return 0;                                           // transport ship: passengers don't make it faster / stronger
         int n = 0;
         for (CompoundTag t : riders.list()) if (com.aoe2mod.building.Garrison.boostsRam(t)) n++;
         return n;
     }
 
-    /** +10 sát thương công trình mỗi bộ binh / dân làng trong xe ram. */
+    /** +10 building damage per infantryman / villager in the ram. */
     public float ramBonusDamage() { return 10.0F * ramBoosters(); }
 
-    /** Người lên / xuống xe ram: cập nhật tốc độ (+0,05 ô/giây mỗi người, tính theo tốc độ nền của xe). */
+    /** People boarding / leaving a ram: update speed (+0.05 tiles/s each, relative to the cart's base speed). */
     public void onRidersChanged() {
         int n = ramBoosters();
         if (n == boostCount) return;
@@ -821,7 +821,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (sp == null) return;
         sp.removeModifier(com.aoe2mod.building.Garrison.RAM_BOOST);
         if (n > 0) {
-            // AoE2: một bước +0,05 trên tốc độ nền 0,5 (Battering Ram) => +10% mỗi bộ binh
+            // AoE2: a +0.05 step on base speed 0.5 (Battering Ram) => +10% per infantryman
             sp.addPermanentModifier(new AttributeModifier(com.aoe2mod.building.Garrison.RAM_BOOST, "aoe2_ram_boost", 0.10D * n, AttributeModifier.Operation.MULTIPLY_BASE));
         }
     }
@@ -834,12 +834,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     private boolean isWagon() { return getUnit().tags.contains("siege_wagon"); }
 
-    /** Đã cắm chân xuống đất (lệnh Hold, VĨNH VIỄN): xe đứng yên, chặn đường, nhận cung thủ lên sàn. */
+    /** Planted (Hold order, PERMANENT): the cart stands still, blocks the way, takes archers onto its deck. */
     public boolean isPlanted() { return isWagon() && this.entityData.get(DATA_PLANTED); }
 
     public boolean canPlant() { return isWagon() && !this.entityData.get(DATA_PLANTED); }
 
-    /** Cắm xe xuống đất: không bao giờ gỡ lại được. */
+    /** Planting the cart: can never be undone. */
     public void plant() {
         if (!canPlant()) return;
         setRally(null);
@@ -856,7 +856,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean wagonHasSeat() { return getPassengers().size() < WAGON_SEATS; }
 
-    /** Lệnh lên xe: đi tới xe rồi lên khi đủ gần (tối đa 30 giây). */
+    /** Boarding order: walk to the cart then board when close (max 30 s). */
     public void orderBoard(java.util.UUID wagon) {
         resetBehaviours();
         boardTarget = wagon;
@@ -891,7 +891,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public boolean isSiegeLocked() { return siegeState() != SIEGE_NONE; }
     public boolean isSieged() { return siegeState() == SIEGE_SIEGED; }
     public boolean hasPillagerRider() { return getFirstPassenger() instanceof AoeUnitEntity a && a.getUnit().id.equals("pillager"); }
-    /** Người cưỡi Pillager của một Ravager đang ở Siege Mode: tầm bắn gấp đôi, tầm tối thiểu, bắn vòng cung, tên nổ lớn hơn. */
+    /** Pillager rider of a Ravager in Siege Mode: double range, minimum range, arcing shots, bigger explosive arrows. */
     public boolean isSieging() { return getVehicle() instanceof AoeUnitEntity v && AoeUnitEntity.isRavager(v.getUnit().id) && v.isSieged(); }
 
     private void setSiegeState(int s) {
@@ -913,7 +913,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public boolean stopSiege() {
         int s = siegeState();
         if (s != SIEGE_BURROWING && s != SIEGE_SIEGED) return false;
-        int start = s == SIEGE_BURROWING ? SIEGE_TRANSITION_TICKS - siegeTicks : 0;      // huỷ giữa chừng: trồi lên từ độ sâu hiện tại
+        int start = s == SIEGE_BURROWING ? SIEGE_TRANSITION_TICKS - siegeTicks : 0;      // cancelled midway: rise from the current depth
         setSiegeState(SIEGE_UNBURROWING);
         siegeTicks = Math.max(0, Math.min(SIEGE_TRANSITION_TICKS, start));
         siegeFx();
@@ -922,7 +922,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean toggleSiege() { return siegeState() == SIEGE_NONE ? startSiege() : stopSiege(); }
 
-    /** 0 = trồi hẳn, 1 = chìm hẳn (làm mượt). Dùng cho renderer và độ cao người cưỡi. */
+    /** 0 = fully up, 1 = fully sunk (smoothed). Used by the renderer and rider height. */
     public float siegeProgress(float partialTick) {
         float t = Math.min(1.0F, (siegeTicks + partialTick) / SIEGE_TRANSITION_TICKS);
         float p = switch (siegeState()) { case SIEGE_BURROWING -> t; case SIEGE_SIEGED -> 1.0F; case SIEGE_UNBURROWING -> 1.0F - t; default -> 0.0F; };
@@ -933,7 +933,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean siegeTransitioning() { return siegeState() == SIEGE_BURROWING || siegeState() == SIEGE_UNBURROWING; }
 
-    /** Mục tiêu nằm trong cung phía trước (±60° quanh hướng lúc đào xuống) mới đánh được. */
+    /** Only targets in the front arc (±60° around the facing when digging in) can be hit. */
     public boolean isInFront(LivingEntity t) {
         if (!isSiegeLocked()) return true;
         double dx = t.getX() - getX(), dz = t.getZ() - getZ(), len = Math.sqrt(dx * dx + dz * dz);
@@ -953,7 +953,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private void tickSiege() {
         int state = siegeState();
         siegeTicks++;
-        if (!level().isClientSide()) {                                       // khoá hướng nhìn (chỉ server; client nhận qua đồng bộ xoay của vanilla)
+        if (!level().isClientSide()) {                                       // lock facing (server only; the client gets it via vanilla rotation sync)
             setYRot(siegeYaw); yRotO = siegeYaw; yBodyRot = siegeYaw; yBodyRotO = siegeYaw; yHeadRot = siegeYaw; yHeadRotO = siegeYaw;
         }
         getNavigation().stop();
@@ -961,9 +961,9 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         setDeltaMovement(0.0D, Math.min(dm.y, 0.0D), 0.0D);
         if (state != SIEGE_SIEGED && siegeTicks % 4 == 0) siegeFx();
         if (level().isClientSide()) return;
-        if (state != SIEGE_UNBURROWING && !hasPillagerRider()) { stopSiege(); return; }      // Pillager xuống / chết: trồi lên
+        if (state != SIEGE_UNBURROWING && !hasPillagerRider()) { stopSiege(); return; }      // Pillager dismounts / dies: rise up
         LivingEntity t = getTarget();
-        if (t != null && !isInFront(t)) setTarget(null);                    // chỉ đánh phía trước
+        if (t != null && !isInFront(t)) setTarget(null);                    // only hit ahead
         if (siegeTicks >= SIEGE_TRANSITION_TICKS) {
             if (state == SIEGE_BURROWING) setSiegeState(SIEGE_SIEGED);
             else if (state == SIEGE_UNBURROWING) setSiegeState(SIEGE_NONE);
@@ -981,25 +981,25 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public void knockback(double strength, double x, double z) { if (!isSiegeLocked()) super.knockback(strength, x, z); }
 
-    // ------------------------------------------------------------ v732: cưỡi kiểu RoN (MountGoal / Eject)
-    /** Cặp cưỡi như RoN: Skeleton / Stray cưỡi Spider (cả Cave Spider ~ Poison Spider), Headhunter cưỡi Hoglin. */
+    // ------------------------------------------------------------ v732: RoN-style riding (MountGoal / Eject)
+    /** Riding pairs like RoN: Skeleton / Stray ride Spider (Cave Spider ~ Poison Spider too), Headhunter rides Hoglin. */
     public static boolean mountPair(String rider, String mount) {
         return (("skeleton_archer".equals(rider) || "stray".equals(rider)) && ("spider".equals(mount) || "cave_spider".equals(mount)))
                 || ("piglin_headhunter".equals(rider) && "hoglin".equals(mount))
-                || (("pillager".equals(rider) || "evoker".equals(rider)) && isRavager(mount));          // v740 (RoN MountGoal): Pillager / Evoker cưỡi Ravager
+                || (("pillager".equals(rider) || "evoker".equals(rider)) && isRavager(mount));          // v740 (RoN MountGoal): Pillager / Evoker ride Ravager
     }
 
-    public static boolean isRavager(String id) { return "ravager".equals(id); }       // v909: RoN Ravager (đơn vị riêng); Battering Ram không còn là thú cưỡi
+    public static boolean isRavager(String id) { return "ravager".equals(id); }       // v909: RoN Ravager (separate unit); Battering Ram is no longer a mount
 
-    /** Nghiên cứu phải có để cưỡi loại thú này. */
-    public static String mountTech(String mount) { return isRavager(mount) ? "ravager_cavalry" : mount.contains("spider") ? "spider_jockeys" : "hoglin_cavalry"; }       // v909: RoN: Ravager Cavalry (Keep) mở nút Mount Ravager
+    /** Research needed to ride this beast. */
+    public static String mountTech(String mount) { return isRavager(mount) ? "ravager_cavalry" : mount.contains("spider") ? "spider_jockeys" : "hoglin_cavalry"; }       // v909: RoN: Ravager Cavalry (Keep) unlocks the Mount Ravager button
 
     public boolean isMountFor(AoeUnitEntity rider) { return rider != null && rider != this && mountPair(rider.getUnit().id, getUnit().id); }
 
-    /** Độ cao chỗ ngồi kiểu vanilla: ridingOffset của thú + myRidingOffset của người cưỡi. */
+    /** Vanilla-style seat height: the beast's ridingOffset + the rider's myRidingOffset. */
     public double seatHeight() {
         return switch (getUnit().id) {
-            case "spider" -> 0.45D - 0.6D + 0.40D;          // Spider cao 0,9 x 0,5; Skeleton -0,6 (RoN dùng đúng công thức vanilla này, nhưng ở mod này Skeleton vẫn lút vào lưng Spider nên v800 nâng thêm 0,40)
+            case "spider" -> 0.45D - 0.6D + 0.40D;          // Spider 0.9 x 0.5; Skeleton -0.6 (RoN uses exactly this vanilla formula, but in this mod the Skeleton still sank into the Spider's back so v800 raises it 0.40)
             case "cave_spider" -> 0.25D - 0.6D + 0.28D;
             case "hoglin" -> 1.25D - 0.45D;         // Hoglin cao 1,4 - 0,15; Piglin -0,45
             case "ravager" -> 2.1D - 0.6D;   // Ravager vanilla: ridingOffset 2,1; Illager -0,6
@@ -1010,7 +1010,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private java.util.UUID mountTarget;
     private int mountUntil;
 
-    /** Lệnh cưỡi: đi tới con thú rồi leo lên khi trong 2 block (RoN MountGoal.RANGE), tối đa 30 giây. */
+    /** Mount order: walk to the beast then climb on within 2 blocks (RoN MountGoal.RANGE), max 30 s. */
     public void orderMount(java.util.UUID mount) {
         resetBehaviours();
         mountTarget = mount;
@@ -1022,12 +1022,12 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean isMounting() { return mountTarget != null; }
 
-    /** RoN MountGoal.SEARCH_RANGE: khoảng tìm thú cưỡi của nút Mount (30 block). */
+    /** RoN MountGoal.SEARCH_RANGE: mount search range of the Mount button (30 blocks). */
     public static final double MOUNT_SEARCH_RANGE = 30.0D;
 
     /**
-     * RoN MountGoal.autofind: tìm thú cưỡi cùng chủ, còn trống, đúng cặp, gần nhất trong {@code range} block rồi ra lệnh cưỡi.
-     * {@code needTech}: đòi chủ đã nghiên cứu món mở khoá (AI); nút Mount của người chơi đã bị khoá bởi nghiên cứu nên không cần.
+     * RoN MountGoal.autofind: find the nearest same-owner, free, matching mount within {@code range} blocks then order riding.
+     * {@code needTech}: require the owner researched the unlock (AI); the player's Mount button is already locked by research so not needed.
      */
     public boolean autoMount(double range, boolean needTech) {
         if (isPassenger() || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return false;
@@ -1044,7 +1044,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return true;
     }
 
-    /** v732: máy (AI) tự cưỡi như RoN MountGoal.autofind: thú cùng chủ, còn trống, trong 16 block, đã có nghiên cứu. */
+    /** v732: the AI mounts like RoN MountGoal.autofind: same owner, free, within 16 blocks, researched. */
     private void aiAutoMount(net.minecraft.server.level.ServerLevel sl) {
         UUID owner = getOwnerUUID().orElse(null);
         if (owner == null || !com.aoe2mod.game.ai.AiPlayers.isAi(sl.getServer(), owner)) return;
@@ -1071,7 +1071,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     @Override
     protected boolean canAddPassenger(Entity p) {
-        if (!isWagon()) return p instanceof AoeUnitEntity a && isMountFor(a) && getPassengers().isEmpty();      // v732: chỉ cặp cưỡi kiểu RoN
+        if (!isWagon()) return p instanceof AoeUnitEntity a && isMountFor(a) && getPassengers().isEmpty();      // v732: only RoN riding pairs
         return wagonHasSeat() && p instanceof AoeUnitEntity a && a.getUnit().tags.contains("foot_archer");
     }
 
@@ -1085,8 +1085,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         f.accept(p, getX() + v.x, getY() + 0.62D, getZ() + v.z);
     }
 
-    @Override public boolean shouldRiderSit() { return !isWagon(); }                       // cung thủ đứng trên sàn xe, không ngồi
-    @Override public boolean canBeCollidedWith() { return isPlanted() && isAlive(); }     // xe cắm chân chặn đường như tường
+    @Override public boolean shouldRiderSit() { return !isWagon(); }                       // archers stand on the deck, not sit
+    @Override public boolean canBeCollidedWith() { return isPlanted() && isAlive(); }     // a planted cart blocks like a wall
     @Override public boolean isPushable() { return !isPlanted() && !isSiegeLocked() && super.isPushable(); }
 
     @Override
@@ -1100,7 +1100,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     // ------------------------------------------------------------ Scara (Franks, v433)
-    /** Aura của Scara: kỵ binh dòng Knight (Knight, Cavalier, Paladin) cùng chủ trong bán kính 6 block được +1 sát thương cận chiến (không cộng dồn giữa nhiều Scara). */
+    /** Scara aura: same-owner Knight-line cavalry (Knight, Cavalier, Paladin) within 6 blocks get +1 melee damage (no stacking across Scaras). */
     private static final UUID SCARA_ATK = UUID.fromString("b2f0a3d1-0c6e-4c1a-9a51-3e5b7f0c0033");
     private static final double SCARA_RADIUS = 6.0D;
     private int scaraTicks;
@@ -1110,7 +1110,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return id.equals("knight") || id.equals("cavalier") || id.equals("paladin");
     }
 
-    /** Mỗi 0,5 giây gia hạn buff 1,5 giây cho Knight-line quanh Scara (cộng +1 ATTACK_DAMAGE khi bắt đầu, trừ khi hết). */
+    /** Every 0.5 s refresh a 1.5 s buff on the Knight line around the Scara (+1 ATTACK_DAMAGE at start, removed when it ends). */
     private void tickScara() {
         if (this.tickCount % 10 != 7 || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         var owner = getOwnerUUID();
@@ -1128,7 +1128,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     // ------------------------------------------------------------ Oriflamme (Franks, v203)
-    /** Aura của Oriflamme Bearer: +12% tốc độ đánh, +1 giáp cung (sát thương đạn nhân hệ số dưới đây). */
+    /** Oriflamme Bearer aura: +12% attack speed, +1 pierce armour (arrow damage multiplied by the factor below). */
     public static final double ORIFLAMME_RATE = 0.12D;
     public static final float ORIFLAMME_PIERCE_MULT = 0.94F;
     private static final double ORIFLAMME_RADIUS = 8.0D;
@@ -1136,13 +1136,13 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public boolean hasOriflamme() { return oriflammeTicks > 0; }
 
-    /** Foot Soldier (bộ binh, kể cả giáo / thương) và Light Horsemen (Scout, Light Cavalry, Hussar) của Franks. */
+    /** Franks' Foot Soldiers (infantry, spears too) and Light Horsemen (Scout, Light Cavalry, Hussar). */
     private boolean oriflammeTarget() {
         var tg = getUnit().tags;
         return "franks".equals(civId) && (tg.contains("infantry") || tg.contains("pike") || tg.contains("light_cavalry"));
     }
 
-    /** Người cầm cờ: mỗi 0,5 giây gia hạn aura 1,5 giây cho lính Franks cùng chủ trong bán kính 8 block. */
+    /** Banner bearer: every 0.5 s refresh a 1.5 s aura for same-owner Franks soldiers within 8 blocks. */
     private void tickOriflamme() {
         if (this.tickCount % 10 != 5 || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         var owner = getOwnerUUID();
@@ -1156,21 +1156,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    /** Taiko Drummer (Japanese): tiếng trống chiến, bộ binh cùng chủ trong 8 block đánh nhanh hơn 12% (không cộng dồn giữa nhiều tay trống). */
+    /** Taiko Drummer (Japanese): war drums, same-owner infantry within 8 blocks attacks 12% faster (no stacking). */
     public static final double TAIKO_RATE = 0.12D;
     private static final double TAIKO_RADIUS = 8.0D;
     private int taikoTicks;
 
     public boolean hasTaikoBeat() { return taikoTicks > 0; }
 
-    /** Bán kính ảnh hưởng của đơn vị hỗ trợ (block), 0 nếu không phải; client dùng để vẽ vòng tầm ảnh hưởng (SupportAuraRenderer). */
+    /** Influence radius of a support unit (blocks), 0 if not one; the client draws the ring (SupportAuraRenderer). */
     public double auraRadius() {
         return switch (getUnit().id) {
             case "taiko_drummer" -> TAIKO_RADIUS;
             case "oriflamme_bearer" -> ORIFLAMME_RADIUS;
             case "scara" -> SCARA_RADIUS;
             case "carnyx_player" -> CARNYX_RADIUS;
-            case "smoke_bomber" -> 18.0D;            // tầm ném bom khói (SmokeThrowGoal.RANGE)
+            case "smoke_bomber" -> 18.0D;            // smoke bomb throw range (SmokeThrowGoal.RANGE)
             default -> 0.0D;
         };
     }
@@ -1180,7 +1180,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return tg.contains("infantry") || tg.contains("pike");
     }
 
-    /** Mỗi 0,5 giây gia hạn buff 1,5 giây cho bộ binh quanh đó; cứ 1 giây đánh một nhịp trống (âm thanh, nốt nhạc, vung dùi) nếu có lính nghe. */
+    /** Every 0.5 s refresh a 1.5 s buff on nearby infantry; each second a drum beat (sound, note, drumstick swing) if soldiers are listening. */
     private void tickTaiko() {
         if (this.tickCount % 10 != 3 || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         var owner = getOwnerUUID();
@@ -1199,7 +1199,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    /** Id nền văn minh của chủ ("" nếu không có). */
+    /** The owner's civilization id ("" if none). */
     public String getCivId() { return level().isClientSide ? entityData.get(DATA_CIV) : civId; }
 
     private int highlanderHits;
@@ -1207,35 +1207,35 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     private float highlanderDamage;
     @Nullable private LivingEntity highlanderTarget;
 
-    /** Highlander (Celts): nhát chém thứ hai của đòn đánh thứ 3, gây 50% sát thương cơ bản. */
+    /** Highlander (Celts): every 3rd attack's second slash, 50% of base damage. */
     private void tickHighlander() {
         if (highlanderDelay <= 0 || --highlanderDelay > 0) return;
         LivingEntity t = highlanderTarget;
         highlanderTarget = null;
         if (t == null || !t.isAlive() || distanceToSqr(t) > 16.0D || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-        t.invulnerableTime = 0;                              // bỏ khung bất tử của nhát đầu để nhát hai ăn sát thương
+        t.invulnerableTime = 0;                              // drop the first hit's invulnerability frame so the second lands
         t.hurt(damageSources().mobAttack(this), highlanderDamage);
         sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, t.getX(), t.getY() + t.getBbHeight() * 0.6D, t.getZ(), 8, 0.25D, 0.25D, 0.25D, 0.15D);
         playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.9F);
     }
 
-    /** Logistica (Byzantines): Cataphract gây 25% sát thương lan cho kẻ địch sát cạnh mục tiêu. */
-    /** v904: choáng (War Bear): tới tick này không đánh / bắn được (kèm làm chậm cực mạnh để đứng yên). */
+    /** Logistica (Byzantines): Cataphract deals 25% splash to enemies adjacent to the target. */
+    /** v904: stun (War Bear): until this tick can't strike / shoot (plus extreme slow to stand still). */
     public long stunUntil;
 
     public boolean isStunned() { return level().getGameTime() < stunUntil; }
 
     public void stun(int ticks) {
         stunUntil = Math.max(stunUntil, level().getGameTime() + ticks);
-        resetBehaviours();                                                // v952 (RoN: STUN / FREEZE -> fullResetBehaviours): choáng thì mất hết lệnh đang làm
+        resetBehaviours();                                                // v952 (RoN: STUN / FREEZE -> fullResetBehaviours): stun drops all current orders
         setRally(null);
         addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, true));
     }
 
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
-        if (isSiegeLocked() && target instanceof LivingEntity sle && !isInFront(sle)) return false;      // v910: Siege Mode: chỉ đánh phía trước
+        if (isSiegeLocked() && target instanceof LivingEntity sle && !isInFront(sle)) return false;      // v910: Siege Mode: only hits ahead
         if (isStunned()) return false;
         boolean hit = super.doHurtTarget(target);
         if (hit && getUnit().id.equals("war_bear") && target instanceof LivingEntity mauled) com.aoe2mod.event.RonTechEvents.bearSwipe(this, mauled);   // v904
@@ -1249,10 +1249,10 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 0.5F, 1.4F);
         }
         if (hit && target instanceof LivingEntity maimed && (getUnit().id.equals("axeman") || getUnit().id.equals("raider")) && ownerHasTech("maiming"))
-            maimed.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, com.aoe2mod.tech.MilTech.MAIMING_TICKS, 0));   // Maiming (Nomad): làm chậm
+            maimed.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, com.aoe2mod.tech.MilTech.MAIMING_TICKS, 0));   // Maiming (Nomad): slow
         if (hit && target instanceof LivingEntity ronT) com.aoe2mod.event.RonTechEvents.onMeleeHit(this, ronT);      // v810: Cleaving Flails, Cube Magma
         if (hit && getUnit().id.equals("highlander") && target instanceof LivingEntity victim && ++highlanderHits % 3 == 0) {
-            highlanderTarget = victim;                       // đòn thứ 3: vung thêm nhát nữa sau 6 tick
+            highlanderTarget = victim;                       // 3rd hit: one more swing after 6 ticks
             highlanderDelay = 6;
             highlanderDamage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5F;
         }
@@ -1273,17 +1273,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     @Nullable private net.minecraft.core.BlockPos rally;
-    /** v685: nhóm đang đi chung (null = đi riêng). */
+    /** v685: the group moving together (null = alone). */
     @Nullable public GroupPace pace;
 
     @Nullable public net.minecraft.core.BlockPos getRally() { return rally; }
 
     public void setRally(@Nullable net.minecraft.core.BlockPos pos) {
         this.rally = pos;
-        if (pos != null && isEngineer()) { buildSite = null; buildingNow = false; chargeTarget = null; }     // lệnh đi thì bỏ việc đang làm
+        if (pos != null && isEngineer()) { buildSite = null; buildingNow = false; chargeTarget = null; }     // a move order drops the current job
     }
 
-    // ---- War Engineer (Chinese): xây tường, đặt thuốc nổ, sửa vũ khí công thành (xem EngineerGoal)
+    // ---- War Engineer (Chinese): builds walls, plants explosives, repairs siege weapons (see EngineerGoal)
     private net.minecraft.core.BlockPos buildSite;
     private boolean buildingNow;
     private net.minecraft.core.BlockPos chargeTarget;
@@ -1308,19 +1308,19 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (stance == com.aoe2mod.unit.UnitStance.PASSIVE) setTarget(null);
     }
 
-    /** Thế trận PASSIVE: không bao giờ nhận mục tiêu. */
+    /** PASSIVE stance: never takes a target. */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && getStance() == com.aoe2mod.unit.UnitStance.PASSIVE) target = null;
-        if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) target = null;      // v605: cận chiến / công thành không nhắm được không quân
-        // v952 (RoN AttackerUnit.tick): lệnh đánh công trình do người chơi ra là "forced": bị đánh trả cũng không bỏ công trình quay ra đánh lính (lệnh đánh lính mới thì xoá siegeTarget trước)
+        if (target instanceof AoeUnitEntity air && air.isAirUnit() && !canHitAir()) target = null;      // v605: melee / siege can't target air
+        // v952 (RoN AttackerUnit.tick): a player's building attack order is "forced": retaliating doesn't pull the unit off the building to fight soldiers (a new attack-unit order clears siegeTarget first)
         if (target != null && siegeTarget != null && !getUnit().isSiege() && getCommand() == UnitCommand.WANDER) return;
-        // như AoE2: đang thi hành lệnh đi (MOVE) thì không tự quay ra đánh (trước đây lính khựng lại giữa đường vì tự nhận mục tiêu)
+        // like AoE2: while carrying out a move (MOVE) they don't turn to fight on their own (soldiers used to stop mid-way by taking a target)
         if (target != null && getCommand() == UnitCommand.MOVE && getRally() != null && !attackMove) return;      // v863: attack-move (RoN Attack on the ground) still fights
         super.setTarget(target);
     }
 
-    /** Các lính cùng loại, cùng chủ trong bán kính `radius` quanh lính này (gồm chính nó). */
+    /** Same-type, same-owner soldiers within `radius` of this one (itself included). */
     public java.util.List<AoeUnitEntity> sameTypeNearby(double radius) {
         java.util.Optional<UUID> owner = getOwnerUUID();
         return this.level().getEntitiesOfClass(AoeUnitEntity.class, getBoundingBox().inflate(radius),
@@ -1334,14 +1334,14 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public UnitCommand getCommand() { return UnitCommand.byOrdinal(this.entityData.get(DATA_COMMAND)); }
 
-    /** Lệnh "đi tới": bỏ mục tiêu đang đánh rồi mới đặt điểm đến (trước đây lính đang giao chiến nhận lệnh đi nhưng vẫn đứng đánh tới khi mục tiêu chết). */
+    /** "Move to" order: drop the current target before setting the destination (a fighting soldier given a move order used to keep fighting until the target died). */
     /** v863: RoN attack-move: the MOVE order keeps engaging enemies met on the way (cleared by any other order). */
     public boolean attackMove;
 
     /**
-     * v949 (RoN Unit.resetBehaviours): mọi lệnh mới huỷ hết việc đang làm trước khi nhận việc mới. Trước đây lệnh đi chỉ xoá mục tiêu và đích, còn lệnh
-     * vào đồn trú (kéo dài 60 giây, mục tiêu ưu tiên 0), lên xe, cưỡi, ăn Slime, đặt thuốc nổ, đánh công trình, bắn đất vẫn còn sống ngầm
-     * và chiếm quyền điều khiển nên lính nghe một lệnh rồi đứng yên không nghe lệnh tiếp.
+     * v949 (RoN Unit.resetBehaviours): every new order cancels all current work first. A move order used to clear only target and destination, while
+     * garrison orders (60 s, priority 0), boarding, riding, eating a Slime, planting explosives, attacking buildings, firing at ground stayed alive underneath
+     * and kept control, so soldiers obeyed one order then stood ignoring the next.
      */
     public void resetBehaviours() {
         setTarget(null);
@@ -1367,17 +1367,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
 
     public void setCommand(UnitCommand command) {
         if (isPlanted()) return;
-        if (command == UnitCommand.MOVE && (siegeState() == SIEGE_SIEGED || siegeState() == SIEGE_BURROWING)) stopSiege();      // v910: lệnh đi: trồi lên trước                                          // Wagon Laager đã cắm xuống thì mãi đứng yên (HOLD)
+        if (command == UnitCommand.MOVE && (siegeState() == SIEGE_SIEGED || siegeState() == SIEGE_BURROWING)) stopSiege();      // v910: move order: rise first                                          // a planted Wagon Laager stays put forever (HOLD)
         this.entityData.set(DATA_COMMAND, command.ordinal());
         if (command != UnitCommand.MOVE) attackMove = false;
         this.groundTarget = null;
-        if (command != UnitCommand.WANDER) this.siegeTarget = null;       // lệnh khác (đi, giữ, theo) huỷ lệnh đánh công trình
+        if (command != UnitCommand.WANDER) this.siegeTarget = null;       // other orders (move, hold, follow) cancel a building attack order
     }
 
     // ------------------------------------------------------------ AI
     @Override
     protected void registerGoals() {
-        final boolean ship = isShip();                                    // v414: tàu không nổi kiểu sinh vật, không mở cửa, không vào đồn trú, không đi theo chủ / đi lang thang
+        final boolean ship = isShip();                                    // v414: ships don't float like creatures, don't open doors, don't garrison, don't follow the owner / wander
         if (!ship) {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         if (!isAirUnit() && (!getUnit().isSiege() || com.aoe2mod.building.Garrison.ramCapacity(getUnit().id) == 0)) this.goalSelector.addGoal(0, new com.aoe2mod.entity.goal.GarrisonGoal(this));
@@ -1387,40 +1387,40 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!isAirUnit()) this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         }
         if (getUnit().tags.contains("monk")) {
-            // Monk không chiến đấu: cải đạo kẻ địch, chữa đồng đội, tránh quái vật
+            // Monks don't fight: convert enemies, heal allies, avoid monsters
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.MonkConvertGoal(this));
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
             this.goalSelector.addGoal(2, new com.aoe2mod.entity.goal.MonkHealGoal(this));
         } else if (getUnit().tags.contains("engineer")) {
-            // War Engineer: không đánh, tránh quái vật; xây tường, đặt thuốc nổ, sửa vũ khí công thành
+            // War Engineer: no fighting, avoids monsters; builds walls, plants explosives, repairs siege
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.EngineerGoal(this));
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
         } else if (getUnit().tags.contains("siege_wagon") || getUnit().tags.contains("ship_transport")) {
-            // Wagon Laager: không đánh gì, chỉ là xe vây / bệ bắn cho foot archer
+            // Wagon Laager: attacks nothing, just a fort cart / firing platform for foot archers
         } else if (getUnit().tags.contains("witch")) {
-            // v614: Witch như RoN: không có đòn đánh thường, chỉ ném bình (game/WitchPotions); tránh quái vật
+            // v614: Witch like RoN: no normal attack, only throws potions (game/WitchPotions); avoids monsters
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
         } else if (getUnit().id.equals("oriflamme_bearer") || getUnit().id.equals("carnyx_player") || getUnit().id.equals("taiko_drummer")) {
-            // Oriflamme Bearer / Carnyx Player: không đánh, chỉ hỗ trợ; tránh quái vật
+            // Oriflamme Bearer / Carnyx Player: no fighting, support only; avoid monsters
             this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this,
                     net.minecraft.world.entity.monster.Monster.class, 8.0F, 1.0D, 1.25D));
         } else if (getUnit().id.equals("smoke_bomber")) {
-            // Smoke Bomber: không đánh, chỉ ném bom khói làm địch gây ít sát thương hơn
+            // Smoke Bomber: no fighting, only smoke bombs that make enemies deal less damage
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.SmokeThrowGoal(this));
         } else if (getUnit().tags.contains("bomber")) {
-            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.AirshipBombGoal(this));      // v613: airship thả TNT + Pillager tự vệ
+            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.AirshipBombGoal(this));      // v613: airship drops TNT + Pillager self defence
         } else if (getUnit().isSiege()) {
-            // vũ khí công thành tự vận hành: tự nhắm địch (lính, công trình) trong tầm, tự tiến lên / lùi lại và bắn
+            // siege engines operate on their own: pick targets (units, buildings) in range, advance / back off and fire
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.SiegeAttackGoal(this));
         } else if (getUnit().isRanged()) {
             this.goalSelector.addGoal(1, new UnitRangedAttackGoal(this));
-            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // lính tầm xa cũng bắn công trình khi được lệnh
+            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // ranged soldiers also shoot buildings when ordered
         } else {
             this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.AoeMeleeGoal(this, 1.15D, true));
-            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // đánh công trình khi được lệnh (v127)
+            this.goalSelector.addGoal(1, new com.aoe2mod.entity.goal.UnitBuildingAttackGoal(this));      // attack buildings when ordered (v127)
         }
         this.goalSelector.addGoal(2, new com.aoe2mod.entity.goal.UnitMoveGoal(this, 1.1D));
         if (!ship) {
@@ -1431,7 +1431,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
 
         if (getUnit().tags.contains("monk")) {
-            // Monk chỉ nhắm lính / dân của kẻ thù ngoại giao (để cải đạo); lệnh tấn công của người chơi cũng đặt mục tiêu
+            // Monks only target soldiers / villagers of diplomatic enemies (to convert); player attack orders also set the target
             this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
                     target -> com.aoe2mod.entity.goal.MonkConvertGoal.convertible(this, target)
                             && com.aoe2mod.diplomacy.DiplomacyData.enemyOf(this, getOwnerUUID().orElse(null), target)) {
@@ -1442,20 +1442,20 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             });
             return;
         }
-        if (getUnit().id.equals("oriflamme_bearer") || getUnit().id.equals("carnyx_player") || getUnit().id.equals("taiko_drummer") || getUnit().tags.contains("siege_wagon") || getUnit().tags.contains("engineer") || getUnit().tags.contains("ship_fishing")) return;   // không chọn mục tiêu
-        if (getUnit().tags.contains("siege_ram")) return;                    // Battering Ram chỉ đánh công trình (SiegeAttackGoal tự tìm)
-        this.targetSelector.addGoal(1, new DefendOwnerGoal(this, true));    // ai đánh chủ
-        this.targetSelector.addGoal(2, new DefendOwnerGoal(this, false));   // mục tiêu của chủ
+        if (getUnit().id.equals("oriflamme_bearer") || getUnit().id.equals("carnyx_player") || getUnit().id.equals("taiko_drummer") || getUnit().tags.contains("siege_wagon") || getUnit().tags.contains("engineer") || getUnit().tags.contains("ship_fishing")) return;   // don't pick targets
+        if (getUnit().tags.contains("siege_ram")) return;                    // Battering Ram only attacks buildings (SiegeAttackGoal finds them)
+        this.targetSelector.addGoal(1, new DefendOwnerGoal(this, true));    // who attacks the owner
+        this.targetSelector.addGoal(2, new DefendOwnerGoal(this, false));   // the owner's target
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
-        // mustSee = false: lính RTS tự nhận địch cả khi bị công trình / cây che (vanilla bỏ mục tiêu nếu không thấy 3 giây), rồi vòng qua để tới đánh
+        // mustSee = false: RTS soldiers take enemies even when hidden by buildings / trees (vanilla drops an unseen target after 3 s), then go around to fight
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Mob.class, 10, false, false,
-                target -> target instanceof Enemy && !(target instanceof AoeUnitEntity)) {   // v473: Dummy Target cũng là mục tiêu tự động (thế AGGRESSIVE) để thử lính cận chiến
+                target -> target instanceof Enemy && !(target instanceof AoeUnitEntity)) {   // v473: Dummy Target is also an auto target (AGGRESSIVE stance) to test melee soldiers
             @Override
-            public boolean canUse() {                                       // chỉ chủ động tìm địch khi ở thế AGGRESSIVE
+            public boolean canUse() {                                       // only actively search for enemies in AGGRESSIVE stance
                 return getStance() == com.aoe2mod.unit.UnitStance.AGGRESSIVE && super.canUse();
             }
         });
-        // kẻ thù ngoại giao (người chơi đã đặt Enemy): lính / dân / chính người chơi đó
+        // diplomatic enemies (players set Enemy): their soldiers / villagers / the player
         this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, false, false,
                 target -> com.aoe2mod.diplomacy.DiplomacyData.enemyOf(this, getOwnerUUID().orElse(null), target)) {
             @Override
@@ -1465,7 +1465,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         });
     }
 
-    /** Camera RTS: bị công trình / cây che thì hiện viền màu đội (chỉ phía client, xem ClientOcclusion). */
+    /** RTS camera: hidden by buildings / trees shows a team-colour outline (client only, see ClientOcclusion). */
     @Override
     public boolean isCurrentlyGlowing() {
         if (level().isClientSide && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()
@@ -1473,7 +1473,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return super.isCurrentlyGlowing();
     }
 
-    /** v796: Wizard giải hiệu ứng xấu (độc, chậm, héo, cháy...) cho bản thân và lính mình / đồng minh trong 7 block, mỗi 2 giây. */
+    /** v796: the Wizard clears bad effects (poison, slow, wither, fire...) from itself and own / allied soldiers within 7 blocks, every 2 s. */
     private void wizardDispel() {
         int cleaned = 0;
         for (net.minecraft.world.entity.Mob m : level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, getBoundingBox().inflate(7.0D),
@@ -1590,7 +1590,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    /** Kỵ binh: thân người quay cùng hướng con ngựa (nếu không sẽ ngồi lệch ngang). */
+    /** Cavalry: the body faces the same way as the horse (otherwise they sit sideways). */
     @Override
     public void tick() {
         if (isSizedSlime()) slimeSquishStart();
@@ -1613,14 +1613,14 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (!level().isClientSide && this.tickCount % 10 == 3) tickStuck();                                         // v916: stuck on terrain while following a path -> jump, repath, hop
         if (!level().isClientSide && this.tickCount % 20 == 11) tickUnstick();                                       // v835: unit left inside a block (building finished on top of it) -> pop out
         if (!level().isClientSide) tickHighlander();
-        if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: tự hồi 40 máu/phút theo AoE2 (thang mod ~0,37/giây)
+        if (!level().isClientSide && this.tickCount % 20 == 7 && getUnit().id.endsWith("berserk") && getHealth() < getMaxHealth()) heal(0.37F);      // Berserk: regenerates 40 health/min per AoE2 (mod scale ~0.37/s)
         if (getVehicle() instanceof LivingEntity v) {
             this.yBodyRot = v.yBodyRot;
             this.yBodyRotO = v.yBodyRotO;
             var st = getUnit().style;
             boolean archer = isAggressive() && (st == com.aoe2mod.unit.UnitType.Style.BOW || st == com.aoe2mod.unit.UnitType.Style.LONGBOW || st == com.aoe2mod.unit.UnitType.Style.CROSSBOW);
             if (archer) {
-                // cung thủ trên ngựa: xoay người (tới 110 độ so với ngựa) về phía mục tiêu để hai tay giương cung thẳng hướng bắn, thay vì tay bị bẻ ngang
+                // mounted archers: turn the torso (up to 110 degrees from the horse) to the target so both arms aim straight, not arms bent sideways
                 float rel = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(this.yHeadRot - v.yBodyRot), -110.0F, 110.0F);
                 this.yBodyRot = v.yBodyRot + rel;
                 this.yBodyRotO = this.yBodyRot;
@@ -1632,19 +1632,19 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    /** Trebuchet: tiến độ dựng 0..1 (0 = gấp, 1 = đã dựng xong). Client dùng để làm hoạt hình. */
+    /** Trebuchet: setup progress 0..1 (0 = folded, 1 = set up). The client uses it for animation. */
     public float getUnpackFraction() { return this.entityData.get(DATA_PACK) / (float) PACK_TICKS; }
 
     public boolean isUnpacked() { return this.entityData.get(DATA_PACK) >= PACK_TICKS; }
 
-    /** SiegeAttackGoal gọi mỗi tick khi muốn bắn: Trebuchet đứng yên và dựng lên (trong customServerAiStep). */
+    /** Called by SiegeAttackGoal every tick when it wants to fire: the Trebuchet stands still and sets up (in customServerAiStep). */
     public void requestUnpack() { this.wantUnpack = true; }
 
     private void tickPack() {
         boolean want = wantUnpack;
         wantUnpack = false;
         int p = this.entityData.get(DATA_PACK);
-        int step = ownerHasTech("kataparuto") ? 4 : 1;                       // Kataparuto (Japanese): Trebuchet tháo / lắp nhanh gấp 4
+        int step = ownerHasTech("kataparuto") ? 4 : 1;                       // Kataparuto (Japanese): Trebuchet packs / unpacks 4x faster
         int np = want ? Math.min(PACK_TICKS, p + step) : Math.max(0, p - step);
         if (np != p) {
             this.entityData.set(DATA_PACK, np);
@@ -1654,7 +1654,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
                     sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, getX(), getY() + 0.2D, getZ(), 10, 1.0D, 0.1D, 1.0D, 0.02D);
             }
         }
-        if (want || np > 0) this.getNavigation().stop();                  // đang dựng / đã dựng / đang gấp: không đi được
+        if (want || np > 0) this.getNavigation().stop();                  // setting up / set up / folding: can't move
     }
 
     @Override
@@ -1664,20 +1664,20 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             if (nordicJavelin == null) nordicJavelin = new com.aoe2mod.entity.goal.NordicJavelinGoal(this);
             nordicJavelin.tick();
         }
-        if (this.tickCount % 20 == 5 && (boostCount < 0 || !riders.isEmpty() || boostCount > 0)) onRidersChanged();      // áp lại tốc độ sau khi nạp
+        if (this.tickCount % 20 == 5 && (boostCount < 0 || !riders.isEmpty() || boostCount > 0)) onRidersChanged();      // reapply speed after loading
         final boolean ship = isShip();
         if (!ship) {
-        LeafGuard.check(this);                                          // không đứng trên lá cây
-        WaterGuard.check(this);                                         // không bước xuống nước, vòng qua
+        LeafGuard.check(this);                                          // don't stand on leaves
+        WaterGuard.check(this);                                         // don't step into water, go around
         }
         if (getUnit().tags.contains("siege_trebuchet")) tickPack();
-        if (getUnit().tags.contains("witch")) {                                          // v591: Witch tự ném bình như Reign of Nether
+        if (getUnit().tags.contains("witch")) {                                          // v591: Witch throws potions on its own like Reign of Nether
             if (witchState == null) witchState = new com.aoe2mod.game.WitchPotions.State();
             com.aoe2mod.game.WitchPotions.tick(this, witchState);
         }
-        if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper châm ngòi...
+        if (getUnit().tags.contains("monster")) com.aoe2mod.game.HordeMonsters.tick(this);  // The Horde: Creeper lights its fuse...
         mountedStrike();
-        // HOLD: đứng yên, vẫn đánh/bắn khi kẻ địch trong tầm
+        // HOLD: stand still, still attack / shoot enemies in range
         if (getCommand() == UnitCommand.HOLD) this.getNavigation().stop();
         if (!ship && this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));
         if (this.tickCount % 40 == 3) { trackPop(); refreshSmith(); }
@@ -1691,21 +1691,21 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (getUnit().id.equals("oriflamme_bearer")) tickOriflamme();
         if (getUnit().id.equals("carnyx_player")) tickCarnyx();
         if (carnyxTicks > 0 && --carnyxTicks <= 0) carnyxHits = 0;
-        if (isWagon() && !isPlanted() && !getPassengers().isEmpty()) ejectPassengers();     // rời Hold: mọi người xuống xe
+        if (isWagon() && !isPlanted() && !getPassengers().isEmpty()) ejectPassengers();     // leaving Hold: everyone gets off
         if (boardTarget != null) tickBoard();
         if (consumeTarget != null) tickConsume();
-        if (!level().isClientSide && isSizedSlime() && this.entityData.get(DATA_SLIME) == 0) setSlimeSize(slimeBase(), true);    // v733: cỡ khởi đầu RoN (2), Slime nhỏ cỡ 1
+        if (!level().isClientSide && isSizedSlime() && this.entityData.get(DATA_SLIME) == 0) setSlimeSize(slimeBase(), true);    // v733: RoN starting size (2), small Slime size 1
         if (mountTarget != null) tickMount();
         else if (this.tickCount % 100 == 37 && !isPassenger() && level() instanceof net.minecraft.server.level.ServerLevel sl0) aiAutoMount(sl0);
-        else if (isPassenger() && getVehicle() instanceof AoeUnitEntity w && w.isWagon() && getCommand() == UnitCommand.MOVE) stopRiding();   // lệnh đi: xuống xe
+        else if (isPassenger() && getVehicle() instanceof AoeUnitEntity w && w.isWagon() && getCommand() == UnitCommand.MOVE) stopRiding();   // move order: dismount
         if (getUnit().mounted && !mountDone && !this.isPassenger()) spawnMount();
     }
 
     /**
-     * Kỵ binh có ngựa ngay khi spawn: ngựa đã thuần hoá, có yên (và giáp ngựa theo đơn vị), thuộc về chủ.
-     * Khi cưỡi, getNavigation() của Mob tự trả về navigation của ngựa nên mọi goal điều khiển được ngựa.
+     * Cavalry get a horse on spawn: tamed, saddled (and armoured by unit), owned by the owner.
+     * While mounted, Mob's getNavigation() returns the horse's navigation so every goal steers the horse.
      */
-    /** v771: Strider (tag "lava_walker") đứng và đi được trên lava, miễn nhiễm lửa, như Strider vanilla / RoN. */
+    /** v771: Strider (tag "lava_walker") stands and walks on lava, immune to fire, like the vanilla / RoN Strider. */
     public boolean isLavaWalker() { return getUnit() != null && getUnit().tags.contains("lava_walker"); }
 
     @Override
@@ -1714,14 +1714,14 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     @Override
     public boolean fireImmune() { return isLavaWalker() || super.fireImmune(); }
 
-    /** Cho đường đi qua lava / lửa (đảo lại phần avoidWater cho lửa). */
+    /** Allow paths through lava / fire (reverses the avoidWater part for fire). */
     public static void allowLava(net.minecraft.world.entity.Mob mob) {
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.LAVA, 0.0F);
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.DANGER_FIRE, 0.0F);
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.DAMAGE_FIRE, 0.0F);
     }
 
-    /** Như Strider.tick() vanilla: đang ở trong lava thì nổi lên mặt (đứng trên mặt lava), chìm sâu thì được đẩy lên. */
+    /** Like vanilla Strider.tick(): in lava it floats to the surface (stands on it), if sunk deep it is pushed up. */
     private void tickLavaWalk() {
         if (!isInLava()) return;
         net.minecraft.world.phys.shapes.CollisionContext ctx = net.minecraft.world.phys.shapes.CollisionContext.of(this);
@@ -1729,7 +1729,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         else this.setDeltaMovement(this.getDeltaMovement().scale(0.5D).add(0.0D, 0.05D, 0.0D));
     }
 
-    /** Đơn vị trên bộ không bao giờ chọn đường đi qua nước (chỉ bơi nếu bị đẩy xuống). */
+    /** Land units never path through water (they only swim if pushed in). */
     public static void avoidWater(net.minecraft.world.entity.Mob mob) {
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.WATER, -1.0F);
         mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.BlockPathTypes.WATER_BORDER, 2.0F);
@@ -1748,7 +1748,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         horse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(30.0D);
         horse.setHealth(30.0F);
         horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3375D);
-        horse.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64.0D);       // v483: người cưỡi dùng navigation của NGỰA (Mob.getNavigation), ngựa vanilla chỉ có tầm 16 nên kỵ binh không tìm được đường vòng
+        horse.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64.0D);       // v483: the rider uses the HORSE's navigation (Mob.getNavigation), vanilla horses only have range 16 so cavalry couldn't find detours
         Item armor = switch (getUnit().horseArmor) {
             case "leather" -> Items.LEATHER_HORSE_ARMOR;
             case "iron" -> Items.IRON_HORSE_ARMOR;
@@ -1756,7 +1756,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
             case "diamond" -> Items.DIAMOND_HORSE_ARMOR;
             default -> null;
         };
-        // Biến thể/yên/giáp ngựa có setter private nên đi qua NBT (Horse đọc lại khi load).
+        // Horse variant / saddle / armour setters are private so go through NBT (Horse reads it back on load).
         net.minecraft.nbt.CompoundTag ht = horse.saveWithoutId(new net.minecraft.nbt.CompoundTag());
         ht.putInt("Variant", this.getRandom().nextInt(7) | (this.getRandom().nextInt(5) << 8));
         ht.put("SaddleItem", new ItemStack(Items.SADDLE).save(new net.minecraft.nbt.CompoundTag()));
@@ -1768,7 +1768,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         this.startRiding(horse, true);
     }
 
-    // ------------------------------------------------------------ phe phái
+    // ------------------------------------------------------------ factions
     @Override
     public boolean isAlliedTo(Entity other) {
         if (super.isAlliedTo(other)) return true;
@@ -1776,7 +1776,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         if (owner.isEmpty()) return false;
         if (other.getUUID().equals(owner.get())) return true;
         if (other instanceof AoeUnitEntity u && owner.equals(u.getOwnerUUID())) return true;
-        return com.aoe2mod.diplomacy.DiplomacyData.alliedTo(this, owner.get(), other);   // đồng minh ngoại giao (cả hai cùng đặt Ally)
+        return com.aoe2mod.diplomacy.DiplomacyData.alliedTo(this, owner.get(), other);   // diplomatic allies (both set Ally)
     }
 
     @Override
@@ -1789,14 +1789,14 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && isAirUnit()) return false;
         Entity attacker = source.getEntity();
-        boolean siegeBlast = source.getDirectEntity() instanceof com.aoe2mod.entity.SiegeBoulder sb && sb.isFriendlyFire();       // friendly fire của máy công thành (Mangonel, Bombard, Trebuchet, Rocket Cart...; Scorpion thì không)
-        if (attacker != null && isAlliedTo(attacker) && !siegeBlast) return false;   // không bị đồng đội/chủ làm đau
+        boolean siegeBlast = source.getDirectEntity() instanceof com.aoe2mod.entity.SiegeBoulder sb && sb.isFriendlyFire();       // siege friendly fire (Mangonel, Bombard, Trebuchet, Rocket Cart...; not the Scorpion)
+        if (attacker != null && isAlliedTo(attacker) && !siegeBlast) return false;   // not hurt by allies / owner
         if (getUnit().id.equals("magma_cube")) {                                 // v823 RoN MagmaCubeUnit.hurt: immune to fire and lava; melee attackers catch fire (20 ticks per size)
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
             if (slimeSize() >= 2 && attacker instanceof AoeUnitEntity ma && !ma.getUnit().isRanged() && !ma.getUnit().isSiege()) ma.setRemainingFireTicks(40 * slimeSize() / 2);
         }
         boolean res = super.hurt(source, amount);
-        if (res && isSizedSlime() && isAlive() && level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v733: RoN SlimeUnit.hurt: nhỏ lại theo máu, bắn ra Slime cỡ 1
+        if (res && isSizedSlime() && isAlive() && level() instanceof net.minecraft.server.level.ServerLevel sl) {      // v733: RoN SlimeUnit.hurt: shrinks with health, splits off a size 1 Slime
             int now = slimeSize(), want = slimeSizeForHealth(getHealth());
             if (want < now) {
                 int n = getUnit().id.equals("magma_cube") ? 0 : (now >= 2 ? 1 : 0) + (now >= 4 ? 1 : 0) + (now >= 6 ? 1 : 0);      // RoN: the Magma Cube shrinks without spawning small ones (spawnTinySlime is empty)
@@ -1807,17 +1807,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return res;
     }
 
-    // ------------------------------------------------------------ tương tác
+    // ------------------------------------------------------------ interaction
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return super.mobInteract(player, hand);
         boolean mine = getOwnerUUID().isPresent() && player.getUUID().equals(getOwnerUUID().get());
-        if (mine && player.isShiftKeyDown()) {     // Shift + chuột phải: mở bảng lệnh (kể cả khi đang cầm vật phẩm)
+        if (mine && player.isShiftKeyDown()) {     // Shift + right click: open the command panel (even holding an item)
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.network.ModNetwork.openUnitMenu(sp, this);
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         if (!player.getItemInHand(hand).isEmpty()) return super.mobInteract(player, hand);
-        if (getOwnerUUID().isEmpty()) {          // lính vô chủ: người đầu tiên chạm vào sẽ là chủ
+        if (getOwnerUUID().isEmpty()) {          // unowned soldier: the first to touch it becomes owner
             if (!this.level().isClientSide) {
                 setOwner(player);
                 player.displayClientMessage(Component.translatable("message.aoe2.unit.claimed"), true);
@@ -1833,13 +1833,13 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
-    // ------------------------------------------------------------ khởi tạo
+    // ------------------------------------------------------------ initialisation
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType reason, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
-        if (getOwnerUUID().isEmpty()) {          // thuộc về người chơi gần nhất, bất kể cách spawn
+        if (getOwnerUUID().isEmpty()) {          // belongs to the nearest player, however spawned
             Player nearest = level.getNearestPlayer(this, 64.0D);
             if (nearest != null) setOwner(nearest);
         }
@@ -1848,8 +1848,8 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     private void equipUnit() {
-        if (getUnit().isSiege() || isShip()) return;                        // máy công thành / tàu không cầm vũ khí / mặc giáp
-        if (!getUnit().tags.contains("witch")) equip(EquipmentSlot.MAINHAND, getUnit().weapon);      // v608: Witch tay không như Witch vanilla / Reign of Nether (bình ném chỉ là đạn, không cầm trên tay)
+        if (getUnit().isSiege() || isShip()) return;                        // siege engines / ships hold no weapon / armour
+        if (!getUnit().tags.contains("witch")) equip(EquipmentSlot.MAINHAND, getUnit().weapon);      // v608: Witch empty handed like vanilla / Reign of Nether (thrown potions are only projectiles)
         if (getUnit().offhand != null) equip(EquipmentSlot.OFFHAND, getUnit().offhand);
         equip(EquipmentSlot.HEAD, getUnit().armor + "_helmet");
         equip(EquipmentSlot.CHEST, getUnit().armor + "_chestplate");
@@ -1860,7 +1860,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         dyeGear();
     }
 
-    /** Giáp và khiên nhuộm theo màu người chơi của chủ (phần vải/da; kim loại là lớp overlay giữ nguyên). */
+    /** Armour and shield dyed in the owner's player colour (cloth/leather; metal is an unchanged overlay). */
     public void dyeGear() {
         Optional<UUID> id = getOwnerUUID();
         if (id.isEmpty()) return;
@@ -1873,7 +1873,7 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
         }
     }
 
-    /** v540: sát thương cận chiến mỗi đòn = bảng cân bằng (trừ phần vũ khí cầm tay đã cộng sẵn); công nghệ / civ vẫn cộng thêm bằng modifier riêng. */
+    /** v540: melee damage per hit = balance table (minus the held weapon already added); tech / civ still add via separate modifiers. */
     private com.aoe2mod.entity.goal.NordicJavelinGoal nordicJavelin;
 
     /** v907: called after the held weapon changes (Nordic Troops swap javelin / battleaxe). */
@@ -1890,17 +1890,17 @@ public class AoeUnitEntity extends PathfinderMob implements GarrisonAgent {
     }
 
     private void equip(EquipmentSlot slot, String itemName) {
-        // tên có "namespace:" (vd minecraft:iron_sword) là vật phẩm vanilla; không có thì là vật phẩm của mod
+        // a "namespace:" name (e.g. minecraft:iron_sword) is a vanilla item; without it, a mod item
         ResourceLocation id = itemName.indexOf(':') >= 0 ? new ResourceLocation(itemName) : new ResourceLocation(Aoe2Mod.MODID, itemName);
         Item item = ForgeRegistries.ITEMS.getValue(id);
         if (item != null && item != net.minecraft.world.item.Items.AIR) setItemSlot(slot, new ItemStack(item));
     }
 
-    // ------------------------------------------------------------ khác
-    /** Ngồi sát yên như người chơi (mặc định 0 làm lính lơ lửng phía trên lưng ngựa). */
+    // ------------------------------------------------------------ other
+    /** Sit on the saddle like a player (default 0 makes soldiers float above the horse). */
     @Override public double getMyRidingOffset() { return -0.45D; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
-    // v587: giọng mob vanilla theo từng loại lính (UnitVoices); máy công thành vẫn là tiếng gỗ
+    // v587: vanilla mob voices by unit type (UnitVoices); siege engines still sound wooden
     @Override protected SoundEvent getHurtSound(DamageSource source) { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_HIT : com.aoe2mod.unit.UnitVoices.of(getUnit().id, getCivId()).hurt(); }
     @Override protected SoundEvent getDeathSound() { return getUnit().isSiege() || isShip() ? SoundEvents.WOOD_BREAK : com.aoe2mod.unit.UnitVoices.of(getUnit().id, getCivId()).death(); }
     @Override protected SoundEvent getAmbientSound() { return getUnit().isSiege() || isShip() || getTarget() != null ? null : com.aoe2mod.unit.UnitVoices.of(getUnit().id, getCivId()).ambient(); }

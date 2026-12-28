@@ -22,10 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v846: "+N" kèm icon bay lên ở chỗ dân nộp tài nguyên, copy cách RoN (ResourcesClientEvents.floatingTexts):
- * vẽ trong thế giới, luôn quay mặt về camera, cao 2,5 block rồi bay lên 1 block mỗi giây, sống 200 tick,
- * mờ dần (alpha = (200 - tuổi) * 1.5 / 200, kẹp 0.05..1), chữ nhỏ 0.05, to hơn (0.075) ở chế độ RTS.
- * Khác RoN: tuổi tăng theo tick (RoN tăng theo khung hình) và icon là hình tài nguyên của mod.
+ * v846: "+N" with an icon floating up where a villager drops resources, copying RoN (ResourcesClientEvents.floatingTexts):
+ * drawn in the world, always facing the camera, 2.5 blocks high rising 1 block per second, lives 200 ticks,
+ * fading (alpha = (200 - age) * 1.5 / 200, clamped 0.05..1), small text 0.05, bigger (0.075) in RTS mode.
+ * Differs from RoN: age grows by ticks (RoN by frames) and the icon is the mod's resource art.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class DropTextClient {
@@ -92,7 +92,7 @@ public final class DropTextClient {
                 float icon = 9.0F;
                 float x0 = -(w + 3 + icon) / 2.0F;
                 font.drawInBatch(Component.literal(t.text), x0, 0, textCol, false, pose.last().pose(), buf, Font.DisplayMode.NORMAL, bgCol, LightTexture.FULL_BRIGHT);
-                // v856: giống RoN và thanh tài nguyên: vẽ đúng item vanilla (gỗ = oak log, vàng = raw gold), không phải ảnh vẽ tay
+                // v856: like RoN and the resource bar: draw the vanilla item (wood = oak log, gold = raw gold), not hand art
                 float ix = x0 + w + 3, iy = -0.5F;
                 pose.pushPose();
                 pose.translate(ix + icon / 2.0F, iy + icon / 2.0F, 0.0F);

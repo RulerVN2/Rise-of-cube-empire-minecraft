@@ -12,8 +12,8 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
- * v688: map định dạng Reign of Nether (rtsmap.json cạnh level.dat: name, author, startPositions[id,x,z], modes). Thế giới có tệp này
- * được xem là Custom map (phòng chờ, chọn văn minh, tự đặt Town Center); người ngồi ở ô N xuất hiện ở startPositions có id N.
+ * v688: Reign of Nether format maps (rtsmap.json beside level.dat: name, author, startPositions[id,x,z], modes). A world with this file
+ * counts as a Custom map (lobby, civ pick, own Town Center placement); the player in slot N appears at the startPosition with id N.
  */
 public final class RtsMapData {
     public static final String FILE = "rtsmap.json";
@@ -26,7 +26,7 @@ public final class RtsMapData {
     private static final Map<MinecraftServer, RtsMapData> CACHE = new java.util.WeakHashMap<>();
     private static final RtsMapData NONE = new RtsMapData("");
 
-    /** Map RoN dạng không có rtsmap.json (như Crossings): điểm xuất phát lưu trong data/saved-start-pos-data.dat, thứ tự trong danh sách = ô 1, 2... */
+    /** RoN maps without rtsmap.json (like Crossings): starting points stored in data/saved-start-pos-data.dat, list order = slot 1, 2... */
     public static final String START_DAT = "data/saved-start-pos-data.dat";
 
     public static boolean exists(@Nullable MinecraftServer server) {
@@ -74,7 +74,7 @@ public final class RtsMapData {
         }
     }
 
-    /** NBT của saved-start-pos-data.dat: data.startPoses[{x,y,z,colorId}]. */
+    /** NBT of saved-start-pos-data.dat: data.startPoses[{x,y,z,colorId}]. */
     public static RtsMapData fromStartNbt(net.minecraft.nbt.CompoundTag root, String name) {
         RtsMapData d = new RtsMapData(name);
         net.minecraft.nbt.ListTag l = root.getCompound("data").getList("startPoses", 10);
@@ -94,7 +94,7 @@ public final class RtsMapData {
         return d;
     }
 
-    /** Điểm xuất phát (x, z) của ô 1..N, hoặc null nếu map không khai báo. */
+    /** Starting point (x, z) of slot 1..N, or null if the map doesn't declare them. */
     @Nullable
     public int[] startOf(int slot) { return starts.get(slot); }
 }

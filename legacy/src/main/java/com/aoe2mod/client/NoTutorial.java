@@ -8,7 +8,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Tắt hẳn bảng hướng dẫn của Minecraft ("Move with W, A, S and D / Jump with Space"): vô nghĩa trong chế độ RTS và che màn hình. */
+/** Turn off Minecraft's tutorial ("Move with W, A, S and D / Jump with Space"): meaningless in RTS mode and covers the screen. */
 public final class NoTutorial {
     private static boolean cloudsDone;
 
@@ -21,7 +21,7 @@ public final class NoTutorial {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.options.tutorialStep != TutorialSteps.NONE) mc.getTutorial().setStep(TutorialSteps.NONE);
-            if (mc.level != null && !cloudsDone) {                      // mây tắt mặc định: một lần mỗi lần mở game (sau đó bạn bật lại trong Video Settings thì giữ nguyên)
+            if (mc.level != null && !cloudsDone) {                      // clouds off by default: once per game launch (turning them on again in Video Settings sticks)
                 cloudsDone = true;
                 if (mc.options.cloudStatus().get() != net.minecraft.client.CloudStatus.OFF) {
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);

@@ -17,14 +17,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Tên, lao, đạn máy bắn đá và tên tháp của quân lính bay xuyên qua lá cây và thân cây (không bị rừng cản như Minecraft thường).
- * Khối thuộc công trình (tường gỗ, mái...) vẫn chặn đạn.
+ * Soldiers' arrows, javelins, catapult shots and tower arrows fly through leaves and logs (not blocked by forests like normal Minecraft).
+ * Building blocks (wooden walls, roofs...) still stop projectiles.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class ProjectileEvents {
     /**
-     * v735 (như RoN AbstractArrowMixin: tên không cắm vào khối của công trình bắn): tên bay xuyên khối mà sự kiện va chạm đã bỏ qua nhưng
-     * dừng NGAY TRONG khối đó thì vanilla coi là "cắm xuống đất" và đứng hình. Gọi sau super.tick(): thả tên ra và đẩy đi tiếp một bước.
+     * v735 (like RoN AbstractArrowMixin: arrows don't stick in the firing building's blocks): arrows fly through blocks the impact event ignored, but
+     * stopping INSIDE such a block vanilla treats as "stuck in ground" and freezes. Call after super.tick(): release the arrow and push it one step on.
      */
     public static void freeIfStuckInPassable(net.minecraft.world.entity.projectile.AbstractArrow a, @javax.annotation.Nullable net.minecraft.world.phys.AABB originBox) {
         if (!a.isNoPhysics() && stuckFlag(a)) {
@@ -42,21 +42,21 @@ public class ProjectileEvents {
     }
     private static boolean stuckFlag(net.minecraft.world.entity.projectile.AbstractArrow a) { return ((StuckAccess) a).aoe2$inGround(); }
     private static void setStuck(net.minecraft.world.entity.projectile.AbstractArrow a, boolean v) { ((StuckAccess) a).aoe2$setInGround(v); }
-    /** Cầu nối tới trường protected `inGround` của AbstractArrow (UnitArrow / TowerArrow thực hiện). */
+    /** Bridge to AbstractArrow's protected `inGround` field (implemented by UnitArrow / TowerArrow). */
     public interface StuckAccess { boolean aoe2$inGround(); void aoe2$setInGround(boolean v); }
 
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
-        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453 / v907 (như RoN UnitServerEvents.onProjectileHit): đạn của lính bay xuyên qua quân mình và đồng minh, trừ khi chính nó là mục tiêu
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult eh) {          // v453 / v907 (like RoN UnitServerEvents.onProjectileHit): soldiers' projectiles pass through own and allied troops unless it is the target
             Projectile pr = event.getProjectile();
             if (pr.level().isClientSide || pr instanceof SiegeBoulder) return;
             net.minecraft.world.entity.Entity own = pr.getOwner(), tg = eh.getEntity();
             if (own == null || own == tg) return;
-            boolean unitShot = pr instanceof AbstractArrow || pr instanceof ThrownJavelin || pr instanceof SiegeBolt || own instanceof AoeUnitEntity;      // v907: mọi loại đạn của lính (cầu lửa, bình ném, bom...) chứ không riêng tên / lao
+            boolean unitShot = pr instanceof AbstractArrow || pr instanceof ThrownJavelin || pr instanceof SiegeBolt || own instanceof AoeUnitEntity;      // v907: every soldier projectile type (fireballs, potions, bombs...) not just arrows / javelins
             if (!unitShot) return;
             java.util.UUID a1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(own), b1 = com.aoe2mod.diplomacy.DiplomacyData.ownerOf(tg);
             if (a1 == null || b1 == null) return;
-            if (own instanceof net.minecraft.world.entity.Mob m && m.getTarget() == tg) return;            // RoN: chỉ bắn trúng đồng đội khi nhắm thẳng vào họ
+            if (own instanceof net.minecraft.world.entity.Mob m && m.getTarget() == tg) return;            // RoN: only hits an ally when aimed at them
             if (a1.equals(b1) || com.aoe2mod.diplomacy.DiplomacyData.alliedTo(own, a1, tg)) {
                 event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
                 event.setCanceled(true);
@@ -65,20 +65,20 @@ public class ProjectileEvents {
         }
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
         Projectile p = event.getProjectile();
-        if (p instanceof TowerArrow ta && ta.originBox != null && ta.originBox.contains(hit.getLocation())) {      // v287: tên vừa rời công trình bắn: không va vào chính nó
+        if (p instanceof TowerArrow ta && ta.originBox != null && ta.originBox.contains(hit.getLocation())) {      // v287: an arrow just leaving the firing building: doesn't collide with it
             event.setCanceled(true);
             return;
         }
-        if (p instanceof com.aoe2mod.entity.UnitArrow ua && ua.originBox != null && ua.originBox.contains(hit.getLocation())) {   // v735: lính đồn trú / đứng trên công trình bắn xuyên công trình của mình
+        if (p instanceof com.aoe2mod.entity.UnitArrow ua && ua.originBox != null && ua.originBox.contains(hit.getLocation())) {   // v735: soldiers garrisoned / standing on a building shoot through their own building
             event.setCanceled(true);
             return;
         }
-        if (p instanceof ThrownJavelin tj && tj.originBox != null && tj.originBox.contains(hit.getLocation())) {      // v907: lao ném từ trong / trên công trình của mình cũng xuyên qua công trình đó
+        if (p instanceof ThrownJavelin tj && tj.originBox != null && tj.originBox.contains(hit.getLocation())) {      // v907: javelins thrown from inside / atop own building pass through it too
             event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
             event.setCanceled(true);
             return;
         }
-        if (!p.level().isClientSide && p.getOwner() instanceof AoeUnitEntity shooter && !(p instanceof SiegeBoulder)) {      // v907 (như RoN: bắn từ trong công trình thì đạn không dính công trình đó): mọi loại đạn của lính (cầu lửa, bình ném, bom...) xuyên công trình mà người bắn đang đứng trong / trên
+        if (!p.level().isClientSide && p.getOwner() instanceof AoeUnitEntity shooter && !(p instanceof SiegeBoulder)) {      // v907 (like RoN: shots from inside a building don't hit it): every soldier projectile (fireballs, potions, bombs...) passes the building the shooter is in / on
             var box = com.aoe2mod.economy.AreaRegistry.boxAround(p.level(), shooter.position(), 1.0D);
             if (box != null && box.contains(hit.getLocation())) {
                 event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
@@ -87,11 +87,11 @@ public class ProjectileEvents {
             }
         }
         boolean ours = p instanceof SiegeBoulder || p instanceof SiegeBolt || p instanceof ThrownJavelin || p instanceof TowerArrow
-                || p instanceof com.aoe2mod.entity.UnitArrow || (p instanceof AbstractArrow && p.getOwner() instanceof AoeUnitEntity);      // v735: UnitArrow luôn là tên của mod (chủ có thể đã chết giữa đường)
+                || p instanceof com.aoe2mod.entity.UnitArrow || (p instanceof AbstractArrow && p.getOwner() instanceof AoeUnitEntity);      // v735: UnitArrow is always the mod's arrow (the owner may have died midway)
         if (!ours) return;
         BlockState st = p.level().getBlockState(hit.getBlockPos());
         if (!st.is(BlockTags.LEAVES) && !st.is(BlockTags.LOGS)) return;
-        if (AreaRegistry.isInsideBuilding(p.level(), hit.getBlockPos())) return;           // gỗ của công trình vẫn chặn
+        if (AreaRegistry.isInsideBuilding(p.level(), hit.getBlockPos())) return;           // the building's wood still blocks
         event.setCanceled(true);
     }
 }

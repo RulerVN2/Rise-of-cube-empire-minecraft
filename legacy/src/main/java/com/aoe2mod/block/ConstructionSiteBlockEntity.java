@@ -31,14 +31,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Trạng thái công trường. Mỗi 10 tick: nếu người chơi đứng trong nền thì chờ (mob khác bị đẩy ra sau 3 giây);
- * khi trống thì dựng một lớp mỗi Building.layerTicks tick. Chờ quá 5 phút thì hủy và hoàn tài nguyên.
+ * Construction site state. Every 10 ticks: if a player stands in the footprint, wait (other mobs are pushed out after 3 seconds);
+ * when clear, build one layer every Building.layerTicks ticks. After 5 minutes of waiting, cancel and refund.
  */
 public class ConstructionSiteBlockEntity extends BlockEntity {
     private static final int TIMEOUT_TICKS = 6000;
 
     private String buildingId = "";
-    private String variant = "";          // bộ kiến trúc theo civ của chủ lúc đặt ("" = mẫu chung, "asia")
+    private String variant = "";          // architecture set by the owner's civ at placement ("" = common template, "asia")
     private int rotation;
     @Nullable
     private UUID owner;
@@ -47,10 +47,10 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     private int layer;
     private int buildTimer;
     private int waited;
-    private int gen = -1;              // thế hệ ván (MatchControl)
+    private int gen = -1;              // match generation (MatchControl)
     private boolean finished;
-    private boolean needBuilders;      // RTS: chỉ xây khi có dân làng đứng bên cạnh
-    private int builders;              // số thợ đang làm (cập nhật mỗi 10 tick)
+    private boolean needBuilders;      // RTS: only builds while villagers stand beside it
+    private int builders;              // number of workers working (updated every 10 ticks)
 
     public ConstructionSiteBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SITE.get(), pos, state);
@@ -62,7 +62,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         this.rotation = r.ordinal();
         this.owner = owner;
         this.paid = paid;
-        if (level instanceof ServerLevel sl) {                       // như RoN: nền móng hiện ngay khi đặt, các tầng sau dựng dần khi có thợ
+        if (level instanceof ServerLevel sl) {                       // like RoN: the foundation appears at placement, upper layers rise as workers work
             this.variant = BuildingTemplate.variantOf(sl.getServer(), owner);
             BuildingTemplate t = BuildingTemplate.get(sl.getServer(), b, variant);
             for (BuildingTemplate.Entry e : t.entries) {
@@ -77,7 +77,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
 
     public boolean isFinished() { return finished; }
 
-    /** v751: bộ kiến trúc của chủ lúc đặt (quyết định khung). */
+    /** v751: the owner's architecture set at placement (decides the frame). */
     public String variant() { return variant; }
 
     @Nullable public UUID getOwner() { return owner; }
@@ -86,19 +86,19 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
 
     public void setNeedBuilders(boolean v) { needBuilders = v; setChanged(); }
 
-    /** Vùng (khối hộp) của công trình đang xây. */
+    /** Area (box) of the building under construction. */
     public AABB area() {
         Building b = building();
         return b == null ? new AABB(worldPosition) : BuildingPlacement.footprint(worldPosition, b, variant, rot());
     }
 
-    /** Nửa cạnh lớn nhất của vùng chiếm (để thợ đứng ở mép). */
+    /** Largest half side of the footprint (for workers standing at the edge). */
     public int half() {
         Building b = building();
         return b == null ? 2 : BuildingExits.half(b, variant);
     }
 
-    /** Tiến độ 0..1 theo số lớp đã dựng. */
+    /** Progress 0..1 by layers built. */
     public float progress() {
         Building b = building();
         return b == null ? 0F : Math.min(1F, (layer + buildTimer / (float) Math.max(1, b.layerTicks)) / (float) b.h(variant));
@@ -124,7 +124,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         }
     }
 
-    /** Số dân làng của chủ đang đứng làm ở công trường này. */
+    /** Number of the owner's villagers working at this site. */
     private int countBuilders(ServerLevel sl) {
         if (owner == null) return 0;
         int n = 0;
@@ -135,12 +135,12 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         }
         for (com.aoe2mod.entity.AoeUnitEntity u : sl.getEntitiesOfClass(com.aoe2mod.entity.AoeUnitEntity.class, search.inflate(2.0D), x -> x.isAlive() && x.isEngineer() && x.isBuildingNow())) {
             BlockPos site = u.getBuildSite();
-            if (site != null && site.equals(worldPosition) && owner.equals(u.getOwnerUUID().orElse(null))) n++;     // War Engineer cũng là thợ (chỉ tường)
+            if (site != null && site.equals(worldPosition) && owner.equals(u.getOwnerUUID().orElse(null))) n++;     // The War Engineer is also a worker (walls only)
         }
         return n;
     }
 
-    /** Thợ của chính chủ đang được lệnh xây công trường này: đứng trong móng cũng không cản. */
+    /** The owner's workers ordered to build this site: standing in the foundation doesn't block either. */
     private boolean isOwnBuilder(LivingEntity e) {
         if (e instanceof com.aoe2mod.entity.AoeUnitEntity u && u.isEngineer()) return u.getBuildSite() != null && u.getBuildSite().equals(worldPosition);
         return e instanceof VillagerUnit v && v.getBuildSite() != null && v.getBuildSite().equals(worldPosition);
@@ -162,8 +162,8 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, box.inflate(0.05), e -> !e.isSpectator() && !be.isOwnBuilder(e));
         boolean playerInside = false;
         if (com.aoe2mod.play.PlayStyleData.current(level) == com.aoe2mod.play.PlayStyle.RTS) {
-            // RTS: thân người chơi được dời tới chỗ camera (RtsRecenter), thường nằm ngay trên móng; người chơi không thể tự "bước ra" nên
-            // đừng dừng công trường chờ họ: nhấc thân họ ra mép gần nhất rồi xem như không có ai (nếu không, công trình đứng im tới khi camera đi xa > 40 block)
+            // RTS: the player's body is moved to the camera spot (RtsRecenter), often right on the foundation; the player cannot "step out" themself so
+            // don't stall the site waiting for them: move the body to the nearest edge and treat it as nobody there (otherwise the building stalls until the camera is > 40 blocks away)
             for (java.util.Iterator<LivingEntity> it = inside.iterator(); it.hasNext(); ) {
                 LivingEntity e = it.next();
                 if (!(e instanceof Player)) continue;
@@ -178,7 +178,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         if (!inside.isEmpty()) {
             be.waited += 10;
             if (playerInside && be.waited % 100 == 10) be.tell("message.aoe2.building.waiting");
-            // động vật / lính / dân làng tự né ra khỏi móng: đi bộ ra mép gần nhất, quá 2 giây vẫn kẹt thì bị đẩy ra
+            // animals / soldiers / villagers move off the foundation: walk to the nearest edge, pushed out if still stuck after 2 seconds
             for (LivingEntity e : inside) {
                 if (e instanceof Player) continue;
                 double[] to = outside(sl, box, e);
@@ -194,19 +194,19 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         }
         be.waited = 0;
         boolean aegis = com.aoe2mod.tech.CheatData.aegis(level);
-        int speed = aegis ? Math.max(1, b.layerTicks) : com.aoe2mod.tech.CheatData.speed(level);   // aegis: mỗi lần kiểm tra đủ để dựng xong một tầng
+        int speed = aegis ? Math.max(1, b.layerTicks) : com.aoe2mod.tech.CheatData.speed(level);   // aegis: each check is enough to finish one layer
         if (be.needBuilders && !aegis) {
             be.builders = be.countBuilders(sl);
             if (be.builders == 0) {
                 if (level.getGameTime() % 100 == 0) be.tell("message.aoe2.building.need_builders");
-                return;                                                // chưa có thợ: công trường đứng yên
+                return;                                                // no worker yet: the site stands still
             }
-            // nhiều thợ thì nhanh hơn (kiểu RTS: 2 thợ ~1,6x, 4 thợ ~2,6x)
+            // more workers build faster (RTS style: 2 workers ~1.6x, 4 workers ~2.6x)
             speed = Math.max(1, Math.round(speed * (float) Math.pow(be.builders, 0.7D)));
         }
         int step = 10 * speed;
         sl.sendParticles(ParticleTypes.POOF, box.getCenter().x, pos.getY() + be.layer + 0.4D, box.getCenter().z, 3,
-                box.getXsize() * 0.35D, 0.25D, box.getZsize() * 0.35D, 0.01D);        // bụi công trường lơ lửng ở tầng đang xây
+                box.getXsize() * 0.35D, 0.25D, box.getZsize() * 0.35D, 0.01D);        // construction dust floating at the layer being built
         be.buildTimer += step;
         if (be.buildTimer < b.layerTicks) return;
         be.buildTimer = 0;
@@ -219,29 +219,29 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         int placed = 0;
         BlockState first = null;
         for (BuildingTemplate.Entry e : t.entries) {
-            if (e.y() != be.layer && !(be.layer == 0 && e.y() == -1)) continue;   // lớp nền (y=-1) dựng cùng lớp 0
-            if (e.x() == b.w(be.variant) / 2 && e.y() == 0 && e.z() == b.d(be.variant) / 2) continue;   // ô lõi
+            if (e.y() != be.layer && !(be.layer == 0 && e.y() == -1)) continue;   // the base layer (y=-1) is built together with layer 0
+            if (e.x() == b.w(be.variant) / 2 && e.y() == 0 && e.z() == b.d(be.variant) / 2) continue;   // core cell
             BlockPos wp = BuildingPlacement.worldPos(pos, b, be.variant, e.x(), e.y(), e.z(), r);
             BlockState placedState = com.aoe2mod.civ.PlayerColor.byOrdinal(be.color).recolor(e.state()).rotate(r);
             level.setBlock(wp, placedState, 3);
             if (!placedState.isAir()) {
                 if (first == null) first = placedState;
-                if (placed++ % 4 == 0 && placed < 90)                               // mỗi vài khối: mảnh vật liệu bắn lên khi đặt
+                if (placed++ % 4 == 0 && placed < 90)                               // every few blocks: bits of material fly up on placing
                     sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, placedState),
                             wp.getX() + 0.5D, wp.getY() + 0.6D, wp.getZ() + 0.5D, 2, 0.3D, 0.3D, 0.3D, 0.05D);
             }
         }
         sl.sendParticles(ParticleTypes.CLOUD, box.getCenter().x, pos.getY() + be.layer + 0.3D, box.getCenter().z, 12,
-                box.getXsize() * 0.45D, 0.15D, box.getZsize() * 0.45D, 0.02D);      // làn bụi quét ra khi hoàn thành một tầng
+                box.getXsize() * 0.45D, 0.15D, box.getZsize() * 0.45D, 0.02D);      // a ring of dust sweeps out when a layer is finished
         net.minecraft.world.level.block.SoundType st = first != null ? first.getSoundType() : null;
         level.playSound(null, pos, st != null ? st.getPlaceSound() : SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.9F);
         be.layer++;
         com.aoe2mod.network.HitboxSync.markDirty(level);                          // v840: foundation progress shown in the HUD
         be.setChanged();
-        if (aegis && !be.finished) serverTick(level, pos, state, be);     // aegis: dựng liền các tầng còn lại trong cùng một lượt
+        if (aegis && !be.finished) serverTick(level, pos, state, be);     // aegis: build all remaining layers in one go
     }
 
-    /** Điểm cách mép gần nhất của móng 2 block ở phía ngoài (x, y mặt đất, z), để đưa một thực thể ra khỏi móng. */
+    /** A point 2 blocks outside the nearest edge of the foundation (x, ground y, z), to move an entity off the foundation. */
     private static double[] outside(ServerLevel sl, AABB box, LivingEntity e) {
         double dxl = e.getX() - box.minX, dxr = box.maxX - e.getX(), dzl = e.getZ() - box.minZ, dzr = box.maxZ - e.getZ();
         double m = Math.min(Math.min(dxl, dxr), Math.min(dzl, dzr));
@@ -252,13 +252,13 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         return new double[]{nx, ny, nz};
     }
 
-    /** Đang bị vướng (có thứ đứng trong móng) trong lần kiểm tra gần nhất. */
+    /** Blocked (something standing in the foundation) at the last check. */
     public boolean isBlocked() { return waited > 0; }
 
-    /** Gỡ lỗi (AI / test): tình trạng công trường. */
+    /** Debug (AI / test): state of the construction site. */
     public String debug() { return building() + " layer " + layer + " timer " + buildTimer + " builders " + builders + " waited " + waited + " need " + needBuilders + " fin " + finished; }
 
-    /** v817 (như RoN IronGolemBuilding.onBuilt): xây xong thì công trình biến mất và Iron Golem xuất hiện ở chỗ đó cho người xây. */
+    /** v817 (like RoN IronGolemBuilding.onBuilt): when finished the building vanishes and an Iron Golem appears there for the builder. */
     private void finishGolem(ServerLevel level, Building b) {
         finished = true;
         BuildingTemplate t = BuildingTemplate.get(level.getServer(), b, variant);
@@ -289,15 +289,15 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         if (built != null) BuildingPlacement.clearScaffold(level, worldPosition, built, variant, rot(), true);
         if (built != null) com.aoe2mod.building.BuildingHitbox.seal(level, worldPosition, built, variant, rot());
         if (level.getBlockEntity(worldPosition) instanceof OwnedBlockEntity owned2) owned2.mimicNeighbours();      // v840: disguise the core as the blocks around it
-        if (built != null && com.aoe2mod.game.NetherZone.spreads(built)) com.aoe2mod.game.NetherZone.register(level, worldPosition, owner, built);      // v623: mở vùng Nether
-        if (built != null) com.aoe2mod.game.GloomZone.onBuilt(level, worldPosition, built, owner);      // v630: Gloom của Horde
+        if (built != null && com.aoe2mod.game.NetherZone.spreads(built)) com.aoe2mod.game.NetherZone.register(level, worldPosition, owner, built);      // v623: open the Nether zone
+        if (built != null) com.aoe2mod.game.GloomZone.onBuilt(level, worldPosition, built, owner);      // v630: The Horde's Gloom
         if (built != null && owner != null) com.aoe2mod.building.AutoWork.onBuilt(level, worldPosition, built.core, owner);
         if (built != null) com.aoe2mod.game.MatchStats.building(owner);
         if (built != null && owner != null && level.getServer() != null)
-            level.getServer().execute(() -> com.aoe2mod.tech.PlayerTechData.sync(level.getServer(), owner));      // v725: báo client ngay là có công trình mới (mở khoá War Workshop sau khi xây Blacksmith)
+            level.getServer().execute(() -> com.aoe2mod.tech.PlayerTechData.sync(level.getServer(), owner));      // v725: tell the client at once about a new building (unlocks War Workshop after building a Blacksmith)
         level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
         level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.25F);
-        if (built != null) {                                          // hoàn thành: vòng bụi quanh chân, pháo hoa nhỏ và ánh vui vẻ trên nóc
+        if (built != null) {                                          // finished: dust ring at the base, a small firework and happy sparkles on top
             AABB fp = BuildingPlacement.footprint(worldPosition, built, variant, rot());
             double cx = fp.getCenter().x, cz = fp.getCenter().z;
             level.sendParticles(ParticleTypes.CLOUD, cx, fp.minY + 0.4D, cz, 40, fp.getXsize() * 0.55D, 0.2D, fp.getZsize() * 0.55D, 0.04D);
@@ -306,10 +306,10 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
         }
     }
 
-    /** Hủy xây: dọn các lớp đã dựng và hoàn tài nguyên (nếu người chơi đã trả). */
+    /** Cancel: clear built layers and refund (if the player paid). */
     public void cancel(boolean timeout) {
         if (finished || level == null || level.isClientSide) return;
-        finished = true;                                           // tránh gọi lại
+        finished = true;                                           // avoid calling again
         Building b = building();
         if (b == null) return;
         Rotation r = rot();
@@ -342,7 +342,7 @@ public class ConstructionSiteBlockEntity extends BlockEntity {
     }
 
 
-    /** v319: gửi trạng thái (chủ, loại công trình...) xuống client: minimap cần chủ để tô màu; trước đây client luôn thấy chủ = null nên ô xám. */
+    /** v319: send state (owner, building type...) to the client: the minimap needs the owner to colour it; before, the client always saw owner = null so grey cells. */
     @Override
     public CompoundTag getUpdateTag() { return saveWithoutMetadata(); }
 

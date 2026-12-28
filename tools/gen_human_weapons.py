@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Sinh model 3D (vài khối hộp) cho vũ khí phe Human: Musket và Rocket Launcher.
+"""Generate 3D models (a few boxes) for the Human faction's weapons: Musket and Rocket Launcher.
 
-Đầu vào : thư mục references của gói Human_V2 (bảng vật liệu 16x16 từng ô). Truyền đường dẫn thư mục đó làm đối số.
-Đầu ra  : assets/aoe2/textures/item/human_atlas.png (64x64: 8 vật liệu + 1 ô đỏ),
+Input : the references folder of the Human_V2 pack (16x16 material tiles). Pass that folder path as the argument.
+Output: assets/aoe2/textures/item/human_atlas.png (64x64: 8 materials + 1 red tile),
           assets/aoe2/models/item/human_musket.json, human_rocket_launcher.json.
-Kích thước lấy từ bản chiếu vuông góc (đơn vị dựng hình, 16 đơn vị = 1 block). Mọi khối đều thẳng trục.
-Hướng cầm: nòng theo +x của model, "lên" là +y; display xoay [0,90,0] để nòng chỉ về phía trước khi tay giơ ngang (tư thế nỏ/súng).
+Sizes from orthographic views (modelling units, 16 units = 1 block). All boxes axis aligned.
+Holding: barrel along the model's +x, "up" is +y; display rotation [0,90,0] so the barrel points forward with the arm raised (crossbow/gun pose).
 """
 import json, math, os, sys
 from PIL import Image
@@ -38,7 +38,7 @@ def make_atlas():
 
 
 def uvfor(mat, face, dx, dy, dz):
-    """uv (0..16 theo texture 64x64: 1 texel = 0.25) + rotation. Gỗ có thớ chạy dọc theo trục x."""
+    """uv (0..16 on a 64x64 texture: 1 texel = 0.25) + rotation. Wood grain runs along x."""
     i = TILES.index(mat)
     x0, y0 = (i % 4) * 4.0, (i // 4) * 4.0
     if face in ('north', 'south'):
@@ -54,14 +54,14 @@ def uvfor(mat, face, dx, dy, dz):
 
 class Model:
     def __init__(self, origin, grip):
-        # origin: dịch từ hệ cục bộ (x dọc nòng, y lên, z ngang tâm 0) sang hệ model; grip là điểm tay cầm (về 8,8,8)
+        # origin: from local coords (x along barrel, y up, z across centred 0) to model coords; grip is the hand point (about 8,8,8)
         self.ox, self.oy, self.oz = 8 - grip[0], 8 - grip[1], 8 - grip[2]
         self.elements = []
         self.lo = [1e9, 1e9]
         self.hi = [-1e9, -1e9]
 
     def box(self, mat, x0, y0, z0, x1, y1, z1, name=None):
-        # tách theo x thành đoạn ≤ 16 để texture không bị kéo giãn
+        # split along x into pieces ≤ 16 so the texture isn't stretched
         xs = x0
         while xs < x1 - 1e-6:
             xe = min(xs + 16, x1)
@@ -113,7 +113,7 @@ class Model:
 
 
 def musket():
-    # Bản chiếu: dài 28, cao 5, rộng 3. x dọc nòng (0 = đuôi báng), y lên (0 = đáy báng), z ngang (tâm 0)
+    # Views: length 28, height 5, width 3. x along the barrel (0 = butt), y up (0 = butt bottom), z across (centre 0)
     m = Model(None, grip=(9.0, 1.5, 0.0))
     m.box('oak', 0, 0, -1.5, 6, 5, 1.5, 'butt')
     m.box('oak', 4, 1, -1.25, 16, 3, 1.25, 'stock')
@@ -128,7 +128,7 @@ def musket():
 
 
 def rocket():
-    # Bản chiếu: ống 22x5x5, miệng loe 3x7x7, rocket 5x3x4 + đầu đỏ 2x1.5x2. y=0 là đáy ống
+    # Views: tube 22x5x5, flared mouth 3x7x7, rocket 5x3x4 + red head 2x1.5x2. y=0 is the tube bottom
     m = Model(None, grip=(11.0, -1.5, 0.0))
     m.box('iron', 0, 0, -2.5, 22, 5, 2.5, 'tube')
     m.box('iron', 22, -1, -3.5, 25, 6, 3.5, 'flare')

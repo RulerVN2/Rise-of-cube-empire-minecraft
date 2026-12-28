@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * v825: bảng đổi khối Overworld <-> Nether, lấy nguyên từ Reign of Nether (nether/NetherBlocks.java, GPL-3.0).
- * Khác RoN: quặng KHÔNG đổi (là mỏ vàng của trận), cây đổi thành Crimson Stem / Nether Wart Block thường (không có khối rụng / tự mục).
+ * v825: Overworld <-> Nether block conversion table, taken from Reign of Nether (nether/NetherBlocks.java, GPL-3.0).
+ * Differs from RoN: ores do NOT convert (they are the match's gold), trees become normal Crimson Stem / Nether Wart Block (no falling / decaying blocks).
  */
 public final class NetherBlocks {
     private static final Random RANDOM = new Random();
-    private static final Map<Block, Block> FORWARD = new HashMap<>();   // khối Overworld -> khối Nether
-    private static final Map<Block, Block> REVERSE = new HashMap<>();   // khối Nether -> khối Overworld đầu tiên trong danh sách
+    private static final Map<Block, Block> FORWARD = new HashMap<>();   // Overworld block -> Nether block
+    private static final Map<Block, Block> REVERSE = new HashMap<>();   // Nether block -> first Overworld block in the list
     private static final Map<Block, Block> PLANT_FORWARD = new HashMap<>();
     private static final Map<Block, List<Block>> PLANT_REVERSE = new HashMap<>();
 
@@ -56,7 +56,7 @@ public final class NetherBlocks {
         map(Blocks.CRIMSON_STEM, Blocks.OAK_LOG, Blocks.BIRCH_LOG, Blocks.ACACIA_LOG, Blocks.DARK_OAK_LOG, Blocks.JUNGLE_LOG, Blocks.MANGROVE_LOG, Blocks.SPRUCE_LOG, Blocks.CHERRY_LOG);
         map(Blocks.STRIPPED_CRIMSON_STEM, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_BIRCH_LOG, Blocks.STRIPPED_ACACIA_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_JUNGLE_LOG, Blocks.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_CHERRY_LOG);
         map(Blocks.NETHER_WART_BLOCK, Blocks.OAK_LEAVES, Blocks.BIRCH_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.CHERRY_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES);
-        // khối Nether do bản cũ của mod tạo ra (nylium xanh, thân xanh, ...): vẫn trả về được
+        // Nether blocks created by old mod versions (warped nylium, warped stem...): still restorable
         REVERSE.putIfAbsent(Blocks.WARPED_NYLIUM, Blocks.GRASS_BLOCK);
         REVERSE.putIfAbsent(Blocks.WARPED_STEM, Blocks.OAK_LOG);
         REVERSE.putIfAbsent(Blocks.WARPED_WART_BLOCK, Blocks.OAK_LEAVES);
@@ -71,7 +71,7 @@ public final class NetherBlocks {
 
     private static boolean isWalkableMagma(Block b) { return b == com.aoe2mod.registry.ModBlocks.WALKABLE_MAGMA.get(); }
 
-    /** Khối Nether thay cho khối Overworld `s` (null = không đổi). Giữ trục của thân gỗ. */
+    /** Nether block replacing Overworld block `s` (null = unchanged). Keeps the log axis. */
     @Nullable
     public static BlockState toNether(BlockState s) {
         if (s.isAir()) return null;
@@ -85,7 +85,7 @@ public final class NetherBlocks {
         return null;
     }
 
-    /** Khối Overworld trả lại cho khối Nether `s` (null = không phải khối vùng Nether tạo ra). Như RoN: obsidian -> nước, netherrack -> đất. */
+    /** Overworld block restored for Nether block `s` (null = not a Nether-zone block). Like RoN: obsidian -> water, netherrack -> dirt. */
     @Nullable
     public static BlockState toOverworld(BlockState s) {
         if (s.isAir()) return null;
@@ -96,11 +96,11 @@ public final class NetherBlocks {
         Block to = REVERSE.get(b);
         if (to == null || to == Blocks.SNOW) return null;
         BlockState out = copyAxis(s, to.defaultBlockState());
-        if (out.hasProperty(LeavesBlock.PERSISTENT)) out = out.setValue(LeavesBlock.PERSISTENT, true);   // lá trả lại không tự rụng
+        if (out.hasProperty(LeavesBlock.PERSISTENT)) out = out.setValue(LeavesBlock.PERSISTENT, true);   // restored leaves don't decay
         return out;
     }
 
-    /** Cây cỏ / hoa / cây trồng Nether thay cho cây Overworld `s` đứng trên khối vừa đổi. */
+    /** Nether plants / flowers / crops replacing Overworld plant `s` on a just converted block. */
     @Nullable
     public static BlockState plantToNether(BlockState s) {
         if (s.isAir()) return null;
@@ -111,7 +111,7 @@ public final class NetherBlocks {
         return out;
     }
 
-    /** Cây Nether đứng trên khối vừa trả lại -> cây Overworld theo khí hậu của RoN (đơn giản: cỏ, đôi khi hoa). */
+    /** Nether plant on a just restored block -> Overworld plant by RoN's climate (simplified: grass, sometimes flowers). */
     @Nullable
     public static BlockState plantToOverworld(BlockState s) {
         if (s.isAir() || !PLANT_REVERSE.containsKey(s.getBlock())) return null;
@@ -120,7 +120,7 @@ public final class NetherBlocks {
         return Blocks.GRASS.defaultBlockState();
     }
 
-    /** Khối Nether (do vùng tạo, hoặc có sẵn) có thể trả lại thành Overworld. */
+    /** Nether blocks (zone-made or natural) that can be turned back into Overworld. */
     public static boolean isNetherBlock(BlockState s) {
         Block b = s.getBlock();
         if (b == Blocks.OBSIDIAN || isWalkableMagma(b)) return true;

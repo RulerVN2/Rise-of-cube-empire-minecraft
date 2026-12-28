@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Ảnh thu nhỏ công trình theo phe (textures/gui/hud/buildings/<phe>_<tên>.png, 32x32, dựng từ schematic V3).
- * Thuần Java để GameTest kiểm được. Công trình không có ảnh trả null (rơi về icon vật phẩm / ảnh cũ).
+ * Faction building thumbnails (textures/gui/hud/buildings/<faction>_<name>.png, 32x32, built from the V3 schematics).
+ * Pure Java so GameTest can check it. Buildings without an image return null (fall back to item icon / old image).
  */
 public final class HudThumbs {
     private HudThumbs() {}
@@ -31,7 +31,7 @@ public final class HudThumbs {
                 "watch_tower", "watch_tower", "guard_tower", "guard_tower", "keep", "keep"));
     }
 
-    /** Đường dẫn (không gồm namespace) tới ảnh thu nhỏ, hoặc null. */
+    /** Path (without namespace) to the thumbnail, or null. */
     public static String path(String civ, String buildingId) {
         Map<String, String> m = M.get(civ);
         String n = m == null ? null : m.get(buildingId);

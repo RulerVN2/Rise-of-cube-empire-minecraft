@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Biểu tượng pixel 32x32 cho công nghệ (lưới 16x16 phóng 2x): công nghệ Blacksmith (kiếm / mũi tên / giáp / giáp ngựa / mũ cung thủ,
-nền theo nhóm, chấm = cấp), lên Age (cờ / tháp / vương miện), và nâng cấp lính (biểu tượng lính mới + mũi tên xanh lên).
-Ra: assets/aoe2/textures/gui/tech/<id>.png. Chạy SAU gen_unit_icons.py. Chạy: python3 tools/gen_tech_icons.py [--sheet out.png]"""
+"""32x32 pixel icons for techs (16x16 grid at 2x): Blacksmith techs (sword / arrow / armour / horse armour / archer hat,
+background by group, pips = level), Age ups (flag / tower / crown), and unit upgrades (new unit icon + green up arrow).
+Out: assets/aoe2/textures/gui/tech/<id>.png. Run AFTER gen_unit_icons.py. Run: python3 tools/gen_tech_icons.py [--sheet out.png]"""
 import os, re, sys
 from PIL import Image, ImageDraw
 
@@ -17,7 +17,7 @@ WOOD = (160, 108, 62, 255)
 WOOD_D = (110, 72, 40, 255)
 WHITE = (240, 242, 248, 255)
 
-# nhóm -> (màu nền, danh sách id theo cấp)
+# group -> (background colour, id list by level)
 GROUPS = {
     "melee": ((176, 52, 44), ["forging", "iron_casting", "blast_furnace"]),
     "ranged": ((150, 108, 36), ["fletching", "bodkin_arrow", "bracer"]),
@@ -25,8 +25,8 @@ GROUPS = {
     "cav_armor": ((126, 70, 170), ["scale_barding_armor", "chain_barding_armor", "plate_barding_armor"]),
     "archer_armor": ((58, 140, 78), ["padded_archer_armor", "leather_archer_armor", "ring_archer_armor"]),
 }
-METAL = [(176, 182, 196, 255), (228, 232, 240, 255), (96, 226, 228, 255)]      # sắt xám / sắt sáng / kim cương
-LEATHER = [(160, 108, 62, 255), (176, 182, 196, 255), (228, 232, 240, 255)]    # da / xích / sắt
+METAL = [(176, 182, 196, 255), (228, 232, 240, 255), (96, 226, 228, 255)]      # grey iron / light iron / diamond
+LEATHER = [(160, 108, 62, 255), (176, 182, 196, 255), (228, 232, 240, 255)]    # leather / chain / iron
 
 
 def mix(c, k):
@@ -34,7 +34,7 @@ def mix(c, k):
 
 
 def frame(bg, last=False):
-    """Khung 32x32: viền mực + viền vàng, nền dốc màu."""
+    """32x32 frame: ink outline + gold border, gradient background."""
     im = Image.new("RGBA", (32, 32), INK)
     d = ImageDraw.Draw(im)
     d.rectangle([1, 1, 30, 30], fill=GOLD if last else (190, 150, 56, 255))
@@ -59,7 +59,7 @@ def glyph(fn):
 
 
 def outline_glyph(g):
-    """Viền mực 1px (theo lưới 16x16) quanh hình."""
+    """1px ink outline (on the 16x16 grid) around shapes."""
     a = g.getchannel("A")
     out = Image.new("RGBA", g.size, (0, 0, 0, 0))
     px, po = a.load(), out.load()
@@ -75,26 +75,26 @@ def outline_glyph(g):
     return out
 
 
-# ------------------------------------------------------------------ hình
+# ------------------------------------------------------------------ shape
 def sword(d, tier):
     blade = [(206, 210, 220, 255), (110, 228, 232, 255), (92, 70, 120, 255)][tier]
     edge = mix(blade, 0.7)
-    for i in range(9):                                     # lưỡi chéo từ (5,10) lên (13,2)
+    for i in range(9):                                     # blade diagonal from (5,10) up to (13,2)
         x, y = 5 + i, 10 - i
         d.point((x, y), fill=blade)
         if i < 8:
             d.point((x, y + 1), fill=edge)
     d.point((13, 2), fill=WHITE)
-    d.line([(3, 8), (7, 12)], fill=GOLD)                   # chắn tay
+    d.line([(3, 8), (7, 12)], fill=GOLD)                   # crossguard
     d.line([(4, 8), (7, 11)], fill=GOLD)
-    d.line([(4, 11), (2, 13)], fill=WOOD)                  # cán
+    d.line([(4, 11), (2, 13)], fill=WOOD)                  # grip
     d.point((1, 14), fill=GOLD)
     if tier == 2:
         d.point((13, 1), fill=(200, 120, 255, 255)); d.point((14, 3), fill=(200, 120, 255, 255))
 
 
 def arrows(d, tier):
-    """1-3 mũi tên chéo song song (cấp = số mũi tên), thân sáng, đầu thép, lông trắng."""
+    """1-3 parallel diagonal arrows (level = arrow count), light shaft, steel head, white fletching."""
     n = tier + 1
     shaft = (226, 190, 130, 255)
     for k in range(n):
@@ -113,10 +113,10 @@ def chest(d, tier, mats):
     dark = mix(m, 0.65)
     d.polygon([(3, 3), (6, 2), (7, 4), (9, 4), (10, 2), (13, 3), (13, 7), (12, 7), (12, 13), (4, 13), (4, 7), (3, 7)], fill=m)
     d.rectangle([4, 8, 11, 13], fill=m)
-    d.line([(8, 5), (8, 13)], fill=dark)                   # đường giữa
+    d.line([(8, 5), (8, 13)], fill=dark)                   # middle line
     d.line([(4, 13), (12, 13)], fill=dark)
     d.line([(3, 7), (4, 7)], fill=dark); d.line([(12, 7), (13, 7)], fill=dark)
-    if tier == 0:                                          # vảy: chấm
+    if tier == 0:                                          # scales: dots
         for (x, y) in ((6, 7), (10, 7), (6, 10), (10, 10), (8, 8), (8, 11)):
             d.point((x, y), fill=dark)
     elif tier == 1:
@@ -128,13 +128,13 @@ def chest(d, tier, mats):
 def barding(d, tier, mats):
     m = mats[tier]
     dark = mix(m, 0.6)
-    # đầu ngựa nhìn nghiêng phải
+    # horse head in profile, facing right
     horse = (150, 96, 56, 255)
     d.polygon([(4, 13), (5, 6), (8, 2), (10, 2), (11, 5), (14, 8), (14, 10), (11, 10), (10, 8), (9, 13)], fill=horse)
     d.polygon([(8, 1), (9, 0), (9, 3)], fill=horse)        # tai
-    d.line([(5, 6), (4, 13)], fill=(70, 44, 24, 255))      # bờm
-    d.point((10, 5), fill=INK)                             # mắt
-    # giáp đầu
+    d.line([(5, 6), (4, 13)], fill=(70, 44, 24, 255))      # mane
+    d.point((10, 5), fill=INK)                             # eye
+    # head armour
     d.polygon([(7, 3), (10, 3), (11, 6), (13, 8), (12, 9), (10, 7), (8, 8), (6, 8)], fill=m)
     d.line([(7, 4), (10, 7)], fill=dark)
     d.polygon([(5, 9), (9, 9), (9, 13), (4, 13)], fill=m)
@@ -149,11 +149,11 @@ def helmet(d, tier, mats):
     d.polygon([(3, 13), (3, 7), (5, 3), (8, 2), (11, 3), (13, 7), (13, 13), (11, 13), (11, 9), (5, 9), (5, 13)], fill=m)
     d.line([(5, 9), (11, 9)], fill=dark)
     d.line([(6, 5), (10, 5)], fill=mix(m, 1.25))
-    d.rectangle([6, 7, 10, 8], fill=INK)                   # khe nhìn
+    d.rectangle([6, 7, 10, 8], fill=INK)                   # eye slit
     if tier == 0:
-        d.line([(3, 8), (3, 13)], fill=dark); d.line([(13, 8), (13, 13)], fill=dark)      # mũ trùm da
+        d.line([(3, 8), (3, 13)], fill=dark); d.line([(13, 8), (13, 13)], fill=dark)      # leather hood
     elif tier == 2:
-        d.line([(8, 2), (8, 6)], fill=GOLD)                # sống mũ
+        d.line([(8, 2), (8, 6)], fill=GOLD)                # hat ridge
 
 
 def flag(d):
@@ -188,7 +188,7 @@ def target(d):
     d.ellipse([1, 2, 12, 13], fill=(220, 60, 50, 255))
     d.ellipse([3, 4, 10, 11], fill=WHITE)
     d.ellipse([5, 6, 8, 9], fill=(220, 60, 50, 255))
-    for i in range(7):                                     # mũi tên cắm vào tâm
+    for i in range(7):                                     # arrow stuck in the centre
         d.point((7 + i, 7 - i), fill=(226, 190, 130, 255))
     d.point((6, 8), fill=(236, 240, 248, 255))
     d.line([(12, 1), (14, 3)], fill=WHITE); d.point((14, 1), fill=WHITE)
@@ -212,25 +212,25 @@ def crane(d):
     d.line([(7, 1), (7, 11)], fill=WOOD); d.line([(2, 6), (12, 6)], fill=WOOD)
     d.line([(3, 2), (11, 10)], fill=WOOD); d.line([(11, 2), (3, 10)], fill=WOOD)
     d.rectangle([6, 5, 8, 7], fill=GOLD)
-    d.line([(13, 6), (13, 12)], fill=WHITE)                # dây
-    d.rectangle([11, 12, 14, 14], fill=(170, 174, 184, 255))   # tảng đá nâng
+    d.line([(13, 6), (13, 12)], fill=WHITE)                # string
+    d.rectangle([11, 12, 14, 14], fill=(170, 174, 184, 255))   # raised boulder
 
 
 def cart(d):
     d.rectangle([2, 6, 11, 10], fill=WOOD); d.line([(2, 6), (11, 6)], fill=(200, 150, 92, 255))
     d.line([(2, 10), (11, 10)], fill=WOOD_D)
     d.rectangle([4, 3, 9, 5], fill=(214, 170, 60, 255)); d.point((6, 3), fill=WHITE)
-    d.line([(11, 8), (14, 8)], fill=WOOD_D)                # càng
+    d.line([(11, 8), (14, 8)], fill=WOOD_D)                # claw
     d.ellipse([3, 9, 7, 13], fill=WOOD_D, outline=INK); d.point((5, 11), fill=GOLD)
     d.ellipse([8, 9, 12, 13], fill=WOOD_D, outline=INK); d.point((10, 11), fill=GOLD)
-    d.line([(14, 6), (14, 8)], fill=WHITE)                 # tăng tốc
+    d.line([(14, 6), (14, 8)], fill=WHITE)                 # speed up
 
 
 def coin(d):
     d.ellipse([2, 3, 11, 12], fill=GOLD, outline=(160, 112, 24, 255))
     d.ellipse([4, 5, 9, 10], outline=(190, 140, 36, 255), fill=None)
     d.line([(6, 6), (6, 9)], fill=(160, 112, 24, 255))
-    d.point((12, 2), fill=WHITE); d.point((13, 3), fill=WHITE); d.point((12, 4), fill=WHITE)   # lấp lánh
+    d.point((12, 2), fill=WHITE); d.point((13, 3), fill=WHITE); d.point((12, 4), fill=WHITE)   # sparkle
 
 
 def stack(d):
@@ -246,7 +246,7 @@ def guild(d):
     d.point((7, 6), fill=GOLD)
 
 
-# ------------------------------------------------------------------ ráp icon
+# ------------------------------------------------------------------ assemble the icon
 def compose(bg, g, tier=0, final=False):
     im = frame(bg, final)
     big = outline_glyph(g).resize((32, 32), Image.NEAREST)
@@ -374,7 +374,7 @@ def m_cross(d, cx, cy, col=GOLD, r=4):
 def m_flame(d):
     d.polygon([(7, 1), (11, 7), (11, 11), (8, 14), (4, 11), (4, 7), (6, 5)], fill=(240, 130, 40, 255))
     d.polygon([(7, 6), (9, 9), (9, 12), (7, 13), (5, 11), (5, 9)], fill=(250, 210, 80, 255))
-    d.line([(12, 12), (14, 12)], fill=WHITE); d.line([(12, 9), (14, 9)], fill=WHITE)     # tốc độ
+    d.line([(12, 12), (14, 12)], fill=WHITE); d.line([(12, 9), (14, 9)], fill=WHITE)     # speed
 
 
 def m_heart(d):
@@ -400,7 +400,7 @@ def m_leaf(d):
 
 
 def m_heresy(d):
-    d.line([(8, 2), (8, 14)], fill=(70, 50, 80, 255)); d.line([(5, 9), (11, 9)], fill=(70, 50, 80, 255))      # thập tự ngược
+    d.line([(8, 2), (8, 14)], fill=(70, 50, 80, 255)); d.line([(5, 9), (11, 9)], fill=(70, 50, 80, 255))      # inverted cross
     d.line([(3, 3), (13, 13)], fill=RED_); d.line([(13, 3), (3, 13)], fill=RED_)
 
 
@@ -449,7 +449,7 @@ def monastery_icons():
     }
 
 
-# ------------------------------------------------------------------ kinh tế
+# ------------------------------------------------------------------ economy
 def e_loom(d):
     d.rectangle([2, 3, 13, 4], fill=WOOD); d.rectangle([2, 12, 13, 13], fill=WOOD)
     d.rectangle([3, 3, 4, 13], fill=WOOD_D); d.rectangle([11, 3, 12, 13], fill=WOOD_D)
@@ -549,7 +549,7 @@ def eco_icons():
 
 
 def upgrade_icons():
-    """Nâng cấp lính: biểu tượng của lính mới + huy hiệu mũi tên xanh lên ở góc trên phải."""
+    """Unit upgrades: the new unit's icon + a green up arrow badge at the top right."""
     src = open(TECHS_JAVA, encoding="utf-8").read()
     out = {}
     for to in re.findall(r'upw?\(AreaKind\.\w+,\s*"(\w+)"', src):
@@ -597,20 +597,20 @@ def k_ring(d):
 
 
 def k_parthian(d):
-    """Kỵ binh cung bắn ngược ra sau khi phi nước đại (Parthian shot): ngựa quay sang phải, người bắn mũi tên về bên trái."""
+    """Cavalry archer shooting backward after galloping (Parthian shot): horse facing right, rider shoots leftward."""
     HORSE, HORSE_D, SKIN, CLOTH = (150, 98, 52, 255), (98, 60, 30, 255), (236, 188, 140, 255), (196, 52, 48, 255)
-    d.ellipse([6, 8, 13, 12], fill=HORSE)                                          # thân ngựa
-    d.polygon([(12, 8), (14, 5), (15, 6), (15, 9), (13, 10)], fill=HORSE)          # cổ + đầu
+    d.ellipse([6, 8, 13, 12], fill=HORSE)                                          # horse body
+    d.polygon([(12, 8), (14, 5), (15, 6), (15, 9), (13, 10)], fill=HORSE)          # neck + head
     d.point((14, 6), fill=HORSE_D)
-    d.line([(6, 9), (4, 11)], fill=HORSE_D); d.line([(4, 11), (3, 12)], fill=HORSE_D)  # đuôi bay
-    d.line([(7, 12), (6, 15)], fill=HORSE_D); d.line([(8, 12), (9, 14)], fill=HORSE_D)  # chân sau
-    d.line([(12, 12), (13, 15)], fill=HORSE_D); d.line([(11, 12), (10, 14)], fill=HORSE_D)  # chân trước
-    d.rectangle([8, 4, 10, 8], fill=CLOTH)                                          # người
-    d.rectangle([8, 1, 10, 3], fill=SKIN)                                           # đầu
-    d.line([(8, 1), (10, 1)], fill=HORSE_D)                                         # mũ
-    d.arc([2, 0, 7, 9], 270, 90, fill=(120, 80, 40, 255), width=1)                  # cung phía sau
+    d.line([(6, 9), (4, 11)], fill=HORSE_D); d.line([(4, 11), (3, 12)], fill=HORSE_D)  # flying tail
+    d.line([(7, 12), (6, 15)], fill=HORSE_D); d.line([(8, 12), (9, 14)], fill=HORSE_D)  # hind leg
+    d.line([(12, 12), (13, 15)], fill=HORSE_D); d.line([(11, 12), (10, 14)], fill=HORSE_D)  # front leg
+    d.rectangle([8, 4, 10, 8], fill=CLOTH)                                          # rider
+    d.rectangle([8, 1, 10, 3], fill=SKIN)                                           # head
+    d.line([(8, 1), (10, 1)], fill=HORSE_D)                                         # hat
+    d.arc([2, 0, 7, 9], 270, 90, fill=(120, 80, 40, 255), width=1)                  # bow behind
     d.line([(4, 4), (4, 4)], fill=(120, 80, 40, 255))
-    d.line([(0, 5), (8, 5)], fill=(255, 255, 255, 255))                              # mũi tên bắn ngược
+    d.line([(0, 5), (8, 5)], fill=(255, 255, 255, 255))                              # arrow shot backward
     d.polygon([(0, 5), (2, 3), (2, 7)], fill=(210, 214, 222, 255))
 
 
@@ -668,62 +668,62 @@ def k_trample(d):
 
 
 def k_ordonnance(d):
-    d.polygon([(2, 9), (5, 6), (11, 6), (13, 8), (13, 11), (3, 11)], fill=LEATH, outline=WOOD_D)      # ngựa
+    d.polygon([(2, 9), (5, 6), (11, 6), (13, 8), (13, 11), (3, 11)], fill=LEATH, outline=WOOD_D)      # horse
     d.line([(3, 11), (3, 14)], fill=WOOD_D); d.line([(12, 11), (12, 14)], fill=WOOD_D)
-    d.line([(4, 3), (12, 3)], fill=WOOD); d.line([(8, 1), (8, 5)], fill=ST2)                       # nỏ
-    d.ellipse([11, 0, 15, 4], fill=GOLD, outline=INK)                                               # đồng vàng (giảm giá)
+    d.line([(4, 3), (12, 3)], fill=WOOD); d.line([(8, 1), (8, 5)], fill=ST2)                       # crossbow
+    d.ellipse([11, 0, 15, 4], fill=GOLD, outline=INK)                                               # gold coin (discount)
 
 
 def k_cranequin(d):
     d.line([(2, 4), (13, 4)], fill=WOOD); d.line([(2, 4), (2, 6)], fill=WOOD_D); d.line([(13, 4), (13, 6)], fill=WOOD_D)
     d.line([(7, 2), (7, 14)], fill=WOOD_D)
-    d.ellipse([9, 9, 14, 14], outline=ST2, fill=None); d.line([(11, 11), (14, 8)], fill=ST2)      # tời quay
+    d.ellipse([9, 9, 14, 14], outline=ST2, fill=None); d.line([(11, 11), (14, 8)], fill=ST2)      # winch
 
 
 def k_hoarding(d):
-    d.rectangle([1, 6, 14, 8], fill=WOOD, outline=WOOD_D)                                           # sàn gỗ nhô ra khỏi tường
+    d.rectangle([1, 6, 14, 8], fill=WOOD, outline=WOOD_D)                                           # wooden platform jutting from the wall
     for x in (2, 7, 12):
-        d.line([(x, 9), (x, 14)], fill=WOOD_D)                                                      # trụ chống
+        d.line([(x, 9), (x, 14)], fill=WOOD_D)                                                      # buttress
     d.line([(2, 13), (7, 9)], fill=WOOD_D); d.line([(12, 13), (7, 9)], fill=WOOD_D)
-    d.rectangle([1, 3, 3, 5], fill=ST2); d.rectangle([6, 3, 8, 5], fill=ST2); d.rectangle([11, 3, 13, 5], fill=ST2)   # lỗ châu mai
+    d.rectangle([1, 3, 3, 5], fill=ST2); d.rectangle([6, 3, 8, 5], fill=ST2); d.rectangle([11, 3, 13, 5], fill=ST2)   # crenels
 
 
 def k_sapper(d):
-    d.line([(3, 14), (11, 4)], fill=WOOD); d.line([(4, 14), (12, 4)], fill=WOOD_D)                  # cán cuốc
-    d.polygon([(8, 1), (15, 4), (13, 6), (10, 4), (7, 6), (6, 4)], fill=ST2)                         # lưỡi cuốc
-    d.ellipse([1, 9, 6, 14], fill=(60, 60, 66, 255)); d.point((3, 8), fill=FIRE); d.point((2, 7), fill=FIRE2)   # bom nhỏ
+    d.line([(3, 14), (11, 4)], fill=WOOD); d.line([(4, 14), (12, 4)], fill=WOOD_D)                  # hoe handle
+    d.polygon([(8, 1), (15, 4), (13, 6), (10, 4), (7, 6), (6, 4)], fill=ST2)                         # hoe blade
+    d.ellipse([1, 9, 6, 14], fill=(60, 60, 66, 255)); d.point((3, 8), fill=FIRE); d.point((2, 7), fill=FIRE2)   # small bomb
 
 
 def k_conscript(d):
-    d.line([(3, 14), (3, 2)], fill=WOOD); d.polygon([(3, 0), (5, 3), (1, 3)], fill=ST2)              # giáo
-    d.polygon([(7, 4), (13, 4), (14, 9), (10, 14), (6, 9)], fill=RED2, outline=WOOD_D)               # khiên
+    d.line([(3, 14), (3, 2)], fill=WOOD); d.polygon([(3, 0), (5, 3), (1, 3)], fill=ST2)              # spear
+    d.polygon([(7, 4), (13, 4), (14, 9), (10, 14), (6, 9)], fill=RED2, outline=WOOD_D)               # shields
     d.line([(10, 5), (10, 12)], fill=GOLD); d.line([(7, 8), (13, 8)], fill=GOLD)
 
 
 def k_spy(d):
-    d.polygon([(1, 8), (5, 4), (11, 4), (15, 8), (11, 12), (5, 12)], fill=WHITE)                    # mắt
+    d.polygon([(1, 8), (5, 4), (11, 4), (15, 8), (11, 12), (5, 12)], fill=WHITE)                    # eye
     d.ellipse([5, 5, 10, 11], fill=(60, 120, 200, 255)); d.ellipse([7, 7, 8, 9], fill=INK)
 
 
 def _crown(d, base, light, dark, gem):
-    d.polygon([(1, 12), (1, 4), (4, 8), (8, 2), (12, 8), (15, 4), (15, 12)], fill=base)            # vòng + năm mũi
-    d.polygon([(1, 12), (15, 12), (15, 14), (1, 14)], fill=dark)                                   # vành dưới
+    d.polygon([(1, 12), (1, 4), (4, 8), (8, 2), (12, 8), (15, 4), (15, 12)], fill=base)            # ring + five prongs
+    d.polygon([(1, 12), (15, 12), (15, 14), (1, 14)], fill=dark)                                   # lower rim
     d.line([(3, 12), (3, 7)], fill=light); d.line([(8, 12), (8, 5)], fill=light); d.line([(13, 12), (13, 7)], fill=light)
     for x, y in ((1, 3), (8, 1), (15, 3)):
-        d.point((x, y), fill=light)                                                                # hạt ngọc trên đỉnh
+        d.point((x, y), fill=light)                                                                # jewel on top
     d.point((8, 10), fill=gem); d.point((4, 11), fill=gem); d.point((12, 11), fill=gem)
 
 
 def k_crown_silver(d):
-    _crown(d, (200, 206, 218, 255), (246, 248, 252, 255), (128, 136, 152, 255), (90, 150, 230, 255))     # vương miện bạc: tech riêng Castle Age
+    _crown(d, (200, 206, 218, 255), (246, 248, 252, 255), (128, 136, 152, 255), (90, 150, 230, 255))     # silver crown: Castle Age unique tech
 
 
 def k_crown_gold(d):
-    _crown(d, (240, 190, 60, 255), (255, 232, 130, 255), (170, 118, 30, 255), (220, 60, 60, 255))        # vương miện vàng: tech riêng Imperial Age
+    _crown(d, (240, 190, 60, 255), (255, 232, 130, 255), (170, 118, 30, 255), (220, 60, 60, 255))        # gold crown: Imperial Age unique tech
 
 
 def art_icon(tid, bg):
-    """Ảnh vẽ tay / AI (tools/art_tech/<id>.png) thu nhỏ vào khung vàng; None nếu không có."""
+    """Hand drawn / AI art (tools/art_tech/<id>.png) shrunk into the gold frame; None if absent."""
     import os
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art_tech", f"{tid}.png")
     if not os.path.exists(path):
@@ -770,7 +770,7 @@ def mil_icons():
     }
 
 
-# ---- v425 Hải quân (University: Carvel Hull, Clinker, Siphons, Incendiaries; Dock: Careening, Dry Dock, Shipwright)
+# ---- v425 Navy (University: Carvel Hull, Clinker, Siphons, Incendiaries; Dock: Careening, Dry Dock, Shipwright)
 SEA_ = (70, 130, 200, 255); SEA_D = (40, 86, 150, 255); FL1 = (250, 200, 70, 255); FL2 = (230, 120, 40, 255)
 
 

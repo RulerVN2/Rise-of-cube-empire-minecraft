@@ -18,15 +18,15 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Oil Smithy (Britons) là đơn vị hỗ trợ: dầu KHÔNG gây sát thương, chỉ đánh dấu kẻ địch trong vùng ({@link #DURATION} tick).
- * Lính bắn cung đi bộ (foot_archer) và Trebuchet của phe mình bắn trúng mục tiêu đang dính dầu thì gây thêm {@link #BONUS}
- * sát thương và đốt mục tiêu {@link #BURN} giây (lửa chỉ đốt kẻ địch). Mỗi lần đánh dấu chỉ kích hoạt một lần.
+ * Oil Smithy (Britons) is support: oil deals NO damage, only marks enemies in the area ({@link #DURATION} ticks).
+ * Own foot archers and Trebuchets hitting an oiled target deal {@link #BONUS} extra
+ * damage and set it on fire for {@link #BURN} seconds (fire only burns enemies). Each mark triggers once.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class OilEvents {
-    public static final long DURATION = 240L;      // 12 giây
-    public static final float BONUS = 0.5F;        // +50% sát thương
-    public static final int BURN = 4;              // giây
+    public static final long DURATION = 240L;      // 12 seconds
+    public static final float BONUS = 0.5F;        // +50% damage
+    public static final int BURN = 4;              // seconds
 
     private static final Map<UUID, Long> MARKS = new HashMap<>();
 
@@ -48,10 +48,10 @@ public class OilEvents {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide || MARKS.isEmpty() || !marked(target)) return;
         Entity src = event.getSource().getEntity();
-        if (!(src instanceof AoeUnitEntity shooter) || event.getSource().getDirectEntity() == src) return;   // chỉ đạn bắn tới, không tính cận chiến
+        if (!(src instanceof AoeUnitEntity shooter) || event.getSource().getDirectEntity() == src) return;   // incoming projectiles only, not melee
         var tags = shooter.getUnit().tags;
         if (!tags.contains("foot_archer") && !tags.contains("siege_trebuchet")) return;
-        if (!BuildingDefense.isFoe(target.getServer(), shooter.getOwnerUUID().orElse(null), target)) return;   // chỉ kẻ địch
+        if (!BuildingDefense.isFoe(target.getServer(), shooter.getOwnerUUID().orElse(null), target)) return;   // enemies only
         MARKS.remove(target.getUUID());
         event.setAmount(event.getAmount() * (1.0F + BONUS));
         target.setSecondsOnFire(BURN);
@@ -59,7 +59,7 @@ public class OilEvents {
             sl.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 14, 0.3D, 0.4D, 0.3D, 0.03D);
     }
 
-    /** Kẻ địch dính dầu nhỏ giọt hạt tối màu để người chơi biết chúng đang bị đánh dấu. */
+    /** Oiled enemies drip dark particles so players know they're marked. */
     @SubscribeEvent
     public static void onTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel l) || MARKS.isEmpty()) return;
@@ -71,7 +71,7 @@ public class OilEvents {
             Entity e = l.getEntity(m.getKey());
             if (e == null || !e.isAlive()) { if (e != null) it.remove(); continue; }
             l.sendParticles(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, e.getX(), e.getY() + e.getBbHeight() * 0.8D, e.getZ(), 2, 0.25D, 0.2D, 0.25D, 0.0D);
-            l.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.25D, 0.4D, 0.25D, 0.01D);     // dính dầu: ngọn lửa nhỏ bao quanh
+            l.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.25D, 0.4D, 0.25D, 0.01D);     // oiled: small flames around
             l.sendParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + e.getBbHeight() * 1.0D, e.getZ(), 1, 0.2D, 0.1D, 0.2D, 0.01D);
         }
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Sinh model item, file ngôn ngữ và công thức chế tạo từ aoe2_sets.py.
-Chạy:  python3 tools/gen_data.py
+Generate item models, language file and crafting recipes from aoe2_sets.py.
+Run:  python3 tools/gen_data.py
 """
 import json
 import os
@@ -87,7 +87,7 @@ def gen_models():
                              "layer1": f"aoe2:item/{name}_overlay"}})
 
 
-# Vũ khí cầm tay to hơn handheld mặc định (vanilla scale 0.85/0.68).
+# Held weapons bigger than default handheld (vanilla scale 0.85/0.68).
 def _hand(ry, rz, s3, s1):
     return {
         "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 5, 1], "scale": [s3] * 3},
@@ -96,7 +96,7 @@ def _hand(ry, rz, s3, s1):
         "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [s1] * 3},
     }
 BIG_HAND = _hand(0, 0, 1.45, 1.05)
-# Bình bom khói: vật dẹt cầm thẳng (không nghiêng như vũ khí), to hơn mặc định
+# Smoke bomb pot: a flat item held upright (not tilted like weapons), bigger than default
 POT_HAND = {
     "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [1.0] * 3},
     "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [1.0] * 3},
@@ -109,7 +109,7 @@ def _scaled(base, k3, k1):
         k = k3 if key.startswith("thirdperson") else k1
         out[key] = {"rotation": v["rotation"], "translation": v["translation"], "scale": [k, k, k]}
     return out
-# Cung/nỏ to hơn vanilla (vanilla scale 0.9 / 0.68) cho mọi vũ khí tầm xa.
+# Bows/crossbows bigger than vanilla (vanilla scale 0.9 / 0.68) for every ranged weapon.
 BOW_DISPLAY = _scaled({
     "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5]},
     "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5]},
@@ -121,7 +121,7 @@ CROSSBOW_DISPLAY = _scaled({
     "firstperson_righthand": {"rotation": [-90, 0, -55], "translation": [1.13, 3.2, 1.13]},
     "firstperson_lefthand": {"rotation": [-90, 0, 35], "translation": [1.13, 3.2, 1.13]}}, 1.35, 1.1)
 
-# Khiên của người chơi: mặt khiên hướng ra ngoài tay (lính dùng UnitHandLayer riêng).
+# Player shields: face turned outward from the arm (soldiers use their own UnitHandLayer).
 SHIELD_HAND = {
     "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [1, 3, 0], "scale": [1.0] * 3},
     "thirdperson_lefthand": {"rotation": [0, -90, 0], "translation": [-1, 3, 0], "scale": [1.0] * 3},
@@ -180,13 +180,13 @@ def shapeless(items, result, count=1):
 
 def gen_recipes():
     R = {}
-    # ---- vũ khí
+    # ---- weapons
     R["militia_mace"] = shaped(["I", "C", "S"], {"I": "minecraft:iron_ingot", "C": "minecraft:cobblestone",
                                                   "S": "minecraft:stick"}, "aoe2:militia_mace")
-    # Man-at-Arms là bản nâng cấp của Militia (giống Feudal Age trong game)
+    # Man-at-Arms is the upgrade of Militia (like the Feudal Age in game)
     R["man_at_arms_sword"] = shapeless(["aoe2:militia_mace", "minecraft:iron_ingot", "minecraft:iron_ingot"],
                                        "aoe2:man_at_arms_sword")
-    # Castle Age: nâng cấp từ đơn vị Feudal Age
+    # Castle Age: upgrade from the Feudal Age unit
     R["long_swordsman_sword"] = shapeless(["aoe2:man_at_arms_sword"] + ["minecraft:iron_ingot"] * 3,
                                           "aoe2:long_swordsman_sword")
     R["pikeman_pike"] = shapeless(["aoe2:spearman_spear", "minecraft:stick", "minecraft:stick",
@@ -198,7 +198,7 @@ def gen_recipes():
                                      "aoe2:skirmisher_javelin", 2)
     R["scout_cavalry_lance"] = shaped(["IL", "S ", "S "], {"I": "minecraft:iron_ingot", "L": "minecraft:leather",
                                                            "S": "minecraft:stick"}, "aoe2:scout_cavalry_lance")
-    # Imperial Age - Barracks (nâng cấp từ đơn vị Castle Age)
+    # Imperial Age - Barracks (upgrade from the Castle Age unit)
     R["two_handed_swordsman_sword"] = shapeless(["aoe2:long_swordsman_sword"] + ["minecraft:iron_ingot"] * 3,
                                                 "aoe2:two_handed_swordsman_sword")
     R["champion_sword"] = shapeless(["aoe2:two_handed_swordsman_sword", "minecraft:iron_ingot",
@@ -286,7 +286,7 @@ def gen_recipes():
     R["rocket_soldier_cannon"] = shaped(["III", "SG "], {"I": "minecraft:iron_ingot", "S": "minecraft:stick",
                                                          "G": "minecraft:gunpowder"},
                                         "aoe2:rocket_soldier_cannon")
-    # Imperial Age - Stable (nâng cấp từ đơn vị Castle Age)
+    # Imperial Age - Stable (upgrade from the Castle Age unit)
     R["paladin_lance"] = shapeless(["aoe2:knight_lance", "minecraft:iron_ingot", "minecraft:iron_ingot",
                                     "minecraft:gold_nugget"], "aoe2:paladin_lance")
     R["paladin_sword"] = shapeless(["aoe2:knight_sword", "minecraft:iron_ingot", "minecraft:gold_nugget"],
@@ -302,7 +302,7 @@ def gen_recipes():
     R["elite_steppe_lancer_lance"] = shapeless(["aoe2:steppe_lancer_lance", "minecraft:iron_ingot",
                                                 "minecraft:leather", "minecraft:stick"],
                                                "aoe2:elite_steppe_lancer_lance")
-    # ---- khiên
+    # ---- shields
     R["militia_shield"] = shaped(["PLP", "PPP", " P "], {"P": "tag:minecraft:planks", "L": "minecraft:leather"},
                                  "aoe2:militia_shield")
     R["man_at_arms_shield"] = shapeless(["aoe2:militia_shield", "minecraft:iron_ingot", "minecraft:iron_ingot"],
@@ -326,7 +326,7 @@ def gen_recipes():
                                    "aoe2:knight_shield")
     R["camel_rider_shield"] = shapeless(["aoe2:militia_shield", "minecraft:gold_nugget", "minecraft:leather"],
                                         "aoe2:camel_rider_shield")
-    # ---- giáp
+    # ---- armour
     militia = {
         "helmet": (["III", "L L"], {"I": "minecraft:iron_ingot", "L": "minecraft:leather"}),
         "chestplate": (["W W", "WLW", "WWW"], {"W": "tag:minecraft:wool", "L": "minecraft:leather"}),
@@ -342,7 +342,7 @@ def gen_recipes():
                 pat, key = TEMPLATES[p], {"P": s["ingredients"][0], "S": s["ingredients"][1]}
             R[name] = shaped(pat, key, f"aoe2:{name}")
 
-    # kiểm tra không có 2 công thức trùng nhau (kể cả khi lật gương)
+    # check no 2 recipes collide (even mirrored)
     seen = {}
     for name, r in R.items():
         if r["type"] != "minecraft:crafting_shaped":

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Biểu tượng 32x32 cho nút lệnh RTS và chỉ số đơn vị -> assets/aoe2/textures/gui/cmd/<key>.png. Chạy: python3 tools/gen_cmd_icons.py [--preview out.png]"""
+"""32x32 icons for RTS order buttons and unit stats -> assets/aoe2/textures/gui/cmd/<key>.png. Run: python3 tools/gen_cmd_icons.py [--preview out.png]"""
 import os, sys
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2", "textures", "gui", "cmd")
-S = 4  # vẽ ở 128x128 rồi thu về 32x32 (mịn viền)
+S = 4  # drawn at 128x128 then reduced to 32x32 (smooth edges)
 N = 32 * S
 
 OUTLINE = (20, 12, 6, 255)
@@ -82,14 +82,14 @@ def icon_stop():
 
 
 def icon_plant():
-    """Cắm xe xuống đất: hai cọc gỗ nhọn đóng xuống nền, mũi tên chỉ xuống."""
+    """Plant the wagon: two sharp wooden stakes driven into the ground, arrow pointing down."""
     c = Cv()
-    c.rect(2, 22, 30, 29, (96, 70, 40, 255))                       # nền đất
+    c.rect(2, 22, 30, 29, (96, 70, 40, 255))                       # ground
     c.rect(2, 22, 30, 24, GREEN_D, outline=None)
     for x in (8, 18):
         c.poly([(x, 4), (x + 6, 4), (x + 6, 20), (x + 3, 27), (x, 20)], WOOD)
         c.poly([(x + 1, 5), (x + 3, 5), (x + 3, 20), (x + 1.5, 23), (x + 1, 20)], WOOD_D, outline=None)
-    c.poly([(26, 7), (30, 7), (30, 12), (32, 12), (28, 18), (24, 12), (26, 12)], GOLD)   # mũi tên xuống
+    c.poly([(26, 7), (30, 7), (30, 12), (32, 12), (28, 18), (24, 12), (26, 12)], GOLD)   # down arrow
     return c.done()
 
 
@@ -177,7 +177,7 @@ def icon_idle():
 
 
 def icon_civinfo():
-    """Cờ hiệu civ + cây nhỏ: nút mở bảng thông tin civ (bonus, tech tree)."""
+    """Civ banner + small tree: button opening the civ info panel (bonuses, tech tree)."""
     c = Cv()
     c.line((6, 3), (6, 30), OUTLINE, 4); c.line((6, 3), (6, 30), WOOD, 2.2)
     c.poly([(7, 4), (28, 4), (28, 18), (17.5, 25), (7, 18)], BLUE)
@@ -195,7 +195,7 @@ def icon_rally():
     return c.done()
 
 
-# --- chỉ số ---
+# --- stats ---
 def icon_hp():
     c = Cv()
     c.poly([(16, 28), (4, 15), (4, 9), (9, 5), (14, 6), (16, 9), (18, 6), (23, 5), (28, 9), (28, 15)], RED)
@@ -248,18 +248,18 @@ def icon_speed():
 
 
 def icon_lobby():
-    """Command block (v440): nút quay lại phòng chờ ở góc trên phải. Khối cam-nâu có viền, dấu > _ ở giữa."""
+    """Command block (v440): back to lobby button at the top right. Orange-brown block with border, > _ in the middle."""
     c = Cv()
     ORANGE = (214, 128, 52, 255); ORANGE_D = (150, 82, 28, 255); ORANGE_L = (240, 170, 90, 255)
     c.rect(4, 4, 28, 28, ORANGE_D)
     c.rect(6, 6, 26, 26, ORANGE, outline=None)
-    c.rect(6, 6, 26, 8, ORANGE_L, outline=None)           # cạnh sáng phía trên
-    c.rect(6, 24, 26, 26, ORANGE_D, outline=None)         # cạnh tối phía dưới
-    for x, y in ((8, 8), (22, 8), (8, 22), (22, 22)):      # đinh ở bốn góc
+    c.rect(6, 6, 26, 8, ORANGE_L, outline=None)           # light top edge
+    c.rect(6, 24, 26, 26, ORANGE_D, outline=None)         # dark bottom edge
+    for x, y in ((8, 8), (22, 8), (8, 22), (22, 22)):      # studs at four corners
         c.rect(x, y, x + 2, y + 2, ORANGE_D, outline=None)
-    c.line((11, 11), (17, 16), WHITE, 3)                   # dấu >
+    c.line((11, 11), (17, 16), WHITE, 3)                   # > sign
     c.line((17, 16), (11, 21), WHITE, 3)
-    c.line((19, 22), (24, 22), WHITE, 3)                   # dấu _
+    c.line((19, 22), (24, 22), WHITE, 3)                   # _ sign
     return c.done()
 
 

@@ -3,7 +3,7 @@ package com.aoe2mod.civ;
 import java.util.List;
 import java.util.Set;
 
-/** Nền văn minh. FILE SINH TỰ ĐỘNG từ tools/aoe2_civs.py bằng tools/gen_civs.py: đừng sửa tay. */
+/** Civilizations. FILE GENERATED from tools/aoe2_civs.py by tools/gen_civs.py: don't edit by hand. */
 public enum Civ {
     HUMAN("human", 0x2F56A6,
             List.of(),
@@ -26,24 +26,24 @@ public enum Civ {
             Set.of(),
             Set.of("spider_webs", "drowned", "zoglin", "silverfish", "mass_burial", "slime_conversion", "husks", "strays", "lingering_potions", "healing_potions", "water_potions", "university", "watch_tower", "witch_hut", "crypt", "swamp_nest", "rite_of_the_swarm", "rite_of_the_blight", "rotwood_axes", "bone_housing", "skeleton_archer", "stray", "stray_goat", "bonecrack_crawler", "flittermass_swarm", "zombie", "husk", "zombie_brute", "phantom", "bat", "witch", "slime", "slime_small", "spider", "spider_jockeys", "cave_spider", "creeper", "corpse_wagon", "plague_cloud", "bridge", "town_center", "house", "lumber_camp", "barracks", "blacksmith", "keep", "serrated_bones", "bone_plating", "bone_arrowheads", "siege_workshop", "villager"),
             false),
-    // v616: phe Nether (Piglin) đang làm dở: công trình trung tâm là Nether Portal (dùng khung Town Center), chưa có đơn vị riêng. Sửa tay (generator tools/gen_civs.py đã lỗi thời).
+    // v616: the Nether (Piglin) faction is unfinished: its central building is the Nether Portal (uses the Town Center frame), no own units yet. Hand edited (the generator tools/gen_civs.py is outdated).
     NETHER("nether", 0xB03A2E,
             List.of(),
             List.of(),
             List.of(),
             Set.of(),
-            Set.of("baby_hoglin", "witherborn", "bastion", "wither_shrine", "basalt_springs", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall", "llama", "strider", "marauder", "bridge", "portal", "central_portal", "hoglin_stable", "flame_spire", "nether_house", "portal_blue", "portal_basic", "hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing", "portal_military", "fortress", "dark_tower", "piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "gilded_tusker", "lava_tank", "magma_cube", "villager"),      // v670: bỏ "house", "lumber_camp" sót từ v616 (Nether xây được House / Lumber Camp của người)
+            Set.of("baby_hoglin", "witherborn", "bastion", "wither_shrine", "basalt_springs", "portal_capacity", "brute_shields", "cleaving_flails", "greedy_tridents", "cube_magma", "bloodlust", "soul_fireballs", "fire_resistance", "wither_clouds", "blaze_firewall", "llama", "strider", "marauder", "bridge", "portal", "central_portal", "hoglin_stable", "flame_spire", "nether_house", "portal_blue", "portal_basic", "hellfire_age", "infernal_age", "charred_axes", "gilded_picks", "hoglin_cavalry", "fungus_feed", "ghast_summoning", "wither_rites", "nether_housing", "portal_military", "fortress", "dark_tower", "piglin_grunt", "piglin_headhunter", "piglin_marksman", "piglin_brute", "hoglin", "wither_skeleton", "blaze", "ghast", "gilded_tusker", "lava_tank", "magma_cube", "villager"),      // v670: removed "house", "lumber_camp" left over from v616 (Nether could build human Houses / Lumber Camps)
             false);
 
-    /** Bonus lên người chơi: thuộc tính (max_health, armor, movement_speed), lượng, mult=true là cộng theo tỉ lệ. */
+    /** Player bonuses: attribute (max_health, armor, movement_speed), amount, mult=true adds proportionally. */
     public record PlayerBonus(String attribute, double amount, boolean multiplier) {}
 
-    /** Bonus lên lính có ít nhất một tag trùng. hp/dmg/speed là phân số; armor, range cộng thẳng; rate = bắn nhanh hơn. */
+    /** Bonus for soldiers with at least one matching tag. hp/dmg/speed are fractions; armor, range added flat; rate = fires faster. */
     public record UnitBonus(Set<String> tags, double hp, double dmg, double speed, double armor, double range, double rate) {
         public boolean matches(Set<String> unitTags) {
             boolean any = false;
             for (String t : tags) {
-                if (t.startsWith("!")) { if (unitTags.contains(t.substring(1))) return false; }      // "!pike": loại đơn vị có tag này
+                if (t.startsWith("!")) { if (unitTags.contains(t.substring(1))) return false; }      // "!pike": excludes units with this tag
                 else if (unitTags.contains(t)) any = true;
             }
             return any;
@@ -57,11 +57,11 @@ public enum Civ {
     public final List<PlayerBonus> player;
     public final List<UnitBonus> units;
     public final List<KitItem> kit;
-    /** Đơn vị / công nghệ không có trong cây công nghệ của civ. */
+    /** Units / techs not in the civ's tech tree. */
     public final Set<String> lacks;
-    /** Danh sách trắng (The Horde): nếu khác null, civ CHỈ có đúng những id này. */
+    /** Whitelist (The Horde): if not null, the civ has ONLY these ids. */
     public final Set<String> only;
-    /** false = phe đang làm dở: chưa được chọn ngẫu nhiên vào trận (vẫn chọn tay được để thử). */
+    /** false = unfinished faction: not picked at random for a match (can still be chosen by hand to try). */
     public final boolean playable;
 
     Civ(String id, int color, List<PlayerBonus> player, List<UnitBonus> units, List<KitItem> kit, Set<String> lacks, Set<String> only, boolean playable) {
@@ -75,7 +75,7 @@ public enum Civ {
         this.playable = playable;
     }
 
-    /** Chọn ngẫu nhiên một civ đã chơi được (bỏ civ làm dở). */
+    /** Pick a random playable civ (excluding unfinished ones). */
     public static Civ random(java.util.Random r) {
         int n = 0;
         for (Civ c : values()) if (c.playable) n++;
@@ -84,7 +84,7 @@ public enum Civ {
         return values()[0];
     }
 
-    /** Civ này có đơn vị / công nghệ `id` trong cây công nghệ không. */
+    /** Whether this civ has unit / tech `id` in its tech tree. */
     public boolean has(String id) { return !lacks.contains(id) && (only == null || only.contains(id)); }
 
     public static Civ byId(String id) {

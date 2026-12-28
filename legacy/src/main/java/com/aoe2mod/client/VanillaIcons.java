@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Biểu tượng công nghệ / vũ khí của Human và Nomad lấy từ vật phẩm vanilla, vẽ lúc chạy (không chép texture của Mojang). */
+/** Human and Nomad tech / weapon icons come from vanilla items drawn at runtime (no Mojang textures copied). */
 public final class VanillaIcons {
     private VanillaIcons() {}
 
@@ -22,7 +22,7 @@ public final class VanillaIcons {
         TECH.put("spider_jockeys", Items.SPIDER_EYE);  TECH.put("ravager_cavalry", Items.SADDLE);
         TECH.put("plague_cloud", Items.DRAGON_BREATH);     // v850: not used by any other tech
         TECH.put("lingering_potions", Items.LINGERING_POTION); TECH.put("healing_potions", Items.SPLASH_POTION); TECH.put("water_potions", Items.WATER_BUCKET); TECH.put("husks", Items.SAND);  TECH.put("strays", Items.SNOWBALL); TECH.put("drowned", Items.TRIDENT); TECH.put("silverfish", Items.INFESTED_STONE); TECH.put("spider_webs", Items.COBWEB);
-        // v600: Horde dùng vật phẩm vanilla thay icon GPT
+        // v600: the Horde uses vanilla items instead of GPT icons
         TECH.put("rotwood_axes", Items.STONE_AXE);  TECH.put("bone_housing", Items.BONE_MEAL);  TECH.put("fortified_wall", Items.STONE_BRICK_WALL);
         TECH.put("charred_axes", Items.GOLDEN_AXE);  TECH.put("gilded_picks", Items.GOLDEN_PICKAXE);  TECH.put("hoglin_cavalry", Items.SADDLE);  TECH.put("ghast_summoning", Items.GHAST_TEAR);  TECH.put("wither_rites", Items.WITHER_SKELETON_SKULL);  TECH.put("nether_housing", Items.NETHER_BRICKS);  TECH.put("blades", Items.IRON_SWORD);
         TECH.put("sharpened_axes", Items.IRON_AXE);
@@ -86,7 +86,7 @@ public final class VanillaIcons {
         TECH.put("outpost_2", Items.COBBLESTONE_WALL);
         TECH.put("outpost_3", Items.STONE_BRICK_WALL);
 
-        // Vũ khí (id dùng cho đơn vị Human / Nomad)
+        // Weapons (ids used by Human / Nomad units)
         WEAPON.put("axe", Items.IRON_AXE);
         WEAPON.put("crossbow", Items.CROSSBOW);
         WEAPON.put("raider_spear", Items.TRIDENT);
@@ -96,13 +96,13 @@ public final class VanillaIcons {
         WEAPON.put("catapult_stone", Items.COBBLESTONE);
     }
 
-    // ---- Công trình: một vật phẩm vanilla đại diện
+    // ---- Buildings: one representative vanilla item
     private static final Map<String, Item> BUILDING = new HashMap<>();
-    // ---- Đơn vị Human: một vật phẩm (vũ khí / giáp ngựa); mod item (musket, rocket) dùng aoe2:<tên>
+    // ---- Human units: one item (weapon / horse armour); mod items (musket, rocket) use aoe2:<name>
     private static final Map<String, Item> HUMAN_UNIT = new HashMap<>();
-    // ---- Đơn vị Nomad: trứng của mob Illager làm nền + huy hiệu nhỏ ở góc dưới phải để phân biệt biến thể
+    // ---- Nomad units: an Illager mob egg as background + a small badge bottom right to tell variants apart
     private record Badge(Item base, Item badge) {}
-    /** Mặt trước của mob vanilla: loại, độ cao tâm đầu (block, tính từ chân), bề rộng đầu (block). */
+    /** Front face of vanilla mobs: type, head centre height (blocks from feet), head width (blocks). */
     private record Head(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> type, float y, float w) {}
     private static final Map<Item, Head> HEADS = new HashMap<>();
     private static final Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.LivingEntity> MOBS = new HashMap<>();
@@ -138,7 +138,7 @@ public final class VanillaIcons {
         HEADS.put(Items.EVOKER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.EVOKER, 1.62F, 0.62F));
         HEADS.put(Items.RAVAGER_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.RAVAGER, 1.95F, 1.1F));
         HEADS.put(Items.HORSE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HORSE, 1.45F, 0.9F));
-        // v623: Nether: mặt Piglin Brute làm biểu tượng phe; đơn vị = mặt mob + huy hiệu vũ khí
+        // v623: Nether: Piglin Brute face as faction icon; units = mob face + weapon badge
         HEADS.put(Items.PIGLIN_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.PIGLIN, 1.62F, 0.62F));
         HEADS.put(Items.PIGLIN_BRUTE_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.PIGLIN_BRUTE, 1.62F, 0.62F));
         HEADS.put(Items.HOGLIN_SPAWN_EGG, new Head(net.minecraft.world.entity.EntityType.HOGLIN, 1.1F, 0.9F));
@@ -183,14 +183,14 @@ public final class VanillaIcons {
         pose.popPose();
     }
 
-    /** Vẽ mặt trước của mob (render thật bằng model vanilla, cắt phần đầu); false nếu chưa có thế giới client. */
+    /** Draw the mob's front (real render with the vanilla model, cropped to the head); false if no client world yet. */
     private static boolean drawHead(GuiGraphics g, Head h, int x, int y, int size) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null) return false;
         if (mobLevel != mc.level) { MOBS.clear(); mobLevel = mc.level; }
         net.minecraft.world.entity.LivingEntity e = MOBS.computeIfAbsent(h.type(), t -> (net.minecraft.world.entity.LivingEntity) t.create(mc.level));
         if (e == null) return false;
-        float scale = size / h.w();                                    // px mỗi block: đầu rộng h.w block lấp đầy ô
+        float scale = size / h.w();                                    // px per block: a head h.w blocks wide fills the cell
         int cx = x + size / 2, feet = Math.round(y + size / 2.0F + h.y() * scale);
         g.enableScissor(x, y, x + size, y + size);
         net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feet, Math.round(scale), 0.0F, 0.0F, e);
@@ -203,7 +203,7 @@ public final class VanillaIcons {
         return it == null || it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it);
     }
 
-    /** Vẽ icon công trình bằng vật phẩm vanilla; false nếu chưa có ánh xạ. */
+    /** Draw a building icon with a vanilla item; false if not mapped. */
     public static boolean drawBuilding(GuiGraphics g, String buildingId, int x, int y, int size) {
         Item it = BUILDING.get(buildingId);
         if (it == null) return false;
@@ -211,8 +211,8 @@ public final class VanillaIcons {
         return true;
     }
 
-    /** Vẽ icon đơn vị Human / Nomad (theo civ đang chơi); false nếu chưa có ánh xạ. */
-    /** Icon đầu 32x32 do GPT vẽ (textures/gui/unit_head/<art>_head.png): id đơn vị tạm theo civ -> tên bản vẽ mới. */
+    /** Draw a Human / Nomad unit icon (by the current civ); false if not mapped. */
+    /** GPT-drawn 32x32 head icon (textures/gui/unit_head/<art>_head.png): temporary unit id by civ -> new art name. */
     private static final Map<String, String> HUMAN_HEAD = new HashMap<>();
     private static final Map<String, String> NOMAD_HEAD = new HashMap<>();
     private static final Map<String, String> HORDE_HEAD = new HashMap<>();
@@ -227,7 +227,7 @@ public final class VanillaIcons {
         HUMAN_HEAD.put("bombard_cannon", "cannon");  HUMAN_HEAD.put("iron_golem", "iron_golem");
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) NOMAD_HEAD.put(u, "axeman");
         NOMAD_HEAD.put("evoker", "evoker");
-        HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (ảnh đầu GPT)
+        HORDE_HEAD.put("villager", "zombie_worker");  HORDE_HEAD.put("witch", "witch");  HORDE_HEAD.put("husk", "husk");  HORDE_HEAD.put("zombie", "zombie");      // The Horde (GPT head images)
         HORDE_HEAD.put("skeleton_archer", "skeleton_archer");  HORDE_HEAD.put("zombie_brute", "zombie_brute");
         for (String m : new String[]{"slime", "spider", "cave_spider", "creeper"}) HORDE_HEAD.put(m, m);
         HORDE_HEAD.put("slime_small", "slime");
@@ -245,8 +245,8 @@ public final class VanillaIcons {
         return true;
     }
 
-    // ---- v546: icon đơn vị = mặt trước của đầu, cắt thẳng từ chính skin của đơn vị theo UV khung vanilla (như đầu người chơi trong tab),
-    //      cộng huy hiệu vật phẩm vanilla ở góc để phân biệt các lính cùng khung. Không còn dùng ảnh đầu GPT.
+    // ---- v546: unit icon = front of the head, cut straight from the unit's own skin by the vanilla frame UV (like player heads in the tab list),
+    //      plus a vanilla item badge in the corner to tell units with the same frame apart. GPT head images no longer used.
     private enum Kind { VILLAGER, HUMANOID, GOLEM, CUBE, STRIDER, SPIDER, SLIME, RAVAGER, PIGLIN, GHAST, HOGLIN, MAGMA, WOLF, LLAMA, CAMEL }
     private record Face(ResourceLocation tex, Kind kind, int tw, int th, Item badge) {}
     private static final Map<String, Face> FACE_HUMAN = new HashMap<>(), FACE_NOMAD = new HashMap<>(), FACE_HORDE = new HashMap<>(), FACE_NETHER = new HashMap<>();
@@ -262,7 +262,7 @@ public final class VanillaIcons {
     }
 
     static {
-        // v629: Nether: mặt cắt thẳng từ skin vanilla (như mobheads của RoN, nhưng không đóng gói ảnh nào)
+        // v629: Nether: faces cut straight from vanilla skins (like RoN's mobheads, but no images shipped)
         Face piglin = vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, null);
         FACE_NETHER.put("villager", vanilla("piglin/zombified_piglin", Kind.PIGLIN, 64, 64, Items.IRON_PICKAXE));
         FACE_NETHER.put("piglin_grunt", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.GOLDEN_SWORD));
@@ -279,7 +279,7 @@ public final class VanillaIcons {
         FACE_NETHER.put("magma_cube", vanilla("slime/magmacube", Kind.MAGMA, 64, 32, Items.MAGMA_BLOCK));   // v635
         FACE_NETHER.put("gilded_tusker", vanilla("piglin/piglin", Kind.PIGLIN, 64, 64, Items.CROSSBOW));   // v797 placeholder
         FACE_NETHER.put("ghast", vanilla("ghast/ghast", Kind.GHAST, 64, 32, Items.FIRE_CHARGE));
-        // v640: cả ba phe còn lại cũng cắt mặt thẳng từ skin vanilla (như Nether), phân biệt lính bằng huy hiệu vật phẩm
+        // v640: the other three factions also cut faces from vanilla skins (like Nether), units told apart by item badges
         FACE_HUMAN.put("villager", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
         for (String u : new String[]{"swordman", "militia", "man_at_arms", "long_swordsman"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_SWORD));
         FACE_HUMAN.put("ashigaru", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
@@ -288,12 +288,12 @@ public final class VanillaIcons {
         for (String u : new String[]{"knight", "cavalier", "paladin"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.IRON_HORSE_ARMOR));
         FACE_HUMAN.put("wizard", vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.BLAZE_ROD));   // v795
         for (String u : new String[]{"field_medic", "monk"}) FACE_HUMAN.put(u, vanilla("villager/villager", Kind.VILLAGER, 64, 64, Items.GOLDEN_APPLE));
-        FACE_HUMAN.put("llama", vanilla("llama/creamy", Kind.LLAMA, 128, 64, Items.LEAD));          // v679: mặt Llama (mắt + mõm + tai)
+        FACE_HUMAN.put("llama", vanilla("llama/creamy", Kind.LLAMA, 128, 64, Items.LEAD));          // v679: Llama face (eyes + muzzle + ears)
         FACE_HUMAN.put("wolf", vanilla("wolf/wolf", Kind.WOLF, 64, 32, null));       // v664
         FACE_HUMAN.put("iron_golem", vanilla("iron_golem/iron_golem", Kind.GOLEM, 128, 128, null));
         FACE_NOMAD.put("villager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.IRON_SHOVEL));
         for (String u : new String[]{"axeman", "militia", "man_at_arms"}) FACE_NOMAD.put(u, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.IRON_AXE));
-        FACE_NOMAD.put("camel_rider", vanilla("camel/camel", Kind.CAMEL, 128, 128, Items.IRON_AXE));   // v679: mặt Camel
+        FACE_NOMAD.put("camel_rider", vanilla("camel/camel", Kind.CAMEL, 128, 128, Items.IRON_AXE));   // v679: Camel face
         FACE_NOMAD.put("nordic_troops", art("nordic_troops", Kind.VILLAGER, Items.SHIELD));   // v907
         FACE_NOMAD.put("raider", vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, Items.TORCH));
         FACE_NOMAD.put("pillager", vanilla("illager/pillager", Kind.VILLAGER, 64, 64, Items.CROSSBOW));
@@ -321,7 +321,7 @@ public final class VanillaIcons {
         FACE_HORDE.put("slime_small", vanilla("slime/slime", Kind.SLIME, 64, 32, Items.SLIME_BALL));
     }
 
-    /** Máy công thành không có mặt: vật phẩm vanilla. */
+    /** Siege engines have no face: vanilla items. */
     private static final Map<String, Item> SIEGE_ITEM = Map.of("bombard_cannon", Items.TNT, "corpse_wagon", Items.ZOMBIE_HEAD,
             "mounted_catapult", Items.DISPENSER, "lava_tank", Items.LAVA_BUCKET, "wolf", Items.BONE);
 
@@ -329,7 +329,7 @@ public final class VanillaIcons {
         g.blit(t, dx, dy, dw, dh, (float) u, (float) v, uw, vh, tw, th);
     }
 
-    /** Vẽ mặt trong lưới 10x10 (đơn vị = size / 10 px). */
+    /** Draw the face on a 10x10 grid (unit = size / 10 px). */
     private static void drawFace(GuiGraphics g, Face f, int x, int y, int size) {
         var pose = g.pose();
         pose.pushPose();
@@ -340,29 +340,29 @@ public final class VanillaIcons {
         ResourceLocation t = f.tex();
         int tw = f.tw(), th = f.th();
         switch (f.kind()) {
-            case VILLAGER, GOLEM -> {                        // đầu 8x10 + mũi 2x4 (Villager / Illager / Witch / Iron Golem)
+            case VILLAGER, GOLEM -> {                        // 8x10 head + 2x4 nose (Villager / Illager / Witch / Iron Golem)
                 part(g, t, 1, 0, 8, 10, 8, 8, 8, 10, tw, th);
-                if (f.kind() == Kind.VILLAGER) part(g, t, 1, 0, 8, 10, 40, 8, 8, 10, tw, th);     // lớp mũ / tóc
+                if (f.kind() == Kind.VILLAGER) part(g, t, 1, 0, 8, 10, 40, 8, 8, 10, tw, th);     // hat / hair layer
                 part(g, t, 4, 7, 2, 3, 26, 2, 2, 3, tw, th);
             }
-            case HUMANOID -> {                               // Zombie / Husk / Skeleton: mặt 8x8 + lớp mũ
+            case HUMANOID -> {                               // Zombie / Husk / Skeleton: 8x8 face + hat layer
                 part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
                 part(g, t, 1, 1, 8, 8, 40, 8, 8, 8, tw, th);
             }
             case CUBE -> part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);                      // Creeper
             case STRIDER -> part(g, t, 1, 2, 8, 7, 16, 16, 16, 14, tw, th);              // v839: Strider body front (texOffs 0,0, box 16x14x16): the CUBE crop at (8,8) was empty, so the face vanished
-            case SPIDER -> {                                 // đầu nhện + mắt đỏ vanilla
+            case SPIDER -> {                                 // spider head + vanilla red eyes
                 part(g, t, 1, 1, 8, 8, 40, 12, 8, 8, tw, th);
                 part(g, SPIDER_EYES, 1, 1, 8, 8, 40, 12, 8, 8, 64, 32);
             }
-            case SLIME -> {                                  // lõi + mắt + miệng, phủ lớp vỏ ngoài
+            case SLIME -> {                                  // core + eyes + mouth, under the outer shell
                 part(g, t, 2, 2, 6, 6, 6, 22, 6, 6, tw, th);
                 part(g, t, 2, 3, 2, 2, 34, 2, 2, 2, tw, th);
                 part(g, t, 6, 3, 2, 2, 34, 6, 2, 2, tw, th);
                 part(g, t, 5, 6, 1, 1, 33, 9, 1, 1, tw, th);
                 part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
             }
-            case MAGMA -> {                                  // v635: Magma Cube không có ô mặt sẵn: nền đỏ sẫm của thân + 2 mắt ghép từ điểm ảnh của chính texture (cam trên, vàng dưới)
+            case MAGMA -> {                                  // v635: Magma Cube has no ready face tile: the body's dark red background + 2 eyes assembled from the texture's own pixels (orange above, yellow below)
                 part(g, t, 1, 1, 8, 8, 8, 8, 8, 8, tw, th);
                 part(g, t, 2, 3, 2, 1, 33, 18, 2, 1, tw, th);
                 part(g, t, 6, 3, 2, 1, 37, 18, 2, 1, tw, th);
@@ -372,24 +372,24 @@ public final class VanillaIcons {
                 part(g, t, 7, 4, 1, 1, 38, 27, 1, 1, tw, th);
             }
             case RAVAGER -> part(g, t, 1, 0, 8, 10, 16, 16, 16, 20, tw, th);
-            case PIGLIN -> {                                 // đầu Piglin 10x8 + mũi 4x4 (Piglin / Brute / Zombified Piglin)
+            case PIGLIN -> {                                 // 10x8 Piglin head + 4x4 nose (Piglin / Brute / Zombified Piglin)
                 part(g, t, 0, 1, 10, 8, 8, 8, 10, 8, tw, th);
                 part(g, t, 3, 5, 4, 4, 32, 2, 4, 4, tw, th);
             }
             case GHAST -> part(g, t, 0, 0, 10, 10, 16, 16, 16, 16, tw, th);
-            case HOGLIN -> {                                 // v664: mặt trên của đầu Hoglin (mắt + mõm, như mobheads RoN) thay vì mặt trước mõm (chỉ là dải lỗ mũi)
+            case HOGLIN -> {                                 // v664: top of the Hoglin head (eyes + muzzle, like RoN mobheads) instead of the muzzle front (only a nostril strip)
                 part(g, t, 1, 0, 8, 10, 80, 1, 14, 19, tw, th);
-                part(g, t, 0, 5, 1, 3, 2, 14, 2, 4, tw, th);                          // hai răng nanh
+                part(g, t, 0, 5, 1, 3, 2, 14, 2, 4, tw, th);                          // two tusks
                 part(g, t, 9, 5, 1, 3, 12, 14, 2, 4, tw, th);
             }
-            case LLAMA -> {                                  // v679: Llama: hai tai + mặt có mắt (hộp cổ 8x18) + mõm 4x4 phía dưới
+            case LLAMA -> {                                  // v679: Llama: two ears + face with eyes (8x18 neck box) + 4x4 muzzle below
                 part(g, t, 1, 0, 2, 3, 19, 2, 3, 3, tw, th);
                 part(g, t, 7, 0, 2, 3, 19, 2, 3, 3, tw, th);
                 part(g, t, 1, 2, 8, 8, 6, 20, 8, 8, tw, th);
                 part(g, t, 3, 6, 4, 4, 9, 9, 4, 4, tw, th);
             }
-            case CAMEL -> part(g, t, 0, 1, 10, 8, 25, 7, 13, 10, tw, th);   // v679: mặt Camel: mặt trước đầu + một phần hai bên (có mắt)
-            case WOLF -> {                                   // v664: mặt sói vanilla: đầu 6x6 + tai + mõm
+            case CAMEL -> part(g, t, 0, 1, 10, 8, 25, 7, 13, 10, tw, th);   // v679: Camel face: head front + part of both sides (with eyes)
+            case WOLF -> {                                   // v664: vanilla wolf face: 6x6 head + ears + muzzle
                 part(g, t, 1, 2, 8, 8, 4, 4, 6, 6, tw, th);
                 part(g, t, 1, 0, 2, 2, 17, 15, 2, 2, tw, th);
                 part(g, t, 7, 0, 2, 2, 17, 15, 2, 2, tw, th);
@@ -399,7 +399,7 @@ public final class VanillaIcons {
         pose.popPose();
         if (f.badge() != null) {
             float bs = size * 0.5F;
-            ItemStack badge = f == FACE_HUMAN.get("ashigaru") ? mod("ashigaru_musket") : ItemStack.EMPTY;     // v900: Musketeer mang súng của Musket Mod (trước đây là nỏ)
+            ItemStack badge = f == FACE_HUMAN.get("ashigaru") ? mod("ashigaru_musket") : ItemStack.EMPTY;     // v900: the Musketeer carries Musket Mod's gun (formerly a crossbow)
             item(g, badge.isEmpty() ? new ItemStack(f.badge()) : badge, x + size - bs, y + size - bs, bs, 100.0F);
         }
     }
@@ -414,7 +414,7 @@ public final class VanillaIcons {
         return null;
     }
 
-    // v594: icon đơn vị = chân dung render từ chính renderer (textures/gui/portrait/<id>.png, 64x64, đã bỏ ô chọn xanh).
+    // v594: unit icon = portrait rendered by the renderer (textures/gui/portrait/<id>.png, 64x64, green selection cell removed).
     private static final java.util.Set<String> PORTRAITS = java.util.Set.of("ashigaru", "axeman", "battering_ram", "bombard_cannon",
             "cave_spider", "corpse_wagon", "creeper", "pillager", "field_medic", "husk", "zombie", "iron_golem", "knight", "mounted_catapult",
             "mounted_crossbowman", "raider", "skeleton_archer", "slime", "slime_small", "spider", "evoker", "swordman", "villager",
@@ -422,12 +422,12 @@ public final class VanillaIcons {
     private static final boolean USE_PORTRAITS = false;
     private static final Map<String, ResourceLocation> PORTRAIT_TEX = new HashMap<>();
 
-    /** Tên chân dung cho (civ, đơn vị); null nếu chưa có ảnh (dân Nomad/Horde, v.v. dùng icon mặt cũ). */
+    /** Portrait name for (civ, unit); null if no image yet (Nomad/Horde villagers etc. use the old face icon). */
     private static String portraitName(String unitId) {
-        if (!USE_PORTRAITS) return null;                                           // v640: mọi phe dùng mặt cắt từ skin vanilla như Nether
+        if (!USE_PORTRAITS) return null;                                           // v640: every faction uses faces cut from vanilla skins like Nether
         String civ = com.aoe2mod.tech.ClientTech.civ;
         boolean nomad = "nomad".equals(civ), horde = "horde".equals(civ);
-        if ("nether".equals(civ)) return null;                                      // v629: Nether không dùng chân dung Human
+        if ("nether".equals(civ)) return null;                                      // v629: Nether doesn't use Human portraits
         if (unitId.equals("villager")) return nomad || horde ? null : "villager";
         String n = switch (unitId) {
             case "militia", "man_at_arms", "long_swordsman" -> nomad ? "axeman" : "swordman";
@@ -441,10 +441,10 @@ public final class VanillaIcons {
         return PORTRAITS.contains(n) ? n : null;
     }
 
-    /** v623: biểu tượng phe: Illager = mặt Vindicator, Nether = mặt Piglin Brute (vẽ thật bằng model vanilla); phe khác vẽ PNG như cũ. */
+    /** v623: faction icon: Illager = Vindicator face, Nether = Piglin Brute face (really drawn with the vanilla model); other factions draw PNGs as before. */
     public static void drawCivIcon(GuiGraphics g, com.aoe2mod.civ.Civ civ, int x, int y, int size) {
-        if (civ != null && "nomad".equals(civ.id)) { drawFace(g, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, null), x, y, size); return; }       // v629: mặt Vindicator
-        if (civ != null && "nether".equals(civ.id)) { drawFace(g, vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, null), x, y, size); return; }   // mặt Piglin Brute
+        if (civ != null && "nomad".equals(civ.id)) { drawFace(g, vanilla("illager/vindicator", Kind.VILLAGER, 64, 64, null), x, y, size); return; }       // v629: Vindicator face
+        if (civ != null && "nether".equals(civ.id)) { drawFace(g, vanilla("piglin/piglin_brute", Kind.PIGLIN, 64, 64, null), x, y, size); return; }   // Piglin Brute face
         g.blit(new ResourceLocation(com.aoe2mod.Aoe2Mod.MODID, "textures/gui/civ/" + (civ == null ? "human" : civ.id) + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
     }
 
@@ -484,7 +484,7 @@ public final class VanillaIcons {
                 Head hd = HEADS.get(b.base());
                 if (hd == null || !drawHead(g, hd, x, y, size)) item(g, new ItemStack(b.base()), x, y, size, 0.0F);
                 float bs = size * 0.55F;
-                item(g, new ItemStack(b.badge()), x + size - bs, y + size - bs, bs, 100.0F);     // huy hiệu nổi lên trên
+                item(g, new ItemStack(b.badge()), x + size - bs, y + size - bs, bs, 100.0F);     // badge raised on top
                 return true;
             }
         }
@@ -495,7 +495,7 @@ public final class VanillaIcons {
         return true;
     }
 
-    /** Nomad: Guard Tower / Keep là Outpost 2 / Outpost 3 (cùng công nghệ mở tháp, đổi icon theo civ). */
+    /** Nomad: Guard Tower / Keep are Outpost 2 / Outpost 3 (same tower unlock tech, icon by civ). */
     public static Item tech(String techId) {
         if ("nomad".equals(com.aoe2mod.tech.ClientTech.civ)) {
             if (techId.equals("guard_tower")) return TECH.get("outpost_2");
@@ -505,7 +505,7 @@ public final class VanillaIcons {
     }
     public static Item weapon(String id) { return WEAPON.get(id); }
 
-    /** Biểu tượng dân số (HUD): bánh mì. */
+    /** Population icon (HUD): bread. */
     public static void drawPop(GuiGraphics g, int x, int y, int size) {
         var pose = g.pose();
         pose.pushPose();
@@ -515,7 +515,7 @@ public final class VanillaIcons {
         pose.popPose();
     }
 
-    /** Vẽ vật phẩm vanilla co về size x size; trả false nếu id không có ánh xạ. */
+    /** Draw a vanilla item scaled to size x size; false if the id has no mapping. */
     public static boolean drawTech(GuiGraphics g, String techId, int x, int y, int size) {
         Item it = tech(techId);
         if (it == null) return false;

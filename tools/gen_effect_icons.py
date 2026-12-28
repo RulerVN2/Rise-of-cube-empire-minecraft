@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Icon hiệu ứng (18x18) hiển thị trên HUD người chơi: textures/mob_effect/<id>.png. Hiện có: smoked (đám khói xám)."""
+"""Effect icon (18x18) on the player HUD: textures/mob_effect/<id>.png. Currently: smoked (grey smoke cloud)."""
 import os
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))

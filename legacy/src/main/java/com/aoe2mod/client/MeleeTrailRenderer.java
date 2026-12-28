@@ -19,15 +19,15 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * v404: vệt vung vũ khí kiểu Better Combat cho lính cận chiến (client, bật / tắt bằng ClientConfig.meleeTrails):
- * kiếm = cung quét ngang trước ngực (đổi chiều mỗi đòn), rìu / chùy = cung bổ dọc từ trên xuống, thương = vệt đâm thẳng.
- * Vệt đi theo đúng tiến độ đòn (attackAnim) của AoeUnitModel, mờ dần về đuôi.
+ * v404: Better Combat style weapon trails for melee soldiers (client, toggle with ClientConfig.meleeTrails):
+ * sword = horizontal arc in front of the chest (alternating each hit), axe / mace = vertical arc top down, spear = straight thrust streak.
+ * The trail follows AoeUnitModel's attack progress (attackAnim), fading toward the tail.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class MeleeTrailRenderer {
     private static final double RANGE = 96.0D;
     private static final int SEG = 10;
-    private static final Map<Entity, float[]> SWING = new WeakHashMap<>();     // {tiến độ khung trước, chiều vung}
+    private static final Map<Entity, float[]> SWING = new WeakHashMap<>();     // {previous frame progress, swing direction}
 
     private MeleeTrailRenderer() {}
 
@@ -39,7 +39,7 @@ public final class MeleeTrailRenderer {
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
-        if (MeleeFxRenderer.ENABLED || !com.aoe2mod.ClientConfig.MELEE_TRAILS.get()) return;      // v460: hiệu ứng sprite thay vệt cũ
+        if (MeleeFxRenderer.ENABLED || !com.aoe2mod.ClientConfig.MELEE_TRAILS.get()) return;      // v460: sprite effects replace the old trail
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         Vec3 cam = event.getCamera().getPosition();
@@ -61,8 +61,8 @@ public final class MeleeTrailRenderer {
             String kind = com.aoe2mod.combat.MeleeStyle.kind(u);
             if (kind.equals("other")) continue;
             float yaw = Mth.rotLerp(pt, u.yBodyRotO, u.yBodyRot) * Mth.DEG_TO_RAD;
-            float fx = -Mth.sin(yaw), fz = Mth.cos(yaw);            // hướng nhìn
-            float rx = -fz, rz = fx;                                // bên phải của lính
+            float fx = -Mth.sin(yaw), fz = Mth.cos(yaw);            // look direction
+            float rx = -fz, rz = fx;                                // soldier's right side
             float ox = (float) (x - cam.x), oy = (float) (y - cam.y + u.getBbHeight() * 0.68D), oz = (float) (z - cam.z);
             if (vc == null) vc = buffers.getBuffer(RenderType.debugQuads());
             float fade = t > 0.8F ? (1.0F - t) / 0.2F : 1.0F;
@@ -79,7 +79,7 @@ public final class MeleeTrailRenderer {
             } else if (kind.equals("heavy")) {
                 float k = t < 0.5F ? 0.0F : ease((t - 0.5F) / 0.5F);
                 if (k <= 0.0F) continue;
-                float head = Mth.lerp(k, -0.5F, 2.1F);                 // góc trong mặt phẳng dọc: 0 = thẳng lên, PI/2 = thẳng tới trước
+                float head = Mth.lerp(k, -0.5F, 2.1F);                 // angle in the vertical plane: 0 = straight up, PI/2 = straight ahead
                 float tail = Math.max(-0.5F, head - 1.2F);
                 float side = 0.28F;
                 for (int i = 0; i < SEG; i++) {
@@ -91,13 +91,13 @@ public final class MeleeTrailRenderer {
                     v(vc, m, bx + fx * Mth.sin(a1) * 1.6F, oy + Mth.cos(a1) * 1.6F, bz + fz * Mth.sin(a1) * 1.6F, al1);
                     v(vc, m, bx + fx * Mth.sin(a1) * 0.8F, oy + Mth.cos(a1) * 0.8F, bz + fz * Mth.sin(a1) * 0.8F, al1);
                 }
-            } else {                                                   // spear: vệt đâm thẳng
+            } else {                                                   // spear: straight thrust trail
                 float k = t < 0.4F ? 0.0F : ease((t - 0.4F) / 0.6F);
                 if (k <= 0.0F) continue;
                 float tip = 0.9F + 1.5F * k, back = Math.max(0.7F, tip - 1.1F);
                 float side = 0.25F, hw = 0.07F, al = 0.6F * fade;
                 float bx = ox + rx * side, bz = oz + rz * side, by = oy - 0.1F;
-                // hai dải mỏng vuông góc nhau (ngang + dọc) để nhìn từ góc nào cũng thấy
+                // two thin perpendicular strips (horizontal + vertical) visible from any angle
                 v(vc, m, bx + fx * back - rx * hw, by, bz + fz * back - rz * hw, 0.0F);
                 v(vc, m, bx + fx * back + rx * hw, by, bz + fz * back + rz * hw, 0.0F);
                 v(vc, m, bx + fx * tip + rx * hw, by, bz + fz * tip + rz * hw, al);
@@ -111,7 +111,7 @@ public final class MeleeTrailRenderer {
         if (vc != null) buffers.endBatch(RenderType.debugQuads());
     }
 
-    /** Một mảnh của cung ngang: góc a (0 = trước mặt, dương = lệch sang phải), bán kính r0..r1, hơi nghiêng theo góc. */
+    /** One piece of a horizontal arc: angle a (0 = ahead, positive = right), radius r0..r1, slightly tilted with angle. */
     private static void arcQuad(VertexConsumer vc, Matrix4f m, float ox, float oy, float oz, float fx, float fz, float rx, float rz,
                                 float a0, float a1, float r0, float r1, float al0, float al1) {
         float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);

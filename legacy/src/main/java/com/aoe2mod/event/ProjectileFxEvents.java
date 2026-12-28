@@ -25,8 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Vệt bay + hiệu ứng trúng đích của đạn do lính bắn (mũi tên, lao, rìu, đạn chì). Tất cả chỉ là hạt (particle), không đổi sát thương.
- * Vệt: server theo dõi các mũi tên đang bay và rải hạt mỗi vài tick (client không có entity riêng để vẽ vệt).
+ * Trail + impact effects of soldiers' projectiles (arrows, javelins, axes, lead shot). All particles only, no damage change.
+ * Trail: the server tracks arrows in flight and sprinkles particles every few ticks (the client has no own entity to draw trails).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class ProjectileFxEvents {
@@ -49,12 +49,12 @@ public class ProjectileFxEvents {
             boolean javelin = a instanceof ThrownJavelin;
             int kind = javelin ? ((ThrownJavelin) a).getKind() : -1;
             Vec3 p = a.position();
-            if (kind == 2) {                                              // đạn chì: vệt khói mảnh + tia lửa
+            if (kind == 2) {                                              // lead shot: thin smoke trail + sparks
                 sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);
                 if (a.tickCount % 2 == 0) sl.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-            } else if (javelin) {                                         // lao / rìu: luồng gió trắng
+            } else if (javelin) {                                         // javelin / axe: white gust
                 if (a.tickCount % 2 == 0) sl.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
-            } else if (a.tickCount % 2 == 0) {                            // mũi tên: vệt sáng mảnh
+            } else if (a.tickCount % 2 == 0) {                            // arrow: thin light streak
                 sl.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             }
             return false;
@@ -77,7 +77,7 @@ public class ProjectileFxEvents {
                 sl.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 3, 0.05D, 0.05D, 0.05D, 0.03D);
                 sl.playSound(null, p.x, p.y, p.z, SoundEvents.STONE_HIT, SoundSource.NEUTRAL, 0.7F, 1.4F);
             }
-        } else {                                                          // trúng người: tia máu / lửa nhỏ + chớp
+        } else {                                                          // hit a body: blood / small fire + flash
             sl.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, lead ? 10 : 6, 0.15D, 0.15D, 0.15D, 0.25D);
             if (lead) {
                 sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 5, 0.12D, 0.12D, 0.12D, 0.02D);

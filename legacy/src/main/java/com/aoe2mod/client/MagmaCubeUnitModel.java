@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 
-/** v623: khung Magma Cube vanilla (MagmaCubeModel vanilla đòi thực thể Slime): vẽ nguyên các khối đã nướng, không nén giãn. */
+/** v623: vanilla Magma Cube frame (vanilla MagmaCubeModel needs a Slime entity): draws the baked blocks whole, no squash/stretch. */
 public class MagmaCubeUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root;
 

@@ -20,8 +20,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Nhấp vào tài nguyên trong camera RTS thì hiện còn bao nhiêu (như RoN): cây (tổng gỗ của cả cây), bãi vàng / đá / bụi quả / bãi cá
- * (trữ lượng, hỏi server), thú săn (lượng Food khi hạ). Bảng nhỏ ở giữa phía trên, tự tắt sau vài giây hoặc khi nhấp chỗ khác.
+ * Clicking a resource in the RTS camera shows what is left (like RoN): tree (total wood of the whole tree), gold / stone / berry / fish deposit
+ * (reserve, asked from the server), game (Food when killed). Small panel top centre, closes after a few seconds or on a click elsewhere.
  */
 public final class ResourceInfo {
     private static final long LIFE_MS = 9000L;
@@ -35,8 +35,8 @@ public final class ResourceInfo {
     private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     /**
-     * v202: chọn tài nguyên dưới con trỏ bằng tia OUTLINE (bụi quả / bãi cá không có collision nên tia COLLIDER bỏ sót), đi xuyên lá, cỏ, nước;
-     * chạm đất thì tìm tài nguyên sát đó (bán kính 1). Trả về vị trí khối DepositBlock / gỗ, hoặc null.
+     * v202: pick the resource under the cursor with an OUTLINE ray (berry / fish deposits have no collision so a COLLIDER ray misses), passing leaves, grass, water;
+     * hitting the ground, look for a resource right there (radius 1). Returns the DepositBlock / wood position, or null.
      */
     public static BlockPos pick(Minecraft mc, Vec3 o, Vec3 end) {
         if (mc.level == null || mc.player == null) return null;
@@ -72,7 +72,7 @@ public final class ResourceInfo {
         until = System.currentTimeMillis() + LIFE_MS;
     }
 
-    /** Thú săn hoang dã: lượng Food khi hạ được. Trả về true nếu là thú săn. */
+    /** Wild game: Food when killed. Returns true if it is game. */
     public static boolean showGame(net.minecraft.world.entity.Entity e) {
         if (!(e instanceof WildGameEntity g)) return false;
         pendingPos = null;
@@ -80,7 +80,7 @@ public final class ResourceInfo {
         return true;
     }
 
-    /** Khối tài nguyên dưới con trỏ: cây, bãi tài nguyên. Trả về true nếu đã xử lý (là tài nguyên). */
+    /** Resource block under the cursor: tree, deposit. Returns true if handled (is a resource). */
     public static boolean showBlock(Minecraft mc, BlockPos pos) {
         if (mc.level == null) return false;
         BlockState st = mc.level.getBlockState(pos);
@@ -92,7 +92,7 @@ public final class ResourceInfo {
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.ResourceQuery(pos));
             return true;
         }
-        if (GatherRates.isForage(st)) {                                           // bãi quả (bí ngô / dưa hấu): tổng Food của cả bãi
+        if (GatherRates.isForage(st)) {                                           // berry patch (pumpkin / melon): total Food of the patch
             int n = countPatch(mc, pos, st.getBlock());
             pendingPos = null;
             show(st.getBlock().getName().getString(), "Wood: " + (n * 12) + "   (" + n + " blocks)", 0xFFE08A1E);
@@ -107,7 +107,7 @@ public final class ResourceInfo {
         return false;
     }
 
-    /** Số khối cùng loại nối liền nhau (kể cả chéo) quanh `start`, tối đa 400. */
+    /** Number of connected same-type blocks (diagonals too) around `start`, at most 400. */
     private static int countPatch(Minecraft mc, BlockPos start, net.minecraft.world.level.block.Block block) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
@@ -125,7 +125,7 @@ public final class ResourceInfo {
         return seen.size();
     }
 
-    /** Số khúc gỗ nối liền nhau quanh `start` (cả cây), tối đa 600. */
+    /** Number of connected logs around `start` (the whole tree), at most 600. */
     private static int countTree(Minecraft mc, BlockPos start) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
@@ -144,7 +144,7 @@ public final class ResourceInfo {
         return seen.size();
     }
 
-    /** Server trả lời trữ lượng. */
+    /** Server replies with the reserve. */
     public static void onDeposit(BlockPos pos, int amount, int max) {
         Minecraft mc = Minecraft.getInstance();
         if (pendingPos == null || !pendingPos.equals(pos) || mc.level == null) return;
@@ -158,7 +158,7 @@ public final class ResourceInfo {
         } : "";
         long keep = until;
         show(name, res + ": " + amount + " / " + max, 0xFFF0D060);
-        if (keep > 0L && keep > System.currentTimeMillis()) until = keep;      // cập nhật số không kéo dài thời gian hiển thị
+        if (keep > 0L && keep > System.currentTimeMillis()) until = keep;      // updating the number doesn't extend the display time
     }
 
     private static long lastRefresh;
@@ -166,7 +166,7 @@ public final class ResourceInfo {
     public static void draw(GuiGraphics g, Font font, int screenW) {
         if (System.currentTimeMillis() > until) return;
         long nowMs = System.currentTimeMillis();
-        if (pendingPos != null && nowMs - lastRefresh > 1000L) {             // v477: bảng trữ lượng tự cập nhật mỗi giây (trước đây đứng yên số lúc bấm)
+        if (pendingPos != null && nowMs - lastRefresh > 1000L) {             // v477: the reserve panel updates every second (before it froze at the click value)
             lastRefresh = nowMs;
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.ResourceQuery(pendingPos));
         }

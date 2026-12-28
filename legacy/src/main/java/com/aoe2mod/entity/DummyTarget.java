@@ -10,8 +10,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 
 /**
- * Dummy Target: bia tập để thử hiệu ứng lính / tháp / công thành khi test một mình. Tính là kẻ địch (Enemy) của mọi lính và công trình
- * của người chơi, đứng im, không đánh trả, không đẩy lùi, máu rất lớn và tự hồi đầy sau 5 giây không bị đánh. Tên hiện sát thương của đòn vừa trúng.
+ * Dummy Target: a practice target to test unit / tower / siege effects alone. Counts as an enemy (Enemy) of the player's soldiers and buildings,
+ * stands still, doesn't fight back, no knockback, huge health refilling after 5 s without hits. The name shows the last hit's damage.
  */
 public class DummyTarget extends Mob implements Enemy {
     private static final int RESET_TICKS = 100;
@@ -19,7 +19,7 @@ public class DummyTarget extends Mob implements Enemy {
 
     public DummyTarget(EntityType<? extends DummyTarget> type, Level level) {
         super(type, level);
-        this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
+        this.noCulling = true;   // not culled by view blocks (the RTS camera made units blink in and out)
         setPersistenceRequired();
         setCustomName(Component.translatable("entity.aoe2.dummy_target"));
         setCustomNameVisible(true);
@@ -45,7 +45,7 @@ public class DummyTarget extends Mob implements Enemy {
         float dealt = before - getHealth();
         sinceHit = 0;
         setCustomName(Component.literal(String.format("-%.1f", dealt)));
-        this.invulnerableTime = 0;                                            // mọi đòn đều tính, kể cả đòn dồn dập
+        this.invulnerableTime = 0;                                            // every hit counts, rapid ones too
     }
 
     @Override
@@ -53,7 +53,7 @@ public class DummyTarget extends Mob implements Enemy {
         super.aiStep();
         if (level().isClientSide) return;
         if (sinceHit < RESET_TICKS && ++sinceHit == RESET_TICKS) setHealth(getMaxHealth());
-        if (sinceHit >= RESET_TICKS && tickCount % 4 == 0) {                     // không có đòn nào trong 5 giây: hiện trạng thái (bom khói) hoặc tên mặc định
+        if (sinceHit >= RESET_TICKS && tickCount % 4 == 0) {                     // no hit for 5 s: show the state (smoke bomb) or default name
             var smoke = getEffect(com.aoe2mod.registry.ModEffects.SMOKED.get());
             setCustomName(smoke != null ? Component.translatable("entity.aoe2.dummy_target.smoked", String.format("%.1f", smoke.getDuration() / 20.0F))
                     : Component.translatable("entity.aoe2.dummy_target"));

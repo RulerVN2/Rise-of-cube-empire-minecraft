@@ -22,16 +22,16 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * v460: hiệu ứng đánh cận chiến bằng sprite (textures/fx/*.png, dải 8 khung 64x64, vẽ cộng sáng nên nền đen = trong suốt) kiểu Better Combat.
- * Đồng bộ theo attackAnim của lính (cùng nguồn với MeleeTrailRenderer, thay thế vệt cũ khi ENABLED):
- * kiếm = combo 3 nhát (chém ngang, chéo xuống, chéo lên), rìu / chùy / đao = bổ từ trên xuống + sóng chấn động đập đất, thương = đâm thẳng; kèm tia lửa trúng đòn.
- * Mặt phẳng hiệu ứng chứa trục của đòn và xoay về phía camera, nên nhìn từ trên cao (camera RTS) vẫn thấy rõ.
+ * v460: sprite melee effects (textures/fx/*.png, 8-frame 64x64 strip, drawn additively so black = transparent) in Better Combat style.
+ * Synced with the soldier's attackAnim (same source as MeleeTrailRenderer, replaces the old trail when ENABLED):
+ * sword = 3-hit combo (horizontal, down diagonal, up diagonal), axe / mace / blade = overhead chop + ground shockwave, spear = straight thrust; with hit sparks.
+ * The effect plane holds the attack axis and turns toward the camera, so it reads from high up (RTS camera).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class MeleeFxRenderer {
     public static boolean ENABLED = true;
     private static final double RANGE = 110.0D;
-    private static final Map<Entity, float[]> STATE = new WeakHashMap<>();     // {tiến độ khung trước, số đòn trong combo, tick của đòn trước}
+    private static final Map<Entity, float[]> STATE = new WeakHashMap<>();     // {previous frame progress, hits in the combo, tick of the previous hit}
     private static final ResourceLocation H = tex("slash_sword_h"), DOWN = tex("slash_sword_diag_down"), UP = tex("slash_sword_diag_up"),
             HEAVY = tex("slash_heavy_down"), GROUND = tex("impact_ground"), THRUST = tex("thrust_spear"), SPARK = tex("hit_sparks"), HEAVY_HIT = tex("hit_heavy");
 
@@ -55,7 +55,7 @@ public final class MeleeFxRenderer {
             if (!(e instanceof AoeUnitEntity u) || !u.isAlive() || u.getUnit().isRanged()) continue;
             float t = u.getAttackAnim(pt);
             float[] st = STATE.computeIfAbsent(u, k -> new float[]{0.0F, 0.0F, -999.0F});
-            if (t > 0.0F && st[0] <= 0.0F) {                                  // đòn mới
+            if (t > 0.0F && st[0] <= 0.0F) {                                  // new hit
                 st[1] = (now - st[2] > 40L) ? 0.0F : st[1] + 1.0F;
                 st[2] = now;
             }
@@ -68,8 +68,8 @@ public final class MeleeFxRenderer {
             String kind = com.aoe2mod.combat.MeleeStyle.kind(u);
             if (kind.equals("other")) continue;
             float yaw = Mth.rotLerp(pt, u.yBodyRotO, u.yBodyRot) * Mth.DEG_TO_RAD;
-            Vector3f f = new Vector3f(-Mth.sin(yaw), 0.0F, Mth.cos(yaw));    // hướng nhìn
-            Vector3f r = new Vector3f(-f.z, 0.0F, f.x);                        // bên phải của lính
+            Vector3f f = new Vector3f(-Mth.sin(yaw), 0.0F, Mth.cos(yaw));    // look direction
+            Vector3f r = new Vector3f(-f.z, 0.0F, f.x);                        // soldier's right side
             Vector3f c0 = new Vector3f((float) (x - cam.x), (float) (y - cam.y + u.getBbHeight() * 0.62D), (float) (z - cam.z));
             float scale = Mth.clamp(u.getBbHeight() / 1.95F, 0.8F, 1.6F);
             int combo = (int) st[1] % 3;
@@ -92,13 +92,13 @@ public final class MeleeFxRenderer {
 
     private static Vector3f add(Vector3f a, Vector3f d, float k) { return new Vector3f(a).add(d.x * k, d.y * k, d.z * k); }
 
-    /** Khung hình 0..7 theo tiến độ đòn trong khoảng [a, b]; -1 nếu ngoài khoảng. */
+    /** Frame 0..7 by attack progress within [a, b]; -1 outside. */
     private static int frame(float t, float a, float b) {
         if (t < a || t > b) return -1;
         return Mth.clamp((int) ((t - a) / (b - a) * 8.0F), 0, 7);
     }
 
-    /** Mặt phẳng chứa trục `axis` (ảnh chạy theo trục này) và xoay về phía camera; `fallback` chọn chiều "lên" khi nhìn thẳng từ trên xuống. */
+    /** Plane containing `axis` (the image runs along it) turned toward the camera; `fallback` picks "up" when looking straight down. */
     private static boolean quad(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f look, ResourceLocation tx, int fr, Vector3f c,
                                 Vector3f axis, Vector3f fallback, float size, float alpha, boolean sheetAxisIsRight) {
         if (fr < 0) return false;
@@ -107,7 +107,7 @@ public final class MeleeFxRenderer {
         n.sub(new Vector3f(a).mul(n.dot(a)));
         if (n.lengthSquared() < 1.0E-4F) n.set(0.0F, 1.0F, 0.0F);
         n.normalize();
-        Vector3f u = new Vector3f(n).cross(a);                                 // trục "lên" của ảnh, nằm trong mặt phẳng
+        Vector3f u = new Vector3f(n).cross(a);                                 // image "up" axis, within the plane
         if (Math.abs(u.y) > 0.25F) { if (u.y < 0.0F) u.negate(); }
         else if (u.dot(fallback) < 0.0F) u.negate();
         float h = size * 0.5F;

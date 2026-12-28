@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Trạng thái map Arabia của thế giới: đã khởi tạo chưa, và mỗi người chơi giữ ô xuất phát số mấy. */
+/** Arabia map state of the world: initialized or not, and which starting slot each player holds. */
 public class ArabiaMapData extends SavedData {
     private static final String NAME = "aoe2_arabia_map";
     public boolean initialized;
@@ -21,26 +21,26 @@ public class ArabiaMapData extends SavedData {
 
     public int slotOf(UUID id) { return slots.getOrDefault(id, -1); }
 
-    /** Phòng chờ (v122): gán đúng ô `slot` cho người chơi. */
+    /** Lobby (v122): assign slot `slot` to the player. */
     public void setSlot(UUID id, int slot) {
         slots.put(id, slot);
         next = Math.max(next, slot + 1);
         setDirty();
     }
 
-    /** Ô `slot` đã có người giữ chưa. */
+    /** Whether slot `slot` is taken. */
     public boolean slotTaken(int slot) { return slots.containsValue(slot); }
 
     public java.util.Set<UUID> players() { return java.util.Collections.unmodifiableSet(slots.keySet()); }
 
-    /** /aoe2 newgame: bỏ mọi ô đã cấp. */
+    /** /aoe2 newgame: free all slots. */
     public void clearSlots() {
         slots.clear();
         next = 0;
         setDirty();
     }
 
-    /** Cấp ô xuất phát kế tiếp (số thứ tự tăng dần; có thể vượt số ô nếu thừa người). */
+    /** Give the next starting slot (ascending; may exceed the slot count if too many players). */
     public int assign(UUID id) {
         int slot = next++;
         slots.put(id, slot);

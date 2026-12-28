@@ -7,7 +7,7 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Ẩn thanh kinh nghiệm của Minecraft (mod không dùng kinh nghiệm). */
+/** Hide Minecraft's experience bar (the mod doesn't use experience). */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class HudHide {
     private HudHide() {}
@@ -19,6 +19,6 @@ public final class HudHide {
         if (RtsCamera.active && (o == VanillaGuiOverlay.HOTBAR.type() || o == VanillaGuiOverlay.PLAYER_HEALTH.type() || o == VanillaGuiOverlay.FOOD_LEVEL.type()
                 || o == VanillaGuiOverlay.ARMOR_LEVEL.type() || o == VanillaGuiOverlay.AIR_LEVEL.type() || o == VanillaGuiOverlay.CROSSHAIR.type()
                 || o == VanillaGuiOverlay.ITEM_NAME.type() || o == VanillaGuiOverlay.MOUNT_HEALTH.type() || o == VanillaGuiOverlay.JUMP_BAR.type()
-                || o == VanillaGuiOverlay.VIGNETTE.type())) event.setCanceled(true);          // camera RTS: không hiện HUD sinh tồn
+                || o == VanillaGuiOverlay.VIGNETTE.type())) event.setCanceled(true);          // RTS camera: don't show the survival HUD
     }
 }

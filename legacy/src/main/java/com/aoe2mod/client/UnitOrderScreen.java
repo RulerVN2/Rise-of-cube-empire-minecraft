@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bảng lệnh cho lính (Shift + chuột phải, hoặc phím V khi nhìn vào lính): lệnh, thế trận, chọn cả nhóm, tự hủy. */
+/** Command panel for soldiers (Shift + right click, or V while looking at one): commands, stance, select the group, self destruct. */
 public class UnitOrderScreen extends Screen {
     private static final int W = 240, H = 214;
 
@@ -44,16 +44,16 @@ public class UnitOrderScreen extends Screen {
         stanceButtons.clear();
         int left = (width - W) / 2, top = (height - H) / 2;
         final boolean creeper = unitId.equals("creeper");
-        // chọn cả nhóm cùng loại quanh đây
+        // select all nearby of the same type
         groupButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             group = !group;
             confirmDisband = false;
             refresh();
         }).bounds(left + 10, top + 28, W - 20, 20).build());
-        // lệnh
+        // commands
         UnitCommand[] cmds = UnitCommand.values();
         int[] cx = {0, 1, 0, 1};
-        for (int i = 0; i < Math.min(cmds.length, 4); i++) {            // IDLE (mặc định RTS) không có nút trong bảng này
+        for (int i = 0; i < Math.min(cmds.length, 4); i++) {            // IDLE (RTS default) has no button in this panel
             final int index = i;
             Button b = Button.builder(Component.translatable("gui.aoe2.unit.cmd." + cmds[i].key), btn -> {
                 command = index;
@@ -64,7 +64,7 @@ public class UnitOrderScreen extends Screen {
             b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.aoe2.unit.cmd." + cmds[i].key + ".tip")));
             commandButtons.add(addRenderableWidget(b));
         }
-        // thế trận
+        // stance
         UnitStance[] st = UnitStance.values();
         for (int i = 0; i < st.length; i++) {
             final int index = i;
@@ -76,7 +76,7 @@ public class UnitOrderScreen extends Screen {
             b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.aoe2.unit.stance." + st[i].key + ".tip")));
             stanceButtons.add(addRenderableWidget(b));
         }
-        // tự hủy (bấm 2 lần)
+        // self destruct (click twice)
         disbandButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             if (!confirmDisband) {
                 confirmDisband = true;
@@ -86,7 +86,7 @@ public class UnitOrderScreen extends Screen {
                 onClose();
             }
         }).bounds(left + 10 + (creeper ? (W - 20) / 2 + 2 : 0), top + H - 54, creeper ? (W - 20) / 2 - 2 : W - 20, 20).build());
-        if (creeper) {                                                     // v658: Creeper tự châm ngòi nổ
+        if (creeper) {                                                     // v658: Creeper lights its own fuse
             Button det = Button.builder(Component.translatable("gui.aoe2.panel.detonate").withStyle(net.minecraft.ChatFormatting.RED), b -> {
                 send(ModNetwork.UnitOrder.DETONATE);
                 onClose();

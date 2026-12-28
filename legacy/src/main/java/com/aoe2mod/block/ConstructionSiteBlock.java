@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 
-/** Khối công trường: nằm ở ô giữa nền, dựng công trình từng lớp khi vùng nền đã trống. Phá khối này = hủy xây. */
+/** Construction site block: sits in the middle of the floor, builds the building layer by layer once the floor area is clear. Breaking this block = cancel. */
 public class ConstructionSiteBlock extends BaseEntityBlock {
     public ConstructionSiteBlock(Properties properties) {
         super(properties);

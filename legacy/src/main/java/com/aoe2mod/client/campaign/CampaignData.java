@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Một chiến dịch: thư mục .minecraft/aoe2_campaigns/&lt;id&gt;/ có campaign.json và các thế giới màn chơi (xuất từ Map Builder).
- * Chỉ dùng ở client (menu chính). Định dạng campaign.json xem docs/CAMPAIGN.md.
+ * A campaign: folder .minecraft/aoe2_campaigns/&lt;id&gt;/ with campaign.json and level worlds (exported from Map Builder).
+ * Client only (main menu). campaign.json format: see docs/CAMPAIGN.md.
  */
 public final class CampaignData {
     public static final String FILE = "campaign.json";
@@ -21,8 +21,8 @@ public final class CampaignData {
     public static final class Level {
         public String id = "", name = "", world = "", summary = "", briefing = "", portrait = "king", kind = "normal", preview = "";
         public final List<String> objectives = new ArrayList<>();
-        public final List<String> unlock = new ArrayList<>();      // rỗng = mở sau khi thắng màn ngay trước
-        public double x = 0.5D, y = 0.5D;                           // vị trí trên bản đồ (0..1)
+        public final List<String> unlock = new ArrayList<>();      // empty = unlocks after winning the previous level
+        public double x = 0.5D, y = 0.5D;                           // position on the map (0..1)
         public boolean hasUnlock;
     }
 
@@ -41,7 +41,7 @@ public final class CampaignData {
 
     public int indexOf(Level l) { return levels.indexOf(l); }
 
-    /** Đọc mọi chiến dịch hợp lệ trong thư mục aoe2_campaigns (theo thứ tự tên thư mục). */
+    /** Read every valid campaign in the aoe2_campaigns folder (by folder name order). */
     public static List<CampaignData> loadAll() {
         List<CampaignData> out = new ArrayList<>();
         Path root = root();

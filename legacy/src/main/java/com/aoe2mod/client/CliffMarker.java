@@ -19,8 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v742: đánh dấu MÉP VỰC trong camera RTS: chỗ mặt đất đổ xuống sâu từ 4 block trở lên (lính đi qua là rơi). Quét cột bề mặt quanh tiêu điểm camera
- * mỗi nửa giây, vẽ vạch đỏ mảnh dọc mép. Bỏ qua công trình (khung hitbox) và vật mảnh như thân cây (cột cao một ô, bốn bên đều thấp).
+ * v742: marks CLIFF EDGES in the RTS camera: where the ground drops 4+ blocks (walking soldiers would fall). Scans surface columns around the camera focus
+ * twice a second, drawing a thin red line along the edge. Ignores buildings (hitbox) and thin things like tree trunks (a single tall column, low on all four sides).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
 public final class CliffMarker {
@@ -30,8 +30,8 @@ public final class CliffMarker {
     public static boolean ENABLED = false;
 
     private static final int RADIUS = 48, MIN_DROP = 4, MAX_EDGES = 4000;
-    private static final float W = 0.14F;                       // bề rộng vạch
-    private static final List<int[]> EDGES = new ArrayList<>();   // {x, y, z, hướng 0..3}
+    private static final float W = 0.14F;                       // line width
+    private static final List<int[]> EDGES = new ArrayList<>();   // {x, y, z, direction 0..3}
     private static long lastScan = -1000L;
     private static final int[][] DIR = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
@@ -59,7 +59,7 @@ public final class CliffMarker {
                 for (int d = 0; d < 4; d++) {
                     int ny = hm[i + DIR[d][0]][j + DIR[d][1]];
                     if (ny == Integer.MIN_VALUE || y - ny < MIN_DROP) continue;
-                    int oy = hm[i - DIR[d][0]][j - DIR[d][1]];                 // phía sau mép phải là mặt phẳng, không phải cột nhọn (thân cây)
+                    int oy = hm[i - DIR[d][0]][j - DIR[d][1]];                 // behind the edge must be flat, not a sharp column (tree trunk)
                     if (oy == Integer.MIN_VALUE || Math.abs(oy - y) > 1) continue;
                     EDGES.add(new int[]{x, y, z, d});
                 }
@@ -81,7 +81,7 @@ public final class CliffMarker {
         VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
         for (int[] e : EDGES) {
             float x0 = (float) (e[0] - cam.x), x1 = x0 + 1.0F, z0 = (float) (e[2] - cam.z), z1 = z0 + 1.0F, y = (float) (e[1] + 0.05D - cam.y);
-            switch (e[3]) {                                              // vạch nằm sát mép phía thấp, trên mặt khối cao
+            switch (e[3]) {                                              // line sits close to the low side, on the high block face
                 case 0 -> { x0 = x1 - W; }
                 case 1 -> { x1 = x0 + W; }
                 case 2 -> { z0 = z1 - W; }

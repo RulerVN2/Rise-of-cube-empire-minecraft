@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 
-/** Đi tới công trình (hoặc xe ram) đã được lệnh rồi chui vào; hết hạn hoặc mục tiêu mất thì bỏ lệnh. Ưu tiên cao nhất (0) để thắng mọi hành vi khác. */
+/** Walk to the ordered building (or ram) and get in; drop the order on timeout or lost target. Top priority (0) to beat every other behaviour. */
 public class GarrisonGoal extends Goal {
     private final PathfinderMob mob;
     private final GarrisonAgent agent;
@@ -44,7 +44,7 @@ public class GarrisonGoal extends Goal {
         if (core != null) {
             OwnedBlockEntity be = BuildingHealth.at(sl, core);
             if (be == null) { clear(); return; }
-            if (BuildingExits.atEdge(core, be.getKind(), mob.position())) {          // tới mép công trình: chui vào
+            if (BuildingExits.atEdge(core, be.getKind(), mob.position())) {          // at the building edge: get in
                 Garrison.enter(sl, be, mob);
                 clear();
                 return;
@@ -57,7 +57,7 @@ public class GarrisonGoal extends Goal {
             return;
         }
         if (!(sl.getEntity(agent.garrisonRam()) instanceof AoeUnitEntity ram) || !ram.isAlive()) { clear(); return; }
-        if (mob.distanceTo(ram) <= (ram.isShip() ? 7.0F : 2.8F)) {                                           // tới sát xe ram: lên xe
+        if (mob.distanceTo(ram) <= (ram.isShip() ? 7.0F : 2.8F)) {                                           // beside the ram: board
             Garrison.board(sl, ram, mob);
             clear();
             return;

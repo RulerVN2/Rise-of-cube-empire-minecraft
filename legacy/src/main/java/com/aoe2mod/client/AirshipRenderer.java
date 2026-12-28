@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.AbstractIllager;
 
-/** Vẽ Airship (Illager, không quân) bằng AirshipModel, thêm lớp khí cầu nhuộm màu và một Pillager ngồi trên thuyền. */
+/** Draws the Airship (Illager, air) with AirshipModel, plus the tinted balloon layer and a Pillager sitting in the boat. */
 public class AirshipRenderer extends MobRenderer<AoeUnitEntity, AirshipModel> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/airship.png");
     private static final ResourceLocation BALLOON = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/airship_color.png");
@@ -23,7 +23,7 @@ public class AirshipRenderer extends MobRenderer<AoeUnitEntity, AirshipModel> {
     public AirshipRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new AirshipModel(), 1.2F);
         final AirshipModel body = this.getModel();
-        this.addLayer(new RenderLayer<>(this) {                         // khí cầu: màu xám-xanh kiểu Illager (Raid banner)
+        this.addLayer(new RenderLayer<>(this) {                         // balloon: Illager grey-blue (Raid banner)
             @Override
             public void render(PoseStack pose, MultiBufferSource buf, int light, AoeUnitEntity e, float limb, float limbAmt,
                                float partial, float age, float yaw, float pitch) {
@@ -32,15 +32,15 @@ public class AirshipRenderer extends MobRenderer<AoeUnitEntity, AirshipModel> {
             }
         });
         final IllagerModel<AbstractIllager> pilot = new IllagerModel<>(ctx.bakeLayer(ModelLayers.PILLAGER));
-        pilot.root().getChild("right_arm").visible = false;           // chỉ hiện hai tay khoanh (arms)
+        pilot.root().getChild("right_arm").visible = false;           // show only the crossed arms (arms)
         pilot.root().getChild("left_arm").visible = false;
-        this.addLayer(new RenderLayer<>(this) {                         // Pillager ngồi lái (hình ảnh); vị trí ghế lấy từ 'controller' của model gốc (z ≈ +9.5 px)
+        this.addLayer(new RenderLayer<>(this) {                         // the Pillager pilot (visual); seat position taken from the source model's 'controller' (z ≈ +9.5 px)
             @Override
             public void render(PoseStack pose, MultiBufferSource buf, int light, AoeUnitEntity e, float limb, float limbAmt,
                                float partial, float age, float yaw, float pitch) {
                 if (e.isInvisible()) return;
                 pose.pushPose();
-                pose.translate(0.0F, -0.30F, 0.59F);          // v680: nâng và phóng to để thấy rõ Pillager lái
+                pose.translate(0.0F, -0.30F, 0.59F);          // v680: raised and enlarged so the Pillager pilot is clearly seen
                 pose.scale(0.66F, 0.66F, 0.66F);
                 pilot.renderToBuffer(pose, buf.getBuffer(RenderType.entityCutoutNoCull(PILLAGER)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
                 pose.popPose();
@@ -48,7 +48,7 @@ public class AirshipRenderer extends MobRenderer<AoeUnitEntity, AirshipModel> {
         });
     }
 
-    /** Model gốc cao ~3,3 block, rộng 1,7: phóng to gấp đôi cho dễ thấy (cần chỉnh khi xem trong game). */
+    /** The source model is ~3.3 blocks tall, 1.7 wide: scaled x2 to be visible (adjust after seeing it in game). */
     @Override
     protected void scale(AoeUnitEntity entity, PoseStack pose, float partialTick) {
         pose.scale(2.0F, 2.0F, 2.0F);

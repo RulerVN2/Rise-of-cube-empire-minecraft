@@ -41,8 +41,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Người chơi máy (v537): chạy trên sân 64x64 ("arena"), một đợt riêng có cheat "fast" (xây / huấn luyện / nghiên cứu nhanh x20)
- * để rút ngắn thời gian; thu gom tài nguyên vẫn tốc độ thường. Mỗi test gọi AiBrain.thinkNow định kỳ (trận đấu thật dùng AiBrain.tickAll).
+ * AI players (v537): run on a 64x64 field ("arena"), a separate batch with the "fast" cheat (build / train / research x20)
+ * to shorten time; gathering stays normal speed. Each test calls AiBrain.thinkNow periodically (real matches use AiBrain.tickAll).
  */
 @GameTestHolder(Aoe2Mod.MODID)
 @PrefixGameTestTemplate(false)
@@ -70,28 +70,28 @@ public class AiGameTests {
 
     private static MinecraftServer srv(GameTestHelper h) { return h.getLevel().getServer(); }
 
-    /** Nền cỏ phẳng 64x64, rừng ở một góc, mỏ vàng ở góc khác, bụi quả, không gian trống phía trên. */
+    /** Flat 64x64 grass, forest in one corner, gold mine in another, berries, open space above. */
     private static void arena(GameTestHelper h, boolean resources) {
         ServerLevel lv = h.getLevel();
         for (int x = 0; x < 64; x++) for (int z = 0; z < 64; z++) {
             BlockPos a = h.absolutePos(new BlockPos(x, 0, z));
-            int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());      // sân thử nằm dưới mặt đất thế giới: dọn hết phía trên để heightmap đúng nền sân
+            int top = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.getX(), a.getZ());      // the test yard is below world ground: clear everything above so the heightmap matches the yard floor
             for (int y = a.getY() + 1; y <= Math.max(top + 2, a.getY() + 15); y++) lv.setBlock(new BlockPos(a.getX(), y, a.getZ()), Blocks.AIR.defaultBlockState(), 2);
             lv.setBlock(a, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         }
         if (!resources) return;
-        for (int x = 46; x <= 60; x += 3) for (int z = 4; z <= 22; z += 3) {          // rừng
+        for (int x = 46; x <= 60; x += 3) for (int z = 4; z <= 22; z += 3) {          // forest
             BlockPos t = h.absolutePos(new BlockPos(x, 1, z));
             for (int y = 0; y < 4; y++) lv.setBlock(t.above(y), Blocks.OAK_LOG.defaultBlockState(), 2);
             lv.setBlock(t.above(4), Blocks.OAK_LEAVES.defaultBlockState(), 2);
         }
-        for (int x = 4; x <= 8; x++) for (int z = 50; z <= 54; z++)                     // mỏ vàng lộ thiên
+        for (int x = 4; x <= 8; x++) for (int z = 50; z <= 54; z++)                     // exposed gold mine
             lv.setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.GOLD_ORE.defaultBlockState(), 2);
-        for (int x = 48; x <= 52; x += 2) for (int z = 48; z <= 52; z += 2)             // bụi quả chín
+        for (int x = 48; x <= 52; x += 2) for (int z = 48; z <= 52; z += 2)             // ripe berries
             lv.setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3), 2);
     }
 
-    /** Một người chơi máy có Town Center ở (cx, cz), `vils` dân, `res` mỗi loại tài nguyên. */
+    /** An AI player with a Town Center at (cx, cz), `vils` villagers, `res` of each resource. */
     private static UUID ai(GameTestHelper h, String tag, String civ, int level, int color, int cx, int cz, int vils, int res) {
         MinecraftServer s = srv(h);
         UUID o = UUID.nameUUIDFromBytes(("aoe2-ai-test-" + tag).getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -100,7 +100,7 @@ public class AiGameTests {
         PlayerTechData.clear(s, o);
         com.aoe2mod.pop.PopData.setCapOverride(s, o, 0);
         BlockPos core = h.absolutePos(new BlockPos(cx, 1, cz));
-        BuildingPlacement.buildInstantly(h.getLevel(), core, civ.equals("nether") ? Building.CENTRAL_PORTAL : Building.TOWN_CENTER, Rotation.NONE, o, color);   // v671: Nether mở vùng Nether
+        BuildingPlacement.buildInstantly(h.getLevel(), core, civ.equals("nether") ? Building.CENTRAL_PORTAL : Building.TOWN_CENTER, Rotation.NONE, o, color);   // v671: Nether opens a Nether zone
         for (int i = 0; i < vils; i++)
             OwnedBlockEntity.spawnAtFor(h.getLevel(), h.absolutePos(new BlockPos(cx - 3 + i % 6, 1, cz + 8 + i / 6)), o, "villager", null);
         for (ResourceType t : ResourceType.values()) Economy.add(s, o, t, res - Economy.get(s, o, t));
@@ -123,7 +123,7 @@ public class AiGameTests {
         return n;
     }
 
-    // ------------------------------------------------------------------ chơi một phe từ đầu: dân, nhà, công trình, nghiên cứu, quân
+    // ------------------------------------------------------------------ play a faction from scratch: villagers, houses, buildings, research, troops
     private static void plays(GameTestHelper h, String civ) {
         arena(h, true);
         MinecraftServer s = srv(h);
@@ -164,11 +164,11 @@ public class AiGameTests {
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 3600)   // v869: retry (timing on a busy CI)
     public static void aiPlaysHorde(GameTestHelper h) { plays(h, "horde"); }
 
-    /** v671: AI phe Nether: Storehouse, Basic Portal -> Military Portal, luyện quân Nether. */
+    /** v671: Nether AI: Storehouse, Basic Portal -> Military Portal, train Nether troops. */
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 4800)   // v869: retry (timing on a busy CI)
     public static void aiPlaysNether(GameTestHelper h) { plays(h, "nether"); }
 
-    // ------------------------------------------------------------------ tấn công: gom quân, đi theo đội hình, phá công trình địch
+    // ------------------------------------------------------------------ attack: gather troops, march in formation, destroy enemy buildings
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 3000)
     public static void aiAttacksEnemyBuilding(GameTestHelper h) {
         arena(h, false);
@@ -187,7 +187,7 @@ public class AiGameTests {
             if (out[0] instanceof AoeUnitEntity u) squad.add(u);
         }
         AiBrain.thinkNow(s, o);
-        AiBrain.get(o).ageBy(3600);                                       // coi như đã qua giờ tấn công
+        AiBrain.get(o).ageBy(3600);                                       // pretend the attack time has passed
         float[] hp0 = {-1};
         h.succeedWhen(() -> {
             if (h.getTick() % 10 == 0) AiBrain.thinkNow(s, o);
@@ -200,7 +200,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ phòng thủ: địch tới gần nhà thì quân rảnh ra đánh
+    // ------------------------------------------------------------------ defence: when an enemy nears home, idle troops fight
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 1200)
     public static void aiDefendsBase(GameTestHelper h) {
         arena(h, false);
@@ -221,7 +221,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ v734: điều hướng kiểu RoN: không tự tính lại khi khối đổi; đơn vị rộng xuống được bậc cao 2 block
+    // ------------------------------------------------------------------ v734: RoN style navigation: no auto recompute on block change; wide units can step down 2 blocks
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
     public static void wideUnitDropsOffLedge(GameTestHelper h) {
         arena(h, false);
@@ -238,7 +238,7 @@ public class AiGameTests {
                 "Hoglin has not come down from the 2-block platform to the destination: " + hog.position()));
     }
 
-    // ------------------------------------------------------------------ v732: cưỡi kiểu RoN: Skeleton đi tới Spider cùng chủ rồi leo lên, ngồi đúng độ cao vanilla
+    // ------------------------------------------------------------------ v732: RoN style riding: the Skeleton walks to its owner's Spider and climbs on, sitting at vanilla height
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
     public static void mountLikeRoN(GameTestHelper h) {
         arena(h, false);
@@ -263,7 +263,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ v908: nút Mount như RoN (MountGoal.autofind): tự tìm thú cưỡi gần nhất trong 30 block
+    // ------------------------------------------------------------------ v908: RoN style Mount button (MountGoal.autofind): finds the nearest mount within 30 blocks itself
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 700)
     public static void mountButtonAutofind(GameTestHelper h) {
         arena(h, false);
@@ -297,7 +297,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ v909: Ravager kiểu RoN: dữ liệu, cưỡi, Pillager cưỡi +2 sát thương và tên nổ
+    // ------------------------------------------------------------------ v909: RoN style Ravager: data, riding, ridden Pillager +2 damage and exploding arrows
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 600)
     public static void ravagerRiderPerks(GameTestHelper h) {
         arena(h, false);
@@ -318,7 +318,7 @@ public class AiGameTests {
         h.succeedWhen(() -> {
             h.assertTrue(pl.getVehicle() == rv, "Pillager is not on the Ravager yet");
             h.assertTrue(Math.abs(pl.getY() - (rv.getY() + rv.seatHeight())) < 0.05D, "seated at the wrong height");
-            var plain = new com.aoe2mod.entity.UnitArrow(h.getLevel(), pl);                         // v909: tên của Pillager đang cưỡi: +2 sát thương (trên 6) và nổ khi trúng
+            var plain = new com.aoe2mod.entity.UnitArrow(h.getLevel(), pl);                         // v909: a riding Pillager's arrows: +2 damage (over 6) and explode on hit
             h.getLevel().addFreshEntity(plain);
             float exact = plain.getPersistentData().getFloat(com.aoe2mod.event.ArmorEvents.EXACT_TAG);
             double base = com.aoe2mod.unit.Balance.damage(UnitType.PILLAGER) + pl.getSmithProj();
@@ -333,7 +333,7 @@ public class AiGameTests {
         });
     }
 
-    /** v909: vụ nổ của tên chỉ làm hại kẻ thù; Roar: sát thương + làm chậm + đẩy lùi trong 5 block, không đụng đồng đội, hồi chiêu 20 giây. */
+    /** v909: the arrow blast only harms enemies; Roar: damage + slow + knockback in 5 blocks, allies untouched, 20 s cooldown. */
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 200)
     public static void ravagerRoarAndBlast(GameTestHelper h) {
         arena(h, false);
@@ -364,7 +364,7 @@ public class AiGameTests {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------ v910: Ravager Siege Mode kiểu RoN
+    // ------------------------------------------------------------------ v910: RoN style Ravager Siege Mode
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 400)
     public static void ravagerSiegeMode(GameTestHelper h) {
         arena(h, false);
@@ -391,7 +391,7 @@ public class AiGameTests {
                 h.assertTrue(pl.getY() < rv.getY() + seat0 - 0.5D, "the rider sinks with the Ravager: " + (pl.getY() - rv.getY()));
                 h.assertTrue(com.aoe2mod.ability.UnitAbilities.on(rv, "siege_mode"), "button state mirrored");
                 ordered[0] = true;
-                rv.orderMove(h.absolutePos(new BlockPos(40, 1, 40)));                          // lệnh đi: trồi lên trước
+                rv.orderMove(h.absolutePos(new BlockPos(40, 1, 40)));                          // move order: rise first
                 h.assertTrue(false, "move order given");
             }
             h.assertTrue(rv.siegeState() == AoeUnitEntity.SIEGE_NONE, "a move order must dig the Ravager out: " + rv.siegeState());
@@ -399,7 +399,7 @@ public class AiGameTests {
         });
     }
 
-    /** v910: tên bắn vòng cung rơi đúng chỗ (mô phỏng vật lý tên vanilla). */
+    /** v910: arcing arrows fall on the spot (vanilla arrow physics simulation). */
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 400)
     public static void siegeArrowLob(GameTestHelper h) {
         arena(h, false);
@@ -421,7 +421,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ đội hình: 12 lính tới một điểm không dồn đống, không kẹt
+    // ------------------------------------------------------------------ formation: 12 soldiers to one point don't pile up or jam
     @GameTest(template = ARENA, batch = AI, timeoutTicks = 900)
     public static void formationNoPileUp(GameTestHelper h) {
         arena(h, false);
@@ -447,7 +447,7 @@ public class AiGameTests {
         });
     }
 
-    // ------------------------------------------------------------------ độ khó khác nhau thật
+    // ------------------------------------------------------------------ difficulties really differ
     @GameTest(template = "empty", batch = AI)
     public static void aiLevelsDiffer(GameTestHelper h) {
         var e = com.aoe2mod.game.ai.AiLevel.EASY;

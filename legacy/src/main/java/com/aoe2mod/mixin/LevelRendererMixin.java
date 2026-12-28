@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.aoe2mod.client.RtsCamera;
 import net.minecraft.core.BlockPos;
 
-/** Tắt hiệu ứng biên giới map (bức tường sọc) khi cài đặt phòng chờ hoặc tùy chọn client yêu cầu. Nếu tên phương thức không khớp thì Mixin bỏ qua (defaultRequire 0). */
+/** Turn off the map border effect (striped wall) when the lobby setting or client option asks. If the method name doesn't match, the Mixin is skipped (defaultRequire 0). */
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
     @Inject(method = "renderWorldBorder", at = @At("HEAD"), cancellable = true)
@@ -20,8 +20,8 @@ public class LevelRendererMixin {
     }
 
     /**
-     * v324: vanilla chỉ vẽ thực thể khi mảnh chunk chứa nó đã biên dịch. Trong camera RTS (lá rụng, chặt cây, xây nhà liên tục đổi mảnh)
-     * điều này làm lính / dân chớp tắt. Ở camera trực giao luôn coi như đã biên dịch (không có nền thì chỉ thiếu mặt đất trong tích tắc).
+     * v324: vanilla only draws entities when their chunk section is compiled. In the RTS camera (leaves falling, chopping, building keep changing sections)
+     * this made soldiers / villagers flicker. The ortho camera always treats it as compiled (without ground, just ground missing for an instant).
      */
     @Inject(method = "isChunkCompiled", at = @At("RETURN"), cancellable = true)
     private void aoe2$entityChunkAlways(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {

@@ -14,8 +14,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * v302: giữ đơn vị, dân làng, xe buôn và thú săn ở trong biên bản đồ (kể cả khi tắt hiệu ứng biên giới trong lobby):
- * mỗi nửa giây, ai ra ngoài (hoặc sát mép) bị đưa lại vào trong và dừng đường đi.
+ * v302: keep units, villagers, trade carts and game inside the map border (even with the lobby border effect off):
+ * every half second, anyone outside (or at the edge) is brought back inside and their path stopped.
  */
 @Mod.EventBusSubscriber
 public final class BorderGuard {

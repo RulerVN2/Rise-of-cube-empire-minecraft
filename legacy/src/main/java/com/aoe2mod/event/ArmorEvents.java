@@ -20,18 +20,18 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Giáp cận chiến / giáp xuyên tách riêng (ARMOR = giáp cận chiến, PIERCE_ARMOR = giáp xuyên).
- * v404 (config aoe2DamageFormula, mặc định bật): sát thương lên lính / dân làng theo đúng luật AoE2:
- *     sát thương = max(tối thiểu, max(0, tấn công - giáp) + bonus khắc chế)        (tối thiểu = minimumDamage, mặc định 1)
- * tính SAU mọi hệ số khắc chế / bonus (handler này chạy cuối cùng ở LivingHurtEvent). Vì vanilla vẫn trừ giáp theo phần trăm sau sự kiện,
- * kết quả mong muốn được ghi lại rồi áp ở LivingDamageEvent (giữ nguyên tỉ lệ của các giảm sát thương khác như hiệu ứng Resistance).
- * Tắt config: giữ cách cũ (phần trăm của Minecraft, đạn dùng giáp xuyên).
+ * Melee and pierce armour separated (ARMOR = melee, PIERCE_ARMOR = pierce).
+ * v404 (config aoe2DamageFormula, default on): damage to soldiers / villagers follows the AoE2 rule:
+ *     damage = max(minimum, max(0, attack - armour) + counter bonus)        (minimum = minimumDamage, default 1)
+ * computed AFTER every counter / bonus factor (this handler runs last in LivingHurtEvent). Since vanilla still subtracts armour by percent after the event,
+ * the wanted result is recorded and applied in LivingDamageEvent (keeping the ratio of other reductions like the Resistance effect).
+ * Config off: the old way (Minecraft percent, projectiles use pierce armour).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class ArmorEvents {
     private ArmorEvents() {}
 
-    private static final Map<LivingEntity, float[]> PENDING = new WeakHashMap<>();     // {sát thương mong muốn, kết quả vanilla dự kiến, tick}
+    private static final Map<LivingEntity, float[]> PENDING = new WeakHashMap<>();     // {wanted damage, expected vanilla result, tick}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onHurt(LivingHurtEvent event) {
@@ -45,7 +45,7 @@ public final class ArmorEvents {
         float tough = (float) e.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float viaMelee = CombatRules.getDamageAfterAbsorb(dmg, (float) e.getArmorValue(), tough);
         float wc3 = balanced(event, e, proj, dmg);
-        if (wc3 >= 0.0F) {                                           // v540: mô hình Warcraft 3 cho 3 phe (unit/Balance)
+        if (wc3 >= 0.0F) {                                           // v540: Warcraft 3 model for 3 factions (unit/Balance)
             PENDING.put(e, new float[]{wc3, viaMelee, e.level().getGameTime()});
             return;
         }
@@ -62,12 +62,12 @@ public final class ArmorEvents {
         if (viaMelee > 0.0F) event.setAmount(dmg * viaPierce / viaMelee);
     }
 
-    /** Thẻ trên mũi tên / đạn: sát thương chính xác mong muốn (vanilla làm tròn lên theo vận tốc). */
+    /** Tag on arrows / shots: exact wanted damage (vanilla rounds up by velocity). */
     public static final String EXACT_TAG = "aoe2_exact_dmg";
 
     /**
-     * Sát thương kiểu RoN (v911) nếu bên đánh hoặc bên bị đánh thuộc bảng cân bằng (hoặc là dân làng); -1 nếu không áp dụng.
-     * = sát thương gốc x (1 - giáp%) x (1 - kháng tầm xa).
+     * RoN damage (v911) if attacker or victim is in the balance table (or is a villager); -1 if not applicable.
+     * = base damage x (1 - armour%) x (1 - ranged resistance).
      */
     private static float balanced(LivingHurtEvent event, LivingEntity e, boolean proj, float dmg) {
         net.minecraft.world.entity.Entity src = event.getSource().getEntity();
@@ -79,14 +79,14 @@ public final class ArmorEvents {
         if (proj && event.getSource().getDirectEntity() != null && event.getSource().getDirectEntity().getPersistentData().contains(EXACT_TAG))
             raw = event.getSource().getDirectEntity().getPersistentData().getFloat(EXACT_TAG);
         com.aoe2mod.unit.Balance.Atk at = atk != null ? com.aoe2mod.unit.Balance.atkOf(atk.getUnit(), proj) : proj ? com.aoe2mod.unit.Balance.Atk.PIERCE : com.aoe2mod.unit.Balance.Atk.NORMAL;
-        // v911 (như RoN): sát thương x (1 - giáp% Minecraft) x (1 - kháng tầm xa nếu là đạn); đòn phép bỏ qua giáp
+        // v911 (like RoN): damage x (1 - Minecraft armour%) x (1 - ranged resistance for projectiles); magic ignores armour
         double armorMul = at == com.aoe2mod.unit.Balance.Atk.MAGIC ? 1.0D
                 : com.aoe2mod.unit.Balance.armorFactor(e.getArmorValue(), e.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
         double rangedMul = proj && tb != null ? 1.0D - com.aoe2mod.unit.Balance.rangedResist(tb) : 1.0D;
         return (float) Math.max(0.1D, raw * armorMul * rangedMul);
     }
 
-    /** Sát thương gai của Corpse Wagon trả lại mỗi đòn cận chiến. */
+    /** Corpse Wagon thorn damage returned per melee hit. */
     public static final float CORPSE_SPIKES = 1.5F;
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -94,12 +94,12 @@ public final class ArmorEvents {
         LivingEntity v = event.getEntity();
         net.minecraft.world.entity.Entity src = event.getSource().getEntity();
         if ((v instanceof AoeUnitEntity || v instanceof VillagerUnit) && (src instanceof AoeUnitEntity || src instanceof VillagerUnit))
-            v.invulnerableTime = 0;      // v543: lính đánh lính không có khung miễn sát thương 0,5 giây của Minecraft (nhiều lính vây một mục tiêu mới đủ sát thương)
+            v.invulnerableTime = 0;      // v543: soldier vs soldier has no Minecraft 0.5 s invulnerability frame (so many soldiers on one target do full damage)
         if (v instanceof AoeUnitEntity wagon && wagon.getUnit().id.equals("corpse_wagon") && src instanceof LivingEntity hitter && hitter != wagon
                 && event.getSource().getDirectEntity() == src && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
                 && !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)
                 && !(hitter instanceof AoeUnitEntity hu && hu.getUnit().isSiege())) {
-            hitter.invulnerableTime = 0;  // v545: gai trước xe Corpse Wagon đâm lại kẻ đánh cận chiến
+            hitter.invulnerableTime = 0;  // v545: the spikes on the Corpse Wagon's front stab melee attackers back
             hitter.hurt(wagon.damageSources().thorns(wagon), CORPSE_SPIKES);
         }
         float[] p = PENDING.remove(event.getEntity());
@@ -108,10 +108,10 @@ public final class ArmorEvents {
             else event.setAmount(p[0]);
         }
         if (v instanceof AoeUnitEntity wu && wu.getUnit().tags.contains("witch") && magicSource(event.getSource()))
-            event.setAmount(event.getAmount() * WITCH_MAGIC_TAKEN);          // v804 (RoN): Witch kháng phép 60%
+            event.setAmount(event.getAmount() * WITCH_MAGIC_TAKEN);          // v804 (RoN): Witch 60% magic resistance
     }
 
-    /** RoN Witch: magicDamageResist 0,6 -> nhận 40% sát thương phép. */
+    /** RoN Witch: magicDamageResist 0.6 -> takes 40% magic damage. */
     public static final float WITCH_MAGIC_TAKEN = 0.4F;
 
     private static boolean magicSource(net.minecraft.world.damagesource.DamageSource s) {

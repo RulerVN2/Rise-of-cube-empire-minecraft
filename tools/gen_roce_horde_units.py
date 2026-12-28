@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ROCE: sinh lớp Prod (nút huấn luyện) và đăng ký cho các lính mới của The Horde và Nether (từ mod cũ). Lớp Unit / renderer viết tay trong
-unit/units/illagers và unit/modelling. Chạy lại được (mỗi chỗ chỉ chèn nếu chưa có; dòng giá thì thay).
-Dùng: python3 tools/gen_roce_horde_units.py
-Giá = (lương thực, gỗ, vàng); tổng bằng giá vàng + gỗ cũ trong legacy/.../unit/Balance.java; máy công thành không tốn lương thực."""
+"""ROCE: generate the Prod class (train button) and register The Horde's and Nether's new soldiers (from the old mod). Unit / renderer classes hand written in
+unit/units/illagers and unit/modelling. Rerunnable (each place inserted only if missing; price lines replaced).
+Use: python3 tools/gen_roce_horde_units.py
+Price = (food, wood, gold); total equals the old gold + wood in legacy/.../unit/Balance.java; siege costs no food."""
 import json, os, re
 
 R = 'src/main/java/com/solegendary/reignofnether/'

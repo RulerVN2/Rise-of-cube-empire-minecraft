@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * v805 — bảng hàng đợi sản xuất chung kiểu RoN (GlobalProductionQueueRenderer): gộp hàng đợi của MỌI công trình,
- * 5 biểu tượng mỗi hàng, món giống nhau gộp lại kèm số lượng, lớp xám phủ theo tiến độ, bấm để chọn công trình + đưa camera tới.
+ * v805: RoN-style shared production queue (GlobalProductionQueueRenderer): merges the queues of EVERY building,
+ * 5 icons per row, identical items stacked with a count, grey overlay by progress, click to select the building + move the camera.
  */
 public final class GlobalQueue {
     private static final int ICON = 20, PER_ROW = 5, MAX_ROWS = 6;
@@ -22,7 +22,7 @@ public final class GlobalQueue {
 
     private record Site(String kind, int progress, List<String> items, long stamp) {}
     private static final Map<BlockPos, Site> SITES = new LinkedHashMap<>();
-    /** Mỗi biểu tượng trên bảng: món, số lượng, tiến độ món đầu (0..1, -1 nếu không phải món đầu), các công trình chứa nó. */
+    /** Each icon on the panel: item, count, head progress (0..1, -1 if not a head item), the buildings holding it. */
     private record Cell(String item, int count, float frac, List<BlockPos> sites) {}
     private static final Map<String, Integer> CYCLE = new java.util.HashMap<>();
     private static List<Cell> cells = new ArrayList<>();
@@ -36,7 +36,7 @@ public final class GlobalQueue {
 
     public static void clear() { SITES.clear(); cells = new ArrayList<>(); }
 
-    /** Gộp các công trình thành danh sách ô: cùng món thì dồn lại; món đang chạy (đầu hàng) giữ tiến độ lớn nhất. */
+    /** Merge buildings into a cell list: same items stack; a running (head) item keeps the largest progress. */
     static List<Cell> build() {
         long now = System.currentTimeMillis();
         SITES.values().removeIf(s -> now - s.stamp() > STALE_MS);
@@ -65,7 +65,7 @@ public final class GlobalQueue {
 
     private static int rows(int n) { return Math.min(MAX_ROWS, (n + PER_ROW - 1) / PER_ROW); }
 
-    /** Vẽ bảng ở (x, y); trả về dòng chú thích khi chuột đang chỉ vào một ô (hoặc null). */
+    /** Draw the panel at (x, y); returns the tooltip line when the mouse is over a cell (or null). */
     public static List<Component> draw(GuiGraphics g, Font font, int x, int y, int mx, int my) {
         cells = build();
         if (cells.isEmpty()) return null;
@@ -81,7 +81,7 @@ public final class GlobalQueue {
             String u = CommandScreen.queueUnit(c.item());
             if (u != null) UnitStats.drawIcon(g, u, cx + 2, cy + 2, 16);
             else g.renderItem(CommandScreen.iconOfQueue(c.item()), cx + 2, cy + 2);
-            if (c.frac() >= 0F) g.fill(cx + 1, cy + 1, cx + ICON - 1, cy + 1 + (int) ((ICON - 2) * (1F - c.frac())), 0x90000000);   // lớp xám rút dần theo tiến độ
+            if (c.frac() >= 0F) g.fill(cx + 1, cy + 1, cx + ICON - 1, cy + 1 + (int) ((ICON - 2) * (1F - c.frac())), 0x90000000);   // grey overlay shrinks with progress
             if (c.count() > 1) g.drawString(font, Integer.toString(c.count()), cx + ICON - 1 - font.width(Integer.toString(c.count())), cy + ICON - 9, 0xFFFFFFFF, true);
             if (hov) {
                 tip = new ArrayList<>();
@@ -99,7 +99,7 @@ public final class GlobalQueue {
         return mx >= x && mx < x + PER_ROW * ICON + 6 && my >= y && my < y + rows(n) * ICON + 6;
     }
 
-    /** Bấm một ô: chọn công trình chứa món đó (bấm lại thì sang công trình kế tiếp) rồi đưa camera tới. */
+    /** Click a cell: select the building holding the item (click again for the next) then move the camera there. */
     public static boolean click(int x, int y, double mx, double my) {
         int n = Math.min(cells.size(), PER_ROW * MAX_ROWS);
         for (int i = 0; i < n; i++) {

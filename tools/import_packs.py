@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""(Cũ, thay bởi tools/import_ron36.py từ v752 — chạy lại sẽ ghi đè mẫu v752.)
-v750: nhập 3 bộ công trình (tools/art_packs/Pack1-3.schem, Sponge v3 / WorldEdit) cho Illager, The Horde, Villager.
+"""(Old, replaced by tools/import_ron36.py since v752: rerunning overwrites the v752 templates.)
+v750: import 3 building packs (tools/art_packs/Pack1-3.schem, Sponge v3 / WorldEdit) for Illager, The Horde, Villager.
 
-Dùng:  python3 tools/import_packs.py            -> in kế hoạch (khung, phần bị cắt) rồi ghi data/aoe2/buildings/<slot>_<civ>.json
-       python3 tools/import_packs.py --dry      -> chỉ in kế hoạch
-       python3 tools/import_packs.py --preview d -> thêm ảnh xem trước d/<slot>_<civ>.png
+Use:  python3 tools/import_packs.py            -> print the plan (frames, trimmed parts) then write data/aoe2/buildings/<slot>_<civ>.json
+       python3 tools/import_packs.py --dry      -> print the plan only
+       python3 tools/import_packs.py --preview d -> also write previews d/<slot>_<civ>.png
 
-Cách làm:
-- Mỗi pack là nhiều công trình đặt trên nền bê tông trắng / xám (y=0). Tách theo cột có khối (bỏ đất / cỏ, bỏ y=0), mỗi cụm lớn
-  là một công trình; cụm nhỏ (đèn, cột, thùng) gần đó (<= 3 ô) gộp vào.
-- "Thân nhà" = cột có khối từ độ cao 3 trở lên. Đồ trang trí thấp ở rìa được cắt dần cho vừa khung, không bao giờ cắt vào thân nhà.
-- (v751) Mẫu Horde sau đó được cắt sát bằng tools/horde_frames.py, khung riêng nằm trong Building.HORDE_FRAMES.
-- Khung: nới vừa đủ để giữ hết trang trí, nhưng mỗi cạnh tối đa +4 ô so với khung cũ (House +2 vì xây rất nhiều).
-  Công trình có thân nhà vẫn vượt giới hạn thì KHÔNG nhập (giữ mẫu cũ).
-- Có thể xoay 90 độ (facing / axis / north..west / rotation đều được xoay theo).
-- Màu phe: len / thảm / cờ / giường màu (trừ trắng, đen, nâu, xám) -> blue_* (PlayerColor đổi blue_* sang màu người chơi);
-  công trình không có khối nào như vậy thì đặt 1 khối blue_wool ở đỉnh cột cao nhất.
-- purple_stained_glass -> magenta_stained_glass (kính tím trong mẫu bị BuildingTemplate đổi thành cổng Nether).
-- Lớp y=0 dưới các cột được giữ (đất, cỏ) thành lớp móng y=-1 của mẫu. Ô lõi (W/2, 0, D/2) bị bỏ như import_schem.py.
-Cần numpy + scipy (chỉ chạy ở máy dev, kết quả JSON được commit)."""
+How it works:
+- Each pack is many buildings on a white / grey concrete floor (y=0). Split by columns with blocks (dropping dirt / grass, y=0), each big cluster
+  is one building; small clusters (lamps, posts, barrels) nearby (<= 3 cells) merge in.
+- "Body" = columns with blocks from height 3 up. Low decoration at the edges is trimmed until it fits the frame, never the body.
+- (v751) Horde templates were then cut tight with tools/horde_frames.py, own frames in Building.HORDE_FRAMES.
+- Frame: widened just enough to keep the decoration, at most +4 per side over the old frame (House +2 as many are built).
+  Buildings whose body still exceeds the limit are NOT imported (old template kept).
+- May rotate 90 degrees (facing / axis / north..west / rotation rotate along).
+- Faction colour: coloured wool / carpet / banner / bed (except white, black, brown, grey) -> blue_* (PlayerColor turns blue_* into player colour);
+  buildings without any get 1 blue_wool on the tallest column.
+- purple_stained_glass -> magenta_stained_glass (BuildingTemplate turns purple glass in templates into the Nether gate).
+- Layer y=0 under kept columns (dirt, grass) becomes the template's foundation layer y=-1. The core cell (W/2, 0, D/2) is removed like import_schem.py.
+Needs numpy + scipy (dev machine only, the JSON result is committed)."""
 import gzip, json, os, re, sys
 import numpy as np
 from scipy import ndimage
@@ -32,7 +32,7 @@ OUT = os.path.join(ROOT, "src/main/resources/data/aoe2/buildings")
 JAVA = os.path.join(ROOT, "src/main/java/com/aoe2mod/building/Building.java")
 PACKS = os.path.join(HERE, "art_packs")
 
-# số thứ tự công trình trong pack (sắp theo hàng z/8 rồi x) -> ô công trình của mod; tên theo ảnh concept
+# building order in the pack (sorted by row z/8 then x) -> mod building slot; names per the concept art
 MAP = {
     "horde": ("Pack2", {9: ("town_center", "Hollow Hall"), 7: ("house", "Bone House"), 4: ("lumber_camp", "Rot Depot"),
                         11: ("mill", "Brew Station"), 8: ("barracks", "Bone Pit"), 5: ("crypt", "Crypt"), 2: ("swamp_nest", "Swamp Nest"),
@@ -47,8 +47,8 @@ MAP = {
                         11: ("siege_workshop", "War Workshop"), 4: ("blacksmith", "Blacksmith"), 2: ("watch_tower", "Watch Tower"),
                         3: ("guard_tower", "Guard Tower"), 1: ("keep", "Keep")}),
 }
-ALSO = {"lumber_camp": ["mining_camp"]}          # Mining Camp dùng chung mẫu Storage Pit (như import_schem.py)
-GROW = {"house": 2}                              # nới tối đa mỗi cạnh; mặc định 4
+ALSO = {"lumber_camp": ["mining_camp"]}          # Mining Camp shares the Storage Pit template (like import_schem.py)
+GROW = {"house": 2}                              # widen each side by at most; default 4
 BODY_Y = 3
 GROUND = {"coarse_dirt", "podzol", "dirt", "grass_block", "rooted_dirt", "dirt_path", "gravel", "moss_block", "mycelium",
           "short_grass", "tall_grass", "fern", "large_fern", "sand"}
@@ -59,7 +59,7 @@ COLORS = ["light_blue", "light_gray", "white", "orange", "magenta", "yellow", "l
           "brown", "green", "red", "black"]
 
 
-# khung GỐC (v749, trước khi nới) — giới hạn nới tính từ đây, để chạy lại công cụ không nới chồng lên khung đã nới
+# ORIGINAL frame (v749, before widening): the limit counts from here, so reruns don't widen on top of widened frames
 BASE_DIMS = {"town_center": [11, 12, 11], "house": [9, 9, 7], "lumber_camp": [8, 7, 8], "mining_camp": [8, 7, 8], "mill": [9, 10, 9], "barracks": [10, 10, 11], "crypt": [10, 13, 10], "swamp_nest": [9, 8, 9], "witch_hut": [7, 13, 7], "stable": [10, 9, 8], "siege_workshop": [15, 13, 13], "university": [15, 14, 13], "blacksmith": [10, 11, 11], "market": [15, 12, 11], "watch_tower": [7, 22, 7], "guard_tower": [7, 23, 7], "keep": [11, 20, 11]}
 
 
@@ -71,7 +71,7 @@ def load(path):
     s = nbt(gzip.decompress(open(path, "rb").read()))
     s = s.get("Schematic", s)
     W, H, L = s["Width"], s["Height"], s["Length"]
-    b = s["Blocks"] if "Blocks" in s else {"Palette": s["Palette"], "Data": s["BlockData"]}   # v3 (Blocks) hoặc v2 (Palette/BlockData ở gốc)
+    b = s["Blocks"] if "Blocks" in s else {"Palette": s["Palette"], "Data": s["BlockData"]}   # v3 (Blocks) or v2 (Palette/BlockData at root)
     inv = {v: k for k, v in b["Palette"].items()}
     raw, vals, i = bytes(x & 0xFF for x in b["Data"]), [], 0
     while i < len(raw):
@@ -106,7 +106,7 @@ def segment(a, inv, min_cols=14, near=3):
     return solid, [m for _, _, m in out]
 
 
-# ---- xoay trạng thái khối 90 độ theo chiều kim đồng hồ (nhìn từ trên: x -> z)
+# ---- rotate block states 90 degrees clockwise (top view: x -> z)
 ROT = {"north": "east", "east": "south", "south": "west", "west": "north"}
 
 
@@ -116,7 +116,7 @@ def rotate_state(st):
     kv = dict(p.split("=") for p in props[:-1].split(","))
     out = {}
     for k, v in kv.items():
-        if k in ROT: out[ROT[k]] = v                                # tường / rào / kính / dây leo: đổi tên cạnh
+        if k in ROT: out[ROT[k]] = v                                # walls / fences / panes / vines: rename sides
         elif k == "facing" and v in ROT: out[k] = ROT[v]
         elif k == "axis": out[k] = {"x": "z", "z": "x"}.get(v, v)
         elif k == "rotation": out[k] = str((int(v) + 4) % 16)
@@ -128,26 +128,26 @@ def rotate_state(st):
     return base + "[" + ",".join(f"{k}={v}" for k, v in out.items()) + "]"
 
 
-# khối của Minecraft 1.21+ (bộ pack xây ở bản mới) -> khối gần nhất có trong 1.20.1
+# Minecraft 1.21+ blocks (pack built on a newer version) -> nearest 1.20.1 block
 NEWER = {"short_grass": "grass", "iron_chain": "chain", "tuff_bricks": "tuff", "polished_tuff": "tuff", "chiseled_tuff": "tuff",
          "chiseled_tuff_bricks": "tuff", "tuff_wall": "cobbled_deepslate_wall", "polished_tuff_wall": "cobbled_deepslate_wall",
          "tuff_brick_wall": "cobbled_deepslate_wall", "tuff_slab": "cobbled_deepslate_slab", "polished_tuff_slab": "cobbled_deepslate_slab",
          "tuff_brick_slab": "cobbled_deepslate_slab", "tuff_stairs": "cobbled_deepslate_stairs", "polished_tuff_stairs": "cobbled_deepslate_stairs",
          "tuff_brick_stairs": "cobbled_deepslate_stairs"}
-DROP_PROPS = {"decorated_pot": {"cracked"}}                  # thuộc tính có từ 1.20.3
+DROP_PROPS = {"decorated_pot": {"cracked"}}                  # property added in 1.20.3
 
 
 def to_1201(st):
     base, sep, props = st.partition("[")
     n = base.replace("minecraft:", "")
-    if n == "crafter": return "minecraft:crafting_table"                      # v752: crafter có từ 1.21
-    if n.endswith("lightning_rod") and n != "lightning_rod": n = "lightning_rod"   # cột thu lôi ôxy hoá / phủ sáp có từ 1.21.9
+    if n == "crafter": return "minecraft:crafting_table"                      # v752: crafter added in 1.21
+    if n.endswith("lightning_rod") and n != "lightning_rod": n = "lightning_rod"   # oxidized / waxed lightning rods added in 1.21.9
     if n.endswith("copper_trapdoor"): n = "iron_trapdoor"
     elif n.endswith("copper_door"): n = "iron_door"
     elif n.endswith("copper_grate") or n.endswith("chiseled_copper") or n.endswith("copper_bulb"):
         n = n.replace("copper_grate", "cut_copper").replace("chiseled_copper", "cut_copper").replace("copper_bulb", "cut_copper"); props = ""; sep = ""
     n = NEWER.get(n, n)
-    drop = DROP_PROPS.get(n, set()) | ({"powered"} if n.endswith("_skull") or n.endswith("_head") else set())   # powered của đầu có từ 1.20.2
+    drop = DROP_PROPS.get(n, set()) | ({"powered"} if n.endswith("_skull") or n.endswith("_head") else set())   # heads' powered added in 1.20.2
     if props and drop:
         kv = [p for p in props[:-1].split(",") if p.split("=")[0] not in drop]
         props = ",".join(kv) + "]" if kv else ""
@@ -169,7 +169,7 @@ def team_color(st):
 
 
 def build_one(a, inv, solid, mask, frame_wd, grow_cap):
-    """-> (blocks [(x,y,z,state)], kích thước mẫu W,L, cao, thông tin) hoặc None nếu thân nhà vượt giới hạn."""
+    """-> (blocks [(x,y,z,state)], template size W,L, height, info) or None if the body exceeds the limit."""
     zs, xs = np.nonzero(mask)
     z0, z1, x0, x1 = zs.min(), zs.max() + 1, xs.min(), xs.max() + 1
     sub, sol = a[:, z0:z1, x0:x1], solid[:, z0:z1, x0:x1] & mask[z0:z1, x0:x1][None]
@@ -182,14 +182,14 @@ def build_one(a, inv, solid, mask, frame_wd, grow_cap):
 
 
 def place(info, inv, fw, fd):
-    """Chọn hướng xoay + cửa sổ cắt (fw x fd) giữ nhiều khối nhất mà vẫn chứa hết thân nhà."""
+    """Pick rotation + crop window (fw x fd) keeping the most blocks while holding the whole body."""
     best = None
     for rot in (0, 1):
         W, L = (info["W"], info["L"]) if rot == 0 else (info["L"], info["W"])
         bW, bL = info["body"] if rot == 0 else info["body"][::-1]
         if bW > fw or bL > fd: continue
         cnt = info["sol"].sum(axis=0)
-        if rot: cnt = np.rot90(cnt, k=-1)       # sau khi xoay: mảng [z', x'] với x' = L-1-z, z' = x
+        if rot: cnt = np.rot90(cnt, k=-1)       # after rotation: array [z', x'] with x' = L-1-z, z' = x
         bxs = (info["bx"] if rot == 0 else (info["L"] - 1 - info["bz"][1], info["L"] - 1 - info["bz"][0]))
         bzs = (info["bz"] if rot == 0 else info["bx"])
         cw, cl = min(W, fw), min(L, fd)
@@ -217,7 +217,7 @@ def convert(info, inv, fw, fh, fd, plan):
             p = (int(x - ox + offx), y - 1, int(z - oz + offz))
             if p == core or p[1] >= fh: continue
             blocks.append((*p, team_color(st)))
-    if not any("minecraft:blue_" in b[3] for b in blocks):                 # không có khối màu phe: cắm 1 khối len xanh ở đỉnh
+    if not any("minecraft:blue_" in b[3] for b in blocks):                 # no faction colour blocks: stick 1 green wool on top
         top = max(blocks, key=lambda b: (b[1], -abs(b[0] - fw // 2) - abs(b[2] - fd // 2)))
         if top[1] + 1 < fh: blocks.append((top[0], top[1] + 1, top[2], "minecraft:blue_wool"))
         else: blocks[blocks.index(top)] = (*top[:3], "minecraft:blue_wool")
@@ -249,7 +249,7 @@ def main(argv):
         keep = [t for t in lst if fits(*t[3]["body"], *cap)]
         for t in lst:
             if t not in keep: print(f"BỎ   {t[0]:5} {slot:15} {t[2]:16} thân {t[3]['body'][0]}x{t[3]['body'][1]} > giới hạn {cap[0]}x{cap[1]} (giữ mẫu cũ)")
-        best = None                                # khung nhỏ nhất >= khung cũ, <= giới hạn, giữ được nhiều trang trí nhất
+        best = None                                # smallest frame >= the old, <= the limit, keeping the most decoration
         for fw in range(bw, cap[0] + 1):
             for fd in range(bd, cap[1] + 1):
                 if not all(fits(*t[3]["body"], fw, fd) for t in keep): continue

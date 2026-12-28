@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thú săn: Wild Boar, Deer, Wild Elephant. Sinh: model Java (client/GameModels.java), texture entity, lang, loot table,
+"""Game: Wild Boar, Deer, Wild Elephant. Generates: Java models (client/GameModels.java), entity textures, lang, loot tables,
 spawn egg model, biome modifier spawn. Preview 3D: python3 tools/gen_game.py --preview out.png"""
 import json, math, os, random, sys
 import numpy as np
@@ -17,9 +17,9 @@ def P(name, box, pos=(0, 0, 0), rot=(0, 0, 0), role="body", parent=None, uv=None
 
 
 # ----------------------------------------------------------------------------------------------------------
-# Mô tả model (đơn vị pixel, trục y hướng xuống, mặt đất ở y=24, đầu quay về -z). Kích thước hộp là số nguyên.
+# Model description (pixel units, y axis down, ground at y=24, head facing -z). Box sizes are integers.
 def legs4(role, uv, y, xs, zh, zf, upper, lower, lw, lowrot_h=0.0, foot=None):
-    """4 chân: phần trên (part chính, QuadrupedModel xoay) + phần dưới (con); foot tùy chọn (hộp rộng hơn)."""
+    """4 legs: upper part (main, rotated by QuadrupedModel) + lower (child); optional foot (wider box)."""
     out = []
     uw, uh, ud = upper
     lw_, lh, ld = lower
@@ -115,7 +115,7 @@ def jnum(v):
 
 
 # ----------------------------------------------------------------------------------------------------------
-# Xếp UV (shelf packer): mỗi nhóm uv có kích thước (2d+2w) x (d+h)
+# UV layout (shelf packer): each uv group has size (2d+2w) x (d+h)
 def pack(kind):
     spec = KINDS[kind]
     W, H = spec["tex"]
@@ -164,7 +164,7 @@ def paint_box(img, kind, p, u, v, seed):
                 if fname == "top":
                     c = shade(base, 1.10)
                     if kind in ("boar",) and role in ("body", "hump", "head"):
-                        c = mixc(c, dark, 0.35)           # lưng sẫm
+                        c = mixc(c, dark, 0.35)           # dark back
                 elif fname == "bottom":
                     c = light if kind == "deer" and role in ("body", "chest", "neck", "head") else shade(dark, 1.05)
                 else:
@@ -180,7 +180,7 @@ def paint_box(img, kind, p, u, v, seed):
                         c = mixc(base, dark, 0.45 * t)
                     c = shade(c, SIDE_LIGHT[fname])
                     if j == fh - 1 and role not in ("leg", "lower", "foot"):
-                        c = shade(c, 0.86)                  # AO đáy
+                        c = shade(c, 0.86)                  # bottom AO
                     if j == 0:
                         c = shade(c, 1.07)
                     if i in (0, fw - 1) and fw > 3:
@@ -188,13 +188,13 @@ def paint_box(img, kind, p, u, v, seed):
                 amp = 16 if fur else 11
                 streak = 0.0
                 if fur and fname not in ("top", "bottom"):
-                    streak = (hash01(fu + i, 777, seed) - 0.5) * 14      # sọc lông dọc
+                    streak = (hash01(fu + i, 777, seed) - 0.5) * 14      # vertical fur stripes
                 s = (n1 - 0.5) * amp + (n2 - 0.5) * 8 + streak
                 c = tuple(max(0, min(255, int(k + s))) for k in c)
                 if kind == "elephant" and fname not in ("top", "bottom") and role in ("body", "leg", "lower", "trunk", "head", "hump"):
                     band = hash01(j, (fu + i) // 7, seed + 21)
                     if band > 0.72:
-                        c = mixc(c, (150, 130, 128), 0.28)   # vệt nâu xám
+                        c = mixc(c, (150, 130, 128), 0.28)   # grey brown streaks
                     elif band < 0.2:
                         c = shade(c, 0.86)
                     if j % 5 == 3 and n1 > 0.5:
@@ -219,7 +219,7 @@ def detail(img, kind, p, faces, seed):
             ey = fv + 2
             for ex in (fu + 1, fu + fw - 2):
                 px_(img, ex, ey, (20, 14, 12)); px_(img, ex, ey - 1, (60, 44, 34))
-            for i in range(fw):                               # dải má sáng + sọc trán sẫm
+            for i in range(fw):                               # light cheek band + dark forehead stripe
                 px_(img, fu + i, fv + fh - 1, shade(light, 0.95)); px_(img, fu + i, fv + fh - 2, shade(light, 0.85))
             px_(img, fu + fw // 2 - 1, fv, dark); px_(img, fu + fw // 2, fv, dark); px_(img, fu + fw // 2, fv + 1, dark)
         if name == "snout":
@@ -232,7 +232,7 @@ def detail(img, kind, p, faces, seed):
             for j in range(th):
                 for i in range(tw):
                     px_(img, tu + i, tv + j, dark if (i + j) % 2 == 0 else shade(base, 1.2))
-        if name in ("body", "hump"):                         # lông xám lốm đốm
+        if name in ("body", "hump"):                         # mottled grey fur
             for _ in range(10):
                 i, j = int(hash01(_, seed, 1) * (fw - 1)), int(hash01(_, seed, 2) * (fh - 1))
                 px_(img, fu + i, fv + j, shade(light, 1.05))
@@ -243,12 +243,12 @@ def detail(img, kind, p, faces, seed):
     # ---------------- DEER
     if kind == "deer":
         if name == "body":
-            for i in range(0, w):                              # đốm trắng dọc lưng
+            for i in range(0, w):                              # white spots along the back
                 for j in range(0, d):
                     if hash01(i, j, seed + 9) > 0.80:
                         px_(img, tu + i, tv + j, (236, 214, 176))
             bu, bv, bw, bh = faces["back"]
-            for j in range(bh):                               # mảng mông trắng
+            for j in range(bh):                               # white rump patch
                 for i in range(bw):
                     if (i - bw / 2 + 0.5) ** 2 / (bw / 2.2) ** 2 + (j - bh / 2 + 0.5) ** 2 / (bh / 2.0) ** 2 < 1:
                         px_(img, bu + i, bv + j, (240, 232, 214))
@@ -262,11 +262,11 @@ def detail(img, kind, p, faces, seed):
             ey = fv + 2
             for ex in (fu, fu + fw - 1):
                 px_(img, ex, ey, (24, 18, 16)); px_(img, ex, ey - 1, (236, 224, 200))
-            for j in range(fh):                               # sọc mũi sẫm giữa mặt
+            for j in range(fh):                               # dark nose stripe down the face
                 px_(img, fu + fw // 2 - (1 if fw > 3 else 0), fv + j, shade(base, 0.82))
             for i in range(fw):
                 px_(img, fu + i, fv + fh - 1, (236, 224, 200))
-            for face in ("west", "east"):                     # vệt mắt sẫm kéo ra mũi
+            for face in ("west", "east"):                     # dark eye streak to the nose
                 a, b, c_, d_ = faces[face]
                 for i in range(c_):
                     px_(img, a + i, b + 2, shade(base, 0.7))
@@ -305,7 +305,7 @@ def detail(img, kind, p, faces, seed):
                 px_(img, ex, ey, (16, 12, 14)); px_(img, ex, ey - 1, shade(base, 0.7)); px_(img, ex + (1 if ex < fu + fw // 2 else -1), ey, shade(base, 0.8))
                 px_(img, ex, ey + 1, (200, 190, 196))
             for i in range(fw):
-                px_(img, fu + i, fv + 3, shade(base, 0.78))   # nếp trán
+                px_(img, fu + i, fv + 3, shade(base, 0.78))   # forehead wrinkles
             for face in ("west", "east"):
                 a, b, c_, d_ = faces[face]
                 px_(img, a + c_ - 3, b + 5, (16, 12, 14)); px_(img, a + c_ - 3, b + 4, shade(base, 0.7))
@@ -319,7 +319,7 @@ def detail(img, kind, p, faces, seed):
                         if edge == 0:
                             col = (92, 86, 90)
                         elif (i * 3 + j * 2) % 7 == 0 and edge > 1:
-                            col = (104, 98, 102)             # gân tai
+                            col = (104, 98, 102)             # ear veins
                         px_(img, a + i, b + j, col)
         if name in ("tusk_l", "tusk_r", "tusktip_l", "tusktip_r"):
             for face in ("front", "back", "west", "east", "top", "bottom"):
@@ -353,7 +353,7 @@ def detail(img, kind, p, faces, seed):
         if name in ("right_hind_lower", "left_hind_lower", "right_front_lower", "left_front_lower"):
             pass
         if name in ("right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg"):
-            for face in ("west", "east", "front"):           # vòng xoáy nếp da trên chân
+            for face in ("west", "east", "front"):           # skin wrinkle swirls on legs
                 a, b, c_, d_ = faces[face]
                 cx, cy = c_ // 2, d_ // 2 - 1
                 for k in range(0, 10):
@@ -374,7 +374,7 @@ def detail(img, kind, p, faces, seed):
                 for j in range(d_):
                     for i in range(c_):
                         px_(img, a + i, b + j, (60, 56, 58) if (i + j) % 2 == 0 else (38, 34, 36))
-    # chân/vuốc chung cho boar & deer: móng sẫm
+    # shared legs/claws for boar & deer: dark hooves
     if role == "lower" and kind in ("boar", "deer"):
         for face in ("front", "back", "west", "east"):
             a, b, c_, d_ = faces[face]
@@ -428,7 +428,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
 
-/** SINH TỰ ĐỘNG bởi tools/gen_game.py - đừng sửa tay. Model thú săn (boar, deer, elephant). */
+/** AUTO-GENERATED by tools/gen_game.py - don't edit by hand. Game animal models (boar, deer, elephant). */
 public final class GameModels {{
     private GameModels() {{}}
 
@@ -445,7 +445,7 @@ def wj(path, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2); f.write("\n")
 
 
-ENTITIES = [  # id, kind, tên EN, màu trứng, thịt, số lượng, da, spawn (tag, weight, min, max)
+ENTITIES = [  # id, kind, EN name, egg colours, meat, amount, hide, spawn (tag, weight, min, max)
     ("wild_boar", "boar", "Wild Boar", (0x5C4836, 0xEEE4CA), ("minecraft:porkchop", 2, 4), None, ("aoe2:boar_biomes", 8, 2, 4)),
     ("deer", "deer", "Deer", (0xA47446, 0xE6D0B0), ("minecraft:beef", 1, 3), (0, 2), ("aoe2:deer_biomes", 10, 2, 5)),
     ("wild_elephant", "elephant", "Wild Elephant", (0x7E7E88, 0xF0E8D0), ("minecraft:beef", 6, 10), (2, 4), ("aoe2:elephant_biomes", 3, 1, 3)),
@@ -498,7 +498,7 @@ def main_generate():
 
 
 # ----------------------------------------------------------------------------------------------------------
-# Preview 3D đơn giản (z-buffer, lấy mẫu bề mặt) để kiểm tra hình dáng model trước khi chạy game.
+# Simple 3D preview (z-buffer, surface sampling) to check model shape before running the game.
 def rotm(rx, ry, rz):
     cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
     Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]); Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
@@ -556,7 +556,7 @@ def render(kind, img_tex, uv, yaw, pitch, S=10, size=(420, 400), swing=0.0):
             elif name == "top": pts = np.stack([x0 + w - II * w, np.full_like(II, y0), z0 + JJ * d], -1)
             else: pts = np.stack([x0 + II * w, np.full_like(II, y0 + h), z0 + JJ * d], -1)
             P4 = np.concatenate([pts.reshape(-1, 3), np.ones((pts.size // 3, 1))], 1) @ M.T
-            X, Y, Z = P4[:, 0], 24 - P4[:, 1], -P4[:, 2]               # y lên, trước = +Z... (đầu về -z)
+            X, Y, Z = P4[:, 0], 24 - P4[:, 1], -P4[:, 2]               # y up, front = +Z... (head toward -z)
             Xr = X * cy + Z * sy_; Zr = -X * sy_ + Z * cy
             Yr = Y * cp - Zr * sp; Zr2 = Y * sp + Zr * cp
             sxp = (W / 2 + Xr * S * spec["scale"]).astype(int); syp = (H - 30 - Yr * S * spec["scale"]).astype(int)

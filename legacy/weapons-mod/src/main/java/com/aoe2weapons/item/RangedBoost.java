@@ -1,6 +1,6 @@
 package com.aoe2weapons.item;
 
-/** Vũ khí tầm xa làm mũi tên bắn ra mạnh hơn (xử lý trong CombatEvents). */
+/** Ranged weapons make arrows fire harder (handled in CombatEvents). */
 public interface RangedBoost {
     double getArrowDamageMultiplier();
 }

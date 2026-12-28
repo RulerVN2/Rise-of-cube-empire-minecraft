@@ -1,6 +1,6 @@
 package com.aoe2mod.unit;
 
-/** Thế trận (stance) như AoE2: tấn công chủ động / phòng thủ (chỉ đánh kẻ tấn công mình hoặc chủ) / không đánh. */
+/** Stance like AoE2: aggressive / defensive (only attacks whoever attacks self or owner) / no attack. */
 public enum UnitStance {
     AGGRESSIVE("aggressive"), DEFENSIVE("defensive"), PASSIVE("passive");
 

@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Báo bị tấn công (client): phát tù và, thông báo, và giữ các điểm nhấp nháy đỏ cho minimap (6 giây). */
+/** Under-attack alert (client): horn, message, and keeps flashing red spots for the minimap (6 seconds). */
 public final class AlertClient {
     private static final long LIFE_MS = 6000L;
     private record Ping(double x, double z, long at) {}
@@ -71,12 +71,12 @@ public final class AlertClient {
         if (mc.player != null) mc.player.displayClientMessage(Component.translatable(dawn ? "message.aoe2.dawn" : "message.aoe2.dusk"), true);
     }
 
-    /** Âm thắng / thua (âm UI, nghe rõ dù camera ở xa). */
+    /** Victory / defeat sounds (UI sounds, audible even with a distant camera). */
     public static void resultSound(boolean win) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI((win ? ModSounds.VICTORY : ModSounds.DEFEAT).get(), 1.0F, 0.7F));
     }
 
-    /** Hình vuông thu nhỏ: {x, z, t} với t 0..1 (0 = to nhất, 1 = nhỏ nhất), lặp mỗi 1 giây trong suốt thời gian báo. */
+    /** Shrinking square: {x, z, t} with t 0..1 (0 = largest, 1 = smallest), repeating every second while the alert lasts. */
     public static List<double[]> rings() {
         List<double[]> out = new ArrayList<>();
         long now = System.currentTimeMillis();
@@ -87,7 +87,7 @@ public final class AlertClient {
         return out;
     }
 
-    /** true ở pha "sáng" của nhấp nháy khi còn báo động (dùng để tô đỏ viền minimap). */
+    /** true in the "lit" phase of the blink while alerting (used to tint the minimap border red). */
     public static boolean flashing() {
         long now = System.currentTimeMillis();
         if ((now / 300L) % 2L != 0L) return false;
@@ -97,7 +97,7 @@ public final class AlertClient {
         return false;
     }
 
-    /** Các điểm đang nhấp nháy {x, z} (trả danh sách rỗng ở pha "tắt" của nhấp nháy). */
+    /** The blinking spots {x, z} (empty list in the "off" phase of the blink). */
     public static List<double[]> active() {
         List<double[]> out = new ArrayList<>();
         long now = System.currentTimeMillis();

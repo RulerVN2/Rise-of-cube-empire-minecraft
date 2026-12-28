@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-/** Lưu nền văn minh của người chơi (persistent data, sống sót qua chết/đăng nhập lại) và áp bonus. */
+/** Save the player's civilization (persistent data, survives death / relog) and apply bonuses. */
 public final class CivData {
     public static final String KEY = "aoe2_civ";
     private static final String COLOR_KEY = "aoe2_color";
@@ -35,7 +35,7 @@ public final class CivData {
         return Civ.byId(data(player).getString(KEY));
     }
 
-    /** Người chơi (theo civ đã chọn) có được huấn luyện / nghiên cứu `id` không; chưa chọn civ thì được tất cả. */
+    /** Whether the player (by chosen civ) may train / research `id`; no civ chosen means everything. */
     public static boolean allows(Player player, String id) {
         Civ civ = getCiv(player);
         return civ == null || civ.has(id);
@@ -45,7 +45,7 @@ public final class CivData {
         return PlayerColor.byOrdinal(data(player).getInt(COLOR_KEY));
     }
 
-    /** v447: người chơi đã được gán màu (chọn ở phòng chờ hoặc vào trận) chưa; chưa thì tên chat giữ màu mặc định. */
+    /** v447: whether the player has been given a colour (chosen in the lobby or on joining a match); if not, the chat name keeps the default colour. */
     public static boolean hasColor(Player player) { return data(player).contains(COLOR_KEY); }
 
     public static void setColor(Player player, PlayerColor color) {
@@ -53,7 +53,7 @@ public final class CivData {
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) TeamColors.apply(sp);
     }
 
-    /** Đặt civ, áp bonus; lần chọn đầu tiên nhận thêm bộ vật phẩm khởi đầu. */
+    /** Set the civ, apply bonuses; the first choice also gives a starter item set. */
     public static void setCiv(Player player, Civ civ) {
         CompoundTag d = data(player);
         d.putString(KEY, civ.id);
@@ -79,7 +79,7 @@ public final class CivData {
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.tech.PlayerTechData.sync(sp);
     }
 
-    /** Copy dữ liệu sang bản người chơi mới (sau khi chết). */
+    /** Copy data to the new player copy (after death). */
     public static void copy(Player from, Player to) {
         CompoundTag src = data(from), dst = data(to);
         if (src.contains(KEY)) dst.putString(KEY, src.getString(KEY));

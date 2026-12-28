@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Lao ném: nhấn chuột phải để ném, nhặt lại được như mũi tên. Elite Skirmisher ném mạnh, nhanh hơn. */
+/** Javelin: right click to throw, recoverable like an arrow. Elite Skirmisher throws harder and faster. */
 public class JavelinItem extends Item {
     private final double damage;
     private final float velocity;

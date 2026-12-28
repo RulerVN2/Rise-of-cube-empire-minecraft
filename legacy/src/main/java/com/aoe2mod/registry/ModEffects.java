@@ -7,7 +7,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Hiệu ứng của mod (hiện chỉ có Smoked: khói làm giảm sát thương gây ra). */
+/** The mod's effects (currently only Smoked: smoke reduces damage dealt). */
 public final class ModEffects {
     private ModEffects() {}
 

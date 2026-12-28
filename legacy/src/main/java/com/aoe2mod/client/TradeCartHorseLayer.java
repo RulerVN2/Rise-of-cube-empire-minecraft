@@ -15,15 +15,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.Horse;
 
-/** Con ngựa Minecraft kéo xe buôn: dùng model + texture ngựa vanilla (màu chọn theo UUID xe), chạy cùng nhịp bước của xe. */
+/** Minecraft horse pulling the trade cart: vanilla horse model + texture (colour picked by cart UUID), walking in step with the cart. */
 public class TradeCartHorseLayer extends RenderLayer<TradeCartEntity, TradeCartModel> {
-    /** Gốc model ngựa nằm trước gốc thực thể (px); đuôi ngựa chạm tới đầu càng của xe. */
+    /** The horse model origin is ahead of the entity origin (px); the tail reaches the cart shaft ends. */
     public static final float HORSE_Z = -19.0F;
 
     private static final String[] COATS = {"brown", "chestnut", "black", "darkbrown", "gray", "creamy", "white"};
 
     private final HorseModel<Horse> horse;
-    private Horse dummy;                   // thực thể giả chỉ để HorseModel đọc trạng thái (không ăn / đứng / cưỡi)
+    private Horse dummy;                   // dummy entity only for HorseModel to read state (not eating / rearing / ridden)
 
     public TradeCartHorseLayer(RenderLayerParent<TradeCartEntity, TradeCartModel> parent, EntityRendererProvider.Context ctx) {
         super(parent);

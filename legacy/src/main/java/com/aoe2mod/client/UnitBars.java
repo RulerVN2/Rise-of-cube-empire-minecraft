@@ -14,8 +14,8 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /**
- * Thanh máu trong thế giới trên đầu đơn vị đang được chọn, dùng khi màn hình chỉ huy KHÔNG mở (đóng bảng chỉ huy nhưng vẫn còn chọn).
- * Khi màn hình chỉ huy mở, nó tự vẽ thanh máu 2D (CommandScreen.drawUnitBars) nên ở đây bỏ qua để không vẽ đôi.
+ * World-space health bar over selected units, used when the command screen is NOT open (command panel closed but still selected).
+ * With the command screen open it draws its own 2D health bars (CommandScreen.drawUnitBars) so skip here to avoid drawing twice.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class UnitBars {
@@ -36,13 +36,13 @@ public final class UnitBars {
         MultiBufferSource buffers = event.getMultiBufferSource();
         VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
         float w = 0.6F, h = 0.07F, b = 0.018F;
-        // các hình chữ nhật không chồng lên nhau (tránh z-fighting): 4 cạnh viền, phần máu, phần trống
+        // rectangles don't overlap (no z-fighting): 4 border edges, health part, empty part
         quad(vc, m, -w / 2 - b, h, w / 2 + b, h + b, 0F, 0F, 0F, 1F);
         quad(vc, m, -w / 2 - b, -b, w / 2 + b, 0F, 0F, 0F, 0F, 1F);
         quad(vc, m, w / 2, 0F, w / 2 + b, h, 0F, 0F, 0F, 1F);
         quad(vc, m, -w / 2 - b, 0F, -w / 2, h, 0F, 0F, 0F, 1F);
         int rgb = hp > 0.5F ? 0x3CCB3C : hp > 0.25F ? 0xE0C030 : 0xD83030;
-        float edge = w / 2 - w * hp;                       // trục x cục bộ hướng sang trái màn hình: đầy từ +x về -x
+        float edge = w / 2 - w * hp;                       // local x axis points screen left: fill from +x to -x
         if (hp > 0F) quad(vc, m, edge, 0F, w / 2, h, ((rgb >> 16) & 255) / 255F, ((rgb >> 8) & 255) / 255F, (rgb & 255) / 255F, 1F);
         if (hp < 1F) quad(vc, m, -w / 2, 0F, edge, h, 0.29F, 0.08F, 0.08F, 1F);
         if (buffers instanceof MultiBufferSource.BufferSource bs) bs.endBatch(RenderType.debugQuads());

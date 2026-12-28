@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Như Reign of Nether (OrthoViewMixin): trong camera RTS thay ma trận chiếu phối cảnh bằng ma trận trực giao.
- * Tên phương thức ghi cả tên Mojang (môi trường dev) và tên SRG (bản chạy thật) vì không dùng refmap.
- * Mixin này không bắt buộc: nếu không áp dụng được, RtsCamera tự dùng lại phép chiếu phối cảnh gần trực giao.
+ * Like Reign of Nether (OrthoViewMixin): in the RTS camera replace the perspective projection matrix with an orthographic one.
+ * Method names listed in both Mojang (dev) and SRG (release) form since no refmap is used.
+ * This mixin is optional: if it can't apply, RtsCamera falls back to a near-orthographic perspective.
  */
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {

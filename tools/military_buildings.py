@@ -1,4 +1,4 @@
-"""Barracks, Archery Range, Stable theo ảnh tham khảo (mẫu khối vanilla). Mặt trước là -z; lõi ở (w//2, 0, d//2), y=-1 là lớp nền."""
+"""Barracks, Archery Range, Stable from reference images (vanilla block templates). Front is -z; core at (w//2, 0, d//2), y=-1 is the floor layer."""
 import math
 from bgrid import Grid, stairs
 
@@ -19,15 +19,15 @@ def stone(x, y, z):
 
 
 def tile_pick(base="birch", alt="jungle", k=2):
-    """Mái ngói be + nâu hồng xen kẽ như ảnh."""
+    """Tile roof alternating beige + rose brown like the image."""
     def pick(a, pos, i):
         return alt if hsh(a, pos, i) % 5 < k else base
     return pick
 
 
 def gable_roof(g, ridge_axis, y0, lo, hi, a0, a1, pick):
-    """Mái hai dốc. ridge_axis='x': sống mái chạy theo x, các hàng theo z từ lo..hi (lẻ hàng). 'z': ngược lại.
-    pick(a, pos, i) -> tên vật liệu (hoặc 'hay' để đặt khối rơm). Trả về y của đỉnh sống mái."""
+    """Two slope roof. ridge_axis='x': ridge along x, rows by z from lo..hi (odd rows). 'z': the reverse.
+    pick(a, pos, i) -> material name (or 'hay' to place a hay bale). Returns the ridge y."""
     mid = (lo + hi) // 2
     for pos in range(lo, hi + 1):
         i = min(pos - lo, hi - pos)
@@ -56,7 +56,7 @@ def post(g, x, y0, y1, z, block=DLOG):
 
 
 def dummy(g, x, z, y=0):
-    """Hình nộm tập: cọc, thân rơm, hai tay, đầu bí."""
+    """Training dummy: post, straw body, two arms, pumpkin head."""
     g.set(x, y, z, "minecraft:oak_fence")
     g.set(x, y + 1, z, "minecraft:oak_fence")
     g.set(x, y + 2, z, "minecraft:hay_block")
@@ -71,30 +71,30 @@ def bush(g, x, y, z):
 
 # =============================================================================== BARRACKS
 def barracks():
-    """15x13x19. Sân có tường (đáy đá, mép ván be), cổng đá có vòm ở góc trước trái, sảnh nửa gỗ hai tầng ở phía sau,
-    mái ngói be - nâu hồng, dải xanh dưới cửa sổ tầng 2, hình nộm tập trong sân. Lõi ở giữa sân (7,0,9)."""
+    """15x13x19. Walled yard (stone base, beige plank top), arched stone gate at the front left, two storey half timbered hall at the back,
+    beige - rose tile roof, green band under the upper windows, training dummies in the yard. Core mid yard (7,0,9)."""
     W, H, D = 15, 13, 19
     g = Grid(W, H, D)
-    HZ0, HZ1 = 11, 17                    # tường sảnh theo z
+    HZ0, HZ1 = 11, 17                    # hall walls along z
     MID = (HZ0 - 1 + HZ1 + 1) // 2       # 14
-    # --- nền sân: đường đá + đất
+    # --- yard floor: stone path + dirt
     for x in range(W):
         for z in range(D):
             k = hsh(x, z) % 9
             g.set(x, -1, z, "minecraft:gravel" if k == 0 else ("minecraft:coarse_dirt" if k < 3 else "minecraft:dirt_path"))
     for z in range(0, 11):
         for x in (3, 4):
-            g.set(x, -1, z, "minecraft:stone_bricks" if (z + x) % 2 else "minecraft:cobblestone")   # lối từ cổng
+            g.set(x, -1, z, "minecraft:stone_bricks" if (z + x) % 2 else "minecraft:cobblestone")   # path from the gate
     for z in range(5, 11):
         for x in range(5, 11):
             g.set(x, -1, z, "minecraft:dirt_path")
-    # --- sảnh: bệ đá, sàn ván
+    # --- hall: stone plinth, plank floor
     for x in range(W):
         for z in range(HZ0, HZ1 + 1):
             edge = x in (0, W - 1) or z in (HZ0, HZ1)
             g.set(x, -1, z, "minecraft:stone_bricks")
             g.set(x, 0, z, stone(x, 0, z) if edge else "minecraft:spruce_planks")
-    # --- tường sảnh
+    # --- hall walls
     def roof_y(z):
         return 6 + min(z - (HZ0 - 1), (HZ1 + 1) - z)
     posts_front = {0, 5, 9, 14}
@@ -107,18 +107,18 @@ def barracks():
             is_post = (x in (0, W - 1) and z in (HZ0, MID, HZ1)) or (z in (HZ0, HZ1) and x in posts_front)
             for y in range(1, top + 1):
                 if z == HZ0 and 6 <= x <= 8 and y <= 3:
-                    continue                                   # cửa vòm
+                    continue                                   # arch door
                 if is_post:
                     g.set(x, y, z, f"{DLOG}[axis=y]")
                 elif y == 1:
                     g.set(x, y, z, stone(x, y, z))
                 elif y == 4 and z in (HZ0,):
-                    g.set(x, y, z, "minecraft:blue_wool")      # dải xanh trước sảnh
+                    g.set(x, y, z, "minecraft:blue_wool")      # green band on the hall front
                 elif y == 4:
                     g.set(x, y, z, f"{DLOG}[axis={'z' if ends else 'x'}]")
                 else:
                     g.set(x, y, z, PLASTER)
-            # cửa sổ
+            # windows
             if not is_post:
                 if z in (HZ0, HZ1) and x in (2, 3, 11, 12):
                     for y in (2, 3, 5, 6):
@@ -127,9 +127,9 @@ def barracks():
                 if ends and z in (HZ0 + 2, HZ1 - 2):
                     for y in (2, 3):
                         g.set(x, y, z, "minecraft:glass_pane[north=true,south=true]")
-    for y in range(5, 7):                                      # xà nối cột ngay dưới mái
+    for y in range(5, 7):                                      # beam linking posts just under the roof
         pass
-    # vòm cửa: lintel + thang đá + cổng gỗ lùi vào
+    # door arch: lintel + stone stairs + recessed wooden gate
     g.set(6, 4, HZ0, stairs("stone_brick_stairs", "east", "top"))
     g.set(7, 4, HZ0, "minecraft:stone_bricks")
     g.set(8, 4, HZ0, stairs("stone_brick_stairs", "west", "top"))
@@ -140,9 +140,9 @@ def barracks():
     for x in (6, 7, 8):
         g.set(x, 0, HZ0 - 1, stairs("stone_brick_stairs", "south"))
         g.set(x, -1, HZ0 - 1, "minecraft:stone_bricks")
-    # --- mái sảnh (sống mái chạy theo x)
+    # --- hall roof (ridge along x)
     gable_roof(g, "x", 6, HZ0 - 1, HZ1 + 1, 0, W - 1, tile_pick())
-    # --- trong sảnh
+    # --- inside the hall
     for x, z in ((3, 14), (11, 14)):
         g.set(x, 4, z, "minecraft:lantern[hanging=true]")
     for x in (2, 3, 4):
@@ -155,18 +155,18 @@ def barracks():
         g.set(1, 1, z, "minecraft:oak_fence")
         g.set(13, 1, z, "minecraft:oak_fence")
     g.set(7, 1, 15, "minecraft:red_carpet") if False else None
-    # --- tường sân: đáy đá, mép ván be
+    # --- yard wall: stone base, beige plank top
     for z in range(1, HZ0):
         for x in (0, W - 1):
             g.set(x, 0, z, stone(x, 0, z)); g.set(x, 1, z, stone(x, 1, z)); g.set(x, 2, z, "minecraft:birch_planks")
     for x in range(7, W - 1):
         g.set(x, 0, 0, stone(x, 0, 0)); g.set(x, 1, 0, stone(x, 1, 0)); g.set(x, 2, 0, "minecraft:birch_planks")
-    for x, z in ((14, 0), (0, 10), (14, 10)):                  # trụ góc
+    for x, z in ((14, 0), (0, 10), (14, 10)):                  # corner posts
         g.set(x, 3, z, "minecraft:lantern[hanging=false]")
-    for z in (3, 7):                                           # cột chống mép tường (nâu)
+    for z in (3, 7):                                           # wall edge buttresses (brown)
         for x in (0, W - 1):
             g.set(x, 1, z, f"{DLOG}[axis=y]")
-    # --- cổng đá (góc trước trái): khối đặc, khoét lối, mái sống mái theo z
+    # --- stone gate (front left corner): solid block with a passage cut, gable along z
     GW, GD = 7, 5
     def gtop(x):
         return 3 + min(x, GW - 1 - x)
@@ -183,12 +183,12 @@ def barracks():
         g.set(4, 2, z, stairs("stone_brick_stairs", "east", "top"))
         g.set(3, 2, z, "minecraft:stone_bricks")
     gable_roof(g, "z", 4, 0, GW - 1, 0, GD - 1, tile_pick("jungle", "birch", 2))
-    for x in (1, 5):                                           # cờ xanh hai bên vòm
+    for x in (1, 5):                                           # blue flags beside the arch
         g.set(x, 1, 0, "minecraft:blue_wool")
         g.set(x, 2, 0, "minecraft:blue_wool")
     g.set(1, 3, 0, "minecraft:lantern[hanging=false]")
     g.set(5, 3, 0, "minecraft:lantern[hanging=false]")
-    # --- sân: hình nộm, kệ, rơm, bụi cây
+    # --- yard: dummies, racks, straw, bushes
     dummy(g, 4, 6)
     dummy(g, 10, 6)
     dummy(g, 11, 3)
@@ -206,11 +206,11 @@ def barracks():
 
 # =============================================================================== ARCHERY RANGE
 def archery_range():
-    """19x17x15. Tháp bát giác cao có mái chóp ở trái sau (thang gỗ + sàn lan can), sảnh nửa gỗ mái ngói be - nâu hồng ở phải
-    (sống mái theo x), mái hiên kéo dài ra trước có cột và đống gỗ, hàng bia bắn phía trước trái. Lõi trong sảnh (9,0,7)."""
+    """19x17x15. Tall octagonal tower with a spire at the back left (wooden ladder + railed floor), half timbered hall with beige - rose tile roof on the right
+    (ridge along x), eaves extended forward with posts and woodpile, a row of targets front left. Core in the hall (9,0,7)."""
     W, H, D = 19, 17, 15
     g = Grid(W, H, D)
-    HX0, HX1, HZ0, HZ1 = 8, 18, 5, 11        # tường sảnh
+    HX0, HX1, HZ0, HZ1 = 8, 18, 5, 11        # hall walls
     for x in range(W):
         for z in range(D):
             k = hsh(x, z, 3) % 8
@@ -228,12 +228,12 @@ def archery_range():
         for z in range(HZ0, HZ1 + 1):
             if not (x in (HX0, HX1) or z in (HZ0, HZ1)):
                 continue
-            ends = x in (HX0, HX1)                            # đầu hồi (trái/phải) cao tới mái
+            ends = x in (HX0, HX1)                            # gable ends (left/right) up to the roof
             top = roof_y(z) - 1 if ends else 6
             is_post = (ends and z in (HZ0, MIDZ, HZ1)) or ((z in (HZ0, HZ1)) and x in (HX0, 11, 15, HX1))
             for y in range(1, top + 1):
                 if z == HZ0 and 12 <= x <= 14 and y <= 3:
-                    continue                                   # cửa chính
+                    continue                                   # main door
                 if is_post:
                     g.set(x, y, z, f"{DLOG}[axis=y]")
                 elif y == 1:
@@ -259,9 +259,9 @@ def archery_range():
         for y in (1, 2, 3):
             g.set(x, y, HZ0 + 1, "minecraft:dark_oak_planks")
     g.set(13, 3, HZ0 + 1, "minecraft:dark_oak_planks")
-    # mái sảnh: sống mái theo x, các hàng theo z 4..12
+    # hall roof: ridge along x, rows by z 4..12
     gable_roof(g, "x", 6, HZ0 - 1, HZ1 + 1, HX0 - 1, HX1, tile_pick())
-    # mái hiên kéo dài ra trước (hai hàng tiếp nối dốc mái), cột gỗ và đống gỗ
+    # eaves extended forward (two rows continuing the slope), wooden posts and woodpile
     for x in range(10, 19):
         for z, y in ((3, 5), (2, 4)):
             g.set(x, y, z, stairs("birch_stairs" if hsh(x, z) % 3 else "jungle_stairs", "south"))
@@ -272,10 +272,10 @@ def archery_range():
             g.set(x, y, 4, "minecraft:oak_log[axis=x]" if (x + y) % 2 else "minecraft:spruce_log[axis=x]")
     g.set(18, 0, 3, "minecraft:barrel[facing=up]")
     g.set(10, 0, 3, "minecraft:hay_block")
-    for x in (11, 15):                                        # cờ xanh hai bên cửa (dưới mái hiên)
+    for x in (11, 15):                                        # blue flags beside the door (under the eaves)
         for y in (2, 3):
             g.set(x, y, HZ0 - 2, "minecraft:blue_wool")
-    # --- tháp bát giác: tâm (4,8), cao tới y9
+    # --- octagonal tower: centre (4,8), up to y9
     CX, CZ = 4, 8
 
     def in_oct(dx, dz, r=2):
@@ -303,12 +303,12 @@ def archery_range():
                 else:
                     g.set(x, y, z, PLASTER)
     for y in (1, 2):
-        g.set(CX, y, CZ - 2, "minecraft:air")                  # cửa tháp ở mặt trước
-    for dx in range(-1, 2):                                    # sàn lửng y4 trong tháp
+        g.set(CX, y, CZ - 2, "minecraft:air")                  # tower door on the front
+    for dx in range(-1, 2):                                    # mezzanine y4 in the tower
         for dz in range(-1, 2):
             g.set(CX + dx, 4, CZ + dz, "minecraft:spruce_planks")
     g.set(CX, 7, CZ, "minecraft:lantern[hanging=true]") if False else None
-    # mái chóp
+    # spire
     for layer, (y, r2) in enumerate(((10, 10), (11, 6), (12, 2), (13, 1), (14, 0))):
         cs = {(dx, dz) for dx in range(-3, 4) for dz in range(-3, 4) if dx * dx + dz * dz <= r2}
         for dx, dz in cs:
@@ -326,7 +326,7 @@ def archery_range():
                 g.set(x, y, z, stairs(f"{pick}_stairs", face))
             else:
                 g.set(x, y, z, f"minecraft:{pick}_planks")
-    # --- thang gỗ lên sàn trái tháp: bậc theo +z ở x=1, sàn y4 có lan can, cửa vào tháp ở y5
+    # --- wooden ladder to the left floor of the tower: steps along +z at x=1, floor y4 with railing, door into the tower at y5
     for i, z in enumerate(range(2, 7)):
         g.set(1, i, z, stairs("spruce_stairs", "south"))
         for y in range(0, i):
@@ -340,9 +340,9 @@ def archery_range():
     for z in (7, 10):
         post(g, 0, 0, 3, z, "minecraft:spruce_log")
     for y in (5, 6):
-        g.set(2, y, CZ, "minecraft:air")                      # cửa sàn -> tháp
+        g.set(2, y, CZ, "minecraft:air")                      # floor door -> tower
     g.set(2, 4, CZ, "minecraft:spruce_planks")
-    # --- bia bắn: đường ván + 3 bia trên cọc
+    # --- targets: plank lane + 3 targets on posts
     for x in range(2, 10):
         g.set(x, -1, 1, "minecraft:spruce_planks")
     for tx, tz in ((3, 1), (6, 2), (9, 1)):
@@ -351,7 +351,7 @@ def archery_range():
         g.set(tx, 0, tz + 1, "minecraft:hay_block")
     for x, z in ((3, 4), (8, 4)):
         g.set(x, 0, z, "minecraft:barrel[facing=up]")
-    # --- trong sảnh
+    # --- inside the hall
     for x, z in ((11, 8), (16, 8)):
         g.set(x, 4, z, "minecraft:lantern[hanging=true]")
     g.set(17, 1, 10, "minecraft:fletching_table")
@@ -366,23 +366,23 @@ def archery_range():
 
 # =============================================================================== STABLE
 def stable():
-    """15x10x11. Mái tranh dài (nâu xám, mảng rơm vàng), sống mái theo x; mặt trước hở có cột gỗ + dải xanh dưới mái;
-    đầu trái là phòng yên cương kín có ống khói; chuồng ngựa có vách, máng cỏ, đống rơm ngoài. Lõi (7,0,5)."""
+    """15x10x11. Long thatched roof (grey brown, yellow straw patches), ridge along x; open front with wooden posts + green band under the eaves;
+    left end is a closed tack room with a chimney; horse stalls with partitions, mangers, straw piles outside. Core (7,0,5)."""
     W, H, D = 15, 11, 11
     g = Grid(W, H, D)
     for x in range(W):
         for z in range(D):
             k = hsh(x, z, 5) % 7
             g.set(x, -1, z, "minecraft:podzol" if k == 0 else ("minecraft:coarse_dirt" if k < 3 else ("minecraft:dirt_path" if k < 6 else "minecraft:dirt")))
-    # nền chuồng: ván + rơm
+    # stall floor: planks + straw
     for x in range(W):
         for z in range(2, 9):
             g.set(x, -1, z, "minecraft:coarse_dirt" if (x + z) % 3 else "minecraft:podzol")
-    for x in range(0, 5):                                     # phòng yên cương sàn ván
+    for x in range(0, 5):                                     # tack room plank floor
         for z in range(2, 9):
             g.set(x, -1, z, "minecraft:stone_bricks")
             g.set(x, 0, z, "minecraft:spruce_planks")
-    # --- tường: phòng trái kín, tường sau kín, cột trước
+    # --- walls: left room closed, back wall closed, front posts
     RIDGE = 5
     def roof_y(z):
         return 4 + min(z - 1, 9 - z)
@@ -398,7 +398,7 @@ def stable():
             is_post = (x in (0, 4, 5, 8, 11, 14)) and (z in (2, 8)) or (x in (0, W - 1) and z in (2, 5, 8)) or (x == 4 and z in (2, 8))
             for y in range(0 if (room_wall or edge_back) else 1, top + 1):
                 if edge_front and x == 2 and y in (1, 2):
-                    continue                                   # cửa phòng yên cương
+                    continue                                   # tack room door
                 if is_post:
                     g.set(x, y, z, "minecraft:spruce_log[axis=y]")
                 elif y <= 1 and (edge_back or room_wall):
@@ -407,20 +407,20 @@ def stable():
                     continue
                 else:
                     g.set(x, y, z, PLASTER if y != 3 else "minecraft:spruce_planks")
-    # cột trước phần chuồng hở + dải xanh
+    # front posts of the open stall + green band
     for x in (5, 8, 11, 14):
         post(g, x, 1, 4, 2, "minecraft:spruce_log")
     for x in range(5, 15):
         if x not in (5, 8, 11, 14):
             g.set(x, 4, 2, "minecraft:blue_wool")
-    for x in (6, 7, 9, 10, 12, 13):                            # cửa sổ phòng sau/chuồng
+    for x in (6, 7, 9, 10, 12, 13):                            # back room/stall windows
         pass
     for x in (2, 3):
         g.set(x, 3, 8, "minecraft:glass_pane[east=true,west=true]")
         g.set(x, 2, 8, "minecraft:glass_pane[east=true,west=true]")
     g.set(1, 3, 2, "minecraft:glass_pane[east=true,west=true]")
     g.set(3, 3, 2, "minecraft:glass_pane[east=true,west=true]")
-    # vách chuồng + máng cỏ
+    # stall partitions + mangers
     for x in (8, 11):
         for z in (3, 4, 5, 6):
             g.set(x, 0, z, "minecraft:oak_fence")
@@ -432,13 +432,13 @@ def stable():
     g.set(14, 0, 3, "minecraft:water_cauldron[level=3]")
     for z in (3, 4):
         g.set(14, 0, z + 2, "minecraft:oak_fence") if False else None
-    # phòng yên cương: rương, bàn, giá
+    # tack room: chest, table, rack
     g.set(1, 1, 7, "minecraft:chest[facing=south]")
     g.set(2, 1, 7, "minecraft:barrel[facing=up]")
     g.set(3, 1, 7, "minecraft:loom[facing=south]") if False else g.set(3, 1, 7, "minecraft:crafting_table")
     g.set(2, 3, 4, "minecraft:lantern[hanging=true]")
     g.set(9, 3, 4, "minecraft:lantern[hanging=true]")
-    # --- mái tranh dài
+    # --- long thatched roof
     def thatch(a, pos, i):
         if i >= 2 and a >= 6 and hsh(a, pos) % 3 != 0:
             return "hay"
@@ -446,15 +446,15 @@ def stable():
             return "hay"
         return "spruce"
     gable_roof(g, "x", 4, 1, 9, 0, W - 1, thatch)
-    for x in range(W):                                        # dải xanh dọc mép mái phía trước và sau
+    for x in range(W):                                        # green band along the front and back eaves
         g.set(x, 4, 1, "minecraft:blue_wool")
         g.set(x, 4, 9, "minecraft:blue_wool")
-    # ống khói đá xuyên mái
+    # stone chimney through the roof
     for y in range(1, 9):
         g.set(1, y, 7, "minecraft:stone_bricks" if y % 3 else "minecraft:cobblestone")
     g.set(1, 9, 7, "minecraft:cobblestone_wall")
     g.set(1, 10, 7, "minecraft:cobblestone_wall")
-    # --- ngoài: đống rơm, xe, hàng rào quanh, thùng
+    # --- outside: straw piles, cart, fence around, barrels
     for pos in ((13, 0, 9), (14, 0, 9), (13, 0, 10), (14, 0, 10), (14, 1, 10), (13, 1, 10), (14, 1, 9)):
         g.set(*pos, "minecraft:hay_block")
     g.set(10, 0, 9, "minecraft:barrel[facing=up]")

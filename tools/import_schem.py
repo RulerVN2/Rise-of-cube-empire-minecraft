@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""v549: nhập bộ Concept Revamp (.schem Sponge v2) -> data/aoe2/buildings/<slot>_<civ>.json.
-Dùng: python3 tools/import_schem.py <thư mục Faction_Concept_Revamp>
-- Offset y=-1: lớp đầu của schem là lớp móng y=-1 của mẫu.
-- Mẫu nhỏ hơn khung Building thì được đặt giữa khung (ô lõi (W/2,0,D/2) vẫn nằm giữa); khối của mẫu ở đúng ô lõi (y0) bị bỏ, khối phía trên giữ nguyên.
-- Barracks Human giữ bản v547 (tools/gen_barracks_human.py), không nhập đè."""
+"""v549: import the Concept Revamp pack (.schem Sponge v2) -> data/aoe2/buildings/<slot>_<civ>.json.
+Use: python3 tools/import_schem.py <Faction_Concept_Revamp folder>
+- Offset y=-1: the schem's first layer is the template's y=-1 foundation layer.
+- Templates smaller than the Building frame are centred in it (core cell (W/2,0,D/2) stays centred); the block at the core cell (y0) is removed, blocks above kept.
+- Human Barracks keeps v547 (tools/gen_barracks_human.py), not overwritten."""
 import gzip, json, os, re, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +58,7 @@ def read_nbt(b):
 def load(path):
     d = read_nbt(gzip.open(path).read()); d = d.get("Schematic", d)
     W, H, L = d["Width"], d["Height"], d["Length"]
-    if "Blocks" in d:                                  # Sponge v3 (Kodari): Blocks.Palette / Blocks.Data, lớp đầu là lớp móng
+    if "Blocks" in d:                                  # Sponge v3 (Kodari): Blocks.Palette / Blocks.Data, the first layer is the foundation
         pal = {v: k for k, v in d["Blocks"]["Palette"].items()}; data = d["Blocks"]["Data"]
     else:
         pal = {v: k for k, v in d["Palette"].items()}; data = d["BlockData"]
@@ -96,13 +96,13 @@ def convert(path, slot, dims):
         if n not in pal: pal.append(n)
         out.append([x + ox, y, z + oz, pal.index(n)])
     core = (bw // 2, 0, bd // 2)
-    out = [b for b in out if tuple(b[:3]) != core]          # v564: ô lõi (một ô y0) sẽ bị khối lõi thay thế; khối của mẫu ở đó bị bỏ, phía trên xây tự do
+    out = [b for b in out if tuple(b[:3]) != core]          # v564: the core cell (one y0 cell) will be replaced by the core block; the template's block there is removed, free to build above
     assert any(n.startswith("minecraft:blue_") for n in pal), (path, "thiếu blue_wool")
     return {"size": [bw, bh, bd], "palette": pal, "blocks": out}
 
 
 def main(src, only=None):
-    """only = tên phe (vd. "Nomad"): thư mục phẳng chứa <tên>.schem của phe đó; file hỏng bị bỏ qua và báo lỗi."""
+    """only = faction name (e.g. "Nomad"): a flat folder with that faction's <name>.schem; bad files skipped with an error."""
     dims = building_dims()
     for fac, m in SLOTS.items():
         if only and fac != only: continue
@@ -116,7 +116,7 @@ def main(src, only=None):
                 if not only: raise
                 print("BO QUA", fac, name, e); continue
             targets = [slot]
-            if slot == "lumber_camp": targets.append("mining_camp")      # Mining Camp gộp vào Storage Pit: cùng kiểu
+            if slot == "lumber_camp": targets.append("mining_camp")      # Mining Camp merged into Storage Pit: same type
             for t in targets:
                 with open(os.path.join(OUT, f"{t}_{civ}.json"), "w", encoding="utf-8") as f:
                     json.dump(j, f); f.write("\n")

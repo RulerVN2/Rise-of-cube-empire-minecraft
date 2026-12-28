@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v358: Heavy Mounted Crossbowman co nỏ rieng (heavy_mounted_crossbowman_crossbow), khong chung nỏ voi Mounted Crossbowman.
+"""v358: Heavy Mounted Crossbowman has its own crossbow (heavy_mounted_crossbowman_crossbow), not shared with Mounted Crossbowman.
 Sinh model (sao tu Mounted, doi ten), texture goc (sao tu Mounted, bi ghi de boi tools/art_override), lang va cong thuc. Chay truoc apply_overrides."""
 import json, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))

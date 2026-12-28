@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Nâng độ phân giải + chi tiết (HD) cho vũ khí, khiên, icon giáp (16 -> 64), lớp giáp mặc trên người (64x32 -> 128x64)
-và skin lính (64x64 -> 128x128). Chạy SAU gen_textures/gen_units (build_all gọi). Chỉ xử lý ảnh còn ở kích thước gốc,
-nên chạy lại nhiều lần không nhân đôi. Xem trước: python3 tools/gen_hd.py --preview out.png
+"""Higher resolution + detail (HD) for weapons, shields, armour icons (16 -> 64), worn armour layers (64x32 -> 128x64)
+and soldier skins (64x64 -> 128x128). Run AFTER gen_textures/gen_units (build_all calls it). Only processes images at original size,
+so running repeatedly doesn't double. Preview: python3 tools/gen_hd.py --preview out.png
 
-Vật phẩm: EPX x2 hai lần (mượt đường chéo, giữ pixel-art) -> bỏ viền dày, vẽ lại viền 1px tối cùng tông ->
-đổ sáng bo tròn (đèn từ trên-trái) + điểm sáng kim loại + vân gỗ/da.
-Giáp/skin: EPX x2, vòng xích thật (mỗi ô xích là một vòng có lỗ, sáng trên-trái), nổi khối (emboss) + hạt vải/kim loại."""
+Items: EPX x2 twice (smooth diagonals, keep pixel art) -> remove thick border, redraw a same-tone 1px dark border ->
+rounded shading (light from top left) + metal highlights + wood/leather grain.
+Armour/skins: EPX x2, real chainmail rings (each cell a ring with a hole, lit top left), emboss + cloth/metal grain."""
 import os, sys, zlib
 import numpy as np
 from PIL import Image, ImageFilter
@@ -55,9 +55,9 @@ def _sat(rgb):
     return (mx - mn) / np.maximum(mx, 1)
 
 
-# ------------------------------------------------------------------ vật phẩm 16x16 -> 64x64
+# ------------------------------------------------------------------ 16x16 items -> 64x64
 def hd_item(img, seed, scale=4, peel=1):
-    """peel=0: giữ nguyên viền gốc (khiên), không vẽ viền mới."""
+    """peel=0: keep the original border (shields), no new border."""
     rng = np.random.default_rng(zlib.crc32(seed.encode()))
     a = np.array(img.convert("RGBA"))
     H, W = a.shape[:2]
@@ -67,8 +67,8 @@ def hd_item(img, seed, scale=4, peel=1):
     lum = rgb @ LUMA
     pa = np.pad(al, 1)
     full = pa[:-2, 1:-1] & pa[2:, 1:-1] & pa[1:-1, :-2] & pa[1:-1, 2:]
-    ol = al & ~full & (lum < 95) & (peel > 0)    # viền ngoài tối của bản gốc
-    for _ in range(peel - 1):                    # khiên: viền dày 2 lớp
+    ol = al & ~full & (lum < 95) & (peel > 0)    # original's dark outer edge
+    for _ in range(peel - 1):                    # shield: 2 layer thick border
         po = np.pad(ol | ~al, 1, constant_values=True)
         touch = po[:-2, 1:-1] | po[2:, 1:-1] | po[1:-1, :-2] | po[1:-1, 2:]
         ol = ol | (al & touch & (lum < 95))
@@ -94,7 +94,7 @@ def hd_item(img, seed, scale=4, peel=1):
     S = scale
     f = base[..., :3].astype(float)
     sil = base[..., 3] >= 128
-    # --- đổ sáng bo tròn từ alpha mờ
+    # --- rounded shading from the blurred alpha
     bl = _blur(sil.astype(float), S * 0.42)
     gy, gx = np.gradient(bl)
     shade = np.clip((gx + gy) * 2.1, -0.62, 0.62)
@@ -102,27 +102,27 @@ def hd_item(img, seed, scale=4, peel=1):
     lum2 = f @ LUMA
     sat2 = _sat(f / 255.0)
     metal = (sat2 < 0.2) & (lum2 > 110)
-    f += (np.clip(shade - 0.16, 0, 1) * 150 * metal)[..., None]             # điểm sáng kim loại cạnh trên-trái
-    # --- v188: phản chiếu kiểu Phong (đèn trên-trái) trên chiều cao mờ + làm rõ khe (cavity) + ánh viền
+    f += (np.clip(shade - 0.16, 0, 1) * 150 * metal)[..., None]             # metal highlight on the top left edge
+    # --- v188: Phong style reflection (light top left) on a blurred height + cavity + rim light
     hgt = _blur(sil.astype(float), S * 0.75) * S * 1.6
     hy, hx = np.gradient(hgt)
     nx, ny, nz = -hx, -hy, np.ones_like(hx)
     nl = np.sqrt(nx * nx + ny * ny + nz * nz)
     Hv = np.array([-0.42, -0.42, 0.95]); Hv /= np.linalg.norm(Hv)
     spec = np.clip((nx * Hv[0] + ny * Hv[1] + nz * Hv[2]) / nl, 0, 1) ** 60
-    glossy = (sat2 < 0.34) | (lum2 > 150)                       # kim loại / vàng
+    glossy = (sat2 < 0.34) | (lum2 > 150)                       # metal / gold
     f += (spec * np.where(metal, 62.0, np.where(glossy, 34.0, 12.0)))[..., None]
     l01 = (f @ LUMA) / 255.0
-    cav = np.clip(_blur(l01, S * 0.6) - l01, 0, 0.5)             # chỗ tối hơn xung quanh = khe, đậm thêm
+    cav = np.clip(_blur(l01, S * 0.6) - l01, 0, 0.5)             # darker than surroundings = cavity, darken more
     f *= (1.0 - 0.9 * cav)[..., None]
-    rim = np.clip(bl - _blur(sil.astype(float), S * 1.3), 0, 1)   # mép dưới-phải hơi tối, trên-trái hơi sáng
+    rim = np.clip(bl - _blur(sil.astype(float), S * 1.3), 0, 1)   # bottom right edge slightly darker, top left slightly lighter
     f *= (1.0 - 0.35 * np.clip(-(gx + gy) * 3.0, 0, 1) * (rim > -1))[..., None]
-    # --- vân vật liệu
+    # --- material grain
     warm = (sat2 > 0.28) & (lum2 < 175)
     noise = rng.normal(0, 1, f.shape[:2])
     streak = np.sin((np.arange(f.shape[0])[:, None] + np.arange(f.shape[1])[None, :]) * 1.7) * 0.5
     f *= (1.0 + (0.035 * noise + 0.03 * streak * warm + 0.012 * noise * ~warm))[..., None]
-    # --- viền 1px tối cùng tông
+    # --- same-tone 1px dark border
     pe = np.pad(sil, 1)
     er = pe[:-2, 1:-1] & pe[2:, 1:-1] & pe[1:-1, :-2] & pe[1:-1, 2:] & sil
     edge = sil & ~er
@@ -135,7 +135,7 @@ def hd_item(img, seed, scale=4, peel=1):
     return Image.fromarray(out, "RGBA")
 
 
-# ------------------------------------------------------------------ lớp giáp 64x32 -> 128x64 / skin 64x64 -> 128x128
+# ------------------------------------------------------------------ armour layer 64x32 -> 128x64 / skin 64x64 -> 128x128
 RING = np.array([[0.74, 1.14, 1.22, 0.80],
                  [1.10, 0.46, 0.52, 0.88],
                  [1.04, 0.50, 0.48, 0.76],
@@ -166,7 +166,7 @@ def hd_layer(img, seed, mail=None, emboss=0.40, grain=0.02):
         sat1 = _sat(rgb1 / 255.0)
         lum1 = rgb1 @ LUMA
         m1 &= (sat1 < 0.30) & (lum1 < 232) & (lum1 > 40)
-        # màu trung bình theo ô xích 2x2 (điểm nguyên của bản gốc)
+        # average colour per 2x2 ring cell (original integer points)
         mean = np.zeros((h, w, 3))
         cnt = np.zeros((h, w))
         for y in range(0, h, 2):
@@ -197,7 +197,7 @@ def hd_skin(img, seed):
     return hd_layer(img, seed, None, emboss=0.30, grain=0.015)
 
 
-# ------------------------------------------------------------------ chạy toàn bộ
+# ------------------------------------------------------------------ run everything
 ITEM_SKIP = ("summon_card", "spawn_egg", "lumber_camp", "mining_camp", "mill", "town_center")
 
 
@@ -241,7 +241,7 @@ def run():
     print(f"ok: HD ({n} textures)")
 
 
-# ------------------------------------------------------------------ xem trước
+# ------------------------------------------------------------------ preview
 def _dye(T, O, color):
     r, g, b = (color >> 16) & 255, (color >> 8) & 255, color & 255
     t = np.array(T.convert("RGBA")).astype(float)
@@ -272,7 +272,7 @@ def _doll(sid, color, k, root=None):
 
 
 def preview(path, ids=None, color=0x2F5FD0, old_root=None):
-    """Hàng trên: bản 1x (nếu có old_root), hàng dưới: bản HD hiện tại."""
+    """Top row: 1x version (if old_root), bottom row: current HD."""
     ids = ids or ["militia", "long_swordsman", "elite_longbowman", "elite_throwing_axeman", "elite_cataphract",
                   "elite_mangudai", "champion", "rocket_soldier"]
     rows = 2 if old_root else 1

@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v864: đo cân bằng bằng trận thật. Mỗi trận cho hai đội cùng giá (gold + wood) đánh nhau, kỹ năng chạy thật.
- * Test KHÔNG bắt buộc: ghi dòng "BALANCE|..." (mức ERROR) vào log rồi báo thành công (xem TESTING.md, mục v864).
+ * v864: balance measured by real fights. Each fight pits two equal cost (gold + wood) teams, skills running for real.
+ * OPTIONAL test: writes "BALANCE|..." lines (ERROR level) to the log then reports success (see TESTING.md, v864).
  */
 @GameTestHolder(Aoe2Mod.MODID)
 @PrefixGameTestTemplate(false)
@@ -58,7 +58,7 @@ public class BalanceDuelTests {
     }
 
     private static void duel(GameTestHelper h, String a, String b) {
-        if (System.getenv("AOE2_BALANCE") == null) { h.succeed(); return; }   // chỉ chạy trong workflow "Balance duels" (không làm nhiễu CI chính)
+        if (System.getenv("AOE2_BALANCE") == null) { h.succeed(); return; }   // runs only in the "Balance duels" workflow (no noise in main CI)
         flat(h);
         UUID oa = UUID.nameUUIDFromBytes(("aoe2-duel-a-" + a + b).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         UUID ob = UUID.nameUUIDFromBytes(("aoe2-duel-b-" + a + b).getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -88,21 +88,21 @@ public class BalanceDuelTests {
     private static final String B = "balance";
     private static final int T = 1600;
 
-    // Evoker (Evoker) và Boomhand: kỹ năng thật
+    // Evoker and Boomhand: real skills
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsSwordman(GameTestHelper h) { duel(h, "evoker", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelEvokerVsPillager(GameTestHelper h) { duel(h, "evoker", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsSwordman(GameTestHelper h) { duel(h, "boomhand_gunner", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBoomhandVsHusk(GameTestHelper h) { duel(h, "boomhand_gunner", "husk"); }
-    // Nether đứng top trong mô phỏng thô
+    // Nether tops the rough simulation
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGruntVsSwordman(GameTestHelper h) { duel(h, "piglin_grunt", "swordman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelBruteVsKnight(GameTestHelper h) { duel(h, "piglin_brute", "knight"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGruntVsHusk(GameTestHelper h) { duel(h, "piglin_grunt", "husk"); }
-    // Iron Golem, Human đắt
+    // Iron Golem, expensive Human
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsKnight(GameTestHelper h) { duel(h, "iron_golem", "knight"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelGolemVsZombieBrute(GameTestHelper h) { duel(h, "iron_golem", "zombie_brute"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelKnightVsPillager(GameTestHelper h) { duel(h, "knight", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelRocketSoldierVsSwordman(GameTestHelper h) { duel(h, "rocket_soldier", "swordman"); }
-    // cân bằng 3 phe cơ bản
+    // basic balance of 3 factions
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelSwordmanVsAxeman(GameTestHelper h) { duel(h, "swordman", "axeman"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelAshigaruVsPillager(GameTestHelper h) { duel(h, "ashigaru", "pillager"); }
     @GameTest(template = "empty", batch = B, timeoutTicks = T, required = false) public static void duelWitchVsSwordman(GameTestHelper h) { duel(h, "witch", "swordman"); }

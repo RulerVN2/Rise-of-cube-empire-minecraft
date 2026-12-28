@@ -1,15 +1,15 @@
-"""Castle theo ảnh AoE2 (làm kỹ v91): tường thành đá có chân vát, trụ chống, lỗ châu mai + khe bắn tên, đường đi trên tường có lan can và cầu thang,
-4 tháp góc tròn có gờ đỡ (machicolation) + cờ, nhà cổng cao có lưới sắt / cửa gỗ / cờ lớn / đèn, tòa chính giữa nhiều tầng có cửa sổ, dải đá trang trí, cờ xanh màu đội, nóc có lầu nhỏ + chóp xanh nhọn đỉnh vàng.
-Sân trong: lát đá, giếng có mái, cọc tập, thùng, rơm, kệ vũ khí, đèn cột; ngoài tường: cầu gỗ, bụi cây, hoa.
-21x32x21 (x, y, z), mặt trước là -z. Lõi (bục huấn luyện) ở (10,0,10) giữa tòa chính."""
+"""Castle from the AoE2 image (detailed v91): stone walls with sloped base, buttresses, crenels + arrow slits, wall walk with railing and stairs,
+4 round corner towers with machicolation + flags, tall gatehouse with portcullis / wooden door / big flag / lantern, multi storey keep with windows, decorative stone band, team flags, small turret roof + sharp green spire with gold tip.
+Courtyard: paving, roofed well, training posts, barrels, straw, weapon racks, lamp posts; outside: wooden bridge, bushes, flowers.
+21x32x21 (x, y, z), front is -z. The core (training stand) at (10,0,10) mid keep."""
 from bgrid import Grid, stairs
 from military_buildings import hsh, dummy, bush
 
 W, H, D = 21, 28, 21
-C = 10                                  # tâm
-WALL_Y = 7                              # mặt đi bộ trên tường (y của tấm slab)
-TOWER_Y = 11                            # đỉnh thân tháp góc
-KEEP_Y = 13                             # đỉnh thân tòa chính
+C = 10                                  # centre
+WALL_Y = 7                              # wall walk surface (y of the slab)
+TOWER_Y = 11                            # top of the corner tower shaft
+KEEP_Y = 13                             # top of the keep shaft
 CORNERS = [(3, 3), (17, 3), (3, 17), (17, 17)]
 SB = "minecraft:stone_bricks"
 SLAB = "minecraft:stone_brick_slab[type=bottom]"
@@ -48,7 +48,7 @@ def out_to(cx, cz, x, z):
 
 
 def shaft(g, cx, cz, r2, y1, slit_ys=(), band_ys=()):
-    """Thân tháp tròn rỗng, chân vát (bậc thang đá ngoài), dải trang trí ở band_ys, khe bắn tên ở slit_ys."""
+    """Hollow round tower shaft, sloped base (outer stone stairs), decorative bands at band_ys, arrow slits at slit_ys."""
     cells = disc(cx, cz, r2)
     edge = edge_of(cells)
     for y in range(0, y1 + 1):
@@ -60,7 +60,7 @@ def shaft(g, cx, cz, r2, y1, slit_ys=(), band_ys=()):
         for (x, z) in edge:
             if (x == cx or z == cz or abs(x - cx) == abs(z - cz)) and hsh(x, z, sy) % 2 == 0:
                 g.set(x, sy, z, "minecraft:iron_bars")
-    # chân vát: bậc thang ngoài chân tháp
+    # sloped base: stairs outside the tower foot
     ring = disc(cx, cz, r2 + 3.2) - cells
     for (x, z) in ring:
         if any((x + dx, z + dz) in edge for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
@@ -69,7 +69,7 @@ def shaft(g, cx, cz, r2, y1, slit_ys=(), band_ys=()):
 
 
 def crown(g, cx, cz, r2_in, y, flag=True, blue_trim=True):
-    """Gờ đỡ (machicolation) nhô ra: vòng đá lớn hơn thân đặt trên bậc úp, rồi sàn + lỗ châu mai xen kẽ."""
+    """Projecting machicolation: a stone ring wider than the shaft on upside down stairs, then floor + alternating crenels."""
     inner = disc(cx, cz, r2_in)
     big = disc(cx, cz, r2_in + 4.6)
     bedge = edge_of(big)
@@ -85,7 +85,7 @@ def crown(g, cx, cz, r2_in, y, flag=True, blue_trim=True):
             g.set(x, y + 1, z, SB)
         else:
             g.set(x, y + 1, z, SLAB)
-    # lỗ ném (machicolation) ở giữa mỗi mặt: iron bars ngay dưới gờ
+    # murder holes (machicolation) mid each face: iron bars just below the ledge
     for (x, z) in bedge:
         if (x == cx or z == cz) and (x, z) not in inner:
             g.set(x, y - 1, z, "minecraft:iron_bars")
@@ -93,7 +93,7 @@ def crown(g, cx, cz, r2_in, y, flag=True, blue_trim=True):
 
 
 def pennant(g, x, y, z, length=3, h=2, dirx=1):
-    """Cột cờ gỗ + cờ đuôi nheo xanh (blue_* đổi theo màu đội)."""
+    """Wooden flagpole + blue pennant (blue_* changes with team colour)."""
     for i in range(0, 6):
         g.set(x, y + i, z, "minecraft:oak_fence")
     for i in range(length):
@@ -112,7 +112,7 @@ def cone(g, cx, cz, y, r2s, block="minecraft:blue_wool"):
 
 def castle_full():
     g = Grid(W, H, D)
-    # ============================================================ nền
+    # ============================================================ floor
     for x in range(W):
         for z in range(D):
             k = hsh(x, z) % 9
@@ -121,7 +121,7 @@ def castle_full():
                 g.set(x, -1, z, "minecraft:coarse_dirt" if k < 2 else "minecraft:grass_block")
             else:
                 g.set(x, -1, z, "minecraft:cobblestone")
-    # sân trong lát đá xen kẽ, đường chính từ cổng tới cửa tòa chính
+    # alternating paved courtyard, main path from the gate to the keep door
     for x in range(3, 18):
         for z in range(3, 18):
             k = hsh(x, z) % 7
@@ -133,14 +133,14 @@ def castle_full():
         for x in range(8, 13):
             g.set(x, -1, z, SB if (x + z) % 2 else "minecraft:cobblestone")
 
-    # ============================================================ 4 tháp góc
+    # ============================================================ 4 corner towers
     tcells = set()
     for (cx, cz) in CORNERS:
         cells, edge = shaft(g, cx, cz, 6.6, TOWER_Y, slit_ys=(4, 8), band_ys=(6,))
         crown(g, cx, cz, 6.6, TOWER_Y + 1)
         tcells |= cells
         pennant(g, cx, TOWER_Y + 2, cz, dirx=1 if cx < C else -1)
-    # cửa từ sân vào tháp (hướng về tâm)
+    # door from yard into the tower (facing the centre)
     for (cx, cz) in CORNERS:
         dx = 1 if cx < C else -1
         dz = 1 if cz < C else -1
@@ -148,7 +148,7 @@ def castle_full():
             g.set(cx + dx * 2, y, cz, "minecraft:air")
         g.set(cx + dx * 2, 3, cz, SB)
 
-    # ============================================================ tường rèm (dày 2) + đường đi trên tường
+    # ============================================================ curtain walls (2 thick) + wall walk
     def wall_cell(x, z):
         if (x, z) in tcells:
             return False
@@ -167,11 +167,11 @@ def castle_full():
                 g.set(x, y, z, "minecraft:chiseled_stone_bricks" if y == 4 and outer and (x + z) % 5 == 0 else blk(x, y, z))
             if outer:
                 g.set(x, WALL_Y, z, SB)
-                g.set(x, WALL_Y + 1, z, SB if (x + z) % 2 == 0 else SLAB)       # lỗ châu mai
+                g.set(x, WALL_Y + 1, z, SB if (x + z) % 2 == 0 else SLAB)       # crenels
             else:
-                g.set(x, WALL_Y, z, SLAB)                                       # sàn đi bộ
-                g.set(x, WALL_Y + 1, z, "minecraft:cobblestone_wall") if (x + z) % 2 == 0 else None  # lan can (thấp, mặt trong)
-    # chân vát tường: bậc nhỏ + trụ chống (buttress) cứ 4 ô
+                g.set(x, WALL_Y, z, SLAB)                                       # walkway floor
+                g.set(x, WALL_Y + 1, z, "minecraft:cobblestone_wall") if (x + z) % 2 == 0 else None  # railing (low, inner side)
+    # wall base slope: small steps + buttresses every 4 cells
     for x in range(6, 15):
         for (z, f) in ((0, "north"), (20, "south")):
             if x not in (9, 10, 11) or z == 20:
@@ -191,7 +191,7 @@ def castle_full():
         for y in range(0, WALL_Y):
             g.set(0, y, z, SB); g.set(20, y, z, SB)
         g.set(0, WALL_Y, z, SLAB_T); g.set(20, WALL_Y, z, SLAB_T)
-    # khe bắn tên trên mặt tường
+    # arrow slits on the wall face
     for x in (8, 12):
         g.set(x, 3, 1, "minecraft:iron_bars"); g.set(x, 4, 1, "minecraft:iron_bars")
         g.set(x, 3, 19, "minecraft:iron_bars"); g.set(x, 4, 19, "minecraft:iron_bars")
@@ -199,7 +199,7 @@ def castle_full():
         g.set(1, 3, z, "minecraft:iron_bars"); g.set(1, 4, z, "minecraft:iron_bars")
         g.set(19, 3, z, "minecraft:iron_bars"); g.set(19, 4, z, "minecraft:iron_bars")
 
-    # ============================================================ nhà cổng (gatehouse) mặt trước: cao hơn tường, vòm, lưới sắt, cửa gỗ, cờ, đèn
+    # ============================================================ front gatehouse: higher than the walls, arch, portcullis, wooden door, flags, lanterns
     for x in range(8, 13):
         for z in (1, 2):
             for y in range(WALL_Y, 11):
@@ -207,9 +207,9 @@ def castle_full():
             g.set(x, 11, z, SB if (x + z) % 2 else SLAB)
     for x in (8, 12):
         for y in range(WALL_Y, 11):
-            g.set(x, y, 0, SB)                                           # trụ gờ nhô ra hai bên
+            g.set(x, y, 0, SB)                                           # projecting piers on both sides
         g.set(x, 11, 0, SB); g.set(x, 12, 0, SLAB)
-    for x in range(9, 12):                                              # lối đi + vòm
+    for x in range(9, 12):                                              # passage + arch
         for z in (1, 2):
             for y in range(0, 5):
                 g.set(x, y, z, "minecraft:air")
@@ -218,20 +218,20 @@ def castle_full():
         g.set(9, 4, z, stairs("stone_brick_stairs", "east", "top"))
         g.set(11, 4, z, stairs("stone_brick_stairs", "west", "top"))
         g.set(10, 4, z, "minecraft:air")
-    for y in (3, 4):                                                    # lưới sắt kéo lên một nửa
+    for y in (3, 4):                                                    # portcullis half raised
         for x in range(9, 12):
             g.set(x, y, 1, "minecraft:iron_bars")
     g.set(10, 4, 1, "minecraft:lantern[hanging=true]") if (10, 4, 1) not in g.b else None
-    # cờ lớn + cờ nhỏ trên nhà cổng
+    # big flag + small flags on the gatehouse
     g.set(9, 8, 0, "minecraft:blue_wall_banner[facing=north]")
     g.set(11, 8, 0, "minecraft:blue_wall_banner[facing=north]")
     g.set(10, 8, 0, "minecraft:blue_wall_banner[facing=north]")
     pennant(g, 10, 12, 1, dirx=1)
-    # cầu gỗ + lan can + cột đèn ở phía trước
+    # wooden bridge + railing + lamp posts in front
     for x in range(9, 12):
         g.set(x, 0, 0, "minecraft:dark_oak_planks")
 
-    # ============================================================ cầu thang lên đường đi (trái / phải)
+    # ============================================================ stairs up to the wall walk (left / right)
     for i in range(0, 7):
         z = 14 - i
         for (x, f) in ((3, "north"), (17, "north")):
@@ -240,9 +240,9 @@ def castle_full():
                 g.set(x, y, z, SB)
     g.set(3, WALL_Y, 7, SLAB); g.set(17, WALL_Y, 7, SLAB)
 
-    # ============================================================ tòa chính (keep)
+    # ============================================================ keep
     cells, edge = shaft(g, C, C, 18.2, KEEP_Y, slit_ys=(), band_ys=(5, 10))
-    # cửa sổ: hai tầng, kính + song sắt, ở các hướng chéo và bên
+    # windows: two storeys, glass + iron bars, on diagonals and sides
     for (x, z) in edge:
         dx, dz = x - C, z - C
         if (abs(dx) == abs(dz) or dx == 0 or dz == 0) and (x, z) != (C, C - 4):
@@ -251,17 +251,17 @@ def castle_full():
         if abs(dx) == 4 and abs(dz) == 1 or abs(dz) == 4 and abs(dx) == 1:
             g.set(x, 12, z, "minecraft:iron_bars")
             g.set(x, 13, z, "minecraft:iron_bars")
-    # cửa chính: vòm hai tầng, hướng -z
+    # main door: two storey arch, facing -z
     for x in (9, 10, 11):
         for y in (1, 2, 3):
             g.set(x, y, 6, "minecraft:air")
         g.set(x, 4, 6, "minecraft:chiseled_stone_bricks" if x != 10 else SB)
     g.set(9, 3, 6, stairs("stone_brick_stairs", "east", "top")); g.set(11, 3, 6, stairs("stone_brick_stairs", "west", "top"))
-    for (x, z) in cells - edge:                                         # sàn gỗ, thảm xanh từ cửa tới lõi
+    for (x, z) in cells - edge:                                         # wooden floor, blue carpet from door to core
         g.set(x, 0, z, "minecraft:dark_oak_planks" if (x + z) % 2 else "minecraft:spruce_planks")
-    # tòa chính: gờ đỡ + lỗ châu mai
+    # keep: machicolation + crenels
     crown(g, C, C, 18.2, KEEP_Y + 1, flag=False)
-    # lầu nhỏ trên nóc (drum) có cửa sổ + cờ treo bốn phía, rồi chóp xanh nhọn đỉnh vàng
+    # rooftop turret (drum) with windows + flags on four sides, then a sharp green spire with gold tip
     dcells = disc(C, C, 9.4)
     dedge = edge_of(dcells)
     for y in range(KEEP_Y + 2, KEEP_Y + 6):
@@ -273,18 +273,18 @@ def castle_full():
     for (x, z) in dcells - dedge:
         g.set(x, KEEP_Y + 2, z, SLAB)
     cone(g, C, C, KEEP_Y + 6, [14.0, 10.5, 7.0, 4.2, 2.2, 1.0])
-    for y in range(KEEP_Y + 12, KEEP_Y + 14):                          # v193: cột cờ ngắn hơn 1 block
+    for y in range(KEEP_Y + 12, KEEP_Y + 14):                          # v193: flagpole 1 block shorter
         g.set(C, y, C, "minecraft:oak_fence")
     g.set(C, KEEP_Y + 14, C, "minecraft:gold_block")
     g.set(C + 1, KEEP_Y + 13, C, "minecraft:blue_wool"); g.set(C + 2, KEEP_Y + 13, C, "minecraft:blue_wool"); g.set(C + 1, KEEP_Y + 12, C, "minecraft:blue_wool")
-    # cờ xanh treo trên tòa chính: hai bên cửa chính, hai bên + mặt sau
+    # blue flags hung on the keep: both sides of the main door, sides + back
     for (x, z, f) in ((8, 5, "north"), (12, 5, "north"), (5, C, "west"), (15, C, "east"), (C, 15, "south")):
         for y in (8, 9, 10):
             if y == 8:
                 g.set(x, y, z, f"minecraft:blue_wall_banner[facing={f}]") if (x, y, z) not in g.b else None
     for (x, z, f) in ((C - 1, 5, "north"), (C + 1, 5, "north")):
         g.set(x, 11, z, f"minecraft:blue_wall_banner[facing={f}]") if (x, 11, z) not in g.b else None
-    # cờ treo bên trong sân trên tường rèm + trên tháp góc
+    # flags hung inside the yard on curtain walls + corner towers
     for x in (7, 13):
         g.set(x, 4, 3, "minecraft:blue_wall_banner[facing=south]") if (x, 4, 3) not in g.b else None
         g.set(x, 4, 17, "minecraft:blue_wall_banner[facing=north]") if (x, 4, 17) not in g.b else None
@@ -292,8 +292,8 @@ def castle_full():
         g.set(3, 4, z, "minecraft:blue_wall_banner[facing=east]") if (3, 4, z) not in g.b else None
         g.set(17, 4, z, "minecraft:blue_wall_banner[facing=west]") if (17, 4, z) not in g.b else None
 
-    # ============================================================ trang trí sân
-    # giếng có mái (trái)
+    # ============================================================ yard decoration
+    # roofed well (left)
     g.set(4, 0, 10, "minecraft:water_cauldron[level=3]")
     for (x, z) in ((3, 10), (5, 10), (4, 9), (4, 11)):
         g.set(x, 0, z, "minecraft:cobblestone_wall")
@@ -301,21 +301,21 @@ def castle_full():
         g.set(x, 1, 10, "minecraft:oak_fence"); g.set(x, 2, 10, "minecraft:oak_fence")
     for x in (3, 4, 5):
         g.set(x, 3, 10, "minecraft:spruce_slab[type=bottom]")
-    # khu tập luyện (phải): cọc tập, kệ vũ khí
+    # training area (right): posts, weapon racks
     dummy(g, 16, 8); dummy(g, 16, 12)
     for z in (9, 10, 11):
         g.set(17, 0, z, "minecraft:oak_fence"); g.set(17, 1, z, "minecraft:oak_fence")
-    # thùng, rơm, đống gỗ
+    # barrels, straw, woodpile
     for (x, z) in ((4, 5), (5, 5), (4, 15), (16, 15), (17, 15)):
         g.set(x, 0, z, "minecraft:barrel[facing=up]")
     g.set(4, 1, 5, "minecraft:barrel[facing=up]")
     for (x, z) in ((5, 15), (6, 15), (5, 16)):
         g.set(x, 0, z, "minecraft:hay_block")
     g.set(5, 1, 15, "minecraft:hay_block")
-    # cột đèn dọc đường chính
+    # lamp posts along the main path
     for (x, z) in ((8, 4), (12, 4)):
         g.set(x, 0, z, "minecraft:cobblestone_wall"); g.set(x, 1, z, "minecraft:cobblestone_wall"); g.set(x, 2, z, "minecraft:lantern[hanging=false]")
-    # hai bên cổng ngoài: cột đèn + bụi cây + hoa
+    # both sides of the outer gate: lamp posts + bushes + flowers
     for x in (7, 13):
         g.set(x, 0, 0, "minecraft:cobblestone_wall") if (x, 0, 0) not in g.b else None
     for (x, z) in ((0, 0), (20, 0), (0, 20), (20, 20), (6, 0), (14, 0), (0, 6), (20, 6), (0, 14), (20, 14)):
@@ -324,12 +324,12 @@ def castle_full():
     for (x, z) in ((5, 0), (15, 0), (0, 5), (20, 5), (6, 20), (14, 20), (0, 15), (20, 15), (2, 0), (18, 0), (4, 20), (16, 20)):
         if (x, 0, z) not in g.b:
             g.set(x, 0, z, ("minecraft:poppy", "minecraft:dandelion", "minecraft:cornflower")[hsh(x, z) % 3])
-    # đèn lồng trong lối vào tòa chính
+    # lanterns in the keep entrance
     g.set(10, 3, 7, "minecraft:lantern[hanging=true]") if (10, 4, 7) in g.b else None
     return g
 
 
-CUT = (8, 12)          # v131: thu nhỏ Castle 21x21 -> 19x19 bằng cách bỏ hai cột x và hai hàng z (chi tiết vẫn nguyên, lõi vẫn ở giữa)
+CUT = (8, 12)          # v131: shrink the 21x21 Castle to 19x19 by removing two x columns and two z rows (details intact, core still centred)
 
 
 def castle():

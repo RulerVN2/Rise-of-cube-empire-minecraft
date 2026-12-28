@@ -7,7 +7,7 @@ import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** v443: camera RTS: đẩy khung chat lên trên bảng lệnh / hai nút xây ở góc dưới trái để chữ (vd. "Researched: ...") không đè lên icon. */
+/** v443: RTS camera: push the chat box above the command panel / two build buttons at bottom left so text (e.g. "Researched: ...") doesn't cover icons. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ChatLift {
     private ChatLift() {}

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 
-/** Đi theo chủ khi lệnh là FOLLOW; dịch chuyển tới chủ nếu bị bỏ lại quá xa. */
+/** Follow the owner on FOLLOW; teleport to them if left too far behind. */
 public class FollowOwnerUnitGoal extends Goal {
     private final AoeUnitEntity unit;
     private final double speed;

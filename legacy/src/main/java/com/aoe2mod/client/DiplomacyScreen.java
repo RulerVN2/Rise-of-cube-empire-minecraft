@@ -15,14 +15,14 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bảng ngoại giao: đặt Ally / Neutral / Enemy với từng người chơi khác, và tribute 100 tài nguyên (cần có Market). */
+/** Diplomacy panel: set Ally / Neutral / Enemy per other player, and tribute 100 resources (needs a Market). */
 public class DiplomacyScreen extends Screen {
     private static final int W = 316, ROW_H = 54, HEAD = 26;
     private static final net.minecraft.world.item.Item[] RES_ITEM = {Items.WHEAT, Items.OAK_LOG, Items.RAW_GOLD, Items.COBBLESTONE};
     private static final String[] RES_KEY = {"food", "wood", "gold", "stone"};
 
     private final Screen previous;
-    private final List<int[]> iconSpots = new ArrayList<>();     // {x, y, resIndex} để vẽ vật phẩm lên nút tribute
+    private final List<int[]> iconSpots = new ArrayList<>();     // {x, y, resIndex} to draw the item on the tribute button
 
     public DiplomacyScreen(Screen previous) {
         super(Component.translatable("gui.aoe2.diplomacy.title"));
@@ -33,7 +33,7 @@ public class DiplomacyScreen extends Screen {
     private int y0() { return Math.max(4, (height - panelH()) / 2); }
     private int panelH() { return HEAD + Math.max(1, ClientDiplomacy.rows.size()) * ROW_H + 8; }
 
-    /** Server vừa gửi trạng thái mới. */
+    /** The server just sent new state. */
     public void refresh() { rebuildWidgets(); }
 
     @Override
@@ -80,7 +80,7 @@ public class DiplomacyScreen extends Screen {
     @Override
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.level.getGameTime() % 40 == 0) {          // làm mới người chơi ra/vào và quan hệ phía bên kia
+        if (mc.level != null && mc.level.getGameTime() % 40 == 0) {          // refresh players joining/leaving and the other side's relations
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.DiplomacyAction(0, new java.util.UUID(0L, 0L), 0));
         }
     }

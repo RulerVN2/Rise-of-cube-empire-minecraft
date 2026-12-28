@@ -14,13 +14,13 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
-/** Thanh máu lơ lửng trên những công trình đã bị đánh hỏng (máu < 100%), quay mặt về camera; xanh / vàng / đỏ theo máu còn lại. */
+/** Floating health bar over damaged buildings (health < 100%), facing the camera; green / yellow / red by health left. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BuildingBars {
     private static final double RANGE = 110.0D;
-    /** v681 (như RoN): công trình đang chọn / đang trỏ chuột luôn hiện thanh máu, không chỉ khi bị hỏng. */
+    /** v681 (like RoN): the selected / hovered building always shows its health bar, not only when damaged. */
     public static volatile net.minecraft.core.BlockPos selected;
-    /** Công trình bất kỳ chủ (kể cả của địch) đang dưới con trỏ: hiện thanh máu như RoN. */
+    /** Any owner's building (enemies too) under the cursor: show its health bar like RoN. */
     public static volatile net.minecraft.core.BlockPos hovered;
 
     private BuildingBars() {}
@@ -64,7 +64,7 @@ public final class BuildingBars {
         if (any) buffers.endBatch(RenderType.debugQuads());
     }
 
-    /** Màu liên tục như RoN: xanh khi đầy, vàng ở 50%, đỏ khi gần hết. */
+    /** Continuous colour like RoN: green when full, yellow at 50%, red when nearly gone. */
     static int gradient(float p) {
         int r = (int) (255 * Math.max(0F, Math.min(1F, 2F - p * 2F))), g = (int) (255 * Math.max(0F, Math.min(1F, p * 2F)));
         return (r << 16) | (g << 8);

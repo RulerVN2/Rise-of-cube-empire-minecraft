@@ -28,20 +28,20 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Thứ tự đăng ký = thứ tự hiển thị trong creative tab:
- * vũ khí, khiên (nếu có), rồi 4 món giáp của từng đơn vị, nhóm theo công trình.
+ * Registration order = creative tab order:
+ * weapon, shield (if any), then each unit's 4 armour pieces, grouped by building.
  */
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, Aoe2Mod.MODID);
 
-    /** Giáp và khiên nhuộm được (dùng cho màu item phía client và rửa trong cauldron). */
+    /** Dyeable armour and shields (for client item colours and cauldron washing). */
     public static final List<RegistryObject<Item>> DYEABLE_ARMOR = new ArrayList<>();
 
     private static final Supplier<Ingredient> WOOD = () -> Ingredient.of(ItemTags.PLANKS);
     private static final Supplier<Ingredient> IRON = () -> Ingredient.of(Items.IRON_INGOT);
 
-    // v579: vũ khí Nomad lấy hình từ Spartan Weaponry (Apache-2.0). Chỉ số tương đương stone_sword / iron_axe cũ.
+    // v579: Nomad weapons take models from Spartan Weaponry (Apache-2.0). Stats equal the old stone_sword / iron_axe.
     public static final RegistryObject<Item> RAIDER_SPEAR = ITEMS.register("raider_spear",
             () -> new SwordItem(net.minecraft.world.item.Tiers.STONE, 3, -2.4F, new Item.Properties()));
     public static final RegistryObject<Item> AXEMAN_BATTLEAXE = ITEMS.register("axeman_battleaxe",
@@ -54,7 +54,7 @@ public class ModItems {
             () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));
 
     public static final RegistryObject<Item> BRUTE_WARHAMMER = ITEMS.register("brute_warhammer",
-            () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));   // v584: như iron_axe cũ
+            () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.IRON, 6.0F, -3.1F, new Item.Properties()));   // v584: like the old iron_axe
 
     // ================= BARRACKS =================
     // ---- Dark Age
@@ -89,8 +89,8 @@ public class ModItems {
             () -> new SpearItem(ModTiers.PIKEMAN, 3.0F, -3.0F, 2.0D, new Item.Properties()));
     static { registerArmorSet("pikeman", ModArmorMaterials.PIKEMAN); }
 
-    // ---- Imperial Age: Two-Handed Swordsman (nâng cấp từ Long Swordsman), Champion, Halberdier (từ Pikeman).
-    // Dùng vũ khí hai tay nên cố ý không có khiên (giống AoE2).
+    // ---- Imperial Age: Two-Handed Swordsman (upgrade from Long Swordsman), Champion, Halberdier (from Pikeman).
+    // Uses two-handed weapons so deliberately no shield (like AoE2).
     public static final RegistryObject<Item> TWO_HANDED_SWORDSMAN_SWORD = ITEMS.register("two_handed_swordsman_sword",
             () -> new SwordItem(ModTiers.TWO_HANDED_SWORDSMAN, 3, -2.8F, new Item.Properties()));
     static { registerArmorSet("two_handed_swordsman", ModArmorMaterials.TWO_HANDED_SWORDSMAN); }
@@ -99,7 +99,7 @@ public class ModItems {
             () -> new SwordItem(ModTiers.CHAMPION, 3, -2.7F, new Item.Properties()));
     static { registerArmorSet("champion", ModArmorMaterials.CHAMPION); }
 
-    // Celts: Highlander thay Champion (kiếm ngắn + khiên tròn)
+    // Celts: Highlander replaces Champion (short sword + round shield)
     public static final RegistryObject<Item> HIGHLANDER_SWORD = ITEMS.register("highlander_sword",
             () -> new SwordItem(ModTiers.HIGHLANDER, 3, -2.7F, new Item.Properties()));
     static {
@@ -111,7 +111,7 @@ public class ModItems {
             () -> new SpearItem(ModTiers.HALBERDIER, 3.0F, -3.1F, 2.2D, new Item.Properties()));
     static { registerArmorSet("halberdier", ModArmorMaterials.HALBERDIER); }
 
-    // Barracks (Chinese): Fire Lancer, giáo thuốc súng, mạnh vs kỵ binh, đốt cháy mục tiêu
+    // Barracks (Chinese): Fire Lancer, gunpowder spear, strong vs cavalry, sets targets on fire
     public static final RegistryObject<Item> FIRE_LANCER_SPEAR = ITEMS.register("fire_lancer_spear",
             () -> new SpearItem(ModTiers.FIRE_LANCER, 3.0F, -3.0F, 2.0D, new Item.Properties()));
     static { registerArmorSet("fire_lancer", ModArmorMaterials.FIRE_LANCER); }
@@ -119,7 +119,7 @@ public class ModItems {
             () -> new SpearItem(ModTiers.ELITE_FIRE_LANCER, 3.0F, -3.0F, 2.1D, new Item.Properties()));
     static { registerArmorSet("elite_fire_lancer", ModArmorMaterials.ELITE_FIRE_LANCER); }
 
-    // ================= THE HORDE (lính đơn giản) =================
+    // ================= THE HORDE (simple troops) =================
     public static final RegistryObject<Item> HUSK_BLADE = ITEMS.register("husk_blade",
             () -> new SwordItem(ModTiers.HUSK_BLADE, 3, -2.4F, new Item.Properties()));
     public static final RegistryObject<Item> BRUTE_CLUB = ITEMS.register("brute_club",
@@ -135,7 +135,7 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(480), 1.25D));
     static { registerArmorSet("archer", ModArmorMaterials.ARCHER); }
 
-    // ---- Castle Age: Pillager (nâng cấp từ Archer)
+    // ---- Castle Age: Pillager (upgrade from Archer)
     public static final RegistryObject<Item> PILLAGER_CROSSBOW = ITEMS.register("pillager_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(520), 1.2D, 0));
     static { registerArmorSet("pillager", ModArmorMaterials.PILLAGER); }
@@ -148,7 +148,7 @@ public class ModItems {
         registerArmorSet("skirmisher", ModArmorMaterials.SKIRMISHER);
     }
 
-    // ---- Castle Age: Elite Skirmisher (nâng cấp từ Skirmisher)
+    // ---- Castle Age: Elite Skirmisher (upgrade from Skirmisher)
     public static final RegistryObject<Item> ELITE_SKIRMISHER_JAVELIN = ITEMS.register("elite_skirmisher_javelin",
             () -> new JavelinItem(new Item.Properties().stacksTo(16), 2.8D, 2.5F, 10));
     static {
@@ -161,35 +161,35 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(420), 1.15D));
     static { registerArmorSet("cavalry_archer", ModArmorMaterials.CAVALRY_ARCHER); }
 
-    // ---- Castle Age: Mounted Crossbowman (DLC The Viking Sagas): bắn chậm nhưng rất đau
+    // ---- Castle Age: Mounted Crossbowman (DLC The Viking Sagas): slow but hits hard
     public static final RegistryObject<Item> MOUNTED_CROSSBOWMAN_CROSSBOW = ITEMS.register("mounted_crossbowman_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(480), 1.5D, 24));
     static { registerArmorSet("mounted_crossbowman", ModArmorMaterials.MOUNTED_CROSSBOWMAN); }
-    // v358: Heavy Mounted Crossbowman có nỏ riêng (dùng chung bộ giáp với Mounted Crossbowman)
+    // v358: Heavy Mounted Crossbowman has its own crossbow (shares armour with Mounted Crossbowman)
     public static final RegistryObject<Item> HEAVY_MOUNTED_CROSSBOWMAN_CROSSBOW = ITEMS.register("heavy_mounted_crossbowman_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(680), 1.5D, 24));
 
-    // ---- Imperial Age: Arbalester (nâng cấp từ Pillager)
+    // ---- Imperial Age: Arbalester (upgrade from Pillager)
     public static final RegistryObject<Item> ARBALESTER_CROSSBOW = ITEMS.register("arbalester_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(680), 1.45D, 0));
     static { registerArmorSet("arbalester", ModArmorMaterials.ARBALESTER); }
 
-    // ---- Imperial Age: Heavy Cavalry Archer (nâng cấp từ Cavalry Archer)
+    // ---- Imperial Age: Heavy Cavalry Archer (upgrade from Cavalry Archer)
     public static final RegistryObject<Item> HEAVY_CAVALRY_ARCHER_BOW = ITEMS.register("heavy_cavalry_archer_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(560), 1.35D));
     static { registerArmorSet("heavy_cavalry_archer", ModArmorMaterials.HEAVY_CAVALRY_ARCHER); }
 
-    // ---- Imperial Age: Rocket Soldier (cần thuốc súng, bắn chậm nhưng rất đau)
+    // ---- Imperial Age: Rocket Soldier (needs gunpowder, slow but hits hard)
     public static final RegistryObject<Item> ROCKET_SOLDIER_CANNON = ITEMS.register("rocket_soldier_cannon",
             () -> new HandCannonItem(new Item.Properties().durability(420), 9.0D, 50));
     static { registerArmorSet("rocket_soldier", ModArmorMaterials.ROCKET_SOLDIER); }
 
-    // Imperial Age (Japanese): Ashigaru, súng hoả mai (thay Rocket Soldier): sát thương thấp hơn, nạp nhanh hơn
+    // Imperial Age (Japanese): Ashigaru, musket (replaces Rocket Soldier): less damage, faster reload
     public static final RegistryObject<Item> ASHIGARU_MUSKET = ITEMS.register("ashigaru_musket",
             () -> new HandCannonItem(new Item.Properties().durability(420), 7.2D, 40));
     static { registerArmorSet("ashigaru", ModArmorMaterials.ASHIGARU); }
 
-    // Imperial Age (Chinese): Huo Hu Gunner, súng hoả hổ bắn chùm đạn như shotgun
+    // Imperial Age (Chinese): Huo Hu Gunner, fire-tiger gun firing a shotgun-like burst
     public static final RegistryObject<Item> HUO_HU_GUN = ITEMS.register("huo_hu_gun",
             () -> new HandCannonItem(new Item.Properties().durability(420), 6.0D, 80));
     static { registerArmorSet("huo_hu_gunner", ModArmorMaterials.HUO_HU_GUNNER); }
@@ -207,7 +207,7 @@ public class ModItems {
     static {
         registerShield("knight_shield", ModArmorMaterials.KNIGHT, 400, IRON);
         registerArmorSet("knight", ModArmorMaterials.KNIGHT);
-        registerArmorSet("zombie_brute", ModArmorMaterials.ZOMBIE_BRUTE);   // v583: giáp nặng Immersive cho Zombie Brute (Horde)
+        registerArmorSet("zombie_brute", ModArmorMaterials.ZOMBIE_BRUTE);   // v583: heavy Immersive armour for Zombie Brute (Horde)
     }
 
     public static final RegistryObject<Item> CAMEL_RIDER_SCIMITAR = ITEMS.register("camel_rider_scimitar",
@@ -217,13 +217,13 @@ public class ModItems {
         registerArmorSet("camel_rider", ModArmorMaterials.CAMEL_RIDER);
     }
 
-    // Regional unit (Cumans, Mongols, Tatars): tầm đánh rất xa, đánh nhanh, sát thương thấp
+    // Regional unit (Cumans, Mongols, Tatars): very long reach, fast attacks, low damage
     public static final RegistryObject<Item> STEPPE_LANCER_LANCE = ITEMS.register("steppe_lancer_lance",
             () -> new SpearItem(ModTiers.STEPPE_LANCER, 3.0F, -2.5F, 2.6D, new Item.Properties()));
     static { registerArmorSet("steppe_lancer", ModArmorMaterials.STEPPE_LANCER); }
 
     // ================= STABLE (Imperial Age) =================
-    // Paladin (nâng cấp từ Knight): thương, kiếm và khiên
+    // Paladin (upgrade from Knight): lance, sword and shield
     public static final RegistryObject<Item> PALADIN_LANCE = ITEMS.register("paladin_lance",
             () -> new SpearItem(ModTiers.PALADIN, 3.0F, -2.9F, 1.8D, new Item.Properties()));
     public static final RegistryObject<Item> PALADIN_SWORD = ITEMS.register("paladin_sword",
@@ -233,7 +233,7 @@ public class ModItems {
         registerArmorSet("paladin", ModArmorMaterials.PALADIN);
     }
 
-    // Hussar (nâng cấp từ Light Cavalry / Scout Cavalry): kiếm thẳng, đánh nhanh
+    // Hussar (upgrade from Light Cavalry / Scout Cavalry): straight sword, fast attacks
     public static final RegistryObject<Item> HUSSAR_SWORD = ITEMS.register("hussar_sword",
             () -> new SwordItem(ModTiers.HUSSAR, 3, -2.3F, new Item.Properties()));
     static {
@@ -241,7 +241,7 @@ public class ModItems {
         registerArmorSet("hussar", ModArmorMaterials.HUSSAR);
     }
 
-    // Heavy Camel Rider (nâng cấp từ Camel Rider)
+    // Heavy Camel Rider (upgrade from Camel Rider)
     public static final RegistryObject<Item> HEAVY_CAMEL_RIDER_SCIMITAR = ITEMS.register("heavy_camel_rider_scimitar",
             () -> new SwordItem(ModTiers.HEAVY_CAMEL_RIDER, 3, -2.4F, new Item.Properties()));
     static {
@@ -249,18 +249,18 @@ public class ModItems {
         registerArmorSet("heavy_camel_rider", ModArmorMaterials.HEAVY_CAMEL_RIDER);
     }
 
-    // Elite Steppe Lancer (regional: Cumans, Mongols, Tatars): tầm đánh rất xa
+    // Elite Steppe Lancer (regional: Cumans, Mongols, Tatars): very long reach
     public static final RegistryObject<Item> ELITE_STEPPE_LANCER_LANCE = ITEMS.register("elite_steppe_lancer_lance",
             () -> new SpearItem(ModTiers.ELITE_STEPPE_LANCER, 3.0F, -2.4F, 2.8D, new Item.Properties()));
     static { registerArmorSet("elite_steppe_lancer", ModArmorMaterials.ELITE_STEPPE_LANCER); }
 
-    // Đạn hiển thị của vũ khí công thành (Snowball vanilla vẽ bằng item này): tảng đá Mangonel/Onager, đạn gang Bombard Cannon
+    // Projectile display items for siege (vanilla Snowball renders this item): Mangonel/Onager rock, Bombard Cannon iron ball
     public static final RegistryObject<Item> SIEGE_BOULDER = ITEMS.register("siege_boulder", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SIEGE_CANNONBALL = ITEMS.register("siege_cannonball", () -> new Item(new Item.Properties()));
 
-    // ================= LÍNH (trứng spawn + thẻ triệu hồi) =================
+    // ================= SOLDIERS (spawn eggs + summon cards) =================
     static {
-        // Đơn vị cũ (id còn trong mã cho test / dữ liệu cũ) không còn trứng và thẻ triệu hồi: người chơi không gặp được
+        // Old units (ids still in code for tests / old data) have no egg or summon card: players can't reach them
         for (UnitType unit : UnitType.values()) {
             ITEMS.register(unit.id + "_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.UNITS.get(unit),
                     unit.eggBackground, unit.eggSpots, new Item.Properties()));
@@ -277,7 +277,7 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(720), 1.7D));
     static { registerArmorSet("elite_longbowman", ModArmorMaterials.ELITE_LONGBOWMAN); }
 
-    // ================= CASTLE: Franks (unique unit): rìu ném, nhặt lại được như lao =================
+    // ================= CASTLE: Franks (unique unit): throwing axe, recoverable like a javelin =================
     public static final RegistryObject<Item> THROWING_AXEMAN_AXE = ITEMS.register("throwing_axeman_axe",
             () -> new JavelinItem(new Item.Properties().stacksTo(16), 3.0D, 1.5F, 16));
     static { registerArmorSet("throwing_axeman", ModArmorMaterials.THROWING_AXEMAN); }
@@ -285,7 +285,7 @@ public class ModItems {
             () -> new JavelinItem(new Item.Properties().stacksTo(16), 3.8D, 1.7F, 14));
     static { registerArmorSet("elite_throwing_axeman", ModArmorMaterials.ELITE_THROWING_AXEMAN); }
 
-    // ================= CASTLE: Byzantines (unique unit): kiếm + khiên, mạnh khi cưỡi ngựa =================
+    // ================= CASTLE: Byzantines (unique unit): sword + shield, strong vs mounted =================
     public static final RegistryObject<Item> CATAPHRACT_SWORD = ITEMS.register("cataphract_sword",
             () -> new SwordItem(ModTiers.CATAPHRACT, 3, -2.4F, new Item.Properties()));
     static {
@@ -299,7 +299,7 @@ public class ModItems {
         registerArmorSet("elite_cataphract", ModArmorMaterials.ELITE_CATAPHRACT);
     }
 
-    // ================= CASTLE (và Barracks sau Anarchy): Goths (unique unit): Huskarl, kiếm + khiên, giáp dày chống tên =================
+    // ================= CASTLE (and Barracks after Anarchy): Goths (unique unit): Huskarl, sword + shield, thick anti-arrow armour =================
     public static final RegistryObject<Item> HUSKARL_SWORD = ITEMS.register("huskarl_sword",
             () -> new SwordItem(ModTiers.HUSKARL, 3, -2.5F, new Item.Properties()));
     static {
@@ -313,7 +313,7 @@ public class ModItems {
         registerArmorSet("elite_huskarl", ModArmorMaterials.ELITE_HUSKARL);
     }
 
-    // ================= BARRACKS: Japanese (unique unit): Ninja, ninjato + phi tiêu =================
+    // ================= BARRACKS: Japanese (unique unit): Ninja, ninjato + shuriken =================
     public static final RegistryObject<Item> NINJA_SWORD = ITEMS.register("ninja_sword",
             () -> new SwordItem(ModTiers.NINJA, 3, -2.0F, new Item.Properties()));
     public static final RegistryObject<Item> NINJA_SHURIKEN = ITEMS.register("ninja_shuriken", () -> new Item(new Item.Properties()));
@@ -323,7 +323,7 @@ public class ModItems {
     public static final RegistryObject<Item> ELITE_NINJA_SHURIKEN = ITEMS.register("elite_ninja_shuriken", () -> new Item(new Item.Properties()));
     static { registerArmorSet("elite_ninja", ModArmorMaterials.ELITE_NINJA); }
 
-    // ================= CASTLE: Japanese (unique unit): Samurai, katana, giáp lamellar đỏ-đen =================
+    // ================= CASTLE: Japanese (unique unit): Samurai, katana, red-black lamellar =================
     public static final RegistryObject<Item> SAMURAI_KATANA = ITEMS.register("samurai_katana",
             () -> new SwordItem(ModTiers.SAMURAI, 3, -2.2F, new Item.Properties()));
     static { registerArmorSet("samurai", ModArmorMaterials.SAMURAI); }
@@ -331,19 +331,19 @@ public class ModItems {
             () -> new SwordItem(ModTiers.ELITE_SAMURAI, 3, -2.2F, new Item.Properties()));
     static { registerArmorSet("elite_samurai", ModArmorMaterials.ELITE_SAMURAI); }
 
-    // ================= CASTLE: Celts (unique unit): Woad Raider, rìu + khiên, ngực trần, chạy rất nhanh =================
+    // ================= CASTLE: Celts (unique unit): Woad Raider, axe + shield, bare chest, very fast =================
     // ================= SIEGE WORKSHOP: Chinese support: War Engineer =================
     public static final RegistryObject<Item> WAR_ENGINEER_MALLET = ITEMS.register("war_engineer_mallet",
             () -> new SwordItem(ModTiers.WAR_ENGINEER, 1, -2.6F, new Item.Properties()));
     static { registerArmorSet("war_engineer", ModArmorMaterials.WAR_ENGINEER); }
-    // ================= CASTLE: Byzantines (DLC): Varangian Guard, rìu Dane hai tay =================
+    // ================= CASTLE: Byzantines (DLC): Varangian Guard, two-handed Dane axe =================
     public static final RegistryObject<Item> VARANGIAN_GUARD_AXE = ITEMS.register("varangian_guard_axe",
             () -> new SwordItem(ModTiers.VARANGIAN_GUARD, 3, -2.6F, new Item.Properties()));
     static { registerArmorSet("varangian_guard", ModArmorMaterials.VARANGIAN_GUARD); }
     public static final RegistryObject<Item> ELITE_VARANGIAN_GUARD_AXE = ITEMS.register("elite_varangian_guard_axe",
             () -> new SwordItem(ModTiers.ELITE_VARANGIAN_GUARD, 3, -2.6F, new Item.Properties()));
     static { registerArmorSet("elite_varangian_guard", ModArmorMaterials.ELITE_VARANGIAN_GUARD); }
-    // ================= v421 Vikings: dòng bộ binh rìu, dòng cung thủ Bắc Âu, Berserk =================
+    // ================= v421 Vikings: axe infantry line, Norse archer line, Berserk =================
     public static final RegistryObject<Item> RAIDER_AXE = ITEMS.register("raider_axe",
             () -> new SwordItem(ModTiers.RAIDER, 3, -2.5F, new Item.Properties()));
     static {
@@ -374,7 +374,7 @@ public class ModItems {
         registerShield("hirdman_shield", ModArmorMaterials.HIRDMAN, 420, IRON);
         registerArmorSet("hirdman", ModArmorMaterials.HIRDMAN);
     }
-    // ================= v426 Britons: Watchman / Elite Watchman (giáo móc, khắc kỵ binh) =================
+    // ================= v426 Britons: Watchman / Elite Watchman (bill, anti-cavalry) =================
     public static final RegistryObject<Item> WATCHMAN_BILL = ITEMS.register("watchman_bill",
             () -> new SpearItem(ModTiers.WATCHMAN, 3.0F, -3.0F, 2.0D, new Item.Properties()));
     static {
@@ -421,7 +421,7 @@ public class ModItems {
         registerArmorSet("elite_woad_raider", ModArmorMaterials.ELITE_WOAD_RAIDER);
     }
 
-    // ================= CASTLE: Chinese (unique unit): Chu Ko Nu, nỏ liên châu bắn 3 mũi mỗi loạt =================
+    // ================= CASTLE: Chinese (unique unit): Chu Ko Nu, repeating crossbow firing 3 bolts per volley =================
     public static final RegistryObject<Item> CHU_KO_NU_CROSSBOW = ITEMS.register("chu_ko_nu_crossbow",
             () -> new UnitCrossbowItem(new Item.Properties().durability(560), 1.4D, 0));
     static { registerArmorSet("chu_ko_nu", ModArmorMaterials.CHU_KO_NU); }
@@ -429,7 +429,7 @@ public class ModItems {
             () -> new UnitCrossbowItem(new Item.Properties().durability(720), 1.6D, 0));
     static { registerArmorSet("elite_chu_ko_nu", ModArmorMaterials.ELITE_CHU_KO_NU); }
 
-    // ================= CASTLE: Mongols (unique unit): kỵ cung =================
+    // ================= CASTLE: Mongols (unique unit): horse archer =================
     public static final RegistryObject<Item> MANGUDAI_BOW = ITEMS.register("mangudai_bow",
             () -> new ArcherBowItem(new Item.Properties().durability(500), 1.4D));
     static { registerArmorSet("mangudai", ModArmorMaterials.MANGUDAI); }
@@ -437,7 +437,7 @@ public class ModItems {
             () -> new ArcherBowItem(new Item.Properties().durability(680), 1.6D));
     static { registerArmorSet("elite_mangudai", ModArmorMaterials.ELITE_MANGUDAI); }
 
-    // ================= STABLE: Light Cavalry (Castle) và Cavalier (Imperial) =================
+    // ================= STABLE: Light Cavalry (Castle) and Cavalier (Imperial) =================
     public static final RegistryObject<Item> LIGHT_CAVALRY_SWORD = ITEMS.register("light_cavalry_sword",
             () -> new SwordItem(ModTiers.LIGHT_CAVALRY, 3, -2.3F, new Item.Properties()));
     static {
@@ -450,35 +450,35 @@ public class ModItems {
         registerShield("cavalier_shield", ModArmorMaterials.CAVALIER, 420, IRON);
         registerArmorSet("cavalier", ModArmorMaterials.CAVALIER);
     }
-    // Smoke Bomber (Mongols): bình gốm bom khói (không phải vũ khí) + giáp da
+    // Smoke Bomber (Mongols): clay smoke pot (not a weapon) + leather armour
     public static final RegistryObject<Item> SMOKE_POT = ITEMS.register("smoke_pot", () -> new Item(new Item.Properties().stacksTo(1)));
     static { registerArmorSet("smoke_bomber", ModArmorMaterials.SMOKE_BOMBER); }
-    // Carnyx Player (Celts): kèn chiến carnyx (không phải vũ khí) + giáp
+    // Carnyx Player (Celts): war horn carnyx (not a weapon) + armour
     public static final RegistryObject<Item> CARNYX = ITEMS.register("carnyx", () -> new Item(new Item.Properties().stacksTo(1)));
     static { registerArmorSet("carnyx_player", ModArmorMaterials.CARNYX_PLAYER); }
-    // Oriflamme Bearer (Franks): cờ chiến tranh (không phải vũ khí) + giáp
+    // Oriflamme Bearer (Franks): war banner (not a weapon) + armour
     public static final RegistryObject<Item> ORIFLAMME_BANNER = ITEMS.register("oriflamme_banner", () -> new Item(new Item.Properties().stacksTo(1)));
     static { registerArmorSet("oriflamme_bearer", ModArmorMaterials.ORIFLAMME_BEARER); }
-    // Taiko Drummer (Japanese): dùi trống bachi (không phải vũ khí) + giáp
+    // Taiko Drummer (Japanese): bachi drumsticks (not weapons) + armour
     public static final RegistryObject<Item> TAIKO_BACHI = ITEMS.register("taiko_bachi", () -> new Item(new Item.Properties().stacksTo(1)));
     static { registerArmorSet("taiko_drummer", ModArmorMaterials.TAIKO_DRUMMER); }
-    // v433 Scara (Franks, đứng riêng): thương dài nặng hơn Paladin một chút, khiên diều, giáp lưới
+    // v433 Scara (Franks, standalone): long lance slightly heavier than Paladin, kite shield, mail
     public static final RegistryObject<Item> SCARA_LANCE = ITEMS.register("scara_lance",
             () -> new SpearItem(ModTiers.PALADIN, 3.5F, -2.7F, 2.4D, new Item.Properties()));
     static {
         registerShield("scara_shield", ModArmorMaterials.SCARA, 480, IRON);
         registerArmorSet("scara", ModArmorMaterials.SCARA);
     }
-    // Royal Saiones (Goths, nâng cấp từ Knight): thương nhẹ hơn Steppe Lancer, khiên và giáp da
+    // Royal Saiones (Goths, upgrade from Knight): lance lighter than Steppe Lancer, shield and leather
     public static final RegistryObject<Item> ROYAL_SAIONES_LANCE = ITEMS.register("royal_saiones_lance",
-            () -> new SpearItem(ModTiers.STEPPE_LANCER, 3.5F, -2.5F, 2.6D, new Item.Properties()));   // 3.5+1.0 = 4.5: hơn Steppe Lancer (4.0), kém Cavalier (6.0)
+            () -> new SpearItem(ModTiers.STEPPE_LANCER, 3.5F, -2.5F, 2.6D, new Item.Properties()));   // 3.5+1.0 = 4.5: above Steppe Lancer (4.0), below Cavalier (6.0)
     static {
         registerShield("royal_saiones_shield", ModArmorMaterials.ROYAL_SAIONES, 300,
                 () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.LEATHER));
         registerArmorSet("royal_saiones", ModArmorMaterials.ROYAL_SAIONES);
     }
 
-    // ================= KINH TẾ: Villager + khối Work Area / Drop-off =================
+    // ================= ECONOMY: Villager + Work Area / Drop-off blocks =================
     static {
         ITEMS.register("dummy_target_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.DUMMY_TARGET, 0xC9A24B, 0xB8322A, new Item.Properties()));
         ITEMS.register("villager_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.VILLAGER, 0x8B6B3E, 0xD8C9A0,
@@ -504,7 +504,7 @@ public class ModItems {
         }
     }
 
-    /** Đăng ký 4 món giáp: <prefix>_helmet / _chestplate / _leggings / _boots. */
+    /** Register 4 armour pieces: <prefix>_helmet / _chestplate / _leggings / _boots. */
     private static void registerArmorSet(String prefix, ModArmorMaterials material) {
         for (ArmorItem.Type type : ArmorItem.Type.values()) {
             RegistryObject<Item> obj = ITEMS.register(prefix + "_" + type.getName(),
@@ -513,7 +513,7 @@ public class ModItems {
         }
     }
 
-    /** Đăng ký khiên nhuộm được, cùng màu mặc định với bộ giáp của đơn vị. */
+    /** Register a dyeable shield, same default colour as the unit's armour set. */
     private static void registerShield(String name, ModArmorMaterials material, int durability,
                                        Supplier<Ingredient> repair) {
         DYEABLE_ARMOR.add(ITEMS.register(name, () -> new TintedShieldItem(

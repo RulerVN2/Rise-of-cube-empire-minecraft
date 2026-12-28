@@ -25,10 +25,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Fog of war giai đoạn 2: chia sẻ tầm nhìn đồng minh. Mỗi giây server gom vị trí (người chơi, lính, dân làng, công trình xong) của mọi chủ
- * rồi gửi cho từng người chơi phần thuộc về ĐỒNG MINH THẬT SỰ (cả hai cùng đặt Ally) trong cùng thế giới. Client dùng chúng làm thêm nguồn nhìn.
- * Spies (Castle, Imperial): người chơi có công nghệ này nhận thêm tầm nhìn của kẻ địch (ENEMY).
- * Không gửi gì nếu không có đồng minh (gửi một gói rỗng đúng một lần khi vừa mất đồng minh để xóa vùng nhìn cũ).
+ * Fog of war phase 2: allied shared vision. Every second the server collects positions (players, soldiers, villagers, finished buildings) of every owner
+ * then sends each player the part belonging to TRUE ALLIES (both set Ally) in the same world. Clients use them as extra vision sources.
+ * Spies (Castle, Imperial): players with this tech also get the enemy's (ENEMY) vision.
+ * Nothing sent without allies (one empty packet exactly once right after losing allies to clear the old vision).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class AllyVisionEvents {
@@ -67,11 +67,11 @@ public final class AllyVisionEvents {
         for (ServerPlayer p : players) {
             List<Entry> all = byLevel.get(p.serverLevel());
             Map<UUID, Boolean> ally = new HashMap<>();
-            boolean spies = false;      // Spies: thấy tầm nhìn của kẻ địch
+            boolean spies = false;      // Spies: see enemy vision
             float[] xs = new float[Math.min(MAX, all.size())], zs = new float[xs.length];
             byte[] ts = new byte[xs.length];
             int n = 0;
-            Set<Long> seen = new HashSet<>();                                  // thưa hóa: một nguồn mỗi ô 6x6 block / loại (bán kính nhìn >= 24 nên sai số không đáng kể)
+            Set<Long> seen = new HashSet<>();                                  // thinning: one source per 6x6 block cell / type (vision radius >= 24 so error is negligible)
             for (Entry en : all) {
                 if (n >= xs.length) break;
                 if (en.owner().equals(p.getUUID())) continue;

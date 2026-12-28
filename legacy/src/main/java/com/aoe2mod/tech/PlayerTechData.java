@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Age, công nghệ đã nghiên cứu và số công trình đang có của từng người chơi (lưu cùng thế giới). */
+/** Each player's Age, researched techs and building counts (saved with the world). */
 public class PlayerTechData extends SavedData {
     private static final String NAME = "aoe2_tech";
 
@@ -41,7 +41,7 @@ public class PlayerTechData extends SavedData {
 
     public Set<String> techs(UUID id) { return Collections.unmodifiableSet(entry(id).techs); }
 
-    // ---- thay đổi (đều đồng bộ cho người chơi nếu đang online)
+    // ---- changes (all synced to the player if online)
     public static void setAge(MinecraftServer server, UUID id, int age) {
         PlayerTechData d = get(server);
         d.entry(id).age = Math.max(0, Math.min(Age.values().length - 1, age));
@@ -56,7 +56,7 @@ public class PlayerTechData extends SavedData {
         sync(server, id);
     }
 
-    /** Hoàn thành một công nghệ: lên Age thì đặt Age, nâng cấp thì thêm vào danh sách. */
+    /** Complete a tech: Age up sets Age, an upgrade is added to the list. */
     public static void complete(MinecraftServer server, UUID id, Tech tech) {
         if (tech.isAge()) setAge(server, id, tech.toAge());
         else addTech(server, id, tech.id());
@@ -76,7 +76,7 @@ public class PlayerTechData extends SavedData {
         if (p != null) sync(p);
     }
 
-    /** ";franks,mongols": bonus đồng đội tầm nhìn đang hưởng (bản thân hoặc đồng minh là civ đó). Cập nhật mỗi lần sync. */
+    /** ";franks,mongols": active vision team bonuses (own or an ally's civ). Updated on each sync. */
     private static String teamSuffix(ServerPlayer player) {
         StringBuilder sb = new StringBuilder();
         for (String c : new String[]{"franks", "mongols", "vikings"})
@@ -94,7 +94,7 @@ public class PlayerTechData extends SavedData {
                         java.util.Optional.ofNullable(com.aoe2mod.civ.CivData.getCiv(player)).map(c -> c.id).orElse("") + teamSuffix(player)));
     }
 
-    // ---- lưu trữ
+    // ---- storage
     private static PlayerTechData load(CompoundTag tag) {
         PlayerTechData d = new PlayerTechData();
         for (Tag t : tag.getList("Players", Tag.TAG_COMPOUND)) {

@@ -1,5 +1,5 @@
-"""Dòng tháp canh theo ảnh tham khảo: tháp đá tròn phủ thường xuân, đỉnh là sàn gỗ bát giác có mái nhọn (Watch Tower); Guard Tower (đá sạch, mái sẫm, gờ xanh),
-Keep (tháp vuông to, lỗ châu mai, tháp nhỏ bốn góc), Bombard Tower (tháp lùn nóc hở, đặt khẩu đại bác). Mặt trước -z, lõi ở (w//2, 0, d//2)."""
+"""Watch tower line from reference images: round stone tower with ivy, octagonal wooden platform with a spire on top (Watch Tower); Guard Tower (clean stone, dark roof, green trim),
+Keep (big square tower, crenels, four corner turrets), Bombard Tower (squat open top tower with a cannon). Front -z, core at (w//2, 0, d//2)."""
 from bgrid import Grid, stairs
 from military_buildings import hsh, stone
 from castle_building import disc, edge_of
@@ -15,7 +15,7 @@ def base_ground(g, border=1, mossy=True):
 
 
 def ivy(g, cells, edge, ymax, density):
-    """Thường xuân bám vào mặt ngoài: dây leo đặt ở ô trống sát thân đá (đúng hướng bám), rải ngẫu nhiên theo độ cao."""
+    """Ivy on the outside: vines placed in empty cells against stone (correct attach side), scattered randomly by height."""
     for (x, z) in edge:
         for (dx, dz, face) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
             ox, oz = x + dx, z + dz
@@ -29,12 +29,12 @@ def ivy(g, cells, edge, ymax, density):
 
 
 def wood_top(g, cx, cz, y, cells, wall, roof, trim, glass=True):
-    """Sàn gỗ bát giác nhô ra, tường gỗ có cửa sổ, mái nhọn nhiều bậc."""
+    """Projecting octagonal platform, wooden walls with windows, tall tiered spire."""
     wide = disc(cx, cz, 12.5)
     wedge = edge_of(wide)
     for (x, z) in wide:
         if 0 <= x < g.w and 0 <= z < g.d:
-            g.set(x, y, z, trim)                                    # sàn / đế nhô ra
+            g.set(x, y, z, trim)                                    # projecting floor / base
     mid = disc(cx, cz, 8.5)
     medge = edge_of(mid)
     for yy in (y + 1, y + 2):
@@ -45,7 +45,7 @@ def wood_top(g, cx, cz, y, cells, wall, roof, trim, glass=True):
                 g.set(x, yy, z, "minecraft:iron_bars")
             else:
                 g.set(x, yy, z, wall)
-    # mái nón: đĩa nhỏ dần
+    # cone roof: shrinking discs
     for i, r2 in enumerate([12.5, 8.5, 5.0, 2.2, 0.6]):
         for (x, z) in disc(cx, cz, r2):
             if 0 <= x < g.w and 0 <= z < g.d:
@@ -67,7 +67,7 @@ def round_shaft(g, cx, cz, r2, y1, floor="minecraft:spruce_planks", door_dir=(0,
         for (x, z) in edge:
             if (x == cx or z == cz) and (x, z) != (cx + door_dir[0] * 99, cz):
                 g.set(x, sy, z, "minecraft:iron_bars")
-    # cửa vòm hướng -z
+    # arched door facing -z
     for (x, z) in list(edge):
         if x == cx and z < cz:
             for y in (1, 2):
@@ -81,7 +81,7 @@ def _disc(g, cx, cz, r2):
 
 
 def _toward(cx, cz, x, z):
-    """Hướng từ ô (x, z) nhìn về tâm (dùng cho bậc thang: phần cao hướng vào tâm)."""
+    """Direction from cell (x, z) toward the centre (for stairs: high side faces the centre)."""
     dx, dz = cx - x, cz - z
     if abs(dx) >= abs(dz):
         return "east" if dx > 0 else "west"
@@ -89,7 +89,7 @@ def _toward(cx, cz, x, z):
 
 
 def _outward(cx, cz, x, z):
-    """Hướng từ tâm (cx, cz) ra phía ô (x, z) (bậc thang mái: phần thấp quay ra ngoài)."""
+    """Direction from centre (cx, cz) out to cell (x, z) (roof stairs: low side faces out)."""
     dx, dz = x - cx, z - cz
     if abs(dx) >= abs(dz):
         return "east" if dx > 0 else "west"
@@ -97,8 +97,8 @@ def _outward(cx, cz, x, z):
 
 
 def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
-    """Tháp tròn 7 ô trong lưới 9x9 (chừa một ô viền quanh để trang trí): bậc thềm + cột đèn ở cửa, đế đá cuội, gờ băng trang trí,
-    lỗ châu mai, ban công gỗ nhô ra có lan can + cờ đội treo bên dưới, phòng gác ván có cửa kính, mái nón nhiều lớp, cột cờ."""
+    """7 wide round tower in a 9x9 grid (one border cell for decoration): steps + lamp posts at the door, cobblestone base, decorative band,
+    crenels, projecting wooden balcony with railing + team flags below, plank guard room with glass door, layered cone roof, flagpole."""
     cx = cz = 3
     base_ground(g, border=1)
     cells = _disc(g, cx, cz, 6.5)
@@ -108,17 +108,17 @@ def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
             g.set(x, y, z, stone(x, y, z))
     for (x, z) in cells - edge:
         g.set(x, 0, z, "minecraft:spruce_planks")
-    for sy in slits:                                              # lỗ châu mai: khe chữ thập có khung đá
+    for sy in slits:                                              # arrow slits: cross slit with stone frame
         for (x, z) in edge:
             if x == cx or z == cz:
                 g.set(x, sy, z, "minecraft:iron_bars")
                 g.set(x, sy + 1, z, "minecraft:stone_brick_slab[type=bottom]") if sy + 1 < y1 else None
-    for (x, z) in edge:                                           # đế: đá cuội / rêu ở hai hàng dưới cùng, gờ băng
+    for (x, z) in edge:                                           # base: cobble / mossy in the bottom two rows, band
         for y in (0, 1):
             g.set(x, y, z, plinth[hsh(x, y, z) % len(plinth)])
         for by in band:
             g.set(x, by, z, "minecraft:chiseled_stone_bricks" if (x + z) % 2 == 0 else "minecraft:polished_andesite")
-    # --- cửa chính ở mặt -z (z = 1), cánh cửa ván + vòm đá + bậc thềm + hai cột đèn
+    # --- main door on the -z face (z = 1), plank door + stone arch + steps + two lamp posts
     g.set(cx, 1, 1, "minecraft:spruce_door[facing=north,half=lower,hinge=left,open=false]")
     g.set(cx, 2, 1, "minecraft:spruce_door[facing=north,half=upper,hinge=left,open=false]")
     g.set(cx, 3, 1, "minecraft:chiseled_stone_bricks")
@@ -128,12 +128,12 @@ def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
     for dx in (-2, 2):
         g.set(cx + dx, 0, 0, "minecraft:stone_brick_wall"); g.set(cx + dx, 1, 0, "minecraft:stone_brick_wall")
         g.set(cx + dx, 2, 0, "minecraft:lantern[hanging=false]")
-    # --- thường xuân và vật dụng quanh chân tháp (thùng, rơm, giá vũ khí)
+    # --- ivy and items at the tower foot (barrels, straw, weapon rack)
     ivy(g, cells, edge, y1, ivy_d)
     g.set(1, 0, 5, "minecraft:barrel[facing=up]"); g.set(2, 0, 5, "minecraft:hay_block[axis=y]")
     g.set(5, 0, 5, "minecraft:barrel[facing=up]"); g.set(5, 0, 4, "minecraft:fletching_table")
     g.set(5, 0, 1, "minecraft:target"); g.set(1, 0, 1, "minecraft:target")
-    # --- ban công gỗ: gờ đá đỡ phía dưới (bậc úp ngược), sàn nhô ra bán kính ~4,5, lan can, cờ đội treo dưới sàn
+    # --- wooden balcony: stone corbels below (upside down stairs), floor out to radius ~4.5, railing, team flags under the floor
     yb = y1 + 1
     wide = _disc(g, cx, cz, 12.5)
     for (x, z) in wide - cells:
@@ -150,7 +150,7 @@ def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
         g.set(x, yb - 1, z, "minecraft:blue_wall_banner[facing=%s]" % f) if False else None
     for (x, y, z, f) in ((cx - 1, y1 - 1, 0, "north"), (cx + 1, y1 - 1, 0, "north"), (cx, y1 - 1, 6, "south"), (0, y1 - 1, cz, "west"), (6, y1 - 1, cz, "east")):
         g.set(x, y, z, "minecraft:blue_wall_banner[facing=%s]" % f)
-    # --- phòng gác: tường ván có cửa kính, cột góc bằng gỗ sẫm
+    # --- guard room: plank walls with glass doors, dark wood corner posts
     mid = _disc(g, cx, cz, 6.5)
     medge = edge_of(mid)
     for yy in (yb + 1, yb + 2, yb + 3):
@@ -164,7 +164,7 @@ def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
     for (x, z) in mid - medge:
         g.set(x, yb + 1, z, "minecraft:air")
     g.set(cx, yb + 1, cz, "minecraft:lantern[hanging=false]") if False else None
-    # --- mái nón: mỗi lớp là một vòng bậc thang nghiêng vào trong (độ dốc thật), mép nhô ra che lan can, cột cờ
+    # --- cone roof: each layer a ring of inward sloped stairs (true slope), edge overhanging the railing, flagpole
     top = yb + 4
     for i, r2 in enumerate([13.0, 7.0, 3.0, 1.0]):
         layer = _disc(g, cx, cz, r2)
@@ -178,25 +178,25 @@ def _deco_tower(g, y1, wall, roof, trim, ivy_d, band, plinth, slits):
 
 
 def watch_tower():
-    """7x22x7: tháp đá tròn phủ thường xuân, cửa ván có vòm + bậc thềm + cột đèn, thùng / rơm / bia tập bắn quanh chân, ban công gỗ có cờ đội, mái nón."""
+    """7x22x7: round ivy stone tower, plank door with arch + steps + lamp posts, barrels / straw / target around the foot, wooden balcony with team flags, cone roof."""
     g = Grid(7, 22, 7)
     return _deco_tower(g, 9, "minecraft:spruce_planks", "minecraft:spruce_planks", "minecraft:dark_oak_planks", 0.35, (4, 8),
                        ["minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:cobblestone", "minecraft:stone_bricks"], (3, 6))
 
 
 def guard_tower():
-    """7x23x7: như Watch Tower nhưng đá sạch hơn, mái dark oak, ba lớp lỗ châu mai, ít thường xuân."""
+    """7x23x7: like Watch Tower but cleaner stone, dark oak roof, three rows of crenels, little ivy."""
     g = Grid(7, 23, 7)
     return _deco_tower(g, 10, "minecraft:dark_oak_planks", "minecraft:dark_oak_planks", "minecraft:spruce_planks", 0.12, (4, 9),
                        ["minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:stone_bricks", "minecraft:chiseled_stone_bricks"], (3, 6, 8))
 
 
 def keep():
-    """Lâu đài canh 9x18x9: thân vuông 5x5 bằng đá, bốn tháp góc 3x3 cao hơn có mái nhọn + cờ, chân đá cuội/đá phiến, gờ băng,
-    cửa vòm có chấn song + bậc thềm + cột đèn, cửa sổ có cánh chớp, cờ treo, lỗ châu mai nhô (machicolation) trên nóc, chòi gác ở giữa."""
+    """9x18x9 guard castle: 5x5 square stone body, four taller 3x3 corner towers with spires + flags, cobble/slate base, band,
+    arched barred door + steps + lamp posts, shuttered windows, hanging flags, projecting machicolation on top, central guard turret."""
     g = Grid(9, 18, 9)
     c = 4
-    for x in range(9):                                            # nền: viền đất cỏ, trong là đá
+    for x in range(9):                                            # floor: grass dirt edge, stone inside
         for z in range(9):
             k = hsh(x, z) % 7
             ring = x < 1 or z < 1 or x > 7 or z > 7
@@ -206,7 +206,7 @@ def keep():
     body = {(x, z) for x in range(2, 7) for z in range(2, 7)}
     bedge = edge_of(body)
     plinth = ["minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:stone_bricks", "minecraft:deepslate_bricks"]
-    for (x, z) in body:                                           # thân
+    for (x, z) in body:                                           # body
         if (x, z) in bedge:
             for y in range(0, 10):
                 g.set(x, y, z, stone(x, y, z))
@@ -216,7 +216,7 @@ def keep():
                 g.set(x, by, z, "minecraft:chiseled_stone_bricks" if (x + z) % 2 == 0 else "minecraft:polished_andesite")
         else:
             g.set(x, 0, z, "minecraft:spruce_planks")
-    for (tx, tz) in ((1, 1), (7, 1), (1, 7), (7, 7)):             # bốn tháp góc
+    for (tx, tz) in ((1, 1), (7, 1), (1, 7), (7, 7)):             # four corner towers
         cells = {(tx + dx, tz + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
         for (x, z) in cells:
             if (x, z) == (tx, tz):
@@ -232,7 +232,7 @@ def keep():
         oz = -1 if tz < c else 1
         for y in (3, 8):
             g.set(tx + ox, y, tz, "minecraft:iron_bars"); g.set(tx, y, tz + oz, "minecraft:iron_bars")
-        # mái nhọn nhiều bậc: y13 vành bậc thang ngoài, y14 dấu cộng bậc thang, y15 đỉnh nhọn, rồi cột cờ + cờ xanh
+        # tiered spire: y13 outer stair ring, y14 stair cross, y15 point, then flagpole + green flag
         for (x, z) in cells:
             if (x, z) == (tx, tz):
                 g.set(x, 13, z, "minecraft:dark_oak_planks"); g.set(x, 14, z, "minecraft:dark_oak_planks"); g.set(x, 15, z, "minecraft:dark_oak_planks")
@@ -244,7 +244,7 @@ def keep():
             g.set(tx, y, tz, "minecraft:oak_fence")
         g.set(tx - ox, 17, tz, "minecraft:blue_wool"); g.set(tx - 2 * ox, 17, tz, "minecraft:blue_wool"); g.set(tx - ox, 16, tz, "minecraft:blue_wool")
     ivy(g, body, bedge, 9, 0.16)
-    # cửa vòm ở mặt -z (z = 2): cánh cửa ván, chấn song, đá đỉnh vòm, bậc thềm, hai cột đèn
+    # arched door on the -z face (z = 2): plank door, bars, keystone, steps, two lamp posts
     g.set(c, 1, 2, "minecraft:dark_oak_door[facing=north,half=lower,hinge=left,open=false]")
     g.set(c, 2, 2, "minecraft:dark_oak_door[facing=north,half=upper,hinge=left,open=false]")
     g.set(c, 3, 2, "minecraft:iron_bars")
@@ -255,7 +255,7 @@ def keep():
     for dx in (-1, 1):
         g.set(c + dx, 0, 0, "minecraft:stone_brick_wall"); g.set(c + dx, 1, 0, "minecraft:stone_brick_wall")
         g.set(c + dx, 2, 0, "minecraft:lantern[hanging=false]")
-    # cửa sổ có cánh chớp mỗi mặt (tầng 7-8)
+    # shuttered window on each face (floors 7-8)
     for (wx, wz, f, ax) in ((c, 2, "north", "x"), (c, 6, "south", "x"), (2, c, "west", "z"), (6, c, "east", "z")):
         for y in (7, 8):
             g.set(wx, y, wz, "minecraft:glass_pane[%s]" % ("east=true,west=true" if ax == "x" else "north=true,south=true"))
@@ -264,10 +264,10 @@ def keep():
             px, pz = (wx + d, wz) if ax == "x" else (wx, wz + d)
             for y in (7, 8):
                 g.set(px + ox, y, pz + oz, "minecraft:dark_oak_trapdoor[facing=%s,half=bottom,open=true]" % f)
-    for dx in (-1, 1):                                            # cờ treo hai bên cửa
+    for dx in (-1, 1):                                            # flags beside the door
         g.set(c + dx, 5, 1, "minecraft:blue_wall_banner[facing=north]")
     g.set(3, 0, 7, "minecraft:barrel[facing=up]"); g.set(4, 0, 7, "minecraft:hay_block[axis=y]"); g.set(5, 0, 7, "minecraft:barrel[facing=up]")
-    # nóc: sàn đá, lỗ châu mai nhô ra (bậc úp ngược), tường chắn răng cưa
+    # top: stone floor, projecting machicolation (upside down stairs), crenelated parapet
     for x in range(1, 8):
         for z in range(1, 8):
             if (x, z) in tur:
@@ -278,7 +278,7 @@ def keep():
                 g.set(x, 11, z, "minecraft:stone_bricks" if (x + z) % 2 == 0 else "minecraft:stone_brick_slab[type=bottom]")
             else:
                 g.set(x, 10, z, "minecraft:stone_bricks")
-    # chòi gác giữa nóc: tường đá có cửa sổ kính, mái phiến, cột cờ
+    # turret on top: stone walls with glass windows, slab roof, flagpole
     for x in (3, 4, 5):
         for z in (3, 4, 5):
             if (x, z) == (c, c):
@@ -286,7 +286,7 @@ def keep():
             win = (x, z) in ((4, 3), (3, 4), (5, 4), (4, 5))
             g.set(x, 11, z, "minecraft:glass_pane[%s]" % ("east=true,west=true" if z != 4 else "north=true,south=true") if win else "minecraft:stone_bricks")
             g.set(x, 12, z, "minecraft:stone_bricks")
-    # chòi gác lên một tầng nữa, mái chóp 3 bậc (cao hơn bốn tháp góc), đỉnh vàng + cờ đội
+    # turret one floor higher, 3 step pointed roof (taller than the corner towers), gold top + team flag
     for x in (3, 4, 5):
         for z in (3, 4, 5):
             if (x, z) == (c, c):
@@ -294,7 +294,7 @@ def keep():
             win = (x, z) in ((4, 3), (3, 4), (5, 4), (4, 5))
             g.set(x, 13, z, "minecraft:glass_pane[%s]" % ("east=true,west=true" if z != 4 else "north=true,south=true") if win else "minecraft:stone_bricks")
     g.set(c, 12, c, "minecraft:lantern[hanging=false]")
-    for x in range(2, 7):                                         # y14: mái 5x5 nhô ra, vành bậc thang
+    for x in range(2, 7):                                         # y14: overhanging 5x5 roof, stair ring
         for z in range(2, 7):
             if x in (2, 6) or z in (2, 6):
                 g.set(x, 14, z, stairs("dark_oak_stairs", _outward(c, c, x, z)))
@@ -313,7 +313,7 @@ def keep():
 
 
 def bombard_tower():
-    """7x13x7: thân đá lùn r=3 cao 7, nóc hở có lỗ châu mai, đặt đại bác (nòng sắt trên bệ gỗ) hướng ra phía trước."""
+    """7x13x7: squat stone body r=3 height 7, open crenelated top, a cannon (iron barrel on a wooden mount) facing forward."""
     g = Grid(7, 13, 7)
     base_ground(g)
     cells, edge = round_shaft(g, 3, 3, 11.5, 7, slits=(3,))
@@ -325,12 +325,12 @@ def bombard_tower():
     for (x, z) in wide:
         if (x, z) in wedge:
             g.set(x, 8, z, "minecraft:stone_bricks" if (x + z) % 2 == 0 else "minecraft:stone_brick_slab[type=bottom]")
-    # đại bác: bệ gỗ + nòng (khối sắt/than) hướng -z, bánh xe
+    # cannon: wooden mount + barrel (iron/coal blocks) facing -z, wheels
     g.set(3, 8, 3, "minecraft:dark_oak_planks")
     g.set(2, 8, 3, "minecraft:dark_oak_trapdoor[facing=east,half=bottom,open=true]")
     g.set(4, 8, 3, "minecraft:dark_oak_trapdoor[facing=west,half=bottom,open=true]")
     g.set(3, 9, 3, "minecraft:coal_block"); g.set(3, 9, 2, "minecraft:iron_block"); g.set(3, 9, 1, "minecraft:coal_block")
-    # cột cờ
+    # flagpole
     for y in range(8, 11):
         g.set(5, y, 4, "minecraft:oak_fence")
     g.set(6, 10, 4, "minecraft:blue_wool")

@@ -41,11 +41,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.UUID;
 
 /**
- * Dân làng (Villager) của AoE2: thuộc về một người chơi, có nghề (chặt gỗ, làm ruộng, đào vàng, đào đá).
- * Làm việc quanh khối Work Area cùng loại của chủ rồi mang tài nguyên về Drop-off gần nhất.
+ * AoE2's Villager: belongs to a player, has a job (chop wood, farm, mine gold, mine stone).
+ * Works around the owner's matching Work Area block then carries resources to the nearest Drop-off.
  */
 public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
-    /** v734: dùng chung bản vá điều hướng kiểu RoN với lính (không tự tính lại đường khi có khối đổi). */
+    /** v734: shares the RoN-style navigation patch with soldiers (no repath on block changes). */
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level level) {
         return new UnitNavigation(this, level);
@@ -55,13 +55,13 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> DATA_PROFESSION =
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.INT);
-    /** Đang mang gì: 0 = không, ngược lại (loại + 1) * 1000 + số lượng (cho HUD ở client). */
+    /** What is carried: 0 = nothing, otherwise (type + 1) * 1000 + amount (for the client HUD). */
     private static final EntityDataAccessor<Integer> DATA_CARRY =
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.INT);
-    /** Việc đang làm (ACT_*) và tiến độ 0..100 của thao tác hiện tại (cho thanh tiến độ trên đầu). */
+    /** Current activity (ACT_*) and 0..100 progress of the current action (for the overhead bar). */
     private static final EntityDataAccessor<Integer> DATA_ACTIVITY =
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.INT);
-    /** Khối đang được thu hoạch (cho thanh tiến độ vẽ ngay trên khối, như RoN). */
+    /** Block being harvested (for the progress bar drawn on the block, like RoN). */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_WORK_BLOCK =
             SynchedEntityData.defineId(VillagerUnit.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_PROGRESS =
@@ -74,46 +74,46 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     private static final UUID ECON_HP = UUID.fromString("b2f0a3d1-0c6e-4c1a-9a51-3e5b7f0c0011");
     private static final UUID ECON_ARMOR = UUID.fromString("b2f0a3d1-0c6e-4c1a-9a51-3e5b7f0c0012");
     private static final UUID ECON_SPEED = UUID.fromString("b2f0a3d1-0c6e-4c1a-9a51-3e5b7f0c0013");
-    /** Công nghệ kinh tế của chủ (bản sao, cập nhật khi nghiên cứu xong và mỗi 2 giây). */
+    /** The owner's economy techs (copy, updated when research finishes and every 2 s). */
     private java.util.Set<String> econTechs = java.util.Set.of();
     private boolean econInit;
     private boolean econLoom;
     private double econSpeed = Double.NaN;
 
-    /** Hệ số tốc độ thu hoạch hiện tại của nghề `job` (Double-Bit Axe, Horse Collar, Gold Mining...). */
+    /** Current harvest speed factor of job `job` (Double-Bit Axe, Horse Collar, Gold Mining...). */
     public double gatherMult(Profession job) {
         double m = com.aoe2mod.tech.EconBonuses.gatherMult(job, econTechs);
-        if (job == Profession.FARMER && teamFarm) m *= 1.10D;                      // bonus đồng đội Chinese: ruộng +10% thức ăn
-        if (job == Profession.LUMBERJACK && "celts".equals(civId)) m *= 1.15D;    // Celts: thợ rừng làm nhanh hơn 15%
+        if (job == Profession.FARMER && teamFarm) m *= 1.10D;                      // Chinese team bonus: farms +10% food
+        if (job == Profession.LUMBERJACK && "celts".equals(civId)) m *= 1.15D;    // Celts: lumberjacks work 15% faster
         return m;
     }
 
-    /** Civ của chủ (lưu để bonus kinh tế còn hiệu lực khi chủ offline). */
+    /** The owner's civ (saved so economy bonuses apply while offline). */
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_CIV =
             net.minecraft.network.syncher.SynchedEntityData.defineId(VillagerUnit.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
     private String civId = "";
     private void setCiv(String c) { civId = c; if (!level().isClientSide) entityData.set(DATA_CIV, c); }
     public String civId() { return level().isClientSide ? entityData.get(DATA_CIV) : civId; }
 
-    /** v546: tên theo phe (Peasant / Slave / Zombie Worker) thay cho "Villager". */
+    /** v546: per-faction names (Peasant / Slave / Zombie Worker) instead of "Villager". */
     @Override
     protected Component getTypeName() { return com.aoe2mod.unit.UnitNames.of("villager", civId()); }
-    private boolean teamFarm;          // chủ hoặc đồng minh là Chinese (bonus đồng đội), cập nhật trong refreshEcon
+    private boolean teamFarm;          // owner or an ally is Chinese (team bonus), updated in refreshEcon
 
-    /** Sức mang tối đa hiện tại (Wheelbarrow, Hand Cart). */
+    /** Current max carry (Wheelbarrow, Hand Cart). */
     public int carryCapacity() {
         int c = com.aoe2mod.tech.EconBonuses.carryCapacity(econTechs) + (getProfession() == Profession.HUNTER && "goths".equals(civId) ? 15 : 0);
-        return "horde".equals(civId()) ? Math.max(4, (int) Math.round(c * 0.6D)) : c;     // v590: Zombie Worker rẻ nhất nhưng mang ít (60%)
-    }   // Goths: thợ săn mang +15
+        return "horde".equals(civId()) ? Math.max(4, (int) Math.round(c * 0.6D)) : c;     // v590: Zombie Worker is cheapest but carries less (60%)
+    }   // Goths: hunters carry +15
 
-    /** Đọc lại công nghệ kinh tế của chủ: Loom (máu, giáp), Wheelbarrow / Hand Cart (tốc độ). Chỉ server. */
+    /** Re-read the owner's economy techs: Loom (health, armour), Wheelbarrow / Hand Cart (speed). Server only. */
     public void refreshEcon() {
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
         UUID owner = getOwnerUUID().orElse(null);
         econTechs = owner == null ? java.util.Set.of()
                 : java.util.Set.copyOf(com.aoe2mod.tech.PlayerTechData.get(sl.getServer()).techs(owner));
         net.minecraft.server.level.ServerPlayer ownerPlayer = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
-        if (ownerPlayer != null) {                      // chủ đang online: cập nhật civ (đổi civ sau khi dân làng đã ra đời)
+        if (ownerPlayer != null) {                      // owner online: update civ (civ changed after the villager was born)
             com.aoe2mod.civ.Civ c = com.aoe2mod.civ.CivData.getCiv(ownerPlayer);
             setCiv(c == null ? "" : c.id);
         }
@@ -140,23 +140,23 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     @Nullable
-    private BlockPos farmOrder;        // ruộng đang được lệnh dựng (tâm)
+    private BlockPos farmOrder;        // farm ordered to build (centre)
     @Nullable
-    private BlockPos farmPlot;         // ruộng của riêng villager này
+    private BlockPos farmPlot;         // this villager's own farm
     @Nullable
-    private BlockPos workSite;         // nơi được lệnh (chuột phải) tới làm việc; null = tìm Work Area như thường
+    private BlockPos workSite;         // place ordered (right click) to work at; null = find a Work Area as usual
     @Nullable
-    public boolean forceDeliver;       // lệnh "về kho" của người chơi: nộp ngay số đang mang
-    public int huntTargetId = -1;      // id con thú được bấm để săn (RTS), -1 = tự chọn con gần nhất
-    private BlockPos buildSite;        // công trường được lệnh tới xây (RTS)
-    private boolean buildingNow;       // đang đứng ở công trường và làm (server)
+    public boolean forceDeliver;       // player's "return to storage" order: deposit the load now
+    public int huntTargetId = -1;      // id of the game clicked to hunt (RTS), -1 = pick nearest
+    private BlockPos buildSite;        // construction site ordered to build (RTS)
+    private boolean buildingNow;       // standing at the site working (server)
     private int carried;
     @Nullable
     private ResourceType carriedType;
 
     public VillagerUnit(EntityType<? extends VillagerUnit> type, Level level) {
         super(type, level);
-        this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
+        this.noCulling = true;   // not culled by view blocks (the RTS camera made units blink in and out)
         this.setPersistenceRequired();
     }
 
@@ -216,19 +216,19 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
 
     public Optional<UUID> getOwnerUUID() { return this.entityData.get(DATA_OWNER); }
 
-    /** Ghi đơn vị này vào dân số của chủ (idempotent). */
+    /** Counts this unit in the owner's population (idempotent). */
     private void trackPop() {
         if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
             getOwnerUUID().ifPresent(o -> com.aoe2mod.pop.PopData.track(sl.getServer(), o, getUUID()));
         }
     }
 
-    /** Chết / bị xóa thật sự thì trả lại chỗ ở; chỉ bị bỏ nạp (unload) thì vẫn tính. */
+    /** Real death / removal frees housing; only unloading still counts. */
     @Override
     public void remove(RemovalReason reason) {
         if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl) {
             getOwnerUUID().ifPresent(o -> com.aoe2mod.pop.PopData.untrack(sl.getServer(), o, getUUID()));
-            if (farmOrder != null) {                                   // v363: chết giữa chừng thì gỡ nền móng + nhả chỗ giữ
+            if (farmOrder != null) {                                   // v363: dying midway removes the foundation + releases the reservation
                 com.aoe2mod.economy.FarmPlots.release(farmOrder);
                 com.aoe2mod.economy.FarmPlots.clearFoundation(sl, farmOrder);
             }
@@ -247,7 +247,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.civ.TeamColors.join(this, sp);
     }
 
-    /** Ô người chơi do Map Builder gán (1..8, 0 = Gaia). */
+    /** Player slot assigned by the Map Builder (1..8, 0 = Gaia). */
     public int scenarioSlot;
 
     public void adoptScenario(UUID owner, com.aoe2mod.civ.Civ civ, com.aoe2mod.civ.PlayerColor color) {
@@ -261,13 +261,13 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
 
     public Profession getProfession() { return Profession.byOrdinal(this.entityData.get(DATA_PROFESSION)); }
 
-    /** Người chơi vừa ra lệnh đi bộ (không phải làm việc): không tự đi nộp đồ sau khi tới nơi. */
+    /** Player just ordered a walk (not work): don't go deposit on arrival by itself. */
     public boolean manualMove;
 
     public void setProfession(Profession p) {
         this.entityData.set(DATA_PROFESSION, p.ordinal());
         if (p != Profession.IDLE) manualMove = false;
-        if (carriedType != null && p.resource != null && carriedType != p.resource) {   // đổi sang nghề khác loại tài nguyên: bỏ số đang mang (rảnh tay thì giữ lại để đi nộp)
+        if (carriedType != null && p.resource != null && carriedType != p.resource) {   // changed to a job of another resource: drop the load (idle keeps it to deposit)
             carried = 0;
             carriedType = null;
             updateCarryVisual();
@@ -286,7 +286,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         };
     }
 
-    /** Dụng cụ trên tay: theo nghề; đang xây công trình thì cầm xẻng (dựng ruộng vẫn cầm cuốc). */
+    /** Tool in hand: by job; building holds a shovel (farming keeps the hoe). */
     public void refreshTool() {
         ItemStack want = getActivity() == ACT_BUILDING && getProfession() != Profession.FARMER ? new ItemStack(Items.IRON_SHOVEL) : toolOf(getProfession());
         ItemStack have = getItemBySlot(EquipmentSlot.MAINHAND);
@@ -298,11 +298,11 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     private BlockPos lastMoveGoal;
     private int lastMoveTick;
 
-    /** Đi tới target mà không dựng lại đường mỗi vài tick (dựng lại làm dân làng khựng): chỉ tính đường mới khi đích đổi, đã tới nơi hoặc quá lâu. */
+    /** Walk to target without rebuilding the path every few ticks (that made villagers stutter): only repath when the target changes, arrived or too long. */
     public void moveToSmart(BlockPos target, double speed, int closeEnough) {
         var nav = getNavigation();
         if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && !nav.isDone() && tickCount - lastMoveTick < 80) return;
-        if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && nav.isDone() && tickCount - lastMoveTick < 6) return;      // v924 (RoN getMinDistToRecalculate): đường vừa hết mà chưa tới tầm thì chờ một chút, không dựng lại đường MỖI tick (làm dân giật / khựng tại chỗ)
+        if (lastMoveGoal != null && lastMoveGoal.distSqr(target) <= 4 && nav.isDone() && tickCount - lastMoveTick < 6) return;      // v924 (RoN getMinDistToRecalculate): a path just ended short of range: wait a little, don't rebuild EVERY tick (villagers jittered / froze)
         lastMoveGoal = target.immutable();
         lastMoveTick = tickCount;
         net.minecraft.world.level.pathfinder.Path vp = nav.createPath(target, closeEnough);
@@ -333,12 +333,12 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
 
     public void setWorkSite(@Nullable BlockPos pos) { this.workSite = pos; if (pos != null) { manualMove = false; repairTarget = null; } }
 
-    /** v685: tự đi sửa công trình hư khi rảnh (như RoN autocast repair); lưu cùng dân. */
+    /** v685: repair damaged buildings on own when idle (like RoN autocast repair); saved with the villager. */
     public boolean autoRepair = true;
-    /** v685: hàng đợi công trường (Shift + chuột phải); không lưu. */
+    /** v685: construction queue (Shift + right click); not saved. */
     public final java.util.ArrayDeque<BlockPos> buildQueue = new java.util.ArrayDeque<>();
 
-    /** Dân rảnh tự tìm công trình hư của mình trong 24 block để sửa. */
+    /** Idle villagers look for their damaged buildings within 24 blocks to repair. */
     private void autoRepairTick() {
         if (!autoRepair || tickCount % 40 != 7 || getProfession() != Profession.IDLE || repairTarget != null || buildSite != null || workSite != null) return;
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
@@ -354,7 +354,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         if (best != null) setRepairTarget(best);
     }
 
-    /** v684: lõi công trình đang được lệnh sửa (RTS); không lưu. */
+    /** v684: core of the building ordered to repair (RTS); not saved. */
     @Nullable private BlockPos repairTarget;
     @Nullable public BlockPos getRepairTarget() { return repairTarget; }
     public void setRepairTarget(@Nullable BlockPos core) { this.repairTarget = core; if (core != null) { manualMove = false; buildSite = null; workSite = null; } }
@@ -367,10 +367,10 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Nullable public BlockPos getFarmOrder() { return farmOrder; }
     @Nullable public BlockPos getFarmPlot() { return farmPlot; }
 
-    /** Chỉ dùng cho GameTest: gán lệnh dựng ruộng mà không kiểm tra địa hình (thế giới test có thể là biển). */
+    /** GameTest only: order a farm without checking terrain (the test world may be ocean). */
     public void debugSetFarmOrder(BlockPos site) { this.farmOrder = site; }
 
-    /** v473: mỗi dân làng chỉ làm một ruộng. Ruộng cũ đã bị phá (ô nước/đất giữa mất) thì không tính nữa. */
+    /** v473: each villager works only one farm. An old farm that was destroyed (middle water/soil gone) no longer counts. */
     public boolean hasFarm() {
         if (farmOrder != null) return true;
         if (farmPlot == null) return false;
@@ -383,8 +383,8 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     /**
-     * Lệnh "Build Farm": tìm Mill/Town Center gần nhất của chủ, chọn chỗ phẳng cạnh đó, trừ 60 gỗ rồi đi dựng.
-     * Gửi thông báo cho người chơi và trả về true nếu nhận lệnh.
+     * "Build Farm" order: find the owner's nearest Mill/Town Center, pick a flat spot beside it, take 60 wood and go build.
+     * Send the player a message and return true if the order was taken.
      */
     public boolean orderFarm(net.minecraft.server.level.ServerPlayer player) {
         if (!com.aoe2mod.economy.FarmPlots.ENABLED) return false;
@@ -414,13 +414,13 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             return false;
         }
         com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L, getUUID());
-        com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: nền móng để thấy chỗ dựng
+        com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: foundation to show where it will be built
         farmOrder = site;
         player.displayClientMessage(Component.translatable("message.aoe2.farm.started"), true);
         return true;
     }
 
-    /** Người chơi máy: dựng ruộng cạnh Mill / Town Center gần nhất của chủ, trả gỗ từ kho chủ ảo. true nếu nhận việc. */
+    /** AI player: farm beside the owner's nearest Mill / Town Center, paying from the virtual owner's storage. true if taken. */
     public boolean orderFarmFor(UUID owner) {
         if (!com.aoe2mod.economy.FarmPlots.ENABLED) return false;
         if (!(level() instanceof net.minecraft.server.level.ServerLevel sl) || farmOrder != null || hasFarm()) return false;
@@ -436,7 +436,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     }
 
     /**
-     * Lệnh dựng ruộng tại chỗ người chơi chọn (RTS): đặt ở đâu cũng được nếu địa hình đủ phẳng. Trừ 60 gỗ rồi đi dựng.
+     * Farm order where the player picks (RTS): anywhere if the ground is flat enough. Takes 60 wood and goes to build.
      */
     public boolean orderFarmAt(net.minecraft.server.level.ServerPlayer player, int cx, int cz) {
         if (!com.aoe2mod.economy.FarmPlots.ENABLED) return false;
@@ -474,7 +474,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
             return false;
         }
         com.aoe2mod.economy.FarmPlots.reserve(site, sl.getGameTime() + 6000L, getUUID());
-        com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: nền móng để thấy chỗ dựng
+        com.aoe2mod.economy.FarmPlots.markFoundation(sl, site, com.aoe2mod.civ.CivData.getColor(player).dye());   // v363: foundation to show where it will be built
         farmOrder = site;
         setWorkSite(null);
         setBuildSite(null);
@@ -482,7 +482,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         return true;
     }
 
-    /** Hủy lệnh dựng ruộng (quá hạn / không tới được); hoàn gỗ nếu chủ đang online. */
+    /** Cancel the farm order (timed out / unreachable); refund wood if the owner is online. */
     public void cancelFarmOrder(boolean refund) {
         if (farmOrder == null) return;
         com.aoe2mod.economy.FarmPlots.release(farmOrder);
@@ -507,20 +507,20 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
 
     public int getCarried() { return carried; }
 
-    /** Số đang mang / loại đang mang, đọc được ở cả client (đồng bộ). */
+    /** Carried amount / type, readable on the client too (synced). */
     public int shownCarried() { int v = this.entityData.get(DATA_CARRY); return v <= 0 ? 0 : v % 1000; }
     @Nullable public ResourceType shownCarriedType() { int v = this.entityData.get(DATA_CARRY); return v <= 0 ? null : ResourceType.values()[Math.max(0, Math.min(3, v / 1000 - 1))]; }
     public int getActivity() { return this.entityData.get(DATA_ACTIVITY); }
     public int getWorkProgress() { return this.entityData.get(DATA_PROGRESS); }
     @Nullable public BlockPos getWorkBlock() { return this.entityData.get(DATA_WORK_BLOCK).orElse(null); }
 
-    /** Server: khối đang thu hoạch (null = không). */
+    /** Server: block being harvested (null = none). */
     public void setWorkBlock(@Nullable BlockPos pos) {
         Optional<BlockPos> v = Optional.ofNullable(pos);
         if (!this.entityData.get(DATA_WORK_BLOCK).equals(v)) this.entityData.set(DATA_WORK_BLOCK, v);
     }
 
-    /** Server: ghi việc đang làm + tiến độ 0..100 (chỉ gửi khi đổi). */
+    /** Server: record activity + 0..100 progress (sent only on change). */
     public void setActivity(int activity, int progress) {
         if (this.entityData.get(DATA_ACTIVITY) != activity) this.entityData.set(DATA_ACTIVITY, activity);
         if (activity != ACT_WORKING) setWorkBlock(null);
@@ -541,7 +541,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         updateCarryVisual();
     }
 
-    /** Vật đang mang hiện ở tay trái: gỗ, thỏi vàng, đá, bánh mì (bỏ trống khi không mang gì). */
+    /** Carried item shows in the left hand: wood, gold ingot, stone, bread (empty when carrying nothing). */
     private void updateCarryVisual() {
         if (level().isClientSide) return;
         this.entityData.set(DATA_CARRY, carried > 0 && carriedType != null ? (carriedType.ordinal() + 1) * 1000 + Math.min(999, carried) : 0);
@@ -558,7 +558,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         setDropChance(EquipmentSlot.OFFHAND, 0.0F);
     }
 
-    /** Camera RTS: bị công trình / cây che thì hiện viền màu đội (chỉ phía client, xem ClientOcclusion). */
+    /** RTS camera: hidden by buildings / trees shows a team-colour outline (client only, see ClientOcclusion). */
     @Override
     public boolean isCurrentlyGlowing() {
         if (level().isClientSide && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()
@@ -569,8 +569,8 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        LeafGuard.check(this);                                          // không đứng trên lá cây
-        WaterGuard.check(this);                                         // không bước xuống nước, vòng qua
+        LeafGuard.check(this);                                          // don't stand on leaves
+        WaterGuard.check(this);                                         // don't step into water, go around
         if (this.tickCount % 20 == 7) getOwnerUUID().ifPresent(o -> com.aoe2mod.building.BuildingExits.escapeIfInside(this, o));
         if (this.tickCount % 40 == 3) { trackPop(); refreshEcon(); }
         if (this.tickCount % 5 == 0) refreshTool();
@@ -601,7 +601,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
         } else if (!player.getUUID().equals(getOwnerUUID().get())) {
             return InteractionResult.PASS;
         }
-        if (player.isShiftKeyDown()) {            // Shift + chuột phải: mở bảng ra lệnh
+        if (player.isShiftKeyDown()) {            // Shift + right click: open the command panel
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.aoe2mod.network.ModNetwork.openVillagerMenu(sp, this);
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -630,7 +630,7 @@ public class VillagerUnit extends PathfinderMob implements GarrisonAgent {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() != null && getOwnerUUID().filter(id -> id.equals(source.getEntity().getUUID())).isPresent()) return false;
-        boolean siegeBlast = source.getDirectEntity() instanceof SiegeBoulder sb && sb.isFriendlyFire();   // friendly fire máy công thành (Scorpion không)
+        boolean siegeBlast = source.getDirectEntity() instanceof SiegeBoulder sb && sb.isFriendlyFire();   // siege friendly fire (not the Scorpion)
         if (!siegeBlast && source.getEntity() != null && com.aoe2mod.diplomacy.DiplomacyData.alliedTo(this, getOwnerUUID().orElse(null), source.getEntity())) return false;
         return super.hurt(source, amount);
     }

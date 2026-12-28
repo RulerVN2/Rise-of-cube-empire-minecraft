@@ -16,8 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * Súng cầm tay của Rocket Soldier: mỗi phát bắn tiêu 1 thuốc súng, đạn bay nhanh và rất đau,
- * nhưng nạp chậm (cooldown). Đạn là mũi tên không nhặt lại được (đạn chì không thu hồi).
+ * The Rocket Soldier's hand gun: each shot uses 1 gunpowder, the round is fast and hurts a lot,
+ * but reloads slowly (cooldown). The round is an arrow that can't be picked back up (lead shot isn't recovered).
  */
 public class HandCannonItem extends Item {
     private final double damage;
@@ -42,7 +42,7 @@ public class HandCannonItem extends Item {
                 }
             }
             if (powderSlot < 0) {
-                return InteractionResultHolder.fail(stack);          // hết thuốc súng
+                return InteractionResultHolder.fail(stack);          // out of gunpowder
             }
         }
         if (!level.isClientSide) {

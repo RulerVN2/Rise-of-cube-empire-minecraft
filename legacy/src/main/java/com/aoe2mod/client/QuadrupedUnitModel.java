@@ -8,8 +8,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /**
- * v679: khung bốn chân vanilla cho Llama / Camel (LlamaModel / CamelModel vanilla đòi thực thể ngựa nên dựng lại từ ModelPart đã nướng, như HoglinUnitModel).
- * Tìm bộ phận theo tên ở gốc hoặc trong "body"; thiếu bộ phận nào thì bỏ qua bộ phận đó. Llama ẩn hai thùng hàng.
+ * v679: vanilla four-legged frame for Llama / Camel (LlamaModel / CamelModel need horse entities so rebuilt from the baked ModelPart, like HoglinUnitModel).
+ * Find parts by name at the root or in "body"; skip missing ones. The Llama hides its two chests.
  */
 public class QuadrupedUnitModel extends EntityModel<AoeUnitEntity> {
     private final ModelPart root, head, rf, lf, rh, lh;

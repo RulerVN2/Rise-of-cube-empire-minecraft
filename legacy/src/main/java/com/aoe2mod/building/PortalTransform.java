@@ -19,15 +19,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * v664/v667 (như RoN): Nether xây Portal trơn (mẫu "Nether Portal Plain" của F3deMatt25 bản trung tính) rồi chọn biến nó thành Military Portal
- * (viền gỗ crimson) hoặc Civilian Portal (viền gỗ warped). Lõi, chủ và vùng Nether đổi ngay; phần gỗ "mọc" dần trên nền trơn trong khoảng 3 giây.
+ * v664/v667 (like RoN): the Nether builds a plain Portal (F3deMatt25's "Nether Portal Plain" template, neutral version) then chooses to turn it into a Military Portal
+ * (crimson wood trim) or Civilian Portal (warped wood trim). Core, owner and Nether zone change at once; the wood "grows" over the plain base in about 3 seconds.
  */
 public final class PortalTransform {
     private PortalTransform() {}
 
     public static boolean target(Building to) { return to == Building.PORTAL_MILITARY || to == Building.PORTAL_BLUE; }
 
-    /** Giá biến đổi (gỗ, vàng) = giá công trình đích trừ giá Portal trơn. */
+    /** Conversion price (wood, gold) = target building price minus plain Portal price. */
     public static int woodCost(Building to) { return Math.max(0, to.wood - Building.PORTAL_BASIC.wood); }
     public static int goldCost(Building to) { return Math.max(0, to.gold - Building.PORTAL_BASIC.gold); }
 
@@ -39,17 +39,17 @@ public final class PortalTransform {
     private static final List<Growth> GROWING = new ArrayList<>();
     static final int GROW_TICKS = 60;
 
-    /** null nếu thành công; ngược lại là mã lỗi ("bad", "nores"). */
+    /** null on success; otherwise an error code ("bad", "nores"). */
     public static String apply(ServerLevel level, BlockPos core, UUID owner, Building to) {
         if (!target(to) || !(level.getBlockEntity(core) instanceof OwnedBlockEntity be) || be.getBuilding() != Building.PORTAL_BASIC
                 || owner == null || !owner.equals(be.getOwner())) return "bad";
         if (!com.aoe2mod.game.Economy.spend(level.getServer(), owner, 0, woodCost(to), goldCost(to), 0)) return "nores";
         Rotation rot = be.getBuildingRot();
         int color = com.aoe2mod.civ.Owners.color(level.getServer(), owner).ordinal();
-        com.aoe2mod.game.NetherZone.retarget(level.getServer(), core, to);           // trước khi đổi lõi: vùng không bị coi là đã mất cổng
-        level.setBlock(core, Blocks.AIR.defaultBlockState(), 3);                       // gỡ lõi cũ: bỏ chỗ ở và barrier của Portal trơn
-        BuildingPlacement.buildInstantly(level, core, to, rot, owner, color, false);   // lõi mới, chủ, hitbox; khối mẫu đặt dần bên dưới
-        // khác biệt giữa nền trơn đang có và mẫu đích: ô cần đặt khối gỗ / đá, ô trơn thừa thì thành barrier (vẫn kín như hitbox)
+        com.aoe2mod.game.NetherZone.retarget(level.getServer(), core, to);           // before swapping the core: the area isn't considered to have lost its portal
+        level.setBlock(core, Blocks.AIR.defaultBlockState(), 3);                       // remove the old core: free the plain Portal's housing and barriers
+        BuildingPlacement.buildInstantly(level, core, to, rot, owner, color, false);   // new core, owner, hitbox; template blocks are placed gradually below
+        // difference between the existing plain base and the target template: cells needing wood / stone, surplus plain cells become barriers (still sealed like the hitbox)
         BuildingTemplate t = BuildingTemplate.get(level.getServer(), to, BuildingTemplate.variantOf(level.getServer(), owner));
         java.util.Map<BlockPos, BlockState> want = new java.util.HashMap<>();
         for (BuildingTemplate.Entry e : t.entries) {
@@ -73,11 +73,11 @@ public final class PortalTransform {
         return null;
     }
 
-    /** Đặt hết phần còn lại ngay (test / khi vùng chưa nạp). */
+    /** Place the rest at once (test / when the area isn't loaded). */
     public static void finishAll() { for (Growth g : GROWING) step(g, Integer.MAX_VALUE); GROWING.clear(); }
 
     private static boolean step(Growth g, int n) {
-        if (!g.level.hasChunkAt(g.core) || g.level.getBlockState(g.core).getBlock() != g.coreBlock) return true;   // cổng bị phá giữa chừng: thôi
+        if (!g.level.hasChunkAt(g.core) || g.level.getBlockState(g.core).getBlock() != g.coreBlock) return true;   // gate broken midway: stop
         for (int i = 0; i < n && g.next < g.todo.size(); i++, g.next++) {
             Place pl = g.todo.get(g.next);
             g.level.setBlock(pl.pos(), pl.state(), 2 | 16);

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""v609: đọc .litematic (Litematica, NBT gzip) -> bản nháp công trình + ảnh xem trước (chưa nối vào game, chưa có Civ Nether).
-Dùng: python3 tools/import_litematic.py <thư mục chứa .litematic> <thư mục ra>
-- Bỏ khối nền / địa hình (đất, nylium, bedrock, rễ, cỏ ...): Nether sẽ có vùng chuyển đổi khối riêng.
-- Công trình dời về góc (0,0,0) của hộp bao; lớp y=0 là lớp thấp nhất còn lại.
-- CUT: cắt bớt lớp theo tên mẫu (Torch bỏ 2 lớp thân trụ giữa cho đỡ cao).
-- Ghi <tên>.json cùng định dạng data/aoe2/buildings (size, palette, blocks [x,y,z,idx]) và <tên>.png (ba góc nhìn đồng trục)."""
+"""v609: read .litematic (Litematica, gzip NBT) -> draft building + preview image (not wired into the game, no Nether civ yet).
+Use: python3 tools/import_litematic.py <folder with .litematic> <out folder>
+- Remove floor / terrain blocks (dirt, nylium, bedrock, roots, grass ...): Nether will have its own block conversion zone.
+- Building moved to corner (0,0,0) of its bounding box; layer y=0 is the lowest remaining.
+- CUT: trim layers by template name (Torch drops 2 middle pillar layers to be shorter).
+- Writes <name>.json in the data/aoe2/buildings format (size, palette, blocks [x,y,z,idx]) and <name>.png (three isometric views)."""
 import collections, glob, gzip, json, os, struct, sys
 from PIL import Image, ImageDraw
 
 GROUND = {"air", "cave_air", "void_air", "dirt", "grass_block", "crimson_nylium", "warped_nylium", "coarse_dirt", "bedrock", "netherrack", "podzol", "dirt_path",
           "crimson_roots", "warped_roots", "short_grass", "grass", "tall_grass", "fern", "stone", "gravel", "sand"}
-CUT = {"nether-torch-decoration-2": [9, 10]}          # lớp (tính từ lớp thấp nhất của công trình) bị bỏ
+CUT = {"nether-torch-decoration-2": [9, 10]}          # layers (from the building's lowest) removed
 NAMES = {"nether-torch-decoration-2": "flame_spire", "nether-fantasy-hoglin-stable": "hoglin_stable", "fantasy-nether-house": "nether_house",
          "Nether_Portal_Crimson": "portal_red", "Nether_Portal_Warped": "portal_blue", "dark-nether-portal-decoration": "portal_basic"}
-# đổi tên / bỏ khối khi nhập cho 1.20.1: iron_chain (1.21.9+) = chain; nether_portal thật sẽ dịch chuyển lính sang Nether nên thay bằng kính tím
+# rename / drop blocks on import for 1.20.1: iron_chain (1.21.9+) = chain; a real nether_portal would teleport soldiers to the Nether so replaced by purple glass
 REMAP = {"minecraft:iron_chain": "minecraft:chain", "minecraft:nether_portal": "minecraft:purple_stained_glass"}
 
 

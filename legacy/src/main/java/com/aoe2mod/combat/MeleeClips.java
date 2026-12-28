@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Bảng keyframe đòn cận chiến (assets/aoe2/melee_poses.json, schema roce.melee.poses.v1) và hàm lấy mẫu.
- * Không dùng lớp client nên kiểm thử được ở phía server (GameTest).
+ * Melee attack keyframe table (assets/aoe2/melee_poses.json, schema roce.melee.poses.v1) and sampling.
+ * Uses no client classes so it can be tested server side (GameTest).
  * Pose = {rightArm x,y,z, leftArm x,y,z, body x,y, head x,y, rightLeg x, leftLeg x} (radian).
  */
 public final class MeleeClips {
@@ -90,13 +90,13 @@ public final class MeleeClips {
         for (int i = 0; i < n; i++) dst[off + i] = a.get(i).getAsFloat();
     }
 
-    /** Nhóm của đơn vị; nhiều nhóm cùng đơn vị (Knight/Paladin) thì chọn theo vũ khí: thương → horse_lance, còn lại → horse_sword. */
+    /** The unit's group; several groups for one unit (Knight/Paladin) pick by weapon: spear → horse_lance, others → horse_sword. */
     public static Group find(String unitId, boolean spearInHand) {
         if (unitId.startsWith("elite_") && find0(unitId, spearInHand) == null) unitId = unitId.substring(6);
         return find0(unitId, spearInHand);
     }
 
-    /** Nhóm dự phòng theo kiểu vũ khí cho đơn vị không có tên trong bảng (hirdman, bản dân tộc...): sword/heavy/spear, có biến thể cưỡi. */
+    /** Fallback group by weapon style for units not named in the table (hirdman, ethnic variants...): sword/heavy/spear, with mounted variant. */
     public static Group byKind(String kind, boolean mounted) {
         String id = switch (kind) {
             case "sword" -> mounted ? "horse_sword" : "foot_sword";
@@ -128,7 +128,7 @@ public final class MeleeClips {
         };
     }
 
-    /** Lấy mẫu pose tại pct (0..100) của đòn. */
+    /** Sample the pose at pct (0..100) of the attack. */
     public static void sample(Clip c, float pct, float[] out) {
         int n = c.pct.length;
         if (pct <= c.pct[0]) { System.arraycopy(c.pose[0], 0, out, 0, 12); return; }
@@ -141,7 +141,7 @@ public final class MeleeClips {
         for (int k = 0; k < 12; k++) out[k] = c.pose[i][k] + (c.pose[i + 1][k] - c.pose[i][k]) * u;
     }
 
-    /** Biến thể cưỡi: thân x ×0.40, y ×0.50 (chân giữ theo pose ngồi do renderer lo). */
+    /** Mounted variant: body x ×0.40, y ×0.50 (legs follow the sitting pose handled by the renderer). */
     public static void applyMounted(float[] p) {
         p[6] *= mountScale[0];
         p[7] *= mountScale[1];

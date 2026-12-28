@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Đổi công trình JSON của mod cũ (size/palette/blocks) sang file cấu trúc .nbt của RoN (vanilla structure template).
-Dùng: python3 tools/json_to_nbt.py <thư mục json> <thư mục đích>   (tên đích: roce_<tên>.nbt)"""
+"""Convert the old mod's building JSON (size/palette/blocks) to RoN's structure .nbt files (vanilla structure template).
+Use: python3 tools/json_to_nbt.py <json folder> <target folder>   (target name: roce_<name>.nbt)"""
 import json, re, sys, os
 import nbtlib
 from nbtlib import Compound, List, Int, String

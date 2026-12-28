@@ -27,9 +27,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * v502: hình khối riêng gắn lên người lính (vai giáp, mào mũ, chùm lông, sừng, áo choàng, váy giáp, giáp cẳng tay).
- * Danh sách khối của từng đơn vị trong assets/aoe2/armor_extras.json (tools/import_armor_batch.py cập nhật),
- * texture textures/models/armor/<id>_extra.png (128x192; bố cục 64x96 nhân đôi).
+ * v502: extra cubes attached to soldiers (shoulder armour, helmet crest, plume, horns, cape, armour skirt, forearm guards).
+ * Per unit cube list in assets/aoe2/armor_extras.json (updated by tools/import_armor_batch.py),
+ * texture textures/models/armor/<id>_extra.png (128x192; 64x96 layout doubled).
  */
 public class ExtraGearLayer extends RenderLayer<AoeUnitEntity, AoeUnitModel> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(Aoe2Mod.MODID, "extra_gear"), "main");

@@ -12,32 +12,32 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Trạng thái ván chơi multiplayer trên map Arabia (kiểu phòng chờ AoE2):
- * LOBBY (mọi người là khán giả, chọn vị trí / civ / màu / đội, bấm Sẵn sàng) -> chủ phòng bấm Start -> đếm ngược -> PLAYING.
- * Lưu cùng thế giới. Thế giới tạo trước bản có phòng chờ được coi như đang chơi (không phá save cũ).
+ * Multiplayer match state on the Arabia map (AoE2 lobby style):
+ * LOBBY (everyone spectates, pick position / civ / colour / team, press Ready) -> host presses Start -> countdown -> PLAYING.
+ * Saved with the world. Worlds from before the lobby count as playing (old saves not broken).
  */
 public class MatchData extends SavedData {
     private static final String NAME = "aoe2_match";
     public static final int LOBBY = 0, PLAYING = 1;
-    public static final int MAX_SLOTS = 8;                 // v464: 4 -> 8 (khớp 8 màu PlayerColor)
-    /** Giá trị civ đặc biệt: người ngồi ghế này chỉ xem (Spectator), không nhận khu xuất phát. */
+    public static final int MAX_SLOTS = 8;                 // v464: 4 -> 8 (matches the 8 PlayerColors)
+    /** Special civ value: the player in this seat only watches (Spectator), no starting area. */
     public static final int SPECTATOR = -2;
 
-    /** Giá trị cài đặt (chỉ số chọn) và bảng tra. */
-    public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8, S_SANDBOX = 9, S_COUNT = 10;     // S_BORDER: 1 = hiện hiệu ứng biên giới map (mặc định), 0 = tắt   // S_STYLE: không còn dùng từ v507 (chỉ còn RTS), giữ chỗ để không đổi định dạng gói tin
+    /** Setting values (selected index) and lookup tables. */
+    public static final int S_RES = 0, S_AGE = 1, S_POP = 2, S_CHEATS = 3, S_FOG = 4, S_LOCK = 5, S_REVEAL = 6, S_STYLE = 7, S_BORDER = 8, S_SANDBOX = 9, S_COUNT = 10;     // S_BORDER: 1 = show the map border effect (default), 0 = off   // S_STYLE: unused since v507 (RTS only), slot kept so the packet format doesn't change
     public static final int[] RES_VALUES = {200, 500, 1000};
     public static final int[] POP_VALUES = {75, 100, 125, 150, 200};
-    private static final int[] DEFAULTS = {0, 0, 3, 1, 1, 1, 0, 0, 0, 0};     // v455: hiệu ứng biên giới mặc định TẮT     // cheat mặc định BẬT cho tiện thử mod (chủ phòng tắt được)
+    private static final int[] DEFAULTS = {0, 0, 3, 1, 1, 1, 0, 0, 0, 0};     // v455: border effect OFF by default     // cheats ON by default for testing the mod (host can turn off)
     private static final int[] MAX = {RES_VALUES.length - 1, 3, POP_VALUES.length - 1, 1, 1, 1, 1, 1, 1, 1};
 
     public static final class Slot {
         @Nullable public UUID player;
         public String name = "";
-        public int civ = -1;          // -1 = ngẫu nhiên, còn lại là thứ tự Civ.values()
+        public int civ = -1;          // -1 = random, others follow Civ.values() order
         public int color = -1;
-        public int team;              // 0 = đánh tự do, 1..8 = đội
+        public int team;              // 0 = free for all, 1..8 = team
         public boolean ready;
-        /** Người chơi máy: -1 = không (người thật / trống), 0 Dễ, 1 Trung bình, 2 Khó. player = chủ ảo của ô. */
+        /** AI player: -1 = none (real / empty), 0 Easy, 1 Medium, 2 Hard. player = the slot's virtual owner. */
         public int ai = -1;
 
         public boolean isAi() { return ai >= 0; }
@@ -45,20 +45,20 @@ public class MatchData extends SavedData {
         void clear() { player = null; name = ""; civ = -1; color = -1; team = 0; ready = false; ai = -1; }
     }
 
-    public boolean known;             // đã xác định trạng thái cho thế giới này chưa (thế giới cũ => PLAYING)
+    public boolean known;             // whether this world's state is decided (old worlds => PLAYING)
     public int state = LOBBY;
     @Nullable public UUID host;
     public final Slot[] slots = new Slot[MAX_SLOTS];
     public final int[] settings = DEFAULTS.clone();
-    public int countdown;             // tick còn lại trước khi bắt đầu (0 = không đếm), không lưu
+    public int countdown;             // ticks left before start (0 = not counting), not saved
     public long startTick;
-    /** Thế hệ ván: tăng mỗi lần /aoe2 newgame; lính / công trình của thế hệ cũ bị dọn khi nạp lại. */
+    /** Match generation: incremented on each /aoe2 newgame; old-generation soldiers / buildings are cleared on reload. */
     public int generation;
-    /** Người cần xóa civ / tài nguyên khi đăng nhập lại (họ offline lúc /aoe2 newgame). */
+    /** Players whose civ / resources need clearing on next login (they were offline at /aoe2 newgame). */
     public final Set<UUID> pendingReset = new HashSet<>();
-    /** Custom map: người chơi đã vào ván nhưng chưa đặt Town Center khởi đầu. */
+    /** Custom map: players in the match who haven't placed their starting Town Center. */
     public final Set<UUID> pendingTc = new HashSet<>();
-    /** Vị trí Town Center khởi đầu (x, z) để lộ cho mọi người nếu bật S_REVEAL. */
+    /** Starting Town Center position (x, z), revealed to all if S_REVEAL is on. */
     public int[] startTcs = new int[0];
 
     public MatchData() {

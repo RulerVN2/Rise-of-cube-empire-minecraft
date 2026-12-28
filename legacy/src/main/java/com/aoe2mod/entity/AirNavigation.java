@@ -8,8 +8,8 @@ import net.minecraft.world.level.pathfinder.Path;
 import javax.annotation.Nullable;
 
 /**
- * Điều hướng của đơn vị không quân: bay thẳng (không tính đường), bỏ qua địa hình vì luôn lơ lửng trên mọi thứ (xem AirMoveControl).
- * Giữ nguyên giao diện của PathNavigation để các goal có sẵn (moveTo / isDone / stop) hoạt động như với lính bộ.
+ * Air unit navigation: fly straight (no pathing), ignore terrain since it hovers above everything (see AirMoveControl).
+ * Keeps PathNavigation's interface so existing goals (moveTo / isDone / stop) work as for ground troops.
  */
 public class AirNavigation extends FlyingPathNavigation {
     private double gx, gz, speed;

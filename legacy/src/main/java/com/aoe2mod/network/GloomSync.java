@@ -36,7 +36,7 @@ public final class GloomSync {
         }
     }
 
-    /** Server: gom vùng Gloom của người chơi/AI phe Horde rồi gửi cho mọi người. */
+    /** Server: gather Horde players'/AI Gloom zones and send them to everyone. */
     public static void broadcast(MinecraftServer server) {
         ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Msg(GloomZone.sources(server), server.overworld().getDayTime()));
     }

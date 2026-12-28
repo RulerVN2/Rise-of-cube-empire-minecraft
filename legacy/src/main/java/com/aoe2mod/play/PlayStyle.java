@@ -1,8 +1,8 @@
 package com.aoe2mod.play;
 
 /**
- * Cách chơi duy nhất còn lại: RTS = chiến lược (lính được huấn luyện ở công trình bằng tài nguyên, điều khiển bằng chế độ chỉ huy, phím G).
- * v507: đã bỏ chế độ Adventure (thẻ triệu hồi + trứng). Giữ enum một giá trị để mã cũ vẫn so sánh được và dữ liệu thế giới cũ vẫn đọc được.
+ * The only play style left: RTS = strategy (soldiers trained at buildings with resources, controlled in command mode, G key).
+ * v507: removed Adventure mode (summon cards + eggs). The enum keeps one value so old code still compares and old world data still reads.
  */
 public enum PlayStyle {
     RTS("rts");
@@ -16,6 +16,6 @@ public enum PlayStyle {
         return v[Math.floorMod(i, v.length)];
     }
 
-    /** Giá trị client đang biết (server gửi khi vào thế giới và mỗi khi đổi). */
+    /** The value the client knows (server sends on join and every change). */
     public static PlayStyle client = RTS;
 }

@@ -11,8 +11,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Màn kết thúc (thắng / thua) do hành động "result" của trigger gọi. Có chiến dịch đang chạy thì Thắng ghi tiến độ và Tiếp tục sang màn sau,
- * Thua cho Thử lại; không có chiến dịch (thử kịch bản lẻ) thì chỉ Tiếp tục chơi / về menu chính.
+ * End screen (victory / defeat) called by a trigger's "result" action. With a campaign running, Victory records progress and Continue goes to the next level,
+ * Defeat offers Retry; without a campaign (single scenario test) only Continue playing / main menu.
  */
 public class ResultScreen extends UiScreen {
     private static final int CW = 800, CH = 580;
@@ -75,7 +75,7 @@ public class ResultScreen extends UiScreen {
         int px = nx(mx), py = ny(my);
         Minecraft mc = minecraft;
         if (leftRect.has(px, py)) {
-            if (!inCampaign()) { mc.setScreen(null); return true; }              // thử kịch bản lẻ: chơi tiếp
+            if (!inCampaign()) { mc.setScreen(null); return true; }              // single scenario test: keep playing
             CampaignData c = campaign;
             CampaignData.Level l = win ? CampaignProgress.next(c, level) : level;
             int diff = difficulty;
@@ -84,7 +84,7 @@ public class ResultScreen extends UiScreen {
                 mc.setScreen(cs);
                 if (l == null) { cs.focusLevel(c.id, level.id); return; }
                 cs.focusLevel(c.id, l.id);
-                if (!win) CampaignLauncher.launch(mc, c, l, diff, () -> mc.setScreen(new BriefingScreen(cs, c, l, diff)));       // thử lại: bắt đầu lại ngay
+                if (!win) CampaignLauncher.launch(mc, c, l, diff, () -> mc.setScreen(new BriefingScreen(cs, c, l, diff)));       // retry: restart at once
                 else mc.setScreen(new BriefingScreen(cs, c, l, diff));
             });
             return true;

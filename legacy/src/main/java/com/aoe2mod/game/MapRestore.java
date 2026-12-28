@@ -25,12 +25,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * v696: khôi phục địa hình sau ván. Từ lúc ván bắt đầu, mọi khối bị đổi (Level.setBlock, qua LevelSetBlockMixin) được ghi trạng thái GỐC lần đầu tiên.
- * "Chơi lại" (/aoe2 newgame) trả các khối đó về như cũ, mỗi tick một đợt. Chỉ lưu trong bộ nhớ (khởi động lại server giữa ván thì mất); không lưu dữ liệu block entity (rương...).
+ * v696: restore terrain after the match. From match start, every changed block (Level.setBlock, via LevelSetBlockMixin) records its ORIGINAL state the first time.
+ * "Play again" (/aoe2 newgame) returns them, one batch per tick. In memory only (lost on a mid-match server restart); block entity data (chests...) not saved.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class MapRestore {
-    private static final int CAP = 4_000_000;                 // quá ngưỡng thì ngừng ghi (tránh tràn bộ nhớ)
+    private static final int CAP = 4_000_000;                 // stop recording past the limit (avoid running out of memory)
     private static final int PER_TICK = 20_000;
     private static Map<Long, BlockState> orig = new HashMap<>();
     private static boolean recording = false;
@@ -45,13 +45,13 @@ public class MapRestore {
 
     public static int recorded() { return orig.size(); }
 
-    /** Gọi từ mixin trước khi khối đổi. */
+    /** Called from the mixin before a block changes. */
     public static void record(BlockPos pos, BlockState before) {
         if (!recording || restoring || orig.size() >= CAP) return;
         orig.putIfAbsent(pos.asLong(), before);
     }
 
-    /** Dừng ghi và xếp hàng trả khối về như cũ; trả số khối sẽ khôi phục. */
+    /** Stop recording and queue blocks to be restored; returns the number to restore. */
     public static int beginRestore(ServerLevel level) {
         recording = false;
         queue = new ArrayList<>(orig.entrySet());
@@ -61,7 +61,7 @@ public class MapRestore {
         return queue.size();
     }
 
-    /** Làm một đợt; true khi xong. */
+    /** Do one batch; true when done. */
     public static boolean step(int max) {
         if (!restoring || queueLevel == null) return true;
         int n = 0;
@@ -76,10 +76,10 @@ public class MapRestore {
 
     public static boolean restoring() { return restoring; }
 
-    // v701: lưu xuống ổ đĩa để vào lại thế giới giữa ván (hoặc khởi động lại) vẫn khôi phục được địa hình
+    // v701: saved to disk so rejoining mid-match (or restarting) still restores terrain
     private static int savedSize = -1;
 
-    /** Bản lưu: bảng trạng thái khối (palette) + khóa vị trí + chỉ số palette. */
+    /** Save format: block state table (palette) + position keys + palette indices. */
     public static class Data extends SavedData {
         public Data() {}
         static final String NAME = "aoe2_maprestore";
@@ -119,7 +119,7 @@ public class MapRestore {
     public static void onStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
         orig = new HashMap<>();
-        data(server);                                                              // nạp bản lưu (nếu có) vào orig
+        data(server);                                                              // load the save (if any) into orig
         recording = com.aoe2mod.game.MatchControl.active(server) && MatchData.get(server).state == MatchData.PLAYING;
         savedSize = orig.size();
     }

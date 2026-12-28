@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 
 /**
- * Bắn tên vào mục tiêu mà không tốn mũi tên. Sát thương nhân theo hệ số của cung cầm tay
- * nhờ CombatEvents.onArrowJoin (RangedBoost). Giữ khoảng cách, lùi lại nếu bị áp sát.
+ * Shoot arrows at the target without using ammo. Damage scaled by the held bow's factor
+ * via CombatEvents.onArrowJoin (RangedBoost). Keep distance, back off when closed on.
  */
 public class UnitRangedAttackGoal extends Goal {
     private final AoeUnitEntity unit;
@@ -38,7 +38,7 @@ public class UnitRangedAttackGoal extends Goal {
 
     private boolean crossbow() { return unit.getMainHandItem().getItem() instanceof net.minecraft.world.item.CrossbowItem; }
 
-    /** Tick (cooldown còn lại) tại đó bắt đầu kéo cung / lên dây nỏ: cung 20 tick như vanilla; nỏ lên dây 20 tick rồi giữ đạn 6 tick trước khi bắn. */
+    /** Tick (remaining cooldown) at which drawing / loading starts: bow 20 ticks like vanilla; crossbow loads 20 ticks and holds 6 ticks before firing. */
     private int lead() {
         int iv = Math.max(8, com.aoe2mod.unit.Balance.interval(type));
         return crossbow() ? Math.min(26, iv - 2) : Math.min(20, iv - 2);
@@ -79,17 +79,17 @@ public class UnitRangedAttackGoal extends Goal {
     public void tick() {
         LivingEntity target = unit.getTarget();
         if (target == null) { groundTick(); return; }
-        if (unit.isStunned()) return;                                     // v904: bị War Bear làm choáng
+        if (unit.isStunned()) return;                                     // v904: stunned by a War Bear
         boolean shotgun = shotgun();
         float range = shotgun ? SHOTGUN_RANGE + (float) unit.getCivRange() : com.aoe2mod.unit.Balance.range(type) + (float) unit.getCivRange();
-        if (type.id.equals("evoker") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = tầm riêng nếu có (tàu), không thì theo kiểu bắn
+        if (type.id.equals("evoker") && com.aoe2mod.ability.UnitAbilities.mode(unit, "fangs", "fangs_line").equals("fangs_circle")) range = 3.0F;      // v815 RoN FANGS_RANGE_CIRCLE      // v414: range() = own range if any (ships), else by shot style
         boolean siege = unit.isSieging();
-        if (siege) range *= 2.0F;                                                              // v910 RoN Siege Mode: tầm bắn gấp đôi
+        if (siege) range *= 2.0F;                                                              // v910 RoN Siege Mode: double range
         double dist = unit.distanceToSqr(target);
         boolean sees = unit.getSensing().hasLineOfSight(target);
         seeTime = sees ? seeTime + 1 : 0;
         unit.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (launcher() && sees && !unit.isPassenger()) {                       // cung / nỏ: xoay cả người về mục tiêu để hai tay giương thẳng hướng (không để đầu quay 75° mà thân đứng yên)
+        if (launcher() && sees && !unit.isPassenger()) {                       // bow / crossbow: turn the whole body to the target so both arms aim straight (not head turned 75° with a still body)
             float want = (float) (net.minecraft.util.Mth.atan2(target.getZ() - unit.getZ(), target.getX() - unit.getX()) * (180.0D / Math.PI)) - 90.0F;
             float yaw = net.minecraft.util.Mth.approachDegrees(unit.getYRot(), want, 35.0F);
             unit.setYRot(yaw);
@@ -98,8 +98,8 @@ public class UnitRangedAttackGoal extends Goal {
 
         boolean hold = unit.getCommand() == UnitCommand.HOLD;
         if (!hold) {
-            // v930 (như RoN UnitRangedAttackGoal): tiến tới khi xa hơn (tầm - 1) hoặc không thấy mục tiêu, vào tầm thì đứng bắn; không lùi, không đi ngang.
-            // Dựng lại đường đi mỗi 5 tick (RoN tickPathRecalcMax) thay vì mỗi tick để cả nhóm không giật.
+            // v930 (like RoN UnitRangedAttackGoal): advance when farther than (range - 1) or target unseen, in range stand and shoot; no backing or strafing.
+            // Repath every 5 ticks (RoN tickPathRecalcMax) instead of every tick so groups don't jitter.
             double stand = shotgun ? 5.0D : Math.max(2.0D, range - 1.0D);
             if (dist > stand * stand || !sees) {
                 if (--chaseRecalc <= 0 || unit.getNavigation().isDone()) {
@@ -112,18 +112,18 @@ public class UnitRangedAttackGoal extends Goal {
             }
         }
 
-        boolean ready = sees && dist <= range * range && !(siege && dist < SIEGE_MIN_RANGE * SIEGE_MIN_RANGE);      // v910: tầm tối thiểu 6 block khi Siege Mode
+        boolean ready = sees && dist <= range * range && !(siege && dist < SIEGE_MIN_RANGE * SIEGE_MIN_RANGE);      // v910: minimum range 6 blocks in Siege Mode
         if (launcher()) {
             net.minecraft.world.item.ItemStack st = unit.getMainHandItem();
             boolean xb = crossbow();
             boolean loaded = xb && net.minecraft.world.item.CrossbowItem.isCharged(st);
             if (!ready) {
-                if (unit.isUsingItem()) unit.stopUsingItem();                 // mất mục tiêu giữa chừng: buông dây (nỏ đã lên đạn thì giữ)
+                if (unit.isUsingItem()) unit.stopUsingItem();                 // lost target midway: release the string (a loaded crossbow keeps it)
             } else if (!unit.isUsingItem() && !loaded && cooldown <= lead()) {
-                if (cooldown < lead() - 2) cooldown = lead();                 // vừa vào tầm: vẫn kéo đủ rồi mới bắn
+                if (cooldown < lead() - 2) cooldown = lead();                 // just entered range: still draw fully before firing
                 unit.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
             } else if (xb && unit.isUsingItem() && !loaded && unit.getTicksUsingItem() >= lead() - 6) {
-                unit.stopUsingItem();                                         // nỏ: lên dây xong -> hiện mũi tên, giữ trong tư thế ngắm
+                unit.stopUsingItem();                                         // crossbow: loaded -> show the bolt, hold the aim pose
                 net.minecraft.world.item.CrossbowItem.setCharged(st, true);
             }
         }
@@ -136,14 +136,14 @@ public class UnitRangedAttackGoal extends Goal {
         }
     }
 
-    /** Kiểu đạn thường mới bắn xuống đất được (không phải phép / khạc / súng phun lửa / chùm đạn). */
+    /** Only normal projectile styles can fire at the ground (not magic / spit / flamethrower / burst). */
     private boolean groundOk() {
         return !type.id.equals("evoker") && type.style != UnitType.Style.SPIT && type.style != UnitType.Style.MAGIC && !flame() && !shotgun();
     }
 
     /**
-     * v932 (RoN RangedAttackGroundGoal): có điểm đất được chỉ định và không có mục tiêu sống thì tiến tới tầm bắn rồi bắn xuống điểm đó theo nhịp đánh;
-     * gặp địch thì đánh địch trước (mục tiêu sống ưu tiên), xong quay lại bắn đất. Lệnh khác (đi, đánh, dừng) huỷ điểm đất ở setCommand.
+     * v932 (RoN RangedAttackGroundGoal): with a ground point set and no live target, advance into range and fire at it on the attack rhythm;
+     * enemies come first (live targets take priority), then back to the ground. Other orders (move, attack, stop) clear the point in setCommand.
      */
     private void groundTick() {
         net.minecraft.core.BlockPos g = unit.groundTarget;
@@ -174,7 +174,7 @@ public class UnitRangedAttackGoal extends Goal {
 
     private boolean boom() { return type.id.equals("boomhand_gunner"); }
 
-    /** Huo Hu Gunner: chùm 5 viên đạn chì toả hình nón; sát thương mỗi viên giảm theo khoảng cách (gần x1.7 -> xa x0.35). */
+    /** Huo Hu Gunner: a cone of 5 lead pellets; each pellet's damage falls with distance (near x1.7 -> far x0.35). */
     private void shootShotgun(LivingEntity target) {
         double d = Math.sqrt(unit.distanceToSqr(target));
         double mult = Math.max(0.35D, Math.min(1.7D, 1.7D - 1.35D * (d - 2.0D) / (SHOTGUN_RANGE - 2.0D)));
@@ -210,7 +210,7 @@ public class UnitRangedAttackGoal extends Goal {
     private void shoot(LivingEntity target) {
         if (flame()) { com.aoe2mod.event.RonTechEvents.flame(unit, target); return; }          // v827: Lava Tank: fire cone instead of a projectile
         if (shotgun()) { shootShotgun(target); return; }
-        int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : type.id.equals("pillager") && unit.ownerHasTech("multishot") ? 3 : 1;                  // Chu Ko Nu: 3 mũi tên mỗi loạt
+        int volley = type.id.endsWith("chu_ko_nu") ? 3 : type.tags.contains("ship_longship") ? 4 : type.id.equals("pillager") && unit.ownerHasTech("multishot") ? 3 : 1;                  // Chu Ko Nu: 3 arrows per volley
         for (int n = 0; n < volley; n++) shootOne(target, n);
     }
 
@@ -253,18 +253,18 @@ public class UnitRangedAttackGoal extends Goal {
 
     private void shootOne(LivingEntity target, int n) { shootOne(target, null, n); }
 
-    /** aim != null: bắn xuống một điểm trên mặt đất (RoN Attack Ground), chỉ cho kiểu đạn thường (cung, nỏ, lao, súng). */
+    /** aim != null: fire at a ground point (RoN Attack Ground), only for normal styles (bow, crossbow, javelin, gun). */
     private void shootOne(LivingEntity target, Vec3 aim, int n) {
         if (aim == null && type.id.equals("evoker")) { castFangs(target); return; }
         if (aim == null && type.style == UnitType.Style.SPIT) { shootSpit(target); return; }
-        double tx = aim != null ? aim.x : target.getX(), ty = aim != null ? aim.y : target.getEyeY(), tz = aim != null ? aim.z : target.getZ();      // v679: Llama khạc nhổ
+        double tx = aim != null ? aim.x : target.getX(), ty = aim != null ? aim.y : target.getEyeY(), tz = aim != null ? aim.z : target.getZ();      // v679: Llama spit
         AbstractArrow proj;
         if (type.style == UnitType.Style.JAVELIN || type.style == UnitType.Style.AXE) {
-            Item javelin = ForgeRegistries.ITEMS.getValue(type.weapon.contains(":") ? new ResourceLocation(type.weapon) : new ResourceLocation(Aoe2Mod.MODID, type.weapon));      // v743: vũ khí có thể là vật phẩm vanilla (Headhunter: đinh ba)
+            Item javelin = ForgeRegistries.ITEMS.getValue(type.weapon.contains(":") ? new ResourceLocation(type.weapon) : new ResourceLocation(Aoe2Mod.MODID, type.weapon));      // v743: weapons may be vanilla items (Headhunter: trident)
             proj = new ThrownJavelin(unit.level(), unit, new ItemStack(javelin == null ? Items.AIR : javelin), type.projDamage + unit.getSmithProj())
-                    .withKind(type.style == UnitType.Style.AXE ? 1 : 0, javelin == null ? Items.AIR : javelin);      // rìu xoay tròn, lao bay thẳng
+                    .withKind(type.style == UnitType.Style.AXE ? 1 : 0, javelin == null ? Items.AIR : javelin);      // axes spin, javelins fly straight
         } else if (type.style == UnitType.Style.CANNON) {
-            proj = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), type.projDamage + unit.getSmithProj()).withKind(2, Items.CHARCOAL);   // đạn chì + khói
+            proj = new ThrownJavelin(unit.level(), unit, new ItemStack(Items.AIR), type.projDamage + unit.getSmithProj()).withKind(2, Items.CHARCOAL);   // lead shot + smoke
             if (unit.level() instanceof net.minecraft.server.level.ServerLevel sl) {
                 Vec3 look = unit.getLookAngle();
                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, unit.getX() + look.x * 0.9D, unit.getEyeY() - 0.3D, unit.getZ() + look.z * 0.9D, 6, 0.1D, 0.1D, 0.1D, 0.02D);
@@ -274,16 +274,16 @@ public class UnitRangedAttackGoal extends Goal {
             proj = new com.aoe2mod.entity.UnitArrow(unit.level(), unit);
             proj.setBaseDamage(n > 0 && type.tags.contains("ship_longship") ? 0.5D
                     : n > 0 && type.id.equals("pillager") ? (type.projDamage + unit.getSmithProj()) * com.aoe2mod.tech.MilTech.MULTISHOT_SIDE_DAMAGE
-                    : type.projDamage + unit.getSmithProj());             // cung/nỏ còn được nhân hệ số ở CombatEvents; Longship: 3 mũi phụ chỉ gây sát thương tối thiểu
-            // v125: bỏ knockback của đạn đại bác (lính không bị hất lùi)
+                    : type.projDamage + unit.getSmithProj());             // bows/crossbows also get the CombatEvents factor; Longship: 3 extra arrows deal only minimum damage
+            // v125: removed cannonball knockback (soldiers aren't thrown back)
         }
         proj.pickup = AbstractArrow.Pickup.DISALLOWED;
-        if (type.id.equals("wizard")) proj.setSecondsOnFire(5);                         // v796: Wizard bắn quả cầu lửa: mục tiêu trúng đòn bị đốt
-        else if (type.style == UnitType.Style.MAGIC) proj.setCritArrow(true);                 // v793: Windcaller: luồng gió sáng (vệt crit) thay mũi tên
+        if (type.id.equals("wizard")) proj.setSecondsOnFire(5);                         // v796: the Wizard's fireball: hit targets catch fire
+        else if (type.style == UnitType.Style.MAGIC) proj.setCritArrow(true);                 // v793: Windcaller: a light gust (crit trail) instead of arrows
         double dx = tx - unit.getX();
         double dy = ty - 1.1D - proj.getY();
         double dz = tz - unit.getZ();
-        if (n > 0 || type.id.endsWith("chu_ko_nu")) {      // (Longship cũng xoè quạt)                       // Chu Ko Nu: xoè quạt 3 mũi tên (-8°, 0, +8°) để thấy rõ nhiều mũi
+        if (n > 0 || type.id.endsWith("chu_ko_nu")) {      // (the Longship fans too)                       // Chu Ko Nu: fan of 3 arrows (-8°, 0, +8°) so several are clearly seen
             double ang = Math.toRadians(n == 0 ? 0.0D : (n % 2 == 1 ? 8.0D : -8.0D) * ((n + 1) / 2));
             double c = Math.cos(ang), sn = Math.sin(ang);
             double rx = dx * c - dz * sn, rz = dx * sn + dz * c;
@@ -292,13 +292,13 @@ public class UnitRangedAttackGoal extends Goal {
         }
         double flat = Math.sqrt(dx * dx + dz * dz);
         proj.shoot(dx, dy + flat * type.style.arc, dz, type.projSpeed, type.spread * (float) (1.0D - unit.getSmithAccuracy()));
-        if (unit.isSieging() && proj instanceof com.aoe2mod.entity.UnitArrow) {                  // v910 RoN Siege Mode: bắn vòng cung lên cao rồi rơi xuống mục tiêu
+        if (unit.isSieging() && proj instanceof com.aoe2mod.entity.UnitArrow) {                  // v910 RoN Siege Mode: arcs high and falls on the target
             Vec3 lob = com.aoe2mod.entity.ArrowLob.velocity(tx - unit.getX(), (aim != null ? aim.y : target.getY(0.5D)) - proj.getY(), tz - unit.getZ());
             proj.shoot(lob.x, lob.y, lob.z, (float) lob.length(), 0.0F);
         }
-        if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // chớp nòng / tia gió lúc bắn
+        if (n == 0) com.aoe2mod.entity.ShotFx.shoot(unit, type.style, false);        // muzzle flash / wind streak on firing
         if (n > 0) {
-            level0(unit).addFreshEntity(proj);                              // mũi tên phụ của Chu Ko Nu: không thêm tiếng bắn
+            level0(unit).addFreshEntity(proj);                              // Chu Ko Nu extra arrows: no extra shot sound
             return;
         }
         SoundEvent sound = switch (type.style) {

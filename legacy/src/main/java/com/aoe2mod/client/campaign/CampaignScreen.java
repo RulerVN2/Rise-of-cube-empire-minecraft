@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Màn hình chọn chiến dịch (mẫu A): danh sách chiến dịch bên trái, bản đồ lộ trình các màn ở giữa, chi tiết màn + độ khó + nút Chơi bên phải.
- * Mọi vị trí tính theo canvas 936 x 690 px ảnh gốc, tự co giãn theo cửa sổ.
+ * Campaign selection screen (design A): campaign list left, level route map centre, level details + difficulty + Play right.
+ * All positions computed on a 936 x 690 px source canvas, scaled to the window.
  */
 public class CampaignScreen extends UiScreen {
     private static final int CW = 936, CH = 690;
@@ -67,7 +67,7 @@ public class CampaignScreen extends UiScreen {
         beginCanvas(g);
         int px = nx(mx), py = ny(my);
         CampaignData c = camp();
-        // khung ba cột
+        // three-column frame
         UiKit.draw(g, UiSprites.C2_LIST_COLUMN, LIST_X, COL_Y);
         UiKit.draw(g, UiSprites.C2_MAP_FRAME, MAP_X, COL_Y);
         UiKit.draw(g, UiSprites.C2_RIGHT_DETAIL, DET_X, COL_Y);
@@ -107,7 +107,7 @@ public class CampaignScreen extends UiScreen {
         CampaignImages.Img custom = CampaignImages.get(CampaignImages.resolve(c, c.map));
         if (custom != null) UiKit.draw(g, custom.rl(), custom.w(), custom.h(), ix, iy, iw, ih);
         else UiKit.draw(g, UiSprites.MAP_BASE, ix, iy, iw, ih);
-        // đường chấm nối các màn theo thứ tự
+        // dotted lines joining levels in order
         for (int i = 0; i + 1 < c.levels.size(); i++) {
             Rect a = nodeRect(c.levels.get(i), 0), b = nodeRect(c.levels.get(i + 1), 0);
             boolean open = CampaignProgress.stateOf(c, c.levels.get(i + 1)) != CampaignProgress.State.LOCKED;
@@ -226,7 +226,7 @@ public class CampaignScreen extends UiScreen {
         minecraft.setScreen(parent);
     }
 
-    /** Về màn này sau khi thắng / thoát màn chơi và chọn màn kế tiếp. */
+    /** Return to this level after winning / leaving a level and select the next. */
     public void focusLevel(String campaignId, String levelId) {
         for (int i = 0; i < campaigns.size(); i++) if (campaigns.get(i).id.equals(campaignId)) {
             selectCampaign(i);

@@ -40,8 +40,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * Map Arabia cho RTS: đất khô gần phẳng với đồi thoải, ao nhỏ, rừng thành cụm, mỏ vàng/đá rải đều,
- * mỗi người một khu xuất phát phẳng ở góc map (đối xứng). Ngoài biên là biển. Không hang, không cấu trúc.
+ * RTS Arabia map: nearly flat dry land with gentle hills, small ponds, forest clusters, even gold/stone deposits,
+ * each player a flat starting area in a map corner (mirrored). Beyond the border is sea. No caves, no structures.
  */
 public class ArabiaChunkGenerator extends ChunkGenerator {
     public static final Codec<ArabiaChunkGenerator> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -108,7 +108,7 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
                 int x = cp.getMinBlockX() + lx, z = cp.getMinBlockZ() + lz;
                 int h = heightAt(rs, x, z);
                 boolean beach = !layout.ron && h <= ArabiaLayout.SEA + 1;
-                int ronTop = layout.ron ? RonMap.get().surface(x, z) : -1;           // RoN Arabia: 0 cát, 1 cỏ, 2 đất
+                int ronTop = layout.ron ? RonMap.get().surface(x, z) : -1;           // RoN Arabia: 0 sand, 1 grass, 2 dirt
                 chunk.setBlockState(mp.set(x, ArabiaLayout.MIN_Y, z), Blocks.BEDROCK.defaultBlockState(), false);
                 for (int y = ArabiaLayout.MIN_Y + 1; y <= h - 4; y++) chunk.setBlockState(mp.set(x, y, z), stone, false);
                 for (int y = Math.max(ArabiaLayout.MIN_Y + 1, h - 3); y < h; y++) chunk.setBlockState(mp.set(x, y, z), beach || ronTop == 0 ? sand : dirt, false);
@@ -125,7 +125,7 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    /** Sau khi có địa hình: đặt mỏ, bụi quả và cây theo bố cục (chỉ vật có gốc nằm trong chunk này). */
+    /** After terrain: place deposits, berries and trees by layout (only things rooted in this chunk). */
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level, chunk, structures);
@@ -138,9 +138,9 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
         Registry<ConfiguredFeature<?, ?>> features = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         ConfiguredFeature<?, ?> oak = features.get(TreeFeatures.OAK), acacia = features.get(TreeFeatures.ACACIA);
         BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
-        // mỏ và bụi quả trước, cây sau (cây sẽ tự né ô đã có khối)
+        // deposits and berries first, trees after (trees avoid occupied cells)
         for (ArabiaLayout.Spot s : spots) {
-            if (s.kind() == ArabiaLayout.TREE || s.kind() == ArabiaLayout.STONE) continue;   // v548: không còn mỏ đá
+            if (s.kind() == ArabiaLayout.TREE || s.kind() == ArabiaLayout.STONE) continue;   // v548: no more stone deposits
             int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, s.x(), s.z());
             mp.set(s.x(), y, s.z());
             if (!level.getBlockState(mp).isAir() || !level.getBlockState(mp.below()).is(Blocks.GRASS_BLOCK)) continue;
@@ -165,10 +165,10 @@ public class ArabiaChunkGenerator extends ChunkGenerator {
                 trunkAcacia.add(useAcacia);
             }
         }
-        // v480: không còn bao lớp lá thấp quanh gốc (làm tìm đường bị lỗi)
+        // v480: no more low leaf ring around trunks (broke pathfinding)
     }
 
-    /** RoN Arabia: đặt cây vân sam, bãi bí ngô, cỏ, mỏ vàng / đá đã nướng sẵn cho các cột thuộc chunk này, rồi bao lá chặn đường quanh gốc cây. */
+    /** RoN Arabia: place baked spruce trees, pumpkin fields, grass, gold / stone deposits for this chunk's columns, then ring trunks with blocking leaves. */
     private void placeRon(WorldGenLevel level, ChunkAccess chunk) {
         ChunkPos cp = chunk.getPos();
         RonMap map = RonMap.get();

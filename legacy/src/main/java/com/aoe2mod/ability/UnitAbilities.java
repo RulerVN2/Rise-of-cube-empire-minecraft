@@ -57,7 +57,7 @@ public final class UnitAbilities {
             new Ab("scream", Set.of("bonecrack_crawler"), null, 25 * 20, Target.NONE, 0, true, true, Items.SCULK_SHRIEKER, "", false),
             new Ab("bat_swarm", Set.of("flittermass_swarm"), null, 30 * 20, Target.POINT, 12, true, true, Items.BAT_SPAWN_EGG, "", false),
             new Ab("spin_webs", Set.of("spider", "cave_spider"), "spider_webs", 30 * 20, Target.POINT, 8, true, false, Items.COBWEB, "", false),
-            // RoN MountSpider / MountHoglin / MountRavager: bấm một lần, lính tự tìm thú cưỡi cùng chủ còn trống gần nhất trong 30 block, đi tới và leo lên
+            // RoN MountSpider / MountHoglin / MountRavager: one click, the soldier finds the nearest free mount of the same owner within 30 blocks, walks there and climbs on
             new Ab("roar", Set.of("ravager"), null, 20 * 20, Target.NONE, 0, false, false, Items.GOAT_HORN, "", false),      // v909 RoN Roar
             new Ab("siege_mode", Set.of("ravager"), null, 0, Target.NONE, 0, false, false, Items.CROSSBOW, "", true),      // v910 RoN Siege Mode (needs a Pillager rider)
             new Ab("mount_spider", Set.of("skeleton_archer", "stray"), "spider_jockeys", 0, Target.NONE, 0, false, false, Items.SPIDER_EYE, "", false),
@@ -138,7 +138,7 @@ public final class UnitAbilities {
             return true;
         }
         if (!a.mode.isEmpty()) { tag(u).putString("mode_" + a.mode, id); sync(u); return true; }
-        if (id.equals("siege_mode")) {                                                  // v910: Ravager Siege Mode: chỉ khi có Pillager cưỡi
+        if (id.equals("siege_mode")) {                                                  // v910: Ravager Siege Mode: only with a Pillager rider
             boolean ok = u.toggleSiege();
             if (!ok) u.getOwnerUUID().map(o -> sl.getServer().getPlayerList().getPlayer(o)).ifPresent(pl -> pl.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.aoe2.siege.needpillager"), true));
             return ok;

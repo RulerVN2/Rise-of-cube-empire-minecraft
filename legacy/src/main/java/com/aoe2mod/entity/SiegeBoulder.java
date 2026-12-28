@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /**
- * Tảng đá của Mangonel: đạn vanilla kiểu Snowball (client vẽ bằng viên cobblestone), bay theo đường cong, rơi xuống thì nổ diện rộng:
- * làm mất máu lính / quái của kẻ thù (không phá khối) và giảm máu công trình kẻ thù gần điểm rơi. Bay xuyên qua quân bạn.
+ * Mangonel stone: a vanilla Snowball-type projectile (drawn as cobblestone), arcs, explodes wide on landing:
+ * damages enemy soldiers / monsters (no block damage) and enemy buildings near the impact. Passes through friends.
  */
 public class SiegeBoulder extends Snowball {
     public static final double GRAVITY = 0.03D;
@@ -29,10 +29,10 @@ public class SiegeBoulder extends Snowball {
     private double radius = 2.6D;
     private boolean cannon;
     private boolean oil;
-    private boolean friendlyFire;                       // máy công thành (trừ Oil Smithy): nổ trúng cả quân mình / đồng minh
+    private boolean friendlyFire;                       // siege engines (except Oil Smithy): blasts hit own / allied troops too
     @javax.annotation.Nullable private UUID ownerPlayer;
 
-    /** Kích thước vẽ (đồng bộ xuống client) để đạn Trebuchet / Mangonel to và dễ nhìn. */
+    /** Draw size (synced to client) so Trebuchet / Mangonel shots are big and visible. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Float> DATA_SCALE =
             net.minecraft.network.syncher.SynchedEntityData.defineId(SiegeBoulder.class, net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DATA_ROCKET =
@@ -52,12 +52,12 @@ public class SiegeBoulder extends Snowball {
         this.entityData.define(DATA_ROCKET, false);
     }
 
-    /** Vụ nổ của máy công thành làm đau cả quân mình (AoeUnitEntity.hurt dùng hàm này để không chặn sát thương đồng đội). */
+    /** Siege explosions hurt own troops too (AoeUnitEntity.hurt uses this so friendly damage isn't blocked). */
     public boolean isFriendlyFire() { return friendlyFire && !oil; }
 
     public boolean isRocket() { return this.entityData.get(DATA_ROCKET); }
 
-    /** Rocket Cart: tên lửa nhỏ bay thẳng (không rơi), để lại vệt lửa + khói, nổ nhỏ khi trúng. */
+    /** Rocket Cart: a small rocket flying straight (no drop), leaving fire + smoke, small blast on hit. */
     public SiegeBoulder setRocket() {
         this.entityData.set(DATA_ROCKET, true);
         this.entityData.set(DATA_SCALE, 1.0F);
@@ -78,7 +78,7 @@ public class SiegeBoulder extends Snowball {
         super(com.aoe2mod.registry.ModEntities.SIEGE_BOULDER.get(), level);
         this.setOwner(shooter);
         this.setPos(shooter.getX(), shooter.getEyeY() - 0.1D, shooter.getZ());
-        this.entityData.set(DATA_SCALE, cannon ? 1.6F : 2.4F);                                          // Trebuchet được SiegeAttackGoal đặt to hơn
+        this.entityData.set(DATA_SCALE, cannon ? 1.6F : 2.4F);                                          // Trebuchet shots are made bigger by SiegeAttackGoal
         this.unitDamage = unitDamage;
         this.buildingDamage = buildingDamage;
         this.radius = radius > 0F ? radius : 2.6D;
@@ -87,10 +87,10 @@ public class SiegeBoulder extends Snowball {
             this.ownerPlayer = u.getOwnerUUID().orElse(null);
             this.friendlyFire = u.getUnit().tags.contains("siege") && !u.getUnit().tags.contains("siege_oil");
         }
-        this.setItem(new ItemStack(cannon ? com.aoe2mod.registry.ModItems.SIEGE_CANNONBALL.get() : net.minecraft.world.item.Items.COBBLESTONE));      // máy bắn đá bắn ra cục cobblestone
+        this.setItem(new ItemStack(cannon ? com.aoe2mod.registry.ModItems.SIEGE_CANNONBALL.get() : net.minecraft.world.item.Items.COBBLESTONE));      // the catapult throws a lump of cobblestone
     }
 
-    /** Đạn của công trình (Bombard Tower): không có người bắn, chỉ có chủ là người chơi `ownerPlayer`. */
+    /** Building projectiles (Bombard Tower): no shooter, only the owner player `ownerPlayer`. */
     public SiegeBoulder(Level level, double x, double y, double z, @javax.annotation.Nullable UUID ownerPlayer, float unitDamage, float buildingDamage, float radius, boolean cannon) {
         super(com.aoe2mod.registry.ModEntities.SIEGE_BOULDER.get(), level);
         this.setPos(x, y, z);
@@ -100,10 +100,10 @@ public class SiegeBoulder extends Snowball {
         this.radius = radius > 0F ? radius : 2.6D;
         this.cannon = cannon;
         this.ownerPlayer = ownerPlayer;
-        this.setItem(new ItemStack(cannon ? com.aoe2mod.registry.ModItems.SIEGE_CANNONBALL.get() : net.minecraft.world.item.Items.COBBLESTONE));      // máy bắn đá bắn ra cục cobblestone
+        this.setItem(new ItemStack(cannon ? com.aoe2mod.registry.ModItems.SIEGE_CANNONBALL.get() : net.minecraft.world.item.Items.COBBLESTONE));      // the catapult throws a lump of cobblestone
     }
 
-    /** Chemistry: tảng đá bốc lửa (lửa Minecraft vẽ quanh viên đá + hạt lửa); chỉ hiệu ứng. */
+    /** Chemistry: a flaming stone (Minecraft fire around it + flame particles); effect only. */
     public SiegeBoulder ignite() {
         this.setSecondsOnFire(60);
         return this;
@@ -111,7 +111,7 @@ public class SiegeBoulder extends Snowball {
 
     private boolean bomb;
 
-    /** v613 Airship: bom TNT thả thẳng xuống; nổ diện rộng chỉ gây sát thương (không phá khối), không làm đau quân mình. */
+    /** v613 Airship: TNT bombs dropped straight; a wide blast that only damages (no block breaking), doesn't hurt own troops. */
     public SiegeBoulder setBomb() {
         this.bomb = true;
         this.entityData.set(DATA_SCALE, 1.0F);
@@ -121,7 +121,7 @@ public class SiegeBoulder extends Snowball {
 
     private boolean corpse;
 
-    /** The Horde - Corpse Wagon: đạn là đầu zombie, trúng gây độc 4 giây cho mọi kẻ địch trong vùng nổ. */
+    /** The Horde - Corpse Wagon: throws zombie heads, poisoning every enemy in the blast for 4 s. */
     public SiegeBoulder setCorpse() {
         this.corpse = true;
         this.entityData.set(DATA_SCALE, 1.6F);
@@ -129,7 +129,7 @@ public class SiegeBoulder extends Snowball {
         return this;
     }
 
-    /** Oil Smithy: bình dầu (hiện bằng viên fire charge), trúng thì chỉ đánh dấu mọi kẻ địch trong vùng (xem OilEvents), không sát thương. */
+    /** Oil Smithy: an oil pot (shown as a fire charge), only marks every enemy in the area (see OilEvents), no damage. */
     public SiegeBoulder setOil() {
         this.oil = true;
         this.entityData.set(DATA_OIL, true);
@@ -141,9 +141,9 @@ public class SiegeBoulder extends Snowball {
     @Override
     public void tick() {
         super.tick();
-        if (isRocket() && !level().isClientSide && tickCount > 80) { discard(); return; }   // tên lửa hụt: tự tắt sau 4 giây
-        if (level().isClientSide) {                                                   // vệt bay: dầu = lửa + khói đen, đá = khói + bụi, Trebuchet đậm hơn
-            if (isRocket()) {                                                         // tên lửa: đuôi lửa, khói xám, tia lửa
+        if (isRocket() && !level().isClientSide && tickCount > 80) { discard(); return; }   // a missed rocket: burns out after 4 s
+        if (level().isClientSide) {                                                   // trail: oil = fire + black smoke, stone = smoke + dust, Trebuchet denser
+            if (isRocket()) {                                                         // rocket: fire tail, grey smoke, sparks
                 Vec3 back = getDeltaMovement().normalize().scale(-0.35D);
                 level().addParticle(ParticleTypes.FLAME, getX() + back.x, getY() + back.y, getZ() + back.z, back.x * 0.05D, 0.0D, back.z * 0.05D);
                 level().addParticle(ParticleTypes.SMOKE, getX() + back.x * 1.6D, getY() + back.y * 1.6D, getZ() + back.z * 1.6D, 0.0D, 0.01D, 0.0D);
@@ -155,7 +155,7 @@ public class SiegeBoulder extends Snowball {
             } else {
                 level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY(), getZ(), 0.0D, 0.01D, 0.0D);
                 if (getScale() > 2.0F) level().addParticle(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-                if (isOnFire()) {                                                     // Chemistry: đá bốc lửa
+                if (isOnFire()) {                                                     // Chemistry: flaming stone
                     level().addParticle(ParticleTypes.FLAME, getX(), getY() + 0.2D, getZ(), 0.0D, 0.02D, 0.0D);
                     level().addParticle(ParticleTypes.FLAME, getX() + (random.nextDouble() - 0.5D) * 0.5D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.5D, 0.0D, 0.03D, 0.0D);
                     if (tickCount % 3 == 0) level().addParticle(ParticleTypes.LAVA, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
@@ -178,44 +178,44 @@ public class SiegeBoulder extends Snowball {
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius + 0.5D).move(p.subtract(position())),
                 x -> x.isAlive() && x != shooter)) {
             boolean ally = shooter != null && (shooter.isAlliedTo(e) || (ownerPlayer != null && ownerPlayer.equals(DiplomacyData.ownerOf(e))));
-            if (ally && !(isFriendlyFire() && !(e instanceof net.minecraft.world.entity.player.Player))) continue;   // friendly fire: quân mình/đồng minh (không tính người chơi)
+            if (ally && !(isFriendlyFire() && !(e instanceof net.minecraft.world.entity.player.Player))) continue;   // friendly fire: own / allied troops (not players)
             boolean foe = ally || (shooter == null ? com.aoe2mod.building.BuildingDefense.isFoe(sl.getServer(), ownerPlayer, e)
                     : (e instanceof Enemy || DiplomacyData.enemyOf(shooter, ownerPlayer, e)));
             if (!foe) continue;
             double d = e.position().add(0.0D, e.getBbHeight() * 0.5D, 0.0D).distanceTo(p);
             if (d > radius) continue;
             float f = (float) (1.0D - 0.6D * d / radius);
-            if (oil) { com.aoe2mod.event.OilEvents.mark(e); continue; }       // dầu: chỉ đánh dấu, không gây sát thương
+            if (oil) { com.aoe2mod.event.OilEvents.mark(e); continue; }       // oil: marks only, no damage
             e.hurt(damageSources().thrown(this, shooter), unitDamage * f);
-            if (corpse) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0));   // Corpse Wagon: đầu zombie gây độc
-            if (isOnFire()) e.setSecondsOnFire(3);                          // đạn bốc lửa (Chemistry / Fire Pots) đốt mục tiêu
+            if (corpse) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0));   // Corpse Wagon: the zombie head poisons
+            if (isOnFire()) e.setSecondsOnFire(3);                          // flaming shots (Chemistry / Fire Pots) ignite the target
         }
         if (corpse && com.aoe2mod.game.PlagueCloud.unlocked(sl, ownerPlayer)) com.aoe2mod.game.PlagueCloud.spawn(sl, p, ownerPlayer);   // v850: Plague Cloud research
         if (oil) {
             sl.sendParticles(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, p.x, p.y + 0.6D, p.z, 30, radius * 0.4D, 0.4D, radius * 0.4D, 0.0D);
             sl.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y + 0.2D, p.z, 20, radius * 0.4D, 0.1D, radius * 0.4D, 0.02D);
-            sl.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.3D, p.z, 60, radius * 0.45D, 0.2D, radius * 0.45D, 0.04D);          // biển lửa nhỏ trên mặt đất
+            sl.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.3D, p.z, 60, radius * 0.45D, 0.2D, radius * 0.45D, 0.04D);          // a small sea of fire on the ground
             sl.sendParticles(ParticleTypes.LAVA, p.x, p.y + 0.3D, p.z, 20, radius * 0.4D, 0.1D, radius * 0.4D, 0.0D);
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.8D, p.z, 14, radius * 0.3D, 0.4D, radius * 0.3D, 0.03D);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.NEUTRAL, 0.8F, 0.8F);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 1.0F, 0.8F);
-            sl.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.4D, p.z, 2, radius * 0.25D, 0.0D, radius * 0.25D, 0.0D);     // v686: nổ như TNT
+            sl.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.4D, p.z, 2, radius * 0.25D, 0.0D, radius * 0.25D, 0.0D);     // v686: explodes like TNT
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, 0.9F, 1.0F);
             this.discard();
             return;
         }
-        if (BuildingHealth.damageAt(sl, p, cannon ? 1.2D : 1.0D, buildingDamage, ownerPlayer)) BuildingHealth.siegeBlast(sl, p, cannon ? 2.0F : 2.4F);      // v956: trúng công trình thì luôn có nổ lớn tại điểm trúng (RoN)
-        if (isRocket()) {                                                  // nổ nhỏ của tên lửa: chớp lửa, khói, tia lửa văng
+        if (BuildingHealth.damageAt(sl, p, cannon ? 1.2D : 1.0D, buildingDamage, ownerPlayer)) BuildingHealth.siegeBlast(sl, p, cannon ? 2.0F : 2.4F);      // v956: hitting a building always makes a big blast at the impact (RoN)
+        if (isRocket()) {                                                  // rocket's small blast: flash, smoke, flying sparks
             sl.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.2D, p.z, 1, 0.1D, 0.1D, 0.1D, 0.0D);
             sl.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.2D, p.z, 8, 0.25D, 0.2D, 0.25D, 0.05D);
             sl.sendParticles(ParticleTypes.FIREWORK, p.x, p.y + 0.3D, p.z, 10, 0.2D, 0.2D, 0.2D, 0.12D);
             sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y + 0.4D, p.z, 5, 0.2D, 0.2D, 0.2D, 0.02D);
             sl.playSound(null, p.x, p.y, p.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 1.0F, 0.9F + level().random.nextFloat() * 0.3F);
-            // v686: không return: tên lửa cũng nổ như TNT (hiệu ứng) ở khối dưới
+            // v686: no return: the rocket also explodes like TNT (effects) on the block below
         }
-        // nổ kiểu TNT (chỉ hiệu ứng, không phá khối): cầu nổ, bụi, lửa, mảnh khối đất / đá văng lên
+        // TNT-style blast (effects only, no block damage): fireball, dust, fire, earth / stone chunks thrown
         int puffs = (int) Math.round(10 + radius * 4);
-        boolean big = getScale() > 3.0F;                                   // Trebuchet: cầu nổ lớn như TNT
+        boolean big = getScale() > 3.0F;                                   // Trebuchet: a big TNT-like fireball
         sl.sendParticles(big ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, p.x, p.y + 0.4D, p.z, big ? 1 : (cannon ? 2 : 3), radius * 0.25D, 0.0D, radius * 0.25D, 0.0D);
         sl.sendParticles(ParticleTypes.POOF, p.x, p.y + 0.2D, p.z, puffs, radius * 0.3D, 0.3D, radius * 0.3D, 0.05D);
         sl.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.6D, p.z, 10 + (int) (radius * 3), radius * 0.35D, 0.4D, radius * 0.35D, 0.03D);
@@ -224,18 +224,18 @@ public class SiegeBoulder extends Snowball {
         if (!ground.isAir())
             sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), p.x, p.y + 0.3D, p.z, 20 + (int) (radius * 8), radius * 0.35D, 0.2D, radius * 0.35D, 0.25D);
         sl.playSound(null, p.x, p.y, p.z, SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, big ? 1.6F : cannon ? 1.0F : 1.1F, big ? 0.8F : cannon ? 0.9F : 1.0F);
-        int ring = big ? 36 : 24;                                          // sóng xung kích: vòng bụi toả ra mặt đất
+        int ring = big ? 36 : 24;                                          // shockwave: a dust ring spreading on the ground
         for (int k = 0; k < ring; k++) {
             double ang = k * 2 * Math.PI / ring;
             sl.sendParticles(ParticleTypes.CLOUD, p.x + Math.cos(ang) * 0.4D, p.y + 0.15D, p.z + Math.sin(ang) * 0.4D, 0, Math.cos(ang), 0.03D, Math.sin(ang), 0.18D + radius * 0.05D);
         }
-        sl.sendParticles(ParticleTypes.CRIT, p.x, p.y + 0.4D, p.z, 14 + (int) (radius * 4), radius * 0.3D, 0.3D, radius * 0.3D, 0.35D);   // mảnh vỡ văng
+        sl.sendParticles(ParticleTypes.CRIT, p.x, p.y + 0.4D, p.z, 14 + (int) (radius * 4), radius * 0.3D, 0.3D, radius * 0.3D, 0.35D);   // flying debris
         this.discard();
     }
 
     /**
-     * Góc bắn + vận tốc để tảng đá rơi đúng điểm cách `dist` ngang và chênh cao `dy`. Mô phỏng từng tick giống Snowball
-     * (di chuyển, nhân 0,99, trừ trọng lực) rồi chia đôi vận tốc, nên đã tính cả lực cản. Trả về {vx, vy, vz} đơn vị là tốc độ ban đầu.
+     * Launch angle + speed so the stone lands `dist` away horizontally with height difference `dy`. Simulates tick by tick like Snowball
+     * (move, multiply 0.99, subtract gravity) then bisects speed, so drag is included. Returns {vx, vy, vz} initial velocity.
      */
     public static Vec3 solve(double dx, double dy, double dz, boolean cannon) {
         double dist = Math.sqrt(dx * dx + dz * dz);
@@ -255,7 +255,7 @@ public class SiegeBoulder extends Snowball {
         return new Vec3(dx / dist * c * v, Math.sin(theta) * v, dz / dist * c * v);
     }
 
-    /** Quãng đường ngang khi tảng đá hạ xuống độ cao dy (so với nơi bắn). */
+    /** Horizontal distance when the stone drops to height dy (vs launch). */
     private static double range(double v, double theta, double dy) {
         double x = 0.0D, y = 0.0D, vx = v * Math.cos(theta), vy = v * Math.sin(theta);
         for (int t = 0; t < 400; t++) {

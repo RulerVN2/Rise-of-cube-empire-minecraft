@@ -18,18 +18,18 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * v939: Mounted Catapult "Rook". Màu đội = chín texture cùng UV (mounted_catapult_rook_&lt;màu&gt;.png, chọn màu gần nhất của người chơi: tím dùng bản hồng),
- * ngựa kéo = một con Horse vanilla màu nâu chỉ để vẽ (không thêm vào thế giới, không tick, không AI; mẫu helper của gói Rook).
+ * v939: Mounted Catapult "Rook". Team colour = nine textures with the same UV (mounted_catapult_rook_&lt;colour&gt;.png, nearest to the player's: purple uses pink),
+ * draught horse = a brown vanilla Horse only for drawing (not added to the world, no tick, no AI; the Rook pack's helper template).
  */
 public class MountedCatapultRenderer extends BbEntityRenderer {
     private static final float SCALE = 1.5F;
-    private static final double LEAD = 31.0D / 16.0D;       // ngựa đứng trước gốc xe 31 px (đơn vị model)
+    private static final double LEAD = 31.0D / 16.0D;       // horse stands 31 px (model units) ahead of the cart base
     private static final float HORSE_SCALE = 0.90F;
     private static final ResourceLocation[] TEXTURES = new ResourceLocation[PlayerColor.values().length];
 
     static {
         for (PlayerColor c : PlayerColor.values()) {
-            String file = c == PlayerColor.PURPLE ? "pink" : c.id;          // gói có blue red green cyan orange yellow gray pink brown
+            String file = c == PlayerColor.PURPLE ? "pink" : c.id;          // pack has blue red green cyan orange yellow gray pink brown
             TEXTURES[c.ordinal()] = new ResourceLocation(Aoe2Mod.MODID, "textures/entity/mounted_catapult_rook_" + file + ".png");
         }
     }
@@ -73,7 +73,7 @@ public class MountedCatapultRenderer extends BbEntityRenderer {
         super.render(e, yaw, partialTick, pose, buffer, light);
     }
 
-    /** Vẽ ngựa tại chân xe, trước khi xoay hay phóng to (pose đang ở chân thực thể). */
+    /** Draw the horse at the cart's feet, before rotating or scaling (pose is at the entity's feet). */
     private void renderHorse(AoeUnitEntity cart, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
         View view = views.computeIfAbsent(cart, c -> new View(c.level()));
         Horse horse = view.horse;

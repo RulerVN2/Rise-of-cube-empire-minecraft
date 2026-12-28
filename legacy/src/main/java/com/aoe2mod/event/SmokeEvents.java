@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Bị bom khói (Smoked) thì mọi sát thương gây ra, cận chiến lẫn tầm xa, giảm 30%. */
+/** A smoke-bombed (Smoked) unit deals 30% less damage, melee and ranged. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class SmokeEvents {
     private SmokeEvents() {}

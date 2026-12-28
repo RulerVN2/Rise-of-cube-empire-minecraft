@@ -9,12 +9,12 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-/** Mũi tên của Castle / tháp: là Arrow vanilla không có người bắn; chỉ trúng kẻ địch của chủ công trình (và quái vật), bay xuyên quân bạn / trung lập. */
+/** Castle / tower arrows: vanilla Arrows with no shooter; only hit the building owner's enemies (and monsters), pass through friends / neutrals. */
 public class TowerArrow extends Arrow implements com.aoe2mod.event.ProjectileEvents.StuckAccess {
     @Override public boolean aoe2$inGround() { return this.inGround; }
     @Override public void aoe2$setInGround(boolean v) { this.inGround = v; }
     @Nullable private UUID ownerPlayer;
-    /** v287: hộp của công trình đã bắn; khối trong hộp này không chặn mũi tên (tên bắn từ đỉnh tháp / Castle, có thể bắt đầu bên trong khối mái / tường). */
+    /** v287: the firing building's box; blocks inside don't stop the arrow (fired from the top of a tower / Castle, it may start inside roof / wall blocks). */
     @Nullable public net.minecraft.world.phys.AABB originBox;
 
     public TowerArrow(net.minecraft.world.entity.EntityType<? extends TowerArrow> type, Level level) {
@@ -29,7 +29,7 @@ public class TowerArrow extends Arrow implements com.aoe2mod.event.ProjectileEve
         this.pickup = AbstractArrow.Pickup.DISALLOWED;
     }
 
-    /** v735: client không nhận originBox từ server, nên tự dò từ điểm xuất phát (cùng luật với server) để mũi tên không dính vào chính công trình bắn. */
+    /** v735: the client doesn't get originBox from the server, so finds it from the start point (same rule as server) so arrows don't stick in the firing building. */
     @Override
     public void tick() {
         if (originBox == null && !originChecked) { originChecked = true; originBox = com.aoe2mod.economy.AreaRegistry.boxAround(level(), position(), 1.0D); }
@@ -44,7 +44,7 @@ public class TowerArrow extends Arrow implements com.aoe2mod.event.ProjectileEve
         return BuildingDefense.isFoe(level().getServer(), ownerPlayer, e) && super.canHitEntity(e);
     }
 
-    /** v493 (luật AoE2): mũi tên tháp / Castle cắm vào công trình địch vẫn gây sát thương nhỏ (xuyên giáp, tối thiểu 10% đòn gốc). */
+    /** v493 (AoE2 rule): tower / Castle arrows sticking in enemy buildings still do small damage (piercing armour, at least 10% of the base hit). */
     @Override
     protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
         super.onHitBlock(hit);
@@ -52,6 +52,6 @@ public class TowerArrow extends Arrow implements com.aoe2mod.event.ProjectileEve
             com.aoe2mod.building.BuildingHealth.damageAt(sl, hit.getLocation(), 0.6D, CHIP, ownerPlayer, com.aoe2mod.building.BuildingHealth.Hit.PIERCE);
     }
 
-    /** Sát thương gốc của một mũi tên lên công trình (trước giáp xuyên). */
+    /** Base damage of one arrow against buildings (before pierce armour). */
     public static final float CHIP = 1.0F;
 }

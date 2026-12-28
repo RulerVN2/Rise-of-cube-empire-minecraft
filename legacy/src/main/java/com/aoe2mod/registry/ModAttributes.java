@@ -7,7 +7,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Giáp xuyên (pierce armor) của lính / dân làng; thuộc tính ARMOR của vanilla được dùng làm giáp cận chiến (melee armor). */
+/** Pierce armour of soldiers / villagers; the vanilla ARMOR attribute is used as melee armour. */
 public final class ModAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, Aoe2Mod.MODID);
 

@@ -3,13 +3,13 @@ package com.aoe2mod.unit;
 import java.util.Set;
 
 /**
- * Danh sách đơn vị lính triệu hồi được. FILE SINH TỰ ĐỘNG từ tools/aoe2_sets.py (UNITS) bằng
- * tools/gen_units.py: đừng sửa tay. Vũ khí/khiên/giáp tra theo tên item của mod (aoe2:<tên>).
+ * List of summonable soldiers. AUTO-GENERATED from tools/aoe2_sets.py (UNITS) by
+ * tools/gen_units.py: don't edit by hand. Weapons/shields/armour looked up by the mod's item name (aoe2:<name>).
  */
 public enum UnitType {
     RAIDER("raider", "raider_spear", "minecraft:torch", "raider", Style.NONE, 19D, 0.28D, 0, 0D, 0F, 0F, 0x8B6B4A, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     PILLAGER("pillager", "pillager_crossbow", null, "pillager", Style.CROSSBOW, 18D, 0.27D, 50, 2.0D, 2.1F, 3F, 0x8FA82E, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
-    // v679: Llama (Villager Stable, khạc nhổ tầm trung) và Camel Rider (Illager Stable, Vindicator cưỡi Camel)
+    // v679: Llama (Villager Stable, medium spitting) and Camel Rider (Illager Stable, Vindicator riding a Camel)
     LLAMA("llama", "", null, "", Style.SPIT, 28D, 0.30D, 34, 3.0D, 1.1F, 5F, 0xC09E7D, 0x995F40, false, "", 0.9F, 1.87F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
     CAMEL_RIDER("camel_rider", "minecraft:iron_axe", null, "", Style.NONE, 42D, 0.31D, 0, 0D, 0F, 0F, 0xE0B060, 0x6A4A2A, false, "", 1.3F, 2.6F, 0, 0, 0F, 0F, 0F, "cavalry"),
     MOUNTED_CROSSBOWMAN("mounted_crossbowman", "mounted_crossbowman_crossbow", null, "mounted_crossbowman", Style.CROSSBOW, 24D, 0.3D, 46, 2.0D, 2.1F, 4F, 0x2F72C8, 0xE8E4D4, true, "leather", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cavalry_archer"),
@@ -17,7 +17,7 @@ public enum UnitType {
     ASHIGARU("ashigaru", "ashigaru_musket", null, "ashigaru", Style.CANNON, 22D, 0.27D, 60, 7.2D, 4.2F, 3F, 0x3A3F4B, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
     ROCKET_SOLDIER("rocket_soldier", "rocket_soldier_cannon", null, "rocket_soldier", Style.CANNON, 20D, 0.27D, 70, 9.0D, 4.2F, 1F, 0x4A5568, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "cannoneer"),
     SWORDMAN("swordman", "minecraft:iron_sword", "minecraft:shield", "man_at_arms", Style.NONE, 26D, 0.27D, 0, 0D, 0F, 0F, 0x3D63B8, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
-    // v786: Militia = dân làng được gọi lên (Call to Arms như RoN), cần Governor Center; không luyện ở công trình nào
+    // v786: Militia = villagers called up (RoN Call to Arms), needs Governor Center; trained nowhere
     MILITIA("militia", "militia_mace", "militia_shield", "militia", Style.NONE, 30D, 0.28D, 0, 0D, 0F, 0F, 0x6B7FA6, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     AXEMAN("axeman", "axeman_battleaxe", null, "axe_raider", Style.NONE, 23D, 0.28D, 0, 0D, 0F, 0F, 0xB8603D, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     FIELD_MEDIC("field_medic", "minecraft:golden_carrot", null, "monk", Style.NONE, 16D, 0.23D, 0, 0D, 0F, 0F, 0xE0A030, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "monk"),
@@ -29,7 +29,7 @@ public enum UnitType {
     WOLF("wolf", "", null, "", Style.NONE, 12D, 0.4D, 0, 1.2D, 0F, 0F, 0xB8B2A6, 0xE8E4D4, false, "", 0.6F, 0.85F, 0, 0, 0F, 0F, 0F, "scout"),
     GYRODYNE("gyrodyne", "", null, "", Style.CANNON, 34D, 0.30D, 18, 2.6D, 2.6F, 3F, 0x9A7A4A, 0xE8E4D4, false, "", 1.6F, 1.3F, 0, 0, 0F, 0F, 0F, "air", "gyro"),
     AIRSHIP("airship", "", null, "", Style.NONE, 60D, 0.14D, 0, 9.0D, 0F, 0F, 0x4A4A52, 0xB04A3A, false, "", 2.2F, 2.8F, 0, 0, 0F, 0F, 0F, "air", "bomber"),
-    // v618: khung đơn vị Nether (chỉ số + tên; chưa có công trình luyện, chưa có civ chơi được)
+    // v618: Nether unit frame (stats + names; no training building, no playable civ yet)
     PIGLIN_GRUNT("piglin_grunt", "minecraft:golden_sword", null, "", Style.NONE, 26D, 0.27D, 0, 0D, 0F, 0F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     PIGLIN_HEADHUNTER("piglin_headhunter", "minecraft:trident", null, "", Style.JAVELIN, 18D, 0.28D, 28, 2.4D, 1.5F, 4F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "infantry"),
     PIGLIN_MARKSMAN("piglin_marksman", "minecraft:crossbow", null, "", Style.CROSSBOW, 16D, 0.27D, 46, 2.0D, 2.1F, 3F, 0xB5713C, 0xE8E4D4, false, "", 0.6F, 1.95F, 0, 0, 0F, 0F, 0F, "foot_archer"),
@@ -76,7 +76,7 @@ public enum UnitType {
     BOMBARD_CANNON("bombard_cannon", "", null, "", Style.BOULDER, 45D, 0.2D, 130, 22D, 2.0F, 0F, 0x4A4F58, 0xE8E4D4, false, "", 1.5F, 1.4F, 95, 130, 41F, 13F, 1.5F, "siege", "siege_artillery", "siege_cannon"),
     CORPSE_WAGON("corpse_wagon", "", null, "", Style.BOULDER, 30D, 0.17D, 110, 8D, 1.4F, 0F, 0x4E5B2E, 0xE8E4D4, false, "", 1.5F, 1.6F, 40, 110, 22F, 5F, 2.4F, "siege", "siege_artillery", "siege_corpse");
 
-    /** Kiểu bắn xa: tầm bắn (block) và độ nâng đường đạn. NONE = cận chiến. */
+    /** Ranged style: range (blocks) and arc lift. NONE = melee. */
     public enum Style {
         NONE(0.0F, 0.0D), BOW(18.0F, 0.2D), LONGBOW(24.0F, 0.25D), CROSSBOW(18.0F, 0.15D), JAVELIN(12.0F, 0.2D), AXE(15.0F, 0.12D), CANNON(16.0F, 0.1D),
         BOULDER(24.0F, 0.0D), BOLT(24.0F, 0.02D), SPIT(14.0F, 0.12D), MAGIC(20.0F, 0.03D);
@@ -92,26 +92,26 @@ public enum UnitType {
 
     public final String id;
     public final String weapon;
-    public final String offhand;       // null = không có khiên
+    public final String offhand;       // null = no shield
     public final String armor;
     public final Style style;
     public final double health;
     public final double speed;
-    public final int shootInterval;    // tick giữa hai phát bắn
+    public final int shootInterval;    // ticks between two shots
     public final double projDamage;
     public final float projSpeed;
     public final float spread;
     public final int eggBackground;
     public final int eggSpots;
-    public final boolean mounted;      // spawn là có ngựa
+    public final boolean mounted;      // spawns with a horse
     public final String horseArmor;    // "", leather, iron, gold, diamond
-    public final float width, height;  // hitbox (lính người 0.6 x 1.95; siege lớn hơn)
-    public final int buildingDamage;   // sát thương mỗi đòn lên công trình (vũ khí công thành; 0 = không đánh công trình)
-    public final int reloadTicks;      // hồi chiêu đòn công thành (tick)
-    public final float reach;          // tầm bắn riêng (block) của vũ khí công thành; 0 = theo Style
-    public final float minReach;       // tầm tối thiểu (block): gần hơn thì không bắn được (Mounted Catapult, Bombard Cannon)
-    public final float blast;          // bán kính nổ (block) của đạn Mounted Catapult / Onager / Bombard Cannon
-    public final Set<String> tags;     // nhóm đơn vị, dùng cho bonus nền văn minh
+    public final float width, height;  // hitbox (human soldier 0.6 x 1.95; siege larger)
+    public final int buildingDamage;   // damage per hit on buildings (siege; 0 = can't hit buildings)
+    public final int reloadTicks;      // siege attack cooldown (ticks)
+    public final float reach;          // siege's own range (blocks); 0 = by Style
+    public final float minReach;       // minimum range (blocks): closer can't fire (Mounted Catapult, Bombard Cannon)
+    public final float blast;          // blast radius (blocks) of Mounted Catapult / Onager / Bombard Cannon rounds
+    public final Set<String> tags;     // unit group, for civ bonuses
 
     UnitType(String id, String weapon, String offhand, String armor, Style style, double health, double speed,
              int shootInterval, double projDamage, float projSpeed, float spread, int eggBackground, int eggSpots,
@@ -145,7 +145,7 @@ public enum UnitType {
 
     public boolean isSiege() { return tags.contains("siege"); }
 
-    /** Tầm bắn của đơn vị (block): riêng nếu có, không thì theo kiểu bắn. */
+    /** Unit's range (blocks): own if any, else by style. */
     public float range() { return reach > 0F ? reach : style.range; }
 
     public static UnitType byId(String id) {

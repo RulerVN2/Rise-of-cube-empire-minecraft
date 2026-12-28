@@ -5,7 +5,7 @@ import com.aoe2mod.network.ModNetwork.DipRow;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Trạng thái ngoại giao của chính người chơi (server gửi): có Market không, phí tribute, quan hệ với người chơi khác. */
+/** The player's own diplomacy state (sent by the server): whether a Market exists, tribute fee, relations with others. */
 public final class ClientDiplomacy {
     public static boolean hasMarket;
     public static int tributeFee = 30;

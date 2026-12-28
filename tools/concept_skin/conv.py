@@ -43,7 +43,7 @@ def convert(path,arm_uv):
         u,v=uv; w,h,d=size; R=face_rects(u,v,w,h,d)
         paint(skin,R['front'],lambda i,j,W_,H_:fx(0,front_fr,i,W_,j,H_))
         if back_fr: paint(skin,R['back'],lambda i,j,W_,H_:fx(2,back_fr,i,W_,j,H_))
-        # trên / dưới: hàng trên cùng / dưới cùng của mặt trước, cùng màu theo chiều sâu
+        # top / bottom: top / bottom row of the front view, same colour through depth
         X0,Y0,X1,Y1=front_fr; ch=(Y1-Y0)/h
         paint(skin,R['top'],lambda i,j,W_,H_:S.cell(X0+i*(X1-X0)/W_,Y0,X0+(i+1)*(X1-X0)/W_,Y0+max(ch,3)))
         paint(skin,R['bottom'],lambda i,j,W_,H_:S.cell(X0+i*(X1-X0)/W_,Y1-max(ch,3),X0+(i+1)*(X1-X0)/W_,Y1))
@@ -51,11 +51,11 @@ def convert(path,arm_uv):
             paint(skin,R['right'],lambda i,j,W_,H_:fx(1,side_fr,i,W_,j,H_))
             paint(skin,R['left'],lambda i,j,W_,H_:fx(1,side_fr,i,W_,j,H_,flip=True))
         else:
-            # mặt bên: kéo cột mép trái / phải của mặt trước theo chiều sâu
+            # sides: stretch the left / right edge column of the front view through depth
             xl=(X0,Y0,X0+(X1-X0)*0.25,Y1); xr=(X1-(X1-X0)*0.25,Y0,X1,Y1)
             paint(skin,R['right'],lambda i,j,W_,H_:fx(0,(xl[0],xl[1],xl[2],xl[3]),0,1,j,H_))
             paint(skin,R['left'],lambda i,j,W_,H_:fx(0,(xr[0],xr[1],xr[2],xr[3]),0,1,j,H_))
-    # đầu: mặt bên lấy từ góc nhìn nghiêng (bỏ phần mũi bên phải)
+    # head: sides taken from the side view (without the nose part on the right)
     sx0,sx1,sy0,sy1=S.view(1); sw=sx1-sx0+1
     head_side=(sx0,sy0,sx0+sw*0.86,sy0+0.355*H)
     body_side=(sx0+sw*0.18,sy0+0.355*H,sx0+sw*0.82,sy0+0.745*H)
@@ -63,14 +63,14 @@ def convert(path,arm_uv):
     box((0,0),(8,10,8),hf,hb,head_side,None,None,'view')
     bf=reg(0,*BODY); bb=reg(2,*BODY)
     box((16,20),(8,12,6),bf,bb,body_side,None,None,'view')
-    # mũi
+    # nose
     nf=reg(0,-.0625,.0625,.25,.385); nc=S.cell(*nf)
     for k,r in face_rects(24,0,2,4,2).items():
         paint(skin,r,(lambda i,j,w,h:S.cell(*nf)) if k=='front' else (lambda i,j,w,h:nc))
-    # tay: tay phải thực thể = bên trái ảnh nhìn trước, bên phải ảnh nhìn sau
+    # arms: the entity's right arm = left of the front image, right of the back image
     af=reg(0,-.5,-.25,.355,.745); ab=reg(2,.25,.5,.355,.745)
     box(arm_uv,(4,8,4),af,ab,None,None,None,'ext')
-    # chân
+    # legs
     lf=reg(0,-.25,0,.745,1.0); lb=reg(2,0,.25,.745,1.0)
     box((0,22),(4,12,4),lf,lb,None,None,None,'ext')
     return skin,S

@@ -16,11 +16,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Trạng thái chạy của kịch bản (lưu cùng thế giới): trigger đã chạy, cờ, mục tiêu, đội, kho của AI, cài đặt AI đổi bằng trigger. */
+/** Scenario run state (saved with the world): fired triggers, flags, objectives, forces, AI storage, AI settings changed by triggers. */
 public final class ScenarioState extends SavedData {
     private static final String NAME = "aoe2_scenario_state";
 
-    public static final class Objective { public String text = ""; public int state; public int goal; public String flag = ""; }   // goal > 0: đếm tiến độ theo cờ `flag`     // 0 đang làm, 1 xong (gạch), 2 thất bại, 3 ẩn (không hiện)
+    public static final class Objective { public String text = ""; public int state; public int goal; public String flag = ""; }   // goal > 0: count progress by flag `flag`     // 0 in progress, 1 done (struck), 2 failed, 3 hidden (not shown)
     public record Delayed(long due, String trigger) {}
 
     public final Map<UUID, int[]> aiRes = new HashMap<>();                 // {food, wood, gold, stone}
@@ -30,20 +30,20 @@ public final class ScenarioState extends SavedData {
     public final Map<String, Long> lastRun = new HashMap<>();
     public final Map<String, Objective> objectives = new LinkedHashMap<>();
     public final Map<String, List<UUID>> teams = new HashMap<>();
-    public final int[][] jobs = new int[ScenarioData.SLOTS][];             // null = dùng cài đặt gốc
-    public final int[] cheat = new int[ScenarioData.SLOTS];                // 0 theo gốc, 1 bật, 2 tắt
+    public final int[][] jobs = new int[ScenarioData.SLOTS][];             // null = use the original settings
+    public final int[] cheat = new int[ScenarioData.SLOTS];                // 0 as original, 1 on, 2 off
     public final int[] cheatRate = new int[ScenarioData.SLOTS];
     public final double[] cheatCarry = new double[ScenarioData.SLOTS];
     public final List<Delayed> delayed = new ArrayList<>();
-    public boolean objInit;                                                // mục tiêu khai báo đã nạp vào ván này chưa
-    public int result;                                                     // 0 đang chơi, 1 thắng, 2 thua
-    public int difficulty = -1;                                            // -1 theo tệp kịch bản
+    public boolean objInit;                                                // whether declared objectives are loaded into this match
+    public int result;                                                     // 0 playing, 1 won, 2 lost
+    public int difficulty = -1;                                            // -1 by the scenario file
 
     public static ScenarioState get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(ScenarioState::load, ScenarioState::new, NAME);
     }
 
-    /** Bắt đầu ván mới: xoá sạch trạng thái cũ (giữ độ khó đã chọn). */
+    /** New match: wipe the old state (keeping the chosen difficulty). */
     public static void reset(MinecraftServer server) {
         ScenarioState s = get(server);
         int diff = s.difficulty;

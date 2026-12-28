@@ -11,27 +11,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Đội hình cho lệnh di chuyển nhóm: mỗi lính một ô đích riêng (hàng ngang vuông góc hướng đi, khoảng cách theo bề rộng lính lớn nhất)
- * để cả nhóm không dồn vào cùng một điểm rồi chen nhau / kẹt. Ô rơi vào nước hoặc trong công trình thì dời sang chỗ gần đó.
- * Gán lính vào ô theo kiểu tham lam (ô hàng đầu nhận lính gần nhất) để các đường đi ít cắt nhau.
+ * Formation for group move orders: each soldier its own target cell (a line across the direction of travel, spaced by the widest soldier)
+ * so the group doesn't pile on one point and jostle / jam. Cells in water or inside buildings shift nearby.
+ * Soldiers assigned to cells greedily (front cells take the nearest) so paths cross less.
  */
 public final class Formation {
     private Formation() {}
 
-    /** Khoảng cách giữa hai ô đích cho nhóm này (block). */
+    /** Distance between target cells for this group (blocks). */
     public static double spacing(List<? extends AoeUnitEntity> units) {
         double w = 0.6D;
         for (AoeUnitEntity u : units) w = Math.max(w, u.getVehicle() != null ? u.getVehicle().getBbWidth() : u.getBbWidth());
         return w + 1.0D;
     }
 
-    /** Các ô đích quanh (cx, cz), hàng đầu hướng về (dirX, dirZ). */
+    /** Target cells around (cx, cz), front row facing (dirX, dirZ). */
     public static List<BlockPos> slots(ServerLevel lv, double cx, double cz, double dirX, double dirZ, int n, double spacing) {
         double len = Math.sqrt(dirX * dirX + dirZ * dirZ);
         if (len < 1.0E-4D) { dirX = 0.0D; dirZ = 1.0D; len = 1.0D; }
         dirX /= len; dirZ /= len;
-        double px = -dirZ, pz = dirX;                                      // trục ngang của hàng
-        int cols = Math.max(1, (int) Math.ceil(Math.sqrt(n * 2.0D)));      // rộng hơn sâu
+        double px = -dirZ, pz = dirX;                                      // the row's horizontal axis
+        int cols = Math.max(1, (int) Math.ceil(Math.sqrt(n * 2.0D)));      // wider than deep
         int rows = (n + cols - 1) / cols;
         List<BlockPos> out = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -46,7 +46,7 @@ public final class Formation {
     }
 
     private static BlockPos ground(ServerLevel lv, double x, double z) {
-        for (int k = 0; k < 6; k++) {                                       // ô xấu (nước / trong nhà): thử vài chỗ lệch dần
+        for (int k = 0; k < 6; k++) {                                       // bad cell (water / inside a house): try increasingly offset spots
             double ox = k == 0 ? 0 : ((k & 1) == 0 ? 1 : -1) * (1 + k / 2) * 1.5D;
             int bx = (int) Math.floor(x + ox), bz = (int) Math.floor(z + (k % 3 == 2 ? ox : 0));
             BlockPos top = new BlockPos(bx, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
@@ -58,7 +58,7 @@ public final class Formation {
         return new BlockPos(bx, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
     }
 
-    /** Ra lệnh cả nhóm đi tới `dest` theo đội hình. */
+    /** Order the whole group to `dest` in formation. */
     public static void move(ServerLevel lv, List<AoeUnitEntity> units, Vec3 dest) {
         if (units.isEmpty()) return;
         double sx = 0, sz = 0;

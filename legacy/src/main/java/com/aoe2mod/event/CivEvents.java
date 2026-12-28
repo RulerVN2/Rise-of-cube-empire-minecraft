@@ -18,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Arrays;
 
-/** Chọn nền văn minh: tự mở bảng khi vào thế giới lần đầu, áp lại bonus khi đăng nhập/hồi sinh, lệnh /civ. */
+/** Pick a civilization: panel opens on first world join, bonuses reapplied on login/respawn, /civ command. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class CivEvents {
 
@@ -26,7 +26,7 @@ public class CivEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (CivData.getCiv(player) == null) {
-            if (!com.aoe2mod.game.MatchControl.active(player.server)) ModNetwork.openCivScreen(player);   // map Arabia: chọn civ trong phòng chờ
+            if (!com.aoe2mod.game.MatchControl.active(player.server)) ModNetwork.openCivScreen(player);   // Arabia map: pick civ in the lobby
         }
         else { CivData.applyPlayerBonuses(player); com.aoe2mod.civ.TeamBonus.remember(player.getUUID(), CivData.getCiv(player).id); }
         com.aoe2mod.civ.TeamColors.apply(player);
@@ -45,7 +45,7 @@ public class CivEvents {
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("civ")
-                .executes(ctx -> {                                   // /civ: mở bảng chọn
+                .executes(ctx -> {                                   // /civ: open the picker
                     ModNetwork.openCivScreen(ctx.getSource().getPlayerOrException());
                     return 1;
                 })
@@ -67,7 +67,7 @@ public class CivEvents {
                                             Component.translatable("civ.aoe2." + civ.id)), false);
                                     return 1;
                                 })))
-                .then(Commands.literal("reset")                       // /civ reset <người chơi> (OP)
+                .then(Commands.literal("reset")                       // /civ reset <player> (OP)
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> {

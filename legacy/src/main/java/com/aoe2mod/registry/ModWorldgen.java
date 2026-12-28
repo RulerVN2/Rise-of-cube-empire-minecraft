@@ -8,7 +8,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Các bộ sinh thế giới của mod (chọn ở màn hình tạo thế giới, mục World Type). */
+/** The mod's world generators (chosen on the world creation screen, World Type). */
 public final class ModWorldgen {
     public static final DeferredRegister<Codec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, Aoe2Mod.MODID);

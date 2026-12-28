@@ -21,12 +21,12 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
 
-/** v540: bảng cân bằng kiểu Warcraft 3 (unit/Balance): công thức, số đúng trên lính thật, và vài trận tay đôi khắc chế. */
+/** v540: Warcraft 3 style balance table (unit/Balance): formulas, right numbers on real soldiers, and a few counter duels. */
 @GameTestHolder(Aoe2Mod.MODID)
 @PrefixGameTestTemplate(false)
 public class BalanceGameTests {
 
-    /** Sát thương mong đợi theo công thức RoN: gốc x (1 - giáp%), đòn phép bỏ qua giáp. */
+    /** Expected damage by the RoN formula: base x (1 - armour%), magic ignores armour. */
     private static double wantHit(Balance.Stat a, Balance.Stat b) {
         return a.dmg() * (a.atk() == Balance.Atk.MAGIC ? 1.0D : Balance.armorFactor(Balance.armorPoints(b), 0.0D));
     }
@@ -44,7 +44,7 @@ public class BalanceGameTests {
         h.assertTrue(Math.abs(Balance.armorFactor(10, 0) - 0.62D) < 1e-3, "10 armor must reduce 38% like Minecraft: " + Balance.armorFactor(10, 0));
         h.assertTrue(Balance.armorFactor(0, 0) == 1.0D, "0 armor must not reduce");
         h.assertTrue(Balance.armorPoints(Balance.of("swordman")) == 10.0D && Balance.armorPoints(Balance.of("pillager")) == 2.0D, "Heavy 2 armor = 10 points, Medium 0 = 2 points");
-        // phong cách phe: Horde rẻ / 1 chỗ, Human đắt / bền, Nomad nhanh
+        // faction style: Horde cheap / 1 housing, Human expensive / tough, Nomad fast
         h.assertTrue(Balance.of("husk").pop() == 1 && Balance.of("skeleton_archer").pop() == 1, "regular Horde soldier takes 1 housing slot");
         h.assertTrue(Balance.of("husk").gold() < Balance.of("axeman").gold() && Balance.of("axeman").gold() < Balance.of("swordman").gold(), "infantry cost: Horde < Nomad < Human");
         h.assertTrue(Balance.of("swordman").armor() > Balance.of("axeman").armor() && Balance.of("axeman").armor() >= Balance.of("husk").armor(), "infantry armor: Human > Nomad >= Horde");
@@ -64,7 +64,7 @@ public class BalanceGameTests {
         }
     }
 
-    /** Bia tập (Dummy Target) của test khác còn sót quanh đây hút lính Aggressive: dọn đi. */
+    /** Dummies of other tests left around draw Aggressive soldiers: clear them. */
     private static void clearDummies(GameTestHelper h) {
         for (var d : h.getLevel().getEntitiesOfClass(com.aoe2mod.entity.DummyTarget.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(96.0D))) d.discard();
     }
@@ -86,7 +86,7 @@ public class BalanceGameTests {
         return new UUID[]{a, b};
     }
 
-    /** Lính thật mang đúng số trong bảng: máu, tốc độ, sát thương cận chiến (sau khi trừ phần vũ khí), giáp. */
+    /** Real soldiers carry the table numbers: health, speed, melee damage (after subtracting the weapon part), armour. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void balanceStatsOnUnits(GameTestHelper h) {
         flat(h);
@@ -105,7 +105,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** Kỵ binh (Cavalry, giáp Nặng 4) đánh bại cung nỏ (Pillager, giáp Vừa) đứng gần: khắc chế cơ bản. v873: 2 Knight vs 2 Pillager (1 đấu 1 là kèo sát nút: ngựa chết thì kỵ sĩ chết, nên test chập chờn). */
+    /** Cavalry (Heavy armour 4) beats archers (Pillager, Medium) standing near: the basic counter. v873: 2 Knights vs 2 Pillagers (1 v 1 is a coin flip: a dead horse kills the rider, so the test flickered). */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)
     public static void cavalryBeatsPillager(GameTestHelper h) {
         flat(h);
@@ -121,7 +121,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** Bầy Horde: 2 Husk (150 vàng) đấu 1 Swordman (135 vàng) phải là trận sát nút (bên thắng còn ít máu). */
+    /** Horde swarm: 2 Husks (150 gold) vs 1 Swordman (135 gold) must be close (winner left with little health). */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 1200, required = false)
     public static void huskSwarmVsSwordman(GameTestHelper h) {
         flat(h);
@@ -139,13 +139,13 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde (v590): Witch KHÔNG còn hút vàng; Zombie Worker được đào vàng nhưng mang ít hơn dân thường. */
+    /** The Horde (v590): the Witch NO longer drains gold; Zombie Workers can mine gold but carry less than normal villagers. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 300)
     public static void witchNoDrainZombieMinesGold(GameTestHelper h) {
         flat(h);
         var srv = h.getLevel().getServer();
         UUID o = UUID.nameUUIDFromBytes("aoe2-witch-nodrain".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        com.aoe2mod.game.ai.AiPlayers.get(srv).register(o, 6, "horde", 5, 0, 1, "Witch test");     // chủ ảo có kho
+        com.aoe2mod.game.ai.AiPlayers.get(srv).register(o, 6, "horde", 5, 0, 1, "Witch test");     // virtual owner has storage
         for (int x = 11; x <= 12; x++) for (int z = 11; z <= 12; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.GOLD_ORE);
         for (int i = 0; i < 3; i++) {
             AoeUnitEntity w = unit(h, UnitType.WITCH, o, 5, new BlockPos(9 + i, 1, 12));
@@ -167,13 +167,13 @@ public class BalanceGameTests {
         });
     }
 
-    /** v591: Witch kiểu RoN: bình hồi máu cứu đồng minh bị thương nặng, bình độc đọng làm đau kẻ địch đang đánh. */
+    /** v591: RoN style Witch: healing potions save badly hurt allies, lingering harm hurts the enemy being fought. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void witchThrowsPotions(GameTestHelper h) {
         flat(h);
         UUID[] o = enemies(h, "witchpotions");
         AoeUnitEntity witch = unit(h, UnitType.WITCH, o[0], 5, new BlockPos(8, 1, 12));
-        com.aoe2mod.tech.PlayerTechData.addTech(h.getLevel().getServer(), o[0], "healing_potions");      // v804: bình hồi máu phải nghiên cứu (như RoN)
+        com.aoe2mod.tech.PlayerTechData.addTech(h.getLevel().getServer(), o[0], "healing_potions");      // v804: healing potion must be researched (like RoN)
         AoeUnitEntity ally = unit(h, UnitType.SWORDMAN, o[0], 5, new BlockPos(10, 1, 12));
         ally.setHealth(ally.getMaxHealth() * 0.3F);
         float hp0 = ally.getHealth();
@@ -189,7 +189,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** v733: Slime kiểu RoN: cỡ 2 khi ra đời, bị đánh tụt dưới ngưỡng máu cỡ 1 thì nhỏ lại và bắn ra 1 Slime cỡ 1 (không tính chỗ ở); ăn Slime khác thì lớn thêm. */
+    /** v733: RoN style Slime: size 2 at birth, below size 1's health threshold it shrinks and flings a size 1 Slime (no housing); eating another Slime grows it. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
     public static void slimeSplits(GameTestHelper h) {
         flat(h);
@@ -199,7 +199,7 @@ public class BalanceGameTests {
         h.runAfterDelay(3, () -> {
             h.assertTrue(sl.slimeSize() == 2 && Math.abs(sl.getBbWidth() - 1.04F) < 0.01F, "Slime spawns at size 2 (hitbox 1.04): size " + sl.slimeSize() + " width " + sl.getBbWidth());
             int pop0 = com.aoe2mod.pop.PopData.get(h.getLevel().getServer()).count(o);
-            sl.hurt(h.getLevel().damageSources().fellOutOfWorld(), sl.getMaxHealth() - 3.0F);     // bỏ qua giáp
+            sl.hurt(h.getLevel().damageSources().fellOutOfWorld(), sl.getMaxHealth() - 3.0F);     // ignores armour
             h.assertTrue(sl.isAlive() && sl.slimeSize() == 1, "at 3 health it must shrink to size 1: size " + sl.slimeSize());
             var small = h.getLevel().getEntitiesOfClass(AoeUnitEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(12, 1, 12))).inflate(4),
                     u -> u.isAlive() && u.getUnit() == UnitType.SLIME_SMALL && o.equals(u.getOwnerUUID().orElse(null)));
@@ -217,7 +217,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde: Creeper áp sát lính địch thì châm ngòi rồi nổ, làm địch mất máu và tự biến mất; không nổ quân mình. */
+    /** The Horde: a Creeper next to enemy soldiers lights its fuse and explodes, damaging enemies and vanishing; doesn't blow up own troops. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void creeperExplodes(GameTestHelper h) {
         flat(h);
@@ -239,7 +239,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** v676: mũi tên lính / tháp phải đồng bộ xa (camera RTS cách thân người chơi), và Fungus Feed +15 máu cho Hoglin. */
+    /** v676: soldier / tower arrows must sync far (RTS camera far from the player body), and Fungus Feed +15 health for Hoglins. */
     @GameTest(template = "empty")
     public static void arrowsTrackFarAndFungusFeed(GameTestHelper h) {
         h.assertTrue(ModEntities.UNIT_ARROW.get().clientTrackingRange() >= 10 && ModEntities.TOWER_ARROW.get().clientTrackingRange() >= 10, "synced arrow is too close");
@@ -251,14 +251,14 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v680: bãi vàng chứa nhiều (không hết nhanh) và Airship / Gyrodyne leo lên trước khi tới công trình cao. */
+    /** v680: gold deposits hold a lot (don't run out fast) and the Airship / Gyrodyne climb before reaching tall buildings. */
     @GameTest(template = "empty")
     public static void goldDepositBigAndAirClimbs(GameTestHelper h) {
         h.assertTrue(com.aoe2mod.economy.DepositKind.GOLD.max >= 5000, "gold camp must hold >= 5000");
         h.succeed();
     }
 
-    /** v683: công trình mất máu thì mất dần từng khối (như RoN), chưa sập khi còn máu. */
+    /** v683: a damaged building loses blocks gradually (like RoN), not collapsing while it has health. */
     @GameTest(template = "empty")
     public static void buildingCrumblesGradually(GameTestHelper h) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
@@ -278,7 +278,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v684: dân sửa dựng lại các khối đã mất và hồi đầy máu. */
+    /** v684: villagers rebuild lost blocks and refill health. */
     @GameTest(template = "empty")
     public static void buildingRepairRestores(GameTestHelper h) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
@@ -300,7 +300,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v685: nhóm đi chung chậm theo người chậm nhất; dân rảnh tự đi sửa công trình hư. */
+    /** v685: grouped units move at the slowest member's pace; idle villagers repair damaged buildings on their own. */
     @GameTest(template = "empty", timeoutTicks = 400, batch = "v685_pace")
     public static void groupPaceAndAutoRepair(GameTestHelper h) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
@@ -331,7 +331,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** v721: thống kê cuối trận: đếm công trình, lính (quân chiến đấu tính riêng), tài nguyên nộp; reset xóa sạch. */
+    /** v721: end of match stats: count buildings, soldiers (combat separately), resources deposited; reset wipes. */
     @GameTest(template = "empty")
     public static void matchStatsCount(GameTestHelper h) {
         java.util.UUID a = java.util.UUID.randomUUID();
@@ -349,7 +349,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v696: ghi khối gốc rồi khôi phục: khối bị đổi trở lại như cũ, ghi lần đầu mới tính. */
+    /** v696: record original blocks then restore: changed blocks return, first record counts. */
     @GameTest(template = "empty")
     public static void mapRestoreWorks(GameTestHelper h) {
         var lv = h.getLevel();
@@ -360,7 +360,7 @@ public class BalanceGameTests {
         MapRestore.start();
         MapRestore.record(p, air);
         lv.setBlock(p, stone, 3);
-        MapRestore.record(p, stone);                       // lần hai không được ghi đè trạng thái gốc
+        MapRestore.record(p, stone);                       // the second time must not overwrite the original state
         h.assertTrue(MapRestore.recorded() == 1, "only 1 block: " + MapRestore.recorded());
         int n = MapRestore.beginRestore(lv);
         h.assertTrue(n == 1, "queue " + n);
@@ -369,7 +369,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v701: bản lưu MapRestore ghi / đọc lại đủ khối và trạng thái. */
+    /** v701: MapRestore save writes / reads all blocks and states. */
     @GameTest(template = "empty")
     public static void mapRestoreSaves(GameTestHelper h) {
         MapRestore.start();
@@ -386,7 +386,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v688: đọc rtsmap.json của Reign of Nether (Evoker's Rift 6p): tên, 6 điểm xuất phát theo id. */
+    /** v688: reading Reign of Nether's rtsmap.json (Evoker's Rift 6p): name, 6 starting points by id. */
     @GameTest(template = "empty")
     public static void rtsMapParses(GameTestHelper h) {
         var d = com.aoe2mod.game.RtsMapData.parse("{\"name\":\"Evoker's Rift\",\"startPositions\":[{\"id\":1,\"x\":-52,\"y\":-28,\"z\":276},{\"id\":6,\"x\":-264,\"y\":-28,\"z\":64}],\"modes\":{\"1v1\":[[1],[6]]}}");
@@ -396,7 +396,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v689: map RoN không có rtsmap.json (Crossings) lấy điểm xuất phát từ saved-start-pos-data.dat. */
+    /** v689: RoN map without rtsmap.json (Crossings) takes starting points from saved-start-pos-data.dat. */
     @GameTest(template = "empty")
     public static void rtsMapStartDat(GameTestHelper h) {
         net.minecraft.nbt.CompoundTag a = new net.minecraft.nbt.CompoundTag(), b = new net.minecraft.nbt.CompoundTag();
@@ -419,7 +419,7 @@ public class BalanceGameTests {
         return n;
     }
 
-    /** v679: Llama (Human Stable, khạc nhổ) và Camel Rider (Nomad Stable) có chỉ số, công thức huấn luyện, giới hạn phe và đạn đồng bộ xa. */
+    /** v679: Llama (Human Stable, spits) and Camel Rider (Nomad Stable) have stats, training recipes, faction limits and long-range projectiles. */
     @GameTest(template = "empty")
     public static void llamaAndCamelRider(GameTestHelper h) {
         var llama = com.aoe2mod.unit.UnitType.byId("llama");
@@ -436,7 +436,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v672: than, sắt, kim cương, emerald, đá đỏ (cả deepslate) đều cho vàng. */
+    /** v672: coal, iron, diamond, emerald, redstone (deepslate too) all give gold. */
     @GameTest(template = "empty")
     public static void oresGiveGold(GameTestHelper h) {
         net.minecraft.world.level.block.Block[] ores = {
@@ -447,7 +447,7 @@ public class BalanceGameTests {
             var g = com.aoe2mod.economy.GatherRates.forBlock(b.defaultBlockState());
             h.assertTrue(g != null && g.type() == com.aoe2mod.economy.ResourceType.GOLD && g.amount() > 0, "ore gave no gold: " + b);
         }
-        // v675: bấm vào quặng đứng trên đất (cả quặng lạ như than) phải ra việc thợ vàng, và Nether Gold / Quartz / Debris cũng vậy
+        // v675: clicking ore standing on the ground (even odd ones like coal) must produce a gold miner job, Nether Gold / Quartz / Debris too
         net.minecraft.world.level.block.Block[] clickable = { Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.GILDED_BLACKSTONE, Blocks.ANCIENT_DEBRIS };
         for (var b : clickable) {
             BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
@@ -459,7 +459,7 @@ public class BalanceGameTests {
         h.succeed();
     }
 
-    /** v657: nút Detonate: Creeper tự châm ngòi khi chưa có địch ở gần, nổ sau FUSE tick và làm địch gần đó mất máu. */
+    /** v657: Detonate button: the Creeper lights its fuse with no enemy near, explodes after FUSE ticks damaging nearby enemies. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void creeperDetonateOrder(GameTestHelper h) {
         flat(h);
@@ -480,7 +480,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde: Cave Spider cắn thì gây độc. */
+    /** The Horde: Cave Spider bites poison. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 400)
     public static void caveSpiderPoisons(GameTestHelper h) {
         flat(h);
@@ -495,7 +495,7 @@ public class BalanceGameTests {
                 + h.relativePos(sp.blockPosition()).toShortString() + " t=" + (sp.getTarget() == null ? "-" : sp.getTarget().getType().toShortString()) + " cmd " + sp.getCommand() + " stance " + sp.getStance() + " nav " + sp.getNavigation().isDone() + " dmg " + sp.getAttributeValue(Attributes.ATTACK_DAMAGE) + ")"));
     }
 
-    /** Một đòn thật (doHurtTarget) gây đúng sát thương theo bảng: gốc x hệ số loại đòn / giáp x giảm theo điểm giáp. */
+    /** One real hit (doHurtTarget) deals exactly table damage: base x attack type factor / armour x reduction by armour points. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 200)
     public static void meleeHitMatchesTable(GameTestHelper h) {
         flat(h);
@@ -510,7 +510,7 @@ public class BalanceGameTests {
             units.add(new AoeUnitEntity[]{a, b});
             x += 4;
         }
-        h.runAfterDelay(20, () -> {                                      // đợi 1 tick cho modifier vũ khí / giáp gắn vào
+        h.runAfterDelay(20, () -> {                                      // wait 1 tick for weapon / armour modifiers to attach
             StringBuilder bad = new StringBuilder();
             for (AoeUnitEntity[] ab : units) {
                 AoeUnitEntity a = ab[0], b = ab[1];
@@ -527,7 +527,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** v543: hai lính cùng chém một mục tiêu trong cùng một tick đều gây đủ sát thương (không bị khung miễn sát thương của Minecraft nuốt). */
+    /** v543: two soldiers hitting one target in one tick both deal full damage (not swallowed by Minecraft's invulnerability frame). */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
     public static void swarmHitsStack(GameTestHelper h) {
         flat(h);
@@ -548,7 +548,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** The Horde: Corpse Wagon ném đầu zombie vòng cung, trúng thì lính địch mất máu và bị độc. */
+    /** The Horde: Corpse Wagon lobs zombie heads, hits damage enemy soldiers and poison. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 900)
     public static void corpseWagonPoisons(GameTestHelper h) {
         flat(h);
@@ -565,7 +565,7 @@ public class BalanceGameTests {
         });
     }
 
-    /** v545: đánh cận chiến vào Corpse Wagon thì bị gai đâm lại. */
+    /** v545: melee hitting a Corpse Wagon gets stabbed back. */
     @GameTest(template = "empty", batch = "duel", timeoutTicks = 100)
     public static void corpseWagonSpikes(GameTestHelper h) {
         flat(h);

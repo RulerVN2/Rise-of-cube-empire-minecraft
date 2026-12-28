@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Đồng bộ dân số (HUD) và khung hitbox công trình cho người chơi. */
+/** Sync population (HUD) and building hitbox boxes to players. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class PopEvents {
     private static final Map<UUID, int[]> LAST = new HashMap<>();

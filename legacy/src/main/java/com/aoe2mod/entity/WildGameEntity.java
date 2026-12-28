@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * Thú săn hoang dã (lợn rừng, huơu, voi). Một class, ba EntityType.
- * Lợn rừng và voi phản công khi bị đánh; huơu bỏ chạy. Hạ gục bởi người chơi được cộng Food (xem GatherRates).
+ * Wild game (boar, deer, elephant). One class, three EntityTypes.
+ * Boar and elephant retaliate when hit; deer flee. A player's kill gives Food (see GatherRates).
  */
 public class WildGameEntity extends PathfinderMob {
     private GameKind kind;
@@ -29,10 +29,10 @@ public class WildGameEntity extends PathfinderMob {
     public WildGameEntity(EntityType<? extends WildGameEntity> type, Level level) {
         super(type, level);
         this.kind = getKind();
-        this.noCulling = true;   // không bị cắt theo khối nhìn (camera RTS làm đơn vị nhấp nháy lúc mất lúc có)
+        this.noCulling = true;   // not culled by view blocks (the RTS camera made units blink in and out)
     }
 
-    /** registerGoals() chạy trong constructor của Mob (trước khi gán field), nên suy ra từ EntityType. */
+    /** registerGoals() runs in Mob's constructor (before fields are set), so derive from EntityType. */
     public GameKind getKind() {
         if (kind == null) {
             GameKind found = GameKind.BOAR;
@@ -55,7 +55,7 @@ public class WildGameEntity extends PathfinderMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        LeafGuard.check(this);   // v364: thú hoang không đứng trên lá / bí ngô / dưa / bụi dâu
+        LeafGuard.check(this);   // v364: wild game doesn't stand on leaves / pumpkins / melons / berry bushes
     }
 
     @Override
@@ -72,7 +72,7 @@ public class WildGameEntity extends PathfinderMob {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    /** Nơi được phép spawn tự nhiên: nền cỏ/đất và đủ sáng. */
+    /** Natural spawn spots: grass / dirt ground with enough light. */
     public static boolean checkSpawn(EntityType<? extends WildGameEntity> type,
                                      net.minecraft.world.level.LevelAccessor level,
                                      net.minecraft.world.entity.MobSpawnType reason,
@@ -80,7 +80,7 @@ public class WildGameEntity extends PathfinderMob {
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && level.getRawBrightness(pos, 0) > 8;
     }
 
-    // Tạm dùng âm thanh vanilla gần giống (chưa có âm thanh riêng).
+    // Temporarily similar vanilla sounds (no own sounds yet).
     @Override
     protected SoundEvent getAmbientSound() {
         return switch (kind) {
@@ -110,6 +110,6 @@ public class WildGameEntity extends PathfinderMob {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return false;      // RTS: người chơi bị dời theo camera (RtsRecenter) nên thú ở chỗ cũ bị coi là "ở xa" và biến mất; như Animal vanilla, không tự biến mất
+        return false;      // RTS: the player is moved with the camera (RtsRecenter) so game at the old spot counts as "far" and vanishes; like vanilla Animal, never despawn
     }
 }

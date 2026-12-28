@@ -12,8 +12,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Toán chiếu cho chế độ chỉ huy: từ điểm trên màn hình ra tia trong thế giới, và từ vị trí thế giới ra điểm trên màn hình.
- * Hệ camera của Minecraft: +z = nhìn tới, +x = bên TRÁI, +y = lên (xem Camera.getLookVector/getLeftVector).
+ * Projection maths for command mode: from a screen point to a world ray, and from a world position to a screen point.
+ * Minecraft camera system: +z = forward, +x = LEFT, +y = up (see Camera.getLookVector/getLeftVector).
  */
 public final class CommandView {
     private static double lastFov = 70.0D;
@@ -22,7 +22,7 @@ public final class CommandView {
 
     @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, value = Dist.CLIENT)
     public static class Events {
-        /** Ghi lại FOV thật đang dùng để vẽ (đã gồm hiệu ứng chạy nhanh/thuốc). */
+        /** Records the actual FOV used for drawing (including sprint / potion effects). */
         @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
         public static void onFov(ViewportEvent.ComputeFov event) {
             lastFov = event.getFOV();
@@ -31,7 +31,7 @@ public final class CommandView {
 
     public static double observedFov() { return lastFov; }
 
-    /** Camera RTS: dùng đúng FOV mà RtsCamera đòi (không phụ thuộc thứ tự sự kiện); ngoài RTS: FOV vừa ghi nhận. */
+    /** RTS camera: use exactly the FOV RtsCamera asks for (independent of event order); outside RTS: the recorded FOV. */
     private static double tanHalf() { return Math.tan(Math.toRadians(RtsCamera.active ? RtsCamera.fov() : lastFov) / 2.0D); }
 
     private static double aspect() {
@@ -39,12 +39,12 @@ public final class CommandView {
         return (double) w.getWidth() / Math.max(1, w.getHeight());
     }
 
-    /** Vị trí camera thật (chiếu phối cảnh: mọi tia xuất phát từ đây). */
+    /** Real camera position (perspective projection: every ray starts here). */
     public static Vec3 origin() { return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(); }
 
     /**
-     * Điểm xuất phát của tia qua (mx, my). Phối cảnh: vị trí camera. Trực giao (mixin đang chạy): các tia song song nên điểm xuất phát
-     * lệch theo con trỏ trên mặt phẳng màn hình.
+     * Start of the ray through (mx, my). Perspective: camera position. Orthographic (mixin active): rays are parallel so the start
+     * shifts with the cursor on the screen plane.
      */
     public static Vec3 origin(double mx, double my) {
         Vec3 cam = origin();
@@ -57,26 +57,26 @@ public final class CommandView {
         return cam.add(d.x, d.y, d.z);
     }
 
-    /** Điểm xuất phát của tia tới điểm thế giới `target` (kiểm tra che khuất): trực giao thì lùi dọc hướng nhìn. */
+    /** Start of the ray to world point `target` (occlusion check): orthographic backs off along the view direction. */
     public static Vec3 originFor(Vec3 target) {
         if (!RtsCamera.orthoWorking()) return origin();
         Vec3 f = ray(0.0D, 0.0D);
         return target.subtract(f.scale(RtsCamera.orthoDist()));
     }
 
-    /** Hướng tia (đã chuẩn hóa) đi qua điểm (mx, my) tính theo toạ độ GUI. */
+    /** Normalised ray direction through (mx, my) in GUI coordinates. */
     public static Vec3 ray(double mx, double my) {
         var w = Minecraft.getInstance().getWindow();
         double nx = mx / w.getGuiScaledWidth() * 2.0D - 1.0D;
         double ny = 1.0D - my / w.getGuiScaledHeight() * 2.0D;
         Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vector3f d = RtsCamera.orthoWorking() ? new Vector3f(0.0F, 0.0F, 1.0F)                         // trực giao: mọi tia cùng hướng nhìn
+        Vector3f d = RtsCamera.orthoWorking() ? new Vector3f(0.0F, 0.0F, 1.0F)                         // orthographic: all rays share the view direction
                 : new Vector3f((float) (-nx * tanHalf() * aspect()), (float) (ny * tanHalf()), 1.0F);
         new Quaternionf(cam.rotation()).transform(d);
         return new Vec3(d.x, d.y, d.z).normalize();
     }
 
-    /** Chiếu điểm thế giới ra toạ độ GUI {x, y}; null nếu nằm sau lưng camera. */
+    /** Project a world point to GUI coordinates {x, y}; null if behind the camera. */
     public static double[] project(Vec3 p) {
         Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 o = cam.getPosition();

@@ -19,9 +19,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * AI kinh tế đơn giản cho các ô kịch bản không có người ngồi (mỗi giây một lần):
- * cheat tài nguyên (nếu bật), cử dân làng tới xây công trường theo số thợ cài sẵn, rồi chia dân rảnh đi làm theo bảng tỉ lệ nghề.
- * Quân do trigger lập (TaskForce) không do class này lo.
+ * Simple economy AI for unseated scenario slots (once a second):
+ * resource cheat (if on), send villagers to build sites by the preset worker count, then split idle villagers into jobs by the job ratio table.
+ * Trigger-raised troops (TaskForce) aren't handled by this class.
  */
 public final class AiDirector {
     private AiDirector() {}
@@ -32,7 +32,7 @@ public final class AiDirector {
         ServerLevel ow = server.overworld();
         MatchData md = MatchData.get(server);
         for (int slot = 1; slot <= ScenarioData.SLOTS; slot++) {
-            if (!sc.activeSlot(slot) || md.slots[slot - 1].player != null) continue;       // chỉ ô không có người ngồi
+            if (!sc.activeSlot(slot) || md.slots[slot - 1].player != null) continue;       // unseated slots only
             ScenarioData.AiCfg cfg = sc.ai[slot - 1];
             if (!cfg.enabled) continue;
             UUID owner = ScenarioData.syntheticOwner(slot);
@@ -52,7 +52,7 @@ public final class AiDirector {
     private static void cheat(MinecraftServer server, ScenarioState st, ScenarioData.AiCfg cfg, int slot, UUID owner) {
         boolean on = st.cheat[slot - 1] == 0 ? cfg.cheat : st.cheat[slot - 1] == 1;
         if (!on) return;
-        int rate = st.cheatRate[slot - 1] > 0 ? st.cheatRate[slot - 1] : cfg.cheatRate;      // mỗi loại, mỗi phút
+        int rate = st.cheatRate[slot - 1] > 0 ? st.cheatRate[slot - 1] : cfg.cheatRate;      // each type, each minute
         st.cheatCarry[slot - 1] += rate / 60.0D;
         int whole = (int) st.cheatCarry[slot - 1];
         if (whole <= 0) return;
@@ -60,7 +60,7 @@ public final class AiDirector {
         for (ResourceType t : ORDER) Economy.add(server, owner, t, whole);
     }
 
-    /** Mỗi công trường chưa xong của AI cần đủ `need` dân đang đi xây; thiếu thì lấy dân gần nhất (chưa đi xây chỗ khác). */
+    /** Each unfinished AI site needs `need` villagers going to build; if short, take the nearest (not building elsewhere). */
     private static void assignBuilders(ServerLevel ow, List<VillagerUnit> vs, UUID owner, int need) {
         for (ConstructionSiteBlockEntity site : AreaRegistry.activeSites(ow)) {
             if (!owner.equals(site.getOwner())) continue;
@@ -89,7 +89,7 @@ public final class AiDirector {
         return switch (t) { case WOOD -> Profession.LUMBERJACK; case GOLD -> Profession.GOLD_MINER; case STONE -> Profession.STONE_MINER; default -> Profession.FARMER; };
     }
 
-    /** Chia dân (không đang xây) theo tỉ trọng nghề; mỗi giây giao tối đa 2 dân rảnh việc để khỏi quét map quá nhiều. */
+    /** Split villagers (not building) by job weight; at most 2 idle ones per second to avoid scanning the map too much. */
     private static void assignJobs(ServerLevel ow, List<VillagerUnit> vs, UUID owner, int[] jobs) {
         int sum = 0;
         for (int j : jobs) sum += j;
@@ -110,14 +110,14 @@ public final class AiDirector {
             if (given >= 2) break;
             ResourceType pick = null;
             double bestGap = -1.0D;
-            for (int i = 0; i < 4; i++) {                                           // loại đang thiếu nhiều nhất so với tỉ lệ
+            for (int i = 0; i < 4; i++) {                                           // the type most short versus the ratio
                 double want = total * (double) jobs[i] / sum;
                 double gap = want - have.getOrDefault(ORDER[i], 0);
                 if (jobs[i] > 0 && gap > bestGap) { bestGap = gap; pick = ORDER[i]; }
             }
             if (pick == null) return;
             BlockPos home = dropNear(ow, owner, v.blockPosition(), pick);
-            if (home == null) continue;                                              // chưa có chỗ nộp: chưa giao việc
+            if (home == null) continue;                                              // no drop-off yet: don't assign
             BlockPos site = AutoWork.nearestDeposit(ow, home, pick);
             if (site == null) continue;
             v.setProfession(profFor(pick));
@@ -127,7 +127,7 @@ public final class AiDirector {
         }
     }
 
-    /** Công trình của AI gần dân nhất nhận loại tài nguyên này (Town Center, Lumber/Mining Camp, Mill). */
+    /** The AI's building nearest the villager that accepts this resource (Town Center, Lumber/Mining Camp, Mill). */
     private static BlockPos dropNear(ServerLevel ow, UUID owner, BlockPos from, ResourceType t) {
         return AreaRegistry.nearestDrop(ow, from, owner, t, 160.0D);
     }

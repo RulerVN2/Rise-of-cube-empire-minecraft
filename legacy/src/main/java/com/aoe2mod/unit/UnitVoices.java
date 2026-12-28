@@ -4,9 +4,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * v587: giọng của lính = giọng mob vanilla tương ứng (như Reign of Nether, nơi lính chính là mob vanilla).
+ * v587: soldier voice = the matching vanilla mob voice (like Reign of Nether, where soldiers are vanilla mobs).
  * Human: Villager / Iron Golem; Nomad: Pillager / Vindicator / Evoker / Ravager; Horde: Skeleton / Husk / Zombie / Witch / Slime / Spider / Creeper.
- * Máy công thành giữ tiếng gỗ (xử lý ở AoeUnitEntity).
+ * Siege engines keep wood sounds (handled in AoeUnitEntity).
  */
 public final class UnitVoices {
     private UnitVoices() {}
@@ -21,7 +21,7 @@ public final class UnitVoices {
     private static final Voice EVOKER = new Voice(SoundEvents.EVOKER_AMBIENT, SoundEvents.EVOKER_HURT, SoundEvents.EVOKER_DEATH);
     private static final Voice ZOMBIE_VILLAGER = new Voice(SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundEvents.ZOMBIE_VILLAGER_HURT, SoundEvents.ZOMBIE_VILLAGER_DEATH);
 
-    /** v631: tiếng xác nhận khi chọn / ra lệnh = giọng của chính đơn vị theo phe (trước đây luôn là Pillager / Villager cho mọi phe). */
+    /** v631: select / order acknowledgement = the unit's own voice per faction (before always Pillager / Villager for every faction). */
     public static SoundEvent ack(net.minecraft.world.entity.Entity e) {
         if (e instanceof com.aoe2mod.entity.AoeUnitEntity u) {
             if (u.getUnit().isSiege() || u.isShip()) return SoundEvents.WOOD_HIT;
@@ -35,12 +35,12 @@ public final class UnitVoices {
         return SoundEvents.VILLAGER_YES;
     }
 
-    /** Giọng theo id lính, không biết phe (dùng cho lính chưa rõ phe / spawn cheat). */
+    /** Voice by soldier id, faction unknown (for soldiers of unknown faction / cheat spawns). */
     public static Voice of(String id) { return of(id, ""); }
 
     /**
-     * v604: giọng theo phe. Human: toàn bộ Villager (trừ Wolf = tiếng Wolf). Nomad: toàn bộ họ Illager (cung / nỏ = Pillager, cận chiến = Vindicator,
-     * thầy phép / hỗ trợ = Evoker, Slave = Pillager). Horde: đúng tiếng mob gốc của từng con (Zombie Worker = Zombie Villager).
+     * v604: voice per faction. Human: all Villager (except Wolf = Wolf). Nomad: the Illager family (bows / crossbows = Pillager, melee = Vindicator,
+     * casters / support = Evoker, Slave = Pillager). Horde: each mob's own sounds (Zombie Worker = Zombie Villager).
      */
     public static Voice of(String id, String civ) {
         if ("llama".equals(id)) return new Voice(SoundEvents.LLAMA_AMBIENT, SoundEvents.LLAMA_HURT, SoundEvents.LLAMA_DEATH);          // v679
@@ -71,10 +71,10 @@ public final class UnitVoices {
     }
 
     private static Voice nomad(String id) {
-        if ("villager".equals(id)) return PILLAGER;                                  // Slave mặc skin Pillager
+        if ("villager".equals(id)) return PILLAGER;                                  // Slave wears the Pillager skin
         UnitType u = UnitType.byId(id);
         if (u != null) {
-            if (u.tags.contains("monk")) return EVOKER;                               // Evoker / hỗ trợ
+            if (u.tags.contains("monk")) return EVOKER;                               // Evoker / support
             if (u.tags.contains("foot_archer") || u.tags.contains("cavalry_archer") || u.tags.contains("cannoneer")) return PILLAGER;
         }
         return switch (id) {
@@ -85,13 +85,13 @@ public final class UnitVoices {
             case "windcaller" -> new Voice(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH);
             case "pillager", "mounted_crossbowman", "airship" -> PILLAGER;
             case "battering_ram", "capped_ram", "ravager" -> new Voice(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH);
-            default -> VINDICATOR;                                                    // Raider, Axeman, kỵ binh, bộ binh còn lại
+            default -> VINDICATOR;                                                    // Raider, Axeman, cavalry, other infantry
         };
     }
 
     private static Voice horde(String id) {
         if ("villager".equals(id)) return ZOMBIE_VILLAGER;                            // Zombie Worker = Zombie Villager
-        return legacy(id);                                                            // các mob Horde đã đúng tiếng mob gốc
+        return legacy(id);                                                            // Horde mobs already use their own sounds
     }
 
     private static Voice legacy(String id) {

@@ -18,9 +18,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 /**
- * Ván chơi multiplayer (MatchControl): đếm ngược, thoát lâu thì đầu hàng, dọn đồ ván cũ, và các lệnh:
- * /aoe2 lobby (mở phòng chờ), /aoe2 start [force] (chủ phòng), /aoe2 slot &lt;người chơi&gt; &lt;ô&gt; (chủ phòng, vào giữa ván),
- * /aoe2 newgame (chủ phòng).
+ * Multiplayer match (MatchControl): countdown, long disconnect surrenders, clearing old match things, and commands:
+ * /aoe2 lobby (open the lobby), /aoe2 start [force] (host), /aoe2 slot &lt;player&gt; &lt;slot&gt; (host, join mid-match),
+ * /aoe2 newgame (host).
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class MatchEvents {
@@ -31,7 +31,7 @@ public class MatchEvents {
         if (server != null) MatchControl.tick(server);
     }
 
-    /** v902 (RoN PlayerServerEvents.onServerStarted): tắt kiểm tra di chuyển khi bay bằng elytra, như RoN, để chơi nhiều người không bị kéo ngược. */
+    /** v902 (RoN PlayerServerEvents.onServerStarted): turn off elytra movement checks like RoN, so multiplayer doesn't rubber-band. */
     @SubscribeEvent
     public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
         event.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK).set(true, event.getServer());
@@ -42,7 +42,7 @@ public class MatchEvents {
         if (event.getEntity() instanceof ServerPlayer sp) MatchControl.onLogout(sp);
     }
 
-    /** Lính / dân / xe buôn: ghi thế hệ ván, hoặc dọn nếu thuộc ván trước /aoe2 newgame. */
+    /** Soldiers / villagers / trade carts: record the match generation, or clear if from the match before /aoe2 newgame. */
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
@@ -64,7 +64,7 @@ public class MatchEvents {
                 .then(Commands.literal("difficulty").then(Commands.argument("level", IntegerArgumentType.integer(0, 2))
                         .executes(c -> difficulty(c.getSource(), IntegerArgumentType.getInteger(c, "level")))))
                 .then(Commands.literal("objectives").executes(c -> objectives(c.getSource())))
-                .then(Commands.literal("win").requires(c -> c.hasPermission(2)).executes(c -> {      // v698: cheat để thử màn thắng / Chơi lại
+                .then(Commands.literal("win").requires(c -> c.hasPermission(2)).executes(c -> {      // v698: cheat to test the victory screen / Play again
                     int n = com.aoe2mod.game.DefeatData.cheatWin(c.getSource().getPlayerOrException());
                     if (n == 0) c.getSource().sendFailure(Component.literal("No opponents are playing."));
                     return n;
@@ -72,7 +72,7 @@ public class MatchEvents {
                 .then(Commands.literal("newgame").executes(c -> newGame(c.getSource()))));
     }
 
-    /** /aoe2 difficulty <0 Dễ | 1 Thường | 2 Khó>: chọn độ khó cho trigger của kịch bản (đặt trước Start). */
+    /** /aoe2 difficulty <0 Easy | 1 Normal | 2 Hard>: choose the difficulty for scenario triggers (set before Start). */
     private static int difficulty(CommandSourceStack src, int level) {
         if (!hostOrOp(src)) { src.sendFailure(Component.translatable("message.aoe2.lobby.host_only")); return 0; }
         com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
@@ -81,7 +81,7 @@ public class MatchEvents {
         return 1;
     }
 
-    /** /aoe2 objectives: liệt kê mục tiêu của kịch bản. */
+    /** /aoe2 objectives: list the scenario objectives. */
     private static int objectives(CommandSourceStack src) {
         com.aoe2mod.game.ScenarioState st = com.aoe2mod.game.ScenarioState.get(src.getServer());
         if (st.objectives.isEmpty()) { src.sendSuccess(() -> Component.literal("No objectives yet."), false); return 1; }

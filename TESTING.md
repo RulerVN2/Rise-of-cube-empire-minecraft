@@ -5363,3 +5363,10 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 
 - Translated: DESIGN_IDEAS.md, HANDOFF.md, DANH_GIA_PACK.md, BUILD.txt, the civ notes (Pirates, Lionforge), the navy notes, the Castle and ChatGPT prompt files, the old weapons mod README (and the script that writes it), two workflow labels and two code comments.
 - Text only; no game behaviour changed. TESTING.md's older entries are translated too.
+
+## ron-core: code comments translated to English
+
+- Translated the Vietnamese comments and Python docstrings in `legacy/` and `tools/`, and the comment lines inside the Java templates that the `tools/` generators write.
+- Checked by script: outside comments and docstrings the Java, Gradle and Python files are unchanged, line counts are the same, and every changed Python file parses. Not checked: `legacy/` is not compiled and the generators were not run.
+- Still Vietnamese: other text in string literals (messages, names for `vi_vn.json`), the artists' `.txt` notes, CSV and JSON data, and one CSV column name quoted in `tools/import_armor_batch.py`.
+- `python3 tools/sync_weapons_mod.py --check` still fails with `FileNotFoundError`, as before: it looks for the old mod's sources under `src/`.

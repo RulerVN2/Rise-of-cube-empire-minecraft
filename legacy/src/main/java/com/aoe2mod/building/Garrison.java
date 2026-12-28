@@ -27,26 +27,26 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Đồn trú (garrison), theo bảng của AoE2:
+ * Garrison, per the AoE2 table:
  * <ul>
- *   <li>Town Center 15 (dân làng, bộ binh, cung thủ bộ, Monk), Castle 20 (thêm kỵ binh / kỵ cung), Watch / Guard Tower / Keep 5 (như Town Center).</li>
- *   <li>Nhà quân sự (Barracks, Archery Range, Stable, Siege Workshop) 10: chỉ lính vừa huấn luyện ở chính nhà đó, khi điểm tập hợp đặt lên chính công trình.</li>
- *   <li>Xe ram (Battering 4, Capped 5, Siege 6; Fork Cart 4, Heavy 5): bộ binh / dân làng / cung thủ bộ; mỗi bộ binh hoặc dân làng +10% tốc độ và +10 sát thương vào công trình.</li>
- *   <li>Tên phụ: số tên thêm = floor(tổng DPS tầm xa bên trong / sát thương một mũi của công trình); dân làng tính 2,5 DPS. Town Center tối đa 10 mũi, Castle 20, tháp thêm tối đa 4.</li>
- *   <li>Hồi máu: tháp 0,1 máu/giây, Castle 0,2 (quy đổi theo thang máu của mod), nhân 6 với Herbal Medicine; Town Center không hồi.</li>
+ *   <li>Town Center 15 (villagers, infantry, foot archers, Monks), Castle 20 (plus cavalry / cavalry archers), Watch / Guard Tower / Keep 5 (like the Town Center).</li>
+ *   <li>Military buildings (Barracks, Archery Range, Stable, Siege Workshop) 10: only soldiers just trained in that building, when the rally point is on the building itself.</li>
+ *   <li>Rams (Battering 4, Capped 5, Siege 6; Fork Cart 4, Heavy 5): infantry / villagers / foot archers; each infantryman or villager +10% speed and +10 damage to buildings.</li>
+ *   <li>Extra arrows: count = floor(total ranged DPS inside / damage of one building arrow); villagers count 2.5 DPS. Town Center at most 10 arrows, Castle 20, towers at most 4 extra.</li>
+ *   <li>Healing: towers 0.1 health/s, Castle 0.2 (converted to the mod's health scale), x6 with Herbal Medicine; Town Center doesn't heal.</li>
  * </ul>
- * Chưa có trong mod: Monastery (chưa có Relic), House của Khmer, Folwark, Harbor, tàu chở quân, Siege Tower.
+ * Not in the mod yet: Monastery (no Relics), the Khmer House, Folwark, Harbor, transport ships, Siege Tower.
  */
 public final class Garrison {
     private Garrison() {}
 
     public static final UUID RAM_BOOST = UUID.fromString("a2e2c1f4-6b0d-4a79-9d5e-3c1b7f2e8a41");
     public static final double VILLAGER_DPS = 2.5D;
-    /** Máu AoE2 -> máu của mod (lính mod ~ 0,55 máu AoE2). */
+    /** AoE2 health -> mod health (mod soldiers ~ 0.55 of AoE2 health). */
     private static final double HP_SCALE = 0.55D;
     public static final String MAX_KEY = "aoe2_max";
 
-    // ------------------------------------------------------------------ luật
+    // ------------------------------------------------------------------ rule
     public static int capacity(AreaKind k) {
         return switch (k) {
             case TOWN_CENTER -> 15;
@@ -56,33 +56,33 @@ public final class Garrison {
         };
     }
 
-    /** v939: Bone Pit (Blacksmith của The Horde) là lô cốt: chứa đúng 1 Skeleton Archer, bắn 1 mũi tên mỗi lượt, không hồi máu. Khi công trình sập, lính ra ngoài nguyên vẹn (releaseAll chạy trước khi sập). */
+    /** v939: Bone Pit (The Horde's Blacksmith) is a bunker: holds exactly 1 Skeleton Archer, shoots 1 arrow per volley, no healing. When the building collapses the soldier comes out unharmed (releaseAll runs before collapse). */
     public static boolean bonePit(@Nullable net.minecraft.world.level.block.entity.BlockEntity e) {
         return e instanceof OwnedBlockEntity be && be.getKind() == AreaKind.BLACKSMITH && "horde".equals(be.getBuildingVariant());
     }
 
-    /** Sức chứa của công trình cụ thể (tính cả Bone Pit). */
+    /** Capacity of a specific building (Bone Pit included). */
     public static int capacityOf(OwnedBlockEntity be) { return bonePit(be) ? 1 : capacity(be.getKind()); }
 
-    /** Người chơi ra lệnh cho lính vào công trình cụ thể được không (tính cả Bone Pit). */
+    /** Whether the player may order soldiers into a specific building (Bone Pit included). */
     public static boolean enterable(OwnedBlockEntity be) { return bonePit(be) || playerEnterable(be.getKind()); }
 
-    /** `e` vào được công trình cụ thể `be` không (Bone Pit chỉ nhận Skeleton Archer; chưa xét sức chứa). */
+    /** Whether `e` may enter the specific building `be` (Bone Pit takes only Skeleton Archers; capacity not checked). */
     public static boolean canEnterBe(OwnedBlockEntity be, Entity e) {
         if (bonePit(be)) return e instanceof AoeUnitEntity u && u.getUnit().id.equals("skeleton_archer");
         return canEnter(be.getKind(), e);
     }
 
-    /** Công trình mà người chơi ra lệnh cho lính vào được (nhà quân sự chỉ nhận lính mới huấn luyện). */
+    /** Buildings the player may order soldiers into (military buildings only take newly trained soldiers). */
     public static boolean playerEnterable(AreaKind k) {
         return k == AreaKind.TOWN_CENTER || k == AreaKind.WATCH_TOWER || k == AreaKind.GUARD_TOWER || k == AreaKind.KEEP || k == AreaKind.DARK_TOWER;
     }
 
-    /** Đơn vị `e` được vào công trình loại `k` không (chưa xét sức chứa). */
+    /** Whether unit `e` may enter building type `k` (capacity not checked). */
     public static boolean canEnter(AreaKind k, Entity e) {
         if (!playerEnterable(k)) return false;
         if (e instanceof VillagerUnit) return true;
-        if (k == AreaKind.TOWN_CENTER) return false;                          // v740: Town Center chỉ chứa dân làng; quân sự không vào
+        if (k == AreaKind.TOWN_CENTER) return false;                          // v740: Town Center holds villagers only; military don't enter
         if (e instanceof AoeUnitEntity u) {
             UnitType t = u.getUnit();
             if (t.isSiege() || t.tags.contains("siege_wagon")) return false;
@@ -101,7 +101,7 @@ public final class Garrison {
         };
     }
 
-    /** Lên xe ram được: dân làng, bộ binh, cung thủ bộ (cả skirmisher, cannoneer). */
+    /** May board a ram: villagers, infantry, foot archers (skirmishers, cannoneers too). */
     public static boolean canRide(Entity e) {
         if (e instanceof VillagerUnit) return true;
         if (e instanceof AoeUnitEntity u) {
@@ -112,7 +112,7 @@ public final class Garrison {
         return false;
     }
 
-    /** Lên Transport Ship được: dân làng và mọi lính (kể cả kỵ binh, Monk), trừ máy công thành và tàu. */
+    /** May board a Transport Ship: villagers and every soldier (cavalry, Monks too), except siege engines and ships. */
     public static boolean canRideShip(Entity e) {
         if (e instanceof VillagerUnit) return true;
         if (e instanceof AoeUnitEntity u) {
@@ -122,12 +122,12 @@ public final class Garrison {
         return false;
     }
 
-    /** `t` lên được phương tiện `ram` không (xe ram: canRide; Transport Ship: canRideShip). */
+    /** Whether `t` may board vehicle `ram` (rams: canRide; Transport Ship: canRideShip). */
     public static boolean canRideOn(AoeUnitEntity ram, Entity t) {
         return ram.isShip() ? canRideShip(t) : canRide(t);
     }
 
-    /** Người trong xe ram làm xe nhanh và mạnh hơn: dân làng và bộ binh (cung thủ bộ chỉ được che chắn). */
+    /** Riders make a ram faster and stronger: villagers and infantry (foot archers are only sheltered). */
     public static boolean boostsRam(CompoundTag t) {
         String id = idOf(t);
         if (id.equals("villager")) return true;
@@ -139,7 +139,7 @@ public final class Garrison {
         }
     }
 
-    // ------------------------------------------------------------------ vào / ra
+    // ------------------------------------------------------------------ enter / leave
     private static String idOf(CompoundTag t) {
         ResourceLocation rl = ResourceLocation.tryParse(t.getString("id"));
         return rl == null ? "" : rl.getPath();
@@ -155,7 +155,7 @@ public final class Garrison {
         return t;
     }
 
-    /** Gỡ lính khỏi thế giới nhưng vẫn tính vào dân số (đang ở trong công trình / xe ram). */
+    /** Remove the soldier from the world but still count them in population (inside a building / ram). */
     private static void removeFromWorld(ServerLevel level, Mob m, UUID owner) {
         UUID id = m.getUUID();
         Entity v = m.getVehicle();
@@ -164,7 +164,7 @@ public final class Garrison {
             if (v.getPersistentData().getBoolean(AoeUnitEntity.MOUNT_TAG)) v.discard();
         }
         m.discard();
-        PopData.track(level.getServer(), owner, id);          // discard() trả chỗ ở; đồn trú thì vẫn chiếm chỗ
+        PopData.track(level.getServer(), owner, id);          // discard() frees housing; garrisoned units still occupy it
     }
 
     @Nullable
@@ -182,7 +182,7 @@ public final class Garrison {
             u.setSiegeTarget(null);
             u.setCommand(UnitCommand.IDLE);
             u.orderGarrison(null, -1, 0);
-            u.resetMount();                                     // kỵ binh ra khỏi nhà thì có ngựa trở lại
+            u.resetMount();                                     // cavalry get their horse back when leaving
         } else if (m instanceof VillagerUnit v) {
             v.setWorkSite(null);
             v.setBuildSite(null);
@@ -193,7 +193,7 @@ public final class Garrison {
         return m;
     }
 
-    /** Cho `m` vào công trình `be`. Trả về false nếu hết chỗ / không hợp lệ. */
+    /** Put `m` into building `be`. Returns false if full / not valid. */
     public static boolean enter(ServerLevel level, OwnedBlockEntity be, Mob m) {
         AreaKind k = be.getKind();
         UUID owner = be.getOwner();
@@ -207,7 +207,7 @@ public final class Garrison {
         return true;
     }
 
-    /** Thả toàn bộ lính ra ngoài công trình. Trả về số lính đã ra. */
+    /** Release all soldiers out of the building. Returns the number released. */
     public static int releaseAll(ServerLevel level, OwnedBlockEntity be) {
         if (be.garrison.isEmpty()) return 0;
         int n = 0;
@@ -221,7 +221,7 @@ public final class Garrison {
         return n;
     }
 
-    /** v685 (Back to Work): chỉ thả dân làng ra, lính ở lại; dân trở lại nghề cũ vì dữ liệu nghề được lưu cùng. */
+    /** v685 (Back to Work): release villagers only, soldiers stay; villagers resume their old job since job data is saved with them. */
     public static int releaseVillagers(ServerLevel level, OwnedBlockEntity be) {
         int n = 0;
         for (CompoundTag t : new ArrayList<>(be.garrison.list())) {
@@ -233,7 +233,7 @@ public final class Garrison {
         return n;
     }
 
-    /** Cho `m` lên xe ram `ram`. */
+    /** Put `m` on the ram `ram`. */
     public static boolean board(ServerLevel level, AoeUnitEntity ram, Mob m) {
         int cap = ramCapacity(ram.getUnit().id);
         UUID owner = DiplomacyData.ownerOf(ram);
@@ -245,7 +245,7 @@ public final class Garrison {
         return true;
     }
 
-    /** Bãi đổ bộ: chỗ đứng được (đất đặc, hai ô trên đầu trống, không nước) gần `from` nhất trong 16 block, quét vòng lớn dần từ góc `start`. */
+    /** Landing spot: a standable place (solid ground, two clear cells above, no water) nearest `from` within 16 blocks, scanning widening rings from angle `start`. */
     @Nullable
     private static Vec3 shore(ServerLevel level, Vec3 from, double start) {
         BlockPos c = BlockPos.containing(from);
@@ -267,7 +267,7 @@ public final class Garrison {
         return null;
     }
 
-    /** Tàu bị đánh chìm: người trên tàu chết theo (trả chỗ ở dân số). */
+    /** Ship sunk: the passengers die with it (population housing freed). */
     public static void sinkRiders(ServerLevel level, AoeUnitEntity ship) {
         UUID owner = DiplomacyData.ownerOf(ship);
         for (CompoundTag t : ship.riders.list()) {
@@ -276,7 +276,7 @@ public final class Garrison {
         ship.riders.list().clear();
     }
 
-    /** Thả người trong xe ram ra quanh xe; Transport Ship: đổ bộ lên bờ gần nhất (không có bờ trong 16 block thì giữ nguyên). */
+    /** Release riders around the ram; Transport Ship: land on the nearest shore (no shore within 16 blocks: stay aboard). */
     public static int releaseRiders(ServerLevel level, AoeUnitEntity ram) {
         if (ram.riders.isEmpty()) return 0;
         int n = 0, total = ram.riders.size(), i = 0;
@@ -295,10 +295,10 @@ public final class Garrison {
         return n;
     }
 
-    // ------------------------------------------------------------------ hiệu ứng
-    /** Gọi mỗi giây: hồi máu cho lính trong tháp / Castle. */
+    // ------------------------------------------------------------------ effects
+    /** Called every second: heals soldiers in towers / Castle. */
     public static void tick(ServerLevel level, OwnedBlockEntity be) {
-        if (GarrisonDisplay.towerLike(be.getKind()) && be.garrisonDisplay.size() != GarrisonDisplay.wanted(be)) GarrisonDisplay.sync(level, be);     // v712: nạp lại thế giới: dựng lại lính hiển thị
+        if (GarrisonDisplay.towerLike(be.getKind()) && be.garrisonDisplay.size() != GarrisonDisplay.wanted(be)) GarrisonDisplay.sync(level, be);     // v712: world reload: rebuild the display soldiers
         double rate = switch (be.getKind()) {
             case WATCH_TOWER, GUARD_TOWER, KEEP, DARK_TOWER -> 0.1D;
             default -> 0.0D;
@@ -314,7 +314,7 @@ public final class Garrison {
         if (level.getGameTime() % 200L == 0L) be.setChanged();
     }
 
-    /** DPS tầm xa (thang AoE2) của một lính trong kho: dân làng 2,5; lính bắn = (sát thương x tốc đạn / 0,75) / giây nạp. */
+    /** Ranged DPS (AoE2 scale) of a stored soldier: villager 2.5; shooter = (damage x projectile speed / 0.75) / reload seconds. */
     private static double dpsOf(CompoundTag t) {
         String id = idOf(t);
         if (id.equals("villager")) return VILLAGER_DPS;
@@ -327,13 +327,13 @@ public final class Garrison {
         }
     }
 
-    /** Số mũi tên phụ nhờ lính bên trong: floor(tổng DPS / sát thương một mũi của công trình). */
+    /** Extra arrows from soldiers inside: floor(total DPS / damage of one building arrow). */
     public static int extraArrows(OwnedBlockEntity be, double shotDamage) { return extraArrows(be, shotDamage, true); }
 
-    /** v634: withVillagers = false (tháp): dân làng bên trong không tính, chỉ lính tầm xa mới bắn. */
+    /** v634: withVillagers = false (tower): villagers inside don't count, only ranged soldiers shoot. */
     public static int extraArrows(OwnedBlockEntity be, double shotDamage, boolean withVillagers) {
         if (be.garrison.isEmpty() || shotDamage <= 0.0D) return 0;
-        if (!withVillagers) {                                    // tháp (kiểu RoN): mỗi lính tầm xa bên trong bắn một mũi tên, dân làng không tính
+        if (!withVillagers) {                                    // tower (RoN style): each ranged soldier inside fires one arrow, villagers don't count
             int n = 0;
             for (CompoundTag t : be.garrison.list()) if (!idOf(t).equals("villager") && dpsOf(t) > 0.0D) n++;
             return n;
@@ -343,11 +343,11 @@ public final class Garrison {
         return (int) Math.floor(dps / shotDamage);
     }
 
-    /** Số tên tối đa mỗi lượt bắn: Town Center 10, Castle 20, tháp = tên gốc + 4. */
+    /** Most arrows per volley: Town Center 10, Castle 20, tower = base arrows + 4. */
     public static int arrowCap(AreaKind k, int base) {
         return switch (k) {
             case TOWN_CENTER -> 10;
-            case WATCH_TOWER, DARK_TOWER -> 5;                  // v634: tối đa 5 lính tầm xa = 5 mũi tên
+            case WATCH_TOWER, DARK_TOWER -> 5;                  // v634: at most 5 ranged soldiers = 5 arrows
             default -> base + 4;
         };
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Đổi 4 model giáp Villager (Swordman, Musketeer, Knight, Field Medic) từ .bbmodel (Blockbench, UV từng mặt) sang mã Java của RoceOath.
-Dùng: python3 tools/gen_roce_oath_models.py <thư mục chứa *.bbmodel> [--write]
-Mặc định chỉ in; --write thay 4 hàm static trong RoceOath.java và ghi lại texture (Knight.png → oath_knight*.png, kèm 3 màu đội)."""
+"""Convert the 4 Villager armour models (Swordman, Musketeer, Knight, Field Medic) from .bbmodel (Blockbench, per face UV) into RoceOath Java code.
+Use: python3 tools/gen_roce_oath_models.py <folder with *.bbmodel> [--write]
+Prints only by default; --write replaces the 4 static functions in RoceOath.java and rewrites textures (Knight.png → oath_knight*.png, with 3 team colours)."""
 import json, sys, os, re, base64, io
 from PIL import Image
 
@@ -27,7 +27,7 @@ def model_java(name, meth, d):
             if not isinstance(c, str): raise SystemExit('nhóm lồng trong ' + g['name'])
             e = byid[c]
             if e.get('type', 'cube') != 'cube': continue
-            if {fc.get('texture') for fc in e['faces'].values()} - {0, None}: continue  # mặt Villager tham chiếu (texture 1), không phải giáp
+            if {fc.get('texture') for fc in e['faces'].values()} - {0, None}: continue  # reference Villager face (texture 1), not armour
             if e.get('mirror_uv'): raise SystemExit('mirror_uv: ' + e['name'])
             if any(e.get('rotation', [0, 0, 0])): raise SystemExit('cube xoay: ' + e['name'])
             fr, to = e['from'], e['to']
@@ -36,7 +36,7 @@ def model_java(name, meth, d):
             u, v = round(up[0] - dp), round(up[1])
             dx, dy, dz = ((to[0] - fr[0]) - w) / 2, ((to[1] - fr[1]) - h) / 2, ((to[2] - fr[2]) - dp) / 2
             if max(abs(dx - dy), abs(dx - dz)) > 0.01: raise SystemExit('deform không đều: %s %s' % (e['name'], (dx, dy, dz)))
-            # Blockbench -> Java: x đảo dấu, y đảo dấu (trục xuống), z giữ
+            # Blockbench -> Java: x negated, y negated (axis down), z kept
             x0 = -(to[0] - ox) + dx
             y0 = (oy - to[1]) + dy
             z0 = (fr[2] - oz) + dz
@@ -51,7 +51,7 @@ def model_java(name, meth, d):
     return '\n'.join(out)
 
 def team_variants(old_base, old_variants, new_base):
-    """old_* là texture cũ (đã có 3 màu đội); suy bảng đổi màu từ cặp cũ rồi áp cho texture mới (màu lạ giữ nguyên)."""
+    """old_* are old textures (already in 3 team colours); infer the colour map from old pairs and apply to new textures (unknown colours kept)."""
     P = list(old_base.getdata())
     res = {}
     for c, vim in old_variants.items():

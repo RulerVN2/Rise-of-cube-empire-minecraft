@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.UUID;
 
-/** Plunder (Nomad): đơn vị hạ một đơn vị địch được thưởng 3 vàng cho chủ. */
+/** Plunder (Nomad): a unit killing an enemy unit earns its owner 3 gold. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class PlunderEvents {
     private PlunderEvents() {}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Texture 64x64 của xe buôn (Trade Cart): vùng (0,0)-(64,24) là ván gỗ (thùng, thành xe, bánh, càng), vùng (0,40)-(64,60) là hàng hóa
-(bao tải, thùng, vải xanh/đỏ, vàng). Ra: assets/aoe2/textures/entity/trade_cart.png. Chạy: python3 tools/gen_trade_cart.py"""
+"""64x64 trade cart texture: region (0,0)-(64,24) is planks (box, sides, wheels, shafts), region (0,40)-(64,60) is cargo
+(sacks, barrels, green/red cloth, gold). Out: assets/aoe2/textures/entity/trade_cart.png. Run: python3 tools/gen_trade_cart.py"""
 import os
 from PIL import Image
 
@@ -14,7 +14,7 @@ def h(x, y):
 
 def main():
     im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    for y in range(0, 24):                                  # ván gỗ: sọc ngang, khe tối mỗi 4 px, nhiễu nhẹ
+    for y in range(0, 24):                                  # planks: horizontal stripes, dark gap every 4 px, light noise
         for x in range(64):
             n = h(x, y) % 5
             c = (150 - n * 5, 102 - n * 4, 58 - n * 3)
@@ -24,7 +24,7 @@ def main():
                 c = (112, 76, 42)
             im.putpixel((x, y), c + (255,))
     pal = [(196, 168, 108), (172, 60, 52), (60, 96, 170), (214, 170, 60), (126, 92, 56), (86, 140, 62)]
-    for y in range(40, 60):                                 # hàng hóa: mảng màu 4x4 có viền tối
+    for y in range(40, 60):                                 # cargo: 4x4 colour patches with dark border
         for x in range(64):
             cell = ((x // 4) * 5 + (y // 4) * 3) % len(pal)
             c = pal[cell]

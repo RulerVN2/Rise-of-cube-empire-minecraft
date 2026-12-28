@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Người chơi máy (AI) của trận đấu: mỗi người là một "chủ ảo" UUID (ScenarioData.syntheticOwner(ô)) nên kinh tế, dân số,
- * công nghệ, ngoại giao dùng lại đường theo UUID sẵn có. Lưu cùng thế giới; bộ não (AiBrain) dựng lại khi cần, không lưu.
+ * AI players of the match: each is a "virtual owner" UUID (ScenarioData.syntheticOwner(slot)) so economy, population,
+ * tech and diplomacy reuse the existing per-UUID paths. Saved with the world; the brain (AiBrain) is rebuilt when needed, not saved.
  */
 public final class AiPlayers extends SavedData {
     private static final String NAME = "aoe2_ai_players";
@@ -22,7 +22,7 @@ public final class AiPlayers extends SavedData {
 
     public static final class Entry {
         public UUID id;
-        public int slot;              // 0..7 (ô trong phòng chờ)
+        public int slot;              // 0..7 (lobby slot)
         public String civ = "";
         public int color;
         public int team;

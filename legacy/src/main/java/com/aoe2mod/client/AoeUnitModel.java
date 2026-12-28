@@ -6,8 +6,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 /**
- * Mô hình người cho lính. Cung thủ giương cung khi giao chiến; chuyển giữa tư thế nghỉ và tư thế bắn mượt (AnimBlend)
- * thay vì giật ngay. Đi bộ có lắc vai nhẹ; lính cận chiến khi giao chiến hơi chùng người, giơ vũ khí sẵn sàng.
+ * Humanoid model for soldiers. Archers draw bows in combat; switches between rest and shooting poses smoothly (AnimBlend)
+ * instead of snapping. Walking has a slight shoulder sway; melee soldiers in combat crouch a little, weapon ready.
  */
 public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
     public AoeUnitModel(ModelPart root) {
@@ -16,7 +16,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
 
     private ArmPose restRight = ArmPose.EMPTY;
 
-    /** Chiều vung đang dùng và tiến độ đòn gần nhất của từng lính (phía client): [tiến độ đòn trước, chiều vung]. */
+    /** Current swing direction and latest attack progress per soldier (client side): [last progress, swing direction]. */
     private static final java.util.Map<AoeUnitEntity, float[]> SWING = new java.util.WeakHashMap<>();
 
     private static float ease(float k) {
@@ -24,7 +24,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         return c * c * (3.0F - 2.0F * c);
     }
 
-    /** Tư thế đòn: sword = quét ngang (dir đổi chiều mỗi đòn), heavy = bổ từ trên xuống, spear = đâm thẳng; t = tiến độ 0..1. */
+    /** Attack poses: sword = horizontal sweep (dir alternates each hit), heavy = overhead chop, spear = straight thrust; t = progress 0..1. */
     private void meleeSwing(String kind, float dir, float t) {
         this.leftArm.xRot = -0.5F;
         this.leftArm.yRot = 0.2F;
@@ -43,14 +43,14 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
             this.rightArm.xRot = x;
             this.rightArm.yRot = -0.15F * dir;
             this.rightArm.zRot = 0.0F;
-        } else if (kind.equals("throw")) {                        // ném bình gốm: giơ cao ra sau rồi vung tay ném về trước
+        } else if (kind.equals("throw")) {                        // clay pot throw: raise high behind then swing forward
             float x = t < 0.4F ? Mth.lerp(ease(t / 0.4F), -0.3F, -2.7F) : Mth.lerp(ease((t - 0.4F) / 0.6F), -2.7F, -0.6F);
             this.body.xRot = t < 0.4F ? -0.08F : 0.15F;
             this.body.yRot = 0.0F;
             this.rightArm.xRot = x;
             this.rightArm.yRot = -0.1F;
             this.rightArm.zRot = 0.0F;
-        } else {                                                  // spear: kéo về rồi đâm thẳng
+        } else {                                                  // spear: draw back then thrust straight
             float x = t < 0.4F ? Mth.lerp(ease(t / 0.4F), -0.9F, -0.35F) : Mth.lerp(ease((t - 0.4F) / 0.6F), -0.35F, -1.6F);
             this.body.xRot = t < 0.4F ? 0.0F : 0.12F;
             this.body.yRot = 0.0F;
@@ -63,7 +63,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
     private static final float[] POSE = new float[12];
     private static int swingLogs;
 
-    /** Đặt pose lấy mẫu từ bảng keyframe (MeleeClips) lên các khớp; xử lý biến thể cưỡi và tay trái theo quy ước của bảng. */
+    /** Apply a pose sampled from the keyframe table (MeleeClips) to the joints; handles the mounted variant and left hand per the table's convention. */
     private void applyClip(AoeUnitEntity unit, com.aoe2mod.combat.MeleeClips.Group g, boolean mounted) {
         float[] p = POSE;
         if (mounted) com.aoe2mod.combat.MeleeClips.applyMounted(p);
@@ -77,16 +77,16 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         }
         this.leftArm.xRot = lx; this.leftArm.yRot = ly; this.leftArm.zRot = lz;
         this.body.xRot = p[6]; this.body.yRot = p[7];
-        this.head.xRot += p[8]; this.head.yRot += p[9];   // cộng vào hướng nhìn để vẫn ngắm theo mục tiêu
+        this.head.xRot += p[8]; this.head.yRot += p[9];   // added to the look direction so aim still tracks the target
         if (!mounted) { this.rightLeg.xRot = p[10]; this.leftLeg.xRot = p[11]; }
     }
 
-    /** Tư thế tay phải của cung thủ / nỏ thủ theo đúng logic vanilla. */
+    /** Archer / crossbowman right arm pose exactly per vanilla logic. */
     private static ArmPose launcherPose(AoeUnitEntity unit, boolean crossbow) {
         if (crossbow) {
             net.minecraft.world.item.ItemStack st = unit.getMainHandItem();
             if (unit.isUsingItem() && !net.minecraft.world.item.CrossbowItem.isCharged(st)) return ArmPose.CROSSBOW_CHARGE;
-            return ArmPose.CROSSBOW_HOLD;   // v202: giống Pillager - luôn giơ nỏ bằng hai tay, kể cả khi đứng yên / đi bộ
+            return ArmPose.CROSSBOW_HOLD;   // v202: like a Pillager: always holds the crossbow with both hands, even standing / walking
         }
         return unit.isAggressive() || unit.isUsingItem() ? ArmPose.BOW_AND_ARROW : ArmPose.ITEM;
     }
@@ -107,11 +107,11 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         boolean ranged = unit.getUnit().isRanged();
         boolean launcher = style == com.aoe2mod.unit.UnitType.Style.BOW || style == com.aoe2mod.unit.UnitType.Style.LONGBOW
                 || style == com.aoe2mod.unit.UnitType.Style.CROSSBOW || style == com.aoe2mod.unit.UnitType.Style.CANNON;
-        // v498: súng (CANNON: rocket soldier, ashigaru, huo hu...) dùng tư thế nỏ của Pillager; cung dùng tư thế Skeleton.
-        // v496: cung / nỏ GIỮ ĐÚNG như vanilla (bỏ các chỉnh v404 làm tư thế lệch / ngược lên).
-        //  - Nỏ = Pillager: lên dây (đang dùng, chưa nạp) = CROSSBOW_CHARGE, còn lại luôn CROSSBOW_HOLD (hai tay giơ nỏ ngang vai).
-        //  - Cung = Skeleton: giao chiến (hoặc đang kéo) = BOW_AND_ARROW (tay phải chĩa cung, tay trái kéo dây, cả hai theo hướng đầu); nghỉ = ITEM.
-        //  Không xoay thân, không cộng thêm góc tay. Chỉ trộn mượt giữa nghỉ và bắn cho cung (hai đầu mút là tư thế vanilla nguyên bản).
+        // v498: guns (CANNON: rocket soldier, ashigaru, huo hu...) use the Pillager crossbow pose; bows use the Skeleton pose.
+        // v496: bows / crossbows KEPT exactly like vanilla (drops the v404 tweaks that skewed the pose / tilted it up).
+        //  - Crossbow = Pillager: charging (in use, not loaded) = CROSSBOW_CHARGE, otherwise always CROSSBOW_HOLD (both hands raise it to shoulder height).
+        //  - Bow = Skeleton: in combat (or drawing) = BOW_AND_ARROW (right hand points the bow, left draws the string, both follow the head); at rest = ITEM.
+        //  No body rotation, no extra arm angles. Only blends between rest and shooting for bows (both ends are vanilla poses).
         if (launcher && !unit.getMainHandItem().isEmpty()) {
             boolean xbow = style == com.aoe2mod.unit.UnitType.Style.CROSSBOW || style == com.aoe2mod.unit.UnitType.Style.CANNON;
             this.leftArmPose = unit.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
@@ -146,12 +146,12 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         float aim = AnimBlend.step(unit, 0, ranged && unit.isAggressive(), age, 5.0F);
         float guard = AnimBlend.step(unit, 1, !ranged && unit.isAggressive() && this.attackTime <= 0.0F, age, 6.0F);
 
-        // 1) tư thế nghỉ / đi bộ
+        // 1) rest / walk pose
         this.rightArmPose = restRight;
         super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
         float walk = Math.min(1.0F, limbSwingAmount);
         String uid = unit.getUnit().id;
-        if (uid.equals("husk") || uid.equals("zombie") || uid.equals("zombie_brute") || uid.equals("drowned")) {      // v676: Zombie / Husk đi như zombie vanilla: hai tay giơ trước, chân và tay đung đưa theo bước
+        if (uid.equals("husk") || uid.equals("zombie") || uid.equals("zombie_brute") || uid.equals("drowned")) {      // v676: Zombie / Husk walk like vanilla zombies: both arms forward, legs and arms swinging with the step
             net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, this.attackTime, age);
             if (!this.riding) {
                 this.rightLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
@@ -161,31 +161,31 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         }
         if (!this.riding) this.body.yRot += Mth.sin(limbSwing * 0.6662F) * 0.05F * walk;
         if (launcher && !unit.getMainHandItem().isEmpty() && aim <= 0.0F) {
-            // nghỉ: cung/nỏ cầm thả lỏng bên hông (tư thế ITEM của vanilla), tay còn lại buông tự nhiên; chỉ thêm nhịp thở nhẹ
+            // rest: bow / crossbow held loosely at the side (vanilla ITEM pose), other arm hanging; just a slight breathing
             this.rightArm.xRot += Mth.sin(age * 0.09F) * 0.02F;
             this.leftArm.xRot -= Mth.sin(age * 0.09F) * 0.02F;
         }
-        // đòn cận chiến theo vũ khí (Better Combat kiểu): kiếm chém ngang, rìu bổ từ trên, thương đâm; đòn kế tiếp vung đối xứng
+        // melee attacks by weapon (Better Combat style): sword horizontal slash, axe overhead, spear thrust; the next hit swings mirrored
         String mk = unit.getUnit().id.equals("smoke_bomber") ? "throw" : com.aoe2mod.combat.MeleeStyle.kind(unit);
         float[] sw = SWING.computeIfAbsent(unit, u -> new float[]{0.0F, 1.0F, 0.0F, -1000.0F});
-        if (this.attackTime > 0.0F && sw[0] <= 0.0F) { sw[1] = -sw[1]; sw[2]++; sw[3] = age; }   // đòn mới bắt đầu: đảo chiều vung, tăng số nhịp combo
+        if (this.attackTime > 0.0F && sw[0] <= 0.0F) { sw[1] = -sw[1]; sw[2]++; sw[3] = age; }   // new hit started: flip swing direction, advance the combo count
         sw[0] = this.attackTime;
         var grp = ranged ? null : com.aoe2mod.combat.MeleeClips.find(unit.getUnit().id, mk.equals("spear"));
         if (grp == null && !ranged) grp = com.aoe2mod.combat.MeleeClips.byKind(mk, this.riding);
-        if (!ranged && this.attackTime > 0.0F && sw[3] == age && swingLogs++ < 40)       // v501: chẩn đoán - log một dòng mỗi nhát (tối đa 40 dòng)
+        if (!ranged && this.attackTime > 0.0F && sw[3] == age && swingLogs++ < 40)       // v501: diagnostic: log one line per hit (at most 40 lines)
             org.slf4j.LoggerFactory.getLogger("aoe2").info("[aoe2 {}] swing start: unit={} kind={} group={} combo={} clips={} riding={}",
                     com.aoe2mod.Aoe2Mod.BUILD, unit.getUnit().id, mk, grp == null ? "none(old)" : grp.id, (int) sw[2], grp == null ? 0 : grp.clips.size(), this.riding);
         if (grp != null && !grp.clips.isEmpty()) {
             boolean mounted = this.riding;
             var clip = grp.clips.get(Math.max(0, (int) sw[2] - 1) % grp.clips.size());
-            // v500: đòn chạy theo đồng hồ riêng của clip (clip.ticks tick), không theo attackTime của vanilla (chỉ 6 tick = quá nhanh, không thấy)
+            // v500: the attack runs on the clip's own clock (clip.ticks ticks), not vanilla's attackTime (only 6 ticks = too fast to see)
             float el = age - sw[3];
             if (el >= 0.0F && el < clip.ticks) {
                 com.aoe2mod.combat.MeleeClips.sample(clip, el / clip.ticks * 100.0F, POSE);
                 applyClip(unit, grp, mounted);
                 return;
             }
-            if (guard > 0.0F) {                       // tư thế chờ = hàng đầu của nhịp đầu tiên
+            if (guard > 0.0F) {                       // idle pose = first row of the first beat
                 float[] ra = AnimBlend.save(this.rightArm), la = AnimBlend.save(this.leftArm), bo = AnimBlend.save(this.body);
                 com.aoe2mod.combat.MeleeClips.sample(grp.clips.get(0), 0.0F, POSE);
                 applyClip(unit, grp, mounted);
@@ -202,13 +202,13 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
         if (aim <= 0.0F && guard <= 0.0F) return;
         float[] ra = AnimBlend.save(this.rightArm), la = AnimBlend.save(this.leftArm), bo = AnimBlend.save(this.body);
 
-        // 2) tư thế giao chiến, rồi trộn với tư thế nghỉ theo hệ số
+        // 2) combat pose, then blend with the rest pose by the factor
         if (aim > 0.0F) {
-            // cung: tay phải giữ cung, tay trái kéo dây (vanilla BOW_AND_ARROW); nỏ: hai tay nâng nỏ ngang tầm mắt (CROSSBOW_HOLD)
+            // bow: right hand holds it, left draws the string (vanilla BOW_AND_ARROW); crossbow: both hands raise it to eye level (CROSSBOW_HOLD)
             this.rightArmPose = style == com.aoe2mod.unit.UnitType.Style.CROSSBOW ? ArmPose.CROSSBOW_HOLD : ArmPose.BOW_AND_ARROW;
             super.setupAnim(unit, limbSwing, limbSwingAmount, age, yaw, pitch);
             if (launcher && style != com.aoe2mod.unit.UnitType.Style.CROSSBOW) {
-                this.leftArm.xRot += Mth.sin(age * 0.5F) * 0.03F;      // dây cung rung nhẹ khi căng
+                this.leftArm.xRot += Mth.sin(age * 0.5F) * 0.03F;      // bowstring trembles slightly when drawn
             }
             AnimBlend.mix(this.rightArm, ra, aim);
             AnimBlend.mix(this.leftArm, la, aim);
@@ -216,7 +216,7 @@ public class AoeUnitModel extends HumanoidModel<AoeUnitEntity> {
             this.rightArmPose = restRight;
             return;
         }
-        this.rightArm.xRot = -1.05F + Mth.sin(age * 0.15F) * 0.04F;             // vũ khí giơ sẵn, nhịp thở nhẹ
+        this.rightArm.xRot = -1.05F + Mth.sin(age * 0.15F) * 0.04F;             // weapon raised ready, slight breathing
         this.rightArm.yRot = -0.2F;
         this.leftArm.xRot = -0.6F;
         this.leftArm.yRot = 0.3F;

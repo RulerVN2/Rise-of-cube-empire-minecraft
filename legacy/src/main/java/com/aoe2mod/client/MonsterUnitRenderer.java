@@ -22,8 +22,8 @@ import org.joml.Matrix4f;
 import java.util.Set;
 
 /**
- * The Horde: quái thu phục vẽ bằng khung quái vanilla (Slime / Spider / Cave Spider / Creeper) với skin GPT ở textures/entity/unit/art/<id>_skin.png,
- * cộng vòng màu đội dưới chân (quái không có áo để nhuộm). Slime nhỏ dùng skin Slime, thu nhỏ. Creeper phồng lên khi châm ngòi.
+ * The Horde: tamed beasts drawn with the vanilla mob frames (Slime / Spider / Cave Spider / Creeper) with GPT skins at textures/entity/unit/art/<id>_skin.png,
+ * plus a team-colour ring underfoot (beasts have no clothes to dye). Small slime uses the Slime skin, scaled down. Creeper swells when primed.
  */
 public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
     private static final Set<String> IDS = Set.of("slime", "slime_small", "spider", "cave_spider", "creeper", "wolf", "phantom", "bat", "blaze", "ghast", "hoglin", "magma_cube", "llama", "camel_rider", "strider", "zoglin", "baby_hoglin", "silverfish");
@@ -37,7 +37,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     public MonsterUnitRenderer(EntityRendererProvider.Context ctx, String id) {
         super(ctx, model(ctx, id), shadow(id));
         this.id = id;
-        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("bat") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("zoglin") || id.equals("baby_hoglin") || id.equals("silverfish") || id.equals("strider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: texture vanilla như Reign of Nether
+        this.skin = id.equals("wolf") || id.equals("phantom") || id.equals("bat") || id.equals("blaze") || id.equals("ghast") || id.equals("hoglin") || id.equals("zoglin") || id.equals("baby_hoglin") || id.equals("silverfish") || id.equals("strider") || id.equals("magma_cube") || id.equals("llama") || id.equals("camel_rider") || com.aoe2mod.ClientConfig.VANILLA_UNIT_TRIAL.get() ? vanilla(id)             // v582: vanilla textures like Reign of Nether
                 : new ResourceLocation(Aoe2Mod.MODID, "textures/entity/unit/art/" + id + "_skin.png");
         if (id.startsWith("slime")) this.addLayer(new SlimeOuter(this, ctx.getModelSet()));
         if (id.equals("camel_rider")) this.addLayer(new VindicatorRider(this, ctx));
@@ -94,15 +94,15 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
 
     @Override
     protected void scale(AoeUnitEntity e, PoseStack pose, float partialTick) {
-        float s = e.isSizedSlime() ? e.slimeSize() : baseScale(id);                // v733: Slime vẽ theo cỡ như SlimeRenderer vanilla
-        if (id.equals("creeper") && e.getFuse() > 0) {                            // phồng dần như Creeper vanilla
+        float s = e.isSizedSlime() ? e.slimeSize() : baseScale(id);                // v733: Slime drawn by size like the vanilla SlimeRenderer
+        if (id.equals("creeper") && e.getFuse() > 0) {                            // swells like the vanilla Creeper
             float f = Mth.clamp((e.getFuse() + partialTick) / com.aoe2mod.game.HordeMonsters.FUSE, 0.0F, 1.0F);
             float w = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;
             f = f * f * f * f;
             float xz = (1.0F + f * 0.4F) * w, y = (1.0F + f * 0.1F) / w;
             pose.scale(xz, y, xz);
         }
-        if (RtsCamera.active) s *= 1.2F;                                          // RTS: to hơn chút như lính khác
+        if (RtsCamera.active) s *= 1.2F;                                          // RTS: a bit bigger like other soldiers
         if (e.isSizedSlime()) {                                                   // v824 RoN SlimeUnitRenderer.scale: squish from the landing / take-off state
             pose.scale(0.999F, 0.999F, 0.999F);
             pose.translate(0.0F, 0.001F, 0.0F);
@@ -115,7 +115,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         pose.scale(s, s, s);
     }
 
-    /** Hệ số phóng riêng của từng thú (chưa tính 1,2 của RTS). */
+    /** Own scale of each beast (not counting the RTS 1.2). */
     public static float baseScale(String id) {
         return switch (id) { case "slime" -> 2.0F; case "slime_small" -> 1.0F; case "cave_spider" -> 0.7F; case "ghast" -> 4.5F; case "magma_cube" -> 1.6F; case "hoglin", "zoglin" -> 1.15F; case "baby_hoglin" -> 1.0F; case "bat" -> 1.6F; case "llama" -> 1.1F; case "camel_rider" -> 1.0F; default -> 1.0F; };
     }
@@ -149,7 +149,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
-        top(vc, m, n, -half, y1, -half, half, -half + t, r, g, b, light);         // vòng vuông màu đội dưới chân
+        top(vc, m, n, -half, y1, -half, half, -half + t, r, g, b, light);         // team-colour square ring underfoot
         top(vc, m, n, -half, y1, half - t, half, half, r, g, b, light);
         top(vc, m, n, -half, y1, -half + t, -half + t, half - t, r, g, b, light);
         top(vc, m, n, half - t, y1, -half + t, half, half - t, r, g, b, light);
@@ -163,7 +163,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
                     .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
     }
 
-    /** Lớp vỏ trong mờ của Slime (như SlimeOuterLayer vanilla, nhưng nhận parent kiểu EntityModel). */
+    /** The translucent Slime shell (like vanilla SlimeOuterLayer, but with an EntityModel parent). */
     private static final class SlimeOuter extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
         private final EntityModel<AoeUnitEntity> outer;
 
@@ -184,8 +184,8 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
     }
 
     /**
-     * v731: Camel Rider: dùng model Vindicator VANILLA (IllagerModel + ModelLayers.VINDICATOR, như RoN dùng mob vanilla) thay cho khung ghép AoeUnitModel
-     * (bản v679 chỉ còn thấy rìu). Một Vindicator mẫu (không thêm vào thế giới) cho IllagerModel đọc tư thế tay (đánh / khoanh tay).
+     * v731: Camel Rider: uses the VANILLA Vindicator model (IllagerModel + ModelLayers.VINDICATOR, as RoN uses vanilla mobs) instead of the assembled AoeUnitModel frame
+     * (the v679 one only showed the axe). A sample Vindicator (not added to the world) for IllagerModel to read arm poses (attacking / crossed).
      */
     private static final class VindicatorRider extends net.minecraft.client.renderer.entity.layers.RenderLayer<AoeUnitEntity, EntityModel<AoeUnitEntity>> {
         private static final ResourceLocation VINDICATOR = new ResourceLocation("minecraft", "textures/entity/illager/vindicator.png");
@@ -208,7 +208,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, e.getMainHandItem());
             dummy.tickCount = e.tickCount;
             pose.pushPose();
-            pose.translate(0.0F, -1.30F, -0.1F);                                  // v730: vanilla Camel ridingOffset 1,775 + người cưỡi ~ -0,5
+            pose.translate(0.0F, -1.30F, -0.1F);                                  // v730: vanilla Camel ridingOffset 1.775 + rider ~ -0.5
             rider.riding = true;
             rider.attackTime = e.getAttackAnim(pt);
             rider.prepareMobModel(dummy, 0.0F, 0.0F, pt);
@@ -216,7 +216,7 @@ public class MonsterUnitRenderer extends MobRenderer<AoeUnitEntity, EntityModel<
             rider.renderToBuffer(pose, buffer.getBuffer(rider.renderType(VINDICATOR)), light,
                     net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(e, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
             net.minecraft.world.item.ItemStack weapon = e.getMainHandItem();
-            if (!weapon.isEmpty() && e.isAggressive()) {                         // như Vindicator vanilla: chỉ cầm rìu khi giao chiến (lúc khoanh tay thì cất)
+            if (!weapon.isEmpty() && e.isAggressive()) {                         // like the vanilla Vindicator: holds the axe only in combat (put away while arms are crossed)
                 pose.pushPose();
                 rider.translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
                 pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90.0F));

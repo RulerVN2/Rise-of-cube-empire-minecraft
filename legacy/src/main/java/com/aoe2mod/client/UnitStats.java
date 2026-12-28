@@ -18,11 +18,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Chỉ số hiển thị của lính / dân làng / kẻ địch (đọc từ thuộc tính đã đồng bộ về client) và biểu tượng vật phẩm của đơn vị. */
+/** Displayed stats of soldiers / villagers / enemies (read from attributes synced to the client) and unit item icons. */
 public final class UnitStats {
     private UnitStats() {}
 
-    /** Tốc độ thuộc tính Minecraft -> block / giây (0,1 ~ 4,3 block/s). */
+    /** Minecraft attribute speed -> blocks / second (0.1 ~ 4.3 blocks/s). */
     public static double blocksPerSecond(double attr) { return attr * 43.17D; }
 
     private static double attr(LivingEntity e, Attribute a) {
@@ -36,10 +36,10 @@ public final class UnitStats {
 
     public static String fmt(double v) { return num(v); }
 
-    /** Giáp hiển thị (thuộc tính ARMOR, đã gồm công nghệ Blacksmith); giáp cung (pierce) là thuộc tính riêng: dùng pierceValue(). */
+    /** Shown armour (ARMOR attribute, Blacksmith techs included); pierce armour is a separate attribute: use pierceValue(). */
     public static double armorValue(LivingEntity e) { return attr(e, Attributes.ARMOR); }
 
-    /** Giáp xuyên (pierce armor); thực thể không có thuộc tính này (quái vanilla, người chơi) dùng chung giá trị giáp cận chiến. */
+    /** Pierce armor; entities without this attribute (vanilla mobs, players) use the melee armour value. */
     public static double pierceValue(LivingEntity e) {
         var inst = e.getAttribute(com.aoe2mod.registry.ModAttributes.PIERCE_ARMOR.get());
         return inst == null ? attr(e, Attributes.ARMOR) : inst.getValue();
@@ -49,7 +49,7 @@ public final class UnitStats {
 
     public static boolean isHostile(LivingEntity e) { return e instanceof Enemy; }
 
-    /** Cộng thêm từ công nghệ Blacksmith đã nghiên cứu, chỉ cho lính của chính người chơi (client không nhận trường riêng của server). */
+    /** Extra from researched Blacksmith techs, only for the player's own soldiers (the client doesn't get the server's separate field). */
     private static com.aoe2mod.tech.SmithBonuses.Total smith(LivingEntity e) {
         var me = net.minecraft.client.Minecraft.getInstance().player;
         if (me != null && e instanceof AoeUnitEntity u && u.getOwnerUUID().map(me.getUUID()::equals).orElse(false)) {
@@ -58,7 +58,7 @@ public final class UnitStats {
         return com.aoe2mod.tech.SmithBonuses.Total.NONE;
     }
 
-    /** Bonus nền văn minh của chủ (chỉ cho lính của chính người chơi): {sát thương %, tầm bắn}. Client không nhận các trường này từ server. */
+    /** The owner's civ bonuses (own soldiers only): {damage %, range}. The client doesn't get these fields from the server. */
     private static double[] civBonus(AoeUnitEntity u) {
         var me = net.minecraft.client.Minecraft.getInstance().player;
         double dmg = 0.0D, rng = 0.0D;
@@ -73,11 +73,11 @@ public final class UnitStats {
         return new double[]{dmg, rng};
     }
 
-    /** Sát thương một đòn: bắn xa -> sát thương đạn; cận chiến -> thuộc tính tấn công (đã gồm vũ khí). */
+    /** Damage per hit: ranged -> projectile damage; melee -> attack attribute (weapon included). */
     public static double attack(LivingEntity e) {
         if (e instanceof AoeUnitEntity u && u.getUnit().isRanged()) return u.getUnit().projDamage + smith(e).proj();
         if (e instanceof AoeUnitEntity u) {
-            // v306: ATTACK_DAMAGE không đồng bộ xuống client (client luôn thấy 1): tự tính = nền + sát thương vũ khí cầm tay + Blacksmith
+            // v306: ATTACK_DAMAGE isn't synced to the client (always 1 there): compute = base + held weapon damage + Blacksmith
             var inst = u.getAttribute(Attributes.ATTACK_DAMAGE);
             double v = inst == null ? 1.0D : inst.getBaseValue();
             for (var mod : u.getMainHandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE)) {
@@ -88,12 +88,12 @@ public final class UnitStats {
         return attr(e, Attributes.ATTACK_DAMAGE);
     }
 
-    /** Tầm đánh (block); 0 = cận chiến. */
+    /** Attack range (blocks); 0 = melee. */
     public static double range(LivingEntity e) {
         return e instanceof AoeUnitEntity u && u.getUnit().isRanged() ? com.aoe2mod.unit.Balance.range(u.getUnit()) + smith(e).range() + civBonus(u)[1] : 0.0D;
     }
 
-    /** Bốn dòng gọn cho ô thông tin ở thanh dưới: máu / tấn công + giáp / tốc độ + tầm / việc đang làm. */
+    /** Four compact lines for the bottom info frame: health / attack + armour / speed + range / current activity. */
     public static List<String> compact(LivingEntity e) {
         List<String> out = new ArrayList<>();
         out.add(Component.translatable("gui.aoe2.stat.hp").getString() + " " + num(e.getHealth()) + "/" + num(e.getMaxHealth()));
@@ -109,7 +109,7 @@ public final class UnitStats {
         return out;
     }
 
-    /** Chú thích đầy đủ khi rê chuột qua một đơn vị. */
+    /** Full tooltip when hovering a unit. */
     public static List<Component> tooltip(LivingEntity e, boolean mine) {
         List<Component> t = new ArrayList<>();
         t.add(e.getName().copy().withStyle(mine ? ChatFormatting.GOLD : isHostile(e) ? ChatFormatting.RED : ChatFormatting.YELLOW));
@@ -137,7 +137,7 @@ public final class UnitStats {
         return t;
     }
 
-    /** Id mô tả của một thực thể (lính -> id UnitType, dân làng -> "villager"); null nếu không có mô tả. */
+    /** Description id of an entity (soldier -> UnitType id, villager -> "villager"); null if no description. */
     public static String infoId(LivingEntity e) {
         if (e instanceof VillagerUnit) return "villager";
         if (e instanceof AoeUnitEntity u) return u.getUnit().id;
@@ -151,25 +151,25 @@ public final class UnitStats {
         }
     }
 
-    /** Mô tả kiểu AoE2: đoạn mô tả, mạnh vs, yếu vs, chuỗi nâng cấp (tự xuống dòng). Rỗng nếu không có. */
+    /** AoE2-style description: description paragraph, strong vs, weak vs, upgrade chain (wraps). Empty if none. */
     public static List<Component> info(String unitId) {
         List<Component> out = new ArrayList<>();
         if (unitId == null) return out;
-        String k = "unit.aoe2.info." + com.aoe2mod.unit.UnitNames.key(unitId, com.aoe2mod.tech.ClientTech.civ);   // v546: dân làng mỗi phe một mô tả
+        String k = "unit.aoe2.info." + com.aoe2mod.unit.UnitNames.key(unitId, com.aoe2mod.tech.ClientTech.civ);   // v546: one villager description per faction
         if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) k = "unit.aoe2.info." + unitId;
         if (!net.minecraft.client.resources.language.I18n.exists(k + ".desc")) return out;
         wrap(out, Component.translatable(k + ".desc").withStyle(ChatFormatting.WHITE), 190);
-        out.add(ScrollTip.DIV);                                                   // v628: đường kẻ giữa mô tả và khối mạnh / yếu
+        out.add(ScrollTip.DIV);                                                   // v628: line between the description and the strong / weak block
         wrap(out, Component.translatable("gui.aoe2.info.strong", Component.translatable(k + ".strong")).withStyle(ChatFormatting.GREEN), 190);
         wrap(out, Component.translatable("gui.aoe2.info.weak", Component.translatable(k + ".weak")).withStyle(ChatFormatting.RED), 190);
         String up = net.minecraft.client.resources.language.I18n.get(k + ".up");
-        if (!up.equals("Does not upgrade.")) wrap(out, Component.translatable("gui.aoe2.info.up", up).withStyle(ChatFormatting.DARK_AQUA), 190);   // bỏ dòng thừa "Does not upgrade."
+        if (!up.equals("Does not upgrade.")) wrap(out, Component.translatable("gui.aoe2.info.up", up).withStyle(ChatFormatting.DARK_AQUA), 190);   // drop the surplus line "Does not upgrade."
         if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) out.add(ScrollTip.DIV);
-        if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable(k + ".credit")).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);   // v620: nguồn model / texture / skin
+        if (net.minecraft.client.resources.language.I18n.exists(k + ".credit")) wrap(out, Component.translatable("gui.aoe2.info.credit", Component.translatable(k + ".credit")).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), 190);   // v620: model / texture / skin source
         return out;
     }
 
-    /** v620: mô tả + nguồn (credit) của công trình, hiện trong tooltip menu xây. */
+    /** v620: building description + credit, shown in the build menu tooltip. */
     public static List<Component> buildingInfo(String id) {
         List<Component> out = new ArrayList<>();
         String civKey = "building.aoe2.desc." + id + "." + com.aoe2mod.tech.ClientTech.civ;      // v843: faction-specific text first (The Horde's Mausoleum, Stronghold...), so factions do not read each other's notes
@@ -180,13 +180,13 @@ public final class UnitStats {
         return out;
     }
 
-    /** Có biểu tượng 32x32 cho đơn vị này không (dân làng + mọi UnitType). */
+    /** Whether there is a 32x32 icon for this unit (villager + every UnitType). */
     public static boolean hasIcon(String id) { return id != null && (id.equals("villager") || unitType(id) != null); }
 
-    /** Vẽ biểu tượng đơn vị (textures/gui/unit/<id>.png) hoặc công nghệ (id dạng "tech/<id>" -> textures/gui/tech/<id>.png), 32x32, thu/phóng về size x size. */
+    /** Draw a unit icon (textures/gui/unit/<id>.png) or tech (id "tech/<id>" -> textures/gui/tech/<id>.png), 32x32, scaled to size x size. */
     public static void drawIcon(net.minecraft.client.gui.GuiGraphics g, String id, int x, int y, int size) {
-        if (!id.startsWith("tech/") && VanillaIcons.drawUnit(g, id, x, y, size)) return;                 // v523: icon đơn vị Human / Nomad lấy từ vật phẩm vanilla
-        if (id.startsWith("tech/") && VanillaIcons.drawTech(g, id.substring(5), x, y, size)) return;   // v514: công nghệ Human/Nomad dùng vật phẩm vanilla
+        if (!id.startsWith("tech/") && VanillaIcons.drawUnit(g, id, x, y, size)) return;                 // v523: Human / Nomad unit icons from vanilla items
+        if (id.startsWith("tech/") && VanillaIcons.drawTech(g, id.substring(5), x, y, size)) return;   // v514: Human/Nomad techs use vanilla items
         String path = id.startsWith("tech/") ? "textures/gui/" + id + ".png" : "textures/gui/unit/" + id + ".png";
         ResourceLocation tex = new ResourceLocation("aoe2", path);
         if (!id.startsWith("tech/") && !hasTexture(tex)) {                                      // v798: no icon file: weapon item (or sword) instead of the magenta missing-texture square
@@ -203,22 +203,22 @@ public final class UnitStats {
         return TEX_OK.computeIfAbsent(tex, t -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
     }
 
-    /** Có biểu tượng pixel cho công nghệ này không (mọi công nghệ trong Techs đều có). */
+    /** Whether there is a pixel icon for this tech (every tech in Techs has one). */
     public static boolean hasTechIcon(String techId) { return com.aoe2mod.tech.Techs.byId(techId) != null; }
 
-    /** Tìm UnitType theo id; null nếu không có. */
+    /** Find a UnitType by id; null if none. */
     public static UnitType unitType(String id) {
         for (UnitType u : UnitType.values()) if (u.id.equals(id)) return u;
         return null;
     }
 
-    /** Biểu tượng vật phẩm của mod (aoe2:<name>); rỗng nếu chưa đăng ký. */
+    /** The mod's item icon (aoe2:<name>); empty if not registered. */
     public static ItemStack modItem(String name) {
         var item = ForgeRegistries.ITEMS.getValue(name.indexOf(':') >= 0 ? new ResourceLocation(name) : new ResourceLocation("aoe2", name));
         return item == null || item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
-    /** Biểu tượng của một đơn vị huấn luyện được: vũ khí của nó (dân làng: cuốc sắt). */
+    /** Icon of a trainable unit: its weapon (villagers: iron hoe). */
     public static ItemStack iconOfUnit(String id) {
         if (id.equals("villager")) return new ItemStack(net.minecraft.world.item.Items.IRON_HOE);
         if (id.equals("trade_cart")) return new ItemStack(net.minecraft.world.item.Items.MINECART);
@@ -228,7 +228,7 @@ public final class UnitStats {
         return s.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.IRON_SWORD) : s;
     }
 
-    /** Chú thích chỉ số cho một món huấn luyện (HP, tốc độ, sát thương xa, tầm). */
+    /** Stat tooltip for a training item (HP, speed, ranged damage, range). */
     public static List<Component> recipeStats(String unitId) {
         List<Component> out = new ArrayList<>();
         if (unitId.equals("villager")) {

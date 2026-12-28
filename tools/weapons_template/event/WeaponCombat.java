@@ -14,8 +14,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Cơ chế gắn với CHÍNH vũ khí (không cần đơn vị AoE2): giáo / lạc đà mạnh hơn khi đánh kỵ binh, thương mạnh hơn khi đang cưỡi ngựa,
- * Fire Lancer đốt cháy mục tiêu, cung / nỏ nhân sát thương mũi tên. Số liệu lấy tự động từ mod chính (WeaponList).
+ * Mechanics tied to the weapon ITSELF (no AoE2 unit needed): spears / camels hit cavalry harder, lances hit harder while mounted,
+ * Fire Lancer sets targets on fire, bows / crossbows multiply arrow damage. Numbers taken automatically from the main mod (WeaponList).
  */
 @Mod.EventBusSubscriber(modid = WeaponsMod.MODID)
 public class WeaponCombat {
@@ -34,14 +34,14 @@ public class WeaponCombat {
         if (vm != null && isMounted(target)) mult *= vm;
         Float wr = WeaponList.WHEN_RIDING.get(id);
         if (wr != null && attacker.getVehicle() instanceof AbstractHorse) mult *= wr;
-        if (id.endsWith("fire_lancer_spear")) {                       // Fire Lancer: +90% / +110% lên kỵ binh và đốt cháy 2 giây
+        if (id.endsWith("fire_lancer_spear")) {                       // Fire Lancer: +90% / +110% on cavalry and 2 s of fire
             if (isMounted(target)) mult *= id.startsWith("elite_") ? 2.1F : 1.9F;
             target.setSecondsOnFire(2);
         }
         if (mult != 1.0F) event.setAmount(event.getAmount() * mult);
     }
 
-    /** Mũi tên bắn từ cung / nỏ có hệ số (RangedBoost) được nhân sát thương. */
+    /** Arrows from a bow / crossbow with a factor (RangedBoost) get the damage multiplier. */
     @SubscribeEvent
     public static void onArrowJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;

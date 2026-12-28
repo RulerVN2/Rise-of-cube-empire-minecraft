@@ -25,7 +25,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Khung xem trước nền công trình khi cầm bản vẽ: xanh = đặt được, đỏ = bị vướng; ô vàng là mặt trước. */
+/** Building footprint preview while holding a blueprint: green = placeable, red = blocked; the yellow cell is the front. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class BuildPreview {
     /** v815: footprint of the ghost being placed this frame (for RangeCircles). */
@@ -40,7 +40,7 @@ public class BuildPreview {
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
         if (player == null || level == null) return;
-        if (RtsPlacement.farm && RtsPlacement.origin != null) {                    // ghost ruộng 5x5
+        if (RtsPlacement.farm && RtsPlacement.origin != null) {                    // 5x5 farm ghost
             Vec3 camF = event.getCamera().getPosition();
             MultiBufferSource.BufferSource bf = mc.renderBuffers().bufferSource();
             VertexConsumer vcf = bf.getBuffer(RenderType.lines());
@@ -57,7 +57,7 @@ public class BuildPreview {
             bf.endBatch(RenderType.lines());
             return;
         }
-        if (RtsPlacement.building != null && RtsPlacement.building.isWall() && !RtsPlacement.wall.isEmpty()) {   // dãy tường
+        if (RtsPlacement.building != null && RtsPlacement.building.isWall() && !RtsPlacement.wall.isEmpty()) {   // wall row
             Vec3 camW = event.getCamera().getPosition();
             MultiBufferSource.BufferSource bw = mc.renderBuffers().bufferSource();
             VertexConsumer vw = bw.getBuffer(RenderType.lines());
@@ -73,7 +73,7 @@ public class BuildPreview {
         BlockPos origin;
         Rotation rot;
         boolean ok;
-        if (RtsPlacement.building != null && RtsPlacement.origin != null) {       // camera RTS: vị trí theo con trỏ chuột
+        if (RtsPlacement.building != null && RtsPlacement.origin != null) {       // RTS camera: position by mouse cursor
             b = RtsPlacement.building;
             origin = RtsPlacement.origin;
             rot = Rotation.values()[RtsPlacement.rot];

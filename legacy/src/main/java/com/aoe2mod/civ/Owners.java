@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-/** Civ / màu của một chủ theo UUID: người chơi online (CivData), người chơi máy (AiPlayers), hoặc civ nhớ lần cuối (TeamBonus). */
+/** Civ / colour of an owner by UUID: online player (CivData), AI player (AiPlayers), or last remembered civ (TeamBonus). */
 public final class Owners {
     private Owners() {}
 
@@ -28,7 +28,7 @@ public final class Owners {
         return PlayerColor.byOrdinal(ai == null ? 0 : ai.color);
     }
 
-    /** Như CivData.allows nhưng theo UUID: chưa rõ civ thì được tất cả. */
+    /** Like CivData.allows but by UUID: unknown civ means everything. */
     public static boolean allows(MinecraftServer server, UUID id, String thing) {
         Civ c = civ(server, id);
         return c == null || c.has(thing);

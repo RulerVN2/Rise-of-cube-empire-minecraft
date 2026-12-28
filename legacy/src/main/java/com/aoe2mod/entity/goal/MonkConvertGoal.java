@@ -17,8 +17,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Monk niệm chú rồi cải đạo lính / dân làng của phe địch (đặt Enemy trong menu ngoại giao, hoặc lệnh tấn công).
- * Sau mỗi lần thử Monk phải "nghỉ" để nạp lại đức tin. Cải đạo được Monk khác chỉ khi có Atonement.
+ * The Monk chants then converts enemy soldiers / villagers (set Enemy in diplomacy, or an attack order).
+ * After each attempt the Monk must "rest" to recharge faith. Converting another Monk needs Atonement.
  */
 public class MonkConvertGoal extends Goal {
     private final AoeUnitEntity monk;
@@ -35,7 +35,7 @@ public class MonkConvertGoal extends Goal {
         return Optional.empty();
     }
 
-    /** Có cải đạo được mục tiêu này không (không tính cooldown). */
+    /** Whether this target can be converted (ignoring cooldown). */
     public static boolean convertible(AoeUnitEntity monk, LivingEntity t) {
         if (!t.isAlive() || t == monk) return false;
         Optional<UUID> to = ownerOf(t);
@@ -115,7 +115,7 @@ public class MonkConvertGoal extends Goal {
             sl.playSound(null, t.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.5F, 1.6F);
         }
         monk.setTarget(null);
-        if (monk.ownerHasTech("theocracy")) {            // Theocracy: các Monk khác cùng nhắm mục tiêu này không phải nghỉ
+        if (monk.ownerHasTech("theocracy")) {            // Theocracy: other Monks on the same target don't need to rest
             List<AoeUnitEntity> others = sl.getEntitiesOfClass(AoeUnitEntity.class, monk.getBoundingBox().inflate(16.0D),
                     u -> u != monk && u.getUnit().tags.contains("monk") && u.getTarget() == t);
             for (AoeUnitEntity o : others) o.setMonkRecharge(0);

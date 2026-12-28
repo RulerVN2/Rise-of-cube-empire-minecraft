@@ -9,13 +9,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Đơn vị trên bộ không được bước xuống nước. Pathfinding đã chặn nước (AoeUnitEntity.avoidWater) nhưng đường đi một phần,
- * lùi của cung thủ, bị đẩy, đuổi theo mục tiêu... vẫn có thể đưa lính xuống nước.
+ * Land units may not step into water. Pathfinding blocks water (AoeUnitEntity.avoidWater) but partial paths,
+ * archers backing off, being pushed, chasing targets... can still put a soldier in water.
  * <ul>
- *   <li>Phía trước (~0,8 block theo hướng đang đi) là nước, hoặc mép bờ rơi xuống nước trong 2 block: dừng bước, hủy đường đi để goal tìm đường vòng.</li>
- *   <li>Lỡ đang ở dưới nước (bị đẩy, spawn): cho bơi vào bờ; quá 3 giây vẫn chưa lên thì đưa lên mặt đất khô gần nhất.</li>
+ *   <li>Ahead (~0.8 block along the movement) is water, or a bank dropping into water within 2 blocks: stop, drop the path so the goal goes around.</li>
+ *   <li>If already in water (pushed, spawned): swim to shore; after 3 s still not out, move to the nearest dry ground.</li>
  * </ul>
- * Chỉ chạy phía server. Lính cưỡi thú: xử lý cho cả vật cưỡi.
+ * Server side only. Mounted soldiers: the mount is handled too.
  */
 public final class WaterGuard {
     private static final String WET = "aoe2_wet";
@@ -26,7 +26,7 @@ public final class WaterGuard {
         if (m.level().isClientSide) return;
         Entity root = m.getRootVehicle();
         Level level = m.level();
-        if (root.isInWater() || root.isUnderWater()) {                       // đang ở dưới nước
+        if (root.isInWater() || root.isUnderWater()) {                       // in the water
             int wet = root.getPersistentData().getInt(WET) + 1;
             root.getPersistentData().putInt(WET, wet);
             if (wet > 60) {
@@ -47,12 +47,12 @@ public final class WaterGuard {
         if (hs < 0.02D || !root.onGround()) return;
         double ax = root.getX() + v.x / hs * 0.8D, az = root.getZ() + v.z / hs * 0.8D;
         if (!waterAhead(level, ax, root.getY(), az)) return;
-        root.setDeltaMovement(0.0D, v.y, 0.0D);                              // dừng ngay ở mép nước
-        m.getNavigation().stop();                                            // goal sẽ tìm đường mới (đã cấm nước trong pathfinding)
+        root.setDeltaMovement(0.0D, v.y, 0.0D);                              // stop right at the water's edge
+        m.getNavigation().stop();                                            // the goal finds a new path (water banned in pathfinding)
         m.getMoveControl().setWantedPosition(root.getX(), root.getY(), root.getZ(), 0.0D);
     }
 
-    /** Cột (x, z): từ chân xuống 2 block, khối không-trống đầu tiên là nước thì đúng. */
+    /** Column (x, z): from the feet down 2 blocks, true if the first non-air block is water. */
     private static boolean waterAhead(Level level, double x, double y, double z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int top = (int) Math.floor(y + 0.1D);
@@ -60,7 +60,7 @@ public final class WaterGuard {
             p.set(Math.floor(x), yy, Math.floor(z));
             BlockState st = level.getBlockState(p);
             if (st.getFluidState().is(FluidTags.WATER)) return true;
-            if (!st.getCollisionShape(level, p).isEmpty()) return false;     // có nền đặc: an toàn
+            if (!st.getCollisionShape(level, p).isEmpty()) return false;     // solid ground: safe
         }
         return false;
     }

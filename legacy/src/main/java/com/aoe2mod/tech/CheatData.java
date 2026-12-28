@@ -5,7 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Cờ cheat của thế giới (hiện có "fast": huấn luyện, nghiên cứu và xây công trình nhanh gấp 20 lần). */
+/** World cheat flags (currently "fast": training, research and building 20x faster). */
 public class CheatData extends SavedData {
     private static final String NAME = "aoe2_cheat";
     public static final int FAST_FACTOR = 20;
@@ -17,12 +17,12 @@ public class CheatData extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(CheatData::load, CheatData::new, NAME);
     }
 
-    /** Hệ số tăng tốc: 1 bình thường, FAST_FACTOR khi bật cheat fast. */
+    /** Speed factor: 1 normal, FAST_FACTOR when the fast cheat is on. */
     public static int speed(Level level) {
         return level.getServer() != null && get(level.getServer()).fast ? FAST_FACTOR : 1;
     }
 
-    /** Cheat "aegis" (như AoE2): xây công trình, huấn luyện lính và nghiên cứu xong ngay lập tức. */
+    /** "aegis" cheat (like AoE2): buildings, training and research finish instantly. */
     public static boolean aegis(Level level) {
         return level.getServer() != null && get(level.getServer()).aegis;
     }

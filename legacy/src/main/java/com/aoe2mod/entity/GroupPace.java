@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v685 (như RoN GroupPace): nhóm được lệnh đi chung thì đi theo tốc độ của người chậm nhất. Ai tụt lại quá 3 block so với khoảng cách trung bình
- * thì chạy hết tốc độ để bắt kịp, ai ở trước quá 3 block thì đi chậm lại. Tốc độ chậm nhất cố định lúc ra lệnh.
+ * v685 (like RoN GroupPace): a group ordered together moves at the slowest one's speed. Whoever lags over 3 blocks behind the average distance
+ * runs at full speed to catch up, whoever is over 3 blocks ahead slows down. The slowest speed is fixed at order time.
  */
 public final class GroupPace {
     private static final double SLACK = 3.0D, AHEAD = 0.6D;
@@ -18,7 +18,7 @@ public final class GroupPace {
     private long refTick = -1;
     private double ref;
     private boolean hasMelee;
-    private static final double RANGED_BEHIND = 4.0D;      // v931 (RoN GroupPace): lính bắn xa đi sau lính cận chiến vài block
+    private static final double RANGED_BEHIND = 4.0D;      // v931 (RoN GroupPace): ranged soldiers walk a few blocks behind melee
 
     public GroupPace(List<AoeUnitEntity> units, BlockPos dest) {
         double s = Double.MAX_VALUE;
@@ -33,7 +33,7 @@ public final class GroupPace {
 
     private double left(AoeUnitEntity u) { return Math.hypot(u.getX() - dx, u.getZ() - dz); }
 
-    /** Hệ số nhân tốc độ (≤ 1) cho đơn vị này ở tick hiện tại. */
+    /** Speed multiplier (≤ 1) for this unit this tick. */
     public double multiplier(AoeUnitEntity u) {
         long now = u.level().getGameTime();
         if (now != refTick) {
@@ -46,7 +46,7 @@ public final class GroupPace {
                 all += l; na++;
                 if (!m.getUnit().isRanged()) { sum += l; n++; }
             }
-            hasMelee = n > 0;                                      // "đội hình ở đâu" = khoảng cách TB của lính cận chiến (nếu có), như RoN
+            hasMelee = n > 0;                                      // "where the formation is" = average distance of melee soldiers (if any), like RoN
             ref = n > 0 ? sum / n : na > 0 ? all / na : 0.0D;
         }
         double own = u.getAttributeValue(Attributes.MOVEMENT_SPEED);

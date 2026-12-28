@@ -15,7 +15,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 import java.util.ArrayList;
 import java.util.UUID;
 
-/** Người đã đầu hàng / thua: đăng nhập lại vẫn là Spectator; quân và công trình ở chunk nạp sau cũng bị dọn. */
+/** Surrendered / defeated players: log back in as Spectator; troops and buildings in chunks loaded later are cleared too. */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public class DefeatEvents {
     @SubscribeEvent

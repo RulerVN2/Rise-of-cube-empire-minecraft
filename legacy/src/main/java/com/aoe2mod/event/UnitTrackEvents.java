@@ -27,9 +27,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Theo dõi lính / dân làng của mình ở xa (Scout đi dò):
- *  - Gửi vị trí của chúng (mỗi 10 tick) cho minimap: client chỉ có thực thể trong tầm theo dõi nên đơn vị đi xa biến mất khỏi minimap và mất luôn tầm nhìn.
- *  - Giữ chunk quanh đơn vị đang di chuyển ở xa được nạp (ticket 2 chunk, sống 2 giây) để chúng không đứng khựng khi ra khỏi vùng mô phỏng.
+ * Track own far-off soldiers / villagers (Scout scouting):
+ *  - Send their positions (every 10 ticks) for the minimap: the client only has entities in tracking range, so far units vanished from the minimap and lost vision.
+ *  - Keep chunks around far moving units loaded (2-chunk ticket, lives 2 s) so they don't freeze leaving the simulation area.
  */
 @Mod.EventBusSubscriber(modid = Aoe2Mod.MODID)
 public final class UnitTrackEvents {
@@ -59,7 +59,7 @@ public final class UnitTrackEvents {
                 double dx = e.getX() - p.getX(), dz = e.getZ() - p.getZ();
                 if (dx * dx + dz * dz < FAR * FAR) continue;
                 if (far.size() < MAX) far.add(new Entry(e.getId(), (float) e.getX(), (float) e.getZ(), type));
-                if (e instanceof Mob m && !m.getNavigation().isDone()) {                      // đang đi ở xa: giữ chunk xung quanh nạp
+                if (e instanceof Mob m && !m.getNavigation().isDone()) {                      // moving far away: keep surrounding chunks loaded
                     ChunkPos cp = new ChunkPos(e.blockPosition());
                     lv.getChunkSource().addRegionTicket(FAR_UNIT, cp, 2, cp);
                 }

@@ -8,7 +8,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
-/** Hàm vẽ dùng chung cho các màn hình dùng bộ sprite Bước 2A: ảnh, khung 9 phần, chữ có tỉ lệ, đoạn văn tự xuống dòng. */
+/** Shared draw functions for screens using the Step 2A sprite set: images, nine-slice frames, scaled text, wrapping paragraphs. */
 public final class UiKit {
     private UiKit() {}
 
@@ -20,7 +20,7 @@ public final class UiKit {
         g.blit(s.rl(), x, y, w, h, 0.0F, 0.0F, s.w(), s.h(), s.w(), s.h());
     }
 
-    /** Vẽ vừa chiều rộng w, giữ tỉ lệ, canh giữa theo x; trả về chiều cao đã vẽ. */
+    /** Draw fitted to width w, keeping ratio, centred on x; returns the drawn height. */
     public static int drawFitW(GuiGraphics g, Spr s, int cx, int y, int w) {
         int h = Math.round(s.h() * w / (float) s.w());
         draw(g, s, cx - w / 2, y, w, h);
@@ -31,7 +31,7 @@ public final class UiKit {
         g.blit(rl, x, y, w, h, 0.0F, 0.0F, texW, texH, texW, texH);
     }
 
-    /** Khung 9 phần: bốn góc giữ nguyên, bốn cạnh và giữa kéo giãn. l,t,r,b là viền (px trong ảnh gốc). */
+    /** Nine-slice frame: corners kept, four edges and middle stretched. l,t,r,b are borders (px in the source image). */
     public static void nine(GuiGraphics g, Spr s, int x, int y, int w, int h, int l, int t, int r, int b) {
         ResourceLocation rl = s.rl();
         int sw = s.w(), sh = s.h();
@@ -60,14 +60,14 @@ public final class UiKit {
         text(g, f, c, cx - f.width(c) * scale / 2.0F, y, color, scale, shadow);
     }
 
-    /** Cắt bớt chữ cho vừa bề rộng maxW (px sau tỉ lệ), thêm "..." nếu phải cắt. */
+    /** Trim text to width maxW (px after scale), add "..." if trimmed. */
     public static Component fit(Font f, String s, int maxW, float scale) {
         int limit = Math.max(4, (int) (maxW / scale));
         if (f.width(s) <= limit) return Component.literal(s);
         return Component.literal(f.plainSubstrByWidth(s, Math.max(1, limit - f.width("..."))) + "...");
     }
 
-    /** Đoạn văn tự xuống dòng; trả về số dòng đã vẽ (tối đa maxLines, dòng cuối thêm "..." nếu còn). */
+    /** Wrapping paragraph; returns lines drawn (at most maxLines, the last gets "..." if more). */
     public static int paragraph(GuiGraphics g, Font f, String s, int x, int y, int wrapW, int color, float scale, int maxLines, boolean shadow) {
         if (s == null || s.isEmpty()) return 0;
         List<FormattedCharSequence> lines = f.split(Component.literal(s), Math.max(8, (int) (wrapW / scale)));
@@ -86,7 +86,7 @@ public final class UiKit {
         return Math.round((f.lineHeight + 2) * scale);
     }
 
-    /** Hình chữ nhật (toạ độ canvas) có kiểm tra con trỏ. */
+    /** Rectangle (canvas coordinates) with cursor test. */
     public record Rect(int x, int y, int w, int h) {
         public boolean has(int px, int py) { return px >= x && py >= y && px < x + w && py < y + h; }
     }

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Như RoN (FrustumMixin): với chiếu trực giao không dời khối cắt để "bao trọn khối quanh camera" (vô nghĩa và tốn công). */
+/** Like RoN (FrustumMixin): with orthographic projection don't offset the culling frustum to "enclose the block around the camera" (pointless and costly). */
 @Mixin(Frustum.class)
 public class FrustumMixin {
     @Inject(method = "offsetToFullyIncludeCameraCube", at = @At("HEAD"), cancellable = true)

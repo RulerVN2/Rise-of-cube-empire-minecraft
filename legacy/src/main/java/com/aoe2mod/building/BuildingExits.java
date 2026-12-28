@@ -20,13 +20,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Hình học "ra/vào" công trình: nửa cạnh vùng chiếm (không phụ thuộc hướng xoay), điểm đứng bên ngoài để sinh lính
- * và điểm tiếp cận ở mép công trình để dân làng nộp tài nguyên mà không phải chui vào trong nhà.
+ * Geometry of going "in/out" of buildings: half side of the footprint (rotation independent), standing point outside to spawn soldiers
+ * and approach point at the edge so villagers drop resources without crawling inside.
  */
 public final class BuildingExits {
     private BuildingExits() {}
 
-    /** Nửa cạnh lớn nhất của công trình có lõi loại `kind` (0 nếu lõi không thuộc công trình: Drop-off, Work Area). */
+    /** Largest half side of the building with core type `kind` (0 if the core isn't a building: Drop-off, Work Area). */
     public static int half(AreaKind kind) {
         for (Building b : Building.values()) {
             if (b.core == kind) return Math.max(b.width, b.depth) / 2;
@@ -34,10 +34,10 @@ public final class BuildingExits {
         return 0;
     }
 
-    /** Nửa cạnh lớn nhất của vùng chiếm (không phụ thuộc hướng xoay). */
+    /** Largest half side of the footprint (rotation independent). */
     public static int half(Building b) { return Math.max(b.width, b.depth) / 2; }
 
-    /** v751: theo khung của bộ kiến trúc `v`. */
+    /** v751: by the frame of architecture set `v`. */
     public static int half(Building b, String v) { return Math.max(b.w(v), b.d(v)) / 2; }
 
     private static int height(AreaKind kind) {
@@ -47,7 +47,7 @@ public final class BuildingExits {
         return 3;
     }
 
-    /** Ô đứng được ngoài trời ở (x, z), hoặc null. */
+    /** Standable outdoor cell at (x, z), or null. */
     @Nullable
     private static BlockPos standAt(Level level, int x, int z, int coreY) {
         BlockPos probe = new BlockPos(x, 0, z);
@@ -61,7 +61,7 @@ public final class BuildingExits {
         return p;
     }
 
-    /** Ô đứng được gần (x, z) nhất (tìm tối đa 3 ô quanh), hoặc null. */
+    /** Nearest standable cell to (x, z) (searching up to 3 cells around), or null. */
     @Nullable
     public static BlockPos standNear(Level level, int x, int z, int coreY) {
         for (int r = 0; r <= 3; r++) {
@@ -76,7 +76,7 @@ public final class BuildingExits {
         return null;
     }
 
-    /** Điểm đứng ngoài vùng chiếm của công trình (gần nhất có thể, chọn ngẫu nhiên trong cùng một vòng). */
+    /** Standing point outside the building footprint (as close as possible, random within the same ring). */
     public static BlockPos exitFor(Level level, BlockPos core, AreaKind kind) {
         int half = half(kind);
         for (int r = half + 2; r <= half + 12; r++) {
@@ -93,26 +93,26 @@ public final class BuildingExits {
         return core.above();
     }
 
-    /** Điểm ở mép công trình (cách vùng chiếm 2 block) hướng về phía `from`, để tiếp cận nộp tài nguyên. */
+    /** Point at the building edge (2 blocks from the footprint) toward `from`, for dropping off resources. */
     public static BlockPos approachPoint(Level level, BlockPos core, AreaKind kind, BlockPos from) {
         BlockPos p = approachPoint(level, core, half(kind), from);
         return p == null ? exitFor(level, core, kind) : p;
     }
 
-    /** Như trên với nửa cạnh cho trước; trả về `core` nếu half = 0, null nếu không có chỗ đứng. */
+    /** As above with a given half side; returns `core` if half = 0, null if nowhere to stand. */
     @Nullable
     public static BlockPos approachPoint(Level level, BlockPos core, int half, BlockPos from) {
         if (half == 0) return core;
         int lim = half + 2;
         int dx = Math.max(-lim, Math.min(lim, from.getX() - core.getX()));
         int dz = Math.max(-lim, Math.min(lim, from.getZ() - core.getZ()));
-        if (Math.abs(dx) < lim && Math.abs(dz) < lim) {          // đang ở trong vùng: đẩy ra mép gần nhất
+        if (Math.abs(dx) < lim && Math.abs(dz) < lim) {          // inside the area: push out to the nearest edge
             if (Math.abs(dx) >= Math.abs(dz)) dx = dx >= 0 ? lim : -lim; else dz = dz >= 0 ? lim : -lim;
         }
         return standAt(level, core.getX() + dx, core.getZ() + dz, core.getY());
     }
 
-    /** Đã tới đủ gần để nộp: trong cách vùng chiếm 3 block (hoặc 2,5 block quanh Drop-off) và cùng tầng. */
+    /** Close enough to drop off: within 3 blocks of the footprint (or 2.5 around a Drop-off) and on the same floor. */
     public static boolean atEdge(BlockPos core, AreaKind kind, Vec3 pos) { return atEdge(core, half(kind), pos); }
 
     public static boolean atEdge(BlockPos core, int half, Vec3 pos) {
@@ -122,8 +122,8 @@ public final class BuildingExits {
     }
 
     /**
-     * Đưa mọi lính/dân của `owner` đang kẹt bên trong vùng chiếm công trình của họ ra ngoài (lệnh /aoe2 unstick).
-     * Trả về số đơn vị đã đưa ra.
+     * Move all of `owner`'s soldiers / villagers stuck inside their building footprints out (command /aoe2 unstick).
+     * Returns the number moved out.
      */
     public static int evict(ServerLevel level, UUID owner) {
         int moved = 0;
@@ -147,8 +147,8 @@ public final class BuildingExits {
     }
 
     /**
-     * Gọi mỗi ~20 tick từ đơn vị của `owner`: nếu đứng trong vùng chiếm của công trình của chính mình quá 5 giây
-     * (kẹt trong nhà) thì đưa ra ngoài.
+     * Called every ~20 ticks from `owner`'s units: if standing inside one of their own buildings' footprints over 5 seconds
+     * (stuck indoors), move outside.
      */
     public static void escapeIfInside(Mob m, UUID owner) {
         if (!(m.level() instanceof ServerLevel level) || m.isPassenger() && !(m.getVehicle() instanceof Mob)) return;
@@ -157,7 +157,7 @@ public final class BuildingExits {
             int half = half(be.getKind());
             if (half == 0) continue;
             BlockPos c = be.getBlockPos();
-            net.minecraft.world.phys.AABB hb = be.hitbox();       // vùng chiếm thật (theo hướng xoay), không phải hình vuông ngoại tiếp
+            net.minecraft.world.phys.AABB hb = be.hitbox();       // the real footprint (by rotation), not the enclosing square
             boolean in = hb != null
                     ? body.getX() > hb.minX + 0.2D && body.getX() < hb.maxX - 0.2D && body.getZ() > hb.minZ + 0.2D && body.getZ() < hb.maxZ - 0.2D
                       && body.getY() >= c.getY() - 1.0D && body.getY() <= c.getY() + height(be.getKind())

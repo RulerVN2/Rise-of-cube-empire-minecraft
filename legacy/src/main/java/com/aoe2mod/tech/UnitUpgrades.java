@@ -15,11 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Đổi lính cũ thành lính đời mới khi nghiên cứu xong nâng cấp (giữ chủ, lệnh, thế đứng, tỉ lệ máu). */
+/** Turn old soldiers into the new tier when the upgrade finishes (keeping owner, order, stance, health ratio). */
 public final class UnitUpgrades {
     private UnitUpgrades() {}
 
-    /** Mọi lính `from` của `owner` đang nạp ở mọi chiều không gian được nâng thành đời hiện tại. */
+    /** Every `from` soldier of `owner` loaded in any dimension is upgraded to the current tier. */
     public static int convertAll(MinecraftServer server, UUID owner, String from) {
         String target = Techs.resolve(PlayerTechData.get(server).techs(owner), from);
         if (target.equals(from)) return 0;
@@ -35,7 +35,7 @@ public final class UnitUpgrades {
         return n;
     }
 
-    /** Áp lại chỉ số công nghệ Blacksmith cho mọi lính của `owner` đang nạp (sau khi nghiên cứu xong). */
+    /** Reapply Blacksmith tech stats to all `owner`'s loaded soldiers (after research). */
     public static void refreshAll(MinecraftServer server, UUID owner) {
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity e : level.getAllEntities()) {
@@ -45,7 +45,7 @@ public final class UnitUpgrades {
         }
     }
 
-    /** Thay `old` bằng một lính mới thuộc loại `to`, cùng chỗ đứng và trạng thái. */
+    /** Replace `old` with a new soldier of type `to`, same spot and state. */
     public static AoeUnitEntity replace(AoeUnitEntity old, UnitType to) {
         if (!(old.level() instanceof ServerLevel level) || !old.isAlive() || old.getUnit() == to) return null;
         AoeUnitEntity neu = ModEntities.UNITS.get(to).get().create(level);
@@ -55,13 +55,13 @@ public final class UnitUpgrades {
         neu.finalizeSpawn(level, level.getCurrentDifficultyAt(old.blockPosition()), MobSpawnType.MOB_SUMMONED, null, null);
         Entity vehicle = old.getVehicle();
         old.stopRiding();
-        if (vehicle instanceof AbstractHorse) vehicle.discard();     // kỵ binh cũ để lại ngựa: bỏ ngựa cũ
+        if (vehicle instanceof AbstractHorse) vehicle.discard();     // old cavalry leaves a horse: remove the old horse
         old.discard();
         level.addFreshEntity(neu);
         neu.getOwnerUUID().ifPresent(id -> {
             ServerPlayer sp = level.getServer().getPlayerList().getPlayer(id);
             if (sp != null) TeamColors.join(neu, sp);
-            else if (com.aoe2mod.game.ai.AiPlayers.isAi(level.getServer(), id)) TeamColors.joinColor(neu, level.getServer(), com.aoe2mod.civ.Owners.color(level.getServer(), id));   // người chơi máy
+            else if (com.aoe2mod.game.ai.AiPlayers.isAi(level.getServer(), id)) TeamColors.joinColor(neu, level.getServer(), com.aoe2mod.civ.Owners.color(level.getServer(), id));   // AI player
         });
         return neu;
     }

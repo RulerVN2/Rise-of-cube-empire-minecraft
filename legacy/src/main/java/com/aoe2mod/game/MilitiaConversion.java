@@ -13,11 +13,11 @@ import net.minecraft.world.entity.Mob;
 import java.util.List;
 import java.util.UUID;
 
-/** v786 (như RoN): dân làng gần Town Center được gọi lên thành Militia; ra khỏi vùng Town Center thì tự trở lại dân làng.
- *  Khác RoN: phải có Governor Center (Mill của Villager) đã xây xong mới mở khóa. */
+/** v786 (like RoN): villagers near the Town Center are called up as Militia; leaving the Town Center area they turn back into villagers.
+ *  Differs from RoN: a finished Governor Center (Villager's Mill) is needed to unlock. */
 public final class MilitiaConversion {
     public static final String TAG = "aoe2_called_militia";
-    /** Khoảng cách tối đa tới Town Center (ngang, block). */
+    /** Max distance to the Town Center (horizontal, blocks). */
     public static final int RANGE = 30;
     /** Extended Muster (Governor Center research). */
     public static final int RANGE_EXTENDED = 40;
@@ -44,7 +44,7 @@ public final class MilitiaConversion {
         return false;
     }
 
-    /** Lệnh của người chơi. Trả về số dân đã thành Militia; gửi thông báo cho người chơi. */
+    /** Player's order. Returns the number of villagers turned into Militia; messages the player. */
     public static int call(ServerPlayer p, List<VillagerUnit> villagers) {
         if (!(p.level() instanceof ServerLevel sl) || villagers.isEmpty()) return 0;
         if (com.aoe2mod.civ.Owners.civ(sl.getServer(), p.getUUID()) != com.aoe2mod.civ.Civ.HUMAN
@@ -66,7 +66,7 @@ public final class MilitiaConversion {
         return n;
     }
 
-    /** Mỗi giây: Militia được gọi mà đã rời vùng Town Center (hoặc mất Town Center) thì trở lại làm dân làng. */
+    /** Every second: called-up Militia that left the Town Center area (or lost the Town Center) turn back into villagers. */
     public static void tick(AoeUnitEntity u) {
         if (u.level().isClientSide() || u.tickCount < 100 || u.tickCount % 20 != 0 || !u.getTags().contains(TAG) || !u.isAlive()) return;
         if (!(u.level() instanceof ServerLevel sl)) return;

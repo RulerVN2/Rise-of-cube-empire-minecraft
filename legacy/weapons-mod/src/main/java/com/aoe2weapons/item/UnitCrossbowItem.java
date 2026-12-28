@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Nỏ của Pillager / Mounted Crossbowman: mũi tên mạnh hơn nỏ thường,
- * và có thể có thời gian "hồi" sau mỗi phát bắn (Mounted Crossbowman bắn chậm nhưng đau).
+ * Pillager / Mounted Crossbowman crossbow: stronger bolts than a normal crossbow,
+ * and may have a "cooldown" after each shot (Mounted Crossbowman fires slowly but hits hard).
  */
 public class UnitCrossbowItem extends CrossbowItem implements RangedBoost {
     private final double damageMultiplier;
@@ -30,7 +30,7 @@ public class UnitCrossbowItem extends CrossbowItem implements RangedBoost {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         boolean wasCharged = isCharged(player.getItemInHand(hand));
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
-        // Vừa bắn xong (từ có đạn -> hết đạn): áp thời gian hồi
+        // Just fired (from loaded -> empty): apply the cooldown
         if (wasCharged && fireCooldown > 0 && !isCharged(result.getObject())) {
             player.getCooldowns().addCooldown(this, fireCooldown);
         }

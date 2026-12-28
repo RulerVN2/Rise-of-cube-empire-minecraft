@@ -15,13 +15,13 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 import java.util.UUID;
 
-/** Kiểu AoE2: xây xong công trình kinh tế thì những dân làng vừa xây tự đi làm tài nguyên quanh đó (Lumber Camp -> chặt gỗ...). */
+/** AoE2 style: after an economy building finishes, the villagers who built it go gather resources nearby (Lumber Camp -> chop wood...). */
 public final class AutoWork {
     private AutoWork() {}
 
     private static final int SEARCH = 24;
 
-    /** Gọi khi công trình `core` (loại `kind`) của `owner` vừa xây xong. */
+    /** Called when building `core` (type `kind`) of `owner` has just finished. */
     public static void onBuilt(ServerLevel level, BlockPos core, AreaKind kind, UUID owner) {
         if (owner == null) return;
         Profession job;
@@ -45,10 +45,10 @@ public final class AutoWork {
         }
     }
 
-    /** Cho AI kịch bản: khối tài nguyên loại `type` gần `core` nhất (như lúc xây xong trại). */
+    /** For the scripted AI: the resource block of `type` nearest `core` (as when a camp finishes). */
     public static BlockPos nearestDeposit(ServerLevel level, BlockPos core, ResourceType type) { return nearest(level, core, type); }
 
-    /** Khối tài nguyên loại `type` gần `core` nhất (trong SEARCH block); với mỏ đá chỉ nhận khối lộ thiên. */
+    /** Resource block of `type` nearest `core` (within SEARCH blocks); for stone only exposed blocks. */
     private static BlockPos nearest(ServerLevel level, BlockPos core, ResourceType type) {
         BlockPos best = null;
         double bd = Double.MAX_VALUE;

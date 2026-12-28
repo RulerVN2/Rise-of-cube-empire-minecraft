@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""v752: nhập bộ 36 công trình tỉ lệ RoN (tools/art_packs/ron36/<Phe>/NN_Ten.schem, Sponge v3) cho Villager (Human),
-Illager (Nomad), The Horde (Horde). Bộ này đã được cắt / thu sẵn theo tỉ lệ Reign of Nether (xem ron36/DOC_TRUOC.txt,
-Kich_thuoc_36.csv), nên chỉ chuyển nguyên khối, KHÔNG cắt hay xoay thêm.
+"""v752: import the 36 RoN scale buildings (tools/art_packs/ron36/<Faction>/NN_Name.schem, Sponge v3) for Villager (Human),
+Illager (Nomad), The Horde (Horde). This set is already cut / scaled to Reign of Nether proportions (see ron36/DOC_TRUOC.txt,
+Kich_thuoc_36.csv), so blocks are converted as is, NO further cutting or rotating.
 
-Dùng:  python3 tools/import_ron36.py         -> ghi data/aoe2/buildings/<slot>_<civ>.json và in bảng khung
-       python3 tools/import_ron36.py --dry   -> chỉ in bảng khung
-In ra dòng Java cho Building.VARIANT_FRAMES (khung riêng theo bộ kiến trúc).
+Use:  python3 tools/import_ron36.py         -> write data/aoe2/buildings/<slot>_<civ>.json and print the frame table
+       python3 tools/import_ron36.py --dry   -> print the frame table only
+Print the Java lines for Building.VARIANT_FRAMES (own frames per architecture set).
 
-Quy ước:
-- Lớp y=0 của file là nền đất riêng của mẫu (min y gốc = 0, hoặc file cao hơn gốc vì thêm lớp đất lót) -> y=-1 của mẫu
-  (lớp móng, dựng cùng tầng 0). Mẫu Horde lấy từ y=1 của pack (không có nền) thì y giữ nguyên.
-- Khung = W x (tầng cao nhất + 2) x L của file. Ô lõi (W/2, 0, L/2) bỏ khối (lõi công trình đặt ở đó).
-- Màu phe: len / thảm / cờ / giường màu -> blue_* (PlayerColor đổi màu), kính tím -> kính hồng (như import_packs.py);
-  mẫu không có khối màu phe thì thêm 1 khối len xanh trên đỉnh.
-- Khối Minecraft 1.21+ đổi sang 1.20.1 bằng to_1201 của import_packs.py.
+Conventions:
+- Layer y=0 of the file is the template's own ground (original min y = 0, or a file raised by a dirt underlayer) -> template y=-1
+  (foundation layer, built with level 0). Horde templates taken from y=1 of the pack (no floor) keep y.
+- Frame = W x (highest level + 2) x L of the file. The core cell (W/2, 0, L/2) is removed (the building core goes there).
+- Faction colour: coloured wool / carpet / banner / bed -> blue_* (PlayerColor recolours), purple glass -> pink glass (like import_packs.py);
+  templates without faction colour blocks get 1 green wool on top.
+- Minecraft 1.21+ blocks converted to 1.20.1 with import_packs.py's to_1201.
 """
 import csv, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,7 +31,7 @@ SLOTS = {
     "Horde": ("horde", ["town_center", "house", "lumber_camp", "witch_hut", "mill", "barracks", "crypt", "swamp_nest", "stable",
                         "siege_workshop", "university", "blacksmith"]),
 }
-SKIP = {("human", "keep")}            # chủ dự án: bỏ Keep của Villager (giữ mẫu cũ)
+SKIP = {("human", "keep")}            # project owner: drop the Villager's Keep (keep the old template)
 ALSO = {"lumber_camp": ["mining_camp"]}
 
 

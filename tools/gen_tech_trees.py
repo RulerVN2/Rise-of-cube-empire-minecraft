@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Vẽ cây công nghệ của từng civ từ Techs.java + danh sách khóa của civ (aoe2_civs.py), bằng Graphviz.
-Chạy: python3 tools/gen_tech_trees.py [thư_mục_ra]  (mặc định: ../../tech_trees ngoài dự án). Cần lệnh `dot`."""
+"""Draw each civ's tech tree from Techs.java + the civ's locked list (aoe2_civs.py) with Graphviz.
+Run: python3 tools/gen_tech_trees.py [out_folder]  (default: ../../tech_trees outside the project). Needs the `dot` command."""
 import html, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -10,7 +10,7 @@ JAVA = os.path.join(HERE, "..", "src", "main", "java", "com", "aoe2mod", "tech",
 LANG = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2", "lang", "en_us.json")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "tech_trees")
 AGES = ["Dark Age", "Feudal Age", "Castle Age", "Imperial Age"]
-# màu theo công trình (đọc nhanh: nhóm công trình)
+# colour by building (quick read: building groups)
 COLORS = {"TOWN_CENTER": "#c9b07a", "MILL": "#9fbf6a", "LUMBER_CAMP": "#5d8a3c", "MINING_CAMP": "#8c8c94", "ARCHERY_RANGE": "#d6b83a",
           "BARRACKS": "#b5483a", "STABLE": "#7a5cb8", "SIEGE_WORKSHOP": "#6b6f78", "UNIVERSITY": "#6080bc", "BLACKSMITH": "#4a5568",
           "MARKET": "#c08a2e", "MONASTERY": "#e0a030", "CASTLE": "#777b88", "DOCK": "#3a7fa6"}
@@ -42,7 +42,7 @@ def parse_techs():
     direct = re.compile(r"^\s{8}ALL\.add\(new Tech\((.*)\)\);")
     for line in open(JAVA, encoding="utf-8"):
         d = direct.match(line)
-        if d:                                               # Tech viết trực tiếp: (id, building, minAge, food, wood, gold, _, sec*20, requires, from, to, toAge)
+        if d:                                               # Techs written directly: (id, building, minAge, food, wood, gold, _, sec*20, requires, from, to, toAge)
             parts = [val(a) for a in split_args(d.group(1).split("//")[0])]
             if len(parts) >= 9 and isinstance(parts[2], int) and 0 <= parts[2] <= 3:
                 sec_txt = split_args(d.group(1).split("//")[0])[7]
@@ -71,7 +71,7 @@ def parse_techs():
         else:                                               # mil: (building, id, minAge, food, wood, gold, seconds, requires)
             b, i, a, f, w, g, sec, req = args; frm = None
         if not isinstance(a, int) or not 0 <= a <= 3 or not isinstance(i, str) or i == "to":
-            continue                                        # bỏ qua dòng trong thân hàm trợ giúp (up/upw/mil gọi lẫn nhau)
+            continue                                        # skip lines inside helper bodies (up/upw/mil call each other)
         techs.append(dict(id=i, building=b, age=a, food=f, wood=w, gold=g, sec=sec, requires=req, frm=frm))
     return techs
 
@@ -88,7 +88,7 @@ ICONS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "aoe2", "
 
 
 def _html(t, label, col):
-    """Ô gọn: icon 32px + tên + chi phí/thời gian, nền theo nhóm công trình."""
+    """Compact cell: 32px icon + name + cost/time, background by building group."""
     icon = os.path.join(ICONS, t["id"] + ".png")
     img = f'<IMG SRC="{os.path.abspath(icon)}" SCALE="TRUE"/>' if os.path.exists(icon) else ""
     cost = " ".join(f"{v}{k}" for v, k in ((t["food"], "F"), (t["wood"], "W"), (t["gold"], "G")) if v) or "free"

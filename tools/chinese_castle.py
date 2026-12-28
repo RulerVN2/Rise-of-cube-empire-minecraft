@@ -1,5 +1,5 @@
-"""Castle Trung Hoa 19x28x19 (x, y, z), mặt trước z=0, lõi (bục huấn luyện) ở (9,0,9) giữa đại điện.
-Tường đá có chân vát + lỗ châu mai, 4 đình góc mái cong, nhà cổng đỏ có đèn lồng, đại điện chùa 5 tầng cột đỏ mái ngói xám, đỉnh vàng + cờ đội, sân lát đá có giếng."""
+"""Chinese Castle 19x28x19 (x, y, z), front z=0, core (training stand) at (9,0,9) mid great hall.
+Stone walls with sloped base + crenels, 4 curved roof corner pavilions, red gatehouse with lanterns, 5 storey pagoda hall with red pillars and grey tiles, gold top + team flags, paved yard with a well."""
 import json, os, sys
 from bgrid import Grid, stairs
 from asian_buildings import PILLAR, BEAM, PLASTER, STONE, ROOF, TEAM, hip, wall_rect, tiles, dummy
@@ -20,7 +20,7 @@ RSLAB = "minecraft:deepslate_tile_slab[type=bottom]"
 
 
 def eave(g, x0, x1, z0, z1, y, lant=True):
-    """Mái hip + vành mái hiên ngoài bằng slab, bốn góc vểnh lên 2 nấc (mái cong), đèn lồng treo ở góc."""
+    """Hip roof + outer eaves of slabs, four corners lifted 2 steps (curved roof), lanterns hung at corners."""
     hip(g, x0, x1, z0, z1, y, "deepslate_tile", horn=True)
     a, b, c, d = x0 - 1, x1 + 1, z0 - 1, z1 + 1
     for x in range(a, b + 1):
@@ -46,7 +46,7 @@ def beam_top(g, x0, x1, z0, z1, y):
 
 def castle():
     g = Grid(W, H, D)
-    # nền: sân lát đá, ngoài tường đất/sỏi, đường chính lát đá mịn
+    # floor: paved yard, dirt/gravel outside walls, smooth main path
     for x in range(W):
         for z in range(D):
             inside = 2 <= x <= 16 and 2 <= z <= 16
@@ -55,7 +55,7 @@ def castle():
     for x in (8, 9, 10):
         for z in range(0, 6):
             g.set(x, -1, z, "minecraft:smooth_stone")
-    # tường thành dày 2, cao y0..4, đường đi y5 + lỗ châu mai phía ngoài
+    # 2 thick walls, y0..4, walkway y5 + outer crenels
     for (x, z) in WALL:
         g.fill(x, 0, z, x, 4, z, SB)
         outer = x in (2, 16) or z in (2, 16)
@@ -64,14 +64,14 @@ def castle():
                 g.set(x, 5, z, SB)
         else:
             g.set(x, 5, z, SLAB)
-    # chân vát
+    # sloped base
     for z in range(2, 17):
         g.set(1, 0, z, stairs("stone_brick_stairs", "west")); g.set(17, 0, z, stairs("stone_brick_stairs", "east"))
     for x in range(2, 17):
         g.set(x, 0, 17, stairs("stone_brick_stairs", "south"))
         if not 7 <= x <= 11:
             g.set(x, 0, 1, stairs("stone_brick_stairs", "north"))
-    # ---- nhà cổng: x7..11, z1..4, đường qua x8..10
+    # ---- gatehouse: x7..11, z1..4, passage x8..10
     g.fill(7, 0, 1, 11, 4, 4, SB)
     for x in (8, 9, 10):
         for y in range(0, 4):
@@ -80,7 +80,7 @@ def castle():
     for x in (8, 9, 10):
         for z in range(0, 5):
             g.set(x, -1, z, "minecraft:smooth_stone")
-    for z in (1, 4):                                  # vòm cổng
+    for z in (1, 4):                                  # gate arch
         g.set(8, 3, z, stairs("stone_brick_stairs", "east", "top")); g.set(10, 3, z, stairs("stone_brick_stairs", "west", "top"))
         g.set(9, 3, z, SB)
     wall_rect(g, 7, 11, 1, 4, 5, 7, (9,))
@@ -91,7 +91,7 @@ def castle():
     hip(g, 7, 11, 1, 4, 10, "deepslate_tile", horn=True)
     for (x, z) in ((6, 0), (12, 0), (6, 5), (12, 5)):
         g.set(x, 7, z, LANT_H)
-    # ---- 4 đình góc: hai đình trước cao, hai đình sau thấp
+    # ---- 4 corner pavilions: two front ones tall, two back ones low
     for (cx, cz) in ((3, 3), (15, 3), (3, 15), (15, 15)):
         low = cz > 10
         g.fill(cx - 1, 0, cz - 1, cx + 1, 5, cz + 1, SB)
@@ -109,7 +109,7 @@ def castle():
         else:
             hip(g, cx - 1, cx + 1, cz - 1, cz + 1, top + 2, "deepslate_tile")
             g.set(cx, top + 3, cz, "minecraft:gold_block")
-    # ---- đại điện chùa 5 tầng (thân cao 4-5 khối, lộ cột đỏ + tường trắng)
+    # ---- 5 storey pagoda hall (body 4-5 blocks high, exposed red pillars + white walls)
     for x in range(7, 12):
         for z in range(7, 12):
             g.set(x, -1, z, "minecraft:polished_andesite")
@@ -127,7 +127,7 @@ def castle():
         g.set(x, 4, z, LANT_H)
     beam_top(g, 6, 12, 6, 12, 4)
     eave(g, 5, 13, 5, 13, 5)
-    # tầng 2: y6..9
+    # storey 2: y6..9
     wall_rect(g, 7, 11, 7, 11, 6, 9, (9,))
     for y in (7, 8):
         for x in (7, 11):
@@ -139,16 +139,16 @@ def castle():
         g.set(9, y, 7, PANE_Z); g.set(9, y, 11, PANE_Z)
     beam_top(g, 7, 11, 7, 11, 9)
     eave(g, 6, 12, 6, 12, 10)
-    # tầng 3: y11..14
+    # storey 3: y11..14
     wall_rect(g, 8, 10, 8, 10, 11, 14, ())
     for y in (12, 13):
         g.set(9, y, 8, PANE_Z); g.set(9, y, 10, PANE_Z); g.set(8, y, 9, PANE_X); g.set(10, y, 9, PANE_X)
     beam_top(g, 8, 10, 8, 10, 14)
     eave(g, 7, 11, 7, 11, 15)
-    # tầng 4: cột y16..18
+    # storey 4: pillars y16..18
     g.fill(9, 16, 9, 9, 18, 9, PILLAR)
     eave(g, 8, 10, 8, 10, 19)
-    # tầng 5: tháp nhỏ + chóp
+    # storey 5: small tower + spire
     g.fill(9, 20, 9, 9, 21, 9, PILLAR)
     g.set(9, 22, 9, tiles("deepslate_tile"))
     for (dx, dz, f) in ((-1, 0, "east"), (1, 0, "west"), (0, -1, "south"), (0, 1, "north")):
@@ -157,7 +157,7 @@ def castle():
     g.set(10, 23, 9, TEAM); g.set(10, 24, 9, TEAM)
     g.set(9, 25, 9, "minecraft:gold_block")
     g.set(9, 26, 9, "minecraft:lightning_rod[facing=up]")
-    # ---- chi tiết tường: trụ chống, khe bắn, lan can, cờ
+    # ---- wall details: buttresses, slits, railing, flags
     for z in (6, 12):
         for y in range(0, 5):
             g.set(1, y, z, SB); g.set(17, y, z, SB)
@@ -176,14 +176,14 @@ def castle():
         pass
     for z in (6, 12):
         g.set(1, 5, z, TEAM); g.set(17, 5, z, TEAM)
-    # bệ đá quanh đại điện + bậc thềm trước cửa
+    # stone plinth around the hall + steps before the door
     for x in range(5, 14):
         for z in range(5, 14):
             if x in (5, 13) or z in (5, 13):
                 g.set(x, 0, z, SLAB)
     for x in (8, 9, 10):
         g.set(x, 0, 5, stairs("stone_brick_stairs", "north"))
-    # ---- sân: giếng, cọc tập, đèn đá, cây cảnh
+    # ---- yard: well, training posts, stone lanterns, plants
     g.set(4, 0, 9, "minecraft:water_cauldron[level=3]")
     for (x, z) in ((4, 8), (4, 10), (5, 9)):
         g.set(x, 0, z, "minecraft:cobblestone_wall")
@@ -203,7 +203,7 @@ def write(data_dir):
     palette = sorted(set(g.b.values()))
     idx = {p: i for i, p in enumerate(palette)}
     blocks = [[x, y, z, idx[v]] for (x, y, z), v in sorted(g.b.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2]))]
-    for name in ("castle_chinese.json", "castle_asia.json"):      # tạm dùng chung cho mọi civ châu Á (Japanese / Mongols chưa có castle riêng)
+    for name in ("castle_chinese.json", "castle_asia.json"):      # temporarily shared by all Asian civs (Japanese / Mongols have no own castle yet)
         with open(os.path.join(data_dir, "buildings", name), "w", encoding="utf-8") as f:
             json.dump({"size": [g.w, g.h, g.d], "palette": palette, "blocks": blocks}, f); f.write("\n")
     return g
