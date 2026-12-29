@@ -213,6 +213,31 @@ public class ProductionItems {
     public static final ResearchBeaconLevel4 RESEARCH_BEACON_LEVEL_4 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "beacon_level_4"), new ResearchBeaconLevel4());
     public static final ResearchBeaconLevel5 RESEARCH_BEACON_LEVEL_5 = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "beacon_level_5"), new ResearchBeaconLevel5());
 
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_transport"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.TRANSPORT));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_PIERCER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_piercer"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.PIERCER));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_STEAM_CANNON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_steam_cannon"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.STEAM_CANNON));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_PIRATE_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_pirate_transport"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.PIRATE_TRANSPORT));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_FLAME_WARCOG = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_flame_warcog"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.FLAME_WARCOG));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_CATAPULT_GALLEON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_catapult_galleon"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.CATAPULT_GALLEON));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_DARK_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_dark_transport"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.DARK_TRANSPORT));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_MONSTER_CANOE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_monster_canoe"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.MONSTER_CANOE));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_ZOMBIE_SIEGE_SHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_zombie_siege_ship"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.ZOMBIE_SIEGE_SHIP));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_NETHER_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_nether_transport"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.NETHER_TRANSPORT));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_LAVA_GHAST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_lava_ghast"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.LAVA_GHAST));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_OBSIDIAN_WARSHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_obsidian_warship"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.OBSIDIAN_WARSHIP));
+
     private static <T extends ProductionItem> T register(ResourceLocation id, T building) {
         return Registry.register(ReignOfNetherRegistries.PRODUCTION_ITEM, id, building);
     }

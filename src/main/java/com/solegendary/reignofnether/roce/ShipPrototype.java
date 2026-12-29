@@ -282,6 +282,18 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         return null;
     }
 
+    /** like nearestWater, but further out and never on top of another ship: where a shipyard puts a new one */
+    public BlockPos freeWater(BlockPos p) {
+        for (int r = 0; r <= 10; r++)
+            for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                BlockPos w = water(p.offset(dx, 0, dz));
+                if (w != null && navigable(w) && level().getEntitiesOfClass(ShipPrototype.class,
+                        new net.minecraft.world.phys.AABB(w.above()).inflate(3, 2, 3)).isEmpty()) return w;
+            }
+        return null;
+    }
+
     /** Sails to the clicked block, or (dry land, a shore) to the reachable water closest to it.
      *  false if this ship's water comes no closer than SHORE_REACH blocks to it. */
     public boolean sailTo(BlockPos dest) {
