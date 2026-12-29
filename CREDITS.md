@@ -230,3 +230,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 ## Illager Fleet (prototype) - the project owner, refined with AI
 - Models, textures, icons, animations and the Pirate Dock of the pack "Illager Navy" (Transport Ship, Flame Warcog, Catapult Galleon): designed by the project owner, who drew the base frames and had an AI tool refine them.
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`). Source files are kept in `tools/art_navy/illager/`.
+
+## The Horde and Nether Fleets (prototype) - the project owner, refined with AI
+- Models, textures, icons, animations and shipyards of the packs "The Horde Navy" (Dark Transport, Monster Canoe, Zombie Siege Ship, Haunted Shipyard) and "Nether Navy" (Nether Transport, Lava Ghast, Obsidian Warship, Bastion Shipyard): designed by the project owner, who drew the base frames and had an AI tool refine them.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`). Source files are kept in `tools/art_navy/horde/` and `tools/art_navy/nether/`.

@@ -13,11 +13,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
-/** PROTOTYPE: the Piercer Galley's bolt, pointed along its flight. */
+/** PROTOTYPE: the Piercer Galley's bolt or the Monster Canoe's bone dart, pointed along its flight. */
 public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/villager_ship_piercing_bolt.png");
     private final RoceBbModel<Mob> model = new RoceBbModel<>("villager_ship_piercing_bolt", RoceBbModel.Kind.STATIC);
+
+    private static final ResourceLocation BONE_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/horde_ship_bone_dart.png");
+    private final RoceBbModel<Mob> bone = new RoceBbModel<>("horde_ship_bone_dart", RoceBbModel.Kind.STATIC);
 
     public ShipBoltRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
 
@@ -28,11 +32,11 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
         pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partialTick, bolt.xRotO, bolt.getXRot())));
         pose.translate(0.0F, 1.5F, 0.0F);       // the model is built in entity model space: y down, its origin 1.5 blocks up
         pose.scale(1.0F, -1.0F, 1.0F);
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        (bolt.isBone() ? bone : model).renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(bolt))), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         pose.popPose();
         super.render(bolt, yaw, partialTick, pose, buffers, light);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(RoceShipBolt bolt) { return TEXTURE; }
+    public ResourceLocation getTextureLocation(RoceShipBolt bolt) { return bolt.isBone() ? BONE_TEXTURE : TEXTURE; }
 }

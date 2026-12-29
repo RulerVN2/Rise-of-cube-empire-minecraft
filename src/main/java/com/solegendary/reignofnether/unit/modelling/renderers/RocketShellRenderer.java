@@ -32,24 +32,27 @@ public class RocketShellRenderer extends ThrownItemRenderer<RoceShell> {
 
     @Override
     public void render(RoceShell shell, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-        if (shell.isShipStone()) { drawShipStone(shell, pt, ps, buf, light); return; }
+        if (shell.getShipShot() > 0) { drawShipShot(shell, pt, ps, buf, light); return; }
         if (shell.isGreatbolt()) { drawGreatbolt(shell, pt, ps, buf, light); return; }
         if (RoceGunSprite.draw(shell, shell.getOwner(), pt, ps, buf)) return;
         super.render(shell, yaw, pt, ps, buf, light);
     }
 
-    private static final ResourceLocation STONE_TEX = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/illager_ship_stone_shot.png");
-    private static RoceBbModel<Mob> stone;
+    private static final String[] SHIP_SHOTS = {"illager_ship_stone_shot", "horde_ship_zombie_payload", "nether_ship_magma_shot", "nether_ship_obsidian_shot"};
+    @SuppressWarnings("unchecked")
+    private static final RoceBbModel<Mob>[] shots = new RoceBbModel[SHIP_SHOTS.length];
 
-    private static void drawShipStone(RoceShell shell, float pt, PoseStack ps, MultiBufferSource buf, int light) {
-        if (stone == null) stone = new RoceBbModel<>("illager_ship_stone_shot", RoceBbModel.Kind.STATIC);
+    private static void drawShipShot(RoceShell shell, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+        int i = shell.getShipShot() - 1;
+        if (shots[i] == null) shots[i] = new RoceBbModel<>(SHIP_SHOTS[i], RoceBbModel.Kind.STATIC);
         ps.pushPose();
         float turn = (shell.tickCount + pt) * 18.0F;
         ps.mulPose(Axis.XP.rotationDegrees(turn));
         ps.mulPose(Axis.ZP.rotationDegrees(turn * 0.6F));
         ps.translate(0.0F, 1.5F, 0.0F);      // the model is built in entity model space: y down, its origin 1.5 blocks up
         ps.scale(1.0F, -1.0F, 1.0F);
-        stone.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(STONE_TEX)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/" + SHIP_SHOTS[i] + ".png");
+        shots[i].renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         ps.popPose();
     }
 

@@ -640,6 +640,36 @@ public class EntityRegistrar {
                     .sized(2.2F, 1.4F)
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_pirate_transport").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_DARK_TRANSPORT = ENTITIES.register("ship_dark_transport",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_dark_transport").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_MONSTER_CANOE = ENTITIES.register("ship_monster_canoe",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_monster_canoe").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_ZOMBIE_SIEGE_SHIP = ENTITIES.register("ship_zombie_siege_ship",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_zombie_siege_ship").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_NETHER_TRANSPORT = ENTITIES.register("ship_nether_transport",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .fireImmune().build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_nether_transport").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_LAVA_GHAST = ENTITIES.register("ship_lava_ghast",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .fireImmune().build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_lava_ghast").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_OBSIDIAN_WARSHIP = ENTITIES.register("ship_obsidian_warship",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .fireImmune().build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_obsidian_warship").toString()));
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_FLAME_WARCOG = ENTITIES.register("ship_flame_warcog",
             () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
                     .sized(2.2F, 1.4F)

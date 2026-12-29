@@ -211,7 +211,8 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             float since = (ageInTicks - ship.attackStart) / 20.0F;
             if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "attack") && since >= 0 && since < len(prefix + "attack")) play(prefix + "attack", since);
             else if (!RoceBbRenderer.drawingPortrait && (e.getX() - e.xo) * (e.getX() - e.xo) + (e.getZ() - e.zo) * (e.getZ() - e.zo) > 1.0E-4) play(prefix + "sail", ageInTicks / 20.0F);
-            else play(prefix + "idle", ageInTicks / 20.0F);
+            else if (clips.containsKey(prefix + "idle")) play(prefix + "idle", ageInTicks / 20.0F);
+            else play(prefix + (e.level().getFluidState(e.blockPosition()).is(net.minecraft.tags.FluidTags.LAVA) ? "swim_lava" : "swim_water"), ageInTicks / 20.0F);   // the Lava Ghast
         } else if (kind == Kind.WIZARD) {
             if (e.deathTime > 0 && clips.containsKey("death")) play("death", e.deathTime / 20.0F * len("death"));
             else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));

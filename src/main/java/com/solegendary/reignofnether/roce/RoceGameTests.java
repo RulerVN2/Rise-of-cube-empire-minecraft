@@ -3384,6 +3384,74 @@ public class RoceGameTests {
         });
     }
 
+    @AfterBatch(batch = "roce_ship_dead") public static void clearAfterShipDead(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    /** Horde and Nether: a dart stops in the first enemy, the lobbed shots land, a Nether hull crosses lava unhurt, and the Lava Ghast leaves land units alone. */
+    @GameTest(template = "empty", batch = "roce_ship_dead", timeoutTicks = 800)
+    public static void hordeAndNetherShips(GameTestHelper h) {
+        flatArea(h, 60, 50);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 46, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 30, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 34, 45, Blocks.LAVA);
+        fill(h, 1, 57, -3, 0, 31, 33, Blocks.STONE);
+        for (int[] r : new int[][] {{14, 6}, {16, 6}, {28, 16}}) fill(h, r[0], r[0], -3, 0, r[1], r[1], Blocks.STONE);
+        var canoe = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_MONSTER_CANOE.get(), lv, h.absolutePos(new BlockPos(9, 1, 6)), "cap_a");
+        var siege = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_ZOMBIE_SIEGE_SHIP.get(), lv, h.absolutePos(new BlockPos(16, 1, 16)), "cap_a");
+        var warship = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_OBSIDIAN_WARSHIP.get(), lv, h.absolutePos(new BlockPos(8, 1, 39)), "cap_a");
+        var ghast = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_LAVA_GHAST.get(), lv, h.absolutePos(new BlockPos(46, 1, 24)), "cap_a");
+        h.assertTrue(canoe != null && siege != null && warship != null && ghast != null, "Ships did not spawn");
+        int[][] at = {{14, 6}, {16, 6}, {28, 16}};                          // canoe's target, the enemy behind it, siege target
+        MilitiaUnit[] m = new MilitiaUnit[3];
+        float[] hp = new float[3];
+        ShipPrototype[] prey = new ShipPrototype[1];
+        float[] start = new float[2];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                for (int i = 0; i < 3; i++) {
+                    var pos = h.absolutePos(new BlockPos(at[i][0], 1, at[i][1]));
+                    m[i] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, pos, "cap_b");
+                    m[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    m[i].setHealth(1000);
+                    m[i].setNoAi(true);
+                    var p = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos);
+                    m[i].teleportTo(p.x, p.y, p.z);
+                    hp[i] = m[i].getHealth();
+                }
+                canoe.setYRot(-90);
+                canoe.setUnitAttackTargetForced(m[0]);
+                siege.setUnitAttackTargetForced(m[2]);
+                ghast.setUnitAttackTargetForced(m[2]);
+                warship.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(40, 0, 39)));
+                start[0] = warship.getHealth();
+            }
+            if (t[0] == 300) {
+                h.assertTrue(ghast.shotsFired == 0, "the Lava Ghast shot at a land unit");
+                prey[0] = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(46, 1, 10)), "cap_b");
+                start[1] = prey[0].getHealth();
+                ghast.setUnitAttackTargetForced(prey[0]);
+            }
+            if (t[0] == 700) {
+                var goal = h.absolutePos(new BlockPos(40, 0, 39));
+                float[] lost = new float[3];
+                for (int i = 0; i < 3; i++) lost[i] = hp[i] - m[i].getHealth();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-dead] canoe {} darts: first lost {}, behind {}; siege {} payloads: lost {}; ghast {} shots, ship lost {}; warship on lava {} blocks from goal, hp {} of {}, on fire {}",
+                        canoe.shotsFired, lost[0], lost[1], siege.shotsFired, lost[2], ghast.shotsFired, start[1] - prey[0].getHealth(),
+                        Math.sqrt(warship.blockPosition().distSqr(goal)), warship.getHealth(), start[0], warship.isOnFire());
+                h.assertTrue(lost[0] > 0, "the darts did no damage");
+                h.assertTrue(lost[1] == 0, "a dart went through");
+                h.assertTrue(lost[2] > 0, "the payload did no damage");
+                h.assertTrue(prey[0].getHealth() < start[1], "the magma shot did not hurt the ship");
+                h.assertTrue(Math.sqrt(warship.blockPosition().distSqr(goal)) < 4, "the warship did not cross the lava");
+                h.assertTrue(warship.getHealth() >= start[0] && !warship.isOnFire(), "lava hurt the Nether hull");
+                fill(h, 1, 57, -4, -1, 1, 46, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 46, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+        });
+    }
+
     /** The orders a player gives, through the same UnitActionItem a right click sends: move (clicking the shore), attack a target out of range
      *  (sail up to it, then fire, without hurting an own unit beside it), and a move order in the middle of a fight. */
     @GameTest(template = "empty", batch = "roce_ship_orders", timeoutTicks = 1600)

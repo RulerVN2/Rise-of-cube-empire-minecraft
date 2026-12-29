@@ -52,9 +52,9 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     public static final float WATERLINE = 0.39f;
     private static final byte ATTACK_EVENT = 70;
 
-    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE }
+    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE, DART, PAYLOAD, MAGMA, OBSIDIAN }
 
-    /** The Villager and Illager fleets. release = tick of the attack clip at which the shot leaves; muzzle = how far ahead and above the waterline
+    /** The four fleets. release = tick of the attack clip at which the shot leaves; muzzle = how far ahead and above the waterline
      *  (artist's notes). model = the converted model files, clips = the animation name prefix inside them. The numbers are placeholders. */
     public enum Hull {
         TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "villager_ship_transport", "villager.transport"),
@@ -62,12 +62,25 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         STEAM_CANNON(260, 30, 100, 9, 28 / 16f, 15 / 16f, 30, Weapon.CANNON, "villager_ship_steam_cannon", "villager.steam_cannon"),
         PIRATE_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "illager_ship_transport", "illager.transport_ship"),
         FLAME_WARCOG(230, 6, 80, 5, 31 / 16f, 13 / 16f, 5.5f, Weapon.FLAME, "illager_ship_flame_warcog", "illager.flame_warcog"),
-        CATAPULT_GALLEON(240, 30, 120, 11, 15.22f / 16, 32.06f / 16, 36, Weapon.STONE, "illager_ship_catapult_galleon", "illager.catapult_galleon");
+        CATAPULT_GALLEON(240, 30, 120, 11, 15.22f / 16, 32.06f / 16, 36, Weapon.STONE, "illager_ship_catapult_galleon", "illager.catapult_galleon"),
+        DARK_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "horde_ship_dark_transport", "horde.dark_transport"),
+        MONSTER_CANOE(90, 3, 16, 5, 15 / 16f, 7 / 16f, 7, Weapon.DART, "horde_ship_monster_canoe", "horde.monster_canoe"),
+        ZOMBIE_SIEGE_SHIP(280, 14, 60, 13, 15.98f / 16, 34.95f / 16, 14, Weapon.PAYLOAD, "horde_ship_zombie_siege", "horde.zombie_siege_ship"),
+        NETHER_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "nether_ship_transport", "nether.nether_transport"),
+        LAVA_GHAST(150, 14, 50, 9, 11 / 16f, 10 / 16f, 20, Weapon.MAGMA, "nether_ship_lava_ghast", "nether.lava_ghast"),
+        OBSIDIAN_WARSHIP(320, 35, 100, 13, 22 / 16f, 17 / 16f, 30, Weapon.OBSIDIAN, "nether_ship_obsidian_warship", "nether.obsidian_warship");
 
         public final int health, damage, cooldown, release;
         public final float muzzleAhead, muzzleUp, range;
         public final Weapon weapon;
         public final String model, clips;
+        /** Nether hulls sail lava as well as water */
+        public boolean sailsLava() { return model.startsWith("nether_"); }
+        /** the artists' speed ratios to their transport (Horde proposal); the others sail alike */
+        public float speed() { return this.weapon == Weapon.DART ? 1.55f : this.weapon == Weapon.PAYLOAD ? 0.73f : 1f; }
+        /** drawn model of a lobbed shot, 0 = a cannonball (see RocketShellRenderer) */
+        int shotLook() { return weapon == Weapon.STONE ? 1 : weapon == Weapon.PAYLOAD ? 2 : weapon == Weapon.MAGMA ? 3 : weapon == Weapon.OBSIDIAN ? 4 : 0; }
+        float blast() { return weapon == Weapon.MAGMA ? 1.5f : weapon == Weapon.PAYLOAD ? 2f : 2.5f; }
         Hull(int health, int damage, int cooldown, int release, float muzzleAhead, float muzzleUp, float range, Weapon weapon, String model, String clips) {
             this.health = health; this.damage = damage; this.cooldown = cooldown; this.release = release;
             this.muzzleAhead = muzzleAhead; this.muzzleUp = muzzleUp; this.range = range;
@@ -107,7 +120,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     public static AttributeSupplier.Builder createAttributes(Hull hull) {
         return Unit.createDefaultAttributes()
                 .add(Attributes.MAX_HEALTH, hull.health).add(Attributes.ARMOR, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, SPEED).add(Attributes.ATTACK_DAMAGE, hull.damage)
+                .add(Attributes.MOVEMENT_SPEED, SPEED * hull.speed()).add(Attributes.ATTACK_DAMAGE, hull.damage)
                 .add(AttributeRegistrar.ATTACK_DAMAGE.get(), hull.damage)
                 .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), hull.cooldown == 0 ? 0 : 20.0 / hull.cooldown)
                 .add(AttributeRegistrar.ATTACK_RANGE.get(), hull.range)
@@ -213,7 +226,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         return null;
     }
 
-    private boolean isWater(BlockPos p) { return level().getFluidState(p).is(FluidTags.WATER); }
+    private boolean isWater(BlockPos p) {
+        var fluid = level().getFluidState(p);
+        return fluid.is(FluidTags.WATER) || hull().sailsLava() && fluid.is(FluidTags.LAVA);
+    }
 
     private boolean square(BlockPos p, int r) {
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
@@ -244,6 +260,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (w == null) return;
         LivingEntity gunTarget = armed() ? getTargetGoal().getTarget() : null;
         if (gunTarget != null && !gunTarget.isAlive()) gunTarget = null;
+        if (hull().weapon == Weapon.MAGMA && !(gunTarget instanceof ShipPrototype)) gunTarget = null;   // the Lava Ghast only hunts ships
         // a target out of range is chased (not while holding position, and a move order comes first)
         if (gunTarget != null && moveGoal.getMoveTarget() == null && windUp < 0) {
             if (distanceTo(gunTarget) <= Math.max(hull().range - 2, hull().range * 0.85f)) path.clear();
@@ -275,7 +292,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (path.isEmpty() && throttle < 0.05f) throttle = 0;
         float rad = getYRot() * Mth.DEG_TO_RAD;
         double floatY = w.getY() + 1 - DRAUGHT;
-        setDeltaMovement(-Mth.sin(rad) * SPEED * throttle, floatY - getY(), Mth.cos(rad) * SPEED * throttle);
+        setDeltaMovement(-Mth.sin(rad) * SPEED * hull().speed() * throttle, floatY - getY(), Mth.cos(rad) * SPEED * hull().speed() * throttle);
         move(MoverType.SELF, getDeltaMovement());
         if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, gunTarget);
         else { windUp = -1; flameLeft = 0; }
@@ -309,17 +326,18 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead, getY() + WATERLINE + hull.muzzleUp, getZ() + Mth.cos(rad) * hull.muzzleAhead);
         double dx = gunTarget.getX() - muzzle.x, dz = gunTarget.getZ() - muzzle.z, dy = gunTarget.getY() + gunTarget.getBbHeight() / 2 - muzzle.y;
         double flat = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
-        if (hull.weapon == Weapon.BOLT && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
+        if ((hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
         if (hull.weapon == Weapon.FLAME) {
             flameLeft = FLAME_TICKS;
-        } else if (hull.weapon == Weapon.BOLT) {
+        } else if (hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) {
             RoceShipBolt bolt = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
+            bolt.setBone(hull.weapon == Weapon.DART);
             bolt.launch(this, muzzle, new Vec3(dx, dy, dz).normalize(), hull.damage, hull.range);
             level().addFreshEntity(bolt);
         } else {
-            RoceShell shell = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), 2.5f);
+            RoceShell shell = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), hull.blast());
             shell.setPos(muzzle);
-            shell.setShipStone(hull.weapon == Weapon.STONE);
+            shell.setShipShot(hull.shotLook());
             double speed = hull.weapon == Weapon.STONE ? 1.3 : 1.4;
             double slope = RoceShell.launchSlope(flat, gunTarget.getY() + 0.5 - muzzle.y, speed, 0.04);
             shell.shoot(dx / flat, slope, dz / flat, (float) speed, 0.5f);

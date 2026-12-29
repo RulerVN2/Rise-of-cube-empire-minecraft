@@ -21,22 +21,22 @@ public class RoceShell extends ThrowableItemProjectile {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> GREATBOLT =
             net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShell.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
-    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> SHIP_STONE =
-            net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShell.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> SHIP_SHOT =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShell.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(GREATBOLT, false);
-        this.entityData.define(SHIP_STONE, false);
+        this.entityData.define(SHIP_SHOT, 0);
     }
 
     /** ROCE (Villager Cannon): the Greatbolt ability. Drawn as the big iron-tipped bolt model; its blast hurts buildings twice as much. */
     public void setGreatbolt(boolean v) { this.entityData.set(GREATBOLT, v); }
     public boolean isGreatbolt() { return this.entityData.get(GREATBOLT); }
-    /** ROCE (Catapult Galleon prototype): drawn as the tumbling rock of its model. */
-    public void setShipStone(boolean v) { this.entityData.set(SHIP_STONE, v); }
-    public boolean isShipStone() { return this.entityData.get(SHIP_STONE); }
+    /** ROCE (ship prototypes): drawn as the tumbling shot of the ship's model, 0 = not from such a ship (see RocketShellRenderer.SHIP_SHOTS). */
+    public void setShipShot(int look) { this.entityData.set(SHIP_SHOT, look); }
+    public int getShipShot() { return this.entityData.get(SHIP_SHOT); }
     private float radius = 1.0f;
     private int maxTicks = 100;
     private int fireSeconds = 0;

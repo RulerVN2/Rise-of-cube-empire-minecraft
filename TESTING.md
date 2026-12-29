@@ -5392,3 +5392,15 @@ Spawn with `/roce-ship pirate_transport|flame_warcog|catapult_galleon [enemy]`. 
 - Pirate Dock is only a test structure (`/place template reignofnether:illager_pirate_dock_test`); it trains nothing.
 - Checked: GameTests 98/98; in the real game the three models, fire, stone, HUD portraits and the dock were looked at.
 - Not checked: orders given with the mouse, many ships, rivers, save and reload, multiplayer.
+
+## ron-core: The Horde and Nether fleet prototypes (not for release)
+
+Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_transport|lava_ghast|obsidian_warship [enemy]`. Stats are placeholders.
+
+- The Horde: Monster Canoe (fast, bone darts that stop in the first enemy, range 7), Zombie Siege Ship (slow, lobs a zombie payload, no live mob is spawned, range 14), Dark Transport.
+- Nether: Lava Ghast (magma shots, range 20, only attacks ships), Obsidian Warship (obsidian shot, range 30), Nether Transport. All three sail lava as well as water and do not burn.
+- Transports are unarmed and carry nothing yet. Ships still cannot target buildings (the proposal's x2 structure damage for the siege ship is not implemented).
+- Models: coplanar faces separated; no stretched UVs found, textures unchanged.
+- The Haunted Shipyard and Bastion Shipyard are only test structures.
+- Checked: GameTests 99/99; in the real game the six models, the shots, sailing on lava, HUD portraits and both shipyards were looked at.
+- Not checked: orders given with the mouse, many ships, rivers or a real Nether lava sea, save and reload, multiplayer.
