@@ -70,6 +70,18 @@ public class SandboxServer {
 
         EntityType<? extends Mob> entityType = EntityRegistrar.getEntityType(unitName);
 
+        var hull = com.solegendary.reignofnether.roce.ShipProd.hullOf(unitName);
+        if (hull != null) {                                          // ROCE: a ship goes on the water nearest to the click
+            var water = com.solegendary.reignofnether.roce.ShipPrototypeCommand.waterFor(serverLevel, hull, blockPos);
+            if (water == null) {
+                var player = serverLevel.getServer().getPlayerList().getPlayerByName(playerName);
+                if (player == null) player = serverLevel.players().stream().findFirst().orElse(null);
+                if (player != null) player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("sandbox.reignofnether.ship_needs_water"));
+                return;
+            }
+            blockPos = water;                                        // spawnMob puts the entity one block up
+        }
+
         if (entityType != null && !com.solegendary.reignofnether.roce.RoceHeroes.isHeroUnitType(entityType)) {   // ROCE: Heroes are switched off
             Entity entity = UnitServerEvents.spawnMob(entityType, serverLevel, blockPos, playerName);
             if (entity instanceof Unit unit && (playerName.isEmpty() || playerName.equals("Enemy"))) {

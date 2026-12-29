@@ -523,7 +523,7 @@ public class RoceGameTests {
         java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = java.util.List.of(EntityRegistrar.HEADHUNTER_UNIT.get(), EntityRegistrar.GHAST_UNIT.get(), EntityRegistrar.GILDED_TUSKER_UNIT.get());
         var plain = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
         var burnt = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
-        var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 1, 2)), "forge_a"));
+        var ally = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(20, 0, 2)), "forge_a"));
         ((net.minecraft.world.entity.Mob) ally).setNoAi(true);
         for (int i = 0; i < 6; i++) {
             var s = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(types.get(i % 3), lv, h.absolutePos(new BlockPos(2, 1, 2 + i * 3)), i < 3 ? "forge_plain" : "forge_a");
@@ -3454,6 +3454,41 @@ public class RoceGameTests {
                 fill(h, 1, 57, 0, 0, 1, 46, Blocks.GRASS_BLOCK);
                 h.succeed();
             }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "roce_ship_yard", timeoutTicks = 100)
+    public static void shipsAndShipyardsInTheSandbox(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 47, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 46, -3, 0, 2, 17, Blocks.WATER);                  // sea
+        fill(h, 2, 46, -3, 0, 18, 30, Blocks.STONE);                 // shore, level with the water
+        h.runAfterDelay(5, () -> {
+            var yard = com.solegendary.reignofnether.building.Buildings.SHIPYARD;
+            java.util.function.Function<BlockPos, String> error = at -> com.solegendary.reignofnether.building.BuildingValidators
+                    .getPlacementValidityError(lv, yard, h.absolutePos(at), "Dev", net.minecraft.world.level.block.Rotation.NONE, false, true, true);
+            for (var port : new com.solegendary.reignofnether.building.Building[] { yard, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK,
+                    com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD })
+                h.assertTrue(port.getRelativeBlockData(lv).size() > 300 && port.cost.wood == 200, port.name + " has no blocks or price");
+            h.assertTrue(error.apply(new BlockPos(20, 0, 11)) == null, "refused on a shore: " + error.apply(new BlockPos(20, 0, 11)));
+            h.assertTrue(error.apply(new BlockPos(20, 0, 2)) != null, "accepted over open water");
+            h.assertTrue(error.apply(new BlockPos(20, 0, 18)) != null, "accepted on dry land");
+
+            for (var hull : ShipPrototype.Hull.values()) {
+                String unit = "ship_" + hull.name().toLowerCase(java.util.Locale.ROOT);
+                h.assertTrue(EntityRegistrar.getEntityType(unit) == ShipPrototypeCommand.type(hull), "no entity for " + unit);
+                h.assertTrue(ShipPrototype.cost(hull).wood > 0 && ShipPrototype.cost(hull).population > 0, "no price for " + unit);
+            }
+            // clicked on the shore next to the sea: the ship goes on the water
+            BlockPos click = h.absolutePos(new BlockPos(10, 0, 20));
+            com.solegendary.reignofnether.sandbox.SandboxServer.spawnUnit("Dev", "ship_catapult_galleon", click);
+            var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(click).inflate(12));
+            h.assertTrue(ships.size() == 1, "ships spawned from the sandbox: " + ships.size());
+            h.assertTrue(!lv.getFluidState(ships.get(0).blockPosition()).isEmpty() || !lv.getFluidState(ships.get(0).blockPosition().below()).isEmpty(),
+                    "the ship is not on the water: " + ships.get(0).blockPosition().subtract(h.absolutePos(BlockPos.ZERO)));
+            h.assertTrue(ships.get(0).getCost().population == 4, "population " + ships.get(0).getCost().population);
+            h.succeed();
         });
     }
 

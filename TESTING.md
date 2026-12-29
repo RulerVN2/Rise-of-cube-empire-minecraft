@@ -5413,3 +5413,13 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - This supersedes "the transports carry nothing yet" in the entries above. The fleets are still spawned by command only (`/roce-ship`, operators), with no shipyard, cost or training.
 - Checked: GameTests (boarding, crossing water and lava, landing, sinking); in the real game the deck, the landing and the twelve HUD portraits.
 - Not checked: mouse clicks by a person, several transports landing at one spot (ships do not collide with each other and can overlap), rivers, save and reload with units aboard, multiplayer.
+
+## ron-core: Ships and shipyards in the sandbox, with prices (prototype)
+
+- Sandbox, unit menu: each faction lists its three ships. A click puts the ship on the nearest water 5 x 5 wide, or says there is none.
+- Sandbox, building menu: Shipyard (Villager), Pirate Dock (Illager), Haunted Shipyard (The Horde), Bastion Shipyard (Nether), 200 wood each. It needs a shore: partly over water or lava, partly on land. The two piers are the front; rotate the building so they point at the water. They train nothing yet and are in no worker menu.
+- Prices (wood / gold / seconds / population), in the config under unit and building costs: transports 125/0/30/2; Piercer Galley 135/90/38/3; Steam Cannon Ship 180/140/50/4; Flame Warcog 140/80/40/3; Catapult Galleon 160/160/52/4; Monster Canoe 60/0/20/1; Zombie Siege Ship 150/80/45/4; Lava Ghast 80/100/35/3; Obsidian Warship 200/200/60/5. The Horde ratios to the transport follow the proposal in the artist's pack. These are first estimates from the stats, not tested in matches.
+- Ship and shipyard icons are the renders that came with the fleet models, scaled to 32 x 32.
+- The four shipyard test structures were renamed to `roce_*`; the `/place template` names in the entries above no longer exist.
+- Checked: GameTests (entity and price for all 12 hulls, a sandbox spawn lands on water, a shipyard is accepted on a shore and refused on open water or dry land); in the real game the sandbox menus, the four shipyards built and ships spawned.
+- Not checked: the placement preview under a person's mouse, rotating a shipyard, destroying one, ships steering close to one, multiplayer.

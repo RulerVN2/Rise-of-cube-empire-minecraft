@@ -1,0 +1,69 @@
+package com.solegendary.reignofnether.roce;
+
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
+import com.solegendary.reignofnether.building.production.IUnitProductionItem;
+import com.solegendary.reignofnether.building.production.ProductionItem;
+import com.solegendary.reignofnether.building.production.StartProductionButton;
+import com.solegendary.reignofnether.building.production.StopProductionButton;
+import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
+import com.solegendary.reignofnether.keybinds.Keybinding;
+import com.solegendary.reignofnether.resources.ResourceCosts;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import static com.solegendary.reignofnether.util.MiscUtil.fcs;
+
+/** A ship as a unit with a price: the sandbox spawn button, and what a shipyard will train later. */
+public class ShipProd extends ProductionItem implements IUnitProductionItem {
+
+    private static final String PREFIX = "ship_";
+    private final ShipPrototype.Hull hull;
+    private final String itemName;
+    private final ResourceLocation icon;
+
+    public ShipProd(ShipPrototype.Hull hull) {
+        super(ShipPrototype.cost(hull));
+        this.hull = hull;
+        this.itemName = PREFIX + hull.name().toLowerCase(Locale.ROOT);
+        this.icon = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_" + itemName + ".png");
+    }
+
+    /** the hull a unit name stands for, or null */
+    public static ShipPrototype.Hull hullOf(String unitName) {
+        for (var hull : ShipPrototype.Hull.values())
+            if (unitName.equals(PREFIX + hull.name().toLowerCase(Locale.ROOT))) return hull;
+        return null;
+    }
+
+    public String getItemName() { return itemName; }
+
+    private List<FormattedCharSequence> tooltip() {
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        String key = "entity.reignofnether." + itemName;
+        lines.add(Component.translatable(key).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText());
+        lines.add(ResourceCosts.getFormattedCost(ShipPrototype.cost(hull)));
+        lines.add(ResourceCosts.getFormattedPopAndTime(ShipPrototype.cost(hull)));
+        lines.add(fcs(""));
+        lines.add(Component.translatable(key + ".tooltip1").getVisualOrderText());
+        return lines;
+    }
+
+    public UnitSpawnButton getPlaceButton() {
+        return new UnitSpawnButton(itemName, icon, tooltip());
+    }
+
+    public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
+        return new StartProductionButton(itemName, icon, hotkey, () -> false, () -> true, tooltip(), this);
+    }
+
+    public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
+        return new StopProductionButton(itemName, icon, prodBuilding, this, first);
+    }
+}

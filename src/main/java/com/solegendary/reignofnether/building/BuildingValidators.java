@@ -55,13 +55,16 @@ public class BuildingValidators {
 
         ArrayList<BuildingBlock> absoluteBlocks = BuildingUtils.getAbsoluteBlockData(relativeBlocks, level, originPos, rotation);
 
-        if (isBuildingPlacementInAirOrOnIllegalBlocks(level, building, absoluteBlocks)) {
+        boolean shipyard = building instanceof com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding;
+        if (shipyard && !isOnShore(level, absoluteBlocks)) {
+            return "building.reignofnether.shipyard_needs_shore";
+        } else if (!shipyard && isBuildingPlacementInAirOrOnIllegalBlocks(level, building, absoluteBlocks)) {
             return "building.reignofnether.ground_not_flat";
         } else if (isBuildingPlacementClipping(level, building, absoluteBlocks)) {
             return "building.reignofnether.ground_not_flat";
         } else if (isOverlappingAnyOtherBuilding(level, building, absoluteBlocks) && !isSandbox) {
             return "building.reignofnether.too_close";
-        } else if (!isNonPiglinOrOnNetherBlocks(level, building, originPos, absoluteBlocks)) {
+        } else if (!shipyard && !isNonPiglinOrOnNetherBlocks(level, building, originPos, absoluteBlocks)) {
             return "building.reignofnether.must_be_nether";
         } else if (!isNonBridgeOrValidBridge(level, building, originPos, absoluteBlocks)) {
             return "building.reignofnether.must_be_liquid";
@@ -73,6 +76,19 @@ public class BuildingValidators {
             return "building.reignofnether.build_centre_here";
         }
         return null;
+    }
+
+    // a shipyard stands partly over water (or lava) and partly on the shore, never over a drop
+    private static boolean isOnShore(Level level, List<BuildingBlock> blocks) {
+        int minY = BuildingUtils.getMinCorner(blocks).getY(), total = 0, liquid = 0, land = 0;
+        for (BuildingBlock block : blocks) {
+            if (block.getBlockPos().getY() != minY || block.getBlockState().isAir()) continue;
+            BlockState below = level.getBlockState(block.getBlockPos().below());
+            total++;
+            if (!below.getFluidState().isEmpty()) liquid++;
+            else if (below.isSolid()) land++;
+        }
+        return total > 0 && liquid >= total * 0.25f && land >= total * 0.1f && liquid + land >= total * 0.9f;
     }
 
     // disallow any building block from clipping into any other existing blocks

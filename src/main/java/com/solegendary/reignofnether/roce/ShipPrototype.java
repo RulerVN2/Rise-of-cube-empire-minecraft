@@ -536,7 +536,21 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public void setHoldPosition(boolean hold) { holdPosition = hold; if (hold) path.clear(); }
     @Override public void setEatingTicksLeft(int t) { eatingTicks = t; }
     @Override public int getEatingTicksLeft() { return eatingTicks; }
-    @Override public ResourceCost getCost() { return ResourceCosts.AIRSHIP; }   // placeholder cost until a Shipyard exists
+    @Override public ResourceCost getCost() { return cost(hull()); }
+
+    public static ResourceCost cost(Hull hull) {
+        return switch (hull) {
+            case TRANSPORT, PIRATE_TRANSPORT, DARK_TRANSPORT, NETHER_TRANSPORT -> ResourceCosts.SHIP_TRANSPORT;
+            case PIERCER -> ResourceCosts.SHIP_PIERCER;
+            case STEAM_CANNON -> ResourceCosts.SHIP_STEAM_CANNON;
+            case FLAME_WARCOG -> ResourceCosts.SHIP_FLAME_WARCOG;
+            case CATAPULT_GALLEON -> ResourceCosts.SHIP_CATAPULT_GALLEON;
+            case MONSTER_CANOE -> ResourceCosts.SHIP_MONSTER_CANOE;
+            case ZOMBIE_SIEGE_SHIP -> ResourceCosts.SHIP_ZOMBIE_SIEGE_SHIP;
+            case LAVA_GHAST -> ResourceCosts.SHIP_LAVA_GHAST;
+            case OBSIDIAN_WARSHIP -> ResourceCosts.SHIP_OBSIDIAN_WARSHIP;
+        };
+    }
     public int getFogRevealDuration() { return 0; }
     public void setFogRevealDuration(int d) { }
     @Override public void resetBehaviours() { path.clear(); unloadAt = null; ramp = -1; }

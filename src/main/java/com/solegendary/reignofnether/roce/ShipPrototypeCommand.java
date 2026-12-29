@@ -51,13 +51,18 @@ public class ShipPrototypeCommand {
         };
     }
 
+    /** the nearest water this hull fits in, looking down from a point; null if there is none */
+    public static BlockPos waterFor(net.minecraft.server.level.ServerLevel level, ShipPrototype.Hull hull, BlockPos from) {
+        ShipPrototype probe = type(hull).create(level);     // a throwaway ship answers where a hull fits
+        BlockPos water = null;
+        for (int down = 0; water == null && down <= 60; down += 6) water = probe.nearestWater(from.below(down));
+        return water;
+    }
+
     private static int spawn(CommandContext<CommandSourceStack> c, ShipPrototype.Hull hull, String owner) {
         var level = c.getSource().getLevel();
         BlockPos from = BlockPos.containing(c.getSource().getPosition());
-        // a throwaway ship answers where the nearest water is that a hull fits in
-        ShipPrototype probe = type(hull).create(level);
-        BlockPos water = null;
-        for (int down = 0; water == null && down <= 60; down += 6) water = probe.nearestWater(from.below(down));
+        BlockPos water = waterFor(level, hull, from);
         if (water == null) {
             c.getSource().sendFailure(Component.literal("No water at least 5 x 5 wide within 8 blocks of you."));
             return 0;

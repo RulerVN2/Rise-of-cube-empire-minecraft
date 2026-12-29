@@ -186,6 +186,20 @@ public class Factions {
 		registerEntity(PIGLINS, EntityRegistrar.GILDED_TUSKER_UNIT.get(), ProductionItems.GILDED_TUSKER);
 		registerEntity(PIGLINS, EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), ProductionItems.PIGLIN_TARKAN);
 		
+		// ROCE: the fleets (spawned from the sandbox; shipyards do not train yet)
+		registerEntity(VILLAGERS, EntityRegistrar.SHIP_TRANSPORT.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.TRANSPORT));
+		registerEntity(VILLAGERS, EntityRegistrar.SHIP_PIERCER.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.PIERCER));
+		registerEntity(VILLAGERS, EntityRegistrar.SHIP_STEAM_CANNON.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.STEAM_CANNON));
+		registerEntity(ILLAGERS, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.PIRATE_TRANSPORT));
+		registerEntity(ILLAGERS, EntityRegistrar.SHIP_FLAME_WARCOG.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.FLAME_WARCOG));
+		registerEntity(ILLAGERS, EntityRegistrar.SHIP_CATAPULT_GALLEON.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.CATAPULT_GALLEON));
+		registerEntity(MONSTERS, EntityRegistrar.SHIP_DARK_TRANSPORT.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.DARK_TRANSPORT));
+		registerEntity(MONSTERS, EntityRegistrar.SHIP_MONSTER_CANOE.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.MONSTER_CANOE));
+		registerEntity(MONSTERS, EntityRegistrar.SHIP_ZOMBIE_SIEGE_SHIP.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.ZOMBIE_SIEGE_SHIP));
+		registerEntity(PIGLINS, EntityRegistrar.SHIP_NETHER_TRANSPORT.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.NETHER_TRANSPORT));
+		registerEntity(PIGLINS, EntityRegistrar.SHIP_LAVA_GHAST.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.LAVA_GHAST));
+		registerEntity(PIGLINS, EntityRegistrar.SHIP_OBSIDIAN_WARSHIP.get(), new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.OBSIDIAN_WARSHIP));
+
 		// Neutral
 		registerEntity(NEUTRAL, EntityRegistrar.ENDERMAN_UNIT.get(), ProductionItems.ENDERMAN);
 		registerEntity(NEUTRAL, EntityRegistrar.POLAR_BEAR_UNIT.get(), ProductionItems.POLAR_BEAR);
@@ -198,6 +212,11 @@ public class Factions {
 	
 	
 	public static void registerBuildings() {
+		// ROCE: shipyards are not in any worker menu; the sandbox lists them itself
+		registerBuilding(VILLAGERS, Buildings.SHIPYARD);
+		registerBuilding(ILLAGERS, Buildings.PIRATE_DOCK);
+		registerBuilding(MONSTERS, Buildings.HAUNTED_SHIPYARD);
+		registerBuilding(PIGLINS, Buildings.BASTION_SHIPYARD);
 		// Monsters
 		// ROCE: The Horde menu follows the old mod (docs/BUILDING_NAMES.md); Altar of Darkness, Monster Market (and the Nether Infernal Portal, Piglin Market) stay registered but out of the menu.
 		registerStartBuilding(MONSTERS, Buildings.MAUSOLEUM, Keybindings.abilitySlot1);

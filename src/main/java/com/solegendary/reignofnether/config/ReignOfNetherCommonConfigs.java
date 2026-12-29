@@ -58,6 +58,15 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.WAR_BEAR.define(BUILDER);
         UnitCosts.NORDIC_TROOPS.define(BUILDER);
         UnitCosts.AIRSHIP.define(BUILDER);
+        UnitCosts.SHIP_TRANSPORT.define(BUILDER);
+        UnitCosts.SHIP_PIERCER.define(BUILDER);
+        UnitCosts.SHIP_STEAM_CANNON.define(BUILDER);
+        UnitCosts.SHIP_FLAME_WARCOG.define(BUILDER);
+        UnitCosts.SHIP_CATAPULT_GALLEON.define(BUILDER);
+        UnitCosts.SHIP_MONSTER_CANOE.define(BUILDER);
+        UnitCosts.SHIP_ZOMBIE_SIEGE_SHIP.define(BUILDER);
+        UnitCosts.SHIP_LAVA_GHAST.define(BUILDER);
+        UnitCosts.SHIP_OBSIDIAN_WARSHIP.define(BUILDER);
         UnitCosts.MOUNTED_CATAPULT.define(BUILDER);
         UnitCosts.WAR_WAGON.define(BUILDER);
         UnitCosts.CAMEL_RIDER.define(BUILDER);
@@ -146,6 +155,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.WAR_WORKSHOP.define(BUILDER);
         BuildingCosts.GUARD_TOWER.define(BUILDER);
         BuildingCosts.STABLE.define(BUILDER);
+        BuildingCosts.SHIPYARD.define(BUILDER);
         BuildingCosts.FORTIFIED_OUTPOST.define(BUILDER);
         BuildingCosts.HORDE_WITCH_HUT.define(BUILDER);
         BuildingCosts.CRYPT.define(BUILDER);
@@ -348,6 +358,15 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WAGON = ResourceCostConfigEntry.Unit(0,160,90,45,4, ResourceCosts.WAR_WAGON, "War Wagon Config");
         public static final ResourceCostConfigEntry MOUNTED_CATAPULT = ResourceCostConfigEntry.Unit(0,80,150,35,3, ResourceCosts.MOUNTED_CATAPULT, "Mounted Catapult Config");
         public static final ResourceCostConfigEntry AIRSHIP = ResourceCostConfigEntry.Unit(0,110,120,49,4, ResourceCosts.AIRSHIP, "Airship Config");
+        public static final ResourceCostConfigEntry SHIP_TRANSPORT = ResourceCostConfigEntry.Unit(0,125,0,30,2, ResourceCosts.SHIP_TRANSPORT, "Ship TRANSPORT Config");
+        public static final ResourceCostConfigEntry SHIP_PIERCER = ResourceCostConfigEntry.Unit(0,135,90,38,3, ResourceCosts.SHIP_PIERCER, "Ship PIERCER Config");
+        public static final ResourceCostConfigEntry SHIP_STEAM_CANNON = ResourceCostConfigEntry.Unit(0,180,140,50,4, ResourceCosts.SHIP_STEAM_CANNON, "Ship STEAM_CANNON Config");
+        public static final ResourceCostConfigEntry SHIP_FLAME_WARCOG = ResourceCostConfigEntry.Unit(0,140,80,40,3, ResourceCosts.SHIP_FLAME_WARCOG, "Ship FLAME_WARCOG Config");
+        public static final ResourceCostConfigEntry SHIP_CATAPULT_GALLEON = ResourceCostConfigEntry.Unit(0,160,160,52,4, ResourceCosts.SHIP_CATAPULT_GALLEON, "Ship CATAPULT_GALLEON Config");
+        public static final ResourceCostConfigEntry SHIP_MONSTER_CANOE = ResourceCostConfigEntry.Unit(0,60,0,20,1, ResourceCosts.SHIP_MONSTER_CANOE, "Ship MONSTER_CANOE Config");
+        public static final ResourceCostConfigEntry SHIP_ZOMBIE_SIEGE_SHIP = ResourceCostConfigEntry.Unit(0,150,80,45,4, ResourceCosts.SHIP_ZOMBIE_SIEGE_SHIP, "Ship ZOMBIE_SIEGE_SHIP Config");
+        public static final ResourceCostConfigEntry SHIP_LAVA_GHAST = ResourceCostConfigEntry.Unit(0,80,100,35,3, ResourceCosts.SHIP_LAVA_GHAST, "Ship LAVA_GHAST Config");
+        public static final ResourceCostConfigEntry SHIP_OBSIDIAN_WARSHIP = ResourceCostConfigEntry.Unit(0,200,200,60,5, ResourceCosts.SHIP_OBSIDIAN_WARSHIP, "Ship OBSIDIAN_WARSHIP Config");
         public static final ResourceCostConfigEntry NORDIC_TROOPS = ResourceCostConfigEntry.Unit(110,60,0,34,3, ResourceCosts.NORDIC_TROOPS, "Nordic Troops Config");
         public static final ResourceCostConfigEntry WAR_BEAR = ResourceCostConfigEntry.Unit(320,65,120,60,5, ResourceCosts.WAR_BEAR, "War Bear Config");
         public static final ResourceCostConfigEntry ZOMBIE_BRUTE = ResourceCostConfigEntry.Unit(105,35,0,33,3, ResourceCosts.ZOMBIE_BRUTE, "Zombie Brute Config");
@@ -439,6 +458,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry WAR_WORKSHOP = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.WAR_WORKSHOP, "War Workshop Config");
         public static final ResourceCostConfigEntry GUARD_TOWER = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.GUARD_TOWER, "Guard Tower Config");
         public static final ResourceCostConfigEntry STABLE = ResourceCostConfigEntry.Building(0,150,50, 0, ResourceCosts.STABLE, "Stable Config");
+        public static final ResourceCostConfigEntry SHIPYARD = ResourceCostConfigEntry.Building(0,200,0, 0, ResourceCosts.SHIPYARD, "Shipyard Config");
         public static final ResourceCostConfigEntry FORTIFIED_OUTPOST = ResourceCostConfigEntry.Building(0,150,100, 0, ResourceCosts.FORTIFIED_OUTPOST, "Fortified Outpost Config");
         public static final ResourceCostConfigEntry HORDE_WITCH_HUT = ResourceCostConfigEntry.Building(0,200,50, 0, ResourceCosts.HORDE_WITCH_HUT, "Witch Hut Config");
         public static final ResourceCostConfigEntry CRYPT = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.CRYPT, "Crypt Config");

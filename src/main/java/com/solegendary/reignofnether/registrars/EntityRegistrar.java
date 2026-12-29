@@ -872,7 +872,10 @@ public class EntityRegistrar {
             case WizardProd.itemName -> EntityRegistrar.WIZARD_UNIT.get();
             case KnightProd.itemName -> EntityRegistrar.KNIGHT_UNIT.get();
             case FieldMedicProd.itemName -> EntityRegistrar.FIELD_MEDIC_UNIT.get();
-            default -> null;
+            default -> {
+                var hull = com.solegendary.reignofnether.roce.ShipProd.hullOf(unitName);
+                yield hull == null ? null : com.solegendary.reignofnether.roce.ShipPrototypeCommand.type(hull);
+            }
         };
     }
 }
