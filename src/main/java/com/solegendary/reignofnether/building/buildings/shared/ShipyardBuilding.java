@@ -1,9 +1,11 @@
 package com.solegendary.reignofnether.building.buildings.shared;
 
-import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlaceButton;
+import com.solegendary.reignofnether.building.production.ProductionBuilding;
+import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.keybinds.Keybinding;
+import com.solegendary.reignofnether.keybinds.Keybindings;
 import com.solegendary.reignofnether.resources.ResourceCosts;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -14,12 +16,12 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** ROCE: the four shipyards. Built half over water (see BuildingValidators), sandbox only, they train nothing yet. */
-public class ShipyardBuilding extends Building {
+/** ROCE: the four shipyards. Built half over water (see BuildingValidators), sandbox only; each builds its faction's three ships. */
+public class ShipyardBuilding extends ProductionBuilding {
 
     private final String id;
 
-    public ShipyardBuilding(String id, String name, String structure, Block portrait, String iconBlock, Block... startingBlocks) {
+    public ShipyardBuilding(String id, String name, String structure, Block portrait, String iconBlock, List<ProductionItem> ships, Block... startingBlocks) {
         super(structure, ResourceCosts.SHIPYARD, false);
         this.id = id;
         this.name = name;
@@ -28,6 +30,9 @@ public class ShipyardBuilding extends Building {
         this.startingBlockTypes.addAll(List.of(startingBlocks));
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;
+        Keybinding[] slots = {Keybindings.abilitySlot1, Keybindings.abilitySlot2, Keybindings.abilitySlot3};
+        for (int i = 0; i < ships.size(); i++)
+            this.productions.add(ships.get(i), slots[i]);
     }
 
     @Override

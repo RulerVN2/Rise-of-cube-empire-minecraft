@@ -8,10 +8,18 @@ import com.solegendary.reignofnether.building.production.StartProductionButton;
 import com.solegendary.reignofnether.building.production.StopProductionButton;
 import com.solegendary.reignofnether.hud.buttons.UnitSpawnButton;
 import com.solegendary.reignofnether.keybinds.Keybinding;
+import com.solegendary.reignofnether.hud.HudClientboundPacket;
+import com.solegendary.reignofnether.resources.ResourceCost;
 import com.solegendary.reignofnether.resources.ResourceCosts;
+import com.solegendary.reignofnether.resources.Resources;
+import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
@@ -20,10 +28,11 @@ import java.util.Locale;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** A ship as a unit with a price: the sandbox spawn button, and what a shipyard will train later. */
+/** A ship as a unit with a price: the sandbox spawn button, and what its faction's shipyard builds. */
 public class ShipProd extends ProductionItem implements IUnitProductionItem {
 
     private static final String PREFIX = "ship_";
+    private static final String NO_BERTH = "building.reignofnether.no_water_for_ship";
     private final ShipPrototype.Hull hull;
     private final String itemName;
     private final ResourceLocation icon;
@@ -33,6 +42,36 @@ public class ShipProd extends ProductionItem implements IUnitProductionItem {
         this.hull = hull;
         this.itemName = PREFIX + hull.name().toLowerCase(Locale.ROOT);
         this.icon = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/roce_" + itemName + ".png");
+        this.onComplete = (level, shipyard) -> {
+            if (level instanceof ServerLevel server)
+                launch(server, shipyard);
+        };
+    }
+
+    /** open water (a Nether ship also takes lava) beside the shipyard with no ship already on it, or null */
+    private BlockPos berth(ServerLevel level, ProductionPlacement shipyard) {
+        ShipPrototype probe = ShipPrototypeCommand.type(hull).create(level);     // a throwaway ship answers where a hull fits
+        BlockPos from = new BlockPos(shipyard.centrePos.getX(), shipyard.originPos.getY(), shipyard.centrePos.getZ());
+        return probe.freeWater(from);
+    }
+
+    private void launch(ServerLevel level, ProductionPlacement shipyard) {
+        BlockPos water = berth(level, shipyard);
+        if (water == null) {     // the berth filled up while it was being built: give the price back
+            ResourceCost paid = getCost(false, shipyard.ownerName);
+            ResourcesServerEvents.addSubtractResources(new Resources(shipyard.ownerName, paid.food, paid.wood, paid.ore));
+            HudClientboundPacket.showTempMessageI18n(shipyard.ownerName, NO_BERTH);
+            return;
+        }
+        var ship = UnitServerEvents.spawnMob(ShipPrototypeCommand.type(hull), level, water, shipyard.ownerName);   // spawnMob puts it one above
+        // only a rally point the player set: the default one is on dry land
+        if (ship instanceof Unit unit && (shipyard.getFinalRallyPoint() != null || shipyard.getRallyPointEntity() != null))
+            shipyard.setDelayedRally(unit);
+    }
+
+    @Override
+    public String getProduceErrorMsg(ProductionPlacement shipyard) {
+        return shipyard.getLevel() instanceof ServerLevel server && berth(server, shipyard) == null ? NO_BERTH : null;
     }
 
     /** the hull a unit name stands for, or null */

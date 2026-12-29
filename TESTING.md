@@ -5443,3 +5443,11 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Shipyard buttons show a block, like other buildings, instead of small renders of the old 13 x 13 ports.
 - Piercer Galley: on firing, one bow string swung up and the other down through the deck (the clip turned them about X; they are slanted about Y). Both now straighten flat.
 - Checked in the real game: choosing each of the four shipyards, the four icons in the sandbox menu, the Galley firing. All four were then placed with the mouse in the sandbox; over open water the preview turns red and refuses. Not checked: rotating.
+
+## ron-core: shipyards build ships
+
+- Each shipyard now builds its faction's three ships (keys Q, W, E) at the same price, population and time as the sandbox figures. Shipyards are still placed in the sandbox only.
+- A new ship comes out on the nearest free water beside the shipyard (Nether ships take water or lava). With none within 10 blocks nothing is started; if the berth fills up while building, the price is returned.
+- A ship sails to a rally point only if the player set one.
+- GameTest `shipyardsBuildTheirShips` (Villager shipyard): own ships only, price taken, two ships on separate spots, refused with no water.
+- Checked in the real game with the mouse (Villager shipyard, sandbox): the three buttons, all three ships built, one sailed out, population counted. Not checked: the other three shipyards in game, a rally point, build time outside the sandbox cheats, multiplayer.

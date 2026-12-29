@@ -3492,6 +3492,54 @@ public class RoceGameTests {
         });
     }
 
+    /** A shipyard builds its faction's ships only: paid for, put on free water beside it, refused where there is nowhere to float. */
+    @GameTest(template = "empty", batch = "roce_ship_build", timeoutTicks = 200)
+    public static void shipyardsBuildTheirShips(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 17, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 18, 30, Blocks.STONE);
+        var res = new com.solegendary.reignofnether.resources.Resources("yard_a", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(2, 0, 20)), "yard_a");   // population room
+        var port = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SHIPYARD, h.absolutePos(new BlockPos(20, 0, 11)), "yard_a");
+        for (var placed : List.of(port, home)) {     // without its blocks a building counts as destroyed, drops its queue and gives no population
+            for (var block : placed.getBlocks())
+                lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+            placed.initPlacedBlocks();
+        }
+        var piercer = com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIERCER;
+        java.util.function.Supplier<List<ShipPrototype>> fleet = () -> lv.getEntitiesOfClass(ShipPrototype.class,
+                new net.minecraft.world.phys.AABB(port.centrePos).inflate(16), s -> s.getOwnerName().equals("yard_a"));
+        // a shipyard with no water anywhere near starts nothing
+        var dry = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SHIPYARD, h.absolutePos(new BlockPos(20, 30, 11)), "yard_a");
+        h.assertFalse(dry.startProductionItem(piercer), "a ship was started with nowhere to float");
+        forget(dry);
+        h.assertFalse(port.startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FLAME_WARCOG),
+                "a Villager shipyard built an Illager ship");
+        int wood = res.wood, ore = res.ore;
+        h.assertTrue(port.startProductionItem(piercer), "the shipyard refused a Piercer Galley");
+        h.assertTrue(wood - res.wood == piercer.defaultCost.wood && ore - res.ore == piercer.defaultCost.ore, "wrong price taken");
+        port.productionQueue.get(0).ticksLeft = 1;
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(fleet.get().size() == 1, "ships after the first: " + fleet.get().size());
+            h.assertTrue(port.startProductionItem(piercer), "no room for a second ship");
+            port.productionQueue.get(0).ticksLeft = 1;
+        });
+        h.runAfterDelay(50, () -> {
+            var ships = fleet.get();
+            h.assertTrue(ships.size() == 2, "ships after the second: " + ships.size());
+            h.assertTrue(ships.stream().allMatch(s -> s.isInWater() || !lv.getFluidState(s.blockPosition().below()).isEmpty()), "a ship is not on the water");
+            h.assertTrue(ships.get(0).distanceTo(ships.get(1)) > 2.5, "the ships are on top of each other: " + ships.get(0).distanceTo(ships.get(1)));
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+            h.succeed();
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_build") public static void clearAfterShipBuild(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_ship_cargo") public static void clearAfterShipCargo(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_ship_yard") public static void clearAfterShipYard(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     /** Transports: units told to follow one walk aboard (six at most, own only), ride across water or lava unhurt, and are put ashore by an order onto land. */
