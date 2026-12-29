@@ -5430,3 +5430,9 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Price unchanged (200 wood). The front still points north (-Z) before rotation.
 - Checked: GameTests (all four load, accepted on a shore, refused on open water and dry land); in the real game the four built on a shore with ships beside them.
 - Not checked: rotating, destroying, a ship sailing into the basin, multiplayer.
+
+## ron-core: Villager computer opponent (prototype)
+
+- `/roce-bot add` (operator) starts a Villager bot where the command is run; `/roce-bot remove` removes all of them.
+- It builds (town centre, farms, houses, two barracks), trains villagers up to 14, gathers, trains Swordmen and the other barracks unit, defends its base and attacks the nearest enemy building with 8 or more fighters. It follows the normal prices and placement rules.
+- **Compiled only. Not tested at all**, neither by GameTest nor in the game, at the owner's request.
