@@ -55,7 +55,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     public static final float WATERLINE = 0.39f;
     private static final byte ATTACK_EVENT = 70;
 
-    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE, DART, PAYLOAD, MAGMA, OBSIDIAN }
+    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE, DART, PAYLOAD, MAGMA, OBSIDIAN, ANCHOR, VOLLEY, RAM, GRAPPLE }
 
     /** The four fleets. release = tick of the attack clip at which the shot leaves; muzzle = how far ahead and above the waterline
      *  (artist's notes). model = the converted model files, clips = the animation name prefix inside them. The numbers are placeholders. */
@@ -63,15 +63,19 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "villager_ship_transport", "villager.transport"),
         PIERCER(180, 20, 60, 10, 24 / 16f, 14 / 16f, 30, Weapon.BOLT, "villager_ship_piercer", "villager.piercer"),
         STEAM_CANNON(260, 30, 100, 9, 28 / 16f, 15 / 16f, 30, Weapon.CANNON, "villager_ship_steam_cannon", "villager.steam_cannon"),
+        ANCHOR_CARRACK(240, 30, 100, 16, 0, 14 / 16f, 8, Weapon.ANCHOR, "villager_ship_anchor_carrack", "roce.anchor_carrack"),
         PIRATE_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "illager_ship_transport", "illager.transport_ship"),
         FLAME_WARCOG(230, 6, 80, 5, 31 / 16f, 13 / 16f, 7.5f, Weapon.FLAME, "illager_ship_flame_warcog", "illager.flame_warcog"),
         CATAPULT_GALLEON(240, 30, 120, 11, 15.22f / 16, 32.06f / 16, 36, Weapon.STONE, "illager_ship_catapult_galleon", "illager.catapult_galleon"),
+        RAVEN_LONGBOAT(200, 7, 70, 9, 10 / 16f, 14 / 16f, 20, Weapon.VOLLEY, "illager_ship_raven_longboat", "roce.raven_longboat"),
         DARK_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "horde_ship_dark_transport", "horde.dark_transport"),
         MONSTER_CANOE(90, 3, 16, 5, 15 / 16f, 7 / 16f, 9, Weapon.DART, "horde_ship_monster_canoe", "horde.monster_canoe"),
         ZOMBIE_SIEGE_SHIP(280, 14, 60, 13, 15.98f / 16, 34.95f / 16, 14, Weapon.PAYLOAD, "horde_ship_zombie_siege", "horde.zombie_siege_ship"),
+        BONE_RAM(240, 32, 100, 15, 0, 11 / 16f, 7.5f, Weapon.RAM, "horde_ship_bone_ram", "roce.bone_ram"),
         NETHER_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "nether_ship_transport", "nether.nether_transport"),
         LAVA_GHAST(150, 14, 50, 9, 11 / 16f, 10 / 16f, 20, Weapon.MAGMA, "nether_ship_lava_ghast", "nether.lava_ghast"),
-        OBSIDIAN_WARSHIP(320, 35, 100, 13, 22 / 16f, 17 / 16f, 30, Weapon.OBSIDIAN, "nether_ship_obsidian_warship", "nether.obsidian_warship");
+        OBSIDIAN_WARSHIP(320, 35, 100, 13, 22 / 16f, 17 / 16f, 30, Weapon.OBSIDIAN, "nether_ship_obsidian_warship", "nether.obsidian_warship"),
+        BASTION_FORK(260, 22, 100, 19, 0, 12 / 16f, 7.8f, Weapon.GRAPPLE, "nether_ship_bastion_fork", "roce.bastion_fork");
 
         public final int health, damage, cooldown, release;
         public final float muzzleAhead, muzzleUp, range;
@@ -80,7 +84,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         /** Nether hulls sail lava as well as water */
         public boolean sailsLava() { return model.startsWith("nether_"); }
         /** the artists' speed ratios to their transport (Horde proposal); the others sail alike */
-        public float speed() { return this.weapon == Weapon.DART ? 1.55f : this.weapon == Weapon.PAYLOAD ? 0.73f : 1f; }
+        public float speed() { return switch (this.weapon) { case DART -> 1.55f; case PAYLOAD -> 0.73f; case VOLLEY -> 1.2f; case RAM -> 0.9f; default -> 1f; }; }
         /** drawn model of a lobbed shot, 0 = a cannonball (see RocketShellRenderer) */
         int shotLook() { return weapon == Weapon.STONE ? 1 : weapon == Weapon.PAYLOAD ? 2 : weapon == Weapon.MAGMA ? 3 : weapon == Weapon.OBSIDIAN ? 4 : 0; }
         float blast() { return weapon == Weapon.MAGMA ? 1.5f : weapon == Weapon.PAYLOAD ? 2f : 2.5f; }
@@ -96,6 +100,17 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     private static final double DRAUGHT = 0.5;
     private static final int MAX_NODES = 20000, SHORE_REACH = 9;
     private int flameLeft;
+
+    /** Raven Longboat: three arrows, one every other tick of the attack clip, from the three racks (artist's notes: sideways -5, 0, 5 pixels; the middle one higher) */
+    private static final int ARROWS = 3, ARROW_GAP = 2;
+    private int arrowsLeft, arrowWait;
+    /** Bastion Fork: the hooks hold the target from the clamp (tick 19) to the end of the pull (tick 30), bringing it to HOLD blocks from the ship */
+    private static final int PULL_TICKS = 11;
+    private static final double HOLD = 5.5;
+    /** Anchor Carrack: half the width of the lane the thrown anchor sweeps (the anchor is 19 pixels wide) */
+    private static final double ANCHOR_HALF = 9.5 / 16 * SIZE;
+    private LivingEntity gripped;
+    private int gripLeft;
 
     /** transports: how many land units fit, how close one has to come to step aboard, and the tick of the unload clip at which the ramp is down */
     public static final int CAPACITY = 6, RAMP_TICKS = 20;
@@ -382,7 +397,14 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (hull().weapon == Weapon.MAGMA && !(gunTarget instanceof ShipPrototype)) gunTarget = null;   // the Lava Ghast only hunts ships
         // a target out of range is chased (not while holding position, and a move order comes first)
         if (gunTarget != null && moveGoal.getMoveTarget() == null && windUp < 0) {
-            if (distanceTo(gunTarget) <= Math.max(hull().range - 2, hull().range * 0.85f)) path.clear();
+            // the anchor, the ram and the hooks are drawn at a fixed length: their ships stop dead at that distance instead of coasting into the target
+            boolean reaching = hull().weapon == Weapon.ANCHOR || hull().weapon == Weapon.RAM || hull().weapon == Weapon.GRAPPLE;
+            float stop = hull().weapon == Weapon.GRAPPLE ? hull().range - 0.4f : reaching ? Math.min(hull().range - 0.7f, 6.8f)
+                    : Math.max(hull().range - 2, hull().range * 0.85f);
+            if (distanceTo(gunTarget) <= stop) {
+                path.clear();
+                if (reaching) throttle = 0;
+            }
             else if (!getHoldPosition() && chaseCooldown-- <= 0) {
                 chaseCooldown = 40;
                 sailTo(gunTarget.blockPosition());
@@ -425,8 +447,54 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         setDeltaMovement(-Mth.sin(rad) * SPEED * hull().speed() * throttle, floatY - getY(), Mth.cos(rad) * SPEED * hull().speed() * throttle);
         move(MoverType.SELF, getDeltaMovement());
         if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, gunTarget);
-        else { windUp = -1; flameLeft = 0; }
+        else { windUp = -1; flameLeft = 0; arrowsLeft = 0; gripLeft = 0; }
         if (flameLeft > 0 && flameLeft-- % PULSE == 0) burn();
+        if (arrowsLeft > 0 && --arrowWait <= 0) looseArrow(gunTarget);
+        if (gripLeft > 0) pull();
+    }
+
+    /** one arrow of the volley, at the target if it is still there */
+    private void looseArrow(LivingEntity target) {
+        int i = ARROWS - arrowsLeft;
+        arrowsLeft--;
+        arrowWait = ARROW_GAP;
+        if (target == null) { arrowsLeft = 0; return; }
+        float rad = getYRot() * Mth.DEG_TO_RAD;
+        double side = (i - 1) * 5.0 / 16 * SIZE, ahead = hull().muzzleAhead * SIZE;
+        double up = WATERLINE + (hull().muzzleUp + (i == 1 ? 10 / 16f : 0)) * SIZE;
+        Vec3 from = new Vec3(getX() - Mth.sin(rad) * ahead + Mth.cos(rad) * side, getY() + up, getZ() + Mth.cos(rad) * ahead + Mth.sin(rad) * side);
+        Vec3 to = target.position().add(0, target.getBbHeight() / 2, 0).subtract(from);
+        RoceShipBolt arrow = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
+        arrow.setLook(RoceShipBolt.ARROW);
+        arrow.launch(this, from, to.normalize(), hull().damage, hull().range);
+        level().addFreshEntity(arrow);
+    }
+
+    /** the thrown anchor: every enemy in the lane ahead of the bow, once */
+    private void sweepAnchor() {
+        float rad = getYRot() * Mth.DEG_TO_RAD;
+        Vec3 ahead = new Vec3(-Mth.sin(rad), 0, Mth.cos(rad));
+        float reach = hull().range;
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach + 2, 3, reach + 2))) {
+            if (victim == this || !victim.isAlive() || !RoceShipBolt.enemy(this, victim)) continue;
+            Vec3 to = victim.position().subtract(position());
+            double size = victim.getBbWidth() / 2;
+            double along = to.x * ahead.x + to.z * ahead.z, side = Math.abs(to.x * ahead.z - to.z * ahead.x);
+            if (along <= 0 || along - size > reach || side > size + ANCHOR_HALF || Math.abs(to.y) > 3) continue;
+            victim.hurt(damageSources().mobAttack(this), hull().damage);
+        }
+    }
+
+    /** drags the hooked target towards the bow; it lets go when the target dies or is close enough */
+    private void pull() {
+        gripLeft--;
+        if (gripped == null || !gripped.isAlive()) { gripLeft = 0; return; }
+        Vec3 to = position().subtract(gripped.position());
+        double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+        if (flat <= HOLD) return;
+        double step = (flat - HOLD) / (gripLeft + 1);
+        gripped.move(MoverType.SELF, new Vec3(to.x / flat * step, 0, to.z / flat * step));
+        gripped.hurtMarked = true;
     }
 
     private static float yawTo(double x, double z) { return (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90; }
@@ -460,9 +528,20 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if ((hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
         if (hull.weapon == Weapon.FLAME) {
             flameLeft = FLAME_TICKS;
+        } else if (hull.weapon == Weapon.VOLLEY) {
+            arrowsLeft = ARROWS;
+            looseArrow(gunTarget);
+        } else if (hull.weapon == Weapon.ANCHOR) {
+            sweepAnchor();
+        } else if (hull.weapon == Weapon.RAM) {
+            gunTarget.hurt(damageSources().mobAttack(this), hull.damage);
+        } else if (hull.weapon == Weapon.GRAPPLE) {
+            gunTarget.hurt(damageSources().mobAttack(this), hull.damage);
+            gripped = gunTarget;
+            gripLeft = PULL_TICKS;
         } else if (hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) {
             RoceShipBolt bolt = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
-            bolt.setBone(hull.weapon == Weapon.DART);
+            bolt.setLook(hull.weapon == Weapon.DART ? RoceShipBolt.BONE : RoceShipBolt.BOLT);
             bolt.launch(this, muzzle, new Vec3(dx, dy, dz).normalize(), hull.damage, hull.range);
             level().addFreshEntity(bolt);
         } else {
@@ -555,12 +634,16 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
             case TRANSPORT, PIRATE_TRANSPORT, DARK_TRANSPORT, NETHER_TRANSPORT -> ResourceCosts.SHIP_TRANSPORT;
             case PIERCER -> ResourceCosts.SHIP_PIERCER;
             case STEAM_CANNON -> ResourceCosts.SHIP_STEAM_CANNON;
+            case ANCHOR_CARRACK -> ResourceCosts.SHIP_ANCHOR_CARRACK;
             case FLAME_WARCOG -> ResourceCosts.SHIP_FLAME_WARCOG;
             case CATAPULT_GALLEON -> ResourceCosts.SHIP_CATAPULT_GALLEON;
+            case RAVEN_LONGBOAT -> ResourceCosts.SHIP_RAVEN_LONGBOAT;
             case MONSTER_CANOE -> ResourceCosts.SHIP_MONSTER_CANOE;
             case ZOMBIE_SIEGE_SHIP -> ResourceCosts.SHIP_ZOMBIE_SIEGE_SHIP;
+            case BONE_RAM -> ResourceCosts.SHIP_BONE_RAM;
             case LAVA_GHAST -> ResourceCosts.SHIP_LAVA_GHAST;
             case OBSIDIAN_WARSHIP -> ResourceCosts.SHIP_OBSIDIAN_WARSHIP;
+            case BASTION_FORK -> ResourceCosts.SHIP_BASTION_FORK;
         };
     }
     public int getFogRevealDuration() { return 0; }
@@ -579,7 +662,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return search; }
     @Override public void setEnemySearchBehaviour(EnemySearchBehaviour b) { search = b; }
     @Override public double getShownDamage() { return hull().damage; }
-    @Override public int getShownProjectiles() { return hull().weapon == Weapon.FLAME ? FLAME_TICKS / PULSE : armed() ? 1 : 0; }
+    @Override public int getShownProjectiles() { return hull().weapon == Weapon.FLAME ? FLAME_TICKS / PULSE : hull().weapon == Weapon.VOLLEY ? ARROWS : armed() ? 1 : 0; }
 
     @Override public void tick() {
         super.tick();

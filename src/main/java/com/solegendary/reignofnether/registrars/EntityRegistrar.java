@@ -690,6 +690,26 @@ public class EntityRegistrar {
                     .sized(2.2F, 1.4F)
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_steam_cannon").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_ANCHOR_CARRACK = ENTITIES.register("ship_anchor_carrack",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_anchor_carrack").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_RAVEN_LONGBOAT = ENTITIES.register("ship_raven_longboat",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_raven_longboat").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_BONE_RAM = ENTITIES.register("ship_bone_ram",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_bone_ram").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_BASTION_FORK = ENTITIES.register("ship_bastion_fork",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .fireImmune().build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_bastion_fork").toString()));
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.RoceShipBolt>> SHIP_BOLT = ENTITIES.register("ship_bolt",
             () -> EntityType.Builder.<com.solegendary.reignofnether.roce.RoceShipBolt>of(com.solegendary.reignofnether.roce.RoceShipBolt::new, MobCategory.MISC)
                     .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(1).build("ship_bolt"));

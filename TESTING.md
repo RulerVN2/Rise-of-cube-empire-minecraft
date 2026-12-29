@@ -4213,6 +4213,21 @@ RoN has no Illager buildings, so the Illager blocks are chosen by us: Great Tent
 ## v965
 - Three-move test: soldiers chasing enemies (have a target) after arriving don't count as failed.
 
+## ron-core: four warships, one for each faction
+Each shipyard builds a fourth ship (key R), also in the sandbox.
+
+| Ship | Faction | Attack | Health | Damage | Price (wood / ore), time, population |
+|---|---|---|---|---|---|
+| Anchor Carrack | Villager | throws its anchor, hits every enemy in a lane 8 blocks ahead | 240 | 30 per 5 s | 170 / 120, 48 s, 4 |
+| Raven Longboat | Illager | three arrows one after another, range 20, a little faster | 200 | 3 x 7 per 3.5 s | 150 / 90, 40 s, 3 |
+| Bone Ram | The Horde | rams with its skull at close range | 240 | 32 per 5 s | 180 / 120, 50 s, 4 |
+| Bastion Fork | Nether | hooks an enemy and drags it close; sails lava too | 260 | 22 per 5 s | 170 / 130, 50 s, 4 |
+
+- Models converted with `tools/gen_bbmodel_entity.py`, faces sharing a plane separated with `tools/separate_coplanar.py`. No face of the pack is stretched. The Raven Longboat uses the pack's `external_projectile` variant and shoots real arrows. The pack's icons were trimmed and reduced to 32 x 32 like the other ship icons.
+- GameTest `newWarshipsStrikeAndDrag`: each sails into reach and hurts its target, the anchor also hits an enemy behind it and spares an own unit beside the lane, the hooks drag.
+- Balance: 1 on 1 duels in a temporary GameTest (not kept), the two ships starting 28 blocks apart on open water. Against ships of a similar price the winner keeps little health; the three close-range ships beat the slow siege ships and the Obsidian Warship, and lose to the Flame Warcog. Duels do not measure fights with several ships or against units ashore.
+- Checked in the real game: the four models, one attack run of each against an enemy transport, the fourth button and an Anchor Carrack built at the Villager shipyard. Not checked: the other three shipyards' fourth button in game, attacks on units ashore in game, multiplayer.
+
 ## ron-core: The Horde and Nether (step 1)
 - The Horde: Altar of Darkness and Monster Market out of the build menu; Bogged, Poison Spider, Wraith, Warden removed from training buildings (with Bogged, Poison Spiders research at the Laboratory), per the old mod's list.
 - Nether: Infernal Portal (Piglin Merchant, Wildfire) and Piglin Market out of the build menu.

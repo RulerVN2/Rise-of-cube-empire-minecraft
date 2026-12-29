@@ -3457,6 +3457,72 @@ public class RoceGameTests {
         });
     }
 
+    /** The four warships: three arrows, an anchor through a lane, a skull ram and hooks that drag; each sails into reach first and spares its own side. */
+    @GameTest(template = "empty", batch = "roce_ship_war", timeoutTicks = 800)
+    public static void newWarshipsStrikeAndDrag(GameTestHelper h) {
+        flatArea(h, 60, 64);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 61, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 60, Blocks.WATER);
+        var types = List.of(EntityRegistrar.SHIP_RAVEN_LONGBOAT, EntityRegistrar.SHIP_ANCHOR_CARRACK, EntityRegistrar.SHIP_BONE_RAM, EntityRegistrar.SHIP_BASTION_FORK);
+        int[] z = {8, 22, 36, 50};
+        var ships = new ShipPrototype[4];
+        // one target ahead of each; the anchor also has a second enemy behind its target and an own unit beside the lane
+        int[][] at = {{34, 8}, {24, 22}, {24, 36}, {24, 50}, {25, 22}, {22, 25}};
+        String[] owners = {"cap_b", "cap_b", "cap_b", "cap_b", "cap_b", "cap_a"};
+        for (int[] r : at) fill(h, r[0], r[0], -3, 0, r[1], r[1], Blocks.STONE);
+        for (int i = 0; i < 4; i++) {
+            ships[i] = (ShipPrototype) UnitServerEvents.spawnMob(types.get(i).get(), lv, h.absolutePos(new BlockPos(8, 1, z[i])), "cap_a");
+            h.assertTrue(ships[i] != null, "ship " + i + " did not spawn");
+        }
+        var m = new MilitiaUnit[at.length];
+        float[] hp = new float[at.length];
+        int[] t = {0};
+        double[] hooked = {0, 0};     // the fork's target: distance when first hurt, and the closest it came
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                for (int i = 0; i < at.length; i++) {
+                    var pos = h.absolutePos(new BlockPos(at[i][0], 1, at[i][1]));
+                    m[i] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, pos, owners[i]);
+                    m[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+                    m[i].setHealth(2000);
+                    m[i].setNoAi(true);
+                    var p = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos);
+                    m[i].teleportTo(p.x, p.y, p.z);
+                    hp[i] = m[i].getHealth();
+                }
+                for (int i = 0; i < 4; i++) {
+                    ships[i].setYRot(-90);
+                    ships[i].setUnitAttackTargetForced(m[i]);
+                }
+            }
+            if (t[0] > 10 && hp[3] - m[3].getHealth() > 0) {
+                double d = ships[3].distanceTo(m[3]);
+                if (hooked[0] == 0) hooked[0] = hooked[1] = d;
+                hooked[1] = Math.min(hooked[1], d);
+            }
+            if (t[0] == 600) {
+                float[] lost = new float[at.length];
+                for (int i = 0; i < at.length; i++) lost[i] = hp[i] - m[i].getHealth();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-war] longboat {} volleys lost {}; anchor {} throws lost {} and {}, own {}; ram {} lost {}; fork {} lost {}, dragged from {} to {}",
+                        ships[0].shotsFired, lost[0], ships[1].shotsFired, lost[1], lost[4], lost[5], ships[2].shotsFired, lost[2], ships[3].shotsFired, lost[3], hooked[0], hooked[1]);
+                for (int i = 0; i < 4; i++) {
+                    h.assertTrue(ships[i].shotsFired >= 2, ships[i].hull() + " attacked only " + ships[i].shotsFired + " times");
+                    h.assertTrue(lost[i] > 0, ships[i].hull() + " did no damage");
+                }
+                h.assertTrue(lost[4] > 0, "the anchor did not hit the second enemy in its lane");
+                h.assertTrue(lost[5] == 0, "the anchor hurt an own unit beside its lane");
+                h.assertTrue(hooked[0] - hooked[1] > 1, "the hooks did not drag: " + hooked[0] + " to " + hooked[1]);
+                fill(h, 1, 57, -4, -1, 1, 61, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 61, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_war") public static void clearAfterShipWar(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     @GameTest(template = "empty", batch = "roce_ship_yard", timeoutTicks = 100)
     public static void shipsAndShipyardsInTheSandbox(GameTestHelper h) {
         flatArea(h, 60, 34);

@@ -39,15 +39,19 @@ public class ShipPrototypeCommand {
             case TRANSPORT -> EntityRegistrar.SHIP_TRANSPORT.get();
             case PIERCER -> EntityRegistrar.SHIP_PIERCER.get();
             case STEAM_CANNON -> EntityRegistrar.SHIP_STEAM_CANNON.get();
+            case ANCHOR_CARRACK -> EntityRegistrar.SHIP_ANCHOR_CARRACK.get();
             case PIRATE_TRANSPORT -> EntityRegistrar.SHIP_PIRATE_TRANSPORT.get();
             case FLAME_WARCOG -> EntityRegistrar.SHIP_FLAME_WARCOG.get();
             case CATAPULT_GALLEON -> EntityRegistrar.SHIP_CATAPULT_GALLEON.get();
+            case RAVEN_LONGBOAT -> EntityRegistrar.SHIP_RAVEN_LONGBOAT.get();
             case DARK_TRANSPORT -> EntityRegistrar.SHIP_DARK_TRANSPORT.get();
             case MONSTER_CANOE -> EntityRegistrar.SHIP_MONSTER_CANOE.get();
             case ZOMBIE_SIEGE_SHIP -> EntityRegistrar.SHIP_ZOMBIE_SIEGE_SHIP.get();
+            case BONE_RAM -> EntityRegistrar.SHIP_BONE_RAM.get();
             case NETHER_TRANSPORT -> EntityRegistrar.SHIP_NETHER_TRANSPORT.get();
             case LAVA_GHAST -> EntityRegistrar.SHIP_LAVA_GHAST.get();
             case OBSIDIAN_WARSHIP -> EntityRegistrar.SHIP_OBSIDIAN_WARSHIP.get();
+            case BASTION_FORK -> EntityRegistrar.SHIP_BASTION_FORK.get();
         };
     }
 
