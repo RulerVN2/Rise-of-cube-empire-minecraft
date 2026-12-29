@@ -1,6 +1,5 @@
 package com.solegendary.reignofnether.building.buildings.shared;
 
-import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingPlaceButton;
@@ -20,12 +19,12 @@ public class ShipyardBuilding extends Building {
 
     private final String id;
 
-    public ShipyardBuilding(String id, String name, String structure, Block portrait, Block... startingBlocks) {
+    public ShipyardBuilding(String id, String name, String structure, Block portrait, String iconBlock, Block... startingBlocks) {
         super(structure, ResourceCosts.SHIPYARD, false);
         this.id = id;
         this.name = name;
         this.portraitBlock = portrait;
-        this.icon = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/blocks/roce_" + id + ".png");
+        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/" + iconBlock + ".png");
         this.startingBlockTypes.addAll(List.of(startingBlocks));
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;

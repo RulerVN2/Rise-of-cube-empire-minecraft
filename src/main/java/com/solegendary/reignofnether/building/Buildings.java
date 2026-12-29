@@ -69,16 +69,16 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.illagers.FortifiedOutpost FORTIFIED_OUTPOST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "fortified_outpost"), new com.solegendary.reignofnether.building.buildings.illagers.FortifiedOutpost());
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding SHIPYARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "shipyard"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("shipyard", "Shipyard", "roce_villager_shipyard",
-                    net.minecraft.world.level.block.Blocks.BARREL, net.minecraft.world.level.block.Blocks.STONE_BRICKS, net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS));
+                    net.minecraft.world.level.block.Blocks.BARREL, "barrel_side", net.minecraft.world.level.block.Blocks.STONE_BRICKS, net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS));
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding PIRATE_DOCK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "pirate_dock"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("pirate_dock", "Pirate Dock", "roce_illager_pirate_dock",
-                    net.minecraft.world.level.block.Blocks.BARREL, net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.COBBLESTONE));
+                    net.minecraft.world.level.block.Blocks.BARREL, "barrel_top", net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.COBBLESTONE));
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding HAUNTED_SHIPYARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "haunted_shipyard"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("haunted_shipyard", "Haunted Shipyard", "roce_horde_haunted_shipyard",
-                    net.minecraft.world.level.block.Blocks.BONE_BLOCK, net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE));
+                    net.minecraft.world.level.block.Blocks.BONE_BLOCK, "bone_block_side", net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE));
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding BASTION_SHIPYARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bastion_shipyard"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("bastion_shipyard", "Bastion Shipyard", "roce_nether_bastion_shipyard",
-                    net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
+                    net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, "gilded_blackstone", net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());
