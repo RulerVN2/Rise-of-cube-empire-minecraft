@@ -226,3 +226,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 ## Villager Fleet (prototype) - the project owner, refined with AI
 - Models, textures, icons and the Shipyard of the pack "Villager Fleet" (Transport Ship, Piercer Galley, Steam Cannon Ship): designed by the project owner, who drew the base frames and had an AI tool refine them.
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), textures laid out again from the pack's own swatches (`tools/even_texels.py`). Source files are kept in `tools/art_navy/villager/`.
+
+## Illager Fleet (prototype) - the project owner, refined with AI
+- Models, textures, icons, animations and the Pirate Dock of the pack "Illager Navy" (Transport Ship, Flame Warcog, Catapult Galleon): designed by the project owner, who drew the base frames and had an AI tool refine them.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`). Source files are kept in `tools/art_navy/illager/`.
