@@ -5442,4 +5442,4 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Choosing a shipyard crashed the game: the four structures were only in `data/` (server), the client's placement preview reads `assets/`. Copied there; a unit test now fails when a `roce_` structure is missing from either.
 - Shipyard buttons show a block, like other buildings, instead of small renders of the old 13 x 13 ports.
 - Piercer Galley: on firing, one bow string swung up and the other down through the deck (the clip turned them about X; they are slanted about Y). Both now straighten flat.
-- Checked in the real game: choosing each of the four shipyards, the four icons in the sandbox menu, the Galley firing. Not checked: placing a shipyard with the mouse.
+- Checked in the real game: choosing each of the four shipyards, the four icons in the sandbox menu, the Galley firing. All four were then placed with the mouse in the sandbox; over open water the preview turns red and refuses. Not checked: rotating.
