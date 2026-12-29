@@ -5446,8 +5446,9 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 
 ## ron-core: shipyards build ships
 
-- Each shipyard now builds its faction's three ships (keys Q, W, E) at the same price, population and time as the sandbox figures. Shipyards are still placed in the sandbox only.
+- Each shipyard now builds its faction's three ships (keys Q, W, E) at the same price, population and time as the sandbox figures. Workers build the shipyard in a normal game (Villager D, Illager C, Horde X, Nether D), after the faction's first building; the sandbox lists it too.
 - A new ship comes out on the nearest free water beside the shipyard (Nether ships take water or lava). With none within 10 blocks nothing is started; if the berth fills up while building, the price is returned.
 - A ship sails to a rally point only if the player set one.
-- GameTest `shipyardsBuildTheirShips` (Villager shipyard): own ships only, price taken, two ships on separate spots, refused with no water.
-- Checked in the real game with the mouse (Villager shipyard, sandbox): the three buttons, all three ships built, one sailed out, population counted. Not checked: the other three shipyards in game, a rally point, build time outside the sandbox cheats, multiplayer.
+- GameTests: `shipyardsBuildTheirShips` (own ships only, price, separate spots, refused with no water), `villagersBuildAShipyardThatBuildsShips` (villagers build it, full build time, rally point). The two build-menu unit tests now list the shipyard.
+- The shipyard's queue shows the ship's name, not its internal id.
+- Checked in the real game with the mouse. Sandbox: the Illager, Horde and Nether shipyards placed and all three ships built in each (Villager before), rally point with the Horde and Nether ones. Normal game (Villager): the shipyard built by a villager, a Piercer Galley over its build time, sailing to the rally point. Resources were topped up with `greedisgood` there. Not checked: the Illager, Horde and Nether worker menus in a normal game, rotating, multiplayer.

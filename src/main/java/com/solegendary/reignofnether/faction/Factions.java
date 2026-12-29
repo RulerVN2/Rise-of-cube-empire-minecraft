@@ -212,11 +212,6 @@ public class Factions {
 	
 	
 	public static void registerBuildings() {
-		// ROCE: shipyards are not in any worker menu; the sandbox lists them itself
-		registerBuilding(VILLAGERS, Buildings.SHIPYARD);
-		registerBuilding(ILLAGERS, Buildings.PIRATE_DOCK);
-		registerBuilding(MONSTERS, Buildings.HAUNTED_SHIPYARD);
-		registerBuilding(PIGLINS, Buildings.BASTION_SHIPYARD);
 		// Monsters
 		// ROCE: The Horde menu follows the old mod (docs/BUILDING_NAMES.md); Altar of Darkness, Monster Market (and the Nether Infernal Portal, Piglin Market) stay registered but out of the menu.
 		registerStartBuilding(MONSTERS, Buildings.MAUSOLEUM, Keybindings.abilitySlot1);
@@ -239,6 +234,7 @@ public class Factions {
 		registerBuildings(MONSTERS, Buildings.CRYPT, Keybindings.hotkey7);
 		registerBuildings(MONSTERS, Buildings.HORDE_WITCH_HUT, Keybindings.hotkey8);
 		registerBuildings(MONSTERS, Buildings.HAUNTED_HOUSE);
+		registerBuildings(MONSTERS, Buildings.HAUNTED_SHIPYARD, Keybindings.hotkey9);
 		
 		registerBuilding(MONSTERS, Buildings.MONSTER_MARKET);
 		registerBuildings(MONSTERS, Buildings.BEACON);
@@ -254,6 +250,7 @@ public class Factions {
 		registerBuildings(PIGLINS, Buildings.BASALT_SPRINGS, Keybindings.abilitySlot8);
 		registerBuildings(PIGLINS, Buildings.FORTRESS, Keybindings.abilitySlot9);
 		registerBuildings(PIGLINS, Buildings.WAR_DEPOT, Keybindings.hotkey3);
+		registerBuildings(PIGLINS, Buildings.BASTION_SHIPYARD, Keybindings.hotkey5);
 		registerBuilding(PIGLINS, Buildings.INFERNAL_PORTAL);
 		registerBuildings(PIGLINS, Buildings.BLACKSTONE_BRIDGE, Keybindings.hotkey4);
 		registerBuilding(PIGLINS, Buildings.PIGLIN_MARKET);
@@ -279,6 +276,7 @@ public class Factions {
 		registerBuildings(VILLAGERS, Buildings.OAK_BRIDGE, Keybindings.hotkey4);
 		registerBuildings(VILLAGERS, Buildings.WHEAT_FARM, Keybindings.hotkey3);
 		registerBuildings(VILLAGERS, Buildings.IRON_GOLEM_BUILDING, Keybindings.hotkey9);
+		registerBuildings(VILLAGERS, Buildings.SHIPYARD, Keybindings.hotkey5);
 		// ROCE: RoN Villager buildings that the old mod's Villager faction does not have: kept (old saves, other code) but out of the menu for now
 		registerBuilding(VILLAGERS, Buildings.WITCH_HUT);
 		registerBuilding(VILLAGERS, Buildings.ARCANE_TOWER);
@@ -300,6 +298,7 @@ public class Factions {
 		registerBuildings(ILLAGERS, Buildings.SHAMAN_HUT, Keybindings.abilitySlot10);
 		registerBuildings(ILLAGERS, Buildings.WOODLAND_MANSION, Keybindings.hotkey2);
 		registerBuildings(ILLAGERS, Buildings.POTATO_FARM, Keybindings.hotkey3);
+		registerBuildings(ILLAGERS, Buildings.PIRATE_DOCK, Keybindings.hotkey4);
 
 		//Neutral
 		registerBuildings(NEUTRAL, Buildings.CAPTURABLE_BEACON, Keybindings.abilitySlot1);

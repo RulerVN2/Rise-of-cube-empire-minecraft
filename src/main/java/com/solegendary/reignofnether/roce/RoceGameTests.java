@@ -3540,6 +3540,62 @@ public class RoceGameTests {
     }
 
     @AfterBatch(batch = "roce_ship_build") public static void clearAfterShipBuild(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    /** In a normal game: a villager builds the shipyard on a shore, a ship takes its full build time there and then sails to the rally point. */
+    @GameTest(template = "empty", batch = "roce_ship_play", timeoutTicks = 3600)
+    public static void villagersBuildAShipyardThatBuildsShips(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 17, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 18, 30, Blocks.STONE);
+        var res = new com.solegendary.reignofnether.resources.Resources("yard_b", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(2, 0, 20)), "yard_b");
+        for (var block : home.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+        home.initPlacedBlocks();
+        int[] builders = new int[3];
+        for (int i = 0; i < 3; i++)
+            builders[i] = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(22 + i * 2, 1, 23)), "yard_b").getId();
+        var port = new com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement[1];
+        var piercer = com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIERCER;
+        BlockPos rally = h.absolutePos(new BlockPos(44, 0, 6));
+        int[] t = {0}, started = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 5) {
+                int wood = res.wood;
+                var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.SHIPYARD,
+                        h.absolutePos(new BlockPos(20, 0, 11)), net.minecraft.world.level.block.Rotation.NONE, "yard_b", builders, false, false, false, true);
+                h.assertTrue(bp != null, "the shipyard was not placed on the shore");
+                port[0] = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) bp;
+                h.assertFalse(bp.isBuilt, "built before anyone worked on it");
+                h.assertTrue(wood - res.wood == 200, "wood taken for the shipyard: " + (wood - res.wood));
+            }
+            if (port[0] == null) return;
+            if (started[0] == 0 && port[0].isBuilt) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] shipyard built by villagers at tick {}", t[0]);
+                port[0].setRallyPoint(rally);
+                h.assertTrue(port[0].startProductionItem(piercer), "no ship from the finished shipyard");
+                started[0] = t[0];
+            }
+            if (started[0] > 0) {
+                var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port[0].centrePos).inflate(60), s -> s.getOwnerName().equals("yard_b"));
+                int age = t[0] - started[0];
+                if (age < piercer.defaultCost.ticks - 2)
+                    h.assertTrue(ships.isEmpty(), "the ship came early, after " + age + " of " + piercer.defaultCost.ticks + " ticks");
+                if (age == piercer.defaultCost.ticks + 10)
+                    h.assertTrue(ships.size() == 1, "no ship after its build time, progress left " + (port[0].productionQueue.isEmpty() ? 0 : port[0].productionQueue.get(0).ticksLeft));
+                if (ships.size() == 1 && ships.get(0).blockPosition().distSqr(rally.above()) < 25) {
+                    com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] at the rally point {} ticks after the order", age);
+                    com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+                    h.succeed();
+                }
+            }
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_play") public static void clearAfterShipPlay(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     @AfterBatch(batch = "roce_ship_cargo") public static void clearAfterShipCargo(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_ship_yard") public static void clearAfterShipYard(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     /** Transports: units told to follow one walk aboard (six at most, own only), ride across water or lava unhurt, and are put ashore by an order onto land. */

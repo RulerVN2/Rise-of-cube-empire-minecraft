@@ -1,7 +1,11 @@
 package com.solegendary.reignofnether.building.buildings.shared;
 
 import com.solegendary.reignofnether.building.BuildingClientEvents;
+import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingPlaceButton;
+import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.faction.Factions;
+import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.building.production.ProductionBuilding;
 import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -16,7 +20,7 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** ROCE: the four shipyards. Built half over water (see BuildingValidators), sandbox only; each builds its faction's three ships. */
+/** ROCE: the four shipyards. Built half over water (see BuildingValidators), built by workers; each builds its faction's three ships. */
 public class ShipyardBuilding extends ProductionBuilding {
 
     private final String id;
@@ -35,6 +39,14 @@ public class ShipyardBuilding extends ProductionBuilding {
             this.productions.add(ships.get(i), slots[i]);
     }
 
+    /** like the other worker buildings, a shipyard needs its faction's first building */
+    private Building capitol() {
+        var faction = getFaction();
+        if (faction.equals(Factions.MONSTERS)) return Buildings.MAUSOLEUM;
+        if (faction.equals(Factions.PIGLINS)) return Buildings.CENTRAL_PORTAL;
+        return faction.equals(Factions.ILLAGERS) ? Buildings.GREAT_TENT : Buildings.TOWN_CENTRE;
+    }
+
     @Override
     public BuildingPlaceButton getBuildButton(Keybinding hotkey) {
         String key = "buildings.reignofnether." + id;
@@ -42,7 +54,7 @@ public class ShipyardBuilding extends ProductionBuilding {
                 Component.translatable(key).getString(), icon, hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == this,
                 () -> false,
-                () -> true,
+                () -> BuildingClientEvents.hasFinishedBuilding(capitol()) || ResearchClient.hasCheat("modifythephasevariance"),
                 List.of(
                         Component.translatable(key).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                         ResourceCosts.getFormattedCost(cost),
