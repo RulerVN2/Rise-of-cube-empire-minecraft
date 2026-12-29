@@ -581,4 +581,19 @@ public class RoceContentTest {
         }
         assertTrue(bad.isEmpty(), "not real PNG files: " + bad);
     }
+
+    /** the server reads a structure from data/, the client's placement preview from assets/: a file in only one of them crashes the game */
+    @Test
+    void everyRoceStructureShipsForTheClientToo() throws IOException {
+        Path server = RES.resolve("data/reignofnether/structures"), client = RES.resolve("assets/reignofnether/structures");
+        List<String> wrong = new ArrayList<>();
+        try (Stream<Path> files = Files.list(server)) {
+            for (Path f : files.filter(f -> f.getFileName().toString().startsWith("roce_")).toList()) {
+                Path copy = client.resolve(f.getFileName());
+                if (!Files.exists(copy) || Files.mismatch(f, copy) != -1)
+                    wrong.add(f.getFileName().toString());
+            }
+        }
+        assertTrue(wrong.isEmpty(), "missing or different in assets/reignofnether/structures: " + wrong);
+    }
 }

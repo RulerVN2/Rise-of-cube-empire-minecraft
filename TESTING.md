@@ -5436,3 +5436,10 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - `/roce-bot add` (operator) starts a Villager bot where the command is run; `/roce-bot remove` removes all of them.
 - It builds (town centre, farms, houses, two barracks), trains villagers up to 14, gathers, trains Swordmen and the other barracks unit, defends its base and attacks the nearest enemy building with 8 or more fighters. It follows the normal prices and placement rules.
 - **Compiled only. Not tested at all**, neither by GameTest nor in the game, at the owner's request.
+
+## ron-core: Shipyard crash, shipyard icons, Piercer Galley strings
+
+- Choosing a shipyard crashed the game: the four structures were only in `data/` (server), the client's placement preview reads `assets/`. Copied there; a unit test now fails when a `roce_` structure is missing from either.
+- Shipyard buttons show a block, like other buildings, instead of small renders of the old 13 x 13 ports.
+- Piercer Galley: on firing, one bow string swung up and the other down through the deck (the clip turned them about X; they are slanted about Y). Both now straighten flat.
+- Checked in the real game: choosing each of the four shipyards, the four icons in the sandbox menu, the Galley firing. Not checked: placing a shipyard with the mouse.
