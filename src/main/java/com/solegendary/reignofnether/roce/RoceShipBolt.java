@@ -18,7 +18,7 @@ import net.minecraftforge.network.NetworkHooks;
 import java.util.HashSet;
 import java.util.Set;
 
-/** PROTOTYPE: the Piercer Galley's bolt, which goes through every enemy on its line (each hurt once), and the Monster Canoe's bone dart, which stops in the first.
+/** PROTOTYPE: the Piercer Galley's bolt, which goes through every enemy on its line (each hurt once), and the Monster Canoe's bone dart and the Raven Longboat's arrows, which stop in the first.
  *  Both fly straight and stop at terrain or at the end of their range. */
 public class RoceShipBolt extends Entity {
     public static final double SPEED = 1.6;
@@ -44,10 +44,12 @@ public class RoceShipBolt extends Entity {
         xRotO = getXRot();
     }
 
-    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> BONE =
-            net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
-    public void setBone(boolean v) { entityData.set(BONE, v); }
-    public boolean isBone() { return entityData.get(BONE); }
+    /** which shot this is: the Piercer Galley's bolt, the Monster Canoe's bone dart or the Raven Longboat's arrow */
+    public static final int BOLT = 0, BONE = 1, ARROW = 2;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    public void setLook(int look) { entityData.set(LOOK, look); }
+    public int look() { return entityData.get(LOOK); }
 
     public int enemiesStruck() { return struck.size(); }
 
@@ -64,7 +66,7 @@ public class RoceShipBolt extends Entity {
             if (victim.getBoundingBox().inflate(0.3).clip(from, to).isEmpty() && !victim.getBoundingBox().inflate(0.3).contains(from)) continue;
             struck.add(victim.getId());
             victim.hurt(damageSources().mobProjectile(this, shooter), damage);
-            if (isBone()) { discard(); return; }
+            if (look() != BOLT) { discard(); return; }
         }
         ((net.minecraft.server.level.ServerLevel) level()).sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0);
         left -= from.distanceTo(to);
@@ -78,7 +80,7 @@ public class RoceShipBolt extends Entity {
                 && !AlliancesServerEvents.isAllied(mine.getOwnerName(), theirs.getOwnerName());
     }
 
-    @Override protected void defineSynchedData() { entityData.define(BONE, false); }
+    @Override protected void defineSynchedData() { entityData.define(LOOK, BOLT); }
     @Override protected void readAdditionalSaveData(CompoundTag tag) { }
     @Override protected void addAdditionalSaveData(CompoundTag tag) { }
     @Override public boolean shouldBeSaved() { return false; }

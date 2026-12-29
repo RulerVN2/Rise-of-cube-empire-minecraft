@@ -20,7 +20,7 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** ROCE: the four shipyards. Built half over water (see BuildingValidators), built by workers; each builds its faction's three ships. */
+/** ROCE: the four shipyards. Built half over water (see BuildingValidators), built by workers; each builds its faction's four ships. */
 public class ShipyardBuilding extends ProductionBuilding {
 
     private final String id;
@@ -34,7 +34,7 @@ public class ShipyardBuilding extends ProductionBuilding {
         this.startingBlockTypes.addAll(List.of(startingBlocks));
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;
-        Keybinding[] slots = {Keybindings.abilitySlot1, Keybindings.abilitySlot2, Keybindings.abilitySlot3};
+        Keybinding[] slots = {Keybindings.abilitySlot1, Keybindings.abilitySlot2, Keybindings.abilitySlot3, Keybindings.abilitySlot4};
         for (int i = 0; i < ships.size(); i++)
             this.productions.add(ships.get(i), slots[i]);
     }
