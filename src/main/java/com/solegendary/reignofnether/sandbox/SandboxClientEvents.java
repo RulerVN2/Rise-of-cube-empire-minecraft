@@ -68,12 +68,7 @@ public class SandboxClientEvents {
     }
 
     public static List<BuildingPlaceButton> getBuildingButtons() {
-        List<BuildingPlaceButton> buttons = new ArrayList<>(faction.getBuildingButtons());
-        for (var shipyard : new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding[] {
-                com.solegendary.reignofnether.building.Buildings.SHIPYARD, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK,
-                com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD })
-            if (Factions.getFaction(shipyard.getFaction().key) == faction) buttons.add(shipyard.getBuildButton(null));
-        return buttons;
+        return new ArrayList<>(faction.getBuildingButtons());
     }
 
     public static List<Button> getCustomBuildingButtons() {

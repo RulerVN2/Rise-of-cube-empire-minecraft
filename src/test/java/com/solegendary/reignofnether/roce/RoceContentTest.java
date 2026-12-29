@@ -157,7 +157,7 @@ public class RoceContentTest {
         List<String> menu = new ArrayList<>();
         while (m.find()) menu.add(m.group(1));
         List<String> expected = List.of("TOWN_CENTRE", "OAK_STOCKPILE", "VILLAGER_HOUSE", "GOVERNOR_CENTER", "WATCHTOWER", "BARRACKS",
-                "BLACKSMITH", "STABLE", "WAR_WORKSHOP", "LIBRARY", "CASTLE", "OAK_BRIDGE", "WHEAT_FARM", "IRON_GOLEM_BUILDING");
+                "BLACKSMITH", "STABLE", "WAR_WORKSHOP", "LIBRARY", "CASTLE", "OAK_BRIDGE", "WHEAT_FARM", "IRON_GOLEM_BUILDING", "SHIPYARD");
         assertTrue(menu.equals(expected), "Villager menu: " + menu);
     }
 
@@ -359,7 +359,7 @@ public class RoceContentTest {
         List<String> menu = new ArrayList<>();
         while (m.find()) menu.add(m.group(1));
         List<String> expected = List.of("GREAT_TENT", "ILLAGER_STOCKPILE", "ILLAGER_TENT", "LOOT_MARKET", "OUTPOST", "WAR_CAMP",
-                "FORGE_TENT", "BEAST_PEN", "SIEGE_CAMP", "SHAMAN_HUT", "WOODLAND_MANSION", "POTATO_FARM");
+                "FORGE_TENT", "BEAST_PEN", "SIEGE_CAMP", "SHAMAN_HUT", "WOODLAND_MANSION", "POTATO_FARM", "PIRATE_DOCK");
         assertTrue(menu.equals(expected), "Illager menu: " + menu);
         assertTrue(f.contains("registerWorkerEntity(ILLAGERS, EntityRegistrar.SLAVE_UNIT.get()"), "Slave is not the Illager worker");
         for (String u : new String[]{"VINDICATOR", "RAIDER", "PILLAGER", "EVOKER", "WINDCALLER", "RAVAGER"})

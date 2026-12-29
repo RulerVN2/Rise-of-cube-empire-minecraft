@@ -94,15 +94,20 @@ public class ShipProd extends ProductionItem implements IUnitProductionItem {
         return lines;
     }
 
+    /** what the shipyard's queue shows: a production button's name is its label there */
+    private String shipName() {
+        return Component.translatable("entity.reignofnether." + itemName).getString();
+    }
+
     public UnitSpawnButton getPlaceButton() {
         return new UnitSpawnButton(itemName, icon, tooltip());
     }
 
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
-        return new StartProductionButton(itemName, icon, hotkey, () -> false, () -> true, tooltip(), this);
+        return new StartProductionButton(shipName(), icon, hotkey, () -> false, () -> true, tooltip(), this);
     }
 
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {
-        return new StopProductionButton(itemName, icon, prodBuilding, this, first);
+        return new StopProductionButton(shipName(), icon, prodBuilding, this, first);
     }
 }
