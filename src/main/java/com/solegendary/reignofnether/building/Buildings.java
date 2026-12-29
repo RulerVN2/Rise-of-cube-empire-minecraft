@@ -78,7 +78,7 @@ public class Buildings {
                     net.minecraft.world.level.block.Blocks.BONE_BLOCK, net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE));
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding BASTION_SHIPYARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bastion_shipyard"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("bastion_shipyard", "Bastion Shipyard", "roce_nether_bastion_shipyard",
-                    net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
+                    net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());

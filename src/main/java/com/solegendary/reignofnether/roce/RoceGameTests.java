@@ -3470,7 +3470,7 @@ public class RoceGameTests {
                     .getPlacementValidityError(lv, yard, h.absolutePos(at), "Dev", net.minecraft.world.level.block.Rotation.NONE, false, true, true);
             for (var port : new com.solegendary.reignofnether.building.Building[] { yard, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK,
                     com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD })
-                h.assertTrue(port.getRelativeBlockData(lv).size() > 300 && port.cost.wood == 200, port.name + " has no blocks or price");
+                h.assertTrue(port.getRelativeBlockData(lv).size() > 150 && port.cost.wood == 200, port.name + " has no blocks or price");
             h.assertTrue(error.apply(new BlockPos(20, 0, 11)) == null, "refused on a shore: " + error.apply(new BlockPos(20, 0, 11)));
             h.assertTrue(error.apply(new BlockPos(20, 0, 2)) != null, "accepted over open water");
             h.assertTrue(error.apply(new BlockPos(20, 0, 18)) != null, "accepted on dry land");

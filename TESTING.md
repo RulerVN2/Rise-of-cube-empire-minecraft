@@ -5423,3 +5423,10 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - The four shipyard test structures were renamed to `roce_*`; the `/place template` names in the entries above no longer exist.
 - Checked: GameTests (entity and price for all 12 hulls, a sandbox spawn lands on water, a shipyard is accepted on a shore and refused on open water or dry land); in the real game the sandbox menus, the four shipyards built and ships spawned.
 - Not checked: the placement preview under a person's mouse, rotating a shipyard, destroying one, ships steering close to one, multiplayer.
+
+## ron-core: Smaller shipyards, 9 x 8 x 9
+
+- The four shipyards are the owner's new 9 x 8 x 9 frames (two piers 2 x 5, a 5 x 5 basin, the house behind), converted block for block. They replace the 13 x 11 x 13 ones, which were larger than a town centre.
+- Price unchanged (200 wood). The front still points north (-Z) before rotation.
+- Checked: GameTests (all four load, accepted on a shore, refused on open water and dry land); in the real game the four built on a shore with ships beside them.
+- Not checked: rotating, destroying, a ship sailing into the basin, multiplayer.
