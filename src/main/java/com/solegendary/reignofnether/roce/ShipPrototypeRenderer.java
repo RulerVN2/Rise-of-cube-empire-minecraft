@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 /** PROTOTYPE: the Villager fleet models, lifted so that their waterline sits on the water. */
 public class ShipPrototypeRenderer extends RoceBbRenderer<ShipPrototype> {
     public ShipPrototypeRenderer(EntityRendererProvider.Context ctx, String model) {
-        super(ctx, new RoceBbModel<>(model, RoceBbModel.Kind.SHIP), model, 1.0F, 1.2F, false);
+        super(ctx, new RoceBbModel<>(model, RoceBbModel.Kind.SHIP), model, ShipPrototype.SIZE, 1.2F * ShipPrototype.SIZE, false);
     }
 
     @Override

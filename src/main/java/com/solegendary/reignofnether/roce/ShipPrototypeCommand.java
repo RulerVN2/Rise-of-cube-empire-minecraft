@@ -28,6 +28,12 @@ public class ShipPrototypeCommand {
         evt.getDispatcher().register(root);
     }
 
+    /** units aboard a transport cannot be hurt; they die only if the ship does */
+    @SubscribeEvent
+    public static void shelterPassengers(net.minecraftforge.event.entity.living.LivingAttackEvent evt) {
+        if (evt.getEntity().getVehicle() instanceof ShipPrototype) evt.setCanceled(true);
+    }
+
     public static EntityType<ShipPrototype> type(ShipPrototype.Hull hull) {
         return switch (hull) {
             case TRANSPORT -> EntityRegistrar.SHIP_TRANSPORT.get();
@@ -53,7 +59,7 @@ public class ShipPrototypeCommand {
         BlockPos water = null;
         for (int down = 0; water == null && down <= 60; down += 6) water = probe.nearestWater(from.below(down));
         if (water == null) {
-            c.getSource().sendFailure(Component.literal("No water at least 3 x 3 wide within 8 blocks of you."));
+            c.getSource().sendFailure(Component.literal("No water at least 5 x 5 wide within 8 blocks of you."));
             return 0;
         }
         UnitServerEvents.spawnMob(type(hull), level, water.above(), owner);

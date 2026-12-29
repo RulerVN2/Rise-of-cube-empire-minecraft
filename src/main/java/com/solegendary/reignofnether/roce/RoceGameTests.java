@@ -1,5 +1,9 @@
 package com.solegendary.reignofnether.roce;
 
+import java.util.List;
+import java.util.ArrayList;
+import com.solegendary.reignofnether.unit.UnitAction;
+import com.solegendary.reignofnether.unit.UnitActionItem;
 import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.units.villagers.KnightUnit;
@@ -3237,7 +3241,8 @@ public class RoceGameTests {
             t[0]++;
             if (t[0] == 20) {
                 h.assertTrue(!ship.sailTo(h.absolutePos(new BlockPos(54, 0, 13))), "a route was found into the closed pond");
-                h.assertTrue(ship.sailTo(goal), "no route to the other side of the island");
+                ship.getMoveGoal().setMoveTarget(goal);          // as a player orders it: an idle ship would turn off to chase any enemy it sees
+                h.assertTrue(ship.isSailing(), "no route to the other side of the island");
                 t[1] = 1;
             }
             if (t[1] == 1) {
@@ -3449,6 +3454,68 @@ public class RoceGameTests {
                 fill(h, 1, 57, 0, 0, 1, 46, Blocks.GRASS_BLOCK);
                 h.succeed();
             }
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_cargo") public static void clearAfterShipCargo(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    /** Transports: units told to follow one walk aboard (six at most, own only), ride across water or lava unhurt, and are put ashore by an order onto land. */
+    @GameTest(template = "empty", batch = "roce_ship_cargo", timeoutTicks = 1600)
+    public static void transportsCarryUnitsAcross(GameTestHelper h) {
+        flatArea(h, 60, 50);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 46, Blocks.STONE);
+        fill(h, 10, 40, -3, 0, 2, 22, Blocks.WATER);
+        fill(h, 10, 40, -3, 0, 26, 45, Blocks.LAVA);
+        fill(h, 1, 9, -3, 0, 2, 45, Blocks.STONE);
+        fill(h, 41, 56, -3, 0, 2, 45, Blocks.STONE);
+        var sea = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(12, 1, 12)), "cap_a");
+        var fire = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_NETHER_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(12, 1, 36)), "cap_a");
+        h.assertTrue(sea != null && fire != null, "Ships did not spawn");
+        List<MilitiaUnit> own = new ArrayList<>(), hot = new ArrayList<>();
+        for (int i = 0; i < 7; i++) own.add((MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 1, 8 + i)), "cap_a"));
+        for (int i = 0; i < 2; i++) hot.add((MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 1, 35 + i)), "cap_a"));
+        var stranger = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(8, 1, 12)), "cap_b");
+        stranger.setNoAi(true);
+        BlockPos seaShore = h.absolutePos(new BlockPos(42, 0, 12)), fireShore = h.absolutePos(new BlockPos(42, 0, 36));
+        int[] t = {0};
+        int[] phase = {0};
+        float[] hp = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                stranger.setFollowTarget(sea);
+                new UnitActionItem("cap_a", UnitAction.FOLLOW, sea.getId(), own.stream().mapToInt(MilitiaUnit::getId).toArray()).action(lv);
+                new UnitActionItem("cap_a", UnitAction.FOLLOW, fire.getId(), hot.stream().mapToInt(MilitiaUnit::getId).toArray()).action(lv);
+                hp[0] = hot.get(0).getHealth();
+            }
+            if (phase[0] == 0 && t[0] > 10 && sea.getPassengers().size() == ShipPrototype.CAPACITY && fire.getPassengers().size() == 2) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-cargo] aboard by tick {}: {} of 7, {} of 2 on the lava ship", t[0], sea.getPassengers().size(), fire.getPassengers().size());
+                h.assertTrue(!stranger.isPassenger(), "another player's unit boarded");
+                new UnitActionItem("cap_a", UnitAction.MOVE, -1, new int[] {sea.getId()}, seaShore, BlockPos.ZERO).action(lv);
+                new UnitActionItem("cap_a", UnitAction.MOVE, -1, new int[] {fire.getId()}, fireShore, BlockPos.ZERO).action(lv);
+                phase[0] = 1;
+            }
+            if (phase[0] == 1 && sea.getPassengers().isEmpty() && fire.getPassengers().isEmpty()) {
+                long ashore = own.stream().filter(u -> u.isAlive() && !u.isPassenger() && u.getX() >= seaShore.getX() - 1 && !u.isInWater()).count();
+                long hotAshore = hot.stream().filter(u -> u.isAlive() && !u.isPassenger() && u.getX() >= fireShore.getX() - 1 && !u.isInLava() && !u.isOnFire()).count();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-cargo] ashore at tick {}: {} of 6, lava {} of 2, health {} of {}", t[0], ashore, hotAshore, hot.get(0).getHealth(), hp[0]);
+                h.assertTrue(ashore == 6, "not all units got ashore: " + ashore);
+                h.assertTrue(hotAshore == 2 && hot.get(0).getHealth() >= hp[0], "the lava crossing hurt the passengers");
+                // take two aboard again and sink the ship: they go down with it
+                var a = own.stream().filter(u -> u.getX() >= seaShore.getX() - 1).findFirst().orElseThrow();
+                a.startRiding(sea, true);       // forced: vanilla makes a unit that just got off wait 3 s
+                h.assertTrue(a.isPassenger(), "could not board for the sinking check");
+                float before = a.getHealth();
+                a.hurt(lv.damageSources().generic(), 5);
+                h.assertTrue(a.getHealth() == before, "a unit aboard was hurt");
+                sea.kill();
+                h.assertTrue(!a.isAlive(), "the passenger survived the sinking");
+                fill(h, 1, 57, -4, -1, 1, 46, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 46, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+            if (t[0] == 1500) h.fail("stuck in phase " + phase[0] + ": sea " + sea.getPassengers().size() + " aboard at x " + (sea.getX() - h.absolutePos(BlockPos.ZERO).getX())
+                    + ", fire " + fire.getPassengers().size() + " at x " + (fire.getX() - h.absolutePos(BlockPos.ZERO).getX()));
         });
     }
 

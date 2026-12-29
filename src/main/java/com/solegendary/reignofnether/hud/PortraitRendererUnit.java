@@ -194,7 +194,9 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
 
         // remember 0,0 is top left
         int drawX = x + offsetX;
-        int drawY = y + (int) (entity.getEyeHeight() / standardEyeHeight * offsetY);
+        // ROCE: ships are drawn SIZE times their model, the portrait frame stays the same
+        float drawnLarger = entity instanceof com.solegendary.reignofnether.roce.ShipPrototype ? com.solegendary.reignofnether.roce.ShipPrototype.SIZE : 1;
+        int drawY = y + (int) (entity.getEyeHeight() / drawnLarger / standardEyeHeight * offsetY);
 
         //if (entity instanceof HeroUnit)
         //    drawY += HERO_Y_OFFSET;
@@ -204,7 +206,7 @@ public class PortraitRendererUnit<T extends LivingEntity, M extends EntityModel<
         Pair<Integer, Integer> yAndScaleOffsets = PortraitRendererModifiers.getPortraitRendererModifiers(entity);
 
         drawY += yAndScaleOffsets.getFirst();// + UnitClientEvents.yOffset;
-        sizeFinal += yAndScaleOffsets.getSecond();// + UnitClientEvents.scale;
+        sizeFinal = Math.round((sizeFinal + yAndScaleOffsets.getSecond()) / drawnLarger);// + UnitClientEvents.scale;
 
         // counteract siege mode sinking
         if (entity instanceof RavagerUnit ravagerUnit)

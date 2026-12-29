@@ -5404,3 +5404,12 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - The Haunted Shipyard and Bastion Shipyard are only test structures.
 - Checked: GameTests 99/99; in the real game the six models, the shots, sailing on lava, HUD portraits and both shipyards were looked at.
 - Not checked: orders given with the mouse, many ships, rivers or a real Nether lava sea, save and reload, multiplayer.
+
+## ron-core: Ships 1.75x larger, transports carry units (prototype)
+
+- Every ship (model, hit box, muzzle, shots) is 1.75 times the artist's model. A ship now needs water 5 x 5 wide. Flame Warcog range 5.5 -> 7.5, Monster Canoe 7 -> 9.
+- The four transports carry 6 units. Boarding: select land units and right click your transport (they follow it and step aboard when it is near). Landing: select the transport and right click dry land; it sails to the shore, turns its stern, lowers the ramp and puts the units ashore.
+- Units aboard cannot be hurt or attack. If the ship sinks, they die with it. Mounted units, large units, flyers and other players' units cannot board.
+- This supersedes "the transports carry nothing yet" in the entries above. The fleets are still spawned by command only (`/roce-ship`, operators), with no shipyard, cost or training.
+- Checked: GameTests (boarding, crossing water and lava, landing, sinking); in the real game the deck, the landing and the twelve HUD portraits.
+- Not checked: mouse clicks by a person, several transports landing at one spot (ships do not collide with each other and can overlap), rivers, save and reload with units aboard, multiplayer.

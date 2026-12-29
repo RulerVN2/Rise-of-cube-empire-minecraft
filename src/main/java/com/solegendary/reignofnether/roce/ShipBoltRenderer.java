@@ -30,6 +30,7 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.lerp(partialTick, bolt.yRotO, bolt.getYRot())));
         pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partialTick, bolt.xRotO, bolt.getXRot())));
+        pose.scale(ShipPrototype.SIZE, ShipPrototype.SIZE, ShipPrototype.SIZE);
         pose.translate(0.0F, 1.5F, 0.0F);       // the model is built in entity model space: y down, its origin 1.5 blocks up
         pose.scale(1.0F, -1.0F, 1.0F);
         (bolt.isBone() ? bone : model).renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(bolt))), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);

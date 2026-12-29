@@ -183,6 +183,7 @@ public class UnitClientEvents {
 
     /** ROCE: Knight, Mounted Crossbowman and Camel Rider ride a vanilla horse / camel (not a Unit). Clicking the mount must select the rider. */
     public static LivingEntity rocePickRider(LivingEntity e) {
+        if (e.getVehicle() instanceof com.solegendary.reignofnether.roce.ShipPrototype ship) return ship;   // clicking a unit aboard picks the ship
         if (!(e instanceof Unit) && !e.getPassengers().isEmpty() && e.getPassengers().get(0) instanceof LivingEntity r && r instanceof Unit)
             return r;
         return e;

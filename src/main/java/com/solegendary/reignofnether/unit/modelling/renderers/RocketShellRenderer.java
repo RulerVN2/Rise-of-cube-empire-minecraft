@@ -49,6 +49,8 @@ public class RocketShellRenderer extends ThrownItemRenderer<RoceShell> {
         float turn = (shell.tickCount + pt) * 18.0F;
         ps.mulPose(Axis.XP.rotationDegrees(turn));
         ps.mulPose(Axis.ZP.rotationDegrees(turn * 0.6F));
+        float size = com.solegendary.reignofnether.roce.ShipPrototype.SIZE;
+        ps.scale(size, size, size);
         ps.translate(0.0F, 1.5F, 0.0F);      // the model is built in entity model space: y down, its origin 1.5 blocks up
         ps.scale(1.0F, -1.0F, 1.0F);
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/" + SHIP_SHOTS[i] + ".png");

@@ -44,10 +44,13 @@ import java.util.Objects;
 import java.util.PriorityQueue;
 
 /** PROTOTYPE Villager and Illager fleets (docs/IDEA_NAVAL.md, phase 1): RTS units that can be selected,
- *  sent across water and told what to shoot. Not buildable (spawn with /roce-ship). The transports carry nothing yet. Written from the behaviour notes, no code from the Nations mod. */
+ *  sent across water and told what to shoot. Not buildable (spawn with /roce-ship).
+ *  The four transports carry land units: order units to follow one to board, order the transport onto dry land to put them ashore. Written from the behaviour notes, no code from the Nations mod. */
 public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
 
     public static final float SPEED = 0.20f, TURN = 3f;
+    /** every ship (model, hit box, muzzle, deck, shots) is this much larger than the artist's model, so that the crew fits the hull */
+    public static final float SIZE = 1.75f;
     /** how far the water surface is above the entity's feet (the models have y = 0 at the waterline) */
     public static final float WATERLINE = 0.39f;
     private static final byte ATTACK_EVENT = 70;
@@ -61,10 +64,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         PIERCER(180, 20, 60, 10, 24 / 16f, 14 / 16f, 30, Weapon.BOLT, "villager_ship_piercer", "villager.piercer"),
         STEAM_CANNON(260, 30, 100, 9, 28 / 16f, 15 / 16f, 30, Weapon.CANNON, "villager_ship_steam_cannon", "villager.steam_cannon"),
         PIRATE_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "illager_ship_transport", "illager.transport_ship"),
-        FLAME_WARCOG(230, 6, 80, 5, 31 / 16f, 13 / 16f, 5.5f, Weapon.FLAME, "illager_ship_flame_warcog", "illager.flame_warcog"),
+        FLAME_WARCOG(230, 6, 80, 5, 31 / 16f, 13 / 16f, 7.5f, Weapon.FLAME, "illager_ship_flame_warcog", "illager.flame_warcog"),
         CATAPULT_GALLEON(240, 30, 120, 11, 15.22f / 16, 32.06f / 16, 36, Weapon.STONE, "illager_ship_catapult_galleon", "illager.catapult_galleon"),
         DARK_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "horde_ship_dark_transport", "horde.dark_transport"),
-        MONSTER_CANOE(90, 3, 16, 5, 15 / 16f, 7 / 16f, 7, Weapon.DART, "horde_ship_monster_canoe", "horde.monster_canoe"),
+        MONSTER_CANOE(90, 3, 16, 5, 15 / 16f, 7 / 16f, 9, Weapon.DART, "horde_ship_monster_canoe", "horde.monster_canoe"),
         ZOMBIE_SIEGE_SHIP(280, 14, 60, 13, 15.98f / 16, 34.95f / 16, 14, Weapon.PAYLOAD, "horde_ship_zombie_siege", "horde.zombie_siege_ship"),
         NETHER_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "nether_ship_transport", "nether.nether_transport"),
         LAVA_GHAST(150, 14, 50, 9, 11 / 16f, 10 / 16f, 20, Weapon.MAGMA, "nether_ship_lava_ghast", "nether.lava_ghast"),
@@ -91,8 +94,18 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     /** Flame Warcog: the fire burns for this long after the clip reaches its release tick, biting every PULSE ticks. */
     private static final int FLAME_TICKS = 30, PULSE = 5;
     private static final double DRAUGHT = 0.5;
-    private static final int MAX_NODES = 20000;
+    private static final int MAX_NODES = 20000, SHORE_REACH = 9;
     private int flameLeft;
+
+    /** transports: how many land units fit, how close one has to come to step aboard, and the tick of the unload clip at which the ramp is down */
+    public static final int CAPACITY = 6, RAMP_TICKS = 20;
+    public static final double BOARD_REACH = 5.5, LAND_REACH = 7;
+    private static final double DECK = 0.5 * SIZE, MAX_PASSENGER_WIDTH = 1.2;
+    private static final byte UNLOAD_EVENT = 71;
+    private BlockPos unloadAt;
+    private int ramp = -1;
+    /** client: entity age at which the running unload clip started, -1000 = none */
+    public int unloadStart = -1000;
 
     private final List<BlockPos> path = new ArrayList<>();
     private int chaseCooldown;
@@ -107,6 +120,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     public ShipPrototype(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setNoGravity(true);
+        refreshDimensions();
     }
 
     private Hull hull;
@@ -116,6 +130,91 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         return hull;
     }
     private boolean armed() { return hull().weapon != Weapon.NONE; }
+    public boolean isTransport() { return hull().weapon == Weapon.NONE; }
+
+    /** an own walking unit that is small enough; mounted units and ships stay ashore */
+    public boolean canBoard(LivingEntity e) {
+        return isTransport() && e instanceof Unit u && !(e instanceof ShipPrototype) && e.isAlive() && !e.isPassenger() && !e.isVehicle()
+                && !u.isFlyingUnit() && e.getBbWidth() < MAX_PASSENGER_WIDTH && u.getOwnerName().equals(getOwnerName())
+                && getPassengers().size() < CAPACITY;
+    }
+
+    /** every unit that has been told to follow this transport steps aboard once it is close */
+    private void takeAboard() {
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BOARD_REACH, 3, BOARD_REACH))) {
+            if (!canBoard(e) || ((Unit) e).getFollowTarget() != this || Math.hypot(e.getX() - getX(), e.getZ() - getZ()) > BOARD_REACH) continue;
+            Unit.fullResetBehaviours((Unit) e);
+            e.startRiding(this);
+        }
+    }
+
+    /** a dry block a unit can stand on, within reach of the hull */
+    private List<BlockPos> landingSpots(BlockPos near) {
+        List<BlockPos> spots = new ArrayList<>();
+        int reach = (int) LAND_REACH;
+        for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) for (int dy = -1; dy <= 3; dy++) {
+            BlockPos p = blockPosition().offset(dx, dy, dz);
+            if (dx * dx + dz * dz > LAND_REACH * LAND_REACH) continue;
+            if (level().getBlockState(p.below()).getCollisionShape(level(), p.below()).isEmpty()) continue;
+            boolean free = true;
+            for (BlockPos c : new BlockPos[] { p, p.above() })
+                free &= level().getBlockState(c).getCollisionShape(level(), c).isEmpty() && level().getFluidState(c).isEmpty();
+            if (free) spots.add(p);
+        }
+        spots.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(near)));
+        return spots;
+    }
+
+    private void putAshore(BlockPos near) {
+        List<BlockPos> spots = landingSpots(near);
+        int i = 0;
+        for (var passenger : List.copyOf(getPassengers())) {
+            if (spots.isEmpty()) break;
+            BlockPos spot = spots.get(Math.min(i++, spots.size() - 1));
+            passenger.stopRiding();
+            passenger.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            if (passenger instanceof Unit u) {
+                Unit.fullResetBehaviours(u);
+                u.setAnchor(spot);
+            }
+        }
+    }
+
+    @Override protected boolean canAddPassenger(net.minecraft.world.entity.Entity e) { return isTransport() && getPassengers().size() < CAPACITY; }
+    /** passengers do not steer: without this the first mob aboard would take over the ship's navigation */
+    @Override @Nullable public LivingEntity getControllingPassenger() { return null; }
+    @Override public boolean shouldRiderSit() { return false; }
+
+    /** two rows of three on the deck */
+    @Override protected void positionRider(net.minecraft.world.entity.Entity passenger, net.minecraft.world.entity.Entity.MoveFunction move) {
+        int i = Math.max(0, getPassengers().indexOf(passenger));
+        double side = i % 2 == 0 ? -0.55 : 0.55, ahead = (1 - i / 2) * 1.1;
+        float rad = getYRot() * Mth.DEG_TO_RAD;
+        move.accept(passenger, getX() - Mth.sin(rad) * ahead + Mth.cos(rad) * side, getY() + WATERLINE + DECK,
+                getZ() + Mth.cos(rad) * ahead + Mth.sin(rad) * side);
+    }
+
+    @Override protected void addPassenger(net.minecraft.world.entity.Entity passenger) {
+        super.addPassenger(passenger);
+        if (level().isClientSide()) {
+            com.solegendary.reignofnether.hud.HudClientEvents.removeFromControlGroups(passenger.getId());
+            com.solegendary.reignofnether.unit.UnitClientEvents.getSelectedUnits().removeIf(u -> u.getId() == passenger.getId());
+        }
+    }
+
+    /** the units aboard go down with the ship */
+    @Override public void die(net.minecraft.world.damagesource.DamageSource source) {
+        var aboard = List.copyOf(getPassengers());
+        super.die(source);
+        for (var passenger : aboard) {
+            passenger.stopRiding();
+            passenger.kill();
+        }
+    }
+
+    @Override public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        return super.getDimensions(pose).scale(SIZE);
+    }
 
     public static AttributeSupplier.Builder createAttributes(Hull hull) {
         return Unit.createDefaultAttributes()
@@ -139,11 +238,16 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
             boolean changed = !Objects.equals(bp, moveTarget);
             moveTarget = bp;
             if (!changed || level().isClientSide()) return;
-            if (bp == null || !sailTo(bp)) { path.clear(); moveTarget = null; }
+            // an order onto dry land with units aboard means: put them ashore there
+            unloadAt = bp != null && isTransport() && !getPassengers().isEmpty() && water(bp) == null ? bp : null;
+            ramp = -1;
+            if (bp == null || !sailTo(bp)) { path.clear(); moveTarget = null; unloadAt = null; }
         }
         @Override public void stopMoving() {
             super.stopMoving();
             path.clear();
+            unloadAt = null;
+            ramp = -1;
         }
         void arrived() { moveTarget = null; }
     }
@@ -165,7 +269,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public boolean isPushable() { return false; }
 
     public boolean isSailing() { return !path.isEmpty(); }
-    public void stopSailing() { path.clear(); }
+    public void stopSailing() { path.clear(); unloadAt = null; ramp = -1; }
 
     /** the closest water the hull fits in, up to 8 blocks from the clicked block */
     public BlockPos nearestWater(BlockPos p) {
@@ -179,7 +283,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     }
 
     /** Sails to the clicked block, or (dry land, a shore) to the reachable water closest to it.
-     *  false if this ship's water comes no closer than 8 blocks to it. */
+     *  false if this ship's water comes no closer than SHORE_REACH blocks to it. */
     public boolean sailTo(BlockPos dest) {
         path.clear();
         BlockPos start = water(blockPosition());
@@ -199,7 +303,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 BlockPos q = p.offset(dx, 0, dz);
                 if (!navigable(q) || (dx != 0 && dz != 0 && (!navigable(p.offset(dx, 0, 0)) || !navigable(p.offset(0, 0, dz))))) continue;
                 // cells near the shore cost more, so the hull has room to turn
-                double c = cost.get(p) + Math.sqrt(dx * dx + dz * dz) + (open5x5(q) ? 0 : 1.5);
+                double c = cost.get(p) + Math.sqrt(dx * dx + dz * dz) + (openWater(q) ? 0 : 1.5);
                 if (c < cost.getOrDefault(q, Double.MAX_VALUE)) {
                     cost.put(q, c);
                     from.put(q, p);
@@ -207,7 +311,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 }
             }
         }
-        if (best.distSqr(goal) > 8 * 8) return false;
+        if (best.distSqr(goal) > SHORE_REACH * SHORE_REACH) return false;
         List<BlockPos> full = new ArrayList<>();
         for (BlockPos c = best; c != null && !c.equals(start); c = from.get(c)) full.add(0, c);
         // straighten: keep only the corners that cannot be skipped
@@ -239,14 +343,15 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         return true;
     }
 
-    private boolean navigable(BlockPos p) { return square(p, 1); }
-    private boolean open5x5(BlockPos p) { return square(p, 2); }
+    private boolean navigable(BlockPos p) { return square(p, 2); }
+    /** room to turn: cells without it cost more, and a straightened leg must have it */
+    private boolean openWater(BlockPos p) { return square(p, 3); }
 
     private boolean clearLine(BlockPos a, BlockPos b) {
         int steps = (int) Math.ceil(Math.sqrt(a.distSqr(b)) * 2);
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / Math.max(steps, 1);
-            if (!open5x5(new BlockPos(Mth.floor(Mth.lerp(t, a.getX() + 0.5, b.getX() + 0.5)), a.getY(),
+            if (!openWater(new BlockPos(Mth.floor(Mth.lerp(t, a.getX() + 0.5, b.getX() + 0.5)), a.getY(),
                     Mth.floor(Mth.lerp(t, a.getZ() + 0.5, b.getZ() + 0.5))))) return false;
         }
         return true;
@@ -258,6 +363,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (cooldown > 0) cooldown--;
         BlockPos w = water(blockPosition());
         if (w == null) return;
+        if (path.isEmpty() && moveGoal.getMoveTarget() != null) moveGoal.arrived();     // ordered to where it already is
+        if (isTransport() && unloadAt == null && tickCount % 5 == 0) takeAboard();
         LivingEntity gunTarget = armed() ? getTargetGoal().getTarget() : null;
         if (gunTarget != null && !gunTarget.isAlive()) gunTarget = null;
         if (hull().weapon == Weapon.MAGMA && !(gunTarget instanceof ShipPrototype)) gunTarget = null;   // the Lava Ghast only hunts ships
@@ -281,6 +388,17 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 float error = Math.abs(Mth.wrapDegrees(wanted - getYRot()));
                 power = error > 70 ? 0.15f : error > 25 ? 0.5f : 1f;
                 if (path.size() == 1) power = Math.min(power, (float) Math.max(0.2, flat / 3));
+            }
+        } else if (unloadAt != null) {
+            // stern first: the ramp is at the back
+            wanted = yawTo(getX() - unloadAt.getX() - 0.5, getZ() - unloadAt.getZ() - 0.5);
+            if (ramp < 0 && Math.abs(Mth.wrapDegrees(wanted - getYRot())) < 8) {
+                ramp = RAMP_TICKS;
+                level().broadcastEntityEvent(this, UNLOAD_EVENT);
+            }
+            if (ramp >= 0 && ramp-- == 0) {
+                putAshore(unloadAt);
+                unloadAt = null;
             }
         } else if (gunTarget != null) {
             wanted = yawTo(gunTarget.getX() - getX(), gunTarget.getZ() - getZ());     // both warships shoot over the bow
@@ -317,13 +435,14 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override
     public void handleEntityEvent(byte id) {
         if (id == ATTACK_EVENT) attackStart = tickCount;
+        else if (id == UNLOAD_EVENT) unloadStart = tickCount;
         else super.handleEntityEvent(id);
     }
 
     private void fire(LivingEntity gunTarget) {
         float rad = getYRot() * Mth.DEG_TO_RAD;
         Hull hull = hull();
-        Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead, getY() + WATERLINE + hull.muzzleUp, getZ() + Mth.cos(rad) * hull.muzzleAhead);
+        Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead * SIZE, getY() + WATERLINE + hull.muzzleUp * SIZE, getZ() + Mth.cos(rad) * hull.muzzleAhead * SIZE);
         double dx = gunTarget.getX() - muzzle.x, dz = gunTarget.getZ() - muzzle.z, dy = gunTarget.getY() + gunTarget.getBbHeight() / 2 - muzzle.y;
         double flat = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
         if ((hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
@@ -420,7 +539,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public ResourceCost getCost() { return ResourceCosts.AIRSHIP; }   // placeholder cost until a Shipyard exists
     public int getFogRevealDuration() { return 0; }
     public void setFogRevealDuration(int d) { }
-    @Override public void resetBehaviours() { path.clear(); }
+    @Override public void resetBehaviours() { path.clear(); unloadAt = null; ramp = -1; }
     @Override public LivingEntity getTarget() { return targetGoal == null ? null : targetGoal.getTarget(); }
 
     // ---- AttackerUnit ----
@@ -440,6 +559,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         super.tick();
         Unit.tick(this);
         AttackerUnit.tick(this);
+        if (!level().isClientSide() && tickCount % 10 == 0)      // no fighting from the deck
+            for (var passenger : getPassengers())
+                if (passenger instanceof LivingEntity le)
+                    le.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.solegendary.reignofnether.registrars.MobEffectRegistrar.DISARM.get(), 15, 0, true, false));
     }
 
     @Override public void remove(RemovalReason reason) {

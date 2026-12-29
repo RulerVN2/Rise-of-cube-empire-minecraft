@@ -209,7 +209,9 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             var ship = (com.solegendary.reignofnether.roce.ShipPrototype) e;
             String prefix = ship.hull().clips;
             float since = (ageInTicks - ship.attackStart) / 20.0F;
-            if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "attack") && since >= 0 && since < len(prefix + "attack")) play(prefix + "attack", since);
+            float landing = (ageInTicks - ship.unloadStart) / 20.0F;
+            if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "unload") && landing >= 0 && landing < len(prefix + "unload")) play(prefix + "unload", landing);
+            else if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "attack") && since >= 0 && since < len(prefix + "attack")) play(prefix + "attack", since);
             else if (!RoceBbRenderer.drawingPortrait && (e.getX() - e.xo) * (e.getX() - e.xo) + (e.getZ() - e.zo) * (e.getZ() - e.zo) > 1.0E-4) play(prefix + "sail", ageInTicks / 20.0F);
             else if (clips.containsKey(prefix + "idle")) play(prefix + "idle", ageInTicks / 20.0F);
             else play(prefix + (e.level().getFluidState(e.blockPosition()).is(net.minecraft.tags.FluidTags.LAVA) ? "swim_lava" : "swim_water"), ageInTicks / 20.0F);   // the Lava Ghast
