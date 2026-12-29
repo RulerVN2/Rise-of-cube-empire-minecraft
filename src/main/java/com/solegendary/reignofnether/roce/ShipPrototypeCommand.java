@@ -8,33 +8,49 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** PROTOTYPE: /roce-ship puts a test ship of yours on the nearest water, /roce-ship enemy one that belongs to "Enemy". */
+/** PROTOTYPE: /roce-ship <hull> (see ShipPrototype.Hull) puts a test ship of yours on the nearest water; add "enemy" for one of "Enemy". */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
 public class ShipPrototypeCommand {
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent evt) {
-        evt.getDispatcher().register(Commands.literal("roce-ship").requires(s -> s.hasPermission(2))
-                .executes(c -> spawn(c, c.getSource().getPlayerOrException().getName().getString()))
-                .then(Commands.literal("enemy").executes(c -> spawn(c, "Enemy"))));
+        var root = Commands.literal("roce-ship").requires(s -> s.hasPermission(2));
+        for (var hull : ShipPrototype.Hull.values()) {
+            String name = hull.name().toLowerCase(java.util.Locale.ROOT);
+            root.then(Commands.literal(name).executes(c -> spawn(c, hull, c.getSource().getPlayerOrException().getName().getString()))
+                    .then(Commands.literal("enemy").executes(c -> spawn(c, hull, "Enemy"))));
+        }
+        evt.getDispatcher().register(root);
     }
 
-    private static int spawn(CommandContext<CommandSourceStack> c, String owner) {
+    public static EntityType<ShipPrototype> type(ShipPrototype.Hull hull) {
+        return switch (hull) {
+            case TRANSPORT -> EntityRegistrar.SHIP_TRANSPORT.get();
+            case PIERCER -> EntityRegistrar.SHIP_PIERCER.get();
+            case STEAM_CANNON -> EntityRegistrar.SHIP_STEAM_CANNON.get();
+            case PIRATE_TRANSPORT -> EntityRegistrar.SHIP_PIRATE_TRANSPORT.get();
+            case FLAME_WARCOG -> EntityRegistrar.SHIP_FLAME_WARCOG.get();
+            case CATAPULT_GALLEON -> EntityRegistrar.SHIP_CATAPULT_GALLEON.get();
+        };
+    }
+
+    private static int spawn(CommandContext<CommandSourceStack> c, ShipPrototype.Hull hull, String owner) {
         var level = c.getSource().getLevel();
         BlockPos from = BlockPos.containing(c.getSource().getPosition());
         // a throwaway ship answers where the nearest water is that a hull fits in
-        ShipPrototype probe = EntityRegistrar.SHIP_PROTOTYPE.get().create(level);
+        ShipPrototype probe = type(hull).create(level);
         BlockPos water = null;
         for (int down = 0; water == null && down <= 60; down += 6) water = probe.nearestWater(from.below(down));
         if (water == null) {
             c.getSource().sendFailure(Component.literal("No water at least 3 x 3 wide within 8 blocks of you."));
             return 0;
         }
-        UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PROTOTYPE.get(), level, water.above(), owner);
+        UnitServerEvents.spawnMob(type(hull), level, water.above(), owner);
         return 1;
     }
 }

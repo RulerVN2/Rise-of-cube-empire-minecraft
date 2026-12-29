@@ -213,7 +213,10 @@ public class ClientModEvents {
 
         evt.registerEntityRenderer(EntityRegistrar.ADJUSTABLE_PRIMED_TNT.get(), TntRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWABLE_TNT_PROJECTILE.get(), ThrowableTntRenderer::new);
-        evt.registerEntityRenderer(EntityRegistrar.SHIP_PROTOTYPE.get(), com.solegendary.reignofnether.roce.ShipPrototypeRenderer::new);   // prototype: placeholder hull
+        for (var hull : com.solegendary.reignofnether.roce.ShipPrototype.Hull.values()) {   // fleet prototypes
+            evt.registerEntityRenderer(com.solegendary.reignofnether.roce.ShipPrototypeCommand.type(hull), ctx -> new com.solegendary.reignofnether.roce.ShipPrototypeRenderer(ctx, hull.model));
+        }
+        evt.registerEntityRenderer(EntityRegistrar.SHIP_BOLT.get(), com.solegendary.reignofnether.roce.ShipBoltRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.ROCE_SHELL.get(), com.solegendary.reignofnether.unit.modelling.renderers.RocketShellRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.THROWN_TORCH.get(), com.solegendary.reignofnether.unit.modelling.renderers.ThrownTorchRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.GUN_ROUND.get(), com.solegendary.reignofnether.unit.modelling.renderers.GunRoundRenderer::new);

@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.ai.goal.Goal;
+import com.solegendary.reignofnether.registrars.EntityRegistrar;
 import com.solegendary.reignofnether.registrars.ItemRegistrar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -42,35 +43,74 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.PriorityQueue;
 
-/** PROTOTYPE warship (docs/IDEA_NAVAL.md, phase 1 + broadsides): an RTS unit that can be selected, sent across water and told what to shoot.
- *  Not buildable (spawn it with /roce-ship) and drawn with a placeholder hull. Written from the behaviour notes, no code from the Nations mod. */
+/** PROTOTYPE Villager and Illager fleets (docs/IDEA_NAVAL.md, phase 1): RTS units that can be selected,
+ *  sent across water and told what to shoot. Not buildable (spawn with /roce-ship). The transports carry nothing yet. Written from the behaviour notes, no code from the Nations mod. */
 public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
 
-    public static final float SPEED = 0.20f, TURN = 3f, RANGE = 30f;
-    public static final int GUNS = 4, SALVO_COOLDOWN = 100;
+    public static final float SPEED = 0.20f, TURN = 3f;
+    /** how far the water surface is above the entity's feet (the models have y = 0 at the waterline) */
+    public static final float WATERLINE = 0.39f;
+    private static final byte ATTACK_EVENT = 70;
+
+    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE }
+
+    /** The Villager and Illager fleets. release = tick of the attack clip at which the shot leaves; muzzle = how far ahead and above the waterline
+     *  (artist's notes). model = the converted model files, clips = the animation name prefix inside them. The numbers are placeholders. */
+    public enum Hull {
+        TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "villager_ship_transport", "villager.transport"),
+        PIERCER(180, 20, 60, 10, 24 / 16f, 14 / 16f, 30, Weapon.BOLT, "villager_ship_piercer", "villager.piercer"),
+        STEAM_CANNON(260, 30, 100, 9, 28 / 16f, 15 / 16f, 30, Weapon.CANNON, "villager_ship_steam_cannon", "villager.steam_cannon"),
+        PIRATE_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "illager_ship_transport", "illager.transport_ship"),
+        FLAME_WARCOG(230, 6, 80, 5, 31 / 16f, 13 / 16f, 5.5f, Weapon.FLAME, "illager_ship_flame_warcog", "illager.flame_warcog"),
+        CATAPULT_GALLEON(240, 30, 120, 11, 15.22f / 16, 32.06f / 16, 36, Weapon.STONE, "illager_ship_catapult_galleon", "illager.catapult_galleon");
+
+        public final int health, damage, cooldown, release;
+        public final float muzzleAhead, muzzleUp, range;
+        public final Weapon weapon;
+        public final String model, clips;
+        Hull(int health, int damage, int cooldown, int release, float muzzleAhead, float muzzleUp, float range, Weapon weapon, String model, String clips) {
+            this.health = health; this.damage = damage; this.cooldown = cooldown; this.release = release;
+            this.muzzleAhead = muzzleAhead; this.muzzleUp = muzzleUp; this.range = range;
+            this.weapon = weapon; this.model = model; this.clips = "animation." + clips + ".";
+        }
+    }
+
+    /** Flame Warcog: the fire burns for this long after the clip reaches its release tick, biting every PULSE ticks. */
+    private static final int FLAME_TICKS = 30, PULSE = 5;
     private static final double DRAUGHT = 0.5;
     private static final int MAX_NODES = 20000;
+    private int flameLeft;
 
     private final List<BlockPos> path = new ArrayList<>();
     private int chaseCooldown;
     private float throttle;
-    private int cooldown, shotsLeft, shotDelay;
+    private int cooldown, windUp = -1;
+    /** client: entity age at which the running attack clip started, -1000 = none */
+    public int attackStart = -1000;
     public int shotsFired;
-    /** degrees between the heading and "side on to the target" when the last salvo started */
-    public float lastBroadsideError = 180;
+    /** degrees between the heading and the target when the last attack started */
+    public float lastAimError = 180;
 
     public ShipPrototype(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setNoGravity(true);
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
+    private Hull hull;
+    public Hull hull() {
+        if (hull == null)
+            for (Hull h : Hull.values()) if (ShipPrototypeCommand.type(h) == getType()) hull = h;
+        return hull;
+    }
+    private boolean armed() { return hull().weapon != Weapon.NONE; }
+
+    public static AttributeSupplier.Builder createAttributes(Hull hull) {
         return Unit.createDefaultAttributes()
-                .add(Attributes.MAX_HEALTH, 220).add(Attributes.ARMOR, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, SPEED).add(Attributes.ATTACK_DAMAGE, 9)
-                .add(AttributeRegistrar.ATTACK_DAMAGE.get(), 9)
-                .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), 20.0 / SALVO_COOLDOWN)
-                .add(AttributeRegistrar.ATTACK_RANGE.get(), RANGE)
+                .add(Attributes.MAX_HEALTH, hull.health).add(Attributes.ARMOR, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.MOVEMENT_SPEED, SPEED).add(Attributes.ATTACK_DAMAGE, hull.damage)
+                .add(AttributeRegistrar.ATTACK_DAMAGE.get(), hull.damage)
+                .add(AttributeRegistrar.ATTACKS_PER_SECOND.get(), hull.cooldown == 0 ? 0 : 20.0 / hull.cooldown)
+                .add(AttributeRegistrar.ATTACK_RANGE.get(), hull.range)
                 .add(AttributeRegistrar.AGGRO_RANGE.get(), 28)
                 .add(AttributeRegistrar.SIGHT_RANGE.get(), 30)
                 .add(AttributeRegistrar.RANGED_DAMAGE_RESIST.get(), 0)
@@ -202,11 +242,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (cooldown > 0) cooldown--;
         BlockPos w = water(blockPosition());
         if (w == null) return;
-        LivingEntity gunTarget = getTargetGoal().getTarget();
+        LivingEntity gunTarget = armed() ? getTargetGoal().getTarget() : null;
         if (gunTarget != null && !gunTarget.isAlive()) gunTarget = null;
         // a target out of range is chased (not while holding position, and a move order comes first)
-        if (gunTarget != null && moveGoal.getMoveTarget() == null) {
-            if (distanceTo(gunTarget) <= RANGE - 2) path.clear();
+        if (gunTarget != null && moveGoal.getMoveTarget() == null && windUp < 0) {
+            if (distanceTo(gunTarget) <= Math.max(hull().range - 2, hull().range * 0.85f)) path.clear();
             else if (!getHoldPosition() && chaseCooldown-- <= 0) {
                 chaseCooldown = 40;
                 sailTo(gunTarget.blockPosition());
@@ -225,10 +265,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 power = error > 70 ? 0.15f : error > 25 ? 0.5f : 1f;
                 if (path.size() == 1) power = Math.min(power, (float) Math.max(0.2, flat / 3));
             }
-        } else if (gunTarget != null && gunTarget.isAlive()) {
-            float bearing = yawTo(gunTarget.getX() - getX(), gunTarget.getZ() - getZ());
-            float left = bearing - 90, right = bearing + 90;
-            wanted = Math.abs(Mth.wrapDegrees(left - getYRot())) < Math.abs(Mth.wrapDegrees(right - getYRot())) ? left : right;
+        } else if (gunTarget != null) {
+            wanted = yawTo(gunTarget.getX() - getX(), gunTarget.getZ() - getZ());     // both warships shoot over the bow
         }
         setYRot(Mth.approachDegrees(getYRot(), wanted, TURN));
         setYBodyRot(getYRot());
@@ -239,39 +277,71 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         double floatY = w.getY() + 1 - DRAUGHT;
         setDeltaMovement(-Mth.sin(rad) * SPEED * throttle, floatY - getY(), Mth.cos(rad) * SPEED * throttle);
         move(MoverType.SELF, getDeltaMovement());
-        if (path.isEmpty() && moveGoal.getMoveTarget() == null) broadside(wanted, gunTarget);
-        else shotsLeft = 0;
+        if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, gunTarget);
+        else { windUp = -1; flameLeft = 0; }
+        if (flameLeft > 0 && flameLeft-- % PULSE == 0) burn();
     }
 
     private static float yawTo(double x, double z) { return (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90; }
 
-    private void broadside(float sideOn, LivingEntity gunTarget) {
-        if (gunTarget == null || !gunTarget.isAlive() || distanceTo(gunTarget) > RANGE) { shotsLeft = 0; return; }
-        float error = Math.abs(Mth.wrapDegrees(sideOn - getYRot()));
-        if (shotsLeft == 0 && cooldown == 0 && error < 35) {
-            shotsLeft = GUNS;
-            shotDelay = 0;
-            cooldown = SALVO_COOLDOWN;
-            lastBroadsideError = error;
+    /** Turns bow on, starts the attack clip, and lets the shot go when the clip does. */
+    private void shoot(float bearing, LivingEntity gunTarget) {
+        if (gunTarget == null || distanceTo(gunTarget) > hull().range) { windUp = -1; return; }
+        float error = Math.abs(Mth.wrapDegrees(bearing - getYRot()));
+        if (windUp < 0 && cooldown == 0 && error < 8) {
+            windUp = hull().release;
+            cooldown = hull().cooldown;
+            lastAimError = error;
+            level().broadcastEntityEvent(this, ATTACK_EVENT);
         }
-        if (shotsLeft > 0 && shotDelay-- <= 0) {
-            fire(shotsLeft, gunTarget);
-            shotsLeft--;
-            shotDelay = 3;
-        }
+        if (windUp >= 0 && windUp-- == 0) fire(gunTarget);
     }
 
-    private void fire(int gun, LivingEntity gunTarget) {
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == ATTACK_EVENT) attackStart = tickCount;
+        else super.handleEntityEvent(id);
+    }
+
+    private void fire(LivingEntity gunTarget) {
         float rad = getYRot() * Mth.DEG_TO_RAD;
-        double along = (gun - (GUNS + 1) / 2.0) * 0.8;   // guns spread along the hull
-        RoceShell shell = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), 1.5f);
-        shell.setPos(getX() - Mth.sin(rad) * along, getY() + 1.6, getZ() + Mth.cos(rad) * along);
-        double dx = gunTarget.getX() - shell.getX(), dz = gunTarget.getZ() - shell.getZ();
-        double flat = Math.sqrt(dx * dx + dz * dz), speed = 1.4;
-        double slope = RoceShell.launchSlope(flat, gunTarget.getY() + 0.5 - shell.getY(), speed, 0.04);
-        shell.shoot(dx / flat, slope, dz / flat, (float) speed, 1.0f);
-        level().addFreshEntity(shell);
+        Hull hull = hull();
+        Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead, getY() + WATERLINE + hull.muzzleUp, getZ() + Mth.cos(rad) * hull.muzzleAhead);
+        double dx = gunTarget.getX() - muzzle.x, dz = gunTarget.getZ() - muzzle.z, dy = gunTarget.getY() + gunTarget.getBbHeight() / 2 - muzzle.y;
+        double flat = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+        if (hull.weapon == Weapon.BOLT && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
+        if (hull.weapon == Weapon.FLAME) {
+            flameLeft = FLAME_TICKS;
+        } else if (hull.weapon == Weapon.BOLT) {
+            RoceShipBolt bolt = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
+            bolt.launch(this, muzzle, new Vec3(dx, dy, dz).normalize(), hull.damage, hull.range);
+            level().addFreshEntity(bolt);
+        } else {
+            RoceShell shell = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), 2.5f);
+            shell.setPos(muzzle);
+            shell.setShipStone(hull.weapon == Weapon.STONE);
+            double speed = hull.weapon == Weapon.STONE ? 1.3 : 1.4;
+            double slope = RoceShell.launchSlope(flat, gunTarget.getY() + 0.5 - muzzle.y, speed, 0.04);
+            shell.shoot(dx / flat, slope, dz / flat, (float) speed, 0.5f);
+            level().addFreshEntity(shell);
+        }
         shotsFired++;
+    }
+
+    /** one bite of the Warcog's fire: every enemy unit whose hull is inside the cone ahead of the dragon head, once, however many flame cubes touch it */
+    private void burn() {
+        float rad = getYRot() * Mth.DEG_TO_RAD;
+        Vec3 ahead = new Vec3(-Mth.sin(rad), 0, Mth.cos(rad));
+        float range = hull().range;
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range + 2, 3, range + 2))) {
+            if (victim == this || !victim.isAlive() || !RoceShipBolt.enemy(this, victim)) continue;
+            Vec3 to = victim.position().subtract(position());
+            double flat = Math.sqrt(to.x * to.x + to.z * to.z), size = victim.getBbWidth() / 2;
+            double along = to.x * ahead.x + to.z * ahead.z, side = Math.abs(to.x * ahead.z - to.z * ahead.x);
+            if (flat - size > range || along <= 0 || side > size + 0.45 * along || Math.abs(to.y) > 3) continue;
+            victim.hurt(damageSources().mobAttack(this), hull().damage);
+            victim.setSecondsOnFire(3);
+        }
     }
 
     // ---- Unit ----
@@ -336,8 +406,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public LivingEntity getTarget() { return targetGoal == null ? null : targetGoal.getTarget(); }
 
     // ---- AttackerUnit ----
-    @Override public boolean getWillRetaliate() { return true; }
-    @Override public boolean getAggressiveWhenIdle() { return true; }
+    @Override public boolean getWillRetaliate() { return armed(); }
+    @Override public boolean getAggressiveWhenIdle() { return armed(); }
     @Override public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     @Override public void setAttackMoveTarget(@Nullable BlockPos bp) { attackMoveTarget = bp; }
     @Override public boolean canAttackBuildings() { return false; }
@@ -345,8 +415,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public Goal getAttackBuildingGoal() { return null; }
     @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return search; }
     @Override public void setEnemySearchBehaviour(EnemySearchBehaviour b) { search = b; }
-    @Override public double getShownDamage() { return 13; }
-    @Override public int getShownProjectiles() { return GUNS; }
+    @Override public double getShownDamage() { return hull().damage; }
+    @Override public int getShownProjectiles() { return hull().weapon == Weapon.FLAME ? FLAME_TICKS / PULSE : armed() ? 1 : 0; }
 
     @Override public void tick() {
         super.tick();

@@ -3203,6 +3203,8 @@ public class RoceGameTests {
     }
 
     // PROTOTYPE simulation: a warship on a lake dug for the test
+    @AfterBatch(batch = "roce_ship_pirate") public static void clearAfterShipPirate(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_ship_bolt") public static void clearAfterShipBolt(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_ship_orders") public static void clearAfterShipOrders(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     @AfterBatch(batch = "roce_ship") public static void clearAfterShip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
@@ -3214,14 +3216,14 @@ public class RoceGameTests {
     /** Lake 45 x 29 with an island in the way, plus a separate closed pond: sail round the island without leaving the water,
      *  stay put on arrival, refuse the pond, then turn side on and hit an enemy standing on the island. */
     @GameTest(template = "empty", batch = "roce_ship", timeoutTicks = 1200)
-    public static void shipSailsRoundIslandAndFiresBroadsides(GameTestHelper h) {
+    public static void shipSailsRoundIslandAndFiresItsCannon(GameTestHelper h) {
         flatArea(h, 60, 34);
         var lv = h.getLevel();
         fill(h, 1, 47, -4, -4, 1, 31, Blocks.STONE);
         fill(h, 2, 46, -3, 0, 2, 30, Blocks.WATER);
         fill(h, 21, 26, -3, 1, 8, 24, Blocks.STONE);                 // island
         fill(h, 51, 57, -2, 0, 10, 16, Blocks.WATER);                // closed pond
-        var ship = EntityRegistrar.SHIP_PROTOTYPE.get().create(lv);
+        var ship = EntityRegistrar.SHIP_STEAM_CANNON.get().create(lv);
         BlockPos start = h.absolutePos(new BlockPos(8, 0, 16)), goal = h.absolutePos(new BlockPos(40, 0, 16));
         ship.moveTo(start.getX() + 0.5, start.getY() + 0.5, start.getZ() + 0.5, -90, 0);
         lv.addFreshEntity(ship);
@@ -3269,15 +3271,114 @@ public class RoceGameTests {
             if (t[1] == 3 && t[0] == t[2] + 300) {
                 var foe = enemy[0];
                 float lost = before[0] - foe.getHealth();
-                log.info("[ship-sim] 15 s of firing: {} shots, target lost {} hp, distance {}, side-on error at last salvo {} degrees",
-                        ship.shotsFired, lost, ship.distanceTo(foe), ship.lastBroadsideError);
-                h.assertTrue(ship.shotsFired >= 8, "only " + ship.shotsFired + " shots");
+                log.info("[ship-sim] 15 s of firing: {} shots, target lost {} hp, distance {}, aim error at the last shot {} degrees",
+                        ship.shotsFired, lost, ship.distanceTo(foe), ship.lastAimError);
+                h.assertTrue(ship.shotsFired >= 2, "only " + ship.shotsFired + " shots");
                 h.assertTrue(lost > 0, "no damage from " + ship.shotsFired + " shots");
-                h.assertTrue(ship.lastBroadsideError < 35, "fired " + ship.lastBroadsideError + " degrees off side on");
+                h.assertTrue(ship.lastAimError < 8, "fired " + ship.lastAimError + " degrees off the bow");
                 fill(h, 1, 47, -4, -1, 1, 31, Blocks.DIRT);          // put the ground back for later tests
                 fill(h, 1, 47, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
                 fill(h, 21, 26, 1, 1, 8, 24, Blocks.AIR);
                 fill(h, 51, 57, -2, 0, 10, 16, Blocks.DIRT);
+                h.succeed();
+            }
+        });
+    }
+
+    /** The Piercer's bolt goes through both enemies on its line, leaves the own unit between them alone and stops at a wall; the Transport never shoots. */
+    @GameTest(template = "empty", batch = "roce_ship_bolt", timeoutTicks = 600)
+    public static void shipBoltPiercesEnemiesOnly(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 47, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 46, -3, 0, 2, 30, Blocks.WATER);
+        for (int x : new int[] {14, 18, 22, 28}) fill(h, x - 1, x + 1, -3, 0, 15, 17, Blocks.STONE);    // rocks to stand on
+        fill(h, 25, 25, -3, 5, 13, 19, Blocks.STONE);                                                  // the wall
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PIERCER.get(), lv, h.absolutePos(new BlockPos(6, 1, 16)), "cap_a");
+        var transport = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(6, 1, 26)), "cap_a");
+        h.assertTrue(ship != null && transport != null, "Ships did not spawn");
+        int[] xs = {14, 18, 22, 28};
+        String[] owners = {"cap_b", "cap_a", "cap_b", "cap_b"};
+        MilitiaUnit[] m = new MilitiaUnit[4];
+        float[] hp = new float[4];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                for (int i = 0; i < 4; i++) {
+                    m[i] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(xs[i], 1, 16)), owners[i]);
+                    m[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    m[i].setHealth(1000);
+                    m[i].setNoAi(true);
+                    var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(xs[i], 1, 16)));
+                    m[i].teleportTo(at.x, at.y, at.z);
+                    hp[i] = m[i].getHealth();
+                }
+                ship.setYRot(-90);
+                ship.setUnitAttackTargetForced(m[0]);
+            }
+            if (t[0] == 300) {
+                float[] lost = new float[4];
+                for (int i = 0; i < 4; i++) lost[i] = hp[i] - m[i].getHealth();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-bolt] {} bolts: near enemy lost {}, own unit {}, far enemy {}, enemy behind the wall {}; transport shots {}",
+                        ship.shotsFired, lost[0], lost[1], lost[2], lost[3], transport.shotsFired);
+                h.assertTrue(lost[0] > 0 && lost[2] > 0, "the bolt did not go through both enemies");
+                h.assertTrue(lost[1] == 0, "the bolt hurt the own unit");
+                h.assertTrue(lost[3] == 0, "the bolt went through the wall");
+                h.assertTrue(transport.shotsFired == 0, "the transport fired");
+                fill(h, 1, 47, -4, -1, 1, 31, Blocks.DIRT);
+                fill(h, 1, 47, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
+                fill(h, 25, 25, 1, 5, 13, 19, Blocks.AIR);
+                h.succeed();
+            }
+        });
+    }
+
+    /** Flame Warcog: sails up to a target and burns the enemy ahead, not the own unit beside it or the enemy behind it. Catapult Galleon: its stone lands from long range. */
+    @GameTest(template = "empty", batch = "roce_ship_pirate", timeoutTicks = 800)
+    public static void pirateShipsBurnAndLobStones(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 30, Blocks.WATER);
+        for (int[] r : new int[][] {{24, 8}, {24, 10}, {4, 8}, {48, 24}}) fill(h, r[0], r[0], -3, 0, r[1], r[1], Blocks.STONE);
+        var cog = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_FLAME_WARCOG.get(), lv, h.absolutePos(new BlockPos(10, 1, 8)), "cap_a");
+        var galleon = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_CATAPULT_GALLEON.get(), lv, h.absolutePos(new BlockPos(16, 1, 24)), "cap_a");
+        h.assertTrue(cog != null && galleon != null, "Ships did not spawn");
+        int[][] at = {{24, 8}, {24, 10}, {4, 8}, {48, 24}};                      // ahead of the cog, own unit beside it, enemy behind the cog, galleon's target
+        String[] owners = {"cap_b", "cap_a", "cap_b", "cap_b"};
+        MilitiaUnit[] m = new MilitiaUnit[4];
+        float[] hp = new float[4];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                for (int i = 0; i < 4; i++) {
+                    var pos = h.absolutePos(new BlockPos(at[i][0], 1, at[i][1]));
+                    m[i] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, pos, owners[i]);
+                    m[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    m[i].setHealth(1000);
+                    m[i].setNoAi(true);
+                    var p = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos);
+                    m[i].teleportTo(p.x, p.y, p.z);
+                    hp[i] = m[i].getHealth();
+                }
+                cog.setYRot(-90);
+                cog.setUnitAttackTargetForced(m[0]);
+                galleon.setUnitAttackTargetForced(m[3]);
+            }
+            if (t[0] == 500) {
+                float[] lost = new float[4];
+                for (int i = 0; i < 4; i++) lost[i] = hp[i] - m[i].getHealth();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-pirate] warcog {} attacks from {} blocks: ahead lost {}, own {}, behind {}; galleon {} stones from {} blocks: target lost {}",
+                        cog.shotsFired, cog.distanceTo(m[0]), lost[0], lost[1], lost[2], galleon.shotsFired, galleon.distanceTo(m[3]), lost[3]);
+                h.assertTrue(lost[0] > 0, "the fire did not hurt the enemy ahead");
+                h.assertTrue(lost[1] == 0, "the fire hurt the own unit");
+                h.assertTrue(lost[2] == 0, "the fire hurt behind the ship");
+                h.assertTrue(cog.distanceTo(m[0]) <= cog.hull().range + 0.5, "the warcog burned from too far");
+                h.assertTrue(lost[3] > 0, "the stone did no damage");
+                fill(h, 1, 57, -4, -1, 1, 31, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
                 h.succeed();
             }
         });
@@ -3291,7 +3392,7 @@ public class RoceGameTests {
         var lv = h.getLevel();
         fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
         fill(h, 2, 56, -3, 0, 2, 30, Blocks.WATER);
-        var ship = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PROTOTYPE.get(), lv, h.absolutePos(new BlockPos(6, 1, 16)), "cap_a");
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_PIERCER.get(), lv, h.absolutePos(new BlockPos(6, 1, 16)), "cap_a");
         h.assertTrue(ship != null, "Ship did not spawn");
         var log = com.solegendary.reignofnether.ReignOfNether.LOGGER;
         int[] t = {0, 0, 0, 0};                       // ticks, phase, tick the phase started, shots at that moment
@@ -3331,16 +3432,16 @@ public class RoceGameTests {
                 hp[0] = foe[0].getHealth();
                 hp[1] = friend[0].getHealth();
                 log.info("[ship-orders] attack order from {} blocks away", String.format("%.1f", ship.distanceTo(foe[0])));
-                h.assertTrue(ship.distanceTo(foe[0]) > ShipPrototype.RANGE, "the target should start out of range");
+                h.assertTrue(ship.distanceTo(foe[0]) > ship.hull().range, "the target should start out of range");
                 order.accept(com.solegendary.reignofnether.unit.UnitAction.ATTACK, foe[0]);
             }
-            if (t[1] == 2 && t[0] > t[2] + 2 && ship.shotsFired >= 8 && t[0] >= t[3] + 1 && t[3] == 0) t[3] = t[0];
+            if (t[1] == 2 && t[0] > t[2] + 2 && ship.shotsFired >= 3 && t[0] >= t[3] + 1 && t[3] == 0) t[3] = t[0];
             if (t[1] == 2 && t[3] > 0 && t[0] == t[3] + 60) {
                 log.info("[ship-orders] {} shots by tick {}, enemy lost {}, own unit beside it lost {}, distance {}", ship.shotsFired, t[0],
                         hp[0] - foe[0].getHealth(), hp[1] - friend[0].getHealth(), String.format("%.1f", ship.distanceTo(foe[0])));
                 h.assertTrue(hp[0] - foe[0].getHealth() > 0, "the enemy took no damage");
                 h.assertTrue(hp[1] - friend[0].getHealth() == 0, "the ship hurt its own unit");
-                h.assertTrue(ship.distanceTo(foe[0]) <= ShipPrototype.RANGE, "fired from out of range");
+                h.assertTrue(ship.distanceTo(foe[0]) <= ship.hull().range, "fired from out of range");
                 order.accept(com.solegendary.reignofnether.unit.UnitAction.MOVE, away);
                 t[1] = 3;
                 t[2] = t[0];
@@ -3351,7 +3452,7 @@ public class RoceGameTests {
                 log.info("[ship-orders] left the fight, arrived at tick {}, {} blocks from the goal, shots fired on the way {}", t[0],
                         String.format("%.1f", left), ship.shotsFired - t[3]);
                 h.assertTrue(left <= 4, "the move order during the fight was not followed: " + left + " blocks short");
-                h.assertTrue(ship.shotsFired - t[3] <= 3, "kept firing while under a move order: " + (ship.shotsFired - t[3]));
+                h.assertTrue(ship.shotsFired - t[3] <= 1, "kept firing while under a move order: " + (ship.shotsFired - t[3]));
                 fill(h, 1, 57, -4, -1, 1, 31, Blocks.DIRT);
                 fill(h, 1, 57, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
                 h.succeed();

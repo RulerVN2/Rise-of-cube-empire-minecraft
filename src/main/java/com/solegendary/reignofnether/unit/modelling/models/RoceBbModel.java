@@ -25,7 +25,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -205,7 +205,14 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
 
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (kind == Kind.WIZARD) {
+        if (kind == Kind.SHIP) {                 // fleets: attack once per shot, sail while moving, idle otherwise
+            var ship = (com.solegendary.reignofnether.roce.ShipPrototype) e;
+            String prefix = ship.hull().clips;
+            float since = (ageInTicks - ship.attackStart) / 20.0F;
+            if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "attack") && since >= 0 && since < len(prefix + "attack")) play(prefix + "attack", since);
+            else if (!RoceBbRenderer.drawingPortrait && (e.getX() - e.xo) * (e.getX() - e.xo) + (e.getZ() - e.zo) * (e.getZ() - e.zo) > 1.0E-4) play(prefix + "sail", ageInTicks / 20.0F);
+            else play(prefix + "idle", ageInTicks / 20.0F);
+        } else if (kind == Kind.WIZARD) {
             if (e.deathTime > 0 && clips.containsKey("death")) play("death", e.deathTime / 20.0F * len("death"));
             else if (this.attackTime > 0.0F && clips.containsKey("attack")) play("attack", this.attackTime * len("attack"));
             else if (limbSwingAmount > 0.05F && clips.containsKey("walk")) play("walk", limbSwing / 9.4F * len("walk"));

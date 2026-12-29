@@ -30,8 +30,8 @@ public class PortraitRendererModifiers {
         int scale = 0;
 
         if (entity instanceof com.solegendary.reignofnether.roce.ShipPrototype) {
-            yOffset = -19;   // the whole ship, mast included, inside the frame
-            scale = -34;
+            yOffset = -25;   // the whole ship, mast included, inside the frame
+            scale = -33;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit) {
             yOffset = -10;
             scale = -21;

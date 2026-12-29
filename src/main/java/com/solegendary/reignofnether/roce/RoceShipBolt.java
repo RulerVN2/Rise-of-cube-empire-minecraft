@@ -1,0 +1,79 @@
+package com.solegendary.reignofnether.roce;
+
+import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** PROTOTYPE: the Piercer Galley's bolt. Flies straight, goes through every enemy on its line (each hurt once), and stops at terrain or at the end of its range. */
+public class RoceShipBolt extends Entity {
+    public static final double SPEED = 1.6;
+    private LivingEntity shooter;
+    private float damage;
+    private double left;
+    private final Set<Integer> struck = new HashSet<>();
+
+    public RoceShipBolt(EntityType<? extends RoceShipBolt> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+    }
+
+    public void launch(LivingEntity by, Vec3 from, Vec3 direction, float hurt, double range) {
+        shooter = by;
+        damage = hurt;
+        left = range;
+        setPos(from);
+        setDeltaMovement(direction.scale(SPEED));
+        setYRot((float) Math.toDegrees(Math.atan2(-direction.x, direction.z)));
+        setXRot((float) -Math.toDegrees(Math.asin(direction.y)));
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
+    public int enemiesStruck() { return struck.size(); }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) return;
+        if (shooter == null || left <= 0) { discard(); return; }
+        Vec3 from = position(), to = from.add(getDeltaMovement());
+        var wall = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1.0))) {
+            if (victim == shooter || !victim.isAlive() || struck.contains(victim.getId()) || !enemy(shooter, victim)) continue;
+            if (victim.getBoundingBox().inflate(0.3).clip(from, to).isEmpty() && !victim.getBoundingBox().inflate(0.3).contains(from)) continue;
+            struck.add(victim.getId());
+            victim.hurt(damageSources().mobProjectile(this, shooter), damage);
+        }
+        ((net.minecraft.server.level.ServerLevel) level()).sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0);
+        left -= from.distanceTo(to);
+        setPos(to);
+        if (wall.getType() != HitResult.Type.MISS) discard();
+    }
+
+    /** units of other players who are not allies; anything that is not a unit is left alone */
+    static boolean enemy(LivingEntity shooter, LivingEntity victim) {
+        return shooter instanceof Unit mine && victim instanceof Unit theirs && !mine.getOwnerName().equals(theirs.getOwnerName())
+                && !AlliancesServerEvents.isAllied(mine.getOwnerName(), theirs.getOwnerName());
+    }
+
+    @Override protected void defineSynchedData() { }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) { }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) { }
+    @Override public boolean shouldBeSaved() { return false; }
+    @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
+}

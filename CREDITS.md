@@ -222,3 +222,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 
 ## Texture layouts redone by script
 `tools/even_texels.py` laid out the textures again for War Wagon and Mounted Catapult (Illager), Steam Engine and Gyrodyne (Villager), Gilded Tusker and Piglin Doctor (Nether), Acid Thrower and Corpse Wagon (The Horde). It uses each model's own colours and patterns so that every face has the same pixel size; the shapes and animations are unchanged. The credits for these models above stay the same.
+
+## Villager Fleet (prototype) - the project owner, refined with AI
+- Models, textures, icons and the Shipyard of the pack "Villager Fleet" (Transport Ship, Piercer Galley, Steam Cannon Ship): designed by the project owner, who drew the base frames and had an AI tool refine them.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), textures laid out again from the pack's own swatches (`tools/even_texels.py`). Source files are kept in `tools/art_navy/villager/`.

@@ -1,0 +1,38 @@
+package com.solegendary.reignofnether.roce;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.unit.modelling.models.RoceBbModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+
+/** PROTOTYPE: the Piercer Galley's bolt, pointed along its flight. */
+public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/villager_ship_piercing_bolt.png");
+    private final RoceBbModel<Mob> model = new RoceBbModel<>("villager_ship_piercing_bolt", RoceBbModel.Kind.STATIC);
+
+    public ShipBoltRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
+
+    @Override
+    public void render(RoceShipBolt bolt, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.lerp(partialTick, bolt.yRotO, bolt.getYRot())));
+        pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partialTick, bolt.xRotO, bolt.getXRot())));
+        pose.translate(0.0F, 1.5F, 0.0F);       // the model is built in entity model space: y down, its origin 1.5 blocks up
+        pose.scale(1.0F, -1.0F, 1.0F);
+        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        pose.popPose();
+        super.render(bolt, yaw, partialTick, pose, buffers, light);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(RoceShipBolt bolt) { return TEXTURE; }
+}

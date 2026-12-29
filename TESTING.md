@@ -5371,9 +5371,24 @@ All upgrade (research) buttons of the four factions, 52 classes, now use `textur
 - Still Vietnamese: other text in string literals (messages, names for `vi_vn.json`), the artists' `.txt` notes, CSV and JSON data, and one CSV column name quoted in `tools/import_armor_batch.py`.
 - `python3 tools/sync_weapons_mod.py --check` still fails with `FileNotFoundError`, as before: it looks for the old mod's sources under `src/`.
 
-## ron-core: warship prototype (working branch only, not for release)
-- New unit `ship_prototype` (no faction, placeholder box shape made of vanilla planks, not a designed model). Spawn with `/roce-ship` (yours) or `/roce-ship enemy`, on water, cheats enabled. No building trains it.
-- Select it, right-click to move (a click on land sails to the nearest reachable water), attack orders, hold, stop. It turns side-on and fires a broadside of 4 shots; an idle ship opens fire on enemies in sight.
-- GameTests `shipSailsRoundIslandAndFiresBroadsides` and `shipObeysOrders`: voyage round an island, move and attack orders, no damage to an own unit beside the target, move order during a fight.
-- Seen in game (RTS view): selection, HUD, portrait, a move order, two ships firing on each other.
-- Not checked: mouse clicks by hand, rivers and flowing water, several ships together, save and reload, multiplayer.
+## ron-core: Villager fleet prototype (not for release)
+- Three test units with the models of the Villager Fleet pack: Transport Ship, Piercer Galley, Steam Cannon Ship. Spawn with `/roce-ship transport|piercer|steam_cannon` (add `enemy` for an enemy one), on water, cheats enabled. No building trains them; stats are placeholders.
+- Select, right-click to move (a click on land sails to the nearest reachable water), attack, hold, stop. Warships turn bow on. The Piercer's bolt goes through every enemy on its line and stops at walls; the Steam Cannon fires an exploding ball. The Transport carries nothing yet.
+- Textures laid out again with `tools/even_texels.py` (1 pixel per model unit) from the pack's own swatches, so long planks and masts are not stretched.
+- Shipyard schematic, for a look only: `/place template reignofnether:villager_shipyard_test` with y just above the water, dock towards -Z. It is not a building yet.
+- GameTests: voyage round an island and cannon fire, move and attack orders, bolt through two enemies and not the own unit or a wall, Transport never fires.
+- Seen in game: the three models close up, HUD and portraits, a fight between two pairs, the Shipyard at a shore.
+- Not checked: mouse clicks by hand, the oar, wheel and gun clips close up, rivers and flowing water, many ships together, save and reload, multiplayer.
+
+## ron-core: Illager fleet prototype (not for release)
+
+Three Illager ships from the owner's "Illager Navy" pack, on the same ship prototype as the Villager fleet: Transport Ship, Flame Warcog, Catapult Galleon.
+Spawn with `/roce-ship pirate_transport|flame_warcog|catapult_galleon [enemy]`. Stats are placeholders.
+
+- Flame Warcog: fire in a cone ahead of the dragon head, range 5.5, 6 damage in 6 bites per attack; each enemy is hurt once per bite, own units and units behind are not hurt.
+- Catapult Galleon: lobs a tumbling stone, range 36, 30 damage with splash, released at tick 11 of the attack clip.
+- Transport Ship: unarmed and carries nothing yet; the ramp animation is not used.
+- Models: coplanar faces separated (transport 148, Flame Warcog 1063, galleon 137 overlapping pairs found). No stretched UVs found, textures unchanged.
+- Pirate Dock is only a test structure (`/place template reignofnether:illager_pirate_dock_test`); it trains nothing.
+- Checked: GameTests 98/98; in the real game the three models, fire, stone, HUD portraits and the dock were looked at.
+- Not checked: orders given with the mouse, many ships, rivers, save and reload, multiplayer.
