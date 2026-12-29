@@ -3493,6 +3493,7 @@ public class RoceGameTests {
     }
 
     @AfterBatch(batch = "roce_ship_cargo") public static void clearAfterShipCargo(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @AfterBatch(batch = "roce_ship_yard") public static void clearAfterShipYard(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
     /** Transports: units told to follow one walk aboard (six at most, own only), ride across water or lava unhurt, and are put ashore by an order onto land. */
     @GameTest(template = "empty", batch = "roce_ship_cargo", timeoutTicks = 1600)
     public static void transportsCarryUnitsAcross(GameTestHelper h) {
