@@ -2897,6 +2897,13 @@
   "entity.reignofnether.piglin_mortar_unit.tooltip1": "Siege: long range, wide blast. Cannot hit enemies within 8 blocks.",
   "entity.reignofnether.piglin_mortar_unit.tooltip2": "Needs a Fortress.",
   "entity.reignofnether.nether_golem_unit": "Nether Golem",
-  "entity.reignofnether.nether_golem_unit.tooltip1": "Heavy unit: slams enemies beside it, throws boulders at the rest.",
-  "entity.reignofnether.nether_golem_unit.tooltip2": "Needs a Fortress."
+  "entity.reignofnether.nether_golem_unit.tooltip1": "Heavy unit with two stances: throw boulders, or slam hand to hand.",
+  "entity.reignofnether.nether_golem_unit.tooltip2": "Needs a Fortress.",
+  "abilities.reignofnether.golem_boulder": "Boulder Stance",
+  "abilities.reignofnether.golem_boulder.tooltip1": "Throws blackstone 3 to 14 blocks, also at buildings.",
+  "abilities.reignofnether.golem_boulder.tooltip2": "Cannot hit enemies within 3 blocks.",
+  "abilities.reignofnether.golem_slam": "Slam Stance",
+  "abilities.reignofnether.golem_slam.tooltip1": "Hits hand to hand for more damage and walks faster.",
+  "abilities.reignofnether.golem_slam.tooltip2": "Cannot attack buildings.",
+  "abilities.reignofnether.golem_stance.switch": "Click to switch stance."
 }

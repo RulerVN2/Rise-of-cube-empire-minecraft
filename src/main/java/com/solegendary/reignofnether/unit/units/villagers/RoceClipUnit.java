@@ -45,6 +45,9 @@ public abstract class RoceClipUnit extends RoceVillagerSoldier {
         this.entityData.define(ACT_MELEE, false);
     }
 
+    /** drops an attack that has not landed yet */
+    protected void cancelAct() { this.entityData.set(ACT_AGE, -1); }
+
     /** ticks since the attack clip started, -1 when not attacking (synced for the model) */
     public int getActAge() { return this.entityData.get(ACT_AGE); }
     public boolean isActMelee() { return this.entityData.get(ACT_MELEE); }

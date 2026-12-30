@@ -169,5 +169,7 @@ public enum UnitAction {
     SET_ATTACK_COUNT, // for marauders
 
     DEBUG1,
-    DEBUG2
+    DEBUG2,
+
+    TOGGLE_GOLEM_STANCE // ROCE: Nether Golem, boulder throwing or slamming
 }
