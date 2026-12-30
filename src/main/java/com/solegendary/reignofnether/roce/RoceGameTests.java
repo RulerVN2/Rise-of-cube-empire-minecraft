@@ -945,6 +945,88 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_new_siege") public static void clearAfterNewSiege(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+    /** Crash check for the Steam Chariot, Piglin Mortar and Nether Golem: both sides brawl while targets vanish mid-attack, units and
+     *  shots in flight are saved and loaded again, a building is destroyed under fire and units fire at their own feet. Passing means nothing threw. */
+    @GameTest(template = "empty", batch = "roce_new_brawl", timeoutTicks = 1500)
+    public static void newUnitBrawlDoesNotCrash(GameTestHelper h) {
+        flatArea(h, 60, 40);
+        var lv = h.getLevel();
+        var random = new java.util.Random(11);
+        net.minecraft.world.entity.EntityType<?>[] types = {EntityRegistrar.STEAM_CHARIOT_UNIT.get(), EntityRegistrar.PIGLIN_MORTAR_UNIT.get(),
+                EntityRegistrar.NETHER_GOLEM_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get()};
+        var army = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+        java.util.function.BiConsumer<Integer, Integer> recruit = (i, side) -> army.add((net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(
+                (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) types[i % types.length], lv,
+                h.absolutePos(new BlockPos(side == 0 ? 6 + random.nextInt(14) : 26 + random.nextInt(14), 1, 4 + random.nextInt(30))), side == 0 ? "nb_a" : "nb_b"));
+        for (int i = 0; i < 16; i++) { recruit.accept(i, 0); recruit.accept(i, 1); }
+        var target = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(46, 0, 18)), "nb_b");
+        for (var block : target.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+        target.initPlacedBlocks();
+        int[] t = {0};
+        int[] count = new int[4];     // units reloaded, shots reloaded, units removed mid-attack, attack clips seen
+        h.onEachTick(() -> {
+            t[0]++;
+            army.removeIf(u -> !u.isAlive() || u.isRemoved());
+            for (var u : army)
+                if (u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit c && c.getActAge() == 1) count[3]++;
+            if (t[0] % 10 == 0 && !army.isEmpty()) {
+                var u = army.get(random.nextInt(army.size()));
+                var foes = army.stream().filter(f -> !((com.solegendary.reignofnether.unit.interfaces.Unit) f).getOwnerName().equals(((com.solegendary.reignofnether.unit.interfaces.Unit) u).getOwnerName())).toList();
+                if (!foes.isEmpty()) ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) u).setUnitAttackTargetForced(foes.get(random.nextInt(foes.size())));
+                if (random.nextInt(4) == 0) ((com.solegendary.reignofnether.unit.interfaces.Unit) u).getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(4 + random.nextInt(40), 1, 4 + random.nextInt(32))));
+            }
+            if (t[0] % 45 == 0) {     // whoever is being aimed at disappears in the middle of the clip
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit c && c.getActAge() > 0 && u.getTarget() != null) {
+                        u.getTarget().discard();
+                        count[2]++;
+                        break;
+                    }
+                recruit.accept(random.nextInt(4), 0);
+                recruit.accept(random.nextInt(4), 1);
+            }
+            if (t[0] % 70 == 0) {     // save and load again: one unit, and every shot in the air
+                var saved = new java.util.ArrayList<net.minecraft.world.entity.Entity>(lv.getEntities(EntityRegistrar.SHIP_BOLT.get(), e -> true));
+                for (var e : lv.getAllEntities()) if (e instanceof com.solegendary.reignofnether.entities.RoceShell) saved.add(e);
+                int shots = saved.size();
+                var clip = army.stream().filter(u -> u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit).findAny();
+                clip.ifPresent(saved::add);
+                for (int i = 0; i < saved.size(); i++) {
+                    var old = saved.get(i);
+                    var tag = new net.minecraft.nbt.CompoundTag();
+                    if (!old.save(tag)) continue;
+                    old.discard();
+                    var loaded = net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+                    if (loaded == null || !lv.tryAddFreshEntityWithPassengers(loaded)) continue;
+                    if (i < shots) count[1]++;
+                    else { count[0]++; army.add((net.minecraft.world.entity.Mob) loaded); }
+                }
+            }
+            if (t[0] % 200 == 0)      // shoot at their own feet, and at a spot far out of reach
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit r && u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) {
+                        if (random.nextBoolean()) r.performUnitRangedAttack(u.getX(), u.getY(), u.getZ(), 20);
+                        else r.performUnitRangedAttack(u.getX() + 500, u.getY() + 80, u.getZ(), 20);
+                    }
+            if (t[0] == 300)
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit c && c.getAttackBuildingGoal() instanceof com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?> g
+                            && c.getOwnerName().equals("nb_a")) g.setBuildingTarget(target.centrePos);
+            if (t[0] == 450) {
+                target.destroy(lv);
+                com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(target);
+            }
+            if (t[0] == 1300) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-brawl] {} units reloaded, {} shots reloaded, {} targets removed mid-attack, {} attack clips",
+                        count[0], count[1], count[2], count[3]);
+                h.assertTrue(count[0] > 0 && count[1] > 0 && count[2] > 0 && count[3] > 50, "the brawl did not exercise enough: " + java.util.Arrays.toString(count));
+                army.forEach(net.minecraft.world.entity.Entity::discard);
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_new_brawl") public static void clearAfterNewBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {

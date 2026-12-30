@@ -238,3 +238,8 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 ## Warships, one for each fleet - the project owner, refined with AI
 - Models, textures, icons and animations of the pack "Four Warships" (Raven Longboat, Anchor Carrack, Bone Ram, Bastion Fork): designed by the project owner, who drew the base frames and had an AI tool refine them.
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), icons trimmed and reduced to 32 x 32. Source files are kept in `tools/art_navy/warships/`.
+
+## Steam Chariot Archer, Piglin Mortar, Nether Golem and port barrels - the project owner, refined with AI
+- Models, textures, icons and animations of the packs "Steam Chariot Archer" (Villager), "Piglin Mortar" (Nether), "Nether Golem" (Nether, called "Gilded Golem" in its notes) and "Barrel Trio" (the three shipyard barrels): designed by the project owner, who drew the base frames and had an AI tool refine them.
+- According to the packs' notes, the Piglin Mortar builds on a Piglin model and texture supplied by the project owner, the Steam Chariot Archer uses the vanilla horse, villager and bow data, and the Nether Golem started from the vanilla iron golem's shape.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), icons trimmed and reduced to 32 x 32. Source files are kept in `tools/art_packs/`.
