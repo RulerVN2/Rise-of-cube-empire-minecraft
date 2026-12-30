@@ -19,3 +19,28 @@
 ## Notes
 - Do not mix this up with `docs/CIV_*.md` and `docs/NAVAL_*.md`: those are documents of the old mod (`legacy/`).
 - Nothing here has been play tested.
+
+## Unit art, pack "Ancient Complete V4" (received, not integrated)
+Sources are kept in `tools/art_packs/ancient/` (not in the jar). The pack is art only: no entity, combat, AI or building code. Its notes give the clips and release ticks.
+
+| Unit | Intended mechanic (from the pack's notes) | Conversion check with `tools/gen_bbmodel_entity.py` |
+|---|---|---|
+| Peasant | worker, `work` clip; Ancient Heart | converts |
+| Dark Footman | axe and shield, hit at about 0.65 s | converts |
+| Shield Archer | arrow leaves at tick 15 | converts |
+| Immortal | a button swaps spear and bow (16 ticks); thrust tick 8, shot tick 15 | converts; pixel size very uneven |
+| Cataphract | cavalry, gallop and guard clips | FAILS: 5 mesh parts, the converter reads cubes only |
+| Plague Doctor | poisons an enemy (tick 11), throws a heal flask at a wounded ally (tick 12) | converts |
+| Organ Ballista | 7 bolts at once at tick 10 of 40 | converts; pixel size uneven |
+| Demolisher | stone released at tick 16 of a 2.8 s swing | converts; pixel size uneven |
+| Storm Roc | flying rider, throws a mace down at tick 15 | converts; pixel size uneven |
+| Flamethrower | flame jet from 0.25 s to 1.45 s; Ancient Factory | converts |
+| Gladiator | two axes: alternating hits, and a two-handed slam | converts |
+| Dark Sheep | the Pasture's animal (idle, walk, graze) | converts |
+
+Credits: only the Plague Doctor states its base (Beakmask Plague Doctor by @yair, CC BY 4.0). The notes also name third-party bases without a source or licence (bow, mace by Sapixcraft, iron golem, shield, spear, diamond axe). These need their sources before a release.
+
+## Decisions by the owner
+- The Pasture: its animal is the Dark Sheep, which stands still; 2 workers per Pasture slaughter it for food; it costs more than a normal Farm (a normal Farm is 150 wood).
+- The Warden and the Sculk Catalyst belong to the Ancient faction. Not applied yet: in the code The Horde still builds the Sculk Catalyst (night source, 12 population, needed for its market upgrade), and the Warden is still in its survival waves.
+

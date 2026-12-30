@@ -1,0 +1,5 @@
+Beakmask Plague Doctor by @yair
+https://blockbenchworkshop.com/model/yair/beakmask-plague-doctor
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: Ancient palette and details, new hat ornaments, eyes and insignia, satchel placement, potion geometry, healing and poison animations and demo effects. Retain this credit when sharing the adaptation.
