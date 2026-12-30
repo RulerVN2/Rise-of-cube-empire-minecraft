@@ -5561,7 +5561,7 @@ Building health lost per hit (first values, not balanced yet; a shell also reach
 | Raven Longboat | 3 per arrow | Dromon | 30 per volley |
 | Monster Canoe | 1 | Fire Galley | 2 per bite of fire |
 
-Checked: GameTests `shipsAttackBuildings` (all 20 hulls) and `shipBuildingOrders` (own building left alone, idle fire, order holds against a unit, stop ends it, building removed mid-shot, building rammed until it falls); all 136 GameTests and the unit tests pass. In a real client and server: a Trireme fired on an enemy Ancient Dwelling on the shore by itself and by right-click order until it fell. Not checked in a real client: the other hulls, two human players, a save and reload in the middle of an attack.
+Checked: GameTests `shipsAttackBuildings` (all 20 hulls) and `shipBuildingOrders` (own building left alone, idle fire, order holds against a unit, stop ends it, building removed mid-shot, building rammed until it falls); all 136 GameTests and the unit tests pass. In a real client and server: a Trireme fired on an enemy Villager stockpile on the shore by itself and by right-click order until it fell. Not checked in a real client: the other hulls, two human players, a save and reload in the middle of an attack.
 
 ## ron-core: Sculk Catalyst for the Ancient faction (sandbox only)
 
