@@ -34,7 +34,7 @@ public class PortraitRendererModifiers {
         FIT.put("dark_footman_unit", new int[] {-10, -6});
         FIT.put("demolisher_unit", new int[] {-65, -29});
         FIT.put("flittermass_swarm_unit", new int[] {7, -24});
-        FIT.put("gladiator_unit", new int[] {-69, -28});
+        FIT.put("gladiator_unit", new int[] {-83, -28});
         FIT.put("immortal_unit", new int[] {-13, -12});
         FIT.put("kipchack_unit", new int[] {-17, -8});
         FIT.put("knight_unit", new int[] {-13, -9});

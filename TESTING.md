@@ -5587,3 +5587,8 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   renderer and measured from screenshots (125 drawn). Gladiator and Priest, which first still stuck out a few
   pixels, were scaled down further and measured again: nothing outside the frame.
 - Not checked: the HUD at other GUI scales, the Royal Guard during Avatar.
+
+## ron-core: Gladiator portrait raised
+
+- The Gladiator sat too low in its frame (face behind the health bar); it is now drawn higher, same size.
+- Checked in the real client: nothing outside the frame at the top or sides.
