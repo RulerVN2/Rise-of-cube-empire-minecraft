@@ -126,6 +126,10 @@ public class UnitActionItem {
         if (ability instanceof HeroAbility heroAbility && unit instanceof HeroUnit hero) {
             return heroAbility.manaCost <= hero.getMana();
         }
+        if (unit instanceof com.solegendary.reignofnether.unit.units.ancient.PriestUnit priest
+                && ability instanceof com.solegendary.reignofnether.ability.abilities.ConvertEnemy) {
+            return priest.canConvert() && !priest.hasConvertOrder();   // ROCE: one click, one Priest that is free and has the mana
+        }
         return true;
     }
 

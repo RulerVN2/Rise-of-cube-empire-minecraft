@@ -38,7 +38,7 @@ public class RocketShellRenderer extends ThrownItemRenderer<RoceShell> {
         super.render(shell, yaw, pt, ps, buf, light);
     }
 
-    private static final String[] SHIP_SHOTS = {"illager_ship_stone_shot", "horde_ship_zombie_payload", "nether_ship_magma_shot", "nether_ship_obsidian_shot", "piglin_mortar_shell", "nether_golem_rock", "ancient_echo_stone", "ancient_soul_mace"};
+    private static final String[] SHIP_SHOTS = {"illager_ship_stone_shot", "horde_ship_zombie_payload", "nether_ship_magma_shot", "nether_ship_obsidian_shot", "piglin_mortar_shell", "nether_golem_rock", "ancient_echo_stone", "ancient_soul_mace", "ancient_ship_pebble"};
     @SuppressWarnings("unchecked")
     private static final RoceBbModel<Mob>[] shots = new RoceBbModel[SHIP_SHOTS.length];
 
@@ -49,7 +49,7 @@ public class RocketShellRenderer extends ThrownItemRenderer<RoceShell> {
         float turn = (shell.tickCount + pt) * 18.0F;
         ps.mulPose(Axis.XP.rotationDegrees(turn));
         ps.mulPose(Axis.ZP.rotationDegrees(turn * 0.6F));
-        float size = i + 1 >= RoceShell.MORTAR_SHELL ? 1.0F : com.solegendary.reignofnether.roce.ShipPrototype.SIZE;   // the land units' shots are drawn at their own size
+        float size = i + 1 >= RoceShell.MORTAR_SHELL && i + 1 != RoceShell.PEBBLE ? 1.0F : com.solegendary.reignofnether.roce.ShipPrototype.SIZE;   // the land units' shots are drawn at their own size
         ps.scale(size, size, size);
         ps.translate(0.0F, 1.5F, 0.0F);      // the model is built in entity model space: y down, its origin 1.5 blocks up
         ps.scale(1.0F, -1.0F, 1.0F);

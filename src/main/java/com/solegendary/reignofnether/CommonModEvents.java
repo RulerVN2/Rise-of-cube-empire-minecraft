@@ -70,6 +70,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.DEMOLISHER_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit.createAttributes().build());
         evt.put(EntityRegistrar.CATAPHRACT_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.CataphractUnit.createAttributes().build());
         evt.put(EntityRegistrar.PLAGUE_DOCTOR_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit.createAttributes().build());
+        evt.put(EntityRegistrar.PRIEST_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.PriestUnit.createAttributes().build());
         evt.put(EntityRegistrar.PEASANT_UNIT.get(), VillagerUnit.createAttributes().build());
         evt.put(EntityRegistrar.DARK_SHEEP.get(), com.solegendary.reignofnether.unit.units.ancient.DarkSheep.createDarkSheepAttributes().build());
         evt.put(EntityRegistrar.SCOUT_DOG_UNIT.get(), ScoutDogUnit.createAttributes().build());

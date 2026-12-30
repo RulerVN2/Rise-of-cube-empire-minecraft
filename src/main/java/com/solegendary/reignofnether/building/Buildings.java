@@ -63,7 +63,7 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_VAULT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_vault"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_vault", "Ancient Vault", ResourceCosts.ANCIENT_VAULT, false, 110,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_VAULT_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.SPRUCE_LOG, net.minecraft.world.level.block.Blocks.BARREL),
-                    true));
+                    true, ProductionItems.RESEARCH_ANCIENT_ORE_CAPACITY, ProductionItems.RESEARCH_ANCIENT_WOODCUTTING_SPEED, ProductionItems.RESEARCH_ANCIENT_PASTURE_DISCOUNT));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding SILENT_BARRACKS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "silent_barracks"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("silent_barracks", "Silent Barracks", ResourceCosts.SILENT_BARRACKS, false, 170,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.SILENT_BARRACKS_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE),
@@ -71,22 +71,27 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding COLOSSUS = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "colossus"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("colossus", "Colossus", ResourceCosts.COLOSSUS, false, 220,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.COLOSSUS_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS),
-                    false, ProductionItems.GLADIATOR, ProductionItems.KIPCHACK, ProductionItems.STORM_ROC));
+                    false, ProductionItems.GLADIATOR, ProductionItems.KIPCHACK, ProductionItems.STORM_ROC, ProductionItems.RESEARCH_ANCIENT_KIPCHACK_DISCOUNT));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_FACTORY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_factory"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_factory", "Ancient Factory", ResourceCosts.ANCIENT_FACTORY, false, 190,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FACTORY_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES),
-                    false, ProductionItems.ORGAN_BALLISTA, ProductionItems.DEMOLISHER));
+                    false, ProductionItems.ORGAN_BALLISTA, ProductionItems.DEMOLISHER, ProductionItems.RESEARCH_ANCIENT_SIEGE_RANGE));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_FORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_fort"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_fort", "Ancient Fort", ResourceCosts.ANCIENT_FORT, false, 340,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FORT_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_LOG),
-                    false, ProductionItems.CATAPHRACT));
+                    false, ProductionItems.CATAPHRACT, ProductionItems.RESEARCH_ANCIENT_BUILDING_HEALTH));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_MONASTERY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_monastery"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_monastery", "Ancient Monastery", ResourceCosts.ANCIENT_MONASTERY, false, 170,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_MONASTERY_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE),
-                    false, ProductionItems.PLAGUE_DOCTOR));
+                    false, ProductionItems.PLAGUE_DOCTOR, ProductionItems.PRIEST));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding SOUL_FORGE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "soul_forge"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("soul_forge", "Soul Forge", ResourceCosts.SOUL_FORGE, false, 170,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.SOUL_FORGE_CORE, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS, net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES),
+                    false, ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_1, ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_2, ProductionItems.RESEARCH_ANCIENT_ARCHER_ATTACK_1,
+                    ProductionItems.RESEARCH_ANCIENT_ARCHER_ATTACK_2, ProductionItems.RESEARCH_ANCIENT_MOUNTED_ARMOR, ProductionItems.RESEARCH_ANCIENT_CHEMISTRY));
+    public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding SIGNAL_TRIBUNE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "signal_tribune"),
+            ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("signal_tribune", "Signal Tribune", ResourceCosts.SIGNAL_TRIBUNE, false, 170,
+                    () -> com.solegendary.reignofnether.registrars.BlockRegistrar.SIGNAL_TRIBUNE_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS),
                     false));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientWatchtower ANCIENT_WATCHTOWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_watchtower"), new com.solegendary.reignofnether.building.buildings.ancient.AncientWatchtower());
 
@@ -96,10 +101,11 @@ public class Buildings {
         building.canAcceptResources = storage;
         var slots = new com.solegendary.reignofnether.keybinds.Keybinding[] { com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot1,
                 com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot2, com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot3,
-                com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot4 };
+                com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot4, com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot5,
+                com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot6 };
         for (int i = 0; i < trains.length; i++)
             building.productions.add(trains[i], slots[i]);
-        building.canSetRallyPoint = trains.length > 0;
+        building.canSetRallyPoint = java.util.Arrays.stream(trains).anyMatch(t -> t instanceof com.solegendary.reignofnether.building.production.IUnitProductionItem);
         return building;
     }
 
@@ -133,6 +139,8 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding BASTION_SHIPYARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "bastion_shipyard"),
             new com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding("bastion_shipyard", "Bastion Shipyard", "roce_nether_bastion_shipyard",
                     net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, "reignofnether:roce_crimson_barrel/side", java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_NETHER_TRANSPORT, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_LAVA_GHAST, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_OBSIDIAN_WARSHIP, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BASTION_FORK), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
+    public static final com.solegendary.reignofnether.building.buildings.ancient.AncientHarbour ANCIENT_HARBOUR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_harbour"),
+            new com.solegendary.reignofnether.building.buildings.ancient.AncientHarbour(java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_TRANSPORT, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_TRIREME, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FIRE_GALLEY)));
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());
@@ -161,6 +169,6 @@ public class Buildings {
 
     /** ROCE (Ancient): everything a Peasant can build, in the order of its menu */
     public static java.util.List<Building> ancientFaction() {
-        return java.util.List.of(ANCIENT_HEART, ANCIENT_DWELLING, ANCIENT_VAULT, ANCIENT_PASTURE, SILENT_BARRACKS, COLOSSUS, ANCIENT_FACTORY, ANCIENT_FORT, ANCIENT_MONASTERY, ANCIENT_WATCHTOWER, SOUL_FORGE);
+        return java.util.List.of(ANCIENT_HEART, ANCIENT_DWELLING, ANCIENT_VAULT, ANCIENT_PASTURE, SILENT_BARRACKS, COLOSSUS, ANCIENT_FACTORY, ANCIENT_FORT, ANCIENT_MONASTERY, ANCIENT_WATCHTOWER, SOUL_FORGE, SIGNAL_TRIBUNE, ANCIENT_HARBOUR);
     }
 }

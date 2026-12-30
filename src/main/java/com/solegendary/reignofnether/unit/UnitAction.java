@@ -173,5 +173,6 @@ public enum UnitAction {
 
     TOGGLE_GOLEM_STANCE, // ROCE: Nether Golem, boulder throwing or slamming
 
-    TOGGLE_IMMORTAL_BOW // ROCE: Immortal, spear and shield or bow
+    TOGGLE_IMMORTAL_BOW, // ROCE: Immortal, spear and shield or bow
+    CONVERT_ENEMY // ROCE: Priest
 }

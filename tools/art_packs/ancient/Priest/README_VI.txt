@@ -1,0 +1,6 @@
+ANCIENT • PRIEST | Nơi huấn luyện dự kiến: Ancient Monastery
+Blockbench 5.x Free Model. Priest.bbmodel để xem cả quả cầu bay; Priest_external.bbmodel để gắn với đạn riêng Umbral_Orb.bbmodel. Chọn Animate để xem đúng trạng thái hiệu ứng.
+idle 2 s, walk 1 s, attack 1,5 s: tạo đạn tại đầu trượng (bone orb, khoảng tick 12). convert 2 s: tập trung 30 tick, chuyển một mục tiêu tại tick 30, kết thúc ở tick 40. Chỉ chạy một clip hành động tại một thời điểm.
+AncientPriest.java là bộ điều khiển Java độc lập, chưa phải mod Forge. Đề xuất 100 mana, 60 mana mỗi lần đổi phe (truyền vào constructor), hồi 1/giây khi không niệm Convert, hồi chiêu 30 giây. Không mất mana khi thất bại.
+Tích hợp: thêm package, đăng ký đơn vị và nút tại Monastery theo ID thực tế. Tạo một controller mỗi Priest ở server, gọi tick mỗi tick. Lưu mana/cooldown khi lưu world. Triển khai World.valid kiểm tra chủ sở hữu, mục tiêu địch hợp lệ, tầm, tầm nhìn, trạng thái sống và gián đoạn. World.convertOne phải đổi quyền điều khiển, đội, danh sách quân, dân số và xóa lệnh cũ; chỉ trả true nếu thành công. World.launchOrb sinh đạn đen. World.play đồng bộ animation. Dùng begin với ATTACK hoặc CONVERT; gọi cancel khi bị gián đoạn.
+Đã thử controller với World giả lập, chưa chạy Minecraft. CheckPriest.java là bài kiểm tra độc lập.

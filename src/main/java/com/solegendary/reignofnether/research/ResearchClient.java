@@ -40,6 +40,12 @@ public class ResearchClient {
         }
     }
 
+    /** ROCE: whether this owner is the player at this client, whose researches the lists here are */
+    public static boolean isLocalPlayer(String owner) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player != null && player.getName().getString().equals(owner);
+    }
+
     public static boolean hasResearch(ProductionItem researchItem) {
         return hasResearch(ReignOfNetherRegistries.PRODUCTION_ITEM.getKey(researchItem));
     }

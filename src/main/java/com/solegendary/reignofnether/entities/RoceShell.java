@@ -35,7 +35,10 @@ public class RoceShell extends ThrowableItemProjectile {
     public void setGreatbolt(boolean v) { this.entityData.set(GREATBOLT, v); }
     public boolean isGreatbolt() { return this.entityData.get(GREATBOLT); }
     /** ROCE (ship prototypes): drawn as the tumbling shot of the ship's model, 0 = not from such a ship (see RocketShellRenderer.SHIP_SHOTS). */
-    public static final int MORTAR_SHELL = 5, GOLEM_ROCK = 6, ECHO_STONE = 7, SOUL_MACE = 8;
+    public static final int MORTAR_SHELL = 5, GOLEM_ROCK = 6, ECHO_STONE = 7, SOUL_MACE = 8, PEBBLE = 9;
+    /** ROCE (Ancient Dromon): a small stone that breaks no blocks and hurts every enemy unit it lands on or beside, and each stone of a volley counts. 0 = an exploding shell */
+    private float pebble = 0;
+    public void setPebble(float damage) { this.pebble = damage; }
     public void setShipShot(int look) { this.entityData.set(SHIP_SHOT, look); }
     public int getShipShot() { return this.entityData.get(SHIP_SHOT); }
     private float radius = 1.0f;
@@ -89,6 +92,23 @@ public class RoceShell extends ThrowableItemProjectile {
         return true;
     }
 
+    private void landPebble(LivingEntity owner) {
+        if (owner != null)
+            for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PEBBLE_REACH))) {
+                if (!victim.isAlive() || !com.solegendary.reignofnether.roce.RoceShipBolt.enemy(owner, victim)) continue;
+                victim.invulnerableTime = 0;
+                victim.hurt(damageSources().mobProjectile(this, owner), pebble);
+            }
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE.defaultBlockState()),
+                    getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.05);
+            level().playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.STONE_BREAK, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 0.8F);
+        }
+        discard();
+    }
+
+    private static final double PEBBLE_REACH = 0.6;
+
     @Override
     protected Item getDefaultItem() { return ItemRegistrar.CANNONBALL.get(); }
 
@@ -119,6 +139,7 @@ public class RoceShell extends ThrowableItemProjectile {
             if (result instanceof net.minecraft.world.phys.EntityHitResult touched)
                 touched.getEntity().getBoundingBox().inflate(0.3).clip(position(), position().add(getDeltaMovement())).ifPresent(this::setPos);
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
+            if (pebble > 0) { landPebble(owner); return; }
             com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
                     isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;
             // Rocket Soldier, Gilded Tusker: their blast is too small to hurt much, so a direct hit deals the unit's own attack damage

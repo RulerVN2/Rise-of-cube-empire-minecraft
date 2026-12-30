@@ -55,7 +55,9 @@ public class AncientPasture extends Building {
                 () -> true,
                 List.of(
                         Component.translatable("buildings.reignofnether.ancient_pasture").withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
-                        Component.translatable("buildings.reignofnether.ancient_pasture.tooltip0", cost.wood).withStyle(MyRenderer.iconStyle).getVisualOrderText(),
+                        Component.translatable("buildings.reignofnether.ancient_pasture.tooltip0",
+                                (com.solegendary.reignofnether.research.ResearchClient.hasResearch(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ANCIENT_PASTURE_DISCOUNT)
+                                        ? Math.round(cost.wood * com.solegendary.reignofnether.roce.RoceTech.ANCIENT_PASTURE_DISCOUNT) : cost.wood)).withStyle(MyRenderer.iconStyle).getVisualOrderText(),
                         fcs(""),
                         Component.translatable("buildings.reignofnether.ancient_pasture.tooltip1").getVisualOrderText(),
                         Component.translatable("buildings.reignofnether.ancient_pasture.tooltip2").getVisualOrderText()

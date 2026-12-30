@@ -3819,7 +3819,7 @@ public class RoceGameTests {
         for (int i = 0; i < hulls.length; i++)
             for (int side = 0; side < 2; side++) {
                 var ship = (ShipPrototype) UnitServerEvents.spawnMob(ShipPrototypeCommand.type(hulls[i]), lv,
-                        h.absolutePos(new BlockPos(side == 0 ? 10 + i % 3 * 3 : 44 - i % 3 * 3, 1, 4 + i * 7 / 2)), side == 0 ? "brawl_a" : "brawl_b");
+                        h.absolutePos(new BlockPos(side == 0 ? 10 + i % 3 * 3 : 44 - i % 3 * 3, 1, 4 + i * 54 / hulls.length)), side == 0 ? "brawl_a" : "brawl_b");
                 h.assertTrue(ship != null, "no " + hulls[i]);
                 fleet.add(ship);
             }
@@ -3906,7 +3906,8 @@ public class RoceGameTests {
             java.util.function.Function<BlockPos, String> error = at -> com.solegendary.reignofnether.building.BuildingValidators
                     .getPlacementValidityError(lv, yard, h.absolutePos(at), "Dev", net.minecraft.world.level.block.Rotation.NONE, false, true, true);
             for (var port : new com.solegendary.reignofnether.building.Building[] { yard, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK,
-                    com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD })
+                    com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD,
+                    com.solegendary.reignofnether.building.Buildings.ANCIENT_HARBOUR })
                 h.assertTrue(port.getRelativeBlockData(lv).size() > 150 && port.cost.wood == 200, port.name + " has no blocks or price");
             h.assertTrue(error.apply(new BlockPos(20, 0, 11)) == null, "refused on a shore: " + error.apply(new BlockPos(20, 0, 11)));
             h.assertTrue(error.apply(new BlockPos(20, 0, 2)) != null, "accepted over open water");
@@ -4006,6 +4007,131 @@ public class RoceGameTests {
                 EntityRegistrar.GRUNT_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BASTION_FORK);
     }
     @AfterBatch(batch = "roce_ship_play_nether") public static void clearAfter_yard_n(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    // ---- ROCE (Ancient): the fifth fleet ----
+
+    @GameTest(template = "empty", batch = "roce_ship_play_anc", timeoutTicks = 3600)
+    public static void peasantsBuildAnAncientHarbourThatBuildsShips(GameTestHelper h) {
+        shipyardPlayed(h, "yard_c", com.solegendary.reignofnether.building.Buildings.ANCIENT_HEART, com.solegendary.reignofnether.building.Buildings.ANCIENT_HARBOUR,
+                EntityRegistrar.PEASANT_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON);
+    }
+    @AfterBatch(batch = "roce_ship_play_anc") public static void clearAfter_yard_c(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Ancient Harbour builds its four ships, one after another, each at its price; it builds no other faction's ship. */
+    @GameTest(template = "empty", batch = "roce_ship_build_anc", timeoutTicks = 300)
+    public static void ancientHarbourBuildsFourShips(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 17, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 18, 30, Blocks.STONE);
+        var res = new com.solegendary.reignofnether.resources.Resources("yard_d", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_HEART, h.absolutePos(new BlockPos(2, 0, 20)), "yard_d");
+        var dwelling = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_DWELLING, h.absolutePos(new BlockPos(46, 0, 20)), "yard_d");     // 12 population for the four
+        var port = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_HARBOUR, h.absolutePos(new BlockPos(24, 0, 11)), "yard_d");
+        for (var placed : List.of(port, home, dwelling)) {
+            for (var block : placed.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+            placed.initPlacedBlocks();
+        }
+        var fleet = List.of(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_TRANSPORT,
+                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_TRIREME,
+                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON,
+                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FIRE_GALLEY);
+        h.assertFalse(port.startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIERCER), "the harbour built a Villager ship");
+        for (int i = 0; i < fleet.size(); i++) {
+            var ship = fleet.get(i);
+            h.runAfterDelay(2 + i * 30L, () -> {
+                int wood = res.wood, ore = res.ore;
+                h.assertTrue(port.startProductionItem(ship), "refused: " + ship.getItemName());
+                h.assertTrue(wood - res.wood == ship.defaultCost.wood && ore - res.ore == ship.defaultCost.ore, "wrong price for " + ship.getItemName());
+                port.productionQueue.get(0).ticksLeft = 1;
+            });
+        }
+        h.runAfterDelay(150, () -> {
+            var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port.centrePos).inflate(30), s -> s.getOwnerName().equals("yard_d"));
+            h.assertTrue(ships.size() == 4 && ships.stream().map(ShipPrototype::hull).distinct().count() == 4, "ships built: " + ships.stream().map(s -> s.hull().name()).toList());
+            h.assertTrue(ships.stream().allMatch(s -> s.isInWater() || !lv.getFluidState(s.blockPosition().below()).isEmpty()), "a ship is not on the water");
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+            forget(home, dwelling, port);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_ship_build_anc") public static void clearAfterShipBuildAnc(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** A ship against still Militia on rocks in the water; hands the health each has lost to the check after 260 ticks. */
+    private static void ancientGunnery(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type, int[][] spots, String[] owners,
+            java.util.function.BiConsumer<ShipPrototype, float[]> check) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 47, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 46, -3, 0, 2, 30, Blocks.WATER);
+        for (int[] at : spots) fill(h, at[0], at[0], -3, 0, at[1], at[1], Blocks.STONE);
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(type, lv, h.absolutePos(new BlockPos(6, 1, 16)), "cap_a");
+        h.assertTrue(ship != null, "Ship did not spawn");
+        MilitiaUnit[] m = new MilitiaUnit[spots.length];
+        float[] hp = new float[spots.length];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                for (int i = 0; i < spots.length; i++) {
+                    var at = h.absolutePos(new BlockPos(spots[i][0], 1, spots[i][1]));
+                    m[i] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, at, owners[i]);
+                    m[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    m[i].setHealth(1000);
+                    m[i].setNoAi(true);
+                    var centre = net.minecraft.world.phys.Vec3.atBottomCenterOf(at);
+                    m[i].teleportTo(centre.x, centre.y, centre.z);
+                    hp[i] = m[i].getHealth();
+                }
+                ship.setYRot(-90);
+                ship.setUnitAttackTargetForced(m[0]);
+            }
+            if (t[0] == 260) {
+                float[] lost = new float[spots.length];
+                for (int i = 0; i < spots.length; i++) lost[i] = hp[i] - m[i].getHealth();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ancient-ship] {}: {} attacks, lost {}", ship.hull(), ship.shotsFired, java.util.Arrays.toString(lost));
+                check.accept(ship, lost);
+                for (int[] at : spots) h.assertTrue(lv.getBlockState(h.absolutePos(new BlockPos(at[0], 0, at[1]))).is(Blocks.STONE), "a rock was broken");
+                fill(h, 1, 47, -4, -1, 1, 31, Blocks.DIRT);
+                fill(h, 1, 47, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "roce_ship_anc_trireme", timeoutTicks = 400)
+    public static void triremeHarpoonStopsAtTheFirstEnemy(GameTestHelper h) {
+        ancientGunnery(h, EntityRegistrar.SHIP_TRIREME.get(), new int[][] {{24, 16}, {30, 16}}, new String[] {"cap_b", "cap_b"}, (ship, lost) -> {
+            h.assertTrue(ship.shotsFired > 0 && lost[0] > 0, "the harpoon did not land");
+            h.assertTrue(lost[1] == 0, "the harpoon went through");
+        });
+    }
+    @AfterBatch(batch = "roce_ship_anc_trireme") public static void clearAfterShipAncTrireme(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_ship_anc_dromon", timeoutTicks = 400)
+    public static void dromonStonesSpreadOverAGroup(GameTestHelper h) {
+        ancientGunnery(h, EntityRegistrar.SHIP_DROMON.get(), new int[][] {{28, 16}, {28, 15}, {28, 17}, {28, 14}, {28, 18}},
+                new String[] {"cap_b", "cap_b", "cap_b", "cap_b", "cap_a"}, (ship, lost) -> {
+            h.assertTrue(ship.shotsFired > 0, "no volley");
+            int hurt = 0;
+            for (int i = 0; i < 4; i++) if (lost[i] > 0) hurt++;
+            h.assertTrue(hurt >= 2, "the stones hurt only " + hurt);
+            h.assertTrue(lost[4] == 0, "a stone hurt the own unit");
+        });
+    }
+    @AfterBatch(batch = "roce_ship_anc_dromon") public static void clearAfterShipAncDromon(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_ship_anc_fire", timeoutTicks = 400)
+    public static void fireGalleyBurnsWhatIsAhead(GameTestHelper h) {
+        ancientGunnery(h, EntityRegistrar.SHIP_FIRE_GALLEY.get(), new int[][] {{14, 16}, {14, 17}}, new String[] {"cap_b", "cap_a"}, (ship, lost) -> {
+            h.assertTrue(ship.shotsFired > 0 && lost[0] > 0, "the fire did not reach the enemy");
+            h.assertTrue(lost[1] == 0, "the fire burnt the own unit");
+        });
+    }
+    @AfterBatch(batch = "roce_ship_anc_fire") public static void clearAfterShipAncFire(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     private static void shipyardPlayed(GameTestHelper h, String owner, com.solegendary.reignofnether.building.Building capitol,
             com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding yardType,
@@ -4117,6 +4243,14 @@ public class RoceGameTests {
     /** Transports: units told to follow one walk aboard (six at most, own only), ride across water or lava unhurt, and are put ashore by an order onto land. */
     @GameTest(template = "empty", batch = "roce_ship_cargo", timeoutTicks = 1600)
     public static void transportsCarryUnitsAcross(GameTestHelper h) {
+        carryAcross(h, EntityRegistrar.SHIP_TRANSPORT.get());
+    }
+    @GameTest(template = "empty", batch = "roce_ship_cargo_anc", timeoutTicks = 1600)
+    public static void ancientTransportCarriesUnitsAcross(GameTestHelper h) {
+        carryAcross(h, EntityRegistrar.SHIP_ANCIENT_TRANSPORT.get());
+    }
+    @AfterBatch(batch = "roce_ship_cargo_anc") public static void clearAfterShipCargoAnc(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    private static void carryAcross(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> seaType) {
         flatArea(h, 60, 50);
         var lv = h.getLevel();
         fill(h, 1, 57, -4, -4, 1, 46, Blocks.STONE);
@@ -4124,7 +4258,7 @@ public class RoceGameTests {
         fill(h, 10, 40, -3, 0, 26, 45, Blocks.LAVA);
         fill(h, 1, 9, -3, 0, 2, 45, Blocks.STONE);
         fill(h, 41, 56, -3, 0, 2, 45, Blocks.STONE);
-        var sea = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(12, 1, 12)), "cap_a");
+        var sea = (ShipPrototype) UnitServerEvents.spawnMob(seaType, lv, h.absolutePos(new BlockPos(12, 1, 12)), "cap_a");
         var fire = (ShipPrototype) UnitServerEvents.spawnMob(EntityRegistrar.SHIP_NETHER_TRANSPORT.get(), lv, h.absolutePos(new BlockPos(12, 1, 36)), "cap_a");
         h.assertTrue(sea != null && fire != null, "Ships did not spawn");
         List<MilitiaUnit> own = new ArrayList<>(), hot = new ArrayList<>();
@@ -4156,6 +4290,10 @@ public class RoceGameTests {
                 long hotAshore = hot.stream().filter(u -> u.isAlive() && !u.isPassenger() && u.getX() >= fireShore.getX() - 1 && !u.isInLava() && !u.isOnFire()).count();
                 com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-cargo] ashore at tick {}: {} of 6, lava {} of 2, health {} of {}", t[0], ashore, hotAshore, hot.get(0).getHealth(), hp[0]);
                 h.assertTrue(ashore == 6, "not all units got ashore: " + ashore);
+                if (seaType == EntityRegistrar.SHIP_ANCIENT_TRANSPORT.get()) {     // the shore is east: its left side faces east when it heads south
+                    float off = Math.abs(net.minecraft.util.Mth.wrapDegrees(sea.getYRot()));
+                    h.assertTrue(off < 25, "the bridge side is not to the shore, heading " + sea.getYRot());
+                }
                 h.assertTrue(hotAshore == 2 && hot.get(0).getHealth() >= hp[0], "the lava crossing hurt the passengers");
                 // take two aboard again and sink the ship: they go down with it
                 var a = own.stream().filter(u -> u.getX() >= seaShore.getX() - 1).findFirst().orElseThrow();
@@ -4287,7 +4425,7 @@ public class RoceGameTests {
                 {com.solegendary.reignofnether.building.Buildings.COLOSSUS, new BlockPos(24, 0, 26), new String[]{"GLADIATOR", "KIPCHACK", "STORM_ROC"}},
                 {com.solegendary.reignofnether.building.Buildings.ANCIENT_FACTORY, new BlockPos(44, 0, 26), new String[]{"ORGAN_BALLISTA", "DEMOLISHER"}},
                 {com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, new BlockPos(64, 0, 26), new String[]{"CATAPHRACT"}},
-                {com.solegendary.reignofnether.building.Buildings.ANCIENT_MONASTERY, new BlockPos(4, 0, 48), new String[]{"PLAGUE_DOCTOR"}}};
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_MONASTERY, new BlockPos(4, 0, 48), new String[]{"PLAGUE_DOCTOR", "PRIEST"}}};
         var queues = new java.util.ArrayList<com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement>();
         var wanted = new java.util.ArrayList<net.minecraft.world.entity.EntityType<?>>();
         try {
@@ -4295,7 +4433,8 @@ public class RoceGameTests {
                 var pp = put.apply((com.solegendary.reignofnether.building.Building) row[0], (BlockPos) row[1]);
                 var names = (String[]) row[2];
                 var building = (com.solegendary.reignofnether.building.production.ProductionBuilding) pp.getBuilding();
-                h.assertTrue(building.productions.get().size() == names.length, building.name + " trains " + building.productions.get().size());
+                long trains = building.productions.get().stream().filter(p -> p instanceof com.solegendary.reignofnether.building.production.IUnitProductionItem).count();
+                h.assertTrue(trains == names.length, building.name + " trains " + trains);
                 for (String name : names) {
                     var item = (com.solegendary.reignofnether.building.production.ProductionItem) P.getField(name).get(null);
                     h.assertTrue(building.productions.get().contains(item), building.name + " lacks " + name);
@@ -4316,7 +4455,7 @@ public class RoceGameTests {
             for (var type : wanted)
                 if (lv.getEntities(type, e -> e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && u.getOwnerName().equals("anc_train")).isEmpty())
                     missing.add(net.minecraft.world.entity.EntityType.getKey(type).getPath());
-            h.assertTrue(wanted.size() == 12 && missing.isEmpty(), "never came out: " + missing);
+            h.assertTrue(wanted.size() == 13 && missing.isEmpty(), "never came out: " + missing);
             forget(all.toArray(new com.solegendary.reignofnether.building.BuildingPlacement[0]));
             h.succeed();
         });
@@ -4326,7 +4465,7 @@ public class RoceGameTests {
     /** Peasants build every Ancient building from nothing. */
     @GameTest(template = "empty", batch = "roce_anc_build", timeoutTicks = 6000)
     public static void peasantsBuildEveryAncientBuilding(GameTestHelper h) {
-        flatArea(h, 100, 80);
+        flatArea(h, 100, 108);
         var lv = h.getLevel();
         var res = new com.solegendary.reignofnether.resources.Resources("anc_build", 50000, 50000, 50000);
         com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
@@ -4554,6 +4693,13 @@ public class RoceGameTests {
                 if (!foes.isEmpty() && u instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit a) a.setUnitAttackTargetForced(foes.get(random.nextInt(foes.size())));
                 if (random.nextInt(4) == 0) ((com.solegendary.reignofnether.unit.interfaces.Unit) u).getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(4 + random.nextInt(40), 1, 4 + random.nextInt(32))));
             }
+            if (t[0] % 25 == 0)
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.ancient.PriestUnit priest) {
+                        priest.setMana(100);
+                        var prey = army.stream().filter(priest::isConvertible).findAny().orElse(null);
+                        if (prey != null) priest.orderConvert(prey);
+                    }
             if (t[0] % 45 == 0) {
                 for (var u : army)
                     if (u instanceof com.solegendary.reignofnether.unit.interfaces.AncientAnimated c && c.actClipAge() > 0 && u.getTarget() != null) {
@@ -4607,6 +4753,213 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_anc_brawl") public static void clearAfterAncBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Priest (Ancient Monastery): walks into range and converts; owner and population change; a broken cast costs nothing;
+     *  mana and cooldown are kept through a save; his black orb hurts. */
+    @GameTest(template = "empty", batch = "roce_anc_priest", timeoutTicks = 900)
+    public static void priestConvertsAnEnemy(GameTestHelper h) {
+        flatArea(h, 60, 40);
+        var lv = h.getLevel();
+        var priest = (com.solegendary.reignofnether.unit.units.ancient.PriestUnit) anc(h, EntityRegistrar.PRIEST_UNIT.get(), 4, 14, "pr_a");
+        var foe = dummy(h, 22, 14, "pr_b");
+        var second = dummy(h, 24, 18, "pr_b");
+        var friend = dummy(h, 6, 18, "pr_a");
+        var convert = priest.getAbilities().get().stream().filter(a -> a.action == com.solegendary.reignofnether.unit.UnitAction.CONVERT_ENEMY).findFirst().orElse(null);
+        h.assertTrue(convert != null, "no Convert button");
+        String ownerOf = "pr_b";
+        net.minecraft.world.entity.LivingEntity[] victim = new net.minecraft.world.entity.LivingEntity[1];
+        var reloaded = new com.solegendary.reignofnether.unit.units.ancient.PriestUnit[1];
+        int[] pop = new int[2];
+        int[] at = {0, 0};
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(priest.getMana() == 100 && priest.canConvert(), "starts without mana: " + priest.getMana());
+            h.assertFalse(priest.isConvertible((net.minecraft.world.entity.LivingEntity) friend) || priest.isConvertible(priest), "he would convert his own");
+            pop[0] = UnitServerEvents.getCurrentPopulation("pr_a");
+            pop[1] = UnitServerEvents.getCurrentPopulation(ownerOf);
+            convert.use(lv, priest, foe);
+        });
+        h.onEachTick(() -> {
+            if (at[0] == 0 && ((com.solegendary.reignofnether.unit.interfaces.Unit) foe).getOwnerName().equals("pr_a")) at[0] = (int) h.getTick();
+        });
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(at[0] > 0, "not converted; priest " + priest.distanceTo(foe) + " away, age " + priest.getActAge() + ", mana " + priest.getMana());
+            int cost = ((com.solegendary.reignofnether.unit.interfaces.Unit) foe).getCost().population;
+            h.assertTrue(cost > 0 && UnitServerEvents.getCurrentPopulation("pr_a") == pop[0] + cost && UnitServerEvents.getCurrentPopulation(ownerOf) == pop[1] - cost,
+                    "population did not move: " + pop[0] + "->" + UnitServerEvents.getCurrentPopulation("pr_a") + ", " + pop[1] + "->" + UnitServerEvents.getCurrentPopulation(ownerOf));
+            h.assertTrue(priest.distanceTo(foe) <= com.solegendary.reignofnether.unit.units.ancient.PriestUnit.CONVERT_RANGE + 0.5F, "cast from too far: " + priest.distanceTo(foe));
+            h.assertTrue(priest.getMana() < 60 && convert.getCooldown(priest) > 0 && !priest.canConvert(), "mana " + priest.getMana() + ", cooldown " + convert.getCooldown(priest));
+            var tag = new net.minecraft.nbt.CompoundTag();
+            h.assertTrue(priest.save(tag), "not saved");
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-priest] converted at tick {}, mana {} and cooldown {} saved", at[0], tag.getInt("roceMana"), tag.getFloat("roceConvertCooldown"));
+            h.assertTrue(tag.getInt("roceMana") == priest.getMana() && tag.getFloat("roceConvertCooldown") > 0, "mana or cooldown not saved");
+            // the cooldown off and mana back: a cast broken by a new order costs nothing
+            convert.setCooldown(0, priest);
+            priest.setMana(100);
+            convert.use(lv, priest, second);
+        });
+        h.runAfterDelay(345, () -> {
+            h.assertTrue(priest.isConverting(), "second cast did not start; distance " + priest.distanceTo(second));
+        });
+        h.runAfterDelay(350, () -> com.solegendary.reignofnether.unit.interfaces.Unit.fullResetBehaviours(priest));
+        h.runAfterDelay(420, () -> {
+            h.assertTrue(((com.solegendary.reignofnether.unit.interfaces.Unit) second).getOwnerName().equals("pr_b") && priest.getMana() == 100 && convert.getCooldown(priest) <= 0,
+                    "a broken cast counted: mana " + priest.getMana());
+            convert.use(lv, priest, second);
+        });
+        h.runAfterDelay(445, () -> second.discard());   // the target goes mid-cast
+        h.runAfterDelay(500, () -> {
+            h.assertTrue(priest.getMana() == 100 && !priest.hasConvertOrder(), "lost mana on a vanished target: " + priest.getMana());
+            victim[0] = dummy(h, 14, 14, "pr_b");
+            priest.getTargetGoal().setTarget(victim[0]);
+        });
+        h.runAfterDelay(650, () -> {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-priest] orb took {}", 600 - victim[0].getHealth());
+            h.assertTrue(600 - victim[0].getHealth() > 10, "the orb did little: " + (600 - victim[0].getHealth()));
+            var tag = new net.minecraft.nbt.CompoundTag();
+            priest.setMana(33);
+            convert.setCooldown(500, priest);
+            h.assertTrue(priest.save(tag), "not saved");
+            priest.discard();
+            reloaded[0] = (com.solegendary.reignofnether.unit.units.ancient.PriestUnit) net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+            lv.addFreshEntity(reloaded[0]);
+        });
+        h.runAfterDelay(680, () -> {
+            var loaded = reloaded[0];
+            var again = loaded.getAbilities().get().get(0);
+            h.assertTrue(loaded.getMana() >= 33 && loaded.getMana() <= 35 && again.getCooldown(loaded) > 400, "lost in the save: " + loaded.getMana() + ", " + again.getCooldown(loaded));
+            loaded.discard();
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_priest") public static void clearAfterAncPriest(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The twelve Ancient upgrades: the Soul Forge researches them one after another, and each does what its card says. */
+    @GameTest(template = "empty", batch = "roce_anc_upgrades", timeoutTicks = 600)
+    public static void ancientUpgradesWork(GameTestHelper h) {
+        flatArea(h, 60, 50);
+        var lv = h.getLevel();
+        String me = "anc_up";
+        var P = com.solegendary.reignofnether.building.production.ProductionItems.class;
+        com.solegendary.reignofnether.research.ResearchServerEvents.removeAllResearchFor(me);
+        var res = new com.solegendary.reignofnether.resources.Resources(me, 20000, 20000, 20000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var forge = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SOUL_FORGE, h.absolutePos(new BlockPos(4, 0, 30)), me);
+        standing(lv, forge);
+        var fort = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, h.absolutePos(new BlockPos(30, 0, 30)), me);
+        standing(lv, fort);
+        var footman = (net.minecraft.world.entity.LivingEntity) anc(h, EntityRegistrar.DARK_FOOTMAN_UNIT.get(), 4, 4, me);
+        var archer = (com.solegendary.reignofnether.unit.units.ancient.ShieldArcherUnit) anc(h, EntityRegistrar.SHIELD_ARCHER_UNIT.get(), 8, 4, me);
+        var rider = (net.minecraft.world.entity.LivingEntity) anc(h, EntityRegistrar.CATAPHRACT_UNIT.get(), 12, 4, me);
+        var siege = (com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit) anc(h, EntityRegistrar.DEMOLISHER_UNIT.get(), 16, 4, me);
+        var peasant = (com.solegendary.reignofnether.unit.units.ancient.PeasantUnit) anc(h, EntityRegistrar.PEASANT_UNIT.get(), 20, 4, me);
+        var pasture = com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE;
+        var attr = com.solegendary.reignofnether.registrars.AttributeRegistrar.ATTACK_DAMAGE.get();
+        float[] before = new float[8];
+        net.minecraft.world.entity.LivingEntity[] marks = new net.minecraft.world.entity.LivingEntity[2];
+        boolean[] fire = {false, false};
+        h.onEachTick(() -> {
+            if (marks[0] != null) { fire[0] |= marks[0].isOnFire(); fire[1] |= marks[1].isOnFire(); }
+        });
+        h.runAfterDelay(30, () -> {
+            before[0] = footman.getArmorValue();
+            before[1] = (float) archer.getAttributeValue(attr);
+            before[2] = rider.getArmorValue();
+            before[3] = siege.getAttackRange();
+            before[4] = fort.getMaxHealth();
+            before[5] = fort.getHealth();
+            before[6] = com.solegendary.reignofnether.roce.RoceTech.buildingCost(pasture, me, false).wood;
+            before[7] = com.solegendary.reignofnether.roce.RoceTech.gatherMultiplier(peasant, com.solegendary.reignofnether.resources.ResourceName.WOOD);
+            // the first one is really researched in the Soul Forge
+            h.assertTrue(forge.startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_1), "the Soul Forge refused");
+            for (var queued : forge.productionQueue) queued.ticksLeft = 1;
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(com.solegendary.reignofnether.research.ResearchServerEvents.playerHasResearch(me, com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_1), "research never finished");
+            for (var field : P.getFields())
+                if (field.getName().startsWith("RESEARCH_ANCIENT_"))
+                    try {
+                        var item = (com.solegendary.reignofnether.building.production.ProductionItem) field.get(null);
+                        if (!com.solegendary.reignofnether.research.ResearchServerEvents.playerHasResearch(me, item))
+                            com.solegendary.reignofnether.research.ResearchServerEvents.addResearch(me, item);
+                    } catch (IllegalAccessException e) { throw new IllegalStateException(e); }
+        });
+        h.runAfterDelay(120, () -> {
+            var got = new java.util.ArrayList<String>();
+            java.util.function.BiConsumer<String, float[]> want = (name, v) -> { if (Math.abs(v[0] - v[1]) > 0.01F) got.add(name + " " + v[0] + " not " + v[1]); };
+            want.accept("melee armor", new float[]{footman.getArmorValue(), before[0] + 2});
+            want.accept("arrows", new float[]{(float) archer.getAttributeValue(attr), before[1] + 2});
+            want.accept("barding", new float[]{rider.getArmorValue(), before[2] + 2 + 2});          // melee I, II and barding
+            want.accept("siege range", new float[]{siege.getAttackRange(), before[3] + 3});
+            want.accept("masonry max", new float[]{fort.getMaxHealth(), Math.round(before[4] * 1.2F)});
+            want.accept("pasture price", new float[]{com.solegendary.reignofnether.roce.RoceTech.buildingCost(pasture, me, false).wood, Math.round(before[6] * 0.9F)});
+            want.accept("axes", new float[]{com.solegendary.reignofnether.roce.RoceTech.gatherMultiplier(peasant, com.solegendary.reignofnether.resources.ResourceName.WOOD), before[7] * 1.15F});
+            var kipchack = com.solegendary.reignofnether.building.production.ProductionItems.KIPCHACK;
+            var price = kipchack.getCost(false, me);
+            want.accept("kipchack price", new float[]{price.food, Math.round(kipchack.defaultCost.food * 0.8F)});
+            peasant.getGatherResourceGoal().setTargetResourceName(com.solegendary.reignofnether.resources.ResourceName.WOOD);
+            int plain = peasant.getMaxResources();
+            peasant.getGatherResourceGoal().setTargetResourceName(com.solegendary.reignofnether.resources.ResourceName.ORE);
+            want.accept("ore satchels", new float[]{peasant.getMaxResources(), plain * 3 / 2});
+            if (Math.abs(fort.getHealth() - before[5] * 1.2F) > 3) got.add("fort health " + fort.getHealth() + " from " + before[5]);
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-up] fort {}->{} hp, {} wrong", before[4], fort.getMaxHealth(), got);
+            h.assertTrue(got.isEmpty(), "upgrades off: " + got);
+            // Chemistry: an arrow sets an enemy on fire, a spear does not
+            var burning = marks[0] = dummy(h, 14, 14, "anc_foe");
+            var cut = marks[1] = dummy(h, 30, 14, "anc_foe");
+            var doctorOf = (net.minecraft.world.entity.LivingEntity) footman;
+            ((net.minecraft.world.entity.Entity) siege).discard();   // its stones would burn the swordsman's dummy
+            rider.discard();
+            footman.teleportTo(cut.getX() - 1.5, cut.getY(), cut.getZ());
+            archer.getTargetGoal().setTarget(burning);
+            ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) doctorOf).setUnitAttackTargetForced(cut);
+        });
+        h.runAfterDelay(320, () -> {
+            h.assertTrue(600 - marks[0].getHealth() > 0 && fire[0], "no fire from the arrows");
+            h.assertTrue(600 - marks[1].getHealth() > 0 && !fire[1], "the sword burned: hit " + (600 - marks[1].getHealth()) + ", fire " + fire[1]);
+            com.solegendary.reignofnether.research.ResearchServerEvents.removeAllResearchFor(me);
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+            forget(forge, fort);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_upgrades") public static void clearAfterAncUpgrades(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Signal Tribune: soldiers of its owner train 15% faster (460 ticks take 400); Peasants, research, another player and an
+     *  unfinished Tribune get nothing, and two Tribunes are no faster than one. */
+    @GameTest(template = "empty", batch = "roce_anc_tribune", timeoutTicks = 100)
+    public static void signalTribuneSpeedsTraining(GameTestHelper h) {
+        flatArea(h, 70, 40);
+        var lv = h.getLevel();
+        var barracks = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SILENT_BARRACKS, h.absolutePos(new BlockPos(4, 0, 4)), "tri_a");
+        var other = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SILENT_BARRACKS, h.absolutePos(new BlockPos(24, 0, 4)), "tri_b");
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_DWELLING, h.absolutePos(new BlockPos(64, 0, 4)), "tri_a");   // population room
+        var soldier = com.solegendary.reignofnether.building.production.ProductionItems.DARK_FOOTMAN;
+        var peasant = com.solegendary.reignofnether.building.production.ProductionItems.PEASANT;
+        var research = com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ANCIENT_CHEMISTRY;
+        java.util.function.BiFunction<com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement, com.solegendary.reignofnether.building.production.ProductionItem, Float> speed =
+                com.solegendary.reignofnether.roce.RoceBuildingPerks::tribuneSpeed;
+        h.assertTrue(speed.apply(barracks, soldier) == 1f, "faster with no Tribune");
+        var one = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SIGNAL_TRIBUNE, h.absolutePos(new BlockPos(44, 0, 4)), "tri_a");
+        standing(lv, one);
+        one.isBuilt = false;
+        h.assertTrue(speed.apply(barracks, soldier) == 1f, "an unfinished Tribune counts");
+        one.isBuilt = true;
+        var two = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SIGNAL_TRIBUNE, h.absolutePos(new BlockPos(44, 0, 24)), "tri_a");
+        h.assertTrue(speed.apply(barracks, soldier) == 1.15f && speed.apply(barracks, peasant) == 1f && speed.apply(barracks, research) == 1f && speed.apply(other, soldier) == 1f,
+                "soldier " + speed.apply(barracks, soldier) + ", peasant " + speed.apply(barracks, peasant) + ", research " + speed.apply(barracks, research) + ", other " + speed.apply(other, soldier));
+        var active = new com.solegendary.reignofnether.building.production.ActiveProduction(soldier, false, "tri_a");
+        active.ticksLeft = 460;
+        var res = new com.solegendary.reignofnether.resources.Resources("tri_a", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        int ticks = 0;
+        while (active.ticksLeft > 0.01F && ticks < 1000) { soldier.tick(barracks, active); active.completed = true; ticks++; }
+        com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-tribune] 460 ticks of work done in {}", ticks);
+        h.assertTrue(ticks == 400 || ticks == 401, "460 ticks of work took " + ticks);
+        forget(barracks, other, one, two, home);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+        h.succeed();
+    }
+    @AfterBatch(batch = "roce_anc_tribune") public static void clearAfterAncTribune(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** A Shield Archer on the Ancient Watchtower stays on the deck and its bolts clear the tower's own rail and roof on all four sides. */
     @GameTest(template = "empty", batch = "roce_anc_tower", timeoutTicks = 200)
