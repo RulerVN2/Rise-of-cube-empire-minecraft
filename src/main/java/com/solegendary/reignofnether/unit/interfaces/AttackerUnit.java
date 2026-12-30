@@ -157,6 +157,11 @@ public interface AttackerUnit {
     public Goal getAttackGoal(); // not necessarily the same goal, eg. could be melee or ranged
     public Goal getAttackBuildingGoal();
 
+    /** ROCE (ships): the building attacked by a unit that keeps it itself, without one of the walking building goals */
+    default BuildingPlacement ownBuildingTarget() { return null; }
+    /** ROCE (ships): whether the player ordered that attack */
+    default boolean ownBuildingForced() { return false; }
+
     public EnemySearchBehaviour getEnemySearchBehaviour(); // not necessarily the same goal, eg. could be melee or ranged
     public void setEnemySearchBehaviour(EnemySearchBehaviour behaviour);
 
@@ -244,7 +249,7 @@ public interface AttackerUnit {
     void setAttackMoveTarget(@Nullable BlockPos bp);
 
     static boolean isAttackingBuilding(AttackerUnit attackerUnit) {
-        boolean isAttackingBuilding = false;
+        boolean isAttackingBuilding = attackerUnit.ownBuildingTarget() != null;
         Goal attackBuildingGoal = attackerUnit.getAttackBuildingGoal();
         if (attackBuildingGoal instanceof RangedAttackBuildingGoal<?> rabg)
             isAttackingBuilding = rabg.getBuildingTarget() != null;
@@ -310,7 +315,7 @@ public interface AttackerUnit {
             Goal attackBuildingGoal = attackerUnit.getAttackBuildingGoal();
             boolean forced2 = attackBuildingGoal instanceof RangedAttackBuildingGoal<?> rabg && rabg.forced;
             boolean forced3 = attackBuildingGoal instanceof MeleeAttackBuildingGoal mabg && mabg.forced;
-            boolean forced = forced1 || forced2 || forced3;
+            boolean forced = forced1 || forced2 || forced3 || attackerUnit.ownBuildingForced();
 
             // retaliate against a mob that damaged us UNLESS already on another command
             if (unitMob.getLastDamageSource() != null &&
@@ -368,7 +373,7 @@ public interface AttackerUnit {
 
         if (!unitMob.level().isClientSide && unitMob.tickCount % 40 == 0) {
             if (attackerUnit.getAttackMoveTarget() != null && attackerUnit.getEnemySearchBehaviour() == EnemySearchBehaviour.NONE) {
-                boolean hasNoTargets = ((Unit) attackerUnit).getTargetGoal().getTarget() == null;
+                boolean hasNoTargets = ((Unit) attackerUnit).getTargetGoal().getTarget() == null && attackerUnit.ownBuildingTarget() == null;
                 if (attackerUnit.getAttackBuildingGoal() instanceof MeleeAttackBuildingGoal mabg && mabg.getBuildingTarget() != null)
                     hasNoTargets = false;
                 else if (attackerUnit.getAttackBuildingGoal() instanceof RangedAttackBuildingGoal<?> rabg && rabg.getBuildingTarget() != null)

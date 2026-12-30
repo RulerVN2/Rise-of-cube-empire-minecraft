@@ -4133,6 +4133,151 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_ship_anc_fire") public static void clearAfterShipAncFire(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+    /** an enemy (or own) Ancient Dwelling on the shore of a lake, its blocks really standing */
+    private static com.solegendary.reignofnether.building.BuildingPlacement shoreHouse(GameTestHelper h, String owner) {
+        var lv = h.getLevel();
+        fill(h, 20, 40, 1, 16, 2, 30, Blocks.AIR);
+        fill(h, 20, 40, 0, 0, 2, 30, Blocks.STONE);
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_DWELLING, h.absolutePos(new BlockPos(21, 0, 12)), owner);
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        return bp;
+    }
+
+    private static void shipLake(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        fill(h, 0, 41, -4, -4, 0, 32, Blocks.STONE);
+        fill(h, 0, 41, -3, 0, 0, 32, Blocks.STONE);
+        fill(h, 1, 19, -3, 0, 1, 31, Blocks.WATER);
+    }
+
+    private static ShipPrototype shipAt(GameTestHelper h, ShipPrototype.Hull hull) {
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(com.solegendary.reignofnether.roce.ShipPrototypeCommand.type(hull), h.getLevel(), h.absolutePos(new BlockPos(8, 1, 16)), "cap_a");
+        h.assertTrue(ship != null, "no ship " + hull);
+        ship.setYRot(-90);
+        return ship;
+    }
+
+    /** every armed fleet ship hurts a building ashore that it is ordered against; the Lava Ghast (ships only) and the transports do not */
+    @GameTest(template = "empty", batch = "roce_ship_siege", timeoutTicks = 9000)
+    public static void shipsAttackBuildings(GameTestHelper h) {
+        shipLake(h);
+        var hulls = ShipPrototype.Hull.values();
+        int[] i = {0}, t = {0}, hp0 = {0};
+        ShipPrototype[] ship = {null};
+        com.solegendary.reignofnether.building.BuildingPlacement[] house = {null};
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        h.onEachTick(() -> {
+            if (i[0] >= hulls.length) return;
+            if (ship[0] == null) {
+                house[0] = shoreHouse(h, "cap_b");
+                ship[0] = shipAt(h, hulls[i[0]]);
+                t[0] = 0;
+                return;
+            }
+            t[0]++;
+            if (t[0] == 5) {
+                hp0[0] = house[0].getHealth();
+                ship[0].setAttackBuildingTarget(house[0].originPos, true);
+            }
+            if (t[0] < 400) return;
+            var hull = hulls[i[0]];
+            int lost = hp0[0] - house[0].getHealth();
+            boolean should = hull.siege() > 0;
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-siege] {}: {} attacks, building {} lost {}", hull, ship[0].shotsFired, hp0[0], lost);
+            if (should != ship[0].canAttackBuildings()) wrong.add(hull + " canAttackBuildings " + ship[0].canAttackBuildings());
+            if (should && lost <= 0) wrong.add(hull + " did no damage, " + ship[0].shotsFired + " attacks, ship at " + ship[0].position());
+            if (!should && lost != 0 && hull.weapon != ShipPrototype.Weapon.NONE) wrong.add(hull + " hurt a building by " + lost);
+            ship[0].discard();
+            ship[0] = null;
+            forget(house[0]);
+            if (++i[0] == hulls.length) {
+                h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+                fill(h, 1, 40, 1, 16, 1, 31, Blocks.AIR);
+                fill(h, 1, 19, -3, 0, 1, 31, Blocks.DIRT);
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_ship_siege") public static void clearAfterShipSiege(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** own buildings are left alone, an idle ship fires on an enemy one in range, an order holds against a unit, a move order ends it,
+     *  and a building that goes away or is sunk to rubble under fire leaves nothing behind */
+    @GameTest(template = "empty", batch = "roce_ship_siege_orders", timeoutTicks = 4000)
+    public static void shipBuildingOrders(GameTestHelper h) {
+        shipLake(h);
+        var lv = h.getLevel();
+        int[] t = {0}, hp0 = {0}, step = {0};
+        ShipPrototype[] ship = {null};
+        MilitiaUnit[] militia = {null};
+        com.solegendary.reignofnether.building.BuildingPlacement[] house = {null};
+        h.onEachTick(() -> {
+            t[0]++;
+            switch (step[0]) {
+                case 0 -> { house[0] = shoreHouse(h, "cap_a"); ship[0] = shipAt(h, ShipPrototype.Hull.STEAM_CANNON); step[0] = 1; t[0] = 0; }
+                case 1 -> {   // own building
+                    if (t[0] == 5) hp0[0] = house[0].getHealth();
+                    if (t[0] == 200) {
+                        h.assertTrue(ship[0].ownBuildingTarget() == null && house[0].getHealth() == hp0[0], "a ship fired on its owner's building");
+                        forget(house[0]); house[0] = shoreHouse(h, "cap_b"); step[0] = 2; t[0] = 0;
+                    }
+                }
+                case 2 -> {   // no order: it opens fire on its own
+                    if (t[0] == 1) hp0[0] = house[0].getHealth();
+                    if (t[0] == 300) {
+                        h.assertTrue(house[0].getHealth() < hp0[0], "an idle ship did not fire on the enemy building");
+                        forget(house[0]); house[0] = shoreHouse(h, "cap_b");
+                        ship[0].setAttackBuildingTarget(house[0].originPos, true);
+                        var at = h.absolutePos(new BlockPos(21, 1, 6));
+                        militia[0] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, at, "cap_b");
+                        militia[0].setNoAi(true);
+                        militia[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                        militia[0].setHealth(1000);
+                        step[0] = 3; t[0] = 0;
+                    }
+                }
+                case 3 -> {   // the order holds against a unit that comes by
+                    if (t[0] == 100) {
+                        h.assertTrue(ship[0].ownBuildingTarget() == house[0] && ship[0].getTarget() == null, "the order was dropped for a unit");
+                        militia[0].discard();
+                        com.solegendary.reignofnether.unit.interfaces.Unit.fullResetBehaviours(ship[0]);
+                        h.assertTrue(ship[0].ownBuildingTarget() == null, "stop did not end the building order");
+                        ship[0].setHoldPosition(true);
+                        ship[0].setAttackBuildingTarget(house[0].originPos, true);
+                        step[0] = 4; t[0] = 0;
+                    }
+                }
+                case 4 -> {   // the building is taken away with a shot on the way
+                    if (t[0] == 1) hp0[0] = ship[0].shotsFired;
+                    if (ship[0].shotsFired > hp0[0]) { forget(house[0]); step[0] = 5; t[0] = 0; }
+                }
+                case 5 -> {
+                    if (t[0] == 100) {
+                        h.assertTrue(ship[0].ownBuildingTarget() == null, "the ship kept a building that is gone");
+                        ship[0].discard();
+                        house[0] = shoreHouse(h, "cap_b"); ship[0] = shipAt(h, ShipPrototype.Hull.BONE_RAM);
+                        ship[0].setAttackBuildingTarget(house[0].originPos, true);
+                        step[0] = 6; t[0] = 0;
+                    }
+                }
+                case 6 -> {   // rammed until it falls
+                    if (!com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().contains(house[0])) { step[0] = 7; t[0] = 0; }
+                }
+                case 7 -> {
+                    if (t[0] == 60) {
+                        h.assertTrue(ship[0].isAlive() && ship[0].ownBuildingTarget() == null, "the ship kept a fallen building");
+                        ship[0].discard();
+                        fill(h, 1, 40, 1, 16, 1, 31, Blocks.AIR);
+                        fill(h, 1, 19, -3, 0, 1, 31, Blocks.DIRT);
+                        h.succeed();
+                    }
+                }
+                default -> { }
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_ship_siege_orders") public static void clearAfterShipSiegeOrders(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     private static void shipyardPlayed(GameTestHelper h, String owner, com.solegendary.reignofnether.building.Building capitol,
             com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding yardType,
             net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> worker,

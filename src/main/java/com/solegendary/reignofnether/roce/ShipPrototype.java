@@ -2,6 +2,9 @@ package com.solegendary.reignofnether.roce;
 
 import com.solegendary.reignofnether.ability.Abilities;
 import com.solegendary.reignofnether.ability.Ability;
+import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.entities.RoceShell;
 import com.solegendary.reignofnether.registrars.AttributeRegistrar;
 import com.solegendary.reignofnether.resources.ResourceCost;
@@ -46,7 +49,7 @@ import java.util.PriorityQueue;
 /** PROTOTYPE Villager and Illager fleets (docs/IDEA_NAVAL.md, phase 1): RTS units that can be selected,
  *  sent across water and told what to shoot. Not buildable (spawn with /roce-ship).
  *  The four transports carry land units: order units to follow one to board, order the transport onto dry land to put them ashore. Written from the behaviour notes, no code from the Nations mod. */
-public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
+public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, com.solegendary.reignofnether.unit.interfaces.RoceSiegeUnit {
 
     public static final float SPEED = 0.20f, TURN = 3f;
     /** every ship (model, hit box, muzzle, deck, shots) is this much larger than the artist's model, so that the crew fits the hull */
@@ -86,6 +89,18 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         public final float muzzleAhead, muzzleUp, range;
         public final Weapon weapon;
         public final String model, clips;
+        /** health a building loses to one hit: a shell, a ram, one bite of fire, one bolt or arrow; for the Dromon, the whole volley of stones.
+         *  The Lava Ghast only hunts ships. The numbers are placeholders. */
+        public float siege() {
+            return switch (this) {
+                case PIERCER -> 8; case STEAM_CANNON -> 18; case ANCHOR_CARRACK -> 18;
+                case FLAME_WARCOG, FIRE_GALLEY -> 2; case CATAPULT_GALLEON -> 24; case RAVEN_LONGBOAT -> 3;
+                case MONSTER_CANOE -> 1; case ZOMBIE_SIEGE_SHIP -> 20; case BONE_RAM -> 30;
+                case OBSIDIAN_WARSHIP -> 20; case BASTION_FORK -> 12;
+                case TRIREME -> 10; case DROMON -> 30;
+                default -> 0;
+            };
+        }
         /** Nether hulls sail lava as well as water */
         public boolean sailsLava() { return model.startsWith("nether_"); }
         /** the artists' speed ratios to their transport (Horde proposal); the others sail alike */
@@ -302,6 +317,108 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public boolean canBreatheUnderwater() { return true; }
     @Override public boolean isPushable() { return false; }
 
+    // ---- buildings ----
+    // RoN's building goals walk on the ground, so a ship keeps the building it was sent against here
+    private BuildingPlacement buildingTarget;
+    private boolean buildingForced;
+    private BlockPos aimBlock;
+
+    @Override public BuildingPlacement ownBuildingTarget() { return buildingTarget; }
+    @Override public boolean ownBuildingForced() { return buildingForced && buildingTarget != null; }
+
+    /** read by the explosion of a shell, which takes away twice what is named here (BuildingServerEvents.onExplosion) */
+    @Override public float getBuildingDamage() { return hull().siege() / 2; }
+
+    public void dropBuilding(BuildingPlacement building) {
+        if (building == buildingTarget) { buildingTarget = null; buildingForced = false; aimBlock = null; }
+    }
+
+    @Override public void setAttackBuildingTarget(BlockPos pos, boolean forced) {
+        if (!canAttackBuildings()) { AttackerUnit.super.setAttackBuildingTarget(pos, forced); return; }
+        BuildingPlacement building = BuildingUtils.findBuilding(level().isClientSide(), pos);
+        if (building == null) return;
+        if (!building.isAttackable()) {
+            if (!level().isClientSide())
+                com.solegendary.reignofnether.hud.HudClientboundPacket.showTempMessageI18n(getOwnerName(), "hud.actionbuttons.reignofnether.cannot_attack");
+            return;
+        }
+        if (level().isClientSide()) {
+            MiscUtil.addUnitCheckpoint(this, new BlockPos(building.centrePos.getX(), building.originPos.getY() + 1, building.centrePos.getZ()), false);
+            return;
+        }
+        if (building != buildingTarget) { aimBlock = null; chaseCooldown = 0; }
+        buildingForced = forced || (building == buildingTarget && buildingForced);
+        buildingTarget = building;
+        if (forced) targetGoal.setTarget(null);
+    }
+
+    /** a building the player ordered this ship against is not dropped for a unit that comes by */
+    @Override public void setUnitAttackTarget(@Nullable LivingEntity target) {
+        if (target != null) {
+            if (ownBuildingForced()) return;
+            buildingTarget = null;
+        }
+        AttackerUnit.super.setUnitAttackTarget(target);
+    }
+
+    /** on its own a ship only picks a building it can already reach with its weapon: it does not sail off after one inland */
+    @Override public void attackClosestEnemy(net.minecraft.server.level.ServerLevel level, LivingEntity closest, float lockRange) {
+        if (ownBuildingForced()) return;
+        if (closest != null) { AttackerUnit.super.attackClosestEnemy(level, closest, lockRange); return; }
+        if (!canAttackBuildings() || getOwnerName().isEmpty() && !level.getGameRules().getRule(com.solegendary.reignofnether.registrars.GameRuleRegistrar.NEUTRAL_AGGRO).get()) return;
+        BuildingPlacement building = MiscUtil.findClosestAttackableBuilding(this, Math.min(lockRange, hull().range));
+        if (building == null) return;
+        BlockPos block = nearestBlock(building);
+        if (block != null && Math.sqrt(distanceToSqr(Vec3.atCenterOf(block))) <= hull().range) setAttackBuildingTarget(building.originPos, false);
+    }
+
+    /** the standing block of a building closest to the ship, above its bottom layer if there is one */
+    private BlockPos nearestBlock(BuildingPlacement building) {
+        BlockPos best = null, floor = null;
+        double bestDistance = Double.MAX_VALUE, floorDistance = Double.MAX_VALUE;
+        for (var block : building.getBlocks()) {
+            BlockPos p = block.getBlockPos();
+            if (block.getBlockState().isAir() || !block.isPlaced(level())) continue;
+            double d = distanceToSqr(Vec3.atCenterOf(p));
+            if (p.getY() > building.originPos.getY()) { if (d < bestDistance) { bestDistance = d; best = p; } }
+            else if (d < floorDistance) { floorDistance = d; floor = p; }
+        }
+        return best != null ? best : floor;
+    }
+
+    /** what the next shot is aimed at: a unit, or else a block of a building */
+    private record Aim(double x, double mid, double z, double low, LivingEntity unit, BuildingPlacement building) {
+        static Aim at(LivingEntity e) { return new Aim(e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), e.getY() + 0.5, e, null); }
+        static Aim at(BlockPos p, BuildingPlacement b) { return new Aim(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, p.getY() + 0.5, null, b); }
+    }
+
+    private Aim buildingAim() {
+        if (buildingTarget == null) return null;
+        if (!BuildingServerEvents.getBuildings().contains(buildingTarget) || !buildingTarget.isAttackable()) { dropBuilding(buildingTarget); return null; }
+        if (aimBlock == null || tickCount % 10 == 0 || level().getBlockState(aimBlock).isAir()) aimBlock = nearestBlock(buildingTarget);
+        if (aimBlock == null) { dropBuilding(buildingTarget); return null; }
+        return Aim.at(aimBlock, buildingTarget);
+    }
+
+    private double reachOf(Aim aim) {
+        return aim.unit != null ? distanceTo(aim.unit) : Math.sqrt(distanceToSqr(aim.x, aim.mid, aim.z));
+    }
+
+    private void damageBuilding(BuildingPlacement building, float health) {
+        if (health <= 0 || building == null || !building.isAttackable()) return;
+        building.lastAttacker = this;
+        building.damage(health);      // a building's health falls by what damage() is given
+    }
+
+    /** a bolt, arrow or stone of this ship has struck a block: a building it was sent against, or any enemy building in the way, is hurt */
+    public void shotStruck(BlockPos pos, float health) {
+        BuildingPlacement building = BuildingUtils.findBuilding(false, pos);
+        if (building == null) return;
+        if (building != buildingTarget && (building.ownerName.isEmpty()
+                || com.solegendary.reignofnether.alliance.AlliancesServerEvents.isAlliedOrOwned(getOwnerName(), building.ownerName))) return;
+        damageBuilding(building, health);
+    }
+
     public boolean isSailing() { return !path.isEmpty(); }
     public void stopSailing() { path.clear(); unloadAt = null; ramp = -1; }
 
@@ -336,7 +453,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
 
     /** within half a hull of any building's footprint */
     private boolean byBuilding(BlockPos w) {
-        for (var building : com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings()) {
+        for (var building : BuildingServerEvents.getBuildings()) {
             BlockPos min = building.minCorner, max = building.maxCorner;
             if (w.getX() >= min.getX() - 3 && w.getX() <= max.getX() + 3 && w.getZ() >= min.getZ() - 3 && w.getZ() <= max.getZ() + 3)
                 return true;
@@ -346,7 +463,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
 
     /** Sails to the clicked block, or (dry land, a shore) to the reachable water closest to it.
      *  false if this ship's water comes no closer than SHORE_REACH blocks to it. */
-    public boolean sailTo(BlockPos dest) {
+    public boolean sailTo(BlockPos dest) { return sailTo(dest, SHORE_REACH); }
+
+    /** as above, giving up only if the water comes no closer than {@code reach} blocks */
+    private boolean sailTo(BlockPos dest, double reach) {
         path.clear();
         closest = Double.MAX_VALUE;
         stuck = 0;
@@ -375,7 +495,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 }
             }
         }
-        if (best.distSqr(goal) > SHORE_REACH * SHORE_REACH) return false;
+        if (best.distSqr(goal) > reach * reach) return false;
         List<BlockPos> full = new ArrayList<>();
         for (BlockPos c = best; c != null && !c.equals(start); c = from.get(c)) full.add(0, c);
         // straighten: keep only the corners that cannot be skipped
@@ -432,19 +552,22 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         LivingEntity gunTarget = armed() ? getTargetGoal().getTarget() : null;
         if (gunTarget != null && !gunTarget.isAlive()) gunTarget = null;
         if (hull().weapon == Weapon.MAGMA && !(gunTarget instanceof ShipPrototype)) gunTarget = null;   // the Lava Ghast only hunts ships
+        if (ownBuildingForced()) gunTarget = null;
+        Aim aim = gunTarget != null ? Aim.at(gunTarget) : buildingAim();
         // a target out of range is chased (not while holding position, and a move order comes first)
-        if (gunTarget != null && moveGoal.getMoveTarget() == null && windUp < 0) {
+        if (aim != null && moveGoal.getMoveTarget() == null && windUp < 0) {
             // the anchor, the ram and the hooks are drawn at a fixed length: their ships stop dead at that distance instead of coasting into the target
             boolean reaching = hull().weapon == Weapon.ANCHOR || hull().weapon == Weapon.RAM || hull().weapon == Weapon.GRAPPLE;
             float stop = hull().weapon == Weapon.GRAPPLE ? hull().range - 0.4f : reaching ? Math.min(hull().range - 0.7f, 6.8f)
                     : Math.max(hull().range - 2, hull().range * 0.85f);
-            if (distanceTo(gunTarget) <= stop) {
+            if (reachOf(aim) <= stop) {
                 path.clear();
                 if (reaching) throttle = 0;
             }
             else if (!getHoldPosition() && chaseCooldown-- <= 0) {
                 chaseCooldown = 40;
-                sailTo(gunTarget.blockPosition());
+                if (aim.unit != null) sailTo(aim.unit.blockPosition());
+                else if (!sailTo(BlockPos.containing(aim.x, aim.mid, aim.z), Math.max(SHORE_REACH, hull().range)) && !buildingForced) dropBuilding(aim.building);
             }
         }
         float wanted = getYRot(), power = 0;
@@ -477,8 +600,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
                 putAshore(unloadAt);
                 unloadAt = null;
             }
-        } else if (gunTarget != null) {
-            wanted = yawTo(gunTarget.getX() - getX(), gunTarget.getZ() - getZ());     // both warships shoot over the bow
+        } else if (aim != null) {
+            wanted = yawTo(aim.x - getX(), aim.z - getZ());     // both warships shoot over the bow
         }
         setYRot(Mth.approachDegrees(getYRot(), wanted, TURN));
         setYBodyRot(getYRot());
@@ -490,10 +613,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         setDeltaMovement(-Mth.sin(rad) * SPEED * hull().speed() * throttle, floatY - getY(), Mth.cos(rad) * SPEED * hull().speed() * throttle);
         move(MoverType.SELF, getDeltaMovement());
         keepApart();
-        if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, gunTarget);
+        if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, aim);
         else { windUp = -1; flameLeft = 0; arrowsLeft = 0; gripLeft = 0; }
         if (flameLeft > 0 && flameLeft-- % PULSE == 0) burn();
-        if (arrowsLeft > 0 && --arrowWait <= 0) looseArrow(gunTarget);
+        if (arrowsLeft > 0 && --arrowWait <= 0) looseArrow(aim);
         if (gripLeft > 0) pull();
     }
 
@@ -555,7 +678,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     }
 
     /** one arrow of the volley, at the target if it is still there */
-    private void looseArrow(LivingEntity target) {
+    private void looseArrow(Aim target) {
         int i = ARROWS - arrowsLeft;
         arrowsLeft--;
         arrowWait = ARROW_GAP;
@@ -564,7 +687,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         double side = (i - 1) * 5.0 / 16 * SIZE, ahead = hull().muzzleAhead * SIZE;
         double up = WATERLINE + (hull().muzzleUp + (i == 1 ? 10 / 16f : 0)) * SIZE;
         Vec3 from = new Vec3(getX() - Mth.sin(rad) * ahead + Mth.cos(rad) * side, getY() + up, getZ() + Mth.cos(rad) * ahead + Mth.sin(rad) * side);
-        Vec3 to = target.position().add(0, target.getBbHeight() / 2, 0).subtract(from);
+        Vec3 to = new Vec3(target.x, target.mid, target.z).subtract(from);
         RoceShipBolt arrow = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
         arrow.setLook(RoceShipBolt.ARROW);
         arrow.launch(this, from, to.normalize(), hull().damage, hull().range);
@@ -601,8 +724,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     private static float yawTo(double x, double z) { return (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90; }
 
     /** Turns bow on, starts the attack clip, and lets the shot go when the clip does. */
-    private void shoot(float bearing, LivingEntity gunTarget) {
-        if (gunTarget == null || distanceTo(gunTarget) > hull().range) { windUp = -1; return; }
+    private void shoot(float bearing, Aim aim) {
+        if (aim == null || reachOf(aim) > hull().range) { windUp = -1; return; }
         float error = Math.abs(Mth.wrapDegrees(bearing - getYRot()));
         if (windUp < 0 && cooldown == 0 && error < 8) {
             windUp = hull().release;
@@ -610,7 +733,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
             lastAimError = error;
             level().broadcastEntityEvent(this, ATTACK_EVENT);
         }
-        if (windUp >= 0 && windUp-- == 0) fire(gunTarget);
+        if (windUp >= 0 && windUp-- == 0) fire(aim);
     }
 
     @Override
@@ -620,33 +743,37 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         else super.handleEntityEvent(id);
     }
 
-    private void fire(LivingEntity gunTarget) {
+    private void fire(Aim aim) {
         float rad = getYRot() * Mth.DEG_TO_RAD;
         Hull hull = hull();
         Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead * SIZE, getY() + WATERLINE + hull.muzzleUp * SIZE, getZ() + Mth.cos(rad) * hull.muzzleAhead * SIZE);
-        double dx = gunTarget.getX() - muzzle.x, dz = gunTarget.getZ() - muzzle.z, dy = gunTarget.getY() + gunTarget.getBbHeight() / 2 - muzzle.y;
+        double dx = aim.x - muzzle.x, dz = aim.z - muzzle.z, dy = aim.mid - muzzle.y;
         double flat = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
-        if ((hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART || hull.weapon == Weapon.BALLISTA) && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
+        if ((hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART || hull.weapon == Weapon.BALLISTA) && aim.unit != null && Math.abs(dy) < 1.5) dy = 0;      // a level shot, so the bolt stays at deck height for everyone behind the target
         if (hull.weapon == Weapon.FLAME) {
             flameLeft = FLAME_TICKS;
         } else if (hull.weapon == Weapon.VOLLEY) {
             arrowsLeft = ARROWS;
-            looseArrow(gunTarget);
+            looseArrow(aim);
         } else if (hull.weapon == Weapon.ANCHOR) {
             sweepAnchor();
+            damageBuilding(aim.building, hull.siege());
         } else if (hull.weapon == Weapon.RAM) {
-            gunTarget.hurt(damageSources().mobAttack(this), hull.damage);
+            if (aim.unit != null) aim.unit.hurt(damageSources().mobAttack(this), hull.damage);
+            else damageBuilding(aim.building, hull.siege());
         } else if (hull.weapon == Weapon.GRAPPLE) {
-            gunTarget.hurt(damageSources().mobAttack(this), hull.damage);
-            gripped = gunTarget;
-            gripLeft = PULL_TICKS;
+            if (aim.unit != null) {
+                aim.unit.hurt(damageSources().mobAttack(this), hull.damage);
+                gripped = aim.unit;
+                gripLeft = PULL_TICKS;
+            } else damageBuilding(aim.building, hull.siege());
         } else if (hull.weapon == Weapon.BALLISTA) {
             RoceShipBolt harpoon = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
             harpoon.setLook(RoceShipBolt.HARPOON);
             harpoon.launch(this, muzzle, new Vec3(dx, dy, dz).normalize(), hull.damage, hull.range);
             level().addFreshEntity(harpoon);
         } else if (hull.weapon == Weapon.PEBBLES) {
-            throwPebbles(muzzle, dx, dz, gunTarget.getY() + gunTarget.getBbHeight() / 2 - muzzle.y, flat);
+            throwPebbles(muzzle, dx, dz, aim.mid - muzzle.y, flat);
         } else if (hull.weapon == Weapon.BOLT || hull.weapon == Weapon.DART) {
             RoceShipBolt bolt = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
             bolt.setLook(hull.weapon == Weapon.DART ? RoceShipBolt.BONE : RoceShipBolt.BOLT);
@@ -657,7 +784,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
             shell.setPos(muzzle);
             shell.setShipShot(hull.shotLook());
             double speed = hull.weapon == Weapon.STONE ? 1.3 : 1.4;
-            double slope = RoceShell.launchSlope(flat, gunTarget.getY() + 0.5 - muzzle.y, speed, 0.04);
+            double slope = RoceShell.launchSlope(flat, aim.low - muzzle.y, speed, 0.04);
             shell.shoot(dx / flat, slope, dz / flat, (float) speed, 0.5f);
             level().addFreshEntity(shell);
         }
@@ -691,6 +818,12 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
             if (flat - size > range || along <= 0 || side > size + 0.45 * along || Math.abs(to.y) > 3) continue;
             victim.hurt(damageSources().mobAttack(this), hull().damage);
             victim.setSecondsOnFire(3);
+        }
+        Aim site = buildingAim();
+        if (site != null) {
+            double tx = site.x - getX(), tz = site.z - getZ();
+            double along = tx * ahead.x + tz * ahead.z, side = Math.abs(tx * ahead.z - tz * ahead.x);
+            if (along > 0 && reachOf(site) <= range && side <= 1 + 0.45 * along) damageBuilding(site.building, hull().siege());
         }
     }
 
@@ -774,7 +907,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     }
     public int getFogRevealDuration() { return 0; }
     public void setFogRevealDuration(int d) { }
-    @Override public void resetBehaviours() { path.clear(); unloadAt = null; ramp = -1; }
+    @Override public void resetBehaviours() { path.clear(); unloadAt = null; ramp = -1; buildingTarget = null; buildingForced = false; aimBlock = null; }
     @Override public LivingEntity getTarget() { return targetGoal == null ? null : targetGoal.getTarget(); }
 
     // ---- AttackerUnit ----
@@ -782,7 +915,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     @Override public boolean getAggressiveWhenIdle() { return armed(); }
     @Override public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     @Override public void setAttackMoveTarget(@Nullable BlockPos bp) { attackMoveTarget = bp; }
-    @Override public boolean canAttackBuildings() { return false; }
+    @Override public boolean canAttackBuildings() { return armed() && hull().weapon != Weapon.MAGMA; }
     @Override public Goal getAttackGoal() { return null; }
     @Override public Goal getAttackBuildingGoal() { return null; }
     @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return search; }

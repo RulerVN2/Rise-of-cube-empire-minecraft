@@ -5538,3 +5538,21 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Checked in the real game (dedicated server and client, sandbox): the four ship models and their shots; boarding, coming alongside, the bridge lowering and units landing; the Ancient unit and building menus; the Priest's model, portrait, Convert button and a conversion; the Soul Forge's buttons, one research done and the follow-up appearing; the Signal Tribune placed and built; the Peasant's build menu.
 - The sandbox switches every cheat on, so research buttons are hidden there (as in Reign of Nether); type `medievalman` in chat to see them.
 - Not checked: two human players, a long match, the other upgrades' buttons in the game, the Tribune's timer in the game (GameTest only), a restart with these new things.
+
+## ron-core: ships attack buildings
+
+Armed fleet ships can now attack buildings. Right-click an enemy building with a ship selected to order it; an idle ship (or one on attack-move) also opens fire on an enemy building that is already within its weapon range, but does not sail off after one on its own. An ordered building is not dropped for a unit that comes by. Transports are unarmed, and the Lava Ghast still only hunts ships.
+
+Building health lost per hit (first values, not balanced yet; a shell also reaches other buildings inside its blast):
+
+| Ship | Per hit | Ship | Per hit |
+|---|---|---|---|
+| Piercer | 8 | Zombie Siege Ship | 20 |
+| Steam Cannon | 18 | Bone Ram | 30 |
+| Anchor Carrack | 18 | Obsidian Warship | 20 |
+| Flame Warcog | 2 per bite of fire | Bastion Fork | 12 |
+| Catapult Galleon | 24 | Trireme | 10 |
+| Raven Longboat | 3 per arrow | Dromon | 30 per volley |
+| Monster Canoe | 1 | Fire Galley | 2 per bite of fire |
+
+Checked: GameTests `shipsAttackBuildings` (all 20 hulls) and `shipBuildingOrders` (own building left alone, idle fire, order holds against a unit, stop ends it, building removed mid-shot, building rammed until it falls); all 136 GameTests and the unit tests pass. In a real client and server: a Trireme fired on an enemy Ancient Dwelling on the shore by itself and by right-click order until it fell. Not checked in a real client: the other hulls, two human players, a save and reload in the middle of an attack.
