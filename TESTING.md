@@ -5602,3 +5602,14 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   reach. It now keeps what it has already read: on a 90x90 pool the order went from about 220 ms to about 12 ms.
 - `transportsCarryUnitsAcross` and the Ancient one now also check that nobody ashore is anchored.
 - Not checked: in the real client, two players, a very large sea.
+
+## ron-core: full pass (lag, crashes, models, portraits)
+
+- Illager Flame Warcog and Piglin Mortar had faces sharing a plane (flicker); moved apart with
+  `tools/separate_coplanar.py`, shapes and textures unchanged. The full-pass rule is now in `docs/QUALITY_BAR.md`.
+- Unit tests pass; `separate_coplanar.py --check` passes.
+- Real client and server: 212 units fighting, mean tick time up to about 39 ms, no exception and no "Can't keep up".
+  Six militia boarded a transport, were put ashore, walked 40 blocks away and were still there 55 s later.
+  Units and ship survived a server restart. 125 portraits drawn, none past its frame (the Headhunter's badge sits
+  on the corner by design). All units looked at in the world, no model or texture error in the client log.
+- Not checked: two players, buildings (schematics and building blocks), a very large sea, a slow computer's frame rate.

@@ -31,6 +31,13 @@ The owner's definition: "AI slop" is careless work that nobody tested, and art m
 
 Unit models with stretched or uneven textures found in the 2026-12-28 check have all been fixed. Skins, icons, flat weapons and buildings have not been checked against these rules yet.
 
+### The full pass before `main` (owner, 2026-12-30)
+Before anything is pushed to `main`, run all four once and say what was not checked.
+1. **Lag:** a large battle with every unit type on both sides in the real game; watch `forge tps` (a tick must stay under 50 ms) and the log for "Can't keep up". Time any new path search or per-tick loop.
+2. **Crashes:** `./gradlew test` and the GameTests, the real client and server with no exception in the log, and a save and reload. On a test server set `difficulty=normal` in `server.properties`: on Peaceful the game removes the monster units.
+3. **Models:** `python3 tools/separate_coplanar.py --check`, and every unit and ship looked at in the game.
+4. **Portraits:** every unit and ship drawn with the game's own portrait renderer; nothing may reach past the top or the sides of its frame.
+
 ## 1. Who is responsible for what
 - **Project owner (RulerVN2):** direction, design, balance, what goes into a release, answering bug reports.
 - **Nova Studio:** buildings, unit and weapon models, icons (see `CREDITS.md`). According to the artists, their models were refined with AI tools (2026-12-28).
