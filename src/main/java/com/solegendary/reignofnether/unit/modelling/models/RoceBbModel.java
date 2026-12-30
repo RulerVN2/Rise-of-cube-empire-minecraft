@@ -25,7 +25,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -205,6 +205,16 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
 
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (kind == Kind.CLIPS) {                // Steam Chariot, Piglin Mortar, Nether Golem: the attack runs from the unit's synced tick counter
+            var unit = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) e;
+            String blow = unit.isActMelee() ? "melee" : clips.containsKey("throw") ? "throw" : "attack";
+            String stride = clips.containsKey("walk") ? "walk" : "run";
+            if (RoceBbRenderer.drawingPortrait) play("idle", ageInTicks / 20.0F);
+            else if (unit.getActAge() >= 0) play(blow, (unit.getActAge() + ageInTicks % 1.0F) / 20.0F);
+            else if (limbSwingAmount > 0.05F) play(stride, limbSwing / 9.4F * len(stride));
+            else play("idle", ageInTicks / 20.0F);
+            return;
+        }
         if (kind == Kind.SHIP) {                 // fleets: attack once per shot, sail while moving, idle otherwise
             var ship = (com.solegendary.reignofnether.roce.ShipPrototype) e;
             String prefix = ship.hull().clips;

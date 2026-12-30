@@ -45,6 +45,9 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.MILITIA.define(BUILDER);
         UnitCosts.PHANTOM.define(BUILDER);
         UnitCosts.LAVA_TANK.define(BUILDER);
+        UnitCosts.NETHER_GOLEM.define(BUILDER);
+        UnitCosts.PIGLIN_MORTAR.define(BUILDER);
+        UnitCosts.STEAM_CHARIOT.define(BUILDER);
         UnitCosts.GILDED_TUSKER.define(BUILDER);
         UnitCosts.PIGLIN_TARKAN.define(BUILDER);
         UnitCosts.CORPSE_WAGON.define(BUILDER);
@@ -389,6 +392,9 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry PIGLIN_TARKAN = ResourceCostConfigEntry.Unit(150,0,90,40,3, ResourceCosts.PIGLIN_TARKAN, "Piglin Tarkan Config");
         public static final ResourceCostConfigEntry GILDED_TUSKER = ResourceCostConfigEntry.Unit(0,115,175,51,3, ResourceCosts.GILDED_TUSKER, "Gilded Tusker Config");
         public static final ResourceCostConfigEntry LAVA_TANK = ResourceCostConfigEntry.Unit(0,160,240,60,4, ResourceCosts.LAVA_TANK, "Lava Tank Config");
+        public static final ResourceCostConfigEntry NETHER_GOLEM = ResourceCostConfigEntry.Unit(0,80,280,60,6, ResourceCosts.NETHER_GOLEM, "Nether Golem Config");
+        public static final ResourceCostConfigEntry PIGLIN_MORTAR = ResourceCostConfigEntry.Unit(0,100,180,56,4, ResourceCosts.PIGLIN_MORTAR, "Piglin Mortar Config");
+        public static final ResourceCostConfigEntry STEAM_CHARIOT = ResourceCostConfigEntry.Unit(120,90,0,40,3, ResourceCosts.STEAM_CHARIOT, "Steam Chariot Archer Config");
         public static final ResourceCostConfigEntry PHANTOM = ResourceCostConfigEntry.Unit(20,0,30,18,1, ResourceCosts.PHANTOM, "Phantom Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");
         public static final ResourceCostConfigEntry IRON_GOLEM = ResourceCostConfigEntry.Unit(0,50,250,45,4, ResourceCosts.IRON_GOLEM, "Iron Golem Config");

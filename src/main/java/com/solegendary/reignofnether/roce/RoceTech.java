@@ -63,18 +63,18 @@ public final class RoceTech {
 
     public static boolean isCavalry(Object e) {
         return e instanceof KnightUnit || e instanceof CamelRiderUnit || e instanceof MountedCrossbowmanUnit || e instanceof RavagerUnit
-                || e instanceof WarBearUnit || e instanceof com.solegendary.reignofnether.unit.units.neutral.VillagerLlamaUnit;
+                || e instanceof WarBearUnit || e instanceof com.solegendary.reignofnether.unit.units.neutral.VillagerLlamaUnit || e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit;
     }
 
     static boolean isSiege(Object e) {
-        return e instanceof BombardCannonUnit || e instanceof MountedCatapultUnit || e instanceof AirshipUnit
+        return e instanceof com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit || e instanceof BombardCannonUnit || e instanceof MountedCatapultUnit || e instanceof AirshipUnit
                 || (e instanceof com.solegendary.reignofnether.unit.units.piglins.GyrodyneUnit
                     && !(e instanceof com.solegendary.reignofnether.unit.units.monsters.PhantomUnit));
     }
 
     /** wooden or iron engines and flying machines of every faction: nothing on them can be poisoned or hooked */
     public static boolean isMachine(Object e) {
-        return isSiege(e) || e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit
+        return isSiege(e) || e instanceof com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit || e instanceof com.solegendary.reignofnether.unit.units.villagers.SteamTankUnit
                 || e instanceof com.solegendary.reignofnether.unit.units.illagers.WarWagonUnit
                 || e instanceof com.solegendary.reignofnether.unit.units.monsters.CorpseWagonUnit || e instanceof com.solegendary.reignofnether.unit.units.monsters.AcidThrowerUnit
                 || e instanceof com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit || e instanceof com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit;

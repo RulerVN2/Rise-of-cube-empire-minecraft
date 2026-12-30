@@ -2890,5 +2890,13 @@
     "entity.reignofnether.gyrodyne_unit.tooltip1": "Villager air unit: hovers above the ground, so melee soldiers cannot hit it. Rotary cannon fire.",
     "entity.reignofnether.gyrodyne_unit.tooltip2": "Requires a Castle.",
     "entity.reignofnether.villager_llama_unit": "Villager Llama",
-    "entity.reignofnether.villager_llama_unit.tooltip1": "Villager Stable unit: spits at enemies from a medium range."
+    "entity.reignofnether.villager_llama_unit.tooltip1": "Villager Stable unit: spits at enemies from a medium range.",
+  "entity.reignofnether.steam_chariot_unit": "Steam Chariot Archer",
+  "entity.reignofnether.steam_chariot_unit.tooltip1": "Fast ranged cavalry: a horse-drawn chariot with a steam bow.",
+  "entity.reignofnether.piglin_mortar_unit": "Piglin Mortar",
+  "entity.reignofnether.piglin_mortar_unit.tooltip1": "Siege: long range, wide blast. Cannot hit enemies within 8 blocks.",
+  "entity.reignofnether.piglin_mortar_unit.tooltip2": "Needs a Fortress.",
+  "entity.reignofnether.nether_golem_unit": "Nether Golem",
+  "entity.reignofnether.nether_golem_unit.tooltip1": "Heavy unit: slams enemies beside it, throws boulders at the rest.",
+  "entity.reignofnether.nether_golem_unit.tooltip2": "Needs a Fortress."
 }

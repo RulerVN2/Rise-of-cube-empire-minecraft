@@ -838,6 +838,113 @@ public class RoceGameTests {
         });
     }
 
+    private static net.minecraft.world.entity.LivingEntity dummy(GameTestHelper h, int x, int z, String owner) {
+        var f = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(x, 1, z)), owner));
+        ((net.minecraft.world.entity.Mob) f).setNoAi(true);
+        return f;
+    }
+
+    /** Steam Chariot Archer (Villager): arrows leave mid-clip and hit; the Stable builds it in the Llama's place. */
+    @GameTest(template = "empty", batch = "roce_chariot", timeoutTicks = 500)
+    public static void steamChariotShootsArrows(GameTestHelper h) {
+        flatArea(h, 50, 24);
+        var lv = h.getLevel();
+        var unit = (com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit) UnitServerEvents.spawnMob(EntityRegistrar.STEAM_CHARIOT_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 12)), "char_a");
+        var foe = dummy(h, 17, 12, "char_b");
+        h.assertTrue(com.solegendary.reignofnether.building.Buildings.STABLE.productions.get().contains(com.solegendary.reignofnether.building.production.ProductionItems.STEAM_CHARIOT)
+                && !com.solegendary.reignofnether.building.Buildings.STABLE.productions.get().contains(com.solegendary.reignofnether.building.production.ProductionItems.VILLAGER_LLAMA), "the Stable should build the chariot instead of the Llama");
+        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(foe));
+        h.runAfterDelay(300, () -> {
+            float lost = 600f - foe.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-units] chariot: target lost {} in 290 ticks from {} blocks", lost, unit.distanceTo(foe));
+            h.assertTrue(lost >= 15, "arrows did too little: " + lost);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_chariot") public static void clearAfterChariot(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Piglin Mortar (Nether): a far enemy and its neighbour are hurt by the blast, one standing within 8 blocks is left alone. */
+    @GameTest(template = "empty", batch = "roce_mortar", timeoutTicks = 700)
+    public static void piglinMortarShellsFarEnemies(GameTestHelper h) {
+        flatArea(h, 60, 30);
+        var lv = h.getLevel();
+        var unit = (com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit) UnitServerEvents.spawnMob(EntityRegistrar.PIGLIN_MORTAR_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 14)), "mort_a");
+        var far = dummy(h, 26, 14, "mort_b");
+        var beside = dummy(h, 26, 15, "mort_b");
+        var near = dummy(h, 9, 14, "mort_b");
+        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(far));
+        h.runAfterDelay(400, () -> {
+            float lost = 600f - far.getHealth(), splash = 600f - beside.getHealth(), close = 600f - near.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-units] mortar: far {}, beside it {}, within 8 blocks {}", lost, splash, close);
+            h.assertTrue(lost >= 12 && splash > 0, "the shells missed: " + lost + " and " + splash);
+            h.assertTrue(close == 0, "it shot at an enemy inside its minimum range: " + close);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_mortar") public static void clearAfterMortar(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Nether Golem (Nether): boulders for an enemy far off, the slam (and no boulder) for one beside it. */
+    @GameTest(template = "empty", batch = "roce_golem", timeoutTicks = 900)
+    public static void netherGolemSlamsAndThrows(GameTestHelper h) {
+        flatArea(h, 50, 30);
+        var lv = h.getLevel();
+        var unit = (com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) UnitServerEvents.spawnMob(EntityRegistrar.NETHER_GOLEM_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 1, 14)), "golm_a");
+        var far = dummy(h, 17, 14, "golm_b");
+        float[] thrown = new float[1];
+        var near = new net.minecraft.world.entity.LivingEntity[1];
+        int[] melee = new int[1];
+        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(far));
+        h.runAfterDelay(250, () -> {
+            thrown[0] = 600f - far.getHealth();
+            h.assertTrue(thrown[0] >= 15, "boulders did too little: " + thrown[0]);
+            far.discard();
+            near[0] = dummy(h, (int) Math.round(unit.getX() - h.absolutePos(BlockPos.ZERO).getX() + 1.5), 14, "golm_b");
+            unit.getTargetGoal().setTarget(near[0]);
+        });
+        h.onEachTick(() -> { if (near[0] != null && unit.getActAge() >= 0 && unit.isActMelee()) melee[0]++; });
+        h.runAfterDelay(500, () -> {
+            float lost = 600f - near[0].getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-units] golem: boulders took {}, slams took {} ({} ticks of slam clip)", thrown[0], lost, melee[0]);
+            h.assertTrue(melee[0] > 0 && lost >= 20, "no slam on the enemy beside it: " + lost);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_golem") public static void clearAfterGolem(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Piglin Mortar and the Nether Golem, told to attack a building, wear it down. */
+    @GameTest(template = "empty", batch = "roce_new_siege", timeoutTicks = 900)
+    public static void netherSiegeDamagesBuildings(GameTestHelper h) {
+        flatArea(h, 70, 40);
+        var lv = h.getLevel();
+        var targets = new com.solegendary.reignofnether.building.BuildingPlacement[2];
+        net.minecraft.world.entity.EntityType<?>[] types = {EntityRegistrar.PIGLIN_MORTAR_UNIT.get(), EntityRegistrar.NETHER_GOLEM_UNIT.get()};
+        int[] z = {6, 28}, far = {20, 10}, before = new int[2];
+        for (int i = 0; i < 2; i++) {
+            var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(6 + far[i], 0, z[i])), "siege_b");
+            for (var block : bp.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+            bp.initPlacedBlocks();
+            targets[i] = bp;
+        }
+        @SuppressWarnings("unchecked")
+        var units = new com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit[2];
+        h.runAfterDelay(10, () -> {
+            for (int i = 0; i < 2; i++) {
+                units[i] = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) UnitServerEvents.spawnMob(
+                        (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) types[i], lv, h.absolutePos(new BlockPos(5, 1, z[i] + 2)), "siege_a");
+                before[i] = targets[i].getHealth();
+                ((com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?>) units[i].getAttackBuildingGoal()).setBuildingTarget(targets[i].centrePos);
+            }
+        });
+        h.runAfterDelay(600, () -> {
+            int mortar = before[0] - targets[0].getHealth(), golem = before[1] - targets[1].getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-units] building damage in 590 ticks: mortar {}, golem {}", mortar, golem);
+            h.assertTrue(mortar > 0 && golem > 0, "no damage to the building: mortar " + mortar + ", golem " + golem);
+            forget(targets);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_new_siege") public static void clearAfterNewSiege(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)
     public static void warBearSwipeIsWeakerThanItsBite(GameTestHelper h) {

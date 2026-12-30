@@ -34,6 +34,9 @@ public class ProductionItems {
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.PhantomProd PHANTOM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "phantom"), new com.solegendary.reignofnether.unit.units.monsters.PhantomProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd NETHER_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_golem"), new com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd PIGLIN_MORTAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_mortar"), new com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd());
+    public static final com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd STEAM_CHARIOT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_chariot"), new com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd PIGLIN_TARKAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_tarkan"), new com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd CORPSE_WAGON = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "corpse_wagon"), new com.solegendary.reignofnether.unit.units.monsters.CorpseWagonProd());
@@ -269,6 +272,9 @@ public class ProductionItems {
         MILITIA,
         PHANTOM,
         LAVA_TANK,
+        NETHER_GOLEM,
+        PIGLIN_MORTAR,
+        STEAM_CHARIOT,
         GILDED_TUSKER,
         PIGLIN_TARKAN,
         CORPSE_WAGON,
