@@ -79,7 +79,7 @@ public class Buildings {
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_FORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_fort"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_fort", "Ancient Fort", ResourceCosts.ANCIENT_FORT, false, 340,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FORT_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_LOG),
-                    false, ProductionItems.CATAPHRACT, ProductionItems.RESEARCH_ANCIENT_BUILDING_HEALTH));
+                    false, ProductionItems.CATAPHRACT, ProductionItems.WARDEN, ProductionItems.RESEARCH_ANCIENT_BUILDING_HEALTH));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_MONASTERY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_monastery"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_monastery", "Ancient Monastery", ResourceCosts.ANCIENT_MONASTERY, false, 170,
                     () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_MONASTERY_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE),
