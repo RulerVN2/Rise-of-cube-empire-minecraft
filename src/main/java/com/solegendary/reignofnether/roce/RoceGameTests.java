@@ -477,7 +477,7 @@ public class RoceGameTests {
     }
 
     /** A shell bursts where it touches its target, at every distance: it used to burst where it was before its last step, up to 1.6 blocks short, and did about half the damage at some distances. */
-    @GameTest(template = "empty", batch = "roce_shell_distance", timeoutTicks = 260)
+    @GameTest(template = "empty", batch = "roce_shell_distance", timeoutTicks = 600)
     public static void shellsBurstOnTheTarget(GameTestHelper h) {
         flat(h);
         var lv = h.getLevel();
@@ -487,21 +487,21 @@ public class RoceGameTests {
         for (int k = 0; k < dist.length * 2; k++) {      // one pair at a time, removed afterwards
             var ty = type.get(k % 2);
             double d = dist[k / 2];
-            h.runAfterDelay(5 + 14 * k, () -> {
+            h.runAfterDelay(5 + 24 * k, () -> {
                 var s = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(ty, lv, h.absolutePos(new BlockPos(3, 1, 12)), "shell_a");
                 var t = tough(UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(3, 1, 12)), "shell_b"));
                 s.setNoAi(true); ((net.minecraft.world.entity.Mob) t).setNoAi(true);
                 t.setPos(s.getX() + d, s.getY(), s.getZ());
                 float hp = t.getHealth();
                 ((com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit) s).performUnitRangedAttack(t, 20f);
-                h.runAfterDelay(13, () -> {
+                h.runAfterDelay(22, () -> {   // the Mounted Catapult lets go 9 ticks into its swing
                     double shown = ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) s).getShownDamage(), lost = hp - t.getHealth();
                     if (Math.abs(shown - lost) > 1.6) bad.add(s.getName().getString() + " at " + d + ": " + lost + " of " + shown);
                     s.discard(); t.discard();
                 });
             });
         }
-        h.runAfterDelay(5 + 14 * dist.length * 2 + 5, () -> { h.assertTrue(bad.isEmpty(), bad.toString()); h.succeed(); });
+        h.runAfterDelay(5 + 24 * dist.length * 2 + 5, () -> { h.assertTrue(bad.isEmpty(), bad.toString()); h.succeed(); });
     }
 
     /** Nether techs of the Bastion: Netherite Forging gives melee units +1 damage and +2 armour; Magic Fire gives a Blaze +2 damage and with it a Headhunter's trident, a Ghast's and a Gilded Tusker's shot burn the enemy, not an ally. */
@@ -965,7 +965,7 @@ public class RoceGameTests {
         var lv = h.getLevel();
         var random = new java.util.Random(11);
         net.minecraft.world.entity.EntityType<?>[] types = {EntityRegistrar.STEAM_CHARIOT_UNIT.get(), EntityRegistrar.PIGLIN_MORTAR_UNIT.get(),
-                EntityRegistrar.NETHER_GOLEM_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get()};
+                EntityRegistrar.NETHER_GOLEM_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), EntityRegistrar.WRAITH_UNIT.get()};
         var army = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
         java.util.function.BiConsumer<Integer, Integer> recruit = (i, side) -> army.add((net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(
                 (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) types[i % types.length], lv,
@@ -994,8 +994,8 @@ public class RoceGameTests {
                         count[2]++;
                         break;
                     }
-                recruit.accept(random.nextInt(4), 0);
-                recruit.accept(random.nextInt(4), 1);
+                recruit.accept(random.nextInt(types.length), 0);
+                recruit.accept(random.nextInt(types.length), 1);
             }
             if (t[0] % 35 == 0)       // golems change stance in the middle of whatever they are doing
                 for (var u : army)
@@ -1041,6 +1041,31 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_new_brawl") public static void clearAfterNewBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Mounted Catapult (Illager): the boulder leaves the arm at the tick of the art's swing, not when the order is given, and hits. */
+    @GameTest(template = "empty", batch = "roce_catapult_clip", timeoutTicks = 500)
+    public static void mountedCatapultThrowsOnTheSwing(GameTestHelper h) {
+        flatArea(h, 60, 30);
+        var lv = h.getLevel();
+        var unit = (com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit) UnitServerEvents.spawnMob(EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 1, 14)), "cata_a");
+        var foe = dummy(h, 26, 14, "cata_b");
+        int[] t = {0};
+        int[] seen = {-1, -1};     // tick the swing starts, tick the first boulder exists
+        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(foe));
+        h.onEachTick(() -> {
+            t[0]++;
+            if (seen[0] < 0 && unit.getActAge() == 1) seen[0] = t[0];
+            if (seen[1] < 0) for (var e : lv.getAllEntities()) if (e instanceof com.solegendary.reignofnether.entities.RoceShell) { seen[1] = t[0]; break; }
+        });
+        h.runAfterDelay(400, () -> {
+            float lost = 600f - foe.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[catapult] swing at tick {}, boulder at tick {}, target lost {}", seen[0], seen[1], lost);
+            h.assertTrue(seen[0] > 0 && seen[1] - seen[0] >= 7 && seen[1] - seen[0] <= 10, "the boulder left " + (seen[1] - seen[0]) + " ticks into the swing");
+            h.assertTrue(lost >= 20, "the boulders missed: " + lost);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_catapult_clip") public static void clearAfterCatapultClip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)

@@ -221,7 +221,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 - Used for the Cannon ability "Greatbolt" (designed by the project owner): the clip `greatbolt` (Cannon model), the bolt model `models/entity/roce/greatbolt.json` and `textures/entities/roce/greatbolt.png` (from `greatbolt.bbmodel`), the ability icon `textures/icons/abilities/roce_greatbolt.png` (the 32 px icon scaled x2, nearest) and the muzzle flash and trail strips `textures/fx/greatbolt_flash.png`, `greatbolt_trail.png`, all by the same artist. The `steam` and `impact` strips are kept in `tools/art_human/villager_cannon/` but not used yet (steam and impact use vanilla particles).
 
 ## Texture layouts redone by script
-`tools/even_texels.py` laid out the textures again for War Wagon and Mounted Catapult (Illager), Steam Engine and Gyrodyne (Villager), Gilded Tusker and Piglin Doctor (Nether), Acid Thrower and Corpse Wagon (The Horde). It uses each model's own colours and patterns so that every face has the same pixel size; the shapes and animations are unchanged. The credits for these models above stay the same.
+`tools/even_texels.py` laid out the textures again for War Wagon and the former Mounted Catapult model (Illager), Steam Engine and Gyrodyne (Villager), Gilded Tusker and Piglin Doctor (Nether), Acid Thrower and Corpse Wagon (The Horde). It uses each model's own colours and patterns so that every face has the same pixel size; the shapes and animations are unchanged. The credits for these models above stay the same.
 
 ## Villager Fleet (prototype) - the project owner, refined with AI
 - Models, textures, icons and the Shipyard of the pack "Villager Fleet" (Transport Ship, Piercer Galley, Steam Cannon Ship): designed by the project owner, who drew the base frames and had an AI tool refine them.
@@ -243,3 +243,8 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 - Models, textures, icons and animations of the packs "Steam Chariot Archer" (Villager), "Piglin Mortar" (Nether), "Nether Golem" (Nether, called "Gilded Golem" in its notes) and "Barrel Trio" (the three shipyard barrels): designed by the project owner, who drew the base frames and had an AI tool refine them.
 - According to the packs' notes, the Piglin Mortar builds on a Piglin model and texture supplied by the project owner, the Steam Chariot Archer uses the vanilla horse, villager and bow data, and the Nether Golem started from the vanilla iron golem's shape.
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), icons trimmed and reduced to 32 x 32. Source files are kept in `tools/art_packs/`.
+
+## Mounted Catapult, second model (Illager) - the project owner, refined with AI
+- Model, texture and animations of the pack "Mounted Catapult Vanilla" (horse and cart): the project owner's own original model, refined with an AI tool. According to the pack's notes the horse is built on the vanilla horse and uses the vanilla creamy horse skin.
+- It replaces the earlier cart model and the separate vanilla horse drawn in front of it. The menu icon stays the one by @Hieu02.
+- Changes by this project: model converted with `tools/gen_bbmodel_entity.py`, the demonstration boulder in flight removed (the game throws its own), overlapping faces separated (`tools/separate_coplanar.py`). Source file kept in `tools/art_packs/mounted_catapult/`.

@@ -205,10 +205,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
 
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (kind == Kind.CLIPS) {                // Steam Chariot, Piglin Mortar, Nether Golem: the attack runs from the unit's synced tick counter
+        if (kind == Kind.CLIPS) {                // Steam Chariot, Piglin Mortar, Nether Golem, Mounted Catapult: the attack runs from the unit's synced tick counter
             var unit = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) e;
             String blow = unit.isActMelee() ? "melee" : clips.containsKey("throw") ? "throw" : "attack";
-            String stride = clips.containsKey("walk") ? "walk" : "run";
+            String stride = clips.containsKey("walk") ? "walk" : clips.containsKey("run") ? "run" : "move";
             if (RoceBbRenderer.drawingPortrait) play("idle", ageInTicks / 20.0F);
             else if (unit.getActAge() >= 0) play(blow, (unit.getActAge() + ageInTicks % 1.0F) / 20.0F);
             else if (limbSwingAmount > 0.05F) play(stride, limbSwing / 9.4F * len(stride));

@@ -5494,3 +5494,12 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - The stance is saved with the golem. Selected golems in the same stance switch together.
 - GameTests: `netherGolemStances` (replaces `netherGolemSlamsAndThrows`); `newUnitBrawlDoesNotCrash` also flips stances mid-attack.
 - The numbers are a first guess, not yet play-tested.
+
+## ron-core: new Mounted Catapult model
+- The Mounted Catapult (Illager) has a new model, horse and cart in one, with its own idle, move and attack animations. The boulder now leaves the arm 9 ticks into the swing, from the sling, instead of the moment the order is given; an order to walk away before that drops the throw.
+- Stats and price are unchanged.
+- GameTests: `mountedCatapultThrowsOnTheSwing`; the Mounted Catapult is part of `newUnitBrawlDoesNotCrash`.
+
+## ron-core: the Wraith is back in The Horde
+- The Dungeon trains the Wraith again (second ability key), as in Reign of Nether. Price and stats are unchanged.
+- The Mounted Catapult's portrait was made a little smaller so the whole rig fits.
