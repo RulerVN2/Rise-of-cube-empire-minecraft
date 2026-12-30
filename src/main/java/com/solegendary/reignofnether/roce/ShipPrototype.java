@@ -122,6 +122,15 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
     /** client: entity age at which the running unload clip started, -1000 = none */
     public int unloadStart = -1000;
 
+    /** a hull is long and narrow: a line HALF blocks to bow and stern of the ship. Lines closer than BEAM push their
+     *  ships apart, at most PUSH blocks a tick, so ships lie 3.2 apart side by side and 5.5 bow to stern */
+    public static final double HALF = 1.15, BEAM = 3.2, PUSH = 0.06;
+    /** how long a ship that others are in the way of may get no closer to its waypoint before it settles for where it is */
+    private static final int STUCK_TICKS = 80;
+    private boolean touching;
+    private double closest = Double.MAX_VALUE;
+    private int stuck;
+
     private final List<BlockPos> path = new ArrayList<>();
     private int chaseCooldown;
     private float throttle;
@@ -297,22 +306,40 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         return null;
     }
 
-    /** like nearestWater, but further out and never on top of another ship: where a shipyard puts a new one */
+    /** like nearestWater, but further out, never on top of another ship, and clear of buildings so a new ship does not lie
+     *  inside the over-water half of its shipyard: where a shipyard puts a new one. A pond too small for that still gets it. */
     public BlockPos freeWater(BlockPos p) {
-        for (int r = 0; r <= 10; r++)
+        BlockPos clear = freeWater(p, true);
+        return clear != null ? clear : freeWater(p, false);
+    }
+
+    private BlockPos freeWater(BlockPos p, boolean offBuildings) {
+        for (int r = 0; r <= (offBuildings ? 14 : 10); r++)
             for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                 BlockPos w = water(p.offset(dx, 0, dz));
-                if (w != null && navigable(w) && level().getEntitiesOfClass(ShipPrototype.class,
+                if (w != null && navigable(w) && (!offBuildings || !byBuilding(w)) && level().getEntitiesOfClass(ShipPrototype.class,
                         new net.minecraft.world.phys.AABB(w.above()).inflate(3, 2, 3)).isEmpty()) return w;
             }
         return null;
+    }
+
+    /** within half a hull of any building's footprint */
+    private boolean byBuilding(BlockPos w) {
+        for (var building : com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings()) {
+            BlockPos min = building.minCorner, max = building.maxCorner;
+            if (w.getX() >= min.getX() - 3 && w.getX() <= max.getX() + 3 && w.getZ() >= min.getZ() - 3 && w.getZ() <= max.getZ() + 3)
+                return true;
+        }
+        return false;
     }
 
     /** Sails to the clicked block, or (dry land, a shore) to the reachable water closest to it.
      *  false if this ship's water comes no closer than SHORE_REACH blocks to it. */
     public boolean sailTo(BlockPos dest) {
         path.clear();
+        closest = Double.MAX_VALUE;
+        stuck = 0;
         BlockPos start = water(blockPosition());
         if (start == null) return false;
         BlockPos goal = new BlockPos(dest.getX(), start.getY(), dest.getZ()), best = start;
@@ -414,8 +441,13 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         if (!path.isEmpty()) {
             Vec3 to = Vec3.atBottomCenterOf(path.get(0)).subtract(position());
             double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-            if (flat < (path.size() == 1 ? 1.5 : 2.5)) {
+            if (flat < closest - 0.25) { closest = flat; stuck = 0; }
+            else if (touching) stuck++;
+            // another ship may be sitting on the waypoint: then near enough will do
+            if (flat < (path.size() == 1 ? 1.5 : 2.5) || stuck > STUCK_TICKS) {
                 path.remove(0);
+                closest = Double.MAX_VALUE;
+                stuck = 0;
                 if (path.isEmpty()) moveGoal.arrived();
             } else {
                 wanted = yawTo(to.x, to.z);
@@ -446,11 +478,69 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit {
         double floatY = w.getY() + 1 - DRAUGHT;
         setDeltaMovement(-Mth.sin(rad) * SPEED * hull().speed() * throttle, floatY - getY(), Mth.cos(rad) * SPEED * hull().speed() * throttle);
         move(MoverType.SELF, getDeltaMovement());
+        keepApart();
         if (path.isEmpty() && moveGoal.getMoveTarget() == null) shoot(wanted, gunTarget);
         else { windUp = -1; flameLeft = 0; arrowsLeft = 0; gripLeft = 0; }
         if (flameLeft > 0 && flameLeft-- % PULSE == 0) burn();
         if (arrowsLeft > 0 && --arrowWait <= 0) looseArrow(gunTarget);
         if (gripLeft > 0) pull();
+    }
+
+    /** The shortest way from the other hull's line to this one's: {x, z}. */
+    public static double[] between(ShipPrototype a, ShipPrototype b) {
+        double ax = -Mth.sin(a.getYRot() * Mth.DEG_TO_RAD) * HALF, az = Mth.cos(a.getYRot() * Mth.DEG_TO_RAD) * HALF;
+        double bx = -Mth.sin(b.getYRot() * Mth.DEG_TO_RAD) * HALF, bz = Mth.cos(b.getYRot() * Mth.DEG_TO_RAD) * HALF;
+        double cx = a.getX() - b.getX(), cz = a.getZ() - b.getZ();
+        double cross = ax * bz - az * bx;
+        if (Math.abs(cross) > 1e-6 && Math.abs((cx * az - cz * ax) / cross) <= 1 && Math.abs((cx * bz - cz * bx) / cross) <= 1)
+            return new double[] {0, 0};     // the lines cross
+        double[] best = null;
+        for (int end = -1; end <= 1; end += 2) {
+            // an end of a against line b, and an end of b against line a
+            double px = cx + end * ax, pz = cz + end * az;
+            double t = Mth.clamp((px * bx + pz * bz) / (HALF * HALF), -1, 1);
+            best = shorter(best, px - t * bx, pz - t * bz);
+            double qx = -cx + end * bx, qz = -cz + end * bz;
+            double u = Mth.clamp((qx * ax + qz * az) / (HALF * HALF), -1, 1);
+            best = shorter(best, u * ax - qx, u * az - qz);
+        }
+        return best;
+    }
+
+    private static double[] shorter(double[] best, double x, double z) {
+        return best == null || x * x + z * z < best[0] * best[0] + best[1] * best[1] ? new double[] {x, z} : best;
+    }
+
+    /** Moves this ship away from any hull closer than BEAM (the other one does the same), never out of water it can sail. */
+    private void keepApart() {
+        double x = 0, z = 0;
+        for (var other : level().getEntitiesOfClass(ShipPrototype.class, getBoundingBox().inflate(2 * HALF + BEAM, 1, 2 * HALF + BEAM), s -> s != this && s.isAlive())) {
+            double[] v = between(this, other);
+            double d = Math.sqrt(v[0] * v[0] + v[1] * v[1]);
+            if (d >= BEAM) continue;
+            double dx = v[0], dz = v[1], length = d;
+            if (length < 0.01) {      // the lines cross: part the centres
+                dx = getX() - other.getX();
+                dz = getZ() - other.getZ();
+                length = Math.sqrt(dx * dx + dz * dz);
+            }
+            if (length < 0.01) {      // exactly on top of each other: the two ids pick opposite ways
+                double a = (getId() + other.getId()) * 2.4;
+                dx = Math.cos(a) * (getId() < other.getId() ? 1 : -1);
+                dz = Math.sin(a) * (getId() < other.getId() ? 1 : -1);
+                length = 1;
+            }
+            double step = Math.min(PUSH, (BEAM - d) * 0.1);
+            x += dx / length * step;
+            z += dz / length * step;
+        }
+        touching = x != 0 || z != 0;
+        if (!touching) return;
+        double length = Math.sqrt(x * x + z * z);
+        if (length > PUSH) { x *= PUSH / length; z *= PUSH / length; }
+        BlockPos here = water(blockPosition()), there = water(BlockPos.containing(getX() + x, getY(), getZ() + z));
+        if (there != null && (navigable(there) || here != null && !navigable(here) && square(there, 1)))
+            move(MoverType.SELF, new Vec3(x, 0, z));
     }
 
     /** one arrow of the volley, at the target if it is still there */

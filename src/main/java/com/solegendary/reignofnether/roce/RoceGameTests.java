@@ -3690,38 +3690,71 @@ public class RoceGameTests {
             h.assertTrue(ships.size() == 2, "ships after the second: " + ships.size());
             h.assertTrue(ships.stream().allMatch(s -> s.isInWater() || !lv.getFluidState(s.blockPosition().below()).isEmpty()), "a ship is not on the water");
             h.assertTrue(ships.get(0).distanceTo(ships.get(1)) > 2.5, "the ships are on top of each other: " + ships.get(0).distanceTo(ships.get(1)));
+            for (var ship : ships)     // never launched inside the half of the shipyard that stands over the water
+                h.assertTrue(ship.getZ() < port.minCorner.getZ() - 2 || ship.getZ() > port.maxCorner.getZ() + 3
+                        || ship.getX() < port.minCorner.getX() - 2 || ship.getX() > port.maxCorner.getX() + 3,
+                        "a ship lies in the shipyard: " + ship.blockPosition().subtract(port.minCorner));
             com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
             h.succeed();
         });
     }
 
     @AfterBatch(batch = "roce_ship_build") public static void clearAfterShipBuild(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
-    /** In a normal game: a villager builds the shipyard on a shore, a ship takes its full build time there and then sails to the rally point. */
+
+    /** In a normal game, for each faction: its workers build the shipyard on a shore, a ship takes its full build time there and then sails to the rally point. */
     @GameTest(template = "empty", batch = "roce_ship_play", timeoutTicks = 3600)
     public static void villagersBuildAShipyardThatBuildsShips(GameTestHelper h) {
+        shipyardPlayed(h, "yard_b", com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, com.solegendary.reignofnether.building.Buildings.SHIPYARD,
+                EntityRegistrar.VILLAGER_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCHOR_CARRACK);
+    }
+    @GameTest(template = "empty", batch = "roce_ship_play_illager", timeoutTicks = 3600)
+    public static void slavesBuildAPirateDockThatBuildsShips(GameTestHelper h) {
+        shipyardPlayed(h, "yard_i", com.solegendary.reignofnether.building.Buildings.GREAT_TENT, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK,
+                EntityRegistrar.SLAVE_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_RAVEN_LONGBOAT);
+    }
+    @AfterBatch(batch = "roce_ship_play_illager") public static void clearAfter_yard_i(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_ship_play_horde", timeoutTicks = 3600)
+    public static void zombieVillagersBuildAHauntedShipyardThatBuildsShips(GameTestHelper h) {
+        shipyardPlayed(h, "yard_h", com.solegendary.reignofnether.building.Buildings.MAUSOLEUM, com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD,
+                EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BONE_RAM);
+    }
+    @AfterBatch(batch = "roce_ship_play_horde") public static void clearAfter_yard_h(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_ship_play_nether", timeoutTicks = 3600)
+    public static void gruntsBuildABastionShipyardThatBuildsShips(GameTestHelper h) {
+        shipyardPlayed(h, "yard_n", com.solegendary.reignofnether.building.Buildings.CENTRAL_PORTAL, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD,
+                EntityRegistrar.GRUNT_UNIT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BASTION_FORK);
+    }
+    @AfterBatch(batch = "roce_ship_play_nether") public static void clearAfter_yard_n(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    private static void shipyardPlayed(GameTestHelper h, String owner, com.solegendary.reignofnether.building.Building capitol,
+            com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding yardType,
+            net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> worker,
+            com.solegendary.reignofnether.building.production.ProductionItem ship) {
         flatArea(h, 60, 34);
         var lv = h.getLevel();
         fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
         fill(h, 2, 56, -3, 0, 2, 17, Blocks.WATER);
         fill(h, 2, 56, -3, 0, 18, 30, Blocks.STONE);
-        var res = new com.solegendary.reignofnether.resources.Resources("yard_b", 5000, 5000, 5000);
+        var res = new com.solegendary.reignofnether.resources.Resources(owner, 5000, 5000, 5000);
         com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
-        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(2, 0, 20)), "yard_b");
+        var home = fakeBuilt(lv, capitol, h.absolutePos(new BlockPos(2, 0, 20)), owner);
         for (var block : home.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
         home.initPlacedBlocks();
         int[] builders = new int[3];
         for (int i = 0; i < 3; i++)
-            builders[i] = UnitServerEvents.spawnMob(EntityRegistrar.VILLAGER_UNIT.get(), lv, h.absolutePos(new BlockPos(22 + i * 2, 1, 23)), "yard_b").getId();
+            builders[i] = UnitServerEvents.spawnMob(worker, lv, h.absolutePos(new BlockPos(22 + i * 2, 1, 23)), owner).getId();
         var port = new com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement[1];
-        var piercer = com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIERCER;
         BlockPos rally = h.absolutePos(new BlockPos(44, 0, 6));
         int[] t = {0}, started = {0};
         h.onEachTick(() -> {
             t[0]++;
             if (t[0] == 5) {
+                var problem = com.solegendary.reignofnether.building.BuildingValidators.getPlacementValidityError(lv, yardType,
+                        h.absolutePos(new BlockPos(20, 0, 11)), owner, net.minecraft.world.level.block.Rotation.NONE, false, false, true);
+                h.assertTrue(problem == null, "a player could not place it here: " + problem);
                 int wood = res.wood;
-                var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.SHIPYARD,
-                        h.absolutePos(new BlockPos(20, 0, 11)), net.minecraft.world.level.block.Rotation.NONE, "yard_b", builders, false, false, false, true);
+                var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(yardType,
+                        h.absolutePos(new BlockPos(20, 0, 11)), net.minecraft.world.level.block.Rotation.NONE, owner, builders, false, false, false, true);
                 h.assertTrue(bp != null, "the shipyard was not placed on the shore");
                 port[0] = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) bp;
                 h.assertFalse(bp.isBuilt, "built before anyone worked on it");
@@ -3729,26 +3762,72 @@ public class RoceGameTests {
             }
             if (port[0] == null) return;
             if (started[0] == 0 && port[0].isBuilt) {
-                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] shipyard built by villagers at tick {}", t[0]);
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] {} built by its workers at tick {}", yardType.name, t[0]);
                 port[0].setRallyPoint(rally);
-                h.assertTrue(port[0].startProductionItem(piercer), "no ship from the finished shipyard");
+                h.assertTrue(port[0].startProductionItem(ship), "no ship from the finished shipyard");
                 started[0] = t[0];
             }
             if (started[0] > 0) {
-                var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port[0].centrePos).inflate(60), s -> s.getOwnerName().equals("yard_b"));
+                var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port[0].centrePos).inflate(60), s -> s.getOwnerName().equals(owner));
                 int age = t[0] - started[0];
-                if (age < piercer.defaultCost.ticks - 2)
-                    h.assertTrue(ships.isEmpty(), "the ship came early, after " + age + " of " + piercer.defaultCost.ticks + " ticks");
-                if (age == piercer.defaultCost.ticks + 10)
+                if (age < ship.defaultCost.ticks - 2)
+                    h.assertTrue(ships.isEmpty(), "the ship came early, after " + age + " of " + ship.defaultCost.ticks + " ticks");
+                if (age == ship.defaultCost.ticks + 10)
                     h.assertTrue(ships.size() == 1, "no ship after its build time, progress left " + (port[0].productionQueue.isEmpty() ? 0 : port[0].productionQueue.get(0).ticksLeft));
                 if (ships.size() == 1 && ships.get(0).blockPosition().distSqr(rally.above()) < 25) {
-                    com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] at the rally point {} ticks after the order", age);
+                    com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] {}: ship at the rally point {} ticks after the order", yardType.name, age);
                     com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
                     h.succeed();
                 }
             }
         });
     }
+
+    /** Ships that start on one spot, and ships ordered to one spot, spread out instead of lying on top of each other; all stay on the water. */
+    @GameTest(template = "empty", batch = "roce_ship_apart", timeoutTicks = 1500)
+    public static void shipsKeepApart(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 29, Blocks.WATER);
+        var fleet = new ArrayList<ShipPrototype>();
+        for (int i = 0; i < 6; i++) {
+            var s = ShipPrototypeCommand.type(ShipPrototype.Hull.values()[i]).create(lv);
+            var p = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(12, 0, 15)));
+            s.moveTo(p.x, p.y + 0.5, p.z, 0, 0);
+            s.setOwnerName("apart");
+            lv.addFreshEntity(s);
+            fleet.add(s);
+        }
+        BlockPos meet = h.absolutePos(new BlockPos(40, 0, 15));
+        Runnable check = () -> {
+            double least = Double.MAX_VALUE;
+            for (var s : fleet) {
+                h.assertTrue(s.isAlive() && !lv.getFluidState(BlockPos.containing(s.getX(), s.getY(), s.getZ())).isEmpty(), "a ship left the water");
+                for (var other : fleet) if (other != s) {
+                    double[] v = ShipPrototype.between(s, other);
+                    least = Math.min(least, Math.sqrt(v[0] * v[0] + v[1] * v[1]));
+                }
+            }
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-apart] closest pair of hulls {} blocks apart", least);
+            h.assertTrue(least > ShipPrototype.BEAM - 0.6, "ships still on top of each other: " + least);
+        };
+        h.runAfterDelay(300, () -> {
+            check.run();
+            for (var s : fleet) s.getMoveGoal().setMoveTarget(meet);
+        });
+        h.runAfterDelay(1200, () -> {
+            check.run();
+            for (var s : fleet) {
+                double d = Math.sqrt(s.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(meet)));
+                h.assertFalse(s.isSailing(), "a ship is still pushing to reach the point, " + d + " blocks from it");
+                h.assertTrue(d < 14, "a ship stopped " + d + " blocks from the point");
+            }
+            h.succeed();
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_apart") public static void clearAfterShipApart(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     @AfterBatch(batch = "roce_ship_play") public static void clearAfterShipPlay(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
