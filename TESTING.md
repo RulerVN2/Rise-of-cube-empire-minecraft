@@ -5497,3 +5497,6 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 ## ron-core: the Wraith is back in The Horde
 - The Dungeon trains the Wraith again (second ability key), as in Reign of Nether. Price and stats are unchanged.
 - The Mounted Catapult's portrait was made a little smaller so the whole rig fits.
+
+## ron-core: a sandbox placeholder for the Ancient faction
+- The sandbox faction button now also cycles to "Ancient" (Warden face). Its units and buildings rows show one placeholder button that does nothing. The faction does not exist anywhere else: not in the lobby, no units, no buildings.

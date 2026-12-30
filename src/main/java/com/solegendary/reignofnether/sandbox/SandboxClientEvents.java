@@ -67,6 +67,50 @@ public class SandboxClientEvents {
         return PlayerClientEvents.isRTSPlayer() && ClientGameModeHelper.gameMode == GameMode.SANDBOX;
     }
 
+    // ROCE: placeholder for the fifth faction "The Forgotten | Ancient" (docs/IDEA_ANCIENT_FACTION.md). Sandbox menu only:
+    // it is not in the faction registry, so no lobby, player or server code ever sees it.
+    private static final Faction ANCIENT = new Faction()
+            .setKey(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient"))
+            .setIcon(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/mobheads/warden.png"));
+
+    private static List<ResourceLocation> sandboxFactions() {
+        List<ResourceLocation> keys = new ArrayList<>(Factions.PLAYABLE_FACTIONS);
+        keys.add(ANCIENT.key);
+        return keys;
+    }
+
+    private static Faction sandboxFaction(ResourceLocation key) {
+        return ANCIENT.key.equals(key) ? ANCIENT : Factions.getFaction(key);
+    }
+
+    private static Button getAncientPlaceholderButton() {
+        return new Button(
+                "Ancient placeholder",
+                Button.itemIconSize,
+                ANCIENT.icon,
+                (Keybinding) null,
+                () -> false,
+                () -> false,
+                () -> true,
+                () -> {},
+                null,
+                List.of(
+                        fcs(I18n.get("sandbox.reignofnether.ancient_placeholder.tooltip1")),
+                        fcs(I18n.get("sandbox.reignofnether.ancient_placeholder.tooltip2"))
+                )
+        );
+    }
+
+    /** the units row of the sandbox menu */
+    public static List<Button> getUnitMenuButtons() {
+        return faction == ANCIENT ? List.of(getAncientPlaceholderButton()) : List.copyOf(getUnitButtons());
+    }
+
+    /** the buildings row of the sandbox menu */
+    public static List<Button> getBuildingMenuButtons() {
+        return faction == ANCIENT ? List.of(getAncientPlaceholderButton()) : List.copyOf(getBuildingButtons());
+    }
+
     public static List<BuildingPlaceButton> getBuildingButtons() {
         return new ArrayList<>(faction.getBuildingButtons());
     }
@@ -117,16 +161,16 @@ public class SandboxClientEvents {
                 () -> false,
                 () -> false,
                 () -> true,
-                () -> faction = Factions.getFaction(MiscUtil.getNextItem(Factions.PLAYABLE_FACTIONS, faction.key)),
-                () -> faction = Factions.getFaction(MiscUtil.getLastItem(Factions.PLAYABLE_FACTIONS, faction.key)),
+                () -> faction = sandboxFaction(MiscUtil.getNextItem(sandboxFactions(), faction.key)),
+                () -> faction = sandboxFaction(MiscUtil.getLastItem(sandboxFactions(), faction.key)),
                 getRenderTooltipList()
         );
     }
     
     public static List<FormattedCharSequence> getRenderTooltipList() {
         List<FormattedCharSequence> list = new ArrayList<>();
-        for (ResourceLocation rl : Factions.PLAYABLE_FACTIONS) {
-            if (faction == Factions.getFaction(rl))
+        for (ResourceLocation rl : sandboxFactions()) {
+            if (faction == sandboxFaction(rl))
                 list.add(fcs(I18n.get(String.format("hud.faction.%s.%s", rl.getNamespace(), rl.getPath())), true));
             else
                 list.add(fcs(I18n.get(String.format("hud.faction.%s.%s", rl.getNamespace(), rl.getPath()))));
