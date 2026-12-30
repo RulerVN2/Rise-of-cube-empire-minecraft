@@ -31,6 +31,7 @@ public class ProductionItems {
     public static final PoisonSpiderProd POISON_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "poison_spider"), new PoisonSpiderProd());
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
+    public static final com.solegendary.reignofnether.unit.units.ancient.PeasantProd PEASANT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "peasant"), new com.solegendary.reignofnether.unit.units.ancient.PeasantProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.PhantomProd PHANTOM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "phantom"), new com.solegendary.reignofnether.unit.units.monsters.PhantomProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
@@ -269,6 +270,7 @@ public class ProductionItems {
         POISON_SPIDER,
         VILLAGER,
         SLAVE,
+        PEASANT,
         MILITIA,
         PHANTOM,
         LAVA_TANK,

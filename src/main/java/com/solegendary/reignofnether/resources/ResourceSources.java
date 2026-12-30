@@ -139,6 +139,8 @@ public class ResourceSources {
             return List.of(new ItemStack(Items.PORKCHOP, 3)); // 150 food / 10hp
         } else if (animal instanceof Goat) {
             return List.of(new ItemStack(Items.MUTTON, 2), new ItemStack(Items.LEATHER, 2)); // 150 food / 10hp
+        } else if (animal instanceof com.solegendary.reignofnether.unit.units.ancient.DarkSheep) {
+            return List.of(new ItemStack(Items.MUTTON, 1), new ItemStack(Items.LEATHER, 1)); // ROCE: 75 food, one every 40 s from a Pasture
         } else if (animal instanceof Sheep) {
             return List.of(new ItemStack(Items.MUTTON, 2), new ItemStack(Items.LEATHER, 1)); // 125 food / 8hp
         } else if (animal instanceof Chicken) {

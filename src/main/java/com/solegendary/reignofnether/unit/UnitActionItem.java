@@ -242,6 +242,7 @@ public class UnitActionItem {
                     //}
                     if (shouldResetBehaviours && (nonAbilityActions.contains(action) || foundAbility) && action != UnitAction.RETURN_RESOURCES_TO_CLOSEST) {
                         Unit.fullResetBehaviours(unit);
+                        com.solegendary.reignofnether.building.buildings.placements.PasturePlacement.release(unit);   // ROCE: a new order takes a Peasant off its Pasture
                     }
                 }
             }
@@ -400,7 +401,11 @@ public class UnitActionItem {
                     }
                 }
                 case FARM -> {
-                    if (unit instanceof WorkerUnit workerUnit) {
+                    if (BuildingUtils.findBuilding(level.isClientSide(), preselectedBlockPos) instanceof com.solegendary.reignofnether.building.buildings.placements.PasturePlacement pasture) {
+                        if (unit instanceof com.solegendary.reignofnether.unit.units.ancient.PeasantUnit peasant)
+                            pasture.assign(peasant);
+                    }
+                    else if (unit instanceof WorkerUnit workerUnit) {
                         GatherResourcesGoal goal = workerUnit.getGatherResourceGoal();
                         if (goal != null) {
                             goal.setTargetResourceName(ResourceName.FOOD);

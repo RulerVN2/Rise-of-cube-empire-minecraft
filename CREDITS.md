@@ -248,3 +248,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 - Model, texture and animations of the pack "Mounted Catapult Vanilla" (horse and cart): the project owner's own original model, refined with an AI tool. According to the pack's notes the horse is built on the vanilla horse and uses the vanilla creamy horse skin.
 - It replaces the earlier cart model and the separate vanilla horse drawn in front of it. The menu icon stays the one by @Hieu02.
 - Changes by this project: model converted with `tools/gen_bbmodel_entity.py`, the demonstration boulder in flight removed (the game throws its own), overlapping faces separated (`tools/separate_coplanar.py`). Source file kept in `tools/art_packs/mounted_catapult/`.
+
+## Ancient (prototype, sandbox only) - the project owner, refined with AI
+- Models, textures, the Pasture's drawing and icons of the pack "Ancient Complete V4": designed by the project owner, who drew the base frames and had an AI tool refine them (the project owner, 2026-12-30).
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), the Peasant's portrait reduced to 32 x 32. Source files are kept in `tools/art_packs/ancient/`.

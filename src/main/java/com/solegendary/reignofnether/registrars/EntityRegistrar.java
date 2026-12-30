@@ -127,6 +127,17 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.PeasantUnit>> PEASANT_UNIT = ENTITIES.register("peasant_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.PeasantUnit::new, MobCategory.CREATURE)
+                    .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "peasant_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.DarkSheep>> DARK_SHEEP = ENTITIES.register("dark_sheep",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.DarkSheep::new, MobCategory.CREATURE)
+                    .sized(EntityType.SHEEP.getWidth(), EntityType.SHEEP.getHeight())
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "dark_sheep").toString()));
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.illagers.SlaveUnit>> SLAVE_UNIT = ENTITIES.register("slave_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.illagers.SlaveUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
@@ -836,6 +847,7 @@ public class EntityRegistrar {
             case WraithProd.itemName -> EntityRegistrar.WRAITH_UNIT.get();
             case VillagerProd.itemName -> EntityRegistrar.VILLAGER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.illagers.SlaveProd.itemName -> EntityRegistrar.SLAVE_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.ancient.PeasantProd.itemName -> EntityRegistrar.PEASANT_UNIT.get();
             case ScoutDogProd.itemName -> EntityRegistrar.SCOUT_DOG_UNIT.get();
             case ScoutCatProd.itemName -> EntityRegistrar.SCOUT_CAT_UNIT.get();
             case ZombieVillagerProd.itemName -> EntityRegistrar.ZOMBIE_VILLAGER_UNIT.get();

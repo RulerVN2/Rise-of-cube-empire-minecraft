@@ -31,6 +31,8 @@ public class ResourceCosts {
     public static final ResourceCost ZOGLIN = new ResourceCost(ID, "ZOGLIN");
     public static final ResourceCost VILLAGER = new ResourceCost(ID, "VILLAGER");
     public static final ResourceCost SLAVE = new ResourceCost(ID, "SLAVE");
+    public static final ResourceCost PEASANT = new ResourceCost(ID, "PEASANT");
+    public static final ResourceCost PASTURE = new ResourceCost(ID, "PASTURE");
     public static final ResourceCost SCOUT_DOG = new ResourceCost(ID, "SCOUT_DOG");
     public static final ResourceCost SCOUT_CAT = new ResourceCost(ID, "SCOUT_CAT");
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
@@ -374,6 +376,8 @@ public class ResourceCosts {
         // VillagersFaction
         VILLAGER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.VILLAGER);
         SLAVE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SLAVE);
+        PEASANT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PEASANT);
+        PASTURE.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.PASTURE);
         SCOUT_DOG.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_DOG);
         SCOUT_CAT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SCOUT_CAT);
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);

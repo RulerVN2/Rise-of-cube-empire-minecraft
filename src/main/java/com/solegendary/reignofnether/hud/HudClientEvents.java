@@ -265,7 +265,8 @@ public class HudClientEvents {
             }
         }
         // ROCE: an Illager Slave keeps its own name (no Villager professions) 
-        if (entity instanceof VillagerUnit vUnit && !(entity instanceof com.solegendary.reignofnether.unit.units.illagers.SlaveUnit)) {
+        if (entity instanceof VillagerUnit vUnit && !(entity instanceof com.solegendary.reignofnether.unit.units.illagers.SlaveUnit)
+                && !(entity instanceof com.solegendary.reignofnether.unit.units.ancient.PeasantUnit)) {
             switch (vUnit.getUnitProfession()) {
                 case FARMER -> {
                     if (vUnit.isVeteran())

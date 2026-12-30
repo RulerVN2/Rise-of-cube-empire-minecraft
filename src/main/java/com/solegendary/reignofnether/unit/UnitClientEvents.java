@@ -941,7 +941,7 @@ public class UnitClientEvents {
                         (getPlayerToBuildingRelationship(preSelBuilding) == Relationship.OWNED || AlliancesClient.canControlAlly(hudSelectedEntity)) ||
                         (preSelBuilding != null && preSelBuilding.getBuilding() instanceof AbstractBridge)) {
 
-                    if (preSelBuilding.getBuilding() instanceof AbstractFarm && preSelBuilding.isBuilt)
+                    if ((preSelBuilding.getBuilding() instanceof AbstractFarm || preSelBuilding.getBuilding() instanceof com.solegendary.reignofnether.building.buildings.ancient.AncientPasture) && preSelBuilding.isBuilt)
                         sendUnitCommand(UnitAction.FARM);
                     else if (BuildingUtils.isBuildingBuildable(true, preSelBuilding))
                         sendUnitCommand(UnitAction.BUILD_REPAIR);

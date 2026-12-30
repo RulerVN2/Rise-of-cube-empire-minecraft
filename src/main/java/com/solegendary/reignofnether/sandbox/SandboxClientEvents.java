@@ -101,14 +101,32 @@ public class SandboxClientEvents {
         );
     }
 
+    private static boolean ancientFilled = false;
+
+    /** the buttons are built on first use: the registries are not ready when this class loads */
+    private static void fillAncient() {
+        if (ancientFilled) return;
+        ancientFilled = true;
+        ANCIENT.addEntityButton(com.solegendary.reignofnether.building.production.ProductionItems.PEASANT.getPlaceButton());
+        ANCIENT.addBuilding(com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE, null);
+    }
+
     /** the units row of the sandbox menu */
     public static List<Button> getUnitMenuButtons() {
-        return faction == ANCIENT ? List.of(getAncientPlaceholderButton()) : List.copyOf(getUnitButtons());
+        if (faction != ANCIENT) return List.copyOf(getUnitButtons());
+        fillAncient();
+        List<Button> buttons = new ArrayList<>(ANCIENT.getEntityButtons());
+        buttons.add(getAncientPlaceholderButton());                 // the rest of the faction is still to come
+        return buttons;
     }
 
     /** the buildings row of the sandbox menu */
     public static List<Button> getBuildingMenuButtons() {
-        return faction == ANCIENT ? List.of(getAncientPlaceholderButton()) : List.copyOf(getBuildingButtons());
+        if (faction != ANCIENT) return List.copyOf(getBuildingButtons());
+        fillAncient();
+        List<Button> buttons = new ArrayList<>(ANCIENT.getBuildingButtons());
+        buttons.add(getAncientPlaceholderButton());
+        return buttons;
     }
 
     public static List<BuildingPlaceButton> getBuildingButtons() {

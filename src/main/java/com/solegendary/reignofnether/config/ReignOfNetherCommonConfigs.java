@@ -40,6 +40,7 @@ public class ReignOfNetherCommonConfigs {
         BUILDER.comment("VillagersFaction");
         UnitCosts.VILLAGER.define(BUILDER);
         UnitCosts.SLAVE.define(BUILDER);
+        UnitCosts.PEASANT.define(BUILDER);
         UnitCosts.SCOUT_DOG.define(BUILDER);
         UnitCosts.SCOUT_CAT.define(BUILDER);
         UnitCosts.MILITIA.define(BUILDER);
@@ -143,6 +144,7 @@ public class ReignOfNetherCommonConfigs {
         BuildingCosts.HAUNTED_HOUSE.define(BUILDER);
         BuildingCosts.PUMPKIN_FARM.define(BUILDER);
         BuildingCosts.SCULK_CATALYST.define(BUILDER);
+        BuildingCosts.PASTURE.define(BUILDER);
         BuildingCosts.GRAVEYARD.define(BUILDER);
         BuildingCosts.SPIDER_LAIR.define(BUILDER);
         BuildingCosts.DUNGEON.define(BUILDER);
@@ -346,6 +348,7 @@ public class ReignOfNetherCommonConfigs {
         // VillagersFaction
         public static final ResourceCostConfigEntry VILLAGER = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.VILLAGER, "Villager Config");
         public static final ResourceCostConfigEntry SLAVE = ResourceCostConfigEntry.Unit(60,0,0,15,1, ResourceCosts.SLAVE, "Slave Config");
+        public static final ResourceCostConfigEntry PEASANT = ResourceCostConfigEntry.Unit(60,0,0,15,1, ResourceCosts.PEASANT, "Peasant Config");
         public static final ResourceCostConfigEntry SCOUT_DOG = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_DOG, "Scout Dog Config");
         public static final ResourceCostConfigEntry SCOUT_CAT = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.SCOUT_CAT, "Scout Cat Config");
         public static final ResourceCostConfigEntry FIELD_MEDIC = ResourceCostConfigEntry.Unit(65,0,65,28,2, ResourceCosts.FIELD_MEDIC, "Field Medic Config");
@@ -453,6 +456,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry HAUNTED_HOUSE = ResourceCostConfigEntry.Building(0,100,0, 10, ResourceCosts.HAUNTED_HOUSE, "Haunted House Config");
         public static final ResourceCostConfigEntry PUMPKIN_FARM = ResourceCostConfigEntry.Building(0,200,0, 0, ResourceCosts.PUMPKIN_FARM, "Pumpkin Farm Config");
         public static final ResourceCostConfigEntry SCULK_CATALYST = ResourceCostConfigEntry.Building(0,125,0, 12, ResourceCosts.SCULK_CATALYST, "Sculk Catalyst Config");
+        public static final ResourceCostConfigEntry PASTURE = ResourceCostConfigEntry.Building(0,300,0, 0, ResourceCosts.PASTURE, "Ancient Pasture Config");
         public static final ResourceCostConfigEntry GRAVEYARD = ResourceCostConfigEntry.Building(0,150,0, 0, ResourceCosts.GRAVEYARD, "Graveyard Config");
         public static final ResourceCostConfigEntry SPIDER_LAIR = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.SPIDER_LAIR, "Spider Lair Config");
         public static final ResourceCostConfigEntry DUNGEON = ResourceCostConfigEntry.Building(0,150,75, 0, ResourceCosts.DUNGEON, "Dungeon Config");
