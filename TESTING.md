@@ -5592,3 +5592,13 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 
 - The Gladiator sat too low in its frame (face behind the health bar); it is now drawn higher, same size.
 - Checked in the real client: nothing outside the frame at the top or sides.
+
+## ron-core: transports, units no longer walk back, orders onto land no longer freeze the server
+
+- Units put ashore were anchored to the landing spot, so whenever they were idle, or sent more than 30 blocks
+  away, they dropped their orders and walked back. They are no longer anchored. A unit anchored by the old
+  build is freed the next time it is put ashore.
+- A ship ordered onto dry land (to unload, or to reach a target on the shore) searched all the water it could
+  reach. It now keeps what it has already read: on a 90x90 pool the order went from about 220 ms to about 12 ms.
+- `transportsCarryUnitsAcross` and the Ancient one now also check that nobody ashore is anchored.
+- Not checked: in the real client, two players, a very large sea.

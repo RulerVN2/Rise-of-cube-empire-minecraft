@@ -4510,6 +4510,8 @@ public class RoceGameTests {
                 long hotAshore = hot.stream().filter(u -> u.isAlive() && !u.isPassenger() && u.getX() >= fireShore.getX() - 1 && !u.isInLava() && !u.isOnFire()).count();
                 com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-cargo] ashore at tick {}: {} of 6, lava {} of 2, health {} of {}", t[0], ashore, hotAshore, hot.get(0).getHealth(), hp[0]);
                 h.assertTrue(ashore == 6, "not all units got ashore: " + ashore);
+                // an anchored unit is pulled back to where it landed whenever it is idle or sent far away
+                h.assertTrue(own.stream().noneMatch(com.solegendary.reignofnether.unit.interfaces.Unit::hasAnchor), "a unit put ashore was anchored there");
                 if (seaType == EntityRegistrar.SHIP_ANCIENT_TRANSPORT.get()) {     // the shore is east: its left side faces east when it heads south
                     float off = Math.abs(net.minecraft.util.Mth.wrapDegrees(sea.getYRot()));
                     h.assertTrue(off < 25, "the bridge side is not to the shore, heading " + sea.getYRot());

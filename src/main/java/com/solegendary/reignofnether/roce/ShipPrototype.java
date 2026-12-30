@@ -222,7 +222,8 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             passenger.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
             if (passenger instanceof Unit u) {
                 Unit.fullResetBehaviours(u);
-                u.setAnchor(spot);
+                // no anchor: an anchored unit drops its orders and walks back whenever it is idle or far away
+                u.setAnchor(new BlockPos(0, 0, 0));
             }
         }
     }
@@ -467,6 +468,17 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
 
     /** as above, giving up only if the water comes no closer than {@code reach} blocks */
     private boolean sailTo(BlockPos dest, double reach) {
+        seenCells = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
+        seenNavigable = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
+        seenOpen = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
+        try {
+            return search(dest, reach);
+        } finally {
+            seenCells = seenNavigable = seenOpen = null;
+        }
+    }
+
+    private boolean search(BlockPos dest, double reach) {
         path.clear();
         closest = Double.MAX_VALUE;
         stuck = 0;
@@ -522,14 +534,19 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     private boolean square(BlockPos p, int r) {
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
             BlockPos c = p.offset(dx, 0, dz);
-            if (!isWater(c) || !level().getBlockState(c.above()).isAir()) return false;
+            if (!(seenCells == null ? openCell(c) : seenCells.computeIfAbsent(c.asLong(), (java.util.function.LongPredicate) k -> openCell(c)))) return false;
         }
         return true;
     }
 
-    private boolean navigable(BlockPos p) { return square(p, 2); }
+    private boolean openCell(BlockPos c) { return isWater(c) && level().getBlockState(c.above()).isAir(); }
+
+    /** only during a path search, which asks about the same cells many times: what was read once is kept */
+    private it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap seenCells, seenNavigable, seenOpen;
+
+    private boolean navigable(BlockPos p) { return seenCells == null ? square(p, 2) : seenNavigable.computeIfAbsent(p.asLong(), (java.util.function.LongPredicate) k -> square(p, 2)); }
     /** room to turn: cells without it cost more, and a straightened leg must have it */
-    private boolean openWater(BlockPos p) { return square(p, 3); }
+    private boolean openWater(BlockPos p) { return seenCells == null ? square(p, 3) : seenOpen.computeIfAbsent(p.asLong(), (java.util.function.LongPredicate) k -> square(p, 3)); }
 
     private boolean clearLine(BlockPos a, BlockPos b) {
         int steps = (int) Math.ceil(Math.sqrt(a.distSqr(b)) * 2);
