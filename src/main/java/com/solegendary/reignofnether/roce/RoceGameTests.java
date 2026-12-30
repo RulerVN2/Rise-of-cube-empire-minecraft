@@ -965,7 +965,7 @@ public class RoceGameTests {
         var lv = h.getLevel();
         var random = new java.util.Random(11);
         net.minecraft.world.entity.EntityType<?>[] types = {EntityRegistrar.STEAM_CHARIOT_UNIT.get(), EntityRegistrar.PIGLIN_MORTAR_UNIT.get(),
-                EntityRegistrar.NETHER_GOLEM_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), EntityRegistrar.WRAITH_UNIT.get()};
+                EntityRegistrar.NETHER_GOLEM_UNIT.get(), EntityRegistrar.MILITIA_UNIT.get(), EntityRegistrar.MOUNTED_CATAPULT_UNIT.get(), EntityRegistrar.WRAITH_UNIT.get(), EntityRegistrar.PEASANT_UNIT.get()};
         var army = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
         java.util.function.BiConsumer<Integer, Integer> recruit = (i, side) -> army.add((net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(
                 (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) types[i % types.length], lv,
@@ -1066,6 +1066,58 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_catapult_clip") public static void clearAfterCatapultClip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Ancient: the Pasture keeps Dark Sheep in its pen, at most two Peasants slaughter them and the food reaches the owner; another order takes a
+     *  Peasant off the pen, and a destroyed pen takes its sheep with it. */
+    @GameTest(template = "empty", batch = "roce_ancient_pasture", timeoutTicks = 2600)
+    public static void pastureFeedsTwoPeasants(GameTestHelper h) {
+        flatArea(h, 40, 40);
+        var lv = h.getLevel();
+        var res = new com.solegendary.reignofnether.resources.Resources("past_a", 0, 0, 0);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var b = com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE;
+        var dims = com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(b.getRelativeBlockData(lv));
+        BlockPos origin = com.solegendary.reignofnether.building.BuildingUtils.getBuildingOriginPos(h.absolutePos(new BlockPos(20, 0, 20)), false, net.minecraft.world.level.block.Rotation.NONE, dims);
+        var peasants = new java.util.ArrayList<com.solegendary.reignofnether.unit.units.ancient.PeasantUnit>();
+        for (int i = 0; i < 3; i++)
+            peasants.add((com.solegendary.reignofnether.unit.units.ancient.PeasantUnit) UnitServerEvents.spawnMob(EntityRegistrar.PEASANT_UNIT.get(), lv, h.absolutePos(new BlockPos(16 + i * 2, 1, 8)), "past_a"));
+        var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(b, origin, net.minecraft.world.level.block.Rotation.NONE, "past_a", peasants.stream().mapToInt(net.minecraft.world.entity.Entity::getId).toArray(), false, false, true, true);
+        h.assertTrue(bp instanceof com.solegendary.reignofnether.building.buildings.placements.PasturePlacement, "the Ancient Pasture was not placed: " + bp);
+        var pen = (com.solegendary.reignofnether.building.buildings.placements.PasturePlacement) bp;
+        int[] max = {0, 0};           // most sheep seen, most workers seen
+        h.onEachTick(() -> {
+            if (!pen.isBuilt) return;
+            max[0] = Math.max(max[0], pen.sheep().size());
+            max[1] = Math.max(max[1], pen.workers().size());
+        });
+        h.runAfterDelay(2000, () -> {
+            int carried = 0;
+            for (var p : peasants) carried += com.solegendary.reignofnether.resources.Resources.getTotalResourcesFromItems(p.getItems()).food;
+            int banked = res.food;
+            var workers = pen.workers();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[pasture] built {}, banked {} food, carried {}, sheep up to {}, workers up to {}", pen.isBuilt, banked, carried, max[0], max[1]);
+            var lacking = new StringBuilder();
+            for (var bl : pen.getBlocks()) if (!bl.getBlockState().isAir() && !bl.isPlaced(lv)) lacking.append(bl.getBlockState()).append(" is ").append(lv.getBlockState(bl.getBlockPos())).append("; ");
+            h.assertTrue(pen.isBuilt, "the pen is not built, placed " + pen.getBlocksPlaced() + "/" + pen.getBlocks().size() + " self " + pen.selfBuilding + " " + lacking);
+            h.assertTrue(max[0] >= 1 && max[0] <= 2, "sheep in the pen: " + max[0]);
+            h.assertTrue(max[1] == 2, "two Peasants should work here, most seen: " + max[1]);
+            h.assertTrue(banked + carried >= 150, "too little meat: banked " + banked + ", carried " + carried);
+            var gone = workers.get(0);
+            new com.solegendary.reignofnether.unit.UnitActionItem("past_a", com.solegendary.reignofnether.unit.UnitAction.MOVE, -1, new int[] {gone.getId()},
+                    h.absolutePos(new BlockPos(3, 1, 3)), BlockPos.ZERO).action(lv);
+            h.assertTrue(!pen.worksHere(gone), "a move order should take the Peasant off the pen");
+        });
+        h.runAfterDelay(2100, () -> {
+            var left = new java.util.ArrayList<>(pen.sheep());
+            forget(pen);
+            h.runAfterDelay(300, () -> {
+                h.assertTrue(left.stream().allMatch(net.minecraft.world.entity.Entity::isRemoved), "sheep outlived their pen");
+                com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+                h.succeed();
+            });
+        });
+    }
+    @AfterBatch(batch = "roce_ancient_pasture") public static void clearAfterAncientPasture(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** War Bear (Illager): the paw swipe hurts at most 3 enemies around the target, for 40% of the bite (it once hit up to 6 for the full bite). */
     @GameTest(template = "empty", batch = "roce_bear_swipe", timeoutTicks = 400)

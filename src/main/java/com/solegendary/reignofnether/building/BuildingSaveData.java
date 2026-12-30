@@ -188,6 +188,7 @@ public class BuildingSaveData extends SavedData {
             case com.solegendary.reignofnether.building.buildings.illagers.WarCamp.buildingName -> building = Buildings.WAR_CAMP;
             case com.solegendary.reignofnether.building.buildings.illagers.MiniWarCamp.buildingName -> building = Buildings.MINI_WAR_CAMP;
             case com.solegendary.reignofnether.building.buildings.illagers.PotatoFarm.buildingName -> building = Buildings.POTATO_FARM;
+            case com.solegendary.reignofnether.building.buildings.ancient.AncientPasture.buildingName -> building = Buildings.ANCIENT_PASTURE;
             case com.solegendary.reignofnether.building.buildings.illagers.IllagerStockpile.buildingName -> building = Buildings.ILLAGER_STOCKPILE;
             case com.solegendary.reignofnether.building.buildings.illagers.IllagerTent.buildingName -> building = Buildings.ILLAGER_TENT;
             case com.solegendary.reignofnether.building.buildings.illagers.GreatTent.buildingName -> building = Buildings.GREAT_TENT;

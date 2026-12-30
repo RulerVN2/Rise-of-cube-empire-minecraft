@@ -127,6 +127,8 @@ public class ClientModEvents {
         evt.registerEntityRenderer(EntityRegistrar.WRAITH_UNIT.get(), WraithRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.VILLAGER_UNIT.get(), VillagerUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SLAVE_UNIT.get(), com.solegendary.reignofnether.unit.modelling.renderers.SlaveUnitRenderer::new);
+        evt.registerEntityRenderer(EntityRegistrar.PEASANT_UNIT.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("ancient_peasant", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.PEASANT), "ancient_peasant", 0.9375F, 0.5F, true));
+        evt.registerEntityRenderer(EntityRegistrar.DARK_SHEEP.get(), ctx -> new com.solegendary.reignofnether.unit.modelling.renderers.RoceBbRenderer<>(ctx, new com.solegendary.reignofnether.unit.modelling.models.RoceBbModel<>("ancient_dark_sheep", com.solegendary.reignofnether.unit.modelling.models.RoceBbModel.Kind.GRAZER), "ancient_dark_sheep", 0.7F, 0.6F, true));
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_DOG_UNIT.get(), DogUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.SCOUT_CAT_UNIT.get(), CatUnitRenderer::new);
         evt.registerEntityRenderer(EntityRegistrar.MILITIA_UNIT.get(), VillagerUnitRenderer::new);

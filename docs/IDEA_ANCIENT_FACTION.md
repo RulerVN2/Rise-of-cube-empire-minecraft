@@ -41,6 +41,7 @@ Sources are kept in `tools/art_packs/ancient/` (not in the jar). The pack is art
 Credits: only the Plague Doctor states its base (Beakmask Plague Doctor by @yair, CC BY 4.0). The notes also name third-party bases without a source or licence (bow, mace by Sapixcraft, iron golem, shield, spear, diamond axe). These need their sources before a release.
 
 ## Decisions by the owner
+- Done in the sandbox (prototype): the Peasant and the Pasture (300 wood). Still missing for them: a storage building.
 - The Pasture: its animal is the Dark Sheep, which stands still; 2 workers per Pasture slaughter it for food; it costs more than a normal Farm (a normal Farm is 150 wood).
 - The Warden and the Sculk Catalyst belong to the Ancient faction. Not applied yet: in the code The Horde still builds the Sculk Catalyst (night source, 12 population, needed for its market upgrade), and the Warden is still in its survival waves.
 

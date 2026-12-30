@@ -25,7 +25,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS, PEASANT, GRAZER }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -205,6 +205,19 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
 
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (kind == Kind.PEASANT) {              // Ancient Peasant: one "work" clip for building, gathering and slaughtering
+            if (RoceBbRenderer.drawingPortrait) play("idle", ageInTicks / 20.0F);
+            else if (this.attackTime > 0.0F || e.swinging) play("work", ageInTicks / 20.0F);
+            else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 9.4F * len("walk"));
+            else play("idle", ageInTicks / 20.0F);
+            return;
+        }
+        if (kind == Kind.GRAZER) {               // Dark Sheep: it stands, and now and then lowers its head to graze
+            float t = ageInTicks / 20.0F + e.getId() * 2.7F;
+            if (t % 9.0F < len("graze")) play("graze", t % 9.0F);
+            else play("idle", t);
+            return;
+        }
         if (kind == Kind.CLIPS) {                // Steam Chariot, Piglin Mortar, Nether Golem, Mounted Catapult: the attack runs from the unit's synced tick counter
             var unit = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) e;
             String blow = unit.isActMelee() ? "melee" : clips.containsKey("throw") ? "throw" : "attack";

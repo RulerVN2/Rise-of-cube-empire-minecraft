@@ -5506,3 +5506,11 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 
 ## ron-core: a sandbox placeholder for the Ancient faction
 - The sandbox faction button now also cycles to "Ancient" (Warden face). Its units and buildings rows show one placeholder button that does nothing. The faction does not exist anywhere else: not in the lobby, no units, no buildings.
+
+## ron-core: Ancient Peasant and Pasture (sandbox only)
+- In the sandbox, the Ancient faction now has the Peasant (worker, 60 food) and the Pasture (300 wood), next to the placeholder button. It is still not in the lobby.
+- The Pasture raises Dark Sheep (one every 40 s, at most 2), which stand still. At most 2 Peasants work at one Pasture: its builders, or Peasants sent to it with a right-click. Each sheep gives 75 food. Another order takes a Peasant off the pen. Ancient has no storage building yet, so the Pasture banks the food itself. The sheep vanish with their Pasture.
+- GameTest `pastureFeedsTwoPeasants`.
+- Checked in the real game (sandbox): the two models and the Peasant's portrait, building a Pasture, the builders staying to work, sheep appearing and being slaughtered, food going up. Fixed there: the builders were not taken on after finishing the pen; the group icons were missing.
+- Not checked there: the Peasant's work animation up close, the third Peasant being refused, the right-click order, saving and loading, multiplayer. Numbers are a first guess.
+- Known: the roof hides the sheep from most of the RTS camera angles; the drawing contains Sculk Catalysts, so a unit dying beside a Pasture spreads sculk on the ground, as in vanilla.
