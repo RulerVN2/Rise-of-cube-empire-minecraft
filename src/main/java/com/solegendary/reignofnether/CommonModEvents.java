@@ -80,6 +80,7 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.LAVA_TANK_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit.createAttributes().build());
         evt.put(EntityRegistrar.NETHER_GOLEM_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit.createAttributes().build());
         evt.put(EntityRegistrar.PIGLIN_MORTAR_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit.createAttributes().build());
+        evt.put(EntityRegistrar.NETHER_GUARD_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit.createAttributes().build());
         evt.put(EntityRegistrar.STEAM_CHARIOT_UNIT.get(), com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit.createAttributes().build());
         evt.put(EntityRegistrar.GILDED_TUSKER_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit.createAttributes().build());
         evt.put(EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanUnit.createAttributes().build());

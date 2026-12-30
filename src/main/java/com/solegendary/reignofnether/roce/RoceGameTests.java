@@ -4061,6 +4061,272 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_ship_build_anc") public static void clearAfterShipBuildAnc(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** A ship against still Militia on rocks in the water; hands the health each has lost to the check after 260 ticks. */
+    /** Nether Guard: each landed blow shortens the next swing down to a floor, the damage stays, a pause starts over,
+     *  and it takes a Portal Military with a Bastion. */
+    @GameTest(template = "empty", batch = "roce_guard", timeoutTicks = 500)
+    public static void netherGuardFrenzy(GameTestHelper h) {
+        flat(h);
+        var lv = h.getLevel();
+        var guard = (com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit) UnitServerEvents.spawnMob(
+                EntityRegistrar.NETHER_GUARD_UNIT.get(), lv, h.absolutePos(new BlockPos(4, 0, 4)), "guard_a");
+        var man = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(5, 0, 4)), "guard_b");
+        man.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        man.setHealth(1000);
+        man.setNoAi(true);
+        var blows = new ArrayList<int[]>();     // tick, swing length in force after it
+        var lost = new ArrayList<Float>();
+        float[] last = {1000};
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 2) guard.setUnitAttackTargetForced(man);
+            if (man.getHealth() < last[0]) {
+                blows.add(new int[] {t[0], (int) guard.getAttackCooldown()});
+                lost.add(last[0] - man.getHealth());
+                last[0] = man.getHealth();
+            }
+            if (t[0] == 200) {
+                var gaps = new ArrayList<Integer>();
+                for (int i = 1; i < blows.size(); i++) gaps.add(blows.get(i)[0] - blows.get(i - 1)[0]);
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[guard] ticks between blows {}, damage {}", gaps, lost);
+                h.assertTrue(blows.size() >= 9, "hardly fought: " + blows.size());
+                h.assertTrue(guard.getChain() == 3 && guard.isFrenzied() && guard.getAttackCooldown() == 13, "not frenzied: " + guard.getChain());
+                h.assertTrue(gaps.stream().skip(4).allMatch(g -> g >= 9 && g <= 16), "gaps at the top " + gaps);
+                h.assertTrue(lost.stream().allMatch(d -> Math.abs(d - lost.get(0)) < 0.01f), "damage changed " + lost);
+                man.discard();
+            }
+            if (t[0] == 300) {
+                h.assertTrue(guard.getChain() == 0 && guard.getAttackCooldown() == 20, "did not calm down: " + guard.getChain());
+                var portal = com.solegendary.reignofnether.building.Buildings.PORTAL_MILITARY;
+                h.assertTrue(portal.productions.get().stream().anyMatch(i -> i == com.solegendary.reignofnether.building.production.ProductionItems.NETHER_GUARD),
+                        "not in the Military Portal");
+                guard.discard();
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_guard") public static void clearAfterGuard(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    // ---- the elite (tier 4) warships ----
+    private static ShipPrototype eliteShip(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type, int x, int z, String owner) {
+        var ship = (ShipPrototype) UnitServerEvents.spawnMob(type, h.getLevel(), h.absolutePos(new BlockPos(x, 1, z)), owner);
+        h.assertTrue(ship != null, "Ship did not spawn");
+        return ship;
+    }
+
+    private static void eliteSea(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        fill(h, 1, 57, -5, -5, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -4, 0, 2, 30, Blocks.WATER);
+    }
+
+    private static void eliteDone(GameTestHelper h) {
+        h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO), h.absolutePos(new BlockPos(60, 10, 34))),
+                e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+        fill(h, 1, 57, -5, -1, 1, 31, Blocks.DIRT);
+        fill(h, 1, 57, 0, 0, 1, 31, Blocks.GRASS_BLOCK);
+        h.succeed();
+    }
+
+    /** An elite ship takes on an enemy ship, and pays no heed to a soldier ashore. */
+    private static void eliteAgainstShip(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type) {
+        eliteSea(h);
+        fill(h, 20, 20, -4, 0, 24, 24, Blocks.STONE);
+        var ship = eliteShip(h, type, 10, 16, "cap_a");
+        ShipPrototype[] prey = new ShipPrototype[1];
+        MilitiaUnit[] man = new MilitiaUnit[1];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 5) {
+                prey[0] = eliteShip(h, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), 23, 16, "cap_b");
+                prey[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                prey[0].setHealth(1000);
+                man[0] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(20, 1, 24)), "cap_b");
+                man[0].setNoAi(true);
+                ship.setYRot(-90);
+                ship.setUnitAttackTargetForced(man[0]);
+                h.assertTrue(ship.getTarget() != man[0], ship.hull() + " took a soldier ashore for a target");
+                ship.setUnitAttackTargetForced(prey[0]);
+            }
+            if (t[0] == 300) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[elite] {}: {} attacks, the transport lost {}", ship.hull(), ship.shotsFired, 1000 - prey[0].getHealth());
+                h.assertTrue(ship.shotsFired > 1 && prey[0].getHealth() < 960, ship.hull() + " hardly hurt the ship: " + (1000 - prey[0].getHealth()));
+                h.assertTrue(man[0].getHealth() == man[0].getMaxHealth(), ship.hull() + " hurt the soldier");
+                eliteDone(h);
+            }
+        });
+    }
+
+    /** An elite ship bombards an enemy building on the shore. */
+    private static void eliteAgainstBuilding(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type) {
+        eliteSea(h);
+        fill(h, 24, 44, -4, 0, 6, 28, Blocks.STONE);
+        var lv = h.getLevel();
+        var town = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(26, 0, 12)), "cap_b");
+        for (var block : town.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+        town.initPlacedBlocks();
+        var ship = eliteShip(h, type, 12, 16, "cap_a");
+        int[] t = {0};
+        float[] before = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 10) {
+                before[0] = town.getHealth();
+                ship.setYRot(-90);
+                ship.setAttackBuildingTarget(town.originPos, true);
+            }
+            if (t[0] == 400) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[elite] {}: {} attacks, the building lost {} of {}", ship.hull(), ship.shotsFired, before[0] - town.getHealth(), before[0]);
+                h.assertTrue(ship.shotsFired > 0 && town.getHealth() < before[0], ship.hull() + " did not hurt the building");
+                forget(town);
+                eliteDone(h);
+            }
+        });
+    }
+
+    /** Dive: only ships find or hurt the submarine, it mines ships from below, shells nothing, and keeps its depth when saved. */
+    @GameTest(template = "empty", batch = "roce_elite_dive", timeoutTicks = 600)
+    public static void submarineDivesAndSurfaces(GameTestHelper h) {
+        eliteSea(h);
+        var lv = h.getLevel();
+        var sub = eliteShip(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get(), 10, 16, "cap_a");
+        var foe = eliteShip(h, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), 50, 28, "cap_b");
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        foe.setHealth(1000);
+        var man = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, h.absolutePos(new BlockPos(10, 1, 26)), "cap_b");
+        man.setNoAi(true);
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 5) {
+                var button = sub.getAbilities().get().stream().filter(a -> a.action == com.solegendary.reignofnether.unit.UnitAction.TOGGLE_SHIP_MODE).findFirst().orElse(null);
+                h.assertTrue(button != null, "no dive button");
+                button.use(lv, sub, sub.blockPosition());
+                h.assertTrue(sub.mode() == ShipPrototype.DIVING, "not diving");
+            }
+            if (t[0] == 45) {
+                h.assertTrue(sub.isSubmerged(), "not under water");
+                float full = sub.getHealth();
+                sub.hurt(lv.damageSources().mobAttack(man), 50);
+                h.assertTrue(sub.getHealth() == full, "a soldier hurt a submarine under water");
+                sub.invulnerableTime = 0;
+                var gunship = (ShipPrototype) EntityRegistrar.SHIP_PIERCER.get().create(lv);     // a transport hits for nothing
+                gunship.setOwnerName("cap_b");
+                sub.hurt(lv.damageSources().mobAttack(gunship), 50);
+                h.assertTrue(sub.getHealth() < full, "a ship could not hurt it: " + sub.getHealth() + " of " + full);
+                var tag = new net.minecraft.nbt.CompoundTag();
+                h.assertTrue(sub.save(tag), "not saved");
+                var copy = (ShipPrototype) EntityRegistrar.SHIP_STEAM_SUBMARINE.get().create(lv);
+                copy.load(tag);
+                h.assertTrue(copy.isSubmerged(), "loaded at depth " + copy.mode());
+                sub.setUnitAttackTargetForced(foe);
+            }
+            if (t[0] == 400) {
+                h.assertTrue(sub.shotsFired > 0 && foe.getHealth() < 1000, "no mine struck from below: " + sub.shotsFired + " shots");
+                sub.toggleMode();
+            }
+            if (t[0] == 460) {
+                h.assertTrue(sub.mode() == ShipPrototype.SURFACE, "did not surface: " + sub.mode());
+                eliteDone(h);
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_elite_dive") public static void clearAfterDive(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Acid takes 3 armour off the ship it breaks on, once however often, and the armour comes back. */
+    @GameTest(template = "empty", batch = "roce_elite_acid", timeoutTicks = 700)
+    public static void witchDestroyerAcidEatsArmour(GameTestHelper h) {
+        eliteSea(h);
+        var witch = eliteShip(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), 10, 16, "cap_a");
+        var foe = eliteShip(h, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), 24, 16, "cap_b");
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        foe.setHealth(1000);
+        int[] t = {0};
+        double[] lowest = {99};
+        h.onEachTick(() -> {
+            t[0]++;
+            lowest[0] = Math.min(lowest[0], foe.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR));
+            if (t[0] == 5) witch.toggleMode();
+            if (t[0] == 40) {
+                h.assertTrue(witch.mode() == ShipPrototype.ACID, "no acid loaded");
+                witch.setYRot(-90);
+                witch.setUnitAttackTargetForced(foe);
+            }
+            if (t[0] == 400) {
+                h.assertTrue(lowest[0] == 5, "armour went to " + lowest[0]);
+                h.assertTrue(foe.getHealth() < 1000, "acid did no harm");
+                ShipPrototype.class.cast(witch).discard();
+            }
+            if (t[0] == 560) {
+                h.assertTrue(foe.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == 8, "armour did not come back");
+                eliteDone(h);
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_elite_acid") public static void clearAfterAcidShip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** A shipyard builds its elite warship only once its owner has the faction's greatest building. */
+    @GameTest(template = "empty", batch = "roce_elite_lock", timeoutTicks = 100)
+    public static void eliteShipsNeedTheGreatestBuilding(GameTestHelper h) {
+        flatArea(h, 60, 34);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 17, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 18, 30, Blocks.STONE);
+        var res = new com.solegendary.reignofnether.resources.Resources("yard_e", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(2, 0, 20)), "yard_e");
+        var port = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SHIPYARD, h.absolutePos(new BlockPos(24, 0, 11)), "yard_e");
+        for (var placed : List.of(port, home)) {
+            for (var block : placed.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+            placed.initPlacedBlocks();
+        }
+        var sub = com.solegendary.reignofnether.building.production.ProductionItems.SHIP_STEAM_SUBMARINE;
+        h.assertFalse(port.startProductionItem(sub), "built without a Castle");
+        var castle = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.CASTLE, h.absolutePos(new BlockPos(2, 20, 2)), "yard_e");
+        h.assertTrue(port.startProductionItem(sub), "refused with a Castle");
+        port.productionQueue.get(0).ticksLeft = 1;
+        h.runAfterDelay(30, () -> {
+            var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port.centrePos).inflate(30), s -> s.getOwnerName().equals("yard_e"));
+            h.assertTrue(ships.size() == 1 && ships.get(0).hull() == ShipPrototype.Hull.STEAM_SUBMARINE, "ships built: " + ships.size());
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+            ships.forEach(net.minecraft.world.entity.Entity::discard);
+            forget(home, port, castle);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_elite_lock") public static void clearAfterEliteLock(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_elite_s0", timeoutTicks = 600)
+    public static void steamSubmarineFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get()); }
+    @AfterBatch(batch = "roce_elite_s0") public static void clearAfter_roce_elite_s0(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_b0", timeoutTicks = 600)
+    public static void steamSubmarineBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get()); }
+    @AfterBatch(batch = "roce_elite_b0") public static void clearAfter_roce_elite_b0(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_s1", timeoutTicks = 600)
+    public static void raiderFlagshipFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_RAIDER_FLAGSHIP.get()); }
+    @AfterBatch(batch = "roce_elite_s1") public static void clearAfter_roce_elite_s1(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_b1", timeoutTicks = 600)
+    public static void raiderFlagshipBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_RAIDER_FLAGSHIP.get()); }
+    @AfterBatch(batch = "roce_elite_b1") public static void clearAfter_roce_elite_b1(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_s2", timeoutTicks = 600)
+    public static void witchDestroyerFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get()); }
+    @AfterBatch(batch = "roce_elite_s2") public static void clearAfter_roce_elite_s2(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_s3", timeoutTicks = 600)
+    public static void netherCruiserFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_NETHER_CRUISER.get()); }
+    @AfterBatch(batch = "roce_elite_s3") public static void clearAfter_roce_elite_s3(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_b3", timeoutTicks = 600)
+    public static void netherCruiserBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_NETHER_CRUISER.get()); }
+    @AfterBatch(batch = "roce_elite_b3") public static void clearAfter_roce_elite_b3(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_s4", timeoutTicks = 600)
+    public static void ancientCaravelFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_ANCIENT_CARAVEL.get()); }
+    @AfterBatch(batch = "roce_elite_s4") public static void clearAfter_roce_elite_s4(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_elite_b4", timeoutTicks = 600)
+    public static void ancientCaravelBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_ANCIENT_CARAVEL.get()); }
+    @AfterBatch(batch = "roce_elite_b4") public static void clearAfter_roce_elite_b4(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     private static void ancientGunnery(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type, int[][] spots, String[] owners,
             java.util.function.BiConsumer<ShipPrototype, float[]> check) {
         flatArea(h, 60, 34);
@@ -4159,7 +4425,7 @@ public class RoceGameTests {
     }
 
     /** every armed fleet ship hurts a building ashore that it is ordered against; the Lava Ghast (ships only) and the transports do not */
-    @GameTest(template = "empty", batch = "roce_ship_siege", timeoutTicks = 9000)
+    @GameTest(template = "empty", batch = "roce_ship_siege", timeoutTicks = 14000)
     public static void shipsAttackBuildings(GameTestHelper h) {
         shipLake(h);
         var hulls = ShipPrototype.Hull.values();
@@ -4403,6 +4669,7 @@ public class RoceGameTests {
                     h.assertTrue(ships.size() == 1, "no ship after its build time, progress left " + (port[0].productionQueue.isEmpty() ? 0 : port[0].productionQueue.get(0).ticksLeft));
                 if (ships.size() == 1 && ships.get(0).blockPosition().distSqr(rally.above()) < 25) {
                     com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-play] {}: ship at the rally point {} ticks after the order", yardType.name, age);
+                    forget(port[0], home);
                     com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
                     h.succeed();
                 }

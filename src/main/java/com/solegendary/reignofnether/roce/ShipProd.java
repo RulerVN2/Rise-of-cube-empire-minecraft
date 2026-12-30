@@ -55,6 +55,25 @@ public class ShipProd extends ProductionItem implements IUnitProductionItem {
         return probe.freeWater(from);
     }
 
+    /** tier 4: an elite warship asks for its faction's greatest building */
+    public static com.solegendary.reignofnether.building.Building requirement(ShipPrototype.Hull hull) {
+        return switch (hull) {
+            case STEAM_SUBMARINE -> com.solegendary.reignofnether.building.Buildings.CASTLE;
+            case RAIDER_FLAGSHIP -> com.solegendary.reignofnether.building.Buildings.WOODLAND_MANSION;
+            case WITCH_DESTROYER -> com.solegendary.reignofnether.building.Buildings.STRONGHOLD;
+            case NETHER_CRUISER -> com.solegendary.reignofnether.building.Buildings.FORTRESS;
+            case ANCIENT_CARAVEL -> com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT;
+            default -> null;
+        };
+    }
+
+    private boolean unlockedFor(String owner) {
+        var need = requirement(hull);
+        return need == null || com.solegendary.reignofnether.research.ResearchServerEvents.playerHasCheat(owner, "modifythephasevariance")
+                || com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().stream()
+                        .anyMatch(b -> b.isBuilt && b.getBuilding() == need && b.ownerName.equals(owner));
+    }
+
     private void launch(ServerLevel level, ProductionPlacement shipyard) {
         BlockPos water = berth(level, shipyard);
         if (water == null) {     // the berth filled up while it was being built: give the price back
@@ -71,7 +90,11 @@ public class ShipProd extends ProductionItem implements IUnitProductionItem {
 
     @Override
     public String getProduceErrorMsg(ProductionPlacement shipyard) {
-        return shipyard.getLevel() instanceof ServerLevel server && berth(server, shipyard) == null ? NO_BERTH : null;
+        if (shipyard.getLevel() instanceof ServerLevel server) {
+            if (!unlockedFor(shipyard.ownerName)) return "building.reignofnether.elite_ship_locked";
+            if (berth(server, shipyard) == null) return NO_BERTH;
+        }
+        return null;
     }
 
     /** the hull a unit name stands for, or null */
@@ -104,7 +127,10 @@ public class ShipProd extends ProductionItem implements IUnitProductionItem {
     }
 
     public StartProductionButton getStartButton(ProductionPlacement prodBuilding, Keybinding hotkey) {
-        return new StartProductionButton(shipName(), icon, hotkey, () -> false, () -> true, tooltip(), this);
+        return new StartProductionButton(shipName(), icon, hotkey, () -> false,
+                () -> requirement(hull) == null || com.solegendary.reignofnether.building.BuildingClientEvents.hasFinishedBuilding(requirement(hull))
+                        || com.solegendary.reignofnether.research.ResearchClient.hasCheat("modifythephasevariance"),
+                tooltip(), this);
     }
 
     public StopProductionButton getCancelButton(ProductionPlacement prodBuilding, boolean first) {

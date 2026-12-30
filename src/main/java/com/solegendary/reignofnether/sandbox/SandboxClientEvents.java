@@ -95,7 +95,8 @@ public class SandboxClientEvents {
         ANCIENT.addEntityButton(com.solegendary.reignofnether.building.production.ProductionItems.WARDEN.getPlaceButton());
         for (var ship : new com.solegendary.reignofnether.roce.ShipProd[] {
                 com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_TRANSPORT, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_TRIREME,
-                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FIRE_GALLEY })
+                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FIRE_GALLEY,
+                com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_CARAVEL })
             ANCIENT.addEntityButton(ship.getPlaceButton());
         for (var building : com.solegendary.reignofnether.building.Buildings.ancientFaction())
             ANCIENT.addBuilding(building, null);

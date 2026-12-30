@@ -36,6 +36,25 @@ public class RoceShell extends ThrowableItemProjectile {
     public boolean isGreatbolt() { return this.entityData.get(GREATBOLT); }
     /** ROCE (ship prototypes): drawn as the tumbling shot of the ship's model, 0 = not from such a ship (see RocketShellRenderer.SHIP_SHOTS). */
     public static final int MORTAR_SHELL = 5, GOLEM_ROCK = 6, ECHO_STONE = 7, SOUL_MACE = 8, PEBBLE = 9;
+    /** the elite warships' lobbed shots */
+    public static final int DECK_SHELL = 10, STONE_BALL = 11, ACID_FLASK = 12, FIRE_CHARGE = 13, SOUL_BOULDER = 14;
+    private float acid;
+    public void setAcid(float damage) { acid = damage; }
+
+    /** the Witch Destroyer's flask: hurts the enemies it breaks on and eats into a ship's armour; no crater */
+    private void splashAcid(LivingEntity owner) {
+        if (owner != null)
+            for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.0))) {
+                if (!victim.isAlive() || !com.solegendary.reignofnether.roce.RoceShipBolt.enemy(owner, victim)) continue;
+                if (victim instanceof com.solegendary.reignofnether.roce.ShipPrototype ship) ship.corrode();
+                victim.hurt(damageSources().mobProjectile(this, owner), acid);
+            }
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ITEM_SLIME, getX(), getY(), getZ(), 20, 0.5, 0.4, 0.5, 0.05);
+            level().playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.SPLASH_POTION_BREAK, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 0.8F);
+        }
+        discard();
+    }
     /** ROCE (Ancient Dromon): a small stone that breaks no blocks and hurts every enemy unit it lands on or beside, and each stone of a volley counts. 0 = an exploding shell */
     private float pebble = 0;
     public void setPebble(float damage) { this.pebble = damage; }
@@ -139,6 +158,7 @@ public class RoceShell extends ThrowableItemProjectile {
             if (result instanceof net.minecraft.world.phys.EntityHitResult touched)
                 touched.getEntity().getBoundingBox().inflate(0.3).clip(position(), position().add(getDeltaMovement())).ifPresent(this::setPos);
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
+            if (acid > 0) { splashAcid(owner); return; }
             if (pebble > 0) {
                 if (result instanceof net.minecraft.world.phys.BlockHitResult block && owner instanceof com.solegendary.reignofnether.roce.ShipPrototype ship)
                     ship.shotStruck(block.getBlockPos(), ship.hull().siege() / com.solegendary.reignofnether.roce.ShipPrototype.PEBBLE_COUNT);

@@ -5607,3 +5607,16 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   Units and ship survived a server restart. 125 portraits drawn, none past its frame (the Headhunter's badge sits
   on the corner by design). All units looked at in the world, no model or texture error in the client log.
 - Not checked: two players, buildings (schematics and building blocks), a very large sea, a slow computer's frame rate.
+
+## ron-core: elite (tier 4) warships and the Nether Guard
+
+- Steam Submarine (Villager, can dive), Raider Flagship (Illager), Witch Destroyer (Horde, magic or acid), Nether Cruiser and
+  Ancient Caravel: built at each shipyard once the faction's greatest building stands. They fight ships and buildings only
+  (the Witch Destroyer ships only). Under water the submarine is found and hurt by ships only. Designs: the owner's packs.
+- Nether Guard (Military Portal, needs a Bastion): each landed blow shortens the next swing, 20, 18, 16, then 13 ticks; damage
+  stays; 3 seconds without a hit start over. Hotkey "[" (the Portal's ten slots were taken).
+- Portraits: Knight and the new ships drawn inside their frames.
+- Tested: all game tests and unit tests; real client and server with 270 units fighting (mean tick under 28 ms, no exception,
+  no "Can't keep up"); submarine depth and ammunition survive a restart; 131 portraits; new models looked at in the world.
+- Not tested: two players, a match against these ships by hand (balance), the dive in shallow water (the hull dips into the
+  bed), FPS on a slow computer.

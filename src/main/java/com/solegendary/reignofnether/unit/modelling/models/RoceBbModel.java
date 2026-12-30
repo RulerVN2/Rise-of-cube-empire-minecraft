@@ -25,7 +25,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS, PEASANT, GRAZER, ANCIENT }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS, PEASANT, GRAZER, ANCIENT, GUARD }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -221,6 +221,33 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         else play(unit.idleClip(), ageInTicks / 20.0F);
     }
 
+    /** the elite warships: separate attack clips against ships and buildings, and the clips of a mode (under water, acid) */
+    private void animateElite(com.solegendary.reignofnether.roce.ShipPrototype ship, String prefix, float ageInTicks) {
+        boolean moving = (ship.getX() - ship.xo) * (ship.getX() - ship.xo) + (ship.getZ() - ship.zo) * (ship.getZ() - ship.zo) > 1.0E-4;
+        float since = (ageInTicks - ship.attackStart) / 20.0F, changed = (ageInTicks - ship.modeStart) / 20.0F;
+        var weapon = ship.hull().weapon;
+        boolean submarine = weapon == com.solegendary.reignofnether.roce.ShipPrototype.Weapon.SUBMARINE;
+        boolean witch = weapon == com.solegendary.reignofnether.roce.ShipPrototype.Weapon.WITCH;
+        boolean under = submarine && ship.isSubmerged(), acid = witch && ship.mode() == com.solegendary.reignofnether.roce.ShipPrototype.ACID;
+        if (RoceBbRenderer.drawingPortrait) { play(prefix + "idle", ageInTicks / 20.0F); return; }
+        String shift = submarine ? (ship.mode() == com.solegendary.reignofnether.roce.ShipPrototype.DIVING ? "dive"
+                        : ship.mode() == com.solegendary.reignofnether.roce.ShipPrototype.SURFACING ? "surface" : null)
+                : witch ? (acid ? "switch_to_acid" : "switch_to_magic") : null;
+        String attack = switch (weapon) {
+            case SUBMARINE -> ship.attackingBuilding ? "attack_cannon" : under ? "attack_mine_submerged" : "attack_mine";
+            case FLAGSHIP -> ship.attackingBuilding ? "attack_structure" : "attack_ship";
+            case WITCH -> acid ? "attack_acid" : "attack_magic";
+            case CRUISER -> ship.attackingBuilding ? "fire_mortar" : "fire_volley";
+            default -> ship.attackingBuilding ? "soul_catapult" : "birdshot";
+        };
+        String stride = weapon == com.solegendary.reignofnether.roce.ShipPrototype.Weapon.FLAGSHIP ? "row" : "sail";
+        if (shift != null && changed >= 0 && changed < len(prefix + shift)) play(prefix + shift, changed);
+        else if (since >= 0 && since < len(prefix + attack)) play(prefix + attack, since);
+        else if (under) play(prefix + "submerged", ageInTicks / 20.0F);
+        else if (moving) play(prefix + stride + (acid ? "_acid" : ""), ageInTicks / 20.0F);
+        else play(prefix + "idle" + (acid ? "_acid" : ""), ageInTicks / 20.0F);
+    }
+
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         if (kind == Kind.ANCIENT) {
@@ -235,6 +262,15 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             if (st != null && ageInTicks >= st && ageInTicks - st < ticks) play("work", (ageInTicks - st) / 20.0F);
             else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 9.4F * len("walk"));
             else play("idle", ageInTicks / 20.0F);
+            return;
+        }
+        if (kind == Kind.GUARD) {                // Nether Guard: a swing per blow, the frenzied one once it has built up
+            var guard = (com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit) e;
+            String prefix = "animation.nether.nether_guard.", swing = prefix + (guard.isFrenzied() ? "frenzy" : "attack");
+            float since = (ageInTicks - guard.swingStart) / 20.0F;
+            if (!RoceBbRenderer.drawingPortrait && since >= 0 && since < len(swing)) play(swing, since);
+            else if (!RoceBbRenderer.drawingPortrait && limbSwingAmount > 0.05F) play(prefix + "walk", limbSwing / 9.4F * len(prefix + "walk"));
+            else play(prefix + "idle", ageInTicks / 20.0F);
             return;
         }
         if (kind == Kind.GRAZER) {               // Dark Sheep: it stands, and now and then lowers its head to graze
@@ -258,6 +294,10 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             String prefix = ship.hull().clips;
             float since = (ageInTicks - ship.attackStart) / 20.0F;
             float landing = (ageInTicks - ship.unloadStart) / 20.0F;
+            if (ship.hull().elite()) {
+                animateElite(ship, prefix, ageInTicks);
+                return;
+            }
             if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "unload") && landing >= 0 && landing < len(prefix + "unload")) play(prefix + "unload", landing);
             else if (!RoceBbRenderer.drawingPortrait && clips.containsKey(prefix + "attack") && since >= 0 && since < len(prefix + "attack")) play(prefix + "attack", since);
             else if (!RoceBbRenderer.drawingPortrait && (e.getX() - e.xo) * (e.getX() - e.xo) + (e.getZ() - e.zo) * (e.getZ() - e.zo) > 1.0E-4) play(prefix + "sail", ageInTicks / 20.0F);

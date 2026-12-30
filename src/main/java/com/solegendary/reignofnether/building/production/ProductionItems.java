@@ -73,6 +73,7 @@ public class ProductionItems {
     public static final com.solegendary.reignofnether.unit.units.piglins.LavaTankProd LAVA_TANK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "lava_tank"), new com.solegendary.reignofnether.unit.units.piglins.LavaTankProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd NETHER_GOLEM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_golem"), new com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd PIGLIN_MORTAR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_mortar"), new com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd());
+    public static final com.solegendary.reignofnether.unit.units.piglins.NetherGuardProd NETHER_GUARD = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_guard"), new com.solegendary.reignofnether.unit.units.piglins.NetherGuardProd());
     public static final com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd STEAM_CHARIOT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_chariot"), new com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd GILDED_TUSKER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker"), new com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd());
     public static final com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd PIGLIN_TARKAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_tarkan"), new com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd());
@@ -277,6 +278,16 @@ public class ProductionItems {
             new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.DROMON));
     public static final com.solegendary.reignofnether.roce.ShipProd SHIP_FIRE_GALLEY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_fire_galley"),
             new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.FIRE_GALLEY));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_STEAM_SUBMARINE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_steam_submarine"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.STEAM_SUBMARINE));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_RAIDER_FLAGSHIP = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_raider_flagship"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.RAIDER_FLAGSHIP));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_WITCH_DESTROYER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_witch_destroyer"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.WITCH_DESTROYER));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_NETHER_CRUISER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_nether_cruiser"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.NETHER_CRUISER));
+    public static final com.solegendary.reignofnether.roce.ShipProd SHIP_ANCIENT_CARAVEL = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_ancient_caravel"),
+            new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.ANCIENT_CARAVEL));
     public static final com.solegendary.reignofnether.roce.ShipProd SHIP_DARK_TRANSPORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_dark_transport"),
             new com.solegendary.reignofnether.roce.ShipProd(com.solegendary.reignofnether.roce.ShipPrototype.Hull.DARK_TRANSPORT));
     public static final com.solegendary.reignofnether.roce.ShipProd SHIP_MONSTER_CANOE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_monster_canoe"),
@@ -332,6 +343,7 @@ public class ProductionItems {
         LAVA_TANK,
         NETHER_GOLEM,
         PIGLIN_MORTAR,
+        NETHER_GUARD,
         STEAM_CHARIOT,
         GILDED_TUSKER,
         PIGLIN_TARKAN,
