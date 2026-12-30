@@ -1118,8 +1118,8 @@ public class HudClientEvents {
             blitY = screenHeight - (iconFrameSize * 2) - 4;
 
             List<Button> abilityButtons = switch(SandboxClientEvents.sandboxMenuType) {
-                case UNITS -> List.copyOf(SandboxClientEvents.getUnitButtons());
-                case BUILDINGS -> List.copyOf(SandboxClientEvents.getBuildingButtons());
+                case UNITS -> SandboxClientEvents.getUnitMenuButtons();
+                case BUILDINGS -> SandboxClientEvents.getBuildingMenuButtons();
                 case CUSTOM_BUILDINGS -> List.copyOf(SandboxClientEvents.getCustomBuildingButtons());
             };
 

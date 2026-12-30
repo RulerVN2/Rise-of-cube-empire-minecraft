@@ -1641,6 +1641,9 @@
     "hud.faction.reignofnether.monsters": "Monster",
     "hud.faction.reignofnether.piglins": "Piglin",
     "hud.faction.reignofnether.random": "Random",
+    "hud.faction.reignofnether.ancient": "Ancient",
+    "sandbox.reignofnether.ancient_placeholder.tooltip1": "The Forgotten | Ancient",
+    "sandbox.reignofnether.ancient_placeholder.tooltip2": "Placeholder: no units or buildings yet",
     "hud.faction.reignofnether.neutral": "Neutral",
     "hud.faction.reignofnether.none": "None",
 
