@@ -5512,7 +5512,7 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - The Pasture raises Dark Sheep (one every 40 s, at most 2), which stand still. At most 2 Peasants work at one Pasture: its builders, or Peasants sent to it with a right-click. Each sheep gives 75 food. Another order takes a Peasant off the pen. Ancient has no storage building yet, so the Pasture banks the food itself. The sheep vanish with their Pasture.
 - GameTest `pastureFeedsTwoPeasants`.
 - Checked in the real game (sandbox): the two models and the Peasant's portrait, building a Pasture, the builders staying to work, sheep appearing and being slaughtered, food going up. Fixed there: the builders were not taken on after finishing the pen; the group icons were missing.
-- Not checked there: the Peasant's work animation up close, the third Peasant being refused, the right-click order, saving and loading, multiplayer. Numbers are a first guess.
+- Not checked then: the work animation, the third Peasant, the right-click order, saving, multiplayer. They were checked later; see "Ancient: in-game pass on a dedicated server". Numbers are a first guess.
 - Known: the roof hides the sheep from most of the RTS camera angles; the drawing contains Sculk Catalysts, so a unit dying beside a Pasture spreads sculk on the ground, as in vanilla.
 
 ## ron-core: the Ancient faction's buildings and units (sandbox only)
@@ -5520,8 +5520,16 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Training: Ancient Heart: Peasant. Silent Barracks: Dark Footman, Shield Archer, Flamethrower, Immortal. Colossus: Gladiator, Kipchack, Storm Roc. Ancient Factory: Organ Ballista, Demolisher. Ancient Fort: Cataphract. Ancient Monastery: Plague Doctor. Soul Forge has nothing yet. No unit is locked behind another building.
 - Mechanics: the Gladiator chops twice per swing and every third swing slams the area (18); the Kipchack looses 3 arrows; the Organ Ballista 7 bolts in a fan, not closer than 5 blocks; the Demolisher throws stones at buildings from 10 to 30 blocks; the Storm Roc flies and throws a mace; the Flamethrower burns everything in a cone in front; the Plague Doctor poisons and heals allies; the Immortal swaps spear and bow with a button.
 - All prices and numbers are a first guess and were not balanced against the other factions.
-- GameTests (batches `roce_anc_*`): training from each building, Peasants building all eleven, melee, ranged, siege, flame and doctor, the Immortal's swap with save and load, and a brawl with units and shots saved and reloaded and targets removed mid attack. 124/124 passed.
+- GameTests (batches `roce_anc_*`): training from each building, Peasants building all eleven, melee, ranged, siege, flame and doctor, the Immortal's swap with save and load, and a brawl with units and shots saved and reloaded and targets removed mid attack. 122/122 passed.
 - Checked in the real game: the twelve models standing, the eleven buildings, the sandbox unit and building menus, training at the Silent Barracks, a fight between the units.
-- Not checked there: every animation up close, training at the other buildings, the Watchtower's garrison, the Immortal's button, saving a world, multiplayer.
+- Not checked then: animations up close, training at the other buildings, the Watchtower's garrison, the Immortal's button, saving, multiplayer. They were checked later; see the next section.
 - Known: the Immortal cannot attack buildings; a newly trained Storm Roc takes off only once it is given a move order; several pack models have uneven pixel sizes.
 
+## ron-core: Ancient: in-game pass on a dedicated server
+- Set-up: a dedicated server with one connected client, sandbox, flat world.
+- Fixed: the Ancient Watchtower's entry was one block too low, so a garrisoning unit was put inside the deck floor, fell to the ground and lost health.
+- Fixed: the bolts of a unit standing on the Watchtower were stopped by the tower's own rail. They now pass through the building the shooter garrisons, as RoN's arrows do (`RoceShipBolt`).
+- Fixed: the Peasant's work animation was timed from the unit's age, so it showed only in the unit's first second. It now starts with each swing.
+- GameTests: the Ancient Watchtower is in `garrisonEntryAndExitCellsAreStandable`; new `ancientWatchtowerArchersShootOut` (it failed in all four directions without the bolt fix). 123/123 and the unit tests passed.
+- Checked in the real game: training at all six Ancient buildings; three units on the Watchtower, a fourth refused, shooting on four sides, coming down; the Immortal's button (key and click); the Pasture (right-click order, two workers, the third not taken on); units, buildings and the Immortal's stance after a server restart; the attack animations, Peasant work, the Plague Doctor's flask, Cataphract and Kipchack galloping, Storm Roc flying.
+- Not checked: two human players at once, a long match, hills or water.

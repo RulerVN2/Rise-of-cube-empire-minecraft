@@ -1543,7 +1543,7 @@ public class RoceGameTests {
                 com.solegendary.reignofnether.building.Buildings.WATCHTOWER, com.solegendary.reignofnether.building.Buildings.GUARD_TOWER,
                 com.solegendary.reignofnether.building.Buildings.CASTLE, com.solegendary.reignofnether.building.Buildings.STRONGHOLD,
                 com.solegendary.reignofnether.building.Buildings.DARK_WATCHTOWER, com.solegendary.reignofnether.building.Buildings.BASTION,
-                com.solegendary.reignofnether.building.Buildings.FORTRESS};
+                com.solegendary.reignofnether.building.Buildings.FORTRESS, com.solegendary.reignofnether.building.Buildings.ANCIENT_WATCHTOWER};
         StringBuilder bad = new StringBuilder();
         for (int i = 0; i < all.length; i++) {
             BlockPos origin = h.absolutePos(new BlockPos(2 + i * 16, 0, 40));
@@ -4607,5 +4607,38 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_anc_brawl") public static void clearAfterAncBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** A Shield Archer on the Ancient Watchtower stays on the deck and its bolts clear the tower's own rail and roof on all four sides. */
+    @GameTest(template = "empty", batch = "roce_anc_tower", timeoutTicks = 200)
+    public static void ancientWatchtowerArchersShootOut(GameTestHelper h) {
+        flatArea(h, 48, 48);
+        var lv = h.getLevel();
+        BlockPos origin = h.absolutePos(new BlockPos(22, 0, 22));
+        var bp = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_WATCHTOWER, origin, "twr_a");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        var archer = anc(h, EntityRegistrar.SHIELD_ARCHER_UNIT.get(), 4, 4, "twr_a");
+        BlockPos entry = bp.getBuilding().getActiveAddon(com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.class).getEntryPosition(bp);
+        archer.teleportTo(entry.getX() + 0.5, entry.getY() + 0.5, entry.getZ() + 0.5);
+        var dummies = new net.minecraft.world.entity.LivingEntity[]{
+                dummy(h, 24, 12, "twr_b"), dummy(h, 24, 36, "twr_b"), dummy(h, 12, 24, "twr_b"), dummy(h, 36, 24, "twr_b")};
+        float[] hp = new float[4];
+        for (int i = 0; i < 4; i++) {
+            final int k = i;
+            h.runAfterDelay(20 + i * 5, () -> {
+                hp[k] = hpTotal(dummies[k]);
+                AncientShots.bolt(archer, dummies[k], dummies[k].position(), archer.getEyePosition(), RoceShipBolt.ANCIENT_ARROW, 8, 0);
+            });
+        }
+        h.runAfterDelay(80, () -> {
+            forget(bp);
+            h.assertTrue(archer.getY() >= entry.getY() - 0.01, "the archer is not on the deck: y " + (archer.getY() - origin.getY()));
+            String missed = "";
+            for (int i = 0; i < 4; i++) if (hpTotal(dummies[i]) >= hp[i]) missed += " " + new String[]{"north", "south", "west", "east"}[i];
+            h.assertTrue(missed.isEmpty(), "bolts from the deck were stopped:" + missed);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_tower") public static void clearAfterAncTower(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
 }

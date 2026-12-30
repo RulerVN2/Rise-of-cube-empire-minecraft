@@ -228,8 +228,11 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
             return;
         }
         if (kind == Kind.PEASANT) {              // Ancient Peasant: one "work" clip for building, gathering and slaughtering
-            if (RoceBbRenderer.drawingPortrait) play("idle", ageInTicks / 20.0F);
-            else if (this.attackTime > 0.0F || e.swinging) play("work", ageInTicks / 20.0F);
+            if (RoceBbRenderer.drawingPortrait) { play("idle", ageInTicks / 20.0F); return; }
+            float ticks = len("work") * 20.0F;       // "work" runs once: it is timed from the swing that starts it, not from the unit's age
+            Float st = ATTACK_START.get(e);
+            if ((this.attackTime > 0.0F || e.swinging) && (st == null || ageInTicks - st >= ticks || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            if (st != null && ageInTicks >= st && ageInTicks - st < ticks) play("work", (ageInTicks - st) / 20.0F);
             else if (limbSwingAmount > 0.05F) play("walk", limbSwing / 9.4F * len("walk"));
             else play("idle", ageInTicks / 20.0F);
             return;
