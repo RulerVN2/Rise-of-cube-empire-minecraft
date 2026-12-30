@@ -1,7 +1,9 @@
 package com.solegendary.reignofnether.roce;
 
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
+import com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -9,10 +11,14 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 
 import java.util.HashSet;
@@ -63,7 +69,14 @@ public class RoceShipBolt extends Entity {
         if (level().isClientSide()) return;
         if (shooter == null || left <= 0) { discard(); return; }
         Vec3 from = position(), to = from.add(getDeltaMovement());
-        var wall = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        // a shooter on a tower shoots out through that tower's own rail and roof, as RoN's arrows do (AbstractArrowMixin)
+        var home = shooter instanceof Unit u ? GarrisonableBuildingAddon.getGarrison(u) : null;
+        var wall = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this) {
+            @Override
+            public VoxelShape getBlockShape(BlockState state, BlockGetter getter, BlockPos pos) {
+                return home != null && home.isPosInsideBuilding(pos) ? Shapes.empty() : super.getBlockShape(state, getter, pos);
+            }
+        });
         if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
         for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1.0))) {
             if (victim == shooter || !victim.isAlive() || struck.contains(victim.getId()) || !(victim == intended || enemy(shooter, victim))) continue;

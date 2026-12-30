@@ -22,7 +22,7 @@ public class AncientWatchtower extends AncientBuilding implements GarrisonableBu
 
     @Override
     public BlockPos getEntryPosition(BuildingPlacement placement) {
-        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 8, 2), placement.rotation));
+        return placement.originPos.offset(BuildingUtils.rotatePos(new BlockPos(2, 9, 2), placement.rotation));
     }
 
     @Override
@@ -34,6 +34,6 @@ public class AncientWatchtower extends AncientBuilding implements GarrisonableBu
     public int getCapacity() { return 3; }
 
     public boolean canDestroyBlock(BlockPos relativeBp, BuildingPlacement placement) {
-        return relativeBp.getY() != 7 && relativeBp.getY() != 8;
+        return relativeBp.getY() != 8 && relativeBp.getY() != 9;     // the deck floor and its fence
     }
 }
