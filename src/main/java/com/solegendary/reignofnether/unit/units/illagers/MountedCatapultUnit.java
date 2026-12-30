@@ -33,9 +33,9 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 
-/** ROCE (Illager, Siege Camp): Mounted Catapult "Rook" (old mod v939). A RoN unit body drawn as the Blockbench cart pulled by a
- *  horse; it lobs a boulder (28 range, 9.7 damage, also to buildings) every 3.3 s. Stats from the old mod's Balance table. */
-public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSiegeUnit {
+/** ROCE (Illager, Siege Camp): Mounted Catapult "Rook". A RoN unit body drawn as the Blockbench horse and cart (model supplied by
+ *  the project owner); it lobs a boulder (28 range, 9.7 damage, also to buildings) every 3.3 s. Stats from the old mod's Balance table. */
+public class MountedCatapultUnit extends com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit implements RoceSiegeUnit {
 
     final static public float maxHealth = 45f;
     final static public float movementSpeed = 0.30f; // was 0.36 (faster than every cavalry unit); now the same as the War Wagon, so cavalry can catch it
@@ -64,30 +64,30 @@ public class MountedCatapultUnit extends RoceVillagerSoldier implements RoceSieg
     @Override protected boolean canShellBuildings() { return true; }
     @Override public ResourceCost getCost() { return ResourceCosts.MOUNTED_CATAPULT; }
 
-    @Override
-    public void performUnitRangedAttack(LivingEntity pTarget, float velocity) {
-        shootShell(pTarget.getX(), pTarget.getY(0.4), pTarget.getZ(), new ItemStack(net.minecraft.world.item.Items.COBBLESTONE), 2.0F);
-        if (!level().isClientSide() && pTarget instanceof Unit unit)
-            FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
-    }
+    // the throw of the art's attack clip: the boulder leaves the arm at tick 9, the arm is back by tick 36
+    @Override protected int releaseTick(boolean melee) { return 9; }
+    @Override protected int clipTicks(boolean melee) { return 36; }
 
     @Override
-    public void performUnitRangedAttack(double x, double y, double z, float velocity) {
+    protected void release(LivingEntity target, net.minecraft.world.phys.Vec3 point, boolean melee) {
+        double x = target != null ? target.getX() : point.x, y = target != null ? target.getY(0.4) : point.y, z = target != null ? target.getZ() : point.z;
         shootShell(x, y, z, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE), 2.0F);
+        if (target instanceof Unit unit)
+            FogOfWarClientboundPacket.revealRangedUnit(unit.getOwnerName(), this.getId());
     }
 
     private void shootShell(double tx, double ty, double tz, ItemStack look, float radius) {
         if (level().isClientSide()) return;
         RoceShell shell = new RoceShell(level(), this, look, radius);
-        shell.setPos(getX(), getEyeY() - 0.1, getZ());
+        net.minecraft.world.phys.Vec3 sling = modelPoint(0, 39, -6);
+        shell.setPos(sling.x, sling.y, sling.z);
         if (com.solegendary.reignofnether.roce.RoceTech.firePots(this)) shell.setFireSeconds(4);
         double dx = tx - shell.getX(), dy = ty - shell.getY(), dz = tz - shell.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         shell.shoot(dx, flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 1.4, 0.04), dz, 1.4F, 1.0F); // aimed to land on the target
         this.playSound(SoundEvents.WOODEN_TRAPDOOR_CLOSE, 1.2F, 0.6F);
-        this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         if (level() instanceof ServerLevel sl)
-            sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getEyeY(), getZ(), 4, 0.2, 0.1, 0.2, 0.01);
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, sling.x, sling.y, sling.z, 4, 0.2, 0.1, 0.2, 0.01);
         level().addFreshEntity(shell);
     }
 

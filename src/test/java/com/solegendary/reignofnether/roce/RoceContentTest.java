@@ -296,7 +296,7 @@ public class RoceContentTest {
     /** Models that tools/even_texels.py repainted: each face shows as many texture pixels as its size asks for, so nothing is stretched. */
     @Test
     void repaintedModelsKeepAnEvenPixelSize() throws IOException {
-        var density = java.util.Map.of("war_wagon", 2, "mounted_catapult", 4, "steam_tank", 4, "gyrodyne", 2, "gilded_tusker", 2,
+        var density = java.util.Map.of("war_wagon", 2, "mounted_catapult", 1, "steam_tank", 4, "gyrodyne", 2, "gilded_tusker", 2,
                 "piglin_doctor", 2, "acid_thrower", 2, "corpse_wagon", 2);
         List<String> bad = new ArrayList<>();
         for (var m : density.entrySet()) {
@@ -311,7 +311,8 @@ public class RoceContentTest {
                         double d = a.get(w + c).getAsDouble() - a.get(v + c).getAsDouble();
                         if (c < 3) size += d * d; else pixels += d * d;
                     }
-                    if (Math.abs(Math.sqrt(pixels) - Math.max(1, Math.sqrt(size) * m.getValue())) > 0.51) hits++;
+                    double want = Math.sqrt(size) * m.getValue();     // a part under one pixel may show one whole pixel, or its exact share of one
+                    if (Math.abs(Math.sqrt(pixels) - Math.max(1, want)) > 0.51 && Math.abs(Math.sqrt(pixels) - want) > 0.05) hits++;
                 }
             }
             if (hits > 0) bad.add(m.getKey() + ": " + hits + " edges, run tools/even_texels.py on the artist's texture");
@@ -487,7 +488,8 @@ public class RoceContentTest {
                 "PIGLINS, Buildings.INFERNAL_PORTAL", "PIGLINS, Buildings.PIGLIN_MARKET"})
             assertTrue(f.contains("registerBuilding(" + hidden + ")"), hidden + " should be out of the menu");
         List<String> problems = new ArrayList<>();
-        String[][] gone = {{"monsters/Dungeon", "WRAITH"}, {"monsters/Stronghold", "WARDEN"}};
+        assertTrue(prods("monsters", "Dungeon").contains("WRAITH"), "the Dungeon should train the Wraith again");
+        String[][] gone = {{"monsters/Stronghold", "WARDEN"}};
         for (String[] g : gone)
             if (read(JAVA.resolve("building/buildings/" + g[0] + ".java")).contains("ProductionItems." + g[1] + ",")) problems.add(g[0] + " still has " + g[1]);
         assertTrue(problems.isEmpty(), String.join("\n", problems));
