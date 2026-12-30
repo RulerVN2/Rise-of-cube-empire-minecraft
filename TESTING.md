@@ -5474,3 +5474,12 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Fixed: a new ship could appear inside the half of its shipyard that stands over the water. It now appears clear of buildings; a pond too small for that still gets the ship.
 - GameTests: each faction's workers build its shipyard on a shore, the fourth ship takes its full build time and sails to the rally point; `shipsKeepApart` (six ships from one spot, then all ordered to one point); `shipyardsBuildTheirShips` also checks that no ship is launched inside the shipyard.
 - Checked in the real game: six ships spawned on one spot spread side by side; a normal match as Illager, The Horde and Nether (first building, then the shipyard button lights up, a worker builds it, the fourth ship is queued; the Villager one was checked earlier). Not checked in the real game: the launch position after the fix, ships pushing each other in a narrow channel, multiplayer.
+
+## ron-core: Steam Chariot Archer, Piglin Mortar, Nether Golem; shipyard barrels
+- **Steam Chariot Archer** (Villager, Stable) takes the Llama's place: 120 food, 90 wood, 40 s, 3 population; 75 health, speed 0.32, 5 damage, range 16. The Llama could carry resources; the chariot cannot. The Llama stays registered so old saves still load.
+- **Piglin Mortar** (Nether, Portal Military, needs a Fortress): 100 wood, 180 gold, 56 s, 4 population; 60 health, speed 0.18, 14 damage in a 2.5 block blast every 6 s, range 8 to 28, 18 per shell against buildings.
+- **Nether Golem** (Nether, Portal Military, needs a Fortress): 80 wood, 280 gold, 60 s, 6 population; 200 health, armor 5, speed 0.21, 11 damage. Slams enemies within 3 blocks, throws blackstone at those up to 14. 5 per boulder against buildings.
+- The three shoot or strike at the tick their Blockbench attack clip shows it, and drop the attack if ordered away before that.
+- Shipyard portraits and icons: Illager Pirate Dock = dark oak barrel, The Horde Haunted Shipyard = acacia barrel, Nether Bastion Shipyard = crimson barrel.
+- GameTests: `steamChariotShootsArrows`, `piglinMortarShellsFarEnemies`, `netherGolemSlamsAndThrows`, `netherSiegeDamagesBuildings`.
+- Checked in the real game: the three models and barrels, the chariot's shot, the mortar's lob, the golem's throw and slam. Not checked there: the walk and run clips up close, the training buttons and portraits, the barrels' button icons, multiplayer. Prices and stats are a first guess, not yet play-tested.

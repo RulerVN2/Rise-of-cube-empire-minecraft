@@ -44,6 +44,12 @@ public class BlockRegistrar {
         }).strength(2.0F).sound(SoundType.STEM));
     }
 
+    public static final RegistryObject<Block> DARK_OAK_PORT_BARREL = BLOCKS.register("roce_dark_oak_barrel",
+            () -> new Block(BlockBehaviour.Properties.of().strength(2.5F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+    public static final RegistryObject<Block> ACACIA_PORT_BARREL = BLOCKS.register("roce_acacia_barrel",
+            () -> new Block(BlockBehaviour.Properties.of().strength(2.5F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+    public static final RegistryObject<Block> CRIMSON_PORT_BARREL = BLOCKS.register("roce_crimson_barrel",
+            () -> new Block(BlockBehaviour.Properties.of().strength(2.5F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
     public static final RegistryObject<Block> DECAYABLE_NETHER_WART_BLOCK = registerBlock("decayable_nether_wart_block",
             () -> new LeavesBlock(BlockBehaviour.Properties.copy(Blocks.ACACIA_LEAVES).mapColor(MapColor.COLOR_RED)
                     .strength(1.0F)

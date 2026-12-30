@@ -30,7 +30,9 @@ public class ShipyardBuilding extends ProductionBuilding {
         this.id = id;
         this.name = name;
         this.portraitBlock = portrait;
-        this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/" + iconBlock + ".png");
+        // "side" of a vanilla block, or "reignofnether:side" of one of the mod's own
+        String[] face = iconBlock.contains(":") ? iconBlock.split(":") : new String[] {"minecraft", iconBlock};
+        this.icon = ResourceLocation.fromNamespaceAndPath(face[0], "textures/block/" + face[1] + ".png");
         this.startingBlockTypes.addAll(List.of(startingBlocks));
         this.explodeChance = 0.2f;
         this.maxHealth = 200d;

@@ -332,6 +332,24 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gilded_tusker_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit>> STEAM_CHARIOT_UNIT = ENTITIES.register("steam_chariot_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.2F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_chariot_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit>> PIGLIN_MORTAR_UNIT = ENTITIES.register("piglin_mortar_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit::new, MobCategory.CREATURE)
+                    .sized(1.6F, 1.6F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_mortar_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit>> NETHER_GOLEM_UNIT = ENTITIES.register("nether_golem_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.7F).fireImmune()
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_golem_unit").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit>> LAVA_TANK_UNIT = ENTITIES.register("lava_tank_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit::new, MobCategory.CREATURE)
                     .sized(1.8F, 1.8F)
@@ -868,6 +886,9 @@ public class EntityRegistrar {
             case "Militia" -> EntityRegistrar.MILITIA_UNIT.get();
             case com.solegendary.reignofnether.unit.units.monsters.PhantomProd.itemName -> EntityRegistrar.PHANTOM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.LavaTankProd.itemName -> EntityRegistrar.LAVA_TANK_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd.itemName -> EntityRegistrar.NETHER_GOLEM_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd.itemName -> EntityRegistrar.PIGLIN_MORTAR_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd.itemName -> EntityRegistrar.STEAM_CHARIOT_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd.itemName -> EntityRegistrar.GILDED_TUSKER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd.itemName -> EntityRegistrar.PIGLIN_TARKAN_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorProd.itemName -> EntityRegistrar.PIGLIN_DOCTOR_UNIT.get();

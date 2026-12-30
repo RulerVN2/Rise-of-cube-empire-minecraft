@@ -36,6 +36,9 @@ public class ResourceCosts {
     public static final ResourceCost MILITIA = new ResourceCost(ID, "MILITIA");
     public static final ResourceCost PHANTOM = new ResourceCost(ID, "PHANTOM");
     public static final ResourceCost LAVA_TANK = new ResourceCost(ID, "LAVA_TANK");
+    public static final ResourceCost NETHER_GOLEM = new ResourceCost(ID, "NETHER_GOLEM");
+    public static final ResourceCost PIGLIN_MORTAR = new ResourceCost(ID, "PIGLIN_MORTAR");
+    public static final ResourceCost STEAM_CHARIOT = new ResourceCost(ID, "STEAM_CHARIOT");
     public static final ResourceCost GILDED_TUSKER = new ResourceCost(ID, "GILDED_TUSKER");
     public static final ResourceCost PIGLIN_TARKAN = new ResourceCost(ID, "PIGLIN_TARKAN");
     public static final ResourceCost CORPSE_WAGON = new ResourceCost(ID, "CORPSE_WAGON");
@@ -376,6 +379,9 @@ public class ResourceCosts {
         MILITIA.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MILITIA);
         PHANTOM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PHANTOM);
         LAVA_TANK.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.LAVA_TANK);
+        NETHER_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NETHER_GOLEM);
+        PIGLIN_MORTAR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_MORTAR);
+        STEAM_CHARIOT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STEAM_CHARIOT);
         GILDED_TUSKER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GILDED_TUSKER);
         PIGLIN_TARKAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_TARKAN);
         CORPSE_WAGON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.CORPSE_WAGON);

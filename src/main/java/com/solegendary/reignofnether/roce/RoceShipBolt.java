@@ -45,11 +45,15 @@ public class RoceShipBolt extends Entity {
     }
 
     /** which shot this is: the Piercer Galley's bolt, the Monster Canoe's bone dart or the Raven Longboat's arrow */
-    public static final int BOLT = 0, BONE = 1, ARROW = 2;
+    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK =
             net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     public void setLook(int look) { entityData.set(LOOK, look); }
     public int look() { return entityData.get(LOOK); }
+
+    /** the Steam Chariot's arrow also hits what it was shot at when that is not another player's unit (an animal, a monster) */
+    private LivingEntity intended;
+    public void aimAt(LivingEntity target) { intended = target; }
 
     public int enemiesStruck() { return struck.size(); }
 
@@ -62,7 +66,7 @@ public class RoceShipBolt extends Entity {
         var wall = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
         for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1.0))) {
-            if (victim == shooter || !victim.isAlive() || struck.contains(victim.getId()) || !enemy(shooter, victim)) continue;
+            if (victim == shooter || !victim.isAlive() || struck.contains(victim.getId()) || !(victim == intended || enemy(shooter, victim))) continue;
             if (victim.getBoundingBox().inflate(0.3).clip(from, to).isEmpty() && !victim.getBoundingBox().inflate(0.3).contains(from)) continue;
             struck.add(victim.getId());
             victim.hurt(damageSources().mobProjectile(this, shooter), damage);

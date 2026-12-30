@@ -24,6 +24,12 @@ public class CommonModEvents {
 
     @SubscribeEvent
     public static void commonSetup(FMLCommonSetupEvent event) {
+        // ROCE: the shipyards' barrels exist only once blocks are registered, after the buildings are created
+        event.enqueueWork(() -> {
+            com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK.portraitBlock = com.solegendary.reignofnether.registrars.BlockRegistrar.DARK_OAK_PORT_BARREL.get();
+            com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD.portraitBlock = com.solegendary.reignofnether.registrars.BlockRegistrar.ACACIA_PORT_BARREL.get();
+            com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD.portraitBlock = com.solegendary.reignofnether.registrars.BlockRegistrar.CRIMSON_PORT_BARREL.get();
+        });
         event.enqueueWork(PacketHandler::init);
         event.enqueueWork(UnitChunkTickets::registerLoadingCallback);
     }
@@ -58,6 +64,9 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.MILITIA_UNIT.get(), MilitiaUnit.createAttributes().build());
         evt.put(EntityRegistrar.PHANTOM_UNIT.get(), com.solegendary.reignofnether.unit.units.monsters.PhantomUnit.createAttributes().build());
         evt.put(EntityRegistrar.LAVA_TANK_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.LavaTankUnit.createAttributes().build());
+        evt.put(EntityRegistrar.NETHER_GOLEM_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit.createAttributes().build());
+        evt.put(EntityRegistrar.PIGLIN_MORTAR_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit.createAttributes().build());
+        evt.put(EntityRegistrar.STEAM_CHARIOT_UNIT.get(), com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit.createAttributes().build());
         evt.put(EntityRegistrar.GILDED_TUSKER_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit.createAttributes().build());
         evt.put(EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanUnit.createAttributes().build());
         evt.put(EntityRegistrar.PIGLIN_DOCTOR_UNIT.get(), com.solegendary.reignofnether.unit.units.piglins.PiglinDoctorUnit.createAttributes().build());

@@ -35,6 +35,7 @@ public class RoceShell extends ThrowableItemProjectile {
     public void setGreatbolt(boolean v) { this.entityData.set(GREATBOLT, v); }
     public boolean isGreatbolt() { return this.entityData.get(GREATBOLT); }
     /** ROCE (ship prototypes): drawn as the tumbling shot of the ship's model, 0 = not from such a ship (see RocketShellRenderer.SHIP_SHOTS). */
+    public static final int MORTAR_SHELL = 5, GOLEM_ROCK = 6;
     public void setShipShot(int look) { this.entityData.set(SHIP_SHOT, look); }
     public int getShipShot() { return this.entityData.get(SHIP_SHOT); }
     private float radius = 1.0f;

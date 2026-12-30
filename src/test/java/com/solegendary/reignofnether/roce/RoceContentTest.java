@@ -173,7 +173,7 @@ public class RoceContentTest {
         List<String> problems = new ArrayList<>();
         java.util.Map<String, List<String>> want = java.util.Map.of(
                 "Barracks", List.of("SWORDMAN", "ASHIGARU", "FIELD_MEDIC", "STEAM_VANGUARD"),
-                "Stable", List.of("VILLAGER_LLAMA", "KNIGHT"),
+                "Stable", List.of("STEAM_CHARIOT", "KNIGHT"),
                 "WarWorkshop", List.of("ROCKET_SOLDIER", "GYRODYNE", "BOMBARD_CANNON", "STEAM_TANK"),
                 "Castle", List.of("BOOMHAND_GUNNER"));
         for (var e : want.entrySet()) {
@@ -210,6 +210,9 @@ public class RoceContentTest {
         want.put("ASHIGARU", new int[]{90, 105, 0});
         want.put("ROCKET_SOLDIER", new int[]{55, 90, 0});
         want.put("VILLAGER_LLAMA", new int[]{100, 40, 0});
+        want.put("STEAM_CHARIOT", new int[]{120, 90, 0});
+        want.put("PIGLIN_MORTAR", new int[]{0, 100, 180});
+        want.put("NETHER_GOLEM", new int[]{0, 80, 280});
         want.put("MOUNTED_CROSSBOWMAN", new int[]{55, 80, 0});
         want.put("CAMEL_RIDER", new int[]{125, 0, 70});
         want.put("ACID_THROWER", new int[]{55, 0, 70});
