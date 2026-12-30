@@ -234,3 +234,7 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 ## The Horde and Nether Fleets (prototype) - the project owner, refined with AI
 - Models, textures, icons, animations and shipyards of the packs "The Horde Navy" (Dark Transport, Monster Canoe, Zombie Siege Ship, Haunted Shipyard) and "Nether Navy" (Nether Transport, Lava Ghast, Obsidian Warship, Bastion Shipyard): designed by the project owner, who drew the base frames and had an AI tool refine them.
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`). Source files are kept in `tools/art_navy/horde/` and `tools/art_navy/nether/`.
+
+## Warships, one for each fleet - the project owner, refined with AI
+- Models, textures, icons and animations of the pack "Four Warships" (Raven Longboat, Anchor Carrack, Bone Ram, Bastion Fork): designed by the project owner, who drew the base frames and had an AI tool refine them.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), icons trimmed and reduced to 32 x 32. Source files are kept in `tools/art_navy/warships/`.
