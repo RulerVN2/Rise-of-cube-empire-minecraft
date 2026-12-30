@@ -62,6 +62,15 @@ public class PortraitRendererModifiers {
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.AbominationUnit) {
             yOffset = -57;
             scale = -31;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit) {
+            yOffset = -30;
+            scale = -30;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) {
+            yOffset = -92;
+            scale = -28;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit) {
+            yOffset = -56;
+            scale = -28;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.GildedTuskerUnit) {
             yOffset = -32;
             scale = -16;

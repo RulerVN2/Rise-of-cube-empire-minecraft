@@ -5483,3 +5483,8 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Shipyard portraits and icons: Illager Pirate Dock = dark oak barrel, The Horde Haunted Shipyard = acacia barrel, Nether Bastion Shipyard = crimson barrel.
 - GameTests: `steamChariotShootsArrows`, `piglinMortarShellsFarEnemies`, `netherGolemSlamsAndThrows`, `netherSiegeDamagesBuildings`.
 - Checked in the real game: the three models and barrels, the chariot's shot, the mortar's lob, the golem's throw and slam. Not checked there: the walk and run clips up close, the training buttons and portraits, the barrels' button icons, multiplayer. Prices and stats are a first guess, not yet play-tested.
+
+## ron-core: crash check of the three new units; their portraits
+- Fixed: the Piglin Mortar's portrait filled far more than its frame, and the Nether Golem's and Steam Chariot Archer's sat so low that little of them showed. All three now fit.
+- GameTest `newUnitBrawlDoesNotCrash`: both sides brawl while targets vanish mid-attack, units and shots in flight are saved and loaded again, a building is destroyed under fire and units fire at their own feet.
+- Checked in the real game: each of the three selected and its portrait drawn, the barrel icon on the Nether shipyard button, no crash report. Not checked: the training buttons of the Stable and Portal Military and their tooltips, multiplayer.
