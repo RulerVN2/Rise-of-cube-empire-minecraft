@@ -1364,6 +1364,8 @@ public class BuildingPlacement {
                     if (le instanceof AttackerUnit attackerUnit &&
                         le instanceof Unit unit &&
                             AlliancesServerEvents.isAlliedOrOwned(ownerName, unit.getOwnerName())) {
+                        if (le instanceof com.solegendary.reignofnether.roce.ShipPrototype ship)
+                            ship.dropBuilding(this);
                         if (attackerUnit.getAttackBuildingGoal() instanceof MeleeAttackBuildingGoal mabg &&
                                 mabg.getBuildingTarget() == this)
                             mabg.stopAttacking();

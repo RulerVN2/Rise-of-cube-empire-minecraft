@@ -89,7 +89,10 @@ public class RoceShipBolt extends Entity {
         ((net.minecraft.server.level.ServerLevel) level()).sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0);
         left -= from.distanceTo(to);
         setPos(to);
-        if (wall.getType() != HitResult.Type.MISS) discard();
+        if (wall.getType() != HitResult.Type.MISS) {
+            if (shooter instanceof ShipPrototype ship) ship.shotStruck(wall.getBlockPos(), ship.hull().siege());
+            discard();
+        }
     }
 
     /** units of other players who are not allies; anything that is not a unit is left alone */

@@ -139,7 +139,12 @@ public class RoceShell extends ThrowableItemProjectile {
             if (result instanceof net.minecraft.world.phys.EntityHitResult touched)
                 touched.getEntity().getBoundingBox().inflate(0.3).clip(position(), position().add(getDeltaMovement())).ifPresent(this::setPos);
             LivingEntity owner = getOwner() instanceof LivingEntity le ? le : null;
-            if (pebble > 0) { landPebble(owner); return; }
+            if (pebble > 0) {
+                if (result instanceof net.minecraft.world.phys.BlockHitResult block && owner instanceof com.solegendary.reignofnether.roce.ShipPrototype ship)
+                    ship.shotStruck(block.getBlockPos(), ship.hull().siege() / com.solegendary.reignofnether.roce.ShipPrototype.PEBBLE_COUNT);
+                landPebble(owner);
+                return;
+            }
             com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit cannon =
                     isGreatbolt() && owner instanceof com.solegendary.reignofnether.unit.units.villagers.BombardCannonUnit c ? c : null;
             // Rocket Soldier, Gilded Tusker: their blast is too small to hurt much, so a direct hit deals the unit's own attack damage
