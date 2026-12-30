@@ -4278,6 +4278,45 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_ship_siege_orders") public static void clearAfterShipSiegeOrders(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+    /** the Ancient copy of the Sculk Catalyst: the original keeps its night, the copy has none; sacrificing next to the copy
+     *  still spreads sculk, which adds to its health */
+    @GameTest(template = "empty", batch = "roce_anc_sculk", timeoutTicks = 600)
+    public static void ancientSculkCatalystHasNoNight(GameTestHelper h) {
+        flatArea(h, 40, 40);
+        var lv = h.getLevel();
+        var night = com.solegendary.reignofnether.building.addon.NightSourceAddon.class;
+        var old = com.solegendary.reignofnether.building.Buildings.SCULK_CATALYST;
+        var mine = com.solegendary.reignofnether.building.Buildings.ANCIENT_SCULK_CATALYST;
+        h.assertTrue(old.hasActiveAddon(night), "the original catalyst lost its night");
+        h.assertTrue(!mine.hasActiveAddon(night), "the Ancient catalyst brings night");
+        h.assertTrue(com.solegendary.reignofnether.building.Buildings.ancientFaction().contains(mine), "not in the Peasant's menu");
+        var bp = (com.solegendary.reignofnether.building.buildings.placements.SculkCatalystPlacement) fakeBuilt(lv, mine, h.absolutePos(new BlockPos(16, 0, 16)), "sculk_a");
+        for (var b : bp.getBlocks()) if (!b.getBlockState().isAir()) lv.setBlock(b.getBlockPos(), b.getBlockState(), 2);
+        bp.initPlacedBlocks();
+        int[] t = {0}, hp0 = {0};
+        net.minecraft.world.entity.LivingEntity[] victim = {null};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 5) hp0[0] = bp.getHealth();
+            if (t[0] >= 10 && t[0] <= 90 && t[0] % 20 == 10) {
+                var zero = h.absolutePos(BlockPos.ZERO);
+                victim[0] = anc(h, EntityRegistrar.PEASANT_UNIT.get(), bp.centrePos.getX() - zero.getX() + 5, bp.centrePos.getZ() - zero.getZ() + t[0] / 20 - 2, "sculk_a");
+            }
+            if (t[0] >= 10 && t[0] <= 100 && t[0] % 20 == 0 && victim[0] != null && victim[0].isAlive())
+                for (var a : bp.getAbilities())
+                    if (a instanceof com.solegendary.reignofnether.ability.abilities.Sacrifice s) s.use(lv, bp, victim[0]);
+            if (t[0] == 400) {
+                bp.updateSculkBps();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-sculk] sculk {} health {} -> {}", bp.sculkBps.size(), hp0[0], bp.getHealth());
+                h.assertTrue(!bp.sculkBps.isEmpty(), "no sculk spread from the sacrifices");
+                h.assertTrue(bp.getHealth() > hp0[0], "sculk added no health");
+                forget(bp);
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_anc_sculk") public static void clearAfterAncSculk(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     private static void shipyardPlayed(GameTestHelper h, String owner, com.solegendary.reignofnether.building.Building capitol,
             com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding yardType,
             net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> worker,

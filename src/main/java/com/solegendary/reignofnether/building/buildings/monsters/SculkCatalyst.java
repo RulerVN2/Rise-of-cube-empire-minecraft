@@ -46,7 +46,7 @@ public class SculkCatalyst extends Building implements NightSourceAddon, RangeIn
     public final static int MAX_NIGHT_RANGE = 50;
 
     public SculkCatalyst() {
-        super(structureName, cost, false);
+        super(structureName, cost, false);   // the Ancient copy shares the structure file
         this.name = buildingName;
         this.portraitBlock = Blocks.SCULK_CATALYST;
         this.icon = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/sculk_catalyst_side.png");

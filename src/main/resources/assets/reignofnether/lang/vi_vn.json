@@ -1397,6 +1397,9 @@
     "abilities.reignofnether.convert_enemy.tooltip1": "Niệm 1,5 giây để một đơn vị địch về phe mình.",
     "abilities.reignofnether.convert_enemy.tooltip2": "Tầm 10, hồi 30 giây. Không đổi được Hero, tàu, thú đang được cưỡi và người cưỡi.",
     "abilities.reignofnether.convert_enemy.error": "Không đổi phe được mục tiêu này",
+    "buildings.reignofnether.ancient_sculk_catalyst": "Sculk Catalyst",
+    "buildings.reignofnether.ancient_sculk_catalyst.tooltip1": "Trụ lan sculk khi có đơn vị chết gần đó. Không làm trời tối.",
+    "buildings.reignofnether.ancient_sculk_catalyst.tooltip2": "Cung cấp 12 chỗ dân số.",
     "buildings.reignofnether.signal_tribune": "Trạm Tuyên Truyền",
     "buildings.reignofnether.signal_tribune.tooltip1": "Huấn luyện quân và tàu nhanh hơn 15% (không cộng dồn)",
     "block.reignofnether.signal_tribune_core": "Lõi trạm tuyên truyền"
