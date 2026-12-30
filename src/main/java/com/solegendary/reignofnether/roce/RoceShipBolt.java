@@ -45,7 +45,7 @@ public class RoceShipBolt extends Entity {
     }
 
     /** which shot this is: the Piercer Galley's bolt, the Monster Canoe's bone dart or the Raven Longboat's arrow */
-    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3;
+    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3, ANCIENT_ARROW = 4, ANCIENT_BOLT = 5;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK =
             net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     public void setLook(int look) { entityData.set(LOOK, look); }
@@ -69,6 +69,7 @@ public class RoceShipBolt extends Entity {
             if (victim == shooter || !victim.isAlive() || struck.contains(victim.getId()) || !(victim == intended || enemy(shooter, victim))) continue;
             if (victim.getBoundingBox().inflate(0.3).clip(from, to).isEmpty() && !victim.getBoundingBox().inflate(0.3).contains(from)) continue;
             struck.add(victim.getId());
+            if (look() >= ANCIENT_ARROW) victim.invulnerableTime = 0;     // arrows of one volley all count
             victim.hurt(damageSources().mobProjectile(this, shooter), damage);
             if (look() != BOLT) { discard(); return; }
         }

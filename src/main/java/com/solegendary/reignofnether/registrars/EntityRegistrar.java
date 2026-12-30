@@ -127,6 +127,72 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.DarkFootmanUnit>> DARK_FOOTMAN_UNIT = ENTITIES.register("dark_footman_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.DarkFootmanUnit::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "dark_footman_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.ShieldArcherUnit>> SHIELD_ARCHER_UNIT = ENTITIES.register("shield_archer_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.ShieldArcherUnit::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "shield_archer_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.FlamethrowerUnit>> FLAMETHROWER_UNIT = ENTITIES.register("flamethrower_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.FlamethrowerUnit::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flamethrower_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit>> IMMORTAL_UNIT = ENTITIES.register("immortal_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "immortal_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.GladiatorUnit>> GLADIATOR_UNIT = ENTITIES.register("gladiator_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.GladiatorUnit::new, MobCategory.CREATURE)
+                    .sized(1.4f, 2.9f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gladiator_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.KipchackUnit>> KIPCHACK_UNIT = ENTITIES.register("kipchack_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.KipchackUnit::new, MobCategory.CREATURE)
+                    .sized(1.1f, 2.6f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "kipchack_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.StormRocUnit>> STORM_ROC_UNIT = ENTITIES.register("storm_roc_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.StormRocUnit::new, MobCategory.CREATURE)
+                    .sized(2.4f, 2.0f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "storm_roc_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.OrganBallistaUnit>> ORGAN_BALLISTA_UNIT = ENTITIES.register("organ_ballista_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.OrganBallistaUnit::new, MobCategory.CREATURE)
+                    .sized(1.8f, 1.4f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "organ_ballista_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit>> DEMOLISHER_UNIT = ENTITIES.register("demolisher_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit::new, MobCategory.CREATURE)
+                    .sized(1.9f, 2.2f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "demolisher_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.CataphractUnit>> CATAPHRACT_UNIT = ENTITIES.register("cataphract_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.CataphractUnit::new, MobCategory.CREATURE)
+                    .sized(1.2f, 2.7f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cataphract_unit").toString()));
+
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit>> PLAGUE_DOCTOR_UNIT = ENTITIES.register("plague_doctor_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plague_doctor_unit").toString()));
+
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.ancient.PeasantUnit>> PEASANT_UNIT = ENTITIES.register("peasant_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.ancient.PeasantUnit::new, MobCategory.CREATURE)
                     .sized(EntityType.VILLAGER.getWidth(), EntityType.VILLAGER.getHeight())
@@ -926,6 +992,9 @@ public class EntityRegistrar {
             case KnightProd.itemName -> EntityRegistrar.KNIGHT_UNIT.get();
             case FieldMedicProd.itemName -> EntityRegistrar.FIELD_MEDIC_UNIT.get();
             default -> {
+                for (var item : com.solegendary.reignofnether.building.production.ProductionItems.ancient())   // ROCE: the Ancient units
+                    if (item.getItemName().equals(unitName))
+                        yield item.entityType();
                 var hull = com.solegendary.reignofnether.roce.ShipProd.hullOf(unitName);
                 yield hull == null ? null : com.solegendary.reignofnether.roce.ShipPrototypeCommand.type(hull);
             }

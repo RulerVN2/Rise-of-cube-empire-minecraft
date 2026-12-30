@@ -31,7 +31,8 @@ public class PeasantUnit extends VillagerUnit {
     public List<Button> getAbilityButtons() {
         List<Button> buttons = new ArrayList<>();
         if (FMLEnvironment.dist == Dist.CLIENT)
-            buttons.add(Buildings.ANCIENT_PASTURE.getBuildButton(null));
+            for (var building : Buildings.ancientFaction())
+                buttons.add(building.getBuildButton(null));
         return buttons;
     }
 

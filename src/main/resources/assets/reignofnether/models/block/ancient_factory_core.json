@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/ancient_factory_top",
+    "down": "reignofnether:block/ancient_factory_side",
+    "east": "reignofnether:block/ancient_factory_side",
+    "west": "reignofnether:block/ancient_factory_side",
+    "north": "reignofnether:block/ancient_factory_front",
+    "south": "reignofnether:block/ancient_factory_front",
+    "particle": "reignofnether:block/ancient_factory_front"
+  }
+}

@@ -25,7 +25,7 @@ import java.util.Map;
  * and the quads are drawn in Minecraft model space (y down: y_model = 24 - y). Subclasses choose the clip or add per-bone angles in {@link #animate}.
  */
 public class RoceBbModel<T extends Mob> extends EntityModel<T> {
-    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS, PEASANT, GRAZER }
+    public enum Kind { WIZARD, BOOMHAND, WAR_BEAR, CATAPULT, CREATURE, TUSKER, STATIC, WAGON, GYRO, AIRSHIP, ACID, DOCTOR, PROP, TARKAN, TANK, VANGUARD, HEAVY, SHIP, CLIPS, PEASANT, GRAZER, ANCIENT }
     private final Kind kind;
     private static final java.util.Map<Object, Float> ATTACK_START = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SHIELD_START = new java.util.WeakHashMap<>();
@@ -203,8 +203,30 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         return turn;
     }
 
+    /** The Ancient units: each one says which of its clips runs (AncientAnimated); a blow of a hand to hand unit is started by the swing. */
+    private void animateAncient(T e, float limbSwing, float limbSwingAmount, float ageInTicks) {
+        var unit = (com.solegendary.reignofnether.unit.interfaces.AncientAnimated) e;
+        if (RoceBbRenderer.drawingPortrait) { play(unit.idleClip(), ageInTicks / 20.0F); return; }
+        String act = unit.actClip();
+        if (act != null) { play(act, (unit.actClipAge() + ageInTicks % 1.0F) / 20.0F); return; }
+        if (clips.containsKey(unit.blowClip())) {
+            String blow = unit.blowClip();
+            float from = Math.max(0.0F, unit.blowImpact() - 0.25F), ticks = (len(blow) - from) * 20.0F;
+            Float st = ATTACK_START.get(e);
+            if (this.attackTime > 0.0F && (st == null || ageInTicks - st >= ticks || ageInTicks < st)) { ATTACK_START.put(e, ageInTicks); st = ageInTicks; }
+            if (st != null && ageInTicks >= st && ageInTicks - st < ticks) { play(blow, from + (ageInTicks - st) / 20.0F); return; }
+        }
+        String stride = unit.runClip() != null && limbSwingAmount > 0.6F ? unit.runClip() : unit.moveClip();
+        if (limbSwingAmount > 0.05F && clips.containsKey(stride)) play(stride, limbSwing / 9.4F * len(stride));
+        else play(unit.idleClip(), ageInTicks / 20.0F);
+    }
+
     /** Clips from the old mod: WizardModel (idle / walk / attack / cast / death), BoomhandGunnerModel (idle / march / fire). */
     protected void animate(T e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (kind == Kind.ANCIENT) {
+            animateAncient(e, limbSwing, limbSwingAmount, ageInTicks);
+            return;
+        }
         if (kind == Kind.PEASANT) {              // Ancient Peasant: one "work" clip for building, gathering and slaughtering
             if (RoceBbRenderer.drawingPortrait) play("idle", ageInTicks / 20.0F);
             else if (this.attackTime > 0.0F || e.swinging) play("work", ageInTicks / 20.0F);

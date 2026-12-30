@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/soul_forge_top",
+    "down": "reignofnether:block/soul_forge_side",
+    "east": "reignofnether:block/soul_forge_side",
+    "west": "reignofnether:block/soul_forge_side",
+    "north": "reignofnether:block/soul_forge_front",
+    "south": "reignofnether:block/soul_forge_front",
+    "particle": "reignofnether:block/soul_forge_front"
+  }
+}

@@ -171,5 +171,7 @@ public enum UnitAction {
     DEBUG1,
     DEBUG2,
 
-    TOGGLE_GOLEM_STANCE // ROCE: Nether Golem, boulder throwing or slamming
+    TOGGLE_GOLEM_STANCE, // ROCE: Nether Golem, boulder throwing or slamming
+
+    TOGGLE_IMMORTAL_BOW // ROCE: Immortal, spear and shield or bow
 }

@@ -38,7 +38,7 @@ public class RocketShellRenderer extends ThrownItemRenderer<RoceShell> {
         super.render(shell, yaw, pt, ps, buf, light);
     }
 
-    private static final String[] SHIP_SHOTS = {"illager_ship_stone_shot", "horde_ship_zombie_payload", "nether_ship_magma_shot", "nether_ship_obsidian_shot", "piglin_mortar_shell", "nether_golem_rock"};
+    private static final String[] SHIP_SHOTS = {"illager_ship_stone_shot", "horde_ship_zombie_payload", "nether_ship_magma_shot", "nether_ship_obsidian_shot", "piglin_mortar_shell", "nether_golem_rock", "ancient_echo_stone", "ancient_soul_mace"};
     @SuppressWarnings("unchecked")
     private static final RoceBbModel<Mob>[] shots = new RoceBbModel[SHIP_SHOTS.length];
 

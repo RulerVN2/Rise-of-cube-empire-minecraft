@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/silent_barracks_top",
+    "down": "reignofnether:block/silent_barracks_side",
+    "east": "reignofnether:block/silent_barracks_side",
+    "west": "reignofnether:block/silent_barracks_side",
+    "north": "reignofnether:block/silent_barracks_front",
+    "south": "reignofnether:block/silent_barracks_front",
+    "particle": "reignofnether:block/silent_barracks_front"
+  }
+}

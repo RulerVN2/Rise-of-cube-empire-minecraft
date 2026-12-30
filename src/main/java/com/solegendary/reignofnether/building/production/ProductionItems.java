@@ -31,6 +31,28 @@ public class ProductionItems {
     public static final PoisonSpiderProd POISON_SPIDER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "poison_spider"), new PoisonSpiderProd());
     public static final VillagerProd VILLAGER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager"), new VillagerProd());
     public static final com.solegendary.reignofnether.unit.units.illagers.SlaveProd SLAVE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "slave"), new com.solegendary.reignofnether.unit.units.illagers.SlaveProd());
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd DARK_FOOTMAN = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "dark_footman"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("dark_footman", "Dark Footman", ResourceCosts.DARK_FOOTMAN, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.DARK_FOOTMAN_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd SHIELD_ARCHER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "shield_archer"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("shield_archer", "Shield Archer", ResourceCosts.SHIELD_ARCHER, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.SHIELD_ARCHER_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd FLAMETHROWER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "flamethrower"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("flamethrower", "Flamethrower", ResourceCosts.FLAMETHROWER, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.FLAMETHROWER_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd IMMORTAL = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "immortal"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("immortal", "Immortal", ResourceCosts.IMMORTAL, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.IMMORTAL_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd GLADIATOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "gladiator"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("gladiator", "Gladiator", ResourceCosts.GLADIATOR, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.GLADIATOR_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd KIPCHACK = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "kipchack"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("kipchack", "Kipchack", ResourceCosts.KIPCHACK, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.KIPCHACK_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd STORM_ROC = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "storm_roc"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("storm_roc", "Storm Roc", ResourceCosts.STORM_ROC, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.STORM_ROC_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd ORGAN_BALLISTA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "organ_ballista"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("organ_ballista", "Organ Ballista", ResourceCosts.ORGAN_BALLISTA, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.ORGAN_BALLISTA_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd DEMOLISHER = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "demolisher"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("demolisher", "Demolisher", ResourceCosts.DEMOLISHER, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.DEMOLISHER_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd CATAPHRACT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "cataphract"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("cataphract", "Cataphract", ResourceCosts.CATAPHRACT, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.CATAPHRACT_UNIT.get()));
+    public static final com.solegendary.reignofnether.unit.units.ancient.AncientProd PLAGUE_DOCTOR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "plague_doctor"),
+            new com.solegendary.reignofnether.unit.units.ancient.AncientProd("plague_doctor", "Plague Doctor", ResourceCosts.PLAGUE_DOCTOR, () -> com.solegendary.reignofnether.registrars.EntityRegistrar.PLAGUE_DOCTOR_UNIT.get()));
     public static final com.solegendary.reignofnether.unit.units.ancient.PeasantProd PEASANT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "peasant"), new com.solegendary.reignofnether.unit.units.ancient.PeasantProd());
     public static final MilitiaProd MILITIA = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "militia"), new MilitiaProd());
     public static final com.solegendary.reignofnether.unit.units.monsters.PhantomProd PHANTOM = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "phantom"), new com.solegendary.reignofnether.unit.units.monsters.PhantomProd());
@@ -271,6 +293,17 @@ public class ProductionItems {
         VILLAGER,
         SLAVE,
         PEASANT,
+        DARK_FOOTMAN,
+        SHIELD_ARCHER,
+        FLAMETHROWER,
+        IMMORTAL,
+        GLADIATOR,
+        KIPCHACK,
+        STORM_ROC,
+        ORGAN_BALLISTA,
+        DEMOLISHER,
+        CATAPHRACT,
+        PLAGUE_DOCTOR,
         MILITIA,
         PHANTOM,
         LAVA_TANK,
@@ -370,5 +403,10 @@ public class ProductionItems {
                 return prodItem;
         }
         return null;
+    }
+
+    /** ROCE: the training items of the Ancient units (all but the Peasant) */
+    public static java.util.List<com.solegendary.reignofnether.unit.units.ancient.AncientProd> ancient() {
+        return java.util.List.of(DARK_FOOTMAN, SHIELD_ARCHER, FLAMETHROWER, IMMORTAL, GLADIATOR, KIPCHACK, STORM_ROC, ORGAN_BALLISTA, DEMOLISHER, CATAPHRACT, PLAGUE_DOCTOR);
     }
 }

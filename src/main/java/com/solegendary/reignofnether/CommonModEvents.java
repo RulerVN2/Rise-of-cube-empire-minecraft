@@ -59,6 +59,17 @@ public class CommonModEvents {
         evt.put(EntityRegistrar.WRAITH_UNIT.get(), WraithUnit.createAttributes().build());
         evt.put(EntityRegistrar.VILLAGER_UNIT.get(), VillagerUnit.createAttributes().build());
         evt.put(EntityRegistrar.SLAVE_UNIT.get(), VillagerUnit.createAttributes().build());
+        evt.put(EntityRegistrar.DARK_FOOTMAN_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.DarkFootmanUnit.createAttributes().build());
+        evt.put(EntityRegistrar.SHIELD_ARCHER_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.ShieldArcherUnit.createAttributes().build());
+        evt.put(EntityRegistrar.FLAMETHROWER_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.FlamethrowerUnit.createAttributes().build());
+        evt.put(EntityRegistrar.IMMORTAL_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit.createAttributes().build());
+        evt.put(EntityRegistrar.GLADIATOR_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.GladiatorUnit.createAttributes().build());
+        evt.put(EntityRegistrar.KIPCHACK_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.KipchackUnit.createAttributes().build());
+        evt.put(EntityRegistrar.STORM_ROC_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.StormRocUnit.createAttributes().build());
+        evt.put(EntityRegistrar.ORGAN_BALLISTA_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.OrganBallistaUnit.createAttributes().build());
+        evt.put(EntityRegistrar.DEMOLISHER_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit.createAttributes().build());
+        evt.put(EntityRegistrar.CATAPHRACT_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.CataphractUnit.createAttributes().build());
+        evt.put(EntityRegistrar.PLAGUE_DOCTOR_UNIT.get(), com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit.createAttributes().build());
         evt.put(EntityRegistrar.PEASANT_UNIT.get(), VillagerUnit.createAttributes().build());
         evt.put(EntityRegistrar.DARK_SHEEP.get(), com.solegendary.reignofnether.unit.units.ancient.DarkSheep.createDarkSheepAttributes().build());
         evt.put(EntityRegistrar.SCOUT_DOG_UNIT.get(), ScoutDogUnit.createAttributes().build());
