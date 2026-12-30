@@ -37,7 +37,7 @@ public class PortraitRendererModifiers {
         FIT.put("gladiator_unit", new int[] {-83, -28});
         FIT.put("immortal_unit", new int[] {-13, -12});
         FIT.put("kipchack_unit", new int[] {-17, -8});
-        FIT.put("knight_unit", new int[] {-13, -9});
+        FIT.put("knight_unit", new int[] {-13, -15});
         FIT.put("marauder_unit", new int[] {-43, -27});
         FIT.put("militia_unit", new int[] {8, 0});
         FIT.put("mounted_crossbowman_unit", new int[] {-23, -14});
@@ -76,8 +76,16 @@ public class PortraitRendererModifiers {
         }
 
         if (entity instanceof com.solegendary.reignofnether.roce.ShipPrototype) {
+            var hull = ((com.solegendary.reignofnether.roce.ShipPrototype) entity).hull();
             yOffset = -25;   // the whole ship, mast included, inside the frame
             scale = -33;
+            if (hull == com.solegendary.reignofnether.roce.ShipPrototype.Hull.RAIDER_FLAGSHIP
+                    || hull == com.solegendary.reignofnether.roce.ShipPrototype.Hull.ANCIENT_CARAVEL)
+                scale = -35;     // the tallest masts
+            else if (hull == com.solegendary.reignofnether.roce.ShipPrototype.Hull.STEAM_SUBMARINE) {
+                yOffset = -36;   // a low hull: raised clear of the health bar
+                scale = -30;
+            }
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.illagers.MountedCatapultUnit) {
             yOffset = -14;
             scale = -26;
@@ -108,6 +116,9 @@ public class PortraitRendererModifiers {
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.monsters.AbominationUnit) {
             yOffset = -57;
             scale = -31;
+        } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit) {
+            yOffset = -20;
+            scale = -14;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit) {
             yOffset = -30;
             scale = -30;

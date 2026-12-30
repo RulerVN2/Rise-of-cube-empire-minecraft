@@ -58,7 +58,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     public static final float WATERLINE = 0.39f;
     private static final byte ATTACK_EVENT = 70;
 
-    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE, DART, PAYLOAD, MAGMA, OBSIDIAN, ANCHOR, VOLLEY, RAM, GRAPPLE, BALLISTA, PEBBLES }
+    public enum Weapon { NONE, BOLT, CANNON, FLAME, STONE, DART, PAYLOAD, MAGMA, OBSIDIAN, ANCHOR, VOLLEY, RAM, GRAPPLE, BALLISTA, PEBBLES, SUBMARINE, FLAGSHIP, WITCH, CRUISER, CARAVEL }
 
     /** The four fleets. release = tick of the attack clip at which the shot leaves; muzzle = how far ahead and above the waterline
      *  (artist's notes). model = the converted model files, clips = the animation name prefix inside them. The numbers are placeholders. */
@@ -83,7 +83,13 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         ANCIENT_TRANSPORT(200, 0, 0, 0, 0, 0, 0, Weapon.NONE, "ancient_ship_dark_transport", "ancient.dark_transport"),
         TRIREME(200, 24, 60, 16, 31 / 16f, 17 / 16f, 30, Weapon.BALLISTA, "ancient_ship_trireme", "ancient.trireme"),
         DROMON(260, 6, 110, 11, -5 / 16f, 23 / 16f, 32, Weapon.PEBBLES, "ancient_ship_dromon", "ancient.dromon"),
-        FIRE_GALLEY(230, 6, 80, 5, 34 / 16f, 14 / 16f, 7.5f, Weapon.FLAME, "ancient_ship_fire_galley", "ancient.fire_galley");
+        FIRE_GALLEY(230, 6, 80, 5, 34 / 16f, 14 / 16f, 7.5f, Weapon.FLAME, "ancient_ship_fire_galley", "ancient.fire_galley"),
+        // the elite (tier 4) warships (the owner's ROCE Elite Warships pack): they only take on ships and buildings
+        STEAM_SUBMARINE(320, 60, 100, 6, 36 / 16f, -4 / 16f, 18, Weapon.SUBMARINE, "villager_ship_steam_submarine", "villager.steam_submarine"),
+        RAIDER_FLAGSHIP(450, 45, 60, 6, 44 / 16f, 16 / 16f, 20, Weapon.FLAGSHIP, "illager_ship_raider_flagship", "illager.raider_flagship"),
+        WITCH_DESTROYER(380, 35, 60, 8, 21 / 16f, 19 / 16f, 18, Weapon.WITCH, "horde_ship_witch_destroyer", "horde.witch_destroyer"),
+        NETHER_CRUISER(420, 4, 100, 6, 33 / 16f, 16 / 16f, 19, Weapon.CRUISER, "nether_ship_nether_cruiser", "nether.nether_cruiser"),
+        ANCIENT_CARAVEL(420, 6, 80, 6, 45 / 16f, 16 / 16f, 24, Weapon.CARAVEL, "ancient_ship_caravel", "ancient.ancient_caravel");
 
         public final int health, damage, cooldown, release;
         public final float muzzleAhead, muzzleUp, range;
@@ -98,13 +104,20 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
                 case MONSTER_CANOE -> 1; case ZOMBIE_SIEGE_SHIP -> 20; case BONE_RAM -> 30;
                 case OBSIDIAN_WARSHIP -> 20; case BASTION_FORK -> 12;
                 case TRIREME -> 10; case DROMON -> 30;
+                case STEAM_SUBMARINE -> 35; case RAIDER_FLAGSHIP -> 40; case NETHER_CRUISER -> 45; case ANCIENT_CARAVEL -> 45;
                 default -> 0;
             };
         }
         /** Nether hulls sail lava as well as water */
         public boolean sailsLava() { return model.startsWith("nether_"); }
+        public boolean elite() { return weapon.ordinal() >= Weapon.SUBMARINE.ordinal(); }
+        // an elite ship's weapon against buildings: when the shot leaves, the reload, and where from (ahead and above the waterline)
+        int siegeRelease() { return this == STEAM_SUBMARINE ? 9 : this == RAIDER_FLAGSHIP ? 10 : 11; }
+        int siegeCooldown() { return this == NETHER_CRUISER ? 120 : 100; }
+        float siegeAhead() { return switch (this) { case STEAM_SUBMARINE -> 30 / 16f; case RAIDER_FLAGSHIP -> 23 / 16f; case NETHER_CRUISER -> 6 / 16f; default -> 2 / 16f; }; }
+        float siegeUp() { return switch (this) { case STEAM_SUBMARINE -> 14 / 16f; case RAIDER_FLAGSHIP -> 24 / 16f; case NETHER_CRUISER -> 34 / 16f; default -> 32 / 16f; }; }
         /** the artists' speed ratios to their transport (Horde proposal); the others sail alike */
-        public float speed() { return switch (this.weapon) { case DART -> 1.55f; case PAYLOAD -> 0.73f; case VOLLEY -> 1.2f; case RAM -> 0.9f; default -> 1f; }; }
+        public float speed() { return switch (this.weapon) { case SUBMARINE, FLAGSHIP, WITCH, CRUISER, CARAVEL -> 0.85f; case DART -> 1.55f; case PAYLOAD -> 0.73f; case VOLLEY -> 1.2f; case RAM -> 0.9f; default -> 1f; }; }
         /** drawn model of a lobbed shot, 0 = a cannonball (see RocketShellRenderer) */
         int shotLook() { return weapon == Weapon.STONE ? 1 : weapon == Weapon.PAYLOAD ? 2 : weapon == Weapon.MAGMA ? 3 : weapon == Weapon.OBSIDIAN ? 4 : 0; }
         float blast() { return weapon == Weapon.MAGMA ? 1.5f : weapon == Weapon.PAYLOAD ? 2f : 2.5f; }
@@ -113,6 +126,64 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             this.muzzleAhead = muzzleAhead; this.muzzleUp = muzzleUp; this.range = range;
             this.weapon = weapon; this.model = model; this.clips = "animation." + clips + ".";
         }
+    }
+
+    /** Steam Submarine depth: the whole dive or surfacing takes SHIFT_TICKS, the Witch Destroyer's change of ammunition SWITCH_TICKS */
+    public static final int SURFACE = 0, DIVING = 1, SUBMERGED = 2, SURFACING = 3, SHIFT_TICKS = 32, SWITCH_TICKS = 20;
+    /** Witch Destroyer ammunition */
+    public static final int MAGIC = 0, ACID = 1;
+    private static final int ACID_DAMAGE = 30, ACID_COOLDOWN = 80, ACID_RELEASE = 11, CORROSION_TICKS = 120;
+    private static final java.util.UUID CORROSION = java.util.UUID.fromString("6f1c7b0e-2a55-4d1b-9a4e-0c3d5e8f2b71");
+    private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(ShipPrototype.class, EntityDataSerializers.INT);
+    private static final byte SIEGE_EVENT = 72;
+    private int shiftLeft, corrosionLeft;
+    private boolean aimingAtBuilding;
+    /** client: entity age at which the mode last changed; whether the running attack clip is the one against buildings */
+    public int modeStart = -1000;
+    public boolean attackingBuilding;
+
+    public int mode() { return entityData.get(MODE); }
+    public boolean isSubmerged() { return hull().weapon == Weapon.SUBMARINE && mode() == SUBMERGED; }
+    private boolean shifting() { return shiftLeft > 0; }
+
+    /** the ship's ability button: the submarine dives or surfaces, the destroyer loads its other ammunition */
+    public void toggleMode() {
+        if (level().isClientSide() || shifting() || windUp >= 0) return;
+        if (hull().weapon == Weapon.SUBMARINE) {
+            entityData.set(MODE, mode() == SURFACE ? DIVING : SURFACING);
+            shiftLeft = SHIFT_TICKS;
+        } else if (hull().weapon == Weapon.WITCH) {
+            shiftLeft = SWITCH_TICKS;
+            entityData.set(MODE, mode() == MAGIC ? ACID : MAGIC);
+        }
+    }
+
+    private void tickModes() {
+        if (shiftLeft > 0 && --shiftLeft == 0 && hull().weapon == Weapon.SUBMARINE)
+            entityData.set(MODE, mode() == DIVING ? SUBMERGED : SURFACE);
+        if (corrosionLeft > 0 && --corrosionLeft == 0) getAttribute(Attributes.ARMOR).removeModifier(CORROSION);
+    }
+
+    /** acid on the hull: -3 armour for a while, never stacked */
+    public void corrode() {
+        corrosionLeft = CORROSION_TICKS;
+        var armour = getAttribute(Attributes.ARMOR);
+        if (armour.getModifier(CORROSION) == null)
+            armour.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(CORROSION, "acid", -3,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+    }
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (MODE.equals(key) && level().isClientSide()) modeStart = tickCount;
+    }
+
+    /** an elite ship takes on only ships and, but for the Witch Destroyer, buildings */
+    private boolean mayShoot(Aim aim) {
+        if (!hull().elite()) return true;
+        if (shifting()) return false;
+        if (aim.unit != null) return aim.unit instanceof ShipPrototype;
+        return hull().weapon != Weapon.WITCH && !isSubmerged();
     }
 
     /** Flame Warcog: the fire burns for this long after the clip reaches its release tick, biting every PULSE ticks. */
@@ -151,6 +222,9 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     /** how long a ship that others are in the way of may get no closer to its waypoint before it settles for where it is */
     private static final int STUCK_TICKS = 80;
     private boolean touching;
+    /** the elite warships are longer and wider than the rest */
+    private double half() { return hull().elite() ? 2.8 : HALF; }
+    private double beam() { return hull().elite() ? 4.4 : BEAM; }
     private double closest = Double.MAX_VALUE;
     private int stuck;
 
@@ -168,6 +242,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         super(type, level);
         setNoGravity(true);
         refreshDimensions();
+        updateAbilityButtons();
     }
 
     private Hull hull;
@@ -359,12 +434,16 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             if (ownBuildingForced()) return;
             buildingTarget = null;
         }
+        if (target != null && hull().elite() && !(target instanceof ShipPrototype)) return;
         AttackerUnit.super.setUnitAttackTarget(target);
     }
 
     /** on its own a ship only picks a building it can already reach with its weapon: it does not sail off after one inland */
     @Override public void attackClosestEnemy(net.minecraft.server.level.ServerLevel level, LivingEntity closest, float lockRange) {
         if (ownBuildingForced()) return;
+        if (hull().elite() && closest != null && !(closest instanceof ShipPrototype))     // a unit ashore must not hide an enemy ship from it
+            closest = level.getEntitiesOfClass(ShipPrototype.class, getBoundingBox().inflate(lockRange), s -> s.isAlive() && RoceShipBolt.enemy(this, s) && distanceTo(s) <= lockRange)
+                    .stream().min(java.util.Comparator.comparingDouble(this::distanceTo)).orElse(null);
         if (closest != null) { AttackerUnit.super.attackClosestEnemy(level, closest, lockRange); return; }
         if (!canAttackBuildings() || getOwnerName().isEmpty() && !level.getGameRules().getRule(com.solegendary.reignofnether.registrars.GameRuleRegistrar.NEUTRAL_AGGRO).get()) return;
         BuildingPlacement building = MiscUtil.findClosestAttackableBuilding(this, Math.min(lockRange, hull().range));
@@ -562,6 +641,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     public void travel(Vec3 input) {
         if (level().isClientSide()) return;
         if (cooldown > 0) cooldown--;
+        tickModes();
         BlockPos w = water(blockPosition());
         if (w == null) return;
         if (path.isEmpty() && moveGoal.getMoveTarget() != null) moveGoal.arrived();     // ordered to where it already is
@@ -571,6 +651,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         if (hull().weapon == Weapon.MAGMA && !(gunTarget instanceof ShipPrototype)) gunTarget = null;   // the Lava Ghast only hunts ships
         if (ownBuildingForced()) gunTarget = null;
         Aim aim = gunTarget != null ? Aim.at(gunTarget) : buildingAim();
+        if (aim != null && !mayShoot(aim)) aim = null;
         // a target out of range is chased (not while holding position, and a move order comes first)
         if (aim != null && moveGoal.getMoveTarget() == null && windUp < 0) {
             // the anchor, the ram and the hooks are drawn at a fixed length: their ships stop dead at that distance instead of coasting into the target
@@ -639,8 +720,9 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
 
     /** The shortest way from the other hull's line to this one's: {x, z}. */
     public static double[] between(ShipPrototype a, ShipPrototype b) {
-        double ax = -Mth.sin(a.getYRot() * Mth.DEG_TO_RAD) * HALF, az = Mth.cos(a.getYRot() * Mth.DEG_TO_RAD) * HALF;
-        double bx = -Mth.sin(b.getYRot() * Mth.DEG_TO_RAD) * HALF, bz = Mth.cos(b.getYRot() * Mth.DEG_TO_RAD) * HALF;
+        double al = a.half(), bl = b.half();
+        double ax = -Mth.sin(a.getYRot() * Mth.DEG_TO_RAD) * al, az = Mth.cos(a.getYRot() * Mth.DEG_TO_RAD) * al;
+        double bx = -Mth.sin(b.getYRot() * Mth.DEG_TO_RAD) * bl, bz = Mth.cos(b.getYRot() * Mth.DEG_TO_RAD) * bl;
         double cx = a.getX() - b.getX(), cz = a.getZ() - b.getZ();
         double cross = ax * bz - az * bx;
         if (Math.abs(cross) > 1e-6 && Math.abs((cx * az - cz * ax) / cross) <= 1 && Math.abs((cx * bz - cz * bx) / cross) <= 1)
@@ -649,10 +731,10 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         for (int end = -1; end <= 1; end += 2) {
             // an end of a against line b, and an end of b against line a
             double px = cx + end * ax, pz = cz + end * az;
-            double t = Mth.clamp((px * bx + pz * bz) / (HALF * HALF), -1, 1);
+            double t = Mth.clamp((px * bx + pz * bz) / (bl * bl), -1, 1);
             best = shorter(best, px - t * bx, pz - t * bz);
             double qx = -cx + end * bx, qz = -cz + end * bz;
-            double u = Mth.clamp((qx * ax + qz * az) / (HALF * HALF), -1, 1);
+            double u = Mth.clamp((qx * ax + qz * az) / (al * al), -1, 1);
             best = shorter(best, u * ax - qx, u * az - qz);
         }
         return best;
@@ -665,10 +747,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     /** Moves this ship away from any hull closer than BEAM (the other one does the same), never out of water it can sail. */
     private void keepApart() {
         double x = 0, z = 0;
-        for (var other : level().getEntitiesOfClass(ShipPrototype.class, getBoundingBox().inflate(2 * HALF + BEAM, 1, 2 * HALF + BEAM), s -> s != this && s.isAlive())) {
+        for (var other : level().getEntitiesOfClass(ShipPrototype.class, getBoundingBox().inflate(half() + 2.8 + 4.4, 1, half() + 2.8 + 4.4), s -> s != this && s.isAlive())) {
             double[] v = between(this, other);
             double d = Math.sqrt(v[0] * v[0] + v[1] * v[1]);
-            if (d >= BEAM) continue;
+            double clear = (beam() + other.beam()) / 2;
+            if (d >= clear) continue;
             double dx = v[0], dz = v[1], length = d;
             if (length < 0.01) {      // the lines cross: part the centres
                 dx = getX() - other.getX();
@@ -681,7 +764,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
                 dz = Math.sin(a) * (getId() < other.getId() ? 1 : -1);
                 length = 1;
             }
-            double step = Math.min(PUSH, (BEAM - d) * 0.1);
+            double step = Math.min(PUSH, (clear - d) * 0.1);
             x += dx / length * step;
             z += dz / length * step;
         }
@@ -745,22 +828,27 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         if (aim == null || reachOf(aim) > hull().range) { windUp = -1; return; }
         float error = Math.abs(Mth.wrapDegrees(bearing - getYRot()));
         if (windUp < 0 && cooldown == 0 && error < 8) {
-            windUp = hull().release;
-            cooldown = hull().cooldown;
+            aimingAtBuilding = aim.unit == null;
+            boolean siege = hull().elite() && aimingAtBuilding, acid = hull().weapon == Weapon.WITCH && mode() == ACID;
+            windUp = siege ? hull().siegeRelease() : acid ? ACID_RELEASE : hull().release;
+            cooldown = siege ? hull().siegeCooldown() : acid ? ACID_COOLDOWN : hull().cooldown;
             lastAimError = error;
-            level().broadcastEntityEvent(this, ATTACK_EVENT);
+            level().broadcastEntityEvent(this, siege ? SIEGE_EVENT : ATTACK_EVENT);
         }
+        if (windUp >= 0 && hull().elite() && aimingAtBuilding != (aim.unit == null)) windUp = -1;   // the other weapon is running
         if (windUp >= 0 && windUp-- == 0) fire(aim);
+        if (hull().weapon == Weapon.CRUISER && !aimingAtBuilding && (waves == 2 || waves == 1) && --waveWait <= 0) fireDarts(aim);
     }
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == ATTACK_EVENT) attackStart = tickCount;
+        if (id == ATTACK_EVENT || id == SIEGE_EVENT) { attackStart = tickCount; attackingBuilding = id == SIEGE_EVENT; }
         else if (id == UNLOAD_EVENT) unloadStart = tickCount;
         else super.handleEntityEvent(id);
     }
 
     private void fire(Aim aim) {
+        if (hull().elite()) { fireElite(aim); shotsFired++; return; }
         float rad = getYRot() * Mth.DEG_TO_RAD;
         Hull hull = hull();
         Vec3 muzzle = new Vec3(getX() - Mth.sin(rad) * hull.muzzleAhead * SIZE, getY() + WATERLINE + hull.muzzleUp * SIZE, getZ() + Mth.cos(rad) * hull.muzzleAhead * SIZE);
@@ -806,6 +894,78 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             level().addFreshEntity(shell);
         }
         shotsFired++;
+    }
+
+    private int waves, waveWait;
+
+    /** a point on this ship: ahead of its middle, to its side and above the waterline, in model units / 16 */
+    private Vec3 onShip(float ahead, float side, float up) {
+        float rad = getYRot() * Mth.DEG_TO_RAD, a = ahead * SIZE, s = side * SIZE;
+        return new Vec3(getX() - Mth.sin(rad) * a + Mth.cos(rad) * s, getY() + WATERLINE + up * SIZE, getZ() + Mth.cos(rad) * a + Mth.sin(rad) * s);
+    }
+
+    private RoceShipBolt bolt(int look, Vec3 from, Vec3 direction, float damage) {
+        RoceShipBolt bolt = new RoceShipBolt(EntityRegistrar.SHIP_BOLT.get(), level());
+        bolt.setLook(look);
+        bolt.launch(this, from, direction.normalize(), damage, hull().range + 4);
+        level().addFreshEntity(bolt);
+        return bolt;
+    }
+
+    private RoceShell lob(int look, Vec3 from, Aim aim, float blast) {
+        double dx = aim.x - from.x, dz = aim.z - from.z, flat = Math.max(0.1, Math.sqrt(dx * dx + dz * dz)), speed = 1.3;
+        RoceShell shell = new RoceShell(level(), this, new ItemStack(ItemRegistrar.CANNONBALL.get()), blast);
+        shell.setPos(from);
+        shell.setShipShot(look);
+        shell.shoot(dx / flat, RoceShell.launchSlope(flat, aim.low - from.y, speed, 0.04), dz / flat, (float) speed, 0.2f);
+        level().addFreshEntity(shell);
+        return shell;
+    }
+
+    private void fireElite(Aim aim) {
+        Hull hull = hull();
+        if (aim.unit == null) {
+            int look = switch (hull) { case STEAM_SUBMARINE -> RoceShell.DECK_SHELL; case RAIDER_FLAGSHIP -> RoceShell.STONE_BALL;
+                case NETHER_CRUISER -> RoceShell.FIRE_CHARGE; default -> RoceShell.SOUL_BOULDER; };
+            lob(look, onShip(hull.siegeAhead(), 0, hull.siegeUp()), aim, 2.5f);
+            return;
+        }
+        Vec3 mid = new Vec3(aim.x, aim.mid, aim.z);
+        switch (hull.weapon) {
+            case SUBMARINE -> {
+                Vec3 from = onShip(hull.muzzleAhead, 0, isSubmerged() ? -32 / 16f : hull.muzzleUp);
+                if (isSubmerged()) from = new Vec3(from.x, Math.max(from.y, getY() - 0.4), from.z);     // a shallow bed would stop the mine
+                bolt(RoceShipBolt.STEAM_MINE, from, mid.subtract(from), hull.damage).seek(aim.unit);
+            }
+            case FLAGSHIP -> { Vec3 from = onShip(hull.muzzleAhead, 0, hull.muzzleUp); bolt(RoceShipBolt.IRON_ARROW, from, mid.subtract(from), hull.damage); }
+            case WITCH -> {
+                if (mode() == ACID) lob(RoceShell.ACID_FLASK, onShip(7.61f / 16, 0, 29.19f / 16), aim, 1f).setAcid(ACID_DAMAGE);
+                else { Vec3 from = onShip(hull.muzzleAhead, 0, hull.muzzleUp); bolt(RoceShipBolt.HEX, from, mid.subtract(from), hull.damage); }
+            }
+            case CRUISER -> { waves = 3; fireDarts(aim); }
+            case CARAVEL -> {
+                Vec3 from = onShip(hull.muzzleAhead, 0, hull.muzzleUp);
+                double flat = Math.max(1, Math.hypot(mid.x - from.x, mid.z - from.z));
+                Vec3 to = mid.subtract(from), across = new Vec3(-to.z / flat, 0, to.x / flat);
+                for (int i = 0; i < 9; i++)
+                    bolt(RoceShipBolt.BIRDSHOT, from, to.add(across.scale((i - 4) * 0.22)).add(0, ((i * 7) % 5 - 2) * 0.12, 0), hull.damage);
+            }
+            default -> { }
+        }
+    }
+
+    /** one of the Cruiser's three waves of five darts, three ticks apart, fanned sideways */
+    private void fireDarts(Aim aim) {
+        if (aim.unit == null) { waves = 0; return; }
+        int row = 3 - waves;
+        waves--;
+        waveWait = 3;
+        for (int k = -2; k <= 2; k++) {
+            Vec3 from = onShip(hull().muzzleAhead, k * 4 / 16f, (16 + 4 * row) / 16f);
+            double flat = Math.max(1, Math.hypot(aim.x - from.x, aim.z - from.z));
+            Vec3 to = new Vec3(aim.x, aim.mid, aim.z).subtract(from), across = new Vec3(-to.z / flat, 0, to.x / flat);
+            bolt(RoceShipBolt.FIRE_DART, from, to.add(across.scale(k * 0.35)), hull().damage);
+        }
     }
 
     private void throwPebbles(Vec3 muzzle, double dx, double dz, double dy, double flat) {
@@ -854,6 +1014,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         entityData.define(OWNER, "");
         entityData.define(ROLE, -1);
         entityData.define(ON_DEATH, "");
+        entityData.define(MODE, 0);
     }
     @Override public String getOwnerName() { return entityData.get(OWNER); }
     @Override public void setOwnerName(String name) { entityData.set(OWNER, name); }
@@ -877,7 +1038,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     @Override public ArrayList<Checkpoint> getCheckpoints() { return checkpoints; }
     @Override public List<ItemStack> getItems() { return items; }
     @Override public int getMaxResources() { return 0; }
-    @Override public void updateAbilityButtons() { abilities = new Abilities(); }
+    @Override public void updateAbilityButtons() {
+        abilities = new Abilities();
+        if (hull().weapon == Weapon.SUBMARINE || hull().weapon == Weapon.WITCH)
+            abilities.add(new com.solegendary.reignofnether.ability.abilities.ShipMode(), com.solegendary.reignofnether.keybinds.Keybindings.abilitySlot1);
+    }
     @Override public Abilities getAbilities() { return abilities; }
     @Override public Object2ObjectArrayMap<Ability, Float> getAbilityCooldowns() { return cooldowns; }
     @Override public Object2ObjectArrayMap<Ability, Integer> getAbilityCharges() { return charges; }
@@ -920,6 +1085,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             case TRIREME -> ResourceCosts.SHIP_TRIREME;
             case DROMON -> ResourceCosts.SHIP_DROMON;
             case FIRE_GALLEY -> ResourceCosts.SHIP_FIRE_GALLEY;
+            case STEAM_SUBMARINE -> ResourceCosts.SHIP_STEAM_SUBMARINE;
+            case RAIDER_FLAGSHIP -> ResourceCosts.SHIP_RAIDER_FLAGSHIP;
+            case WITCH_DESTROYER -> ResourceCosts.SHIP_WITCH_DESTROYER;
+            case NETHER_CRUISER -> ResourceCosts.SHIP_NETHER_CRUISER;
+            case ANCIENT_CARAVEL -> ResourceCosts.SHIP_ANCIENT_CARAVEL;
         };
     }
     public int getFogRevealDuration() { return 0; }
@@ -932,13 +1102,13 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     @Override public boolean getAggressiveWhenIdle() { return armed(); }
     @Override public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     @Override public void setAttackMoveTarget(@Nullable BlockPos bp) { attackMoveTarget = bp; }
-    @Override public boolean canAttackBuildings() { return armed() && hull().weapon != Weapon.MAGMA; }
+    @Override public boolean canAttackBuildings() { return armed() && hull().weapon != Weapon.MAGMA && hull().weapon != Weapon.WITCH; }
     @Override public Goal getAttackGoal() { return null; }
     @Override public Goal getAttackBuildingGoal() { return null; }
     @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return search; }
     @Override public void setEnemySearchBehaviour(EnemySearchBehaviour b) { search = b; }
     @Override public double getShownDamage() { return hull().damage; }
-    @Override public int getShownProjectiles() { return hull().weapon == Weapon.FLAME ? FLAME_TICKS / PULSE : hull().weapon == Weapon.VOLLEY ? ARROWS : hull().weapon == Weapon.PEBBLES ? PEBBLE_COUNT : armed() ? 1 : 0; }
+    @Override public int getShownProjectiles() { return hull().weapon == Weapon.FLAME ? FLAME_TICKS / PULSE : hull().weapon == Weapon.VOLLEY ? ARROWS : hull().weapon == Weapon.PEBBLES ? PEBBLE_COUNT : hull().weapon == Weapon.CRUISER ? 15 : hull().weapon == Weapon.CARAVEL ? 9 : armed() ? 1 : 0; }
 
     @Override public void tick() {
         super.tick();
@@ -957,9 +1127,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         addUnitSaveData(tag);
+        if (hull().elite()) tag.putInt("ShipMode", mode() == SUBMERGED || mode() == DIVING ? (hull().weapon == Weapon.SUBMARINE ? SUBMERGED : ACID) : mode() == ACID ? ACID : 0);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        entityData.set(MODE, tag.getInt("ShipMode"));
         readUnitSaveData(tag);
     }
 }

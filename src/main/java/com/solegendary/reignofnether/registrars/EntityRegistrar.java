@@ -421,6 +421,11 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "steam_chariot_unit").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit>> NETHER_GUARD_UNIT = ENTITIES.register("nether_guard_unit",
+            () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.NetherGuardUnit::new, MobCategory.CREATURE)
+                    .sized(0.9F, 2.1F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "nether_guard_unit").toString()));
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit>> PIGLIN_MORTAR_UNIT = ENTITIES.register("piglin_mortar_unit",
             () -> EntityType.Builder.of(com.solegendary.reignofnether.unit.units.piglins.PiglinMortarUnit::new, MobCategory.CREATURE)
                     .sized(1.6F, 1.6F)
@@ -731,6 +736,31 @@ public class EntityRegistrar {
                     .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
                     .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "roce_shell").toString()));
 
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_STEAM_SUBMARINE = ENTITIES.register("ship_steam_submarine",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_steam_submarine").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_RAIDER_FLAGSHIP = ENTITIES.register("ship_raider_flagship",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_raider_flagship").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_WITCH_DESTROYER = ENTITIES.register("ship_witch_destroyer",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_witch_destroyer").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_NETHER_CRUISER = ENTITIES.register("ship_nether_cruiser",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_nether_cruiser").toString()));
+    public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_ANCIENT_CARAVEL = ENTITIES.register("ship_ancient_caravel",
+            () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
+                    .sized(2.2F, 1.4F)
+                    .clientTrackingRange(UNIT_CLIENT_TRACKING_RANGE)
+                    .build(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ship_ancient_caravel").toString()));
     public static final RegistryObject<EntityType<com.solegendary.reignofnether.roce.ShipPrototype>> SHIP_TRANSPORT = ENTITIES.register("ship_transport",
             () -> EntityType.Builder.<com.solegendary.reignofnether.roce.ShipPrototype>of(com.solegendary.reignofnether.roce.ShipPrototype::new, MobCategory.CREATURE)
                     .sized(2.2F, 1.4F)
@@ -992,6 +1022,7 @@ public class EntityRegistrar {
             case com.solegendary.reignofnether.unit.units.piglins.LavaTankProd.itemName -> EntityRegistrar.LAVA_TANK_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.NetherGolemProd.itemName -> EntityRegistrar.NETHER_GOLEM_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.PiglinMortarProd.itemName -> EntityRegistrar.PIGLIN_MORTAR_UNIT.get();
+            case com.solegendary.reignofnether.unit.units.piglins.NetherGuardProd.itemName -> EntityRegistrar.NETHER_GUARD_UNIT.get();
             case com.solegendary.reignofnether.unit.units.villagers.SteamChariotProd.itemName -> EntityRegistrar.STEAM_CHARIOT_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.GildedTuskerProd.itemName -> EntityRegistrar.GILDED_TUSKER_UNIT.get();
             case com.solegendary.reignofnether.unit.units.piglins.PiglinTarkanProd.itemName -> EntityRegistrar.PIGLIN_TARKAN_UNIT.get();

@@ -42,6 +42,7 @@ public class Keybindings {
     public static final Keybinding abilitySlot8        = new Keybinding("key.reignofnether.ability_8",    GLFW.GLFW_KEY_I,             CATEGORY_RTS, "I");
     public static final Keybinding abilitySlot9        = new Keybinding("key.reignofnether.ability_9",    GLFW.GLFW_KEY_O,             CATEGORY_RTS, "O");
     public static final Keybinding abilitySlot10       = new Keybinding("key.reignofnether.ability_10",   GLFW.GLFW_KEY_P,             CATEGORY_RTS, "P");
+    public static final Keybinding abilitySlot11       = new Keybinding("key.reignofnether.ability_11",   GLFW.GLFW_KEY_LEFT_BRACKET,  CATEGORY_RTS, "[");
     public static final Keybinding hotkey1        = new Keybinding("key.reignofnether.hotkey_1",        GLFW.GLFW_KEY_V,             CATEGORY_RTS, "V");
     public static final Keybinding hotkey2        = new Keybinding("key.reignofnether.hotkey_2",        GLFW.GLFW_KEY_L,             CATEGORY_RTS, "L");
     public static final Keybinding minimapToggle  = new Keybinding("key.reignofnether.minimap_toggle",        GLFW.GLFW_KEY_M,             CATEGORY_RTS, "M");
@@ -107,7 +108,7 @@ public class Keybindings {
             rotCW, rotCCW, reset,
             cancelBuild,
             abilitySlot1, abilitySlot2, abilitySlot3, abilitySlot4, abilitySlot5,
-            abilitySlot6, abilitySlot7, abilitySlot8, abilitySlot9, abilitySlot10,
+            abilitySlot6, abilitySlot7, abilitySlot8, abilitySlot9, abilitySlot10, abilitySlot11,
             hotkey1, hotkey2, minimapToggle, hotkey3, hotkey4, hotkey5, hotkey6, hotkey7, hotkey8, hotkey9,
             attack, stop, hold,
             build, gather, garrison,

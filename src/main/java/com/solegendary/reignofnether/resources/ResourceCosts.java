@@ -63,6 +63,7 @@ public class ResourceCosts {
     public static final ResourceCost LAVA_TANK = new ResourceCost(ID, "LAVA_TANK");
     public static final ResourceCost NETHER_GOLEM = new ResourceCost(ID, "NETHER_GOLEM");
     public static final ResourceCost PIGLIN_MORTAR = new ResourceCost(ID, "PIGLIN_MORTAR");
+    public static final ResourceCost NETHER_GUARD = new ResourceCost(ID, "NETHER_GUARD");
     public static final ResourceCost STEAM_CHARIOT = new ResourceCost(ID, "STEAM_CHARIOT");
     public static final ResourceCost GILDED_TUSKER = new ResourceCost(ID, "GILDED_TUSKER");
     public static final ResourceCost PIGLIN_TARKAN = new ResourceCost(ID, "PIGLIN_TARKAN");
@@ -93,6 +94,11 @@ public class ResourceCosts {
     public static final ResourceCost SHIP_TRIREME = new ResourceCost(ID, "SHIP_TRIREME");
     public static final ResourceCost SHIP_DROMON = new ResourceCost(ID, "SHIP_DROMON");
     public static final ResourceCost SHIP_FIRE_GALLEY = new ResourceCost(ID, "SHIP_FIRE_GALLEY");
+    public static final ResourceCost SHIP_STEAM_SUBMARINE = new ResourceCost(ID, "SHIP_STEAM_SUBMARINE");
+    public static final ResourceCost SHIP_RAIDER_FLAGSHIP = new ResourceCost(ID, "SHIP_RAIDER_FLAGSHIP");
+    public static final ResourceCost SHIP_WITCH_DESTROYER = new ResourceCost(ID, "SHIP_WITCH_DESTROYER");
+    public static final ResourceCost SHIP_NETHER_CRUISER = new ResourceCost(ID, "SHIP_NETHER_CRUISER");
+    public static final ResourceCost SHIP_ANCIENT_CARAVEL = new ResourceCost(ID, "SHIP_ANCIENT_CARAVEL");
     public static final ResourceCost SHIPYARD = new ResourceCost(ID, "SHIPYARD");
     public static final ResourceCost MOUNTED_CATAPULT = new ResourceCost(ID, "MOUNTED_CATAPULT");
     public static final ResourceCost WAR_WAGON = new ResourceCost(ID, "WAR_WAGON");
@@ -446,6 +452,7 @@ public class ResourceCosts {
         LAVA_TANK.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.LAVA_TANK);
         NETHER_GOLEM.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NETHER_GOLEM);
         PIGLIN_MORTAR.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_MORTAR);
+        NETHER_GUARD.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.NETHER_GUARD);
         STEAM_CHARIOT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.STEAM_CHARIOT);
         GILDED_TUSKER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.GILDED_TUSKER);
         PIGLIN_TARKAN.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.PIGLIN_TARKAN);
@@ -476,6 +483,11 @@ public class ResourceCosts {
         SHIP_TRIREME.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_TRIREME);
         SHIP_DROMON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_DROMON);
         SHIP_FIRE_GALLEY.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_FIRE_GALLEY);
+        SHIP_STEAM_SUBMARINE.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_STEAM_SUBMARINE);
+        SHIP_RAIDER_FLAGSHIP.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_RAIDER_FLAGSHIP);
+        SHIP_WITCH_DESTROYER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_WITCH_DESTROYER);
+        SHIP_NETHER_CRUISER.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_NETHER_CRUISER);
+        SHIP_ANCIENT_CARAVEL.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.SHIP_ANCIENT_CARAVEL);
         SHIPYARD.bakeValues(ReignOfNetherCommonConfigs.BuildingCosts.SHIPYARD);
         MOUNTED_CATAPULT.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.MOUNTED_CATAPULT);
         WAR_WAGON.bakeValues(ReignOfNetherCommonConfigs.UnitCosts.WAR_WAGON);

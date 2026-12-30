@@ -185,6 +185,7 @@ public class Factions {
 		registerEntity(PIGLINS, EntityRegistrar.LAVA_TANK_UNIT.get(), ProductionItems.LAVA_TANK);
 		registerEntity(PIGLINS, EntityRegistrar.NETHER_GOLEM_UNIT.get(), ProductionItems.NETHER_GOLEM);
 		registerEntity(PIGLINS, EntityRegistrar.PIGLIN_MORTAR_UNIT.get(), ProductionItems.PIGLIN_MORTAR);
+		registerEntity(PIGLINS, EntityRegistrar.NETHER_GUARD_UNIT.get(), ProductionItems.NETHER_GUARD);
 		registerEntity(VILLAGERS, EntityRegistrar.STEAM_CHARIOT_UNIT.get(), ProductionItems.STEAM_CHARIOT);
 		registerEntity(PIGLINS, EntityRegistrar.GILDED_TUSKER_UNIT.get(), ProductionItems.GILDED_TUSKER);
 		registerEntity(PIGLINS, EntityRegistrar.PIGLIN_TARKAN_UNIT.get(), ProductionItems.PIGLIN_TARKAN);

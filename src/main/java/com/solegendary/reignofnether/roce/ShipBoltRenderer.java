@@ -36,6 +36,9 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
             new RoceBbModel<>(ANCIENT[0], RoceBbModel.Kind.STATIC), new RoceBbModel<>(ANCIENT[1], RoceBbModel.Kind.STATIC),
             new RoceBbModel<>(ANCIENT[2], RoceBbModel.Kind.STATIC), new RoceBbModel<>(ANCIENT[3], RoceBbModel.Kind.STATIC));
 
+    private static final String[] ELITE = {"villager_ship_steam_mine", "illager_ship_iron_arrow", "horde_ship_hex_bolt", "nether_ship_fire_dart", "ancient_ship_birdshot"};
+    private final java.util.List<RoceBbModel<Mob>> elite = java.util.Arrays.stream(ELITE).map(n -> new RoceBbModel<Mob>(n, RoceBbModel.Kind.STATIC)).toList();
+
     public ShipBoltRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
 
     @Override
@@ -47,13 +50,15 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
         pose.scale(size, size, size);
         pose.translate(0.0F, 1.5F, 0.0F);       // the model is built in entity model space: y down, its origin 1.5 blocks up
         pose.scale(1.0F, -1.0F, 1.0F);
-        (bolt.look() >= RoceShipBolt.ANCIENT_ARROW ? ancient.get(bolt.look() - RoceShipBolt.ANCIENT_ARROW) : bolt.look() == RoceShipBolt.CHARIOT ? chariot : bolt.look() == RoceShipBolt.BONE ? bone : bolt.look() == RoceShipBolt.ARROW ? arrow : model).renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(bolt))), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        (bolt.look() >= RoceShipBolt.STEAM_MINE ? elite.get(bolt.look() - RoceShipBolt.STEAM_MINE) : bolt.look() >= RoceShipBolt.ANCIENT_ARROW ? ancient.get(bolt.look() - RoceShipBolt.ANCIENT_ARROW) : bolt.look() == RoceShipBolt.CHARIOT ? chariot : bolt.look() == RoceShipBolt.BONE ? bone : bolt.look() == RoceShipBolt.ARROW ? arrow : model).renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(bolt))), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         pose.popPose();
         super.render(bolt, yaw, partialTick, pose, buffers, light);
     }
 
     @Override
     public ResourceLocation getTextureLocation(RoceShipBolt bolt) {
+        if (bolt.look() >= RoceShipBolt.STEAM_MINE)
+            return ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/entities/roce/" + ELITE[bolt.look() - RoceShipBolt.STEAM_MINE] + ".png");
         if (bolt.look() >= RoceShipBolt.ANCIENT_ARROW)
             return ResourceLocation.fromNamespaceAndPath("reignofnether", "textures/entities/roce/" + ANCIENT[bolt.look() - RoceShipBolt.ANCIENT_ARROW] + ".png");
         return bolt.look() == RoceShipBolt.CHARIOT ? CHARIOT_TEXTURE : bolt.look() == RoceShipBolt.BONE ? BONE_TEXTURE : bolt.look() == RoceShipBolt.ARROW ? ARROW_TEXTURE : TEXTURE; }

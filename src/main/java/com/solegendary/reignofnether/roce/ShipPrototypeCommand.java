@@ -32,6 +32,9 @@ public class ShipPrototypeCommand {
     @SubscribeEvent
     public static void shelterPassengers(net.minecraftforge.event.entity.living.LivingAttackEvent evt) {
         if (evt.getEntity().getVehicle() instanceof ShipPrototype) evt.setCanceled(true);
+        // only a ship's weapons reach a submarine under water
+        if (evt.getEntity() instanceof ShipPrototype ship && ship.isSubmerged()
+                && evt.getSource().getEntity() != null && !(evt.getSource().getEntity() instanceof ShipPrototype)) evt.setCanceled(true);
     }
 
     public static EntityType<ShipPrototype> type(ShipPrototype.Hull hull) {
@@ -56,6 +59,11 @@ public class ShipPrototypeCommand {
             case TRIREME -> EntityRegistrar.SHIP_TRIREME.get();
             case DROMON -> EntityRegistrar.SHIP_DROMON.get();
             case FIRE_GALLEY -> EntityRegistrar.SHIP_FIRE_GALLEY.get();
+            case STEAM_SUBMARINE -> EntityRegistrar.SHIP_STEAM_SUBMARINE.get();
+            case RAIDER_FLAGSHIP -> EntityRegistrar.SHIP_RAIDER_FLAGSHIP.get();
+            case WITCH_DESTROYER -> EntityRegistrar.SHIP_WITCH_DESTROYER.get();
+            case NETHER_CRUISER -> EntityRegistrar.SHIP_NETHER_CRUISER.get();
+            case ANCIENT_CARAVEL -> EntityRegistrar.SHIP_ANCIENT_CARAVEL.get();
         };
     }
 

@@ -51,7 +51,11 @@ public class RoceShipBolt extends Entity {
     }
 
     /** which shot this is: the Piercer Galley's bolt, the Monster Canoe's bone dart or the Raven Longboat's arrow */
-    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3, ANCIENT_ARROW = 4, ANCIENT_BOLT = 5, HARPOON = 6, UMBRAL_ORB = 7;
+    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3, ANCIENT_ARROW = 4, ANCIENT_BOLT = 5, HARPOON = 6, UMBRAL_ORB = 7,
+            STEAM_MINE = 8, IRON_ARROW = 9, HEX = 10, FIRE_DART = 11, BIRDSHOT = 12;
+    /** the Steam Submarine's mine follows the ship it was sent at, more slowly than a bolt flies */
+    private LivingEntity quarry;
+    public void seek(LivingEntity target) { quarry = target; setDeltaMovement(getDeltaMovement().scale(0.5)); }
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK =
             net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     public void setLook(int look) { entityData.set(LOOK, look); }
@@ -68,6 +72,11 @@ public class RoceShipBolt extends Entity {
         super.tick();
         if (level().isClientSide()) return;
         if (shooter == null || left <= 0) { discard(); return; }
+        if (quarry != null && quarry.isAlive()) {
+            Vec3 course = quarry.getBoundingBox().getCenter().subtract(position()).normalize().scale(SPEED * 0.5);
+            setDeltaMovement(course);
+            setYRot((float) Math.toDegrees(Math.atan2(-course.x, course.z)));
+        }
         Vec3 from = position(), to = from.add(getDeltaMovement());
         // a shooter on a tower shoots out through that tower's own rail and roof, as RoN's arrows do (AbstractArrowMixin)
         var home = shooter instanceof Unit u ? GarrisonableBuildingAddon.getGarrison(u) : null;

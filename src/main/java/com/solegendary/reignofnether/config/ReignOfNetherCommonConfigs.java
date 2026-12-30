@@ -60,6 +60,7 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.LAVA_TANK.define(BUILDER);
         UnitCosts.NETHER_GOLEM.define(BUILDER);
         UnitCosts.PIGLIN_MORTAR.define(BUILDER);
+        UnitCosts.NETHER_GUARD.define(BUILDER);
         UnitCosts.STEAM_CHARIOT.define(BUILDER);
         UnitCosts.GILDED_TUSKER.define(BUILDER);
         UnitCosts.PIGLIN_TARKAN.define(BUILDER);
@@ -90,6 +91,11 @@ public class ReignOfNetherCommonConfigs {
         UnitCosts.SHIP_TRIREME.define(BUILDER);
         UnitCosts.SHIP_DROMON.define(BUILDER);
         UnitCosts.SHIP_FIRE_GALLEY.define(BUILDER);
+        UnitCosts.SHIP_STEAM_SUBMARINE.define(BUILDER);
+        UnitCosts.SHIP_RAIDER_FLAGSHIP.define(BUILDER);
+        UnitCosts.SHIP_WITCH_DESTROYER.define(BUILDER);
+        UnitCosts.SHIP_NETHER_CRUISER.define(BUILDER);
+        UnitCosts.SHIP_ANCIENT_CARAVEL.define(BUILDER);
         UnitCosts.MOUNTED_CATAPULT.define(BUILDER);
         UnitCosts.WAR_WAGON.define(BUILDER);
         UnitCosts.CAMEL_RIDER.define(BUILDER);
@@ -434,6 +440,11 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry SHIP_TRIREME = ResourceCostConfigEntry.Unit(0,150,100,40,3, ResourceCosts.SHIP_TRIREME, "Ship TRIREME Config");
         public static final ResourceCostConfigEntry SHIP_DROMON = ResourceCostConfigEntry.Unit(0,170,160,52,4, ResourceCosts.SHIP_DROMON, "Ship DROMON Config");
         public static final ResourceCostConfigEntry SHIP_FIRE_GALLEY = ResourceCostConfigEntry.Unit(0,140,80,40,3, ResourceCosts.SHIP_FIRE_GALLEY, "Ship FIRE_GALLEY Config");
+        public static final ResourceCostConfigEntry SHIP_STEAM_SUBMARINE = ResourceCostConfigEntry.Unit(0,280,220,75,6, ResourceCosts.SHIP_STEAM_SUBMARINE, "Ship STEAM_SUBMARINE Config");
+        public static final ResourceCostConfigEntry SHIP_RAIDER_FLAGSHIP = ResourceCostConfigEntry.Unit(0,340,240,80,6, ResourceCosts.SHIP_RAIDER_FLAGSHIP, "Ship RAIDER_FLAGSHIP Config");
+        public static final ResourceCostConfigEntry SHIP_WITCH_DESTROYER = ResourceCostConfigEntry.Unit(0,280,220,75,6, ResourceCosts.SHIP_WITCH_DESTROYER, "Ship WITCH_DESTROYER Config");
+        public static final ResourceCostConfigEntry SHIP_NETHER_CRUISER = ResourceCostConfigEntry.Unit(0,300,250,80,6, ResourceCosts.SHIP_NETHER_CRUISER, "Ship NETHER_CRUISER Config");
+        public static final ResourceCostConfigEntry SHIP_ANCIENT_CARAVEL = ResourceCostConfigEntry.Unit(0,300,240,80,6, ResourceCosts.SHIP_ANCIENT_CARAVEL, "Ship ANCIENT_CARAVEL Config");
         public static final ResourceCostConfigEntry NORDIC_TROOPS = ResourceCostConfigEntry.Unit(110,60,0,34,3, ResourceCosts.NORDIC_TROOPS, "Nordic Troops Config");
         public static final ResourceCostConfigEntry WAR_BEAR = ResourceCostConfigEntry.Unit(320,65,120,60,5, ResourceCosts.WAR_BEAR, "War Bear Config");
         public static final ResourceCostConfigEntry ZOMBIE_BRUTE = ResourceCostConfigEntry.Unit(105,35,0,33,3, ResourceCosts.ZOMBIE_BRUTE, "Zombie Brute Config");
@@ -450,6 +461,7 @@ public class ReignOfNetherCommonConfigs {
         public static final ResourceCostConfigEntry LAVA_TANK = ResourceCostConfigEntry.Unit(0,160,240,60,4, ResourceCosts.LAVA_TANK, "Lava Tank Config");
         public static final ResourceCostConfigEntry NETHER_GOLEM = ResourceCostConfigEntry.Unit(0,80,280,60,6, ResourceCosts.NETHER_GOLEM, "Nether Golem Config");
         public static final ResourceCostConfigEntry PIGLIN_MORTAR = ResourceCostConfigEntry.Unit(0,100,180,56,4, ResourceCosts.PIGLIN_MORTAR, "Piglin Mortar Config");
+        public static final ResourceCostConfigEntry NETHER_GUARD = ResourceCostConfigEntry.Unit(130,0,50,30,2, ResourceCosts.NETHER_GUARD, "Nether Guard Config");
         public static final ResourceCostConfigEntry STEAM_CHARIOT = ResourceCostConfigEntry.Unit(120,90,0,40,3, ResourceCosts.STEAM_CHARIOT, "Steam Chariot Archer Config");
         public static final ResourceCostConfigEntry PHANTOM = ResourceCostConfigEntry.Unit(20,0,30,18,1, ResourceCosts.PHANTOM, "Phantom Config");
         public static final ResourceCostConfigEntry MILITIA = ResourceCostConfigEntry.Unit(50,0,0,15,1, ResourceCosts.MILITIA, "Militia Config");

@@ -375,7 +375,9 @@ public class MiscUtil {
                         entity.level().getWorldBorder().isWithinBounds(entity.blockPosition()) &&
                         hasLineOfSightForAttacks(unitMob, entity) &&
                         !(unitMob instanceof AttackerUnit attacker && attacker.isBelowMinAttackRange(entity)) &&
-                        !(entity instanceof Unit unit1 && unit1.isGarrisoned()));
+                        !(entity instanceof Unit unit1 && unit1.isGarrisoned()) &&
+                        !(entity instanceof com.solegendary.reignofnether.roce.ShipPrototype sub && sub.isSubmerged()      // ROCE: only ships find a submarine under water
+                                && !(unitMob instanceof com.solegendary.reignofnether.roce.ShipPrototype)));
     }
 
     // Owner/faction/type rules are evaluated once per group, before enumerating any of its entities.

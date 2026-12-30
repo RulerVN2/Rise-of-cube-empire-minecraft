@@ -32,6 +32,7 @@ public class PortalMilitary extends AbstractPortal {
         productions.add(ProductionItems.GHAST, Keybindings.abilitySlot8);
         productions.add(ProductionItems.PIGLIN_MORTAR, Keybindings.abilitySlot9);   // ROCE: tier 3 (Fortress)
         productions.add(ProductionItems.NETHER_GOLEM, Keybindings.abilitySlot10);
+        productions.add(ProductionItems.NETHER_GUARD, Keybindings.abilitySlot11);   // ROCE: tier 2 (Bastion)
     }
 
     @Override
