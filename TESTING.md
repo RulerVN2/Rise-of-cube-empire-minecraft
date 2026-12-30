@@ -5568,3 +5568,11 @@ Checked: GameTests `shipsAttackBuildings` (all 20 hulls) and `shipBuildingOrders
 The Ancient faction has its own copy of the Sculk Catalyst (building id `ancient_sculk_catalyst`, shown as "Sculk Catalyst"), in the Peasant's build menu. It uses the original's structure, cost (125 wood, 12 population), sculk spread, extra health from sculk and Sacrifice, but it does not bring night. The original Sculk Catalyst of The Horde is unchanged and keeps its night. Without night, the only ring drawn is the sacrifice range while picking a target; auto-sacrifice stops at the same amount of sculk as the original.
 
 Checked: GameTests `ancientSculkCatalystHasNoNight` and `peasantsBuildEveryAncientBuilding` (14 buildings); all 137 GameTests pass. In a real client and server: placed from the sandbox menu, no night, Sacrifice clicked on a Peasant, sculk spread and health rose. Not checked: auto-sacrifice, a save and reload, the Warden next to it, two human players.
+
+## ron-core: the Ancient Fort trains the Warden (sandbox only)
+
+The Ancient Fort now trains the Warden (next to the Cataphract), and the Ancient row of the sandbox unit menu has it. Cost and stats are unchanged. No other building trains it.
+
+Found while testing: a Warden produced indoors came out on an upper floor of the Fort and could not get down. It now spawns on the ground beside the building, like the other large units.
+
+Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, walks away), `ancientBuildingsTrainTheirUnits` updated to 14 units; all GameTests pass. In a real client and server: the Fort shows the button and a Warden was trained (before the spawn fix). Not checked: the spawn fix in a real client, the sandbox Warden button, two human players.

@@ -4317,6 +4317,42 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_anc_sculk") public static void clearAfterAncSculk(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+    /** an Ancient Fort trains the Warden, which belongs to its owner and counts its population */
+    @GameTest(template = "empty", batch = "roce_anc_warden", timeoutTicks = 2400)
+    public static void ancientFortTrainsTheWarden(GameTestHelper h) {
+        flatArea(h, 60, 60);
+        var lv = h.getLevel();
+        var res = new com.solegendary.reignofnether.resources.Resources("warden_a", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_DWELLING, h.absolutePos(new BlockPos(4, 0, 4)), "warden_a");
+        var fort = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, h.absolutePos(new BlockPos(24, 0, 24)), "warden_a");
+        standing(lv, home);
+        standing(lv, fort);
+        var item = com.solegendary.reignofnether.building.production.ProductionItems.WARDEN;
+        h.assertTrue(((com.solegendary.reignofnether.building.production.ProductionBuilding) fort.getBuilding()).productions.get().contains(item), "the Fort does not offer the Warden");
+        h.runAfterDelay(5, () -> h.assertTrue(fort.startProductionItem(item), "nothing queued"));
+        // it comes out of an upper floor of the Fort: it must then be able to walk away from it on the ground
+        var goal = h.absolutePos(new BlockPos(6, 1, 50));
+        var sent = new com.solegendary.reignofnether.unit.units.monsters.WardenUnit[1];
+        h.succeedWhen(() -> {
+            if (sent[0] == null) {
+                var wardens = lv.getEntitiesOfClass(com.solegendary.reignofnether.unit.units.monsters.WardenUnit.class,
+                        new net.minecraft.world.phys.AABB(fort.centrePos).inflate(30), w -> w.getOwnerName().equals("warden_a"));
+                h.assertTrue(wardens.size() == 1, "no Warden yet");
+                h.assertTrue(res.food < 5000 && res.ore < 5000, "the Warden was not paid for: " + res.food + " " + res.ore);
+                sent[0] = wardens.get(0);
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-warden] came out at {}", sent[0].blockPosition().subtract(h.absolutePos(BlockPos.ZERO)));
+            }
+            // ordered again every two seconds: the building's own delayed rally order arrives on a wall clock and may come later
+            if (h.getTick() % 40 == 0) sent[0].getMoveGoal().setMoveTarget(goal);
+            h.assertTrue(sent[0].isAlive() && sent[0].blockPosition().closerThan(goal, 3), "the Warden is at " + sent[0].blockPosition().subtract(h.absolutePos(BlockPos.ZERO)));
+            forget(home, fort);
+            com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+        });
+    }
+    @AfterBatch(batch = "roce_anc_warden") public static void clearAfterAncWarden(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     private static void shipyardPlayed(GameTestHelper h, String owner, com.solegendary.reignofnether.building.Building capitol,
             com.solegendary.reignofnether.building.buildings.shared.ShipyardBuilding yardType,
             net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> worker,
@@ -4608,7 +4644,7 @@ public class RoceGameTests {
                 {com.solegendary.reignofnether.building.Buildings.SILENT_BARRACKS, new BlockPos(4, 0, 26), new String[]{"DARK_FOOTMAN", "SHIELD_ARCHER", "FLAMETHROWER", "IMMORTAL"}},
                 {com.solegendary.reignofnether.building.Buildings.COLOSSUS, new BlockPos(24, 0, 26), new String[]{"GLADIATOR", "KIPCHACK", "STORM_ROC"}},
                 {com.solegendary.reignofnether.building.Buildings.ANCIENT_FACTORY, new BlockPos(44, 0, 26), new String[]{"ORGAN_BALLISTA", "DEMOLISHER"}},
-                {com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, new BlockPos(64, 0, 26), new String[]{"CATAPHRACT"}},
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, new BlockPos(64, 0, 26), new String[]{"CATAPHRACT", "WARDEN"}},
                 {com.solegendary.reignofnether.building.Buildings.ANCIENT_MONASTERY, new BlockPos(4, 0, 48), new String[]{"PLAGUE_DOCTOR", "PRIEST"}}};
         var queues = new java.util.ArrayList<com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement>();
         var wanted = new java.util.ArrayList<net.minecraft.world.entity.EntityType<?>>();
@@ -4639,7 +4675,7 @@ public class RoceGameTests {
             for (var type : wanted)
                 if (lv.getEntities(type, e -> e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && u.getOwnerName().equals("anc_train")).isEmpty())
                     missing.add(net.minecraft.world.entity.EntityType.getKey(type).getPath());
-            h.assertTrue(wanted.size() == 13 && missing.isEmpty(), "never came out: " + missing);
+            h.assertTrue(wanted.size() == 14 && missing.isEmpty(), "never came out: " + missing);
             forget(all.toArray(new com.solegendary.reignofnether.building.BuildingPlacement[0]));
             h.succeed();
         });
