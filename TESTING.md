@@ -5570,3 +5570,19 @@ The Ancient Fort now trains the Warden (next to the Cataphract), and the Ancient
 Found while testing: a Warden produced indoors came out on an upper floor of the Fort and could not get down. It now spawns on the ground beside the building, like the other large units.
 
 Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, walks away), `ancientBuildingsTrainTheirUnits` updated to 14 units; all GameTests pass. In a real client and server: the Fort shows the button and a Warden was trained (before the spawn fix). Not checked: the spawn fix in a real client, the sandbox Warden button, two human players.
+
+## ron-core: unit portraits fit their frame
+
+- Models that reached past the 60x60 portrait frame (top or sides) are now scaled down, and moved where needed:
+  29 units, among them the Ancient units and the taller or wider ROCE units. `PortraitRendererModifiers` keeps
+  them in one table by entity id. Demolisher and Organ Ballista are shown whole.
+- RoN's rule is kept: a humanoid shows head and chest, and the legs run off the bottom of the screen.
+- Checked in the real client: every `*_unit` entity and every ship drawn in a grid with the game's own portrait
+  renderer and measured from screenshots (125 drawn). Gladiator and Priest, which first still stuck out a few
+  pixels, were scaled down further and measured again: nothing outside the frame.
+- Not checked: the HUD at other GUI scales, the Royal Guard during Avatar.
+
+## ron-core: Gladiator portrait raised
+
+- The Gladiator sat too low in its frame (face behind the health bar); it is now drawn higher, same size.
+- Checked in the real client: nothing outside the frame at the top or sides.

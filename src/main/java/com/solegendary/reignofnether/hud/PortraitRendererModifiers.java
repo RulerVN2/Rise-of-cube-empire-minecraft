@@ -25,9 +25,55 @@ import net.minecraft.world.entity.monster.warden.Warden;
 
 public class PortraitRendererModifiers {
 
+    /** ROCE: units whose model stuck out of the portrait frame, by entity id: {yOffset, scale}. Measured in the game
+     *  (how many pixels each model reached past the frame); Demolisher and Organ Ballista are shown whole. */
+    private static final java.util.Map<String, int[]> FIT = new java.util.HashMap<>();
+    static {
+        FIT.put("abomination_unit", new int[] {-38, -31});
+        FIT.put("cataphract_unit", new int[] {-17, -9});
+        FIT.put("dark_footman_unit", new int[] {-10, -6});
+        FIT.put("demolisher_unit", new int[] {-65, -29});
+        FIT.put("flittermass_swarm_unit", new int[] {7, -24});
+        FIT.put("gladiator_unit", new int[] {-83, -28});
+        FIT.put("immortal_unit", new int[] {-13, -12});
+        FIT.put("kipchack_unit", new int[] {-17, -8});
+        FIT.put("knight_unit", new int[] {-13, -9});
+        FIT.put("marauder_unit", new int[] {-43, -27});
+        FIT.put("militia_unit", new int[] {8, 0});
+        FIT.put("mounted_crossbowman_unit", new int[] {-23, -14});
+        FIT.put("nordic_troops_unit", new int[] {-10, -6});
+        FIT.put("organ_ballista_unit", new int[] {-25, -27});
+        FIT.put("piglin_doctor_unit", new int[] {7, 0});
+        FIT.put("piglin_merchant_unit", new int[] {-40, -30});
+        FIT.put("piglin_tarkan_unit", new int[] {-23, -11});
+        FIT.put("plague_doctor_unit", new int[] {-6, -8});
+        FIT.put("priest_unit", new int[] {-10, -6});
+        FIT.put("raider_unit", new int[] {-10, -6});
+        FIT.put("royal_guard_unit", new int[] {-21, -20});
+        FIT.put("shield_archer_unit", new int[] {-12, -7});
+        FIT.put("skeleton_vanguard_unit", new int[] {-19, -11});
+        FIT.put("steam_tank_unit", new int[] {-74, -28});
+        FIT.put("steam_vanguard_unit", new int[] {-21, -11});
+        FIT.put("swordman_unit", new int[] {-5, -5});
+        FIT.put("windcaller_unit", new int[] {-32, -21});
+        FIT.put("witch_unit", new int[] {-10, -12});
+        FIT.put("witherborn_unit", new int[] {-40, -27});
+        FIT.put("wretched_wraith_unit", new int[] {2, -24});
+    }
+
     public static Pair<Integer, Integer> getPortraitRendererModifiers(LivingEntity entity) {
         int yOffset = 0;
         int scale = 0;
+
+        var id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        int[] fit = id == null ? null : FIT.get(id.getPath());
+        if (fit != null) {
+            yOffset = fit[0];
+            scale = fit[1];
+            if (entity instanceof RoyalGuardUnit royalGuard)   // the avatar is larger: moved up with it, as below
+                yOffset -= (int) (26 * royalGuard.getAvatarScaleTicks() / (float) royalGuard.AVATAR_SCALE_TICKS_MAX);
+            return new Pair<>(yOffset, scale);
+        }
 
         if (entity instanceof com.solegendary.reignofnether.roce.ShipPrototype) {
             yOffset = -25;   // the whole ship, mast included, inside the frame
