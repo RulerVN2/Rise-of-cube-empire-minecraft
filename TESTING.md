@@ -5584,6 +5584,6 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   them in one table by entity id. Demolisher and Organ Ballista are shown whole.
 - RoN's rule is kept: a humanoid shows head and chest, and the legs run off the bottom of the screen.
 - Checked in the real client: every `*_unit` entity and every ship drawn in a grid with the game's own portrait
-  renderer and measured from screenshots (125 drawn). Small overhangs left: Gladiator 2 and 4 px at the sides,
-  Priest's staff 4 px on the right.
+  renderer and measured from screenshots (125 drawn). Gladiator and Priest, which first still stuck out a few
+  pixels, were scaled down further and measured again: nothing outside the frame.
 - Not checked: the HUD at other GUI scales, the Royal Guard during Avatar.
