@@ -3027,6 +3027,9 @@
     "abilities.reignofnether.convert_enemy.tooltip1": "A 1.5 second cast that takes one enemy unit over to your side.",
     "abilities.reignofnether.convert_enemy.tooltip2": "Range 10, cooldown 30 s. Not heroes, ships, mounts that are ridden or their riders.",
     "abilities.reignofnether.convert_enemy.error": "That target cannot be converted",
+    "buildings.reignofnether.ancient_sculk_catalyst": "Sculk Catalyst",
+    "buildings.reignofnether.ancient_sculk_catalyst.tooltip1": "A pillar which spreads sculk when nearby units die. Does not bring night.",
+    "buildings.reignofnether.ancient_sculk_catalyst.tooltip2": "Provides 12 population supply.",
     "buildings.reignofnether.signal_tribune": "Signal Tribune",
     "buildings.reignofnether.signal_tribune.tooltip1": "Soldiers and ships train 15% faster (does not stack)",
     "block.reignofnether.signal_tribune_core": "Signal Tribune Core"

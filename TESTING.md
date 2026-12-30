@@ -5562,3 +5562,9 @@ Building health lost per hit (first values, not balanced yet; a shell also reach
 | Monster Canoe | 1 | Fire Galley | 2 per bite of fire |
 
 Checked: GameTests `shipsAttackBuildings` (all 20 hulls) and `shipBuildingOrders` (own building left alone, idle fire, order holds against a unit, stop ends it, building removed mid-shot, building rammed until it falls); all 136 GameTests and the unit tests pass. In a real client and server: a Trireme fired on an enemy Ancient Dwelling on the shore by itself and by right-click order until it fell. Not checked in a real client: the other hulls, two human players, a save and reload in the middle of an attack.
+
+## ron-core: Sculk Catalyst for the Ancient faction (sandbox only)
+
+The Ancient faction has its own copy of the Sculk Catalyst (building id `ancient_sculk_catalyst`, shown as "Sculk Catalyst"), in the Peasant's build menu. It uses the original's structure, cost (125 wood, 12 population), sculk spread, extra health from sculk and Sacrifice, but it does not bring night. The original Sculk Catalyst of The Horde is unchanged and keeps its night. Without night, the only ring drawn is the sacrifice range while picking a target; auto-sacrifice stops at the same amount of sculk as the original.
+
+Checked: GameTests `ancientSculkCatalystHasNoNight` and `peasantsBuildEveryAncientBuilding` (14 buildings); all 137 GameTests pass. In a real client and server: placed from the sandbox menu, no night, Sacrifice clicked on a Peasant, sculk spread and health rose. Not checked: auto-sacrifice, a save and reload, the Warden next to it, two human players.

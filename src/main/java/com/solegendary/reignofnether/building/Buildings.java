@@ -141,6 +141,7 @@ public class Buildings {
                     net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, "reignofnether:roce_crimson_barrel/side", java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_NETHER_TRANSPORT, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_LAVA_GHAST, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_OBSIDIAN_WARSHIP, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BASTION_FORK), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS, net.minecraft.world.level.block.Blocks.CRIMSON_PLANKS));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientHarbour ANCIENT_HARBOUR = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_harbour"),
             new com.solegendary.reignofnether.building.buildings.ancient.AncientHarbour(java.util.List.of(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_TRANSPORT, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_TRIREME, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DROMON, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FIRE_GALLEY)));
+    public static final com.solegendary.reignofnether.building.buildings.ancient.AncientSculkCatalyst ANCIENT_SCULK_CATALYST = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_sculk_catalyst"), new com.solegendary.reignofnether.building.buildings.ancient.AncientSculkCatalyst());
     public static final Stable STABLE = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "stable"), new Stable());
     public static final Blacksmith BLACKSMITH = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "blacksmith"), new Blacksmith());
     public static final WitchHut WITCH_HUT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "witch_hut"), new WitchHut());
@@ -169,6 +170,6 @@ public class Buildings {
 
     /** ROCE (Ancient): everything a Peasant can build, in the order of its menu */
     public static java.util.List<Building> ancientFaction() {
-        return java.util.List.of(ANCIENT_HEART, ANCIENT_DWELLING, ANCIENT_VAULT, ANCIENT_PASTURE, SILENT_BARRACKS, COLOSSUS, ANCIENT_FACTORY, ANCIENT_FORT, ANCIENT_MONASTERY, ANCIENT_WATCHTOWER, SOUL_FORGE, SIGNAL_TRIBUNE, ANCIENT_HARBOUR);
+        return java.util.List.of(ANCIENT_HEART, ANCIENT_DWELLING, ANCIENT_VAULT, ANCIENT_PASTURE, SILENT_BARRACKS, COLOSSUS, ANCIENT_FACTORY, ANCIENT_FORT, ANCIENT_MONASTERY, ANCIENT_WATCHTOWER, SOUL_FORGE, SIGNAL_TRIBUNE, ANCIENT_SCULK_CATALYST, ANCIENT_HARBOUR);
     }
 }

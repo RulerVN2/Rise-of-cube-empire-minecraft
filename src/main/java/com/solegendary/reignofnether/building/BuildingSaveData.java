@@ -198,6 +198,7 @@ public class BuildingSaveData extends SavedData {
             case IronGolemBuilding.buildingName -> building = Buildings.IRON_GOLEM_BUILDING;
             case Mausoleum.buildingName -> building = Buildings.MAUSOLEUM;
             case SculkCatalyst.buildingName -> building = Buildings.SCULK_CATALYST;
+            case com.solegendary.reignofnether.building.buildings.ancient.AncientSculkCatalyst.buildingName -> building = Buildings.ANCIENT_SCULK_CATALYST;
             case SpiderLair.buildingName -> building = Buildings.SPIDER_LAIR;
             case SlimePit.buildingName -> building = Buildings.SLIME_PIT;
             case ArcaneTower.buildingName -> building = Buildings.ARCANE_TOWER;

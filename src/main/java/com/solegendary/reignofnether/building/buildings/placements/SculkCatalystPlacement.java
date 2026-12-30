@@ -7,7 +7,6 @@ import com.solegendary.reignofnether.ability.abilities.Sacrifice;
 import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingBlock;
 import com.solegendary.reignofnether.building.BuildingPlacement;
-import com.solegendary.reignofnether.building.addon.NightSourceAddon;
 import com.solegendary.reignofnether.building.addon.RangeIndicatorAddon;
 import com.solegendary.reignofnether.building.buildings.monsters.SculkCatalyst;
 
@@ -74,10 +73,10 @@ public class SculkCatalystPlacement extends BuildingPlacement {
             }
             if (tickAgeAfterBuilt % 30 == 0) {
                 for (Ability ability : abilities) {
-                    NightSourceAddon nsa;
+                    // stop once the catalyst has all the sculk that counts (the Ancient one has no night, but the same limit)
                     if (ability instanceof Sacrifice sacrifice &&
                         sacrifice.isAutocasting(this) &&
-                        (nsa = getBuilding().getActiveAddon(NightSourceAddon.class)) != null && nsa.getNightRange(this) < SculkCatalyst.MAX_NIGHT_RANGE) {
+                        getBuilding() instanceof SculkCatalyst catalyst && catalyst.getRange(this) < SculkCatalyst.MAX_NIGHT_RANGE) {
                         sacrifice.autoSacrifice(this);
                     }
                 }
