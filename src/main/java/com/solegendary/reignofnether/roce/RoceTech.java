@@ -167,10 +167,65 @@ public final class RoceTech {
         if (e instanceof MountedCatapultUnit && has(u, ProductionItems.RESEARCH_ROCE_IRON_BINDINGS)) b.add(new Bonus("iron_bindings", Attributes.MAX_HEALTH, 0.25, MUL));
         if (e instanceof com.solegendary.reignofnether.unit.units.piglins.HoglinUnit && has(u, ProductionItems.RESEARCH_ROCE_FUNGUS_FEED)) b.add(new Bonus("fungus_feed", Attributes.MAX_HEALTH, 15, ADD));
         if (isSlave(e) && has(u, ProductionItems.RESEARCH_ROCE_SWIFT_LEGS)) b.add(new Bonus("swift_legs", Attributes.MOVEMENT_SPEED, 0.10, MUL));
+        ancientBonuses(e, u, b);
         return b;
     }
 
-    private static final String[] ALL_BONUSES = {"blades", "plating", "gunpowder", "imbued_gunpowder", "pressure_gauge", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
+    // ------------------------------------------------------------------ Ancient upgrades
+
+    public static final float ANCIENT_MASONRY = 1.2f, ANCIENT_PASTURE_DISCOUNT = 0.9f, ANCIENT_NOMAD_DISCOUNT = 0.8f, ANCIENT_AXES = 1.15f;
+
+    static boolean ancientMelee(Object e) {
+        return e instanceof com.solegendary.reignofnether.unit.units.ancient.DarkFootmanUnit || e instanceof com.solegendary.reignofnether.unit.units.ancient.GladiatorUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.ancient.CataphractUnit || e instanceof com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit;
+    }
+    static boolean ancientMounted(Object e) {
+        return e instanceof com.solegendary.reignofnether.unit.units.ancient.CataphractUnit || e instanceof com.solegendary.reignofnether.unit.units.ancient.KipchackUnit
+                || e instanceof com.solegendary.reignofnether.unit.units.ancient.StormRocUnit;
+    }
+
+    /** what the Ancient military upgrades add to a unit */
+    private static void ancientBonuses(LivingEntity e, Unit u, ArrayList<Bonus> b) {
+        Attribute dmg = AttributeRegistrar.ATTACK_DAMAGE.get();
+        if (ancientMelee(e)) {
+            if (has(u, ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_1)) b.add(new Bonus("ancient_melee_1", Attributes.ARMOR, 1, ADD));
+            if (has(u, ProductionItems.RESEARCH_ANCIENT_MELEE_DEFENSE_2)) b.add(new Bonus("ancient_melee_2", Attributes.ARMOR, 1, ADD));
+        }
+        double perTier = e instanceof com.solegendary.reignofnether.unit.units.ancient.ShieldArcherUnit ? 1
+                : e instanceof com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit immortal && immortal.isBow() ? 1
+                : e instanceof com.solegendary.reignofnether.unit.units.ancient.KipchackUnit ? 0.5 : 0;   // the Kipchack looses several arrows
+        if (perTier > 0) {
+            if (has(u, ProductionItems.RESEARCH_ANCIENT_ARCHER_ATTACK_1)) b.add(new Bonus("ancient_arrows_1", dmg, perTier, ADD));
+            if (has(u, ProductionItems.RESEARCH_ANCIENT_ARCHER_ATTACK_2)) b.add(new Bonus("ancient_arrows_2", dmg, perTier, ADD));
+        }
+        if (ancientMounted(e) && has(u, ProductionItems.RESEARCH_ANCIENT_MOUNTED_ARMOR)) b.add(new Bonus("ancient_barding", Attributes.ARMOR, 2, ADD));
+        if ((e instanceof com.solegendary.reignofnether.unit.units.ancient.DemolisherUnit || e instanceof com.solegendary.reignofnether.unit.units.ancient.OrganBallistaUnit)
+                && has(u, ProductionItems.RESEARCH_ANCIENT_SIEGE_RANGE))
+            b.add(new Bonus("ancient_siege_range", AttributeRegistrar.ATTACK_RANGE.get(), 3, ADD));
+    }
+
+    /** Reinforced Masonry: every building of the Ancient faction has 20% more health */
+    public static float buildingHealthMultiplier(com.solegendary.reignofnether.building.Building building, com.solegendary.reignofnether.building.BuildingPlacement placement) {
+        if (placement == null || placement.ownerName == null || placement.level == null) return 1f;
+        if (!com.solegendary.reignofnether.building.Buildings.ancientFaction().contains(building)) return 1f;
+        if (placement.level.isClientSide() && !ResearchClient.isLocalPlayer(placement.ownerName)) return 1f;   // the client only knows its own researches
+        return has(placement.ownerName, ProductionItems.RESEARCH_ANCIENT_BUILDING_HEALTH, placement.level.isClientSide()) ? ANCIENT_MASONRY : 1f;
+    }
+
+    /** the price of a building for this owner: Efficient Pastures */
+    public static ResourceCost buildingCost(com.solegendary.reignofnether.building.Building building, String owner, boolean client) {
+        ResourceCost cost = building.cost;
+        if (building != com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE || owner == null
+                || !has(owner, ProductionItems.RESEARCH_ANCIENT_PASTURE_DISCOUNT, client)) return cost;
+        ResourceCost c = ResourceCost.Unit(Math.round(cost.food * ANCIENT_PASTURE_DISCOUNT), Math.round(cost.wood * ANCIENT_PASTURE_DISCOUNT),
+                Math.round(cost.ore * ANCIENT_PASTURE_DISCOUNT), 0, cost.population);
+        c.ticks = cost.ticks;
+        c.emerald = cost.emerald;
+        c.id = cost.id;
+        return c;
+    }
+
+    private static final String[] ALL_BONUSES = {"ancient_melee_1", "ancient_melee_2", "ancient_arrows_1", "ancient_arrows_2", "ancient_barding", "ancient_siege_range","blades", "plating", "gunpowder", "imbued_gunpowder", "pressure_gauge", "reinforced_frame", "civil_guard_hp", "civil_guard_armor",
             "drill_training_hp", "drill_training_armor", "arcane_focus", "arcane_surge", "honed_axes", "hide_armor", "beast_plating",
             "bolt_tips_dmg", "bolt_tips_range", "quick_charge", "vigor", "zeal", "iron_bindings", "swift_legs",
             "fungus_feed", "netherite_forging_dmg", "netherite_forging_armor", "magic_fire", "serrated_bones", "bone_plating", "bone_arrowheads_dmg", "bone_arrowheads_range"};
@@ -228,6 +283,8 @@ public final class RoceTech {
         if (res == ResourceName.ORE && has(u, slave ? ProductionItems.RESEARCH_ROCE_TRIBAL_PICKS : ProductionItems.RESEARCH_ROCE_DEEP_PICKS)) return 1.25f;
         boolean zombieWorker = worker instanceof com.solegendary.reignofnether.unit.units.monsters.ZombieVillagerUnit;
         if (zombieWorker && res == ResourceName.WOOD && has(u, ProductionItems.RESEARCH_ROCE_ROTWOOD_AXES)) return 1.2f;
+        if (res == ResourceName.WOOD && worker instanceof com.solegendary.reignofnether.unit.units.ancient.PeasantUnit
+                && has(u, ProductionItems.RESEARCH_ANCIENT_WOODCUTTING_SPEED)) return ANCIENT_AXES;
         boolean grunt = worker instanceof com.solegendary.reignofnether.unit.units.piglins.GruntUnit;
         if (grunt && res == ResourceName.WOOD && has(u, ProductionItems.RESEARCH_ROCE_CHARRED_AXES)) return 1.25f;
         if (grunt && res == ResourceName.ORE && has(u, ProductionItems.RESEARCH_ROCE_GILDED_PICKS)) return 1.25f;
@@ -269,7 +326,8 @@ public final class RoceTech {
     public static int costSignature(String owner) {
         return (has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, true) ? 1 : 0)
                 | (has(owner, ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, true) ? 2 : 0)
-                | (RoceBuildingPerks.hasDepot(owner, true) ? 4 : 0);
+                | (RoceBuildingPerks.hasDepot(owner, true) ? 4 : 0)
+                | (has(owner, ProductionItems.RESEARCH_ANCIENT_KIPCHACK_DISCOUNT, true) ? 8 : 0);
     }
 
     /** ProductionItem.getCost: Light Packs (Illager units cost 10% less), Rapid Training (Villager units train 20% faster) */
@@ -278,13 +336,15 @@ public final class RoceTech {
         boolean light = has(owner, ProductionItems.RESEARCH_ROCE_LIGHT_PACKS, client);
         boolean rapid = has(owner, ProductionItems.RESEARCH_ROCE_RAPID_TRAINING, client);
         boolean depot = RoceBuildingPerks.depotApplies(item) && RoceBuildingPerks.hasDepot(owner, client);   // Nether War Depot: infantry 15% cheaper
-        if (!light && !rapid && !depot) return cost;
+        boolean nomad = item == ProductionItems.KIPCHACK && has(owner, ProductionItems.RESEARCH_ANCIENT_KIPCHACK_DISCOUNT, client);
+        if (!light && !rapid && !depot && !nomad) return cost;
         ResourceCost c = ResourceCost.Unit(cost.food, cost.wood, cost.ore, 0, cost.population);
         c.ticks = cost.ticks;
         c.id = cost.id;
         if (light) { c.food = Math.round(c.food * 0.9f); c.wood = Math.round(c.wood * 0.9f); c.ore = Math.round(c.ore * 0.9f); }
         if (depot) { c.food = Math.round(c.food * RoceBuildingPerks.DEPOT_DISCOUNT); c.wood = Math.round(c.wood * RoceBuildingPerks.DEPOT_DISCOUNT); c.ore = Math.round(c.ore * RoceBuildingPerks.DEPOT_DISCOUNT); }
         if (rapid) c.ticks = Math.round(c.ticks * 0.8f);
+        if (nomad) { c.food = Math.round(c.food * ANCIENT_NOMAD_DISCOUNT); c.wood = Math.round(c.wood * ANCIENT_NOMAD_DISCOUNT); c.ore = Math.round(c.ore * ANCIENT_NOMAD_DISCOUNT); }
         return c;
     }
 
@@ -306,6 +366,11 @@ public final class RoceTech {
                 && UnitServerEvents.getUnitToEntityRelationship((Unit) src, target) != com.solegendary.reignofnether.unit.Relationship.FRIENDLY)
             target.setSecondsOnFire(MAGIC_FIRE_SECONDS);
         boolean melee = src != null && src == evt.getSource().getDirectEntity();
+        // Chemistry (Ancient): whatever a ranged unit of the owner throws or shoots sets enemies on fire
+        if (src instanceof Unit shooter && (!melee || src instanceof com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit)
+                && has(shooter, ProductionItems.RESEARCH_ANCIENT_CHEMISTRY)
+                && UnitServerEvents.getUnitToEntityRelationship(shooter, target) != com.solegendary.reignofnether.unit.Relationship.FRIENDLY)
+            target.setSecondsOnFire(MAGIC_FIRE_SECONDS);
         if (!(src instanceof Unit u) || !melee) return;
         // Breaching (Villager): melee hits weaken the target's armour: it takes 20% more damage for 5 s
         if (has(u, ProductionItems.RESEARCH_ROCE_BREACHING)) target.getPersistentData().putLong(BREACHED, now + 100);

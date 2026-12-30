@@ -60,7 +60,8 @@ public abstract class Building {
     public final static double DEFAULT_HEALTH_PER_BLOCK = 2.0d;
 
     public double getMaxHealth(BuildingPlacement placement) {
-        return maxHealth + (getUpgradeLevel(placement) * maxHealthBonusPerUpgradeLevel);
+        return (maxHealth + (getUpgradeLevel(placement) * maxHealthBonusPerUpgradeLevel))
+                * com.solegendary.reignofnether.roce.RoceTech.buildingHealthMultiplier(this, placement);
     }
 
     public boolean isUsingSetHealth(BuildingPlacement placement) {

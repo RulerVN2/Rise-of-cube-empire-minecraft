@@ -41,6 +41,10 @@ public class ShipyardBuilding extends ProductionBuilding {
             this.productions.add(ships.get(i), slots[i]);
     }
 
+    protected boolean unlocked() {
+        return BuildingClientEvents.hasFinishedBuilding(capitol()) || ResearchClient.hasCheat("modifythephasevariance");
+    }
+
     /** like the other worker buildings, a shipyard needs its faction's first building */
     private Building capitol() {
         var faction = getFaction();
@@ -56,7 +60,7 @@ public class ShipyardBuilding extends ProductionBuilding {
                 Component.translatable(key).getString(), icon, hotkey,
                 () -> BuildingClientEvents.getBuildingToPlace() == this,
                 () -> false,
-                () -> BuildingClientEvents.hasFinishedBuilding(capitol()) || ResearchClient.hasCheat("modifythephasevariance"),
+                this::unlocked,
                 List.of(
                         Component.translatable(key).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText(),
                         ResourceCosts.getFormattedCost(cost),

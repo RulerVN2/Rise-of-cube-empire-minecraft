@@ -77,6 +77,25 @@ public final class RoceBuildingPerks {
         return hasFinished(building.ownerName, Buildings.GOVERNOR_CENTER, building.centrePos, GOVERNOR_RADIUS) ? GOVERNOR_SPEED : 1f;
     }
 
+    // ------------------------------------------------------------------ Signal Tribune (Ancient)
+
+    public static final float TRIBUNE_SPEED = 1.15f;
+
+    /** how fast a training order advances (ProductionItem.tick): soldiers and ships 15% faster while their owner has a finished
+     *  Signal Tribune. Workers, research and building work are not touched, and a second Tribune adds nothing. */
+    public static float tribuneSpeed(BuildingPlacement placement, com.solegendary.reignofnether.building.production.ProductionItem item) {
+        var P = com.solegendary.reignofnether.building.production.ProductionItems.class;
+        if (!(item instanceof com.solegendary.reignofnether.building.production.IUnitProductionItem) || placement.ownerName.isEmpty()
+                || item == com.solegendary.reignofnether.building.production.ProductionItems.VILLAGER || item == com.solegendary.reignofnether.building.production.ProductionItems.ZOMBIE_VILLAGER
+                || item == com.solegendary.reignofnether.building.production.ProductionItems.GRUNT || item == com.solegendary.reignofnether.building.production.ProductionItems.SLAVE
+                || item == com.solegendary.reignofnether.building.production.ProductionItems.PEASANT) return 1f;
+        var buildings = placement.getLevel().isClientSide()
+                ? com.solegendary.reignofnether.building.BuildingClientEvents.getBuildings() : BuildingServerEvents.getBuildings();
+        for (BuildingPlacement p : buildings)
+            if (p.isBuilt && p.getBuilding() == Buildings.SIGNAL_TRIBUNE && p.ownerName.equals(placement.ownerName)) return TRIBUNE_SPEED;
+        return 1f;
+    }
+
     // ------------------------------------------------------------------ War Depot (Nether)
 
     public static final float DEPOT_DISCOUNT = 0.85f;

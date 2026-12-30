@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/signal_tribune_top",
+    "down": "reignofnether:block/signal_tribune_side",
+    "east": "reignofnether:block/signal_tribune_side",
+    "west": "reignofnether:block/signal_tribune_side",
+    "north": "reignofnether:block/signal_tribune_front",
+    "south": "reignofnether:block/signal_tribune_front",
+    "particle": "reignofnether:block/signal_tribune_front"
+  }
+}

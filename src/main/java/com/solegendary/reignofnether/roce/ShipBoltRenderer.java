@@ -31,9 +31,10 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
             ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/entities/roce/steam_chariot_arrow.png");
     private final RoceBbModel<Mob> chariot = new RoceBbModel<>("steam_chariot_arrow", RoceBbModel.Kind.STATIC);
 
-    private static final String[] ANCIENT = {"ancient_arrow", "ancient_bolt"};
+    private static final String[] ANCIENT = {"ancient_arrow", "ancient_bolt", "ancient_ship_harpoon", "ancient_umbral_orb"};   // harpoon: the Trireme's, drawn at ship size; orb: the Priest's
     private final java.util.List<RoceBbModel<Mob>> ancient = java.util.List.of(
-            new RoceBbModel<>(ANCIENT[0], RoceBbModel.Kind.STATIC), new RoceBbModel<>(ANCIENT[1], RoceBbModel.Kind.STATIC));
+            new RoceBbModel<>(ANCIENT[0], RoceBbModel.Kind.STATIC), new RoceBbModel<>(ANCIENT[1], RoceBbModel.Kind.STATIC),
+            new RoceBbModel<>(ANCIENT[2], RoceBbModel.Kind.STATIC), new RoceBbModel<>(ANCIENT[3], RoceBbModel.Kind.STATIC));
 
     public ShipBoltRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
 
@@ -42,7 +43,7 @@ public class ShipBoltRenderer extends EntityRenderer<RoceShipBolt> {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.lerp(partialTick, bolt.yRotO, bolt.getYRot())));
         pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partialTick, bolt.xRotO, bolt.getXRot())));
-        float size = bolt.look() >= RoceShipBolt.CHARIOT ? 1.0F : ShipPrototype.SIZE;
+        float size = bolt.look() >= RoceShipBolt.CHARIOT && bolt.look() != RoceShipBolt.HARPOON ? 1.0F : ShipPrototype.SIZE;
         pose.scale(size, size, size);
         pose.translate(0.0F, 1.5F, 0.0F);       // the model is built in entity model space: y down, its origin 1.5 blocks up
         pose.scale(1.0F, -1.0F, 1.0F);

@@ -326,6 +326,8 @@ public class BlockRegistrar {
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
     public static final RegistryObject<Block> COLOSSUS_CORE = registerBlock("colossus_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> SIGNAL_TRIBUNE_CORE = registerBlock("signal_tribune_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
     public static final RegistryObject<Block> SOUL_FORGE_CORE = registerBlock("soul_forge_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
     public static final RegistryObject<Block> ANCIENT_FACTORY_CORE = registerBlock("ancient_factory_core",
@@ -333,6 +335,8 @@ public class BlockRegistrar {
     public static final RegistryObject<Block> ANCIENT_MONASTERY_CORE = registerBlock("ancient_monastery_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
     public static final RegistryObject<Block> ANCIENT_WATCHTOWER_CORE = registerBlock("ancient_watchtower_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_HARBOUR_CORE = registerBlock("ancient_harbour_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
     public static final RegistryObject<Block> ANCIENT_FORT_CORE = registerBlock("ancient_fort_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);

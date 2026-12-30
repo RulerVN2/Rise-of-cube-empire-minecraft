@@ -1,0 +1,6 @@
+ANCIENT — SIGNAL TRIBUNE | TRẠM TUYÊN TRUYỀN
+Minecraft Java 1.20.1, Sponge schematic v2. 7×8×7, 136 block; cửa hướng Bắc, offset [-3,0,-3]. Không móng âm. Không lấp lõi (3,0,3). Blockbench 5.x: file công trình để xem và chỉnh, texture mô phỏng. Đặt bằng .schem. Icon HUD là mặt trước block signal_tribune_core.
+Hiệu ứng đề xuất: toàn bản đồ, đơn vị quân sự cùng chủ, tăng 15% tốc độ huấn luyện. Không cộng dồn. Không áp dụng cho dân, gia súc, nghiên cứu hoặc thi công.
+SignalTribune.java: bộ tính tiến độ độc lập. Thêm package phù hợp, đăng ký building và block trong mod. Dùng server đếm số trạm đã hoàn tất còn tồn tại của từng chủ sở hữu, cập nhật khi xây xong, phá hủy, đổi chủ và nạp lại. Không tính trạm đang xây. Không giới hạn bán kính.
+Khởi tạo remaining = SignalTribune.duration(baseTicks) chỉ một lần cho từng đơn hàng. Lưu remaining dạng long. Mỗi tick đang sản xuất thay bước giảm tiến độ cũ bằng remaining = SignalTribune.advance(remaining, kind, activeOwnedTribunes). Phân loại MILITARY theo loại đơn vị, không theo tên nhà. Không gọi khi hàng chờ tạm dừng. Dùng ticksLeft cho HUD. Khi remaining về 0 hoàn tất một lần. Đơn đang chạy giữ nguyên tiến độ khi nhận hoặc mất buff. Ví dụ 460 tick → 400 tick. Không giảm trực tiếp 15% thời gian.
+Đã thử CheckSignal với logic Java độc lập. Chưa liên kết với hàng chờ của mod hoặc chạy Minecraft.

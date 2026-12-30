@@ -36,6 +36,17 @@ public class PeasantUnit extends VillagerUnit {
         return buttons;
     }
 
+    /** Ore Satchels: half as much again while gathering ore */
+    @Override
+    public int getMaxResources() {
+        int max = super.getMaxResources();
+        var gather = getGatherResourceGoal();
+        if (gather == null || gather.getTargetResourceName() != com.solegendary.reignofnether.resources.ResourceName.ORE) return max;
+        boolean satchels = com.solegendary.reignofnether.roce.RoceTech.has(getOwnerName(),
+                com.solegendary.reignofnether.building.production.ProductionItems.RESEARCH_ANCIENT_ORE_CAPACITY, level().isClientSide());
+        return satchels ? max * 3 / 2 : max;
+    }
+
     @Override
     public ResourceCost getCost() { return ResourceCosts.PEASANT; }
 }

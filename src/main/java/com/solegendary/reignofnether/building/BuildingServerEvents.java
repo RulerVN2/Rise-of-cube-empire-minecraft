@@ -488,11 +488,8 @@ public class BuildingServerEvents {
                     originPos
             );
             if (!fromCommand) {
-                ResourcesServerEvents.addSubtractResources(new Resources(ownerName,
-                        -newBuilding.getBuilding().cost.food,
-                        -newBuilding.getBuilding().cost.wood,
-                        -newBuilding.getBuilding().cost.ore
-                ));
+                var price = com.solegendary.reignofnether.roce.RoceTech.buildingCost(newBuilding.getBuilding(), ownerName, false);
+                ResourcesServerEvents.addSubtractResources(new Resources(ownerName, -price.food, -price.wood, -price.ore));
             }
 
             if (SandboxServer.isAnyoneASandboxPlayer() && (ownerName.isEmpty() || ownerName.equals("Enemy")))
@@ -575,11 +572,12 @@ public class BuildingServerEvents {
     }
 
     private static void warnInsufficientResources(BuildingPlacement newBuilding) {
+        var price = com.solegendary.reignofnether.roce.RoceTech.buildingCost(newBuilding.getBuilding(), newBuilding.ownerName, false);
         ResourcesClientboundPacket.warnInsufficientResources(newBuilding.ownerName,
-            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.FOOD, newBuilding.getBuilding().cost.food),
-            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.WOOD, newBuilding.getBuilding().cost.wood),
-            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.ORE, newBuilding.getBuilding().cost.ore),
-            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.EMERALD, newBuilding.getBuilding().cost.emerald)
+            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.FOOD, price.food),
+            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.WOOD, price.wood),
+            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.ORE, price.ore),
+            ResourcesServerEvents.canAfford(newBuilding.ownerName, ResourceName.EMERALD, price.emerald)
         );
     }
 
@@ -650,14 +648,15 @@ public class BuildingServerEvents {
         if (!building.isBuilt || SurvivalServerEvents.isEnabled()) {
 
             float buildPercent = building.getBlocksPlacedPercent();
-            int food = Math.round(building.getBuilding().cost.food * (1 - buildPercent));
-            int wood = Math.round(building.getBuilding().cost.wood * (1 - buildPercent));
-            int ore = Math.round(building.getBuilding().cost.ore * (1 - buildPercent));
+            var price = com.solegendary.reignofnether.roce.RoceTech.buildingCost(building.getBuilding(), building.ownerName, false);
+            int food = Math.round(price.food * (1 - buildPercent));
+            int wood = Math.round(price.wood * (1 - buildPercent));
+            int ore = Math.round(price.ore * (1 - buildPercent));
 
             if (building.isBuilt && SurvivalServerEvents.isEnabled()) {
-                food = Math.round(building.getBuilding().cost.food * 0.5f * buildPercent);
-                wood = Math.round(building.getBuilding().cost.wood * 0.5f * buildPercent);
-                ore = Math.round(building.getBuilding().cost.ore * 0.5f * buildPercent);
+                food = Math.round(price.food * 0.5f * buildPercent);
+                wood = Math.round(price.wood * 0.5f * buildPercent);
+                ore = Math.round(price.ore * 0.5f * buildPercent);
             }
             if (food > 0 || wood > 0 || ore > 0) {
                 Resources res = new Resources(building.ownerName, food, wood, ore);

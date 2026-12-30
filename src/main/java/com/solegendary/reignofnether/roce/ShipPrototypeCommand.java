@@ -52,6 +52,10 @@ public class ShipPrototypeCommand {
             case LAVA_GHAST -> EntityRegistrar.SHIP_LAVA_GHAST.get();
             case OBSIDIAN_WARSHIP -> EntityRegistrar.SHIP_OBSIDIAN_WARSHIP.get();
             case BASTION_FORK -> EntityRegistrar.SHIP_BASTION_FORK.get();
+            case ANCIENT_TRANSPORT -> EntityRegistrar.SHIP_ANCIENT_TRANSPORT.get();
+            case TRIREME -> EntityRegistrar.SHIP_TRIREME.get();
+            case DROMON -> EntityRegistrar.SHIP_DROMON.get();
+            case FIRE_GALLEY -> EntityRegistrar.SHIP_FIRE_GALLEY.get();
         };
     }
 

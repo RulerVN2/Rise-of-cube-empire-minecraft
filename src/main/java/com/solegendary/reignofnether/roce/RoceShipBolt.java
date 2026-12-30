@@ -51,7 +51,7 @@ public class RoceShipBolt extends Entity {
     }
 
     /** which shot this is: the Piercer Galley's bolt, the Monster Canoe's bone dart or the Raven Longboat's arrow */
-    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3, ANCIENT_ARROW = 4, ANCIENT_BOLT = 5;
+    public static final int BOLT = 0, BONE = 1, ARROW = 2, CHARIOT = 3, ANCIENT_ARROW = 4, ANCIENT_BOLT = 5, HARPOON = 6, UMBRAL_ORB = 7;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK =
             net.minecraft.network.syncher.SynchedEntityData.defineId(RoceShipBolt.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     public void setLook(int look) { entityData.set(LOOK, look); }
@@ -93,7 +93,7 @@ public class RoceShipBolt extends Entity {
     }
 
     /** units of other players who are not allies; anything that is not a unit is left alone */
-    static boolean enemy(LivingEntity shooter, LivingEntity victim) {
+    public static boolean enemy(LivingEntity shooter, LivingEntity victim) {
         return shooter instanceof Unit mine && victim instanceof Unit theirs && !mine.getOwnerName().equals(theirs.getOwnerName())
                 && !AlliancesServerEvents.isAllied(mine.getOwnerName(), theirs.getOwnerName());
     }

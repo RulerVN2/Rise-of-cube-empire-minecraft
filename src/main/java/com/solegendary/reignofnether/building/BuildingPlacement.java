@@ -396,12 +396,14 @@ public class BuildingPlacement {
             SurvivalServerEvents.ENEMY_OWNER_NAME.equals(ownerName))
             return true;
 
+        var price = com.solegendary.reignofnether.roce.RoceTech.buildingCost(building, ownerName, level.isClientSide());
+
         for (Resources resources : ResourcesServerEvents.resourcesList)
             if (resources.ownerName.equals(ownerName)) {
                 return (
-                    resources.food >= building.cost.food &&
-                    resources.wood >= building.cost.wood &&
-                    resources.ore >= building.cost.ore
+                    resources.food >= price.food &&
+                    resources.wood >= price.wood &&
+                    resources.ore >= price.ore
                 );
             }
         return false;
