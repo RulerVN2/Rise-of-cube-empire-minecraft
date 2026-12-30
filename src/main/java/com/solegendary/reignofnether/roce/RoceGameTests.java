@@ -3523,6 +3523,96 @@ public class RoceGameTests {
 
     @AfterBatch(batch = "roce_ship_war") public static void clearAfterShipWar(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+    /** Crash check: two of every hull for each side brawl while orders change, ships vanish mid-attack, ships are saved and loaded again,
+     *  transports go down with units aboard and a shipyard is destroyed while it is building. Passing means nothing threw. */
+    @GameTest(template = "empty", batch = "roce_ship_brawl", timeoutTicks = 1700)
+    public static void fleetBrawlDoesNotCrash(GameTestHelper h) {
+        flatArea(h, 60, 64);
+        var lv = h.getLevel();
+        fill(h, 1, 57, -4, -4, 1, 61, Blocks.STONE);
+        fill(h, 2, 56, -3, 0, 2, 60, Blocks.WATER);
+        fill(h, 2, 56, -3, 0, 61, 62, Blocks.STONE);
+        var random = new java.util.Random(7);
+        var hulls = ShipPrototype.Hull.values();
+        java.util.List<ShipPrototype> fleet = new java.util.ArrayList<>();
+        for (int i = 0; i < hulls.length; i++)
+            for (int side = 0; side < 2; side++) {
+                var ship = (ShipPrototype) UnitServerEvents.spawnMob(ShipPrototypeCommand.type(hulls[i]), lv,
+                        h.absolutePos(new BlockPos(side == 0 ? 10 + i % 3 * 3 : 44 - i % 3 * 3, 1, 4 + i * 7 / 2)), side == 0 ? "brawl_a" : "brawl_b");
+                h.assertTrue(ship != null, "no " + hulls[i]);
+                fleet.add(ship);
+            }
+        var res = new com.solegendary.reignofnether.resources.Resources("brawl_c", 5000, 5000, 5000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var port = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SHIPYARD, h.absolutePos(new BlockPos(20, 0, 55)), "brawl_c");
+        var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(36, 8, 50)), "brawl_c");     // population room, above the fight
+        for (var placed : List.of(port, home)) {
+            for (var block : placed.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+            placed.initPlacedBlocks();
+        }
+        int[] t = {0};
+        int[] count = {0, 0};     // ships reloaded, ships removed by hand
+        h.onEachTick(() -> {
+            t[0]++;
+            fleet.removeIf(s -> !s.isAlive() || s.isRemoved());
+            if (t[0] == 10)     // fill the transports
+                for (var ship : fleet)
+                    if (ship.isTransport())
+                        for (int i = 0; i < 2; i++) {
+                            var man = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, ship.blockPosition().above(), ship.getOwnerName());
+                            if (man != null) man.startRiding(ship, true);
+                        }
+            if (t[0] >= 20 && t[0] % 15 == 0 && !fleet.isEmpty()) {
+                for (int i = 0; i < 6; i++) {
+                    var ship = fleet.get(random.nextInt(fleet.size()));
+                    var foes = fleet.stream().filter(f -> !f.getOwnerName().equals(ship.getOwnerName())).toList();
+                    if (i == 0) ship.getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(4 + random.nextInt(50), 0, 4 + random.nextInt(58))));
+                    else if (!foes.isEmpty() && !ship.isTransport()) ship.setUnitAttackTargetForced(foes.get(random.nextInt(foes.size())));
+                }
+            }
+            if (t[0] >= 100 && t[0] % 90 == 0 && fleet.size() > 4) {     // a ship vanishes while others may be aiming at it or dragging it
+                fleet.get(random.nextInt(fleet.size())).discard();
+                count[1]++;
+            }
+            if (t[0] >= 130 && t[0] % 130 == 0 && !fleet.isEmpty()) {     // save and load again
+                var old = fleet.get(random.nextInt(fleet.size()));
+                var tag = new net.minecraft.nbt.CompoundTag();
+                old.stopRiding();
+                if (old.save(tag)) {
+                    old.ejectPassengers();
+                    old.discard();
+                    var loaded = net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+                    if (loaded instanceof ShipPrototype ship && lv.tryAddFreshEntityWithPassengers(ship)) {
+                        fleet.add(ship);
+                        count[0]++;
+                    }
+                }
+            }
+            if (t[0] == 40) h.assertTrue(port.startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCHOR_CARRACK), "nothing queued");
+            if (t[0] == 80) {
+                port.destroy(lv);
+                com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(port);
+            }
+            if (t[0] == 1500) {
+                int shots = fleet.stream().mapToInt(s -> s.shotsFired).sum();
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-brawl] {} ships left, {} attacks by the survivors, {} reloaded, {} removed by hand",
+                        fleet.size(), shots, count[0], count[1]);
+                h.assertTrue(shots > 20, "the fleets hardly fought: " + shots);
+                h.assertTrue(count[0] > 0, "no ship was saved and loaded");
+                fleet.forEach(net.minecraft.world.entity.Entity::discard);
+                com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
+                forget(home);
+                fill(h, 1, 57, 1, 20, 1, 62, Blocks.AIR);
+                fill(h, 1, 57, -4, -1, 1, 62, Blocks.DIRT);
+                fill(h, 1, 57, 0, 0, 1, 62, Blocks.GRASS_BLOCK);
+                h.succeed();
+            }
+        });
+    }
+
+    @AfterBatch(batch = "roce_ship_brawl") public static void clearAfterShipBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     @GameTest(template = "empty", batch = "roce_ship_yard", timeoutTicks = 100)
     public static void shipsAndShipyardsInTheSandbox(GameTestHelper h) {
         flatArea(h, 60, 34);
