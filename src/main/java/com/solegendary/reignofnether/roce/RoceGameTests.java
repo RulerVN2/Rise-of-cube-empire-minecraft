@@ -883,29 +883,41 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_mortar") public static void clearAfterMortar(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
-    /** Nether Golem (Nether): boulders for an enemy far off, the slam (and no boulder) for one beside it. */
+    /** Nether Golem (Nether): boulders at range and nothing at its feet; after the stance switch (the button's ability) it slams harder,
+     *  leaves buildings alone and keeps the stance through a save. */
     @GameTest(template = "empty", batch = "roce_golem", timeoutTicks = 900)
-    public static void netherGolemSlamsAndThrows(GameTestHelper h) {
+    public static void netherGolemStances(GameTestHelper h) {
         flatArea(h, 50, 30);
         var lv = h.getLevel();
         var unit = (com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) UnitServerEvents.spawnMob(EntityRegistrar.NETHER_GOLEM_UNIT.get(), lv, h.absolutePos(new BlockPos(6, 1, 14)), "golm_a");
-        var far = dummy(h, 17, 14, "golm_b");
-        float[] thrown = new float[1];
-        var near = new net.minecraft.world.entity.LivingEntity[1];
-        int[] melee = new int[1];
-        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(far));
-        h.runAfterDelay(250, () -> {
-            thrown[0] = 600f - far.getHealth();
-            h.assertTrue(thrown[0] >= 15, "boulders did too little: " + thrown[0]);
-            far.discard();
-            near[0] = dummy(h, (int) Math.round(unit.getX() - h.absolutePos(BlockPos.ZERO).getX() + 1.5), 14, "golm_b");
-            unit.getTargetGoal().setTarget(near[0]);
+        var foe = dummy(h, 17, 14, "golm_b");
+        float[] hp = new float[3];
+        int[] slams = new int[1];
+        h.onEachTick(() -> { if (unit.getActAge() == 1 && unit.isActMelee()) slams[0]++; });
+        h.runAfterDelay(10, () -> unit.getTargetGoal().setTarget(foe));
+        h.runAfterDelay(200, () -> {
+            hp[0] = foe.getHealth();
+            h.assertTrue(600f - hp[0] >= 15 && slams[0] == 0, "boulder stance: lost " + (600f - hp[0]) + ", slams " + slams[0]);
+            foe.teleportTo(unit.getX() + 2, unit.getY(), unit.getZ());
         });
-        h.onEachTick(() -> { if (near[0] != null && unit.getActAge() >= 0 && unit.isActMelee()) melee[0]++; });
-        h.runAfterDelay(500, () -> {
-            float lost = 600f - near[0].getHealth();
-            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[new-units] golem: boulders took {}, slams took {} ({} ticks of slam clip)", thrown[0], lost, melee[0]);
-            h.assertTrue(melee[0] > 0 && lost >= 20, "no slam on the enemy beside it: " + lost);
+        h.runAfterDelay(320, () -> {
+            hp[1] = foe.getHealth();
+            h.assertTrue(slams[0] == 0, "it slammed in boulder stance");
+            var stance = unit.getAbilities().get().stream().filter(a -> a.action == com.solegendary.reignofnether.unit.UnitAction.TOGGLE_GOLEM_STANCE).findFirst().orElse(null);
+            h.assertTrue(stance != null, "the golem has no stance button");
+            stance.use(lv, (com.solegendary.reignofnether.unit.interfaces.Unit) unit, unit.blockPosition());
+            h.assertTrue(unit.isSlamStance() && unit.getUnitAttackDamage() > 17 && !unit.canAttackBuildings(), "slam stance not taken");
+            unit.getTargetGoal().setTarget(foe);
+        });
+        h.runAfterDelay(520, () -> {
+            float lost = hp[1] - foe.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[golem] boulders took {}, in front of it before the switch {}, slams {} took {}", 600f - hp[0], hp[0] - hp[1], slams[0], lost);
+            h.assertTrue(slams[0] >= 2 && lost >= 25, "slam stance did too little: " + lost);
+            var tag = new net.minecraft.nbt.CompoundTag();
+            h.assertTrue(unit.save(tag), "not saved");
+            unit.discard();
+            var loaded = (com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+            h.assertTrue(loaded.isSlamStance() && loaded.getUnitAttackDamage() > 17, "the stance was lost in the save");
             h.succeed();
         });
     }
@@ -985,6 +997,9 @@ public class RoceGameTests {
                 recruit.accept(random.nextInt(4), 0);
                 recruit.accept(random.nextInt(4), 1);
             }
+            if (t[0] % 35 == 0)       // golems change stance in the middle of whatever they are doing
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit g && random.nextBoolean()) g.setSlamStance(!g.isSlamStance());
             if (t[0] % 70 == 0) {     // save and load again: one unit, and every shot in the air
                 var saved = new java.util.ArrayList<net.minecraft.world.entity.Entity>(lv.getEntities(EntityRegistrar.SHIP_BOLT.get(), e -> true));
                 for (var e : lv.getAllEntities()) if (e instanceof com.solegendary.reignofnether.entities.RoceShell) saved.add(e);

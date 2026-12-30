@@ -66,7 +66,7 @@ public class PortraitRendererModifiers {
             yOffset = -30;
             scale = -30;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) {
-            yOffset = -92;
+            yOffset = -84;
             scale = -28;
         } else if (entity instanceof com.solegendary.reignofnether.unit.units.villagers.SteamChariotUnit) {
             yOffset = -56;
