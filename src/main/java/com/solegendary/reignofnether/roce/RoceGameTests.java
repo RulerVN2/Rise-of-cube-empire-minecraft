@@ -4250,4 +4250,362 @@ public class RoceGameTests {
             }
         });
     }
+
+    // ---- Ancient faction ----
+
+    private static net.minecraft.world.entity.Mob anc(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, int x, int z, String owner) {
+        @SuppressWarnings("unchecked")
+        var t = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) type;
+        return (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(t, h.getLevel(), h.absolutePos(new BlockPos(x, 1, z)), owner);
+    }
+
+    private static void standing(net.minecraft.server.level.ServerLevel lv, com.solegendary.reignofnether.building.BuildingPlacement bp) {
+        for (var block : bp.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
+        bp.initPlacedBlocks();
+    }
+
+    /** Every Ancient unit comes out of its own building, and a building refuses the units of another. */
+    @GameTest(template = "empty", batch = "roce_anc_train", timeoutTicks = 500)
+    public static void ancientBuildingsTrainTheirUnits(GameTestHelper h) {
+        flatArea(h, 90, 90);
+        var lv = h.getLevel();
+        var res = new com.solegendary.reignofnether.resources.Resources("anc_train", 20000, 20000, 20000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var all = new java.util.ArrayList<com.solegendary.reignofnether.building.BuildingPlacement>();
+        java.util.function.BiFunction<com.solegendary.reignofnether.building.Building, BlockPos, com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement> put = (b, at) -> {
+            var bp = fakeBuilt(lv, b, h.absolutePos(at), "anc_train");
+            standing(lv, bp);
+            all.add(bp);
+            return (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) bp;
+        };
+        put.apply(com.solegendary.reignofnether.building.Buildings.ANCIENT_HEART, new BlockPos(4, 0, 4));
+        for (int i = 0; i < 4; i++) put.apply(com.solegendary.reignofnether.building.Buildings.ANCIENT_DWELLING, new BlockPos(4 + i * 14, 0, 70));
+        var P = com.solegendary.reignofnether.building.production.ProductionItems.class;
+        Object[][] plan = {
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_HEART, new BlockPos(64, 0, 4), new String[]{"PEASANT"}},
+                {com.solegendary.reignofnether.building.Buildings.SILENT_BARRACKS, new BlockPos(4, 0, 26), new String[]{"DARK_FOOTMAN", "SHIELD_ARCHER", "FLAMETHROWER", "IMMORTAL"}},
+                {com.solegendary.reignofnether.building.Buildings.COLOSSUS, new BlockPos(24, 0, 26), new String[]{"GLADIATOR", "KIPCHACK", "STORM_ROC"}},
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_FACTORY, new BlockPos(44, 0, 26), new String[]{"ORGAN_BALLISTA", "DEMOLISHER"}},
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, new BlockPos(64, 0, 26), new String[]{"CATAPHRACT"}},
+                {com.solegendary.reignofnether.building.Buildings.ANCIENT_MONASTERY, new BlockPos(4, 0, 48), new String[]{"PLAGUE_DOCTOR"}}};
+        var queues = new java.util.ArrayList<com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement>();
+        var wanted = new java.util.ArrayList<net.minecraft.world.entity.EntityType<?>>();
+        try {
+            for (Object[] row : plan) {
+                var pp = put.apply((com.solegendary.reignofnether.building.Building) row[0], (BlockPos) row[1]);
+                var names = (String[]) row[2];
+                var building = (com.solegendary.reignofnether.building.production.ProductionBuilding) pp.getBuilding();
+                h.assertTrue(building.productions.get().size() == names.length, building.name + " trains " + building.productions.get().size());
+                for (String name : names) {
+                    var item = (com.solegendary.reignofnether.building.production.ProductionItem) P.getField(name).get(null);
+                    h.assertTrue(building.productions.get().contains(item), building.name + " lacks " + name);
+                    h.assertTrue(pp.startProductionItem(item), building.name + " refused " + name);
+                    wanted.add(EntityRegistrar.class.getDeclaredField(name + "_UNIT").get(null) instanceof net.minecraftforge.registries.RegistryObject<?> ro
+                            ? (net.minecraft.world.entity.EntityType<?>) ro.get() : null);
+                }
+                for (var queued : pp.productionQueue) queued.ticksLeft = 1;
+                queues.add(pp);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        h.assertFalse(queues.get(1).startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.GLADIATOR), "the Silent Barracks trained a Gladiator");
+        h.assertFalse(queues.get(4).startProductionItem(com.solegendary.reignofnether.building.production.ProductionItems.PEASANT), "the Ancient Fort trained a Peasant");
+        h.runAfterDelay(200, () -> {
+            var missing = new java.util.ArrayList<String>();
+            for (var type : wanted)
+                if (lv.getEntities(type, e -> e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && u.getOwnerName().equals("anc_train")).isEmpty())
+                    missing.add(net.minecraft.world.entity.EntityType.getKey(type).getPath());
+            h.assertTrue(wanted.size() == 12 && missing.isEmpty(), "never came out: " + missing);
+            forget(all.toArray(new com.solegendary.reignofnether.building.BuildingPlacement[0]));
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_train") public static void clearAfterAncTrain(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Peasants build every Ancient building from nothing. */
+    @GameTest(template = "empty", batch = "roce_anc_build", timeoutTicks = 6000)
+    public static void peasantsBuildEveryAncientBuilding(GameTestHelper h) {
+        flatArea(h, 100, 80);
+        var lv = h.getLevel();
+        var res = new com.solegendary.reignofnether.resources.Resources("anc_build", 50000, 50000, 50000);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
+        var list = com.solegendary.reignofnether.building.Buildings.ancientFaction();
+        var placed = new java.util.ArrayList<com.solegendary.reignofnether.building.BuildingPlacement>();
+        for (int i = 0; i < list.size(); i++) {
+            var b = list.get(i);
+            int x = 4 + (i % 4) * 25, z = 4 + (i / 4) * 27;
+            int[] builders = new int[5];
+            for (int w = 0; w < 5; w++) builders[w] = anc(h, EntityRegistrar.PEASANT_UNIT.get(), x + w, z + 17, "anc_build").getId();
+            var origin = com.solegendary.reignofnether.building.BuildingUtils.getBuildingOriginPos(h.absolutePos(new BlockPos(x + 7, 0, z + 7)), false,
+                    net.minecraft.world.level.block.Rotation.NONE, com.solegendary.reignofnether.building.BuildingUtils.getBuildingSize(b.getRelativeBlockData(lv)));
+            var bp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(b, origin, net.minecraft.world.level.block.Rotation.NONE, "anc_build", builders, false, false, true, true);
+            h.assertTrue(bp != null, "not placed: " + b.name);
+            placed.add(bp);
+        }
+        h.succeedWhen(() -> {
+            var left = new java.util.ArrayList<String>();
+            for (var bp : placed)
+                if (!bp.isBuilt) left.add(bp.getBuilding().name + " " + bp.getBlocksPlaced() + "/" + bp.getBlocksTotal());
+            if (h.getTick() == 5900) com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-build] unfinished: {}", left);
+            h.assertTrue(left.isEmpty(), "unfinished: " + left);
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-build] all {} built by tick {}", placed.size(), h.getTick());
+            forget(placed.toArray(new com.solegendary.reignofnether.building.BuildingPlacement[0]));
+        });
+    }
+    @AfterBatch(batch = "roce_anc_build") public static void clearAfterAncBuild(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Dark Footman, Cataphract and Gladiator cut their enemy; the Gladiator chops twice and its third swing slams the neighbours too. */
+    @GameTest(template = "empty", batch = "roce_anc_melee", timeoutTicks = 500)
+    public static void ancientMeleeUnitsFight(GameTestHelper h) {
+        flatArea(h, 40, 40);
+        var footman = (com.solegendary.reignofnether.unit.units.ancient.DarkFootmanUnit) anc(h, EntityRegistrar.DARK_FOOTMAN_UNIT.get(), 6, 6, "am_a");
+        var knight = (com.solegendary.reignofnether.unit.units.ancient.CataphractUnit) anc(h, EntityRegistrar.CATAPHRACT_UNIT.get(), 6, 18, "am_a");
+        var glad = (com.solegendary.reignofnether.unit.units.ancient.GladiatorUnit) anc(h, EntityRegistrar.GLADIATOR_UNIT.get(), 6, 30, "am_a");
+        var f1 = dummy(h, 9, 6, "am_b");
+        var f2 = dummy(h, 9, 18, "am_b");
+        var f3 = dummy(h, 9, 30, "am_b");
+        var beside = dummy(h, 9, 31, "am_b");
+        var friend = dummy(h, 9, 29, "am_a");
+        float[] last = {600};
+        var blows = new java.util.ArrayList<Float>();
+        h.onEachTick(() -> {
+            if (f3.getHealth() < last[0]) blows.add(last[0] - f3.getHealth());
+            last[0] = f3.getHealth();
+        });
+        h.runAfterDelay(10, () -> {
+            footman.setUnitAttackTargetForced(f1);
+            knight.setUnitAttackTargetForced(f2);
+            glad.setUnitAttackTargetForced(f3);
+        });
+        h.runAfterDelay(400, () -> {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-melee] footman {}, cataphract {}, gladiator {} in {} blows {}, beside {}, friend {}", 600 - f1.getHealth(), 600 - f2.getHealth(),
+                    600 - f3.getHealth(), blows.size(), blows, 600 - beside.getHealth(), 600 - friend.getHealth());
+            h.assertTrue(600 - f1.getHealth() > 30 && 600 - f2.getHealth() > 60, "footman or cataphract barely hit");
+            h.assertTrue(blows.size() >= 6 && blows.stream().anyMatch(d -> d > 10), "no chops or no slam: " + blows);
+            h.assertTrue(600 - beside.getHealth() > 5, "the slam missed the neighbour");
+            h.assertTrue(friend.getHealth() == 600, "the slam hurt a friend");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_melee") public static void clearAfterAncMelee(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Shield Archer, Kipchack, Organ Ballista and Storm Roc hurt at range; the Ballista does not shoot what is close. */
+    @GameTest(template = "empty", batch = "roce_anc_ranged", timeoutTicks = 700)
+    public static void ancientShootersHit(GameTestHelper h) {
+        flatArea(h, 50, 70);
+        var archer = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) anc(h, EntityRegistrar.SHIELD_ARCHER_UNIT.get(), 6, 6, "ar_a");
+        var rider = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) anc(h, EntityRegistrar.KIPCHACK_UNIT.get(), 6, 20, "ar_a");
+        var organ = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) anc(h, EntityRegistrar.ORGAN_BALLISTA_UNIT.get(), 6, 36, "ar_a");
+        var roc = (com.solegendary.reignofnether.unit.units.ancient.StormRocUnit) anc(h, EntityRegistrar.STORM_ROC_UNIT.get(), 6, 54, "ar_a");
+        var f1 = dummy(h, 18, 6, "ar_b");
+        var f2 = dummy(h, 18, 20, "ar_b");
+        var crowd = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int z = 33; z <= 39; z += 2) crowd.add(dummy(h, 20, z, "ar_b"));
+        var f4 = dummy(h, 18, 54, "ar_b");
+        var close = dummy(h, 45, 66, "ar_b");
+        var near = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) anc(h, EntityRegistrar.ORGAN_BALLISTA_UNIT.get(), 42, 66, "ar_a");
+        int[] closeShots = {0};
+        double[] rocHeight = {0};
+        h.onEachTick(() -> {
+            if (near.getActAge() == 1 && near.distanceTo(close) < 5) closeShots[0]++;   // the close enemy is the only one in its reach
+            rocHeight[0] = Math.max(rocHeight[0], roc.getY() - h.absolutePos(new BlockPos(0, 1, 0)).getY());
+        });
+        h.runAfterDelay(2, () -> new UnitActionItem("ar_a", com.solegendary.reignofnether.unit.UnitAction.MOVE, -1, new int[]{roc.getId()},
+                h.absolutePos(new BlockPos(9, 0, 54)), BlockPos.ZERO).action(h.getLevel()));
+        h.runAfterDelay(60, () -> {
+            archer.getTargetGoal().setTarget(f1);
+            rider.getTargetGoal().setTarget(f2);
+            organ.getTargetGoal().setTarget(crowd.get(1));
+            roc.getTargetGoal().setTarget(f4);
+            near.getTargetGoal().setTarget(close);
+        });
+        h.runAfterDelay(500, () -> {
+            double struck = crowd.stream().filter(d -> d.getHealth() < 600).count();
+            double total = crowd.stream().mapToDouble(d -> 600 - d.getHealth()).sum();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-ranged] archer {}, kipchack {}, ballista {} over {} of 4, roc {} from height {}, close shots {}", 600 - f1.getHealth(), 600 - f2.getHealth(),
+                    total, struck, 600 - f4.getHealth(), rocHeight[0], closeShots[0]);
+            h.assertTrue(600 - f1.getHealth() > 20, "the archer barely hit");
+            h.assertTrue(600 - f2.getHealth() > 40, "the kipchack barely hit");
+            h.assertTrue(struck >= 2 && total > 30, "the ballista did not rake the crowd");
+            h.assertTrue(600 - f4.getHealth() > 20 && rocHeight[0] > 3, "the roc did not strike from the air");
+            h.assertTrue(closeShots[0] == 0, "the ballista shot inside its minimum range");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_ranged") public static void clearAfterAncRanged(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Demolisher wears a building down from far away. */
+    @GameTest(template = "empty", batch = "roce_anc_siege", timeoutTicks = 900)
+    public static void demolisherBreaksBuildings(GameTestHelper h) {
+        flatArea(h, 70, 30);
+        var lv = h.getLevel();
+        var target = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(28, 0, 8)), "ds_b");
+        standing(lv, target);
+        int[] before = new int[1];
+        var unit = (com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit) anc(h, EntityRegistrar.DEMOLISHER_UNIT.get(), 5, 12, "ds_a");
+        h.runAfterDelay(10, () -> {
+            before[0] = target.getHealth();
+            ((com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?>) unit.getAttackBuildingGoal()).setBuildingTarget(target.centrePos);
+        });
+        h.runAfterDelay(700, () -> {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-siege] demolisher took {} of {}", before[0] - target.getHealth(), before[0]);
+            h.assertTrue(before[0] - target.getHealth() > 40, "the building lost only " + (before[0] - target.getHealth()));
+            forget(target);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_siege") public static void clearAfterAncSiege(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Flamethrower burns the enemies in front of it, not the one behind and not its friend; the Plague Doctor poisons and heals. */
+    @GameTest(template = "empty", batch = "roce_anc_flame", timeoutTicks = 500)
+    public static void flamethrowerAndPlagueDoctor(GameTestHelper h) {
+        flatArea(h, 40, 40);
+        var flamer = (com.solegendary.reignofnether.unit.units.ancient.FlamethrowerUnit) anc(h, EntityRegistrar.FLAMETHROWER_UNIT.get(), 8, 8, "fl_a");
+        var front = dummy(h, 11, 8, "fl_b");
+        var second = dummy(h, 12, 9, "fl_b");
+        var behind = dummy(h, 3, 8, "fl_b");
+        var friend = dummy(h, 10, 7, "fl_a");
+        var doctor = (com.solegendary.reignofnether.unit.units.ancient.PlagueDoctorUnit) anc(h, EntityRegistrar.PLAGUE_DOCTOR_UNIT.get(), 8, 28, "fl_a");
+        var sick = dummy(h, 17, 28, "fl_b");
+        var hurt = dummy(h, 8, 32, "fl_a");
+        hurt.setHealth(500);
+        boolean[] poisoned = {false};
+        h.onEachTick(() -> poisoned[0] |= sick.hasEffect(net.minecraft.world.effect.MobEffects.POISON));
+        h.runAfterDelay(10, () -> {
+            flamer.getTargetGoal().setTarget(front);
+            doctor.getTargetGoal().setTarget(sick);
+        });
+        h.runAfterDelay(130, () -> doctor.getTargetGoal().setTarget(null));   // hands free for the flask
+        h.runAfterDelay(400, () -> {
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-flame] front {}, second {}, behind {}, friend {}; doctor: poisoned {}, enemy lost {}, friend healed {}", 600 - front.getHealth(),
+                    600 - second.getHealth(), 600 - behind.getHealth(), 600 - friend.getHealth(), poisoned[0], 600 - sick.getHealth(), hurt.getHealth() - 500);
+            h.assertTrue(600 - front.getHealth() > 30 && 600 - second.getHealth() > 30, "the jet barely burned");
+            h.assertTrue(behind.getHealth() == 600 && friend.getHealth() == 600, "the jet burned what it should not");
+            h.assertTrue(poisoned[0] && 600 - sick.getHealth() > 8, "no poison");
+            h.assertTrue(hurt.getHealth() >= 513, "no heal: " + hurt.getHealth());
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_flame") public static void clearAfterAncFlame(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Immortal thrusts with the spear, swaps to the bow by its button, shoots from afar and keeps the bow through a save. */
+    @GameTest(template = "empty", batch = "roce_anc_immortal", timeoutTicks = 700)
+    public static void immortalSwapsSpearAndBow(GameTestHelper h) {
+        flatArea(h, 50, 30);
+        var lv = h.getLevel();
+        var unit = (com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit) anc(h, EntityRegistrar.IMMORTAL_UNIT.get(), 6, 14, "im_a");
+        var foe = dummy(h, 9, 14, "im_b");
+        float[] hp = new float[2];
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(!unit.isBow() && unit.getAttackRange() == com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit.SPEAR_RANGE, "it does not start with the spear");
+            unit.getTargetGoal().setTarget(foe);
+        });
+        h.runAfterDelay(150, () -> {
+            hp[0] = foe.getHealth();
+            h.assertTrue(600 - hp[0] > 20, "the spear did little: " + (600 - hp[0]));
+            var stance = unit.getAbilities().get().stream().filter(a -> a.action == com.solegendary.reignofnether.unit.UnitAction.TOGGLE_IMMORTAL_BOW).findFirst().orElse(null);
+            h.assertTrue(stance != null, "no stance button");
+            stance.use(lv, unit, unit.blockPosition());
+            h.assertTrue(unit.isBow() && unit.isSwapping() && unit.getAttackRange() > 10, "the bow was not taken");
+            foe.teleportTo(unit.getX() + 13, unit.getY(), unit.getZ());
+            unit.getTargetGoal().setTarget(foe);
+        });
+        h.runAfterDelay(380, () -> {
+            hp[1] = hp[0] - foe.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-immortal] spear took {}, bow took {} at 13 blocks", 600 - hp[0], hp[1]);
+            h.assertTrue(hp[1] > 15 && !unit.isSwapping(), "the bow did little: " + hp[1]);
+            var tag = new net.minecraft.nbt.CompoundTag();
+            h.assertTrue(unit.save(tag), "not saved");
+            unit.discard();
+            var loaded = (com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit) net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+            h.assertTrue(loaded.isBow() && loaded.getAttackRange() > 10, "the bow was lost in the save");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_anc_immortal") public static void clearAfterAncImmortal(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Crash check for the whole Ancient army: both sides brawl while targets vanish mid-attack, units and shots are saved and loaded,
+     *  Immortals swap, a building is destroyed under fire and units fire at their own feet. Passing means nothing threw. */
+    @GameTest(template = "empty", batch = "roce_anc_brawl", timeoutTicks = 1700)
+    public static void ancientBrawlDoesNotCrash(GameTestHelper h) {
+        flatArea(h, 60, 40);
+        var lv = h.getLevel();
+        var random = new java.util.Random(23);
+        var types = new java.util.ArrayList<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>();
+        for (var item : com.solegendary.reignofnether.building.production.ProductionItems.ancient()) types.add(item.entityType());
+        types.add(EntityRegistrar.PEASANT_UNIT.get());
+        var army = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+        java.util.function.BiConsumer<Integer, Integer> recruit = (i, side) -> army.add(anc(h, types.get(i % types.size()),
+                side == 0 ? 6 + random.nextInt(14) : 26 + random.nextInt(14), 4 + random.nextInt(30), side == 0 ? "ab_a" : "ab_b"));
+        for (int i = 0; i < 24; i++) { recruit.accept(i, 0); recruit.accept(i, 1); }
+        var target = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, h.absolutePos(new BlockPos(46, 0, 18)), "ab_b");
+        standing(lv, target);
+        int[] t = {0};
+        int[] count = new int[4];     // units reloaded, shots reloaded, targets removed mid-attack, attack clips seen
+        h.onEachTick(() -> {
+            t[0]++;
+            army.removeIf(u -> !u.isAlive() || u.isRemoved());
+            for (var u : army)
+                if (u instanceof com.solegendary.reignofnether.unit.interfaces.AncientAnimated c && c.actClipAge() == 1) count[3]++;
+            if (t[0] % 10 == 0 && !army.isEmpty()) {
+                var u = army.get(random.nextInt(army.size()));
+                var foes = army.stream().filter(f -> !((com.solegendary.reignofnether.unit.interfaces.Unit) f).getOwnerName().equals(((com.solegendary.reignofnether.unit.interfaces.Unit) u).getOwnerName())).toList();
+                if (!foes.isEmpty() && u instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit a) a.setUnitAttackTargetForced(foes.get(random.nextInt(foes.size())));
+                if (random.nextInt(4) == 0) ((com.solegendary.reignofnether.unit.interfaces.Unit) u).getMoveGoal().setMoveTarget(h.absolutePos(new BlockPos(4 + random.nextInt(40), 1, 4 + random.nextInt(32))));
+            }
+            if (t[0] % 45 == 0) {
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.interfaces.AncientAnimated c && c.actClipAge() > 0 && u.getTarget() != null) {
+                        u.getTarget().discard();
+                        count[2]++;
+                        break;
+                    }
+                recruit.accept(random.nextInt(types.size()), 0);
+                recruit.accept(random.nextInt(types.size()), 1);
+            }
+            if (t[0] % 35 == 0)
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.ancient.ImmortalUnit g && random.nextBoolean()) g.setBow(!g.isBow());
+            if (t[0] % 70 == 0) {
+                var saved = new java.util.ArrayList<net.minecraft.world.entity.Entity>(lv.getEntities(EntityRegistrar.SHIP_BOLT.get(), e -> true));
+                for (var e : lv.getAllEntities()) if (e instanceof com.solegendary.reignofnether.entities.RoceShell) saved.add(e);
+                int shots = saved.size();
+                army.stream().filter(u -> u instanceof com.solegendary.reignofnether.unit.interfaces.AncientAnimated c && c.actClipAge() >= 0).findAny().ifPresent(saved::add);
+                if (!army.isEmpty()) saved.add(army.get(random.nextInt(army.size())));
+                for (int i = 0; i < saved.size(); i++) {
+                    var old = saved.get(i);
+                    var tag = new net.minecraft.nbt.CompoundTag();
+                    if (old.isRemoved() || !old.save(tag)) continue;
+                    old.discard();
+                    var loaded = net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, lv, e -> e);
+                    if (loaded == null || !lv.tryAddFreshEntityWithPassengers(loaded)) continue;
+                    if (i < shots) count[1]++;
+                    else { count[0]++; army.add((net.minecraft.world.entity.Mob) loaded); }
+                }
+            }
+            if (t[0] % 200 == 0)
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.interfaces.RangedAttackerUnit r && u instanceof com.solegendary.reignofnether.unit.interfaces.AncientAnimated) {
+                        if (random.nextBoolean()) r.performUnitRangedAttack(u.getX(), u.getY(), u.getZ(), 20);
+                        else r.performUnitRangedAttack(u.getX() + 500, u.getY() + 80, u.getZ(), 20);
+                    }
+            if (t[0] == 300)
+                for (var u : army)
+                    if (u instanceof com.solegendary.reignofnether.unit.units.villagers.RoceClipUnit c && c.getAttackBuildingGoal() instanceof com.solegendary.reignofnether.unit.goals.RangedAttackBuildingGoal<?> g
+                            && c.getOwnerName().equals("ab_a")) g.setBuildingTarget(target.centrePos);
+            if (t[0] == 500) {
+                target.destroy(lv);
+                com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(target);
+            }
+            if (t[0] == 1500) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[anc-brawl] {} units reloaded, {} shots reloaded, {} targets removed mid-attack, {} attack clips", count[0], count[1], count[2], count[3]);
+                h.assertTrue(count[0] > 0 && count[1] > 0 && count[2] > 0 && count[3] > 50, "the brawl did not exercise enough: " + java.util.Arrays.toString(count));
+                army.forEach(net.minecraft.world.entity.Entity::discard);
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_anc_brawl") public static void clearAfterAncBrawl(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
 }

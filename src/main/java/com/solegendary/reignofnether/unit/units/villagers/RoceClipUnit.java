@@ -58,7 +58,8 @@ public abstract class RoceClipUnit extends RoceVillagerSoldier {
     @Override
     public void performUnitRangedAttack(double x, double y, double z, float velocity) { start(null, new Vec3(x, y, z), false); }
 
-    private void start(@Nullable LivingEntity target, Vec3 point, boolean melee) {
+    /** starts the attack (melee = false) or the second action of the unit (melee = true) */
+    protected void start(@Nullable LivingEntity target, Vec3 point, boolean melee) {
         if (level().isClientSide() || getActAge() >= 0) return;
         actTarget = target;
         actPoint = point;

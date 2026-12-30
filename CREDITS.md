@@ -249,6 +249,9 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 - It replaces the earlier cart model and the separate vanilla horse drawn in front of it. The menu icon stays the one by @Hieu02.
 - Changes by this project: model converted with `tools/gen_bbmodel_entity.py`, the demonstration boulder in flight removed (the game throws its own), overlapping faces separated (`tools/separate_coplanar.py`). Source file kept in `tools/art_packs/mounted_catapult/`.
 
-## Ancient (prototype, sandbox only) - the project owner, refined with AI
+## Ancient (sandbox only) - the project owner, refined with AI
 - Models, textures, the Pasture's drawing and icons of the pack "Ancient Complete V4": designed by the project owner, who drew the base frames and had an AI tool refine them (the project owner, 2026-12-30).
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), the Peasant's portrait reduced to 32 x 32. Source files are kept in `tools/art_packs/ancient/`.
+- The units (Dark Footman, Shield Archer, Flamethrower, Immortal, Gladiator, Kipchack, Storm Roc, Organ Ballista, Demolisher, Cataphract, Plague Doctor), their projectiles, the eleven buildings, the core blocks and the icons (packs "Ancient Complete V4", "Cataphract V6", "Gladiator", "Kipchack", "11 Buildings Icons"): designed by the project owner, who drew the base frames and had an AI tool refine them (the project owner, 2026-12-30).
+- Changes by this project: models converted to the mod's format (triangle meshes and several textures included), overlapping faces separated, portraits reduced to 32 x 32, unit mechanics written in code.
+- Third-party bases named in the packs' notes. The Plague Doctor is based on the Beakmask Plague Doctor by @yair, CC BY 4.0. For the others (the Gladiator's frame from `iron_golem.obj`, the Storm Roc's mace from Sapixcraft, the Immortal's spear and bow from `minecraft-spear.zip` and `Bow.fbx`, a shield and a diamond axe) the source and licence are **not recorded yet** and must be before a release.

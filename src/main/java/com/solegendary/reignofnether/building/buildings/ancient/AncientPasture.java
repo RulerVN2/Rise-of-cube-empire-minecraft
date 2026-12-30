@@ -25,12 +25,12 @@ public class AncientPasture extends Building {
     public final static String buildingName = "Ancient Pasture";
     public final static String structureName = "ancient_pasture";
     public final static ResourceCost cost = ResourceCosts.PASTURE;
-    private final static ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/blocks/ancient_pasture.png");
+    private final static ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "textures/icons/ancient/ancient_pasture.png");
 
     public AncientPasture() {
         super(structureName, cost, false);
         this.name = buildingName;
-        this.portraitBlock = Blocks.HAY_BLOCK;
+        this.portraitBlock = Blocks.HAY_BLOCK;      // the core block of the pack once the registry has run (createBuildingPlacement)
         this.icon = ICON;
         this.maxHealth = 130.0d;
         this.explodeChance = 0;
@@ -40,6 +40,8 @@ public class AncientPasture extends Building {
 
     @Override
     public BuildingPlacement createBuildingPlacement(Level level, BlockPos pos, Rotation rotation, String ownerName) {
+        if (com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_PASTURE_CORE.isPresent())
+            this.portraitBlock = com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_PASTURE_CORE.get();
         return new PasturePlacement(this, level, pos, rotation, ownerName, BuildingUtils.getAbsoluteBlockData(getRelativeBlockData(level), level, pos, rotation), isCapitol);
     }
 

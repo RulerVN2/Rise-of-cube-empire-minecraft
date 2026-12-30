@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/colossus_top",
+    "down": "reignofnether:block/colossus_side",
+    "east": "reignofnether:block/colossus_side",
+    "west": "reignofnether:block/colossus_side",
+    "north": "reignofnether:block/colossus_front",
+    "south": "reignofnether:block/colossus_front",
+    "particle": "reignofnether:block/colossus_front"
+  }
+}

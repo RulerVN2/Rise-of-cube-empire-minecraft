@@ -5514,3 +5514,14 @@ Spawn with `/roce-ship dark_transport|monster_canoe|zombie_siege_ship|nether_tra
 - Checked in the real game (sandbox): the two models and the Peasant's portrait, building a Pasture, the builders staying to work, sheep appearing and being slaughtered, food going up. Fixed there: the builders were not taken on after finishing the pen; the group icons were missing.
 - Not checked there: the Peasant's work animation up close, the third Peasant being refused, the right-click order, saving and loading, multiplayer. Numbers are a first guess.
 - Known: the roof hides the sheep from most of the RTS camera angles; the drawing contains Sculk Catalysts, so a unit dying beside a Pasture spreads sculk on the ground, as in vanilla.
+
+## ron-core: the Ancient faction's buildings and units (sandbox only)
+- In the sandbox the Ancient faction now has its eleven buildings (the owner's drawings, core blocks and icons) and twelve units. The placeholder button is gone. It is still not in the lobby.
+- Training: Ancient Heart: Peasant. Silent Barracks: Dark Footman, Shield Archer, Flamethrower, Immortal. Colossus: Gladiator, Kipchack, Storm Roc. Ancient Factory: Organ Ballista, Demolisher. Ancient Fort: Cataphract. Ancient Monastery: Plague Doctor. Soul Forge has nothing yet. No unit is locked behind another building.
+- Mechanics: the Gladiator chops twice per swing and every third swing slams the area (18); the Kipchack looses 3 arrows; the Organ Ballista 7 bolts in a fan, not closer than 5 blocks; the Demolisher throws stones at buildings from 10 to 30 blocks; the Storm Roc flies and throws a mace; the Flamethrower burns everything in a cone in front; the Plague Doctor poisons and heals allies; the Immortal swaps spear and bow with a button.
+- All prices and numbers are a first guess and were not balanced against the other factions.
+- GameTests (batches `roce_anc_*`): training from each building, Peasants building all eleven, melee, ranged, siege, flame and doctor, the Immortal's swap with save and load, and a brawl with units and shots saved and reloaded and targets removed mid attack. 124/124 passed.
+- Checked in the real game: the twelve models standing, the eleven buildings, the sandbox unit and building menus, training at the Silent Barracks, a fight between the units.
+- Not checked there: every animation up close, training at the other buildings, the Watchtower's garrison, the Immortal's button, saving a world, multiplayer.
+- Known: the Immortal cannot attack buildings; a newly trained Storm Roc takes off only once it is given a move order; several pack models have uneven pixel sizes.
+

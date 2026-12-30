@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/ancient_vault_top",
+    "down": "reignofnether:block/ancient_vault_side",
+    "east": "reignofnether:block/ancient_vault_side",
+    "west": "reignofnether:block/ancient_vault_side",
+    "north": "reignofnether:block/ancient_vault_front",
+    "south": "reignofnether:block/ancient_vault_front",
+    "particle": "reignofnether:block/ancient_vault_front"
+  }
+}

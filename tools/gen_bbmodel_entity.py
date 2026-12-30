@@ -4,8 +4,9 @@ Used by client/BbEntityModel (CPU skinning: every frame the bone matrices are re
 Conventions (same as gen_grave_hauler.py): right-handed rotations, R = Rz*Ry*Rx about the bone pivot, front is -z, model space y_model = 24 - y.
 Usage: gen_bbmodel_entity.py <name> <path/to/model.bbmodel> [model json dir] [texture dir]   (ron-core: .../assets/reignofnether/models/entity/roce and .../textures/entities/roce)
 Afterwards run tools/separate_coplanar.py <name> (ron-core), or faces in the same plane flicker."""
-import base64, json, math, os, sys
+import base64, io, json, math, os, sys
 import numpy as np
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FACE_DIR = {"north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
@@ -26,7 +27,33 @@ def num(v):
         return 0.0
 
 
-def cube_quads(e):
+def mesh_quads(e, shift):
+    """a Blockbench mesh: every face (triangle or quad) as one quad, a triangle with its last corner doubled"""
+    o = np.array(e.get("origin") or [0, 0, 0], dtype=float)
+    R = rot(*(e.get("rotation") or [0, 0, 0]))
+    out = []
+    for f in e["faces"].values():
+        keys = f["vertices"]
+        if f.get("texture") is None or len(keys) < 3:
+            continue
+        pts = [o + R @ np.array(e["vertices"][k], dtype=float) for k in keys]
+        uvs = [(f["uv"][k][0] + shift[f["texture"]], f["uv"][k][1]) for k in keys]
+        if len(pts) == 4:                                   # Blockbench does not keep the corners of a mesh quad in order: sort them around the middle
+            mid = sum(pts) / 4; n0 = np.cross(pts[1] - pts[0], pts[2] - pts[0]); ax = pts[0] - mid
+            ang = [math.atan2(float(np.dot(np.cross(ax, p - mid), n0)), float(np.dot(ax, p - mid)) * np.linalg.norm(n0)) for p in pts]
+            order = sorted(range(4), key=lambda i: ang[i] % (2 * math.pi)); pts = [pts[i] for i in order]; uvs = [uvs[i] for i in order]
+        n = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+        if np.linalg.norm(n) < 1e-9:
+            continue
+        n = n / np.linalg.norm(n)
+        pts, uvs = pts[::-1], uvs[::-1]                     # the winding of the cube faces below
+        if len(pts) == 3:
+            pts, uvs = pts + pts[-1:], uvs + uvs[-1:]
+        out.append((pts, uvs, n))
+    return out
+
+
+def cube_quads(e, shift):
     fx, fy, fz = e["from"]; tx, ty, tz = e["to"]
     inf = num(e.get("inflate", 0))
     fx, fy, fz, tx, ty, tz = fx - inf, fy - inf, fz - inf, tx + inf, ty + inf, tz + inf
@@ -47,6 +74,7 @@ def cube_quads(e):
         if not fd or fd.get("texture") is None:
             continue
         u1, v1, u2, v2 = fd["uv"]
+        u1, u2 = u1 + shift[fd["texture"]], u2 + shift[fd["texture"]]
         if u1 == u2 or v1 == v2:
             continue
         xs = {round(p[0], 4) for p in c}; ys = {round(p[1], 4) for p in c}; zs = {round(p[2], 4) for p in c}
@@ -77,6 +105,10 @@ def main():
         d["groups"] = found
     groups = {g["uuid"]: g for g in d["groups"]}
     bones = []
+    w, h = d["resolution"]["width"], d["resolution"]["height"]
+    textures = d["textures"]
+    used = sorted({f["texture"] for e in d["elements"] for f in (e.get("faces") or {}).values() if f.get("texture") is not None})
+    shift = {t: i * w for i, t in enumerate(used)}          # UVs are in the resolution of the file: texture i starts i widths to the right
     def walk(node, parent):
         g = groups[node["uuid"]]
         idx = len(bones)
@@ -85,7 +117,7 @@ def main():
         bones.append(b)
         for c in node["children"]:
             if isinstance(c, str):
-                for pts, uvs, n in cube_quads(els[c]):
+                for pts, uvs, n in (mesh_quads if els[c].get("type") == "mesh" else cube_quads)(els[c], shift):
                     for p, uv in zip(pts, uvs):
                         quads += [r3(p[0]), r3(p[1]), r3(p[2]), r3(uv[0]), r3(uv[1])]
                     quads += [r3(n[0]), r3(n[1]), r3(n[2])]
@@ -114,14 +146,21 @@ def main():
             for ch in t.values():
                 ch.sort(key=lambda k: k[0])
         anims[a["name"]] = {"len": r3(a["length"]), "loop": a.get("loop", "once"), "t": tracks}
-    tex = d["textures"][0]
-    w, h = d["resolution"]["width"], d["resolution"]["height"]
-    outj = {"tex": [w, h], "bones": bones, "anims": anims}
+    outj = {"tex": [w * max(1, len(used)), h], "bones": bones, "anims": anims}
     mdir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "models", "entity")
     os.makedirs(mdir, exist_ok=True)
     json.dump(outj, open(os.path.join(mdir, name + ".json"), "w"), separators=(",", ":"))
     tdir = sys.argv[4] if len(sys.argv) > 4 else os.path.join(ROOT, "src", "main", "resources", "assets", "aoe2", "textures", "entity")
-    open(os.path.join(tdir, name + ".png"), "wb").write(base64.b64decode(tex["source"].split(",", 1)[1]))
+    raw = lambda t: base64.b64decode(textures[t]["source"].split(",", 1)[1])
+    if len(used) <= 1:
+        open(os.path.join(tdir, name + ".png"), "wb").write(raw(used[0] if used else 0))
+    else:                                                   # an atlas; textures of the file that are bigger than its resolution keep their pixels
+        imgs = [Image.open(io.BytesIO(raw(t))).convert("RGBA") for t in used]
+        cw, ch = max(i.width for i in imgs), max(i.height for i in imgs)
+        atlas = Image.new("RGBA", (cw * len(imgs), ch))
+        for k, i in enumerate(imgs):
+            atlas.paste(i.resize((cw, ch), Image.NEAREST), (k * cw, 0))
+        atlas.save(os.path.join(tdir, name + ".png"))
     pts = []
     for b in bones:
         q = b["q"]

@@ -313,6 +313,30 @@ public class BlockRegistrar {
                     .sound(SoundType.GLASS)
             ), CreativeModeTabs.BUILDING_BLOCKS);
 
+    // Ancient faction: decorative building markers and HUD portraits.
+    public static final RegistryObject<Block> ANCIENT_HEART_CORE = registerBlock("ancient_heart_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_DWELLING_CORE = registerBlock("ancient_dwelling_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_VAULT_CORE = registerBlock("ancient_vault_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_PASTURE_CORE = registerBlock("ancient_pasture_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> SILENT_BARRACKS_CORE = registerBlock("silent_barracks_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> COLOSSUS_CORE = registerBlock("colossus_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> SOUL_FORGE_CORE = registerBlock("soul_forge_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_FACTORY_CORE = registerBlock("ancient_factory_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_MONASTERY_CORE = registerBlock("ancient_monastery_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_WATCHTOWER_CORE = registerBlock("ancient_watchtower_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+    public static final RegistryObject<Block> ANCIENT_FORT_CORE = registerBlock("ancient_fort_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)), CreativeModeTabs.BUILDING_BLOCKS);
+
     private static boolean always(BlockState p_50775_, BlockGetter p_50776_, BlockPos p_50777_) {
         return true;
     }

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "reignofnether:block/ancient_dwelling_top",
+    "down": "reignofnether:block/ancient_dwelling_side",
+    "east": "reignofnether:block/ancient_dwelling_side",
+    "west": "reignofnether:block/ancient_dwelling_side",
+    "north": "reignofnether:block/ancient_dwelling_front",
+    "south": "reignofnether:block/ancient_dwelling_front",
+    "particle": "reignofnether:block/ancient_dwelling_front"
+  }
+}

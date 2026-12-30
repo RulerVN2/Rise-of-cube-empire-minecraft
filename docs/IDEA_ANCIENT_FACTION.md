@@ -1,5 +1,7 @@
 # Future idea: fifth faction "The Forgotten | Ancient"
 
+**Update 2026-12-30:** the eleven buildings and twelve units are now in the game, in the sandbox only (see `TESTING.md`). Still missing: the lobby, unit unlock order, Soul Forge upgrades, balance, the Warden and Sculk Catalyst move. The text below is the older record.
+
 **Status (when written): ONLY AN IDEA KEPT FOR LATER, not made.** This faction is not in the code of `ron-core` (which has Villager, Illager, The Horde, Nether). No units, official names or rules yet. Only building blueprints and a set of display assets exist.
 
 ## Available (all only archived, not in the jar)

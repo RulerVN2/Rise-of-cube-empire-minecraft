@@ -83,24 +83,6 @@ public class SandboxClientEvents {
         return ANCIENT.key.equals(key) ? ANCIENT : Factions.getFaction(key);
     }
 
-    private static Button getAncientPlaceholderButton() {
-        return new Button(
-                "Ancient placeholder",
-                Button.itemIconSize,
-                ANCIENT.icon,
-                (Keybinding) null,
-                () -> false,
-                () -> false,
-                () -> true,
-                () -> {},
-                null,
-                List.of(
-                        fcs(I18n.get("sandbox.reignofnether.ancient_placeholder.tooltip1")),
-                        fcs(I18n.get("sandbox.reignofnether.ancient_placeholder.tooltip2"))
-                )
-        );
-    }
-
     private static boolean ancientFilled = false;
 
     /** the buttons are built on first use: the registries are not ready when this class loads */
@@ -108,7 +90,10 @@ public class SandboxClientEvents {
         if (ancientFilled) return;
         ancientFilled = true;
         ANCIENT.addEntityButton(com.solegendary.reignofnether.building.production.ProductionItems.PEASANT.getPlaceButton());
-        ANCIENT.addBuilding(com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE, null);
+        for (var item : com.solegendary.reignofnether.building.production.ProductionItems.ancient())
+            ANCIENT.addEntityButton(item.getPlaceButton());
+        for (var building : com.solegendary.reignofnether.building.Buildings.ancientFaction())
+            ANCIENT.addBuilding(building, null);
     }
 
     /** the units row of the sandbox menu */
@@ -116,7 +101,6 @@ public class SandboxClientEvents {
         if (faction != ANCIENT) return List.copyOf(getUnitButtons());
         fillAncient();
         List<Button> buttons = new ArrayList<>(ANCIENT.getEntityButtons());
-        buttons.add(getAncientPlaceholderButton());                 // the rest of the faction is still to come
         return buttons;
     }
 
@@ -125,7 +109,6 @@ public class SandboxClientEvents {
         if (faction != ANCIENT) return List.copyOf(getBuildingButtons());
         fillAncient();
         List<Button> buttons = new ArrayList<>(ANCIENT.getBuildingButtons());
-        buttons.add(getAncientPlaceholderButton());
         return buttons;
     }
 
