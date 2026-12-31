@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /** ROCE: a sandbox player edits or tests the triggers. Checked on the server: sandbox player with op rights only. */
 public class TriggerPacket {
-    public enum Op { REQUEST, ADD, REMOVE_LAST, CLEAR, START, STOP }
+    public enum Op { REQUEST, ADD, REMOVE_LAST, CLEAR, START, STOP, FREEZE, UNFREEZE }
 
     private final Op op;
     private final Trigger trigger;          // only with ADD
@@ -43,6 +43,8 @@ public class TriggerPacket {
                 case CLEAR -> TriggerServerEvents.clear(level);
                 case START -> TriggerServerEvents.start(level, player.getName().getString());
                 case STOP -> TriggerServerEvents.stop();
+                case FREEZE -> { if (!TriggerServerEvents.running() && TerrainEdit.allowed()) CampaignFreeze.set(player.server, true, player.getName().getString()); }
+                case UNFREEZE -> CampaignFreeze.set(player.server, false, null);
                 case REQUEST -> {}
             }
             TriggerServerEvents.sync(player);

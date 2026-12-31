@@ -35,6 +35,7 @@ public class PlagueClouds {
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent evt) {
         if (evt.phase != TickEvent.Phase.END) return;
+        if (com.solegendary.reignofnether.sandbox.CampaignFreeze.frozen()) return;     // campaign setup
         synchronized (CLOUDS) {
             for (int i = CLOUDS.size() - 1; i >= 0; i--) {
                 Cloud c = CLOUDS.get(i);

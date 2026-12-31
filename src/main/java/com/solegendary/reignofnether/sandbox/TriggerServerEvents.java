@@ -77,12 +77,16 @@ public class TriggerServerEvents {
     private static final Map<Integer, Integer> fired = new HashMap<>();   // index -> tick it fired at
     private static final Set<Integer> seenEnemy = new HashSet<>();        // CLEARED areas that have held an enemy
     private static boolean hadUnits = false;
+    private static boolean finished = false;                 // won or lost: waiting to be stopped
+    private static boolean wasFrozen = false;                // go back to standing still on stop
+    private static CampaignSnapshot before = null;           // the pieces as they were when the test began
     private static final List<Entity> brought = new ArrayList<>();
 
     private static Trigger.Action lastEnd = null;                        // how the last test ended
 
     public static Trigger.Action lastEnd() { return lastEnd; }
     public static boolean running() { return side != null; }
+    public static boolean finished() { return finished; }
     public static boolean hasFired(int index) { return fired.containsKey(index); }
     public static List<Entity> brought() { return brought; }
 
@@ -130,11 +134,17 @@ public class TriggerServerEvents {
         lastEnd = null;
         side = player;
         world = level;
+        before = CampaignSnapshot.take(player);
+        wasFrozen = CampaignFreeze.frozen();
+        if (wasFrozen) CampaignFreeze.set(level.getServer(), false, null);
     }
 
-    /** ends the test and takes away the units it brought */
+    /** ends the test: every unit and the player's resources go back to how they were, and time stops again */
     public static void stop() {
-        brought.forEach(e -> { if (e.isAlive()) e.discard(); });
+        if (before != null) {
+            before.restore(world);
+            if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
+        }
         forget();
     }
 
@@ -143,6 +153,9 @@ public class TriggerServerEvents {
         fired.clear();
         seenEnemy.clear();
         hadUnits = false;
+        finished = false;
+        wasFrozen = false;
+        before = null;
         ticks = 0;
         side = null;
         world = null;
@@ -153,9 +166,9 @@ public class TriggerServerEvents {
 
     @SubscribeEvent
     public static void onTick(TickEvent.ServerTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.END || side == null || ++ticks % 10 != 0) return;
+        if (evt.phase != TickEvent.Phase.END || side == null || finished || CampaignFreeze.frozen() || ++ticks % 10 != 0) return;
         List<Trigger> list = triggers(world);
-        for (int i = 0; i < list.size() && side != null; i++) {
+        for (int i = 0; i < list.size() && !finished; i++) {
             Trigger t = list.get(i);
             if (fired.containsKey(i) || (t.after() >= 0 && !fired.containsKey(t.after()))) continue;
             if (holds(i, t)) {
@@ -225,11 +238,11 @@ public class TriggerServerEvents {
             case VICTORY, DEFEAT -> {
                 announce(t, t.action() == Trigger.Action.VICTORY ? "sandbox.reignofnether.trigger.say.victory"
                         : "sandbox.reignofnether.trigger.say.defeat");
-                // the match is over: the test stops but leaves the field as it is
+                // the match is over: the field stays as it is, time stopped if it was before, until the author presses stop
                 lastEnd = t.action();
-                var players = world.getServer().getPlayerList().getPlayers();
-                forget();
-                players.forEach(TriggerServerEvents::sync);      // the menu must stop saying the test runs
+                finished = true;
+                if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
+                world.getServer().getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
             }
         }
     }
@@ -272,7 +285,7 @@ public class TriggerServerEvents {
 
     public static void sync(ServerPlayer player) {
         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),
-                new TriggerSyncPacket(running(), new ArrayList<>(triggers(player.serverLevel()))));
+                new TriggerSyncPacket(running(), finished, CampaignFreeze.frozen(), new ArrayList<>(triggers(player.serverLevel()))));
     }
 
     /** /roce-trigger text <number> <message>: the author's own words for a trigger */

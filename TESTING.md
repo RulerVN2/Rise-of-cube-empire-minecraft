@@ -5693,3 +5693,15 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Tested: a game test of a whole chain, defeat, stop, removal and saving; in the real client a three-step scenario built by
   mouse and played to victory (a temporary helper placed the cursor).
 - Not tested: two players, save and reload in single player, Vietnamese texts on screen, many triggers at once.
+
+## ron-core: sandbox campaign setup mode (trial)
+
+- Trigger tab, snowflake button: time stops while a map is laid out. Units and other mobs, projectiles, buildings (training,
+  construction, turrets), plague clouds, the sun, fire and crops all stand still; placing units, buildings, terrain and
+  triggers still works. It ends when its player leaves the sandbox or the server stops.
+- "Test" starts time; "Stop" puts every unit back as it was when the test began (fallen ones stand up again, newcomers
+  are removed), gives back the player's resources, and stops time again. Buildings and blocks destroyed in a test are
+  not rebuilt. Orders given while time was stopped are used up by the test.
+- Tested: game test (stillness, sunlight rule, rebuild with health, armour and owner); real client with two armies face
+  to face, a test fight and reset.
+- Not tested: heroes, ships, passengers, workers mid-job, two players, very large armies.

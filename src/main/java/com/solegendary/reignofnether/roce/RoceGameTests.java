@@ -5764,13 +5764,13 @@ public class RoceGameTests {
                 java.util.List.copyOf(brought).forEach(net.minecraft.world.entity.Entity::kill);
             }
             if (t[0] == 160) {
-                h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.running()
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.finished()
                         && com.solegendary.reignofnether.sandbox.TriggerServerEvents.lastEnd() == com.solegendary.reignofnether.sandbox.Trigger.Action.VICTORY, "no victory");
                 h.assertTrue(UnitServerEvents.getAllUnits().stream().filter(e -> e.isAlive() && e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u
                         && u.getOwnerName().equals(TRIG_SIDE)).count() == 3, "the reinforcements did not come");
-                UnitServerEvents.getAllUnits().stream().filter(e -> e != hero).toList().forEach(net.minecraft.world.entity.Entity::discard);
-                hero.discard();
-                // defeat: the side had units and lost them all; stopping removes what the triggers brought
+                // defeat: the side had units and lost them all; stopping first puts the pieces back, so clear them after it
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                java.util.List.copyOf(UnitServerEvents.getAllUnits()).forEach(net.minecraft.world.entity.Entity::discard);
                 com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
                 trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.REINFORCE, c, 2, -1);
                 trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.LOST, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.DEFEAT, never, 1, -1);
@@ -5782,6 +5782,7 @@ public class RoceGameTests {
             }
             if (t[0] == 240) {
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.lastEnd() == com.solegendary.reignofnether.sandbox.Trigger.Action.DEFEAT, "no defeat");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
                 com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, TRIG_SIDE);
             }
             if (t[0] == 280) {
@@ -5802,6 +5803,72 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_triggers") public static void clearAfterTriggers(net.minecraft.server.level.ServerLevel level) {
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        clearLeftovers(level);
+    }
+
+    @GameTest(template = "empty", batch = "roce_freeze", timeoutTicks = 600)
+    public static void campaignSetupStopsTimeAndPutsPiecesBack(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        BlockPos c = terrainPad(h);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        var rule = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+        boolean daylight = rule.get();
+        var a = UnitServerEvents.spawnMob(EntityRegistrar.VINDICATOR_UNIT.get(), level, c.offset(-4, 0, 0), "freeze_a");
+        var b = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c.offset(4, 0, 0), "freeze_b");
+        ((net.minecraft.world.entity.LivingEntity) a).setAbsorptionAmount(5);
+        com.solegendary.reignofnether.sandbox.CampaignFreeze.set(server, true, null);
+        var idA = a.getUUID(); var idB = b.getUUID();
+        net.minecraft.world.phys.Vec3[] start = new net.minecraft.world.phys.Vec3[2];
+        float[] hp = new float[2];
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(level, c.getX(), c.getY() + 8, c.getZ());
+        level.addFreshEntity(arrow);
+        start[0] = a.position(); start[1] = b.position();
+        hp[0] = ((net.minecraft.world.entity.LivingEntity) a).getHealth(); hp[1] = ((net.minecraft.world.entity.LivingEntity) b).getHealth();
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 60) {
+                h.assertTrue(a.position().equals(start[0]) && b.position().equals(start[1]), "units moved while time stood still");
+                h.assertTrue(((net.minecraft.world.entity.LivingEntity) b).getHealth() == hp[1], "units fought while time stood still");
+                h.assertTrue(arrow.getY() == c.getY() + 8, "the arrow fell");
+                h.assertTrue(!rule.get(), "the sun still moves");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, new com.solegendary.reignofnether.sandbox.Trigger(
+                        com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, BlockPos.ZERO, 300,
+                        com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, BlockPos.ZERO, 0, 1, -1, ""));
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "freeze_a");
+                h.assertTrue(!com.solegendary.reignofnether.sandbox.CampaignFreeze.frozen(), "still frozen in a test");
+                ((com.solegendary.reignofnether.unit.interfaces.AttackerUnit) a).setUnitAttackTargetForced((net.minecraft.world.entity.LivingEntity) b);
+            }
+            if (t[0] == 260) {
+                h.assertTrue(!a.position().equals(start[0]), "nothing moved in the test");
+                h.assertTrue(!b.isAlive() || ((net.minecraft.world.entity.LivingEntity) b).getHealth() < hp[1], "no fight in the test");
+                b.kill();                                    // make sure one has fallen
+            }
+            if (t[0] == 300) {
+                UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c, "freeze_c");     // a newcomer
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                h.assertTrue(com.solegendary.reignofnether.sandbox.CampaignFreeze.frozen(), "not frozen again");
+            }
+            if (t[0] == 320) {
+                var backA = (net.minecraft.world.entity.LivingEntity) level.getEntity(idA);
+                var backB = (net.minecraft.world.entity.LivingEntity) level.getEntity(idB);
+                h.assertTrue(backA != null && backB != null && backA.isAlive() && backB.isAlive(), "not stood up again " + backA + " " + backB);
+                h.assertTrue(backA.position().distanceTo(start[0]) < 0.01 && backB.position().distanceTo(start[1]) < 0.01, "not back in place");
+                h.assertTrue(backA.getAbsorptionAmount() == 5, "armour not back " + backA.getAbsorptionAmount());
+                h.assertTrue(backA.getHealth() == hp[0] && backB.getHealth() == hp[1], "health " + backA.getHealth() + " " + backB.getHealth());
+                h.assertTrue(((com.solegendary.reignofnether.unit.interfaces.Unit) backB).getOwnerName().equals("freeze_b"), "owner lost");
+                h.assertTrue(UnitServerEvents.getAllUnits().stream().filter(net.minecraft.world.entity.Entity::isAlive).count() == 2, "the newcomer stayed");
+                com.solegendary.reignofnether.sandbox.CampaignFreeze.set(server, false, null);
+                h.assertTrue(rule.get() == daylight, "daylight rule not restored");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_freeze") public static void clearAfterFreeze(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        com.solegendary.reignofnether.sandbox.CampaignFreeze.set(level.getServer(), false, null);
         clearLeftovers(level);
     }
 }

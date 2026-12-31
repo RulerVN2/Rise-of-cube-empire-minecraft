@@ -8,10 +8,17 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
+
+    /** ROCE: campaign setup mode holds everything but the players still */
+    @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
+    private void roce$freeze(net.minecraft.world.entity.Entity entity, CallbackInfo ci) {
+        if (com.solegendary.reignofnether.sandbox.CampaignFreeze.holds((ServerLevel) (Object) this, entity)) ci.cancel();
+    }
 
     @Inject(
             method = "sendParticles(Lnet/minecraft/server/level/ServerPlayer;ZDDDLnet/minecraft/network/protocol/Packet;)Z",

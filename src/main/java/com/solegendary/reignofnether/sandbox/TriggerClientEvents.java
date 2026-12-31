@@ -36,7 +36,7 @@ public class TriggerClientEvents {
     private static final int[] COUNTS = { 3, 5, 10, 20 }, AMOUNTS = { 100, 300, 500, 1000 };
 
     private static List<Trigger> triggers = new ArrayList<>();
-    private static boolean running = false;
+    private static boolean running = false, finished = false, frozen = false;
 
     private static int condition = 0, action = 0, value = 1, amount = 1, unit = 0, after = -1;
     /** what the next click on the map sets: nothing, the condition's area or the action's point */
@@ -45,8 +45,10 @@ public class TriggerClientEvents {
     private static BlockPos area = BlockPos.ZERO;
     private static boolean menuOpen = false;
 
-    public static void receive(boolean isRunning, List<Trigger> list) {
+    public static void receive(boolean isRunning, boolean isFinished, boolean isFrozen, List<Trigger> list) {
         running = isRunning;
+        finished = isFinished;
+        frozen = isFrozen;
         triggers = list;
         if (after >= triggers.size()) after = -1;
     }
@@ -75,6 +77,9 @@ public class TriggerClientEvents {
             TriggerPacket.send(TriggerPacket.Op.REQUEST);
         }
         List<Button> buttons = new ArrayList<>();
+        if (!running)
+            buttons.add(press("Campaign setup", frozen ? "block/blue_ice" : "item/snowball", frozen,
+                    () -> TriggerPacket.send(frozen ? TriggerPacket.Op.UNFREEZE : TriggerPacket.Op.FREEZE), KEY + (frozen ? "unfreeze" : "freeze")));
         buttons.add(cycle("Trigger condition", "item/clock_00", () -> condition = step(condition, 1, 4),
                 () -> condition = step(condition, -1, 4), I18n.get(KEY + "when", I18n.get(KEY + "condition." + condition().name().toLowerCase()))));
         buttons.add(cycle("Trigger action", "item/firework_rocket", () -> action = step(action, 1, 6),
@@ -162,7 +167,7 @@ public class TriggerClientEvents {
             return;
         }
         List<String> lines = new ArrayList<>();
-        lines.add(I18n.get(KEY + (running ? "list_running" : "list")));
+        lines.add(I18n.get(KEY + (finished ? "list_finished" : running ? "list_running" : frozen ? "list_frozen" : "list")));
         for (int i = 0; i < triggers.size(); i++) lines.add(describe(i, triggers.get(i)));
         if (!running && !triggers.isEmpty()) lines.add(I18n.get(KEY + "list_hint"));
         if (placing != Placing.NONE) lines.add(I18n.get(KEY + (placing == Placing.AREA ? "click_area" : "click_point")));

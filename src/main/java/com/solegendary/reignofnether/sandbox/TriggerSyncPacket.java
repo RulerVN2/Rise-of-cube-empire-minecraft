@@ -10,26 +10,32 @@ import java.util.function.Supplier;
 
 /** ROCE: the server's trigger list, for the sandbox menu and the markers on the map. */
 public class TriggerSyncPacket {
-    private final boolean running;
+    private final boolean running, finished, frozen;
     private final List<Trigger> triggers;
 
-    public TriggerSyncPacket(boolean running, List<Trigger> triggers) {
+    public TriggerSyncPacket(boolean running, boolean finished, boolean frozen, List<Trigger> triggers) {
         this.running = running;
+        this.finished = finished;
+        this.frozen = frozen;
         this.triggers = triggers;
     }
 
     public TriggerSyncPacket(FriendlyByteBuf buf) {
         running = buf.readBoolean();
+        finished = buf.readBoolean();
+        frozen = buf.readBoolean();
         triggers = buf.readList(Trigger::read);
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBoolean(running);
+        buf.writeBoolean(finished);
+        buf.writeBoolean(frozen);
         buf.writeCollection(triggers, (b, t) -> t.write(b));
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TriggerClientEvents.receive(running, triggers)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TriggerClientEvents.receive(running, finished, frozen, triggers)));
         ctx.get().setPacketHandled(true);
         return true;
     }

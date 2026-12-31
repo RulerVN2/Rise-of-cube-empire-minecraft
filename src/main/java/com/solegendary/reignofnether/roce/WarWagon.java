@@ -119,6 +119,7 @@ public final class WarWagon {
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent evt) {
         if (evt.phase != TickEvent.Phase.END || PACKING.isEmpty()) return;
+        if (com.solegendary.reignofnether.sandbox.CampaignFreeze.frozen()) return;     // campaign setup
         Iterator<Map.Entry<BlockPos, Pack>> it = PACKING.entrySet().iterator();
         while (it.hasNext()) {
             Pack p = it.next().getValue();

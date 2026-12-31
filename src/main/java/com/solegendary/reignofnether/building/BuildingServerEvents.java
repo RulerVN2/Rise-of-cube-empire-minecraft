@@ -832,6 +832,8 @@ public class BuildingServerEvents {
         for (BuildingPlacement building : buildingsToDestroy)
             building.destroy(serverLevel);
 
+        if (com.solegendary.reignofnether.sandbox.CampaignFreeze.frozen())     // ROCE: nothing trains, builds or shoots
+            return;
         ArrayList<BuildingPlacement> bpls = new ArrayList<>(buildings);
         for (BuildingPlacement building : bpls)
             building.tick(serverLevel);

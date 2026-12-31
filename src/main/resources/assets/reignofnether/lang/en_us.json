@@ -3121,7 +3121,7 @@
   "sandbox.reignofnether.trigger.test": "Test the triggers",
   "sandbox.reignofnether.trigger.test.how": "You are our side; hostile sandbox units are the enemy",
   "sandbox.reignofnether.trigger.stop": "Stop the test",
-  "sandbox.reignofnether.trigger.stop.how": "Also removes the units the triggers brought",
+  "sandbox.reignofnether.trigger.stop.how": "Units and resources go back to how they were",
   "sandbox.reignofnether.trigger.list": "Triggers",
   "sandbox.reignofnether.trigger.list_hint": "Set words: /roce-trigger text <no.> <words>",
   "sandbox.reignofnether.trigger.list_running": "Triggers - TEST RUNNING",
@@ -3136,5 +3136,11 @@
   "sandbox.reignofnether.trigger.victory": "Victory",
   "sandbox.reignofnether.trigger.defeat": "Defeat",
   "sandbox.reignofnether.trigger.no_such": "There is no trigger %s",
-  "sandbox.reignofnether.trigger.text_set": "Message of trigger %s saved"
+  "sandbox.reignofnether.trigger.text_set": "Message of trigger %s saved",
+  "sandbox.reignofnether.trigger.freeze": "Campaign setup: stop time",
+  "sandbox.reignofnether.trigger.freeze.how": "Nothing moves, fights or trains while you lay out the map",
+  "sandbox.reignofnether.trigger.unfreeze": "Let time run again",
+  "sandbox.reignofnether.trigger.unfreeze.how": "Leaves campaign setup",
+  "sandbox.reignofnether.trigger.list_frozen": "Triggers - TIME STOPPED",
+  "sandbox.reignofnether.trigger.list_finished": "Triggers - MATCH OVER (press stop to reset)"
 }

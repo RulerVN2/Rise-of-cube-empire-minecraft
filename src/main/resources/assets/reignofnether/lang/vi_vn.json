@@ -1491,7 +1491,7 @@
   "sandbox.reignofnether.trigger.test": "Chạy thử trigger",
   "sandbox.reignofnether.trigger.test.how": "Bạn là phe ta; quân thù địch trong sandbox là phe địch",
   "sandbox.reignofnether.trigger.stop": "Dừng chạy thử",
-  "sandbox.reignofnether.trigger.stop.how": "Đồng thời xoá quân do trigger gọi ra",
+  "sandbox.reignofnether.trigger.stop.how": "Quân và tài nguyên trở về như trước khi chạy",
   "sandbox.reignofnether.trigger.list": "Trigger",
   "sandbox.reignofnether.trigger.list_hint": "Đặt lời: /roce-trigger text <số> <lời>",
   "sandbox.reignofnether.trigger.list_running": "Trigger - ĐANG CHẠY THỬ",
@@ -1506,5 +1506,11 @@
   "sandbox.reignofnether.trigger.victory": "Chiến thắng",
   "sandbox.reignofnether.trigger.defeat": "Thất bại",
   "sandbox.reignofnether.trigger.no_such": "Không có trigger số %s",
-  "sandbox.reignofnether.trigger.text_set": "Đã lưu lời cho trigger số %s"
+  "sandbox.reignofnether.trigger.text_set": "Đã lưu lời cho trigger số %s",
+  "sandbox.reignofnether.trigger.freeze": "Dựng campaign: ngưng thời gian",
+  "sandbox.reignofnether.trigger.freeze.how": "Không ai di chuyển, đánh nhau hay huấn luyện khi bạn đang bày map",
+  "sandbox.reignofnether.trigger.unfreeze": "Cho thời gian chạy lại",
+  "sandbox.reignofnether.trigger.unfreeze.how": "Thoát chế độ dựng campaign",
+  "sandbox.reignofnether.trigger.list_frozen": "Trigger - THỜI GIAN ĐANG NGƯNG",
+  "sandbox.reignofnether.trigger.list_finished": "Trigger - ĐÃ XONG TRẬN (bấm dừng để đặt lại)"
 }
