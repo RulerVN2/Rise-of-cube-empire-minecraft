@@ -1,5 +1,10 @@
 package com.solegendary.reignofnether.sandbox;
 
+import com.solegendary.reignofnether.building.BuildingClientEvents;
+import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
+import com.solegendary.reignofnether.building.production.ProdDupeRule;
+import com.solegendary.reignofnether.building.production.ProductionBuilding;
+import com.solegendary.reignofnether.building.production.ProductionItem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -18,8 +23,9 @@ import java.util.stream.IntStream;
 public class TriggerScreen extends Screen {
     private static final String KEY = "sandbox.reignofnether.trigger.";
     private static final int[] SECONDS = { 5, 15, 30, 60, 120, 300, 600 }, RADII = { 4, 8, 12, 20, 32 };
-    private static final int[] COUNTS = { 3, 5, 10, 20, 30 }, AMOUNTS = { 100, 300, 500, 1000, 5000 };
-    private static final int ROW = 17, LIST_ROW = 13, LIST_W = 148, LABEL_W = 66, HEIGHT = 226;
+    private static final int[] COUNTS = { 1, 3, 5, 10, 20, 30 }, AMOUNTS = { 100, 300, 500, 1000, 5000 };
+    private static final int[] REPEATS = { 0, 15, 30, 60, 90, 120, 300 };
+    private static final int ROW = 16, LIST_ROW = 13, LIST_W = 148, LABEL_W = 66, HEIGHT = 236;
 
     private int left, top, panelWidth, scroll = 0;
     private String typedName = "", typedText = "";
@@ -98,14 +104,31 @@ public class TriggerScreen extends Screen {
                 () -> change(t, d -> d.action = turn(Trigger.Action.values(), t.action(), 1)),
                 () -> change(t, d -> d.action = turn(Trigger.Action.values(), t.action(), -1)));
         row = label(row, "do");
+        if (t.action().needsPlayer()) {
+            cycle(x, row, field, PlayerSlots.roleName(true, t.player()), locked,
+                    () -> change(t, d -> d.player = 1 + Math.floorMod(t.player(), PlayerSlots.COUNT - 1)),
+                    () -> change(t, d -> d.player = 1 + Math.floorMod(t.player() - 2, PlayerSlots.COUNT - 1)));
+            row = label(row, "who");
+        }
+        if (t.action() == Trigger.Action.TRAIN) {
+            var units = trainable(t.player());
+            var names = new java.util.ArrayList<>(units.keySet());
+            String shown = t.product().isEmpty() ? (names.isEmpty() ? "§c" + I18n.get(KEY + "nothing_to_train") : "§c" + I18n.get(KEY + "choose_unit"))
+                    : units.getOrDefault(t.product(), t.product());
+            cycle(x, row, field, shown, locked || names.isEmpty(),
+                    () -> change(t, d -> d.product = names.get(Math.floorMod(names.indexOf(t.product()) + 1, names.size()))),
+                    () -> change(t, d -> d.product = names.get(Math.floorMod(Math.max(0, names.indexOf(t.product())) - 1, names.size()))));
+            row = label(row, "unit");
+        }
         if (t.action().needsPoint()) {
             cycle(x, row, field, I18n.get("entity.reignofnether." + t.unitName()), locked,
                     () -> change(t, d -> d.unit = Math.floorMod(t.unit() + 1, Trigger.UNITS.length)),
                     () -> change(t, d -> d.unit = Math.floorMod(t.unit() - 1, Trigger.UNITS.length)));
             row = label(row, "unit");
         }
-        if (t.action().needsPoint() || t.action() == Trigger.Action.RESOURCES) {
-            int[] choices = t.action().needsPoint() ? COUNTS : AMOUNTS;
+        boolean counted = t.action().needsPoint() || t.action() == Trigger.Action.TRAIN;
+        if (counted || t.action() == Trigger.Action.RESOURCES) {
+            int[] choices = counted ? COUNTS : AMOUNTS;
             cycle(x, row, field, String.valueOf(t.amount()), locked,
                     () -> change(t, d -> d.amount = turn(choices, t.amount(), 1)), () -> change(t, d -> d.amount = turn(choices, t.amount(), -1)));
             row = label(row, "amount_of");
@@ -113,6 +136,21 @@ public class TriggerScreen extends Screen {
         if (t.action().needsPoint()) {
             pick(x, row, field, t.point(), locked, TriggerClientEvents.Placing.POINT);
             row = label(row, "from");
+        }
+        if (t.action() == Trigger.Action.TRAIN) {
+            String to = t.point().equals(BlockPos.ZERO) ? I18n.get(KEY + "stay") : t.point().getX() + ", " + t.point().getZ();
+            cycle(x, row, field, to, locked, () -> {
+                flush();
+                TriggerClientEvents.pick(chosen(), TriggerClientEvents.Placing.POINT);
+                onClose();
+            }, t.point().equals(BlockPos.ZERO) ? null : () -> change(t, d -> d.point = BlockPos.ZERO));
+            row = label(row, "to");
+        }
+        if (t.action() != Trigger.Action.VICTORY && t.action() != Trigger.Action.DEFEAT) {
+            cycle(x, row, field, t.repeat() == 0 ? I18n.get(KEY + "once") : I18n.get(KEY + "every", t.repeat()), locked,
+                    () -> change(t, d -> d.repeat = turn(REPEATS, t.repeat(), 1)),
+                    () -> change(t, d -> d.repeat = turn(REPEATS, t.repeat(), -1)));
+            row = label(row, "again");
         }
         text = box(x, row, field, typedText, TriggerServerEvents.MAX_TEXT, s -> typedText = s, locked);
         label(row, "say");
@@ -140,29 +178,10 @@ public class TriggerScreen extends Screen {
         addRenderableWidget(b);
     }
 
-    /** a choice that turns forwards on a left click and back on a right click */
-    private static class Choice extends Button {
-        private final Runnable back;
-
-        Choice(int x, int y, int w, String label, Runnable forward, Runnable back) {
-            super(x, y, w, 15, Component.literal(label), p -> forward.run(), DEFAULT_NARRATION);
-            this.back = back;
-        }
-
-        @Override
-        public boolean mouseClicked(double x, double y, int button) {
-            if (button == 1 && back != null && active && visible && clicked(x, y)) {
-                back.run();
-                return true;
-            }
-            return super.mouseClicked(x, y, button);
-        }
-    }
-
     private void cycle(int x, int y, int w, String label, boolean locked, Runnable forward, Runnable back) {
         if (font.width(label) > w - 8)
             label = font.plainSubstrByWidth(label, w - 14) + "…";
-        Choice c = new Choice(x, y, w, label, forward, back);
+        TurnButton c = new TurnButton(x, y, w, 15, label, forward, back);
         c.active = !locked;
         addRenderableWidget(c);
     }
@@ -190,14 +209,15 @@ public class TriggerScreen extends Screen {
     /** the parts of a trigger, to change one of them */
     private static class Draft {
         Trigger.Condition condition; BlockPos area; int value; Trigger.Action action; BlockPos point;
-        int unit, amount, after; String text, name; boolean enabled;
+        int unit, amount, after, player, repeat; String text, name, product; boolean enabled;
 
         Draft(Trigger t) {
             condition = t.condition(); area = t.area(); value = t.value(); action = t.action(); point = t.point();
             unit = t.unit(); amount = t.amount(); after = t.after(); text = t.text(); name = t.name(); enabled = t.enabled();
+            player = t.player(); repeat = t.repeat(); product = t.product();
         }
 
-        Trigger build() { return new Trigger(condition, area, value, action, point, unit, amount, after, text, name, enabled); }
+        Trigger build() { return new Trigger(condition, area, value, action, point, unit, amount, after, text, name, enabled, player, repeat, product); }
     }
 
     private void change(Trigger from, java.util.function.Consumer<Draft> edit) {
@@ -207,10 +227,35 @@ public class TriggerScreen extends Screen {
         edit.accept(d);
         if ((d.condition == Trigger.Condition.TIMER) != (from.condition() == Trigger.Condition.TIMER))
             d.value = d.condition == Trigger.Condition.TIMER ? 30 : 8;          // seconds and blocks do not convert
-        if (d.action.needsPoint() != from.action().needsPoint())
-            d.amount = d.action.needsPoint() ? 5 : 300;
+        if ((d.action == Trigger.Action.RESOURCES) != (from.action() == Trigger.Action.RESOURCES))
+            d.amount = d.action == Trigger.Action.RESOURCES ? 300 : 5;
+        if (d.player != from.player()) d.product = "";          // the other player has other buildings
         TriggerClientEvents.put(chosen(), d.build());
         rebuildWidgets();
+    }
+
+    /** what that player's finished buildings can train: item name to the name shown */
+    private static java.util.Map<String, String> trainable(int slot) {
+        String owner = PlayerSlots.roleName(true, slot);
+        var units = new java.util.LinkedHashMap<String, String>();
+        for (var b : BuildingClientEvents.getBuildings())
+            if (b instanceof ProductionPlacement place && place.ownerName.equals(owner)
+                    && place.getBuilding() instanceof ProductionBuilding kind)
+                for (ProductionItem item : kind.productions.get())
+                    if (item.dupeRule == ProdDupeRule.ALLOW)          // units, not research or upgrades
+                        units.put(item.getItemName(), shownName(place, item));
+        return units;
+    }
+
+    private static String shownName(ProductionPlacement place, ProductionItem item) {
+        var button = item.getStartButton(place, null);
+        if (button == null || button.tooltipLines == null || button.tooltipLines.isEmpty()) return item.getItemName();
+        StringBuilder out = new StringBuilder();
+        button.tooltipLines.get(0).accept((i, style, code) -> {
+            out.appendCodePoint(code);
+            return true;
+        });
+        return out.toString().isBlank() ? item.getItemName() : out.toString().trim();
     }
 
     /** sends what was typed, if it differs */

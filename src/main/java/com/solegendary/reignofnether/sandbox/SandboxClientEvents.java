@@ -22,7 +22,6 @@ import com.solegendary.reignofnether.registrars.BlockRegistrar;
 import com.solegendary.reignofnether.research.ResearchClient;
 import com.solegendary.reignofnether.research.ResearchServerboundPacket;
 import com.solegendary.reignofnether.scenario.ScenarioClientEvents;
-import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.units.monsters.ZombieVillagerUnit;
 import com.solegendary.reignofnether.unit.units.piglins.GruntUnit;
@@ -48,7 +47,8 @@ public class SandboxClientEvents {
 
     // NONE == neutral
     private static Faction faction = Factions.NONE;
-    public static Relationship relationship = Relationship.OWNED;
+    /** ROCE: whom the next placement is for, see PlayerSlots */
+    public static int slot = PlayerSlots.AUTHOR;
     public static SandboxMenuType sandboxMenuType = SandboxMenuType.UNITS;
     public static CustomBuildingSortOption customBuildingSortOption = CustomBuildingSortOption.NAME;
 
@@ -213,38 +213,43 @@ public class SandboxClientEvents {
         return list;
     }
 
+    /** the owner name for the next placement */
+    public static String placingOwner() {
+        String author = MC.player == null ? "" : MC.player.getName().getString();
+        return isSandboxPlayer() ? PlayerSlots.owner(true, slot, author) : author;
+    }
+
+    public static String slotLabel(int of) {
+        return of < 0 ? I18n.get("sandbox.reignofnether.player.neutral")
+                : of == PlayerSlots.AUTHOR ? I18n.get("sandbox.reignofnether.player.you")
+                : PlayerSlots.roleName(true, of);
+    }
+
+    private static final String[] SLOT_WOOL = { "yellow", "lime", "red", "blue", "purple", "orange", "cyan", "pink", "white" };
+
+    public static ResourceLocation slotIcon(int of) {
+        return ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/" + SLOT_WOOL[of + 1] + "_wool.png");
+    }
+
+    /** neutral, then Player 1 to 8, round and round */
+    public static int nextSlot(int from, int by) {
+        return Math.floorMod(from + 1 + by, PlayerSlots.COUNT + 1) - 1;
+    }
+
     public static Button getToggleRelationshipButton() {
         return new Button(
                 "Toggle Relationship",
                 Button.itemIconSize,
-                switch (relationship) {
-                    case OWNED -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/lime_wool.png");
-                    case FRIENDLY -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/blue_wool.png");
-                    case NEUTRAL -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/yellow_wool.png");
-                    case HOSTILE -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/red_wool.png");
-                },
+                slotIcon(slot),
                 (Keybinding) null,
                 () -> false,
                 () -> false,
                 () -> true,
-                () -> {
-                    switch (relationship) {
-                        default -> relationship = Relationship.NEUTRAL;
-                        case NEUTRAL -> relationship = Relationship.HOSTILE;
-                        case HOSTILE -> relationship = Relationship.OWNED;
-                    }
-                },
-                () -> {
-                    switch (relationship) {
-                        default -> relationship = Relationship.HOSTILE;
-                        case NEUTRAL -> relationship = Relationship.OWNED;
-                        case HOSTILE -> relationship = Relationship.NEUTRAL;
-                    }
-                },
+                () -> slot = nextSlot(slot, 1),
+                () -> slot = nextSlot(slot, -1),
                 List.of(
-                        fcs(I18n.get("hud.relationship.reignofnether.owned"), relationship == Relationship.OWNED),
-                        fcs(I18n.get("hud.relationship.reignofnether.neutral"), relationship == Relationship.NEUTRAL),
-                        fcs(I18n.get("hud.relationship.reignofnether.enemy"), relationship == Relationship.HOSTILE)
+                        fcs(I18n.get("sandbox.reignofnether.player.placing_for", slotLabel(slot)), true),
+                        fcs(I18n.get("sandbox.reignofnether.player.click"))
                 )
         );
     }
@@ -516,11 +521,7 @@ public class SandboxClientEvents {
         SandboxAction sandboxAction = CursorClientEvents.getLeftClickSandboxAction();
         if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1 && sandboxAction != null) {
 
-            String ownerName = switch (relationship) {
-               case NEUTRAL -> "";
-               case HOSTILE -> "Enemy";
-               default -> MC.player.getName().getString();
-            };
+            String ownerName = placingOwner();
 
             switch (sandboxAction) {
                 case SPAWN_UNIT -> SandboxServerboundPacket.spawnUnit(CursorClientEvents.getLeftClickSandboxAction(), ownerName, spawnUnitName, CursorClientEvents.getPreselectedBlockPos());

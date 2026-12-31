@@ -559,11 +559,7 @@ public class BuildingClientEvents {
                     ids[i] = builderIds.get(i);
                 }
                 if (Keybindings.shiftMod.isDown()) {
-                    String ownerName = MC.player.getName().getString();
-                    if (SandboxClientEvents.relationship == Relationship.NEUTRAL)
-                        ownerName = "";
-                    else if (SandboxClientEvents.relationship == Relationship.HOSTILE)
-                        ownerName = "Enemy";
+                    String ownerName = SandboxClientEvents.placingOwner();
 
                     BuildingServerboundPacket.placeAndQueueBuilding(building,
                         BuildingUtils.isBridge(buildingToPlace) && bridgePlaceState == 2 ? originPos.offset(-5, 0, -5) : originPos,
@@ -605,10 +601,7 @@ public class BuildingClientEvents {
                     String ownerName = MC.player.getName().getString();
                     if (SandboxClientEvents.isSandboxPlayer(ownerName) && !hasSelectedWorkers &&
                         !(buildingToPlace instanceof AbstractBridge)) {
-                        if (SandboxClientEvents.relationship == Relationship.NEUTRAL)
-                            ownerName = "";
-                        else if (SandboxClientEvents.relationship == Relationship.HOSTILE)
-                            ownerName = "Enemy";
+                        ownerName = SandboxClientEvents.placingOwner();
                     }
                     var builderArray = new int[builderIds.size()];
                     for (int i = 0; i < builderIds.size(); i++) {

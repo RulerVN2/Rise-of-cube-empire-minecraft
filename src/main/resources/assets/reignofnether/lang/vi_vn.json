@@ -1548,5 +1548,20 @@
   "sandbox.reignofnether.picker.recent": "Vừa dùng",
   "sandbox.reignofnether.picker.how": "Trỏ vào công trình để xem tên và kích thước",
   "sandbox.reignofnether.picker.how_place": "Bấm để cầm. Lăn chuột xoay, Shift đặt nhiều, chọn rồi Delete để xoá",
-  "sandbox.reignofnether.picker.how_own": "Bấm để cầm, chuột phải để chỉnh công trình này"
+  "sandbox.reignofnether.picker.how_own": "Bấm để cầm, chuột phải để chỉnh công trình này",
+  "sandbox.reignofnether.player.neutral": "Trung lập",
+  "sandbox.reignofnether.player.you": "Player 1 (bạn)",
+  "sandbox.reignofnether.player.placing_for": "Đang đặt cho: %s",
+  "sandbox.reignofnether.player.belongs_to": "Thuộc về: %s",
+  "sandbox.reignofnether.player.click": "Bấm trái hoặc phải để đổi",
+  "sandbox.reignofnether.trigger.action.train": "Huấn luyện quân",
+  "sandbox.reignofnether.trigger.field.who": "Người chơi",
+  "sandbox.reignofnether.trigger.field.to": "Kéo đến",
+  "sandbox.reignofnether.trigger.field.again": "Lặp lại",
+  "sandbox.reignofnether.trigger.once": "Một lần",
+  "sandbox.reignofnether.trigger.every": "Mỗi %s giây",
+  "sandbox.reignofnether.trigger.stay": "Ở nhà (bấm để chọn)",
+  "sandbox.reignofnether.trigger.choose_unit": "Chọn loại quân",
+  "sandbox.reignofnether.trigger.nothing_to_train": "Không có nhà huấn luyện",
+  "sandbox.reignofnether.trigger.say.no_building": "%s không còn công trình nào huấn luyện được %s"
 }

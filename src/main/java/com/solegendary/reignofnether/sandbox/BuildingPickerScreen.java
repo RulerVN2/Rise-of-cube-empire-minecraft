@@ -6,7 +6,6 @@ import com.solegendary.reignofnether.building.BuildingUtils;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.faction.Faction;
-import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -108,9 +107,8 @@ public class BuildingPickerScreen extends Screen {
         });
         addRenderableWidget(box);
 
-        owner(left + 200, Relationship.OWNED, "mine");
-        owner(left + 256, Relationship.NEUTRAL, "neutral");
-        owner(left + 312, Relationship.HOSTILE, "enemy");
+        addRenderableWidget(new TurnButton(left + 222, top + 4, 140, 16, SandboxClientEvents.slotLabel(SandboxClientEvents.slot),
+                () -> turnOwner(1), () -> turnOwner(-1)));
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose()).bounds(left + WIDTH - 20, top + 4, 16, 16).build());
 
         tabButtons.clear();
@@ -143,13 +141,9 @@ public class BuildingPickerScreen extends Screen {
             tabButtons.get(i).active = i != tab || !search.isEmpty();
     }
 
-    private void owner(int x, Relationship who, String key) {
-        Button b = Button.builder(Component.literal(I18n.get(KEY + "owner." + key)), p -> {
-            SandboxClientEvents.relationship = who;
-            rebuildWidgets();
-        }).bounds(x, top + 4, 54, 16).build();
-        b.active = SandboxClientEvents.relationship != who;
-        addRenderableWidget(b);
+    private void turnOwner(int by) {
+        SandboxClientEvents.slot = SandboxClientEvents.nextSlot(SandboxClientEvents.slot, by);
+        rebuildWidgets();
     }
 
     private void filter() {
@@ -236,7 +230,7 @@ public class BuildingPickerScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         g.fill(left, top, left + WIDTH, top + HEIGHT, 0xF0101010);
-        g.drawString(font, I18n.get(KEY + "owner"), left + 196 - font.width(I18n.get(KEY + "owner")), top + 8, 0xC0C0C0);
+        g.drawString(font, I18n.get(KEY + "owner"), left + 218 - font.width(I18n.get(KEY + "owner")), top + 8, 0xC0C0C0);
         Entry over = cellAt(mouseX, mouseY);
         for (int row = 0; row < ROWS; row++)
             for (int column = 0; column < COLUMNS; column++) {

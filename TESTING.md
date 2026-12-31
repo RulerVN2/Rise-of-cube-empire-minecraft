@@ -5735,3 +5735,10 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - With no faction chosen the row shows the four neutral buildings (before: nothing).
 - Checked in a real client by mouse, English and Vietnamese: tabs, search, placing a Healing Fountain for the enemy, a custom building made by a temporary command, placing several with Shift, "Recent", selecting one and pressing Delete.
 - Not checked: other GUI scales or small windows, scrolling (no list is longer than one page), right click settings from the panel, "Get the structure block" button, two players. A deleted building still leaves its dirt footprint (as before).
+
+## ron-core: player numbers and training orders for campaigns (experimental, working branch only)
+- Sandbox: what is placed belongs to Neutral or Player 1 to 8 (Player 1 is the author), in place of me / neutral / enemy. The numbers are the existing scenario roles, and the role is now set on what is placed, so it is ready for a scenario match. Players 2 to 8 behave like the old "Enemy"; old "Enemy" pieces still do too.
+- Triggers: new action "Train units": a player's own finished buildings train a chosen unit (no price, no housing), then the units march to an optional point. Destroying the buildings stops the supply. Attack waves now pick a player, and any action but victory and defeat can repeat every 15 to 300 s. Teams set on the scenario roles hold during a test.
+- Limits: 20 orders queued per building, an attack wave waits while 200 trigger units are alive.
+- GameTest campaignTriggersTrainTheOtherPlayersUnits (batch roce_orders). Real client by mouse, Vietnamese: barracks placed for Player 2, training trigger made in the editor, test run, swordsmen trained and marched to the point, Stop removed them; owner button moved the barracks to Player 3.
+- Not checked: publishing such a map and playing it as a scenario match, teams other than the default, renamed roles (pieces keep the old owner name), two human players, long runs with many repeats.

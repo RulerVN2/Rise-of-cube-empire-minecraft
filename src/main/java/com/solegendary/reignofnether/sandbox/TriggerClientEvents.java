@@ -143,7 +143,8 @@ public class TriggerClientEvents {
             Trigger t = triggers.get(selected);
             BlockPos at = CursorClientEvents.getPreselectedBlockPos();
             put(selected, new Trigger(t.condition(), placing == Placing.AREA ? at : t.area(), t.value(), t.action(),
-                    placing == Placing.POINT ? at : t.point(), t.unit(), t.amount(), t.after(), t.text(), t.name(), t.enabled()));
+                    placing == Placing.POINT ? at : t.point(), t.unit(), t.amount(), t.after(), t.text(), t.name(), t.enabled(),
+                    t.player(), t.repeat(), t.product()));
         }
         placing = Placing.NONE;          // picked, or cancelled with the right button: back to the editor
         MC.setScreen(new TriggerScreen());

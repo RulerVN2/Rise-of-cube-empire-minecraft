@@ -4,6 +4,10 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
+import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
+import com.solegendary.reignofnether.building.production.ProductionBuilding;
+import com.solegendary.reignofnether.building.production.ProductionItem;
+import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
 import com.solegendary.reignofnether.registrars.PacketHandler;
@@ -40,12 +44,11 @@ import java.util.*;
 
 /**
  * ROCE: keeps the campaign triggers of a world and runs them as a test from the sandbox. The player who starts the test
- * is "our side", the sandbox's hostile units (owner "Enemy") are the enemy.
+ * is "our side", everyone not allied with them is the enemy (see PlayerSlots).
  */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
 public class TriggerServerEvents {
     public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120;
-    public static final String ENEMY = "Enemy";
 
     private static class Store extends SavedData {
         final List<Trigger> triggers = new ArrayList<>();
@@ -75,6 +78,9 @@ public class TriggerServerEvents {
     private static ServerLevel world = null;
     private static int ticks = 0;
     private static final Map<Integer, Integer> fired = new HashMap<>();   // index -> tick it fired at
+    private static final java.util.Map<Integer, Integer> lastRun = new java.util.HashMap<>();
+    private static final List<String[]> allied = new ArrayList<>();
+    private static final int MAX_QUEUE = 20, MAX_BROUGHT = 200;
     private static final Set<Integer> seenEnemy = new HashSet<>();        // CLEARED areas that have held an enemy
     private static boolean hadUnits = false;
     private static boolean finished = false;                 // won or lost: waiting to be stopped
@@ -134,7 +140,8 @@ public class TriggerServerEvents {
             }
         return new Trigger(t.condition(), t.area(), Math.max(1, Math.min(t.value(), 3600)), t.action(), t.point(), t.unit(),
                 Math.max(1, Math.min(t.amount(), t.action().needsPoint() ? MAX_UNITS : 100_000)), after, clip(t.text()),
-                clip(t.name()), t.enabled());
+                clip(t.name()), t.enabled(), Math.max(1, Math.min(t.player(), PlayerSlots.COUNT - 1)),
+                Math.max(0, Math.min(t.repeat(), 3600)), clip(t.product()));
     }
 
     public static void clear(ServerLevel level) {
@@ -167,12 +174,14 @@ public class TriggerServerEvents {
         side = player;
         world = level;
         before = CampaignSnapshot.take(level, player);
+        allyTeams(player);
         wasFrozen = CampaignFreeze.frozen();
         if (wasFrozen) CampaignFreeze.set(level.getServer(), false, null);
     }
 
     /** ends the test: every unit and the player's resources go back to how they were, and time stops again */
     public static void stop() {
+        for (String[] pair : allied) AlliancesServerEvents.removeAlliance(pair[0], pair[1]);
         if (before != null) {
             before.restore(world);
             if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
@@ -183,6 +192,8 @@ public class TriggerServerEvents {
     private static void forget() {
         brought.clear();
         fired.clear();
+        lastRun.clear();
+        allied.clear();
         seenEnemy.clear();
         hadUnits = false;
         finished = false;
@@ -203,10 +214,19 @@ public class TriggerServerEvents {
         List<Trigger> list = triggers(world);
         for (int i = 0; i < list.size() && !finished; i++) {
             Trigger t = list.get(i);
-            if (!t.enabled() || fired.containsKey(i) || (t.after() >= 0 && !fired.containsKey(t.after()))) continue;
+            if (!t.enabled()) continue;
+            if (fired.containsKey(i)) {                 // done once already: again, if it repeats
+                if (t.repeat() > 0 && ticks - lastRun.get(i) >= t.repeat() * 20) {
+                    lastRun.put(i, ticks);
+                    run(t, false);
+                }
+                continue;
+            }
+            if (t.after() >= 0 && !fired.containsKey(t.after())) continue;
             if (holds(i, t)) {
                 fired.put(i, ticks);
-                run(t);
+                lastRun.put(i, ticks);
+                run(t, true);
                 if (world != null) world.getServer().getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
             }
         }
@@ -254,19 +274,64 @@ public class TriggerServerEvents {
         return dx * dx + dz * dz <= (long) radius * radius;
     }
 
-    private static void run(Trigger t) {
+    /** the teams set for the scenario roles hold in a test too */
+    private static void allyTeams(String author) {
+        for (int i = 0; i < PlayerSlots.COUNT; i++)
+            for (int j = i + 1; j < PlayerSlots.COUNT; j++) {
+                var a = ScenarioUtils.getScenarioRole(false, i);
+                var b = ScenarioUtils.getScenarioRole(false, j);
+                if (a == null || b == null || a.teamNumber != b.teamNumber) continue;
+                String first = PlayerSlots.owner(false, i, author), second = PlayerSlots.owner(false, j, author);
+                if (AlliancesServerEvents.isAllied(first, second)) continue;
+                AlliancesServerEvents.addAlliance(first, second);
+                allied.add(new String[] { first, second });
+            }
+    }
+
+    /** queues a player's own buildings; destroy them and the order cannot be filled */
+    private static void train(Trigger t) {
+        String owner = PlayerSlots.roleName(false, t.player());
+        List<ProductionPlacement> places = new ArrayList<>();
+        ProductionItem item = null;
+        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
+            if (b instanceof ProductionPlacement place && place.isBuilt && place.ownerName.equals(owner)
+                    && place.getBuilding() instanceof ProductionBuilding kind)
+                for (ProductionItem made : kind.productions.get())
+                    if (made.getItemName().equals(t.product())) {
+                        item = made;
+                        places.add(place);
+                        break;
+                    }
+        if (places.isEmpty()) {
+            for (ServerPlayer p : world.getServer().getPlayerList().getPlayers())
+                p.sendSystemMessage(Component.translatable("sandbox.reignofnether.trigger.say.no_building", owner, t.product()));
+            return;
+        }
+        BlockPos march = t.point().equals(BlockPos.ZERO) ? null : t.point();
+        for (int i = 0; i < t.amount(); i++) {
+            ProductionPlacement place = places.get(i % places.size());
+            if (place.productionQueue.size() < MAX_QUEUE) place.queueScripted(item, march);
+        }
+    }
+
+    private static void run(Trigger t, boolean first) {
         switch (t.action()) {
             case MESSAGE -> announce(t, "sandbox.reignofnether.trigger.say.message");
+            case TRAIN -> {
+                if (first && !t.text().isEmpty()) announce(t, "");
+                train(t);
+            }
             case ATTACK_WAVE -> {
-                announce(t, "sandbox.reignofnether.trigger.say.attack");
-                bring(t, ENEMY, t.condition().needsArea() ? t.area() : nearestOfOurs(t.point()));
+                if (first) announce(t, "sandbox.reignofnether.trigger.say.attack");
+                if (brought.stream().filter(Entity::isAlive).count() < MAX_BROUGHT)
+                    bring(t, PlayerSlots.roleName(false, t.player()), t.condition().needsArea() ? t.area() : nearestOfOurs(t.point()));
             }
             case REINFORCE -> {
-                announce(t, "sandbox.reignofnether.trigger.say.reinforce");
+                if (first) announce(t, "sandbox.reignofnether.trigger.say.reinforce");
                 bring(t, side, null);
             }
             case RESOURCES -> {
-                announce(t, "sandbox.reignofnether.trigger.say.resources");
+                if (first) announce(t, "sandbox.reignofnether.trigger.say.resources");
                 ResourcesServerEvents.addSubtractResources(new Resources(side, t.amount(), t.amount(), t.amount()));
             }
             case VICTORY, DEFEAT -> {

@@ -11,7 +11,6 @@ import com.solegendary.reignofnether.scenario.ScenarioClientEvents;
 import com.solegendary.reignofnether.scenario.ScenarioRole;
 import com.solegendary.reignofnether.scenario.ScenarioServerboundPacket;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
-import com.solegendary.reignofnether.unit.Relationship;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import com.solegendary.reignofnether.util.ArrayUtil;
@@ -115,86 +114,46 @@ public class SandboxActionButtons {
         );
     }
 
+    /** ROCE: hands what is selected to the next player, or back */
     public static Button getSetRelationshipButton() {
-        Relationship relationship = Relationship.OWNED;
-        if (HudClientEvents.hudSelectedEntity != null)
-            relationship = UnitClientEvents.getPlayerToEntityRelationship(HudClientEvents.hudSelectedEntity);
+        String held = "";
+        if (HudClientEvents.hudSelectedEntity instanceof Unit unit)
+            held = unit.getOwnerName();
         else if (HudClientEvents.hudSelectedPlacement != null)
-            relationship = BuildingClientEvents.getPlayerToBuildingRelationship(HudClientEvents.hudSelectedPlacement);
-        final Relationship finalRelationship = relationship;
+            held = HudClientEvents.hudSelectedPlacement.ownerName;
+        int now = MC.player != null && held.equals(MC.player.getName().getString()) ? PlayerSlots.AUTHOR
+                : held.equals("Enemy") ? 1 : PlayerSlots.npcSlot(true, held);
 
         return new Button(
                 "Toggle Relationship",
                 Button.itemIconSize,
-                switch (finalRelationship) {
-                    case OWNED -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/lime_wool.png");
-                    case FRIENDLY -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/blue_wool.png");
-                    case NEUTRAL ->
-                            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/yellow_wool.png");
-                    case HOSTILE -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/red_wool.png");
-                },
+                SandboxClientEvents.slotIcon(now),
                 (Keybinding) null,
                 () -> false,
                 () -> false,
                 () -> true,
-                () -> {
-                    if (MC.player != null) {
-                        for (LivingEntity entity : UnitClientEvents.getSelectedUnits()) {
-                            if (entity instanceof Unit unit) {
-                                switch (finalRelationship) {
-                                    case NEUTRAL -> unit.setOwnerName("Enemy");
-                                    case HOSTILE -> unit.setOwnerName(MC.player.getName().getString());
-                                    default -> unit.setOwnerName("");
-                                }
-                            }
-                        }
-                        if (HudClientEvents.hudSelectedEntity instanceof Unit unit) {
-                            SandboxServerboundPacket.setUnitOwner(ArrayUtil.livingEntityListToIdArray(UnitClientEvents.getSelectedUnits()), unit.getOwnerName());
-                            updateButtons();
-                        }
-                        for (BuildingPlacement bpl : BuildingClientEvents.getSelectedBuildings()) {
-                            switch (finalRelationship) {
-                                case NEUTRAL -> bpl.ownerName = "Enemy";
-                                case HOSTILE -> bpl.ownerName = MC.player.getName().getString();
-                                default -> bpl.ownerName = "";
-                            }
-                            SandboxServerboundPacket.setBuildingOwner(bpl.originPos, bpl.ownerName);
-                            updateButtons();
-                        }
-                    }
-                },
-                () -> {
-                    if (MC.player != null) {
-                        for (LivingEntity entity : UnitClientEvents.getSelectedUnits()) {
-                            if (entity instanceof Unit unit) {
-                                switch (finalRelationship) {
-                                    case NEUTRAL -> unit.setOwnerName(MC.player.getName().getString());
-                                    case HOSTILE -> unit.setOwnerName("");
-                                    default -> unit.setOwnerName("Enemy");
-                                }
-                            }
-                        }
-                        if (HudClientEvents.hudSelectedEntity instanceof Unit unit) {
-                            SandboxServerboundPacket.setUnitOwner(ArrayUtil.livingEntityListToIdArray(UnitClientEvents.getSelectedUnits()), unit.getOwnerName());
-                            updateButtons();
-                        }
-                        for (BuildingPlacement bpl : BuildingClientEvents.getSelectedBuildings()) {
-                            switch (finalRelationship) {
-                                case NEUTRAL -> bpl.ownerName = MC.player.getName().getString();
-                                case HOSTILE -> bpl.ownerName = "";
-                                default -> bpl.ownerName = "Enemy";
-                            }
-                            SandboxServerboundPacket.setBuildingOwner(bpl.originPos, bpl.ownerName);
-                            updateButtons();
-                        }
-                    }
-                },
+                () -> giveSelectionTo(SandboxClientEvents.nextSlot(now, 1)),
+                () -> giveSelectionTo(SandboxClientEvents.nextSlot(now, -1)),
                 List.of(
-                        fcs(I18n.get("hud.relationship.reignofnether.owned"), relationship == Relationship.OWNED),
-                        fcs(I18n.get("hud.relationship.reignofnether.neutral"), relationship == Relationship.NEUTRAL),
-                        fcs(I18n.get("hud.relationship.reignofnether.enemy"), relationship == Relationship.HOSTILE)
+                        fcs(I18n.get("sandbox.reignofnether.player.belongs_to", SandboxClientEvents.slotLabel(now)), true),
+                        fcs(I18n.get("sandbox.reignofnether.player.click"))
                 )
         );
+    }
+
+    private static void giveSelectionTo(int slot) {
+        if (MC.player == null) return;
+        String owner = PlayerSlots.owner(true, slot, MC.player.getName().getString());
+        for (LivingEntity entity : UnitClientEvents.getSelectedUnits())
+            if (entity instanceof Unit unit)
+                unit.setOwnerName(owner);
+        if (HudClientEvents.hudSelectedEntity instanceof Unit)
+            SandboxServerboundPacket.setUnitOwner(ArrayUtil.livingEntityListToIdArray(UnitClientEvents.getSelectedUnits()), owner);
+        for (BuildingPlacement bpl : BuildingClientEvents.getSelectedBuildings()) {
+            bpl.ownerName = owner;
+            SandboxServerboundPacket.setBuildingOwner(bpl.originPos, owner);
+        }
+        updateButtons();
     }
 
     public static Button getCycleScenarioRoleButton() {

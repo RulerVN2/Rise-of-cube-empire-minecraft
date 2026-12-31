@@ -389,7 +389,7 @@ public class BuildingPlacement {
 
     public boolean canAfford(String ownerName) {
         if (SandboxServer.isAnyoneASandboxPlayer() &&
-            (ownerName.isEmpty() || ownerName.equals("Enemy")))
+            (ownerName.isEmpty() || com.solegendary.reignofnether.sandbox.PlayerSlots.isNpc(level.isClientSide(), ownerName)))
             return true;
 
         if (SurvivalServerEvents.isEnabled() &&

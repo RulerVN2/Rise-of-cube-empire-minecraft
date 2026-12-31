@@ -3178,5 +3178,20 @@
   "sandbox.reignofnether.picker.recent": "Recent",
   "sandbox.reignofnether.picker.how": "Point at a building to see its name and size",
   "sandbox.reignofnether.picker.how_place": "Click to take it. Scroll turns it, hold Shift to place several, Delete removes the selected one",
-  "sandbox.reignofnether.picker.how_own": "Click to take it, right click for its settings"
+  "sandbox.reignofnether.picker.how_own": "Click to take it, right click for its settings",
+  "sandbox.reignofnether.player.neutral": "Neutral",
+  "sandbox.reignofnether.player.you": "Player 1 (you)",
+  "sandbox.reignofnether.player.placing_for": "Placing for: %s",
+  "sandbox.reignofnether.player.belongs_to": "Belongs to: %s",
+  "sandbox.reignofnether.player.click": "Left or right click to change",
+  "sandbox.reignofnether.trigger.action.train": "Train units",
+  "sandbox.reignofnether.trigger.field.who": "Player",
+  "sandbox.reignofnether.trigger.field.to": "March to",
+  "sandbox.reignofnether.trigger.field.again": "Repeat",
+  "sandbox.reignofnether.trigger.once": "Once",
+  "sandbox.reignofnether.trigger.every": "Every %s s",
+  "sandbox.reignofnether.trigger.stay": "Stay at home (click to pick)",
+  "sandbox.reignofnether.trigger.choose_unit": "Choose a unit",
+  "sandbox.reignofnether.trigger.nothing_to_train": "No training building",
+  "sandbox.reignofnether.trigger.say.no_building": "%s has no building that can train %s"
 }

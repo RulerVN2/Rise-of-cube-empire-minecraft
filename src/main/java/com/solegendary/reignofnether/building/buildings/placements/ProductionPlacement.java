@@ -180,7 +180,15 @@ public class ProductionPlacement extends BuildingPlacement {
         if (entity instanceof Unit unit) {
             unit.setOwnerName(ownerName);
             unit.setupEquipmentAndUpgradesServer();
-            setDelayedRally(unit);
+            if (producing != null && producing.scripted) {                    // ROCE
+                unit.setScenarioRoleIndex(scenarioRoleIndex);
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought().add(entity);
+                if (producing.march != null && unit instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit attacker)
+                    attacker.setAttackMoveTarget(producing.march);
+                else
+                    setDelayedRally(unit);
+            } else
+                setDelayedRally(unit);
         }
         return entity;
     }
@@ -241,6 +249,17 @@ public class ProductionPlacement extends BuildingPlacement {
                 });
             }
         }
+    }
+
+    private ActiveProduction producing;         // ROCE: the item being finished this tick
+
+    /** ROCE: a campaign trigger's order: no price, no housing, and the unit may be sent somewhere */
+    public void queueScripted(ProductionItem item, @javax.annotation.Nullable BlockPos march) {
+        ActiveProduction order = new ActiveProduction(item, false, ownerName);
+        order.paid = com.solegendary.reignofnether.resources.ResourceCost.Unit(0, 0, 0, 0, 0);
+        order.scripted = true;
+        order.march = march;
+        productionQueue.add(order);
     }
 
     // return true if successful
@@ -396,7 +415,10 @@ public class ProductionPlacement extends BuildingPlacement {
 
         if (!productionQueue.isEmpty()) {
             ActiveProduction nextItem = productionQueue.get(0);
-            if (nextItem.item.tick(this, nextItem)) {
+            producing = nextItem;
+            boolean done = nextItem.item.tick(this, nextItem);
+            producing = null;
+            if (done) {
                 if (!tickLevel.isClientSide()) {
                     productionQueue.remove(0);
                     BuildingProductionClientboundPacket.completeProduction(this.ownerName, this.originPos, nextItem.item.getItemName());

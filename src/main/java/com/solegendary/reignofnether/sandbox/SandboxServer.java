@@ -84,9 +84,10 @@ public class SandboxServer {
 
         if (entityType != null && !com.solegendary.reignofnether.roce.RoceHeroes.isHeroUnitType(entityType)) {   // ROCE: Heroes are switched off
             Entity entity = UnitServerEvents.spawnMob(entityType, serverLevel, blockPos, playerName);
-            if (entity instanceof Unit unit && (playerName.isEmpty() || playerName.equals("Enemy"))) {
+            if (entity instanceof Unit unit && (playerName.isEmpty() || PlayerSlots.isNpc(false, playerName))) {
                 unit.setAnchor(blockPos);
             }
+            if (entity instanceof Unit unit) unit.setScenarioRoleIndex(PlayerSlots.roleFor(playerName));
         }
     }
 
@@ -130,7 +131,9 @@ public class SandboxServer {
             for (int entityId : entityIds) {
                 if (entity.getId() == entityId && entity instanceof Unit unit) {
                     unit.setOwnerName(ownerName);
+                    unit.setScenarioRoleIndex(PlayerSlots.roleFor(ownerName));
                     UnitSyncClientboundPacket.sendSyncOwnerNamePacket(unit);
+                    UnitSyncClientboundPacket.sendSyncScenarioRoleIndexPacket(unit);
                 }
             }
         }
@@ -140,6 +143,7 @@ public class SandboxServer {
         for (BuildingPlacement bpl : BuildingServerEvents.getBuildings()) {
             if (bpl.originPos.equals(pos)) {
                 bpl.ownerName = ownerName;
+                bpl.scenarioRoleIndex = PlayerSlots.roleFor(ownerName);
                 BuildingClientboundPacket.syncBuilding(pos, bpl.getBlocksPlaced(), bpl.partialBlocksDestroyed, ownerName, bpl.scenarioRoleIndex);
             }
         }

@@ -5806,6 +5806,70 @@ public class RoceGameTests {
         clearLeftovers(level);
     }
 
+    @GameTest(template = "empty", batch = "roce_orders", timeoutTicks = 1600)
+    public static void campaignTriggersTrainTheOtherPlayersUnits(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        String enemy = com.solegendary.reignofnether.sandbox.PlayerSlots.roleName(false, 1);
+        BlockPos origin = c.offset(-10, 1, -10), to = c.offset(8, 1, 8);
+        var barracks = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.BARRACKS,
+                origin, net.minecraft.world.level.block.Rotation.NONE, enemy, new int[0], false, false, true, true);
+        h.assertTrue(barracks instanceof com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement, "no barracks");
+        var place = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) barracks;
+        place.selfBuilding = true;
+        var item = ((com.solegendary.reignofnether.building.production.ProductionBuilding) place.getBuilding()).productions.get().stream()
+                .filter(i -> i.dupeRule == com.solegendary.reignofnether.building.production.ProdDupeRule.ALLOW).findFirst().orElseThrow();
+        var hero = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c, "orders_a");
+        hero.setInvulnerable(true);
+        int[] t = {0}, started = {-1};
+        h.onEachTick(() -> {
+            t[0]++;
+            var brought = com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought();
+            if (started[0] < 0) {
+                if (!place.isBuilt) return;
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, new com.solegendary.reignofnether.sandbox.Trigger(
+                        com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, BlockPos.ZERO, 1,
+                        com.solegendary.reignofnether.sandbox.Trigger.Action.TRAIN, to, 0, 2, -1, "", "", true, 1, 10, item.getItemName()));
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "orders_a");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.running(), "did not start");
+                started[0] = t[0];
+                return;
+            }
+            int since = t[0] - started[0];
+            if (since == 40) {
+                h.assertTrue(place.productionQueue.size() == 2, "queued " + place.productionQueue.size() + " of " + item.getItemName());
+                h.assertTrue(brought.isEmpty(), "units before the training time");
+                place.productionQueue.forEach(order -> order.ticksLeft = 1);       // no need to sit through the training
+            }
+            if (since == 80) {
+                h.assertTrue(brought.size() == 2 && place.productionQueue.isEmpty(), "trained " + brought.size() + " queue " + place.productionQueue.size());
+                h.assertTrue(brought.stream().allMatch(e -> e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u && u.getOwnerName().equals(enemy)),
+                        "wrong owner");
+            }
+            if (since == 260) {
+                h.assertTrue(place.productionQueue.size() == 2, "did not repeat: " + place.productionQueue.size());
+                com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(place);     // the barracks falls
+            }
+            if (since == 480) {
+                h.assertTrue(brought.size() == 2, "units from a fallen barracks: " + brought.size());
+                var trained = java.util.List.copyOf(brought);
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                h.assertTrue(trained.stream().noneMatch(net.minecraft.world.entity.Entity::isAlive), "stop left the units");
+                var back = com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().stream()
+                        .filter(b -> b.originPos.equals(origin)).findFirst().orElse(null);
+                h.assertTrue(back instanceof com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement again
+                        && again.ownerName.equals(enemy) && again.productionQueue.isEmpty(), "the barracks did not come back clean");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_orders") public static void clearAfterOrders(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        clearLeftovers(level);
+    }
+
     @GameTest(template = "empty", batch = "roce_freeze", timeoutTicks = 600)
     public static void campaignSetupStopsTimeAndPutsPiecesBack(GameTestHelper h) {
         var level = h.getLevel();

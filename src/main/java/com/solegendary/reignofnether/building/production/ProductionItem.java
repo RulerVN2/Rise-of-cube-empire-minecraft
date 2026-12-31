@@ -180,7 +180,7 @@ public abstract class ProductionItem {
 
     // return true if the tick finished
     public boolean tick(ProductionPlacement placement, ActiveProduction active) {
-        if (active.ticksLeft > 0 && isBelowPopulationSupply(placement) && placement.isBuilt) {
+        if (active.ticksLeft > 0 && (active.scripted || isBelowPopulationSupply(placement)) && placement.isBuilt) {
             float speed = com.solegendary.reignofnether.roce.RoceBuildingPerks.tribuneSpeed(placement, this);   // ROCE: Signal Tribune
             if ((placement.getLevel().isClientSide() && ResearchClient.hasCheat("warpten")) ||
                 (!placement.getLevel().isClientSide() && ResearchServerEvents.playerHasCheat(placement.ownerName, "warpten"))) {
@@ -199,7 +199,7 @@ public abstract class ProductionItem {
             if (active.ticksLeft < 0)
                 active.ticksLeft = 0;
         }
-        if (!placement.level.isClientSide() && active.ticksLeft <= 0 && isBelowPopulationSupply(placement) && !active.completed) {
+        if (!placement.level.isClientSide() && active.ticksLeft <= 0 && (active.scripted || isBelowPopulationSupply(placement)) && !active.completed) {
             active.complete(placement);
             return true;
         }

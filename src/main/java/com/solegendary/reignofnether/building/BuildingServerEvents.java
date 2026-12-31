@@ -551,8 +551,11 @@ public class BuildingServerEvents {
                 ResourcesServerEvents.addSubtractResources(new Resources(ownerName, -price.food, -price.wood, -price.ore));
             }
 
-            if (SandboxServer.isAnyoneASandboxPlayer() && (ownerName.isEmpty() || ownerName.equals("Enemy")))
-                newBuilding.selfBuilding = true;
+            if (SandboxServer.isAnyoneASandboxPlayer()) {
+                if (ownerName.isEmpty() || com.solegendary.reignofnether.sandbox.PlayerSlots.isNpc(false, ownerName))
+                    newBuilding.selfBuilding = true;
+                newBuilding.scenarioRoleIndex = com.solegendary.reignofnether.sandbox.PlayerSlots.roleFor(ownerName);
+            }
 
             assignBuilderUnits(builderUnitIds, queue, newBuilding);
 
