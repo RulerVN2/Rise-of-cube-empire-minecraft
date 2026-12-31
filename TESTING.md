@@ -5658,3 +5658,9 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   every 3 seconds); acid stays for ships, and soldiers and buildings get hex bolts even with acid loaded.
 - Tested: all game tests (soldiers, soldiers with acid loaded, buildings, ships) and unit tests. The new shots were not
   looked at in the real client.
+
+## ron-core: ships are less tough (player feedback: sea fights drag)
+
+- Warship health down 30%, transport ship health down 20% (200 to 160). Damage, armour, reload and prices are unchanged.
+- Tested: unit tests and all game tests (the one failure is the local, uncommitted gathering prototype). Sea fights were
+  not timed in the real game, and no match against towers or ranged units was played.
