@@ -220,8 +220,12 @@ public class UnitBowAttackGoal<T extends net.minecraft.world.entity.Mob> extends
 
     private void moveTo(LivingEntity target) {
         Unit unit = (Unit) this.mob;
-        if (unit.getMoveGoal() instanceof FlyingMoveToTargetGoal flyingMoveGoal)
-            flyingMoveGoal.setMoveTarget(target.getOnPos());
+        if (unit.getMoveGoal() instanceof FlyingMoveToTargetGoal flyingMoveGoal) {
+            // a move order to open air is ignored, so a flying target is followed over the ground below it
+            net.minecraft.core.BlockPos under = target.getOnPos();
+            for (int i = 0; i < 30 && this.mob.level().getBlockState(under).isAir(); i++) under = under.below();
+            flyingMoveGoal.setMoveTarget(under);
+        }
         else
             this.mob.getNavigation().moveTo(target, 1.0f);
     }

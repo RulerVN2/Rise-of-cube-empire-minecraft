@@ -24,12 +24,16 @@ import net.minecraft.world.phys.Vec3;
 
 /** ROCE (Ancient, Colossus): Storm Roc, a great bird whose rider throws a heavy mace down. It flies like the Gyrodyne.
  *  Model by the project owner. */
-public class StormRocUnit extends GyrodyneUnit implements AncientAnimated {
+public class StormRocUnit extends GyrodyneUnit implements AncientAnimated, com.solegendary.reignofnether.unit.interfaces.DirectHitShooter {
     final static public float attackDamage = 14f, attacksPerSecond = 0.33f, maxHealth = 90f, armorValue = 0f, movementSpeed = 0.3f, attackRange = 14f, aggroRange = 14f;
     public static final int RELEASE_TICK = 15, CLIP_TICKS = 40;
     private static final EntityDataAccessor<Integer> ACT_AGE = SynchedEntityData.defineId(StormRocUnit.class, EntityDataSerializers.INT);
     private LivingEntity actTarget;
     private Vec3 actPoint;
+    // the mace comes down on the head, where its blast (measured from the feet) is weak: a direct hit deals the attack damage
+    private LivingEntity directHit;
+    @Override public LivingEntity getDirectHit() { return directHit; }
+    @Override public void setDirectHit(LivingEntity victim) { directHit = victim; }
 
     public StormRocUnit(EntityType<? extends Ghast> type, Level level) { super(type, level); }
 
