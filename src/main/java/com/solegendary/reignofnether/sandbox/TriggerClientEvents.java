@@ -10,6 +10,7 @@ import com.solegendary.reignofnether.keybinds.Keybinding;
 import com.solegendary.reignofnether.orthoview.OrthoviewClientEvents;
 import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.util.MyRenderer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -211,7 +212,7 @@ public class TriggerClientEvents {
         // beside the resource icons, under the block info; small, and wrapped to the width that is left
         float scale = 0.75f;
         int left = 96, top = 36;
-        int room = (int) ((evt.getScreen().width - left - 40) / scale);
+        int room = (int) ((evt.getScreen().width - left - 40 - (hudShown() ? HUD_WIDTH : 0)) / scale);
         List<net.minecraft.util.FormattedCharSequence> wrapped = new ArrayList<>();
         for (String s : lines) wrapped.addAll(font.split(net.minecraft.network.chat.Component.literal(s), room));
         int width = 0;
@@ -229,7 +230,7 @@ public class TriggerClientEvents {
     }
 
     private static String describe(int i, Trigger t) {
-        String mark = !t.enabled() ? "§8○ " : t.incomplete() ? "§c! " : running ? (fired(i) ? "§a✔ " : "§e… ") : "";
+        String mark = !t.enabled() ? "§8○ " : t.heading() ? "" : t.incomplete() ? "§c! " : running ? (fired(i) ? "§a✔ " : "§e… ") : "";
         return mark + TriggerScreen.title(i);
     }
 
@@ -288,12 +289,21 @@ public class TriggerClientEvents {
 
     @SubscribeEvent
     public static void onHud(RenderGuiEvent.Post evt) {
-        if (MC.screen == null) drawHud(evt.getGuiGraphics(), MC.getWindow().getGuiScaledWidth());
+        if (MC.screen == null) drawHud(evt.getGuiGraphics(), MC.getWindow().getGuiScaledWidth(), -1, -1);
     }
 
     @SubscribeEvent
     public static void onHudOverMap(ScreenEvent.Render.Post evt) {
-        if (evt.getScreen() instanceof TopdownGui) drawHud(evt.getGuiGraphics(), evt.getScreen().width);
+        if (evt.getScreen() instanceof TopdownGui)
+            drawHud(evt.getGuiGraphics(), evt.getScreen().width, evt.getMouseX(), evt.getMouseY());
+    }
+
+    /** a click on the list opens the objectives panel; it must not reach the map behind it */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onHudPress(ScreenEvent.MouseButtonPressed.Pre evt) {
+        if (!(evt.getScreen() instanceof TopdownGui) || objectives.isEmpty() || !over(evt.getMouseX(), evt.getMouseY())) return;
+        evt.setCanceled(true);
+        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1) MC.setScreen(new ObjectivesScreen());
     }
 
     @SubscribeEvent
@@ -301,26 +311,57 @@ public class TriggerClientEvents {
         hud(List.of(), 0, "");
     }
 
-    /** the countdown and the objectives, down the right edge under the buttons there */
-    private static void drawHud(GuiGraphics graphics, int width) {
-        if (countdown <= 0 && objectives.isEmpty()) return;
-        List<String> lines = new ArrayList<>();
-        if (countdown > 0)
-            lines.add("§e" + (countdownLabel.isEmpty() ? "" : countdownLabel + " ") + "⌛ " + countdown / 60 + ":" + String.format("%02d", countdown % 60));
-        if (!objectives.isEmpty()) lines.add("§6" + I18n.get(KEY + "objectives"));
-        for (var o : objectives)
-            lines.add((o.state().equals("done") ? "§a✔ " : o.state().equals("failed") ? "§c✖ " : "§f• ") + o.text());
+    static List<TriggerHudPacket.Objective> objectives() { return objectives; }
+
+    static String countdownLine() {
+        return countdown <= 0 ? "" : (countdownLabel.isEmpty() ? "" : countdownLabel + " ") + "⌛ " + countdown / 60 + ":"
+                + String.format("%02d", countdown % 60);
+    }
+
+    private static final int HUD_WIDTH = 160;
+    private static int hudLeft, hudTop, hudRight, hudBottom;     // where the list was last drawn
+
+    private static boolean hudShown() { return countdown > 0 || !objectives.isEmpty(); }
+
+    private static boolean over(double x, double y) {
+        return hudShown() && x >= hudLeft && x < hudRight && y >= hudTop && y < hudBottom;
+    }
+
+    /** an objective as one line: a heading, or an empty or ticked box before its words */
+    static net.minecraft.network.chat.MutableComponent line(TriggerHudPacket.Objective o, String words) {
+        if (o.header()) return net.minecraft.network.chat.Component.literal(words).withStyle(ChatFormatting.GOLD);
+        return o.done()
+                ? net.minecraft.network.chat.Component.literal("✔ ").withStyle(ChatFormatting.GREEN)
+                        .append(net.minecraft.network.chat.Component.literal(words).withStyle(ChatFormatting.GRAY, ChatFormatting.STRIKETHROUGH))
+                : net.minecraft.network.chat.Component.literal("☐ " + words).withStyle(ChatFormatting.WHITE);
+    }
+
+    /** the countdown and the objectives, under the buttons of the top right corner and left of those down the edge */
+    private static void drawHud(GuiGraphics graphics, int width, int mouseX, int mouseY) {
+        if (!hudShown()) return;
         Font font = MC.font;
         List<net.minecraft.util.FormattedCharSequence> wrapped = new ArrayList<>();
-        for (String s : lines) wrapped.addAll(font.split(net.minecraft.network.chat.Component.literal(s), 150));
+        int room = HUD_WIDTH - 10;
+        if (countdown > 0)
+            wrapped.addAll(font.split(net.minecraft.network.chat.Component.literal(countdownLine()).withStyle(ChatFormatting.YELLOW), room));
+        if (!objectives.isEmpty()) {
+            wrapped.addAll(font.split(net.minecraft.network.chat.Component.translatable(KEY + "objectives")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.UNDERLINE), room));
+            for (var o : objectives)
+                if (o.onScreen()) wrapped.addAll(font.split(line(o, o.brief()), room));
+        }
         int wide = 0;
         for (var s : wrapped) wide = Math.max(wide, font.width(s));
-        int x = width - wide - 6, y = 64;
+        hudRight = width - 30;
+        hudLeft = hudRight - wide - 6;
+        hudTop = 33;
+        hudBottom = hudTop + wrapped.size() * 10 + 5;
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
-        graphics.fill(x - 3, y - 3, width - 3, y + wrapped.size() * 10 + 1, 0xA0000000);
+        graphics.fill(hudLeft, hudTop, hudRight, hudBottom, !objectives.isEmpty() && over(mouseX, mouseY) ? 0xC0303030 : 0xA0000000);
+        int y = hudTop + 3;
         for (var s : wrapped) {
-            graphics.drawString(font, s, x, y, 0xFFFFFF);
+            graphics.drawString(font, s, hudLeft + 3, y, 0xFFFFFF);
             y += 10;
         }
         graphics.pose().popPose();

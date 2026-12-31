@@ -5759,3 +5759,10 @@ Checked:
 - Real client, about 220 units fighting: the server held 20 TPS (mean tick 13-16 ms) and the frame rate was the same with and without 30 heavy triggers (13-15 FPS with software rendering, so only the comparison means anything). No "Can't keep up", no crash.
 
 Not checked: two human players, playing a map as a scenario match (triggers still run only in the sandbox test), other GUI scales, the research condition with a mouse, a real graphics card.
+
+## ron-core: campaign objectives shown as in Age of Empires II (sandbox test only)
+
+The "Objective" effect is gone. A trigger is now marked as an objective on its new "Objective" page: listed while the trigger is switched on, ticked and struck through when it fires. Headings group objectives. Each has a panel line, a shorter screen line and an "On screen" switch. Clicking the on-screen list opens the objectives panel. A message and a sound come when an objective is completed or newly revealed. A trigger saved with the old effect loads with a plain message in its place.
+
+Checked: GameTest `campaignTriggersShowObjectives`; all GameTests in a clean copy; real client in English with a mouse: the Objective page, editing the screen line, the on-screen list after a completion, opening and closing the panel.
+Not checked: the sounds by ear, two players, other GUI scales, a long list that needs scrolling in the panel.

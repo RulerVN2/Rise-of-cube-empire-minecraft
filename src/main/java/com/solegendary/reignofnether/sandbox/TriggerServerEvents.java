@@ -54,7 +54,7 @@ import java.util.*;
  */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
 public class TriggerServerEvents {
-    public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120, MAX_OBJECTIVES = 6;
+    public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120;
 
     private static class Store extends SavedData {
         final List<Trigger> triggers = new ArrayList<>();
@@ -90,7 +90,6 @@ public class TriggerServerEvents {
     private static final Map<Integer, Boolean> switched = new HashMap<>(); // switched on or off by a trigger
     private static final Set<String> seen = new HashSet<>();               // conditions that need to have been true of something once
     private static final List<Alliance> alliances = new ArrayList<>();     // to undo
-    private static final Map<Integer, TriggerHudPacket.Objective> objectives = new TreeMap<>();
     private static int countdownEnd = 0;
     private static String countdownLabel = "";
     private static boolean finished = false;                 // won or lost: waiting to be stopped
@@ -110,7 +109,19 @@ public class TriggerServerEvents {
     public static boolean finished() { return finished; }
     public static boolean hasFired(int index) { return firstFired.containsKey(index); }
     public static List<Entity> brought() { return brought; }
-    public static List<TriggerHudPacket.Objective> objectives() { return new ArrayList<>(objectives.values()); }
+    /** what the player is shown: every objective trigger that is switched on, ticked once it has fired */
+    public static List<TriggerHudPacket.Objective> objectives() {
+        List<TriggerHudPacket.Objective> out = new ArrayList<>();
+        if (side == null) return out;
+        List<Trigger> list = triggers(world);
+        for (int i = 0; i < list.size(); i++) {
+            Trigger t = list.get(i);
+            if (!t.goal().shown() || !switched.getOrDefault(i, t.enabled())) continue;
+            out.add(new TriggerHudPacket.Objective(t.goal().header(), !t.goal().header() && fired.containsKey(i),
+                    t.goal().onScreen(), t.goal().onHud(), t.goal().onPanel()));
+        }
+        return out;
+    }
     public static int countdownSeconds() { return Math.max(0, (countdownEnd - ticks + 19) / 20); }
 
     public static void add(ServerLevel level, Trigger t) {
@@ -239,7 +250,6 @@ public class TriggerServerEvents {
         seen.clear();
         alliances.clear();
         accounts.clear();
-        objectives.clear();
         countdownEnd = 0;
         countdownLabel = "";
         finished = false;
@@ -278,7 +288,7 @@ public class TriggerServerEvents {
         Field field = new Field();
         for (int i = 0; i < list.size() && side != null && !finished; i++) {
             Trigger t = list.get(i);
-            if (!switched.getOrDefault(i, t.enabled())) continue;
+            if (!switched.getOrDefault(i, t.enabled()) || t.heading()) continue;
             if (fired.containsKey(i)) {                 // done once already: again, if it repeats
                 if (t.repeat() > 0 && ticks - fired.get(i) >= t.repeat() * 20) {
                     fired.put(i, ticks);
@@ -291,6 +301,10 @@ public class TriggerServerEvents {
             if (holds(i, t, field)) {
                 fired.put(i, ticks);
                 firstFired.putIfAbsent(i, ticks);
+                if (t.goal().shown()) {
+                    tell("completed", t);
+                    sendHud();
+                }
                 run(i, t, true);
                 field = new Field();                    // the effects may have changed what there is
                 news = true;
@@ -429,14 +443,6 @@ public class TriggerServerEvents {
     private static void run(TriggerEffect e, boolean first) {
         switch (e.type()) {
             case MESSAGE -> say(e.text().isEmpty() ? Component.translatable(KEY + "say.message") : Component.literal(e.text()));
-            case OBJECTIVE -> {
-                var old = objectives.get(e.amount());
-                String text = !e.text().isEmpty() ? e.text() : old == null ? "" : old.text();
-                if (text.isEmpty()) return;
-                objectives.put(e.amount(), new TriggerHudPacket.Objective(e.amount(), e.detail(), text));
-                say(Component.translatable(KEY + "say.objective_" + (e.detail().equals("done") || e.detail().equals("failed") ? e.detail() : "new"), text));
-                sendHud();
-            }
             case SPAWN -> {
                 lines(e, first);
                 spawn(e);
@@ -508,12 +514,18 @@ public class TriggerServerEvents {
                 lines(e, first);
                 if (e.amount() < 0) return;
                 boolean on = e.type() == TriggerEffect.Type.ENABLE;
+                List<Trigger> list = triggers(world);
+                if (e.amount() >= list.size()) return;
+                Trigger other = list.get(e.amount());
+                boolean was = switched.getOrDefault(e.amount(), other.enabled());
                 switched.put(e.amount(), on);
                 if (on) {                                   // armed afresh: it can fire again, its timer starts now
                     fired.remove(e.amount());
                     armed.put(e.amount(), ticks);
                     seen.removeIf(key -> key.startsWith(e.amount() + ":"));
+                    if (!was && other.goal().shown() && !other.goal().header()) tell("new", other);
                 }
+                if (other.goal().shown()) sendHud();
             }
             case VICTORY, DEFEAT -> {
                 boolean won = e.type() == TriggerEffect.Type.VICTORY;
@@ -534,6 +546,12 @@ public class TriggerServerEvents {
     }
 
     private static final String KEY = "sandbox.reignofnether.trigger.";
+
+    /** an objective has appeared or been met */
+    private static void tell(String what, Trigger t) {
+        say(Component.translatable(KEY + "say.objective_" + what, t.goal().onHud()));
+        SoundClientboundPacket.playSoundForAllPlayers(what.equals("new") ? SoundAction.BELL : SoundAction.LEVEL_UP);
+    }
 
     private static void say(Component line) {
         for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) p.sendSystemMessage(line);

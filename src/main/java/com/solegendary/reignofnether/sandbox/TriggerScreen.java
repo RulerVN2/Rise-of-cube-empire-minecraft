@@ -33,7 +33,7 @@ public class TriggerScreen extends Screen {
     private static final int[] PERCENT = { 10, 25, 50, 75, 90 }, TIMES = { 30, 60, 120, 180, 300, 600 };
     private static final int[] REPEATS = { 0, 15, 30, 60, 90, 120, 300 };
     private static final String[] RESOURCE = { "food", "wood", "ore" }, GIVEN = { "all", "food", "wood", "ore" };
-    private static final String[] ORDERS = { "attack", "move", "hold", "stop" }, STATES = { "new", "done", "failed" };
+    private static final String[] ORDERS = { "attack", "move", "hold", "stop" };
     private static final String[] ALLIANCE = { "ally", "enemy" };
     private static final String[] SOUNDS = { "BELL", "BEACON_ACTIVATE", "BEACON_DEACTIVATE", "LEVEL_UP", "ALLY", "ENEMY",
             "DAWN_ROOSTER", "DUSK_WOLF" };
@@ -42,8 +42,8 @@ public class TriggerScreen extends Screen {
     private static int tab = 0, condition = 0, effect = 0;     // kept while picking on the map
 
     private int left, top, panelWidth, scroll = 0;
-    private String typedName = "", typedText = "";
-    private EditBox name, text;
+    private String typedName = "", typedText = "", typedGoal = "", typedBrief = "";
+    private EditBox name, text, goal, brief;
 
     /** a long list to choose from, shown in place of the fields */
     private List<String[]> options = null;       // value, label
@@ -93,7 +93,7 @@ public class TriggerScreen extends Screen {
         small(x() + field / 2 + 2, top + HEIGHT - 20, field / 2 - 2, I18n.get("gui.done"), true, this::onClose);
 
         Trigger t = current();
-        name = text = null;
+        forgetBoxes();
         if (t == null) {
             options = null;
             return;
@@ -102,6 +102,8 @@ public class TriggerScreen extends Screen {
         condition = Math.max(0, Math.min(condition, t.conditions().size() - 1));
         effect = Math.max(0, Math.min(effect, t.effects().size() - 1));
         typedText = t.effects().isEmpty() ? "" : t.effects().get(effect).text();
+        typedGoal = t.goal().text();
+        typedBrief = t.goal().brief();
 
         if (options != null) {
             EditBox box = box(left + LIST_W + 10, top + 20, panelWidth - LIST_W - 68, search, 40, s -> {
@@ -113,10 +115,11 @@ public class TriggerScreen extends Screen {
             return;
         }
 
-        int tabW = (panelWidth - LIST_W - 14) / 3;
-        for (int i = 0; i < 3; i++) {
+        int tabW = (panelWidth - LIST_W - 14) / 4;
+        for (int i = 0; i < 4; i++) {
             int page = i;
-            String label = I18n.get(KEY + "tab" + i) + (i == 0 ? "" : " (" + (i == 1 ? t.conditions().size() : t.effects().size()) + ")");
+            String label = I18n.get(KEY + "tab" + i) + (i == 1 ? " (" + t.conditions().size() + ")"
+                    : i == 2 ? " (" + t.effects().size() + ")" : i == 3 && t.goal().shown() ? " ✔" : "");
             small(left + LIST_W + 10 + i * tabW, top + 4, tabW, label, tab != i, () -> {
                 flush();
                 tab = page;
@@ -124,7 +127,33 @@ public class TriggerScreen extends Screen {
             });
         }
         if (tab == 0) triggerPage(t);
+        else if (tab == 3) goalPage(t);
         else itemsPage(t);
+    }
+
+    /** the trigger as the player sees it: an objective, a heading over objectives, or nothing */
+    private void goalPage(Trigger t) {
+        Trigger.Goal g = t.goal();
+        int row = top + 24, field = fieldWidth();
+        cycle(x(), row, field, I18n.get(KEY + (g.shown() ? "yes" : "no")),
+                () -> save(current().withGoal(shown(current().goal(), !g.shown(), g.header(), g.onScreen()))), null);
+        row = label(row, "show");
+        if (!g.shown()) return;
+        cycle(x(), row, field, I18n.get(KEY + (g.header() ? "heading" : "objective")),
+                () -> save(current().withGoal(shown(current().goal(), true, !g.header(), g.onScreen()))), null);
+        row = label(row, "kind");
+        goal = box(x(), row, field, typedGoal, TriggerServerEvents.MAX_TEXT, s -> typedGoal = s, locked());
+        row = label(row, "panel");
+        brief = box(x(), row, field, typedBrief, TriggerServerEvents.MAX_TEXT, s -> typedBrief = s, locked());
+        brief.setHint(Component.translatable(KEY + "same"));
+        row = label(row, "brief");
+        cycle(x(), row, field, I18n.get(KEY + (g.onScreen() ? "yes" : "no")),
+                () -> save(current().withGoal(shown(current().goal(), true, g.header(), !g.onScreen()))), null);
+        label(row, "on_screen");
+    }
+
+    private static Trigger.Goal shown(Trigger.Goal g, boolean shown, boolean header, boolean onScreen) {
+        return new Trigger.Goal(shown, g.text(), g.brief(), header, onScreen);
     }
 
     private void triggerPage(Trigger t) {
@@ -138,15 +167,11 @@ public class TriggerScreen extends Screen {
                 () -> save(t.withAfter(nextAfter(t.after(), 1))), () -> save(t.withAfter(nextAfter(t.after(), -1))));
         row = label(row, "wait");
         cycle(x(), row, field, I18n.get(KEY + (t.any() ? "any" : "all")),
-                () -> save(new Trigger(t.name(), t.enabled(), t.after(), t.repeat(), !t.any(), t.conditions(), t.effects())), null);
+                () -> save(current().withAny(!t.any())), null);
         row = label(row, "need");
         cycle(x(), row, field, t.repeat() == 0 ? I18n.get(KEY + "once") : I18n.get(KEY + "every", t.repeat()),
-                () -> save(repeated(t, turn(REPEATS, t.repeat(), 1))), () -> save(repeated(t, turn(REPEATS, t.repeat(), -1))));
+                () -> save(current().withRepeat(turn(REPEATS, t.repeat(), 1))), () -> save(current().withRepeat(turn(REPEATS, t.repeat(), -1))));
         label(row, "again");
-    }
-
-    private static Trigger repeated(Trigger t, int seconds) {
-        return new Trigger(t.name(), t.enabled(), t.after(), seconds, t.any(), t.conditions(), t.effects());
     }
 
     /** the numbered chips of the conditions or effects, then the fields of the chosen one */
@@ -164,7 +189,7 @@ public class TriggerScreen extends Screen {
             });
         }
         small(cx + size * 21, top + 23, 21, "+", !locked() && size < Trigger.MAX_ITEMS, () -> addItem(when));
-        small(left + panelWidth - 58, top + 23, 54, "− " + I18n.get(KEY + "delete"), !locked() && size > (when ? 0 : 1), () -> removeItem(t, when));
+        small(left + panelWidth - 58, top + 23, 54, "− " + I18n.get(KEY + "delete"), !locked() && size > (when || t.goal().shown() ? 0 : 1), () -> removeItem(when));
         if (size == 0) return;
         if (when) conditionFields(t, t.conditions().get(now));
         else effectFields(t, t.effects().get(now));
@@ -172,7 +197,7 @@ public class TriggerScreen extends Screen {
 
     private void addItem(boolean when) {
         Trigger t = typed(current());       // what was typed goes with the effect that was shown, in the same change:
-        name = text = null;                 // two changes in a row and the first answer would pull the choice back
+        forgetBoxes();                      // two changes in a row and the first answer would pull the choice back
         List<TriggerCondition> conditions = new ArrayList<>(t.conditions());
         List<TriggerEffect> effects = new ArrayList<>(t.effects());
         if (when) {
@@ -182,16 +207,17 @@ public class TriggerScreen extends Screen {
             effects.add(TriggerEffect.of(TriggerEffect.Type.MESSAGE));
             effect = effects.size() - 1;
         }
-        save(new Trigger(t.name(), t.enabled(), t.after(), t.repeat(), t.any(), conditions, effects));
+        save(t.withItems(conditions, effects));
     }
 
-    private void removeItem(Trigger t, boolean when) {
+    private void removeItem(boolean when) {
+        Trigger t = current();
         List<TriggerCondition> conditions = new ArrayList<>(t.conditions());
         List<TriggerEffect> effects = new ArrayList<>(t.effects());
         if (when) conditions.remove(condition);
         else effects.remove(effect);
         text = null;                        // what was typed belongs to the effect that goes
-        save(new Trigger(t.name(), t.enabled(), t.after(), t.repeat(), t.any(), conditions, effects));
+        save(t.withItems(conditions, effects));
     }
 
     // ---- conditions ----
@@ -308,11 +334,6 @@ public class TriggerScreen extends Screen {
                 row = word(row, "what", GIVEN, e.detail(), "resource.", v -> put.accept(e.withDetail(v)));
                 row = number(row, "amount_of", TAKEN, e.amount(), (e.amount() > 0 ? "+" : "") + e.amount(), v -> put.accept(e.withAmount(v)));
             }
-            case OBJECTIVE -> {
-                int[] numbers = IntStream.rangeClosed(1, TriggerServerEvents.MAX_OBJECTIVES).toArray();
-                row = number(row, "number", numbers, e.amount(), "#" + e.amount(), v -> put.accept(e.withAmount(v)));
-                row = word(row, "what", STATES, e.detail(), "objective.", v -> put.accept(e.withDetail(v)));
-            }
             case COUNTDOWN -> row = number(row, "time", TIMES, e.amount(), I18n.get(KEY + "seconds", e.amount()), v -> put.accept(e.withAmount(v)));
             case SOUND -> row = word(row, "sound", SOUNDS, e.detail(), "sound.", v -> put.accept(e.withDetail(v)));
             case CAMERA -> {
@@ -338,7 +359,7 @@ public class TriggerScreen extends Screen {
         }
         if (type != TriggerEffect.Type.SOUND) {
             text = box(x(), row, field, typedText, TriggerServerEvents.MAX_TEXT, s -> typedText = s, locked());
-            label(row, type == TriggerEffect.Type.OBJECTIVE ? "goal" : type == TriggerEffect.Type.COUNTDOWN ? "caption" : "say");
+            label(row, type == TriggerEffect.Type.COUNTDOWN ? "caption" : "say");
         }
     }
 
@@ -543,6 +564,8 @@ public class TriggerScreen extends Screen {
 
     // ---- changes ----
 
+    private void forgetBoxes() { name = text = goal = brief = null; }
+
     /** sends a changed trigger, keeping what is being typed */
     private void save(Trigger next) {
         Trigger typed = typed(next);
@@ -551,8 +574,11 @@ public class TriggerScreen extends Screen {
     }
 
     private Trigger typed(Trigger t) {
-        if (name != null && !t.name().equals(typedName))
-            t = new Trigger(typedName, t.enabled(), t.after(), t.repeat(), t.any(), t.conditions(), t.effects());
+        if (name != null && !t.name().equals(typedName)) t = t.withName(typedName);
+        if (goal != null) {
+            Trigger.Goal g = t.goal();
+            t = t.withGoal(new Trigger.Goal(g.shown(), typedGoal, typedBrief, g.header(), g.onScreen()));
+        }
         if (text != null && effect < t.effects().size() && !t.effects().get(effect).text().equals(typedText))
             t = t.withEffect(effect, t.effects().get(effect).withText(typedText));
         return t;
@@ -569,7 +595,7 @@ public class TriggerScreen extends Screen {
     private void create() {
         flush();
         options = null;
-        name = text = null;
+        forgetBoxes();
         tab = 0;
         condition = effect = 0;
         TriggerClientEvents.append(Trigger.blank());
@@ -584,14 +610,14 @@ public class TriggerScreen extends Screen {
 
     private void delete() {
         options = null;
-        name = text = null;
+        forgetBoxes();
         TriggerClientEvents.delete(chosen());
         rebuildWidgets();
     }
 
     private void move(int by) {
         flush();
-        name = text = null;
+        forgetBoxes();
         TriggerClientEvents.shift(chosen(), by);
         rebuildWidgets();
     }
@@ -599,7 +625,7 @@ public class TriggerScreen extends Screen {
     private void select(int index) {
         flush();
         options = null;
-        name = text = null;
+        forgetBoxes();
         condition = effect = 0;
         TriggerClientEvents.select(index);
         rebuildWidgets();
@@ -625,6 +651,7 @@ public class TriggerScreen extends Screen {
     static String title(int i) {
         Trigger t = list().get(i);
         String said = t.name();
+        if (said.isEmpty() && t.goal().shown() && !t.goal().onHud().isEmpty()) said = "★ " + t.goal().onHud();
         if (said.isEmpty()) {
             said = t.conditions().isEmpty() ? I18n.get(KEY + "at_once") : typeName(t.conditions().get(0).type()) + more(t.conditions().size());
             said += " → " + (t.effects().isEmpty() ? "?" : typeName(t.effects().get(0).type()) + more(t.effects().size()));
@@ -668,7 +695,7 @@ public class TriggerScreen extends Screen {
             if (at >= 0 && at < shown.size()) {
                 Consumer<String> then = chosenOption;
                 options = null;
-                name = text = null;                      // the boxes are not on screen: nothing typed to keep
+                forgetBoxes();                      // the boxes are not on screen: nothing typed to keep
                 then.accept(shown.get(at)[0]);
                 rebuildWidgets();
                 return true;
@@ -703,7 +730,7 @@ public class TriggerScreen extends Screen {
             int i = scroll + row, y = top + 14 + row * LIST_ROW;
             Trigger t = list().get(i);
             if (i == chosen()) g.fill(left + 3, y, left + LIST_W, y + LIST_ROW - 1, 0x80FFFFFF);
-            String mark = !t.enabled() ? "§8○" : t.incomplete() ? "§c!" : running ? (TriggerClientEvents.fired(i) ? "§a✔" : "§e…") : "§a●";
+            String mark = !t.enabled() ? "§8○" : t.heading() ? "§6★" : t.incomplete() ? "§c!" : running ? (TriggerClientEvents.fired(i) ? "§a✔" : "§e…") : "§a●";
             g.drawString(font, mark, left + 7, y + 2, 0xFFFFFF);
             g.drawString(font, font.plainSubstrByWidth(title(i), LIST_W - 22), left + 19, y + 2, t.enabled() ? 0xFFFFFF : 0x808080);
         }

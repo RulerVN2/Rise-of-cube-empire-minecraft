@@ -19,8 +19,29 @@ import java.util.function.UnaryOperator;
  * @param conditions none at all means "at once"
  */
 public record Trigger(String name, boolean enabled, int after, int repeat, boolean any,
-                      List<TriggerCondition> conditions, List<TriggerEffect> effects) {
+                      List<TriggerCondition> conditions, List<TriggerEffect> effects, Goal goal) {
     public static final int MAX_ITEMS = 8;
+
+    /**
+     * Shows the trigger to the player as an objective, as Age of Empires II does: listed while the trigger is switched on,
+     * ticked off when it fires.
+     *
+     * @param text     the line in the objectives panel
+     * @param brief    the shorter line kept on screen; the panel's line when empty
+     * @param header   a heading over the objectives that follow: never ticked off
+     * @param onScreen also listed on screen, not only in the panel
+     */
+    public record Goal(boolean shown, String text, String brief, boolean header, boolean onScreen) {
+        public static final Goal NONE = new Goal(false, "", "", false, true);
+
+        public String onPanel() { return text.isEmpty() ? brief : text; }
+        public String onHud() { return brief.isEmpty() ? text : brief; }
+    }
+
+    public Trigger(String name, boolean enabled, int after, int repeat, boolean any, List<TriggerCondition> conditions,
+                   List<TriggerEffect> effects) {
+        this(name, enabled, after, repeat, any, conditions, effects, Goal.NONE);
+    }
 
     public Trigger {
         conditions = List.copyOf(conditions);
@@ -32,24 +53,39 @@ public record Trigger(String name, boolean enabled, int after, int repeat, boole
                 List.of(TriggerEffect.of(TriggerEffect.Type.MESSAGE)));
     }
 
-    public Trigger withAfter(int earlier) { return new Trigger(name, enabled, earlier, repeat, any, conditions, effects); }
+    public Trigger withName(String called) { return new Trigger(called, enabled, after, repeat, any, conditions, effects, goal); }
 
-    public Trigger withEnabled(boolean on) { return new Trigger(name, on, after, repeat, any, conditions, effects); }
+    public Trigger withAfter(int earlier) { return new Trigger(name, enabled, earlier, repeat, any, conditions, effects, goal); }
+
+    public Trigger withEnabled(boolean on) { return new Trigger(name, on, after, repeat, any, conditions, effects, goal); }
+
+    public Trigger withRepeat(int seconds) { return new Trigger(name, enabled, after, seconds, any, conditions, effects, goal); }
+
+    public Trigger withAny(boolean one) { return new Trigger(name, enabled, after, repeat, one, conditions, effects, goal); }
+
+    public Trigger withItems(List<TriggerCondition> when, List<TriggerEffect> then) {
+        return new Trigger(name, enabled, after, repeat, any, when, then, goal);
+    }
+
+    public Trigger withGoal(Goal shown) { return new Trigger(name, enabled, after, repeat, any, conditions, effects, shown); }
 
     public Trigger withEffects(UnaryOperator<TriggerEffect> change) {
-        return new Trigger(name, enabled, after, repeat, any, conditions, effects.stream().map(change).toList());
+        return withItems(conditions, effects.stream().map(change).toList());
     }
+
+    /** a heading among the objectives: nothing happens when its turn comes */
+    public boolean heading() { return goal.shown() && goal.header(); }
 
     public Trigger withCondition(int i, TriggerCondition c) {
         List<TriggerCondition> list = new ArrayList<>(conditions);
         list.set(i, c);
-        return new Trigger(name, enabled, after, repeat, any, list, effects);
+        return withItems(list, effects);
     }
 
     public Trigger withEffect(int i, TriggerEffect e) {
         List<TriggerEffect> list = new ArrayList<>(effects);
         list.set(i, e);
-        return new Trigger(name, enabled, after, repeat, any, conditions, list);
+        return withItems(conditions, list);
     }
 
     /** the first message it shows */
@@ -58,18 +94,19 @@ public record Trigger(String name, boolean enabled, int after, int repeat, boole
     public Trigger withText(String message) {
         List<TriggerEffect> list = new ArrayList<>(effects);
         if (!list.isEmpty()) list.set(0, list.get(0).withText(message));
-        return new Trigger(name, enabled, after, repeat, any, conditions, list);
+        return withItems(conditions, list);
     }
 
     public boolean incomplete() {
-        return effects.isEmpty() || conditions.stream().anyMatch(TriggerCondition::incomplete)
+        return effects.isEmpty() && !goal.shown() || goal.shown() && goal.onPanel().isEmpty() || conditions.stream().anyMatch(TriggerCondition::incomplete)
                 || effects.stream().anyMatch(TriggerEffect::incomplete);
     }
 
     Trigger clean(int earlier) {
         return new Trigger(clip(name), enabled, earlier, Math.max(0, Math.min(repeat, 3600)), any,
                 conditions.stream().limit(MAX_ITEMS).map(TriggerCondition::clean).toList(),
-                effects.stream().limit(MAX_ITEMS).map(TriggerEffect::clean).toList());
+                effects.stream().limit(MAX_ITEMS).map(TriggerEffect::clean).toList(),
+                new Goal(goal.shown(), clip(goal.text()), clip(goal.brief()), goal.header(), goal.onScreen()));
     }
 
     static String clip(String s) {
@@ -94,6 +131,14 @@ public record Trigger(String name, boolean enabled, int after, int repeat, boole
         effects.forEach(e -> then.add(e.save()));
         tag.put("conditions", when);
         tag.put("effects", then);
+        if (goal.shown()) {
+            CompoundTag shown = new CompoundTag();
+            shown.putString("text", goal.text());
+            shown.putString("brief", goal.brief());
+            shown.putBoolean("header", goal.header());
+            shown.putBoolean("onScreen", goal.onScreen());
+            tag.put("goal", shown);
+        }
         return tag;
     }
 
@@ -103,8 +148,11 @@ public record Trigger(String name, boolean enabled, int after, int repeat, boole
         List<TriggerEffect> then = new ArrayList<>();
         for (Tag t : tag.getList("conditions", Tag.TAG_COMPOUND)) when.add(TriggerCondition.load((CompoundTag) t));
         for (Tag t : tag.getList("effects", Tag.TAG_COMPOUND)) then.add(TriggerEffect.load((CompoundTag) t));
+        CompoundTag shown = tag.getCompound("goal");
+        Goal goal = tag.contains("goal") ? new Goal(true, shown.getString("text"), shown.getString("brief"),
+                shown.getBoolean("header"), shown.getBoolean("onScreen")) : Goal.NONE;
         return new Trigger(tag.getString("name"), tag.getBoolean("enabled"), tag.getInt("after"), tag.getInt("repeat"),
-                tag.getBoolean("any"), when, then);
+                tag.getBoolean("any"), when, then, goal);
     }
 
     public void write(FriendlyByteBuf buf) { buf.writeNbt(save()); }

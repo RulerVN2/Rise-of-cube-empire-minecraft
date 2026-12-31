@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
  * @param pos    centre of the area acted on, where units appear, or where the camera looks
  * @param to     where units march or are moved, or zero
  * @param radius of the area
- * @param amount number of units, of resources, of damage, seconds of a countdown, the objective or trigger number
+ * @param amount number of units, of resources, of damage, seconds of a countdown, the trigger number
  * @param player PlayerSlots 0 to 7: whom it is about
  * @param other  the second player of an alliance or a hand-over (-1 neutral)
  * @param detail unit, order, resource, sound or state
@@ -17,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, int amount, int player, int other,
                             String detail, String text) {
     public enum Type {
-        MESSAGE, OBJECTIVE, SPAWN, TRAIN, ORDER, GIVE, DAMAGE, HEAL, REMOVE, TELEPORT, RESOURCES, ALLIANCE, CAMERA, SOUND,
+        MESSAGE, SPAWN, TRAIN, ORDER, GIVE, DAMAGE, HEAL, REMOVE, TELEPORT, RESOURCES, ALLIANCE, CAMERA, SOUND,
         COUNTDOWN, ENABLE, DISABLE, VICTORY, DEFEAT;
 
         /** acts on a player's things inside a circle */
@@ -32,7 +32,6 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
             case RESOURCES -> 300;
             case DAMAGE, HEAL -> 20;
             case COUNTDOWN -> 60;
-            case OBJECTIVE -> 1;
             case ENABLE, DISABLE -> -1;
             default -> 5;
         };
@@ -41,7 +40,6 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
             case ORDER -> "attack";
             case RESOURCES -> "all";
             case SOUND -> "BELL";
-            case OBJECTIVE -> "new";
             case ALLIANCE -> "ally";
             default -> "";
         };
@@ -68,14 +66,13 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
     public boolean incomplete() {
         return type.needsPos() && pos.equals(BlockPos.ZERO) || type.needsTo() && to.equals(BlockPos.ZERO)
                 || type == Type.ORDER && (detail.equals("move") || detail.equals("attack")) && to.equals(BlockPos.ZERO)
-                || type == Type.TRAIN && detail.isEmpty() || type == Type.OBJECTIVE && detail.equals("new") && text.isEmpty()
+                || type == Type.TRAIN && detail.isEmpty()
                 || type.aboutTrigger() && amount < 0;
     }
 
     TriggerEffect clean() {
         int most = switch (type) {
             case SPAWN, TRAIN -> TriggerServerEvents.MAX_UNITS;
-            case OBJECTIVE -> TriggerServerEvents.MAX_OBJECTIVES;
             case ENABLE, DISABLE -> TriggerServerEvents.MAX_TRIGGERS - 1;
             case COUNTDOWN -> 3600;
             default -> 100_000;

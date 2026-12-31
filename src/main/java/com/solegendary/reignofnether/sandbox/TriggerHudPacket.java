@@ -10,8 +10,8 @@ import java.util.function.Supplier;
 
 /** ROCE: what a running test shows on screen: the objectives and the countdown. Small, so it can be sent every second. */
 public class TriggerHudPacket {
-    /** state is new, done or failed */
-    public record Objective(int number, String state, String text) {}
+    /** @param header a heading; otherwise an objective, done or still open */
+    public record Objective(boolean header, boolean done, boolean onScreen, String brief, String text) {}
 
     private final List<Objective> objectives;
     private final int seconds;
@@ -24,15 +24,17 @@ public class TriggerHudPacket {
     }
 
     public TriggerHudPacket(FriendlyByteBuf buf) {
-        objectives = buf.readList(b -> new Objective(b.readVarInt(), b.readUtf(16), b.readUtf(512)));
+        objectives = buf.readList(b -> new Objective(b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readUtf(512), b.readUtf(512)));
         seconds = buf.readVarInt();
         label = buf.readUtf(512);
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeCollection(objectives, (b, o) -> {
-            b.writeVarInt(o.number);
-            b.writeUtf(o.state, 16);
+            b.writeBoolean(o.header);
+            b.writeBoolean(o.done);
+            b.writeBoolean(o.onScreen);
+            b.writeUtf(o.brief, 512);
             b.writeUtf(o.text, 512);
         });
         buf.writeVarInt(seconds);

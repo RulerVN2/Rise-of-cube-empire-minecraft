@@ -6062,7 +6062,7 @@ public class RoceGameTests {
     }
 
     private static com.solegendary.reignofnether.sandbox.TriggerEffect note(String text) {
-        return then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.OBJECTIVE, BlockPos.ZERO, BlockPos.ZERO, 8, 1, 0, 0, "new", text);
+        return then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.MESSAGE, BlockPos.ZERO, BlockPos.ZERO, 8, 1, 0, 0, "", text);
     }
 
     /** replaces the triggers, starts a test and looks once */
@@ -6139,7 +6139,7 @@ public class RoceGameTests {
             }
             if (since == 120 + 130) {
                 h.assertTrue(did(0), "the switched on trigger did not fire");
-                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.objectives().size() == 1, "objective");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.objectives().isEmpty(), "objective without a goal");
             }
             if (since == 120 + 200) {
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.countdownSeconds() == 0, "countdown did not end");
@@ -6297,6 +6297,43 @@ public class RoceGameTests {
         h.assertTrue(kept.conditions().size() == 8 && kept.effects().size() == 8 && kept.conditions().get(0).value() == 1
                 && kept.conditions().get(0).player() == 7 && kept.effects().get(0).radius() == 64 && kept.effects().get(0).text().length() == 120,
                 "not clamped " + kept.conditions().get(0));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+    }
+
+    /** objectives as Age of Empires II shows them: listed while switched on, ticked when the trigger fires */
+    @GameTest(template = "empty", batch = "roce_objectives", timeoutTicks = 200)
+    public static void campaignTriggersShowObjectives(GameTestHelper h) {
+        var level = h.getLevel();
+        var never = java.util.List.of(when(com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER, BlockPos.ZERO, 600, 1, 0, ""));
+        var soon = java.util.List.of(when(com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER, BlockPos.ZERO, 1, 1, 0, ""));
+        java.util.List<com.solegendary.reignofnether.sandbox.TriggerEffect> none = java.util.List.of();
+        var heading = trig(false, java.util.List.of(), none).withGoal(new com.solegendary.reignofnether.sandbox.Trigger.Goal(true, "Main", "", true, true));
+        var open = trig(false, never, none).withGoal(new com.solegendary.reignofnether.sandbox.Trigger.Goal(true, "Hold the hill", "Hold", false, true));
+        var hidden = trig(false, never, none).withGoal(new com.solegendary.reignofnether.sandbox.Trigger.Goal(true, "Burn the camp", "", false, false))
+                .withEnabled(false);
+        var reveal = trig(false, soon, java.util.List.of(then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.ENABLE,
+                BlockPos.ZERO, BlockPos.ZERO, 8, 2, 0, 0, "", "")))
+                .withGoal(new com.solegendary.reignofnether.sandbox.Trigger.Goal(true, "Find the scout", "", false, true));
+        h.assertTrue(!heading.incomplete() && !open.incomplete() && com.solegendary.reignofnether.sandbox.Trigger.load(open.save()).equals(open),
+                "objective alone should be a whole trigger");
+        h.assertTrue(open.withGoal(new com.solegendary.reignofnether.sandbox.Trigger.Goal(true, "", "", false, true)).incomplete(), "no words");
+        run(level, heading, open, hidden, reveal);
+        var list = com.solegendary.reignofnether.sandbox.TriggerServerEvents.objectives();
+        h.assertTrue(list.size() == 3 && list.get(0).header() && !list.get(0).done() && list.get(1).text().equals("Hold the hill")
+                && list.get(1).brief().equals("Hold") && !list.get(2).done(), "at the start " + list);
+        int[] t = {0};
+        h.onEachTick(() -> {
+            if (++t[0] != 60) return;
+            var now = com.solegendary.reignofnether.sandbox.TriggerServerEvents.objectives();
+            h.assertTrue(now.size() == 4 && !now.get(1).done() && now.get(2).text().equals("Burn the camp") && !now.get(2).onScreen()
+                    && now.get(3).done() && !com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(0), "later " + now);
+            com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+            h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.objectives().isEmpty(), "left after stop");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_objectives") public static void clearAfterObjectives(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
     }
 
