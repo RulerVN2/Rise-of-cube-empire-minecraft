@@ -5620,3 +5620,20 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   no "Can't keep up"); submarine depth and ammunition survive a restart; 131 portraits; new models looked at in the world.
 - Not tested: two players, a match against these ships by hand (balance), the dive in shallow water (the hull dips into the
   bed), FPS on a slow computer.
+
+## ron-core: dock portraits
+
+- Pirate Dock, Haunted Shipyard and Bastion Shipyard showed an empty portrait with no health numbers: their barrels were
+  blocks without items, and the portrait draws the block as an item. The three barrels have items now; a game test checks
+  that every building's portrait block has one.
+- Tested: the three portraits seen in the real client next to the Villager dock; all 152 game tests (two of them local only).
+
+## ron-core: lag and frame rate in large battles
+
+- Hero experience orbs: a death gave each nearby hero one entity for every two points (up to fifteen or more); now at most
+  three, worth the same. With many heroes in a 400-unit fight the client held 2176 entities before and 762 after.
+- Custom models: each corner of each face made and dropped two temporary objects; the matrices are now worked out once a
+  bone. A still scene of 160 units went from 6.9 to 7.7 frames a second, pictures looked the same before and after.
+- Measured in a container without a graphics card, so the frame rates are only good for comparing with each other. Server
+  mean tick stayed under 35 ms up to 400 units.
+- Not tested: a real graphics card, two players, maps with terrain and buildings in the battle.

@@ -1,4 +1,7 @@
 {
+    "block.reignofnether.roce_dark_oak_barrel": "Dark Oak Port Barrel",
+    "block.reignofnether.roce_acacia_barrel": "Acacia Port Barrel",
+    "block.reignofnether.roce_crimson_barrel": "Crimson Port Barrel",
     "entity.reignofnether.nether_guard_unit": "Nether Guard",
     "entity.reignofnether.nether_guard_unit.tooltip1": "Tier 2 infantry with pick and buckler. Requires a Bastion.",
     "entity.reignofnether.nether_guard_unit.tooltip2": "Swings faster the longer it keeps hitting, up to a limit.",

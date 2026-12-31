@@ -1,4 +1,7 @@
 {
+    "block.reignofnether.roce_dark_oak_barrel": "Thùng cảng gỗ sồi sẫm",
+    "block.reignofnether.roce_acacia_barrel": "Thùng cảng gỗ keo",
+    "block.reignofnether.roce_crimson_barrel": "Thùng cảng gỗ đỏ thẫm",
     "entity.reignofnether.nether_guard_unit": "Nether Guard",
     "entity.reignofnether.nether_guard_unit.tooltip1": "Bộ binh tier 2 cầm cuốc và khiên nhỏ. Cần Bastion.",
     "entity.reignofnether.nether_guard_unit.tooltip2": "Đánh trúng càng lâu thì vung càng nhanh, có giới hạn.",
