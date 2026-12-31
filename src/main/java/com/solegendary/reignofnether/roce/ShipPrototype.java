@@ -104,7 +104,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
                 case MONSTER_CANOE -> 1; case ZOMBIE_SIEGE_SHIP -> 20; case BONE_RAM -> 30;
                 case OBSIDIAN_WARSHIP -> 20; case BASTION_FORK -> 12;
                 case TRIREME -> 10; case DROMON -> 30;
-                case STEAM_SUBMARINE -> 35; case RAIDER_FLAGSHIP -> 40; case NETHER_CRUISER -> 45; case ANCIENT_CARAVEL -> 45;
+                case STEAM_SUBMARINE -> 35; case RAIDER_FLAGSHIP -> 40; case WITCH_DESTROYER -> 24; case NETHER_CRUISER -> 45; case ANCIENT_CARAVEL -> 45;
                 default -> 0;
             };
         }
@@ -179,18 +179,23 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         if (MODE.equals(key) && level().isClientSide()) modeStart = tickCount;
     }
 
-    /** an elite ship turns its main weapon on ships; buildings and soldiers ashore take its siege weapon */
+    /** an elite ship turns its main weapon on ships; buildings and soldiers ashore take its siege weapon, except that
+     *  the Witch Destroyer, which has no siege weapon, turns its hex cannon on both */
     private boolean mayShoot(Aim aim) {
         if (!hull().elite()) return true;
         if (shifting()) return false;
-        return aim.unit instanceof ShipPrototype || canBombard();
+        if (aim.unit instanceof ShipPrototype) return true;
+        return canBombard();
     }
 
-    /** the Witch Destroyer has no siege weapon, and a submarine's deck gun is no use under water */
-    private boolean canBombard() { return hull().weapon != Weapon.WITCH && !isSubmerged(); }
+    /** what is not a ship: a submarine's deck gun is no use under water */
+    private boolean canBombard() { return !isSubmerged(); }
 
     /** whether this aim is for the siege weapon: any building, and for an elite ship anything that is not a ship */
-    private boolean siegeAim(Aim aim) { return hull().elite() ? !(aim.unit instanceof ShipPrototype) : aim.unit == null; }
+    private boolean siegeAim(Aim aim) { return hull().elite() && hull().weapon != Weapon.WITCH ? !(aim.unit instanceof ShipPrototype) : aim.unit == null; }
+
+    /** the Witch Destroyer firing on a soldier or a building: always the hex cannon, whatever is loaded (acid is for hulls) */
+    private boolean hexAshore(Aim aim) { return hull().weapon == Weapon.WITCH && !(aim.unit instanceof ShipPrototype); }
 
     /** Flame Warcog: the fire burns for this long after the clip reaches its release tick, biting every PULSE ticks. */
     private static final int FLAME_TICKS = 30, PULSE = 5;
@@ -673,7 +678,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             }
             else if (!getHoldPosition() && chaseCooldown-- <= 0) {
                 chaseCooldown = 40;
-                if (aim.unit != null && !(hull().elite() && siegeAim(aim))) sailTo(aim.unit.blockPosition());
+                if (aim.unit != null && !(hull().elite() && !(aim.unit instanceof ShipPrototype))) sailTo(aim.unit.blockPosition());
                 else if (aim.unit != null) sailTo(aim.unit.blockPosition(), Math.max(SHORE_REACH, hull().range));
                 else if (!sailTo(BlockPos.containing(aim.x, aim.mid, aim.z), Math.max(SHORE_REACH, hull().range)) && !buildingForced) dropBuilding(aim.building);
             }
@@ -839,11 +844,11 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
         float error = Math.abs(Mth.wrapDegrees(bearing - getYRot()));
         if (windUp < 0 && cooldown == 0 && error < 8) {
             aimingSiege = siegeAim(aim);
-            boolean siege = hull().elite() && aimingSiege, acid = hull().weapon == Weapon.WITCH && mode() == ACID;
+            boolean siege = hull().elite() && aimingSiege && hull().weapon != Weapon.WITCH, acid = hull().weapon == Weapon.WITCH && mode() == ACID && !hexAshore(aim);
             windUp = siege ? hull().siegeRelease() : acid ? ACID_RELEASE : hull().release;
             cooldown = siege ? hull().siegeCooldown() : acid ? ACID_COOLDOWN : hull().cooldown;
             lastAimError = error;
-            level().broadcastEntityEvent(this, siege ? SIEGE_EVENT : ATTACK_EVENT);
+            level().broadcastEntityEvent(this, siege || hexAshore(aim) ? SIEGE_EVENT : ATTACK_EVENT);
         }
         if (windUp >= 0 && hull().elite() && aimingSiege != siegeAim(aim)) windUp = -1;   // the other weapon is running
         if (windUp >= 0 && windUp-- == 0) fire(aim);
@@ -934,7 +939,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
 
     private void fireElite(Aim aim) {
         Hull hull = hull();
-        if (siegeAim(aim)) {
+        if (siegeAim(aim) && hull.weapon != Weapon.WITCH) {
             int look = switch (hull) { case STEAM_SUBMARINE -> RoceShell.DECK_SHELL; case RAIDER_FLAGSHIP -> RoceShell.STONE_BALL;
                 case NETHER_CRUISER -> RoceShell.FIRE_CHARGE; default -> RoceShell.SOUL_BOULDER; };
             lob(look, onShip(hull.siegeAhead(), 0, hull.siegeUp()), aim, 2.5f);
@@ -949,7 +954,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
             }
             case FLAGSHIP -> { Vec3 from = onShip(hull.muzzleAhead, 0, hull.muzzleUp); bolt(RoceShipBolt.IRON_ARROW, from, mid.subtract(from), hull.damage); }
             case WITCH -> {
-                if (mode() == ACID) lob(RoceShell.ACID_FLASK, onShip(7.61f / 16, 0, 29.19f / 16), aim, 1f).setAcid(ACID_DAMAGE);
+                if (mode() == ACID && !hexAshore(aim)) lob(RoceShell.ACID_FLASK, onShip(7.61f / 16, 0, 29.19f / 16), aim, 1f).setAcid(ACID_DAMAGE);
                 else { Vec3 from = onShip(hull.muzzleAhead, 0, hull.muzzleUp); bolt(RoceShipBolt.HEX, from, mid.subtract(from), hull.damage); }
             }
             case CRUISER -> { waves = 3; fireDarts(aim); }
@@ -1112,7 +1117,7 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
     @Override public boolean getAggressiveWhenIdle() { return armed(); }
     @Override public BlockPos getAttackMoveTarget() { return attackMoveTarget; }
     @Override public void setAttackMoveTarget(@Nullable BlockPos bp) { attackMoveTarget = bp; }
-    @Override public boolean canAttackBuildings() { return armed() && hull().weapon != Weapon.MAGMA && hull().weapon != Weapon.WITCH; }
+    @Override public boolean canAttackBuildings() { return armed() && hull().weapon != Weapon.MAGMA; }
     @Override public Goal getAttackGoal() { return null; }
     @Override public Goal getAttackBuildingGoal() { return null; }
     @Override public EnemySearchBehaviour getEnemySearchBehaviour() { return search; }

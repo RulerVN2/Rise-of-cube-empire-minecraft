@@ -235,7 +235,7 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
         String attack = switch (weapon) {
             case SUBMARINE -> ship.attackingBuilding ? "attack_cannon" : under ? "attack_mine_submerged" : "attack_mine";
             case FLAGSHIP -> ship.attackingBuilding ? "attack_structure" : "attack_ship";
-            case WITCH -> acid ? "attack_acid" : "attack_magic";
+            case WITCH -> acid && !ship.attackingBuilding ? "attack_acid" : "attack_magic";
             case CRUISER -> ship.attackingBuilding ? "fire_mortar" : "fire_volley";
             default -> ship.attackingBuilding ? "soul_catapult" : "birdshot";
         };

@@ -1265,7 +1265,7 @@
     "entity.reignofnether.ship_raider_flagship": "Raider Flagship",
     "entity.reignofnether.ship_raider_flagship.tooltip1": "Elite. Iron arrows against ships, stone balls against buildings and soldiers. Requires a Woodland Mansion.",
     "entity.reignofnether.ship_witch_destroyer": "Witch Destroyer",
-    "entity.reignofnether.ship_witch_destroyer.tooltip1": "Elite. Fights ships only: hex bolts, or acid that eats armor. Requires a Stronghold.",
+    "entity.reignofnether.ship_witch_destroyer.tooltip1": "Elite. Hex bolts or armor-eating acid against ships, hex bolts against soldiers and buildings. Requires a Stronghold.",
     "entity.reignofnether.ship_nether_cruiser": "Nether Cruiser",
     "entity.reignofnether.ship_nether_cruiser.tooltip1": "Elite. Volleys of fire darts against ships, a mortar against buildings and soldiers. Requires a Fortress.",
     "entity.reignofnether.ship_ancient_caravel": "Ancient Caravel",

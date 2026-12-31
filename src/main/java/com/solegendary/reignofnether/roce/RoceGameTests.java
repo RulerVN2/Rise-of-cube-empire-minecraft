@@ -4158,7 +4158,7 @@ public class RoceGameTests {
     }
 
     /** With no enemy ship about, an elite ship shells the soldiers ashore by itself and spares its own; the Witch Destroyer
-     *  has nothing to shell with, and neither has a submarine under water. */
+     *  uses its hex cannon; a submarine under water has nothing for them. */
     private static void eliteAgainstSoldiers(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type, boolean dived, boolean shells) {
         eliteSea(h);
         fill(h, 20, 30, -4, 0, 10, 24, Blocks.STONE);
@@ -4190,6 +4190,14 @@ public class RoceGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "roce_witch_walls", timeoutTicks = 600)
+    public static void witchDestroyerBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get()); }
+    @AfterBatch(batch = "roce_witch_walls") public static void clearAfterWitchWalls(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers_acid", timeoutTicks = 500)
+    public static void witchWithAcidStillHexesSoldiers(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), true, true); }
+    @AfterBatch(batch = "roce_soldiers_acid") public static void clearAfterSoldiersAcid(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
     @GameTest(template = "empty", batch = "roce_soldiers0", timeoutTicks = 500)
     public static void eliteShellsSoldiers0(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get(), false, true); }
     @AfterBatch(batch = "roce_soldiers0") public static void clearAfterSoldiers0(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
@@ -4199,7 +4207,7 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_soldiers1") public static void clearAfterSoldiers1(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     @GameTest(template = "empty", batch = "roce_soldiers2", timeoutTicks = 500)
-    public static void eliteShellsSoldiers2(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), false, false); }
+    public static void eliteShellsSoldiers2(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), false, true); }
     @AfterBatch(batch = "roce_soldiers2") public static void clearAfterSoldiers2(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     @GameTest(template = "empty", batch = "roce_soldiers3", timeoutTicks = 500)
