@@ -85,7 +85,9 @@ public class RoceShell extends ThrowableItemProjectile {
      *  (same drag 0.99 and gravity 0.04 as this projectile). Negative slopes are allowed: a shooter high in the air (Gyrodyne) must aim DOWN at a target
      *  well below it, or the shell flies on for ten blocks or more past it. Falls back to 45 degrees when the target is out of reach. */
     public static double launchSlope(double flat, double dy, double speed, double gravity) {
-        for (double slope = -1.0; slope <= 1.0; slope += 0.005) {
+        // a target far below needs more than 45 degrees down (Storm Roc at its own feet): start at the straight line to it
+        double lowest = Math.min(-1.0, dy / Math.max(flat, 0.5));
+        for (double slope = lowest; slope <= 1.0; slope += 0.005) {
             double len = Math.sqrt(1 + slope * slope);
             double vx = speed / len, vy = speed * slope / len, x = 0, y = 0;
             for (int t = 0; t < 200; t++) {

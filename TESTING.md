@@ -5795,3 +5795,10 @@ How to try it: Sandbox → make triggers → **Publish Scenario Map** → pick a
 
 Checks: GameTest `campaignTriggersRunInAScenarioMatch`; in a real client and dedicated server: publish, start, objectives and wave, server stop and restart (wave and owners kept), reset, defeat, victory.
 Not checked: two players, single-player save and quit, patrol orders watched by eye after a restart, FPS with large groups.
+
+## ron-core: Storm Roc can hit what is under it and reach flying enemies
+- An enemy almost under a flying Storm Roc was never hit: the mace could not be thrown more than 45 degrees down and flew over its head. Shells of every unit now start from the straight line to a target that far below.
+- A mace coming down on the head dealt about 4 damage. A direct hit now deals the Storm Roc's attack damage (14), as the Rocket Soldier's shot does.
+- An attack order on a flying enemy out of range did nothing: a flying attacker now follows it over the ground below. This also applies to the other flying units that use the same attack.
+- Unchanged: the Storm Roc still cannot attack buildings.
+- Check: GameTest `stormRocHitsBelowAndChasesFliers`. Not looked at in a real client.
