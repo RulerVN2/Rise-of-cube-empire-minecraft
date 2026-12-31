@@ -12,12 +12,15 @@ import com.solegendary.reignofnether.unit.UnitClientEvents;
 import com.solegendary.reignofnether.util.MyRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -39,9 +42,14 @@ public class TriggerClientEvents {
     private static int selected = 0;
 
     /** what the next click on the map sets: nothing, the chosen trigger's area or its spawn point */
-    enum Placing { NONE, AREA, POINT }
+    enum Placing { NONE, CONDITION_AREA, CONDITION_TARGET, EFFECT_POS, EFFECT_TO }
     private static Placing placing = Placing.NONE;
+    private static int placingItem = 0;                 // which condition or effect of the chosen trigger
+    private static List<TriggerHudPacket.Objective> objectives = new ArrayList<>();
+    private static int countdown = 0;
+    private static String countdownLabel = "";
     private static boolean menuOpen = false;
+    private static final int LINES = 8;
 
     public static void receive(boolean isRunning, boolean isFinished, boolean isFrozen, List<Trigger> list, List<Integer> done) {
         boolean changed = running != isRunning || !triggers.equals(list) || !fired.equals(done);
@@ -87,9 +95,16 @@ public class TriggerClientEvents {
         selected = i + by;          // the server renumbers who waits for whom and sends the list back
     }
 
-    static void pick(int i, Placing what) {
+    static void pick(int i, Placing what, int item) {
         select(i);
         placing = what;
+        placingItem = item;
+    }
+
+    public static void hud(List<TriggerHudPacket.Objective> list, int seconds, String label) {
+        objectives = new ArrayList<>(list);
+        countdown = seconds;
+        countdownLabel = label;
     }
 
     private static boolean showing() {
@@ -139,15 +154,34 @@ public class TriggerClientEvents {
                 || HudClientEvents.isMouseOverAnyButtonOrHud()) return;
         evt.setCanceled(true);
         if (evt.getButton() != GLFW.GLFW_MOUSE_BUTTON_1 && evt.getButton() != GLFW.GLFW_MOUSE_BUTTON_2) return;
-        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1 && selected < triggers.size()) {
-            Trigger t = triggers.get(selected);
-            BlockPos at = CursorClientEvents.getPreselectedBlockPos();
-            put(selected, new Trigger(t.condition(), placing == Placing.AREA ? at : t.area(), t.value(), t.action(),
-                    placing == Placing.POINT ? at : t.point(), t.unit(), t.amount(), t.after(), t.text(), t.name(), t.enabled(),
-                    t.player(), t.repeat(), t.product()));
-        }
+        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1 && selected < triggers.size() && !place(triggers.get(selected)))
+            return;                      // a target was wanted and there is nothing under the cursor: keep picking
         placing = Placing.NONE;          // picked, or cancelled with the right button: back to the editor
         MC.setScreen(new TriggerScreen());
+    }
+
+    private static boolean place(Trigger t) {
+        BlockPos at = CursorClientEvents.getPreselectedBlockPos();
+        boolean condition = placing == Placing.CONDITION_AREA || placing == Placing.CONDITION_TARGET;
+        if (placingItem >= (condition ? t.conditions().size() : t.effects().size())) return true;
+        switch (placing) {
+            case CONDITION_AREA -> put(selected, t.withCondition(placingItem, t.conditions().get(placingItem).withPos(at)));
+            case EFFECT_POS -> put(selected, t.withEffect(placingItem, t.effects().get(placingItem).withPos(at)));
+            case EFFECT_TO -> put(selected, t.withEffect(placingItem, t.effects().get(placingItem).withTo(at)));
+            case CONDITION_TARGET -> {
+                TriggerCondition c = t.conditions().get(placingItem);
+                var building = BuildingClientEvents.getPreselectedBuilding();
+                var units = UnitClientEvents.getPreselectedUnits();
+                if (!units.isEmpty())
+                    c = c.withPos(units.get(0).blockPosition()).withDetail(units.get(0).getStringUUID());
+                else if (building != null)
+                    c = c.withPos(building.originPos).withDetail("");
+                else return false;
+                put(selected, t.withCondition(placingItem, c));
+            }
+            case NONE -> {}
+        }
+        return true;
     }
 
     /** the list of triggers, and what the next click will do */
@@ -162,9 +196,16 @@ public class TriggerClientEvents {
         }
         List<String> lines = new ArrayList<>();
         lines.add(I18n.get(KEY + (finished ? "list_finished" : running ? "list_running" : frozen ? "list_frozen" : "list")));
-        for (int i = 0; i < triggers.size(); i++) lines.add(describe(i, triggers.get(i)));
+        // a few around the chosen one: the whole list is in the editor
+        int from = Math.max(0, Math.min(selected - LINES / 2, triggers.size() - LINES)), to = Math.min(triggers.size(), from + LINES);
+        for (int i = from; i < to; i++) lines.add(describe(i, triggers.get(i)));
+        if (to - from < triggers.size()) lines.add("§7" + I18n.get(KEY + "more", triggers.size() - (to - from)));
         if (triggers.isEmpty()) lines.add(I18n.get(KEY + "empty"));
-        if (placing != Placing.NONE) lines.add(I18n.get(KEY + (placing == Placing.AREA ? "click_area" : "click_point")));
+        if (placing != Placing.NONE) lines.add(I18n.get(KEY + switch (placing) {
+            case CONDITION_AREA -> "click_area";
+            case CONDITION_TARGET -> "click_target";
+            default -> "click_point";
+        }));
         Font font = MC.font;
         var graphics = evt.getGuiGraphics();
         // beside the resource icons, under the block info; small, and wrapped to the width that is left
@@ -197,37 +238,102 @@ public class TriggerClientEvents {
         if (evt.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || !showing()) return;
         // all the numbers first: drawing text flushes the line buffer, which would lose rings drawn before it
         for (int i = 0; i < triggers.size(); i++) {
-            Trigger t = triggers.get(i);
-            if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO)) label(evt, t.area(), String.valueOf(i + 1), 0xFFFFD83D);
-            if (t.action().needsPoint() && !t.point().equals(BlockPos.ZERO))
-                label(evt, t.point(), String.valueOf(i + 1), t.action() == Trigger.Action.ATTACK_WAVE ? 0xFFFF5050 : 0xFF60FF60);
+            String number = String.valueOf(i + 1);
+            for (TriggerCondition c : triggers.get(i).conditions())
+                if (!c.pos().equals(BlockPos.ZERO)) label(evt, c.pos(), number, 0xFFFFD83D);
+            for (TriggerEffect e : triggers.get(i).effects())
+                if (e.type().needsPos() && !e.pos().equals(BlockPos.ZERO)) label(evt, e.pos(), number, 0xFF60C0FF);
         }
+        // rings of every area, each one once and rougher than the chosen trigger's, which are also white and show
+        // the way its units go: many triggers must not cost many frames
+        var drawn = new java.util.HashSet<String>();
         for (int i = 0; i < triggers.size(); i++) {
-            Trigger t = triggers.get(i);
             boolean mine = i == selected;
-            if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO)) {
-                ring(evt, t.area(), t.value(), 1, 0.85f, 0.2f);
-                if (mine) ring(evt, t.area(), t.value() + 0.4, 1, 1, 1);
+            for (TriggerCondition c : triggers.get(i).conditions()) {
+                if (c.pos().equals(BlockPos.ZERO)) continue;
+                double radius = c.type().needsArea() ? c.value() : 2.5;
+                if (c.type().needsArea() || c.type().needsTarget()) {
+                    if (mine) ring(evt, c.pos(), radius, 1, 0.85f, 0.2f);
+                    else if (drawn.add(c.pos().asLong() + " " + radius)) ring(evt, c.pos(), radius, 1, 0.85f, 0.2f, 20);
+                    if (mine) ring(evt, c.pos(), radius + 0.4, 1, 1, 1);
+                }
             }
-            if (t.action().needsPoint() && !t.point().equals(BlockPos.ZERO)) {
-                boolean enemy = t.action() == Trigger.Action.ATTACK_WAVE;
-                ring(evt, t.point(), 2.5, enemy ? 1 : 0.3f, enemy ? 0.25f : 1, 0.25f);
-                if (mine) {
-                    ring(evt, t.point(), 2.9, 1, 1, 1);
-                    if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO))
-                        MyRenderer.drawLine(evt.getPoseStack(), null, Vec3.atCenterOf(t.point()).add(0, 0.7, 0),
-                                Vec3.atCenterOf(t.area()).add(0, 0.7, 0), 1, enemy ? 0.25f : 1, 0.25f, 1);
+            for (TriggerEffect e : triggers.get(i).effects()) {
+                if (!e.type().needsPos() || e.pos().equals(BlockPos.ZERO)) continue;
+                double radius = e.type().onArea() ? e.radius() : 2.5;
+                if (mine) ring(evt, e.pos(), radius, 0.35f, 0.75f, 1);
+                else if (drawn.add(e.pos().asLong() + " " + radius)) ring(evt, e.pos(), radius, 0.35f, 0.75f, 1, 20);
+                if (mine) ring(evt, e.pos(), radius + 0.4, 1, 1, 1);
+                if (mine && !e.to().equals(BlockPos.ZERO)) {
+                    ring(evt, e.to(), 2, 0.35f, 1, 0.35f);
+                    MyRenderer.drawLine(evt.getPoseStack(), null, Vec3.atCenterOf(e.pos()).add(0, 0.7, 0),
+                            Vec3.atCenterOf(e.to()).add(0, 0.7, 0), 0.35f, 1, 0.35f, 1);
                 }
             }
         }
-        if (placing != Placing.NONE && !HudClientEvents.isMouseOverAnyButtonOrHud() && selected < triggers.size())
-            ring(evt, CursorClientEvents.getPreselectedBlockPos(), placing == Placing.AREA ? triggers.get(selected).value() : 2.5, 1, 1, 1);
+        if (placing != Placing.NONE && placing != Placing.CONDITION_TARGET && !HudClientEvents.isMouseOverAnyButtonOrHud())
+            ring(evt, CursorClientEvents.getPreselectedBlockPos(), placedRadius(), 1, 1, 1);
+    }
+
+    private static double placedRadius() {
+        if (selected >= triggers.size()) return 2.5;
+        Trigger t = triggers.get(selected);
+        if (placing == Placing.CONDITION_AREA && placingItem < t.conditions().size()) return t.conditions().get(placingItem).value();
+        if (placing == Placing.EFFECT_POS && placingItem < t.effects().size() && t.effects().get(placingItem).type().onArea())
+            return t.effects().get(placingItem).radius();
+        return 2.5;
+    }
+
+    // ---- what a running test shows ----
+
+    @SubscribeEvent
+    public static void onHud(RenderGuiEvent.Post evt) {
+        if (MC.screen == null) drawHud(evt.getGuiGraphics(), MC.getWindow().getGuiScaledWidth());
+    }
+
+    @SubscribeEvent
+    public static void onHudOverMap(ScreenEvent.Render.Post evt) {
+        if (evt.getScreen() instanceof TopdownGui) drawHud(evt.getGuiGraphics(), evt.getScreen().width);
+    }
+
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut evt) {
+        hud(List.of(), 0, "");
+    }
+
+    /** the countdown and the objectives, down the right edge under the buttons there */
+    private static void drawHud(GuiGraphics graphics, int width) {
+        if (countdown <= 0 && objectives.isEmpty()) return;
+        List<String> lines = new ArrayList<>();
+        if (countdown > 0)
+            lines.add("§e" + (countdownLabel.isEmpty() ? "" : countdownLabel + " ") + "⌛ " + countdown / 60 + ":" + String.format("%02d", countdown % 60));
+        if (!objectives.isEmpty()) lines.add("§6" + I18n.get(KEY + "objectives"));
+        for (var o : objectives)
+            lines.add((o.state().equals("done") ? "§a✔ " : o.state().equals("failed") ? "§c✖ " : "§f• ") + o.text());
+        Font font = MC.font;
+        List<net.minecraft.util.FormattedCharSequence> wrapped = new ArrayList<>();
+        for (String s : lines) wrapped.addAll(font.split(net.minecraft.network.chat.Component.literal(s), 150));
+        int wide = 0;
+        for (var s : wrapped) wide = Math.max(wide, font.width(s));
+        int x = width - wide - 6, y = 64;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 200);
+        graphics.fill(x - 3, y - 3, width - 3, y + wrapped.size() * 10 + 1, 0xA0000000);
+        for (var s : wrapped) {
+            graphics.drawString(font, s, x, y, 0xFFFFFF);
+            y += 10;
+        }
+        graphics.pose().popPose();
     }
 
     private static void ring(RenderLevelStageEvent evt, BlockPos c, double radius, float red, float green, float blue) {
+        ring(evt, c, radius, red, green, blue, 48);
+    }
+
+    private static void ring(RenderLevelStageEvent evt, BlockPos c, double radius, float red, float green, float blue, int sides) {
         Vec3 last = null;
-        for (int i = 0; i <= 48; i++) {
-            double a = i * Math.PI * 2 / 48;
+        for (int i = 0; i <= sides; i++) {
+            double a = i * Math.PI * 2 / sides;
             double x = c.getX() + 0.5 + Math.cos(a) * radius, z = c.getZ() + 0.5 + Math.sin(a) * radius;
             int y = MC.level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));     // the client is not sent the others
             Vec3 p = new Vec3(x, y + 0.15, z);

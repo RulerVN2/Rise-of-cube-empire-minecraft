@@ -37,11 +37,11 @@ public class CampaignSnapshot {
     private BuildingServerEvents.Layout layout;
     private final Map<UUID, Piece> pieces = new LinkedHashMap<>();
     private final String side;
-    private final int[] resources;
+    private final Map<String, int[]> resources = new HashMap<>();      // every player's: triggers change them too
 
     private CampaignSnapshot(String side) {
         this.side = side;
-        this.resources = resourcesOf(side);
+        for (Resources r : ResourcesServerEvents.resourcesList) resources.put(r.ownerName, new int[]{ r.food, r.wood, r.ore });
     }
 
     /** called by the mixin before any block changes: the first state seen is the one to put back */
@@ -102,14 +102,10 @@ public class CampaignSnapshot {
             if (rider != null && mount != null) rider.startRiding(mount, true);
         });
 
-        int[] now = resourcesOf(side);
-        if (resources != null && now != null)
-            ResourcesServerEvents.addSubtractResources(new Resources(side, resources[0] - now[0], resources[1] - now[1], resources[2] - now[2]));
-    }
-
-    private static int[] resourcesOf(String owner) {
-        for (Resources r : ResourcesServerEvents.resourcesList)
-            if (r.ownerName.equals(owner)) return new int[]{ r.food, r.wood, r.ore };
-        return null;
+        for (Resources r : new ArrayList<>(ResourcesServerEvents.resourcesList)) {
+            int[] then = resources.get(r.ownerName);
+            if (then != null && (then[0] != r.food || then[1] != r.wood || then[2] != r.ore))
+                ResourcesServerEvents.addSubtractResources(new Resources(r.ownerName, then[0] - r.food, then[1] - r.wood, then[2] - r.ore));
+        }
     }
 }

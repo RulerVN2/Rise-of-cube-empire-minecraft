@@ -10,6 +10,11 @@ import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
 import com.solegendary.reignofnether.building.BuildingPlacement;
 import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.orthoview.CameraClientboundPacket;
+import com.solegendary.reignofnether.research.ResearchServerEvents;
+import com.solegendary.reignofnether.sounds.SoundAction;
+import com.solegendary.reignofnether.sounds.SoundClientboundPacket;
+import com.solegendary.reignofnether.unit.UnitAction;
 import com.solegendary.reignofnether.registrars.PacketHandler;
 import com.solegendary.reignofnether.resources.Resources;
 import com.solegendary.reignofnether.resources.ResourcesServerEvents;
@@ -34,6 +39,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -48,7 +54,7 @@ import java.util.*;
  */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
 public class TriggerServerEvents {
-    public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120;
+    public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120, MAX_OBJECTIVES = 6;
 
     private static class Store extends SavedData {
         final List<Trigger> triggers = new ArrayList<>();
@@ -74,27 +80,38 @@ public class TriggerServerEvents {
     public static List<Trigger> triggers(ServerLevel level) { return store(level).triggers; }
 
     // ---- the running test ----
+    private static final int MAX_QUEUE = 20, MAX_BROUGHT = 200;
     private static String side = null;                        // null: not running
     private static ServerLevel world = null;
     private static int ticks = 0;
-    private static final Map<Integer, Integer> fired = new HashMap<>();   // index -> tick it fired at
-    private static final java.util.Map<Integer, Integer> lastRun = new java.util.HashMap<>();
-    private static final List<String[]> allied = new ArrayList<>();
-    private static final int MAX_QUEUE = 20, MAX_BROUGHT = 200;
-    private static final Set<Integer> seenEnemy = new HashSet<>();        // CLEARED areas that have held an enemy
-    private static boolean hadUnits = false;
+    private static final Map<Integer, Integer> fired = new HashMap<>();    // index -> tick of its last run; gone when re-armed
+    private static final Map<Integer, Integer> firstFired = new HashMap<>();  // for "after": it has happened
+    private static final Map<Integer, Integer> armed = new HashMap<>();    // index -> tick it was switched on at
+    private static final Map<Integer, Boolean> switched = new HashMap<>(); // switched on or off by a trigger
+    private static final Set<String> seen = new HashSet<>();               // conditions that need to have been true of something once
+    private static final List<Alliance> alliances = new ArrayList<>();     // to undo
+    private static final Map<Integer, TriggerHudPacket.Objective> objectives = new TreeMap<>();
+    private static int countdownEnd = 0;
+    private static String countdownLabel = "";
     private static boolean finished = false;                 // won or lost: waiting to be stopped
     private static boolean wasFrozen = false;                // go back to standing still on stop
     private static CampaignSnapshot before = null;           // the pieces as they were when the test began
     private static final List<Entity> brought = new ArrayList<>();
 
-    private static Trigger.Action lastEnd = null;                        // how the last test ended
+    private static final String[] names = new String[PlayerSlots.COUNT];    // roles do not change during a test
+    private static final List<String> accounts = new ArrayList<>();         // resource records made for the test
 
-    public static Trigger.Action lastEnd() { return lastEnd; }
+    private record Alliance(String first, String second, boolean were) {}
+
+    private static TriggerEffect.Type lastEnd = null;        // how the last test ended
+
+    public static TriggerEffect.Type lastEnd() { return lastEnd; }
     public static boolean running() { return side != null; }
     public static boolean finished() { return finished; }
-    public static boolean hasFired(int index) { return fired.containsKey(index); }
+    public static boolean hasFired(int index) { return firstFired.containsKey(index); }
     public static List<Entity> brought() { return brought; }
+    public static List<TriggerHudPacket.Objective> objectives() { return new ArrayList<>(objectives.values()); }
+    public static int countdownSeconds() { return Math.max(0, (countdownEnd - ticks + 19) / 20); }
 
     public static void add(ServerLevel level, Trigger t) {
         Store s = store(level);
@@ -110,13 +127,22 @@ public class TriggerServerEvents {
         changed(level);
     }
 
+    /** gives every "after" and every switch-on or -off the new number of the trigger it means (-1: gone) */
+    private static void renumber(List<Trigger> list, java.util.function.IntUnaryOperator to) {
+        list.replaceAll(t -> t.withAfter(t.after() < 0 ? t.after() : to.applyAsInt(t.after()))
+                .withEffects(e -> e.type().aboutTrigger() && e.amount() >= 0 ? e.withAmount(to.applyAsInt(e.amount())) : e));
+    }
+
     /** triggers that waited for the removed one wait for whatever it waited for */
     public static void remove(ServerLevel level, int index) {
         Store s = store(level);
         if (running() || index < 0 || index >= s.triggers.size()) return;
         int earlier = s.triggers.remove(index).after();
         int heir = earlier > index ? earlier - 1 : earlier;
-        s.triggers.replaceAll(t -> t.after() == index ? t.withAfter(heir) : t.after() > index ? t.withAfter(t.after() - 1) : t);
+        List<Trigger> list = s.triggers;
+        list.replaceAll(t -> t.after() == index ? t.withAfter(-2) : t);             // marked, to be given the heir
+        renumber(list, i -> i == index ? -1 : i > index ? i - 1 : i);
+        list.replaceAll(t -> t.after() == -2 ? t.withAfter(heir) : t);
         changed(level);
     }
 
@@ -126,7 +152,7 @@ public class TriggerServerEvents {
         int other = index + by;
         if (running() || Math.abs(by) != 1 || index < 0 || index >= s.triggers.size() || other < 0 || other >= s.triggers.size()) return;
         Collections.swap(s.triggers, index, other);
-        s.triggers.replaceAll(t -> t.after() == index ? t.withAfter(other) : t.after() == other ? t.withAfter(index) : t);
+        renumber(s.triggers, i -> i == index ? other : i == other ? index : i);
         changed(level);
     }
 
@@ -138,10 +164,7 @@ public class TriggerServerEvents {
                 after = -1;
                 break;
             }
-        return new Trigger(t.condition(), t.area(), Math.max(1, Math.min(t.value(), 3600)), t.action(), t.point(), t.unit(),
-                Math.max(1, Math.min(t.amount(), t.action().needsPoint() ? MAX_UNITS : 100_000)), after, clip(t.text()),
-                clip(t.name()), t.enabled(), Math.max(1, Math.min(t.player(), PlayerSlots.COUNT - 1)),
-                Math.max(0, Math.min(t.repeat(), 3600)), clip(t.product()));
+        return t.clean(after);
     }
 
     public static void clear(ServerLevel level) {
@@ -153,7 +176,7 @@ public class TriggerServerEvents {
     public static boolean setText(ServerLevel level, int index, String text) {
         Store s = store(level);
         if (index < 0 || index >= s.triggers.size()) return false;
-        s.triggers.set(index, s.triggers.get(index).withText(clip(text)));
+        s.triggers.set(index, s.triggers.get(index).withText(Trigger.clip(text)));
         changed(level);
         return true;
     }
@@ -164,38 +187,61 @@ public class TriggerServerEvents {
         level.getServer().overworld().getDataStorage().save();
     }
 
-    private static String clip(String s) { return s.length() > MAX_TEXT ? s.substring(0, MAX_TEXT) : s; }
+    /** something switched on, or that a trigger can switch on, still lacks a place or a choice */
+    public static boolean ready(List<Trigger> list) {
+        if (list.stream().noneMatch(Trigger::enabled)) return false;
+        Set<Integer> wanted = new HashSet<>();
+        for (Trigger t : list)
+            for (TriggerEffect e : t.effects())
+                if (e.type() == TriggerEffect.Type.ENABLE) wanted.add(e.amount());
+        for (int i = 0; i < list.size(); i++)
+            if ((list.get(i).enabled() || wanted.contains(i)) && list.get(i).incomplete()) return false;
+        return true;
+    }
 
     public static void start(ServerLevel level, String player) {
         stop();
-        if (triggers(level).stream().noneMatch(Trigger::enabled) || triggers(level).stream().anyMatch(t -> t.enabled() && t.incomplete()))
-            return;                                                         // the menu says which one lacks a place
+        if (!ready(triggers(level))) return;                    // the menu says which one lacks something
         lastEnd = null;
         side = player;
         world = level;
         before = CampaignSnapshot.take(level, player);
-        allyTeams(player);
+        for (int i = 0; i < PlayerSlots.COUNT; i++) names[i] = PlayerSlots.owner(false, i, player);
+        allyTeams();
         wasFrozen = CampaignFreeze.frozen();
         if (wasFrozen) CampaignFreeze.set(level.getServer(), false, null);
+        sendHud();
     }
 
     /** ends the test: every unit and the player's resources go back to how they were, and time stops again */
     public static void stop() {
-        for (String[] pair : allied) AlliancesServerEvents.removeAlliance(pair[0], pair[1]);
+        for (int i = alliances.size() - 1; i >= 0; i--) {
+            Alliance a = alliances.get(i);
+            if (a.were) AlliancesServerEvents.addAlliance(a.first, a.second);
+            else AlliancesServerEvents.removeAlliance(a.first, a.second);
+        }
+        boolean was = running();
         if (before != null) {
             before.restore(world);
+            ResourcesServerEvents.resourcesList.removeIf(r -> accounts.contains(r.ownerName));
             if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
         }
         forget();
+        if (was) sendHud();
     }
 
     private static void forget() {
         brought.clear();
         fired.clear();
-        lastRun.clear();
-        allied.clear();
-        seenEnemy.clear();
-        hadUnits = false;
+        firstFired.clear();
+        armed.clear();
+        switched.clear();
+        seen.clear();
+        alliances.clear();
+        accounts.clear();
+        objectives.clear();
+        countdownEnd = 0;
+        countdownLabel = "";
         finished = false;
         wasFrozen = false;
         before = null;
@@ -206,64 +252,161 @@ public class TriggerServerEvents {
     }
 
     @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent evt) {
+        if (running()) sendHud();
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent evt) { forget(); }
 
     @SubscribeEvent
     public static void onTick(TickEvent.ServerTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.END || side == null || finished || CampaignFreeze.frozen() || ++ticks % 10 != 0) return;
+        if (evt.phase != TickEvent.Phase.END || side == null || finished || CampaignFreeze.frozen()) return;
+        ticks++;
+        if (countdownEnd > 0 && (countdownEnd - ticks) % 20 == 0) {
+            sendHud();
+            if (ticks >= countdownEnd) countdownEnd = 0;
+        }
+        if (ticks % 10 == 0) evaluate(world.getServer());
+    }
+
+    /** one look at every trigger; public so that its cost can be measured */
+    public static void evaluate(net.minecraft.server.MinecraftServer server) {
+        if (side == null) return;
         List<Trigger> list = triggers(world);
-        for (int i = 0; i < list.size() && !finished; i++) {
+        boolean news = false;
+        Field field = new Field();
+        for (int i = 0; i < list.size() && side != null && !finished; i++) {
             Trigger t = list.get(i);
-            if (!t.enabled()) continue;
+            if (!switched.getOrDefault(i, t.enabled())) continue;
             if (fired.containsKey(i)) {                 // done once already: again, if it repeats
-                if (t.repeat() > 0 && ticks - lastRun.get(i) >= t.repeat() * 20) {
-                    lastRun.put(i, ticks);
-                    run(t, false);
+                if (t.repeat() > 0 && ticks - fired.get(i) >= t.repeat() * 20) {
+                    fired.put(i, ticks);
+                    run(i, t, false);
+                    field = new Field();
                 }
                 continue;
             }
-            if (t.after() >= 0 && !fired.containsKey(t.after())) continue;
-            if (holds(i, t)) {
+            if (t.after() >= 0 && !firstFired.containsKey(t.after())) continue;
+            if (holds(i, t, field)) {
                 fired.put(i, ticks);
-                lastRun.put(i, ticks);
-                run(t, true);
-                if (world != null) world.getServer().getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
+                firstFired.putIfAbsent(i, ticks);
+                run(i, t, true);
+                field = new Field();                    // the effects may have changed what there is
+                news = true;
             }
+        }
+        if (news && world != null) server.getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
+    }
+
+    // ---- conditions ----
+
+    /** the units on the field, gathered once for all the conditions of one look */
+    private static class Field {
+        final List<LivingEntity> units = new ArrayList<>();
+
+        Field() {
+            for (LivingEntity e : UnitServerEvents.getAllUnits())
+                if (e.isAlive() && e instanceof Unit) units.add(e);
         }
     }
 
-    private static boolean holds(int index, Trigger t) {
-        return switch (t.condition()) {
-            // a timer counts from the start of the test, or from the trigger it waits for
-            case TIMER -> ticks - (t.after() >= 0 ? fired.get(t.after()) : 0) >= t.value() * 20;
-            case ENTER -> ourUnits().stream().anyMatch(u -> near(u.blockPosition(), t.area(), t.value()));
-            case CLEARED -> {
-                boolean enemy = enemyIn(t.area(), t.value());
-                if (enemy) seenEnemy.add(index);
-                yield !enemy && seenEnemy.contains(index);
+    private static boolean holds(int index, Trigger t, Field field) {
+        if (t.conditions().isEmpty()) return true;
+        boolean all = true, any = false;
+        for (int c = 0; c < t.conditions().size(); c++) {       // every one is asked, so that each keeps its memory
+            boolean yes = holds(index + ":" + c, index, t, t.conditions().get(c), field);
+            all &= yes;
+            any |= yes;
+        }
+        return t.any() ? any : all;
+    }
+
+    private static boolean holds(String key, int index, Trigger t, TriggerCondition c, Field field) {
+        return switch (c.type()) {
+            // a timer counts from the start of the test, from the trigger it waits for, or from being switched on
+            case TIMER -> ticks - Math.max(armed.getOrDefault(index, 0), t.after() >= 0 ? firstFired.getOrDefault(t.after(), 0) : 0)
+                    >= c.value() * 20;
+            case UNITS_IN_AREA -> field.units.stream().filter(u -> owns(c.player(), owner(u))
+                    && near(u.blockPosition(), c.pos(), c.value())).count() >= c.count();
+            case AREA_CLEARED -> {
+                boolean enemy = enemyIn(field, c.pos(), c.value());
+                if (enemy) seen.add(key);
+                yield !enemy && seen.contains(key);
             }
-            case LOST -> {
-                boolean none = ourUnits().isEmpty();
-                if (!none) hadUnits = true;
-                yield none && hadUnits;
+            case ALL_LOST -> {
+                boolean none = field.units.stream().noneMatch(u -> owns(c.player(), owner(u)));
+                if (!none) seen.add(key);
+                yield none && seen.contains(key);
+            }
+            case OWN_AT_LEAST -> count(c, field) >= c.count();
+            case OWN_FEWER -> count(c, field) < c.count();
+            case DESTROYED -> {
+                boolean there = c.detail().isEmpty() ? building(c.pos()) != null : unit(field, c.detail()) != null;
+                if (there) seen.add(key);
+                yield !there && seen.contains(key);
+            }
+            case HEALTH_BELOW -> {
+                if (c.detail().isEmpty()) {
+                    BuildingPlacement b = building(c.pos());
+                    if (b != null && b.isBuilt) seen.add(key);
+                    yield seen.contains(key) && (b == null || b.getHealth() * 100 < b.getMaxHealth() * c.value());
+                }
+                LivingEntity u = unit(field, c.detail());
+                if (u != null) seen.add(key);
+                yield seen.contains(key) && (u == null || u.getHealth() * 100 < u.getMaxHealth() * c.value());
+            }
+            case CAPTURED -> {
+                BuildingPlacement b = c.detail().isEmpty() ? building(c.pos()) : null;
+                LivingEntity u = c.detail().isEmpty() ? null : unit(field, c.detail());
+                yield b != null && owns(c.player(), b.ownerName) || u != null && owns(c.player(), owner(u));
+            }
+            case RESOURCE -> ResourcesServerEvents.resourcesList.stream().anyMatch(r -> owns(c.player(), r.ownerName)
+                    && (c.detail().equals("food") ? r.food : c.detail().equals("wood") ? r.wood : r.ore) >= c.count());
+            case RESEARCHED -> {
+                ResourceLocation item = ResourceLocation.tryParse(c.detail());
+                yield item != null && ResearchServerEvents.playerHasResearch(name(c.player()), item);
             }
         };
     }
 
-    private static List<LivingEntity> ourUnits() {
-        List<LivingEntity> out = new ArrayList<>();
-        for (LivingEntity e : UnitServerEvents.getAllUnits())
-            if (e.isAlive() && e instanceof Unit u && u.getOwnerName().equals(side)) out.add(e);
-        return out;
+    /** how many of what a player holds: every unit, every finished building, or one kind of either */
+    private static long count(TriggerCondition c, Field field) {
+        if (c.detail().equals("buildings") || c.detail().startsWith("b:"))
+            return BuildingServerEvents.getBuildings().stream().filter(b -> b.isBuilt && owns(c.player(), b.ownerName)
+                    && (c.detail().equals("buildings") || b.getBuilding().name.equals(c.detail().substring(2)))).count();
+        return field.units.stream().filter(u -> u.isAlive() && owns(c.player(), owner(u))
+                && (c.detail().equals("units") || c.detail().equals("u:" + u.getType().getDescriptionId()))).count();
+    }
+
+    private static BuildingPlacement building(BlockPos origin) {
+        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
+            if (b.originPos.equals(origin)) return b;
+        return null;
+    }
+
+    private static LivingEntity unit(Field field, String id) {
+        for (LivingEntity u : field.units)
+            if (u.isAlive() && u.getStringUUID().equals(id)) return u;
+        return null;
+    }
+
+    private static String owner(LivingEntity unit) { return ((Unit) unit).getOwnerName(); }
+
+    /** the name a player's things are held under in this test */
+    private static String name(int slot) { return names[slot]; }
+
+    private static boolean owns(int slot, String owner) {
+        return owner.equals(name(slot)) || slot == 1 && owner.equals("Enemy");
     }
 
     private static boolean hostile(String owner) {
         return !owner.isEmpty() && !AlliancesServerEvents.isAlliedOrOwned(side, owner);
     }
 
-    private static boolean enemyIn(BlockPos area, int radius) {
-        for (LivingEntity e : UnitServerEvents.getAllUnits())
-            if (e.isAlive() && e instanceof Unit u && hostile(u.getOwnerName()) && near(e.blockPosition(), area, radius)) return true;
+    private static boolean enemyIn(Field field, BlockPos area, int radius) {
+        for (LivingEntity u : field.units)
+            if (u.isAlive() && hostile(owner(u)) && near(u.blockPosition(), area, radius)) return true;
         for (BuildingPlacement b : BuildingServerEvents.getBuildings())
             if (hostile(b.ownerName) && near(b.centrePos, area, radius)) return true;
         return false;
@@ -274,116 +417,252 @@ public class TriggerServerEvents {
         return dx * dx + dz * dz <= (long) radius * radius;
     }
 
-    /** the teams set for the scenario roles hold in a test too */
-    private static void allyTeams(String author) {
-        for (int i = 0; i < PlayerSlots.COUNT; i++)
-            for (int j = i + 1; j < PlayerSlots.COUNT; j++) {
-                var a = ScenarioUtils.getScenarioRole(false, i);
-                var b = ScenarioUtils.getScenarioRole(false, j);
-                if (a == null || b == null || a.teamNumber != b.teamNumber) continue;
-                String first = PlayerSlots.owner(false, i, author), second = PlayerSlots.owner(false, j, author);
-                if (AlliancesServerEvents.isAllied(first, second)) continue;
-                AlliancesServerEvents.addAlliance(first, second);
-                allied.add(new String[] { first, second });
+    // ---- effects ----
+
+    private static void run(int index, Trigger t, boolean first) {
+        for (TriggerEffect e : t.effects()) {
+            if (side == null || finished) return;
+            run(e, first);
+        }
+    }
+
+    private static void run(TriggerEffect e, boolean first) {
+        switch (e.type()) {
+            case MESSAGE -> say(e.text().isEmpty() ? Component.translatable(KEY + "say.message") : Component.literal(e.text()));
+            case OBJECTIVE -> {
+                var old = objectives.get(e.amount());
+                String text = !e.text().isEmpty() ? e.text() : old == null ? "" : old.text();
+                if (text.isEmpty()) return;
+                objectives.put(e.amount(), new TriggerHudPacket.Objective(e.amount(), e.detail(), text));
+                say(Component.translatable(KEY + "say.objective_" + (e.detail().equals("done") || e.detail().equals("failed") ? e.detail() : "new"), text));
+                sendHud();
             }
-    }
-
-    /** queues a player's own buildings; destroy them and the order cannot be filled */
-    private static void train(Trigger t) {
-        String owner = PlayerSlots.roleName(false, t.player());
-        List<ProductionPlacement> places = new ArrayList<>();
-        ProductionItem item = null;
-        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
-            if (b instanceof ProductionPlacement place && place.isBuilt && place.ownerName.equals(owner)
-                    && place.getBuilding() instanceof ProductionBuilding kind)
-                for (ProductionItem made : kind.productions.get())
-                    if (made.getItemName().equals(t.product())) {
-                        item = made;
-                        places.add(place);
-                        break;
-                    }
-        if (places.isEmpty()) {
-            for (ServerPlayer p : world.getServer().getPlayerList().getPlayers())
-                p.sendSystemMessage(Component.translatable("sandbox.reignofnether.trigger.say.no_building", owner, t.product()));
-            return;
-        }
-        BlockPos march = t.point().equals(BlockPos.ZERO) ? null : t.point();
-        for (int i = 0; i < t.amount(); i++) {
-            ProductionPlacement place = places.get(i % places.size());
-            if (place.productionQueue.size() < MAX_QUEUE) place.queueScripted(item, march);
-        }
-    }
-
-    private static void run(Trigger t, boolean first) {
-        switch (t.action()) {
-            case MESSAGE -> announce(t, "sandbox.reignofnether.trigger.say.message");
+            case SPAWN -> {
+                lines(e, first);
+                spawn(e);
+            }
             case TRAIN -> {
-                if (first && !t.text().isEmpty()) announce(t, "");
-                train(t);
+                lines(e, first);
+                train(e);
             }
-            case ATTACK_WAVE -> {
-                if (first) announce(t, "sandbox.reignofnether.trigger.say.attack");
-                if (brought.stream().filter(Entity::isAlive).count() < MAX_BROUGHT)
-                    bring(t, PlayerSlots.roleName(false, t.player()), t.condition().needsArea() ? t.area() : nearestOfOurs(t.point()));
+            case ORDER -> {
+                lines(e, first);
+                order(e);
             }
-            case REINFORCE -> {
-                if (first) announce(t, "sandbox.reignofnether.trigger.say.reinforce");
-                bring(t, side, null);
+            case GIVE -> {
+                lines(e, first);
+                give(e);
+            }
+            case DAMAGE, HEAL -> {
+                lines(e, first);
+                harm(e);
+            }
+            case REMOVE -> {
+                lines(e, first);
+                for (LivingEntity u : inArea(e)) u.discard();
+            }
+            case TELEPORT -> {
+                lines(e, first);
+                int i = 0;
+                for (LivingEntity u : inArea(e)) {
+                    u.stopRiding();
+                    int x = e.to().getX() + i % 5 - 2, z = e.to().getZ() + i / 5 % 8;
+                    i++;
+                    u.teleportTo(x + 0.5, TerrainEdit.ground(world, x, z) + 1, z + 0.5);
+                    Unit.fullResetBehaviours((Unit) u);
+                }
             }
             case RESOURCES -> {
-                if (first) announce(t, "sandbox.reignofnether.trigger.say.resources");
-                ResourcesServerEvents.addSubtractResources(new Resources(side, t.amount(), t.amount(), t.amount()));
+                lines(e, first);
+                boolean all = e.detail().equals("all");
+                if (ResourcesServerEvents.resourcesList.stream().noneMatch(r -> r.ownerName.equals(name(e.player())))) {
+                    ResourcesServerEvents.resourcesList.add(new Resources(name(e.player()), 0, 0, 0));
+                    accounts.add(name(e.player()));
+                }
+                ResourcesServerEvents.addSubtractResources(new Resources(name(e.player()),
+                        all || e.detail().equals("food") ? e.amount() : 0, all || e.detail().equals("wood") ? e.amount() : 0,
+                        all || e.detail().equals("ore") ? e.amount() : 0));
+            }
+            case ALLIANCE -> {
+                lines(e, first);
+                String one = name(e.player()), two = name(Math.max(0, e.other()));
+                if (one.equals(two)) return;
+                boolean ally = e.detail().equals("ally");
+                if (AlliancesServerEvents.isAllied(one, two) == ally) return;
+                alliances.add(new Alliance(one, two, !ally));
+                if (ally) AlliancesServerEvents.addAlliance(one, two);
+                else AlliancesServerEvents.removeAlliance(one, two);
+            }
+            case CAMERA -> {
+                lines(e, first);
+                for (ServerPlayer p : world.getServer().getPlayerList().getPlayers())
+                    CameraClientboundPacket.forceMoveCam(p, e.pos(), 30, 30, 30);
+            }
+            case SOUND -> SoundClientboundPacket.playSoundForAllPlayers(Trigger.named(SoundAction.class, e.detail(), SoundAction.BELL));
+            case COUNTDOWN -> {
+                countdownEnd = ticks + e.amount() * 20;
+                countdownLabel = e.text();
+                sendHud();
+            }
+            case ENABLE, DISABLE -> {
+                lines(e, first);
+                if (e.amount() < 0) return;
+                boolean on = e.type() == TriggerEffect.Type.ENABLE;
+                switched.put(e.amount(), on);
+                if (on) {                                   // armed afresh: it can fire again, its timer starts now
+                    fired.remove(e.amount());
+                    armed.put(e.amount(), ticks);
+                    seen.removeIf(key -> key.startsWith(e.amount() + ":"));
+                }
             }
             case VICTORY, DEFEAT -> {
-                announce(t, t.action() == Trigger.Action.VICTORY ? "sandbox.reignofnether.trigger.say.victory"
-                        : "sandbox.reignofnether.trigger.say.defeat");
+                boolean won = e.type() == TriggerEffect.Type.VICTORY;
+                Component line = e.text().isEmpty() ? Component.translatable(KEY + (won ? "say.victory" : "say.defeat")) : Component.literal(e.text());
+                say(line);
+                for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) {
+                    p.connection.send(new ClientboundSetSubtitleTextPacket(line));
+                    p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(KEY + (won ? "victory" : "defeat"))));
+                }
                 // the match is over: the field stays as it is, time stopped if it was before, until the author presses stop
-                lastEnd = t.action();
+                lastEnd = e.type();
                 finished = true;
+                countdownEnd = 0;
+                sendHud();
                 if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
             }
         }
     }
 
-    private static BlockPos nearestOfOurs(BlockPos from) {
+    private static final String KEY = "sandbox.reignofnether.trigger.";
+
+    private static void say(Component line) {
+        for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) p.sendSystemMessage(line);
+    }
+
+    /** the author's line that goes with an effect, said the first time only */
+    private static void lines(TriggerEffect e, boolean first) {
+        if (first && !e.text().isEmpty()) say(Component.literal(e.text()));
+    }
+
+    /** a player's living units in the effect's circle */
+    private static List<LivingEntity> inArea(TriggerEffect e) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity u : new Field().units)
+            if (owns(e.player(), owner(u)) && near(u.blockPosition(), e.pos(), e.radius())) out.add(u);
+        return out;
+    }
+
+    private static List<BuildingPlacement> buildingsInArea(TriggerEffect e) {
+        List<BuildingPlacement> out = new ArrayList<>();
+        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
+            if (owns(e.player(), b.ownerName) && near(b.centrePos, e.pos(), e.radius())) out.add(b);
+        return out;
+    }
+
+    private static void spawn(TriggerEffect e) {
+        @SuppressWarnings("unchecked")          // only the mod's units are taken
+        var type = (EntityType<? extends Mob>) ForgeRegistries.ENTITY_TYPES.getValue(
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, e.detail().endsWith("_unit") ? e.detail() : "vindicator_unit"));
+        if (type == null || !world.hasChunkAt(e.pos()) || brought.stream().filter(Entity::isAlive).count() >= MAX_BROUGHT) return;
+        String owner = name(e.player());
+        BlockPos march = !e.to().equals(BlockPos.ZERO) ? e.to() : hostile(owner) ? nearest(side, e.pos()) : null;
+        for (int i = 0; i < e.amount(); i++) {
+            int x = e.pos().getX() + i % 5 - 2, z = e.pos().getZ() + i / 5;
+            Entity unit = UnitServerEvents.spawnMob(type, world, new BlockPos(x, TerrainEdit.ground(world, x, z), z), owner);
+            if (unit == null) continue;
+            brought.add(unit);
+            if (march != null && unit instanceof AttackerUnit attacker) attacker.setAttackMoveTarget(march);
+        }
+    }
+
+    private static BlockPos nearest(String owner, BlockPos from) {
         BlockPos best = null;
-        for (LivingEntity e : ourUnits())
-            if (best == null || e.blockPosition().distSqr(from) < best.distSqr(from)) best = e.blockPosition();
+        for (LivingEntity u : new Field().units)
+            if (owner(u).equals(owner) && (best == null || u.blockPosition().distSqr(from) < best.distSqr(from))) best = u.blockPosition();
         return best;
     }
 
-    private static void bring(Trigger t, String owner, BlockPos march) {
-        @SuppressWarnings("unchecked")          // every name in Trigger.UNITS is one of the mod's mobs
-        var type = (EntityType<? extends Mob>) ForgeRegistries.ENTITY_TYPES.getValue(
-                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, t.unitName()));
-        if (type == null || !world.hasChunkAt(t.point())) return;
-        for (int i = 0; i < t.amount(); i++) {
-            int x = t.point().getX() + i % 5 - 2, z = t.point().getZ() + i / 5;
-            Entity e = UnitServerEvents.spawnMob(type, world, new BlockPos(x, TerrainEdit.ground(world, x, z), z), owner);
-            if (e == null) continue;
-            brought.add(e);
-            if (march != null && e instanceof AttackerUnit attacker) attacker.setAttackMoveTarget(march);
+    /** queues a player's own buildings; destroy them and the order cannot be filled */
+    private static void train(TriggerEffect e) {
+        List<ProductionPlacement> places = new ArrayList<>();
+        ProductionItem item = null;
+        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
+            if (b instanceof ProductionPlacement place && place.isBuilt && owns(e.player(), place.ownerName)
+                    && place.getBuilding() instanceof ProductionBuilding kind)
+                for (ProductionItem made : kind.productions.get())
+                    if (made.getItemName().equals(e.detail())) {
+                        item = made;
+                        places.add(place);
+                        break;
+                    }
+        if (places.isEmpty()) {
+            say(Component.translatable(KEY + "say.no_building", name(e.player()), e.detail()));
+            return;
+        }
+        BlockPos march = e.to().equals(BlockPos.ZERO) ? null : e.to();
+        for (int i = 0; i < e.amount(); i++) {
+            ProductionPlacement place = places.get(i % places.size());
+            if (place.productionQueue.size() < MAX_QUEUE) place.queueScripted(item, march);
         }
     }
 
-    private static void announce(Trigger t, String key) {
-        Component line = t.text().isEmpty() ? Component.translatable(key) : Component.literal(t.text());
-        boolean end = t.action() == Trigger.Action.VICTORY || t.action() == Trigger.Action.DEFEAT;
-        for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) {
-            p.sendSystemMessage(line);
-            if (end) {
-                p.connection.send(new ClientboundSetSubtitleTextPacket(line));
-                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(t.action() == Trigger.Action.VICTORY
-                        ? "sandbox.reignofnether.trigger.victory" : "sandbox.reignofnether.trigger.defeat")));
-            }
+    private static void order(TriggerEffect e) {
+        Map<String, List<Integer>> byOwner = new HashMap<>();       // an order is only taken from the unit's own owner
+        for (LivingEntity u : inArea(e)) byOwner.computeIfAbsent(owner(u), k -> new ArrayList<>()).add(u.getId());
+        UnitAction action = switch (e.detail()) {
+            case "move" -> UnitAction.MOVE;
+            case "hold" -> UnitAction.HOLD;
+            case "stop" -> UnitAction.STOP;
+            default -> UnitAction.ATTACK_MOVE;
+        };
+        BlockPos at = action == UnitAction.MOVE || action == UnitAction.ATTACK_MOVE ? e.to() : BlockPos.ZERO;
+        byOwner.forEach((owner, ids) -> UnitServerEvents.addActionItem(owner, action, -1,
+                ids.stream().mapToInt(Integer::intValue).toArray(), at, BlockPos.ZERO));
+    }
+
+    private static void give(TriggerEffect e) {
+        String to = e.other() < 0 ? "" : name(e.other());
+        List<LivingEntity> units = inArea(e);
+        for (BuildingPlacement b : buildingsInArea(e))
+            SandboxServer.setBuildingOwner(b.originPos, to);
+        if (!units.isEmpty()) {
+            units.forEach(u -> Unit.fullResetBehaviours((Unit) u));
+            SandboxServer.setUnitOwner(units.stream().mapToInt(Entity::getId).toArray(), to);
         }
+    }
+
+    private static void harm(TriggerEffect e) {
+        for (LivingEntity u : inArea(e))
+            if (e.type() == TriggerEffect.Type.HEAL) u.heal(e.amount());
+            else u.hurt(world.damageSources().magic(), e.amount());
+        if (e.type() == TriggerEffect.Type.DAMAGE)
+            for (BuildingPlacement b : buildingsInArea(e)) b.destroyRandomBlocks(e.amount());
+    }
+
+    /** the teams set for the scenario roles hold in a test too */
+    private static void allyTeams() {
+        for (int i = 0; i < PlayerSlots.COUNT; i++)
+            for (int j = i + 1; j < PlayerSlots.COUNT; j++) {
+                var a = ScenarioUtils.getScenarioRole(false, i);
+                var b = ScenarioUtils.getScenarioRole(false, j);
+                if (a == null || b == null || a.teamNumber != b.teamNumber) continue;
+                String first = name(i), second = name(j);
+                if (AlliancesServerEvents.isAllied(first, second)) continue;
+                AlliancesServerEvents.addAlliance(first, second);
+                alliances.add(new Alliance(first, second, false));
+            }
     }
 
     // ---- client copy and commands ----
 
+    private static void sendHud() {
+        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
+                new TriggerHudPacket(objectives(), countdownEnd > 0 ? countdownSeconds() : 0, countdownLabel));
+    }
+
     public static void sync(ServerPlayer player) {
         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),
-                new TriggerSyncPacket(running(), finished, CampaignFreeze.frozen(), new ArrayList<>(triggers(player.serverLevel())), new ArrayList<>(fired.keySet())));
+                new TriggerSyncPacket(running(), finished, CampaignFreeze.frozen(), new ArrayList<>(triggers(player.serverLevel())), new ArrayList<>(firstFired.keySet())));
     }
 
     /** /roce-trigger text <number> <message>: the author's own words for a trigger */

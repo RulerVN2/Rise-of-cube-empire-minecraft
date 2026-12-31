@@ -466,5 +466,10 @@ public final class PacketHandler {
                 .decoder(com.solegendary.reignofnether.sandbox.TriggerSyncPacket::new)
                 .consumerMainThread(com.solegendary.reignofnether.sandbox.TriggerSyncPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(com.solegendary.reignofnether.sandbox.TriggerHudPacket.class, index++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.solegendary.reignofnether.sandbox.TriggerHudPacket::encode)
+                .decoder(com.solegendary.reignofnether.sandbox.TriggerHudPacket::new)
+                .consumerMainThread(com.solegendary.reignofnether.sandbox.TriggerHudPacket::handle)
+                .add();
     }
 }

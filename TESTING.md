@@ -5742,3 +5742,20 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Limits: 20 orders queued per building, an attack wave waits while 200 trigger units are alive.
 - GameTest campaignTriggersTrainTheOtherPlayersUnits (batch roce_orders). Real client by mouse, Vietnamese: barracks placed for Player 2, training trigger made in the editor, test run, swordsmen trained and marched to the point, Stop removed them; owner button moved the barracks to Player 3.
 - Not checked: publishing such a map and playing it as a scenario match, teams other than the default, renamed roles (pieces keep the old owner name), two human players, long runs with many repeats.
+
+## ron-core: campaign triggers with several conditions and effects (sandbox test only)
+
+A trigger now holds up to 8 conditions (all of them, or any one) and up to 8 effects done in order. Saved triggers from the first format still load.
+
+- Conditions: time passed, units in an area, area cleared, all units lost, owns at least / fewer than (any unit, any building, one kind), target destroyed, target health below, target captured, resources, research done.
+- Effects: message, objective list, create units, train units, order units (attack-move, move, hold, stop), change owner, damage, heal, remove, teleport, give or take resources, change alliance, move the camera, play a sound, countdown, switch a trigger on or off, victory, defeat.
+- Editor: pages "Trigger / When / Then", searchable lists for the long choices, a target is picked by clicking a building or unit on the map.
+- Stopping a test also puts back every player's resources and the alliances.
+
+Checked:
+- GameTest `campaignTriggerConditionsAndEffects`: every condition and effect. `campaignTriggersAreCheap`: 30 triggers x 8 conditions with 300 units took 0.85 ms per look (one look every 10 ticks).
+- All GameTests in a clean copy: "All 167 required tests passed". One earlier run failed `peasantsbuildeveryancientbuilding` (Ancient Pasture 85/100 in time); it passed on the rerun.
+- Real client, mouse: built a trigger with an objective, a countdown and an attack; picked a unit as a target; searched the unit list.
+- Real client, about 220 units fighting: the server held 20 TPS (mean tick 13-16 ms) and the frame rate was the same with and without 30 heavy triggers (13-15 FPS with software rendering, so only the comparison means anything). No "Can't keep up", no crash.
+
+Not checked: two human players, playing a map as a scenario match (triggers still run only in the sandbox test), other GUI scales, the research condition with a mouse, a real graphics card.
