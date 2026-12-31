@@ -230,6 +230,7 @@ public class SandboxClientEvents {
                     case UNITS -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/spawn_egg.png");
                     case BUILDINGS -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/crafting_table_front.png");
                     case CUSTOM_BUILDINGS -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/smithing_table_front.png");
+                    case TERRAIN -> ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/grass_block_side.png");
                 },
                 (Keybinding) null,
                 () -> false,
@@ -239,12 +240,14 @@ public class SandboxClientEvents {
                     switch (sandboxMenuType) {
                         case UNITS -> sandboxMenuType = SandboxMenuType.BUILDINGS;
                         case BUILDINGS -> sandboxMenuType = SandboxMenuType.CUSTOM_BUILDINGS;
-                        case CUSTOM_BUILDINGS -> sandboxMenuType = SandboxMenuType.UNITS;
+                        case CUSTOM_BUILDINGS -> sandboxMenuType = SandboxMenuType.TERRAIN;
+                        case TERRAIN -> sandboxMenuType = SandboxMenuType.UNITS;
                     }
                 },
                 () -> {
                     switch (sandboxMenuType) {
-                        case UNITS -> sandboxMenuType = SandboxMenuType.CUSTOM_BUILDINGS;
+                        case UNITS -> sandboxMenuType = SandboxMenuType.TERRAIN;
+                        case TERRAIN -> sandboxMenuType = SandboxMenuType.CUSTOM_BUILDINGS;
                         case BUILDINGS -> sandboxMenuType = SandboxMenuType.UNITS;
                         case CUSTOM_BUILDINGS -> sandboxMenuType = SandboxMenuType.BUILDINGS;
                     }
@@ -252,7 +255,8 @@ public class SandboxClientEvents {
                 List.of(
                         fcs(I18n.get("sandbox.reignofnether.menu_type_button_units"), sandboxMenuType == SandboxMenuType.UNITS),
                         fcs(I18n.get("sandbox.reignofnether.menu_type_button_buildings"), sandboxMenuType == SandboxMenuType.BUILDINGS),
-                        fcs(I18n.get("sandbox.reignofnether.menu_type_button_custom_buildings"), sandboxMenuType == SandboxMenuType.CUSTOM_BUILDINGS)
+                        fcs(I18n.get("sandbox.reignofnether.menu_type_button_custom_buildings"), sandboxMenuType == SandboxMenuType.CUSTOM_BUILDINGS),
+                        fcs(I18n.get("sandbox.reignofnether.menu_type_button_terrain"), sandboxMenuType == SandboxMenuType.TERRAIN)
                 )
         );
     }

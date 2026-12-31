@@ -1097,6 +1097,8 @@ public class HudClientEvents {
 
             ArrayList<Button> actionButtons = new ArrayList<>();
             actionButtons.add(SandboxClientEvents.getCycleBuildingOrUnitsButton());
+            boolean terrain = SandboxClientEvents.sandboxMenuType == SandboxMenuType.TERRAIN;   // ROCE: nothing to own or cheat there
+            if (!terrain) {
             actionButtons.add(SandboxClientEvents.getToggleFactionButton());
             actionButtons.add(SandboxClientEvents.getToggleRelationshipButton());
 
@@ -1107,6 +1109,7 @@ public class HudClientEvents {
             }
             actionButtons.add(SandboxClientEvents.getToggleNonUnitControlButton());
             actionButtons.add(SandboxClientEvents.getSortCustomBuildingsButton());
+            }
 
             for (Button actionButton : actionButtons) {
                 if (!actionButton.isHidden.get()) {
@@ -1122,6 +1125,7 @@ public class HudClientEvents {
                 case UNITS -> SandboxClientEvents.getUnitMenuButtons();
                 case BUILDINGS -> SandboxClientEvents.getBuildingMenuButtons();
                 case CUSTOM_BUILDINGS -> List.copyOf(SandboxClientEvents.getCustomBuildingButtons());
+                case TERRAIN -> com.solegendary.reignofnether.sandbox.TerrainClientEvents.buttons();
             };
 
             List<Button> shownAbilities = abilityButtons.stream()

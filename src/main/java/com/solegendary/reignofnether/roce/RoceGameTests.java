@@ -5580,4 +5580,142 @@ public class RoceGameTests {
             helper.succeed();
         });
     }
+
+    // ---- sandbox terrain tools ----
+
+    private static final java.util.UUID TERRAIN_PLAYER = java.util.UUID.fromString("00000000-0000-0000-0000-00000000007e");
+
+    /** a 25 x 25 pad of grass over dirt, its surface one block above the floor of the test */
+    private static BlockPos terrainPad(GameTestHelper h) {
+        var level = h.getLevel();
+        com.solegendary.reignofnether.roce.MapRestore.clear();
+        BlockPos c = h.absolutePos(new BlockPos(16, 6, 16));
+        for (int dx = -12; dx <= 12; dx++)
+            for (int dz = -12; dz <= 12; dz++) {
+                for (int y = c.getY() + 1; y < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, c.getX() + dx, c.getZ() + dz); y++)
+                    level.setBlock(new BlockPos(c.getX() + dx, y, c.getZ() + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+                for (int dy = -4; dy < 0; dy++) level.setBlock(c.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 18);
+                level.setBlock(c.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 18);
+            }
+        return c;
+    }
+
+    private static java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> terrainSnapshot(GameTestHelper h, BlockPos c) {
+        var map = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, -6, -12), c.offset(12, 30, 12))) map.put(p.immutable(), h.getLevel().getBlockState(p));
+        return map;
+    }
+
+    private static int terrainDiff(GameTestHelper h, java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before) {
+        int n = 0;
+        for (var e : before.entrySet()) if (h.getLevel().getBlockState(e.getKey()) != e.getValue()) n++;
+        return n;
+    }
+
+    private static void terrain(GameTestHelper h, int stroke, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool tool, BlockPos pos, BlockPos from, int radius, int material, int flat) {
+        com.solegendary.reignofnether.sandbox.TerrainEdit.apply(h.getLevel(), TERRAIN_PLAYER, stroke, tool, pos, from, radius, material, flat);
+    }
+
+    private static int terrainUndo(GameTestHelper h) { return com.solegendary.reignofnether.sandbox.TerrainEdit.undo(h.getLevel(), TERRAIN_PLAYER); }
+
+    private static int logs(GameTestHelper h, BlockPos c) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, 1, -12), c.offset(12, 30, 12)))
+            if (h.getLevel().getBlockState(p).is(net.minecraft.tags.BlockTags.LOGS)) n++;
+        return n;
+    }
+
+    @GameTest(template = "empty", batch = "roce_terrain", timeoutTicks = 100)
+    public static void sandboxTerrainToolsAndUndo(GameTestHelper h) {
+        var T = com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.class;
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        var start = terrainSnapshot(h, c);
+
+        // paint (sand), then raise a hill, then undo both
+        terrain(h, 1, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.PAINT, c, c, 3, 5, 0);
+        int surface = com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX(), c.getZ());
+        h.assertTrue(level.getBlockState(c).is(net.minecraft.world.level.block.Blocks.SAND), "not painted: allowed " + com.solegendary.reignofnether.sandbox.TerrainEdit.allowed()
+                + " pad " + c + " ground " + surface + " " + level.getBlockState(new BlockPos(c.getX(), surface, c.getZ())) + " below pad " + level.getBlockState(c));
+        h.assertTrue(level.getBlockState(c.offset(5, 0, 0)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK), "painted outside the brush");
+        for (int i = 0; i < 12; i++) terrain(h, 2, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.RAISE, c, c, 6, 0, 0);
+        int top = com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX(), c.getZ());
+        h.assertTrue(top >= c.getY() + 5, "hill only " + (top - c.getY()));
+        for (int dx = -7; dx < 7; dx++) {
+            int step = com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX() + dx + 1, c.getZ())
+                    - com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX() + dx, c.getZ());
+            h.assertTrue(Math.abs(step) <= 2, "cliff of " + step + " at " + dx);
+        }
+        h.assertTrue(terrainUndo(h) > 0, "nothing undone");
+        h.assertTrue(com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX(), c.getZ()) == c.getY(), "hill stayed after one undo");
+        terrainUndo(h);
+        h.assertTrue(terrainDiff(h, start) == 0, "paint and raise undo left " + terrainDiff(h, start));
+
+        // lower, flatten back, smooth
+        for (int i = 0; i < 3; i++) terrain(h, 3, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.LOWER, c, c, 4, 0, 0);
+        h.assertTrue(com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX(), c.getZ()) < c.getY() - 1, "not lowered");
+        for (int i = 0; i < 4; i++) terrain(h, 4, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.FLATTEN, c, c, 6, 0, c.getY());
+        for (int dx = -4; dx <= 4; dx++)
+            h.assertTrue(com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX() + dx, c.getZ()) == c.getY(), "not level at " + dx);
+        terrainUndo(h); terrainUndo(h);
+        h.assertTrue(terrainDiff(h, start) == 0, "lower and flatten undo left " + terrainDiff(h, start));
+        level.setBlock(c.above(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 18);
+        level.setBlock(c.above(2), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 18);
+        for (int i = 0; i < 3; i++) terrain(h, 5, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.SMOOTH, c, c, 2, 0, 0);
+        h.assertTrue(com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX(), c.getZ()) < c.getY() + 2, "spike not smoothed");
+        terrainUndo(h);
+        level.setBlock(c.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        level.setBlock(c.above(2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+
+        // trees of every kind and the mix, then erase them whole
+        for (int kind = 0; kind < com.solegendary.reignofnether.sandbox.TerrainEdit.TREES.length; kind++) {
+            for (int i = 0; i < 6; i++) terrain(h, 10 + kind, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.TREES, c, c, 8, kind, 0);
+            h.assertTrue(logs(h, c) > 0, "no " + com.solegendary.reignofnether.sandbox.TerrainEdit.TREES[kind] + " trees");
+            terrainUndo(h);
+            h.assertTrue(terrainDiff(h, start) == 0, "tree undo left " + terrainDiff(h, start) + " for kind " + kind);
+        }
+        for (int i = 0; i < 4; i++) terrain(h, 30, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.TREES, c, c, 5, 0, 0);
+        terrain(h, 31, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.ERASE, c, c, 10, 0, 0);
+        h.assertTrue(logs(h, c) == 0, "erase left " + logs(h, c) + " logs");
+        terrainUndo(h); terrainUndo(h);
+        h.assertTrue(terrainDiff(h, start) == 0, "erase undo left " + terrainDiff(h, start));
+
+        // a road over a hill: unbroken, one block steps at most, erased back to grass
+        for (int i = 0; i < 4; i++) terrain(h, 40, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.RAISE, c, c, 4, 0, 0);
+        terrain(h, 41, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.ROAD, c.offset(10, 0, 0), c.offset(-10, 0, 0), 3, 0, 0);
+        int last = Integer.MIN_VALUE;
+        for (int dx = -10; dx <= 10; dx++) {
+            int y = com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX() + dx, c.getZ());
+            h.assertTrue(level.getBlockState(new BlockPos(c.getX() + dx, y, c.getZ())).is(net.minecraft.world.level.block.Blocks.DIRT_PATH), "road broken at " + dx);
+            h.assertTrue(last == Integer.MIN_VALUE || Math.abs(y - last) <= 1, "road steps " + (y - last) + " at " + dx);
+            last = y;
+        }
+        terrain(h, 42, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.ERASE, c, c, 10, 0, 0);
+        for (int dx = -10; dx <= 10; dx++) {
+            int y = com.solegendary.reignofnether.sandbox.TerrainEdit.ground(level, c.getX() + dx, c.getZ());
+            h.assertTrue(!level.getBlockState(new BlockPos(c.getX() + dx, y, c.getZ())).is(net.minecraft.world.level.block.Blocks.DIRT_PATH), "road not erased at " + dx);
+        }
+        terrainUndo(h); terrainUndo(h); terrainUndo(h);
+        h.assertTrue(terrainDiff(h, start) == 0, "road undo left " + terrainDiff(h, start));
+
+        // chests are left alone, a unit is not buried, and nothing can be drawn during a match
+        BlockPos chest = c.offset(3, 1, 0);
+        level.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 18);
+        var unit = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c, "terrain_test");
+        for (int i = 0; i < 4; i++) terrain(h, 50, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.RAISE, c, c, 5, 0, 0);
+        h.assertTrue(level.getBlockState(chest).is(net.minecraft.world.level.block.Blocks.CHEST), "chest moved");
+        h.assertTrue(level.noCollision(unit), "unit buried at " + unit.blockPosition());
+        terrainUndo(h);
+        unit.discard();
+        level.setBlock(chest, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        com.solegendary.reignofnether.roce.MapRestore.start();
+        terrain(h, 60, com.solegendary.reignofnether.sandbox.TerrainEdit.Tool.PAINT, c, c, 3, 5, 0);
+        h.assertTrue(level.getBlockState(c).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK), "painted during a match");
+        com.solegendary.reignofnether.roce.MapRestore.clear();
+        h.succeed();
+    }
+    @AfterBatch(batch = "roce_terrain") public static void clearAfterTerrain(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.roce.MapRestore.clear();
+        clearLeftovers(level);
+    }
 }

@@ -448,5 +448,11 @@ public final class PacketHandler {
                 .decoder(ItemShopClientboundPacket::new)
                 .consumerMainThread(ItemShopClientboundPacket::handle)
                 .add();
+
+        INSTANCE.messageBuilder(com.solegendary.reignofnether.sandbox.TerrainPacket.class, index++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.solegendary.reignofnether.sandbox.TerrainPacket::encode)
+                .decoder(com.solegendary.reignofnether.sandbox.TerrainPacket::new)
+                .consumerMainThread(com.solegendary.reignofnether.sandbox.TerrainPacket::handle)
+                .add();
     }
 }

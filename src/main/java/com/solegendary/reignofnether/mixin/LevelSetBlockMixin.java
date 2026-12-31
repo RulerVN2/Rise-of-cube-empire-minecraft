@@ -16,8 +16,9 @@ public class LevelSetBlockMixin {
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
             at = @At("HEAD"))
     private void roce$recordBlock(BlockPos pos, BlockState state, int flags, int depth, CallbackInfoReturnable<Boolean> cir) {
-        if (!MapRestore.recording()) return;
         Level self = (Level) (Object) this;
+        com.solegendary.reignofnether.sandbox.TerrainEdit.capture(self, pos);     // sandbox terrain undo
+        if (!MapRestore.recording()) return;
         if (self instanceof ServerLevel sl && sl.dimension() == Level.OVERWORLD && !self.isOutsideBuildHeight(pos))
             MapRestore.record(pos.immutable(), self.getBlockState(pos));
     }

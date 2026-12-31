@@ -5670,3 +5670,13 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Warship health down 30%, transport ship health down 20% (200 to 160). Damage, armour, reload and prices are unchanged.
 - Tested: unit tests and all game tests (the one failure is the local, uncommitted gathering prototype). Sea fights were
   not timed in the real game, and no match against towers or ranged units was played.
+
+## ron-core: sandbox terrain tools (trial)
+
+- New sandbox tab "Terrain": paint ground (14 kinds), road (click point to point, 5 surfaces), trees (7 kinds and a mix),
+  raise, lower, level, smooth, erase, brush radius 1 to 10, undo (button or Ctrl+Z, one mouse stroke per step).
+- Sandbox players with op rights only, and not while a match is running. Buildings, chests and unbreakable blocks are left
+  alone; units swallowed by new ground are set on top. Undo history is kept until the server stops.
+- Tested: a game test running every tool and its undo; in the real client the menu and brushes by mouse (a temporary
+  helper placed the cursor), and the drawn terrain was still there after a server restart.
+- Not tested: two players, a normal (not flat) world, Ctrl+Z by keyboard, performance on a weak computer.
