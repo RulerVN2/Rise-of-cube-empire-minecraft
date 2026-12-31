@@ -12,7 +12,6 @@ import net.minecraft.client.model.EntityModel;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -489,8 +488,9 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
     public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
         Matrix4f pose = ps.last().pose();
         Matrix3f nrm = ps.last().normal();
-        Vector4f v = new Vector4f();
+        Vector3f v = new Vector3f();
         Vector3f nv = new Vector3f();
+        Matrix4f local = new Matrix4f();
         for (int i = 0; i < names.length; i++) {
             boolean over = overClip != null && overlayBones.contains(names[i]);
             Clip c0 = over ? overClip : clip;
@@ -517,18 +517,22 @@ public class RoceBbModel<T extends Mob> extends EntityModel<T> {
                     .translate(-o[0], -o[1], -o[2]);
             if (hideAura && auraBones.contains(names[i])) continue;
             float[] q = quads[i];
+            // one matrix per bone, and the all-at-once vertex call that vanilla cubes use: the step-by-step
+            // calls made and threw away two objects for every corner, the largest cost of a big battle
+            local.set(pose).translate(0.0F, 1.5F, 0.0F).scale(1.0F / 16.0F, -1.0F / 16.0F, 1.0F / 16.0F).mul(m);
             for (int k = 0; k + 22 < q.length; k += 23) {
                 nv.set(q[k + 20], q[k + 21], q[k + 22]);
                 m.transformDirection(nv);
                 // Hidden FX and loads can have zero scale, including from a parent.
                 if (nv.lengthSquared() == 0.0F) continue;
                 nv.normalize();
+                nv.y = -nv.y;
+                nrm.transform(nv);
                 for (int c = 0; c < 4; c++) {
                     int p = k + c * 5;
-                    v.set(q[p], q[p + 1], q[p + 2], 1.0F);
-                    m.transform(v);
-                    vc.vertex(pose, v.x / 16.0F, (24.0F - v.y) / 16.0F, v.z / 16.0F).color(r, g, b, a).uv(q[p + 3] / texW, q[p + 4] / texH)
-                            .overlayCoords(overlay).uv2(light).normal(nrm, nv.x, -nv.y, nv.z).endVertex();
+                    local.transformPosition(v.set(q[p], q[p + 1], q[p + 2]));
+                    vc.vertex(v.x, v.y, v.z, r, g, b, a, q[p + 3] / texW, q[p + 4] / texH,
+                            overlay, light, nv.x, nv.y, nv.z);
                 }
             }
         }

@@ -5494,4 +5494,26 @@ public class RoceGameTests {
         helper.assertTrue(missing.isEmpty(), "no item for the portrait block of " + missing);
         helper.succeed();
     }
+
+    /** a death gives a nearby hero at most three orbs, worth together what one orb for every two points gave */
+    @GameTest(template = "empty", batch = "roce_orbs", timeoutTicks = 100)
+    public static void heroOrbsAreFewAndAddUp(GameTestHelper helper) {
+        var hero = helper.spawn(com.solegendary.reignofnether.registrars.EntityRegistrar.ROYAL_GUARD_UNIT.get(), new net.minecraft.core.BlockPos(1, 2, 1));
+        var victim = helper.spawn(com.solegendary.reignofnether.registrars.EntityRegistrar.RAVAGER_UNIT.get(), new net.minecraft.core.BlockPos(6, 2, 6));
+        hero.setOwnerName("OrbHero");
+        victim.setOwnerName("OrbFoe");
+        int points = (victim.getCost().population + 1) * 5;
+        var area = victim.getBoundingBox().inflate(8);
+        helper.runAfterDelay(5, () -> {
+            victim.kill();
+            var orbs = helper.getLevel().getEntitiesOfClass(com.solegendary.reignofnether.hero.HeroExperienceOrb.class, area);
+            int worth = 0;
+            for (var orb : orbs) worth += orb.getValue();
+            helper.assertTrue(!orbs.isEmpty() && orbs.size() <= 3, orbs.size() + " orbs for " + points + " points");
+            helper.assertTrue(worth == points / 2, "orbs worth " + worth + " for " + points + " points");
+            orbs.forEach(net.minecraft.world.entity.Entity::discard);
+            hero.discard();
+            helper.succeed();
+        });
+    }
 }

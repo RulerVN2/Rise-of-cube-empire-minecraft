@@ -75,16 +75,20 @@ public class HeroServerEvents {
                             if (evt.getEntity() instanceof HeroUnit killedHero)
                                 expValue += killedHero.getHeroLevel() * 5;
 
+                            // ROCE: at most three orbs a death for each hero, not one for every two points (fifteen
+                            // entities for one dead soldier). Even shares, so the experience adds up the same.
+                            int share = Math.max(2, ((expValue + 5) / 6) * 2);
                             while (expValue > 0) {
+                                int value = Math.min(share, expValue);
                                 HeroExperienceOrb expOrb = HeroExperienceOrb.newOrb(level,
                                         heroUnit,
                                         deadOwner.isBlank(),
                                         evt.getEntity().getX(),
                                         evt.getEntity().getY(),
                                         evt.getEntity().getZ(),
-                                        expValue >= 2 ? 2 : 1
+                                        value
                                 );
-                                expValue -= expValue >= 2 ? 2 : 1;
+                                expValue -= value;
                                 evt.getEntity().level().addFreshEntity(expOrb);
                             }
                         }
