@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  *  swing (20, 18, 16, then 13 ticks, no faster), and {@link #CALM_TICKS} ticks without a landed blow start over. Damage never changes. */
 public class NetherGuardUnit extends RoceVillagerSoldier {
 
-    final static public float maxHealth = 90f, movementSpeed = 0.27f, attackDamage = 4f, attacksPerSecond = 1f, attackRange = 2f, armorValue = 3f, rangedDamageResist = 0f;
+    final static public float maxHealth = 90f, movementSpeed = 0.27f, attackDamage = 6f, attacksPerSecond = 1f, attackRange = 2f, armorValue = 3f, rangedDamageResist = 0f;
     /** ticks between two blows after 0, 1, 2 and 3 landed ones */
     public static final int[] CYCLE = {20, 18, 16, 13};
     public static final int CALM_TICKS = 60;

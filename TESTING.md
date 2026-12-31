@@ -5637,3 +5637,7 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Measured in a container without a graphics card, so the frame rates are only good for comparing with each other. Server
   mean tick stayed under 35 ms up to 400 units.
 - Not tested: a real graphics card, two players, maps with terrain and buildings in the battle.
+
+## ron-core: Nether Guard damage
+
+- Nether Guard damage 4 -> 6 (owner asked for +2). Game tests and unit tests run; no balance match-ups.
