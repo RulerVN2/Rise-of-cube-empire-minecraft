@@ -5781,3 +5781,17 @@ Not checked: patrol and guard by eye in a real client, orders for ships, two pla
 GameTests now build all five: Steam Submarine, Raider Flagship, Witch Destroyer, Nether Cruiser and Ancient Caravel are each refused without their faction's greatest building and launched with it. No game code changed.
 
 Checked: all GameTests in a clean copy. Not checked: building them by hand in a real client.
+
+## ron-core: campaign triggers run in a scenario match
+Before, triggers only ran from the Sandbox **Test** button. Now a published Scenario Map runs them too.
+
+How to try it: Sandbox → make triggers → **Publish Scenario Map** → pick a role → **Start Scenario**.
+
+- The first player to take a role starts the triggers; players who join later see the same objectives.
+- Closing the world in the middle of a match keeps the progress (fired triggers, timers, units sent in and their orders).
+- `/rts-reset` ends them and removes the units the triggers brought. As in RoN, the map itself is not rebuilt: units and buildings that died stay dead.
+- **Victory** / **Defeat** in a match also defeats the losing players. If the player is wiped out first, RoN's own defeat comes first and the triggers stop.
+- Also fixed: a guard that had chased an intruder away could keep walking to where the intruder had been instead of going back to its post.
+
+Checks: GameTest `campaignTriggersRunInAScenarioMatch`; in a real client and dedicated server: publish, start, objectives and wave, server stop and restart (wave and owners kept), reset, defeat, victory.
+Not checked: two players, single-player save and quit, patrol orders watched by eye after a restart, FPS with large groups.

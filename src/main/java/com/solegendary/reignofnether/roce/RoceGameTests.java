@@ -6132,8 +6132,7 @@ public class RoceGameTests {
         int[] t = {0}, from = {-1};
         h.onEachTick(() -> {
             t[0]++;
-            var T = com.solegendary.reignofnether.sandbox.TriggerServerEvents.class;
-            if (from[0] < 0) {
+                if (from[0] < 0) {
                 if (!at(origin).isBuilt || t[0] < 10) return;
                 from[0] = t[0];
                 conditions(h, level, hero, foe, origin, zone, enemy, foeId, foeKind);
@@ -6443,6 +6442,77 @@ public class RoceGameTests {
             }
         });
     }
+    /** in a scenario map the triggers start with the match, outlast closing the world, and decide who wins */
+    @GameTest(template = "empty", batch = "roce_match", timeoutTicks = 1200)
+    public static void campaignTriggersRunInAScenarioMatch(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        var Z = BlockPos.ZERO;
+        String enemy = com.solegendary.reignofnether.sandbox.PlayerSlots.roleName(false, 1);
+        BlockPos west = c.offset(-9, 0, 9), east = c.offset(9, 0, 9);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        var wave = new com.solegendary.reignofnether.sandbox.TriggerEffect(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.SPAWN,
+                west, east, 8, 3, 1, 0, "vindicator", "", "patrol", "");
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false, java.util.List.of(), java.util.List.of(wave)));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false,
+                java.util.List.of(when(com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER, Z, 20, 1, 0, "")),
+                java.util.List.of(then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.VICTORY, Z, Z, 8, 1, 0, 0, "", ""))));
+        level.getGameRules().getRule(com.solegendary.reignofnether.registrars.GameRuleRegistrar.SCENARIO_MODE).set(true, level.getServer());
+        var mine = com.solegendary.reignofnether.player.RTSPlayer.getNewScenarioPlayer("match_a", com.solegendary.reignofnether.faction.Factions.VILLAGERS, 77001, 0);
+        var theirs = com.solegendary.reignofnether.player.RTSPlayer.getNewScenarioPlayer(enemy, com.solegendary.reignofnether.faction.Factions.ILLAGERS, -1, 1);
+        var guard = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c.offset(0, 0, -10), "match_a");
+        ((net.minecraft.world.entity.LivingEntity) guard).setInvulnerable(true);
+        int[] t = {0};
+        var sent = new java.util.ArrayList<java.util.UUID>();
+        boolean[] patrolled = new boolean[1];
+        h.onEachTick(() -> {
+            t[0]++;
+            var rts = com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers;
+            if (t[0] == 5) {
+                synchronized (rts) { rts.add(mine); rts.add(theirs); }
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.joinMatch(level, "match_a");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.inMatch(), "the match did not start the triggers");
+            }
+            if (t[0] == 40) {
+                var brought = com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought();
+                h.assertTrue(brought.size() == 3, "wave of " + brought.size());
+                brought.forEach(e -> sent.add(e.getUUID()));
+                brought.forEach(e -> ((net.minecraft.world.entity.LivingEntity) e).setInvulnerable(true));
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.suspend();                  // the world is closed
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.running(), "still running");
+                for (var id : sent) h.assertTrue(level.getEntity(id) != null, "a unit was taken away on closing");
+                sent.forEach(id -> com.solegendary.reignofnether.unit.interfaces.Unit.fullResetBehaviours((com.solegendary.reignofnether.unit.interfaces.Unit) level.getEntity(id)));
+            }
+            if (t[0] == 60) {
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.resume(level);
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.inMatch(), "not resumed");
+                h.assertTrue(did(0) && !did(1), "progress was lost");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought().isEmpty(), "the wave came again");
+            }
+            if (t[0] > 80 && t[0] < 400 && sent.stream().anyMatch(id -> level.getEntity(id) != null && far(level.getEntity(id), east) < 5)) patrolled[0] = true;
+            if (t[0] == 480) {
+                h.assertTrue(patrolled[0], "the patrol did not go on after resuming");
+                synchronized (rts) { h.assertTrue(did(1) && !rts.contains(theirs) && rts.contains(mine), "victory did not beat the enemy"); }
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();                     // the reset
+                for (var id : sent) h.assertTrue(level.getEntity(id) == null, "a unit sent in is still there");
+                h.assertTrue(guard.isAlive(), "the map's own unit was taken too");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.resume(level);
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.running(), "a finished match came back");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_match") public static void clearAfterMatch(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        level.getGameRules().getRule(com.solegendary.reignofnether.registrars.GameRuleRegistrar.SCENARIO_MODE).set(false, level.getServer());
+        synchronized (com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers) {
+            com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers.removeIf(p -> p.name.equals("match_a") || p.id == -1);
+        }
+        clearLeftovers(level);
+    }
+
     /** the units an enemy building trains do what the effect says once they are out */
     @GameTest(template = "empty", batch = "roce_squads_trained", timeoutTicks = 2400)
     public static void campaignTrainedEnemiesFollowTheirOrders(GameTestHelper h) {

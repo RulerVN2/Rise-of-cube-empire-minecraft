@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
 import com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement;
+import com.solegendary.reignofnether.player.PlayerServerEvents;
+import com.solegendary.reignofnether.registrars.GameRuleRegistrar;
 import com.solegendary.reignofnether.building.production.ProductionBuilding;
 import com.solegendary.reignofnether.building.production.ProductionItem;
 import com.solegendary.reignofnether.scenario.ScenarioUtils;
@@ -49,8 +51,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.*;
 
 /**
- * ROCE: keeps the campaign triggers of a world and runs them as a test from the sandbox. The player who starts the test
- * is "our side", everyone not allied with them is the enemy (see PlayerSlots).
+ * ROCE: keeps the campaign triggers of a world and runs them, either as a test from the sandbox (put back as it was on
+ * stop) or in a scenario match (kept with the world until the match is reset). The player who starts is "our side",
+ * everyone not allied with them is the enemy (see PlayerSlots).
  */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
 public class TriggerServerEvents {
@@ -58,10 +61,12 @@ public class TriggerServerEvents {
 
     private static class Store extends SavedData {
         final List<Trigger> triggers = new ArrayList<>();
+        CompoundTag match = null;                              // where a scenario match has got to
 
         static Store load(CompoundTag tag) {
             Store store = new Store();
             for (Tag t : tag.getList("triggers", Tag.TAG_COMPOUND)) store.triggers.add(Trigger.load((CompoundTag) t));
+            if (tag.contains("match")) store.match = tag.getCompound("match");
             return store;
         }
 
@@ -69,6 +74,7 @@ public class TriggerServerEvents {
             ListTag list = new ListTag();
             triggers.forEach(t -> list.add(t.save()));
             tag.put("triggers", list);
+            if (match != null) tag.put("match", match);
             return tag;
         }
     }
@@ -96,6 +102,9 @@ public class TriggerServerEvents {
     private static boolean wasFrozen = false;                // go back to standing still on stop
     private static CampaignSnapshot before = null;           // the pieces as they were when the test began
     private static final List<Entity> brought = new ArrayList<>();
+    private static final Set<UUID> broughtBefore = new HashSet<>();        // brought before the world was last closed
+    private static boolean match = false;                    // a scenario match, not a test
+    private static boolean resumeChecked = false;
 
     private static final String[] names = new String[PlayerSlots.COUNT];    // roles do not change during a test
     private static final List<String> accounts = new ArrayList<>();         // resource records made for the test
@@ -106,6 +115,7 @@ public class TriggerServerEvents {
 
     public static TriggerEffect.Type lastEnd() { return lastEnd; }
     public static boolean running() { return side != null; }
+    public static boolean inMatch() { return match; }
     public static boolean finished() { return finished; }
     public static boolean hasFired(int index) { return firstFired.containsKey(index); }
     public static List<Entity> brought() { return brought; }
@@ -224,6 +234,104 @@ public class TriggerServerEvents {
         sendHud();
     }
 
+    /**
+     * a player has taken a role in a scenario map: the first one starts the triggers, later ones only take their slot.
+     * Nothing is put back afterwards, only the units the triggers brought are taken away.
+     */
+    public static void joinMatch(ServerLevel level, String player) {
+        if (match) {
+            matchNames();
+            sendHud();
+            return;
+        }
+        stop();
+        List<Trigger> list = triggers(level);
+        if (list.isEmpty()) return;
+        if (!ready(list)) {
+            ReignOfNether.LOGGER.warn("[roce] the triggers of this scenario are unfinished and will not run");
+            return;
+        }
+        lastEnd = null;
+        side = player;
+        world = level;
+        match = true;
+        matchNames();
+        if (CampaignFreeze.frozen()) CampaignFreeze.set(level.getServer(), false, null);
+        writeMatch();
+        sendHud();
+    }
+
+    /** a slot belongs to whoever took its role, else it goes by the role's name */
+    private static void matchNames() {
+        for (int i = 0; i < PlayerSlots.COUNT; i++) names[i] = PlayerSlots.roleName(false, i);
+        for (var p : PlayerServerEvents.rtsPlayers)
+            if (p.scenarioRoleIndex >= 0 && p.scenarioRoleIndex < PlayerSlots.COUNT) names[p.scenarioRoleIndex] = p.name;
+    }
+
+    private static void writeMatch() {
+        if (!match || side == null) return;
+        CompoundTag tag = new CompoundTag();
+        tag.putString("side", side);
+        tag.putInt("ticks", ticks);
+        tag.put("fired", numbers(fired));
+        tag.put("first", numbers(firstFired));
+        tag.put("armed", numbers(armed));
+        CompoundTag flags = new CompoundTag();
+        switched.forEach((k, v) -> flags.putBoolean(String.valueOf(k), v));
+        tag.put("switched", flags);
+        CompoundTag kept = new CompoundTag();
+        seen.forEach(k -> kept.putBoolean(k, true));
+        tag.put("seen", kept);
+        tag.putInt("countdownEnd", countdownEnd);
+        tag.putString("countdownLabel", countdownLabel);
+        tag.putBoolean("finished", finished);
+        Set<UUID> ids = new HashSet<>(broughtBefore);
+        brought.removeIf(e -> !e.isAlive());                    // the dead need not be remembered
+        brought.forEach(e -> ids.add(e.getUUID()));
+        ListTag units = new ListTag();
+        ids.forEach(id -> units.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        tag.put("brought", units);
+        tag.put("squads", TriggerSquads.save());
+        Store s = store(world);
+        s.match = tag;
+        s.setDirty();
+    }
+
+    private static CompoundTag numbers(Map<Integer, Integer> map) {
+        CompoundTag tag = new CompoundTag();
+        map.forEach((k, v) -> tag.putInt(String.valueOf(k), v));
+        return tag;
+    }
+
+    private static void numbers(CompoundTag tag, Map<Integer, Integer> map) {
+        for (String key : tag.getAllKeys()) map.put(Integer.parseInt(key), tag.getInt(key));
+    }
+
+    /** takes up a scenario match again after the world was closed; public for tests */
+    public static void resume(ServerLevel level) {
+        Store s = store(level);
+        if (running() || s.match == null) return;
+        if (PlayerServerEvents.rtsPlayers.isEmpty() || !level.getGameRules().getRule(GameRuleRegistrar.SCENARIO_MODE).get()) return;
+        CompoundTag tag = s.match;
+        side = tag.getString("side");
+        world = level;
+        match = true;
+        ticks = tag.getInt("ticks");
+        numbers(tag.getCompound("fired"), fired);
+        numbers(tag.getCompound("first"), firstFired);
+        numbers(tag.getCompound("armed"), armed);
+        for (String key : tag.getCompound("switched").getAllKeys())
+            switched.put(Integer.parseInt(key), tag.getCompound("switched").getBoolean(key));
+        seen.addAll(tag.getCompound("seen").getAllKeys());
+        countdownEnd = tag.getInt("countdownEnd");
+        countdownLabel = tag.getString("countdownLabel");
+        finished = tag.getBoolean("finished");
+        for (Tag id : tag.getList("brought", Tag.TAG_INT_ARRAY)) broughtBefore.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+        TriggerSquads.load(tag.getList("squads", Tag.TAG_COMPOUND));
+        matchNames();
+        sendHud();
+    }
+
     /** ends the test: every unit and the player's resources go back to how they were, and time stops again */
     public static void stop() {
         for (int i = alliances.size() - 1; i >= 0; i--) {
@@ -232,6 +340,18 @@ public class TriggerServerEvents {
             else AlliancesServerEvents.removeAlliance(a.first, a.second);
         }
         boolean was = running();
+        if (match && world != null) {                          // the map stays as played, without what was sent in
+            Set<Entity> sent = new HashSet<>(brought);
+            for (UUID id : broughtBefore) {
+                Entity e = world.getEntity(id);
+                if (e != null) sent.add(e);
+            }
+            sent.forEach(Entity::discard);
+            sent.forEach(e -> UnitServerEvents.getAllUnits().remove(e));
+            Store s = store(world);
+            s.match = null;
+            s.setDirty();
+        }
         if (before != null) {
             before.restore(world);
             ResourcesServerEvents.resourcesList.removeIf(r -> accounts.contains(r.ownerName));
@@ -243,6 +363,8 @@ public class TriggerServerEvents {
 
     private static void forget() {
         brought.clear();
+        broughtBefore.clear();
+        match = false;
         fired.clear();
         firstFired.clear();
         armed.clear();
@@ -268,18 +390,40 @@ public class TriggerServerEvents {
     }
 
     @SubscribeEvent
-    public static void onServerStopping(ServerStoppingEvent evt) { forget(); }
+    public static void onServerStopping(ServerStoppingEvent evt) {
+        suspend();
+        resumeChecked = false;
+    }
+
+    /** the world is closing: a match is written down before it is saved, to be resumed; public for tests */
+    public static void suspend() {
+        writeMatch();
+        forget();
+    }
 
     @SubscribeEvent
     public static void onTick(TickEvent.ServerTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.END || side == null || finished || CampaignFreeze.frozen()) return;
+        if (evt.phase != TickEvent.Phase.END) return;
+        if (!resumeChecked) {                                  // the match's players are loaded by now
+            resumeChecked = true;
+            resume(evt.getServer().overworld());
+        }
+        if (side == null || finished || CampaignFreeze.frozen()) return;
+        if (match && !PlayerServerEvents.isRTSPlayer(side)) {      // beaten, or gone: nothing more happens
+            finished = true;
+            writeMatch();
+            return;
+        }
         ticks++;
         if (countdownEnd > 0 && (countdownEnd - ticks) % 20 == 0) {
             sendHud();
             if (ticks >= countdownEnd) countdownEnd = 0;
         }
-        if (ticks % 20 == 5) TriggerSquads.tick();
-        if (ticks % 10 == 0) evaluate(world.getServer());
+        if (ticks % 20 == 5) TriggerSquads.tick(world);
+        if (ticks % 10 == 0) {
+            evaluate(world.getServer());
+            writeMatch();
+        }
     }
 
     /** one look at every trigger; public so that its cost can be measured */
@@ -413,7 +557,7 @@ public class TriggerServerEvents {
     private static String name(int slot) { return names[slot]; }
 
     /** one look at the units kept to their orders (for tests) */
-    public static void tickSquads() { TriggerSquads.tick(); }
+    public static void tickSquads() { TriggerSquads.tick(world); }
 
     static boolean owns(int slot, String owner) {
         return owner.equals(name(slot)) || slot == 1 && owner.equals("Enemy");
@@ -547,8 +691,22 @@ public class TriggerServerEvents {
                 countdownEnd = 0;
                 sendHud();
                 if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
+                if (match) {
+                    writeMatch();
+                    endMatch(won);
+                }
             }
         }
+    }
+
+    /** the match itself is decided too: RoN's own defeat for the losers, which also names the winner */
+    private static void endMatch(boolean won) {
+        String ours = side;
+        List<String> losers = new ArrayList<>();
+        for (var p : PlayerServerEvents.rtsPlayers)
+            if (won != AlliancesServerEvents.isAlliedOrOwned(ours, p.name)) losers.add(p.name);
+        String reason = Component.translatable(KEY + "say." + (won ? "victory" : "defeat")).getString();
+        losers.forEach(name -> PlayerServerEvents.defeat(name, reason));
     }
 
     private static final String KEY = "sandbox.reignofnether.trigger.";
@@ -599,6 +757,7 @@ public class TriggerServerEvents {
             if (unit == null) continue;
             brought.add(unit);
             made.add(unit);
+            if (match && unit instanceof Unit sent) sent.setScenarioRoleIndex(e.player());
             if (march != null && unit instanceof AttackerUnit attacker) attacker.setAttackMoveTarget(march);
         }
         if (!plain) TriggerSquads.join(e, made);

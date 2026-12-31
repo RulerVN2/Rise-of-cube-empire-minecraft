@@ -7,6 +7,11 @@ import com.solegendary.reignofnether.unit.UnitServerEvents;
 import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
 import com.solegendary.reignofnether.unit.interfaces.Unit;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -21,6 +26,7 @@ public class TriggerSquads {
 
     private static class Squad {
         final Set<LivingEntity> units = new LinkedHashSet<>();
+        final Set<UUID> away = new HashSet<>();            // members from before the world was closed, not found yet
         final TriggerEffect order;
         final BlockPos from, to;
         boolean outward = true, done = false;
@@ -38,7 +44,10 @@ public class TriggerSquads {
 
     /** these units take orders from no group any more */
     static void leave(Collection<? extends Entity> units) {
-        squads.values().forEach(s -> s.units.removeAll(units));
+        for (Squad s : squads.values()) {
+            s.units.removeAll(units);
+            units.forEach(u -> s.away.remove(u.getUUID()));
+        }
     }
 
     /** puts the units in the effect's group and sends them off */
@@ -63,9 +72,47 @@ public class TriggerSquads {
         return new Squad(e, start, stay ? start : e.to());
     }
 
+    static ListTag save() {
+        ListTag list = new ListTag();
+        squads.values().forEach(s -> {
+            CompoundTag tag = new CompoundTag();
+            tag.put("order", s.order.save());
+            tag.putLong("from", s.from.asLong());
+            tag.putLong("to", s.to.asLong());
+            tag.putBoolean("outward", s.outward);
+            tag.putBoolean("done", s.done);
+            Set<UUID> ids = new HashSet<>(s.away);
+            s.units.forEach(u -> ids.add(u.getUUID()));
+            ListTag units = new ListTag();
+            ids.forEach(id -> units.add(NbtUtils.createUUID(id)));
+            tag.put("units", units);
+            list.add(tag);
+        });
+        return list;
+    }
+
+    static void load(ListTag list) {
+        squads.clear();
+        for (Tag t : list) {
+            CompoundTag tag = (CompoundTag) t;
+            TriggerEffect order = TriggerEffect.load(tag.getCompound("order"));
+            if (order == null) continue;
+            Squad s = new Squad(order, BlockPos.of(tag.getLong("from")), BlockPos.of(tag.getLong("to")));
+            s.outward = tag.getBoolean("outward");
+            s.done = tag.getBoolean("done");
+            for (Tag id : tag.getList("units", Tag.TAG_INT_ARRAY)) s.away.add(NbtUtils.loadUUID(id));
+            squads.put(order, s);
+        }
+    }
+
     /** one look at every group, once a second */
-    static void tick() {
+    static void tick(ServerLevel level) {
         for (Squad s : squads.values()) {
+            s.away.removeIf(id -> {
+                if (!(level.getEntity(id) instanceof LivingEntity unit && unit instanceof Unit)) return false;
+                s.units.add(unit);
+                return true;
+            });
             s.units.removeIf(u -> !u.isAlive() || u.isRemoved());
             if (s.units.isEmpty()) continue;
             if (s.order.mode().equals("patrol")) {
@@ -109,8 +156,8 @@ public class TriggerSquads {
             if (!s.to.equals(((Unit) u).getMoveGoal().getMoveTarget())) go(u, s.to, false);   // led too far off: come back
         } else if (intruder != null) {
             if (!fighting(u) && u instanceof AttackerUnit) go(u, intruder.blockPosition(), true);
-        } else if (((Unit) u).isIdle() && away > 16) {
-            go(u, s.to, false);
+        } else if (away > 16 && !fighting(u) && !s.to.equals(((Unit) u).getMoveGoal().getMoveTarget())) {
+            go(u, s.to, false);          // nobody left to chase: back, even if still marching to where they were
         }
     }
 

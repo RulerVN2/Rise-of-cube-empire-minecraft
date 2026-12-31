@@ -745,6 +745,7 @@ public class PlayerServerEvents {
             if (serverLevel.getGameRules().getRule(GameRuleRegistrar.COOP_MODE).get())
                 AlliancesServerEvents.applyCoopAlliances();
             saveRTSPlayers();
+            com.solegendary.reignofnether.sandbox.TriggerServerEvents.joinMatch(serverLevel, playerName);   // ROCE: campaign
         }
     }
 
@@ -1250,6 +1251,7 @@ public class PlayerServerEvents {
 
     public static int resetRTS(boolean hardReset) {
         ReignOfNether.LOGGER.info("[Player] resetRTS: hardReset={}", hardReset);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();    // ROCE: the match or test is over
         StartPosServerEvents.cancelStartGameCountdown(true);
         FogChunkSnapshot.clear();
 
@@ -1323,6 +1325,7 @@ public class PlayerServerEvents {
     }
 
     public static void publishScenarioMap() {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();    // ROCE: a running test is put back first
         if (ScenarioServerEvents.getNumScenarioUnits() == 0 && ScenarioServerEvents.getNumScenarioBuildings() == 0) {
             sendMessageToAllPlayers("server.reignofnether.scenario_published_error1");
             return;
