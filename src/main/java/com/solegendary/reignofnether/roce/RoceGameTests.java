@@ -4129,7 +4129,7 @@ public class RoceGameTests {
         h.succeed();
     }
 
-    /** An elite ship takes on an enemy ship, and pays no heed to a soldier ashore. */
+    /** An elite ship ordered onto an enemy ship uses its main weapon on it and leaves a distant soldier alone. */
     private static void eliteAgainstShip(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type) {
         eliteSea(h);
         fill(h, 20, 20, -4, 0, 24, 24, Blocks.STONE);
@@ -4146,8 +4146,6 @@ public class RoceGameTests {
                 man[0] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(20, 1, 24)), "cap_b");
                 man[0].setNoAi(true);
                 ship.setYRot(-90);
-                ship.setUnitAttackTargetForced(man[0]);
-                h.assertTrue(ship.getTarget() != man[0], ship.hull() + " took a soldier ashore for a target");
                 ship.setUnitAttackTargetForced(prey[0]);
             }
             if (t[0] == 300) {
@@ -4158,6 +4156,71 @@ public class RoceGameTests {
             }
         });
     }
+
+    /** With no enemy ship about, an elite ship shells the soldiers ashore by itself and spares its own; the Witch Destroyer
+     *  uses its hex cannon; a submarine under water has nothing for them. */
+    private static void eliteAgainstSoldiers(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type, boolean dived, boolean shells) {
+        eliteSea(h);
+        fill(h, 20, 30, -4, 0, 10, 24, Blocks.STONE);
+        var ship = eliteShip(h, type, 10, 16, "cap_a");
+        List<MilitiaUnit> foes = new ArrayList<>();
+        MilitiaUnit[] own = new MilitiaUnit[1];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 2 && dived) ship.toggleMode();
+            if (t[0] == 45) {
+                ship.setYRot(-90);
+                for (int i = 0; i < 6; i++) {
+                    var man = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(22 + i % 2, 1, 14 + i / 2 * 2)), "cap_b");
+                    man.setNoAi(true);
+                    foes.add(man);
+                }
+                own[0] = (MilitiaUnit) UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), h.getLevel(), h.absolutePos(new BlockPos(22, 1, 17)), "cap_a");
+                own[0].setNoAi(true);
+            }
+            if (t[0] == 345) {
+                double lost = 0;
+                for (var man : foes) lost += man.getMaxHealth() - (man.isAlive() ? man.getHealth() : 0);
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[elite] {} dived={}: {} attacks on soldiers, they lost {}", ship.hull(), dived, ship.shotsFired, lost);
+                h.assertTrue(shells ? ship.shotsFired > 1 && lost > 30 : ship.shotsFired == 0 && lost == 0, ship.hull() + " against soldiers: " + ship.shotsFired + " attacks, " + lost + " lost");
+                h.assertTrue(own[0].getHealth() == own[0].getMaxHealth(), ship.hull() + " hurt its own soldier");
+                eliteDone(h);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "roce_witch_walls", timeoutTicks = 600)
+    public static void witchDestroyerBombardsBuildings(GameTestHelper h) { eliteAgainstBuilding(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get()); }
+    @AfterBatch(batch = "roce_witch_walls") public static void clearAfterWitchWalls(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers_acid", timeoutTicks = 500)
+    public static void witchWithAcidStillHexesSoldiers(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), true, true); }
+    @AfterBatch(batch = "roce_soldiers_acid") public static void clearAfterSoldiersAcid(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers0", timeoutTicks = 500)
+    public static void eliteShellsSoldiers0(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get(), false, true); }
+    @AfterBatch(batch = "roce_soldiers0") public static void clearAfterSoldiers0(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers1", timeoutTicks = 500)
+    public static void eliteShellsSoldiers1(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_RAIDER_FLAGSHIP.get(), false, true); }
+    @AfterBatch(batch = "roce_soldiers1") public static void clearAfterSoldiers1(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers2", timeoutTicks = 500)
+    public static void eliteShellsSoldiers2(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), false, true); }
+    @AfterBatch(batch = "roce_soldiers2") public static void clearAfterSoldiers2(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers3", timeoutTicks = 500)
+    public static void eliteShellsSoldiers3(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_NETHER_CRUISER.get(), false, true); }
+    @AfterBatch(batch = "roce_soldiers3") public static void clearAfterSoldiers3(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers4", timeoutTicks = 500)
+    public static void eliteShellsSoldiers4(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_ANCIENT_CARAVEL.get(), false, true); }
+    @AfterBatch(batch = "roce_soldiers4") public static void clearAfterSoldiers4(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @GameTest(template = "empty", batch = "roce_soldiers5", timeoutTicks = 500)
+    public static void eliteShellsSoldiers5(GameTestHelper h) { eliteAgainstSoldiers(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get(), true, false); }
+    @AfterBatch(batch = "roce_soldiers5") public static void clearAfterSoldiers5(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** An elite ship bombards an enemy building on the shore. */
     private static void eliteAgainstBuilding(GameTestHelper h, net.minecraft.world.entity.EntityType<ShipPrototype> type) {
