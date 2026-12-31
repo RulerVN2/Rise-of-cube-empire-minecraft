@@ -5626,3 +5626,10 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   no "Can't keep up"); submarine depth and ammunition survive a restart; 131 portraits; new models looked at in the world.
 - Not tested: two players, a match against these ships by hand (balance), the dive in shallow water (the hull dips into the
   bed), FPS on a slow computer.
+
+## ron-core: dock portraits
+
+- Pirate Dock, Haunted Shipyard and Bastion Shipyard showed an empty portrait with no health numbers: their barrels were
+  blocks without items, and the portrait draws the block as an item. The three barrels have items now; a game test checks
+  that every building's portrait block has one.
+- Tested: the three portraits seen in the real client next to the Villager dock; all 152 game tests (two of them local only).

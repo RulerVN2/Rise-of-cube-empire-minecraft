@@ -5483,4 +5483,15 @@ public class RoceGameTests {
     }
     @AfterBatch(batch = "roce_anc_tower") public static void clearAfterAncTower(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
+
+    /** the portrait draws a building's block as an item: a block without one leaves an empty frame */
+    @GameTest(template = "empty")
+    public static void everyBuildingPortraitHasAnItem(GameTestHelper helper) {
+        var missing = new java.util.ArrayList<String>();
+        for (var building : com.solegendary.reignofnether.api.ReignOfNetherRegistries.BUILDING)
+            if (building.portraitBlock != null && building.portraitBlock.asItem() == net.minecraft.world.item.Items.AIR)
+                missing.add(building.name);
+        helper.assertTrue(missing.isEmpty(), "no item for the portrait block of " + missing);
+        helper.succeed();
+    }
 }
