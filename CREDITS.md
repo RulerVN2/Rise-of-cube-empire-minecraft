@@ -249,6 +249,11 @@ Source: Reign of Nether (SoLegendary), `assets/reignofnether/textures/icons/`, c
 - It replaces the earlier cart model and the separate vanilla horse drawn in front of it. The menu icon stays the one by @Hieu02.
 - Changes by this project: model converted with `tools/gen_bbmodel_entity.py`, the demonstration boulder in flight removed (the game throws its own), overlapping faces separated (`tools/separate_coplanar.py`). Source file kept in `tools/art_packs/mounted_catapult/`.
 
+## Elite Warships and Nether Guard - the project owner, refined with AI
+- Models, textures, icons and animations of the packs "Elite Warships" (Steam Submarine, Raider Flagship, Witch Destroyer, Nether Cruiser, Ancient Caravel and their projectiles) and "Nether Guard": designed by the project owner, who drew the base frames and had an AI tool refine them.
+- According to the pack's notes the Nether Guard's frame and UV come from the "Piglin Mortar" pack above, which builds on a Piglin model and texture supplied by the project owner.
+- Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), icons drawn from the packs' front pictures and reduced to 32 x 32, mechanics written in code (the Java files in the packs are used as specifications only). Source files are kept in `tools/art_navy/elite/` and `tools/art_packs/nether_guard/`.
+
 ## Ancient (sandbox only) - the project owner, refined with AI
 - Models, textures, the Pasture's drawing and icons of the pack "Ancient Complete V4": designed by the project owner, who drew the base frames and had an AI tool refine them (the project owner, 2026-12-30).
 - Changes by this project: models converted with `tools/gen_bbmodel_entity.py`, overlapping faces separated (`tools/separate_coplanar.py`), the Peasant's portrait reduced to 32 x 32. Source files are kept in `tools/art_packs/ancient/`.
