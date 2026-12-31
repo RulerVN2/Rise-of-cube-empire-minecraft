@@ -1125,7 +1125,7 @@ public class HudClientEvents {
             List<Button> abilityButtons = switch(SandboxClientEvents.sandboxMenuType) {
                 case UNITS -> SandboxClientEvents.getUnitMenuButtons();
                 case BUILDINGS -> SandboxClientEvents.getBuildingMenuButtons();
-                case CUSTOM_BUILDINGS -> List.copyOf(SandboxClientEvents.getCustomBuildingButtons());
+                case CUSTOM_BUILDINGS -> SandboxClientEvents.getCustomMenuButtons();
                 case TERRAIN -> com.solegendary.reignofnether.sandbox.TerrainClientEvents.buttons();
                 case TRIGGERS -> com.solegendary.reignofnether.sandbox.TriggerClientEvents.buttons();
             };

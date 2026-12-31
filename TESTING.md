@@ -5729,3 +5729,9 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   save and load); real client by mouse in English and Vietnamese (new, typing, turning choices both ways, picking a
   place, move, delete, message saved, test from the window).
 - Not tested: two authors editing at once, small windows or other GUI scales, a list long enough to scroll.
+
+## ron-core: sandbox building panel (experimental, working branch only)
+- The buildings row now starts with a painting button that opens one panel: a tab per faction, Neutral and "Yours" (custom buildings), a search box over all of them, the owner of what is placed (me / neutral / enemy), the last eight used, and name plus size on hover. Right click on a custom building opens its settings.
+- With no faction chosen the row shows the four neutral buildings (before: nothing).
+- Checked in a real client by mouse, English and Vietnamese: tabs, search, placing a Healing Fountain for the enemy, a custom building made by a temporary command, placing several with Shift, "Recent", selecting one and pressing Delete.
+- Not checked: other GUI scales or small windows, scrolling (no list is longer than one page), right click settings from the panel, "Get the structure block" button, two players. A deleted building still leaves its dirt footprint (as before).

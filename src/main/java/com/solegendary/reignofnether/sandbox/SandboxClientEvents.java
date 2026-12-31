@@ -110,16 +110,43 @@ public class SandboxClientEvents {
         return buttons;
     }
 
-    /** the buildings row of the sandbox menu */
+    /** the buildings row of the sandbox menu: the panel first, then the chosen faction's */
     public static List<Button> getBuildingMenuButtons() {
-        if (faction != ANCIENT) return List.copyOf(getBuildingButtons());
-        fillAncient();
-        List<Button> buttons = new ArrayList<>(ANCIENT.getBuildingButtons());
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(pickerButton());
+        buttons.addAll(buildingsOf(faction == Factions.NONE ? Factions.NEUTRAL : faction));
         return buttons;
+    }
+
+    static List<BuildingPlaceButton> buildingsOf(Faction of) {
+        if (of == ANCIENT) fillAncient();
+        return new ArrayList<>(of.getBuildingButtons());
+    }
+
+    static List<Faction> buildingFactions() {
+        List<Faction> list = new ArrayList<>();
+        sandboxFactions().forEach(key -> list.add(sandboxFaction(key)));
+        if (!list.contains(Factions.NEUTRAL)) list.add(Factions.NEUTRAL);
+        return list;
+    }
+
+    private static Button pickerButton() {
+        return new Button("Building panel", Button.itemIconSize,
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/painting.png"),
+                (Keybinding) null, () -> false, () -> false, () -> true,
+                () -> BuildingPickerScreen.open(MC), null,
+                List.of(fcs(I18n.get("sandbox.reignofnether.picker.title"), true), fcs(I18n.get("sandbox.reignofnether.picker.open"))));
     }
 
     public static List<BuildingPlaceButton> getBuildingButtons() {
         return new ArrayList<>(faction.getBuildingButtons());
+    }
+
+    public static List<Button> getCustomMenuButtons() {
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(pickerButton());
+        buttons.addAll(getCustomBuildingButtons());
+        return buttons;
     }
 
     public static List<Button> getCustomBuildingButtons() {
