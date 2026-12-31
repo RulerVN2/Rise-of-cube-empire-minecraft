@@ -198,7 +198,7 @@ public class TerrainClientEvents {
         for (int i = 0; i <= 48; i++) {
             double a = i * Math.PI * 2 / 48;
             double x = c.getX() + 0.5 + Math.cos(a) * radius, z = c.getZ() + 0.5 + Math.sin(a) * radius;
-            int y = MC.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+            int y = MC.level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));     // the client is not sent the others
             Vec3 p = new Vec3(x, y + 0.15, z);
             if (last != null) MyRenderer.drawLine(evt.getPoseStack(), null, last, p, red, green, blue, 1);
             last = p;

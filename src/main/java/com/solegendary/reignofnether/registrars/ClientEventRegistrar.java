@@ -85,6 +85,7 @@ public class ClientEventRegistrar {
         vanillaEventBus.register(HealthBarClientEvents.class);
         vanillaEventBus.register(SandboxClientEvents.class);
         vanillaEventBus.register(com.solegendary.reignofnether.sandbox.TerrainClientEvents.class);
+        vanillaEventBus.register(com.solegendary.reignofnether.sandbox.TriggerClientEvents.class);
         vanillaEventBus.register(HudClientEvents.class); // ensure this is first so cursor is rendered above hud
         vanillaEventBus.register(AttackWarningClientEvents.class);
         vanillaEventBus.register(CursorClientEvents.class);

@@ -454,5 +454,17 @@ public final class PacketHandler {
                 .decoder(com.solegendary.reignofnether.sandbox.TerrainPacket::new)
                 .consumerMainThread(com.solegendary.reignofnether.sandbox.TerrainPacket::handle)
                 .add();
+
+        INSTANCE.messageBuilder(com.solegendary.reignofnether.sandbox.TriggerPacket.class, index++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.solegendary.reignofnether.sandbox.TriggerPacket::encode)
+                .decoder(com.solegendary.reignofnether.sandbox.TriggerPacket::new)
+                .consumerMainThread(com.solegendary.reignofnether.sandbox.TriggerPacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(com.solegendary.reignofnether.sandbox.TriggerSyncPacket.class, index++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.solegendary.reignofnether.sandbox.TriggerSyncPacket::encode)
+                .decoder(com.solegendary.reignofnether.sandbox.TriggerSyncPacket::new)
+                .consumerMainThread(com.solegendary.reignofnether.sandbox.TriggerSyncPacket::handle)
+                .add();
     }
 }

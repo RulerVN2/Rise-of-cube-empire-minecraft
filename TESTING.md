@@ -5680,3 +5680,16 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Tested: a game test running every tool and its undo; in the real client the menu and brushes by mouse (a temporary
   helper placed the cursor), and the drawn terrain was still there after a server restart.
 - Not tested: two players, a normal (not flat) world, Ctrl+Z by keyboard, performance on a weak computer.
+
+## ron-core: sandbox campaign triggers (trial)
+
+- New sandbox tab "Triggers": when (timer, our units enter an area, area cleared of enemies, all our units dead) then (message,
+  enemy attack, reinforcements, resources, victory, defeat). A trigger can wait for an earlier one. Places are clicked on the
+  map; own words with /roce-trigger text <no.> <words>. "Test" runs them: the player is our side, hostile sandbox units the
+  enemy; stopping removes the units the triggers brought. Saved with the world at once.
+- Sandbox players with op rights only. This is only a test run inside the sandbox: published scenario maps and matches do
+  not use the triggers yet.
+- Also fixed the terrain brush ring, which lay under the ground on columns nothing had changed.
+- Tested: a game test of a whole chain, defeat, stop, removal and saving; in the real client a three-step scenario built by
+  mouse and played to victory (a temporary helper placed the cursor).
+- Not tested: two players, save and reload in single player, Vietnamese texts on screen, many triggers at once.

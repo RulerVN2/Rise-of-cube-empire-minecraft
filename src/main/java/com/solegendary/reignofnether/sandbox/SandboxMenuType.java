@@ -4,5 +4,6 @@ public enum SandboxMenuType {
     UNITS,
     BUILDINGS,
     CUSTOM_BUILDINGS,
-    TERRAIN
+    TERRAIN,
+    TRIGGERS
 }

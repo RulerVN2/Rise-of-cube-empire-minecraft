@@ -5718,4 +5718,90 @@ public class RoceGameTests {
         com.solegendary.reignofnether.roce.MapRestore.clear();
         clearLeftovers(level);
     }
+
+    // ---- sandbox campaign triggers ----
+
+    private static final String TRIG_SIDE = "trigger_side";
+
+    private static void trigger(GameTestHelper h, com.solegendary.reignofnether.sandbox.Trigger.Condition c, BlockPos area, int value,
+                                com.solegendary.reignofnether.sandbox.Trigger.Action a, BlockPos point, int amount, int after) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(h.getLevel(),
+                new com.solegendary.reignofnether.sandbox.Trigger(c, area, value, a, point, 0, amount, after, ""));
+    }
+
+    @GameTest(template = "empty", batch = "roce_triggers", timeoutTicks = 600)
+    public static void sandboxCampaignTriggers(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        BlockPos zone = c.offset(8, 1, 0), camp = c.offset(8, 0, 6);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        var never = BlockPos.ZERO;
+        var C = com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER;
+        // 1: after 1s a message; 2: waiting for 1, walking into the zone brings 3 enemies; 3: clearing them brings help;
+        // 4: then victory
+        trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, never, 1, -1);
+        trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.ENTER, zone, 4, com.solegendary.reignofnether.sandbox.Trigger.Action.ATTACK_WAVE, camp, 3, 0);
+        trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.CLEARED, zone, 12, com.solegendary.reignofnether.sandbox.Trigger.Action.REINFORCE, c.offset(-6, 0, 0), 2, 1);
+        trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.VICTORY, never, 1, 2);
+        h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).size() == 4, "not added");
+        var hero = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, c, TRIG_SIDE);
+        hero.setInvulnerable(true);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, TRIG_SIDE);
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            var brought = com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought();
+            if (t[0] == 40) {
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(0), "timer did not fire");
+                h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(1), "zone fired with nobody in it");
+                hero.teleportTo(zone.getX() + 0.5, zone.getY(), zone.getZ() + 0.5);
+            }
+            if (t[0] == 80) {
+                h.assertTrue(brought.size() == 3, "wave of " + brought.size() + " fired " + com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(1)
+                        + " running " + com.solegendary.reignofnether.sandbox.TriggerServerEvents.running() + " hero " + hero.isAlive() + " " + hero.blockPosition() + " zone " + zone
+                        + " owner " + ((com.solegendary.reignofnether.unit.interfaces.Unit) hero).getOwnerName() + " units " + UnitServerEvents.getAllUnits().size());
+                h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(2), "cleared while the enemy stands");
+                java.util.List.copyOf(brought).forEach(net.minecraft.world.entity.Entity::kill);
+            }
+            if (t[0] == 160) {
+                h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.running()
+                        && com.solegendary.reignofnether.sandbox.TriggerServerEvents.lastEnd() == com.solegendary.reignofnether.sandbox.Trigger.Action.VICTORY, "no victory");
+                h.assertTrue(UnitServerEvents.getAllUnits().stream().filter(e -> e.isAlive() && e instanceof com.solegendary.reignofnether.unit.interfaces.Unit u
+                        && u.getOwnerName().equals(TRIG_SIDE)).count() == 3, "the reinforcements did not come");
+                UnitServerEvents.getAllUnits().stream().filter(e -> e != hero).toList().forEach(net.minecraft.world.entity.Entity::discard);
+                hero.discard();
+                // defeat: the side had units and lost them all; stopping removes what the triggers brought
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+                trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.REINFORCE, c, 2, -1);
+                trigger(h, com.solegendary.reignofnether.sandbox.Trigger.Condition.LOST, never, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.DEFEAT, never, 1, -1);
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, TRIG_SIDE);
+            }
+            if (t[0] == 200) {
+                h.assertTrue(brought.size() == 2, "reinforcements " + brought.size());
+                java.util.List.copyOf(brought).forEach(net.minecraft.world.entity.Entity::kill);
+            }
+            if (t[0] == 240) {
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.lastEnd() == com.solegendary.reignofnether.sandbox.Trigger.Action.DEFEAT, "no defeat");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, TRIG_SIDE);
+            }
+            if (t[0] == 280) {
+                var left = java.util.List.copyOf(brought);
+                h.assertTrue(left.size() == 2, "no units to stop with");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                h.assertTrue(left.stream().noneMatch(net.minecraft.world.entity.Entity::isAlive), "stop left the units");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.removeLast(level);
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).size() == 1, "remove");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.setText(level, 0, "Hold the hill")
+                        && com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).get(0).text().equals("Hold the hill"), "text");
+                var copy = com.solegendary.reignofnether.sandbox.Trigger.load(com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).get(0).save());
+                h.assertTrue(copy.equals(com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).get(0)), "save and load differ");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_triggers") public static void clearAfterTriggers(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        clearLeftovers(level);
+    }
 }

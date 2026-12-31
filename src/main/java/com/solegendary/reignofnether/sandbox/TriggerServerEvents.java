@@ -1,0 +1,295 @@
+package com.solegendary.reignofnether.sandbox;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.solegendary.reignofnether.ReignOfNether;
+import com.solegendary.reignofnether.alliance.AlliancesServerEvents;
+import com.solegendary.reignofnether.building.BuildingPlacement;
+import com.solegendary.reignofnether.building.BuildingServerEvents;
+import com.solegendary.reignofnether.registrars.PacketHandler;
+import com.solegendary.reignofnether.resources.Resources;
+import com.solegendary.reignofnether.resources.ResourcesServerEvents;
+import com.solegendary.reignofnether.unit.UnitServerEvents;
+import com.solegendary.reignofnether.unit.interfaces.AttackerUnit;
+import com.solegendary.reignofnether.unit.interfaces.Unit;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.*;
+
+/**
+ * ROCE: keeps the campaign triggers of a world and runs them as a test from the sandbox. The player who starts the test
+ * is "our side", the sandbox's hostile units (owner "Enemy") are the enemy.
+ */
+@Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
+public class TriggerServerEvents {
+    public static final int MAX_TRIGGERS = 30, MAX_UNITS = 30, MAX_TEXT = 120;
+    public static final String ENEMY = "Enemy";
+
+    private static class Store extends SavedData {
+        final List<Trigger> triggers = new ArrayList<>();
+
+        static Store load(CompoundTag tag) {
+            Store store = new Store();
+            for (Tag t : tag.getList("triggers", Tag.TAG_COMPOUND)) store.triggers.add(Trigger.load((CompoundTag) t));
+            return store;
+        }
+
+        @Override public CompoundTag save(CompoundTag tag) {
+            ListTag list = new ListTag();
+            triggers.forEach(t -> list.add(t.save()));
+            tag.put("triggers", list);
+            return tag;
+        }
+    }
+
+    private static Store store(ServerLevel level) {
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(Store::load, Store::new, "roce-triggers");
+    }
+
+    public static List<Trigger> triggers(ServerLevel level) { return store(level).triggers; }
+
+    // ---- the running test ----
+    private static String side = null;                        // null: not running
+    private static ServerLevel world = null;
+    private static int ticks = 0;
+    private static final Map<Integer, Integer> fired = new HashMap<>();   // index -> tick it fired at
+    private static final Set<Integer> seenEnemy = new HashSet<>();        // CLEARED areas that have held an enemy
+    private static boolean hadUnits = false;
+    private static final List<Entity> brought = new ArrayList<>();
+
+    private static Trigger.Action lastEnd = null;                        // how the last test ended
+
+    public static Trigger.Action lastEnd() { return lastEnd; }
+    public static boolean running() { return side != null; }
+    public static boolean hasFired(int index) { return fired.containsKey(index); }
+    public static List<Entity> brought() { return brought; }
+
+    public static void add(ServerLevel level, Trigger t) {
+        Store s = store(level);
+        if (running() || s.triggers.size() >= MAX_TRIGGERS) return;
+        int after = t.after() >= 0 && t.after() < s.triggers.size() ? t.after() : -1;
+        s.triggers.add(new Trigger(t.condition(), t.area(), Math.max(1, Math.min(t.value(), 3600)), t.action(), t.point(), t.unit(),
+                Math.max(1, Math.min(t.amount(), t.action().needsPoint() ? MAX_UNITS : 100_000)), after, clip(t.text())));
+        changed(level);
+    }
+
+    public static void removeLast(ServerLevel level) {
+        Store s = store(level);
+        if (running() || s.triggers.isEmpty()) return;
+        s.triggers.remove(s.triggers.size() - 1);
+        changed(level);
+    }
+
+    public static void clear(ServerLevel level) {
+        if (running()) return;
+        store(level).triggers.clear();
+        changed(level);
+    }
+
+    public static boolean setText(ServerLevel level, int index, String text) {
+        Store s = store(level);
+        if (index < 0 || index >= s.triggers.size()) return false;
+        s.triggers.set(index, s.triggers.get(index).withText(clip(text)));
+        changed(level);
+        return true;
+    }
+
+    /** written at once, as RoN does with scenario roles: an author's work must not depend on a clean shutdown */
+    private static void changed(ServerLevel level) {
+        store(level).setDirty();
+        level.getServer().overworld().getDataStorage().save();
+    }
+
+    private static String clip(String s) { return s.length() > MAX_TEXT ? s.substring(0, MAX_TEXT) : s; }
+
+    public static void start(ServerLevel level, String player) {
+        stop();
+        if (triggers(level).isEmpty()) return;
+        lastEnd = null;
+        side = player;
+        world = level;
+    }
+
+    /** ends the test and takes away the units it brought */
+    public static void stop() {
+        brought.forEach(e -> { if (e.isAlive()) e.discard(); });
+        forget();
+    }
+
+    private static void forget() {
+        brought.clear();
+        fired.clear();
+        seenEnemy.clear();
+        hadUnits = false;
+        ticks = 0;
+        side = null;
+        world = null;
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent evt) { forget(); }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ServerTickEvent evt) {
+        if (evt.phase != TickEvent.Phase.END || side == null || ++ticks % 10 != 0) return;
+        List<Trigger> list = triggers(world);
+        for (int i = 0; i < list.size() && side != null; i++) {
+            Trigger t = list.get(i);
+            if (fired.containsKey(i) || (t.after() >= 0 && !fired.containsKey(t.after()))) continue;
+            if (holds(i, t)) {
+                fired.put(i, ticks);
+                run(t);
+            }
+        }
+    }
+
+    private static boolean holds(int index, Trigger t) {
+        return switch (t.condition()) {
+            // a timer counts from the start of the test, or from the trigger it waits for
+            case TIMER -> ticks - (t.after() >= 0 ? fired.get(t.after()) : 0) >= t.value() * 20;
+            case ENTER -> ourUnits().stream().anyMatch(u -> near(u.blockPosition(), t.area(), t.value()));
+            case CLEARED -> {
+                boolean enemy = enemyIn(t.area(), t.value());
+                if (enemy) seenEnemy.add(index);
+                yield !enemy && seenEnemy.contains(index);
+            }
+            case LOST -> {
+                boolean none = ourUnits().isEmpty();
+                if (!none) hadUnits = true;
+                yield none && hadUnits;
+            }
+        };
+    }
+
+    private static List<LivingEntity> ourUnits() {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity e : UnitServerEvents.getAllUnits())
+            if (e.isAlive() && e instanceof Unit u && u.getOwnerName().equals(side)) out.add(e);
+        return out;
+    }
+
+    private static boolean hostile(String owner) {
+        return !owner.isEmpty() && !AlliancesServerEvents.isAlliedOrOwned(side, owner);
+    }
+
+    private static boolean enemyIn(BlockPos area, int radius) {
+        for (LivingEntity e : UnitServerEvents.getAllUnits())
+            if (e.isAlive() && e instanceof Unit u && hostile(u.getOwnerName()) && near(e.blockPosition(), area, radius)) return true;
+        for (BuildingPlacement b : BuildingServerEvents.getBuildings())
+            if (hostile(b.ownerName) && near(b.centrePos, area, radius)) return true;
+        return false;
+    }
+
+    private static boolean near(BlockPos a, BlockPos b, int radius) {
+        long dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz <= (long) radius * radius;
+    }
+
+    private static void run(Trigger t) {
+        switch (t.action()) {
+            case MESSAGE -> announce(t, "sandbox.reignofnether.trigger.say.message");
+            case ATTACK_WAVE -> {
+                announce(t, "sandbox.reignofnether.trigger.say.attack");
+                bring(t, ENEMY, t.condition().needsArea() ? t.area() : nearestOfOurs(t.point()));
+            }
+            case REINFORCE -> {
+                announce(t, "sandbox.reignofnether.trigger.say.reinforce");
+                bring(t, side, null);
+            }
+            case RESOURCES -> {
+                announce(t, "sandbox.reignofnether.trigger.say.resources");
+                ResourcesServerEvents.addSubtractResources(new Resources(side, t.amount(), t.amount(), t.amount()));
+            }
+            case VICTORY, DEFEAT -> {
+                announce(t, t.action() == Trigger.Action.VICTORY ? "sandbox.reignofnether.trigger.say.victory"
+                        : "sandbox.reignofnether.trigger.say.defeat");
+                // the match is over: the test stops but leaves the field as it is
+                lastEnd = t.action();
+                var players = world.getServer().getPlayerList().getPlayers();
+                forget();
+                players.forEach(TriggerServerEvents::sync);      // the menu must stop saying the test runs
+            }
+        }
+    }
+
+    private static BlockPos nearestOfOurs(BlockPos from) {
+        BlockPos best = null;
+        for (LivingEntity e : ourUnits())
+            if (best == null || e.blockPosition().distSqr(from) < best.distSqr(from)) best = e.blockPosition();
+        return best;
+    }
+
+    private static void bring(Trigger t, String owner, BlockPos march) {
+        @SuppressWarnings("unchecked")          // every name in Trigger.UNITS is one of the mod's mobs
+        var type = (EntityType<? extends Mob>) ForgeRegistries.ENTITY_TYPES.getValue(
+                ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, t.unitName()));
+        if (type == null || !world.hasChunkAt(t.point())) return;
+        for (int i = 0; i < t.amount(); i++) {
+            int x = t.point().getX() + i % 5 - 2, z = t.point().getZ() + i / 5;
+            Entity e = UnitServerEvents.spawnMob(type, world, new BlockPos(x, TerrainEdit.ground(world, x, z), z), owner);
+            if (e == null) continue;
+            brought.add(e);
+            if (march != null && e instanceof AttackerUnit attacker) attacker.setAttackMoveTarget(march);
+        }
+    }
+
+    private static void announce(Trigger t, String key) {
+        Component line = t.text().isEmpty() ? Component.translatable(key) : Component.literal(t.text());
+        boolean end = t.action() == Trigger.Action.VICTORY || t.action() == Trigger.Action.DEFEAT;
+        for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) {
+            p.sendSystemMessage(line);
+            if (end) {
+                p.connection.send(new ClientboundSetSubtitleTextPacket(line));
+                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(t.action() == Trigger.Action.VICTORY
+                        ? "sandbox.reignofnether.trigger.victory" : "sandbox.reignofnether.trigger.defeat")));
+            }
+        }
+    }
+
+    // ---- client copy and commands ----
+
+    public static void sync(ServerPlayer player) {
+        PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),
+                new TriggerSyncPacket(running(), new ArrayList<>(triggers(player.serverLevel()))));
+    }
+
+    /** /roce-trigger text <number> <message>: the author's own words for a trigger */
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent evt) {
+        evt.getDispatcher().register(Commands.literal("roce-trigger").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("text").then(Commands.argument("number", IntegerArgumentType.integer(1, MAX_TRIGGERS))
+                        .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
+                            ServerLevel level = c.getSource().getServer().overworld();
+                            int n = IntegerArgumentType.getInteger(c, "number");
+                            if (!setText(level, n - 1, StringArgumentType.getString(c, "message"))) {
+                                c.getSource().sendFailure(Component.translatable("sandbox.reignofnether.trigger.no_such", n));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.translatable("sandbox.reignofnether.trigger.text_set", n), false);
+                            if (c.getSource().getEntity() instanceof ServerPlayer p) sync(p);
+                            return 1;
+                        })))));
+    }
+}
