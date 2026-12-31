@@ -5664,3 +5664,9 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Warship health down 30%, transport ship health down 20% (200 to 160). Damage, armour, reload and prices are unchanged.
 - Tested: unit tests and all game tests (the one failure is the local, uncommitted gathering prototype). Sea fights were
   not timed in the real game, and no match against towers or ranged units was played.
+
+## ron-core: each shipyard's tier 4 warship is built in a test
+
+GameTests now build all five: Steam Submarine, Raider Flagship, Witch Destroyer, Nether Cruiser and Ancient Caravel are each refused without their faction's greatest building and launched with it. No game code changed.
+
+Checked: all GameTests in a clean copy. Not checked: building them by hand in a real client.

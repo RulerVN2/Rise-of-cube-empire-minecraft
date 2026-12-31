@@ -4331,8 +4331,8 @@ public class RoceGameTests {
     @AfterBatch(batch = "roce_elite_acid") public static void clearAfterAcidShip(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     /** A shipyard builds its elite warship only once its owner has the faction's greatest building. */
-    @GameTest(template = "empty", batch = "roce_elite_lock", timeoutTicks = 100)
-    public static void eliteShipsNeedTheGreatestBuilding(GameTestHelper h) {
+    private static void eliteNeedsGreatest(GameTestHelper h, com.solegendary.reignofnether.building.Building yard,
+            com.solegendary.reignofnether.roce.ShipProd elite, com.solegendary.reignofnether.building.Building greatest, ShipPrototype.Hull hull) {
         flatArea(h, 60, 34);
         var lv = h.getLevel();
         fill(h, 1, 57, -4, -4, 1, 31, Blocks.STONE);
@@ -4342,26 +4342,49 @@ public class RoceGameTests {
         com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(res);
         var home = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE, h.absolutePos(new BlockPos(2, 0, 20)), "yard_e");
         var port = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
-                fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.SHIPYARD, h.absolutePos(new BlockPos(24, 0, 11)), "yard_e");
+                fakeBuilt(lv, yard, h.absolutePos(new BlockPos(24, 0, 11)), "yard_e");
         for (var placed : List.of(port, home)) {
             for (var block : placed.getBlocks()) lv.setBlockAndUpdate(block.getBlockPos(), block.getBlockState());
             placed.initPlacedBlocks();
         }
-        var sub = com.solegendary.reignofnether.building.production.ProductionItems.SHIP_STEAM_SUBMARINE;
-        h.assertFalse(port.startProductionItem(sub), "built without a Castle");
-        var castle = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.CASTLE, h.absolutePos(new BlockPos(2, 20, 2)), "yard_e");
-        h.assertTrue(port.startProductionItem(sub), "refused with a Castle");
+        h.assertFalse(port.startProductionItem(elite), "built without " + greatest.name);
+        var great = fakeBuilt(lv, greatest, h.absolutePos(new BlockPos(2, 20, 2)), "yard_e");
+        h.assertTrue(port.startProductionItem(elite), "refused with " + greatest.name);
         port.productionQueue.get(0).ticksLeft = 1;
         h.runAfterDelay(30, () -> {
             var ships = lv.getEntitiesOfClass(ShipPrototype.class, new net.minecraft.world.phys.AABB(port.centrePos).inflate(30), s -> s.getOwnerName().equals("yard_e"));
-            h.assertTrue(ships.size() == 1 && ships.get(0).hull() == ShipPrototype.Hull.STEAM_SUBMARINE, "ships built: " + ships.size());
+            h.assertTrue(ships.size() == 1 && ships.get(0).hull() == hull, "ships built: " + ships.size());
             com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.remove(res);
             ships.forEach(net.minecraft.world.entity.Entity::discard);
-            forget(home, port, castle);
+            forget(home, port, great);
             h.succeed();
         });
     }
+    @GameTest(template = "empty", batch = "roce_elite_lock", timeoutTicks = 100)
+    public static void eliteShipsNeedTheGreatestBuilding(GameTestHelper h) {
+        eliteNeedsGreatest(h, com.solegendary.reignofnether.building.Buildings.SHIPYARD, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_STEAM_SUBMARINE, com.solegendary.reignofnether.building.Buildings.CASTLE, ShipPrototype.Hull.STEAM_SUBMARINE);
+    }
     @AfterBatch(batch = "roce_elite_lock") public static void clearAfterEliteLock(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_lock_illager", timeoutTicks = 100)
+    public static void raiderFlagshipNeedsAWoodlandMansion(GameTestHelper h) {
+        eliteNeedsGreatest(h, com.solegendary.reignofnether.building.Buildings.PIRATE_DOCK, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_RAIDER_FLAGSHIP, com.solegendary.reignofnether.building.Buildings.WOODLAND_MANSION, ShipPrototype.Hull.RAIDER_FLAGSHIP);
+    }
+    @AfterBatch(batch = "roce_lock_illager") public static void clearAfter_roce_lock_illager(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_lock_horde", timeoutTicks = 100)
+    public static void witchDestroyerNeedsAStronghold(GameTestHelper h) {
+        eliteNeedsGreatest(h, com.solegendary.reignofnether.building.Buildings.HAUNTED_SHIPYARD, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_WITCH_DESTROYER, com.solegendary.reignofnether.building.Buildings.STRONGHOLD, ShipPrototype.Hull.WITCH_DESTROYER);
+    }
+    @AfterBatch(batch = "roce_lock_horde") public static void clearAfter_roce_lock_horde(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_lock_nether", timeoutTicks = 100)
+    public static void netherCruiserNeedsAFortress(GameTestHelper h) {
+        eliteNeedsGreatest(h, com.solegendary.reignofnether.building.Buildings.BASTION_SHIPYARD, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_NETHER_CRUISER, com.solegendary.reignofnether.building.Buildings.FORTRESS, ShipPrototype.Hull.NETHER_CRUISER);
+    }
+    @AfterBatch(batch = "roce_lock_nether") public static void clearAfter_roce_lock_nether(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    @GameTest(template = "empty", batch = "roce_lock_ancient", timeoutTicks = 100)
+    public static void ancientCaravelNeedsAnAncientFort(GameTestHelper h) {
+        eliteNeedsGreatest(h, com.solegendary.reignofnether.building.Buildings.ANCIENT_HARBOUR, com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCIENT_CARAVEL, com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT, ShipPrototype.Hull.ANCIENT_CARAVEL);
+    }
+    @AfterBatch(batch = "roce_lock_ancient") public static void clearAfter_roce_lock_ancient(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 
     @GameTest(template = "empty", batch = "roce_elite_s0", timeoutTicks = 600)
     public static void steamSubmarineFightsShips(GameTestHelper h) { eliteAgainstShip(h, EntityRegistrar.SHIP_STEAM_SUBMARINE.get()); }
