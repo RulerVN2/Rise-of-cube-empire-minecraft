@@ -1,5 +1,6 @@
 package com.solegendary.reignofnether.building;
 
+import com.solegendary.reignofnether.building.data.DataStorage;
 import com.google.common.collect.Sets;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.ability.EnchantAbility;
@@ -190,13 +191,7 @@ public class BuildingServerEvents {
         }
     }
 
-    public static void saveBuildings(ServerLevel level) {
-        if (level == null)
-            return;
-        BuildingSaveData buildingData = BuildingSaveData.getInstance(level);
-        buildingData.buildings.clear();
-
-        getBuildings().forEach(b -> {
+    private static BuildingSave toSave(BuildingPlacement b, ServerLevel level) {
             b.getDataStorage().setData(BUILDING_TAGS, b.tags);
             b.getDataStorage().setData(BUILDING_COMMANDS, b.commands);
 
@@ -212,12 +207,12 @@ public class BuildingServerEvents {
             if (b instanceof CustomBuildingPlacement cb) {
                 cb.packCommandsNbt();
             }
-            buildingData.buildings.add(new BuildingSave(b.originPos,
+            return new BuildingSave(b.originPos,
                     level,
                     b.getBuilding(),
                     b.ownerName,
                     b.rotation,
-                    b instanceof ProductionPlacement pb ? pb.getFinalRallyPoint() : b.originPos,
+                    b instanceof ProductionPlacement pb && pb.getFinalRallyPoint() != null ? pb.getFinalRallyPoint() : b.originPos,
                     b.isDiagonalBridge,
                     b.isBuilt,
                     b.getUpgradeLevel(),
@@ -227,9 +222,131 @@ public class BuildingServerEvents {
                     b.getDataStorage(),
                     b.partialBlocksDestroyed,
                     b instanceof CustomBuildingPlacement cb ? cb.commandsNbt : new ListTag()
-            ));
-            //ReignOfNether.LOGGER.info("saved buildings/nether in serverevents: " + b.originPos);
-        });
+            );
+    }
+
+    private static void fromSave(ServerLevel level, BuildingSave b, List<NetherZone> zones, List<BlockPos> placedNZs) {
+        BuildingPlacement building = BuildingUtils.getNewBuildingPlacement(b.building,
+            level,
+            b.originPos,
+            b.rotation,
+            b.ownerName,
+            b.isDiagonalBridge
+        );
+
+        if (building != null) {
+            building.partialBlocksDestroyed = b.partialBlocksDestroyed;
+            building.dataStorage = b.dataStorage;
+            
+            building.tags = b.dataStorage.getData(BUILDING_TAGS);
+            building.commands = b.dataStorage.getData(BUILDING_COMMANDS);
+            
+            building.scenarioRoleIndex = b.scenarioRoleIndex;
+            building.isBuilt = b.isBuilt;
+            BuildingServerEvents.getBuildings().add(building);
+            if (building instanceof ProductionPlacement pb) {
+                pb.setRallyPoint(b.rallyPoint);
+            }
+
+            if (b.upgradeLevel > 0) {
+                if (building instanceof PortalPlacement portal) {
+                    if (!(building.getBuilding() instanceof NeutralTransportPortal)) {
+                        portal.changePortalStructure(b.portalType);
+                    }
+                    if (b.portalDestination != null && !b.portalDestination.equals(new BlockPos(0, 0, 0))) {
+                        portal.destination = b.portalDestination;
+                    }
+                } else if (building instanceof BeaconPlacement beacon) {
+                    beacon.changeBeaconStructure(b.upgradeLevel);
+                } else {
+                    String upgradedStructureName = building.getBuilding().getUpgradedStructureName(b.upgradeLevel);
+                    if (!upgradedStructureName.equals(building.getBuilding().structureName)) {
+                        building.changeStructure(upgradedStructureName);
+                    }
+                }
+            }
+            // setNetherZone can only be run once - this supercedes where it normally happens in tick() ->
+            // onBuilt()
+            NetherConvertingAddon ncb;
+            if ((ncb = building.getBuilding().getActiveAddon(NetherConvertingAddon.class)) != null && ncb.getMaxNetherRange(building) > 0) {
+                for (NetherZone nz : zones)
+                    if (building.isPosInsideBuilding(nz.getOrigin())) {
+                        ncb.setNetherZone(building, nz, false);
+                        placedNZs.add(nz.getOrigin());
+                        ReignOfNether.LOGGER.info("loaded netherzone for: " + b.building.name + "|" + b.originPos);
+                        break;
+                    }
+            }
+            if (building instanceof CustomBuildingPlacement cb) {
+                cb.setAndUnpackCommandsNbt(b.commandsNbt);
+            }
+
+            ReignOfNether.LOGGER.info("loaded building in serverevents: " + b.building.name + "|" + b.originPos);
+        }
+    }
+
+    // ROCE: campaign setup mode remembers the buildings before a test and rebuilds them after it, the way a restart would
+    public record Layout(List<BuildingSave> buildings, List<NetherZone> zones) {}
+
+    public static Layout captureLayout(ServerLevel level) {
+        List<BuildingSave> saves = new ArrayList<>();
+        for (BuildingPlacement b : getBuildings()) {
+            if (b instanceof ProductionPlacement pp)     // queues are not saved: hand the price back instead of losing it
+                for (ActiveProduction prod : new ArrayList<>(pp.productionQueue))
+                    pp.cancelProductionItem(prod.item, true);
+            BuildingSave save = toSave(b, level);
+            save.dataStorage = DataStorage.read(save.dataStorage.write(), level.getServer());     // a copy the test cannot change
+            save.commandsNbt = save.commandsNbt.copy();
+            saves.add(save);
+        }
+        return new Layout(saves, copy(netherZones));
+    }
+
+    /** forgets every building without touching its blocks */
+    public static void removeAllSilently() {
+        for (BuildingPlacement b : buildings) {
+            b.forceChunk(false);
+            b.dropTargetStand();
+            BuildingClientboundPacket.removeBuilding(b.originPos);
+        }
+        buildings.clear();
+        netherZones.clear();
+    }
+
+    public static void rebuild(ServerLevel level, Layout layout) {
+        List<NetherZone> zones = copy(layout.zones);
+        List<BlockPos> placed = new ArrayList<>();
+        for (BuildingSave save : layout.buildings) {
+            save.partialBlocksDestroyed = Math.max(0, save.partialBlocksDestroyed);
+            fromSave(level, save, zones, placed);
+            save.dataStorage = DataStorage.read(save.dataStorage.write(), level.getServer());    // ready for the next test
+        }
+        for (NetherZone zone : zones)
+            if (!placed.contains(zone.getOrigin())) {
+                netherZones.add(zone);
+                zone.startRestoring();
+            }
+        buildings.forEach(b -> b.forceChunk(true));
+        placeBuildingsClientside();
+        saveBuildings(level);
+        saveNetherZones(level);
+    }
+
+    private static List<NetherZone> copy(List<NetherZone> zones) {
+        List<NetherZone> out = new ArrayList<>();
+        for (NetherZone z : zones)
+            out.add(NetherZone.getFromSave(z.getOrigin(), z.getMaxRange(), z.getRange(), z.isRestoring(),
+                    z.getTicksLeft(), z.getConvertsAfterConstantRange()));
+        return out;
+    }
+
+    public static void saveBuildings(ServerLevel level) {
+        if (level == null)
+            return;
+        BuildingSaveData buildingData = BuildingSaveData.getInstance(level);
+        buildingData.buildings.clear();
+
+        getBuildings().forEach(b -> buildingData.buildings.add(toSave(b, level)));
 
         // deduplicate saved buildings by removing any additional buildings with the same originPos
         Set<BlockPos> seenOriginPoses = new HashSet<>();
@@ -259,65 +376,7 @@ public class BuildingServerEvents {
             NetherZoneSaveData netherData = NetherZoneSaveData.getInstance(level);
             ArrayList<BlockPos> placedNZs = new ArrayList<>();
             BuildingServerEvents.getBuildings().clear();
-            buildingData.buildings.forEach(b -> {
-                BuildingPlacement building = BuildingUtils.getNewBuildingPlacement(b.building,
-                    level,
-                    b.originPos,
-                    b.rotation,
-                    b.ownerName,
-                    b.isDiagonalBridge
-                );
-
-                if (building != null) {
-                    building.partialBlocksDestroyed = b.partialBlocksDestroyed;
-                    building.dataStorage = b.dataStorage;
-                    
-                    building.tags = b.dataStorage.getData(BUILDING_TAGS);
-                    building.commands = b.dataStorage.getData(BUILDING_COMMANDS);
-                    
-                    building.scenarioRoleIndex = b.scenarioRoleIndex;
-                    building.isBuilt = b.isBuilt;
-                    BuildingServerEvents.getBuildings().add(building);
-                    if (building instanceof ProductionPlacement pb) {
-                        pb.setRallyPoint(b.rallyPoint);
-                    }
-
-                    if (b.upgradeLevel > 0) {
-                        if (building instanceof PortalPlacement portal) {
-                            if (!(building.getBuilding() instanceof NeutralTransportPortal)) {
-                                portal.changePortalStructure(b.portalType);
-                            }
-                            if (b.portalDestination != null && !b.portalDestination.equals(new BlockPos(0, 0, 0))) {
-                                portal.destination = b.portalDestination;
-                            }
-                        } else if (building instanceof BeaconPlacement beacon) {
-                            beacon.changeBeaconStructure(b.upgradeLevel);
-                        } else {
-                            String upgradedStructureName = building.getBuilding().getUpgradedStructureName(b.upgradeLevel);
-                            if (!upgradedStructureName.equals(building.getBuilding().structureName)) {
-                                building.changeStructure(upgradedStructureName);
-                            }
-                        }
-                    }
-                    // setNetherZone can only be run once - this supercedes where it normally happens in tick() ->
-                    // onBuilt()
-                    NetherConvertingAddon ncb;
-                    if ((ncb = building.getBuilding().getActiveAddon(NetherConvertingAddon.class)) != null && ncb.getMaxNetherRange(building) > 0) {
-                        for (NetherZone nz : netherData.netherZones)
-                            if (building.isPosInsideBuilding(nz.getOrigin())) {
-                                ncb.setNetherZone(building, nz, false);
-                                placedNZs.add(nz.getOrigin());
-                                ReignOfNether.LOGGER.info("loaded netherzone for: " + b.building.name + "|" + b.originPos);
-                                break;
-                            }
-                    }
-                    if (building instanceof CustomBuildingPlacement cb) {
-                        cb.setAndUnpackCommandsNbt(b.commandsNbt);
-                    }
-
-                    ReignOfNether.LOGGER.info("loaded building in serverevents: " + b.building.name + "|" + b.originPos);
-                }
-            });
+            buildingData.buildings.forEach(b -> fromSave(level, b, netherData.netherZones, placedNZs));
             netherData.netherZones.forEach(nz -> {
                 if (!placedNZs.contains(nz.getOrigin())) {
                     BuildingServerEvents.netherZones.add(nz);

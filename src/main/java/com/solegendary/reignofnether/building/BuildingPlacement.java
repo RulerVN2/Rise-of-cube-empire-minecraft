@@ -691,6 +691,12 @@ public class BuildingPlacement {
         }
     }
 
+    /** ROCE: takes away the invisible stand units aim at, without creating one */
+    public void dropTargetStand() {
+        if (targetStand != null)
+            targetStand.discard();
+    }
+
     /** ROCE (War Wagon pack-up): take the building down without explosions, drops, defeat checks or bounty. The caller removes it from the building list. */
     public void removeSilently(ServerLevel serverLevel) {
         this.forceChunk(false);

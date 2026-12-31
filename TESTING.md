@@ -5705,3 +5705,14 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 - Tested: game test (stillness, sunlight rule, rebuild with health, armour and owner); real client with two armies face
   to face, a test fight and reset.
 - Not tested: heroes, ships, passengers, workers mid-job, two players, very large armies.
+
+## ron-core: campaign test reset rebuilds buildings (trial)
+
+- "Stop" now also puts back every block changed during the test (chest contents included) and rebuilds the buildings as
+  they stood, the way a server restart loads them; buildings placed during the test are removed.
+- Training queued before a test is cancelled and refunded when the test starts, because queues are not saved.
+- Fixed while testing: a building without a rally point would have crashed the server on rebuild.
+- Tested: game test (flattened house, extra house, block and chest put back, house stays up); real client: a Governor
+  Center blown up with TNT during a test came back whole, at full health and selectable.
+- Not tested: Nether buildings and their spread, portals, beacons, upgraded or custom buildings, half-built ones, very
+  large maps, two players.

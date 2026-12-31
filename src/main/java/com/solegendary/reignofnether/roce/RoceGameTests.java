@@ -5871,4 +5871,63 @@ public class RoceGameTests {
         com.solegendary.reignofnether.sandbox.CampaignFreeze.set(level.getServer(), false, null);
         clearLeftovers(level);
     }
+
+    @GameTest(template = "empty", batch = "roce_rebuild", timeoutTicks = 600)
+    public static void campaignTestRebuildsBuildingsAndBlocks(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        BlockPos origin = c.offset(-4, 1, -4);
+        var house = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.VILLAGER_HOUSE, origin, net.minecraft.world.level.block.Rotation.NONE,
+                "rebuild_a", new int[0], false, false, true, true);
+        h.assertTrue(house != null, "no house");
+        house.selfBuilding = true;
+        BlockPos mark = c.offset(8, 0, 8), chest = c.offset(9, 1, 8);
+        level.setBlockAndUpdate(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chest))
+                .setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 7));
+        var ground = level.getBlockState(mark);
+        var count = com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().size();
+        int[] t = {0}, placed = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            var here = com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().stream().filter(b -> b.originPos.equals(origin)).findFirst().orElse(null);
+            if (t[0] == 300) {
+                h.assertTrue(here != null && here.isBuilt, "the house is not built " + (here == null ? null : here.getBlocksPlacedPercent()));
+                placed[0] = here.getBlocksPlaced();
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, new com.solegendary.reignofnether.sandbox.Trigger(
+                        com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER, BlockPos.ZERO, 300,
+                        com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, BlockPos.ZERO, 0, 1, -1, ""));
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "rebuild_a");
+                here.destroyRandomBlocks(100000);                     // the test flattens it
+                level.setBlockAndUpdate(mark, net.minecraft.world.level.block.Blocks.TNT.defaultBlockState());
+                level.destroyBlock(chest, false);
+            }
+            if (t[0] == 340) {
+                h.assertTrue(here == null, "the house still stands " + (here == null ? null : here.getBlocksPlacedPercent()));
+                com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.VILLAGER_HOUSE, c.offset(2, 1, 2), net.minecraft.world.level.block.Rotation.NONE,
+                        "rebuild_a", new int[0], false, false, true, true);     // one that only the test has
+            }
+            if (t[0] == 360) {
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                var back = com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().stream().filter(b -> b.originPos.equals(origin)).findFirst().orElse(null);
+                h.assertTrue(back != null && back.isBuilt && back.ownerName.equals("rebuild_a"), "not rebuilt");
+                h.assertTrue(back.getBlocksPlaced() == placed[0], "blocks " + back.getBlocksPlaced() + " of " + placed[0]);
+                h.assertTrue(com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().size() == count, "the new one stayed " + com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().size());
+                h.assertTrue(level.getBlockState(mark) == ground, "block not put back " + level.getBlockState(mark));
+                var be = level.getBlockEntity(chest);
+                h.assertTrue(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box && box.getItem(0).getCount() == 7, "chest " + be);
+            }
+            if (t[0] == 420) {                                          // and it stays up afterwards
+                h.assertTrue(here != null && here.getBlocksPlaced() == placed[0], "it did not stay");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_rebuild") public static void clearAfterRebuild(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        com.solegendary.reignofnether.sandbox.CampaignFreeze.set(level.getServer(), false, null);
+        clearLeftovers(level);
+    }
 }

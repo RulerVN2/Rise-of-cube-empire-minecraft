@@ -134,7 +134,7 @@ public class TriggerServerEvents {
         lastEnd = null;
         side = player;
         world = level;
-        before = CampaignSnapshot.take(player);
+        before = CampaignSnapshot.take(level, player);
         wasFrozen = CampaignFreeze.frozen();
         if (wasFrozen) CampaignFreeze.set(level.getServer(), false, null);
     }
@@ -156,6 +156,7 @@ public class TriggerServerEvents {
         finished = false;
         wasFrozen = false;
         before = null;
+        CampaignSnapshot.forgetRecording();
         ticks = 0;
         side = null;
         world = null;
