@@ -33,7 +33,8 @@ public class TriggerScreen extends Screen {
     private static final int[] PERCENT = { 10, 25, 50, 75, 90 }, TIMES = { 30, 60, 120, 180, 300, 600 };
     private static final int[] REPEATS = { 0, 15, 30, 60, 90, 120, 300 };
     private static final String[] RESOURCE = { "food", "wood", "ore" }, GIVEN = { "all", "food", "wood", "ore" };
-    private static final String[] ORDERS = { "attack", "move", "hold", "stop" };
+    private static final String[] ORDERS = { "attack", "move", "guard", "patrol", "hunt", "target", "hold", "stop" };
+    private static final String[] TASKS = { "attack", "guard", "patrol", "hunt", "target" };     // for new units
     private static final String[] ALLIANCE = { "ally", "enemy" };
     private static final String[] SOUNDS = { "BELL", "BEACON_ACTIVATE", "BEACON_DEACTIVATE", "LEVEL_UP", "ALLY", "ENEMY",
             "DAWN_ROOSTER", "DUSK_WOLF" };
@@ -265,7 +266,7 @@ public class TriggerScreen extends Screen {
             default -> {}
         }
         if (type.needsTarget()) {
-            String shown = c.pos().equals(BlockPos.ZERO) ? "§c" + I18n.get(KEY + "pick_target") : targetName(c) + "  §7" + I18n.get(KEY + "repick");
+            String shown = c.pos().equals(BlockPos.ZERO) ? "§c" + I18n.get(KEY + "pick_target") : targetName(c.pos(), c.detail()) + "  §7" + I18n.get(KEY + "repick");
             onMap(row, shown, TriggerClientEvents.Placing.CONDITION_TARGET, i);
             row = label(row, "target");
             if (type == TriggerCondition.Type.HEALTH_BELOW)
@@ -312,7 +313,7 @@ public class TriggerScreen extends Screen {
                 row = number(row, "amount_of", COUNTS, e.amount(), String.valueOf(e.amount()), v -> put.accept(e.withAmount(v)));
                 onMap(row, place(e.pos()), TriggerClientEvents.Placing.EFFECT_POS, i);
                 row = label(row, "from");
-                row = destination(row, e, i, put);
+                row = task(row, e, i, put);
             }
             case TRAIN -> {
                 var units = trainable(e.player());
@@ -321,9 +322,9 @@ public class TriggerScreen extends Screen {
                 open(row, shown, "unit", () -> trainable(e.player()), d -> put.accept(e.withDetail(d)));
                 row = label(row, "unit");
                 row = number(row, "amount_of", COUNTS, e.amount(), String.valueOf(e.amount()), v -> put.accept(e.withAmount(v)));
-                row = destination(row, e, i, put);
+                row = task(row, e, i, put);
             }
-            case ORDER -> row = word(row, "order", ORDERS, e.detail(), "order.", v -> put.accept(e.withDetail(v)));
+            case ORDER -> row = word(row, "order", ORDERS, e.mode(), "order.", v -> put.accept(e.withMode(v)));
             case GIVE -> row = player(row, e.other(), "to_player", -1, p -> put.accept(e.withOther(p)));
             case ALLIANCE -> {
                 row = player(row, e.other(), "with", 0, p -> put.accept(e.withOther(p)));
@@ -352,10 +353,11 @@ public class TriggerScreen extends Screen {
             onMap(row, place(e.pos()), TriggerClientEvents.Placing.EFFECT_POS, i);
             row = label(row, "area");
             row = number(row, "size", RADII, e.radius(), I18n.get(KEY + "radius", e.radius()), v -> put.accept(e.withRadius(v)));
-            if (type == TriggerEffect.Type.TELEPORT || type == TriggerEffect.Type.ORDER && (e.detail().equals("attack") || e.detail().equals("move"))) {
+            if (type == TriggerEffect.Type.TELEPORT) {
                 onMap(row, place(e.to()), TriggerClientEvents.Placing.EFFECT_TO, i);
                 row = label(row, "to");
-            }
+            } else if (type == TriggerEffect.Type.ORDER)
+                row = goal(row, e, i, put);
         }
         if (type != TriggerEffect.Type.SOUND) {
             text = box(x(), row, field, typedText, TriggerServerEvents.MAX_TEXT, s -> typedText = s, locked());
@@ -363,15 +365,58 @@ public class TriggerScreen extends Screen {
         }
     }
 
-    /** where new units march; a right click forgets it */
-    private int destination(int row, TriggerEffect e, int i, Consumer<TriggerEffect> put) {
-        String to = e.to().equals(BlockPos.ZERO) ? I18n.get(KEY + "stay") : e.to().getX() + ", " + e.to().getZ();
+    /** what new units are to do, and where */
+    private int task(int row, TriggerEffect e, int i, Consumer<TriggerEffect> put) {
+        row = word(row, "order", TASKS, e.mode(), "order.", v -> put.accept(e.withMode(v)));
+        row = goal(row, e, i, put);
+        if (e.mode().equals("guard"))
+            row = number(row, "size", RADII, e.radius(), I18n.get(KEY + "radius", e.radius()), v -> put.accept(e.withRadius(v)));
+        return row;
+    }
+
+    /** the field that says where an order leads, or whom it is after */
+    private int goal(int row, TriggerEffect e, int i, Consumer<TriggerEffect> put) {
+        switch (e.mode()) {
+            case "attack", "move" -> {
+                // new units may be left at home; an order to march needs somewhere to go
+                if (e.type() == TriggerEffect.Type.ORDER) {
+                    onMap(row, place(e.to()), TriggerClientEvents.Placing.EFFECT_TO, i);
+                    return label(row, "to");
+                }
+                // a wave of another player's with nowhere to go charges whoever is nearest; trained units wait by their building
+                return destination(row, e, i, put, e.type() == TriggerEffect.Type.SPAWN && e.player() > 0 ? "charge" : "stay", "to");
+            }
+            case "guard" -> {
+                return destination(row, e, i, put, "here", "post");
+            }
+            case "patrol" -> {
+                onMap(row, place(e.to()), TriggerClientEvents.Placing.EFFECT_TO, i);
+                return label(row, "patrol_to");
+            }
+            case "hunt" -> {
+                return player(row, e.other(), "victim", 0, p -> put.accept(e.withOther(p)));
+            }
+            case "target" -> {
+                String shown = e.to().equals(BlockPos.ZERO) ? "§c" + I18n.get(KEY + "pick_target")
+                        : targetName(e.to(), e.aim()) + "  §7" + I18n.get(KEY + "repick");
+                onMap(row, shown, TriggerClientEvents.Placing.EFFECT_TARGET, i);
+                return label(row, "target");
+            }
+            default -> {
+                return row;
+            }
+        }
+    }
+
+    /** a place that may be left out; a right click forgets it */
+    private int destination(int row, TriggerEffect e, int i, Consumer<TriggerEffect> put, String unset, String key) {
+        String to = e.to().equals(BlockPos.ZERO) ? I18n.get(KEY + unset) : e.to().getX() + ", " + e.to().getZ();
         cycle(x(), row, fieldWidth(), to, () -> {
             flush();
             TriggerClientEvents.pick(chosen(), TriggerClientEvents.Placing.EFFECT_TO, i);
             onClose();
         }, e.to().equals(BlockPos.ZERO) ? null : () -> put.accept(e.withTo(BlockPos.ZERO)));
-        return label(row, "to");
+        return label(row, key);
     }
 
     // ---- names and lists ----
@@ -420,17 +465,18 @@ public class TriggerScreen extends Screen {
         return said.isEmpty() ? b.getBuilding().name : said;
     }
 
-    private static String targetName(TriggerCondition c) {
-        if (c.detail().isEmpty()) {
+    /** the building at a place, or the unit with that id */
+    private static String targetName(BlockPos at, String unit) {
+        if (unit.isEmpty()) {
             for (BuildingPlacement b : BuildingClientEvents.getBuildings())
-                if (b.originPos.equals(c.pos())) return buildingName(b);
-            return c.pos().getX() + ", " + c.pos().getZ();
+                if (b.originPos.equals(at)) return buildingName(b);
+            return at.getX() + ", " + at.getZ();
         }
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level != null)
             for (var entity : level.entitiesForRendering())
-                if (entity.getStringUUID().equals(c.detail())) return entity.getType().getDescription().getString();
-        return I18n.get(KEY + "a_unit") + " " + c.pos().getX() + ", " + c.pos().getZ();
+                if (entity.getStringUUID().equals(unit)) return entity.getType().getDescription().getString();
+        return I18n.get(KEY + "a_unit") + " " + at.getX() + ", " + at.getZ();
     }
 
     private static String firstLine(List<net.minecraft.util.FormattedCharSequence> lines) {

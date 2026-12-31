@@ -5766,3 +5766,12 @@ The "Objective" effect is gone. A trigger is now marked as an objective on its n
 
 Checked: GameTest `campaignTriggersShowObjectives`; all GameTests in a clean copy; real client in English with a mouse: the Objective page, editing the screen line, the on-screen list after a completion, opening and closing the panel.
 Not checked: the sounds by ear, two players, other GUI scales, a long list that needs scrolling in the panel.
+
+## ron-core: orders for the enemy, and the tier 4 warships in the Sandbox list
+
+Campaign triggers (sandbox test only) can tell created, trained or chosen units to: attack-move, move, guard an area (chase intruders, do not follow them far, come back), patrol, hunt a player, attack one building or unit, hold, stop. Trained units with a patrol start it where they came out. Units that get a new order, a new owner or an order by hand from the trigger leave their old group.
+
+Fixed: Steam Submarine, Raider Flagship, Witch Destroyer and Nether Cruiser were missing from the Sandbox unit rows.
+
+Checked: GameTests `campaignEnemiesGuardPatrolAndAttack` and `campaignTrainedEnemiesFollowTheirOrders` (attack-move, guard, patrol, hunt, one target); a look at the groups of 300 hunting units measured 2.3 ms, once a second; all GameTests in a clean copy; real client in English with a mouse: the order fields, choosing a unit as the target, five enemies attacking it in a test run, the unit rows of the five factions, placing the Steam Submarine and the Ancient Caravel on water.
+Not checked: patrol and guard by eye in a real client, orders for ships, two players, a saved map reloaded with these orders, frame rate with large groups.

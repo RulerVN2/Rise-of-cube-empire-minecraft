@@ -252,6 +252,7 @@ public class TriggerServerEvents {
         accounts.clear();
         countdownEnd = 0;
         countdownLabel = "";
+        TriggerSquads.clear();
         finished = false;
         wasFrozen = false;
         before = null;
@@ -277,6 +278,7 @@ public class TriggerServerEvents {
             sendHud();
             if (ticks >= countdownEnd) countdownEnd = 0;
         }
+        if (ticks % 20 == 5) TriggerSquads.tick();
         if (ticks % 10 == 0) evaluate(world.getServer());
     }
 
@@ -410,7 +412,10 @@ public class TriggerServerEvents {
     /** the name a player's things are held under in this test */
     private static String name(int slot) { return names[slot]; }
 
-    private static boolean owns(int slot, String owner) {
+    /** one look at the units kept to their orders (for tests) */
+    public static void tickSquads() { TriggerSquads.tick(); }
+
+    static boolean owns(int slot, String owner) {
         return owner.equals(name(slot)) || slot == 1 && owner.equals("Enemy");
     }
 
@@ -476,6 +481,7 @@ public class TriggerServerEvents {
                     i++;
                     u.teleportTo(x + 0.5, TerrainEdit.ground(world, x, z) + 1, z + 0.5);
                     Unit.fullResetBehaviours((Unit) u);
+                    TriggerSquads.leave(List.of(u));
                 }
             }
             case RESOURCES -> {
@@ -583,14 +589,19 @@ public class TriggerServerEvents {
                 ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, e.detail().endsWith("_unit") ? e.detail() : "vindicator_unit"));
         if (type == null || !world.hasChunkAt(e.pos()) || brought.stream().filter(Entity::isAlive).count() >= MAX_BROUGHT) return;
         String owner = name(e.player());
-        BlockPos march = !e.to().equals(BlockPos.ZERO) ? e.to() : hostile(owner) ? nearest(side, e.pos()) : null;
+        // told nothing else, an enemy wave goes for whoever is nearest
+        boolean plain = e.mode().equals("attack") && e.to().equals(BlockPos.ZERO);
+        BlockPos march = plain && hostile(owner) ? nearest(side, e.pos()) : null;
+        List<Entity> made = new ArrayList<>();
         for (int i = 0; i < e.amount(); i++) {
             int x = e.pos().getX() + i % 5 - 2, z = e.pos().getZ() + i / 5;
             Entity unit = UnitServerEvents.spawnMob(type, world, new BlockPos(x, TerrainEdit.ground(world, x, z), z), owner);
             if (unit == null) continue;
             brought.add(unit);
+            made.add(unit);
             if (march != null && unit instanceof AttackerUnit attacker) attacker.setAttackMoveTarget(march);
         }
+        if (!plain) TriggerSquads.join(e, made);
     }
 
     private static BlockPos nearest(String owner, BlockPos from) {
@@ -617,23 +628,30 @@ public class TriggerServerEvents {
             say(Component.translatable(KEY + "say.no_building", name(e.player()), e.detail()));
             return;
         }
-        BlockPos march = e.to().equals(BlockPos.ZERO) ? null : e.to();
+        java.util.function.Consumer<Entity> orders = e.mode().equals("attack") && e.to().equals(BlockPos.ZERO) ? null
+                : unit -> { if (side != null) TriggerSquads.join(e, List.of(unit)); };
         for (int i = 0; i < e.amount(); i++) {
             ProductionPlacement place = places.get(i % places.size());
-            if (place.productionQueue.size() < MAX_QUEUE) place.queueScripted(item, march);
+            if (place.productionQueue.size() < MAX_QUEUE) place.queueScripted(item, orders);
         }
     }
 
     private static void order(TriggerEffect e) {
-        Map<String, List<Integer>> byOwner = new HashMap<>();       // an order is only taken from the unit's own owner
-        for (LivingEntity u : inArea(e)) byOwner.computeIfAbsent(owner(u), k -> new ArrayList<>()).add(u.getId());
-        UnitAction action = switch (e.detail()) {
+        List<LivingEntity> units = inArea(e);
+        UnitAction action = switch (e.mode()) {
             case "move" -> UnitAction.MOVE;
             case "hold" -> UnitAction.HOLD;
             case "stop" -> UnitAction.STOP;
-            default -> UnitAction.ATTACK_MOVE;
+            default -> null;                        // the rest are kept at it by their group
         };
-        BlockPos at = action == UnitAction.MOVE || action == UnitAction.ATTACK_MOVE ? e.to() : BlockPos.ZERO;
+        if (action == null) {
+            TriggerSquads.join(e, units);
+            return;
+        }
+        TriggerSquads.leave(units);
+        Map<String, List<Integer>> byOwner = new HashMap<>();       // an order is only taken from the unit's own owner
+        for (LivingEntity u : units) byOwner.computeIfAbsent(owner(u), k -> new ArrayList<>()).add(u.getId());
+        BlockPos at = action == UnitAction.MOVE ? e.to() : BlockPos.ZERO;
         byOwner.forEach((owner, ids) -> UnitServerEvents.addActionItem(owner, action, -1,
                 ids.stream().mapToInt(Integer::intValue).toArray(), at, BlockPos.ZERO));
     }
@@ -645,6 +663,7 @@ public class TriggerServerEvents {
             SandboxServer.setBuildingOwner(b.originPos, to);
         if (!units.isEmpty()) {
             units.forEach(u -> Unit.fullResetBehaviours((Unit) u));
+            TriggerSquads.leave(units);
             SandboxServer.setUnitOwner(units.stream().mapToInt(Entity::getId).toArray(), to);
         }
     }

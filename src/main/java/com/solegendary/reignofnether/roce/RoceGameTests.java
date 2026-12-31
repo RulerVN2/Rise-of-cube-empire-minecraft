@@ -6337,6 +6337,167 @@ public class RoceGameTests {
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
     }
 
+    private static com.solegendary.reignofnether.sandbox.TriggerEffect tell(String mode, BlockPos area, BlockPos to, int radius, int player,
+            int other, String aim) {
+        return new com.solegendary.reignofnether.sandbox.TriggerEffect(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.ORDER, area, to,
+                radius, 1, player, other, "", "", mode, aim);
+    }
+
+    private static double far(net.minecraft.world.entity.Entity e, BlockPos to) {
+        return Math.sqrt(Math.pow(e.getX() - to.getX() - 0.5, 2) + Math.pow(e.getZ() - to.getZ() - 0.5, 2));
+    }
+
+    /** what the enemy can be told to do: guard a place, patrol, hunt a player, go after one building */
+    @GameTest(template = "empty", batch = "roce_squads", timeoutTicks = 2400)
+    public static void campaignEnemiesGuardPatrolAndAttack(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        var Z = BlockPos.ZERO;
+        String enemy = com.solegendary.reignofnether.sandbox.PlayerSlots.roleName(false, 1);
+        BlockPos post = c.offset(-9, 0, -9), west = c.offset(-9, 0, 9), east = c.offset(9, 0, 9), house = c.offset(6, 1, -12);
+        var guard = UnitServerEvents.spawnMob(EntityRegistrar.VINDICATOR_UNIT.get(), level, post, enemy);
+        var walker = UnitServerEvents.spawnMob(EntityRegistrar.VINDICATOR_UNIT.get(), level, west, enemy);
+        var barracks = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.BARRACKS,
+                house, net.minecraft.world.level.block.Rotation.NONE, "cond_a", new int[0], false, false, true, true);
+        ((com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) barracks).selfBuilding = true;
+        var gid = guard.getUUID();
+        var wid = walker.getUUID();
+        int[] t = {0}, from = {-1}, step = {0}, health = {0};
+        double[] most = {0};
+        net.minecraft.world.entity.Entity[] bait = new net.minecraft.world.entity.Entity[1];
+        h.onEachTick(() -> {
+            t[0]++;
+            if (from[0] < 0) {
+                if (!at(house).isBuilt || t[0] < 10) return;
+                from[0] = t[0];
+                run(level, trig(false, java.util.List.of(), java.util.List.of(
+                        tell("guard", post, Z, 5, 1, 0, ""),
+                        tell("patrol", west, east, 4, 1, 0, ""))));
+                return;
+            }
+            int since = t[0] - from[0];
+            var g = (net.minecraft.world.entity.LivingEntity) level.getEntity(gid);
+            var w = (net.minecraft.world.entity.LivingEntity) level.getEntity(wid);
+            if (step[0] == 0 && since > 20 && far(w, east) < 5) step[0] = 1;                 // reached the far end
+            if (step[0] == 1 && far(w, west) < 5) step[0] = 2;                               // and came back
+            if (since == 40) {
+                h.assertTrue(far(g, post) < 4, "the guard wandered " + far(g, post));
+                bait[0] = UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), level, post.offset(4, 0, 0), "cond_a");
+                ((net.minecraft.world.entity.LivingEntity) bait[0]).setInvulnerable(true);
+            }
+            if (since > 40 && since < 200) most[0] = Math.max(most[0], g instanceof com.solegendary.reignofnether.unit.interfaces.Unit u
+                    && u.hasLivingTarget() ? 1 : most[0]);
+            if (since == 200) {
+                h.assertTrue(most[0] == 1, "the guard did not go for the intruder");
+                bait[0].teleportTo(post.getX() + 26, post.getY() + 1, post.getZ() + 0.5);    // lures it far away
+            }
+            if (since == 420) {
+                h.assertTrue(far(g, post) <= 14, "the guard was led off " + far(g, post));
+                bait[0].discard();
+            }
+            if (since == 700) {
+                h.assertTrue(far(g, post) < 6, "the guard did not come back " + far(g, post));
+                h.assertTrue(step[0] == 2, "the patrol only got to leg " + step[0] + " now " + w.blockPosition());
+                health[0] = at(house).getHealth();
+                run(level, trig(false, java.util.List.of(), java.util.List.of(tell("hunt", post, Z, 40, 1, 0, ""))));
+                from[0] = t[0] - 700;
+            }
+            if (since == 1000) {
+                var b = at(house);
+                h.assertTrue(b == null || b.getHealth() < health[0], "hunting did not reach the building");
+                run(level, trig(false, java.util.List.of(), java.util.List.of(tell("target", post, house, 40, 1, 0, ""))));
+                from[0] = t[0] - 1000;
+                health[0] = at(house) == null ? 0 : at(house).getHealth();
+            }
+            if (since == 1300) {
+                var b = at(house);
+                h.assertTrue(b == null || b.getHealth() < health[0], "the chosen building was not attacked");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                var saved = com.solegendary.reignofnether.sandbox.Trigger.load(trig(false, java.util.List.of(),
+                        java.util.List.of(tell("target", post, house, 9, 1, 3, "abc"))).save()).effects().get(0);
+                h.assertTrue(saved.mode().equals("target") && saved.aim().equals("abc") && saved.other() == 3, "save " + saved);
+                h.succeed();
+            }
+        });
+    }
+    /** the units an enemy building trains do what the effect says once they are out */
+    @GameTest(template = "empty", batch = "roce_squads_trained", timeoutTicks = 2400)
+    public static void campaignTrainedEnemiesFollowTheirOrders(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        var Z = BlockPos.ZERO;
+        String enemy = com.solegendary.reignofnether.sandbox.PlayerSlots.roleName(false, 5);     // a player no other test builds for
+        BlockPos camp = c.offset(-9, 1, -1), far = c.offset(10, 0, 10), house = c.offset(1, 1, -10);     // well inside the floor of the test
+        var barracks = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.BARRACKS,
+                camp, net.minecraft.world.level.block.Rotation.NONE, enemy, new int[0], false, false, true, true);
+        ((com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) barracks).selfBuilding = true;
+        String item = ((com.solegendary.reignofnether.building.production.ProductionBuilding) barracks.getBuilding()).productions.get().stream()
+                .filter(i -> i.dupeRule == com.solegendary.reignofnether.building.production.ProdDupeRule.ALLOW).findFirst().orElseThrow().getItemName();
+        String[] modes = { "attack", "guard", "patrol", "hunt", "target" };
+        BlockPos[] places = { far, far, far, Z, house };
+        int[] t = {0}, phase = {0}, from = {-1}, health = {0};
+        boolean[] seen = new boolean[2];
+        h.onEachTick(() -> {
+            t[0]++;
+            if (phase[0] >= modes.length) return;
+            String mode = modes[phase[0]];
+            var place = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) at(camp);
+            if (from[0] < 0) {
+                // a building of yours only for the last two: on an attack-move they would stop to knock it down
+                if (phase[0] >= 3 && at(house) == null) {
+                    var target = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.BARRACKS,
+                            house, net.minecraft.world.level.block.Rotation.NONE, "cond_a", new int[0], false, false, true, true);
+                    ((com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement) target).selfBuilding = true;
+                    t[0] = 0;
+                }
+                if (t[0] < 10 || place == null || !place.isBuilt || phase[0] >= 3 && !at(house).isBuilt) return;
+                run(level, trig(false, java.util.List.of(), java.util.List.of(new com.solegendary.reignofnether.sandbox.TriggerEffect(
+                        com.solegendary.reignofnether.sandbox.TriggerEffect.Type.TRAIN, Z, places[phase[0]], 6, 1, 5, 0, item, "", mode, ""))));
+                from[0] = t[0];
+                health[0] = at(house) == null ? 0 : at(house).getHealth();
+                seen[0] = seen[1] = false;
+                return;
+            }
+            int since = t[0] - from[0];
+            if (since == 5) {
+                h.assertTrue(place.productionQueue.size() == 1, mode + ": queued " + place.productionQueue.size());
+                place.productionQueue.forEach(a -> a.ticksLeft = 5);
+            }
+            if (since < 30) return;
+            var out = com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought().stream().findFirst().orElse(null);
+            if (since == 30) h.assertTrue(out != null, mode + ": nothing came out");
+            if (out == null) return;
+            if (far(out, far) < 6) seen[0] = true;
+            if (seen[0] && far(out, camp) < 14) seen[1] = true;       // back from the far end of a patrol
+            var b = at(house);
+            boolean hit = phase[0] >= 3 && (b == null || b.getHealth() < health[0]);
+            boolean done = switch (mode) {
+                case "attack" -> seen[0];
+                case "guard" -> since > 500 && far(out, far) < 6;
+                case "patrol" -> seen[1];
+                default -> hit;
+            };
+            if (done) {
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();      // puts the buildings back as they were
+                phase[0]++;
+                from[0] = -1;
+                t[0] = 0;
+                if (phase[0] == modes.length) h.succeed();
+            } else h.assertTrue(since < 800, mode + ": not done, unit at " + out.blockPosition() + ", camp " + camp + ", far " + far);
+        });
+    }
+    @AfterBatch(batch = "roce_squads_trained") public static void clearAfterTrainedSquads(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        clearLeftovers(level);
+    }
+
+    @AfterBatch(batch = "roce_squads") public static void clearAfterSquads(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        clearLeftovers(level);
+    }
+
     @AfterBatch(batch = "roce_conditions") public static void clearAfterConditions(net.minecraft.server.level.ServerLevel level) {
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
@@ -6380,6 +6541,20 @@ public class RoceGameTests {
             com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[roce-perf] 30 triggers x 8 conditions, {} units: {} ms per look (one look every 10 ticks)",
                     UnitServerEvents.getAllUnits().size(), String.format("%.3f", ms));
             h.assertTrue(ms < 10, "a look takes " + ms + " ms");
+            com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+            // 300 enemy units hunting with nobody to find: the dearest thing a group can be asked to do
+            com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+            String foe = com.solegendary.reignofnether.sandbox.PlayerSlots.roleName(false, 1);
+            for (var u : java.util.List.copyOf(UnitServerEvents.getAllUnits()))
+                if (u instanceof com.solegendary.reignofnether.unit.interfaces.Unit unit) unit.setOwnerName(foe);
+            run(level, trig(false, java.util.List.of(), java.util.List.of(tell("hunt", c, BlockPos.ZERO, 40, 1, 2, ""))));
+            for (int i = 0; i < 20; i++) com.solegendary.reignofnether.sandbox.TriggerServerEvents.tickSquads();
+            long start = System.nanoTime();
+            for (int i = 0; i < 100; i++) com.solegendary.reignofnether.sandbox.TriggerServerEvents.tickSquads();
+            double each = (System.nanoTime() - start) / 100 / 1e6;
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[roce-perf] groups of {} units: {} ms per look (one a second)",
+                    UnitServerEvents.getAllUnits().size(), String.format("%.3f", each));
+            h.assertTrue(each < 20, "a look at the groups takes " + each + " ms");
             com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
             h.succeed();
         });

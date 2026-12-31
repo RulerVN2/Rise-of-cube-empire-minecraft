@@ -43,7 +43,7 @@ public class TriggerClientEvents {
     private static int selected = 0;
 
     /** what the next click on the map sets: nothing, the chosen trigger's area or its spawn point */
-    enum Placing { NONE, CONDITION_AREA, CONDITION_TARGET, EFFECT_POS, EFFECT_TO }
+    enum Placing { NONE, CONDITION_AREA, CONDITION_TARGET, EFFECT_POS, EFFECT_TO, EFFECT_TARGET }
     private static Placing placing = Placing.NONE;
     private static int placingItem = 0;                 // which condition or effect of the chosen trigger
     private static List<TriggerHudPacket.Objective> objectives = new ArrayList<>();
@@ -169,6 +169,17 @@ public class TriggerClientEvents {
             case CONDITION_AREA -> put(selected, t.withCondition(placingItem, t.conditions().get(placingItem).withPos(at)));
             case EFFECT_POS -> put(selected, t.withEffect(placingItem, t.effects().get(placingItem).withPos(at)));
             case EFFECT_TO -> put(selected, t.withEffect(placingItem, t.effects().get(placingItem).withTo(at)));
+            case EFFECT_TARGET -> {
+                TriggerEffect e = t.effects().get(placingItem);
+                var building = BuildingClientEvents.getPreselectedBuilding();
+                var units = UnitClientEvents.getPreselectedUnits();
+                if (!units.isEmpty())
+                    e = e.withTarget(units.get(0).blockPosition(), units.get(0).getStringUUID());
+                else if (building != null)
+                    e = e.withTarget(building.originPos, "");
+                else return false;
+                put(selected, t.withEffect(placingItem, e));
+            }
             case CONDITION_TARGET -> {
                 TriggerCondition c = t.conditions().get(placingItem);
                 var building = BuildingClientEvents.getPreselectedBuilding();
@@ -204,7 +215,7 @@ public class TriggerClientEvents {
         if (triggers.isEmpty()) lines.add(I18n.get(KEY + "empty"));
         if (placing != Placing.NONE) lines.add(I18n.get(KEY + switch (placing) {
             case CONDITION_AREA -> "click_area";
-            case CONDITION_TARGET -> "click_target";
+            case CONDITION_TARGET, EFFECT_TARGET -> "click_target";
             default -> "click_point";
         }));
         Font font = MC.font;
@@ -266,13 +277,13 @@ public class TriggerClientEvents {
                 else if (drawn.add(e.pos().asLong() + " " + radius)) ring(evt, e.pos(), radius, 0.35f, 0.75f, 1, 20);
                 if (mine) ring(evt, e.pos(), radius + 0.4, 1, 1, 1);
                 if (mine && !e.to().equals(BlockPos.ZERO)) {
-                    ring(evt, e.to(), 2, 0.35f, 1, 0.35f);
+                    ring(evt, e.to(), e.orders() && e.mode().equals("guard") ? e.radius() : 2, 0.35f, 1, 0.35f);
                     MyRenderer.drawLine(evt.getPoseStack(), null, Vec3.atCenterOf(e.pos()).add(0, 0.7, 0),
                             Vec3.atCenterOf(e.to()).add(0, 0.7, 0), 0.35f, 1, 0.35f, 1);
                 }
             }
         }
-        if (placing != Placing.NONE && placing != Placing.CONDITION_TARGET && !HudClientEvents.isMouseOverAnyButtonOrHud())
+        if (placing != Placing.NONE && placing != Placing.CONDITION_TARGET && placing != Placing.EFFECT_TARGET && !HudClientEvents.isMouseOverAnyButtonOrHud())
             ring(evt, CursorClientEvents.getPreselectedBlockPos(), placedRadius(), 1, 1, 1);
     }
 

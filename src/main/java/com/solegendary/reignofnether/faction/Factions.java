@@ -195,18 +195,22 @@ public class Factions {
 		registerEntity(VILLAGERS, EntityRegistrar.SHIP_PIERCER.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIERCER);
 		registerEntity(VILLAGERS, EntityRegistrar.SHIP_STEAM_CANNON.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_STEAM_CANNON);
 		registerEntity(VILLAGERS, EntityRegistrar.SHIP_ANCHOR_CARRACK.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ANCHOR_CARRACK);
+		registerEntity(VILLAGERS, EntityRegistrar.SHIP_STEAM_SUBMARINE.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_STEAM_SUBMARINE);
 		registerEntity(ILLAGERS, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_PIRATE_TRANSPORT);
 		registerEntity(ILLAGERS, EntityRegistrar.SHIP_FLAME_WARCOG.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_FLAME_WARCOG);
 		registerEntity(ILLAGERS, EntityRegistrar.SHIP_CATAPULT_GALLEON.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_CATAPULT_GALLEON);
 		registerEntity(ILLAGERS, EntityRegistrar.SHIP_RAVEN_LONGBOAT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_RAVEN_LONGBOAT);
+		registerEntity(ILLAGERS, EntityRegistrar.SHIP_RAIDER_FLAGSHIP.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_RAIDER_FLAGSHIP);
 		registerEntity(MONSTERS, EntityRegistrar.SHIP_DARK_TRANSPORT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_DARK_TRANSPORT);
 		registerEntity(MONSTERS, EntityRegistrar.SHIP_MONSTER_CANOE.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_MONSTER_CANOE);
 		registerEntity(MONSTERS, EntityRegistrar.SHIP_ZOMBIE_SIEGE_SHIP.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_ZOMBIE_SIEGE_SHIP);
 		registerEntity(MONSTERS, EntityRegistrar.SHIP_BONE_RAM.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BONE_RAM);
+		registerEntity(MONSTERS, EntityRegistrar.SHIP_WITCH_DESTROYER.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_WITCH_DESTROYER);
 		registerEntity(PIGLINS, EntityRegistrar.SHIP_NETHER_TRANSPORT.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_NETHER_TRANSPORT);
 		registerEntity(PIGLINS, EntityRegistrar.SHIP_LAVA_GHAST.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_LAVA_GHAST);
 		registerEntity(PIGLINS, EntityRegistrar.SHIP_OBSIDIAN_WARSHIP.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_OBSIDIAN_WARSHIP);
 		registerEntity(PIGLINS, EntityRegistrar.SHIP_BASTION_FORK.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_BASTION_FORK);
+		registerEntity(PIGLINS, EntityRegistrar.SHIP_NETHER_CRUISER.get(), com.solegendary.reignofnether.building.production.ProductionItems.SHIP_NETHER_CRUISER);
 
 		// Neutral
 		registerEntity(NEUTRAL, EntityRegistrar.ENDERMAN_UNIT.get(), ProductionItems.ENDERMAN);

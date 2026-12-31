@@ -183,8 +183,8 @@ public class ProductionPlacement extends BuildingPlacement {
             if (producing != null && producing.scripted) {                    // ROCE
                 unit.setScenarioRoleIndex(scenarioRoleIndex);
                 com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought().add(entity);
-                if (producing.march != null && unit instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit attacker)
-                    attacker.setAttackMoveTarget(producing.march);
+                if (producing.orders != null)
+                    producing.orders.accept(entity);
                 else
                     setDelayedRally(unit);
             } else
@@ -254,11 +254,11 @@ public class ProductionPlacement extends BuildingPlacement {
     private ActiveProduction producing;         // ROCE: the item being finished this tick
 
     /** ROCE: a campaign trigger's order: no price, no housing, and the unit may be sent somewhere */
-    public void queueScripted(ProductionItem item, @javax.annotation.Nullable BlockPos march) {
+    public void queueScripted(ProductionItem item, @javax.annotation.Nullable java.util.function.Consumer<Entity> orders) {
         ActiveProduction order = new ActiveProduction(item, false, ownerName);
         order.paid = com.solegendary.reignofnether.resources.ResourceCost.Unit(0, 0, 0, 0, 0);
         order.scripted = true;
-        order.march = march;
+        order.orders = orders;
         productionQueue.add(order);
     }
 

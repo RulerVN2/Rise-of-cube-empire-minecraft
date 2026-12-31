@@ -10,8 +10,8 @@ public class ActiveProduction {
     public com.solegendary.reignofnether.resources.ResourceCost paid;
     /** ROCE: ordered by a campaign trigger: costs nothing and needs no housing */
     public boolean scripted;
-    /** ROCE: where a scripted unit marches once trained, or null */
-    public net.minecraft.core.BlockPos march;
+    /** ROCE: what a scripted unit is told once trained, or null */
+    public java.util.function.Consumer<net.minecraft.world.entity.Entity> orders;
     public ActiveProduction(ProductionItem item, boolean isClientside, String ownerName) {
         this.item = item;
         this.ticksLeft = item.getCost(isClientside, ownerName).ticks;

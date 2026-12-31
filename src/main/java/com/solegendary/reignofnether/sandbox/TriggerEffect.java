@@ -12,10 +12,20 @@ import net.minecraft.nbt.CompoundTag;
  * @param amount number of units, of resources, of damage, seconds of a countdown, the trigger number
  * @param player PlayerSlots 0 to 7: whom it is about
  * @param other  the second player of an alliance or a hand-over (-1 neutral)
- * @param detail unit, order, resource, sound or state
+ * @param detail unit, resource, sound or state
+ * @param mode   what units are to do: attack, move, guard, patrol, hunt, target, hold or stop
+ * @param aim    id of the unit to go after, empty for a building at "to"
  */
 public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, int amount, int player, int other,
-                            String detail, String text) {
+                            String detail, String text, String mode, String aim) {
+    public TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, int amount, int player, int other, String detail, String text) {
+        // an order used to be named by "detail"
+        this(type, pos, to, radius, amount, player, other, detail, text, type == Type.ORDER && !detail.isEmpty() ? detail : "attack", "");
+    }
+
+    /** gives units something to do */
+    public boolean orders() { return type == Type.ORDER || type == Type.SPAWN || type == Type.TRAIN; }
+
     public enum Type {
         MESSAGE, SPAWN, TRAIN, ORDER, GIVE, DAMAGE, HEAL, REMOVE, TELEPORT, RESOURCES, ALLIANCE, CAMERA, SOUND,
         COUNTDOWN, ENABLE, DISABLE, VICTORY, DEFEAT;
@@ -37,7 +47,6 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
         };
         String detail = switch (type) {
             case SPAWN -> "vindicator_unit";
-            case ORDER -> "attack";
             case RESOURCES -> "all";
             case SOUND -> "BELL";
             case ALLIANCE -> "ally";
@@ -47,25 +56,29 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
         return new TriggerEffect(type, BlockPos.ZERO, BlockPos.ZERO, 8, amount, player, type == Type.ALLIANCE ? 2 : 0, detail, "");
     }
 
-    TriggerEffect withPos(BlockPos p) { return new TriggerEffect(type, p, to, radius, amount, player, other, detail, text); }
-    TriggerEffect withTo(BlockPos p) { return new TriggerEffect(type, pos, p, radius, amount, player, other, detail, text); }
-    TriggerEffect withRadius(int v) { return new TriggerEffect(type, pos, to, v, amount, player, other, detail, text); }
-    TriggerEffect withPlayer(int v) { return new TriggerEffect(type, pos, to, radius, amount, v, other, detail, text); }
-    TriggerEffect withOther(int v) { return new TriggerEffect(type, pos, to, radius, amount, player, v, detail, text); }
-    TriggerEffect withDetail(String d) { return new TriggerEffect(type, pos, to, radius, amount, player, other, d, text); }
+    TriggerEffect withPos(BlockPos p) { return new TriggerEffect(type, p, to, radius, amount, player, other, detail, text, mode, aim); }
+    TriggerEffect withTo(BlockPos p) { return new TriggerEffect(type, pos, p, radius, amount, player, other, detail, text, mode, aim); }
+    TriggerEffect withRadius(int v) { return new TriggerEffect(type, pos, to, v, amount, player, other, detail, text, mode, aim); }
+    TriggerEffect withPlayer(int v) { return new TriggerEffect(type, pos, to, radius, amount, v, other, detail, text, mode, aim); }
+    TriggerEffect withOther(int v) { return new TriggerEffect(type, pos, to, radius, amount, player, v, detail, text, mode, aim); }
+    TriggerEffect withDetail(String d) { return new TriggerEffect(type, pos, to, radius, amount, player, other, d, text, mode, aim); }
+    /** another thing to do: the place chosen for the old one rarely suits it */
+    TriggerEffect withMode(String m) { return new TriggerEffect(type, pos, BlockPos.ZERO, radius, amount, player, other, detail, text, m, ""); }
+    TriggerEffect withTarget(BlockPos p, String unit) { return new TriggerEffect(type, pos, p, radius, amount, player, other, detail, text, mode, unit); }
 
     public TriggerEffect withText(String message) {
-        return new TriggerEffect(type, pos, to, radius, amount, player, other, detail, message);
+        return new TriggerEffect(type, pos, to, radius, amount, player, other, detail, message, mode, aim);
     }
 
     TriggerEffect withAmount(int value) {
-        return new TriggerEffect(type, pos, to, radius, value, player, other, detail, text);
+        return new TriggerEffect(type, pos, to, radius, value, player, other, detail, text, mode, aim);
     }
 
     /** a place or a choice is still missing; a march order also needs somewhere to go */
     public boolean incomplete() {
         return type.needsPos() && pos.equals(BlockPos.ZERO) || type.needsTo() && to.equals(BlockPos.ZERO)
-                || type == Type.ORDER && (detail.equals("move") || detail.equals("attack")) && to.equals(BlockPos.ZERO)
+                || to.equals(BlockPos.ZERO) && (type == Type.ORDER && (mode.equals("move") || mode.equals("attack"))
+                        || orders() && (mode.equals("patrol") || mode.equals("target")) || type == Type.TRAIN && mode.equals("guard"))
                 || type == Type.TRAIN && detail.isEmpty()
                 || type.aboutTrigger() && amount < 0;
     }
@@ -80,7 +93,7 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
         int least = type.aboutTrigger() ? -1 : type == Type.RESOURCES ? -100_000 : 1;
         return new TriggerEffect(type, pos, to, Math.max(1, Math.min(radius, 64)), Math.max(least, Math.min(amount, most)),
                 Math.max(0, Math.min(player, PlayerSlots.COUNT - 1)), Math.max(-1, Math.min(other, PlayerSlots.COUNT - 1)),
-                Trigger.clip(detail), Trigger.clip(text));
+                Trigger.clip(detail), Trigger.clip(text), Trigger.clip(mode), Trigger.clip(aim));
     }
 
     CompoundTag save() {
@@ -94,12 +107,16 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
         tag.putInt("other", other);
         tag.putString("detail", detail);
         tag.putString("text", text);
+        tag.putString("mode", mode);
+        tag.putString("aim", aim);
         return tag;
     }
 
     static TriggerEffect load(CompoundTag tag) {
         Type type = Trigger.named(Type.class, tag.getString("type"), Type.MESSAGE);
-        return new TriggerEffect(type, BlockPos.of(tag.getLong("pos")), BlockPos.of(tag.getLong("to")), tag.getInt("radius"),
+        TriggerEffect e = new TriggerEffect(type, BlockPos.of(tag.getLong("pos")), BlockPos.of(tag.getLong("to")), tag.getInt("radius"),
                 tag.getInt("amount"), tag.getInt("player"), tag.getInt("other"), tag.getString("detail"), tag.getString("text"));
+        return !tag.contains("mode") ? e : new TriggerEffect(type, e.pos, e.to, e.radius, e.amount, e.player, e.other, e.detail, e.text,
+                tag.getString("mode"), tag.getString("aim"));
     }
 }
